@@ -15,7 +15,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/report-section-within/specs/rapportage-bi-export/spec.md#requirement-a-report-section-may-be-limited-to-the-members-of-another-section
+ * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-a-report-section-may-be-limited-to-the-members-of-another-section
  */
 
 declare(strict_types=1);
@@ -28,7 +28,7 @@ use InvalidArgumentException;
  * Orders a template's sections so a section named by `within` is computed
  * first, and limits a section's groups to the keys of the section it names.
  *
- * @spec openspec/changes/report-section-within/specs/rapportage-bi-export/spec.md#requirement-a-report-section-may-be-limited-to-the-members-of-another-section
+ * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-a-report-section-may-be-limited-to-the-members-of-another-section
  */
 final class ReportSectionWithin {
 
@@ -42,7 +42,7 @@ final class ReportSectionWithin {
 	 *
 	 * @throws InvalidArgumentException When a `within` names no grouped section, or sections name each other.
 	 *
-	 * @spec openspec/changes/report-section-within/specs/rapportage-bi-export/spec.md#requirement-a-report-section-may-be-limited-to-the-members-of-another-section
+	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-a-report-section-may-be-limited-to-the-members-of-another-section
 	 */
 	public static function computingOrder(array $sections): array {
 		$byKey = self::positionsByKey(sections: $sections);
@@ -63,7 +63,7 @@ final class ReportSectionWithin {
 	 *
 	 * @return array<string, mixed> The limited data.
 	 *
-	 * @spec openspec/changes/report-section-within/specs/rapportage-bi-export/spec.md#requirement-a-report-section-may-be-limited-to-the-members-of-another-section
+	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-a-report-section-may-be-limited-to-the-members-of-another-section
 	 */
 	public static function limited(array $data, array $keys): array {
 		$wanted = array_fill_keys($keys, true);
@@ -173,8 +173,14 @@ final class ReportSectionWithin {
 			throw new InvalidArgumentException(sprintf($message, $position, (string)json_encode($within)));
 		}
 
-		if (($section['compareWithPreviousYear'] ?? false) === true) {
-			throw new InvalidArgumentException(sprintf('Section %d cannot combine `within` with `compareWithPreviousYear`', $position));
+		foreach (['compareWithPreviousYear', 'compareWithPreviousPeriod'] as $option) {
+			if (($section[$option] ?? false) === true) {
+				throw new InvalidArgumentException(sprintf('Section %d cannot combine `within` with `%s`', $position, $option));
+			}
+		}
+
+		if (($section['years'] ?? 1) !== 1) {
+			throw new InvalidArgumentException(sprintf('Section %d cannot combine `within` with `years`', $position));
 		}
 
 		return $named;

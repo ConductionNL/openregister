@@ -119,7 +119,7 @@ final class SchemaListAnswerCache {
 	 *
 	 * @return array<int, string>|null
 	 */
-	private function stamps(array $rows): ?array {
+	private function stamps(array $rows): array|null {
 		$stamps = [];
 		foreach ($rows as $row) {
 			$id      = ($row['id'] ?? null);
@@ -218,7 +218,7 @@ final class SchemaListAnswerCache {
 	 *
 	 * @return ICache|null
 	 */
-	private static function localCache(?ICacheFactory $cacheFactory): ?ICache {
+	private static function localCache(ICacheFactory|null $cacheFactory): ICache|null {
 		if ($cacheFactory === null) {
 			return null;
 		}

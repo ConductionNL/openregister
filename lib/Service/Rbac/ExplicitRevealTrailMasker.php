@@ -96,13 +96,7 @@ class ExplicitRevealTrailMasker implements ExplicitRevealTrailMaskerInterface {
 	private function unreadSchemaIdsOf(array $entries): array {
 		$ids = [];
 		foreach ($entries as $entry) {
-			$schemaId = null;
-			if ($entry instanceof AuditRecordInterface) {
-				$schemaId = $entry->getSchema();
-			} else if (is_array($entry) === true) {
-				$schemaId = ($entry['schema'] ?? null);
-			}
-
+			$schemaId = self::schemaIdOf(entry: $entry);
 			if (is_numeric($schemaId) === true && array_key_exists((string)$schemaId, $this->schemas) === false) {
 				$ids[(int)$schemaId] = (int)$schemaId;
 			}
@@ -110,6 +104,27 @@ class ExplicitRevealTrailMasker implements ExplicitRevealTrailMaskerInterface {
 
 		return array_values($ids);
 	}//end unreadSchemaIdsOf()
+
+	/**
+	 * The schema id an audit entry names, entity or array; null when it names none.
+	 *
+	 * @param mixed $entry An audit entry.
+	 *
+	 * @return mixed The schema id as stored.
+	 *
+	 * @spec openspec/specs/upgrade-performance/spec.md#requirement-reading-many-schemas-by-id-loads-them-in-one-query
+	 */
+	private static function schemaIdOf(mixed $entry): mixed {
+		if ($entry instanceof AuditRecordInterface) {
+			return $entry->getSchema();
+		}
+
+		if (is_array($entry) === true) {
+			return ($entry['schema'] ?? null);
+		}
+
+		return null;
+	}//end schemaIdOf()
 
 	/**
 	 * One entry as an array with its explicit-reveal values masked, or null when it is left as it is.
@@ -286,13 +301,24 @@ class ExplicitRevealTrailMasker implements ExplicitRevealTrailMaskerInterface {
 
 		$key = (string)$id;
 		if (array_key_exists($key, $this->schemas) === false) {
-			try {
-				$this->schemas[$key] = $this->schemaMapper->find(id: $key, _rbac: false, _multitenancy: false);
-			} catch (Throwable) {
-				$this->schemas[$key] = null;
-			}
+			$this->schemas[$key] = $this->findSchema(key: $key);
 		}
 
 		return $this->schemas[$key];
 	}//end schemaOf()
+
+	/**
+	 * The schema with this id from the mapper, or null when it cannot be read.
+	 *
+	 * @param string $key The schema id.
+	 *
+	 * @return Schema|null
+	 */
+	private function findSchema(string $key): ?Schema {
+		try {
+			return $this->schemaMapper->find(id: $key, _rbac: false, _multitenancy: false);
+		} catch (Throwable) {
+			return null;
+		}
+	}//end findSchema()
 }//end class

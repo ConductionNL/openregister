@@ -1,0 +1,10 @@
+{
+    "change": "flow-dry-run-attribution",
+    "tracking_issue": 17250,
+    "feature_branch": "feature/17250/flow-dry-run-attribution",
+    "tasks": [
+        {"id": "1.1", "title": "Put the caller's uid in the dry-run context as triggeredBy"},
+        {"id": "1.2", "title": "Unit test for both dry-run entry points"},
+        {"id": "1.3", "title": "Spec scenario under the flow-engine dry-run requirement"}
+    ]
+}
