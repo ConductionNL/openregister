@@ -1138,5 +1138,12 @@ pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present
 2026-12-26T22:42:09Z dd-5 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
 2026-12-26T22:44:10Z dd-7 end ConductionNL/openregister#16979 PR #17810: five hub classes under the fan-in bound (CredentialBroker 20->9, TaskMapper 28->1, EntityRecognitionHandler 14->6, FlowService 14->9, ConditionMatcher 17->3); reviews: approved #17761 #17770 #17772; merged main into red #16549
 - 2026-12-26T22:44:10Z dd-7 run-end 50m reason:other: run time used stories:ConductionNL/openregister#16979
+2026-12-26T22:54:09Z dd-1 end ConductionNL/openregister#16958 PR #17814 into feature/refactoring: 11 service units under the size bound (RetentionRowScanner, LinkedRetentionConflictFinder, TimeEntryCaptureService, OasService), claim released
+2026-12-26T22:54:09Z dd-1 end ConductionNL/openregister#16962 PR #17816 into feature/refactoring: 11 units to McCabe 5 or less in 9 files, claim released
+2026-12-26T22:54:09Z dd-1 end ConductionNL/openregister#16983 PR #17821 into feature/refactoring: RunFlowOperation CBO 14 -> 12, baseline line removed, claim released
+2026-12-26T22:54:09Z dd-1 end ConductionNL/openregister#16959 PR #17822 into feature/refactoring: 5 service units under the size bound, claim released
+2026-12-26T22:54:09Z dd-1 end ConductionNL/openregister#16982 PR #17825 into feature/refactoring: Schema TooManyMethods 38 -> 34 (SchemaHydrateInput), claim released
+2026-12-26T22:54:09Z dd-1 end ConductionNL/openregister#17682 review APPROVE (coverage tests, 14 classes)
+- 2026-12-26T22:54:09Z dd-1 run-end 41m reason:other: five slices built and handed to review, one review approved, run time used stories:ConductionNL/openregister#16958,ConductionNL/openregister#16962,ConductionNL/openregister#16983,ConductionNL/openregister#16959,ConductionNL/openregister#16982
 2026-12-26T22:49:06Z dd-6 start
 pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
