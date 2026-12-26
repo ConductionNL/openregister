@@ -22,6 +22,8 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service;
 
+use OCA\OpenRegister\Kernel\Contracts\Core\EntryScriptChunksInterface;
+
 /**
  * Enqueues every initial chunk of a webpack entry point, for the listeners and widgets that load a bundle.
  *
@@ -30,7 +32,7 @@ namespace OCA\OpenRegister\Service;
  *
  * @spec openspec/specs/frontend-store-client-state/spec.md
  */
-final class EntryScripts {
+final class EntryScripts implements EntryScriptChunksInterface {
 
 	/**
 	 * Enqueue every initial chunk of an entry point.

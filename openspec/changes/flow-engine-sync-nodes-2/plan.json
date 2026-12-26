@@ -1,0 +1,46 @@
+{
+  "change": "flow-engine-sync-nodes-2",
+  "project": "openregister",
+  "repo": "ConductionNL/openregister",
+  "base_branch": "main",
+  "tracking_issue": 17002,
+  "feature_branch": "feature/17002/flow-engine-sync-nodes-2",
+  "created": "2026-12-24",
+  "tasks": [
+    {
+      "id": 1,
+      "title": "1. Anti-join `refuseEmptyRight` (finding 28), with tests (`AntiJoinNodeTest`).",
+      "status": "done"
+    },
+    {
+      "id": 2,
+      "title": "2. Inclusive join in the engine (`FlowInclusiveJoin`, used by `FlowEngine::selectTransition()` and `FlowStreamPass::finish()`) and the join step (finding 22), with engine tests (`FlowInclusiveJoinTest`) and node tests (`",
+      "status": "done"
+    },
+    {
+      "id": 3,
+      "title": "3. Collect step (finding 26), with tests (`CollectNodeTest`).",
+      "status": "done"
+    },
+    {
+      "id": 4,
+      "title": "4. Entity readers contract (`RegisterFlowEntityReadersEvent`, `FlowEntityReadRequest`, `FlowEntityReaders`) and the entity-read step (finding 24), with tests (`FlowEntityReadersTest`, `EntityReadNodeTest`).",
+      "status": "done"
+    },
+    {
+      "id": 5,
+      "title": "5. Registration in the built-in node bundles and the service bindings; the registration and taxonomy tests list the three new steps.",
+      "status": "done"
+    },
+    {
+      "id": 6,
+      "title": "6. integriq registers an `integriq.source` reader exposing webhook state without secrets (integriq, WP13 or a follow-up).",
+      "status": "pending"
+    },
+    {
+      "id": 7,
+      "title": "7. The sync packages replace their duplicated branches with a join step (integriq, WP6 follow-up).",
+      "status": "pending"
+    }
+  ]
+}

@@ -1,0 +1,81 @@
+{
+  "change": "openregister-legacy-quality-cleanup",
+  "project": "openregister",
+  "repo": "ConductionNL/openregister",
+  "base_branch": "main",
+  "tracking_issue": 17019,
+  "feature_branch": "feature/17019/openregister-legacy-quality-cleanup",
+  "created": "2026-12-24",
+  "tasks": [
+    {
+      "id": 1,
+      "title": "1.1 Capture baselines: run `composer phpcs`, `composer phpmd`, `composer phpstan` and record current counts. Results: phpcs 0 errors (gate clean); phpmd 52 violations (75 before this PR; ElseExpression, MissingImport, an",
+      "status": "done"
+    },
+    {
+      "id": 2,
+      "title": "2.1 Buckets 1-4 — Controllers (`lib/Controller/`); Services — core (`lib/Service/`); Services — object-graph (`lib/Service/ObjectHandlers/`); Db mappers (`lib/Db/*Mapper.php`). Fixed inline-IF (ternary) violations in Ent",
+      "status": "done"
+    },
+    {
+      "id": 3,
+      "title": "2.2 Buckets 5-8 — Db entities (`lib/Db/*.php` excl. mappers); Migrations (`lib/Migration/`); Cron / background jobs (`lib/BackgroundJob/`, `lib/BackgroundJob/`); Repair steps (`lib/Repair/`). Fixed block-comment spacing ",
+      "status": "done"
+    },
+    {
+      "id": 4,
+      "title": "2.3 Buckets 9-12 — Settings (`lib/Settings/`); Util / helpers (`lib/Service/`, `lib/Helper/`); Tests (`tests/`); Bootstrap / appinfo (`lib/AppInfo/`, `appinfo/`). Gate clean across all 12 buckets. phpcs.xml legacy-debt b",
+      "status": "done"
+    },
+    {
+      "id": 5,
+      "title": "3.1 Categories fixed in this PR: ElseExpression (147→0) — reshaped all if/else chains to early-return/guard clauses across 15 files; MissingImport (41→0) — added `use RuntimeException`, `use ZipArchive`, `use Smalot\\PdfP",
+      "status": "done"
+    },
+    {
+      "id": 6,
+      "title": "3.2 Categories — ExcessiveMethodLength (24→6) partial; StaticAccess (19→3) partial; LongVariable (17→1) partial; UndefinedVariable → initialise on all paths; UnusedFormalParameter → remove, or document via `@SuppressWarn",
+      "status": "pending"
+    },
+    {
+      "id": 7,
+      "title": "3.3 After each category: confirm violation count drops. No `phpmd.baseline.xml` exists — violations are live. Once count reaches 0: fix the `|| echo 'PHPMD not installed, skipping...'` fallback in `composer.json` phpmd s",
+      "status": "pending"
+    },
+    {
+      "id": 8,
+      "title": "4.1 Inventory: 1,371 entries / 6,868 lines in `phpstan-baseline.neon`. Grouped by cluster: Controller (504), Service core (380), Db (205), Service/Object (140), Service/File (56), Other (49), BackgroundJob/Cron (20), Mig",
+      "status": "done"
+    },
+    {
+      "id": 9,
+      "title": "4.2 Burn down per-bucket targeting the common patterns: missing return/param-type declarations; mixed types (specify generic/union); strict-comparison nudges (`==` → `===`); possibly-null dereferences (add null guards). ",
+      "status": "done"
+    },
+    {
+      "id": 10,
+      "title": "4.3 Once `phpstan-baseline.neon` reaches 0 lines: delete the file. **Gated on 4.2 reaching zero.** Tracked alongside 4.2.",
+      "status": "done"
+    },
+    {
+      "id": 11,
+      "title": "5.1 CI confirmed: `.forgejo/workflows/pre-merge-check-strict.yaml` runs `composer check:strict` on every PR (PHPCS, PHPMD, PHPStan, Psalm). PR template created at `.forgejo/PULL_REQUEST_TEMPLATE.md` with burn-down checkb",
+      "status": "done"
+    },
+    {
+      "id": 12,
+      "title": "5.2 Once all baselines are empty: delete `phpmd.baseline.xml` (N/A — never existed) + `phpstan-baseline.neon`, drop the legacy-debt section from `phpcs.xml` (N/A — already absent), and fix the `|| echo 'PHPMD not install",
+      "status": "pending"
+    },
+    {
+      "id": 13,
+      "title": "5.3 Add a smoke-test cron that runs `composer check:strict` weekly on `development` to catch silent baseline regression. **Landed** at `.forgejo/workflows/weekly-check-strict.yaml` — runs Mondays at 06:00 UTC against `de",
+      "status": "done"
+    },
+    {
+      "id": 14,
+      "title": "6.1 Updated README quality-gates section to add `check:strict` as the authoritative gate command. Quality inventory cross-linked from `docs/development/quality.md`. Historical context preserved in `openspec/changes/openr",
+      "status": "done"
+    }
+  ]
+}

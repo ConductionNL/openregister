@@ -1,0 +1,66 @@
+{
+  "change": "notification-links-in-releases-and-case-insensitive-order",
+  "project": "openregister",
+  "repo": "ConductionNL/openregister",
+  "base_branch": "main",
+  "tracking_issue": 17014,
+  "feature_branch": "feature/17014/notification-links-in-releases-and-case-insensitive-order",
+  "created": "2026-12-24",
+  "tasks": [
+    {
+      "id": 1,
+      "title": "1.1 `DeepLinkRegistryService::resolve()` dispatches `DeepLinkRegistrationEvent` once when the registry is empty and has not asked yet, so a process that never booted OpenRegister still resolves a leaf app's deep link. `A",
+      "status": "done"
+    },
+    {
+      "id": 2,
+      "title": "1.2 `GenericDeepLinkRegistrationListener` logs a warning when the leaf app ships no `src/manifest.json`. Verify: the same test.",
+      "status": "done"
+    },
+    {
+      "id": 3,
+      "title": "2.1 `AnnotationNotifier` falls back to `/apps/openregister/objects/{register}/{schema}/{uuid}` instead of the dead `#/registers/...` hash. Verify: `tests/Unit/Notification/AnnotationNotifierLinkTest.php` fails on the old",
+      "status": "done"
+    },
+    {
+      "id": 4,
+      "title": "2.2 `AnnotationNotificationDispatcher::buildObjectDetailLink()` falls back to the same object view, not the origin app's hash route. Verify: `tests/Unit/Service/Notification/DispatcherObjectDetailFallbackTest.php` fails ",
+      "status": "done"
+    },
+    {
+      "id": 5,
+      "title": "3.1 `MagicSearchHandler::applySorting()` orders a plain string property (not a date), a translatable property, and `_name`, `_description`, `_summary` (also as `@self.*`) by `LOWER(...)`. Verify: `tests/Unit/Db/MagicSear",
+      "status": "done"
+    },
+    {
+      "id": 6,
+      "title": "4.1 `NotificationTemplating::interpolate()` and `unanswered()` resolve a language map: recipient language (and its base), then the register's languages, then the first value. The dispatcher passes the recipient locale an",
+      "status": "done"
+    },
+    {
+      "id": 7,
+      "title": "5.0 `getUses()` locates the related UUIDs with `findMultipleAcrossAllMagicTables()` and `getUsedBy()` locates references with `findByRelationAcrossAllMagicTables()`; each then reads only the matching tables through `find",
+      "status": "done"
+    },
+    {
+      "id": 8,
+      "title": "6.1 On :8099, in a PHP process that loads Nextcloud but no apps (as `occ background-job:worker` does), the registry resolves the pipelinq client deep link (`/apps/pipelinq/clients/{uuid}`); with the old registry the same",
+      "status": "done"
+    },
+    {
+      "id": 9,
+      "title": "6.2 On :8099 the fallback `/index.php/apps/openregister/objects/20/28/{uuid}` opens that client in OpenRegister's object view.",
+      "status": "done"
+    },
+    {
+      "id": 10,
+      "title": "6.3 On :8099 `_order={\"name\":\"asc\"}` on pipelinq clients lists \"Gemeente Voorbeeld\" before \"GGD Rotterdam-Rijnmond\" (case-insensitive).",
+      "status": "done"
+    },
+    {
+      "id": 11,
+      "title": "6.4 After ConductionNL/.github#832 is merged and a pipelinq beta is released: `GET /apps/openregister/api/manifest/pipelinq` on cloud.conduction.nl answers 200 and a \"Client changed\" notification opens the client. (live ",
+      "status": "pending"
+    }
+  ]
+}
