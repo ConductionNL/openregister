@@ -670,6 +670,7 @@ class FilesController extends Controller {
 	 *
 	 * @return ObjectEntity The object.
 	 *
+	 * @throws DoesNotExistException When no object has that id, from the lookup setObject() runs; every caller catches it.
 	 * @throws FileActionRefusal With 404 when there is none.
 	 */
 	private function routedObject(string $id): ObjectEntity {
@@ -2140,22 +2141,24 @@ class FilesController extends Controller {
 			// ADR-005 / gate-7: enforce object-level RBAC before mutating files.
 			$route = new FileObjectRoute(register: $register, schema: $schema, id: $id);
 			$this->ensureObjectAccess(check: (new FileAccessCheck(route: $route))->onFile(fileId: $fileId));
-			$file = $this->routedFile(object: $this->writableObject(id: $id), fileId: $fileId);
-			return $this->updateFromRequest(fileId: $fileId, fileName: (string)$file->getName());
+			$object = $this->writableObject(id: $id);
+			$file = $this->routedFile(object: $object, fileId: $fileId);
+			return $this->updateFromRequest(object: $object, fileId: $fileId, fileName: (string)$file->getName());
 		} catch (Exception $e) {
 			return $this->objectActionFailed(e: $e);
 		}
 	}//end update()
 
 	/**
-	 * Update the file from the request, on the object in context.
+	 * Update the file from the request, on the given object.
 	 *
-	 * @param int    $fileId   The file id.
-	 * @param string $fileName The file's name, which the malware scan reports.
+	 * @param ObjectEntity $object   The object the file belongs to.
+	 * @param int          $fileId   The file id.
+	 * @param string       $fileName The file's name, which the malware scan reports.
 	 *
 	 * @return JSONResponse The updated file.
 	 */
-	private function updateFromRequest(int $fileId, string $fileName): JSONResponse {
+	private function updateFromRequest(ObjectEntity $object, int $fileId, string $fileName): JSONResponse {
 		$data = $this->request->getParams();
 		$content = $data['content'] ?? null;
 
@@ -2165,25 +2168,26 @@ class FilesController extends Controller {
 			$verdict = $this->malwareCheck()->scanPosted(fileName: $fileName, content: $content);
 		}
 
-		$result = $this->fileService->overwriteFile(overwrite: $this->postedOverwrite(fileId: $fileId, data: $data));
+		$result = $this->fileService->overwriteFile(overwrite: $this->postedOverwrite(object: $object, fileId: $fileId, data: $data));
 
 		return $this->updatedAnswer(file: $result, verdict: $verdict);
 	}//end updateFromRequest()
 
 	/**
-	 * The overwrite a request posts for a file of the object in context.
+	 * The overwrite a request posts for a file of the given object.
 	 *
+	 * @param ObjectEntity         $object The object the file belongs to.
 	 * @param int                  $fileId The file id.
 	 * @param array<string, mixed> $data   The request parameters.
 	 *
 	 * @return FileOverwrite The overwrite.
 	 */
-	private function postedOverwrite(int $fileId, array $data): FileOverwrite {
+	private function postedOverwrite(ObjectEntity $object, int $fileId, array $data): FileOverwrite {
 		return new FileOverwrite(
 			filePath: $fileId,
 			content: $data['content'] ?? null,
 			tags: $data['tags'] ?? [],
-			object: $this->objectService->getObject()
+			object: $object
 		);
 	}//end postedOverwrite()
 
