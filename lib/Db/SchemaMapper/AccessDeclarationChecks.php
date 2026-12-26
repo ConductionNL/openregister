@@ -302,6 +302,18 @@ final class AccessDeclarationChecks {
 			return;
 		}
 
+		$this->logConfidentialityFaults(schema: $schema, errors: $errors);
+	}//end checkConfidentiality()
+
+	/**
+	 * The error-level line for a faulty confidentiality block, naming the schema and each fault.
+	 *
+	 * @param Schema       $schema The schema being saved.
+	 * @param list<string> $errors The validator's faults.
+	 *
+	 * @return void
+	 */
+	private function logConfidentialityFaults(Schema $schema, array $errors): void {
 		$this->logger->error(
 			sprintf(
 				'[OpenRegister.SchemaMapper] %s on schema "%s" is invalid and fails closed (objects with a tier are hidden until fixed): %s.',
@@ -310,7 +322,7 @@ final class AccessDeclarationChecks {
 				implode('; ', $errors)
 			)
 		);
-	}//end checkConfidentiality()
+	}//end logConfidentialityFaults()
 
 	/**
 	 * The hierarchy with the schema's identities, as the validator reads it.

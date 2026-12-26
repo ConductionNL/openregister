@@ -28,7 +28,7 @@ namespace OCA\OpenRegister\Mcp\Service\Mcp;
 use Generator;
 use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\Schema;
-use OCA\OpenRegister\Db\SchemaCatalogInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\RegisterSchemaCatalogInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\RevealInterface;
 use OCA\OpenRegister\Kernel\Contracts\RegisterSchemaRef;
 use InvalidArgumentException;
@@ -98,13 +98,13 @@ class McpResourcesService {
 	/**
 	 * McpResourcesService constructor
 	 *
-	 * @param SchemaCatalogInterface    $catalog       The register and schema mappers
+	 * @param RegisterSchemaCatalogInterface    $catalog       The register and schema mappers
 	 * @param ObjectOperationsInterface $objectService Object service facade
 	 * @param LoggerInterface           $logger        Logger
 	 * @param RevealInterface           $reveal        Masks explicit-reveal values on a read
 	 */
 	public function __construct(
-		private readonly SchemaCatalogInterface $catalog,
+		private readonly RegisterSchemaCatalogInterface $catalog,
 		private readonly ObjectOperationsInterface $objectService,
 		private readonly LoggerInterface $logger,
 		private readonly RevealInterface $reveal,
