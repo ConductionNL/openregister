@@ -249,7 +249,7 @@ class ReportStatusHistory {
 			default => array_sum($durations) / count($durations),
 		};
 
-		return round($seconds / $plan['unit'], 4);
+		return round((float)$seconds / (float)$plan['unit'], 4);
 	}//end measure()
 
 	/**
