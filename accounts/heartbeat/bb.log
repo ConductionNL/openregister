@@ -154,3 +154,5 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 2026-12-26T04:58:12Z bb-3 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
 - 2026-12-26T05:00:27Z bb-3 end ConductionNL/portaliq#5132 archived change in PR #5282; render check 2.1 left open
 - 2026-12-26T05:00:27Z bb-3 run-end 12m reason:other: slow start, only a small archive step fit; no stack for render check stories:ConductionNL/portaliq#5132
+2026-12-26T05:11:50Z bb-8 end ConductionNL/openregister#17337 PR #17339 (hotfix, red main: Platform->Core edge routed through a Kernel port, modularity baseline recorded), ready for review; shillinq#1098 refined (both finding groups measure 0, recommended closing)
+- 2026-12-26T05:11:50Z bb-8 run-end 41m reason:other: assigned stories all wait on review or Ruben; fixed the unowned red-main failure and refined one triage issue stories:ConductionNL/openregister#17337,ConductionNL/shillinq#1098
