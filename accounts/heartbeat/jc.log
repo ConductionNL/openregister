@@ -231,3 +231,7 @@ pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present
 2026-12-26T04:45:27Z jc-4 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
 2026-12-26T04:50:08Z jc-3 end ConductionNL/portaliq#5129 archive PR #5280 open; #5128 task 4.1 ticked (PR #5281); reviews: keepiq#2507 APPROVE, decidiq#3267 APPROVE, openregister#17294 FIXED (merge conflict resolved)
 - 2026-12-26T04:50:08Z jc-3 run-end 30m reason:other: review queue empty, remaining stories waiting on review or a signed-in render stories:ConductionNL/portaliq#5129,ConductionNL/portaliq#5128
+2026-12-26T04:59:47Z jc-6 start
+pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
+2026-12-26T05:04:03Z jc-6 end ConductionNL/humaniq#1744 archive PR humaniq#1790 open; #1743 and #1744 acceptance ticked (code already on main); #17087 docs already in PR openregister#17153; portaliq#5252 needs signed-in render, left
+- 2026-12-26T05:04:03Z jc-6 run-end 25m reason:other: review queue empty, remaining stories need a live Jira/Tempo run, a signed-in render, or a multi-run engine migration stories:ConductionNL/humaniq#1744,ConductionNL/humaniq#1743
