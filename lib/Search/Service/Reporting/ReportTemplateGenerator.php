@@ -17,6 +17,12 @@
  *               (`COUNT(status='afgehandeld') / COUNT(*) * 100`), rounded
  *               to `decimals`, with an optional threshold `level`.
  *
+ * A template with `result` (`{"schema": "report-result"}`, optionally with
+ * its own `register`; else the data source's) stores every run, rendered or
+ * scheduled, as one object in that schema: the template, the period, the
+ * parameters, the format and each section's figures, copied so later data
+ * changes leave it as it was.
+ *
  * A section with `compareWithPreviousYear` is followed by the same section
  * over the period one year earlier. Sections run with the caller's rights:
  * a section the caller may not read refuses the whole report, so a report
@@ -65,12 +71,14 @@ class ReportTemplateGenerator {
 	/**
 	 * Constructor.
 	 *
-	 * @param ReportSectionQuery  $sectionQuery  Counts each section with the caller's rights.
-	 * @param ReportRenderService $renderService Writes the report in the chosen format.
+	 * @param ReportSectionQuery     $sectionQuery  Counts each section with the caller's rights.
+	 * @param ReportRenderService    $renderService Writes the report in the chosen format.
+	 * @param ReportResultStore|null $results       Keeps a run's figures when the template names a `result` schema.
 	 */
 	public function __construct(
 		private readonly ReportSectionQuery $sectionQuery,
 		private readonly ReportRenderService $renderService,
+		private readonly ?ReportResultStore $results = null,
 	) {
 	}//end __construct()
 
@@ -91,6 +99,7 @@ class ReportTemplateGenerator {
 	 */
 	public function generate(array $template, ReportPeriod $period, string $format): array {
 		$sections = $this->sections(template: $template);
+		$this->results?->target(template: $template);
 		$resolved = [];
 		foreach ($sections as $section) {
 			$resolved[] = $this->resolvedSection(template: $template, section: $section, period: $period);
@@ -98,6 +107,8 @@ class ReportTemplateGenerator {
 				$resolved[] = $this->resolvedSection(template: $template, section: $section, period: $period->previousYear());
 			}
 		}
+
+		$this->results?->store(template: $template, period: $period, format: $format, resolved: $resolved);
 
 		$content = new ReportContent(
 			dashboard: $this->reportPayload(template: $template, period: $period, widgets: array_column($resolved, 'widget')),
@@ -157,8 +168,7 @@ class ReportTemplateGenerator {
 
 		if ($type === 'metric') {
 			// Parsed before anything is read, so a typo is a 400 rather than half a report.
-			new ReportMetricExpression(expression: (string)($section['expression'] ?? ''));
-			ReportMetricLevel::thresholds(thresholds: ($section['thresholds'] ?? []));
+			$this->sectionQuery->assertMetric(section: $section);
 		}
 	}//end assertSection()
 
