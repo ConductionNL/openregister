@@ -232,3 +232,7 @@ pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present s
 2026-12-26T07:37:39Z ag-3 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
 2026-12-26T07:41:58Z ag-3 end ConductionNL/decidiq#3243 PR #3271 castDeskVote split
 - 2026-12-26T07:41:58Z ag-3 run-end 25m reason:other: no buildable ready story (all assigned ones await cloud proof or review); one maintainability unit split built stories:ConductionNL/decidiq#3243
+- 2026-12-26T07:47:19Z ag-1 end ConductionNL/pipelinq#5610 archive PR #5699 opened (one-portal-client-claim)
+- 2026-12-26T07:47:19Z ag-1 end ConductionNL/portaliq#5261 merged main into PR #5263 to rerun the red phpstan check
+- 2026-12-26T07:47:19Z ag-1 review APPROVE shillinq#4331, openregister#17311, dossiq#10416, openregister#17345, openregister#17055
+- 2026-12-26T07:47:19Z ag-1 run-end 33m reason:other: the ready stories left are built and wait only on a signed-in render, a laptop or another PR, the review queue is empty stories:ConductionNL/pipelinq#5610,ConductionNL/portaliq#5261
