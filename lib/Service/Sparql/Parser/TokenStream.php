@@ -25,7 +25,8 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Service\Sparql\Parser;
 
 /**
- * Reads tokens one at a time; `expect` fails with the spot and the expected token.
+ * Reads tokens one at a time; `expect` fails with the spot and the expected token. `peek`, `sees`
+ * and `accept` are marked impure: their answer depends on the cursor, which `next` moves.
  *
  * @spec openspec/changes/sparql-endpoint/tasks.md#task-A.2
  */
@@ -55,6 +56,8 @@ final class TokenStream {
 	 * @return Token
 	 *
 	 * @spec openspec/changes/sparql-endpoint/tasks.md#task-A.2
+	 *
+	 * @phpstan-impure
 	 */
 	public function peek(int $ahead=0): Token {
 		$last = (count($this->tokens) - 1);
@@ -86,6 +89,8 @@ final class TokenStream {
 	 * @return bool
 	 *
 	 * @spec openspec/changes/sparql-endpoint/tasks.md#task-A.2
+	 *
+	 * @phpstan-impure
 	 */
 	public function sees(string $value): bool {
 		$token = $this->peek();
@@ -101,6 +106,8 @@ final class TokenStream {
 	 * @return bool Whether it was taken.
 	 *
 	 * @spec openspec/changes/sparql-endpoint/tasks.md#task-A.2
+	 *
+	 * @phpstan-impure
 	 */
 	public function accept(string $value): bool {
 		if ($this->sees(value: $value) === false) {
