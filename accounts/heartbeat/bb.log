@@ -446,3 +446,5 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 - 2026-12-26T18:31:46Z bb-5 end ConductionNL/pipelinq#5728 slice 2 PR #5743
 - 2026-12-26T18:31:46Z bb-5 run-end 45m reason:other: claim step hung for several minutes, one coverage slice built stories:ConductionNL/pipelinq#5728
 2026-12-26T18:33:04Z bb-8 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
+2026-12-26T19:08:59Z bb-8 end ConductionNL/openregister#17624 PCOV and --filter scenarios tested on PR #17645, Docker scenario left
+- 2026-12-26T19:08:59Z bb-8 run-end 46m reason:story-done-next-taken stories:ConductionNL/portaliq#5198,ConductionNL/openregister#17624
