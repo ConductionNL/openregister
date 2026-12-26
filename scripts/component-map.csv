@@ -6676,3 +6676,6 @@ Controller/Support/SchemaImportSource.php,,Controller,,,,,Core
 Controller/Support/ScopeCatalogue.php,,Controller,,,,,Core
 Search/Service/Reporting/ReportTemplateAudience.php,,Search,,,,,Search
 Service/PropertyRbacWriteOnlyMethods.php,,Service,,,,,Core
+Service/CollectivePagePicker.php,,Service,,,,,Integrations
+Service/LinkedObjectSummary.php,,Service,,,,,Integrations
+Service/Object/ValidationChunkRunner.php,,Service,,,,,Core
