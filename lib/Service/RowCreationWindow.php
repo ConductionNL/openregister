@@ -120,32 +120,36 @@ class RowCreationWindow {
 	 * @spec openspec/specs/public-audit-query-endpoint/spec.md#requirement-unified-audit-query-endpoint
 	 */
 	public function sorted(array $rows, array $filters): array {
-		$sort = (string)($filters['sort'] ?? 'created:desc');
-		[$field, $order] = array_pad(explode(':', $sort, 2), 2, 'desc');
+		$sort  = (string)($filters['sort'] ?? 'created:desc');
+		$order = array_pad(explode(':', $sort, 2), 2, 'desc')[1];
 
-		if ($field !== 'created') {
-			$field = 'created';
-		}
-
-		$direction = 1;
-		if (strtolower($order) === 'desc') {
-			$direction = -1;
-		}
+		$direction = (strtolower($order) === 'desc') ? -1 : 1;
 
 		usort(
 			$rows,
-			function (array $a, array $b) use ($direction): int {
-				$aCreated = $a['entity']->getCreated();
-				$bCreated = $b['entity']->getCreated();
-
-				if ($aCreated === null || $bCreated === null) {
-					return 0;
-				}
-
-				return $direction * ($aCreated <=> $bCreated);
-			}
+			static fn (array $a, array $b): int => $direction * self::createdOrder(a: $a['entity'], b: $b['entity'])
 		);
 
 		return $rows;
 	}//end sorted()
+
+	/**
+	 * Order two entities by their creation time; 0 when either has none.
+	 *
+	 * @param object $a The first entity.
+	 * @param object $b The second entity.
+	 *
+	 * @return int -1, 0 or 1.
+	 *
+	 * @spec openspec/specs/public-audit-query-endpoint/spec.md#requirement-unified-audit-query-endpoint
+	 */
+	private static function createdOrder(object $a, object $b): int {
+		$aCreated = $a->getCreated();
+		$bCreated = $b->getCreated();
+		if ($aCreated === null || $bCreated === null) {
+			return 0;
+		}
+
+		return $aCreated <=> $bCreated;
+	}//end createdOrder()
 }//end class
