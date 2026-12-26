@@ -18,6 +18,7 @@ if os.environ.get("PAT"):
     os.environ["GH_TOKEN"] = os.environ["PAT"]
 ORG = "ConductionNL"
 DRY = bool(os.environ.get("DRY"))
+NAMES = re.compile(r"\b(?:close[sd]?|fix(?:e[sd])?|resolve[sd]?)\s*:?\s+(?:https://github\.com/)?(?:ConductionNL/([\w.-]+))?(?:/issues/|#)(\d+)", re.I)
 REF = re.compile(r"(?:https://github\.com/)?(?:ConductionNL/|ConductionNL/)?([\w.-]+)?(?:/issues/|/pull/|#)(\d+)")
 
 
@@ -132,6 +133,16 @@ def main():
                 pass
         relabel(i, "status:in-review", "status:ready")
         inreview += 1
+    # The same for a ready story that an open PR names without linking it (a PR into a workstream branch or another
+    # repo; only a closing keyword, since a Refs line may be one slice of it): found from the open PRs' bodies, a few searches instead of one call per story.
+    named = set()
+    for p in search(f"org:{ORG} is:pr is:open"):
+        own = p["repository_url"].rsplit("/", 1)[-1]
+        named |= {(repo or own, int(num)) for repo, num in NAMES.findall(p.get("body") or "")}
+    for i in search(f"org:{ORG} is:issue is:open label:story label:status:ready -linked:pr"):
+        if (i["repository_url"].rsplit("/", 1)[-1], i["number"]) in named:
+            relabel(i, "status:in-review", "status:ready")
+            inreview += 1
     for i in search(f"org:{ORG} is:issue is:open label:story label:status:in-review -linked:pr"):
         if open_pr_names(i):
             continue

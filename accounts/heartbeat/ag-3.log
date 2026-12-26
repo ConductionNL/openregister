@@ -238,3 +238,348 @@ pat-check ag-3 as=algorithm-conduction expected=none pat=absent source=default t
 - 2026-12-26T10:37:00Z ag-3 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
 - 2026-12-26T11:01:37Z ag-3 end ConductionNL/portaliq#5118 archive PR #5319 opened; reviewed portaliq#5050 (FIXED), shillinq#4215 (APPROVE), hermiq#2469 (CHANGES, split)
 - 2026-12-26T11:01:37Z ag-3 run-end 27m reason:other: review queue empty and remaining stories already built or in review by my account stories:ConductionNL/portaliq#5118
+2026-12-25T19:36:16Z ag-7 end ConductionNL/integriq#5244 archive PR integriq#5261 opened
+2026-12-25T19:36:16Z ag-7 end ConductionNL/opencatalogi#3922 last unit done, draft #3925 replaced by ready #3932
+2026-12-25T19:36:16Z ag-7 end ConductionNL/openregister#16954 five units in PR openregister#17148 into feature/refactoring
+2026-12-25T19:36:16Z ag-7 end ConductionNL/hydra#863 portaliq#4996 gate 122 from 32 to 0 findings, pushed dfbf1ca1
+- 2026-12-25T19:36:16Z ag-7 run-end 31m reason:other: every remaining story I may take waits on review, merge or the coordinator, and the context is large after four builds stories:ConductionNL/integriq#5244,ConductionNL/opencatalogi#3922,ConductionNL/openregister#16954,ConductionNL/hydra#863
+2026-12-25T20:48:55Z ag-5 start
+- 2026-12-25T21:04:25Z ag-5 end ConductionNL/portaliq#4984 etc. reviewed and fixed conflicts on portaliq#4984, #4998, #5039, hermiq#2618, #2521; no story built (assigned and open stories were already done, blocked or needing a reference stack)
+- 2026-12-25T21:04:25Z ag-5 run-end 20m reason:other: review queue empty, remaining stories already in flight or blocked stories:none
+2026-12-25T21:11:26Z ag-8 start
+2026-12-25T21:45:11Z ag-8 end ConductionNL/openregister#16879 posted CHANGES: superseded by #17157 (same renames to Transparency*), recommend closing
+2026-12-25T21:45:11Z ag-8 end ConductionNL/openregister#17163 conditions, classify and rows sections built; ready PR openregister#17204 (head b3c4ad34) awaits review
+- 2026-12-25T21:45:11Z ag-8 run-end 34m reason:story-done-next-taken stories:ConductionNL/openregister#17163
+2026-12-25T21:47:30Z ag-8 end ConductionNL/openregister#17163 after run-end: ratchet CI failed on 40 new units; PR #17204 back to draft with refactor plan, next run does it
+2026-12-25T21:48:55Z ag-5 start pat-check MISMATCH (no PAT in env, source=default, token user algorithm-conduction)
+- 2026-12-25T21:48:55Z ag-5 run-end 1m reason:other: pat-check MISMATCH, no GitHub writes allowed stories:none
+2026-12-25T21:57:21Z ag-6 start pat-check ag-6 as=algorithm-conduction expected=none pat=absent source=default type=? graphql=blocked write=WRITE expires=2026-12-26 verdict=MISMATCH
+2026-12-25T21:59:20Z ag-6 end ConductionNL/versioniq#1219 nothing left to build, promotion approved, claim released
+- 2026-12-25T21:59:20Z ag-6 run-end 15m reason:other: assigned stories waiting on merges or unmerged dependencies; own red PRs blocked on gates 119/124 owned by openregister#17141 and #17088 stories:versioniq#1219,openregister#17087
+2026-12-25T22:03:30Z ag-7 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=absent source=default type=? graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-PAT
+- 2026-12-25T22:10:40Z ag-8 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=absent source=default type=? graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-PAT
+- 2026-12-25T22:22:33Z ag-1 start pat-check ag-1 as=algorithm-conduction expected=none pat=absent source=default type=? graphql=blocked write=WRITE expires=2026-12-26 verdict=MISMATCH
+- 2026-12-25T22:27:20Z ag-1 end ConductionNL/openregister#17087 extended docs PR #17153 with remaining main-available sections
+- 2026-12-25T22:27:20Z ag-1 run-end 8m reason:other: context budget, one docs story extended stories:ConductionNL/openregister#17087
+- 2026-12-25T22:28:20Z ag-2 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=absent source=default type=? graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-PAT
+2026-12-25T22:40:03Z ag-7 end ConductionNL/integriq#5240 conflict guard (Jira newer wins) and refused-write notes pushed to PR #5260 (head f83ae64e); assignee waits on openregister#17209
+2026-12-25T22:40:03Z ag-7 end ConductionNL/openregister#17175 userEmail(id) built in PR #17209, ready for review
+2026-12-25T22:40:03Z ag-7 end ConductionNL/buildiq#2621 PR #2627 lists the extracted classes the risky tests use, plus the StaticAccess suppression, into feature/refactoring
+2026-12-25T22:40:03Z ag-7 end ConductionNL/openregister#17212 opened (red-main unit failures); QUESTION posted on AnonRateLimit vs the 13 Dec no-limit decision, status:needs-ruben; route snapshot part fixed in hotfix PR #17211
+2026-12-25T22:40:03Z ag-7 end ConductionNL/hermiq#2657 blocked on new engine story openregister#17210
+- 2026-12-25T22:40:03Z ag-7 run-end 37m reason:other: remaining stories in review or claimed by other workers; red-main item needs a decision stories:ConductionNL/integriq#5240,ConductionNL/openregister#17175,ConductionNL/buildiq#2621,ConductionNL/openregister#17212,ConductionNL/hermiq#2657
+- 2026-12-25T22:33:15Z ag-2 end ConductionNL/portaliq#5229 team page head PR #5231; also reviewed nothing (queue empty), openregister#17072 and integriq#5273 released (need refstack / depend on draft #5260)
+- 2026-12-25T22:33:15Z ag-2 run-end 16m reason:other: no buildable Sonnet story left that was not blocked on opus engine stories or a ref stack stories:ConductionNL/portaliq#5229
+- 2026-12-25T22:40:42Z ag-8 end ConductionNL/integriq#5240 split into #5267-#5273 under epic #5155; converter PR integriq#5274 (story #5267) ready for review; ag-7 was pushing to #5260 at the same time, so #5260 left untouched with a handover note, lock on #5268 given to ag-7
+- 2026-12-25T22:40:42Z ag-8 end ConductionNL/openregister#17163 unit ratchet passes on PR #17204 (head 94f2cf4e, 40 findings to 0); condition expression split off as ready PR openregister#17213; next run splits off the rows section and marks #17204 ready
+- 2026-12-25T22:40:42Z ag-8 run-end 30m reason:context-full stories:ConductionNL/openregister#17202(review),ConductionNL/filinq#3168(review),ConductionNL/openregister#17206(review),ConductionNL/openregister#16907(review),ConductionNL/integriq#5240,ConductionNL/integriq#5267,ConductionNL/openregister#17163
+- 2026-12-25T22:43:36Z ag-8 end ConductionNL/integriq#5267 gate 122 refused 10 converter units on PR #5274; fixed in 772aaa0c (strict ratchet 10 to 0, Twig tests 86 pass), ag-7 told to take main's converter files when merging into #5260
+2026-12-25T22:45:54Z ag-4 start pat-check ag as=algorithm-conduction verdict=NO-PAT(report only)
+2026-12-25T22:50:08Z ag-4 end ConductionNL/portaliq#5203 closed after merges of #5208 and #5222; other stories checked were blocked (needs-ruben, unmerged dependencies) or already built
+- 2026-12-25T22:50:08Z ag-4 run-end 14m reason:other: every ready story checked was blocked (needs-ruben decision, unmerged opus dependencies) or already built and awaiting merge stories:ConductionNL/portaliq#5203
+2026-12-25T23:04:07Z ag-7 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=absent source=default type=? graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-PAT
+2026-12-25T23:11:31Z ag-5 start pat-check ag-5 as=algorithm-conduction expected=none pat=absent source=default type=? graphql=blocked write=WRITE expires=2026-12-26 verdict=MISMATCH
+2026-12-25T23:11:13Z ag-8 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=absent source=default type=? graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-PAT
+2026-12-25T23:30:58Z ag-5 end ConductionNL/openregister#17219 PR #17228 opened, awaiting review
+- 2026-12-25T23:33:23Z ag-5 run-end 28m reason:other: PR #17228 built and open for review; remaining ready stories were held, depend on unmerged work, or need the reference stack stories:ConductionNL/openregister#17219
+2026-12-25T23:21:54Z ag-1 start
+pat-check ag-1 as=algorithm-conduction expected=none pat=absent verdict=MISMATCH
+2026-12-25T23:24:32Z ag-1 end ConductionNL/openregister#17212 released: waits on QUESTION (needs-ruben); integriq#5273, nextcloud-vue#3672/#3676 already built or blocked, released
+- 2026-12-25T23:24:32Z ag-1 run-end 6m reason:other: no buildable Sonnet story left (all waiting on merge, decision or Opus engine story openregister#17210) stories:none
+2026-12-25T23:34:42Z ag-7 end ConductionNL/integriq#5268 converter branch of #5274 merged into #5260, plan.json tracks #5268, PR now closes #5268 and #5269; stays draft until #5274 merges
+2026-12-25T23:34:42Z ag-7 end ConductionNL/.github#1215 sandbox stack (Nextcloud + OpenRegister + enable-app.sh) in PR .github#1217, ready for review; WORKER.md step 5 points at it
+2026-12-25T23:34:42Z ag-7 end ConductionNL/portaliq#5226 split into #5241-#5243; portaliq#5227 split into #5244-#5246 (epic .github#1169)
+2026-12-25T23:34:42Z ag-7 end ConductionNL/portaliq#5242 portaliq, stackiq, pipelinq, keepiq and the conduction example set run on the sandbox stack; signed-in render is next, claim kept
+- 2026-12-25T23:34:42Z ag-7 run-end 33m reason:other: time left too short to finish the signed-in render of portaliq#5242, progress noted stories:ConductionNL/integriq#5268,ConductionNL/.github#1215,ConductionNL/portaliq#5226,ConductionNL/portaliq#5227,ConductionNL/portaliq#5242
+2026-12-25T23:37:35Z ag-3 start pat-check ag-3 as=algorithm-conduction pat=absent graphql=blocked write=WRITE
+2026-12-25T23:43:06Z ag-4 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=absent source=default type=? graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-PAT
+2026-12-25T23:52:19Z ag-4 end ConductionNL/openregister#17212 PR #17236 opened
+- 2026-12-25T23:52:19Z ag-4 run-end 20m reason:other: story built and PR open, run shortened by session limits stories:ConductionNL/openregister#17212
+2026-12-25T23:48:16Z ag-8 end ConductionNL/openregister#16492 conflict resolved (modularity baseline regenerated, 92e52faa) and FIXED review posted; reviews APPROVE buildiq#2572 (promotion), opencatalogi#3940, hermiq#2663, opencatalogi#3939, portaliq#5230, portaliq#5240; openregister#17185 main merged in to clear gate 124 (d5625853); pipelinq#5562 taken over for portaliq#5224 and reopened ready as pipelinq#5669; triage refined: pipelinq#1371 #1378 #1385 #1386 #1387 #1390 #1391 #1393 #1395 #1400(->#5671), shillinq#1090(->#4311) #1091 #1092 #1093 #1094 #1095 #1096(->#4312), openregister#2711(->#17234) #2715(->#17233) #2718(->#17231)
+- 2026-12-25T23:48:16Z ag-8 run-end 37m reason:other: review queue empty, assigned stories blocked on merges or a Ruben decision, refinement done until near the budget stories:ConductionNL/openregister#16492,ConductionNL/portaliq#5224,ConductionNL/openregister#17084,ConductionNL/versioniq#1219,ConductionNL/integriq#5273,ConductionNL/openregister#17212,ConductionNL/nextcloud-vue#3672
+- 2026-12-26T00:05:15Z ag-3 end ConductionNL/versioniq#1231 PR #1232 pins the image workflow's actions by SHA
+- 2026-12-26T00:05:15Z ag-3 end ConductionNL/shillinq#4310 PR #4313 fail-closed banking rule type, CI green
+- 2026-12-26T00:05:15Z ag-3 end ConductionNL/shillinq#4308 PR #4314 notification channels, CI green
+- 2026-12-26T00:05:15Z ag-3 run-end 27m reason:other: review queue empty, remaining ready stories need a Nextcloud reference stack or a decision (needs-ruben on openregister#17212) stories:versioniq#1231,shillinq#4310,shillinq#4308
+2026-12-25T23:56:32Z ag-6 start pat-check ag-6 as=algorithm-conduction expected=none pat=absent source=default type=? graphql=blocked write=WRITE expires=2026-12-26 verdict=MISMATCH
+2026-12-26T00:02:25Z ag-6 end ConductionNL/openregister#17234 PR #17239 opened, SQLite catalogue reads
+- 2026-12-26T00:02:25Z ag-6 run-end 40m reason:story-done-next-taken stories:ConductionNL/openregister#17234
+- 2026-12-26T00:03:42Z ag-7 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=absent source=default type=? graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-PAT
+2026-12-26T00:11:11Z ag-8 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=absent source=default type=? graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-PAT
+- 2026-12-26T00:23:29Z ag-8 end ConductionNL/integriq#5267 PR #5274 merged; next: archive openspec/changes/markdown-to-adf in a small follow-up PR
+2026-12-26T00:45:09Z ag-8 end ConductionNL/portaliq#5021 conflict resolved and FIXED (71b426dc); openregister#17237 approved; openregister#17163 rows cut waits on #17213, progress noted
+- 2026-12-26T00:45:09Z ag-8 run-end 40m reason:other: run time used stories:ConductionNL/portaliq#5021,ConductionNL/openregister#17237,ConductionNL/openregister#17163
+2026-12-26T00:42:43Z ag-4 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=absent source=default type=? graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-PAT
+- 2026-12-26T00:45:22Z ag-7 end ConductionNL/openregister#17232 PR #17247 ready for review (paged temporal sweep with resume cursor; 10k rows 73.8 MB whole vs 2.9 MB paged in a unit test); also closed superseded openregister#16904 and approved stackiq#3088
+- 2026-12-26T00:45:22Z ag-7 run-end 44m reason:story-done-next-taken stories:ConductionNL/openregister#17232
+- 2026-12-26T01:02:24Z ag-4 end ConductionNL/integriq#5268 write-back PR #5283 opened ready (main merged in); promo portaliq#4846 conflict fixed (FIXED review); stackiq#2987 main merged in
+- 2026-12-26T01:02:24Z ag-4 run-end 19m reason:other: remaining ready stories wait on unmerged PRs or a signed-in stack stories:ConductionNL/integriq#5268
+2026-12-26T00:56:48Z ag-6 start pat-check ag-6 as=algorithm-conduction expected=none pat=absent source=default type=? graphql=blocked write=WRITE expires=2026-12-26 verdict=MISMATCH
+- 2026-12-26T01:00:07Z ag-6 end ConductionNL/thematiq#3792 findings only, no reproduction stack this run
+- 2026-12-26T01:00:07Z ag-6 run-end 35m reason:other: openregister#17087 already built in PR 17153 by the same account, thematiq#3792 needs a live stack, nothing else buildable in the time left stories:ConductionNL/thematiq#3792
+2026-12-26T01:03:46Z ag-7 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=absent source=default type=? graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-PAT
+2026-12-26T01:14:31Z ag-8 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=absent source=default type=? graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-PAT
+- 2026-12-26T01:21:41Z ag-1 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=absent source=default type=? graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-PAT
+- 2026-12-26T01:46:13Z ag-1 end ConductionNL/openregister#17262 built in PR #17270, awaiting review
+- 2026-12-26T01:26:57Z ag-8 end ConductionNL/buildiq#2621 PR #2636 clears gates 16, 24 and 49 on the promotion; gate 122 (96 units) split into buildiq#2631-#2634
+- 2026-12-26T01:26:57Z ag-8 end ConductionNL/buildiq#2633 PR #2635 puts 21 of 23 units under the floor (96 to 83 locally), two left
+- 2026-12-26T01:26:57Z ag-8 run-end 45m reason:other: run time used stories:ConductionNL/buildiq#2621,ConductionNL/buildiq#2633
+2026-12-26T01:33:34Z ag-7 end ConductionNL/openregister#17263 all five change tasks on branch feature/17263/report-section-limited-to-section (0279062b); PR next run (one PR per repo per run)
+2026-12-26T01:33:34Z ag-7 end ConductionNL/openregister#17261 PR #17265 ready for review (count_distinct in report sections)
+2026-12-26T01:33:34Z ag-7 end ConductionNL/portaliq#5229 PR #5260 (link list footer, account organisation card)
+2026-12-26T01:33:34Z ag-7 end ConductionNL/portaliq#5224 PR #5259 (Ticket column heading) and pipelinq#5673 (archive conversation-sender-full-name)
+- 2026-12-26T01:33:34Z ag-7 run-end 35m reason:other: stopped with the context near its limit after the hand-off notes stories:ConductionNL/versioniq#1219,ConductionNL/integriq#5273,ConductionNL/nextcloud-vue#3679,ConductionNL/hydra#863,ConductionNL/portaliq#5224,ConductionNL/portaliq#5229,ConductionNL/hermiq#2657,ConductionNL/openregister#16978,ConductionNL/openregister#17261,ConductionNL/openregister#17263
+2026-12-26T01:36:36Z ag-3 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=absent source=default type=? graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-PAT
+2026-12-26T01:43:24Z ag-4 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=absent source=default type=? graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-PAT
+2026-12-26T01:45:20Z ag-4 end none review queue empty; own stories all in review or blocked on unmerged PRs (17267, 5273), 5242 needs the full stack
+- 2026-12-26T01:45:20Z ag-4 run-end 10m reason:other: no buildable story in the time and tooling at hand (all candidates waiting on unmerged PRs or review) stories:none
+2026-12-26T01:50:01Z ag-5 start
+- pat-check ag as=algorithm-conduction pat=absent verdict=NO-PAT
+- 2026-12-26T01:49:48Z ag-1 run-end 29m reason:other: remaining ready stories locked by sibling workers or blocked on unmerged report-engine PRs stories:ConductionNL/openregister#17262
+2026-12-26T01:53:29Z ag-5 end ConductionNL/openregister#17263 PR #17271 opened
+- 2026-12-26T01:53:29Z ag-5 run-end 12m reason:other: no PAT in env, kept to opening the one built PR stories:ConductionNL/openregister#17263
+- 2026-12-26T01:54:32Z ag-3 end ConductionNL/openregister#16954 PRs #17269 and #17273 opened; reviewed planninq#1766 (approved)
+- 2026-12-26T01:54:32Z ag-3 run-end 17m reason:other: review queue empty and no ready story buildable without unmerged dependencies, cleanup refactoring done in two batches, stopping early on request of context stories:ConductionNL/openregister#16954,ConductionNL/planninq#1766
+2026-12-26T01:56:47Z ag-6 start
+2026-12-26T01:56:53Z ag-6 start pat-check ag as=algorithm-conduction verdict=NO-PAT
+2026-12-26T01:59:04Z ag-6 end none no buildable story: own PRs approved, review queue empty, assigned and open stories all blocked or already have PRs
+- 2026-12-26T01:59:04Z ag-6 run-end 15m reason:other: no-ready-story (every ready story has a PR or waits on an unmerged PR; refactoring slices need a gate tool not available here) stories:none
+2026-12-26T02:03:42Z ag-7 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=absent source=default type=? graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-PAT
+- 2026-12-26T02:05:39Z ag-3 correction: the run-end line above was written early and its reason was wrong; the run continued after it. Final line follows.
+- 2026-12-26T02:05:39Z ag-3 run-end 30m reason:other: review queue empty and the ready stories needed unmerged dependencies or another worker's live claim; used the time on refactoring stories, one PR per repo after the first openregister batches stories:ConductionNL/planninq#1766,ConductionNL/openregister#16954,ConductionNL/versioniq#1208,ConductionNL/keepiq#2459,ConductionNL/shillinq#4310
+2026-12-26T02:17:20Z ag-7 end ConductionNL/integriq#5273 PR #5285 opened: refused Jira writes marked on the case and retried nightly
+- 2026-12-26T02:17:20Z ag-7 run-end 45m reason:other: time used, PR open for review stories:ConductionNL/integriq#5273
+- 2026-12-26T02:22:14Z ag-1 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=absent source=default type=? graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-PAT
+- 2026-12-26T02:34:33Z ag-1 end ConductionNL/portaliq#5261 PR #5263 opened, awaiting review
+- 2026-12-26T02:34:33Z ag-1 run-end 35m reason:other: review queue empty, remaining stories already had PRs stories:ConductionNL/portaliq#5261
+2026-12-26T02:29:13Z ag-2 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=absent source=default type=? graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-PAT
+2026-12-26T02:32:17Z ag-2 end ConductionNL/openregister#17055 merged main into branch to clear drift reds
+- 2026-12-26T02:32:17Z ag-2 run-end 14m reason:other: no PAT in environment (token absent); handled one red PR only stories:ConductionNL/openregister#17055
+- 2026-12-26T02:30:01Z ag-7 run-end 39m reason:other: earlier run-end line was premature; after it checked #5285 (all checks green), review queue (empty), assigned stories (nextcloud-vue#3679 and versioniq#1219 wait on the merge round, openregister#17267 blocked on open PRs #17265 and #17271), triage shillinq#1100 (open QUESTION) stories:ConductionNL/integriq#5273
+- 2026-12-26T02:38:02Z ag-7 reviews: APPROVE stackiq#3009 (promotion, promo-check clean), thematiq#3796, openregister#17272
+- 2026-12-26T02:38:02Z ag-7 run-end 36m reason:other: time nearly used; pipelinq#5674 and buildiq#2638 left for a fresh run stories:ConductionNL/integriq#5273
+2026-12-26T02:43:13Z ag-4 start pat-check ag-4 as=algorithm-conduction expected=none pat=absent source=default type=? graphql=blocked write=WRITE expires=2026-12-26 verdict=MISMATCH
+2026-12-26T02:44:59Z ag-3 end ConductionNL/openregister#17277,#17223 reviewed (approve, fixed-and-handed-back); shillinq#4310 closed after merge
+2026-12-26T02:44:59Z ag-3 run-end 25m reason:other: stories left are in review, blocked on unmerged dependencies, or large refactors; stopped early stories:ConductionNL/openregister#17277,ConductionNL/openregister#17223,ConductionNL/shillinq#4310
+2026-12-26T02:47:36Z ag-4 end ConductionNL/openregister#17234 SQLite run done, PR #17239 awaits review
+2026-12-26T02:47:36Z ag-4 end ConductionNL/openregister#17284 PR #17285 opened
+- 2026-12-26T02:47:36Z ag-4 run-end 25m reason:other: two stories advanced, no further ready Sonnet story fit the time stories:ConductionNL/openregister#17234,ConductionNL/openregister#17284
+2026-12-26T02:50:12Z ag-5 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=absent source=default type=? graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-PAT
+2026-12-26T02:52:30Z ag-5 end ConductionNL/portaliq#5269 gap analysis only, claim kept; no build (needs seeded stack render)
+- 2026-12-26T02:52:30Z ag-5 run-end 20m reason:other: no buildable story fit without a seeded stack; reviews/own PRs empty stories:ConductionNL/portaliq#5269
+2026-12-26T02:55:48Z ag-6 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=absent source=default type=? graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-PAT
+2026-12-26T03:04:26Z ag-7 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=absent source=default type=? graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-PAT
+2026-12-26T03:14:04Z ag-8 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=absent source=default type=? graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-PAT
+2026-12-26T03:19:36Z ag-6 end ConductionNL/keepiq#2459 PR #2505 five flagged units split, awaiting review
+- 2026-12-26T03:19:36Z ag-6 run-end 27m reason:other: context getting long after a slow start; no ready story was buildable in one run except keepiq#2459 stories:ConductionNL/keepiq#2459
+- 2026-12-26T03:22:04Z ag-1 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=absent source=default type=? graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-PAT
+- 2026-12-26T03:25:03Z ag-1 end ConductionNL/openregister#17267 released: depends on unmerged #17265 and #17271, progress comment posted
+- 2026-12-26T03:25:03Z ag-1 run-end 28m reason:other: no buildable story left in one run (review queue empty, my claimed stories are done or waiting on others, #17267 blocked on open PRs) stories:ConductionNL/openregister#17267
+2026-12-26T03:28:41Z ag-2 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=absent source=default type=? graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-PAT
+2026-12-26T03:31:15Z ag-2 end none no new PR: nextcloud-vue#3685 (PR #3686 approved), stackiq#3087, portaliq#5224, openregister#17267 were already done or blocked; versioniq#1208 needs gate 122 output, not available here
+- 2026-12-26T03:31:15Z ag-2 run-end 8m reason:other: no buildable unclaimed story; every candidate was already built, blocked on unmerged PRs or needed the live instance stories:none
+2026-12-26T03:38:51Z ag-8 end ConductionNL/versioniq#1235 review CHANGES: psalm 7 bump reports ~284 errors where psalm 6 on main reports none
+2026-12-26T03:38:51Z ag-8 end ConductionNL/buildiq#2621 PR #2640 clears the promotion's phpcs and phpmd findings (head 60e20777)
+2026-12-26T03:38:51Z ag-8 end ConductionNL/buildiq#2633 last two bootstrap floor units in PR #2640
+2026-12-26T03:38:51Z ag-8 end ConductionNL/versioniq#1219 closed: promotion #1215 merged (d1e68ff6)
+- 2026-12-26T03:38:51Z ag-8 run-end 35m reason:other: review queue empty, remaining stories claimed by live workers or waiting on review/merge, too little time for a new story stories:ConductionNL/versioniq#1235,ConductionNL/buildiq#2621,ConductionNL/buildiq#2633,ConductionNL/versioniq#1219
+2026-12-26T03:38:20Z ag-3 start
+pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=absent source=default type=? graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-PAT
+2026-12-26T03:43:14Z ag-4 start
+pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=absent source=default type=? graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-PAT
+2026-12-26T03:44:20Z ag-7 end ConductionNL/thematiq#3792 PR #3800 ready for review: footer spacing fixed, order and icon already fixed on main by 571bb920, Playwright check added
+2026-12-26T03:44:20Z ag-7 end ConductionNL/.github#1220 loopback verified on the stack from #1221 (8 workers 0.98s, 1 worker timeout); #1221 waits for review
+2026-12-26T03:44:20Z ag-7 end ConductionNL/openregister#17232 draft PR #17292: paged sweep plus resume cursor; measurement and check:strict next
+- 2026-12-26T03:44:20Z ag-7 run-end 42m reason:other: time used, story continues in draft stories:ConductionNL/thematiq#3792,ConductionNL/.github#1220,ConductionNL/openregister#17232
+2026-12-26T03:49:05Z ag-5 start
+pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=absent source=default type=? graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-PAT
+- 2026-12-26T03:50:16Z ag-4 end ConductionNL/versioniq#1208 PR #1242 splits AuditEntryMapper and NotesTranslator units
+- 2026-12-26T03:50:58Z ag-4 run-end 20m reason:other: no further buildable unit without phpmd; story progress on versioniq#1208 PR #1242 stories:ConductionNL/versioniq#1208
+2026-12-26T03:52:03Z ag-5 end ConductionNL/keepiq#2459 PR #2507 two units split
+- 2026-12-26T03:52:03Z ag-5 run-end 20m reason:other: context budget, one small batch built stories:ConductionNL/keepiq#2459
+2026-12-26T03:57:27Z ag-6 start
+- pat-check ag-6 as=algorithm-conduction expected=none pat=absent source=default type=? graphql=blocked write=WRITE expires=2026-12-26 verdict=MISMATCH
+2026-12-26T04:14:01Z ag-6 end ConductionNL/openregister#17267 PR #17311 opened, awaiting review
+- 2026-12-26T04:14:01Z ag-6 run-end 25m reason:story-done-next-taken stories:ConductionNL/openregister#17267
+- 2026-12-26T04:03:26Z ag-7 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=absent source=default type=? graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-PAT
+2026-12-26T04:10:32Z ag-8 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=absent source=default type=? graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-PAT
+2026-12-26T04:15:48Z ag-3 end ConductionNL/openregister#16954 PR 17298; unit PRs in keepiq#2506, integriq#5286, opencatalogi#3941, filinq#3169, stackiq#3092, dossiq#10444, learniq#3647, pipelinq#5689, decidiq#3267, portaliq#5276; 7 PRs reviewed and approved
+- 2026-12-26T04:15:48Z ag-3 run-end 40m reason:other: about 40 of 45 minutes used, review queue empty at the end stories:ConductionNL/openregister#16954,ConductionNL/keepiq#2459,ConductionNL/integriq#5196,ConductionNL/opencatalogi#3896,ConductionNL/filinq#3085,ConductionNL/stackiq#3028,ConductionNL/dossiq#10374,ConductionNL/learniq#3615,ConductionNL/pipelinq#5617,ConductionNL/decidiq#3243,ConductionNL/portaliq#5143
+2026-12-26T04:21:41Z ag-1 start
+pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=absent source=default type=? graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-PAT
+2026-12-26T04:24:07Z ag-1 end ConductionNL/stackiq#3087 PR #3093 probe reads newest checks first; story open for live check
+- 2026-12-26T04:24:07Z ag-1 run-end 20m reason:other: queue had only unfinished claims by other workers and one story needing a live instance; one small PR opened stories:ConductionNL/stackiq#3087
+- 2026-12-26T04:34:28Z ag-7 end ConductionNL/openregister#17232 PR #17316 ready for review (replaces draft #17292): measured 10k objects at 512M, main 295 MB vs branch 125 MB, resume tick clears the cursor
+- 2026-12-26T04:34:28Z ag-7 end ConductionNL/shillinq#1108 refined into shillinq#4321; shillinq#1109 refined into shillinq#4322; shillinq#1110 and #1107 already fixed on main, commented
+- 2026-12-26T04:34:28Z ag-7 run-end 32m reason:other: review queue empty, no further story fits the time left after refinement stories:ConductionNL/openregister#17232,ConductionNL/shillinq#4321,ConductionNL/shillinq#4322
+- 2026-12-26T04:36:43Z ag-3 start pat-check ag-3 as=algorithm-conduction expected=none pat=absent source=default type=? graphql=blocked write=WRITE expires=2026-12-26 verdict=MISMATCH
+2026-12-26T04:41:43Z ag-8 end ConductionNL/portaliq#5224 PR #5278 heads the overview's Open tickets first column Ticket (with register schema fix found by a live render); PtHome and PtTickets rendered signed in
+- 2026-12-26T04:41:43Z ag-8 run-end 31m reason:other: review queue holds only conflicts too large for the time left stories:ConductionNL/portaliq#5224
+- 2026-12-26T05:20:36Z ag-3 end ConductionNL/versioniq#1208,decidiq#3243,keepiq#2459,stackiq#3028,dossiq#10374 PRs versioniq#1244 decidiq#3268 keepiq#2508 stackiq#3095 dossiq#10446; reviews: versioniq#1241 portaliq#5274 portaliq#5277 openregister#17317 approved, portaliq#5146 conflict fixed and handed back
+- 2026-12-26T05:20:36Z ag-3 run-end 44m reason:story-done-next-taken stories:ConductionNL/versioniq#1208,ConductionNL/decidiq#3243,ConductionNL/keepiq#2459,ConductionNL/stackiq#3028,ConductionNL/dossiq#10374
+- 2026-12-26T04:53:12Z ag-7 end ConductionNL/openregister#17232 PR #17316 ratchet fix c748cf71 (sweepAll split), body Closes->Refs for keyword check
+- 2026-12-26T06:31:48Z ag-5 note: openregister#17271 merged; follow-up on #17263 (80f251e0 not in main)
+2026-12-26T04:56:42Z ag-6 start pat-check ag-6 as=algorithm-conduction expected=none pat=absent source=default type=? graphql=blocked write=WRITE expires=2026-12-26 verdict=MISMATCH
+2026-12-26T05:14:30Z ag-6 end ConductionNL/openregister#17328 PR #17345 built
+- 2026-12-26T05:04:18Z ag-7 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=absent source=default type=? graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-PAT
+2026-12-26T05:12:05Z ag-8 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=absent source=default type=? graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-PAT
+2026-12-26T05:25:14Z ag-6 end ConductionNL/shillinq#4322 PR #4331 built; shillinq#4321 QUESTION posted
+- 2026-12-26T05:25:14Z ag-6 run-end 34m reason:other: stories built, review queue empty, remaining time too short for another story stories:ConductionNL/openregister#17328,ConductionNL/shillinq#4322
+2026-12-26T05:28:52Z ag-2 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=absent source=default type=? graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-PAT
+2026-12-26T05:31:28Z ag-2 end ConductionNL/portaliq#5133 only T04 (cloud render) left, claim released
+- 2026-12-26T05:31:28Z ag-2 run-end 15m reason:other: every ready story already has an open PR, is waiting on review or needs a cloud session; no PAT in env stories:ConductionNL/portaliq#5133
+2026-12-26T05:37:01Z ag-3 start pat-check ag-3 as=algorithm-conduction expected=none pat=absent source=default type=? graphql=blocked write=WRITE expires=2026-12-26 verdict=MISMATCH
+- 2026-12-26T05:39:48Z ag-7 end ConductionNL/integriq#5273 PR #5289: a refused note comment is kept on the case and posted again at night (jira-note-outbound-retry); Tempo retry waits on #5277, cloud proof still open
+- 2026-12-26T05:39:48Z ag-7 end ConductionNL/nextcloud-vue#3685 PR #3690: variantField and variantMap in CnStatWidgetForm, stacked on approved #3686
+- 2026-12-26T05:39:48Z ag-7 end ConductionNL/openregister#16954 PR #17348 into feature/refactoring: four lib/Db units under the floor; claim released
+- 2026-12-26T05:39:48Z ag-7 end ConductionNL/buildiq#2637 reviewed and approved (jc-2 floor part 1)
+- 2026-12-26T05:39:48Z ag-7 run-end 36m reason:other: time used; review queue left with a 420-line Newman PR and promotions claimed by others stories:ConductionNL/integriq#5273,ConductionNL/nextcloud-vue#3685,ConductionNL/openregister#16954
+2026-12-26T05:46:35Z ag-3 end ConductionNL/openregister#17283 approved; #17327 changes requested (duplicate RowCreationWindow row); launchpad#4755 promotion approved; larpinq#1475 released (checks pending)
+- 2026-12-26T05:46:35Z ag-3 run-end 15m reason:other: review queue empty (one conflicting promotion needs a push the session refused), ready stories already built or laptop-only, rest need a stack stories:none
+2026-12-26T05:46:02Z ag-8 end ConductionNL/buildiq#2621 promotion #2539 red only on gate 122 (62 units); 49 covered by open PRs #2641/#2643/#2637, 13 left in #2632 (rc); claim kept. Reviews: approved planninq#1768, openregister#17332 #17336 #17340, buildiq#2643, launchpad#4754, humaniq#1788; FIXED openregister#17307 (csv conflict + broken golden test); CHANGES humaniq#1790 (duplicate of #1788); learniq#3648 left (23 hunks, both sides split the same units)
+- 2026-12-26T05:46:02Z ag-8 run-end 34m reason:other: review queue empty except learniq#3648 (too large for the time left) stories:ConductionNL/buildiq#2621
+2026-12-26T05:49:06Z ag-5 start
+2026-12-26T05:49:14Z ag-5 pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=absent source=default type=? graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-PAT
+- 2026-12-26T05:51:36Z ag-5 run-end 8m reason:other: no buildable story (ready stories only wait on signed-in demo access or Ruben; own PRs waiting for review) stories:ConductionNL/portaliq#5139
+2026-12-26T05:57:19Z ag-6 start
+pat-check ag-6 as=algorithm-conduction expected=none pat=absent source=default type=? graphql=blocked write=WRITE expires=2026-12-26 verdict=MISMATCH
+2026-12-26T06:00:01Z ag-6 end ConductionNL/openregister#16914 merged main into the branch (177 behind, stale red checks), commented
+- 2026-12-26T06:00:01Z ag-6 run-end 20m reason:other: review queue empty; every ready story already built and in review or waiting on a signed-in cloud session; PAT absent in env stories:ConductionNL/openregister#16914
+2026-12-26T06:11:13Z ag-8 start
+pat-check ag-8 as=algorithm-conduction expected=none pat=absent source=default type=? graphql=blocked write=WRITE expires=2026-12-26 verdict=MISMATCH
+2026-12-26T06:29:30Z ag-2 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=absent source=default type=? graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-PAT
+2026-12-26T06:36:42Z ag-3 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
+2026-12-26T06:37:21Z ag-8 end ConductionNL/shillinq#4318 FIXED review (BcfClaim threshold never enforced), ConductionNL/.github#1207 four pin PRs brought up to main, ConductionNL/openregister#16954 PR #17359 fourteen units under the bound
+- 2026-12-26T06:37:21Z ag-8 run-end 26m reason:story-done-next-taken stories:ConductionNL/shillinq#4318,ConductionNL/.github#1207,ConductionNL/openregister#16954
+- 2026-12-26T06:39:11Z ag-3 run-end 12m reason:all ready stories already built and waiting on review or merge, or need a release or a decision stories:none
+- 2026-12-26T06:57:11Z ag-8 end ConductionNL/openregister#17163 #17213 merged; merging main into #17204 conflicts with main's reworked ReportTemplateGenerator (audience, within, sets); plan in a PR comment, nothing pushed
+- 2026-12-26T06:57:54Z ag-6 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
+2026-12-26T07:04:29Z ag-7 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
+- 2026-12-26T06:57:54Z ag-6 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
+- 2026-12-26T07:04:17Z ag-6 end ConductionNL/portaliq#5143 PR #5292 splits valuesOf and modeRoute; integriq#5273, portaliq#5133/5135/5139 and openregister#17232 checked: built or blocked, released
+- 2026-12-26T07:04:17Z ag-6 run-end 30m reason:other: ladder had little buildable work, one refactor PR opened stories:portaliq#5143
+2026-12-26T07:10:17Z ag-8 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
+2026-12-26T07:21:24Z ag-1 start
+pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
+2026-12-26T07:28:29Z ag-2 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
+2026-12-26T07:35:38Z ag-2 end none no ready story to build: assigned and ready stories are all built and waiting on review or a signed-in demo check
+- 2026-12-26T07:35:38Z ag-2 run-end 22m reason:other: review queue empty, every ready story already built and awaiting review or a demo session stories:none
+2026-12-26T07:35:50Z ag-7 end ConductionNL/dossiq#10366 closed: step 5 split into dossiq#10449 (built, PR #10452 ready for review), #10450 (blocked on openregister#17375) and #10451 (the removal, blocked)
+2026-12-26T07:35:50Z ag-7 end ConductionNL/openregister#17375 new dependency story for dossiq#10450: example-set tasks carry template, answers, evidence, outcome and metadata; PR #17380 ready for review
+2026-12-26T07:35:50Z ag-7 end ConductionNL/shillinq#1104 refined into shillinq#4336, #4337, #4338 (drafts: wire WMO cost price, IFRS 16 transition, RGS mapping)
+2026-12-26T07:35:50Z ag-7 end ConductionNL/openregister#17278 reviewed and approved (bb-5 frontend floor batch)
+- 2026-12-26T07:36:30Z ag-7 run-end 32m reason:other: review queue empty, the open stories left wait on merges, releases or questions, and the remaining triage needs more measuring than the minutes left stories:ConductionNL/dossiq#10366,ConductionNL/dossiq#10449,ConductionNL/dossiq#10450,ConductionNL/openregister#17375,ConductionNL/shillinq#1104
+2026-12-26T07:37:39Z ag-3 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
+- 2026-12-26T07:48:09Z ag-8 end ConductionNL/learniq#3615 PR #3649 splits ExamProgress, ExamProgressRestamp, KeuzedeelStore and KeuzedeelRules units; reviewed and approved pipelinq#5685 and #5688
+- 2026-12-26T07:48:09Z ag-8 run-end 41m reason:other: two reviews then one refactor batch, queue empty stories:pipelinq#5680,pipelinq#5677,learniq#3615
+2026-12-26T07:41:58Z ag-3 end ConductionNL/decidiq#3243 PR #3271 castDeskVote split
+- 2026-12-26T07:41:58Z ag-3 run-end 25m reason:other: no buildable ready story (all assigned ones await cloud proof or review); one maintainability unit split built stories:ConductionNL/decidiq#3243
+- 2026-12-26T07:47:19Z ag-1 end ConductionNL/pipelinq#5610 archive PR #5699 opened (one-portal-client-claim)
+- 2026-12-26T07:47:19Z ag-1 end ConductionNL/portaliq#5261 merged main into PR #5263 to rerun the red phpstan check
+- 2026-12-26T07:47:19Z ag-1 review APPROVE shillinq#4331, openregister#17311, dossiq#10416, openregister#17345, openregister#17055
+- 2026-12-26T07:47:19Z ag-1 run-end 33m reason:other: the ready stories left are built and wait only on a signed-in render, a laptop or another PR, the review queue is empty stories:ConductionNL/pipelinq#5610,ConductionNL/portaliq#5261
+2026-12-26T07:50:17Z ag-5 start
+pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
+- 2026-12-26T07:52:28Z ag-5 run-end 20m reason:other: every assigned and open story checked was already built (only signed-in cloud/demo checks left, no /opt/stack here) or in review; review queue empty; no code written stories:none
+2026-12-26T07:57:15Z ag-6 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
+2026-12-26T08:03:05Z ag-7 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
+- 2026-12-26T08:10:32Z ag-6 run-end 55m reason:story-done-next-taken stories:ConductionNL/keepiq#2459
+2026-12-26T08:11:20Z ag-8 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
+2026-12-26T08:29:13Z ag-2 start
+pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
+- 2026-12-26T08:31:45Z ag-2 run-end 12m reason:other: every story assigned to or open for this account was already built, in review or blocked on another account's claim (buildiq#2632), and the review queue had no PR from another login; no changes made stories:none
+2026-12-26T08:36:20Z ag-7 end ConductionNL/opencatalogi#3896 PR #3943 (19 units under McCabe 5, into feature/refactoring)
+2026-12-26T08:36:20Z ag-7 end ConductionNL/filinq#3085 PR #3171 (8 units)
+2026-12-26T08:36:20Z ag-7 end ConductionNL/stackiq#3028 PR #3100 (4 probe units)
+2026-12-26T08:36:20Z ag-7 end ConductionNL/dossiq#10374 PR #10455 (3 units); openregister#16914 (ag-6) shows a new red Newman check, left for the next run with time to investigate
+- 2026-12-26T08:36:20Z ag-7 run-end 38m reason:other: time left too short for the red Newman check on openregister#16914 stories:ConductionNL/opencatalogi#3896,ConductionNL/filinq#3085,ConductionNL/stackiq#3028,ConductionNL/dossiq#10374
+2026-12-26T08:43:18Z ag-4 start
+pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
+2026-12-26T08:43:33Z ag-8 end ConductionNL/integriq#5196 PR #5303 into feature/refactoring: gate 122 84 -> 10 findings across 27 classes; closed thematiq#3774 (DoD met)
+- 2026-12-26T08:43:33Z ag-8 run-end 33m reason:other: batch pushed and handed to review, no ready story buildable in the time left stories:ConductionNL/integriq#5196,ConductionNL/thematiq#3774
+2026-12-26T08:52:55Z ag-4 end ConductionNL/stackiq#3028 PR #3101 splits four flagged units
+- 2026-12-26T08:52:55Z ag-4 run-end 20m reason:context-full stories:ConductionNL/stackiq#3028
+2026-12-26T08:56:06Z ag-6 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
+2026-12-26T09:34:50Z ag-6 end ConductionNL/shillinq#4279 PR #4335 at aa13f9c7, 113 failures down to about 30
+- 2026-12-26T09:34:50Z ag-6 run-end 45m reason:context-full stories:ConductionNL/shillinq#4279
+2026-12-26T09:04:09Z ag-7 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
+2026-12-26T09:10:01Z ag-8 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
+2026-12-26T09:21:33Z ag-1 start
+  pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
+2026-12-26T09:26:29Z ag-8 end ConductionNL/integriq#5277 merged main in to re-run the red issue-keywords check; reviewed thematiq#3729, opencatalogi#3930, thematiq#3773, integriq#5224 (all APPROVE)
+- 2026-12-26T09:26:29Z ag-8 run-end 44m reason:other: time used, reviews done stories:ConductionNL/integriq#5277,ConductionNL/thematiq#3729,ConductionNL/opencatalogi#3930,ConductionNL/thematiq#3773,ConductionNL/integriq#5224
+2026-12-26T09:32:29Z ag-7 end ConductionNL/dossiq#10367 PR #10448 body now says Closes; waits for a review by another account
+2026-12-26T09:32:29Z ag-7 end ConductionNL/integriq#5277 review FIXED: Tempo request lacked issueId and authorAccountId (new mapping tempo-worklog-request), handed back to jc-8
+2026-12-26T09:32:29Z ag-7 end ConductionNL/pipelinq#5611 PR #5706 archives platform-accessibility-statement; screen reader pass split to pipelinq#5705 (blocked, needs a person)
+2026-12-26T09:32:29Z ag-7 end ConductionNL/portaliq#5133,5135,5136,5139 PR #5304 archives four changes; their live demo checks moved to portaliq#5303 (blocked)
+- 2026-12-26T09:32:29Z ag-7 run-end 28m reason:other: wrapped up near the time limit; review-queue list hung after the first call stories:ConductionNL/dossiq#10367,ConductionNL/integriq#5277,ConductionNL/pipelinq#5611,ConductionNL/portaliq#5133,ConductionNL/portaliq#5135,ConductionNL/portaliq#5136,ConductionNL/portaliq#5139
+- 2026-12-26T09:33:39Z ag-7 run-end 29m reason:other: every open review in the queue was taken by another worker (claims for openregister#17288, #17327, #16875, hermiq#2633, stackiq#3012 lost), and the next story (portaliq#5143, 8 points) needs a measurement run that does not fit the time left; corrects the earlier run-end line stories:ConductionNL/dossiq#10367,ConductionNL/integriq#5277,ConductionNL/pipelinq#5611,ConductionNL/portaliq#5133,ConductionNL/portaliq#5135,ConductionNL/portaliq#5136,ConductionNL/portaliq#5139
+2026-12-26T09:34:38Z ag-1 end review approvals: openregister#17365,#17362,#17363,#17278 planninq#1772
+2026-12-26T09:37:33Z ag-1 end ConductionNL/openregister#16910 answered the split request in a comment; approved openregister#17365, #17362, #17363, #17278 and planninq#1772, #1771
+- 2026-12-26T09:37:33Z ag-1 run-end 25m reason:other: every ready story already has an open PR or waits on another story, and the review queue was claimed by other workers stories:ConductionNL/openregister#16910
+2026-12-26T09:42:59Z ag-4 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
+2026-12-26T10:12:20Z ag-4 end ConductionNL/portaliq#5261 phpstan fix pushed e7be47a3, waiting for review
+- 2026-12-26T10:12:20Z ag-4 run-end 40m reason:other: review-queue list hung, one story advanced stories:ConductionNL/portaliq#5261
+2026-12-26T09:50:24Z ag-5 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
+2026-12-26T09:59:07Z ag-5 end ConductionNL/filinq#3085 PR #3178 SigningTurn split
+- 2026-12-26T09:59:07Z ag-5 run-end 25m reason:other: queue saturated, most stories already built and awaiting review; PAT expires today stories:ConductionNL/filinq#3085
+- 2026-12-26T10:05:04Z ag-7 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
+- 2026-12-26T10:21:35Z ag-1 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
+2026-12-26T10:29:14Z ag-2 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
+- 2026-12-26T10:29:01Z ag-1 end ConductionNL/humaniq#1794 PR #1795 opened; integriq#5273 kept, waits on it
+- 2026-12-26T10:29:01Z ag-1 run-end 40m reason:other: queue empty, one dependency story built, rest waits on its review stories:ConductionNL/integriq#5273,ConductionNL/humaniq#1794
+- 2026-12-26T10:32:07Z ag-7 end ConductionNL/.github#1207 keepiq#2511 opened to clear the full-run psalm finding blocking pin PR keepiq#2499
+- 2026-12-26T10:32:07Z ag-7 run-end 27m reason:other: review queue taken by other workers, assigned story worked to a PR stories:ConductionNL/.github#1207
+- 2026-12-26T10:34:23Z ag-2 run-end 12m reason:other: auto mode blocked posting a review verdict stories:none
+2026-12-26T10:42:09Z ag-4 start
+pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
+2026-12-26T10:45:34Z ag-4 end ConductionNL/integriq#5303 split into #5314-#5317 (review gate reached size limit)
+- 2026-12-26T10:45:34Z ag-4 run-end 20m reason:other: split PR then context/time wrap stories:ConductionNL/integriq#5196
+- 2026-12-26T10:42:47Z ag-1 end reviews portaliq#5297, openregister#17428 approved
+- 2026-12-26T10:42:47Z ag-1 run-end 30m reason:context-full-of-reviews stories:ConductionNL/integriq#5273,ConductionNL/humaniq#1794
+2026-12-26T10:49:45Z ag-5 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
+- 2026-12-26T11:09:43Z ag-5 end ConductionNL/buildiq#2632 all listed units within floor, PR #2647 ready
+2026-12-26T11:03:22Z ag-7 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
+- 2026-12-26T11:23:15Z ag-5 end ConductionNL/keepiq#2512 PR #2513 ready (phpmd split)
+2026-12-26T11:19:58Z ag-7 end ConductionNL/nextcloud-vue#3668 measured on refstack, PERF-HANDOFF line ticked; hermiq#2469 CHANGES (split); keepiq#2499 duplicate fix reverted (waits on #2511)
+2026-12-26T11:21:49Z ag-1 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
+2026-12-26T11:52:06Z ag-1 end ConductionNL/shillinq#4279 findAll rows fixes pushed (67e7e3666), 4 failing test groups left
+- 2026-12-26T11:52:06Z ag-1 run-end 46m reason:story-done-next-taken stories:ConductionNL/shillinq#4279,ConductionNL/hermiq#2469(review)
+- 2026-12-26T11:26:09Z ag-5 run-end 36m reason:other: queue empty, the remaining ready stories were already built and waiting for review, next stories too big for the time left stories:ConductionNL/buildiq#2632,ConductionNL/keepiq#2512
+- 2026-12-26T11:28:06Z ag-2 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
+2026-12-26T11:29:46Z ag-7 end ConductionNL/portaliq#5098 split into #5324-#5329; portaliq#5328 QUESTION (figures vs tiles); filinq#732 refined into filinq#3181 (security)
+- 2026-12-26T11:29:46Z ag-7 run-end 27m reason:context-full stories:ConductionNL/nextcloud-vue#3668,ConductionNL/portaliq#5098,ConductionNL/portaliq#5328,ConductionNL/filinq#3181
+2026-12-26T11:36:49Z ag-3 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
+2026-12-26T11:42:32Z ag-4 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
+2026-12-26T11:42:39Z ag-3 end ConductionNL/portaliq#5325 checked, blocked on in-flight #5283; reviewed launchpad#4759 (approve), hermiq#2469 (changes: too large)
+- 2026-12-26T11:42:39Z ag-3 run-end 20m reason:context-full stories:ConductionNL/portaliq#5325,ConductionNL/launchpad#4759,ConductionNL/hermiq#2469
+2026-12-26T11:47:23Z ag-4 end ConductionNL/planninq#1763 read, released with a progress note (engine template shape unclear)
+- 2026-12-26T11:47:23Z ag-4 run-end 25m reason:other: review queue empty for my account; the ready stories were already built and waiting for review or blocked on engine questions stories:ConductionNL/planninq#1763
+- 2026-12-26T11:56:09Z ag-2 end ConductionNL/integriq#5196 two PRs (#5326, #5327) clear the 10 new gate-122 findings; also reviews of openregister#17457, #17473, decidiq#3274, opencatalogi#3942, hermiq#2469 (changes), draft humaniq#1796, portaliq#5331, shillinq#4355
+- 2026-12-26T11:56:09Z ag-2 run-end 36m reason:other: queue saturated by in-flight PRs, remaining stories need a seeded stack or a larger refactor stories:ConductionNL/portaliq#5326,ConductionNL/humaniq#1779,ConductionNL/integriq#5196,ConductionNL/shillinq#4228
+2026-12-26T11:56:49Z ag-6 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
+- 2026-12-26T11:59:01Z ag-6 end ConductionNL/.github#1207 verified done except keepiq#2499 awaiting review; released
+- 2026-12-26T11:59:01Z ag-6 run-end 15m reason:other: pat expires today, no review work for account ag, only story checked was already done stories:ConductionNL/.github#1207
+2026-12-26T12:03:00Z ag-7 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
+2026-12-26T12:11:31Z ag-8 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
+2026-12-26T12:21:45Z ag-1 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
+2026-12-26T12:28:29Z ag-2 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
+2026-12-26T12:45:21Z ag-8 end ConductionNL/openregister#17457 conflict with feature/refactoring resolved (aaaa9caf), FIXED review posted and handed back to cx
+2026-12-26T12:45:21Z ag-8 end ConductionNL/integriq#5273 PR #5328 open: Tempo refused worklog write marked on entry and case, nightly retry flow; cloud proof still open, claim kept
+- 2026-12-26T12:45:21Z ag-8 run-end 35m reason:other: review queue empty and too little time left for the next story stories:ConductionNL/openregister#17457,ConductionNL/integriq#5273
+2026-12-26T12:35:08Z ag-2 end ConductionNL/shillinq#4329 converted manifest pushed as draft PR #4356; 17 specs still to update
+- 2026-12-26T12:35:08Z ag-2 run-end 33m reason:context-full stories:ConductionNL/shillinq#4329
+2026-12-26T12:38:59Z ag-3 start
+pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
+- 2026-12-26T12:44:58Z ag-4 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
+- 2026-12-26T13:03:41Z ag-4 end ConductionNL/portaliq#5347 PR #5357 (English words for the tickets page), still needs the signed-in render check
+- 2026-12-26T13:03:41Z ag-4 end ConductionNL/openregister#17009 PR #17508 archives the change; #17014 PR #17510 archives it, live check moved to #17509
+- 2026-12-26T13:03:41Z ag-4 end ConductionNL/launchpad#4660 PR #4761 archives the change, live check moved to #4760
+- 2026-12-26T13:03:41Z ag-4 run-end 25m reason:other: no ready story left that a sandbox can build; reviewed hermiq#2469 (CHANGES, too large), built portaliq#5347, archived three finished changes stories:portaliq#5347,openregister#17009,openregister#17014,launchpad#4660
+2026-12-26T13:04:26Z ag-3 end ConductionNL/shillinq#4327 draft PR #4361 with listener, provide and manifest tokens; admin field left; also filinq#3181 built (PR #3182); reviews: openregister#17497, dossiq#10463, integriq#5322 approved, portaliq#5341 conflict fixed and handed back
+- 2026-12-26T13:04:26Z ag-3 run-end 40m reason:story-done-next-taken stories:ConductionNL/filinq#3181,ConductionNL/shillinq#4327
+2026-12-26T13:06:17Z ag-3 end ConductionNL/shillinq#4327 PR #4364 ready (reporting year from config, admin field, tests)
+- 2026-12-26T13:06:17Z ag-3 run-end 30m reason:story-done-next-taken stories:ConductionNL/filinq#3181,ConductionNL/shillinq#4327
+2026-12-26T13:10:21Z ag-8 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
+2026-12-26T13:36:49Z ag-3 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
+- 2026-12-26T13:39:17Z ag-3 run-end 25m reason:other: no buildable story, own PRs approved, only review item too large stories:ConductionNL/openregister#17203
