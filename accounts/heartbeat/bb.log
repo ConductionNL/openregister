@@ -387,3 +387,5 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 2026-12-26T15:43:15Z bb-1 start
 pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
 - 2026-12-26T15:50:33Z bb-2 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
+2026-12-26T15:55:34Z bb-6 end ConductionNL/planninq#1779 PR planninq#1784 fixes the red refactoring promotion (risky tests, phpstan); buildiq#2605 slice in PR buildiq#2650; shillinq#4241 and portaliq#5295 found already green; 8 PRs reviewed and approved
+- 2026-12-26T15:55:34Z bb-6 run-end 42m reason:other: no claimable review or ready story left in the window; PRs reviewed, claims released stories:ConductionNL/planninq#1779,ConductionNL/buildiq#2605,ConductionNL/shillinq#4241,ConductionNL/portaliq#5295
