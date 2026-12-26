@@ -110,21 +110,6 @@ final class BuiltinIntegrationServices {
 	];
 
 	/**
-	 * The population-run bundle every schema run service takes.
-	 *
-	 * @var array{0: class-string, 1: array<string, string>}
-	 */
-	private const SCHEMA_POPULATION_RUNS = [
-		\OCA\OpenRegister\Service\Schema\SchemaPopulationRuns::class,
-		[
-			'runMapper'      => \OCA\OpenRegister\Db\SchemaRunMapperInterface::class,
-			'runEntryMapper' => \OCA\OpenRegister\Db\SchemaRunEntryMapperInterface::class,
-			'schemaMapper'   => \OCA\OpenRegister\Db\SchemaMapperInterface::class,
-			'objectSource'   => self::CONTAINER,
-		],
-	];
-
-	/**
 	 * Named constructor arguments per service class.
 	 *
 	 * @var array<class-string, array<string, string|array{0: class-string, 1: array<string, string>}>>
@@ -146,7 +131,7 @@ final class BuiltinIntegrationServices {
 					'taskService'    => \OCA\OpenRegister\Kernel\Contracts\ObjectCalendarTasksInterface::class,
 					'registerMapper' => \OCA\OpenRegister\Db\RegisterMapperInterface::class,
 					'schemaMapper'   => \OCA\OpenRegister\Db\SchemaMapperInterface::class,
-					'objectService'  => \OCA\OpenRegister\Service\ObjectService::class,
+					'objectService'  => \OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface::class,
 				],
 			],
 			'l10n'     => \OCP\IL10N::class,
@@ -399,20 +384,6 @@ final class BuiltinIntegrationServices {
 			'db'                    => \OCP\IDBConnection::class,
 			'container'             => self::CONTAINER,
 			'runtime'               => \OCA\OpenRegister\Service\LinkServiceRuntime::class,
-		],
-		\OCA\OpenRegister\Service\Schema\SchemaDiffService::class => [],
-		\OCA\OpenRegister\Service\Schema\SchemaMigrationPlanner::class => [],
-		\OCA\OpenRegister\Service\Schema\SchemaVersioningService::class => [
-			'changelog' => \OCA\OpenRegister\Kernel\Contracts\Core\SchemaChangelogRecorderInterface::class,
-			'runs'      => self::SCHEMA_POPULATION_RUNS,
-		],
-		\OCA\OpenRegister\Service\Schema\SchemaRevalidationService::class => [
-			'runs'           => self::SCHEMA_POPULATION_RUNS,
-			'validateObject' => \OCA\OpenRegister\Service\Object\ValidateObject::class,
-		],
-		\OCA\OpenRegister\Service\Schema\SchemaMigrationService::class => [
-			'planner' => \OCA\OpenRegister\Service\Schema\SchemaMigrationPlanner::class,
-			'runs'    => self::SCHEMA_POPULATION_RUNS,
 		],
 		// An external register (BAG, BRK, WOZ, ...) read through a configured OpenConnector source;
 		// IntegrationWiring::bootObjectSources() adds it to the object source registry.

@@ -5316,25 +5316,9 @@ class AggregationRunner implements AggregationRunnerInterface, AdhocAggregationI
 	 * @return array<string, array<int, array<string, mixed>>>|null
 	 */
 	private function nativeJoinedGroups(JoinedAggregation $joined): ?array {
-		$groupBySpec = ['fields' => $joined->getJoinedFields()];
 		$native = [];
 		foreach ($joined->selectEntries as $entry) {
-			$single = $this->tryNativeWithSpec(
-				request: new NativeAggregationRequest(
-					register: $joined->register,
-					schema: $joined->schema,
-					spec: $this->entrySpec(
-						metric: $entry['metric'],
-						field: $entry['field'],
-						rest: [
-							'filter'  => $joined->filter,
-							'groupBy' => $groupBySpec,
-							'rowRbac' => $joined->rowRbac,
-						]
-					)
-				)
-			);
-
+			$single = $this->joinedEntryNative(joined: $joined, entry: $entry);
 			if ($single === null) {
 				return null;
 			}
@@ -5344,6 +5328,26 @@ class AggregationRunner implements AggregationRunnerInterface, AdhocAggregationI
 
 		return $native;
 	}//end nativeJoinedGroups()
+
+	/**
+	 * The native grouped result of one select entry of the joined side, or null when it cannot run natively.
+	 *
+	 * @param JoinedAggregation    $joined The joined side.
+	 * @param array<string, mixed> $entry  One select entry (`alias`, `metric`, `field`).
+	 *
+	 * @return array<string, mixed>|null
+	 */
+	private function joinedEntryNative(JoinedAggregation $joined, array $entry): ?array {
+		$spec = $this->entrySpec(
+			metric: $entry['metric'],
+			field: $entry['field'],
+			rest: ['filter' => $joined->filter, 'groupBy' => ['fields' => $joined->getJoinedFields()], 'rowRbac' => $joined->rowRbac]
+		);
+
+		return $this->tryNativeWithSpec(
+			request: new NativeAggregationRequest(register: $joined->register, schema: $joined->schema, spec: $spec)
+		);
+	}//end joinedEntryNative()
 
 	/**
 	 * The joined lookup computed in PHP: hydrate ONCE, reduce per select entry.

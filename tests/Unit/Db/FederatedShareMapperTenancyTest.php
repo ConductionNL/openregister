@@ -6,7 +6,7 @@
  * `FederationController::shares()` and `::revokeShare()` are `#[NoAdminRequired]`
  * and carry no guard in the controller body — deliberately, because the guard
  * lives one layer down: every query this mapper builds for a SESSION caller
- * passes through `MultiTenancyTrait::applyOrganisationFilter()`, which fails
+ * passes through Core's tenancy port (`MapperTenancyInterface::applyOrganisationFilter()`, MultiTenancyTrait underneath), which fails
  * CLOSED (`1 = 0`) when there is no active organisation. `revokeShare()` reaches
  * it through `updateFromArray()` → `find()`, so another organisation's share is
  * a `DoesNotExistException` → 404 rather than a 403 that would confirm the id
@@ -40,35 +40,38 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Db;
 
 use OCA\OpenRegister\Db\FederatedShareMapper;
-use OCA\OpenRegister\Db\OrganisationMapper;
-use OCA\OpenRegister\Db\Tenancy\TenancyServices;
+use OCA\OpenRegister\Tests\Unit\Db\Tenancy\RecordingMapperTenancy;
 use OCP\DB\QueryBuilder\IExpressionBuilder;
 use OCP\DB\QueryBuilder\IQueryBuilder;
 use OCP\IAppConfig;
 use OCP\IDBConnection;
-use OCP\IGroupManager;
-use OCP\IUserSession;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Organisation scoping on the federated-share queries a local session reaches.
  *
  * @covers \OCA\OpenRegister\Db\FederatedShareMapper
- * @uses \OCA\OpenRegister\Db\Tenancy\TenancyServices
  * @uses \OCA\OpenRegister\Kernel\Contracts\ListQuery
  */
 class FederatedShareMapperTenancyTest extends TestCase {
 
 	/**
-	 * The mapper under test, instrumented to record organisation-filter calls.
+	 * The mapper under test.
 	 *
 	 * @var FederatedShareMapper
 	 */
 	private FederatedShareMapper $mapper;
 
 	/**
+	 * Core's tenancy port, doubled to record organisation-filter calls and stop the query there.
+	 *
+	 * @var RecordingMapperTenancy
+	 */
+	private RecordingMapperTenancy $tenancy;
+
+	/**
 	 * Build the mapper over a query builder that records nothing but its own
-	 * fluency, plus an override that records whether the organisation filter ran.
+	 * fluency, and a tenancy port double that records whether the organisation filter ran.
 	 *
 	 * @return void
 	 */
@@ -91,37 +94,12 @@ class FederatedShareMapperTenancyTest extends TestCase {
 		$db = $this->createMock(IDBConnection::class);
 		$db->method('getQueryBuilder')->willReturn($qb);
 
-		$this->mapper = new class($db, new TenancyServices($this->createMock(OrganisationMapper::class), $this->createMock(IUserSession::class), $this->createMock(IGroupManager::class)), $this->createMock(IAppConfig::class)) extends FederatedShareMapper {
-
-			/**
-			 * Names of the methods that reached the organisation filter.
-			 *
-			 * @var string[]
-			 */
-			public array $filtered = [];
-
-			/**
-			 * Record the call instead of building SQL, and stop the query there.
-			 *
-			 * @param IQueryBuilder $qb The query under construction.
-			 * @param string $columnName The organisation column.
-			 * @param bool $allowNullOrg Whether NULL-org rows are admitted.
-			 * @param string $tableAlias The table alias.
-			 * @param bool $multiTenancyEnabled Whether tenancy is on.
-			 *
-			 * @return void
-			 */
-			protected function applyOrganisationFilter(
-				IQueryBuilder $qb,
-				string $columnName = 'organisation',
-				bool $allowNullOrg = false,
-				string $tableAlias = '',
-				bool $multiTenancyEnabled = true,
-			): void {
-				$this->filtered[] = ($allowNullOrg === true ? 'allow-null' : 'strict');
+		$this->tenancy = new RecordingMapperTenancy(
+			onFilter: static function (): void {
 				throw new \RuntimeException('organisation-filter-reached');
 			}
-		};
+		);
+		$this->mapper  = new FederatedShareMapper($db, $this->tenancy, $this->createMock(IAppConfig::class));
 
 	}//end setUp()
 
@@ -137,7 +115,7 @@ class FederatedShareMapperTenancyTest extends TestCase {
 		try {
 			$this->mapper->findAll();
 		} finally {
-			$this->assertSame(['strict'], $this->mapper->filtered);
+			$this->assertSame(['strict'], $this->tenancy->calls());
 		}
 
 	}//end testFindAllAppliesTheOrganisationFilter()
@@ -155,7 +133,7 @@ class FederatedShareMapperTenancyTest extends TestCase {
 		try {
 			$this->mapper->find(id: 42);
 		} finally {
-			$this->assertSame(['strict'], $this->mapper->filtered);
+			$this->assertSame(['strict'], $this->tenancy->calls());
 		}
 
 	}//end testFindAppliesTheOrganisationFilter()
@@ -173,7 +151,7 @@ class FederatedShareMapperTenancyTest extends TestCase {
 		try {
 			$this->mapper->updateFromArray(id: 42, data: ['status' => 'revoked']);
 		} finally {
-			$this->assertSame(['strict'], $this->mapper->filtered);
+			$this->assertSame(['strict'], $this->tenancy->calls());
 		}
 
 	}//end testUpdateFromArrayReachesTheGuardedRead()
@@ -194,7 +172,7 @@ class FederatedShareMapperTenancyTest extends TestCase {
 			$this->assertStringNotContainsString('organisation-filter-reached', $e->getMessage());
 		}
 
-		$this->assertSame([], $this->mapper->filtered);
+		$this->assertSame([], $this->tenancy->calls());
 
 	}//end testFindByTokenIsDeliberatelyNotOrganisationFiltered()
 }//end class

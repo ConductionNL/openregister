@@ -22,10 +22,17 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Object;
 
+use OCA\OpenRegister\Db\AuditTrail\ObjectAuditEvent;
+use OCA\OpenRegister\Db\AuditTrail\RevertOptions;
 use OCA\OpenRegister\Db\AuditTrailMapperInterface;
 use OCA\OpenRegister\Db\DraftVersionMapper;
+use OCA\OpenRegister\Db\ObjectEntity;
+use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
+use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
+use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCP\IDBConnection;
+use Throwable;
 
 /**
  * What a promotion writes in one transaction: the object, its audit entry and the deleted draft.
@@ -51,4 +58,59 @@ final class DraftPromotionWrites {
 		public readonly IDBConnection $db,
 	) {
 	}//end __construct()
+
+	/**
+	 * Save the merged object over the published one through the normal save path.
+	 *
+	 * @param array<string, mixed> $merged    The published data with the draft's changes, as DraftService::merged() returns it.
+	 * @param ObjectEntity         $published The published object.
+	 * @param Schema               $schema    The object's schema.
+	 *
+	 * @return ObjectEntity The saved object.
+	 *
+	 * @throws Throwable What the save refuses with (validation, hooks).
+	 */
+	public function saveMerged(array $merged, ObjectEntity $published, Schema $schema): ObjectEntity {
+		return $this->objects->saveObject(
+			object: $merged,
+			options: new ObjectSaveOptions(
+				target: new ObjectFindTarget(register: $published->getRegister(), schema: $schema),
+				uuid: (string)$published->getUuid()
+			)
+		);
+	}//end saveMerged()
+
+	/**
+	 * Write the promotion's audit trail row on the saved object.
+	 *
+	 * @param ObjectEntity         $saved   The saved object.
+	 * @param string               $action  The audit action.
+	 * @param array<string, mixed> $context The audit context of the promotion.
+	 *
+	 * @return void
+	 */
+	public function recordPromotion(ObjectEntity $saved, string $action, array $context): void {
+		$this->auditTrails->recordObjectEvent(
+			event: new ObjectAuditEvent(object: $saved, action: $action, context: $context)
+		);
+	}//end recordPromotion()
+
+	/**
+	 * The object as the audit trail rebuilds it at one version, or null when it cannot.
+	 *
+	 * @param ObjectEntity $object  The published object.
+	 * @param string       $version The version.
+	 *
+	 * @return ObjectEntity|null
+	 */
+	public function objectAtVersion(ObjectEntity $object, string $version): ?ObjectEntity {
+		try {
+			return $this->auditTrails->revertObjectWith(
+				identifier: clone $object,
+				options: new RevertOptions(until: $version, overwriteVersion: true)
+			);
+		} catch (Throwable) {
+			return null;
+		}
+	}//end objectAtVersion()
 }//end class
