@@ -1,0 +1,155 @@
+##
+# update-memory.yml: a full OpenRegister update under memory_limit=512M on a
+# database with realistic data.
+#
+# ConductionNL/openregister#14848: a repair step that read every flow run's
+# full row, `log` column included, ran a customer's update out of memory. No
+# test caught it, because CI only ever updated empty databases. This job
+# installs Nextcloud 35 on PostgreSQL with OpenRegister, seeds it with flows,
+# thousands of flow runs with large logs (well above the limit in total),
+# objects and object files (tests/perf/seed-update.sh), sets the installed
+# version back and runs `occ upgrade` with PHP's memory_limit at 512M
+# (tests/perf/update-under-limit.sh). It fails when any repair step runs out
+# of memory, or the update fails otherwise, and names the repair step that
+# was running.
+#
+# NOT YET BLOCKING: like object-write-budget.yml, the job is red on a breach
+# but the workflow is not required by the ruleset until it has run green on
+# main.
+#
+# Spec: openspec/specs/upgrade-performance/spec.md
+##
+
+name: Update under 512 MB
+
+permissions:
+  contents: read
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
+    branches: [main]
+    paths:
+      - 'appinfo/info.xml'
+      - 'lib/**/Repair/**'
+      - 'lib/Repair/**'
+      - 'lib/Migration/**'
+      - 'lib/Db/**'
+      - 'tests/perf/seed-update*'
+      - 'tests/perf/update-under-limit.sh'
+      - '.github/workflows/update-memory.yml'
+  workflow_dispatch:
+
+concurrency:
+  group: update-memory-${{ github.event_name }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  update:
+    if: github.event_name != 'pull_request' || github.event.pull_request.draft == false
+    name: "Update under memory_limit=512M on seeded data (not yet blocking)"
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+
+    services:
+      postgres:
+        image: pgvector/pgvector:pg16
+        env:
+          POSTGRES_USER: nextcloud
+          POSTGRES_PASSWORD: nextcloud
+          POSTGRES_DB: nextcloud
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd="pg_isready -U nextcloud"
+          --health-interval=10s
+          --health-timeout=5s
+          --health-retries=5
+
+    steps:
+      - name: Checkout Nextcloud server
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          repository: nextcloud/server
+          ref: stable35
+          path: server
+
+      - name: Checkout server submodules
+        run: git -C server submodule update --init 3rdparty
+
+      - name: Checkout app
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          path: server/apps/openregister
+
+      - name: Set up PHP
+        uses: shivammathur/setup-php@c91f2a269170e088f7ac26baf75b2ed61772ce8a # 2.41.0
+        with:
+          php-version: '8.4'
+          extensions: mbstring, intl, pgsql, pdo_pgsql, zip, gd, curl, xml, json
+          coverage: none
+          tools: composer:v2
+
+      - name: Cache composer downloads
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.cache/composer
+          key: ${{ runner.os }}-composer-update-memory-${{ hashFiles('server/apps/openregister/composer.lock') }}
+          restore-keys: ${{ runner.os }}-composer-update-memory-
+
+      - name: Install Nextcloud
+        working-directory: server
+        run: |
+          php occ maintenance:install \
+            --database pgsql \
+            --database-host 127.0.0.1 \
+            --database-port 5432 \
+            --database-name nextcloud \
+            --database-user nextcloud \
+            --database-pass nextcloud \
+            --admin-user admin \
+            --admin-pass admin
+          php occ config:system:set appstoreenabled --value=false --type=boolean
+
+      - name: Install app dependencies and enable app
+        run: |
+          cd server/apps/openregister
+          composer install --no-dev --no-progress --prefer-dist --optimize-autoloader
+          cd ../..
+          php occ app:enable openregister
+
+      - name: Serve Nextcloud
+        working-directory: server
+        run: |
+          PHP_CLI_SERVER_WORKERS=4 nohup php -S localhost:8080 > "$RUNNER_TEMP/serve.log" 2>&1 &
+          echo $! > "$RUNNER_TEMP/serve.pid"
+          for _ in $(seq 1 30); do
+            [ "$(curl -s -o /dev/null -w '%{http_code}' localhost:8080/status.php)" = 200 ] && exit 0
+            sleep 1
+          done
+          echo "Nextcloud did not answer on :8080"; cat "$RUNNER_TEMP/serve.log"; exit 1
+
+      - name: Seed flows, flow runs, objects and files
+        working-directory: server/apps/openregister
+        run: NC_AUTH=admin:admin tests/perf/seed-update.sh
+
+      - name: Stop serving
+        run: kill "$(cat "$RUNNER_TEMP/serve.pid")" || true
+
+      - name: Update under memory_limit=512M
+        working-directory: server
+        env:
+          MEMORY_LIMIT: 512M
+        run: apps/openregister/tests/perf/update-under-limit.sh
+
+      - name: Keep the update log
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: update-under-limit-log
+          path: ${{ runner.temp }}/update-under-limit.log
+          if-no-files-found: ignore
