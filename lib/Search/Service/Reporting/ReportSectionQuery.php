@@ -119,6 +119,10 @@ class ReportSectionQuery {
 	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-custom-calculated-metrics
 	 */
 	private function metricData(ReportSectionSource $source, array $section, array $filter, array $sets=[]): array {
+		if (is_string($section['groupBy'] ?? null) === true) {
+			return $this->metricGroups(source: $source, read: ['filter' => $filter, 'section' => $section]);
+		}
+
 		$value = $this->metricValue(source: $source, section: $section, filter: $filter, sets: $sets);
 		$decimals = max(0, min(6, (int)($section['decimals'] ?? 1)));
 		if ($value !== null) {
@@ -129,6 +133,33 @@ class ReportSectionQuery {
 
 		return ['groups' => [['key' => (string)($section['title'] ?? $section['key'] ?? 'Metric'), 'value' => $value]], 'metric' => $metric];
 	}//end metricData()
+
+	/**
+	 * A calculated metric per value of `groupBy`, each aggregation run once, grouped, with the caller's rights.
+	 *
+	 * @param ReportSectionSource  $source Where the section counts.
+	 * @param array<string, mixed> $read   `{filter, section}`: the filter narrowed to the period, and the section.
+	 *
+	 * @return array{groups: array<int, array<string, mixed>>, metric: array<string, mixed>}
+	 *
+	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-custom-calculated-metrics
+	 */
+	private function metricGroups(ReportSectionSource $source, array $read): array {
+		$section = (array)($read['section'] ?? []);
+		$run = fn (string $metric, ?string $field, array $extra, string $groupBy): array => (array)($this->run(
+			source: $source,
+			query: $this->query(
+				metric: $metric,
+				field: $field,
+				filter: array_merge((array)($read['filter'] ?? []), $extra),
+				layout: new AggregationLayout(groupBy: ['field' => $groupBy])
+			)
+		)['groups'] ?? []);
+		$decimals = max(0, min(6, (int)($section['decimals'] ?? 1)));
+		$groups = (new ReportMetricExpression(expression: (string)($section['expression'] ?? '')))->groupedValues(run: $run, section: $section);
+
+		return ['groups' => $groups, 'metric' => self::metricBlock(section: $section, value: null, decimals: $decimals)];
+	}//end metricGroups()
 
 	/**
 	 * The unrounded value of a calculated metric's expression.
