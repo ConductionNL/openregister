@@ -64,3 +64,5 @@ pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=prese
 pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
 - 2026-12-26T16:53:04Z rn-8 end ConductionNL/portaliq#5372 render check found the list dropped on an open record; fixed, ready PR #5403; merged main into portaliq#5369 to clear its conflict
 - 2026-12-26T16:53:04Z rn-8 run-end 31m reason:other: review queue empty; story moved to a ready PR, state fetch stalled ~8 min stories:ConductionNL/portaliq#5372,ConductionNL/portaliq#5369
+2026-12-26T16:56:20Z rn-7 end ConductionNL/portaliq#5327 Playwright for the four ticket scenarios on #5384 (head 63ec32c2), story in review; approved openregister#16873 (security review per #17036 DECIDED b); resolved the conflict on portaliq#5373 and handed it back
+- 2026-12-26T16:56:20Z rn-7 run-end 39m reason:story-done-next-taken stories:ConductionNL/portaliq#5327,ConductionNL/openregister#17036,ConductionNL/openregister#16873,ConductionNL/portaliq#5373
