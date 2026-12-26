@@ -136,22 +136,4 @@ interface FlowRunWriterInterface {
 	 * @spec openspec/specs/flow-run-subjects/spec.md
 	 */
 	public function writeSubjects(FlowRun $run): bool;
-
-	/**
-	 * One page of the runs that fired on an object and have no subjects yet, by ascending id.
-	 *
-	 * The read behind the run-subject repair step. The filter is in SQL, so an
-	 * instance that was seeded before reads no row, and the page is keyset
-	 * (`id > $afterId`), so a run written while the step pages neither shifts a
-	 * page nor is read twice.
-	 *
-	 * @param integer            $afterId The last id of the previous page; 0 for the first page.
-	 * @param integer            $limit   The page size.
-	 * @param array<int, string> $columns The columns to read.
-	 *
-	 * @return array<int, FlowRun> The runs, ordered by id.
-	 *
-	 * @spec openspec/changes/seed-run-subjects-reads-unseeded/specs/upgrade-performance/spec.md
-	 */
-	public function findUnseededSubjectRuns(int $afterId, int $limit, array $columns): array;
 }//end interface

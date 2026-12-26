@@ -800,36 +800,6 @@ class FlowRunMapper extends QBMapper implements FlowRunMapperInterface {
 	}//end writeSubjects()
 
 	/**
-	 * One page of the runs that fired on an object and have no subjects yet, by ascending id.
-	 *
-	 * `subjects` is NULL until a subject is recorded: FlowRunSubjects only ever
-	 * writes a non-empty map, so `IS NULL` is the exact "nothing recorded" test
-	 * and needs no comparison on the JSON column, which PostgreSQL refuses.
-	 *
-	 * @param integer            $afterId The last id of the previous page; 0 for the first page.
-	 * @param integer            $limit   The page size.
-	 * @param array<int, string> $columns The columns to read.
-	 *
-	 * @return array<int, FlowRun> The runs, ordered by id.
-	 *
-	 * @spec openspec/changes/seed-run-subjects-reads-unseeded/specs/upgrade-performance/spec.md
-	 */
-	#[\Override]
-	public function findUnseededSubjectRuns(int $afterId, int $limit, array $columns): array {
-		$qb = $this->db->getQueryBuilder();
-		$qb->select(...$columns)
-			->from($this->getTableName())
-			->where($qb->expr()->isNull('subjects'))
-			->andWhere($qb->expr()->isNotNull('subject_uuid'))
-			->andWhere($qb->expr()->neq('subject_uuid', $qb->createNamedParameter('')))
-			->andWhere($qb->expr()->gt('id', $qb->createNamedParameter($afterId, IQueryBuilder::PARAM_INT)))
-			->orderBy('id', 'ASC')
-			->setMaxResults($limit);
-
-		return $this->findEntities(query: $qb);
-	}//end findUnseededSubjectRuns()
-
-	/**
 	 * Delete every run of one flow, returning their uuids.
 	 *
 	 * @param string $flowId The flow uuid.

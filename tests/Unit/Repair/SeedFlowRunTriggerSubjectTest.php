@@ -29,6 +29,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Repair;
 
 use OCA\OpenRegister\Db\FlowRun;
+use OCA\OpenRegister\Db\FlowRun\FlowRunUnseededSubjects;
 use OCA\OpenRegister\Db\FlowRunMapper;
 use OCA\OpenRegister\Repair\SeedFlowRunTriggerSubject;
 use OCA\OpenRegister\Service\Flow\FlowRunSubjects;
@@ -134,7 +135,8 @@ final class SeedFlowRunTriggerSubjectTest extends TestCase {
 			// double serves its pages in order and records the id each page
 			// was asked after, so a step that does not move the key on shows.
 			$mapper->expects($this->never())->method('findAllRuns');
-			$mapper->method('findUnseededSubjectRuns')->willReturnCallback(
+			$pending = $this->createMock(FlowRunUnseededSubjects::class);
+			$pending->method('page')->willReturnCallback(
 				function (int $afterId, int $limit, array $columns) use ($pages): array {
 					$index = count($this->pages);
 					$this->pages[] = [$limit, $afterId];
@@ -154,7 +156,9 @@ final class SeedFlowRunTriggerSubjectTest extends TestCase {
 			// 🔴 NEVER update(): it re-fires a finished run's terminal event.
 			$mapper->expects($this->never())->method('update');
 
-			$container->method('get')->willReturn($mapper);
+			$container->method('get')->willReturnCallback(
+				fn (string $id): object => ($id === FlowRunUnseededSubjects::class ? $pending : $mapper)
+			);
 		}
 
 		return new SeedFlowRunTriggerSubject(
@@ -329,7 +333,8 @@ final class SeedFlowRunTriggerSubjectTest extends TestCase {
 		$bad->setSubjectUuid('obj-bad');
 
 		$mapperThrows = $this->createMock(FlowRunMapper::class);
-		$mapperThrows->method('findUnseededSubjectRuns')->willReturn([$bad, $this->aRun('run-ok', 'obj-ok')]);
+		$pending = $this->createMock(FlowRunUnseededSubjects::class);
+		$pending->method('page')->willReturn([$bad, $this->aRun('run-ok', 'obj-ok')]);
 		$mapperThrows->method('writeSubjects')->willReturnCallback(
 			function (FlowRun $run): bool {
 				if ((string)$run->getUuid() === 'run-bad') {
@@ -343,7 +348,9 @@ final class SeedFlowRunTriggerSubjectTest extends TestCase {
 		);
 
 		$container = $this->createMock(ContainerInterface::class);
-		$container->method('get')->willReturn($mapperThrows);
+		$container->method('get')->willReturnCallback(
+			fn (string $id): object => ($id === FlowRunUnseededSubjects::class ? $pending : $mapperThrows)
+		);
 
 		(new SeedFlowRunTriggerSubject($container, $this->createMock(LoggerInterface::class), new FlowRunSubjects()))
 			->run($this->upgradeOutput());

@@ -26,7 +26,7 @@ use OCP\DB\QueryBuilder\IQueryBuilder;
 use PHPUnit\Framework\TestCase;
 
 /**
- * findByUuid(), findDue(), findAwaitingConsent(), findSuspendedByCorrelationKey(), countRunsForFlow(), touch(), writeSubjects() and findUnseededSubjectRuns().
+ * findByUuid(), findDue(), findAwaitingConsent(), findSuspendedByCorrelationKey(), countRunsForFlow(), touch() and writeSubjects().
  *
  * @covers \OCA\OpenRegister\Db\FlowRunMapper
  * @uses \OCA\OpenRegister\Db\FlowRun\FlowRunMapperSupport
@@ -125,27 +125,4 @@ final class FlowRunMapperResumeAndCountTest extends TestCase {
 
 		$this->assertFalse($mapper->writeSubjects(FlowRun::fromRow(['id' => 8, 'subjects' => null])), 'no row updated');
 	}//end testWriteSubjectsWritesOnlyTheSubjectsColumnById()
-
-	/**
-	 * findUnseededSubjectRuns() filters in SQL on no subjects and a subject uuid, and pages by id, ascending.
-	 *
-	 * @spec openspec/changes/seed-run-subjects-reads-unseeded/specs/upgrade-performance/spec.md
-	 */
-	public function testUnseededRunsAreFilteredInSqlAndPagedById(): void {
-		$this->results = [[['id' => 41, 'uuid' => 'run-41', 'subject_uuid' => 'obj-41']]];
-		$mapper = new FlowRunMapper($this->recordingDb());
-
-		$runs = $mapper->findUnseededSubjectRuns(40, 500, ['id', 'uuid', 'subject_uuid']);
-
-		$this->assertCount(1, $runs);
-		$this->assertSame(41, $runs[0]->getId());
-		$sql = $this->sql(0);
-		$this->assertStringContainsString('select(id, uuid, subject_uuid)', $sql);
-		$this->assertStringContainsString('where(isNull(subjects))', $sql);
-		$this->assertStringContainsString('andWhere(isNotNull(subject_uuid))', $sql);
-		$this->assertStringContainsString('orderBy(id, ASC)', $sql);
-		$this->assertStringContainsString('setMaxResults(500)', $sql);
-		$this->assertStringNotContainsString('setFirstResult', $sql, 'keyset, never an offset');
-		$this->assertContains([40, IQueryBuilder::PARAM_INT], $this->params);
-	}//end testUnseededRunsAreFilteredInSqlAndPagedById()
 }//end class
