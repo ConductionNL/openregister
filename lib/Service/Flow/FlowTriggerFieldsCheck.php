@@ -106,12 +106,25 @@ class FlowTriggerFieldsCheck {
 		}
 
 		$config = (array)($node['config'] ?? []);
-		if (is_array($config['changedFields'] ?? null) === false || $config['changedFields'] === []) {
+		if (self::watchesFields(config: $config) === false) {
 			return null;
 		}
 
 		return $config + ['register' => '', 'schema' => ''];
 	}//end watchingConfig()
+
+	/**
+	 * Whether a trigger config names at least one changed field to watch.
+	 *
+	 * @param array<string, mixed> $config The trigger config.
+	 *
+	 * @return bool
+	 *
+	 * @spec openspec/specs/flow-engine/spec.md#requirement-an-update-trigger-can-watch-named-fields
+	 */
+	private static function watchesFields(array $config): bool {
+		return is_array($config['changedFields'] ?? null) === true && $config['changedFields'] !== [];
+	}//end watchesFields()
 
 	/**
 	 * The schema with this slug among the register's schemas, or null.
