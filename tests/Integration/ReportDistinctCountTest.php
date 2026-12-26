@@ -31,6 +31,7 @@ use OCA\OpenRegister\Db\SchemaMapper;
 use OCA\OpenRegister\Search\Service\Reporting\ReportPeriod;
 use OCA\OpenRegister\Search\Service\Reporting\ReportSectionQuery;
 use OCA\OpenRegister\Search\Service\Reporting\ReportSectionSource;
+use OCA\OpenRegister\Service\OrganisationService;
 use OCP\DB\QueryBuilder\IQueryBuilder;
 use OCP\IDBConnection;
 use OCP\IGroupManager;
@@ -234,6 +235,13 @@ class ReportDistinctCountTest extends TestCase {
 		$mapper->ensureTableForRegisterSchema($register, $schema);
 		$this->tables[] = 'oc_' . $mapper->getTableNameForRegisterSchema($register, $schema);
 
+		// The save pipeline stamps an object with the writer's active organisation, and the aggregation
+		// runner scopes every read to the reader's. These rows are inserted straight into the magic table,
+		// so they carry the reader's organisation explicitly; the read rule alone then decides who counts.
+		\OC::$server->get(IUserSession::class)->setUser($this->users['reader']);
+		$organisation = \OC::$server->get(OrganisationService::class)->getActiveOrganisation()?->getUuid();
+		$this->assertNotNull($organisation, 'the reader has no active organisation');
+
 		$rows = [
 			['anna', 'lesson-a', 'reader'],
 			['anna', 'lesson-a', 'reader'],
@@ -248,6 +256,7 @@ class ReportDistinctCountTest extends TestCase {
 			$entity->setSchema((string)$schema->getId());
 			$entity->setObject(['userId' => $userId, 'lessonSlug' => $lesson, 'learner' => $this->users[$owner]->getUID()]);
 			$entity->setOwner($this->users[$owner]->getUID());
+			$entity->setOrganisation($organisation);
 			$mapper->insertObjectEntity($entity, $register, $schema, false, false);
 		}
 
