@@ -366,7 +366,7 @@ class NoteVersionService {
 	 *
 	 * @return string|null The display name, the id, or null when there is no actor.
 	 */
-	private function displayName(?string $userId): ?string {
+	private function displayName(string|null $userId): string|null {
 		if ($userId === null || trim($userId) === '') {
 			return null;
 		}
