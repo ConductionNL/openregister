@@ -487,23 +487,6 @@ merges items that share the `key` value; the later branch wins a collision.
 `unique` drops later items whose `key` value was already seen. Put
 `"join": true` on the merge node when it must wait for every branch.
 
-**`openregister.aggregate`** (Aggregate). Groups the items and reduces each
-group to one item. Keys: `groupBy` (a list of fields; empty makes one group of
-all items) and `reducers` (required, output field => `{"op", "path"}`). `op` is
-`sum`, `min`, `max`, `count`, `collect` or `ranges`; `ranges` takes `dateField`,
-an optional `valueField` and `gapDays`, and merges days at most `gapDays` apart.
-
-```json
-{ "groupBy": ["author.accountId"], "reducers": { "hours": { "op": "sum", "path": "timeSpent" } } }
-```
-
-**`openregister.anti-join`** (Anti-join). Compares two sides that arrive as one
-list, for a reconcile. Keys: `rightValue` (required: items whose `sideField`, or
-branch, holds it are the right side; every other item is left), `leftKey`
-(required), `rightKey` (default `leftKey`), `sideField`, `emit` (`unmatched`,
-the default, `matched` or `all`), `matchedField` (with `all`, default
-`matched`) and `refuseEmptyRight` (fail when the right side is empty).
-
 **`openregister.decision-table`** (Evaluate a decision table). Applies a table of
 rules to each item and writes the outcome onto it. Keys: `table` (inline) or
 `tableRef` (from the decision-tables register, not both), `inputMapping`,
