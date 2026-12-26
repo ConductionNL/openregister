@@ -27,11 +27,9 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\BulkJob;
 
-use DateTime;
 use InvalidArgumentException;
 use OCA\OpenRegister\BackgroundJob\ProcessesJobHandlesInterface;
 use OCA\OpenRegister\BulkAction\BulkActionInterface;
-use OCA\OpenRegister\BulkAction\ReversibleBulkActionInterface;
 use OCA\OpenRegister\Db\BulkJob;
 use OCA\OpenRegister\Db\BulkJobMember;
 use OCA\OpenRegister\Db\IdCursor;
@@ -101,6 +99,13 @@ class BulkJobService implements BulkJobServiceInterface {
 	 */
 	public const BATCH_SIZE_DEFAULT = 25;
 
+	/**
+	 * The rules that need neither the store nor the queue.
+	 *
+	 * @var BulkJobRules
+	 */
+	private readonly BulkJobRules $rules;
+
 
 	/**
 	 * Constructor.
@@ -114,6 +119,7 @@ class BulkJobService implements BulkJobServiceInterface {
 		private readonly BulkJobActions $actions,
 		private readonly BulkJobEnvironment $environment,
 	) {
+		$this->rules = new BulkJobRules();
 	}//end __construct()
 
 	/**
@@ -234,7 +240,7 @@ class BulkJobService implements BulkJobServiceInterface {
 		$action   = $this->validatedAction(request: $request);
 		$resolved = $this->resolveWithinCeiling(selection: $request->selection);
 		$objects  = $this->rehearse(action: $action, request: $request, uuids: $resolved->uuids);
-		$row      = array_merge($this->previewRow(request: $request, resolved: $resolved), $this->reversalFields(action: $action));
+		$row      = array_merge($this->rules->previewRow(request: $request, resolved: $resolved), $this->rules->reversalFields(action: $action));
 
 		$pass = new BulkJobPass(
 			job: $this->store->jobMapper->createFromArray($row),
@@ -330,7 +336,7 @@ class BulkJobService implements BulkJobServiceInterface {
 	 * @throws InvalidArgumentException When the selection is neither an id list nor a query.
 	 */
 	private function resolve(BulkJobSelection $selection, int $ceiling): ResolvedSelection {
-		$kind  = $this->selectionTypeOf(selection: $selection->criteria);
+		$kind  = $this->rules->selectionTypeOf(selection: $selection->criteria);
 		$uuids = match ($kind) {
 			BulkJob::SELECTION_IDS => $this->actions->resolver->idsOf(criteria: $selection->criteria),
 			default => $this->actions->resolver->queryUuids(selection: $selection, ceiling: $ceiling),
@@ -338,54 +344,6 @@ class BulkJobService implements BulkJobServiceInterface {
 
 		return new ResolvedSelection(selection: $selection, kind: $kind, uuids: $uuids);
 	}//end resolve()
-
-	/**
-	 * The previewed job row, up to its reversal fields.
-	 *
-	 * @param BulkJobRequest    $request  What the operator asked for.
-	 * @param ResolvedSelection $resolved The selection's kind and uuids.
-	 *
-	 * @return array<string, mixed> The row.
-	 */
-	private function previewRow(BulkJobRequest $request, ResolvedSelection $resolved): array {
-		return [
-			'action' => $request->call->actionId,
-			'parameters' => $request->call->parameters,
-			'selectionType' => $resolved->kind,
-			'selection' => $resolved->stored(),
-			'registerId' => $request->selection->registerId,
-			'schemaId' => $request->selection->schemaId,
-			'justification' => $request->justification,
-			'state' => BulkJob::STATE_PREVIEWED,
-			'total' => count($resolved->uuids),
-			'report' => ['selection' => ['kind' => $resolved->kind, 'countAtCreation' => count($resolved->uuids)]],
-			'startedBy' => $request->actorUid,
-		];
-	}//end previewRow()
-
-	/**
-	 * The reversal window of a reversible action and its provisional deadline.
-	 *
-	 * Provisional: the preview has to be able to NAME the window before the
-	 * job commits, and the executor re-stamps this the moment the job stops
-	 * writing.
-	 *
-	 * @param BulkActionInterface $action The action.
-	 *
-	 * @return array{reversalWindow: int|null, reversibleUntil: DateTime|null} Both null for an irreversible action.
-	 */
-	private function reversalFields(BulkActionInterface $action): array {
-		if (($action instanceof ReversibleBulkActionInterface) === false) {
-			return ['reversalWindow' => null, 'reversibleUntil' => null];
-		}
-
-		$window = $action->getReversalWindow();
-
-		return [
-			'reversalWindow' => $window,
-			'reversibleUntil' => (new DateTime())->modify('+'.$window.' seconds'),
-		];
-	}//end reversalFields()
 
 	/**
 	 * Commit a previewed job: re-resolve, report the delta, queue the work.
@@ -477,35 +435,11 @@ class BulkJobService implements BulkJobServiceInterface {
 	 */
 	#[\Override]
 	public function pause(BulkJob $job): BulkJob {
-		if ($job->getState() !== BulkJob::STATE_RUNNING) {
-			throw self::notPausable(job: $job, message: 'Only a running job can be paused. This one is '.$job->getState().'.');
-		}
-
-		// An import or instance set job walks its own rows; nothing would resume it.
-		if (in_array($job->getSelectionType(), [BulkJob::SELECTION_FILE_ROWS, BulkJob::SELECTION_INSTANCE_SET], true) === true) {
-			throw self::notPausable(job: $job, message: 'An import job cannot be paused. Cancel it and run the import again.');
-		}
-
+		$this->rules->assertPausable(job: $job);
 		$job->setState(BulkJob::STATE_PAUSED);
 
 		return $this->store->jobMapper->save($job);
 	}//end pause()
-
-	/**
-	 * The refusal of a pause, naming the job's state.
-	 *
-	 * @param BulkJob $job     The job that cannot be paused.
-	 * @param string  $message Why not.
-	 *
-	 * @return BulkJobRefusedException The refusal.
-	 */
-	private static function notPausable(BulkJob $job, string $message): BulkJobRefusedException {
-		return new BulkJobRefusedException(
-			message: $message,
-			reason: 'not-pausable',
-			details: ['state' => $job->getState()]
-		);
-	}//end notPausable()
 
 	/**
 	 * Set a paused job running again from the member it stopped at.
@@ -553,36 +487,14 @@ class BulkJobService implements BulkJobServiceInterface {
 	public function retry(BulkJob $job): BulkJob {
 		$stalled = (new BulkJobStall())->isStalled(job: $job);
 
-		$this->assertStopped(job: $job, stalled: $stalled);
+		$this->rules->assertStopped(job: $job, stalled: $stalled);
 		$this->assertMembersRemain(job: $job);
 
-		$job->setReport($this->retryReport(job: $job, stalled: $stalled));
+		$job->setReport($this->rules->retryReport(job: $job, stalled: $stalled));
 		$job->setCursor(0);
 
 		return $this->run(job: $job);
 	}//end retry()
-
-	/**
-	 * Refuse a retry of a job that has not stopped.
-	 *
-	 * @param BulkJob $job     The job.
-	 * @param bool    $stalled Whether the job is running but stalled, which counts as stopped.
-	 *
-	 * @return void
-	 *
-	 * @throws BulkJobRefusedException When the job is still running or was never committed.
-	 */
-	private function assertStopped(BulkJob $job, bool $stalled): void {
-		$retryable = [BulkJob::STATE_FAILED, BulkJob::STATE_CANCELLED, BulkJob::STATE_COMPLETED];
-
-		if (in_array($job->getState(), $retryable, true) === false && $stalled === false) {
-			throw new BulkJobRefusedException(
-				message: 'Only a job that has stopped can be retried. This one is '.$job->getState().'.',
-				reason: 'not-retryable',
-				details: ['state' => $job->getState()]
-			);
-		}
-	}//end assertStopped()
 
 	/**
 	 * Refuse a retry of a job whose every member has been applied.
@@ -604,28 +516,6 @@ class BulkJobService implements BulkJobServiceInterface {
 			);
 		}
 	}//end assertMembersRemain()
-
-	/**
-	 * The job's report with this retry counted.
-	 *
-	 * @param BulkJob $job     The job being retried.
-	 * @param bool    $stalled Whether its runner died mid-run.
-	 *
-	 * @return array<string, mixed> The report.
-	 */
-	private function retryReport(BulkJob $job, bool $stalled): array {
-		$report = ($job->getReport() ?? []);
-		$report['retries'] = ((int)($report['retries'] ?? 0) + 1);
-		if ($stalled === true) {
-			// The worker died mid-run: say so, so the retry does not read as
-			// a second runner racing the first (#3975 finding 5).
-			$report['stalledRunsRecovered'] = ((int)($report['stalledRunsRecovered'] ?? 0) + 1);
-		}
-
-		$report['skippedAsAlreadyApplied'] = $job->getApplied();
-
-		return $report;
-	}//end retryReport()
 
 	/**
 	 * Set a job running, save it and queue its runner.
@@ -769,68 +659,6 @@ class BulkJobService implements BulkJobServiceInterface {
 
 		$pass->job->setTotal(($pass->job->getTotal() + count($uuids)));
 	}//end addMembers()
-
-	/**
-	 * Which of the two kinds of selection the caller sent.
-	 *
-	 * @param array<string, mixed> $selection The selection.
-	 *
-	 * @return string One of the BulkJob::SELECTION_* constants.
-	 *
-	 * @throws InvalidArgumentException When it is neither.
-	 */
-	private function selectionTypeOf(array $selection): string {
-		$hasIds = self::holdsList(selection: $selection, key: 'ids');
-		$hasQuery = self::holdsList(selection: $selection, key: 'query');
-
-		if ($hasIds === true && $hasQuery === true) {
-			throw self::ambiguousSelection();
-		}
-
-		if ($hasIds === true) {
-			return BulkJob::SELECTION_IDS;
-		}
-
-		if ($hasQuery === true) {
-			return BulkJob::SELECTION_QUERY;
-		}
-
-		throw self::emptySelection();
-	}//end selectionTypeOf()
-
-	/**
-	 * Whether the selection carries the key as an array.
-	 *
-	 * @param array<string, mixed> $selection The selection.
-	 * @param string               $key       `ids` or `query`.
-	 *
-	 * @return bool
-	 */
-	private static function holdsList(array $selection, string $key): bool {
-		return (isset($selection[$key]) === true && is_array($selection[$key]) === true);
-	}//end holdsList()
-
-	/**
-	 * The refusal of a selection that is both a list of ids and a query.
-	 *
-	 * @return InvalidArgumentException
-	 */
-	private static function ambiguousSelection(): InvalidArgumentException {
-		return new InvalidArgumentException(
-			'A selection is either a list of ids or a query, never both. Send one of the two.'
-		);
-	}//end ambiguousSelection()
-
-	/**
-	 * The refusal of a selection that is neither a list of ids nor a query.
-	 *
-	 * @return InvalidArgumentException
-	 */
-	private static function emptySelection(): InvalidArgumentException {
-		return new InvalidArgumentException(
-			'A selection needs either an ids array or a query object, so the job can say which of the two it holds.'
-		);
-	}//end emptySelection()
 
 	/**
 	 * The refusals a job has to get past, built with this instance's ceiling.
