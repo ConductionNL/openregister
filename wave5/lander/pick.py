@@ -32,6 +32,18 @@ def ident(ref):
     m = re.match(r'cloud/mod-([XY]\d\d)-', ref or '')
     return m.group(1) if m else None
 
+
+def pr_ident(p):
+    """The package of a PR: its cloud/mod-<id>- head branch, else an id in parentheses in its title ("(Y50, 1/2)").
+
+    Pool workers name branches after their story (feature/<issue>/...), so the title is the only trace of the package.
+    """
+    x = ident(p['head']['ref'])
+    if x:
+        return x
+    m = re.search(r'\(([XY]\d\d)\b', p.get('title') or '')
+    return m.group(1) if m else None
+
 leased = set(sys.argv[1:])
 done = set(sh('git', 'show', 'origin/modularity/packages:wave5/lander/done-before.txt').split())
 rnd, deps = {}, {}
@@ -47,11 +59,11 @@ for wave in ('wave5', 'wave6'):
 
 openprs = {}
 for p in api(f'repos/{REPO}/pulls?state=open&per_page=100'):
-    x = ident(p['head']['ref'])
+    x = pr_ident(p)
     if x:
         openprs.setdefault(x, []).append(p['number'])
 for p in api(f'repos/{REPO}/pulls?state=closed&sort=updated&direction=desc&per_page=100', pages=3):
-    x = ident(p['head']['ref'])
+    x = pr_ident(p)
     if x and p.get('merged_at'):
         done.add(x)
 done -= set(openprs)
