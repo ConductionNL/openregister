@@ -22,11 +22,9 @@ final class ReportGroupedTableTest extends TestCase {
 
 	public function testAPlainGroupedSectionNeedsNoTable(): void {
 		$this->assertFalse(ReportGroupedTable::applies(section: ['groupBy' => 'status']));
-		$this->assertFalse(ReportGroupedTable::applies(section: ['groupBy' => ['status'], 'metric' => 'count']));
 	}
 
-	public function testTwoFieldsOrAMetricListNeedATable(): void {
-		$this->assertTrue(ReportGroupedTable::applies(section: ['groupBy' => ['type', 'month']]));
+	public function testAMetricListNeedsATable(): void {
 		$this->assertTrue(ReportGroupedTable::applies(section: ['groupBy' => 'type', 'metrics' => [['metric' => 'count']]]));
 	}
 
@@ -35,12 +33,9 @@ final class ReportGroupedTableTest extends TestCase {
 	 */
 	public static function refusals(): array {
 		return [
-			'three fields'          => [['groupBy' => ['a', 'b', 'c']], 'one or two field names'],
-			'empty field name'      => [['groupBy' => ['a', '']], 'one or two field names'],
 			'unknown metric'        => [['groupBy' => 'a', 'metrics' => [['metric' => 'median']]], 'MUST be one of'],
 			'sum without field'     => [['groupBy' => 'a', 'metrics' => [['metric' => 'sum']]], 'MUST name its `field`'],
 			'empty metric list'     => [['groupBy' => 'a', 'metrics' => []], 'non-empty list'],
-			'pivot with two metrics' => [['groupBy' => ['a', 'b'], 'metrics' => [['metric' => 'count'], ['metric' => 'avg', 'field' => 'x']]], 'list one metric'],
 		];
 	}
 
@@ -53,7 +48,6 @@ final class ReportGroupedTableTest extends TestCase {
 		$this->expectException(InvalidArgumentException::class);
 		$this->expectExceptionMessage($message);
 
-		ReportGroupedTable::applies(section: $section);
 		ReportGroupedTable::metrics(section: $section);
 	}
 
@@ -78,37 +72,5 @@ final class ReportGroupedTableTest extends TestCase {
 
 		$this->assertSame(['Channel', 'count', 'avg_duration'], $table['columns']);
 		$this->assertSame([['mail', 4, 2.5], ['web', 1, null]], $table['rows']);
-	}
-
-	public function testAPivotHasACellPerPairAndRowAndColumnTotals(): void {
-		$section = ['groupBy' => ['type', 'month']];
-		$cells = [
-			['keys' => ['type' => 'a', 'month' => '2026-01'], 'value' => 2],
-			['keys' => ['type' => 'a', 'month' => '2026-02'], 'value' => 1],
-			['keys' => ['type' => 'b', 'month' => '2026-02'], 'value' => 5],
-		];
-		$totals = [
-			'rows'    => [['key' => 'a', 'value' => 3], ['key' => 'b', 'value' => 5]],
-			'columns' => [['key' => '2026-01', 'value' => 2], ['key' => '2026-02', 'value' => 6]],
-			'all'     => 8,
-		];
-
-		$table = ReportGroupedTable::pivotTable(section: $section, metric: 'count', cells: $cells, totals: $totals);
-
-		$this->assertSame(['type', '2026-01', '2026-02', 'Total'], $table['columns']);
-		$this->assertSame(
-			[['a', 2, 1, 3], ['b', 0, 5, 5], ['Total', 2, 6, 8]],
-			$table['rows']
-		);
-	}
-
-	public function testAnEmptyPivotCellOfAnAverageIsNotZero(): void {
-		$cells  = [['keys' => ['a' => 'x', 'b' => 'p'], 'value' => 1.5], ['keys' => ['a' => 'y', 'b' => 'q'], 'value' => 2.0]];
-		$totals = ['rows' => [['key' => 'x', 'value' => 1.5], ['key' => 'y', 'value' => 2.0]], 'columns' => [['key' => 'p', 'value' => 1.5], ['key' => 'q', 'value' => 2.0]], 'all' => 1.75];
-
-		$table = ReportGroupedTable::pivotTable(section: ['groupBy' => ['a', 'b']], metric: 'avg', cells: $cells, totals: $totals);
-
-		$this->assertSame(['x', 1.5, null, 1.5], $table['rows'][0]);
-		$this->assertSame(['Total', 1.5, 2.0, 1.75], $table['rows'][2]);
 	}
 }

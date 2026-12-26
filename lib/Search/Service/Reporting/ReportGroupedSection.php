@@ -1,8 +1,8 @@
 <?php
 
 /**
- * Runs a grouped report section that groups by two fields (a pivot) or lists
- * several metrics per group, and answers its groups and its table.
+ * Runs a grouped report section that lists several metrics per group, and
+ * answers its groups and its table.
  *
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
@@ -28,7 +28,7 @@ use OCA\OpenRegister\Search\Service\Aggregation\AggregationLayout;
 use OCA\OpenRegister\Search\Service\Aggregation\AggregationQuery;
 
 /**
- * A pivot or multi-metric section: the queries it sends and the table it answers with.
+ * A multi-metric section: the queries it sends and the table it answers with.
  *
  * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-configurable-report-templates
  *
@@ -46,13 +46,11 @@ final class ReportGroupedSection {
 	}//end __construct()
 
 	/**
-	 * Whether the section needs a table: two grouping fields or a list of metrics.
+	 * Whether the section lists metrics and so needs a table.
 	 *
 	 * @param array<string, mixed> $section The section.
 	 *
 	 * @return bool
-	 *
-	 * @throws \InvalidArgumentException When the grouping is malformed.
 	 *
 	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-configurable-report-templates
 	 */
@@ -61,18 +59,17 @@ final class ReportGroupedSection {
 	}//end applies()
 
 	/**
-	 * Refuse a malformed grouping or metric list before anything is read.
+	 * Refuse a malformed metric list before anything is read.
 	 *
 	 * @param array<string, mixed> $section The section.
 	 *
 	 * @return void
 	 *
-	 * @throws \InvalidArgumentException When the grouping or the metrics are malformed.
+	 * @throws \InvalidArgumentException When the metrics are malformed.
 	 *
 	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-configurable-report-templates
 	 */
 	public function assertValid(array $section): void {
-		ReportGroupedTable::fields(section: $section);
 		ReportGroupedTable::metrics(section: $section);
 	}//end assertValid()
 
@@ -84,17 +81,12 @@ final class ReportGroupedSection {
 	 *
 	 * @return array{groups: array<int, array<string, mixed>>, table: array<string, mixed>}
 	 *
-	 * @throws \InvalidArgumentException When the grouping or the metrics are malformed.
+	 * @throws \InvalidArgumentException When the metrics are malformed.
 	 *
 	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-configurable-report-templates
 	 */
 	public function data(array $section, array $filter): array {
-		$fields  = ReportGroupedTable::fields(section: $section);
 		$metrics = ReportGroupedTable::metrics(section: $section);
-
-		if (count($fields) === 2) {
-			return $this->pivot(section: $section, metric: $metrics[0], filter: $filter);
-		}
 
 		$entries = null;
 		if (count($metrics) > 1) {
@@ -104,84 +96,19 @@ final class ReportGroupedSection {
 			);
 		}
 
-		$groups = $this->groups(
-			metric: $metrics[0],
+		$query  = AggregationQuery::create(
+			metric: $metrics[0]['metric'],
+			field: $metrics[0]['field'],
 			filter: $filter,
-			layout: new AggregationLayout(groupBy: ['field' => $fields[0]], metrics: $entries)
+			layout: new AggregationLayout(groupBy: ['field' => (string)($section['groupBy'] ?? '')], metrics: $entries)
 		);
+		$groups = (($this->run)($query)['groups'] ?? []);
 
 		return [
 			'groups' => $this->firstValueGroups(groups: $groups, metric: $metrics[0]),
 			'table'  => ReportGroupedTable::metricsTable(section: $section, metrics: $metrics, groups: $groups),
 		];
 	}//end data()
-
-	/**
-	 * A pivot: one metric by two fields, with the totals of every row and column.
-	 *
-	 * @param array<string, mixed> $section The section.
-	 * @param array<string, mixed> $metric  The metric.
-	 * @param array<string, mixed> $filter  The source filter, narrowed to the period.
-	 *
-	 * @return array{groups: array<int, array<string, mixed>>, table: array<string, mixed>}
-	 */
-	private function pivot(array $section, array $metric, array $filter): array {
-		[$rowField, $columnField] = ReportGroupedTable::fields(section: $section);
-
-		$pair   = new AggregationLayout(groupBy: ['fields' => [$rowField, $columnField]]);
-		$cells  = $this->groups(metric: $metric, filter: $filter, layout: $pair);
-		$totals = [
-			'rows'    => $this->groups(metric: $metric, filter: $filter, layout: new AggregationLayout(groupBy: ['field' => $rowField])),
-			'columns' => $this->groups(metric: $metric, filter: $filter, layout: new AggregationLayout(groupBy: ['field' => $columnField])),
-			'all'     => $this->whole(metric: $metric, filter: $filter),
-		];
-
-		$groups = [];
-		foreach ($cells as $cell) {
-			$names    = array_map('strval', array_values((array)($cell['keys'] ?? [])));
-			$groups[] = ['key' => implode(' / ', $names), 'value' => ($cell['value'] ?? null)];
-		}
-
-		return [
-			'groups' => $groups,
-			'table'  => ReportGroupedTable::pivotTable(section: $section, metric: $metric['metric'], cells: $cells, totals: $totals),
-		];
-	}//end pivot()
-
-	/**
-	 * The groups of one grouped query.
-	 *
-	 * @param array<string, mixed> $metric The metric.
-	 * @param array<string, mixed> $filter The source filter.
-	 * @param AggregationLayout    $layout The grouping.
-	 *
-	 * @return array<int, array<string, mixed>>
-	 */
-	private function groups(array $metric, array $filter, AggregationLayout $layout): array {
-		$query = AggregationQuery::create(metric: $metric['metric'], field: $metric['field'], filter: $filter, layout: $layout);
-
-		return (($this->run)($query)['groups'] ?? []);
-	}//end groups()
-
-	/**
-	 * The metric over everything the filter lets through.
-	 *
-	 * @param array<string, mixed> $metric The metric.
-	 * @param array<string, mixed> $filter The source filter.
-	 *
-	 * @return int|float
-	 */
-	private function whole(array $metric, array $filter): int|float {
-		$query  = AggregationQuery::create(metric: $metric['metric'], field: $metric['field'], filter: $filter, layout: null);
-		$result = ($this->run)($query);
-		$value  = ($result['value'] ?? $result['count'] ?? 0);
-
-		if (is_int($value) === true || is_float($value) === true) {
-			return $value;
-		}
-
-		return (float)$value;
-	}//end whole()
 
 	/**
 	 * The groups as `{key, value}` of the first metric, for the writers that read groups.

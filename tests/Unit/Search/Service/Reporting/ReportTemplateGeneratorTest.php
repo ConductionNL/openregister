@@ -252,18 +252,18 @@ class ReportTemplateGeneratorTest extends TestCase {
 		$this->generator()->generate($template, new ReportPeriod('2026-01-01', '2026-12-31'), 'csv');
 	}//end testAGroupedSectionWithoutGroupByIsRefused()
 
-	public function testAPivotWithThreeFieldsOrTwoMetricsIsRefusedBeforeAnythingIsRead(): void {
-		foreach ([['groupBy' => ['a', 'b', 'c']], ['groupBy' => ['a', 'b'], 'metrics' => [['metric' => 'count'], ['metric' => 'sum', 'field' => 'x']]]] as $section) {
+	public function testAMetricListWithAnUnknownMetricOrAMissingFieldIsRefusedBeforeAnythingIsRead(): void {
+		foreach ([['groupBy' => 'a', 'metrics' => [['metric' => 'median']]], ['groupBy' => 'a', 'metrics' => [['metric' => 'sum']]]] as $section) {
 			$template = $this->template();
 			$template['sections'] = [['key' => 'x', 'type' => 'grouped'] + $section];
 			try {
 				$this->generator()->generate($template, new ReportPeriod('2026-01-01', '2026-12-31'), 'csv');
-				$this->fail('The pivot was not refused.');
+				$this->fail('The metric list was not refused.');
 			} catch (InvalidArgumentException $e) {
 				$this->assertNotSame('', $e->getMessage());
 			}
 		}
-	}//end testAPivotWithThreeFieldsOrTwoMetricsIsRefusedBeforeAnythingIsRead()
+	}//end testAMetricListWithAnUnknownMetricOrAMissingFieldIsRefusedBeforeAnythingIsRead()
 
 	public function testASectionWithoutRegisterOrSchemaIsRefused(): void {
 		$this->expectException(InvalidArgumentException::class);

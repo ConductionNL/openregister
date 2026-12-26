@@ -22,7 +22,7 @@ use OCA\OpenRegister\Search\Service\Reporting\ReportSectionSource;
 use OCA\OpenRegister\Service\Aggregation\AggregationRunnerInterface;
 use PHPUnit\Framework\TestCase;
 
-final class ReportSectionQueryPivotTest extends TestCase {
+final class ReportSectionQueryMetricsTest extends TestCase {
 
 	/** @var list<AggregationQuery> */
 	private array $sent = [];
@@ -43,23 +43,6 @@ final class ReportSectionQueryPivotTest extends TestCase {
 
 	private static function source(): ReportSectionSource {
 		return new ReportSectionSource(['dataSource' => ['register' => 'zaken', 'schema' => 'case']], []);
-	}
-
-	public function testAPivotAsksForThePairsTheRowsTheColumnsAndTheWholeAndAnswersATable(): void {
-		$data = $this->query([
-			['groups' => [
-				['keys' => ['type' => 'a', 'month' => 'jan'], 'value' => 2],
-				['keys' => ['type' => 'b', 'month' => 'feb'], 'value' => 3],
-			]],
-			['groups' => [['key' => 'a', 'value' => 2], ['key' => 'b', 'value' => 3]]],
-			['groups' => [['key' => 'jan', 'value' => 2], ['key' => 'feb', 'value' => 3]]],
-			['count' => 5],
-		])->data(self::source(), ['groupBy' => ['type', 'month']], new ReportPeriod('2026-01-01', '2026-03-31'));
-
-		$this->assertSame([['fields' => ['type', 'month']], ['field' => 'type'], ['field' => 'month'], null], array_map(static fn (AggregationQuery $q): ?array => $q->groupBy, $this->sent));
-		$this->assertSame(['type', 'jan', 'feb', 'Total'], $data['table']['columns']);
-		$this->assertSame([['a', 2, 0, 2], ['b', 0, 3, 3], ['Total', 2, 3, 5]], $data['table']['rows']);
-		$this->assertSame([['key' => 'a / jan', 'value' => 2], ['key' => 'b / feb', 'value' => 3]], $data['groups']);
 	}
 
 	public function testSeveralMetricsAreOneQueryWithAColumnPerMetricInOrder(): void {
