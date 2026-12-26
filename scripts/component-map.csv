@@ -6652,6 +6652,9 @@ Kernel/Contracts/Core/Import/MatchLookupFailedException.php,,Kernel,,,,,Core
 Kernel/Contracts/Core/Import/MatchQuery.php,,Kernel,,,,,Core
 Kernel/Contracts/Core/SchemaChangelogRecorderInterface.php,,Kernel,,,,,Core
 BackgroundJob/ExampleSetConfigTriggerJob.php,,BackgroundJob,,,,,Configuration
+Service/ExampleSet/ExampleSetOrganisationCreator.php,,Service,,,,,Configuration
+Service/PropertyWriteOnlyRules.php,,Service,,,,,Core
+Service/PropertyRbacPortMethods.php,,Service,,,,,Core
 Listener/DeclaredFlowFactory.php,,Listener,,,,,Processes
 Listener/DeclaredFlowImporter.php,,Listener,,,,,Processes
 Listener/DeclaredFlowPublisher.php,,Listener,,,,,Processes
@@ -6661,3 +6664,4 @@ Controller/Support/SchemaImportPersister.php,,Controller,,,,,Core
 Controller/Support/SchemaImportSource.php,,Controller,,,,,Core
 Controller/Support/ScopeCatalogue.php,,Controller,,,,,Core
 Search/Service/Reporting/ReportTemplateAudience.php,,Search,,,,,Search
+Service/PropertyRbacWriteOnlyMethods.php,,Service,,,,,Core
