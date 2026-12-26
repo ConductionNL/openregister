@@ -20,7 +20,7 @@
  *
  * @link https://www.OpenRegister.nl
  *
- * @spec openspec/changes/example-sets-from-config/specs/example-sets/spec.md#requirement-a-fragment-may-name-an-app-seed-hook
+ * @spec openspec/specs/example-sets/spec.md#requirement-a-fragment-may-name-an-app-seed-hook
  */
 
 declare(strict_types=1);
@@ -30,7 +30,7 @@ namespace OCA\OpenRegister\Service\ExampleSet;
 /**
  * Shapes one fragment's seed part.
  *
- * @spec openspec/changes/example-sets-from-config/specs/example-sets/spec.md#requirement-a-fragment-may-name-an-app-seed-hook
+ * @spec openspec/specs/example-sets/spec.md#requirement-a-fragment-may-name-an-app-seed-hook
  */
 class ExampleSetSeedShape {
 	/**
@@ -54,7 +54,7 @@ class ExampleSetSeedShape {
 	 *
 	 * @throws ExampleSetException When the hook is not an app class name or no seed is named.
 	 *
-	 * @spec openspec/changes/example-sets-from-config/specs/example-sets/spec.md#requirement-a-fragment-may-name-an-app-seed-hook
+	 * @spec openspec/specs/example-sets/spec.md#requirement-a-fragment-may-name-an-app-seed-hook
 	 */
 	public function part(array $declared): array {
 		if ($declared === []) {

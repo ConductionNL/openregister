@@ -105,7 +105,7 @@
     {
       "id": 20,
       "title": "4.3 Hand back the Nextcloud-base YAML for zuiddrecht-prod and open the workspace-demo PR retiring `demos/zuiddrecht/tenant/setup.sh`",
-      "status": "pending"
+      "status": "done"
     }
   ]
 }

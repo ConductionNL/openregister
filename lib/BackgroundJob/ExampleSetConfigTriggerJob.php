@@ -21,7 +21,7 @@
  *
  * @link https://www.OpenRegister.nl
  *
- * @spec openspec/changes/example-sets-from-config/specs/example-sets/spec.md#requirement-system-config-names-the-example-sets-to-install
+ * @spec openspec/specs/example-sets/spec.md#requirement-system-config-names-the-example-sets-to-install
  */
 
 declare(strict_types=1);
@@ -36,7 +36,7 @@ use Throwable;
 /**
  * The cron leg of the system-config example-set trigger.
  *
- * @spec openspec/changes/example-sets-from-config/specs/example-sets/spec.md#requirement-system-config-names-the-example-sets-to-install
+ * @spec openspec/specs/example-sets/spec.md#requirement-system-config-names-the-example-sets-to-install
  */
 class ExampleSetConfigTriggerJob extends TimedJob {
 	/**
@@ -72,7 +72,7 @@ class ExampleSetConfigTriggerJob extends TimedJob {
 	 *
 	 * @SuppressWarnings(PHPMD.UnusedFormalParameter) The signature is Nextcloud's job contract.
 	 *
-	 * @spec openspec/changes/example-sets-from-config/specs/example-sets/spec.md#requirement-system-config-names-the-example-sets-to-install
+	 * @spec openspec/specs/example-sets/spec.md#requirement-system-config-names-the-example-sets-to-install
 	 */
 	#[\Override]
 	protected function run(mixed $argument): void {
