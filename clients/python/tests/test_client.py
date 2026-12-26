@@ -9,7 +9,12 @@ import httpx
 import pytest
 
 import openregister_client as orc
-from openregister_client import ContractWithdrawn, OpenRegisterClient, OpenRegisterError, UnsupportedContractVersion
+from openregister_client import (
+    ContractWithdrawn,
+    OpenRegisterClient,
+    OpenRegisterError,
+    UnsupportedContractVersion,
+)
 
 VERSIONS = {"versions": [{"version": "1", "status": "supported"}]}
 

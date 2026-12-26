@@ -12,7 +12,8 @@ from __future__ import annotations
 
 import re
 import warnings
-from typing import Any, Mapping
+from collections.abc import Mapping
+from typing import Any, Self
 from urllib.parse import quote
 
 import httpx
@@ -129,7 +130,8 @@ class _Files:
         )
 
     def download(self, file_id: str | int) -> bytes:
-        return self._c._call("GET", f"/api/files/{_seg(str(file_id))}/download", binary=True)
+        content: bytes = self._c._call("GET", f"/api/files/{_seg(str(file_id))}/download", binary=True)
+        return content
 
 
 class _Audit:
@@ -187,7 +189,7 @@ class OpenRegisterClient:
     def close(self) -> None:
         self._http.close()
 
-    def __enter__(self) -> OpenRegisterClient:
+    def __enter__(self) -> Self:
         return self
 
     def __exit__(self, *exc: object) -> None:

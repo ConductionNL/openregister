@@ -21,7 +21,7 @@ Built: `Version1Date20261121170000` adds `client` and rebuilds `idx_or_apicall_u
 ## 3. Python library
 
 - [ ] 3.1 Create the Python client under `clients/python` with the same surface, version and credential handling. Verify: `pytest` covers the same three behaviours as 2.1; `ruff` and `mypy --strict` pass.
-      Started 26 Dec (jc-7): `clients/python/src/openregister_client` with the D-2 surface on httpx, the D-3 version handling (header, one `DeprecationWarning`, `ContractWithdrawn` on a 410, an unserved contract refused) and the D-7 credentials; eight pytest tests pass and `.github/workflows/client-python.yml` runs them. Open: `ruff` and `mypy --strict`.
+      Started 26 Dec (jc-7): `clients/python/src/openregister_client` with the D-2 surface on httpx, the D-3 version handling (header, one `DeprecationWarning`, `ContractWithdrawn` on a 410, an unserved contract refused) and the D-7 credentials; eight pytest tests pass and `.github/workflows/client-python.yml` runs them. `ruff check` and `mypy --strict src` pass locally. Open: run both in the workflow.
 - [ ] 3.2 Add `generate` writing pydantic models with `datamodel-code-generator`, `contract-test`, the daily run and trusted publishing to PyPI. Verify: the contract suite passes against a local instance; a TestPyPI release installs and imports.
 
 ## 4. Docs and end-to-end test
