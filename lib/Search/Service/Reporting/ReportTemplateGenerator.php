@@ -98,7 +98,7 @@ class ReportTemplateGenerator {
 		$this->assertAudience(template: $template);
 		if (in_array($format, ReportExportPackageRender::FORMATS, true) === true) {
 			$render = $this->packageRender(format: $format);
-			return $render(template: $template, period: $period);
+			return $render($template, $period);
 		}
 
 		$sections = $this->sections(template: $template);
