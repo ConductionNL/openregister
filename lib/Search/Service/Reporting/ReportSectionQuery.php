@@ -36,6 +36,13 @@ use InvalidArgumentException;
  */
 class ReportSectionQuery {
 	/**
+	 * The calculated-metric calls answered per object rather than by the aggregation runner.
+	 *
+	 * @var array<int, string>
+	 */
+	private const OBJECT_METRICS = [ReportMetricExpression::DATEDIFF, ReportMetricExpression::SUMPRODUCT, ReportMetricExpression::PERCENTILE];
+
+	/**
 	 * Constructor.
 	 *
 	 * @param AggregationControllerServices $services The aggregation runner (the caller's rights) and the series validator.
@@ -81,7 +88,7 @@ class ReportSectionQuery {
 	}//end data()
 
 	/**
-	 * A total or grouped section: one total row, or a row per group with the listed rows kept.
+	 * A total, grouped or histogram section: one total row, a row per group with the listed rows kept, or a row per bucket.
 	 *
 	 * @param ReportSectionSource  $source  Where the section counts.
 	 * @param array<string, mixed> $section The section.
@@ -90,9 +97,14 @@ class ReportSectionQuery {
 	 * @return array<int, array<string, mixed>> The groups.
 	 */
 	private function aggregateGroups(ReportSectionSource $source, array $section, array $filter): array {
+		$type = (string)($section['type'] ?? 'grouped');
+		if ($type === 'histogram') {
+			return $this->rowReader()->histogram(source: $source, read: ['filter' => $filter, 'value' => $section]);
+		}
+
 		$metric = (string)($section['metric'] ?? AggregationQuery::METRIC_COUNT);
 		$field = $this->metricField(section: $section, metric: $metric);
-		if ((string)($section['type'] ?? 'grouped') === 'total') {
+		if ($type === 'total') {
 			$result = $this->run(source: $source, query: $this->query(metric: $metric, field: $field, filter: $filter, layout: null));
 			return [['key' => (string)($section['title'] ?? 'Total'), 'value' => $this->scalar(result: $result)]];
 		}
@@ -143,18 +155,15 @@ class ReportSectionQuery {
 	private function metricValue(ReportSectionSource $source, array $section, array $filter, array $sets=[]): ?float {
 		$expression = new ReportMetricExpression(expression: (string)($section['expression'] ?? ''));
 		return $expression->evaluate(
-			aggregate: function (string $metric, ?string $field, array $extra, array $dates) use ($source, $filter, $sets): int|float|null {
-				if ($metric === ReportMetricExpression::WITHIN || $metric === ReportMetricExpression::GROUPS) {
-					return ($sets[(string)$field][$metric] ?? null);
-				}
-
-				if ($metric === ReportMetricExpression::DATEDIFF || $metric === ReportMetricExpression::SUMPRODUCT) {
-					return $this->objectMetric(source: $source, call: ['metric' => $metric, 'filter' => $filter, 'args' => $dates]);
-				}
-
-				return $this->scalar(
-					result: $this->run(source: $source, query: $this->query(metric: $metric, field: $field, filter: array_merge($filter, $extra), layout: null))
-				);
+			aggregate: function (string $metric, ?string $field, array $extra, array $dates, ?int $rank = null) use ($source, $filter, $sets): int|float|null {
+				$call = ['metric' => $metric, 'filter' => $filter, 'args' => $dates, 'value' => ['field' => $field, 'dates' => $dates], 'rank' => $rank];
+				return match (true) {
+					in_array($metric, [ReportMetricExpression::WITHIN, ReportMetricExpression::GROUPS], true) => ($sets[(string)$field][$metric] ?? null),
+					in_array($metric, self::OBJECT_METRICS, true) => $this->objectMetric(source: $source, call: $call),
+					default => $this->scalar(
+						result: $this->run(source: $source, query: $this->query(metric: $metric, field: $field, filter: array_merge($filter, $extra), layout: null))
+					),
+				};
 			}
 		);
 	}//end metricValue()
@@ -178,6 +187,21 @@ class ReportSectionQuery {
 			'thresholds' => $thresholds,
 		];
 	}//end metricBlock()
+
+	/**
+	 * The per-object reader for histograms.
+	 *
+	 * @return ReportObjectMetrics
+	 *
+	 * @throws InvalidArgumentException When no per-object reader is wired.
+	 */
+	private function rowReader(): ReportObjectMetrics {
+		if ($this->objects === null) {
+			throw new InvalidArgumentException('Per-object values are not available here');
+		}
+
+		return $this->objects;
+	}//end rowReader()
 
 	/**
 	 * The DATEDIFF or SUMPRODUCT of a calculated metric, with the caller's rights.

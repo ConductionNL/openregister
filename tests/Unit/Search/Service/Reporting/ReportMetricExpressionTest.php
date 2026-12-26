@@ -85,7 +85,7 @@ final class ReportMetricExpressionTest extends TestCase {
 	public static function badExpressions(): array {
 		return [
 			'empty'             => [''],
-			'unknown function'  => ['MEDIAN(doorlooptijd)'],
+			'unknown function'  => ['STDDEV(doorlooptijd)'],
 			'code'              => ['system("ls")'],
 			'unclosed'          => ['(COUNT(*)'],
 			'trailing'          => ['COUNT(*) 100'],
@@ -175,7 +175,7 @@ final class ReportMetricExpressionTest extends TestCase {
 			'count of a number'     => ['COUNT(5)', 'COUNT needs a field'],
 			'datediff of a number'  => ['DATEDIFF(@self.updated, 5)', 'DATEDIFF needs two date fields'],
 			'a string as a value'   => ["'open' + 1", 'The metric expression ends where a value was expected'],
-			'unknown function'      => ['MEDIAN(x)', 'Unknown function "MEDIAN" in the metric expression; use one of COUNT, COUNT_DISTINCT, SUM, AVG, MIN, MAX, DATEDIFF, SUMPRODUCT, WITHIN, GROUPS'],
+			'unknown function'      => ['STDDEV(x)', 'Unknown function "STDDEV" in the metric expression; use one of COUNT, COUNT_DISTINCT, SUM, AVG, MIN, MAX, DATEDIFF, SUMPRODUCT, MEDIAN, P<n>, WITHIN, GROUPS'],
 			'sumproduct one field'  => ['SUMPRODUCT(position)', 'The metric expression expects ","'],
 			'sumproduct of a string' => ["SUMPRODUCT(position, 'x')", 'SUMPRODUCT needs two number fields'],
 			'datediff bare unit'    => ['DATEDIFF(a, b, days)', "DATEDIFF takes its unit quoted, as 'days'"],

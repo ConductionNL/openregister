@@ -3,10 +3,11 @@
 /**
  * ReportObjectMetrics — the calculated-metric calls answered per object.
  *
- * DATEDIFF and SUMPRODUCT cannot be answered by the aggregation runner, which
- * gives one number per column: both read the section's objects with the
- * caller's rights and work per object. This bundle hands each call to its
- * reader, so a section query needs one collaborator for both.
+ * DATEDIFF, SUMPRODUCT, MEDIAN and P<n>, and a histogram section, cannot be
+ * answered by the aggregation runner, which gives one number per column: they
+ * read the section's objects with the caller's rights and work per object.
+ * This bundle hands each call to its reader, so a section query needs one
+ * collaborator for all of them.
  *
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
@@ -67,6 +68,26 @@ class ReportObjectMetrics {
 			return $this->products->sum(source: $source, call: $call);
 		}
 
+		if ($call['metric'] === ReportMetricExpression::PERCENTILE) {
+			return $this->dates->percentileFor(source: $source, read: $call);
+		}
+
 		return $this->dates->average(source: $source, filter: $call['filter'], dates: $call['args']);
 	}//end answer()
+
+	/**
+	 * The count of a histogram section's objects per bucket, with the caller's rights.
+	 *
+	 * @param ReportSectionSource  $source Where the section counts.
+	 * @param array<string, mixed> $read   `{filter, value: the section, with its field or dates and its buckets}`.
+	 *
+	 * @return array<int, array{key: string, value: int}>
+	 *
+	 * @throws \InvalidArgumentException When nothing is named, or the bounds are not ascending numbers.
+	 *
+	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-custom-calculated-metrics
+	 */
+	public function histogram(ReportSectionSource $source, array $read): array {
+		return $this->dates->histogramFor(source: $source, read: $read);
+	}//end histogram()
 }//end class
