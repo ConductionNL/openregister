@@ -4235,6 +4235,14 @@ Service/SchemaImport/ImportedSchemaHeading.php,10,Service,Service,Service/Servic
 Service/SchemaImport/ImportedSchemaInterface.php,7,Service,Service,Service/Service/SchemaImport/ImportedSchemaInterface.php,0,,Core
 Service/SchemaImport/MergeInstruction.php,18,Service,Service,Service/Service/SchemaImport/MergeInstruction.php,0,,Core
 Service/SchemaImport/OpenRegisterMapper.php,119,Service,Service,Service/Service/SchemaImport/OpenRegisterMapper.php,0,,Core
+Service/SchemaImport/Objecttypen/ObjecttypeReference.php,87,Service,Service,Service/Service/SchemaImport/Objecttypen/ObjecttypeReference.php,0,,Core
+Service/SchemaImport/Objecttypen/ObjecttypeSelection.php,74,Service,Service,Service/Service/SchemaImport/Objecttypen/ObjecttypeSelection.php,0,,Core
+Service/SchemaImport/Objecttypen/ObjecttypeVersions.php,120,Service,Service,Service/Service/SchemaImport/Objecttypen/ObjecttypeVersions.php,0,,Core
+Service/SchemaImport/Objecttypen/ObjecttypenApi.php,220,Service,Service,Service/Service/SchemaImport/Objecttypen/ObjecttypenApi.php,0,,Core
+Service/SchemaImport/Objecttypen/ObjecttypenCatalogue.php,184,Service,Service,Service/Service/SchemaImport/Objecttypen/ObjecttypenCatalogue.php,0,,Core
+Service/SchemaImport/Objecttypen/ObjecttypenDocuments.php,65,Service,Service,Service/Service/SchemaImport/Objecttypen/ObjecttypenDocuments.php,0,,Core
+Service/SchemaImport/Objecttypen/ObjecttypenImporter.php,147,Service,Service,Service/Service/SchemaImport/Objecttypen/ObjecttypenImporter.php,0,,Core
+Service/SchemaImport/Objecttypen/ObjecttypenMapping.php,210,Service,Service,Service/Service/SchemaImport/Objecttypen/ObjecttypenMapping.php,0,,Core
 Service/SchemaImport/PresetDialectAliases.php,29,Service,Service,Service/Service/SchemaImport/PresetDialectAliases.php,0,,Core
 Service/SchemaImport/ProbeResult.php,18,Service,Service,Service/Service/SchemaImport/ProbeResult.php,0,,Core
 Service/SchemaImport/ProvenanceBlock.php,37,Service,Service,Service/Service/SchemaImport/ProvenanceBlock.php,0,,Core
@@ -6667,4 +6675,5 @@ Listener/DeclaredFlowRights.php,,Listener,,,,,Processes
 Controller/Support/SchemaImportPersister.php,,Controller,,,,,Core
 Controller/Support/SchemaImportSource.php,,Controller,,,,,Core
 Controller/Support/ScopeCatalogue.php,,Controller,,,,,Core
+Search/Service/Reporting/ReportTemplateAudience.php,,Search,,,,,Search
 Service/PropertyRbacWriteOnlyMethods.php,,Service,,,,,Core

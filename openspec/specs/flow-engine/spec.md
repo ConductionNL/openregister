@@ -2488,12 +2488,15 @@ OpenRegister SHALL offer background callers (occ, cron, a scheduled flow) a look
 - **GIVEN** a flow of organisation `org-a` and no session
 - **WHEN** the flow is looked up in `org-a`
 - **THEN** the flow SHALL be answered
+- @e2e exclude {service lookup for background callers, no screen; covered by FlowOrganisationLookupTest}
 
 #### Scenario: another organisation's flow
 - **GIVEN** the same flow
 - **WHEN** it is looked up in `org-b`
 - **THEN** the answer SHALL be "No such flow"
+- @e2e exclude {service lookup for background callers, no screen; covered by FlowOrganisationLookupTest}
 
 #### Scenario: a missing flow
 - **WHEN** a uuid that names no flow is looked up
 - **THEN** the answer SHALL be "No such flow"
+- @e2e exclude {service lookup for background callers, no screen; covered by FlowOrganisationLookupTest}
