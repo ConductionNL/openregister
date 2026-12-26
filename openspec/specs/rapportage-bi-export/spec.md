@@ -621,6 +621,24 @@ multi-tenancy filtering on every dashboard load. The endpoint is
 - **AND** the loader MUST NOT bypass those filters (preventing cross-tenant render exfiltration by guessing identifiers)
 - @e2e exclude {a load rule with no screen of its own; asserted by phpunit:Search\Controller\ReportsControllerTest::testTheDashboardIsLoadedWithRbacAndMultitenancyOn (render and preview both call MagicMapper::find with _rbac and _multitenancy true; mutation: _multitenancy false turns it red), plus testRenderLoadsNumericIdAsIntAndLowercasesTheFormat / testRenderLoadsAUuidAsAString for the id and uuid forms}
 
+### Requirement: Report templates MUST accept run-time parameters bound into their filters
+A template MAY declare `parameters` (`name`, `type` of string, integer, number, boolean or date, `required`, `default`). A filter value of the form `{"$param": "<name>"}` in the data source or in a section is replaced by the typed value at render time. A value MUST NOT be spliced into text.
+
+#### Scenario: Parameter bound into a filter
+- GIVEN a template with parameter `caseType` used in its data source filter
+- WHEN it renders with `caseType=X`
+- THEN only objects of case type X are counted
+
+#### Scenario: Missing or invalid parameter
+- GIVEN a required parameter
+- WHEN a render omits it or passes a value of the wrong type
+- THEN the render is refused with a message naming the parameter
+
+#### Scenario: Scheduled run with parameters
+- GIVEN a scheduled run of the template
+- WHEN the schedule stores parameter values
+- THEN each run uses them
+
 ## Implementation
 - **Aggregation API**: `AggregationRunner::run` ([`lib/Service/Aggregation/AggregationRunner.php`](../../../lib/Service/Aggregation/AggregationRunner.php)) supports `count / sum / avg / min / max / count_distinct + groupBy`, declared via the `x-openregister-aggregations` schema annotation. HTTP entry point: `GET /api/objects/aggregations/{register}/{schema}/{name}`. Per-aggregation TTL caching via [`AggregationCache`](../../../lib/Service/Aggregation/AggregationCache.php); eviction on object writes via `AggregationCacheInvalidationListener`.
 - **Cross-register reporting**: GraphQL API ([`lib/Service/GraphQL/`](../../../lib/Service/GraphQL/)) auto-generates a schema spanning every register, supports cross-register queries with filter operators (`gte`, `lte`, `eq`, `in`), pagination, RBAC, and multi-tenancy.
