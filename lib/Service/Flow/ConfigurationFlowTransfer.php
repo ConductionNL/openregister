@@ -85,7 +85,8 @@ class ConfigurationFlowTransfer implements ConfigurationFlowTransferInterface {
 	 * @param FlowMapperInterface     $flowMapper         Resolves, inserts and updates flows.
 	 * @param LoggerInterface         $logger             Logs skipped and failed flows.
 	 * @param FlowVersionService|null $flowVersionService Publishes an imported flow; null leaves it a draft.
-	 * @param ImportedTriggerGuard    $triggerGuard       Checks an imported flow's triggers against the importer's grants, and holds unvouched ones as drafts.
+	 * @param ImportedTriggerGuard    $triggerGuard       Checks an imported flow's triggers against the importer's grants,
+	 *                                                    and holds unvouched ones as drafts.
 	 */
 	public function __construct(
 		private readonly FlowMapperInterface $flowMapper,
