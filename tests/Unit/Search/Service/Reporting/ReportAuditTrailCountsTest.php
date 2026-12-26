@@ -189,7 +189,7 @@ class ReportAuditTrailCountsTest extends TestCase {
 		$lookup = $this->createMock(SchemaLookupInterface::class);
 		$lookup->method('resolveRegister')->willThrowException(new \Exception('Register "zaken" not found.'));
 		$session = $this->createMock(IUserSession::class);
-		$session->method('getUser')->willReturn($this->createMock(IUser::class));
+		$session->method('getUser')->willReturn($this->signedIn());
 		$counts = new ReportAuditTrailCounts(new FakeReadableAuditTrail([], []), new ReportAuditTrailScope($lookup), $session);
 
 		$this->expectException(RuntimeException::class);
@@ -215,11 +215,17 @@ class ReportAuditTrailCountsTest extends TestCase {
 		$trail = $this->createMock(ReadableAuditTrailInterface::class);
 		$trail->method('eachReadable')->willThrowException(new \LengthException('narrow the period'));
 		$session = $this->createMock(IUserSession::class);
-		$session->method('getUser')->willReturn($this->createMock(IUser::class));
+		$session->method('getUser')->willReturn($this->signedIn());
 		$counts = new ReportAuditTrailCounts($trail, new ReportAuditTrailScope($this->createMock(SchemaLookupInterface::class)), $session);
 
 		$this->expectException(InvalidArgumentException::class);
 		$this->expectExceptionMessage('narrow the period');
 		$counts->data(self::source([]), ['type' => 'total'], self::quarter());
+	}
+
+	private function signedIn(): IUser {
+		$user = $this->createMock(IUser::class);
+		$user->method('getUID')->willReturn('ann');
+		return $user;
 	}
 }
