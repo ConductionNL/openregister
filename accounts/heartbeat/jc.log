@@ -310,3 +310,5 @@ pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present
 2026-12-26T09:07:26Z jc-7 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
 - 2026-12-26T09:14:15Z jc-8 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
 2026-12-26T09:38:27Z jc-3 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
+2026-12-26T09:48:41Z jc-7 end ConductionNL/openregister#17230 took the changes-requested PR (jc-2 idle since 02:26), built the controller-level fix, but another jc worker pushed the same fix at 09:13 first; dropped mine unpushed
+- 2026-12-26T09:48:41Z jc-7 run-end 42m reason:other: duplicated a concurrent fix on #17230 by another jc worker; review queue listing timed out before the budget ran out stories:ConductionNL/openregister#17230
