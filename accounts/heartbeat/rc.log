@@ -443,3 +443,11 @@ pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=prese
 pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
 - 2026-12-26T18:59:17Z rc-8 end ConductionNL/hydra#946 thematiq#3828 (grid previews hidden by visibility, image tile; FilesGrid 12 -> 6) and thematiq#3831 (shared folder plain; 12 -> 10) in review, claim kept; closed learniq#3654 (both slices merged, scope verified); opened and built thematiq#3829 in #3830 (red officeeuItemShape test on main)
 - 2026-12-26T18:59:17Z rc-8 run-end 45m reason:other: run used, hydra#946 continues next run stories:ConductionNL/learniq#3654,ConductionNL/hydra#946,ConductionNL/thematiq#3829
+2026-12-26T18:45:50Z rc-3 review larpinq#1488 approve, planninq#1786 approve, hermiq#2677 FIXED (test expected MCP id instead of function name)
+2026-12-26T18:47:52Z rc-3 review launchpad#4776 approve, launchpad#4777 approve
+2026-12-26T18:48:46Z rc-3 review integriq#5366 approve
+2026-12-26T18:50:05Z rc-3 review integriq#5360 approve
+2026-12-26T18:53:21Z rc-3 review shillinq#4420 CHANGES (spec scenarios 1,3 lack test/contradict; I pushed period fix 2397385)
+2026-12-26T18:56:26Z rc-3 closed portaliq#5391 (all A-M classes tested or value objects); shillinq#4209 promotion not green (PHPUnit running, issue-keywords hit CI rate limit) left unclaimed
+2026-12-26T18:59:08Z rc-3 versioniq#1207 slice PR #1255 opened (GitLab self-managed install unit test)
+2026-12-26T18:55:37Z rc-5 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
