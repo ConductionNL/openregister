@@ -30,7 +30,7 @@ namespace OCA\OpenRegister\Listener;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Event\ObjectCreatingEvent;
 use OCA\OpenRegister\Event\ObjectUpdatingEvent;
-use OCA\OpenRegister\Listener\Support\EventSchemaLookup;
+use OCA\OpenRegister\Kernel\Contracts\Core\EventSchemaLookup;
 use OCA\OpenRegister\Service\Schemas\RequiredWhenDeclaration;
 use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventListener;

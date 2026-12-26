@@ -215,6 +215,7 @@ out-of-vocabulary label independently.
 - **THEN** it MUST be refused
 - **AND** no flow run MUST be queued
 - **AND** no credential MUST be resolved and no forge request MUST be made
+- @e2e exclude covered by tests/Unit/Service/Capability/ToolGrantWaiverRoundTripTest.php::testAnOutOfVocabularyLabelIsRefusedBeforeDispatch (phpunit) (the refusal is the grant check that runs before dispatch; no credential or forge code is reachable after it)
 
 #### Scenario: An injected instruction cannot escape the vocabulary
 

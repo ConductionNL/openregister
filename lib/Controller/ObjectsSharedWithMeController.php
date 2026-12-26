@@ -200,7 +200,7 @@ class ObjectsSharedWithMeController extends Controller {
 	 *
 	 * @return array<string, mixed>|null The row, or null.
 	 */
-	private function readableRow(string $uuid, ?string $registerId): ?array {
+	private function readableRow(string $uuid, string|null $registerId): array|null {
 		$scope = null;
 		if ($registerId !== null && ctype_digit($registerId) === true) {
 			$scope = (int) $registerId;

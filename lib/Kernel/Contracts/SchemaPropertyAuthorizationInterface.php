@@ -1,6 +1,6 @@
 <?php
 /**
- * SchemaPropertyAuthorizationInterface: the property authorization, write-only and encrypted property rules of a Schema.
+ * SchemaPropertyAuthorizationInterface: the property authorization and encrypted property rules of a Schema.
  *
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
@@ -20,10 +20,10 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Kernel\Contracts;
 
 /**
- * The property authorization, write-only and encrypted property rules of a Schema; split out of SchemaInterface so
- * callers depend on 13 methods, not 59.
+ * The property authorization and encrypted property rules of a Schema; the write-only rules come from
+ * SchemaWriteOnlyInterface.
  */
-interface SchemaPropertyAuthorizationInterface {
+interface SchemaPropertyAuthorizationInterface extends SchemaWriteOnlyInterface {
 
 	/**
 	 * Check if any property in the schema has authorization rules defined.
@@ -65,57 +65,6 @@ interface SchemaPropertyAuthorizationInterface {
 	 *             does. Kept until no app calls it.
 	 */
 	public function getPropertiesWithAuthorization(): array;
-
-	/**
-	 * Check if any property in the schema is declared write-only.
-	 *
-	 * A property carrying the JSON Schema / OpenAPI keyword `writeOnly: true`
-	 * is a write-only secret: it may be written but is NEVER returned on read,
-	 * for anyone (including admin). This is used to decide whether the render
-	 * path must apply write-only stripping (see PropertyRbacHandler).
-	 *
-	 * @return bool True if at least one property has writeOnly === true
-	 *
-	 * @spec openspec/specs/row-field-level-security/spec.md#requirement-writeonly-properties-must-never-be-returned-on-any-read
-	 */
-	public function hasWriteOnlyProperties(): bool;
-
-	/**
-	 * Get the names of all properties declared write-only (`writeOnly: true`).
-	 *
-	 * @return array<int, string> List of write-only property names
-	 *
-	 * @spec openspec/specs/row-field-level-security/spec.md#requirement-writeonly-properties-must-never-be-returned-on-any-read
-	 */
-	public function getWriteOnlyProperties(): array;
-
-	/**
-	 * Whether the schema declares any nested write-only dot-paths.
-	 *
-	 * Companion to hasWriteOnlyProperties(): that one answers "does a declared
-	 * property carry `writeOnly: true`", this one answers "does the schema
-	 * declare a nested path as write-only". The render path must strip when
-	 * EITHER is true, so every gate checks both.
-	 *
-	 * @return bool True when at least one nested write-only path is declared.
-	 *
-	 * @spec openspec/specs/row-field-level-security/spec.md#requirement-nested-writeonly-paths-must-never-be-returned-on-any-read
-	 */
-	public function hasWriteOnlyPaths(): bool;
-
-	/**
-	 * Get the nested write-only dot-paths declared by this schema.
-	 *
-	 * Paths are dot-separated and rooted at a declared top-level property,
-	 * e.g. `configuration.authentication.client_secret`. A path denotes the
-	 * value at that location AND everything beneath it, so declaring
-	 * `configuration.authentication` strips the whole sub-tree.
-	 *
-	 * @return array<int, string> Declared write-only dot-paths (possibly empty).
-	 *
-	 * @spec openspec/specs/row-field-level-security/spec.md#requirement-nested-writeonly-paths-must-never-be-returned-on-any-read
-	 */
-	public function getWriteOnlyPaths(): array;
 
 	/**
 	 * Check if any property in the schema is declared encrypted at rest.

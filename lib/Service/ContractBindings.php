@@ -55,6 +55,7 @@ use OCA\OpenRegister\Service\Config\Types\FlowShareableConfigTypeInterface;
 use OCA\OpenRegister\Service\Config\Types\RegisterSchemaShareableConfigType;
 use OCA\OpenRegister\Service\Config\Types\RegisterSchemaShareableConfigTypeInterface;
 use OCA\OpenRegister\Service\Configuration\GitHubHandler;
+use OCA\OpenRegister\Service\Configuration\GitLabFileReaderInterface;
 use OCA\OpenRegister\Service\Configuration\GitLabHandler;
 use OCA\OpenRegister\Service\Configuration\GitLabHandlerInterface;
 use OCA\OpenRegister\Service\Configuration\RegisterBundleBinding;
@@ -162,9 +163,10 @@ final class ContractBindings {
 		\OCA\OpenRegister\Kernel\Contracts\ExportKeySealersInterface::class => \OCA\OpenRegister\Service\Exchange\ExportKeySealers::class,
 		\OCA\OpenRegister\Kernel\Contracts\Core\FileSettingsReaderInterface::class => \OCA\OpenRegister\Service\Settings\FileSettingsHandler::class,
 		\OCA\OpenRegister\Kernel\Contracts\Files\RedactionSettingsInterface::class => \OCA\OpenRegister\Service\Settings\FileSettingsHandler::class,
+		\OCA\OpenRegister\Kernel\Contracts\Files\PersonDetectionSourcesInterface::class => \OCA\OpenRegister\Service\Settings\FileSettingsHandler::class,
 		\OCA\OpenRegister\Kernel\Contracts\CapacityPolicyReaderInterface::class => \OCA\OpenRegister\Service\Settings\FileSettingsHandler::class,
 		\OCA\OpenRegister\Kernel\Contracts\UploadSettingsReaderInterface::class => \OCA\OpenRegister\Service\Settings\FileSettingsHandler::class,
-		\OCA\OpenRegister\Kernel\Contracts\Core\EntryScriptChunksInterface::class => \OCA\OpenRegister\Service\EntryScripts::class,
+		\OCA\OpenRegister\Kernel\Contracts\EntryScriptChunksInterface::class => \OCA\OpenRegister\Service\EntryScripts::class,
 		TranslationBindingInterface::class => TranslationBindingDescription::class,
 		\OCA\OpenRegister\Service\Reference\ObjectPreviewFormatterInterface::class => \OCA\OpenRegister\Service\Reference\ObjectPreviewFormatter::class,
 		\OCA\OpenRegister\Kernel\Contracts\Integrations\ObjectPreviewInterface::class => \OCA\OpenRegister\Service\Reference\ObjectPreviewFormatter::class,
@@ -208,6 +210,7 @@ final class ContractBindings {
 			=> \OCA\OpenRegister\Service\Configuration\GitHubRequestValidator::class,
 		\OCA\OpenRegister\Service\Configuration\RateLimiterServiceInterface::class
 			=> \OCA\OpenRegister\Service\Configuration\RateLimiterService::class,
+		GitLabFileReaderInterface::class => GitLabHandler::class,
 		GitLabHandlerInterface::class => GitLabHandler::class,
 		ImportPreviewServiceInterface::class => ImportPreviewService::class,
 		JobAlertServiceInterface::class => JobAlertService::class,

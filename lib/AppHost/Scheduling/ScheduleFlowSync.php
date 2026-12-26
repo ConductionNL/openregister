@@ -200,7 +200,7 @@ class ScheduleFlowSync {
 	 *
 	 * @return void
 	 */
-	private function applySchedule(?CompiledScheduleFlow $compiled, array $stored): void {
+	private function applySchedule(CompiledScheduleFlow|null $compiled, array $stored): void {
 		if ($compiled === null) {
 			return;
 		}

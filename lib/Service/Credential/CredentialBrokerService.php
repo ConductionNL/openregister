@@ -509,13 +509,8 @@ class CredentialBrokerService implements CredentialBrokerInterface, CredentialBr
 	 * credential needs `actingUserId` to be an enabled member of its organisation. The
 	 * allowed-app, allow-rule and host-lock guards run unchanged. Not HTTP-routed.
 	 *
-	 * @param string                $credentialId The `credential` object UUID.
-	 * @param string                $appId        The calling app's own id.
-	 * @param string                $method       The HTTP method.
-	 * @param string                $path         The provider-relative path.
-	 * @param array<string, string> $headers      Optional extra request headers.
-	 * @param string|null           $body         Optional raw request body.
-	 * @param string                $actingUserId The task's user, from trusted server state.
+	 * @param BrokerCaller       $caller The credential, the calling app and the task's user (from trusted server state).
+	 * @param BrokerOutboundCall $call   The method, path, extra headers and body of the outbound call.
 	 *
 	 * @return array{status: int, headers: array<string, mixed>, body: string} The upstream answer.
 	 *
@@ -524,30 +519,22 @@ class CredentialBrokerService implements CredentialBrokerInterface, CredentialBr
 	 *
 	 * @spec openspec/specs/credential-broker/spec.md#requirement-background-acting-user-resolution
 	 */
-	public function requestForBackgroundUser(
-		string $credentialId,
-		string $appId,
-		string $method,
-		string $path,
-		array $headers = [],
-		?string $body = null,
-		string $actingUserId = '',
-	): array {
-		if (trim($actingUserId) === '') {
-			$this->deny(reason: 'a background call must name the user it acts for', credentialId: $credentialId);
+	public function requestForBackgroundUser(BrokerCaller $caller, BrokerOutboundCall $call): array {
+		if (trim($caller->actingUserId) === '') {
+			$this->deny(reason: 'a background call must name the user it acts for', credentialId: $caller->credentialId);
 		}
 
 		$previous = $this->ignoreSession;
 		$this->ignoreSession = true;
 		try {
 			return $this->request(
-				credentialId: $credentialId,
-				appId: $appId,
-				method: $method,
-				path: $path,
-				headers: $headers,
-				body: $body,
-				actingUserId: $actingUserId
+				credentialId: $caller->credentialId,
+				appId: $caller->appId,
+				method: $call->method,
+				path: $call->path,
+				headers: $call->headers,
+				body: $call->body,
+				actingUserId: $caller->actingUserId
 			);
 		} finally {
 			$this->ignoreSession = $previous;
@@ -817,11 +804,25 @@ class CredentialBrokerService implements CredentialBrokerInterface, CredentialBr
 			return [CredentialFieldReader::FIELD_KEY => ['value' => $secret, 'secret' => true]];
 		}
 
+		return $this->storedInjectableFields(data: $data, credentialId: $request->credentialId);
+	}//end resolveInjectableFields()
+
+	/**
+	 * The named fields of an inject-only credential whose store holds several values.
+	 *
+	 * @param array<string, mixed> $data         The credential's data.
+	 * @param string               $credentialId The credential id, for the refusal.
+	 *
+	 * @return array<string, array{value: string, secret: bool}>|null The fields, or null for a credential that never resolves app-side.
+	 *
+	 * @throws CredentialAccessDeniedException When the connection is an outside vault or nothing is stored.
+	 */
+	private function storedInjectableFields(array $data, string $credentialId): ?array {
 		// The same routing as injectableSecret(), without reading the single value twice.
-		$provider = $this->resolveProvider(data: $data, credentialId: $request->credentialId);
+		$provider = $this->resolveProvider(data: $data, credentialId: $credentialId);
 		$kind     = $this->kindOf(provider: $provider);
 		if ($kind === self::KIND_OUTSIDE_VAULT) {
-			$this->deny(reason: 'an outside-vault connection is never resolved app-side', credentialId: $request->credentialId);
+			$this->deny(reason: 'an outside-vault connection is never resolved app-side', credentialId: $credentialId);
 		}
 
 		if ($this->secretStaysInside(kind: $kind) === true || $this->isInjectOnly(provider: $provider) === false) {
@@ -829,13 +830,13 @@ class CredentialBrokerService implements CredentialBrokerInterface, CredentialBr
 		}
 
 		// AnswersOneField() answered false, so the store reads fields.
-		$fields = $this->fieldsOf(credentialId: $request->credentialId, scope: $this->scopeOf(data: $data), data: $data);
+		$fields = $this->fieldsOf(credentialId: $credentialId, scope: $this->scopeOf(data: $data), data: $data);
 		if ($fields === null || $fields === []) {
-			$this->deny(reason: 'no secret stored for inject-only credential', credentialId: $request->credentialId);
+			$this->deny(reason: 'no secret stored for inject-only credential', credentialId: $credentialId);
 		}
 
 		return $fields;
-	}//end resolveInjectableFields()
+	}//end storedInjectableFields()
 
 	/**
 	 * Check an inbound HMAC against the secret held under a credential; the secret never leaves this method.
@@ -2435,12 +2436,7 @@ class CredentialBrokerService implements CredentialBrokerInterface, CredentialBr
 			$this->deny(reason: 'path must be a single-slash-rooted relative path', credentialId: '');
 		}
 
-		// Split at the raw path's first literal `?`, as the outbound URL is split.
-		$rawPathPart = $path;
-		$queryPos    = strpos($path, '?');
-		if ($queryPos !== false) {
-			$rawPathPart = substr($path, 0, $queryPos);
-		}
+		$rawPathPart = $this->rawPathPart(path: $path);
 
 		if (str_contains($rawPathPart, '#') === true || preg_match('/%(3f|23)/i', $rawPathPart) === 1) {
 			$this->deny(reason: 'path contains an encoded query or fragment separator', credentialId: '');
@@ -2468,14 +2464,28 @@ class CredentialBrokerService implements CredentialBrokerInterface, CredentialBr
 		// A segment like `..b`, `a..b` or `...` is a literal name and never
 		// walks anywhere. Double-encoding is unaffected: `%252e%252e` single-
 		// decodes to `%2e%2e`, which is not `..`, exactly as before.
-		foreach (explode('/', $matchPath) as $segment) {
-			if ($segment === '..') {
-				$this->deny(reason: 'path contains traversal', credentialId: '');
-			}
+		if (in_array('..', explode('/', $matchPath), true) === true) {
+			$this->deny(reason: 'path contains traversal', credentialId: '');
 		}
 
 		return $matchPath;
 	}//end normalisePath()
+
+	/**
+	 * The part of a caller path before its first literal `?`, as the outbound URL is split.
+	 *
+	 * @param string $path The caller-supplied path.
+	 *
+	 * @return string The path without its query string.
+	 */
+	private function rawPathPart(string $path): string {
+		$queryPos = strpos($path, '?');
+		if ($queryPos === false) {
+			return $path;
+		}
+
+		return substr($path, 0, $queryPos);
+	}//end rawPathPart()
 
 	/**
 	 * Log a secret-free reason and throw the static access-denied exception.

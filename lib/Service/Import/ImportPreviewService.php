@@ -44,6 +44,7 @@ namespace OCA\OpenRegister\Service\Import;
 use InvalidArgumentException;
 use OCA\OpenRegister\Db\ImportPreview;
 use OCA\OpenRegister\Db\ImportPreviewRow;
+use OCA\OpenRegister\Kernel\Contracts\Core\Import\MatchKey;
 use OCA\OpenRegister\Kernel\Contracts\ListQuery;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Service\CauseFrame;
@@ -65,7 +66,7 @@ use Throwable;
  * preview must share with the write path, which is the point: a preview that
  * resolved its own mapping or its own validator would describe an import
  * nobody runs.
- * @SuppressWarnings(PHPMD.StaticAccess) ConflictPolicy, MatchResolver's key
+ * @SuppressWarnings(PHPMD.StaticAccess) ConflictPolicy, the Kernel MatchKey
  * normaliser and SchemaMappingCheck are pure functions of their arguments.
  * Injecting them would let a caller substitute the rule that says a row
  * matching two objects is refused.
@@ -191,7 +192,7 @@ class ImportPreviewService implements ImportPreviewServiceInterface {
 		$register = $this->lookup->register(value: ($params['register'] ?? null));
 		$schema = $this->lookup->schema(value: ($params['schema'] ?? null));
 		$policy = ConflictPolicy::resolve(policy: ($params['policy'] ?? null));
-		$matchKey = MatchResolver::normaliseKey(matchKey: ($params['matchKey'] ?? null));
+		$matchKey = MatchKey::normalise(matchKey: ($params['matchKey'] ?? null));
 
 		return [
 			'registerId' => $register->getId(),

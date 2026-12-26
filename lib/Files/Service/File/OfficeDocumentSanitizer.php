@@ -223,7 +223,7 @@ class OfficeDocumentSanitizer {
 	 * @spec openspec/specs/office-document-sanitization/spec.md
 	 * @spec openspec/specs/redaction-output-guarantee/spec.md#requirement-a-value-inside-a-metadata-field-is-masked-and-unmaskable-fields-are-named-req-rrs-004
 	 */
-	private function runGuarded(SanitizerInterface $strategy, string $tempPath, ?MetadataMask $mask): SanitizationReport {
+	private function runGuarded(SanitizerInterface $strategy, string $tempPath, MetadataMask|null $mask): SanitizationReport {
 		try {
 			if ($mask !== null && $strategy instanceof MetadataMaskingSanitizerInterface) {
 				return $strategy->sanitizeMasked(sourcePath: $tempPath, destPath: $tempPath, mask: $mask);

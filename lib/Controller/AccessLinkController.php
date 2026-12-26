@@ -629,7 +629,7 @@ class AccessLinkController extends Controller {
 	 *
 	 * @spec openspec/changes/or-form-and-journey-registry/tasks.md#task-6-1
 	 */
-	private function journeyRefusal(LinkMintRequest $mintRequest): ?string {
+	private function journeyRefusal(LinkMintRequest $mintRequest): string|null {
 		$journey = trim((string)$mintRequest->terms->journey);
 		$names = array_map(static fn (string $name): string => strtolower(trim($name)), $mintRequest->terms->capabilities);
 		$edits = in_array(AccessLink::CAP_EDIT, $names, true);

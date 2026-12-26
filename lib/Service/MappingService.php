@@ -1038,16 +1038,12 @@ class MappingService implements MappingServiceInterface, MappingRunnerInterface 
 	 * @spec openspec/specs/flow-mapping/spec.md
 	 */
 	private function contributedFunctions(): array {
-		if ($this->events === null) {
-			return ['functions' => [], 'names' => []];
-		}
-
-		$event = $this->collectContributedFunctions(events: $this->events);
+		$event = $this->collectContributedFunctions();
 		if ($event === null) {
 			return ['functions' => [], 'names' => []];
 		}
 
-		$this->logClashes(clashes: $event->getClashes());
+		$this->warnAboutFunctionClashes(event: $event);
 
 		return [
 			'functions' => $event->getFunctions(),
@@ -1056,15 +1052,21 @@ class MappingService implements MappingServiceInterface, MappingRunnerInterface 
 	}//end contributedFunctions()
 
 	/**
-	 * Ask the apps for their mapping functions; null, logged, when collecting them fails.
+	 * Ask the other apps for their functions, or null when nobody can be asked or asking failed.
 	 *
-	 * @param IEventDispatcher $events The dispatcher.
+	 * A failure is logged as a warning and never stops mappings from evaluating.
 	 *
-	 * @return RegisterMappingFunctionsEvent|null The answered event.
+	 * @return RegisterMappingFunctionsEvent|null The answered event, or null.
+	 *
+	 * @spec openspec/specs/flow-mapping/spec.md
 	 */
-	private function collectContributedFunctions(IEventDispatcher $events): ?RegisterMappingFunctionsEvent {
+	private function collectContributedFunctions(): ?RegisterMappingFunctionsEvent {
+		if ($this->events === null) {
+			return null;
+		}
+
 		try {
-			return $this->dispatchContributedFunctions(events: $events);
+			return $this->dispatchContributedFunctions(events: $this->events);
 		} catch (Throwable $e) {
 			$this->logger->warning(
 				message: '[MappingService] Could not collect contributed Twig functions: ' . $e->getMessage(),
@@ -1072,18 +1074,20 @@ class MappingService implements MappingServiceInterface, MappingRunnerInterface 
 			);
 
 			return null;
-		}
+		}//end try
 	}//end collectContributedFunctions()
 
 	/**
-	 * Warn about each mapping function name that more than one owner registers; the first owner keeps it.
+	 * Log every function name that more than one owner registered; the first owner keeps it.
 	 *
-	 * @param array<string, list<string>> $clashes Function name => its owners, in registration order.
+	 * @param RegisterMappingFunctionsEvent $event The answered event.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/flow-mapping/spec.md
 	 */
-	private function logClashes(array $clashes): void {
-		foreach ($clashes as $name => $owners) {
+	private function warnAboutFunctionClashes(RegisterMappingFunctionsEvent $event): void {
+		foreach ($event->getClashes() as $name => $owners) {
 			$this->logger->warning(
 				message: sprintf(
 					'[MappingService] Mapping function "%s" is registered by more than one owner (%s); the first, %s, is kept.',
@@ -1094,7 +1098,7 @@ class MappingService implements MappingServiceInterface, MappingRunnerInterface 
 				context: ['function' => $name, 'owners' => $owners]
 			);
 		}
-	}//end logClashes()
+	}//end warnAboutFunctionClashes()
 
 	/**
 	 * Ask other apps for their Twig functions.

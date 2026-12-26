@@ -223,8 +223,7 @@ class TextExtractionService implements TextExtractionServiceInterface {
 		// Extract and sanitize the source text payload (includes language metadata).
 		$this->indexFilePayload(
 			text: new SourceText(payload: $this->extractSourceText(source: $source), sourceTimestamp: $sourceTimestamp),
-			entityTypes: $options->entityTypes,
-			policyContext: $options->policyContext
+			options: $options
 		);
 	}//end indexOpenedFile()
 
@@ -381,19 +380,18 @@ class TextExtractionService implements TextExtractionServiceInterface {
 		}
 
 		$text = new SourceText(payload: $payload, sourceTimestamp: (int)($ncFile['mtime'] ?? time()));
-		$this->indexFilePayload(text: $text, entityTypes: $request->entityTypes, policyContext: $request->policyContext);
+		$this->indexFilePayload(text: $text, options: $request->extractionOptions());
 	}//end extractFromProvidedText()
 
 	/**
 	 * Chunk, store and run entity recognition over a file's text payload
 	 *
-	 * @param SourceText $text        The file's text payload and mtime.
-	 * @param array|null           $entityTypes   Entity types to detect, or null for all.
-	 * @param array<string, mixed> $policyContext The redaction policy context, for entity recognition.
+	 * @param SourceText            $text    The file's text payload and mtime.
+	 * @param FileExtractionOptions $options The entity types to detect (null for all) and the redaction policy context.
 	 *
 	 * @return void
 	 */
-	private function indexFilePayload(SourceText $text, ?array $entityTypes, array $policyContext=[]): void {
+	private function indexFilePayload(SourceText $text, FileExtractionOptions $options): void {
 		$fileId = $text->payload['source_id'];
 		$chunks = $this->textToChunks(
 			payload: $text->payload,
@@ -406,7 +404,7 @@ class TextExtractionService implements TextExtractionServiceInterface {
 		$this->persistChunksForSource(text: $text, chunks: $chunks);
 		$this->sources->storage->signatures?->store(fileId: (int)$fileId, text: (string)($text->payload['text'] ?? ''));
 
-		if ($this->extractFileEntities(fileId: $fileId, entityTypes: $entityTypes, policyContext: $policyContext) === false) {
+		if ($this->extractFileEntities(fileId: $fileId, options: $options) === false) {
 			return;
 		}
 
@@ -449,7 +447,7 @@ class TextExtractionService implements TextExtractionServiceInterface {
 		);
 
 		if ($chunks !== []) {
-			$this->extractFileEntities(fileId: $source->sourceId, entityTypes: $options->entityTypes, policyContext: $options->policyContext);
+			$this->extractFileEntities(fileId: $source->sourceId, options: $options);
 		}
 	}//end indexArchive()
 
@@ -535,18 +533,18 @@ class TextExtractionService implements TextExtractionServiceInterface {
 	 * Run entity recognition over a file's stored chunks when it is enabled, then update the
 	 * file's risk level. A failure is logged, not thrown.
 	 *
-	 * @param int        $fileId      The file id.
-	 * @param array|null $entityTypes   Entity types to detect, or null for all.
-	 * @param array      $policyContext The redaction policy context, passed to recognition as `policyContext`.
+	 * @param int                   $fileId  The file id.
+	 * @param FileExtractionOptions $options The entity types to detect (null for all) and the redaction policy
+	 *                                       context, passed to recognition as `policyContext`.
 	 *
 	 * @return bool False when entity recognition is disabled.
 	 */
-	private function extractFileEntities(int $fileId, ?array $entityTypes, array $policyContext=[]): bool {
+	private function extractFileEntities(int $fileId, FileExtractionOptions $options): bool {
 		// Extract entities from chunks.
 		try {
 			return $this->recogniseWhenEnabled(
 				fileId: $fileId,
-				request: new FileExtractionOptions(entityTypes: $entityTypes, policyContext: $policyContext)
+				request: new FileExtractionOptions(entityTypes: $options->entityTypes, policyContext: $options->policyContext)
 			);
 		} catch (Exception $e) {
 			$this->analysis->logger->error(

@@ -2052,7 +2052,7 @@ class MagicRbacHandler implements RelatedRowRbacInterface, MagicRbacQueryInterfa
 	 *
 	 * @return bool True when the caller may perform the action.
 	 */
-	private function objectVerdict(RbacPermissionCheck $check, ?string $objectOwner): bool {
+	private function objectVerdict(RbacPermissionCheck $check, string|null $objectOwner): bool {
 		if ($this->deniesHere(check: $check) === true) {
 			return false;
 		}

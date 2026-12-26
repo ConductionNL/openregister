@@ -244,7 +244,7 @@ class EmailSender implements EmailSenderInterface {
 	 *
 	 * @spec openspec/specs/integration-email/spec.md
 	 */
-	private function linkSent(MailContent $content, ?string $messageId, string $recipient): void {
+	private function linkSent(MailContent $content, string|null $messageId, string $recipient): void {
 		if ($content->object === null || $messageId === null || $this->outboundLinks === null) {
 			return;
 		}
@@ -271,8 +271,8 @@ class EmailSender implements EmailSenderInterface {
 	 *
 	 * @spec openspec/specs/integration-email/spec.md
 	 */
-	private function mintMessageId(IMessage $message, MailContent $content): ?string {
-		if ($content->object === null || $this->outboundLinks === null || method_exists($message, 'getSymfonyEmail') === false) {
+	private function mintMessageId(IMessage $message, MailContent $content): string|null {
+		if ($this->canCarryMessageId(message: $message, content: $content) === false) {
 			return null;
 		}
 
@@ -291,6 +291,20 @@ class EmailSender implements EmailSenderInterface {
 
 		return '<'.$id.'>';
 	}//end mintMessageId()
+
+	/**
+	 * Whether a mail is bound to an object, links can be recorded and the mailer exposes its mail object.
+	 *
+	 * @param IMessage    $message The message.
+	 * @param MailContent $content What it says.
+	 *
+	 * @return bool True when a minted `Message-ID` can be set and recorded.
+	 *
+	 * @spec openspec/specs/integration-email/spec.md
+	 */
+	private function canCarryMessageId(IMessage $message, MailContent $content): bool {
+		return $content->object !== null && $this->outboundLinks !== null && method_exists($message, 'getSymfonyEmail') === true;
+	}//end canCarryMessageId()
 
 	/**
 	 * The right-hand side of a minted `Message-ID`: this host's name.

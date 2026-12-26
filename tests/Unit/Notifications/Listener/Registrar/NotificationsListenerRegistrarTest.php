@@ -31,6 +31,7 @@ use OCA\OpenRegister\Event\RegisterUpdatedEvent;
 use OCA\OpenRegister\Event\SchemaCreatedEvent;
 use OCA\OpenRegister\Event\SchemaDeletedEvent;
 use OCA\OpenRegister\Event\SchemaUpdatedEvent;
+use OCA\OpenRegister\Listener\NotificationsAnnotationInstallListener;
 use OCA\OpenRegister\Notifications\Listener\ActivityEventListener;
 use OCA\OpenRegister\Notifications\Listener\GraphQLSubscriptionListener;
 use OCA\OpenRegister\Notifications\Listener\NotificationDedupeAnnotationSyncListener;
@@ -155,4 +156,20 @@ final class NotificationsListenerRegistrarTest extends TestCase {
 			$this->recorded(static fn ($c) => NotificationsListenerRegistrar::activity(context: $c))
 		);
 	}//end testTheActivityStream()
+
+	/**
+	 * The persistent-webhook installer follows schema create and update, and nothing else.
+	 *
+	 * @return void
+	 */
+	public function testTheAnnotationInstaller(): void {
+		$listener = NotificationsAnnotationInstallListener::class;
+		$this->assertSame(
+			expected: [
+				[SchemaCreatedEvent::class, $listener],
+				[SchemaUpdatedEvent::class, $listener],
+			],
+			actual: $this->recorded(static fn ($c) => NotificationsListenerRegistrar::annotationInstall(context: $c))
+		);
+	}//end testTheAnnotationInstaller()
 }//end class
