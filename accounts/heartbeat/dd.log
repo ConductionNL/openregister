@@ -1166,3 +1166,5 @@ pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present
 2026-12-26T23:22:24Z dd-6 end ConductionNL/openregister#16983 no code: phpmd.xml reports no coupling for the 24 baselined classes while design.xml does; measurement note posted, claim released
 - 2026-12-26T23:22:24Z dd-6 run-end 37m reason:other: review queue empty for dd-6 (17749/17832/17833 taken), assigned stories locked by other dd workers, 8 minutes left stories:ConductionNL/openregister#16502,ConductionNL/openregister#17824,ConductionNL/openregister#17830,ConductionNL/openregister#17836,ConductionNL/openregister#16983
 2026-12-26T23:28:13Z dd-3 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
+2026-12-26T23:35:07Z dd-4 start
+pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
