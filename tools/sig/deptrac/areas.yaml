@@ -1360,6 +1360,12 @@ deptrac:
         - type: directory
           value: 'lib/Db/MagicMapper/WhereClauseRequest[.]php$'
         - type: directory
+          value: 'lib/Db/MagicMapper/ScanLifecyclePredicate[.]php$'
+        - type: directory
+          value: 'lib/Db/MagicMapper/ScanOrganisationPredicate[.]php$'
+        - type: directory
+          value: 'lib/Db/MagicMapper/ScanPredicate[.]php$'
+        - type: directory
           value: 'lib/Db/MagicMapper/Plan/[^/]*$'
         - type: directory
           value: 'lib/Db/ObjectReadState/[^/]*$'
