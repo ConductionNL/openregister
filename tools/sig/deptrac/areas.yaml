@@ -1514,6 +1514,8 @@ deptrac:
         - type: directory
           value: 'lib/Service/Aggregation/AggregationCaller[.]php$'
         - type: directory
+          value: 'lib/Service/Aggregation/AggregationPeriod[.]php$'
+        - type: directory
           value: 'lib/Service/Aggregation/AggregationPresentation[.]php$'
         - type: directory
           value: 'lib/Service/Aggregation/AggregationRunner[.]php$'

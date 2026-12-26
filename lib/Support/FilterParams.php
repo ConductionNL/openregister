@@ -127,7 +127,7 @@ final class FilterParams {
 	 * @var array<string, string[]>
 	 */
 	public const AGGREGATION_CONTROL_PARAMS = [
-		'aggregate'  => ['filter', 'name'],
+		'aggregate'  => ['filter', 'name', 'period'],
 		'value'      => ['filter', 'metric', 'field', 'metrics'],
 		'grouped'    => ['filter', 'metric', 'field', 'metrics', 'groupBy', 'sort', 'limit'],
 		'timeseries' => ['filter', 'field', 'interval', 'from', 'to', 'metric', 'metricField', 'cumulative'],
