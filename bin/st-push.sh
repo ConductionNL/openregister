@@ -4,10 +4,6 @@
 # lost 12 to 25 minutes to a hung fetch of the state branch in a shallow clone). Append conflicts keep both sides.
 # Exit 0 pushed, 1 gave up after 60 tries, 2 a conflict outside the append-only .log and .tsv files.
 cd "$(dirname "$0")/.." || exit 1
-if [ -f .git/shallow ]; then
-  # A shallow clone cannot always find the merge base; unshallow once (the branch's commits are small).
-  timeout 300 git fetch -q --no-tags --unshallow origin sig-pipeline/state 2>/dev/null
-fi
 for i in $(seq 1 60); do
   if ! timeout 90 git fetch -q --no-tags origin sig-pipeline/state; then sleep 3; continue; fi
   if ! git merge -q --no-edit FETCH_HEAD >/dev/null 2>&1; then
