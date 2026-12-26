@@ -875,7 +875,8 @@
                 "paging",
                 "passesPerRun",
                 "maxSecondsPerRun",
-                "collect"
+                "collect",
+                "replaySafe"
             ]
         },
         "configForm": {
@@ -915,6 +916,12 @@
                     "label": "Collect what every pass produced",
                     "type": "boolean",
                     "help": "On by default. Off returns the items that entered the step, so a long loop keeps nothing per pass; a step that runs in slices needs it off."
+                },
+                {
+                    "key": "replaySafe",
+                    "label": "Safe to repeat a slice",
+                    "type": "boolean",
+                    "help": "Turn on only when repeating a pass does no harm, for example when it only reads or upserts. Then a slice whose process died is run again from the last finished slice instead of failing the run."
                 }
             ]
         },

@@ -19,6 +19,7 @@ namespace OCA\OpenRegister\Tests\Unit\Dashboard;
 
 use OCA\OpenRegister\Dashboard\IntegrationDashboardWidget;
 use OCA\OpenRegister\Dashboard\DashboardLeafScripts;
+use OCA\OpenRegister\Service\EntryScripts;
 use OCA\OpenRegister\Kernel\Contracts\Integrations\LeafClientBundlesInterface;
 use OCP\App\IAppManager;
 use OCP\AppFramework\Services\IInitialState;
@@ -49,7 +50,7 @@ class IntegrationDashboardWidgetTest extends TestCase
             $l10n,
             $urls ?? $this->createMock(IURLGenerator::class),
             $state ?? $this->createMock(IInitialState::class),
-            new DashboardLeafScripts($leaves ?? $this->leaves([], []), $apps ?? $this->appsEnabled([]))
+            new DashboardLeafScripts($leaves ?? $this->leaves([], []), $apps ?? $this->appsEnabled([]), new EntryScripts())
         );
     }
 
