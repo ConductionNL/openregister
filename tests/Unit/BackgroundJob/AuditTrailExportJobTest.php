@@ -77,7 +77,7 @@ class AuditTrailExportJobTest extends TestCase {
 		$logService   = new LogService(
 			$this->createMock(AuditTrailMapper::class),
 			new SchemaCatalog($this->createMock(RegisterMapper::class), $schemaMapper, $this->createMock(MagicMapper::class)),
-			new \OCA\OpenRegister\Service\Rbac\ExplicitRevealTrailMasker(schemaMapper: $schemaMapper),
+			new \OCA\OpenRegister\Service\Rbac\ExplicitRevealTrailMasker(schemaMapper: $schemaMapper, properties: $this->createMock(\OCA\OpenRegister\Kernel\Contracts\Core\PropertyAccessInterface::class)),
 			new \OCA\OpenRegister\Service\LogExportFormatter()
 		);
 

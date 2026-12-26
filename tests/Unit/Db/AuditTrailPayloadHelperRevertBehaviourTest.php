@@ -68,6 +68,28 @@ class AuditTrailPayloadHelperRevertBehaviourTest extends TestCase {
 		return $object;
 	}
 
+	public function testAWriteOnlyValueIsNotRevertedToItsStoredMarker(): void {
+		$object = $this->object(['title' => 'new', 'apiToken' => 'secret', 'config' => ['auth' => ['key' => 'k2'], 'a' => 'b']]);
+
+		(new AuditTrailPayloadHelper())->revertChanges(
+			$object,
+			$this->audit(
+				'update',
+				[
+					'title'    => ['old' => 'old', 'new' => 'new'],
+					'apiToken' => ['old' => '[writeOnly changed]', 'new' => '[writeOnly changed]'],
+					'config'   => ['old' => ['a' => 'b'], 'new' => ['a' => 'b']],
+					'@writeOnlyChanged' => ['config.auth.key'],
+				]
+			)
+		);
+
+		$this->assertSame(
+			['title' => 'old', 'apiToken' => 'secret', 'config' => ['auth' => ['key' => 'k2'], 'a' => 'b']],
+			$this->data($object)
+		);
+	}
+
 	public function testAnUpdateGetsItsOldValuesBack(): void {
 		$object = $this->object(['title' => 'new', 'status' => 'closed', 'other' => 'kept']);
 

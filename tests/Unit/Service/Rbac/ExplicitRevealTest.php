@@ -410,6 +410,7 @@ class ExplicitRevealTest extends TestCase {
 		$properties = $this->createMock(PropertyRbacHandler::class);
 		$properties->method('filterReadableProperties')->willReturnArgument(1);
 		$properties->method('stripWriteOnlyProperties')->willReturnArgument(1);
+		$properties->method('stripWriteOnlyChanges')->willReturnArgument(1);
 
 		$schema = $this->schema();
 		$schema->setConfiguration(['objectNameField' => 'citizenServiceNumber']);

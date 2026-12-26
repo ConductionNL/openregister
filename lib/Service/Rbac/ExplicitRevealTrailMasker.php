@@ -7,6 +7,8 @@
  * for an administrator) answer the stored change sets. An explicit-reveal
  * value in them (a BSN in `changed.old/new`) reads masked there too, so the
  * rule "shown only through the logged reveal" holds for administrators.
+ * A writeOnly value is removed from them altogether, as on the object read:
+ * writeOnly applies to every reader, administrators included.
  *
  * @category Service
  * @package  OCA\OpenRegister\Service\Rbac
@@ -33,6 +35,7 @@ use OCA\OpenRegister\Db\SchemaMapperInterface;
 use OCA\OpenRegister\Kernel\Contracts\AuditRecordInterface;
 use OCA\OpenRegister\Kernel\Contracts\AuditCategory;
 use OCA\OpenRegister\Kernel\Contracts\Core\ExplicitRevealTrailMaskerInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\PropertyAccessInterface;
 use Throwable;
 
 /**
@@ -52,13 +55,23 @@ class ExplicitRevealTrailMasker implements ExplicitRevealTrailMaskerInterface {
 	private array $schemas = [];
 
 	/**
+	 * Removes writeOnly values from a change set.
+	 *
+	 * @var WriteOnlyChangeSets
+	 */
+	private readonly WriteOnlyChangeSets $writeOnlyChanges;
+
+	/**
 	 * Constructor.
 	 *
-	 * @param SchemaMapperInterface $schemaMapper Reads an entry's schema.
+	 * @param SchemaMapperInterface   $schemaMapper Reads an entry's schema.
+	 * @param PropertyAccessInterface $properties   The object read's writeOnly strip.
 	 */
 	public function __construct(
 		private readonly SchemaMapperInterface $schemaMapper,
+		PropertyAccessInterface $properties,
 	) {
+		$this->writeOnlyChanges = new WriteOnlyChangeSets(writeOnly: $properties);
 	}//end __construct()
 
 	/**
@@ -231,8 +244,9 @@ class ExplicitRevealTrailMasker implements ExplicitRevealTrailMaskerInterface {
 	}//end withChanges()
 
 	/**
-	 * One change set, masked by its schema; null when the schema has no
-	 * explicit-reveal property (the entry is left as it is).
+	 * One change set, masked by its schema: writeOnly values removed and
+	 * explicit-reveal values masked; null when the schema has neither (the
+	 * entry is left as it is).
 	 *
 	 * @param mixed                $schemaId The entry's schema id.
 	 * @param array<string, mixed> $changed  The change set.
@@ -248,12 +262,35 @@ class ExplicitRevealTrailMasker implements ExplicitRevealTrailMaskerInterface {
 			return self::maskEveryChange(changed: $changed);
 		}
 
-		if (ExplicitRevealRules::explicitProperties(schema: $schema) === []) {
+		return $this->maskedBySchema(schema: $schema, changed: $changed);
+	}//end maskChanged()
+
+	/**
+	 * One change set of a readable schema: writeOnly values removed, explicit-reveal
+	 * values masked; null when the schema has neither.
+	 *
+	 * @param Schema               $schema  The entry's schema.
+	 * @param array<string, mixed> $changed The change set.
+	 *
+	 * @return array<string, mixed>|null
+	 */
+	private function maskedBySchema(Schema $schema, array $changed): ?array {
+		$writeOnly = WriteOnlyChangeSets::declares(schema: $schema);
+		$explicit  = ExplicitRevealRules::explicitProperties(schema: $schema) !== [];
+		if ($writeOnly === false && $explicit === false) {
 			return null;
 		}
 
-		return ExplicitRevealRules::maskChanges(schema: $schema, changed: $changed);
-	}//end maskChanged()
+		if ($writeOnly === true) {
+			$changed = $this->writeOnlyChanges->strip(schema: $schema, changed: $changed);
+		}
+
+		if ($explicit === true) {
+			$changed = ExplicitRevealRules::maskChanges(schema: $schema, changed: $changed);
+		}
+
+		return $changed;
+	}//end maskedBySchema()
 
 	/**
 	 * Mask every value of a change set: `{prop: {old, new}}` or `{prop: value}`.

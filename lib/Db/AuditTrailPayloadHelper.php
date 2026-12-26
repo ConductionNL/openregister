@@ -25,6 +25,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Db;
 
+use OCA\OpenRegister\Kernel\Contracts\Core\PropertyAccessInterface;
 
 /**
  * Dependency-free helpers for audit-trail payload conversion and reversion.
@@ -142,21 +143,83 @@ class AuditTrailPayloadHelper {
 	 * @return array<string, mixed> The reverted data.
 	 */
 	private function revertedData(array $data, array $changes): array {
+		$withheld = self::writeOnlyRoots(changes: $changes);
 		foreach ($changes as $field => $change) {
-			if ($this->isRevertible(field: $field, change: $change) === false) {
-				continue;
+			if ($this->isRevertible(field: $field, change: $change) === true
+				&& self::holdsWriteOnly(field: (string)$field, change: $change, withheld: $withheld) === false
+			) {
+				$data = self::withOldValue(data: $data, field: (string)$field, old: $change['old']);
 			}
-
-			if ($change['old'] === null) {
-				unset($data[$field]);
-				continue;
-			}
-
-			$data[$field] = $change['old'];
 		}
 
 		return $data;
 	}//end revertedData()
+
+	/**
+	 * Whether a change stands for a writeOnly value, which the entry does not store
+	 * and a revert therefore cannot put back.
+	 *
+	 * @param string       $field    The changed field.
+	 * @param mixed        $change   The change entry.
+	 * @param list<string> $withheld The properties holding a changed nested writeOnly path.
+	 *
+	 * @return bool True when the field is left as it is.
+	 */
+	private static function holdsWriteOnly(string $field, mixed $change, array $withheld): bool {
+		return in_array($field, $withheld, true) === true || self::isWriteOnlyMarker(change: $change) === true;
+	}//end holdsWriteOnly()
+
+	/**
+	 * The data with one field set back to its old value; removed when the old value was null.
+	 *
+	 * @param array<string, mixed> $data  The object data.
+	 * @param string               $field The field.
+	 * @param mixed                $old   The recorded old value.
+	 *
+	 * @return array<string, mixed> The data.
+	 */
+	private static function withOldValue(array $data, string $field, mixed $old): array {
+		if ($old === null) {
+			unset($data[$field]);
+			return $data;
+		}
+
+		$data[$field] = $old;
+
+		return $data;
+	}//end withOldValue()
+
+	/**
+	 * The properties holding a declared nested writeOnly path the entry recorded as changed.
+	 *
+	 * @param array<string, mixed> $changes The audit entry's change set.
+	 *
+	 * @return list<string> The top-level property names.
+	 */
+	private static function writeOnlyRoots(array $changes): array {
+		$roots = [];
+		$paths = $changes[PropertyAccessInterface::WRITE_ONLY_CHANGED_PATHS] ?? [];
+		if (is_array($paths) === false) {
+			return $roots;
+		}
+
+		foreach ($paths as $path) {
+			$roots[] = explode('.', (string)$path)[0];
+		}
+
+		return $roots;
+	}//end writeOnlyRoots()
+
+	/**
+	 * Whether a change entry holds the stored-form marker in place of a writeOnly value.
+	 *
+	 * @param mixed $change The change entry.
+	 *
+	 * @return bool True when the old value is the marker.
+	 */
+	private static function isWriteOnlyMarker(mixed $change): bool {
+		return is_array($change) === true && ($change['old'] ?? null) === PropertyAccessInterface::WRITE_ONLY_MARKER;
+	}//end isWriteOnlyMarker()
 
 	/**
 	 * Whether one change-set entry is a data property with a recorded old value.

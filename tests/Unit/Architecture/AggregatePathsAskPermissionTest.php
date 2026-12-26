@@ -73,6 +73,10 @@ class AggregatePathsAskPermissionTest extends TestCase {
 		'lib/Service/ObjectService.php' => 'delegates to FacetHandler and the mappers',
 		'lib/Db/AbstractObjectMapper.php' => 'base class; concrete mappers carry the gate',
 
+		// Groups audit rows by object_uuid to list the objects whose stored
+		// entries to redact; summarises no schema property and shows nothing to a reader.
+		'lib/Repair/RedactStoredWriteOnlyAuditValues.php' => 'groups audit rows by object uuid for a repair step, summarises no property',
+
 		// Filters ROWS. A property a caller may not read is stripped from every
 		// object body by the render path, and a WHERE over a column returns no
 		// value to anybody.
