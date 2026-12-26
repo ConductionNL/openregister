@@ -5708,6 +5708,8 @@ deptrac:
         - type: directory
           value: 'lib/Service/Export/ExportCompletion[.]php$'
         - type: directory
+          value: 'lib/Service/Export/ExportFilters[.]php$'
+        - type: directory
           value: 'lib/Service/Export/ExportGate[.]php$'
         - type: directory
           value: 'lib/Service/Export/ExportGateInterface[.]php$'
@@ -5767,6 +5769,8 @@ deptrac:
           value: 'lib/Service/Export/ExportTable[.]php$'
         - type: directory
           value: 'lib/Service/Export/ExportValueRenderer[.]php$'
+        - type: directory
+          value: 'lib/Service/Export/PdfReportHtml[.]php$'
         - type: directory
           value: 'lib/Service/Export/ProfileExportRun[.]php$'
         - type: directory

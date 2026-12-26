@@ -39,8 +39,10 @@ use OCA\OpenRegister\Contract\SearchOptions;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectExportRequest;
 use OCA\OpenRegister\Service\Rbac\AnonymousEnvelope;
 use OCA\OpenRegister\Service\Rbac\ExplicitReveal;
+use OCA\OpenRegister\Service\Export\ExportFilters;
 use OCA\OpenRegister\Service\Export\ExportRequest;
 use OCA\OpenRegister\Service\Export\ExportTable;
+use OCA\OpenRegister\Service\Export\PdfReportHtml;
 use OCA\OpenRegister\Service\Export\RecordPdfRows;
 use OCA\OpenRegister\Service\Export\RowsPdfSection;
 use OCA\OpenRegister\Service\Export\RowsTable;
@@ -130,13 +132,6 @@ class ExportService implements ObjectExporterInterface, TablePdfRendererInterfac
 	public const MAX_PDF_EXPORT_ROWS = 5000;
 
 	/**
-	 * Request parameters of the export route that are not object filters.
-	 *
-	 * @var string[]
-	 */
-	private const NON_FILTER_EXPORT_PARAMS = ['register', 'schema', 'format', 'type', 'multi'];
-
-	/**
 	 * The first spreadsheet row below the header row.
 	 *
 	 * @var int
@@ -215,6 +210,20 @@ class ExportService implements ObjectExporterInterface, TablePdfRendererInterfac
 	private readonly ?DocumentStyleReader $documentStyle;
 
 	/**
+	 * The HTML of a PDF report section.
+	 *
+	 * @var PdfReportHtml
+	 */
+	private readonly PdfReportHtml $pdfHtml;
+
+	/**
+	 * What the export's request filters mean.
+	 *
+	 * @var ExportFilters
+	 */
+	private readonly ExportFilters $filters;
+
+	/**
 	 * Constructor for the ExportService.
 	 *
 	 * @param ExportServiceReaders     $readers The register mapper, object service and name cache.
@@ -235,6 +244,8 @@ class ExportService implements ObjectExporterInterface, TablePdfRendererInterfac
 		$this->officeConverter     = $output->officeConverter;
 		$this->processAudit        = $output->processAudit;
 		$this->documentStyle       = $output->documentStyle;
+		$this->pdfHtml             = new PdfReportHtml();
+		$this->filters             = new ExportFilters();
 	}//end __construct()
 
 	/**
@@ -745,125 +756,6 @@ class ExportService implements ObjectExporterInterface, TablePdfRendererInterfac
 	}//end guardPdfRowCap()
 
 	/**
-	 * The properties a PDF report breaks the objects down by, in order of preference.
-	 */
-	private const PDF_BREAKDOWN_PROPERTIES = ['status', 'state', 'lifecycle', 'statusCode'];
-
-	/**
-	 * The summary block of a PDF report: the applied filters, and the objects
-	 * broken down by their status with counts and percentages
-	 * (rapportage-bi-export, "Export to PDF as a formatted report").
-	 *
-	 * The breakdown uses the first of PDF_BREAKDOWN_PROPERTIES that is an
-	 * exported column, so a property the caller may not read, or a masked one,
-	 * is never summarised.
-	 *
-	 * @param ExportRequest $request What is exported.
-	 * @param ExportTable   $table   The exported columns and objects.
-	 *
-	 * @return string The HTML fragment, empty when there is nothing to summarise.
-	 *
-	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-export-in-csv-excel-pdf-and-ods-formats
-	 */
-	private function pdfSummary(ExportRequest $request, ExportTable $table): string {
-		$html = $this->pdfFilterLine(filters: $request->filters);
-
-		$property = $this->pdfBreakdownProperty(headers: $table->headers);
-		if ($property === null || $table->objects === []) {
-			return $html;
-		}
-
-		return $html.$this->pdfBreakdownTable(property: $property, objects: $table->objects);
-	}//end pdfSummary()
-
-	/**
-	 * The "Filters:" line of a PDF report: its scalar, non-underscore filters, or nothing.
-	 *
-	 * @param array<array-key, mixed> $filters The export's filters.
-	 *
-	 * @return string
-	 */
-	private function pdfFilterLine(array $filters): string {
-		$lines = [];
-		foreach ($filters as $key => $value) {
-			if (is_scalar($value) === true && str_starts_with((string)$key, '_') === false) {
-				$lines[] = $key . ' = ' . (string)$value;
-			}
-		}
-
-		if ($lines === []) {
-			return '';
-		}
-
-		return '<p class="meta">Filters: ' . htmlspecialchars(implode('; ', $lines), ENT_QUOTES, 'UTF-8') . '</p>';
-	}//end pdfFilterLine()
-
-	/**
-	 * The breakdown table of a PDF report: per value of `$property`, its count and share,
-	 * most frequent first, and a total row.
-	 *
-	 * @param string             $property The property the objects are broken down by.
-	 * @param ObjectEntity[]     $objects  The exported objects, at least one.
-	 *
-	 * @return string
-	 */
-	private function pdfBreakdownTable(string $property, array $objects): string {
-		$counts = self::breakdownCounts(property: $property, objects: $objects);
-		$total  = count($objects);
-		$html  = '<table class="summary"><thead><tr><th>' . htmlspecialchars($property, ENT_QUOTES, 'UTF-8')
-			. '</th><th>Count</th><th>%</th></tr></thead><tbody>';
-		foreach ($counts as $label => $count) {
-			$html .= '<tr><td>' . htmlspecialchars((string)$label, ENT_QUOTES, 'UTF-8') . '</td><td>' . $count . '</td><td>'
-				. number_format((($count * 100) / $total), 1, '.', '') . '%</td></tr>';
-		}
-
-		return $html . '<tr><td>Total</td><td>' . $total . '</td><td>100.0%</td></tr></tbody></table>';
-	}//end pdfBreakdownTable()
-
-	/**
-	 * How many objects carry each value of a property, most frequent first; blank and non-scalar values count as `(none)`.
-	 *
-	 * @param string             $property The property.
-	 * @param array<ObjectEntity> $objects  The objects.
-	 *
-	 * @return array<string, int> The count per label.
-	 */
-	private static function breakdownCounts(string $property, array $objects): array {
-		$counts = [];
-		foreach ($objects as $object) {
-			$value = ($object->getObject()[$property] ?? null);
-			$label = '(none)';
-			if (is_scalar($value) === true && (string)$value !== '') {
-				$label = (string)$value;
-			}
-
-			$counts[$label] = (($counts[$label] ?? 0) + 1);
-		}
-
-		arsort($counts);
-
-		return $counts;
-	}//end breakdownCounts()
-
-	/**
-	 * The property a PDF report breaks the objects down by: the first breakdown
-	 * property that is an exported, unmasked column.
-	 *
-	 * @param array<int|string, int|string> $headers The exported columns.
-	 *
-	 * @return string|null The property, or null when none is exported.
-	 */
-	private function pdfBreakdownProperty(array $headers): ?string {
-		foreach (self::PDF_BREAKDOWN_PROPERTIES as $property) {
-			if (in_array($property, $headers, true) === true && isset($this->maskedColumns[$property]) === false) {
-				return $property;
-			}
-		}
-
-		return null;
-	}//end pdfBreakdownProperty()
-
-	/**
 	 * Build the escaped HTML for a single schema's export section.
 	 *
 	 * @param ExportRequest  $request The export; its register and schema title the section, its user drives header visibility.
@@ -878,113 +770,11 @@ class ExportService implements ObjectExporterInterface, TablePdfRendererInterfac
 		);
 
 		return '<div class="pdf-section">'
-			. $this->pdfSectionHead(request: $request, count: count($objects))
-			. $this->pdfSummary(request: $request, table: $table)
-			. $this->pdfTableHtml(table: $table)
+			. $this->pdfHtml->sectionHead(request: $request, count: count($objects))
+			. $this->pdfHtml->summary(request: $request, table: $table, maskedColumns: $this->maskedColumns)
+			. $this->pdfHtml->table(table: $table, rowValues: fn (ObjectEntity $object): array => $this->rowValues(table: $table, object: $object))
 			. '</div>';
 	}//end buildPdfSection()
-
-	/**
-	 * The escaped title and meta line (export time, object count) of a PDF section.
-	 *
-	 * @param ExportRequest $request The export; its register and schema title the section.
-	 * @param int           $count   How many objects the section holds.
-	 *
-	 * @return string Escaped HTML for the heading and the meta line.
-	 */
-	private function pdfSectionHead(ExportRequest $request, int $count): string {
-		$timestamp = (new DateTime())->format('Y-m-d H:i:s');
-
-		return '<h1>' . htmlspecialchars($this->pdfSectionTitle(request: $request), ENT_QUOTES, 'UTF-8') . '</h1>'
-			. '<p class="meta">'
-			. 'Exported: ' . htmlspecialchars($timestamp, ENT_QUOTES, 'UTF-8')
-			. ' &middot; Objects: ' . $count
-			. '</p>';
-	}//end pdfSectionHead()
-
-	/**
-	 * The escaped HTML table of a PDF section: one header cell per column, one row per object.
-	 *
-	 * @param ExportTable $table The exported columns and objects.
-	 *
-	 * @return string Escaped HTML for the table.
-	 */
-	private function pdfTableHtml(ExportTable $table): string {
-		$html = '<table><thead><tr>';
-		foreach ($table->headers as $header) {
-			$html .= '<th>' . htmlspecialchars((string)$header, ENT_QUOTES, 'UTF-8') . '</th>';
-		}
-
-		$html .= '</tr></thead><tbody>';
-		foreach ($table->objects as $object) {
-			$html .= $this->pdfRowHtml(table: $table, object: $object);
-		}
-
-		return $html . '</tbody></table>';
-	}//end pdfTableHtml()
-
-	/**
-	 * One escaped table row of a PDF section, its cell values truncated.
-	 *
-	 * @param ExportTable  $table  The exported columns.
-	 * @param ObjectEntity $object The object the row shows.
-	 *
-	 * @return string Escaped HTML for the row.
-	 */
-	private function pdfRowHtml(ExportTable $table, ObjectEntity $object): string {
-		$html = '<tr>';
-		foreach ($this->rowValues(table: $table, object: $object) as $value) {
-			$html .= '<td>' . htmlspecialchars($this->truncatePdfCellValue(value: $value), ENT_QUOTES, 'UTF-8') . '</td>';
-		}
-
-		return $html . '</tr>';
-	}//end pdfRowHtml()
-
-	/**
-	 * The heading of a PDF section: the register and schema titles, or "Export".
-	 *
-	 * @param ExportRequest $request The export the section shows.
-	 *
-	 * @return string The unescaped title.
-	 */
-	private function pdfSectionTitle(ExportRequest $request): string {
-		$titleParts = [];
-		if ($request->register !== null) {
-			$titleParts[] = $request->register->getTitle() ?? $request->register->getSlug() ?? 'Register';
-		}
-
-		if ($request->schema !== null) {
-			$titleParts[] = $request->schema->getTitle() ?? $request->schema->getSlug() ?? 'Schema';
-		}
-
-		$title = implode(' — ', $titleParts);
-		if ($title === '') {
-			return 'Export';
-		}
-
-		return $title;
-	}//end pdfSectionTitle()
-
-	/**
-	 * Truncate a cell value for PDF display so a single long value cannot
-	 * blow out the table layout or the render time.
-	 *
-	 * @param string|null $value The raw cell value.
-	 *
-	 * @return string The value, truncated to 200 characters with an ellipsis if longer.
-	 */
-	private function truncatePdfCellValue(?string $value): string {
-		if ($value === null) {
-			return '';
-		}
-
-		$maxLength = 200;
-		if (mb_strlen($value) > $maxLength) {
-			return mb_substr($value, 0, $maxLength) . '…';
-		}
-
-		return $value;
-	}//end truncatePdfCellValue()
 
 	/**
 	 * The same export narrowed to one schema of its register.
@@ -1268,7 +1058,7 @@ class ExportService implements ObjectExporterInterface, TablePdfRendererInterfac
 	 */
 	private function fetchObjectsForExport(ExportRequest $request): array {
 		$selection = $this->exportSelection(request: $request);
-		$query     = self::pagedQuery(query: $selection['query'], request: $request);
+		$query     = $this->filters->pagedQuery(query: $selection['query'], request: $request);
 
 		$search = fn (): array => $this->objectService->searchObjects(
 			query: $query,
@@ -1285,25 +1075,6 @@ class ExportService implements ObjectExporterInterface, TablePdfRendererInterfac
 
 		return $this->processAudit->run(run: new RevealingProcess(process: 'export', runId: Uuid::v4()->toRfc4122()), operation: $search);
 	}//end fetchObjectsForExport()
-
-	/**
-	 * The selection query, narrowed to one page when the export is bounded.
-	 *
-	 * @param array<string, mixed> $query   The selection query.
-	 * @param ExportRequest        $request The export.
-	 *
-	 * @return array<string, mixed> The query to run.
-	 */
-	private static function pagedQuery(array $query, ExportRequest $request): array {
-		$page = $request->page();
-		if ($page !== null) {
-			// A bounded export (design D-4) reads one page of the same selection.
-			$query['_limit']  = $page->size;
-			$query['_offset'] = (($page->number - 1) * $page->size);
-		}
-
-		return $query;
-	}//end pagedQuery()
 
 	/**
 	 * How many objects the export's selection holds over all its pages.
@@ -1341,15 +1112,15 @@ class ExportService implements ObjectExporterInterface, TablePdfRendererInterfac
 	private function exportSelection(ExportRequest $request): array {
 		$filters = $request->filters;
 
-		[$metaFilters, $propertyFilters] = self::splitFilters(filters: $filters);
+		[$metaFilters, $propertyFilters] = $this->filters->splitFilters(filters: $filters);
 		// A metadata filter is applied after the register and schema, as it always was.
-		$objectFilters = array_replace(self::scopeFilters(request: $request), $metaFilters);
+		$objectFilters = array_replace($this->filters->scopeFilters(request: $request), $metaFilters);
 
 		// `_multi` may narrow an export to the organisation for anyone, but only
 		// an administrator may lift the organisation boundary with it.
 		$isAdmin = $this->isUserAdmin(user: $request->currentUser);
-		$multitenancy = (self::requestedMultitenancy(filters: $filters) === true || $isAdmin === false);
-		$multiExplicitlySet = self::multiExplicitlySet(filters: $filters, isAdmin: $isAdmin);
+		$multitenancy = ($this->filters->requestedMultitenancy(filters: $filters) === true || $isAdmin === false);
+		$multiExplicitlySet = $this->filters->multiExplicitlySet(filters: $filters, isAdmin: $isAdmin);
 
 		// Use ObjectService::searchObjects directly with proper RBAC and multi-tenancy filtering.
 		// An export needs every row, so it asks for no limit: a number would be
@@ -1362,125 +1133,8 @@ class ExportService implements ObjectExporterInterface, TablePdfRendererInterfac
 			'_multitenancy_explicit' => $multiExplicitlySet,
 		] + $propertyFilters;
 
-		return ['query' => $query, 'multitenancy' => $multitenancy, 'ids' => self::selectedIds(filters: $filters)];
+		return ['query' => $query, 'multitenancy' => $multitenancy, 'ids' => $this->filters->selectedIds(filters: $filters)];
 	}//end exportSelection()
-
-	/**
-	 * The register and schema filters of an export, for MagicMapper->findAll().
-	 *
-	 * @param ExportRequest $request The export.
-	 *
-	 * @return array<string, mixed> The `register` and `schema` ids the export names.
-	 */
-	private static function scopeFilters(ExportRequest $request): array {
-		$objectFilters = [];
-		if ($request->register !== null) {
-			$objectFilters['register'] = $request->register->getId();
-		}
-
-		if ($request->schema !== null) {
-			$objectFilters['schema'] = $request->schema->getId();
-		}
-
-		return $objectFilters;
-	}//end scopeFilters()
-
-	/**
-	 * Whether the export's `_multi` choice counts as explicitly set: given, and by an admin or narrowing.
-	 *
-	 * @param array<string, mixed> $filters The export filters.
-	 * @param bool                 $isAdmin Whether the exporting user is an administrator.
-	 *
-	 * @return bool True when the multi-tenancy choice is explicit.
-	 */
-	private static function multiExplicitlySet(array $filters, bool $isAdmin): bool {
-		if (isset($filters['_multi']) === false && isset($filters['multi']) === false) {
-			return false;
-		}
-
-		return $isAdmin === true || self::requestedMultitenancy(filters: $filters) === true;
-	}//end multiExplicitlySet()
-
-	/**
-	 * The ids an export is narrowed to, or null for no narrowing.
-	 *
-	 * `_ids` (a list or a comma-separated string) narrows the export to the
-	 * selected objects; RBAC and multitenancy still apply to each.
-	 *
-	 * @param array<string, mixed> $filters The export filters.
-	 *
-	 * @return array<int, string>|null The ids, or null.
-	 */
-	private static function selectedIds(array $filters): ?array {
-		$selected = implode(',', array_map('strval', (array) ($filters['_ids'] ?? [])));
-		$selectedIds = array_values(array_filter(array_map('trim', explode(',', $selected)), static fn (string $id): bool => $id !== ''));
-		if ($selectedIds === []) {
-			return null;
-		}
-
-		return $selectedIds;
-	}//end selectedIds()
-
-	/**
-	 * The request filters split into `@self` metadata filters and property filters.
-	 *
-	 * A property filter narrows the export as it narrows the list it came from;
-	 * it used to be skipped, so a filtered list exported every row the caller
-	 * could read (openregister#4088). The route's own parameters and
-	 * `_`-prefixed controls are not filters.
-	 *
-	 * @param array<string, mixed> $filters The export filters.
-	 *
-	 * @return array{0: array<string, mixed>, 1: array<string, mixed>} The metadata filters (without `@self.`), and the property filters.
-	 */
-	private static function splitFilters(array $filters): array {
-		$metaFilters     = [];
-		$propertyFilters = [];
-		foreach ($filters as $key => $value) {
-			$key = (string) $key;
-			if (str_starts_with($key, '@self.') === true) {
-				$metaFilters[substr($key, 6)] = $value;
-				continue;
-			}
-
-			if (self::isPropertyFilter(key: $key) === true) {
-				$propertyFilters[$key] = $value;
-			}
-		}
-
-		return [$metaFilters, $propertyFilters];
-	}//end splitFilters()
-
-	/**
-	 * Whether an export parameter filters on a property: not a `_` control, not `@`-metadata, not a route parameter.
-	 *
-	 * @param string $key The parameter name.
-	 *
-	 * @return bool True when the parameter is a property filter.
-	 */
-	private static function isPropertyFilter(string $key): bool {
-		return str_starts_with($key, '_') === false && str_starts_with($key, '@') === false
-			&& in_array($key, self::NON_FILTER_EXPORT_PARAMS, true) === false;
-	}//end isPropertyFilter()
-
-	/**
-	 * The multitenancy an export's filters ask for: `_multi`, else `multi`, else on.
-	 *
-	 * @param array<string, mixed> $filters The export filters.
-	 *
-	 * @return bool
-	 */
-	private static function requestedMultitenancy(array $filters): bool {
-		if (isset($filters['_multi']) === true) {
-			return filter_var($filters['_multi'], FILTER_VALIDATE_BOOLEAN);
-		}
-
-		if (isset($filters['multi']) === true) {
-			return filter_var($filters['multi'], FILTER_VALIDATE_BOOLEAN);
-		}
-
-		return true;
-	}//end requestedMultitenancy()
 
 	/**
 	 * Identify which header columns are name-companion columns (prefixed with _).
