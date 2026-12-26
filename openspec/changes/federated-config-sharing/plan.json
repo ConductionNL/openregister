@@ -1,0 +1,141 @@
+{
+  "change": "federated-config-sharing",
+  "project": "openregister",
+  "repo": "ConductionNL/openregister",
+  "base_branch": "main",
+  "tracking_issue": 17000,
+  "feature_branch": "feature/17000/federated-config-sharing",
+  "created": "2026-12-24",
+  "tasks": [
+    {
+      "id": 1,
+      "title": "`IShareableConfigType` contract (select / serialise / deserialise / exclude",
+      "status": "done"
+    },
+    {
+      "id": 2,
+      "title": "`FederatedConfigService` in OpenRegister (types / bundle / install / publish),",
+      "status": "done"
+    },
+    {
+      "id": 3,
+      "title": "`RegisterShareableConfigTypesEvent` + registry (mirror flow nodes). (#2134)",
+      "status": "done"
+    },
+    {
+      "id": 4,
+      "title": "GitHub credentials via the credential broker's **Doriath** leaf per user/org",
+      "status": "done"
+    },
+    {
+      "id": 5,
+      "title": "Org source allowlist enforcement. (#2134)",
+      "status": "done"
+    },
+    {
+      "id": 6,
+      "title": "**Schema-marker mechanism** — `x-openregister-shareable` on a schema's",
+      "status": "done"
+    },
+    {
+      "id": 7,
+      "title": "Flows as a shareable type — reframed #2065. e2e: bundle→install→run;",
+      "status": "done"
+    },
+    {
+      "id": 8,
+      "title": "Registers & schemas as a shareable type (adapter over ConfigurationService). (#2135)",
+      "status": "done"
+    },
+    {
+      "id": 9,
+      "title": "**Config set** (`openregister.configset`) — a whole app's multi-entity bundle. (#2148)",
+      "status": "done"
+    },
+    {
+      "id": 10,
+      "title": "**Publish endpoint** using the user-selected credential; repo-creation +",
+      "status": "done"
+    },
+    {
+      "id": 11,
+      "title": "**Discovery** endpoint (GitHub topic search) + **fetchBundle** (discover→install bridge). (#2147, #2149)",
+      "status": "done"
+    },
+    {
+      "id": 12,
+      "title": "**Ed25519 signing / verification** (`BundleSigner`): tamper always refused;",
+      "status": "done"
+    },
+    {
+      "id": 13,
+      "title": "**Per-org RBAC** (`FederatedConfigAccess`): publish/install group allowlists. (#2147)",
+      "status": "done"
+    },
+    {
+      "id": 14,
+      "title": "Agent templates → schema marker (pinned topic). Skills → per-app",
+      "status": "done"
+    },
+    {
+      "id": 15,
+      "title": "Retire `GitHubTemplatePushService`/`CatalogService` (~1,390 lines); rewire the",
+      "status": "done"
+    },
+    {
+      "id": 16,
+      "title": "nldesign: NL Design theme token sets (wraps `ConfigBundleService`). (nldesign #192)",
+      "status": "done"
+    },
+    {
+      "id": 17,
+      "title": "procest case types (#244) · shillinq tax config (#516) · opencatalogi catalog (#148)",
+      "status": "done"
+    },
+    {
+      "id": 18,
+      "title": "`ExportService::buildScaffoldMap` + fold the installable scaffold into the",
+      "status": "done"
+    },
+    {
+      "id": 19,
+      "title": "nc-vue `CnConfigurationStore` — user settings pane: pick which GitHub",
+      "status": "done"
+    },
+    {
+      "id": 20,
+      "title": "Store type `nldesign.theme`: add `\"nldesign.theme\"` to `store.types` in",
+      "status": "done"
+    },
+    {
+      "id": 21,
+      "title": "Org source-allowlist / trusted-keys **admin** UI (config keys exist; no UI yet).",
+      "status": "done"
+    },
+    {
+      "id": 22,
+      "title": "\"How to share a config\" end-user docs. Done: `docs/tutorials/user/09-share-a-configuration.md`,",
+      "status": "done"
+    },
+    {
+      "id": 23,
+      "title": "publish → repo created + topic set + Ed25519-signed bundle (201) → fetch (with",
+      "status": "done"
+    },
+    {
+      "id": 24,
+      "title": "hermiq skill round-trip through the rewired endpoints (publish → discover →",
+      "status": "done"
+    },
+    {
+      "id": 25,
+      "title": "Two test repos (`fedtest-store-*`, `hermiq-skill-test-*`) need manual deletion",
+      "status": "pending"
+    },
+    {
+      "id": 26,
+      "title": "OpenBuild full generate→install→run e2e (a CI/build step; live push is gated by",
+      "status": "pending"
+    }
+  ]
+}
