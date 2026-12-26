@@ -14,6 +14,9 @@
 			"require": "./dist/cjs/index.js"
 		}
 	},
+	"bin": {
+		"openregister-client": "dist/esm/cli.js"
+	},
 	"files": [
 		"dist",
 		"README.md"
@@ -22,12 +25,21 @@
 		"node": ">=22.6"
 	},
 	"scripts": {
-		"test": "node --experimental-strip-types --no-warnings --test test/client.test.ts",
+		"test": "node --experimental-strip-types --no-warnings --test test/client.test.ts test/generate.test.ts",
 		"typecheck": "tsc -p tsconfig.json",
 		"build": "tsc -p tsconfig.build.json && tsc -p tsconfig.cjs.json && node -e \"require('fs').writeFileSync('dist/cjs/package.json','{\\\"type\\\":\\\"commonjs\\\"}\\n')\""
 	},
+	"peerDependencies": {
+		"openapi-typescript": "^7.0.0"
+	},
+	"peerDependenciesMeta": {
+		"openapi-typescript": {
+			"optional": true
+		}
+	},
 	"devDependencies": {
 		"@types/node": "^22.10.0",
-		"typescript": "^5.7.0"
+		"typescript": "^5.7.0",
+		"openapi-typescript": "^7.13.0"
 	}
 }
