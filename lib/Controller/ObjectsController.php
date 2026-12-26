@@ -109,6 +109,7 @@ use OCA\OpenRegister\Exception\TranslationTargetConflictException;
 use OCA\OpenRegister\Exception\OrganisationFromPropertyException;
 use OCA\OpenRegister\Exception\PropertyWriteNotAuthorizedException;
 use OCA\OpenRegister\Exception\ValidationException;
+use OCA\OpenRegister\Exception\WriteValidationException;
 use OCA\OpenRegister\Contract\SearchOptions;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\OpenRegister\Service\Hinge\InheritedGeoCollectorInterface;
@@ -4872,6 +4873,7 @@ class ObjectsController extends Controller implements
 			$e instanceof ActingHumanRefusedException => new JSONResponse(data: $e->toResponseBody(), statusCode: Http::STATUS_FORBIDDEN),
 			$e instanceof TranslationTargetConflictException => new JSONResponse(data: $e->toErrorBody(), statusCode: 400),
 			$e instanceof ValidationException, $e instanceof CustomValidationException => $objectService->handleValidationException(exception: $e),
+			$e instanceof WriteValidationException => new JSONResponse(data: $e->toResponseBody(), statusCode: WriteValidationException::HTTP_STATUS),
 			$e instanceof PropertyWriteNotAuthorizedException => new JSONResponse(
 				data: ['error' => $e->getMessage(), 'properties' => $e->getProperties()],
 				statusCode: PropertyWriteNotAuthorizedException::HTTP_STATUS

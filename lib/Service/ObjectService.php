@@ -42,6 +42,7 @@ use OCA\OpenRegister\Service\Rbac\MaskedWrite;
 use OCA\OpenRegister\Service\Rbac\ExplicitReveal;
 use OCA\OpenRegister\Service\Rbac\ExplicitRevealRules;
 use OCA\OpenRegister\Kernel\Contracts\Core\ProcessingReadsInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectWriteContext;
 use OCA\OpenRegister\Kernel\Contracts\Core\SaveBoundaryInterface;
 use OCA\OpenRegister\Kernel\Contracts\ListQuery;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
@@ -80,6 +81,7 @@ use OCA\OpenRegister\Service\DateTimeNormalizer;
 use OCA\OpenRegister\Service\Object\DraftCaller;
 use OCA\OpenRegister\Service\Object\DraftCallerRule;
 use OCA\OpenRegister\Service\Object\DraftStatusPolicy;
+use OCA\OpenRegister\Service\Object\WriteValidatorPipeline;
 use OCA\OpenRegister\Service\Object\CacheHandlerInterface;
 use OCA\OpenRegister\Service\Schemas\SchemaCacheHandler;
 use OCA\OpenRegister\Service\Object\DeleteObject;
@@ -142,6 +144,7 @@ use OCA\OpenRegister\Exception\FolderAccessDeniedException;
 use OCA\OpenRegister\Exception\NotAuthorizedException;
 use OCA\OpenRegister\Exception\SharedMasterDataWriteException;
 use OCA\OpenRegister\Exception\ValidationException;
+use OCA\OpenRegister\Exception\WriteValidationException;
 use OCA\OpenRegister\Exception\WriteRuleRefusedException;
 use OCA\OpenRegister\Exception\CustomValidationException;
 use OCA\OpenRegister\Exception\SchemaNotInRegisterException;
@@ -2834,7 +2837,13 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
      */
     private function persistSave(ObjectSaveRun $run): ObjectEntity
     {
-        $savedObject = $this->persistObject(object: $run->object, options: ['uuid' => $run->uuid] + $run->options);
+        try {
+            $savedObject = $this->persistObject(object: $run->object, options: ['uuid' => $run->uuid] + $run->options);
+        } finally {
+            // Metadata a validator held is written in the object's own write, or not at all.
+            $this->container->get(WriteValidatorPipeline::class)->release();
+        }
+
         $this->cacheInvalidator()->afterSave(
             saved: new SavedObjectScope(
                 object: $savedObject,
@@ -3086,6 +3095,7 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
         }
 
         $this->validateObjectIfRequired(object: $object, uuid: $updateUuid);
+        $this->runWriteValidators(object: $object, uuid: $updateUuid);
         (new WritePhaseProbe())->mark('validate');
 
         $this->enforceReadOnlyOnUpdate(object: $object, uuid: $write['uuid']);
@@ -3835,6 +3845,56 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
 
         $this->refuseAnInvalidResult(result: $result);
     }//end validateObjectIfRequired()
+
+    /**
+     * Run the registered write validators once JSON Schema has accepted the object.
+     *
+     * A JSON Schema refusal has already been thrown by then, so a validator
+     * never sees an object the storage contract refuses. With no validator
+     * registered this returns at once. The metadata the validators return is
+     * held by the pipeline and written into the object's `validation`
+     * envelope in the same write.
+     *
+     * @param array       $object Object data as it will be stored.
+     * @param string|null $uuid   The object's uuid on an update, null on a create.
+     *
+     * @return void
+     *
+     * @throws WriteValidationException When a validator refuses the write.
+     *
+     * @spec openspec/changes/shacl-validation/specs/shacl-validation/spec.md#requirement-the-validator-is-an-adapter-of-the-magic-engines-write-path-req-shv-017
+     */
+    private function runWriteValidators(array $object, ?string $uuid): void
+    {
+        $pipeline = $this->container->get(WriteValidatorPipeline::class);
+        if ($pipeline->hasValidators() === false) {
+            return;
+        }
+
+        $stored = null;
+        if ($uuid !== null) {
+            $stored = $this->storedInContextOrNull(uuid: $uuid)?->jsonSerialize();
+        }
+
+        $schema  = $this->schemaToValidateAgainst();
+        $isDraft  = (new DraftStatusPolicy())->isDraftWrite(object: $object, existing: $this->existingForDraftCheck(object: $object, uuid: $uuid));
+        $excused = $this->notSupplied()->declared(object: $object);
+        if ($isDraft === true) {
+            $excused = array_merge((new DraftStatusPolicy())->requiredExcusals(schema: $schema), $excused);
+        }
+
+        $pipeline->run(
+            context: new ObjectWriteContext(
+                object: $object,
+                stored: $stored,
+                schemaId: (int) $schema->getId(),
+                registerId: (int) $this->currentRegister?->getId(),
+                draft: $isDraft,
+                excusedProperties: array_values(array_filter($excused, 'is_string')),
+                principal: $this->caller->userSession->getUser()?->getUID()
+            )
+        );
+    }//end runWriteValidators()
 
     /**
      * The current schema, which validation needs.
