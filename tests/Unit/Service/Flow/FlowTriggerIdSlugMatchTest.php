@@ -66,6 +66,8 @@ use Psr\Log\NullLogger;
 /**
  * @covers \OCA\OpenRegister\Listener\FlowTriggerListener
  * @covers \OCA\OpenRegister\Service\Flow\FlowTriggerService
+ * @uses \OCA\OpenRegister\Service\Flow\FlowTriggerRunQueue
+ * @uses \OCA\OpenRegister\Service\Flow\FlowSyncRun
  * @covers \OCA\OpenRegister\Service\Flow\FlowLocator
  * @covers \OCA\OpenRegister\Service\Flow\FlowTriggerSlugs
  *

@@ -42,6 +42,7 @@ use ReflectionNamedType;
  *
  * @covers \OCA\OpenRegister\Service\Flow\Nodes\ActionInputsNode
  * @covers \OCA\OpenRegister\Service\Flow\Nodes\AuditTrailNode
+ * @uses \OCA\OpenRegister\Service\Flow\Nodes\AuditTrailReader
  * @covers \OCA\OpenRegister\Service\Flow\Nodes\AwaitSignalNode
  * @covers \OCA\OpenRegister\Service\Flow\Nodes\DecisionTableNode
  * @covers \OCA\OpenRegister\Service\Flow\Nodes\EndNode
@@ -52,6 +53,7 @@ use ReflectionNamedType;
  * @covers \OCA\OpenRegister\Service\Flow\Nodes\HarvestSourceNode
  * @covers \OCA\OpenRegister\Service\Flow\Nodes\IterateNode
  * @covers \OCA\OpenRegister\Service\Flow\Nodes\LinkObjectNode
+ * @uses \OCA\OpenRegister\Service\Flow\Nodes\LinkObjectWriter
  * @covers \OCA\OpenRegister\Service\Flow\Nodes\LockObjectNode
  * @covers \OCA\OpenRegister\Service\Flow\Nodes\LoopNode
  * @covers \OCA\OpenRegister\Service\Flow\Nodes\MapNode
