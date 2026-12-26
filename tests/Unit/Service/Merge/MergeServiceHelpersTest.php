@@ -23,6 +23,17 @@ use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapper;
 use OCA\OpenRegister\Kernel\Contracts\MergeInstruction;
+use OCA\OpenRegister\Service\Merge\MergeFieldDecisions;
+use OCA\OpenRegister\Service\Merge\MergeGoldenRecord;
+use OCA\OpenRegister\Service\Merge\MergeReadabilityGuard;
+use OCA\OpenRegister\Service\Merge\MergeReferences;
+use OCA\OpenRegister\Service\Merge\MergeRefusalAudit;
+use OCA\OpenRegister\Service\Merge\MergeReversalWindow;
+use OCA\OpenRegister\Service\Merge\MergeSchemaConfig;
+use OCA\OpenRegister\Service\Merge\MergeSourceLinks;
+use OCA\OpenRegister\Service\Merge\MergeTrustRows;
+use OCA\OpenRegister\Service\Merge\MergeReverseFkRelinker;
+use OCA\OpenRegister\Service\Merge\MergeUnreadableProperties;
 use OCA\OpenRegister\Service\Merge\MergePair;
 use OCA\OpenRegister\Service\Merge\MergeReportingServices;
 use OCA\OpenRegister\Service\Merge\MergeRun;
@@ -39,6 +50,7 @@ use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use ReflectionMethod;
+use ReflectionProperty;
 use RuntimeException;
 
 /**
@@ -110,8 +122,63 @@ final class MergeServiceHelpersTest extends TestCase {
 	 * @return mixed The return value.
 	 */
 	private function call(string $method, array $args) {
-		return (new ReflectionMethod(MergeService::class, $method))->invokeArgs($this->service, $args);
+		// Methods that moved out of MergeService: [collaborator on MergeParts, its class].
+		$moved = [
+			'loadUnrendered' => ['unreadable', MergeUnreadableProperties::class],
+			'unreadablePropertiesOf' => ['unreadable', MergeUnreadableProperties::class],
+			'unreadablePropertiesOfRaw' => ['unreadable', MergeUnreadableProperties::class],
+			'namedProperties' => ['unreadable', MergeUnreadableProperties::class],
+			'auditAttemptedMerge' => ['audit', MergeRefusalAudit::class],
+			'sourceUuidOf' => ['sourceLinks', MergeSourceLinks::class],
+			'relinkSourceRecords' => ['sourceLinks', MergeSourceLinks::class],
+			'snapshotSourceLinks' => ['sourceLinks', MergeSourceLinks::class],
+			'sourceLinksOf' => ['sourceLinks', MergeSourceLinks::class],
+			'referencePlan' => ['references', MergeReferences::class],
+			'loadTrustRows' => ['trustRows', MergeTrustRows::class],
+			'fieldChoices' => ['decisions', MergeFieldDecisions::class],
+			'isOfferable' => ['decisions', MergeFieldDecisions::class],
+			'getSurvivorshipConfig' => ['schemaConfig', MergeSchemaConfig::class],
+			'getMergeConfig' => ['schemaConfig', MergeSchemaConfig::class],
+			'loadSchema' => ['schemaConfig', MergeSchemaConfig::class],
+			'relinkReverseFk' => ['reverseFk', MergeReverseFkRelinker::class],
+			'referenceHeldBy' => ['reverseFk', MergeReverseFkRelinker::class],
+			'reversalWindowDaysOf' => ['reversal', MergeReversalWindow::class],
+			'withinReversalWindow' => ['reversal', MergeReversalWindow::class],
+			'isReversed' => ['reversal', MergeReversalWindow::class],
+		];
+		if (isset($moved[$method]) === false) {
+			return (new ReflectionMethod(MergeService::class, $method))->invokeArgs($this->service, $args);
+		}
+
+		[$part, $class] = $moved[$method];
+		return (new ReflectionMethod($class, $method))->invokeArgs($this->part(name: $part), $args);
 	}//end call()
+
+	/**
+	 * A collaborator a merge was assembled from.
+	 *
+	 * @param string $name The collaborator's name.
+	 *
+	 * @return object The collaborator.
+	 */
+	private function part(string $name): object {
+		$read = static fn (string $class, object $on, string $prop): object => (new ReflectionProperty($class, $prop))->getValue($on);
+		if ($name === 'references') {
+			return $read(MergeService::class, $this->service, 'references');
+		}
+
+		$guard = $read(MergeService::class, $this->service, 'readability');
+		if ($name === 'unreadable' || $name === 'audit') {
+			return $read(MergeReadabilityGuard::class, $guard, $name);
+		}
+
+		$parts = $read(MergeService::class, $this->service, 'parts');
+		if ($name === 'trustRows') {
+			return $read(MergeGoldenRecord::class, $parts->golden, 'trustRows');
+		}
+
+		return $parts->$name;
+	}//end part()
 
 	/**
 	 * An object with a uuid and payload.
@@ -154,7 +221,7 @@ final class MergeServiceHelpersTest extends TestCase {
 			new MergePair($this->object('a', []), $this->object('b', []), null, [])
 		);
 
-		$this->assertSame([], $this->call('relinkReverseFk', ['run' => $run]));
+		$this->assertSame([], $this->call('relinkReverseFk', ['run' => $run, 'survivorshipConfig' => []]));
 	}//end testWithoutAReverseFkDescriptorNothingIsRelinked()
 
 	/**
