@@ -40,6 +40,7 @@ use RuntimeException;
  * The links a copy takes along, each under the caller's rights.
  *
  * @covers \OCA\OpenRegister\Service\Object\CopyObject
+ * @uses   \OCA\OpenRegister\Service\Object\ObjectCopyIncoming
  * @uses   \OCA\OpenRegister\Db\ObjectEntity
  * @uses   \OCA\OpenRegister\Db\ObjectRelation
  * @uses   \OCA\OpenRegister\Db\Schema

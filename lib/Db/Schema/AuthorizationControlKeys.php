@@ -118,12 +118,25 @@ final class AuthorizationControlKeys {
 	 * @return bool TRUE when the key was one of these and has been validated.
 	 */
 	private function validatesKnownKey(AuthorizationEntry $entry): bool {
-		$action = (string)$entry->key;
-		if (in_array($action, self::RESERVED_FLAGS, true) === true) {
+		if (in_array((string)$entry->key, self::RESERVED_FLAGS, true) === true) {
 			$this->requireBooleanFlag(entry: $entry);
 			return true;
 		}
 
+		return $this->validatesScopeOrPostureKey(entry: $entry);
+	}//end validatesKnownKey()
+
+	/**
+	 * Validate the scope or the undecidable posture when the key is one of them, else an assignment key.
+	 *
+	 * @param AuthorizationEntry $entry The authorization key, its value and the context for error messages.
+	 *
+	 * @throws InvalidAuthorizationRuleException When the scope or posture carries the wrong shape.
+	 *
+	 * @return bool TRUE when the key was a known key and has been validated.
+	 */
+	private function validatesScopeOrPostureKey(AuthorizationEntry $entry): bool {
+		$action = (string)$entry->key;
 		if ($action === ObjectScopeResolverInterface::SCOPE_KEY) {
 			$this->validateScopeValue(scope: $entry->value, context: $entry->context);
 			return true;
@@ -135,7 +148,7 @@ final class AuthorizationControlKeys {
 		}
 
 		return $this->validatesAssignmentKey(entry: $entry);
-	}//end validatesKnownKey()
+	}//end validatesScopeOrPostureKey()
 
 	/**
 	 * Refuse a reserved flag whose value is not a boolean.
