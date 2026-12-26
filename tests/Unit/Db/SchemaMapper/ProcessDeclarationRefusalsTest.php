@@ -89,6 +89,8 @@ class ProcessDeclarationRefusalsTest extends TestCase {
 	 * A destroy declared reversible is refused with its error.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/bulk-action-jobs/spec.md#scenario-a-destruction-is-not-declarable-as-reversible
 	 */
 	public function testAReversibleDestroyIsRefused(): void {
 		$schema = $this->schema(configuration: ['x-openregister-action' => ['wis' => ['kind' => 'destroy', 'reversible' => true]]]);
@@ -98,6 +100,7 @@ class ProcessDeclarationRefusalsTest extends TestCase {
 			$this->fail('The reversible destroy was accepted.');
 		} catch (ReversibilityDeclarationException $refused) {
 			$this->assertSame(['reversibility-irreversible-kind'], array_column($refused->getErrors(), 'code'));
+			$this->assertStringContainsString('"wis"', $refused->getErrors()[0]['message'], 'the refusal names the action');
 		}
 	}//end testAReversibleDestroyIsRefused()
 
