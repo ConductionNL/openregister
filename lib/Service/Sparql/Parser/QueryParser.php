@@ -210,8 +210,8 @@ final class QueryParser {
 	/**
 	 * Refuse a variable in ground data, and a blank node in data or templates that delete.
 	 *
-	 * @param list<array<string,mixed>>     $quads   The quads, each `['graph' => term|null, 'triple' => [s, p, o]]`.
-	 * @param array{var: bool, bnode: bool} $allowed Whether variables and blank nodes are allowed.
+	 * @param list<array{graph: array<string,mixed>|null, triple: list<array<string,mixed>>}> $quads   The quads.
+	 * @param array{var: bool, bnode: bool}                                                $allowed Whether variables and blank nodes are allowed.
 	 *
 	 * @return void
 	 *
