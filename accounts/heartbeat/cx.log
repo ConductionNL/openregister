@@ -552,3 +552,5 @@ pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PA
 2026-12-26T17:28:36Z cx-5 end ConductionNL/openregister#17015 DECIDED (b) carried out: follow-ups #17658, doriath#2517, #17660; archive pushed on feature/17015/archive-object-level-sharing, PR next run (one PR per repo)
 2026-12-26T17:28:36Z cx-5 end triage: 50 openregister triage issues already verified fixed labelled refined; #5148 refined into #17662 (needs-ruben); stale claims released on 6 in-review stories
 - 2026-12-26T17:28:36Z cx-5 run-end 36m reason:other: review queue and own PRs empty; PR-per-repo limit reached in openregister and .github stories:ConductionNL/.github#1258,ConductionNL/openregister#17003,ConductionNL/openregister#17015,ConductionNL/openregister#5148
+2026-12-26T17:33:11Z cx-2 start pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
+2026-12-26T17:40:16Z cx-3 start pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
