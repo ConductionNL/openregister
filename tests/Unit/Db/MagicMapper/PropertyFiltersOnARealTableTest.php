@@ -24,6 +24,8 @@ use OCA\OpenRegister\Db\MagicMapper\ConditionSqlRun;
 use OCA\OpenRegister\Db\MagicMapper\MagicOrganizationHandler;
 use OCA\OpenRegister\Db\MagicMapper\MagicRbacHandler;
 use OCA\OpenRegister\Db\MagicMapper\MagicReadTable;
+use OCA\OpenRegister\Db\MagicMapper\MagicSearchAccess;
+use OCA\OpenRegister\Db\MagicMapper\MagicSearchCore;
 use OCA\OpenRegister\Db\MagicMapper\MagicSearchHandler;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapper;
@@ -126,13 +128,17 @@ final class PropertyFiltersOnARealTableTest extends TestCase {
 		$related->method('mayReadProperty')->willReturn(true);
 
 		return new MagicSearchHandler(
-			db: $db,
-			logger: $this->createMock(LoggerInterface::class),
-			rbacHandler: $this->createMock(MagicRbacHandler::class),
-			organizationHandler: $this->createMock(MagicOrganizationHandler::class),
-			schemaTypeConverter: new SchemaTypeConverter(),
-			dateTimeNormalizer: $this->createMock(DateTimeNormalizer::class),
-			relatedRows: $related
+			core: new MagicSearchCore(
+				db: $db,
+				logger: $this->createMock(LoggerInterface::class),
+				schemaTypeConverter: new SchemaTypeConverter(),
+				dateTimeNormalizer: $this->createMock(DateTimeNormalizer::class)
+			),
+			access: new MagicSearchAccess(
+				rbacHandler: $this->createMock(MagicRbacHandler::class),
+				organizationHandler: $this->createMock(MagicOrganizationHandler::class),
+				relatedRows: $related
+			)
 		);
 	}//end handler()
 
