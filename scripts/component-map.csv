@@ -2142,6 +2142,8 @@ Service/Archival/ArchivalDecisionResolver.php,249,Service,Service,Service/Archiv
 Service/Archival/ArchivalDeclarationReader.php,91,Service,Compliance,Compliance/Service/Archival/ArchivalDeclarationReader.php,0,,Compliance
 Service/Archival/ArchivalFactsValidator.php,125,Service,Service,Service/Archival/ArchivalFactsValidator.php,0,,Compliance
 Service/Archival/ArchivalNominationService.php,218,Service,Compliance,Compliance/Service/Archival/ArchivalNominationService.php,0,,Compliance
+Service/Archival/NominationDerivation.php,200,Service,Compliance,Compliance/Service/Archival/NominationDerivation.php,0,,Compliance
+Service/Archival/NominationRecord.php,120,Service,Compliance,Compliance/Service/Archival/NominationRecord.php,0,,Compliance
 Service/Archival/ArchivalParties.php,80,Service,Compliance,Compliance/Service/Archival/ArchivalParties.php,0,,Compliance
 Service/Archival/ArchivalRetentionGuard.php,162,Service,Compliance,Compliance/Service/Archival/ArchivalRetentionGuard.php,0,160,Compliance
 Service/Archival/ArchiveActionDateCalculator.php,258,Service,Compliance,Compliance/Service/Archival/ArchiveActionDateCalculator.php,0,,Compliance
@@ -2168,6 +2170,7 @@ Service/Archival/RetentionConditionEvaluator.php,63,Service,Compliance,Complianc
 Service/Archival/RetentionEvaluator.php,130,Service,Compliance,Compliance/Service/Archival/RetentionEvaluator.php,0,216,Compliance
 Service/Archival/RecordArchivalReading.php,,Service,,,,,Compliance
 Service/Archival/RetentionRowScanner.php,212,Service,Compliance,Compliance/Service/Archival/RetentionRowScanner.php,0,,Compliance
+Service/Archival/RetentionSourceCatalogue.php,200,Service,Compliance,Compliance/Service/Archival/RetentionSourceCatalogue.php,0,,Compliance
 Service/Archival/ReviewOutcomeService.php,110,Service,Compliance,Compliance/Service/Archival/ReviewOutcomeService.php,0,,Compliance
 Service/Archival/SelectielijstImportService.php,251,Service,Compliance,Compliance/Service/Archival/SelectielijstImportService.php,0,,Compliance
 Service/Archival/SelectielijstReferenceResolver.php,61,Service,Compliance,Compliance/Service/Archival/SelectielijstReferenceResolver.php,0,,Compliance
@@ -2494,6 +2497,9 @@ Service/Deletion/CascadeRestorePlan.php,45,Service,Service,Service/Deletion/Casc
 Service/Deletion/CascadeRestoreRefusedException.php,30,Service,Service,Service/Deletion/CascadeRestoreRefusedException.php,0,,Core
 Service/Deletion/CascadeRestoreResult.php,25,Service,Service,Service/Deletion/CascadeRestoreResult.php,0,,Core
 Service/Deletion/CascadeRestoreService.php,200,Service,Service,Service/Deletion/CascadeRestoreService.php,0,,Core
+Service/Deletion/CascadeEvidence.php,100,Service,Service,Service/Deletion/CascadeEvidence.php,0,,Core
+Service/Deletion/CascadeRelinker.php,100,Service,Service,Service/Deletion/CascadeRelinker.php,0,,Core
+Service/Deletion/CascadeRestoreClassifier.php,150,Service,Service,Service/Deletion/CascadeRestoreClassifier.php,0,,Core
 Service/Deletion/CascadeSurvivorVerdicts.php,100,Service,Service,Service/Deletion/CascadeSurvivorVerdicts.php,0,,Core
 Service/Deletion/CascadeRestoreStore.php,,Service,,,,,Core
 Service/Deletion/CascadeVerdict.php,,Service,,,,,Core
@@ -2654,6 +2660,9 @@ Service/File/FileLockHandler.php,162,Service,Service,Service/File/FileLockHandle
 Service/File/FilePreviewHandler.php,39,Service,Service,Service/File/FilePreviewHandler.php,0,386,Files
 Service/File/FilePropertyRules.php,44,Service,Service,Service/File/FilePropertyRules.php,0,407,Kernel
 Service/File/FilePublishingHandler.php,251,Service,Work,Work/Service/File/FilePublishingHandler.php,0,45,Files
+Service/File/PublicationGuards.php,100,Service,Work,Work/Service/File/PublicationGuards.php,0,,Files
+Service/File/PublicShareWriter.php,200,Service,Work,Work/Service/File/PublicShareWriter.php,0,,Files
+Service/File/PublishedFileAccess.php,80,Service,Work,Work/Service/File/PublishedFileAccess.php,0,,Files
 Service/File/FileTarget.php,,Service,,,,,Kernel
 Service/File/FileUpload.php,,Service,,,,,Kernel
 Service/File/FileValidationHandler.php,183,Service,Service,Service/File/FileValidationHandler.php,0,138,Files

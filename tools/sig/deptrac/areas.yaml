@@ -1694,7 +1694,13 @@ deptrac:
         - type: directory
           value: 'lib/Service/Delegation/DelegationVerdict[.]php$'
         - type: directory
+          value: 'lib/Service/Deletion/CascadeEvidence[.]php$'
+        - type: directory
           value: 'lib/Service/Deletion/CascadeRelink[.]php$'
+        - type: directory
+          value: 'lib/Service/Deletion/CascadeRelinker[.]php$'
+        - type: directory
+          value: 'lib/Service/Deletion/CascadeRestoreClassifier[.]php$'
         - type: directory
           value: 'lib/Service/Deletion/CascadeRestoreContext[.]php$'
         - type: directory
@@ -7606,6 +7612,10 @@ deptrac:
         - type: directory
           value: 'lib/Service/File/PostedFileContent[.]php$'
         - type: directory
+          value: 'lib/Service/File/PublicShareWriter[.]php$'
+        - type: directory
+          value: 'lib/Service/File/PublicationGuards[.]php$'
+        - type: directory
           value: 'lib/Service/File/PublishedDigestReader[.]php$'
         - type: directory
           value: 'lib/Service/File/PublishedDigestService[.]php$'
@@ -7613,6 +7623,8 @@ deptrac:
           value: 'lib/Service/File/PublishedDigestTrail[.]php$'
         - type: directory
           value: 'lib/Service/File/PublishedDownloadGuard[.]php$'
+        - type: directory
+          value: 'lib/Service/File/PublishedFileAccess[.]php$'
         - type: directory
           value: 'lib/Service/File/PublishedFileChangedException[.]php$'
         - type: directory

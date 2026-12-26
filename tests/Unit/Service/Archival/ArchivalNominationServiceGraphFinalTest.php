@@ -22,13 +22,13 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Service\Archival;
 
-use OCA\OpenRegister\Service\Archival\ArchivalNominationService;
+use OCA\OpenRegister\Service\Archival\NominationDerivation;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
 use ReflectionMethod;
 
 /**
- * @covers \OCA\OpenRegister\Service\Archival\ArchivalNominationService
+ * @covers \OCA\OpenRegister\Service\Archival\NominationDerivation
  */
 class ArchivalNominationServiceGraphFinalTest extends TestCase {
 
@@ -38,8 +38,8 @@ class ArchivalNominationServiceGraphFinalTest extends TestCase {
 	 * @return void
 	 */
 	public function testNoGraphBlockIsNoGraphFinal(): void {
-		$service    = (new ReflectionClass(ArchivalNominationService::class))->newInstanceWithoutConstructor();
-		$graphFinal = new ReflectionMethod(ArchivalNominationService::class, 'graphFinal');
+		$service    = (new ReflectionClass(NominationDerivation::class))->newInstanceWithoutConstructor();
+		$graphFinal = new ReflectionMethod(NominationDerivation::class, 'graphFinal');
 
 		$this->assertNull($graphFinal->invoke($service, ['finalStates' => ['closed']]));
 		$this->assertNull($graphFinal->invoke($service, ['graph' => 'case']));
