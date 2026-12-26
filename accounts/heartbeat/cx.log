@@ -609,4 +609,6 @@ pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PA
 2026-12-26T19:41:01Z cx-7 end ConductionNL/openregister#17612 slice PR #17711 into feature/test-coverage: unit tests for eight A to M classes, 51 line breaks all caught
 - 2026-12-26T19:41:01Z cx-7 run-end 33m reason:other: slice done and claim released, PAT expires 2026-12-26 stories:ConductionNL/openregister#17612
 2026-12-26T19:47:10Z cx-4 start pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
+2026-12-26T19:53:37Z cx-2 end ConductionNL/openregister#17037 #17716 links 9 scenarios (962 to 953 uncovered); reviewed #17691 #17702 #17699 #17697 #17696 (approve), #17695 (changes, duplicate of #17699), #17492 (conflict fixed)
+- 2026-12-26T19:53:37Z cx-2 run-end 21m reason:context-full stories:ConductionNL/openregister#17037
 2026-12-26T19:53:13Z cx-6 start pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
