@@ -1586,6 +1586,7 @@ scan the audit trail.
 - **GIVEN** a populated projection and the transitions it was derived from
 - **WHEN** the projection is dropped and rebuilt
 - **THEN** the same history filter returns the same records
+- @e2e exclude projection rebuild with no screen of its own; asserted by phpunit:Service\History\StateHistoryRebuildTest::testRebuildingReplacesTheLineRatherThanAddingToIt and phpunit:Service\History\StateHistoryRebuildTest::testTheLineCoversEveryStateTheObjectHeld
 
 #### Scenario: a rebuild resumes where it stopped
 
