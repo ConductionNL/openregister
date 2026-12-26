@@ -134,7 +134,12 @@ final class ReportSectionWithin {
 
 		$state[$position] = 'busy';
 		$named = self::namedPosition(walk: $walk, position: $position);
-		foreach (array_merge(($named === null) ? [] : [$named], self::expressionPositions(walk: $walk, position: $position)) as $first) {
+		$leading = [];
+		if ($named !== null) {
+			$leading = [$named];
+		}
+
+		foreach (array_merge($leading, self::expressionPositions(walk: $walk, position: $position)) as $first) {
 			self::visit(walk: $walk, position: $first, state: $state, order: $order);
 		}
 
@@ -159,7 +164,10 @@ final class ReportSectionWithin {
 			return null;
 		}
 
-		$named = (is_string($within) === true) ? ($walk['byKey'][$within] ?? null) : null;
+		$named = null;
+		if (is_string($within) === true) {
+			$named = ($walk['byKey'][$within] ?? null);
+		}
 		if ($named === null || self::isGrouped(section: $walk['sections'][$named]) === false || self::isGrouped(section: $section) === false) {
 			$message = 'Section %d names `within` %s, which MUST be the key of another grouped section, and it MUST be grouped itself';
 			throw new InvalidArgumentException(sprintf($message, $position, (string)json_encode($within)));

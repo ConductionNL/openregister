@@ -444,7 +444,10 @@ final class ReportMetricExpression {
 		$key = $this->take(kinds: ['name'], message: sprintf('%s needs the key of a section', strtoupper($name)));
 		$this->expect(operator: ')');
 
-		$metric = (strtoupper($name) === 'WITHIN') ? self::WITHIN : self::GROUPS;
+		$metric = self::GROUPS;
+		if (strtoupper($name) === 'WITHIN') {
+			$metric = self::WITHIN;
+		}
 		return ['metric' => $metric, 'field' => $key, 'filter' => []];
 	}//end parseSectionCall()
 
