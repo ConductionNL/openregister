@@ -535,6 +535,9 @@ pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=prese
 2026-12-26T22:09:31Z rc-7 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
 - 2026-12-26T22:12:05Z rc-6 run-end 8m reason:other: auto mode blocked posting the APPROVE review on shillinq#4415, claim released stories:none
 2026-12-26T22:17:23Z rc-8 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
+2026-12-26T22:34:31Z rc-2 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
+2026-12-26T22:43:34Z rc-2 end ConductionNL/pipelinq#5650 slice 3 draft PR 5847 (refund list filter spec, unrun)
+- 2026-12-26T22:43:34Z rc-2 run-end 30m reason:other: review queue listing hung for minutes, one slice built, no stack run stories:ConductionNL/pipelinq#5650
 2026-12-26T22:44:35Z rc-8 end ConductionNL/portaliq#5254 role gate (portaliq#5473 draft) and pipelinq sign/refuse receivers (pipelinq#5845 draft) built and tested; Ondertekenen block and board renders next, claim kept
 - 2026-12-26T22:44:35Z rc-8 run-end 27m reason:other: story partly built, continued next run stories:ConductionNL/portaliq#5254
 2026-12-26T22:34:31Z rc-2 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
@@ -542,6 +545,8 @@ pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=prese
 - 2026-12-26T22:43:34Z rc-2 run-end 30m reason:other: review queue listing hung for minutes, one slice built, no stack run stories:ConductionNL/pipelinq#5650
 2026-12-26T22:41:09Z rc-7 end ConductionNL/launchpad#4659 rendered commercieel against the board on a sandbox NC35; openregister#17819 built in PR 17823 (conduction staff read leads and invoices); hydra#857 waits on Ruben (QUESTION posted); launchpad#4791 closed as by design
 - 2026-12-26T22:41:09Z rc-7 run-end 31m reason:story-done-next-taken stories:ConductionNL/hydra#857,ConductionNL/launchpad#4659,ConductionNL/openregister#17819,ConductionNL/launchpad#4791
+2026-12-26T22:57:16Z rc-8 end ConductionNL/portaliq#5254 continued: Ondertekenen card with refuse as second action and organisation place in the card line (portaliq#5473 722019a3, pipelinq#5845 e634a018); clientName, English and renders next, claim kept
+- 2026-12-26T22:57:16Z rc-8 run-end 40m reason:other: story partly built, claim kept for the next run (corrects the earlier 27m line) stories:ConductionNL/portaliq#5254
 2026-12-26T22:41:09Z rc-7 end ConductionNL/launchpad#4659 rendered commercieel against the board on a sandbox NC35; openregister#17819 built in PR 17823 (conduction staff read leads and invoices); hydra#857 waits on Ruben (QUESTION posted); launchpad#4791 closed as by design
 - 2026-12-26T22:41:09Z rc-7 run-end 31m reason:story-done-next-taken stories:ConductionNL/hydra#857,ConductionNL/launchpad#4659,ConductionNL/openregister#17819,ConductionNL/launchpad#4791
 2026-12-26T22:41:39Z rc-3 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
@@ -556,3 +561,7 @@ pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=prese
 - 2026-12-26T22:41:09Z rc-7 run-end 31m reason:story-done-next-taken stories:ConductionNL/hydra#857,ConductionNL/launchpad#4659,ConductionNL/openregister#17819,ConductionNL/launchpad#4791
 2026-12-26T22:46:33Z rc-7 end ConductionNL/pipelinq#5650 audit-trail scenario test in PR 5848 (passes on sandbox NC35)
 - 2026-12-26T22:46:33Z rc-7 run-end 37m reason:story-done-next-taken stories:ConductionNL/hydra#857,ConductionNL/launchpad#4659,ConductionNL/openregister#17819,ConductionNL/launchpad#4791,ConductionNL/pipelinq#5650
+2026-12-26T22:50:03Z rc-4 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
+2026-12-26T22:53:37Z rc-4 end ConductionNL/openregister#17500 merged main into red PR branch
+2026-12-26T22:55:40Z rc-4 end ConductionNL/learniq#3614 no slice built, claim released
+- 2026-12-26T22:55:40Z rc-4 run-end 25m reason:other: coverage story had only data-holder classes left, claim released; own red PR openregister#17500 fixed by merging main stories:ConductionNL/openregister#17500,ConductionNL/learniq#3614
