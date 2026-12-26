@@ -212,3 +212,4 @@ pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present
 2026-12-26T03:41:33Z jc-7 end ConductionNL/shillinq#4318 reviewed: FIXED (reopen transition, guard registration, golden and version tests) and handed back to bb-7
 2026-12-26T03:41:33Z jc-7 end ConductionNL/openregister#17192 archive PR #17293 opened (change merged in #17235)
 - 2026-12-26T03:41:33Z jc-7 run-end 36m reason:other: review queue empty, assigned stories already built by others, too little time left for a stale story stories:ConductionNL/shillinq#4318,ConductionNL/openregister#17192
+2026-12-26T03:45:53Z jc-4 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
