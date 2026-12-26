@@ -144,3 +144,5 @@ pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present s
 - 2026-12-26T20:19:33Z ag-6 run-end 22m reason:other: review queue empty, coverage slices done, remaining scenarios need browser tests stories:ConductionNL/humaniq#1748
 2026-12-26T20:33:37Z ag-7 end ConductionNL/pipelinq#5728 four slices #5806 #5807 #5808 #5809 cover the rest of the N-Z list; reviews: approved pipelinq#5750, fixed pipelinq#5740 conflict; closed own duplicate portaliq#5409; humaniq#1748 links #1813 #1814; keepiq#2458 links pushed on a branch, PR not opened (refused); filinq#3189 and learniq#3655 set to in review
 - 2026-12-26T20:33:37Z ag-7 run-end 32m reason:other: review queue empty and remaining assigned stories in review or too large for the time left stories:ConductionNL/pipelinq#5728,ConductionNL/humaniq#1748,ConductionNL/keepiq#2458,ConductionNL/filinq#3189,ConductionNL/learniq#3655
+2026-12-26T20:42:46Z ag-4 start
+pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
