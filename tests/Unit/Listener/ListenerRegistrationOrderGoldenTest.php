@@ -28,7 +28,7 @@ class ListenerRegistrationOrderGoldenTest extends TestCase {
 	/**
 	 * The number of event listener registrations.
 	 */
-	private const LISTENER_COUNT = 299;
+	private const LISTENER_COUNT = 301;
 
 	/**
 	 * The sha256 of every registration call, one `method|arg|arg...` line each, in order.
@@ -89,8 +89,11 @@ class ListenerRegistrationOrderGoldenTest extends TestCase {
 	 * registration (synced-notes: the `object.noteEdited` and `object.noteDeleted` triggers; 297 -> 298).
 	 * Then one CredentialSecretPurgeListenerInterface registration on ObjectDeletedEvent, right after
 	 * webhook delivery (credential-delete-purges-secret, 298 -> 299).
+	 * Then WriteValidationMetadataListener on ObjectCreatingEvent and ObjectUpdatingEvent, right after
+	 * UniqueConstraintListener in the uniqueConstraints slot (shacl-validation REQ-SHV-017: the write
+	 * validators' metadata is stored in the object's own write; 299 -> 301).
 	 */
-	private const SEQUENCE_SHA256 = 'c5c891fdf7c2162523e85629db194517bf5e69af113f2fe6c8e6d2ae6989fba8';
+	private const SEQUENCE_SHA256 = '2e0aeda0b22c181509596427b22219c2061c11a8f01822a17b2811c9f1fadbf2';
 
 	/**
 	 * The registration calls, in call order, with every argument.

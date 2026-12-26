@@ -109,6 +109,7 @@ use OCA\OpenRegister\Exception\TranslationTargetConflictException;
 use OCA\OpenRegister\Exception\OrganisationFromPropertyException;
 use OCA\OpenRegister\Exception\PropertyWriteNotAuthorizedException;
 use OCA\OpenRegister\Exception\ValidationException;
+use OCA\OpenRegister\Exception\WriteValidationException;
 use OCA\OpenRegister\Contract\SearchOptions;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\OpenRegister\Service\Hinge\InheritedGeoCollectorInterface;
@@ -4868,8 +4869,7 @@ class ObjectsController extends Controller implements
 		$e = $exception;
 
 		return match (true) {
-			$e instanceof AppendOnlyException => new JSONResponse(data: $e->toResponseBody(), statusCode: Http::STATUS_METHOD_NOT_ALLOWED),
-			$e instanceof ActingHumanRefusedException => new JSONResponse(data: $e->toResponseBody(), statusCode: Http::STATUS_FORBIDDEN),
+			self::bodyRefusal(exception: $e) !== null => self::bodyRefusal(exception: $e),
 			$e instanceof TranslationTargetConflictException => new JSONResponse(data: $e->toErrorBody(), statusCode: 400),
 			$e instanceof ValidationException, $e instanceof CustomValidationException => $objectService->handleValidationException(exception: $e),
 			$e instanceof PropertyWriteNotAuthorizedException => new JSONResponse(
@@ -4885,6 +4885,26 @@ class ObjectsController extends Controller implements
 			default => null,
 		};
 	}//end writeRefusal()
+
+	/**
+	 * The refusal of an exception that carries its own response body: append-only, acting human, write validators.
+	 *
+	 * @param \Exception $exception The failure.
+	 *
+	 * @return JSONResponse|null The refusal, or null for any other exception.
+	 *
+	 * @spec openspec/changes/shacl-validation/specs/shacl-validation/spec.md#requirement-the-validator-is-an-adapter-of-the-magic-engines-write-path-req-shv-017
+	 */
+	private static function bodyRefusal(\Exception $exception): ?JSONResponse {
+		$e = $exception;
+
+		return match (true) {
+			$e instanceof AppendOnlyException => new JSONResponse(data: $e->toResponseBody(), statusCode: Http::STATUS_METHOD_NOT_ALLOWED),
+			$e instanceof ActingHumanRefusedException => new JSONResponse(data: $e->toResponseBody(), statusCode: Http::STATUS_FORBIDDEN),
+			$e instanceof WriteValidationException => new JSONResponse(data: $e->toResponseBody(), statusCode: WriteValidationException::HTTP_STATUS),
+			default => null,
+		};
+	}//end bodyRefusal()
 
 	/**
 	 * The answer to a create or update a hook stopped: 422, or the client-error status the hook names.

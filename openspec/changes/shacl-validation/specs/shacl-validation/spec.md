@@ -268,7 +268,7 @@ With `neighbourDepth` 0 the data graph MUST contain the object's own triples and
 
 ### Requirement: The validator is an adapter of the magic engine's write path (REQ-SHV-017)
 
-A kernel port `ObjectWriteValidatorInterface` with one method `validate(ObjectWriteContext): WriteValidationOutcome` MUST exist, the engine's write path MUST call every registered validator after JSON Schema has accepted and merge their outcomes (refuse on any `refuse`, write the returned metadata into `ObjectEntity::$validation`), and the SHACL validator MUST be one registered implementation that holds no table, no SQL and no RBAC logic of its own.
+A kernel port `WriteValidatorInterface` (in `Kernel\Contracts\Core`; the name `ObjectWriteValidatorInterface` is already taken by an event listener contract) with one method `validate(ObjectWriteContext): WriteValidationOutcome` MUST exist, the engine's write path MUST call every registered validator after JSON Schema has accepted and merge their outcomes (refuse on any `refuse`, write the returned metadata into `ObjectEntity::$validation`), and the SHACL validator MUST be one registered implementation that holds no table, no SQL and no RBAC logic of its own.
 
 #### Scenario: A second adapter rides the same port
 - GIVEN a test adapter registered beside the SHACL adapter that refuses objects whose `name` is `forbidden`

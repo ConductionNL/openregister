@@ -6691,3 +6691,6 @@ Kernel/Contracts/Core/RecordOwnerAssignmentInterface.php,,Kernel,,,,,Core
 Kernel/Contracts/Core/OwnerTarget.php,,Kernel,,,,,Core
 Kernel/Contracts/Core/OwnerHandoff.php,,Kernel,,,,,Core
 Service/SchemaImport/Rdf/,,Service,,,,,Core
+Exception/WriteValidationException.php,,Exception,,,,,Core
+Listener/WriteValidationMetadataListener.php,,Listener,,,,,Core
+Service/Object/WriteValidatorPipeline.php,,Service,,,,,Core

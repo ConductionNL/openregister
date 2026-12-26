@@ -259,6 +259,8 @@ final class CoreListenerRegistrar {
 	public static function uniqueConstraints(IRegistrationContext $context): void {
 		$context->registerEventListener(ObjectCreatingEvent::class, UniqueConstraintListener::class);
 		$context->registerEventListener(ObjectUpdatingEvent::class, UniqueConstraintListener::class);
+		$context->registerEventListener(ObjectCreatingEvent::class, WriteValidationMetadataListener::class);
+		$context->registerEventListener(ObjectUpdatingEvent::class, WriteValidationMetadataListener::class);
 	}//end uniqueConstraints()
 
 	/**
