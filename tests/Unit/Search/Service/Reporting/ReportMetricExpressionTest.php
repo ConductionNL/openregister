@@ -150,7 +150,7 @@ final class ReportMetricExpressionTest extends TestCase {
 			'count of a number'     => ['COUNT(5)', 'COUNT needs a field'],
 			'datediff of a number'  => ['DATEDIFF(@self.updated, 5)', 'DATEDIFF needs two date fields'],
 			'a string as a value'   => ["'open' + 1", 'The metric expression ends where a value was expected'],
-			'unknown function'      => ['MEDIAN(x)', 'Unknown function "MEDIAN" in the metric expression; use one of COUNT, SUM, AVG, MIN, MAX, DATEDIFF'],
+			'unknown function'      => ['MEDIAN(x)', 'Unknown function "MEDIAN" in the metric expression; use one of COUNT, SUM, AVG, MIN, MAX, DATEDIFF, DATEDIFF_WORKDAYS'],
 			'datediff bare unit'    => ['DATEDIFF(a, b, days)', "DATEDIFF takes its unit quoted, as 'days'"],
 			'datediff bad unit'     => ["DATEDIFF(a, b, 'Fortnights')", 'DATEDIFF counts in seconds, minutes, hours, days, weeks, not "fortnights"'],
 			'condition no value'    => ['COUNT(status = )', 'COUNT needs a quoted value after = or !='],
@@ -201,4 +201,30 @@ final class ReportMetricExpressionTest extends TestCase {
 		$this->assertNull((new ReportMetricExpression('AVG(doorlooptijd) * 2'))->evaluate($noAverage));
 		$this->assertSame(20.0, (new ReportMetricExpression('COUNT(*) * 2'))->evaluate($noAverage));
 	}//end testAnAggregationWithoutAValueLeavesTheWholeExpressionWithoutOne()
+
+	public function testDateDiffWorkdaysHandsItsFieldsAndCalendarToTheAggregator(): void {
+		$asked = [];
+		$capture = static function (string $metric, ?string $field, array $filter, array $dates) use (&$asked): int {
+			$asked[] = [$metric, $dates];
+			return 1;
+		};
+		(new ReportMetricExpression("DATEDIFF_WORKDAYS(closedAt, startedAt) + datediff_workdays(closedAt, startedAt, 'nl')"))->evaluate($capture);
+
+		$this->assertSame(
+			[
+				['datediff', ['later' => 'closedAt', 'earlier' => 'startedAt', 'unit' => 'workdays', 'calendar' => null]],
+				['datediff', ['later' => 'closedAt', 'earlier' => 'startedAt', 'unit' => 'workdays', 'calendar' => 'nl']],
+			],
+			$asked
+		);
+
+		foreach (['DATEDIFF_WORKDAYS(closedAt)', 'DATEDIFF_WORKDAYS(closedAt, startedAt, nl)'] as $expression) {
+			try {
+				new ReportMetricExpression($expression);
+				$this->fail(sprintf('"%s" parsed', $expression));
+			} catch (InvalidArgumentException $refused) {
+				$this->assertNotSame('', $refused->getMessage());
+			}
+		}
+	}//end testDateDiffWorkdaysHandsItsFieldsAndCalendarToTheAggregator()
 }//end class

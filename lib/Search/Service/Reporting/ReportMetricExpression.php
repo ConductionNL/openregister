@@ -12,6 +12,7 @@
  *   call     := COUNT "(" "*" ")" | COUNT "(" field ("=" | "!=") string ")"
  *             | (SUM | AVG | MIN | MAX) "(" field ")"
  *             | DATEDIFF "(" field "," field ["," unit] ")"
+ *             | DATEDIFF_WORKDAYS "(" field "," field ["," calendar] ")"
  *   field    := a property name or `@self.<name>`
  *   string   := '...' or "..."
  *
@@ -25,6 +26,12 @@
  * source's objects, of the first date minus the second, in `days` (the
  * default), `weeks`, `hours`, `minutes` or `seconds`: the average handling
  * time. An object missing either date does not count.
+ *
+ * `DATEDIFF_WORKDAYS(closedAt, startedAt)` counts the working days after the
+ * second date up to and including the first, on the instance's working
+ * calendar (weekends and the holidays an administrator configured), or on
+ * the calendar whose slug is the quoted third argument. Friday to the next
+ * Tuesday with Monday a holiday is 1.
  *
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
@@ -71,6 +78,11 @@ final class ReportMetricExpression {
 	 * @var array<string, int>
 	 */
 	public const DATEDIFF_UNITS = ['seconds' => 1, 'minutes' => 60, 'hours' => 3600, 'days' => 86400, 'weeks' => 604800];
+
+	/**
+	 * The DATEDIFF unit of DATEDIFF_WORKDAYS: whole working days on a working calendar.
+	 */
+	public const WORKDAYS = 'workdays';
 
 	/**
 	 * One token: a number, a quoted string, a name or an operator, each in its own group.
@@ -360,6 +372,10 @@ final class ReportMetricExpression {
 			return $this->parseDateDiff();
 		}
 
+		if (strtoupper($name) === 'DATEDIFF_WORKDAYS') {
+			return $this->parseWorkdays();
+		}
+
 		$metric = self::aggregateOf(name: $name);
 		$this->expect(operator: '(');
 		if ($metric === 'count') {
@@ -384,7 +400,7 @@ final class ReportMetricExpression {
 	private static function aggregateOf(string $name): string {
 		return self::AGGREGATES[strtoupper($name)] ?? throw new InvalidArgumentException(
 			sprintf(
-				'Unknown function "%s" in the metric expression; use one of %s, DATEDIFF',
+				'Unknown function "%s" in the metric expression; use one of %s, DATEDIFF, DATEDIFF_WORKDAYS',
 				$name,
 				implode(', ', array_keys(self::AGGREGATES))
 			)
@@ -431,6 +447,33 @@ final class ReportMetricExpression {
 			'dates' => ['later' => $later, 'earlier' => $earlier, 'unit' => $unit],
 		];
 	}//end parseDateDiff()
+
+	/**
+	 * The arguments of DATEDIFF_WORKDAYS: two date fields and an optional quoted calendar slug.
+	 *
+	 * @return array<string, mixed> The DATEDIFF node, its dates carrying the `workdays` unit and the calendar slug or null.
+	 *
+	 * @throws InvalidArgumentException When an argument is missing or the calendar is bare.
+	 */
+	private function parseWorkdays(): array {
+		$this->expect(operator: '(');
+		$later = $this->take(kinds: ['name'], message: 'DATEDIFF_WORKDAYS needs two date fields');
+		$this->expect(operator: ',');
+		$earlier = $this->take(kinds: ['name'], message: 'DATEDIFF_WORKDAYS needs two date fields');
+		$calendar = null;
+		if ($this->accept(operator: ',') === true) {
+			$calendar = $this->take(kinds: ['string'], message: 'DATEDIFF_WORKDAYS takes its calendar quoted, as \'nl\'');
+		}
+
+		$this->expect(operator: ')');
+
+		return [
+			'metric' => self::DATEDIFF,
+			'field' => null,
+			'filter' => [],
+			'dates' => ['later' => $later, 'earlier' => $earlier, 'unit' => self::WORKDAYS, 'calendar' => $calendar],
+		];
+	}//end parseWorkdays()
 
 	/**
 	 * The optional quoted unit of DATEDIFF, `days` when none is given.

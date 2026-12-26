@@ -42,10 +42,12 @@ class ReportDateDifference {
 	/**
 	 * Constructor.
 	 *
-	 * @param ReportRowReader $reader Reads the section's objects with the caller's rights.
+	 * @param ReportRowReader              $reader   Reads the section's objects with the caller's rights.
+	 * @param ReportWorkdaysInterface|null $workdays Counts working days, for DATEDIFF_WORKDAYS.
 	 */
 	public function __construct(
 		private readonly ReportRowReader $reader,
+		private readonly ?ReportWorkdaysInterface $workdays = null,
 	) {
 	}//end __construct()
 
@@ -64,6 +66,10 @@ class ReportDateDifference {
 	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-custom-calculated-metrics
 	 */
 	public function average(ReportSectionSource $source, array $filter, array $dates): ?float {
+		if ($dates['unit'] === ReportMetricExpression::WORKDAYS) {
+			return $this->averageWorkdays(source: $source, filter: $filter, dates: $dates);
+		}
+
 		$unitSeconds = (ReportMetricExpression::DATEDIFF_UNITS[$dates['unit']] ?? null);
 		if ($unitSeconds === null) {
 			throw new InvalidArgumentException('Unknown DATEDIFF unit "'.$dates['unit'].'"');
@@ -87,6 +93,49 @@ class ReportDateDifference {
 
 		return ($sum / (float) $count / (float) $unitSeconds);
 	}//end average()
+
+	/**
+	 * The average working days from `earlier` to `later` over the section's objects.
+	 *
+	 * The calendar is resolved at every render, so a holiday an administrator
+	 * adds counts from the next report on.
+	 *
+	 * @param ReportSectionSource                                                      $source Where the section counts.
+	 * @param array<string, mixed>                                                     $filter The section filter, narrowed to the period.
+	 * @param array{later: string, earlier: string, unit: string, calendar?: string|null} $dates  The two fields and the calendar slug, if any.
+	 *
+	 * @return float|null Null when no object has both dates.
+	 *
+	 * @throws InvalidArgumentException When no working calendar is available here.
+	 * @throws \OCA\OpenRegister\Exception\FlowTimerValidationException When the named or default calendar does not exist.
+	 *
+	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-custom-calculated-metrics
+	 */
+	private function averageWorkdays(ReportSectionSource $source, array $filter, array $dates): ?float {
+		if ($this->workdays === null) {
+			throw new InvalidArgumentException('DATEDIFF_WORKDAYS needs a working calendar, which is not available here');
+		}
+
+		$between = $this->workdays->counter(calendar: ($dates['calendar'] ?? null));
+		[$register, $schema] = $this->reader->pair(registerRef: $source->register, schemaRef: $source->schema);
+
+		$sum = 0;
+		$count = 0;
+		foreach ($this->reader->rows(register: $register, schema: $schema, filter: $filter, fields: [$dates['later'], $dates['earlier']]) as $row) {
+			$to = self::moment(value: ReportRowFields::valueOf(row: $row, field: $dates['later']));
+			$from = self::moment(value: ReportRowFields::valueOf(row: $row, field: $dates['earlier']));
+			if ($to !== null && $from !== null) {
+				$sum += $between($to, $from);
+				$count++;
+			}
+		}
+
+		if ($count === 0) {
+			return null;
+		}
+
+		return ((float)$sum / (float)$count);
+	}//end averageWorkdays()
 
 	/**
 	 * Seconds from `earlier` to `later` on one object, or null when either is missing or unreadable.
