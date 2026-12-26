@@ -85,6 +85,13 @@ final class ReportMetricExpression {
 	public const WORKDAYS = 'workdays';
 
 	/**
+	 * The date-difference functions, by their upper-case name, and the method that parses each.
+	 *
+	 * @var array<string, string>
+	 */
+	private const DATE_CALLS = ['DATEDIFF' => 'parseDateDiff', 'DATEDIFF_WORKDAYS' => 'parseWorkdays'];
+
+	/**
 	 * One token: a number, a quoted string, a name or an operator, each in its own group.
 	 *
 	 * @var string
@@ -368,12 +375,9 @@ final class ReportMetricExpression {
 	 * @throws InvalidArgumentException For an unknown function or bad arguments.
 	 */
 	private function parseCall(string $name): array {
-		if (strtoupper($name) === 'DATEDIFF') {
-			return $this->parseDateDiff();
-		}
-
-		if (strtoupper($name) === 'DATEDIFF_WORKDAYS') {
-			return $this->parseWorkdays();
+		$dateCall = (self::DATE_CALLS[strtoupper($name)] ?? null);
+		if ($dateCall !== null) {
+			return $this->$dateCall();
 		}
 
 		$metric = self::aggregateOf(name: $name);
@@ -460,11 +464,7 @@ final class ReportMetricExpression {
 		$later = $this->take(kinds: ['name'], message: 'DATEDIFF_WORKDAYS needs two date fields');
 		$this->expect(operator: ',');
 		$earlier = $this->take(kinds: ['name'], message: 'DATEDIFF_WORKDAYS needs two date fields');
-		$calendar = null;
-		if ($this->accept(operator: ',') === true) {
-			$calendar = $this->take(kinds: ['string'], message: 'DATEDIFF_WORKDAYS takes its calendar quoted, as \'nl\'');
-		}
-
+		$calendar = $this->parseCalendar();
 		$this->expect(operator: ')');
 
 		return [
@@ -474,6 +474,21 @@ final class ReportMetricExpression {
 			'dates' => ['later' => $later, 'earlier' => $earlier, 'unit' => self::WORKDAYS, 'calendar' => $calendar],
 		];
 	}//end parseWorkdays()
+
+	/**
+	 * The optional quoted calendar slug of DATEDIFF_WORKDAYS, null when none is given.
+	 *
+	 * @return string|null
+	 *
+	 * @throws InvalidArgumentException When the slug is bare.
+	 */
+	private function parseCalendar(): ?string {
+		if ($this->accept(operator: ',') === false) {
+			return null;
+		}
+
+		return $this->take(kinds: ['string'], message: 'DATEDIFF_WORKDAYS takes its calendar quoted, as \'nl\'');
+	}//end parseCalendar()
 
 	/**
 	 * The optional quoted unit of DATEDIFF, `days` when none is given.

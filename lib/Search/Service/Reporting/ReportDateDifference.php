@@ -67,76 +67,109 @@ class ReportDateDifference {
 	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-custom-calculated-metrics
 	 */
 	public function average(ReportSectionSource $source, array $filter, array $dates): ?float {
+		$span = new ReportDateSpan(source: $source, filter: $filter, dates: $dates);
 		if ($dates['unit'] === ReportMetricExpression::WORKDAYS) {
-			return $this->averageWorkdays(source: $source, filter: $filter, dates: $dates);
+			return $this->averageWorkdays(span: $span);
 		}
 
-		$unitSeconds = (ReportMetricExpression::DATEDIFF_UNITS[$dates['unit']] ?? null);
-		if ($unitSeconds === null) {
-			throw new InvalidArgumentException('Unknown DATEDIFF unit "'.$dates['unit'].'"');
-		}
-
-		[$register, $schema] = $this->reader->pair(registerRef: $source->register, schemaRef: $source->schema);
-
-		$sum = 0.0;
-		$count = 0;
-		foreach ($this->reader->rows(register: $register, schema: $schema, filter: $filter, fields: [$dates['later'], $dates['earlier']]) as $row) {
-			$seconds = self::difference(row: $row, later: $dates['later'], earlier: $dates['earlier']);
-			if ($seconds !== null) {
-				$sum += $seconds;
-				$count++;
-			}
-		}
-
-		if ($count === 0) {
-			return null;
-		}
-
-		return ($sum / (float) $count / (float) $unitSeconds);
+		return $this->averageSeconds(span: $span);
 	}//end average()
 
 	/**
-	 * The average working days from `earlier` to `later` over the section's objects.
+	 * The average of `later - earlier` in a unit of time, over the span's objects.
+	 *
+	 * @param ReportDateSpan $span The source, filter, two fields and unit.
+	 *
+	 * @return float|null Null when no object has both dates.
+	 *
+	 * @throws InvalidArgumentException When the unit is unknown.
+	 */
+	private function averageSeconds(ReportDateSpan $span): ?float {
+		$unitSeconds = (float)self::unitSeconds(unit: (string)$span->dates['unit']);
+		$values = array_map(
+			static fn (array $pair): float => (float)($pair[0]->getTimestamp() - $pair[1]->getTimestamp()) / $unitSeconds,
+			$this->datePairs(span: $span)
+		);
+
+		return self::mean(values: $values);
+	}//end averageSeconds()
+
+	/**
+	 * The average working days from `earlier` to `later` over the span's objects.
 	 *
 	 * The calendar is resolved at every render, so a holiday an administrator
 	 * adds counts from the next report on.
 	 *
-	 * @param ReportSectionSource                                                      $source Where the section counts.
-	 * @param array<string, mixed>                                                     $filter The section filter, narrowed to the period.
-	 * @param array{later: string, earlier: string, unit: string, calendar?: string|null} $dates  The two fields and the calendar slug, if any.
+	 * @param ReportDateSpan $span The source, filter, two fields and the calendar slug, if any.
 	 *
 	 * @return float|null Null when no object has both dates.
 	 *
 	 * @throws InvalidArgumentException When no working calendar is available here.
-	 * @throws \OCA\OpenRegister\Exception\FlowTimerValidationException When the named or default calendar does not exist.
 	 *
 	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-custom-calculated-metrics
 	 */
-	private function averageWorkdays(ReportSectionSource $source, array $filter, array $dates): ?float {
+	private function averageWorkdays(ReportDateSpan $span): ?float {
 		if ($this->workdays === null) {
 			throw new InvalidArgumentException('DATEDIFF_WORKDAYS needs a working calendar, which is not available here');
 		}
 
-		$between = $this->workdays->counter(calendar: ($dates['calendar'] ?? null));
-		[$register, $schema] = $this->reader->pair(registerRef: $source->register, schemaRef: $source->schema);
+		$between = $this->workdays->counter(calendar: ($span->dates['calendar'] ?? null));
+		$values = array_map(static fn (array $pair): float => (float)$between($pair[0], $pair[1]), $this->datePairs(span: $span));
 
-		$sum = 0;
-		$count = 0;
-		foreach ($this->reader->rows(register: $register, schema: $schema, filter: $filter, fields: [$dates['later'], $dates['earlier']]) as $row) {
-			$to = self::moment(value: ReportRowFields::valueOf(row: $row, field: $dates['later']));
-			$from = self::moment(value: ReportRowFields::valueOf(row: $row, field: $dates['earlier']));
+		return self::mean(values: $values);
+	}//end averageWorkdays()
+
+	/**
+	 * The `[later, earlier]` moments of every object in the span that has both.
+	 *
+	 * @param ReportDateSpan $span The source, filter and two fields.
+	 *
+	 * @return array<int, array{0: DateTimeInterface, 1: DateTimeInterface}>
+	 */
+	private function datePairs(ReportDateSpan $span): array {
+		$later = (string)$span->dates['later'];
+		$earlier = (string)$span->dates['earlier'];
+		[$register, $schema] = $this->reader->pair(registerRef: $span->source->register, schemaRef: $span->source->schema);
+
+		$pairs = [];
+		foreach ($this->reader->rows(register: $register, schema: $schema, filter: $span->filter, fields: [$later, $earlier]) as $row) {
+			$to = self::moment(value: ReportRowFields::valueOf(row: $row, field: $later));
+			$from = self::moment(value: ReportRowFields::valueOf(row: $row, field: $earlier));
 			if ($to !== null && $from !== null) {
-				$sum += $between($to, $from);
-				$count++;
+				$pairs[] = [$to, $from];
 			}
 		}
 
-		if ($count === 0) {
+		return $pairs;
+	}//end datePairs()
+
+	/**
+	 * Seconds in a DATEDIFF unit.
+	 *
+	 * @param string $unit The unit.
+	 *
+	 * @return int
+	 *
+	 * @throws InvalidArgumentException When the unit is unknown.
+	 */
+	private static function unitSeconds(string $unit): int {
+		return (ReportMetricExpression::DATEDIFF_UNITS[$unit] ?? throw new InvalidArgumentException('Unknown DATEDIFF unit "'.$unit.'"'));
+	}//end unitSeconds()
+
+	/**
+	 * The mean of the values, null when there are none.
+	 *
+	 * @param array<int, float> $values The values.
+	 *
+	 * @return float|null
+	 */
+	private static function mean(array $values): ?float {
+		if ($values === []) {
 			return null;
 		}
 
-		return ((float)$sum / (float)$count);
-	}//end averageWorkdays()
+		return (array_sum($values) / (float)count($values));
+	}//end mean()
 
 	/**
 	 * Seconds from `earlier` to `later` on one object, or null when either is missing or unreadable.

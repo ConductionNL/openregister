@@ -17,6 +17,7 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Flow\Timer;
 // phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit positional assertions.
 
 use DateTimeImmutable;
+use OCA\OpenRegister\Service\Flow\Timer\CalendarWorkdays;
 use OCA\OpenRegister\Service\Flow\Timer\WorkdayCount;
 use OCA\OpenRegister\Service\Flow\Timer\WorkingCalendar;
 use OCA\OpenRegister\Service\Flow\Timer\WorkingCalendarService;
@@ -28,10 +29,14 @@ final class WorkdayCountTest extends TestCase {
 	 * A Monday-to-Friday calendar with the given fixed holidays.
 	 *
 	 * @param array<int, array{0: int, 1: int}> $holidays Month and day.
+	 *
+	 * @return WorkingCalendar
 	 */
 	private static function calendar(array $holidays): WorkingCalendar {
 		$rules = array_map(static fn (array $md): array => ['kind' => 'fixed', 'month' => $md[0], 'day' => $md[1], 'name' => 'holiday'], $holidays);
-		return WorkingCalendar::fromArray(definition: ['slug' => 'default', 'workingWeekdays' => [1, 2, 3, 4, 5], 'hoursPerWorkingDay' => 8, 'rules' => $rules]);
+		return WorkingCalendar::fromArray(
+			definition: ['slug' => 'default', 'workingWeekdays' => [1, 2, 3, 4, 5], 'hoursPerWorkingDay' => 8, 'rules' => $rules]
+		);
 	}//end calendar()
 
 	public function testFridayToTheNextTuesdayWithMondayAHolidayIsOne(): void {
@@ -39,10 +44,10 @@ final class WorkdayCountTest extends TestCase {
 		$friday = new DateTimeImmutable('2027-03-05T09:00:00+00:00');
 		$tuesday = new DateTimeImmutable('2027-03-09T16:00:00+00:00');
 
-		$this->assertSame(1, WorkdayCount::between($calendar, $tuesday, $friday));
-		$this->assertSame(2, WorkdayCount::between(self::calendar([]), $tuesday, $friday), 'without the holiday Monday counts');
-		$this->assertSame(-1, WorkdayCount::between($calendar, $friday, $tuesday), 'the other way round counts negative');
-		$this->assertSame(0, WorkdayCount::between($calendar, $friday, $friday->setTime(17, 0)), 'the same day is 0');
+		$this->assertSame(1, (new CalendarWorkdays($calendar))->between($tuesday, $friday));
+		$this->assertSame(2, (new CalendarWorkdays(self::calendar([])))->between($tuesday, $friday), 'without the holiday Monday counts');
+		$this->assertSame(-1, (new CalendarWorkdays($calendar))->between($friday, $tuesday), 'the other way round counts negative');
+		$this->assertSame(0, (new CalendarWorkdays($calendar))->between($friday, $friday->setTime(17, 0)), 'the same day is 0');
 	}//end testFridayToTheNextTuesdayWithMondayAHolidayIsOne()
 
 	public function testTheCalendarIsResolvedForEveryCounterSoANewHolidayCountsFromTheNextReport(): void {
