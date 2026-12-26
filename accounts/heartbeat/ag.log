@@ -80,3 +80,9 @@ pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present s
 - pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
 - 2026-12-26T17:40:43Z ag-3 end ConductionNL/launchpad#4672 slice PR #4776 (admin-templates delete/default tests)
 - 2026-12-26T17:40:43Z ag-3 run-end 25m reason:other: one coverage slice done, tool refusals slowed the run stories:ConductionNL/launchpad#4672
+2026-12-26T17:41:47Z ag-7 end ConductionNL/openregister#17055 fixed RecentLensLookup call-site test and merged main (head 1b3bc16f, Newman queued)
+2026-12-26T17:41:47Z ag-7 end ConductionNL/portaliq#5326 PR #5409 keeps the health greeting silent with no checks
+2026-12-26T17:41:47Z ag-7 end ConductionNL/dossiq#10369 acted on DECIDED: opened decidiq#3283 and dossiq#10478, added Depends on
+2026-12-26T17:41:47Z ag-7 end ConductionNL/decidiq#3283 draft PR #3284: change + task 1 (message accepted by instantiate), claim kept
+2026-12-26T17:41:47Z ag-7 end reviews: approved promotions dossiq#10170 and filinq#3007; openregister#16482 unclaimed (conflicts with main)
+- 2026-12-26T17:41:47Z ag-7 run-end 38m reason:other: time nearly used, decidiq#3283 continues from draft stories:ConductionNL/openregister#17055,ConductionNL/portaliq#5326,ConductionNL/dossiq#10369,ConductionNL/decidiq#3283,ConductionNL/dossiq#10170,ConductionNL/filinq#3007
