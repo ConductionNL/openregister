@@ -347,21 +347,21 @@ async function assertEveryTabMounts(
 				continue
 			}
 			await innerTab.click()
-			// The active panel for the widget lives at `[role="tabpanel"]`
-			// inside the same `.cn-integration-widget`. Scope here too —
-			// outer BTabs panels would otherwise match first.
-			const activePanel = widget.locator('[role="tabpanel"]').first()
-			const mounted = await activePanel
-				.evaluate((el) => {
-					// A mounted Vue component leaves at least one element child
-					// (the integration tab root). Whitespace-only / comment-only
-					// panels mean nothing dispatched.
-					return (
-						el.querySelector('*') !== null
-						&& (el.textContent || '').trim().length >= 0
-						&& el.children.length > 0
-					)
-				})
+			// The panel the clicked tab controls (not the first panel of the
+			// strip, which belongs to the first tab), given a moment to render.
+			const controls = await innerTab.getAttribute('aria-controls')
+			const activePanel = controls
+				? page.locator(`[id="${controls}"]`)
+				: widget.locator('[role="tabpanel"]:visible').first()
+			const mounted = await expect
+				.poll(
+					() => activePanel
+						.evaluate((el) => el.children.length > 0)
+						.catch(() => false),
+					{ timeout: 10_000 },
+				)
+				.toBe(true)
+				.then(() => true)
 				.catch(() => false)
 			if (!mounted) {
 				mountFailures.push(
