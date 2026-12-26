@@ -5670,6 +5670,8 @@ deptrac:
         - type: directory
           value: 'lib/Service/Configuration/GitLabApiSettings[.]php$'
         - type: directory
+          value: 'lib/Service/Configuration/GitLabFileReaderInterface[.]php$'
+        - type: directory
           value: 'lib/Service/Configuration/GitLabHandler[.]php$'
         - type: directory
           value: 'lib/Service/Configuration/GitLabHandlerInterface[.]php$'
