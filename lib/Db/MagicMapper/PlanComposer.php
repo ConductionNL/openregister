@@ -35,6 +35,8 @@ use OCA\OpenRegister\Db\MagicMapper\Plan\Project;
 use OCA\OpenRegister\Db\MagicMapper\Plan\Scan;
 use OCA\OpenRegister\Db\MagicMapper\Plan\Slice;
 use OCA\OpenRegister\Db\MagicMapper\Plan\Sort;
+use OCA\OpenRegister\Db\MagicMapper\Plan\Union;
+use OCA\OpenRegister\Db\MagicMapper\Plan\Values;
 
 /**
  * Composes a query plan into one statement over the derived tables its scans compile to.
@@ -66,6 +68,20 @@ final class PlanComposer {
 	private readonly PlanFilterCompiler $filters;
 
 	/**
+	 * Compiles inline rows.
+	 *
+	 * @var PlanInlineRows
+	 */
+	private readonly PlanInlineRows $inlineRows;
+
+	/**
+	 * Compiles unions, composing each side with this composer.
+	 *
+	 * @var PlanUnion
+	 */
+	private readonly PlanUnion $unions;
+
+	/**
 	 * Constructor.
 	 *
 	 * @param Closure(Scan): ?CompiledScan $compileScan Compiles one scan to its derived table, or null.
@@ -75,7 +91,12 @@ final class PlanComposer {
 		private readonly Closure $compileScan,
 		private readonly ScanTable $dialect,
 	) {
-		$this->filters = new PlanFilterCompiler(dialect: $dialect);
+		$this->filters    = new PlanFilterCompiler(dialect: $dialect);
+		$this->inlineRows = new PlanInlineRows(dialect: $dialect);
+		$this->unions     = new PlanUnion(
+			compose: fn (PlanNode $plan): ?CompiledScan => $this->compose(plan: $plan),
+			dialect: $dialect
+		);
 	}//end __construct()
 
 	/**
@@ -222,8 +243,29 @@ final class PlanComposer {
 			return $this->minus(minus: $node);
 		}
 
-		throw new InvalidPlan(message: 'The plan composer does not compose a '.(new \ReflectionClass($node))->getShortName().' node yet');
+		return $this->setSource(node: $node);
 	}//end source()
+
+	/**
+	 * The derived table of a Union or of inline rows.
+	 *
+	 * @param PlanNode $node The node.
+	 *
+	 * @return CompiledScan|null The derived table, or null when a scan under it cannot be compiled.
+	 *
+	 * @throws InvalidPlan When the node is not composed yet.
+	 */
+	private function setSource(PlanNode $node): ?CompiledScan {
+		if ($node instanceof Values) {
+			return $this->inlineRows->compile(values: $node);
+		}
+
+		if ($node instanceof Union) {
+			return $this->unions->compile(union: $node);
+		}
+
+		throw new InvalidPlan(message: 'The plan composer does not compose a '.(new \ReflectionClass($node))->getShortName().' node yet');
+	}//end setSource()
 
 	/**
 	 * Whether a node is an inner or a left join.

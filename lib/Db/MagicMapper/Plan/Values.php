@@ -39,15 +39,24 @@ final class Values implements PlanNode {
 	/**
 	 * Build the rows.
 	 *
+	 * The composed rows are a derived table: the nodes above name its columns with `$alias`
+	 * and the variable names.
+	 *
 	 * @param list<string>            $variables The variable names.
 	 * @param list<list<scalar|null>> $rows      One value per variable in each row.
+	 * @param string                  $alias     The alias the nodes above name the columns with.
 	 *
-	 * @throws InvalidPlan When a row does not have one value per variable.
+	 * @throws InvalidPlan When a row does not have one value per variable, or the alias is empty.
 	 */
 	public function __construct(
 		public readonly array $variables,
 		public readonly array $rows,
+		public readonly string $alias = 'values',
 	) {
+		if ($alias === '') {
+			throw new InvalidPlan('A VALUES alias cannot be empty');
+		}
+
 		foreach ($rows as $row) {
 			if (count($row) !== count($variables)) {
 				throw new InvalidPlan('Every VALUES row needs one value per variable');

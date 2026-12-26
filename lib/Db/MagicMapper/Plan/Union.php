@@ -37,13 +37,23 @@ final class Union implements PlanNode {
 	/**
 	 * Combine two plans.
 	 *
-	 * @param PlanNode                       $left  The left plan.
-	 * @param PlanNode                       $right The right plan.
+	 * The composed union is a derived table: the nodes above it name its columns with `$alias`,
+	 * or, without one, with the alias of the left plan's first scan.
+	 *
+	 * @param PlanNode    $left  The left plan.
+	 * @param PlanNode    $right The right plan.
+	 * @param string|null $alias The alias the nodes above name the union's columns with.
+	 *
+	 * @throws InvalidPlan When the alias is empty.
 	 */
 	public function __construct(
 		public readonly PlanNode $left,
 		public readonly PlanNode $right,
+		public readonly ?string $alias = null,
 	) {
+		if ($alias === '') {
+			throw new InvalidPlan('A union alias cannot be empty');
+		}
 	}//end __construct()
 
 	/**

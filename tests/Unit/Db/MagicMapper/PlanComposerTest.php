@@ -23,8 +23,10 @@ namespace OCA\OpenRegister\Tests\Unit\Db\MagicMapper;
 // phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit positional assertions.
 
 use OCA\OpenRegister\Db\MagicMapper\CompiledScan;
+use OCA\OpenRegister\Db\MagicMapper\Plan\Binding;
 use OCA\OpenRegister\Db\MagicMapper\Plan\ColumnRef;
 use OCA\OpenRegister\Db\MagicMapper\Plan\Distinct;
+use OCA\OpenRegister\Db\MagicMapper\Plan\Extend;
 use OCA\OpenRegister\Db\MagicMapper\Plan\InvalidPlan;
 use OCA\OpenRegister\Db\MagicMapper\Plan\Project;
 use OCA\OpenRegister\Db\MagicMapper\Plan\Scan;
@@ -32,7 +34,6 @@ use OCA\OpenRegister\Db\MagicMapper\Plan\ScanTarget;
 use OCA\OpenRegister\Db\MagicMapper\Plan\Slice;
 use OCA\OpenRegister\Db\MagicMapper\Plan\SliceBounds;
 use OCA\OpenRegister\Db\MagicMapper\Plan\Sort;
-use OCA\OpenRegister\Db\MagicMapper\Plan\Union;
 use OCA\OpenRegister\Db\MagicMapper\PlanComposer;
 use OCA\OpenRegister\Db\MagicMapper\ScanTable;
 use PDO;
@@ -189,7 +190,7 @@ class PlanComposerTest extends TestCase {
 	public function testANodeNotComposedYetIsRefused(): void {
 		$this->expectException(InvalidPlan::class);
 
-		$this->composer()->compose(new Union(left: $this->scan(), right: $this->scan()));
+		$this->composer()->compose(new Extend(input: $this->scan(), binding: new Binding(variable: 'x', expression: [])));
 	}
 
 	/**
