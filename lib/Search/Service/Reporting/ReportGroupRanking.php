@@ -222,11 +222,11 @@ final class ReportGroupRanking {
 		$sign = self::sign(section: $section, byKey: $byKey);
 		if ($byKey === true) {
 			usort($groups, static fn (array $left, array $right): int => ($sign * strcmp(self::keyOf(group: $left), self::keyOf(group: $right))));
-			return array_values($groups);
+			return $groups;
 		}
 
 		usort($groups, static fn (array $left, array $right): int => self::byValue(pair: [$left, $right], sign: $sign));
-		return array_values($groups);
+		return $groups;
 	}//end sorted()
 
 	/**
