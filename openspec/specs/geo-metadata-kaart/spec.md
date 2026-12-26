@@ -396,6 +396,7 @@ The system MUST support exporting register objects with geospatial data as GeoJS
 - **WHEN** exported as GeoJSON
 - **THEN** each Feature MUST include a computed `_area_m2` property showing the polygon area in square meters
 - **AND** the area MUST be calculated using geodesic measurements (accounting for earth curvature)
+- @e2e exclude a computed export property with no screen of its own; asserted by phpunit:Search\Service\Geo\GeoFeatureCollectionBuilderTest::testPolygonAreaIsGeodesicNotPlanar and phpunit:Search\Service\Geo\GeoFeatureCollectionBuilderTest::testPolygonAreaIncluded
 
 ### Requirement: REQ-GEO-009 -- INSPIRE metadata compliance
 Register schemas with geospatial data MUST support INSPIRE (Infrastructure for Spatial Information in the European Community) metadata when required for government interoperability. INSPIRE metadata elements MUST be storable as schema-level configuration.
