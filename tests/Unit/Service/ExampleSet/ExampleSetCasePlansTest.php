@@ -25,6 +25,7 @@ use PHPUnit\Framework\Attributes\DataProvider;
  * @covers \OCA\OpenRegister\Service\ExampleSet\ExampleSetEngineKinds
  * @covers \OCA\OpenRegister\Service\ExampleSet\ExampleSetInstaller
  * @covers \OCA\OpenRegister\Service\ExampleSet\ExampleSetRemover
+ * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetPeopleRemoval
  * @uses \OCA\OpenRegister\Db\CaseItem
  * @uses \OCA\OpenRegister\Db\ObjectEntity
  * @uses \OCA\OpenRegister\Db\Task

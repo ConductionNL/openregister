@@ -33,6 +33,7 @@ use PHPUnit\Framework\Attributes\DataProvider;
 /**
  * @covers \OCA\OpenRegister\Service\ExampleSet\ExampleSetInstaller
  * @covers \OCA\OpenRegister\Service\ExampleSet\ExampleSetRemover
+ * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetPeopleRemoval
  * @covers \OCA\OpenRegister\Service\ExampleSet\ExampleSetFiles
  * @covers \OCA\OpenRegister\Service\ExampleSet\ExampleSetOwnFilesAccount
  * @covers \OCA\OpenRegister\Service\ExampleSet\ExampleSetAppConfig
