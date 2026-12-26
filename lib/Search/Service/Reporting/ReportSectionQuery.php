@@ -53,6 +53,7 @@ class ReportSectionQuery {
 	 * @param ReportSectionSource  $source  Where the section counts.
 	 * @param array<string, mixed> $section The section.
 	 * @param ReportPeriod         $period  The period.
+	 * @param array<string, array{within: int, groups: int}> $sets The rendered sections a calculated metric may name with WITHIN and GROUPS, by key.
 	 *
 	 * @return array{groups: array<int, array<string, mixed>>}
 	 *
@@ -61,7 +62,7 @@ class ReportSectionQuery {
 	 *
 	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-configurable-report-templates
 	 */
-	public function data(ReportSectionSource $source, array $section, ReportPeriod $period): array {
+	public function data(ReportSectionSource $source, array $section, ReportPeriod $period, array $sets=[]): array {
 		$type = (string)($section['type'] ?? 'grouped');
 		if ($type === 'series') {
 			return ['groups' => $this->seriesGroups(source: $source, section: $section, period: $period)];
@@ -69,7 +70,11 @@ class ReportSectionQuery {
 
 		$filter = $period->narrow(filter: $source->filter, field: $source->dateField);
 		if ($type === 'metric') {
-			return $this->metricData(source: $source, section: $section, filter: $filter);
+			return $this->metricData(source: $source, section: $section, filter: $filter, sets: $sets);
+		}
+
+		if ($type === 'grouped' && is_string($section['columnBy'] ?? null) === true) {
+			return (new ReportSectionRows())->pivot(request: ['source' => $source, 'run' => $this->run(...), 'section' => $section, 'filter' => $filter]);
 		}
 
 		return ['groups' => $this->aggregateGroups(source: $source, section: $section, filter: $filter)];
@@ -107,13 +112,14 @@ class ReportSectionQuery {
 	 * @param ReportSectionSource  $source  Where the section counts.
 	 * @param array<string, mixed> $section The section.
 	 * @param array<string, mixed> $filter  The source filter, narrowed to the period.
+	 * @param array<string, array{within: int, groups: int}> $sets The rendered sections, by key.
 	 *
 	 * @return array{groups: array<int, array<string, mixed>>, metric: array<string, mixed>}
 	 *
 	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-custom-calculated-metrics
 	 */
-	private function metricData(ReportSectionSource $source, array $section, array $filter): array {
-		$value = $this->metricValue(source: $source, section: $section, filter: $filter);
+	private function metricData(ReportSectionSource $source, array $section, array $filter, array $sets=[]): array {
+		$value = $this->metricValue(source: $source, section: $section, filter: $filter, sets: $sets);
 		$decimals = max(0, min(6, (int)($section['decimals'] ?? 1)));
 		if ($value !== null) {
 			$value = round($value, $decimals);
@@ -130,13 +136,18 @@ class ReportSectionQuery {
 	 * @param ReportSectionSource  $source  Where the section counts.
 	 * @param array<string, mixed> $section The section, for its expression.
 	 * @param array<string, mixed> $filter  The source filter, narrowed to the period.
+	 * @param array<string, array{within: int, groups: int}> $sets The rendered sections, by key.
 	 *
 	 * @return float|null The value, or null when the expression has none.
 	 */
-	private function metricValue(ReportSectionSource $source, array $section, array $filter): ?float {
+	private function metricValue(ReportSectionSource $source, array $section, array $filter, array $sets=[]): ?float {
 		$expression = new ReportMetricExpression(expression: (string)($section['expression'] ?? ''));
 		return $expression->evaluate(
-			aggregate: function (string $metric, ?string $field, array $extra, array $dates) use ($source, $filter): int|float|null {
+			aggregate: function (string $metric, ?string $field, array $extra, array $dates) use ($source, $filter, $sets): int|float|null {
+				if ($metric === ReportMetricExpression::WITHIN || $metric === ReportMetricExpression::GROUPS) {
+					return ($sets[(string)$field][$metric] ?? null);
+				}
+
 				if ($metric === ReportMetricExpression::DATEDIFF) {
 					return $this->dateDifference(source: $source, filter: $filter, dates: $dates);
 				}

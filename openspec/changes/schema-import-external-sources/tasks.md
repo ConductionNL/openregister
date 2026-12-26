@@ -51,9 +51,10 @@ Acceptance: browsing the live GGM provider shows twelve domains; importing `Verb
 
 ## L4. Objecttypen API adapter
 
-- [ ] 4.1 `ObjecttypenImporter` (dialect `objecttypen`, kind `objecttypen-api`): browse objecttypes with pagination, versions per objecttype, import the chosen or latest published version's `jsonSchema` through the JSON Schema mapper, title from `name`, description from `description`, `Authorization: Token` to the base host only, `upstream.version` integer and version URL; `upstreamVersion()` = latest published version. @spec REQ-SIE-005
-- [ ] 4.2 `DialectDetector` gains `objecttypen` for a document with `jsonSchema` and `objectType` keys; regression tests for the other dialects.
-- [ ] 4.3 Unit tests against a fake transport built from the Objecttypen v2 OpenAPI: browse, versions, import latest, update when version 3 appears, token not sent elsewhere. Expectation: both REQ-SIE-005 scenarios.
+- [x] 4.1 `ObjecttypenImporter` (dialect `objecttypen`, kind `objecttypen-api`): browse objecttypes with pagination, versions per objecttype, import the chosen or latest published version's `jsonSchema` through the JSON Schema mapper, title from `name`, description from `description`, `Authorization: Token` to the base host only, `upstream.version` integer and version URL; `upstreamVersion()` = latest published version. @spec REQ-SIE-005
+  - Built (24 Dec 2026): `Objecttypen/ObjecttypenImporter` over `ObjecttypenApi` (guarded fetcher, `next` links followed on the base host only, base URL with or without `/api/v2`), `ObjecttypenCatalogue` (browse rows with versions newest first and the default published one) and `ObjecttypenMapping` (the version's `jsonSchema` through `RefResolver`, required marked, subset, `upstream.url` and integer version). Reference is `<uuid>` (latest published) or `<uuid>@<n>` (pinned). `upstreamVersion()` of the provider is the list ETag, else the objecttype count, since an update check of a schema re-maps its reference fresh and so follows a new published version. Registered in `ServiceRegistrar::buildSchemaImportService`.
+- [x] 4.2 `DialectDetector` gains `objecttypen` for a document with `jsonSchema` and `objectType` keys; regression tests for the other dialects.
+- [x] 4.3 Unit tests against a fake transport built from the Objecttypen v2 OpenAPI: browse, versions, import latest, update when version 3 appears, token not sent elsewhere. Expectation: both REQ-SIE-005 scenarios.
 
 Acceptance: probe and import against a demo Objecttypen instance (manual, PR body).
 
@@ -81,9 +82,9 @@ Acceptance: the two Playwright specs green; axe clean on the wizard and the dial
 
 ## L7. Admin section Schema providers
 
-- [ ] 7.1 `src/views/settings/sections/SchemaProviders.vue` under tab `integrations` (`SECTION_TABS['schema-providers'] = 'integrations'`), list with toggle, credential state, last probe, nightly-job summary per provider (last run, marked schemas) and the "Check nightly for updates" switch, actions; `src/modals/settings/EditSchemaProvider.vue` with kind select, per-kind fields (RDF: URL or repository, format, `shapesUrl`, `preferShapes`, `labelLanguages`), `slugPrefix`, licence fields, write-only credential with "Replace", `allowedHosts`, "Test connection" through `ConnectionTestIcon`. Initial state from `OpenRegisterAdmin.php`. @spec REQ-SIE-001, REQ-SIE-008, REQ-SIE-011
-- [ ] 7.2 Vitest: preset rows hide Remove and lock config fields, credential field empties after save and shows "Credential stored", test connection renders the probe result, `inputLabel` on every select.
-- [ ] 7.3 Playwright `tests/e2e/schema-import/admin-schema-providers.spec.ts`. @e2e of REQ-SIE-008
+- [x] 7.1 `src/views/settings/sections/SchemaProviders.vue` under tab `integrations` (`SECTION_TABS['schema-providers'] = 'integrations'`), list with toggle, credential state, last probe, nightly-job summary per provider (last run, marked schemas) and the "Check nightly for updates" switch, actions; `src/modals/settings/EditSchemaProvider.vue` with kind select, per-kind fields (RDF: URL or repository, format, `shapesUrl`, `preferShapes`, `labelLanguages`), `slugPrefix`, licence fields, write-only credential with "Replace", `allowedHosts`, "Test connection" through `ConnectionTestIcon`. Initial state from `OpenRegisterAdmin.php`. @spec REQ-SIE-001, REQ-SIE-008, REQ-SIE-011
+- [x] 7.2 Vitest: preset rows hide Remove and lock config fields, credential field empties after save and shows "Credential stored", test connection renders the probe result, `inputLabel` on every select.
+- [x] 7.3 Playwright `tests/e2e/schema-import/admin-schema-providers.spec.ts`. @e2e of REQ-SIE-008
 
 Acceptance: spec green; pixel diff against `OrAdminSchemaProviders` recorded.
 
