@@ -26,6 +26,8 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\ExampleSet;
 
+use OCA\OpenRegister\Kernel\Contracts\RegisterSchemaRef;
+
 
 /**
  * Reads, creates, updates and deletes the rows of the example-set loader.
@@ -80,17 +82,15 @@ class ExampleSetRowChanges {
 	/**
 	 * Write one row.
 	 *
-	 * @param string               $register The register slug.
-	 * @param string               $schema   The schema slug.
-	 * @param array<string, mixed> $data     The row.
-	 * @param string|null          $owner    The account that owns the row; null for the system.
+	 * @param RegisterSchemaRef    $table The register slug and the schema slug.
+	 * @param array{data: array<string, mixed>, owner: string|null} $row The row, and the account that owns it (null for the system).
 	 *
 	 * @return array{id: string, error: string} The new id, or '' with why the write failed.
 	 *
 	 * @spec openspec/specs/example-sets/spec.md#requirement-a-second-install-writes-nothing-req-exs-005
 	 */
-	public function create(string $register, string $schema, array $data, ?string $owner=null): array {
-		return $this->creates->create(register: $register, schema: $schema, data: $data, owner: $owner);
+	public function create(RegisterSchemaRef $table, array $row): array {
+		return $this->creates->create(table: $table, row: $row);
 	}//end create()
 
 	/**

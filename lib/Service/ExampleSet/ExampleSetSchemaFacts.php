@@ -29,6 +29,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Service\ExampleSet;
 
 use OCA\OpenRegister\Db\Schema;
+use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use Throwable;
 
 /**
@@ -95,6 +96,28 @@ class ExampleSetSchemaFacts {
 	}//end isTextOnly()
 
 	/**
+	 * The object service with the register and schema chosen, or null when it cannot be built or chosen.
+	 *
+	 * @param string $register The register slug.
+	 * @param string|null $schema   The schema slug; null chooses the register only.
+	 *
+	 * @return ObjectOperationsInterface|null
+	 */
+	private function selected(string $register, ?string $schema=null): ?ObjectOperationsInterface {
+		try {
+			$service = ($this->service)();
+			$service?->setRegister(register: $register);
+			if ($schema !== null) {
+				$service?->setSchema(schema: $schema);
+			}
+
+			return $service;
+		} catch (Throwable) {
+			return null;
+		}
+	}//end selected()
+
+	/**
 	 * The schema entity of a register and schema slug, or null when it cannot be read.
 	 *
 	 * @param string $register The register slug.
@@ -103,15 +126,8 @@ class ExampleSetSchemaFacts {
 	 * @return Schema|null
 	 */
 	private function schemaEntity(string $register, string $schema): ?Schema {
-		$service = ($this->service)();
-		if ($service === null) {
-			return null;
-		}
-
 		try {
-			$service->setRegister(register: $register);
-			$service->setSchema(schema: $schema);
-			return $service->getCurrentSchemaEntity();
+			return $this->selected(register: $register, schema: $schema)?->getCurrentSchemaEntity();
 		} catch (Throwable) {
 			return null;
 		}
@@ -169,15 +185,8 @@ class ExampleSetSchemaFacts {
 	 * @spec openspec/specs/example-sets/spec.md#requirement-a-register-or-schema-is-named-by-slug-and-written-as-its-id-req-exs-021
 	 */
 	public function registerId(string $register): ?int {
-		$service = ($this->service)();
-		if ($service === null) {
-			return null;
-		}
-
 		try {
-			$service->setRegister(register: $register);
-
-			return $service->getRegister();
+			return $this->selected(register: $register)?->getRegister();
 		} catch (Throwable) {
 			return null;
 		}
@@ -196,16 +205,8 @@ class ExampleSetSchemaFacts {
 	 * @spec openspec/specs/example-sets/spec.md#requirement-a-register-or-schema-is-named-by-slug-and-written-as-its-id-req-exs-021
 	 */
 	public function schemaId(string $register, string $schema): ?int {
-		$service = ($this->service)();
-		if ($service === null) {
-			return null;
-		}
-
 		try {
-			$service->setRegister(register: $register);
-			$service->setSchema(schema: $schema);
-
-			return $service->getSchema();
+			return $this->selected(register: $register, schema: $schema)?->getSchema();
 		} catch (Throwable) {
 			return null;
 		}

@@ -229,7 +229,7 @@ class ExampleSetStore {
 	 * @spec openspec/specs/example-sets/spec.md#requirement-a-second-install-writes-nothing-req-exs-005
 	 */
 	public function create(string $register, string $schema, array $data, ?string $owner=null): array {
-		return $this->rows->create(register: $register, schema: $schema, data: $data, owner: $owner);
+		return $this->rows->create(table: new RegisterSchemaRef(register: $register, schema: $schema), row: ['data' => $data, 'owner' => $owner]);
 	}//end create()
 
 	/**
