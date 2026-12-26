@@ -448,6 +448,8 @@ components:
       - ".*/lib/Db/MagicMapper/AccentFoldingState[.]php"
       - ".*/lib/Db/MagicMapper/AliasedRows[.]php"
       - ".*/lib/Db/MagicMapper/ArrayElementFilter[.]php"
+      - ".*/lib/Db/MagicMapper/PredicateMap[.]php"
+      - ".*/lib/Db/MagicMapper/PredicateMapBuilder[.]php"
       - ".*/lib/Db/MagicMapper/BoundQueryColumn[.]php"
       - ".*/lib/Db/MagicMapper/BulkUpsertCommand[.]php"
       - ".*/lib/Db/MagicMapper/ChildCountQuery[.]php"
