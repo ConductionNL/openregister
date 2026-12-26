@@ -413,6 +413,7 @@ final class CoreServiceBindings {
 	 * @var array<class-string, class-string>
 	 */
 	public const BINDINGS = [
+		\OCA\OpenRegister\Kernel\Contracts\Core\Import\MatchLookupInterface::class => \OCA\OpenRegister\Service\Import\MatchResolver::class,
 		\OCA\OpenRegister\Kernel\Contracts\Core\ObjectSourceProvidersInterface::class => \OCA\OpenRegister\Service\ObjectSource\ObjectSourceRegistry::class,
 		\OCA\OpenRegister\Kernel\Contracts\Core\SchemaChangelogRecorderInterface::class => \OCA\OpenRegister\Service\Schema\SchemaChangelogRecorder::class,
 		\OCA\OpenRegister\Service\Organisation\PromotionServiceInterface::class => \OCA\OpenRegister\Service\Organisation\PromotionService::class,
@@ -596,7 +597,6 @@ final class CoreServiceBindings {
 		OrganisationServiceInterface::class => OrganisationService::class,
 		DefaultOrganisationInterface::class => OrganisationService::class,
 		ShellBootReadsInterface::class => ShellBootReads::class,
-		\OCA\OpenRegister\Kernel\Contracts\Core\EntryScriptChunksInterface::class => EntryScripts::class,
 		OrganisationUsageServiceInterface::class => OrganisationUsageService::class,
 		OrganisationObjectCountInterface::class => OrganisationUsageService::class,
 		PropertyRbacHandlerInterface::class => PropertyRbacHandler::class,
@@ -765,7 +765,6 @@ final class CoreServiceBindings {
 		\OCA\OpenRegister\Kernel\Contracts\Core\ApiVersionsInterface::class => \OCA\OpenRegister\Service\ApiVersion\ApiVersions::class,
 		\OCA\OpenRegister\Kernel\Contracts\Core\ProblemDetailsInterface::class => ProblemDetailsBuilder::class,
 		\OCA\OpenRegister\Kernel\Contracts\Core\ViewAlertsInterface::class => \OCA\OpenRegister\Service\View\ViewAlertDeclarations::class,
-		\OCA\OpenRegister\Kernel\Contracts\Core\AppConfigurationImportInterface::class => AppConfigurationImporterInterface::class,
 		\OCA\OpenRegister\Kernel\Contracts\Core\DbalConnectionsInterface::class => DbalConnectionFactory::class,
 		\OCA\OpenRegister\Kernel\Contracts\Core\DatabaseIntrospectionInterface::class => DatabaseIntrospectionService::class,
 		\OCA\OpenRegister\Kernel\Contracts\Core\QueryPreviewInterface::class => \OCA\OpenRegister\Service\Dbal\QueryPreviewService::class,

@@ -13,10 +13,17 @@ namespace OCA\OpenRegister\Tests\Unit\Architecture;
 
 use OCA\OpenRegister\Db\AuditTrailMapperInterface;
 use OCA\OpenRegister\Db\DbRegistrar;
+use OCA\OpenRegister\Kernel\Contracts\Core\AppConfigurationImportInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\Audit\RowStoreInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\RegisterSchemaCatalogInterface;
+use OCA\OpenRegister\Service\AppConfigurationImporterInterface;
+use OCA\OpenRegister\Service\Configuration\ImportedSchemaShape;
+use OCA\OpenRegister\Service\Configuration\SchemaImportSteps;
+use OCA\OpenRegister\Service\ContractBindings;
+use OCA\OpenRegister\Service\CoreServiceBindings;
 use OCA\OpenRegister\Service\CountedRegisterImport;
 use OCA\OpenRegister\Service\MigrationService;
+use OCA\OpenRegister\Service\Oas\OasRequestValidatorInterface;
 use OCA\OpenRegister\Service\ShippedBaseline\ShippedConfigurationGuard;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
@@ -43,6 +50,28 @@ class Y15ConfigurationCorePortsTest extends TestCase {
 	}//end testTheRowStoreResolvesToTheAuditTrailMapper()
 
 	/**
+	 * Configuration binds the Kernel import port to its own importer interface;
+	 * Core's map no longer names that interface.
+	 *
+	 * @return void
+	 */
+	public function testConfigurationBindsTheImportPort(): void {
+		self::assertSame(AppConfigurationImporterInterface::class, ContractBindings::BINDINGS[AppConfigurationImportInterface::class] ?? null);
+		self::assertArrayNotHasKey(AppConfigurationImportInterface::class, CoreServiceBindings::BINDINGS);
+	}//end testConfigurationBindsTheImportPort()
+
+	/**
+	 * The import steps take their shape validator through the Kernel port.
+	 *
+	 * @return void
+	 */
+	public function testTheShapeCheckTakesTheValidatorPort(): void {
+		$validator = $this->createMock(OasRequestValidatorInterface::class);
+		$steps     = SchemaImportSteps::checkingShape(shapeValidator: $validator, shippedGuard: null, installer: null);
+		self::assertSame($validator, $steps->shapeValidator);
+	}//end testTheShapeCheckTakesTheValidatorPort()
+
+	/**
 	 * The callers and the type each constructor parameter now takes.
 	 *
 	 * @return array<string, array{class-string, string, class-string}>
@@ -52,6 +81,8 @@ class Y15ConfigurationCorePortsTest extends TestCase {
 			'counted import catalog' => [CountedRegisterImport::class, 'catalog', RegisterSchemaCatalogInterface::class],
 			'migration catalog' => [MigrationService::class, 'catalog', RegisterSchemaCatalogInterface::class],
 			'shipped guard audit' => [ShippedConfigurationGuard::class, 'audit', RowStoreInterface::class],
+			'import steps shape validator' => [SchemaImportSteps::class, 'shapeValidator', OasRequestValidatorInterface::class],
+			'imported schema shape validator' => [ImportedSchemaShape::class, 'validator', OasRequestValidatorInterface::class],
 		];
 	}//end callers()
 

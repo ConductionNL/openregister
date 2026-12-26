@@ -31,7 +31,7 @@ namespace OCA\OpenRegister\Notifications\BackgroundJob;
 
 use OCA\OpenRegister\Notifications\Db\ScheduledReport;
 use OCA\OpenRegister\Notifications\Db\ScheduledReportMapper;
-use OCA\OpenRegister\Kernel\Contracts\ScheduledReportsInterface;
+use OCA\OpenRegister\Kernel\Contracts\ScheduledReportRunnerInterface;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\BackgroundJob\QueuedJob;
@@ -48,13 +48,13 @@ class ScheduledReportRunNowJob extends QueuedJob {
 	 *
 	 * @param ITimeFactory $time Time factory.
 	 * @param ScheduledReportMapper $mapper Scheduled report mapper.
-	 * @param ScheduledReportsInterface $service Execution logic.
+	 * @param ScheduledReportRunnerInterface $service Execution logic.
 	 * @param LoggerInterface $logger Logger.
 	 */
 	public function __construct(
 		ITimeFactory $time,
 		private readonly ScheduledReportMapper $mapper,
-		private readonly ScheduledReportsInterface $service,
+		private readonly ScheduledReportRunnerInterface $service,
 		private readonly LoggerInterface $logger,
 	) {
 		parent::__construct(time: $time);
