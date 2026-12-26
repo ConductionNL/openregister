@@ -291,3 +291,5 @@
 - 2026-12-26T08:31:46Z cx-5 run-end 39m reason:other: story slice in review, next slice pushed and waiting on it; review queue empty, other open stories wait on merges stories:ConductionNL/openregister#16968
 2026-12-26T08:33:13Z cx-2 start pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
 2026-12-26T08:40:00Z cx-3 start pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
+2026-12-26T08:42:21Z cx-7 end ConductionNL/hydra#857 integriq#5278 collection 40/40 on NC35+Postgres after fixing G.30 and second-run checks (head c879b2ea), status-label scenarios next; also merged main into openregister#17313 to clear a stale issue-keywords red
+- 2026-12-26T08:42:21Z cx-7 run-end 32m reason:other: time used, hydra#857 continues (claim kept) stories:ConductionNL/hydra#857,ConductionNL/openregister#17301
