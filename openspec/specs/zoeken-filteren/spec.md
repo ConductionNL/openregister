@@ -1561,6 +1561,7 @@ naming the property, rather than returning an empty result.
 - **GIVEN** a case the caller has no read access to that was once in the filtered state
 - **WHEN** the caller runs the history filter
 - **THEN** the case is absent from the result and from the count
+- @e2e exclude the history filter only hands candidate ids to the ordinary access-filtered search, with no screen of its own; covered by tests/Unit/Service/Object/QueryHandlerPaginatedDatabaseTest.php::testThePaginatedSearchAnswersAsRecorded (case "history narrows to some": the narrowed ids go into the one searchObjectsPaginated call that pages and counts, with RBAC on; mutation: turning RBAC off when history narrows turns it red) and tests/Unit/Service/Search/HistoryNarrowingIntersectionTest.php::testTheExistingIdSetIsNarrowedAndNeverWidened (history only removes ids) (phpunit)
 
 #### Scenario: a property with no history is refused, not silently empty
 
