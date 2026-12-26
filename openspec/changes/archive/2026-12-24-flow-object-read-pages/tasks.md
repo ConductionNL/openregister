@@ -9,4 +9,5 @@
 - [x] 2.2 Fifty thousand synthetic objects are read one page of 100 at a time (501 calls, at most 100 items per call).
 
 ## 3. Consumers
-- [ ] 3.1 integriq `atlassian-jira-tempo`: `jira-reconcile` and `tempo-reconcile` page the stored objects (lane iafc-reconcile-chunked).
+- [x] 3.1 integriq `atlassian-jira-tempo`: `jira-reconcile` and `tempo-reconcile` page the stored objects (lane iafc-reconcile-chunked).
+  Merged in integriq 17de5a26 (both reconcile flows set `paged: true`; test `JiraReconcilePagedTest`).
