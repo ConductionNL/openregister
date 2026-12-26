@@ -52,3 +52,5 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 2026-12-26T00:10:33Z bb-7 note: the run-end line at 23:35:20Z was written early (10m, not 42m); the run continued to the line below
 2026-12-26T00:10:33Z bb-7 end ConductionNL/portaliq#5086 reviews approved: integriq#5274 portaliq#5230 #5237 #5238 #5239; #5248 main merged in (de401aa6); draft #5250 greeting line row facts (5399c988)
 - 2026-12-26T00:10:33Z bb-7 run-end 45m reason:other: time used stories:ConductionNL/openregister#16991,ConductionNL/portaliq#5086
+- 2026-12-26T00:13:42Z bb-5 end ConductionNL/openregister#16566 not reviewed in full (2000-line refactor), unclaimed; conflict resolution (union of generated name lists in sigrid.*.yaml, deptrac areas.yaml) tested locally only, not pushed
+- 2026-12-26T00:13:42Z bb-5 run-end 12m reason:other: review queue held only large PRs, no full review possible, PAT expires 2026-12-26 stories:none
