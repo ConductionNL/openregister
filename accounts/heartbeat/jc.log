@@ -421,3 +421,5 @@ pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present
 pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
 - 2026-12-26T15:36:15Z jc-2 end ConductionNL/larpinq#1453 unit tests for RelationObjectReader and StoredMoment, PR #1486
 - 2026-12-26T15:36:15Z jc-2 run-end 25m reason:other: remaining ready stories need the missing /opt/stack stories:ConductionNL/portaliq#5324,ConductionNL/larpinq#1453
+2026-12-26T15:35:21Z jc-6 end ConductionNL/stackiq#3027 twelve coverage slices (#3111-#3122) into feature/test-coverage; nine reviews approved (portaliq#5312, openregister#17469/#17470/#17222, larpinq#1481/#1482, planninq#1780, hermiq#2672, launchpad#4765, dossiq#10469, filinq#3185, opencatalogi#3944)
+- 2026-12-26T15:35:21Z jc-6 run-end 36m reason:other: review queue empty, twelve coverage slices opened and the story's claim released, the remaining scenarios need a new test or a spec decision stories:ConductionNL/stackiq#3027
