@@ -29,7 +29,6 @@
   <violation rule="PHPMD\Rule\Design\WeightedMethodCount" file="lib/Listener/ObjectEventProxyListener.php"/>
   <violation rule="PHPMD\Rule\Design\WeightedMethodCount" file="lib/Mcp/BuiltIn/SchemaDerivedToolProvider.php"/>
   <violation rule="PHPMD\Rule\Design\CouplingBetweenObjects" file="lib/Mcp/Listener/ContextChatSubmissionListener.php"/>
-  <violation rule="PHPMD\Rule\Design\WeightedMethodCount" file="lib/Notifications/BackgroundJob/ScheduledNotificationJob.php"/>
   <violation rule="PHPMD\Rule\Design\CouplingBetweenObjects" file="lib/Notifications/BackgroundJob/ScheduledNotificationJob.php"/>
   <violation rule="PHPMD\Rule\Design\CouplingBetweenObjects" file="lib/Search/Controller/ViewsController.php"/>
   <violation rule="PHPMD\Rule\Design\WeightedMethodCount" file="lib/Search/ObjectsProvider.php"/>

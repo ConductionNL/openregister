@@ -6698,3 +6698,5 @@ Service/PropertyRbacWriteOnlyMethods.php,,Service,,,,,Core
 Db/SchemaMapper/DepartmentMatrixSaveCheck.php,,Db,,,,,Core
 Service/SchemaImport/Rdf/,,Service,,,,,Core
 Kernel/Contracts/Core/ObjectOwnerAssignInterface.php,,Kernel,,,,,Kernel
+Notifications/BackgroundJob/ScheduledFireState.php,,Notifications,,,,,Notifications
+Notifications/BackgroundJob/ScheduledFireWindow.php,,Notifications,,,,,Notifications

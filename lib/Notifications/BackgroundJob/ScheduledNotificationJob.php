@@ -57,28 +57,6 @@ use OCP\ICacheFactory;
 final class ScheduledNotificationJob extends TimedJob {
 
 	/**
-	 * Hard upper bound on the number of objects scanned per (schema, notification)
-	 * fire. Acts as a memory/time guard so a single huge schema cannot OOM or stall
-	 * the cron run (OPS-6 / PERF-3). When the cap is hit a warning is logged.
-	 *
-	 * TODO(PERF-3): push the trigger `filter` into SQL (a paged findBySchema with
-	 * _filter+_limit in lib/Db/MagicMapper) and add a per-schema watermark for
-	 * delta scans, so we no longer load the whole table into PHP and filter
-	 * in-memory. Until then this cap bounds the blast radius.
-	 *
-	 * The pushdown input is the AST from `ScheduledFilterParser`, not the raw
-	 * annotation: every operator is a single-column predicate and `all` / `any`
-	 * are `AND` / `OR`, so the grammar translates to SQL directly. Two
-	 * constraints hold whatever a compiler does with it — reference instants
-	 * (`now`, signed durations) must be resolved against the scan's single
-	 * `$now` BEFORE compilation, or two rows in one pass can be judged against
-	 * different clocks; and a partial pushdown must select a superset that the
-	 * in-memory walk then narrows, so that pushing down more never changes which
-	 * objects a rule selects.
-	 */
-	private const MAX_OBJECTS_PER_FIRE = 5000;
-
-	/**
 	 * Distributed cache holding last-fire timestamps per (schema, notification).
 	 *
 	 * @var ICache|null
@@ -301,72 +279,22 @@ final class ScheduledNotificationJob extends TimedJob {
 	 * @return void
 	 */
 	private function fireIfDue(ScheduledFire $fire): void {
-		if ($this->isDue(fire: $fire) === false) {
+		if ($this->state()->isDue(fire: $fire) === false) {
 			return;
 		}
 
 		$this->fire(fire: $fire);
-		$this->markFired(fire: $fire);
+		$this->state()->markFired(fire: $fire);
 	}//end fireIfDue()
 
 	/**
-	 * Whether the rule's interval has elapsed since it last fired.
+	 * The fire-time state of the rules, kept in the distributed cache.
 	 *
-	 * Without a state cache the rule never fires: firing every 60 seconds is
-	 * worse than skipping.
-	 *
-	 * @param ScheduledFire $fire The rule
-	 *
-	 * @return bool
+	 * @return ScheduledFireState The state.
 	 */
-	private function isDue(ScheduledFire $fire): bool {
-		if ($this->stateCache === null) {
-			return false;
-		}
-
-		$last = $this->stateCache->get($this->stateKey(fire: $fire));
-		if (is_int($last) === false && is_string($last) === false) {
-			return true;
-		}
-
-		return ((int)$last + (int)$fire->trigger['intervalSec']) <= $fire->nowDt->getTimestamp();
-	}//end isDue()
-
-	/**
-	 * Record the fire time, with a 30 day TTL so monthly schedules survive eviction.
-	 *
-	 * @param ScheduledFire $fire The rule that fired
-	 *
-	 * @return void
-	 */
-	private function markFired(ScheduledFire $fire): void {
-		if ($this->stateCache === null) {
-			return;
-		}
-
-		try {
-			$this->stateCache->set($this->stateKey(fire: $fire), $fire->nowDt->getTimestamp(), (60 * 60 * 24 * 30));
-		} catch (\Throwable $e) {
-			// The cache only suppresses repeats; a lost write is not escalated.
-			$this->delivery->logger->debug(
-				message: '[ScheduledNotificationJob] Could not mark the fire in the state cache',
-				context: [
-					'exception' => $e->getMessage(),
-				]
-			);
-		}
-	}//end markFired()
-
-	/**
-	 * Cache key of a rule's last fire time.
-	 *
-	 * @param ScheduledFire $fire The rule
-	 *
-	 * @return string
-	 */
-	private function stateKey(ScheduledFire $fire): string {
-		return sprintf('sched:%d:%s', $fire->schemaId, $fire->name);
-	}//end stateKey()
+	private function state(): ScheduledFireState {
+		return new ScheduledFireState(cache: $this->stateCache, delivery: $this->delivery);
+	}//end state()
 
 	/**
 	 * Dispatch the rule for every object of the schema that matches its filter and changed.
@@ -381,7 +309,7 @@ final class ScheduledNotificationJob extends TimedJob {
 			return;
 		}
 
-		$objects = $this->window(fire: $fire, objects: $objects);
+		$objects = (new ScheduledFireWindow(delivery: $this->delivery))->window(fire: $fire, objects: $objects);
 		$fire->watchedFields = $this->fingerprints->watchedFields(trigger: $fire->trigger);
 		foreach ($objects as $object) {
 			$this->fireOn(fire: $fire, object: $object);
@@ -416,76 +344,6 @@ final class ScheduledNotificationJob extends TimedJob {
 			return null;
 		}
 	}//end loadObjects()
-
-	/**
-	 * The slice of objects this run handles.
-	 *
-	 * Bound the in-memory scan so a pathologically large schema cannot OOM or
-	 * stall the cron run (OPS-6 / PERF-3). Excess objects are processed via a
-	 * ROTATING window keyed by a persisted per-(schema, notification) offset
-	 * cursor: each run handles the next MAX_OBJECTS_PER_FIRE slice and advances
-	 * the cursor (wrapping at the end), so every object is eventually swept.
-	 *
-	 * @param ScheduledFire $fire    The rule being fired
-	 * @param array         $objects Every object of the schema
-	 *
-	 * @return array
-	 */
-	private function window(ScheduledFire $fire, array $objects): array {
-		$total = count($objects);
-		if ($total <= self::MAX_OBJECTS_PER_FIRE) {
-			return $objects;
-		}
-
-		$offset  = $this->readOffset(fire: $fire, total: $total);
-		$message = '[ScheduledNotificationJob] schema %d / "%s" returned %d objects; '
-			.'processing rotating window [%d, %d) this run (PERF-3 SQL filter pushdown pending)';
-		$end     = min($offset + self::MAX_OBJECTS_PER_FIRE, $total);
-		$this->delivery->logger->warning(sprintf($message, $fire->schema->getId(), $fire->name, $total, $offset, $end));
-
-		// Advance the cursor for the next run; wrap once the schema is swept.
-		$this->writeOffset(fire: $fire, offset: $end % $total);
-		return array_slice($objects, $offset, self::MAX_OBJECTS_PER_FIRE);
-	}//end window()
-
-	/**
-	 * The stored window offset; 0 when unreadable or out of range.
-	 *
-	 * @param ScheduledFire $fire  The rule being fired
-	 * @param int           $total Number of objects of the schema
-	 *
-	 * @return int
-	 */
-	private function readOffset(ScheduledFire $fire, int $total): int {
-		try {
-			$offset = (int)$this->delivery->appConfig->getValueString('openregister', $fire->offsetKey(), '0');
-		} catch (\Throwable $e) {
-			$offset = 0;
-		}
-
-		if ($offset < 0 || $offset >= $total) {
-			return 0;
-		}
-
-		return $offset;
-	}//end readOffset()
-
-	/**
-	 * Store the next window offset; a failure only means the window does not advance.
-	 *
-	 * @param ScheduledFire $fire   The rule being fired
-	 * @param int           $offset Offset of the next run
-	 *
-	 * @return void
-	 */
-	private function writeOffset(ScheduledFire $fire, int $offset): void {
-		try {
-			$this->delivery->appConfig->setValueString('openregister', $fire->offsetKey(), (string)$offset);
-		} catch (\Throwable $e) {
-			$message = '[ScheduledNotificationJob] failed to persist rotation offset for schema %d / "%s": %s';
-			$this->delivery->logger->warning(sprintf($message, $fire->schema->getId(), $fire->name, $e->getMessage()));
-		}
-	}//end writeOffset()
 
 	/**
 	 * Dispatch for one object when it matches the filter and its fingerprint changed.
