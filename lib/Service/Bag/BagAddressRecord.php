@@ -20,6 +20,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Service\Bag;
 
 use InvalidArgumentException;
+use Symfony\Component\Uid\Uuid;
 
 /**
  * An address as the bag register stores it: where it is stored, the status of
@@ -53,6 +54,11 @@ final class BagAddressRecord {
 	 * The status of a withdrawn address.
 	 */
 	public const WITHDRAWN = 'Naamgeving ingetrokken';
+
+	/**
+	 * The namespace the uuid of a new address is derived in, so a repeated load finds the same object.
+	 */
+	private const UUID_NAMESPACE = '6ba7b811-9dad-11d1-80b4-00c04fd430c8';
 
 	/**
 	 * A postcode as stored: four digits not starting with 0, then two upper case letters, no space.
@@ -141,4 +147,19 @@ final class BagAddressRecord {
 
 		return $addition;
 	}//end normaliseAddition()
+
+	/**
+	 * The uuid a new address gets, the same on every load.
+	 *
+	 * @param string $identificatie The nummeraanduiding id.
+	 *
+	 * @return string The uuid.
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) Uuid::v5/fromString are the standard symfony/uid factories.
+	 *
+	 * @spec openspec/specs/bag-address-lookup/spec.md#requirement-the-bag-register-holds-the-national-address-set-req-bag-001
+	 */
+	public static function uuidFor(string $identificatie): string {
+		return Uuid::v5(Uuid::fromString(self::UUID_NAMESPACE), 'openregister:bag:nummeraanduiding:' . $identificatie)->toRfc4122();
+	}//end uuidFor()
 }//end class
