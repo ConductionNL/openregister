@@ -67,33 +67,52 @@ class OrganisationMergeChain {
 	 * @spec openspec/changes/consolidate-organisation-on-or/specs/consolidated-organisation/spec.md#scenario-an-unresolvable-link-keeps-the-last-verified-uuid
 	 */
 	public function resolve(string $organisationUuid): string {
-		$seen = [$organisationUuid => true];
-		$current = $organisationUuid;
-		// The UUID returned when the walk reaches a link that cannot be loaded: the last one
-		// that was, or the starting UUID when even that one cannot be loaded.
-		$verified = $organisationUuid;
+		// Verified is the UUID returned when the walk reaches a link that cannot be loaded, the
+		// last one that was, or the starting UUID when even that one cannot be loaded.
+		$walk    = ['seen' => [$organisationUuid => true], 'verified' => $organisationUuid];
+		$context = ['organisation' => $organisationUuid, 'at' => $organisationUuid];
 
 		// A chain longer than this is a data defect, not a deep hierarchy.
 		for ($hop = 0; $hop < self::MAX_MERGE_HOPS; $hop++) {
-			$next = $this->findMergeSuccessor(current: $current);
-			// Unresolvable link: never hand back a UUID that was not verified.
-			if ($next === null) {
-				return $verified;
+			$next = $this->findMergeSuccessor(current: $context['at']);
+			$end  = $this->walkEndsAt(next: $next, walk: $walk, context: $context);
+			if ($end !== null) {
+				return $end;
 			}
 
-			$verified = $current;
-			// The end of the chain, or a cycle (A merged into B merged into A): stop on the
-			// current node rather than looping; the caller gets a real, loadable tenant.
-			if ($next === '' || isset($seen[$next]) === true) {
-				return $this->mergeWalkEnd(next: $next, context: ['organisation' => $organisationUuid, 'at' => $current]);
-			}
-
-			$seen[$next] = true;
-			$current = $next;
+			$walk['verified']     = $context['at'];
+			$walk['seen'][$next] = true;
+			$context['at']        = $next;
 		}
 
-		return $this->stopMergeResolution(reason: 'exceeded the hop limit', context: ['organisation' => $organisationUuid, 'at' => $current]);
+		return $this->stopMergeResolution(reason: 'exceeded the hop limit', context: $context);
 	}//end resolve()
+
+	/**
+	 * Where a merge-chain walk stops at this step, or null to take the next hop.
+	 *
+	 * An unresolvable link stops on the last verified UUID, never on one that was not
+	 * verified. The end of the chain, or a cycle (A merged into B merged into A), stops on
+	 * the current node rather than looping, so the caller gets a real, loadable tenant.
+	 *
+	 * @param string|null                                                $next    The successor found: '' at the end, null when
+	 *                                                                            the current node cannot be loaded.
+	 * @param array{seen: array<string, true>, verified: string}       $walk    The UUIDs seen and the last verified one.
+	 * @param array{organisation: string, at: string}                  $context The organisation asked for and the node reached.
+	 *
+	 * @return string|null The UUID the walk ends on, or null to continue
+	 */
+	private function walkEndsAt(?string $next, array $walk, array $context): ?string {
+		if ($next === null) {
+			return $walk['verified'];
+		}
+
+		if ($next === '' || isset($walk['seen'][$next]) === true) {
+			return $this->mergeWalkEnd(next: $next, context: $context);
+		}
+
+		return null;
+	}//end walkEndsAt()
 
 	/**
 	 * The node a merge-chain walk ends on: the current one, logged when the chain cycled.
