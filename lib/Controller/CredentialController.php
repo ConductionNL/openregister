@@ -41,18 +41,15 @@ use OCA\OpenRegister\Controller\Support\CredentialControllerServices;
 use OCA\OpenRegister\Controller\Support\CredentialDataWrites;
 use OCA\OpenRegister\Controller\Support\CredentialDeletion;
 use OCA\OpenRegister\Controller\Support\CredentialListing;
+use OCA\OpenRegister\Controller\Support\CredentialManagementGuard;
 use OCA\OpenRegister\Controller\Support\CredentialMints;
 use OCA\OpenRegister\Controller\Support\CredentialShareRequest;
 use OCA\OpenRegister\Controller\Support\CredentialProviderListings;
 use OCA\OpenRegister\Controller\Support\CredentialsSharedWithCaller;
 use OCA\OpenRegister\Controller\Support\CredentialUpdates;
-use OCA\OpenRegister\Db\ObjectEntity;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\OpenRegister\Service\Credential\CredentialBrokerService;
 use OCA\OpenRegister\Service\Credential\CredentialStore;
-use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\SharePrincipalsInterface;
-use OCA\OpenRegister\Service\WriteCause;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\NoAdminRequired;
@@ -79,21 +76,14 @@ class CredentialController extends Controller {
 	 *
 	 * @var string
 	 */
-	private const SCOPE_PERSONAL = 'personal';
+	public const SCOPE_PERSONAL = 'personal';
 
 	/**
 	 * The organisation (membership-scoped) credential scope.
 	 *
 	 * @var string
 	 */
-	private const SCOPE_ORGANISATION = 'organisation';
-
-	/**
-	 * OR object CRUD for credential metadata.
-	 *
-	 * @var ObjectOperationsInterface
-	 */
-	private readonly ObjectOperationsInterface $objectService;
+	public const SCOPE_ORGANISATION = 'organisation';
 
 	/**
 	 * The controller's injected services.
@@ -116,7 +106,6 @@ class CredentialController extends Controller {
 	) {
 		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
 		$this->services = $services;
-		$this->objectService = $services->vault->objectService;
 	}//end __construct()
 
 	/**
@@ -214,7 +203,7 @@ class CredentialController extends Controller {
 	 */
 	#[NoAdminRequired]
 	public function update(string $id): JSONResponse {
-		$existing = $this->ensureManageable(id: $id, uid: $this->currentUid());
+		$existing = $this->guard()->ensureManageable(id: $id, uid: $this->currentUid());
 		if ($existing instanceof JSONResponse) {
 			return $existing;
 		}
@@ -233,7 +222,7 @@ class CredentialController extends Controller {
 	 */
 	#[NoAdminRequired]
 	public function shares(string $id): JSONResponse {
-		$existing = $this->ensureManageable(id: $id, uid: $this->currentUid());
+		$existing = $this->guard()->ensureManageable(id: $id, uid: $this->currentUid());
 		if ($existing instanceof JSONResponse) {
 			return $existing;
 		}
@@ -271,7 +260,7 @@ class CredentialController extends Controller {
 	 */
 	#[NoAdminRequired]
 	public function updateShares(string $id): JSONResponse {
-		$existing = $this->ensureManageable(id: $id, uid: $this->currentUid());
+		$existing = $this->guard()->ensureManageable(id: $id, uid: $this->currentUid());
 		if ($existing instanceof JSONResponse) {
 			return $existing;
 		}
@@ -326,13 +315,13 @@ class CredentialController extends Controller {
 	#[NoAdminRequired]
 	public function destroy(string $id): JSONResponse {
 		$uid = $this->currentUid();
-		$existing = $this->ensureManageable(id: $id, uid: $uid);
+		$existing = $this->guard()->ensureManageable(id: $id, uid: $uid);
 		if ($existing instanceof JSONResponse) {
 			return $existing;
 		}
 
 		$uuid  = (string) $existing->getUuid();
-		$scope = $this->scopeOf(data: $existing->getObject());
+		$scope = $this->guard()->scopeOf(data: $existing->getObject());
 
 		$inUse = $this->deletion()->stillReferenced(uuid: $uuid);
 		if ($inUse !== null) {
@@ -472,125 +461,15 @@ class CredentialController extends Controller {
 	}//end currentUid()
 
 	/**
-	 * Load a credential and enforce the scope-aware management guard (D4).
+	 * The scope-aware management guard (D4).
 	 *
-	 * Personal (scope absent / `personal`): the per-object owner IDOR guard,
-	 * UNCHANGED — the caller must be the credential `owner`. Organisation
-	 * (`scope = organisation`): the caller must be an administrator of the
-	 * credential's `organisation` (or a Nextcloud admin).
-	 *
-	 * @param string $id The credential UUID.
-	 * @param string|null $uid The current user's UID (null when unauthenticated).
-	 *
-	 * @return ObjectEntity|JSONResponse The manageable entity, or a static error response.
-	 *
-	 * @spec openspec/specs/credential-broker/spec.md
-	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess) (new WriteCause())->asLookup() is the ambient audit-cause frame; there is no instance to inject.
-	 */
-	private function ensureManageable(string $id, ?string $uid): ObjectEntity|JSONResponse {
-		if ($uid === null) {
-			return new JSONResponse(['message' => 'Unauthorized'], Http::STATUS_UNAUTHORIZED);
-		}
-
-		$object = $this->loadCredential(id: $id);
-
-		$refusal = $this->refuseManagement(object: $object, uid: $uid);
-		if ($refusal !== null || $object === null) {
-			return ($refusal ?? new JSONResponse(['message' => 'Forbidden'], Http::STATUS_FORBIDDEN));
-		}
-
-		return $object;
-	}//end ensureManageable()
-
-	/**
-	 * Load a credential without RBAC (the management guard decides), or null when it does not load.
-	 *
-	 * @param string $id The credential UUID.
-	 *
-	 * @return ObjectEntity|null The credential, or null.
-	 *
-	 * @spec openspec/specs/credential-broker/spec.md
-	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess) (new WriteCause())->asLookup() is the ambient audit-cause frame; there is no instance to inject.
-	 */
-	private function loadCredential(string $id): ?ObjectEntity {
-		try {
-			return (new WriteCause())->asLookup(fn () => $this->objectService->find(
-				id: $id,
-				options: new ObjectFindOptions(register: CredentialBrokerService::REGISTER, schema: CredentialBrokerService::SCHEMA),
-				_rbac: false
-			));
-		} catch (Throwable $e) {
-			return null;
-		}
-	}//end loadCredential()
-
-	/**
-	 * Refuse a credential the caller may not manage, with one uniform 403.
-	 *
-	 * Never distinguishes "missing" from "not yours". A row without a uuid is
-	 * refused too, since its writes would have nothing to name it by.
-	 *
-	 * @param ObjectEntity|null $object The credential, or null when it did not load.
-	 * @param string            $uid    The caller.
-	 *
-	 * @return JSONResponse|null The 403, or null when the caller may manage it.
+	 * @return CredentialManagementGuard The guard.
 	 *
 	 * @spec openspec/specs/credential-broker/spec.md
 	 */
-	private function refuseManagement(ObjectEntity|null $object, string $uid): JSONResponse|null {
-		if ($object === null || (string) $object->getUuid() === '') {
-			return new JSONResponse(['message' => 'Forbidden'], Http::STATUS_FORBIDDEN);
-		}
-
-		if ($this->scopeOf(data: $object->getObject()) === self::SCOPE_ORGANISATION) {
-			return $this->refuseOrganisationManagement(object: $object, uid: $uid);
-		}
-
-		// Personal — the per-object owner IDOR guard, unchanged.
-		if ($object->getOwner() !== $uid) {
-			return new JSONResponse(['message' => 'Forbidden'], Http::STATUS_FORBIDDEN);
-		}
-
-		return null;
-	}//end refuseManagement()
-
-	/**
-	 * Refuse an organisation credential to anybody but an administrator of its organisation.
-	 *
-	 * @param ObjectEntity $object The organisation-scoped credential.
-	 * @param string       $uid    The caller.
-	 *
-	 * @return JSONResponse|null The 403, or null when the caller administers the organisation.
-	 *
-	 * @spec openspec/specs/credential-broker/spec.md
-	 */
-	private function refuseOrganisationManagement(ObjectEntity $object, string $uid): ?JSONResponse {
-		$organisation = (string)($object->getObject()['organisation'] ?? '');
-		if ($organisation === '' || $this->services->tokens->organisationService->isOrganisationAdmin($organisation, $uid) === false) {
-			return new JSONResponse(['message' => 'Forbidden'], Http::STATUS_FORBIDDEN);
-		}
-
-		return null;
-	}//end refuseOrganisationManagement()
-
-	/**
-	 * Resolve a stored credential's scope from its property bag (absent ⇒ personal).
-	 *
-	 * @param array<string, mixed> $data The credential's property bag.
-	 *
-	 * @return string The scope (`personal`|`organisation`).
-	 *
-	 * @spec openspec/specs/credential-broker/spec.md
-	 */
-	private function scopeOf(array $data): string {
-		if ((string)($data['scope'] ?? self::SCOPE_PERSONAL) === self::SCOPE_ORGANISATION) {
-			return self::SCOPE_ORGANISATION;
-		}
-
-		return self::SCOPE_PERSONAL;
-	}//end scopeOf()
+	private function guard(): CredentialManagementGuard {
+		return new CredentialManagementGuard(services: $this->services);
+	}//end guard()
 
 	/**
 	 * The create-request helpers bound to this request.
