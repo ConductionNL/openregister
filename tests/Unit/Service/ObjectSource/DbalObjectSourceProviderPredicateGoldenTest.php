@@ -18,6 +18,7 @@ use OCA\OpenRegister\Kernel\Contracts\Core\ConnectedSourcesInterface;
 use OCA\OpenRegister\Service\Dbal\DbalConnectionFactory;
 use OCA\OpenRegister\Service\ObjectSource\DbalObjectSourceProvider;
 use OCA\OpenRegister\Service\ObjectSource\DbalSourceConfig;
+use OCA\OpenRegister\Service\ObjectSource\DbalWritePayload;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 use ReflectionMethod;
@@ -216,7 +217,7 @@ class DbalObjectSourceProviderPredicateGoldenTest extends TestCase {
 			return;
 		}
 
-		(new $statementClass($qb, $connection))->andEquals((new ReflectionMethod(DbalObjectSourceProvider::class, 'writeIdPairs'))->invoke(null, $columns, $id));
+		(new $statementClass($qb, $connection))->andEquals((new DbalWritePayload())->writeIdPairs(idColumns: $columns, id: $id));
 	}//end idPredicate()
 
 	/**

@@ -34,7 +34,6 @@ namespace OCA\OpenRegister\Service\ObjectSource;
 
 use Doctrine\DBAL\Connection;
 use Doctrine\DBAL\Exception as DbalException;
-use Doctrine\DBAL\Exception\DriverException;
 use Doctrine\DBAL\Platforms\PostgreSQLPlatform;
 use Doctrine\DBAL\Query\QueryBuilder;
 use InvalidArgumentException;
@@ -131,6 +130,13 @@ class DbalObjectSourceProvider implements WritableObjectSourceProvider {
 	private readonly DbalSourceConfig $sourceConfig;
 
 	/**
+	 * The checks and translations of a write: payload columns, id pairs and driver errors.
+	 *
+	 * @var DbalWritePayload
+	 */
+	private readonly DbalWritePayload $writePayload;
+
+	/**
 	 * The dependency breakers; null leaves the sources unguarded.
 	 *
 	 * @var DependencyBreakerInterface|null
@@ -157,6 +163,7 @@ class DbalObjectSourceProvider implements WritableObjectSourceProvider {
 		$guards           = ($guards ?? new DbalReadGuards());
 		$this->breakerKeys = new WeakMap();
 		$this->sourceConfig = new DbalSourceConfig();
+		$this->writePayload = new DbalWritePayload();
 		$this->aggregator  = new DbalAggregator(logger: $logger);
 		$this->readScope   = $guards->readScope;
 		$this->queryGuard  = $guards->queryGuard;
@@ -1081,12 +1088,12 @@ class DbalObjectSourceProvider implements WritableObjectSourceProvider {
 	private function insertObject(DbalObjectRef $ref, array $data): ObjectEntity {
 		$target = $this->openForWrite(ref: $ref);
 
-		$values = $this->writeValues(data: $data, columns: $target->columns);
+		$values = $this->writePayload->writeValues(data: $data, columns: $target->columns);
 
 		try {
 			$newId = $this->executeInsert(target: $target, values: $values);
 		} catch (DbalException $e) {
-			throw $this->translateWriteError(exception: $e);
+			throw $this->writePayload->translateWriteError(exception: $e);
 		}
 
 		$created = $this->rereadCreated(ref: $ref, newId: $newId);
@@ -1177,7 +1184,7 @@ class DbalObjectSourceProvider implements WritableObjectSourceProvider {
 	 * @throws DbalWriteException When the payload names a non-column property or nothing writable (400).
 	 */
 	private function updateValues(array $data, DbalTarget $target): array {
-		$values = $this->writeValues(data: $data, columns: $target->columns);
+		$values = $this->writePayload->writeValues(data: $data, columns: $target->columns);
 
 		// Primary-key columns are the row's identity — never updatable.
 		foreach ($this->sourceConfig->idColumns(config: $target->ref->config) as $idColumn) {
@@ -1213,7 +1220,7 @@ class DbalObjectSourceProvider implements WritableObjectSourceProvider {
 			$this->whereRowId(qb: $qb, target: $target);
 			return (int)$qb->executeStatement();
 		} catch (DbalException $e) {
-			throw $this->translateWriteError(exception: $e);
+			throw $this->writePayload->translateWriteError(exception: $e);
 		}
 	}//end executeUpdate()
 
@@ -1228,7 +1235,7 @@ class DbalObjectSourceProvider implements WritableObjectSourceProvider {
 	 * @throws DbalWriteException When the id does not match the composite key shape (400).
 	 */
 	private function whereRowId(QueryBuilder $qb, DbalTarget $target): void {
-		$pairs = self::writeIdPairs(idColumns: $this->sourceConfig->idColumns(config: $target->ref->config), id: (string)$target->ref->id);
+		$pairs = $this->writePayload->writeIdPairs(idColumns: $this->sourceConfig->idColumns(config: $target->ref->config), id: (string)$target->ref->id);
 		(new DbalStatement(qb: $qb, connection: $target->connection))->andEquals(pairs: $pairs);
 	}//end whereRowId()
 
@@ -1267,7 +1274,7 @@ class DbalObjectSourceProvider implements WritableObjectSourceProvider {
 			$this->whereRowId(qb: $qb, target: $target);
 			$affected = (int)$qb->executeStatement();
 		} catch (DbalException $e) {
-			throw $this->translateWriteError(exception: $e);
+			throw $this->writePayload->translateWriteError(exception: $e);
 		}
 
 		return ($affected > 0);
@@ -1396,74 +1403,6 @@ class DbalObjectSourceProvider implements WritableObjectSourceProvider {
 			$this->getId()
 		);
 	}//end readOnlyError()
-
-	/**
-	 * Restrict a write payload to introspected scalar columns.
-	 *
-	 * The synthetic `id` key and `@self` metadata are stripped; any remaining
-	 * property that is not an introspected column is rejected — never silently
-	 * dropped (consistent with validation strictness).
-	 *
-	 * @param array<string, mixed> $data The validated object data.
-	 * @param array<int, string> $columns The scalar column allowlist.
-	 *
-	 * @return array<string, mixed> The column => value map to write.
-	 *
-	 * @throws DbalWriteException When the payload names a non-column property (400).
-	 *
-	 * @spec openspec/specs/dbal-virtual-registers/spec.md
-	 */
-	private function writeValues(array $data, array $columns): array {
-		unset($data['id'], $data['@self']);
-
-		$values = [];
-		foreach ($data as $property => $value) {
-			$property = (string)$property;
-			self::assertColumn(property: $property, columns: $columns);
-			self::assertScalar(property: $property, value: $value);
-			$values[$property] = $value;
-		}
-
-		return $values;
-	}//end writeValues()
-
-	/**
-	 * Refuse a write property that is not an introspected column.
-	 *
-	 * @param string             $property The property.
-	 * @param array<int, string> $columns  The scalar column allowlist.
-	 *
-	 * @return void
-	 *
-	 * @throws DbalWriteException When the property is not a column (400).
-	 */
-	private static function assertColumn(string $property, array $columns): void {
-		if (in_array($property, $columns, true) === false) {
-			throw new DbalWriteException(
-				sprintf('Property "%s" is not a column of the external table.', $property),
-				400
-			);
-		}
-	}//end assertColumn()
-
-	/**
-	 * Refuse a write value that is neither null nor scalar.
-	 *
-	 * @param string $property The property.
-	 * @param mixed  $value    The value.
-	 *
-	 * @return void
-	 *
-	 * @throws DbalWriteException When the value is not scalar (400).
-	 */
-	private static function assertScalar(string $property, mixed $value): void {
-		if ($value !== null && is_scalar($value) === false) {
-			throw new DbalWriteException(
-				sprintf('Property "%s" must be a scalar value.', $property),
-				400
-			);
-		}
-	}//end assertScalar()
 
 	/**
 	 * Execute the INSERT and return the new object id (or null for no-PK tables).
@@ -1612,71 +1551,4 @@ class DbalObjectSourceProvider implements WritableObjectSourceProvider {
 
 		return $quoted;
 	}//end quoteColumns()
-
-	/**
-	 * The id pairs of a write, refusing a composite id whose part count differs from the key's.
-	 *
-	 * @param array<int, string> $idColumns The id column(s) (single or composite).
-	 * @param string             $id        The object id (composite ids are separator-joined).
-	 *
-	 * @return array<int, array{0: string, 1: string}> The pairs, in column order.
-	 *
-	 * @throws DbalWriteException When a composite id does not match the key's shape.
-	 *
-	 * @spec openspec/specs/dbal-virtual-registers/spec.md
-	 */
-	private static function writeIdPairs(array $idColumns, string $id): array {
-		$parts = explode(DatabaseIntrospectionService::COMPOSITE_ID_SEPARATOR, $id);
-		if (count($idColumns) !== 1 && count($parts) !== count($idColumns)) {
-			throw new DbalWriteException('The object id does not match the table\'s composite key shape.', 400);
-		}
-
-		return (new DbalSourceConfig())->idPairs(idColumns: $idColumns, id: $id);
-	}//end writeIdPairs()
-
-	/**
-	 * Translate a DBAL write error into a sanitized, status-carrying exception.
-	 *
-	 * @param DbalException $exception The driver exception.
-	 *
-	 * @return DbalWriteException The sanitized exception (never contains SQL or secrets).
-	 *
-	 * @spec openspec/specs/dbal-virtual-registers/spec.md
-	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess) DbalWriteException is built through its named constructor.
-	 */
-	private function translateWriteError(DbalException $exception): DbalWriteException {
-		// Doctrine's typed constraint exceptions are platform-independent
-		// (SQLite reports the generic SQLSTATE 23000 for every constraint
-		// class); prefer them over raw SQLSTATE inspection. The generic
-		// constraint class comes last: the others extend it.
-		foreach (self::constraintErrors() as [$class, $message, $status]) {
-			if ($exception instanceof $class === true) {
-				return new DbalWriteException($message, $status, $exception);
-			}
-		}
-
-		$sqlState = '';
-		if ($exception instanceof DriverException === true) {
-			$sqlState = (string)($exception->getSQLState() ?? '');
-		}
-
-		return DbalWriteException::fromSqlState(sqlState: $sqlState, previous: $exception);
-	}//end translateWriteError()
-
-	/**
-	 * Typed constraint errors and the sanitized message and status each maps to.
-	 *
-	 * Checked in order: the generic constraint class is last because the others extend it.
-	 *
-	 * @return array<int, array{0: class-string, 1: string, 2: int}>
-	 */
-	private static function constraintErrors(): array {
-		return [
-			[\Doctrine\DBAL\Exception\UniqueConstraintViolationException::class, 'A unique constraint on the external table was violated.', 409],
-			[\Doctrine\DBAL\Exception\ForeignKeyConstraintViolationException::class, 'A foreign-key constraint on the external table was violated.', 409],
-			[\Doctrine\DBAL\Exception\NotNullConstraintViolationException::class, 'A required (not-null) column on the external table was not provided.', 422],
-			[\Doctrine\DBAL\Exception\ConstraintViolationException::class, 'A constraint on the external table was violated.', 422],
-		];
-	}//end constraintErrors()
 }//end class
