@@ -91,13 +91,27 @@ class ReportTemplateGenerator {
 	 */
 	public function generate(array $template, ReportPeriod $period, string $format): array {
 		$sections = $this->sections(template: $template);
-		$resolved = [];
-		foreach ($sections as $section) {
-			$resolved[] = $this->resolvedSection(template: $template, section: $section, period: $period);
+		$byPosition = [];
+		$keys       = [];
+		foreach (ReportSectionWithin::computingOrder(sections: $sections) as $position) {
+			$section = $sections[$position];
+			$current = $this->resolvedSection(template: $template, section: $section, period: $period);
+			if (is_string($section['within'] ?? null) === true) {
+				$current['data'] = ReportSectionWithin::limited(data: $current['data'], keys: ($keys[$section['within']] ?? []));
+			}
+
+			if (is_string($section['key'] ?? null) === true) {
+				$keys[$section['key']] = ReportSectionWithin::keysOf(data: $current['data']);
+			}
+
+			$byPosition[$position] = [$current];
 			if (($section['compareWithPreviousYear'] ?? false) === true) {
-				$resolved[] = $this->resolvedSection(template: $template, section: $section, period: $period->previousYear());
+				$byPosition[$position][] = $this->resolvedSection(template: $template, section: $section, period: $period->previousYear());
 			}
 		}
+
+		ksort($byPosition);
+		$resolved = array_merge(...array_values($byPosition));
 
 		$content = new ReportContent(
 			dashboard: $this->reportPayload(template: $template, period: $period, widgets: array_column($resolved, 'widget')),
