@@ -4427,7 +4427,7 @@ Db/FlowTriggerMapperInterface.php,,Db,,,,,Processes
 Db/FlowVersionMapperInterface.php,,Db,,,,,Processes
 Db/FormLinkMapperInterface.php,,Db,,,,,Integrations
 Db/FreezeTerms.php,,Db,,,,,Kernel
-Db/GdprEntityMapperInterface.php,,Db,,,,,Compliance
+Db/GdprEntityMapperInterface.php,,Db,,,,,Kernel
 Db/HandoffQueueEntryMapperInterface.php,,Db,,,,,Integrations
 Db/ImportPreviewFinderInterface.php,,Db,,,,,Configuration
 Db/ImportPreviewMapperInterface.php,,Db,,,,,Configuration
