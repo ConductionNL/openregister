@@ -22,6 +22,7 @@ namespace OCA\OpenRegister\Tests\Unit\Search\Service\Reporting;
 use InvalidArgumentException;
 use OCA\OpenRegister\Search\Service\Reporting\ReportPeriod;
 use OCA\OpenRegister\Search\Service\Reporting\ReportSeriesForecast;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -118,9 +119,8 @@ final class ReportSeriesForecastTest extends TestCase {
 	 * @param string               $message A part of the refusal.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider malformedSections
 	 */
+	#[DataProvider('malformedSections')]
 	public function testAMalformedForecastIsRefused(array $section, string $message): void {
 		$this->expectException(InvalidArgumentException::class);
 		$this->expectExceptionMessage($message);
