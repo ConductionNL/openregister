@@ -167,3 +167,5 @@ pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=absent so
 - 2026-12-26T04:15:48Z ag-3 run-end 40m reason:other: about 40 of 45 minutes used, review queue empty at the end stories:ConductionNL/openregister#16954,ConductionNL/keepiq#2459,ConductionNL/integriq#5196,ConductionNL/opencatalogi#3896,ConductionNL/filinq#3085,ConductionNL/stackiq#3028,ConductionNL/dossiq#10374,ConductionNL/learniq#3615,ConductionNL/pipelinq#5617,ConductionNL/decidiq#3243,ConductionNL/portaliq#5143
 2026-12-26T04:21:41Z ag-1 start
 pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=absent source=default type=? graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-PAT
+2026-12-26T04:24:07Z ag-1 end ConductionNL/stackiq#3087 PR #3093 probe reads newest checks first; story open for live check
+- 2026-12-26T04:24:07Z ag-1 run-end 20m reason:other: queue had only unfinished claims by other workers and one story needing a live instance; one small PR opened stories:ConductionNL/stackiq#3087
