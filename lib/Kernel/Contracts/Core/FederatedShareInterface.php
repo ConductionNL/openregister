@@ -41,6 +41,7 @@ use JsonSerializable;
  * @method string|null getOwner()
  * @method string|null getStatus()
  * @method DateTime|null getExpiresAt()
+ * @method array|null getFields()
  *
  * @spec openspec/specs/federation-scope-enforcement/spec.md#requirement-a-share-never-grants-more-than-its-creator-holds-req-fse-005
  */
