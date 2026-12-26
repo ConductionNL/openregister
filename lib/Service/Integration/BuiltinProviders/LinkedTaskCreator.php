@@ -15,7 +15,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/pluggable-integration-registry/tasks.md#task-14
+ * @spec openspec/specs/integration-registry/spec.md
  */
 
 declare(strict_types=1);
@@ -40,7 +40,7 @@ use RuntimeException;
  * @license  EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
  * @link     https://conduction.nl
  *
- * @spec openspec/changes/pluggable-integration-registry/tasks.md#task-14
+ * @spec openspec/specs/integration-registry/spec.md
  */
 final class LinkedTaskCreator {
 
@@ -64,7 +64,7 @@ final class LinkedTaskCreator {
 	 *
 	 * @throws RuntimeException When the task service answers nothing.
 	 *
-	 * @spec openspec/changes/pluggable-integration-registry/tasks.md#task-14
+	 * @spec openspec/specs/integration-registry/spec.md
 	 */
 	public function create(ObjectRef $ref, array $payload): array {
 		// The schema is looked up inside the register first: a slug two apps
