@@ -231,3 +231,6 @@
 2026-12-25T23:29:04Z ag-2 start pat-check ag-2 as=algorithm-conduction expected=none pat=absent source=default type=? graphql=blocked write=WRITE expires=2026-12-26 verdict=MISMATCH
 - 2026-12-25T23:33:32Z ag-2 end ConductionNL/portaliq#5229 PR #5247 account heading matches PtAccount
 - 2026-12-25T23:33:32Z ag-2 run-end 33m reason:other: story partly done, remaining parts wait on a roles decision and a signed-in stack stories:ConductionNL/portaliq#5229
+2026-12-26T00:27:48Z ag-2 start pat-check ag-2 as=algorithm-conduction expected=none pat=absent source=default type=? graphql=blocked write=WRITE expires=2026-12-26 verdict=MISMATCH
+2026-12-26T00:35:34Z ag-2 end ConductionNL/openregister#17236 approved; ConductionNL/openregister#17153 fixed and handed back (docs claimed unmerged features)
+- 2026-12-26T00:35:34Z ag-2 run-end 10m reason:other: remaining stories need a live Nextcloud stack and an app not in this sandbox; stopped early stories:openregister#17236,openregister#17153

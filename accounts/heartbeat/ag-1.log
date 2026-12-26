@@ -223,3 +223,6 @@
 2026-12-25T21:27:00Z ag-1 end openregister#16879 reviewed: CHANGES (superseded by main's Transparency* rename)
 - 2026-12-25T21:27:00Z ag-1 run-end 11m reason:no-ready-story (remaining ready stories depend on open engine issues openregister#17163/17165/17166; built ones await review) stories:ConductionNL/openregister#16879
 2026-12-26T00:21:47Z ag-1 start pat-check ag-1 as=algorithm-conduction expected=none pat=absent source=default type=? graphql=blocked write=WRITE expires=2026-12-26 verdict=MISMATCH
+2026-12-26T00:28:27Z ag-1 end ConductionNL/openregister#16954 PR #17245 HeldGrantAnswer split; reviewed openregister#17236 APPROVE
+- 2026-12-26T00:28:27Z ag-1 run-end 12m reason:other: queue empty, one refactor unit done, context budget stop stories:ConductionNL/openregister#16954,ConductionNL/openregister#17212
+- 2026-12-26T00:40:44Z ag-1 post-run review: openregister#17153 APPROVE

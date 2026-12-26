@@ -5,7 +5,8 @@
 
 A `status:ready` story whose `## Depends on` section names an issue that is still open becomes `status:blocked`, with
 one short comment naming what it waits on. A `status:blocked` story whose dependencies are all closed becomes
-`status:ready` again. Stories blocked for another reason (no `Depends on` section) are left alone. REST only.
+`status:ready` again. A ready story that an open pull request links to becomes `status:in-review`, and back to ready
+when no pull request links it any more. Stories blocked for another reason (no `Depends on` section) are left alone. REST only.
 """
 import json
 import os
@@ -96,7 +97,22 @@ def main():
         if d and not any(is_open(r, n) for r, n in d):
             relabel(i, "status:ready", "status:blocked", "Everything it waited on is done, so it is ready again.")
             unblocked += 1
-    print(f"stories-deps: blocked {blocked}, ready again {unblocked}")
+    # A ready story that a pull request already closes is being worked on: offering it again made workers build it twice
+    # or give up ("already built", "already has a PR"). It becomes status:in-review until the PR merges or closes.
+    inreview = 0
+    for i in search(f"org:{ORG} is:issue is:open label:story label:status:ready linked:pr"):
+        repo = "/".join(i["repository_url"].rsplit("/", 2)[-2:])
+        if not DRY:
+            try:
+                gh(f"repos/{repo}/labels", "-X", "POST", data={"name": "status:in-review", "color": "fbca04",
+                                                                 "description": "A pull request for this story is open"})
+            except RuntimeError:
+                pass
+        relabel(i, "status:in-review", "status:ready")
+        inreview += 1
+    for i in search(f"org:{ORG} is:issue is:open label:story label:status:in-review -linked:pr"):
+        relabel(i, "status:ready", "status:in-review", "Its pull request was closed without closing the story, so it is ready again.")
+    print(f"stories-deps: blocked {blocked}, ready again {unblocked}, in review {inreview}")
 
 
 if __name__ == "__main__":
