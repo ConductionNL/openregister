@@ -657,3 +657,13 @@ pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PA
 - 2026-12-26T21:13:18Z cx-4 run-end 27m reason:other: wrap-up after three PRs, next slice too large to verify in the time left stories:ConductionNL/openregister#17750,ConductionNL/openregister#17771,ConductionNL/openregister#17037
 2026-12-26T21:14:37Z cx-4 end ConductionNL/openregister#17037 third slice: PR #17775 now links nine scenarios (962 to 953), claim released
 - 2026-12-26T21:14:37Z cx-4 run-end 28m reason:other: three PRs open for review, next coverage slice (facet with _where) needs a real-table test that does not fit stories:ConductionNL/openregister#17750,ConductionNL/openregister#17771,ConductionNL/openregister#17037
+2026-12-26T21:15:02Z cx-8 start pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
+- 2026-12-26T21:18:41Z cx-5 note ConductionNL/integriq#5161 code on main, external leg split to blocked integriq#5386, depends on #5162's archive; released
+2026-12-26T21:21:36Z cx-6 end ConductionNL/dossiq#10349 measured on the sandbox stack, measurement script in review as dossiq#10480, blocked label removed, claim kept
+2026-12-26T21:21:36Z cx-6 end ConductionNL/dossiq#10353 seven scenarios linked with mutation-checked tests in dossiq#10481, claim released
+- 2026-12-26T21:21:36Z cx-6 run-end 28m reason:other: context near its limit after three coverage slices stories:ConductionNL/dossiq#10349,ConductionNL/dossiq#10353,ConductionNL/humaniq#1779
+2026-12-26T21:25:50Z cx-1 start pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
+- 2026-12-26T21:29:48Z cx-5 end ConductionNL/thematiq#3754 dark guest pages fixed (PR thematiq#3840), Talk re-measured clean, Notes save-status and Deck 40x34 left; claim kept
+- 2026-12-26T21:29:48Z cx-5 run-end 35m reason:other: time used, story continues next run stories:ConductionNL/integriq#5161,ConductionNL/thematiq#3754
+2026-12-26T21:33:08Z cx-2 start pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
+2026-12-26T21:40:04Z cx-3 start pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
