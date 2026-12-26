@@ -281,3 +281,5 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 2026-12-26T10:49:48Z bb-2 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
 2026-12-26T10:59:08Z bb-2 end ConductionNL/filinq#3175 PR #3179 opened (src/tests anchors); shillinq#4334 held, openregister#17468 drafted
 - 2026-12-26T10:59:08Z bb-2 run-end 40m reason:other: review queue held only conflicts/own-login PRs and most ready stories were already built or claimed stories:ConductionNL/filinq#3175,ConductionNL/openregister#17276
+2026-12-26T10:56:40Z bb-3 start
+pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
