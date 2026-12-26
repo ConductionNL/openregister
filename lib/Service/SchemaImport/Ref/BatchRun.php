@@ -47,12 +47,12 @@ final class BatchRun {
 	/**
 	 * Documents still to resolve: document (null until fetched), depth, url, slug.
 	 *
-	 * @var array<int, array{document: RefDocument|null, depth: int, url: string, slug: string}>
+	 * @var array<int, array{document: RefDocument|null, depth: int, url: string, slug: string, title?: string}>
 	 */
 	public array $queue = [];
 
 	/**
-	 * The schemas of the batch: url, slug, depth, properties, references.
+	 * The schemas of the batch: url, slug, depth, title, required (the document's own list), properties, references.
 	 *
 	 * @var array<int, array<string, mixed>>
 	 */
@@ -64,6 +64,13 @@ final class BatchRun {
 	 * @var array<int, array<string, mixed>>
 	 */
 	public array $warnings = [];
+
+	/**
+	 * The root's own reference properties, decided in the batch: property name to definition.
+	 *
+	 * @var array<string, array<string, mixed>>
+	 */
+	public array $root = [];
 
 	/**
 	 * Constructor.
@@ -78,7 +85,7 @@ final class BatchRun {
 	/**
 	 * Put a document in the batch under a slug, unless its URL is already there.
 	 *
-	 * @param array{document: RefDocument|null, depth: int, url: string, slug: string} $item The document.
+	 * @param array{document: RefDocument|null, depth: int, url: string, slug: string, title?: string} $item The document.
 	 *
 	 * @return string The slug the URL is imported as.
 	 *
@@ -96,7 +103,7 @@ final class BatchRun {
 	/**
 	 * Record a resolved document of the batch and its warnings.
 	 *
-	 * @param array{document: RefDocument|null, depth: int, url: string, slug: string} $item       The document.
+	 * @param array{document: RefDocument|null, depth: int, url: string, slug: string, title?: string} $item       The document.
 	 * @param RefResolution                                                             $resolution Its decided properties, references and warnings.
 	 *
 	 * @return void
@@ -104,7 +111,8 @@ final class BatchRun {
 	 * @spec openspec/changes/schema-import-external-sources/specs/schema-import/spec.md#REQ-SIE-003
 	 */
 	public function record(array $item, RefResolution $resolution): void {
-		$schema = ['url' => $item['url'], 'slug' => $item['slug'], 'depth' => $item['depth']];
+		$schema  = ['url' => $item['url'], 'slug' => $item['slug'], 'depth' => $item['depth']];
+		$schema += ['title' => (string) ($item['title'] ?? ''), 'required' => (array) ($item['required'] ?? [])];
 		$this->schemas[] = $schema + ['properties' => $resolution->properties, 'references' => $resolution->references];
 		foreach ($resolution->warnings as $warning) {
 			$this->warnings[] = ['url' => $item['url']] + $warning;

@@ -47,6 +47,35 @@ class ReferenceBatch {
 	}//end __construct()
 
 	/**
+	 * Plan the documents an already imported root refers to.
+	 *
+	 * The root itself was read by its importer, so it is not fetched again: its references are
+	 * decided here (plan first, then the suggestion), an imported one enters the batch at depth 1,
+	 * and a reference back to the root binds to the root's slug.
+	 *
+	 * @param array<int, array<string, mixed>> $references The root's references, each with a resolvedUrl.
+	 * @param array{url: string, slug: string}  $root       The root's resolved URL and slug.
+	 * @param BatchRequest                      $request    Context and plan.
+	 *
+	 * @return BatchRun The run: the root's reference properties in `root`, the referenced schemas in `schemas`.
+	 *
+	 * @spec openspec/changes/schema-import-external-sources/specs/schema-import/spec.md#REQ-SIE-003
+	 */
+	public function around(array $references, array $root, BatchRequest $request): BatchRun {
+		$run = new BatchRun(request: $request);
+		$run->visited[$root['url']] = $root['slug'];
+		foreach ($references as $reference) {
+			$run->root[(string) $reference['property']] = $this->decide(reference: $reference + ['depth' => 0], run: $run);
+		}
+
+		while ($run->queue !== []) {
+			$this->resolveItem(item: array_shift($run->queue), run: $run);
+		}
+
+		return $run;
+	}//end around()
+
+	/**
 	 * Plan the batch for a root document.
 	 *
 	 * @param RefDocument  $root    The root document.
@@ -72,7 +101,7 @@ class ReferenceBatch {
 	/**
 	 * Resolve one document of the batch and record it.
 	 *
-	 * @param array{document: RefDocument|null, depth: int, url: string, slug: string} $item The document.
+	 * @param array{document: RefDocument|null, depth: int, url: string, slug: string, title?: string} $item The document.
 	 * @param BatchRun                                                                $run  The run.
 	 *
 	 * @return void
@@ -80,6 +109,7 @@ class ReferenceBatch {
 	private function resolveItem(array $item, BatchRun $run): void {
 		$document   = $item['document'] ?? $this->source->document(provider: $run->request->context->provider, url: $item['url']);
 		$resolution = $this->resolver->resolve(document: $document, context: $run->request->context);
+		$item['required'] = array_values(array_map('strval', (array) ($document->document['required'] ?? [])));
 		if ($item['depth'] === 0) {
 			$run->request->plan->assertDecided(references: $resolution->references);
 		}
@@ -129,7 +159,8 @@ class ReferenceBatch {
 		}
 
 		$slug = $this->slug(title: (string) $reference['title'], run: $run);
-		$slug = $run->enqueue(item: ['document' => null, 'depth' => $reference['depth'] + 1, 'url' => $url, 'slug' => $slug]);
+		$item = ['document' => null, 'depth' => $reference['depth'] + 1, 'url' => $url, 'slug' => $slug, 'title' => (string) $reference['title']];
+		$slug = $run->enqueue(item: $item);
 		return $run->request->plan->relation(reference: $reference, slug: $slug);
 	}//end imported()
 

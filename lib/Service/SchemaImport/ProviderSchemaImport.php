@@ -42,12 +42,14 @@ class ProviderSchemaImport {
 	/**
 	 * Constructor.
 	 *
-	 * @param ProviderPreview      $preview The guarded draft of the reference (the preview route reads it too).
-	 * @param ImportedSchemaWriter $writer  The schema create path and slug lookup.
+	 * @param ProviderPreview      $preview    The guarded draft of the reference (the preview route reads it too).
+	 * @param ImportedSchemaWriter $writer     The schema create path and slug lookup.
+	 * @param ReferencedSchemas    $referenced The batch of the root's references.
 	 */
 	public function __construct(
 		private readonly ProviderPreview $preview,
 		private readonly ImportedSchemaWriter $writer,
+		private readonly ReferencedSchemas $referenced,
 	) {
 	}//end __construct()
 
@@ -79,40 +81,77 @@ class ProviderSchemaImport {
 		$draft = $this->preview->draft(source: $request->source, options: $request->options);
 		$plan  = new ReferencePlan(plan: $request->options->referencePlan);
 		$plan->assertDecided(references: $draft['references']);
-		$this->assertSlugFree(slug: (string) $draft['slug']);
+		$root   = ['url' => (string) ($draft['upstream']['url'] ?? ''), 'slug' => (string) $draft['slug']];
+		$placed = $this->referenced->plan(provider: $request->source->provider, references: $draft['references'], plan: $plan, root: $root);
+		$this->assertSlugFree(slug: $root['slug']);
+		foreach ($placed['schemas'] as $schema) {
+			$this->assertSlugFree(slug: (string) $schema['slug']);
+		}
 
-		$placed = (new ReferencePlacement())->place(references: $draft['references'], plan: $plan);
 		$draft['properties'] = array_merge($draft['properties'], $placed['properties']);
 		$draft['skipped']    = $placed['skipped'];
 		$draft['importedBy'] = $userId;
 
-		return $this->persist(draft: $draft, request: $request);
+		return $this->persist(draft: $draft, referenced: $placed['schemas'], request: $request);
 	}//end import()
 
 	/**
-	 * Create the schema and answer the batch result; a refused schema is listed as dropped.
+	 * Create the referenced schemas, deepest first, then the root, and answer the batch result;
+	 * a refused schema is listed as dropped and the others are still created.
 	 *
-	 * @param array<string, mixed>  $draft   The guarded draft with the placed relations, skipped references and importedBy.
-	 * @param ProviderImportRequest $request The provider reference and the options.
+	 * @param array<string, mixed>             $draft      The guarded draft with the placed relations, skipped references and importedBy.
+	 * @param array<int, array<string, mixed>> $referenced The referenced schemas of the batch, guarded, deepest first.
+	 * @param ProviderImportRequest            $request    The provider reference and the options.
 	 *
 	 * @return ImportBatchResult The result of this batch.
 	 */
-	private function persist(array $draft, ProviderImportRequest $request): ImportBatchResult {
-		$reference = $request->source->reference;
-		$requested = (1 + count($draft['skipped']));
-		try {
-			$created = $this->writer->write(schema: $this->schemaArray(draft: $draft, request: $request), registerId: $request->options->targetRegister);
-		} catch (\Exception $e) {
-			$dropped = [['reference' => $reference, 'reason' => $e->getMessage()]];
-			return new ImportBatchResult(record: ['requested' => $requested, 'skipped' => $draft['skipped'], 'dropped' => $dropped]);
+	private function persist(array $draft, array $referenced, ProviderImportRequest $request): ImportBatchResult {
+		$result = ['requested' => (1 + count($referenced) + count($draft['skipped'])), 'created' => [], 'skipped' => $draft['skipped'], 'dropped' => []];
+		$writes = [];
+		foreach ($referenced as $schema) {
+			$writes[] = ['reference' => (string) $schema['url'], 'schema' => $this->referencedArray(schema: $schema, draft: $draft, request: $request)];
 		}
 
-		return new ImportBatchResult(record: [
-			'requested' => $requested,
-			'created' => [['reference' => $reference] + $created],
-			'skipped' => $draft['skipped'],
-		]);
+		$writes[] = ['reference' => $request->source->reference, 'schema' => $this->schemaArray(draft: $draft, request: $request)];
+		foreach ($writes as $write) {
+			try {
+				$created = $this->writer->write(schema: $write['schema'], registerId: $request->options->targetRegister);
+			} catch (\Exception $e) {
+				$result['dropped'][] = ['reference' => $write['reference'], 'reason' => $e->getMessage()];
+				continue;
+			}
+
+			$result['created'][] = ['reference' => $write['reference']] + $created;
+		}
+
+		return new ImportBatchResult(record: $result);
 	}//end persist()
+
+	/**
+	 * The schema array of a referenced schema: its guarded properties and its own provenance block.
+	 *
+	 * @param array<string, mixed>  $schema  The referenced schema: url, slug, title, properties, required.
+	 * @param array<string, mixed>  $draft   The root's draft, for the upstream version and importedBy.
+	 * @param ProviderImportRequest $request The provider reference and the options.
+	 *
+	 * @return array<string, mixed> title, slug, properties, required, configuration and source.
+	 */
+	private function referencedArray(array $schema, array $draft, ProviderImportRequest $request): array {
+		$upstream = ['url' => (string) $schema['url']] + array_diff_key((array) $draft['upstream'], array_flip(['url', 'iri', 'etag']));
+		$facts    = [
+			'reference' => (string) $schema['url'],
+			'upstream' => $upstream,
+			'importedAt' => (new DateTimeImmutable())->format(DATE_ATOM),
+			'importedBy' => $draft['importedBy'],
+			'baseline' => $schema['properties'],
+		];
+		$provenance   = new ProvenanceBlock();
+		$importSource = $provenance->build(provider: $request->source->provider, facts: $facts);
+		$created      = array_intersect_key($schema, array_flip(['title', 'slug', 'properties', 'required']));
+		$created['configuration'] = ['importSource' => $importSource];
+
+		return $created + array_filter(['source' => $provenance->sourceUrl(importSource: $importSource)]);
+	}//end referencedArray()
 
 	/**
 	 * Refuse a slug that an existing schema holds.
