@@ -33,7 +33,6 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Object;
 
-use DateTime;
 use InvalidArgumentException;
 use OCA\OpenRegister\Contract\ObjectEntityInterface;
 use OCA\OpenRegister\Db\DraftVersion;
@@ -123,9 +122,7 @@ class DraftService implements DraftPreviewInterface {
 	public function update(DraftVersion $draft, DraftAccess $access, array $changes): DraftVersion {
 		$this->assertMayAccess(draft: $draft, access: $access);
 
-		$merged = array_replace(($draft->getDelta() ?? []), $changes);
-		$draft->setDelta((new DraftLiveData(object: $access->object))->delta(changes: $merged));
-		$draft->setUpdated(new DateTime());
+		(new DraftLiveData(object: $access->object))->revise(draft: $draft, changes: $changes);
 
 		return $this->drafts->update(entity: $draft);
 	}//end update()

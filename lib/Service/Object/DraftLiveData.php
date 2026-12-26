@@ -129,6 +129,24 @@ final class DraftLiveData {
 	}//end merged()
 
 	/**
+	 * Apply further changes to a draft and stamp it as updated now.
+	 *
+	 * A field changed back to its live value leaves the delta.
+	 *
+	 * @param DraftVersion         $draft   The draft.
+	 * @param array<string, mixed> $changes The changed fields.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/content-versioning/spec.md#requirement-objects-must-support-a-draftpublished-lifecycle
+	 */
+	public function revise(DraftVersion $draft, array $changes): void
+	{
+		$draft->setDelta($this->delta(changes: array_replace(($draft->getDelta() ?? []), $changes)));
+		$draft->setUpdated(new DateTime());
+	}//end revise()
+
+	/**
 	 * A scalar id as a string, or null.
 	 *
 	 * @param mixed $value The value.

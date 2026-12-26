@@ -33,6 +33,7 @@ use OCA\OpenRegister\Tests\Unit\Service\Object\Support\SaveObjectArgs;
  * Pins which definitions create nothing, and the save, inverse link and tracking of a created object.
  *
  * @covers \OCA\OpenRegister\Service\Object\CascadingHandler
+ * @covers \OCA\OpenRegister\Service\Object\CascadeCreator
  * @uses   \OCA\OpenRegister\Service\Object\CascadeTarget
  * @uses   \OCA\OpenRegister\Db\ObjectEntity
  * @uses   \OCA\OpenRegister\Db\Schema
