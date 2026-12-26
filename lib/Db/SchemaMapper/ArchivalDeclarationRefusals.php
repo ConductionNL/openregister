@@ -195,12 +195,7 @@ final class ArchivalDeclarationRefusals {
 
 		$annotation = new SchemaAnnotation(schema: $schema, key: 'x-openregister-archival');
 		if ($inArchival === true && $inArchive === true) {
-			$annotation->faults()->refuseWith(
-				messages: [
-					'The anonymisation profile is declared in both x-openregister-archival.anonymisation and '
-					.'archive.anonymisation; declare it in one place only.',
-				]
-			);
+			$this->refuseDoubleProfile(annotation: $annotation);
 		}
 
 		if ($inArchival === false && $inArchive === false) {
@@ -214,6 +209,24 @@ final class ArchivalDeclarationRefusals {
 
 		$this->refusePlan(annotation: $annotation, schema: $schema, block: $block);
 	}//end checkAnonymisationProfile()
+
+	/**
+	 * Refuse a profile that is declared in both places.
+	 *
+	 * @param SchemaAnnotation $annotation The annotation the fault is reported on.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/retention-management/spec.md
+	 */
+	private function refuseDoubleProfile(SchemaAnnotation $annotation): void {
+		$annotation->faults()->refuseWith(
+			messages: [
+				'The anonymisation profile is declared in both x-openregister-archival.anonymisation and '
+				.'archive.anonymisation; declare it in one place only.',
+			]
+		);
+	}//end refuseDoubleProfile()
 
 	/**
 	 * Refuse the faults the anonymisation planner finds in a declared profile.

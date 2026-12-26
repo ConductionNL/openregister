@@ -144,6 +144,21 @@ final class ConfigurationCheck implements SchemaConfigurationCheckInterface {
 			return;
 		}
 
+		$this->settleValidated(schema: $schema, unchecked: $unchecked);
+	}//end settleConfiguration()
+
+	/**
+	 * Validate the unchecked configuration and hand the outcome to the schema.
+	 *
+	 * @param Schema               $schema    The schema about to be written.
+	 * @param array<string, mixed> $unchecked The schema's unchecked configuration, its previous value and its check mode.
+	 *
+	 * @throws ObjectSourceQueryRefusedException When the object source's query is not a single read.
+	 * @throws Exception When a directly set configuration is refused.
+	 *
+	 * @return void
+	 */
+	private function settleValidated(Schema $schema, array $unchecked): void {
 		$validator = new ConfigurationValidator(properties: $schema->getProperties(), calendarDates: $this->calendarDates);
 		try {
 			$validated = $validator->validate(configuration: $unchecked['configuration']);
@@ -161,7 +176,7 @@ final class ConfigurationCheck implements SchemaConfigurationCheckInterface {
 		}
 
 		$schema->acceptCheckedConfiguration(configuration: self::nullWhenEmpty(validated: $validated), droppedKeys: $validator->droppedKeys());
-	}//end settleConfiguration()
+	}//end settleValidated()
 
 	/**
 	 * A validated configuration, null when nothing in it was kept.
