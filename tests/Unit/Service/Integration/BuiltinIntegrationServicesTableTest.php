@@ -33,6 +33,15 @@ class BuiltinIntegrationServicesTableTest extends TestCase {
 		$this->assertSame('70f4beaf148e3588d0a0c12763a5f5b53d25273b1671a6af05b779dfa9d87a2c', hash('sha256', $encoded));
 	}
 
+	public function testTasksProviderLooksObjectsUpThroughTheKernelPort(): void {
+		$services = BuiltinIntegrationServices::FACTORIES[\OCA\OpenRegister\Service\Integration\BuiltinProviders\TasksProvider::class]['services'];
+		$this->assertSame(\OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface::class, $services[1]['objectService']);
+		$this->assertSame(
+			\OCA\OpenRegister\Service\ObjectService::class,
+			\OCA\OpenRegister\Service\CoreServiceBindings::BINDINGS[\OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface::class]
+		);
+	}
+
 	public function testConnectorProvidersShareOneRoutingBundle(): void {
 		$factories = BuiltinIntegrationServices::FACTORIES;
 		$routing   = $factories[\OCA\OpenRegister\Service\Integration\Providers\KvkProvider::class]['routing'];
