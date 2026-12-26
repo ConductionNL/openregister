@@ -1661,11 +1661,7 @@ class MagicSearchHandler {
 		$registerId = $this->facetRegisterId(query: $query, table: $table);
 		$qb         = $this->buildFilteredQuery(query: $query, table: $table);
 		$expression = $this->access->relatedRows->joinReferenceForFacet(
-			target: new RelatedRowFilterTarget(
-				qb: $qb,
-				register: self::registerWithId(registerId: $registerId),
-				organisationScopeFor: $this->relatedOrganisationScopes(query: $query)
-			),
+			target: $this->facetTarget(qb: $qb, query: $query, registerId: $registerId),
 			reference: new ReferencedField(schema: $table->schema, property: $property, field: $field)
 		);
 		if ($expression === null) {
@@ -1674,6 +1670,23 @@ class MagicSearchHandler {
 
 		return self::countedPerValue(qb: $qb, expression: $expression);
 	}//end referenceFacetQuery()
+
+	/**
+	 * The related-row target a reference facet joins through.
+	 *
+	 * @param IQueryBuilder $qb         The filtered query.
+	 * @param array         $query      The search query.
+	 * @param int           $registerId The register the facet reads.
+	 *
+	 * @return RelatedRowFilterTarget The target.
+	 */
+	private function facetTarget(IQueryBuilder $qb, array $query, int $registerId): RelatedRowFilterTarget {
+		return new RelatedRowFilterTarget(
+			qb: $qb,
+			register: self::registerWithId(registerId: $registerId),
+			organisationScopeFor: $this->relatedOrganisationScopes(query: $query)
+		);
+	}//end facetTarget()
 
 	/**
 	 * The register a facet through a reference looks the referenced schema up in.
@@ -1771,7 +1784,20 @@ class MagicSearchHandler {
 			return ['mode' => MagicOrganizationHandler::SCOPE_ALL, 'uuids' => []];
 		}
 
-		$scope = $this->access->organizationHandler->resolveOrganizationScope(
+		return $this->resolvedRelatedScope(related: $related, posture: $posture);
+	}//end organisationScopeForRelated()
+
+	/**
+	 * The organisation scope of a related schema, with organisationless rows admitted when the posture allows.
+	 *
+	 * @param MagicReadTable $related The related table.
+	 * @param ReadPosture    $posture The read posture of the related read.
+	 *
+	 * @return array The scope, with its mode and uuids.
+	 */
+	private function resolvedRelatedScope(MagicReadTable $related, ReadPosture $posture): array {
+		$schema = $related->schema;
+		$scope  = $this->access->organizationHandler->resolveOrganizationScope(
 			adminBypassEnabled: $this->access->organizationHandler->isAdminOverrideEnabled(),
 			registerId: $related->registerId,
 			schemaId: $schema->getId()
@@ -1781,7 +1807,7 @@ class MagicSearchHandler {
 		}
 
 		return $scope;
-	}//end organisationScopeForRelated()
+	}//end resolvedRelatedScope()
 
 	/**
 	 * The read posture a query asks for on a related schema: `_rbac`, and `_multitenancy` resolved for that schema.
@@ -2498,11 +2524,8 @@ class MagicSearchHandler {
 		}
 
 		// Without RBAC no rule can waive the boundary: apply multitenancy as normal.
-		if ($posture->rbac === false) {
-			return true;
-		}
-
-		return $this->rbacKeepsOrganisationBoundary(schema: $schema, multitenancyExplicit: $posture->multitenancyExplicit);
+		return $posture->rbac === false
+			|| $this->rbacKeepsOrganisationBoundary(schema: $schema, multitenancyExplicit: $posture->multitenancyExplicit);
 	}//end multitenancyApplies()
 
 	/**
@@ -2720,19 +2743,18 @@ class MagicSearchHandler {
 	private function buildRbacConditionSql(Schema $schema, ?string $tableName = null): ?string {
 		$rbacResult = $this->access->rbacHandler->buildRbacConditionsSql(call: (new RbacAccessCall(schema: $schema))->onTable(tableName: $tableName));
 
-		if ($rbacResult['bypass'] === false) {
-			// User doesn't have unconditional access.
-			if (empty($rbacResult['conditions']) === true) {
-				// No access conditions met - deny all.
-				return '1=0';
-			}
-
-			// OR together all RBAC conditions (access if ANY matches).
-			return '(' . implode(' OR ', $rbacResult['conditions']) . ')';
+		// Bypass: no RBAC filtering needed, the user has full access.
+		if ($rbacResult['bypass'] === true) {
+			return null;
 		}
 
-		// If bypass=true, no RBAC filtering needed (user has full access).
-		return null;
+		// No access conditions met: deny all.
+		if (empty($rbacResult['conditions']) === true) {
+			return '1=0';
+		}
+
+		// OR together all RBAC conditions (access if ANY matches).
+		return '(' . implode(' OR ', $rbacResult['conditions']) . ')';
 	}//end buildRbacConditionSql()
 
 	/**
@@ -2754,12 +2776,7 @@ class MagicSearchHandler {
 	 */
 	private function buildSearchConditionSql(string $search, SearchLeafScope $scope): string {
 		if ($this->termParser->needsParsing(term: $search) === true) {
-			return $this->termCompiler->compile(
-				node: $this->termParser->parse(term: $search),
-				leafBuilder: fn (string $pattern, string $literal): string => $this->buildSearchLeafSql(
-					leaf: $scope->nullSafeTerm(pattern: $pattern, literal: $literal)
-				)
-			);
+			return $this->compileParsedSearch(search: $search, scope: $scope);
 		}
 
 		$leaf     = $scope->term(pattern: ('%' . $search . '%'), literal: $search);
@@ -2771,6 +2788,23 @@ class MagicSearchHandler {
 
 		return '(' . $leafSql . ' OR ' . implode(' OR ', $stemmed) . ')';
 	}//end buildSearchConditionSql()
+
+	/**
+	 * Compile a search term with operators (quotes, OR, minus) into one SQL condition.
+	 *
+	 * @param string          $search The raw search term.
+	 * @param SearchLeafScope $scope  The scope the leaves are built in.
+	 *
+	 * @return string The SQL condition.
+	 */
+	private function compileParsedSearch(string $search, SearchLeafScope $scope): string {
+		return $this->termCompiler->compile(
+			node: $this->termParser->parse(term: $search),
+			leafBuilder: fn (string $pattern, string $literal): string => $this->buildSearchLeafSql(
+				leaf: $scope->nullSafeTerm(pattern: $pattern, literal: $literal)
+			)
+		);
+	}//end compileParsedSearch()
 
 	/**
 	 * The stemmed matches of an operator-free term on the UNION path: name,
