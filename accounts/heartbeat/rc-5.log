@@ -152,3 +152,4 @@
 2026-12-25T20:55:25Z rc-5 start
 2026-12-25T20:59:36Z rc-5 end ConductionNL/hermiq#2551 conflict resolved and handed back (FIXED); stackiq#3041 released with findings (gate 122 too large)
 - 2026-12-25T20:59:36Z rc-5 run-end 25m reason:other: review queue empty, remaining assigned stories need a full unit run or are too large for the time left stories:ConductionNL/stackiq#3041
+2026-12-26T11:56:11Z rc-5 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
