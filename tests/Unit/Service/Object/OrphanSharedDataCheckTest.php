@@ -122,4 +122,24 @@ class OrphanSharedDataCheckTest extends TestCase {
 		$this->check->mayWrite(table: $this->table());
 	}//end testRegisterRefusalStopsTheWrite()
 
+	/**
+	 * A caller that holds the register but only consumes the schema is refused at the schema row.
+	 *
+	 * @return void
+	 */
+	public function testSchemaRefusalStopsTheWrite(): void {
+		$this->shared->expects($this->exactly(count: 2))->method('assertWritable')->willReturnCallback(
+			static function (DeclaredRow $row): void {
+				if ($row->table === SharedMasterDataService::SCHEMAS) {
+					throw new RuntimeException('schema consumer');
+				}
+			}
+		);
+
+		$this->expectException(exception: RuntimeException::class);
+		$this->expectExceptionMessage(message: 'schema consumer');
+
+		$this->check->mayWrite(table: $this->table());
+	}//end testSchemaRefusalStopsTheWrite()
+
 }//end class

@@ -2145,7 +2145,7 @@ class SaveObject implements SaveObjectInterface {
 		}
 
 		// Extract UUID and @self metadata from data, then put the uploaded files in.
-		[$uuid, $selfData, $data] = self::splitSelfData(data: $data, uuid: $options->uuid);
+		[$uuid, $selfData, $data] = OwnIdProperty::split($data, $schema, fn (array $d): array => self::splitSelfData(data: $d, uuid: $options->uuid));
 		$data = $this->injectUploadedFiles(data: $data, uploadedFiles: $options->uploadedFiles);
 
 		$call = new ObjectSaveCall();
@@ -5598,10 +5598,10 @@ class SaveObject implements SaveObjectInterface {
 			$run->selfData = $data['@self'];
 		}
 
-		unset($data['@self'], $data['id']);
-		$run->data     = $data;
+		unset($data['@self']);
 		$run->register = $this->updateRegister(register: $update->register);
 		$run->schema   = $this->updateSchema(schema: $update->schema);
+		$run->data     = OwnIdProperty::withoutIdentifier(data: $data, schema: $run->schema);
 
 		return $run;
 	}//end updateRunFor()
