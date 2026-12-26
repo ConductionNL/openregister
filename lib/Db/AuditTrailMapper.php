@@ -1130,7 +1130,8 @@ class AuditTrailMapper extends QBMapper implements AuditTrailMapperInterface, Au
 	 * cause and the purpose of this moment. Writing it is left to the end of the
 	 * request, where every read row of the request goes in one transaction (see
 	 * flushDeferredReads()), so the read itself does not wait for the write. A
-	 * long-running process writes every DEFERRED_READS_MAX rows.
+	 * long-running process writes the buffered rows once DEFERRED_READS_MAX are
+	 * waiting, before it adds the next one.
 	 *
 	 * @param ObjectEntity $object      The object read.
 	 * @param string|null  $ruleDigest  The SHA-256 of the granting rule's canonical JSON, or null.
@@ -1142,6 +1143,12 @@ class AuditTrailMapper extends QBMapper implements AuditTrailMapperInterface, Au
 	 */
 	#[\Override]
 	public function deferRead(ObjectEntity $object, ?string $ruleDigest = null, ?string $ruleVersion = null): AuditTrail {
+		// A full buffer is written before the new row joins it, so the row returned is always still
+		// unwritten and a caller can add to it (a report names its template in the result summary).
+		if (count($this->deferredReads) >= self::DEFERRED_READS_MAX) {
+			$this->flushDeferredReads();
+		}
+
 		$entry = $this->buildEntry(
 			change: new AuditedChange(new: $object, action: 'read', details: new AuditedChangeDetails(ruleDigest: $ruleDigest, ruleVersion: $ruleVersion))
 		);
@@ -1151,10 +1158,6 @@ class AuditTrailMapper extends QBMapper implements AuditTrailMapperInterface, Au
 		if ($this->flushRegistered === false) {
 			$this->flushRegistered = true;
 			register_shutdown_function([$this, 'flushDeferredReads']);
-		}
-
-		if (count($this->deferredReads) >= self::DEFERRED_READS_MAX) {
-			$this->flushDeferredReads();
 		}
 
 		return $entry;

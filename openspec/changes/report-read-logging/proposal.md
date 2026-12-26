@@ -8,7 +8,7 @@ A template takes an optional `logReads` (boolean, default `false`). When it is o
 
 Design:
 - After the sections resolve, the generator runs one read pass per counted section (`total`, `grouped`, `metric`; a `series` counts the same objects as the template's source over the period). The pass uses the same source, filter and period as the section, through `ReportRowReader`, so it runs with the caller's rights and its `ROW_CAP`. A render that matches more objects than the cap is refused, just as a row-reading figure is.
-- The pass reads only the identity columns (uuid, id, register, schema). It defers each read with `AuditTrailMapper::deferRead` on a minimal entity built from them, so it does not load whole objects. The deferred reads are written in one bulk insert at the end of the request (`flushDeferredReads`), which keeps a large render fast.
+- The pass reads the matching objects page by page (`ReportRowReader::entities()`) and defers each read with `ReadRecorderInterface::deferRead`, naming the template in the entry's result summary. The deferred reads are written in bulk at the end of the request (`flushDeferredReads`), or a hundred at a time in a long render, which keeps a large render fast.
 - An object counted by several sections is logged once per render.
 - Without `logReads`, nothing changes and no pass runs.
 
