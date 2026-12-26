@@ -117,7 +117,7 @@ class SourceHarvester implements SourceHarvesterInterface {
 	 *
 	 * @psalm-assert Source $source
 	 */
-	private function runnable(?Source $source): SourceFetcherInterface {
+	private function runnable(Source|null $source): SourceFetcherInterface {
 		if ($source === null || $source->getSyncEnabled() === false) {
 			throw new SourceHarvestRefused(reason: SourceHarvestRefused::DISABLED, isError: true);
 		}

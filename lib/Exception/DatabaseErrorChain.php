@@ -37,7 +37,7 @@ final class DatabaseErrorChain {
 	 *
 	 * @return \Exception|null The database error.
 	 */
-	public static function causeOf(Throwable $failure): ?\Exception {
+	public static function causeOf(Throwable $failure): \Exception|null {
 		for ($cause = $failure; $cause !== null; $cause = $cause->getPrevious()) {
 			if ($cause instanceof DBException || $cause instanceof DbalException || $cause instanceof PDOException) {
 				return $cause;

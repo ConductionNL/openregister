@@ -95,12 +95,24 @@ final class ReadPurposeCheck implements ReadPurposeCheckInterface {
 	 * @return array{0: Register|null, 1: Schema|null}|null
 	 */
 	private static function stored(?RegisterInterface $register, ?SchemaInterface $schema): ?array {
-		if (($register !== null && $register instanceof Register === false)
-			|| ($schema !== null && $schema instanceof Schema === false)
+		if (self::isForeign(value: $register, class: Register::class) === true
+			|| self::isForeign(value: $schema, class: Schema::class) === true
 		) {
 			return null;
 		}
 
 		return [$register, $schema];
 	}//end stored()
+
+	/**
+	 * Whether a value is set but not the stored entity class: another implementation of the interface.
+	 *
+	 * @param object|null  $value The register or schema, or null.
+	 * @param class-string $class The stored entity class.
+	 *
+	 * @return boolean
+	 */
+	private static function isForeign(?object $value, string $class): bool {
+		return $value !== null && $value instanceof $class === false;
+	}//end isForeign()
 }//end class

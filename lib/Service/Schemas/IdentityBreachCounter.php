@@ -72,7 +72,7 @@ class IdentityBreachCounter {
 	 *
 	 * @spec openspec/changes/archive/2026-12-05-modelling-composite-identity/tasks.md#task-1.2
 	 */
-	public function warningFor(Schema $schema, ?array $priorConfig): ?array {
+	public function warningFor(Schema $schema, array|null $priorConfig): array|null {
 		$evaluator = new UniqueConstraintEvaluator();
 		$identity  = $evaluator->identity(configuration: $schema->getConfiguration());
 		if ($identity === null || self::isUnchanged(evaluator: $evaluator, identity: $identity, priorConfig: $priorConfig) === true) {

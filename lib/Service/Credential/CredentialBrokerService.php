@@ -509,13 +509,8 @@ class CredentialBrokerService implements CredentialBrokerInterface, CredentialBr
 	 * credential needs `actingUserId` to be an enabled member of its organisation. The
 	 * allowed-app, allow-rule and host-lock guards run unchanged. Not HTTP-routed.
 	 *
-	 * @param string                $credentialId The `credential` object UUID.
-	 * @param string                $appId        The calling app's own id.
-	 * @param string                $method       The HTTP method.
-	 * @param string                $path         The provider-relative path.
-	 * @param array<string, string> $headers      Optional extra request headers.
-	 * @param string|null           $body         Optional raw request body.
-	 * @param string                $actingUserId The task's user, from trusted server state.
+	 * @param BrokerCaller       $caller The credential, the calling app and the task's user (from trusted server state).
+	 * @param BrokerOutboundCall $call   The method, path, extra headers and body of the outbound call.
 	 *
 	 * @return array{status: int, headers: array<string, mixed>, body: string} The upstream answer.
 	 *
@@ -524,30 +519,22 @@ class CredentialBrokerService implements CredentialBrokerInterface, CredentialBr
 	 *
 	 * @spec openspec/specs/credential-broker/spec.md#requirement-background-acting-user-resolution
 	 */
-	public function requestForBackgroundUser(
-		string $credentialId,
-		string $appId,
-		string $method,
-		string $path,
-		array $headers = [],
-		?string $body = null,
-		string $actingUserId = '',
-	): array {
-		if (trim($actingUserId) === '') {
-			$this->deny(reason: 'a background call must name the user it acts for', credentialId: $credentialId);
+	public function requestForBackgroundUser(BrokerCaller $caller, BrokerOutboundCall $call): array {
+		if (trim($caller->actingUserId) === '') {
+			$this->deny(reason: 'a background call must name the user it acts for', credentialId: $caller->credentialId);
 		}
 
 		$previous = $this->ignoreSession;
 		$this->ignoreSession = true;
 		try {
 			return $this->request(
-				credentialId: $credentialId,
-				appId: $appId,
-				method: $method,
-				path: $path,
-				headers: $headers,
-				body: $body,
-				actingUserId: $actingUserId
+				credentialId: $caller->credentialId,
+				appId: $caller->appId,
+				method: $call->method,
+				path: $call->path,
+				headers: $call->headers,
+				body: $call->body,
+				actingUserId: $caller->actingUserId
 			);
 		} finally {
 			$this->ignoreSession = $previous;
@@ -817,25 +804,21 @@ class CredentialBrokerService implements CredentialBrokerInterface, CredentialBr
 			return [CredentialFieldReader::FIELD_KEY => ['value' => $secret, 'secret' => true]];
 		}
 
-		return $this->storedFields(data: $data, credentialId: $request->credentialId);
+		return $this->storedInjectableFields(data: $data, credentialId: $request->credentialId);
 	}//end resolveInjectableFields()
 
 	/**
-	 * The fields of a credential whose store reads several named values, or null for a proxy credential.
+	 * The named fields of an inject-only credential whose store holds several values.
 	 *
-	 * Called by {@see resolveInjectableFields()} once answersOneField() answered false. The same
-	 * routing as injectableSecret(), without reading the single value twice.
+	 * @param array<string, mixed> $data         The credential's data.
+	 * @param string               $credentialId The credential id, for the refusal.
 	 *
-	 * @param array<string, mixed> $data         The admitted credential, serialised.
-	 * @param string               $credentialId The credential id, for the refusals.
+	 * @return array<string, array{value: string, secret: bool}>|null The fields, or null for a credential that never resolves app-side.
 	 *
-	 * @return array<string, array{value: string, secret: bool}>|null The fields by name, or null for a proxy credential.
-	 *
-	 * @throws CredentialAccessDeniedException For an outside-vault connection, or an inject-only credential with nothing stored.
-	 *
-	 * @spec openspec/specs/credential-broker/spec.md#requirement-a-multi-field-credential-is-read-field-by-field
+	 * @throws CredentialAccessDeniedException When the connection is an outside vault or nothing is stored.
 	 */
-	private function storedFields(array $data, string $credentialId): ?array {
+	private function storedInjectableFields(array $data, string $credentialId): ?array {
+		// The same routing as injectableSecret(), without reading the single value twice.
 		$provider = $this->resolveProvider(data: $data, credentialId: $credentialId);
 		$kind     = $this->kindOf(provider: $provider);
 		if ($kind === self::KIND_OUTSIDE_VAULT) {
@@ -846,13 +829,14 @@ class CredentialBrokerService implements CredentialBrokerInterface, CredentialBr
 			return null;
 		}
 
+		// AnswersOneField() answered false, so the store reads fields.
 		$fields = $this->fieldsOf(credentialId: $credentialId, scope: $this->scopeOf(data: $data), data: $data);
 		if ($fields === null || $fields === []) {
 			$this->deny(reason: 'no secret stored for inject-only credential', credentialId: $credentialId);
 		}
 
 		return $fields;
-	}//end storedFields()
+	}//end storedInjectableFields()
 
 	/**
 	 * Check an inbound HMAC against the secret held under a credential; the secret never leaves this method.

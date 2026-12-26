@@ -107,7 +107,7 @@ final class PartyRecipients implements PartyRecipientsInterface {
 	 * @return array<string, string|false|null>|null The recipient: party, role, displayName, address, refusedBy,
 	 *                                             and addressVerified false for an address marked unverified.
 	 */
-	private function recipientOf(ContactLinkInterface $link): ?array {
+	private function recipientOf(ContactLinkInterface $link): array|null {
 		$partyUuid = (string)($link->getPartyUuid() ?? '');
 		if ($partyUuid === '') {
 			return null;

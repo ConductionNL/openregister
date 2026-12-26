@@ -106,19 +106,36 @@ class MailThreadService {
 			return $files;
 		}
 
+		$readable = array_filter(
+			self::mailSiblings(siblings: $siblings, fileId: $fileId),
+			static fn (int $id): bool => $mayRead($id) === true,
+			ARRAY_FILTER_USE_KEY
+		);
+
+		return ($files + $readable);
+	}//end readableSiblings()
+
+	/**
+	 * The mail files beside the given one, by file id, without the file itself.
+	 *
+	 * @param array<int, Node> $siblings The folder's listing.
+	 * @param int              $fileId   The file whose siblings these are.
+	 *
+	 * @return array<int, string> File names by id.
+	 */
+	private static function mailSiblings(array $siblings, int $fileId): array {
+		$mails = [];
 		foreach ($siblings as $sibling) {
 			$id = (int) $sibling->getId();
 			if ($id === $fileId || ($sibling instanceof File) === false || self::isMail(name: $sibling->getName()) === false) {
 				continue;
 			}
 
-			if ($mayRead($id) === true) {
-				$files[$id] = $sibling->getName();
-			}
+			$mails[$id] = $sibling->getName();
 		}
 
-		return $files;
-	}//end readableSiblings()
+		return $mails;
+	}//end mailSiblings()
 
 	/**
 	 * One stored header row as the assembler reads it.

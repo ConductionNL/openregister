@@ -120,7 +120,7 @@ final class ImageDetection {
 	 *
 	 * @spec openspec/specs/image-anonymisation/spec.md#requirement-region-detectors-plug-into-the-seam-and-an-absent-one-is-never-read-as-run-req-ais-002
 	 */
-	public function checkedClasses(): ?array {
+	public function checkedClasses(): array|null {
 		$checked = [];
 		$ran = false;
 		foreach ($this->detectors as $state) {

@@ -359,6 +359,21 @@ class IterateNode extends LogicNodeBase implements IFlowNode, IterateNodeInterfa
 			);
 		}
 
+		$this->assertStepsTyped(body: $body);
+	}//end assertBody()
+
+	/**
+	 * Refuse a body in which a step has no type.
+	 *
+	 * @param array<array-key, mixed> $body The steps to repeat.
+	 *
+	 * @return void
+	 *
+	 * @throws UnexpectedValueException When a step has no type.
+	 *
+	 * @spec openspec/specs/flow-iteration/spec.md
+	 */
+	private function assertStepsTyped(array $body): void {
 		foreach ($body as $index => $step) {
 			if (is_array($step) === false || trim((string)($step['type'] ?? '')) === '') {
 				throw new UnexpectedValueException(
@@ -366,8 +381,7 @@ class IterateNode extends LogicNodeBase implements IFlowNode, IterateNodeInterfa
 				);
 			}
 		}
-
-	}//end assertBody()
+	}//end assertStepsTyped()
 
 	/**
 	 * The limit must be positive, and the overrun behaviour must be one we have.

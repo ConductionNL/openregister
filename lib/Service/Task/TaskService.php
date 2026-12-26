@@ -44,7 +44,6 @@ namespace OCA\OpenRegister\Service\Task;
 use DateTime;
 use OCA\OpenRegister\Db\Task;
 use OCA\OpenRegister\Db\TaskAudit;
-use OCA\OpenRegister\Db\TaskMapper;
 use OCA\OpenRegister\Event\TaskTerminalEvent;
 use OCA\OpenRegister\Event\TaskTransitionedEvent;
 use OCA\OpenRegister\Exception\TaskAccessDeniedException;
@@ -174,6 +173,17 @@ class TaskService implements TaskServiceInterface, TaskManagerInterface {
 	 * @var array<int, string>
 	 */
 	private const REASSIGNING_ACTIONS = ['assign', 'reassign', 'delegate', 'claim', 'unclaim', 'offer', TaskSubstitution::ACTION_RETURN];
+
+	/**
+	 * The reserved enforcing timer outcomes: outcome => (target state, recorded outcome, audited action).
+	 *
+	 * @var array<string, array{0: string, 1: string, 2: string}>
+	 */
+	private const RESERVED_TIMER_OUTCOMES = [
+		'skip' => [Task::STATE_COMPLETED, 'skipped', 'skip'],
+		'error' => [Task::STATE_TERMINATED, 'failed', 'error'],
+		'dead_letter' => [Task::STATE_DISABLED, 'dead_letter', 'dead_letter'],
+	];
 
 	/**
 	 * Create a task.
@@ -362,12 +372,7 @@ class TaskService implements TaskServiceInterface, TaskManagerInterface {
 	#[\Override]
 	public function importTask(TaskImport $import): Task {
 		$data = $this->locate(data: $import->data);
-		$task = $this->services->intake->builder->fromData(data: $data, actor: $import->actor);
-		if ($import->completion !== null) {
-			$this->services->intake->builder->applyCompletion(task: $task, data: $import->completion);
-		}
-
-		$task->setCreated($import->createdAt);
+		$task = $this->builtForImport(import: $import, data: $data);
 		$this->refuseUnrenderableForm(task: $task);
 		(new TaskBlockerGuard(tasks: $this->services->tables->tasks))->assertDeclarable(task: $task, mayRead: $import->mayReadBlocker);
 		$act = $this->authorizedCreation(task: $task, actor: $import->actor);
@@ -380,6 +385,28 @@ class TaskService implements TaskServiceInterface, TaskManagerInterface {
 			)
 		);
 	}//end importTask()
+
+	/**
+	 * Build an imported task: its data, its completion when it has one, and the moment it was created.
+	 *
+	 * @param TaskImport $import The import.
+	 * @param array      $data   The located task data.
+	 *
+	 * @return Task The built task, not yet stored.
+	 *
+	 * @throws TaskValidationException On any refused value.
+	 *
+	 * @spec openspec/specs/example-sets/spec.md#requirement-a-fragments-task-may-carry-the-moment-it-was-created
+	 */
+	private function builtForImport(TaskImport $import, array $data): Task {
+		$task = $this->services->intake->builder->fromData(data: $data, actor: $import->actor);
+		if ($import->completion !== null) {
+			$this->services->intake->builder->applyCompletion(task: $task, data: $import->completion);
+		}
+
+		$task->setCreated($import->createdAt);
+		return $task;
+	}//end builtForImport()
 
 	/**
 	 * Authorize the creation of a built task, and remember that it had no
@@ -1452,17 +1479,12 @@ class TaskService implements TaskServiceInterface, TaskManagerInterface {
 	 * @spec openspec/specs/flow-business-timers/spec.md#requirement-an-advisory-due-date-notifies-an-enforcing-expiry-transitions
 	 */
 	private function timerOutcomeTarget(string $outcome): array {
-		$reserved = [
-			'skip' => [Task::STATE_COMPLETED, 'skipped', 'skip'],
-			'error' => [Task::STATE_TERMINATED, 'failed', 'error'],
-			'dead_letter' => [Task::STATE_DISABLED, 'dead_letter', 'dead_letter'],
-		];
-		if (array_key_exists($outcome, $reserved) === true) {
-			return $reserved[$outcome];
+		if (array_key_exists($outcome, self::RESERVED_TIMER_OUTCOMES) === true) {
+			return self::RESERVED_TIMER_OUTCOMES[$outcome];
 		}
 
 		if (str_starts_with($outcome, 'transition:') === true) {
-			return $this->transitionTarget(outcome: $outcome, reserved: $reserved);
+			return $this->transitionTarget(outcome: $outcome, reserved: self::RESERVED_TIMER_OUTCOMES);
 		}
 
 		throw new TaskValidationException(
@@ -1658,23 +1680,25 @@ class TaskService implements TaskServiceInterface, TaskManagerInterface {
 		$task = $this->openTaskFor(act: $act, uuid: $assignment->uuid);
 		$this->refuseBlank(value: $assignment->assignee, message: 'An assignment requires a non-empty assignee.');
 
-		return $this->transactional(mutation: fn (): Task => $this->assignedAndSubstituted(task: $task, assignee: $assignment->assignee, act: $act));
+		return $this->transactional(mutation: fn (): Task => $this->assignedAndSubstituted(
+			task: $this->assignedTo(task: $task, assignee: $assignment->assignee),
+			act: $act
+		));
 	}//end assignInternal()
 
 	/**
-	 * Assign, hand the task to the assignee's stand-in when they are away,
+	 * Hand a just-assigned task to the assignee's stand-in when they are away,
 	 * persist, and audit both.
 	 *
-	 * @param Task    $task     The task.
-	 * @param string  $assignee The new assignee.
-	 * @param TaskAct $act      The assign or reassign act.
+	 * @param Task    $task The task, its new assignee already set.
+	 * @param TaskAct $act  The assign or reassign act.
 	 *
 	 * @return Task The persisted task.
 	 *
 	 * @spec openspec/changes/archive/2026-12-05-tasks-delegation-and-substitution/specs/flow-tasks/spec.md#requirement-a-task-goes-to-the-stand-in-of-an-absent-assignee
 	 */
-	private function assignedAndSubstituted(Task $task, string $assignee, TaskAct $act): Task {
-		$substitution = $this->substituted(task: $this->assignedTo(task: $task, assignee: $assignee));
+	private function assignedAndSubstituted(Task $task, TaskAct $act): Task {
+		$substitution = $this->substituted(task: $task);
 
 		return $this->withSubstitution(task: $this->settle(task: $task, act: $act), substitution: $substitution);
 	}//end assignedAndSubstituted()
