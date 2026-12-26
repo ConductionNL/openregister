@@ -68,6 +68,10 @@ class ReportSectionQuery {
 		}
 
 		$filter = $period->narrow(filter: $source->filter, field: $source->dateField);
+		if ($type === 'histogram') {
+			return ['groups' => $this->histogramGroups(source: $source, section: $section, filter: $filter)];
+		}
+
 		if ($type === 'metric') {
 			return $this->metricData(source: $source, section: $section, filter: $filter);
 		}
@@ -136,9 +140,19 @@ class ReportSectionQuery {
 	private function metricValue(ReportSectionSource $source, array $section, array $filter): ?float {
 		$expression = new ReportMetricExpression(expression: (string)($section['expression'] ?? ''));
 		return $expression->evaluate(
-			aggregate: function (string $metric, ?string $field, array $extra, array $dates) use ($source, $filter): int|float|null {
+			aggregate: function (string $metric, ?string $field, array $extra, array $dates, ?int $rank = null) use ($source, $filter): int|float|null {
 				if ($metric === ReportMetricExpression::DATEDIFF) {
 					return $this->dateDifference(source: $source, filter: $filter, dates: $dates);
+				}
+
+				if ($metric === ReportMetricExpression::PERCENTILE) {
+					return $this->rowReader(field: $field, dates: $dates)->percentile(
+						source: $source,
+						filter: $filter,
+						field: $field,
+						dates: $dates,
+						rank: (float)$rank
+					);
 				}
 
 				return $this->scalar(
@@ -167,6 +181,61 @@ class ReportSectionQuery {
 			'thresholds' => $thresholds,
 		];
 	}//end metricBlock()
+
+	/**
+	 * A histogram section: the count of objects per bucket of a field or a date difference.
+	 *
+	 * The section names `field` (a numeric property) or `dates` (`{later, earlier, unit}`,
+	 * where `TODAY` is the run's moment), and `buckets`, the ascending upper bounds.
+	 * An object without a value is in no bucket; every other object is in exactly one.
+	 *
+	 * @param ReportSectionSource  $source  Where the section counts.
+	 * @param array<string, mixed> $section The section.
+	 * @param array<string, mixed> $filter  The source filter, narrowed to the period.
+	 *
+	 * @return array<int, array{key: string, value: int}>
+	 *
+	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-custom-calculated-metrics
+	 */
+	private function histogramGroups(ReportSectionSource $source, array $section, array $filter): array {
+		$field = null;
+		$dates = [];
+		if (is_string($section['field'] ?? null) === true) {
+			$field = $section['field'];
+		} else if (is_array($section['dates'] ?? null) === true) {
+			$dates = $section['dates'];
+		}
+
+		return $this->rowReader(field: $field, dates: $dates)->histogram(
+			source: $source,
+			filter: $filter,
+			field: $field,
+			dates: $dates,
+			buckets: ($section['buckets'] ?? null)
+		);
+	}//end histogramGroups()
+
+	/**
+	 * The per-object reader, once a field or two dates are named.
+	 *
+	 * @param string|null          $field The numeric field, or null for `$dates`.
+	 * @param array<string, mixed> $dates `{later, earlier, unit}` when `$field` is null.
+	 *
+	 * @return ReportDateDifference
+	 *
+	 * @throws InvalidArgumentException When no row reader is wired, or neither a field nor dates are named.
+	 */
+	private function rowReader(?string $field, array $dates): ReportDateDifference {
+		if ($this->dates === null) {
+			throw new InvalidArgumentException('Per-object values are not available here');
+		}
+
+		if ($field === null && (is_string($dates['later'] ?? null) === false || is_string($dates['earlier'] ?? null) === false)) {
+			throw new InvalidArgumentException('Name a `field`, or `dates` with `later` and `earlier`');
+		}
+
+		return $this->dates;
+	}//end rowReader()
 
 	/**
 	 * The DATEDIFF of a calculated metric, with the caller's rights.

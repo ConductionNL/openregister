@@ -53,7 +53,7 @@ class ReportTemplateGenerator {
 	 *
 	 * @var array<int, string>
 	 */
-	public const SECTION_TYPES = ['total', 'grouped', 'series', 'metric'];
+	public const SECTION_TYPES = ['total', 'grouped', 'series', 'metric', 'histogram'];
 
 	/**
 	 * The date property a period narrows when the template names none.

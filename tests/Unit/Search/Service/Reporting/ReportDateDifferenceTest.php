@@ -185,4 +185,36 @@ final class ReportDateDifferenceTest extends TestCase {
 		$this->expectException(InvalidArgumentException::class);
 		ReportRowFields::searchParams(filter: ['_created' => ['eq' => '2026-01-01', 'gte' => '2026-01-01']]);
 	}
+
+	public function testTodayIsTheRunsMomentAndIsNotReadAsAField(): void {
+		$tenDaysAgo = (new \DateTimeImmutable('now'))->modify('-10 days')->format(DATE_ATOM);
+		$this->objects->method('searchObjectsPaginated')->willReturn([
+			'total' => 2,
+			'results' => [self::row(created: $tenDaysAgo, updated: null), self::row(created: 'not a date', updated: null)],
+		]);
+
+		$ages = $this->service()->values(
+			source: self::source(),
+			filter: [],
+			field: null,
+			dates: ['later' => 'TODAY', 'earlier' => '@self.created', 'unit' => 'days']
+		);
+
+		$this->assertCount(1, $ages, 'an object without a readable date has no age');
+		$this->assertEqualsWithDelta(10.0, $ages[0], 0.01);
+	}
+
+	public function testANumericFieldGivesOneValuePerObjectThatHasOne(): void {
+		$this->objects->method('searchObjectsPaginated')->willReturn([
+			'total' => 4,
+			'results' => [['amount' => 3], ['amount' => '4.5'], ['amount' => 'n/a'], ['other' => 1]],
+		]);
+
+		$this->assertSame([3.0, 4.5], $this->service()->values(source: self::source(), filter: [], field: 'amount', dates: []));
+	}
+
+	public function testAnUnknownUnitIsRefusedForValuesToo(): void {
+		$this->expectException(InvalidArgumentException::class);
+		$this->service()->values(source: self::source(), filter: [], field: null, dates: ['later' => 'a', 'earlier' => 'b', 'unit' => 'fortnights']);
+	}
 }//end class

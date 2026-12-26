@@ -30,6 +30,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Search\Service\Reporting;
 
+use DateTimeImmutable;
 use DateTimeInterface;
 use InvalidArgumentException;
 
@@ -39,6 +40,11 @@ use InvalidArgumentException;
  * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-custom-calculated-metrics
  */
 class ReportDateDifference {
+	/**
+	 * The date field that stands for the moment of the run.
+	 */
+	public const TODAY = 'TODAY';
+
 	/**
 	 * Constructor.
 	 *
@@ -64,29 +70,120 @@ class ReportDateDifference {
 	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-custom-calculated-metrics
 	 */
 	public function average(ReportSectionSource $source, array $filter, array $dates): ?float {
-		$unitSeconds = (ReportMetricExpression::DATEDIFF_UNITS[$dates['unit']] ?? null);
-		if ($unitSeconds === null) {
-			throw new InvalidArgumentException('Unknown DATEDIFF unit "'.$dates['unit'].'"');
-		}
-
-		[$register, $schema] = $this->reader->pair(registerRef: $source->register, schemaRef: $source->schema);
-
-		$sum = 0.0;
-		$count = 0;
-		foreach ($this->reader->rows(register: $register, schema: $schema, filter: $filter, fields: [$dates['later'], $dates['earlier']]) as $row) {
-			$seconds = self::difference(row: $row, later: $dates['later'], earlier: $dates['earlier']);
-			if ($seconds !== null) {
-				$sum += $seconds;
-				$count++;
-			}
-		}
-
-		if ($count === 0) {
+		$values = $this->values(source: $source, filter: $filter, field: null, dates: $dates);
+		if ($values === []) {
 			return null;
 		}
 
-		return ($sum / (float) $count / (float) $unitSeconds);
+		return (array_sum($values) / (float) count($values));
 	}//end average()
+
+	/**
+	 * One value per object of the section: a numeric field's value, or `later - earlier` in the unit.
+	 *
+	 * An object without the field, or without either date, gives no value. `TODAY`
+	 * as a date field is the moment of the run, so `DATEDIFF(TODAY, startedAt)` is an age.
+	 *
+	 * @param ReportSectionSource                                       $source Where the section counts.
+	 * @param array<string, mixed>                                      $filter The section filter, narrowed to the period.
+	 * @param string|null                                               $field  The numeric field, or null for a date difference.
+	 * @param array{later?: string, earlier?: string, unit?: string}    $dates  The two fields and the unit when `$field` is null.
+	 *
+	 * @return array<int, float> The values, in the objects' order.
+	 *
+	 * @throws \OCA\OpenRegister\Exception\NotAuthorizedException When the caller may not read the schema or a field.
+	 * @throws InvalidArgumentException When the unit is unknown, the filter cannot be read or too many objects match.
+	 *
+	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-custom-calculated-metrics
+	 */
+	public function values(ReportSectionSource $source, array $filter, ?string $field, array $dates): array {
+		$unitSeconds = 1;
+		$fields = [$field];
+		if ($field === null) {
+			$unitSeconds = (ReportMetricExpression::DATEDIFF_UNITS[($dates['unit'] ?? 'days')] ?? null);
+			if ($unitSeconds === null) {
+				throw new InvalidArgumentException('Unknown DATEDIFF unit "'.(string)($dates['unit'] ?? '').'"');
+			}
+
+			$fields = [(string)($dates['later'] ?? ''), (string)($dates['earlier'] ?? '')];
+		}
+
+		[$register, $schema] = $this->reader->pair(registerRef: $source->register, schemaRef: $source->schema);
+		$read = array_values(array_filter($fields, static fn (?string $name): bool => $name !== null && $name !== self::TODAY));
+
+		$values = [];
+		foreach ($this->reader->rows(register: $register, schema: $schema, filter: $filter, fields: $read) as $row) {
+			$value = self::valueOf(row: $row, field: $field, dates: $dates);
+			if ($value !== null) {
+				$values[] = ($value / (float) $unitSeconds);
+			}
+		}
+
+		return $values;
+	}//end values()
+
+	/**
+	 * The `rank`th percentile of a field or a date difference over the section's objects.
+	 *
+	 * @param ReportSectionSource  $source Where the section counts.
+	 * @param array<string, mixed> $filter The section filter, narrowed to the period.
+	 * @param string|null          $field  The numeric field, or null for `$dates`.
+	 * @param array<string, mixed> $dates  `{later, earlier, unit}` when `$field` is null.
+	 * @param float                $rank   The percentile, 0 to 100.
+	 *
+	 * @return float|null Null when no object has a value.
+	 *
+	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-custom-calculated-metrics
+	 */
+	public function percentile(ReportSectionSource $source, array $filter, ?string $field, array $dates, float $rank): ?float {
+		$values = $this->values(source: $source, filter: $filter, field: $field, dates: $dates);
+		return (new ReportDistribution())->percentile(values: $values, rank: $rank);
+	}//end percentile()
+
+	/**
+	 * The count of the section's objects per bucket of a field or a date difference.
+	 *
+	 * @param ReportSectionSource  $source  Where the section counts.
+	 * @param array<string, mixed> $filter  The section filter, narrowed to the period.
+	 * @param string|null          $field   The numeric field, or null for `$dates`.
+	 * @param array<string, mixed> $dates   `{later, earlier, unit}` when `$field` is null.
+	 * @param mixed                $buckets The section's ascending upper bounds.
+	 *
+	 * @return array<int, array{key: string, value: int}>
+	 *
+	 * @throws InvalidArgumentException When the bounds are not ascending numbers.
+	 *
+	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-custom-calculated-metrics
+	 */
+	public function histogram(ReportSectionSource $source, array $filter, ?string $field, array $dates, mixed $buckets): array {
+		$distribution = new ReportDistribution();
+		$bounds = $distribution->bounds(bounds: $buckets);
+		$values = $this->values(source: $source, filter: $filter, field: $field, dates: $dates);
+
+		return $distribution->histogram(values: $values, bounds: $bounds);
+	}//end histogram()
+
+	/**
+	 * One object's value: its numeric field, or its date difference in seconds.
+	 *
+	 * @param array<string, mixed>                                    $row   The rendered object.
+	 * @param string|null                                             $field The numeric field, or null.
+	 * @param array{later?: string, earlier?: string, unit?: string}  $dates The two date fields.
+	 *
+	 * @return float|null
+	 */
+	private static function valueOf(array $row, ?string $field, array $dates): ?float {
+		if ($field === null) {
+			return self::difference(row: $row, later: (string)($dates['later'] ?? ''), earlier: (string)($dates['earlier'] ?? ''));
+		}
+
+		$value = ReportRowFields::valueOf(row: $row, field: $field);
+		if (is_int($value) === true || is_float($value) === true || (is_string($value) === true && is_numeric($value) === true)) {
+			return (float)$value;
+		}
+
+		return null;
+	}//end valueOf()
 
 	/**
 	 * Seconds from `earlier` to `later` on one object, or null when either is missing or unreadable.
@@ -100,14 +197,30 @@ class ReportDateDifference {
 	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-custom-calculated-metrics
 	 */
 	public static function difference(array $row, string $later, string $earlier): ?float {
-		$to = self::moment(value: ReportRowFields::valueOf(row: $row, field: $later));
-		$from = self::moment(value: ReportRowFields::valueOf(row: $row, field: $earlier));
+		$to = self::dateOf(row: $row, field: $later);
+		$from = self::dateOf(row: $row, field: $earlier);
 		if ($to === null || $from === null) {
 			return null;
 		}
 
 		return (float)($to->getTimestamp() - $from->getTimestamp());
 	}//end difference()
+
+	/**
+	 * The moment a date field holds on one object; `TODAY` is now.
+	 *
+	 * @param array<string, mixed> $row   The rendered object.
+	 * @param string               $field The date field, or `TODAY`.
+	 *
+	 * @return DateTimeInterface|null
+	 */
+	private static function dateOf(array $row, string $field): ?DateTimeInterface {
+		if ($field === self::TODAY) {
+			return new DateTimeImmutable('now');
+		}
+
+		return self::moment(value: ReportRowFields::valueOf(row: $row, field: $field));
+	}//end dateOf()
 
 	/**
 	 * A date value as a moment, or null.

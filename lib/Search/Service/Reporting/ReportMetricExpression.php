@@ -12,6 +12,7 @@
  *   call     := COUNT "(" "*" ")" | COUNT "(" field ("=" | "!=") string ")"
  *             | (SUM | AVG | MIN | MAX) "(" field ")"
  *             | DATEDIFF "(" field "," field ["," unit] ")"
+ *             | (MEDIAN | P<n>) "(" field | DATEDIFF(...) ")"
  *   field    := a property name or `@self.<name>`
  *   string   := '...' or "..."
  *
@@ -24,7 +25,11 @@
  * `DATEDIFF(@self.updated, @self.created, 'days')` is the average, over the
  * source's objects, of the first date minus the second, in `days` (the
  * default), `weeks`, `hours`, `minutes` or `seconds`: the average handling
- * time. An object missing either date does not count.
+ * time. An object missing either date does not count. `TODAY` as a date
+ * field is the moment of the run, so `DATEDIFF(TODAY, startedAt)` is an age.
+ *
+ * `MEDIAN(x)` and `P90(x)` (any `P1` to `P99`) are percentiles of a numeric
+ * field or of a DATEDIFF over the source's objects, interpolated linearly.
  *
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
@@ -64,6 +69,11 @@ final class ReportMetricExpression {
 	 * The metric name of a DATEDIFF call, as `evaluate()` hands it to the aggregator.
 	 */
 	public const DATEDIFF = 'datediff';
+
+	/**
+	 * The metric name of a MEDIAN or P<n> call; its rank is the fifth argument of the aggregator.
+	 */
+	public const PERCENTILE = 'percentile';
 
 	/**
 	 * The units of DATEDIFF, in seconds.
@@ -128,9 +138,9 @@ final class ReportMetricExpression {
 	/**
 	 * The value, with every aggregation answered by `$aggregate`.
 	 *
-	 * @param callable $aggregate `fn(string $metric, ?string $field, array $extraFilter, array $dates): int|float|null`,
+	 * @param callable $aggregate `fn(string $metric, ?string $field, array $extraFilter, array $dates, ?int $rank): int|float|null`,
 	 *                            one aggregation over the data source; `$dates` is `{later, earlier, unit}` for
-	 *                            DATEDIFF and empty otherwise.
+	 *                            DATEDIFF (and a percentile of one) and empty otherwise; `$rank` is a percentile's rank.
 	 *
 	 * @return float|null The value, or null when it divides by zero or an aggregation has no value.
 	 *
@@ -360,6 +370,11 @@ final class ReportMetricExpression {
 			return $this->parseDateDiff();
 		}
 
+		$rank = self::rankOf(name: $name);
+		if ($rank !== null) {
+			return $this->parsePercentile(rank: $rank);
+		}
+
 		$metric = self::aggregateOf(name: $name);
 		$this->expect(operator: '(');
 		if ($metric === 'count') {
@@ -384,7 +399,7 @@ final class ReportMetricExpression {
 	private static function aggregateOf(string $name): string {
 		return self::AGGREGATES[strtoupper($name)] ?? throw new InvalidArgumentException(
 			sprintf(
-				'Unknown function "%s" in the metric expression; use one of %s, DATEDIFF',
+				'Unknown function "%s" in the metric expression; use one of %s, DATEDIFF, MEDIAN, P<n>',
 				$name,
 				implode(', ', array_keys(self::AGGREGATES))
 			)
@@ -455,6 +470,50 @@ final class ReportMetricExpression {
 	}//end parseDateDiffUnit()
 
 	/**
+	 * The rank of a percentile function name: 50 for MEDIAN, n for P1 to P99, null for any other name.
+	 *
+	 * @param string $name The function name.
+	 *
+	 * @return int|null
+	 */
+	private static function rankOf(string $name): ?int {
+		$upper = strtoupper($name);
+		if ($upper === 'MEDIAN') {
+			return 50;
+		}
+
+		if (preg_match('/^P([1-9][0-9]?)$/', $upper, $match) === 1) {
+			return (int)$match[1];
+		}
+
+		return null;
+	}//end rankOf()
+
+	/**
+	 * The argument of MEDIAN or P<n>: a field, or a DATEDIFF.
+	 *
+	 * @param int $rank The percentile.
+	 *
+	 * @return array<string, mixed>
+	 *
+	 * @throws InvalidArgumentException When neither follows.
+	 */
+	private function parsePercentile(int $rank): array {
+		$this->expect(operator: '(');
+		$name = $this->take(kinds: ['name'], message: 'A percentile needs a field or a DATEDIFF');
+		$node = ['metric' => self::PERCENTILE, 'field' => $name, 'filter' => [], 'dates' => [], 'rank' => $rank];
+		if (strtoupper($name) === 'DATEDIFF') {
+			$dates = $this->parseDateDiff();
+			$node['field'] = null;
+			$node['dates'] = $dates['dates'];
+		}
+
+		$this->expect(operator: ')');
+
+		return $node;
+	}//end parsePercentile()
+
+	/**
 	 * Parse the `= 'value'` or `!= 'value'` of a COUNT condition and its closing bracket.
 	 *
 	 * @param string $field The field the condition reads.
@@ -509,7 +568,7 @@ final class ReportMetricExpression {
 	 * @return float|null The value, or null when the aggregation has none.
 	 */
 	private static function aggregated(array $node, callable $aggregate): ?float {
-		$result = $aggregate($node['metric'], $node['field'], $node['filter'], ($node['dates'] ?? []));
+		$result = $aggregate($node['metric'], $node['field'], $node['filter'], ($node['dates'] ?? []), ($node['rank'] ?? null));
 		if ($result === null) {
 			return null;
 		}
