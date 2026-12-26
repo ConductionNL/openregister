@@ -860,12 +860,7 @@ class ReferentialIntegrityService {
 	private function magicTableNames(): array {
 		$sqlite = new SqliteCatalogueReader(db: $this->storage->db);
 		if ($sqlite->applies() === true) {
-			$names = $sqlite->tableNamesLike(pattern: '%openregister_table_%');
-
-			return array_map(
-				static fn (string $name): string => (string) strstr($name, 'openregister_table_'),
-				$names
-			);
+			return $this->withoutPrefix(names: $sqlite->tableNamesLike(pattern: '%openregister_table_%'));
 		}
 
 		$stmt = $this->storage->db->prepare(
@@ -882,6 +877,17 @@ class ReferentialIntegrityService {
 
 		return $tables;
 	}//end magicTableNames()
+
+	/**
+	 * The table names cut at `openregister_table_`, so the database prefix is gone.
+	 *
+	 * @param array<int, string> $names Table names with their prefix.
+	 *
+	 * @return array<int, string> The names without prefix.
+	 */
+	private function withoutPrefix(array $names): array {
+		return array_map(static fn (string $name): string => (string) strstr($name, 'openregister_table_'), $names);
+	}//end withoutPrefix()
 
 	/**
 	 * The SQL function that names the current schema on this database.
