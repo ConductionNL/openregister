@@ -423,34 +423,49 @@ class ObjectVectorizationStrategy implements ObjectVectorizationStrategyInterfac
 	 *
 	 * @return string|null First suitable string field value
 	 *
-	 * @SuppressWarnings(PHPMD.CyclomaticComplexity) Multiple field type checks required
-	 * @SuppressWarnings(PHPMD.NPathComplexity)      Multiple field validation paths
-	 *
 	 * @spec openspec/specs/vector-embeddings/spec.md
 	 */
 	private function extractFirstStringField(array $objectData): ?string {
-		// Skip metadata fields (prefixed with _ or @).
-		// Look for short, meaningful strings (< 100 chars).
+		// Look for short, meaningful strings on fields that are not metadata or known non-title fields.
 		foreach ($objectData as $key => $value) {
-			// Skip metadata and system fields.
-			if (str_starts_with($key, '_') === true || str_starts_with($key, '@') === true) {
-				continue;
-			}
-
-			// Skip known non-title fields.
-			$skipFields = ['id', 'uuid', 'description', 'Beschrijving', 'beschrijving', 'content', 'text'];
-			if (in_array(strtolower($key), array_map('strtolower', $skipFields), true) === true) {
-				continue;
-			}
-
-			// Check if it's a short string (likely a title/identifier).
-			if (is_string($value) === true && strlen($value) > 0 && strlen($value) < 100) {
+			if ($this->isTitleCandidateKey(key: (string) $key) === true && $this->isShortString(value: $value) === true) {
 				return $value;
 			}
 		}
 
 		return null;
 	}//end extractFirstStringField()
+
+	/**
+	 * Whether a field key may hold a title: not metadata (`_` or `@` prefix) and not a known non-title field.
+	 *
+	 * @param string $key The field key
+	 *
+	 * @return bool True when the key is a title candidate
+	 *
+	 * @spec openspec/specs/vector-embeddings/spec.md
+	 */
+	private function isTitleCandidateKey(string $key): bool {
+		if (str_starts_with($key, '_') === true || str_starts_with($key, '@') === true) {
+			return false;
+		}
+
+		$skipFields = ['id', 'uuid', 'description', 'beschrijving', 'content', 'text'];
+		return in_array(strtolower($key), $skipFields, true) === false;
+	}//end isTitleCandidateKey()
+
+	/**
+	 * Whether a value is a non-empty string shorter than 100 characters (likely a title or identifier).
+	 *
+	 * @param mixed $value The field value
+	 *
+	 * @return bool True when the value is a short string
+	 *
+	 * @spec openspec/specs/vector-embeddings/spec.md
+	 */
+	private function isShortString(mixed $value): bool {
+		return is_string($value) === true && strlen($value) > 0 && strlen($value) < 100;
+	}//end isShortString()
 
 	/**
 	 * Get object ID as identifier
