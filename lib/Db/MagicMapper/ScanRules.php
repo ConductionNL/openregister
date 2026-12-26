@@ -71,8 +71,17 @@ final class ScanRules {
 			new ScanPredicate(sql: ($access->rowPredicate ?? '')),
 		];
 
-		return array_values(
-			array_filter($predicates, static fn (ScanPredicate $predicate): bool => $predicate->sql !== '')
-		);
+		return self::nonEmpty(predicates: $predicates);
 	}//end predicates()
+
+	/**
+	 * The predicates that say something: an empty one (no boundary, no row rule) is dropped.
+	 *
+	 * @param array<int, ScanPredicate> $predicates The predicates
+	 *
+	 * @return array<int, ScanPredicate>
+	 */
+	private static function nonEmpty(array $predicates): array {
+		return array_values(array_filter($predicates, static fn (ScanPredicate $predicate): bool => $predicate->sql !== ''));
+	}//end nonEmpty()
 }//end class
