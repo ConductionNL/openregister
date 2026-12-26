@@ -9,11 +9,11 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Db\MagicMapper;
 
-use OCA\OpenRegister\Db\MagicMapper\AliasedRows;
-use Doctrine\DBAL\Platforms\PostgreSQL120Platform;
+use OCA\OpenRegister\Db\MagicMapper\MagicMapperIdentity;
 use OCA\OpenRegister\Db\MagicMapper\MagicRbacHandler;
+use OCA\OpenRegister\Db\MagicMapper\MagicRbacSettings;
+use OCA\OpenRegister\Db\MagicMapper\MagicRbacSupport;
 use OCA\OpenRegister\Db\MagicMapper\RbacAccessCall;
-use OCA\OpenRegister\Db\MagicMapper\RbacRowPredicate;
 use OCA\OpenRegister\Db\MagicMapper\RbacFilterCall;
 use OCA\OpenRegister\Db\MagicMapper\RbacResolvers;
 use OCA\OpenRegister\Db\Schema;
@@ -27,20 +27,15 @@ use OCP\DB\QueryBuilder\IParameter;
 use OCP\DB\QueryBuilder\IQueryBuilder;
 use OCP\DB\QueryBuilder\IQueryFunction;
 use OCP\IAppConfig;
-use OCP\IDBConnection;
 use OCP\IGroupManager;
 use OCP\IUser;
 use OCP\IUserManager;
 use OCP\IUserSession;
 use PDO;
-use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\RequiresPhpExtension;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\NullLogger;
-use OCA\OpenRegister\Db\MagicMapper\MagicMapperIdentity;
-use OCA\OpenRegister\Db\MagicMapper\MagicRbacSettings;
-use OCA\OpenRegister\Db\MagicMapper\MagicRbacSupport;
 
 /**
  * A rule on a column the queried table lacks grants nothing and denies on the deny path.
@@ -103,9 +98,9 @@ class RuleOnAMissingColumnTest extends TestCase {
 	/**
 	 * A handler for a signed-in non-admin in `editors`.
 	 *
-	 * @param string                  $denyMode     The deny enforcement mode.
-	 * @param ContainerInterface|null $container    The container the platform is read from.
-	 * @param \Closure|null           $tableColumns A table's columns by table name; defaults to a table without `depublication_date`.
+	 * @param string $denyMode The deny enforcement mode.
+	 * @param ContainerInterface|null $container The container the platform is read from.
+	 * @param \Closure|null $tableColumns A table's columns by table name; defaults to a table without `depublication_date`.
 	 *
 	 * @return MagicRbacHandler The handler.
 	 */
@@ -148,8 +143,8 @@ class RuleOnAMissingColumnTest extends TestCase {
 	/**
 	 * A schema declaring `status`, `order`, `depublication_date` and whatever else is asked.
 	 *
-	 * @param array                $authorization The block.
-	 * @param array<string, mixed> $properties    Further properties.
+	 * @param array $authorization The block.
+	 * @param array<string, mixed> $properties Further properties.
 	 *
 	 * @return Schema The schema.
 	 */
@@ -195,7 +190,9 @@ class RuleOnAMissingColumnTest extends TestCase {
 	 */
 	private function queryBuilder(array &$wheres = []): IQueryBuilder {
 		$text = static fn (string $sql): ICompositeExpression => new class($sql) implements ICompositeExpression {
-			public function __construct(private readonly string $sql) {
+			public function __construct(
+				private readonly string $sql,
+			) {
 			}
 
 			public function addMultiple(array $parts = []): ICompositeExpression {
@@ -220,15 +217,17 @@ class RuleOnAMissingColumnTest extends TestCase {
 		};
 
 		$expr = $this->createMock(IExpressionBuilder::class);
-		$expr->method('eq')->willReturnCallback(static fn ($left, $right): string => 'eq('.$left.','.$right.')');
-		$expr->method('andX')->willReturnCallback(static fn (...$parts): ICompositeExpression => $text('and('.implode(',', array_map('strval', $parts)).')'));
-		$expr->method('orX')->willReturnCallback(static fn (...$parts): ICompositeExpression => $text('or('.implode(',', array_map('strval', $parts)).')'));
+		$expr->method('eq')->willReturnCallback(static fn ($left, $right): string => 'eq(' . $left . ',' . $right . ')');
+		$expr->method('andX')->willReturnCallback(static fn (...$parts): ICompositeExpression => $text('and(' . implode(',', array_map('strval', $parts)) . ')'));
+		$expr->method('orX')->willReturnCallback(static fn (...$parts): ICompositeExpression => $text('or(' . implode(',', array_map('strval', $parts)) . ')'));
 
 		$qb = $this->createMock(IQueryBuilder::class);
 		$qb->method('expr')->willReturn($expr);
 		$qb->method('createNamedParameter')->willReturnCallback(
 			static fn ($value): IParameter => new class((string)json_encode($value)) implements IParameter {
-				public function __construct(private readonly string $sql) {
+				public function __construct(
+					private readonly string $sql,
+				) {
 				}
 
 				public function __toString(): string {
@@ -238,7 +237,9 @@ class RuleOnAMissingColumnTest extends TestCase {
 		);
 		$qb->method('createFunction')->willReturnCallback(
 			static fn ($sql): IQueryFunction => new class((string)$sql) implements IQueryFunction {
-				public function __construct(private readonly string $sql) {
+				public function __construct(
+					private readonly string $sql,
+				) {
 				}
 
 				public function __toString(): string {
@@ -276,7 +277,7 @@ class RuleOnAMissingColumnTest extends TestCase {
 	 * A call on one table.
 	 *
 	 * @param Schema $schema The schema.
-	 * @param string $table  The table.
+	 * @param string $table The table.
 	 *
 	 * @return RbacAccessCall The call.
 	 */
@@ -410,7 +411,7 @@ class RuleOnAMissingColumnTest extends TestCase {
 
 		$reader = static function (string $tableName) use ($pdo): array {
 			$columns = [];
-			foreach ($pdo->query('PRAGMA table_info('.$tableName.')')->fetchAll(PDO::FETCH_ASSOC) as $column) {
+			foreach ($pdo->query('PRAGMA table_info(' . $tableName . ')')->fetchAll(PDO::FETCH_ASSOC) as $column) {
 				$columns[strtolower($column['name'])] = true;
 			}
 
@@ -420,9 +421,9 @@ class RuleOnAMissingColumnTest extends TestCase {
 		$schema = $this->schema($this->allow(['depublication_date' => 'x']));
 		$rows = static function (string $table) use ($pdo, $handler, $schema): array {
 			$conditions = $handler->buildRbacConditionsSql((new RbacAccessCall(schema: $schema))->forAction('read')->onTable(tableName: $table))['conditions'];
-			$where = '('.implode(') OR (', $conditions).')';
+			$where = '(' . implode(') OR (', $conditions) . ')';
 
-			return $pdo->query('SELECT k FROM '.$table.' WHERE '.$where.' ORDER BY k')->fetchAll(PDO::FETCH_COLUMN);
+			return $pdo->query('SELECT k FROM ' . $table . ' WHERE ' . $where . ' ORDER BY k')->fetchAll(PDO::FETCH_COLUMN);
 		};
 
 		$this->assertSame([], $rows('openregister_table_1_7'));
