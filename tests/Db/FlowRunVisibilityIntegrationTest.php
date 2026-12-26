@@ -24,7 +24,7 @@
  * @copyright 2026 Conduction B.V.
  * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
  *
- * @spec openspec/changes/object-level-sharing-and-private-scope/tasks.md#task-9-4
+ * @spec openspec/changes/archive/2026-12-26-object-level-sharing-and-private-scope/tasks.md#task-9-4
  */
 
 declare(strict_types=1);

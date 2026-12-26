@@ -15,7 +15,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/object-level-sharing-and-private-scope/specs/object-level-sharing/spec.md
+ * @spec openspec/specs/object-level-sharing/spec.md
  */
 
 declare(strict_types=1);
@@ -97,7 +97,7 @@ interface ObjectShareLinksInterface {
 	 *
 	 * @return array<string, mixed> The stored authorization block after the write.
 	 *
-	 * @spec openspec/changes/object-level-sharing-and-private-scope/specs/object-level-sharing/spec.md
+	 * @spec openspec/specs/object-level-sharing/spec.md
 	 */
 	public function setScope(RegisterSchema $table, ScopeChange $change): array;
 }//end interface

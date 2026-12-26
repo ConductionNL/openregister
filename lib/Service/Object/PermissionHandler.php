@@ -2819,7 +2819,7 @@ class PermissionHandler implements PermissionHandlerInterface, ObjectAccessInter
 	 *
 	 * @return bool True when the caller holds a read grant on the check's object.
 	 *
-	 * @spec openspec/changes/object-level-sharing-and-private-scope/specs/object-level-sharing/spec.md
+	 * @spec openspec/specs/object-level-sharing/spec.md
 	 */
 	private function readGrantAdmits(PermissionCheck $check): bool {
 		$object = $check->object;

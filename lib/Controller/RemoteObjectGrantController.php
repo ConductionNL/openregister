@@ -25,7 +25,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/object-level-sharing-and-private-scope/specs/object-level-sharing/spec.md#requirement-a-remote-principal-reads-the-object-it-was-granted
+ * @spec openspec/specs/object-level-sharing/spec.md#requirement-a-remote-principal-reads-the-object-it-was-granted
  */
 
 declare(strict_types=1);
@@ -49,7 +49,7 @@ use OCP\IUserSession;
 /**
  * Remote object grant controller.
  *
- * @spec openspec/changes/object-level-sharing-and-private-scope/specs/object-level-sharing/spec.md#requirement-a-remote-principal-reads-the-object-it-was-granted
+ * @spec openspec/specs/object-level-sharing/spec.md#requirement-a-remote-principal-reads-the-object-it-was-granted
  */
 class RemoteObjectGrantController extends Controller {
 
@@ -84,7 +84,7 @@ class RemoteObjectGrantController extends Controller {
 	 *
 	 * @return JSONResponse `{ object, permissions, grantee }`, or 404 for every refusal.
 	 *
-	 * @spec openspec/changes/object-level-sharing-and-private-scope/specs/object-level-sharing/spec.md#requirement-a-remote-principal-reads-the-object-it-was-granted
+	 * @spec openspec/specs/object-level-sharing/spec.md#requirement-a-remote-principal-reads-the-object-it-was-granted
 	 */
 	#[PublicPage]
 	#[NoCSRFRequired]
@@ -112,7 +112,7 @@ class RemoteObjectGrantController extends Controller {
 	 *
 	 * @return JSONResponse `{ results, total }`, 401 without a session.
 	 *
-	 * @spec openspec/changes/object-level-sharing-and-private-scope/specs/object-level-sharing/spec.md#requirement-a-remote-principal-reads-the-object-it-was-granted
+	 * @spec openspec/specs/object-level-sharing/spec.md#requirement-a-remote-principal-reads-the-object-it-was-granted
 	 */
 	#[NoAdminRequired]
 	public function index(): JSONResponse {
@@ -135,7 +135,7 @@ class RemoteObjectGrantController extends Controller {
 	 *
 	 * @return JSONResponse The row, 401 without a session, 404 when not theirs or not served.
 	 *
-	 * @spec openspec/changes/object-level-sharing-and-private-scope/specs/object-level-sharing/spec.md#requirement-a-remote-principal-reads-the-object-it-was-granted
+	 * @spec openspec/specs/object-level-sharing/spec.md#requirement-a-remote-principal-reads-the-object-it-was-granted
 	 */
 	#[NoAdminRequired]
 	public function show(int $shareId): JSONResponse {

@@ -87,7 +87,7 @@ class ShareGrantAttributes {
 	 *
 	 * @return bool True when the share is a marked view from the folder's account.
 	 *
-	 * @spec openspec/changes/object-level-sharing-and-private-scope/specs/object-level-sharing/spec.md
+	 * @spec openspec/specs/object-level-sharing/spec.md
 	 */
 	public function isSharerAccess(IShare $share): bool {
 		try {

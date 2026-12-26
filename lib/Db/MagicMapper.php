@@ -7647,7 +7647,7 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	 *
 	 * @return array<string, int> Uuid => folder file id; objects without a numeric folder are absent.
 	 *
-	 * @spec openspec/changes/object-level-sharing-and-private-scope/specs/object-level-sharing/spec.md
+	 * @spec openspec/specs/object-level-sharing/spec.md
 	 */
 	#[\Override]
 	public function findFolderIdsByUuids(array $uuids): array {

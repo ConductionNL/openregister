@@ -15,7 +15,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/object-level-sharing-and-private-scope/specs/object-level-sharing/spec.md
+ * @spec openspec/specs/object-level-sharing/spec.md
  */
 
 declare(strict_types=1);
@@ -30,7 +30,7 @@ use OCP\IUserManager;
  * Mounts a sharer view {@see SharerFolderAccess} just opened for its holder, so it counts within
  * this request. A holder that cannot be resolved is left alone.
  *
- * @spec openspec/changes/object-level-sharing-and-private-scope/specs/object-level-sharing/spec.md
+ * @spec openspec/specs/object-level-sharing/spec.md
  */
 class SharerViewMount {
 
@@ -54,7 +54,7 @@ class SharerViewMount {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/object-level-sharing-and-private-scope/specs/object-level-sharing/spec.md
+	 * @spec openspec/specs/object-level-sharing/spec.md
 	 */
 	public function mountFor(string $uid, Folder $folder): void {
 		$user = $this->userManager->get($uid);

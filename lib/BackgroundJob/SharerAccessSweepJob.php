@@ -15,7 +15,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/object-level-sharing-and-private-scope/specs/object-level-sharing/spec.md
+ * @spec openspec/specs/object-level-sharing/spec.md
  */
 
 declare(strict_types=1);
@@ -42,7 +42,7 @@ use Throwable;
  * the admin group or an organisation withdrawing the right to manage grants.
  * This sweep ends those views.
  *
- * @spec openspec/changes/object-level-sharing-and-private-scope/specs/object-level-sharing/spec.md
+ * @spec openspec/specs/object-level-sharing/spec.md
  */
 class SharerAccessSweepJob extends TimedJob {
 
@@ -98,7 +98,7 @@ class SharerAccessSweepJob extends TimedJob {
 	 *
 	 * @return int How many views were ended.
 	 *
-	 * @spec openspec/changes/object-level-sharing-and-private-scope/specs/object-level-sharing/spec.md
+	 * @spec openspec/specs/object-level-sharing/spec.md
 	 */
 	public function sweep(): int {
 		$owner = $this->folders->getOpenRegisterUserFolder()->getOwner()?->getUID();

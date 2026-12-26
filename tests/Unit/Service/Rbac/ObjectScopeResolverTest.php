@@ -23,7 +23,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/object-level-sharing-and-private-scope/specs/private-object-scope/spec.md
+ * @spec openspec/specs/private-object-scope/spec.md
  */
 
 declare(strict_types=1);

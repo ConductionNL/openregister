@@ -35,7 +35,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/object-level-sharing-and-private-scope/tasks.md
+ * @spec openspec/changes/archive/2026-12-26-object-level-sharing-and-private-scope/tasks.md
  */
 
 declare(strict_types=1);

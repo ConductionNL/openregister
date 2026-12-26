@@ -15,7 +15,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/object-level-sharing-and-private-scope/specs/object-level-sharing/spec.md#requirement-a-caller-can-list-what-was-shared-with-them
+ * @spec openspec/specs/object-level-sharing/spec.md#requirement-a-caller-can-list-what-was-shared-with-them
  */
 
 declare(strict_types=1);
@@ -43,7 +43,7 @@ use Throwable;
  * can never show an object the caller could not open on its own page: a grant
  * narrows access inside a tenant and never crosses one (design D7, task 6.3).
  *
- * @spec openspec/changes/object-level-sharing-and-private-scope/specs/object-level-sharing/spec.md#requirement-a-caller-can-list-what-was-shared-with-them
+ * @spec openspec/specs/object-level-sharing/spec.md#requirement-a-caller-can-list-what-was-shared-with-them
  */
 class ObjectsSharedWithMeController extends Controller {
 
@@ -82,7 +82,7 @@ class ObjectsSharedWithMeController extends Controller {
 	 *
 	 * @return JSONResponse The rows, 401 without a session, 500 on a failed read.
 	 *
-	 * @spec openspec/changes/object-level-sharing-and-private-scope/specs/object-level-sharing/spec.md#requirement-a-caller-can-list-what-was-shared-with-them
+	 * @spec openspec/specs/object-level-sharing/spec.md#requirement-a-caller-can-list-what-was-shared-with-them
 	 */
 	#[NoAdminRequired]
 	public function index(): JSONResponse {
