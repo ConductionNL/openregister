@@ -24,6 +24,7 @@ import { navigationStore } from '../store/store.js'
 	<ExploreSchema v-if="navigationStore.dialog === 'exploreSchema'" />
 	<DeleteSchema v-if="navigationStore.dialog === 'deleteSchema'" />
 	<EditSchema v-if="navigationStore.modal === 'editSchema'" />
+	<ImportSchemaWizard v-if="navigationStore.modal === 'importSchemaWizard'" />
 	<ValidateSchema v-if="navigationStore.dialog === 'validateSchema'" />
 	<DeleteSchemaObjects v-if="navigationStore.dialog === 'deleteSchemaObjects'" />
 	<!-- Mounted only while open: its dialog is gated on the same key, and it
@@ -181,6 +182,9 @@ const DeleteSchemaObjects = defineAsyncComponent(
 	() => import('./schema/DeleteSchemaObjects.vue'),
 )
 const EditSchema = defineAsyncComponent(() => import('./schema/EditSchema.vue'))
+const ImportSchemaWizard = defineAsyncComponent(
+	() => import('./schema/ImportSchemaWizard.vue'),
+)
 const EditSchemaProperty = defineAsyncComponent(
 	() => import('./schema/EditSchemaProperty.vue'),
 )
@@ -213,6 +217,7 @@ export default {
 		PublishConfiguration,
 		PublishToGitlab,
 		EditSchema,
+		ImportSchemaWizard,
 		ExploreSchema,
 		DeleteSchema,
 		ValidateSchema,
