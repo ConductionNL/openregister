@@ -157,3 +157,5 @@ pat-check rc as=bobdebouwer-conduction expected=Rubenclaude-conduction pat=prese
 - 2026-12-26T01:09:42Z rc-7 run-end 4m reason:other: PAT acts as bobdebouwer-conduction (account bb), not rc; no GitHub writes per rule stories:none
 2026-12-26T01:16:33Z rc-8 start pat-check rc as=bobdebouwer-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=MISMATCH
 - 2026-12-26T01:16:33Z rc-8 run-end 6m reason:other: PAT in env is bb's login (bobdebouwer-conduction), so no GitHub writes this run per step 1 stories:
+- 2026-12-26T01:27:27Z rc-1 start
+pat-check rc as=bobdebouwer-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=MISMATCH
