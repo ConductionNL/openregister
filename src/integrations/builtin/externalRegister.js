@@ -31,6 +31,17 @@ function loadCard() {
 const ExternalRegisterCard = lazyLoader(loadCard, 'ExternalRegisterCard')
 
 /**
+ * The card and Vue's `createApp` in the card's own chunk, for the mount mode.
+ *
+ * @return {Promise<object>} The module: the card as `default`, and `createApp`.
+ */
+function loadMountableCard() {
+	return import(
+		/* webpackChunkName: "external-register-card" */ './externalRegisterMount.js'
+	)
+}
+
+/**
  * The card's own app per host element: the app once mounted, or a pending
  * token while the card's chunk loads (an unmount before it lands wins).
  *
@@ -95,12 +106,12 @@ function registerProp(register) {
 export async function mountExternalRegisterCard(el, props) {
 	const token = {}
 	mounted.set(el, token)
-	// Vue loads with the card, not with the every-page script.
-	const [module, { createApp }] = await Promise.all([loadCard(), import('vue')])
+	// Vue loads with the card, in the card's chunk, not with the every-page script.
+	const { default: card, createApp } = await loadMountableCard()
 	if (mounted.get(el) !== token) {
 		return
 	}
-	const app = createApp(module.default ?? module, externalRegisterCardProps(props))
+	const app = createApp(card, externalRegisterCardProps(props))
 	app.mount(el)
 	mounted.set(el, app)
 }
