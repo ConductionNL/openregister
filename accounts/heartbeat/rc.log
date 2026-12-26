@@ -411,3 +411,4 @@ pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=prese
 - 2026-12-26T17:07:12Z rc-1 run-end 40m reason:story-continued-next-run stories:ConductionNL/shillinq#4323
 - 2026-12-26T17:12:59Z rc-5 end ConductionNL/humaniq#1802 slice 2 PR humaniq#1806
 - 2026-12-26T17:12:59Z rc-5 run-end 20m reason:context-full stories:ConductionNL/shillinq#4224,ConductionNL/humaniq#1802,ConductionNL/filinq#3184
+2026-12-26T17:17:14Z rc-8 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
