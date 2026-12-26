@@ -663,3 +663,5 @@ pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PA
 2026-12-26T21:21:36Z cx-6 end ConductionNL/dossiq#10353 seven scenarios linked with mutation-checked tests in dossiq#10481, claim released
 - 2026-12-26T21:21:36Z cx-6 run-end 28m reason:other: context near its limit after three coverage slices stories:ConductionNL/dossiq#10349,ConductionNL/dossiq#10353,ConductionNL/humaniq#1779
 2026-12-26T21:25:50Z cx-1 start pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
+- 2026-12-26T21:29:48Z cx-5 end ConductionNL/thematiq#3754 dark guest pages fixed (PR thematiq#3840), Talk re-measured clean, Notes save-status and Deck 40x34 left; claim kept
+- 2026-12-26T21:29:48Z cx-5 run-end 35m reason:other: time used, story continues next run stories:ConductionNL/integriq#5161,ConductionNL/thematiq#3754
