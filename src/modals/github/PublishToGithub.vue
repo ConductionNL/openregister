@@ -502,20 +502,25 @@ export default {
 			this.branches = []
 			this.selectedBranch = null
 
-			if (value) {
-				// Handle both string (full_name) and object cases
-				const repoFullName =
-					typeof value === 'string'
-						? value
-						: value.value || value.full_name
-
-				const repo = this.repositories.find(
-					(r) => r.full_name === repoFullName,
-				)
-				if (repo) {
-					this.loadBranches(repo.owner, repo.name)
-				}
+			const repo = value ? this.repositoryOf(value) : undefined
+			if (repo) {
+				this.loadBranches(repo.owner, repo.name)
 			}
+		},
+
+		/**
+		 * The loaded repository a selection names.
+		 *
+		 * @param {string|object} value The selection: a full name or an option object
+		 * @return {object|undefined} The repository, when it is loaded
+		 * @spec exclude UI event helper — finds the repository an NcSelect value names.
+		 */
+		repositoryOf(value) {
+			// Handle both string (full_name) and object cases
+			const repoFullName =
+				typeof value === 'string' ? value : value.value || value.full_name
+
+			return this.repositories.find((r) => r.full_name === repoFullName)
 		},
 
 		/**
