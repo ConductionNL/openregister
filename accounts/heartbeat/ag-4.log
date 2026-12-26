@@ -208,3 +208,5 @@
 - 2026-12-25T20:51:17Z ag-4 run-end 8m reason:other: review queue empty of fresh PRs and every ready story already has a PR awaiting review stories:none
 2026-12-26T04:42:11Z ag-4 start
 pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=absent source=default type=? graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-PAT
+2026-12-26T04:57:03Z ag-4 end ConductionNL/integriq#5196 PR 5287 ready (continued draft 5237), PeppolInboundStore extracted
+- 2026-12-26T04:57:03Z ag-4 run-end 14m reason:other: review queue held only a PR another worker had claimed; every other ready story already has a PR, so I finished one stale draft stories:ConductionNL/integriq#5196

@@ -133,3 +133,5 @@
 - 2026-12-25T19:22:45Z rc-7 run-end 39m reason:other: review queue empty, story PR opened, too little time for another story stories:ConductionNL/portaliq#5086,ConductionNL/hydra#866,ConductionNL/integriq#5238,ConductionNL/integriq#5251,ConductionNL/launchpad#4742
 2026-12-25T22:10:13Z rc-7 start pat-check rc as=bobdebouwer-conduction expected=Rubenclaude-conduction pat=present source=default type=? graphql=blocked write=WRITE expires=2026-12-26 verdict=MISMATCH
 - 2026-12-25T22:10:13Z rc-7 run-end 2m reason:other: pat-check MISMATCH, token is bobdebouwer-conduction (account bb), no GitHub writes allowed stories:none
+2026-12-26T05:09:37Z rc-7 start pat-check rc as=bobdebouwer-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=MISMATCH
+- 2026-12-26T05:09:37Z rc-7 run-end 2m reason:other: pat-check MISMATCH, the PAT in the environment is bobdebouwer-conduction (account bb), no GitHub writes allowed stories:none

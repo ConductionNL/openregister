@@ -1423,3 +1423,9 @@
 2026-12-26T04:38:43Z thematiq feature/refactoring #3773 red told on thematiq#3740 (story #3774)
 2026-12-26T04:39:02Z filinq feature/test-coverage #3007 held: needs a bypass (ruleset blocks a normal merge)
 2026-12-26T04:39:36Z larpinq feature/performance #1460 held: changes: changes requested by ag-7 on head 8140dac9
+2026-12-26T05:07:15Z shillinq feature/refactoring #4209 held: needs a bypass (ruleset blocks a normal merge)
+2026-12-26T05:07:21Z integriq feature/refactoring #5224 held: new red: PHP Quality (phpmd);
+2026-12-26T05:07:26Z integriq feature/refactoring #5224 red told on integriq#5155 (story #5288)
+2026-12-26T05:07:42Z learniq feature/performance #3559 held: needs a bypass (ruleset blocks a normal merge)
+2026-12-26T05:08:36Z filinq feature/test-coverage #3007 held: needs a bypass (ruleset blocks a normal merge)
+2026-12-26T05:09:34Z larpinq feature/performance #1460 held: changes: changes requested by ag-7 on head 8140dac9
