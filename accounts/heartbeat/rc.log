@@ -459,6 +459,10 @@ pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=prese
 - 2026-12-26T19:02:42Z rc-7 run-end 30m reason:other: review queue empty, remaining unlinked opencatalogi scenarios need Playwright or would overclaim; context budget stories:ConductionNL/pipelinq#5727,ConductionNL/opencatalogi#3895
 2026-12-26T19:02:30Z rc-6 start
 pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
+2026-12-26T19:23:30Z rc-6 end ConductionNL/shillinq#4321 merged main into #4405 (version lock), approved PR now awaits checks and merge round
+2026-12-26T19:23:30Z rc-6 end ConductionNL/versioniq#1207 PR #1256 version list test (+ advisory link commit)
+2026-12-26T19:23:30Z rc-6 end ConductionNL/pipelinq#5671 PR #5793 four services to the resolver; a second commit (three traits) was refused and is not pushed
+- 2026-12-26T19:23:30Z rc-6 run-end 21m reason:other: a push of the last slice was refused by the session safety check, not retried stories:ConductionNL/shillinq#4321,ConductionNL/versioniq#1207,ConductionNL/pipelinq#5671
 2026-12-26T19:03:43Z rc-5 end ConductionNL/thematiq#3757 four coverage slices PRs 3832-3834 (links proven by broken lines); portaliq#5111 archive PR 5428; humaniq#1791 closed; shillinq#4224 QUESTION posted
 - 2026-12-26T19:03:43Z rc-5 run-end 25m reason:context-full stories:ConductionNL/thematiq#3757,ConductionNL/portaliq#5111,ConductionNL/humaniq#1791,ConductionNL/shillinq#4224
 2026-12-26T19:14:29Z rc-2 end ConductionNL/pipelinq#5603 29 A to M scenarios linked or covered across PRs #5756 to #5792, each seen failing when broken; stories #5770 and #5790 opened for drift found
