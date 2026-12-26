@@ -96,13 +96,27 @@ class QualityAuditEvaluator {
 		$faults = array_merge($faults, $this->populationFaults(population: ($audit['population'] ?? null)));
 		$faults = array_merge($faults, $this->ruleFaults(rules: ($audit['rules'] ?? null)));
 
-		$tolerance = ($audit['tolerance'] ?? null);
-		if ((is_int($tolerance) === false && is_float($tolerance) === false) || $tolerance < 0 || $tolerance > 1) {
+		if (self::isTolerance(tolerance: ($audit['tolerance'] ?? null)) === false) {
 			$faults[] = 'tolerance: a number from 0 to 1.';
 		}
 
 		return $faults;
 	}//end definitionFaults()
+
+	/**
+	 * Whether a value is a usable tolerance: a number from 0 to 1.
+	 *
+	 * @param mixed $tolerance The configured tolerance.
+	 *
+	 * @return bool True for a number from 0 to 1.
+	 */
+	private static function isTolerance(mixed $tolerance): bool {
+		if (is_int($tolerance) === false && is_float($tolerance) === false) {
+			return false;
+		}
+
+		return ($tolerance < 0 || $tolerance > 1) === false;
+	}//end isTolerance()
 
 	/**
 	 * Evaluate an audit over its population.
