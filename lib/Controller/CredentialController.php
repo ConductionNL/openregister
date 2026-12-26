@@ -36,30 +36,16 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Controller;
 
 use OCA\OpenRegister\Kernel\Contracts\AppIdentity;
-use OCA\OpenRegister\Controller\Support\CredentialBrokerCalls;
 use OCA\OpenRegister\Controller\Support\CredentialControllerServices;
-use OCA\OpenRegister\Controller\Support\CredentialDataWrites;
-use OCA\OpenRegister\Controller\Support\CredentialDeletion;
-use OCA\OpenRegister\Controller\Support\CredentialListing;
-use OCA\OpenRegister\Controller\Support\CredentialManagementGuard;
-use OCA\OpenRegister\Controller\Support\CredentialMints;
-use OCA\OpenRegister\Controller\Support\CredentialShareRequest;
-use OCA\OpenRegister\Controller\Support\CredentialProviderListings;
-use OCA\OpenRegister\Controller\Support\CredentialsSharedWithCaller;
-use OCA\OpenRegister\Controller\Support\CredentialUpdates;
+use OCA\OpenRegister\Controller\Support\CredentialHelpers;
 use OCA\OpenRegister\Service\Credential\CredentialBrokerService;
-use OCA\OpenRegister\Service\Credential\CredentialStore;
 use OCA\OpenRegister\Kernel\Contracts\Core\SharePrincipalsInterface;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\NoAdminRequired;
 use OCP\AppFramework\Http\Attribute\NoCSRFRequired;
 use OCP\AppFramework\Http\JSONResponse;
-use OCP\IGroupManager;
-use OCP\IL10N;
 use OCP\IRequest;
-use OCP\IUserSession;
-use Psr\Log\LoggerInterface;
 use Throwable;
 
 /**
@@ -126,16 +112,16 @@ class CredentialController extends Controller {
 			return new JSONResponse(['message' => 'Unauthorized'], Http::STATUS_UNAUTHORIZED);
 		}
 
-		if ($this->mints()->requestedScope() === self::SCOPE_ORGANISATION) {
-			return $this->listing()->indexOrganisation(uid: $uid);
+		if ($this->helpers()->mints()->requestedScope() === self::SCOPE_ORGANISATION) {
+			return $this->helpers()->listing()->indexOrganisation(uid: $uid);
 		}
 
-		$objects = $this->listing()->listCredentialObjects();
+		$objects = $this->helpers()->listing()->listCredentialObjects();
 		if ($objects instanceof JSONResponse) {
 			return $objects;
 		}
 
-		return new JSONResponse(['results' => $this->listing()->ownPersonal(objects: $objects, uid: $uid)]);
+		return new JSONResponse(['results' => $this->helpers()->listing()->ownPersonal(objects: $objects, uid: $uid)]);
 	}//end index()
 
 	/**
@@ -156,7 +142,7 @@ class CredentialController extends Controller {
 			return new JSONResponse(['message' => 'Unauthorized'], Http::STATUS_UNAUTHORIZED);
 		}
 
-		return new JSONResponse(['results' => (new CredentialProviderListings(services: $this->services))->all()]);
+		return new JSONResponse(['results' => $this->helpers()->providerListings()->all()]);
 	}//end providers()
 
 	/**
@@ -188,7 +174,7 @@ class CredentialController extends Controller {
 			return new JSONResponse(['message' => 'Unauthorized'], Http::STATUS_UNAUTHORIZED);
 		}
 
-		return $this->mints()->mintFor(uid: $uid);
+		return $this->helpers()->mints()->mintFor(uid: $uid);
 	}//end create()
 
 	/**
@@ -203,12 +189,12 @@ class CredentialController extends Controller {
 	 */
 	#[NoAdminRequired]
 	public function update(string $id): JSONResponse {
-		$existing = $this->guard()->ensureManageable(id: $id, uid: $this->currentUid());
+		$existing = $this->helpers()->guard()->ensureManageable(id: $id, uid: $this->currentUid());
 		if ($existing instanceof JSONResponse) {
 			return $existing;
 		}
 
-		return $this->updates()->update(existing: $existing, id: $id);
+		return $this->helpers()->updates()->update(existing: $existing, id: $id);
 	}//end update()
 
 	/**
@@ -222,7 +208,7 @@ class CredentialController extends Controller {
 	 */
 	#[NoAdminRequired]
 	public function shares(string $id): JSONResponse {
-		$existing = $this->guard()->ensureManageable(id: $id, uid: $this->currentUid());
+		$existing = $this->helpers()->guard()->ensureManageable(id: $id, uid: $this->currentUid());
 		if ($existing instanceof JSONResponse) {
 			return $existing;
 		}
@@ -232,7 +218,7 @@ class CredentialController extends Controller {
 			sharedWith: ($data[SharePrincipalsInterface::PROP_SHARED_WITH] ?? null)
 		);
 
-		return new JSONResponse($this->shareRequest()->sharePayload(sharedWith: $valid, data: $data));
+		return new JSONResponse($this->helpers()->shareRequest()->sharePayload(sharedWith: $valid, data: $data));
 	}//end shares()
 
 	/**
@@ -260,17 +246,17 @@ class CredentialController extends Controller {
 	 */
 	#[NoAdminRequired]
 	public function updateShares(string $id): JSONResponse {
-		$existing = $this->guard()->ensureManageable(id: $id, uid: $this->currentUid());
+		$existing = $this->helpers()->guard()->ensureManageable(id: $id, uid: $this->currentUid());
 		if ($existing instanceof JSONResponse) {
 			return $existing;
 		}
 
-		$valid = $this->shareRequest()->requestedShareEntries();
+		$valid = $this->helpers()->shareRequest()->requestedShareEntries();
 		if ($valid instanceof JSONResponse) {
 			return $valid;
 		}
 
-		return $this->dataWrites()->saveShares(existing: $existing, sharedWith: $valid);
+		return $this->helpers()->dataWrites()->saveShares(existing: $existing, sharedWith: $valid);
 	}//end updateShares()
 
 	/**
@@ -293,7 +279,7 @@ class CredentialController extends Controller {
 		}
 
 		try {
-			$shared = (new CredentialsSharedWithCaller(services: $this->services))->listFor(uid: $uid);
+			$shared = $this->helpers()->sharedWithCaller()->listFor(uid: $uid);
 		} catch (Throwable $e) {
 			return new JSONResponse(['message' => 'Unable to list shared credentials'], Http::STATUS_INTERNAL_SERVER_ERROR);
 		}
@@ -315,20 +301,20 @@ class CredentialController extends Controller {
 	#[NoAdminRequired]
 	public function destroy(string $id): JSONResponse {
 		$uid = $this->currentUid();
-		$existing = $this->guard()->ensureManageable(id: $id, uid: $uid);
+		$existing = $this->helpers()->guard()->ensureManageable(id: $id, uid: $uid);
 		if ($existing instanceof JSONResponse) {
 			return $existing;
 		}
 
 		$uuid  = (string) $existing->getUuid();
-		$scope = $this->guard()->scopeOf(data: $existing->getObject());
+		$scope = $this->helpers()->guard()->scopeOf(data: $existing->getObject());
 
-		$inUse = $this->deletion()->stillReferenced(uuid: $uuid);
+		$inUse = $this->helpers()->deletion()->stillReferenced(uuid: $uuid);
 		if ($inUse !== null) {
 			return $inUse;
 		}
 
-		return $this->deletion()->deleteCredential(uuid: $uuid, scope: $scope);
+		return $this->helpers()->deletion()->deleteCredential(uuid: $uuid, scope: $scope);
 	}//end destroy()
 
 	/**
@@ -395,7 +381,7 @@ class CredentialController extends Controller {
 		$method = (string)$this->request->getParam('method', 'GET');
 		$path = (string)$this->request->getParam('path', '');
 
-		$calls = $this->brokerCalls();
+		$calls = $this->helpers()->brokerCalls();
 
 		return $calls->brokered(
 			call: fn (): array => $calls->tokenBrokeredRequest(
@@ -441,7 +427,7 @@ class CredentialController extends Controller {
 		}
 
 		$appId = trim((string)$this->request->getParam('appId', ''));
-		$calls = $this->brokerCalls();
+		$calls = $this->helpers()->brokerCalls();
 		if ($appId === '' || $calls->appNonceAdmits(appId: $appId) === false) {
 			return new JSONResponse(['message' => 'Request not permitted'], Http::STATUS_FORBIDDEN);
 		}
@@ -461,91 +447,11 @@ class CredentialController extends Controller {
 	}//end currentUid()
 
 	/**
-	 * The scope-aware management guard (D4).
+	 * The per-request helpers the endpoints delegate to.
 	 *
-	 * @return CredentialManagementGuard The guard.
-	 *
-	 * @spec openspec/specs/credential-broker/spec.md
+	 * @return CredentialHelpers The helpers, bound to this request.
 	 */
-	private function guard(): CredentialManagementGuard {
-		return new CredentialManagementGuard(services: $this->services);
-	}//end guard()
-
-	/**
-	 * The create-request helpers bound to this request.
-	 *
-	 * @return CredentialMints The helpers.
-	 *
-	 * @spec openspec/specs/credential-broker/spec.md
-	 */
-	private function mints(): CredentialMints {
-		return new CredentialMints(services: $this->services, request: $this->request);
-	}//end mints()
-
-	/**
-	 * The credential row and share-list write helpers bound to this request.
-	 *
-	 * @return CredentialDataWrites The helpers.
-	 *
-	 * @spec openspec/specs/credential-broker/spec.md
-	 */
-	private function dataWrites(): CredentialDataWrites {
-		return new CredentialDataWrites(services: $this->services, request: $this->request);
-	}//end dataWrites()
-
-	/**
-	 * The update helpers bound to this request.
-	 *
-	 * @return CredentialUpdates The helpers.
-	 *
-	 * @spec openspec/specs/credential-broker/spec.md
-	 */
-	private function updates(): CredentialUpdates {
-		return new CredentialUpdates(services: $this->services, request: $this->request);
-	}//end updates()
-
-	/**
-	 * The broker-call helpers bound to this request.
-	 *
-	 * @return CredentialBrokerCalls The helpers.
-	 *
-	 * @spec openspec/specs/credential-broker/spec.md
-	 */
-	private function brokerCalls(): CredentialBrokerCalls {
-		return new CredentialBrokerCalls(services: $this->services, request: $this->request);
-	}//end brokerCalls()
-
-	/**
-	 * The delete helpers bound to this request.
-	 *
-	 * @return CredentialDeletion The helpers.
-	 *
-	 * @spec openspec/specs/credential-broker/spec.md
-	 */
-	private function deletion(): CredentialDeletion {
-		return new CredentialDeletion(services: $this->services, request: $this->request);
-	}//end deletion()
-
-	/**
-	 * The share-request helpers bound to this request.
-	 *
-	 * @return CredentialShareRequest The helpers.
-	 *
-	 * @spec openspec/changes/shared-credentials-and-flows/specs/credential-sharing/spec.md
-	 */
-	private function shareRequest(): CredentialShareRequest {
-		return new CredentialShareRequest(services: $this->services, request: $this->request);
-	}//end shareRequest()
-
-	/**
-	 * The listing helpers bound to this request.
-	 *
-	 * @return CredentialListing The helpers.
-	 *
-	 * @spec openspec/specs/credential-broker/spec.md
-	 */
-	private function listing(): CredentialListing {
-		return new CredentialListing(services: $this->services, request: $this->request);
-	}//end listing()
-
+	private function helpers(): CredentialHelpers {
+		return new CredentialHelpers(services: $this->services, request: $this->request);
+	}//end helpers()
 }//end class

@@ -6286,6 +6286,7 @@ Controller/Support/CredentialUpdateTarget.php,,Controller,,,,,Integrations
 Controller/Support/CredentialUpdates.php,,Controller,,,,,Integrations
 Controller/Support/CredentialBrokerCalls.php,,Controller,,,,,Integrations
 Controller/Support/CredentialDataWrites.php,,Controller,,,,,Integrations
+Controller/Support/CredentialHelpers.php,,Controller,,,,,Integrations
 Controller/Support/CredentialDeletion.php,,Controller,,,,,Integrations
 Controller/Support/CredentialListing.php,,Controller,,,,,Integrations
 Controller/Support/CredentialMints.php,,Controller,,,,,Integrations
