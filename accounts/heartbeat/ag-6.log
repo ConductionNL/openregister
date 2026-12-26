@@ -216,3 +216,4 @@
 2026-12-25T22:57:09Z ag-6 start pat-check ag-6 as=algorithm-conduction expected=none pat=absent source=default type=? graphql=blocked write=WRITE expires=2026-12-26 verdict=MISMATCH
 2026-12-25T23:00:28Z ag-6 end none no buildable story: 17212 waits on QUESTION, 1219/3672/5273 done or dependent on open PRs, 17190 waits on engine 17163
 - 2026-12-25T23:00:28Z ag-6 run-end 8m reason:other: review queue empty, own PRs approved, every ready story already has an open PR or waits on a decision or an engine story stories:none
+2026-12-26T10:56:24Z ag-6 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
