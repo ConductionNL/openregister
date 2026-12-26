@@ -103,18 +103,45 @@ class ReportTemplateGenerator {
 	 */
 	public function generate(array $template, ReportPeriod $period, string $format): array {
 		$this->assertAudience(template: $template);
-		$sections = $this->sections(template: $template);
 		// Checked before anything is read, like the sections.
-		$logReads   = self::logsReads(template: $template);
+		$logReads = self::logsReads(template: $template);
+		[$resolved, $counted] = $this->resolvedSections(template: $template, period: $period);
+		if ($logReads === true) {
+			$this->readLog?->record(template: $template, counted: $counted);
+		}
+
+		$content = new ReportContent(
+			dashboard: $this->reportPayload(template: $template, period: $period, widgets: array_column($resolved, 'widget')),
+			resolvedWidgets: $resolved
+		);
+
+		return $this->renderService->renderContent(content: $content, format: $format);
+	}//end generate()
+
+	/**
+	 * Every section resolved over the period in template order, each compared section followed by its
+	 * previous year, and the source and period of every count for the read log. Sections are computed in
+	 * dependency order, so a `within` section sees the keys of the section it names.
+	 *
+	 * @param array<string, mixed> $template The template.
+	 * @param ReportPeriod         $period   The period.
+	 *
+	 * @return array{0: list<array{widget: array<string, mixed>, data: array<string, mixed>}>, 1: list<array{0: ReportSectionSource, 1: ReportPeriod}>}
+	 *
+	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-configurable-report-templates
+	 */
+	private function resolvedSections(array $template, ReportPeriod $period): array {
+		$sections   = $this->sections(template: $template);
 		$byPosition = [];
 		$keys       = [];
 		$sets       = [];
 		$counted    = [];
 		$within     = new ReportSectionWithin();
 		foreach ($within->computingOrder(sections: $sections) as $position) {
-			$section = $sections[$position];
-			$current = $this->resolvedSection(template: $template, section: $section, period: $period, sets: $sets);
-			$counted[] = [new ReportSectionSource(template: $template, section: $section), $period];
+			$section   = $sections[$position];
+			$source    = new ReportSectionSource(template: $template, section: $section);
+			$current   = $this->resolvedSection(template: $template, section: $section, period: $period, sets: $sets);
+			$counted[] = [$source, $period];
 			if (is_string($section['within'] ?? null) === true) {
 				$current['data'] = $within->limited(data: $current['data'], keys: ($keys[$section['within']] ?? []));
 			}
@@ -127,24 +154,13 @@ class ReportTemplateGenerator {
 			$byPosition[$position] = [$current];
 			if (($section['compareWithPreviousYear'] ?? false) === true) {
 				$byPosition[$position][] = $this->resolvedSection(template: $template, section: $section, period: $period->previousYear());
-				$counted[] = [new ReportSectionSource(template: $template, section: $section), $period->previousYear()];
+				$counted[] = [$source, $period->previousYear()];
 			}
 		}//end foreach
 
-		if ($logReads === true) {
-			$this->readLog?->record(template: $template, counted: $counted);
-		}
-
 		ksort($byPosition);
-		$resolved = array_merge(...array_values($byPosition));
-
-		$content = new ReportContent(
-			dashboard: $this->reportPayload(template: $template, period: $period, widgets: array_column($resolved, 'widget')),
-			resolvedWidgets: $resolved
-		);
-
-		return $this->renderService->renderContent(content: $content, format: $format);
-	}//end generate()
+		return [array_merge(...array_values($byPosition)), $counted];
+	}//end resolvedSections()
 
 	/**
 	 * Refuse a template whose audience the signed-in user is outside of; one that names an audience is refused when nobody can decide.
