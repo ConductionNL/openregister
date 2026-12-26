@@ -2224,6 +2224,17 @@ class SchemasControllerTest extends TestCase {
 		$this->assertSame(200, $result->getStatus());
 	}//end testUploadExistingSchemaById()
 
+	public function testUploadToAnUnknownSchemaIdAnswers404(): void {
+		$this->schemaMapper->method('find')
+			->willThrowException(new \OCP\AppFramework\Db\DoesNotExistException('Schema not found'));
+		$this->schemaMapper->expects($this->never())->method('update');
+
+		$result = $this->controller->upload(404);
+
+		$this->assertSame(404, $result->getStatus());
+		$this->assertSame(['error' => 'Schema not found'], $result->getData());
+	}//end testUploadToAnUnknownSchemaIdAnswers404()
+
 	public function testUploadReturns500OnGenericException(): void {
 		$this->uploadService->method('getUploadedJson')->willReturn(['title' => 'Test']);
 		$this->request->method('getParams')->willReturn([]);

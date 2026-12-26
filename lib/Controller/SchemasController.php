@@ -2867,6 +2867,8 @@ class SchemasController extends Controller implements EnvelopedDefinitionControl
 	 * @param JSONResponse $response The response of applying the draft.
 	 *
 	 * @return JSONResponse The stored schema without its draft, or the response as given.
+	 *
+	 * @throws DoesNotExistException When the schema the update answered with is gone before it is read back.
 	 */
 	private function withDraftCleared(JSONResponse $response): JSONResponse {
 		$data = $response->getData();
@@ -3433,7 +3435,7 @@ class SchemasController extends Controller implements EnvelopedDefinitionControl
 	 *
 	 * @param int|null $id The ID of the schema to update, or null for a new schema.
 	 *
-	 * @return Schema|JSONResponse The schema, or the 403 of {@see uploadPermissionError()}.
+	 * @return Schema|JSONResponse The schema, the 404 for an unknown id, or the 403 of {@see uploadPermissionError()}.
 	 *
 	 * @SuppressWarnings(PHPMD.StaticAccess)  Uuid::v4 is a named constructor.
 	 * @SuppressWarnings(PHPMD.ShortVariable) $id matches the {id} URL route parameter.
@@ -3442,7 +3444,11 @@ class SchemasController extends Controller implements EnvelopedDefinitionControl
 		$schema = new Schema();
 		$schema->setUuid(Uuid::v4()->toRfc4122());
 		if ($id !== null) {
-			$schema = $this->schemaMapper->find($id);
+			try {
+				$schema = $this->schemaMapper->find($id);
+			} catch (DoesNotExistException $e) {
+				return new JSONResponse(data: ['error' => 'Schema not found'], statusCode: 404);
+			}
 		}
 
 		$denied = $this->uploadPermissionError(schema: $schema, id: $id);
@@ -3947,6 +3953,8 @@ class SchemasController extends Controller implements EnvelopedDefinitionControl
 	 *
 	 * @return array<int, Schema> The referenced schemas, once each.
 	 *
+	 * @throws DoesNotExistException When there is no schema with that id; related() answers it with a 404.
+	 *
 	 * @SuppressWarnings(PHPMD.ShortVariable) $id matches the {id} URL route parameter.
 	 */
 	private function outgoingSchemas(int|string $id): array {
@@ -4122,6 +4130,8 @@ class SchemasController extends Controller implements EnvelopedDefinitionControl
 	 * @param Schema $schema The schema.
 	 *
 	 * @return array<int, array{register: int, indexes: mixed}> One entry per register.
+	 *
+	 * @throws DoesNotExistException When a register that lists the schema is gone; indexes() answers it with a 404.
 	 */
 	private function indexesPerRegister(Schema $schema): array {
 		$results = [];
