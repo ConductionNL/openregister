@@ -566,3 +566,5 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 - 2026-12-26T23:25:33Z bb-7 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
 2026-12-26T23:36:39Z bb-3 end reviewed 13 PRs (openregister#17755, pipelinq#5820/5823/5840, versioniq#1259/1265/1262, opencatalogi#3957, shillinq#4426/4443/4438, portaliq#5468, launchpad#4781) all approved
 - 2026-12-26T23:36:39Z bb-3 run-end 40m reason:other: review queue list timed out after 13 reviews; no building started stories:none
+2026-12-26T23:44:38Z bb-4 end reviews: hermiq#2686 APPROVE, hermiq#2688 APPROVE, decidiq#3304 APPROVE, decidiq#3305 APPROVE, decidiq#3298 APPROVE, thematiq#3738 APPROVE, thematiq#3824 APPROVE, thematiq#3841 CHANGES, pipelinq#5797 APPROVE
+- 2026-12-26T23:44:38Z bb-4 run-end 46m reason:other: review queue worked, many reviews already claimed by other workers stories:none
