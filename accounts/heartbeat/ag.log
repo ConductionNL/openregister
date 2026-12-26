@@ -83,3 +83,8 @@ pat-check ag-1 as=algorithm-conduction expected=none pat=absent verdict=MISMATCH
 - 2026-12-26T01:26:57Z ag-8 end ConductionNL/buildiq#2621 PR #2636 clears gates 16, 24 and 49 on the promotion; gate 122 (96 units) split into buildiq#2631-#2634
 - 2026-12-26T01:26:57Z ag-8 end ConductionNL/buildiq#2633 PR #2635 puts 21 of 23 units under the floor (96 to 83 locally), two left
 - 2026-12-26T01:26:57Z ag-8 run-end 45m reason:other: run time used stories:ConductionNL/buildiq#2621,ConductionNL/buildiq#2633
+2026-12-26T01:33:34Z ag-7 end ConductionNL/openregister#17263 all five change tasks on branch feature/17263/report-section-limited-to-section (0279062b); PR next run (one PR per repo per run)
+2026-12-26T01:33:34Z ag-7 end ConductionNL/openregister#17261 PR #17265 ready for review (count_distinct in report sections)
+2026-12-26T01:33:34Z ag-7 end ConductionNL/portaliq#5229 PR #5260 (link list footer, account organisation card)
+2026-12-26T01:33:34Z ag-7 end ConductionNL/portaliq#5224 PR #5259 (Ticket column heading) and pipelinq#5673 (archive conversation-sender-full-name)
+- 2026-12-26T01:33:34Z ag-7 run-end 35m reason:other: stopped with the context near its limit after the hand-off notes stories:ConductionNL/versioniq#1219,ConductionNL/integriq#5273,ConductionNL/nextcloud-vue#3679,ConductionNL/hydra#863,ConductionNL/portaliq#5224,ConductionNL/portaliq#5229,ConductionNL/hermiq#2657,ConductionNL/openregister#16978,ConductionNL/openregister#17261,ConductionNL/openregister#17263
