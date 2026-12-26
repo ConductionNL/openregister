@@ -199,3 +199,5 @@ pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=prese
 2026-12-26T23:03:26Z rn-8 end ConductionNL/opencatalogi#3895 seven coverage slices into feature/test-coverage (#3959-#3965), 18 woo-compliance scenarios linked, claim released
 2026-12-26T23:03:26Z rn-8 end reviews: approved portaliq#5378 and portaliq#5419
 - 2026-12-26T23:03:26Z rn-8 run-end 43m reason:other: 45-minute budget used stories:ConductionNL/pipelinq#5824,ConductionNL/opencatalogi#3895
+2026-12-26T23:08:18Z rn-6 start
+pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
