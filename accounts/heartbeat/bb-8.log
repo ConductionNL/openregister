@@ -4,3 +4,4 @@
 2026-12-26T00:31:50Z bb-8 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
 2026-12-26T01:07:32Z bb-8 end ConductionNL/hydra#857 integriq#5278 head 694c9656: setup publishes the imported flows, 39/40 on NC35 with openregister#17256; built openregister#17256 for new story openregister#17250 (dry run acts as its caller); G.20 outcome count is next
 - 2026-12-26T01:07:32Z bb-8 run-end 38m reason:other: time budget nearly used, next step needs a fresh run stories:ConductionNL/hydra#857,ConductionNL/openregister#17250
+2026-12-26T09:34:01Z bb-8 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
