@@ -89,6 +89,18 @@ final class ReportSectionQueryDirectTest extends TestCase {
 		$this->assertSame([2, 0], array_column($data['groups'], 'value'));
 	}//end testAGroupedSectionGroupsOnItsFieldAndKeepsListedRows()
 
+	public function testAGroupedSectionWithALimitKeepsTheTopGroupsAndSumsTheRest(): void {
+		$groups = [['key' => 'a', 'value' => 1], ['key' => 'b', 'value' => 7], ['key' => 'c', 'value' => 4], ['key' => 'd', 'value' => 2]];
+		$data = $this->query(['groups' => $groups])->data(
+			self::source(),
+			['groupBy' => 'onderwerp', 'orderBy' => 'value', 'direction' => 'desc', 'limit' => 2, 'other' => 'Overig'],
+			self::period()
+		);
+
+		$this->assertSame(['b', 'c', 'Overig'], array_column($data['groups'], 'key'));
+		$this->assertSame([7, 4, 3], array_column($data['groups'], 'value'));
+	}//end testAGroupedSectionWithALimitKeepsTheTopGroupsAndSumsTheRest()
+
 	/**
 	 * @spec openspec/changes/report-distinct-count/specs/rapportage-bi-export/spec.md#requirement-a-report-section-may-count-distinct-values
 	 */

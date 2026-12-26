@@ -11,6 +11,13 @@
  *   - `total`   one number;
  *   - `grouped` a count (or sum, avg, min, max) per value of `groupBy`, with
  *               every key the section lists in `rows` present, 0 included;
+ *               `orderBy` (`value` or `key`), `direction` (`asc`, `desc`)
+ *               and `limit` keep the first N groups and sum the rest into
+ *               one row labelled `other` (a label, or false to leave the
+ *               rest out). Equal values keep a stable order by key. Top
+ *               five subjects:
+ *               `{"type": "grouped", "groupBy": "onderwerp", "orderBy":
+ *               "value", "direction": "desc", "limit": 5, "other": "Overig"}`;
  *   - `series`  a count per `interval` bucket (day, week, month, quarter,
  *               year) of the date property, every bucket present;
  *   - `metric`  a calculated metric: an `expression` over aggregations
@@ -102,6 +109,8 @@ class ReportTemplateGenerator {
 	 * @throws \RuntimeException When a section's register or schema does not exist.
 	 *
 	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-configurable-report-templates
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) ReportSectionWithin is a stateless helper over the template's sections.
 	 */
 	public function generate(array $template, ReportPeriod $period, string $format): array {
 		$this->assertAudience(template: $template);
@@ -207,8 +216,8 @@ class ReportTemplateGenerator {
 			);
 		}
 
-		if ($type === 'grouped' && is_string($section['groupBy'] ?? null) === false) {
-			throw new InvalidArgumentException(sprintf('Grouped section %s MUST name `groupBy`', (string)$index));
+		if ($type === 'grouped') {
+			$this->sectionQuery->assertGrouped(section: $section, index: $index);
 		}
 
 		if ($type === 'metric') {

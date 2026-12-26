@@ -24,7 +24,8 @@ namespace OCA\OpenRegister\Search\Service\Reporting;
 
 /**
  * Puts every row a section lists in its groups, 0 included, so a report
- * cannot suggest a listed key does not apply because nothing matched it.
+ * cannot suggest a listed key does not apply because nothing matched it;
+ * then orders and cuts them as the section asks (ReportGroupRanking).
  */
 final class ReportSectionRows {
 	/**
@@ -59,6 +60,36 @@ final class ReportSectionRows {
 
 		return array_merge($result, array_values($byKey));
 	}//end withListedRows()
+
+	/**
+	 * The groups ordered and cut after `limit` as the section asks, the rest in one row.
+	 *
+	 * @param array<int, array<string, mixed>> $groups  The groups, listed rows already in place.
+	 * @param array<string, mixed>             $section The section (`orderBy`, `direction`, `limit`, `other`, `metric`).
+	 *
+	 * @return array<int, array<string, mixed>>
+	 *
+	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-configurable-report-templates
+	 */
+	public function ranked(array $groups, array $section): array {
+		return (new ReportGroupRanking())->ranked(groups: $groups, section: $section);
+	}//end ranked()
+
+	/**
+	 * Refuse ordering options a grouped section cannot take, before anything is read.
+	 *
+	 * @param array<string, mixed> $section The section.
+	 * @param int|string           $index   Its position, for the message.
+	 *
+	 * @return void
+	 *
+	 * @throws \InvalidArgumentException When an option has a value it cannot take.
+	 *
+	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-configurable-report-templates
+	 */
+	public function assertRanking(array $section, int|string $index): void {
+		(new ReportGroupRanking())->assertSection(section: $section, index: $index);
+	}//end assertRanking()
 
 	/**
 	 * A grouped section with a second field, as a cross table (see ReportPivotSection).
