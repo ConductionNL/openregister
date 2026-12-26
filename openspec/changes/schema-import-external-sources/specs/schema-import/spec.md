@@ -329,7 +329,7 @@ The mapper SHALL never emit a `type` array; a nullable union takes its first non
 
 ### Requirement: Objecttypen API instances are schema providers (REQ-SIE-005)
 
-A provider of kind `objecttypen-api` SHALL browse `GET {baseUrl}/api/v2/objecttypes` and `GET .../objecttypes/{uuid}/versions`, offer each version (latest published by default), import the chosen version's `jsonSchema` through the JSON Schema mapper, use the objecttype's `name` and `description` as title and description, and record the version URL and integer as upstream. The token SHALL be sent as `Authorization: Token <token>` to the configured base host only.
+A provider of kind `objecttypen-api` SHALL browse `GET {baseUrl}/api/v2/objecttypes` and `GET .../objecttypes/{uuid}/versions`, offer each version (latest published by default), import the chosen version's `jsonSchema` through the JSON Schema mapper, use the objecttype's `name` and `description` as title and description, and record the version URL and integer as upstream. The token SHALL be sent as `Authorization: Token <token>` to the configured base host only. A `next` link is followed only when it has the same scheme, host and port as the base URL. `upstream.version` is the version integer written as a string (`"2"`). A reference pinned as `<uuid>@<n>` imports that version whatever its status, a draft included; without a pin only the latest published version is imported.
 
 #### Scenario: Import an objecttype version
 - GIVEN a provider with two objecttypes, `Boom` having versions 1 and 2 (2 published)
