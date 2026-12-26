@@ -176,3 +176,5 @@
 - 2026-12-26T04:47:17Z cx-4 start pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
 2026-12-26T04:48:50Z cx-6 end openregister#16970 X58 marked done on main (modularity/packages 5e0dfb47b); Y51 slices 1-2 in PR #17331 into feature/refactoring (edges 709->695), slice 3 left
 - 2026-12-26T04:48:50Z cx-6 run-end 58m reason:other: time used; Y51 slice 3 (Organisation mapper ports) left for the next run, claim kept stories:openregister#16970
+2026-12-26T04:50:15Z cx-7 end ConductionNL/openregister#17301 built as #17313 (Source panel + update-from-source dialog, on top of #17303, ready for review); reviewed+approved #17303 #17238 #17310 #17279 #17319 #17323; opened #17326 (refactoring-stream golden specs red)
+- 2026-12-26T04:50:15Z cx-7 run-end 43m reason:other: time used; one story built, six reviews approved stories:ConductionNL/openregister#17301,ConductionNL/openregister#17299,ConductionNL/openregister#17098,ConductionNL/openregister#17326
