@@ -280,11 +280,7 @@ class AggregationController extends Controller {
 
 			$result = $this->services->runner->run(
 				ref: new NamedAggregationRef(register: $run->register, schema: $run->schema, name: $name),
-				options: new NamedAggregationOptions(
-					bypassRbac: false,
-					extraFilter: $extraFilter,
-					period: (array)$this->request->getParam('period', [])
-				)
+				options: $this->namedOptions(extraFilter: $extraFilter)
 			);
 		} catch (InvalidArgumentException $e) {
 			return new JSONResponse(['error' => $e->getMessage()], Http::STATUS_BAD_REQUEST);
@@ -296,6 +292,21 @@ class AggregationController extends Controller {
 
 		return $this->withCacheHeader(result: $result);
 	}//end runNamed()
+
+	/**
+	 * The options of a named run: the caller's narrowing filter and the period bounds they picked.
+	 *
+	 * @param array<string, mixed> $extraFilter The narrowing constraints.
+	 *
+	 * @return NamedAggregationOptions
+	 */
+	private function namedOptions(array $extraFilter): NamedAggregationOptions {
+		return new NamedAggregationOptions(
+			bypassRbac: false,
+			extraFilter: $extraFilter,
+			period: (array)$this->request->getParam('period', [])
+		);
+	}//end namedOptions()
 
 	/**
 	 * Ad-hoc single-value aggregation entry point.
