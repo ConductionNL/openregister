@@ -85,11 +85,13 @@ Every public method with branching logic (if/else, switch, try/catch, early retu
 - **GIVEN** a method that accepts optional parameters
 - **WHEN** tests are written
 - **THEN** there SHALL be tests with null values, empty strings, empty arrays, and zero values to verify default/fallback behavior
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Service\EdgeInputBoundaryTest::testEmptyInputFallsBackToEmptyList
 
 #### Scenario: Loop boundary conditions are tested
 - **GIVEN** a method that iterates over a collection
 - **WHEN** tests are written
 - **THEN** there SHALL be tests with an empty collection (0 items), a single item, and multiple items to cover all loop paths
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Service\EdgeInputBoundaryTest::testLoopHandlesZeroOneAndManyItems
 
 ### Requirement: Use Real Entity Instances, Never Mock Nextcloud Entities
 
@@ -138,6 +140,7 @@ When a method accepts variable input and the test logic is the same but values d
 - **GIVEN** multiple entities have similar getter/setter patterns
 - **WHEN** field type tests are parameterized
 - **THEN** DataProviders SHALL supply field name, input value, expected output, and type for each field
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Db\EntityFieldRoundTripTest::testHydratedFieldReadsBackTyped
 
 ### Requirement: Verify Side Effects with Mock Expectations
 
