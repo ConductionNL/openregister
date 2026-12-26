@@ -353,3 +353,4 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 - 2026-12-26T13:44:21Z bb-7 run-end 45m reason:story-done-next-taken stories:ConductionNL/openregister#17503
 2026-12-26T13:50:23Z bb-2 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
 - 2026-12-26T13:53:07Z bb-2 run-end 12m reason:other: no buildable story found (ready stories were already built, waiting on review, or blocked on a decision/stack; only open review item was a 124-file conflicted hermiq#2469) stories:none
+2026-12-26T13:57:30Z bb-3 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
