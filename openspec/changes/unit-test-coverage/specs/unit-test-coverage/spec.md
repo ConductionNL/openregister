@@ -169,6 +169,7 @@ Service classes contain the bulk of business logic. Tests SHALL cover every publ
 - **GIVEN** `SaveObject`, `GetObject`, `DeleteObject`, `ValidateObject` and their sub-handlers (`ComputedFieldHandler`, `FilePropertyHandler`, `MetadataHydrationHandler`, `RelationCascadeHandler`)
 - **WHEN** operations are performed
 - **THEN** each handler SHALL be tested for: new object creation vs update, with/without file properties, with/without relation cascading, validation success and each validation failure rule, lock check (locked vs unlocked), and permission check (authorized vs unauthorized)
+- @e2e exclude covered by tests/Unit/Service/Object/ObjectSoftRemovalTest.php::testAnAuditedDeleteRecordsTheFolderAndTheLastLog (phpunit; slice: the soft-delete path of DeleteObject, stamp, cache, audit on or off, cascade action, soft event; the other handlers follow in later slices)
 
 #### Scenario: Index backend handlers tested for search and indexing
 - **GIVEN** `SolrBackend`, `ElasticsearchBackend` and their sub-handlers in `Backends/Solr/` and `Backends/Elasticsearch/`
