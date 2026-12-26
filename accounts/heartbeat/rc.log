@@ -427,3 +427,17 @@ pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=prese
 2026-12-26T17:50:34Z rc-4 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
 - 2026-12-26T18:01:03Z rc-2 end ConductionNL/openregister#16954 PR 17669: MagicSearchHandler units over 15 lines 75 -> 42
 - 2026-12-26T18:01:03Z rc-2 run-end 26m reason:other: ran out of picked work early, one slice done stories:ConductionNL/openregister#16954
+- 2026-12-26T18:02:51Z rc-6 start
+pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
+- 2026-12-26T18:06:15Z rc-6 end ConductionNL/shillinq#4223 slice PR #4419 (SMS truncation scenario names its test); released shillinq#4224 (blocked on humaniq#1805)
+- 2026-12-26T18:06:15Z rc-6 run-end 40m reason:other: ladder reached coverage stream, specs mostly tested already stories:shillinq#4224,shillinq#4223
+- 2026-12-26T18:12:01Z rc-4 end ConductionNL/thematiq#3757 slice PR #3823 (baarn-token-set links); also reviewed pipelinq#5740 and portaliq#5406 (approved), closed filinq#3188
+- 2026-12-26T18:12:01Z rc-4 run-end 33m reason:other: review queue emptied, one coverage slice built and in review; the claim loop on openregister#17646 hung and was released stories:ConductionNL/filinq#3188,ConductionNL/thematiq#3757
+2026-12-26T18:17:11Z rc-8 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
+2026-12-26T18:28:34Z rc-1 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
+- 2026-12-26T18:33:02Z rc-1 end ConductionNL/pipelinq#5727 three coverage slices (PRs #5744, #5745, slice 9); humaniq#1791 relabelled in-review
+- 2026-12-26T18:33:02Z rc-1 run-end 12m reason:other: tool-limit, session time budget; stories:ConductionNL/pipelinq#5727
+- 2026-12-26T18:33:12Z rc-1 note: run-end reason above should read other: stopped early at 12m of 45 without a stated limit; three slices of pipelinq#5727 done
+2026-12-26T18:33:44Z rc-7 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
+2026-12-26T18:41:55Z rc-3 start
+pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
