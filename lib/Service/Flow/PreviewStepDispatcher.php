@@ -104,17 +104,32 @@ class PreviewStepDispatcher implements FlowStepDispatcher {
 
 		$nodeId = (string)($step['id'] ?? $type);
 
-		$this->running[] = $nodeId;
+		return $this->routeWithin(
+			node: $node,
+			step: $step,
+			dryRunStep: new DryRunStep(nodeId: $nodeId, config: (array)($step['config'] ?? []), items: $items, context: $context)
+		);
+	}//end dispatch()
+
+	/**
+	 * Route a step while it counts as the one running, so a writer inside it knows which step owns it.
+	 *
+	 * @param IFlowNode  $node       The step's node.
+	 * @param array      $step       The step as the engine hands it.
+	 * @param DryRunStep $dryRunStep The node id, configuration, input items and run context.
+	 *
+	 * @return array The output items.
+	 *
+	 * @spec openspec/changes/flow-engine-sync-readiness/specs/flow-sync-dry-run/spec.md#requirement-a-dry-run-simulates-the-writing-steps-req-fesr-002
+	 */
+	private function routeWithin(IFlowNode $node, array $step, DryRunStep $dryRunStep): array {
+		$this->running[] = $dryRunStep->nodeId;
 		try {
-			return $this->route(
-				node: $node,
-				step: $step,
-				dryRunStep: new DryRunStep(nodeId: $nodeId, config: (array)($step['config'] ?? []), items: $items, context: $context)
-			);
+			return $this->route(node: $node, step: $step, dryRunStep: $dryRunStep);
 		} finally {
 			array_pop($this->running);
 		}
-	}//end dispatch()
+	}//end routeWithin()
 
 	/**
 	 * The pinned records of a pinned step, its configuration checked; null for a step without a pin.
@@ -273,24 +288,18 @@ class PreviewStepDispatcher implements FlowStepDispatcher {
 	}//end describe()
 
 	/**
-	 * What each step reached would do, by node id.
+	 * What each step reached would do, by node id; a step that runs writers carries their previews under `nested`, one per pass.
 	 *
 	 * @return array<string, array<string, mixed>>
 	 *
 	 * @spec openspec/specs/flow-engine/spec.md#requirement-a-flow-can-be-tried-against-an-object-without-effect
 	 */
 	public function previews(): array {
-		return $this->previews;
-	}//end previews()
+		$previews = $this->previews;
+		foreach ($this->nestedPreviews as $owner => $nested) {
+			$previews[$owner]['nested'] = $nested;
+		}
 
-	/**
-	 * The previews of the writers inside each top-level step, one per pass, by that step's id.
-	 *
-	 * @return array<string, list<array<string, mixed>>>
-	 *
-	 * @spec openspec/changes/flow-engine-sync-readiness/specs/flow-sync-dry-run/spec.md#requirement-a-dry-run-simulates-the-writing-steps-req-fesr-002
-	 */
-	public function nestedPreviews(): array {
-		return $this->nestedPreviews;
-	}//end nestedPreviews()
+		return $previews;
+	}//end previews()
 }//end class

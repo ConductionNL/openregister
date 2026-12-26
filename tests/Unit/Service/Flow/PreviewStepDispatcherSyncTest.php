@@ -179,11 +179,11 @@ class PreviewStepDispatcherSyncTest extends TestCase {
 		$dispatcher->dispatch(step: ['id' => 'repeat', 'type' => 'loop', 'config' => ['body' => $body]], items: $items, context: []);
 		$dispatcher->dispatch(step: ['id' => 'top', 'type' => 'write'], items: $items, context: []);
 
-		self::assertSame(expected: ['repeat'], actual: array_keys($dispatcher->nestedPreviews()), message: 'a top-level writer is not nested');
-		self::assertCount(2, $dispatcher->nestedPreviews()['repeat']);
+		self::assertCount(2, $dispatcher->previews()['repeat']['nested']);
+		self::assertArrayNotHasKey(key: 'nested', array: $dispatcher->previews()['top'], message: 'a top-level writer is not nested');
 
 		$log    = [['transition' => 'repeat', 'type' => 'loop'], ['transition' => 'top', 'type' => 'write']];
-		$answer = (new FlowRunOutcomeSummary())->dryRunAnswer(log: $log, previews: $dispatcher->previews(), nested: $dispatcher->nestedPreviews());
+		$answer = (new FlowRunOutcomeSummary())->dryRunAnswer(log: $log, previews: $dispatcher->previews());
 
 		self::assertSame(expected: ['repeat', 'top'], actual: array_keys($answer['summary']['steps']));
 		self::assertSame(expected: 2, actual: $answer['summary']['steps']['repeat']['outcomes']['created']);

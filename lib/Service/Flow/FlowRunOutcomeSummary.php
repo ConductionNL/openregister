@@ -101,13 +101,12 @@ final class FlowRunOutcomeSummary {
 	 *
 	 * @param array $log The walk's step entries.
 	 * @param array<string, array<string, mixed>> $previews The dry-run dispatcher's previews by node id.
-	 * @param array<string, list<array<string, mixed>>> $nested The previews of the writers inside a top-level step (a loop body), by its node id.
 	 *
 	 * @return array{mode: string, summary: array}
 	 *
 	 * @spec openspec/changes/flow-engine-sync-readiness/specs/flow-sync-dry-run/spec.md#requirement-a-dry-run-simulates-the-writing-steps-req-fesr-002
 	 */
-	public function dryRunAnswer(array $log, array $previews, array $nested = []): array {
+	public function dryRunAnswer(array $log, array $previews): array {
 		foreach ($log as $index => $entry) {
 			$counts = ($previews[(string)($entry['transition'] ?? '')][FlowWriteOutcomes::REPORT_KEY] ?? null);
 			if (is_array($entry) === true && is_array($counts) === true) {
@@ -115,7 +114,7 @@ final class FlowRunOutcomeSummary {
 			}
 		}
 
-		$log = $this->withNested(log: $log, nested: $nested);
+		$log = $this->withNested(log: $log, previews: $previews);
 
 		return ['mode' => FlowRunMode::DRY_RUN, 'summary' => $this->summarize(log: $log)];
 	}//end dryRunAnswer()
@@ -124,20 +123,20 @@ final class FlowRunOutcomeSummary {
 	 * The log with what the writers inside a step would write added to that step's own counts.
 	 *
 	 * @param array $log The walk's step entries.
-	 * @param array<string, list<array<string, mixed>>> $nested The writers' previews by the top-level step that runs them.
+	 * @param array<string, array<string, mixed>> $previews The dry-run dispatcher's previews by node id; `nested` holds a step's writers' previews.
 	 *
 	 * @return array The log.
 	 */
-	private function withNested(array $log, array $nested): array {
+	private function withNested(array $log, array $previews): array {
 		$outcomes = new FlowWriteOutcomes();
 		foreach ($log as $index => $entry) {
-			$previews = ($nested[(string)($entry['transition'] ?? '')] ?? null);
-			if (is_array($entry) === false || is_array($previews) === false) {
+			$writers = ($previews[(string)($entry['transition'] ?? '')]['nested'] ?? null);
+			if (is_array($entry) === false || is_array($writers) === false) {
 				continue;
 			}
 
 			$total = (array)(((array)($entry['report'] ?? []))[FlowWriteOutcomes::REPORT_KEY] ?? []);
-			foreach ($previews as $preview) {
+			foreach ($writers as $preview) {
 				$total = $outcomes->sum(left: $total, right: (array)($preview[FlowWriteOutcomes::REPORT_KEY] ?? []));
 			}
 
