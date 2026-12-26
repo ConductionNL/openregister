@@ -26,16 +26,33 @@ use PHPUnit\Framework\TestCase;
 
 /**
  * @covers \OCA\OpenRegister\Service\Object\OwnIdProperty
+ *
+ * phpcs:disable CustomSniffs.Functions.NamedParameters
  */
 class OwnIdPropertyTest extends TestCase {
 
+	/**
+	 * A schema, with an integer `id` property of its own or without one.
+	 *
+	 * @param bool $ownId Whether the schema defines `id`.
+	 *
+	 * @return Schema
+	 */
 	private function schema(bool $ownId): Schema {
+		$properties = ['name' => ['type' => 'string']];
+		if ($ownId === true) {
+			$properties['id'] = ['type' => 'integer'];
+		}
+
 		$schema = new Schema();
-		$schema->setProperties($ownId ? ['id' => ['type' => 'integer'], 'name' => ['type' => 'string']] : ['name' => ['type' => 'string']]);
+		$schema->setProperties($properties);
 
 		return $schema;
 	}//end schema()
 
+	/**
+	 * @return void
+	 */
 	public function testSplitKeepsAnOwnedIdInTheData(): void {
 		$split = fn (array $d): array => [($d['@self']['id'] ?? null), [], array_diff_key($d, ['@self' => 1])];
 
@@ -51,6 +68,9 @@ class OwnIdPropertyTest extends TestCase {
 		$this->assertSame(['id' => 'abc', 'name' => 'x'], $data, 'without an own id the split sees the id');
 	}//end testSplitKeepsAnOwnedIdInTheData()
 
+	/**
+	 * @return void
+	 */
 	public function testWithoutIdentifierAndCandidate(): void {
 		$this->assertSame(['name' => 'x'], OwnIdProperty::withoutIdentifier(['id' => 'a', 'name' => 'x'], $this->schema(false)));
 		$this->assertSame(['id' => 7], OwnIdProperty::withoutIdentifier(['id' => 7], $this->schema(true)));
@@ -59,6 +79,9 @@ class OwnIdPropertyTest extends TestCase {
 		$this->assertSame('a', OwnIdProperty::identifierCandidate(['id' => 'a'], null));
 	}//end testWithoutIdentifierAndCandidate()
 
+	/**
+	 * @return void
+	 */
 	public function testWithoutInjectedUuid(): void {
 		$uuid = '7c1d4a3e-5b1f-4f0e-9d0a-0f7a5a2f9c11';
 		$this->assertSame([], OwnIdProperty::withoutInjectedUuid(['id' => $uuid], $this->schema(true)));
