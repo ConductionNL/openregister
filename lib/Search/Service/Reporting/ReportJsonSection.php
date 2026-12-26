@@ -43,7 +43,7 @@ final class ReportJsonSection {
 	 *
 	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-configurable-report-templates
 	 */
-	public static function pick(array $document, string $wanted): ?array {
+	public function pick(array $document, string $wanted): ?array {
 		$sections = array_values(array_filter((array)($document['sections'] ?? []), 'is_array'));
 		foreach ($sections as $section) {
 			if (($section['key'] ?? '') === $wanted) {

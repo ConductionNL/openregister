@@ -158,7 +158,7 @@ class ReportTemplateController extends Controller {
 			return new JSONResponse(data: $document);
 		}
 
-		$section = ReportJsonSection::pick(document: $document, wanted: $wanted);
+		$section = (new ReportJsonSection())->pick(document: $document, wanted: $wanted);
 		if ($section === null) {
 			return new JSONResponse(data: ['error' => 'The report has no section ' . $wanted], statusCode: Http::STATUS_NOT_FOUND);
 		}
