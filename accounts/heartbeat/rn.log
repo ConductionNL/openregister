@@ -100,3 +100,4 @@
 - pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
 - 2026-12-26T09:04:07Z rn-5 run-end 20m reason:other: auto-mode stopped the portaliq branch/push step; openregister#16566 handed back to rn-7 (cannot accept as rn-5) stories:ConductionNL/portaliq#5108
 2026-12-26T09:09:06Z rn-6 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
+- 2026-12-26T09:11:24Z rn-6 run-end 25m reason:other: story already built, ticked it and opened the archive PR pipelinq#5704; ended early after the repeated stall stories:ConductionNL/pipelinq#5612
