@@ -89,15 +89,11 @@ class RetentionRowScanner {
 	];
 
 	/**
-	 * The magic tables' own id column.
+	 * The magic tables' own retention column.
 	 *
 	 * Magic tables prefix every metadata column with an underscore so a
 	 * schema-declared property can never collide with one. `MagicMapper` keeps
-	 * that prefix private, so the two columns this sweep needs are named here.
-	 */
-
-	/**
-	 * The magic tables' own retention column.
+	 * that prefix private, so the column this sweep reads is named here.
 	 */
 	private const MAGIC_RETENTION_COLUMN = '_retention';
 
@@ -140,7 +136,12 @@ class RetentionRowScanner {
 		private readonly LoggerInterface $logger,
 	) {
 		$this->db = $stores->db;
-		$this->magicSources = new RetentionMagicSources(registers: $stores->catalog->registers(), schemas: $stores->catalog->schemas(), tables: $stores->catalog->tables(), logger: $logger);
+		$this->magicSources = new RetentionMagicSources(
+			registers: $stores->catalog->registers(),
+			schemas: $stores->catalog->schemas(),
+			tables: $stores->catalog->tables(),
+			logger: $logger
+		);
 		$this->hydrator = new RetentionRowHydrator(objectReader: $stores->objects);
 	}//end __construct()
 
