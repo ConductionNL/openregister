@@ -393,3 +393,4 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 - 2026-12-26T15:57:56Z bb-7 run-end 35m reason:other: render of portaliq#5117 blocked on a blank signed-in page with 10 minutes left, progress written stories:ConductionNL/dossiq#10359,ConductionNL/integriq#5273,ConductionNL/openregister#17036,ConductionNL/openregister#17168,ConductionNL/portaliq#5096,ConductionNL/portaliq#5117
 2026-12-26T16:06:35Z bb-1 end ConductionNL/openregister#17603 reviewed (approve): also stackiq#3113, launchpad#4770, thematiq#3813, shillinq#4380
 - 2026-12-26T16:06:35Z bb-1 run-end 30m reason:other: review queue empty, remaining stories need a signed-in stack or more than the time left; pipelinq#5686 waits for bb-5 to accept stories:none
+- 2026-12-26T16:05:34Z bb-4 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
