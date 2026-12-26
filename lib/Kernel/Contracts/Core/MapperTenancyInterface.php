@@ -58,6 +58,8 @@ interface MapperTenancyInterface {
 	 * @param bool          $multiTenancyEnabled Whether multi-tenancy applies to this query.
 	 *
 	 * @return void
+	 *
+	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) Same signature as MultiTenancyTrait::applyOrganisationFilter().
 	 */
 	public function applyOrganisationFilter(
 		IQueryBuilder $qb,
