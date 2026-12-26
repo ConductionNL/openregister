@@ -257,13 +257,12 @@ class ObjectActionGate {
 	 * @spec openspec/changes/archive/2026-12-06-object-actions-declared-and-run/specs/declared-actions/spec.md#requirement-elevation-is-declared-scoped-and-attributed
 	 */
 	public function elevated(ObjectActionDefinition $definition, callable $operation): mixed {
-		$elevation = new ActionElevation(
-			action: $definition->key,
+		return (new ObjectActionElevator())->run(
+			definition: $definition,
 			person: $this->userId(),
-			entries: $this->elevation->resolve(entries: $definition->elevate)
+			entries: $this->elevation,
+			operation: $operation
 		);
-
-		return ObjectActionElevationScope::run(elevation: $elevation, operation: $operation);
 	}//end elevated()
 
 	/**
