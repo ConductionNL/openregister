@@ -1087,11 +1087,13 @@ class SchemasControllerTest extends TestCase {
 	 * The versioning service computes the next version the way it does in
 	 * production, from the classified change set.
 	 *
-	 * @param array<string, mixed> $body The update body.
+	 * @param array<string, mixed> $body  The update body.
+	 * @param string               $class The change class the classifier returns.
+	 * @param string               $bump  The bump level the classifier returns.
 	 *
 	 * @return string|null The version handed to the mapper.
 	 */
-	private function versionStoredForABreakingUpdate(array $body): ?string {
+	private function versionStoredForABreakingUpdate(array $body, string $class = 'breaking', string $bump = 'major'): ?string {
 		$schema = $this->createRealSchema(1, 'Ticket');
 		$schema->setVersion('0.0.11');
 		$this->schemaMapper->method('find')->willReturn($schema);
@@ -1106,7 +1108,7 @@ class SchemasControllerTest extends TestCase {
 		$this->request->method('getParam')->willReturnCallback(
 			static fn (string $key, mixed $default = null): mixed => $key === 'acknowledgeBreaking' ? 'true' : $default
 		);
-		$changeSet = new \OCA\OpenRegister\Service\Schema\SchemaChangeSet([['property' => 'summary', 'kind' => 'removed']], 'breaking', 'major');
+		$changeSet = new \OCA\OpenRegister\Service\Schema\SchemaChangeSet([['property' => 'summary', 'kind' => 'removed']], $class, $bump);
 		$this->schemaVersioningService->method('classify')->willReturn($changeSet);
 		$this->schemaVersioningService->method('nextVersion')->willReturnCallback(
 			static fn (Schema $existing, \OCA\OpenRegister\Service\Schema\SchemaChangeSet $set): string => (new \OCA\OpenRegister\Service\Schema\SchemaDiffService())->nextVersion($existing->getVersion(), $set)
@@ -1150,6 +1152,22 @@ class SchemasControllerTest extends TestCase {
 			$this->versionStoredForABreakingUpdate(body: ['properties' => ['description' => ['type' => 'string']], 'version' => '3.0.0'])
 		);
 	}//end testADifferentVersionInTheBodyIsKept()
+
+	/**
+	 * A compatible change (an added optional property) raises the minor version, echoed version or not.
+	 *
+	 * @spec openspec/specs/schema-migration/spec.md
+	 */
+	public function testACompatibleChangeRaisesTheMinorVersion(): void {
+		$this->assertSame(
+			'0.1.0',
+			$this->versionStoredForABreakingUpdate(
+				body: ['properties' => ['description' => ['type' => 'string']], 'version' => '0.0.11'],
+				class: 'compatible',
+				bump: 'minor'
+			)
+		);
+	}//end testACompatibleChangeRaisesTheMinorVersion()
 
 	/**
 	 * Without a warning the response is the schema alone, as before.
