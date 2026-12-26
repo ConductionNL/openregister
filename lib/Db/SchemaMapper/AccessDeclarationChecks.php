@@ -22,15 +22,12 @@ namespace OCA\OpenRegister\Db\SchemaMapper;
 
 use Exception;
 use OCA\OpenRegister\Db\Schema;
-use OCA\OpenRegister\Db\Schema\DeclaredActions;
 use OCA\OpenRegister\Service\Confidentiality\ConfidentialityAnnotationValidator;
 use OCA\OpenRegister\Service\Organisation\OrganisationAnnotation;
 use OCA\OpenRegister\Service\Rbac\AccessDeclarationValidators;
 use OCA\OpenRegister\Service\Rbac\BreakGlassDeclaration;
 use OCA\OpenRegister\Service\Rbac\ClassificationDeclarationValidator;
 use OCA\OpenRegister\Service\Rbac\ClassificationScale;
-use OCA\OpenRegister\Service\Rbac\DepartmentMatrixCompiler;
-use OCA\OpenRegister\Service\Rbac\DepartmentMatrixValidator;
 use OCA\OpenRegister\Service\Rbac\RelationshipGrantDeclaration;
 use Psr\Log\LoggerInterface;
 
@@ -102,19 +99,7 @@ final class AccessDeclarationChecks {
 	 * @spec openspec/specs/rbac-scopes/spec.md
 	 */
 	public function checkDepartmentMatrix(Schema $schema): void {
-		$authorization = $schema->getAuthorization();
-		if (is_array($authorization) === false || array_key_exists(DepartmentMatrixCompiler::KEY, $authorization) === false) {
-			return;
-		}
-
-		$findings = (new DepartmentMatrixValidator(declaredActions: (new DeclaredActions())->names(configuration: $schema->getConfiguration())))->validate(
-			properties: $schema->getProperties(),
-			authorization: $authorization
-		);
-		if (count($findings) > 0) {
-			$messages = array_map(static fn (array $finding) => $finding['message'], $findings);
-			throw new Exception('authorization.matrix: ' . implode(' ', $messages));
-		}
+		(new DepartmentMatrixSaveCheck())->check(schema: $schema);
 	}//end checkDepartmentMatrix()
 
 	/**
