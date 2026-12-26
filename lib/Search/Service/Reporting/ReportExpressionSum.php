@@ -72,4 +72,100 @@ class ReportExpressionSum {
 
 		return $sum;
 	}//end sum()
+
+	/**
+	 * The runner-shaped answer of a SUMEXPR section: \`{value}\` ungrouped, or \`{groups}\` by one or two fields.
+	 *
+	 * One field gives \`{key, value}\` per group, two give \`{keys: {field: key}, value}\`, as the
+	 * aggregation runner answers. A group's value is the sum of its objects' values, 0 when none has one.
+	 *
+	 * @param ReportSectionSource  $source Where the section counts.
+	 * @param array<string, mixed> $call   \`{filter, args: {expression}, period, groupBy: [field...]}\`.
+	 *
+	 * @return array<string, mixed>
+	 *
+	 * @throws \OCA\OpenRegister\Exception\NotAuthorizedException When the caller may not read the schema or a field.
+	 * @throws \InvalidArgumentException When the filter cannot be read or too many objects match.
+	 *
+	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-custom-calculated-metrics
+	 */
+	public function grouped(ReportSectionSource $source, array $call): array {
+		$groupBy = array_values($call['groupBy'] ?? []);
+		if ($groupBy === []) {
+			return ['value' => ($this->sum(source: $source, call: $call) ?? 0.0)];
+		}
+
+		[$register, $schema] = $this->reader->pair(registerRef: $source->register, schemaRef: $source->schema);
+		$expression = $call['args']['expression'];
+		$fields     = array_values(array_unique(array_merge($expression->fields(), $groupBy)));
+		$groups     = [];
+		foreach ($this->reader->rows(register: $register, schema: $schema, filter: $call['filter'], fields: $fields) as $row) {
+			$keys = self::keysOf(row: $row, groupBy: $groupBy);
+			$id   = json_encode($keys);
+			$groups[$id] ??= ['keys' => $keys, 'value' => 0.0];
+			$groups[$id]['value'] += ($expression->valueFor(row: $row, period: ($call['period'] ?? null)) ?? 0.0);
+		}
+
+		return ['groups' => self::shaped(groups: array_values($groups), single: count($groupBy) === 1)];
+	}//end grouped()
+
+	/**
+	 * The group keys of one object, by group field.
+	 *
+	 * @param array<string, mixed> $row     The object.
+	 * @param array<int, string>   $groupBy The group fields.
+	 *
+	 * @return array<string, string|null>
+	 */
+	private static function keysOf(array $row, array $groupBy): array {
+		$keys = [];
+		foreach ($groupBy as $field) {
+			$value = ReportRowFields::valueOf(row: $row, field: $field);
+			if (is_array($value) === true) {
+				$value = json_encode($value);
+			}
+
+			$keys[$field] = self::keyText(value: $value);
+		}
+
+		return $keys;
+	}//end keysOf()
+
+	/**
+	 * A group key as text; null for an empty value.
+	 *
+	 * @param mixed $value The value.
+	 *
+	 * @return string|null
+	 */
+	private static function keyText(mixed $value): ?string {
+		if ($value === null || $value === '' || is_scalar($value) === false) {
+			return null;
+		}
+
+		if (is_bool($value) === true) {
+			return json_encode($value);
+		}
+
+		return (string) $value;
+	}//end keyText()
+
+	/**
+	 * The groups as the runner shapes them: \`{key, value}\` for one field, \`{keys, value}\` for more.
+	 *
+	 * @param array<int, array{keys: array<string, string|null>, value: float}> $groups The groups.
+	 * @param boolean                                                          $single Whether there is one group field.
+	 *
+	 * @return array<int, array<string, mixed>>
+	 */
+	private static function shaped(array $groups, bool $single): array {
+		if ($single === false) {
+			return $groups;
+		}
+
+		return array_map(
+			static fn (array $group): array => ['key' => array_values($group['keys'])[0], 'value' => $group['value']],
+			$groups
+		);
+	}//end shaped()
 }//end class

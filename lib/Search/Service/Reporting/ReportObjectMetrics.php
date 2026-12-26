@@ -27,6 +27,8 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Search\Service\Reporting;
 
+use InvalidArgumentException;
+
 /**
  * Answers DATEDIFF and SUMPRODUCT through their per-object readers.
  *
@@ -67,7 +69,7 @@ class ReportObjectMetrics {
 	public function answer(ReportSectionSource $source, array $call): ?float {
 		if ($call['metric'] === ReportMetricExpression::SUMEXPR) {
 			if ($this->expressions === null) {
-				throw new \InvalidArgumentException('SUMEXPR is not available here');
+				throw new InvalidArgumentException('SUMEXPR is not available here');
 			}
 
 			return $this->expressions->sum(source: $source, call: $call);
@@ -79,4 +81,26 @@ class ReportObjectMetrics {
 
 		return $this->dates->average(source: $source, filter: $call['filter'], dates: $call['args']);
 	}//end answer()
+
+	/**
+	 * A total, grouped or pivot section whose metric is SUMEXPR.
+	 *
+	 * @param ReportSectionSource  $source  Where the section counts.
+	 * @param array<string, mixed> $section The section, with its `expression`.
+	 * @param array<string, mixed> $filter  The source filter, narrowed to the period.
+	 * @param ReportPeriod|null    $period  The period, for MONTHS_IN_PERIOD.
+	 *
+	 * @return array<string, mixed>
+	 *
+	 * @throws \InvalidArgumentException When SUMEXPR is not wired or the expression does not parse.
+	 *
+	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-custom-calculated-metrics
+	 */
+	public function section(ReportSectionSource $source, array $section, array $filter, ?ReportPeriod $period): array {
+		if ($this->expressions === null) {
+			throw new InvalidArgumentException('SUMEXPR is not available here');
+		}
+
+		return (new ReportExpressionSection(sums: $this->expressions))->data(source: $source, section: $section, filter: $filter, period: $period);
+	}//end section()
 }//end class

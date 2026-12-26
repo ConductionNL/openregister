@@ -240,6 +240,44 @@ final class ReportSectionQueryDirectTest extends TestCase {
 	}//end testASumExpressionIsSummedOverThePeriodWithThePeriodItself()
 
 	/**
+	 * A grouped section with the metric sumexpr is answered by the per-object reader, not the runner.
+	 *
+	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-custom-calculated-metrics
+	 */
+	public function testAGroupedSumExpressionSectionIsAnsweredPerObject(): void {
+		$sums = $this->createMock(\OCA\OpenRegister\Search\Service\Reporting\ReportExpressionSum::class);
+		$sums->expects($this->once())->method('grouped')->willReturnCallback(
+			static fn (ReportSectionSource $source, array $call): array => ['groups' => [['key' => implode(',', $call['groupBy']), 'value' => 12.5]]]
+		);
+		$runner = $this->createMock(AggregationRunnerInterface::class);
+		$runner->expects($this->never())->method('runAdhocByRef');
+		$objects = new \OCA\OpenRegister\Search\Service\Reporting\ReportObjectMetrics(
+			$this->createMock(\OCA\OpenRegister\Search\Service\Reporting\ReportDateDifference::class),
+			$this->createMock(\OCA\OpenRegister\Search\Service\Reporting\ReportFieldProduct::class),
+			$sums
+		);
+		$query = new ReportSectionQuery(new AggregationControllerServices($runner, $this->createMock(TimeseriesRequestValidator::class)), $objects);
+
+		$section = ['type' => 'grouped', 'key' => 'km', 'metric' => 'sumexpr', 'expression' => 'a * 2', 'groupBy' => 'transportMode'];
+		$data = $query->data(self::source($section), $section, self::period());
+
+		$this->assertSame([['key' => 'transportMode', 'value' => 12.5]], $data['groups']);
+	}//end testAGroupedSumExpressionSectionIsAnsweredPerObject()
+
+	/**
+	 * Without a per-object reader, a sumexpr section is refused.
+	 *
+	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-custom-calculated-metrics
+	 */
+	public function testASumExpressionSectionWithoutAReaderIsRefused(): void {
+		$query = new ReportSectionQuery(new AggregationControllerServices($this->createMock(AggregationRunnerInterface::class), $this->createMock(TimeseriesRequestValidator::class)));
+		$section = ['type' => 'total', 'key' => 'km', 'metric' => 'sumexpr', 'expression' => 'a'];
+
+		$this->expectException(InvalidArgumentException::class);
+		$query->data(self::source($section), $section, self::period());
+	}//end testASumExpressionSectionWithoutAReaderIsRefused()
+
+	/**
 	 * Without its reader, SUMEXPR is refused rather than answered wrongly.
 	 *
 	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-custom-calculated-metrics

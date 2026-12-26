@@ -95,6 +95,10 @@ class ReportSectionQuery {
 			return $this->metricData(source: $source, section: $section, filter: $filter, sets: $sets, period: $period);
 		}
 
+		if (($section['metric'] ?? null) === ReportMetricExpression::SUMEXPR) {
+			return $this->objectSection(source: $source, section: $section, filter: $filter, period: $period);
+		}
+
 		if ($type === 'grouped' && is_string($section['columnBy'] ?? null) === true) {
 			return (new ReportSectionRows())->pivot(request: ['source' => $source, 'run' => $this->run(...), 'section' => $section, 'filter' => $filter]);
 		}
@@ -243,6 +247,28 @@ class ReportSectionQuery {
 
 		return $this->objects->answer(source: $source, call: $call);
 	}//end objectMetric()
+
+	/**
+	 * A total, grouped or pivot section whose metric is SUMEXPR, with the caller's rights.
+	 *
+	 * @param ReportSectionSource  $source  Where the section counts.
+	 * @param array<string, mixed> $section The section.
+	 * @param array<string, mixed> $filter  The source filter, narrowed to the period.
+	 * @param ReportPeriod|null    $period  The period, for MONTHS_IN_PERIOD.
+	 *
+	 * @return array<string, mixed>
+	 *
+	 * @throws \InvalidArgumentException When no per-object reader is wired.
+	 *
+	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-custom-calculated-metrics
+	 */
+	private function objectSection(ReportSectionSource $source, array $section, array $filter, ?ReportPeriod $period): array {
+		if ($this->objects === null) {
+			throw new InvalidArgumentException('SUMEXPR is not available here');
+		}
+
+		return $this->objects->section(source: $source, section: $section, filter: $filter, period: $period);
+	}//end objectSection()
 
 	/**
 	 * A series section: one labelled bucket per interval of the period, none missing.

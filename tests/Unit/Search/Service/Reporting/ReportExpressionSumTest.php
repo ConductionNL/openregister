@@ -24,6 +24,7 @@ use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapperInterface;
 use OCA\OpenRegister\Exception\NotAuthorizedException;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
+use OCA\OpenRegister\Search\Service\Reporting\ReportExpressionSection;
 use OCA\OpenRegister\Search\Service\Reporting\ReportExpressionSum;
 use OCA\OpenRegister\Search\Service\Reporting\ReportObjectExpression;
 use OCA\OpenRegister\Search\Service\Reporting\ReportPeriod;
@@ -134,5 +135,75 @@ final class ReportExpressionSumTest extends TestCase {
 
 		$this->expectException(NotAuthorizedException::class);
 		$this->service()->sum(source: self::source(), call: self::call('salaris * 12'));
+	}
+
+	private const TRIPS = [
+		['transportMode' => 'car', 'fuelType' => 'petrol', 'distanceKmOneWay' => 30, 'daysPerWeek' => 5, 'startDate' => '2026-07-01', 'endDate' => null],
+		['transportMode' => 'car', 'fuelType' => 'petrol', 'distanceKmOneWay' => 10, 'daysPerWeek' => 2, 'startDate' => null, 'endDate' => null],
+		['transportMode' => 'car', 'fuelType' => 'electric', 'distanceKmOneWay' => 12, 'daysPerWeek' => 3, 'startDate' => '2025-03-01', 'endDate' => ''],
+		['transportMode' => 'bike', 'fuelType' => null, 'distanceKmOneWay' => 6, 'daysPerWeek' => 5, 'startDate' => '2026-01-01', 'endDate' => '2026-06-30'],
+		['transportMode' => 'bike', 'fuelType' => null, 'daysPerWeek' => 5, 'startDate' => '2026-01-01'],
+	];
+
+	private const COMMUTE = 'distanceKmOneWay * daysPerWeek * MONTHS_IN_PERIOD(startDate, endDate) * 214 / 60';
+
+	/**
+	 * Each value is one employee's yearly kilometres, as humaniq's TravelAllowanceCalculator computes them.
+	 */
+	private static function commute(int $distance, int $days, int $months): float {
+		return ($distance * $days * $months * 214 / 60);
+	}
+
+	public function testTheSumIsGroupedByOneField(): void {
+		$this->objects->method('searchObjectsPaginated')->willReturn(['total' => 5, 'results' => self::TRIPS]);
+
+		$result = $this->service()->grouped(source: self::source(), call: self::call(self::COMMUTE) + ['groupBy' => ['transportMode']]);
+
+		$this->assertSame(['car', 'bike'], array_column($result['groups'], 'key'));
+		$car = self::commute(30, 5, 6) + self::commute(10, 2, 12) + self::commute(12, 3, 12);
+		$this->assertEqualsWithDelta($car, $result['groups'][0]['value'], 0.0001);
+		// The bike without a distance adds nothing.
+		$this->assertEqualsWithDelta(self::commute(6, 5, 6), $result['groups'][1]['value'], 0.0001);
+	}
+
+	public function testWithoutAGroupingTheSumIsOneValue(): void {
+		$this->objects->method('searchObjectsPaginated')->willReturn(['total' => 0, 'results' => []]);
+
+		$this->assertSame(['value' => 0.0], $this->service()->grouped(source: self::source(), call: self::call(self::COMMUTE)));
+	}
+
+	/**
+	 * A pivot by transport mode and fuel type: each cell sums its own objects, and the totals are their own sums.
+	 */
+	public function testAPivotSectionSumsTheExpressionPerCell(): void {
+		$this->objects->method('searchObjectsPaginated')->willReturn(['total' => 5, 'results' => self::TRIPS]);
+		$section = ['type' => 'grouped', 'key' => 'woonwerk', 'metric' => 'sumexpr', 'expression' => self::COMMUTE, 'groupBy' => 'transportMode', 'columnBy' => 'fuelType'];
+
+		$data = (new ReportExpressionSection($this->service()))->data(self::source(), $section, ['status' => 'approved'], new ReportPeriod('2026-01-01', '2026-12-31'));
+
+		$cells = [];
+		foreach ($data['pivot']['cells'] as $cell) {
+			$cells[$cell['row'].'/'.$cell['column']] = round($cell['value'], 2);
+		}
+
+		$this->assertSame(
+			[
+				'car/petrol' => round(self::commute(30, 5, 6) + self::commute(10, 2, 12), 2),
+				'car/electric' => round(self::commute(12, 3, 12), 2),
+				'bike/' => round(self::commute(6, 5, 6), 2),
+			],
+			$cells
+		);
+		$this->assertSame(['car', 'bike'], $data['pivot']['rows']);
+		$this->assertSame('approved', $this->queries[0]['status']);
+	}
+
+	public function testATotalSectionIsOneSum(): void {
+		$this->objects->method('searchObjectsPaginated')->willReturn(['total' => 5, 'results' => self::TRIPS]);
+		$section = ['type' => 'total', 'title' => 'Woon-werk', 'metric' => 'sumexpr', 'expression' => 'daysPerWeek'];
+
+		$data = (new ReportExpressionSection($this->service()))->data(self::source(), $section, [], null);
+
+		$this->assertSame([['key' => 'Woon-werk', 'value' => 20.0]], $data['groups']);
 	}
 }
