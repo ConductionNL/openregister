@@ -77,46 +77,6 @@ class MatchResolver implements MatchLookupInterface {
 	}//end __construct()
 
 	/**
-	 * Normalise a declared match key into a list of property names.
-	 *
-	 * @param array<int, string>|string|null $matchKey The declared key.
-	 *
-	 * @return array<int, string> The property names, possibly empty.
-	 *
-	 * @spec openspec/changes/import-preview-and-conflict-policy/specs/data-import-export/spec.md
-	 */
-	public static function normaliseKey(array|string|null $matchKey): array {
-		if ($matchKey === null) {
-			return [];
-		}
-
-		if (is_string($matchKey) === true) {
-			$matchKey = explode(',', $matchKey);
-		}
-
-		return array_values(array_unique(self::trimmedParts(parts: $matchKey)));
-	}//end normaliseKey()
-
-	/**
-	 * The parts trimmed, blanks dropped, in order.
-	 *
-	 * @param array<int, mixed> $parts The key parts.
-	 *
-	 * @return array<int, string> The parts.
-	 */
-	private static function trimmedParts(array $parts): array {
-		$trimmed = [];
-		foreach ($parts as $part) {
-			$part = trim((string)$part);
-			if ($part !== '') {
-				$trimmed[] = $part;
-			}
-		}
-
-		return $trimmed;
-	}//end trimmedParts()
-
-	/**
 	 * The uuids of every object the row matches.
 	 *
 	 * An empty key, or a row that carries no value for one of the key's

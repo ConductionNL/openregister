@@ -320,7 +320,7 @@ final class PerformerTyping {
 	 *
 	 * @return array<int, mixed>|null The entries, or null when there is nothing to type.
 	 */
-	private function entriesOf(mixed $value): ?array {
+	private function entriesOf(mixed $value): array|null {
 		if ($value === null || $value === '' || $value === []) {
 			return null;
 		}

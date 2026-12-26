@@ -76,9 +76,42 @@ class FlowRunMapperSupport {
 
 		(new FlowRunTerminalPlaceItems())->compact(run: $entity);
 
-		return (new FlowRunTerminalItems())->persistable(run: $entity);
+		return $this->withSharedValuesOnce(run: (new FlowRunTerminalItems())->persistable(run: $entity), original: $entity);
 
 	}//end persistable()
+
+	/**
+	 * The run to write with the place items' shared values stored once.
+	 *
+	 * The caller's run keeps its items as they are; a copy carries the packed
+	 * form, so only the written column changes.
+	 *
+	 * @param FlowRun $run      The run to write.
+	 * @param FlowRun $original The caller's run.
+	 *
+	 * @return FlowRun The run to write.
+	 *
+	 * @spec openspec/changes/flow-explode-shared-record/specs/flow-engine/spec.md
+	 */
+	private function withSharedValuesOnce(FlowRun $run, FlowRun $original): FlowRun {
+		if (array_key_exists('placeItems', $run->getUpdatedFields()) === false || is_array($run->getPlaceItems()) === false) {
+			return $run;
+		}
+
+		$packed = (new FlowRunSharedValues())->packed(placeItems: $run->getPlaceItems());
+		if (array_key_exists(FlowRunSharedValues::STORE_KEY, $packed) === false) {
+			return $run;
+		}
+
+		$stored = $run;
+		if ($run === $original) {
+			$stored = clone $run;
+		}
+
+		$stored->setPlaceItems($packed);
+
+		return $stored;
+	}//end withSharedValuesOnce()
 
 	/**
 	 * The run to hand back, announcing terminality after the write.

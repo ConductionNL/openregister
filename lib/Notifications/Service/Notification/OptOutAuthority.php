@@ -192,7 +192,7 @@ class OptOutAuthority implements OptOutAuthorityInterface {
 	 *
 	 * @return array<string, array{send: bool, code: string, unsubscribe: array<string, mixed>|null}>|null By address.
 	 */
-	private function decisionsFrom(?Event $event, array $addresses): ?array {
+	private function decisionsFrom(Event|null $event, array $addresses): array|null {
 		if ($event === null || method_exists($event, 'getDecision') === false) {
 			return null;
 		}
@@ -302,7 +302,7 @@ class OptOutAuthority implements OptOutAuthorityInterface {
 	 *
 	 * @return Event|null The handled event, or null.
 	 */
-	private function dispatch(OptOutQuestion $question): ?Event {
+	private function dispatch(OptOutQuestion $question): Event|null {
 		$class = $this->resolveEventClass();
 		if ($class === null) {
 			return null;

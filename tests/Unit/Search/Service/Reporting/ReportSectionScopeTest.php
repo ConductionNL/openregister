@@ -10,7 +10,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Search\Service\Reporting;
 
 use InvalidArgumentException;
-use OCA\OpenRegister\Search\Service\Reporting\ReportDateDifference;
+use OCA\OpenRegister\Search\Service\Reporting\ReportObjectMetrics;
 use OCA\OpenRegister\Search\Service\Reporting\ReportSectionScope;
 use OCA\OpenRegister\Search\Service\Reporting\ReportSectionSource;
 use PHPUnit\Framework\TestCase;
@@ -54,21 +54,24 @@ final class ReportSectionScopeTest extends TestCase {
 		self::assertNull($scope->setCount(key: 'teams', metric: 'other'));
 	}//end testARenderedSectionAnswersItsWithinAndGroupsCounts()
 
-	public function testDatediffAveragesOverTheScopeSourceAndFilter(): void {
+	public function testAnObjectMetricIsAnsweredOverTheScopeSourceAndFilter(): void {
 		$source = self::source();
 		$dates = ['later' => '@self.updated', 'earlier' => '@self.created', 'unit' => 'days'];
-		$reader = $this->createMock(ReportDateDifference::class);
-		$reader->expects(self::once())->method('average')->with($source, ['status' => 'open'], $dates)->willReturn(2.5);
+		$reader = $this->createMock(ReportObjectMetrics::class);
+		$reader->expects(self::once())->method('answer')
+			->with($source, ['metric' => 'datediff', 'filter' => ['status' => 'open'], 'args' => $dates])
+			->willReturn(2.5);
 
 		$scope = new ReportSectionScope(source: $source, filter: ['status' => 'open']);
 
-		self::assertSame(2.5, $scope->dateDifference(reader: $reader, dates: $dates));
-	}//end testDatediffAveragesOverTheScopeSourceAndFilter()
+		self::assertSame(2.5, $scope->objectMetric(reader: $reader, metric: 'datediff', args: $dates));
+	}//end testAnObjectMetricIsAnsweredOverTheScopeSourceAndFilter()
 
-	public function testDatediffWithoutAReaderIsRefused(): void {
+	public function testAnObjectMetricWithoutAReaderIsRefusedByName(): void {
 		$scope = new ReportSectionScope(source: self::source(), filter: []);
 
 		$this->expectException(InvalidArgumentException::class);
-		$scope->dateDifference(reader: null, dates: ['later' => 'a', 'earlier' => 'b', 'unit' => 'days']);
-	}//end testDatediffWithoutAReaderIsRefused()
+		$this->expectExceptionMessage('SUMPRODUCT is not available here');
+		$scope->objectMetric(reader: null, metric: 'sumproduct', args: ['factors' => ['a', 'b']]);
+	}//end testAnObjectMetricWithoutAReaderIsRefusedByName()
 }//end class

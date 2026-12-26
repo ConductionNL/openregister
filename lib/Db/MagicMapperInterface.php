@@ -24,6 +24,7 @@ namespace OCA\OpenRegister\Db;
 
 use OCA\OpenRegister\Db\MagicMapper\MagicAccessPredicateInterface;
 use OCA\OpenRegister\Db\MagicMapper\MagicColumnDriftInterface;
+use OCA\OpenRegister\Db\MagicMapper\MagicDecimalWideningInterface;
 use OCA\OpenRegister\Db\MagicMapper\MagicCrossTableReaderInterface;
 use OCA\OpenRegister\Db\MagicMapper\MagicObjectDeletionInterface;
 use OCA\OpenRegister\Db\MagicMapper\MagicObjectFinderInterface;
@@ -51,6 +52,7 @@ interface MagicMapperInterface extends
 	MagicTableLocatorInterface,
 	MagicTableMaintenanceInterface,
 	MagicColumnDriftInterface,
+	MagicDecimalWideningInterface,
 	MagicTableRowReaderInterface,
 	MagicCrossTableReaderInterface,
 	MagicRelationReaderInterface,

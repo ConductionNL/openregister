@@ -115,7 +115,7 @@ final class RegisterSerializer implements RegisterSerializerInterface {
 		// register-schema pair (~1,200 on the dev instance) on a single page
 		// load. Warm the cache with one batched lookup up front; the per-id path
 		// below then only runs for ids the batch could not resolve.
-		$this->warmSchemaCache(registers: $registers, extend: $extension->extend, known: $extension->schemasById);
+		$this->warmSchemaCache(registers: $registers, extension: $extension);
 
 		$out = [];
 		foreach ($registers as $register) {
@@ -248,22 +248,22 @@ final class RegisterSerializer implements RegisterSerializerInterface {
 	 * applies no organisation filter, and find()'s `_rbac` branch is currently a
 	 * no-op, so this is a pure query-count optimisation.
 	 *
-	 * @param Register[] $registers The registers about to be serialized.
-	 * @param array<string> $extend Extension keys; schemas are only resolved when requested.
-	 * @param array<int|string, mixed> $known Schemas the caller already read for this page, by id.
+	 * @param Register[]            $registers The registers about to be serialized.
+	 * @param RegisterListExtension $extension The extension keys (schemas are only resolved when requested)
+	 *                                         and the schemas the caller already read for this page, by id.
 	 *
 	 * @return void
 	 *
 	 * @spec openspec/changes/archive/2026-11-30-registers-list-reads-once/tasks.md#task-1
 	 */
-	private function warmSchemaCache(array $registers, array $extend, array $known = []): void {
-		if (in_array('schemas', $extend, true) === false) {
+	private function warmSchemaCache(array $registers, RegisterListExtension $extension): void {
+		if (in_array('schemas', $extension->extend, true) === false) {
 			return;
 		}
 
 		// Schemas the caller already read with the same batched lookup (the
 		// statistics of `_extend[]=@self.stats`): read once per request, not twice.
-		foreach ($known as $id => $schema) {
+		foreach ($extension->schemasById as $id => $schema) {
 			if ($schema instanceof Schema && isset($this->schemaCache[(string)$id]) === false) {
 				$this->schemaCache[(string)$id] = $schema;
 			}

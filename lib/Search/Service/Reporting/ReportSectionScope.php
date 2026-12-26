@@ -73,22 +73,23 @@ final class ReportSectionScope {
 	}//end setCount()
 
 	/**
-	 * The DATEDIFF of a calculated metric over this scope, with the caller's rights.
+	 * The DATEDIFF or SUMPRODUCT of a calculated metric over this scope, with the caller's rights.
 	 *
-	 * @param ReportDateDifference|null                           $reader The date reader; without it DATEDIFF is refused.
-	 * @param array{later: string, earlier: string, unit: string} $dates  The two fields and the unit.
+	 * @param ReportObjectMetrics|null $reader The per-object reader; without it both are refused.
+	 * @param string                   $metric DATEDIFF or SUMPRODUCT.
+	 * @param array<string, mixed>     $args   The metric's arguments: the two date fields and the unit, or the factors.
 	 *
-	 * @return float|null The average difference, or null when no row has both dates.
+	 * @return float|null The value, or null when no object has what it needs.
 	 *
-	 * @throws InvalidArgumentException When no date reader is wired.
+	 * @throws InvalidArgumentException When no per-object reader is wired.
 	 *
 	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-custom-calculated-metrics
 	 */
-	public function dateDifference(?ReportDateDifference $reader, array $dates): ?float {
+	public function objectMetric(?ReportObjectMetrics $reader, string $metric, array $args): ?float {
 		if ($reader === null) {
-			throw new InvalidArgumentException('DATEDIFF is not available here');
+			throw new InvalidArgumentException(strtoupper($metric).' is not available here');
 		}
 
-		return $reader->average(source: $this->source, filter: $this->filter, dates: $dates);
-	}//end dateDifference()
+		return $reader->answer(source: $this->source, call: ['metric' => $metric, 'filter' => $this->filter, 'args' => $args]);
+	}//end objectMetric()
 }//end class

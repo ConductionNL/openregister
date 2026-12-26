@@ -349,15 +349,22 @@ class DbalObjectSourceProvider implements WritableObjectSourceProvider {
 	}//end findStatement()
 
 	/**
-	 * Run one read on an opened table, inside the read-only scope when it is query-backed.
+	 * Run one read on an opened table; a query-backed schema's read runs read-only
+	 * with a statement timeout and is rolled back (design D-2).
 	 *
-	 * @param DbalTarget $target The opened table.
+	 * @param DbalTarget $target The opened table: its connection and object-source config.
 	 * @param callable   $read   The read.
 	 *
 	 * @return mixed What the read returns.
+	 *
+	 * @spec openspec/specs/dbal-virtual-registers/spec.md
 	 */
 	private function readThrough(DbalTarget $target, callable $read): mixed {
-		return $this->readOf(connection: $target->connection, config: $target->ref->config, read: $read);
+		if ($this->isQueryBacked(config: $target->ref->config) === false) {
+			return $read();
+		}
+
+		return $this->readScope->run(connection: $target->connection, read: $read);
 	}//end readThrough()
 
 	/**
@@ -1042,26 +1049,6 @@ class DbalObjectSourceProvider implements WritableObjectSourceProvider {
 		$query = ($config['query'] ?? null);
 		return (is_string($query) === true && trim($query) !== '');
 	}//end isQueryBacked()
-
-	/**
-	 * Run a read; a query-backed schema's read runs read-only with a statement
-	 * timeout and is rolled back (design D-2).
-	 *
-	 * @param Connection           $connection The connection the read uses.
-	 * @param array<string, mixed> $config     The object-source config block.
-	 * @param callable             $read       The read.
-	 *
-	 * @return mixed What the read returned.
-	 *
-	 * @spec openspec/specs/dbal-virtual-registers/spec.md
-	 */
-	private function readOf(Connection $connection, array $config, callable $read): mixed {
-		if ($this->isQueryBacked(config: $config) === false) {
-			return $read();
-		}
-
-		return $this->readScope->run(connection: $connection, read: $read);
-	}//end readOf()
 
 	/**
 	 * The FROM expression for a read query: a quoted base-table identifier, or a

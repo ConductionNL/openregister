@@ -112,7 +112,7 @@ class SealAuditBacklogCommand extends Command {
 	 *
 	 * @return int|null The limit.
 	 */
-	private function limitOf(mixed $value): ?int {
+	private function limitOf(mixed $value): int|null {
 		if ($value === null) {
 			return PHP_INT_MAX;
 		}

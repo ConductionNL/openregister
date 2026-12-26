@@ -169,7 +169,7 @@ class ProblemDetailsMiddleware extends Middleware {
 	 *
 	 * @return array<array-key, mixed>|null The body with the missing problem members added, or null.
 	 */
-	private function problemFor(mixed $data, int $status): ?array {
+	private function problemFor(mixed $data, int $status): array|null {
 		if ($data === null) {
 			$data = [];
 		}

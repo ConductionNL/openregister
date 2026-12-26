@@ -26,18 +26,22 @@ the object save.
 #### Scenario: Complete object scores high
 - **WHEN** an object with `name`, a valid `email`, and a recent `updatedAt` is saved under a schema declaring `required` rules on `name`/`email`, a `format:email` rule, and a `freshness` rule
 - **THEN** the materialised `qualityScore` MUST be at or near `1.0`
+- @e2e exclude covered by tests/Unit/Listener/QualityScoreOnSaveScenarioTest.php::testCompleteObjectScoresHigh (phpunit)
 
 #### Scenario: Incomplete object scores lower
 - **WHEN** an object missing a required field is saved under the same schema
 - **THEN** the materialised `qualityScore` MUST be strictly less than `1.0`, reflecting the proportion of satisfied weighted rules
+- @e2e exclude covered by tests/Unit/Listener/QualityScoreOnSaveScenarioTest.php::testIncompleteObjectScoresLower (phpunit)
 
 #### Scenario: Weighting biases the score
 - **WHEN** two `required` rules apply with weights 3 and 1 and only the weight-3 field is present
 - **THEN** the score MUST be `0.75`
+- @e2e exclude covered by tests/Unit/Service/Quality/QualityScorerTest.php::testWeightingFavoursHeavyRule (phpunit)
 
 #### Scenario: Invalid format scores zero for that rule
 - **WHEN** a `format:email` rule applies to a field whose value is not a valid email
 - **THEN** that rule's sub-score MUST be `0.0`
+- @e2e exclude covered by tests/Unit/Service/Quality/QualityScorerTest.php::testFormatEmailValidAndInvalid (phpunit)
 
 #### Scenario: Freshness decays with age
 - **WHEN** a `freshness` rule with a 180-day half-life applies to a date field that is 180 days old
@@ -47,6 +51,7 @@ the object save.
 #### Scenario: Status label derives from thresholds
 - **WHEN** an annotation declares a `statusField` and `thresholds` `{ good: 0.8, fair: 0.5 }` and an object scores `0.9`
 - **THEN** the materialised status MUST be `good`; a score of `0.6` MUST be `fair`; a score of `0.2` MUST be `poor`
+- @e2e exclude covered by tests/Unit/Service/Quality/QualityScorerTest.php::testStatusThresholds (phpunit)
 
 #### Scenario: Malformed annotation is non-fatal
 - **WHEN** a schema is imported with an `x-openregister-quality` annotation that has no `rules` or an unknown rule `type`

@@ -558,7 +558,7 @@ class AgentMapper extends QBMapper implements AgentMapperInterface {
 	 *
 	 * @return void
 	 */
-	private function applyAgentFilters(IQueryBuilder $qb, ?array $filters): void {
+	private function applyAgentFilters(IQueryBuilder $qb, array|null $filters): void {
 		foreach ($filters ?? [] as $field => $value) {
 			if ($value === null || $field === '_route') {
 				continue;

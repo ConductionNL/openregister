@@ -422,7 +422,7 @@ class SchemaTool extends AbstractTool {
 	 *
 	 * @spec openspec/specs/schema-migration/spec.md
 	 */
-	private function classifyAndBump(Schema $schema, array $changes): ?SchemaChangeSet {
+	private function classifyAndBump(Schema $schema, array $changes): SchemaChangeSet|null {
 		$properties = $changes['properties'];
 		$required = $changes['required'];
 		if ($this->schemaVersioning === null || ($properties === null && $required === null)) {

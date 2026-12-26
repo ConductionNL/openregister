@@ -107,16 +107,33 @@ final class CredentialNames {
 
 		$uuids = [];
 		foreach ($found as $object) {
-			if ($object instanceof ObjectEntity === false) {
-				continue;
-			}
-
-			$data = $object->getObject();
-			if (($data['name'] ?? null) === $name && (string) $object->getUuid() !== '') {
-				$uuids[] = (string) $object->getUuid();
+			$uuid = self::uuidIfNamed(object: $object, name: $name);
+			if ($uuid !== null) {
+				$uuids[] = $uuid;
 			}
 		}
 
 		return array_values(array_unique($uuids));
 	}//end uuidsNamed()
+
+	/**
+	 * The uuid of a found credential whose name is exactly the given one.
+	 *
+	 * @param mixed  $object One search result.
+	 * @param string $name   The name.
+	 *
+	 * @return string|null The uuid, or null for another kind of result, another name or a blank uuid.
+	 */
+	private static function uuidIfNamed(mixed $object, string $name): string|null {
+		if ($object instanceof ObjectEntity === false) {
+			return null;
+		}
+
+		$uuid = (string) $object->getUuid();
+		if (($object->getObject()['name'] ?? null) !== $name || $uuid === '') {
+			return null;
+		}
+
+		return $uuid;
+	}//end uuidIfNamed()
 }//end class

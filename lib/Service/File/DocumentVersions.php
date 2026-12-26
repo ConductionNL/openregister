@@ -189,6 +189,17 @@ class DocumentVersions {
 			return null;
 		}
 
+		return $this->resolveManager();
+	}//end manager()
+
+	/**
+	 * The version manager from the container, or null when it cannot be resolved.
+	 *
+	 * @return object|null
+	 *
+	 * @spec openspec/specs/file-actions/spec.md
+	 */
+	private function resolveManager(): ?object {
 		try {
 			$manager = $this->container->get(self::MANAGER);
 		} catch (\Throwable $e) {
@@ -200,5 +211,5 @@ class DocumentVersions {
 		}
 
 		return $manager;
-	}//end manager()
+	}//end resolveManager()
 }//end class

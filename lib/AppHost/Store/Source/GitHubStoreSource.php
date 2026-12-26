@@ -200,7 +200,7 @@ class GitHubStoreSource implements StoreSourceInterface {
 	 *
 	 * @return array<int, string>
 	 */
-	private function topicsFor(StoreManifest $manifest, ?string $kind): array {
+	private function topicsFor(StoreManifest $manifest, string|null $kind): array {
 		if ($kind === null || $kind === '' || $manifest->kinds === []) {
 			return $manifest->topics;
 		}

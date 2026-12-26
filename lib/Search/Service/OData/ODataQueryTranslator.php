@@ -278,7 +278,7 @@ final class ODataQueryTranslator {
 	 *
 	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-provide-an-odata-v4-endpoint-for-external-bi-tool-integration
 	 */
-	public function select(string $select): ?array {
+	public function select(string $select): array|null {
 		if ($select === '' || $select === '*') {
 			return null;
 		}
