@@ -28,6 +28,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Controller;
 
 use OCA\OpenRegister\Controller\Support\CrossTableTargets;
+use OCA\OpenRegister\Controller\Support\MalformedJsonBody;
 use OCA\OpenRegister\Controller\Support\RawRequestBody;
 use OCA\OpenRegister\Service\Rbac\TokenGrantSource;
 use OCA\OpenRegister\Service\Object\DraftService;
@@ -4465,6 +4466,11 @@ class ObjectsController extends Controller implements
 	#[AnonRateLimit(limit: 30, period: 60)]
 	public function create(string $register, string $schema, ObjectOperationsInterface $objectService): JSONResponse {
 		\OCA\OpenRegister\Service\WritePhase::stamp('ctrl.create.in');
+		$malformed = $this->malformedBodyRefusal();
+		if ($malformed !== null) {
+			return $malformed;
+		}
+
 		$register = $this->routeParameter(name: 'register', given: $register);
 		$schema   = $this->routeParameter(name: 'schema', given: $schema);
 		try {
@@ -4695,6 +4701,19 @@ class ObjectsController extends Controller implements
 
 		return $kept;
 	}//end declaredRoutingWords()
+
+	/**
+	 * The 400 for a write whose JSON body does not decode, or null.
+	 *
+	 * @return JSONResponse|null The refusal, or null when the body may go on.
+	 *
+	 * @spec openspec/changes/malformed-json-body-refused/specs/objects-crud/spec.md#requirement-a-request-body-that-is-not-valid-json-is-refused
+	 */
+	private function malformedBodyRefusal(): ?JSONResponse {
+		$this->rawRequestBody ??= new RawRequestBody();
+
+		return (new MalformedJsonBody(request: $this->request, raw: $this->rawRequestBody, maxBytes: self::RAW_BODY_MAX_BYTES))->refusal();
+	}//end malformedBodyRefusal()
 
 	/**
 	 * The decoded request body alone, without the route's or the query's parameters.
@@ -5140,6 +5159,11 @@ class ObjectsController extends Controller implements
 	#[AnonRateLimit(limit: 30, period: 60)]
 	public function update(string $register, string $schema, string $id, ObjectOperationsInterface $objectService): JSONResponse {
 		\OCA\OpenRegister\Service\WritePhase::stamp('ctrl.update.in');
+		$malformed = $this->malformedBodyRefusal();
+		if ($malformed !== null) {
+			return $malformed;
+		}
+
 		$register = $this->routeParameter(name: 'register', given: $register);
 		$schema   = $this->routeParameter(name: 'schema', given: $schema);
 
@@ -5387,6 +5411,11 @@ class ObjectsController extends Controller implements
 	#[UserRateLimit(limit: 300, period: 60)]
 	#[AnonRateLimit(limit: 30, period: 60)]
 	public function patch(string $register, string $schema, string $id, ObjectOperationsInterface $objectService): JSONResponse {
+		$malformed = $this->malformedBodyRefusal();
+		if ($malformed !== null) {
+			return $malformed;
+		}
+
 		$register = $this->routeParameter(name: 'register', given: $register);
 		$schema   = $this->routeParameter(name: 'schema', given: $schema);
 		try {
