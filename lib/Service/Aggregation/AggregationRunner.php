@@ -45,9 +45,10 @@ use OCA\OpenRegister\Db\MagicMapperInterface;
 use OCA\OpenRegister\Db\MagicMapper\MagicColumnNameTrait;
 use OCA\OpenRegister\Db\MagicMapper\OrganisationlessAdmission;
 use OCA\OpenRegister\Db\MagicMapper\OrganisationScopeResolverInterface;
-use OCA\OpenRegister\Db\MagicMapper\ScanLifecyclePredicate;
+use OCA\OpenRegister\Db\MagicMapper\ScanAccess;
 use OCA\OpenRegister\Db\MagicMapper\ScanListLenses;
-use OCA\OpenRegister\Db\MagicMapper\ScanOrganisationPredicate;
+use OCA\OpenRegister\Db\MagicMapper\ScanRules;
+use OCA\OpenRegister\Db\MagicMapper\ScanSubject;
 use OCA\OpenRegister\Db\MagicMapper\ScanTable;
 use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\RegisterSchema;
@@ -3257,9 +3258,10 @@ class AggregationRunner implements AggregationRunnerInterface, AdhocAggregationI
 	/**
 	 * Add the predicates every native aggregation applies before the caller's filters.
 	 *
-	 * This fast path bypasses MagicMapper, so it reproduces the list path's own
-	 * rules: the soft-delete and archive defaults, the draft lens, the
-	 * organisation boundary and the row-level read rule.
+	 * This fast path bypasses MagicMapper, so it applies the list path's own
+	 * rules through the shared ScanRules: the soft-delete and archive defaults,
+	 * the draft and preserved lenses, the organisation boundary and the
+	 * row-level read rule.
 	 *
 	 * @param NativeAggregationQuery   $query   The query being built
 	 * @param NativeAggregationRequest $request The register, the schema and whether the caller's read rule applies (`rowRbac`)
@@ -3269,51 +3271,51 @@ class AggregationRunner implements AggregationRunnerInterface, AdhocAggregationI
 	 * @spec openspec/specs/aggregation-api/spec.md
 	 */
 	private function buildNativeWhere(NativeAggregationQuery $query, NativeAggregationRequest $request): bool {
-		$this->addLifecyclePredicates(query: $query, schema: $request->schema);
-
-		$orgScope = $this->nativeOrganisationScope(request: $request);
-		if (self::addOrganisationPredicate(query: $query, orgScope: $orgScope) === false) {
+		$table      = new ScanTable(name: $query->tableName, platform: $query->platform);
+		$access     = new ScanAccess(
+			organisationScope: $this->nativeOrganisationScope(request: $request),
+			rowPredicate: $this->nativeRowPredicate(request: $request)
+		);
+		$predicates = $this->scanRules()->predicates(subject: new ScanSubject(schema: $request->schema, table: $table), access: $access);
+		if ($predicates === null) {
 			return false;
 		}
 
-		if ($request->spec['rowRbac'] === true) {
-			$rowPredicate = $this->magicMapper->rbacRowPredicateSql(schema: $request->schema, register: $request->register);
-			if ($rowPredicate !== null) {
-				$query->where(predicate: $rowPredicate);
-			}
+		foreach ($predicates as $predicate) {
+			$query->where(predicate: $predicate->sql, bindings: $predicate->bindings);
 		}
 
 		return true;
 	}//end buildNativeWhere()
 
 	/**
-	 * Add the soft-delete, archive and draft predicates.
+	 * The shared scan rules for the current caller.
 	 *
-	 * Postgres stores the metadata columns as jsonb; MySQL and SQLite as JSON
-	 * text, where the empty marker is the string 'null', '' or NULL.
-	 *
-	 * @param NativeAggregationQuery $query  The query being built
-	 * @param Schema                 $schema The schema
-	 *
-	 * @return void
-	 *
-	 * @spec openspec/specs/aggregation-api/spec.md
-	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess) ScanLifecyclePredicate is a stateless renderer of the shared scan defaults
+	 * @return ScanRules
 	 */
-	private function addLifecyclePredicates(NativeAggregationQuery $query, Schema $schema): void {
-		foreach (ScanLifecyclePredicate::all(postgres: $query->isPostgres()) as $predicate) {
-			$query->where(predicate: $predicate->sql);
+	private function scanRules(): ScanRules {
+		return new ScanRules(
+			lenses: new ScanListLenses(
+				healer: $this->magicMapper->getMetadataColumnHealer(),
+				owner: $this->caller->userSession->getUser()?->getUID()
+			)
+		);
+	}//end scanRules()
+
+	/**
+	 * The caller's row-level read rule, when the request applies it.
+	 *
+	 * @param NativeAggregationRequest $request The register, the schema and whether the caller's read rule applies (`rowRbac`)
+	 *
+	 * @return string|null
+	 */
+	private function nativeRowPredicate(NativeAggregationRequest $request): ?string {
+		if ($request->spec['rowRbac'] !== true) {
+			return null;
 		}
 
-		$lenses = new ScanListLenses(
-			healer: $this->magicMapper->getMetadataColumnHealer(),
-			owner: $this->caller->userSession->getUser()?->getUID()
-		);
-		foreach ($lenses->predicates(schema: $schema, table: new ScanTable(name: $query->tableName, platform: $query->platform)) as $predicate) {
-			$query->where(predicate: $predicate->sql, bindings: $predicate->bindings);
-		}
-	}//end addLifecyclePredicates()
+		return $this->magicMapper->rbacRowPredicateSql(schema: $request->schema, register: $request->register);
+	}//end nativeRowPredicate()
 
 	/**
 	 * The organisation scope the list path would apply to this register and schema.
@@ -3361,34 +3363,6 @@ class AggregationRunner implements AggregationRunnerInterface, AdhocAggregationI
 
 		return $orgScope;
 	}//end nativeOrganisationScope()
-
-	/**
-	 * Add the organisation boundary on the `_organisation` column.
-	 *
-	 * SQL `=` never matches NULL, so the org-less modes are spelled out rather
-	 * than flattened into an equality.
-	 *
-	 * @param NativeAggregationQuery                     $query    The query being built
-	 * @param array{mode: string, uuids: array<int, string>} $orgScope The organisation scope
-	 *
-	 * @return bool False for a mode this SQL cannot express, which the caller refuses
-	 *
-	 * @spec openspec/specs/aggregation-api/spec.md
-	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess) ScanOrganisationPredicate is a stateless renderer of the shared organisation boundary
-	 */
-	private static function addOrganisationPredicate(NativeAggregationQuery $query, array $orgScope): bool {
-		$predicate = ScanOrganisationPredicate::forScope(scope: $orgScope, column: $query->quoted(column: '_organisation'));
-		if ($predicate === null) {
-			return false;
-		}
-
-		if ($predicate->sql !== '') {
-			$query->where(predicate: $predicate->sql, bindings: $predicate->bindings);
-		}
-
-		return true;
-	}//end addOrganisationPredicate()
 
 	/**
 	 * A comma-separated list of `count` placeholders.

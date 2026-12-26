@@ -40,4 +40,33 @@ final class ScanTable {
 		public readonly string $platform,
 	) {
 	}//end __construct()
+
+	/**
+	 * Whether the table lives on Postgres.
+	 *
+	 * @return bool
+	 *
+	 * @spec openspec/changes/sparql-endpoint/tasks.md#task-C.1
+	 */
+	public function isPostgres(): bool {
+		return $this->platform === 'postgres';
+	}//end isPostgres()
+
+	/**
+	 * A column name in the platform's identifier quotes: backticks on MySQL, double quotes elsewhere.
+	 *
+	 * @param string $column The column name, already sanitised
+	 *
+	 * @return string
+	 *
+	 * @spec openspec/changes/sparql-endpoint/tasks.md#task-C.1
+	 */
+	public function quoted(string $column): string {
+		$quote = '"';
+		if ($this->platform === 'mysql') {
+			$quote = '`';
+		}
+
+		return $quote.$column.$quote;
+	}//end quoted()
 }//end class

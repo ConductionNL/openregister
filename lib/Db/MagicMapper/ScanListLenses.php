@@ -104,20 +104,30 @@ final class ScanListLenses {
 			return null;
 		}
 
-		$listing = new PreservedListing(
-			mode: PreservedListLens::EXCLUDE,
-			schema: $schema,
-			platform: $table->platform,
-			columnMissing: $this->lacks(table: $table, column: PreservedListLens::COLUMN)
-		);
-		$sql     = (new PreservedListLens())->clauseFor(listing: $listing, columnPrefix: '');
-
+		$sql = (new PreservedListLens())->clauseFor(listing: $this->preservedListing(schema: $schema, table: $table), columnPrefix: '');
 		if ($sql === null) {
 			return null;
 		}
 
 		return new ScanPredicate(sql: $sql);
 	}//end preserved()
+
+	/**
+	 * The preserved lens's listing that keeps preserved objects out of a table.
+	 *
+	 * @param Schema    $schema The scanned schema
+	 * @param ScanTable $table  The scanned table
+	 *
+	 * @return PreservedListing
+	 */
+	private function preservedListing(Schema $schema, ScanTable $table): PreservedListing {
+		return new PreservedListing(
+			mode: PreservedListLens::EXCLUDE,
+			schema: $schema,
+			platform: $table->platform,
+			columnMissing: $this->lacks(table: $table, column: PreservedListLens::COLUMN)
+		);
+	}//end preservedListing()
 
 	/**
 	 * Whether the table lacks a metadata column.

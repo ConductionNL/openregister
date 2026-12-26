@@ -25,6 +25,8 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Aggregation;
 use OCA\OpenRegister\Db\MagicMapper;
 use OCA\OpenRegister\Db\MagicMapper\MagicMetadataColumnHealer;
 use OCA\OpenRegister\Db\MagicMapper\MagicOrganizationHandler;
+use OCA\OpenRegister\Db\MagicMapper\OrganisationScopeResolverInterface;
+use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\RegisterMapper;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaCatalog;
@@ -37,6 +39,7 @@ use OCA\OpenRegister\Service\Aggregation\AggregationPresentation;
 use OCA\OpenRegister\Service\Aggregation\AggregationRunner;
 use OCA\OpenRegister\Service\Aggregation\AggregationSources;
 use OCA\OpenRegister\Service\Aggregation\NativeAggregationQuery;
+use OCA\OpenRegister\Service\Aggregation\NativeAggregationRequest;
 use OCA\OpenRegister\Service\Aggregation\NativeFilterColumn;
 use OCA\OpenRegister\Service\LanguageService;
 use OCA\OpenRegister\Service\Object\PermissionHandler;
@@ -49,12 +52,24 @@ use PHPUnit\Framework\TestCase;
 use ReflectionMethod;
 
 /**
- * Pins that addLifecyclePredicates() applies the shared draft lens with the
+ * Pins that buildNativeWhere() applies the shared draft lens with the
  * caller's binding (the lens itself is pinned in ScanListLensesTest), and
  * addOperatorPredicates() for every operator it knows, in map order, plus one
  * it does not.
  */
 class AggregationRunnerNativePredicateTest extends TestCase {
+
+	/**
+	 * An organisation handler that puts no boundary on the scan.
+	 *
+	 * @return MagicOrganizationHandler
+	 */
+	private function organisationHandler(): MagicOrganizationHandler {
+		$handler = $this->createMock(MagicOrganizationHandler::class);
+		$handler->method('resolveOrganizationScope')->willReturn(['mode' => OrganisationScopeResolverInterface::SCOPE_ALL, 'uuids' => []]);
+
+		return $handler;
+	}
 
 	/**
 	 * A runner whose session holds the given user id (null: nobody signed in).
@@ -87,7 +102,7 @@ class AggregationRunnerNativePredicateTest extends TestCase {
 			cache: $this->createMock(AggregationCache::class),
 			access: new AggregationAccess(
 				permissionHandler: $this->createMock(PermissionHandler::class),
-				organizationHandler: $this->createMock(MagicOrganizationHandler::class)
+				organizationHandler: $this->organisationHandler()
 			),
 			caller: new AggregationCaller(
 				userSession: $userSession,
@@ -106,7 +121,7 @@ class AggregationRunnerNativePredicateTest extends TestCase {
 	}
 
 	/**
-	 * Run addLifecyclePredicates() and return the WHERE clause and its bindings.
+	 * Run buildNativeWhere() and return the WHERE clause and its bindings.
 	 *
 	 * @param AggregationRunner $runner The runner.
 	 *
@@ -114,7 +129,7 @@ class AggregationRunnerNativePredicateTest extends TestCase {
 	 */
 	private function lifecyclePredicates(AggregationRunner $runner): array {
 		$query = $this->query();
-		(new ReflectionMethod(AggregationRunner::class, 'addLifecyclePredicates'))->invoke($runner, $query, new Schema());
+		(new ReflectionMethod(AggregationRunner::class, 'buildNativeWhere'))->invoke($runner, $query, new NativeAggregationRequest(register: new Register(), schema: new Schema(), spec: ['rowRbac' => false]));
 
 		return [$query->whereSql(), $query->bindings()];
 	}
