@@ -115,12 +115,11 @@ class FlowDryRunAttributionTest extends TestCase {
 		$session->method('getUser')->willReturn($user);
 
 		return new FlowDryRunService(
-			lookups: new FlowDryRunLookups(flows: $flows, locator: $locator, objects: $this->objects),
+			lookups: new FlowDryRunLookups(flows: $flows, locator: $locator, objects: $this->objects, session: $session),
 			walk: new FlowRunWalkServices(
 				engine: new FlowEngine(new FlowDefinitionBuilder(), $this->createMock(LoggerInterface::class)),
 				registry: $registry
-			),
-			session: $session
+			)
 		);
 	}
 
