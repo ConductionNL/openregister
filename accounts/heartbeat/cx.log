@@ -412,3 +412,8 @@
 2026-12-26T13:25:53Z cx-1 start pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
 2026-12-26T13:33:03Z cx-2 start pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
 - 2026-12-26T13:39:56Z cx-3 start pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
+2026-12-26T13:46:20Z cx-8 end ConductionNL/openregister#17165 main merged into the branch after #17223 merged; draft #17373 replaced by ready #17529 (Closes #17165), 274 report tests green
+2026-12-26T13:46:20Z cx-8 end ConductionNL/openregister#17532 built in #17537 (TermRenderer, IriResolver, 35 tests), ready for review; split from #17125 with #17531 (taken by cx-7)
+2026-12-26T13:46:20Z cx-8 end ConductionNL/openregister#17542 draft #17547: plan tree and MagicQueryPlan checks (6 tests); executor next, design in the story's progress comment; claim kept
+2026-12-26T13:46:20Z cx-8 end SPARQL epic #17123 refined: 8-point stories #17126 #17127 #17128 #17129 #17130 #17131 #17134 #17136 split into #17542-#17544 #17548 #17549 #17551 #17552 #17555-#17560 #17561 #17562 #17563-#17567
+- 2026-12-26T13:46:20Z cx-8 run-end 29m reason:other: review queue empty, own reds wait on other merges, claimed story handed over as a draft with its next step written down stories:ConductionNL/openregister#17165,ConductionNL/openregister#17125,ConductionNL/openregister#17532,ConductionNL/openregister#17542
