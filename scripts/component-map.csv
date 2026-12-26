@@ -6571,6 +6571,7 @@ Listener/ConsentWriteOrigin.php,,Listener,,,,,Processes
 Service/Flow/FlowDeadEndGate.php,,Service,,,,,Processes
 Service/Flow/Nodes/SubFlowChildRuns.php,,Service,,,,,Processes
 Service/Object/OrphanSharedDataCheck.php,,Service,,,,,Core
+Service/Object/OwnIdProperty.php,,Service,,,,,Core
 Service/Flow/Bpmn/BpmnImportDocument.php,,Service,,,,,Processes
 Service/Flow/Nodes/AwaitSignalRequest.php,,Service,,,,,Processes
 Service/Flow/FlowSubjectLookup.php,,Service,,,,,Processes
