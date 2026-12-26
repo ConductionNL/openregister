@@ -19,11 +19,11 @@
 
 namespace OCA\OpenRegister\Controller;
 
-use DateTime;
 use InvalidArgumentException;
 use Doctrine\DBAL\Connection;
 use OCA\OpenRegister\Controller\Support\ControllerSession;
 use OCA\OpenRegister\Controller\Support\SourcePayload;
+use OCA\OpenRegister\Controller\Support\SourceSyncRunner;
 use OCA\OpenRegister\Controller\Support\SourcesControllerServices;
 use OCA\OpenRegister\Kernel\Contracts\AppIdentity;
 use OCA\OpenRegister\Kernel\Contracts\ListQuery;
@@ -32,15 +32,12 @@ use OCA\OpenRegister\Db\Source;
 use OCA\OpenRegister\Db\SourceMapperInterface;
 use OCA\OpenRegister\Service\Dbal\DbalConnectionException;
 use OCA\OpenRegister\Service\Dbal\QueryPreviewException;
-use OCA\OpenRegister\Service\Sync\HarvestRun;
 use OCA\OpenRegister\Service\Sync\SourceRefused;
-use OCA\OpenRegister\Service\Sync\SourceFetcherInterface;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\DB\Exception;
 use OCP\IRequest;
-use Symfony\Component\Uid\Uuid;
 use Throwable;
 
 /**
@@ -365,7 +362,7 @@ class SourcesController extends Controller {
 			return $this->fail(message: $this->services->platform->l10n->t('No sync transport available for this source type'), status: 422);
 		}
 
-		return $this->runSync(source: $source, fetcher: $fetcher);
+		return (new SourceSyncRunner(services: $this->services))->run(source: $source, fetcher: $fetcher);
 	}//end syncNow()
 
 	/**
@@ -393,45 +390,6 @@ class SourcesController extends Controller {
 		return new JSONResponse(data: ['runId' => $runId, 'flowId' => $flowId], statusCode: 202);
 	}//end startFlow()
 
-	/**
-	 * Run the harvest pipeline inline and record its outcome on the source.
-	 *
-	 * @param Source $source The source to sync.
-	 * @param SourceFetcherInterface $fetcher The transport for its type.
-	 *
-	 * @return JSONResponse The sync summary, or a 500 when the run failed.
-	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess) Symfony Uid only offers Uuid generation as a static factory.
-	 */
-	private function runSync(Source $source, SourceFetcherInterface $fetcher): JSONResponse {
-		$executionId = (string)Uuid::v4();
-
-		try {
-			$summary = $this->services->domain->pipeline->run(new HarvestRun(source: $source, fetcher: $fetcher, executionId: $executionId));
-			$this->recordSync(source: $source, status: (string)($summary['status'] ?? 'success'));
-			return new JSONResponse(data: $summary);
-		} catch (Throwable $e) {
-			$this->recordSync(source: $source, status: 'failed');
-			return new JSONResponse(
-				data: ['error' => $this->services->platform->l10n->t('Sync failed'), 'message' => $e->getMessage()],
-				statusCode: 500
-			);
-		}//end try
-	}//end runSync()
-
-	/**
-	 * Persist a sync outcome and its moment on the source.
-	 *
-	 * @param Source $source The synced source.
-	 * @param string $status The outcome.
-	 *
-	 * @return void
-	 */
-	private function recordSync(Source $source, string $status): void {
-		$source->setLastSyncStatus($status);
-		$source->setLastSyncDate(new DateTime());
-		$this->services->mappers->sourceMapper->update($source);
-	}//end recordSync()
 
 	/**
 	 * Lists every registered source type: OpenRegister's own and those apps add.
