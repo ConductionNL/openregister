@@ -113,6 +113,27 @@ abstract class ArchivalSupportTestCase extends TestCase {
 	protected DestructionListCreatorInterface&MockObject $creator;
 
 	/**
+	 * The object mapper.
+	 *
+	 * @var MagicMapperInterface&MockObject
+	 */
+	protected MagicMapperInterface&MockObject $objectMapper;
+
+	/**
+	 * The schema mapper.
+	 *
+	 * @var SchemaMapperInterface&MockObject
+	 */
+	protected SchemaMapperInterface&MockObject $schemaMapper;
+
+	/**
+	 * The nomination service.
+	 *
+	 * @var ArchivalNominationServiceInterface&MockObject
+	 */
+	protected ArchivalNominationServiceInterface&MockObject $nominations;
+
+	/**
 	 * The audit events recorded through the audit mapper, in order.
 	 *
 	 * @var list<ObjectAuditEvent>
@@ -134,6 +155,9 @@ abstract class ArchivalSupportTestCase extends TestCase {
 		$this->reviews      = $this->createMock(DestructionReviewServiceInterface::class);
 		$this->outcomes     = $this->createMock(ReviewOutcomeServiceInterface::class);
 		$this->creator      = $this->createMock(DestructionListCreatorInterface::class);
+		$this->objectMapper = $this->createMock(MagicMapperInterface::class);
+		$this->schemaMapper = $this->createMock(SchemaMapperInterface::class);
+		$this->nominations  = $this->createMock(ArchivalNominationServiceInterface::class);
 		$this->audited      = [];
 		$this->auditMapper->method('recordObjectEvent')->willReturnCallback(
 			function (ObjectAuditEvent $event) {
@@ -162,7 +186,7 @@ abstract class ArchivalSupportTestCase extends TestCase {
 				conflictRefresh: $conflictRefresh
 			),
 			nomination: new ArchivalNomination(
-				nominations: $this->createMock(ArchivalNominationServiceInterface::class),
+				nominations: $this->nominations,
 				creator: $this->creator
 			)
 		);
@@ -231,10 +255,10 @@ abstract class ArchivalSupportTestCase extends TestCase {
 	 */
 	private function mappers(): ArchivalMappers {
 		return new ArchivalMappers(
-			objectMapper: $this->createMock(MagicMapperInterface::class),
+			objectMapper: $this->objectMapper,
 			lists: $this->lists,
 			auditMapper: $this->auditMapper,
-			schemaMapper: $this->createMock(SchemaMapperInterface::class)
+			schemaMapper: $this->schemaMapper
 		);
 	}//end mappers()
 }//end class
