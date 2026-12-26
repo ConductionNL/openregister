@@ -194,17 +194,26 @@ class ReportCurrentValueFilter {
 		}
 
 		if (is_numeric($value) === true && is_numeric($current) === true) {
-			$value = (float)$value;
-			$current = (float)$current;
-		} else {
-			$value = (string)$value;
-			$current = (string)$current;
+			return self::compared(left: (float)$value, right: (float)$current, operator: $operator);
 		}
 
-		if ($operator === '=') {
-			return $value === $current;
-		}
-
-		return $value >= $current;
+		return self::compared(left: (string)$value, right: (string)$current, operator: $operator);
 	}//end meets()
+
+	/**
+	 * Compare two values of the same type.
+	 *
+	 * @param float|string $left     The row's value.
+	 * @param float|string $right    The related object's value.
+	 * @param string       $operator The comparison.
+	 *
+	 * @return boolean
+	 */
+	private static function compared(float|string $left, float|string $right, string $operator): bool {
+		if ($operator === '=') {
+			return $left === $right;
+		}
+
+		return $left >= $right;
+	}//end compared()
 }//end class
