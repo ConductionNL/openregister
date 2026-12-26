@@ -111,11 +111,24 @@ compares them to new output must add or strip the `#this` fragment. A
 second node, the document node, now appears beside each object, typed
 `foaf:Document` and `or:ObjectDocument`, and it carries the `or:`
 metadata the object node used to carry. There is no setting that
-restores the old shape. Before: `{ "@id": "{doc}", "@type": "persoon",
-"name": "Jansen", "or:urn": "urn:…" }`. After: `{ "@graph": [ { "@id":
-"{doc}#this", "@type": "persoon", "name": "Jansen" }, { "@id": "{doc}",
-"@type": ["foaf:Document", "or:ObjectDocument"], "foaf:primaryTopic":
-{ "@id": "{doc}#this" }, "or:urn": "urn:…" } ] }`.
+restores the old shape.
+
+Before:
+
+```json
+{ "@id": "{doc}", "@type": "persoon", "name": "Jansen", "or:urn": "urn:…" }
+```
+
+After:
+
+```json
+{
+  "@graph": [
+    { "@id": "{doc}#this", "@type": "persoon", "name": "Jansen" },
+    { "@id": "{doc}", "@type": ["foaf:Document", "or:ObjectDocument"], "foaf:primaryTopic": { "@id": "{doc}#this" }, "or:urn": "urn:…" }
+  ]
+}
+```
 
 The `@self` envelope is **lifted** into `or:`-prefixed terms on the
 document node (`or:register`, `or:schema`, `or:urn`, …) and the `@self` key itself
