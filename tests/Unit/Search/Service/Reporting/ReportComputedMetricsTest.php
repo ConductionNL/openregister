@@ -142,4 +142,11 @@ final class ReportComputedMetricsTest extends TestCase {
 		$section = ['type' => 'metric', 'groupBy' => 'owner', 'expression' => 'DATEDIFF(@self.updated, @self.created)'];
 		$this->sectionQuery(static fn (): array => [])->data(self::source(), $section, self::period());
 	}//end testAGroupedMetricRefusesDateDiff()
+
+	public function testAGroupedMetricRefusesAReferenceToAnotherSection(): void {
+		$this->expectException(InvalidArgumentException::class);
+		$this->expectExceptionMessage('WITHIN and GROUPS cannot be grouped');
+		$section = ['type' => 'metric', 'groupBy' => 'owner', 'expression' => "WITHIN('won') / COUNT(*)"];
+		$this->sectionQuery(static fn (): array => [])->data(self::source(), $section, self::period());
+	}//end testAGroupedMetricRefusesAReferenceToAnotherSection()
 }//end class
