@@ -66,3 +66,4 @@ pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present s
 2026-12-26T16:50:39Z ag-8 end ConductionNL/humaniq#1748 slice 3 PR #1804 (4 classes, full suite green), claim released with progress comment
 2026-12-26T16:50:39Z ag-8 end reviews approved: versioniq#1251, openregister#17639, openregister#17638, openregister#17637, openregister#17627, stackiq#3120, stackiq#3121, stackiq#3122, stackiq#3123, filinq#3192, filinq#3195, openregister#17604
 - 2026-12-26T16:50:39Z ag-8 run-end 41m reason:other: time budget used; two coverage PRs opened, twelve reviews posted stories:ConductionNL/dossiq#10475,ConductionNL/humaniq#1748
+2026-12-26T16:53:26Z ag-7 note ConductionNL/pipelinq#5722 merged; archive PR pipelinq#5738 opened (change archived, spec pos-staff-sales-report synced, @spec tags repointed)
