@@ -180,6 +180,20 @@ function unknownStatus() {
 	}
 }
 
+/**
+ * Ask the API to extract the text of a file.
+ *
+ * @param {number|string} fileId The file
+ * @return {Promise<object>} The API's answer
+ */
+function postExtraction(fileId) {
+	return axios.post(
+		generateUrl('/apps/openregister/api/v1/files/{fileId}/extract', {
+			fileId,
+		}),
+	)
+}
+
 export default {
 	name: 'ExtractionTab',
 
@@ -307,13 +321,7 @@ export default {
 			this.extracting = true
 
 			try {
-				const url = generateUrl(
-					'/apps/openregister/api/v1/files/{fileId}/extract',
-					{
-						fileId: this.fileId,
-					},
-				)
-				await axios.post(url)
+				await postExtraction(this.fileId)
 
 				// Refresh the extraction status after triggering extraction.
 				await this.fetchExtractionStatus()
