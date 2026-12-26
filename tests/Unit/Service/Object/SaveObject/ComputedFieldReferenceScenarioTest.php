@@ -19,6 +19,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Service\Object\SaveObject;
 
+use OCA\OpenRegister\Db\MagicMapper\MagicObjectWriterInterface;
 use OCA\OpenRegister\Db\MagicMapperInterface;
 use OCA\OpenRegister\Db\MappingMapperInterface;
 use OCA\OpenRegister\Service\MappingServiceInterface;
@@ -200,6 +201,42 @@ class ComputedFieldReferenceScenarioTest extends TestCase {
 		$edited = $this->pass(properties: $properties, data: ['volledigeNaam' => 'Handmatig'] + $data);
 		$this->assertSame('Handmatig', $edited['volledigeNaam']);
 	}//end testComputedFieldRemovedFromSchema()
+
+	/**
+	 * A read-time pass computes the value without any write: the mapper is only asked to read.
+	 *
+	 * @spec openspec/specs/computed-fields/spec.md#scenario-read-time-computed-fields-are-not-audited
+	 *
+	 * @return void
+	 */
+	public function testReadTimeComputedFieldsAreNotAudited(): void {
+		$schema = new Schema();
+		$schema->setProperties(
+			[
+				'aantal' => ['type' => 'integer'],
+				'dubbel' => ['type' => 'integer', 'computed' => ['expression' => '{{ aantal * 2 }}', 'evaluateOn' => 'read']],
+			]
+		);
+
+		// Nothing the writer role offers (insert, update, delete, bulk save) may be called: no row, so no audit row.
+		$mapper = $this->createMock(MagicMapperInterface::class);
+		foreach ((new \ReflectionClass(MagicObjectWriterInterface::class))->getMethods() as $method) {
+			$mapper->expects($this->never())->method($method->getName());
+		}
+
+		$handler = new ComputedFieldHandler(
+			objectMapper: $mapper,
+			mappingTwig: $this->mappingTwig(),
+			logger: $this->createMock(LoggerInterface::class)
+		);
+
+		$first  = $handler->evaluateComputedFields(['aantal' => 4], new ComputedPass(schema: $schema, evaluateOn: 'read'));
+		// The source data changes; the computed value follows on the next read, still without a write.
+		$second = $handler->evaluateComputedFields(['aantal' => 5], new ComputedPass(schema: $schema, evaluateOn: 'read'));
+
+		$this->assertSame(8, $first['dubbel']);
+		$this->assertSame(10, $second['dubbel']);
+	}//end testReadTimeComputedFieldsAreNotAudited()
 
 	/**
 	 * The mapping extension and a stand-in runtime loader, installed as the app does.
