@@ -27,6 +27,7 @@ use OCA\OpenRegister\Db\MagicMapper\Plan\ColumnRef;
 use OCA\OpenRegister\Db\MagicMapper\Plan\Join;
 use OCA\OpenRegister\Db\MagicMapper\Plan\JoinSides;
 use OCA\OpenRegister\Db\MagicMapper\Plan\LeftJoin;
+use OCA\OpenRegister\Db\MagicMapper\Plan\Minus;
 use OCA\OpenRegister\Db\MagicMapper\Plan\Project;
 use OCA\OpenRegister\Db\MagicMapper\Plan\Scan;
 use OCA\OpenRegister\Db\MagicMapper\Plan\ScanTarget;
@@ -44,11 +45,12 @@ class PlanComposerJoinTest extends TestCase {
 	/**
 	 * The composed plan's rows from zaak and besluit rows of two tenants.
 	 *
-	 * @param Join|LeftJoin $join The join to project.
+	 * @param Join|LeftJoin|Minus $join    The plan to project.
+	 * @param bool                $besluit Whether to select the besluit title too.
 	 *
-	 * @return list<array{0: string, 1: string|null}> The zaak and besluit titles, sorted.
+	 * @return list<list<string|null>> The zaak and besluit titles, sorted.
 	 */
-	private function rows(Join|LeftJoin $join): array {
+	private function rows(Join|LeftJoin|Minus $join, bool $besluit = true): array {
 		$composer  = new PlanComposer(
 			compileScan: static fn (Scan $scan): ?CompiledScan => new CompiledScan(
 				sql: '(SELECT * FROM "'.$scan->schema.'" WHERE "tenant" = ?) AS "'.$scan->alias.'"',
@@ -56,7 +58,12 @@ class PlanComposerJoinTest extends TestCase {
 			),
 			dialect: new ScanTable(name: 'zaak', platform: 'sqlite')
 		);
-		$statement = $composer->compose(new Project(input: $join, columns: [new ColumnRef('z', 'title'), new ColumnRef('b', 'title')]));
+		$columns   = [new ColumnRef('z', 'title')];
+		if ($besluit === true) {
+			$columns[] = new ColumnRef('b', 'title');
+		}
+
+		$statement = $composer->compose(new Project(input: $join, columns: $columns));
 
 		$pdo = new PDO('sqlite::memory:');
 		$pdo->exec('CREATE TABLE zaak (id TEXT, title TEXT, tenant TEXT)');
@@ -111,5 +118,18 @@ class PlanComposerJoinTest extends TestCase {
 		[$sides, $pairs] = $this->sides();
 
 		$this->assertSame([['z1', 'b1'], ['z2', null]], $this->rows(new LeftJoin(sides: $sides, pairs: $pairs)));
+	}
+
+	/**
+	 * Minus removes the zaken with a visible besluit, and a besluit the scan refuses removes nothing.
+	 *
+	 * @return void
+	 */
+	public function testMinusRemovesOnlyRowsWithAVisibleMatch(): void {
+		[$sides, $pairs] = $this->sides();
+
+		// The besluit of z2 belongs to tenant B, so z2 stays; z1 has a visible besluit and goes.
+		$this->assertSame([['z2']], $this->rows(new Minus(sides: $sides, pairs: $pairs), false));
+		$this->assertSame([['z1'], ['z2']], $this->rows(new Minus(sides: $sides), false));
 	}
 }

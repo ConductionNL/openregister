@@ -29,6 +29,7 @@ use OCA\OpenRegister\Db\MagicMapper\Plan\Filter;
 use OCA\OpenRegister\Db\MagicMapper\Plan\InvalidPlan;
 use OCA\OpenRegister\Db\MagicMapper\Plan\Join;
 use OCA\OpenRegister\Db\MagicMapper\Plan\LeftJoin;
+use OCA\OpenRegister\Db\MagicMapper\Plan\Minus;
 use OCA\OpenRegister\Db\MagicMapper\Plan\PlanNode;
 use OCA\OpenRegister\Db\MagicMapper\Plan\Project;
 use OCA\OpenRegister\Db\MagicMapper\Plan\Scan;
@@ -44,7 +45,7 @@ use OCA\OpenRegister\Db\MagicMapper\Plan\Sort;
  * A scan whose rules cannot be expressed in SQL makes the whole plan uncomposable (null),
  * and the caller falls back to the PHP path.
  *
- * This first step composes scans joined by Join and LeftJoin, with the Filter, Sort, Project,
+ * This first step composes scans joined by Join and LeftJoin or narrowed by Minus, with the Filter, Sort, Project,
  * Distinct and Slice above them, in that order from the scans up. Any other node is
  * refused with InvalidPlan until it is composed here.
  *
@@ -201,6 +202,10 @@ final class PlanComposer {
 			return $this->joined(join: $node);
 		}
 
+		if ($node instanceof Minus) {
+			return $this->minus(minus: $node);
+		}
+
 		throw new InvalidPlan(message: 'The plan composer does not compose a '.(new \ReflectionClass($node))->getShortName().' node yet');
 	}//end source()
 
@@ -225,6 +230,54 @@ final class PlanComposer {
 			bindings: array_merge($left->bindings, $right->bindings)
 		);
 	}//end joined()
+
+	/**
+	 * The left scan without the rows that have a match on the right, under the left scan's alias.
+	 *
+	 * Without pairs no row shares a column with the right side, so nothing is removed.
+	 *
+	 * @param Minus $minus The minus.
+	 *
+	 * @return CompiledScan|null The remaining rows as a derived table, or null when a side cannot be compiled.
+	 *
+	 * @throws InvalidPlan When the left side is not a single scan, or a column is not composable.
+	 */
+	private function minus(Minus $minus): ?CompiledScan {
+		if ($minus->left instanceof Scan === false) {
+			throw new InvalidPlan(message: 'The plan composer composes a Minus over a single scan only, for now');
+		}
+
+		$left  = $this->source(node: $minus->left);
+		$right = $this->source(node: $minus->right);
+		if ($left === null || $right === null) {
+			return null;
+		}
+
+		if ($minus->pairs === []) {
+			return $left;
+		}
+
+		return $this->withoutMatches(minus: $minus, sides: [$left, $right, $minus->left->alias]);
+	}//end minus()
+
+	/**
+	 * The left rows that have no match on the right, as a derived table under the left scan's alias.
+	 *
+	 * @param Minus                                    $minus The minus, with its pairs.
+	 * @param array{CompiledScan, CompiledScan, string} $sides The compiled left and right sides, and the left alias.
+	 *
+	 * @return CompiledScan The remaining rows.
+	 *
+	 * @throws InvalidPlan When a column is not composable.
+	 */
+	private function withoutMatches(Minus $minus, array $sides): CompiledScan {
+		[$left, $right, $leftAlias] = $sides;
+		$alias = $this->dialect->quoted(column: $leftAlias);
+		$sql   = '(SELECT '.$alias.'.* FROM '.$left->sql.' WHERE NOT EXISTS (SELECT 1 FROM '.$right->sql;
+		$sql  .= ' WHERE '.$this->on(pairs: $minus->pairs).')) AS '.$alias;
+
+		return new CompiledScan(sql: $sql, bindings: array_merge($left->bindings, $right->bindings));
+	}//end withoutMatches()
 
 	/**
 	 * The keyword of a join, with its spaces.
