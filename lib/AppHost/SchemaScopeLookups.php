@@ -25,7 +25,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\AppHost;
 
 use OCA\OpenRegister\Db\RegisterMapperInterface;
-use OCA\OpenRegister\Db\SchemaCatalogInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\RegisterSchemaCatalogInterface;
 use OCA\OpenRegister\Db\SchemaMapperInterface;
 use Psr\Log\LoggerInterface;
 
@@ -52,13 +52,13 @@ final class SchemaScopeLookups {
 	/**
 	 * Bundle the lookups.
 	 *
-	 * @param SchemaCatalogInterface $catalog The register and schema mappers.
+	 * @param RegisterSchemaCatalogInterface $catalog The register and schema mappers.
 	 * @param LoggerInterface        $logger  Logger.
 	 *
 	 * @spec openspec/specs/schema-scoped-reference-providers/spec.md
 	 */
 	public function __construct(
-		SchemaCatalogInterface $catalog,
+		RegisterSchemaCatalogInterface $catalog,
 		public readonly LoggerInterface $logger,
 	) {
 		$this->registerMapper = $catalog->registers();

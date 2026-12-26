@@ -1,0 +1,106 @@
+{
+  "change": "unit-test-coverage",
+  "project": "openregister",
+  "repo": "ConductionNL/openregister",
+  "base_branch": "main",
+  "tracking_issue": 17027,
+  "feature_branch": "feature/17027/unit-test-coverage",
+  "created": "2026-12-24",
+  "tasks": [
+    {
+      "id": 1,
+      "title": "Implement: Coverage Gate Enforcement at 75% Line and Method Coverage",
+      "status": "done"
+    },
+    {
+      "id": 2,
+      "title": "Implement: All Unit Tests SHALL Use PHPUnit\\Framework\\TestCase with Comprehensive Mocking",
+      "status": "done"
+    },
+    {
+      "id": 3,
+      "title": "Implement: Test All Code Paths Including Error Branches and Edge Cases",
+      "status": "pending"
+    },
+    {
+      "id": 4,
+      "title": "Implement: Use Real Entity Instances, Never Mock Nextcloud Entities",
+      "status": "done"
+    },
+    {
+      "id": 5,
+      "title": "Implement: Use Data Providers for Parameterized Scenarios",
+      "status": "done"
+    },
+    {
+      "id": 6,
+      "title": "Implement: Verify Side Effects with Mock Expectations",
+      "status": "done"
+    },
+    {
+      "id": 7,
+      "title": "Implement: Test All Service Classes with Full Branch Coverage (~175 source files)",
+      "status": "pending"
+    },
+    {
+      "id": 8,
+      "title": "Implement: Test All Controller Classes with CRUD and Error Handling (~46 root + 12 Settings)",
+      "status": "done"
+    },
+    {
+      "id": 9,
+      "title": "Implement: Test All Db Entities and Mapper Handlers with Full Field Coverage (~65 source files)",
+      "status": "pending"
+    },
+    {
+      "id": 10,
+      "title": "Implement: Test All Event Classes via DataProvider Grouping (~39 source files)",
+      "status": "done"
+    },
+    {
+      "id": 11,
+      "title": "Implement: Test All BackgroundJob, Command, Cron, and Listener Classes",
+      "status": "pending"
+    },
+    {
+      "id": 12,
+      "title": "Implement: Test All Exception and Format Classes",
+      "status": "done"
+    },
+    {
+      "id": 13,
+      "title": "Implement: Test Organisation Service Multi-Tenancy Paths",
+      "status": "done"
+    },
+    {
+      "id": 14,
+      "title": "Implement: Test Webhook Service Delivery and Retry Logic",
+      "status": "done"
+    },
+    {
+      "id": 15,
+      "title": "Implement: Test Import and Export Service Handlers",
+      "status": "done"
+    },
+    {
+      "id": 16,
+      "title": "Implement: CI Integration with composer check:strict",
+      "status": "pending"
+    },
+    {
+      "id": 17,
+      "title": "Implement: Test Naming Convention and File Organization",
+      "status": "pending"
+    },
+    {
+      "id": 18,
+      "title": "Implement: Use Reflection for Private Methods and Final Classes",
+      "status": "done"
+    },
+    {
+      "id": 19,
+      "title": "Implement: Resolve phpunit-unit.xml Db Exclusion for Accurate Coverage",
+      "status": "done"
+    }
+  ]
+}
