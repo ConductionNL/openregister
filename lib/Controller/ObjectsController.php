@@ -3384,6 +3384,8 @@ class ObjectsController extends Controller implements
 	 *
 	 * @return ObjectEntity|null The stored record.
 	 *
+	 * @throws \Exception When the lookup fails; ReferenceOptionsSources catches it, an ambiguous id reaches optionsFor().
+	 *
 	 * @spec openspec/specs/runtime-schema-api/spec.md
 	 *
 	 * @SuppressWarnings(PHPMD.StaticAccess) WriteCause is a request-wide frame stack every writer shares by design; an injected instance
