@@ -1,12 +1,14 @@
 <?php
 
 /**
- * The plain register, schema and object reads carry no OpenRegister rate limit of their own.
+ * The plain register, schema and object reads carry a volume ceiling for anonymous callers
+ * and a higher one for signed-in callers.
  *
- * Decided 13 Dec 2026: a `#[UserRateLimit]`/`#[AnonRateLimit]` on a read makes
- * Nextcloud core's RateLimitingMiddleware write (or re-encode) a counter on every
- * GET. Plain reads rely on Nextcloud core's own rate limiting and brute-force
- * protection; writes, sends, exports and token-resolving public endpoints keep theirs.
+ * Decided 25 Dec 2026, replacing the 13 Dec decision that reads carry no limit: these reads
+ * are public pages, and gate 82 (ADR-082) requires every public page to declare an
+ * `#[AnonRateLimit]` (35d1257a7). Core's RateLimitingMiddleware counts that limit per IP for
+ * signed-in users too, so each read also declares a finite `#[UserRateLimit]` that is not
+ * lower (BUG-RATE-1, `SignedInRateLimitSweepTest`). The price is one counter write per GET.
  *
  * @category Test
  * @package  OCA\OpenRegister\Tests\Unit\Controller
@@ -56,7 +58,7 @@ class SchemaRegisterReadRateLimitTest extends TestCase {
 	}
 
 	/**
-	 * A plain read declares no rate limit, so core writes no counter for it.
+	 * A plain read declares an anonymous limit and a signed-in limit that is not lower.
 	 *
 	 * @param class-string $class  The controller.
 	 * @param string       $method The action.
@@ -66,11 +68,15 @@ class SchemaRegisterReadRateLimitTest extends TestCase {
 	 * @spec openspec/specs/api-authorization/spec.md
 	 */
 	#[DataProvider('reads')]
-	public function testAPlainReadDeclaresNoRateLimit(string $class, string $method): void {
+	public function testAPlainReadDeclaresBothLimits(string $class, string $method): void {
 		$reflection = new ReflectionMethod($class, $method);
 
-		$this->assertSame(expected: [], actual: $reflection->getAttributes(UserRateLimit::class), message: $method.' declares a UserRateLimit again.');
-		$this->assertSame(expected: [], actual: $reflection->getAttributes(AnonRateLimit::class), message: $method.' declares an AnonRateLimit again.');
+		$anon = $reflection->getAttributes(AnonRateLimit::class);
+		$user = $reflection->getAttributes(UserRateLimit::class);
+
+		$this->assertCount(expectedCount: 1, haystack: $anon, message: $method.' lost its AnonRateLimit.');
+		$this->assertCount(expectedCount: 1, haystack: $user, message: $method.' lost its UserRateLimit.');
+		$this->assertGreaterThanOrEqual(expected: $anon[0]->getArguments()['limit'], actual: $user[0]->getArguments()['limit'], message: $method.' limits signed-in callers harder than anonymous ones.');
 	}
 
 	/**
