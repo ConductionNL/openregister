@@ -43,7 +43,6 @@ use PHPUnit\Framework\TestCase;
  * @uses \OCA\OpenRegister\Service\SchemaImport\Rdf\RdfLocalName
  * @uses \OCA\OpenRegister\Service\SchemaImport\Rdf\XsdDatatypeMap
  * @uses \OCA\OpenRegister\Service\SchemaImport\Rdf\RdfDocumentParser
- * @uses \OCA\OpenRegister\Service\SchemaImport\Rdf\PositionedTurtleParser
  *
  * @spec openspec/changes/schema-import-external-sources/specs/schema-import/spec.md#REQ-SIE-010
  */

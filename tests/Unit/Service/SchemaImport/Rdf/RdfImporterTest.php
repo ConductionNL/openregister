@@ -37,7 +37,6 @@ use PHPUnit\Framework\TestCase;
  * @uses \OCA\OpenRegister\Service\SchemaImport\Rdf\RdfShapeProperty
  * @uses \OCA\OpenRegister\Service\SchemaImport\Rdf\RdfsClassMapper
  * @uses \OCA\OpenRegister\Service\SchemaImport\Rdf\XsdDatatypeMap
- * @uses \OCA\OpenRegister\Service\SchemaImport\Rdf\PositionedTurtleParser
  * @uses \OCA\OpenRegister\Service\SchemaImport\BrowseQuery
  * @uses \OCA\OpenRegister\Service\SchemaImport\BrowseResult
  * @uses \OCA\OpenRegister\Service\SchemaImport\ImportOptions

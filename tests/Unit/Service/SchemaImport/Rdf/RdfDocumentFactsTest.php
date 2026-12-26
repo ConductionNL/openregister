@@ -17,7 +17,6 @@ use PHPUnit\Framework\TestCase;
  * @covers \OCA\OpenRegister\Service\SchemaImport\Rdf\RdfDocumentFacts
  * @uses \OCA\OpenRegister\Service\SchemaImport\Rdf\RdfDocumentVersion
  * @uses \OCA\OpenRegister\Service\SchemaImport\Rdf\RdfDocumentParser
- * @uses \OCA\OpenRegister\Service\SchemaImport\Rdf\PositionedTurtleParser
  * @uses \OCA\OpenRegister\Service\SchemaImport\Rdf\RdfSchemaBuilder
  * @uses \OCA\OpenRegister\Service\SchemaImport\Rdf\RdfClassIndex
  * @uses \OCA\OpenRegister\Service\SchemaImport\Rdf\RdfLabels

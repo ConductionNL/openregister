@@ -40,7 +40,6 @@ use PHPUnit\Framework\TestCase;
  * @covers \OCA\OpenRegister\Service\SchemaImport\Rdf\RdfEnumeration
  * @uses \OCA\OpenRegister\Service\SchemaImport\Rdf\XsdDatatypeMap
  * @uses \OCA\OpenRegister\Service\SchemaImport\Rdf\RdfDocumentParser
- * @uses \OCA\OpenRegister\Service\SchemaImport\Rdf\PositionedTurtleParser
  * @uses \OCA\OpenRegister\Service\SchemaImport\Rdf\InlineJsonLdLoader
  *
  * @spec openspec/changes/schema-import-external-sources/specs/schema-import/spec.md#REQ-SIE-010
