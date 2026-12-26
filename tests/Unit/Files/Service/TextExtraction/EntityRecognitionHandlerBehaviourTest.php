@@ -38,7 +38,7 @@ use OCA\OpenRegister\Files\Service\TextExtraction\EntityDetectionQuery;
 use OCA\OpenRegister\Service\TextExtraction\EntityRecognitionBackends;
 use OCA\OpenRegister\Files\Service\TextExtraction\EntityRecognitionHandler;
 use OCA\OpenRegister\Files\Service\TextExtraction\EntityRecognitionStores;
-use OCA\OpenRegister\Service\Anonymisation\AnonymiserRequestInterface;
+use OCA\OpenRegister\Kernel\Contracts\Compliance\AnonymisationInterface;
 use OCA\OpenRegister\Service\SettingsServiceInterface;
 use OCP\DB\QueryBuilder\IExpressionBuilder;
 use OCP\DB\QueryBuilder\IQueryBuilder;
@@ -64,7 +64,7 @@ class EntityRecognitionHandlerBehaviourTest extends TestCase {
 
 	private SettingsServiceInterface&MockObject $settings;
 
-	private AnonymiserRequestInterface&MockObject $anonymiser;
+	private AnonymisationInterface&MockObject $anonymiser;
 
 	private LoggerInterface&MockObject $logger;
 
@@ -105,7 +105,7 @@ class EntityRecognitionHandlerBehaviourTest extends TestCase {
 	protected function setUp(): void {
 		parent::setUp();
 		$this->settings = $this->createMock(SettingsServiceInterface::class);
-		$this->anonymiser = $this->createMock(AnonymiserRequestInterface::class);
+		$this->anonymiser = $this->createMock(AnonymisationInterface::class);
 		$this->logger = $this->createMock(LoggerInterface::class);
 		$this->handler = new EntityRecognitionHandler(
 			stores: new EntityRecognitionStores(
