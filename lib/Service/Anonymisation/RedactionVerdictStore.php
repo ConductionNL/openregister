@@ -197,8 +197,26 @@ class RedactionVerdictStore implements RedactionVerdictReaderInterface {
 			return;
 		}
 
+		$verdict = $this->readForPublication(file: $file);
+		if ($verdict === null || $verdict['mayBePublished'] === true) {
+			return;
+		}
+
+		throw $this->refusal(verdict: $verdict);
+	}//end assertMayBePublished()
+
+	/**
+	 * The file's stored verdict; a verdict that cannot be read refuses publication as unverifiable.
+	 *
+	 * @param File $file The anonymised copy.
+	 *
+	 * @return array<string, mixed>|null The verdict, or null when none is stored.
+	 *
+	 * @throws RedactionNotPublishableException When the verdict cannot be read.
+	 */
+	private function readForPublication(File $file): ?array {
 		try {
-			$verdict = $this->read(fileId: (int)$file->getId());
+			return $this->read(fileId: (int)$file->getId());
 		} catch (Throwable $error) {
 			throw new RedactionNotPublishableException(
 				message: 'This anonymised copy cannot be published: its redaction verdict could not be read.',
@@ -206,21 +224,26 @@ class RedactionVerdictStore implements RedactionVerdictReaderInterface {
 				routes: []
 			);
 		}
+	}//end readForPublication()
 
-		if ($verdict === null || $verdict['mayBePublished'] === true) {
-			return;
-		}
-
+	/**
+	 * The refusal for a verdict that does not allow publication, naming the verdict and its routes.
+	 *
+	 * @param array<string, mixed> $verdict The stored verdict.
+	 *
+	 * @return RedactionNotPublishableException
+	 */
+	private function refusal(array $verdict): RedactionNotPublishableException {
 		$routes = array_values(array_unique(array_map(static fn (array $f): string => $f['route'], $verdict['findings'])));
 		$message = sprintf('This anonymised copy cannot be published: its redaction verdict is %s', $verdict['verdict']);
 		if ($routes !== []) {
 			$message .= ' (routes: ' . implode(', ', $routes) . ')';
 		}
 
-		throw new RedactionNotPublishableException(
+		return new RedactionNotPublishableException(
 			message: $message . '. Anonymise the file again and check the result.',
 			verdict: $verdict['verdict'],
 			routes: $routes
 		);
-	}//end assertMayBePublished()
+	}//end refusal()
 }//end class
