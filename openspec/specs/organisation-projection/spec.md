@@ -36,6 +36,7 @@ rather than around it (REQ-ORP-104).
 - **GIVEN** an organisation that was merged into another
 - **WHEN** it is fetched by its own uuid
 - **THEN** the surviving organisation is returned.
+- @e2e exclude covered by tests/Unit/Service/ObjectSource/OrganisationProjectionScenarioTest.php::testAReferenceToAMergedOrganisationStillResolves and tests/Unit/Db/OrganisationMapperBehaviourTest.php::testFindByUuidFollowingMergeLoadsTheSuccessor (phpunit)
 
 ### Requirement: The projection carries the identity facet only (REQ-ORP-102)
 
@@ -63,6 +64,7 @@ invites a reference to a record that is not a usable target.
 - **GIVEN** an organisation carrying no OIN
 - **WHEN** it is projected
 - **THEN** the object has no `oin` key at all.
+- @e2e exclude covered by tests/Unit/Service/ObjectSource/OrganisationObjectSourceProviderTest.php::testEmptyFieldsAreOmittedRatherThanNulled (phpunit)
 
 ### Requirement: The projection is not an enumeration oracle (REQ-ORP-103)
 
@@ -88,6 +90,7 @@ An anonymous caller MUST see nothing, except an organisation an app has publishe
 - **GIVEN** an organisation the acting user does not belong to
 - **WHEN** they fetch it by uuid
 - **THEN** the result is null, the same as for a uuid that does not exist.
+- @e2e exclude covered by tests/Unit/Service/ObjectSource/OrganisationProjectionScenarioTest.php::testADeniedOrganisationIsReportedAsAbsent (phpunit)
 
 ### Requirement: An organisation can be created through the projection (REQ-ORP-104)
 
@@ -192,6 +195,7 @@ lookup learns about virtual objects.
 
 - **WHEN** an object is deleted on `nc-organisation` through the object API
 - **THEN** the organisation still exists afterwards.
+- @e2e exclude covered by tests/Unit/Service/ObjectSource/OrganisationProjectionScenarioTest.php::testADeleteOverHttpDoesNotRemoveTheOrganisation and tests/Unit/Service/ObjectServiceDeleteOnObjectSourceTest.php::testTheOrganisationProjectionAnswersWithItsOwnRefusal (phpunit)
 
 ### Requirement: Only the identity facet is writable (REQ-ORP-107)
 

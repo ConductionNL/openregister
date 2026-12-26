@@ -501,8 +501,9 @@ A fragment MAY declare `userPreferences`, each entry a `user` (`{{cast:<key>.uid
 
 A fragment MAY declare `tasks`, each entry a `key` unique in the fragment and `data` with the task's fields: `title`,
 `description`, `objectUuid` (usually `{{object:<key>.id}}`), `state` (any state the task engine maps), `assignee`,
-`candidateGroups`, `priority`, `dueAt`, `kind`, and for a finished task `completedAt` and `completedBy`, placeholders
-allowed. The check SHALL refuse, before anything is written, a field outside that list, a task without a title or an
+`candidateGroups`, `priority`, `dueAt`, `kind`, the template it follows (`templateId`, `templateVersion`,
+`templateSnapshot`), its `metadata`, and for a finished task `completedAt`, `completedBy` and what it produced
+(`responses`, `evidence`, `outcome`), placeholders allowed. The check SHALL refuse, before anything is written, a field outside that list, a task without a title or an
 object, an `assignee` or `completedBy` that is not an account the set creates or adopts, a state the engine does not
 map, and a date that is not one. Install SHALL write each task once through the task service's trusted path, keyed
 `example-set:<app>/<key>` with the fragment's app as its app id, SHALL record its uuid, and SHALL report a recorded task
@@ -521,6 +522,13 @@ that is no longer there as missing.
 - **WHEN** the set is checked
 - **THEN** the check SHALL refuse it, naming the account, and nothing SHALL be written
 - @e2e exclude {no screen: an example set is gathered, checked, installed and removed only by the occ commands openregister:example-set:install/list/remove, no page shows or drives it; asserted by ExampleSetTasksTest::testACheckRefusesAFaultyTaskAndWritesNothing}
+
+#### Scenario: A finished task carries its answers
+- **GIVEN** a fragment task with `kind`, `templateId`, `templateVersion`, `templateSnapshot`, `responses`, `evidence`,
+  `outcome` and `metadata`, and a `completedAt`
+- **WHEN** the set is checked and installed
+- **THEN** the check SHALL accept those fields and the task SHALL be written with them through the trusted path
+- @e2e exclude {no screen: an example set is gathered, checked, installed and removed only by the occ commands openregister:example-set:install/list/remove, no page shows or drives it; asserted by ExampleSetTasksBehaviourTest::testAFinishedTaskMayCarryItsAnswers}
 
 ### Requirement: Remove deletes the tasks a set wrote
 

@@ -112,7 +112,7 @@ final class ToolInvocationDigest {
 	 *
 	 * @return string|null The code ('' when the envelope names none).
 	 */
-	private static function refusalCode(array $result): ?string {
+	private static function refusalCode(array $result): string|null {
 		$error = ($result['error'] ?? null);
 		if (is_array($error) === true && is_string($error['code'] ?? null) === true) {
 			return $error['code'];
