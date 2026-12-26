@@ -5669,6 +5669,7 @@ Notifications/Service/EmailMailAppReader.php,,Notifications,,,,,Integrations
 Notifications/Controller/Support/EmailsControllerServices.php,,Notifications,,,,,Integrations
 Notifications/Controller/Support/EmailsDomain.php,,Notifications,,,,,Integrations
 Notifications/Controller/Support/EmailsObjectAccess.php,,Notifications,,,,,Integrations
+Notifications/Controller/Support/EmailLinkActions.php,,Notifications,,,,,Integrations
 Notifications/Controller/Support/EmailsPlatform.php,,Notifications,,,,,Integrations
 Notifications/Service/ExampleSet/ExampleSetTimelineRowsInterface.php,,Notifications,,,,,Configuration
 Service/Schemas/HandoffDeclarationValidators.php,,Service,,,,,Integrations
