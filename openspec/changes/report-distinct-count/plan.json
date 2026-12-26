@@ -1,0 +1,17 @@
+{
+  "change": "report-distinct-count",
+  "project": "openregister",
+  "repo": "ConductionNL/openregister",
+  "base_branch": "main",
+  "tracking_issue": 17261,
+  "feature_branch": "feature/17261/report-distinct-count",
+  "created": "2026-12-26",
+  "tasks": [
+    {"id": 1, "title": "1. AggregationQuery accepts count_distinct.", "status": "done"},
+    {"id": 2, "title": "2. The DBAL source runs COUNT(DISTINCT column).", "status": "done"},
+    {"id": 3, "title": "3. ReportMetricExpression accepts COUNT_DISTINCT(field).", "status": "done"},
+    {"id": 4, "title": "4. CrossRegisterReport refuses count_distinct.", "status": "done"},
+    {"id": 5, "title": "5. Unit and golden tests.", "status": "done"},
+    {"id": 6, "title": "6. A report-render test on OpenRegister's own objects.", "status": "pending"}
+  ]
+}

@@ -78,6 +78,59 @@ final class ReportPeriod {
 	}//end previousYear()
 
 	/**
+	 * The period of the same length that ends the day before this one starts.
+	 *
+	 * A period of whole months (a month, a quarter, a half year) steps back by
+	 * the same number of whole months, so the quarter before April to June is
+	 * January to March. Any other period steps back by its number of days.
+	 *
+	 * @return self
+	 *
+	 * @spec openspec/changes/report-period-options/specs/rapportage-bi-export/spec.md#requirement-a-report-template-may-use-the-previous-period-several-years-and-a-fiscal-year
+	 */
+	public function previousPeriod(): self {
+		$start = new DateTimeImmutable($this->from);
+		$end = new DateTimeImmutable($this->to);
+		if ($start->format('d') === '01' && $this->to === $end->format('Y-m-t')) {
+			$months = ((((int)$end->format('Y') - (int)$start->format('Y')) * 12) + (int)$end->format('n') - (int)$start->format('n') + 1);
+			$first = $start->modify(sprintf('-%d months', $months));
+
+			return new self(from: $first->format('Y-m-d'), to: $start->modify('-1 day')->format('Y-m-d'));
+		}
+
+		$days = ((int)$start->diff($end)->days + 1);
+
+		return new self(
+			from: $start->modify(sprintf('-%d days', $days))->format('Y-m-d'),
+			to: $start->modify('-1 day')->format('Y-m-d')
+		);
+	}//end previousPeriod()
+
+	/**
+	 * This period and the same days in the years before it, oldest first.
+	 *
+	 * @param int $years How many years, this one included; at least 1.
+	 *
+	 * @return array<int, self>
+	 *
+	 * @throws InvalidArgumentException When fewer than one year is asked for.
+	 *
+	 * @spec openspec/changes/report-period-options/specs/rapportage-bi-export/spec.md#requirement-a-report-template-may-use-the-previous-period-several-years-and-a-fiscal-year
+	 */
+	public function years(int $years): array {
+		if ($years < 1) {
+			throw new InvalidArgumentException('`years` MUST be at least 1');
+		}
+
+		$periods = [$this];
+		for ($index = 1; $index < $years; $index++) {
+			array_unshift($periods, $periods[0]->previousYear());
+		}
+
+		return $periods;
+	}//end years()
+
+	/**
 	 * The same calendar day one year earlier; 29 February becomes 28 February.
 	 *
 	 * `modify('-1 year')` would roll 29 February over to 1 March, so the year
