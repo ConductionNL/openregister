@@ -4405,19 +4405,11 @@ class AggregationRunner implements AggregationRunnerInterface, AdhocAggregationI
 	 * @return list<array<string, mixed>>
 	 */
 	private function mergeNativeMetricGroups(array $perMetric, bool $isMulti): array {
-		$keyName = 'key';
-		if ($isMulti === true) {
-			$keyName = 'keys';
-		}
-
+		$keyName     = $this->nativeGroupKeyName(isMulti: $isMulti);
 		$mergedByKey = [];
 		foreach ($perMetric as [$responseKey, $single]) {
 			foreach (($single['groups'] ?? []) as $group) {
-				$keyData = ($group['key'] ?? null);
-				if ($isMulti === true) {
-					$keyData = ($group['keys'] ?? []);
-				}
-
+				$keyData  = ($group[$keyName] ?? $this->emptyGroupKey(isMulti: $isMulti));
 				$tupleKey = (string)json_encode($keyData);
 				$mergedByKey[$tupleKey] ??= [$keyName => $keyData, 'values' => []];
 				$mergedByKey[$tupleKey]['values'][$responseKey] = ($group['value'] ?? null);
@@ -4426,6 +4418,38 @@ class AggregationRunner implements AggregationRunnerInterface, AdhocAggregationI
 
 		return array_values($mergedByKey);
 	}//end mergeNativeMetricGroups()
+
+	/**
+	 * The name of a native group's key: `keys` for a composite grouping,
+	 * else `key`.
+	 *
+	 * @param bool $isMulti Whether groups carry a `keys` tuple.
+	 *
+	 * @return string
+	 */
+	private function nativeGroupKeyName(bool $isMulti): string {
+		if ($isMulti === true) {
+			return 'keys';
+		}
+
+		return 'key';
+	}//end nativeGroupKeyName()
+
+	/**
+	 * The key of a native group that carries none: an empty tuple for a
+	 * composite grouping, else null.
+	 *
+	 * @param bool $isMulti Whether groups carry a `keys` tuple.
+	 *
+	 * @return array<int, mixed>|null
+	 */
+	private function emptyGroupKey(bool $isMulti): ?array {
+		if ($isMulti === true) {
+			return [];
+		}
+
+		return null;
+	}//end emptyGroupKey()
 
 	/**
 	 * Coerce a raw native-SQL aggregate column value (`agg` or, for
@@ -5466,13 +5490,11 @@ class AggregationRunner implements AggregationRunnerInterface, AdhocAggregationI
 			];
 		}
 
-		$field  = $this->joinSelectField(raw: $raw);
-		$metric = $this->joinSelectMetric(raw: $raw);
-
+		$field = $this->joinSelectField(raw: $raw);
 		return [
 			'alias' => (string)($raw['alias'] ?? $field),
 			'field' => $this->stripSchemaPrefix(ref: $field),
-			'metric' => $metric,
+			'metric' => $this->joinSelectMetric(raw: $raw),
 		];
 	}//end parseJoinSelectEntry()
 
@@ -6010,13 +6032,7 @@ class AggregationRunner implements AggregationRunnerInterface, AdhocAggregationI
 			return null;
 		}
 
-		$native = $this->tryNativeWithSpec(
-			request: new NativeAggregationRequest(
-				register: $cross->targetRegister,
-				schema: $cross->targetSchema,
-				spec: $this->crossNativeSpec(cross: $cross)
-			)
-		);
+		$native = $this->tryNativeWithSpec(request: $this->crossNativeRequest(cross: $cross));
 		if ($native === null) {
 			return null;
 		}
@@ -6025,22 +6041,27 @@ class AggregationRunner implements AggregationRunnerInterface, AdhocAggregationI
 	}//end nativeCrossResult()
 
 	/**
-	 * The native-path spec of a cross-schema run: its metric, field, resolved
-	 * where and grouping, and whether row RBAC applies.
+	 * The native-path request of a cross-schema run: its target register and
+	 * schema with its metric, field, resolved where and grouping, and whether
+	 * row RBAC applies.
 	 *
 	 * @param CrossSchemaAggregationRun $cross The cross-schema run.
 	 *
-	 * @return array<string, mixed>
+	 * @return NativeAggregationRequest
 	 */
-	private function crossNativeSpec(CrossSchemaAggregationRun $cross): array {
-		return [
-			'metric'  => $cross->getMetric(),
-			'field'   => $cross->getStringField(),
-			'filter'  => $cross->where,
-			'groupBy' => $cross->getGroupByArg(),
-			'rowRbac' => $cross->parent->bypassRbac === false,
-		];
-	}//end crossNativeSpec()
+	private function crossNativeRequest(CrossSchemaAggregationRun $cross): NativeAggregationRequest {
+		return new NativeAggregationRequest(
+			register: $cross->targetRegister,
+			schema: $cross->targetSchema,
+			spec: [
+				'metric'  => $cross->getMetric(),
+				'field'   => $cross->getStringField(),
+				'filter'  => $cross->where,
+				'groupBy' => $cross->getGroupByArg(),
+				'rowRbac' => $cross->parent->bypassRbac === false,
+			]
+		);
+	}//end crossNativeRequest()
 
 	/**
 	 * The PHP fallback result over the target schema's rows.
