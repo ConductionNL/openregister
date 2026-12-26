@@ -57,6 +57,7 @@ use Psr\Log\LoggerInterface;
  */
 #[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 #[CoversClass(FileFormattingHandler::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\File\FileOrMetadata::class)]
 #[CoversClass(FilesController::class)]
 #[UsesClass(FileSession::class)]
 #[UsesClass(PublishedFileChangedException::class)]

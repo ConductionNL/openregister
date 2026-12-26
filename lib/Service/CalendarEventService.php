@@ -30,15 +30,10 @@ use OCA\DAV\CalDAV\CalDavBackend;
 use OCA\OpenRegister\Kernel\Contracts\Core\UserCalendarEventsInterface;
 use OCA\OpenRegister\Kernel\Contracts\Integrations\ObjectCalendarLinkInterface;
 use OCA\OpenRegister\Kernel\Contracts\ObjectCalendarEventsInterface;
+use OCA\OpenRegister\Service\CalendarEvent\CalendarEventDeepLinks;
+use OCA\OpenRegister\Service\CalendarEvent\CalendarEventScan;
 use OCA\OpenRegister\Service\CalendarEvent\UserCalendarSelector;
 use OCA\OpenRegister\Service\CalendarEvent\VeventCodec;
-use OCP\IConfig;
-use OCP\IURLGenerator;
-use OCP\IUser;
-use OCP\IUserSession;
-use Psr\Log\LoggerInterface;
-use Sabre\VObject\Document;
-use Sabre\VObject\Reader;
 use OCA\OpenRegister\Service\CalendarEvent\VeventDraft;
 use OCA\OpenRegister\Service\CalendarEvent\CalendarObjectAddress;
 
@@ -47,9 +42,6 @@ use OCA\OpenRegister\Service\CalendarEvent\CalendarObjectAddress;
  *
  * @category Service
  * @package  OCA\OpenRegister\Service
- *
- * @SuppressWarnings(PHPMD.ExcessiveClassComplexity)
- * @SuppressWarnings(PHPMD.StaticAccess)
  *
  * @spec openspec/specs/calendar-integration/spec.md
  */
@@ -63,25 +55,25 @@ class CalendarEventService implements ObjectCalendarEventsInterface, ObjectCalen
 	private readonly CalDavBackend $calDavBackend;
 
 	/**
-	 * User session.
+	 * User session and logger.
 	 *
-	 * @var IUserSession
+	 * @var LinkSessionRuntime
 	 */
-	private readonly IUserSession $userSession;
+	private readonly LinkSessionRuntime $runtime;
 
 	/**
-	 * Logger.
+	 * Builds the Calendar app link to an event.
 	 *
-	 * @var LoggerInterface
+	 * @var CalendarEventDeepLinks
 	 */
-	private readonly LoggerInterface $logger;
+	private readonly CalendarEventDeepLinks $deepLinks;
 
 	/**
-	 * URL generator (webroot-aware deep links).
+	 * Reads the VEVENTs stored in a calendar.
 	 *
-	 * @var IURLGenerator
+	 * @var CalendarEventScan
 	 */
-	private readonly IURLGenerator $urlGenerator;
+	private readonly CalendarEventScan $scan;
 
 	/**
 	 * Chooses and pins the calendar events are written to.
@@ -91,7 +83,7 @@ class CalendarEventService implements ObjectCalendarEventsInterface, ObjectCalen
 	private readonly UserCalendarSelector $calendarSelector;
 
 	/**
-	 * Reads parsed VEVENTs into event arrays and serialises new ones.
+	 * Serialises new VEVENTs.
 	 *
 	 * @var VeventCodec
 	 */
@@ -100,24 +92,24 @@ class CalendarEventService implements ObjectCalendarEventsInterface, ObjectCalen
 	/**
 	 * Constructor.
 	 *
-	 * @param CalDavBackend $calDavBackend CalDAV backend
-	 * @param LinkSessionRuntime $runtime User session and logger
-	 * @param IConfig $config NC config (user-value store)
-	 * @param IURLGenerator $urlGenerator URL generator for deep links
+	 * @param CalDavBackend          $calDavBackend CalDAV backend
+	 * @param LinkSessionRuntime     $runtime       User session and logger
+	 * @param UserCalendarSelector   $calendars     Chooses and pins the calendar events are written to
+	 * @param CalendarEventDeepLinks $deepLinks     Builds the Calendar app link to an event
 	 *
 	 * @return void
 	 */
 	public function __construct(
 		CalDavBackend $calDavBackend,
 		LinkSessionRuntime $runtime,
-		IConfig $config,
-		IURLGenerator $urlGenerator,
+		UserCalendarSelector $calendars,
+		CalendarEventDeepLinks $deepLinks,
 	) {
 		$this->calDavBackend = $calDavBackend;
-		$this->userSession = $runtime->userSession;
-		$this->urlGenerator = $urlGenerator;
-		$this->logger = $runtime->logger;
-		$this->calendarSelector = new UserCalendarSelector(config: $config, logger: $runtime->logger);
+		$this->runtime = $runtime;
+		$this->deepLinks = $deepLinks;
+		$this->scan = new CalendarEventScan(calDavBackend: $calDavBackend, logger: $runtime->logger);
+		$this->calendarSelector = $calendars;
 		$this->veventCodec = new VeventCodec();
 	}//end __construct()
 
@@ -137,7 +129,7 @@ class CalendarEventService implements ObjectCalendarEventsInterface, ObjectCalen
 		$calendar = $this->findUserCalendar();
 
 		$events = [];
-		foreach ($this->parsedEventsIn(calendarId: $calendar['id'], needle: $objectUuid) as $event) {
+		foreach ($this->scan->parsedEventsIn(calendarId: $calendar['id'], needle: $objectUuid) as $event) {
 			if ($event['objectUuid'] !== $objectUuid) {
 				continue;
 			}
@@ -152,70 +144,6 @@ class CalendarEventService implements ObjectCalendarEventsInterface, ObjectCalen
 	}//end getEventsForObject()
 
 	/**
-	 * Parse every VEVENT in a calendar whose raw data mentions a needle.
-	 *
-	 * Objects that are missing, empty, do not mention the needle or are not
-	 * VEVENTs are skipped; one that fails to parse is logged and skipped.
-	 *
-	 * @param mixed  $calendarId The calendar ID.
-	 * @param string $needle     Text the raw iCalendar data must contain.
-	 *
-	 * @return list<array<string, mixed>> The parsed events.
-	 */
-	private function parsedEventsIn(mixed $calendarId, string $needle): array {
-		$events = [];
-		$scan   = new CalendarScanRun(calendarId: $calendarId, needle: $needle);
-		foreach ($this->calDavBackend->getCalendarObjects($calendarId) as $calendarObject) {
-			$event = $this->parseStoredEvent(scan: $scan, uri: $calendarObject['uri']);
-			if ($event !== null) {
-				$events[] = $event;
-			}
-		}
-
-		return $events;
-	}//end parsedEventsIn()
-
-	/**
-	 * Parse one stored calendar object into an event array, if it is a VEVENT mentioning the needle.
-	 *
-	 * @param CalendarScanRun $scan The calendar being scanned and the text the raw iCalendar data must contain.
-	 * @param string          $uri  The calendar object URI.
-	 *
-	 * @return array<string, mixed>|null The event, or null when skipped.
-	 */
-	private function parseStoredEvent(CalendarScanRun $scan, string $uri): ?array {
-		$calendarData = ($this->calDavBackend->getCalendarObject($scan->calendarId, $uri)['calendardata'] ?? null);
-		if (empty($calendarData) === true || $this->mentionsAll(data: $calendarData, needles: [$scan->needle, 'VEVENT']) === false) {
-			return null;
-		}
-
-		try {
-			return $this->veventToArray(stored: new StoredEvent(calendarId: (string)$scan->calendarId, uri: $uri, calendarData: $calendarData));
-		} catch (Exception $e) {
-			$this->logParseFailure(e: $e, uri: $uri);
-			return null;
-		}
-	}//end parseStoredEvent()
-
-	/**
-	 * Whether a string contains every needle.
-	 *
-	 * @param string       $data    The haystack.
-	 * @param list<string> $needles The needles.
-	 *
-	 * @return bool
-	 */
-	private function mentionsAll(string $data, array $needles): bool {
-		foreach ($needles as $needle) {
-			if (strpos($data, $needle) === false) {
-				return false;
-			}
-		}
-
-		return true;
-	}//end mentionsAll()
-
-	/**
 	 * Add the Calendar-app deep link to an event, when one resolves.
 	 *
 	 * A failure here drops the event with the same warning a parse failure
@@ -228,9 +156,9 @@ class CalendarEventService implements ObjectCalendarEventsInterface, ObjectCalen
 	 */
 	private function withDeepLink(array $event, ?string $calendarUri): ?array {
 		try {
-			$deepLink = $this->buildEventDeepLink(calendarUri: $calendarUri, objectUri: $event['id']);
+			$deepLink = $this->deepLinks->buildEventDeepLink(calendarUri: $calendarUri, objectUri: $event['id']);
 		} catch (Exception $e) {
-			$this->logParseFailure(e: $e, uri: $event['id']);
+			$this->scan->logParseFailure(e: $e, uri: $event['id']);
 			return null;
 		}
 
@@ -240,118 +168,6 @@ class CalendarEventService implements ObjectCalendarEventsInterface, ObjectCalen
 
 		return $event;
 	}//end withDeepLink()
-
-	/**
-	 * Log a calendar object that could not be turned into an event.
-	 *
-	 * @param Exception $e   The failure.
-	 * @param string    $uri The calendar object URI.
-	 *
-	 * @return void
-	 */
-	private function logParseFailure(Exception $e, string $uri): void {
-		$this->logger->warning('Failed to parse calendar event: ' . $e->getMessage(), ['uri' => $uri]);
-	}//end logParseFailure()
-
-	/**
-	 * Build a webroot-aware deep-link to a specific calendar event.
-	 *
-	 * The Calendar app opens a specific event via its `/edit/{objectId}` route
-	 * (`calendar.view.index` postfix `direct.edit`), where `objectId` is the
-	 * base64 of the object's full DAV path *including* the `/remote.php/dav/`
-	 * prefix — i.e. `{webroot}/remote.php/dav/calendars/{userId}/{calendarUri}/{objectUri}`
-	 * (this matches the `objectId` the Calendar UI itself generates; the app
-	 * does `atob(objectId)` and fetches that DAV href). NC cannot generate the
-	 * postfixed route by name (it yields an empty string), so we resolve the
-	 * webroot-aware app base via `calendar.view.index` and append the
-	 * `edit/{token}` segment ourselves (token URL-encoded so the base64 `/`/`+`
-	 * survive as one path segment).
-	 *
-	 * Returns null (record gets no `url`) when a required part is missing or the
-	 * Calendar app / route is unavailable.
-	 *
-	 * @param string|null $calendarUri The CalDAV calendar URI owning the event.
-	 * @param string|null $objectUri The VEVENT object URI (.ics).
-	 *
-	 * @return string|null The deep-link URL, or null when not resolvable.
-	 */
-	private function buildEventDeepLink(?string $calendarUri, ?string $objectUri): ?string {
-		$user = $this->userSession->getUser();
-		if ($this->hasDeepLinkPath(calendarUri: $calendarUri, objectUri: $objectUri) === false) {
-			return null;
-		}
-
-		return $this->deepLinkOf(user: $user, path: $calendarUri . '/' . $objectUri);
-	}//end buildEventDeepLink()
-
-	/**
-	 * Whether both the calendar URI and the object URI are present.
-	 *
-	 * @param string|null $calendarUri The CalDAV calendar URI.
-	 * @param string|null $objectUri   The VEVENT object URI.
-	 *
-	 * @return bool
-	 */
-	private function hasDeepLinkPath(?string $calendarUri, ?string $objectUri): bool {
-		return in_array($calendarUri, [null, ''], true) === false && in_array($objectUri, [null, ''], true) === false;
-	}//end hasDeepLinkPath()
-
-	/**
-	 * The Calendar app deep-link for a user's event path, or null without a user or Calendar app.
-	 *
-	 * @param IUser|null $user The current user.
-	 * @param string     $path `{calendarUri}/{objectUri}`.
-	 *
-	 * @return string|null
-	 */
-	private function deepLinkOf(?IUser $user, string $path): ?string {
-		if ($user === null) {
-			return null;
-		}
-
-		$base = $this->calendarAppBase();
-		if ($base === null) {
-			return null;
-		}
-
-		return rtrim($base, '/') . '/edit/' . $this->eventDavToken(userId: $user->getUID(), path: $path);
-	}//end deepLinkOf()
-
-	/**
-	 * The Calendar app's objectId for an event: its URL-encoded, base64 DAV href.
-	 *
-	 * The Calendar app decodes objectId to a DAV href and fetches it, so it
-	 * must carry the (webroot-aware) `/remote.php/dav/` prefix.
-	 *
-	 * @param string $userId The calendar owner's user id.
-	 * @param string $path   The `{calendarUri}/{objectUri}` path.
-	 *
-	 * @return string The token.
-	 */
-	private function eventDavToken(string $userId, string $path): string {
-		$davPath = $this->urlGenerator->getWebroot() . '/remote.php/dav/calendars/' . $userId . '/' . $path;
-
-		return rawurlencode(base64_encode($davPath));
-	}//end eventDavToken()
-
-	/**
-	 * The webroot-aware base URL of the Calendar app, or null when it is unavailable.
-	 *
-	 * @return string|null The base URL.
-	 */
-	private function calendarAppBase(): ?string {
-		try {
-			$base = $this->urlGenerator->linkToRoute('calendar.view.index');
-		} catch (\Throwable $e) {
-			return null;
-		}
-
-		if ($base === '') {
-			return null;
-		}
-
-		return $base;
-	}//end calendarAppBase()
 
 	/**
 	 * Get all VEVENTs across the acting user's VEVENT-supporting calendars.
@@ -378,7 +194,7 @@ class CalendarEventService implements ObjectCalendarEventsInterface, ObjectCalen
 		$allEvents = [];
 		foreach ($this->calDavBackend->getCalendarsForUser($principal) as $calendar) {
 			if ($this->calendarSelector->calendarSupportsVevent(calendar: $calendar) === true) {
-				$allEvents = array_merge($allEvents, $this->parsedEventsIn(calendarId: $calendar['id'], needle: 'VEVENT'));
+				$allEvents = array_merge($allEvents, $this->scan->parsedEventsIn(calendarId: $calendar['id'], needle: 'VEVENT'));
 			}
 		}
 
@@ -460,7 +276,7 @@ class CalendarEventService implements ObjectCalendarEventsInterface, ObjectCalen
 
 		$this->calDavBackend->createCalendarObject($calendarId, $uri, $calendarData);
 
-		return $this->veventToArray(stored: new StoredEvent(calendarId: (string)$calendarId, uri: $uri, calendarData: $calendarData));
+		return $this->scan->eventAt(event: new CalendarObjectRef(calendarId: (int)$calendarId, uri: $uri), calendarData: $calendarData);
 	}//end createTaggedEvent()
 
 	/**
@@ -476,8 +292,8 @@ class CalendarEventService implements ObjectCalendarEventsInterface, ObjectCalen
 	 * @spec openspec/specs/calendar-integration/spec.md
 	 */
 	public function linkEventTo(CalendarObjectRef $event, LinkTarget $target): ?array {
-		$vcalendar = $this->readVevent(calendarId: $event->calendarId, eventUri: $event->uri);
-		$vevent = $this->veventOf(document: $vcalendar);
+		$vcalendar = $this->scan->readVevent(calendarId: $event->calendarId, eventUri: $event->uri);
+		$vevent = $this->scan->veventOf(document: $vcalendar);
 		$vevent->add('X-OPENREGISTER-REGISTER', (string)$target->registerId);
 		$vevent->add('X-OPENREGISTER-SCHEMA', (string)$target->schemaId());
 		$vevent->add('X-OPENREGISTER-OBJECT', $target->objectUuid);
@@ -485,32 +301,8 @@ class CalendarEventService implements ObjectCalendarEventsInterface, ObjectCalen
 		$calendarData = $vcalendar->serialize();
 		$this->calDavBackend->updateCalendarObject($event->calendarId, $event->uri, $calendarData);
 
-		return $this->veventToArray(stored: new StoredEvent(calendarId: (string)$event->calendarId, uri: $event->uri, calendarData: $calendarData));
+		return $this->scan->eventAt(event: $event, calendarData: $calendarData);
 	}//end linkEventTo()
-
-	/**
-	 * Load a stored calendar object that must hold a VEVENT.
-	 *
-	 * @param int    $calendarId The calendar ID.
-	 * @param string $eventUri   The event URI.
-	 *
-	 * @return Document The parsed calendar object.
-	 *
-	 * @throws Exception If the event is not found or is not a VEVENT.
-	 */
-	private function readVevent(int $calendarId, string $eventUri): Document {
-		$existing = $this->calDavBackend->getCalendarObject($calendarId, $eventUri);
-		if ($existing === null) {
-			throw new Exception('Calendar event not found');
-		}
-
-		$vcalendar = Reader::read($existing['calendardata']);
-		if ($this->veventOf(document: $vcalendar) === null) {
-			throw new Exception('Calendar object is not a VEVENT');
-		}
-
-		return $vcalendar;
-	}//end readVevent()
 
 	/**
 	 * Refuse an event that is not one of the caller's events on the given object.
@@ -560,8 +352,8 @@ class CalendarEventService implements ObjectCalendarEventsInterface, ObjectCalen
 	#[\Override]
 	public function unlinkEvent(string $calendarId, string $eventUri): void {
 		$calendarIdInt = (int)$calendarId;
-		$vcalendar = $this->readVevent(calendarId: $calendarIdInt, eventUri: $eventUri);
-		$this->stripOpenRegisterLink(vevent: $this->veventOf(document: $vcalendar));
+		$vcalendar = $this->scan->readVevent(calendarId: $calendarIdInt, eventUri: $eventUri);
+		$this->stripOpenRegisterLink(vevent: $this->scan->veventOf(document: $vcalendar));
 
 		$this->calDavBackend->updateCalendarObject($calendarIdInt, $eventUri, $vcalendar->serialize());
 	}//end unlinkEvent()
@@ -634,7 +426,7 @@ class CalendarEventService implements ObjectCalendarEventsInterface, ObjectCalen
 	 * @throws Exception With code 404 when it is not the caller's.
 	 */
 	private function refuseSomebodyElsesCalendar(int $calendarId): void {
-		$user = $this->userSession->getUser();
+		$user = $this->runtime->userSession->getUser();
 		$calendar = $this->calDavBackend->getCalendarById($calendarId);
 		if ($user === null || ($calendar['principaluri'] ?? null) !== 'principals/users/' . $user->getUID()) {
 			throw new Exception('Calendar event not found', 404);
@@ -657,7 +449,7 @@ class CalendarEventService implements ObjectCalendarEventsInterface, ObjectCalen
 			try {
 				$this->unlinkEvent(calendarId: $event['calendarId'], eventUri: $event['id']);
 			} catch (Exception $e) {
-				$this->logger->warning(
+				$this->runtime->logger->warning(
 					'Failed to unlink event ' . $event['id'] . ' from object ' . $objectUuid . ': ' . $e->getMessage()
 				);
 			}
@@ -704,43 +496,11 @@ class CalendarEventService implements ObjectCalendarEventsInterface, ObjectCalen
 	 * @throws Exception If no user is logged in.
 	 */
 	private function currentUserId(): string {
-		$user = $this->userSession->getUser();
+		$user = $this->runtime->userSession->getUser();
 		if ($user === null) {
 			throw new Exception('No user logged in');
 		}
 
 		return $user->getUID();
 	}//end currentUserId()
-
-	/**
-	 * Parse a VEVENT iCalendar string into a JSON-friendly array.
-	 *
-	 * @param StoredEvent $stored The calendar ID, calendar object URI and raw iCalendar string.
-	 *
-	 * @return array|null Event array or null if not a VEVENT
-	 */
-	private function veventToArray(StoredEvent $stored): ?array {
-		$vevent = $this->veventOf(document: Reader::read($stored->calendarData));
-		if ($vevent === null) {
-			return null;
-		}
-
-		return $this->veventCodec->eventArrayAt(vevent: $vevent, address: new CalendarObjectAddress(calendarId: $stored->calendarId, uri: $stored->uri));
-	}//end veventToArray()
-
-	/**
-	 * The first VEVENT of a parsed iCalendar document, or null when it has none.
-	 *
-	 * @param Document $document The parsed document.
-	 *
-	 * @return mixed The VEVENT component.
-	 */
-	private function veventOf(Document $document): mixed {
-		$events = $document->select('VEVENT');
-		if ($events === []) {
-			return null;
-		}
-
-		return current($events);
-	}//end veventOf()
 }//end class

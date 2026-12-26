@@ -58,6 +58,7 @@ use Psr\Log\LoggerInterface;
  * @covers \OCA\OpenRegister\Service\File\PublishedDigestReader
  * @covers \OCA\OpenRegister\Files\Controller\FilesController
  * @covers \OCA\OpenRegister\Service\File\FileFormattingHandler
+ * @uses \OCA\OpenRegister\Service\File\FileOrMetadata
  * @covers \OCA\OpenRegister\Service\File\PublishedDownloadGuard
  * @uses   \OCA\OpenRegister\Service\File\FileSession
  * @uses \OCA\OpenRegister\Db\AuditTrail

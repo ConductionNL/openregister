@@ -35,6 +35,7 @@ use Psr\Log\LoggerInterface;
  * The session presentation is validated like a save and never touches the stored view.
  *
  * @covers \OCA\OpenRegister\Search\Service\ViewService
+ * @uses \OCA\OpenRegister\Search\Service\ViewPresentationRules
  * @uses \OCA\OpenRegister\Db\Schema
  * @uses \OCA\OpenRegister\Search\Db\View
  * @uses \OCA\OpenRegister\Search\Service\PresentationCheck
@@ -66,7 +67,7 @@ final class ViewServiceSessionPresentationTest extends TestCase {
 		$schemas = $this->createMock(SchemaMapperInterface::class);
 		$schemas->method('find')->willReturn($poststukken);
 
-		return new ViewService($mapper, $this->createMock(LoggerInterface::class), $schemas, objectAccess: new \OCA\OpenRegister\Tests\Unit\Service\Support\HierarchyOnlyAccess(), viewAlerts: new \OCA\OpenRegister\Service\View\ViewAlertDeclarations());
+		return new ViewService($mapper, $this->createMock(LoggerInterface::class), presentations: new \OCA\OpenRegister\Search\Service\ViewPresentationRules(new \OCA\OpenRegister\Service\Schemas\SchemaRefInRegister($schemas), new \OCA\OpenRegister\Tests\Unit\Service\Support\HierarchyOnlyAccess()), viewAlerts: new \OCA\OpenRegister\Service\View\ViewAlertDeclarations());
 	}//end service()
 
 	/**

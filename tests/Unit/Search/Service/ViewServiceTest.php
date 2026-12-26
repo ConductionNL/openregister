@@ -88,7 +88,7 @@ class ViewServiceTest extends TestCase {
 		$this->service = new ViewService(
 			viewMapper: $this->viewMapper,
 			logger: $this->logger,
-			schemaMapper: $this->schemaMapper, objectAccess: new \OCA\OpenRegister\Tests\Unit\Service\Support\HierarchyOnlyAccess(), viewAlerts: new \OCA\OpenRegister\Service\View\ViewAlertDeclarations()
+			presentations: new \OCA\OpenRegister\Search\Service\ViewPresentationRules(new \OCA\OpenRegister\Service\Schemas\SchemaRefInRegister($this->schemaMapper), new \OCA\OpenRegister\Tests\Unit\Service\Support\HierarchyOnlyAccess()), viewAlerts: new \OCA\OpenRegister\Service\View\ViewAlertDeclarations()
 		);
 	}//end setUp()
 

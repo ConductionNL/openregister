@@ -43,6 +43,7 @@ use Psr\Log\LoggerInterface;
  * A cover field whose schema property is not an object definition is refused.
  */
 #[CoversClass(ViewService::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Service\ViewPresentationRules::class)]
 #[UsesClass(Schema::class)]
 #[UsesClass(View::class)]
 #[UsesClass(PresentationCheck::class)]
@@ -66,7 +67,7 @@ final class ViewServiceGalleryTailTest extends TestCase {
 		$schema->setProperties(['adres' => ['type' => 'string'], 'raw' => 'file']);
 		$schemas = $this->createMock(SchemaMapperInterface::class);
 		$schemas->method('find')->willReturn($schema);
-		$service = new ViewService($mapper, $this->createMock(LoggerInterface::class), $schemas, objectAccess: new \OCA\OpenRegister\Tests\Unit\Service\Support\HierarchyOnlyAccess(), viewAlerts: new ViewAlertDeclarations());
+		$service = new ViewService($mapper, $this->createMock(LoggerInterface::class), presentations: new \OCA\OpenRegister\Search\Service\ViewPresentationRules(new \OCA\OpenRegister\Service\Schemas\SchemaRefInRegister($schemas), new \OCA\OpenRegister\Tests\Unit\Service\Support\HierarchyOnlyAccess()), viewAlerts: new ViewAlertDeclarations());
 
 		$presentation = ['viewType' => 'gallery', 'gallery' => ['titleField' => 'adres', 'coverField' => 'raw']];
 		$this->expectException(InvalidArgumentException::class);

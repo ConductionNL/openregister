@@ -49,6 +49,8 @@ use Psr\Log\NullLogger;
  * @uses \OCA\OpenRegister\Search\Controller\Support\ViewResponses
  * @uses \OCA\OpenRegister\Search\Controller\Support\ViewWriteChecks
  * @covers \OCA\OpenRegister\Search\Service\ViewService
+ * @uses \OCA\OpenRegister\Search\Service\ViewPresentationRules
+ * @uses \OCA\OpenRegister\Service\Schemas\SchemaRefInRegister
  * @uses \OCA\OpenRegister\Search\Db\View
  * @uses \OCA\OpenRegister\Service\Rbac\ViewShareListValidator
  * @uses \OCA\OpenRegister\Service\Rbac\ViewShareResolver
@@ -98,7 +100,7 @@ class ViewGroupShareWriteTest extends TestCase {
 		$this->controller = new ViewsController(
 			$this->request,
 			new \OCA\OpenRegister\Search\Controller\Support\ViewsControllerServices(
-				new ViewService(viewMapper: $this->mapper, logger: $logger, schemaMapper: $this->createMock(SchemaMapper::class), objectAccess: new \OCA\OpenRegister\Tests\Unit\Service\Support\HierarchyOnlyAccess(), viewAlerts: new \OCA\OpenRegister\Service\View\ViewAlertDeclarations()),
+				new ViewService(viewMapper: $this->mapper, logger: $logger, presentations: new \OCA\OpenRegister\Search\Service\ViewPresentationRules(new \OCA\OpenRegister\Service\Schemas\SchemaRefInRegister($this->createMock(SchemaMapper::class)), new \OCA\OpenRegister\Tests\Unit\Service\Support\HierarchyOnlyAccess()), viewAlerts: new \OCA\OpenRegister\Service\View\ViewAlertDeclarations()),
 				$this->createMock(ViewPresentationService::class),
 				$logger,
 				new ViewerReachResolver(caller: new \OCA\OpenRegister\Service\Rbac\CallerContext($session, $groups), logger: $logger),

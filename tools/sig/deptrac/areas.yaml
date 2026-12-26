@@ -7538,6 +7538,8 @@ deptrac:
         - type: directory
           value: 'lib/Service/File/FileNodeHandlers[.]php$'
         - type: directory
+          value: 'lib/Service/File/FileOrMetadata[.]php$'
+        - type: directory
           value: 'lib/Service/File/FilePreviewHandler[.]php$'
         - type: directory
           value: 'lib/Service/File/FilePublishingHandler[.]php$'
@@ -7805,6 +7807,8 @@ deptrac:
           value: 'lib/Search/Service/ViewPersonalState[.]php$'
         - type: directory
           value: 'lib/Search/Service/ViewPresentationService[.]php$'
+        - type: directory
+          value: 'lib/Search/Service/ViewPresentationRules[.]php$'
         - type: directory
           value: 'lib/Search/Service/ViewSeeding[.]php$'
         - type: directory

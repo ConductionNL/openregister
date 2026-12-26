@@ -58,8 +58,8 @@ class CalendarEventServiceTest extends TestCase {
 		$this->service = new CalendarEventService(
 			$this->calDavBackend,
 			new LinkSessionRuntime($this->userSession, $this->logger),
-			$this->config,
-			$this->urlGenerator
+			new \OCA\OpenRegister\Service\CalendarEvent\UserCalendarSelector(config: $this->config, logger: $this->logger),
+			new \OCA\OpenRegister\Service\CalendarEvent\CalendarEventDeepLinks($this->userSession, $this->urlGenerator)
 		);
 	}
 

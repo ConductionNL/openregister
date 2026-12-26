@@ -23,7 +23,7 @@ namespace OCA\OpenRegister\Search\Service;
 /**
  * A presentation config being validated against the query of the view that carries it.
  *
- * Built and used only inside ViewService.
+ * Built and used only inside ViewPresentationRules.
  *
  * @spec openspec/specs/saved-search-views/spec.md#requirement-views-persist-a-validated-presentation-config-req-view-pres-01
  */

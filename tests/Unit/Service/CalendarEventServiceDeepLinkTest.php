@@ -38,6 +38,8 @@ use Psr\Log\LoggerInterface;
  * Events read for an object: when no deep link can be built, and when unlinking one fails.
  *
  * @covers \OCA\OpenRegister\Service\CalendarEventService
+ * @uses \OCA\OpenRegister\Service\CalendarEvent\CalendarEventDeepLinks
+ * @uses \OCA\OpenRegister\Service\CalendarEvent\CalendarEventScan
  * @uses \OCA\OpenRegister\Service\CalendarEvent\CalendarObjectAddress
  * @uses \OCA\OpenRegister\Service\CalendarEvent\UserCalendarSelector
  * @uses \OCA\OpenRegister\Service\CalendarEvent\VeventCodec
@@ -85,8 +87,8 @@ class CalendarEventServiceDeepLinkTest extends TestCase {
 		return new CalendarEventService(
 			$this->calDavBackend,
 			new LinkSessionRuntime($this->userSession, $this->logger),
-			$config,
-			$this->urlGenerator
+			new \OCA\OpenRegister\Service\CalendarEvent\UserCalendarSelector(config: $config, logger: $this->logger),
+			new \OCA\OpenRegister\Service\CalendarEvent\CalendarEventDeepLinks($this->userSession, $this->urlGenerator)
 		);
 	}//end service()
 

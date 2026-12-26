@@ -39,6 +39,7 @@ use RuntimeException;
  * count and the OR-side lock for authenticated callers only.
  *
  * @covers \OCA\OpenRegister\Service\File\FileFormattingHandler
+ * @uses \OCA\OpenRegister\Service\File\FileOrMetadata
  * @uses   \OCA\OpenRegister\Files\Db\File
  * @uses   \OCA\OpenRegister\Service\File\FileLockEnvelope
  * @uses   \OCA\OpenRegister\Service\File\FileListFilter

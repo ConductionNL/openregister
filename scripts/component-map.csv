@@ -2089,6 +2089,7 @@ Search/Service/VectorSearchInterface.php,,Search,,,,,Search
 Search/Service/VectorizationRunInterface.php,,Search,,,,,Search
 Search/Service/VectorizationServiceInterface.php,17,Search,Search,Search/Service/VectorizationServiceInterface.php,0,,Search
 Search/Service/ViewPresentationService.php,208,Search,Search,Search/Service/ViewPresentationService.php,0,,Search
+Search/Service/ViewPresentationRules.php,133,Search,Search,Search/Service/ViewPresentationRules.php,0,,Search
 Search/Service/ViewService.php,212,Search,Search,Search/Service/ViewService.php,1,,Search
 Sections/OpenRegisterAdmin.php,25,Sections,Platform,Platform/Sections/OpenRegisterAdmin.php,0,,Platform
 Service/ActivityFilterService.php,211,Service,Integrations,Integrations/Service/ActivityFilterService.php,0,,Integrations
@@ -2650,6 +2651,7 @@ Service/File/FileBatchHandler.php,102,Service,Service,Service/File/FileBatchHand
 Service/File/EntityFolderRecords.php,,Service,,,,,Core
 Service/File/FileChecksum.php,,Service,,,,,Files
 Service/File/FileFormattingHandler.php,346,Service,Service,Service/File/FileFormattingHandler.php,0,61,Files
+Service/File/FileOrMetadata.php,60,Service,Service,Service/File/FileOrMetadata.php,0,,Files
 Service/File/FileLockHandler.php,162,Service,Service,Service/File/FileLockHandler.php,0,166,Files
 Service/File/FilePreviewHandler.php,39,Service,Service,Service/File/FilePreviewHandler.php,0,386,Files
 Service/File/FilePropertyRules.php,44,Service,Service,Service/File/FilePropertyRules.php,0,407,Kernel
@@ -5220,6 +5222,8 @@ BackgroundJob/PublishedDigestVerifyJob.php,,BackgroundJob,,,,,Files
 Db/CalendarLinkDuplicates.php,,Db,,,,,Integrations
 Migration/Version1Date20261114101600.php,,Migration,,,,,Platform
 Service/CalendarEvent/InboundCalendarObject.php,,Service,,,,,Integrations
+Service/CalendarEvent/CalendarEventScan.php,,Service,,,,,Integrations
+Service/CalendarEvent/CalendarEventDeepLinks.php,,Service,,,,,Integrations
 Service/CalendarEvent/CalendarLinkInboundSync.php,,Service,,,,,Integrations
 Listener/CalendarObjectChangedListener.php,,Listener,,,,,Integrations
 Listener/CalendarObjectDeletedListener.php,,Listener,,,,,Integrations
