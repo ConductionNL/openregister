@@ -53,7 +53,7 @@
             "answer": {
                 "status": 400,
                 "data": {
-                    "error": "repo_invalid_format"
+                    "error": "repo_required"
                 }
             }
         },

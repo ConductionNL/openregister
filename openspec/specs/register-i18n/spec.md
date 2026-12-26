@@ -433,6 +433,7 @@ When a register includes RTL (right-to-left) languages such as Arabic (`ar`) or 
 - **WHEN** the UI renders language tabs
 - **THEN** the system SHALL detect RTL languages from a known list (ar, he, fa, ur, etc.)
 - **AND** apply `dir="rtl"` automatically without manual configuration
+- @e2e exclude {a component contract below the screen; asserted by jest:src/components/i18n/TranslationFieldEditor.mounted.spec.js 'renders one labelled input per language with its direction' (nl, ar, en give ltr, rtl, ltr with no direction configured) and src/store/modules/translations.spec.js 'returns true for known RTL languages' (ar, he, fa, ur)}
 
 ### Requirement: Translation completeness tracking MUST be available per object and per register
 
@@ -445,6 +446,7 @@ The system MUST track and expose translation completeness metrics at both the ob
 - **AND** all 4 properties have Dutch values, 3 have English values, and 1 has a German value
 - **WHEN** the object completeness is calculated
 - **THEN** the completeness SHALL be: `{"nl": 100, "en": 75, "de": 25}` (percentages)
+- @e2e exclude completeness is computed by the service, no screen of its own; asserted by phpunit:Service\TranslationStatusServiceGoldenTest::testObjectCompletenessIsAShareOfTheTranslatablePropertiesPerLanguage
 
 #### Scenario: Register-level translation dashboard
 - **GIVEN** register `producten` with 100 objects, each with 3 translatable properties, and languages `["nl", "en"]`
@@ -518,6 +520,7 @@ The register settings page MUST include a language configuration section where a
 - **GIVEN** register `producten` with languages `["nl", "en"]` where `nl` is the default (first in list)
 - **WHEN** the admin attempts to remove `nl`
 - **THEN** the action SHALL be blocked with message: `t('openregister', 'The default language cannot be removed. Change the default language first.')`
+- @e2e exclude {a component contract below the screen; asserted by jest:src/components/i18n/RegisterLanguagesEditor.spec.js 'refuses to remove the default language and says why' (nothing emitted, the message shown)}
 
 #### Scenario: Reorder languages to change default
 - **GIVEN** register `producten` with languages `["nl", "en"]`

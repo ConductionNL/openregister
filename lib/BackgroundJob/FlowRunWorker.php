@@ -42,7 +42,7 @@ use OCA\OpenRegister\Db\FlowRun;
 use OCA\OpenRegister\Db\FlowRunMapperInterface;
 use OCA\OpenRegister\Db\FlowRunQueueExpiry;
 use OCA\OpenRegister\Db\FlowStreamMapperInterface;
-use OCA\OpenRegister\Kernel\Contracts\Core\ObjectWriterInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectRunLocksInterface;
 use OCA\OpenRegister\Service\Flow\FlowConsentSweepInterface;
 use OCA\OpenRegister\Service\Flow\FlowLocatorInterface;
 use OCA\OpenRegister\Service\Flow\FlowRunAdvancerInterface;
@@ -207,9 +207,9 @@ class FlowRunWorker extends TimedJob {
 	/**
 	 * Run-held object locks, for the orphaned-lock sweep.
 	 *
-	 * @var ObjectWriterInterface|null
+	 * @var ObjectRunLocksInterface|null
 	 */
-	private readonly ?ObjectWriterInterface $locks;
+	private readonly ?ObjectRunLocksInterface $locks;
 
 	/**
 	 * Constructor.

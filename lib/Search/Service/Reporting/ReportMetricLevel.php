@@ -106,7 +106,7 @@ final class ReportMetricLevel {
 	 *
 	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-custom-calculated-metrics
 	 */
-	public static function levelOf(?float $value, array $thresholds): ?string {
+	public static function levelOf(float|null $value, array $thresholds): string|null {
 		if ($value === null) {
 			return null;
 		}

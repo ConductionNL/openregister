@@ -281,6 +281,40 @@ class FilesControllerObjectAccessTest extends TestCase {
 		$this->assertSame(200, $response->getStatus());
 	}//end testAnAdminListsTheAttachments()
 
+	/**
+	 * An admin lists both attachments of the submission and downloads each by id.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/file-actions/spec.md#scenario-an-admin-reads-the-attachments
+	 */
+	public function testAnAdminListsAndDownloadsBothAttachments(): void {
+		$first  = $this->createMock(File::class);
+		$second = $this->createMock(File::class);
+		$first->method('getId')->willReturn(901);
+		$second->method('getId')->willReturn(902);
+		$this->fileService->expects($this->once())->method('getFiles')->willReturn([$first, $second]);
+		$this->fileService->method('getFileById')->willReturnMap([[901, $first], [902, $second]]);
+		$this->fileService->method('isManagedFile')->willReturn(true);
+		$this->fileService->method('findObjectForFile')->willReturn($this->object);
+		$streamed = [];
+		$this->fileService->expects($this->exactly(2))->method('streamFile')->willReturnCallback(
+			function (File $file) use (&$streamed) {
+				$streamed[] = $file->getId();
+				return new \OCP\AppFramework\Http\StreamResponse('bytes-' . $file->getId());
+			}
+		);
+
+		$controller = $this->controllerAs('admin', ['admin']);
+		$listed     = $controller->index(register: '7', schema: '42', id: self::OBJECT_UUID);
+
+		$this->assertSame(200, $listed->getStatus());
+		$this->assertSame(2, $listed->getData()['total']);
+		$this->assertSame(200, $controller->downloadById(fileId: 901)->getStatus());
+		$this->assertSame(200, $controller->downloadById(fileId: 902)->getStatus());
+		$this->assertSame([901, 902], $streamed);
+	}//end testAnAdminListsAndDownloadsBothAttachments()
+
 	public function testTheSavingAccountListsThroughTheOwnerRule(): void {
 		$this->fileService->expects($this->once())->method('getFiles')->willReturn([$this->createMock(File::class)]);
 
