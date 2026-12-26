@@ -78,6 +78,7 @@ prevent.
 - **GIVEN** organisation A whose `merged_into` names a UUID that does not exist
 - **WHEN** a caller resolves A
 - **THEN** A's own UUID is returned rather than the dangling one.
+- @e2e exclude covered by tests/Unit/Db/OrganisationMapperBehaviourTest.php::testAnUnresolvableLinkKeepsTheLastVerifiedUuid and tests/Unit/Db/OrganisationMapperTenancyGoldenTest.php::testResolveMergeTarget (phpunit; a -> missing resolves to a)
 
 ### Requirement: Declared field types are keyed by property name (REQ-ORG-103)
 
@@ -118,6 +119,7 @@ failing.
 
 - **WHEN** a tenant is provisioned and its Nextcloud groups are set
 - **THEN** the write succeeds and the groups read back.
+- @e2e exclude covered by tests/Unit/Db/OrganisationTest.php::testProvisioningATenantPersistsItsGroups and tests/Unit/Migration/Version1Date20260828100000Test.php::testABareTableGetsEveryColumnAndBothIndexes (phpunit; setting the groups marks the `groups` column for the write, the migration creates that column, and a stored row reads the groups back)
 
 #### Scenario: Quotas can be updated through the API
 

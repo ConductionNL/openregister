@@ -353,6 +353,29 @@ class OrganisationTest extends TestCase {
 
 	// --- getGroups / setGroups ---
 
+	/**
+	 * Provisioning sets a tenant's Nextcloud groups: the write carries a `groups` column
+	 * (created by Version1Date20260828100000) and a stored row reads the groups back.
+	 *
+	 * @spec openspec/changes/consolidate-organisation-on-or/specs/consolidated-organisation/spec.md#scenario-provisioning-a-tenant-persists-its-groups
+	 *
+	 * @return void
+	 */
+	public function testProvisioningATenantPersistsItsGroups(): void {
+		$this->organisation->setGroups(['tenant-a-admins', 'tenant-a-users']);
+		$this->assertArrayHasKey('groups', $this->organisation->getUpdatedFields());
+		$this->assertSame('json', $this->organisation->getFieldTypes()['groups']);
+
+		$stored = Organisation::fromRow(
+			[
+				'id'     => 1,
+				'uuid'   => '550e8400-e29b-41d4-a716-446655440000',
+				'groups' => '["tenant-a-admins","tenant-a-users"]',
+			]
+		);
+		$this->assertSame(['tenant-a-admins', 'tenant-a-users'], $stored->getGroups());
+	}
+
 	public function testGetGroupsDefaultEmpty(): void {
 		$this->assertSame([], $this->organisation->getGroups());
 	}

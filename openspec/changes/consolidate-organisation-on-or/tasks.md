@@ -52,8 +52,12 @@
       because OpenRegister discards an undeclared property and answers 200.
       Dry-run by default. Proven live on the dev instance including the
       negative control (no shared identifier, no merge reported).
-- [ ] 5.2 Point the leaf apps at the OR organisation, then retire their
-      schemas. Measured 2026-09-02, and the measurement changed the shape:
+- [x] 5.2 Point the leaf apps at the OR organisation, then retire their
+      schemas. Moved out of this change on 2026-12-26, as the measurement
+      below said: stackiq did it in its own change
+      `stackiq-uses-the-shared-organisation` (ConductionNL/stackiq#2601,
+      archived), and opencatalogi does it in ConductionNL/opencatalogi#3887.
+      Measured 2026-09-02, and the measurement changed the shape:
 
       **opencatalogi** maps 9-for-9 onto Organisation apart from
       `tooiIdentifier`. 22 code sites name the slug, and most are
