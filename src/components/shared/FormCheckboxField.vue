@@ -1,7 +1,7 @@
 <template>
 	<div class="checkboxField">
 		<NcCheckboxRadioSwitch v-bind="$attrs">
-			<slot />
+			{{ label }}
 		</NcCheckboxRadioSwitch>
 		<p class="field-hint">
 			{{ hint }}
@@ -14,7 +14,8 @@ import { NcCheckboxRadioSwitch } from '@nextcloud/vue'
 
 /**
  * A switch of a tabbed edit form with its hint below it. Every attribute
- * and listener goes to NcCheckboxRadioSwitch; the slot is its label.
+ * and listener goes to NcCheckboxRadioSwitch; `label` is the switch's
+ * visible label.
  *
  * @spec exclude Presentational form field shared by the edit modals.
  */
@@ -24,6 +25,7 @@ export default {
 	inheritAttrs: false,
 
 	props: {
+		label: { type: String, required: true },
 		hint: { type: String, default: '' },
 	},
 }

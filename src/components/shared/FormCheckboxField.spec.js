@@ -34,16 +34,16 @@ jest.mock('@nextcloud/vue', () => {
 describe('FormCheckboxField', () => {
 	it('passes its attributes to the switch, not to its own wrapper', () => {
 		const wrapper = mount(FormCheckboxField, {
+			props: { label: 'Enabled' },
 			attrs: { modelValue: true, id: 'x' },
 		})
 		expect(wrapper.find('.switch').attributes('data-checked')).toBe('true')
 		expect(wrapper.attributes('id')).toBeUndefined()
 	})
 
-	it('renders the slot as the switch label and the hint below it', () => {
+	it('renders the label as the switch label and the hint below it', () => {
 		const wrapper = mount(FormCheckboxField, {
-			props: { hint: 'Only for admins' },
-			slots: { default: 'Enabled' },
+			props: { label: 'Enabled', hint: 'Only for admins' },
 		})
 		expect(wrapper.find('.switch').text()).toBe('Enabled')
 		expect(wrapper.find('.field-hint').text()).toBe('Only for admins')
@@ -52,6 +52,7 @@ describe('FormCheckboxField', () => {
 	it('forwards the switch update listener', async () => {
 		const update = jest.fn()
 		const wrapper = mount(FormCheckboxField, {
+			props: { label: 'Enabled' },
 			attrs: { modelValue: false, 'onUpdate:modelValue': update },
 		})
 		await wrapper.find('.switch').trigger('click')

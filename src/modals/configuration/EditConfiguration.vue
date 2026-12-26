@@ -533,15 +533,14 @@ import {
 								configurationStore.configurationItem?.autoUpdate
 								|| false
 							"
+							:label="t('openregister', 'Enable auto-update')"
 							:hint="
 								t(
 									'openregister',
 									'Automatically import updates when a new version is detected',
 								)
 							"
-							@update:modelValue="updateAutoUpdate">
-							{{ t('openregister', 'Enable auto-update') }}
-						</FormCheckboxField>
+							@update:modelValue="updateAutoUpdate" />
 
 						<FormSelectField
 							id="notification-groups-select"
