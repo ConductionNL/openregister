@@ -101,3 +101,5 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 - 2026-12-26T02:26:39Z bb-4 end ConductionNL/openregister#16989 gate 43 PR #17279; story stays open
 - 2026-12-26T02:26:39Z bb-4 run-end 45m reason:other: context and time used on gate runs stories:ConductionNL/openregister#16989
 2026-12-26T02:33:13Z bb-8 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
+2026-12-26T02:42:37Z bb-1 start
+pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
