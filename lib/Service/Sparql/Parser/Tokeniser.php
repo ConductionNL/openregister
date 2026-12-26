@@ -35,6 +35,8 @@ namespace OCA\OpenRegister\Service\Sparql\Parser;
  * @spec openspec/changes/sparql-endpoint/tasks.md#task-A.1
  */
 final class Tokeniser {
+	private const ECHAR_LETTERS = 'tbnrf"\'\\';
+	private const ECHAR_VALUES  = "\t\x08\n\r\f\"'\\";
 	private const PN_LOCAL_CHAR = '(?:[\p{L}\p{N}_:]|%[0-9A-Fa-f]{2}|\\\\[_~.\-!$&\'()*+,;=\/?#@%])';
 	private const PN_LOCAL_MID  = '(?:[\p{L}\p{N}_.:\-]|%[0-9A-Fa-f]{2}|\\\\[_~.\-!$&\'()*+,;=\/?#@%])';
 	private const PN_PREFIX     = '(?:\p{L}(?:[\p{L}\p{N}_.\-]*[\p{L}\p{N}_\-])?)?';
@@ -185,20 +187,33 @@ final class Tokeniser {
 	 * @return string
 	 */
 	private static function unescape(string $value): string {
-		$plain = ['t' => "\t", 'b' => "\x08", 'n' => "\n", 'r' => "\r", 'f' => "\f", '"' => '"', "'" => "'", '\\' => '\\'];
-
 		return (string) preg_replace_callback(
 			'/\\\\(?:u([0-9A-Fa-f]{4})|U([0-9A-Fa-f]{8})|(.))/u',
-			function (array $m) use ($plain): string {
-				if (($m[3] ?? '') !== '') {
-					return ($plain[$m[3]] ?? $m[0]);
-				}
-
-				return (string) mb_chr((int) hexdec(($m[1] ?? '').($m[2] ?? '')), 'UTF-8');
-			},
+			fn (array $match): string => self::escaped(match: $match),
 			$value
 		);
 	}//end unescape()
+
+	/**
+	 * The character one escape stands for: a code point for `\u` and `\U`, else an ECHAR.
+	 *
+	 * @param array<int,string> $match The escape and its captured groups.
+	 *
+	 * @return string
+	 */
+	private static function escaped(array $match): string {
+		$echar = ($match[3] ?? '');
+		if ($echar === '') {
+			return (string) mb_chr((int) hexdec(($match[1] ?? '').($match[2] ?? '')), 'UTF-8');
+		}
+
+		$index = strpos(self::ECHAR_LETTERS, $echar);
+		if ($index === false) {
+			return $match[0];
+		}
+
+		return self::ECHAR_VALUES[$index];
+	}//end escaped()
 
 	/**
 	 * The position after the spelling: lines counted, the column in characters.
