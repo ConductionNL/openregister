@@ -105,13 +105,31 @@ class FlowNodeConfigCheck {
 			return $this->withDialect(report: $report, dialect: $this->dialectFindings(node: $node, step: $step));
 		}
 
+		return $this->withDialect(report: $this->configReport(node: $node, step: $step), dialect: $this->dialectFindings(node: $node, step: $step));
+	}//end findings()
+
+	/**
+	 * A config the node rejects blocks the step; a config it accepts gets the node's advice as warnings.
+	 *
+	 * @param IFlowNode         $node The resolved node.
+	 * @param FlowPreflightStep $step The step.
+	 *
+	 * @return array{blocking: array<int, array<string, string>>, warnings: array<int, array<string, string>>}
+	 *
+	 * @spec openspec/changes/flow-explode-shared-record/specs/flow-engine/spec.md
+	 */
+	private function configReport(IFlowNode $node, FlowPreflightStep $step): array {
+		$report = self::NO_FINDINGS;
 		$rejection = $this->configRejection(node: $node, step: $step);
-		if ($rejection !== null) {
-			$report['blocking'][] = $step->finding(reason: FlowNodePreflight::REASON_CONFIG_REJECTED, detail: $rejection);
+		if ($rejection === null) {
+			$report['warnings'] = $this->adviceFindings(node: $node, step: $step);
+			return $report;
 		}
 
-		return $this->withDialect(report: $report, dialect: $this->dialectFindings(node: $node, step: $step));
-	}//end findings()
+		$report['blocking'][] = $step->finding(reason: FlowNodePreflight::REASON_CONFIG_REJECTED, detail: $rejection);
+
+		return $report;
+	}//end configReport()
 
 	/**
 	 * Why a step's runtime is missing here, or null when it answers or the node needs none.
@@ -273,6 +291,48 @@ class FlowNodeConfigCheck {
 
 		return $step->dialectFindings(known: $known);
 	}//end dialectFindings()
+
+	/**
+	 * The node's advice on a config it accepts, as warnings.
+	 *
+	 * A node whose advice throws gives none: advice must never block a save.
+	 *
+	 * @param IFlowNode         $node The resolved node.
+	 * @param FlowPreflightStep $step The step.
+	 *
+	 * @return array<int, array<string, string>> The warnings.
+	 *
+	 * @spec openspec/changes/flow-explode-shared-record/specs/flow-engine/spec.md
+	 */
+	private function adviceFindings(IFlowNode $node, FlowPreflightStep $step): array {
+		return array_map(
+			static fn (string $line): array => $step->finding(reason: FlowNodePreflight::REASON_CONFIG_ADVICE, detail: $line),
+			$this->adviceLines(node: $node, config: $step->config())
+		);
+	}//end adviceFindings()
+
+	/**
+	 * The advice lines a node gives on a config, or none when it gives no advice or its advice throws.
+	 *
+	 * @param IFlowNode $node   The resolved node.
+	 * @param mixed     $config The step's config.
+	 *
+	 * @return array<int, string> The lines.
+	 *
+	 * @spec openspec/changes/flow-explode-shared-record/specs/flow-engine/spec.md
+	 */
+	private function adviceLines(IFlowNode $node, mixed $config): array {
+		if (($node instanceof IFlowNodeConfigAdvice) === false || is_array($config) === false) {
+			return [];
+		}
+
+		try {
+			return array_values($node->configAdvice(config: $config));
+		} catch (Throwable $e) {
+			$this->logNodeFailure(message: 'A node\'s configAdvice() failed, skipping its advice: '.$e->getMessage(), node: $node);
+			return [];
+		}
+	}//end adviceLines()
 
 	/**
 	 * A node's declared config vocabulary, or null when it declares none.
