@@ -109,3 +109,5 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 - 2026-12-26T02:52:46Z bb-2 end ConductionNL/thematiq#3793 pinned picture to hexagon box on #3795 (draft); Playwright check open
 - 2026-12-26T02:52:46Z bb-2 run-end 25m reason:other: no Postgres/newman for #857, other assigned stories already built; short run stories:ConductionNL/thematiq#3793
 2026-12-26T02:58:04Z bb-3 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
+2026-12-26T03:01:37Z bb-3 end ConductionNL/openregister#16960 PR 17288 opened
+- 2026-12-26T03:01:37Z bb-3 run-end 20m reason:other: most ready stories already built or claimed; one small refactor PR opened stories:ConductionNL/openregister#16960
