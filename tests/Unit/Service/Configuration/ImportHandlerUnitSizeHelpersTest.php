@@ -9,6 +9,8 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Configuration;
 
 use OCA\OpenRegister\Db\Configuration;
 use OCA\OpenRegister\Kernel\Contracts\Value\AppImport;
+use OCA\OpenRegister\Service\Configuration\AppImportJobRecorder;
+use OCA\OpenRegister\Service\Configuration\FinishedImportJob;
 use OCA\OpenRegister\Service\Configuration\ImportHandler;
 use OCA\OpenRegister\Service\Configuration\ImportRun;
 use PHPUnit\Framework\TestCase;
@@ -23,6 +25,7 @@ use ReflectionMethod;
  * @uses \OCA\OpenRegister\Db\Configuration
  * @uses \OCA\OpenRegister\Kernel\Contracts\Value\AppImport
  * @uses \OCA\OpenRegister\Service\Configuration\ImportRun
+ * @uses \OCA\OpenRegister\Service\Configuration\FinishedImportJob
  * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 final class ImportHandlerUnitSizeHelpersTest extends TestCase {
@@ -78,5 +81,22 @@ final class ImportHandlerUnitSizeHelpersTest extends TestCase {
 
 		$run->refusedByListener = true;
 		$this->assertSame('', $this->call($handler, 'hashToStore', $run));
+	}
+
+	private function handlerWithRecorder(AppImportJobRecorder $recorder): ImportHandler {
+		$handler = (new ReflectionClass(ImportHandler::class))->newInstanceWithoutConstructor();
+		(new \ReflectionProperty(ImportHandler::class, 'importJobRecorder'))->setValue($handler, $recorder);
+
+		return $handler;
+	}
+
+	public function testAFinishedJobIdIsReturnedOnlyWhenTheRecorderKeptIt(): void {
+		$recorder = $this->createMock(AppImportJobRecorder::class);
+		$recorder->method('recordFinished')->willReturnOnConsecutiveCalls(true, false);
+		$handler = $this->handlerWithRecorder($recorder);
+		$job = new FinishedImportJob(appId: 'demo', importJobId: 'job-1', version: '1.0.0', objectsWritten: 3);
+
+		$this->assertSame('job-1', $this->call($handler, 'recordedJobId', $job));
+		$this->assertNull($this->call($handler, 'recordedJobId', $job));
 	}
 }

@@ -1340,18 +1340,7 @@ class ImportHandler {
 			return $register;
 		}
 
-		$this->logger->info(
-			message: '[ImportHandler] Linking schemas created by this import to the existing register.',
-			context: [
-				'file' => __FILE__,
-				'line' => __LINE__,
-				'registerId' => $register->getId(),
-				'registerSlug' => $register->getSlug(),
-				'schemasBefore' => count($currentIds),
-				'schemasAfter' => count($merged),
-			]
-		);
-
+		$this->logSchemasLinked(register: $register, merged: $merged);
 		$register->setSchemas($merged);
 
 		// Persist, but hand back the entity we mutated rather than update()'s
@@ -1366,6 +1355,30 @@ class ImportHandler {
 
 		return $register;
 	}//end linkImportedSchemas()
+
+	/**
+	 * Log, at info level, that an import links its schemas to an existing register; call it before the schemas are set.
+	 *
+	 * @param Register $register The register, still holding its current schemas.
+	 * @param array    $merged   The merged schema ids.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/data-import-export/spec.md
+	 */
+	private function logSchemasLinked(Register $register, array $merged): void {
+		$this->logger->info(
+			message: '[ImportHandler] Linking schemas created by this import to the existing register.',
+			context: [
+				'file' => __FILE__,
+				'line' => __LINE__,
+				'registerId' => $register->getId(),
+				'registerSlug' => $register->getSlug(),
+				'schemasBefore' => count($register->getSchemas()),
+				'schemasAfter' => count($merged),
+			]
+		);
+	}//end logSchemasLinked()
 
 	/**
 	 * Import a single mapping from configuration data.
@@ -1860,29 +1873,17 @@ class ImportHandler {
 	 * @spec openspec/specs/data-import-export/spec.md
 	 */
 	public function importSchema(ImportedSchemaLookup $definition, array $slugsAndIdsMap): Schema {
-		$data = $definition->data;
-		$options = $definition->options;
-		$this->schemaShape->assertShape(data: $data);
-		$this->schemaShape->assertSlug(data: $data);
-		$this->noteUnenforcedRbac(data: $data);
+		$this->assertImportableSchema(data: $definition->data);
 
 		try {
-			unset($data['id'], $data['uuid'], $data['organisation']);
-			$data = $this->withoutOrphanCleanupForNonAdmin(data: $data);
-			$data = $this->normaliseImportedProperties(data: $data, slugsAndIdsMap: $slugsAndIdsMap);
+			$data = $this->preparedSchemaData(data: $definition->data, slugsAndIdsMap: $slugsAndIdsMap);
 
 			// A slug is resolved within the target register(s) when the caller
 			// knows them (per-register-schema-slug-uniqueness), so an app never
 			// reuses another register's schema that merely shares the slug.
-			$lookup = new ImportedSchemaLookup(data: $data, registerSchemaIds: $definition->registerSchemaIds, options: $options);
-			$existingSchema = $this->resolveExistingSchemaForImport(lookup: $lookup);
-
-			if ($existingSchema !== null) {
-				$update = new ImportedSchemaUpdate(data: $data, existing: $existingSchema);
-				return $this->withUnlinkableActionsAsWarnings(save: fn (): Schema => $this->updateImportedSchema(update: $update, options: $options));
-			}
-
-			return $this->withUnlinkableActionsAsWarnings(save: fn (): Schema => $this->createImportedSchema(data: $data, options: $options));
+			return $this->saveImportedSchema(
+				lookup: new ImportedSchemaLookup(data: $data, registerSchemaIds: $definition->registerSchemaIds, options: $definition->options)
+			);
 		} catch (Exception $e) {
 			$this->logger->error(
 				message: '[ImportHandler] Failed to import schema: ' . $e->getMessage(),
@@ -1891,6 +1892,56 @@ class ImportHandler {
 			throw new Exception('Failed to import schema: ' . $e->getMessage(), $e->getCode(), $e);
 		}//end try
 	}//end importSchema()
+
+	/**
+	 * Refuse schema data whose shape or slug is invalid, and note an RBAC block that is not enforced.
+	 *
+	 * @param array $data The schema data.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/data-import-export/spec.md
+	 */
+	private function assertImportableSchema(array $data): void {
+		$this->schemaShape->assertShape(data: $data);
+		$this->schemaShape->assertSlug(data: $data);
+		$this->noteUnenforcedRbac(data: $data);
+	}//end assertImportableSchema()
+
+	/**
+	 * The schema data to save: without id, uuid and organisation, orphan cleanup only for an administrator, and its properties normalised.
+	 *
+	 * @param array $data           The schema data.
+	 * @param array $slugsAndIdsMap Slugs and ids of the schemas known to the import.
+	 *
+	 * @return array The prepared data.
+	 *
+	 * @spec openspec/specs/data-import-export/spec.md
+	 */
+	private function preparedSchemaData(array $data, array $slugsAndIdsMap): array {
+		unset($data['id'], $data['uuid'], $data['organisation']);
+		$data = $this->withoutOrphanCleanupForNonAdmin(data: $data);
+		return $this->normaliseImportedProperties(data: $data, slugsAndIdsMap: $slugsAndIdsMap);
+	}//end preparedSchemaData()
+
+	/**
+	 * Update the schema the lookup resolves to, or create it when none exists; unlinkable actions become warnings.
+	 *
+	 * @param ImportedSchemaLookup $lookup The prepared schema data, its target registers and the import options.
+	 *
+	 * @return Schema The saved schema.
+	 *
+	 * @spec openspec/specs/data-import-export/spec.md
+	 */
+	private function saveImportedSchema(ImportedSchemaLookup $lookup): Schema {
+		$existingSchema = $this->resolveExistingSchemaForImport(lookup: $lookup);
+		if ($existingSchema !== null) {
+			$update = new ImportedSchemaUpdate(data: $lookup->data, existing: $existingSchema);
+			return $this->withUnlinkableActionsAsWarnings(save: fn (): Schema => $this->updateImportedSchema(update: $update, options: $lookup->options));
+		}
+
+		return $this->withUnlinkableActionsAsWarnings(save: fn (): Schema => $this->createImportedSchema(data: $lookup->data, options: $lookup->options));
+	}//end saveImportedSchema()
 
 	/**
 	 * Run a schema write of the import with an unlinkable notification url action as a warning.
@@ -5472,11 +5523,49 @@ class ImportHandler {
 	 */
 	private function importFromJsonAsJob(AppImport $import, Configuration $configuration): array {
 		if ($this->importJobRecorder === null) {
-			$result = $this->importAppJson(import: $import, configuration: $configuration);
-			$result['importJobId'] = null;
-			return $result;
+			return $this->importAppJsonWithoutJob(import: $import, configuration: $configuration);
 		}
 
+		$result = $this->importAppJsonInJob(import: $import, configuration: $configuration);
+		$result['importJobId'] = $this->recordedJobId(
+			job: new FinishedImportJob(
+				appId: $import->appId,
+				importJobId: $result['importJobId'],
+				version: $import->version,
+				objectsWritten: count((array)($result['objects'] ?? []))
+			)
+		);
+
+		return $result;
+	}//end importFromJsonAsJob()
+
+	/**
+	 * Run the app JSON import without an import job recorder; the result names no job.
+	 *
+	 * @param AppImport     $import        The app import.
+	 * @param Configuration $configuration The configuration entity.
+	 *
+	 * @return array The import result, with a null importJobId.
+	 *
+	 * @spec openspec/specs/data-import-export/spec.md#requirement-an-app-configuration-import-must-run-under-its-own-import-job-id
+	 */
+	private function importAppJsonWithoutJob(AppImport $import, Configuration $configuration): array {
+		$result = $this->importAppJson(import: $import, configuration: $configuration);
+		$result['importJobId'] = null;
+		return $result;
+	}//end importAppJsonWithoutJob()
+
+	/**
+	 * Run the app JSON import inside a new import job, ending the job whatever happens.
+	 *
+	 * @param AppImport     $import        The app import.
+	 * @param Configuration $configuration The configuration entity.
+	 *
+	 * @return array The import result, with the id of the job it ran in as importJobId.
+	 *
+	 * @spec openspec/specs/data-import-export/spec.md#requirement-an-app-configuration-import-must-run-under-its-own-import-job-id
+	 */
+	private function importAppJsonInJob(AppImport $import, Configuration $configuration): array {
 		$importJobId = $this->importJobRecorder->begin();
 		try {
 			$result = $this->importAppJson(import: $import, configuration: $configuration);
@@ -5484,21 +5573,26 @@ class ImportHandler {
 			$this->importJobRecorder->end();
 		}
 
-		$recorded = $this->importJobRecorder->recordFinished(
-			job: new FinishedImportJob(
-				appId: $import->appId,
-				importJobId: $importJobId,
-				version: $import->version,
-				objectsWritten: count((array)($result['objects'] ?? []))
-			)
-		);
-		$result['importJobId'] = null;
-		if ($recorded === true) {
-			$result['importJobId'] = $importJobId;
+		$result['importJobId'] = $importJobId;
+		return $result;
+	}//end importAppJsonInJob()
+
+	/**
+	 * Record a finished import job, and return its id only when the recorder kept it.
+	 *
+	 * @param FinishedImportJob $job The finished job.
+	 *
+	 * @return string|null The job id, or null when it was not recorded.
+	 *
+	 * @spec openspec/specs/data-import-export/spec.md#requirement-an-app-configuration-import-must-run-under-its-own-import-job-id
+	 */
+	private function recordedJobId(FinishedImportJob $job): ?string {
+		if ($this->importJobRecorder->recordFinished(job: $job) === true) {
+			return $job->importJobId;
 		}
 
-		return $result;
-	}//end importFromJsonAsJob()
+		return null;
+	}//end recordedJobId()
 
 	/**
 	 * Run importFromJson() for an app import, owned by the app.
@@ -6001,20 +6095,8 @@ class ImportHandler {
 	 * @spec openspec/specs/data-import-export/spec.md
 	 */
 	private function reconcileApplicationRegister(Register $register, array $details): Register {
-		$register->setTitle($details['title']);
-		if ($details['description'] !== null) {
-			$register->setDescription($details['description']);
-		}
-
-		$unionSchemaIds = $this->unshadowedSchemaIds(register: $register, details: $details);
-		foreach ($details['schemaIds'] as $newId) {
-			if (in_array($newId, $unionSchemaIds, true) === false) {
-				$unionSchemaIds[] = $newId;
-			}
-		}
-
-		$register->setSchemas($unionSchemaIds);
-		$register = $this->registerMapper->update($register);
+		$unionSchemaIds = $this->applyApplicationDetails(register: $register, details: $details);
+		$register       = $this->registerMapper->update($register);
 
 		$this->logger->debug(
 			message: '[ImportHandler] Auto-Register reconciled (idempotent re-import)',
@@ -6029,6 +6111,35 @@ class ImportHandler {
 
 		return $register;
 	}//end reconcileApplicationRegister()
+
+	/**
+	 * Set an application register's title, description and schemas from the import details.
+	 *
+	 * The schemas become the register's own (unshadowed) ones plus every new one.
+	 *
+	 * @param Register $register The existing register, changed in place.
+	 * @param array    $details  The details: title, description and schemaIds.
+	 *
+	 * @return array The schema ids now set on the register.
+	 *
+	 * @spec openspec/specs/data-import-export/spec.md
+	 */
+	private function applyApplicationDetails(Register $register, array $details): array {
+		$register->setTitle($details['title']);
+		if ($details['description'] !== null) {
+			$register->setDescription($details['description']);
+		}
+
+		$unionSchemaIds = $this->unshadowedSchemaIds(register: $register, details: $details);
+		foreach ($details['schemaIds'] as $newId) {
+			if (in_array($newId, $unionSchemaIds, true) === false) {
+				$unionSchemaIds[] = $newId;
+			}
+		}
+
+		$register->setSchemas($unionSchemaIds);
+		return $unionSchemaIds;
+	}//end applyApplicationDetails()
 
 	/**
 	 * A register's listed schema ids, without those a freshly imported schema shadows.
@@ -6589,6 +6700,28 @@ class ImportHandler {
 		$this->startSeedImport(seed: $seed);
 		$this->resolveSeedTargetRegister(seed: $seed, configuration: $configuration);
 
+		$this->logSeedDataImportStart(seed: $seed, seedData: $seedData);
+
+		foreach ($seedData['objects'] as $schemaSlug => $objects) {
+			$seed->schemaSlug = $schemaSlug;
+			$seed->objects = $objects;
+			$this->importSeedSchemaObjects(seed: $seed);
+		}
+
+		$this->logSeedImportComplete(seed: $seed);
+	}//end importSeedDataObjects()
+
+	/**
+	 * Log, at debug level, the start of a seed data import.
+	 *
+	 * @param SeedImport $seed     The seed import, with its target register resolved.
+	 * @param array      $seedData The `seedData` section of the configuration.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/object-lifecycle/spec.md
+	 */
+	private function logSeedDataImportStart(SeedImport $seed, array $seedData): void {
 		$this->logger->debug(
 			message: '[ImportHandler] Importing seed data objects',
 			context: [
@@ -6600,15 +6733,7 @@ class ImportHandler {
 				'target_register' => $seed->targetRegisterId,
 			]
 		);
-
-		foreach ($seedData['objects'] as $schemaSlug => $objects) {
-			$seed->schemaSlug = $schemaSlug;
-			$seed->objects = $objects;
-			$this->importSeedSchemaObjects(seed: $seed);
-		}
-
-		$this->logSeedImportComplete(seed: $seed);
-	}//end importSeedDataObjects()
+	}//end logSeedDataImportStart()
 
 	/**
 	 * Log the summary line of a seed import, carrying its counts.
@@ -6762,6 +6887,19 @@ class ImportHandler {
 			return;
 		}
 
+		$this->importSeedObjectsOf(seed: $seed);
+	}//end importSeedSchemaObjects()
+
+	/**
+	 * Import the seed objects of one resolved schema, after making sure its object table exists.
+	 *
+	 * @param SeedImport $seed The seed import, with its schema and objects set.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/object-lifecycle/spec.md
+	 */
+	private function importSeedObjectsOf(SeedImport $seed): void {
 		$this->logger->debug(
 			message: "[ImportHandler] Importing seed objects for schema '{$seed->schemaSlug}'",
 			context: ['file' => __FILE__, 'line' => __LINE__, 'count' => count($seed->objects)]
@@ -6770,7 +6908,7 @@ class ImportHandler {
 		foreach ($seed->objects as $objectData) {
 			$this->importSeedObject(seed: $seed, object: new SeedDataObject(data: $objectData, seed: $seed));
 		}
-	}//end importSeedSchemaObjects()
+	}//end importSeedObjectsOf()
 
 	/**
 	 * Whether the seed's schema is foreign to its target register; its objects are then counted as skipped.
