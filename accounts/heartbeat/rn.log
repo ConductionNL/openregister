@@ -111,3 +111,4 @@
 2026-12-26T09:47:30Z rn-3 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
 - 2026-12-26T09:55:12Z rn-4 start
 pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
+- 2026-12-26T09:59:06Z rn-2 run-end 20m reason:other: bin/review-queue.py list hangs (no output after 10+ min), so no reviews done; nextcloud-vue#3685 already built in approved PR #3686 (my duplicate branch not pushed); portaliq#5198 last fix #5297 already approved stories:ConductionNL/nextcloud-vue#3685,ConductionNL/portaliq#5198
