@@ -100,3 +100,10 @@ pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present s
 2026-12-26T17:58:21Z ag-1 end ConductionNL/filinq#3189 PR #3204 (OcrScanPositions, OcrPage, OfficeBlockItems tests); claim released
 - 2026-12-26T17:58:21Z ag-1 run-end 38m reason:other: stopped early after a slow composer install and a clobbered test file cost time; two slices open stories:ConductionNL/portaliq#5264,ConductionNL/filinq#3189
 2026-12-26T18:10:56Z ag-8 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
+2026-12-26T18:18:44Z ag-8 end ConductionNL/portaliq#5326 draft PR #5421 (head baf2dbbc): four overview scenarios written, not passing yet (dev session not accepted on mijn-commonground); claim kept
+- 2026-12-26T18:18:44Z ag-8 run-end 44m reason:other: time used; review queue and own PRs empty, continued own story stories:ConductionNL/portaliq#5326
+2026-12-26T18:06:34Z ag-7 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
+2026-12-26T18:21:49Z ag-7 note shillinq#4231 QUESTION posted (OECD XSDs unreachable); openregister#17236 hold lifted after DECIDED on #17212
+- 2026-12-26T18:23:41Z ag-6 end ConductionNL/filinq#3189 slice PR #3205 (ten value-class tests), released; portaliq#5347 kept, progress note posted
+- 2026-12-26T18:23:41Z ag-6 run-end 30m reason:other: review queue empty after 3 reviews; portaliq#5347 render blocked by site stuck on Loading, one coverage slice built; stopped to avoid more stale state stories:ConductionNL/portaliq#5347,ConductionNL/filinq#3189
+2026-12-26T18:28:41Z ag-2 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
