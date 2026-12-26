@@ -1023,3 +1023,5 @@
 - 2026-12-21T10:35:10Z dd-1 run-end 21m reason:goal-done-next-app-taken lanes:or-phpmd-static,thematiq-css-consolidation,cov-shillinq-a-m
 2026-12-21T10:36:30Z dd-1 end cov-shillinq-a-m scenarios:1668->1663
 - 2026-12-21T10:36:30Z dd-1 run-end 22m reason:other: sandbox clock; earlier run-end line at 21m was premature, continued cov-shillinq-a-m; remaining free lanes need a fresh app setup that would not reach a verified push before the hour lanes:or-phpmd-static(waits #16562),thematiq-css-consolidation(waits #3674/#3671),cov-shillinq-a-m(shillinq#4100 1668->1663)
+2026-12-26T18:03:20Z dd-8 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
+- 2026-12-26T18:14:11Z dd-1 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
