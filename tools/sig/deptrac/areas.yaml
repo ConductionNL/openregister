@@ -3608,6 +3608,8 @@ deptrac:
         - type: directory
           value: 'lib/Service/Rbac/RbacFallbacks[.]php$'
         - type: directory
+          value: 'lib/Service/Rbac/RbacHierarchyWiring[.]php$'
+        - type: directory
           value: 'lib/Service/Rbac/RbacRegistrar[.]php$'
         - type: directory
           value: 'lib/Service/Rbac/RbacRuleChecks[.]php$'
@@ -6380,7 +6382,11 @@ deptrac:
         - type: directory
           value: 'lib/Service/Audit/AuditTombstoneLedgerInterface[.]php$'
         - type: directory
+          value: 'lib/Service/Audit/AuditTrailAttributionFactories[.]php$'
+        - type: directory
           value: 'lib/Service/Audit/AuditTrailCollaborators[.]php$'
+        - type: directory
+          value: 'lib/Service/Audit/AuditTrailContainerReads[.]php$'
         - type: directory
           value: 'lib/Service/Audit/AuditTrailExport[.]php$'
         - type: directory
@@ -6929,6 +6935,8 @@ deptrac:
           value: 'lib/Listener/(BrokerSessionNonceListener|CalendarObjectChangedListener|CalendarObjectDeletedListener|CredentialSecretPurgeListener|CredentialSecretRemoval|HandoffDeclarationChecksListener|HandoffQueueDrainListener|IntegrationsListenerBindings|LeafScriptListener|MailMessageLinksListener|MappingUserFunctionsListener|OwnedWebhooksEndWithOwnerListener|SourceFetcherRegistrationListener|WebhookEventListener|WebhookRequestInterceptionListener)[.]php$'
         - type: directory
           value: 'lib/Listener/Registrar/IntegrationsListenerRegistrar[.]php$'
+        - type: directory
+          value: 'lib/Listener/Registrar/IntegrationsWebhookListeners[.]php$'
         - type: directory
           value: 'lib/Mcp/[^/]*$'
         - type: directory

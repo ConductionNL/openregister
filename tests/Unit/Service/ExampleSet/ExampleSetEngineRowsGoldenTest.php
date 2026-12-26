@@ -37,6 +37,9 @@ use OCA\OpenRegister\Service\ExampleSet\ExampleSetFragmentCheck;
 
 /**
  * @covers \OCA\OpenRegister\Service\ExampleSet\ExampleSetEngineRows
+ * @covers \OCA\OpenRegister\Service\ExampleSet\ExampleSetRowObjects
+ * @covers \OCA\OpenRegister\Service\ExampleSet\ExampleSetFragmentInstall
+ * @covers \OCA\OpenRegister\Service\ExampleSet\ExampleSetDateRefusals
  * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetFillRun
  * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetFillScope
  * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetFragmentCheck
