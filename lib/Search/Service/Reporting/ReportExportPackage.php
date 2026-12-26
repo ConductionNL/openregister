@@ -156,7 +156,7 @@ final class ReportExportPackage {
 		foreach ($elements as $path => $element) {
 			$value = ReportRowFields::valueOf(row: $row, field: $element['from']);
 			if ($value !== null) {
-				$item = self::placed(item: $item, path: explode('.', $path), value: $value);
+				$item = array_replace_recursive($item, self::nested(path: explode('.', $path), value: $value));
 			}
 		}
 
@@ -164,39 +164,18 @@ final class ReportExportPackage {
 	}//end mapped()
 
 	/**
-	 * An element with a value placed at a path, the maps on the way made as needed.
+	 * A value nested under a path: `['meta', 'date']` and `v` give `{"meta": {"date": v}}`.
 	 *
-	 * @param array<string, mixed> $item  The element so far.
-	 * @param array<int, string>   $path  The path, one part per level; the value goes under the last.
-	 * @param mixed                $value The value.
-	 *
-	 * @return array<string, mixed>
-	 */
-	private static function placed(array $item, array $path, mixed $value): array {
-		$part = (string)array_shift($path);
-		if ($path === []) {
-			$item[$part] = $value;
-			return $item;
-		}
-
-		$item[$part] = self::placed(item: self::childOf(item: $item, part: $part), path: $path, value: $value);
-		return $item;
-	}//end placed()
-
-	/**
-	 * The map under a part of an element, or an empty one when there is none yet or a value stands there.
-	 *
-	 * @param array<string, mixed> $item The element.
-	 * @param string               $part The part.
+	 * @param array<int, string> $path  The path, one part per level; the value goes under the last.
+	 * @param mixed              $value The value.
 	 *
 	 * @return array<string, mixed>
 	 */
-	private static function childOf(array $item, string $part): array {
-		$child = ($item[$part] ?? null);
-		if (is_array($child) === false) {
-			return [];
+	private static function nested(array $path, mixed $value): array {
+		foreach (array_reverse($path) as $part) {
+			$value = [$part => $value];
 		}
 
-		return $child;
-	}//end childOf()
+		return $value;
+	}//end nested()
 }//end class
