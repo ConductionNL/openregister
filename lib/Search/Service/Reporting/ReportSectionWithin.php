@@ -191,7 +191,8 @@ final class ReportSectionWithin {
 		$positions = [];
 		foreach (array_unique($matches[1]) as $key) {
 			if (isset($walk['byKey'][$key]) === false) {
-				throw new InvalidArgumentException(sprintf('Section %d names section "%s" in its expression, which no section has as its key', $position, $key));
+				$message = 'Section %d names section "%s" in its expression, which no section has as its key';
+				throw new InvalidArgumentException(sprintf($message, $position, $key));
 			}
 
 			$positions[] = $walk['byKey'][$key];
