@@ -46,7 +46,7 @@ final class JsonLdRelationProperties {
 	 */
 	public static function of(Schema $schema): array {
 		$names = [];
-		foreach (($schema->getProperties() ?? []) as $name => $definition) {
+		foreach ($schema->getProperties() as $name => $definition) {
 			if (is_string($name) === true && $name !== '' && self::isRelation(definition: self::definition(definition: $definition)) === true) {
 				$names[] = $name;
 			}
