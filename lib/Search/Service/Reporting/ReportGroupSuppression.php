@@ -35,6 +35,7 @@ final class ReportGroupSuppression {
 	 * The section's threshold; 0 means no suppression.
 	 *
 	 * @param array<string, mixed> $section The section.
+	 * @param string|null          $statusField The status-history field when the section reads one; it has no group size to hide.
 	 *
 	 * @return int The threshold.
 	 *
@@ -42,7 +43,7 @@ final class ReportGroupSuppression {
 	 *
 	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-configurable-report-templates
 	 */
-	public function threshold(array $section): int {
+	public function threshold(array $section, ?string $statusField=null): int {
 		if (array_key_exists('minGroupSize', $section) === false) {
 			return 0;
 		}
@@ -52,8 +53,10 @@ final class ReportGroupSuppression {
 			throw new InvalidArgumentException('`minGroupSize` MUST be a whole number of 1 or more.');
 		}
 
-		if ($this->countsGroups(section: $section) === false) {
-			throw new InvalidArgumentException('`minGroupSize` is only valid on a grouped section that counts.');
+		if ($statusField !== null || $this->countsGroups(section: $section) === false) {
+			throw new InvalidArgumentException(
+				'`minGroupSize` is only valid on a plain grouped section that counts, not on a pivot, a status history, a series, a total or a metric.'
+			);
 		}
 
 		return $size;
@@ -96,8 +99,9 @@ final class ReportGroupSuppression {
 	 */
 	private function countsGroups(array $section): bool {
 		$grouped = (string)($section['type'] ?? 'grouped') === 'grouped';
+		$plain   = is_string($section['columnBy'] ?? null) === false;
 
-		return $grouped === true && (string)($section['metric'] ?? 'count') === 'count';
+		return $grouped === true && $plain === true && (string)($section['metric'] ?? 'count') === 'count';
 	}//end countsGroups()
 
 	/**

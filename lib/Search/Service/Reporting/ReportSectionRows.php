@@ -61,6 +61,22 @@ final class ReportSectionRows {
 	}//end withListedRows()
 
 	/**
+	 * Refuse `minGroupSize` on a section whose kind cannot hide small groups, before it runs.
+	 *
+	 * @param array<string, mixed> $section The section.
+	 * @param string|null          $statusField The status-history field when the section reads one.
+	 *
+	 * @return void
+	 *
+	 * @throws \InvalidArgumentException When the option is malformed or the section kind cannot honour it.
+	 *
+	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-configurable-report-templates
+	 */
+	public function refuseUnsupportedMinGroupSize(array $section, ?string $statusField): void {
+		(new ReportGroupSuppression())->threshold(section: $section, statusField: $statusField);
+	}//end refuseUnsupportedMinGroupSize()
+
+	/**
 	 * The groups with the figures of small groups hidden, when the section sets `minGroupSize`.
 	 *
 	 * @param array<int, array<string, mixed>> $groups  The groups, listed rows included.

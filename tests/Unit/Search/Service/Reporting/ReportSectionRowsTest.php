@@ -100,4 +100,33 @@ class ReportSectionRowsTest extends TestCase {
 		$this->assertSame(expected: '< 5', actual: $hidden[2]['value']);
 		$this->assertSame(expected: 30, actual: $hidden[1]['value']);
 	}//end testSmallGroupsAreHiddenOnlyWhenTheSectionAsksForIt()
+
+	/**
+	 * `minGroupSize` is refused on every section kind that cannot hide small groups, and allowed on a plain grouped count.
+	 *
+	 * @return void
+	 */
+	public function testMinGroupSizeIsRefusedWhereItCannotWork(): void {
+		$rows = new ReportSectionRows();
+		$rows->refuseUnsupportedMinGroupSize(section: ['type' => 'grouped', 'groupBy' => 'x', 'minGroupSize' => 5], statusField: null);
+		$rows->refuseUnsupportedMinGroupSize(section: ['type' => 'series'], statusField: null);
+		$this->addToAssertionCount(count: 2);
+
+		$refused = [
+			['section' => ['type' => 'grouped', 'groupBy' => 'x', 'columnBy' => 'y', 'minGroupSize' => 5], 'status' => null],
+			['section' => ['type' => 'grouped', 'groupBy' => 'x', 'minGroupSize' => 5], 'status' => 'status'],
+			['section' => ['type' => 'series', 'minGroupSize' => 5], 'status' => null],
+			['section' => ['type' => 'total', 'minGroupSize' => 5], 'status' => null],
+			['section' => ['type' => 'metric', 'minGroupSize' => 5], 'status' => null],
+			['section' => ['type' => 'grouped', 'groupBy' => 'x', 'metric' => 'sum', 'minGroupSize' => 5], 'status' => null],
+		];
+		foreach ($refused as $case) {
+			try {
+				$rows->refuseUnsupportedMinGroupSize(section: $case['section'], statusField: $case['status']);
+				$this->fail(message: 'Expected a refusal for ' . json_encode($case));
+			} catch (\InvalidArgumentException $e) {
+				$this->assertStringContainsString(needle: 'minGroupSize', haystack: $e->getMessage());
+			}
+		}
+	}//end testMinGroupSizeIsRefusedWhereItCannotWork()
 }//end class
