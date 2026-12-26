@@ -1852,7 +1852,7 @@ class SettingsServiceTest extends TestCase {
 
 		$container->method('get')
 			->willReturnCallback(function (string $class) use ($objectMapper) {
-				if ($class === \OCA\OpenRegister\Db\MagicMapperInterface::class) {
+				if ($class === \OCA\OpenRegister\Kernel\Contracts\Core\ObjectTableScanInterface::class) {
 					return $objectMapper;
 				}
 				return null;
@@ -1883,7 +1883,7 @@ class SettingsServiceTest extends TestCase {
 
 		$container->method('get')
 			->willReturnCallback(function (string $class) use ($objectMapper) {
-				if ($class === \OCA\OpenRegister\Db\MagicMapperInterface::class) {
+				if ($class === \OCA\OpenRegister\Kernel\Contracts\Core\ObjectTableScanInterface::class) {
 					return $objectMapper;
 				}
 				return null;
@@ -1909,7 +1909,7 @@ class SettingsServiceTest extends TestCase {
 
 		$container->method('get')
 			->willReturnCallback(function (string $class) use ($objectMapper) {
-				if ($class === \OCA\OpenRegister\Db\MagicMapperInterface::class) {
+				if ($class === \OCA\OpenRegister\Kernel\Contracts\Core\ObjectTableScanInterface::class) {
 					return $objectMapper;
 				}
 				return null;
@@ -1942,7 +1942,7 @@ class SettingsServiceTest extends TestCase {
 		$container = $this->createMock(IAppContainer::class);
 		$container->method('get')->willReturnMap(
 			[
-				[\OCA\OpenRegister\Db\MagicMapperInterface::class, $objectMapper],
+				[\OCA\OpenRegister\Kernel\Contracts\Core\ObjectTableScanInterface::class, $objectMapper],
 				[\OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface::class, $objectService],
 			]
 		);
@@ -2070,7 +2070,7 @@ class SettingsServiceTest extends TestCase {
 
 		$container->method('get')
 			->willReturnCallback(function (string $class) use ($objectMapper) {
-				if ($class === \OCA\OpenRegister\Db\MagicMapperInterface::class) {
+				if ($class === \OCA\OpenRegister\Kernel\Contracts\Core\ObjectTableScanInterface::class) {
 					return $objectMapper;
 				}
 				return null;
@@ -2095,7 +2095,7 @@ class SettingsServiceTest extends TestCase {
 
 		$container->method('get')
 			->willReturnCallback(function (string $class) use ($objectMapper) {
-				if ($class === \OCA\OpenRegister\Db\MagicMapperInterface::class) {
+				if ($class === \OCA\OpenRegister\Kernel\Contracts\Core\ObjectTableScanInterface::class) {
 					return $objectMapper;
 				}
 				return null;
@@ -2120,7 +2120,7 @@ class SettingsServiceTest extends TestCase {
 
 		$container->method('get')
 			->willReturnCallback(function (string $class) use ($objectMapper) {
-				if ($class === \OCA\OpenRegister\Db\MagicMapperInterface::class) {
+				if ($class === \OCA\OpenRegister\Kernel\Contracts\Core\ObjectTableScanInterface::class) {
 					return $objectMapper;
 				}
 				return null;
@@ -2148,7 +2148,7 @@ class SettingsServiceTest extends TestCase {
 
 		$container->method('get')
 			->willReturnCallback(function (string $class) use ($objectMapper) {
-				if ($class === \OCA\OpenRegister\Db\MagicMapperInterface::class) {
+				if ($class === \OCA\OpenRegister\Kernel\Contracts\Core\ObjectTableScanInterface::class) {
 					return $objectMapper;
 				}
 				return null;
@@ -2536,7 +2536,7 @@ class SettingsServiceTest extends TestCase {
 
 		$container->method('get')
 			->willReturnCallback(function (string $class) use ($objectMapper) {
-				if ($class === \OCA\OpenRegister\Db\MagicMapperInterface::class) {
+				if ($class === \OCA\OpenRegister\Kernel\Contracts\Core\ObjectTableScanInterface::class) {
 					return $objectMapper;
 				}
 				return null;
@@ -2565,7 +2565,7 @@ class SettingsServiceTest extends TestCase {
 
 		$container->method('get')
 			->willReturnCallback(function (string $class) use ($objectMapper) {
-				if ($class === \OCA\OpenRegister\Db\MagicMapperInterface::class) {
+				if ($class === \OCA\OpenRegister\Kernel\Contracts\Core\ObjectTableScanInterface::class) {
 					return $objectMapper;
 				}
 				return null;

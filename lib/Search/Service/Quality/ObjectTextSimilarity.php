@@ -74,6 +74,48 @@ final class ObjectTextSimilarity {
 	}//end isTextRule()
 
 	/**
+	 * The text rules among the match rules.
+	 *
+	 * @param array<int, array<string, mixed>> $rules Match rules.
+	 *
+	 * @return list<array<string, mixed>> The text rules.
+	 *
+	 * @spec openspec/specs/duplicate-detection/spec.md#requirement-a-schema-can-declare-text-similarity-as-a-match-rule-req-ndt-003
+	 */
+	public function textRulesOf(array $rules): array {
+		return array_values(array_filter($rules, static fn (array $rule): bool => self::isTextRule(rule: $rule)));
+	}//end textRulesOf()
+
+	/**
+	 * Each text rule with a positive weight, scored at one similarity.
+	 *
+	 * @param array<int, array<string, mixed>> $rules      Match rules.
+	 * @param float                            $similarity The similarity between the two objects' files.
+	 *
+	 * @return list<array{field: string, method: string, weight: float, similarity: float}>
+	 *
+	 * @spec openspec/specs/duplicate-detection/spec.md#requirement-a-schema-can-declare-text-similarity-as-a-match-rule-req-ndt-003
+	 */
+	public function scoredRules(array $rules, float $similarity): array {
+		$scored = [];
+		foreach ($this->textRulesOf(rules: $rules) as $rule) {
+			$weight = 1.0;
+			if (is_numeric($rule['weight'] ?? null) === true) {
+				$weight = (float) $rule['weight'];
+			}
+
+			if ($weight > 0.0) {
+				$scored[] = [
+					'field' => self::MATCHED_ON, 'method' => self::METHOD,
+					'weight' => $weight, 'similarity' => $similarity,
+				];
+			}
+		}
+
+		return $scored;
+	}//end scoredRules()
+
+	/**
 	 * The signatures of the attached files of each object, in two queries plus one per thousand files.
 	 *
 	 * An object without attached files, or whose files carry no signature, maps to an empty list.
