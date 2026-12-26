@@ -286,7 +286,7 @@ class OwnedWebhookValidator {
 		}
 
 		$schemas   = self::schemaList(value: $filters['schema'] ?? null);
-		$schemaIds = $this->readableSchemaIds(schemas: $schemas, owner: $owner, registerId: $registerId);
+		$schemaIds = $this->readableSchemaIds(schemas: $schemas, scope: ['owner' => $owner, 'register' => $registerId]);
 		if ($schemaIds === null) {
 			return ['refusal' => self::refuse(field: 'filters.schema', message: 'a schema does not exist or you cannot read it')];
 		}
@@ -334,16 +334,15 @@ class OwnedWebhookValidator {
 	/**
 	 * The schemas' ids, unique and in order, or null when one does not exist or the owner may not read it.
 	 *
-	 * @param array<int, mixed> $schemas    The schema ids or slugs.
-	 * @param string            $owner      The owner's user id.
-	 * @param string            $registerId The register's id.
+	 * @param array<int, mixed>                      $schemas The schema ids or slugs.
+	 * @param array{owner: string, register: string} $scope   The owner's user id and the register's id.
 	 *
 	 * @return array<int, string>|null
 	 */
-	private function readableSchemaIds(array $schemas, string $owner, string $registerId): ?array {
+	private function readableSchemaIds(array $schemas, array $scope): ?array {
 		$schemaIds = [];
 		foreach ($schemas as $schema) {
-			$schemaId = $this->readableSchemaId(schema: $schema, owner: $owner, registerId: $registerId);
+			$schemaId = $this->readableSchemaId(schema: $schema, scope: $scope);
 			if ($schemaId === null) {
 				return null;
 			}
@@ -357,20 +356,19 @@ class OwnedWebhookValidator {
 	/**
 	 * The schema's id when it exists and the owner may read it in the register, else null.
 	 *
-	 * @param mixed  $schema     The schema id or slug.
-	 * @param string $owner      The owner's user id.
-	 * @param string $registerId The register's id.
+	 * @param mixed                                  $schema The schema id or slug.
+	 * @param array{owner: string, register: string} $scope  The owner's user id and the register's id.
 	 *
 	 * @return string|null
 	 */
-	private function readableSchemaId(mixed $schema, string $owner, string $registerId): ?string {
+	private function readableSchemaId(mixed $schema, array $scope): ?string {
 		if (self::isNamedId(value: $schema) === false) {
 			return null;
 		}
 
 		try {
 			$entity = $this->schemas->find(id: $schema);
-			$may    = $this->permissions->mayRead(schema: $entity, userId: $owner, register: $registerId);
+			$may    = $this->permissions->mayRead(schema: $entity, userId: $scope['owner'], register: $scope['register']);
 		} catch (Throwable) {
 			return null;
 		}
