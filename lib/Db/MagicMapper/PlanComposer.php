@@ -25,6 +25,7 @@ namespace OCA\OpenRegister\Db\MagicMapper;
 use Closure;
 use OCA\OpenRegister\Db\MagicMapper\Plan\ColumnRef;
 use OCA\OpenRegister\Db\MagicMapper\Plan\Distinct;
+use OCA\OpenRegister\Db\MagicMapper\Plan\Extend;
 use OCA\OpenRegister\Db\MagicMapper\Plan\Filter;
 use OCA\OpenRegister\Db\MagicMapper\Plan\InvalidPlan;
 use OCA\OpenRegister\Db\MagicMapper\Plan\Join;
@@ -82,6 +83,13 @@ final class PlanComposer {
 	private readonly PlanUnion $unions;
 
 	/**
+	 * Compiles extends, composing each input with this composer.
+	 *
+	 * @var PlanExtend
+	 */
+	private readonly PlanExtend $extends;
+
+	/**
 	 * Constructor.
 	 *
 	 * @param Closure(Scan): ?CompiledScan $compileScan Compiles one scan to its derived table, or null.
@@ -96,6 +104,11 @@ final class PlanComposer {
 		$this->unions     = new PlanUnion(
 			compose: fn (PlanNode $plan): ?CompiledScan => $this->compose(plan: $plan),
 			dialect: $dialect
+		);
+		$this->extends    = new PlanExtend(
+			compose: fn (PlanNode $plan): ?CompiledScan => $this->compose(plan: $plan),
+			dialect: $dialect,
+			unions: $this->unions
 		);
 	}//end __construct()
 
@@ -161,12 +174,13 @@ final class PlanComposer {
 	 */
 	private static function assertSortable(array $layers): void {
 		$project = self::sortedDistinctProjection(layers: $layers);
-		if ($project === null) {
+		$sort    = $layers[Sort::class];
+		if ($project === null || $sort instanceof Sort === false) {
 			return;
 		}
 
 		$selected = array_map(static fn (ColumnRef $column): string => $column->name(), $project->columns);
-		foreach ($layers[Sort::class]->keys as [$column]) {
+		foreach ($sort->keys as [$column]) {
 			if (in_array($column->name(), $selected, true) === false) {
 				throw new InvalidPlan(message: 'A distinct projection cannot be sorted by a column it does not select: '.$column->name());
 			}
@@ -182,7 +196,7 @@ final class PlanComposer {
 	 */
 	private static function sortedDistinctProjection(array $layers): ?Project {
 		$project = $layers[Project::class];
-		if ($layers[Distinct::class] === null || $layers[Sort::class] === null || $project?->columns === []) {
+		if ($project instanceof Project === false || $layers[Distinct::class] === null || $layers[Sort::class] === null || $project->columns === []) {
 			return null;
 		}
 
@@ -247,7 +261,7 @@ final class PlanComposer {
 	}//end source()
 
 	/**
-	 * The derived table of a Union or of inline rows.
+	 * The derived table of a Union, an Extend or inline rows.
 	 *
 	 * @param PlanNode $node The node.
 	 *
@@ -262,6 +276,10 @@ final class PlanComposer {
 
 		if ($node instanceof Union) {
 			return $this->unions->compile(union: $node);
+		}
+
+		if ($node instanceof Extend) {
+			return $this->extends->compile(extend: $node);
 		}
 
 		throw new InvalidPlan(message: 'The plan composer does not compose a '.(new \ReflectionClass($node))->getShortName().' node yet');

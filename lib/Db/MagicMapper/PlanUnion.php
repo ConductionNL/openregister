@@ -71,7 +71,7 @@ final class PlanUnion {
 	 */
 	public function compile(Union $union): ?CompiledScan {
 		self::assertArity(union: $union);
-		$alias = self::identifier(name: self::alias(union: $union));
+		$alias = self::identifier(name: $this->alias(union: $union));
 		$left  = ($this->compose)($union->left);
 		$right = ($this->compose)($union->right);
 		if ($left === null || $right === null) {
@@ -138,26 +138,41 @@ final class PlanUnion {
 	 *
 	 * @throws InvalidPlan When the left plan has no scan or inline rows to take it from.
 	 */
-	private static function alias(Union $union): string {
+	private function alias(Union $union): string {
 		if ($union->alias !== null) {
 			return $union->alias;
 		}
 
-		$node = $union->left;
+		return $this->leftAlias(node: $union->left);
+	}//end alias()
+
+	/**
+	 * The alias of a plan's first leaf, following the left side down: a scan's, inline rows'
+	 * or a union's.
+	 *
+	 * @param PlanNode $node The plan.
+	 *
+	 * @return string The alias.
+	 *
+	 * @throws InvalidPlan When the plan has no scan or inline rows to take it from.
+	 *
+	 * @spec openspec/changes/sparql-endpoint/tasks.md#task-C.1
+	 */
+	public function leftAlias(PlanNode $node): string {
 		while (($node instanceof Scan || $node instanceof Values || $node instanceof Union) === false && $node->children() !== []) {
 			$node = $node->children()[0];
 		}
 
 		if ($node instanceof Union) {
-			return self::alias(union: $node);
+			return $this->alias(union: $node);
 		}
 
 		if ($node instanceof Scan || $node instanceof Values) {
 			return $node->alias;
 		}
 
-		throw new InvalidPlan(message: 'A union needs an alias when its left plan has no scan');
-	}//end alias()
+		throw new InvalidPlan(message: 'An alias is needed where the left plan has no scan');
+	}//end leftAlias()
 
 	/**
 	 * Refuse a name that is not a plain identifier.

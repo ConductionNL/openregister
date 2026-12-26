@@ -183,14 +183,14 @@ class PlanComposerTest extends TestCase {
 	}
 
 	/**
-	 * A node not composed yet is refused.
+	 * An extend expression not compiled yet is refused.
 	 *
 	 * @return void
 	 */
-	public function testANodeNotComposedYetIsRefused(): void {
+	public function testAnExtendExpressionNotCompiledYetIsRefused(): void {
 		$this->expectException(InvalidPlan::class);
 
-		$this->composer()->compose(new Extend(input: $this->scan(), binding: new Binding(variable: 'x', expression: [])));
+		$this->composer()->compose(new Extend(input: $this->scan(), binding: new Binding(variable: 'x', expression: ['regex' => 'x'])));
 	}
 
 	/**
