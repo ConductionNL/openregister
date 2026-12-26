@@ -59,11 +59,13 @@ All unit tests in `tests/Unit/` SHALL extend `PHPUnit\Framework\TestCase` and ru
 - **GIVEN** any test file in `tests/Unit/`
 - **WHEN** the test suite runs via `composer test:unit`
 - **THEN** no test SHALL require Nextcloud's `lib/base.php`, `IDBConnection`, or any live service -- all SHALL be mocked
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Architecture\UnitTestConventionsTest::testNoUnitTestBootsTheNextcloudServer
 
 #### Scenario: PHPUnit API calls use positional parameters only
 - **GIVEN** a test file that calls PHPUnit assertion or mock methods
 - **WHEN** the test is authored
 - **THEN** all calls to `expects()`, `method()`, `willReturn()`, `with()`, `assertSame()`, `assertEquals()`, etc. SHALL use positional parameters, never named arguments
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Architecture\UnitTestConventionsTest::testPhpunitCallsUsePositionalArguments
 
 ### Requirement: Test All Code Paths Including Error Branches and Edge Cases
 
@@ -442,11 +444,13 @@ Test methods SHALL follow `test[MethodOrBehavior][Scenario]` naming (e.g., `test
 - **GIVEN** a test for `OrganisationService::joinOrganisation()` error handling
 - **WHEN** the test method is named
 - **THEN** it SHALL be named `testJoinOrganisationWhenAlreadyMember` or similar pattern that describes the method, scenario, and expected behavior
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Architecture\UnitTestConventionsTest::testTestMethodNamesDescribeTheCase
 
 #### Scenario: Test file mirrors source file path
 - **GIVEN** source file `lib/Service/Configuration/GitHubHandler.php`
 - **WHEN** the test file is created
 - **THEN** it SHALL be located at `tests/Unit/Service/Configuration/GitHubHandlerTest.php`
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Architecture\UnitTestConventionsTest::testTestFolderMirrorsTheSourceFolder
 
 #### Scenario: DataProvider methods are named descriptively
 - **GIVEN** a DataProvider for BSN validation test cases
