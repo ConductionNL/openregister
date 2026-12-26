@@ -566,6 +566,7 @@ pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present
 2026-12-26T21:46:21Z jc-4 start
 - 2026-12-26T22:00:51Z jc-4 run-end 33m reason:other: all queued reviews already claimed by others, picked story too wide to start safely in remaining time, plan posted stories:ConductionNL/openregister#16964
 2026-12-26T22:07:06Z jc-7 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
+2026-12-26T22:07:06Z jc-7 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
 2026-12-26T22:14:45Z jc-8 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
 2026-12-26T22:20:31Z jc-5 end ConductionNL/decidiq#3237 seven coverage slices opened (#3300-#3306)
 - 2026-12-26T22:20:31Z jc-5 run-end 32m reason:other: review queue script too slow to list; built coverage slices stories:ConductionNL/decidiq#3237
