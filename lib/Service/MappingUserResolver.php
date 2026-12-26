@@ -86,6 +86,49 @@ class MappingUserResolver {
 	}//end resolve()
 
 	/**
+	 * The e-mail address of an account, else null.
+	 *
+	 * The way back from an account to the address another system knows a person
+	 * by, such as Jira's user search. An unknown account, a disabled one, or one
+	 * without an address answers null rather than failing the mapping.
+	 *
+	 * @param mixed $uid The account id.
+	 *
+	 * @return string|null The e-mail address.
+	 *
+	 * @spec openspec/changes/mapping-user-email/specs/flow-expression-extensions/spec.md
+	 */
+	public function email(mixed $uid): ?string {
+		$email = trim((string)$this->enabledUser(uid: $uid)?->getEMailAddress());
+
+		if ($email === '') {
+			return null;
+		}
+
+		return $email;
+	}//end email()
+
+	/**
+	 * The enabled account an id names, else null.
+	 *
+	 * @param mixed $uid The account id.
+	 *
+	 * @return IUser|null The account.
+	 */
+	private function enabledUser(mixed $uid): ?IUser {
+		if (is_scalar($uid) === false || trim((string)$uid) === '') {
+			return null;
+		}
+
+		$user = $this->users->get(trim((string)$uid));
+		if ($user === null || $user->isEnabled() === false) {
+			return null;
+		}
+
+		return $user;
+	}//end enabledUser()
+
+	/**
 	 * The accounts whose display name equals a name, ignoring case.
 	 *
 	 * @param string $name The display name.
