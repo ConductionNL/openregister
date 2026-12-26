@@ -4432,7 +4432,7 @@ Db/HandoffQueueEntryMapperInterface.php,,Db,,,,,Integrations
 Db/ImportPreviewFinderInterface.php,,Db,,,,,Configuration
 Db/ImportPreviewMapperInterface.php,,Db,,,,,Configuration
 Db/ImportPreviewRowMapperInterface.php,,Db,,,,,Configuration
-Db/Integration/IntegrationIdIndexInterface.php,,Db,,,,,Core
+Kernel/Contracts/Core/IntegrationIdIndexInterface.php,,Kernel,,,,,Core
 Db/JobRun/JobRunFieldTypes.php,,Db,,,,,Configuration
 Db/JobRunFilter.php,,Db,,,,,Configuration
 Db/JobRunCountsInterface.php,,Db,,,,,Configuration
@@ -6648,3 +6648,4 @@ Controller/Support/TimeTrackerLinkActions.php,,Controller,,,,,Integrations
 BackgroundJob/ExampleSetConfigTriggerJob.php,,BackgroundJob,,,,,Configuration
 Controller/Support/SchemaImportPersister.php,,Controller,,,,,Core
 Controller/Support/SchemaImportSource.php,,Controller,,,,,Core
+Controller/Support/ObjectShareLinkThrottle.php,,Controller,,,,,Kernel
