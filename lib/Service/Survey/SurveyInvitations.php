@@ -110,14 +110,13 @@ class SurveyInvitations {
 	 * @spec openspec/specs/survey-object/spec.md#requirement-req-surv-004-an-invitation-is-fired-by-a-rule-with-a-delay-and-a-fatigue-limit
 	 */
 	public function invite(SurveyInvitationRequest $request): array {
-		$respondent = self::respondentOf(request: $request);
+		$data = self::dataOf(request: $request);
 		$now = $this->clock->now();
 		$expiry = self::expiryOf(expiresAt: $request->expiresAt, now: $now);
 		$within = SurveyPlace::inRegister(register: $request->register);
 		$table = $this->invitationTable(within: $within, surveyUuid: $request->survey);
-		$data = ['survey' => $request->survey, 'subjectObject' => $request->subjectObject, 'respondent' => $respondent];
 
-		$reason = $this->fatigueRefusal(within: $within, respondent: $respondent, now: $now);
+		$reason = $this->fatigueRefusal(within: $within, respondent: $data['respondent'], now: $now);
 		if ($reason !== null) {
 			return $this->writeBlocked(table: $table, data: $data, reason: $reason);
 		}
@@ -127,6 +126,19 @@ class SurveyInvitations {
 			grant: new InvitationLinkGrant(minter: $request->minter, expiry: $expiry)
 		);
 	}//end invite()
+
+	/**
+	 * The data an invitation is written with: its survey, subject and the respondent's trimmed address.
+	 *
+	 * @param SurveyInvitationRequest $request The invitation to send.
+	 *
+	 * @return array{survey: mixed, subjectObject: mixed, respondent: string} The data.
+	 *
+	 * @throws InvalidArgumentException When there is no respondent address.
+	 */
+	private static function dataOf(SurveyInvitationRequest $request): array {
+		return ['survey' => $request->survey, 'subjectObject' => $request->subjectObject, 'respondent' => self::respondentOf(request: $request)];
+	}//end dataOf()
 
 	/**
 	 * The respondent's address, trimmed.
