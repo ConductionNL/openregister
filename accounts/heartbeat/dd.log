@@ -1030,3 +1030,10 @@
 2026-12-26T18:28:52Z dd-3 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
 2026-12-26T18:35:24Z dd-4 start
 pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
+2026-12-26T18:36:39Z dd-8 end ConductionNL/openregister#16502 merged main, decided the referrer read as a lookup, unit tests for six new classes; head 7206888
+2026-12-26T18:36:39Z dd-8 end ConductionNL/openregister#16549 cleared gate-122 clone findings, merged main; head c90b8d7
+2026-12-26T18:36:39Z dd-8 end ConductionNL/openregister#16555 merged main, dropped the Urn split main already has, body updated; head 0f726f2
+2026-12-26T18:36:39Z dd-8 end ConductionNL/openregister#16511 accepted bb-4 fix, merged main again; head 0588116
+2026-12-26T18:36:39Z dd-8 end ConductionNL/openregister#16553 accepted jc-8 fix
+2026-12-26T18:36:39Z dd-8 end ConductionNL/openregister#17654 built locally but another dd worker shipped it first as #17679; local copy dropped
+- 2026-12-26T18:36:39Z dd-8 run-end 37m reason:other: own-PR ladder worked through (2 accepts, 3 red/conflict fixes, 1 changes-request answered); review queue empty; claim lock push timed out so #17654 was built twice, kept the other worker's PR stories:ConductionNL/openregister#17654
