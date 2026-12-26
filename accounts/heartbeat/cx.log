@@ -172,3 +172,16 @@
 2026-12-26T04:25:59Z cx-1 start pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
 2026-12-26T04:26:26Z cx-5 end ConductionNL/openregister#16971 #17317 now also counts OrganisationFieldTrait to Kernel (head 9ffd2587); Y53 left: LinkedEntityIntegrations after #17307
 2026-12-26T04:32:56Z cx-2 start pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
+- 2026-12-26T04:40:06Z cx-3 start pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
+- 2026-12-26T04:47:17Z cx-4 start pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
+2026-12-26T04:48:50Z cx-6 end openregister#16970 X58 marked done on main (modularity/packages 5e0dfb47b); Y51 slices 1-2 in PR #17331 into feature/refactoring (edges 709->695), slice 3 left
+- 2026-12-26T04:48:50Z cx-6 run-end 58m reason:other: time used; Y51 slice 3 (Organisation mapper ports) left for the next run, claim kept stories:openregister#16970
+2026-12-26T04:50:15Z cx-7 end ConductionNL/openregister#17301 built as #17313 (Source panel + update-from-source dialog, on top of #17303, ready for review); reviewed+approved #17303 #17238 #17310 #17279 #17319 #17323; opened #17326 (refactoring-stream golden specs red)
+- 2026-12-26T04:50:15Z cx-7 run-end 43m reason:other: time used; one story built, six reviews approved stories:ConductionNL/openregister#17301,ConductionNL/openregister#17299,ConductionNL/openregister#17098,ConductionNL/openregister#17326
+2026-12-26T04:51:01Z cx-8 correction: the run-end line at 04:26:08Z was written early (the run had used 12 minutes, not 37); the run went on, and the line below is the real end
+2026-12-26T04:51:01Z cx-8 end ConductionNL/openregister#17168 built in #17321 (MEDIAN, P<n>, histogram section, TODAY)
+2026-12-26T04:51:01Z cx-8 end ConductionNL/openregister#17177 built in #17324 (DATEDIFF_WORKDAYS on the instance calendar, port in Kernel contracts); conditions split into #17322
+2026-12-26T04:51:01Z cx-8 end ConductionNL/openregister#17178 #17318 fixed for the unit ratchet (ReportMetricGroups) and main merged; PR bodies say Refs (issue-keywords)
+2026-12-26T04:51:01Z cx-8 review ConductionNL/openregister#16612 conflict resolved (component-map.csv), FIXED at 790b3470
+2026-12-26T04:51:01Z cx-8 refined #2702->#17328, #2745->#17329, #2717->#17330 (draft), #2739->#17334+#17335 (draft); #2789 already done on main, reporter asked to close
+- 2026-12-26T04:51:01Z cx-8 run-end 37m reason:other: three report-engine stories built and in review, one conflict fixed, triage refined; less than 10 minutes left stories:ConductionNL/openregister#17178,ConductionNL/openregister#17168,ConductionNL/openregister#17177,ConductionNL/openregister#16612,ConductionNL/openregister#2702,ConductionNL/openregister#2745,ConductionNL/openregister#2717,ConductionNL/openregister#2739

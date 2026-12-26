@@ -1,3 +1,6 @@
 2026-12-25T21:19:05Z bb-1 start
 2026-12-25T21:22:28Z bb-1 end ConductionNL/openregister#16879 review CHANGES: superseded by main (#17157), recommend close
 - 2026-12-25T21:22:28Z bb-1 run-end 5m reason:other: one review posted, no story built (stories need a full gate or Nextcloud environment, run cut short) stories:none
+2026-12-26T04:43:43Z bb-1 start pat-check bb-1 as=bobdebouwer-conduction expected=none pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=MISMATCH
+2026-12-26T04:46:07Z bb-1 end ConductionNL/portaliq#5130 archive PR #5279 opened, awaiting review
+- 2026-12-26T04:46:07Z bb-1 run-end 33m reason:other: one PR per repo reached after archive; remaining work waits on others merges stories:ConductionNL/portaliq#5130
