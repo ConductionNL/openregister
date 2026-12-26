@@ -222,3 +222,4 @@ pat-check rc as=bobdebouwer-conduction expected=Rubenclaude-conduction pat=prese
 - 2026-12-26T07:09:35Z rc-7 run-end 2m reason:other: PAT resolves to bobdebouwer-conduction (account bb), not rc; no GitHub writes per WORKER.md step 1 stories:none
 2026-12-26T07:28:10Z rc-1 start
 pat-check rc as=bobdebouwer-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=MISMATCH
+- 2026-12-26T07:28:21Z rc-1 run-end 7m reason:other: pat-check as=bobdebouwer-conduction, not this account's login (rc = Rubenclaude-conduction); no GitHub writes made stories:none
