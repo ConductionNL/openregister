@@ -18,8 +18,10 @@ namespace OCA\OpenRegister\Tests\Unit\Dashboard;
 // phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit positional assertions.
 
 use OCA\OpenRegister\Dashboard\IntegrationDashboardWidget;
+use OCA\OpenRegister\Dashboard\DashboardLeafScripts;
 use OCA\OpenRegister\Kernel\Contracts\Integrations\LeafClientBundlesInterface;
 use OCP\App\IAppManager;
+use OCP\AppFramework\Services\IInitialState;
 use OCA\OpenRegister\Service\ScriptManifestLoader;
 use OCP\Dashboard\IIconWidget;
 use OCP\Dashboard\IWidget;
@@ -31,16 +33,23 @@ use ReflectionProperty;
 
 class IntegrationDashboardWidgetTest extends TestCase
 {
-    private function widget(?IURLGenerator $urls = null, ?LeafClientBundlesInterface $leaves = null, ?IAppManager $apps = null): IntegrationDashboardWidget
+    private function widget(
+        ?IURLGenerator $urls = null,
+        ?LeafClientBundlesInterface $leaves = null,
+        ?IAppManager $apps = null,
+        ?IInitialState $state = null
+    ): IntegrationDashboardWidget
     {
+
         $l10n = $this->createMock(IL10N::class);
         $l10n->method('t')->willReturnCallback(static fn (string $text): string => 'nl:'.$text);
+        $l10n->method('getLanguageCode')->willReturn('nl');
 
         return new IntegrationDashboardWidget(
             $l10n,
             $urls ?? $this->createMock(IURLGenerator::class),
-            $leaves ?? $this->leaves([], []),
-            $apps ?? $this->appsEnabled([])
+            $state ?? $this->createMock(IInitialState::class),
+            new DashboardLeafScripts($leaves ?? $this->leaves([], []), $apps ?? $this->appsEnabled([]))
         );
     }
 
@@ -133,43 +142,41 @@ class IntegrationDashboardWidgetTest extends TestCase
     {
         $apps = $this->createMock(IAppManager::class);
         $apps->method('isEnabledForUser')->willReturnCallback(static fn (string $appId): bool => in_array($appId, $enabled, true));
+        $apps->method('getAppWebPath')->willReturnCallback(static fn (string $appId): string => '/apps/'.$appId);
+        $apps->method('getAppPath')->willReturn(sys_get_temp_dir().'/no-such-app-'.getmypid());
+        $apps->method('getAppVersion')->willReturn('1.2.3');
         return $apps;
     }
 
     /**
-     * The Nextcloud dashboard ships no register descriptor, so the page-level
-     * LeafScriptListener loads no leaf bundle there; the widget must, or
-     * planninq's projects leaf never renders in the grid.
+     * Nextcloud calls load() on every Dashboard, also without the tile on the
+     * layout: the leaf bundles are handed to the tile, never enqueued.
      */
-    public function testTheGridGetsEachEnabledProvidingAppsLeafBundleOnce(): void
+    public function testLoadingHandsTheLeafBundlesToTheTileInsteadOfEnqueuingThem(): void
     {
-        $widget = $this->widget(
-            leaves: $this->leaves(['planninq', null, 'planninq', 'pipelinq', 'humaniq', 'openregister'], ['planninq', 'humaniq', 'openregister']),
-            apps: $this->appsEnabled(['planninq', 'pipelinq', 'openregister'])
+        $handed = [];
+        $state  = $this->createMock(IInitialState::class);
+        $state->expects(self::once())->method('provideLazyInitialState')->willReturnCallback(
+            static function (string $key, \Closure $value) use (&$handed): void {
+                $handed[$key] = $value;
+            }
         );
 
-        // pipelinq ships no bundle, humaniq is disabled, built-ins (null) and
-        // OpenRegister's own leaves ride on the userDashboard entry.
-        self::assertSame(['planninq'], $widget->leafApps());
-    }
-
-    public function testLoadingAddsTheProvidingAppsLeafEntry(): void
-    {
         $scripts = new ReflectionProperty(Util::class, 'scripts');
         $before  = $scripts->getValue();
 
         try {
-            $this->widget(leaves: $this->leaves(['planninq'], ['planninq']), apps: $this->appsEnabled(['planninq']))->load();
+            $this->widget(leaves: $this->leaves(['planninq'], ['planninq']), apps: $this->appsEnabled(['planninq']), state: $state)->load();
             $after = $scripts->getValue();
         } finally {
             $scripts->setValue(null, $before);
         }
 
-        $chunks   = (new ScriptManifestLoader())->resolveEntryScripts('planninq', 'leaves') ?? ['planninq-leaves'];
-        $expected = array_map(static fn (string $chunk): string => 'planninq/js/'.$chunk, $chunks);
-        $added    = array_slice($after['planninq'] ?? [], count($before['planninq'] ?? []));
-        $added    = array_values(array_filter($added, static fn (string $path): bool => str_starts_with($path, 'planninq/js/')));
+        self::assertSame($before['planninq'] ?? [], $after['planninq'] ?? []);
+        self::assertSame([IntegrationDashboardWidget::LEAF_SCRIPTS_STATE], array_keys($handed));
 
-        self::assertSame($expected, $added);
+        $chunks   = (new ScriptManifestLoader())->resolveEntryScripts('planninq', 'leaves') ?? ['planninq-leaves'];
+        $expected = array_map(static fn (string $chunk): string => '/apps/planninq/js/'.$chunk.'.js?v='.substr(md5('1.2.3'), 0, 8), $chunks);
+        self::assertSame($expected, $handed[IntegrationDashboardWidget::LEAF_SCRIPTS_STATE]());
     }
 }
