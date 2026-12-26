@@ -763,6 +763,7 @@ components:
       - ".*/lib/Service/Aggregation/AdhocAggregationRun[.]php"
       - ".*/lib/Service/Aggregation/AggregationAccess[.]php"
       - ".*/lib/Service/Aggregation/AggregationCaller[.]php"
+      - ".*/lib/Service/Aggregation/AggregationPeriod[.]php"
       - ".*/lib/Service/Aggregation/AggregationPresentation[.]php"
       - ".*/lib/Service/Aggregation/AggregationRunner[.]php"
       - ".*/lib/Service/Aggregation/AggregationRunnerInterface[.]php"
