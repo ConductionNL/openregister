@@ -37,6 +37,8 @@ use OCA\OpenRegister\Db\RegisterMapper;
 use OCA\OpenRegister\Db\RegisterMapperInterface;
 use OCA\OpenRegister\Db\SchemaMapper;
 use OCA\OpenRegister\Db\SchemaMapperInterface;
+use OCA\OpenRegister\Db\TaskMapper;
+use OCA\OpenRegister\Db\TaskMapperInterface;
 use OCA\OpenRegister\Kernel\Contracts\Integrations\CredentialBrokerInterface;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use OCA\OpenRegister\Service\Calculation\CalculationEvaluator;
@@ -103,6 +105,7 @@ final class HubClassesAreReachedThroughInterfacesTest extends TestCase {
 		RetentionService::class => RetentionServiceInterface::class,
 		SchemaMapper::class => SchemaMapperInterface::class,
 		SettingsService::class => SettingsServiceInterface::class,
+		TaskMapper::class => TaskMapperInterface::class,
 		TaskService::class => TaskServiceInterface::class,
 	];
 

@@ -54,7 +54,7 @@ use OCA\OpenRegister\Db\FlowStreamMapperInterface;
 use OCA\OpenRegister\Db\FlowTimer;
 use OCA\OpenRegister\Db\FlowTimerMapperInterface;
 use OCA\OpenRegister\Db\Task;
-use OCA\OpenRegister\Db\TaskMapper;
+use OCA\OpenRegister\Db\TaskMapperInterface;
 use OCA\OpenRegister\Kernel\Contracts\TimerAnchorMove;
 use OCA\OpenRegister\Kernel\Contracts\TimerChange;
 use OCA\OpenRegister\Service\Flow\Timer\FlowTimerService;
@@ -92,7 +92,7 @@ class FlowRunMigrationService implements FlowRunMigrationServiceInterface {
 	 * @param FlowRunMigrationValidator $validator Whether a run fits the target version.
 	 * @param FlowRunMigrationTimers    $timers    Open timers of a run, and their supersession.
 	 * @param LoggerInterface           $logger    The logger.
-	 * @param TaskMapper|null           $tasks     The open tasks a run raised, re-pointed at the node they moved to.
+	 * @param TaskMapperInterface|null  $tasks     The open tasks a run raised, re-pointed at the node they moved to.
 	 * @param FlowStreamMapperInterface|null $streams The run's streams, moved to the place their node moved to.
 	 */
 	public function __construct(
@@ -100,7 +100,7 @@ class FlowRunMigrationService implements FlowRunMigrationServiceInterface {
 		private readonly FlowRunMigrationValidator $validator,
 		private readonly FlowRunMigrationTimers $timers,
 		private readonly LoggerInterface $logger,
-		private readonly ?TaskMapper $tasks = null,
+		private readonly ?TaskMapperInterface $tasks = null,
 		private readonly ?FlowStreamMapperInterface $streams = null,
 	) {
 	}//end __construct()
