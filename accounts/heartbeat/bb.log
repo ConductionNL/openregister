@@ -443,3 +443,5 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 2026-12-26T18:19:01Z bb-6 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
 2026-12-26T18:26:17Z bb-7 start
 pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
+- 2026-12-26T18:31:46Z bb-5 end ConductionNL/pipelinq#5728 slice 2 PR #5743
+- 2026-12-26T18:31:46Z bb-5 run-end 45m reason:other: claim step hung for several minutes, one coverage slice built stories:ConductionNL/pipelinq#5728
