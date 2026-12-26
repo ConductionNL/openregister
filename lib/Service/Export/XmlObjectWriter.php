@@ -182,11 +182,7 @@ final class XmlObjectWriter {
 		}
 
 		if ($value !== [] && array_is_list($value) === true) {
-			// A list inside a list: its entries cannot repeat the parent's name.
-			foreach ($value as $entry) {
-				$this->writeElement(xml: $xml, name: self::LIST_ITEM_ELEMENT, value: $entry);
-			}
-
+			$this->writeListItems(xml: $xml, entries: $value);
 			return;
 		}
 
@@ -194,6 +190,20 @@ final class XmlObjectWriter {
 			$this->writeProperty(xml: $xml, name: (string)$childName, value: $childValue);
 		}
 	}//end writeValue()
+
+	/**
+	 * Write a list inside a list: its entries cannot repeat the parent's name, so each is a list item.
+	 *
+	 * @param XMLWriter    $xml     The writer.
+	 * @param list<mixed>  $entries The entries.
+	 *
+	 * @return void
+	 */
+	private function writeListItems(XMLWriter $xml, array $entries): void {
+		foreach ($entries as $entry) {
+			$this->writeElement(xml: $xml, name: self::LIST_ITEM_ELEMENT, value: $entry);
+		}
+	}//end writeListItems()
 
 	/**
 	 * Write a null, boolean or other scalar value.
