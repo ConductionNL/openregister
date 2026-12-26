@@ -1,8 +1,8 @@
 <?php
 
 /**
- * AuditOffsetPages and AuditLookupFailure: the offset-paged audit list of one category,
- * and the answers an object-history lookup gives when it fails.
+ * AuditOffsetPages, AuditLookupFailure and AuditTrailDesks: the offset-paged audit list of one
+ * category, the answers an object-history lookup gives when it fails, and the desks wired on them.
  *
  * @category Test
  * @package  OCA\OpenRegister\Tests\Unit\Controller\Support
@@ -24,14 +24,20 @@ namespace OCA\OpenRegister\Tests\Unit\Controller\Support;
 // phpcs:disable PEAR.Commenting.FunctionComment.Missing -- arrange/act/assert PHPUnit conventions.
 // phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit positional assertions.
 
+use OCA\OpenRegister\Controller\Support\AuditExports;
+use OCA\OpenRegister\Controller\Support\AuditHistoryObject;
 use OCA\OpenRegister\Controller\Support\AuditListParams;
 use OCA\OpenRegister\Controller\Support\AuditLookupFailure;
+use OCA\OpenRegister\Controller\Support\AuditObjectLogs;
+use OCA\OpenRegister\Controller\Support\AuditObjectTrails;
 use OCA\OpenRegister\Controller\Support\AuditOffsetPages;
 use OCA\OpenRegister\Controller\Support\AuditTrailControllerServices;
+use OCA\OpenRegister\Controller\Support\AuditTrailDesks;
 use OCA\OpenRegister\Controller\Support\AuditTrailLog;
 use OCA\OpenRegister\Controller\Support\AuditTrailMappers;
 use OCA\OpenRegister\Controller\Support\AuditTrailPlatform;
 use OCA\OpenRegister\Controller\Support\AuditTrailReaders;
+use OCA\OpenRegister\Controller\Support\AuditTrailReads;
 use OCA\OpenRegister\Db\AuditTrailMapper;
 use OCA\OpenRegister\Kernel\Contracts\Core\ExplicitRevealTrailMaskerInterface;
 use OCA\OpenRegister\Service\Audit\AuditTrailPageServiceInterface;
@@ -190,4 +196,22 @@ class AuditOffsetPagesTest extends TestCase {
 		$this->assertSame('ambiguous-identifier', $response->getData()['error']);
 		$this->assertStringContainsString('"case-12"', $response->getData()['message']);
 	}
+	public function testTheDesksAreBuiltOnTheGivenServicesAndOneSetOfListParameters(): void {
+		$services = $this->services();
+		$request = $this->createMock(IRequest::class);
+		$request->method('getParams')->willReturn(['from' => 'not-a-date']);
+
+		$desks = new AuditTrailDesks(services: $services, request: $request);
+
+		$this->assertSame($services->platform, $desks->platform);
+		$this->assertInstanceOf(AuditObjectLogs::class, $desks->objectLogs);
+		$this->assertInstanceOf(AuditHistoryObject::class, $desks->history);
+		$this->assertInstanceOf(AuditExports::class, $desks->exports);
+		$this->assertInstanceOf(AuditTrailReads::class, $desks->reads);
+		$this->assertInstanceOf(AuditObjectTrails::class, $desks->objectTrails);
+		// The offset pages read the desks' own list parameters, so the request's bad period reaches them.
+		$this->logs->expects($this->never())->method('getAllLogs');
+		$this->assertSame(400, $desks->offsetPages->offsetPage('domain')->getStatus());
+	}
+
 }
