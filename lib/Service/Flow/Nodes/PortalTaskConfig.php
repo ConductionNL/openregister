@@ -276,21 +276,34 @@ final class PortalTaskConfig {
 			'expiresAt' => $this->common->renderedOrNull(value: ($config['expiresAt'] ?? null), json: $json),
 			'onTimeout' => $this->behaviourOrNull(value: ($config['onTimeout'] ?? '')),
 			'onReject' => $this->behaviourOrNull(value: ($config['onReject'] ?? '')),
-			'metadata' => [
-				'flowNodeType' => $nodeType,
-				'flowNode' => $round->nodeId(),
-				'outcomeKey' => $this->outcomeKey(config: $config),
-				'partyRole' => $this->partyRole(config: $config),
-				'partyReference' => $partyReference,
-				'cycle' => $round->cycle(),
-				'previousTaskUuid' => $round->previousTaskUuid(),
-				'reaskReason' => $round->reason(),
-				'upload' => $this->uploadConstraints(config: $config),
-			],
+			'metadata' => $this->metadata(round: $round, nodeType: $nodeType),
 		];
 
 		return array_merge($data, $this->common->subjectAnchor(json: $json));
 	}//end taskData()
+
+	/**
+	 * The task's metadata: which node asked, for which outcome and party, in which cycle and why.
+	 *
+	 * @param PortalTaskRound $round    The ask.
+	 * @param string          $nodeType The node's catalogue id.
+	 *
+	 * @return array<string, mixed> The metadata block.
+	 */
+	private function metadata(PortalTaskRound $round, string $nodeType): array {
+		$config = $round->config;
+		return [
+			'flowNodeType' => $nodeType,
+			'flowNode' => $round->nodeId(),
+			'outcomeKey' => $this->outcomeKey(config: $config),
+			'partyRole' => $this->partyRole(config: $config),
+			'partyReference' => $round->partyReference(),
+			'cycle' => $round->cycle(),
+			'previousTaskUuid' => $round->previousTaskUuid(),
+			'reaskReason' => $round->reason(),
+			'upload' => $this->uploadConstraints(config: $config),
+		];
+	}//end metadata()
 
 	/**
 	 * What the node remembers in its resume slot once a task exists.

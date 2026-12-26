@@ -1,5 +1,13 @@
 {
     "translations": {
+        "Flow to run": "Flow om uit te voeren",
+        "It receives this step's items and runs as a run of its own, with its own log.": "Hij krijgt de items van deze stap en draait als een eigen run, met een eigen log.",
+        "Wait for it to finish": "Wacht tot hij klaar is",
+        "On by default: the flow's result becomes this step's items. Off queues the flow and carries on with the items as they were.": "Standaard aan: het resultaat van de flow wordt de items van deze stap. Uit zet de flow in de wachtrij en gaat door met de items zoals ze waren.",
+        "Run once per item": "Eén keer per item uitvoeren",
+        "Off by default: the flow runs once with every item.": "Standaard uit: de flow draait één keer met alle items.",
+        "Keep this step's own items": "De eigen items van deze stap houden",
+        "Off by default. On, the flow still runs and a failed run still fails this step, but the next steps get the items this step received instead of the flow's result.": "Standaard uit. Aan draait de flow nog steeds en laat een mislukte run deze stap nog steeds mislukken, maar krijgen de volgende stappen de items die deze stap ontving in plaats van het resultaat van de flow.",
         "View in OpenRegister": "Bekijk in OpenRegister",
         "The key needs a value for: %s.": "De sleutel heeft een waarde nodig voor: %s.",
         "Object created: %s": "Object aangemaakt: %s",
