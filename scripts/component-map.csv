@@ -4415,6 +4415,8 @@ Db/FlowRun/FlowRunMapperSupport.php,,Db,,,,,Processes
 Db/FlowRun/FlowRunTerminalItems.php,,Db,,,,,Processes
 Db/FlowRunFilter.php,,Db,,,,,Processes
 Db/FlowRunListing.php,,Db,,,,,Processes
+Db/FlowRunQueueExpirer.php,,Db,,,,,Processes
+Db/FlowRunQueueExpirerInterface.php,,Db,,,,,Processes
 Db/FlowRunQueueExpiry.php,,Db,,,,,Processes
 Db/FlowRunStepMapperInterface.php,,Db,,,,,Processes
 Db/FlowRunSubjectScope.php,,Db,,,,,Processes
