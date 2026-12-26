@@ -84,6 +84,12 @@ Through the plan of `sparql-engine-adapter`, the adapter MUST execute SELECT, AS
 - THEN parsing fails with line 1, a column and the expected token "object"
 - @e2e exclude {parser unit; PHPUnit tests/Unit/Service/Sparql/Parser/QueryParserTest.php}
 
+#### Scenario: A property path becomes a Path node
+- GIVEN `SELECT ?x WHERE { ?s ex:a/ex:b* ?x }`
+- WHEN it is parsed
+- THEN the pattern is a Path node holding a sequence of `ex:a` and a zero-or-more of `ex:b`
+- @e2e exclude {parser unit; PHPUnit tests/Unit/Service/Sparql/Parser/PathAndUpdateParserTest.php}
+
 ### Requirement: Results MUST be served in the standard media types by content negotiation (REQ-SPQ-003)
 
 SELECT and ASK results MUST be available as `application/sparql-results+json` (default), `application/sparql-results+xml`, `text/csv` and `text/tab-separated-values`. CONSTRUCT and DESCRIBE results MUST be available as `text/turtle` (default), `application/n-triples`, `application/rdf+xml` and `application/ld+json`. Responses MUST carry `Vary: Accept`. An `Accept` header with no supported type MUST answer `406 not_acceptable` listing the supported types.

@@ -35,11 +35,12 @@ namespace OCA\OpenRegister\Service\Sparql\Parser;
  * `bnode`); prefixed names are expanded. An expression is a term or an array with
  * an `op` key and `args`.
  *
- * Property paths other than a single predicate and the Update form are parsed by the
- * next layer (task A.2b); here they are refused with the spot.
+ * A property path is a predicate of type `path`, and a triple with one becomes a `path`
+ * node. `parseUpdate` parses the Update form into its operations (task A.2b).
  *
  * @spec openspec/changes/sparql-endpoint/tasks.md#task-A.2
  *
+ * @SuppressWarnings(PHPMD.ExcessiveClassLength)      One method per grammar rule.
  * @SuppressWarnings(PHPMD.ExcessiveClassComplexity) One method per grammar rule.
  * @SuppressWarnings(PHPMD.TooManyMethods)           One method per grammar rule.
  */
@@ -105,6 +106,232 @@ final class QueryParser {
 
 		return $query;
 	}//end parse()
+
+	/**
+	 * Parse update text into its operations, in order (REQ-SPU-001).
+	 *
+	 * @param string $text The SPARQL update request.
+	 *
+	 * @return array{form: string, operations: list<array<string,mixed>>}
+	 *
+	 * @throws SparqlSyntaxException When the text is not a SPARQL 1.1 update.
+	 *
+	 * @spec openspec/changes/sparql-endpoint/tasks.md#task-A.2
+	 */
+	public function parseUpdate(string $text): array {
+		$this->tokens   = new TokenStream(tokens: (new Tokeniser())->tokenise(text: $text));
+		$this->prefixes = [];
+		$this->fresh    = 0;
+		$operations     = [];
+		do {
+			$this->prologue();
+			if ($this->tokens->peek()->type === TokenType::EOF) {
+				break;
+			}
+
+			$operations[] = $this->updateOperation();
+		} while ($this->tokens->accept(value: ';') === true);
+
+		if ($this->tokens->peek()->type !== TokenType::EOF) {
+			throw $this->tokens->error(expected: "';' or end of update");
+		}
+
+		return ['form' => 'UPDATE', 'operations' => $operations];
+	}//end parseUpdate()
+
+	/**
+	 * One update operation.
+	 *
+	 * @return array<string,mixed>
+	 */
+	private function updateOperation(): array {
+		$keyword = $this->tokens->peek()->value;
+		if (in_array($keyword, ['INSERT', 'DELETE', 'WITH'], true) === true) {
+			return $this->dataOrModify();
+		}
+
+		$this->tokens->next();
+		$silent = $this->tokens->accept(value: 'SILENT');
+		return match ($keyword) {
+			'LOAD' => $this->load(silent: $silent),
+			'CLEAR', 'DROP' => ['op' => strtolower($keyword), 'silent' => $silent, 'target' => $this->graphRefAll()],
+			'CREATE' => $this->create(silent: $silent),
+			'ADD', 'MOVE', 'COPY' => $this->transfer(operation: strtolower($keyword), silent: $silent),
+			default => throw $this->tokens->error(expected: 'update operation'),
+		};
+	}//end updateOperation()
+
+	/**
+	 * `LOAD <iri> (INTO GRAPH <iri>)?`.
+	 *
+	 * @param bool $silent Whether SILENT was given.
+	 *
+	 * @return array<string,mixed>
+	 */
+	private function load(bool $silent): array {
+		$source = $this->iri()['value'];
+		$into   = null;
+		if ($this->tokens->accept(value: 'INTO') === true) {
+			$this->tokens->expect(value: 'GRAPH');
+			$into = $this->iri()['value'];
+		}
+
+		return ['op' => 'load', 'silent' => $silent, 'source' => $source, 'into' => $into];
+	}//end load()
+
+	/**
+	 * `CREATE GRAPH <iri>`.
+	 *
+	 * @param bool $silent Whether SILENT was given.
+	 *
+	 * @return array<string,mixed>
+	 */
+	private function create(bool $silent): array {
+		$this->tokens->expect(value: 'GRAPH');
+
+		return ['op' => 'create', 'silent' => $silent, 'graph' => $this->iri()['value']];
+	}//end create()
+
+	/**
+	 * `ADD`, `MOVE` or `COPY` from one graph (or DEFAULT) to another.
+	 *
+	 * @param string $operation `add`, `move` or `copy`.
+	 * @param bool   $silent    Whether SILENT was given.
+	 *
+	 * @return array<string,mixed>
+	 */
+	private function transfer(string $operation, bool $silent): array {
+		$from = $this->graphOrDefault();
+		$this->tokens->expect(value: 'TO');
+
+		return ['op' => $operation, 'silent' => $silent, 'from' => $from, 'to' => $this->graphOrDefault()];
+	}//end transfer()
+
+	/**
+	 * `DEFAULT` or `GRAPH? <iri>`; DEFAULT is null.
+	 *
+	 * @return string|null
+	 */
+	private function graphOrDefault(): ?string {
+		if ($this->tokens->accept(value: 'DEFAULT') === true) {
+			return null;
+		}
+
+		$this->tokens->accept(value: 'GRAPH');
+		return $this->iri()['value'];
+	}//end graphOrDefault()
+
+	/**
+	 * `GRAPH <iri>`, `DEFAULT`, `NAMED` or `ALL`.
+	 *
+	 * @return string The graph IRI, or `DEFAULT`, `NAMED` or `ALL`.
+	 */
+	private function graphRefAll(): string {
+		foreach (['DEFAULT', 'NAMED', 'ALL'] as $target) {
+			if ($this->tokens->accept(value: $target) === true) {
+				return $target;
+			}
+		}
+
+		$this->tokens->expect(value: 'GRAPH');
+		return $this->iri()['value'];
+	}//end graphRefAll()
+
+	/**
+	 * INSERT DATA, DELETE DATA, DELETE WHERE, or a Modify with WITH, DELETE, INSERT, USING and WHERE.
+	 *
+	 * @return array<string,mixed>
+	 */
+	private function dataOrModify(): array {
+		$next = $this->tokens->peek(ahead: 1)->value;
+		if ($this->tokens->is(value: 'WITH') === false && ($next === 'DATA' || $next === 'WHERE')) {
+			$keyword = $this->tokens->next()->value;
+			$this->tokens->next();
+			$quads = $this->quadPattern();
+			if ($next === 'WHERE') {
+				return ['op' => 'modify', 'with' => null, 'delete' => $quads, 'insert' => [], 'using' => [], 'pattern' => self::quadAlgebra(quads: $quads)];
+			}
+
+			return ['op' => strtolower($keyword).'data', 'quads' => $quads];
+		}
+
+		return $this->modify();
+	}//end dataOrModify()
+
+	/**
+	 * `(WITH <iri>)? (DELETE {..})? (INSERT {..})? (USING NAMED? <iri>)* WHERE {..}`.
+	 *
+	 * @return array<string,mixed>
+	 */
+	private function modify(): array {
+		$modify = ['op' => 'modify', 'with' => null, 'delete' => [], 'insert' => [], 'using' => []];
+		if ($this->tokens->accept(value: 'WITH') === true) {
+			$modify['with'] = $this->iri()['value'];
+		}
+
+		foreach (['DELETE' => 'delete', 'INSERT' => 'insert'] as $keyword => $key) {
+			if ($this->tokens->accept(value: $keyword) === true) {
+				$modify[$key] = $this->quadPattern();
+			}
+		}
+
+		while ($this->tokens->accept(value: 'USING') === true) {
+			$named = $this->tokens->accept(value: 'NAMED');
+			$modify['using'][] = ['iri' => $this->iri()['value'], 'named' => $named];
+		}
+
+		$this->tokens->expect(value: 'WHERE');
+		$modify['pattern'] = $this->groupGraphPattern();
+		return $modify;
+	}//end modify()
+
+	/**
+	 * `{ triples (GRAPH g { triples })* }` as quads; a quad's graph is null in the default graph.
+	 *
+	 * @return list<array{graph: array<string,mixed>|null, triple: array<int,array<string,mixed>>}>
+	 */
+	private function quadPattern(): array {
+		$this->tokens->expect(value: '{');
+		$quads = [];
+		while ($this->tokens->accept(value: '}') === false) {
+			$graph = null;
+			$end   = '}';
+			if ($this->tokens->accept(value: 'GRAPH') === true) {
+				$graph = $this->varOrIri();
+				$this->tokens->expect(value: '{');
+			}
+
+			$triples = $this->triplesUntil(end: $end, stopBefore: $graph === null);
+			foreach ($triples as $triple) {
+				$quads[] = ['graph' => $graph, 'triple' => $triple];
+			}
+
+			$this->tokens->accept(value: '.');
+		}
+
+		return $quads;
+	}//end quadPattern()
+
+	/**
+	 * The WHERE pattern of `DELETE WHERE`: its quads as triples, per graph.
+	 *
+	 * @param list<array{graph: array<string,mixed>|null, triple: array<int,array<string,mixed>>}> $quads The quads.
+	 *
+	 * @return array<string,mixed>
+	 */
+	private static function quadAlgebra(array $quads): array {
+		$algebra = ['op' => 'bgp', 'triples' => []];
+		foreach ($quads as $quad) {
+			$node = self::triplesAlgebra(triples: [$quad['triple']]);
+			if ($quad['graph'] !== null) {
+				$node = ['op' => 'graph', 'name' => $quad['graph'], 'pattern' => $node];
+			}
+
+			$algebra = self::join(left: $algebra, right: $node);
+		}
+
+		return $algebra;
+	}//end quadAlgebra()
 
 	/**
 	 * BASE and PREFIX declarations.
@@ -509,7 +736,7 @@ final class QueryParser {
 		}
 
 		if ($this->startsTriples() === true) {
-			$algebra = self::join(left: $algebra, right: ['op' => 'bgp', 'triples' => $this->triplesBlock()]);
+			$algebra = self::join(left: $algebra, right: self::triplesAlgebra(triples: $this->triplesBlock()));
 			return;
 		}
 
@@ -650,17 +877,22 @@ final class QueryParser {
 	}//end dataValue()
 
 	/**
-	 * Triples up to an end token, for a CONSTRUCT template.
+	 * Triples up to an end token, for a CONSTRUCT template or a quad pattern.
 	 *
-	 * @param string $end The closing punctuation.
+	 * @param string $end        The closing punctuation.
+	 * @param bool   $stopBefore Leave the end token (and a GRAPH) for the caller instead of taking it.
 	 *
 	 * @return list<array{0: array<string,mixed>, 1: array<string,mixed>, 2: array<string,mixed>}>
 	 */
-	private function triplesUntil(string $end): array {
+	private function triplesUntil(string $end, bool $stopBefore=false): array {
 		$triples = [];
-		while ($this->tokens->accept(value: $end) === false) {
+		while ($this->tokens->is(value: $end) === false && $this->tokens->is(value: 'GRAPH') === false) {
 			$triples = array_merge($triples, $this->triplesBlock());
 			$this->tokens->accept(value: '.');
+		}
+
+		if ($stopBefore === false) {
+			$this->tokens->expect(value: $end);
 		}
 
 		return $triples;
@@ -737,29 +969,147 @@ final class QueryParser {
 	}//end endsPropertyList()
 
 	/**
-	 * A predicate: a variable, an IRI or `a`; a property path is refused here (task A.2b).
+	 * A predicate: a variable, or a property path; a path that is one IRI (or `a`) is that IRI.
 	 *
 	 * @return array<string,mixed>
 	 */
 	private function verb(): array {
-		$token = $this->tokens->peek();
-		if ($token->type === TokenType::KEYWORD && $token->value === 'a') {
-			$this->tokens->next();
-			$verb = ['type' => 'iri', 'value' => self::RDF_TYPE];
-		} else if ($this->startsVarOrIri() === true) {
-			$verb = $this->varOrIri();
-		} else {
-			throw $this->tokens->error(expected: 'predicate');
+		if ($this->tokens->peek()->type === TokenType::VARIABLE) {
+			return ['type' => 'var', 'value' => $this->tokens->next()->value];
 		}
 
-		foreach (['/', '|', '*', '+', '?'] as $pathOperator) {
-			if ($this->tokens->is(value: $pathOperator) === true) {
-				throw $this->tokens->error(expected: 'object (a property path is parsed from task A.2b on)');
+		$path = $this->pathAlternative();
+		if ($path['op'] === 'link') {
+			return ['type' => 'iri', 'value' => $path['iri']];
+		}
+
+		return ['type' => 'path', 'path' => $path];
+	}//end verb()
+
+	/**
+	 * `path | path ...`.
+	 *
+	 * @return array<string,mixed>
+	 */
+	private function pathAlternative(): array {
+		$path = $this->pathSequence();
+		while ($this->tokens->accept(value: '|') === true) {
+			$path = ['op' => 'alt', 'args' => [$path, $this->pathSequence()]];
+		}
+
+		return $path;
+	}//end pathAlternative()
+
+	/**
+	 * `path / path ...`.
+	 *
+	 * @return array<string,mixed>
+	 */
+	private function pathSequence(): array {
+		$path = $this->pathElementOrInverse();
+		while ($this->tokens->accept(value: '/') === true) {
+			$path = ['op' => 'seq', 'args' => [$path, $this->pathElementOrInverse()]];
+		}
+
+		return $path;
+	}//end pathSequence()
+
+	/**
+	 * `^path` or a path element.
+	 *
+	 * @return array<string,mixed>
+	 */
+	private function pathElementOrInverse(): array {
+		if ($this->tokens->accept(value: '^') === true) {
+			return ['op' => 'inv', 'args' => [$this->pathElement()]];
+		}
+
+		return $this->pathElement();
+	}//end pathElementOrInverse()
+
+	/**
+	 * A path primary with an optional `*`, `+` or `?`.
+	 *
+	 * @return array<string,mixed>
+	 */
+	private function pathElement(): array {
+		$path = $this->pathPrimary();
+		foreach (['*' => 'zeroOrMore', '+' => 'oneOrMore', '?' => 'zeroOrOne'] as $modifier => $name) {
+			if ($this->tokens->accept(value: $modifier) === true) {
+				return ['op' => $name, 'args' => [$path]];
 			}
 		}
 
-		return $verb;
-	}//end verb()
+		return $path;
+	}//end pathElement()
+
+	/**
+	 * An IRI, `a`, a negated property set `!...`, or a bracketted path.
+	 *
+	 * @return array<string,mixed>
+	 */
+	private function pathPrimary(): array {
+		if ($this->tokens->accept(value: '(') === true) {
+			$path = $this->pathAlternative();
+			$this->tokens->expect(value: ')');
+			return $path;
+		}
+
+		if ($this->tokens->accept(value: '!') === true) {
+			return ['op' => 'nps', 'args' => $this->negatedSet()];
+		}
+
+		return ['op' => 'link', 'iri' => $this->pathIri()];
+	}//end pathPrimary()
+
+	/**
+	 * The members of a negated property set: one, or `( a | ^b ... )`.
+	 *
+	 * @return list<array<string,mixed>>
+	 */
+	private function negatedSet(): array {
+		if ($this->tokens->accept(value: '(') === false) {
+			return [$this->negatedMember()];
+		}
+
+		$members = [$this->negatedMember()];
+		while ($this->tokens->accept(value: '|') === true) {
+			$members[] = $this->negatedMember();
+		}
+
+		$this->tokens->expect(value: ')');
+		return $members;
+	}//end negatedSet()
+
+	/**
+	 * One member of a negated property set, possibly inverse.
+	 *
+	 * @return array<string,mixed>
+	 */
+	private function negatedMember(): array {
+		$inverse = $this->tokens->accept(value: '^');
+
+		return ['op' => 'link', 'iri' => $this->pathIri(), 'inverse' => $inverse];
+	}//end negatedMember()
+
+	/**
+	 * An IRI in a path; `a` is rdf:type.
+	 *
+	 * @return string
+	 */
+	private function pathIri(): string {
+		$token = $this->tokens->peek();
+		if ($token->type === TokenType::KEYWORD && $token->value === 'a') {
+			$this->tokens->next();
+			return self::RDF_TYPE;
+		}
+
+		if ($token->type !== TokenType::IRI && $token->type !== TokenType::PNAME) {
+			throw $this->tokens->error(expected: 'predicate');
+		}
+
+		return $this->iri()['value'];
+	}//end pathIri()
 
 	/**
 	 * A subject or object: a term or a blank node property list `[ p o ]`.
@@ -1217,6 +1567,27 @@ final class QueryParser {
 	private function startsDirection(): bool {
 		return ($this->tokens->is(value: 'ASC') === true || $this->tokens->is(value: 'DESC') === true);
 	}//end startsDirection()
+
+	/**
+	 * Triples as algebra: the plain ones in one BGP, each path triple a path node joined on.
+	 *
+	 * @param list<array<int,array<string,mixed>>> $triples The triples.
+	 *
+	 * @return array<string,mixed>
+	 */
+	private static function triplesAlgebra(array $triples): array {
+		$algebra = ['op' => 'bgp', 'triples' => []];
+		foreach ($triples as [$subject, $predicate, $object]) {
+			$node = ['op' => 'bgp', 'triples' => [[$subject, $predicate, $object]]];
+			if ($predicate['type'] === 'path') {
+				$node = ['op' => 'path', 'subject' => $subject, 'path' => $predicate['path'], 'object' => $object];
+			}
+
+			$algebra = self::join(left: $algebra, right: $node);
+		}
+
+		return $algebra;
+	}//end triplesAlgebra()
 
 	/**
 	 * Join two patterns; an empty BGP is the identity, adjacent BGPs merge.

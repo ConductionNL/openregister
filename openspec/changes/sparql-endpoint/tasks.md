@@ -9,9 +9,9 @@ Total: 85 points over 13 lanes.
 Depends on: nothing.
 
 - [x] A.1 Tokeniser for the SPARQL 1.1 terminals (IRIs, prefixed names, literals with language and datatype, numerics, variables, blank node labels, comments). 2 pt
-- [ ] A.2 Recursive-descent parser for Query and Update producing an algebra tree (BGP, Join, LeftJoin, Union, Minus, Filter, Extend, Values, Group, Aggregate, OrderBy, Slice, Distinct, Reduced, Project, Graph, Service, Path, subquery; InsertData, DeleteData, Modify, graph management) (REQ-SPQ-002, REQ-SPU-001). 4 pt
+- [x] A.2 Recursive-descent parser for Query and Update producing an algebra tree (BGP, Join, LeftJoin, Union, Minus, Filter, Extend, Values, Group, Aggregate, OrderBy, Slice, Distinct, Reduced, Project, Graph, Service, Path, subquery; InsertData, DeleteData, Modify, graph management) (REQ-SPQ-002, REQ-SPU-001). 4 pt
   - [x] A.2a The Query form: SELECT, ASK, CONSTRUCT and DESCRIBE, group graph patterns translated as SPARQL 1.1 section 18.2 (BGP, Join, LeftJoin, Union, Minus, Filter, Extend, Values, Graph, Service, subquery), solution modifiers (Group, OrderBy, Project, Distinct, Reduced, Slice) and the expression grammar with aggregates (`QueryParser`).
-  - [ ] A.2b Property paths and the Update form.
+  - [x] A.2b Property paths (sequence, alternative, inverse, negated set, `*`, `+`, `?`) as `path` nodes, and the Update form (`QueryParser::parseUpdate`): InsertData, DeleteData, Modify with WITH and USING, DELETE WHERE, LOAD, CLEAR, DROP, CREATE, ADD, MOVE, COPY.
 - [ ] A.3 Normalisation: filter placement, pattern count, fixed-length path expansion, feature detection for `unsupported_feature` (REQ-SPQ-004). 1 pt
 - [ ] A.4 W3C SPARQL 1.1 syntax test harness (positive and negative) with a committed pass list. 1 pt
 
