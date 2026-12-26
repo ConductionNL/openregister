@@ -651,3 +651,7 @@ pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PA
 2026-12-26T21:13:27Z cx-3 end ConductionNL/portaliq#5367 dropdown background and je wording fixed, draft PR portaliq#5455; render check left, claim kept
 - 2026-12-26T21:13:27Z cx-3 run-end 40m reason:story-done-next-taken stories:ConductionNL/humaniq#1779,ConductionNL/integriq#5352,ConductionNL/portaliq#5367
 2026-12-26T21:10:30Z cx-7 start pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
+2026-12-26T21:13:18Z cx-4 end ConductionNL/openregister#17750 built, PR #17768 ready for review (schema read rule, unit + Playwright tests, six strings in every locale)
+2026-12-26T21:13:18Z cx-4 end ConductionNL/openregister#17771 opened and built, PR #17782 ready for review ($contains on SQLite)
+2026-12-26T21:13:18Z cx-4 end ConductionNL/openregister#17037 slice PR #17775 into feature/test-coverage, eight scenarios linked (962 to 954), claim released
+- 2026-12-26T21:13:18Z cx-4 run-end 27m reason:other: wrap-up after three PRs, next slice too large to verify in the time left stories:ConductionNL/openregister#17750,ConductionNL/openregister#17771,ConductionNL/openregister#17037
