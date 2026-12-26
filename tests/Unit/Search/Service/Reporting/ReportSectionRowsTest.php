@@ -83,4 +83,21 @@ class ReportSectionRowsTest extends TestCase {
 			(new ReportSectionRows())->withListedRows(groups: $groups, rows: [2026, 2027])
 		);
 	}//end testRowsAreTextAndMalformedGroupsDropped()
+
+	/**
+	 * A section with minGroupSize hides small groups; one without leaves the groups alone.
+	 *
+	 * @return void
+	 */
+	public function testSmallGroupsAreHiddenOnlyWhenTheSectionAsksForIt(): void {
+		$rows   = new ReportSectionRows();
+		$groups = [['key' => 'a', 'value' => 2], ['key' => 'b', 'value' => 30], ['key' => 'c', 'value' => 9]];
+
+		$this->assertSame(expected: $groups, actual: $rows->withSmallGroupsHidden(groups: $groups, section: ['groupBy' => 'x']));
+
+		$hidden = $rows->withSmallGroupsHidden(groups: $groups, section: ['groupBy' => 'x', 'minGroupSize' => 5]);
+		$this->assertSame(expected: '< 5', actual: $hidden[0]['value']);
+		$this->assertSame(expected: '< 5', actual: $hidden[2]['value']);
+		$this->assertSame(expected: 30, actual: $hidden[1]['value']);
+	}//end testSmallGroupsAreHiddenOnlyWhenTheSectionAsksForIt()
 }//end class

@@ -11,6 +11,9 @@
  *   - `total`   one number;
  *   - `grouped` a count (or sum, avg, min, max) per value of `groupBy`, with
  *               every key the section lists in `rows` present, 0 included;
+ *               a counting section may set `minGroupSize` (for example 5):
+ *               a group below it shows `< 5`, and a second group is hidden
+ *               too when only one was, so the figure cannot be derived;
  *   - `series`  a count per `interval` bucket (day, week, month, quarter,
  *               year) of the date property, every bucket present;
  *   - `metric`  a calculated metric: an `expression` over aggregations
@@ -85,6 +88,7 @@ class ReportTemplateGenerator {
 		private readonly ReportSectionQuery $sectionQuery,
 		private readonly ReportRenderService $renderService,
 		private readonly ?ReportTemplateAudience $audience = null,
+		private readonly ReportSectionWithin $within = new ReportSectionWithin(),
 	) {
 	}//end __construct()
 
@@ -113,15 +117,15 @@ class ReportTemplateGenerator {
 		$byPosition = [];
 		$keys       = [];
 		$sets       = [];
-		foreach (ReportSectionWithin::computingOrder(sections: $sections) as $position) {
+		foreach ($this->within->computingOrder(sections: $sections) as $position) {
 			$section = $sections[$position];
 			$current = $this->resolvedSection(template: $template, section: $section, period: $period, sets: $sets);
 			if (is_string($section['within'] ?? null) === true) {
-				$current['data'] = ReportSectionWithin::limited(data: $current['data'], keys: ($keys[$section['within']] ?? []));
+				$current['data'] = $this->within->limited(data: $current['data'], keys: ($keys[$section['within']] ?? []));
 			}
 
 			if (is_string($section['key'] ?? null) === true) {
-				$keys[$section['key']] = ReportSectionWithin::keysOf(data: $current['data']);
+				$keys[$section['key']] = $this->within->keysOf(data: $current['data']);
 				$sets[$section['key']] = ['within' => count($keys[$section['key']]), 'groups' => count((array)($current['data']['groups'] ?? []))];
 			}
 

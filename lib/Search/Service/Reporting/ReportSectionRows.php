@@ -61,6 +61,24 @@ final class ReportSectionRows {
 	}//end withListedRows()
 
 	/**
+	 * The groups with the figures of small groups hidden, when the section sets `minGroupSize`.
+	 *
+	 * @param array<int, array<string, mixed>> $groups  The groups, listed rows included.
+	 * @param array<string, mixed>             $section The section.
+	 *
+	 * @return array<int, array<string, mixed>>
+	 *
+	 * @throws \InvalidArgumentException When `minGroupSize` is malformed or the section does not count.
+	 *
+	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-configurable-report-templates
+	 */
+	public function withSmallGroupsHidden(array $groups, array $section): array {
+		$suppression = new ReportGroupSuppression();
+
+		return $suppression->apply(groups: $groups, min: $suppression->threshold(section: $section));
+	}//end withSmallGroupsHidden()
+
+	/**
 	 * A grouped section with a second field, as a cross table (see ReportPivotSection).
 	 *
 	 * @param array<string, mixed> $request The section's `source`, its `run` closure, the `section` and the period-narrowed `filter`.

@@ -100,7 +100,10 @@ class ReportSectionQuery {
 		$layout = new AggregationLayout(groupBy: ['field' => (string)$section['groupBy']]);
 		$groups = ($this->run(source: $source, query: $this->query(metric: $metric, field: $field, filter: $filter, layout: $layout))['groups'] ?? []);
 
-		return (new ReportSectionRows())->withListedRows(groups: $groups, rows: ($section['rows'] ?? []));
+		$rows   = new ReportSectionRows();
+		$listed = $rows->withListedRows(groups: $groups, rows: ($section['rows'] ?? []));
+
+		return $rows->withSmallGroupsHidden(groups: $listed, section: $section);
 	}//end aggregateGroups()
 
 	/**
