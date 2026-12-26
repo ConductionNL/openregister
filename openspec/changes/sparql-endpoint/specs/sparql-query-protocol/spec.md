@@ -60,6 +60,54 @@ Through the plan of `sparql-engine-adapter`, the adapter MUST execute SELECT, AS
 - THEN every `?g` equals `…/api/ld/bag`
 - @e2e exclude {engine semantics; PHPUnit}
 
+#### Scenario: Every SPARQL 1.1 terminal is a token
+- GIVEN text with an IRI, a prefixed name, a string literal with a language tag, a literal with a datatype, an integer, a decimal, a double, a variable, a blank node label and a comment
+- WHEN it is tokenised
+- THEN each yields one token of its own type and value, the comment yields none, and each token carries its line and column
+- @e2e exclude {parser unit; PHPUnit tests/Unit/Service/Sparql/Parser/TokeniserTest.php}
+
+#### Scenario: A character no terminal starts with is refused at its spot
+- GIVEN the text `SELECT ?s WHERE { ?s ?p § }`
+- WHEN it is tokenised
+- THEN it fails with line 1 and the column of `§`
+- @e2e exclude {parser unit; PHPUnit tests/Unit/Service/Sparql/Parser/TokeniserTest.php}
+
+#### Scenario: A query with optional, union and filter becomes its algebra
+- GIVEN `SELECT DISTINCT ?s WHERE { ?s a ex:T . OPTIONAL { ?s ex:n ?n } { ?s ex:a 1 } UNION { ?s ex:b 2 } FILTER(?n > 3) } ORDER BY ?s LIMIT 10`
+- WHEN it is parsed
+- THEN the tree is Slice over Distinct over Project over OrderBy over Filter over a Join of the LeftJoin (of the BGP and the optional BGP) and the Union, as SPARQL 1.1 section 18.2 translates it
+- @e2e exclude {parser unit; PHPUnit tests/Unit/Service/Sparql/Parser/QueryParserTest.php}
+
+#### Scenario: Negative syntax names the spot
+- GIVEN the query `SELECT ?s WHERE { ?s ?p }`
+- WHEN it is parsed
+- THEN parsing fails with line 1, a column and the expected token "object"
+- @e2e exclude {parser unit; PHPUnit tests/Unit/Service/Sparql/Parser/QueryParserTest.php}
+
+#### Scenario: A property path becomes a Path node
+- GIVEN `SELECT ?x WHERE { ?s ex:a/ex:b* ?x }`
+- WHEN it is parsed
+- THEN the pattern is a Path node holding a sequence of `ex:a` and a zero-or-more of `ex:b`
+- @e2e exclude {parser unit; PHPUnit tests/Unit/Service/Sparql/Parser/PathAndUpdateParserTest.php}
+
+#### Scenario: Fixed-length path counts as patterns
+- GIVEN the query `SELECT ?x WHERE { ?s ex:a/ex:b ?x }`
+- WHEN it is normalised
+- THEN the path becomes two triple patterns joined on a fresh variable and the pattern count is 2
+- @e2e exclude {parser unit; PHPUnit tests/Unit/Service/Sparql/Parser/NormaliserTest.php}
+
+#### Scenario: W3C syntax tests parse or fail as they should
+- GIVEN the positive and negative syntax tests of the W3C SPARQL 1.1 Query and Update test suites
+- WHEN each is parsed
+- THEN every positive test on the committed pass list parses, and every negative test fails to parse
+- @e2e exclude {parser unit; PHPUnit tests/Unit/Service/Sparql/Parser/W3cSyntaxSuiteTest.php}
+
+#### Scenario: A BIND that rebinds an in-scope variable is refused
+- GIVEN `SELECT * { ?s ?p ?o BIND(1 AS ?o) }`
+- WHEN it is parsed
+- THEN it fails naming `?o` and the spot of the BIND
+- @e2e exclude {parser unit; PHPUnit tests/Unit/Service/Sparql/Parser/QueryParserTest.php}
+
 ### Requirement: Results MUST be served in the standard media types by content negotiation (REQ-SPQ-003)
 
 SELECT and ASK results MUST be available as `application/sparql-results+json` (default), `application/sparql-results+xml`, `text/csv` and `text/tab-separated-values`. CONSTRUCT and DESCRIBE results MUST be available as `text/turtle` (default), `application/n-triples`, `application/rdf+xml` and `application/ld+json`. Responses MUST carry `Vary: Accept`. An `Accept` header with no supported type MUST answer `406 not_acceptable` listing the supported types.
@@ -103,6 +151,12 @@ A malformed query MUST answer `400 malformed_query` with `line` and `column`. An
 - WHEN the query is sent
 - THEN the response is 400 `unknown_graph`
 - @e2e exclude {protocol surface; Newman}
+
+#### Scenario: Unsupported feature is detected before planning
+- GIVEN the update `LOAD <https://example.org/data.ttl>`
+- WHEN it is parsed and normalised
+- THEN it is flagged `unsupported_feature` naming `LOAD`, and no planner or engine call is made
+- @e2e exclude {parser unit; PHPUnit tests/Unit/Service/Sparql/Parser/NormaliserTest.php}
 
 ### Requirement: Every query MUST run inside administrator-set limits (REQ-SPQ-005)
 
