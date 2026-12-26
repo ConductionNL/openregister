@@ -316,3 +316,5 @@ pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present
 2026-12-26T14:28:53Z jc-1 end ConductionNL/hermiq#2670 fixed psalm baseline on #2671, awaiting CI
 - 2026-12-26T14:28:53Z jc-1 run-end 8m reason:other: one small fix pushed (hermiq#2671 psalm baseline); review queue empty, own PRs all approved and waiting for merge round stories:ConductionNL/hermiq#2670
 2026-12-26T15:24:58Z jc-1 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
+- 2026-12-26T15:39:32Z jc-1 end ConductionNL/shillinq#4222 slice 1 in PR #4386 (18 scenarios in 7 specs); 4375 and 4376 put to needs-ruben; defects opened shillinq#4387 #4388
+- 2026-12-26T15:39:32Z jc-1 run-end 17m reason:context-full stories:ConductionNL/shillinq#4222,ConductionNL/shillinq#4375,ConductionNL/shillinq#4376
