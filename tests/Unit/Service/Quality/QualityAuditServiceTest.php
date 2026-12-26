@@ -40,6 +40,7 @@ use OCA\OpenRegister\Kernel\Contracts\ListQuery;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use OCA\OpenRegister\Service\Quality\QualityAuditEvaluator;
 use OCA\OpenRegister\Service\Quality\QualityAuditRefusedException;
+use OCA\OpenRegister\Service\Quality\QualityAuditRunner;
 use OCA\OpenRegister\Service\Quality\QualityAuditService;
 use OCA\OpenRegister\Service\Quality\QualityAuditStores;
 use OCA\OpenRegister\Service\Quality\QualityScopeMappers;
@@ -124,10 +125,13 @@ final class QualityAuditServiceTest extends TestCase {
 	}
 
 	private function service(): QualityAuditService {
+		$stores    = new QualityAuditStores($this->audits, $this->runs);
+		$evaluator = new QualityAuditEvaluator(new QualityScorer());
+
 		return new QualityAuditService(
-			new QualityAuditStores($this->audits, $this->runs),
-			new QualityAuditEvaluator(new QualityScorer()),
-			$this->objects,
+			$stores,
+			$evaluator,
+			new QualityAuditRunner($stores, $evaluator, $this->objects),
 			new QualityScopeMappers($this->schemas, $this->registers),
 			$this->logger
 		);

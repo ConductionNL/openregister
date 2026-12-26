@@ -37,6 +37,7 @@ use PHPUnit\Framework\TestCase;
  * @uses   \OCA\OpenRegister\Db\Flow\FlowViewer
  * @uses   \OCA\OpenRegister\Kernel\Contracts\ListQuery
  * @uses \OCA\OpenRegister\Kernel\Contracts\ReleasedArguments
+ * @uses \OCA\OpenRegister\Db\Flow\FlowListScope
  */
 final class FlowMapperViewerAndScheduleTest extends TestCase {
 	use RecordsQueries;

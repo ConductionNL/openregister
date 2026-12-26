@@ -31,6 +31,7 @@ use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Kernel\Contracts\Notifications\ScheduledMessagesInterface;
 use OCA\OpenRegister\Notifications\Service\Notification\ScheduledMessageRefusal;
 use OCA\OpenRegister\Notifications\Service\Notification\ScheduledMessageScheduler;
+use OCA\OpenRegister\Notifications\Service\Notification\ScheduledMessageTrail;
 use OCA\OpenRegister\Notifications\Service\Notification\ScheduledMessageStoreInterface;
 use OCA\OpenRegister\Notifications\Service\TimelineVisibilityService;
 use OCP\IUser;
@@ -44,6 +45,8 @@ use Psr\Log\LoggerInterface;
  * @covers \OCA\OpenRegister\Notifications\Service\Notification\ScheduledMessageRefusal
  * @uses \OCA\OpenRegister\Kernel\Contracts\Core\ObjectAuditEntry
  * @uses \OCA\OpenRegister\Db\ObjectEntity
+ * @uses \OCA\OpenRegister\Notifications\Service\Notification\ScheduledMessageTrail
+ * @uses \OCA\OpenRegister\Notifications\Service\Notification\ScheduledSendMoment
  */
 class ScheduledMessageSchedulerTest extends TestCase {
 
@@ -101,7 +104,7 @@ class ScheduledMessageSchedulerTest extends TestCase {
 		$session = $this->createMock(IUserSession::class);
 		$session->method('getUser')->willReturn($user);
 
-		return new ScheduledMessageScheduler($store, $visibility, $audit, $session, $this->createMock(LoggerInterface::class));
+		return new ScheduledMessageScheduler($store, $visibility, new ScheduledMessageTrail($audit, $this->createMock(LoggerInterface::class)), $session);
 	}
 
 	public function storeInsert(array $message): string {

@@ -34,6 +34,7 @@ use OCP\IDBConnection;
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Integration\LeafIdentity::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Integration\LeafRendering::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\Flow\FlowSelection::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\Flow\FlowListScope::class)]
 class ReleasedArgumentsTest extends TestCase {
 
 	private const DEFAULTS = ['first' => null, 'second' => 2, 'third' => []];
