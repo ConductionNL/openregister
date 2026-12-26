@@ -124,6 +124,13 @@ class DbalObjectSourceProvider implements WritableObjectSourceProvider {
 	private WeakMap $breakerKeys;
 
 	/**
+	 * The readers of a source's config block: id shape, table and columns.
+	 *
+	 * @var DbalSourceConfig
+	 */
+	private readonly DbalSourceConfig $sourceConfig;
+
+	/**
 	 * The dependency breakers; null leaves the sources unguarded.
 	 *
 	 * @var DependencyBreakerInterface|null
@@ -149,6 +156,7 @@ class DbalObjectSourceProvider implements WritableObjectSourceProvider {
 	) {
 		$guards           = ($guards ?? new DbalReadGuards());
 		$this->breakerKeys = new WeakMap();
+		$this->sourceConfig = new DbalSourceConfig();
 		$this->aggregator  = new DbalAggregator(logger: $logger);
 		$this->readScope   = $guards->readScope;
 		$this->queryGuard  = $guards->queryGuard;
@@ -256,7 +264,7 @@ class DbalObjectSourceProvider implements WritableObjectSourceProvider {
 	 * @return bool False for a list-only schema or an id that cannot fit its id columns.
 	 */
 	private function addressesARow(DbalObjectRef $ref): bool {
-		$idColumns = $this->idColumns(config: $ref->config);
+		$idColumns = $this->sourceConfig->idColumns(config: $ref->config);
 		if ($idColumns === []) {
 			// List-only schema (no primary key): no stable object identity.
 			return false;
@@ -265,7 +273,7 @@ class DbalObjectSourceProvider implements WritableObjectSourceProvider {
 		// An id that cannot fit an integer id column names no row: answer
 		// not-found here rather than let the database raise a type error
 		// that would surface as a 502 (#2157).
-		$pairs = self::idPairs(idColumns: $idColumns, id: (string)$ref->id);
+		$pairs = $this->sourceConfig->idPairs(idColumns: $idColumns, id: (string)$ref->id);
 		return (new DbalIdShape())->fits(schema: $ref->schema, pairs: $pairs);
 	}//end addressesARow()
 
@@ -341,7 +349,7 @@ class DbalObjectSourceProvider implements WritableObjectSourceProvider {
 	 */
 	private function findStatement(DbalTarget $target): QueryBuilder {
 		$qb = $this->baseSelect(target: $target);
-		$pairs = self::idPairs(idColumns: $this->idColumns(config: $target->ref->config), id: (string)$target->ref->id);
+		$pairs = $this->sourceConfig->idPairs(idColumns: $this->sourceConfig->idColumns(config: $target->ref->config), id: (string)$target->ref->id);
 		(new DbalStatement(qb: $qb, connection: $target->connection))->andEquals(pairs: $pairs);
 		$qb->setMaxResults(1);
 
@@ -499,7 +507,7 @@ class DbalObjectSourceProvider implements WritableObjectSourceProvider {
 	private function listClauses(DbalTarget $target, QueryBuilder $qb): DbalListClauses {
 		return new DbalListClauses(
 			statement: new DbalStatement(qb: $qb, connection: $target->connection),
-			filterable: $this->filterableColumns(columns: $target->columns, config: $target->ref->config)
+			filterable: $this->sourceConfig->filterableColumns(columns: $target->columns, config: $target->ref->config)
 		);
 	}//end listClauses()
 
@@ -720,7 +728,7 @@ class DbalObjectSourceProvider implements WritableObjectSourceProvider {
 			return null;
 		}
 
-		return [$source, $this->scalarColumns(schema: $schema)];
+		return [$source, $this->sourceConfig->scalarColumns(schema: $schema)];
 	}//end resolveContext()
 
 	/**
@@ -909,32 +917,6 @@ class DbalObjectSourceProvider implements WritableObjectSourceProvider {
 	}//end baseSelect()
 
 	/**
-	 * The column and value pairs that select a single object by its id.
-	 *
-	 * A composite id is split on the separator; a missing part matches the empty string.
-	 *
-	 * @param array<int, string> $idColumns The id column(s) (single or composite).
-	 * @param string             $id        The object id (composite ids are separator-joined).
-	 *
-	 * @return array<int, array{0: string, 1: string}> The pairs, in column order.
-	 *
-	 * @spec openspec/specs/dbal-virtual-registers/spec.md
-	 */
-	private static function idPairs(array $idColumns, string $id): array {
-		if (count($idColumns) === 1) {
-			return [[$idColumns[0], $id]];
-		}
-
-		$parts = explode(DatabaseIntrospectionService::COMPOSITE_ID_SEPARATOR, $id);
-		$pairs = [];
-		foreach ($idColumns as $index => $column) {
-			$pairs[] = [$column, ($parts[$index] ?? '')];
-		}
-
-		return $pairs;
-	}//end idPairs()
-
-	/**
 	 * Map a fetched row onto a non-persisted virtual ObjectEntity.
 	 *
 	 * @param DbalObjectRef        $ref The register, schema and config the row belongs to.
@@ -945,7 +927,7 @@ class DbalObjectSourceProvider implements WritableObjectSourceProvider {
 	 * @spec openspec/specs/dbal-virtual-registers/spec.md
 	 */
 	private function toObjectEntity(DbalObjectRef $ref, array $row): ObjectEntity {
-		$id = $this->rowId(row: $row, config: $ref->config);
+		$id = $this->sourceConfig->rowId(row: $row, config: $ref->config);
 
 		$data = $row;
 		if ($id !== null) {
@@ -965,85 +947,6 @@ class DbalObjectSourceProvider implements WritableObjectSourceProvider {
 	}//end toObjectEntity()
 
 	/**
-	 * Derive the object id from a row per the config id shape.
-	 *
-	 * @param array<string, mixed> $row The fetched row.
-	 * @param array<string, mixed> $config The object-source config block.
-	 *
-	 * @return string|null The id (single value or separator-joined composite), or null when list-only.
-	 *
-	 * @spec openspec/specs/dbal-virtual-registers/spec.md
-	 */
-	private function rowId(array $row, array $config): ?string {
-		$idColumns = $this->idColumns(config: $config);
-		if ($idColumns === []) {
-			return null;
-		}
-
-		$parts = [];
-		foreach ($idColumns as $column) {
-			$parts[] = (string)($row[$column] ?? '');
-		}
-
-		return implode(DatabaseIntrospectionService::COMPOSITE_ID_SEPARATOR, $parts);
-	}//end rowId()
-
-	/**
-	 * The ordered id column list from config (single, composite, or empty).
-	 *
-	 * @param array<string, mixed> $config The object-source config block.
-	 *
-	 * @return array<int, string> The id columns (empty for a list-only schema).
-	 *
-	 * @spec openspec/specs/dbal-virtual-registers/spec.md
-	 */
-	private function idColumns(array $config): array {
-		$idColumn = ($config['idColumn'] ?? null);
-		if (is_string($idColumn) === true && $idColumn !== '') {
-			return [$idColumn];
-		}
-
-		$idColumns = ($config['idColumns'] ?? null);
-		if (is_array($idColumns) === true && $idColumns !== []) {
-			return array_values(array_map('strval', $idColumns));
-		}
-
-		return [];
-	}//end idColumns()
-
-	/**
-	 * The backing table name from config.
-	 *
-	 * @param array<string, mixed> $config The object-source config block.
-	 *
-	 * @return string The table name.
-	 *
-	 * @spec openspec/specs/dbal-virtual-registers/spec.md
-	 */
-	private function table(array $config): string {
-		return (string)($config['table'] ?? '');
-	}//end table()
-
-	/**
-	 * Whether the schema is backed by a query definition (a virtual "view of
-	 * tables" authored in OpenRegister config) rather than a single base table.
-	 *
-	 * When `config.query` holds a non-empty SELECT, the provider reads from it
-	 * as a derived table — `FROM (<query>) src` — so a join/projection over the
-	 * source's tables is exposed as a flat, read-only schema. Filters, sort,
-	 * pagination and aggregation push down onto the derived table exactly as for
-	 * a base table.
-	 *
-	 * @param array<string, mixed> $config The object-source config block.
-	 *
-	 * @return bool True when a query definition is present.
-	 */
-	private function isQueryBacked(array $config): bool {
-		$query = ($config['query'] ?? null);
-		return (is_string($query) === true && trim($query) !== '');
-	}//end isQueryBacked()
-
-	/**
 	 * Run a read; a query-backed schema's read runs read-only with a statement
 	 * timeout and is rolled back (design D-2).
 	 *
@@ -1056,7 +959,7 @@ class DbalObjectSourceProvider implements WritableObjectSourceProvider {
 	 * @spec openspec/specs/dbal-virtual-registers/spec.md
 	 */
 	private function readOf(Connection $connection, array $config, callable $read): mixed {
-		if ($this->isQueryBacked(config: $config) === false) {
+		if ($this->sourceConfig->isQueryBacked(config: $config) === false) {
 			return $read();
 		}
 
@@ -1080,7 +983,7 @@ class DbalObjectSourceProvider implements WritableObjectSourceProvider {
 	 * @SuppressWarnings(PHPMD.StaticAccess) ReadOnlyReadScope is a stateless helper over its arguments; there is nothing to inject.
 	 */
 	private function fromExpression(Connection $connection, array $config): string {
-		if ($this->isQueryBacked(config: $config) === true) {
+		if ($this->sourceConfig->isQueryBacked(config: $config) === true) {
 			$sql = trim((string)$config['query']);
 			try {
 				$this->queryGuard->assert(sql: $sql, platform: ReadOnlyReadScope::platformName(connection: $connection));
@@ -1091,58 +994,8 @@ class DbalObjectSourceProvider implements WritableObjectSourceProvider {
 			return '(' . rtrim($sql, "; \t\n\r") . ') ' . self::DERIVED_ALIAS;
 		}
 
-		return $this->quote(connection: $connection, identifier: $this->table(config: $config));
+		return $this->quote(connection: $connection, identifier: $this->sourceConfig->table(config: $config));
 	}//end fromExpression()
-
-	/**
-	 * The scalar (non-relation) columns of a schema — the query allowlist.
-	 *
-	 * Relation and inverse properties (arrays, or object properties carrying a
-	 * `$ref`) are not real columns and are excluded from SELECT/WHERE.
-	 *
-	 * @param Schema $schema The sourced schema.
-	 *
-	 * @return array<int, string> The scalar column names.
-	 *
-	 * @spec openspec/specs/dbal-virtual-registers/spec.md
-	 */
-	private function scalarColumns(Schema $schema): array {
-		$columns = [];
-		foreach ($schema->getProperties() as $name => $definition) {
-			if (is_array($definition) === false) {
-				continue;
-			}
-
-			$type = ($definition['type'] ?? 'string');
-			if ($type === 'array' || isset($definition['items']) === true) {
-				continue;
-			}
-
-			$columns[] = (string)$name;
-		}
-
-		return $columns;
-	}//end scalarColumns()
-
-	/**
-	 * The columns that may appear in a WHERE predicate (allowlist minus
-	 * non-filterable columns declared at introspection).
-	 *
-	 * @param array<int, string> $columns The scalar columns.
-	 * @param array<string, mixed> $config The object-source config block.
-	 *
-	 * @return array<int, string> The filterable columns.
-	 *
-	 * @spec openspec/specs/dbal-virtual-registers/spec.md
-	 */
-	private function filterableColumns(array $columns, array $config): array {
-		$nonFilterable = ($config['nonFilterable'] ?? []);
-		if (is_array($nonFilterable) === false || $nonFilterable === []) {
-			return $columns;
-		}
-
-		return array_values(array_diff($columns, $nonFilterable));
-	}//end filterableColumns()
 
 	/**
 	 * The effective row limit for a findAll(), clamped to the hard cap.
@@ -1327,7 +1180,7 @@ class DbalObjectSourceProvider implements WritableObjectSourceProvider {
 		$values = $this->writeValues(data: $data, columns: $target->columns);
 
 		// Primary-key columns are the row's identity — never updatable.
-		foreach ($this->idColumns(config: $target->ref->config) as $idColumn) {
+		foreach ($this->sourceConfig->idColumns(config: $target->ref->config) as $idColumn) {
 			unset($values[$idColumn]);
 		}
 
@@ -1352,7 +1205,7 @@ class DbalObjectSourceProvider implements WritableObjectSourceProvider {
 		$connection = $target->connection;
 		$config     = $target->ref->config;
 		try {
-			$qb = $connection->createQueryBuilder()->update($this->quote(connection: $connection, identifier: $this->table(config: $config)));
+			$qb = $connection->createQueryBuilder()->update($this->quote(connection: $connection, identifier: $this->sourceConfig->table(config: $config)));
 			foreach ($values as $column => $value) {
 				$qb->set($this->quote(connection: $connection, identifier: $column), $qb->createNamedParameter($value));
 			}
@@ -1375,7 +1228,7 @@ class DbalObjectSourceProvider implements WritableObjectSourceProvider {
 	 * @throws DbalWriteException When the id does not match the composite key shape (400).
 	 */
 	private function whereRowId(QueryBuilder $qb, DbalTarget $target): void {
-		$pairs = self::writeIdPairs(idColumns: $this->idColumns(config: $target->ref->config), id: (string)$target->ref->id);
+		$pairs = self::writeIdPairs(idColumns: $this->sourceConfig->idColumns(config: $target->ref->config), id: (string)$target->ref->id);
 		(new DbalStatement(qb: $qb, connection: $target->connection))->andEquals(pairs: $pairs);
 	}//end whereRowId()
 
@@ -1409,7 +1262,8 @@ class DbalObjectSourceProvider implements WritableObjectSourceProvider {
 		$connection = $target->connection;
 
 		try {
-			$qb = $connection->createQueryBuilder()->delete($this->quote(connection: $connection, identifier: $this->table(config: $ref->config)));
+			$table = $this->sourceConfig->table(config: $ref->config);
+			$qb    = $connection->createQueryBuilder()->delete($this->quote(connection: $connection, identifier: $table));
 			$this->whereRowId(qb: $qb, target: $target);
 			$affected = (int)$qb->executeStatement();
 		} catch (DbalException $e) {
@@ -1456,7 +1310,7 @@ class DbalObjectSourceProvider implements WritableObjectSourceProvider {
 	private function openForRowWrite(DbalObjectRef $ref): DbalTarget {
 		$this->refuseReadOnlySchema(ref: $ref);
 
-		if ($this->idColumns(config: $ref->config) === []) {
+		if ($this->sourceConfig->idColumns(config: $ref->config) === []) {
 			throw new DbalWriteException('This external table has no primary key; rows cannot be updated or deleted.', 400);
 		}
 
@@ -1473,7 +1327,7 @@ class DbalObjectSourceProvider implements WritableObjectSourceProvider {
 	 * @throws \RuntimeException When the schema is a view or query-backed.
 	 */
 	private function refuseReadOnlySchema(DbalObjectRef $ref): void {
-		if (($ref->config['isView'] ?? false) === true || $this->isQueryBacked(config: $ref->config) === true) {
+		if (($ref->config['isView'] ?? false) === true || $this->sourceConfig->isQueryBacked(config: $ref->config) === true) {
 			throw new RuntimeException($this->readOnlyError(schema: $ref->schema));
 		}
 	}//end refuseReadOnlySchema()
@@ -1501,7 +1355,7 @@ class DbalObjectSourceProvider implements WritableObjectSourceProvider {
 			throw new DbalObjectSourceException('The external database is unreachable.', 503, $e);
 		}
 
-		return new DbalTarget(connection: $connection, ref: $ref, columns: $this->scalarColumns(schema: $ref->schema));
+		return new DbalTarget(connection: $connection, ref: $ref, columns: $this->sourceConfig->scalarColumns(schema: $ref->schema));
 	}//end openWritable()
 
 	/**
@@ -1624,7 +1478,7 @@ class DbalObjectSourceProvider implements WritableObjectSourceProvider {
 	 * @spec openspec/specs/dbal-virtual-registers/spec.md
 	 */
 	private function executeInsert(DbalTarget $target, array $values): ?string {
-		$idColumns = $this->idColumns(config: $target->ref->config);
+		$idColumns = $this->sourceConfig->idColumns(config: $target->ref->config);
 
 		// Composite key: every part must be supplied; the id is derived from the payload.
 		if (count($idColumns) > 1) {
@@ -1652,7 +1506,7 @@ class DbalObjectSourceProvider implements WritableObjectSourceProvider {
 	 */
 	private function insertComposite(DbalTarget $target, array $values): string {
 		$parts = [];
-		foreach ($this->idColumns(config: $target->ref->config) as $idColumn) {
+		foreach ($this->sourceConfig->idColumns(config: $target->ref->config) as $idColumn) {
 			if (isset($values[$idColumn]) === false) {
 				throw new DbalWriteException(
 					sprintf('Composite-key inserts must supply every key column; "%s" is missing.', $idColumn),
@@ -1678,7 +1532,7 @@ class DbalObjectSourceProvider implements WritableObjectSourceProvider {
 	 * @throws DbalException On any driver error (translated by the caller).
 	 */
 	private function insertKeyed(DbalTarget $target, array $values): string {
-		$idColumn = $this->idColumns(config: $target->ref->config)[0];
+		$idColumn = $this->sourceConfig->idColumns(config: $target->ref->config)[0];
 
 		// Caller-supplied primary key wins (no generation round-trip needed).
 		if (isset($values[$idColumn]) === true) {
@@ -1712,10 +1566,10 @@ class DbalObjectSourceProvider implements WritableObjectSourceProvider {
 
 		$sql = sprintf(
 			'INSERT INTO %s (%s) VALUES (%s) RETURNING %s',
-			$this->quote(connection: $connection, identifier: $this->table(config: $target->ref->config)),
+			$this->quote(connection: $connection, identifier: $this->sourceConfig->table(config: $target->ref->config)),
 			implode(', ', array_keys($quoted)),
 			implode(', ', array_fill(0, count($params), '?')),
-			$this->quote(connection: $connection, identifier: $this->idColumns(config: $target->ref->config)[0])
+			$this->quote(connection: $connection, identifier: $this->sourceConfig->idColumns(config: $target->ref->config)[0])
 		);
 
 		$newId = $connection->fetchOne($sql, $params);
@@ -1735,7 +1589,7 @@ class DbalObjectSourceProvider implements WritableObjectSourceProvider {
 	private function insertRow(DbalTarget $target, array $values): void {
 		$connection = $target->connection;
 		$connection->insert(
-			$this->quote(connection: $connection, identifier: $this->table(config: $target->ref->config)),
+			$this->quote(connection: $connection, identifier: $this->sourceConfig->table(config: $target->ref->config)),
 			$this->quoteColumns(connection: $connection, values: $values)
 		);
 	}//end insertRow()
@@ -1777,7 +1631,7 @@ class DbalObjectSourceProvider implements WritableObjectSourceProvider {
 			throw new DbalWriteException('The object id does not match the table\'s composite key shape.', 400);
 		}
 
-		return self::idPairs(idColumns: $idColumns, id: $id);
+		return (new DbalSourceConfig())->idPairs(idColumns: $idColumns, id: $id);
 	}//end writeIdPairs()
 
 	/**
