@@ -515,3 +515,5 @@ pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present
 2026-12-26T20:14:40Z jc-8 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
 2026-12-26T20:10:24Z jc-5 end ConductionNL/stackiq#3027 two coverage slices (PRs #3142, #3143); reviewed pipelinq#5762
 - 2026-12-26T20:10:24Z jc-5 run-end 20m reason:other: review queue claimed by others, two coverage slices done, remaining stackiq specs need behaviour decisions stories:ConductionNL/stackiq#3027
+2026-12-26T20:19:16Z jc-6 end ConductionNL/stackiq#3027 two coverage slices (PR 3144, 3145); reviewed pipelinq 5781, 5754, 5744, 5745
+- 2026-12-26T20:19:16Z jc-6 run-end 22m reason:other: review queue and ladder worked, claims lost to other reviewers, 2 coverage slices opened, auto mode blocked one git merge in a clone (promotion PR pipelinq#5589 conflict left unresolved) stories:ConductionNL/stackiq#3027
