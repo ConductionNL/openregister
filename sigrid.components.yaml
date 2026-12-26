@@ -686,6 +686,7 @@ components:
       - ".*/lib/Db/MagicMapper/UnionPageLayout[.]php"
       - ".*/lib/Db/MagicMapper/UuidBatchLookup[.]php"
       - ".*/lib/Db/MagicMapper/WhereClauseRequest[.]php"
+      - ".*/lib/Db/MagicMapper/Plan/[^/]*"
       - ".*/lib/Db/ObjectReadState/[^/]*"
       - ".*/lib/Db/ObjectRelation/[^/]*"
       - ".*/lib/Db/Organisation/[^/]*"
