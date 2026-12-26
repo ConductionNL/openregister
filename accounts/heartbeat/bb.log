@@ -495,3 +495,4 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 - 2026-12-26T20:58:20Z bb-2 run-end 33m reason:other: remaining stories claimed by other workers or waiting on decisions/library work stories:ConductionNL/stackiq#3027,ConductionNL/openregister#17195
 - 2026-12-26T20:59:57Z bb-1 end ConductionNL/buildiq#2605 three coverage slice PRs (#2653, #2654, #2655)
 - 2026-12-26T20:59:57Z bb-1 run-end 16m reason:other: context budget, slices opened and claim released stories:ConductionNL/buildiq#2605
+- 2026-12-26T21:02:43Z bb-1 run-end 18m reason:other: five slice PRs opened (#2653-#2657), claim released, 45 minutes not reached stories:ConductionNL/buildiq#2605
