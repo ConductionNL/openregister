@@ -22,7 +22,9 @@ use OCA\OpenRegister\Search\Controller\Support\AggregationControllerServices;
 use OCA\OpenRegister\Search\Service\Aggregation\TimeseriesRequestValidator;
 use OCA\OpenRegister\Search\Service\Reporting\ReportDateDifference;
 use OCA\OpenRegister\Search\Service\Reporting\ReportDistribution;
+use OCA\OpenRegister\Search\Service\Reporting\ReportFieldProduct;
 use OCA\OpenRegister\Search\Service\Reporting\ReportMetricExpression;
+use OCA\OpenRegister\Search\Service\Reporting\ReportObjectMetrics;
 use OCA\OpenRegister\Search\Service\Reporting\ReportPeriod;
 use OCA\OpenRegister\Search\Service\Reporting\ReportSectionQuery;
 use OCA\OpenRegister\Search\Service\Reporting\ReportSectionSource;
@@ -57,7 +59,7 @@ final class ReportDistributionTest extends TestCase {
 
 		return new ReportSectionQuery(
 			new AggregationControllerServices($this->createMock(AggregationRunnerInterface::class), $this->createMock(TimeseriesRequestValidator::class)),
-			$dates
+			new ReportObjectMetrics($dates, $this->createMock(ReportFieldProduct::class))
 		);
 	}//end sectionQuery()
 

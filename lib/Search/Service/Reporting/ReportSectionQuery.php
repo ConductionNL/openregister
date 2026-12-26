@@ -36,14 +36,21 @@ use InvalidArgumentException;
  */
 class ReportSectionQuery {
 	/**
+	 * The calculated-metric calls answered per object rather than by the aggregation runner.
+	 *
+	 * @var array<int, string>
+	 */
+	private const OBJECT_METRICS = [ReportMetricExpression::DATEDIFF, ReportMetricExpression::SUMPRODUCT, ReportMetricExpression::PERCENTILE];
+
+	/**
 	 * Constructor.
 	 *
 	 * @param AggregationControllerServices $services The aggregation runner (the caller's rights) and the series validator.
-	 * @param ReportDateDifference|null     $dates    Answers DATEDIFF in a calculated metric; without it DATEDIFF is refused.
+	 * @param ReportObjectMetrics|null      $objects  Answers DATEDIFF and SUMPRODUCT in a calculated metric; without it both are refused.
 	 */
 	public function __construct(
 		private readonly AggregationControllerServices $services,
-		private readonly ?ReportDateDifference $dates = null,
+		private readonly ?ReportObjectMetrics $objects = null,
 	) {
 	}//end __construct()
 
@@ -92,7 +99,7 @@ class ReportSectionQuery {
 	private function aggregateGroups(ReportSectionSource $source, array $section, array $filter): array {
 		$type = (string)($section['type'] ?? 'grouped');
 		if ($type === 'histogram') {
-			return $this->rowReader()->histogramFor(source: $source, read: ['filter' => $filter, 'value' => $section]);
+			return $this->rowReader()->histogram(source: $source, read: ['filter' => $filter, 'value' => $section]);
 		}
 
 		$metric = (string)($section['metric'] ?? AggregationQuery::METRIC_COUNT);
@@ -149,11 +156,10 @@ class ReportSectionQuery {
 		$expression = new ReportMetricExpression(expression: (string)($section['expression'] ?? ''));
 		return $expression->evaluate(
 			aggregate: function (string $metric, ?string $field, array $extra, array $dates, ?int $rank = null) use ($source, $filter, $sets): int|float|null {
-				$perObject = ['filter' => $filter, 'value' => ['field' => $field, 'dates' => $dates], 'rank' => $rank];
-				return match ($metric) {
-					ReportMetricExpression::WITHIN, ReportMetricExpression::GROUPS => ($sets[(string)$field][$metric] ?? null),
-					ReportMetricExpression::DATEDIFF => $this->dateDifference(source: $source, filter: $filter, dates: $dates),
-					ReportMetricExpression::PERCENTILE => $this->rowReader()->percentileFor(source: $source, read: $perObject),
+				$call = ['metric' => $metric, 'filter' => $filter, 'args' => $dates, 'value' => ['field' => $field, 'dates' => $dates], 'rank' => $rank];
+				return match (true) {
+					in_array($metric, [ReportMetricExpression::WITHIN, ReportMetricExpression::GROUPS], true) => ($sets[(string)$field][$metric] ?? null),
+					in_array($metric, self::OBJECT_METRICS, true) => $this->objectMetric(source: $source, call: $call),
 					default => $this->scalar(
 						result: $this->run(source: $source, query: $this->query(metric: $metric, field: $field, filter: array_merge($filter, $extra), layout: null))
 					),
@@ -183,40 +189,39 @@ class ReportSectionQuery {
 	}//end metricBlock()
 
 	/**
-	 * The per-object reader for percentiles and histograms.
+	 * The per-object reader for histograms.
 	 *
-	 * @return ReportDateDifference
+	 * @return ReportObjectMetrics
 	 *
-	 * @throws InvalidArgumentException When no row reader is wired.
+	 * @throws InvalidArgumentException When no per-object reader is wired.
 	 */
-	private function rowReader(): ReportDateDifference {
-		if ($this->dates === null) {
+	private function rowReader(): ReportObjectMetrics {
+		if ($this->objects === null) {
 			throw new InvalidArgumentException('Per-object values are not available here');
 		}
 
-		return $this->dates;
+		return $this->objects;
 	}//end rowReader()
 
 	/**
-	 * The DATEDIFF of a calculated metric, with the caller's rights.
+	 * The DATEDIFF or SUMPRODUCT of a calculated metric, with the caller's rights.
 	 *
-	 * @param ReportSectionSource                                 $source Where the section counts.
-	 * @param array<string, mixed>                                $filter The source filter, narrowed to the period.
-	 * @param array{later: string, earlier: string, unit: string} $dates  The two fields and the unit.
+	 * @param ReportSectionSource  $source Where the section counts.
+	 * @param array<string, mixed> $call   `{metric, filter, args}`: the call, the source filter narrowed to the period, and its arguments.
 	 *
 	 * @return float|null
 	 *
-	 * @throws \InvalidArgumentException When no date reader is wired.
+	 * @throws \InvalidArgumentException When no per-object reader is wired.
 	 *
 	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-custom-calculated-metrics
 	 */
-	private function dateDifference(ReportSectionSource $source, array $filter, array $dates): ?float {
-		if ($this->dates === null) {
-			throw new InvalidArgumentException('DATEDIFF is not available here');
+	private function objectMetric(ReportSectionSource $source, array $call): ?float {
+		if ($this->objects === null) {
+			throw new InvalidArgumentException(strtoupper($call['metric']).' is not available here');
 		}
 
-		return $this->dates->average(source: $source, filter: $filter, dates: $dates);
-	}//end dateDifference()
+		return $this->objects->answer(source: $source, call: $call);
+	}//end objectMetric()
 
 	/**
 	 * A series section: one labelled bucket per interval of the period, none missing.
