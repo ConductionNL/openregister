@@ -441,3 +441,9 @@ pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present
 2026-12-26T16:39:07Z jc-3 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
 2026-12-26T16:49:12Z jc-8 end ConductionNL/stackiq#3027 settings-service scenarios finished in #3123 (6 new tests, overlap with #3109 removed), org-archimate-export slice #3125; reviews: 6 approved, 1 changes
 - 2026-12-26T16:49:12Z jc-8 run-end 37m reason:other: ladder worked through, review queue drained to claimed-by-others stories:ConductionNL/stackiq#3027
+2026-12-26T16:53:37Z jc-1 end ConductionNL/integriq#5300 PR #5356 ready for review (Tempo ids on contracts)
+2026-12-26T16:53:37Z jc-1 end ConductionNL/portaliq#5324 PR #5398 pins facts scenarios, story stays open (page placement left)
+2026-12-26T16:53:37Z jc-1 end ConductionNL/portaliq#5289 PR #5404 ready for review (figure link)
+- 2026-12-26T16:53:37Z jc-1 run-end 28m reason:context-full stories:ConductionNL/integriq#5300,ConductionNL/portaliq#5324,ConductionNL/portaliq#5289
+- 2026-12-26T16:56:26Z jc-5 start
+pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL

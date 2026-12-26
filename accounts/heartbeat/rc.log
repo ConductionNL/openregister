@@ -394,3 +394,6 @@ pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=prese
 2026-12-26T16:41:19Z rc-3 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
 - 2026-12-26T16:49:44Z rc-4 start
 pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
+2026-12-26T16:48:56Z rc-6 end ConductionNL/filinq#3191,filinq#3188,learniq#3654,portaliq#5391,pipelinq#5727 nine coverage and spec PRs opened (filinq #3194 #3195, learniq #3656 #3657, portaliq #5394 #5396, pipelinq #5732-#5737); pipelinq#5614 put right (blocked, unassigned)
+- 2026-12-26T16:48:56Z rc-6 run-end 42m reason:other: ladder reached step 6, review queue empty, coverage slices worked stories:ConductionNL/filinq#3191,ConductionNL/filinq#3188,ConductionNL/learniq#3654,ConductionNL/portaliq#5391,ConductionNL/pipelinq#5727
+2026-12-26T16:56:09Z rc-5 start pat-check rc5 as=Rubenclaude-conduction expected=none pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=MISMATCH
