@@ -513,3 +513,6 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 2026-12-26T21:18:18Z bb-6 start
 pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
 2026-12-26T21:24:48Z bb-7 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
+2026-12-26T21:32:13Z bb-8 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
+2026-12-26T21:37:30Z bb-6 end ConductionNL/buildiq#2605 3 coverage slices (PRs #2660 #2661 #2662); portaliq#5251 branch updated; humaniq#1742 needs-ruben (UPA/APG schemas); portaliq#5097 moved to in-review
+- 2026-12-26T21:37:30Z bb-6 run-end 24m reason:other: context spent after 3 coverage slices and 2 story fixes; review queue held only same-account PRs stories:ConductionNL/buildiq#2605,ConductionNL/humaniq#1742,ConductionNL/portaliq#5097
