@@ -461,3 +461,5 @@ pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present
 2026-12-26T20:59:48Z jc-4 end ConductionNL/stackiq#3027 two coverage slices (PRs 3159, 3160); portaliq#5269 checked, render still open
 - 2026-12-26T20:59:48Z jc-4 run-end 37m reason:other: render stack not seeded for portaliq#5269; review queue empty; two coverage slices opened stories:ConductionNL/stackiq#3027,ConductionNL/portaliq#5269
 - 2026-12-26T22:46:40Z jc-4 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
+- 2026-12-26T23:28:01Z jc-4 end reviews: approved keepiq#2521,#2524,#2526; hermiq#2681,#2689,#2690,#2691,#2683; pipelinq#5812,#5822,#5827,#5829,#5836,#5837,#5838,#5839,#5840; planninq#1792,#1795,#1797,#1798,#1799,#1800; humaniq#1809,#1814; buildiq#2653,#2654,#2656,#2657,#2659,#2661,#2662,#2666; decidiq#3290,#3291,#3292,#3293,#3294,#3297,#3304,#3305
+- 2026-12-26T23:28:01Z jc-4 run-end 42m reason:other: review queue worked for the whole run (41 PRs approved, no build story taken; ladder step 2 never emptied) stories:none
