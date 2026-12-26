@@ -45,6 +45,8 @@ final class EmailLinkActions {
 	 *
 	 * @param IRequest                 $request  The current request.
 	 * @param EmailsControllerServices $services The service bundles of the emails API.
+	 *
+	 * @spec openspec/specs/generic-integrations/spec.md#requirement-tier-2-integration-leaf-link-controller-contract
 	 */
 	public function __construct(
 		private readonly IRequest $request,
@@ -58,6 +60,8 @@ final class EmailLinkActions {
 	 * @param ObjectRef $ref The register, schema and object id.
 	 *
 	 * @return JSONResponse JSON response with email links
+	 *
+	 * @spec openspec/specs/generic-integrations/spec.md#requirement-tier-2-integration-leaf-link-controller-contract
 	 */
 	public function list(ObjectRef $ref): JSONResponse {
 		try {
@@ -80,6 +84,8 @@ final class EmailLinkActions {
 	 * @param \OCA\OpenRegister\Db\ObjectEntity $object The object.
 	 *
 	 * @return array The email links.
+	 *
+	 * @spec openspec/specs/generic-integrations/spec.md#requirement-tier-2-integration-leaf-link-controller-contract
 	 */
 	private function linksOf(\OCA\OpenRegister\Db\ObjectEntity $object): array {
 		$params = $this->request->getParams();
@@ -105,6 +111,8 @@ final class EmailLinkActions {
 	 * @param ObjectRef $ref The register, schema and object id.
 	 *
 	 * @return \OCA\OpenRegister\Db\ObjectEntity|JSONResponse The object, or the 404/403 refusal.
+	 *
+	 * @spec openspec/specs/generic-integrations/spec.md#requirement-tier-2-integration-leaf-link-controller-contract
 	 */
 	private function writableObject(ObjectRef $ref): \OCA\OpenRegister\Db\ObjectEntity|JSONResponse {
 		$object = $this->validateObject(ref: $ref);
@@ -128,6 +136,8 @@ final class EmailLinkActions {
 	 * @param \Closure  $action The action on the writable object; answers the response.
 	 *
 	 * @return JSONResponse
+	 *
+	 * @spec openspec/specs/generic-integrations/spec.md#requirement-tier-2-integration-leaf-link-controller-contract
 	 */
 	private function onWritable(ObjectRef $ref, \Closure $action): JSONResponse {
 		$object = $this->writableObject(ref: $ref);
@@ -144,6 +154,8 @@ final class EmailLinkActions {
 	 * @param ObjectRef $ref The register, schema and object id.
 	 *
 	 * @return JSONResponse JSON response with the created email link
+	 *
+	 * @spec openspec/specs/generic-integrations/spec.md#requirement-tier-2-integration-leaf-link-controller-contract
 	 */
 	public function link(ObjectRef $ref): JSONResponse {
 		try {
@@ -166,6 +178,8 @@ final class EmailLinkActions {
 	 * @return JSONResponse The created link (201), or 400 when the request names no email.
 	 *
 	 * @throws Exception When the account is not the caller's or the link cannot be made.
+	 *
+	 * @spec openspec/specs/generic-integrations/spec.md#requirement-tier-2-integration-leaf-link-controller-contract
 	 */
 	private function linkRequested(\OCA\OpenRegister\Db\ObjectEntity $object): JSONResponse {
 		$data = $this->request->getParams();
@@ -197,6 +211,8 @@ final class EmailLinkActions {
 	 * @param Exception $exception The failure.
 	 *
 	 * @return JSONResponse The error response.
+	 *
+	 * @spec openspec/specs/generic-integrations/spec.md#requirement-tier-2-integration-leaf-link-controller-contract
 	 */
 	private function linkFailure(Exception $exception): JSONResponse {
 		$code = $exception->getCode();
@@ -218,6 +234,8 @@ final class EmailLinkActions {
 	 * @param string    $emailId The email link ID
 	 *
 	 * @return JSONResponse JSON response confirming deletion
+	 *
+	 * @spec openspec/specs/generic-integrations/spec.md#requirement-tier-2-integration-leaf-link-controller-contract
 	 */
 	public function unlink(ObjectRef $ref, string $emailId): JSONResponse {
 		try {
@@ -245,6 +263,8 @@ final class EmailLinkActions {
 	 * @return JSONResponse The confirmation, or 404 when the object has no uuid.
 	 *
 	 * @throws Exception When the link is not this object's.
+	 *
+	 * @spec openspec/specs/generic-integrations/spec.md#requirement-tier-2-integration-leaf-link-controller-contract
 	 */
 	private function unlinkOn(\OCA\OpenRegister\Db\ObjectEntity $object, string $emailId): JSONResponse {
 		$objectUuid = $object->getUuid();
@@ -268,6 +288,8 @@ final class EmailLinkActions {
 	 *                               than caught: every call site already wraps this helper and translates it to a 404.
 	 *                               Swallowing it here would collapse "no such object" into the same null this method
 	 *                               returns for other reasons, which the caller could no longer tell apart.
+	 *
+	 * @spec openspec/specs/generic-integrations/spec.md#requirement-tier-2-integration-leaf-link-controller-contract
 	 */
 	private function validateObject(ObjectRef $ref): ?\OCA\OpenRegister\Db\ObjectEntity {
 		$this->services->objectAccess->objectService->setRegister($ref->register);
@@ -283,6 +305,8 @@ final class EmailLinkActions {
 	 * @param ObjectEntity $object The object.
 	 *
 	 * @return bool True when they do; false too when the schema cannot be read.
+	 *
+	 * @spec openspec/specs/generic-integrations/spec.md#requirement-tier-2-integration-leaf-link-controller-contract
 	 */
 	private function mayUpdate(ObjectEntity $object): bool {
 		$schema = $this->services->objectAccess->objectService->getCurrentSchemaEntity();
