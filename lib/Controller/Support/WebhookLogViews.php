@@ -91,6 +91,8 @@ final class WebhookLogViews {
 	 * @return array<string, mixed> The statistics.
 	 *
 	 * @throws DoesNotExistException When the webhook does not exist.
+	 *
+	 * @spec openspec/specs/webhook-payload-mapping/spec.md#requirement-webhook-health-monitoring-must-track-delivery-statistics
 	 */
 	public function statsOf(int $id): array {
 		// Validate webhook exists by attempting to find it.
@@ -102,19 +104,18 @@ final class WebhookLogViews {
 	}//end statsOf()
 
 	/**
-	 * How many failed deliveries wait for a retry; an owner counts only their own webhook's.
+	 * How many failed deliveries of this one webhook wait for a retry, whoever asks.
 	 *
 	 * @param int $id The webhook id.
 	 *
 	 * @return int The count.
+	 *
+	 * @spec openspec/specs/webhook-payload-mapping/spec.md#requirement-webhook-health-monitoring-must-track-delivery-statistics
 	 */
 	private function pendingRetries(int $id): int {
 		$pendingLogs = $this->webhookLogMapper->findFailedForRetry(new DateTime());
-		if ($this->access->isCurrentUserAdmin() === false) {
-			$pendingLogs = array_filter($pendingLogs, fn ($log) => $log->getWebhook() === $id);
-		}
 
-		return count($pendingLogs);
+		return count(array_filter($pendingLogs, fn ($log) => $log->getWebhook() === $id));
 	}//end pendingRetries()
 
 	/**
