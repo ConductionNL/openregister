@@ -208,3 +208,7 @@ pat-check ag-6 as=algorithm-conduction expected=none pat=absent source=default t
 2026-12-26T06:11:13Z ag-8 start
 pat-check ag-8 as=algorithm-conduction expected=none pat=absent source=default type=? graphql=blocked write=WRITE expires=2026-12-26 verdict=MISMATCH
 2026-12-26T06:29:30Z ag-2 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=absent source=default type=? graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-PAT
+2026-12-26T06:36:42Z ag-3 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
+2026-12-26T06:37:21Z ag-8 end ConductionNL/shillinq#4318 FIXED review (BcfClaim threshold never enforced), ConductionNL/.github#1207 four pin PRs brought up to main, ConductionNL/openregister#16954 PR #17359 fourteen units under the bound
+- 2026-12-26T06:37:21Z ag-8 run-end 26m reason:story-done-next-taken stories:ConductionNL/shillinq#4318,ConductionNL/.github#1207,ConductionNL/openregister#16954
+- 2026-12-26T06:39:11Z ag-3 run-end 12m reason:all ready stories already built and waiting on review or merge, or need a release or a decision stories:none

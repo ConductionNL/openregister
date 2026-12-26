@@ -250,4 +250,15 @@ pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present
 2026-12-26T06:13:40Z jc-8 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
 2026-12-26T06:15:45Z jc-5 end ConductionNL/pipelinq#5682 17 of 20 classes through the resolver, PR #5696 ready; three deferred until #5685 and #5688 merge
 - 2026-12-26T06:15:45Z jc-5 run-end 50m reason:other: time used, story continues stories:ConductionNL/pipelinq#5682
+<<<<<<< HEAD
 2026-12-26T06:31:48Z jc-2 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
+=======
+2026-12-26T06:38:49Z jc-3 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
+2026-12-26T06:45:37Z jc-4 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
+2026-12-26T06:47:07Z jc-8 end ConductionNL/portaliq#5287 PR #5288: an empty key figure keeps its label on a state-first overview
+2026-12-26T06:47:07Z jc-8 end ConductionNL/portaliq#5128 task 5.3 done (board comparison); new stories #5287 and #5289; closes after #5281 merges and 5.3 is ticked in tasks.md
+2026-12-26T06:47:07Z jc-8 end ConductionNL/humaniq#1749 PR #1793 eight units under the floor into feature/refactoring; reviews: openregister#17352 approve then changes (superseded), openregister#17355 approve, openregister#17339 approve, portaliq#5146 changes (already on main), shillinq#4331 fixed, openregister#17324 fixed (conflict)
+- 2026-12-26T06:47:07Z jc-8 run-end 34m reason:other: review queue empty and stories in hand done; context long stories:ConductionNL/portaliq#5287,ConductionNL/portaliq#5128,ConductionNL/portaliq#5289,ConductionNL/humaniq#1749
+>>>>>>> 2d14b0c0330e181bdc0e34d0c8394e3d33d4bec5
+2026-12-26T06:57:05Z jc-2 end ConductionNL/planninq#1742 PR #1772 readersOf split
+- 2026-12-26T06:57:05Z jc-2 run-end 31m reason:other: sandbox git/composer very slow, review queue empty, #5198 promotion waiting on CI stories:ConductionNL/planninq#1742

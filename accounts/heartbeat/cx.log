@@ -230,3 +230,10 @@
 2026-12-26T06:25:03Z cx-2 end ConductionNL/openregister#17173 logReads built on draft #17297 (head 68fa8884), all tasks done; full suite and ready-PR left for the next run
 - 2026-12-26T06:25:03Z cx-2 run-end 55m reason:other: time used; #17297 left as draft with progress note stories:ConductionNL/openregister#16968,ConductionNL/openregister#17173
 2026-12-26T06:26:05Z cx-1 start pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
+2026-12-26T06:43:25Z cx-7 end ConductionNL/openregister#17357 port + Core adapter + SourceMapper switch on draft #17361 (3 source tests left); FIXED #17053 (conflict + nightly-check 422) and #17266 (@spec); cleared #17307 conflict
+- 2026-12-26T06:43:25Z cx-7 run-end 34m reason:other: time used; reviews done, one story in progress stories:ConductionNL/openregister#17357,ConductionNL/openregister#17053,ConductionNL/openregister#17266,ConductionNL/openregister#17307,ConductionNL/openregister#17301
+- 2026-12-26T06:33:18Z cx-2 start pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
+2026-12-26T06:24:33Z cx-4 end ConductionNL/openregister#16969 Y67 slice 1 and Y85 in PR #17355 into feature/refactoring, ready for review (5 edges removed, none added); Y81 needs no PR because Y80 (#17325/#17327) covers it; review queue empty
+- 2026-12-26T06:24:33Z cx-4 run-end 38m reason:other: time nearly used after the PR, rest of Y67 left with claim kept stories:ConductionNL/openregister#16969
+2026-12-26T06:40:01Z cx-3 start pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
+2026-12-26T06:47:19Z cx-4 start pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
