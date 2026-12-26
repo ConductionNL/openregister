@@ -18,7 +18,7 @@ The history comes from each object's audit trail. Every change of the field from
 
 - `groupBy` is `status` (the status that was left, the same as `from`), `from`, `to`, or `transition` (`from → to` as one key). A `total` section gives one row over all transitions.
 - `metric` is `count` (the default), or `avg`, `sum`, `min` or `max` of the time spent, in `durationUnit`: `seconds`, `minutes`, `hours`, `days` (the default) or `weeks`.
-- The value an object is created with starts the clock and is not a transition. A change brought in by a historic import counts at the moment it happened (`occurredAt`), not when it was imported. The status an object is in now has not ended, so it adds no time.
+- The value an object is created with starts the clock and is not a transition. The status an object is in now has not ended, so it adds no time.
 - The period and the filters narrow the objects as for any section, on the section's date field. The field must be readable by the person rendering the report, and only objects they can read are counted.
 
 A status history section of type `series` or `metric`, with another `groupBy`, with a `columnBy`, or with an unknown metric or unit is refused before anything is read.

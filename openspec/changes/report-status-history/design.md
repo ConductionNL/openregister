@@ -7,10 +7,10 @@
 ## Reading
 
 1. `ReportRowReader::pair()` and `rows()` read the section's objects page by page with the caller's rights; `rows()` checks the status field is readable.
-2. For each object, `AuditTrailPagesInterface::historyOf()` gives its audit entries. They are sorted by `created`, then `id`, so the order does not depend on the mapper's.
+2. For each object, `findChangesForObject()` (the `ObjectChangesReaderInterface` role of `AuditReaderInterface`) gives its changes, oldest first, purged rows left out. They are sorted again by moment, so the order does not depend on the reader's.
 3. `changesOf()` keeps the entries whose `changed` has the field with a scalar `new` value. `transitions()` turns consecutive changes into transitions, skipping a change to the same value.
 
-The Kernel port `AuditTrailPagesInterface` is bound in `DbRegistrar` to the same `AuditTrailRecorder` as `AuditRecorderInterface`, so the Search component reaches the audit trail through a Kernel contract.
+Search reaches the audit trail through `AuditReaderInterface`, the Kernel contract it already uses for the dashboards, so no file is newly exposed to another area.
 
 ## Why the current status adds no duration
 

@@ -23,7 +23,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Search\Service\Reporting;
 
 use InvalidArgumentException;
-use OCA\OpenRegister\Kernel\Contracts\Core\AuditTrailPagesInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\Audit\AuditReaderInterface;
 
 /**
  * Turns the audit trail of one field into transitions with the time spent before each.
@@ -58,11 +58,11 @@ class ReportStatusHistory {
 	 * Constructor.
 	 *
 	 * @param ReportRowReader          $reader Reads the section's objects with the caller's rights.
-	 * @param AuditTrailPagesInterface $trail  Reads one object's audit history.
+	 * @param AuditReaderInterface $trail  Reads one object's change history (purged rows left out).
 	 */
 	public function __construct(
 		private readonly ReportRowReader $reader,
-		private readonly AuditTrailPagesInterface $trail,
+		private readonly AuditReaderInterface $trail,
 	) {
 	}//end __construct()
 
@@ -124,7 +124,7 @@ class ReportStatusHistory {
 			return [];
 		}
 
-		return self::transitions(changes: self::changesOf(entries: $this->trail->historyOf(objectUuid: $uuid), field: $field));
+		return self::transitions(changes: self::changesOf(entries: $this->trail->findChangesForObject(objectUuid: $uuid), field: $field));
 	}//end transitionsOf()
 
 	/**

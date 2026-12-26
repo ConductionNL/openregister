@@ -19,7 +19,7 @@ use OCA\OpenRegister\Db\RegisterMapperInterface;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapperInterface;
 use OCA\OpenRegister\Exception\NotAuthorizedException;
-use OCA\OpenRegister\Kernel\Contracts\Core\AuditTrailPagesInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\Audit\AuditReaderInterface;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use OCA\OpenRegister\Search\Service\Reporting\ReportReadGuard;
 use OCA\OpenRegister\Search\Service\Reporting\ReportRowReader;
@@ -101,8 +101,8 @@ final class ReportStatusHistoryTest extends TestCase {
 	}
 
 	private function service(): ReportStatusHistory {
-		$trail = $this->createMock(AuditTrailPagesInterface::class);
-		$trail->method('historyOf')->willReturnCallback(fn (string $uuid): array => ($this->trails[$uuid] ?? []));
+		$trail = $this->createMock(AuditReaderInterface::class);
+		$trail->method('findChangesForObject')->willReturnCallback(fn (string $uuid): array => ($this->trails[$uuid] ?? []));
 
 		$this->objects->method('searchObjectsPaginated')->willReturn([
 			'total' => 3,
