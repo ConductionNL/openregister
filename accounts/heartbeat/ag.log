@@ -93,3 +93,9 @@ pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present s
 2026-12-26T17:49:40Z ag-8 end ConductionNL/portaliq#5326 PR #5413 (head eadc5258): greeting clause silentWhenEmpty, an environment without checks no longer reads everything works; register 0.262.0 portal 0.145.0; claim kept for the four Playwright scenarios
 2026-12-26T17:49:40Z ag-8 end ConductionNL/integriq#5351 slices PR #5359 (WebhookDeletes, WebhookRefresh) and PR #5360 (SourcePaginatePages) into feature/test-coverage; claim released with progress comment
 - 2026-12-26T17:49:40Z ag-8 run-end 36m reason:other: time budget nearly used; review queue held only PRs claimed by others and one too large for the time left (openregister#17653, unclaimed) stories:ConductionNL/portaliq#5326,ConductionNL/integriq#5351,ConductionNL/openregister#17055
+2026-12-26T17:52:22Z ag-5 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
+- 2026-12-26T17:55:54Z ag-6 start
+pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
+2026-12-26T17:58:21Z ag-1 end ConductionNL/portaliq#5264 PR #5410 (download/share column, card option); claim kept
+2026-12-26T17:58:21Z ag-1 end ConductionNL/filinq#3189 PR #3204 (OcrScanPositions, OcrPage, OfficeBlockItems tests); claim released
+- 2026-12-26T17:58:21Z ag-1 run-end 38m reason:other: stopped early after a slow composer install and a clobbered test file cost time; two slices open stories:ConductionNL/portaliq#5264,ConductionNL/filinq#3189
