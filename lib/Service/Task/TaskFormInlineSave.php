@@ -24,20 +24,12 @@ namespace OCA\OpenRegister\Service\Task;
 
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Task;
-use OCA\OpenRegister\Exception\CustomValidationException;
-use OCA\OpenRegister\Exception\HookStoppedException;
-use OCA\OpenRegister\Exception\NotAuthorizedException;
-use OCA\OpenRegister\Exception\TaskAccessDeniedException;
 use OCA\OpenRegister\Exception\TaskSubjectWriteRefusedException;
-use OCA\OpenRegister\Exception\ValidationException;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use OCA\OpenRegister\Service\Flow\FlowRunContext;
 use OCA\OpenRegister\Service\WriteCause;
 use OCP\IUserSession;
 use OCA\OpenRegister\Service\Flow\FlowRunFrame;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
-use OCA\OpenRegister\Kernel\Contracts\Value\SaveActor;
 
 /**
  * Writes a task form's accepted values onto its subject object, as the run that raised the task.
@@ -92,7 +84,7 @@ final class TaskFormInlineSave {
 		$this->runContext?->push(frame: new FlowRunFrame(runUuid: self::actingRun(task: $task), nodeId: 'task-form', sequence: 0));
 
 		try {
-			$this->writeMerged(object: $object, accepted: $accepted);
+			(new InlineSubjectWrite(objects: $this->objects, userSession: $this->userSession))->write(object: $object, accepted: $accepted);
 		} finally {
 			// In a `finally`, so a refused write does not leave the request
 			// pretending to be a run for everything that follows it.
@@ -135,32 +127,4 @@ final class TaskFormInlineSave {
 
 		return $runUuid;
 	}//end actingRun()
-
-	/**
-	 * Save the object with the accepted values merged in, translating refusals.
-	 *
-	 * @param ObjectEntity $object The subject object.
-	 * @param array<string, mixed> $accepted The values the allowlist accepted.
-	 *
-	 * @return void
-	 *
-	 * @throws TaskAccessDeniedException When the caller may not write the object.
-	 * @throws TaskSubjectWriteRefusedException When the schema refuses.
-	 */
-	private function writeMerged(ObjectEntity $object, array $accepted): void {
-		try {
-			$this->objects->saveObject(
-				object: array_merge($object->getObject(), $accepted),
-				options: new ObjectSaveOptions(
-					target: new ObjectFindTarget(register: $object->getRegister(), schema: $object->getSchema()),
-					uuid: $object->getUuid(),
-					actor: new SaveActor(currentUser: $this->userSession->getUser())
-				)
-			);
-		} catch (NotAuthorizedException $denied) {
-			throw new TaskAccessDeniedException(message: $denied->getMessage());
-		} catch (HookStoppedException | ValidationException | CustomValidationException $refused) {
-			throw new TaskSubjectWriteRefusedException(message: $refused->getMessage(), previous: $refused);
-		}
-	}//end writeMerged()
 }//end class
