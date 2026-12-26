@@ -6674,3 +6674,5 @@ Controller/Support/ScopeCatalogue.php,,Controller,,,,,Core
 Search/Service/Reporting/JsonReportWriter.php,,Search,,,,,Search
 Search/Service/Reporting/ReportTemplateAudience.php,,Search,,,,,Search
 Service/PropertyRbacWriteOnlyMethods.php,,Service,,,,,Core
+Search/Service/Reporting/ReportJsonCache.php,,Search,,,,,Search
+Search/Service/Reporting/ReportJsonSection.php,,Search,,,,,Search

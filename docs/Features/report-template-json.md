@@ -17,32 +17,43 @@ The answer is the document itself (not a download):
   "organisation": "Example municipality",
   "generated": "2026-12-25T10:00:00+00:00",
   "sections": [
-    { "title": "Total", "period": "2026", "type": "total", "groups": [{ "key": "Total", "value": 5 }] },
+    { "key": "total", "title": "Total", "period": "2026", "type": "total", "groups": [{ "key": "Total", "value": 5 }] },
     {
+      "key": "channels",
       "title": "Per channel",
       "period": "2026",
       "type": "grouped",
       "groups": [{ "key": "mail", "value": 4 }],
       "table": { "columns": ["channel", "Cases", "Average duration"], "rows": [["mail", 4, 2.5]] }
     },
-    { "title": "Share", "period": "2026", "type": "metric", "groups": [{ "key": "Share", "value": 0.4 }], "metric": { "value": 0.4, "decimals": 1, "unit": "%", "level": "ok", "thresholds": [] } }
+    { "key": "share", "title": "Share", "period": "2026", "type": "metric", "groups": [{ "key": "Share", "value": 0.4 }], "metric": { "value": 0.4, "decimals": 1, "unit": "%", "level": "ok", "thresholds": [] } }
   ]
 }
 ```
 
-`version` rises only when a key is removed or changes meaning. A section that compares with the previous year appears twice, once per period. `table` is present for pivots and several metrics, and `metric` for a calculated metric.
+`version` rises only when a key is removed or changes meaning. A section that compares with the previous year appears twice, once per period. `key` is the section's key in the template (empty when it has none). `table` is present for pivots and several metrics, and `metric` for a calculated metric.
 
 ## A widget reads a section
 
-A widget's `endpointSource` can read a section, because the library already sends POST params as the body and shares equal requests for five minutes:
+A widget's `endpointSource` reads one section by its key. `section` picks it (a key, or a position counted from 0), and `from` and `to` take the dashboard's dates:
 
 ```json
 {
   "url": "/apps/openregister/api/reports/generate",
   "method": "POST",
-  "params": { "templateId": "<template>", "year": "@workspace.year", "format": "json" },
-  "responsePath": "sections.0.groups"
+  "params": {
+    "templateId": "<template>",
+    "format": "json",
+    "section": "channels",
+    "from": "@workspace.dateFrom",
+    "to": "@workspace.dateTo"
+  },
+  "responsePath": "groups"
 }
 ```
 
-The render counts with the viewer's rights.
+The answer is that section alone; a key the report does not have is a 404. The render counts with the viewer's rights.
+
+## The report cache
+
+A json render is kept for 60 seconds per reader, template content and period, so a busy dashboard does not count the report again on every load. The `X-OR-Cache` response header says `hit` or `miss`. Another reader, another period, other parameter values or an edited template always count again.
