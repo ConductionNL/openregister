@@ -3878,6 +3878,8 @@ deptrac:
         - type: directory
           value: 'lib/Service/SchemaImport/Provider/[^/]*$'
         - type: directory
+          value: 'lib/Service/SchemaImport/Rdf/[^/]*$'
+        - type: directory
           value: 'lib/Service/SchemaImport/Ref/[^/]*$'
         - type: directory
           value: 'lib/Service/Schemas/CodedChoiceDeclaration[.]php$'
@@ -4155,6 +4157,12 @@ deptrac:
           value: 'lib/BackgroundJob/Support/AutoTransitionServices[.]php$'
         - type: directory
           value: 'lib/BackgroundJob/Support/BulkJobServices[.]php$'
+        - type: directory
+          value: 'lib/BackgroundJob/Support/CrashedSliceRecovery[.]php$'
+        - type: directory
+          value: 'lib/BackgroundJob/Support/CrashedSliceResume[.]php$'
+        - type: directory
+          value: 'lib/BackgroundJob/Support/FlowClaimReaper[.]php$'
         - type: directory
           value: 'lib/BackgroundJob/Support/FlowReapRun[.]php$'
         - type: directory
