@@ -503,6 +503,8 @@ pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=prese
 2026-12-26T20:35:07Z rc-2 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
 - 2026-12-26T20:39:12Z rc-2 end ConductionNL/shillinq#4223 slice PR #4430 (Q3 alert test), released
 - 2026-12-26T20:39:12Z rc-2 run-end 28m reason:context-full stories:ConductionNL/shillinq#4223
+2026-12-26T20:51:59Z rc-8 end ConductionNL/thematiq#3757 PR #3839 links 38 scenarios (frankendesk-token-set, workplace-layout), two new tests; humaniq#1802 closed (final list); integriq#5179 noted as cloud-proof only
+- 2026-12-26T20:51:59Z rc-8 run-end 37m reason:other: closed humaniq#1802, coverage slice PR thematiq#3839, too little time left for another item stories:ConductionNL/humaniq#1802,ConductionNL/thematiq#3757,ConductionNL/integriq#5179
 2026-12-26T20:50:35Z rc-4 start
 - pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
 - 2026-12-26T20:55:20Z rc-4 end ConductionNL/shillinq#4321 resolved lock conflict on #4405 (beta.14), pushed, awaiting review
