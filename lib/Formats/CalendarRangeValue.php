@@ -91,7 +91,7 @@ final class CalendarRangeValue {
 	 * @return string|null Null when the member is present and in the format.
 	 */
 	private function memberProblem(array $value, string $member, string $format): ?string {
-		if (array_key_exists($member, $value) === false || $value[$member] === null || $value[$member] === '') {
+		if ($this->isMissing(value: $value, member: $member) === true) {
 			return "Property '{name}': calendar-range is missing '{$member}'";
 		}
 
@@ -105,6 +105,18 @@ final class CalendarRangeValue {
 
 		return null;
 	}//end memberProblem()
+
+	/**
+	 * Whether a member is absent, null or an empty string.
+	 *
+	 * @param array<string, mixed> $value  The range value.
+	 * @param string               $member `start` or `end`.
+	 *
+	 * @return bool
+	 */
+	private function isMissing(array $value, string $member): bool {
+		return array_key_exists($member, $value) === false || $value[$member] === null || $value[$member] === '';
+	}//end isMissing()
 
 	/**
 	 * Whether a value is a real calendar date written as `YYYY-MM-DD`.
