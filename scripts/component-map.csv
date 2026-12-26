@@ -6339,6 +6339,7 @@ Controller/Support/LinkedSourceActions.php,,Controller,,,,,Kernel
 Controller/Support/LinkedSourceResponses.php,,Controller,,,,,Kernel
 Service/Flow/FlowDraftPins.php,,Service,,,,,Processes
 Controller/FlowPinController.php,,Controller,,,,,Processes
+Controller/FlowRedeclareController.php,,Controller,,,,,Processes
 Kernel/Contracts/Core/RetainedAuditRowInterface.php,,Kernel,,,,,Core
 Db/ServiceAliases.php,,Db,,,,,Kernel
 Controller/Support/DraftTarget.php,,Controller,,,,,Core

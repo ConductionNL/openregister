@@ -27,13 +27,10 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Flow;
 
 use OCA\OpenRegister\Db\Flow;
 use OCA\OpenRegister\Db\FlowMapperInterface;
-use OCA\OpenRegister\Db\DelegationGrant;
-use OCA\OpenRegister\Service\Delegation\DelegationRequest;
-use OCA\OpenRegister\Service\Delegation\DelegationService;
 use OCA\OpenRegister\Service\Delegation\DelegationVerdict;
+use OCA\OpenRegister\Service\Flow\FlowDelegationCheck;
 use OCA\OpenRegister\Service\Flow\FlowRedeclaration;
 use PHPUnit\Framework\TestCase;
-use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 
 /**
@@ -51,22 +48,20 @@ class FlowRedeclarationTest extends TestCase {
 	 * @return FlowRedeclaration The service.
 	 */
 	private function service(array $grants, ?FlowMapperInterface $mapper = null, ?LoggerInterface $logger = null): FlowRedeclaration {
-		$delegation = $this->createMock(DelegationService::class);
-		$delegation->method('verdictFor')->willReturnCallback(
-			static function (DelegationRequest $request) use ($grants): DelegationVerdict {
-				if (($grants[$request->actingAs] ?? false) === true) {
-					return DelegationVerdict::granted(grant: new DelegationGrant());
+		$delegation = $this->createMock(FlowDelegationCheck::class);
+		$delegation->method('refusalFor')->willReturnCallback(
+			static function (string $caller, string $runAs) use ($grants): ?array {
+				if (($grants[$runAs] ?? false) === true) {
+					return null;
 				}
 
-				return DelegationVerdict::refused(reason: DelegationVerdict::REASON_NONE, detail: 'No grant exists.');
+				return ['reason' => DelegationVerdict::REASON_NONE, 'detail' => 'No grant exists.'];
 			}
 		);
-		$container = $this->createMock(ContainerInterface::class);
-		$container->method('get')->willReturn($delegation);
 
 		return new FlowRedeclaration(
 			mapper: ($mapper ?? $this->createMock(FlowMapperInterface::class)),
-			container: $container,
+			delegation: $delegation,
 			logger: ($logger ?? $this->createMock(LoggerInterface::class))
 		);
 	}

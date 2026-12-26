@@ -30,11 +30,7 @@ namespace OCA\OpenRegister\Service\Flow;
 use DateTime;
 use OCA\OpenRegister\Db\Flow;
 use OCA\OpenRegister\Db\FlowMapperInterface;
-use OCA\OpenRegister\Service\Delegation\DelegationRequest;
-use OCA\OpenRegister\Service\Delegation\DelegationService;
-use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
-use Throwable;
 
 /**
  * Re-points who asserts the delegation of a flow's triggers, without a new version.
@@ -51,22 +47,15 @@ class FlowRedeclaration {
 	public const REASON_NOTHING_TO_DECLARE = 'nothing-to-redeclare';
 
 	/**
-	 * Refusal reason: the delegation service could not be reached.
-	 *
-	 * @var string
-	 */
-	public const REASON_UNREADABLE = 'unreadable';
-
-	/**
 	 * Constructor.
 	 *
 	 * @param FlowMapperInterface $mapper    Stores the flow in place.
-	 * @param ContainerInterface  $container Resolves the delegation service lazily.
+	 * @param FlowDelegationCheck $delegation Says whether the caller may act as the account.
 	 * @param LoggerInterface     $logger    Records each redeclaration.
 	 */
 	public function __construct(
 		private readonly FlowMapperInterface $mapper,
-		private readonly ContainerInterface $container,
+		private readonly FlowDelegationCheck $delegation,
 		private readonly LoggerInterface $logger,
 	) {
 	}//end __construct()
@@ -157,8 +146,6 @@ class FlowRedeclaration {
 	/**
 	 * The refusal when the caller may not act as the account, null when they may.
 	 *
-	 * Fail closed: an unreachable delegation service refuses.
-	 *
 	 * @param string $caller The caller.
 	 * @param string $runAs  The account the trigger runs as.
 	 *
@@ -169,28 +156,12 @@ class FlowRedeclaration {
 			return null;
 		}
 
-		try {
-			$service = $this->container->get(DelegationService::class);
-			$verdict = $service->verdictFor(
-				request: new DelegationRequest(principal: $caller, actingAs: $runAs, scope: [], now: new DateTime())
-			);
-		} catch (Throwable $e) {
-			$this->logger->error(
-				message: '[FlowRedeclaration] Could not resolve the delegation; refusing: ' . $e->getMessage(),
-				context: ['file' => __FILE__, 'line' => __LINE__, 'caller' => $caller, 'runAs' => $runAs]
-			);
-
-			return $this->refused(
-				reason: self::REASON_UNREADABLE,
-				detail: 'The delegation store could not be reached, so the declaration was not taken over.'
-			);
-		}
-
-		if ($verdict->permitted === true) {
+		$refusal = $this->delegation->refusalFor(caller: $caller, runAs: $runAs);
+		if ($refusal === null) {
 			return null;
 		}
 
-		return $this->refused(reason: $verdict->reason, detail: $verdict->detail);
+		return $this->refused(reason: $refusal['reason'], detail: $refusal['detail']);
 	}//end refusalFor()
 
 	/**

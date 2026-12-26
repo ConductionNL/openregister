@@ -131,6 +131,45 @@ class FlowDelegationCheck {
 	}//end verify()
 
 	/**
+	 * Why a caller may not act as an account, or null when they may.
+	 *
+	 * The same question {@see FlowTriggerValidator} asks at save time, put to
+	 * the caller who wants to take a flow's declaration over. Fails closed: a
+	 * delegation store that cannot be reached is a refusal.
+	 *
+	 * @param string $caller The signed-in user.
+	 * @param string $runAs  The account the trigger runs as.
+	 *
+	 * @return array{reason: string, detail: string}|null The refusal, or null when permitted.
+	 *
+	 * @spec openspec/changes/flow-runas-redeclare/specs/delegation-grants/spec.md
+	 */
+	public function refusalFor(string $caller, string $runAs): ?array {
+		try {
+			$service = $this->container->get(DelegationService::class);
+			$verdict = $service->verdictFor(
+				request: new DelegationRequest(principal: $caller, actingAs: $runAs, scope: [], now: new DateTime())
+			);
+		} catch (Throwable $e) {
+			$this->logger->error(
+				message: '[FlowDelegationCheck] Could not resolve the delegation for a takeover; refusing: ' . $e->getMessage(),
+				context: ['file' => __FILE__, 'line' => __LINE__, 'caller' => $caller, 'runAs' => $runAs]
+			);
+
+			return [
+				'reason' => DelegationVerdict::REASON_UNREADABLE,
+				'detail' => 'The delegation store could not be reached, so the declaration was not taken over.',
+			];
+		}
+
+		if ($verdict->permitted === true) {
+			return null;
+		}
+
+		return ['reason' => $verdict->reason, 'detail' => $verdict->detail];
+	}//end refusalFor()
+
+	/**
 	 * Park instructions for a run whose consent request is unanswered.
 	 *
 	 * @param DelegatedRun      $run     The run.
