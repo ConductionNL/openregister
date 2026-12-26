@@ -55,3 +55,5 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 - 2026-12-26T00:13:42Z bb-5 end ConductionNL/openregister#16566 not reviewed in full (2000-line refactor), unclaimed; conflict resolution (union of generated name lists in sigrid.*.yaml, deptrac areas.yaml) tested locally only, not pushed
 - 2026-12-26T00:13:42Z bb-5 run-end 12m reason:other: review queue held only large PRs, no full review possible, PAT expires 2026-12-26 stories:none
 2026-12-26T00:17:35Z bb-6 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
+2026-12-26T00:20:43Z bb-6 end ConductionNL/openregister#17241 no build: story held by bb-4; portaliq#5194, humaniq#1784, .github#1199 already have PRs awaiting review/merge; humaniq#1779 and openregister#17199 wait on unmerged openregister#17166 and #17243; claims released
+- 2026-12-26T00:20:43Z bb-6 run-end 20m reason:other: queues empty, every ready story already has a PR waiting on review/merge or a blocking dependency stories:none
