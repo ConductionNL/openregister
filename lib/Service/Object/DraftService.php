@@ -42,6 +42,7 @@ use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Exception\NotAuthorizedException;
 use OCA\OpenRegister\Kernel\Contracts\DraftPreviewInterface;
+use OCA\OpenRegister\Kernel\Contracts\Value\NewDraft;
 
 /**
  * The draft lifecycle short of promotion.

@@ -52,6 +52,7 @@ use OCA\OpenRegister\Kernel\Contracts\Core\HeldChangeCodes;
 use OCA\OpenRegister\Kernel\Contracts\Core\ObjectDraftsInterface;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
+use OCA\OpenRegister\Kernel\Contracts\Value\NewDraft;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCA\OpenRegister\Listener\Support\ApprovalChainSequences;
 use OCA\OpenRegister\Listener\Support\ChangeGateCaller;
@@ -389,7 +390,7 @@ class ChangeGateListener implements IEventListener {
 		// the pending change and its approval tasks are written once it has.
 		(new AfterCommitQueue())->afterSettle(
 			function () use ($base, $key, $chainKey, $changes, $submitter, $template): void {
-				$this->drafts->createDraftVersion(object: $base, key: $key, name: $chainKey, changes: $changes, actor: $submitter);
+				$this->drafts->createDraftVersion(object: $base, new: new NewDraft(key: $key, name: $chainKey, changes: $changes, actor: $submitter));
 				if ($template !== null) {
 					$this->startDecision(template: $template, base: $base, submitter: $submitter);
 				}

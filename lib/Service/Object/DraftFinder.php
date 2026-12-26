@@ -35,6 +35,7 @@ use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Kernel\Contracts\Core\ObjectDraftsInterface;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
+use OCA\OpenRegister\Kernel\Contracts\Value\NewDraft;
 use OCP\EventDispatcher\IEventDispatcher;
 
 /**
@@ -150,19 +151,16 @@ class DraftFinder implements ObjectDraftsInterface {
 	/**
 	 * Store a new draft version of an object, as DraftService::create() does.
 	 *
-	 * @param ObjectEntity         $object  The live object.
-	 * @param string               $key     The draft key, unique per object.
-	 * @param string               $name    The display name; the key when blank.
-	 * @param array<string, mixed> $changes The changed fields.
-	 * @param string               $actor   Who made the draft.
+	 * @param ObjectEntity $object The live object.
+	 * @param NewDraft     $new    The draft key (unique per object), its name (the key when blank), the changed fields and who made it.
 	 *
 	 * @return DraftVersion The stored draft version.
 	 *
 	 * @spec openspec/specs/content-versioning/spec.md#requirement-objects-must-support-a-draftpublished-lifecycle
 	 */
 	#[\Override]
-	public function createDraftVersion(ObjectEntity $object, string $key, string $name, array $changes, string $actor): DraftVersion {
-		return $this->draftService()->create(object: $object, new: new NewDraft(key: $key, name: $name, changes: $changes, actor: $actor));
+	public function createDraftVersion(ObjectEntity $object, NewDraft $new): DraftVersion {
+		return $this->draftService()->create(object: $object, new: $new);
 	}//end createDraftVersion()
 
 	/**

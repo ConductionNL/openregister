@@ -30,6 +30,7 @@ namespace OCA\OpenRegister\Service\Object;
 use DateTime;
 use OCA\OpenRegister\Db\DraftVersion;
 use OCA\OpenRegister\Db\ObjectEntity;
+use OCA\OpenRegister\Kernel\Contracts\Value\NewDraft;
 use Symfony\Component\Uid\Uuid;
 
 final class DraftLiveData {
