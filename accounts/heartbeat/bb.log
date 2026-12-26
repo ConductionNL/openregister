@@ -398,3 +398,9 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 - 2026-12-26T16:05:34Z bb-4 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
 - 2026-12-26T16:09:40Z bb-4 end ConductionNL/shillinq#4372 closed: PR 4377 already merged (7187b05a)
 - 2026-12-26T16:09:40Z bb-4 run-end 20m reason:other: closed one finished story; token expires today, GraphQL blocked stories:ConductionNL/shillinq#4372
+2026-12-26T16:18:27Z bb-6 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
+2026-12-26T16:33:01Z bb-8 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
+2026-12-26T16:43:17Z bb-1 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
+- 2026-12-26T16:51:04Z bb-6 end ConductionNL/openregister#17617,#17618,#17625,#17624: PRs #17640, #17641, #17644, #17645 opened
+- 2026-12-26T16:51:04Z bb-6 run-end 36m reason:tool-limit (the state branch fetch stalled for 10 minutes; the claim on filinq#3084 was not made) stories:ConductionNL/openregister#17617,ConductionNL/openregister#17618,ConductionNL/openregister#17625,ConductionNL/openregister#17624
+2026-12-26T16:50:40Z bb-2 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
