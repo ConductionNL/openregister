@@ -43,10 +43,10 @@ namespace OCA\OpenRegister\Service;
 
 use DateTime;
 use Exception;
-use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use InvalidArgumentException;
 use OCA\OpenRegister\Db\CaseToken;
 use OCA\OpenRegister\Db\ObjectEntity;
+use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\OpenRegister\Kernel\Contracts\Notifications\ObjectTimelineInterface;
 use OCP\IUserSession;
@@ -429,7 +429,7 @@ class CaseTokenService implements CaseTokenServiceInterface {
 	 */
 	private function resolveObjectService(): ?object {
 		try {
-			$service = $this->container->get('OCA\\OpenRegister\\Service\\ObjectService');
+			$service = $this->container->get(ObjectOperationsInterface::class);
 			if (is_object($service) === true) {
 				return $service;
 			}
