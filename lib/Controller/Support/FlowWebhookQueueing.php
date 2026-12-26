@@ -138,7 +138,7 @@ final class FlowWebhookQueueing {
 		}
 
 		if ($delivery !== '') {
-			$this->rememberDelivery(token: $token, deliveryKey: $deliveryKey, runId: (string)$run->getUuid());
+			$this->rememberDelivery(delivery: ['token' => $token, 'key' => $deliveryKey], runId: (string)$run->getUuid());
 		}
 
 		return $run;
@@ -209,23 +209,22 @@ final class FlowWebhookQueueing {
 	/**
 	 * Remember the run a delivery started.
 	 *
-	 * @param string $token       The address token.
-	 * @param string $deliveryKey The delivery key.
-	 * @param string $runId       The run uuid.
+	 * @param array{token: string, key: string} $delivery The address token and the delivery key.
+	 * @param string                            $runId    The run uuid.
 	 *
 	 * @return void
 	 */
-	private function rememberDelivery(string $token, string $deliveryKey, string $runId): void {
+	private function rememberDelivery(array $delivery, string $runId): void {
 		if ($this->deliveries->caches->isAvailable() === true || $this->deliveries->durable === null) {
-			$this->deliveries->caches->createDistributed('openregister-flow-hooks')->set($deliveryKey, $runId, self::DELIVERY_TTL);
+			$this->deliveries->caches->createDistributed('openregister-flow-hooks')->set($delivery['key'], $runId, self::DELIVERY_TTL);
 			return;
 		}
 
 		try {
 			$this->deliveries->durable->remember(
 				scope: self::DELIVERY_SCOPE,
-				key: $deliveryKey,
-				binding: self::deliveryBinding(token: $token),
+				key: $delivery['key'],
+				binding: self::deliveryBinding(token: $delivery['token']),
 				answer: ['runId' => $runId]
 			);
 		} catch (Throwable $e) {

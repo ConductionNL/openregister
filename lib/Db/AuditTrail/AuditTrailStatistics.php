@@ -148,19 +148,9 @@ final class AuditTrailStatistics {
 
 		$totals = [];
 		foreach (array_chunk(array_map('strval', $registerIds), 1000) as $chunk) {
-			$qb = $this->db->getQueryBuilder();
-			$qb->select('register', 'schema', $qb->createFunction('COUNT(id) as total'), $qb->createFunction('COALESCE(SUM(size), 0) as size'))
-				->from($this->tableName)
-				->where($qb->expr()->in('register', $qb->createNamedParameter($chunk, IQueryBuilder::PARAM_STR_ARRAY)))
-				->groupBy('register', 'schema');
-
-			$result = $qb->executeQuery();
-			while (($row = $result->fetch()) !== false) {
-				$schema = (string) ($row['schema'] ?? '');
-				$totals[(string) $row['register']][$schema] = ['total' => (int) ($row['total'] ?? 0), 'size' => (int) ($row['size'] ?? 0)];
-			}
-
-			$result->closeCursor();
+			$qb = $this->pairQuery();
+			$qb->where($qb->expr()->in('register', $qb->createNamedParameter($chunk, IQueryBuilder::PARAM_STR_ARRAY)));
+			$this->collectPairs(qb: $qb, totals: $totals);
 		}
 
 		return $totals;
@@ -180,26 +170,69 @@ final class AuditTrailStatistics {
 	 */
 	public function totalsOfEveryPair(): ?array {
 		try {
-			$qb = $this->db->getQueryBuilder();
-			$qb->select('register', 'schema', $qb->createFunction('COUNT(id) as total'), $qb->createFunction('COALESCE(SUM(size), 0) as size'))
-				->from($this->tableName)
-				->groupBy('register', 'schema');
-
-			$result = $qb->executeQuery();
 			$totals = [];
-			while (($row = $result->fetch()) !== false) {
-				$register = (string) ($row['register'] ?? '');
-				$schema = (string) ($row['schema'] ?? '');
-				$totals[$register][$schema] = ['total' => (int) ($row['total'] ?? 0), 'size' => (int) ($row['size'] ?? 0)];
-			}
-
-			$result->closeCursor();
+			$this->collectPairs(qb: $this->pairQuery(), totals: $totals);
 
 			return $totals;
 		} catch (\Exception $e) {
 			return null;
 		}
 	}//end totalsOfEveryPair()
+
+	/**
+	 * The grouped read of the total and size of every register/schema pair.
+	 *
+	 * @return IQueryBuilder
+	 */
+	private function pairQuery(): IQueryBuilder {
+		$qb = $this->db->getQueryBuilder();
+		$qb->select('register', 'schema', $qb->createFunction('COUNT(id) as total'), $qb->createFunction('COALESCE(SUM(size), 0) as size'))
+			->from($this->tableName)
+			->groupBy('register', 'schema');
+
+		return $qb;
+	}//end pairQuery()
+
+	/**
+	 * Run a pair query and add its rows to the totals, keyed by register then schema.
+	 *
+	 * @param IQueryBuilder                                                        $qb     The pair query.
+	 * @param array<int|string, array<int|string, array{total: int, size: int}>>   $totals The totals so far.
+	 *
+	 * @return void
+	 */
+	private function collectPairs(IQueryBuilder $qb, array &$totals): void {
+		foreach ($this->rowsOf(qb: $qb) as $row) {
+			$totals[(string) ($row['register'] ?? '')][(string) ($row['schema'] ?? '')] = $this->figures(row: $row);
+		}
+	}//end collectPairs()
+
+	/**
+	 * The total and size of a grouped row.
+	 *
+	 * @param array<string, mixed> $row The row.
+	 *
+	 * @return array{total: int, size: int}
+	 */
+	private function figures(array $row): array {
+		return ['total' => (int) ($row['total'] ?? 0), 'size' => (int) ($row['size'] ?? 0)];
+	}//end figures()
+
+	/**
+	 * Run a query and yield its rows one by one, closing the cursor after the last.
+	 *
+	 * @param IQueryBuilder $qb The query.
+	 *
+	 * @return \Generator<int, array<string, mixed>>
+	 */
+	private function rowsOf(IQueryBuilder $qb): \Generator {
+		$result = $qb->executeQuery();
+		while (($row = $result->fetch()) !== false) {
+			yield $row;
+		}
+
+		$result->closeCursor();
+	}//end rowsOf()
 
 	/**
 	 * The totals of the schemas that have rows.
@@ -210,19 +243,15 @@ final class AuditTrailStatistics {
 	 */
 	private function schemaTotals(array $schemaIds): array {
 		$qb = $this->db->getQueryBuilder();
-		$stringIds = array_map('strval', $schemaIds);
 		$qb->select('schema', $qb->createFunction('COUNT(id) as total'), $qb->createFunction('COALESCE(SUM(size), 0) as size'))
 			->from($this->tableName)
-			->where($qb->expr()->in('schema', $qb->createNamedParameter($stringIds, IQueryBuilder::PARAM_STR_ARRAY)))
+			->where($qb->expr()->in('schema', $qb->createNamedParameter(array_map('strval', $schemaIds), IQueryBuilder::PARAM_STR_ARRAY)))
 			->groupBy('schema');
 
-		$result = $qb->executeQuery();
 		$totals = [];
-		while (($row = $result->fetch()) !== false) {
-			$totals[(int) $row['schema']] = ['total' => (int) ($row['total'] ?? 0), 'size' => (int) ($row['size'] ?? 0)];
+		foreach ($this->rowsOf(qb: $qb) as $row) {
+			$totals[(int) $row['schema']] = $this->figures(row: $row);
 		}
-
-		$result->closeCursor();
 
 		return $totals;
 	}//end schemaTotals()
@@ -241,7 +270,6 @@ final class AuditTrailStatistics {
 			->where($scope->createdInWindow(qb: $qb))
 			->groupBy('object')
 			->orderBy('count', 'DESC');
-
 		$scope->narrow(qb: $qb);
 
 		if ($scope->limit !== null) {

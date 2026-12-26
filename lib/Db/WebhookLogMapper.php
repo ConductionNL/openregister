@@ -194,6 +194,28 @@ class WebhookLogMapper extends QBMapper implements WebhookLogMapperInterface {
 	 */
 	#[\Override]
 	public function deliveryDurationStats(array $boundsMs): array {
+		$row = $this->durationRow(boundsMs: $boundsMs);
+
+		$buckets = [];
+		foreach ($boundsMs as $bound) {
+			$buckets[(int) $bound] = (int) ($row['le_'.(int) $bound] ?? 0);
+		}
+
+		return [
+			'timed' => (int) ($row['timed'] ?? 0),
+			'sumMs' => (float) ($row['sum_ms'] ?? 0),
+			'buckets' => $buckets,
+		];
+	}//end deliveryDurationStats()
+
+	/**
+	 * The one aggregate row of delivery durations: the timed count, their sum and a count per bound.
+	 *
+	 * @param array<int, int> $boundsMs The bucket upper bounds, in milliseconds.
+	 *
+	 * @return array<string, mixed> The row, empty when the query returns none.
+	 */
+	private function durationRow(array $boundsMs): array {
 		$qb = $this->db->getQueryBuilder();
 		$qb->selectAlias($qb->createFunction('COUNT(duration_ms)'), 'timed')
 			->selectAlias($qb->createFunction('SUM(duration_ms)'), 'sum_ms');
@@ -212,20 +234,11 @@ class WebhookLogMapper extends QBMapper implements WebhookLogMapperInterface {
 		$result->closeCursor();
 
 		if (is_array($row) === false) {
-			$row = [];
+			return [];
 		}
 
-		$buckets = [];
-		foreach ($boundsMs as $bound) {
-			$buckets[(int) $bound] = (int) ($row['le_'.(int) $bound] ?? 0);
-		}
-
-		return [
-			'timed' => (int) ($row['timed'] ?? 0),
-			'sumMs' => (float) ($row['sum_ms'] ?? 0),
-			'buckets' => $buckets,
-		];
-	}//end deliveryDurationStats()
+		return $row;
+	}//end durationRow()
 
 	/**
 	 * The successful and failed delivery attempts logged since an instant.
