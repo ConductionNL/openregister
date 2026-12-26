@@ -56,6 +56,8 @@ use OCA\OpenRegister\Service\CoreServiceBindings;
 use OCA\OpenRegister\Tests\Unit\Db\DbBindingMaps;
 use OCA\OpenRegister\Service\Flow\FlowRunService;
 use OCA\OpenRegister\Service\Flow\FlowRunServiceInterface;
+use OCA\OpenRegister\Service\Flow\FlowService;
+use OCA\OpenRegister\Service\Flow\FlowServiceInterface;
 use OCA\OpenRegister\Service\Integration\ExternalIntegrationRouter;
 use OCA\OpenRegister\Service\Integration\ExternalIntegrationRouterInterface;
 use OCA\OpenRegister\Service\ObjectService;
@@ -96,6 +98,7 @@ final class HubClassesAreReachedThroughInterfacesTest extends TestCase {
 		ExternalIntegrationRouter::class => ExternalIntegrationRouterInterface::class,
 		FileMapper::class => FileMapperInterface::class,
 		FlowRunMapper::class => FlowRunMapperInterface::class,
+		FlowService::class => FlowServiceInterface::class,
 		FlowRunService::class => FlowRunServiceInterface::class,
 		\OCA\OpenRegister\Db\MagicMapper::class => \OCA\OpenRegister\Db\MagicMapperInterface::class,
 		\OCA\OpenRegister\Service\Object\CacheHandler::class => \OCA\OpenRegister\Service\Object\CacheHandlerInterface::class,
