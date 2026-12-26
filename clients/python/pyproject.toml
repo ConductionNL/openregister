@@ -1,0 +1,28 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "openregister-client"
+version = "1.0.0"
+description = "Official Python client for the Open Register API"
+license = { text = "EUPL-1.2" }
+requires-python = ">=3.11"
+dependencies = ["httpx>=0.27"]
+
+[project.optional-dependencies]
+generate = ["datamodel-code-generator>=0.25"]
+dev = ["pytest>=8", "mypy>=1.10", "ruff>=0.5"]
+
+[project.scripts]
+openregister-client = "openregister_client.cli:main"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/openregister_client"]
+
+[tool.mypy]
+strict = true
+files = ["src", "tests"]
+
+[tool.ruff]
+line-length = 110

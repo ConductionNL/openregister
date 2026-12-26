@@ -18,7 +18,7 @@ Built: `Version1Date20261121170000` adds `client` and rebuilds `idx_or_apicall_u
 
 ## 3. Python library
 
-- [ ] 3.1 Create `ConductionNL/openregister-client-python` with the same surface, version and credential handling. Verify: `pytest` covers the same three behaviours as 2.1; `ruff` and `mypy --strict` pass.
+- [x] 3.1 Build the Python library in `clients/python` (libraries live in this repository, decided 26 Dec 2026) with the same surface, version and credential handling. Verify: `pytest` covers the same three behaviours as 2.1; `ruff` and `mypy --strict` pass.
 - [ ] 3.2 Add `generate` writing pydantic models with `datamodel-code-generator`, `contract-test`, the daily run and trusted publishing to PyPI. Verify: the contract suite passes against a local instance; a TestPyPI release installs and imports.
 
 ## 4. Docs and end-to-end test
