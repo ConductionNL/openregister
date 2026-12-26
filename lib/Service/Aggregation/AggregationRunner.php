@@ -360,6 +360,7 @@ class AggregationRunner implements AggregationRunnerInterface, AdhocAggregationI
 		$run = $this->namedRun(ref: $ref->registerSchema(), name: $ref->name);
 		$run->bypassRbac  = $options->bypassRbac;
 		$run->extraFilter = $options->extraFilter;
+		$run->period      = $options->period;
 		return $this->runNamed(run: $run, parentRow: $options->parentRow);
 	}//end run()
 
@@ -536,7 +537,7 @@ class AggregationRunner implements AggregationRunnerInterface, AdhocAggregationI
 	 * @SuppressWarnings(PHPMD.StaticAccess) BooleanFilterValues is a stateless helper over its arguments; there is nothing to inject.
 	 */
 	private function resolveRunFilter(NamedAggregationRun $run): void {
-		$declared = $this->caller->placeholders->resolveArray($run->getDeclaredFilter());
+		$declared = $this->caller->placeholders->resolveArray((new AggregationPeriod(bounds: $run->period))->bind(filter: $run->getDeclaredFilter()));
 		$run->filter = BooleanFilterValues::read(
 			filter: $this->mergeNarrowingFilter(
 				declared: $declared,

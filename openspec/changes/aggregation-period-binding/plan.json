@@ -1,0 +1,5 @@
+{
+  "change": "aggregation-period-binding",
+  "tracking_issue": 17328,
+  "feature_branch": "feature/17328/aggregation-period-binding"
+}

@@ -112,6 +112,22 @@ class AggregationControllerTest extends TestCase {
 	}//end testNoHeaderOn404()
 
 	/**
+	 * A period bound the runner refuses is a 400 naming it, not a 404 or a 403.
+	 *
+	 * @spec openspec/changes/aggregation-period-binding/specs/aggregation-api/spec.md
+	 *
+	 * @return void
+	 */
+	public function testAnInvalidPeriodBoundIsABadRequest(): void {
+		$this->runner->method('run')->willThrowException(new \InvalidArgumentException('period.from must be an ISO-8601 date'));
+
+		$response = $this->controller->aggregate('reg', 'sch', 'totals');
+
+		$this->assertSame(Http::STATUS_BAD_REQUEST, $response->getStatus());
+		$this->assertStringContainsString('period.from', (string)($response->getData()['error'] ?? ''));
+	}//end testAnInvalidPeriodBoundIsABadRequest()
+
+	/**
 	 * R08 / F04 contract: when the runner denies access by throwing
 	 * `NotAuthorizedException`, the controller maps it to HTTP 403 and
 	 * surfaces the message in the structured `error` body. Pinning this

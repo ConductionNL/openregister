@@ -276,8 +276,14 @@ class AggregationController extends Controller {
 
 			$result = $this->services->runner->run(
 				ref: new NamedAggregationRef(register: $run->register, schema: $run->schema, name: $name),
-				options: new NamedAggregationOptions(bypassRbac: false, extraFilter: $extraFilter)
+				options: new NamedAggregationOptions(
+					bypassRbac: false,
+					extraFilter: $extraFilter,
+					period: (array)$this->request->getParam('period', [])
+				)
 			);
+		} catch (InvalidArgumentException $e) {
+			return new JSONResponse(['error' => $e->getMessage()], Http::STATUS_BAD_REQUEST);
 		} catch (NotAuthorizedException $e) {
 			return new JSONResponse(['error' => $e->getMessage()], Http::STATUS_FORBIDDEN);
 		} catch (RuntimeException $e) {
