@@ -35,6 +35,8 @@ use OCA\OpenRegister\Db\FlowRun;
 use OCA\OpenRegister\Service\Flow\FlowNodeResumeState;
 use OCA\OpenRegister\Service\Flow\FlowPageCursor;
 use OCA\OpenRegister\Service\Flow\FlowSuspension;
+use OCA\OpenRegister\Service\Flow\FlowValueTemplate;
+use UnexpectedValueException;
 
 /**
  * Where a sliced repeat step starts, what it keeps after a pass, and when it pauses.
@@ -168,15 +170,75 @@ final class IterationSlice {
 	 * @return bool True when the run must pause.
 	 */
 	private function isUsedUp(int $next): bool {
-		$passes = (int)($this->step->config['passesPerRun'] ?? 0);
+		$passes = $this->size(key: 'passesPerRun', default: 0);
 		if ($passes > 0 && ($next - $this->firstPass) >= $passes) {
 			return true;
 		}
 
-		$seconds = (int)($this->step->config['maxSecondsPerRun'] ?? self::DEFAULT_MAX_SECONDS);
+		$seconds = $this->size(key: 'maxSecondsPerRun', default: self::DEFAULT_MAX_SECONDS);
 
 		return (((float)hrtime(true) - $this->startedAt) / 1.0e9) >= (float)$seconds;
 	}//end isUsedUp()
+
+	/**
+	 * A slice size: the configured number, or the value its `{{ path }}` placeholder names on the step's first input item.
+	 *
+	 * @param string $key     `passesPerRun` or `maxSecondsPerRun`.
+	 * @param int    $default The size when the key is not set.
+	 *
+	 * @return int The size.
+	 *
+	 * @throws UnexpectedValueException When a placeholder resolves to anything but a positive whole number.
+	 *
+	 * @spec openspec/changes/flow-slice-size-from-input/specs/flow-iteration/spec.md
+	 */
+	private function size(string $key, int $default): int {
+		$value = ($this->step->config[$key] ?? null);
+		if ($value === null) {
+			return $default;
+		}
+
+		$size = self::wholeNumber(value: $this->resolved(value: $value));
+		if ($size === null) {
+			throw new UnexpectedValueException(sprintf('The "%s" field must resolve to a positive whole number on the item that enters the step.', $key));
+		}
+
+		return $size;
+	}//end size()
+
+	/**
+	 * A configured value, with a `{{ path }}` placeholder resolved on the step's first input item.
+	 *
+	 * @param mixed $value The configured value.
+	 *
+	 * @return mixed The resolved value.
+	 */
+	private function resolved(mixed $value): mixed {
+		if (is_string($value) === false) {
+			return $value;
+		}
+
+		return FlowValueTemplate::render(value: $value, json: (array)($this->step->items[0]['json'] ?? []));
+	}//end resolved()
+
+	/**
+	 * A value as a positive whole number, or null when it is not one.
+	 *
+	 * @param mixed $value A number or a string of digits.
+	 *
+	 * @return int|null The number.
+	 */
+	private static function wholeNumber(mixed $value): ?int {
+		if (is_string($value) === true && ctype_digit($value) === true) {
+			$value = (int)$value;
+		}
+
+		if (is_int($value) === true && $value > 0) {
+			return $value;
+		}
+
+		return null;
+	}//end wholeNumber()
 
 	/**
 	 * Pause the run, to resume at once in a new process from the pass kept in the slot.
