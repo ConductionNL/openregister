@@ -51,3 +51,4 @@ pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=prese
 - 2026-12-26T16:12:59Z rn-5 run-end 30m reason:context-full stories:ConductionNL/openregister#17622,ConductionNL/openregister#17619
 2026-12-26T16:14:50Z rn-3 end ConductionNL/shillinq#4391 slices PR #4394 (NationalExtraMandateRules) and #4395 (NationalExtraStatementRules); approved launchpad#4767 and portaliq#5344
 - 2026-12-26T16:14:50Z rn-3 run-end 27m reason:other: review queue empty, state fetch cost ~12 min; two coverage slices opened stories:ConductionNL/shillinq#4391,ConductionNL/launchpad#4767,ConductionNL/portaliq#5344
+2026-12-26T16:16:50Z rn-7 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
