@@ -37,6 +37,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Service\Rbac;
 
 use OCA\OpenRegister\Exception\TokenRateLimitExceededException;
+use OCA\OpenRegister\Kernel\Contracts\Core\ConsumerTokenGrantBinderInterface;
 use OCA\OpenRegister\Kernel\Contracts\CurrentTokenGrantInterface;
 use OCP\ICacheFactory;
 
@@ -45,7 +46,7 @@ use OCP\ICacheFactory;
  *
  * @spec openspec/specs/auth-system/spec.md
  */
-class TokenGrantSource implements CurrentTokenGrantInterface {
+class TokenGrantSource implements CurrentTokenGrantInterface, ConsumerTokenGrantBinderInterface {
 
 	/**
 	 * The grant in force, when one is.
@@ -96,6 +97,26 @@ class TokenGrantSource implements CurrentTokenGrantInterface {
 
 		return $grant;
 	}//end bindFromConsumer()
+
+	/**
+	 * Bind a consumer's stored grant and count this call against its rate limit.
+	 *
+	 * @param array<string, mixed>|null $storedAuthorization The consumer's configuration.
+	 * @param string                    $tokenId             Which consumer this is.
+	 * @param ICacheFactory|null        $cacheFactory        Distributed cache for the rate limit.
+	 * @param int                       $now                 The current time (unix seconds).
+	 *
+	 * @return void
+	 *
+	 * @throws TokenRateLimitExceededException When the call is over the grant's limit.
+	 *
+	 * @spec openspec/specs/auth-system/spec.md
+	 */
+	#[\Override]
+	public function bindConsumer(?array $storedAuthorization, string $tokenId, ?ICacheFactory $cacheFactory, int $now): void {
+		$grant = $this->bindFromConsumer(storedAuthorization: $storedAuthorization, tokenId: $tokenId);
+		$this->refuseOverGrantLimit(grant: $grant, cacheFactory: $cacheFactory, now: $now);
+	}//end bindConsumer()
 
 	/**
 	 * The grant in force, or null when nothing narrows this request.

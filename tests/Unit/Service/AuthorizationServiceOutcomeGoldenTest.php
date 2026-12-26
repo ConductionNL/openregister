@@ -25,11 +25,11 @@ namespace OCA\OpenRegister\Tests\Unit\Service;
 use OCA\OpenRegister\Db\Consumer;
 use OCA\OpenRegister\Db\ConsumerMapper;
 use OCA\OpenRegister\Exception\AuthenticationException;
+use OCA\OpenRegister\Kernel\Contracts\Core\ConsumerTokenGrantBinderInterface;
 use OCA\OpenRegister\Service\Audit\TokenContext;
 use OCA\OpenRegister\Kernel\Contracts\Value\NamedIdentifier;
 use OCA\OpenRegister\Kernel\Contracts\Value\TokenIdentity;
 use OCA\OpenRegister\Service\AuthorizationService;
-use OCA\OpenRegister\Service\Rbac\TokenGrantSource;
 use OCP\IGroup;
 use OCP\IGroupManager;
 use OCP\IRequest;
@@ -91,11 +91,10 @@ class AuthorizationServiceOutcomeGoldenTest extends TestCase {
 		$mapper = $this->createMock(ConsumerMapper::class);
 		$mapper->method('findAll')->willReturnCallback(fn (): array => $this->consumers);
 
-		$grants = $this->createMock(TokenGrantSource::class);
-		$grants->method('bindFromConsumer')->willReturnCallback(
-			function (?array $storedAuthorization, string $tokenId) {
+		$grants = $this->createMock(ConsumerTokenGrantBinderInterface::class);
+		$grants->method('bindConsumer')->willReturnCallback(
+			function (?array $storedAuthorization, string $tokenId): void {
 				$this->events[] = 'grant:' . $tokenId . ':' . json_encode($storedAuthorization);
-				return null;
 			}
 		);
 

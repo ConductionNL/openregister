@@ -451,6 +451,7 @@ final class CoreServiceBindings {
 		\OCA\OpenRegister\Kernel\Contracts\NamedUserScopeInterface::class => NamedUserScope::class,
 		// The one shared TokenGrantSource (registered in RbacWiring): the alias resolves to that instance.
 		CurrentTokenGrantInterface::class => TokenGrantSource::class,
+		\OCA\OpenRegister\Kernel\Contracts\Core\ConsumerTokenGrantBinderInterface::class => TokenGrantSource::class,
 		PersonalTokenGrantBinderInterface::class => PersonalTokenGrantBinder::class,
 		\OCA\OpenRegister\Kernel\Contracts\DraftPreviewInterface::class => \OCA\OpenRegister\Service\Object\DraftService::class,
 		ObjectActivityAuditInterface::class => ObjectActivityAudit::class,
