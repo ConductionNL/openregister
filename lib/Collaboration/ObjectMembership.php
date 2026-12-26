@@ -213,7 +213,7 @@ class ObjectMembership {
 			return self::UNCHANGED;
 		}
 
-		$this->record(object: $object, collection: $collection, adding: $adding);
+		$this->record(object: $object, change: ['collection' => $collection, 'adding' => $adding]);
 
 		return self::CHANGED;
 	}//end apply()
@@ -259,15 +259,15 @@ class ObjectMembership {
 	/**
 	 * Write the membership change on the object's audit trail.
 	 *
-	 * @param ObjectEntity $object     The object.
-	 * @param ICollection  $collection The collection.
-	 * @param bool         $adding     True when it was added.
+	 * @param ObjectEntity $object The object.
+	 * @param array        $change The change: `collection` (ICollection) and `adding` (bool, true when it was added).
 	 *
 	 * @return void
 	 */
-	private function record(ObjectEntity $object, ICollection $collection, bool $adding): void {
-		$action = self::ACTION_REMOVED;
-		if ($adding === true) {
+	private function record(ObjectEntity $object, array $change): void {
+		$collection = $change['collection'];
+		$action     = self::ACTION_REMOVED;
+		if ($change['adding'] === true) {
 			$action = self::ACTION_ADDED;
 		}
 
