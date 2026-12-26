@@ -293,3 +293,5 @@ pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present s
 - 2026-12-26T10:34:23Z ag-2 run-end 12m reason:other: auto mode blocked posting a review verdict stories:none
 2026-12-26T10:42:09Z ag-4 start
 pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
+- 2026-12-26T10:42:47Z ag-1 end reviews portaliq#5297, openregister#17428 approved
+- 2026-12-26T10:42:47Z ag-1 run-end 30m reason:context-full-of-reviews stories:ConductionNL/integriq#5273,ConductionNL/humaniq#1794
