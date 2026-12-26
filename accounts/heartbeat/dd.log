@@ -1110,3 +1110,4 @@ pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present
 2026-12-26T21:49:02Z dd-6 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
 - 2026-12-26T21:50:56Z dd-1 end ConductionNL/openregister#16959 PR #17789 into feature/refactoring: 45 service units under the unit size bound (AggregationRunner 33, ExampleSetInstaller 5, FlowRunMigrationService 4, ReferentialIntegrityService 3), claim released
 - 2026-12-26T21:50:56Z dd-1 run-end 37m reason:other: one slice built and handed to review, run time used stories:ConductionNL/openregister#16959
+2026-12-26T21:56:05Z dd-7 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
