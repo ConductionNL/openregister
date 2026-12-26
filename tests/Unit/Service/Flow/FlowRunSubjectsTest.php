@@ -257,7 +257,7 @@ final class FlowRunSubjectsTest extends TestCase {
 		$this->subjects()->recordTrigger(run: $run);
 
 		$held = $this->subjects()->all(run: $run);
-		$this->assertSame(['trigger'], array_keys($held), 'a run with no declarations holds only its trigger');
+		$this->assertSame(expected: ['trigger'], actual: array_keys(array: $held), message: 'a run with no declarations holds only its trigger');
 		$recorded = $held['trigger'];
 		$this->assertSame('obj-9', $recorded['uuid']);
 		$this->assertSame('3', $recorded['register']);

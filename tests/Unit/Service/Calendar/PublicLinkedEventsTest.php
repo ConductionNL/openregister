@@ -124,8 +124,8 @@ class PublicLinkedEventsTest extends TestCase {
 		$existing->setLocation('Spreekkamer 3');
 		$existing->setDtstart(new DateTime('2026-12-01 09:00:00', new DateTimeZone('UTC')));
 
-		$this->assertNull($existing->getPublicSummary());
-		$this->assertNull($existing->getPublicLocation());
-		$this->assertSame([], $this->reader(links: [$existing])->forObject(objectUuid: 'case-1'));
+		$this->assertNull(actual: $existing->getPublicSummary());
+		$this->assertNull(actual: $existing->getPublicLocation());
+		$this->assertSame(expected: [], actual: $this->reader(links: [$existing])->forObject(objectUuid: 'case-1'));
 	}//end testAnExistingLinkStaysInternal()
 }//end class
