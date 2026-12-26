@@ -123,17 +123,9 @@ class TemporalCalculationSweepService implements TemporalCalculationSweepService
 	private function sweepAll(array $schemas, array &$summary): void {
 		$registers = $this->scan->registers();
 		$cursor    = $this->cursor();
-		$pages     = PHP_INT_MAX;
-		if ($this->appConfig !== null) {
-			$pages = self::PAGES_PER_RUN;
-		}
-
-		foreach ($schemas as $schema) {
-			if ($cursor !== null && (int)$schema->getId() !== $cursor['schema']) {
-				continue;
-			}
-
-			$offset = $cursor['offset'] ?? 0;
+		$pages     = $this->pageBudget();
+		foreach ($this->fromCursor(schemas: $schemas, cursor: $cursor) as $schema) {
+			$offset = ($cursor['offset'] ?? 0);
 			$cursor = null;
 			$summary['schemasScanned']++;
 			$target = $this->targetFor(schema: $schema, registers: $registers);
@@ -142,12 +134,9 @@ class TemporalCalculationSweepService implements TemporalCalculationSweepService
 			}
 
 			$summary['temporalSchemas']++;
-			$run = $this->sweeper->sweepFrom(target: $target, rows: $this->objectMapper, offset: $offset, pages: $pages);
-			foreach ($run['counts'] as $counter => $count) {
-				$summary[$counter] += $count;
-			}
-
+			$run    = $this->sweeper->sweepFrom(target: $target, rows: $this->objectMapper, offset: $offset, pages: $pages);
 			$pages -= $run['pages'];
+			$this->addCounts(summary: $summary, counts: $run['counts']);
 			if ($run['next'] !== null) {
 				$this->saveCursor(cursor: ['schema' => (int)$schema->getId(), 'offset' => $run['next']]);
 				return;
@@ -161,6 +150,56 @@ class TemporalCalculationSweepService implements TemporalCalculationSweepService
 
 		$this->saveCursor(cursor: null);
 	}//end sweepAll()
+
+	/**
+	 * Pages one sweep may read: a fixed budget with an app config to keep the cursor, else all.
+	 *
+	 * @return int The page budget.
+	 */
+	private function pageBudget(): int {
+		if ($this->appConfig === null) {
+			return PHP_INT_MAX;
+		}
+
+		return self::PAGES_PER_RUN;
+	}//end pageBudget()
+
+	/**
+	 * The schemas from the cursor's schema on, or all of them without a cursor.
+	 *
+	 * @param array<int, Schema> $schemas The schemas in sweep order.
+	 * @param array{schema: int, offset: int}|null $cursor The cursor a previous sweep left.
+	 *
+	 * @return array<int, Schema> The schemas this sweep visits.
+	 */
+	private function fromCursor(array $schemas, ?array $cursor): array {
+		$list = array_values($schemas);
+		if ($cursor === null) {
+			return $list;
+		}
+
+		foreach ($list as $index => $schema) {
+			if ((int)$schema->getId() === $cursor['schema']) {
+				return array_slice($list, $index);
+			}
+		}
+
+		return [];
+	}//end fromCursor()
+
+	/**
+	 * Add one schema's counters to the summary.
+	 *
+	 * @param array<string, int> $summary Running summary counters (by reference).
+	 * @param array<string, int> $counts  The schema's counters.
+	 *
+	 * @return void
+	 */
+	private function addCounts(array &$summary, array $counts): void {
+		foreach ($counts as $counter => $count) {
+			$summary[$counter] += $count;
+		}
+	}//end addCounts()
 
 	/**
 	 * Where the next sweep starts: the schema after this one, or null to start over.
