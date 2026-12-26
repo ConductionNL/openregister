@@ -65,3 +65,13 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 - 2026-12-26T00:52:21Z bb-2 end ConductionNL/stackiq#3041 PR #3091 opened (PHPUnit risky test fix)
 - 2026-12-26T00:52:21Z bb-2 run-end 12m reason:context-full stories:ConductionNL/stackiq#3041
 2026-12-26T00:56:24Z bb-3 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
+2026-12-26T00:57:30Z bb-3 end ConductionNL/hermiq#2632 closed, PHPUnit leg green on promotion #2521
+- 2026-12-26T00:57:30Z bb-3 run-end 8m reason:other: stories picked were mostly assigned/too large to start in this run; only hermiq#2632 closed stories:ConductionNL/hermiq#2632
+2026-12-26T01:02:04Z bb-7 end ConductionNL/portaliq#5086 PR #5255 ready (greeting line facts, render matches PtStart, race fixed); reviewed .github#1217 APPROVE; shillinq#1101 refined into shillinq#4316, built, PR #4318 ready; new story .github#1220 (serve.sh workers)
+- 2026-12-26T01:02:04Z bb-7 run-end 38m reason:story-done-next-taken stories:ConductionNL/portaliq#5086,ConductionNL/.github#1217,ConductionNL/shillinq#4316,ConductionNL/.github#1220
+2026-12-26T01:03:58Z bb-4 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
+2026-12-26T01:05:38Z bb-4 end ConductionNL/portaliq#5198 PR #5258 opened for the phpcs line-length findings
+- 2026-12-26T01:05:38Z bb-4 run-end 12m reason:other: tool refusal on one Bash call, cut run short after one story stories:ConductionNL/portaliq#5198
+- 2026-12-26T01:08:25Z bb-1 end ConductionNL/openregister#16989 gate run documented, all spec gates already have PRs; humaniq#1784 and nextcloud-vue#3685 already have PRs awaiting review
+- 2026-12-26T01:08:25Z bb-1 run-end 30m reason:other: no buildable story left that was not already built or blocked; stories:openregister#16989,humaniq#1784
+2026-12-26T01:18:25Z bb-6 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL

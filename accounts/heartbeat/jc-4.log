@@ -436,3 +436,5 @@
 - 2026-12-25T23:54:12Z jc-4 end ConductionNL/stackiq#3087 PR #3088 opened (stays open until measured)
 - 2026-12-25T23:54:12Z jc-4 run-end 25m reason:other: two stories built (openregister#17192, stackiq#3087); integriq#5280 blocked on open PR #5274 and released; queue empty stories:ConductionNL/openregister#17192,ConductionNL/stackiq#3087
 2026-12-26T00:46:08Z jc-4 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
+- 2026-12-26T01:04:10Z jc-4 end ConductionNL/planninq#1742 PR #1765 (20 units), ConductionNL/openregister#17166 PR #17222 cut back to metrics
+- 2026-12-26T01:04:10Z jc-4 run-end 25m reason:other: no budget stop, queue empty, ran the ladder to a refactoring batch stories:ConductionNL/openregister#17166,ConductionNL/planninq#1742

@@ -171,6 +171,9 @@ pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present
 - 2026-12-26T00:47:48Z jc-7 run-end 42m reason:story-done-next-taken stories:ConductionNL/hydra#860,ConductionNL/stackiq#3070,ConductionNL/stackiq#3089,ConductionNL/launchpad#4751,ConductionNL/openregister#16988,ConductionNL/portaliq#5246,ConductionNL/portaliq#5252
 - 2026-12-26T00:31:30Z jc-2 start
 pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
+- 2026-12-26T00:38:55Z jc-2 end ConductionNL/openregister#17195 PR #17246 built, follow-ups listed on the story
+- 2026-12-26T00:58:13Z jc-2 end ConductionNL/openregister#16955 PRs #17248 #17249 #17251 #17252 into feature/refactoring
+- 2026-12-26T00:58:13Z jc-2 run-end 27m reason:other: queue held by siblings; built 17195 (PR 17246) and four refactoring PRs for 16955 stories:ConductionNL/openregister#17195,ConductionNL/openregister#16955
 2026-12-26T00:38:03Z jc-3 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
 2026-12-26T00:48:13Z jc-8 end ConductionNL/integriq#5280 PR #5282 ready for review (markdown to adf writes only documents Jira accepts)
 2026-12-26T00:48:13Z jc-8 end ConductionNL/.github#1218 PR #1219 ready for review (issue-keywords lets a fleet account close another fleet account's story); opened the story after it turned #5282 red
@@ -181,3 +184,7 @@ pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present
 2026-12-26T00:55:36Z jc-5 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
 2026-12-26T01:24:46Z jc-5 end ConductionNL/planninq#1742 PR #1766 splits about 25 flagged units, unit suite and phpcs green, story stays claimed for the next batch
 - 2026-12-26T01:24:46Z jc-5 run-end 33m reason:other: PR #1766 reached the review size cap, review queue empty, no other claimable story fit the time left stories:ConductionNL/planninq#1742
+2026-12-26T00:59:06Z jc-6 start pat-check jc-6 as=juanclaude-conduction expected=none pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=MISMATCH
+2026-12-26T01:02:53Z jc-6 end learniq#3645 closed (no-new-red green on promotion #3559); stackiq#3070, nextcloud-vue#3672, .github#1207 already built, waiting on merge round; openregister#16977 needs perf stack
+- 2026-12-26T01:02:53Z jc-6 run-end 25m reason:other: no buildable story left for this worker; review queue empty, own PRs approved and waiting on merge round, remaining ready stories claimed by other workers or need the perf stack stories:ConductionNL/learniq#3645
+- 2026-12-26T01:13:49Z jc-8 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
