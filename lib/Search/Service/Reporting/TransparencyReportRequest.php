@@ -1,7 +1,7 @@
 <?php
 
 /**
- * WooReportRequest — what a Woo report is asked about.
+ * TransparencyReportRequest — what a Woo report is asked about.
  *
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
@@ -29,14 +29,14 @@ use DateTimeImmutable;
  *
  * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-woo-transparency-reporting
  */
-final class WooReportRequest {
+final class TransparencyReportRequest {
 	/**
 	 * Constructor.
 	 *
 	 * @param string            $registerRef The register's slug or id.
 	 * @param string            $schemaRef   The schema's slug or id; empty when the register has one schema.
 	 * @param int               $year        The year.
-	 * @param WooReportFields   $fields      The field names.
+	 * @param TransparencyReportFields   $fields      The field names.
 	 * @param DateTimeImmutable $today       Today, for "published" and "overdue".
 	 *
 	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-woo-transparency-reporting
@@ -45,7 +45,7 @@ final class WooReportRequest {
 		public readonly string $registerRef,
 		public readonly string $schemaRef,
 		public readonly int $year,
-		public readonly WooReportFields $fields,
+		public readonly TransparencyReportFields $fields,
 		public readonly DateTimeImmutable $today,
 	) {
 	}//end __construct()
