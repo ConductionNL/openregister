@@ -12,6 +12,7 @@
  *   call     := COUNT "(" "*" ")" | COUNT "(" field ("=" | "!=") string ")"
  *             | (COUNT_DISTINCT | SUM | AVG | MIN | MAX) "(" field ")"
  *             | DATEDIFF "(" field "," field ["," unit] ")"
+ *             | SUMPRODUCT "(" field "," field ")"
  *             | DATEDIFF_WORKDAYS "(" field "," field ["," calendar] ")"
  *             | (WITHIN | GROUPS) "(" section key ")"
  *   field    := a property name or `@self.<name>`
@@ -27,6 +28,11 @@
  * source's objects, of the first date minus the second, in `days` (the
  * default), `weeks`, `hours`, `minutes` or `seconds`: the average handling
  * time. An object missing either date does not count.
+ *
+ * `SUMPRODUCT(position, impressions)` is the sum, over the source's objects,
+ * of the first field times the second. Divided by `SUM(impressions)` it is the
+ * impressions-weighted mean position. An object missing either number adds
+ * nothing.
  *
  * `DATEDIFF_WORKDAYS(closedAt, startedAt)` counts the working days after the
  * second date up to and including the first, on the instance's working
@@ -79,6 +85,11 @@ final class ReportMetricExpression {
 	 * The metric name of a DATEDIFF call, as `evaluate()` hands it to the aggregator.
 	 */
 	public const DATEDIFF = 'datediff';
+
+	/**
+	 * The metric name of a SUMPRODUCT call, as `evaluate()` hands it to the aggregator.
+	 */
+	public const SUMPRODUCT = 'sumproduct';
 
 	/**
 	 * The metric name of a WITHIN call: the size of a named section's key set.
@@ -135,9 +146,11 @@ final class ReportMetricExpression {
 	 * @throws InvalidArgumentException When it does not parse.
 	 *
 	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-custom-calculated-metrics
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) ReportMetricTokens is a stateless tokenizer over its argument; there is nothing to inject.
 	 */
 	public function __construct(string $expression) {
-		$this->tokens = (new ReportMetricTokens())->tokenize(expression: $expression);
+		$this->tokens = ReportMetricTokens::of(expression: $expression);
 		$this->position = 0;
 		$this->tree = $this->parseExpression();
 		if ($this->position !== count($this->tokens)) {
@@ -150,7 +163,7 @@ final class ReportMetricExpression {
 	 *
 	 * @param callable $aggregate `fn(string $metric, ?string $field, array $extraFilter, array $dates): int|float|null`,
 	 *                            one aggregation over the data source; `$dates` is `{later, earlier, unit}` for
-	 *                            DATEDIFF and empty otherwise.
+	 *                            DATEDIFF, `{factors: [field, field]}` for SUMPRODUCT and empty otherwise.
 	 *
 	 * @return float|null The value, or null when it divides by zero or an aggregation has no value.
 	 *
@@ -315,11 +328,38 @@ final class ReportMetricExpression {
 	 * @throws InvalidArgumentException For an unknown function or bad arguments.
 	 */
 	private function parseCall(string $name): array {
-		$special = $this->parseSpecial(name: $name);
-		if ($special !== null) {
-			return $special;
-		}
+		return ($this->parseNamedCall(name: $name) ?? $this->parseAggregateCall(name: $name));
+	}//end parseCall()
 
+	/**
+	 * Parse a call that is not an aggregate: DATEDIFF, DATEDIFF_WORKDAYS, SUMPRODUCT, WITHIN or GROUPS.
+	 *
+	 * @param string $name The function name.
+	 *
+	 * @return array<string, mixed>|null The call, or null when the name is none of these.
+	 *
+	 * @throws InvalidArgumentException For bad arguments.
+	 */
+	private function parseNamedCall(string $name): ?array {
+		return match (strtoupper($name)) {
+			'DATEDIFF' => $this->parseDateDiff(),
+			'DATEDIFF_WORKDAYS' => $this->parseWorkdays(),
+			'SUMPRODUCT' => $this->parseSumProduct(),
+			'WITHIN', 'GROUPS' => $this->parseSectionCall(name: $name),
+			default => null,
+		};
+	}//end parseNamedCall()
+
+	/**
+	 * Parse the arguments of an aggregate: COUNT, SUM, AVG, MIN or MAX.
+	 *
+	 * @param string $name The function name.
+	 *
+	 * @return array<string, mixed>
+	 *
+	 * @throws InvalidArgumentException For an unknown function or bad arguments.
+	 */
+	private function parseAggregateCall(string $name): array {
 		$metric = self::aggregateOf(name: $name);
 		$this->expect(operator: '(');
 		if ($metric === 'count') {
@@ -330,23 +370,7 @@ final class ReportMetricExpression {
 		$this->expect(operator: ')');
 
 		return ['metric' => $metric, 'field' => $field, 'filter' => []];
-	}//end parseCall()
-
-	/**
-	 * The arguments of a function with its own shape, or null for an aggregate.
-	 *
-	 * @param string $name The function name.
-	 *
-	 * @return array<string, mixed>|null
-	 */
-	private function parseSpecial(string $name): ?array {
-		return match (strtoupper($name)) {
-			'DATEDIFF' => $this->parseDateDiff(),
-			'DATEDIFF_WORKDAYS' => $this->parseWorkdays(),
-			'WITHIN', 'GROUPS' => $this->parseSectionCall(name: $name),
-			default => null,
-		};
-	}//end parseSpecial()
+	}//end parseAggregateCall()
 
 	/**
 	 * The aggregate metric a function name calls.
@@ -360,7 +384,7 @@ final class ReportMetricExpression {
 	private static function aggregateOf(string $name): string {
 		return self::AGGREGATES[strtoupper($name)] ?? throw new InvalidArgumentException(
 			sprintf(
-				'Unknown function "%s" in the metric expression; use one of %s, DATEDIFF, DATEDIFF_WORKDAYS, WITHIN, GROUPS',
+				'Unknown function "%s" in the metric expression; use one of %s, DATEDIFF, DATEDIFF_WORKDAYS, SUMPRODUCT, WITHIN, GROUPS',
 				$name,
 				implode(', ', array_keys(self::AGGREGATES))
 			)
@@ -468,6 +492,23 @@ final class ReportMetricExpression {
 
 		return $this->take(kinds: ['string'], message: 'DATEDIFF_WORKDAYS takes its calendar quoted, as \'nl\'');
 	}//end parseCalendar()
+
+	/**
+	 * The arguments of SUMPRODUCT: two number fields.
+	 *
+	 * @return array{metric: string, field: null, filter: array<never, never>, dates: array{factors: array{0: string, 1: string}}}
+	 *
+	 * @throws InvalidArgumentException When a field is missing or not a field.
+	 */
+	private function parseSumProduct(): array {
+		$this->expect(operator: '(');
+		$first = $this->take(kinds: ['name'], message: 'SUMPRODUCT needs two number fields');
+		$this->expect(operator: ',');
+		$second = $this->take(kinds: ['name'], message: 'SUMPRODUCT needs two number fields');
+		$this->expect(operator: ')');
+
+		return ['metric' => self::SUMPRODUCT, 'field' => null, 'filter' => [], 'dates' => ['factors' => [$first, $second]]];
+	}//end parseSumProduct()
 
 	/**
 	 * The optional quoted unit of DATEDIFF, `days` when none is given.

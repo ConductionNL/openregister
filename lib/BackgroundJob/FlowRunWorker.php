@@ -33,9 +33,9 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\BackgroundJob;
 
-use OCA\OpenRegister\Service\Flow\FlowErrorPolicy;
 use DateTime;
 use OCA\OpenRegister\BackgroundJob\Support\AbandonedFlowClaim;
+use OCA\OpenRegister\BackgroundJob\Support\FlowClaimReaper;
 use OCA\OpenRegister\BackgroundJob\Support\FlowReapRun;
 use OCA\OpenRegister\Db\FlowClaimMapperInterface;
 use OCA\OpenRegister\Db\FlowRun;
@@ -46,7 +46,6 @@ use OCA\OpenRegister\Kernel\Contracts\Core\ObjectWriterInterface;
 use OCA\OpenRegister\Service\Flow\FlowConsentSweepInterface;
 use OCA\OpenRegister\Service\Flow\FlowLocatorInterface;
 use OCA\OpenRegister\Service\Flow\FlowRunAdvancerInterface;
-use OCA\OpenRegister\Service\Flow\FlowTokenRouter;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\BackgroundJob\TimedJob;
 use OCP\IAppConfig;
@@ -361,29 +360,13 @@ class FlowRunWorker extends TimedJob {
 	private function failStaleRuns(FlowReapRun $reap): void {
 		foreach ($this->mapper->findStale(before: $reap->cutoff(), limit: self::BATCH) as $run) {
 			$run->setStatus(FlowRun::STATUS_FAILED);
-			$run->setError($this->staleRunError(minutes: $reap->minutes));
+			$run->setError($reap->staleRunError());
 			$run->setUpdated($reap->now);
 			$this->mapper->update($run);
 
 			$this->logFailedRun(message: '[FlowRunWorker] Failed a run abandoned in `running`', run: $run);
 		}
 	}//end failStaleRuns()
-
-	/**
-	 * The error a run reaped from `running` is failed with.
-	 *
-	 * @param int $minutes The stale window in minutes.
-	 *
-	 * @return string
-	 */
-	private function staleRunError(int $minutes): string {
-		return sprintf(
-			'Abandoned: no worker pass has touched this run for over %d minutes, '
-			. 'so the pass that started it did not finish (a fatal, a timeout or a restart). '
-			. 'Retry it to run it again from the start.',
-			$minutes
-		);
-	}//end staleRunError()
 
 	/**
 	 * Release claims a dead worker left behind, and FAIL the branch they held.
@@ -407,143 +390,12 @@ class FlowRunWorker extends TimedJob {
 			return;
 		}
 
+		$reaper = new FlowClaimReaper(runs: $this->mapper, claims: $this->claims, streams: $this->streams, flows: $this->flows, logger: $this->logger);
 		foreach ($this->claims->findOlderThan(before: $reap->cutoff(), limit: self::BATCH) as $claim) {
-			$this->reapClaim(abandoned: new AbandonedFlowClaim(claim: $claim, reap: $reap));
+			$reaper->reap(abandoned: new AbandonedFlowClaim(claim: $claim, reap: $reap));
 		}
 	}//end reapAbandonedClaims()
 
-	/**
-	 * Release one abandoned claim and fail the branch it held, logging (never
-	 * throwing) a failure.
-	 *
-	 * @param AbandonedFlowClaim $abandoned The abandoned claim.
-	 *
-	 * @return void
-	 */
-	private function reapClaim(AbandonedFlowClaim $abandoned): void {
-		try {
-			$this->claims->releaseByOwner(runUuid: $abandoned->runUuid, owner: (string)$abandoned->claim->getOwner());
-			$this->failAbandonedBranch(abandoned: $abandoned);
-			$this->failOrRearmClaimedRun(abandoned: $abandoned);
-			$this->logReapedClaim(abandoned: $abandoned);
-		} catch (Throwable $e) {
-			$this->logger->error(
-				message: '[FlowRunWorker] Could not reap an abandoned claim',
-				context: ['file' => __FILE__, 'line' => __LINE__, 'run' => $abandoned->runUuid, 'error' => $e->getMessage()]
-			);
-		}
-	}//end reapClaim()
-
-	/**
-	 * Fail the stream the abandoned claim held, when it still exists.
-	 *
-	 * @param AbandonedFlowClaim $abandoned The abandoned claim.
-	 *
-	 * @return void
-	 */
-	private function failAbandonedBranch(AbandonedFlowClaim $abandoned): void {
-		$stream = $this->streams->findByRunAndStream(runUuid: $abandoned->runUuid, streamId: $abandoned->branch);
-		if ($stream !== null) {
-			$stream->setStatus(FlowRun::STATUS_FAILED);
-			$stream->setError($abandoned->error);
-			$stream->setUpdated($abandoned->now);
-			$this->streams->update($stream);
-		}
-	}//end failAbandonedBranch()
-
-	/**
-	 * Fail the claimed run, or re-arm it when the step's policy lets a live
-	 * sibling continue.
-	 *
-	 * @param AbandonedFlowClaim $abandoned The abandoned claim.
-	 *
-	 * @return void
-	 */
-	private function failOrRearmClaimedRun(AbandonedFlowClaim $abandoned): void {
-		$run = $this->mapper->findByUuid(uuid: $abandoned->runUuid);
-		// The abandoned step's policy decides the siblings' fate: the
-		// default fails the run; `continue` with a live sibling re-arms
-		// the run for the next pass instead.
-		$run->setStatus(FlowRun::STATUS_FAILED);
-		$run->setError($abandoned->error);
-		$run->setResumeAt(null);
-		$continues = $this->abandonedStepContinues(run: $run, transition: $abandoned->transition);
-		if ($continues === true && $this->hasLiveSibling(runUuid: $abandoned->runUuid, failed: $abandoned->branch) === true) {
-			$run->setStatus(FlowRun::STATUS_QUEUED);
-			$run->setError(null);
-		}
-
-		$run->setUpdated($abandoned->now);
-		$this->mapper->update($run);
-	}//end failOrRearmClaimedRun()
-
-	/**
-	 * Log a reaped claim.
-	 *
-	 * @param AbandonedFlowClaim $abandoned The abandoned claim.
-	 *
-	 * @return void
-	 */
-	private function logReapedClaim(AbandonedFlowClaim $abandoned): void {
-		$this->logger->warning(
-			message: '[FlowRunWorker] Released an abandoned place claim and failed its branch',
-			context: [
-				'file' => __FILE__,
-				'line' => __LINE__,
-				'run' => $abandoned->runUuid,
-				'stream' => $abandoned->branch,
-				'transition' => $abandoned->transition,
-				'owner' => $abandoned->claim->getOwner(),
-			]
-		);
-	}//end logReapedClaim()
-
-	/**
-	 * Whether the abandoned step's `onError` policy lets the run's siblings
-	 * continue. Unknown flow or step reads as the default policy, `stop`.
-	 *
-	 * @param FlowRun $run The run.
-	 * @param string $transition The abandoned transition.
-	 *
-	 * @return bool True when the policy is `continue`.
-	 */
-	private function abandonedStepContinues(FlowRun $run, string $transition): bool {
-		if ($this->flows === null || $transition === '') {
-			return false;
-		}
-
-		try {
-			$flow = $this->flows->resolveFlow((string)$run->getFlowId());
-		} catch (Throwable $e) {
-			return false;
-		}
-
-		if ($flow === null) {
-			return false;
-		}
-
-		$step = (new FlowTokenRouter())->stepFor(flow: $flow, transitionName: $transition);
-
-		return FlowErrorPolicy::continues(step: $step);
-	}//end abandonedStepContinues()
-
-	/**
-	 * Whether any stream of the run other than the failed one is still live.
-	 *
-	 * @param string $runUuid The run.
-	 * @param string $failed The failed stream id.
-	 *
-	 * @return bool True when a sibling can still advance.
-	 */
-	private function hasLiveSibling(string $runUuid, string $failed): bool {
-		foreach ($this->streams->findByRun(runUuid: $runUuid) as $stream) {
-			if ((string)$stream->getStreamId() !== $failed && $stream->isTerminal() === false) {
-				return true;
-			}
-		}
-
-		return false;
-	}//end hasLiveSibling()
 
 	/**
 	 * Fail runs suspended on a signal that never arrived.
