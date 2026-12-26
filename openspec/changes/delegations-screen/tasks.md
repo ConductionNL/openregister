@@ -1,0 +1,6 @@
+- [x] Add a delegations page declared in the manifest, over library components, reading `GET /api/delegations`
+- [x] Allow, Deny and Revoke actions with a confirmation dialog for Revoke
+- [ ] Administrator filter on `actingAs` (needs a text page filter in nextcloud-vue)
+- [x] Give the notification from `DelegationConsentRenderer` a primary link to the page with the request selected
+- [ ] Translations for the new strings in `en.js` and every locale (follow-up)
+- [x] Jest test for the page and the golden render of the notification link

@@ -417,6 +417,7 @@
             "action10.setLink [\"abs:openregister.delegation.answer{\\\"uuid\\\":\\\"g-1\\\"}?allow=0\",\"POST\"]",
             "action10.setPrimary [false]",
             "notification.addParsedAction []",
+            "notification.setLink [\"abs:openregister.dashboard.page[]#/delegations?request=g-1\"]",
             "notification.setIcon [\"abs:img:openregister/app.svg\"]"
         ],
         "bare": [
@@ -436,6 +437,7 @@
             "action10.setLink [\"abs:openregister.delegation.answer{\\\"uuid\\\":\\\"\\\"}?allow=0\",\"POST\"]",
             "action10.setPrimary [false]",
             "notification.addParsedAction []",
+            "notification.setLink [\"abs:openregister.dashboard.page[]#/delegations?request=\"]",
             "notification.setIcon [\"abs:img:openregister/app.svg\"]"
         ],
         "blank": [
@@ -455,6 +457,7 @@
             "action10.setLink [\"abs:openregister.delegation.answer{\\\"uuid\\\":\\\"\\\"}?allow=0\",\"POST\"]",
             "action10.setPrimary [false]",
             "notification.addParsedAction []",
+            "notification.setLink [\"abs:openregister.dashboard.page[]#/delegations?request=\"]",
             "notification.setIcon [\"abs:img:openregister/app.svg\"]"
         ],
         "other": [
@@ -474,6 +477,7 @@
             "action10.setLink [\"abs:openregister.delegation.answer{\\\"uuid\\\":\\\"\\\"}?allow=0\",\"POST\"]",
             "action10.setPrimary [false]",
             "notification.addParsedAction []",
+            "notification.setLink [\"abs:openregister.dashboard.page[]#/delegations?request=\"]",
             "notification.setIcon [\"abs:img:openregister/app.svg\"]"
         ],
         "text flag": [
@@ -493,6 +497,7 @@
             "action10.setLink [\"abs:openregister.delegation.answer{\\\"uuid\\\":\\\"\\\"}?allow=0\",\"POST\"]",
             "action10.setPrimary [false]",
             "notification.addParsedAction []",
+            "notification.setLink [\"abs:openregister.dashboard.page[]#/delegations?request=\"]",
             "notification.setIcon [\"abs:img:openregister/app.svg\"]"
         ],
         "plain": [
@@ -512,6 +517,7 @@
             "action10.setLink [\"abs:openregister.delegation.answer{\\\"uuid\\\":\\\"\\\"}?allow=0\",\"POST\"]",
             "action10.setPrimary [false]",
             "notification.addParsedAction []",
+            "notification.setLink [\"abs:openregister.dashboard.page[]#/delegations?request=\"]",
             "notification.setIcon [\"abs:img:openregister/app.svg\"]"
         ],
         "collaborators": [
@@ -531,6 +537,7 @@
             "action10.setLink [\"abs:openregister.delegation.answer{\\\"uuid\\\":\\\"g-1\\\"}?allow=0\",\"POST\"]",
             "action10.setPrimary [false]",
             "notification.addParsedAction []",
+            "notification.setLink [\"abs:openregister.dashboard.page[]#/delegations?request=g-1\"]",
             "notification.setIcon [\"abs:img:openregister/app.svg\"]"
         ],
         "blank name": [
@@ -550,6 +557,7 @@
             "action10.setLink [\"abs:openregister.delegation.answer{\\\"uuid\\\":\\\"\\\"}?allow=0\",\"POST\"]",
             "action10.setPrimary [false]",
             "notification.addParsedAction []",
+            "notification.setLink [\"abs:openregister.dashboard.page[]#/delegations?request=\"]",
             "notification.setIcon [\"abs:img:openregister/app.svg\"]"
         ],
         "known user": [
@@ -569,6 +577,7 @@
             "action10.setLink [\"abs:openregister.delegation.answer{\\\"uuid\\\":\\\"\\\"}?allow=0\",\"POST\"]",
             "action10.setPrimary [false]",
             "notification.addParsedAction []",
+            "notification.setLink [\"abs:openregister.dashboard.page[]#/delegations?request=\"]",
             "notification.setIcon [\"abs:img:openregister/app.svg\"]"
         ],
         "no user": [
@@ -588,6 +597,7 @@
             "action10.setLink [\"abs:openregister.delegation.answer{\\\"uuid\\\":\\\"\\\"}?allow=0\",\"POST\"]",
             "action10.setPrimary [false]",
             "notification.addParsedAction []",
+            "notification.setLink [\"abs:openregister.dashboard.page[]#/delegations?request=\"]",
             "notification.setIcon [\"abs:img:openregister/app.svg\"]"
         ],
         "unknown user": [
@@ -607,6 +617,7 @@
             "action10.setLink [\"abs:openregister.delegation.answer{\\\"uuid\\\":\\\"\\\"}?allow=0\",\"POST\"]",
             "action10.setPrimary [false]",
             "notification.addParsedAction []",
+            "notification.setLink [\"abs:openregister.dashboard.page[]#/delegations?request=\"]",
             "notification.setIcon [\"abs:img:openregister/app.svg\"]"
         ]
     },
