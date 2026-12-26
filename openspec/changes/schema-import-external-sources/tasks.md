@@ -94,8 +94,8 @@ Acceptance: spec green; pixel diff against `OrAdminSchemaProviders` recorded.
 
 ## L9. Boards into the design-system repository (design lane, independent)
 
-- [ ] 9.1 Fold `boards/OrSchemaImport.html`, `boards/OrSchemaSource.html`, `boards/OrAdminSchemaProviders.html` into `screens-src/zuiddrecht/` as `.dc.html` (DqHeader import, `--sc-*` tokens), register in `screens-src/zuiddrecht/apps/openregister.json` with `cap_*` notes naming `mod-import-standard`, run `build.py --only`, `capabilities.py --no-fetch`, `components.py`, `i18n.py extract --app openregister` and translate. Small fix on `OrSchema.dc.html`: the "Nieuw type uit een standaardmodel" dialog becomes a link to the wizard board.
-- [ ] 9.2 Update this change's `screens.md` and `openspec/specs/schema-import/screens.md` with the three board URLs once deployed.
+- [x] 9.1 Fold `boards/OrSchemaImport.html`, `boards/OrSchemaSource.html`, `boards/OrAdminSchemaProviders.html` into `screens-src/zuiddrecht/` as `.dc.html` (DqHeader import, `--sc-*` tokens), register in `screens-src/zuiddrecht/apps/openregister.json` with `cap_*` notes naming `mod-import-standard`, run `build.py --only`, `capabilities.py --no-fetch`, `components.py`, `i18n.py extract --app openregister` and translate. Small fix on `OrSchema.dc.html`: the "Nieuw type uit een standaardmodel" dialog becomes a link to the wizard board. Done (design-system 6d67959, 23 Dec 2026): the three boards are in `screens-src/zuiddrecht/`, registered in `apps/openregister.json` with `mod-import-standard`, and OrSchema's dialog links to the wizard board. Checked on 24 Dec 2026: all three render in the gallery under openregister.
+- [x] 9.2 Update this change's `screens.md` and `openspec/specs/schema-import/screens.md` with the three board URLs once deployed.
 
 ## Verification (once per lane before push)
 
