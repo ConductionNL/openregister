@@ -123,6 +123,21 @@ final class QueryParserTest extends TestCase {
 	}//end testAnUndeclaredPrefixIsRefused()
 
 	/**
+	 * A BIND that rebinds an in-scope variable is refused, naming it.
+	 *
+	 * @return void
+	 */
+	public function testABindThatRebindsAVariableIsRefused(): void {
+		try {
+			(new QueryParser())->parse(text: 'SELECT * { ?s ?p ?o BIND(1 AS ?o) }');
+			$this->fail(message: 'The parser accepted a BIND of an in-scope variable.');
+		} catch (SparqlSyntaxException $e) {
+			$this->assertStringContainsString(needle: '?o is bound before this BIND', haystack: $e->getMessage());
+			$this->assertSame(expected: 1, actual: $e->sparqlLine);
+		}
+	}//end testABindThatRebindsAVariableIsRefused()
+
+	/**
 	 * The algebra as nested operator names, children in order.
 	 *
 	 * @param array<string,mixed> $node An algebra node.

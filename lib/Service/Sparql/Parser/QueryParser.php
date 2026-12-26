@@ -72,6 +72,27 @@ final class QueryParser {
 	private int $fresh = 0;
 
 	/**
+	 * Blank node labels used by earlier update operations of the request.
+	 *
+	 * @var array<string,bool>
+	 */
+	private array $labels = [];
+
+	/**
+	 * Blank node labels of the update operation being parsed.
+	 *
+	 * @var array<string,bool>
+	 */
+	private array $pendingLabels = [];
+
+	/**
+	 * The projection check of the SELECT just parsed, run once its trailing VALUES is read.
+	 *
+	 * @var array<string,mixed>|null
+	 */
+	private ?array $pendingProjection = null;
+
+	/**
 	 * Whether the query being parsed uses an aggregate.
 	 *
 	 * @var bool
@@ -95,10 +116,17 @@ final class QueryParser {
 		$this->fresh      = 0;
 		$this->aggregated = false;
 		$this->prologue();
-		$query = $this->queryForm();
+		$this->pendingProjection = null;
+		$query  = $this->queryForm();
+		$values = [];
 		if ($this->tokens->accept(value: 'VALUES') === true) {
-			$query['algebra'] = ['op' => 'join', 'args' => [$query['algebra'], $this->dataBlock()]];
+			$block = $this->dataBlock();
+			ScopeRules::checkTrailingValues(algebra: $query['algebra'], values: $block, at: $this->tokens->peek());
+			$query['algebra'] = ['op' => 'join', 'args' => [$query['algebra'], $block]];
+			$values = $block['vars'];
 		}
+
+		$this->checkPendingProjection(supplied: $values);
 
 		if ($this->tokens->peek()->type !== TokenType::EOF) {
 			throw $this->tokens->error(expected: 'end of query');
@@ -122,6 +150,7 @@ final class QueryParser {
 		$this->tokens   = new TokenStream(tokens: (new Tokeniser())->tokenise(text: $text));
 		$this->prefixes = [];
 		$this->fresh    = 0;
+		$this->labels   = [];
 		$operations     = [];
 		do {
 			$this->prologue();
@@ -130,6 +159,7 @@ final class QueryParser {
 			}
 
 			$operations[] = $this->updateOperation();
+			$this->checkLabelsUnshared(operation: end($operations));
 		} while ($this->tokens->accept(value: ';') === true);
 
 		if ($this->tokens->peek()->type !== TokenType::EOF) {
@@ -160,6 +190,54 @@ final class QueryParser {
 			default => throw $this->tokens->error(expected: 'update operation'),
 		};
 	}//end updateOperation()
+
+	/**
+	 * Refuse a variable in ground data, a variable graph in data, and a blank node in data or templates that delete.
+	 *
+	 * @param list<array{graph: array<string,mixed>|null, triple: array<int,array<string,mixed>>}> $quads      The quads.
+	 * @param bool                                                                              $ground     Whether no variables are allowed (DATA).
+	 * @param bool                                                                              $blankNodes Whether blank nodes are allowed (INSERT).
+	 *
+	 * @return void
+	 *
+	 * @throws SparqlSyntaxException On the first forbidden term.
+	 */
+	private function checkQuads(array $quads, bool $ground, bool $blankNodes): void {
+		foreach ($quads as $quad) {
+			foreach ([$quad['graph'], ...$quad['triple']] as $term) {
+				$type = ($term['type'] ?? '');
+				if (($type === 'var' && $ground === true) || ($type === 'bnode' && $blankNodes === false)) {
+					throw $this->tokens->error(expected: sprintf('no %s here (found %s)', ['var' => 'variable', 'bnode' => 'blank node'][$type], $term['value']));
+				}
+
+				if ($type === 'bnode' && str_contains($term['value'], ' ') === false) {
+					$this->pendingLabels[$term['value']] = true;
+				}
+			}
+		}
+	}//end checkQuads()
+
+	/**
+	 * Refuse a blank node label that an earlier operation of the same request used.
+	 *
+	 * @param array<string,mixed> $operation The operation just parsed.
+	 *
+	 * @return void
+	 *
+	 * @throws SparqlSyntaxException When a label is shared.
+	 */
+	private function checkLabelsUnshared(array $operation): void {
+		unset($operation);
+		foreach (array_keys($this->pendingLabels) as $label) {
+			if (isset($this->labels[$label]) === true) {
+				throw $this->tokens->error(expected: sprintf('a blank node label not used by an earlier operation (_:%s)', $label));
+			}
+
+			$this->labels[$label] = true;
+		}
+
+		$this->pendingLabels = [];
+	}//end checkLabelsUnshared()
 
 	/**
 	 * `LOAD <iri> (INTO GRAPH <iri>)?`.
@@ -244,10 +322,20 @@ final class QueryParser {
 	 */
 	private function dataOrModify(): array {
 		$next = $this->tokens->peek(ahead: 1)->value;
+		if ($this->tokens->is(value: 'INSERT') === true && $next === 'WHERE') {
+			throw new SparqlSyntaxException(
+				problem: 'INSERT WHERE is not SPARQL; use INSERT { ... } WHERE { ... }',
+				sparqlLine: $this->tokens->peek()->line,
+				sparqlColumn: $this->tokens->peek()->column,
+				expected: '{'
+			);
+		}
+
 		if ($this->tokens->is(value: 'WITH') === false && ($next === 'DATA' || $next === 'WHERE')) {
 			$keyword = $this->tokens->next()->value;
 			$this->tokens->next();
 			$quads = $this->quadPattern();
+			$this->checkQuads(quads: $quads, ground: ($next === 'DATA'), blankNodes: ($keyword === 'INSERT'));
 			if ($next === 'WHERE') {
 				return ['op' => 'modify', 'with' => null, 'delete' => $quads, 'insert' => [], 'using' => [], 'pattern' => self::quadAlgebra(quads: $quads)];
 			}
@@ -272,6 +360,7 @@ final class QueryParser {
 		foreach (['DELETE' => 'delete', 'INSERT' => 'insert'] as $keyword => $key) {
 			if ($this->tokens->accept(value: $keyword) === true) {
 				$modify[$key] = $this->quadPattern();
+				$this->checkQuads(quads: $modify[$key], ground: false, blankNodes: ($keyword === 'INSERT'));
 			}
 		}
 
@@ -334,6 +423,23 @@ final class QueryParser {
 	}//end quadAlgebra()
 
 	/**
+	 * Run the projection scope check of the last SELECT, once its trailing VALUES is known.
+	 *
+	 * @param list<string> $supplied Variables a trailing VALUES supplies.
+	 *
+	 * @return void
+	 */
+	private function checkPendingProjection(array $supplied): void {
+		if ($this->pendingProjection === null) {
+			return;
+		}
+
+		$check = $this->pendingProjection;
+		$this->pendingProjection = null;
+		ScopeRules::checkProjection(projection: $check['projection'], scope: $check['scope'] + ['supplied' => $supplied], at: $check['at']);
+	}//end checkPendingProjection()
+
+	/**
 	 * BASE and PREFIX declarations.
 	 *
 	 * @return void
@@ -350,7 +456,7 @@ final class QueryParser {
 			}
 
 			$prefix = $this->tokens->next();
-			if ($prefix->type !== TokenType::PNAME || str_ends_with($prefix->value, ':') === false) {
+			if ($prefix->type !== TokenType::PNAME || strpos($prefix->value, ':') !== (strlen($prefix->value) - 1)) {
 				throw $this->tokens->error(expected: 'prefix name');
 			}
 
@@ -389,7 +495,9 @@ final class QueryParser {
 		$projection = $this->projection();
 		$dataset    = $this->dataset();
 		$pattern    = $this->where();
+		$start      = $this->tokens->peek();
 		$algebra    = $this->solutionModifiers(pattern: $pattern, projection: $projection);
+		$this->pendingProjection = ['projection' => $projection, 'scope' => ['where' => $pattern, 'algebra' => $algebra], 'at' => $start];
 		if ($modifier !== null) {
 			$algebra = ['op' => $modifier, 'pattern' => $algebra];
 		}
@@ -547,7 +655,7 @@ final class QueryParser {
 
 		foreach (($projection ?? []) as $item) {
 			if ($item['expr'] !== null) {
-				$pattern = ['op' => 'extend', 'var' => $item['var'], 'expr' => $item['expr'], 'pattern' => $pattern];
+				$pattern = ['op' => 'extend', 'var' => $item['var'], 'expr' => $item['expr'], 'pattern' => $pattern, 'select' => true];
 			}
 		}
 
@@ -698,7 +806,10 @@ final class QueryParser {
 		if ($this->tokens->accept(value: 'SELECT') === true) {
 			$aggregated = $this->aggregated;
 			$this->aggregated = false;
+			$outer = $this->pendingProjection;
 			$query = $this->select();
+			$this->checkPendingProjection(supplied: []);
+			$this->pendingProjection = $outer;
 			$this->aggregated = $aggregated;
 			$this->tokens->expect(value: '}');
 			return $query['algebra'];
@@ -794,6 +905,10 @@ final class QueryParser {
 		$expression = $this->expression();
 		$this->tokens->expect(value: 'AS');
 		$variable = $this->variableName();
+		if (in_array($variable, ScopeRules::inScope(node: $algebra), true) === true) {
+			throw $this->tokens->error(expected: sprintf('a variable not yet in scope (?%s is bound before this BIND)', $variable));
+		}
+
 		$this->tokens->expect(value: ')');
 
 		return ['op' => 'extend', 'var' => $variable, 'expr' => $expression, 'pattern' => $algebra];
@@ -920,10 +1035,12 @@ final class QueryParser {
 	private function triplesSameSubject(): array {
 		$triples = [];
 		$subject = $this->node(triples: $triples);
-		if ($this->tokens->is(value: '.') === true || $this->tokens->is(value: '}') === true) {
-			if (($subject['anonymous'] ?? false) === true) {
+		if ($this->endsPropertyList() === true) {
+			if (($subject['anonymous'] ?? false) === true && $triples !== []) {
 				return $triples;
 			}
+
+			throw $this->tokens->error(expected: 'predicate');
 		}
 
 		return array_merge($triples, $this->propertyList(subject: $subject));
@@ -1128,7 +1245,7 @@ final class QueryParser {
 			return $this->term();
 		}
 
-		$node = ['type' => 'bnode', 'value' => 'b'.(++$this->fresh), 'anonymous' => true];
+		$node = ['type' => 'bnode', 'value' => 'anon '.(++$this->fresh), 'anonymous' => true];
 		if ($this->tokens->accept(value: ']') === false) {
 			$triples = array_merge($triples, $this->propertyList(subject: $node));
 			$this->tokens->expect(value: ']');

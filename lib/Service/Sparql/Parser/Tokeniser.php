@@ -62,7 +62,7 @@ final class Tokeniser {
 			[TokenType::STRING, "'((?:[^'\\\\\\n\\r]|\\\\.)*)'"],
 			[TokenType::STRING, '"((?:[^"\\\\\n\r]|\\\\.)*)"'],
 			[TokenType::LANGTAG, '@([a-zA-Z]+(?:-[a-zA-Z0-9]+)*)'],
-			[TokenType::VARIABLE, '[?$]([\p{L}\p{N}_\x{00B7}\x{0300}-\x{036F}\x{203F}-\x{2040}]+)'],
+			[TokenType::VARIABLE, '[?$]([\p{L}\p{N}_\x{00B7}\x{0300}-\x{036F}\x{203F}-\x{2040}]+)(?!:)'],
 			[TokenType::BNODE, '_:([\p{L}\p{N}_](?:[\p{L}\p{N}_.\-]*[\p{L}\p{N}_\-])?)'],
 			[TokenType::DOUBLE, '(\d+\.\d*[eE][+-]?\d+|\.\d+[eE][+-]?\d+|\d+[eE][+-]?\d+)'],
 			[TokenType::DECIMAL, '(\d*\.\d+)'],
@@ -89,6 +89,14 @@ final class Tokeniser {
 		$position = ['offset' => 0, 'line' => 1, 'column' => 1];
 		while ($position['offset'] < strlen($text)) {
 			[$type, $spelling, $value] = $this->match(text: $text, position: $position);
+			if ($type === TokenType::STRING && preg_match('/\\\\u[dD][89a-fA-F][0-9a-fA-F]{2}/', $value) === 1) {
+				throw new SparqlSyntaxException(
+					problem: 'A string escapes a surrogate code point',
+					sparqlLine: $position['line'],
+					sparqlColumn: $position['column']
+				);
+			}
+
 			if ($type !== null) {
 				$tokens[] = new Token(type: $type, value: $this->meaning(type: $type, value: $value), line: $position['line'], column: $position['column']);
 			}
