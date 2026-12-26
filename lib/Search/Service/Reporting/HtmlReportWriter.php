@@ -385,7 +385,7 @@ HTML;
 	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-configurable-report-templates
 	 */
 	private function rowLabel(array $group): string {
-		$label = (string)($group['key'] ?? $group['label'] ?? '');
+		$label = (string)($group['label'] ?? $group['key'] ?? '');
 		if (($group['forecast'] ?? false) === true) {
 			return $label . ' (forecast)';
 		}

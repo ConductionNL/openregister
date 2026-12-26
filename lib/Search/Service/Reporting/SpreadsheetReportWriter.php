@@ -246,7 +246,7 @@ class SpreadsheetReportWriter {
 	}//end dataTable()
 
 	/**
-	 * One group as a table row: its key (or label) and its value (or count).
+	 * One group as a table row: its label (or key) and its value (or count).
 	 *
 	 * @param mixed $group One aggregation group.
 	 *
@@ -406,7 +406,7 @@ class SpreadsheetReportWriter {
 	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-configurable-report-templates
 	 */
 	private function rowLabel(array $group): string {
-		$label = (string)($group['key'] ?? $group['label'] ?? '');
+		$label = (string)($group['label'] ?? $group['key'] ?? '');
 		if (($group['forecast'] ?? false) === true) {
 			return $label . ' (forecast)';
 		}

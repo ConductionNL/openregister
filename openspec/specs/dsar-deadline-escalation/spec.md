@@ -36,6 +36,7 @@ materialised calculations.
 - **THEN** no write occurs for the unchanged value and no duplicate reminder is dispatched (the `calculatedChange` previously/eq boundary guard fires only on the crossing)
 
 #### Scenario: Terminal cases are left alone
+- @e2e exclude covered by tests/Unit/Service/Calculation/TemporalCalculationSweepServiceTest.php::testSweepRewritesOnlyChangedNonTerminalObjects (phpunit)
 
 
 - **WHEN** a case is in a terminal lifecycle state (fulfilled, refused, closed)
@@ -61,6 +62,7 @@ declared on the register (ADR-031), not hard-coded in the job.
 - **AND** `breachedAt` is set on the case through the same audited write
 
 #### Scenario: Breach stamp is written once
+- @e2e exclude covered by tests/Unit/Service/Calculation/TemporalCalculationSweepServiceTest.php::testRecomputeMatrixIncludingBreachStamp (the original stamp is kept) and ::testSweepRewritesOnlyChangedNonTerminalObjects (an unchanged recompute writes nothing, so no second breach notification) (phpunit)
 
 
 - **WHEN** later sweeps recompute an already-breached case
