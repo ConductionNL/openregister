@@ -1053,3 +1053,5 @@ pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present
 pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
 2026-12-26T19:21:07Z dd-2 start
 pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
+2026-12-26T19:22:24Z dd-6 end ConductionNL/openregister#16959 PR #17705 into feature/refactoring: eight service units under the 15-line bound, head 035969b9, ready for review
+- 2026-12-26T19:22:24Z dd-6 run-end 34m reason:other: review queue empty; one story slice of eight units built and handed to review, wound down at the end of the time box (state-branch fetch in the shallow clone hung, re-cloned blobless) stories:ConductionNL/openregister#16959
