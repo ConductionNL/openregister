@@ -325,3 +325,6 @@
 pat-check jc-3 as=juanclaude-conduction expected=none pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=MISMATCH
 2026-12-26T01:40:31Z jc-3 run-end 12m reason:no-buildable-story-found(queue empty; ready stories already built or need deep-history gate setup; slice stories not started) stories:none
 - 2026-12-26T02:38:16Z jc-3 start pat-check jc-3 as=juanclaude-conduction expected=none pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=MISMATCH
+- 2026-12-26T03:05:54Z jc-3 end ConductionNL/openregister#17280 PR 17287 (dry-run counts loop-body writers); reviewed integriq#5285 (approve)
+- 2026-12-26T03:05:54Z jc-3 end ConductionNL/thematiq#3758 PR 3797 (six units under the floor)
+- 2026-12-26T03:05:54Z jc-3 run-end 27m reason:other: the stories I found were already built or too large to build in the time left; two PRs opened, one review posted stories:openregister#17280,thematiq#3758
