@@ -259,10 +259,25 @@ final class ReportCurrentValueRule {
 			throw new InvalidArgumentException('`currentValue` MUST name `schema`, `match` and `compare`');
 		}
 
+		self::assertFields(compare: $compare);
+	}//end assertMatch()
+
+	/**
+	 * Refuse a `compare` part without its two fields.
+	 *
+	 * @param array<string, mixed> $compare The `compare` part.
+	 *
+	 * @return void
+	 *
+	 * @throws InvalidArgumentException When a field is missing.
+	 *
+	 * @spec openspec/changes/report-current-value-match/specs/rapportage-bi-export/spec.md
+	 */
+	private static function assertFields(array $compare): void {
 		if (is_string($compare['field'] ?? null) === false || is_string($compare['relatedField'] ?? null) === false) {
 			throw new InvalidArgumentException('`currentValue.compare` MUST name `field` and `relatedField`');
 		}
-	}//end assertMatch()
+	}//end assertFields()
 
 	/**
 	 * Refuse an unknown comparison.
