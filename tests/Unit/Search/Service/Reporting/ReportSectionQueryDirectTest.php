@@ -170,4 +170,28 @@ final class ReportSectionQueryDirectTest extends TestCase {
 		$this->assertSame('yellow', $data['metric']['level']);
 		$this->assertSame(['green', 'yellow', 'red'], array_column($data['metric']['thresholds'], 'level'));
 	}//end testAnEightyFivePercentSlaIsYellowAndCarriesItsThresholds()
-}//end class
+
+	/**
+	 * @spec openspec/changes/report-audit-trail-source/specs/rapportage-bi-export/spec.md#requirement-a-report-template-can-count-the-audit-trail
+	 */
+	public function testAnAuditTrailSourceIsCountedByTheTrailNotTheObjectRunner(): void {
+		$source = new ReportSectionSource(['dataSource' => ['type' => 'auditTrail']], []);
+		$section = ['type' => 'grouped', 'groupBy' => 'action'];
+		$counts = $this->createMock(\OCA\OpenRegister\Search\Service\Reporting\ReportAuditTrailCounts::class);
+		$counts->expects($this->once())->method('data')->with($source, $section, self::period())
+			->willReturn(['groups' => [['key' => 'update', 'value' => 4]]]);
+		$runner = $this->createMock(AggregationRunnerInterface::class);
+		$runner->expects($this->never())->method('runAdhocByRef');
+		$query = new ReportSectionQuery(new AggregationControllerServices($runner, $this->createMock(TimeseriesRequestValidator::class)), null, $counts);
+
+		$this->assertSame(['groups' => [['key' => 'update', 'value' => 4]]], $query->data($source, $section, self::period()));
+	}
+
+	/**
+	 * @spec openspec/changes/report-audit-trail-source/specs/rapportage-bi-export/spec.md#requirement-a-report-template-can-count-the-audit-trail
+	 */
+	public function testAnAuditTrailSourceWithoutTheTrailCounterIsRefused(): void {
+		$this->expectException(\InvalidArgumentException::class);
+		$this->query([])->data(new ReportSectionSource(['dataSource' => ['type' => 'auditTrail']], []), ['type' => 'total'], self::period());
+	}
+}
