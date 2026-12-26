@@ -267,7 +267,7 @@ class FlowCodeTestController extends Controller {
 
 		$inputs = [];
 		foreach ($items as $item) {
-			if (is_array($item) === false || ($item !== [] && array_is_list($item) === true)) {
+			if ($this->isItemObject(item: $item) === false) {
 				return null;
 			}
 
@@ -276,4 +276,15 @@ class FlowCodeTestController extends Controller {
 
 		return $inputs;
 	}//end sampleItems()
+
+	/**
+	 * Whether a posted sample item is an object (an empty array or a keyed one), not a list or a scalar.
+	 *
+	 * @param mixed $item The posted item.
+	 *
+	 * @return bool True when the item can be a runner input.
+	 */
+	private function isItemObject(mixed $item): bool {
+		return is_array($item) === true && ($item === [] || array_is_list($item) === false);
+	}//end isItemObject()
 }//end class
