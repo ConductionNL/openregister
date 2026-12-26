@@ -37,6 +37,8 @@ use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 
 #[CoversClass(RegistrySubscriptionService::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Registry\RegistryInboundPatcher::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Registry\RegistryIdentities::class)]
 #[UsesClass(RegistryInboundServices::class)]
 #[UsesClass(RegistryIdentity::class)]
 #[UsesClass(InboundUpdateRun::class)]

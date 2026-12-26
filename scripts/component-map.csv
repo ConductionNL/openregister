@@ -4719,6 +4719,7 @@ Service/CommentsCollectionCatalog.php,,Service,,,,,Processes
 Service/DeepLinkResolverInterface.php,,Service,,,,,Core
 Service/DemoDataServiceInterface.php,,Service,,,,,Core
 Service/DescriptorImportTarget.php,,Service,,,,,Configuration
+Service/DescriptorImports.php,,Service,,,,,Configuration
 Service/DescriptorReimportRun.php,,Service,,,,,Configuration
 Service/DisposalSweep.php,,Service,,,,,Compliance
 Service/DsarGuards.php,,Service,,,,,Compliance
@@ -4882,6 +4883,7 @@ Service/SharedSchemaUse.php,,Service,,,,,Configuration
 Service/ShippedRegister.php,,Service,,,,,Kernel
 Service/SkosNodeReader.php,,Service,,,,,Configuration
 Service/SourceLanguageLookup.php,,Service,,,,,Core
+Service/TranslationRowWriter.php,,Service,,,,,Core
 Service/StoredEvent.php,,Service,,,,,Integrations
 Service/StoredTask.php,,Service,,,,,Processes
 Service/TableDeletionOptions.php,,Service,,,,,Kernel
@@ -6071,6 +6073,8 @@ Service/File/DocumentStreamHash.php,,Service,,,,,Core
 Search/Service/OData/ODataQueryTranslator.php,,Search,,,,,Search
 Search/Service/OData/ODataRefusal.php,,Search,,,,,Search
 Search/Service/OData/ODataService.php,,Search,,,,,Search
+Search/Service/OData/ODataEntityReads.php,,Search,,,,,Search
+Search/Service/OData/ODataPageSearch.php,,Search,,,,,Search
 Service/Object/ClassificationFloorCheck.php,,Service,,,,,Core
 Files/Listener/ObjectFileVersionAuthorListener.php,146,Files,Files,Files/Listener/ObjectFileVersionAuthorListener.php,0,,Files
 Kernel/Contracts/GrantHoldInterface.php,,Kernel,,,,,Kernel
