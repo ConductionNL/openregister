@@ -613,3 +613,5 @@ pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PA
 - 2026-12-26T19:53:37Z cx-2 run-end 21m reason:context-full stories:ConductionNL/openregister#17037
 2026-12-26T19:53:13Z cx-6 start pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
 2026-12-26T19:54:04Z cx-5 start pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
+2026-12-26T20:27:06Z cx-4 end ConductionNL/openregister#17542 draft #17547 at 0d498e9a: shared scan rules (ScanListLenses, ScanRules, ScanAccessResolver) used by AggregationRunner with unchanged SQL, ScanCompiler tested on SQLite; reviewed #16492 (FIXED: main merged, test added, spec fixed)
+- 2026-12-26T20:27:06Z cx-4 run-end 40m reason:other: time used, review queue empty, #17542 continues at executePlan(); own red PRs #17405 #17444 still wait on main fixes and .github#1164 stories:ConductionNL/openregister#17542,ConductionNL/openregister#16492
