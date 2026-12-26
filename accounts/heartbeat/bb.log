@@ -313,3 +313,5 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 - 2026-12-26T12:03:13Z bb-7 reviews openregister#17321 APPROVE, openregister#17487 FIXED (synced the unsynced spec delta), portaliq#5338 APPROVE, shillinq#4355 APPROVE, portaliq#5330 APPROVE
 - 2026-12-26T12:03:13Z bb-7 run-end 40m reason:story-done-next-taken stories:ConductionNL/openregister#17476,ConductionNL/shillinq#4333,ConductionNL/openregister#17483,ConductionNL/openregister#17171
 2026-12-26T12:04:21Z bb-4 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
+2026-12-26T12:06:20Z bb-4 end ConductionNL/openregister#17036 already built in #16873, waits on Ruben security review; claim released
+- 2026-12-26T12:06:20Z bb-4 run-end 12m reason:other: review queue held only a 124-file conflict PR (hermiq#2469, too big to review), ready stories were already built or waiting on others stories:openregister#17036
