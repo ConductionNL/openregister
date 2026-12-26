@@ -73,6 +73,7 @@ use Psr\Log\NullLogger;
  * @uses \OCA\OpenRegister\Service\BulkJob\RehearsedJob
  * @uses \OCA\OpenRegister\Service\BulkJob\BulkJobStall
  * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
+ * @uses \OCA\OpenRegister\Service\BulkJob\BulkJobRules
  */
 final class BulkJobServiceQuietEdgesTest extends TestCase {
 
