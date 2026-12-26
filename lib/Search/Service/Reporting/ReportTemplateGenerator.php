@@ -17,6 +17,12 @@
  *               (`COUNT(status='afgehandeld') / COUNT(*) * 100`), rounded
  *               to `decimals`, with an optional threshold `level`.
  *
+ * A template with `result` (`{"schema": "report-result"}`, optionally with
+ * its own `register`; else the data source's) stores every run, rendered or
+ * scheduled, as one object in that schema: the template, the period, the
+ * parameters, the format and each section's figures, copied so later data
+ * changes leave it as it was.
+ *
  * A section with `compareWithPreviousYear` is followed by the same section
  * over the period one year earlier, one with `compareWithPreviousPeriod` by
  * the period of the same length just before it, and one with `years: N` is
@@ -77,13 +83,13 @@ class ReportTemplateGenerator {
 	/**
 	 * Constructor.
 	 *
-	 * @param ReportSectionQuery  $sectionQuery  Counts each section with the caller's rights.
-	 * @param ReportRenderService $renderService Writes the report in the chosen format.
-	 * @param ReportTemplateAudience|null $audience Decides who may render a template that names an audience; without it such a template is refused.
+	 * @param ReportSectionQuery          $sectionQuery Counts each section with the caller's rights.
+	 * @param ReportOutput                $output       Writes the report and keeps its result when the template asks.
+	 * @param ReportTemplateAudience|null $audience     Decides who may render a template that names an audience; without it such a template is refused.
 	 */
 	public function __construct(
 		private readonly ReportSectionQuery $sectionQuery,
-		private readonly ReportRenderService $renderService,
+		private readonly ReportOutput $output,
 		private readonly ?ReportTemplateAudience $audience = null,
 	) {
 	}//end __construct()
@@ -105,11 +111,33 @@ class ReportTemplateGenerator {
 	 */
 	public function generate(array $template, ReportPeriod $period, string $format): array {
 		$this->assertAudience(template: $template);
+		$this->output->check(template: $template);
 		if (array_key_exists('fiscalYearStart', $template) === true) {
 			new ReportFiscalYear(startMonth: (int)$template['fiscalYearStart']);
 		}
 
-		$sections = $this->sections(template: $template);
+		$resolved = $this->resolvedSections(template: $template, period: $period);
+		$content  = new ReportContent(
+			dashboard: $this->reportPayload(template: $template, period: $period, widgets: array_column($resolved, 'widget')),
+			resolvedWidgets: $resolved
+		);
+
+		return $this->output->write(content: $content, run: ['template' => $template, 'period' => $period, 'format' => $format]);
+	}//end generate()
+
+	/**
+	 * Every section resolved over the period in template order, each with the comparison periods it asks for.
+	 * Sections are computed in dependency order, so a `within` section sees the keys of the section it names.
+	 *
+	 * @param array<string, mixed> $template The template.
+	 * @param ReportPeriod         $period   The period.
+	 *
+	 * @return array<int, array{widget: array<string, mixed>, data: array<string, mixed>}>
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) ReportSectionWithin is a stateless helper over the template's sections.
+	 */
+	private function resolvedSections(array $template, ReportPeriod $period): array {
+		$sections   = $this->sections(template: $template);
 		$byPosition = [];
 		$keys       = [];
 		$sets       = [];
@@ -126,18 +154,11 @@ class ReportTemplateGenerator {
 			}
 
 			$byPosition[$position] = $this->periodBlocks(template: $template, section: $section, period: $period, current: $current);
-		}
+		}//end foreach
 
 		ksort($byPosition);
-		$resolved = array_merge(...array_values($byPosition));
-
-		$content = new ReportContent(
-			dashboard: $this->reportPayload(template: $template, period: $period, widgets: array_column($resolved, 'widget')),
-			resolvedWidgets: $resolved
-		);
-
-		return $this->renderService->renderContent(content: $content, format: $format);
-	}//end generate()
+		return array_merge(...array_values($byPosition));
+	}//end resolvedSections()
 
 	/**
 	 * Refuse a template whose audience the signed-in user is outside of; one that names an audience is refused when nobody can decide.
@@ -213,8 +234,7 @@ class ReportTemplateGenerator {
 
 		if ($type === 'metric') {
 			// Parsed before anything is read, so a typo is a 400 rather than half a report.
-			new ReportMetricExpression(expression: (string)($section['expression'] ?? ''));
-			ReportMetricLevel::thresholds(thresholds: ($section['thresholds'] ?? []));
+			$this->sectionQuery->assertMetric(section: $section);
 		}
 	}//end assertSection()
 

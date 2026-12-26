@@ -44,6 +44,10 @@ use OCA\OpenRegister\Search\Service\Reporting\ReportTemplateGenerator;
 use OCA\OpenRegister\Search\Service\Reporting\ReportWriters;
 use OCA\OpenRegister\Search\Service\Reporting\SpreadsheetReportWriter;
 use OCA\OpenRegister\Service\Aggregation\AggregationRunnerInterface;
+use OCA\OpenRegister\Search\Service\Reporting\ReportOutput;
+use OCA\OpenRegister\Search\Service\Reporting\ReportResultStore;
+use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
+use OCA\OpenRegister\Db\ObjectEntity;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
@@ -74,6 +78,9 @@ use Psr\Log\LoggerInterface;
 #[UsesClass(\OCA\OpenRegister\Service\Export\SpreadsheetCell::class)]
 #[UsesClass(NotAuthorizedException::class)]
 #[UsesClass(HtmlReportWriter::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Service\Reporting\ReportOutput::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Service\Reporting\ReportResultStore::class)]
 class ReportTemplateGeneratorTest extends TestCase {
 
 	/**
@@ -100,7 +107,7 @@ class ReportTemplateGeneratorTest extends TestCase {
 		];
 	}//end template()
 
-	private function generator(?callable $groups = null): ReportTemplateGenerator {
+	private function generator(?callable $groups = null, ?ReportResultStore $results = null): ReportTemplateGenerator {
 		$groups ??= static fn (AggregationQuery $query): array => [['key' => 'b', 'value' => 4], ['key' => 'z', 'value' => 1]];
 		$runner = $this->createMock(AggregationRunnerInterface::class);
 		$runner->method('findSchema')->willReturn(new Schema());
@@ -141,7 +148,7 @@ class ReportTemplateGeneratorTest extends TestCase {
 			$this->createMock(LoggerInterface::class)
 		);
 
-		return new ReportTemplateGenerator(new ReportSectionQuery(new AggregationControllerServices($runner, $validator)), $render);
+		return new ReportTemplateGenerator(new ReportSectionQuery(new AggregationControllerServices($runner, $validator)), new ReportOutput($render, $results));
 	}//end generator()
 
 	private function generatedWidgets(array $template, string $from = '2026-01-01', string $to = '2026-12-31'): array {
@@ -299,7 +306,7 @@ class ReportTemplateGeneratorTest extends TestCase {
 		$runner->method('runAdhocByRef')->willThrowException(new NotAuthorizedException('no read'));
 		$generator = new ReportTemplateGenerator(
 			new ReportSectionQuery(new AggregationControllerServices($runner, $this->createMock(TimeseriesRequestValidator::class))),
-			$this->createMock(ReportRenderService::class)
+			new ReportOutput($this->createMock(ReportRenderService::class))
 		);
 
 		$this->expectException(NotAuthorizedException::class);
@@ -324,6 +331,36 @@ class ReportTemplateGeneratorTest extends TestCase {
 		$template['sections'] = [['key' => 'x', 'type' => 'grouped']];
 		$this->generator()->generate($template, new ReportPeriod('2026-01-01', '2026-12-31'), 'csv');
 	}//end testAGroupedSectionWithoutGroupByIsRefused()
+
+	public function testATemplateWithAResultSchemaStoresTheRunOnce(): void {
+		$saved = [];
+		$objects = $this->createMock(ObjectOperationsInterface::class);
+		$objects->method('saveObject')->willReturnCallback(function (array $object) use (&$saved): ObjectEntity {
+			$saved[] = $object;
+			return new ObjectEntity();
+		});
+		$template = $this->template();
+		$template['result'] = ['schema' => 'report-result'];
+
+		$this->generator(results: new ReportResultStore($objects))->generate($template, new ReportPeriod('2026-01-01', '2026-12-31'), 'csv');
+
+		$this->assertCount(1, $saved);
+		$this->assertSame('csv', $saved[0]['format']);
+		$this->assertNotSame([], $saved[0]['figures']);
+	}//end testATemplateWithAResultSchemaStoresTheRunOnce()
+
+	public function testAResultWithoutSchemaIsRefusedBeforeAnythingIsRead(): void {
+		$template = $this->template();
+		$template['result'] = ['register' => 'zaken'];
+
+		try {
+			$this->generator(results: new ReportResultStore($this->createMock(ObjectOperationsInterface::class)))->generate($template, new ReportPeriod('2026-01-01', '2026-12-31'), 'csv');
+			$this->fail('a result without a schema is refused');
+		} catch (InvalidArgumentException $e) {
+			$this->assertStringContainsString('`result`', $e->getMessage());
+			$this->assertSame([], $this->runs, 'nothing was read');
+		}
+	}//end testAResultWithoutSchemaIsRefusedBeforeAnythingIsRead()
 
 	public function testAColumnByThatIsNotASecondFieldOfAGroupedSectionIsRefused(): void {
 		foreach ([
