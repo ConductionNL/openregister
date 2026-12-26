@@ -26,10 +26,20 @@ def _path(ref):
 def _sync():
     _git("fetch", "-q", "--depth", "50", "--no-tags", "origin", "sig-pipeline/state")
     if _git("merge", "-q", "--no-edit", "FETCH_HEAD").returncode != 0:
-        # A conflict can only be another worker's claim file: theirs landed first.
+        # A claim file conflict is another worker's claim: theirs landed first. The append-only .log and .tsv files
+        # (heartbeats) keep both sides, as in st-push.sh. Anything else aborts the merge: a clone left mid-merge
+        # fails every later push, and each claim then reads as lost (26 Dec 2026, cx-3: four claims in a row).
         _git("checkout", "--theirs", "accounts/claims")
         _git("add", "-A", "accounts/claims")
-        _git("commit", "-qm", "Merge sig-pipeline/state")
+        for f in _git("diff", "--name-only", "--diff-filter=U").stdout.split():
+            if f.endswith((".log", ".tsv")):
+                p = os.path.join(ST, f)
+                keep = [l for l in open(p).read().splitlines(True)
+                        if not (l.startswith(("<<<<<<< ", ">>>>>>> ")) or l == "=======\n")]
+                open(p, "w").write("".join(keep))
+                _git("add", f)
+        if _git("commit", "-qm", "Merge sig-pipeline/state").returncode != 0:
+            _git("merge", "--abort")
 
 
 def holder(ref, hours):

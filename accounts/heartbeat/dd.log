@@ -1138,6 +1138,10 @@ pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present
 2026-12-26T22:42:09Z dd-5 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
 2026-12-26T22:44:10Z dd-7 end ConductionNL/openregister#16979 PR #17810: five hub classes under the fan-in bound (CredentialBroker 20->9, TaskMapper 28->1, EntityRecognitionHandler 14->6, FlowService 14->9, ConditionMatcher 17->3); reviews: approved #17761 #17770 #17772; merged main into red #16549
 - 2026-12-26T22:44:10Z dd-7 run-end 50m reason:other: run time used stories:ConductionNL/openregister#16979
+2026-12-26T22:49:06Z dd-6 start
+pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
+2026-12-26T23:22:07Z dd-5 end ConductionNL/openregister#16962 PR #17843 into feature/refactoring: 27 service units to McCabe 5 or less, 10 new test files; claim released with progress comment; review queue had only #17751 (taken by another worker) and two conflicts
+- 2026-12-26T23:22:07Z dd-5 run-end 39m reason:other: slice PR opened and claim released, review queue empty for this account stories:ConductionNL/openregister#16962
 2026-12-26T22:54:09Z dd-1 end ConductionNL/openregister#16958 PR #17814 into feature/refactoring: 11 service units under the size bound (RetentionRowScanner, LinkedRetentionConflictFinder, TimeEntryCaptureService, OasService), claim released
 2026-12-26T22:54:09Z dd-1 end ConductionNL/openregister#16962 PR #17816 into feature/refactoring: 11 units to McCabe 5 or less in 9 files, claim released
 2026-12-26T22:54:09Z dd-1 end ConductionNL/openregister#16983 PR #17821 into feature/refactoring: RunFlowOperation CBO 14 -> 12, baseline line removed, claim released
@@ -1158,3 +1162,11 @@ pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present
 - 2026-12-26T23:07:57Z dd-3 run-end 39m reason:other: run budget used after correcting an early end at 36m; slice pushed and claims released stories:ConductionNL/openregister#16959,ConductionNL/openregister#16965
 2026-12-26T23:39:46Z dd-7 end ConductionNL/openregister#16979 PR #17851 TransitionEngine fan-in 15->3; reviewed #17737 (APPROVE), accepted #17753 for dd-2, #16978 moved to in-review on #17785
 - 2026-12-26T23:39:46Z dd-7 run-end 48m reason:other: 45 minutes used stories:ConductionNL/openregister#16979,ConductionNL/openregister#16978
+- 2026-12-26T23:14:04Z dd-1 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
+2026-12-26T23:22:24Z dd-6 end ConductionNL/openregister#16502 red PR fixed: main merged in, SchemaMapper left untouched (AccessDeclarationChecks delegates, DepartmentMatrixDeclarationCheck split out), ExampleSetChanges complexity under 50 via ExampleSetRefreshPlan, tests added
+2026-12-26T23:22:24Z dd-6 end ConductionNL/openregister#17824 reviewed: APPROVE; #17830 reviewed: APPROVE; #17836 put on hold as duplicate of #17830 and #17832
+2026-12-26T23:22:24Z dd-6 end ConductionNL/openregister#16983 no code: phpmd.xml reports no coupling for the 24 baselined classes while design.xml does; measurement note posted, claim released
+- 2026-12-26T23:22:24Z dd-6 run-end 37m reason:other: review queue empty for dd-6 (17749/17832/17833 taken), assigned stories locked by other dd workers, 8 minutes left stories:ConductionNL/openregister#16502,ConductionNL/openregister#17824,ConductionNL/openregister#17830,ConductionNL/openregister#17836,ConductionNL/openregister#16983
+2026-12-26T23:28:13Z dd-3 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
+2026-12-26T23:35:07Z dd-4 start
+pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
