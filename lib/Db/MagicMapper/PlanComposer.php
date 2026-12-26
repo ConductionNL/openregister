@@ -24,8 +24,10 @@ namespace OCA\OpenRegister\Db\MagicMapper;
 
 use Closure;
 use OCA\OpenRegister\Db\MagicMapper\Plan\ColumnRef;
+use OCA\OpenRegister\Db\MagicMapper\Plan\Distinct;
 use OCA\OpenRegister\Db\MagicMapper\Plan\InvalidPlan;
 use OCA\OpenRegister\Db\MagicMapper\Plan\PlanNode;
+use OCA\OpenRegister\Db\MagicMapper\Plan\Project;
 use OCA\OpenRegister\Db\MagicMapper\Plan\Scan;
 use OCA\OpenRegister\Db\MagicMapper\Plan\Slice;
 use OCA\OpenRegister\Db\MagicMapper\Plan\Sort;
@@ -39,7 +41,8 @@ use OCA\OpenRegister\Db\MagicMapper\Plan\Sort;
  * A scan whose rules cannot be expressed in SQL makes the whole plan uncomposable (null),
  * and the caller falls back to the PHP path.
  *
- * This first step composes a scan with the Sort and Slice above it. Any other node is
+ * This first step composes a scan with the Sort, Project, Distinct and Slice above it, in
+ * that order from the scan up. Any other node is
  * refused with InvalidPlan until it is composed here.
  *
  * @spec openspec/changes/sparql-endpoint/tasks.md#task-C.1
@@ -75,36 +78,71 @@ final class PlanComposer {
 	 * @spec openspec/changes/sparql-endpoint/tasks.md#task-C.1
 	 */
 	public function compose(PlanNode $plan): ?CompiledScan {
-		$slice = self::peel(node: $plan, class: Slice::class);
-		$sort  = self::peel(node: ($slice?->input ?? $plan), class: Sort::class);
-
-		$source = $this->source(node: ($sort?->input ?? $slice?->input ?? $plan));
+		$layers = self::layers(plan: $plan);
+		$source = $this->source(node: $layers['scan']);
 		if ($source === null) {
 			return null;
 		}
 
-		$sql = 'SELECT * FROM '.$source->sql.$this->orderBy(sort: $sort).self::limit(slice: $slice);
+		$select = 'SELECT '.self::distinct(distinct: $layers[Distinct::class]).$this->columns(project: $layers[Project::class]).' FROM ';
+		$sql    = $select.$source->sql.$this->orderBy(sort: $layers[Sort::class]).self::limit(slice: $layers[Slice::class]);
 
 		return new CompiledScan(sql: $sql, bindings: $source->bindings);
 	}//end compose()
 
 	/**
-	 * The node when it is of the given class, else null.
+	 * The wrapping nodes of a plan, peeled from the top in the order Slice, Distinct, Project,
+	 * Sort, each null when the plan has none, and the node under them as `scan`.
 	 *
-	 * @param PlanNode        $node  The node.
-	 * @param class-string<T> $class The node class to peel off.
+	 * @param PlanNode $plan The plan.
 	 *
-	 * @return T|null The node, or null.
-	 *
-	 * @template T of PlanNode
+	 * @return array<string, PlanNode|null> The layers by node class, and `scan`.
 	 */
-	private static function peel(PlanNode $node, string $class): ?PlanNode {
-		if ($node instanceof $class) {
-			return $node;
+	private static function layers(PlanNode $plan): array {
+		$layers = [];
+		foreach ([Slice::class, Distinct::class, Project::class, Sort::class] as $class) {
+			$layers[$class] = null;
+			if ($plan instanceof $class) {
+				$layers[$class] = $plan;
+				$plan           = $plan->input;
+			}
 		}
 
-		return null;
-	}//end peel()
+		$layers['scan'] = $plan;
+		return $layers;
+	}//end layers()
+
+	/**
+	 * The DISTINCT keyword when the plan asks for distinct rows.
+	 *
+	 * @param Distinct|null $distinct The node, or null.
+	 *
+	 * @return string The keyword with its trailing space, or an empty string.
+	 */
+	private static function distinct(?Distinct $distinct): string {
+		if ($distinct === null) {
+			return '';
+		}
+
+		return 'DISTINCT ';
+	}//end distinct()
+
+	/**
+	 * The select list: the projected columns, or every column without a projection.
+	 *
+	 * @param Project|null $project The projection, or null.
+	 *
+	 * @return string The select list.
+	 *
+	 * @throws InvalidPlan When a projected column is not a plain identifier.
+	 */
+	private function columns(?Project $project): string {
+		if ($project === null || $project->columns === []) {
+			return '*';
+		}
+
+		return implode(', ', array_map(fn (ColumnRef $column): string => $this->column(ref: $column), $project->columns));
+	}//end columns()
 
 	/**
 	 * The compiled scan under the Sort and Slice.

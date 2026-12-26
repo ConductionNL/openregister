@@ -26,11 +26,13 @@ use OCA\OpenRegister\Db\MagicMapper\CompiledScan;
 use OCA\OpenRegister\Db\MagicMapper\Plan\ColumnRef;
 use OCA\OpenRegister\Db\MagicMapper\Plan\Distinct;
 use OCA\OpenRegister\Db\MagicMapper\Plan\InvalidPlan;
+use OCA\OpenRegister\Db\MagicMapper\Plan\Project;
 use OCA\OpenRegister\Db\MagicMapper\Plan\Scan;
 use OCA\OpenRegister\Db\MagicMapper\Plan\ScanTarget;
 use OCA\OpenRegister\Db\MagicMapper\Plan\Slice;
 use OCA\OpenRegister\Db\MagicMapper\Plan\SliceBounds;
 use OCA\OpenRegister\Db\MagicMapper\Plan\Sort;
+use OCA\OpenRegister\Db\MagicMapper\Plan\Union;
 use OCA\OpenRegister\Db\MagicMapper\PlanComposer;
 use OCA\OpenRegister\Db\MagicMapper\ScanTable;
 use PDO;
@@ -187,7 +189,7 @@ class PlanComposerTest extends TestCase {
 	public function testANodeNotComposedYetIsRefused(): void {
 		$this->expectException(InvalidPlan::class);
 
-		$this->composer()->compose(new Distinct(input: $this->scan()));
+		$this->composer()->compose(new Union(left: $this->scan(), right: $this->scan()));
 	}
 
 	/**
@@ -204,5 +206,34 @@ class PlanComposerTest extends TestCase {
 		$statement = $composer->compose(new Sort(input: $this->scan(), keys: [[new ColumnRef('z', 'rank'), true]]));
 
 		$this->assertStringEndsWith(' ORDER BY `z`.`rank` DESC', $statement->sql);
+	}
+
+	/**
+	 * A projection selects only its columns, and Distinct folds equal rows, inside the scan rule.
+	 *
+	 * @return void
+	 */
+	public function testAProjectionWithDistinctSelectsOnlyItsColumnsOfVisibleRows(): void {
+		$plan = new Slice(
+			input: new Distinct(input: new Project(input: $this->scan(), columns: [new ColumnRef('z', 'tenant')])),
+			bounds: new SliceBounds(limit: 10)
+		);
+
+		$statement = $this->composer()->compose($plan);
+
+		$this->assertStringStartsWith('SELECT DISTINCT "z"."tenant" FROM ', $statement->sql);
+		// Four rows of tenant A fold into one; tenant B's row is never seen.
+		$this->assertSame(['A'], $this->rows($statement));
+	}
+
+	/**
+	 * A projected column that is not a plain identifier is refused.
+	 *
+	 * @return void
+	 */
+	public function testAProjectedColumnThatIsNotAPlainIdentifierIsRefused(): void {
+		$this->expectException(InvalidPlan::class);
+
+		$this->composer()->compose(new Project(input: $this->scan(), columns: [new ColumnRef('z', '*')]));
 	}
 }
