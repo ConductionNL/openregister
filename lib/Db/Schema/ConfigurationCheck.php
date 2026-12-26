@@ -183,12 +183,15 @@ final class ConfigurationCheck implements SchemaConfigurationCheckInterface {
 	 * @return void
 	 */
 	private function settleRefusal(Schema $schema, array $unchecked, array $refusal): void {
+		$error   = $refusal['error'];
 		$dropped = $refusal['validator']->droppedKeys();
-		$lenient = ($refusal['error'] instanceof ObjectSourceQueryRefusedException) === false && $unchecked['check'] === Schema::CONFIGURATION_CHECK_LENIENT;
-		$schema->acceptCheckedConfiguration(configuration: ($lenient === true ? null : $unchecked['before']), droppedKeys: $dropped);
-		if ($lenient === false) {
-			throw $refusal['error'];
+		if (($error instanceof ObjectSourceQueryRefusedException) === false && $unchecked['check'] === Schema::CONFIGURATION_CHECK_LENIENT) {
+			$schema->acceptCheckedConfiguration(configuration: null, droppedKeys: $dropped);
+			return;
 		}
+
+		$schema->acceptCheckedConfiguration(configuration: $unchecked['before'], droppedKeys: $dropped);
+		throw $error;
 	}//end settleRefusal()
 
 	/**

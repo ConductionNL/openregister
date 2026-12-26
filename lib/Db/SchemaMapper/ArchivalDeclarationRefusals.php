@@ -202,8 +202,24 @@ final class ArchivalDeclarationRefusals {
 			return;
 		}
 
-		$this->refusePlan(annotation: $annotation, schema: $schema, block: ($inArchival === true ? $archival : $archive));
+		$this->refusePlan(annotation: $annotation, schema: $schema, block: self::declaredBlock(blocks: [$archival, $archive], inArchival: $inArchival));
 	}//end checkAnonymisationProfile()
+
+	/**
+	 * The block that declares the profile: the archival annotation when it does, else the archive block.
+	 *
+	 * @param array<int, array<mixed>> $blocks     The archival annotation, then the archive block.
+	 * @param bool                     $inArchival Whether the archival annotation declares the profile.
+	 *
+	 * @return array<mixed>
+	 */
+	private static function declaredBlock(array $blocks, bool $inArchival): array {
+		if ($inArchival === true) {
+			return $blocks[0];
+		}
+
+		return $blocks[1];
+	}//end declaredBlock()
 
 	/**
 	 * Refuse a profile that is declared in both places.
