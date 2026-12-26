@@ -124,3 +124,14 @@ pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=prese
 - 2026-12-26T10:31:26Z rn-4 end ConductionNL/integriq#5292 found merged via #5293, closed; follow-up story integriq#5313
 - 2026-12-26T10:31:26Z rn-4 run-end 37m reason:other: review queue emptied for claimable PRs, no buildable story left in the time stories:integriq#5292
 2026-12-26T10:33:31Z rn-1 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
+2026-12-26T10:36:39Z rn-8 end ConductionNL/portaliq#5293 count now beside the card heading (draft portaliq#5311, head 1a0fea34); screenshots wait on a stack with OpenRegister (.github#1239); approved integriq#5311
+- 2026-12-26T10:36:39Z rn-8 run-end 42m reason:other: run time used (sandbox clock lags); story continues in draft portaliq#5311 stories:ConductionNL/portaliq#5293,ConductionNL/integriq#5311
+- 2026-12-26T10:41:51Z rn-2 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
+- 2026-12-26T10:45:54Z rn-2 end ConductionNL/pipelinq#5581 conflict resolved, FIXED posted; openregister#16566 accept refused by auto mode (author rn-7)
+- 2026-12-26T10:45:54Z rn-2 run-end 8m reason:other: auto mode blocked accepting as rn-7; no story buildable without signed-in helpers stories:ConductionNL/portaliq#5114
+2026-12-26T10:47:23Z rn-3 start
+pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
+2026-12-26T10:51:26Z rn-7 end ConductionNL/openregister#17167 OpenSpec change report-relation-paths written, draft PR #17459, claim kept; 16 reviews posted (12 approve, 4 changes: filinq#3178 empty diff, shillinq#4334 breaks install without pipelinq, integriq#5303 too large to review, split asked); hydra#863 and openregister#16988 released, both blocked
+- 2026-12-26T10:51:26Z rn-7 run-end 36m reason:other: review queue fully claimed, story started and saved as draft PR stories:ConductionNL/openregister#17167,ConductionNL/openregister#16988,ConductionNL/hydra#863
+2026-12-26T10:54:39Z rn-4 start
+pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
