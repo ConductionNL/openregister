@@ -7,7 +7,7 @@
   bin/stories-pick.py stale [--hours 2]           # claimed stories with no comment for 2 h
 
 REST only. `list` searches open `story` issues labelled `status:ready` and
-not `status:claimed` across the organisation (hydra included when the token
+not `status:claimed`, `status:needs-ruben`, `status:in-review` or `status:blocked` across the organisation (hydra included when the token
 can read it), ordered by priority:N, then oldest: first those assigned to
 --login (bin/stories-assign.py), then unassigned ones. `claim` assigns your
 account's login and adds status:claimed, with no comment; a lock file on the
@@ -70,8 +70,14 @@ def search(q, pages=10):
     return items
 
 
+# A story with one of these labels is waiting on someone else, even when status:ready is still on it: a QUESTION: for
+# Ruben, a PR in review, or another story. Listing it sends every worker to check the same story again.
+WAITING = ("status:needs-ruben", "status:in-review", "status:blocked")
+NOT_WAITING = " ".join(f"-label:{w}" for w in WAITING)
+
+
 def ready(extra, model="opus", pages=10):
-    items = search(f"org:{ORG} is:issue is:open label:story label:status:ready -label:status:claimed {extra}", pages)
+    items = search(f"org:{ORG} is:issue is:open label:story label:status:ready -label:status:claimed {NOT_WAITING} {extra}", pages)
     if model == "sonnet":
         # A Sonnet worker also takes small Opus stories, at most 3 points (Ruben, 26 Dec 2026).
         def small(i):
@@ -88,7 +94,7 @@ def cmd_list(a):
     if a.login:
         # Unfinished work of your account: claimed by it, but no worker holds the lock any more (the run that started it
         # ended). Continue it from its branch and its draft PR's progress note (WORKER.md, ladder step 3).
-        for i in search(f"org:{ORG} is:issue is:open label:story label:status:claimed assignee:{a.login}", 1):
+        for i in search(f"org:{ORG} is:issue is:open label:story label:status:claimed {NOT_WAITING} assignee:{a.login}", 1):
             if not claimlock.holder(ref(i), CLAIM_HOURS):
                 cont.append(i)
     mine = ready(f"assignee:{a.login}", a.model, 1) if a.login else []
