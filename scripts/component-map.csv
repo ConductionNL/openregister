@@ -6648,3 +6648,4 @@ Controller/Support/TimeTrackerLinkActions.php,,Controller,,,,,Integrations
 BackgroundJob/ExampleSetConfigTriggerJob.php,,BackgroundJob,,,,,Configuration
 Controller/Support/SchemaImportPersister.php,,Controller,,,,,Core
 Controller/Support/SchemaImportSource.php,,Controller,,,,,Core
+Kernel/Contracts/Core/ConsumerGrantBindingInterface.php,,Kernel,,,,,Core
