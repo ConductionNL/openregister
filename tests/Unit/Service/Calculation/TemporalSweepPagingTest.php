@@ -69,6 +69,7 @@ use Psr\Log\LoggerInterface;
 #[UsesClass(RegisterSchema::class)]
 #[UsesClass(Schema::class)]
 #[UsesClass(ListQuery::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\SchemaTypeConverter::class)]
 final class TemporalSweepPagingTest extends TestCase {
 
 	/**
