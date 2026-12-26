@@ -179,6 +179,19 @@ Service classes contain the bulk of business logic. Tests SHALL cover every publ
 - **GIVEN** `FetchHandler`, `ImportHandler`, `ExportHandler`, `GitHubHandler`, `GitLabHandler`, `CacheHandler`, `PreviewHandler`, `UploadHandler`
 - **WHEN** configuration operations are performed
 - **THEN** tests SHALL cover local vs remote config, config found vs not found, valid vs malformed format, version comparison (newer/older/same), cache hit vs miss, and upload validation
+- @e2e exclude covered by tests/Unit/Service/Configuration/FetchHandlerTest.php::testFetchRemoteConfigurationReturnsDataOnSuccess (phpunit; a remote configuration is fetched and its data returned)
+- @e2e exclude covered by tests/Unit/Service/Configuration/FetchHandlerRemoteFailureTest.php::testALocalConfigurationIsRefusedWithoutAnyRequest (phpunit; a local configuration is refused and no request is made)
+- @e2e exclude covered by tests/Unit/Service/Configuration/FetchHandlerTest.php::testFetchRemoteConfigurationReturnsErrorWhenNoSourceUrl (phpunit; a configuration without a source is an error)
+- @e2e exclude covered by tests/Unit/Service/Configuration/LocalConfigurationFileBehaviourTest.php::testANonexistentRootFallsBackAndFindsNothing (phpunit; a missing local file finds nothing)
+- @e2e exclude covered by tests/Unit/Service/Configuration/FetchHandlerTest.php::testGetJsonFromUrlReturnsArrayOnValidJson (phpunit; valid JSON is returned as an array)
+- @e2e exclude covered by tests/Unit/Service/Configuration/FetchHandlerTest.php::testABodyThatIsNeitherJsonNorYamlIs400AndIsLogged (phpunit; a malformed body is a 400 and is logged)
+- @e2e exclude covered by tests/Unit/Service/Configuration/PreviewHandlerTest.php::testPreviewRegisterChangeUpdateWithNewerVersion (phpunit; a newer version is proposed as an update)
+- @e2e exclude covered by tests/Unit/Service/Configuration/PreviewHandlerTest.php::testPreviewRegisterChangeSkipSameVersion (phpunit; the same version is skipped)
+- @e2e exclude covered by tests/Unit/Service/Configuration/PreviewHandlerTest.php::testPreviewRegisterChangeSkipOlderVersion (phpunit; an older version is skipped)
+- @e2e exclude covered by tests/Unit/Service/Configuration/CacheHandlerTest.php::testGetConfigurationsReturnsCachedData (phpunit; a cache hit reads the session and not the database)
+- @e2e exclude covered by tests/Unit/Service/Configuration/CacheHandlerTest.php::testGetConfigurationsFetchesFromDatabaseOnCacheMiss (phpunit; a cache miss reads the database and stores the result in the session)
+- @e2e exclude covered by tests/Unit/Service/Configuration/UploadHandlerTest.php::testGetUploadedJsonReturnsErrorOnMultipleFiles (phpunit; more than one uploaded file is refused)
+- @e2e exclude covered by tests/Unit/Service/Configuration/UploadHandlerTest.php::testGetUploadedJsonReturnsErrorOnBinaryFile (phpunit; a binary upload is refused)
 
 #### Scenario: File service handlers tested for all file operations
 - **GIVEN** `CreateFileHandler`, `DeleteFileHandler`, `ReadFileHandler`, `UpdateFileHandler`, `FileCrudHandler`, `FileValidationHandler`, `FolderManagementHandler`, `TaggingHandler`, `FileOwnershipHandler`, `FileSharingHandler`, `FilePublishingHandler`, `DocumentProcessingHandler`, `FileFormattingHandler`
