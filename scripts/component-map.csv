@@ -2241,6 +2241,7 @@ Service/BulkJob/BulkSelectionResolver.php,95,Service,Flows,Flows/Service/BulkJob
 Service/BulkJob/ReversibilityAnnotationValidator.php,137,Service,Service,Service/BulkJob/ReversibilityAnnotationValidator.php,0,,Processes
 Service/BulkJob/ReversibilityDeclarationException.php,16,Service,Flows,Flows/Service/BulkJob/ReversibilityDeclarationException.php,0,481,Core
 Service/BulkTranslationService.php,131,Service,Flows,Flows/Service/BulkTranslationService.php,0,,Configuration
+Service/PropertyTranslator.php,,Service,,,,,Configuration
 Service/Calculation/AggregateReferenceResolver.php,98,Service,Flows,Flows/Service/Calculation/AggregateReferenceResolver.php,0,,Processes
 Service/Calculation/CalculationAnnotationValidator.php,322,Service,Flows,Flows/Service/Calculation/CalculationAnnotationValidator.php,1,44,Processes
 Service/Calculation/CalculationDeclarationException.php,16,Service,Flows,Flows/Service/Calculation/CalculationDeclarationException.php,0,480,Core
@@ -4674,7 +4675,7 @@ Service/AnalyticsLinkServiceInterface.php,,Service,,,,,Integrations
 Service/AnalyticsReportDraft.php,,Service,,,,,Integrations
 Service/AnalyticsSeriesDraft.php,,Service,,,,,Integrations
 Service/AnalyticsSeriesServiceInterface.php,,Service,,,,,Integrations
-Service/AppConfigurationImporterInterface.php,,Service,,,,,Core
+Service/AppConfigurationImporterInterface.php,,Service,,,,,Configuration
 Service/AppRegisterImportRunnerInterface.php,,Service,,,,,Configuration
 Service/ApplicationMove.php,,Service,,,,,Configuration
 Service/ApplicationServiceInterface.php,,Service,,,,,Configuration
@@ -5327,10 +5328,10 @@ Command/DocumentStoreMoveCommand.php,231,Command,Service,Service/Command/Documen
 Controller/Settings/TranslationSettingsController.php,,Controller,,,,,Configuration
 Db/SchemaMapper/DiscardedAnnotations.php,,Db,,,,,Kernel
 Db/SchemaMapper/LifecycleAnnotationCheck.php,47,Db,,,0,,Processes
-Db/SchemaMapper/PositionedDeclarationCheck.php,19,Db,,,0,,Core
+Db/SchemaMapper/PositionedDeclarationCheck.php,19,Db,,,0,,Kernel
 Db/SchemaMapper/ProcessDeclarationRefusals.php,35,Db,,,0,,Processes
 Db/SchemaMapper/ReferenceLoopCheck.php,29,Db,,,0,,Processes
-Db/SchemaMapper/SchemaDeclarationChecksEvent.php,14,Db,,,0,,Core
+Db/SchemaMapper/SchemaDeclarationChecksEvent.php,14,Db,,,0,,Kernel
 Db/SchemaMapper/SchemaDeclarationOrder.php,43,Db,,,0,,Kernel
 Service/Configuration/SeedReferenceResolver.php,,Service,,,,,Configuration
 Controller/Support/DraftKeysOnList.php,188,Controller,Controller,Controller/Support/DraftKeysOnList.php,0,,Core
@@ -6695,6 +6696,9 @@ Controller/Support/SchemaImportPersister.php,,Controller,,,,,Core
 Controller/Support/SchemaImportSource.php,,Controller,,,,,Core
 Controller/Support/ObjectShareLinkThrottle.php,,Controller,,,,,Kernel
 Controller/Support/RegisterDescriptorControllerServices.php,,Controller,,,,,Configuration
+Controller/Support/PreferencesControllerServices.php,,Controller,,,,,Configuration
+Controller/Support/PreferencesUserValues.php,,Controller,,,,,Kernel
+Controller/Support/PreferenceSlot.php,,Controller,,,,,Kernel
 Controller/Support/ScopeCatalogue.php,,Controller,,,,,Core
 Search/Service/Reporting/JsonReportWriter.php,,Search,,,,,Search
 Search/Service/Reporting/ReportTemplateAudience.php,,Search,,,,,Search
