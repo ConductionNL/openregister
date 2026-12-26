@@ -198,6 +198,25 @@ silently mis-ingested as JSON Schema. Existing JSON Schema and OpenAPI
 uploads behave exactly as before.
 
 
+## Objecttypen API instances
+
+An `objecttypen-api` provider points at an Objecttypen API (version 2)
+instance. Set its `baseUrl` to the instance; `/api/v2` is added when it is
+not there yet. Browse lists every objecttype with its versions and the latest
+published version.
+
+An import reference is the objecttype's UUID. Without a version the importer
+takes the highest **published** version. Add `@<version>` to pin one, for
+example `<uuid>@3`; a pinned version is imported whatever its status. Any
+other reference is refused with 422. The schema's title and description come
+from the objecttype, its properties from the version's JSON Schema, and `$ref`
+links go through the reference plan like any other source.
+
+```bash
+POST /api/schema-providers/{id}/import
+{ "reference": "0b8d1c2e-5a4f-4e3b-9c6d-7a1f2e3d4c5b@3", "targetRegister": 42 }
+```
+
 ## What schema import does not do
 
 - It imports **schemas**, not object data.
@@ -210,10 +229,9 @@ uploads behave exactly as before.
 
 These parts are in open stories and are not described as available yet:
 the import wizard and admin section in the UI, JSON Schema and DON reading
-details, OpenAPI documents, Objecttypen API instances, Turtle and JSON-LD
-files with SHACL shapes, and GGM relations and inheritance. The provider kinds
-for them can already be stored; this page will describe each one when its
-story is merged.
+details, OpenAPI documents, Turtle and JSON-LD files with SHACL shapes, and
+GGM relations and inheritance. This page will describe each one when its story
+is merged.
 
 ## Authorization
 
