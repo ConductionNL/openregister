@@ -122,7 +122,8 @@ class ReportTemplateGenerator {
 	 * @throws NotAuthorizedException When the user may not render the template.
 	 */
 	private function assertAudience(array $template): void {
-		if (empty($template['audience']) === true) {
+		// The same absent values ReportTemplateAudience::allows() treats as no audience; a false, 0 or "0" is malformed and refused.
+		if (in_array(needle: ($template['audience'] ?? null), haystack: [null, [], ''], strict: true) === true) {
 			return;
 		}
 
