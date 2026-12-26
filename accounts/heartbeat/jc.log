@@ -353,3 +353,5 @@ pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present
 - 2026-12-26T11:29:32Z jc-1 run-end 20m reason:other: review queue empty for this account, ready stories are built and wait on a live stack or e2e that cannot run here stories:ConductionNL/portaliq#5324,ConductionNL/openregister#17232
 2026-12-26T11:38:37Z jc-3 start
 pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
+2026-12-26T11:46:18Z jc-8 end ConductionNL/thematiq#3807 PR thematiq#3808 ready (search focus check closes the open app menu first; chrome-app-menu green under both sets); split thematiq#3744 into #3806 (Talk, taken by jc-3) and #3807 after measuring 21 pass / 4 skip / 6 fail; reviewed stackiq#3003 APPROVE
+- 2026-12-26T11:46:18Z jc-8 run-end 35m reason:story-done-next-taken stories:ConductionNL/stackiq#3003,ConductionNL/thematiq#3744,ConductionNL/thematiq#3807
