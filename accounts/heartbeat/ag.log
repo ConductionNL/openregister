@@ -332,3 +332,7 @@ pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present s
 2026-12-26T12:38:59Z ag-3 start
 pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
 - 2026-12-26T12:44:58Z ag-4 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
+- 2026-12-26T13:03:41Z ag-4 end ConductionNL/portaliq#5347 PR #5357 (English words for the tickets page), still needs the signed-in render check
+- 2026-12-26T13:03:41Z ag-4 end ConductionNL/openregister#17009 PR #17508 archives the change; #17014 PR #17510 archives it, live check moved to #17509
+- 2026-12-26T13:03:41Z ag-4 end ConductionNL/launchpad#4660 PR #4761 archives the change, live check moved to #4760
+- 2026-12-26T13:03:41Z ag-4 run-end 25m reason:other: no ready story left that a sandbox can build; reviewed hermiq#2469 (CHANGES, too large), built portaliq#5347, archived three finished changes stories:portaliq#5347,openregister#17009,openregister#17014,launchpad#4660
