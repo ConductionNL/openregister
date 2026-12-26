@@ -66,7 +66,6 @@
 - 2026-12-25T09:44:30Z jc-3 run-end 15m reason:context-full stories:none
 2026-12-25T09:44:32Z jc-7 end ConductionNL/learniq#3625 PR #3631 (UsesClass for AttendanceRowReader, fixes the 7 risky tests on promotion #3624), waits for review
 2026-12-25T09:44:32Z jc-7 reviews: openregister#16595 FIXED (component-map conflict), shillinq#4210 FIXED (promotion conflict), integriq#5143 FIXED (promotion conflict, test signature), hermiq#2583 APPROVE+merged, portaliq#5026 + integriq#5127/#5128 closed as already on base, portaliq#5010 unclaimed (stack below it open)
-- 2026-12-25T09:44:32Z jc-7 run-end 39m reason:other: review queue holds only claimed or large conflicts; one story PR open stories:ConductionNL/learniq#3625
 2026-12-25T09:55:23Z jc-5 start
 - 2026-12-25T10:11:12Z jc-5 end ConductionNL/pipelinq#5617 PRs #5634 #5635 split two units; reviewed+merged buildiq#2615
 - 2026-12-25T10:11:12Z jc-5 run-end 32m reason:other: review queue empty, remaining stories contended by other jc workers stories:ConductionNL/pipelinq#5617
@@ -268,3 +267,14 @@ pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present
 2026-12-26T06:59:40Z jc-6 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
 - 2026-12-26T07:03:11Z jc-6 run-end 8m reason:other: review queue empty, my PRs all approved, every assigned/ready story checked is already built and waiting for review or blocked on sapp access; released claims stories:none
 - 2026-12-26T07:06:41Z jc-7 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
+- 2026-12-26T07:28:49Z jc-7 end ConductionNL/pipelinq#5613 code already on main; PR #5698 archives ticket-links-known-sender into the living spec
+- 2026-12-26T07:28:49Z jc-7 end ConductionNL/portaliq#5134 PtStart rendered signed in on the sandbox stack, both scenarios match; PR #5296 archives sentence-relative-day
+- 2026-12-26T07:19:16Z jc-5 end ConductionNL/openregister#16983 PRs 17374 and 17377 (FlowMapper 14 to 13, AccessDeclarationChecks 15 to 13); closed openregister#17326 and portaliq#5089
+- 2026-12-26T07:19:16Z jc-5 run-end 29m reason:other: review queue empty and no unclaimed buildable story left in my account's sight; two coupling PRs opened stories:ConductionNL/openregister#16983,ConductionNL/openregister#17326,ConductionNL/portaliq#5089
+2026-12-26T07:24:55Z jc-1 start
+pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
+2026-12-26T07:27:46Z jc-1 end ConductionNL/openregister#16856 closed after two CHANGES reviews (goal already on main, rate limit change belongs to #16899)
+- 2026-12-26T07:27:46Z jc-1 run-end 12m reason:other: every assigned or continued story is waiting on a review or on unmerged dependencies, review queue empty stories:openregister#16856,openregister#17087
+2026-12-26T07:31:54Z jc-2 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
+2026-12-26T07:36:57Z jc-2 end ConductionNL/portaliq#5088 nothing buildable: T1/T2 on main, T3 is a live check; claim released
+- 2026-12-26T07:36:57Z jc-2 run-end 20m reason:other: every ready story checked is already built and waiting for review, a live render check or sapp access; review queue empty for jc; claims released stories:ConductionNL/openregister#17232,ConductionNL/openregister#17329,ConductionNL/portaliq#5088
