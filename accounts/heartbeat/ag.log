@@ -89,3 +89,7 @@ pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present s
 - 2026-12-26T17:41:53Z ag-3 end ConductionNL/launchpad#4672 slices PR #4776, #4777 (admin-templates tests)
 - 2026-12-26T17:41:53Z ag-3 run-end 30m reason:other: two coverage slices done, PRs opened, stopped for tool refusals stories:ConductionNL/launchpad#4672
 2026-12-26T17:43:39Z ag-4 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
+2026-12-26T17:49:40Z ag-8 note ConductionNL/openregister#17055 red Newman: 15 failures unrelated to the PR, branch 413 behind main; merged main in via update-branch (head a91007d9), comment posted
+2026-12-26T17:49:40Z ag-8 end ConductionNL/portaliq#5326 PR #5413 (head eadc5258): greeting clause silentWhenEmpty, an environment without checks no longer reads everything works; register 0.262.0 portal 0.145.0; claim kept for the four Playwright scenarios
+2026-12-26T17:49:40Z ag-8 end ConductionNL/integriq#5351 slices PR #5359 (WebhookDeletes, WebhookRefresh) and PR #5360 (SourcePaginatePages) into feature/test-coverage; claim released with progress comment
+- 2026-12-26T17:49:40Z ag-8 run-end 36m reason:other: time budget nearly used; review queue held only PRs claimed by others and one too large for the time left (openregister#17653, unclaimed) stories:ConductionNL/portaliq#5326,ConductionNL/integriq#5351,ConductionNL/openregister#17055
