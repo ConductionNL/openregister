@@ -70,7 +70,7 @@ class ReportDateDifference {
 	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-custom-calculated-metrics
 	 */
 	public function average(ReportSectionSource $source, array $filter, array $dates): ?float {
-		$values = $this->values(span: new ReportValueSpan(source: $source, filter: $filter, value: ['dates' => $dates]));
+		$values = $this->values(span: new ReportValueSpan(source: $source, read: ['filter' => $filter, 'value' => ['dates' => $dates]]));
 		if ($values === []) {
 			return null;
 		}

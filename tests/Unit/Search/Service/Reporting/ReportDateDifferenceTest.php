@@ -197,8 +197,7 @@ final class ReportDateDifferenceTest extends TestCase {
 		$ages = $this->service()->values(
 			span: new ReportValueSpan(
 				source: self::source(),
-				filter: [],
-				value: ['dates' => ['later' => 'TODAY', 'earlier' => '@self.created', 'unit' => 'days']]
+				read: ['value' => ['dates' => ['later' => 'TODAY', 'earlier' => '@self.created', 'unit' => 'days']]]
 			)
 		);
 
@@ -212,14 +211,14 @@ final class ReportDateDifferenceTest extends TestCase {
 			'results' => [['amount' => 3], ['amount' => '4.5'], ['amount' => 'n/a'], ['other' => 1]],
 		]);
 
-		$span = new ReportValueSpan(source: self::source(), filter: [], value: ['field' => 'amount']);
+		$span = new ReportValueSpan(source: self::source(), read: ['value' => ['field' => 'amount']]);
 		$this->assertSame([3.0, 4.5], $this->service()->values(span: $span));
 	}
 
 	public function testAnUnknownUnitIsRefusedForValuesToo(): void {
 		$this->expectException(InvalidArgumentException::class);
 		$this->service()->values(
-			span: new ReportValueSpan(source: self::source(), filter: [], value: ['dates' => ['later' => 'a', 'earlier' => 'b', 'unit' => 'fortnights']])
+			span: new ReportValueSpan(source: self::source(), read: ['value' => ['dates' => ['later' => 'a', 'earlier' => 'b', 'unit' => 'fortnights']]])
 		);
 	}
 }//end class

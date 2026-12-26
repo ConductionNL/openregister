@@ -30,18 +30,45 @@ namespace OCA\OpenRegister\Search\Service\Reporting;
  */
 final class ReportValueSpan {
 	/**
+	 * The section filter, narrowed to the period.
+	 *
+	 * @var array<string, mixed>
+	 */
+	public readonly array $filter;
+
+	/**
+	 * `{field}` or `{dates: {later, earlier, unit}}`; a section qualifies.
+	 *
+	 * @var array<string, mixed>
+	 */
+	private readonly array $value;
+
+	/**
 	 * Constructor.
 	 *
 	 * @param ReportSectionSource  $source Where the section counts.
-	 * @param array<string, mixed> $filter The section filter, narrowed to the period.
-	 * @param array<string, mixed> $value  `{field}` or `{dates: {later, earlier, unit}}`; a section qualifies.
+	 * @param array<string, mixed> $read   `{filter, value}`: the narrowed filter, and the field or dates to read.
 	 */
 	public function __construct(
 		public readonly ReportSectionSource $source,
-		public readonly array $filter,
-		private readonly array $value,
+		array $read,
 	) {
+		$this->filter = (array)($read['filter'] ?? []);
+		$this->value = (array)($read['value'] ?? []);
 	}//end __construct()
+
+	/**
+	 * The same source and filter, reading another field or dates.
+	 *
+	 * @param array<string, mixed> $value `{field}` or `{dates}`.
+	 *
+	 * @return self
+	 *
+	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-custom-calculated-metrics
+	 */
+	public function reading(array $value): self {
+		return new self(source: $this->source, read: ['filter' => $this->filter, 'value' => $value]);
+	}//end reading()
 
 	/**
 	 * The numeric field, or null when the span reads dates.

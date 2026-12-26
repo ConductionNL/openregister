@@ -386,10 +386,6 @@ final class ReportMetricExpression {
 			return $special;
 		}
 
-		if (in_array(strtoupper($name), ['WITHIN', 'GROUPS'], true) === true) {
-			return $this->parseSectionCall(name: $name);
-		}
-
 		$metric = self::aggregateOf(name: $name);
 		$this->expect(operator: '(');
 		if ($metric === 'count') {
@@ -508,7 +504,7 @@ final class ReportMetricExpression {
 	}//end parseDateDiffUnit()
 
 	/**
-	 * The arguments of a function with its own shape (DATEDIFF, MEDIAN, P<n>), or null for an aggregate.
+	 * The arguments of a function with its own shape (DATEDIFF, WITHIN, GROUPS, MEDIAN, P<n>), or null for an aggregate.
 	 *
 	 * @param string $name The function name.
 	 *
@@ -517,6 +513,10 @@ final class ReportMetricExpression {
 	private function parseSpecial(string $name): ?array {
 		if (strtoupper($name) === 'DATEDIFF') {
 			return $this->parseDateDiff();
+		}
+
+		if (in_array(strtoupper($name), ['WITHIN', 'GROUPS'], true) === true) {
+			return $this->parseSectionCall(name: $name);
 		}
 
 		$rank = self::rankOf(name: $name);

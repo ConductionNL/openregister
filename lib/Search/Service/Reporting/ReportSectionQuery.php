@@ -71,7 +71,7 @@ class ReportSectionQuery {
 
 		$filter = $period->narrow(filter: $source->filter, field: $source->dateField);
 		if ($type === 'histogram') {
-			$span = new ReportValueSpan(source: $source, filter: $filter, value: $section);
+			$span = new ReportValueSpan(source: $source, read: ['filter' => $filter, 'value' => $section]);
 			return ['groups' => $this->histogramGroups(span: $span, buckets: ($section['buckets'] ?? null))];
 		}
 
@@ -144,31 +144,27 @@ class ReportSectionQuery {
 	 */
 	private function metricValue(ReportSectionSource $source, array $section, array $filter, array $sets=[]): ?float {
 		$expression = new ReportMetricExpression(expression: (string)($section['expression'] ?? ''));
-		return $expression->evaluate(aggregate: $this->aggregator(source: $source, filter: $filter, sets: $sets));
+		$base = new ReportValueSpan(source: $source, read: ['filter' => $filter]);
+		return $expression->evaluate(aggregate: $this->aggregator(base: $base, sets: $sets));
 	}//end metricValue()
 
 	/**
 	 * Answers each aggregation of a calculated metric with the caller's rights over the source and period.
 	 *
-	 * @param ReportSectionSource  $source Where the section counts.
-	 * @param array<string, mixed> $filter The source filter, narrowed to the period.
+	 * @param ReportValueSpan                                $base The source and the filter narrowed to the period.
 	 * @param array<string, array{within: int, groups: int}> $sets The rendered sections, by key, that WITHIN and GROUPS read.
 	 *
 	 * @return Closure The aggregator ReportMetricExpression::evaluate() calls.
 	 */
-	private function aggregator(ReportSectionSource $source, array $filter, array $sets=[]): Closure {
-		return function (string $metric, ?string $field, array $extra, array $dates, ?int $rank = null) use ($source, $filter, $sets): int|float|null {
-			if ($metric === ReportMetricExpression::WITHIN || $metric === ReportMetricExpression::GROUPS) {
-				return ($sets[(string)$field][$metric] ?? null);
-			}
-
-			$span = new ReportValueSpan(source: $source, filter: $filter, value: ['field' => $field, 'dates' => $dates]);
+	private function aggregator(ReportValueSpan $base, array $sets): Closure {
+		return function (string $metric, ?string $field, array $extra, array $dates, ?int $rank = null) use ($base, $sets): int|float|null {
+			$span = $base->reading(value: ['field' => $field, 'dates' => $dates]);
+			$query = fn (): AggregationQuery => $this->query(metric: $metric, field: $field, filter: array_merge($base->filter, $extra), layout: null);
 			return match ($metric) {
-				ReportMetricExpression::DATEDIFF => $this->dateDifference(source: $source, filter: $filter, dates: $dates),
+				ReportMetricExpression::WITHIN, ReportMetricExpression::GROUPS => ($sets[(string)$field][$metric] ?? null),
+				ReportMetricExpression::DATEDIFF => $this->dateDifference(source: $base->source, filter: $base->filter, dates: $dates),
 				ReportMetricExpression::PERCENTILE => $this->rowReader(span: $span)->percentile(span: $span, rank: (float)$rank),
-				default => $this->scalar(
-					result: $this->run(source: $source, query: $this->query(metric: $metric, field: $field, filter: array_merge($filter, $extra), layout: null))
-				),
+				default => $this->scalar(result: $this->run(source: $base->source, query: $query())),
 			};
 		};
 	}//end aggregator()
