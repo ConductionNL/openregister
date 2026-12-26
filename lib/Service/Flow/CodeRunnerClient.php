@@ -267,15 +267,7 @@ final class CodeRunnerClient implements CodeRunnerClientInterface {
 	 */
 	private function answerOf(IResponse $response): CodeRunAnswer {
 		$status = $response->getStatusCode();
-		$body = $response->getBody();
-		$data = null;
-		if (is_string($body) === true) {
-			$data = json_decode($body, true);
-		}
-
-		if (is_array($data) === false) {
-			throw CodeRunFailedException::withLogs(message: sprintf('The code runner answered HTTP %d without a readable body.', $status));
-		}
+		$data   = self::bodyOf(response: $response);
 
 		$logs = array_values(array_filter((array)($data['logs'] ?? []), 'is_scalar'));
 		if (isset($data['error']) === true) {
@@ -287,6 +279,29 @@ final class CodeRunnerClient implements CodeRunnerClientInterface {
 		return new CodeRunAnswer(items: $data['items'], logs: array_map('strval', $logs), durationMs: (int)($data['durationMs'] ?? 0));
 
 	}//end answerOf()
+
+	/**
+	 * The code runner's JSON body, decoded.
+	 *
+	 * @param IResponse $response The code runner's response.
+	 *
+	 * @return array<string, mixed> The decoded body.
+	 *
+	 * @throws CodeRunFailedException When the body is not a JSON object.
+	 */
+	private static function bodyOf(IResponse $response): array {
+		$body = $response->getBody();
+		$data = null;
+		if (is_string($body) === true) {
+			$data = json_decode($body, true);
+		}
+
+		if (is_array($data) === false) {
+			throw CodeRunFailedException::withLogs(message: sprintf('The code runner answered HTTP %d without a readable body.', $response->getStatusCode()));
+		}
+
+		return $data;
+	}//end bodyOf()
 
 	/**
 	 * Refuse an answer that is not a success carrying a list of objects.
