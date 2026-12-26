@@ -530,6 +530,7 @@ components:
       - ".*/lib/Db/MagicMapper/MagicDdlFailure[.]php"
       - ".*/lib/Db/MagicMapper/MagicDdlRunner[.]php"
       - ".*/lib/Db/MagicMapper/MagicDecimalWidener[.]php"
+      - ".*/lib/Db/MagicMapper/MagicDecimalWideningInterface[.]php"
       - ".*/lib/Db/MagicMapper/MagicDroppedProperties[.]php"
       - ".*/lib/Db/MagicMapper/MagicEntityDeletionInterface[.]php"
       - ".*/lib/Db/MagicMapper/MagicEntityLockInterface[.]php"
