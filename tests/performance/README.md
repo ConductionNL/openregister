@@ -167,3 +167,11 @@ Voor vragen over performance testing:
 - Check de logs: `docker logs master-nextcloud-1`
 - Review performance commits in git history
 - Contact het development team
+
+## Objects API budget (`objects-api-budget.py`)
+
+Times list, search, read and create on one register and schema (warm, median of five, at 1 and at N users), next to an authenticated Nextcloud request that OpenRegister does not handle. The difference with that baseline is OpenRegister's own share of the request. `--check` fails when an operation at 1 user is over budget (300 ms for list, search and read, 500 ms for create). Answers throttled with 429 are counted, not timed.
+
+```bash
+python3 tests/performance/objects-api-budget.py --url http://127.0.0.1:8080 --user admin --password-file /opt/stack/admin-pass --users 10 --check
+```
