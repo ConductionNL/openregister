@@ -78,4 +78,26 @@ class ObjectFileShareReowner {
 
 		return $count;
 	}//end reown()
+
+	/**
+	 * Whether a file has any share at all (a link, a share with a person or a group).
+	 *
+	 * @param int $fileId The file.
+	 *
+	 * @return bool
+	 *
+	 * @spec openspec/specs/file-actions/spec.md
+	 */
+	public function hasShares(int $fileId): bool {
+		$qb = $this->db->getQueryBuilder();
+		$qb->select('id')
+			->from('share')
+			->where($qb->expr()->eq('file_source', $qb->createNamedParameter($fileId, IQueryBuilder::PARAM_INT)))
+			->setMaxResults(1);
+		$result = $qb->executeQuery();
+		$found = $result->fetch() !== false;
+		$result->closeCursor();
+
+		return $found;
+	}//end hasShares()
 }//end class
