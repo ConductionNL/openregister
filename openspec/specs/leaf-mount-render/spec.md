@@ -112,6 +112,7 @@ leaf's JavaScript bundle.
 - **GIVEN** a leaf whose server descriptor declares render mode mount but whose JS registration under the same id declares render mode component
 - **WHEN** the parity check runs
 - **THEN** the mismatch is reported as a parity violation
+- @e2e exclude a PHP parity check with no screen of its own; asserted by phpunit:Service\Integration\LeafRenderModeParityTest::testServerMountAgainstJsComponentIsFlagged
 
 ### Requirement: The SFC render path MUST remain the default for same-major and built-in leaves
 

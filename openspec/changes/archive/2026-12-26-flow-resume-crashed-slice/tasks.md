@@ -12,4 +12,4 @@
 ## 3. Tests
 
 - [x] 3.1 Unit tests for each scenario (crash costs one slice, not replay-safe, third crash).
-- [ ] 3.2 Diff check and touched suites green; `composer check:strict` once.
+- [x] 3.2 Diff check and touched suites green; `composer check:strict` once.

@@ -360,6 +360,7 @@ any exception to `{error: <message>}` with HTTP status 500.
 - **WHEN** `getObjectsByRegisterChart`, `getObjectsBySchemaChart`, or `getObjectsBySizeChart` is called
 - **THEN** each MUST return `{labels: [...], series: [...]}`
 - **AND** `getObjectsBySizeChart` labels MUST be the fixed size buckets (`0-1 KB`, `1-10 KB`, `10-100 KB`, `100 KB-1 MB`, `> 1 MB`)
+- @e2e exclude a PHP service call with no screen of its own; asserted by phpunit:Search\Service\DashboardServiceTest::testGetObjectsByRegisterChartDataReturnsData, testGetObjectsBySchemaChartDataReturnsData and testGetObjectsBySizeChartDataReturnsData
 
 #### Scenario: Audit statistics and most-active objects over a look-back window
 - **GIVEN** a request with optional scope filters and a `hours` look-back (default 24)
@@ -367,3 +368,4 @@ any exception to `{error: <message>}` with HTTP status 500.
 - **THEN** `getAuditTrailStatistics` MUST return action totals `{total, creates, updates, deletes, reads}`
 - **AND** `getAuditTrailActionDistribution` MUST return `{actions: [{name, count}]}`
 - **AND** `getMostActiveObjects` MUST return `{objects: [{id, name, count}]}` limited by the optional `limit` (default 10), logging the error context on failure before returning HTTP 500
+- @e2e exclude a PHP service call with no screen of its own; asserted by phpunit:Search\Service\DashboardServiceTest::testGetAuditTrailStatisticsReturnsData, testGetAuditTrailActionDistributionReturnsData and testGetMostActiveObjectsReturnsData, and Search\Controller\DashboardControllerTest::testAuditReadsDefaultWithoutQueryParameters and testAFailedMostActiveReadLogsItsContextBeforeTheFiveHundred

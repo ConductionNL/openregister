@@ -24,6 +24,7 @@ satisfied, it MUST refuse the transition rather than allow it.
 - **WHEN** a handler records a `regulatorReference` and then attempts `finaliseDenial`
 - **THEN** the guard MUST permit the transition
 - **AND** the case MUST reach the `refused` final state with the `denialGround` and `regulatorReference` persisted
+- @e2e exclude covered by tests/Unit/Service/Gdpr/Lifecycle/DenialFinaliseGuardTest.php::testFinaliseAllowedWithRegulatorReference (phpunit) (the guard permits the transition; the final state itself is the lifecycle declaration in the register)
 
 #### Scenario: Drafting a denial is not gated
 - **WHEN** a handler runs `draftDenial` recording a `denialGround` but no `regulatorReference`

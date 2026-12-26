@@ -192,6 +192,8 @@ class OrganisationLifecycleAuditTest extends TestCase {
 		$this->assertSame(200, $response->getStatus());
 		$this->assertCount(1, $this->written);
 		$this->assertSame(OrganisationLifecycleAuditor::ACTION_UPDATED, $this->written[0]->getAction());
+		$this->assertSame('admin', $this->written[0]->getUser());
+		$this->assertNotNull($this->written[0]->getCreated());
 		$this->assertSame(
 			[
 				'name' => ['old' => 'Gemeente Waterland', 'new' => 'Gemeente Waterland-Noord'],
