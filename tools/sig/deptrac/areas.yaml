@@ -1264,6 +1264,8 @@ deptrac:
         - type: directory
           value: 'lib/Db/MagicMapper/PatternedTermRun[.]php$'
         - type: directory
+          value: 'lib/Db/MagicMapper/PlanClauses[.]php$'
+        - type: directory
           value: 'lib/Db/MagicMapper/PlanComposer[.]php$'
         - type: directory
           value: 'lib/Db/MagicMapper/PlanExecutor[.]php$'
@@ -1276,7 +1278,13 @@ deptrac:
         - type: directory
           value: 'lib/Db/MagicMapper/PlanJoins[.]php$'
         - type: directory
+          value: 'lib/Db/MagicMapper/PlanLayers[.]php$'
+        - type: directory
           value: 'lib/Db/MagicMapper/PlanScanResolver[.]php$'
+        - type: directory
+          value: 'lib/Db/MagicMapper/PlanSetSources[.]php$'
+        - type: directory
+          value: 'lib/Db/MagicMapper/PlanSources[.]php$'
         - type: directory
           value: 'lib/Db/MagicMapper/PlanUnion[.]php$'
         - type: directory
@@ -1331,6 +1339,8 @@ deptrac:
           value: 'lib/Db/MagicMapper/ScanAccess[.]php$'
         - type: directory
           value: 'lib/Db/MagicMapper/ScanAccessResolver[.]php$'
+        - type: directory
+          value: 'lib/Db/MagicMapper/ScanColumns[.]php$'
         - type: directory
           value: 'lib/Db/MagicMapper/ScanCompiler[.]php$'
         - type: directory
