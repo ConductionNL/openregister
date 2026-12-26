@@ -222,11 +222,11 @@ class SurveyInviteNode extends LogicNodeBase implements SurveyInviteNodeInterfac
 		}
 
 		$first = self::record(item: (array)$call->items[array_key_first($call->items)]);
-		$this->waitOutTheDelay(config: $call->config, context: $call->context, first: $first);
+		$this->waitOutTheDelay(call: $call, first: $first);
 
 		$out = [];
 		foreach ($call->items as $item) {
-			$out[] = $this->withOutcome(item: (array)$item, config: $call->config, owner: (string)($call->context['triggeredBy'] ?? ''));
+			$out[] = $this->withOutcome(item: (array)$item, call: $call);
 		}
 
 		return $out;
@@ -262,17 +262,16 @@ class SurveyInviteNode extends LogicNodeBase implements SurveyInviteNodeInterfac
 	 * A templated delay (`{{closureSurvey.delay}}`) is read from the first
 	 * item's record: the run waits once, for all its items.
 	 *
-	 * @param array<string, mixed> $config  The step config.
-	 * @param array<string, mixed> $context The run context.
-	 * @param array<string, mixed> $first   The first item's record.
+	 * @param FlowNodeCall         $call  The step config and the run context.
+	 * @param array<string, mixed> $first The first item's record.
 	 *
 	 * @return void
 	 *
 	 * @throws FlowSuspension While the delay runs.
 	 */
-	private function waitOutTheDelay(array $config, array $context, array $first): void {
-		$delay = self::rendered(key: 'delay', config: $config, json: $first);
-		if ($delay === '' || self::isResuming(context: $context) === true) {
+	private function waitOutTheDelay(FlowNodeCall $call, array $first): void {
+		$delay = self::rendered(template: ($call->config['delay'] ?? ''), json: $first);
+		if ($delay === '' || self::isResuming(context: $call->context) === true) {
 			return;
 		}
 
@@ -283,7 +282,7 @@ class SurveyInviteNode extends LogicNodeBase implements SurveyInviteNodeInterfac
 			return;
 		}
 
-		$resume = ($context[FlowNodeResumeState::CONTEXT_KEY] ?? null);
+		$resume = ($call->context[FlowNodeResumeState::CONTEXT_KEY] ?? null);
 		if ($resume instanceof FlowNodeResumeState === true) {
 			$resume->set(key: 'waitingUntil', value: $resumeAt->format('c'));
 		}
@@ -294,17 +293,16 @@ class SurveyInviteNode extends LogicNodeBase implements SurveyInviteNodeInterfac
 	/**
 	 * One item with its invitation outcome.
 	 *
-	 * @param array<string, mixed> $item   The item.
-	 * @param array<string, mixed> $config The step config.
-	 * @param string               $owner  The run's owner.
+	 * @param array<string, mixed> $item The item.
+	 * @param FlowNodeCall         $call The step config and the run context, whose `triggeredBy` owns the run.
 	 *
 	 * @return array<string, mixed> The item.
 	 */
-	private function withOutcome(array $item, array $config, string $owner): array {
+	private function withOutcome(array $item, FlowNodeCall $call): array {
 		$wrapped = is_array($item[FlowItems::JSON] ?? null);
 		$json = self::record(item: $item);
 
-		$json[self::OUTPUT_KEY] = $this->invite(json: $json, config: $config, owner: $owner);
+		$json[self::OUTPUT_KEY] = $this->invite(json: $json, call: $call);
 		if ($wrapped === true) {
 			$item[FlowItems::JSON] = $json;
 			return $item;
@@ -316,14 +314,13 @@ class SurveyInviteNode extends LogicNodeBase implements SurveyInviteNodeInterfac
 	/**
 	 * Send one invitation for an item's record.
 	 *
-	 * @param array<string, mixed> $json   The item's record.
-	 * @param array<string, mixed> $config The step config.
-	 * @param string               $owner  The run's owner.
+	 * @param array<string, mixed> $json The item's record.
+	 * @param FlowNodeCall         $call The step config and the run context.
 	 *
 	 * @return array<string, mixed> The outcome: id, state, blocked, reason and url, or error.
 	 */
-	private function invite(array $json, array $config, string $owner): array {
-		$request = self::invitationRequest(json: $json, config: $config, owner: $owner);
+	private function invite(array $json, FlowNodeCall $call): array {
+		$request = self::invitationRequest(json: $json, call: $call);
 		try {
 			$sent = $this->invitations->invite(request: $request);
 		} catch (InvalidArgumentException $refused) {
@@ -336,21 +333,21 @@ class SurveyInviteNode extends LogicNodeBase implements SurveyInviteNodeInterfac
 	/**
 	 * The invitation request for one item's record, its config values rendered against it.
 	 *
-	 * @param array<string, mixed> $json   The item's record.
-	 * @param array<string, mixed> $config The step config.
-	 * @param string               $owner  The run's owner, who mints the link.
+	 * @param array<string, mixed> $json The item's record.
+	 * @param FlowNodeCall         $call The step config and the run context; the run's owner (`triggeredBy`) mints the link.
 	 *
 	 * @return SurveyInvitationRequest The request.
 	 */
-	private static function invitationRequest(array $json, array $config, string $owner): SurveyInvitationRequest {
-		$value = static fn (string $key): string => self::rendered(key: $key, config: $config, json: $json);
+	private static function invitationRequest(array $json, FlowNodeCall $call): SurveyInvitationRequest {
+		$config = $call->config;
+		$value  = static fn (string $key): string => self::rendered(template: ($config[$key] ?? ''), json: $json);
 		return new SurveyInvitationRequest(
 			register: $value('register'),
 			survey: $value('survey'),
 			subjectObject: self::subjectOf(rendered: $value('subject'), json: $json),
 			respondent: $value('respondent'),
 			expiresAt: self::expiresAt(rendered: $value('expiresIn')),
-			minter: $owner
+			minter: (string)($call->context['triggeredBy'] ?? '')
 		);
 	}//end invitationRequest()
 
@@ -409,14 +406,13 @@ class SurveyInviteNode extends LogicNodeBase implements SurveyInviteNodeInterfac
 	/**
 	 * One config value rendered against a record, trimmed.
 	 *
-	 * @param string               $key    The config key.
-	 * @param array<string, mixed> $config The step config.
-	 * @param array<string, mixed> $json   The record.
+	 * @param mixed                $template The config value, '' when the key is absent.
+	 * @param array<string, mixed> $json     The record.
 	 *
 	 * @return string The value.
 	 */
-	private static function rendered(string $key, array $config, array $json): string {
-		return trim((string)FlowValueTemplate::render(value: (string)($config[$key] ?? ''), json: $json));
+	private static function rendered(mixed $template, array $json): string {
+		return trim((string)FlowValueTemplate::render(value: (string)$template, json: $json));
 	}//end rendered()
 
 	/**

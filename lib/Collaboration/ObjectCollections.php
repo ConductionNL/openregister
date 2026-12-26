@@ -89,7 +89,7 @@ class ObjectCollections {
 			$collections[] = [
 				'id' => $collection->getId(),
 				'name' => $collection->getName(),
-				'members' => $this->members(collection: $collection, self: $resource, reader: $reader),
+				'members' => $this->readable(resources: $this->others(collection: $collection, self: $resource), reader: $reader),
 			];
 		}
 
@@ -113,28 +113,40 @@ class ObjectCollections {
 	}//end resourceId()
 
 	/**
-	 * The other members of a collection the reader may access, as rich objects.
+	 * The members of a collection other than the object's own resource.
 	 *
 	 * @param ICollection $collection The collection.
 	 * @param IResource   $self       The object's own resource, left out.
-	 * @param IUser       $reader     The reader.
+	 *
+	 * @return list<IResource> The other members.
+	 */
+	private function others(ICollection $collection, IResource $self): array {
+		$others = [];
+		foreach ($collection->getResources() as $resource) {
+			if ($resource->getType() !== $self->getType() || $resource->getId() !== $self->getId()) {
+				$others[] = $resource;
+			}
+		}
+
+		return $others;
+	}//end others()
+
+	/**
+	 * The resources the reader may access, as rich objects.
+	 *
+	 * @param list<IResource> $resources The resources.
+	 * @param IUser           $reader    The reader.
 	 *
 	 * @return list<array<string, mixed>> The members.
 	 */
-	private function members(ICollection $collection, IResource $self, IUser $reader): array {
+	private function readable(array $resources, IUser $reader): array {
 		$members = [];
-		foreach ($collection->getResources() as $resource) {
-			if ($resource->getType() === $self->getType() && $resource->getId() === $self->getId()) {
-				continue;
+		foreach ($resources as $resource) {
+			if ($resource->canAccess($reader) === true) {
+				$members[] = $resource->getRichObject();
 			}
-
-			if ($resource->canAccess($reader) === false) {
-				continue;
-			}
-
-			$members[] = $resource->getRichObject();
 		}
 
 		return $members;
-	}//end members()
+	}//end readable()
 }//end class
