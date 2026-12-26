@@ -47,6 +47,8 @@ use PHPUnit\Framework\TestCase;
 #[UsesClass(ReportPeriod::class)]
 #[UsesClass(ReportSectionQuery::class)]
 #[UsesClass(ReportSectionSource::class)]
+#[UsesClass(ReportSectionEnrichers::class)]
+#[UsesClass(ReportTemplateServices::class)]
 final class ReportMultiValueGroupsTest extends TestCase {
 
 	private function runner(): AggregationRunnerInterface {
