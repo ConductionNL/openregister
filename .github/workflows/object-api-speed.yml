@@ -71,6 +71,10 @@ jobs:
           persist-credentials: false
           path: server/apps/openregister
 
+      # The comparison decides red or green, so its own test runs first.
+      - name: Test the comparison
+        run: bash server/apps/openregister/tests/perf/compare-previous.test.sh
+
       - name: Set up PHP
         uses: shivammathur/setup-php@c91f2a269170e088f7ac26baf75b2ed61772ce8a # 2.41.0
         with:

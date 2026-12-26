@@ -143,7 +143,7 @@ for op in create read list search update delete; do
     delta=$(awk -v m="$med" -v f="$FLOOR" 'BEGIN{d=m-f; if(d<0)d=0; printf "%.0f", d}')
     printf '%-12s %s   %sms\n' "$op" "$line" "$delta"
     JSON_OPS="$JSON_OPS$(echo "$line" | awk -v op="$op" -v f="$FLOOR" \
-        '{d=$3-f; if(d<0)d=0; printf "%s\"%s\":{\"min\":%.0f,\"median\":%.0f,\"p95\":%.0f,\"p95MinusFloor\":%.0f}", (NR>0?",":""), op, $1, $2, $3, d}')"
+        '{dm=$2-f; if(dm<0)dm=0; d=$3-f; if(d<0)d=0; printf ",\"%s\":{\"min\":%.0f,\"median\":%.0f,\"medianMinusFloor\":%.0f,\"p95\":%.0f,\"p95MinusFloor\":%.0f}", op, $1, $2, dm, $3, d}')"
 done
 
 # CRUD_JSON=<file>: the same figures as JSON, for a run that keeps them (object-api-speed.yml).
