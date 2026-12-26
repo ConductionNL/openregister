@@ -247,6 +247,19 @@ final class ReportStatusHistoryTest extends TestCase {
 		self::assertSame([['from' => 'a', 'to' => 'b', 'duration' => 86400]], ReportStatusHistory::transitions(changes: $changes));
 	}
 
+	public function testAnImportedChangeCountsAtTheMomentItHappened(): void {
+		// Both rows were written by one import on 1 March; occurredAt holds when the status really changed.
+		$changes = ReportStatusHistory::changesOf(
+			entries: [
+				['id' => 2, 'created' => '2026-03-01T00:00:00+00:00', 'occurredAt' => '2025-06-04T00:00:00+00:00', 'changed' => ['status' => ['old' => 'a', 'new' => 'b']]],
+				['id' => 1, 'created' => '2026-03-01T00:00:00+00:00', 'occurredAt' => '2025-06-01T00:00:00+00:00', 'changed' => ['status' => ['old' => null, 'new' => 'a']]],
+			],
+			field: 'status'
+		);
+
+		self::assertSame([['from' => 'a', 'to' => 'b', 'duration' => 3 * 86400]], ReportStatusHistory::transitions(changes: $changes));
+	}
+
 	public function testTheSourceReadsStatusHistoryFromTheSectionOrTheTemplate(): void {
 		$template = ['dataSource' => ['register' => 'zaken', 'schema' => 'meldingen', 'statusHistory' => 'status']];
 

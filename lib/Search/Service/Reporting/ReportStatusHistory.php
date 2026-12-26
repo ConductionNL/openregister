@@ -280,14 +280,19 @@ class ReportStatusHistory {
 	}//end orderOf()
 
 	/**
-	 * An audit entry's time as a timestamp; 0 when it has none.
+	 * An audit entry's time as a timestamp: when the change happened (`occurredAt`, set on
+	 * history brought in by an import), else when it was written; 0 when it has neither.
 	 *
 	 * @param array<string, mixed> $entry The entry.
 	 *
 	 * @return int
 	 */
 	private static function timeOf(array $entry): int {
-		$created = $entry['created'] ?? null;
+		$created = ($entry['occurredAt'] ?? null);
+		if (is_string($created) === false || $created === '') {
+			$created = ($entry['created'] ?? null);
+		}
+
 		if (is_string($created) === false || $created === '') {
 			return 0;
 		}
