@@ -125,3 +125,5 @@ pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=prese
 - 2026-12-26T19:05:58Z rn-5 run-end 25m reason:other: reviews empty, coverage slice built, state limited stories:ConductionNL/hermiq#2604,ConductionNL/larpinq#1453
 2026-12-26T19:08:51Z rn-6 start
 pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
+2026-12-26T19:11:57Z rn-6 end ConductionNL/openregister#16963 PR 17699 refactor slice
+- 2026-12-26T19:11:57Z rn-6 run-end 25m reason:other: sandbox cannot run PHPUnit (no vendor, rate limit pressure); one refactor slice and one red PR re-run done stories:ConductionNL/openregister#16963
