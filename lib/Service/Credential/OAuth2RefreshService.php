@@ -371,7 +371,7 @@ class OAuth2RefreshService implements OAuth2CredentialSweepInterface {
 	private function refreshTokenOf(OAuth2RefreshTarget $target, OAuth2TokenSet $current): string {
 		$refreshToken = $current->getRefreshToken();
 		if ($refreshToken === null) {
-			$this->markRelinkNeeded(credential: $target->credential, credentialId: $target->credentialId, reason: 'no_refresh_token');
+			$this->markRelinkNeeded(target: $target, reason: 'no_refresh_token');
 			throw new CredentialRelinkRequiredException(message: 'credential ' . $target->credentialId . ' has no refresh token');
 		}
 
@@ -395,7 +395,7 @@ class OAuth2RefreshService implements OAuth2CredentialSweepInterface {
 		try {
 			return $this->steps->exchange->redeemFor(target: $target, refreshToken: $refreshToken);
 		} catch (CredentialRelinkRequiredException $grantGone) {
-			$this->markRelinkNeeded(credential: $target->credential, credentialId: $target->credentialId, reason: OAuth2RefreshExchange::TERMINAL_ERROR);
+			$this->markRelinkNeeded(target: $target, reason: OAuth2RefreshExchange::TERMINAL_ERROR);
 			throw $grantGone;
 		}
 	}//end redeemOrRelink()
@@ -445,23 +445,23 @@ class OAuth2RefreshService implements OAuth2CredentialSweepInterface {
 	 * relink into an unhandled error. The status write is what actually matters, and
 	 * it is what makes this happen once rather than on every attempt.
 	 *
-	 * @param array<string, mixed> $credential The credential object's serialised data.
-	 * @param string $credentialId The credential UUID.
-	 * @param string $reason The provider's OAuth2 error code.
+	 * @param OAuth2RefreshTarget $target The credential: its UUID and its serialised data.
+	 * @param string              $reason The provider's OAuth2 error code.
 	 *
 	 * @return void
 	 *
 	 * @spec openspec/specs/credential-oauth2-token-set/spec.md#requirement-an-invalid-grant-moves-the-credential-to-relink-needed-and-fails-closed
 	 */
-	private function markRelinkNeeded(array $credential, string $credentialId, string $reason): void {
+	private function markRelinkNeeded(OAuth2RefreshTarget $target, string $reason): void {
+		$credential = $target->credential;
 		$this->writeMetadata(
-			credentialId: $credentialId,
+			credentialId: $target->credentialId,
 			metadata: ['status' => 'relink_needed', 'lastError' => $reason]
 		);
 
 		$this->steps->relinkNotifier->announce(
 			event: new CredentialRelinkRequiredEvent(
-				credentialId: $credentialId,
+				credentialId: $target->credentialId,
 				provider: (string)($credential['provider'] ?? ''),
 				owner: (string)($credential['owner'] ?? ''),
 				reason: $reason
