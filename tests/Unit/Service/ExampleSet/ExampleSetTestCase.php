@@ -1238,7 +1238,8 @@ abstract class ExampleSetTestCase extends TestCase {
 	private function casePlans(): CasePlanService {
 		$service = $this->createMock(CasePlanService::class);
 		$service->method('ensureItems')->willReturnCallback(
-			function (string $objectUuid, ?int $registerId, ?int $schemaId, array $definition, array $history, string $app): array {
+			function (\OCA\OpenRegister\Service\Case\CaseAnchor $anchor, array $definition, array $history, string $app): array {
+				$objectUuid = $anchor->objectUuid;
 				$this->casePlanActors[] = $app;
 				$created = [];
 				$walk    = function (array $nodes) use (&$walk, &$created, $objectUuid): void {
