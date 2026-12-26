@@ -1,4 +1,4 @@
-/**
+/*!
  * The schema explorer's suggestion filters (search, confidence, new versus
  * existing, selected only) and counting a schema's objects. Runs on the
  * options object against a synthetic `this`, with the schema store mocked.
@@ -7,6 +7,7 @@
  * @license EUPL-1.2
  * @copyright 2026 Conduction B.V.
  */
+
 import ExploreSchema from './ExploreSchema.vue'
 
 jest.mock('../../store/store.js', () => ({

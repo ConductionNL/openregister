@@ -1,4 +1,4 @@
-/**
+/*!
  * What every form that edits a register shares: its field definitions, its
  * schema options and the payload it saves.
  *
@@ -6,6 +6,7 @@
  * @license EUPL-1.2
  * @copyright 2026 Conduction B.V.
  */
+
 import { translate as t } from '@nextcloud/l10n'
 
 /**

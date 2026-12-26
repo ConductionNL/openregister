@@ -1,10 +1,11 @@
-/**
+/*!
  * The entries most ActionMenu lists have in common.
  *
  * @spec exclude Client-side menu entry helpers.
  * @license EUPL-1.2
  * @copyright 2026 Conduction B.V.
  */
+
 import { translate as t } from '@nextcloud/l10n'
 import Eye from 'vue-material-design-icons/Eye.vue'
 import Pencil from 'vue-material-design-icons/Pencil.vue'

@@ -1,4 +1,4 @@
-/**
+/*!
  * The token grant as the grant editor edits it: a form of strings and
  * booleans, and the grant object the API stores (scoped-api-tokens 3.1).
  *

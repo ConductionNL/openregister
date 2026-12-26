@@ -1,10 +1,11 @@
-/**
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
  * l10n/en.mjs is the catalogue an English reader's browser loads (Nextcloud
  * prefers <file>.mjs over <file>.js): en.js without its identity entries.
  */
+
 const fs = require('fs')
 const path = require('path')
 const vm = require('vm')

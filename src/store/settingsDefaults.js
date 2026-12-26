@@ -1,4 +1,4 @@
-/**
+/*!
  * Initial state of the settings store.
  *
  * Each function returns a fresh object, so two stores never share nested state.

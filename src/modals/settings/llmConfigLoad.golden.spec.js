@@ -1,4 +1,4 @@
-/**
+/*!
  * Golden record of the LLM configuration modal's settings load: the form
  * state it fills in, the follow-up model fetch and the error it shows, for
  * every shape of stored LLM settings.
@@ -7,6 +7,7 @@
  * @license EUPL-1.2
  * @copyright 2026 Conduction B.V.
  */
+
 import axios from '@nextcloud/axios'
 import { showError } from '@nextcloud/dialogs'
 import LLMConfigModal from './LLMConfigModal.vue'

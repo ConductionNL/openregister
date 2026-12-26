@@ -1,10 +1,11 @@
-/**
+/*!
  * The object vectorization endpoints the settings modals read and call.
  *
  * @spec exclude Thin API passthroughs for the object vectorization modals.
  * @license EUPL-1.2
  * @copyright 2026 Conduction B.V.
  */
+
 import axios from '@nextcloud/axios'
 import { generateUrl } from '@nextcloud/router'
 

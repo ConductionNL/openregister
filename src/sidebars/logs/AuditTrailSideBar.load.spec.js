@@ -1,4 +1,4 @@
-/**
+/*!
  * The audit trail page loads its list once: the index loads it on mount, the
  * sidebar only when the filters differ from what the store holds.
  *
@@ -6,6 +6,7 @@
  * @license EUPL-1.2
  * @copyright 2026 Conduction B.V.
  */
+
 import AuditTrailSideBar from './AuditTrailSideBar.vue'
 import eventBus from '../../eventBus.js'
 import { auditTrailStore, registerStore, schemaStore } from '../../store/store.js'

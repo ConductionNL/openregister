@@ -1,4 +1,4 @@
-/*
+/*!
  * SPDX-FileCopyrightText: 2026 Open Register Contributors
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -12,6 +12,7 @@
  *
  * Uses API-only approach. All mutations use RUN_ID prefix.
  */
+
 import { expect, test } from '@playwright/test'
 
 const RUN_ID = `e2e-${Date.now()}`

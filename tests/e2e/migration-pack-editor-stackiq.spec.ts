@@ -1,4 +1,4 @@
-/*
+/*!
  * SPDX-FileCopyrightText: 2026 Open Register Contributors
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -23,6 +23,7 @@
  * again) in a `finally`. The import writes for a municipality created per run;
  * `afterAll` removes it and what the import wrote for it.
  */
+
 import type { APIRequestContext, Page } from '@playwright/test'
 
 import { expect, request as pwRequest, test } from '@playwright/test'

@@ -1,4 +1,4 @@
-/**
+/*!
  * The declared credential providers section lists every declaration with its
  * host and rules, offers only the decisions its state allows, and reads the list
  * again after a decision.
@@ -7,6 +7,7 @@
  * @license EUPL-1.2
  * @copyright 2026 Conduction B.V.
  */
+
 import axios from '@nextcloud/axios'
 import { showError } from '@nextcloud/dialogs'
 import DeclaredCredentialProviders from './DeclaredCredentialProviders.vue'

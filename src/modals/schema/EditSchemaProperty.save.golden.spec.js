@@ -1,4 +1,4 @@
-/**
+/*!
  * Golden test for loading a property into EditSchemaProperty and saving it.
  *
  * initializeSchemaItem() and addSchemaProperty() run against a plain form

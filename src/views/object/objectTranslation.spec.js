@@ -1,4 +1,4 @@
-/**
+/*!
  * The Translate action's rules (ai-translation-with-a-glossary task 3.2):
  * when it is offered, and how a bulk-translate answer lands on the object.
  *
@@ -6,6 +6,7 @@
  * @license EUPL-1.2
  * @copyright 2026 Conduction B.V.
  */
+
 import {
 	canTranslate,
 	draftedAndSkipped,

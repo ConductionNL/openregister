@@ -1,4 +1,4 @@
-/*
+/*!
  * SPDX-FileCopyrightText: 2026 Open Register Contributors
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -10,6 +10,7 @@
  *   - nextcloud-api-compat (NC OCS capabilities, NC app info)
  *   - mariadb-ci-matrix (backend database adapts to DB engine)
  */
+
 import { expect, test } from '@playwright/test'
 
 // ─────────────────────────────────────────────────────────────────────────────

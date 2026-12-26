@@ -1,4 +1,4 @@
-/*
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -13,6 +13,7 @@
  * @e2e flow-tasks::the-assignee-may-complete
  * @e2e flow-tasks::the-requester-may-cancel-and-reassign
  */
+
 import type { APIRequestContext, Browser, Page } from '@playwright/test'
 
 import { seedFirstVisitOverlaysSeen } from '@conduction/nextcloud-vue/testing/playwright'

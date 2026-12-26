@@ -1,4 +1,4 @@
-/**
+/*!
  * View entity class
  *
  * @package

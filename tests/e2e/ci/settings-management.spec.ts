@@ -1,4 +1,4 @@
-/*
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -23,6 +23,7 @@
  * Seeds its own register, schema and three objects over the API and removes
  * them in afterAll. No request is answered by `page.route()`.
  */
+
 import type { SeededTarget } from '../_fixtures.ts'
 
 import { expect, test } from '@playwright/test'

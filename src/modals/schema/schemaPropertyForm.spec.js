@@ -1,10 +1,11 @@
-/**
+/*!
  * The defaults and option lists of the schema property form.
  *
  * @spec exclude Test of client-side form defaults.
  * @license EUPL-1.2
  * @copyright 2026 Conduction B.V.
  */
+
 import {
 	emptyCodedConfig,
 	emptyFacetConfig,

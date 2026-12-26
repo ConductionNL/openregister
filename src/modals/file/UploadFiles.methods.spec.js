@@ -1,4 +1,4 @@
-/**
+/*!
  * The upload modal's small helpers: closing, the queue edits, the size and
  * name helpers, the object context it reads and the watchers it reacts with.
  *
@@ -6,6 +6,7 @@
  * @license EUPL-1.2
  * @copyright 2026 Conduction B.V.
  */
+
 import UploadFiles from './UploadFiles.vue'
 import { navigationStore, objectStore } from '../../store/store.js'
 import { useFileSelection } from './../../composables/UseFileSelection.js'

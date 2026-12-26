@@ -1,4 +1,4 @@
-/**
+/*!
  * Stand-ins for golden DOM records of views, modals and dialogs: a library whose
  * every component renders its tag, plain attributes and every slot, and a
  * normaliser that makes the markup comparable across refactors.
@@ -7,6 +7,7 @@
  * @license EUPL-1.2
  * @copyright 2026 Conduction B.V.
  */
+
 const { h } = require('vue')
 
 /**

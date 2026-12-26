@@ -1,4 +1,4 @@
-/**
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -8,6 +8,7 @@
  *
  * @spec openspec/changes/ai-translation-with-a-glossary/tasks.md
  */
+
 // Stub Nextcloud's ESM-only component package so jest can require the .vue
 // file — the same idiom as BrowserNotificationsSection.spec.js. Both
 // `jest.mock` calls are hoisted above these imports by babel-jest.

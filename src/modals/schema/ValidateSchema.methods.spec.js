@@ -1,4 +1,4 @@
-/**
+/*!
  * The validate schema dialog: which rows the results table shows, the
  * validation request and how its answer or failure is shown, and resetting
  * on close. Methods run against a plain `this` with stub stores; only the
@@ -8,6 +8,7 @@
  * @license EUPL-1.2
  * @copyright 2026 Conduction B.V.
  */
+
 import ValidateSchema from './ValidateSchema.vue'
 
 jest.mock('@nextcloud/l10n', () => ({

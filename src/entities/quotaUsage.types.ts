@@ -1,4 +1,4 @@
-/**
+/*!
  * The quota, usage and statistics shapes that several entities share.
  *
  * @package

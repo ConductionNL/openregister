@@ -1,4 +1,4 @@
-/**
+/*!
  * The mass-validate modal's events and result formatting: the start, retry
  * and reset events, config syncing, execution time, memory prediction and
  * usage classes, error details and the success rate. Methods run against a
@@ -8,6 +8,7 @@
  * @license EUPL-1.2
  * @copyright 2026 Conduction B.V.
  */
+
 import MassValidateModal from './MassValidateModal.vue'
 
 jest.mock('@nextcloud/vue', () => ({}))

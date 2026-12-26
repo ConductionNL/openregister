@@ -1,4 +1,4 @@
-/**
+/*!
  * DeleteOrganisation: when the delete is offered (owner, no other members,
  * not default, not active), what confirm sends, and how success, failure
  * and close are handled.
@@ -7,6 +7,7 @@
  * @license EUPL-1.2
  * @copyright 2026 Conduction B.V.
  */
+
 import { flushPromises, mount } from '@vue/test-utils'
 import DeleteOrganisation from './DeleteOrganisation.vue'
 import { navigationStore, organisationStore } from '../../store/store.js'

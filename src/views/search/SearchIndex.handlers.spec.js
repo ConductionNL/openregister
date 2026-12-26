@@ -1,4 +1,4 @@
-/**
+/*!
  * The search page's list wiring: whether a scope is chosen, the page title,
  * the selected ids, the schema with inherited and ordered properties, the
  * view presentation settings, and the row, sort and paging handlers that
@@ -9,6 +9,7 @@
  * @license EUPL-1.2
  * @copyright 2026 Conduction B.V.
  */
+
 import { showError as mockShowError } from '@nextcloud/dialogs'
 // Mock the store singletons the component imports so we can assert dispatches.
 import SearchIndex from './SearchIndex.vue'

@@ -1,4 +1,4 @@
-/**
+/*!
  * MdmMergeWizardModal: the preview lists the references that will move onto
  * the survivor by schema and count, and shows no list when nothing moves.
  *
@@ -6,6 +6,7 @@
  * @license EUPL-1.2
  * @copyright 2026 Conduction B.V.
  */
+
 import { flushPromises, mount } from '@vue/test-utils'
 import MdmMergeWizardModal from './MdmMergeWizardModal.vue'
 import { qualityStore } from '../../store/store.js'

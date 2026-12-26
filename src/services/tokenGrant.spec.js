@@ -1,10 +1,11 @@
-/**
+/*!
  * The grant editor's form: a stored grant read into the form and back, and
  * the reasons a form cannot be saved.
  *
  * @license EUPL-1.2
  * @copyright 2026 Conduction B.V.
  */
+
 import { formFromGrant, GRANTABLE_VERBS, grantFromForm } from './tokenGrant.js'
 
 describe('tokenGrant', () => {

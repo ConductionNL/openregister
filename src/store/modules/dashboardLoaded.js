@@ -1,10 +1,11 @@
-/**
+/*!
  * What the dashboard store has loaded, without the store itself: views and
  * the store's own watcher ask it without importing the HTTP client.
  *
  * @license EUPL-1.2
  * @copyright 2026 Conduction B.V.
  */
+
 /**
  * Whether any chart or statistics panel holds an answer.
  *

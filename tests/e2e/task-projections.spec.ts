@@ -1,4 +1,4 @@
-/*
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -34,6 +34,7 @@
  * @spec openspec/specs/object-interactions/spec.md#requirement-user-wide-task-aggregate-endpoint
  * @spec openspec/specs/object-interactions/spec.md#requirement-task-compatibility-with-nextcloud-tasks-app
  */
+
 import type { APIRequestContext } from '@playwright/test'
 
 import { request as apiRequest, expect, test } from '@playwright/test'

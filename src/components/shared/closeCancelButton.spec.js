@@ -1,4 +1,4 @@
-/**
+/*!
  * CloseCancelButton renders what the modals' inline cancel buttons rendered:
  * the cancel icon and Cancel/Close, or the label a modal gives it, with the
  * modal's other attributes on the NcButton and its click passed on.
@@ -8,6 +8,7 @@
  *
  * @spec exclude Unit test of a presentational dialog action.
  */
+
 import { mount } from '@vue/test-utils'
 import CloseCancelButton from './CloseCancelButton.vue'
 

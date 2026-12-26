@@ -1,4 +1,4 @@
-/**
+/*!
  * The file configuration page states the text extraction ceiling: the stored
  * `textExtraction.maxBytes` is shown in MB and saved back in bytes.
  *
@@ -6,6 +6,7 @@
  * @license EUPL-1.2
  * @copyright 2026 Conduction B.V.
  */
+
 import { flushPromises, mount } from '@vue/test-utils'
 import FileConfiguration from './FileConfiguration.vue'
 

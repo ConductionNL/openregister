@@ -1,10 +1,11 @@
-/**
+/*!
  * The organisation list the page was rendered with: the first read of a page
  * load takes it instead of GET /api/organisations, every later read asks.
  *
  * @license EUPL-1.2
  * @copyright 2026 Conduction B.V.
  */
+
 import { loadState } from '@nextcloud/initial-state'
 import { createPinia, setActivePinia } from 'pinia'
 import {

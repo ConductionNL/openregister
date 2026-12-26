@@ -1,4 +1,4 @@
-/**
+/*!
  * Date-range presets for the range-driven KPI cards (Searches, Events) and
  * their storage across reloads.
  *

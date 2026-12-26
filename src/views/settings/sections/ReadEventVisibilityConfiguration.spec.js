@@ -1,4 +1,4 @@
-/**
+/*!
  * ReadEventVisibilityConfiguration: shows the groups that see who read a
  * record and stores the chosen group ids.
  *
@@ -6,6 +6,7 @@
  * @copyright 2026 Conduction B.V.
  * @spec openspec/specs/audit-trail-immutable/spec.md#requirement-read-entries-are-shown-only-to-the-groups-named-for-them
  */
+
 import { flushPromises, mount } from '@vue/test-utils'
 import SettingsSection from '../../../components/shared/SettingsSection.vue'
 import ReadEventVisibilityConfiguration from './ReadEventVisibilityConfiguration.vue'

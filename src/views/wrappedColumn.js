@@ -1,4 +1,4 @@
-/**
+/*!
  * A table column whose cell text wraps.
  *
  * @spec exclude Column definition shared by the list pages.

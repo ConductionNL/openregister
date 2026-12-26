@@ -1,4 +1,4 @@
-/**
+/*!
  * Golden record of the data quality pages: their markup without a selection,
  * while loading, empty and with rows across pages; the store reads on mount,
  * on a new selection and on paging.
@@ -7,6 +7,7 @@
  * @license EUPL-1.2
  * @copyright 2026 Conduction B.V.
  */
+
 import { flushPromises, mount } from '@vue/test-utils'
 import DuplicatesIndex from './DuplicatesIndex.vue'
 import MasterEntitiesIndex from './MasterEntitiesIndex.vue'

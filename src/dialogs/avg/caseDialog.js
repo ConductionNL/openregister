@@ -1,4 +1,4 @@
-/**
+/*!
  * What the AVG dialogs that act on one case share: their props and the
  * denial-ground options of the active pack.
  *
@@ -6,6 +6,7 @@
  * @license EUPL-1.2
  * @copyright 2026 Conduction B.V.
  */
+
 import { resolveGroundOptions } from '../../store/modules/avg.js'
 
 /** The props of a dialog that acts on one AVG case under the active pack. */

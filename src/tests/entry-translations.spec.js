@@ -2,7 +2,7 @@
  * @jest-environment node
  */
 
-/**
+/*!
  * Every webpack entry that reaches @conduction/nextcloud-vue registers the
  * library's translation catalogue.
  *

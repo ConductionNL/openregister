@@ -1,4 +1,4 @@
-/*
+/*!
  * SPDX-FileCopyrightText: 2026 Open Register Contributors
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -20,6 +20,7 @@
  * and puts the earlier value back in `finally`. Uses the seeded non-admin
  * account e2e-other (tests/e2e/ci/seed.sh).
  */
+
 import type {
 	APIRequestContext,
 	Browser,

@@ -1,4 +1,4 @@
-/**
+/*!
  * Golden record of which fields of an audit trail entry the details modal
  * lists as additional: everything but the main fields, and only when filled.
  *
@@ -6,6 +6,7 @@
  * @license EUPL-1.2
  * @copyright 2026 Conduction B.V.
  */
+
 import AuditTrailDetails from './AuditTrailDetails.vue'
 import { auditTrailStore } from '../../store/store.js'
 

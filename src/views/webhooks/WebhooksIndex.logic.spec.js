@@ -1,4 +1,4 @@
-/**
+/*!
  * The webhooks list: filtering by text and status, paging, the event
  * properties of the chosen events, the row actions, and the test, toggle,
  * delete, log and edit handlers with their notices. Computed values and
@@ -8,6 +8,7 @@
  * @license EUPL-1.2
  * @copyright 2026 Conduction B.V.
  */
+
 import axios from '@nextcloud/axios'
 import { showError, showSuccess } from '@nextcloud/dialogs'
 import WebhooksIndex from './WebhooksIndex.vue'

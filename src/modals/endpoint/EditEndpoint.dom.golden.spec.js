@@ -1,4 +1,4 @@
-/**
+/*!
  * Golden record of the endpoint edit dialog: the fields it renders, the
  * dialog shell around them, and what saving a new and a stored endpoint does.
  *
@@ -6,6 +6,7 @@
  * @license EUPL-1.2
  * @copyright 2026 Conduction B.V.
  */
+
 import { flushPromises, mount } from '@vue/test-utils'
 import EditEndpoint from './EditEndpoint.vue'
 

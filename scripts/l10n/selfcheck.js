@@ -1,6 +1,6 @@
 #!/usr/bin/env node
  
-/**
+/*!
  * Full verification for one locale pass. Every assertion is measured against the
  * files; nothing is assumed.
  *

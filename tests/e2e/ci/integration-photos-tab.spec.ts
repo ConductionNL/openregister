@@ -1,4 +1,4 @@
-/*
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -19,6 +19,7 @@
  * SELF-CLEANING: the object, register, schema, the albums and the photo file
  * are removed.
  */
+
 import type { APIRequestContext, Locator, Page } from '@playwright/test'
 
 import { expect, request as pwRequest, test } from '@playwright/test'

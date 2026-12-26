@@ -1,4 +1,4 @@
-/**
+/*!
  * Golden record of the rendered DOM of the source and configuration view
  * modals: filled and sparse items, on each tab.
  *
@@ -6,6 +6,7 @@
  * @license EUPL-1.2
  * @copyright 2026 Conduction B.V.
  */
+
 import { flushPromises, mount } from '@vue/test-utils'
 import ViewConfiguration from './configuration/ViewConfiguration.vue'
 import ViewSource from './source/ViewSource.vue'

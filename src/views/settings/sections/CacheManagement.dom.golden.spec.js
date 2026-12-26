@@ -1,4 +1,4 @@
-/**
+/*!
  * Golden record of the cache management section: its overview cards, service
  * cards, performance table and warmup controls in each state.
  *
@@ -6,6 +6,7 @@
  * @license EUPL-1.2
  * @copyright 2026 Conduction B.V.
  */
+
 import { mount } from '@vue/test-utils'
 import { reactive } from 'vue'
 import CacheManagement from './CacheManagement.vue'

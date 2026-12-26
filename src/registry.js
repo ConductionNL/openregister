@@ -1,4 +1,4 @@
-/**
+/*!
  * OpenRegister v2 component registry (ADR-036).
  *
  * Kind-tagged map passed as the `registry` prop to CnAppRoot. CnPageRenderer

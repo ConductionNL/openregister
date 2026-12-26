@@ -1,4 +1,4 @@
-/*
+/*!
  * SPDX-FileCopyrightText: 2026 Open Register Contributors
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -27,6 +27,7 @@
  *
  * Uses storageState from global-setup.
  */
+
 import type { Page } from '@playwright/test'
 
 import { expect, test } from '@playwright/test'

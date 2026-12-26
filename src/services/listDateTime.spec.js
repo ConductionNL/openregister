@@ -1,8 +1,9 @@
-/**
+/*!
  * @spec exclude Unit test of a client-side display helper.
  * @license EUPL-1.2
  * @copyright 2026 Conduction B.V.
  */
+
 import { listDateTime } from './listDateTime.js'
 
 /**

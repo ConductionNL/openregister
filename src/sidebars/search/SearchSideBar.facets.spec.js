@@ -1,4 +1,4 @@
-/**
+/*!
  * The search sidebar's facet checkboxes: metadata fields keyed under
  * `@self.`, object fields under their own name, each with its label.
  *
@@ -6,6 +6,7 @@
  * @license EUPL-1.2
  * @copyright 2026 Conduction B.V.
  */
+
 import SearchSideBar from './SearchSideBar.vue'
 
 jest.mock('@nextcloud/dialogs', () => ({

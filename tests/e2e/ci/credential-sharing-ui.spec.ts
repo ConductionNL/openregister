@@ -1,4 +1,4 @@
-/*
+/*!
  * SPDX-FileCopyrightText: 2026 Open Register Contributors
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -19,6 +19,7 @@
  *
  * @spec openspec/changes/shared-credentials-and-flows/tasks.md
  */
+
 import type { APIRequestContext, Browser, Page } from '@playwright/test'
 
 import { expect, request as pwRequest, test } from '@playwright/test'

@@ -1,4 +1,4 @@
-/**
+/*!
  * Golden record of the applications list's status cells: the card's status
  * line and the table's active column, for an active and an inactive row.
  *
@@ -6,6 +6,7 @@
  * @license EUPL-1.2
  * @copyright 2026 Conduction B.V.
  */
+
 import { mount } from '@vue/test-utils'
 
 jest.mock('@conduction/nextcloud-vue', () => ({

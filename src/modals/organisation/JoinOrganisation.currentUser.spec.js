@@ -1,4 +1,4 @@
-/**
+/*!
  * JoinOrganisation and the signed-in user: the user list always offers the
  * current user first (once), the initial load selects them, a search offers
  * but does not select them, and a failed load falls back to them alone.
@@ -7,6 +7,7 @@
  * @license EUPL-1.2
  * @copyright 2026 Conduction B.V.
  */
+
 import JoinOrganisation from './JoinOrganisation.vue'
 
 jest.mock('@nextcloud/l10n', () => ({ translate: (app, text) => text }))

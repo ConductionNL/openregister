@@ -1,4 +1,4 @@
-/**
+/*!
  * FormSelectField and FormCheckboxField render the markup EditWebhook and
  * EditConfiguration wrote inline before, and hand every attribute, listener
  * and slot on to the Nextcloud control they wrap.
@@ -8,6 +8,7 @@
  *
  * @spec exclude Unit test of presentational form fields.
  */
+
 import { mount } from '@vue/test-utils'
 import FormCheckboxField from './FormCheckboxField.vue'
 import FormSelectField from './FormSelectField.vue'

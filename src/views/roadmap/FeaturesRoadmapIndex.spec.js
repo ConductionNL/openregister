@@ -1,9 +1,10 @@
-/**
+/*!
  * FeaturesRoadmapIndex: passes the initial-state repo, features and disabled flag to the roadmap view.
  *
  * @license EUPL-1.2
  * @copyright 2026 Conduction B.V.
  */
+
 import { loadState } from '@nextcloud/initial-state'
 import { mount } from '@vue/test-utils'
 import FeaturesRoadmapIndex from './FeaturesRoadmapIndex.vue'

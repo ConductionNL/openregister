@@ -1,10 +1,11 @@
-/**
+/*!
  * ConsumersIndex: lists the consumers with their grant and end date, and
  * opens the grant editor on one.
  *
  * @license EUPL-1.2
  * @copyright 2026 Conduction B.V.
  */
+
 import axios from '@nextcloud/axios'
 import { showSuccess } from '@nextcloud/dialogs'
 import { flushPromises, mount } from '@vue/test-utils'

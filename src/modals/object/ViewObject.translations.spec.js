@@ -1,4 +1,4 @@
-/**
+/*!
  * The record modal's translation load and save plumbing: which records get
  * every language of their translatable fields, which fields the loaded maps
  * may replace, and how a save registers, stores and refreshes. Methods run
@@ -8,6 +8,7 @@
  * @license EUPL-1.2
  * @copyright 2026 Conduction B.V.
  */
+
 import ViewObject from './ViewObject.vue'
 
 jest.mock('../../store/store.js', () => ({

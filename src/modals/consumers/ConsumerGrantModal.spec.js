@@ -1,10 +1,11 @@
-/**
+/*!
  * ConsumerGrantModal: saves and removes a Consumer's grant inside its
  * authorization configuration, keeping the rest, and lists its renewals.
  *
  * @license EUPL-1.2
  * @copyright 2026 Conduction B.V.
  */
+
 import axios from '@nextcloud/axios'
 import { flushPromises, mount } from '@vue/test-utils'
 import ConsumerGrantModal from './ConsumerGrantModal.vue'

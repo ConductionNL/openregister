@@ -1,4 +1,4 @@
-/**
+/*!
  * The mask form per entity type of the anonymisation settings (REQ-PIS-010):
  * which types the screen offers, which forms each type may take, and the
  * conversion between the stored `anonymisation.maskForms` map and the rows the

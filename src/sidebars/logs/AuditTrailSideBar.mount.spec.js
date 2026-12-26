@@ -1,4 +1,4 @@
-/**
+/*!
  * The audit trail sidebar mounted through its own setup: the statistics,
  * action distribution and most active objects it renders, and how each filter
  * control, the scope tab and the open switch reach the route and the stores.
@@ -7,6 +7,7 @@
  * @license EUPL-1.2
  * @copyright 2026 Conduction B.V.
  */
+
 import { flushPromises, mount } from '@vue/test-utils'
 import AuditTrailSideBar from './AuditTrailSideBar.vue'
 import eventBus from '../../eventBus.js'

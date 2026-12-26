@@ -1,4 +1,4 @@
-/**
+/*!
  * The schema detail page: its loading and error states, the header actions,
  * the tabs, the statistics it loads for the schema and the table it renders
  * from them, and the property selection toggle.
@@ -7,6 +7,7 @@
  * @license EUPL-1.2
  * @copyright 2026 Conduction B.V.
  */
+
 import { flushPromises, mount } from '@vue/test-utils'
 import SchemaDetails from './SchemaDetails.vue'
 

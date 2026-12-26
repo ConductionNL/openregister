@@ -1,4 +1,4 @@
-/**
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -6,6 +6,7 @@
  *
  * @spec openspec/changes/records-change-held-for-approval/tasks.md#4.1
  */
+
 import axios from '@nextcloud/axios'
 import { flushPromises, mount, RouterLinkStub } from '@vue/test-utils'
 import PendingChangePanel from './PendingChangePanel.vue'

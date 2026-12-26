@@ -1,4 +1,4 @@
-/**
+/*!
  * Settings sections that mount together share an in-flight GET: the admin
  * settings page read GET /api/settings and GET /api/files/stats twice each.
  *
@@ -6,6 +6,7 @@
  * @license EUPL-1.2
  * @copyright 2026 Conduction B.V.
  */
+
 import axios from '@nextcloud/axios'
 import { createPinia, setActivePinia } from 'pinia'
 import { sharedGet, useSettingsStore } from './settings.js'

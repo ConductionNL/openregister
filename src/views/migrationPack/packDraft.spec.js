@@ -1,4 +1,4 @@
-/**
+/*!
  * The migration-pack draft: the stored definition to an editable draft and back.
  *
  * The round trip is the contract. A pack saved without an edit must come back

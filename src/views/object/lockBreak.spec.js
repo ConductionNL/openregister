@@ -1,9 +1,10 @@
-/**
+/*!
  * When releasing a lock is an administrator breaking it.
  *
  * @license EUPL-1.2
  * @copyright 2026 Conduction B.V.
  */
+
 import { breaksLock } from './lockBreak.js'
 
 const ADMIN = { uid: 'admin', isAdmin: true }

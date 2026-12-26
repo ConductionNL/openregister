@@ -1,4 +1,4 @@
-/**
+/*!
  * AVG (GDPR) Store Module
  *
  * Wraps the OpenRegister AVG admin surface:

@@ -1,4 +1,4 @@
-/**
+/*!
  * Golden record of the organisation roles modal: its starting state, how it
  * loads the Nextcloud groups to pick roles from, and what saving the roles
  * stores, shows and closes, for an accepted and a refused save.
@@ -7,6 +7,7 @@
  * @license EUPL-1.2
  * @copyright 2026 Conduction B.V.
  */
+
 import axios from '@nextcloud/axios'
 import ManageOrganisationRoles from './ManageOrganisationRoles.vue'
 import { organisationStore } from '../../store/store.js'

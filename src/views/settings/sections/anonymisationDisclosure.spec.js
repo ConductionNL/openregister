@@ -1,10 +1,11 @@
-/**
+/*!
  * Characterisation of the detector label and the statements payload.
  *
  * @spec openspec/changes/anonymisation-discloses-itself/specs/anonymisation-disclosure/spec.md#requirement-precision-and-recall-are-measured-over-a-named-corpus-and-published-with-the-detector-version-req-adi-002
  * @license EUPL-1.2
  * @copyright 2026 Conduction B.V.
  */
+
 import { detectorLabel, statementsPayload } from './anonymisationDisclosure.js'
 
 describe('detectorLabel', () => {

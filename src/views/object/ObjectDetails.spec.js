@@ -1,4 +1,4 @@
-/**
+/*!
  * The record page's Translate action (ai-translation-with-a-glossary task
  * 3.2): shown to administrators on a schema with a translatable property in a
  * register with more than one language; it opens the Translate dialog through
@@ -8,6 +8,7 @@
  * @license EUPL-1.2
  * @copyright 2026 Conduction B.V.
  */
+
 import { getCurrentUser } from '@nextcloud/auth'
 import axios from '@nextcloud/axios'
 import { showError } from '@nextcloud/dialogs'

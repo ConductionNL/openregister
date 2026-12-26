@@ -1,9 +1,10 @@
-/**
+/*!
  * ObjectsIndex: the empty state, the detail panel, and opening a deep-linked object.
  *
  * @license EUPL-1.2
  * @copyright 2026 Conduction B.V.
  */
+
 import { flushPromises, mount } from '@vue/test-utils'
 import ObjectsIndex from './ObjectsIndex.vue'
 import { openAddObjectModal } from '../../composables/openAddObject.js'

@@ -1,4 +1,4 @@
-/**
+/*!
  * The settings text field: its label points at the field, the hint sits
  * under it, and the value, attributes and listeners reach the NcTextField.
  *
@@ -6,6 +6,7 @@
  * @license EUPL-1.2
  * @copyright 2026 Conduction B.V.
  */
+
 import { mount } from '@vue/test-utils'
 import { h } from 'vue'
 import SettingsTextField from './SettingsTextField.vue'

@@ -1,4 +1,4 @@
-/**
+/*!
  * Shared behaviour of the bulk object dialogs. `objectStore.selectedObjects`
  * holds id strings, because the table binds to them; these dialogs work on
  * rows, so the selection is resolved here and written back as ids.
@@ -7,6 +7,7 @@
  * @license EUPL-1.2
  * @copyright 2026 Conduction B.V.
  */
+
 import { objectStore } from '../../store/store.js'
 
 /**

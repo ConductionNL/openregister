@@ -1,4 +1,4 @@
-/**
+/*!
  * Golden record of the audit trail and schema entities' validate(): success,
  * parsed data and every issue (path, code, message), for valid, partial and
  * invalid inputs. Each input is validated twice, so a validator that keeps
@@ -8,6 +8,7 @@
  * @license EUPL-1.2
  * @copyright 2026 Conduction B.V.
  */
+
 import { mockAuditTrailData } from './auditTrail/auditTrail.mock.ts'
 import { AuditTrail } from './auditTrail/auditTrail.ts'
 import { mockSchemaData } from './schema/schema.mock.ts'

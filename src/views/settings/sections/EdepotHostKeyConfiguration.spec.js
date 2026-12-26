@@ -1,10 +1,11 @@
-/**
+/*!
  * The e-Depot host key section reads the saved fingerprint and saves only that setting.
  *
  * @spec openspec/specs/edepot-transfer/spec.md
  * @license EUPL-1.2
  * @copyright 2026 Conduction B.V.
  */
+
 import axios from '@nextcloud/axios'
 import { showError, showSuccess } from '@nextcloud/dialogs'
 import EdepotHostKeyConfiguration from './EdepotHostKeyConfiguration.vue'

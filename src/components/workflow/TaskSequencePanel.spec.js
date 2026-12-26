@@ -1,4 +1,4 @@
-/**
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -6,6 +6,7 @@
  *
  * @spec exclude Unit test of the client-side approval chain panel.
  */
+
 import { mount } from '@vue/test-utils'
 import TaskSequencePanel from './TaskSequencePanel.vue'
 

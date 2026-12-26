@@ -1,4 +1,4 @@
-/**
+/*!
  * The run page shows the sub-steps of a step as nested rows, a page at a time,
  * and counts what the run log left out.
  *
@@ -6,6 +6,7 @@
  * @license EUPL-1.2
  * @copyright 2026 Conduction B.V.
  */
+
 import { mount } from '@vue/test-utils'
 import FlowRunSubSteps from './FlowRunSubSteps.vue'
 import {

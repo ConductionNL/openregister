@@ -1,4 +1,4 @@
-/**
+/*!
  * MigrationObject::nextStep: the wizard leaves step 1 only with a selection,
  * step 2 only with a target register and schema, and never moves on from the
  * mapping step or the report.
@@ -7,6 +7,7 @@
  * @license EUPL-1.2
  * @copyright 2026 Conduction B.V.
  */
+
 import MigrationObject from './MigrationObject.vue'
 
 jest.mock('../../store/store.js', () => ({

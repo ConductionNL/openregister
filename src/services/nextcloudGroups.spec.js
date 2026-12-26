@@ -1,4 +1,4 @@
-/**
+/*!
  * The Nextcloud groups an access editor offers.
  *
  * @spec openspec/changes/archive/2026-12-05-modelling-field-access-editor/tasks.md#task-2.1

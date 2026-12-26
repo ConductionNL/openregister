@@ -1,4 +1,4 @@
-/*
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -20,6 +20,7 @@
  * spec and named after their PHPUnit tests (the old anchors pointed at the
  * archived change and counted for nothing).
  */
+
 import { expect, test } from '@playwright/test'
 import * as path from 'path'
 

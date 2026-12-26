@@ -1,4 +1,4 @@
-/**
+/*!
  * The encrypted backup and restore dialog: the lost-key warning must be confirmed
  * before an encrypted backup starts, the passphrase rules, what is sent, and that
  * the passphrase is dropped once the job is queued.
@@ -7,6 +7,7 @@
  * @license EUPL-1.2
  * @copyright 2026 Conduction B.V.
  */
+
 import axios from '@nextcloud/axios'
 import { mount } from '@vue/test-utils'
 import InstanceBackup from './InstanceBackup.vue'

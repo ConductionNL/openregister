@@ -1,4 +1,4 @@
-/**
+/*!
  * Golden record of the whole markup of the single-action object modals —
  * copy, download, lock and delete — in their form state, their success state
  * and their error state, and that each primary button calls its action.
@@ -7,6 +7,7 @@
  * @license EUPL-1.2
  * @copyright 2026 Conduction B.V.
  */
+
 import { mount } from '@vue/test-utils'
 import CopyObject from './CopyObject.vue'
 import DeleteObject from './DeleteObject.vue'

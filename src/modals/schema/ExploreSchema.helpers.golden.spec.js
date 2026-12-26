@@ -1,4 +1,4 @@
-/**
+/*!
  * The explore schema modal's lookups and its schema update: the issue
  * categories and descriptions, the format options, and the request the
  * update sends.
@@ -7,6 +7,7 @@
  * @license EUPL-1.2
  * @copyright 2026 Conduction B.V.
  */
+
 import ExploreSchema from './ExploreSchema.vue'
 
 jest.mock('../../store/store.js', () => ({

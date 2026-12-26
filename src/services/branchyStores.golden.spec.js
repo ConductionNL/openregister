@@ -1,4 +1,4 @@
-/**
+/*!
  * Golden record of branch-heavy store and service steps: the register import
  * heartbeat, the schema object count and save cleaning, the quality store's
  * scoped listings, the reports store's dashboard and widget reads, and the
@@ -8,6 +8,7 @@
  * @license EUPL-1.2
  * @copyright 2026 Conduction B.V.
  */
+
 import axios from '@nextcloud/axios'
 import { createPinia, setActivePinia } from 'pinia'
 import { useQualityStore } from '../store/modules/quality.js'

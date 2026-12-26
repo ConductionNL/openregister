@@ -1,4 +1,4 @@
-/**
+/*!
  * The bulk request helpers of the schema object modals: the POST they send
  * and how they read the answer back.
  *
@@ -6,6 +6,7 @@
  * @license EUPL-1.2
  * @copyright 2026 Conduction B.V.
  */
+
 import { bulkResultOf, postJson } from './schemaBulkRequest.js'
 
 jest.mock('@nextcloud/auth', () => ({

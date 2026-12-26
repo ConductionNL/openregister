@@ -1,4 +1,4 @@
-/**
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -7,6 +7,7 @@
  *
  * @spec exclude Unit test of a presentational tab wrapper's build timing.
  */
+
 import { mount } from '@vue/test-utils'
 import { nextTick, ref } from 'vue'
 import StatisticsSidebarTab from './StatisticsSidebarTab.vue'

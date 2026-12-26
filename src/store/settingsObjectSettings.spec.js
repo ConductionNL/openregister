@@ -1,4 +1,4 @@
-/**
+/*!
  * The settings store's object settings actions: the read FileConfiguration
  * uses on load and the save that changes one key without resetting the rest.
  *

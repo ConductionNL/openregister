@@ -1,8 +1,9 @@
-/**
+/*!
  * @spec exclude Unit test of a list-view sidebar toggle.
  * @license EUPL-1.2
  * @copyright 2026 Conduction B.V.
  */
+
 import { sidebarToggle } from './sidebarToggle.js'
 
 describe('sidebarToggle', () => {

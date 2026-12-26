@@ -1,4 +1,4 @@
-/**
+/*!
  * ConnectResults lays the matches out as one listbox: options numbered across
  * the groups, the active one marked, picks and hovers reported by index, and a
  * loading or empty note only when it applies.
@@ -8,6 +8,7 @@
  *
  * @spec exclude Unit test of a presentational result list.
  */
+
 import { mount } from '@vue/test-utils'
 import ConnectResults from './ConnectResults.vue'
 

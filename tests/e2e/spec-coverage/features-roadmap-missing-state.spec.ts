@@ -1,4 +1,4 @@
-/*
+/*!
  * SPDX-FileCopyrightText: 2026 Open Register Contributors
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -11,6 +11,7 @@
  * before the browser sees it, so the scenario holds whether or not the server
  * carries the manifest. The roadmap proxy is stubbed; nothing is written.
  */
+
 import { expect, test } from '@playwright/test'
 import * as path from 'path'
 

@@ -1,4 +1,4 @@
-/**
+/*!
  * The shared list/detail date formatter returns what each view's own
  * `formatDate` copy returned.
  *
@@ -7,6 +7,7 @@
  *
  * @spec exclude Unit test of a client-side display helper.
  */
+
 import { displayDateTime } from './displayDateTime.js'
 
 describe('displayDateTime', () => {

@@ -1,4 +1,4 @@
-/*
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -49,6 +49,7 @@
  *
  * @spec openspec/specs/run-scoped-object-locking/spec.md
  */
+
 import type { Locator } from '@playwright/test'
 
 import { expect, test } from '@playwright/test'

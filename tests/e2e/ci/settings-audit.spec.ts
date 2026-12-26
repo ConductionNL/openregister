@@ -1,4 +1,4 @@
-/*
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -12,6 +12,7 @@
  *
  * @e2e openspec/changes/archive/2026-12-05-settings-change-audit/specs
  */
+
 import { expect, test } from '@playwright/test'
 import * as path from 'path'
 

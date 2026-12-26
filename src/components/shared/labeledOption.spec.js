@@ -1,4 +1,4 @@
-/**
+/*!
  * LabeledOption renders the markup FileConfiguration's select options wrote
  * inline before: with and without the icon span.
  *
@@ -7,6 +7,7 @@
  *
  * @spec exclude Unit test of a presentational select option.
  */
+
 import { mount } from '@vue/test-utils'
 import LabeledOption from './LabeledOption.vue'
 

@@ -1,4 +1,4 @@
-/**
+/*!
  * The delete schema dialog's actions: the stats-based object count and its
  * register-by-register fallback, deleting the schema and showing the
  * outcome, and resetting on close. Methods run against a plain `this` with
@@ -8,6 +8,7 @@
  * @license EUPL-1.2
  * @copyright 2026 Conduction B.V.
  */
+
 import DeleteSchema from './DeleteSchema.vue'
 
 jest.mock('@nextcloud/l10n', () => ({ translate: (app, s) => s }))

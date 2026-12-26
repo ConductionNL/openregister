@@ -1,4 +1,4 @@
-/*
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -17,6 +17,7 @@
  * @e2e files-sidebar-tabs::single-keystroke-emits-after-500ms
  * @e2e files-sidebar-tabs::rapid-keystrokes-only-emit-the-final-value
  */
+
 import type { APIRequestContext, Page } from '@playwright/test'
 
 import { expect, test } from '@playwright/test'

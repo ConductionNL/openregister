@@ -1,4 +1,4 @@
-/**
+/*!
  * The curl and fetch samples for a list and a create call (api-explorer-in-the-app, task 2.5).
  *
  * SPDX-License-Identifier: EUPL-1.2

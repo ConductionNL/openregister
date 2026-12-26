@@ -1,4 +1,4 @@
-/**
+/*!
  * preload() and preloadRegisters() together: the register list is fetched
  * once, the charts and statistics still load when a page asks for them after
  * the Registers sidebar asked for the list, and concurrent preloads share
@@ -7,6 +7,7 @@
  * @license EUPL-1.2
  * @copyright 2026 Conduction B.V.
  */
+
 import axios from '@nextcloud/axios'
 import { createPinia, setActivePinia } from 'pinia'
 import { useDashboardStore } from './dashboard.js'

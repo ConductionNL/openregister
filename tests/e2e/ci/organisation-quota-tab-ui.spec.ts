@@ -1,4 +1,4 @@
-/*
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -12,6 +12,7 @@
  *
  * SELF-CLEANING. The organisation is created under a per-run name and removed in afterAll.
  */
+
 import { expect, test } from '@playwright/test'
 import * as path from 'path'
 

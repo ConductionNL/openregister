@@ -1,6 +1,6 @@
 #!/usr/bin/env node
  
-/**
+/*!
  * Mid-sentence capitalisation of domain terms, for one bundle, against a baseline.
  *
  *   node scripts/l10n/casing.js <loc> [--min-words=6] [--top=30] [--mine] [--all-terms]

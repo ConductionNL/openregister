@@ -1,9 +1,10 @@
-/**
+/*!
  * @jest-environment node
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  */
+
 /**
  * The divided-sections mixin emits exactly the section rules the deleted,
  * audit trail and search trail sidebars used to spell out by hand.

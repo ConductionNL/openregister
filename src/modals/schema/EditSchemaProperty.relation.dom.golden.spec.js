@@ -1,4 +1,4 @@
-/**
+/*!
  * Golden record of the rendered DOM of EditSchemaProperty's relation fields:
  * the object configuration of an object property and of an array of objects,
  * empty and filled.
@@ -7,6 +7,7 @@
  * @license EUPL-1.2
  * @copyright 2026 Conduction B.V.
  */
+
 import { flushPromises, mount } from '@vue/test-utils'
 import EditSchemaProperty from './EditSchemaProperty.vue'
 import { schemaStore } from '../../store/store.js'

@@ -1,4 +1,4 @@
-/**
+/*!
  * The fetcher the bundled GraphQL explorer runs queries through (api-explorer-in-the-app, REQ-APIX-001).
  *
  * The queries go through the app's own HTTP client, so they carry the signed-in

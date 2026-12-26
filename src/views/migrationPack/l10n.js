@@ -1,4 +1,4 @@
-/**
+/*!
  * `t()` for the migration-pack screens, without HTML escaping.
  *
  * @nextcloud/l10n escapes every placeholder value and sanitises the result by
@@ -16,6 +16,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  */
+
 import { translate } from '@nextcloud/l10n'
 
 /** Plain-text output: the caller renders it as text, never as HTML. */
