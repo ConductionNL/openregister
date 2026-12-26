@@ -461,15 +461,24 @@ class BagBulkLoader {
 			return [null, []];
 		}
 
+		return [self::rowUuid(row: $row), $row];
+	}//end uuidAndData()
+
+	/**
+	 * The uuid of a rendered object: its `@self` id or uuid, else its own id.
+	 *
+	 * @param array<string, mixed> $row The rendered object.
+	 *
+	 * @return string|null The uuid, or null when it has none.
+	 */
+	private static function rowUuid(array $row): string|null {
 		$self = ($row['@self'] ?? []);
 		if (is_array($self) === false) {
 			$self = [];
 		}
 
-		$uuid = self::text(value: ($self['id'] ?? ($self['uuid'] ?? ($row['id'] ?? null))));
-
-		return [$uuid, $row];
-	}//end uuidAndData()
+		return self::text(value: ($self['id'] ?? ($self['uuid'] ?? ($row['id'] ?? null))));
+	}//end rowUuid()
 
 	/**
 	 * Whether a stored address already holds what the extract says.
