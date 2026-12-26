@@ -4050,6 +4050,7 @@ Db/Schema/PresentationAnnotations.php,,Db,,,,,Kernel
 Db/Schema/PropertyFacetBlock.php,,Db,,,,,Kernel
 Db/Schema/PropertySourceConfigShape.php,,Db,,,,,Kernel
 Db/Schema/SchemaFieldTypes.php,,Db,,,,,Kernel
+Db/Schema/SchemaHydrateInput.php,,Db,,,,,Kernel
 Db/Schema/SchemaPropertyDocument.php,,Db,,,,,Kernel
 Db/Schema/TopLevelAnnotationFold.php,,Db,,,,,Kernel
 Db/SchemaMapper/,,Db,,,,,Core
