@@ -4573,6 +4573,31 @@ class SaveObject implements SaveObjectInterface {
 	/**
 	 * Applies the client-writable @self fields that need no folder: owner refusal, status and organisation.
 	 *
+	 * The slug is not set here any more: ObjectSlugHandler::applyOnSave()
+	 * decides it after hydration, so the freeze and uniqueness rules see
+	 * the client slug and the stored one together (#4037).
+	 *
+	 * SECURITY (wave-7 CRITICAL C2): owner must NOT be set from the client-supplied
+	 * `@self` input. The sole authoritative setter is applyOwnerAttribution() which
+	 * stamps the session user's UID (or the configured system identifier for
+	 * background jobs) AFTER this method returns. Accepting an owner value here
+	 * would allow any caller to forge object ownership:
+	 * - For authenticated REST requests applyOwnerAttribution() would override it,
+	 * but the defence-in-depth is still worthwhile.
+	 * - For background / system contexts (no IUserSession user) applyOwnerAttribution
+	 * only fills in owner when it is empty, so a client-supplied value would
+	 * persist — that is the actual attack vector closed by this change.
+	 *
+	 * SILENTLY DROPPING IT IS NOT ENOUGH. A write that asks for an owner it
+	 * may not have was accepted with a 2xx and a different owner stored, so
+	 * the caller was told its request succeeded when the one thing it asked
+	 * for did not happen. It is now REFUSED, and the refusal names the
+	 * endpoint that does change an owner. See refuseOwnerClaim().
+	 *
+	 * Decision 180: `@self.status`. A client may create an object as a
+	 * draft and keep it one; it may not turn a saved object into a draft,
+	 * and only the form submit (after full validation) may leave draft.
+	 *
 	 * @param ObjectEntity $objectEntity The object entity to set metadata on.
 	 * @param array        $selfData     The @self metadata.
 	 *
@@ -4583,60 +4608,49 @@ class SaveObject implements SaveObjectInterface {
 	 * @spec openspec/archive/retrofit-object-lifecycle-2026-04-28/tasks.md
 	 */
 	private function applyClientSelfData(ObjectEntity $objectEntity, array $selfData): void {
-		// The slug is not set here any more: ObjectSlugHandler::applyOnSave()
-		// decides it after hydration, so the freeze and uniqueness rules see
-		// the client slug and the stored one together (#4037).
-
-		// SECURITY (wave-7 CRITICAL C2): owner must NOT be set from client-supplied
-		// @self input. The sole authoritative setter is applyOwnerAttribution() which
-		// stamps the session user's UID (or the configured system identifier for
-		// background jobs) AFTER this method returns. Accepting an owner value here
-		// would allow any caller to forge object ownership:
-		// - For authenticated REST requests applyOwnerAttribution() would override it,
-		// but the defence-in-depth is still worthwhile.
-		// - For background / system contexts (no IUserSession user) applyOwnerAttribution
-		// only fills in owner when it is empty, so a client-supplied value would
-		// persist — that is the actual attack vector closed by this change.
-		//
-		// SILENTLY DROPPING IT IS NOT ENOUGH. A write that asks for an owner it
-		// may not have was accepted with a 2xx and a different owner stored, so
-		// the caller was told its request succeeded when the one thing it asked
-		// for did not happen. It is now REFUSED, and the refusal names the
-		// endpoint that does change an owner. See refuseOwnerClaim().
 		$this->refuseOwnerClaim(objectEntity: $objectEntity, selfData: $selfData);
-
-		// Decision 180: `@self.status`. A client may create an object as a
-		// draft and keep it one; it may not turn a saved object into a draft,
-		// and only the form submit (after full validation) may leave draft.
 		$objectEntity->setStatus((new DraftStatusPolicy())->resolveStatus(entity: $objectEntity, selfData: $selfData));
-
-		// SECURITY (wave-11 SB1 / wave-12 Fix 3): organisation must only be accepted from
-		// @self when the caller is an admin or has verified membership in that organisation.
-		// Blindly applying a client-supplied organisation UUID allows any authenticated
-		// user to plant data inside another tenant's view (cross-tenant data injection).
-		//
-		// Wave-12 closed SB1 with an admin-ONLY gate; this lineage later widened the
-		// allow-list to admins OR verified members of the requested organisation. That
-		// widening does not reopen SB1: hasAccessToOrganisation() verifies the caller
-		// actually belongs to the target organisation, so a caller can still never plant
-		// data in a tenant they are not a member of — which is the vector SB1 describes.
-		// The admin arm delegates to wave-12's callerIsAdmin() helper, which is the same
-		// session-user + IGroupManager check this lineage had inlined, additionally
-		// hardened against IGroupManager throwing.
-		if (array_key_exists('organisation', $selfData) === true
-			&& empty($selfData['organisation']) === false
-		) {
-			// Only allow admin, or callers who actually belong to the requested organisation.
-			if ($this->callerIsAdmin() === true
-				|| $this->tenancy->organisationService->hasAccessToOrganisation($selfData['organisation']) === true
-			) {
-				$objectEntity->setOrganisation($selfData['organisation']);
-			}
-
-			// Non-member callers silently fall through; prepareObjectForCreation() will
-			// stamp the caller's active organisation via getOrganisationForNewEntity().
-		}
+		$this->applyClientOrganisation(objectEntity: $objectEntity, selfData: $selfData);
 	}//end applyClientSelfData()
+
+	/**
+	 * Applies `@self.organisation` when the caller is an admin or a member of that organisation.
+	 *
+	 * SECURITY (wave-11 SB1 / wave-12 Fix 3): organisation must only be accepted from
+	 * `@self` when the caller is an admin or has verified membership in that organisation.
+	 * Blindly applying a client-supplied organisation UUID allows any authenticated
+	 * user to plant data inside another tenant's view (cross-tenant data injection).
+	 *
+	 * Wave-12 closed SB1 with an admin-ONLY gate; this lineage later widened the
+	 * allow-list to admins OR verified members of the requested organisation. That
+	 * widening does not reopen SB1: hasAccessToOrganisation() verifies the caller
+	 * actually belongs to the target organisation, so a caller can still never plant
+	 * data in a tenant they are not a member of — which is the vector SB1 describes.
+	 * The admin arm delegates to wave-12's callerIsAdmin() helper, which is the same
+	 * session-user + IGroupManager check this lineage had inlined, additionally
+	 * hardened against IGroupManager throwing.
+	 *
+	 * Non-member callers silently fall through; prepareObjectForCreation() will
+	 * stamp the caller's active organisation via getOrganisationForNewEntity().
+	 *
+	 * @param ObjectEntity $objectEntity The object entity to set the organisation on.
+	 * @param array        $selfData     The @self metadata.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/archive/retrofit-object-lifecycle-2026-04-28/tasks.md
+	 */
+	private function applyClientOrganisation(ObjectEntity $objectEntity, array $selfData): void {
+		if (empty($selfData['organisation']) === true) {
+			return;
+		}
+
+		if ($this->callerIsAdmin() === true
+			|| $this->tenancy->organisationService->hasAccessToOrganisation($selfData['organisation']) === true
+		) {
+			$objectEntity->setOrganisation($selfData['organisation']);
+		}
+	}//end applyClientOrganisation()
 
 	/**
 	 * Binds the folder @self asks for, after the access check when it names a folder id.
