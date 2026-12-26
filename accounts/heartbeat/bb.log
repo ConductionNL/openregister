@@ -212,3 +212,4 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 - 2026-12-26T07:39:15Z bb-5 run-end 33m reason:context-full stories:ConductionNL/openregister#16957,ConductionNL/portaliq#5030,ConductionNL/hermiq#2655,ConductionNL/planninq#1771,ConductionNL/planninq#1772
 2026-12-26T07:43:24Z bb-1 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
 2026-12-26T07:50:14Z bb-2 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
+- 2026-12-26T07:54:46Z bb-2 run-end 12m reason:other: every story listed for my account already had a PR or archive PR open (humaniq#1746, openregister#17196, #17197, dossiq#10356); claims released, other candidates held by bb-4/bb-6 stories:none
