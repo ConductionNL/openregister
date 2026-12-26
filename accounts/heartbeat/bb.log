@@ -200,3 +200,5 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 2026-12-26T07:03:42Z bb-1 end ConductionNL/openregister#17324 merged main into the branch (conflict), reviewed in full, FIXED posted and handed back to cx-8
 - 2026-12-26T07:03:42Z bb-1 run-end 21m reason:other: review queue empty after one conflict review; my account's stories all already in review or claimed (slow state fetch ate ~12 min) stories:ConductionNL/openregister#17324
 - 2026-12-26T07:02:15Z bb-3 run-end 12m reason:other: every ready or assigned story already built and waiting on review by another account; review queue empty for bb stories:none
+2026-12-26T06:57:33Z bb-7 end ConductionNL/portaliq#5138 render check done (needs shillinq#4334 for the example data); accepted shillinq#4318; fixed phpmd on pipelinq#5688 and #5685
+- 2026-12-26T06:57:33Z bb-7 run-end 46m reason:story-done-next-taken stories:ConductionNL/shillinq#4318,ConductionNL/pipelinq#5677,ConductionNL/pipelinq#5680,ConductionNL/portaliq#5138,ConductionNL/shillinq#4333
