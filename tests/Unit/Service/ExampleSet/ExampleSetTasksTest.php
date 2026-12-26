@@ -34,6 +34,7 @@ use PHPUnit\Framework\Attributes\DataProvider;
  * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetOwnFilesAccount
  * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetAppConfig
  * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetInstance
+ * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetOrganisationCreator
  * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetOrder
  * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetPaths
  * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetPeople
@@ -141,6 +142,7 @@ use PHPUnit\Framework\Attributes\DataProvider;
  * @uses   \OCA\OpenRegister\Kernel\Contracts\ExampleSetInstallInput
  * @uses \OCA\OpenRegister\Service\Flow\FlowRunSeeds
  * @uses \OCA\OpenRegister\Service\Task\TaskSeeds
+ * @uses \OCA\OpenRegister\Service\Task\TaskSeedRows
  * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 class ExampleSetTasksTest extends ExampleSetTestCase {

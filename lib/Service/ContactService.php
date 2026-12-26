@@ -677,7 +677,7 @@ class ContactService implements ContactServiceInterface {
 	 *
 	 * @return ContactLink The updated link.
 	 *
-	 * @spec openspec/specs/contactpersonen-handling/spec.md
+	 * @spec openspec/specs/contacts-actions/spec.md
 	 */
 	public function assignRole(ContactLink $link, string $role): ContactLink {
 		$this->retagRole(link: $link, role: $role);

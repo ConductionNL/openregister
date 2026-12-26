@@ -202,12 +202,19 @@ class MagicFacetHandler {
 	 * @param LoggerInterface         $logger        Logger for debugging and error reporting
 	 * @param MagicSearchHandler|null $searchHandler Search handler for shared query building
 	 * @param ContainerInterface|null $container     Container for lazy resolution
+	 * @param \Closure|null           $tableColumns  The mapper's column set of a table (name => true,
+	 *                                               lower-cased): cached across requests and read from
+	 *                                               SQLite's own catalogue there. Without it the handler
+	 *                                               asks information_schema once per table per request.
+	 *
+	 * @psalm-param (\Closure(string): array<string, bool>)|null $tableColumns
 	 */
 	public function __construct(
 		private readonly IDBConnection $db,
 		private readonly LoggerInterface $logger,
 		private readonly ?MagicSearchHandler $searchHandler = null,
 		private readonly ?ContainerInterface $container = null,
+		private readonly ?\Closure $tableColumns = null,
 	) {
 	}//end __construct()
 
@@ -2334,26 +2341,28 @@ class MagicFacetHandler {
 	/**
 	 * Check if a column exists in the table.
 	 *
-	 * PERFORMANCE OPTIMIZATION: Uses in-memory cache to avoid repeated
-	 * information_schema queries. Loads ALL columns for a table on first
-	 * access (one query), then subsequent checks are instant array lookups.
+	 * Built by MagicMapper, the handler asks the mapper's column set, which is
+	 * shared across requests and read from SQLite's own catalogue on SQLite
+	 * (where information_schema does not exist, so every facet came back
+	 * empty). Built without it, the handler loads ALL columns of a table from
+	 * information_schema on first access (one query per request), then checks
+	 * are array lookups.
 	 *
 	 * @param string $tableName The table name.
 	 * @param string $columnName The column name.
 	 *
 	 * @return bool True if the column exists.
+	 *
+	 * @spec openspec/specs/faceting-configuration/spec.md
 	 */
 	private function columnExists(string $tableName, string $columnName): bool {
+		if ($this->tableColumns !== null) {
+			$columns = ($this->tableColumns)($tableName);
+			return isset($columns[strtolower($columnName)]);
+		}
+
 		try {
-			// PostgreSQL stores unquoted identifiers in lowercase.
-			$fullTableNameLower = strtolower($this->prefixedTableName(tableName: $tableName));
-
-			// OPTIMIZATION: Check in-memory cache first.
-			if (isset($this->columnCache[$fullTableNameLower]) === false) {
-				$this->loadColumns(fullTableNameLower: $fullTableNameLower);
-			}
-
-			return isset($this->columnCache[$fullTableNameLower][strtolower($columnName)]);
+			$columns = $this->cachedColumns(tableName: $tableName);
 		} catch (\Exception $e) {
 			$this->logger->warning(
 				message: '[MagicFacetHandler] Failed to check column existence',
@@ -2361,7 +2370,28 @@ class MagicFacetHandler {
 			);
 			return false;
 		}
+
+		return isset($columns[strtolower($columnName)]);
 	}//end columnExists()
+
+	/**
+	 * The column set of a table (lowercased name => true), read once and then served from memory.
+	 *
+	 * @param string $tableName The table name.
+	 *
+	 * @return array<string, bool> The columns.
+	 *
+	 * @spec openspec/specs/faceting-configuration/spec.md
+	 */
+	private function cachedColumns(string $tableName): array {
+		// PostgreSQL stores unquoted identifiers in lowercase.
+		$fullTableNameLower = strtolower($this->prefixedTableName(tableName: $tableName));
+		if (isset($this->columnCache[$fullTableNameLower]) === false) {
+			$this->loadColumns(fullTableNameLower: $fullTableNameLower);
+		}
+
+		return ($this->columnCache[$fullTableNameLower] ?? []);
+	}//end cachedColumns()
 
 	/**
 	 * A table name with the configured prefix.

@@ -23,14 +23,13 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/flow-calendar-and-webhook-triggers/tasks.md#1-calendar-trigger
+ * @spec openspec/changes/archive/2026-12-05-flow-calendar-and-webhook-triggers/tasks.md#1-calendar-trigger
  */
 
 declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Flow;
 
-use DateTime;
 use DateTimeInterface;
 use OCA\OpenRegister\Db\Flow;
 use OCA\OpenRegister\Db\FlowMoment;
@@ -42,7 +41,7 @@ use Throwable;
 /**
  * Fires due calendar moments through the run queue.
  *
- * @spec openspec/changes/flow-calendar-and-webhook-triggers/tasks.md#1-calendar-trigger
+ * @spec openspec/changes/archive/2026-12-05-flow-calendar-and-webhook-triggers/tasks.md#1-calendar-trigger
  */
 class FlowCalendarService {
 
@@ -108,7 +107,7 @@ class FlowCalendarService {
 	 *
 	 * @return list<string> The runs queued.
 	 *
-	 * @spec openspec/changes/flow-calendar-and-webhook-triggers/specs/flow-engine/spec.md#scenario-a-reminder-a-month-before-the-contract-ends
+	 * @spec openspec/changes/archive/2026-12-05-flow-calendar-and-webhook-triggers/specs/flow-engine/spec.md#scenario-a-reminder-a-month-before-the-contract-ends
 	 */
 	public function fireDue(DateTimeInterface $now): array {
 		$enabled = $this->noteEnabling(now: $now);
@@ -116,18 +115,18 @@ class FlowCalendarService {
 			return [];
 		}
 
-		return $this->fireMoments(enabled: $enabled, now: DateTime::createFromInterface($now));
+		return $this->fireMoments(enabled: $enabled, now: $now);
 	}//end fireDue()
 
 	/**
 	 * Fire or skip the due moments of the enabled triggers, one batch.
 	 *
 	 * @param array<string, array{flow: Flow, node: array<string, mixed>, enabledAt: int}> $enabled The enabled triggers by key.
-	 * @param DateTime                                                                       $now     The clock.
+	 * @param DateTimeInterface                                                              $now     The clock.
 	 *
 	 * @return list<string> The runs queued.
 	 */
-	private function fireMoments(array $enabled, DateTime $now): array {
+	private function fireMoments(array $enabled, DateTimeInterface $now): array {
 		$queued = [];
 		foreach ($this->moments->findDue(now: $now, limit: self::BATCH) as $moment) {
 			$trigger = ($enabled[self::key(flowUuid: $moment->getFlowUuid(), nodeId: $moment->getNodeId())] ?? null);
@@ -152,7 +151,7 @@ class FlowCalendarService {
 	 *
 	 * @return int
 	 *
-	 * @spec openspec/changes/flow-calendar-and-webhook-triggers/specs/flow-engine/spec.md#scenario-enabling-a-trigger-does-not-fire-for-dates-already-past
+	 * @spec openspec/changes/archive/2026-12-05-flow-calendar-and-webhook-triggers/specs/flow-engine/spec.md#scenario-enabling-a-trigger-does-not-fire-for-dates-already-past
 	 */
 	public function skippedBeforeEnabling(string $flowUuid, string $nodeId): int {
 		return (int)$this->appConfig->getValueString(self::APP_ID, self::SKIPPED_KEY . self::key(flowUuid: $flowUuid, nodeId: $nodeId), '0');
@@ -247,11 +246,11 @@ class FlowCalendarService {
 	 *
 	 * @param FlowMoment                                                      $moment  The moment.
 	 * @param array{flow: Flow, node: array<string, mixed>, enabledAt: int} $trigger Its trigger.
-	 * @param DateTime                                                        $now     The clock.
+	 * @param DateTimeInterface                                               $now     The clock.
 	 *
 	 * @return string|null The run queued.
 	 */
-	private function fire(FlowMoment $moment, array $trigger, DateTime $now): ?string {
+	private function fire(FlowMoment $moment, array $trigger, DateTimeInterface $now): ?string {
 		if ($moment->getDueAt()->getTimestamp() < $trigger['enabledAt']) {
 			$this->skip(moment: $moment, now: $now);
 			return null;
@@ -268,11 +267,11 @@ class FlowCalendarService {
 	 * Skip a moment that lay before its trigger was enabled, counting it once.
 	 *
 	 * @param FlowMoment $moment The moment.
-	 * @param DateTime   $now    The clock.
+	 * @param DateTimeInterface $now    The clock.
 	 *
 	 * @return void
 	 */
-	private function skip(FlowMoment $moment, DateTime $now): void {
+	private function skip(FlowMoment $moment, DateTimeInterface $now): void {
 		if ($this->moments->claimSkipped(moment: $moment, now: $now) === false) {
 			return;
 		}

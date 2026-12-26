@@ -67,6 +67,7 @@ use ReflectionNamedType;
  * @covers \OCA\OpenRegister\Service\Flow\Nodes\SendTalkMessageNode
  * @covers \OCA\OpenRegister\Service\Flow\Nodes\SetFieldsNode
  * @covers \OCA\OpenRegister\Service\Flow\Nodes\SubFlowNode
+ * @uses \OCA\OpenRegister\Service\Flow\Nodes\SubFlowChildRuns
  * @covers \OCA\OpenRegister\Service\Flow\Nodes\SurveyInviteNode
  * @covers \OCA\OpenRegister\Service\Flow\Nodes\SwitchNode
  * @covers \OCA\OpenRegister\Service\Flow\Nodes\TagObjectNode
@@ -112,9 +113,9 @@ class FlowNodeConfigFormKeysTest extends TestCase {
 	/**
 	 * The field types the editor knows how to draw: the five the interface
 	 * documents, plus `principal` (a user or group picker) that UserTaskNode's
-	 * form already uses.
+	 * form already uses, and `list` / `object` for filter lists and structures.
 	 */
-	private const FIELD_TYPES = ['text', 'textarea', 'number', 'boolean', 'select', 'principal'];
+	private const FIELD_TYPES = ['text', 'textarea', 'number', 'boolean', 'select', 'principal', 'list', 'object'];
 
 	/**
 	 * Every concrete node class that declares a form.
@@ -175,10 +176,14 @@ class FlowNodeConfigFormKeysTest extends TestCase {
 	public static function newForms(): array {
 		$nodes = 'OCA\\OpenRegister\\Service\\Flow\\Nodes\\';
 		return [
-			'object trigger names one subject' => [$nodes . 'TriggerObjectNode', [
+			'object trigger names one subject, its filters are lists and structures' => [$nodes . 'TriggerObjectNode', [
 				'event' => ['select', true, '/apps/openregister/api/v1/flow/event-catalog'],
 				'register' => ['select', true, '/apps/openregister/api/v1/registers'],
 				'schema' => ['select', true, '/apps/openregister/api/v1/schemas'],
+				'scope' => ['object', false, null],
+				'changedFields' => ['list', false, null],
+				'transition' => ['object', false, null],
+				'ignoreWritesFrom' => ['list', false, null],
 			]],
 			'schedule needs a cron and an account, and may name a timezone' => [$nodes . 'TriggerScheduleNode', [
 				'cron' => ['text', true, null],
@@ -215,11 +220,15 @@ class FlowNodeConfigFormKeysTest extends TestCase {
 				'maxIterations' => ['number', false, null],
 				'onLimit' => ['text', false, null],
 				'paging' => ['text', false, null],
+				'passesPerRun' => ['number', false, null],
+				'maxSecondsPerRun' => ['number', false, null],
+				'collect' => ['boolean', false, null],
 			]],
 			'sub-flow picks a flow' => [$nodes . 'SubFlowNode', [
 				'flowId' => ['select', true, '/apps/openregister/api/v1/flows'],
 				'wait' => ['boolean', false, null],
 				'fanOut' => ['boolean', false, null],
+				'keepItems' => ['boolean', false, null],
 			]],
 			'edit fields keeps its field maps in the JSON pane' => [$nodes . 'SetFieldsNode', [
 				'keepOnlySet' => ['boolean', false, null],

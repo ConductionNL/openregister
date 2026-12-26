@@ -55,6 +55,7 @@ class ExampleSetValuesBehaviourTest extends TestCase {
 			'lookups'       => ['caseType' => 'type-uuid', 'empty' => ''],
 			'organisations' => ['acme' => 'org-uuid'],
 			'instance'      => ['baseUrl' => 'https://cloud.example.test'],
+			'apps'          => ['thematiq.version' => '1.4.0'],
 			'registers'     => ['cases' => 7],
 			'schemas'       => ['case' => 12],
 			'today'         => new DateTimeImmutable('2026-10-13 12:00', new DateTimeZone('UTC')),
@@ -84,6 +85,7 @@ class ExampleSetValuesBehaviourTest extends TestCase {
 			'lookup'                   => ['{{lookup:caseType}}', 'type-uuid'],
 			'organisation'             => ['{{organisation:acme}}', 'org-uuid'],
 			'instance'                 => ['{{instance:baseUrl}}', 'https://cloud.example.test'],
+			'app version'              => ['{{app:thematiq.version}}', '1.4.0'],
 			'register keeps its type'  => ['{{register:cases}}', 7],
 			'schema'                   => ['{{schema:case}}', 12],
 			'flow self is its uuid'    => ['{{flow:self}}', 'flow-uuid'],
@@ -128,6 +130,7 @@ class ExampleSetValuesBehaviourTest extends TestCase {
 			'a planned object, no field'  => ['{{object:case-2}}'],
 			'a path without a field'      => ['{{cast:sanne}}'],
 			'an unknown kind'             => ['{{weather:today}}'],
+			'an app that is not enabled'  => ['{{app:nope.version}}'],
 		];
 	}//end unresolved()
 

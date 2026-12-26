@@ -25,6 +25,7 @@ A flow document consists of `nodes[]` and `edges[]`. Each node MUST carry the `t
 - **WHEN** the run reaches the transition named `find-work`
 - **THEN** the dispatcher MUST execute `openregister.object-read` with that node's `config`
 - **AND** the edge MUST contribute only the target place
+- @e2e exclude engine-internal behaviour with no screen of its own; asserted by phpunit:Service\Flow\FlowEngineTest::testAStepIsReadFromTheNodeAndTheEdgeOnlyNamesTheTarget
 
 ### Requirement: A pre-inversion document MUST be refused, never reinterpreted @e2e exclude engine-internal refusal — covered by FlowDefinitionBuilder unit tests
 
@@ -1445,6 +1446,7 @@ The objects a run touched SHALL be readable alongside the run's step history, so
 #### Scenario: The step history remains authoritative for execution
 - **WHEN** attribution for a step is absent because no write occurred
 - **THEN** the step is still present in the history with its own status and timing
+- @e2e exclude covered by tests/Unit/Service/Flow/FlowStepHistoryTest.php::testAStepThatWroteNothingIsStillRecordedWithItsStatusAndTiming (phpunit)
 
 ### Requirement: A flow step can add or remove a tag on an object
 
@@ -2419,12 +2421,14 @@ only to the hosts listed in `egress`.
 - **GIVEN** the same flow with `timeoutMs: 1000` and a source that loops forever
 - **WHEN** the flow runs
 - **THEN** the step fails with a timeout after about one second and the edge's `onError` policy decides what happens next
+- @e2e exclude covered by exapps/flow-code-runner/test/run.test.js 'stops code that runs too long' and 'stops an awaited promise that never settles at the timeout' (node --test; the runner ends the isolate at timeoutMs and answers the step as failed)
 
 #### Scenario: code cannot reach an undeclared host
 
 - **GIVEN** a code step with an empty `egress` list whose source calls `fetch("https://example.org")`
 - **WHEN** the flow runs
 - **THEN** the step fails with a message that network access is not declared, and no request leaves the runner
+- @e2e exclude covered by exapps/flow-code-runner/test/run.test.js 'refuses a fetch to a host the step does not declare' (node --test) and exapps/flow-code-runner/test/egress.test.js 'refuses a host outside the egress, comparing in lower case' (node --test)
 
 ### Requirement: Without the runner the code step is hidden and refused
 
@@ -2475,3 +2479,24 @@ route before it is saved into a flow.
 - **WHEN** they post code to `POST /api/flow-code/test`
 - **THEN** the answer is 403 naming `flow.code`, or 503 naming `flow-code-runner`, and nothing runs
 - @e2e exclude {API contract; covered by FlowCodeTestControllerTest in task 2.5}
+
+### Requirement: A flow is found in an organisation without a session
+
+OpenRegister SHALL offer background callers (occ, cron, a scheduled flow) a lookup of one flow by uuid within an organisation the caller names, that needs no session. It SHALL answer the flow only when the flow belongs to that organisation, and SHALL answer "No such flow" for a missing flow and for a flow of another organisation alike.
+
+#### Scenario: a scheduled caller finds its flow
+- **GIVEN** a flow of organisation `org-a` and no session
+- **WHEN** the flow is looked up in `org-a`
+- **THEN** the flow SHALL be answered
+- @e2e exclude {service lookup for background callers, no screen; covered by FlowOrganisationLookupTest}
+
+#### Scenario: another organisation's flow
+- **GIVEN** the same flow
+- **WHEN** it is looked up in `org-b`
+- **THEN** the answer SHALL be "No such flow"
+- @e2e exclude {service lookup for background callers, no screen; covered by FlowOrganisationLookupTest}
+
+#### Scenario: a missing flow
+- **WHEN** a uuid that names no flow is looked up
+- **THEN** the answer SHALL be "No such flow"
+- @e2e exclude {service lookup for background callers, no screen; covered by FlowOrganisationLookupTest}

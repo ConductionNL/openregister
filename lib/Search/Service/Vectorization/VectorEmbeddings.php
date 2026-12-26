@@ -210,8 +210,7 @@ class VectorEmbeddings implements VectorEmbeddingsInterface, EmbeddingGeneratorI
 	#[\Override]
 	public function generateBatchEmbeddings(array $texts, ?string $provider = null): array {
 		$config = $this->getEmbeddingConfig(provider: $provider);
-		$config = $this->getEmbeddingConfig(provider: $provider);
-		
+
 		return $this->runs()->batch(texts: $texts, config: $config);
 	}//end generateBatchEmbeddings()
 

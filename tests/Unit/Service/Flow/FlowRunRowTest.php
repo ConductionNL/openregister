@@ -68,6 +68,21 @@ final class FlowRunRowTest extends TestCase {
 	}//end testAnAbsentSubjectOrganisationAndPinStayNull()
 
 	/**
+	 * A waited sub-flow run is written running, so the flow worker never takes it beside its caller.
+	 *
+	 * @return void
+	 */
+	public function testARunItsCallerHoldsIsWrittenRunning(): void {
+		$row = new FlowRunRow(attribution: ['user' => 'alice', 'organisation' => null], version: null);
+
+		$held = $row->build(flowId: 'child', options: new FlowRunQueueOptions(trigger: 'sub-flow', context: [FlowRunQueueOptions::HELD_BY_CALLER => true]));
+		$queued = $row->build(flowId: 'child', options: new FlowRunQueueOptions(trigger: 'sub-flow', context: [FlowRunQueueOptions::HELD_BY_CALLER => false]));
+
+		$this->assertSame(\OCA\OpenRegister\Db\FlowRun::STATUS_RUNNING, $held->getStatus());
+		$this->assertSame(\OCA\OpenRegister\Db\FlowRun::STATUS_QUEUED, $queued->getStatus(), 'a fire-and-forget child is queued for the worker');
+	}
+
+	/**
 	 * Two rows never share a uuid.
 	 *
 	 * @return void
@@ -91,6 +106,7 @@ final class FlowRunRowTest extends TestCase {
 
 		$runner = (new FlowRunRow(attribution: ['user' => 'bram', 'organisation' => 'org-1'], version: 1))->build(flowId: 'flow-1', options: $options);
 		$this->assertSame('bram', $runner->getCredentialIdentity(), 'runner mode: the acting user, never a context value');
+		$this->assertSame('bram', $runner->getTriggeredBy(), 'runner mode: one identity in both roles');
 
 		$lent = (new FlowRunRow(attribution: ['user' => 'bram', 'organisation' => 'org-1'], version: 1, credentialIdentity: 'anja'))->build(flowId: 'flow-1', options: $options);
 		$this->assertSame('anja', $lent->getCredentialIdentity());

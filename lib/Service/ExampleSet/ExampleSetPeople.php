@@ -441,7 +441,32 @@ class ExampleSetPeople {
 		if (isset($run->record['users'][$uid]) === false && in_array($uid, $run->install->terms->adopt, true) === true) {
 			$this->adopted(run: $run, uid: $uid);
 		}
+
+		$this->renewPassword(run: $run, uid: $uid);
 	}//end keepOrAdopt()
+
+	/**
+	 * Give an account the set created the run password, so a changed demo password reaches every demo account.
+	 *
+	 * An adopted or foreign account keeps its own password.
+	 *
+	 * @param ExampleSetPeopleRun $run The install in progress.
+	 * @param string              $uid The existing account id.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/example-sets-from-config/specs/example-sets/spec.md#requirement-a-run-password-is-given-to-the-sets-own-accounts-and-never-recorded
+	 */
+	private function renewPassword(ExampleSetPeopleRun $run, string $uid): void {
+		$password = $run->install->terms->password;
+		if ($password === '' || ($run->record['users'][$uid] ?? '') !== 'created') {
+			return;
+		}
+
+		if ($this->accounts->setPassword(uid: $uid, password: $password) === false) {
+			$run->report['dropped'][] = 'account '.$uid.': the run password was not set';
+		}
+	}//end renewPassword()
 
 	/**
 	 * Record and report an account as adopted.
