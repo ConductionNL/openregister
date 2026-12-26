@@ -283,3 +283,53 @@ describe('ConfigurationsIndex table', () => {
 		expect(wrapper.vm.selectedConfigurations).toEqual([1, 2, 3])
 	})
 })
+
+describe('ConfigurationsIndex row menu', () => {
+	/**
+	 * The menu of one configuration on a page with these answers.
+	 *
+	 * @param {boolean} remote Whether the configuration is remote
+	 * @param {boolean} update Whether an update is available
+	 * @return {{entries: Array<object>, vm: object}} The entries and the page
+	 */
+	function menu(remote, update) {
+		const vm = {
+			isRemoteConfiguration: () => remote,
+			hasUpdateAvailable: () => update,
+			checkVersion: jest.fn(),
+			previewUpdate: jest.fn(),
+			handleExport: jest.fn(),
+			handleView: jest.fn(),
+			handleEdit: jest.fn(),
+			handleDelete: jest.fn(),
+		}
+		const configuration = { id: 3 }
+		return {
+			entries: ConfigurationsIndex.methods.configurationActions.call(
+				vm,
+				configuration,
+			),
+			vm,
+		}
+	}
+
+	it('shows check version and preview update only when they apply', () => {
+		const local = menu(false, false).entries
+		expect(local.find((e) => e.label === 't:Check version').hidden).toBe(true)
+		expect(local.find((e) => e.label === 't:Preview update').hidden).toBe(true)
+		const remote = menu(true, true).entries
+		expect(remote.find((e) => e.label === 't:Check version').hidden).toBe(false)
+		expect(remote.find((e) => e.label === 't:Preview update').hidden).toBe(false)
+		expect('hidden' in remote.find((e) => e.label === 't:Export')).toBe(false)
+	})
+
+	it('runs each entry on its own configuration', () => {
+		const { entries, vm } = menu(true, true)
+		entries.find((e) => e.label === 't:Check version').run()
+		entries.find((e) => e.label === 't:Preview update').run()
+		entries.find((e) => e.label === 't:Export').run()
+		expect(vm.checkVersion).toHaveBeenCalledWith({ id: 3 })
+		expect(vm.previewUpdate).toHaveBeenCalledWith({ id: 3 })
+		expect(vm.handleExport).toHaveBeenCalledWith({ id: 3 })
+	})
+})
