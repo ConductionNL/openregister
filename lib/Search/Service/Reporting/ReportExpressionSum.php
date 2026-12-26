@@ -122,7 +122,7 @@ class ReportExpressionSum {
 		foreach ($groupBy as $field) {
 			$value = ReportRowFields::valueOf(row: $row, field: $field);
 			if (is_array($value) === true) {
-				$value = json_encode($value);
+				$value = (string) json_encode($value);
 			}
 
 			$keys[$field] = self::keyText(value: $value);
@@ -144,7 +144,7 @@ class ReportExpressionSum {
 		}
 
 		if (is_bool($value) === true) {
-			return json_encode($value);
+			return var_export($value, true);
 		}
 
 		return (string) $value;
