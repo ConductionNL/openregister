@@ -243,3 +243,6 @@
 - 2026-12-26T06:48:37Z cx-8 run-end 35m reason:other: review queue empty for this login, every other listed story in reach waits on a review, a merge or Ruben; next assigned stories are in repos this session cannot reach stories:ConductionNL/openregister#16989,ConductionNL/.github#1229
 2026-12-26T06:53:03Z cx-6 start pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
 2026-12-26T06:54:15Z cx-5 start pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
+2026-12-26T07:00:34Z cx-2 end ConductionNL/openregister#17173 main merged into the branch (within sections, audiences) and reopened ready as #17366 (replaces draft #17297, head 07e11a97); 2,329 report tests pass
+2026-12-26T07:00:34Z cx-2 end ConductionNL/openregister#17180 conflict on #17296 resolved by a base merge (a009ce6e), approval stays valid
+- 2026-12-26T07:00:34Z cx-2 run-end 38m reason:other: review queue empty, my account's remaining stories wait on reviews (#17309, #17300, #17301, #17290, #17168) or on #17223 (#17165); main's component-edge red is already fixed in approved #17339 stories:ConductionNL/openregister#17173,ConductionNL/openregister#17180
