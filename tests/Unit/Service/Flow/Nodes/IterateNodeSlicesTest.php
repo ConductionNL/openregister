@@ -129,14 +129,15 @@ final class IterateNodeSlicesTest extends TestCase {
 	 *
 	 * @param FlowResumeState $state  The run's resume state.
 	 * @param array           $config The slicing configuration.
+	 * @param array           $seed   The record of the item that enters the step.
 	 *
 	 * @return array|FlowSuspension The items, or the suspension that paused the run.
 	 */
-	private function slice(FlowResumeState $state, array $config): array|FlowSuspension {
+	private function slice(FlowResumeState $state, array $config, array $seed=['seed' => true]): array|FlowSuspension {
 		$config += ['source' => ['type' => 'src'], 'body' => [['type' => 'body']], 'paging' => 'cursor', 'collect' => false];
 		try {
 			return $this->node->execute(new FlowNodeCall(
-				items: [FlowItems::item(json: ['seed' => true])],
+				items: [FlowItems::item(json: $seed)],
 				config: $config,
 				context: [FlowNodeResumeState::CONTEXT_KEY => $state->forNode(nodeId: 'pages')]
 			));
@@ -285,4 +286,54 @@ final class IterateNodeSlicesTest extends TestCase {
 			}
 		}
 	}//end testASlicedStepThatCollectsIsRefused()
+	/**
+	 * A slice size written as a placeholder is read from the item that enters the step.
+	 *
+	 * @return void
+	 */
+	public function testTheSliceSizeIsReadFromTheStepsInput(): void {
+		$state = new FlowResumeState();
+		$seed  = ['settings' => ['pagesPerSlice' => 3]];
+
+		$first = $this->slice(state: $state, config: ['passesPerRun' => '{{ settings.pagesPerSlice }}'], seed: $seed);
+
+		$this->assertInstanceOf(FlowSuspension::class, $first);
+		$this->assertSame([null, 'p2', 'p3'], $this->read, 'three passes, as the input says');
+	}//end testTheSliceSizeIsReadFromTheStepsInput()
+
+	/**
+	 * A placeholder that resolves to nothing usable fails the step instead of running it unsliced.
+	 *
+	 * @return void
+	 */
+	public function testAnUnusableSliceSizeFailsTheStep(): void {
+		foreach ([[], ['settings' => ['pagesPerSlice' => 0]], ['settings' => ['pagesPerSlice' => 'many']]] as $seed) {
+			$this->read = [];
+			try {
+				$this->slice(state: new FlowResumeState(), config: ['passesPerRun' => '{{ settings.pagesPerSlice }}'], seed: $seed);
+				$this->fail('refused: ' . json_encode($seed));
+			} catch (UnexpectedValueException $refused) {
+				$this->assertStringContainsString('"passesPerRun"', $refused->getMessage());
+			}
+		}
+	}//end testAnUnusableSliceSizeFailsTheStep()
+
+	/**
+	 * A slice size may be one whole placeholder; anything else that is not a number is refused on save.
+	 *
+	 * @return void
+	 */
+	public function testOnlyAWholePlaceholderIsAcceptedAsASliceSize(): void {
+		$valid = ['source' => ['type' => 'src'], 'body' => [['type' => 'body']], 'paging' => 'cursor', 'collect' => false];
+		$this->node->validateConfig($valid + ['passesPerRun' => '{{ settings.pagesPerSlice }}', 'maxSecondsPerRun' => '{{settings.seconds}}']);
+
+		foreach (['5 pages', '{{ a }}{{ b }}', 'pages {{ a }}'] as $value) {
+			try {
+				$this->node->validateConfig($valid + ['passesPerRun' => $value]);
+				$this->fail('refused: ' . $value);
+			} catch (UnexpectedValueException $refused) {
+				$this->assertNotSame('', $refused->getMessage());
+			}
+		}
+	}//end testOnlyAWholePlaceholderIsAcceptedAsASliceSize()
 }//end class
