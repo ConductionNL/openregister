@@ -43,9 +43,12 @@ namespace OCA\OpenRegister\Search\Service\Reporting;
 
 use DateTimeImmutable;
 use InvalidArgumentException;
+use OCA\OpenRegister\Exception\NotAuthorizedException;
 
 /**
  * Turns a report template and a period into a rendered report.
+ *
+ * @SuppressWarnings(PHPMD.CouplingBetweenObjects) It joins the section query, the writers and the audience.
  */
 class ReportTemplateGenerator {
 	/**
@@ -67,10 +70,12 @@ class ReportTemplateGenerator {
 	 *
 	 * @param ReportSectionQuery  $sectionQuery  Counts each section with the caller's rights.
 	 * @param ReportRenderService $renderService Writes the report in the chosen format.
+	 * @param ReportTemplateAudience|null $audience Decides who may render a template that names an audience; without it such a template is refused.
 	 */
 	public function __construct(
 		private readonly ReportSectionQuery $sectionQuery,
 		private readonly ReportRenderService $renderService,
+		private readonly ?ReportTemplateAudience $audience = null,
 	) {
 	}//end __construct()
 
@@ -90,14 +95,31 @@ class ReportTemplateGenerator {
 	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-configurable-report-templates
 	 */
 	public function generate(array $template, ReportPeriod $period, string $format): array {
+		$this->assertAudience(template: $template);
 		$sections = $this->sections(template: $template);
-		$resolved = [];
-		foreach ($sections as $section) {
-			$resolved[] = $this->resolvedSection(template: $template, section: $section, period: $period);
+		$byPosition = [];
+		$keys       = [];
+		$sets       = [];
+		foreach (ReportSectionWithin::computingOrder(sections: $sections) as $position) {
+			$section = $sections[$position];
+			$current = $this->resolvedSection(template: $template, section: $section, period: $period, sets: $sets);
+			if (is_string($section['within'] ?? null) === true) {
+				$current['data'] = ReportSectionWithin::limited(data: $current['data'], keys: ($keys[$section['within']] ?? []));
+			}
+
+			if (is_string($section['key'] ?? null) === true) {
+				$keys[$section['key']] = ReportSectionWithin::keysOf(data: $current['data']);
+				$sets[$section['key']] = ['within' => count($keys[$section['key']]), 'groups' => count((array)($current['data']['groups'] ?? []))];
+			}
+
+			$byPosition[$position] = [$current];
 			if (($section['compareWithPreviousYear'] ?? false) === true) {
-				$resolved[] = $this->resolvedSection(template: $template, section: $section, period: $period->previousYear());
+				$byPosition[$position][] = $this->resolvedSection(template: $template, section: $section, period: $period->previousYear());
 			}
 		}
+
+		ksort($byPosition);
+		$resolved = array_merge(...array_values($byPosition));
 
 		$content = new ReportContent(
 			dashboard: $this->reportPayload(template: $template, period: $period, widgets: array_column($resolved, 'widget')),
@@ -106,6 +128,28 @@ class ReportTemplateGenerator {
 
 		return $this->renderService->renderContent(content: $content, format: $format);
 	}//end generate()
+
+	/**
+	 * Refuse a template whose audience the signed-in user is outside of; one that names an audience is refused when nobody can decide.
+	 *
+	 * @param array<string, mixed> $template The template.
+	 *
+	 * @return void
+	 *
+	 * @throws NotAuthorizedException When the user may not render the template.
+	 */
+	private function assertAudience(array $template): void {
+		// The same absent values ReportTemplateAudience::allows() treats as no audience; a false, 0 or "0" is malformed and refused.
+		if (in_array(needle: ($template['audience'] ?? null), haystack: [null, [], ''], strict: true) === true) {
+			return;
+		}
+
+		if ($this->audience === null) {
+			throw new NotAuthorizedException(message: 'You may not render this report template.');
+		}
+
+		$this->audience->assertAllowed(template: $template);
+	}//end assertAudience()
 
 	/**
 	 * The template's sections, each checked before anything is read.
@@ -124,6 +168,7 @@ class ReportTemplateGenerator {
 
 		foreach ($sections as $index => $section) {
 			$this->assertSection(section: $section, index: $index);
+			$this->assertColumnBy(section: $section, index: $index);
 		}
 
 		return array_values($sections);
@@ -163,17 +208,52 @@ class ReportTemplateGenerator {
 	}//end assertSection()
 
 	/**
+	 * Refuse a `columnBy` that is not a second field on a grouped section.
+	 *
+	 * @param array<string, mixed> $section The section.
+	 * @param int|string           $index   Its position, for the message.
+	 *
+	 * @return void
+	 *
+	 * @throws InvalidArgumentException When `columnBy` is misplaced, empty or equal to `groupBy`.
+	 */
+	private function assertColumnBy(array $section, int|string $index): void {
+		if (($section['columnBy'] ?? null) === null || $this->isSecondField(section: $section) === true) {
+			return;
+		}
+
+		throw new InvalidArgumentException(
+			sprintf('Section %s: `columnBy` MUST name a second field, other than `groupBy`, on a grouped section', (string)$index)
+		);
+	}//end assertColumnBy()
+
+	/**
+	 * Whether the section's `columnBy` is a field other than its `groupBy`, on a grouped section.
+	 *
+	 * @param array<string, mixed> $section The section.
+	 *
+	 * @return bool
+	 */
+	private function isSecondField(array $section): bool {
+		$columnBy = $section['columnBy'];
+		$grouped = ((string)($section['type'] ?? 'grouped') === 'grouped');
+
+		return ($grouped === true && is_string($columnBy) === true && $columnBy !== '' && $columnBy !== ($section['groupBy'] ?? null));
+	}//end isSecondField()
+
+	/**
 	 * One section as a widget and its data over a period.
 	 *
 	 * @param array<string, mixed> $template The template.
 	 * @param array<string, mixed> $section  The section.
 	 * @param ReportPeriod         $period   The period.
+	 * @param array<string, array{within: int, groups: int}> $sets The sections rendered so far, by key.
 	 *
 	 * @return array{widget: array<string, mixed>, data: array<string, mixed>}
 	 */
-	private function resolvedSection(array $template, array $section, ReportPeriod $period): array {
+	private function resolvedSection(array $template, array $section, ReportPeriod $period, array $sets=[]): array {
 		$source = new ReportSectionSource(template: $template, section: $section);
-		$data = $this->sectionQuery->data(source: $source, section: $section, period: $period);
+		$data = $this->sectionQuery->data(source: $source, section: $section, period: $period, sets: $sets);
 
 		return [
 			'widget' => [
