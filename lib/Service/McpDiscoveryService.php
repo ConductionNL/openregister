@@ -28,7 +28,7 @@
 namespace OCA\OpenRegister\Service;
 
 use OCA\OpenRegister\Kernel\Contracts\McpCatalogueInterface;
-use OCA\OpenRegister\Db\SchemaCatalogInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\RegisterSchemaCatalogInterface;
 use OCP\IURLGenerator;
 
 /**
@@ -645,11 +645,11 @@ class McpDiscoveryService implements McpCatalogueInterface {
 	/**
 	 * Constructor
 	 *
-	 * @param SchemaCatalogInterface $catalog      Live register and schema data
-	 * @param IURLGenerator          $urlGenerator URL generator for building absolute URLs
+	 * @param RegisterSchemaCatalogInterface $catalog      Live register and schema data
+	 * @param IURLGenerator                  $urlGenerator URL generator for building absolute URLs
 	 */
 	public function __construct(
-		private readonly SchemaCatalogInterface $catalog,
+		private readonly RegisterSchemaCatalogInterface $catalog,
 		private readonly IURLGenerator $urlGenerator,
 	) {
 	}//end __construct()
