@@ -3928,6 +3928,8 @@ deptrac:
         - type: directory
           value: 'lib/Service/Schema/SchemaPopulationRuns[.]php$'
         - type: directory
+          value: 'lib/Service/Schema/SchemaPopulationRunsFactory[.]php$'
+        - type: directory
           value: 'lib/Service/Schema/SchemaRevalidationCount[.]php$'
         - type: directory
           value: 'lib/Service/Schema/SchemaRevalidationService[.]php$'
@@ -4185,6 +4187,8 @@ deptrac:
           value: 'lib/Service/Sharing/ObjectAccessLinks[.]php$'
         - type: directory
           value: 'lib/Service/Sharing/PlatformShareGate[.]php$'
+        - type: directory
+          value: 'lib/Service/Sharing/PlatformShareObjects[.]php$'
         - type: directory
           value: 'lib/Service/Sharing/PlatformSharePermissions[.]php$'
         - type: directory
@@ -6672,6 +6676,8 @@ deptrac:
         - type: directory
           value: 'lib/AppHost/Observability/MetricSourceInterface[.]php$'
         - type: directory
+          value: 'lib/AppHost/Observability/MetricSourceShape[.]php$'
+        - type: directory
           value: 'lib/AppHost/Observability/MetricSources[.]php$'
         - type: directory
           value: 'lib/AppHost/Observability/MetricsAccessGuard[.]php$'
@@ -6785,6 +6791,8 @@ deptrac:
           value: 'lib/Controller/Support/CredentialDeletion[.]php$'
         - type: directory
           value: 'lib/Controller/Support/CredentialListing[.]php$'
+        - type: directory
+          value: 'lib/Controller/Support/CredentialManagementGuard[.]php$'
         - type: directory
           value: 'lib/Controller/Support/CredentialMints[.]php$'
         - type: directory
@@ -8011,6 +8019,8 @@ deptrac:
           value: 'lib/Search/Service/Vectorization/Handlers/ReciprocalRankFusion[.]php$'
         - type: directory
           value: 'lib/Search/Service/Vectorization/Handlers/StoredVector[.]php$'
+        - type: directory
+          value: 'lib/Search/Service/Vectorization/Handlers/StoredVectorFactory[.]php$'
         - type: directory
           value: 'lib/Search/Service/Vectorization/Handlers/VectorChunkPosition[.]php$'
         - type: directory
