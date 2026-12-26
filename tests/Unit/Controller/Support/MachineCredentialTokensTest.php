@@ -1,31 +1,25 @@
 <?php
 
 /**
- * Unit test for MachineCredentialTokens.
+ * The machine-credential token half: reading a grant from a request, listing and describing a service account's tokens, issuing one, and removing its grants.
  *
- * SPDX-License-Identifier: EUPL-1.2
- * SPDX-FileCopyrightText: 2026 Conduction B.V.
+ * @category Test
+ * @package  OCA\OpenRegister\Tests\Unit
  *
- * @category Tests
- * @package  OCA\OpenRegister\Tests\Unit\Controller\Support
- *
- * @author    Conduction Development Team <info@conduction.nl>
+ * @author    Conduction Development Team <dev@conduction.nl>
  * @copyright 2026 Conduction B.V.
  * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
  *
- * @version GIT: <git_id>
+ * @link https://OpenRegister.app
  *
- * @link https://www.OpenRegister.app
+ * SPDX-License-Identifier: EUPL-1.2
+ * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  */
 
 declare(strict_types=1);
 
-// phpcs:disable PEAR.Commenting.FunctionComment.Missing -- arrange/act/assert PHPUnit conventions.
-// phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit assertion helpers use positional args.
-
 namespace OCA\OpenRegister\Tests\Unit\Controller\Support;
 
-use DateTimeImmutable;
 use OCA\OpenRegister\Controller\Support\MachineCredentialGrantServices;
 use OCA\OpenRegister\Controller\Support\MachineCredentialPlatformServices;
 use OCA\OpenRegister\Controller\Support\MachineCredentialsServices;
@@ -49,155 +43,226 @@ use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
- * Reads, writes and removes the token grants behind machine credentials.
- *
  * @covers \OCA\OpenRegister\Controller\Support\MachineCredentialTokens
+ * @uses   \OCA\OpenRegister\Controller\Support\MachineCredentialsServices
+ * @uses   \OCA\OpenRegister\Controller\Support\MachineCredentialGrantServices
+ * @uses   \OCA\OpenRegister\Controller\Support\MachineCredentialPlatformServices
+ * @uses   \OCA\OpenRegister\Service\Rbac\PersonalTokenRef
+ * @uses   \OCA\OpenRegister\Service\Rbac\TokenGrantIssue
+ * @uses   \OCA\OpenRegister\Service\Rbac\TokenGrantWrite
+ *
+ * @spec openspec/specs/auth-system/spec.md
  */
-class MachineCredentialTokensTest extends TestCase {
+final class MachineCredentialTokensTest extends TestCase {
+
 	/**
-	 * @var PersonalTokenGrantStore&MockObject The store double.
+	 * The grant store.
+	 *
+	 * @var PersonalTokenGrantStore&MockObject
 	 */
 	private PersonalTokenGrantStore&MockObject $store;
 
 	/**
-	 * @var AppPasswordIssuerInterface&MockObject The passwords double.
+	 * The app-password issuer.
+	 *
+	 * @var AppPasswordIssuerInterface&MockObject
 	 */
 	private AppPasswordIssuerInterface&MockObject $passwords;
 
 	/**
-	 * @var PermissionCatalogueInterface&MockObject The catalogue double.
+	 * The permission catalogue.
+	 *
+	 * @var PermissionCatalogueInterface&MockObject
 	 */
 	private PermissionCatalogueInterface&MockObject $catalogue;
 
+	/**
+	 * The user session.
+	 *
+	 * @var IUserSession&MockObject
+	 */
+	private IUserSession&MockObject $session;
+
+	private MachineCredentialTokens $tokens;
+
+	/**
+	 * Build the subject over mocked stores.
+	 *
+	 * @return void
+	 */
 	protected function setUp(): void {
-		$this->store     = $this->createMock(PersonalTokenGrantStore::class);
+		$this->store = $this->createMock(PersonalTokenGrantStore::class);
 		$this->passwords = $this->createMock(AppPasswordIssuerInterface::class);
 		$this->catalogue = $this->createMock(PermissionCatalogueInterface::class);
-	}
+		$this->session = $this->createMock(IUserSession::class);
 
-	private function tokens(?string $actor = 'root'): MachineCredentialTokens {
 		$services = new MachineCredentialsServices(
-			$this->createMock(MachineCredentialService::class),
-			$this->passwords,
-			new MachineCredentialGrantServices($this->store, $this->createMock(TokenGrantValidator::class), $this->catalogue),
-			new MachineCredentialPlatformServices(
-				$this->createMock(IGroupManager::class),
-				$this->createMock(IUserManager::class),
-				$this->createMock(AuditEntryWriterInterface::class),
-				$this->createMock(LoggerInterface::class)
+			accounts: $this->createMock(MachineCredentialService::class),
+			passwords: $this->passwords,
+			grants: new MachineCredentialGrantServices(
+				store: $this->store,
+				validator: $this->createMock(TokenGrantValidator::class),
+				catalogue: $this->catalogue
+			),
+			platform: new MachineCredentialPlatformServices(
+				groups: $this->createMock(IGroupManager::class),
+				users: $this->createMock(IUserManager::class),
+				trail: $this->createMock(AuditEntryWriterInterface::class),
+				logger: $this->createMock(LoggerInterface::class)
 			)
 		);
-		$session = $this->createMock(IUserSession::class);
-		$user    = null;
-		if ($actor !== null) {
-			$user = $this->createMock(IUser::class);
-			$user->method('getUID')->willReturn($actor);
-		}
-		$session->method('getUser')->willReturn($user);
 
-		return new MachineCredentialTokens($services, $session);
-	}
+		$this->tokens = new MachineCredentialTokens(services: $services, userSession: $this->session);
+	}//end setUp()
 
-	public function testARequestWithoutAGrantObjectIssuesNothing(): void {
+	/**
+	 * A request without an array `grant` parameter carries no issue.
+	 *
+	 * @return void
+	 */
+	public function testIssueFromWithoutGrantIsNull(): void {
 		$request = $this->createMock(IRequest::class);
-		$request->method('getParam')->with('grant')->willReturn('read everything');
+		$request->method('getParam')->with('grant')->willReturn('read');
 
-		$this->assertNull($this->tokens()->issueFrom($request));
-	}
+		$this->assertNull($this->tokens->issueFrom(request: $request));
+	}//end testIssueFromWithoutGrantIsNull()
 
-	public function testARequestWithAGrantIssuesItWithTheCataloguesVerbs(): void {
-		$grant   = ['verbs' => ['read'], 'expiresAt' => '2027-01-01'];
+	/**
+	 * A request's grant becomes an issue with the catalogue's verbs and the current time.
+	 *
+	 * @return void
+	 */
+	public function testIssueFromCarriesGrantAndCatalogueVerbs(): void {
 		$request = $this->createMock(IRequest::class);
-		$request->method('getParam')->with('grant')->willReturn($grant);
-		$this->catalogue->method('verbs')->willReturn(['read', 'update']);
+		$request->method('getParam')->with('grant')->willReturn(['verbs' => ['read']]);
+		$this->catalogue->method('verbs')->willReturn(['read', 'write']);
 
-		$issue = $this->tokens()->issueFrom($request);
+		$before = time();
+		$issue = $this->tokens->issueFrom(request: $request);
 
 		$this->assertInstanceOf(TokenGrantIssue::class, $issue);
-		$this->assertSame($grant, $issue->grant);
-		$this->assertSame(['read', 'update'], $issue->issuerVerbs);
-	}
+		$this->assertSame(['verbs' => ['read']], $issue->grant);
+		$this->assertSame(['read', 'write'], $issue->issuerVerbs);
+		$this->assertGreaterThanOrEqual($before, $issue->now->getTimestamp());
+	}//end testIssueFromCarriesGrantAndCatalogueVerbs()
 
-	public function testTokenIdsAreGroupedPerUser(): void {
-		$this->store->method('all')->willReturn(
-			[
-				['uid' => 'svc-a', 'tokenId' => '1'],
-				['uid' => 'svc-b', 'tokenId' => '2'],
-				['uid' => 'svc-a', 'tokenId' => '3'],
-			]
-		);
+	/**
+	 * Token ids are grouped by the user that owns them.
+	 *
+	 * @return void
+	 */
+	public function testTokenIdsByUserGroupsByOwner(): void {
+		$this->store->method('all')->willReturn([
+			['uid' => 'svc-a', 'tokenId' => '1'],
+			['uid' => 'svc-b', 'tokenId' => '2'],
+			['uid' => 'svc-a', 'tokenId' => '3'],
+		]);
 
-		$this->assertSame(['svc-a' => ['1', '3'], 'svc-b' => ['2']], $this->tokens()->tokenIdsByUser());
-	}
+		$this->assertSame(['svc-a' => ['1', '3'], 'svc-b' => ['2']], $this->tokens->tokenIdsByUser());
+	}//end testTokenIdsByUserGroupsByOwner()
 
-	public function testStoringATokenKeepsTheGrantOnTheIssuedToken(): void {
-		$now   = new DateTimeImmutable('2026-12-26T10:00:00+00:00');
-		$issue = new TokenGrantIssue(['verbs' => ['read']], ['read'], $now);
-		$this->passwords->expects($this->once())->method('issue')->with('svc-a', 'OpenRegister machine credential')
-			->willReturn(['tokenId' => '42', 'token' => 'issued-app-password']);
-		$this->store->expects($this->once())->method('write')->with(
-			$this->callback(static fn (PersonalTokenRef $ref): bool => $ref->uid === 'svc-a' && $ref->tokenId === '42'),
-			$this->callback(
-				static fn (TokenGrantWrite $write): bool => $write->grant === ['verbs' => ['read']]
-					&& $write->actor === 'root'
-					&& $write->now === $now
-					&& $write->label === 'Portal sync'
+	/**
+	 * Storing a token issues an app password for the account and writes its grant as the signed-in actor, labelled by the account.
+	 *
+	 * @return void
+	 */
+	public function testStoreTokenIssuesPasswordAndWritesGrant(): void {
+		$issue = new TokenGrantIssue(grant: ['verbs' => ['read']], issuerVerbs: ['read'], now: new \DateTimeImmutable('2026-12-26T10:00:00Z'));
+		$user = $this->createMock(IUser::class);
+		$user->method('getUID')->willReturn('admin');
+		$this->session->method('getUser')->willReturn($user);
+
+		$this->passwords->expects($this->once())->method('issue')
+			->with('svc-a', 'OpenRegister machine credential')
+			->willReturn(['tokenId' => '77', 'password' => 'secret']);
+		$this->store->expects($this->once())->method('write')
+			->with(
+				$this->callback(fn (PersonalTokenRef $ref): bool => $ref->uid === 'svc-a' && $ref->tokenId === '77'),
+				$this->callback(
+					fn (TokenGrantWrite $write): bool => $write->grant === ['verbs' => ['read']]
+						&& $write->actor === 'admin'
+						&& $write->label === 'Importer'
+						&& $write->now === $issue->now
+				)
 			)
-		)->willReturn([]);
+			->willReturn([]);
 
-		$issued = $this->tokens()->storeToken(['uid' => 'svc-a', 'name' => 'Portal sync'], $issue);
+		$issued = $this->tokens->storeToken(account: ['uid' => 'svc-a', 'name' => 'Importer'], issue: $issue);
 
-		$this->assertSame(['tokenId' => '42', 'token' => 'issued-app-password'], $issued);
-	}
+		$this->assertSame(['tokenId' => '77', 'password' => 'secret'], $issued);
+	}//end testStoreTokenIssuesPasswordAndWritesGrant()
 
-	public function testATokenStoredWithoutASignedInUserNamesNoActor(): void {
-		$this->passwords->method('issue')->willReturn(['tokenId' => '42', 'token' => 'issued-app-password']);
-		$this->store->expects($this->once())->method('write')->with(
-			$this->anything(),
-			$this->callback(static fn (TokenGrantWrite $write): bool => $write->actor === '')
-		)->willReturn([]);
+	/**
+	 * Without a signed-in user the grant is written with an empty actor.
+	 *
+	 * @return void
+	 */
+	public function testStoreTokenWithoutSessionUserHasEmptyActor(): void {
+		$issue = new TokenGrantIssue(grant: [], issuerVerbs: [], now: new \DateTimeImmutable());
+		$this->session->method('getUser')->willReturn(null);
+		$this->passwords->method('issue')->willReturn(['tokenId' => '5']);
+		$this->store->expects($this->once())->method('write')
+			->with($this->anything(), $this->callback(fn (TokenGrantWrite $write): bool => $write->actor === ''))
+			->willReturn([]);
 
-		$this->tokens(null)->storeToken(['uid' => 'svc-a', 'name' => 'x'], new TokenGrantIssue([], [], new DateTimeImmutable()));
-	}
+		$this->tokens->storeToken(account: ['uid' => 'svc-a', 'name' => 'n'], issue: $issue);
+	}//end testStoreTokenWithoutSessionUserHasEmptyActor()
 
-	public function testRemovingGrantsTouchesOnlyThatUsersTokens(): void {
-		$this->store->method('all')->willReturn(
-			[
-				['uid' => 'svc-a', 'tokenId' => '1'],
-				['uid' => 'svc-b', 'tokenId' => '2'],
-				['uid' => 'svc-a', 'tokenId' => '3'],
-			]
-		);
+	/**
+	 * Only the given user's grants are removed.
+	 *
+	 * @return void
+	 */
+	public function testRemoveGrantsOfRemovesOnlyThatUsersTokens(): void {
+		$this->store->method('all')->willReturn([
+			['uid' => 'svc-a', 'tokenId' => '1'],
+			['uid' => 'svc-b', 'tokenId' => '2'],
+			['uid' => 'svc-a', 'tokenId' => '3'],
+		]);
 		$removed = [];
-		$this->store->method('remove')->willReturnCallback(
-			static function (string $uid, string $tokenId) use (&$removed): void {
-				$removed[] = $uid.'/'.$tokenId;
-			}
-		);
+		$this->store->expects($this->exactly(2))->method('remove')
+			->willReturnCallback(function (string $uid, string $tokenId) use (&$removed): void {
+				$removed[] = $uid . ':' . $tokenId;
+			});
 
-		$this->tokens()->removeGrantsOf('svc-a');
+		$this->tokens->removeGrantsOf(uid: 'svc-a');
 
-		$this->assertSame(['svc-a/1', 'svc-a/3'], $removed);
-	}
+		$this->assertSame(['svc-a:1', 'svc-a:3'], $removed);
+	}//end testRemoveGrantsOfRemovesOnlyThatUsersTokens()
 
-	public function testTokensWithoutAStoredGrantAreLeftOutAndTheRestCarryExpiryAndLastUse(): void {
-		$this->store->method('read')->willReturnCallback(
-			static fn (string $uid, string $tokenId): ?array => match ($tokenId) {
-				'1' => ['grant' => ['expiresAt' => '2027-03-01'], 'label' => 'Portal sync'],
-				'2' => null,
-				'3' => ['grant' => 'corrupt'],
-			}
-		);
-		$this->passwords->method('lastUsed')->willReturnCallback(static fn (string $tokenId): ?int => ['1' => 1766700000][$tokenId] ?? null);
+	/**
+	 * Each stored token is described with its label, grant, expiry and last use; a token with no record is left out.
+	 *
+	 * @return void
+	 */
+	public function testTokensOfDescribesStoredTokensAndSkipsMissingOnes(): void {
+		$this->store->method('read')->willReturnMap([
+			['svc-a', '1', ['label' => 'Importer', 'grant' => ['verbs' => ['read'], 'expiresAt' => '2027-01-31']]],
+			['svc-a', '2', null],
+			['svc-a', '3', ['grant' => 'broken']],
+		]);
+		$this->passwords->method('lastUsed')->willReturnMap([['1', 1766700000], ['3', null]]);
 
-		$tokens = $this->tokens()->tokensOf('svc-a', ['1', '2', '3']);
+		$tokens = $this->tokens->tokensOf(uid: 'svc-a', tokenIds: ['1', '2', '3']);
 
 		$this->assertSame(
 			[
-				['tokenId' => '1', 'label' => 'Portal sync', 'grant' => ['expiresAt' => '2027-03-01'], 'expiresAt' => '2027-03-01', 'lastUsed' => 1766700000],
-				['tokenId' => '3', 'label' => null, 'grant' => 'corrupt', 'expiresAt' => null, 'lastUsed' => null],
+				[
+					'tokenId' => '1',
+					'label' => 'Importer',
+					'grant' => ['verbs' => ['read'], 'expiresAt' => '2027-01-31'],
+					'expiresAt' => '2027-01-31',
+					'lastUsed' => 1766700000,
+				],
+				[
+					'tokenId' => '3',
+					'label' => null,
+					'grant' => 'broken',
+					'expiresAt' => null,
+					'lastUsed' => null,
+				],
 			],
 			$tokens
 		);
-	}
-}
+	}//end testTokensOfDescribesStoredTokensAndSkipsMissingOnes()
+}//end class

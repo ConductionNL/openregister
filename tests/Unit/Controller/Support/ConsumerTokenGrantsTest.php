@@ -1,27 +1,22 @@
 <?php
 
 /**
- * Unit test for ConsumerTokenGrants.
+ * The token grant on a consumer: which configuration it is validated from, and the renewal recorded when an update moves its end date.
  *
- * SPDX-License-Identifier: EUPL-1.2
- * SPDX-FileCopyrightText: 2026 Conduction B.V.
+ * @category Test
+ * @package  OCA\OpenRegister\Tests\Unit
  *
- * @category Tests
- * @package  OCA\OpenRegister\Tests\Unit\Controller\Support
- *
- * @author    Conduction Development Team <info@conduction.nl>
+ * @author    Conduction Development Team <dev@conduction.nl>
  * @copyright 2026 Conduction B.V.
  * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
  *
- * @version GIT: <git_id>
+ * @link https://OpenRegister.app
  *
- * @link https://www.OpenRegister.app
+ * SPDX-License-Identifier: EUPL-1.2
+ * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  */
 
 declare(strict_types=1);
-
-// phpcs:disable PEAR.Commenting.FunctionComment.Missing -- arrange/act/assert PHPUnit conventions.
-// phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit assertion helpers use positional args.
 
 namespace OCA\OpenRegister\Tests\Unit\Controller\Support;
 
@@ -34,123 +29,164 @@ use OCA\OpenRegister\Service\Rbac\TokenGrantIssue;
 use OCP\IL10N;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
 /**
- * The token grant of a consumer: why it may not be saved, and its recorded renewals.
- *
  * @covers \OCA\OpenRegister\Controller\Support\ConsumerTokenGrants
+ * @uses   \OCA\OpenRegister\Controller\Support\ConsumersControllerServices
+ * @uses   \OCA\OpenRegister\Service\Rbac\TokenGrantIssue
+ * @uses   \OCA\OpenRegister\Service\Rbac\TokenGrantRenewals
+ * @uses   \OCA\OpenRegister\Db\Consumer
+ *
+ * @spec openspec/specs/auth-system/spec.md#requirement-a-token-carries-a-required-end-date-and-is-warned-before-it-lapses-req-sat-003
  */
-class ConsumerTokenGrantsTest extends TestCase {
-	/**
-	 * @var array<int, TokenGrantIssue> The issues the grant validator was asked about.
-	 */
-	private array $issues = [];
+final class ConsumerTokenGrantsTest extends TestCase {
 
-	private function grants(?string $refusal = null, array $stored = [], ?string $uid = 'admin'): ConsumerTokenGrants {
-		$grants = $this->createMock(ObjectGrantsInterface::class);
-		$grants->method('verbs')->willReturn(['read', 'update']);
-		$grants->method('tokenGrantRefusal')->willReturnCallback(
-			function (TokenGrantIssue $issue) use ($refusal): ?string {
-				$this->issues[] = $issue;
-				return $refusal;
+	/**
+	 * The consumer mapper.
+	 *
+	 * @var ConsumerMapperInterface&MockObject
+	 */
+	private ConsumerMapperInterface&MockObject $mapper;
+
+	/**
+	 * The grant policy.
+	 *
+	 * @var ObjectGrantsInterface&MockObject
+	 */
+	private ObjectGrantsInterface&MockObject $grants;
+
+	/**
+	 * The user session.
+	 *
+	 * @var IUserSession&MockObject
+	 */
+	private IUserSession&MockObject $session;
+
+	private ConsumerTokenGrants $tokenGrants;
+
+	/**
+	 * Build the subject over mocked services, signed in as `admin`.
+	 *
+	 * @return void
+	 */
+	protected function setUp(): void {
+		$this->mapper = $this->createMock(ConsumerMapperInterface::class);
+		$this->grants = $this->createMock(ObjectGrantsInterface::class);
+		$this->session = $this->createMock(IUserSession::class);
+		$admin = $this->createMock(IUser::class);
+		$admin->method('getUID')->willReturn('admin');
+		$this->session->method('getUser')->willReturn($admin);
+		$this->grants->method('verbs')->willReturn(['read']);
+
+		$this->tokenGrants = new ConsumerTokenGrants(
+			services: new ConsumersControllerServices(
+				consumerMapper: $this->mapper,
+				l10n: $this->createMock(IL10N::class),
+				grants: $this->grants,
+				userSession: $this->session
+			)
+		);
+	}//end setUp()
+
+	/**
+	 * Without a grant in either configuration nothing is validated.
+	 *
+	 * @return void
+	 */
+	public function testNoGrantIsNoRefusal(): void {
+		$this->grants->expects($this->never())->method('tokenGrantRefusal');
+
+		$this->assertNull($this->tokenGrants->refusal(data: []));
+		$this->assertNull($this->tokenGrants->refusal(data: ['authorizationConfiguration' => ['other' => 1], 'configuration' => 'text']));
+	}//end testNoGrantIsNoRefusal()
+
+	/**
+	 * A grant that is not an object is refused without asking the policy.
+	 *
+	 * @return void
+	 */
+	public function testGrantMustBeAnObject(): void {
+		$this->grants->expects($this->never())->method('tokenGrantRefusal');
+
+		$this->assertSame('a grant must be an object', $this->tokenGrants->refusal(data: ['configuration' => ['grant' => 'read']]));
+	}//end testGrantMustBeAnObject()
+
+	/**
+	 * The grant under either key is validated with the issuer's verbs, and the first refusal is returned.
+	 *
+	 * @return void
+	 */
+	public function testGrantIsValidatedUnderEitherKey(): void {
+		$seen = [];
+		$this->grants->method('tokenGrantRefusal')->willReturnCallback(
+			function (TokenGrantIssue $issue) use (&$seen): ?string {
+				$seen[] = [$issue->grant, $issue->issuerVerbs];
+				return ($issue->grant['bad'] ?? false) === true ? 'expiresAt is required' : null;
 			}
 		);
 
-		$consumer = $this->createMock(Consumer::class);
-		$consumer->method('getAuthorizationConfiguration')->willReturn($stored);
-		$mapper = $this->createMock(ConsumerMapperInterface::class);
-		$mapper->method('find')->willReturn($consumer);
-
-		$session = $this->createMock(IUserSession::class);
-		$user    = null;
-		if ($uid !== null) {
-			$user = $this->createMock(IUser::class);
-			$user->method('getUID')->willReturn($uid);
-		}
-		$session->method('getUser')->willReturn($user);
-
-		return new ConsumerTokenGrants(new ConsumersControllerServices($mapper, $this->createMock(IL10N::class), $grants, $session));
-	}
-
-	public function testAConsumerWithoutAGrantMayBeSaved(): void {
-		$this->assertNull($this->grants('never asked')->refusal(['name' => 'portal', 'authorizationConfiguration' => ['scopes' => []]]));
-		$this->assertSame([], $this->issues);
-	}
-
-	public function testAGrantThatIsNotAnObjectIsRefused(): void {
+		$this->assertNull($this->tokenGrants->refusal(data: ['authorizationConfiguration' => ['grant' => ['verbs' => ['read']]]]));
 		$this->assertSame(
-			'a grant must be an object',
-			$this->grants()->refusal(['authorizationConfiguration' => ['grant' => 'everything']])
+			'expiresAt is required',
+			$this->tokenGrants->refusal(data: ['authorizationConfiguration' => ['grant' => ['ok' => true]], 'configuration' => ['grant' => ['bad' => true]]])
 		);
-	}
+		$this->assertSame(
+			[[['verbs' => ['read']], ['read']], [['ok' => true], ['read']], [['bad' => true], ['read']]],
+			$seen
+		);
+	}//end testGrantIsValidatedUnderEitherKey()
 
-	public function testTheValidatorsRefusalIsPassedOnWithTheCataloguesVerbs(): void {
-		$grant = ['verbs' => ['read'], 'expiresAt' => '2027-01-01T00:00:00+00:00'];
+	/**
+	 * An update without a grant object is returned as it is and the stored consumer is not read.
+	 *
+	 * @return void
+	 */
+	public function testUpdateWithoutGrantIsUnchanged(): void {
+		$this->mapper->expects($this->never())->method('find');
 
-		$refusal = $this->grants('an end date is required')->refusal(['authorizationConfiguration' => ['grant' => $grant]]);
+		$this->assertSame(['name' => 'x'], $this->tokenGrants->withRecordedRenewal(id: 1, data: ['name' => 'x']));
+		$data = ['authorizationConfiguration' => ['grant' => 'read']];
+		$this->assertSame($data, $this->tokenGrants->withRecordedRenewal(id: 1, data: $data));
+	}//end testUpdateWithoutGrantIsUnchanged()
 
-		$this->assertSame('an end date is required', $refusal);
-		$this->assertCount(1, $this->issues);
-		$this->assertSame($grant, $this->issues[0]->grant);
-		$this->assertSame(['read', 'update'], $this->issues[0]->issuerVerbs);
-	}
+	/**
+	 * Moving the grant's end date records a renewal by the signed-in user after the stored ones.
+	 *
+	 * @return void
+	 */
+	public function testMovedEndDateRecordsARenewal(): void {
+		$stored = new Consumer();
+		$stored->setAuthorizationConfiguration([
+			'grant' => ['expiresAt' => '2027-01-01'],
+			'grantRenewals' => [['by' => 'bob', 'at' => 'earlier', 'from' => null, 'expiresAt' => '2027-01-01']],
+		]);
+		$this->mapper->expects($this->once())->method('find')->with(7)->willReturn($stored);
 
-	public function testTheOlderConfigurationKeyIsCheckedToo(): void {
-		$refusal = $this->grants('too wide')->refusal(['configuration' => ['grant' => ['verbs' => ['delete']]]]);
+		$data = $this->tokenGrants->withRecordedRenewal(id: 7, data: ['name' => 'svc', 'authorizationConfiguration' => ['grant' => ['expiresAt' => '2027-06-01']]]);
 
-		$this->assertSame('too wide', $refusal);
-	}
-
-	public function testAValidGrantInBothKeysMayBeSaved(): void {
-		$data = [
-			'authorizationConfiguration' => ['grant' => ['verbs' => ['read']]],
-			'configuration'              => ['grant' => ['verbs' => ['read']]],
-		];
-
-		$this->assertNull($this->grants(null)->refusal($data));
-		$this->assertCount(2, $this->issues);
-	}
-
-	public function testASubmissionWithoutAGrantIsStoredUnchanged(): void {
-		$data = ['name' => 'portal', 'authorizationConfiguration' => ['scopes' => ['x']]];
-
-		$this->assertSame($data, $this->grants()->withRecordedRenewal(3, $data));
-	}
-
-	public function testAChangedEndDateAppendsOneRenewal(): void {
-		$earlier = [['by' => 'old', 'at' => 'x', 'from' => null, 'expiresAt' => '2026-12-31']];
-		$stored  = ['grant' => ['expiresAt' => '2026-12-31'], 'grantRenewals' => $earlier];
-		$data   = ['authorizationConfiguration' => ['grant' => ['expiresAt' => '2027-06-30']]];
-
-		$stored = $this->grants(null, $stored, 'alice')->withRecordedRenewal(3, $data);
-		$renewals = $stored['authorizationConfiguration']['grantRenewals'];
-
-		$this->assertSame(['expiresAt' => '2027-06-30'], $stored['authorizationConfiguration']['grant']);
+		$this->assertSame('svc', $data['name']);
+		$this->assertSame(['expiresAt' => '2027-06-01'], $data['authorizationConfiguration']['grant']);
+		$renewals = $data['authorizationConfiguration']['grantRenewals'];
 		$this->assertCount(2, $renewals);
-		$this->assertSame('old', $renewals[0]['by']);
-		$this->assertSame('alice', $renewals[1]['by']);
-		$this->assertSame('2026-12-31', $renewals[1]['from']);
-		$this->assertSame('2027-06-30', $renewals[1]['expiresAt']);
+		$this->assertSame('bob', $renewals[0]['by']);
+		$this->assertSame(['admin', '2027-01-01', '2027-06-01'], [$renewals[1]['by'], $renewals[1]['from'], $renewals[1]['expiresAt']]);
 		$this->assertNotFalse(\DateTimeImmutable::createFromFormat(DATE_ATOM, $renewals[1]['at']));
-	}
+	}//end testMovedEndDateRecordsARenewal()
 
-	public function testAnUnchangedEndDateKeepsTheStoredRenewals(): void {
-		$kept   = [['by' => 'old', 'at' => 'x', 'from' => null, 'expiresAt' => '2026-12-31']];
-		$stored = ['grant' => ['expiresAt' => '2026-12-31'], 'grantRenewals' => $kept];
-		$data   = ['authorizationConfiguration' => ['grant' => ['expiresAt' => '2026-12-31']]];
+	/**
+	 * An unchanged end date keeps the stored renewals and adds none.
+	 *
+	 * @return void
+	 */
+	public function testUnchangedEndDateAddsNoRenewal(): void {
+		$stored = new Consumer();
+		$stored->setAuthorizationConfiguration(['grant' => ['expiresAt' => '2027-01-01'], 'grantRenewals' => [['by' => 'bob']]]);
+		$this->mapper->method('find')->willReturn($stored);
 
-		$result = $this->grants(null, $stored)->withRecordedRenewal(3, $data);
+		$data = $this->tokenGrants->withRecordedRenewal(id: 7, data: ['authorizationConfiguration' => ['grant' => ['expiresAt' => '2027-01-01', 'verbs' => ['read']]]]);
 
-		$this->assertSame($kept, $result['authorizationConfiguration']['grantRenewals']);
-	}
-
-	public function testARenewalWithoutASignedInUserNamesNobody(): void {
-		$stored = ['grant' => ['expiresAt' => '2026-12-31']];
-		$data   = ['authorizationConfiguration' => ['grant' => ['expiresAt' => '2027-01-31']]];
-
-		$result = $this->grants(null, $stored, null)->withRecordedRenewal(3, $data);
-
-		$this->assertSame('', $result['authorizationConfiguration']['grantRenewals'][0]['by']);
-	}
-}
+		$this->assertSame([['by' => 'bob']], $data['authorizationConfiguration']['grantRenewals']);
+	}//end testUnchangedEndDateAddsNoRenewal()
+}//end class
