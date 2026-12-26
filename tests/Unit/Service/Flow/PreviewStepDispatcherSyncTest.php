@@ -23,6 +23,7 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Flow;
 use OCA\OpenRegister\Service\Flow\FlowItems;
 use OCA\OpenRegister\Service\Flow\FlowNodeCall;
 use OCA\OpenRegister\Service\Flow\FlowNodeRegistry;
+use OCA\OpenRegister\Service\Flow\FlowRunOutcomeSummary;
 use OCA\OpenRegister\Service\Flow\FlowStepDispatcher;
 use OCA\OpenRegister\Service\Flow\FlowStepReport;
 use OCA\OpenRegister\Service\Flow\FlowWriteOutcomes;
@@ -159,4 +160,36 @@ class PreviewStepDispatcherSyncTest extends TestCase {
 
 		self::assertFalse($report->take()['performed']);
 	}
+
+	/**
+	 * What the writers inside a loop body would write is added to the loop step, over every pass.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/flow-engine-sync-readiness/specs/flow-sync-dry-run/spec.md#requirement-a-dry-run-simulates-the-writing-steps-req-fesr-002
+	 */
+	public function testWritersInsideALoopBodyAreCountedOnTheLoopStep(): void {
+		$nodes      = ['loop' => new DryRunContainerNode('loop'), 'write' => new DryRunSimulatingWriter('write')];
+		$dispatcher = new PreviewStepDispatcher(registry: $this->registry(nodes: $nodes));
+		$body       = [['id' => 'inside', 'type' => 'write']];
+		$items      = [FlowItems::item(json: ['exists' => true]), FlowItems::item(json: ['exists' => false])];
+
+		// Two passes of the loop, each writing one updated and one created item.
+		$dispatcher->dispatch(step: ['id' => 'repeat', 'type' => 'loop', 'config' => ['body' => $body]], items: $items, context: []);
+		$dispatcher->dispatch(step: ['id' => 'repeat', 'type' => 'loop', 'config' => ['body' => $body]], items: $items, context: []);
+		$dispatcher->dispatch(step: ['id' => 'top', 'type' => 'write'], items: $items, context: []);
+
+		self::assertCount(2, $dispatcher->previews()['repeat']['nested']);
+		self::assertArrayNotHasKey(key: 'nested', array: $dispatcher->previews()['top'], message: 'a top-level writer is not nested');
+
+		$log    = [['transition' => 'repeat', 'type' => 'loop'], ['transition' => 'top', 'type' => 'write']];
+		$answer = (new FlowRunOutcomeSummary())->dryRunAnswer(log: $log, previews: $dispatcher->previews());
+
+		self::assertSame(expected: ['repeat', 'top'], actual: array_keys($answer['summary']['steps']));
+		self::assertSame(expected: 2, actual: $answer['summary']['steps']['repeat']['outcomes']['created']);
+		self::assertSame(expected: 2, actual: $answer['summary']['steps']['repeat']['outcomes']['updated']);
+		self::assertSame(expected: 1, actual: $answer['summary']['steps']['top']['outcomes']['created']);
+		self::assertSame(expected: 3, actual: $answer['summary']['outcomes']['created']);
+		self::assertSame(expected: 3, actual: $answer['summary']['outcomes']['updated']);
+	}//end testWritersInsideALoopBodyAreCountedOnTheLoopStep()
 }

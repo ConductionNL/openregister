@@ -114,8 +114,37 @@ final class FlowRunOutcomeSummary {
 			}
 		}
 
+		$log = $this->withNested(log: $log, previews: $previews);
+
 		return ['mode' => FlowRunMode::DRY_RUN, 'summary' => $this->summarize(log: $log)];
 	}//end dryRunAnswer()
+
+	/**
+	 * The log with what the writers inside a step would write added to that step's own counts.
+	 *
+	 * @param array $log The walk's step entries.
+	 * @param array<string, array<string, mixed>> $previews The dry-run dispatcher's previews by node id; `nested` holds a step's writers' previews.
+	 *
+	 * @return array The log.
+	 */
+	private function withNested(array $log, array $previews): array {
+		$outcomes = new FlowWriteOutcomes();
+		foreach ($log as $index => $entry) {
+			$writers = ($previews[(string)($entry['transition'] ?? '')]['nested'] ?? null);
+			if (is_array($entry) === false || is_array($writers) === false) {
+				continue;
+			}
+
+			$total = (array)(((array)($entry['report'] ?? []))[FlowWriteOutcomes::REPORT_KEY] ?? []);
+			foreach ($writers as $preview) {
+				$total = $outcomes->sum(left: $total, right: (array)($preview[FlowWriteOutcomes::REPORT_KEY] ?? []));
+			}
+
+			$log[$index]['report'][FlowWriteOutcomes::REPORT_KEY] = $total;
+		}
+
+		return $log;
+	}//end withNested()
 
 	/**
 	 * The outcome counts one step entry reports, or null when it reports none.
