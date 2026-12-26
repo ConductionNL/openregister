@@ -1,105 +1,102 @@
 <?php
 
+declare(strict_types=1);
+
 /**
- * Unit test for the identity and position of a map marker.
+ * MapMarkerGeometry Unit Tests.
  *
- * SPDX-License-Identifier: EUPL-1.2
- * SPDX-FileCopyrightText: 2026 Conduction B.V.
+ * A map marker's id, label and position from a GeoJSON feature and its source row.
  *
- * @category Test
+ * @category Tests
  * @package  OCA\OpenRegister\Tests\Unit\Search\Service\Geo
  *
- * @author    Conduction Development Team <dev@conduction.nl>
+ * @author    Conduction Development Team <info@conduction.nl>
  * @copyright 2026 Conduction B.V.
  * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
  *
- * @version GIT: <git-id>
- *
- * @link https://OpenRegister.app
+ * @link https://www.OpenRegister.app
  */
-
-declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Search\Service\Geo;
 
 use OCA\OpenRegister\Search\Service\Geo\MapMarkerGeometry;
-use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
- * A marker takes its id from the row, its metadata or the feature, and its label from the
- * first filled name or title; its position is the first coordinate pair of the geometry.
+ * Tests for MapMarkerGeometry.
  */
-#[CoversClass(MapMarkerGeometry::class)]
 class MapMarkerGeometryTest extends TestCase {
 
 	/**
-	 * The row id wins, and the metadata name is the label.
+	 * The row's id wins over its `@self` id and the feature's, and is returned as a string.
 	 *
 	 * @return void
 	 */
-	public function testRowIdAndMetadataName(): void {
-		$identity = (new MapMarkerGeometry())->markerIdentity(
-			row: ['id' => 42, 'naam' => 'Stadhuis', '@self' => ['id' => 'self-id', 'name' => 'Raadhuis']],
-			feature: ['id' => 'feature-id']
-		);
+	public function testIdPrecedence(): void {
+		$geometry = new MapMarkerGeometry();
+		$feature  = ['id' => 'f-1'];
 
-		$this->assertSame(['id' => '42', 'label' => 'Raadhuis'], $identity);
-	}//end testRowIdAndMetadataName()
+		$this->assertSame('7', $geometry->markerIdentity(['id' => 7, '@self' => ['id' => 's-1']], $feature)['id']);
+		$this->assertSame('s-1', $geometry->markerIdentity(['@self' => ['id' => 's-1']], $feature)['id']);
+		$this->assertSame('f-1', $geometry->markerIdentity([], $feature)['id']);
+		$this->assertSame(['id' => null, 'label' => ''], $geometry->markerIdentity([], []));
+	}//end testIdPrecedence()
 
 	/**
-	 * Without a row id the metadata id, then the feature id, is used; an empty title is skipped.
+	 * The label prefers `@self` name and title, then the row's name, title, naam and titel, then the id.
 	 *
 	 * @return void
 	 */
-	public function testIdFallsBackAndLabelSkipsEmptyValues(): void {
+	public function testLabelPrecedence(): void {
 		$geometry = new MapMarkerGeometry();
 
-		$this->assertSame(
-			['id' => 'self-id', 'label' => 'Bibliotheek'],
-			$geometry->markerIdentity(row: ['@self' => ['id' => 'self-id', 'name' => ''], 'title' => '', 'naam' => 'Bibliotheek'], feature: [])
-		);
-		$this->assertSame(
-			['id' => 'feature-id', 'label' => 'feature-id'],
-			$geometry->markerIdentity(row: ['titel' => ['not', 'scalar']], feature: ['id' => 'feature-id'])
-		);
-		$this->assertSame(['id' => null, 'label' => ''], $geometry->markerIdentity(row: [], feature: []));
-	}//end testIdFallsBackAndLabelSkipsEmptyValues()
+		$this->assertSame('Self name', $geometry->markerIdentity(['@self' => ['name' => 'Self name', 'title' => 'T'], 'name' => 'Row'], [])['label']);
+		$this->assertSame('Self title', $geometry->markerIdentity(['@self' => ['name' => '', 'title' => 'Self title'], 'name' => 'Row'], [])['label']);
+		$this->assertSame('Row title', $geometry->markerIdentity(['title' => 'Row title', 'naam' => 'Naam'], [])['label']);
+		$this->assertSame('Titel', $geometry->markerIdentity(['name' => ['nl' => 'x'], 'titel' => 'Titel'], [])['label']);
+		$this->assertSame('0', $geometry->markerIdentity(['name' => 0], [])['label']);
+		$this->assertSame('42', $geometry->markerIdentity(['id' => 42, 'name' => null], [])['label']);
+	}//end testLabelPrecedence()
 
 	/**
-	 * A point gives its own position, as latitude and longitude.
+	 * A point's [lon, lat] becomes lat and lng.
 	 *
 	 * @return void
 	 */
-	public function testPointPosition(): void {
+	public function testPoint(): void {
 		$this->assertSame(
 			['lat' => 52.37, 'lng' => 4.89],
-			(new MapMarkerGeometry())->representativeLatLng(geometry: ['type' => 'Point', 'coordinates' => [4.89, 52.37]])
+			(new MapMarkerGeometry())->representativeLatLng(['type' => 'Point', 'coordinates' => [4.89, 52.37]])
 		);
-	}//end testPointPosition()
+	}//end testPoint()
 
 	/**
-	 * A polygon gives the first position of its first ring, and numeric strings are accepted.
+	 * A line, polygon or multipolygon is represented by its first vertex; numeric strings are accepted.
 	 *
 	 * @return void
 	 */
-	public function testNestedGeometryGivesItsFirstPosition(): void {
-		$polygon = ['type' => 'Polygon', 'coordinates' => [[['5.1', '52.1'], [5.2, 52.2], [5.1, 52.1]]]];
+	public function testNestedGeometriesUseTheFirstVertex(): void {
+		$geometry = new MapMarkerGeometry();
+		$expected = ['lat' => 52.0, 'lng' => 5.0];
 
-		$this->assertSame(['lat' => 52.1, 'lng' => 5.1], (new MapMarkerGeometry())->representativeLatLng(geometry: $polygon));
-	}//end testNestedGeometryGivesItsFirstPosition()
+		$this->assertSame($expected, $geometry->representativeLatLng(['coordinates' => [[5, 52], [6, 53]]]));
+		$this->assertSame($expected, $geometry->representativeLatLng(['coordinates' => [[[5, 52], [6, 53], [5, 52]]]]));
+		$this->assertSame($expected, $geometry->representativeLatLng(['coordinates' => [[[['5', '52'], [6, 53]]]]]));
+	}//end testNestedGeometriesUseTheFirstVertex()
 
 	/**
-	 * Missing or non-numeric coordinates give no position.
+	 * Missing, malformed, non-numeric and too deeply nested coordinates give no position.
 	 *
 	 * @return void
 	 */
-	public function testInvalidCoordinatesGiveNoPosition(): void {
+	public function testUnusableCoordinates(): void {
 		$geometry = new MapMarkerGeometry();
 
-		$this->assertNull($geometry->representativeLatLng(geometry: []));
-		$this->assertNull($geometry->representativeLatLng(geometry: ['coordinates' => 'x']));
-		$this->assertNull($geometry->representativeLatLng(geometry: ['coordinates' => [4.89]]));
-		$this->assertNull($geometry->representativeLatLng(geometry: ['coordinates' => ['oost', 'west']]));
-	}//end testInvalidCoordinatesGiveNoPosition()
+		$this->assertNull($geometry->representativeLatLng([]));
+		$this->assertNull($geometry->representativeLatLng(['coordinates' => 'POINT(5 52)']));
+		$this->assertNull($geometry->representativeLatLng(['coordinates' => [5]]));
+		$this->assertNull($geometry->representativeLatLng(['coordinates' => ['a', 'b']]));
+		$this->assertNull($geometry->representativeLatLng(['coordinates' => []]));
+		$this->assertNull($geometry->representativeLatLng(['coordinates' => [[[[[[5, 52]]]]]]]));
+	}//end testUnusableCoordinates()
 }//end class

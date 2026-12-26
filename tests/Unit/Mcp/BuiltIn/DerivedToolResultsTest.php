@@ -1,97 +1,118 @@
 <?php
 
 /**
- * Unit test for the results and summaries of the derived MCP tools.
- *
- * SPDX-License-Identifier: EUPL-1.2
- * SPDX-FileCopyrightText: 2026 Conduction B.V.
+ * Unit tests for DerivedToolResults: long strings truncated for the model, and the per-verb result summary.
  *
  * @category Test
  * @package  OCA\OpenRegister\Tests\Unit\Mcp\BuiltIn
  *
- * @author    Conduction Development Team <dev@conduction.nl>
+ * @author    Conduction Development Team <info@conduction.nl>
  * @copyright 2026 Conduction B.V.
  * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
  *
  * @version GIT: <git-id>
  *
  * @link https://OpenRegister.app
+ *
+ * @spec openspec/specs/ai-mcp/spec.md
  */
 
 declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Mcp\BuiltIn;
 
+use JsonSerializable;
 use OCA\OpenRegister\Mcp\BuiltIn\DerivedToolResults;
-use OCA\OpenRegister\Mcp\BuiltIn\ToolInvocationDigest;
-use PHPUnit\Framework\Attributes\CoversClass;
-use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
- * Long string fields of a returned object are cut at 500 bytes with an ellipsis; a search is
- * summarised by its counts, any other verb by the id of what it touched.
+ * truncated() and both branches of summary().
  */
-#[CoversClass(DerivedToolResults::class)]
-#[UsesClass(ToolInvocationDigest::class)]
 class DerivedToolResultsTest extends TestCase {
 
 	/**
-	 * A string longer than 500 bytes is cut with an ellipsis; shorter strings and other values stay.
+	 * A serialisable object holding the given fields.
 	 *
-	 * @return void
+	 * @param array<string, mixed> $fields The fields.
+	 *
+	 * @return JsonSerializable The object.
 	 */
-	public function testTruncatedCutsLongStringsOnly(): void {
-		$object = new class implements \JsonSerializable {
+	private function objectWith(array $fields): JsonSerializable {
+		return new class($fields) implements JsonSerializable {
+
 			/**
-			 * The serialised object.
+			 * Constructor.
 			 *
-			 * @return array<string, mixed>
+			 * @param array<string, mixed> $fields The fields.
+			 */
+			public function __construct(private readonly array $fields) {
+			}//end __construct()
+
+			/**
+			 * The fields.
+			 *
+			 * @return array<string, mixed> The fields.
 			 */
 			public function jsonSerialize(): array {
-				return ['long' => str_repeat('a', 501), 'edge' => str_repeat('b', 500), 'count' => 3, 'list' => ['x']];
+				return $this->fields;
 			}//end jsonSerialize()
 		};
-
-		$result = (new DerivedToolResults())->truncated(objects: [$object]);
-
-		$this->assertCount(1, $result);
-		$this->assertSame(str_repeat('a', 500) . '…', $result[0]['long']);
-		$this->assertSame(str_repeat('b', 500), $result[0]['edge']);
-		$this->assertSame(3, $result[0]['count']);
-		$this->assertSame(['x'], $result[0]['list']);
-	}//end testTruncatedCutsLongStringsOnly()
+	}//end objectWith()
 
 	/**
-	 * A search is summarised by the number of results, the total and whether more follow.
+	 * Strings over 500 bytes are cut to 500 and marked; shorter strings and other values are kept, per object.
 	 *
 	 * @return void
 	 */
-	public function testSearchSummaryCounts(): void {
-		$summary = (new DerivedToolResults())->summary(verb: 'search', result: ['results' => [[], []], 'total' => 9, 'hasMore' => true]);
+	public function testTruncatesLongStringsOnly(): void {
+		$long    = str_repeat(string: 'a', times: 501);
+		$exact   = str_repeat(string: 'b', times: 500);
+		$objects = [
+			$this->objectWith(fields: ['title' => $long, 'code' => $exact, 'count' => 7, 'tags' => [$long]]),
+			$this->objectWith(fields: ['title' => 'short']),
+		];
 
-		$this->assertSame(['isError' => false, 'count' => 2, 'total' => 9, 'hasMore' => true], $summary);
-	}//end testSearchSummaryCounts()
+		$result = (new DerivedToolResults())->truncated(objects: $objects);
+
+		$this->assertSame(expected: str_repeat(string: 'a', times: 500) . '…', actual: $result[0]['title']);
+		$this->assertSame(expected: $exact, actual: $result[0]['code']);
+		$this->assertSame(expected: 7, actual: $result[0]['count']);
+		$this->assertSame(expected: [$long], actual: $result[0]['tags']);
+		$this->assertSame(expected: ['title' => 'short'], actual: $result[1]);
+	}//end testTruncatesLongStringsOnly()
 
 	/**
-	 * An empty search answer counts zero and leaves total and hasMore null.
+	 * A search is summarised by its count, total and hasMore.
+	 *
+	 * @return void
+	 */
+	public function testSearchSummary(): void {
+		$summary = (new DerivedToolResults())->summary(verb: 'search', result: ['results' => [1, 2, 3], 'total' => 40, 'hasMore' => true]);
+
+		$this->assertSame(expected: ['isError' => false, 'count' => 3, 'total' => 40, 'hasMore' => true], actual: $summary);
+	}//end testSearchSummary()
+
+	/**
+	 * A search result without its fields counts zero and leaves total and hasMore null.
 	 *
 	 * @return void
 	 */
 	public function testEmptySearchSummary(): void {
 		$summary = (new DerivedToolResults())->summary(verb: 'search', result: []);
 
-		$this->assertSame(['isError' => false, 'count' => 0, 'total' => null, 'hasMore' => null], $summary);
+		$this->assertSame(expected: ['isError' => false, 'count' => 0, 'total' => null, 'hasMore' => null], actual: $summary);
 	}//end testEmptySearchSummary()
 
 	/**
-	 * Any other verb is summarised by the id of the object it touched.
+	 * Any other verb is summarised by the id it touched.
 	 *
 	 * @return void
 	 */
-	public function testOtherVerbSummaryNamesTheId(): void {
-		$summary = (new DerivedToolResults())->summary(verb: 'create', result: ['id' => 'abc-123', 'title' => 'x']);
+	public function testOtherVerbSummarisesTheId(): void {
+		$results = new DerivedToolResults();
 
-		$this->assertSame(['isError' => false, 'id' => 'abc-123'], $summary);
-	}//end testOtherVerbSummaryNamesTheId()
+		$this->assertSame(expected: ['isError' => false, 'id' => 'abc'], actual: $results->summary(verb: 'get', result: ['id' => 'abc', 'results' => [1]]));
+		$this->assertSame(expected: ['isError' => false, 'id' => null], actual: $results->summary(verb: 'delete', result: []));
+	}//end testOtherVerbSummarisesTheId()
+
 }//end class

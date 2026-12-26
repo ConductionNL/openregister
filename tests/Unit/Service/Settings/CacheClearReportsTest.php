@@ -1,85 +1,103 @@
 <?php
 
+declare(strict_types=1);
+
 /**
- * Unit test for the reports of a cache clear.
+ * CacheClearReports Unit Tests.
  *
- * SPDX-License-Identifier: EUPL-1.2
- * SPDX-FileCopyrightText: 2026 Conduction B.V.
+ * The result arrays of the names-cache and schema-cache clears and of the names-cache warm-up,
+ * with missing statistics counted as zero.
  *
- * @category Test
+ * @category Tests
  * @package  OCA\OpenRegister\Tests\Unit\Service\Settings
  *
- * @author    Conduction Development Team <dev@conduction.nl>
+ * @author    Conduction Development Team <info@conduction.nl>
  * @copyright 2026 Conduction B.V.
  * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
  *
- * @version GIT: <git-id>
+ * @link https://www.OpenRegister.app
  *
- * @link https://OpenRegister.app
+ * @spec openspec/changes/retrofit-2026-05-24-b-svc-settings-mgmt/tasks.md#task-3
  */
-
-declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Service\Settings;
 
 use OCA\OpenRegister\Service\Settings\CacheClearReports;
-use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
- * A clear report says how many entries went, with the statistics before and after; missing
- * statistics count as zero.
+ * Tests for CacheClearReports.
  */
-#[CoversClass(CacheClearReports::class)]
 class CacheClearReportsTest extends TestCase {
 
 	/**
-	 * The names report counts the cleared names and keeps only the name statistics.
+	 * A names clear reports how many names went and only the name statistics either side.
 	 *
 	 * @return void
 	 */
-	public function testNamesClearedCountsTheDifference(): void {
+	public function testNamesCleared(): void {
 		$report = (new CacheClearReports())->namesCleared(
-			before: ['name_cache_size' => 40, 'name_hits' => 7, 'name_misses' => 2, 'other' => 1],
-			after: ['name_cache_size' => 5]
+			['name_cache_size' => 40, 'name_hits' => 7, 'name_misses' => 3, 'object_hits' => 99],
+			['name_cache_size' => 5]
 		);
 
 		$this->assertSame(
 			[
 				'service' => 'names',
 				'cleared' => 35,
-				'before'  => ['name_cache_size' => 40, 'name_hits' => 7, 'name_misses' => 2],
+				'before'  => ['name_cache_size' => 40, 'name_hits' => 7, 'name_misses' => 3],
 				'after'   => ['name_cache_size' => 5, 'name_hits' => 0, 'name_misses' => 0],
 				'success' => true,
 			],
 			$report
 		);
-	}//end testNamesClearedCountsTheDifference()
+	}//end testNamesCleared()
 
 	/**
-	 * The warmup statistics keep the cache size and the warmup count, zero when missing.
+	 * Without statistics nothing is counted as cleared.
+	 *
+	 * @return void
+	 */
+	public function testNamesClearedWithoutStatistics(): void {
+		$report = (new CacheClearReports())->namesCleared([], []);
+
+		$this->assertSame(0, $report['cleared']);
+		$this->assertTrue($report['success']);
+	}//end testNamesClearedWithoutStatistics()
+
+	/**
+	 * The warm-up statistics are the names-cache size and warm-up count, zero when missing.
 	 *
 	 * @return void
 	 */
 	public function testNameWarmupStats(): void {
 		$reports = new CacheClearReports();
 
-		$this->assertSame(['name_cache_size' => 12, 'name_warmups' => 3], $reports->nameWarmupStats(stats: ['name_cache_size' => 12, 'name_warmups' => 3, 'name_hits' => 9]));
-		$this->assertSame(['name_cache_size' => 0, 'name_warmups' => 0], $reports->nameWarmupStats(stats: []));
+		$this->assertSame(
+			['name_cache_size' => 12, 'name_warmups' => 2],
+			$reports->nameWarmupStats(['name_cache_size' => 12, 'name_warmups' => 2, 'name_hits' => 4])
+		);
+		$this->assertSame(['name_cache_size' => 0, 'name_warmups' => 0], $reports->nameWarmupStats([]));
 	}//end testNameWarmupStats()
 
 	/**
-	 * The schema report counts the cleared entries and keeps the full statistics.
+	 * A schema clear counts the entries that went and carries both statistics unchanged.
 	 *
 	 * @return void
 	 */
 	public function testSchemaClearReport(): void {
-		$before = ['entries' => 10, 'memory' => 2048];
-		$after = ['memory' => 0];
+		$before = ['entries' => 9, 'hits' => 20];
+		$after  = ['entries' => 2, 'hits' => 20];
 
 		$this->assertSame(
-			['service' => 'schema', 'cleared' => 10, 'before' => $before, 'after' => $after, 'success' => true],
-			(new CacheClearReports())->schemaClearReport(beforeStats: $before, afterStats: $after)
+			[
+				'service' => 'schema',
+				'cleared' => 7,
+				'before'  => $before,
+				'after'   => $after,
+				'success' => true,
+			],
+			(new CacheClearReports())->schemaClearReport($before, $after)
 		);
 	}//end testSchemaClearReport()
 }//end class

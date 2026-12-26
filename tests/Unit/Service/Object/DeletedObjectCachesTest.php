@@ -1,24 +1,22 @@
 <?php
 
+declare(strict_types=1);
+
 /**
- * Unit test for the cache invalidation after a soft delete.
+ * DeletedObjectCaches Unit Tests.
  *
- * SPDX-License-Identifier: EUPL-1.2
- * SPDX-FileCopyrightText: 2026 Conduction B.V.
+ * The cache invalidation after a soft delete: numeric register and schema ids are passed on,
+ * anything else becomes null, and a failing cache handler is logged instead of thrown.
  *
- * @category Test
+ * @category Tests
  * @package  OCA\OpenRegister\Tests\Unit\Service\Object
  *
- * @author    Conduction Development Team <dev@conduction.nl>
+ * @author    Conduction Development Team <info@conduction.nl>
  * @copyright 2026 Conduction B.V.
  * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
  *
- * @version GIT: <git-id>
- *
- * @link https://OpenRegister.app
+ * @link https://www.OpenRegister.app
  */
-
-declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Service\Object;
 
@@ -28,33 +26,24 @@ use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\OrganisationMapperInterface;
 use OCA\OpenRegister\Service\Object\AuditRecording;
 use OCA\OpenRegister\Service\Object\CacheHandlerInterface;
-use OCA\OpenRegister\Service\Object\CascadeShapes;
 use OCA\OpenRegister\Service\Object\DeletedObjectCaches;
 use OCA\OpenRegister\Service\Object\DeletionAttribution;
 use OCA\OpenRegister\Service\Object\DeletionRecording;
 use OCA\OpenRegister\Service\Object\DeletionStore;
 use OCA\OpenRegister\Service\SettingsServiceInterface;
 use OCP\IUserSession;
-use PHPUnit\Framework\Attributes\CoversClass;
-use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
+use RuntimeException;
 
 /**
- * A soft delete invalidates the object's caches with its numeric register and schema ids, and a
- * failing invalidation is logged as a warning instead of aborting the delete.
+ * Tests for DeletedObjectCaches.
  */
-#[CoversClass(DeletedObjectCaches::class)]
-#[UsesClass(DeletionStore::class)]
-#[UsesClass(DeletionRecording::class)]
-#[UsesClass(AuditRecording::class)]
-#[UsesClass(DeletionAttribution::class)]
-#[UsesClass(CascadeShapes::class)]
 class DeletedObjectCachesTest extends TestCase {
 
 	/**
-	 * The cache handler.
+	 * The cache handler the invalidation calls.
 	 *
 	 * @var CacheHandlerInterface&MockObject
 	 */
@@ -68,98 +57,107 @@ class DeletedObjectCachesTest extends TestCase {
 	private LoggerInterface&MockObject $logger;
 
 	/**
-	 * The unit under test.
+	 * The handler under test.
 	 *
 	 * @var DeletedObjectCaches
 	 */
 	private DeletedObjectCaches $caches;
 
 	/**
-	 * Build the unit with mocked collaborators.
+	 * Wire the handler over a mocked cache handler and logger.
 	 *
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->cacheHandler = $this->createMock(CacheHandlerInterface::class);
-		$this->logger = $this->createMock(LoggerInterface::class);
+		parent::setUp();
 
-		$store = new DeletionStore(
-			objectEntityMapper: $this->createMock(MagicMapperInterface::class),
-			cacheHandler: $this->cacheHandler
-		);
-		$recording = new DeletionRecording(
-			audit: new AuditRecording(trail: $this->createMock(AuditTrailMapperInterface::class), logger: $this->logger),
-			settingsService: $this->createMock(SettingsServiceInterface::class),
-			attribution: new DeletionAttribution(
-				userSession: $this->createMock(IUserSession::class),
-				organisationMapper: $this->createMock(OrganisationMapperInterface::class),
-				logger: $this->logger
+		$this->cacheHandler = $this->createMock(CacheHandlerInterface::class);
+		$this->logger       = $this->createMock(LoggerInterface::class);
+
+		$this->caches = new DeletedObjectCaches(
+			store: new DeletionStore(
+				objectEntityMapper: $this->createMock(MagicMapperInterface::class),
+				cacheHandler: $this->cacheHandler
+			),
+			recording: new DeletionRecording(
+				audit: new AuditRecording($this->createMock(AuditTrailMapperInterface::class), $this->logger),
+				settingsService: $this->createMock(SettingsServiceInterface::class),
+				attribution: new DeletionAttribution(
+					$this->createMock(IUserSession::class),
+					$this->createMock(OrganisationMapperInterface::class),
+					$this->logger
+				)
 			)
 		);
-		$this->caches = new DeletedObjectCaches(store: $store, recording: $recording);
 	}//end setUp()
 
 	/**
-	 * Build an object entity with the given register and schema.
+	 * Build an object with the given register and schema values.
 	 *
-	 * @param string $register The register id.
-	 * @param string $schema   The schema id.
+	 * @param string|null $register The register value.
+	 * @param string|null $schema   The schema value.
 	 *
 	 * @return ObjectEntity
 	 */
-	private function entity(string $register, string $schema): ObjectEntity {
+	private function entity(?string $register, ?string $schema): ObjectEntity {
 		$entity = new ObjectEntity();
-		$entity->setUuid('c0ffee00-0000-4000-8000-000000000001');
+		$entity->setUuid('11111111-2222-3333-4444-555555555555');
 		$entity->setRegister($register);
 		$entity->setSchema($schema);
-
 		return $entity;
 	}//end entity()
 
 	/**
-	 * Numeric register and schema ids are passed on as integers with the soft-delete operation.
+	 * Numeric register and schema ids reach the cache handler as integers, with the soft_delete operation.
 	 *
 	 * @return void
 	 */
-	public function testInvalidatesWithNumericIds(): void {
-		$entity = $this->entity(register: '12', schema: '34');
+	public function testNumericIdsArePassedAsIntegers(): void {
+		$entity = $this->entity('7', '12');
+
 		$this->cacheHandler->expects($this->once())
 			->method('invalidateForObjectChange')
-			->with($entity, 'soft_delete', 12, 34);
+			->with($entity, 'soft_delete', 7, 12);
 		$this->logger->expects($this->never())->method('warning');
 
-		$this->caches->invalidate(entity: $entity);
-	}//end testInvalidatesWithNumericIds()
+		$this->caches->invalidate($entity);
+	}//end testNumericIdsArePassedAsIntegers()
 
 	/**
-	 * A register or schema given by slug is passed on as null.
+	 * A register or schema that is not numeric (a slug, or none) is passed as null.
 	 *
 	 * @return void
 	 */
 	public function testNonNumericIdsBecomeNull(): void {
-		$entity = $this->entity(register: 'publicaties', schema: 'document');
+		$entity = $this->entity('my-register', null);
+
 		$this->cacheHandler->expects($this->once())
 			->method('invalidateForObjectChange')
 			->with($entity, 'soft_delete', null, null);
 
-		$this->caches->invalidate(entity: $entity);
+		$this->caches->invalidate($entity);
 	}//end testNonNumericIdsBecomeNull()
 
 	/**
-	 * A failing invalidation is logged with the object's uuid and does not reach the caller.
+	 * A failing cache handler is logged with the object's uuid and the reason, and not thrown.
 	 *
 	 * @return void
 	 */
 	public function testFailureIsLoggedNotThrown(): void {
+		$entity = $this->entity('7', '12');
+
 		$this->cacheHandler->method('invalidateForObjectChange')
-			->willThrowException(new \RuntimeException('cache down'));
+			->willThrowException(new RuntimeException('cache down'));
 		$this->logger->expects($this->once())
 			->method('warning')
 			->with(
 				'[DeleteObject] Cache invalidation failed after a soft delete',
-				['uuid' => 'c0ffee00-0000-4000-8000-000000000001', 'exception' => 'cache down']
+				[
+					'uuid'      => '11111111-2222-3333-4444-555555555555',
+					'exception' => 'cache down',
+				]
 			);
 
-		$this->caches->invalidate(entity: $this->entity(register: '1', schema: '2'));
+		$this->caches->invalidate($entity);
 	}//end testFailureIsLoggedNotThrown()
 }//end class

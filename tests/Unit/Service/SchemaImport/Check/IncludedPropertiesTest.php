@@ -1,21 +1,20 @@
 <?php
 
 /**
- * Unit test for the property selection of a schema reimport.
- *
- * SPDX-License-Identifier: EUPL-1.2
- * SPDX-FileCopyrightText: 2026 Conduction B.V.
+ * Unit tests for IncludedProperties: which source properties a re-import takes, and which it leaves out.
  *
  * @category Test
  * @package  OCA\OpenRegister\Tests\Unit\Service\SchemaImport\Check
  *
- * @author    Conduction Development Team <dev@conduction.nl>
+ * @author    Conduction Development Team <info@conduction.nl>
  * @copyright 2026 Conduction B.V.
  * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
  *
  * @version GIT: <git-id>
  *
  * @link https://OpenRegister.app
+ *
+ * @spec openspec/changes/schema-import-external-sources/specs/schema-import/spec.md#REQ-SIE-011
  */
 
 declare(strict_types=1);
@@ -24,83 +23,73 @@ namespace OCA\OpenRegister\Tests\Unit\Service\SchemaImport\Check;
 
 use OCA\OpenRegister\Service\SchemaImport\Check\IncludedProperties;
 use OCA\OpenRegister\Service\SchemaImport\Check\ReimportRequest;
-use PHPUnit\Framework\Attributes\CoversClass;
-use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
- * A source without an `include` list takes every property. With one, the reimport takes the
- * listed properties plus the ones the request adds, once each, and names the rest as excluded.
+ * The include list, its widening by addProperties, and taken()/excluded().
  */
-#[CoversClass(IncludedProperties::class)]
-#[UsesClass(ReimportRequest::class)]
 class IncludedPropertiesTest extends TestCase {
 
 	/**
-	 * Upstream properties used by every case.
+	 * The source's properties every case filters.
 	 *
 	 * @var array<string, array<string, string>>
 	 */
 	private const PROPERTIES = [
-		'naam'     => ['type' => 'string'],
-		'adres'    => ['type' => 'string'],
-		'telefoon' => ['type' => 'string'],
-		'email'    => ['type' => 'string'],
+		'name'  => ['type' => 'string'],
+		'email' => ['type' => 'string'],
+		'phone' => ['type' => 'string'],
 	];
 
 	/**
-	 * Without an include list every property is taken and nothing is excluded.
+	 * Without an include list every property is taken and none is excluded, and addProperties does not create a list.
 	 *
 	 * @return void
 	 */
-	public function testWithoutIncludeListEverythingIsTaken(): void {
-		$included = new IncludedProperties(importSource: [], request: new ReimportRequest(params: ['addProperties' => ['email']]));
+	public function testNoIncludeListTakesEverything(): void {
+		$included = new IncludedProperties(importSource: [], request: new ReimportRequest(params: ['addProperties' => ['phone']]));
 
-		$this->assertSame([], $included->names);
-		$this->assertSame(self::PROPERTIES, $included->taken(properties: self::PROPERTIES));
-		$this->assertSame([], $included->excluded(properties: self::PROPERTIES));
-	}//end testWithoutIncludeListEverythingIsTaken()
+		$this->assertSame(expected: [], actual: $included->names);
+		$this->assertSame(expected: self::PROPERTIES, actual: $included->taken(properties: self::PROPERTIES));
+		$this->assertSame(expected: [], actual: $included->excluded(properties: self::PROPERTIES));
+	}//end testNoIncludeListTakesEverything()
 
 	/**
-	 * An include list takes only the listed properties, in upstream order, and excludes the rest.
+	 * An include list takes only its names; the rest is excluded by name.
 	 *
 	 * @return void
 	 */
-	public function testIncludeListTakesOnlyListedProperties(): void {
-		$included = new IncludedProperties(importSource: ['include' => ['adres', 'naam']], request: new ReimportRequest(params: []));
+	public function testIncludeListNarrows(): void {
+		$included = new IncludedProperties(importSource: ['include' => ['name', 'missing']], request: new ReimportRequest(params: []));
 
-		$this->assertSame(['adres', 'naam'], $included->names);
-		$this->assertSame(
-			['naam' => ['type' => 'string'], 'adres' => ['type' => 'string']],
-			$included->taken(properties: self::PROPERTIES)
-		);
-		$this->assertSame(['telefoon', 'email'], $included->excluded(properties: self::PROPERTIES));
-	}//end testIncludeListTakesOnlyListedProperties()
+		$this->assertSame(expected: ['name', 'missing'], actual: $included->names);
+		$this->assertSame(expected: ['name' => ['type' => 'string']], actual: $included->taken(properties: self::PROPERTIES));
+		$this->assertSame(expected: ['email', 'phone'], actual: $included->excluded(properties: self::PROPERTIES));
+	}//end testIncludeListNarrows()
 
 	/**
-	 * Properties the request adds join the include list once, and non-string entries are dropped.
+	 * addProperties widens an existing include list once, and non-string entries are dropped.
 	 *
 	 * @return void
 	 */
-	public function testAddedPropertiesJoinTheListOnce(): void {
-		$included = new IncludedProperties(
-			importSource: ['include' => ['naam', 42, 'naam']],
-			request: new ReimportRequest(params: ['addProperties' => ['email', 'naam']])
-		);
+	public function testAddPropertiesWidensTheList(): void {
+		$source   = ['include' => ['name', 7, null, 'email']];
+		$included = new IncludedProperties(importSource: $source, request: new ReimportRequest(params: ['addProperties' => ['phone', 'name']]));
 
-		$this->assertSame(['naam', 'email'], $included->names);
-		$this->assertSame(['naam', 'email'], array_keys($included->taken(properties: self::PROPERTIES)));
-		$this->assertSame(['adres', 'telefoon'], $included->excluded(properties: self::PROPERTIES));
-	}//end testAddedPropertiesJoinTheListOnce()
+		$this->assertSame(expected: ['name', 'email', 'phone'], actual: $included->names);
+		$this->assertSame(expected: self::PROPERTIES, actual: $included->taken(properties: self::PROPERTIES));
+		$this->assertSame(expected: [], actual: $included->excluded(properties: self::PROPERTIES));
+	}//end testAddPropertiesWidensTheList()
 
 	/**
-	 * A numeric property name is reported as a string when it is excluded.
+	 * Numeric property keys are reported as strings.
 	 *
 	 * @return void
 	 */
 	public function testExcludedNamesAreStrings(): void {
-		$included = new IncludedProperties(importSource: ['include' => ['naam']], request: new ReimportRequest(params: []));
+		$included = new IncludedProperties(importSource: ['include' => ['name']], request: new ReimportRequest(params: []));
 
-		$this->assertSame(['1'], $included->excluded(properties: ['naam' => [], 1 => []]));
+		$this->assertSame(expected: ['0'], actual: $included->excluded(properties: ['name' => [], 0 => []]));
 	}//end testExcludedNamesAreStrings()
+
 }//end class

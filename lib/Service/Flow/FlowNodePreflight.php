@@ -238,6 +238,13 @@ class FlowNodePreflight implements FlowNodePreflightInterface {
 	public const REASON_RUN_CONSTANTS_INVALID = 'step-run-constants-invalid';
 
 	/**
+	 * The node accepts the step's config but advises a cheaper one. A warning only.
+	 *
+	 * @spec openspec/changes/flow-explode-shared-record/specs/flow-engine/spec.md
+	 */
+	public const REASON_CONFIG_ADVICE = 'node-config-advice';
+
+	/**
 	 * The `onError` policy the engine applies when an edge declares none.
 	 *
 	 * Defined once, beside the check that compares against it.
@@ -313,6 +320,8 @@ class FlowNodePreflight implements FlowNodePreflightInterface {
 	 *
 	 * @var string
 	 */
+	private const LOG_CONFIG_ADVICE = '[FlowNodePreflight] Flow "%s", step "%s" (%s): %s';
+
 	private const LOG_OWNER_NOT_ENABLED = '[FlowNodePreflight] Flow "%s" uses step type "%s", which app "%s" owns. '
 		. 'That app is not enabled here, so this flow cannot run until it is.';
 
@@ -718,6 +727,10 @@ class FlowNodePreflight implements FlowNodePreflightInterface {
 
 		if ($warning['reason'] === self::REASON_CONFIG_ONERROR_MISPLACED) {
 			return sprintf(self::LOG_ONERROR_MISPLACED, $flow, $warning['step'], $warning['type'], ($warning['detail'] ?? ''));
+		}
+
+		if ($warning['reason'] === self::REASON_CONFIG_ADVICE) {
+			return sprintf(self::LOG_CONFIG_ADVICE, $flow, $warning['step'], $warning['type'], ($warning['detail'] ?? ''));
 		}
 
 		return sprintf(self::LOG_OWNER_NOT_ENABLED, $flow, $warning['type'], $warning['app']);
