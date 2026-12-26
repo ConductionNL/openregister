@@ -180,21 +180,22 @@ final class BindingsInOneMapTest extends TestCase {
 	}//end testTheOtherIntegrationServicesAreBoundByIntegrations()
 
 	/**
-	 * The bindings whose contract counts to Core stay in ContractBindings.
+	 * The deep-link and relation-cleanup bindings are bound by Integrations, which owns their services.
 	 *
-	 * Their contracts are Core files outside lib/Kernel/Contracts, so IntegrationWiring
-	 * naming them would be a new module edge to a non-Kernel component (ADR-013 rule 1).
+	 * Their contracts count to Kernel (scripts/component-map.csv), so IntegrationWiring may name
+	 * them, and ContractBindings (Configuration) no longer names the Integrations services.
 	 *
 	 * @return void
 	 */
-	public function testTheBindingsOfCoreContractsStayInContractBindings(): void {
-		$kept = [
+	public function testTheDeepLinkAndCleanupBindingsAreBoundByIntegrations(): void {
+		$moved = [
 			\OCA\OpenRegister\Service\DeepLinkRegistryServiceInterface::class      => \OCA\OpenRegister\Service\DeepLinkRegistryService::class,
 			\OCA\OpenRegister\Service\DeepLinkResolverInterface::class             => \OCA\OpenRegister\Service\DeepLinkRegistryService::class,
 			\OCA\OpenRegister\Service\ObjectRelationCleanupServiceInterface::class => \OCA\OpenRegister\Service\ObjectRelationCleanupService::class,
 		];
-		foreach ($kept as $contract => $service) {
-			$this->assertSame($service, ContractBindings::BINDINGS[$contract]);
+		foreach ($moved as $contract => $service) {
+			$this->assertSame($service, IntegrationWiring::BINDINGS[$contract]);
+			$this->assertArrayNotHasKey($contract, ContractBindings::BINDINGS);
 		}
-	}//end testTheBindingsOfCoreContractsStayInContractBindings()
+	}//end testTheDeepLinkAndCleanupBindingsAreBoundByIntegrations()
 }//end class

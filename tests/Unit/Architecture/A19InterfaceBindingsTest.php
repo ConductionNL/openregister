@@ -29,6 +29,7 @@ use OCA\OpenRegister\Service\ConfigurationTransferInterface;
 use OCA\OpenRegister\Files\FilesRegistrar;
 use OCA\OpenRegister\Service\ContractBindings;
 use OCA\OpenRegister\Service\FilesServiceBindings;
+use OCA\OpenRegister\Service\Integration\IntegrationWiring;
 use OCA\OpenRegister\Service\DeepLinkRegistryService;
 use OCA\OpenRegister\Service\DeepLinkRegistryServiceInterface;
 use OCA\OpenRegister\Service\DeepLinkResolverInterface;
@@ -121,7 +122,7 @@ final class A19InterfaceBindingsTest extends TestCase {
 		$this->assertContains($contract, class_implements(object_or_class: $class), $class . ' implements ' . $contract);
 		// Core resolves ObjectFilesInterface in ServiceRegistrar through the Kernel stored-file port (pinned in
 		// FilesBindsFileServiceContractsTest); every other contract is a map entry.
-		$maps   = ContractBindings::BINDINGS + FilesServiceBindings::BINDINGS + FilesRegistrar::BINDINGS
+		$maps   = ContractBindings::BINDINGS + FilesServiceBindings::BINDINGS + FilesRegistrar::BINDINGS + IntegrationWiring::BINDINGS
 			+ [ObjectFilesInterface::class => StoredFileWriterInterface::class];
 		$target = $maps[$contract] ?? null;
 		while ($target !== null && isset($maps[$target]) === true) {
