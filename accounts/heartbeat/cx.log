@@ -442,3 +442,6 @@
 - 2026-12-26T14:18:46Z cx-6 run-end 26m reason:other: two stories built, third continued in draft; review queue empty stories:ConductionNL/openregister#17061,ConductionNL/openregister#17574,ConductionNL/openregister#17575,ConductionNL/openregister#17576
 2026-12-26T14:26:09Z cx-1 start pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
 2026-12-26T14:33:20Z cx-2 start pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
+2026-12-26T14:34:46Z cx-1 review ConductionNL/openregister#17539 APPROVE (unblocks integriq#5281's settings-driven slice size)
+2026-12-26T14:34:46Z cx-1 end ConductionNL/portaliq#5272 split into #5380-#5383 (closed as split); #5380 head gap built in portaliq#5385, rest of #5380 continues
+- 2026-12-26T14:34:46Z cx-1 run-end 10m reason:other: one review, one split and one PR done; the rest of #5380 needs generic block work for a fresh run stories:ConductionNL/portaliq#5272,ConductionNL/portaliq#5380,ConductionNL/openregister#17539
