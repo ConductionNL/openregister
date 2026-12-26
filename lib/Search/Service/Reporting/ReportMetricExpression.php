@@ -10,7 +10,7 @@
  *   term     := factor (("*" | "/") factor)*
  *   factor   := number | "(" expr ")" | "-" factor | call
  *   call     := COUNT "(" "*" ")" | COUNT "(" field ("=" | "!=") string ")"
- *             | (SUM | AVG | MIN | MAX) "(" field ")"
+ *             | (COUNT_DISTINCT | SUM | AVG | MIN | MAX) "(" field ")"
  *             | DATEDIFF "(" field "," field ["," unit] ")"
  *             | SUMPRODUCT "(" field "," field ")"
  *             | (WITHIN | GROUPS) "(" section key ")"
@@ -65,7 +65,14 @@ final class ReportMetricExpression {
 	 *
 	 * @var array<string, string>
 	 */
-	private const AGGREGATES = ['COUNT' => 'count', 'SUM' => 'sum', 'AVG' => 'avg', 'MIN' => 'min', 'MAX' => 'max'];
+	private const AGGREGATES = [
+		'COUNT'          => 'count',
+		'COUNT_DISTINCT' => 'count_distinct',
+		'SUM'            => 'sum',
+		'AVG'            => 'avg',
+		'MIN'            => 'min',
+		'MAX'            => 'max',
+	];
 
 	/**
 	 * The metric name of a DATEDIFF call, as `evaluate()` hands it to the aggregator.
@@ -150,10 +157,10 @@ final class ReportMetricExpression {
 	 *
 	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-custom-calculated-metrics
 	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess) ReportMetricEvaluator is a stateless walk over the parsed tree; there is nothing to inject.
+	 * @SuppressWarnings(PHPMD.StaticAccess) ReportMetricTree is a stateless calculator over the parsed tree.
 	 */
 	public function evaluate(callable $aggregate): ?float {
-		return ReportMetricEvaluator::value(node: $this->tree, aggregate: $aggregate);
+		return ReportMetricTree::valueOf(node: $this->tree, aggregate: $aggregate);
 	}//end evaluate()
 
 	/**

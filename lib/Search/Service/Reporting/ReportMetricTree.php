@@ -1,11 +1,7 @@
 <?php
 
 /**
- * ReportMetricEvaluator — evaluates a parsed calculated report metric.
- *
- * Walks the tree ReportMetricExpression parses: numbers, aggregations answered
- * by the caller's callback, and the four arithmetic operators. A division by
- * zero, or an aggregation without a value, makes the whole metric null.
+ * The value of a parsed calculated-metric expression.
  *
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
@@ -27,11 +23,14 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Search\Service\Reporting;
 
 /**
- * Evaluates a parsed metric tree through an aggregation callback.
+ * Computes the tree ReportMetricExpression parses: numbers, aggregations the
+ * caller answers, and the four operators, with null for a division by zero or
+ * an aggregation without a value.
  *
  * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-custom-calculated-metrics
  */
-final class ReportMetricEvaluator {
+final class ReportMetricTree {
+
 	/**
 	 * The value of a node.
 	 *
@@ -42,7 +41,7 @@ final class ReportMetricEvaluator {
 	 *
 	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-custom-calculated-metrics
 	 */
-	public static function value(array $node, callable $aggregate): ?float {
+	public static function valueOf(array $node, callable $aggregate): ?float {
 		if (array_key_exists('number', $node) === true) {
 			return (float)$node['number'];
 		}
@@ -52,7 +51,7 @@ final class ReportMetricEvaluator {
 		}
 
 		return self::combined(node: $node, aggregate: $aggregate);
-	}//end value()
+	}//end valueOf()
 
 	/**
 	 * The value of an aggregation node, as the aggregator answers it.
@@ -80,8 +79,8 @@ final class ReportMetricEvaluator {
 	 * @return float|null The value, or null when an operand has none or it divides by zero.
 	 */
 	private static function combined(array $node, callable $aggregate): ?float {
-		$left = self::value(node: $node['left'], aggregate: $aggregate);
-		$right = self::value(node: $node['right'], aggregate: $aggregate);
+		$left = self::valueOf(node: $node['left'], aggregate: $aggregate);
+		$right = self::valueOf(node: $node['right'], aggregate: $aggregate);
 		if ($left === null || $right === null) {
 			return null;
 		}

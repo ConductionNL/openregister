@@ -177,7 +177,7 @@
 		"optimize-autoloader": true,
 		"sort-packages": true,
 		"platform": {
-			"php": "8.4.28",
+			"php": "8.4.29",
 			"ext-xsl": "1"
 		}
 	},

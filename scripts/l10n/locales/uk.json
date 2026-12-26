@@ -30,7 +30,8 @@
 		"Url": "Technical acronym or identifier used as-is in Ukrainian technical writing (as in the reviewed cs/sk/hr bundles).",
 		"UUID:": "Technical acronym or identifier used as-is in Ukrainian technical writing (as in the reviewed cs/sk/hr bundles).",
 		"X-Custom-Header: value\nAuthorization: Bearer token": "Example or placeholder value shown inside an input (URL, key prefix, header or YAML sample); not prose, identical in every bundle. Candidate for unwrapping from t() (CLAUDE.md), kept until that commit lands.",
-		"{property} - {other}": "Placeholders and a separator only; nothing to translate."
+		"{property} - {other}": "Placeholders and a separator only; nothing to translate.",
+		"Objecttypen API": "Proper noun: the name of a Dutch API standard, kept in Latin script as in the other locales."
 	},
 	"corrections": {
 		"Entities": "WRONG WORD: 'Entities' rendered as 'Про'єкти' (a corruption of об'єкти; neither means entities). Rewritten with сутність, the term this bundle uses for 'entity' elsewhere; decidiq lane, 6 Dec 2026.",
