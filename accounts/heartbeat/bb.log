@@ -238,3 +238,5 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 - 2026-12-26T08:54:06Z bb-2 end ConductionNL/portaliq#5091 no change; released (render check needs full stack)
 - 2026-12-26T08:54:06Z bb-2 run-end 12m reason:other: stopped early, the remaining ready stories needed a full stack or large builds and I did not start them stories:ConductionNL/portaliq#5091
 2026-12-26T08:56:24Z bb-3 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
+- 2026-12-26T09:10:01Z bb-8 end ConductionNL/integriq#5310 reviewed integriq#5305 (APPROVE); split dossiq#10368 into dossiq#10456 and #10457 (closed); opened integriq#5310 and built it as PR #5311, ready for review; accepted the reviewer's merge fix on openregister#17305
+- 2026-12-26T09:10:01Z bb-8 run-end 41m reason:other: run time used stories:ConductionNL/integriq#5305,ConductionNL/dossiq#10368,ConductionNL/integriq#5310,ConductionNL/openregister#17305
