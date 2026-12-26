@@ -2404,6 +2404,8 @@ deptrac:
         - type: directory
           value: 'lib/Service/Object/OwnFolderFiles[.]php$'
         - type: directory
+          value: 'lib/Service/Object/OwnIdProperty[.]php$'
+        - type: directory
           value: 'lib/Service/Object/PageRender[.]php$'
         - type: directory
           value: 'lib/Service/Object/PaginationLinks[.]php$'
@@ -3626,6 +3628,8 @@ deptrac:
         - type: directory
           value: 'lib/Service/Rbac/RecordMetadataConditions[.]php$'
         - type: directory
+          value: 'lib/Service/Rbac/RecordOwnerAssignment[.]php$'
+        - type: directory
           value: 'lib/Service/Rbac/RecordVerbsInterface[.]php$'
         - type: directory
           value: 'lib/Service/Rbac/RelationshipGrantAsk[.]php$'
@@ -3878,6 +3882,8 @@ deptrac:
         - type: directory
           value: 'lib/Service/SchemaImport/Provider/[^/]*$'
         - type: directory
+          value: 'lib/Service/SchemaImport/Rdf/[^/]*$'
+        - type: directory
           value: 'lib/Service/SchemaImport/Ref/[^/]*$'
         - type: directory
           value: 'lib/Service/Schemas/CodedChoiceDeclaration[.]php$'
@@ -4114,6 +4120,8 @@ deptrac:
         - type: directory
           value: 'lib/Service/Survivorship/[^/]*$'
         - type: directory
+          value: 'lib/Service/Urn/[^/]*$'
+        - type: directory
           value: 'lib/Service/Vectorization/Strategies/[^/]*$'
         - type: directory
           value: 'lib/Service/View/[^/]*$'
@@ -4153,6 +4161,12 @@ deptrac:
           value: 'lib/BackgroundJob/Support/AutoTransitionServices[.]php$'
         - type: directory
           value: 'lib/BackgroundJob/Support/BulkJobServices[.]php$'
+        - type: directory
+          value: 'lib/BackgroundJob/Support/CrashedSliceRecovery[.]php$'
+        - type: directory
+          value: 'lib/BackgroundJob/Support/CrashedSliceResume[.]php$'
+        - type: directory
+          value: 'lib/BackgroundJob/Support/FlowClaimReaper[.]php$'
         - type: directory
           value: 'lib/BackgroundJob/Support/FlowReapRun[.]php$'
         - type: directory
@@ -7015,6 +7029,8 @@ deptrac:
           value: 'lib/Mcp/Tool/[^/]*$'
         - type: directory
           value: 'lib/Notifications/Controller/EmailsController[.]php$'
+        - type: directory
+          value: 'lib/Notifications/Controller/Support/EmailLinkActions[.]php$'
         - type: directory
           value: 'lib/Notifications/Controller/Support/EmailsControllerServices[.]php$'
         - type: directory

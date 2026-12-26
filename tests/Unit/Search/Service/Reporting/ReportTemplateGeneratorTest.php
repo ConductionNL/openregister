@@ -275,6 +275,23 @@ class ReportTemplateGeneratorTest extends TestCase {
 		$this->generator()->generate($template, new ReportPeriod('2026-01-01', '2026-12-31'), 'csv');
 	}//end testAGroupedSectionWithoutGroupByIsRefused()
 
+	public function testAColumnByThatIsNotASecondFieldOfAGroupedSectionIsRefused(): void {
+		foreach ([
+			['type' => 'grouped', 'groupBy' => 'category', 'columnBy' => 'category'],
+			['type' => 'grouped', 'groupBy' => 'category', 'columnBy' => ''],
+			['type' => 'total', 'columnBy' => 'month'],
+		] as $section) {
+			$template = $this->template();
+			$template['sections'] = [['key' => 'x'] + $section];
+			try {
+				$this->generator()->generate($template, new ReportPeriod('2026-01-01', '2026-12-31'), 'csv');
+				$this->fail('columnBy should be refused');
+			} catch (InvalidArgumentException $exception) {
+				$this->assertStringContainsString('columnBy', $exception->getMessage());
+			}
+		}
+	}//end testAColumnByThatIsNotASecondFieldOfAGroupedSectionIsRefused()
+
 	public function testATemplateWithAnAudienceIsRefusedWhenNobodyCanDecideWhoIsInIt(): void {
 		$template = $this->template();
 		$template['audience'] = ['groups' => ['controllers']];

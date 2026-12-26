@@ -221,6 +221,11 @@ describe('rows that share a source or a target', () => {
 			(m) => m.source === 'Applicatiesoort',
 		)
 		expect(saved).toHaveLength(2)
+		// Saved in the stored order: the earlier row first.
+		expect(saved.map((m) => m.target)).toEqual([
+			'applicationType',
+			'cloudDienstverleningsmodel',
+		])
 	})
 
 	it('keeps both rows of a target two columns write, in order, and names them', () => {

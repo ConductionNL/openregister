@@ -178,6 +178,7 @@ class ReportTemplateGenerator {
 
 		foreach ($sections as $index => $section) {
 			$this->assertSection(section: $section, index: $index);
+			$this->assertColumnBy(section: $section, index: $index);
 		}
 
 		return array_values($sections);
@@ -215,6 +216,40 @@ class ReportTemplateGenerator {
 			ReportMetricLevel::thresholds(thresholds: ($section['thresholds'] ?? []));
 		}
 	}//end assertSection()
+
+	/**
+	 * Refuse a `columnBy` that is not a second field on a grouped section.
+	 *
+	 * @param array<string, mixed> $section The section.
+	 * @param int|string           $index   Its position, for the message.
+	 *
+	 * @return void
+	 *
+	 * @throws InvalidArgumentException When `columnBy` is misplaced, empty or equal to `groupBy`.
+	 */
+	private function assertColumnBy(array $section, int|string $index): void {
+		if (($section['columnBy'] ?? null) === null || $this->isSecondField(section: $section) === true) {
+			return;
+		}
+
+		throw new InvalidArgumentException(
+			sprintf('Section %s: `columnBy` MUST name a second field, other than `groupBy`, on a grouped section', (string)$index)
+		);
+	}//end assertColumnBy()
+
+	/**
+	 * Whether the section's `columnBy` is a field other than its `groupBy`, on a grouped section.
+	 *
+	 * @param array<string, mixed> $section The section.
+	 *
+	 * @return bool
+	 */
+	private function isSecondField(array $section): bool {
+		$columnBy = $section['columnBy'];
+		$grouped = ((string)($section['type'] ?? 'grouped') === 'grouped');
+
+		return ($grouped === true && is_string($columnBy) === true && $columnBy !== '' && $columnBy !== ($section['groupBy'] ?? null));
+	}//end isSecondField()
 
 	/**
 	 * One section as a widget and its data over a period.
