@@ -131,7 +131,7 @@ function addParticipants(envelope, add) {
  * Add one participant's address and, when it has its own, display name.
  *
  * @param {object} p The participant
- * @param {Function} add Adds one entity
+ * @param {(type: string, value: string) => void} add Adds one entity
  * @return {void}
  */
 function addParticipant(p, add) {
