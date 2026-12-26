@@ -122,12 +122,12 @@ class RequestMetricsProvider implements IMetricsProvider {
 	private function durationHistogram(array $requests, array $buckets): MetricSample {
 		$series = [];
 		foreach ($buckets as $row) {
-			$id = $this->seriesId(method: $row['method'], route: $row['route'], series: $series);
+			$id = $this->seriesId(row: $row, series: $series);
 			self::countInto(one: $series[$id], row: $row);
 		}
 
 		foreach ($requests as $row) {
-			$id = $this->seriesId(method: $row['method'], route: $row['route'], series: $series);
+			$id = $this->seriesId(row: $row, series: $series);
 			$series[$id]['sumMs'] += $row['sumMs'];
 		}
 
@@ -207,14 +207,13 @@ class RequestMetricsProvider implements IMetricsProvider {
 	/**
 	 * The id of a method and endpoint series, created empty when new.
 	 *
-	 * @param string                              $method The method.
-	 * @param string                              $route  The route key.
-	 * @param array<string, array<string, mixed>> $series The series so far (labels, counts, overflow, sumMs).
+	 * @param array{method: string, route: string}  $row    A request or bucket row: its method and route key.
+	 * @param array<string, array<string, mixed>>   $series The series so far (labels, counts, overflow, sumMs).
 	 *
 	 * @return string
 	 */
-	private function seriesId(string $method, string $route, array &$series): string {
-		$labels = ['method' => $method, 'endpoint' => $this->templates->endpointOf(route: $route)];
+	private function seriesId(array $row, array &$series): string {
+		$labels = ['method' => $row['method'], 'endpoint' => $this->templates->endpointOf(route: $row['route'])];
 		$id     = implode("\n", $labels);
 		$series[$id] ??= ['labels' => $labels, ...self::emptyCounts(), 'sumMs' => 0];
 
