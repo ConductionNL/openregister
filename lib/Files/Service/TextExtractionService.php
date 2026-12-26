@@ -35,6 +35,7 @@ use OCA\OpenRegister\Files\Db\ChunkMapper;
 use OCA\OpenRegister\Files\Db\ChunkRelationCarryOver;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Files\Service\TextExtraction\ArchiveExtraction;
+use OCA\OpenRegister\Files\Service\TextExtraction\ExtractionTarget;
 use OCA\OpenRegister\Files\Service\TextExtraction\SourceText;
 use OCA\OpenRegister\Files\Service\TextExtraction\ChunkSource;
 use OCA\OpenRegister\Files\Db\MailHeader;
@@ -885,12 +886,12 @@ class TextExtractionService implements TextExtractionServiceInterface {
 			context: ['file' => __FILE__, 'line' => __LINE__, 'objectId' => $objectId]
 		);
 
-		$requestedId = null;
-		if (is_int($objectId) === true) {
-			$requestedId = $objectId;
+		$object = $this->findObjectToExtract(identifier: $objectId);
+		if ($object === null) {
+			return;
 		}
 
-		$this->extractFound(object: $this->findObjectToExtract(identifier: $objectId), forceReExtract: $forceReExtract, requestedId: $requestedId);
+		$this->extractFound(target: new ExtractionTarget(object: $object, requested: $objectId), forceReExtract: $forceReExtract);
 	}//end extractObject()
 
 	/**
@@ -899,9 +900,8 @@ class TextExtractionService implements TextExtractionServiceInterface {
 	 * The object is read once and handed on, so the text and the stamp are
 	 * that object's own, not a second lookup of its numeric id.
 	 *
-	 * @param ObjectEntity|null $object         The object, null when it no longer exists.
-	 * @param bool              $forceReExtract Force re-extraction even if object hasn't changed
-	 * @param int|null          $requestedId    The numeric id it was asked for, if any; the object's own id otherwise.
+	 * @param ExtractionTarget $target         The object found, with the id its text is indexed under.
+	 * @param bool             $forceReExtract Force re-extraction even if object hasn't changed
 	 *
 	 * @return void
 	 *
@@ -909,18 +909,14 @@ class TextExtractionService implements TextExtractionServiceInterface {
 	 *
 	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) The caller's force flag, passed on unchanged.
 	 */
-	private function extractFound(?ObjectEntity $object, bool $forceReExtract, ?int $requestedId = null): void {
-		if ($object === null) {
-			return;
-		}
-
-		$objectId = ($requestedId ?? (int)$object->getId());
-		$stamp    = $this->dueObjectStamp(object: $object, objectId: $objectId, forceReExtract: $forceReExtract);
+	private function extractFound(ExtractionTarget $target, bool $forceReExtract): void {
+		$stamp = $this->dueObjectStamp(target: $target, forceReExtract: $forceReExtract);
 		if ($stamp === null) {
 			return;
 		}
 
-		$extractedData = $this->newObjectHandler()->extractFromObject(object: $object, sourceId: $objectId);
+		$objectId      = $target->objectId();
+		$extractedData = $this->newObjectHandler()->extractFromObject(object: $target->object, sourceId: $objectId);
 		$payload       = $this->objectPayload(objectId: $objectId, extractedData: $extractedData);
 		$this->indexObjectPayload(text: new SourceText(payload: $payload, sourceTimestamp: $stamp->timestamp));
 	}//end extractFound()
@@ -928,17 +924,16 @@ class TextExtractionService implements TextExtractionServiceInterface {
 	/**
 	 * The object's stamp when it is due for extraction; null when it is up to date.
 	 *
-	 * @param ObjectEntity $object         The object.
-	 * @param int          $objectId       The object's numeric id.
-	 * @param bool         $forceReExtract Whether re-extraction is forced.
+	 * @param ExtractionTarget $target         The object, with the id its text is indexed under.
+	 * @param bool             $forceReExtract Whether re-extraction is forced.
 	 *
 	 * @return SourceStamp|null
 	 *
 	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) The caller's force flag, passed on unchanged.
 	 */
-	private function dueObjectStamp(ObjectEntity $object, int $objectId, bool $forceReExtract): ?SourceStamp {
-		$sourceTimestamp = $object->getUpdated()?->getTimestamp() ?? time();
-		$stamp           = new SourceStamp(sourceType: 'object', sourceId: $objectId, timestamp: $sourceTimestamp);
+	private function dueObjectStamp(ExtractionTarget $target, bool $forceReExtract): ?SourceStamp {
+		$sourceTimestamp = $target->object->getUpdated()?->getTimestamp() ?? time();
+		$stamp           = new SourceStamp(sourceType: 'object', sourceId: $target->objectId(), timestamp: $sourceTimestamp);
 		if ($this->isObjectUpToDate(stamp: $stamp, forceReExtract: $forceReExtract) === true) {
 			return null;
 		}

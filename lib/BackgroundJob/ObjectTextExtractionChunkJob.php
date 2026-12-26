@@ -117,28 +117,65 @@ class ObjectTextExtractionChunkJob extends ActorForwardedJob {
 	 * @spec openspec/specs/event-driven-architecture/spec.md#requirement-object-text-extraction-in-background-mode-is-deferred-in-chunks
 	 */
 	private function extractOne(array $entry): bool {
-		$objectUuid = (string)($entry['uuid'] ?? '');
-		$objectId   = (int)($entry['id'] ?? 0);
-		if ($objectUuid === '' && $objectId <= 0) {
+		$identifier = self::identifierOf(entry: $entry);
+		if ($identifier === null) {
 			return false;
 		}
 
 		try {
-			if ($objectUuid !== '') {
-				$this->textExtractor->extractObject(objectId: $objectUuid, forceReExtract: false);
-				return true;
-			}
-
-			$this->textExtractor->extractObject(objectId: $objectId, forceReExtract: false);
+			$this->textExtractor->extractObject(objectId: $identifier, forceReExtract: false);
 			return true;
 		} catch (\Throwable $e) {
-			$this->logger->error(
-				message: '[ObjectTextExtractionChunkJob] Text extraction failed for one object of the chunk',
-				context: ['file' => __FILE__, 'line' => __LINE__, 'object_id' => $objectId, 'object_uuid' => $objectUuid, 'error' => $e->getMessage()]
-			);
+			$this->logFailure(entry: $entry, error: $e);
 			return false;
 		}
 	}//end extractOne()
+
+	/**
+	 * Log that one object of the chunk failed, with its id and uuid.
+	 *
+	 * @param array<string, mixed> $entry The chunk entry.
+	 * @param \Throwable           $error What went wrong.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/event-driven-architecture/spec.md#requirement-object-text-extraction-in-background-mode-is-deferred-in-chunks
+	 */
+	private function logFailure(array $entry, \Throwable $error): void {
+		$this->logger->error(
+			message: '[ObjectTextExtractionChunkJob] Text extraction failed for one object of the chunk',
+			context: [
+				'file' => __FILE__,
+				'line' => __LINE__,
+				'object_id' => (int)($entry['id'] ?? 0),
+				'object_uuid' => ($entry['uuid'] ?? ''),
+				'error' => $error->getMessage(),
+			]
+		);
+	}//end logFailure()
+
+	/**
+	 * What an entry names its object by: the uuid when it has one, else a positive numeric id, else nothing.
+	 *
+	 * @param array<string, mixed> $entry The chunk entry.
+	 *
+	 * @return int|string|null The uuid or the id; null for an entry with neither.
+	 *
+	 * @spec openspec/specs/event-driven-architecture/spec.md#requirement-object-text-extraction-in-background-mode-is-deferred-in-chunks
+	 */
+	private static function identifierOf(array $entry): int|string|null {
+		$objectUuid = (string)($entry['uuid'] ?? '');
+		if ($objectUuid !== '') {
+			return $objectUuid;
+		}
+
+		$objectId = (int)($entry['id'] ?? 0);
+		if ($objectId > 0) {
+			return $objectId;
+		}
+
+		return null;
+	}//end identifierOf()
 
 	/**
 	 * Whether object text extraction is switched on in the objectManagement setting.
