@@ -184,6 +184,11 @@ Service classes contain the bulk of business logic. Tests SHALL cover every publ
 - **GIVEN** `CreateFileHandler`, `DeleteFileHandler`, `ReadFileHandler`, `UpdateFileHandler`, `FileCrudHandler`, `FileValidationHandler`, `FolderManagementHandler`, `TaggingHandler`, `FileOwnershipHandler`, `FileSharingHandler`, `FilePublishingHandler`, `DocumentProcessingHandler`, `FileFormattingHandler`
 - **WHEN** file operations are requested
 - **THEN** tests SHALL cover file found vs not found, valid vs rejected file type, folder exists vs needs creation, user-owned vs shared vs system file, and file with/without tags
+- @e2e exclude covered by tests/Unit/Service/File/ReadFileHandlerAccessGoldenTest.php::testByNameReturnsNullWhenNeitherPathExists (phpunit; a file that exists is returned, one that does not is null)
+- @e2e exclude covered by tests/Unit/Service/File/FileValidationHandlerTest.php::testBlockExecutableFileAllowsSafeExtensions (phpunit; a safe type passes, testBlockExecutableFileBlocksDangerousExtensions throws for an executable one)
+- @e2e exclude covered by tests/Unit/Service/File/FolderManagementHandlerFolderLookupGoldenTest.php::testTheObjectFolderIsFoundOrCreated (phpunit; an existing folder is reused, a missing one is created)
+- @e2e exclude covered by tests/Unit/Files/Service/File/FileOwnershipHandlerTransferTest.php::testAMissingSystemAccountIsCreatedAndGrouped (phpunit; user-owned files are shared back, system-owned and other files are left alone)
+- @e2e exclude covered by tests/Unit/Files/Service/File/TaggingHandlerTest.php::testAnObjectWithoutTagsHasNone (phpunit; an object with a tag has it, one without has none)
 
 #### Scenario: GraphQL service tested for schema generation and query resolution
 - **GIVEN** `GraphQLService`, `GraphQLResolver`, `SchemaGenerator`, `TypeMapperHandler`, `CompositionHandler`, `QueryComplexityAnalyzer`, `GraphQLErrorFormatter`, `SubscriptionService`, and scalar types (`DateTimeType`, `EmailType`, `JsonType`, `UploadType`, `UriType`, `UuidType`)
