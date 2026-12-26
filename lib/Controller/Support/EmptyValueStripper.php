@@ -36,6 +36,37 @@ namespace OCA\OpenRegister\Controller\Support;
 final class EmptyValueStripper {
 
 	/**
+	 * Hold the top-level properties whose empty array stays.
+	 *
+	 * @param array<int, string> $keepEmptyArrays Names of schema properties of type array.
+	 *
+	 * @return void
+	 */
+	public function __construct(private readonly array $keepEmptyArrays = []) {
+	}//end __construct()
+
+	/**
+	 * The names of the properties a schema declares as arrays.
+	 *
+	 * An empty array is a real value for these: a required array property that
+	 * reads back without its key fails validation when the body is saved again.
+	 *
+	 * @param array<string, mixed> $properties The schema's properties.
+	 *
+	 * @return array<int, string> The names of the array properties.
+	 */
+	public static function arrayPropertyNames(array $properties): array {
+		$names = [];
+		foreach ($properties as $name => $definition) {
+			if (is_array($definition) === true && ($definition['type'] ?? null) === 'array') {
+				$names[] = (string) $name;
+			}
+		}
+
+		return $names;
+	}//end arrayPropertyNames()
+
+	/**
 	 * An array without its empty values, at every depth.
 	 *
 	 * @param array $data The array.
@@ -52,7 +83,9 @@ final class EmptyValueStripper {
 				$kept = self::withEmptyFiles(block: $value, kept: $kept);
 			}
 
-			if (in_array($kept, [null, '', []], true) === false) {
+			if (in_array($kept, [null, '', []], true) === false
+				|| ($kept === [] && $value === [] && in_array((string) $key, $this->keepEmptyArrays, true) === true)
+			) {
 				$result[$key] = $kept;
 			}
 		}
@@ -103,7 +136,7 @@ final class EmptyValueStripper {
 		}
 
 		if (array_is_list($value) === false) {
-			return $this->stripped(data: $value);
+			return (new self())->stripped(data: $value);
 		}
 
 		return array_map(fn (mixed $item): mixed => $this->strippedListItem(item: $item), $value);
@@ -118,7 +151,7 @@ final class EmptyValueStripper {
 	 */
 	private function strippedListItem(mixed $item): mixed {
 		if (is_array($item) === true) {
-			return $this->stripped(data: $item);
+			return (new self())->stripped(data: $item);
 		}
 
 		return $item;

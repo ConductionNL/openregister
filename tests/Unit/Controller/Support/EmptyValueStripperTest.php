@@ -57,4 +57,26 @@ final class EmptyValueStripperTest extends TestCase {
 
 		$this->assertSame(['title' => 't'], $stripped);
 	}
+
+	public function testAnEmptyArrayOfAnArrayPropertyStaysAtTheTopLevel(): void {
+		$stripped = (new EmptyValueStripper(keepEmptyArrays: ['rubrieken']))->stripped(
+			data: ['rubrieken' => [], 'notes' => [], 'nested' => ['rubrieken' => [], 'a' => 1]]
+		);
+
+		$this->assertSame(['rubrieken' => [], 'nested' => ['a' => 1]], $stripped);
+	}
+
+	public function testAnEmptyArrayStaysOnlyForAnArrayThatIsEmpty(): void {
+		$stripped = (new EmptyValueStripper(keepEmptyArrays: ['rubrieken']))->stripped(data: ['rubrieken' => null]);
+
+		$this->assertSame([], $stripped);
+	}
+
+	public function testArrayPropertyNamesListsOnlyArrayTypedProperties(): void {
+		$names = EmptyValueStripper::arrayPropertyNames(
+			properties: ['rubrieken' => ['type' => 'array'], 'title' => ['type' => 'string'], 'odd' => 'x']
+		);
+
+		$this->assertSame(['rubrieken'], $names);
+	}
 }

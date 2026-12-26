@@ -4220,7 +4220,13 @@ class ObjectsController extends Controller implements
 		$this->grantExplicitReveal(object: $shown->entity);
 		$rendered = $this->withSelfExtras(rendered: $this->renderedEntity(entity: $shown->entity, read: $read), shown: $shown);
 		if ($this->wantsEmptyValues() === false) {
-			$rendered = (new EmptyValueStripper())->stripped(data: $rendered);
+			$schemaEntity = $shown->show->resolved['schemaEntity'] ?? null;
+			$arrays       = [];
+			if ($schemaEntity !== null) {
+				$arrays = EmptyValueStripper::arrayPropertyNames(properties: (array) ($schemaEntity->getProperties() ?? []));
+			}
+
+			$rendered = (new EmptyValueStripper(keepEmptyArrays: $arrays))->stripped(data: $rendered);
 		}
 
 		$rendered = $this->withPermittedActions(renderedData: $rendered, shown: $shown);
