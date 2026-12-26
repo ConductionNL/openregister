@@ -3934,6 +3934,9 @@ Service/Translation/TranslationProviderInterface.php,7,Service,Configuration,Con
 Service/TranslationProjectionService.php,183,Service,Configuration,Configuration/Service/TranslationProjectionService.php,0,114,Core
 Service/TranslationStatusService.php,143,Service,Configuration,Configuration/Service/TranslationStatusService.php,0,200,Core
 Service/UrnService.php,214,Service,Service,Service/UrnService.php,0,106,Core
+Service/Urn/UrnCatalogLookup.php,,Service,,,,,Core
+Service/Urn/UrnInstanceSlug.php,,Service,,,,,Core
+Service/Urn/UrnMoveTrail.php,,Service,,,,,Core
 Service/UserLinkWriter.php,50,Service,Integrations,Integrations/Service/UserLinkWriter.php,0,,Integrations
 Service/UserMigration/ImportReport.php,20,Service,Service,Service/UserMigration/ImportReport.php,0,,Platform
 Service/UserMigration/ImportTarget.php,43,Service,Service,Service/UserMigration/ImportTarget.php,0,,Platform
@@ -4235,6 +4238,14 @@ Service/SchemaImport/ImportedSchemaHeading.php,10,Service,Service,Service/Servic
 Service/SchemaImport/ImportedSchemaInterface.php,7,Service,Service,Service/Service/SchemaImport/ImportedSchemaInterface.php,0,,Core
 Service/SchemaImport/MergeInstruction.php,18,Service,Service,Service/Service/SchemaImport/MergeInstruction.php,0,,Core
 Service/SchemaImport/OpenRegisterMapper.php,119,Service,Service,Service/Service/SchemaImport/OpenRegisterMapper.php,0,,Core
+Service/SchemaImport/Objecttypen/ObjecttypeReference.php,87,Service,Service,Service/Service/SchemaImport/Objecttypen/ObjecttypeReference.php,0,,Core
+Service/SchemaImport/Objecttypen/ObjecttypeSelection.php,74,Service,Service,Service/Service/SchemaImport/Objecttypen/ObjecttypeSelection.php,0,,Core
+Service/SchemaImport/Objecttypen/ObjecttypeVersions.php,120,Service,Service,Service/Service/SchemaImport/Objecttypen/ObjecttypeVersions.php,0,,Core
+Service/SchemaImport/Objecttypen/ObjecttypenApi.php,220,Service,Service,Service/Service/SchemaImport/Objecttypen/ObjecttypenApi.php,0,,Core
+Service/SchemaImport/Objecttypen/ObjecttypenCatalogue.php,184,Service,Service,Service/Service/SchemaImport/Objecttypen/ObjecttypenCatalogue.php,0,,Core
+Service/SchemaImport/Objecttypen/ObjecttypenDocuments.php,65,Service,Service,Service/Service/SchemaImport/Objecttypen/ObjecttypenDocuments.php,0,,Core
+Service/SchemaImport/Objecttypen/ObjecttypenImporter.php,147,Service,Service,Service/Service/SchemaImport/Objecttypen/ObjecttypenImporter.php,0,,Core
+Service/SchemaImport/Objecttypen/ObjecttypenMapping.php,210,Service,Service,Service/Service/SchemaImport/Objecttypen/ObjecttypenMapping.php,0,,Core
 Service/SchemaImport/PresetDialectAliases.php,29,Service,Service,Service/Service/SchemaImport/PresetDialectAliases.php,0,,Core
 Service/SchemaImport/ProbeResult.php,18,Service,Service,Service/Service/SchemaImport/ProbeResult.php,0,,Core
 Service/SchemaImport/ProvenanceBlock.php,37,Service,Service,Service/Service/SchemaImport/ProvenanceBlock.php,0,,Core
@@ -5609,6 +5620,9 @@ Service/Task/OverdueOpenTasks.php,,Service,,,,,Processes
 Event/ObjectWriteRequestEvent.php,,Event,,,,,Kernel
 Listener/WebhookRequestInterceptionListener.php,,Listener,,,,,Integrations
 BackgroundJob/Support/AbandonedFlowClaim.php,,BackgroundJob,,,,,Processes
+BackgroundJob/Support/CrashedSliceRecovery.php,,BackgroundJob,,,,,Processes
+BackgroundJob/Support/CrashedSliceResume.php,,BackgroundJob,,,,,Processes
+BackgroundJob/Support/FlowClaimReaper.php,,BackgroundJob,,,,,Processes
 BackgroundJob/Support/FlowReapRun.php,,BackgroundJob,,,,,Processes
 BackgroundJob/Support/AutoTransitionServices.php,,BackgroundJob,,,,,Processes
 BackgroundJob/Support/BulkJobServices.php,,BackgroundJob,,,,,Processes
@@ -5658,6 +5672,7 @@ Notifications/Service/EmailMailAppReader.php,,Notifications,,,,,Integrations
 Notifications/Controller/Support/EmailsControllerServices.php,,Notifications,,,,,Integrations
 Notifications/Controller/Support/EmailsDomain.php,,Notifications,,,,,Integrations
 Notifications/Controller/Support/EmailsObjectAccess.php,,Notifications,,,,,Integrations
+Notifications/Controller/Support/EmailLinkActions.php,,Notifications,,,,,Integrations
 Notifications/Controller/Support/EmailsPlatform.php,,Notifications,,,,,Integrations
 Notifications/Service/ExampleSet/ExampleSetTimelineRowsInterface.php,,Notifications,,,,,Configuration
 Service/Schemas/HandoffDeclarationValidators.php,,Service,,,,,Integrations
@@ -6663,4 +6678,7 @@ Listener/DeclaredFlowRights.php,,Listener,,,,,Processes
 Controller/Support/SchemaImportPersister.php,,Controller,,,,,Core
 Controller/Support/SchemaImportSource.php,,Controller,,,,,Core
 Controller/Support/ScopeCatalogue.php,,Controller,,,,,Core
+Search/Service/Reporting/JsonReportWriter.php,,Search,,,,,Search
+Search/Service/Reporting/ReportTemplateAudience.php,,Search,,,,,Search
 Service/PropertyRbacWriteOnlyMethods.php,,Service,,,,,Core
+Service/SchemaImport/Rdf/,,Service,,,,,Core
