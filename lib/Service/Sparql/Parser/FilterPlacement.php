@@ -82,8 +82,8 @@ final class FilterPlacement {
 	 * @return array<string,mixed>
 	 */
 	private static function conjunctionOf(array $parts): array {
-		$expression = array_shift($parts);
-		foreach ($parts as $part) {
+		$expression = $parts[0];
+		foreach (array_slice($parts, 1) as $part) {
 			$expression = ['op' => '&&', 'args' => [$expression, $part]];
 		}
 
