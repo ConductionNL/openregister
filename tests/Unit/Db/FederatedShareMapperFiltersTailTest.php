@@ -21,21 +21,19 @@ namespace OCA\OpenRegister\Tests\Unit\Db;
 
 use OCA\OpenRegister\Db\FederatedShare;
 use OCA\OpenRegister\Db\FederatedShareMapper;
-use OCA\OpenRegister\Db\OrganisationMapper;
-use OCA\OpenRegister\Db\Tenancy\TenancyServices;
+use OCA\OpenRegister\Kernel\Contracts\Core\MapperTenancyInterface;
 use OCA\OpenRegister\Kernel\Contracts\ListQuery;
+use OCA\OpenRegister\Tests\Unit\Db\Tenancy\RecordingMapperTenancy;
 use OCP\DB\QueryBuilder\IExpressionBuilder;
 use OCP\DB\QueryBuilder\IQueryBuilder;
 use OCP\IAppConfig;
 use OCP\IDBConnection;
-use OCP\IGroupManager;
-use OCP\IUserSession;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 #[CoversClass(FederatedShareMapper::class)]
-#[UsesClass(TenancyServices::class)]
+#[UsesClass(RecordingMapperTenancy::class)]
 #[UsesClass(ListQuery::class)]
 #[UsesClass(\OCA\OpenRegister\Db\FederatedShare::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
@@ -62,18 +60,10 @@ final class FederatedShareMapperFiltersTailTest extends TestCase {
 		$db->method('getQueryBuilder')->willReturn($qb);
 
 		$share = new FederatedShare();
-		$mapper = new class($db, new TenancyServices($this->createMock(OrganisationMapper::class), $this->createMock(IUserSession::class), $this->createMock(IGroupManager::class)), $this->createMock(IAppConfig::class), [$share]) extends FederatedShareMapper {
-			public function __construct(IDBConnection $db, TenancyServices $tenancy, IAppConfig $appConfig, private array $rows) {
+		$tenancy = new RecordingMapperTenancy();
+		$mapper  = new class($db, $tenancy, $this->createMock(IAppConfig::class), [$share]) extends FederatedShareMapper {
+			public function __construct(IDBConnection $db, MapperTenancyInterface $tenancy, IAppConfig $appConfig, private array $rows) {
 				parent::__construct($db, $tenancy, $appConfig);
-			}
-
-			protected function applyOrganisationFilter(
-				IQueryBuilder $qb,
-				string $columnName = 'organisation',
-				bool $allowNullOrg = false,
-				string $tableAlias = '',
-				bool $multiTenancyEnabled = true,
-			): void {
 			}
 
 			protected function findEntities(IQueryBuilder $query): array {
@@ -85,5 +75,6 @@ final class FederatedShareMapperFiltersTailTest extends TestCase {
 
 		$this->assertSame([$share], $found);
 		$this->assertSame(['status = :active', 'scope = :object'], $conditions);
+		$this->assertSame(['strict'], $tenancy->calls());
 	}
 }

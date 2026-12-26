@@ -24,10 +24,6 @@ use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapperInterface;
 use OCA\OpenRegister\Exception\NotAuthorizedException;
 use Psr\Log\LoggerInterface;
-use ReflectionClass;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
-use OCA\OpenRegister\Service\Object\SaveObject\ObjectSaveGuards;
 
 /**
  * Handles cascading object creation for inversedBy relationships.
@@ -46,6 +42,13 @@ use OCA\OpenRegister\Service\Object\SaveObject\ObjectSaveGuards;
  */
 class CascadingHandler {
 	/**
+	 * Creates the nested objects and reads what the save handler gives the schema.
+	 *
+	 * @var CascadeSaves
+	 */
+	private readonly CascadeSaves $saves;
+
+	/**
 	 * Constructor for CascadingHandler.
 	 *
 	 * @param SaveObjectInterface $saveHandler Handler for saving objects.
@@ -61,6 +64,7 @@ class CascadingHandler {
 		private readonly UtilityHandler $utilityHandler,
 		private readonly LoggerInterface $logger,
 	) {
+		$this->saves = new CascadeSaves(saveHandler: $saveHandler);
 	}//end __construct()
 
 	/**
@@ -128,8 +132,7 @@ class CascadingHandler {
 	private function inversedByProperties(Schema $schema): array {
 		try {
 			// The schema object needs the save handler's URL generator.
-			$urlGenerator = (new ReflectionClass($this->saveHandler))->getProperty('urlGenerator')->getValue($this->saveHandler);
-			$properties   = $schema->getSchemaArray($urlGenerator)['properties'] ?? [];
+			$properties = $schema->getSchemaArray($this->saves->urlGenerator())['properties'] ?? [];
 		} catch (Exception $e) {
 			return [];
 		}
@@ -276,10 +279,10 @@ class CascadingHandler {
 		$this->saveHandler->assertMayCascadeCreate(schema: $schema, register: self::registerKey(target: $target));
 
 		// A new uuid is generated; default RBAC and multitenancy apply to the cascade.
-		$createdObject = $this->saveHandler->saveObject(
+		$createdObject = $this->saves->create(
 			data: self::withoutIdentity(objectData: $this->withInverse(objectData: $objectData, target: $target)),
-			options: new ObjectSaveOptions(target: new ObjectFindTarget(register: $target->register, schema: $schema)),
-			guards: new ObjectSaveGuards(rbac: true, multitenancy: true)
+			register: $target->register,
+			schema: $schema
 		);
 
 		return $this->trackCreated(createdObject: $createdObject);

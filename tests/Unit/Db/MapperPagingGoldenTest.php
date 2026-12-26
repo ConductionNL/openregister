@@ -21,6 +21,8 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Db;
 
+use OCA\OpenRegister\Db\Tenancy\MapperTenancy;
+use OCA\OpenRegister\Kernel\Contracts\Core\MapperTenancyInterface;
 use OCA\OpenRegister\Files\Db\AnonymisationLogMapper;
 use OCA\OpenRegister\Kernel\Contracts\ListQuery;
 use OCA\OpenRegister\Db\AuditTrailMapper;
@@ -70,6 +72,7 @@ use ReflectionNamedType;
  * @uses \OCA\OpenRegister\Db\SearchTrail\SearchTrailStatistics
  * @uses \OCA\OpenRegister\Db\Tenancy\OrganisationFilterOptions
  * @uses \OCA\OpenRegister\Db\Tenancy\TenancyServices
+ * @uses \OCA\OpenRegister\Db\Tenancy\MapperTenancy
  * @uses \OCA\OpenRegister\Files\Db\FileSourceOrder
  * @uses \OCA\OpenRegister\Kernel\Contracts\ListQuery
  * @uses \OCA\OpenRegister\Search\Db\ViewMapper
@@ -199,6 +202,12 @@ class MapperPagingGoldenTest extends TestCase {
 			$type = $param->getType();
 			if ($param->getName() === 'db') {
 				$args[] = $db;
+				continue;
+			}
+
+			if ($type instanceof ReflectionNamedType && $type->getName() === MapperTenancyInterface::class) {
+				// Core's real tenancy port over doubles, so the organisation filter it adds is recorded.
+				$args[] = $this->mapper(class: MapperTenancy::class, db: $db);
 				continue;
 			}
 

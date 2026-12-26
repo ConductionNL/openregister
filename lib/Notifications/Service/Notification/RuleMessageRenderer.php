@@ -209,7 +209,24 @@ final class RuleMessageRenderer {
 	 */
 	private function catalogueText(array $map, ?string $locale): ?string {
 		$english = self::englishToLookUp(map: $map, locale: $locale);
-		if ($this->l10n === null || $locale === null || $english === null) {
+		if ($locale === null || $english === null) {
+			return null;
+		}
+
+		return $this->translated(english: $english, locale: $locale);
+	}//end catalogueText()
+
+	/**
+	 * The catalogue's translation of an English text, null when the lookup
+	 * fails or answers nothing but the English text again.
+	 *
+	 * @param string $english The English text.
+	 * @param string $locale  The recipient's language.
+	 *
+	 * @return string|null
+	 */
+	private function translated(string $english, string $locale): ?string {
+		if ($this->l10n === null) {
 			return null;
 		}
 
@@ -222,12 +239,24 @@ final class RuleMessageRenderer {
 			return null;
 		}
 
+		return self::onlyIfChanged(translated: $translated, english: $english);
+	}//end translated()
+
+	/**
+	 * The translation when it says something other than the English text, else null.
+	 *
+	 * @param string $translated What the catalogue answered.
+	 * @param string $english    The English text asked for.
+	 *
+	 * @return string|null
+	 */
+	private static function onlyIfChanged(string $translated, string $english): ?string {
 		if ($translated === '' || $translated === $english) {
 			return null;
 		}
 
 		return $translated;
-	}//end catalogueText()
+	}//end onlyIfChanged()
 
 	/**
 	 * The map's English text when the catalogue should be asked for it: the

@@ -86,6 +86,20 @@ final class DraftLiveData {
 	}//end newDraft()
 
 	/**
+	 * Apply further changes to a draft: its delta is rebuilt against the live object and its update time set.
+	 *
+	 * @param DraftVersion         $draft   The draft.
+	 * @param array<string, mixed> $changes The changed fields.
+	 *
+	 * @return void
+	 */
+	public function revise(DraftVersion $draft, array $changes): void {
+		$merged = array_replace(($draft->getDelta() ?? []), $changes);
+		$draft->setDelta($this->delta(changes: $merged));
+		$draft->setUpdated(new DateTime());
+	}//end revise()
+
+	/**
 	 * The fields of `changes` whose value differs from the live data.
 	 *
 	 * Metadata fields (`@...`), `id` and `uuid` never enter a delta.
