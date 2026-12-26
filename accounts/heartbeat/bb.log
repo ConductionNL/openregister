@@ -111,3 +111,4 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 2026-12-26T02:58:04Z bb-3 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
 2026-12-26T03:01:37Z bb-3 end ConductionNL/openregister#16960 PR 17288 opened
 - 2026-12-26T03:01:37Z bb-3 run-end 20m reason:other: most ready stories already built or claimed; one small refactor PR opened stories:ConductionNL/openregister#16960
+2026-12-26T03:03:51Z bb-4 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
