@@ -157,12 +157,7 @@ class ShareGrantor implements ShareGrantorInterface, FederationShareGrantorInter
 	 */
 	#[\Override]
 	public function federationRefusal(FederatedShareInterface $share): ?string {
-		$fields = $share->getFields();
 		if ($share->getScope() === 'register') {
-			if (empty($fields) === false) {
-				return 'A share that names its fields must be a share on one schema';
-			}
-
 			return $this->registerFederationRefusal(share: $share);
 		}
 
@@ -171,7 +166,7 @@ class ShareGrantor implements ShareGrantorInterface, FederationShareGrantorInter
 			return 'This schema does not allow its objects to be shared with another instance';
 		}
 
-		return $this->fieldsRefusal(fields: $fields, properties: $schema->getProperties());
+		return $this->fieldsRefusal(fields: $share->getFields(), properties: $schema->getProperties());
 	}//end federationRefusal()
 
 	/**
@@ -209,6 +204,10 @@ class ShareGrantor implements ShareGrantorInterface, FederationShareGrantorInter
 	 * @spec openspec/specs/federation/spec.md#requirement-a-federated-share-declares-what-crosses-req-pcf-002
 	 */
 	private function registerFederationRefusal(FederatedShareInterface $share): ?string {
+		if (empty($share->getFields()) === false) {
+			return 'A share that names its fields must be a share on one schema';
+		}
+
 		$schemas = $this->targets->registerSchemas(share: $share);
 		if ($schemas === null) {
 			return 'This register cannot be shared with another instance: it or one of its schemas could not be found';

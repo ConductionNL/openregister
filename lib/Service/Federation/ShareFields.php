@@ -53,7 +53,7 @@ final class ShareFields {
 	 * @spec openspec/changes/federated-share-field-projection/specs/federation-scope-enforcement/spec.md#requirement-a-share-may-name-the-fields-it-serves-req-fse-006
 	 */
 	public static function declared(mixed $requested, string $permissions): ?array {
-		if ($requested === null || $requested === [] || $requested === '') {
+		if (in_array($requested, [null, [], ''], true) === true) {
 			return null;
 		}
 
@@ -82,14 +82,19 @@ final class ShareFields {
 			return false;
 		}
 
-		foreach ($requested as $name) {
-			if (is_string($name) === false || trim($name) === '') {
-				return false;
-			}
-		}
-
-		return true;
+		return count(array_filter($requested, static fn (mixed $name): bool => self::isName(name: $name))) === count($requested);
 	}//end isNameList()
+
+	/**
+	 * Whether a value is a non-empty property name.
+	 *
+	 * @param mixed $name The value.
+	 *
+	 * @return bool True for a name.
+	 */
+	private static function isName(mixed $name): bool {
+		return is_string($name) === true && trim($name) !== '';
+	}//end isName()
 
 	/**
 	 * The first named field the schema does not define, or null when it defines them all.

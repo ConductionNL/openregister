@@ -3559,6 +3559,7 @@ components:
       - ".*/lib/Service/Federation/RemoteRecipientGate[.]php"
       - ".*/lib/Service/Federation/RemoteShareNotification[.]php"
       - ".*/lib/Service/Federation/ShareCrosses[.]php"
+      - ".*/lib/Service/Federation/ShareFields[.]php"
       - ".*/lib/Service/Handoff/[^/]*"
       - ".*/lib/Service/Http/[^/]*"
       - ".*/lib/Service/Integration/[^/]*"

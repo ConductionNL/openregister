@@ -7098,6 +7098,8 @@ deptrac:
         - type: directory
           value: 'lib/Service/Federation/ShareCrosses[.]php$'
         - type: directory
+          value: 'lib/Service/Federation/ShareFields[.]php$'
+        - type: directory
           value: 'lib/Service/Handoff/[^/]*$'
         - type: directory
           value: 'lib/Service/Http/[^/]*$'
