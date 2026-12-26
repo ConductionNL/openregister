@@ -3934,22 +3934,36 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
      */
     private function writeFacts(array $object, ?string $uuid): array
     {
-        $schema  = $this->schemaToValidateAgainst();
-        $policy  = new DraftStatusPolicy();
-        $isDraft = $policy->isDraftWrite(object: $object, existing: $this->existingForDraftCheck(object: $object, uuid: $uuid));
-        $excused = $this->notSupplied()->declared(object: $object);
-        if ($isDraft === true) {
-            $excused = array_merge($policy->requiredExcusals(schema: $schema), $excused);
-        }
+        $isDraft = (new DraftStatusPolicy())->isDraftWrite(object: $object, existing: $this->existingForDraftCheck(object: $object, uuid: $uuid));
 
         return [
-            'schemaId'          => (int) $schema->getId(),
+            'schemaId'          => (int) $this->schemaToValidateAgainst()->getId(),
             'registerId'        => (int) $this->currentRegister?->getId(),
             'draft'             => $isDraft,
-            'excusedProperties' => array_values(array_filter($excused, 'is_string')),
+            'excusedProperties' => $this->writeExcusals(object: $object, isDraft: $isDraft),
             'principal'         => $this->caller->userSession->getUser()?->getUID(),
         ];
     }//end writeFacts()
+
+    /**
+     * The properties a write is excused from checking: those recorded as not supplied, and on a draft the required ones.
+     *
+     * @param array $object  Object data as it will be stored.
+     * @param bool  $isDraft Whether the write saves a draft.
+     *
+     * @return array<int, string> The property names.
+     *
+     * @spec openspec/changes/shacl-validation/specs/shacl-validation/spec.md#requirement-the-validator-is-an-adapter-of-the-magic-engines-write-path-req-shv-017
+     */
+    private function writeExcusals(array $object, bool $isDraft): array
+    {
+        $excused = $this->notSupplied()->declared(object: $object);
+        if ($isDraft === true) {
+            $excused = array_merge((new DraftStatusPolicy())->requiredExcusals(schema: $this->schemaToValidateAgainst()), $excused);
+        }
+
+        return array_values(array_filter($excused, 'is_string'));
+    }//end writeExcusals()
 
     /**
      * The current schema, which validation needs.
