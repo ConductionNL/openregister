@@ -501,3 +501,7 @@ pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present
 pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
 2026-12-26T19:40:55Z jc-7 end ConductionNL/nextcloud-vue#3662 swept thematiq, versioniq (all tabs; fix versioniq#1257) and launchpad; portaliq#5295 closed (fix merged as 2668e17f); openregister#16987 to needs-ruben; st-push and claimlock fetch shallow
 - 2026-12-26T19:40:55Z jc-7 run-end 35m reason:other: next sweep needs an OpenRegister build that does not fit the time left stories:ConductionNL/openregister#16987,ConductionNL/nextcloud-vue#3662,ConductionNL/portaliq#5295
+- 2026-12-26T19:45:45Z jc-4 start
+- pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
+2026-12-26T19:47:36Z jc-3 end ConductionNL/openregister#16960 PR #17723 three oversized units split
+- 2026-12-26T19:47:36Z jc-3 run-end 20m reason:other: story slice done, context kept small stories:ConductionNL/openregister#16960
