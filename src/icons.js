@@ -15,6 +15,7 @@
 import AccountGroupOutline from 'vue-material-design-icons/AccountGroupOutline.vue'
 import AccountMultipleOutline from 'vue-material-design-icons/AccountMultipleOutline.vue'
 import AccountOutline from 'vue-material-design-icons/AccountOutline.vue'
+import AccountSwitch from 'vue-material-design-icons/AccountSwitch.vue'
 import Api from 'vue-material-design-icons/Api.vue'
 import ApplicationOutline from 'vue-material-design-icons/ApplicationOutline.vue'
 import BookOpenVariantOutline from 'vue-material-design-icons/BookOpenVariantOutline.vue'
@@ -66,6 +67,7 @@ export default {
 	AccountGroupOutline,
 	AccountMultipleOutline,
 	AccountOutline,
+	AccountSwitch,
 	Api,
 	ApplicationOutline,
 	BookOpenVariantOutline,

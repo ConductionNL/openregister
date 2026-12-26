@@ -1,0 +1,110 @@
+{
+	"_note": "delegations-screen (openregister#17195). The three delegation lists on one page, read from GET /api/delegations: requests awaiting my answer, grants over me, grants held by me. Allow and Deny call POST /api/delegations/{uuid}/answer (the endpoint takes `allow`); Revoke asks for confirmation through CnActionDialog and calls POST /api/delegations/{uuid}/revoke. The notification of a request links here with `?request=<uuid>`. Not drawn yet: the administrator's `actingAs` filter, because the page filters know only a fixed select, not a typed user.",
+	"pages": [
+		{
+			"id": "delegations",
+			"route": "/delegations",
+			"type": "dashboard",
+			"title": "Delegations",
+			"config": {
+				"description": "Answer requests to act on your behalf and withdraw the grants you gave",
+				"allowEdit": false,
+				"showActionsMenu": false,
+				"showWidgetActions": false,
+				"widgets": [
+					{
+						"id": "delegations-awaiting",
+						"title": "Awaiting my answer",
+						"type": "record-list",
+						"content": {
+							"endpointSource": { "url": "/apps/openregister/api/delegations", "responsePath": "awaitingMyAnswer" },
+							"presentation": "table",
+							"rowIdField": "uuid",
+							"limit": 100,
+							"columns": [
+								{ "label": "Requested by", "value": "{principal}", "sub": "{statedReason}" },
+								{ "label": "Requested", "value": "{requestedAt|date}" },
+								{ "label": "Expires", "value": "{expiresAt|date}" }
+							],
+							"rowActionsLabel": "Actions for this request",
+							"rowActionsInline": true,
+							"rowActions": [
+								{ "label": "Allow", "variant": "primary", "ariaLabel": "Allow {principal} to act on your behalf", "endpoint": "/apps/openregister/api/delegations/{uuid}/answer?allow=1" },
+								{ "label": "Deny", "ariaLabel": "Deny {principal} to act on your behalf", "endpoint": "/apps/openregister/api/delegations/{uuid}/answer?allow=0" }
+							],
+							"emptyText": "No request waits for your answer",
+							"errorText": "The delegation requests could not be read"
+						}
+					},
+					{
+						"id": "delegations-over-me",
+						"title": "Over me",
+						"type": "record-list",
+						"content": {
+							"endpointSource": { "url": "/apps/openregister/api/delegations", "responsePath": "overMe" },
+							"presentation": "table",
+							"rowIdField": "uuid",
+							"limit": 100,
+							"columns": [
+								{ "label": "Acts as me", "value": "{principal}", "sub": "{statedReason}" },
+								{ "label": "Status", "value": "{status}", "tone": { "field": "status", "map": { "granted": "success", "pending": "warning", "denied": "error", "revoked": "error", "expired": "default" }, "default": "default" } },
+								{ "label": "Expires", "value": "{expiresAt|date}" }
+							],
+							"rowActionsLabel": "Actions for this grant",
+							"rowActions": [
+								{
+									"label": "Revoke",
+									"type": "open-modal",
+									"target": "CnActionDialog",
+									"visibleWhen": { "field": "status", "value": "granted" },
+									"props": {
+										"config": {
+											"title": "Revoke this grant",
+											"summary": { "title": "{principal}", "meta": "{statedReason}" },
+											"confirm": { "label": "Revoke", "request": { "method": "POST", "url": "/apps/openregister/api/delegations/@objectId/revoke" } },
+											"doneText": "The grant is revoked."
+										}
+									}
+								}
+							],
+							"emptyText": "Nobody may act on your behalf",
+							"errorText": "The grants over you could not be read"
+						}
+					},
+					{
+						"id": "delegations-held-by-me",
+						"title": "Held by me",
+						"type": "record-list",
+						"content": {
+							"endpointSource": { "url": "/apps/openregister/api/delegations", "responsePath": "heldByMe" },
+							"presentation": "table",
+							"rowIdField": "uuid",
+							"limit": 100,
+							"columns": [
+								{ "label": "I act as", "value": "{actingAs}", "sub": "{statedReason}" },
+								{ "label": "Status", "value": "{status}", "tone": { "field": "status", "map": { "granted": "success", "pending": "warning", "denied": "error", "revoked": "error", "expired": "default" }, "default": "default" } },
+								{ "label": "Expires", "value": "{expiresAt|date}" }
+							],
+							"emptyText": "You do not act on behalf of anyone",
+							"errorText": "The grants you hold could not be read"
+						}
+					}
+				],
+				"layout": [
+					{ "id": "delegations-1", "widgetId": "delegations-awaiting", "gridX": 0, "gridY": 0, "gridWidth": 12, "gridHeight": 4 },
+					{ "id": "delegations-2", "widgetId": "delegations-over-me", "gridX": 0, "gridY": 4, "gridWidth": 12, "gridHeight": 4 },
+					{ "id": "delegations-3", "widgetId": "delegations-held-by-me", "gridX": 0, "gridY": 8, "gridWidth": 12, "gridHeight": 4 }
+				]
+			}
+		}
+	],
+	"menu": [
+		{
+			"id": "Delegations",
+			"label": "Delegations",
+			"icon": "AccountSwitch",
+			"route": "delegations",
+			"order": 102
+		}
+	]
+}

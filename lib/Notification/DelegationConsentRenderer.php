@@ -72,7 +72,9 @@ class DelegationConsentRenderer extends SubjectRenderer {
 
 		$this->ask(draft: $draft, requester: $requester);
 		$this->explain(draft: $draft, requester: $requester);
-		$this->addDecisions(draft: $draft, grantUuid: (string)($parameters['grantUuid'] ?? ''));
+		$grantUuid = (string)($parameters['grantUuid'] ?? '');
+		$this->addDecisions(draft: $draft, grantUuid: $grantUuid);
+		$this->linkToScreen(draft: $draft, grantUuid: $grantUuid);
 
 		return $this->withAppIcon(notification: $notification);
 	}//end render()
@@ -191,6 +193,25 @@ class DelegationConsentRenderer extends SubjectRenderer {
 		$this->addAllow(draft: $draft, base: $base);
 		$this->addDeny(draft: $draft, base: $base);
 	}//end addDecisions()
+
+	/**
+	 * Make a click on the notification open the delegations screen with this request.
+	 *
+	 * The buttons can be cut off by a client, and an answer through the API needs a
+	 * raw call, so the notification itself leads to the screen where the request is
+	 * answered.
+	 *
+	 * @param ConsentPromptDraft $draft The prompt being written
+	 * @param string $grantUuid The grant the screen should show
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/delegations-screen/specs/delegations-screen/spec.md
+	 */
+	private function linkToScreen(ConsentPromptDraft $draft, string $grantUuid): void {
+		$page = $this->urlGenerator->linkToRouteAbsolute('openregister.dashboard.page');
+		$draft->notification->setLink($page . '#/delegations?request=' . rawurlencode($grantUuid));
+	}//end linkToScreen()
 
 	/**
 	 * Add the primary answer.
