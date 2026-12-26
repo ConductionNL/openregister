@@ -197,3 +197,5 @@ pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=absent so
 - 2026-12-26T05:46:35Z ag-3 run-end 15m reason:other: review queue empty (one conflicting promotion needs a push the session refused), ready stories already built or laptop-only, rest need a stack stories:none
 2026-12-26T05:46:02Z ag-8 end ConductionNL/buildiq#2621 promotion #2539 red only on gate 122 (62 units); 49 covered by open PRs #2641/#2643/#2637, 13 left in #2632 (rc); claim kept. Reviews: approved planninq#1768, openregister#17332 #17336 #17340, buildiq#2643, launchpad#4754, humaniq#1788; FIXED openregister#17307 (csv conflict + broken golden test); CHANGES humaniq#1790 (duplicate of #1788); learniq#3648 left (23 hunks, both sides split the same units)
 - 2026-12-26T05:46:02Z ag-8 run-end 34m reason:other: review queue empty except learniq#3648 (too large for the time left) stories:ConductionNL/buildiq#2621
+2026-12-26T05:49:06Z ag-5 start
+2026-12-26T05:49:14Z ag-5 pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=absent source=default type=? graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-PAT
