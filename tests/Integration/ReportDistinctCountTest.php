@@ -44,7 +44,7 @@ use Symfony\Component\Uid\Uuid;
  * A `count_distinct` report section, total and grouped, over stored objects through the aggregation runner,
  * with the reading user's rights.
  *
- * The reader may read only the completions they own (`read` matches `_owner` on `$userId`); one completion
+ * The reader may read only the completions whose `learner` is their account (`read` matches `learner` on `$userId`); one completion
  * belongs to another user and must not be counted.
  *
  * @spec openspec/changes/report-distinct-count/specs/rapportage-bi-export/spec.md
@@ -107,6 +107,9 @@ class ReportDistinctCountTest extends TestCase {
 			$group?->addUser($user);
 			$this->users[$role] = $user;
 		}
+
+		// Sign the reader in before any service is built, so every collaborator sees the same caller.
+		\OC::$server->get(IUserSession::class)->setUser($this->users['reader']);
 	}//end setUp()
 
 	/**
@@ -194,7 +197,7 @@ class ReportDistinctCountTest extends TestCase {
 	}//end group()
 
 	/**
-	 * A register with a completions schema whose read rule lets a group member read only their own objects,
+	 * A register with a completions schema whose read rule lets a group member read only the objects whose `learner` is them,
 	 * and five stored completions: four of the reader's, one of the other user's.
 	 *
 	 * @return array{0: Register, 1: Schema}
@@ -207,9 +210,10 @@ class ReportDistinctCountTest extends TestCase {
 				'properties'    => [
 					'userId'     => ['type' => 'string', 'title' => 'User', 'maxLength' => 255],
 					'lessonSlug' => ['type' => 'string', 'title' => 'Lesson', 'maxLength' => 255],
+					'learner'    => ['type' => 'string', 'title' => 'Account that may read it', 'maxLength' => 255],
 				],
 				'authorization' => [
-					'read' => [['group' => $this->group(), 'match' => ['_owner' => '$userId']]],
+					'read' => [['group' => $this->group(), 'match' => ['learner' => '$userId']]],
 				],
 			]
 		);
@@ -240,7 +244,7 @@ class ReportDistinctCountTest extends TestCase {
 			$entity->setUuid(Uuid::v4()->toRfc4122());
 			$entity->setRegister((string)$register->getId());
 			$entity->setSchema((string)$schema->getId());
-			$entity->setObject(['userId' => $userId, 'lessonSlug' => $lesson]);
+			$entity->setObject(['userId' => $userId, 'lessonSlug' => $lesson, 'learner' => $this->users[$owner]->getUID()]);
 			$entity->setOwner($this->users[$owner]->getUID());
 			$mapper->insertObjectEntity($entity, $register, $schema, false, false);
 		}
