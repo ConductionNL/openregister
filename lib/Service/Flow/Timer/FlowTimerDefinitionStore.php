@@ -165,28 +165,13 @@ class FlowTimerDefinitionStore {
 	 * @return array<string, array<string, mixed>> Definitions keyed by slug; empty when the register is absent.
 	 */
 	private function fromRegister(string $schema): array {
-		try {
-			$result = $this->objects()->searchObjectsBySlug(
-				target: new RegisterSchemaSlugs(register: self::REGISTER, schema: $schema),
-				filters: [],
-				_rbac: false,
-				_multitenancy: false
-			);
-		} catch (Throwable $failure) {
-			$this->logger->debug(
-				'[FlowTimerDefinitionStore] Register read failed, falling back to the shipped descriptor: ' . $failure->getMessage(),
-				['schema' => $schema]
-			);
-
-			return [];
-		}
-
-		if (is_array($result) === false) {
+		$rows = $this->registerRows(schema: $schema);
+		if (is_array($rows) === false) {
 			return [];
 		}
 
 		$definitions = [];
-		foreach ($result as $entity) {
+		foreach ($rows as $entity) {
 			$data = $entity->getObject();
 			$slug = trim((string)($data['slug'] ?? ''));
 			if ($slug !== '') {
@@ -196,6 +181,28 @@ class FlowTimerDefinitionStore {
 
 		return $definitions;
 	}//end fromRegister()
+
+	/**
+	 * The register's answer for one schema; empty when the read fails, which is logged.
+	 *
+	 * @param string $schema The schema slug inside the procedures register.
+	 *
+	 * @return array<int, mixed>|int The object entities, or a count.
+	 */
+	private function registerRows(string $schema): array|int {
+		try {
+			return $this->objects()->searchObjectsBySlug(
+				target: new RegisterSchemaSlugs(register: self::REGISTER, schema: $schema),
+				filters: [], _rbac: false, _multitenancy: false
+			);
+		} catch (Throwable $failure) {
+			$this->logger->debug(
+				'[FlowTimerDefinitionStore] Register read failed, falling back to the shipped descriptor: ' . $failure->getMessage(),
+				['schema' => $schema]
+			);
+			return [];
+		}
+	}//end registerRows()
 
 	/**
 	 * The shipped defaults, read from the descriptor the repair step imports.
