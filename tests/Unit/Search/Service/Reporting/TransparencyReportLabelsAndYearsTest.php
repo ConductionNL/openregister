@@ -21,6 +21,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Search\Service\Reporting;
 
+use OCA\OpenRegister\Search\Service\Reporting\TransparencyCategoryVocabulary;
 use OCA\OpenRegister\Search\Service\Reporting\TransparencyComplianceReport;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
@@ -72,7 +73,8 @@ class TransparencyReportLabelsAndYearsTest extends TestCase {
 	 */
 	#[DataProvider('concepts')]
 	public function testTheLabelOfAConcept(mixed $concept, mixed $expected): void {
-		$this->assertSame($expected, self::call('conceptLabel', ['concept' => $concept]));
+		$label = new ReflectionMethod(TransparencyCategoryVocabulary::class, 'conceptLabel');
+		$this->assertSame($expected, $label->invoke(new TransparencyCategoryVocabulary(), $concept));
 	}//end testTheLabelOfAConcept()
 
 	/**

@@ -6676,3 +6676,6 @@ Controller/Support/SchemaImportSource.php,,Controller,,,,,Core
 Controller/Support/ScopeCatalogue.php,,Controller,,,,,Core
 Search/Service/Reporting/ReportTemplateAudience.php,,Search,,,,,Search
 Service/PropertyRbacWriteOnlyMethods.php,,Service,,,,,Core
+Search/Service/Reporting/TransparencyAnnualWidgets.php,,Search,,,,,Search
+Search/Service/Reporting/TransparencyCategoryVocabulary.php,,Search,,,,,Search
+Search/Service/Reporting/TransparencyPublicationRecords.php,,Search,,,,,Search
