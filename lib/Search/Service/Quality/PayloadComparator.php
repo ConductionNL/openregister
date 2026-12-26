@@ -208,7 +208,7 @@ class PayloadComparator {
 	 *
 	 * @return array{field: string, method: string, weight: float, similarity: float}|null Null when the rule does not count.
 	 */
-	private function scoreRule(array $rule, array $payloads): ?array {
+	private function scoreRule(array $rule, array $payloads): array|null {
 		$field = (string) ($rule['field'] ?? '');
 		$method = (string) ($rule['method'] ?? '');
 		if ($method === ObjectTextSimilarity::METHOD) {
