@@ -243,3 +243,5 @@ pat-check rc as=bobdebouwer-conduction expected=Rubenclaude-conduction pat=prese
 - 2026-12-26T09:18:09Z rc-8 run-end 2m reason:other: PAT in env is bobdebouwer-conduction (account bb), not Rubenclaude-conduction; no GitHub writes per step 1 stories:none
 2026-12-26T09:28:14Z rc-1 start
 pat-check rc as=bobdebouwer-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=MISMATCH
+2026-12-26T09:34:52Z rc-2 start pat-check rc as=bobdebouwer-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=MISMATCH
+- 2026-12-26T09:35:01Z rc-2 run-end 1m reason:other: PAT identity mismatch (token is bobdebouwer-conduction, expected Rubenclaude-conduction), no GitHub writes stories:none
