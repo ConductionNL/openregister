@@ -94,11 +94,17 @@ class ReportTemplateGenerator {
 		$byPosition = [];
 		$keys       = [];
 		$sets       = [];
+		$totals     = [];
 		foreach (ReportSectionWithin::computingOrder(sections: $sections) as $position) {
 			$section = $sections[$position];
 			$current = $this->resolvedSection(template: $template, section: $section, period: $period, sets: $sets);
 			if (is_string($section['within'] ?? null) === true) {
 				$current['data'] = ReportSectionWithin::limited(data: $current['data'], keys: ($keys[$section['within']] ?? []));
+			}
+
+			$current['data'] = ReportSectionWithin::kept(section: $section, data: $current['data'], totals: $totals);
+			if (is_string($section['key'] ?? null) === true && (string)($section['type'] ?? '') === 'total') {
+				$totals[$section['key']] = ($current['data']['groups'][0]['value'] ?? 0);
 			}
 
 			if (is_string($section['key'] ?? null) === true) {

@@ -76,6 +76,23 @@ final class ReportSectionWithin {
 	}//end limited()
 
 	/**
+	 * The section's data with the groups its `keep` leaves out removed.
+	 *
+	 * @param array<string, mixed>     $section The section.
+	 * @param array<string, mixed>     $data    The section's data.
+	 * @param array<string, int|float> $totals  The value of each keyed `total` section computed so far.
+	 *
+	 * @return array<string, mixed> The data.
+	 *
+	 * @throws InvalidArgumentException When `keep` is malformed or names a section that is not a computed total.
+	 *
+	 * @spec openspec/changes/report-section-keep-groups/specs/rapportage-bi-export/spec.md#requirement-a-grouped-report-section-keeps-only-the-groups-that-reach-a-figure
+	 */
+	public static function kept(array $section, array $data, array $totals): array {
+		return ReportSectionKeep::apply(section: $section, data: $data, totals: $totals);
+	}//end kept()
+
+	/**
 	 * The group keys of a section's data.
 	 *
 	 * @param array<string, mixed> $data The section's data.
@@ -139,7 +156,8 @@ final class ReportSectionWithin {
 			$leading = [$named];
 		}
 
-		foreach (array_merge($leading, self::expressionPositions(walk: $walk, position: $position)) as $first) {
+		$expressed = self::expressionPositions(walk: $walk, position: $position);
+		foreach (array_merge($leading, $expressed, self::keepPositions(walk: $walk, position: $position)) as $first) {
 			self::visit(walk: $walk, position: $first, state: $state, order: $order);
 		}
 
@@ -208,6 +226,30 @@ final class ReportSectionWithin {
 
 		return $positions;
 	}//end expressionPositions()
+
+	/**
+	 * The positions of the `total` sections a section's `keep` names.
+	 *
+	 * @param array{sections: array<int, array<string, mixed>>, byKey: array<string, int>} $walk     The sections and their positions by key.
+	 * @param int                                                                         $position The section.
+	 *
+	 * @return list<int> The named sections' positions.
+	 *
+	 * @throws InvalidArgumentException When `keep` names a key that is not a `total` section.
+	 */
+	private static function keepPositions(array $walk, int $position): array {
+		$positions = [];
+		foreach (ReportSectionKeep::namedKeys(section: $walk['sections'][$position]) as $key) {
+			$at = ($walk['byKey'][$key] ?? null);
+			if ($at === null || (string)($walk['sections'][$at]['type'] ?? '') !== 'total') {
+				throw new InvalidArgumentException(sprintf('Section %d names "%s" in `keep`, which MUST be the key of a `total` section', $position, $key));
+			}
+
+			$positions[] = $at;
+		}
+
+		return $positions;
+	}//end keepPositions()
 
 	/**
 	 * Whether a section is grouped.
