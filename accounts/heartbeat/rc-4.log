@@ -226,3 +226,4 @@
 - 2026-12-25T20:51:12Z rc-4 end none no pickable story: review queue holds only conflicting PRs, assigned stories all covered by PRs awaiting merge
 - 2026-12-25T20:51:12Z rc-4 run-end 6m reason:no-ready-story stories:none
 2026-12-26T00:50:10Z rc-4 start pat-check rc as=bobdebouwer-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=MISMATCH
+- 2026-12-26T00:50:35Z rc-4 run-end 3m reason:other: PAT in the environment authenticates as bobdebouwer-conduction (account bb), not Rubenclaude-conduction (rc), and expires today; per step 1 no GitHub writes this run stories:none
