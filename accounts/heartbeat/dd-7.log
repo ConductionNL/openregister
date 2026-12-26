@@ -10,3 +10,4 @@
 2026-12-26T21:23:18Z dd-7 end ConductionNL/hermiq#2597 depends on ConductionNL/hydra#855 (console pieces); Depends on section added, claim released
 2026-12-26T21:23:18Z dd-7 end ConductionNL/openregister#16962 seven units under McCabe 5 in PR #17787 into feature/refactoring, claim released
 - 2026-12-26T21:23:18Z dd-7 run-end 27m reason:other: stopped after three items with context growing; next slice listed on #16962 stories:ConductionNL/openregister#17767,ConductionNL/hermiq#2597,ConductionNL/openregister#16962
+2026-12-26T23:56:08Z dd-7 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
