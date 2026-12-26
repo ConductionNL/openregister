@@ -22,3 +22,4 @@ The account page MUST render the `TokensSection` scoped app password editor, whi
 - **WHEN** it loads its data
 - **THEN** its only request MUST be `GET /apps/openregister/api/v1/tokens/grants`
 - **AND** a failed read MUST show "No app password carries a grant yet." without an error line
+- @e2e exclude {a component contract below the screen; asserted by jest:src/views/account/sections/TokensSection.spec.js 'reads only the granted app passwords, nothing under /user/me' (the one request is the grants read) and 'shows the empty notice when the list cannot be read' (the notice, and no error line)}
