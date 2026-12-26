@@ -23,7 +23,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Notifications\Service;
 
 use OCA\OpenRegister\Db\EmailLink;
-use OCA\OpenRegister\Db\EmailLinkMapperInterface;
+use OCA\OpenRegister\Db\EmailLink\EmailLinkMessageIdsInterface;
 use OCA\OpenRegister\Notifications\Service\EmailLinkMessageIdBackfill;
 use OCP\DB\IResult;
 use OCP\DB\QueryBuilder\IExpressionBuilder;
@@ -60,7 +60,7 @@ class EmailLinkMessageIdBackfillTest extends TestCase {
 	 * @param bool                    $mailInstalled Whether the Mail table exists.
 	 */
 	private function backfill(array $pages, array $mail, bool $mailInstalled = true): EmailLinkMessageIdBackfill {
-		$links = $this->createMock(EmailLinkMapperInterface::class);
+		$links = $this->createMock(EmailLinkMessageIdsInterface::class);
 		$links->method('findWithoutRfcMessageId')->willReturnCallback(
 			static fn (int $afterId, int $limit): array => ($pages[$afterId] ?? [])
 		);

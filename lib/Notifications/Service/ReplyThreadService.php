@@ -27,7 +27,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Notifications\Service;
 
 use OCA\OpenRegister\Contract\ReplyThreadResolutionInterface;
-use OCA\OpenRegister\Db\EmailLinkMapperInterface;
+use OCA\OpenRegister\Db\EmailLink\EmailLinkMessageIdsInterface;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\OpenRegister\Notifications\Service\Notification\ReplyThreadResolver;
@@ -42,12 +42,12 @@ class ReplyThreadService implements ReplyThreadResolutionInterface {
 	/**
 	 * Constructor.
 	 *
-	 * @param EmailLinkMapperInterface           $links    The recorded links.
+	 * @param EmailLinkMessageIdsInterface           $links    The recorded links.
 	 * @param ObjectOperationsInterface $objects  Reads an object under the caller's rights.
 	 * @param ReplyThreadResolver       $resolver The header rules.
 	 */
 	public function __construct(
-		private readonly EmailLinkMapperInterface $links,
+		private readonly EmailLinkMessageIdsInterface $links,
 		private readonly ObjectOperationsInterface $objects,
 		private readonly ReplyThreadResolver $resolver,
 	) {

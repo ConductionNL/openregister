@@ -22,7 +22,7 @@ namespace OCA\OpenRegister\Notifications\Service;
 
 use OCA\OpenRegister\Db\EmailLink;
 use OCA\OpenRegister\Db\RfcMessageIdColumn;
-use OCA\OpenRegister\Db\EmailLinkMapperInterface;
+use OCA\OpenRegister\Db\EmailLink\EmailLinkMessageIdsInterface;
 use OCA\OpenRegister\Service\MailTableQueries;
 use OCP\IDBConnection;
 
@@ -52,11 +52,11 @@ class EmailLinkMessageIdBackfill {
 	/**
 	 * Constructor.
 	 *
-	 * @param EmailLinkMapperInterface $links The email links.
+	 * @param EmailLinkMessageIdsInterface $links The email links.
 	 * @param IDBConnection            $db    The database, for the Mail app's tables.
 	 */
 	public function __construct(
-		private readonly EmailLinkMapperInterface $links,
+		private readonly EmailLinkMessageIdsInterface $links,
 		private readonly IDBConnection $db,
 	) {
 		$this->mail = new MailTableQueries(db: $db);
