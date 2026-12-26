@@ -542,3 +542,7 @@ pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present
 2026-12-26T21:10:46Z jc-8 end ConductionNL/keepiq#2444 waits on pipelinq#5797, stackiq#3138, keepiq#2520 to merge; claim kept
 - 2026-12-26T21:10:46Z jc-8 run-end 58m reason:other: time used, review queue empty, stackiq#3027 held by jc-6 stories:ConductionNL/openregister#16964,ConductionNL/keepiq#2444
 2026-12-26T21:14:33Z jc-8 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
+2026-12-26T21:16:38Z jc-3 end ConductionNL/stackiq#3027 slice PR #3157 (no-registry scenario linked), story #3158 opened
+2026-12-26T21:16:38Z jc-3 end ConductionNL/decidiq#3237 slice PR #3294 (setup wizard manifest spec), story #3295 opened
+2026-12-26T21:16:38Z jc-3 end ConductionNL/portaliq#5269 fixed failing environment-notes test on draft #5422, claim kept
+- 2026-12-26T21:16:38Z jc-3 run-end 40m reason:story-done-next-taken stories:ConductionNL/shillinq#4411,ConductionNL/stackiq#3027,ConductionNL/decidiq#3237,ConductionNL/portaliq#5269
