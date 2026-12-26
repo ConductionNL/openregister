@@ -1,7 +1,7 @@
 <?php
 
 /**
- * ExampleSetChanges: an earlier row without an id is its own current state.
+ * ExampleSetChangeResolver: an earlier row without an id is its own current state.
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -22,14 +22,14 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Service\ExampleSet;
 
-use OCA\OpenRegister\Service\ExampleSet\ExampleSetChanges;
+use OCA\OpenRegister\Service\ExampleSet\ExampleSetChangeResolver;
 use OCA\OpenRegister\Service\ExampleSet\ExampleSetStore;
 use OCA\OpenRegister\Service\ExampleSet\ExampleSetValues;
 use PHPUnit\Framework\TestCase;
 use ReflectionMethod;
 
 /**
- * @covers \OCA\OpenRegister\Service\ExampleSet\ExampleSetChanges
+ * @covers \OCA\OpenRegister\Service\ExampleSet\ExampleSetChangeResolver
  * @uses   \OCA\OpenRegister\Service\ExampleSet\ExampleSetPaths
  * @uses   \OCA\OpenRegister\Service\ExampleSet\ExampleSetWrittenValue
  * @uses   \OCA\OpenRegister\Service\ExampleSet\ExampleSetProof
@@ -50,11 +50,11 @@ class ExampleSetChangesCurrentTest extends TestCase {
 		$store->expects($this->never())->method('readRow');
 		$earlier = ['title' => 'Melding'];
 
-		$changes = new ExampleSetChanges($store, $this->createMock(ExampleSetValues::class));
+		$resolver = new ExampleSetChangeResolver($store, $this->createMock(ExampleSetValues::class));
 
 		$this->assertSame(
 			$earlier,
-			(new ReflectionMethod(ExampleSetChanges::class, 'current'))->invoke($changes, ['register' => 'zaken', 'schema' => 'melding'], $earlier)
+			(new ReflectionMethod(ExampleSetChangeResolver::class, 'current'))->invoke($resolver, ['register' => 'zaken', 'schema' => 'melding'], $earlier)
 		);
 	}//end testAnEarlierRowWithoutIdIsNotReadAgain()
 }//end class
