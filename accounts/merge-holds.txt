@@ -1,25 +1,20 @@
-# PRs the pool merge held at 2026-12-26T04:35:32Z: <repo>#<n> <reason>. Rewritten every run; red-PR stories fix these.
+# PRs the pool merge held at 2026-12-26T05:04:44Z: <repo>#<n> <reason>. Rewritten every run; red-PR stories fix these.
 openregister#16502 not mergeable (CONFLICTING)
-openregister#16612 not mergeable (CONFLICTING)
-openregister#16894 new red: Frontend Coverage Newman API Test Suite PHPUnit (PHP 8.4, NC stable35, sqlite);
-openregister#16896 new red: Frontend Coverage Hydra Gates Newman API Test Suite;
-openregister#16900 not mergeable (CONFLICTING)
-openregister#16905 new red: Frontend Coverage Hydra Gates Newman API Test Suite;
+openregister#16894 new red: Frontend Coverage PHPUnit (PHP 8.4, NC stable35, sqlite);
+openregister#16896 new red: Frontend Coverage Hydra Gates;
+openregister#16905 new red: Frontend Coverage Hydra Gates;
 openregister#16913 not mergeable (CONFLICTING)
-openregister#16926 new red: Frontend Coverage Frontend Tests (unit) Newman API Test Suite;
-openregister#17057 new red: Frontend Coverage Newman API Test Suite;
-openregister#17143 new red: Frontend Coverage Hydra Gates Newman API Test Suite;
-openregister#17222 not mergeable (CONFLICTING)
+openregister#16926 new red: Frontend Coverage Frontend Tests (unit);
+openregister#17057 new red: Frontend Coverage;
+openregister#17143 new red: Frontend Coverage Hydra Gates;
 openregister#17223 not mergeable (CONFLICTING)
-openregister#17225 not mergeable (CONFLICTING)
-openregister#17238 new red: Newman API Test Suite;
 openregister#17278 not mergeable (CONFLICTING)
-openregister#17294 not mergeable (CONFLICTING)
-openregister#17296 not mergeable (CONFLICTING)
+openregister#17307 not mergeable (CONFLICTING)
+openregister#17325 not mergeable (CONFLICTING)
+openregister#17327 not mergeable (CONFLICTING)
+openregister#17331 not mergeable (CONFLICTING)
 portaliq#4846 not mergeable (CONFLICTING)
 portaliq#4982 new red: validate;
 portaliq#5005 not mergeable (CONFLICTING)
 portaliq#5022 new red: validate;
-portaliq#5146 not mergeable (CONFLICTING)
 portaliq#5149 new red: Hydra Gates;
-portaliq#5265 not mergeable (CONFLICTING)
