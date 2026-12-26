@@ -24,8 +24,8 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Dashboard;
 
 use OCA\OpenRegister\Kernel\Contracts\AppIdentity;
+use OCA\OpenRegister\Kernel\Contracts\Core\EntryScriptChunksInterface;
 use OCA\OpenRegister\Kernel\Contracts\Integrations\LeafClientBundlesInterface;
-use OCA\OpenRegister\Service\EntryScripts;
 use OCP\App\IAppManager;
 use Throwable;
 
@@ -48,12 +48,14 @@ final class DashboardLeafScripts {
 	/**
 	 * Constructor.
 	 *
-	 * @param LeafClientBundlesInterface $leaves     The leaf catalogue's client half.
-	 * @param IAppManager                $appManager App enablement, paths and versions.
+	 * @param LeafClientBundlesInterface $leaves       The leaf catalogue's client half.
+	 * @param IAppManager                $appManager   App enablement, paths and versions.
+	 * @param EntryScriptChunksInterface $entryScripts The chunks a webpack entry point loads.
 	 */
 	public function __construct(
 		private readonly LeafClientBundlesInterface $leaves,
 		private readonly IAppManager $appManager,
+		private readonly EntryScriptChunksInterface $entryScripts,
 	) {
 	}//end __construct()
 
@@ -127,7 +129,7 @@ final class DashboardLeafScripts {
 			return [];
 		}
 
-		$chunks = ((new EntryScripts())->chunks(appId: $appId, entry: self::LEAF_ENTRY) ?? [$appId.'-'.self::LEAF_ENTRY]);
+		$chunks = ($this->entryScripts->chunks(appId: $appId, entry: self::LEAF_ENTRY) ?? [$appId.'-'.self::LEAF_ENTRY]);
 		foreach ($chunks as $chunk) {
 			$files[] = 'js/'.$chunk.'.js';
 		}

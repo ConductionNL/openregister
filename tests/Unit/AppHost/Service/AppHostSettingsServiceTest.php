@@ -187,7 +187,7 @@ class AppHostSettingsServiceTest extends TestCase {
 
 		$container = $this->createMock(ContainerInterface::class);
 		$container->method('get')
-			->with('OCA\OpenRegister\Service\AppConfigurationImporterInterface')
+			->with('OCA\OpenRegister\Kernel\Contracts\Core\AppConfigurationImportInterface')
 			->willReturn($configurationService);
 
 		$result = $this->service(

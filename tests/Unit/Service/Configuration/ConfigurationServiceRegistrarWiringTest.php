@@ -224,7 +224,7 @@ class ConfigurationServiceRegistrarWiringTest extends TestCase {
 			'OCA\\OpenRegister\\Service\\ShippedBaseline\\ShippedConfigurationGuard' => [
 				'OCA\\OpenRegister\\Service\\ShippedBaseline\\ShippedBaselineStore',
 				'OCA\\OpenRegister\\Service\\ShippedBaseline\\ShippedAuthorizationDecision',
-				'OCA\\OpenRegister\\Db\\AuditTrailMapperInterface',
+				'OCA\\OpenRegister\\Kernel\\Contracts\\Core\\Audit\\RowStoreInterface',
 				'OCP\\IUserSession',
 				'Psr\\Log\\LoggerInterface',
 			],

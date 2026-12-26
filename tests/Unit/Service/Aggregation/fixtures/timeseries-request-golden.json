@@ -409,6 +409,6 @@
         "error": "`metricField` is required when metric is \"sum\""
     },
     "unknown metric with field": {
-        "error": "aggregation metric MUST be one of: count, sum, avg, min, max (got: median)"
+        "error": "aggregation metric MUST be one of: count, sum, avg, min, max, count_distinct (got: median)"
     }
 }
