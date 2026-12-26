@@ -251,6 +251,7 @@ Entity tests SHALL cover constructor defaults, getter/setter round-trips for all
 - **GIVEN** `LockingHandler` with a locked object
 - **WHEN** an update operation is attempted
 - **THEN** the handler SHALL throw `LockedException` and the lock metadata SHALL be preserved
+- @e2e exclude covered by tests/Unit/Service/Object/SaveObjectLockedRefusalTest.php::testAnotherUsersUpdateIsRefusedAndTheLockKept and ::testTheHolderAndAnUnlockedObjectPass (phpunit; there is no LockingHandler any more: SaveObject refuses the update before it writes, and the lock lives on ObjectEntity)
 
 ### Requirement: Test All Event Classes via DataProvider Grouping (~39 source files)
 
