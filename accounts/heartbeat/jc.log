@@ -272,3 +272,5 @@ pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present
 - 2026-12-26T07:19:16Z jc-5 run-end 29m reason:other: review queue empty and no unclaimed buildable story left in my account's sight; two coupling PRs opened stories:ConductionNL/openregister#16983,ConductionNL/openregister#17326,ConductionNL/portaliq#5089
 2026-12-26T07:24:55Z jc-1 start
 pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
+2026-12-26T07:27:46Z jc-1 end ConductionNL/openregister#16856 closed after two CHANGES reviews (goal already on main, rate limit change belongs to #16899)
+- 2026-12-26T07:27:46Z jc-1 run-end 12m reason:other: every assigned or continued story is waiting on a review or on unmerged dependencies, review queue empty stories:openregister#16856,openregister#17087
