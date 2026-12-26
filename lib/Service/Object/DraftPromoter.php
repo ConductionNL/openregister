@@ -30,15 +30,11 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Object;
 
-use OCA\OpenRegister\Db\AuditTrail\ObjectAuditEvent;
-use OCA\OpenRegister\Db\AuditTrail\RevertOptions;
 use OCA\OpenRegister\Db\DraftVersion;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Exception\DraftConflictException;
 use OCA\OpenRegister\Exception\HookStoppedException;
 use OCA\OpenRegister\Exception\NotAuthorizedException;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCP\IGroupManager;
 use Throwable;
 
@@ -131,13 +127,10 @@ class DraftPromoter {
 	 * @throws Throwable What the save refuses with (validation, hooks).
 	 */
 	private function saveMerged(DraftVersion $draft, DraftAccess $access): ObjectEntity {
-		$object = $access->object;
-		return $this->writes->objects->saveObject(
-			object: $this->drafts->merged(object: $object, draft: $draft),
-			options: new ObjectSaveOptions(
-				target: new ObjectFindTarget(register: $object->getRegister(), schema: $access->schema),
-				uuid: (string)$object->getUuid()
-			)
+		return $this->writes->saveMerged(
+			merged: $this->drafts->merged(object: $access->object, draft: $draft),
+			published: $access->object,
+			schema: $access->schema
 		);
 	}//end saveMerged()
 
@@ -150,9 +143,7 @@ class DraftPromoter {
 	 * @return void
 	 */
 	private function recordPromotion(ObjectEntity $saved, array $context): void {
-		$this->writes->auditTrails->recordObjectEvent(
-			event: new ObjectAuditEvent(object: $saved, action: self::AUDIT_ACTION, context: $context)
-		);
+		$this->writes->recordPromotion(saved: $saved, action: self::AUDIT_ACTION, context: $context);
 	}//end recordPromotion()
 
 	/**
@@ -293,12 +284,8 @@ class DraftPromoter {
 	 * @return array<string, mixed>|null
 	 */
 	private function dataAtVersion(ObjectEntity $object, string $version): ?array {
-		try {
-			$atBase = $this->writes->auditTrails->revertObjectWith(
-				identifier: clone $object,
-				options: new RevertOptions(until: $version, overwriteVersion: true)
-			);
-		} catch (Throwable) {
+		$atBase = $this->writes->objectAtVersion(object: $object, version: $version);
+		if ($atBase === null) {
 			return null;
 		}
 
