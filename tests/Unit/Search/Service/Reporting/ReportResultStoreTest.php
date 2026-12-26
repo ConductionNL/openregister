@@ -92,7 +92,7 @@ final class ReportResultStoreTest extends TestCase {
 	 * @return void
 	 */
 	public function testARunStoresOneObjectWithItsFigures(): void {
-		$this->store()->store(template: self::template(), period: new ReportPeriod('2026-01-01', '2026-12-31'), format: 'pdf', resolved: self::resolved(open: 4));
+		$this->store()->store(run: ['template' => self::template(), 'period' => new ReportPeriod('2026-01-01', '2026-12-31'), 'format' => 'pdf'], resolved: self::resolved(open: 4));
 
 		$this->assertCount(1, $this->saved);
 		[$object, $options] = $this->saved[0];
@@ -114,8 +114,8 @@ final class ReportResultStoreTest extends TestCase {
 	public function testALaterRunDoesNotChangeAStoredResult(): void {
 		$store = $this->store();
 		$period = new ReportPeriod('2026-01-01', '2026-12-31');
-		$store->store(template: self::template(), period: $period, format: 'csv', resolved: self::resolved(open: 4));
-		$store->store(template: self::template(), period: $period, format: 'csv', resolved: self::resolved(open: 7));
+		$store->store(run: ['template' => self::template(), 'period' => $period, 'format' => 'csv'], resolved: self::resolved(open: 4));
+		$store->store(run: ['template' => self::template(), 'period' => $period, 'format' => 'csv'], resolved: self::resolved(open: 7));
 
 		$this->assertCount(2, $this->saved);
 		$this->assertSame(4, $this->saved[0][0]['figures'][0]['groups'][0]['value']);
@@ -131,7 +131,7 @@ final class ReportResultStoreTest extends TestCase {
 	public function testWithoutAResultBlockNothingIsStored(): void {
 		$template = self::template();
 		unset($template['result']);
-		$this->store()->store(template: $template, period: new ReportPeriod('2026-01-01', '2026-12-31'), format: 'pdf', resolved: self::resolved(open: 4));
+		$this->store()->store(run: ['template' => $template, 'period' => new ReportPeriod('2026-01-01', '2026-12-31'), 'format' => 'pdf'], resolved: self::resolved(open: 4));
 
 		$this->assertSame([], $this->saved);
 	}//end testWithoutAResultBlockNothingIsStored()

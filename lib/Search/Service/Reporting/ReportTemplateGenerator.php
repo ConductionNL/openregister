@@ -71,14 +71,12 @@ class ReportTemplateGenerator {
 	/**
 	 * Constructor.
 	 *
-	 * @param ReportSectionQuery     $sectionQuery  Counts each section with the caller's rights.
-	 * @param ReportRenderService    $renderService Writes the report in the chosen format.
-	 * @param ReportResultStore|null $results       Keeps a run's figures when the template names a `result` schema.
+	 * @param ReportSectionQuery $sectionQuery Counts each section with the caller's rights.
+	 * @param ReportOutput       $output       Writes the report and keeps its result when the template asks.
 	 */
 	public function __construct(
 		private readonly ReportSectionQuery $sectionQuery,
-		private readonly ReportRenderService $renderService,
-		private readonly ?ReportResultStore $results = null,
+		private readonly ReportOutput $output,
 	) {
 	}//end __construct()
 
@@ -98,25 +96,35 @@ class ReportTemplateGenerator {
 	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-configurable-report-templates
 	 */
 	public function generate(array $template, ReportPeriod $period, string $format): array {
-		$sections = $this->sections(template: $template);
-		$this->results?->target(template: $template);
+		$this->output->check(template: $template);
+		$resolved = $this->resolvedSections(template: $template, period: $period);
+		$content = new ReportContent(
+			dashboard: $this->reportPayload(template: $template, period: $period, widgets: array_column($resolved, 'widget')),
+			resolvedWidgets: $resolved
+		);
+
+		return $this->output->write(content: $content, run: ['template' => $template, 'period' => $period, 'format' => $format]);
+	}//end generate()
+
+	/**
+	 * Every section resolved over the period, each compared section followed by its previous year.
+	 *
+	 * @param array<string, mixed> $template The template.
+	 * @param ReportPeriod         $period   The period.
+	 *
+	 * @return array<int, array{widget: array<string, mixed>, data: array<string, mixed>}>
+	 */
+	private function resolvedSections(array $template, ReportPeriod $period): array {
 		$resolved = [];
-		foreach ($sections as $section) {
+		foreach ($this->sections(template: $template) as $section) {
 			$resolved[] = $this->resolvedSection(template: $template, section: $section, period: $period);
 			if (($section['compareWithPreviousYear'] ?? false) === true) {
 				$resolved[] = $this->resolvedSection(template: $template, section: $section, period: $period->previousYear());
 			}
 		}
 
-		$this->results?->store(template: $template, period: $period, format: $format, resolved: $resolved);
-
-		$content = new ReportContent(
-			dashboard: $this->reportPayload(template: $template, period: $period, widgets: array_column($resolved, 'widget')),
-			resolvedWidgets: $resolved
-		);
-
-		return $this->renderService->renderContent(content: $content, format: $format);
-	}//end generate()
+		return $resolved;
+	}//end resolvedSections()
 
 	/**
 	 * The template's sections, each checked before anything is read.

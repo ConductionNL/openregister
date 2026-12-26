@@ -44,6 +44,7 @@ use OCA\OpenRegister\Search\Service\Reporting\ReportTemplateGenerator;
 use OCA\OpenRegister\Search\Service\Reporting\ReportWriters;
 use OCA\OpenRegister\Search\Service\Reporting\SpreadsheetReportWriter;
 use OCA\OpenRegister\Service\Aggregation\AggregationRunnerInterface;
+use OCA\OpenRegister\Search\Service\Reporting\ReportOutput;
 use OCA\OpenRegister\Search\Service\Reporting\ReportResultStore;
 use OCA\OpenRegister\Service\ObjectService;
 use OCA\OpenRegister\Db\ObjectEntity;
@@ -143,7 +144,7 @@ class ReportTemplateGeneratorTest extends TestCase {
 			$this->createMock(LoggerInterface::class)
 		);
 
-		return new ReportTemplateGenerator(new ReportSectionQuery(new AggregationControllerServices($runner, $validator)), $render, $results);
+		return new ReportTemplateGenerator(new ReportSectionQuery(new AggregationControllerServices($runner, $validator)), new ReportOutput($render, $results));
 	}//end generator()
 
 	private function generatedWidgets(array $template, string $from = '2026-01-01', string $to = '2026-12-31'): array {
@@ -229,7 +230,7 @@ class ReportTemplateGeneratorTest extends TestCase {
 		$runner->method('runAdhocByRef')->willThrowException(new NotAuthorizedException('no read'));
 		$generator = new ReportTemplateGenerator(
 			new ReportSectionQuery(new AggregationControllerServices($runner, $this->createMock(TimeseriesRequestValidator::class))),
-			$this->createMock(ReportRenderService::class)
+			new ReportOutput($this->createMock(ReportRenderService::class))
 		);
 
 		$this->expectException(NotAuthorizedException::class);

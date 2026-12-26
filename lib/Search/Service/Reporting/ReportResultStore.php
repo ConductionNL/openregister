@@ -60,17 +60,34 @@ final class ReportResultStore {
 	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-configurable-report-templates
 	 */
 	public function target(array $template): ?array {
-		if (array_key_exists('result', $template) === false || $template['result'] === null) {
+		if (isset($template['result']) === false) {
 			return null;
 		}
 
-		$result = $template['result'];
-		$register = self::registerOf(template: $template);
-		if (is_array($result) === false || is_string($result['schema'] ?? null) === false || trim($result['schema']) === '' || trim($register) === '') {
+		return self::checkedTarget(result: $template['result'], register: self::registerOf(template: $template));
+	}//end target()
+
+	/**
+	 * The result's register and schema, refused when either is missing.
+	 *
+	 * @param mixed  $result   The template's `result` block.
+	 * @param string $register The register it stores in.
+	 *
+	 * @return array{register: string, schema: string}
+	 *
+	 * @throws InvalidArgumentException When the block names no schema, or there is no register.
+	 */
+	private static function checkedTarget(mixed $result, string $register): array {
+		$schema = '';
+		if (is_array($result) === true && is_string($result['schema'] ?? null) === true) {
+			$schema = trim($result['schema']);
+		}
+
+		if ($schema === '' || trim($register) === '') {
 			throw new InvalidArgumentException('A report template\'s `result` MUST name a `schema` (and a `register` when the data source has none).');
 		}
 
-		return ['register' => $register, 'schema' => $result['schema']];
+		return ['register' => $register, 'schema' => $schema];
 	}//end target()
 
 	/**
@@ -97,23 +114,21 @@ final class ReportResultStore {
 	/**
 	 * Store one run's figures when the template asks for it.
 	 *
-	 * @param array<string, mixed>             $template The template.
-	 * @param ReportPeriod                     $period   The period of the run.
-	 * @param string                           $format   The format the run is written in.
-	 * @param array<int, array<string, mixed>> $resolved The resolved sections (`widget`, `data`).
+	 * @param array{template: array<string, mixed>, period: ReportPeriod, format: string} $run      The template, period and format of the run.
+	 * @param array<int, array<string, mixed>>                                            $resolved The resolved sections (`widget`, `data`).
 	 *
 	 * @return void
 	 *
 	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-configurable-report-templates
 	 */
-	public function store(array $template, ReportPeriod $period, string $format, array $resolved): void {
-		$target = $this->target(template: $template);
+	public function store(array $run, array $resolved): void {
+		$target = $this->target(template: $run['template']);
 		if ($target === null) {
 			return;
 		}
 
 		$this->objects->saveObject(
-			object: self::resultObject(template: $template, period: $period, format: $format, resolved: $resolved),
+			object: self::resultObject(run: $run, resolved: $resolved),
 			options: new ObjectSaveOptions(target: new ObjectFindTarget(register: $target['register'], schema: $target['schema']))
 		);
 	}//end store()
@@ -121,37 +136,54 @@ final class ReportResultStore {
 	/**
 	 * The stored object: template, period, parameters, format, figures and moment.
 	 *
-	 * @param array<string, mixed>             $template The template.
-	 * @param ReportPeriod                     $period   The period.
-	 * @param string                           $format   The format.
-	 * @param array<int, array<string, mixed>> $resolved The resolved sections.
+	 * @param array{template: array<string, mixed>, period: ReportPeriod, format: string} $run      The run.
+	 * @param array<int, array<string, mixed>>                                            $resolved The resolved sections.
 	 *
 	 * @return array<string, mixed>
 	 */
-	private static function resultObject(array $template, ReportPeriod $period, string $format, array $resolved): array {
-		$figures = [];
-		foreach ($resolved as $section) {
-			$widget = ($section['widget'] ?? []);
-			$figures[] = [
-				'title' => (string)($widget['title'] ?? ''),
-				'type' => (string)($widget['type'] ?? ''),
-				'period' => (string)($widget['subtitle'] ?? ''),
-				'groups' => ($section['data']['groups'] ?? []),
-			];
-		}
-
-		$parameters = ($template['parameters'] ?? []);
-		if (is_array($parameters) === false) {
-			$parameters = [];
-		}
-
+	private static function resultObject(array $run, array $resolved): array {
+		$template = $run['template'];
+		$period = $run['period'];
 		return [
 			'template' => ['id' => (string)($template['id'] ?? $template['uuid'] ?? ''), 'name' => (string)($template['name'] ?? '')],
 			'period' => ['from' => $period->from, 'to' => $period->to, 'label' => $period->label()],
-			'parameters' => $parameters,
-			'format' => $format,
-			'figures' => $figures,
+			'parameters' => self::parametersOf(template: $template),
+			'format' => $run['format'],
+			'figures' => array_map(static fn (array $section): array => self::figuresOf(section: $section), array_values($resolved)),
 			'generated' => (new DateTimeImmutable('now'))->format(DATE_ATOM),
 		];
 	}//end resultObject()
+
+	/**
+	 * One section's figures as stored: title, type, period and a copy of its groups.
+	 *
+	 * @param array<string, mixed> $section The resolved section (`widget`, `data`).
+	 *
+	 * @return array<string, mixed>
+	 */
+	private static function figuresOf(array $section): array {
+		$widget = ($section['widget'] ?? []);
+		return [
+			'title' => (string)($widget['title'] ?? ''),
+			'type' => (string)($widget['type'] ?? ''),
+			'period' => (string)($widget['subtitle'] ?? ''),
+			'groups' => ($section['data']['groups'] ?? []),
+		];
+	}//end figuresOf()
+
+	/**
+	 * The parameters the run was bound with, empty when none.
+	 *
+	 * @param array<string, mixed> $template The template.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private static function parametersOf(array $template): array {
+		$parameters = ($template['parameters'] ?? []);
+		if (is_array($parameters) === false) {
+			return [];
+		}
+
+		return $parameters;
+	}//end parametersOf()
 }//end class
