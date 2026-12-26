@@ -24,6 +24,7 @@ use OCA\OpenRegister\Search\Service\Reporting\ReportContent;
 use OCA\OpenRegister\Search\Service\Reporting\ReportPivotTable;
 use OCA\OpenRegister\Search\Service\Reporting\SpreadsheetReportWriter;
 use PhpOffice\PhpSpreadsheet\IOFactory;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -116,9 +117,8 @@ final class ReportPivotTableTest extends TestCase {
 	/**
 	 * @param string $format The writer's format.
 	 * @param string $reader The PhpSpreadsheet reader for it.
-	 *
-	 * @dataProvider spreadsheets
 	 */
+	#[DataProvider('spreadsheets')]
 	public function testASpreadsheetRendersTheCrossTable(string $format, string $reader): void {
 		$bytes = (new SpreadsheetReportWriter())->write(new ReportContent(['titel' => 'Cases', 'widgets' => []], self::widgets()), $format);
 		$path = tempnam(sys_get_temp_dir(), 'or-pivot-') . '.' . $format;
