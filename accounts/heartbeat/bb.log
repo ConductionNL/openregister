@@ -230,3 +230,4 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 - 2026-12-26T08:16:03Z bb-5 run-end 25m reason:other: remaining assigned stories already have PRs in review or need a live stack stories:ConductionNL/portaliq#5091
 2026-12-26T08:17:56Z bb-6 start
 pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
+- 2026-12-26T08:19:47Z bb-6 run-end 14m reason:other: review queue empty, my account's assigned stories all have PRs in review or are already built, claim on dossiq#10356 released stories:ConductionNL/dossiq#10356
