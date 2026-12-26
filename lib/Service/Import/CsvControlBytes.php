@@ -131,12 +131,12 @@ final class CsvControlBytes {
 	 * @spec openspec/specs/data-import-export/spec.md
 	 */
 	private static function hasControlBytes(string $filePath): bool {
-		$source = self::openReadable($filePath);
+		$source = self::openReadable(filePath: $filePath);
 		if ($source === false) {
 			return false;
 		}
 
-		$found = self::scanForControlBytes($source);
+		$found = self::scanForControlBytes(source: $source);
 		fclose($source);
 		return $found;
 	}//end hasControlBytes()

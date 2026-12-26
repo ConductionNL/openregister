@@ -116,28 +116,16 @@ class OasReferenceRepair {
 			$this->repairContent(body: $operation['requestBody'], context: $context . '.requestBody');
 		}
 
-		if (is_array($operation['responses'] ?? null) === true) {
-			$this->repairResponses(responses: $operation['responses'], context: $context);
+		if (is_array($operation['responses'] ?? null) === false) {
+			return;
 		}
-	}//end repairOperation()
 
-	/**
-	 * Repair the schema of every response of one operation in place.
-	 *
-	 * @param array<int|string, mixed> $responses The operation's responses, by status code.
-	 * @param string                   $context   The operation's path, for the report
-	 *
-	 * @return void
-	 *
-	 * @spec openspec/specs/oas-validation/spec.md#scenario-pagination-structure-follows-api-42
-	 */
-	private function repairResponses(array &$responses, string $context): void {
-		foreach (array_keys($responses) as $statusCode) {
-			if (is_array($responses[$statusCode]) === true) {
-				$this->repairContent(body: $responses[$statusCode], context: $context . '.responses.' . $statusCode);
+		foreach (array_keys($operation['responses']) as $statusCode) {
+			if (is_array($operation['responses'][$statusCode]) === true) {
+				$this->repairContent(body: $operation['responses'][$statusCode], context: $context . '.responses.' . $statusCode);
 			}
 		}
-	}//end repairResponses()
+	}//end repairOperation()
 
 	/**
 	 * Repair the schema of every media type of a request body or response, in place.
