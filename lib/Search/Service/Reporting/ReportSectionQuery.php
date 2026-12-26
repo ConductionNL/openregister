@@ -29,6 +29,7 @@ namespace OCA\OpenRegister\Search\Service\Reporting;
 use OCA\OpenRegister\Search\Controller\Support\AggregationControllerServices;
 use OCA\OpenRegister\Search\Service\Aggregation\AggregationLayout;
 use OCA\OpenRegister\Search\Service\Aggregation\AggregationQuery;
+use InvalidArgumentException;
 
 /**
  * Runs one template section with the caller's rights and shapes its groups.
