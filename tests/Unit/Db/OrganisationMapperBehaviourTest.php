@@ -644,6 +644,16 @@ class OrganisationMapperBehaviourTest extends TestCase {
 		$this->assertSame('a', $this->mapper([[self::org('a', null, 'a')]])->resolveMergeTarget('a'));
 	}
 
+	/**
+	 * A merged_into naming an organisation that does not exist resolves to the last verified uuid.
+	 *
+	 * @spec openspec/changes/consolidate-organisation-on-or/specs/consolidated-organisation/spec.md#scenario-an-unresolvable-link-keeps-the-last-verified-uuid
+	 */
+	public function testADanglingMergeLinkKeepsTheLastVerifiedUuid(): void {
+		$this->assertSame('a', $this->mapper([[self::org('a', null, 'ghost')], []])->resolveMergeTarget('a'));
+		$this->assertSame('b', $this->mapper([[self::org('a', null, 'b')], [self::org('b', null, 'ghost')], []])->resolveMergeTarget('a'));
+	}
+
 	public function testMergeTargetStopsAtACycleAndWarns(): void {
 		$this->logger = $this->createMock(LoggerInterface::class);
 		$this->logger->expects($this->once())->method('warning')->with('Organisation merge chain contains a cycle; stopping resolution');
