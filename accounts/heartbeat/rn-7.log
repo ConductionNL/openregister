@@ -145,3 +145,5 @@
 2026-12-21T17:51:39Z rn-7 end app-openregister green:no(reds carried by #16606 + or-phpmd lanes, main CI queued) scenarios:+1 (on #16609) perf:0 sig:12 units (#16600)
 - 2026-12-21T17:51:39Z rn-7 run-end 37m reason:other: third push to #16600 this run (push cap per PR) with ~8 min left, too short for another verified batch; priority-1 lanes all wait on merges/Ruben, coordinator left to the coordinating account lanes:app-openregister
 2026-12-26T12:15:50Z rn-7 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
+2026-12-26T12:49:05Z rn-7 end ConductionNL/portaliq#5293 render check done, heading size fixed, ready PR #5349; reviewed portaliq#5046 (FIXED, conflict) and hermiq#2469 (CHANGES, split)
+- 2026-12-26T12:49:05Z rn-7 run-end 36m reason:other: under 10 minutes left after story and two reviews; queue holds nothing else reviewable stories:ConductionNL/portaliq#5293,ConductionNL/portaliq#5046,ConductionNL/hermiq#2469
