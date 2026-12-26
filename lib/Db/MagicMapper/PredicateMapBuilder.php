@@ -28,7 +28,7 @@ namespace OCA\OpenRegister\Db\MagicMapper;
 
 use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\Schema;
-use OCA\OpenRegister\Service\JsonLd\JsonLdContextService;
+use OCA\OpenRegister\Service\JsonLd\JsonLdContextServiceInterface;
 use OCA\OpenRegister\Service\PropertyAccessRequest;
 use OCA\OpenRegister\Service\PropertyRbacHandlerInterface;
 use OCA\OpenRegister\Service\SchemaProperty;
@@ -75,11 +75,11 @@ class PredicateMapBuilder {
 	/**
 	 * Constructor.
 	 *
-	 * @param JsonLdContextService         $contexts The JSON-LD context service (the single source of the IRIs).
+	 * @param JsonLdContextServiceInterface $contexts The JSON-LD context service (the single source of the IRIs).
 	 * @param PropertyRbacHandlerInterface $access   Property-level read rights of the current user.
 	 */
 	public function __construct(
-		private readonly JsonLdContextService $contexts,
+		private readonly JsonLdContextServiceInterface $contexts,
 		private readonly PropertyRbacHandlerInterface $access,
 	) {
 	}//end __construct()
@@ -162,7 +162,7 @@ class PredicateMapBuilder {
 	private function metadataPredicates(): array {
 		$columns = [];
 		foreach (self::METADATA as $term => $column) {
-			$columns[JsonLdContextService::OR_NAMESPACE . $term] = $column;
+			$columns[JsonLdContextServiceInterface::OR_NAMESPACE . $term] = $column;
 		}
 
 		return $columns;
