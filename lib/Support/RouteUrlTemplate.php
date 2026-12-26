@@ -111,6 +111,38 @@ final class RouteUrlTemplate {
 	}//end link()
 
 	/**
+	 * The absolute URL of a route without parameters, as IURLGenerator::linkToRouteAbsolute() gives it.
+	 *
+	 * With a cache shared between processes the URL is kept there under the same key a template
+	 * gets, so a process that starts with an empty local cache does not load the route table for it.
+	 *
+	 * @param IURLGenerator $urls      The URL generator.
+	 * @param string        $route     The route name.
+	 * @param ICache|null   $templates A cache shared between processes to keep the URL in, or null.
+	 * @param string        $scope     What else the URL depends on, such as the app version.
+	 *
+	 * @return string The absolute URL.
+	 *
+	 * @spec openspec/specs/upgrade-performance/spec.md#requirement-a-save-builds-the-objects-uri-without-loading-the-route-table
+	 */
+	public static function absolute(IURLGenerator $urls, string $route, ?ICache $templates=null, string $scope=''): string {
+		$key = self::templateKey(urls: $urls, route: 'absolute:'.$route, params: [], templates: $templates, scope: $scope);
+		if ($key !== null) {
+			$cached = $templates?->get($key);
+			if (is_string($cached) === true && $cached !== '') {
+				return $cached;
+			}
+		}
+
+		$url = $urls->linkToRouteAbsolute($route);
+		if ($key !== null && $url !== '') {
+			$templates?->set($key, $url, self::TEMPLATE_TTL);
+		}
+
+		return $url;
+	}//end absolute()
+
+	/**
 	 * The shared-cache key of a route's template, or null without a cache.
 	 *
 	 * @param IURLGenerator                  $urls      The URL generator, for the base URL.
