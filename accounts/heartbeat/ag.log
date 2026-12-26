@@ -176,3 +176,4 @@ pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=absent so
 2026-12-26T04:41:43Z ag-8 end ConductionNL/portaliq#5224 PR #5278 heads the overview's Open tickets first column Ticket (with register schema fix found by a live render); PtHome and PtTickets rendered signed in
 - 2026-12-26T04:41:43Z ag-8 run-end 31m reason:other: review queue holds only conflicts too large for the time left stories:ConductionNL/portaliq#5224
 - 2026-12-26T04:53:12Z ag-7 end ConductionNL/openregister#17232 PR #17316 ratchet fix c748cf71 (sweepAll split), body Closes->Refs for keyword check
+- 2026-12-26T06:31:48Z ag-5 note: openregister#17271 merged; follow-up on #17263 (80f251e0 not in main)
