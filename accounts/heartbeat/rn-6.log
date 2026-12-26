@@ -103,3 +103,5 @@
 2026-12-26T10:36:03Z rn-6 end ConductionNL/portaliq#5242 stack built and signed in; blocks stay at Laden, recipe posted on .github#1239
 - 2026-12-26T10:36:03Z rn-6 run-end 30m reason:other: render stories need a working signed-in render, blocks did not load; recipe documented stories:ConductionNL/portaliq#5242,ConductionNL/portaliq#5114,ConductionNL/portaliq#5112
 - 2026-12-26T10:37:38Z rn-6 note: serve.sh needs PHP_CLI_SERVER_WORKERS (see .github#1239)
+2026-12-26T13:08:43Z rn-6 start
+pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
