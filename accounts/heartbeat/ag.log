@@ -138,3 +138,8 @@ pat-check ag-1 as=algorithm-conduction expected=none pat=absent verdict=MISMATCH
 2026-12-26T03:28:41Z ag-2 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=absent source=default type=? graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-PAT
 2026-12-26T03:31:15Z ag-2 end none no new PR: nextcloud-vue#3685 (PR #3686 approved), stackiq#3087, portaliq#5224, openregister#17267 were already done or blocked; versioniq#1208 needs gate 122 output, not available here
 - 2026-12-26T03:31:15Z ag-2 run-end 8m reason:other: no buildable unclaimed story; every candidate was already built, blocked on unmerged PRs or needed the live instance stories:none
+2026-12-26T03:38:51Z ag-8 end ConductionNL/versioniq#1235 review CHANGES: psalm 7 bump reports ~284 errors where psalm 6 on main reports none
+2026-12-26T03:38:51Z ag-8 end ConductionNL/buildiq#2621 PR #2640 clears the promotion's phpcs and phpmd findings (head 60e20777)
+2026-12-26T03:38:51Z ag-8 end ConductionNL/buildiq#2633 last two bootstrap floor units in PR #2640
+2026-12-26T03:38:51Z ag-8 end ConductionNL/versioniq#1219 closed: promotion #1215 merged (d1e68ff6)
+- 2026-12-26T03:38:51Z ag-8 run-end 35m reason:other: review queue empty, remaining stories claimed by live workers or waiting on review/merge, too little time for a new story stories:ConductionNL/versioniq#1235,ConductionNL/buildiq#2621,ConductionNL/buildiq#2633,ConductionNL/versioniq#1219
