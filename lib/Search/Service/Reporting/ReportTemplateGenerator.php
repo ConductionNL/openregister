@@ -100,8 +100,7 @@ class ReportTemplateGenerator {
 		$byPosition = [];
 		$keys       = [];
 		$sets       = [];
-		$within     = new ReportSectionWithin();
-		foreach ($within->computingOrder(sections: $sections) as $position) {
+		foreach (($within = new ReportSectionWithin())->computingOrder(sections: $sections) as $position) {
 			$section = $sections[$position];
 			$current = $this->resolvedSection(template: $template, section: $section, period: $period, sets: $sets);
 			if (is_string($section['within'] ?? null) === true) {
