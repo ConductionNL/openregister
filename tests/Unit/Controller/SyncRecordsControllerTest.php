@@ -36,9 +36,12 @@ use OCA\OpenRegister\Db\SyncRecordMapperInterface;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use OCA\OpenRegister\Service\MappingService;
 use OCA\OpenRegister\Service\Object\PermissionHandlerInterface;
+use OCA\OpenRegister\Service\Sync\ConflictResolution;
 use OCA\OpenRegister\Service\Sync\HarvestImportServices;
 use OCA\OpenRegister\Service\Sync\HarvestPipelineService;
 use OCA\OpenRegister\Service\Sync\SyncConflictResolver;
+use OCA\OpenRegister\Service\Sync\SyncLocalObjects;
+use OCA\OpenRegister\Service\Sync\SyncMappedItem;
 use OCA\OpenRegister\Service\Sync\SyncObjectRights;
 use OCA\OpenRegister\Service\Sync\SyncRecordResolver;
 use OCA\OpenRegister\Service\Sync\SyncRecordStatus;
@@ -141,6 +144,15 @@ class SyncRecordsControllerTest extends TestCase {
 			}
 		);
 
+		$import = new HarvestImportServices(
+			mappingMapper: $this->mappings,
+			mappingService: $this->createMock(MappingService::class),
+			objectService: $this->objects,
+			conflictResolver: new SyncConflictResolver()
+		);
+		$locals = new SyncLocalObjects(import: $import, rights: new SyncObjectRights(permissions: $this->permissions, schemas: $schemas));
+		$mapped = new SyncMappedItem(import: $import, pipeline: $this->pipeline);
+
 		$this->controller = new SyncRecordsController(
 			request: $this->request,
 			services: new \OCA\OpenRegister\Controller\Support\SyncRecordsControllerServices(
@@ -148,14 +160,9 @@ class SyncRecordsControllerTest extends TestCase {
 				records: $this->records,
 				resolver: new SyncRecordResolver(
 					records: $this->records,
-					import: new HarvestImportServices(
-						mappingMapper: $this->mappings,
-						mappingService: $this->createMock(MappingService::class),
-						objectService: $this->objects,
-						conflictResolver: new SyncConflictResolver()
-					),
-					pipeline: $this->pipeline,
-					rights: new SyncObjectRights(permissions: $this->permissions, schemas: $schemas)
+					locals: $locals,
+					mapped: $mapped,
+					resolution: new ConflictResolution(locals: $locals, mapped: $mapped)
 				),
 				session: new \OCA\OpenRegister\Controller\Support\SyncRecordsCaller(userSession: $userSession, groupManager: $groups, logger: new NullLogger())
 			)

@@ -126,6 +126,22 @@ class FlowNodeCatalogueParityNodesTest extends TestCase {
 		}
 	}
 
+	/**
+	 * The map node resolves from the one shared catalogue, whichever app owns the flow asking.
+	 *
+	 * @spec openspec/specs/flow-mapping/spec.md#scenario-mapping-is-available-to-every-apps-flows
+	 *
+	 * @return void
+	 */
+	public function testTheMapNodeResolvesFromTheSharedCatalogueForEveryApp(): void {
+		$registry = $this->registry();
+
+		// The catalogue is not keyed by the owning app: one lookup by type serves a flow of any app.
+		$this->assertInstanceOf(MapNode::class, $registry->get('openregister.map'));
+		$this->assertSame($registry->get('openregister.map'), $registry->get('openregister.map'));
+		$this->assertArrayHasKey('openregister.map', $registry->all());
+	}//end testTheMapNodeResolvesFromTheSharedCatalogueForEveryApp()
+
 	public function testTheAuditTrailNodeIsOfferedInBothScopesWithItsConfigKeys(): void {
 		foreach ([IManager::SCOPE_ADMIN, IManager::SCOPE_USER] as $scope) {
 			$palette = $this->palette(scope: $scope);

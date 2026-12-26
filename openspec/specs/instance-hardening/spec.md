@@ -91,6 +91,7 @@ accordingly.
 - @e2e exclude a notification arriving in an outside inbox; asserted by PartyNotificationServiceTest::testAnUnverifiedAddressLearnsOnlyThatThereIsSomethingToRead
 
 #### Scenario: a tracking pixel does not fire
+@e2e exclude covered by tests/Unit/Files/Service/InboundMessage/InboundMessageViewTest.php::testATrackingPixelDoesNotFireOnOpening and ::testAllowingRecordsTheChoiceForThisMessage (phpunit)
 
 - **GIVEN** an inbound message holding a remote image
 - **WHEN** a handler opens it
