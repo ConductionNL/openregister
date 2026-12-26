@@ -74,7 +74,13 @@ final class ReportTemplateAudienceTest extends TestCase {
 		$this->audience([])->assertAllowed(template: ['audience' => ['groups' => ['controllers']]]);
 	}
 
-	public function testMalformedAudienceListsAreIgnored(): void {
-		$this->assertTrue($this->audience([])->allows(template: ['audience' => ['groups' => 'controllers', 'disabledFor' => [['x']]]]));
+	public function testAMalformedAudienceRefusesInsteadOfOpeningTheTemplate(): void {
+		$this->assertFalse($this->audience(['controllers'])->allows(template: ['audience' => ['groups' => 'controllers']]));
+		$this->assertFalse($this->audience([])->allows(template: ['audience' => ['disabledFor' => [['x']]]]));
+		$this->assertFalse($this->audience([])->allows(template: ['audience' => 'controllers']));
+	}
+
+	public function testAnEmptyAudienceListStillMeansNoRestriction(): void {
+		$this->assertTrue($this->audience([])->allows(template: ['audience' => ['groups' => [], 'disabledFor' => null]]));
 	}
 }

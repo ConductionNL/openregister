@@ -63,8 +63,13 @@ class ReportTemplateAudience {
 	 */
 	public function allows(array $template): bool {
 		$audience = ($template['audience'] ?? null);
-		if (is_array($audience) === false) {
+		if ($audience === null || $audience === [] || $audience === '') {
 			return true;
+		}
+
+		// An audience that is not a readable list is refused: it cannot be told who it names, and a typo must not open a sensitive report.
+		if (is_array($audience) === false || self::isReadable(audience: $audience) === false) {
+			return false;
 		}
 
 		$disabled = self::names(audience: $audience, key: 'disabledFor');
@@ -101,6 +106,27 @@ class ReportTemplateAudience {
 			throw new NotAuthorizedException(message: 'You may not render this report template.');
 		}
 	}//end assertAllowed()
+
+	/**
+	 * Whether `groups` and `disabledFor`, where given, are lists of text.
+	 *
+	 * @param array<string, mixed> $audience The audience.
+	 *
+	 * @return bool
+	 */
+	private static function isReadable(array $audience): bool {
+		foreach (['groups', 'disabledFor'] as $key) {
+			if (array_key_exists($key, $audience) === false || $audience[$key] === null) {
+				continue;
+			}
+
+			if (is_array($audience[$key]) === false || count(array_filter($audience[$key], 'is_string')) !== count($audience[$key])) {
+				return false;
+			}
+		}
+
+		return true;
+	}//end isReadable()
 
 	/**
 	 * The non-empty names listed under a key of the audience.
