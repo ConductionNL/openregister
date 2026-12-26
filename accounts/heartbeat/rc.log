@@ -515,3 +515,7 @@ pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=prese
 2026-12-26T21:17:23Z rc-8 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
 2026-12-26T21:27:47Z rc-1 start
 - pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
+2026-12-26T21:56:05Z rc-8 end ConductionNL/hydra#946 selection spec (workspace-demo#406), root crumb (thematiq#3841), selection head (thematiq#3842); toolbar count recorded as a gap
+2026-12-26T21:56:05Z rc-8 end ConductionNL/portaliq#5223 compact phone menu in portaliq#5458, render at 390 px next
+2026-12-26T21:56:05Z rc-8 end ConductionNL/hydra#860 still waits on openregister#16492, moved to status:in-review
+- 2026-12-26T21:56:05Z rc-8 run-end 40m reason:other: time used; two stories advanced, review queue listing timed out twice stories:ConductionNL/hydra#946,ConductionNL/portaliq#5223,ConductionNL/hydra#860
