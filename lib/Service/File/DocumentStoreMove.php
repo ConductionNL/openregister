@@ -863,7 +863,7 @@ class DocumentStoreMove {
 	 * Count what a dry run would move and name what would stop it.
 	 *
 	 * @param Folder                                                          $folder A source folder.
-	 * @param array{target: DocumentMoveTarget, outcome: DocumentMoveOutcome} $dryRun Whether the target keeps earlier versions and the run's switches; the counts and refusals.
+	 * @param array{target: DocumentMoveTarget, outcome: DocumentMoveOutcome} $dryRun The target and run switches; the counts and refusals.
 	 *
 	 * @return void
 	 */
@@ -886,7 +886,7 @@ class DocumentStoreMove {
 	 * Count one file, its earlier versions and shares in a dry run, and name what would stop it.
 	 *
 	 * @param File                                                            $file   The file.
-	 * @param array{target: DocumentMoveTarget, outcome: DocumentMoveOutcome} $dryRun Whether the target keeps earlier versions and the run's switches; the counts and refusals.
+	 * @param array{target: DocumentMoveTarget, outcome: DocumentMoveOutcome} $dryRun The target and run switches; the counts and refusals.
 	 *
 	 * @return void
 	 */
