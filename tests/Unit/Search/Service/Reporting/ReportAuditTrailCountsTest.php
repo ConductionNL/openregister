@@ -29,6 +29,7 @@ use OCA\OpenRegister\Exception\NotAuthorizedException;
 use OCA\OpenRegister\Kernel\Contracts\ReadableAuditTrailInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\SchemaLookupInterface;
 use OCA\OpenRegister\Search\Service\Reporting\ReportAuditTrailCounts;
+use OCA\OpenRegister\Search\Service\Reporting\ReportAuditTrailScope;
 use OCA\OpenRegister\Search\Service\Reporting\ReportPeriod;
 use OCA\OpenRegister\Search\Service\Reporting\ReportSectionSource;
 use OCP\IUser;
@@ -99,7 +100,7 @@ class ReportAuditTrailCountsTest extends TestCase {
 		$session = $this->createMock(IUserSession::class);
 		$session->method('getUser')->willReturn($identity);
 
-		return new ReportAuditTrailCounts($this->trail, $lookup, $session);
+		return new ReportAuditTrailCounts($this->trail, new ReportAuditTrailScope($lookup), $session);
 	}
 
 	private static function source(array $dataSource = ['register' => 'zaken', 'schema' => 'meldingen']): ReportSectionSource {
@@ -189,7 +190,7 @@ class ReportAuditTrailCountsTest extends TestCase {
 		$lookup->method('resolveRegister')->willThrowException(new \Exception('Register "zaken" not found.'));
 		$session = $this->createMock(IUserSession::class);
 		$session->method('getUser')->willReturn($this->createMock(IUser::class));
-		$counts = new ReportAuditTrailCounts(new FakeReadableAuditTrail([], []), $lookup, $session);
+		$counts = new ReportAuditTrailCounts(new FakeReadableAuditTrail([], []), new ReportAuditTrailScope($lookup), $session);
 
 		$this->expectException(RuntimeException::class);
 		$this->expectExceptionMessage('Register "zaken" not found.');
@@ -200,7 +201,7 @@ class ReportAuditTrailCountsTest extends TestCase {
 		$session = $this->createMock(IUserSession::class);
 		$session->method('getUser')->willReturn(null);
 		$trail = new FakeReadableAuditTrail(self::ENTRIES, []);
-		$counts = new ReportAuditTrailCounts($trail, $this->createMock(SchemaLookupInterface::class), $session);
+		$counts = new ReportAuditTrailCounts($trail, new ReportAuditTrailScope($this->createMock(SchemaLookupInterface::class)), $session);
 
 		try {
 			$counts->data(self::source([]), ['type' => 'total'], self::quarter());
@@ -215,7 +216,7 @@ class ReportAuditTrailCountsTest extends TestCase {
 		$trail->method('eachReadable')->willThrowException(new \LengthException('narrow the period'));
 		$session = $this->createMock(IUserSession::class);
 		$session->method('getUser')->willReturn($this->createMock(IUser::class));
-		$counts = new ReportAuditTrailCounts($trail, $this->createMock(SchemaLookupInterface::class), $session);
+		$counts = new ReportAuditTrailCounts($trail, new ReportAuditTrailScope($this->createMock(SchemaLookupInterface::class)), $session);
 
 		$this->expectException(InvalidArgumentException::class);
 		$this->expectExceptionMessage('narrow the period');

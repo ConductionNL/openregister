@@ -40,12 +40,10 @@ class ReportSectionQuery {
 	 *
 	 * @param AggregationControllerServices $services The aggregation runner (the caller's rights) and the series validator.
 	 * @param ReportDateDifference|null     $dates    Answers DATEDIFF in a calculated metric; without it DATEDIFF is refused.
-	 * @param ReportAuditTrailCounts|null   $auditTrail Counts a template whose data source is the audit trail; without it such a template is refused.
 	 */
 	public function __construct(
 		private readonly AggregationControllerServices $services,
 		private readonly ?ReportDateDifference $dates = null,
-		private readonly ?ReportAuditTrailCounts $auditTrail = null,
 	) {
 	}//end __construct()
 
@@ -60,16 +58,10 @@ class ReportSectionQuery {
 	 *
 	 * @throws \OCA\OpenRegister\Exception\NotAuthorizedException When the caller may not read the section's schema.
 	 * @throws \RuntimeException When the section's register or schema does not exist.
-	 * @throws InvalidArgumentException When the source is the audit trail and the section asks what the trail cannot answer.
 	 *
 	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-configurable-report-templates
-	 * @spec openspec/changes/report-audit-trail-source/specs/rapportage-bi-export/spec.md#requirement-a-report-template-can-count-the-audit-trail
 	 */
 	public function data(ReportSectionSource $source, array $section, ReportPeriod $period): array {
-		if ($source->type === 'auditTrail') {
-			return $this->auditTrailData(source: $source, section: $section, period: $period);
-		}
-
 		$type = (string)($section['type'] ?? 'grouped');
 		if ($type === 'series') {
 			return ['groups' => $this->seriesGroups(source: $source, section: $section, period: $period)];
@@ -82,27 +74,6 @@ class ReportSectionQuery {
 
 		return ['groups' => $this->aggregateGroups(source: $source, section: $section, filter: $filter)];
 	}//end data()
-
-	/**
-	 * A section counted over the audit trail.
-	 *
-	 * @param ReportSectionSource  $source  Where the section counts.
-	 * @param array<string, mixed> $section The section.
-	 * @param ReportPeriod         $period  The period.
-	 *
-	 * @return array{groups: array<int, array<string, mixed>>}
-	 *
-	 * @throws InvalidArgumentException When no audit trail counter is wired.
-	 *
-	 * @spec openspec/changes/report-audit-trail-source/specs/rapportage-bi-export/spec.md#requirement-a-report-template-can-count-the-audit-trail
-	 */
-	private function auditTrailData(ReportSectionSource $source, array $section, ReportPeriod $period): array {
-		if ($this->auditTrail === null) {
-			throw new InvalidArgumentException('The audit trail is not available as a report data source here');
-		}
-
-		return $this->auditTrail->data(source: $source, section: $section, period: $period);
-	}//end auditTrailData()
 
 	/**
 	 * A total or grouped section: one total row, or a row per group with the listed rows kept.

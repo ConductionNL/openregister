@@ -22,17 +22,12 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Search\Service\Reporting;
 
-use DateTimeImmutable;
-use DateTimeZone;
-use Exception;
 use InvalidArgumentException;
 use LengthException;
 use OCA\OpenRegister\Exception\NotAuthorizedException;
 use OCA\OpenRegister\Kernel\Contracts\ReadableAuditTrailInterface;
-use OCA\OpenRegister\Kernel\Contracts\Core\SchemaLookupInterface;
 use OCA\OpenRegister\Search\Service\Aggregation\AggregateReportPeriods;
 use OCP\IUserSession;
-use RuntimeException;
 
 /**
  * A total, grouped or series section whose template's `dataSource.type` is
@@ -59,12 +54,12 @@ class ReportAuditTrailCounts {
 	 * Constructor.
 	 *
 	 * @param ReadableAuditTrailInterface $trail       The audit trail as far as a user may read it.
-	 * @param SchemaLookupInterface       $lookup      Turns a register or schema slug or uuid into the id the trail stores.
+	 * @param ReportAuditTrailScope       $scope       Turns the source's register and schema into the ids the trail stores.
 	 * @param IUserSession                $userSession Whose rights the count runs with.
 	 */
 	public function __construct(
 		private readonly ReadableAuditTrailInterface $trail,
-		private readonly SchemaLookupInterface $lookup,
+		private readonly ReportAuditTrailScope $scope,
 		private readonly IUserSession $userSession,
 	) {
 	}//end __construct()
@@ -81,7 +76,7 @@ class ReportAuditTrailCounts {
 	 * @throws InvalidArgumentException When the section type, a filter or the grouping field is not one the trail has,
 	 *                                  or the trail is too long to count over this period and filters.
 	 * @throws NotAuthorizedException When nobody is signed in.
-	 * @throws RuntimeException When the named register or schema does not exist.
+	 * @throws \RuntimeException When the named register or schema does not exist.
 	 *
 	 * @spec openspec/changes/report-audit-trail-source/specs/rapportage-bi-export/spec.md#requirement-a-report-template-can-count-the-audit-trail
 	 */
@@ -94,7 +89,7 @@ class ReportAuditTrailCounts {
 				userId: $this->userId(),
 				filters: $this->filters(source: $source, period: $period),
 				visit: static function (array $entry) use ($key, &$counts): void {
-					$value = $key(entry: $entry);
+					$value = $key($entry);
 					$counts[$value] = (($counts[$value] ?? 0) + 1);
 				}
 			);
@@ -118,7 +113,7 @@ class ReportAuditTrailCounts {
 	 */
 	private function keyOf(string $type, array $section): callable {
 		if ($type === 'total') {
-			return static fn (array $entry): string => '';
+			return static fn (): string => '';
 		}
 
 		if ($type === 'series') {
@@ -181,7 +176,7 @@ class ReportAuditTrailCounts {
 	 * @return array<string, mixed>
 	 *
 	 * @throws InvalidArgumentException When a filter names a field the trail cannot be filtered on.
-	 * @throws RuntimeException When the named register or schema does not exist.
+	 * @throws \RuntimeException When the named register or schema does not exist.
 	 */
 	private function filters(ReportSectionSource $source, ReportPeriod $period): array {
 		$unknown = array_diff(array_keys($source->filter), self::FILTER_FIELDS);
@@ -191,44 +186,11 @@ class ReportAuditTrailCounts {
 			);
 		}
 
-		$filters = array_merge($source->filter, $this->scope(source: $source));
+		$filters = array_merge($source->filter, $this->scope->ids(source: $source));
 		$filters['created'] = ['gte' => $period->from . ' 00:00:00', 'lt' => $period->exclusiveEnd() . ' 00:00:00'];
 
 		return $filters;
 	}//end filters()
-
-	/**
-	 * The register and schema ids the trail stores, for the ones the source names.
-	 *
-	 * @param ReportSectionSource $source The source.
-	 *
-	 * @return array<string, int> `register` and `schema` where named.
-	 *
-	 * @throws RuntimeException When the named register or schema does not exist.
-	 */
-	private function scope(ReportSectionSource $source): array {
-		try {
-			$scope = [];
-			$register = null;
-			if ($source->register !== '') {
-				$register = $this->lookup->resolveRegister(registerRef: $source->register);
-				$scope['register'] = (int)$register->getId();
-			}
-
-			if ($source->schema !== '' && $register !== null) {
-				$scope['schema'] = (int)$this->lookup->resolveSchemaWithin(register: $register, schemaRef: $source->schema)->getId();
-			}
-
-			if ($source->schema !== '' && $register === null) {
-				$scope['schema'] = (int)$this->lookup->resolveSchema(schemaRef: $source->schema)->getId();
-			}
-		} catch (Exception $e) {
-			// Not found, as an object source reports it: the controller answers 404 with this message.
-			throw new RuntimeException($e->getMessage(), 0, $e);
-		}
-
-		return $scope;
-	}//end scope()
 
 	/**
 	 * The signed-in user's id.
@@ -255,11 +217,13 @@ class ReportAuditTrailCounts {
 	 * @return string The bucket start, `Y-m-d\TH:i:s\Z`, or '' when the moment does not parse.
 	 */
 	private static function bucketOf(string $created, string $gap): string {
-		if ($created === '' || strtotime($created) === false) {
+		$seconds = strtotime($created);
+		if ($created === '' || $seconds === false) {
 			return '';
 		}
 
-		$moment = new DateTimeImmutable($created, new DateTimeZone('UTC'));
+		// An epoch moment is UTC, as the series buckets are.
+		$moment = date_create_immutable('@' . (string)$seconds);
 		return AggregateReportPeriods::bucketStart(moment: $moment, gap: $gap)->format('Y-m-d\TH:i:s\Z');
 	}//end bucketOf()
 }//end class
