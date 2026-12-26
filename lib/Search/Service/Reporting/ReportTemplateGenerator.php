@@ -93,6 +93,8 @@ class ReportTemplateGenerator {
 	 * @throws \RuntimeException When a section's register or schema does not exist.
 	 *
 	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-configurable-report-templates
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) ReportSectionWithin is a stateless helper over the template's sections; there is nothing to inject.
 	 */
 	public function generate(array $template, ReportPeriod $period, string $format): array {
 		$this->assertAudience(template: $template);
@@ -183,6 +185,8 @@ class ReportTemplateGenerator {
 	 * @return void
 	 *
 	 * @throws InvalidArgumentException When the section is malformed.
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) ReportMetricLevel::thresholds() is a stateless validator over its argument; there is nothing to inject.
 	 */
 	private function assertSection(mixed $section, int|string $index): void {
 		$type = '';
