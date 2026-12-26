@@ -27,7 +27,7 @@ namespace OCA\OpenRegister\Formats;
  * Validates `color`, `recurrence`, `calendar-range` and `image-url` values and materialises recurrence occurrences.
  * Only the constants and methods ExtendedFieldCheck and RecurrenceOccurrences use.
  *
- * @spec openspec/specs/extended-field-types/spec.md#REQ-EFT-005
+ * @spec openspec/specs/extended-field-types/spec.md#requirement-an-image-url-property-holds-an-image-address-with-its-size-and-alt-text
  */
 interface ExtendedFieldTypeValidatorInterface {
 
@@ -53,7 +53,7 @@ interface ExtendedFieldTypeValidatorInterface {
 	 *
 	 * @return string|null Null on success, or the exact 422 error message on failure.
 	 *
-	 * @spec openspec/specs/extended-field-types/spec.md#REQ-EFT-005
+	 * @spec openspec/specs/extended-field-types/spec.md#requirement-an-image-url-property-holds-an-image-address-with-its-size-and-alt-text
 	 */
 	public function validateColorProperty(mixed $value, FormattedProperty $property): ?string;
 
@@ -65,7 +65,7 @@ interface ExtendedFieldTypeValidatorInterface {
 	 *
 	 * @return string|null Null on success, or the exact 422 error message on failure.
 	 *
-	 * @spec openspec/specs/extended-field-types/spec.md#REQ-EFT-003
+	 * @spec openspec/specs/extended-field-types/spec.md#requirement-a-calendar-range-property-holds-a-start-and-an-end-as-one-value
 	 */
 	public function validateRecurrence(mixed $value, string $propertyName): ?string;
 
@@ -100,7 +100,7 @@ interface ExtendedFieldTypeValidatorInterface {
 	 *
 	 * @return array<int, string> ISO-8601 occurrence timestamps, or empty on parse failure.
 	 *
-	 * @spec openspec/specs/extended-field-types/spec.md#REQ-EFT-003
+	 * @spec openspec/specs/extended-field-types/spec.md#requirement-a-calendar-range-property-holds-a-start-and-an-end-as-one-value
 	 */
 	public function occurrencesIn(RecurrenceWindow $window): array;
 }//end interface

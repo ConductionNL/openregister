@@ -15,7 +15,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  *
- * @spec openspec/changes/store-through-federated-config
+ * @spec openspec/specs/apphost-store-plane/spec.md
  */
 
 declare(strict_types=1);
@@ -38,7 +38,7 @@ use Throwable;
  * wanted files over the byte bound, answers null, so the caller can fall back
  * to a file-by-file read instead of merging two partial sets.
  *
- * @spec openspec/changes/store-through-federated-config
+ * @spec openspec/specs/apphost-store-plane/spec.md
  */
 class GitHubArchiveExtractor {
 
@@ -61,7 +61,7 @@ class GitHubArchiveExtractor {
 	 *
 	 * @return array<string, string>|null
 	 *
-	 * @spec openspec/changes/store-through-federated-config
+	 * @spec openspec/specs/apphost-store-plane/spec.md
 	 */
 	public function extract(string $body, callable $wanted, int $maxBytes): ?array {
 		if (self::withinBound(body: $body, maxBytes: $maxBytes) === false) {
