@@ -138,3 +138,11 @@ pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=prese
 2026-12-26T20:10:33Z rn-4 end ConductionNL/openregister#17698 reviewed, FIXED (restored NoteSourceLinkingTest)
 - 2026-12-26T20:10:33Z rn-4 run-end 30m reason:context-full stories:openregister#17698
 2026-12-26T20:16:15Z rn-7 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
+- 2026-12-26T20:18:51Z rn-6 end ConductionNL/openregister#17622 PR 17735 links the file handler scenario to its passing tests; reopened openregister#17699 (wrongly closed, #17695 unmerged)
+- 2026-12-26T20:18:51Z rn-6 run-end 12m reason:other: no-ready-work-after-claims-lost-or-waiting stories:ConductionNL/openregister#17622
+2026-12-26T20:22:29Z rn-8 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
+2026-12-26T20:33:27Z rn-5 end ConductionNL/hermiq#2604 five scenario slices (#2684-#2688); reviewed pipelinq#5782, #5755, shillinq#4342, pipelinq#5692 (approved)
+- 2026-12-26T20:33:27Z rn-5 run-end 32m reason:other: review queue empty, ladder reached coverage slices, hermiq slices done stories:ConductionNL/hermiq#2604
+2026-12-26T20:37:19Z rn-1 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
+2026-12-26T20:45:03Z rn-1 end ConductionNL/pipelinq#5800 PR #5811 outage report is a P1 (listener + tests); #17699 answered
+- 2026-12-26T20:45:03Z rn-1 run-end 33m reason:other: no more time budget used well; one story built, shillinq#4415 claim lost stories:ConductionNL/pipelinq#5800

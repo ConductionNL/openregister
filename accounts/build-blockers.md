@@ -281,9 +281,7 @@ filinq, larpinq, buildiq, versioniq and planninq have no open changes.
   - EXTERNAL · 1.1: FIDO Alliance published CXP test vectors
   - EXTERNAL · 3.2: gated on 1.1 CXP vectors
 - **portal-handover**
-  - NEEDS-DECISION · 0.2: agree portaliq-contract.md with portaliq lane: accept as written / revise
-  - NEEDS-APP · 4.1: portaliq: endpoint-read collection, sensitive relay, reveal block, tab count, listeners
-  - NEEDS-APP · 4.2: portaliq: manifest pages for both portals per contract §3
+  - (26 Dec, rn-7) 0.2 done: portaliq-contract.md is what portaliq built against. 4.1 and 4.2 built on portaliq main (EndpointCollectionSource, SensitiveActionKeys relay with no-store, SensitiveReveal, HandoverNoticeListener, ClientContactsListener, credentialHandovers pages and side notes in mijn-conduction and mijn-commonground); the tab count needs keepiq#2527 (keepiq declares the badge). Board polish continues in portaliq#5380-5383, #5293, #5294.
   - NEEDS-APP · 5.1: openwoo-app-config: retire burnstore.py once commonground Start flow creates admin account
   - BUILDABLE · 6.1
 
