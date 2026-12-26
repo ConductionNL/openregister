@@ -68,7 +68,7 @@ class RbacMatchSqlBranchesTest extends TestCase {
 	 *
 	 * @return RbacMatchSql
 	 */
-	private function compiler(bool $postgres = false, bool $unknownMetadata = false): RbacMatchSql {
+	private function compiler(bool $postgres = false, bool $unknownMetadata = false, bool $sqlite = false): RbacMatchSql {
 		$matcher = $this->createMock(ConditionMatcher::class);
 		$matcher->method('namesUnknownMetadata')->willReturn($unknownMetadata);
 		$matcher->method('resolveDynamicValue')->willReturnCallback(
@@ -91,6 +91,9 @@ class RbacMatchSqlBranchesTest extends TestCase {
 		if ($postgres === true) {
 			$connection->method('getDatabasePlatform')->willReturn($this->createMock(PostgreSQLPlatform::class));
 			$connection->method('getDatabaseProvider')->willReturn(IDBConnection::PLATFORM_POSTGRES);
+		} elseif ($sqlite === true) {
+			$connection->method('getDatabasePlatform')->willReturn($this->createMock(\Doctrine\DBAL\Platforms\SqlitePlatform::class));
+			$connection->method('getDatabaseProvider')->willReturn(IDBConnection::PLATFORM_SQLITE);
 		} else {
 			$connection->method('getDatabasePlatform')->willReturn($this->createMock(MySQLPlatform::class));
 			$connection->method('getDatabaseProvider')->willReturn(IDBConnection::PLATFORM_MYSQL);
@@ -274,6 +277,47 @@ class RbacMatchSqlBranchesTest extends TestCase {
 			$this->compiler(postgres: true)->contains('"tags"', new RbacOperatorTerm('$contains', 'a\\b'))
 		);
 	}//end testContainsOnPostgres()
+
+	/**
+	 * `$contains` on SQLite walks the array with json_each, which SQLite has and
+	 * JSON_CONTAINS it has not (openregister#17771).
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/authorization-rbac/spec.md
+	 */
+	public function testContainsOnSqlite(): void {
+		$this->assertSame(
+			"EXISTS (SELECT 1 FROM json_each(COALESCE(\"tags\", '[]')) AS contained WHERE contained.type = 'text' AND contained.value = 'editors')",
+			$this->compiler(sqlite: true)->contains('"tags"', new RbacOperatorTerm('$contains', 'editors'))
+		);
+	}//end testContainsOnSqlite()
+
+	/**
+	 * The SQLite form runs on SQLite and selects exactly the rows whose list holds
+	 * the value, or one of the caller's groups; a number, a null list and an
+	 * empty list do not match.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/authorization-rbac/spec.md
+	 */
+	public function testContainsOnSqliteSelectsTheRowsWhoseListHoldsTheValue(): void {
+		$pdo = new \PDO('sqlite::memory:');
+		$pdo->setAttribute(\PDO::ATTR_ERRMODE, \PDO::ERRMODE_EXCEPTION);
+		$pdo->exec('CREATE TABLE t (id TEXT, tags TEXT)');
+		$insert = $pdo->prepare('INSERT INTO t (id, tags) VALUES (?, ?)');
+		foreach (['a' => '["editors","x"]', 'b' => '["admins"]', 'c' => '["x"]', 'd' => null, 'e' => '[]', 'f' => '[7]'] as $id => $tags) {
+			$insert->execute([$id, $tags]);
+		}
+
+		$compiler = $this->compiler(sqlite: true);
+		$select = static fn (string $where): array => $pdo->query('SELECT id FROM t WHERE '.$where.' ORDER BY id')->fetchAll(\PDO::FETCH_COLUMN);
+
+		$this->assertSame(['a'], $select($compiler->contains('"tags"', new RbacOperatorTerm('$contains', 'editors'))));
+		$this->assertSame(['a', 'b'], $select($compiler->contains('"tags"', new RbacOperatorTerm('$contains', '$user.groups'))));
+		$this->assertSame([], $select($compiler->contains('"tags"', new RbacOperatorTerm('$contains', 7))), 'a string never matches a number, as on MySQL');
+	}//end testContainsOnSqliteSelectsTheRowsWhoseListHoldsTheValue()
 
 	/**
 	 * `$contains` of a value that resolves to nothing, or to only nulls, denies.
