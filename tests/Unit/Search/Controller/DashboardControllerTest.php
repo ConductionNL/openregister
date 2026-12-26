@@ -421,6 +421,31 @@ class DashboardControllerTest extends TestCase {
 	}
 
 	/**
+	 * A failed most-active read logs the scope, the limit and the look-back, then answers 500.
+	 *
+	 * @spec openspec/specs/built-in-dashboards/spec.md#scenario-audit-statistics-and-most-active-objects-over-a-look-back-window
+	 *
+	 * @return void
+	 */
+	public function testAFailedMostActiveReadLogsItsContextBeforeTheFiveHundred(): void {
+		$this->auditReads->method('getMostActiveObjects')->willThrowException(new \Exception('Error'));
+		$this->logger->expects($this->once())->method('error')->with(
+			$this->stringContains('Error retrieving most active objects'),
+			$this->callback(
+				fn (array $context): bool => $context['register_id'] === 1
+					&& $context['schema_id'] === 2
+					&& $context['limit'] === 5
+					&& $context['hours'] === 96
+			)
+		);
+
+		$this->params = ['registerId' => '1', 'schemaId' => '2', 'limit' => '5', 'hours' => '96'];
+		$result = $this->controller->getMostActiveObjects();
+
+		$this->assertEquals(500, $result->getStatus());
+	}
+
+	/**
 	 * One read answers every chart and statistics panel, each with the status
 	 * and body its own endpoint answers, and hands each its filters.
 	 *

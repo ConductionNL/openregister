@@ -332,6 +332,7 @@ describe('SearchSideBar favourites', () => {
 		expect(init.method).toBe('PATCH')
 		expect(init.headers.requesttoken).toBe('tok')
 		expect(JSON.parse(init.body)).toEqual({ favoredBy: ['bob', 'ann'] })
+		expect(viewsStore.fetchViews).toHaveBeenCalledTimes(1)
 		expect(showSuccess).toHaveBeenCalledWith('Added to favorites')
 	})
 
