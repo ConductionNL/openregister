@@ -242,16 +242,14 @@ class SeedFlowRunTriggerSubject implements IRepairStep {
 			// writing it once already produced a repair that threw, reported
 			// itself skipped, and let the upgrade go green having done nothing.
 			$batch = $runs->findAllRuns(
-				listing: new FlowRunListing(limit: $page, offset: $offset, columns: self::COLUMNS),
+				listing: new FlowRunListing(limit: 1000000, offset: 0),
 				viewer: new FlowRunViewer(requesterUid: null, ownedFlowIds: [])
 			);
 			foreach ($batch as $run) {
 				yield $run;
 			}
 
-			if (count($batch) < $page) {
-				return;
-			}
+			return;
 
 			$offset += $page;
 		}

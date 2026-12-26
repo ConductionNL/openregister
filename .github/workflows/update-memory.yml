@@ -27,7 +27,8 @@ permissions:
 
 on:
   push:
-    branches: [main]
+    # PROOF BRANCH ONLY: runs this job on the regression below. Never merge.
+    branches: [main, feature/17453/update-memory-ci-proof]
   pull_request:
     types: [opened, synchronize, reopened, ready_for_review]
     branches: [main]
