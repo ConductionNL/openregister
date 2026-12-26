@@ -579,3 +579,5 @@ pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PA
 - 2026-12-26T18:26:01Z cx-1 start pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
 - 2026-12-26T18:40:19Z cx-3 start pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
 2026-12-26T18:47:18Z cx-4 start pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
+- 2026-12-26T18:40:35Z cx-7 end ConductionNL/openregister#16957 PR #17674: 30 frontend units within the unit bounds; #16956 labelled needs-ruben with a QUESTION; #17405 still blocked on .github#1164 and #17212
+- 2026-12-26T18:40:35Z cx-7 run-end 40m reason:other: run used to its end, claim released with a progress comment stories:ConductionNL/openregister#16957,ConductionNL/openregister#16956
