@@ -55,7 +55,7 @@
     {
       "id": 10,
       "title": "6. Existing large rows: decided NOT to bulk-rewrite for now. `FlowRunRetentionJob` deletes terminal runs after 31 days, so old rows age out. A bulk `SET place_items = NULL` would also erase the sample task 1 keeps, and f",
-      "status": "pending"
+      "status": "done"
     },
     {
       "id": 11,
