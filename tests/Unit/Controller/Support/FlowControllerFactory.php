@@ -29,6 +29,7 @@ final class FlowControllerFactory {
 	 * @param FlowVersionService $flowVersionService Constructor argument.
 	 * @param FlowNodeRightsGuardInterface|null $nodeRights The node-rights guard; a real one over \$nodes, \$access and an empty administrator map when null.
 	 * @param FlowBpmnInterchangeInterface|null $bpmn The BPMN interchange; the real one when null.
+	 * @param \OCA\OpenRegister\Service\Flow\FlowTriggerValidatorInterface|null $validator The trigger validator; none when null.
 	 *
 	 * @return array<int, mixed>
 	 */
@@ -44,6 +45,7 @@ final class FlowControllerFactory {
 		\OCA\OpenRegister\Service\Flow\FlowVersionService $flowVersionService,
 		?\OCA\OpenRegister\Service\Flow\FlowNodeRightsGuardInterface $nodeRights = null,
 		?\OCA\OpenRegister\Service\Flow\Bpmn\FlowBpmnInterchangeInterface $bpmn = null,
+		?\OCA\OpenRegister\Service\Flow\FlowTriggerValidatorInterface $validator = null,
 	): array {
 		if ($nodeRights === null) {
 			$appConfig = (new \PHPUnit\Framework\MockObject\Generator\Generator())->testDouble(
@@ -71,6 +73,7 @@ final class FlowControllerFactory {
 					access: $access,
 					flowVersionService: $flowVersionService,
 					nodeRights: $nodeRights,
+					validator: $validator,
 				),
 			),
 		];

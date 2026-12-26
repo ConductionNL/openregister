@@ -52,6 +52,7 @@ use OCA\OpenRegister\Service\Flow\FlowNodeRightsGuardInterface;
 use OCA\OpenRegister\Service\Flow\FlowAdoptionRefusedInterface;
 use OCA\OpenRegister\Service\Flow\FlowDeadEndInterface;
 use OCA\OpenRegister\Service\Flow\FlowLifecycleRefusedInterface;
+use OCA\OpenRegister\Service\Flow\FlowTriggerValidatorInterface;
 use OCA\OpenRegister\Service\Flow\FlowRunAuthorizationInterface;
 use OCA\OpenRegister\Service\Flow\FlowRunSummaryReader;
 use OCA\OpenRegister\Service\Flow\FlowRunVersionPinInterface;
@@ -182,6 +183,13 @@ class FlowController extends Controller {
 	private readonly ?FlowRunSummaryReader $runSummary;
 
 	/**
+	 * Re-declares each trigger's runAs for the user drafting or publishing in the editor.
+	 *
+	 * @var FlowTriggerValidatorInterface|null
+	 */
+	private readonly ?FlowTriggerValidatorInterface $validator;
+
+	/**
 	 * Constructor.
 	 *
 	 * @param IRequest $request HTTP request.
@@ -198,6 +206,7 @@ class FlowController extends Controller {
 		$this->flowVersionService = $services->definitions->flowVersionService;
 		$this->nodeRights = $services->definitions->nodeRights;
 		$this->runSummary = $services->runSummary;
+		$this->validator = $services->definitions->validator;
 	}//end __construct()
 
 	/**
@@ -1654,9 +1663,12 @@ class FlowController extends Controller {
 	 */
 	private function publishVersion(Flow $flow): JSONResponse {
 		try {
+			$this->validator?->validate(flow: $flow);
 			$version = $this->flowVersionService->publish(flow: $flow, options: $this->publishOptions());
 		} catch (FlowLifecycleRefusedInterface $e) {
 			return $this->lifecycleRefusal(refusal: $e);
+		} catch (InvalidArgumentException $e) {
+			return new JSONResponse(['error' => $e->getMessage()], Http::STATUS_BAD_REQUEST);
 		} catch (\UnexpectedValueException $e) {
 			return new JSONResponse(['error' => $e->getMessage(), 'kind' => 'version-bump-refused'], Http::STATUS_CONFLICT);
 		}
@@ -1701,7 +1713,11 @@ class FlowController extends Controller {
 		return $this->withAuthorableFlow(
 			id: $id,
 			then: fn (Flow $flow): JSONResponse => $this->lifecycleStep(
-				step: fn () => $this->flowVersionService->createDraft(flow: $flow),
+				step: function () use ($flow) {
+					$this->validator?->validate(flow: $flow);
+
+					return $this->flowVersionService->createDraft(flow: $flow);
+				},
 				status: Http::STATUS_CREATED
 			)
 		);
@@ -1718,6 +1734,8 @@ class FlowController extends Controller {
 	private function lifecycleStep(callable $step, int $status): JSONResponse {
 		try {
 			$version = $step();
+		} catch (InvalidArgumentException $e) {
+			return new JSONResponse(['error' => $e->getMessage()], Http::STATUS_BAD_REQUEST);
 		} catch (FlowLifecycleRefusedInterface $e) {
 			return $this->lifecycleRefusal(refusal: $e);
 		}
