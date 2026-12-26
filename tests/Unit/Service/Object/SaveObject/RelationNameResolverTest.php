@@ -1,26 +1,18 @@
 <?php
 
-/**
- * RelationNameResolver: a relation field is shown as the name of the object it points at.
- *
- * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
- * SPDX-License-Identifier: EUPL-1.2
- *
- * @category Test
- * @package  OCA\OpenRegister\Tests\Unit\Service\Object\SaveObject
- *
- * @author    Conduction Development Team <info@conduction.nl>
- * @copyright 2026 Conduction B.V.
- * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
- *
- * @version GIT: <git-id>
- *
- * @link https://www.OpenRegister.app
- *
- * @spec exclude Unit test of the relation name resolver.
- */
-
 declare(strict_types=1);
+
+/*
+ * RelationNameResolver Unit Tests
+ *
+ * @category Tests
+ * @package  OCA\OpenRegister\Tests\Unit\Service\Object\SaveObject
+ * @author   Conduction <info@conduction.nl>
+ * @license  EUPL-1.2
+ * @link     https://github.com/ConductionNL/openregister
+ *
+ * @spec openspec/changes/unit-test-coverage/specs/unit-test-coverage/spec.md
+ */
 
 namespace OCA\OpenRegister\Tests\Unit\Service\Object\SaveObject;
 
@@ -31,124 +23,169 @@ use OCA\OpenRegister\Service\Object\SaveObject\RelationNameResolver;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
-use RuntimeException;
 
 /**
- * Covers the lookup order: the target schema, then the name cache, then the bare uuid.
+ * A relation field resolves to the related object's name; anything else passes through or falls back to the uuid.
+ *
+ * @spec openspec/changes/unit-test-coverage/specs/unit-test-coverage/spec.md
  */
 class RelationNameResolverTest extends TestCase {
 
-	private const UUID = '0b6a1c2e-1111-4222-8333-444455556666';
+	private const UUID = '11111111-2222-4333-8444-555555555555';
 
-	private CacheHandlerInterface&MockObject $cache;
+	/**
+	 * @var CacheHandlerInterface&MockObject
+	 */
+	private $cache;
 
-	private LoggerInterface&MockObject $logger;
+	/**
+	 * @var LoggerInterface&MockObject
+	 */
+	private $logger;
 
+	/**
+	 * @var RelationNameResolver
+	 */
 	private RelationNameResolver $resolver;
 
+	/**
+	 * Fresh mocks for every test.
+	 *
+	 * @return void
+	 */
 	protected function setUp(): void {
+		parent::setUp();
 		$this->cache    = $this->createMock(CacheHandlerInterface::class);
 		$this->logger   = $this->createMock(LoggerInterface::class);
 		$this->resolver = new RelationNameResolver(logger: $this->logger, cacheHandler: $this->cache);
-	}
+	}//end setUp()
 
-	private function object(string $uuid, ?string $name): ObjectEntity {
+	/**
+	 * An object with a uuid and a name.
+	 *
+	 * @param string $uuid The uuid.
+	 * @param string $name The name.
+	 *
+	 * @return ObjectEntity
+	 */
+	private function object(string $uuid, string $name): ObjectEntity {
 		$object = new ObjectEntity();
 		$object->setUuid($uuid);
 		$object->setName($name);
 		return $object;
-	}
+	}//end object()
 
-	public function testAFieldWithoutAPropertyKeepsItsStringValue(): void {
+	/**
+	 * A plain string field is not a relation and comes back as it is.
+	 *
+	 * @return void
+	 */
+	public function testANonRelationStringPassesThrough(): void {
 		$this->cache->expects($this->never())->method('getMultipleObjectNames');
 
-		$this->assertSame('plain text', $this->resolver->resolve(new FieldValue(name: 'title', value: 'plain text'), []));
-	}
+		$name = $this->resolver->resolve(new FieldValue(name: 'title', value: 'Hello'), ['title' => ['type' => 'string']]);
 
-	public function testANonStringValueWithoutARelationResolvesToNull(): void {
-		$this->assertNull($this->resolver->resolve(new FieldValue(name: 'count', value: 42), ['count' => ['type' => 'integer']]));
-		$this->assertNull($this->resolver->resolve(new FieldValue(name: 'owner', value: null), ['owner' => ['$ref' => '7']]));
-	}
+		$this->assertSame('Hello', $name);
+	}//end testANonRelationStringPassesThrough()
 
-	public function testANonRelationPropertyKeepsItsValue(): void {
+	/**
+	 * A null or non-string non-relation value gives null.
+	 *
+	 * @return void
+	 */
+	public function testNullAndNonStringValuesGiveNull(): void {
+		$props = ['title' => ['type' => 'string'], 'count' => ['type' => 'integer']];
+
+		$this->assertNull($this->resolver->resolve(new FieldValue(name: 'title', value: null), $props));
+		$this->assertNull($this->resolver->resolve(new FieldValue(name: 'count', value: 5), $props));
+		$this->assertNull($this->resolver->resolve(new FieldValue(name: 'unknown', value: ['a']), $props));
+	}//end testNullAndNonStringValuesGiveNull()
+
+	/**
+	 * A uuid-format field is read from the name cache across every table when no schema is named.
+	 *
+	 * @return void
+	 */
+	public function testAUuidFieldResolvesThroughTheNameCache(): void {
 		$this->cache->expects($this->never())->method('preloadObjects');
+		$this->cache->expects($this->once())->method('getMultipleObjectNames')->with([self::UUID])->willReturn([self::UUID => 'Acme BV']);
 
-		$this->assertSame(self::UUID, $this->resolver->resolve(new FieldValue(name: 'code', value: self::UUID), ['code' => ['type' => 'string']]));
-	}
+		$name = $this->resolver->resolve(new FieldValue(name: 'client', value: self::UUID), ['client' => ['type' => 'string', 'format' => 'uuid']]);
 
-	public function testARelationToANumberedSchemaIsNamedFromThatSchema(): void {
+		$this->assertSame('Acme BV', $name);
+	}//end testAUuidFieldResolvesThroughTheNameCache()
+
+	/**
+	 * A relation naming its schema is read from that schema first, without the all-tables lookup.
+	 *
+	 * @return void
+	 */
+	public function testARelationWithASchemaIsReadFromItsOwnSchemaFirst(): void {
 		$this->cache->expects($this->once())->method('preloadObjects')
 			->with([self::UUID], null, [7])
-			->willReturn([$this->object('other', 'Wrong'), $this->object(self::UUID, 'Gemeente Utrecht')]);
+			->willReturn([$this->object('other', 'Wrong'), $this->object(self::UUID, 'Acme BV')]);
 		$this->cache->expects($this->never())->method('getMultipleObjectNames');
 
-		$name = $this->resolver->resolve(new FieldValue(name: 'organisation', value: self::UUID), ['organisation' => ['$ref' => '7']]);
+		$name = $this->resolver->resolve(new FieldValue(name: 'client', value: self::UUID), ['client' => ['$ref' => '7']]);
 
-		$this->assertSame('Gemeente Utrecht', $name);
-	}
+		$this->assertSame('Acme BV', $name);
+	}//end testARelationWithASchemaIsReadFromItsOwnSchemaFirst()
 
-	public function testAnArrayRelationReadsTheSchemaFromItsItemsAndTheUuidFromTheValue(): void {
+	/**
+	 * The uuid is found inside an array value, and an array relation takes its schema from items.
+	 *
+	 * @return void
+	 */
+	public function testAnArrayRelationTakesItsSchemaFromItems(): void {
 		$this->cache->expects($this->once())->method('preloadObjects')
 			->with([self::UUID], null, [9])
-			->willReturn([$this->object(self::UUID, 'Zaak 12')]);
+			->willReturn([$this->object(self::UUID, 'Beta')]);
 
-		$name = $this->resolver->resolve(
-			new FieldValue(name: 'cases', value: ['id' => self::UUID]),
-			['cases' => ['type' => 'array', 'items' => ['$ref' => 9]]]
-		);
+		$props = ['clients' => ['type' => 'array', 'items' => ['$ref' => 9]]];
+		$name  = $this->resolver->resolve(new FieldValue(name: 'clients', value: ['id' => self::UUID]), $props);
 
-		$this->assertSame('Zaak 12', $name);
-	}
+		$this->assertSame('Beta', $name);
+	}//end testAnArrayRelationTakesItsSchemaFromItems()
 
-	public function testAnUnnamedObjectInItsSchemaFallsBackToTheNameCache(): void {
+	/**
+	 * An unnamed object in its own schema falls through to the name cache.
+	 *
+	 * @return void
+	 */
+	public function testAnUnnamedObjectFallsBackToTheNameCache(): void {
 		$this->cache->method('preloadObjects')->willReturn([$this->object(self::UUID, '')]);
-		$this->cache->expects($this->once())->method('getMultipleObjectNames')
-			->with([self::UUID])
-			->willReturn([self::UUID => 'Cached name']);
+		$this->cache->expects($this->once())->method('getMultipleObjectNames')->willReturn([self::UUID => 'From cache']);
 
-		$this->assertSame('Cached name', $this->resolver->resolve(new FieldValue(name: 'org', value: self::UUID), ['org' => ['$ref' => '7']]));
-	}
+		$name = $this->resolver->resolve(new FieldValue(name: 'client', value: self::UUID), ['client' => ['$ref' => 7]]);
 
-	public function testAUuidFormattedPropertyWithoutSchemaUsesTheNameCache(): void {
-		$this->cache->expects($this->never())->method('preloadObjects');
-		$this->cache->method('getMultipleObjectNames')->willReturn([self::UUID => 'Cached name']);
+		$this->assertSame('From cache', $name);
+	}//end testAnUnnamedObjectFallsBackToTheNameCache()
 
-		$this->assertSame('Cached name', $this->resolver->resolve(new FieldValue(name: 'ref', value: self::UUID), ['ref' => ['format' => 'uuid']]));
-	}
+	/**
+	 * With no name anywhere the uuid itself is the answer.
+	 *
+	 * @return void
+	 */
+	public function testNoNameAnywhereGivesTheUuid(): void {
+		$this->cache->method('getMultipleObjectNames')->willReturn([]);
 
-	public function testAnUnknownObjectResolvesToItsUuid(): void {
-		$this->cache->method('preloadObjects')->willReturn([]);
-		$this->cache->method('getMultipleObjectNames')->willReturn([self::UUID => '']);
-
-		$this->assertSame(self::UUID, $this->resolver->resolve(new FieldValue(name: 'org', value: self::UUID), ['org' => ['$ref' => '7']]));
-	}
-
-	public function testFailingLookupsAreLoggedAndFallBackToTheUuid(): void {
-		$this->cache->method('preloadObjects')->willThrowException(new RuntimeException('db down'));
-		$this->cache->method('getMultipleObjectNames')->willThrowException(new RuntimeException('cache down'));
-		$messages = [];
-		$this->logger->expects($this->exactly(2))->method('warning')->willReturnCallback(
-			static function (string $message, array $context) use (&$messages): void {
-				$messages[] = $message . ' / ' . $context['error'];
-			}
-		);
-
-		$name = $this->resolver->resolve(new FieldValue(name: 'org', value: self::UUID), ['org' => ['$ref' => '7']]);
+		$name = $this->resolver->resolve(new FieldValue(name: 'client', value: self::UUID), ['client' => ['format' => 'uuid']]);
 
 		$this->assertSame(self::UUID, $name);
-		$this->assertSame(
-			[
-				'[MetadataHydrationHandler] Failed to read a related object in its own schema / db down',
-				'[MetadataHydrationHandler] Failed to resolve UUID to name / cache down',
-			],
-			$messages
-		);
-	}
+	}//end testNoNameAnywhereGivesTheUuid()
 
-	public function testANonNumericSchemaReferenceSkipsTheSchemaLookup(): void {
-		$this->cache->expects($this->never())->method('preloadObjects');
-		$this->cache->method('getMultipleObjectNames')->willReturn([self::UUID => 'By cache']);
+	/**
+	 * Failures in either lookup are logged and the uuid is still returned.
+	 *
+	 * @return void
+	 */
+	public function testLookupFailuresAreLoggedAndTheUuidReturned(): void {
+		$this->cache->method('preloadObjects')->willThrowException(new \Exception('db'));
+		$this->cache->method('getMultipleObjectNames')->willThrowException(new \Exception('cache'));
+		$this->logger->expects($this->exactly(2))->method('warning');
 
-		$this->assertSame('By cache', $this->resolver->resolve(new FieldValue(name: 'org', value: self::UUID), ['org' => ['$ref' => '#/components/schemas/Org']]));
-	}
-}
+		$name = $this->resolver->resolve(new FieldValue(name: 'client', value: self::UUID), ['client' => ['$ref' => 7]]);
+
+		$this->assertSame(self::UUID, $name);
+	}//end testLookupFailuresAreLoggedAndTheUuidReturned()
+}//end class

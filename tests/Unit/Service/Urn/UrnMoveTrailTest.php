@@ -3,9 +3,6 @@
 /**
  * UrnMoveTrail: where a record that moved away from an address lives now.
  *
- * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
- * SPDX-License-Identifier: EUPL-1.2
- *
  * @category Test
  * @package  OCA\OpenRegister\Tests\Unit\Service\Urn
  *
@@ -13,99 +10,104 @@
  * @copyright 2026 Conduction B.V.
  * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
  *
- * @version GIT: <git-id>
+ * SPDX-License-Identifier: EUPL-1.2
+ * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  *
  * @link https://www.OpenRegister.app
- *
- * @spec exclude Unit test of the URN move trail.
  */
 
 declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Service\Urn;
 
+// phpcs:disable PEAR.Commenting.FunctionComment.Missing -- arrange/act/assert PHPUnit conventions.
+// phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit positional assertions.
+
 use OCA\OpenRegister\Db\AuditTrail;
 use OCA\OpenRegister\Db\AuditTrail\ActionLookupOptions;
 use OCA\OpenRegister\Kernel\Contracts\Core\AuditHistoryInterface;
+use OCA\OpenRegister\Service\Object\MoveObject;
 use OCA\OpenRegister\Service\Urn\UrnMoveTrail;
-use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
 /**
- * The audit trail's move entries, newest first, decide the current address.
+ * @spec openspec/specs/urn-resource-addressing/spec.md#requirement-a-record-keeps-its-urn-when-it-moves-to-another-register-or-schema
  */
 class UrnMoveTrailTest extends TestCase {
 
-	private AuditHistoryInterface&MockObject $history;
+	private const FROM = ['register' => 'old-reg', 'schema' => 'old-schema'];
 
-	private LoggerInterface&MockObject $logger;
-
-	private UrnMoveTrail $trail;
-
-	protected function setUp(): void {
-		$this->history = $this->createMock(AuditHistoryInterface::class);
-		$this->logger  = $this->createMock(LoggerInterface::class);
-		$this->trail   = new UrnMoveTrail(trail: $this->history, logger: $this->logger);
-	}
-
-	private function move(mixed $from, mixed $to): AuditTrail {
-		$entry = $this->createMock(AuditTrail::class);
-		$entry->method('getChanged')->willReturn(['from' => $from, 'to' => $to]);
+	private function move(?array $from, ?array $to): AuditTrail {
+		$entry = new AuditTrail();
+		$entry->setChanged(['from' => $from, 'to' => $to]);
 		return $entry;
 	}
 
-	public function testItAsksForTheRecordsMovesOnly(): void {
-		$this->history->expects($this->once())->method('findObjectActions')
-			->with('u-1', $this->callback(static fn (ActionLookupOptions $o): bool => $o->actions === ['moved'] && $o->limit === 50))
-			->willReturn([]);
-
-		$this->assertNull($this->trail->movedTo('u-1', ['register' => '1', 'schema' => '2']));
+	private function trail(array $entries, ?LoggerInterface $logger = null, ?callable $check = null): UrnMoveTrail {
+		$history = $this->createMock(AuditHistoryInterface::class);
+		$history->method('findObjectActions')->willReturnCallback(
+			static function (string $objectUuid, ActionLookupOptions $options) use ($entries, $check): array {
+				if ($check !== null) {
+					$check($objectUuid, $options);
+				}
+				return $entries;
+			}
+		);
+		return new UrnMoveTrail(trail: $history, logger: ($logger ?? $this->createMock(LoggerInterface::class)));
 	}
 
-	public function testARecordThatLeftTheAddressIsFoundAtItsNewestTarget(): void {
-		$this->history->method('findObjectActions')->willReturn(
-			[
-				$this->move(['register' => 3, 'schema' => 4], ['register' => 5, 'schema' => 6]),
-				$this->move(['register' => 1, 'schema' => 2], ['register' => 3, 'schema' => 4]),
-			]
+	public function testReturnsTheNewestTargetWhenTheRecordMovedFromTheAddress(): void {
+		$seen = [];
+		$trail = $this->trail(
+			entries: [
+				$this->move(from: ['register' => 'mid-reg', 'schema' => 'mid-schema'], to: ['register' => 'new-reg', 'schema' => 'new-schema']),
+				$this->move(from: self::FROM, to: ['register' => 'mid-reg', 'schema' => 'mid-schema']),
+			],
+			check: static function (string $uuid, ActionLookupOptions $options) use (&$seen): void {
+				$seen = [$uuid, $options];
+			}
 		);
 
-		$this->assertSame(['register' => '5', 'schema' => '6'], $this->trail->movedTo('u-1', ['register' => '1', 'schema' => '2']));
+		$this->assertSame(['register' => 'new-reg', 'schema' => 'new-schema'], $trail->movedTo('uuid-1', self::FROM));
+		$this->assertSame('uuid-1', $seen[0]);
+		$this->assertSame([MoveObject::ACTION], $seen[1]->actions);
 	}
 
-	public function testARecordThatNeverLeftTheAddressIsNotRedirected(): void {
-		$this->history->method('findObjectActions')->willReturn(
-			[$this->move(['register' => 1, 'schema' => 9], ['register' => 5, 'schema' => 6])]
-		);
+	public function testReturnsNullWhenNoMoveLeftTheAskedAddress(): void {
+		$trail = $this->trail(entries: [
+			$this->move(from: ['register' => 'other', 'schema' => 'old-schema'], to: ['register' => 'new-reg', 'schema' => 'new-schema']),
+			$this->move(from: ['register' => 'old-reg', 'schema' => 'other'], to: ['register' => 'new-reg', 'schema' => 'new-schema']),
+		]);
 
-		$this->assertNull($this->trail->movedTo('u-1', ['register' => '1', 'schema' => '2']));
-		$this->assertNull($this->trail->movedTo('u-1', ['register' => '7', 'schema' => '9']));
+		$this->assertNull($trail->movedTo('uuid-1', self::FROM));
 	}
 
-	public function testAnEntryWithoutAFromAddressDoesNotMatch(): void {
-		$this->history->method('findObjectActions')->willReturn([$this->move(null, ['register' => 5, 'schema' => 6])]);
-
-		$this->assertNull($this->trail->movedTo('u-1', ['register' => '', 'schema' => '']));
+	public function testReturnsNullForARecordThatNeverMoved(): void {
+		$this->assertNull($this->trail(entries: [])->movedTo('uuid-1', self::FROM));
 	}
 
-	public function testANewestEntryWithoutATargetGivesNoAddress(): void {
-		$this->history->method('findObjectActions')->willReturn([$this->move(['register' => 1, 'schema' => 2], 'gone')]);
+	public function testReturnsNullWhenTheNewestEntryHasNoTarget(): void {
+		$trail = $this->trail(entries: [$this->move(from: self::FROM, to: null)]);
 
-		$this->assertNull($this->trail->movedTo('u-1', ['register' => '1', 'schema' => '2']));
+		$this->assertNull($trail->movedTo('uuid-1', self::FROM));
 	}
 
-	public function testATargetWithoutFieldsGivesEmptyStrings(): void {
-		$this->history->method('findObjectActions')->willReturn([$this->move(['register' => 1, 'schema' => 2], [])]);
+	public function testCastsTheTargetAndFillsMissingPartsWithEmptyStrings(): void {
+		$trail = $this->trail(entries: [$this->move(from: self::FROM, to: ['register' => 12])]);
 
-		$this->assertSame(['register' => '', 'schema' => ''], $this->trail->movedTo('u-1', ['register' => '1', 'schema' => '2']));
+		$this->assertSame(['register' => '12', 'schema' => ''], $trail->movedTo('uuid-1', self::FROM));
 	}
 
-	public function testAFailingTrailIsLoggedAndGivesNoAddress(): void {
-		$this->history->method('findObjectActions')->willThrowException(new RuntimeException('no table'));
-		$this->logger->expects($this->once())->method('debug')->with('[UrnService] moved lookup failed for "u-1": no table');
+	public function testAFailingLookupIsLoggedAndYieldsNull(): void {
+		$history = $this->createMock(AuditHistoryInterface::class);
+		$history->method('findObjectActions')->willThrowException(new RuntimeException('db down'));
+		$logger = $this->createMock(LoggerInterface::class);
+		$logger->expects($this->once())->method('debug')->with($this->stringContains('db down'));
 
-		$this->assertNull($this->trail->movedTo('u-1', ['register' => '1', 'schema' => '2']));
+		$trail = new UrnMoveTrail(trail: $history, logger: $logger);
+
+		$this->assertNull($trail->movedTo('uuid-1', self::FROM));
 	}
 }

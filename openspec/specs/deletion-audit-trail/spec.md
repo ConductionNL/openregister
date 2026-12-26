@@ -476,6 +476,7 @@ All referential integrity AuditTrail entries (CASCADE, SET_NULL, SET_DEFAULT, RE
 - @e2e exclude audit rows with no screen of their own; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Db\AuditTrailMapperIntegrityActionTest::testEveryRowOfTheChainCarriesTheDeletersNameAndRequest
 
 #### Scenario: API consumer context via JWT
+- @e2e exclude server-side attribution with no screen of its own (a JWT consumer reaches the delete as the Nextcloud user its token maps to in IUserSession); asserted by phpunit:Service\Object\DeletionAttributionTest::testTheActingUser and phpunit:Db\AuditTrailMapperIntegrityActionTest::testEveryRowOfTheChainCarriesTheDeletersNameAndRequest
 - **GIVEN** a JWT-authenticated external consumer deletes an object
 - **WHEN** cascade actions create AuditTrail entries
 - **THEN** each entry MUST have `user` set to the consumer's mapped Nextcloud user ID (resolved via `IUserSession`)

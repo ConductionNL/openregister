@@ -204,6 +204,31 @@ class MappingServiceSandboxGoldenTest extends TestCase {
 		$this->assertContains('contributed', $this->policyList($policy, 'allowedFunctions'));
 	}
 
+	/**
+	 * @spec openspec/specs/flow-mapping/spec.md#scenario-two-apps-register-the-same-name
+	 */
+	public function testTwoAppsRegisteringOneNameKeepTheFirstAndAWarningNamesBoth(): void {
+		$clashes = null;
+		$events  = $this->createMock(IEventDispatcher::class);
+		$events->method('dispatchTyped')->willReturnCallback(
+			static function (RegisterMappingFunctionsEvent $event) use (&$clashes): void {
+				$event->registerFunction(new TwigFunction('twice', static fn (): string => 'first'), 'first');
+				$event->registerFunction(new TwigFunction('twice', static fn (): string => 'second'), 'second');
+				$clashes = $event->getClashes();
+			}
+		);
+		$logger = $this->createMock(LoggerInterface::class);
+		$logger->expects($this->once())->method('warning')->with(
+			$this->logicalAnd($this->stringContains('"twice"'), $this->stringContains('first, second')),
+			$this->anything()
+		);
+
+		$service = $this->service($events, null, $logger);
+
+		$this->assertSame('first', $this->render($service, '{{ twice() }}'));
+		$this->assertSame(['twice' => ['first', 'second']], $clashes);
+	}
+
 	public function testConstructionDispatchesNothing(): void {
 		// A contributor that resolves services depending on MappingService (integriq) recursed
 		// forever when the event fired from the constructor; it fires on first render instead.
