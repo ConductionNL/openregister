@@ -150,6 +150,52 @@ function failedMassValidation(message) {
 }
 
 /**
+ * Save settings through the save action of the section the data holds, else
+ * through the legacy settings endpoint.
+ *
+ * @param {object} store The settings store.
+ * @param {object} data The data to save.
+ * @return {Promise<object|undefined>} What the save returned.
+ */
+async function saveSection(store, data) {
+	if (data.rbac) {
+		return store.updateRbacSettings(data.rbac)
+	} else if (data.multitenancy) {
+		return store.updateMultitenancySettings(data.multitenancy)
+	} else if (data.retention) {
+		return store.updateRetentionSettings(data.retention)
+	}
+	const response = await axios.put(api('settings'), data)
+	showSuccess(t('openregister', 'Settings updated successfully'))
+	return response.data
+}
+
+/**
+ * Clear one kind of cache, say so, and reload the cache statistics.
+ *
+ * A refusal used to end silently, and a success said nothing either: the
+ * dialog just closed. The clear report (type, results, totalCleared) carries
+ * no success flag; a failure comes back as an HTTP error, so only an explicit
+ * success: false is a refusal.
+ *
+ * @param {object} store The settings store.
+ * @param {string} type The kind of cache to clear.
+ * @return {Promise<void>}
+ */
+async function clearCacheOfType(store, type) {
+	const response = await axios.delete(api('settings/cache'), { data: { type } })
+	if (response.data?.success === false) {
+		throw new Error(
+			response.data.message
+				|| response.data.error
+				|| t('openregister', 'Unknown error'),
+		)
+	}
+	showSuccess(t('openregister', 'Cache cleared successfully'))
+	await store.loadCacheStats()
+}
+
+/**
  * Run a step and handle its failure: log it, show the failure message when
  * there is one, then return the fallback when there is one, or rethrow.
  *
@@ -1686,23 +1732,7 @@ export const useSettingsStore = defineStore('settings', {
 				flag: 'saving',
 				run: () =>
 					attempt(
-						async () => {
-							// Route to the save action of the section the data holds.
-							if (data.rbac) {
-								return this.updateRbacSettings(data.rbac)
-							} else if (data.multitenancy) {
-								return this.updateMultitenancySettings(
-									data.multitenancy,
-								)
-							} else if (data.retention) {
-								return this.updateRetentionSettings(data.retention)
-							}
-							const response = await axios.put(api('settings'), data)
-							showSuccess(
-								t('openregister', 'Settings updated successfully'),
-							)
-							return response.data
-						},
+						() => saveSection(this, data),
 						{
 							log: 'Failed to save settings:',
 							failed: (error) =>
@@ -1755,28 +1785,7 @@ export const useSettingsStore = defineStore('settings', {
 				flag: 'clearingCache',
 				run: () =>
 					attempt(
-						async () => {
-							const response = await axios.delete(
-								api('settings/cache'),
-								{ data: { type } },
-							)
-							// A refusal used to end here silently, and a success
-							// said nothing either: the dialog just closed. The
-							// clear report (type, results, totalCleared) carries no
-							// success flag; a failure comes back as an HTTP error,
-							// so only an explicit success: false is a refusal.
-							if (response.data?.success === false) {
-								throw new Error(
-									response.data.message
-										|| response.data.error
-										|| t('openregister', 'Unknown error'),
-								)
-							}
-							showSuccess(
-								t('openregister', 'Cache cleared successfully'),
-							)
-							await this.loadCacheStats()
-						},
+						() => clearCacheOfType(this, type),
 						{
 							log: 'Failed to clear cache:',
 							failed: (error) =>
