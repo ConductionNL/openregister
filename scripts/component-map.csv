@@ -5142,7 +5142,7 @@ Service/File/TiffLzwDecoder.php,,Service,,,,,Files
 Service/File/TiffPageRows.php,,Service,,,,,Files
 Service/File/TiffPageShape.php,,Service,,,,,Files
 AppHost/Controller/GenericReadinessController.php,,AppHost,,,,,Integrations
-Service/Reference/ReferenceCardDeclaration.php,,Service,,,,,Core
+Service/Reference/ReferenceCardDeclaration.php,,Service,,,,,Kernel
 Service/Task/TaskVerbList.php,152,Service,Work,Work/Service/Task/TaskVerbList.php,0,,Processes
 Service/Audit/RuleDigest.php,96,Service,Core,,0,,Core
 Service/Object/ObjectSaveCheck.php,8,Service,Service,Service/Object/ObjectSaveCheck.php,0,,Core
