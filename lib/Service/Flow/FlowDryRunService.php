@@ -172,15 +172,7 @@ class FlowDryRunService implements FlowDryRunServiceInterface {
 	private function walk(array $document, ObjectEntity $object, array $pins): array {
 		$dispatcher = new PreviewStepDispatcher(registry: $this->walk->registry);
 		$start = new FlowRunStart(flow: $document, store: new FlowRunMarkingStore(run: new FlowRun()), subject: $object, dispatcher: $dispatcher);
-		$context = [FlowRunMode::CONTEXT_KEY => FlowRunMode::DRY_RUN, FlowRunMode::LEGACY_KEY => true, 'pins' => $pins];
-		// A dry run acts as its caller, as a live run started by them would:
-		// steps that refuse an unattributed run are then previewed, not refused.
-		$caller = $this->lookups->session?->getUser()?->getUID();
-		if ($caller !== null && $caller !== '') {
-			$context['triggeredBy'] = $caller;
-		}
-
-		$result = $this->walk->engine->run(start: $start->withContext(context: $context));
+		$result = $this->walk->engine->run(start: $start->withContext(context: $this->dryRunContext(pins: $pins)));
 
 		$log = (array)($result['log'] ?? []);
 		$answer = [
@@ -193,6 +185,29 @@ class FlowDryRunService implements FlowDryRunServiceInterface {
 
 		return $answer;
 	}//end walk()
+
+	/**
+	 * The context a dry run walks with: its mode, the author's pins and its caller.
+	 *
+	 * A dry run acts as its caller, as a live run started by them would, so a
+	 * step that refuses an unattributed run is previewed instead of refused.
+	 * With nobody signed in the context carries no `triggeredBy`.
+	 *
+	 * @param array<string, mixed> $pins The author's pinned step output, by step id.
+	 *
+	 * @return array<string, mixed> The run context.
+	 *
+	 * @spec openspec/changes/flow-dry-run-attribution/specs/flow-engine/spec.md
+	 */
+	private function dryRunContext(array $pins): array {
+		$context = [FlowRunMode::CONTEXT_KEY => FlowRunMode::DRY_RUN, FlowRunMode::LEGACY_KEY => true, 'pins' => $pins];
+		$caller = $this->lookups->session?->getUser()?->getUID();
+		if ($caller !== null && $caller !== '') {
+			$context['triggeredBy'] = $caller;
+		}
+
+		return $context;
+	}//end dryRunContext()
 
 	/**
 	 * The name of each node and what it would do, by id.
