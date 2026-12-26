@@ -84,6 +84,8 @@ final class DbalSelectStatements {
 	 * @param DbalTarget $target The opened table; its reference carries the id.
 	 *
 	 * @return QueryBuilder The statement.
+	 *
+	 * @spec openspec/specs/dbal-virtual-registers/spec.md
 	 */
 	public function findStatement(DbalTarget $target): QueryBuilder {
 		$qb = $this->baseSelect(target: $target);
@@ -101,6 +103,8 @@ final class DbalSelectStatements {
 	 * @param array<string, mixed> $query  Query (filters/search/sort/limit/offset).
 	 *
 	 * @return QueryBuilder The statement.
+	 *
+	 * @spec openspec/specs/dbal-virtual-registers/spec.md
 	 */
 	public function listStatement(DbalTarget $target, array $query): QueryBuilder {
 		$qb = $this->baseSelect(target: $target);
@@ -121,6 +125,8 @@ final class DbalSelectStatements {
 	 * @param array<string, mixed> $query  Query (filters/search).
 	 *
 	 * @return QueryBuilder The statement.
+	 *
+	 * @spec openspec/specs/dbal-virtual-registers/spec.md
 	 */
 	public function countStatement(DbalTarget $target, array $query): QueryBuilder {
 		$qb = $target->connection->createQueryBuilder();
@@ -145,6 +151,8 @@ final class DbalSelectStatements {
 	 * @return string The FROM expression (quoted table, or aliased sub-select).
 	 *
 	 * @SuppressWarnings(PHPMD.StaticAccess) ReadOnlyReadScope is a stateless helper over its arguments; there is nothing to inject.
+	 *
+	 * @spec openspec/specs/dbal-virtual-registers/spec.md
 	 */
 	public function fromExpression(Connection $connection, array $config): string {
 		if ($this->config->isQueryBacked(config: $config) === true) {
