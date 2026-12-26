@@ -43,7 +43,7 @@ namespace OCA\OpenRegister\Service\ShippedBaseline;
 
 use DateTime;
 use OCA\OpenRegister\Db\AuditTrail;
-use OCA\OpenRegister\Db\AuditTrailMapperInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\Audit\RowStoreInterface;
 use OCP\IUserSession;
 use Psr\Log\LoggerInterface;
 use Symfony\Component\Uid\Uuid;
@@ -105,7 +105,7 @@ class ShippedConfigurationGuard {
 	 * @param ShippedBaselineStore   $baselines  Where the shipped definitions are kept.
 	 * @param GuardedDescriptorMerge $merge      The per-part merge.
 	 * @param DivergenceComparator   $comparator The four states.
-	 * @param AuditTrailMapperInterface       $audit      The hash-chained trail.
+	 * @param RowStoreInterface      $audit      The hash-chained trail.
 	 * @param IUserSession           $session    Who is acting.
 	 * @param LoggerInterface        $logger     The logger.
 	 */
@@ -113,7 +113,7 @@ class ShippedConfigurationGuard {
 		private readonly ShippedBaselineStore $baselines,
 		private readonly GuardedDescriptorMerge $merge,
 		private readonly DivergenceComparator $comparator,
-		private readonly AuditTrailMapperInterface $audit,
+		private readonly RowStoreInterface $audit,
 		private readonly IUserSession $session,
 		private readonly LoggerInterface $logger,
 	) {

@@ -22,7 +22,6 @@ namespace OCA\OpenRegister\Service\Configuration;
 
 use Closure;
 use GuzzleHttp\Client;
-use OCA\OpenRegister\Db\AuditTrailMapperInterface;
 use OCA\OpenRegister\Db\ConfigurationBindingMapperInterface;
 use OCA\OpenRegister\Db\ConfigurationDeploymentMapperInterface;
 use OCA\OpenRegister\Db\ConfigurationDraftMapperInterface;
@@ -33,6 +32,7 @@ use OCA\OpenRegister\Db\MappingMapper;
 use OCA\OpenRegister\Db\RegisterMapperInterface;
 use OCA\OpenRegister\Db\SchemaCatalog;
 use OCA\OpenRegister\Db\SchemaMapperInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\Audit\RowStoreInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\ObjectReaderInterface;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use OCA\OpenRegister\Kernel\Contracts\SchemaConfigurationCheckInterface;
@@ -712,7 +712,7 @@ final class ConfigurationServiceFactories {
 				decision: $container->get(ShippedAuthorizationDecision::class)
 			),
 			comparator: $comparator,
-			audit: $container->get(AuditTrailMapperInterface::class),
+			audit: $container->get(RowStoreInterface::class),
 			session: $container->get('OCP\IUserSession'),
 			logger: $container->get('Psr\Log\LoggerInterface')
 		);
