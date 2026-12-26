@@ -303,3 +303,5 @@ pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present s
 - 2026-12-26T11:23:15Z ag-5 end ConductionNL/keepiq#2512 PR #2513 ready (phpmd split)
 2026-12-26T11:19:58Z ag-7 end ConductionNL/nextcloud-vue#3668 measured on refstack, PERF-HANDOFF line ticked; hermiq#2469 CHANGES (split); keepiq#2499 duplicate fix reverted (waits on #2511)
 2026-12-26T11:21:49Z ag-1 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
+2026-12-26T11:52:06Z ag-1 end ConductionNL/shillinq#4279 findAll rows fixes pushed (67e7e3666), 4 failing test groups left
+- 2026-12-26T11:52:06Z ag-1 run-end 46m reason:story-done-next-taken stories:ConductionNL/shillinq#4279,ConductionNL/hermiq#2469(review)
