@@ -39,6 +39,8 @@ deptrac:
             - type: directory
               value: 'lib/Controller/Support/AccessLinkPlatform[.]php$'
             - type: directory
+              value: 'lib/Controller/Support/AdministratorOnlyGate[.]php$'
+            - type: directory
               value: 'lib/Controller/Support/AuditTrailPlatform[.]php$'
             - type: directory
               value: 'lib/Controller/Support/ControllerSession[.]php$'
@@ -230,6 +232,8 @@ deptrac:
               value: 'lib/Service/Calendar/ObjectDateEvents[.]php$'
             - type: directory
               value: 'lib/Service/Configuration/AppSettingsAccess[.]php$'
+            - type: directory
+              value: 'lib/Service/Configuration/DescriptorConfigIdsInterface[.]php$'
             - type: directory
               value: 'lib/Service/Connection/ConnectionReportForbiddenException[.]php$'
             - type: directory
@@ -443,8 +447,6 @@ deptrac:
           value: 'lib/Controller/Support/AccessLinkDomain[.]php$'
         - type: directory
           value: 'lib/Controller/Support/AccessLinkPageControllerServices[.]php$'
-        - type: directory
-          value: 'lib/Controller/Support/AdministratorOnlyGate[.]php$'
         - type: directory
           value: 'lib/Controller/Support/ApiSurfaceControllerServices[.]php$'
         - type: directory
@@ -5593,8 +5595,6 @@ deptrac:
           value: 'lib/Service/Configuration/ConfigurationTransferHandlers[.]php$'
         - type: directory
           value: 'lib/Service/Configuration/DescriptorConfigIds[.]php$'
-        - type: directory
-          value: 'lib/Service/Configuration/DescriptorConfigIdsInterface[.]php$'
         - type: directory
           value: 'lib/Service/Configuration/DistinctKeyBudget[.]php$'
         - type: directory

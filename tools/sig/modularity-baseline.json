@@ -1319,11 +1319,11 @@
  ],
  "exposed_loc": {
   "Compliance": 403,
-  "Configuration": 121,
-  "Core": 16329,
+  "Configuration": 89,
+  "Core": 16306,
   "Files": 264,
   "Integrations": 1912,
-  "Kernel": 15079,
+  "Kernel": 15134,
   "Notifications": 894,
   "Platform": 0,
   "Processes": 615,
@@ -1379,6 +1379,7 @@
   "lib/Contract/ToolInvocationRecorderInterface.php",
   "lib/Contract/UnlockRequest.php",
   "lib/Controller/Support/AccessLinkPlatform.php",
+  "lib/Controller/Support/AdministratorOnlyGate.php",
   "lib/Controller/Support/AuditTrailPlatform.php",
   "lib/Controller/Support/ControllerSession.php",
   "lib/Controller/Support/LinkedSourceActions.php",
@@ -2047,6 +2048,7 @@
   "lib/Service/CauseFrame.php",
   "lib/Service/ConfigLookup.php",
   "lib/Service/Configuration/AppSettingsAccess.php",
+  "lib/Service/Configuration/DescriptorConfigIdsInterface.php",
   "lib/Service/Connection/ConnectionReportForbiddenException.php",
   "lib/Service/Dbal/DbalConnectionException.php",
   "lib/Service/Dbal/QueryPreviewException.php",
@@ -2187,7 +2189,7 @@
   "lib/Support/RouteUrlTemplate.php",
   "lib/Support/UnknownFilterKeys.php"
  ],
- "kernel_loc": 18161,
+ "kernel_loc": 18216,
  "total_loc": 599033,
- "violation_degree": 0.0019
+ "violation_degree": 0.0004
 }
