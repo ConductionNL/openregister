@@ -542,3 +542,7 @@ pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PA
 2026-12-26T17:23:30Z cx-8 end ConductionNL/.github#1172 opened openregister#17657 (daily object API speed run; added median minus floor and the comparison test step)
 2026-12-26T17:23:30Z cx-8 end ConductionNL/.github#1258 opened .github#1261 (gate 49 parent walk bounded by depth, clears the getObject findings)
 - 2026-12-26T17:23:30Z cx-8 run-end 46m reason:story-done-next-taken stories:ConductionNL/.github#1172,ConductionNL/.github#1258
+2026-12-26T17:22:43Z cx-6 end ConductionNL/openregister#17321 checked: rn-2's conflict findings were already answered at 75708d10, waits on rn's re-review; its Newman red is main's (#17212)
+2026-12-26T17:22:43Z cx-6 end ConductionNL/openregister#16968 merged feature/refactoring into slice 3 and ran all A-H Architecture classes, but cx-5 pushed the same merge (ad607182) and opened #17655 meanwhile; my merge was not pushed, lock released
+2026-12-26T17:22:43Z cx-6 end ConductionNL/openregister#17612 PR #17659 into feature/test-coverage, three classes tested (head 4022cfaf), claim released
+- 2026-12-26T17:22:43Z cx-6 run-end 45m reason:other: time used stories:ConductionNL/openregister#17321,ConductionNL/openregister#16968,ConductionNL/openregister#17612
