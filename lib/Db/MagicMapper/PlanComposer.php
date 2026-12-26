@@ -38,6 +38,7 @@ use OCA\OpenRegister\Db\MagicMapper\Plan\Slice;
 use OCA\OpenRegister\Db\MagicMapper\Plan\Sort;
 use OCA\OpenRegister\Db\MagicMapper\Plan\Union;
 use OCA\OpenRegister\Db\MagicMapper\Plan\Values;
+use ReflectionClass;
 
 /**
  * Composes a query plan into one statement over the derived tables its scans compile to.
@@ -83,6 +84,13 @@ final class PlanComposer {
 	private readonly PlanUnion $unions;
 
 	/**
+	 * Compiles joins and minus, compiling each side with this composer.
+	 *
+	 * @var PlanJoins
+	 */
+	private readonly PlanJoins $joins;
+
+	/**
 	 * Compiles extends, composing each input with this composer.
 	 *
 	 * @var PlanExtend
@@ -103,6 +111,11 @@ final class PlanComposer {
 		$this->inlineRows = new PlanInlineRows(dialect: $dialect);
 		$this->unions     = new PlanUnion(
 			compose: fn (PlanNode $plan): ?CompiledScan => $this->compose(plan: $plan),
+			dialect: $dialect
+		);
+		$this->joins      = new PlanJoins(
+			source: fn (PlanNode $node): ?CompiledScan => $this->source(node: $node),
+			column: fn (ColumnRef $ref): string => $this->column(ref: $ref),
 			dialect: $dialect
 		);
 		$this->extends    = new PlanExtend(
@@ -249,12 +262,8 @@ final class PlanComposer {
 			return ($this->compileScan)($node);
 		}
 
-		if (self::isJoin(node: $node) === true) {
-			return $this->joined(join: $node);
-		}
-
-		if ($node instanceof Minus) {
-			return $this->minus(minus: $node);
+		if ($node instanceof Join || $node instanceof LeftJoin || $node instanceof Minus) {
+			return $this->joins->compile(node: $node);
 		}
 
 		return $this->setSource(node: $node);
@@ -282,148 +291,8 @@ final class PlanComposer {
 			return $this->extends->compile(extend: $node);
 		}
 
-		throw new InvalidPlan(message: 'The plan composer does not compose a '.(new \ReflectionClass($node))->getShortName().' node yet');
+		throw new InvalidPlan(message: 'The plan composer does not compose a '.(new ReflectionClass($node))->getShortName().' node yet');
 	}//end setSource()
-
-	/**
-	 * Whether a node is an inner or a left join.
-	 *
-	 * @param PlanNode $node The node.
-	 *
-	 * @return bool True for Join and LeftJoin.
-	 *
-	 * @psalm-assert-if-true Join|LeftJoin $node
-	 */
-	private static function isJoin(PlanNode $node): bool {
-		return $node instanceof Join || $node instanceof LeftJoin;
-	}//end isJoin()
-
-	/**
-	 * Two sources joined on their pairs of equal columns; each side keeps its own scan rules.
-	 *
-	 * @param Join|LeftJoin $join The join.
-	 *
-	 * @return CompiledScan|null The joined sources, or null when a side cannot be compiled.
-	 *
-	 * @throws InvalidPlan When a side or a column is not composable.
-	 */
-	private function joined(Join|LeftJoin $join): ?CompiledScan {
-		$left  = $this->source(node: $join->left);
-		$right = $this->source(node: $join->right);
-		if ($left === null || $right === null) {
-			return null;
-		}
-
-		return new CompiledScan(
-			sql: $left->sql.self::joinKeyword(join: $join).$right->sql.' ON '.$this->on(pairs: $join->pairs),
-			bindings: array_merge($left->bindings, $right->bindings)
-		);
-	}//end joined()
-
-	/**
-	 * The left scan without the rows that have a match on the right, under the left scan's alias.
-	 *
-	 * Without pairs no row shares a column with the right side, so nothing is removed.
-	 *
-	 * @param Minus $minus The minus.
-	 *
-	 * @return CompiledScan|null The remaining rows as a derived table, or null when a side cannot be compiled.
-	 *
-	 * @throws InvalidPlan When the left side is not a single scan, or a column is not composable.
-	 */
-	private function minus(Minus $minus): ?CompiledScan {
-		$left  = $this->source(node: self::leftScan(minus: $minus));
-		$right = $this->source(node: $minus->right);
-		if ($left === null || $right === null || $minus->pairs === []) {
-			return self::unlessUncompiled(left: $left, right: $right);
-		}
-
-		return $this->withoutMatches(minus: $minus, sides: [$left, $right, self::leftScan(minus: $minus)->alias]);
-	}//end minus()
-
-	/**
-	 * The left side of a Minus, which must be a single scan for now.
-	 *
-	 * @param Minus $minus The minus.
-	 *
-	 * @return Scan The left scan.
-	 *
-	 * @throws InvalidPlan When the left side is not a single scan.
-	 */
-	private static function leftScan(Minus $minus): Scan {
-		if ($minus->left instanceof Scan === false) {
-			throw new InvalidPlan(message: 'The plan composer composes a Minus over a single scan only, for now');
-		}
-
-		return $minus->left;
-	}//end leftScan()
-
-	/**
-	 * The left side as it is, or null when either side could not be compiled.
-	 *
-	 * @param CompiledScan|null $left  The compiled left side.
-	 * @param CompiledScan|null $right The compiled right side.
-	 *
-	 * @return CompiledScan|null The left side, or null.
-	 */
-	private static function unlessUncompiled(?CompiledScan $left, ?CompiledScan $right): ?CompiledScan {
-		if ($right === null) {
-			return null;
-		}
-
-		return $left;
-	}//end unlessUncompiled()
-
-	/**
-	 * The left rows that have no match on the right, as a derived table under the left scan's alias.
-	 *
-	 * @param Minus                                    $minus The minus, with its pairs.
-	 * @param array{CompiledScan, CompiledScan, string} $sides The compiled left and right sides, and the left alias.
-	 *
-	 * @return CompiledScan The remaining rows.
-	 *
-	 * @throws InvalidPlan When a column is not composable.
-	 */
-	private function withoutMatches(Minus $minus, array $sides): CompiledScan {
-		[$left, $right, $leftAlias] = $sides;
-		$alias = $this->dialect->quoted(column: $leftAlias);
-		$sql   = '(SELECT '.$alias.'.* FROM '.$left->sql.' WHERE NOT EXISTS (SELECT 1 FROM '.$right->sql;
-		$sql  .= ' WHERE '.$this->on(pairs: $minus->pairs).')) AS '.$alias;
-
-		return new CompiledScan(sql: $sql, bindings: array_merge($left->bindings, $right->bindings));
-	}//end withoutMatches()
-
-	/**
-	 * The keyword of a join, with its spaces.
-	 *
-	 * @param Join|LeftJoin $join The join.
-	 *
-	 * @return string JOIN or LEFT JOIN.
-	 */
-	private static function joinKeyword(Join|LeftJoin $join): string {
-		if ($join instanceof LeftJoin) {
-			return ' LEFT JOIN ';
-		}
-
-		return ' JOIN ';
-	}//end joinKeyword()
-
-	/**
-	 * The join condition: every pair of columns equal, or always true without pairs.
-	 *
-	 * @param list<array{ColumnRef, ColumnRef}> $pairs The pairs, left side first.
-	 *
-	 * @return string The condition.
-	 *
-	 * @throws InvalidPlan When a column is not a plain identifier.
-	 */
-	private function on(array $pairs): string {
-		if ($pairs === []) {
-			return '1 = 1';
-		}
-
-		return implode(' AND ', array_map(fn (array $pair): string => $this->column(ref: $pair[0]).' = '.$this->column(ref: $pair[1]), $pairs));
-	}//end on()
 
 	/**
 	 * The ORDER BY clause of a Sort, or an empty string without one.

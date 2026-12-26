@@ -39,6 +39,9 @@ use PHPUnit\Framework\TestCase;
 /**
  * Each scan compiles to a derived table that keeps tenant A only, as ScanCompiler does with
  * the organisation boundary. A join must not let a row of tenant B in through either side.
+ *
+ * @covers \OCA\OpenRegister\Db\MagicMapper\PlanComposer
+ * @covers \OCA\OpenRegister\Db\MagicMapper\PlanJoins
  */
 class PlanComposerJoinTest extends TestCase {
 
