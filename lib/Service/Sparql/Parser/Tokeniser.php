@@ -89,14 +89,7 @@ final class Tokeniser {
 		$position = ['offset' => 0, 'line' => 1, 'column' => 1];
 		while ($position['offset'] < strlen($text)) {
 			[$type, $spelling, $value] = $this->match(text: $text, position: $position);
-			if ($type === TokenType::STRING && preg_match('/\\\\u[dD][89a-fA-F][0-9a-fA-F]{2}/', $value) === 1) {
-				throw new SparqlSyntaxException(
-					problem: 'A string escapes a surrogate code point',
-					sparqlLine: $position['line'],
-					sparqlColumn: $position['column']
-				);
-			}
-
+			self::refuseSurrogate(value: $value, position: $position);
 			if ($type !== null) {
 				$tokens[] = new Token(type: $type, value: $this->meaning(type: $type, value: $value), line: $position['line'], column: $position['column']);
 			}
@@ -132,6 +125,26 @@ final class Tokeniser {
 			sparqlColumn: $position['column']
 		);
 	}//end match()
+
+	/**
+	 * Refuse a `\u` escape of a surrogate code point, which is no character.
+	 *
+	 * @param string                                     $value    The captured text.
+	 * @param array{offset: int, line: int, column: int} $position Where it starts.
+	 *
+	 * @return void
+	 *
+	 * @throws SparqlSyntaxException When the text escapes a surrogate.
+	 */
+	private static function refuseSurrogate(string $value, array $position): void {
+		if (preg_match('/\\\\u[dD][89a-fA-F][0-9a-fA-F]{2}/', $value) === 1) {
+			throw new SparqlSyntaxException(
+				problem: 'A string escapes a surrogate code point',
+				sparqlLine: $position['line'],
+				sparqlColumn: $position['column']
+			);
+		}
+	}//end refuseSurrogate()
 
 	/**
 	 * A token's meaning from its captured text: strings unescaped, keywords in upper case except `a`.

@@ -192,30 +192,44 @@ final class QueryParser {
 	}//end updateOperation()
 
 	/**
-	 * Refuse a variable in ground data, a variable graph in data, and a blank node in data or templates that delete.
+	 * Refuse a variable in ground data, and a blank node in data or templates that delete.
 	 *
-	 * @param list<array{graph: array<string,mixed>|null, triple: array<int,array<string,mixed>>}> $quads      The quads.
-	 * @param bool                                                                              $ground     Whether no variables are allowed (DATA).
-	 * @param bool                                                                              $blankNodes Whether blank nodes are allowed (INSERT).
+	 * @param list<array<string,mixed>>     $quads   The quads, each `['graph' => term|null, 'triple' => [s, p, o]]`.
+	 * @param array{var: bool, bnode: bool} $allowed Whether variables and blank nodes are allowed.
 	 *
 	 * @return void
 	 *
 	 * @throws SparqlSyntaxException On the first forbidden term.
 	 */
-	private function checkQuads(array $quads, bool $ground, bool $blankNodes): void {
+	private function checkQuads(array $quads, array $allowed): void {
 		foreach ($quads as $quad) {
 			foreach ([$quad['graph'], ...$quad['triple']] as $term) {
-				$type = ($term['type'] ?? '');
-				if (($type === 'var' && $ground === true) || ($type === 'bnode' && $blankNodes === false)) {
-					throw $this->tokens->error(expected: sprintf('no %s here (found %s)', ['var' => 'variable', 'bnode' => 'blank node'][$type], $term['value']));
-				}
-
-				if ($type === 'bnode' && str_contains($term['value'], ' ') === false) {
-					$this->pendingLabels[$term['value']] = true;
-				}
+				$this->checkQuadTerm(term: ($term ?? []), allowed: $allowed);
 			}
 		}
 	}//end checkQuads()
+
+	/**
+	 * Refuse one forbidden term, and remember a blank node label for the request.
+	 *
+	 * @param array<string,mixed>           $term    The term, empty for the default graph.
+	 * @param array{var: bool, bnode: bool} $allowed Whether variables and blank nodes are allowed.
+	 *
+	 * @return void
+	 *
+	 * @throws SparqlSyntaxException When the term is forbidden.
+	 */
+	private function checkQuadTerm(array $term, array $allowed): void {
+		$type = ($term['type'] ?? '');
+		if (($allowed[$type] ?? true) === false) {
+			$kind = ['var' => 'variable', 'bnode' => 'blank node'][$type];
+			throw $this->tokens->error(expected: sprintf('no %s here (found %s)', $kind, $term['value']));
+		}
+
+		if ($type === 'bnode' && str_contains($term['value'], ' ') === false) {
+			$this->pendingLabels[$term['value']] = true;
+		}
+	}//end checkQuadTerm()
 
 	/**
 	 * Refuse a blank node label that an earlier operation of the same request used.
@@ -322,6 +336,24 @@ final class QueryParser {
 	 */
 	private function dataOrModify(): array {
 		$next = $this->tokens->peek(ahead: 1)->value;
+		$this->refuseInsertWhere(next: $next);
+		if ($this->tokens->is(value: 'WITH') === false && ($next === 'DATA' || $next === 'WHERE')) {
+			return $this->groundOperation(next: $next);
+		}
+
+		return $this->modify();
+	}//end dataOrModify()
+
+	/**
+	 * Refuse `INSERT WHERE`, which SPARQL does not have.
+	 *
+	 * @param string $next The token after INSERT or DELETE.
+	 *
+	 * @return void
+	 *
+	 * @throws SparqlSyntaxException At the INSERT.
+	 */
+	private function refuseInsertWhere(string $next): void {
 		if ($this->tokens->is(value: 'INSERT') === true && $next === 'WHERE') {
 			throw new SparqlSyntaxException(
 				problem: 'INSERT WHERE is not SPARQL; use INSERT { ... } WHERE { ... }',
@@ -330,21 +362,26 @@ final class QueryParser {
 				expected: '{'
 			);
 		}
+	}//end refuseInsertWhere()
 
-		if ($this->tokens->is(value: 'WITH') === false && ($next === 'DATA' || $next === 'WHERE')) {
-			$keyword = $this->tokens->next()->value;
-			$this->tokens->next();
-			$quads = $this->quadPattern();
-			$this->checkQuads(quads: $quads, ground: ($next === 'DATA'), blankNodes: ($keyword === 'INSERT'));
-			if ($next === 'WHERE') {
-				return ['op' => 'modify', 'with' => null, 'delete' => $quads, 'insert' => [], 'using' => [], 'pattern' => self::quadAlgebra(quads: $quads)];
-			}
-
-			return ['op' => strtolower($keyword).'data', 'quads' => $quads];
+	/**
+	 * INSERT DATA, DELETE DATA or DELETE WHERE.
+	 *
+	 * @param string $next `DATA` or `WHERE`.
+	 *
+	 * @return array<string,mixed>
+	 */
+	private function groundOperation(string $next): array {
+		$keyword = $this->tokens->next()->value;
+		$this->tokens->next();
+		$quads = $this->quadPattern();
+		$this->checkQuads(quads: $quads, allowed: ['var' => ($next !== 'DATA'), 'bnode' => ($keyword === 'INSERT')]);
+		if ($next === 'WHERE') {
+			return ['op' => 'modify', 'with' => null, 'delete' => $quads, 'insert' => [], 'using' => [], 'pattern' => self::quadAlgebra(quads: $quads)];
 		}
 
-		return $this->modify();
-	}//end dataOrModify()
+		return ['op' => strtolower($keyword).'data', 'quads' => $quads];
+	}//end groundOperation()
 
 	/**
 	 * `(WITH <iri>)? (DELETE {..})? (INSERT {..})? (USING NAMED? <iri>)* WHERE {..}`.
@@ -360,7 +397,7 @@ final class QueryParser {
 		foreach (['DELETE' => 'delete', 'INSERT' => 'insert'] as $keyword => $key) {
 			if ($this->tokens->accept(value: $keyword) === true) {
 				$modify[$key] = $this->quadPattern();
-				$this->checkQuads(quads: $modify[$key], ground: false, blankNodes: ($keyword === 'INSERT'));
+				$this->checkQuads(quads: $modify[$key], allowed: ['var' => true, 'bnode' => ($keyword === 'INSERT')]);
 			}
 		}
 

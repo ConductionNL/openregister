@@ -47,20 +47,43 @@ final class ScopeRules {
 			'bgp' => self::termVariables(value: $node['triples']),
 			'path' => self::termVariables(value: [$node['subject'], $node['object']]),
 			'values' => $node['vars'],
-			'extend' => array_merge(self::inScope(node: $node['pattern']), [$node['var']]),
-			'graph', 'service' => array_merge(
-				self::termVariables(value: [($node['name'] ?? $node['endpoint'])]),
-				self::inScope(node: $node['pattern'])
-			),
-			'minus' => self::inScope(node: $node['args'][0]),
-			'join', 'leftjoin', 'union' => array_merge(self::inScope(node: $node['args'][0]), self::inScope(node: $node['args'][1])),
-			'group' => self::groupKeys(group: $node),
-			'project' => ($node['vars'] ?? self::inScope(node: $node['pattern'])),
-			default => self::inScope(node: $node['pattern']),
+			default => self::compositeScope(node: $node),
 		};
 
 		return array_values(array_unique($names));
 	}//end inScope()
+
+	/**
+	 * The scope of a node over other patterns.
+	 *
+	 * @param array<string,mixed> $node An algebra node.
+	 *
+	 * @return list<string>
+	 */
+	private static function compositeScope(array $node): array {
+		return match ($node['op']) {
+			'join', 'leftjoin', 'union' => array_merge(self::inScope(node: $node['args'][0]), self::inScope(node: $node['args'][1])),
+			'minus' => self::inScope(node: $node['args'][0]),
+			'group' => self::groupKeys(group: $node),
+			default => self::wrapperScope(node: $node),
+		};
+	}//end compositeScope()
+
+	/**
+	 * The scope of a node around one pattern: what it adds to it, or what it keeps.
+	 *
+	 * @param array<string,mixed> $node An algebra node with a `pattern`.
+	 *
+	 * @return list<string>
+	 */
+	private static function wrapperScope(array $node): array {
+		return match ($node['op']) {
+			'extend' => array_merge(self::inScope(node: $node['pattern']), [$node['var']]),
+			'graph', 'service' => array_merge(self::termVariables(value: [($node['name'] ?? $node['endpoint'])]), self::inScope(node: $node['pattern'])),
+			'project' => ($node['vars'] ?? self::inScope(node: $node['pattern'])),
+			default => self::inScope(node: $node['pattern']),
+		};
+	}//end wrapperScope()
 
 	/**
 	 * Refuse SELECT * over a grouped query, a projected variable that is not a grouping key,
@@ -78,24 +101,57 @@ final class ScopeRules {
 	 */
 	public static function checkProjection(?array $projection, array $scope, Token $at): void {
 		$group = self::find(node: $scope['algebra'], op: 'group');
-		if ($group !== null && $projection === null) {
+		if ($group !== null) {
+			$keys = array_merge(self::groupKeys(group: $group), ($scope['supplied'] ?? []));
+			self::checkGrouped(projection: $projection, keys: $keys, at: $at);
+		}
+
+		self::checkRebinds(projection: ($projection ?? []), bound: self::inScope(node: $scope['where']), at: $at);
+	}//end checkProjection()
+
+	/**
+	 * A grouped query projects no `*` and no variable outside its keys.
+	 *
+	 * @param list<array<string,mixed>>|null $projection The projection, null for `*`.
+	 * @param list<string>                   $keys       The grouping keys and trailing VALUES variables.
+	 * @param Token                          $at         Where to report an error.
+	 *
+	 * @return void
+	 *
+	 * @throws SparqlSyntaxException On the first broken rule.
+	 */
+	private static function checkGrouped(?array $projection, array $keys, Token $at): void {
+		if ($projection === null) {
 			throw self::error(problem: 'SELECT * is not allowed with GROUP BY or an aggregate', at: $at);
 		}
 
-		$bound = self::inScope(node: $scope['where']);
-		foreach (($projection ?? []) as $item) {
-			$keys = array_merge(self::groupKeys(group: ($group ?? ['by' => []])), ($scope['supplied'] ?? []));
-			if ($item['expr'] === null && $group !== null && in_array($item['var'], $keys, true) === false) {
+		foreach ($projection as $item) {
+			if ($item['expr'] === null && in_array($item['var'], $keys, true) === false) {
 				throw self::error(problem: sprintf('?%s is projected but is not a GROUP BY key', $item['var']), at: $at);
 			}
+		}
+	}//end checkGrouped()
 
+	/**
+	 * A SELECT expression binds no variable that is already in scope or projected before it.
+	 *
+	 * @param list<array<string,mixed>> $projection The projection.
+	 * @param list<string>              $bound      The variables in scope in the WHERE clause.
+	 * @param Token                     $at         Where to report an error.
+	 *
+	 * @return void
+	 *
+	 * @throws SparqlSyntaxException On the first rebinding.
+	 */
+	private static function checkRebinds(array $projection, array $bound, Token $at): void {
+		foreach ($projection as $item) {
 			if ($item['expr'] !== null && in_array($item['var'], $bound, true) === true) {
 				throw self::error(problem: sprintf('(... AS ?%s) rebinds a variable that is already in scope', $item['var']), at: $at);
 			}
 
 			$bound[] = $item['var'];
 		}
-	}//end checkProjection()
+	}//end checkRebinds()
 
 	/**
 	 * Refuse a trailing VALUES that names a variable a SELECT expression binds.
@@ -111,21 +167,29 @@ final class ScopeRules {
 	 * @spec openspec/changes/sparql-endpoint/tasks.md#task-A.4
 	 */
 	public static function checkTrailingValues(array $algebra, array $values, Token $at): void {
-		$selected = [];
-		$node     = $algebra;
-		while (isset($node['pattern']) === true && $node['op'] !== 'group') {
-			if ($node['op'] === 'extend' && ($node['select'] ?? false) === true) {
-				$selected[] = $node['var'];
-			}
-
-			$node = $node['pattern'];
-		}
-
-		$clash = array_intersect($values['vars'], $selected);
+		$clash = array_intersect($values['vars'], self::selectedVariables(algebra: $algebra));
 		if ($clash !== []) {
 			throw self::error(problem: sprintf('VALUES names ?%s, which a SELECT expression binds', reset($clash)), at: $at);
 		}
 	}//end checkTrailingValues()
+
+	/**
+	 * The variables the SELECT expressions bind, above any grouping.
+	 *
+	 * @param array<string,mixed> $algebra The query's algebra.
+	 *
+	 * @return list<string>
+	 */
+	private static function selectedVariables(array $algebra): array {
+		$selected = [];
+		for ($node = $algebra; isset($node['pattern']) === true && $node['op'] !== 'group'; $node = $node['pattern']) {
+			if (($node['select'] ?? false) === true) {
+				$selected[] = $node['var'];
+			}
+		}
+
+		return $selected;
+	}//end selectedVariables()
 
 	/**
 	 * The grouping keys of a group node: plain variables and `(expr AS ?v)` variables.
