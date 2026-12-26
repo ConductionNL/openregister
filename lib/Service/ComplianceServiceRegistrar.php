@@ -22,7 +22,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service;
 
-use OCA\OpenRegister\Db\DbRegistrar;
+use OCA\OpenRegister\Db\ServiceAliases;
 use OCA\OpenRegister\Service\Gdpr\GdprRegistrar;
 use OCP\AppFramework\Bootstrap\IRegistrationContext;
 
@@ -61,7 +61,7 @@ final class ComplianceServiceRegistrar {
 	 * @spec exclude Container wiring; no behaviour of its own.
 	 */
 	public static function register(IRegistrationContext $context): void {
-		DbRegistrar::bind(context: $context, bindings: ComplianceServiceBindings::BINDINGS);
+		ServiceAliases::bind(context: $context, bindings: ComplianceServiceBindings::BINDINGS);
 		GdprRegistrar::register(context: $context);
 	}//end register()
 }//end class
