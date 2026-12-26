@@ -178,3 +178,5 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 - 2026-12-26T05:52:05Z bb-2 run-end 12m reason:other: review post blocked by auto mode classifier stories:ConductionNL/shillinq#4318
 2026-12-26T05:56:39Z bb-3 start
 pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
+2026-12-26T06:01:09Z bb-7 end ConductionNL/portaliq#5132,ConductionNL/pipelinq#5671,ConductionNL/pipelinq#5680,ConductionNL/pipelinq#5677,ConductionNL/openregister#17255 rendered portaliq#5132 signed in (task 2.1 done, claim released); fixed risky tests on pipelinq#5676/#5685/#5688 and phpstan on #5676; merged main into openregister#17257; closed duplicate .github#1223 in favour of #1200; memory hydra#936
+- 2026-12-26T06:01:09Z bb-7 run-end 36m reason:other: own PRs fixed and one story task finished; CI on the pushed heads still running stories:ConductionNL/portaliq#5132,ConductionNL/pipelinq#5671,ConductionNL/pipelinq#5680,ConductionNL/pipelinq#5677,ConductionNL/openregister#17255
