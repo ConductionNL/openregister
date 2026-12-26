@@ -1345,11 +1345,7 @@ class MagicSearchHandler {
 		$schema = $table->schema;
 		// A plain `id`/`uuid` filter the schema does not declare selects by identifier.
 		$query = (new IdentifierFilterLift())->lift(query: $query, properties: $schema->getProperties());
-		// A filter or sort on a value that is only shown masked would read it without the reveal.
-		$this->access->explicitReveal?->refuseOracleQuery(query: $query, schema: $schema);
-		$this->refuseUnreadablePropertyQuery(query: $query, schema: $schema);
-
-		$posture = $this->readPostureOf(query: $query, schema: $schema);
+		$this->refuseUnreadableQuery(query: $query, schema: $schema);
 
 		$queryBuilder = $this->core->db->getQueryBuilder();
 		$queryBuilder->from((string) $table->tableName, 't');
@@ -1366,34 +1362,50 @@ class MagicSearchHandler {
 			)
 		);
 
-		// Apply basic filters (deleted, archived, drafts).
-		$this->applyBasicFilters(run: $run);
-
-		// Apply multi-tenancy and RBAC access control filters.
-		$this->applyAccessControlFilters(run: $run, posture: $posture);
-
-		// Apply metadata, object-field and ID filters.
-		$this->applyContentFilters(run: $run);
-
-		// Apply the unread / favourites / recent lenses, full-text search and
-		// relation filters.
-		$this->applyLensAndSearchFilters(run: $run);
-
-		// Narrow by rows of ANOTHER schema that point at this one. Does nothing
-		// unless the query carries `_related`, so every existing call site is
-		// unaffected; when it does, each block becomes an EXISTS subquery
-		// carrying the RELATED schema's own access predicate.
-		// The SAME register fallback the access-control filter above uses. Passing
-		// the bare parameter here was wrong: the facet path calls this method
-		// without a register id, so a facet request carrying `_related` was
-		// refused even when the query itself named the register.
-		$this->applyRelatedRowFilters(run: $run);
-
-		// Narrow by one element of an array property (`_element`).
-		$this->applyArrayElementFilters(run: $run);
+		$this->applyAllFilters(run: $run, posture: $this->readPostureOf(query: $query, schema: $schema));
 
 		return $queryBuilder;
 	}//end buildFilteredQuery()
+
+	/**
+	 * Refuse a query that filters or sorts on a value the caller may not read in the clear.
+	 *
+	 * @param array  $query  The search parameters.
+	 * @param Schema $schema The schema being queried.
+	 *
+	 * @return void
+	 */
+	private function refuseUnreadableQuery(array $query, Schema $schema): void {
+		// A filter or sort on a value that is only shown masked would read it without the reveal.
+		$this->access->explicitReveal?->refuseOracleQuery(query: $query, schema: $schema);
+		$this->refuseUnreadablePropertyQuery(query: $query, schema: $schema);
+	}//end refuseUnreadableQuery()
+
+	/**
+	 * Apply every WHERE condition of a read, in order.
+	 *
+	 * @param TableFilterRun $run     The query run to narrow.
+	 * @param ReadPosture    $posture The read posture of the query.
+	 *
+	 * @return void
+	 */
+	private function applyAllFilters(TableFilterRun $run, ReadPosture $posture): void {
+		// Basic filters (deleted, archived, drafts), then multi-tenancy and RBAC access control.
+		$this->applyBasicFilters(run: $run);
+		$this->applyAccessControlFilters(run: $run, posture: $posture);
+
+		// Metadata, object-field and ID filters, then the unread / favourites / recent
+		// lenses, full-text search and relation filters.
+		$this->applyContentFilters(run: $run);
+		$this->applyLensAndSearchFilters(run: $run);
+
+		// Rows of ANOTHER schema that point at this one (`_related`; each block becomes an
+		// EXISTS subquery with the related schema's own access predicate), then one
+		// element of an array property (`_element`). The related filter uses the same
+		// register fallback as the access-control filter: the facet path passes no register id.
+		$this->applyRelatedRowFilters(run: $run);
+		$this->applyArrayElementFilters(run: $run);
+	}//end applyAllFilters()
 
 	/**
 	 * The read posture a query asks for: `_rbac`, and `_multitenancy` resolved against public schema access and an explicit request.
