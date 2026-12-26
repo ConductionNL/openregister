@@ -31,6 +31,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\OpenRegister\Service\ExportService;
 use OCP\AppFramework\Http\DataDownloadResponse;
 use OCP\AppFramework\Http\Response;
+use Throwable;
 
 /**
  * The record, read with the user's rights, as a PDF download; null when it is not found.
@@ -58,6 +59,8 @@ final class RecordPdfDownload {
 	 * @param string               $id     The record's id.
 	 *
 	 * @return Response|null The PDF, or null.
+	 *
+	 * @throws Throwable When the record lookup fails; the controller turns it into its failure response.
 	 *
 	 * @spec openspec/specs/export-pdf-format/spec.md#requirement-a-single-record-exports-as-a-pdf
 	 */
