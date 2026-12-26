@@ -441,3 +441,5 @@ pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=prese
 2026-12-26T18:33:44Z rc-7 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
 2026-12-26T18:41:55Z rc-3 start
 pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
+- 2026-12-26T18:59:17Z rc-8 end ConductionNL/hydra#946 thematiq#3828 (grid previews hidden by visibility, image tile; FilesGrid 12 -> 6) and thematiq#3831 (shared folder plain; 12 -> 10) in review, claim kept; closed learniq#3654 (both slices merged, scope verified); opened and built thematiq#3829 in #3830 (red officeeuItemShape test on main)
+- 2026-12-26T18:59:17Z rc-8 run-end 45m reason:other: run used, hydra#946 continues next run stories:ConductionNL/learniq#3654,ConductionNL/hydra#946,ConductionNL/thematiq#3829
