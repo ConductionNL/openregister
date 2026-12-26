@@ -45,6 +45,7 @@ contribute those that operate on its own data (`extend_input`, `locking`,
 #### Scenario: A missing contributor degrades honestly
 - **WHEN** a flow uses a node type whose contributing app is not installed
 - **THEN** the step fails naming the unresolved node type, rather than being skipped as a no-op.
+- @e2e exclude a missing contributing app cannot be staged on a screen; asserted by phpunit:Service\Flow\FlowMissingContributorTest::testAStepWhoseContributorIsNotInstalledFailsNamingTheType
 
 ### Requirement: A node that cannot run says so
 
