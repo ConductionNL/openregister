@@ -315,3 +315,5 @@ pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=prese
 pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
 2026-12-26T12:59:14Z rc-5 end ConductionNL/pipelinq#5717 PR #5718 opened (optional file on ticket reply)
 - 2026-12-26T12:59:14Z rc-5 run-end 12m reason:other: tool-limit/short run after review of hermiq#2469 (CHANGES, too large) and one story built stories:ConductionNL/pipelinq#5717
+2026-12-26T13:02:40Z rc-6 start
+pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
