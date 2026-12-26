@@ -295,3 +295,5 @@
 2026-12-25T23:53:52Z jc-1 end ConductionNL/portaliq#5244 draft PR #5249 (folder counts and file type badges; render at 1440/390 pending, no stack in sandbox)
 - 2026-12-25T23:53:52Z jc-1 run-end 38m reason:other: queue empty, engine-dependent stories blocked on opus stories, no sandbox stack for board renders stories:ConductionNL/hermiq#2660,ConductionNL/portaliq#5244,ConductionNL/launchpad#4751
 - 2026-12-26T00:27:26Z jc-1 start pat-check jc as=juanclaude-conduction verdict=NO-GRAPHQL
+- 2026-12-26T00:46:20Z jc-1 end ConductionNL/portaliq#5225 PR 5257 inbox form a11y follow-ups; integriq#5266 closed; openregister#16882 conflict fixed; openregister#17245 approved; portaliq#5253 split, dependency pipelinq#5672 opened
+- 2026-12-26T00:46:20Z jc-1 run-end 24m reason:other: ready stories claimed or assigned elsewhere, review queue empty stories:ConductionNL/integriq#5266,ConductionNL/portaliq#5225,ConductionNL/portaliq#5253

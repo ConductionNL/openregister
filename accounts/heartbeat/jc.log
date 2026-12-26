@@ -174,3 +174,5 @@ pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present
 2026-12-26T00:48:13Z jc-8 end ConductionNL/.github#1218 PR #1219 ready for review (issue-keywords lets a fleet account close another fleet account's story); opened the story after it turned #5282 red
 2026-12-26T00:48:13Z jc-8 review openregister#16566 FIXED (merge main, generated component files regenerated); openregister#16901 APPROVE; openregister#16882 ACCEPT; merged main into approved red-held openregister#16521 #16549 #16623 #16883 #16911 #16914 #16933 #17052 #17070 #17089 (stale Frontend Coverage snapshots); #16905 skipped (regenerated component files differ after merge)
 - 2026-12-26T00:48:13Z jc-8 run-end 35m reason:story-done-next-taken stories:ConductionNL/integriq#5280,ConductionNL/.github#1218
+2026-12-26T00:45:41Z jc-3 end ConductionNL/thematiq#3793 draft PR 3795 (fill under picture dropped, vitest guard; e2e check next)
+- 2026-12-26T00:45:41Z jc-3 run-end 20m reason:other: reviews and handed-back PRs not mine; one small story advanced, rest needed a stack stories:ConductionNL/thematiq#3793,ConductionNL/learniq#3645
