@@ -22,6 +22,8 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Flow;
 
+use DateTime;
+
 /**
  * The pass's claim token and the limits of one stream walk.
  *
@@ -45,4 +47,42 @@ final class FlowStreamWalkLimits {
 		public readonly ?int $budget = null,
 	) {
 	}//end __construct()
+
+	/**
+	 * The pass this walk claims places with: its owner token and the per-run stream cap.
+	 *
+	 * @return ClaimPass
+	 *
+	 * @spec openspec/specs/flow-parallel-streams/spec.md#requirement-independent-branches-of-one-run-must-advance-independently
+	 */
+	public function claimPass(): ClaimPass {
+		return new ClaimPass(owner: $this->owner, runCap: $this->runCap);
+	}//end claimPass()
+
+	/**
+	 * A firing committed under this pass's owner token.
+	 *
+	 * @param FlowFiring $firing The firing, already placed on its stream.
+	 *
+	 * @return FlowPassFiring
+	 *
+	 * @spec openspec/specs/flow-parallel-streams/spec.md#requirement-independent-branches-of-one-run-must-advance-independently
+	 */
+	public function passFiring(FlowFiring $firing): FlowPassFiring {
+		return new FlowPassFiring(firing: $firing, owner: $this->owner);
+	}//end passFiring()
+
+	/**
+	 * How this pass ends the run, stamped now.
+	 *
+	 * @param bool        $enabled        Whether any transition is still enabled.
+	 * @param string|null $forcedTerminal A terminal status to force, or null.
+	 *
+	 * @return FlowRunEnding
+	 *
+	 * @spec openspec/specs/flow-parallel-streams/spec.md#requirement-independent-branches-of-one-run-must-advance-independently
+	 */
+	public function ending(bool $enabled, ?string $forcedTerminal): FlowRunEnding {
+		return new FlowRunEnding(owner: $this->owner, enabled: $enabled, forcedTerminal: $forcedTerminal, endedAt: new DateTime());
+	}//end ending()
 }//end class

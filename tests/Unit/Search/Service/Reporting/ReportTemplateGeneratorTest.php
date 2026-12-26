@@ -265,6 +265,22 @@ class ReportTemplateGeneratorTest extends TestCase {
 		}
 	}//end testAMetricListWithAnUnknownMetricOrAMissingFieldIsRefusedBeforeAnythingIsRead()
 
+	public function testATemplateWithAnAudienceIsRefusedWhenNobodyCanDecideWhoIsInIt(): void {
+		$template = $this->template();
+		$template['audience'] = ['groups' => ['controllers']];
+
+		$this->expectException(\OCA\OpenRegister\Exception\NotAuthorizedException::class);
+		$this->generator()->generate($template, new ReportPeriod('2026-01-01', '2026-12-31'), 'csv');
+	}//end testATemplateWithAnAudienceIsRefusedWhenNobodyCanDecideWhoIsInIt()
+
+	public function testAMalformedFalsyAudienceIsRefusedNotIgnored(): void {
+		$template = $this->template();
+		$template['audience'] = false;
+
+		$this->expectException(\OCA\OpenRegister\Exception\NotAuthorizedException::class);
+		$this->generator()->generate($template, new ReportPeriod('2026-01-01', '2026-12-31'), 'csv');
+	}//end testAMalformedFalsyAudienceIsRefusedNotIgnored()
+
 	public function testASectionWithoutRegisterOrSchemaIsRefused(): void {
 		$this->expectException(InvalidArgumentException::class);
 		$this->generator()->generate(['name' => 'x', 'sections' => [['key' => 't', 'type' => 'total']]], new ReportPeriod('2026-01-01', '2026-12-31'), 'csv');
