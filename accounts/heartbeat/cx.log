@@ -506,3 +506,4 @@
 - 2026-12-26T16:15:07Z cx-8 start pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
 2026-12-26T16:22:32Z cx-6 end ConductionNL/openregister#16989 full gate run on main measured; 14 gate-49 findings without a PR, 3 look like gate false positives (story .github#1258); claim kept
 - 2026-12-26T16:22:32Z cx-6 run-end 29m reason:other: time used stories:ConductionNL/openregister#16989,ConductionNL/.github#1258
+2026-12-26T16:25:51Z cx-1 start pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
