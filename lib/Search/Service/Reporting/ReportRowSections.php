@@ -137,6 +137,20 @@ class ReportRowSections {
 	}//end today()
 
 	/**
+	 * The read scope of one section over a period, on the render date.
+	 *
+	 * @param ReportSectionSource $source The section's data source.
+	 * @param ReportPeriod        $period The period.
+	 *
+	 * @return ReportReadScope
+	 *
+	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-configurable-report-templates
+	 */
+	public function scopeFor(ReportSectionSource $source, ReportPeriod $period): ReportReadScope {
+		return (new ReportReadWindow(period: $period, today: $this->today()))->scopeFor(source: $source);
+	}//end scopeFor()
+
+	/**
 	 * The data of any section: these sections here, every other one by the section query.
 	 *
 	 * @param ReportReadScope      $scope   Where the section reads, its period and the render date.

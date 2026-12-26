@@ -288,8 +288,7 @@ class ReportTemplateGenerator {
 	 */
 	private function resolvedSection(array $template, array $section, ReportPeriod $period, array $sets=[]): array {
 		$source = new ReportSectionSource(template: $template, section: $section);
-		$scope = (new ReportReadWindow(period: $period, today: $this->sectionQuery->today()))->scopeFor(source: $source);
-		$data = $this->sectionQuery->data(scope: $scope->withSets(sets: $sets), section: $section);
+		$data = $this->sectionQuery->data(scope: $this->sectionQuery->scopeFor(source: $source, period: $period)->withSets(sets: $sets), section: $section);
 		if ($this->vocabulary !== null) {
 			$data = $this->vocabulary->apply(source: $source, section: $section, data: $data);
 		}
