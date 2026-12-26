@@ -339,7 +339,7 @@ class AuthorizationService implements ConsumerCredentialCheckInterface {
 	 * @spec openspec/changes/authorization-service-public-hardened/specs/auth-system/spec.md
 	 */
 	#[\Override]
-	public function authorizeJwt(string $authorization, ?ConsumerSource $consumers=null): void {
+	public function authorizeJwt(string $authorization, ConsumerSource|null $consumers=null): void {
 		$this->resolvedConsumer = null;
 		$token = substr(string: $authorization, offset: strlen(string: 'Bearer '));
 

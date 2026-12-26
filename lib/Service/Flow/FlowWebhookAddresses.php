@@ -97,7 +97,7 @@ class FlowWebhookAddresses implements FlowWebhookAddressInterface {
 	 *
 	 * @return bool
 	 */
-	private static function isWanted(mixed $node, ?string $nodeId): bool {
+	private static function isWanted(mixed $node, string|null $nodeId): bool {
 		return is_array($node) === true
 			&& ($node['type'] ?? null) === TriggerWebhookNode::TYPE
 			&& trim((string)($node['config']['token'] ?? '')) !== ''

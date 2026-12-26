@@ -91,7 +91,7 @@ class PartyRoleSlotResolver {
 	 * @spec openspec/changes/grants-that-follow-a-slot-a-relation-or-a-reason/specs/rbac-scopes/spec.md#requirement-a-grant-may-name-a-role-slot-on-the-record-rather-than-a-principal-req-gsr-001
 	 */
 	public function rolesHeldBy(?string $userId, ?string $objectUuid): array {
-		if ($userId === null || $userId === '' || $objectUuid === null || $objectUuid === '') {
+		if (in_array($userId, [null, ''], true) === true || in_array($objectUuid, [null, ''], true) === true) {
 			return [];
 		}
 

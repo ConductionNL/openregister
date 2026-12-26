@@ -102,7 +102,7 @@ class MacroActionValidator {
 	 *
 	 * @spec openspec/specs/declared-actions/spec.md#requirement-a-macro-can-name-a-flow-its-schema-declares
 	 */
-	private function declaredRefusalFor(MacroActionBinding $binding, array $configuration): ?string {
+	private function declaredRefusalFor(MacroActionBinding $binding, array $configuration): string|null {
 		foreach (self::declaredFlows(configuration: $configuration) as $flow) {
 			if (is_array($flow) === false || trim((string)($flow['name'] ?? '')) !== $binding->flow) {
 				continue;

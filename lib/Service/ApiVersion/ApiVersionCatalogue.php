@@ -468,7 +468,7 @@ class ApiVersionCatalogue implements ApiVersionCatalogueInterface {
 	 *
 	 * @return ApiVersion|null The version, or null when every successor answers.
 	 */
-	private function brokenSuccessorLink(array $versions): ?ApiVersion {
+	private function brokenSuccessorLink(array $versions): ApiVersion|null {
 		foreach ($versions as $version) {
 			if ($version->successor === null) {
 				continue;

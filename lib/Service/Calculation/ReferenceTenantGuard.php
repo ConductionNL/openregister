@@ -130,7 +130,7 @@ class ReferenceTenantGuard {
 	 *
 	 * @spec openspec/specs/computed-fields/spec.md
 	 */
-	public function admits(?string $savingOrganisation, ObjectEntity $referenced): bool {
+	public function admits(string|null $savingOrganisation, ObjectEntity $referenced): bool {
 		// Rule 1: no organisation, no tenant.
 		if (in_array($referenced->getOrganisation(), [null, ''], true) === true) {
 			return true;

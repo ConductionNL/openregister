@@ -125,16 +125,7 @@ final class SearchFolding {
 	 */
 	public function column(string $quotedColumn, bool $nullSafe): string {
 		if ($this->platform === self::PLATFORM_POSTGRES) {
-			$text = "{$quotedColumn}::text";
-			if ($nullSafe === true) {
-				$text = "COALESCE({$quotedColumn}::text, '')";
-			}
-
-			if ($this->folded === true) {
-				return self::FOLD_FUNCTION . "({$text})";
-			}
-
-			return $text;
+			return $this->postgresColumn(quotedColumn: $quotedColumn, nullSafe: $nullSafe);
 		}
 
 		$value = $quotedColumn;
@@ -148,6 +139,27 @@ final class SearchFolding {
 
 		return "LOWER(CAST({$value} AS CHAR))";
 	}//end column()
+
+	/**
+	 * The column as text on PostgreSQL, folded when the folding function is installed.
+	 *
+	 * @param string $quotedColumn The quoted column reference.
+	 * @param bool   $nullSafe     Read null as the empty string.
+	 *
+	 * @return string The SQL expression.
+	 */
+	private function postgresColumn(string $quotedColumn, bool $nullSafe): string {
+		$text = "{$quotedColumn}::text";
+		if ($nullSafe === true) {
+			$text = "COALESCE({$quotedColumn}::text, '')";
+		}
+
+		if ($this->folded === true) {
+			return self::FOLD_FUNCTION . "({$text})";
+		}
+
+		return $text;
+	}//end postgresColumn()
 
 	/**
 	 * The expression a column is compared to.

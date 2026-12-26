@@ -260,23 +260,51 @@ class UnaryTestEvaluator {
 			return $value;
 		}
 
+		$boolean = self::booleanOf(value: $value);
+		if ($boolean !== null) {
+			return $boolean;
+		}
+
+		throw new DecisionEvaluationException(errorCode: 'type_mismatch', details: ['expected' => 'boolean', 'value' => $value]);
+	}//end coerceBoolean()
+
+	/**
+	 * The boolean an integer 0 or 1, or the string true or false (any case, trimmed), stands for.
+	 *
+	 * @param mixed $value The value.
+	 *
+	 * @return bool|null The boolean, or null when the value stands for none.
+	 *
+	 * @spec openspec/changes/shared-decision-table-evaluator/specs/shared-decision-tables/spec.md
+	 */
+	private static function booleanOf(mixed $value): bool|null {
 		if (is_int($value) === true && ($value === 0 || $value === 1)) {
 			return ($value === 1);
 		}
 
 		if (is_string($value) === true) {
-			$lower = strtolower(trim($value));
-			if ($lower === 'true') {
-				return true;
-			}
-
-			if ($lower === 'false') {
-				return false;
-			}
+			return self::booleanOfString(value: $value);
 		}
 
-		throw new DecisionEvaluationException(errorCode: 'type_mismatch', details: ['expected' => 'boolean', 'value' => $value]);
-	}//end coerceBoolean()
+		return null;
+	}//end booleanOf()
+
+	/**
+	 * The boolean the string true or false stands for, in any case and trimmed.
+	 *
+	 * @param string $value The string.
+	 *
+	 * @return bool|null The boolean, or null for any other string.
+	 *
+	 * @spec openspec/changes/shared-decision-table-evaluator/specs/shared-decision-tables/spec.md
+	 */
+	private static function booleanOfString(string $value): bool|null {
+		return match (strtolower(trim($value))) {
+			'true' => true,
+			'false' => false,
+			default => null,
+		};
+	}//end booleanOfString()
 
 	/**
 	 * Coerce to a Unix timestamp (int).
