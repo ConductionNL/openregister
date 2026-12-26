@@ -16,6 +16,7 @@ OpenRegister SHALL have no login page and no identity provider integration of it
 - **THEN** the dashboard loads without asking for credentials
 
 #### Scenario: No identity provider code ships in OpenRegister
+<!-- @e2e exclude covered by PHPUnit NoIdentityProviderClientTest::testNoIdentityProviderClientShipsInLib (scans lib/ for an OpenID Connect, SAML or LDAP client; mutation-checked) (phpunit). -->
 - **GIVEN** the repository at any release tag
 - **WHEN** `lib/` is searched for an OpenID Connect, SAML or LDAP client
 - **THEN** none is found

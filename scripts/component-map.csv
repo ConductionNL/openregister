@@ -3960,6 +3960,7 @@ Service/Vocabulary/ConceptLifecycle.php,145,Service,Service,Service/Vocabulary/C
 Service/Vocabulary/ConceptRepository.php,202,Service,Service,Service/Vocabulary/ConceptRepository.php,0,,Core
 Service/Vocabulary/ConceptShapeGuard.php,63,Service,Service,Service/Vocabulary/ConceptShapeGuard.php,0,,Core
 Service/Vocabulary/VocabularyDeclarationResolver.php,60,Service,Service,Service/Vocabulary/VocabularyDeclarationResolver.php,0,,Core
+Service/Vocabulary/VocabularyLabels.php,,Service,,,,,Core
 Service/VocabularyImportService.php,486,Service,Configuration,Configuration/Service/VocabularyImportService.php,0,42,Configuration
 Service/WebhookDeliveryAttempt.php,12,Service,Service,Service/WebhookDeliveryAttempt.php,0,,Integrations
 Service/WebhookDeliveryRecorder.php,204,Service,Service,Service/WebhookDeliveryRecorder.php,0,,Integrations
@@ -5397,6 +5398,9 @@ Service/IdentifierSchemePass.php,,Service,,,,,Core
 Service/IdentifierSchemeCarryOver.php,,Service,,,,,Core
 Service/IdentifierSchemeMigrationRequest.php,,Service,,,,,Core
 Service/IdentifierSchemeMigrationStores.php,,Service,,,,,Core
+Service/IdentifierSchemeBatch.php,,Service,,,,,Core
+Service/IdentifierSchemeDeclarations.php,,Service,,,,,Core
+Service/IdentifierObjectRewrite.php,,Service,,,,,Core
 Controller/PersonalTokenGrantsController.php,,Controller,Access,Access/Controller/PersonalTokenGrantsController.php,0,,Core
 Controller/Support/PersonalTokenGrantsServices.php,,Controller,Access,Access/Controller/Support/PersonalTokenGrantsServices.php,0,,Core
 Controller/Support/PersonalTokenGrantCallers.php,,Controller,Access,Access/Controller/Support/PersonalTokenGrantCallers.php,0,,Core
@@ -5620,6 +5624,9 @@ Service/Task/OverdueOpenTasks.php,,Service,,,,,Processes
 Event/ObjectWriteRequestEvent.php,,Event,,,,,Kernel
 Listener/WebhookRequestInterceptionListener.php,,Listener,,,,,Integrations
 BackgroundJob/Support/AbandonedFlowClaim.php,,BackgroundJob,,,,,Processes
+BackgroundJob/Support/CrashedSliceRecovery.php,,BackgroundJob,,,,,Processes
+BackgroundJob/Support/CrashedSliceResume.php,,BackgroundJob,,,,,Processes
+BackgroundJob/Support/FlowClaimReaper.php,,BackgroundJob,,,,,Processes
 BackgroundJob/Support/FlowReapRun.php,,BackgroundJob,,,,,Processes
 BackgroundJob/Support/AutoTransitionServices.php,,BackgroundJob,,,,,Processes
 BackgroundJob/Support/BulkJobServices.php,,BackgroundJob,,,,,Processes
@@ -6568,6 +6575,7 @@ Listener/ConsentWriteOrigin.php,,Listener,,,,,Processes
 Service/Flow/FlowDeadEndGate.php,,Service,,,,,Processes
 Service/Flow/Nodes/SubFlowChildRuns.php,,Service,,,,,Processes
 Service/Object/OrphanSharedDataCheck.php,,Service,,,,,Core
+Service/Object/OwnIdProperty.php,,Service,,,,,Core
 Service/Flow/Bpmn/BpmnImportDocument.php,,Service,,,,,Processes
 Service/Flow/Nodes/AwaitSignalRequest.php,,Service,,,,,Processes
 Service/Flow/FlowSubjectLookup.php,,Service,,,,,Processes
@@ -6580,6 +6588,7 @@ Db/MagicMapper/MagicTombstoneReuse.php,,Db,,,,,Core
 Service/Lifecycle/LifecycleTransientInputs.php,,Service,,,,,Processes
 Db/FlowRun/FlowRunSampledJson.php,,Db,,,,,Processes
 Db/FlowRun/FlowRunTerminalPlaceItems.php,,Db,,,,,Processes
+Db/FlowRun/FlowRunSharedValues.php,,Db,,,,,Processes
 Repair/MigrateImportSourceSnapshots.php,,Repair,,,,,Core
 Event/ObjectNoteChangedEvent.php,,Event,,,,,Kernel
 Files/Service/NoteChangeAnnouncing.php,,Files,,,,,Files
@@ -6663,6 +6672,7 @@ Controller/Support/TimeTrackerLinkActions.php,,Controller,,,,,Integrations
 Kernel/Contracts/Core/Import/MatchLookupFailedException.php,,Kernel,,,,,Core
 Kernel/Contracts/Core/Import/MatchQuery.php,,Kernel,,,,,Core
 Kernel/Contracts/Core/SchemaChangelogRecorderInterface.php,,Kernel,,,,,Core
+Kernel/Contracts/Core/VocabularyLabelsInterface.php,,Kernel,,,,,Core
 BackgroundJob/ExampleSetConfigTriggerJob.php,,BackgroundJob,,,,,Configuration
 Service/ExampleSet/ExampleSetOrganisationCreator.php,,Service,,,,,Configuration
 Service/PropertyWriteOnlyRules.php,,Service,,,,,Core
@@ -6675,5 +6685,13 @@ Listener/DeclaredFlowRights.php,,Listener,,,,,Processes
 Controller/Support/SchemaImportPersister.php,,Controller,,,,,Core
 Controller/Support/SchemaImportSource.php,,Controller,,,,,Core
 Controller/Support/ScopeCatalogue.php,,Controller,,,,,Core
+Search/Service/Reporting/JsonReportWriter.php,,Search,,,,,Search
 Search/Service/Reporting/ReportTemplateAudience.php,,Search,,,,,Search
+Search/Service/Reporting/ReportMultiValueGroups.php,,Search,,,,,Search
+Search/Service/Reporting/ReportVocabularyRows.php,,Search,,,,,Search
 Service/PropertyRbacWriteOnlyMethods.php,,Service,,,,,Core
+Service/Rbac/RecordOwnerAssignment.php,29,Service,Access,Access/Service/Rbac/RecordOwnerAssignment.php,0,,Core
+Kernel/Contracts/Core/RecordOwnerAssignmentInterface.php,,Kernel,,,,,Core
+Kernel/Contracts/Core/OwnerTarget.php,,Kernel,,,,,Core
+Kernel/Contracts/Core/OwnerHandoff.php,,Kernel,,,,,Core
+Service/SchemaImport/Rdf/,,Service,,,,,Core
