@@ -30,6 +30,7 @@ AppHost/Observability/MetricDescriptor.php,170,AppHost,Platform,Platform/AppHost
 AppHost/Observability/MetricSample.php,20,AppHost,Platform,Platform/AppHost/Observability/MetricSample.php,62,,Kernel
 AppHost/Observability/MetricSourceInterface.php,7,AppHost,Platform,Platform/AppHost/Observability/MetricSourceInterface.php,0,,Integrations
 AppHost/Observability/MetricsEngine.php,137,AppHost,Platform,Platform/AppHost/Observability/MetricsEngine.php,25,,Integrations
+AppHost/Observability/MetricSampleCache.php,,AppHost,,,,,Integrations
 AppHost/Observability/ObservabilityManifest.php,132,AppHost,Platform,Platform/AppHost/Observability/ObservabilityManifest.php,0,,Integrations
 AppHost/Observability/ObservabilityValidationException.php,5,AppHost,Platform,Platform/AppHost/Observability/ObservabilityValidationException.php,0,,Integrations
 AppHost/Observability/PrometheusRenderer.php,64,AppHost,Platform,Platform/AppHost/Observability/PrometheusRenderer.php,1,,Integrations
