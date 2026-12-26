@@ -53,20 +53,17 @@ final class ReportPivotTable {
 	public function table(array $section, array $pivot): array {
 		$columns = array_map(static fn (mixed $column): string => (string)$column, (array)($pivot['columns'] ?? []));
 		$empty = $this->emptyCell(section: $section);
-		$values = $this->cellValues(cells: (array)($pivot['cells'] ?? []));
+		$line = static fn (string $label, array $byColumn): array => array_merge(
+			[$label],
+			array_map(static fn (string $column): mixed => ($byColumn[$column] ?? $empty), $columns)
+		);
+		$cells = $this->cellValues(cells: (array)($pivot['cells'] ?? []));
 		$rows = [];
-		foreach ((array)($pivot['rowTotals'] ?? []) as $total) {
-			$key = (string)($total['key'] ?? '');
-			$line = [(string)($total['label'] ?? $key)];
-			foreach ($columns as $column) {
-				$line[] = ($values[$key][$column] ?? $empty);
-			}
-
-			$line[] = ($total['value'] ?? $empty);
-			$rows[] = $line;
+		foreach ($this->groups(groups: (array)($pivot['rowTotals'] ?? [])) as $total) {
+			$rows[] = array_merge($line((string)($total['label'] ?? $total['key']), ($cells[$total['key']] ?? [])), [($total['value'] ?? $empty)]);
 		}
 
-		$rows[] = $this->totalRow(columns: $columns, columnTotals: (array)($pivot['columnTotals'] ?? []), empty: $empty);
+		$rows[] = array_merge($line(self::TOTAL, array_column($this->groups(groups: (array)($pivot['columnTotals'] ?? [])), 'value', 'key')), [null]);
 
 		return ['columns' => array_merge([(string)($section['groupBy'] ?? '')], $columns, [self::TOTAL]), 'rows' => $rows];
 	}//end table()
@@ -90,31 +87,22 @@ final class ReportPivotTable {
 	}//end cellValues()
 
 	/**
-	 * The last row: `Total`, the column totals in column order, and an empty corner.
+	 * The well-formed groups of a total list, each with its key as a string.
 	 *
-	 * @param array<int, string> $columns The column keys, in order.
-	 * @param array<int, mixed> $columnTotals The pivot's column totals (`key`, `value`).
-	 * @param int|null $empty The value of a column without a total.
+	 * @param array<int, mixed> $groups A total list (`key`, `value`, an optional `label`).
 	 *
-	 * @return array<int, mixed>
+	 * @return array<int, array<string, mixed>>
 	 */
-	private function totalRow(array $columns, array $columnTotals, ?int $empty): array {
-		$byKey = [];
-		foreach ($columnTotals as $total) {
-			if (is_array($total) === true) {
-				$byKey[(string)($total['key'] ?? '')] = ($total['value'] ?? null);
+	private function groups(array $groups): array {
+		$result = [];
+		foreach ($groups as $group) {
+			if (is_array($group) === true) {
+				$result[] = array_merge($group, ['key' => (string)($group['key'] ?? '')]);
 			}
 		}
 
-		$line = [self::TOTAL];
-		foreach ($columns as $column) {
-			$line[] = ($byKey[$column] ?? $empty);
-		}
-
-		$line[] = null;
-
-		return $line;
-	}//end totalRow()
+		return $result;
+	}//end groups()
 
 	/**
 	 * The value of a pair without a cell: 0 for count and sum, empty otherwise.
