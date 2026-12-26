@@ -201,7 +201,7 @@
                 "logger.info": [
                     "[ChatController] Message feedback updated",
                     {
-                        "file": "ChatController.php",
+                        "file": "ChatFeedbackWriter.php",
                         "feedbackId": 8,
                         "messageId": 42,
                         "type": "negative",
@@ -451,7 +451,7 @@
                 "logger.info": [
                     "[ChatController] Message feedback created",
                     {
-                        "file": "ChatController.php",
+                        "file": "ChatFeedbackWriter.php",
                         "feedbackId": 9,
                         "messageId": 42,
                         "type": "negative",
@@ -536,7 +536,7 @@
                 "logger.info": [
                     "[ChatController] Message feedback created",
                     {
-                        "file": "ChatController.php",
+                        "file": "ChatFeedbackWriter.php",
                         "feedbackId": 9,
                         "messageId": 42,
                         "type": "negative",
@@ -623,7 +623,7 @@
                 "logger.info": [
                     "[ChatController] Message feedback created",
                     {
-                        "file": "ChatController.php",
+                        "file": "ChatFeedbackWriter.php",
                         "feedbackId": 9,
                         "messageId": 42,
                         "type": "positive",
