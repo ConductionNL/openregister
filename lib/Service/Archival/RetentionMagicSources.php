@@ -115,22 +115,36 @@ class RetentionMagicSources {
 				continue;
 			}
 
-			try {
-				$schemaIds = $register->getSchemas();
-			} catch (\Throwable) {
-				// The walk below meets this register and handles it as before; the preload only skips it.
-				continue;
-			}
-
-			foreach ($schemaIds as $schemaId) {
-				if (is_numeric($schemaId) === true) {
-					$ids[(int)$schemaId] = (int)$schemaId;
-				}
-			}
+			$ids += self::numericSchemaIds(register: $register);
 		}
 
 		return array_values($ids);
 	}//end schemaIdsOf()
+
+	/**
+	 * The numeric schema ids of one register, keyed by themselves; none when its schemas cannot be read.
+	 *
+	 * @param Register $register The register.
+	 *
+	 * @return array<int, int> The ids.
+	 */
+	private static function numericSchemaIds(Register $register): array {
+		try {
+			$schemaIds = $register->getSchemas();
+		} catch (\Throwable) {
+			// The walk below meets this register and handles it as before; the preload only skips it.
+			return [];
+		}
+
+		$ids = [];
+		foreach ($schemaIds as $schemaId) {
+			if (is_numeric($schemaId) === true) {
+				$ids[(int)$schemaId] = (int)$schemaId;
+			}
+		}
+
+		return $ids;
+	}//end numericSchemaIds()
 
 	/**
 	 * Every register, unscoped; none when they cannot be enumerated.
