@@ -37,11 +37,15 @@ final class ReportCurrentValueRule {
 
 	/**
 	 * The related schema.
+	 *
+	 * @var string
 	 */
 	public readonly string $schema;
 
 	/**
 	 * The related object's register, or null for the section's own.
+	 *
+	 * @var string|null
 	 */
 	public readonly ?string $register;
 
@@ -54,16 +58,22 @@ final class ReportCurrentValueRule {
 
 	/**
 	 * The row's compared field.
+	 *
+	 * @var string
 	 */
 	public readonly string $field;
 
 	/**
 	 * The related object's compared field.
+	 *
+	 * @var string
 	 */
 	public readonly string $relatedField;
 
 	/**
 	 * The comparison.
+	 *
+	 * @var string
 	 */
 	public readonly string $operator;
 
