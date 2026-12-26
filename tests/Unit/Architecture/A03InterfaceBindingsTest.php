@@ -26,6 +26,7 @@ use OCA\OpenRegister\Db\MagicMapper;
 use OCA\OpenRegister\Db\MagicMapper\MagicRbacPredicateInterface;
 use OCA\OpenRegister\Db\MagicMapper\MagicOrganisationBoundaryInterface;
 use OCA\OpenRegister\Db\MagicMapper\MagicColumnDriftInterface;
+use OCA\OpenRegister\Db\MagicMapper\MagicDecimalWideningInterface;
 use OCA\OpenRegister\Db\MagicMapper\MagicFolderLookupInterface;
 use OCA\OpenRegister\Db\MagicMapper\MagicIdentifierLookupInterface;
 use OCA\OpenRegister\Db\MagicMapper\MagicMultiTableSearchInterface;
@@ -87,6 +88,7 @@ final class A03InterfaceBindingsTest extends TestCase {
 		MagicRbacPredicateInterface::class,
 		MagicOrganisationBoundaryInterface::class,
 		MagicColumnDriftInterface::class,
+		MagicDecimalWideningInterface::class,
 		MagicFolderLookupInterface::class,
 		MagicIdentifierLookupInterface::class,
 		MagicMultiTableSearchInterface::class,
