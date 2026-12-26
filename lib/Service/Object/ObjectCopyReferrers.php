@@ -23,6 +23,7 @@ use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
+use OCA\OpenRegister\Service\WriteCause;
 use Throwable;
 
 /**
@@ -53,15 +54,18 @@ final class ObjectCopyReferrers {
 	 * @return ObjectEntity|null
 	 *
 	 * @spec openspec/specs/objects-crud/spec.md#requirement-an-object-can-be-copied-with-the-links-the-caller-chooses
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) (new WriteCause())->asLookup() is the ambient audit-cause frame; there is no instance to inject.
 	 */
 	public function read(array $meta, array $referrer): ?ObjectEntity {
 		try {
-			return $this->objects->find(
+			// A lookup to add the copy's link, not a person opening the referrer: no recent read is recorded.
+			return (new WriteCause())->asLookup(fn () => $this->objects->find(
 				id: (string) ($meta['id'] ?? $referrer['id']),
 				options: new ObjectFindOptions(register: ($meta['register'] ?? null), schema: ($meta['schema'] ?? null)),
 				_rbac: true,
 				_multitenancy: true
-			);
+			));
 		} catch (Throwable) {
 			return null;
 		}
