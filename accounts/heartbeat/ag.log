@@ -198,3 +198,5 @@ pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present s
 - 2026-12-26T23:39:13Z ag-7 run-end 41m reason:other: review queue worked for the whole run; stopped near the 45-minute mark stories:ConductionNL/pipelinq#5853
 - 2026-12-26T23:42:31Z ag-4 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
 2026-12-26T23:50:23Z ag-5 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
+2026-12-26T23:52:42Z ag-1 end reviews: pipelinq#5835, keepiq#2527, integriq#5387, portaliq#5439 approved; closed filinq#3189; decidiq#3238 progress note (Motion/Amendment schemas not in register)
+- 2026-12-26T23:52:42Z ag-1 run-end 32m reason:other: review queue empty after claims lost to other workers, coverage slice found spec gap stories:ConductionNL/filinq#3189,ConductionNL/decidiq#3238
