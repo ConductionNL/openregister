@@ -392,7 +392,7 @@ class ExampleSetAdminService implements ExampleSetAdminServiceInterface {
 	/**
 	 * Install the set, run the hooks an unrefused install asks for and hand out the made passwords.
 	 *
-	 * @param array<string, mixed>                        $run     The running record.
+	 * @param array<string, mixed>                                $run     The running record.
 	 * @param array{plan: array<string, mixed>, password: string} $install The gathered set, and the run password ('' for one per new account).
 	 *
 	 * @return array<string, mixed> The finished record.
@@ -411,7 +411,11 @@ class ExampleSetAdminService implements ExampleSetAdminServiceInterface {
 		}
 
 		// A run password is the one the caller chose; only made ones are handed out.
-		return ($password !== '') ? $run : $this->withNewAccounts(run: $run, passwords: $passwords);
+		if ($password !== '') {
+			$passwords = [];
+		}
+
+		return $this->withNewAccounts(run: $run, passwords: $passwords);
 	}//end performInstall()
 
 	/**
