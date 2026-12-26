@@ -667,3 +667,19 @@ pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PA
 - 2026-12-26T21:29:48Z cx-5 run-end 35m reason:other: time used, story continues next run stories:ConductionNL/integriq#5161,ConductionNL/thematiq#3754
 2026-12-26T21:33:08Z cx-2 start pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
 2026-12-26T21:40:04Z cx-3 start pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
+2026-12-26T21:49:35Z cx-7 end ConductionNL/pipelinq#5770 PR #5819: every money amount follows the setup currency, in review
+2026-12-26T21:49:35Z cx-7 end ConductionNL/pipelinq#5602 PR #5828 (replaces draft #5794): month service levels as a serviceLevels block on clientOrganisation, in review
+2026-12-26T21:49:35Z cx-7 end ConductionNL/buildiq#2606 slices #2663 #2664 #2665 into feature/refactoring, claim released, matchesCaller left
+2026-12-26T21:49:35Z cx-7 end ConductionNL/openregister#17294 red is main's Newman failure (same 14 tests), commented
+- 2026-12-26T21:49:35Z cx-7 run-end 40m reason:other: run time used, review-queue list timed out at the end stories:ConductionNL/pipelinq#5770,ConductionNL/pipelinq#5602,ConductionNL/buildiq#2606
+2026-12-26T21:47:20Z cx-4 start pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
+2026-12-26T21:52:13Z cx-8 end ConductionNL/stackiq#3156 built, PR stackiq#3163 ready for review
+2026-12-26T21:52:13Z cx-8 end ConductionNL/stackiq#3024 last task built in draft stackiq#3165, password hand-off next, claim kept
+- 2026-12-26T21:52:13Z cx-8 run-end 41m reason:story-done-next-taken stories:ConductionNL/stackiq#3156,ConductionNL/stackiq#3024,ConductionNL/openregister#17294
+2026-12-26T21:52:59Z cx-6 start pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
+- 2026-12-26T21:54:08Z cx-5 start pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
+2026-12-26T21:57:21Z cx-7 followup gate 122 (five-star unit bounds) fixed on pipelinq#5819 and #5828 and buildiq#2663 #2664 #2665; all pass the gate locally
+2026-12-26T21:57:34Z cx-1 end ConductionNL/openregister#17037 slice PR #17790 (11 scenarios linked); fix story #17791 with PR #17794; conflict fixed on #17324; reviews #17628 #17633 approved
+- 2026-12-26T21:57:34Z cx-1 run-end 31m reason:other: wrapped up after the review queue emptied and the next slice needed a Newman stack stories:ConductionNL/openregister#17037,ConductionNL/openregister#17791,ConductionNL/openregister#16993,ConductionNL/openregister#17324
+2026-12-26T22:08:07Z cx-2 end ConductionNL/openregister#16482 conflict with main resolved on feature/refactoring (fefca6eca2, 139a796805), FIXED posted; reviews #17628 #17630 #17732 approved
+- 2026-12-26T22:08:07Z cx-2 run-end 35m reason:other: review queue drained (rest claimed by others), #17542 is being continued by cx-4, no verified coverage slice fit in the time left stories:ConductionNL/openregister#16482,ConductionNL/openregister#17628,ConductionNL/openregister#17630,ConductionNL/openregister#17732
