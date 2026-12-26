@@ -62,15 +62,15 @@ final class DraftPromotionWrites {
 	/**
 	 * Save the merged object over the published one through the normal save path.
 	 *
-	 * @param ObjectEntity $merged    The published object with the draft's changes.
-	 * @param ObjectEntity $published The published object.
-	 * @param Schema       $schema    The object's schema.
+	 * @param array<string, mixed> $merged    The published data with the draft's changes, as DraftService::merged() returns it.
+	 * @param ObjectEntity         $published The published object.
+	 * @param Schema               $schema    The object's schema.
 	 *
 	 * @return ObjectEntity The saved object.
 	 *
 	 * @throws Throwable What the save refuses with (validation, hooks).
 	 */
-	public function saveMerged(ObjectEntity $merged, ObjectEntity $published, Schema $schema): ObjectEntity {
+	public function saveMerged(array $merged, ObjectEntity $published, Schema $schema): ObjectEntity {
 		return $this->objects->saveObject(
 			object: $merged,
 			options: new ObjectSaveOptions(
