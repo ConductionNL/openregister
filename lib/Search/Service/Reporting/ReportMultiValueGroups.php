@@ -65,7 +65,7 @@ final class ReportMultiValueGroups {
 	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-configurable-report-templates
 	 */
 	public function applies(ReportSectionSource $source, array $section): bool {
-		if ((string)($section['type'] ?? 'grouped') !== 'grouped') {
+		if ((string)($section['type'] ?? 'grouped') !== 'grouped' || array_intersect_key($section, ReportNestedSums::KEYS) !== []) {
 			return false;
 		}
 

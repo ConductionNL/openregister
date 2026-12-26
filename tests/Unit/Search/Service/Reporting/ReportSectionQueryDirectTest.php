@@ -276,4 +276,58 @@ final class ReportSectionQueryDirectTest extends TestCase {
 		$this->assertArrayNotHasKey('pivot', $data);
 		$this->assertCount(1, $this->sent);
 	}//end testAGroupedSectionWithoutColumnByHasNoPivot()
+
+	/**
+	 * A grouped section over `items` is summed by the nested reader over the period-narrowed
+	 * filter, not by the aggregation runner, and keeps its listed rows.
+	 *
+	 * @spec openspec/changes/report-grouped-item-sums/specs/rapportage-bi-export/spec.md#scenario-items-of-a-list-of-objects
+	 */
+	public function testAnItemsSectionIsSummedByTheNestedReaderWithItsListedRows(): void {
+		$asked = [];
+		$nested = $this->createMock(\OCA\OpenRegister\Search\Service\Reporting\ReportNestedSums::class);
+		$nested->method('groups')->willReturnCallback(
+			static function (ReportSectionSource $source, array $section, array $filter) use (&$asked): array {
+				$asked[] = $filter;
+				return [['key' => '/a', 'value' => 10], ['key' => '/b', 'value' => 3]];
+			}
+		);
+		$runner = $this->createMock(AggregationRunnerInterface::class);
+		$runner->expects($this->never())->method('runAdhocByRef');
+		$objects = new \OCA\OpenRegister\Search\Service\Reporting\ReportObjectMetrics(
+			$this->createMock(\OCA\OpenRegister\Search\Service\Reporting\ReportDateDifference::class),
+			$this->createMock(\OCA\OpenRegister\Search\Service\Reporting\ReportFieldProduct::class),
+			$nested
+		);
+		$query = new ReportSectionQuery(new AggregationControllerServices($runner, $this->createMock(TimeseriesRequestValidator::class)), $objects);
+
+		$section = ['type' => 'grouped', 'items' => 'pages', 'groupBy' => 'path', 'metric' => 'sum', 'field' => 'count', 'rows' => ['/home']];
+		$data = $query->data(self::source($section), $section, self::period());
+
+		$this->assertSame([['key' => '/home', 'value' => 0], ['key' => '/a', 'value' => 10], ['key' => '/b', 'value' => 3]], $data['groups']);
+		$this->assertSame(['ingediend' => ['gte' => '2026-01-01', 'lt' => '2026-04-01']], $asked[0]);
+	}//end testAnItemsSectionIsSummedByTheNestedReaderWithItsListedRows()
+
+	public function testAnEntriesSectionWithoutPerObjectReadersIsRefused(): void {
+		$this->expectException(InvalidArgumentException::class);
+		$this->expectExceptionMessage('`entries`');
+
+		$section = ['type' => 'grouped', 'entries' => 'devices', 'metric' => 'sum'];
+		$this->query(['groups' => []])->data(self::source($section), $section, self::period());
+	}//end testAnEntriesSectionWithoutPerObjectReadersIsRefused()
+
+	public function testAnEntriesSectionWithoutANestedReaderIsRefused(): void {
+		$objects = new \OCA\OpenRegister\Search\Service\Reporting\ReportObjectMetrics(
+			$this->createMock(\OCA\OpenRegister\Search\Service\Reporting\ReportDateDifference::class),
+			$this->createMock(\OCA\OpenRegister\Search\Service\Reporting\ReportFieldProduct::class)
+		);
+		$runner = $this->createMock(AggregationRunnerInterface::class);
+		$runner->expects($this->never())->method('runAdhocByRef');
+		$query = new ReportSectionQuery(new AggregationControllerServices($runner, $this->createMock(TimeseriesRequestValidator::class)), $objects);
+		$this->expectException(InvalidArgumentException::class);
+		$this->expectExceptionMessage('not available here');
+
+		$section = ['type' => 'grouped', 'entries' => 'devices', 'metric' => 'sum'];
+		$query->data(self::source($section), $section, self::period());
+	}//end testAnEntriesSectionWithoutANestedReaderIsRefused()
 }//end class

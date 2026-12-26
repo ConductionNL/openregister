@@ -11,6 +11,11 @@
  *   - `total`   one number;
  *   - `grouped` a count (or sum, avg, min, max) per value of `groupBy`, with
  *               every key the section lists in `rows` present, 0 included;
+ *               With `items` (a list of objects; `groupBy` and `field`
+ *               name the item's key and number) or `entries` (a map of
+ *               counts), the numbers nested in each object are summed per
+ *               group: `{"type": "grouped", "items": "pages", "groupBy":
+ *               "path", "metric": "sum", "field": "count"}`;
  *   - `series`  a count per `interval` bucket (day, week, month, quarter,
  *               year) of the date property, every bucket present;
  *   - `metric`  a calculated metric: an `expression` over aggregations
@@ -198,6 +203,9 @@ class ReportTemplateGenerator {
 	 * @return void
 	 *
 	 * @throws InvalidArgumentException When the section is malformed.
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) ReportNestedSums::assertSection() is a pure shape check, run
+	 *   before anything is read, and needs no reader instance.
 	 */
 	private function assertSection(mixed $section, int|string $index): void {
 		$type = '';
@@ -211,9 +219,11 @@ class ReportTemplateGenerator {
 			);
 		}
 
-		if ($type === 'grouped' && is_string($section['groupBy'] ?? null) === false) {
+		if ($type === 'grouped' && is_string($section['groupBy'] ?? null) === false && is_string($section['entries'] ?? null) === false) {
 			throw new InvalidArgumentException(sprintf('Grouped section %s MUST name `groupBy`', (string)$index));
 		}
+
+		ReportNestedSums::assertSection(section: $section, index: $index);
 
 		if ($type === 'metric') {
 			// Parsed before anything is read, so a typo is a 400 rather than half a report.

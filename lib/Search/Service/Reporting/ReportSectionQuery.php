@@ -39,7 +39,7 @@ class ReportSectionQuery {
 	 * Constructor.
 	 *
 	 * @param AggregationControllerServices $services The aggregation runner (the caller's rights) and the series validator.
-	 * @param ReportObjectMetrics|null      $objects  Answers DATEDIFF and SUMPRODUCT in a calculated metric; without it both are refused.
+	 * @param ReportObjectMetrics|null      $objects  DATEDIFF, SUMPRODUCT and nested sums; without it they are refused.
 	 * @param ReportStatusHistory|null      $history  Answers a section over a status history; without it such a section is refused.
 	 */
 	public function __construct(
@@ -139,11 +139,38 @@ class ReportSectionQuery {
 			return [['key' => (string)($section['title'] ?? 'Total'), 'value' => $this->scalar(result: $result)]];
 		}
 
-		$layout = new AggregationLayout(groupBy: ['field' => (string)$section['groupBy']]);
-		$groups = ($this->run(source: $source, query: $this->query(metric: $metric, field: $field, filter: $filter, layout: $layout))['groups'] ?? []);
+		$groups = $this->groupedRows(source: $source, section: $section, query: ['metric' => $metric, 'field' => $field, 'filter' => $filter]);
 
 		return (new ReportSectionRows())->withListedRows(groups: $groups, rows: ($section['rows'] ?? []));
 	}//end aggregateGroups()
+
+	/**
+	 * The groups of a grouped section: from the aggregation runner, or summed over nested items or entries.
+	 *
+	 * @param ReportSectionSource  $source  Where the section counts.
+	 * @param array<string, mixed> $section The section.
+	 * @param array<string, mixed> $query   `{metric, field, filter}`: the metric, its field and the period-narrowed filter.
+	 *
+	 * @return array<int, array<string, mixed>> The groups.
+	 *
+	 * @throws InvalidArgumentException When the section sums nested items and no reader for them is wired.
+	 *
+	 * @spec openspec/changes/report-grouped-item-sums/specs/rapportage-bi-export/spec.md#requirement-a-grouped-section-must-be-able-to-sum-the-counts-that-nested-items-carry
+	 */
+	private function groupedRows(ReportSectionSource $source, array $section, array $query): array {
+		if (array_intersect_key($section, ['items' => true, 'entries' => true]) !== []) {
+			if ($this->objects === null) {
+				throw new InvalidArgumentException('A section over `items` or `entries` is not available here');
+			}
+
+			return $this->objects->nestedGroups(source: $source, section: $section, filter: $query['filter']);
+		}
+
+		$layout = new AggregationLayout(groupBy: ['field' => (string)$section['groupBy']]);
+		$aggregation = $this->query(metric: $query['metric'], field: $query['field'], filter: $query['filter'], layout: $layout);
+
+		return ($this->run(source: $source, query: $aggregation)['groups'] ?? []);
+	}//end groupedRows()
 
 	/**
 	 * A calculated metric: the expression's value over the period, rounded, with its level.

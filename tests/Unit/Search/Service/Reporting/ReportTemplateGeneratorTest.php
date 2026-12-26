@@ -325,6 +325,31 @@ class ReportTemplateGeneratorTest extends TestCase {
 		$this->generator()->generate($template, new ReportPeriod('2026-01-01', '2026-12-31'), 'csv');
 	}//end testAGroupedSectionWithoutGroupByIsRefused()
 
+	public function testANestedSectionThatCannotBeAnsweredIsRefusedBeforeAnythingIsRead(): void {
+		$template = $this->template();
+		$template['sections'] = [['key' => 'x', 'type' => 'grouped', 'entries' => 'devices', 'metric' => 'avg']];
+		$generator = $this->generator();
+
+		try {
+			$generator->generate($template, new ReportPeriod('2026-01-01', '2026-12-31'), 'csv');
+			$this->fail('a nested section with another metric than sum is refused');
+		} catch (InvalidArgumentException $e) {
+			$this->assertStringContainsString('metric: "sum"', $e->getMessage());
+		}
+
+		$this->assertSame([], $this->runs);
+	}//end testANestedSectionThatCannotBeAnsweredIsRefusedBeforeAnythingIsRead()
+
+	public function testAnEntriesSectionNeedsNoGroupByToPassTheShapeCheck(): void {
+		$template = $this->template();
+		$template['sections'] = [['key' => 'x', 'type' => 'grouped', 'entries' => 'devices']];
+
+		// It passes the shape check; this generator wires no nested reader, so it is refused there.
+		$this->expectException(InvalidArgumentException::class);
+		$this->expectExceptionMessage('not available here');
+		$this->generator()->generate($template, new ReportPeriod('2026-01-01', '2026-12-31'), 'csv');
+	}//end testAnEntriesSectionNeedsNoGroupByToPassTheShapeCheck()
+
 	public function testAColumnByThatIsNotASecondFieldOfAGroupedSectionIsRefused(): void {
 		foreach ([
 			['type' => 'grouped', 'groupBy' => 'category', 'columnBy' => 'category'],

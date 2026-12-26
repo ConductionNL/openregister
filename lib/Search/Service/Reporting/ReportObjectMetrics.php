@@ -27,6 +27,8 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Search\Service\Reporting;
 
+use InvalidArgumentException;
+
 /**
  * Answers DATEDIFF and SUMPRODUCT through their per-object readers.
  *
@@ -38,10 +40,12 @@ class ReportObjectMetrics {
 	 *
 	 * @param ReportDateDifference $dates    Answers DATEDIFF.
 	 * @param ReportFieldProduct   $products Answers SUMPRODUCT.
+	 * @param ReportNestedSums|null $nested  Sums the numbers nested items or entries carry; without it such a section is refused.
 	 */
 	public function __construct(
 		private readonly ReportDateDifference $dates,
 		private readonly ReportFieldProduct $products,
+		private readonly ?ReportNestedSums $nested = null,
 	) {
 	}//end __construct()
 
@@ -69,4 +73,26 @@ class ReportObjectMetrics {
 
 		return $this->dates->average(source: $source, filter: $call['filter'], dates: $call['args']);
 	}//end answer()
+
+	/**
+	 * The summed groups of a grouped section over nested `items` or `entries`, as `[{key, value}]`.
+	 *
+	 * @param ReportSectionSource  $source  Where the section counts.
+	 * @param array<string, mixed> $section The section.
+	 * @param array<string, mixed> $filter  The source filter, narrowed to the period.
+	 *
+	 * @return array<int, array{key: string, value: int|float}>
+	 *
+	 * @throws \InvalidArgumentException When no nested reader is wired or the section cannot be answered.
+	 * @throws \OCA\OpenRegister\Exception\NotAuthorizedException When the caller may not read the schema or the property.
+	 *
+	 * @spec openspec/changes/report-grouped-item-sums/specs/rapportage-bi-export/spec.md#requirement-a-grouped-section-must-be-able-to-sum-the-counts-that-nested-items-carry
+	 */
+	public function nestedGroups(ReportSectionSource $source, array $section, array $filter): array {
+		if ($this->nested === null) {
+			throw new InvalidArgumentException('A section over `items` or `entries` is not available here');
+		}
+
+		return $this->nested->groups(source: $source, section: $section, filter: $filter);
+	}//end nestedGroups()
 }//end class
