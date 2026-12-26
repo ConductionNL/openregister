@@ -10,7 +10,7 @@
  *   term     := factor (("*" | "/") factor)*
  *   factor   := number | "(" expr ")" | "-" factor | call
  *   call     := COUNT "(" "*" ")" | COUNT "(" field ("=" | "!=") string ")"
- *             | (SUM | AVG | MIN | MAX) "(" field ")"
+ *             | (COUNT_DISTINCT | SUM | AVG | MIN | MAX) "(" field ")"
  *             | DATEDIFF "(" field "," field ["," unit] ")"
  *   field    := a property name or `@self.<name>`
  *   string   := '...' or "..."
@@ -58,7 +58,14 @@ final class ReportMetricExpression {
 	 *
 	 * @var array<string, string>
 	 */
-	private const AGGREGATES = ['COUNT' => 'count', 'SUM' => 'sum', 'AVG' => 'avg', 'MIN' => 'min', 'MAX' => 'max'];
+	private const AGGREGATES = [
+		'COUNT'          => 'count',
+		'COUNT_DISTINCT' => 'count_distinct',
+		'SUM'            => 'sum',
+		'AVG'            => 'avg',
+		'MIN'            => 'min',
+		'MAX'            => 'max',
+	];
 
 	/**
 	 * The metric name of a DATEDIFF call, as `evaluate()` hands it to the aggregator.

@@ -44,7 +44,7 @@ final class AggregationQueryRules {
 	 *
 	 * @var string[]
 	 */
-	private const METRICS = ['count', 'sum', 'avg', 'min', 'max'];
+	private const METRICS = ['count', 'sum', 'avg', 'min', 'max', 'count_distinct'];
 
 	/**
 	 * Allowed gap units for dateBucket. Aligns with Solr's `facet.range.gap`
