@@ -116,3 +116,4 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 2026-12-26T03:03:51Z bb-4 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
 2026-12-26T03:07:10Z bb-4 end ConductionNL/launchpad#4673 PR #4753 two units refactored
 - 2026-12-26T03:07:10Z bb-4 run-end 5m reason:other: stories released as blocked/done (pipelinq#5654 waits on engine PRs), one refactor PR opened stories:ConductionNL/launchpad#4673
+- 2026-12-26T03:10:14Z bb-8 late review: portaliq#5259 APPROVE (overview Open tickets column gap noted on #5224)
