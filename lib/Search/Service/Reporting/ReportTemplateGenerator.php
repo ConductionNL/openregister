@@ -17,6 +17,11 @@
  *               (`COUNT(status='afgehandeld') / COUNT(*) * 100`), rounded
  *               to `decimals`, with an optional threshold `level`.
  *
+ * A template with `"logReads": true` writes one `read` audit entry per
+ * object a render counted, once per object, attributed to the user who
+ * rendered it and naming the template; entries are written in bulk when
+ * the request ends. Without the option nothing is logged.
+ *
  * A section with `compareWithPreviousYear` is followed by the same section
  * over the period one year earlier. Sections run with the caller's rights:
  * a section the caller may not read refuses the whole report, so a report
