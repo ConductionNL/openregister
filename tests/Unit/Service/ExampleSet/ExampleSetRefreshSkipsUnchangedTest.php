@@ -26,6 +26,7 @@ use OCA\OpenRegister\Kernel\Contracts\ExampleSetInstallInput;
  * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetCasePlans
  * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetCatalogue
  * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetChanges
+ * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetChangeTarget
  * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetCollectivesPages
  * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetDeckCards
  * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetEmailLinks

@@ -34,6 +34,7 @@ use OCA\OpenRegister\Kernel\Contracts\ObjectRef;
  * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetAppConfig
  * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetCatalogue
  * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetChanges
+ * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetChangeTarget
  * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetInstance
  * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetOrganisationCreator
  * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetOrder

@@ -120,6 +120,7 @@ use OCA\OpenRegister\Service\ExampleSet\ExampleSetCatalogue;
  * @uses   \OCA\OpenRegister\Event\ExampleSetInstalledEvent
  * @uses   \OCA\OpenRegister\Kernel\Contracts\ExampleSetInstallInput
  * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetChanges
+ * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetChangeTarget
  * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetRemover
  * @uses \OCA\OpenRegister\Service\ExampleSet\AttachedFile
  * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetConfigKey
