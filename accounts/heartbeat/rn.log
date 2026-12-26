@@ -172,3 +172,6 @@ pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=prese
 2026-12-26T12:33:48Z rn-1 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
 2026-12-26T12:36:20Z rn-1 end ConductionNL/portaliq#5294 PR 5345 opened ready (replaces draft 5306)
 - 2026-12-26T12:36:20Z rn-1 run-end 20m reason:other: stack not running in this sandbox, remaining time short for new story stories:ConductionNL/portaliq#5294
+2026-12-26T12:40:25Z rn-8 end ConductionNL/portaliq#5294 PR #5345 reopened ready for review (render check done; count blocked by keepiq#2444); CHANGES (split, 10k lines, 964 behind) on hermiq#2469
+- 2026-12-26T12:40:25Z rn-8 run-end 45m reason:other: run budget used stories:ConductionNL/portaliq#5294
+2026-12-26T12:41:31Z rn-2 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
