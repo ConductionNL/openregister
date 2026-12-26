@@ -124,13 +124,24 @@ final class ReportExportPackage {
 		$lacks = [];
 		foreach ($elements as $path => $element) {
 			$value = ReportRowFields::valueOf(row: $row, field: $element['from']);
-			if ($element['required'] === true && ($value === null || $value === '' || $value === [])) {
+			if ($element['required'] === true && self::isEmpty(value: $value) === true) {
 				$lacks[] = $path;
 			}
 		}
 
 		return $lacks;
 	}//end missingIn()
+
+	/**
+	 * Whether a value counts as missing: null, an empty text or an empty list.
+	 *
+	 * @param mixed $value The value.
+	 *
+	 * @return bool
+	 */
+	private static function isEmpty(mixed $value): bool {
+		return in_array($value, [null, '', []], true);
+	}//end isEmpty()
 
 	/**
 	 * A row as its package element; an element without a value is left out.
@@ -144,23 +155,48 @@ final class ReportExportPackage {
 		$item = [];
 		foreach ($elements as $path => $element) {
 			$value = ReportRowFields::valueOf(row: $row, field: $element['from']);
-			if ($value === null) {
-				continue;
+			if ($value !== null) {
+				$item = self::placed(item: $item, path: explode('.', $path), value: $value);
 			}
-
-			$target = &$item;
-			foreach (explode('.', $path) as $part) {
-				if (is_array($target[$part] ?? null) === false) {
-					$target[$part] = [];
-				}
-
-				$target = &$target[$part];
-			}
-
-			$target = $value;
-			unset($target);
 		}
 
 		return $item;
 	}//end mapped()
+
+	/**
+	 * An element with a value placed at a path, the maps on the way made as needed.
+	 *
+	 * @param array<string, mixed> $item  The element so far.
+	 * @param array<int, string>   $path  The path, one part per level; the value goes under the last.
+	 * @param mixed                $value The value.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private static function placed(array $item, array $path, mixed $value): array {
+		$part = (string)array_shift($path);
+		if ($path === []) {
+			$item[$part] = $value;
+			return $item;
+		}
+
+		$item[$part] = self::placed(item: self::childOf(item: $item, part: $part), path: $path, value: $value);
+		return $item;
+	}//end placed()
+
+	/**
+	 * The map under a part of an element, or an empty one when there is none yet or a value stands there.
+	 *
+	 * @param array<string, mixed> $item The element.
+	 * @param string               $part The part.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private static function childOf(array $item, string $part): array {
+		$child = ($item[$part] ?? null);
+		if (is_array($child) === false) {
+			return [];
+		}
+
+		return $child;
+	}//end childOf()
 }//end class

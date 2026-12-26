@@ -25,6 +25,7 @@ use OCA\OpenRegister\Search\Service\Reporting\ReportRenderService;
 use OCA\OpenRegister\Search\Service\Reporting\ReportRowReader;
 use OCA\OpenRegister\Search\Service\Reporting\ReportSectionQuery;
 use OCA\OpenRegister\Search\Service\Reporting\ReportTemplateGenerator;
+use OCA\OpenRegister\Search\Service\Reporting\ReportTemplateServices;
 use PHPUnit\Framework\TestCase;
 
 final class ReportExportPackageRenderTest extends TestCase {
@@ -62,8 +63,7 @@ final class ReportExportPackageRenderTest extends TestCase {
 		return new ReportTemplateGenerator(
 			$this->getMockBuilder(ReportSectionQuery::class)->disableOriginalConstructor()->getMock(),
 			$this->getMockBuilder(ReportRenderService::class)->disableOriginalConstructor()->getMock(),
-			null,
-			new ReportExportPackageRender($reader)
+			new ReportTemplateServices(package: new ReportExportPackageRender($reader))
 		);
 	}//end generator()
 
