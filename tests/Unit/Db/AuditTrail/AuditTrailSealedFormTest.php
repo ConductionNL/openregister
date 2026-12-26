@@ -61,6 +61,7 @@ class AuditTrailSealedFormTest extends TestCase {
 		$values = $this->values();
 		$values['ruleDigest'] = null;
 		$values['ruleVersion'] = null;
+		$values['occurredAt'] = null;
 		$form = (new AuditTrailSealedForm())->serialise($values);
 
 		$this->assertSame(array_merge(['id'], AuditTrailFieldTypes::SEALED_FIELDS), array_keys($form));
@@ -94,4 +95,27 @@ class AuditTrailSealedFormTest extends TestCase {
 		$this->assertSame(['title' => ['old' => 'a', 'new' => 'b']], $form['changed']);
 		$this->assertSame(42, $form['size']);
 	}//end testDatesAreSealedAsIso8601AndOtherValuesUnchanged()
+
+	/**
+	 * The original moment of an imported entry is sealed (ISO 8601) when set and left out when null,
+	 * so a native row hashes exactly as before and a changed moment breaks the seal.
+	 *
+	 * @spec openspec/changes/historic-audit-trail-import/specs/audit-trail-immutable/spec.md#requirement-an-audit-row-records-when-the-change-happened-apart-from-when-it-was-written
+	 */
+	public function testOccurredAtIsSealedOnlyWhenSet(): void {
+		$values = $this->values();
+		$values['ruleDigest'] = null;
+		$values['ruleVersion'] = null;
+		$values['occurredAt'] = null;
+		$native = (new AuditTrailSealedForm())->serialise($values);
+		$this->assertArrayNotHasKey('occurredAt', $native);
+
+		$values['occurredAt'] = new DateTimeImmutable('2024-05-06T07:08:09+00:00');
+		$imported = (new AuditTrailSealedForm())->serialise($values);
+		$this->assertSame('2024-05-06T07:08:09+00:00', $imported['occurredAt']);
+
+		$values['occurredAt'] = new DateTimeImmutable('2024-05-06T07:08:10+00:00');
+		$tampered = (new AuditTrailSealedForm())->serialise($values);
+		$this->assertNotSame(json_encode($imported), json_encode($tampered));
+	}//end testOccurredAtIsSealedOnlyWhenSet()
 }//end class

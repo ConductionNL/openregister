@@ -101,7 +101,7 @@ class ImportServiceCsvRowGoldenTest extends TestCase {
 		$codec = $this->createMock(TranslationCsvCodec::class);
 		$codec->method('unflattenFromCsv')->willReturnCallback(static fn (array $row) => $row);
 		$service = new ImportService(
-			new \OCA\OpenRegister\Service\Import\ImportServiceStores($this->createMock(SchemaMapper::class), $this->createMock(ObjectService::class), $this->createMock(\OCA\OpenRegister\Kernel\Contracts\Core\AuditRecorderInterface::class), $this->createMock(\OCA\OpenRegister\Kernel\Contracts\Core\ObjectWriterInterface::class)),
+			new \OCA\OpenRegister\Service\Import\ImportServiceStores($this->createMock(SchemaMapper::class), $this->createMock(ObjectService::class), $this->createMock(\OCA\OpenRegister\Kernel\Contracts\Core\AuditRecorderInterface::class), $this->createMock(\OCA\OpenRegister\Kernel\Contracts\Core\ObjectWriterInterface::class), $this->createMock(\OCA\OpenRegister\Kernel\Contracts\Core\ImportedHistoryWriterInterface::class)),
 			new \OCA\OpenRegister\Service\Import\ImportServiceCodecs($codec, new MappingEngine($this->passThroughL10n())),
 			new \OCA\OpenRegister\Service\Import\ImportServiceRuntime($this->createMock(ContainerInterface::class), new \OCA\OpenRegister\Listener\NotifyPushBatch(), $this->createMock(LoggerInterface::class)),
 			$groups

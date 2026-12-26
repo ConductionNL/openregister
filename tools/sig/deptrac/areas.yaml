@@ -1870,6 +1870,8 @@ deptrac:
         - type: directory
           value: 'lib/Service/IdentifierMatch/[^/]*$'
         - type: directory
+          value: 'lib/Service/Import/ImportFileHistoryProbe[.]php$'
+        - type: directory
           value: 'lib/Service/Import/MatchResolver[.]php$'
         - type: directory
           value: 'lib/Service/Import/RecordImport/[^/]*$'
@@ -5913,6 +5915,8 @@ deptrac:
           value: 'lib/Service/Import/ImportValueCaster[.]php$'
         - type: directory
           value: 'lib/Service/Import/ImportWriteSinks[.]php$'
+        - type: directory
+          value: 'lib/Service/Import/ImportedRowHistory[.]php$'
         - type: directory
           value: 'lib/Service/Import/InstanceAppConfigReader[.]php$'
         - type: directory

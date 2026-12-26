@@ -33,6 +33,7 @@ use InvalidArgumentException;
 use OCA\OpenRegister\Db\StoredEntity;
 use OCA\OpenRegister\Service\Schemas\SchemaRefInRegister;
 use OCA\OpenRegister\Kernel\Contracts\ObjectImporterInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\LifecycleStatesKeeperInterface;
 use OCA\OpenRegister\Db\AuditTrailMapperInterface;
 use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\RegisterSchema;
@@ -78,6 +79,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectDeletion;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCA\OpenRegister\Kernel\Contracts\Value\SaveActor;
+use OCA\OpenRegister\Service\Import\ImportedRowHistory;
 
 /**
  * Service for importing data from various formats with ReactPHP optimization
@@ -180,7 +182,8 @@ class ImportService implements ObjectImporterInterface {
 	 *     importJobId: string,
 	 *     candidates: int,
 	 *     softDeleted: list<string>,
-	 *     errors: list<array{uuid: string, error: string}>
+	 *     errors: list<array{uuid: string, error: string}>,
+	 *     historyRemoved: int
 	 * }
 	 *
 	 * @spec openspec/specs/data-import-export/spec.md#import-must-support-rollback-on-critical-failure (rolls back an import
@@ -191,11 +194,41 @@ class ImportService implements ObjectImporterInterface {
 	public function softDeleteByImportJobId(string $importJobId): array {
 		$objectUuids = $this->stores->auditTrailMapper->objectUuidsOfImportJob(importJobId: $importJobId, action: 'create');
 
+		$outcomes = $this->rollbackOutcomes(importJobId: $importJobId, objectUuids: $objectUuids);
+		$history = $this->removeImportedHistory(importJobId: $importJobId);
+
 		return [
 			'importJobId' => $importJobId,
 			'candidates' => count($objectUuids),
-		] + $this->rollbackOutcomes(importJobId: $importJobId, objectUuids: $objectUuids);
+			'softDeleted' => $outcomes['softDeleted'],
+			'errors' => array_merge($outcomes['errors'], $history['errors']),
+			'historyRemoved' => $history['removed'],
+		];
 	}//end softDeleteByImportJobId()
+
+	/**
+	 * Tombstone the history a historic import brought in, and say how many rows went or why it failed.
+	 *
+	 * The trail is append-only, so the rows are tombstoned through the ledger rather than deleted:
+	 * the chain still verifies, the imported payload is gone, rows made in this instance stay.
+	 *
+	 * @param string $importJobId The import job being rolled back.
+	 *
+	 * @return array{removed: int, errors: list<array{uuid: string, error: string}>}
+	 *
+	 * @spec openspec/changes/historic-audit-trail-import/specs/object-lifecycle/spec.md#requirement-a-historic-import-carries-each-rows-own-past-changes-into-its-audit-trail
+	 */
+	private function removeImportedHistory(string $importJobId): array {
+		try {
+			return ['removed' => $this->stores->importedHistory->tombstoneImportedHistory(importJobId: $importJobId), 'errors' => []];
+		} catch (\Throwable $e) {
+			$this->runtime->logger->warning(
+				message: '[ImportService] Failed to remove imported history during import rollback',
+				context: ['importJobId' => $importJobId, 'error' => $e->getMessage()]
+			);
+			return ['removed' => 0, 'errors' => [['uuid' => '', 'error' => 'Imported history: '.$e->getMessage()]]];
+		}
+	}//end removeImportedHistory()
 
 	/**
 	 * Soft-delete each object an import job created and say how each went.
@@ -976,7 +1009,7 @@ class ImportService implements ObjectImporterInterface {
 					$outcome = 'updated';
 				}
 
-				$summary[$outcome][] = $this->saveJsonImportRow(row: $row, target: $target)->getUuid();
+				$summary[$outcome][] = $this->saveJsonImportRowWithHistory(row: $row, target: $target)->getUuid();
 			} catch (\Throwable $e) {
 				$summary['errors'][] = ['object' => $row['name'], 'error' => $e->getMessage(), 'type' => get_class($e)];
 			}
@@ -984,6 +1017,57 @@ class ImportService implements ObjectImporterInterface {
 
 		return $summary;
 	}//end saveJsonImportRows()
+
+	/**
+	 * Save one resolved row, then write its checked `@self.history` into its audit trail.
+	 *
+	 * The history is checked before the save, so a bad entry fails only its own row and writes nothing.
+	 *
+	 * @param array<string, mixed> $row    The row.
+	 * @param array<string, mixed> $target The register, schema and access flags of the import.
+	 *
+	 * @return ObjectEntity The saved object.
+	 *
+	 * @spec openspec/changes/historic-audit-trail-import/specs/object-lifecycle/spec.md#requirement-a-historic-import-carries-each-rows-own-past-changes-into-its-audit-trail
+	 */
+	private function saveJsonImportRowWithHistory(array $row, array $target): ObjectEntity {
+		$history = $this->historyOfRow(row: $row);
+		$saved   = $this->saveJsonImportRow(row: $row, target: $target);
+		foreach ($history as $entry) {
+			$this->stores->importedHistory->recordImportedHistory(object: $saved, entry: $entry);
+		}
+
+		return $saved;
+	}//end saveJsonImportRowWithHistory()
+
+	/**
+	 * The checked `@self.history` of a resolved row, oldest first; empty when it has none.
+	 *
+	 * Checked before the row is saved, so a bad entry fails only its own row and writes nothing.
+	 * Only a historic import gets this far with a history: the controller refuses it otherwise.
+	 *
+	 * @param array<string, mixed> $row The resolved row.
+	 *
+	 * @return list<array{action: string, user: string|null, userName: string|null, changed: array<mixed>, occurredAt: \DateTime}>
+	 *
+	 * @throws InvalidArgumentException When the history or one of its entries cannot be read.
+	 *
+	 * @spec openspec/changes/historic-audit-trail-import/specs/object-lifecycle/spec.md#requirement-a-historic-import-carries-each-rows-own-past-changes-into-its-audit-trail
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) ImportedRowHistory is a pure reader.
+	 */
+	private function historyOfRow(array $row): array {
+		$history = ($row['history'] ?? null);
+		if ($history === null) {
+			return [];
+		}
+
+		if ($this->runtime->container->get(LifecycleStatesKeeperInterface::class)->isKeepingStates() === false) {
+			throw new InvalidArgumentException('@self.history is only accepted on a historic import (historic=true).');
+		}
+
+		return ImportedRowHistory::entries(history: $history);
+	}//end historyOfRow()
 
 	/**
 	 * Save one resolved row.

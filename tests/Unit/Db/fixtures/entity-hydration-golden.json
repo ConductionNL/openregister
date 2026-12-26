@@ -168,7 +168,8 @@
                 "triggerObject": "text-triggerObject",
                 "ruleDigest": "text-ruleDigest",
                 "ruleVersion": "text-ruleVersion",
-                "category": "text-category"
+                "category": "text-category",
+                "occurredAt": "2026-02-03T04:05:06+00:00"
             },
             "updated": [
                 "id",
@@ -212,7 +213,8 @@
                 "triggerObject",
                 "ruleDigest",
                 "ruleVersion",
-                "category"
+                "category",
+                "occurredAt"
             ]
         },
         "filled json": {
@@ -265,7 +267,8 @@
                 "triggerObject": "text-triggerObject",
                 "ruleDigest": "text-ruleDigest",
                 "ruleVersion": "text-ruleVersion",
-                "category": "text-category"
+                "category": "text-category",
+                "occurredAt": "2026-02-03T04:05:06+00:00"
             },
             "updated": [
                 "id",
@@ -311,7 +314,8 @@
                 "triggerObject",
                 "ruleDigest",
                 "ruleVersion",
-                "category"
+                "category",
+                "occurredAt"
             ]
         }
     },

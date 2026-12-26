@@ -71,6 +71,7 @@ use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\AppFramework\Db\Entity;
 use OCP\AppFramework\Db\QBMapper;
 use OCP\DB\QueryBuilder\IQueryBuilder;
+use OCP\DB\QueryBuilder\IQueryFunction;
 use OCP\IAppConfig;
 use OCP\IDBConnection;
 use OCP\IRequest;
@@ -931,7 +932,9 @@ class AuditTrailMapper extends QBMapper implements AuditTrailMapperInterface, Au
 
 	/**
 	 * Apply the sort of findTrail(): columns outside QUERY_COLUMNS are ignored,
-	 * and a direction other than DESC (any case) sorts ascending. A sort on
+	 * and a direction other than DESC (any case) sorts ascending. `created`
+	 * sorts on `COALESCE(occurred_at, created)`, so history a historic import
+	 * brought in takes its original place among the entries. A sort on
 	 * `created` is followed by `id` in the same direction, unless the caller
 	 * sorts on `id` itself: `created` has the grain of one second, two writes
 	 * in the same second tie on it and the database may return them either
@@ -946,8 +949,9 @@ class AuditTrailMapper extends QBMapper implements AuditTrailMapperInterface, Au
 	 */
 	private function applyFindSort(IQueryBuilder $qb, array $sort): void {
 		foreach ($sort as $field => $direction) {
-			if (in_array($field, self::QUERY_COLUMNS) === true) {
-				$qb->addOrderBy($field, self::sortOrder(direction: $direction));
+			$column = $this->sortColumn(qb: $qb, field: (string) $field);
+			if ($column !== null) {
+				$qb->addOrderBy($column, self::sortOrder(direction: $direction));
 			}
 		}
 
@@ -956,6 +960,28 @@ class AuditTrailMapper extends QBMapper implements AuditTrailMapperInterface, Au
 			$qb->addOrderBy('id', self::sortOrder(direction: $sort['created']));
 		}
 	}//end applyFindSort()
+
+	/**
+	 * What findTrail() sorts on for a requested column: `COALESCE(occurred_at, created)`
+	 * for `created`, the column itself when it is in QUERY_COLUMNS, else null (ignored).
+	 *
+	 * @param IQueryBuilder $qb    The query being built.
+	 * @param string        $field The requested column.
+	 *
+	 * @return IQueryFunction|string|null
+	 */
+	private function sortColumn(IQueryBuilder $qb, string $field): IQueryFunction|string|null {
+		if ($field === 'created') {
+			// An imported entry sorts at the moment it happened, a native one at its write moment.
+			return $qb->createFunction('COALESCE(occurred_at, created)');
+		}
+
+		if (in_array($field, self::QUERY_COLUMNS) === true) {
+			return $field;
+		}
+
+		return null;
+	}//end sortColumn()
 
 	/**
 	 * The SQL order of a requested sort direction: DESC when asked for (any case), else ASC.
@@ -3622,6 +3648,36 @@ class AuditTrailMapper extends QBMapper implements AuditTrailMapperInterface, Au
 	}//end tombstoneObjectTrail()
 
 	/**
+	 * Tombstone the imported history rows an import job wrote.
+	 *
+	 * Only rows that carry an original moment (`occurred_at`), `cause` import and the job's id are
+	 * touched: the job's own create rows and every later change made in this instance stay live.
+	 *
+	 * @param string $importJobId The import job uuid.
+	 *
+	 * @return int The number of rows tombstoned.
+	 *
+	 * @throws \Exception When the statement fails.
+	 *
+	 * @spec openspec/changes/historic-audit-trail-import/specs/object-lifecycle/spec.md#requirement-a-historic-import-carries-each-rows-own-past-changes-into-its-audit-trail
+	 */
+	#[\Override]
+	public function tombstoneImportedHistory(string $importJobId): int {
+		$scope = static function (IQueryBuilder $qb) use ($importJobId): void {
+			$qb->andWhere($qb->expr()->eq('import_job_id', $qb->createNamedParameter($importJobId)))
+				->andWhere($qb->expr()->eq('cause', $qb->createNamedParameter(WriteCause::IMPORT)))
+				->andWhere($qb->expr()->isNotNull('occurred_at'));
+		};
+
+		// An ordinary import brought no history: its rollback never touches the ledger.
+		if ($this->untombstonedWindow(scope: $scope) === []) {
+			return 0;
+		}
+
+		return $this->tombstoneWhere(scope: $scope, reason: AuditTombstoneLedgerInterface::REASON_IMPORT_ROLLBACK);
+	}//end tombstoneImportedHistory()
+
+	/**
 	 * Tombstone the live rows a scope selects, recording each in the tombstone ledger.
 	 *
 	 * Rows are read first, then tombstoned by id and recorded in the same
@@ -4780,4 +4836,34 @@ class AuditTrailMapper extends QBMapper implements AuditTrailMapperInterface, Au
 		$auditTrail->setObject($target->object);
 		$auditTrail->setObjectUuid($target->objectUuid);
 	}//end stampTarget()
+
+	/**
+	 * Write one imported history entry of an object as an audit row of the current import job.
+	 *
+	 * The row names the entry's own author and changes, `occurredAt` is the original moment,
+	 * `cause` is `import` and `importJobId` the import in flight; `created` stays the write moment.
+	 *
+	 * @param ObjectEntity $object The imported object.
+	 * @param array{action: string, user: string|null, userName: string|null, changed: array<mixed>, occurredAt: \DateTime} $entry The checked entry.
+	 *
+	 * @return AuditTrail The written row.
+	 *
+	 * @spec openspec/changes/historic-audit-trail-import/specs/object-lifecycle/spec.md#requirement-a-historic-import-carries-each-rows-own-past-changes-into-its-audit-trail
+	 */
+	#[\Override]
+	public function recordImportedHistory(ObjectEntity $object, array $entry): AuditTrail {
+		$auditTrail = self::actorEntry(
+			action: $entry['action'],
+			actor: ['userId' => ($entry['user'] ?? 'system'), 'userName' => ($entry['userName'] ?? $entry['user'] ?? 'System')]
+		);
+		$auditTrail->setObject($object->getId());
+		$auditTrail->setObjectUuid($object->getUuid());
+		$auditTrail->stampObjectScope(register: $object->getRegister(), schema: $object->getSchema());
+		$auditTrail->setChanged($entry['changed']);
+		$auditTrail->setOccurredAt($entry['occurredAt']);
+		$auditTrail->setImportJobId($this->requestImportJobId);
+		$auditTrail->setCause(WriteCause::IMPORT);
+
+		return $this->insertHashChained(auditTrail: $auditTrail);
+	}//end recordImportedHistory()
 }//end class

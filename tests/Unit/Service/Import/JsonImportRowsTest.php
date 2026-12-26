@@ -55,6 +55,22 @@ final class JsonImportRowsTest extends TestCase {
 		$this->assertSame(['Row 1: dropped 1 property the schema does not declare: name.'], $result['summary']['warnings']);
 	}
 
+	/**
+	 * A row's @self.history rides along with the resolved row, untouched; a row without one gets no key.
+	 *
+	 * @spec openspec/changes/historic-audit-trail-import/specs/object-lifecycle/spec.md#requirement-a-historic-import-carries-each-rows-own-past-changes-into-its-audit-trail
+	 */
+	public function testAPlainRowCarriesItsSelfHistory(): void {
+		$history = [['action' => 'create', 'at' => '2024-01-01T00:00:00Z', 'user' => 'alice']];
+		$result = $this->plain(['title'])->resolve(
+			[['@self' => ['id' => 'u-1', 'history' => $history], 'title' => 'A'], ['id' => 'u-2', 'title' => 'B']]
+		);
+
+		$this->assertSame($history, $result['rows'][0]['history']);
+		$this->assertSame(['title' => 'A'], $result['rows'][0]['body']);
+		$this->assertArrayNotHasKey('history', $result['rows'][1]);
+	}
+
 	public function testThePlainUuidPrefersSelfIdThenIdThenUuid(): void {
 		$rows = $this->plain(['t'])->resolve(
 			[

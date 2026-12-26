@@ -90,6 +90,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ImportScope;
 use OCA\OpenRegister\Kernel\Contracts\Value\ImportRequest;
 use OCA\OpenRegister\Kernel\Contracts\Value\ImportOptions;
 use OCA\OpenRegister\Kernel\Contracts\Value\ImportMapping;
+use OCA\OpenRegister\Service\Import\ImportFileHistoryProbe;
 
 /**
  * RegistersController handles REST API endpoints for register management
@@ -2227,7 +2228,7 @@ class RegistersController extends Controller implements EnvelopedDefinitionContr
 	 */
 	private function importJsonObjects(array $options): array|JSONResponse {
 		$peek = json_decode((string)file_get_contents($options['file']['tmp_name']), true);
-		$refusal = $this->jsonImportRefusal(options: $options, peek: $peek);
+		$refusal = ($this->historyImportRefusal(options: $options, peek: $peek) ?? $this->jsonImportRefusal(options: $options, peek: $peek));
 		if ($refusal !== null) {
 			return $refusal;
 		}
@@ -2259,6 +2260,26 @@ class RegistersController extends Controller implements EnvelopedDefinitionContr
 			registerSlug: (string)$options['id']
 		);
 	}//end jsonImportScope()
+
+	/**
+	 * The 400 for a JSON import that carries `@self.history` without historic=true, or null.
+	 *
+	 * @param array<string, mixed> $options The import options (historic).
+	 * @param mixed                $peek    The decoded file.
+	 *
+	 * @return JSONResponse|null
+	 *
+	 * @spec openspec/changes/historic-audit-trail-import/specs/object-lifecycle/spec.md#requirement-only-a-historic-import-may-carry-a-history
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) ImportFileHistoryProbe is a pure reader of the decoded file.
+	 */
+	private function historyImportRefusal(array $options, mixed $peek): ?JSONResponse {
+		if ($options['historic'] !== true && ImportFileHistoryProbe::anyRowCarriesHistory(decoded: $peek) === true) {
+			return new JSONResponse(data: ['error' => '@self.history is only accepted on a historic import (historic=true).'], statusCode: 400);
+		}
+
+		return null;
+	}//end historyImportRefusal()
 
 	/**
 	 * Why a JSON file cannot be imported as objects, or null when it can.

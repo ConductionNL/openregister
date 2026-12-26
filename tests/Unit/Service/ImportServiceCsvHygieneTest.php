@@ -127,7 +127,7 @@ class ImportServiceCsvHygieneTest extends TestCase {
 		});
 
 		$service = new ImportService(
-			new ImportServiceStores($this->createMock(SchemaMapper::class), $objectService, $this->createMock(AuditRecorderInterface::class), $this->createMock(ObjectWriterInterface::class)),
+			new ImportServiceStores($this->createMock(SchemaMapper::class), $objectService, $this->createMock(AuditRecorderInterface::class), $this->createMock(ObjectWriterInterface::class), $this->createMock(\OCA\OpenRegister\Kernel\Contracts\Core\ImportedHistoryWriterInterface::class)),
 			new ImportServiceCodecs($codec, $this->createMock(MappingEngine::class)),
 			new ImportServiceRuntime($this->createMock(ContainerInterface::class), new NotifyPushBatch(), $logger),
 			$this->createMock(IGroupManager::class)

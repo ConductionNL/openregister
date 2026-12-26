@@ -515,6 +515,7 @@
   "lib/Kernel/Contracts/Core/ImageBurnerInterface.php",
   "lib/Kernel/Contracts/Core/Import/MatchLookupFailedException.php",
   "lib/Kernel/Contracts/Core/Import/MatchQuery.php",
+  "lib/Kernel/Contracts/Core/ImportedHistoryWriterInterface.php",
   "lib/Kernel/Contracts/Core/JobRunRecordingInterface.php",
   "lib/Kernel/Contracts/Core/LifecycleStatesKeeperInterface.php",
   "lib/Kernel/Contracts/Core/LifecycleStatesQueryInterface.php",
@@ -1324,10 +1325,10 @@
  "exposed_loc": {
   "Compliance": 638,
   "Configuration": 121,
-  "Core": 17326,
+  "Core": 17338,
   "Files": 264,
   "Integrations": 2056,
-  "Kernel": 14147,
+  "Kernel": 14148,
   "Notifications": 894,
   "Platform": 0,
   "Processes": 615,
@@ -2134,7 +2135,7 @@
   "lib/Support/RouteUrlTemplate.php",
   "lib/Support/UnknownFilterKeys.php"
  ],
- "kernel_loc": 16992,
- "total_loc": 599445,
+ "kernel_loc": 16994,
+ "total_loc": 600186,
  "violation_degree": 0.0018
 }
