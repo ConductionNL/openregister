@@ -34,7 +34,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Service\Task;
 
 use OCA\OpenRegister\AppHost\Observability\MetricSample;
-use OCA\OpenRegister\Db\TaskMapper;
+use OCA\OpenRegister\Db\TaskMapperInterface;
 
 /**
  * Publishes `openregister_tasks_overdue_total` and the per-flow open and
@@ -88,11 +88,11 @@ final class TaskMetricsProvider implements TaskMetricsProviderInterface {
 	/**
 	 * Constructor.
 	 *
-	 * @param TaskMapper              $mapper   Counts the overdue open rows.
+	 * @param TaskMapperInterface     $mapper   Counts the overdue open rows.
 	 * @param TaskTemporalProjection  $temporal The one clock overdue is read against.
 	 */
 	public function __construct(
-		private readonly TaskMapper $mapper,
+		private readonly TaskMapperInterface $mapper,
 		private readonly TaskTemporalProjection $temporal,
 	) {
 	}//end __construct()

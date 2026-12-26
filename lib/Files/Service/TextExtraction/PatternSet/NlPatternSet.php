@@ -26,7 +26,7 @@ namespace OCA\OpenRegister\Files\Service\TextExtraction\PatternSet;
 
 use OCA\OpenRegister\Formats\IdentifierFormats;
 use Opis\JsonSchema\Format;
-use OCA\OpenRegister\Files\Service\TextExtraction\EntityRecognitionHandler;
+use OCA\OpenRegister\Files\Service\TextExtraction\EntityVocabulary;
 
 /**
  * Recognises Dutch identifiers in text.
@@ -35,12 +35,12 @@ use OCA\OpenRegister\Files\Service\TextExtraction\EntityRecognitionHandler;
  * separated by a dot or a space, that passes the elfproef. The elfproef is
  * the one in the Formats component; no second copy is written here. A nine-digit
  * token that fails it is not a BSN and is not reported. A BSN is reported as
- * {@see EntityRecognitionHandler::ENTITY_TYPE_SSN}, the citizen service number
+ * {@see EntityVocabulary::ENTITY_TYPE_SSN}, the citizen service number
  * type the risk service rates very high.
  *
  * A licence plate in any of the fourteen sidecodes is found by
  * {@see NlLicensePlates}, with its false-positive guard, and reported as
- * {@see EntityRecognitionHandler::ENTITY_TYPE_LICENSE_PLATE}. A span already
+ * {@see EntityVocabulary::ENTITY_TYPE_LICENSE_PLATE}. A span already
  * claimed by a BSN is not also a plate.
  *
  * @spec openspec/changes/archive/2026-12-05-detection-dutch-licence-plates/tasks.md#task-2.2
@@ -174,9 +174,9 @@ class NlPatternSet implements JurisdictionPatternSet {
 			}
 
 			$entities[] = [
-				'type' => EntityRecognitionHandler::ENTITY_TYPE_SSN,
+				'type' => EntityVocabulary::ENTITY_TYPE_SSN,
 				'value' => $candidate,
-				'category' => EntityRecognitionHandler::CATEGORY_SENSITIVE_PII,
+				'category' => EntityVocabulary::CATEGORY_SENSITIVE_PII,
 				'position_start' => $offset,
 				'position_end' => $offset + strlen($candidate),
 				'confidence' => self::BSN_CONFIDENCE,

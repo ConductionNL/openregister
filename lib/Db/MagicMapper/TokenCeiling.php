@@ -18,7 +18,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Db\MagicMapper;
 
-use OCA\OpenRegister\Service\ConditionMatcher;
+use OCA\OpenRegister\Service\ConditionMatcherInterface;
 use OCA\OpenRegister\Service\Rbac\TokenGrantNarrower;
 
 /**
@@ -49,12 +49,12 @@ final class TokenCeiling {
 	 *
 	 * @param TokenGrantNarrower $narrower The reader of the marker.
 	 * @param RbacMatchSql       $compiler The compiler of `match` blocks.
-	 * @param ConditionMatcher   $matcher  The evaluator of `match` blocks on one object.
+	 * @param ConditionMatcherInterface $matcher  The evaluator of `match` blocks on one object.
 	 */
 	public function __construct(
 		private readonly TokenGrantNarrower $narrower,
 		private readonly RbacMatchSql $compiler,
-		private readonly ConditionMatcher $matcher,
+		private readonly ConditionMatcherInterface $matcher,
 	) {
 	}//end __construct()
 

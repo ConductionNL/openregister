@@ -73,6 +73,7 @@ final class ProcessesMapperBindings {
 		TaskAuditMapperInterface::class           => TaskAuditMapper::class,
 		TaskBlockerMapperInterface::class         => TaskBlockerMapper::class,
 		TaskCandidateMapperInterface::class       => TaskCandidateMapper::class,
+		TaskMapperInterface::class                => TaskMapper::class,
 		TaskProjectionStateMapperInterface::class => TaskProjectionStateMapper::class,
 		TaskRelationMapperInterface::class        => TaskRelationMapper::class,
 		TaskSequenceMapperInterface::class        => TaskSequenceMapper::class,

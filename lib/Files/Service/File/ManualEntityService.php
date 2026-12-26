@@ -31,6 +31,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Files\Service\File;
 
+use OCA\OpenRegister\Files\Service\TextExtraction\EntityVocabulary;
 use OCA\OpenRegister\Kernel\Contracts\Core\AuditRowInsertInterface;
 use OCA\OpenRegister\Kernel\Contracts\EntityOrganisationResolverInterface;
 use DateTime;
@@ -790,7 +791,7 @@ class ManualEntityService {
 	 * @spec openspec/changes/archive/2026-12-05-detection-knows-the-person/tasks.md#task-2.3
 	 */
 	private function capacitySuggester(GdprEntity $entity): ?callable {
-		if ($this->personCapacity === null || $entity->getType() !== EntityRecognitionHandler::ENTITY_TYPE_PERSON) {
+		if ($this->personCapacity === null || $entity->getType() !== EntityVocabulary::ENTITY_TYPE_PERSON) {
 			return null;
 		}
 
