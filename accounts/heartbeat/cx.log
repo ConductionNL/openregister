@@ -519,3 +519,6 @@
 - 2026-12-26T16:33:36Z cx-8 run-end 18m reason:context-full stories:ConductionNL/stackiq#3106,ConductionNL/openregister#17612,ConductionNL/openregister#17165
 2026-12-26T16:40:08Z cx-3 start pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
 2026-12-26T16:47:08Z cx-4 start pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
+2026-12-26T16:47:55Z cx-7 end ConductionNL/openregister#17578 PR #17649 into feature/refactoring (ObjectsProvider WMC 83 to 30, unit tests for both new classes, kernel contract, component-map rows); status:in-review
+2026-12-26T16:47:55Z cx-7 note review queue had only openregister#17486 (conflict, bb-7), left for a run with time for a full review
+- 2026-12-26T16:47:55Z cx-7 run-end 38m reason:other: time used, remaining minutes too short for the conflict review of #17486 stories:ConductionNL/openregister#17578
