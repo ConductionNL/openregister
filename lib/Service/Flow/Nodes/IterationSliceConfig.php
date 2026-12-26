@@ -26,7 +26,7 @@ use OCP\IL10N;
 use UnexpectedValueException;
 
 /**
- * Describes and checks `passesPerRun`, `maxSecondsPerRun` and `collect`.
+ * Describes and checks `passesPerRun`, `maxSecondsPerRun`, `collect` and `replaySafe`.
  *
  * @spec openspec/changes/flow-iteration-slices/specs/flow-iteration/spec.md
  */
@@ -54,6 +54,8 @@ final class IterationSliceConfig {
 			$this->field(key: 'maxSecondsPerRun', help: 'Pause the run once a slice has run this long. Defaults to 600 when passes per slice is set.'),
 			$this->field(key: 'collect', help: 'On by default. Off returns the items that entered the step, so a long loop keeps nothing per pass; '
 				. 'a step that runs in slices needs it off.'),
+			$this->field(key: 'replaySafe', help: 'Turn on only when repeating a pass does no harm, for example when it only reads or upserts. '
+				. 'Then a slice whose process died is run again from the last finished slice instead of failing the run.'),
 		];
 	}//end fields()
 
@@ -69,7 +71,7 @@ final class IterationSliceConfig {
 	 * @spec openspec/changes/flow-iteration-slices/specs/flow-iteration/spec.md
 	 */
 	public function assert(array $config): void {
-		$this->assertCollect(config: $config);
+		$this->assertBooleans(config: $config);
 		if (array_intersect_key($config, array_flip(IterationSlice::SLICE_KEYS)) === []) {
 			return;
 		}
@@ -86,19 +88,51 @@ final class IterationSliceConfig {
 	}//end assert()
 
 	/**
-	 * `collect`, where set, is true or false.
+	 * Whether a sliced step may run a slice again after its process died: it declares `replaySafe: true`.
+	 *
+	 * @param array $config The step configuration.
+	 *
+	 * @return bool True when it may.
+	 *
+	 * @spec openspec/changes/archive/2026-12-26-flow-resume-crashed-slice/tasks.md#task-1
+	 */
+	public static function replaySafe(array $config): bool {
+		return ($config['replaySafe'] ?? false) === true
+			&& array_intersect_key($config, array_flip(IterationSlice::SLICE_KEYS)) !== [];
+	}//end replaySafe()
+
+	/**
+	 * `collect` and `replaySafe`, where set, are true or false.
 	 *
 	 * @param array $config The step configuration.
 	 *
 	 * @return void
 	 *
+	 * @throws UnexpectedValueException When one is not.
+	 *
+	 * @spec openspec/changes/archive/2026-12-26-flow-resume-crashed-slice/tasks.md#task-1
+	 */
+	private function assertBooleans(array $config): void {
+		foreach (['collect', 'replaySafe'] as $key) {
+			$this->assertBoolean(config: $config, key: $key);
+		}
+	}//end assertBooleans()
+
+	/**
+	 * A boolean field, where set, is true or false.
+	 *
+	 * @param array  $config The step configuration.
+	 * @param string $key    `collect` or `replaySafe`.
+	 *
+	 * @return void
+	 *
 	 * @throws UnexpectedValueException When it is not.
 	 */
-	private function assertCollect(array $config): void {
-		if (array_key_exists('collect', $config) === true && is_bool($config['collect']) === false) {
-			throw new UnexpectedValueException($this->l10n->t('The "collect" field must be true or false.'));
+	private function assertBoolean(array $config, string $key): void {
+		if (array_key_exists($key, $config) === true && is_bool($config[$key]) === false) {
+			throw new UnexpectedValueException($this->l10n->t('The "%s" field must be true or false.', [$key]));
 		}
-	}//end assertCollect()
+	}//end assertBoolean()
 
 	/**
 	 * `passesPerRun` and `maxSecondsPerRun`, where set, are positive whole numbers.
@@ -130,6 +164,7 @@ final class IterationSliceConfig {
 			'passesPerRun' => ['Passes per slice', 'number'],
 			'maxSecondsPerRun' => ['Seconds per slice', 'number'],
 			'collect' => ['Collect what every pass produced', 'boolean'],
+			'replaySafe' => ['Safe to repeat a slice', 'boolean'],
 		];
 
 		return ['key' => $key, 'label' => $this->l10n->t($labels[$key][0]), 'type' => $labels[$key][1], 'help' => $this->l10n->t($help)];

@@ -124,6 +124,8 @@ use OCA\OpenRegister\Tests\Support\BuildsStateFieldRuleResolver;
  * @uses \OCA\OpenRegister\Service\Object\TranslationScope
  * @uses \OCA\OpenRegister\Service\PropertyRbacCaller
  * @uses \OCA\OpenRegister\Service\PropertyRbacRules
+ * @uses   \OCA\OpenRegister\Service\PropertyWriteOnlyRules
+ * @uses   \OCA\OpenRegister\Service\PropertyRevealRecorder
  * @uses \OCA\OpenRegister\Service\Rbac\WriteOnlyPathWalker
  * @uses \OCA\OpenRegister\Service\WritePhase
  * @uses \OCA\OpenRegister\Support\UnknownFilterKeys

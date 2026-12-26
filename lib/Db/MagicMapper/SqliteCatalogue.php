@@ -101,6 +101,26 @@ final class SqliteCatalogue {
 	}//end tablesLike()
 
 	/**
+	 * The lower-cased column names of every table whose name matches a LIKE pattern.
+	 *
+	 * @param string $pattern The LIKE pattern, with the prefix.
+	 *
+	 * @return array<string, list<string>> Table name => lower-cased column names.
+	 *
+	 * @spec openspec/specs/magic-table-columns/spec.md#requirement-the-catalogue-of-a-magic-table-is-read-on-sqlite-too
+	 */
+	public function columnNamesByTable(string $pattern): array {
+		$tables = [];
+		foreach ($this->tablesLike(pattern: $pattern) as $table) {
+			foreach ($this->columns(fullTableName: $table['table_name']) as $column) {
+				$tables[$table['table_name']][] = strtolower($column['column_name']);
+			}
+		}
+
+		return $tables;
+	}//end columnNamesByTable()
+
+	/**
 	 * A table's columns, in the shape of `information_schema.columns` rows; none when the table does not exist.
 	 *
 	 * `data_type` is the declared type without its size, lower-cased; the size

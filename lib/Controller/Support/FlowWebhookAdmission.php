@@ -15,7 +15,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/flow-calendar-and-webhook-triggers/tasks.md#2-incoming-webhook-trigger
+ * @spec openspec/changes/archive/2026-12-05-flow-calendar-and-webhook-triggers/tasks.md#2-incoming-webhook-trigger
  */
 
 declare(strict_types=1);
@@ -35,7 +35,7 @@ use Throwable;
 /**
  * Finds the live trigger node of a token and checks the call's credential.
  *
- * @spec openspec/changes/flow-calendar-and-webhook-triggers/tasks.md#2-incoming-webhook-trigger
+ * @spec openspec/changes/archive/2026-12-05-flow-calendar-and-webhook-triggers/tasks.md#2-incoming-webhook-trigger
  */
 final class FlowWebhookAdmission {
 
@@ -70,7 +70,7 @@ final class FlowWebhookAdmission {
 	 *
 	 * @return array<string, string>
 	 *
-	 * @spec openspec/changes/flow-calendar-and-webhook-triggers/tasks.md#2-incoming-webhook-trigger
+	 * @spec openspec/changes/archive/2026-12-05-flow-calendar-and-webhook-triggers/tasks.md#2-incoming-webhook-trigger
 	 */
 	public function headers(): array {
 		return $this->call->incoming()->headers();
@@ -85,7 +85,7 @@ final class FlowWebhookAdmission {
 	 *
 	 * @return JSONResponse|array The refusal, or the admitted target.
 	 *
-	 * @spec openspec/changes/flow-calendar-and-webhook-triggers/tasks.md#2-incoming-webhook-trigger
+	 * @spec openspec/changes/archive/2026-12-05-flow-calendar-and-webhook-triggers/tasks.md#2-incoming-webhook-trigger
 	 */
 	public function admitted(string $token, string $raw, IRequest $request): JSONResponse|array {
 		$trigger = $this->targets->secrets->find(token: $token);
@@ -114,7 +114,7 @@ final class FlowWebhookAdmission {
 	 *
 	 * @return string|null The answer, or null when the address answers nothing.
 	 *
-	 * @spec openspec/changes/flow-calendar-and-webhook-triggers/tasks.md#2-incoming-webhook-trigger
+	 * @spec openspec/changes/archive/2026-12-05-flow-calendar-and-webhook-triggers/tasks.md#2-incoming-webhook-trigger
 	 */
 	public function challenge(string $token): ?string {
 		$trigger = $this->targets->secrets->find(token: $token);

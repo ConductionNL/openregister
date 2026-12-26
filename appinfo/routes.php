@@ -2041,6 +2041,7 @@ return \OCA\OpenRegister\Middleware\Support\ApiPathAliases::withVersionedPaths([
         ['name' => 'schemaProviders#browse', 'url' => '/api/schema-providers/{id}/browse', 'verb' => 'GET', 'requirements' => ['id' => '[a-z0-9-]+']],
         ['name' => 'schemaProviders#preview', 'url' => '/api/schema-providers/{id}/preview', 'verb' => 'POST', 'requirements' => ['id' => '[a-z0-9-]+']],
         ['name' => 'schemaProviders#import', 'url' => '/api/schema-providers/{id}/import', 'verb' => 'POST', 'requirements' => ['id' => '[a-z0-9-]+']],
+        ['name' => 'schemaProviders#nightlyCheck', 'url' => '/api/schema-provider-settings/nightly-check', 'verb' => 'PUT'],
         // Schema import from external standards (schema-import-standards). Admin-gated by NC framework default.
         ['name' => 'schemaImport#types', 'url' => '/api/schema-import/{dialect}/types', 'verb' => 'GET', 'requirements' => ['dialect' => '[^/]+']],
         ['name' => 'schemaImport#snapshot', 'url' => '/api/schema-import/{dialect}/snapshot', 'verb' => 'GET', 'requirements' => ['dialect' => '[^/]+']],
@@ -2309,7 +2310,7 @@ return \OCA\OpenRegister\Middleware\Support\ApiPathAliases::withVersionedPaths([
 		// rapportage-bi-export: the audit report of a register, an actor and a period, administrators only.
 		['name' => 'auditReport#audit', 'url' => '/api/reports/audit', 'verb' => 'GET'],
 		// rapportage-bi-export: Woo publication timeliness, annual report and publication package. Literal, so before reports/{id}.
-		['name' => 'wooReport#compliance', 'url' => '/api/reports/woo-compliance', 'verb' => 'GET'],
+		['name' => 'transparencyReport#compliance', 'url' => '/api/reports/woo-compliance', 'verb' => 'GET'],
 		['name' => 'reports#render',  'url' => '/api/reports/{id}/render',  'verb' => 'POST', 'requirements' => ['id' => '[^/]+']],
 		['name' => 'reports#preview', 'url' => '/api/reports/{id}/preview', 'verb' => 'GET',  'requirements' => ['id' => '[^/]+']],
 		['name' => 'ui#templates', 'url' => '/templates', 'verb' => 'GET'],

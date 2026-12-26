@@ -185,6 +185,37 @@ class PhotoLinkServiceGoldenTest extends TestCase {
 		$this->assertSame(['get:9', 'files:9:alice'], $albums->calls);
 	}//end testLinkingCachesTheAlbumInfo()
 
+	/**
+	 * @e2e generic-integrations::link-an-existing-remote-entity
+	 */
+	public function testALinkIsPersistedOnceWithTheCachedAlbumAndASecondOneIsRejectedWith409(): void {
+		$albums = $this->albums(['get' => $this->album(9, 'Sea', 0), 'files' => [1]]);
+		$stored = [];
+		$mapper = $this->getMockBuilder(PhotoLinkMapper::class)
+			->disableOriginalConstructor()
+			->onlyMethods(['findByObjectUuid', 'findByObjectAndAlbum', 'deleteByObjectAndAlbum', 'insert', 'update'])
+			->getMock();
+		$mapper->method('findByObjectAndAlbum')->willReturnCallback(function (string $uuid, int $album) use (&$stored) {
+			return $stored[$album] ?? null;
+		});
+		$mapper->expects($this->once())->method('insert')->willReturnCallback(
+			function ($link) use (&$stored) {
+				$stored[$link->getAlbumId()] = $link;
+				return $link;
+			}
+		);
+		$this->mapper = $mapper;
+		$service = $this->service($albums);
+
+		$link = $service->linkAlbum($this->target(), 9);
+		$this->assertSame('Sea', $stored[9]->getAlbumName());
+		$this->assertSame($link, $stored[9]);
+
+		$this->expectException(\Exception::class);
+		$this->expectExceptionCode(409);
+		$service->linkAlbum($this->target(), 9);
+	}//end testALinkIsPersistedOnceWithTheCachedAlbumAndASecondOneIsRejectedWith409()
+
 	public function testAnAlbumWithoutPhotosOrCountStillLinks(): void {
 		$albums = $this->albums(['get' => $this->album(9, 'A', new RuntimeException('no ts')), 'files' => new RuntimeException('no files')]);
 		$this->logger->expects($this->once())->method('debug')->with('PhotoLinkService::countPhotos failed: no files');

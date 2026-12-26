@@ -75,6 +75,8 @@ use RuntimeException;
 #[UsesClass(\OCA\OpenRegister\Service\Calculation\TemporalSweep\LifecycleTerminals::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Calculation\TemporalSweep\RecomputeRun::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Calculation\TemporalSweep\SweepTarget::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Calculation\TemporalSweep\SweepPages::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Calculation\TemporalSweep\SweepRun::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Lifecycle\LifecycleDeclarationForms::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Object\SchemaTypeConverter::class)]
 #[UsesClass(EvaluationException::class)]

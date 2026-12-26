@@ -1578,6 +1578,7 @@ may see. The system SHALL NOT filter a fetched page after the fact. The
 list path and the per-object check SHALL agree for every object.
 
 #### Scenario: the total counts only what the caller may see
+@e2e exclude an HTTP contract (the total and the pages count only the permitted set) with no screen of its own; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Db\MagicMapper\MagicRbacRowPredicatePagingTest::testTheTotalAndThePagesCountOnlyWhatTheCallerMaySee
 
 - **GIVEN** a schema holding 100 objects of which the caller may read 12
 - **WHEN** the caller lists the schema with a page size of 10

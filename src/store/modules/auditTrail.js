@@ -232,7 +232,7 @@ export const useAuditTrailStore = defineStore('auditTrail', {
 		 *
 		 * @return {Promise} The request
 		 *
-		 * @spec openspec/specs/audit-trail-immutable/spec.md#requirement-the-audit-trail-must-use-cryptographic-has
+		 * @spec openspec/specs/audit-trail-immutable/spec.md#requirement-the-audit-trail-must-use-cryptographic-hash-chaining
 		 */
 		sharedListRequest() {
 			const { limit, page } = this.auditTrailPagination

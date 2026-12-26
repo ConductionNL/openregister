@@ -222,6 +222,7 @@ class FlowNodeConfigFormKeysTest extends TestCase {
 				'passesPerRun' => ['number', false, null],
 				'maxSecondsPerRun' => ['number', false, null],
 				'collect' => ['boolean', false, null],
+				'replaySafe' => ['boolean', false, null],
 			]],
 			'sub-flow picks a flow' => [$nodes . 'SubFlowNode', [
 				'flowId' => ['select', true, '/apps/openregister/api/v1/flows'],

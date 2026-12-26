@@ -37,11 +37,11 @@ use OCA\OpenRegister\Search\Service\Quality\ReviewedPair;
 use OCA\OpenRegister\Search\Service\Quality\DedupRun;
 use OCA\OpenRegister\Search\Controller\Support\DuplicateControllerServices;
 use OCA\OpenRegister\Search\Controller\Support\DuplicatePairDismissals;
+use OCA\OpenRegister\Search\Controller\Support\NearDuplicateSearch;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IRequest;
-use InvalidArgumentException;
 use RuntimeException;
 
 class DuplicateController extends Controller {
@@ -60,6 +60,13 @@ class DuplicateController extends Controller {
 	private readonly DuplicatePairDismissals $pairDismissals;
 
 	/**
+	 * Near-identical text groups among a request's files.
+	 *
+	 * @var NearDuplicateSearch
+	 */
+	private readonly NearDuplicateSearch $near;
+
+	/**
 	 * Constructor.
 	 *
 	 * @param IRequest                    $request  The current request.
@@ -70,6 +77,7 @@ class DuplicateController extends Controller {
 
 		$this->services       = $services;
 		$this->pairDismissals = new DuplicatePairDismissals(services: $services);
+		$this->near           = new NearDuplicateSearch(request: $request, services: $services);
 	}//end __construct()
 
 	/**
@@ -443,142 +451,6 @@ class DuplicateController extends Controller {
 	 * @spec openspec/specs/duplicate-detection/spec.md#requirement-near-identical-documents-are-grouped-by-their-text-req-ndt-002
 	 */
 	public function nearDuplicates(): JSONResponse {
-		$refusal = $this->nearDuplicatesRefusal();
-		if ($refusal !== null) {
-			return $refusal;
-		}
-
-		try {
-			$found = $this->textGroupsFromRequest();
-		} catch (InvalidArgumentException $e) {
-			return $this->errorResponse(message: $e->getMessage(), status: Http::STATUS_BAD_REQUEST);
-		}
-
-		return new JSONResponse(['groups' => $found['groups'], 'notCompared' => $found['notCompared']]);
+		return $this->near->groups(threshold: $this->thresholdFromRequest(key: 'threshold'));
 	}//end nearDuplicates()
-
-	/**
-	 * Why a near-duplicate request is refused: no signed-in user (401), or no
-	 * near-duplicate scope in this installation (503).
-	 *
-	 * @return JSONResponse|null The refusal, or null when the request may proceed.
-	 */
-	private function nearDuplicatesRefusal(): ?JSONResponse {
-		if ($this->services->session->userSession->getUser() === null) {
-			return new JSONResponse(['error' => 'Not authenticated'], Http::STATUS_UNAUTHORIZED);
-		}
-
-		if ($this->services->nearDuplicates === null) {
-			return new JSONResponse(['error' => 'Near-duplicate detection is not available'], Http::STATUS_SERVICE_UNAVAILABLE);
-		}
-
-		return null;
-	}//end nearDuplicatesRefusal()
-
-	/**
-	 * The near-identical text groups among the files the request names and the caller may read.
-	 *
-	 * Reached only after nearDuplicatesRefusal(), so the scope is present.
-	 *
-	 * @return array{groups: list<mixed>, notCompared: list<mixed>} The groups and the files not compared.
-	 *
-	 * @throws InvalidArgumentException When a parameter is malformed or the scope is refused.
-	 */
-	private function textGroupsFromRequest(): array {
-		$fileIds = $this->services->nearDuplicates?->readableFileIds(
-			objectIds: $this->listParam(key: 'objectIds', ints: false),
-			folderId: $this->folderIdParam(),
-			fileIds: $this->listParam(key: 'fileIds', ints: true)
-		) ?? [];
-
-		return $this->services->duplicates->findTextGroups(fileIds: $fileIds, threshold: $this->thresholdFromRequest(key: 'threshold'));
-	}//end textGroupsFromRequest()
-
-	/**
-	 * A list request parameter, given as `key[]=a&key[]=b` or as `key=a,b`.
-	 *
-	 * @param string $key  The parameter.
-	 * @param bool   $ints Whether the values are file ids: a value that is not a positive integer is refused.
-	 *
-	 * @return ($ints is true ? list<int> : list<string>) The values, without empties.
-	 *
-	 * @throws InvalidArgumentException When a file id is not a positive integer.
-	 */
-	private function listParam(string $key, bool $ints): array {
-		$values = [];
-		foreach ($this->rawListParam(key: $key) as $value) {
-			if (is_scalar($value) === false || trim((string)$value) === '') {
-				continue;
-			}
-
-			$value = trim((string)$value);
-			if ($ints === true) {
-				$value = $this->fileIdValue(key: $key, value: $value);
-			}
-
-			$values[] = $value;
-		}
-
-		return $values;
-	}//end listParam()
-
-	/**
-	 * A list request parameter as given: an array, or a comma-separated string split on its commas.
-	 *
-	 * @param string $key The parameter.
-	 *
-	 * @return array<mixed> The raw values.
-	 *
-	 * @throws InvalidArgumentException When the parameter is neither a list nor a string.
-	 */
-	private function rawListParam(string $key): array {
-		$raw = $this->request->getParam($key, []);
-		if (is_string($raw) === true) {
-			$raw = explode(',', $raw);
-		}
-
-		if (is_array($raw) === false) {
-			throw new InvalidArgumentException($key.' must be a list');
-		}
-
-		return $raw;
-	}//end rawListParam()
-
-	/**
-	 * One trimmed list value read as a file id.
-	 *
-	 * @param string $key   The parameter, for the error message.
-	 * @param string $value The trimmed, non-empty value.
-	 *
-	 * @return int The file id.
-	 *
-	 * @throws InvalidArgumentException When the value is not a positive integer.
-	 */
-	private function fileIdValue(string $key, string $value): int {
-		if (ctype_digit($value) === false || (int)$value <= 0) {
-			throw new InvalidArgumentException($key.' must hold file ids');
-		}
-
-		return (int)$value;
-	}//end fileIdValue()
-
-	/**
-	 * The `folderId` request parameter, or null when it is absent.
-	 *
-	 * @return int|null The folder id.
-	 *
-	 * @throws InvalidArgumentException When it is not a positive integer.
-	 */
-	private function folderIdParam(): ?int {
-		$raw = $this->request->getParam('folderId');
-		if ($raw === null || (is_string($raw) === true && trim($raw) === '')) {
-			return null;
-		}
-
-		if (is_scalar($raw) === false || ctype_digit(trim((string)$raw)) === false || (int)$raw <= 0) {
-			throw new InvalidArgumentException('folderId must be a folder id');
-		}
-
-		return (int)$raw;
-	}//end folderIdParam()
 }//end class
