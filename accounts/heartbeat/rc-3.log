@@ -861,3 +861,6 @@
 - 2026-12-25T20:51:20Z rc-3 run-end 17m reason:other: review queue empty after 6 reviews; every assigned or ready story already has an open PR or needs a full-tree gate run stories:none
 2026-12-26T09:41:05Z rc-3 start pat-check rc as=bobdebouwer-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=MISMATCH
 - 2026-12-26T09:41:10Z rc-3 run-end 3m reason:other: PAT in env is bobdebouwer-conduction (account bb), not Rubenclaude-conduction; no GitHub writes per step 1 stories:none
+2026-12-26T14:41:45Z rc-3 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
+- 2026-12-26T15:13:44Z rc-3 end filinq#3184 PR #3186 (register required fix, gate 120 fixed); learniq#3650 PR #3651; reviewed workspace-demo#396, portaliq#5313/5318/5331 (approved), portaliq#5375, hermiq#2669, shillinq#4256 (merge conflicts fixed and handed back)
+- 2026-12-26T15:13:44Z rc-3 run-end 35m reason:other: review queue empty and every ready story already built, assigned or blocked; tidied stale ready labels stories:ConductionNL/filinq#3184,ConductionNL/learniq#3650
