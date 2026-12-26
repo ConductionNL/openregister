@@ -546,3 +546,6 @@ pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present
 2026-12-26T21:16:38Z jc-3 end ConductionNL/decidiq#3237 slice PR #3294 (setup wizard manifest spec), story #3295 opened
 2026-12-26T21:16:38Z jc-3 end ConductionNL/portaliq#5269 fixed failing environment-notes test on draft #5422, claim kept
 - 2026-12-26T21:16:38Z jc-3 run-end 40m reason:story-done-next-taken stories:ConductionNL/shillinq#4411,ConductionNL/stackiq#3027,ConductionNL/decidiq#3237,ConductionNL/portaliq#5269
+2026-12-26T21:31:20Z jc-2 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
+2026-12-26T21:41:57Z jc-2 end ConductionNL/learniq#3614 four coverage slices (#3662-#3665) into feature/test-coverage, claim released
+- 2026-12-26T21:41:57Z jc-2 run-end 25m reason:other: no review claimable (all claimed), then coverage slices; stopped on tool/context budget stories:ConductionNL/learniq#3614
