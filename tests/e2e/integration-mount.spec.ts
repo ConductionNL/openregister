@@ -28,18 +28,16 @@ import type { APIRequestContext, Page } from '@playwright/test'
  * inner tab MOUNTS a non-empty component — i.e. the registry → host-page
  * dispatch is wired, not just that the descriptor exists in the bundle.
  *
- * WHY THIS IS A DOCUMENTED MANUAL / OPT-IN ENTRY POINT, NOT A CI JOB
- * -----------------------------------------------------------------
- * Like every other spec in tests/e2e/, this needs a live Nextcloud +
- * OpenRegister with the integration registry wired and at least one
- * saved object to open. There is no such environment in the PR CI lane
- * (the shared quality workflow has no NC container), so wiring this as a
- * required CI job would be a permanently-red gate. Instead it ships as
- * the documented `npm run test:e2e:integrations` entry point (see
- * package.json + tests/e2e/README.md) that runs against the dev
- * container. The spec self-skips gracefully when the registry isn't
- * wired or no object is reachable, so a casual `npx playwright test`
- * never hard-fails on a half-set-up box.
+ * WHERE IT RUNS
+ * ---------------
+ * Two places. Locally it is the documented `npm run test:e2e:integrations`
+ * entry point against the dev container; there it self-skips when the registry
+ * is not wired or no object is reachable, so a casual `npx playwright test`
+ * never hard-fails on a half-set-up box. In CI it is the `Integration mount
+ * check` workflow (.github/workflows/integration-mount.yml), which installs a
+ * live Nextcloud with OpenRegister and sets INTEGRATION_MOUNT_STRICT=1: the
+ * spec then seeds the object it opens and fails, naming the leaf, when a tab
+ * mounts nothing or the registry advertises no providers.
  *
  * Run:
  *   NEXTCLOUD_URL=http://localhost:8080 npm run test:e2e:integrations
@@ -48,6 +46,22 @@ import type { APIRequestContext, Page } from '@playwright/test'
  *     tests/e2e/integration-mount.spec.ts --project=chromium
  */
 import { expect, test } from '@playwright/test'
+import {
+	createObject,
+	deleteObject,
+	makeRunId,
+	seedRegisterWithSchema,
+	teardownTarget,
+} from './_fixtures'
+import type { SeededTarget } from './_fixtures'
+
+/**
+ * Strict mode, switched on by the `Integration mount check` workflow
+ * (.github/workflows/integration-mount.yml). The spec then seeds the object it
+ * opens and FAILS, instead of skipping, when the registry advertises nothing.
+ * Unset (a local run against a half-set-up box) it keeps skipping.
+ */
+const STRICT = process.env.INTEGRATION_MOUNT_STRICT === '1'
 
 /**
  * Fetch the registry's advertised providers from OCS capabilities. The
@@ -214,18 +228,76 @@ test.describe('Integration tabs MOUNT on the object detail page (K3 / Phase-A re
 		baseURL,
 	}) => {
 		const providers = await fetchProviders(request)
-		test.skip(
-			providers.length === 0,
-			'integration registry not wired on this deploy',
-		)
+		if (STRICT) {
+			expect(
+				providers.length,
+				'the integration registry advertises no providers (OCS capabilities, openregister.integrations.providers)',
+			).toBeGreaterThan(0)
+		} else {
+			test.skip(
+				providers.length === 0,
+				'integration registry not wired on this deploy',
+			)
+		}
 
-		const triple = await pickObjectTriple(request)
+		let seeded: SeededTarget | null = null
+		let seededObjectId = ''
+		let triple = await pickObjectTriple(request)
+		if (triple === null && STRICT) {
+			// A fresh instance has no object: seed one and remove it afterwards.
+			const runId = makeRunId()
+			seeded = await seedRegisterWithSchema(request, runId)
+			const created = await createObject(
+				request,
+				seeded.register.id,
+				seeded.schema.id,
+				{ title: `${runId} mount check`, count: 1 },
+			)
+			seededObjectId = created.id
+			triple = {
+				register: String(seeded.register.id),
+				schema: String(seeded.schema.id),
+				objectId: created.id,
+			}
+		}
 		test.skip(
 			triple === null,
 			'no saved object reachable to open ObjectDetails.vue against',
 		)
 
-		const registeredIds = await openObjectDetail(page, baseURL!, triple!)
+		try {
+			await assertEveryTabMounts(page, baseURL!, triple!, providers)
+		} finally {
+			if (seeded !== null) {
+				await deleteObject(
+					request,
+					seeded.register.id,
+					seeded.schema.id,
+					seededObjectId,
+				).catch(() => undefined)
+				await teardownTarget(request, seeded).catch(() => undefined)
+			}
+		}
+	})
+})
+
+/**
+ * Open the object page, walk every advertised provider's tab and collect the
+ * ones that mount nothing, then fail naming each of them.
+ *
+ * @param page Playwright page (authenticated via storageState).
+ * @param baseURL The NC base URL.
+ * @param triple The {register, schema, objectId} to open.
+ * @param providers The providers the OCS capabilities advertise.
+ */
+async function assertEveryTabMounts(
+	page: Page,
+	baseURL: string,
+	triple: { register: string; schema: string; objectId: string },
+	providers: Array<{ id: string; label?: string }>,
+): Promise<void> {
+	{
+		const registeredIds = await openObjectDetail(page, baseURL, triple)
 		expect(
 			registeredIds.length,
 			'in-page registry should advertise providers',
@@ -294,5 +366,5 @@ test.describe('Integration tabs MOUNT on the object detail page (K3 / Phase-A re
 			mountFailures,
 			`Integration tabs that failed to mount a component on ObjectDetails.vue:\n  ${mountFailures.join('\n  ')}`,
 		).toEqual([])
-	})
-})
+	}
+}
