@@ -212,11 +212,24 @@ final class ArchivalDeclarationRefusals {
 			$block = $archival;
 		}
 
+		$this->refusePlan(annotation: $annotation, schema: $schema, block: $block);
+	}//end checkAnonymisationProfile()
+
+	/**
+	 * Refuse the faults the anonymisation planner finds in a declared profile.
+	 *
+	 * @param SchemaAnnotation $annotation The annotation the faults are reported on.
+	 * @param Schema           $schema     The schema.
+	 * @param array<string, mixed> $block      The block that declares the profile.
+	 *
+	 * @return void
+	 */
+	private function refusePlan(SchemaAnnotation $annotation, Schema $schema, array $block): void {
 		$annotation->faults()->refuseWith(
 			messages: (new AnonymisationPlanner())->refusals(
 				annotation: $block,
 				declaredProperties: array_keys($schema->getProperties())
 			)
 		);
-	}//end checkAnonymisationProfile()
+	}//end refusePlan()
 }//end class

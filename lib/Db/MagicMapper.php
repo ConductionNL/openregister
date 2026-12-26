@@ -8173,21 +8173,11 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	 * @spec openspec/specs/magic-table-reads/spec.md
 	 */
 	private function identifierUnionBranches(array $tables, MagicIdentifierProbe $probe): array {
-		$prefix = $this->getTablePrefix();
+		$prefix     = $this->getTablePrefix();
 		$isPostgres = stripos($this->db->getDatabasePlatform()::class, 'PostgreSQL') !== false;
-		$quote = fn (string $name): string => $this->quoteIdentifier(name: $name, isPostgres: $isPostgres);
+		$quote      = fn (string $name): string => $this->quoteIdentifier(name: $name, isPostgres: $isPostgres);
 
-		[$idCol, $uuidCol, $slugCol, $uriCol, $deletedCol] = array_map(
-			fn (string $column): string => $quote(self::METADATA_PREFIX . $column),
-			['id', 'uuid', 'slug', 'uri', 'deleted']
-		);
-
-		$deletedCondition = ' AND ' . $deletedCol . ' IS NULL';
-		if ($probe->includeDeleted === true) {
-			$deletedCondition = '';
-		}
-
-		$where = sprintf('(%s = ? OR %s = ? OR %s = ? OR %s = ?)%s', $idCol, $uuidCol, $slugCol, $uriCol, $deletedCondition);
+		[$idCol, $where] = $this->identifierWhere(quote: $quote, probe: $probe);
 
 		$branches = [];
 		foreach ($tables as $tableName) {
@@ -8206,6 +8196,28 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 
 		return $branches;
 	}//end identifierUnionBranches()
+
+	/**
+	 * The quoted id column and the WHERE clause that matches an id, uuid, slug or uri.
+	 *
+	 * @param callable             $quote Quotes an identifier for the platform.
+	 * @param MagicIdentifierProbe $probe What to look for.
+	 *
+	 * @return array{0: string, 1: string} The id column and the WHERE clause.
+	 */
+	private function identifierWhere(callable $quote, MagicIdentifierProbe $probe): array {
+		[$idCol, $uuidCol, $slugCol, $uriCol, $deletedCol] = array_map(
+			fn (string $column): string => $quote(self::METADATA_PREFIX . $column),
+			['id', 'uuid', 'slug', 'uri', 'deleted']
+		);
+
+		$deletedCondition = ' AND ' . $deletedCol . ' IS NULL';
+		if ($probe->includeDeleted === true) {
+			$deletedCondition = '';
+		}
+
+		return [$idCol, sprintf('(%s = ? OR %s = ? OR %s = ? OR %s = ?)%s', $idCol, $uuidCol, $slugCol, $uriCol, $deletedCondition)];
+	}//end identifierWhere()
 
 	/**
 	 * Run the locate union and return its single row.
