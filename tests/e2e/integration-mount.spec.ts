@@ -1,4 +1,5 @@
 import type { APIRequestContext, Page } from '@playwright/test'
+import type { SeededTarget } from './_fixtures.ts'
 
 /*
  * SPDX-FileCopyrightText: 2026 Open Register Contributors
@@ -47,14 +48,14 @@ import type { APIRequestContext, Page } from '@playwright/test'
  */
 import { expect, test } from '@playwright/test'
 import * as path from 'path'
+
 import {
 	createObject,
 	deleteObject,
 	makeRunId,
 	seedRegisterWithSchema,
 	teardownTarget,
-} from './_fixtures'
-import type { SeededTarget } from './_fixtures'
+} from './_fixtures.ts'
 
 /**
  * Strict mode, switched on by the `Integration mount check` workflow
