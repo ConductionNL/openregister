@@ -31,6 +31,7 @@ use OCA\OpenRegister\Search\Service\Aggregation\AggregationQuery;
  *
  * The totals are their own grouped queries, so they are right for every metric, not only count and sum.
  * `groups` keeps one entry per row (its total), so a writer that knows no pivot still renders.
+ * `table` lays the pivot out with named columns, which every writer renders as the cross table.
  */
 final class ReportPivotSection {
 	/**
@@ -51,7 +52,7 @@ final class ReportPivotSection {
 	 * @param array<string, mixed> $section The section, with `groupBy` and `columnBy`.
 	 * @param array<string, mixed> $filter  The source filter, narrowed to the period.
 	 *
-	 * @return array{groups: array<int, array<string, mixed>>, pivot: array<string, mixed>}
+	 * @return array{groups: array<int, array<string, mixed>>, pivot: array<string, mixed>, table: array<string, mixed>}
 	 *
 	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-configurable-report-templates
 	 */
@@ -59,7 +60,7 @@ final class ReportPivotSection {
 		$groupsBy = fn (array $groupBy): array => $this->groups(section: $section, request: ['filter' => $filter, 'groupBy' => $groupBy]);
 		$pivot = $this->pivot(section: $section, groupsBy: $groupsBy);
 
-		return ['groups' => $pivot['rowTotals'], 'pivot' => $pivot];
+		return ['groups' => $pivot['rowTotals'], 'pivot' => $pivot, 'table' => (new ReportPivotTable())->table(section: $section, pivot: $pivot)];
 	}//end data()
 
 	/**

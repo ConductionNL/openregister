@@ -72,6 +72,7 @@ to support the roadmap convention of "issues labelled `enhancement` OR `feature`
 
 - **WHEN** a user requests `GET /api/github/issues` with no `repo` query parameter
 - **THEN** the endpoint SHALL return HTTP 400 with a structured error code `repo_required`
+- @e2e exclude a REST proxy contract with no screen of its own; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Controller\GitHubIssuesControllerTest::testAListingWithoutARepoIsAnswered400RepoRequired and OCA\OpenRegister\Tests\Unit\Service\Configuration\GitHubRequestValidatorTest::testMissingRepoReturns400RepoRequired
 
 ### Requirement: Issue creation endpoint
 
