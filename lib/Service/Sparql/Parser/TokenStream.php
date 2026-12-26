@@ -87,11 +87,11 @@ final class TokenStream {
 	 *
 	 * @spec openspec/changes/sparql-endpoint/tasks.md#task-A.2
 	 */
-	public function is(string $value): bool {
+	public function sees(string $value): bool {
 		$token = $this->peek();
 
 		return (($token->type === TokenType::KEYWORD || $token->type === TokenType::PUNCT) && $token->value === $value);
-	}//end is()
+	}//end sees()
 
 	/**
 	 * Take the current token when it is this keyword or punctuation.
@@ -103,7 +103,7 @@ final class TokenStream {
 	 * @spec openspec/changes/sparql-endpoint/tasks.md#task-A.2
 	 */
 	public function accept(string $value): bool {
-		if ($this->is(value: $value) === false) {
+		if ($this->sees(value: $value) === false) {
 			return false;
 		}
 

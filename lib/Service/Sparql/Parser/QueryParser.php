@@ -100,6 +100,22 @@ final class QueryParser {
 	private bool $aggregated = false;
 
 	/**
+	 * The scope rules checked after parsing.
+	 *
+	 * @var ScopeRules
+	 */
+	private readonly ScopeRules $scopeRules;
+
+	/**
+	 * Build the parser.
+	 *
+	 * @spec openspec/changes/sparql-endpoint/tasks.md#task-A.2
+	 */
+	public function __construct() {
+		$this->scopeRules = new ScopeRules();
+	}//end __construct()
+
+	/**
 	 * Parse query text into its form and algebra.
 	 *
 	 * @param string $text The SPARQL query.
@@ -121,7 +137,7 @@ final class QueryParser {
 		$values = [];
 		if ($this->tokens->accept(value: 'VALUES') === true) {
 			$block = $this->dataBlock();
-			ScopeRules::checkTrailingValues(algebra: $query['algebra'], values: $block, at: $this->tokens->peek());
+			$this->scopeRules->checkTrailingValues(algebra: $query['algebra'], values: $block, at: $this->tokens->peek());
 			$query['algebra'] = ['op' => 'join', 'args' => [$query['algebra'], $block]];
 			$values = $block['vars'];
 		}
@@ -337,7 +353,7 @@ final class QueryParser {
 	private function dataOrModify(): array {
 		$next = $this->tokens->peek(ahead: 1)->value;
 		$this->refuseInsertWhere(next: $next);
-		if ($this->tokens->is(value: 'WITH') === false && ($next === 'DATA' || $next === 'WHERE')) {
+		if ($this->tokens->sees(value: 'WITH') === false && ($next === 'DATA' || $next === 'WHERE')) {
 			return $this->groundOperation(next: $next);
 		}
 
@@ -354,7 +370,7 @@ final class QueryParser {
 	 * @throws SparqlSyntaxException At the INSERT.
 	 */
 	private function refuseInsertWhere(string $next): void {
-		if ($this->tokens->is(value: 'INSERT') === true && $next === 'WHERE') {
+		if ($this->tokens->sees(value: 'INSERT') === true && $next === 'WHERE') {
 			throw new SparqlSyntaxException(
 				problem: 'INSERT WHERE is not SPARQL; use INSERT { ... } WHERE { ... }',
 				sparqlLine: $this->tokens->peek()->line,
@@ -420,23 +436,39 @@ final class QueryParser {
 		$this->tokens->expect(value: '{');
 		$quads = [];
 		while ($this->tokens->accept(value: '}') === false) {
-			$graph = null;
-			$end   = '}';
-			if ($this->tokens->accept(value: 'GRAPH') === true) {
-				$graph = $this->varOrIri();
-				$this->tokens->expect(value: '{');
-			}
-
-			$triples = $this->triplesUntil(end: $end, stopBefore: $graph === null);
-			foreach ($triples as $triple) {
-				$quads[] = ['graph' => $graph, 'triple' => $triple];
-			}
-
+			$quads = array_merge($quads, $this->quadBlock());
 			$this->tokens->accept(value: '.');
 		}
 
 		return $quads;
 	}//end quadPattern()
+
+	/**
+	 * The quads of one block: triples in the default graph, or a `GRAPH g { ... }` block.
+	 *
+	 * @return list<array{graph: array<string,mixed>|null, triple: array<int,array<string,mixed>>}>
+	 */
+	private function quadBlock(): array {
+		if ($this->tokens->accept(value: 'GRAPH') === false) {
+			return self::quads(graph: null, triples: $this->triplesBefore(end: '}'));
+		}
+
+		$graph = $this->varOrIri();
+		$this->tokens->expect(value: '{');
+		return self::quads(graph: $graph, triples: $this->triplesUntil(end: '}'));
+	}//end quadBlock()
+
+	/**
+	 * Triples placed in a graph.
+	 *
+	 * @param array<string,mixed>|null             $graph   The graph, null for the default graph.
+	 * @param list<array<int,array<string,mixed>>> $triples The triples.
+	 *
+	 * @return list<array{graph: array<string,mixed>|null, triple: array<int,array<string,mixed>>}>
+	 */
+	private static function quads(?array $graph, array $triples): array {
+		return array_map(fn (array $triple): array => ['graph' => $graph, 'triple' => $triple], $triples);
+	}//end quads()
 
 	/**
 	 * The WHERE pattern of `DELETE WHERE`: its quads as triples, per graph.
@@ -473,7 +505,7 @@ final class QueryParser {
 
 		$check = $this->pendingProjection;
 		$this->pendingProjection = null;
-		ScopeRules::checkProjection(projection: $check['projection'], scope: $check['scope'] + ['supplied' => $supplied], at: $check['at']);
+		$this->scopeRules->checkProjection(projection: $check['projection'], scope: $check['scope'] + ['supplied' => $supplied], at: $check['at']);
 	}//end checkPendingProjection()
 
 	/**
@@ -588,7 +620,7 @@ final class QueryParser {
 		}
 
 		$items = [];
-		while ($this->tokens->peek()->type === TokenType::VARIABLE || $this->tokens->is(value: '(') === true) {
+		while ($this->tokens->peek()->type === TokenType::VARIABLE || $this->tokens->sees(value: '(') === true) {
 			$items[] = $this->projectionItem();
 		}
 
@@ -624,7 +656,7 @@ final class QueryParser {
 	 */
 	private function construct(): array {
 		$template = null;
-		if ($this->tokens->is(value: '{') === true) {
+		if ($this->tokens->sees(value: '{') === true) {
 			$this->tokens->expect(value: '{');
 			$template = $this->triplesUntil(end: '}');
 		}
@@ -653,7 +685,7 @@ final class QueryParser {
 
 		$dataset = $this->dataset();
 		$pattern = ['op' => 'bgp', 'triples' => []];
-		if ($this->tokens->is(value: 'WHERE') === true || $this->tokens->is(value: '{') === true) {
+		if ($this->tokens->sees(value: 'WHERE') === true || $this->tokens->sees(value: '{') === true) {
 			$pattern = $this->where();
 		}
 
@@ -870,7 +902,7 @@ final class QueryParser {
 	 */
 	private function slice(array $pattern): array {
 		$slice = ['limit' => null, 'offset' => null];
-		while ($this->tokens->is(value: 'LIMIT') === true || $this->tokens->is(value: 'OFFSET') === true) {
+		while ($this->tokens->sees(value: 'LIMIT') === true || $this->tokens->sees(value: 'OFFSET') === true) {
 			$key = strtolower($this->tokens->next()->value);
 			$slice[$key] = $this->integer();
 		}
@@ -962,7 +994,7 @@ final class QueryParser {
 	 * @return array<string,mixed>
 	 */
 	private function patternElement(array $algebra): array {
-		if ($this->tokens->is(value: '{') === true) {
+		if ($this->tokens->sees(value: '{') === true) {
 			return self::join(left: $algebra, right: $this->union());
 		}
 
@@ -1032,7 +1064,7 @@ final class QueryParser {
 		$expression = $this->expression();
 		$this->tokens->expect(value: 'AS');
 		$variable = $this->variableName();
-		if (in_array($variable, ScopeRules::inScope(node: $algebra), true) === true) {
+		if (in_array($variable, $this->scopeRules->inScope(node: $algebra), true) === true) {
 			throw $this->tokens->error(expected: sprintf('a variable not yet in scope (?%s is bound before this BIND)', $variable));
 		}
 
@@ -1119,26 +1151,35 @@ final class QueryParser {
 	}//end dataValue()
 
 	/**
-	 * Triples up to an end token, for a CONSTRUCT template or a quad pattern.
+	 * Triples up to and including an end token, for a CONSTRUCT template or a GRAPH block.
 	 *
-	 * @param string $end        The closing punctuation.
-	 * @param bool   $stopBefore Leave the end token (and a GRAPH) for the caller instead of taking it.
+	 * @param string $end The closing punctuation.
 	 *
 	 * @return list<array{0: array<string,mixed>, 1: array<string,mixed>, 2: array<string,mixed>}>
 	 */
-	private function triplesUntil(string $end, bool $stopBefore=false): array {
+	private function triplesUntil(string $end): array {
+		$triples = $this->triplesBefore(end: $end);
+		$this->tokens->expect(value: $end);
+
+		return $triples;
+	}//end triplesUntil()
+
+	/**
+	 * Triples up to an end token or a GRAPH, both left for the caller.
+	 *
+	 * @param string $end The closing punctuation.
+	 *
+	 * @return list<array{0: array<string,mixed>, 1: array<string,mixed>, 2: array<string,mixed>}>
+	 */
+	private function triplesBefore(string $end): array {
 		$triples = [];
-		while ($this->tokens->is(value: $end) === false && $this->tokens->is(value: 'GRAPH') === false) {
+		while ($this->tokens->sees(value: $end) === false && $this->tokens->sees(value: 'GRAPH') === false) {
 			$triples = array_merge($triples, $this->triplesBlock());
 			$this->tokens->accept(value: '.');
 		}
 
-		if ($stopBefore === false) {
-			$this->tokens->expect(value: $end);
-		}
-
 		return $triples;
-	}//end triplesUntil()
+	}//end triplesBefore()
 
 	/**
 	 * Triples sharing subjects, separated by `.`, until something that is not a triple.
@@ -1204,7 +1245,7 @@ final class QueryParser {
 	 */
 	private function endsPropertyList(): bool {
 		foreach ([';', '.', '}', ']'] as $end) {
-			if ($this->tokens->is(value: $end) === true) {
+			if ($this->tokens->sees(value: $end) === true) {
 				return true;
 			}
 		}
@@ -1387,7 +1428,7 @@ final class QueryParser {
 	 * @return array<string,mixed>
 	 */
 	private function constraint(): array {
-		if ($this->tokens->is(value: '(') === true) {
+		if ($this->tokens->sees(value: '(') === true) {
 			return $this->bracketted();
 		}
 
@@ -1470,7 +1511,7 @@ final class QueryParser {
 			return 'in';
 		}
 
-		if ($this->tokens->is(value: 'NOT') === true && $this->tokens->peek(ahead: 1)->value === 'IN') {
+		if ($this->tokens->sees(value: 'NOT') === true && $this->tokens->peek(ahead: 1)->value === 'IN') {
 			$this->tokens->next();
 			$this->tokens->next();
 			return 'notin';
@@ -1486,7 +1527,7 @@ final class QueryParser {
 	 */
 	private function additive(): array {
 		$left = $this->multiplicative();
-		while ($this->tokens->is(value: '+') === true || $this->tokens->is(value: '-') === true) {
+		while ($this->tokens->sees(value: '+') === true || $this->tokens->sees(value: '-') === true) {
 			$operator = $this->tokens->next()->value;
 			$left     = ['op' => $operator, 'args' => [$left, $this->multiplicative()]];
 		}
@@ -1501,7 +1542,7 @@ final class QueryParser {
 	 */
 	private function multiplicative(): array {
 		$left = $this->unary();
-		while ($this->tokens->is(value: '*') === true || $this->tokens->is(value: '/') === true) {
+		while ($this->tokens->sees(value: '*') === true || $this->tokens->sees(value: '/') === true) {
 			$operator = $this->tokens->next()->value;
 			$left     = ['op' => $operator, 'args' => [$left, $this->unary()]];
 		}
@@ -1530,7 +1571,7 @@ final class QueryParser {
 	 * @return array<string,mixed>
 	 */
 	private function primary(): array {
-		if ($this->tokens->is(value: '(') === true) {
+		if ($this->tokens->sees(value: '(') === true) {
 			return $this->bracketted();
 		}
 
@@ -1539,7 +1580,7 @@ final class QueryParser {
 		}
 
 		$term = $this->term();
-		if ($term['type'] === 'iri' && $this->tokens->is(value: '(') === true) {
+		if ($term['type'] === 'iri' && $this->tokens->sees(value: '(') === true) {
 			return ['op' => 'function', 'iri' => $term['value'], 'args' => $this->argumentList()];
 		}
 
@@ -1573,7 +1614,7 @@ final class QueryParser {
 			return $this->aggregate(name: $name);
 		}
 
-		if ($this->tokens->is(value: '(') === false) {
+		if ($this->tokens->sees(value: '(') === false) {
 			throw $this->tokens->error(expected: '(');
 		}
 
@@ -1805,7 +1846,7 @@ final class QueryParser {
 			return true;
 		}
 
-		if ($this->tokens->is(value: 'TRUE') === true || $this->tokens->is(value: 'FALSE') === true) {
+		if ($this->tokens->sees(value: 'TRUE') === true || $this->tokens->sees(value: 'FALSE') === true) {
 			return true;
 		}
 
@@ -1818,7 +1859,7 @@ final class QueryParser {
 	 * @return bool
 	 */
 	private function startsSignedNumber(): bool {
-		if ($this->tokens->is(value: '-') === false && $this->tokens->is(value: '+') === false) {
+		if ($this->tokens->sees(value: '-') === false && $this->tokens->sees(value: '+') === false) {
 			return false;
 		}
 
@@ -1831,7 +1872,7 @@ final class QueryParser {
 	 * @return bool
 	 */
 	private function startsTriples(): bool {
-		return ($this->startsTerm() === true || $this->tokens->is(value: '[') === true);
+		return ($this->startsTerm() === true || $this->tokens->sees(value: '[') === true);
 	}//end startsTriples()
 
 	/**
@@ -1845,7 +1886,7 @@ final class QueryParser {
 			return in_array($token->value, ['LIMIT', 'OFFSET', 'ORDER', 'HAVING', 'VALUES', 'ASC', 'DESC'], true) === false;
 		}
 
-		return ($this->tokens->is(value: '(') === true || $this->startsVarOrIri() === true);
+		return ($this->tokens->sees(value: '(') === true || $this->startsVarOrIri() === true);
 	}//end startsCondition()
 
 	/**
@@ -1854,7 +1895,7 @@ final class QueryParser {
 	 * @return bool
 	 */
 	private function startsDirection(): bool {
-		return ($this->tokens->is(value: 'ASC') === true || $this->tokens->is(value: 'DESC') === true);
+		return ($this->tokens->sees(value: 'ASC') === true || $this->tokens->sees(value: 'DESC') === true);
 	}//end startsDirection()
 
 	/**

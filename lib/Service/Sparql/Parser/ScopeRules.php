@@ -42,12 +42,12 @@ final class ScopeRules {
 	 *
 	 * @spec openspec/changes/sparql-endpoint/tasks.md#task-A.4
 	 */
-	public static function inScope(array $node): array {
+	public function inScope(array $node): array {
 		$names = match ($node['op']) {
-			'bgp' => self::termVariables(value: $node['triples']),
-			'path' => self::termVariables(value: [$node['subject'], $node['object']]),
+			'bgp' => $this->termVariables(value: $node['triples']),
+			'path' => $this->termVariables(value: [$node['subject'], $node['object']]),
 			'values' => $node['vars'],
-			default => self::compositeScope(node: $node),
+			default => $this->compositeScope(node: $node),
 		};
 
 		return array_values(array_unique($names));
@@ -60,12 +60,12 @@ final class ScopeRules {
 	 *
 	 * @return list<string>
 	 */
-	private static function compositeScope(array $node): array {
+	private function compositeScope(array $node): array {
 		return match ($node['op']) {
-			'join', 'leftjoin', 'union' => array_merge(self::inScope(node: $node['args'][0]), self::inScope(node: $node['args'][1])),
-			'minus' => self::inScope(node: $node['args'][0]),
-			'group' => self::groupKeys(group: $node),
-			default => self::wrapperScope(node: $node),
+			'join', 'leftjoin', 'union' => array_merge($this->inScope(node: $node['args'][0]), $this->inScope(node: $node['args'][1])),
+			'minus' => $this->inScope(node: $node['args'][0]),
+			'group' => $this->groupKeys(group: $node),
+			default => $this->wrapperScope(node: $node),
 		};
 	}//end compositeScope()
 
@@ -76,12 +76,12 @@ final class ScopeRules {
 	 *
 	 * @return list<string>
 	 */
-	private static function wrapperScope(array $node): array {
+	private function wrapperScope(array $node): array {
 		return match ($node['op']) {
-			'extend' => array_merge(self::inScope(node: $node['pattern']), [$node['var']]),
-			'graph', 'service' => array_merge(self::termVariables(value: [($node['name'] ?? $node['endpoint'])]), self::inScope(node: $node['pattern'])),
-			'project' => ($node['vars'] ?? self::inScope(node: $node['pattern'])),
-			default => self::inScope(node: $node['pattern']),
+			'extend' => array_merge($this->inScope(node: $node['pattern']), [$node['var']]),
+			'graph', 'service' => array_merge($this->termVariables(value: [($node['name'] ?? $node['endpoint'])]), $this->inScope(node: $node['pattern'])),
+			'project' => ($node['vars'] ?? $this->inScope(node: $node['pattern'])),
+			default => $this->inScope(node: $node['pattern']),
 		};
 	}//end wrapperScope()
 
@@ -99,14 +99,14 @@ final class ScopeRules {
 	 *
 	 * @spec openspec/changes/sparql-endpoint/tasks.md#task-A.4
 	 */
-	public static function checkProjection(?array $projection, array $scope, Token $at): void {
-		$group = self::find(node: $scope['algebra'], op: 'group');
+	public function checkProjection(?array $projection, array $scope, Token $at): void {
+		$group = $this->find(node: $scope['algebra'], op: 'group');
 		if ($group !== null) {
-			$keys = array_merge(self::groupKeys(group: $group), ($scope['supplied'] ?? []));
-			self::checkGrouped(projection: $projection, keys: $keys, at: $at);
+			$keys = array_merge($this->groupKeys(group: $group), ($scope['supplied'] ?? []));
+			$this->checkGrouped(projection: $projection, keys: $keys, at: $at);
 		}
 
-		self::checkRebinds(projection: ($projection ?? []), bound: self::inScope(node: $scope['where']), at: $at);
+		$this->checkRebinds(projection: ($projection ?? []), bound: $this->inScope(node: $scope['where']), at: $at);
 	}//end checkProjection()
 
 	/**
@@ -120,14 +120,14 @@ final class ScopeRules {
 	 *
 	 * @throws SparqlSyntaxException On the first broken rule.
 	 */
-	private static function checkGrouped(?array $projection, array $keys, Token $at): void {
+	private function checkGrouped(?array $projection, array $keys, Token $at): void {
 		if ($projection === null) {
-			throw self::error(problem: 'SELECT * is not allowed with GROUP BY or an aggregate', at: $at);
+			throw $this->error(problem: 'SELECT * is not allowed with GROUP BY or an aggregate', at: $at);
 		}
 
 		foreach ($projection as $item) {
 			if ($item['expr'] === null && in_array($item['var'], $keys, true) === false) {
-				throw self::error(problem: sprintf('?%s is projected but is not a GROUP BY key', $item['var']), at: $at);
+				throw $this->error(problem: sprintf('?%s is projected but is not a GROUP BY key', $item['var']), at: $at);
 			}
 		}
 	}//end checkGrouped()
@@ -143,10 +143,10 @@ final class ScopeRules {
 	 *
 	 * @throws SparqlSyntaxException On the first rebinding.
 	 */
-	private static function checkRebinds(array $projection, array $bound, Token $at): void {
+	private function checkRebinds(array $projection, array $bound, Token $at): void {
 		foreach ($projection as $item) {
 			if ($item['expr'] !== null && in_array($item['var'], $bound, true) === true) {
-				throw self::error(problem: sprintf('(... AS ?%s) rebinds a variable that is already in scope', $item['var']), at: $at);
+				throw $this->error(problem: sprintf('(... AS ?%s) rebinds a variable that is already in scope', $item['var']), at: $at);
 			}
 
 			$bound[] = $item['var'];
@@ -166,10 +166,10 @@ final class ScopeRules {
 	 *
 	 * @spec openspec/changes/sparql-endpoint/tasks.md#task-A.4
 	 */
-	public static function checkTrailingValues(array $algebra, array $values, Token $at): void {
-		$clash = array_intersect($values['vars'], self::selectedVariables(algebra: $algebra));
+	public function checkTrailingValues(array $algebra, array $values, Token $at): void {
+		$clash = array_intersect($values['vars'], $this->selectedVariables(algebra: $algebra));
 		if ($clash !== []) {
-			throw self::error(problem: sprintf('VALUES names ?%s, which a SELECT expression binds', reset($clash)), at: $at);
+			throw $this->error(problem: sprintf('VALUES names ?%s, which a SELECT expression binds', reset($clash)), at: $at);
 		}
 	}//end checkTrailingValues()
 
@@ -180,7 +180,7 @@ final class ScopeRules {
 	 *
 	 * @return list<string>
 	 */
-	private static function selectedVariables(array $algebra): array {
+	private function selectedVariables(array $algebra): array {
 		$selected = [];
 		for ($node = $algebra; isset($node['pattern']) === true && $node['op'] !== 'group'; $node = $node['pattern']) {
 			if (($node['select'] ?? false) === true) {
@@ -198,7 +198,7 @@ final class ScopeRules {
 	 *
 	 * @return list<string>
 	 */
-	private static function groupKeys(array $group): array {
+	private function groupKeys(array $group): array {
 		$keys = [];
 		foreach ($group['by'] as $condition) {
 			if (($condition['type'] ?? '') === 'var') {
@@ -221,7 +221,7 @@ final class ScopeRules {
 	 *
 	 * @return array<string,mixed>|null
 	 */
-	private static function find(array $node, string $op): ?array {
+	private function find(array $node, string $op): ?array {
 		while ($node['op'] !== $op) {
 			if (isset($node['pattern']) === false) {
 				return null;
@@ -240,7 +240,7 @@ final class ScopeRules {
 	 *
 	 * @return list<string>
 	 */
-	private static function termVariables(mixed $value): array {
+	private function termVariables(mixed $value): array {
 		if (is_array($value) === false) {
 			return [];
 		}
@@ -251,7 +251,7 @@ final class ScopeRules {
 
 		$names = [];
 		foreach ($value as $child) {
-			$names = array_merge($names, self::termVariables(value: $child));
+			$names = array_merge($names, $this->termVariables(value: $child));
 		}
 
 		return $names;
@@ -265,7 +265,7 @@ final class ScopeRules {
 	 *
 	 * @return SparqlSyntaxException
 	 */
-	private static function error(string $problem, Token $at): SparqlSyntaxException {
+	private function error(string $problem, Token $at): SparqlSyntaxException {
 		return new SparqlSyntaxException(problem: $problem, sparqlLine: $at->line, sparqlColumn: $at->column);
 	}//end error()
 }//end class
