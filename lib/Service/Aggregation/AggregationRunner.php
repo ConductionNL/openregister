@@ -669,17 +669,29 @@ class AggregationRunner implements AggregationRunnerInterface, AdhocAggregationI
 			request: new NativeAggregationRequest(
 				register: $run->register,
 				schema: $run->schema,
-				spec: [
-					'metric'  => $run->getMetric(),
-					'field'   => $run->getStringField(),
-					'filter'  => $run->filter,
-					'groupBy' => $run->getGroupByArg(),
-					'metrics' => $run->getMetrics(),
-					'rowRbac' => $run->bypassRbac === false,
-				]
+				spec: $this->namedNativeSpec(run: $run)
 			)
 		);
 	}//end tryNamedNative()
+
+	/**
+	 * The native-path spec of a named run: its metric, field, filter,
+	 * grouping and metrics, and whether row RBAC applies.
+	 *
+	 * @param NamedAggregationRun $run The run.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function namedNativeSpec(NamedAggregationRun $run): array {
+		return [
+			'metric'  => $run->getMetric(),
+			'field'   => $run->getStringField(),
+			'filter'  => $run->filter,
+			'groupBy' => $run->getGroupByArg(),
+			'metrics' => $run->getMetrics(),
+			'rowRbac' => $run->bypassRbac === false,
+		];
+	}//end namedNativeSpec()
 
 	/**
 	 * Attach the run's join to an envelope.
@@ -3365,18 +3377,32 @@ class AggregationRunner implements AggregationRunnerInterface, AdhocAggregationI
 		}
 
 		$predicate = (new PreservedListLens())->clauseFor(
-			listing: new PreservedListing(
-				mode: PreservedListLens::EXCLUDE,
-				schema: $schema,
-				platform: $query->platform,
-				columnMissing: in_array(PreservedListLens::COLUMN, $this->magicMapper->getMetadataColumnHealer()->missingFor(tableName: $query->tableName), true)
-			),
+			listing: $this->preservedListing(query: $query, schema: $schema),
 			columnPrefix: ''
 		);
 		if ($predicate !== null) {
 			$query->where(predicate: $predicate);
 		}
 	}//end addPreservedPredicate()
+
+	/**
+	 * The listing that excludes preserved objects from a native query, noting
+	 * whether the table still lacks the preservation column.
+	 *
+	 * @param NativeAggregationQuery $query  The query being built.
+	 * @param Schema                 $schema The schema.
+	 *
+	 * @return PreservedListing
+	 */
+	private function preservedListing(NativeAggregationQuery $query, Schema $schema): PreservedListing {
+		$missing = $this->magicMapper->getMetadataColumnHealer()->missingFor(tableName: $query->tableName);
+		return new PreservedListing(
+			mode: PreservedListLens::EXCLUDE,
+			schema: $schema,
+			platform: $query->platform,
+			columnMissing: in_array(PreservedListLens::COLUMN, $missing, true)
+		);
+	}//end preservedListing()
 
 	/**
 	 * Add DraftListLens's clause for the mode a list with no query uses.
@@ -4848,16 +4874,29 @@ class AggregationRunner implements AggregationRunnerInterface, AdhocAggregationI
 			lookup: new JoinedValueLookup(onMap: $joined->onMap, aliases: $aliases, values: $lookup['values'])
 		);
 
-		$envelope['join'] = [
-			'through' => $joined->through,
-			'on' => $joined->onMap,
-			'select' => $aliases,
-			'backend' => $lookup['backend'],
-			'truncated' => $lookup['truncated'],
-		];
+		$envelope['join'] = $this->joinSummary(joined: $joined, lookup: $lookup);
 
 		return $envelope;
 	}//end attachJoinedValues()
+
+	/**
+	 * The `join` summary of an envelope: what was joined, on which keys, the
+	 * selected aliases, and the backend and truncation of the lookup.
+	 *
+	 * @param JoinedAggregation    $joined The joined side.
+	 * @param array<string, mixed> $lookup The joined-schema lookup (backend, truncated).
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function joinSummary(JoinedAggregation $joined, array $lookup): array {
+		return [
+			'through' => $joined->through,
+			'on' => $joined->onMap,
+			'select' => $joined->getAliases(),
+			'backend' => $lookup['backend'],
+			'truncated' => $lookup['truncated'],
+		];
+	}//end joinSummary()
 
 	/**
 	 * Merge caller-supplied constraints into a declared filter, narrowing only.
@@ -4982,16 +5021,8 @@ class AggregationRunner implements AggregationRunnerInterface, AdhocAggregationI
 	 */
 	private function resolveJoinTarget(string $through, bool $bypassRbac): array {
 		$joinedSchema = $this->loadSchema(schemaRef: $through);
-
-		// SECURITY (control 1 of 3, see applyJoin()'s docblock): list
-		// permission on the JOINED schema. `objectOwner: null` /
-		// `object: null` is the list-level form — the join has not selected
-		// any specific row.
-		$userId = $this->caller->userSession->getUser()?->getUID();
-		if ($bypassRbac === false && $this->mayAggregate(schema: $joinedSchema, userId: $userId) === false) {
-			throw new RuntimeException(
-				sprintf('Forbidden: caller lacks read permission on join target "%s".', $through)
-			);
+		if ($bypassRbac === false) {
+			$this->assertMayJoin(joinedSchema: $joinedSchema, through: $through);
 		}
 
 		$joinedRegister = $this->findRegisterForSchema(schema: $joinedSchema);
@@ -5003,6 +5034,27 @@ class AggregationRunner implements AggregationRunnerInterface, AdhocAggregationI
 
 		return [$joinedSchema, $joinedRegister];
 	}//end resolveJoinTarget()
+
+	/**
+	 * SECURITY (control 1 of 3, see applyJoin()'s docblock): list permission
+	 * on the JOINED schema. `objectOwner: null` / `object: null` is the
+	 * list-level form: the join has not selected any specific row.
+	 *
+	 * @param Schema $joinedSchema The joined schema.
+	 * @param string $through      The joined schema ref, for the message.
+	 *
+	 * @return void
+	 *
+	 * @throws RuntimeException When the caller lacks read permission on it.
+	 */
+	private function assertMayJoin(Schema $joinedSchema, string $through): void {
+		$userId = $this->caller->userSession->getUser()?->getUID();
+		if ($this->mayAggregate(schema: $joinedSchema, userId: $userId) === false) {
+			throw new RuntimeException(
+				sprintf('Forbidden: caller lacks read permission on join target "%s".', $through)
+			);
+		}
+	}//end assertMayJoin()
 
 	/**
 	 * Attach the joined lookup to each parent group under `joined`.
@@ -6301,6 +6353,18 @@ class AggregationRunner implements AggregationRunnerInterface, AdhocAggregationI
 			return [];
 		}
 
+		return $this->groupByListFields(groupBy: $groupBy);
+	}//end groupByFields()
+
+	/**
+	 * The field names of an array groupBy spec, in order, skipping entries
+	 * that name no field.
+	 *
+	 * @param array<int|string, mixed> $groupBy The groupBy entries.
+	 *
+	 * @return array<int, string> The names.
+	 */
+	private function groupByListFields(array $groupBy): array {
 		$fields = [];
 		foreach ($groupBy as $key => $entry) {
 			$field = $this->groupByEntryField(key: $key, entry: $entry);
@@ -6310,7 +6374,7 @@ class AggregationRunner implements AggregationRunnerInterface, AdhocAggregationI
 		}
 
 		return $fields;
-	}//end groupByFields()
+	}//end groupByListFields()
 
 	/**
 	 * The field one groupBy entry names: a string entry, a `{field}` object, or a string key.
