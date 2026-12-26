@@ -92,27 +92,49 @@ class ObjectActionAudit {
 		ObjectActionRunOutcome $outcome,
 		string $inputsDigest,
 	): void {
+		$context = $this->runContext(definition: $definition, outcome: $outcome);
+		$context['inputsDigest'] = $inputsDigest;
+		$actorId = $this->gate->userId();
+		$this->write(entry: new ObjectAuditEntry(object: $object, action: self::ACTION_RUN, context: $context, actorId: $actorId));
+	}//end record()
+
+	/**
+	 * The run's audit context in its fixed key order; the inputs digest is filled in by the caller.
+	 *
+	 * @param ObjectActionDefinition $definition The declared action: its key and kind.
+	 * @param ObjectActionRunOutcome $outcome    The run's uuid, its changes and its outcome.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function runContext(ObjectActionDefinition $definition, ObjectActionRunOutcome $outcome): array
+	{
+		return [
+			'declaredAction' => $definition->key,
+			'kind' => (string)$definition->kind,
+			'run' => $outcome->run,
+			'inputsDigest' => null,
+			'changes' => $outcome->changes,
+			'outcome' => $outcome->outcome,
+		];
+	}//end runContext()
+
+	/**
+	 * Write one entry to the audit trail; a failed write is logged, never thrown.
+	 *
+	 * @param ObjectAuditEntry $entry The entry, whose context names the action and the run.
+	 *
+	 * @return void
+	 */
+	private function write(ObjectAuditEntry $entry): void
+	{
+		$action = $entry->context['declaredAction'];
 		try {
-			$this->auditTrail->writeObjectEvent(
-				entry: new ObjectAuditEntry(
-					object: $object,
-					action: self::ACTION_RUN,
-					context: [
-						'declaredAction' => $definition->key,
-						'kind' => (string)$definition->kind,
-						'run' => $outcome->run,
-						'inputsDigest' => $inputsDigest,
-						'changes' => $outcome->changes,
-						'outcome' => $outcome->outcome,
-					],
-					actorId: $this->gate->userId()
-				)
-			);
+			$this->auditTrail->writeObjectEvent(entry: $entry);
 		} catch (Throwable $e) {
 			$this->logger->error(
-				message: '[ObjectActionAudit] Could not write the audit entry for action "' . $definition->key . '": ' . $e->getMessage(),
-				context: ['action' => $definition->key, 'run' => $outcome->run]
+				message: '[ObjectActionAudit] Could not write the audit entry for action "' . $action . '": ' . $e->getMessage(),
+				context: ['action' => $action, 'run' => $entry->context['run']]
 			);
 		}
-	}//end record()
+	}//end write()
 }//end class
