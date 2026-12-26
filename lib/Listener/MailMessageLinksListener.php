@@ -142,7 +142,7 @@ class MailMessageLinksListener implements IEventListener {
 		$mailboxId = $this->call(subject: $this->call(subject: $event, method: 'getMailbox'), method: 'getId');
 		$trashId = $this->call(subject: $this->call(subject: $account, method: 'getMailAccount'), method: 'getTrashMailboxId');
 		$uid = $this->call(subject: $event, method: 'getUid');
-		if ($this->isTrashedMessage(mailboxId: $mailboxId, trashId: $trashId, uid: $uid) === false) {
+		if ($this->isTrashMailbox(mailboxId: $mailboxId, trashId: $trashId) === false || is_int($uid) === false) {
 			return null;
 		}
 
@@ -150,19 +150,18 @@ class MailMessageLinksListener implements IEventListener {
 	}//end reconcile()
 
 	/**
-	 * Whether the deleted message is a known message in the account's trash.
+	 * Whether the message was deleted from the account's trash mailbox.
 	 *
 	 * @param mixed $mailboxId The id of the mailbox it was deleted from.
 	 * @param mixed $trashId   The id of the account's trash mailbox.
-	 * @param mixed $uid       The message's uid.
 	 *
-	 * @return bool True when both ids are known and the mailbox is the trash.
+	 * @return bool True when the mailbox id is known and is the trash.
 	 *
 	 * @spec openspec/specs/integration-email/spec.md
 	 */
-	private function isTrashedMessage(mixed $mailboxId, mixed $trashId, mixed $uid): bool {
-		return is_int($mailboxId) === true && $mailboxId === $trashId && is_int($uid) === true;
-	}//end isTrashedMessage()
+	private function isTrashMailbox(mixed $mailboxId, mixed $trashId): bool {
+		return is_int($mailboxId) === true && $mailboxId === $trashId;
+	}//end isTrashMailbox()
 
 	/**
 	 * Call a getter on a value when it has one.

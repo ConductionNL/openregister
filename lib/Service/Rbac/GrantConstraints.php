@@ -161,7 +161,7 @@ class GrantConstraints {
 
 		$filtered = [];
 		foreach ($authorization as $key => $value) {
-			$filtered[$key] = $this->narrowValue(key: $key, value: $value, point: $point);
+			$filtered[$key] = $this->narrowValue(entry: [$key => $value], point: $point);
 		}
 
 		return $filtered;
@@ -174,15 +174,16 @@ class GrantConstraints {
 	 * untouched, and so does a value that is not a list at all: this
 	 * reader narrows rules, and anything it does not recognise is not a rule.
 	 *
-	 * @param int|string      $key   The key in the block.
-	 * @param mixed           $value Its value as written.
-	 * @param ConstraintPoint $point Where and when the question is asked.
+	 * @param array<int|string, mixed> $entry The key in the block and its value as written, as one pair.
+	 * @param ConstraintPoint          $point Where and when the question is asked.
 	 *
 	 * @return mixed The value, narrowed when it is a rule list.
 	 *
 	 * @spec openspec/specs/rbac-scopes/spec.md
 	 */
-	private function narrowValue(int|string $key, mixed $value, ConstraintPoint $point): mixed {
+	private function narrowValue(array $entry, ConstraintPoint $point): mixed {
+		$key   = array_key_first($entry);
+		$value = $entry[$key];
 		if ($this->isRuleKey(key: $key, value: $value) === false) {
 			return $value;
 		}
