@@ -110,3 +110,6 @@ pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present s
 - 2026-12-26T18:23:41Z ag-6 end ConductionNL/filinq#3189 slice PR #3205 (ten value-class tests), released; portaliq#5347 kept, progress note posted
 - 2026-12-26T18:23:41Z ag-6 run-end 30m reason:other: review queue empty after 3 reviews; portaliq#5347 render blocked by site stuck on Loading, one coverage slice built; stopped to avoid more stale state stories:ConductionNL/portaliq#5347,ConductionNL/filinq#3189
 2026-12-26T18:28:41Z ag-2 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
+2026-12-26T18:39:44Z ag-7 end ConductionNL/filinq#3189 slice PR #3206 (NewRequestDraft, ReadsVersionContent tests)
+2026-12-26T18:39:44Z ag-7 end ConductionNL/integriq#5351 slice PR #5374 (RepositoryPoll tests)
+- 2026-12-26T18:39:44Z ag-7 run-end 40m reason:other: time used; review queue empty, two coverage slices opened, shillinq#4231 to needs-ruben, openregister#17236 hold lifted after DECIDED stories:ConductionNL/shillinq#4231,ConductionNL/openregister#17212,ConductionNL/filinq#3189,ConductionNL/integriq#5351
