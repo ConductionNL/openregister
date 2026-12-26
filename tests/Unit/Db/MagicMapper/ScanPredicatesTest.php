@@ -37,12 +37,23 @@ final class ScanPredicatesTest extends TestCase {
 	private const COLUMN = '"_organisation"';
 
 	/**
+	 * A scope with no organisations listed.
+	 *
+	 * @param string $mode The scope mode
+	 *
+	 * @return array{mode: string, uuids: array<int, string>}
+	 */
+	private static function scope(string $mode): array {
+		return ['mode' => $mode, 'uuids' => []];
+	}
+
+	/**
 	 * Every organisation renders without a boundary.
 	 *
 	 * @return void
 	 */
 	public function testScopeAllAppliesNoBoundary(): void {
-		$predicate = ScanOrganisationPredicate::forScope(scope: ['mode' => OrganisationScopeResolverInterface::SCOPE_ALL, 'uuids' => []], column: self::COLUMN);
+		$predicate = ScanOrganisationPredicate::forScope(scope: self::scope(mode: OrganisationScopeResolverInterface::SCOPE_ALL), column: self::COLUMN);
 
 		$this->assertNotNull($predicate);
 		$this->assertSame('', $predicate->sql);
@@ -55,7 +66,7 @@ final class ScanPredicatesTest extends TestCase {
 	 * @return void
 	 */
 	public function testScopeNoneMatchesNoRow(): void {
-		$predicate = ScanOrganisationPredicate::forScope(scope: ['mode' => OrganisationScopeResolverInterface::SCOPE_NONE, 'uuids' => []], column: self::COLUMN);
+		$predicate = ScanOrganisationPredicate::forScope(scope: self::scope(mode: OrganisationScopeResolverInterface::SCOPE_NONE), column: self::COLUMN);
 
 		$this->assertSame('1 = 0', $predicate?->sql);
 	}
@@ -66,7 +77,8 @@ final class ScanPredicatesTest extends TestCase {
 	 * @return void
 	 */
 	public function testScopeNullOnlyReadsOrganisationlessRows(): void {
-		$predicate = ScanOrganisationPredicate::forScope(scope: ['mode' => OrganisationScopeResolverInterface::SCOPE_NULL_ONLY, 'uuids' => []], column: self::COLUMN);
+		$scope     = self::scope(mode: OrganisationScopeResolverInterface::SCOPE_NULL_ONLY);
+		$predicate = ScanOrganisationPredicate::forScope(scope: $scope, column: self::COLUMN);
 
 		$this->assertSame('"_organisation" IS NULL', $predicate?->sql);
 	}
