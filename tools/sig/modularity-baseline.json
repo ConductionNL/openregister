@@ -645,6 +645,7 @@
   "lib/Kernel/Contracts/Core/ViewObjectQueryInterface.php",
   "lib/Kernel/Contracts/Core/ViewerReach.php",
   "lib/Kernel/Contracts/Core/ViewerReachInterface.php",
+  "lib/Kernel/Contracts/Core/VocabularyLabelsInterface.php",
   "lib/Kernel/Contracts/Core/WriteElevationInterface.php",
   "lib/Kernel/Contracts/CreateCandidate.php",
   "lib/Kernel/Contracts/CreateGuardInterface.php",
@@ -1323,7 +1324,7 @@
  "exposed_loc": {
   "Compliance": 638,
   "Configuration": 121,
-  "Core": 17319,
+  "Core": 17326,
   "Files": 264,
   "Integrations": 2056,
   "Kernel": 14147,
@@ -2134,6 +2135,6 @@
   "lib/Support/UnknownFilterKeys.php"
  ],
  "kernel_loc": 16992,
- "total_loc": 598512,
+ "total_loc": 599445,
  "violation_degree": 0.0018
 }

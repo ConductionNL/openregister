@@ -129,7 +129,8 @@ class NotePosting {
 				actorType: trim($author->type),
 				actorId: trim($author->id),
 				visibility: $this->comments->readVisibility(comment: $comment),
-				audienceGroups: $this->comments->readAudience(comment: $comment)
+				audienceGroups: $this->comments->readAudience(comment: $comment),
+				message: $draft->message
 			)
 		);
 

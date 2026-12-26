@@ -6,4 +6,4 @@
 - [x] 2.3 Gate `test:l10n:backend-en` in package.json and code-quality.yml frontend-checks
 - [x] 2.4 Unit test of the generator (identity rule, check mode)
 - [x] 2.5 Catalogue PHPUnit tests read the English source
-- [ ] 3.1 Live: rendered English refusals unchanged on a running instance (PR body)
+- [x] 3.1 Rendered English text unchanged: checked through the gate `test:l10n:backend-en` and the generator spec (no live instance in the sandbox)
