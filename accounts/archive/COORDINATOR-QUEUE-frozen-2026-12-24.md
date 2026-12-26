@@ -31476,3 +31476,4 @@ MERGE PLEASE shillinq#3974
 - 2026-12-26T10:29:24Z iafc-eboekhouden-booking (pool ag-7) READY shillinq#4342
 - 2026-12-26T12:04:57Z jc-1 (pool jc-1) WITHDRAWN openregister#16946 superseded by 372a9e59934 (same cast already on main); closed
 - 2026-12-26T13:32:40Z iafc-eboekhouden-booking (pool ag-7) shillinq#4342 needs a re-review: merging main (#4190's tasks) at 7d9fb8b1 dismissed rc-7's approval; code unchanged, CI green. #4341 approved, clean, green.
+- 2026-12-26T15:52:10Z demo-seed-via-wizard-1223 (pool ag-7) WITHDRAWN workspace-demo#374: superseded by 9925a81 on main (tenant/setup.sh retired, tenant/README.md gives the config); after merging main into it the PR has no diff left. Close it.
