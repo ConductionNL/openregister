@@ -62,31 +62,6 @@ final class AuthorizationControlKeys {
 			return true;
 		}
 
-		// 🔴 EVERY OTHER CONTROL KEY, taken from the ONE list that already
-		// names them. `PermissionCatalogue::CONTROL_KEYS` exists precisely to
-		// say which keys of an authorization block are settings rather than
-		// verbs, and it carries two comments recording what happens when a
-		// control key is read as a verb. This method had its own private copy
-		// of that knowledge — three keys of it — so `matrix`, `deny`, `public`
-		// and the token-grant marker fell through to the CRUD-verb check and
-		// the SAVE was refused with "Invalid authorization action 'matrix'".
-		// Measured on a live instance 2026-09-19: the whole of
-		// rbac-department-role-matrix was unreachable over HTTP for that
-		// reason, while every unit test of the compiler passed because none of
-		// them crosses this validator.
-		//
-		// Reading the list instead of repeating it is the fix, not adding four
-		// names: a fifth control key added to the catalogue tomorrow would
-		// otherwise break the save again in exactly this way.
-		//
-		// Accepting the key here is not accepting its SHAPE. Each control has
-		// its own validator at save time — SchemaMapper::validateDepartmentMatrix()
-		// for the matrix, AuthorizationDenyValidator for `deny` — and those
-		// refuse a malformed block with a message about the block.
-		// `scope` and `roles` are answered above with their own validators, so
-		// they come out of the list here rather than being tested twice. Psalm
-		// reads the constant and calls the second test a paradox otherwise,
-		// and it is right: the branch could never be taken for those two.
 		return in_array((string)$entry->key, $this->unvalidatedKeys(), true);
 	}//end isControlKey()
 
@@ -95,6 +70,32 @@ final class AuthorizationControlKeys {
 	 *
 	 * `scope`, `roles` and `reveal` are answered with their own validators, so
 	 * they come out of the list rather than being tested twice.
+	 *
+	 * 🔴 EVERY OTHER CONTROL KEY, taken from the ONE list that already
+	 * names them. `PermissionCatalogue::CONTROL_KEYS` exists precisely to
+	 * say which keys of an authorization block are settings rather than
+	 * verbs, and it carries two comments recording what happens when a
+	 * control key is read as a verb. This method had its own private copy
+	 * of that knowledge — three keys of it — so `matrix`, `deny`, `public`
+	 * and the token-grant marker fell through to the CRUD-verb check and
+	 * the SAVE was refused with "Invalid authorization action 'matrix'".
+	 * Measured on a live instance 2026-09-19: the whole of
+	 * rbac-department-role-matrix was unreachable over HTTP for that
+	 * reason, while every unit test of the compiler passed because none of
+	 * them crosses this validator.
+	 *
+	 * Reading the list instead of repeating it is the fix, not adding four
+	 * names: a fifth control key added to the catalogue tomorrow would
+	 * otherwise break the save again in exactly this way.
+	 *
+	 * Accepting the key here is not accepting its SHAPE. Each control has
+	 * its own validator at save time — SchemaMapper::validateDepartmentMatrix()
+	 * for the matrix, AuthorizationDenyValidator for `deny` — and those
+	 * refuse a malformed block with a message about the block.
+	 * `scope` and `roles` are answered above with their own validators, so
+	 * they come out of the list here rather than being tested twice. Psalm
+	 * reads the constant and calls the second test a paradox otherwise,
+	 * and it is right: the branch could never be taken for those two.
 	 *
 	 * @return array<int, string>
 	 */

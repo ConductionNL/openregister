@@ -198,6 +198,8 @@ class RecordPdfController extends Controller {
 	 * @param string                                                   $id     The record's id.
 	 *
 	 * @return Response The PDF, or a 404.
+	 *
+	 * @throws Throwable When the record lookup fails; show() turns it into failureResponse().
 	 */
 	private function pdfDownload(array $target, string $id): Response {
 		$object = $this->objectService->find(
