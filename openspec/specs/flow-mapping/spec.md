@@ -43,6 +43,7 @@ SHALL NOT pass the items through unchanged — a transformation that silently do
 nothing is indistinguishable from one that ran.
 
 #### Scenario: A mapping node reshapes the item list
+<!-- @e2e exclude covered by PHPUnit MapNodeTest::testItReshapesEveryItem (the item leaves with the mapped shape and without the input keys) and ::testItMapsPerItemNotPerList (phpunit). -->
 - **WHEN** a flow runs an `openregister.map` step whose mapping renames `a` to `b`
 - **THEN** the items leaving the step carry `b`, the items entering it carried `a`, and the step is recorded as completed.
 
@@ -54,6 +55,7 @@ nothing is indistinguishable from one that ran.
 #### Scenario: Mapping is available to every app's flows
 - **WHEN** a flow owned by `openconnector` or `hermiq` uses `openregister.map`
 - **THEN** the node resolves, because it is contributed to the shared catalogue rather than to one app's flows.
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Service\Flow\FlowNodeCatalogueParityNodesTest::testTheMapNodeResolvesFromTheSharedCatalogueForEveryApp
 
 ### Requirement: A single-expression rule keeps its native type
 

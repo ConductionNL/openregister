@@ -70,6 +70,7 @@ return the response data, and use no custom store base class (ADR-026).
 #### Scenario: setAttributeOverride posts to the override endpoint
 - **WHEN** `setAttributeOverride` is dispatched with an object id, attribute, and value
 - **THEN** it MUST POST to `/api/objects/survivorship/{id}/override` and return the recomputed object payload
+- @e2e exclude {the store action has no screen of its own; asserted by jest:src/store/modules/quality.spec.js 'posts { attribute, value, rationale } to the override endpoint and returns the recomputed object'}
 
 #### Scenario: persistTrustRule creates a trust-configuration object
 - **WHEN** `persistTrustRule` is dispatched with an entity type, attribute, source system, and tier
