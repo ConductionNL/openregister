@@ -1,10 +1,10 @@
-# PRs the pool merge held at 2026-12-26T11:36:17Z: <repo>#<n> <reason>. Rewritten every run; red-PR stories fix these.
+# PRs the pool merge held at 2026-12-26T12:06:25Z: <repo>#<n> <reason>. Rewritten every run; red-PR stories fix these.
 dossiq#10251 not mergeable (CONFLICTING)
 dossiq#10253 not mergeable (CONFLICTING)
 hermiq#2469 not mergeable (CONFLICTING)
 humaniq#1792 not mergeable (CONFLICTING)
 keepiq#2494 new red: PHP Quality (psalm);
-openregister#16482 not mergeable (CONFLICTING)
+openregister#16492 not mergeable (CONFLICTING)
 openregister#16502 not mergeable (CONFLICTING)
 openregister#16555 not mergeable (CONFLICTING)
 openregister#16638 not mergeable (CONFLICTING)
@@ -18,9 +18,25 @@ openregister#17057 new red: Frontend Coverage Newman API Test Suite;
 openregister#17073 new red: Newman API Test Suite PHPUnit (PHP 8.4, NC stable35, mysql, shard 1 of 4) PHPUnit (PHP 8.4, NC stable35, mysql, shard 2 of 4) PHPUnit (PHP 8.4, NC stable35, mysql, shard 4 of 4) PHPUnit (PHP 8.4, NC stable35, pgsql, shard 1 of 4) PHPUnit (PHP 8.4, NC stable35, pgsql, shard 2 of 4) PHPUnit (PHP 8.4, NC stable35, pgsql, shard 4 of 4) PHPUnit (PHP 8.4, NC stable35, sqlite, shard 1 of 4) PHPUnit (PHP 8.4, NC stable35, sqlite, shard 2 of 4) PHPUnit (PHP 8.4, NC stable35, sqlite, shard 4 of 4);
 openregister#17143 new red: Frontend Coverage Hydra Gates Newman API Test Suite;
 openregister#17222 not mergeable (CONFLICTING)
+openregister#17400 not mergeable (CONFLICTING)
 openregister#17404 new red: Hydra Gates Newman API Test Suite PHPUnit (PHP 8.4, NC stable35, sqlite);
+openregister#17457 not mergeable (CONFLICTING)
+pipelinq#5581 new red: Hydra Gates;
+portaliq#4847 not mergeable (CONFLICTING)
 portaliq#4982 new red: validate;
 portaliq#5005 not mergeable (CONFLICTING)
 portaliq#5022 new red: validate;
+portaliq#5030 not mergeable (CONFLICTING)
+portaliq#5046 not mergeable (CONFLICTING)
+portaliq#5147 not mergeable (CONFLICTING)
+portaliq#5148 not mergeable (CONFLICTING)
 portaliq#5149 new red: Hydra Gates;
-shillinq#4256 not mergeable (CONFLICTING)
+portaliq#5279 not mergeable (CONFLICTING)
+portaliq#5280 not mergeable (CONFLICTING)
+portaliq#5296 not mergeable (CONFLICTING)
+portaliq#5300 not mergeable (CONFLICTING)
+portaliq#5308 not mergeable (CONFLICTING)
+portaliq#5317 not mergeable (CONFLICTING)
+portaliq#5320 not mergeable (CONFLICTING)
+portaliq#5333 not mergeable (CONFLICTING)
+shillinq#4269 new red: Frontend Tests (unit);
