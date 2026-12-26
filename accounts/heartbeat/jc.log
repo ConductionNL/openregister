@@ -525,4 +525,8 @@ pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present
 - 2026-12-26T20:39:17Z jc-1 run-end 30m reason:other: ladder worked to coverage slices, stopped at context budget stories:ConductionNL/decidiq#3237,ConductionNL/stackiq#3151
 2026-12-26T20:31:12Z jc-2 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
 - 2026-12-26T20:37:41Z jc-2 run-end 15m reason:slow-tools stories:ConductionNL/stackiq#3027
+2026-12-26T20:39:00Z jc-3 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
+2026-12-26T20:43:52Z jc-3 end ConductionNL/shillinq#4411 fixed gate 122 (split two methods), head 26b4e04d, waits for CI
 - 2026-12-26T20:40:47Z jc-1 run-end 16m reason:context-full: four coverage slices on decidiq#3237 (PRs 3290-3293); dropped a duplicate build of stackiq#3151 (jc-7 owns PR 3153) stories:ConductionNL/decidiq#3237
+2026-12-26T20:44:06Z jc-7 end ConductionNL/stackiq#3148 PR #3150 ready; stackiq#3151 PR #3155 ready (gates fixed); stackiq#3027 slices #3147 #3149 #3152; shillinq#4376 already reopened by jc-4 as #4427; filed openregister#17740, stackiq#3156
+- 2026-12-26T20:44:06Z jc-7 run-end 37m reason:story-done-next-taken stories:ConductionNL/stackiq#3027,ConductionNL/stackiq#3148,ConductionNL/stackiq#3151,ConductionNL/shillinq#4376
