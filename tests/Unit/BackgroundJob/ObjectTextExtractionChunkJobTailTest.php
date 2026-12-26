@@ -24,6 +24,7 @@ use OCA\OpenRegister\BackgroundJob\Support\ActorForwardingServices;
 use OCA\OpenRegister\Kernel\Contracts\TextExtractionServiceInterface;
 use OCA\OpenRegister\Service\Deferral\DeferredListenerContext;
 use OCA\OpenRegister\Service\OrganisationServiceInterface;
+use OCA\OpenRegister\Service\SystemOperationContext;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\IAppConfig;
 use OCP\IUserManager;
@@ -36,6 +37,7 @@ use Psr\Log\NullLogger;
 #[CoversClass(ObjectTextExtractionChunkJob::class)]
 #[UsesClass(ActorForwardingServices::class)]
 #[UsesClass(DeferredListenerContext::class)]
+#[UsesClass(\OCA\OpenRegister\Service\SystemOperationContext::class)]
 #[UsesClass(\OCA\OpenRegister\BackgroundJob\ActorForwardedJob::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Deferral\DeferredEntryStore::class)]
 final class ObjectTextExtractionChunkJobTailTest extends TestCase {
@@ -56,6 +58,7 @@ final class ObjectTextExtractionChunkJobTailTest extends TestCase {
 			),
 			config: $config,
 			textExtractor: $extractor,
+			systemScope: new SystemOperationContext(),
 		);
 
 		$argument = (new DeferredListenerContext(userId: null, orgUuid: null, entries: [['id' => 4], ['id' => 5]]))->toJobArguments();
