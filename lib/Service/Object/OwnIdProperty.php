@@ -23,7 +23,6 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Service\Object;
 
 use OCA\OpenRegister\Db\Schema;
-use Symfony\Component\Uid\Uuid;
 
 /**
  * Decides what a top-level `id` means for a schema that defines an `id` property.
@@ -40,7 +39,7 @@ final class OwnIdProperty {
 	 * @return bool
 	 */
 	public static function owns(mixed $schema): bool {
-		return ($schema instanceof Schema && array_key_exists('id', ($schema->getProperties() ?? [])) === true);
+		return ($schema instanceof Schema && array_key_exists('id', $schema->getProperties()) === true);
 	}//end owns()
 
 	/**
@@ -137,6 +136,6 @@ final class OwnIdProperty {
 
 		$type = ($schema->getProperties()['id']['type'] ?? 'string');
 
-		return ($type !== 'string' && Uuid::isValid($value) === true);
+		return ($type !== 'string' && preg_match('/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i', $value) === 1);
 	}//end isInjected()
 }//end class
