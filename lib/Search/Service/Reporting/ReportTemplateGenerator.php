@@ -43,9 +43,12 @@ namespace OCA\OpenRegister\Search\Service\Reporting;
 
 use DateTimeImmutable;
 use InvalidArgumentException;
+use OCA\OpenRegister\Exception\NotAuthorizedException;
 
 /**
  * Turns a report template and a period into a rendered report.
+ *
+ * @SuppressWarnings(PHPMD.CouplingBetweenObjects) It joins the section query, the writers and the audience.
  */
 class ReportTemplateGenerator {
 	/**
@@ -67,12 +70,14 @@ class ReportTemplateGenerator {
 	 *
 	 * @param ReportRowSections   $sectionQuery  Counts each section with the caller's rights.
 	 * @param ReportRenderService $renderService Writes the report in the chosen format.
+	 * @param ReportTemplateAudience|null $audience Decides who may render a template that names an audience; without it such a template is refused.
 	 *
 	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-configurable-report-templates
 	 */
 	public function __construct(
 		private readonly ReportRowSections $sectionQuery,
 		private readonly ReportRenderService $renderService,
+		private readonly ?ReportTemplateAudience $audience = null,
 	) {
 	}//end __construct()
 
@@ -92,14 +97,11 @@ class ReportTemplateGenerator {
 	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-configurable-report-templates
 	 */
 	public function generate(array $template, ReportPeriod $period, string $format): array {
-		$resolved = [];
-		$window = new ReportReadWindow(period: $period, today: $this->sectionQuery->today());
-		foreach ($this->sections(template: $template) as $section) {
-			$resolved[] = $this->resolvedSection(template: $template, section: $section, window: $window);
-			if (($section['compareWithPreviousYear'] ?? false) === true) {
-				$resolved[] = $this->resolvedSection(template: $template, section: $section, window: $window->previousYear());
-			}
-		}
+		$this->assertAudience(template: $template);
+		$resolved = $this->resolvedSections(
+			template: $template,
+			window: new ReportReadWindow(period: $period, today: $this->sectionQuery->today())
+		);
 
 		$content = new ReportContent(
 			dashboard: $this->reportPayload(template: $template, period: $period, widgets: array_column($resolved, 'widget')),
@@ -108,6 +110,53 @@ class ReportTemplateGenerator {
 
 		return $this->renderService->renderContent(content: $content, format: $format);
 	}//end generate()
+
+	/**
+	 * Every section of a template resolved over one read window, each followed by its
+	 * previous-year twin when it asks for one.
+	 *
+	 * @param array<string, mixed> $template The template object's data.
+	 * @param ReportReadWindow     $window   The period and the render date.
+	 *
+	 * @return array<int, array<string, mixed>>
+	 *
+	 * @throws InvalidArgumentException When a section is malformed.
+	 *
+	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-configurable-report-templates
+	 */
+	private function resolvedSections(array $template, ReportReadWindow $window): array {
+		$resolved = [];
+		foreach ($this->sections(template: $template) as $section) {
+			$resolved[] = $this->resolvedSection(template: $template, section: $section, window: $window);
+			if (($section['compareWithPreviousYear'] ?? false) === true) {
+				$resolved[] = $this->resolvedSection(template: $template, section: $section, window: $window->previousYear());
+			}
+		}
+
+		return $resolved;
+	}//end resolvedSections()
+
+	/**
+	 * Refuse a template whose audience the signed-in user is outside of; one that names an audience is refused when nobody can decide.
+	 *
+	 * @param array<string, mixed> $template The template.
+	 *
+	 * @return void
+	 *
+	 * @throws NotAuthorizedException When the user may not render the template.
+	 */
+	private function assertAudience(array $template): void {
+		// The same absent values ReportTemplateAudience::allows() treats as no audience; a false, 0 or "0" is malformed and refused.
+		if (in_array(needle: ($template['audience'] ?? null), haystack: [null, [], ''], strict: true) === true) {
+			return;
+		}
+
+		if ($this->audience === null) {
+			throw new NotAuthorizedException(message: 'You may not render this report template.');
+		}
+
+		$this->audience->assertAllowed(template: $template);
+	}//end assertAudience()
 
 	/**
 	 * The template's sections, each checked before anything is read.
