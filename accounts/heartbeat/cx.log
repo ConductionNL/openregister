@@ -528,6 +528,10 @@
 2026-12-26T16:53:17Z cx-6 start pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
 2026-12-26T16:54:05Z cx-5 start
 pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
+2026-12-26T17:17:00Z cx-3 end ConductionNL/openregister#17636 conflict with feature/test-coverage resolved (kept base test, added schema-refusal case), FIXED review posted
+2026-12-26T17:17:00Z cx-3 end ConductionNL/openregister#16968 slice 3 merged with feature/refactoring, A-H Architecture finished (6 failures all base debt), draft #17587 replaced by ready #17655
+2026-12-26T17:17:00Z cx-3 end ConductionNL/openregister#17404 still waits on #16894, #17211 and #17236; nothing to change on the branch
+- 2026-12-26T17:17:00Z cx-3 run-end 41m reason:other: time used; review queue empty, slice 3 up for review stories:ConductionNL/openregister#17636,ConductionNL/openregister#16968,ConductionNL/openregister#17404
 2026-12-26T16:58:58Z cx-4 follow-up accepted rn-3's FIXED on #17599; opened #17652 fixing three Compliance->Core edges my merged #17608 added (ComponentDependencyRulesTest)
 2026-12-26T17:10:40Z cx-7 start
 pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
