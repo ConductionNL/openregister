@@ -175,3 +175,4 @@ pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present s
 2026-12-26T22:28:06Z ag-2 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
 2026-12-26T22:43:44Z ag-4 start
 pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
+- 2026-12-26T22:43:22Z ag-2 run-end 27m reason:other: queue claims lost to other reviewers, built two coverage slices stories:ConductionNL/decidiq#3238
