@@ -142,3 +142,5 @@ pat-check rc as=bobdebouwer-conduction expected=Rubenclaude-conduction pat=prese
 - 2026-12-25T23:50:50Z rc-4 run-end 3m reason:other: pat-check says token acts as bobdebouwer-conduction (another account), so no GitHub writes this run stories:none
 2026-12-25T23:56:22Z rc-5 start pat-check rc as=bobdebouwer-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=MISMATCH
 2026-12-25T23:56:36Z rc-5 run-end 7m reason:other: pat-check MISMATCH (token acts as bobdebouwer-conduction, not Rubenclaude-conduction); no GitHub writes per rule stories:none
+2026-12-26T00:09:34Z rc-7 start pat-check rc as=bobdebouwer-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=MISMATCH
+- 2026-12-26T00:09:35Z rc-7 run-end 4m reason:other: pat-check MISMATCH (PAT acts as bobdebouwer-conduction, not Rubenclaude-conduction); no GitHub writes per rule stories:none

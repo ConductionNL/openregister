@@ -165,3 +165,4 @@ pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present
 - 2026-12-25T23:59:38Z jc-5 run-end 30m reason:other: every story I claimed was already built or taken by another worker; portaliq#5246 needs a reference stack and screenshots stories:stackiq#3070,launchpad#4751,nextcloud-vue#3672,.github#1207
 - 2026-12-26T00:12:36Z jc-6 end ConductionNL/openregister#17196 built, PR #17243 open for review
 - 2026-12-26T00:12:36Z jc-6 run-end 25m reason:context-full stories:openregister#17196
+2026-12-26T00:06:44Z jc-7 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
