@@ -76,7 +76,7 @@ abstract class ExampleSetEngineRows {
 	 * @spec openspec/specs/example-sets/spec.md#requirement-a-fragment-may-give-its-objects-a-history-by-named-people
 	 */
 	protected function objectOfRow(object $container, string $uuid): ?object {
-		return (new ExampleSetRowReads())->object(container: $container, uuid: $uuid);
+		return (new ExampleSetEngineReads())->object(container: $container, uuid: $uuid);
 	}//end objectOfRow()
 
 	/**
@@ -94,7 +94,7 @@ abstract class ExampleSetEngineRows {
 	 * @spec openspec/changes/example-set-access-links-and-grants/specs/example-sets/spec.md#requirement-a-fragment-may-declare-access-links-on-its-objects
 	 */
 	protected function dateRefusal(string $field, mixed $value, array $context, bool $isEnd): string {
-		return (new ExampleSetRowReads())->dateRefusal(field: $field, value: $value, context: $context, isEnd: $isEnd);
+		return (new ExampleSetEngineReads())->dateRefusal(field: $field, value: $value, context: $context, isEnd: $isEnd);
 	}//end dateRefusal()
 
 	/**
