@@ -169,6 +169,23 @@ Service classes contain the bulk of business logic. Tests SHALL cover every publ
 - **GIVEN** `SaveObject`, `GetObject`, `DeleteObject`, `ValidateObject` and their sub-handlers (`ComputedFieldHandler`, `FilePropertyHandler`, `MetadataHydrationHandler`, `RelationCascadeHandler`)
 - **WHEN** operations are performed
 - **THEN** each handler SHALL be tested for: new object creation vs update, with/without file properties, with/without relation cascading, validation success and each validation failure rule, lock check (locked vs unlocked), and permission check (authorized vs unauthorized)
+- @e2e exclude covered by tests/Unit/Service/Object/SaveObjectUuidAndRelationsTest.php::testSaveObjectWithNonExistentUuidCreatesNewObject (phpunit; an unknown uuid creates a new object)
+- @e2e exclude covered by tests/Unit/Service/Object/SaveObjectUuidAndRelationsTest.php::testSaveObjectWithExistingUuidUpdatesObject (phpunit; an existing uuid updates the object)
+- @e2e exclude covered by tests/Unit/Service/Object/SaveObject/FilePropertyHandlerTest.php::testIsFilePropertyWithSchemaFileType (phpunit; a file property is recognised)
+- @e2e exclude covered by tests/Unit/Service/Object/SaveObject/FilePropertyHandlerTest.php::testIsFilePropertyWithSchemaStringType (phpunit; a string property is not treated as a file)
+- @e2e exclude covered by tests/Unit/Service/Object/SaveObjectCascadeNestedIdentityTest.php::testANestedIdUnderAnInverseRelationIsNotWrittenOnto (phpunit; a cascade over an inverse relation keeps the nested identity)
+- @e2e exclude covered by tests/Unit/Service/Object/SaveObjectDefensiveBranchesTest.php::testANonArrayDefinitionDoesNotCascade (phpunit; a property without a cascade definition does not cascade)
+- @e2e exclude covered by tests/Unit/Service/Object/ValidateObjectTest.php::testValidateObjectWithSimpleStringProperty (phpunit; a valid object passes validation)
+- @e2e exclude covered by tests/Unit/Service/Object/ValidateObjectTest.php::testValidateObjectWithRequiredFieldMissing (phpunit; a missing required field fails)
+- @e2e exclude covered by tests/Unit/Service/Object/ValidateObjectTest.php::testValidateObjectWithInvalidType (phpunit; a value of the wrong type fails)
+- @e2e exclude covered by tests/Unit/Service/Object/ValidateObjectTest.php::testValidateObjectWithEnumProperty (phpunit; a value outside the enum fails)
+- @e2e exclude covered by tests/Unit/Service/Object/ValidateObjectTest.php::testValidateObjectWithMinItemsConstraint (phpunit; too few array items fail)
+- @e2e exclude covered by tests/Unit/Service/Object/SaveObjectTest.php::testFindAndValidateExistingObjectThrowsOnLockedObject (phpunit; a locked object refuses the write)
+- @e2e exclude covered by tests/Unit/Service/Object/SaveObjectTest.php::testTheHoldingRunMayWriteToItsOwnLockedObject (phpunit; the run that holds the lock may write)
+- @e2e exclude covered by tests/Unit/Service/Object/SaveObjectsOrganisationBoundaryTest.php::testAnUpdateOntoAnotherOrganisationsRowIsRefused (phpunit; an unauthorized update is refused)
+- @e2e exclude covered by tests/Unit/Service/Object/SaveObjectsOrganisationBoundaryTest.php::testARowInsideTheCallersOrganisationsIsLeftToTheUpdateRule (phpunit; an authorized update goes on to the update rule)
+- @e2e exclude covered by tests/Unit/Service/Object/SaveObject/ComputedFieldEvaluationGoldenTest.php::testAFailingExpressionIsLoggedAndNull (phpunit; a failing computed field is null and logged)
+- @e2e exclude covered by tests/Unit/Service/Object/DeleteObjectTest.php::testARefusingGuardStopsTheSoftDelete (phpunit; a refusing guard stops the delete)
 
 #### Scenario: Index backend handlers tested for search and indexing
 - **GIVEN** `SolrBackend`, `ElasticsearchBackend` and their sub-handlers in `Backends/Solr/` and `Backends/Elasticsearch/`
