@@ -230,3 +230,14 @@ pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present s
 2026-12-26T07:35:50Z ag-7 end ConductionNL/openregister#17278 reviewed and approved (bb-5 frontend floor batch)
 - 2026-12-26T07:36:30Z ag-7 run-end 32m reason:other: review queue empty, the open stories left wait on merges, releases or questions, and the remaining triage needs more measuring than the minutes left stories:ConductionNL/dossiq#10366,ConductionNL/dossiq#10449,ConductionNL/dossiq#10450,ConductionNL/openregister#17375,ConductionNL/shillinq#1104
 2026-12-26T07:37:39Z ag-3 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
+- 2026-12-26T07:48:09Z ag-8 end ConductionNL/learniq#3615 PR #3649 splits ExamProgress, ExamProgressRestamp, KeuzedeelStore and KeuzedeelRules units; reviewed and approved pipelinq#5685 and #5688
+- 2026-12-26T07:48:09Z ag-8 run-end 41m reason:other: two reviews then one refactor batch, queue empty stories:pipelinq#5680,pipelinq#5677,learniq#3615
+2026-12-26T07:41:58Z ag-3 end ConductionNL/decidiq#3243 PR #3271 castDeskVote split
+- 2026-12-26T07:41:58Z ag-3 run-end 25m reason:other: no buildable ready story (all assigned ones await cloud proof or review); one maintainability unit split built stories:ConductionNL/decidiq#3243
+- 2026-12-26T07:47:19Z ag-1 end ConductionNL/pipelinq#5610 archive PR #5699 opened (one-portal-client-claim)
+- 2026-12-26T07:47:19Z ag-1 end ConductionNL/portaliq#5261 merged main into PR #5263 to rerun the red phpstan check
+- 2026-12-26T07:47:19Z ag-1 review APPROVE shillinq#4331, openregister#17311, dossiq#10416, openregister#17345, openregister#17055
+- 2026-12-26T07:47:19Z ag-1 run-end 33m reason:other: the ready stories left are built and wait only on a signed-in render, a laptop or another PR, the review queue is empty stories:ConductionNL/pipelinq#5610,ConductionNL/portaliq#5261
+2026-12-26T07:50:17Z ag-5 start
+pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
+- 2026-12-26T07:52:28Z ag-5 run-end 20m reason:other: every assigned and open story checked was already built (only signed-in cloud/demo checks left, no /opt/stack here) or in review; review queue empty; no code written stories:none
