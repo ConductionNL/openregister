@@ -35,6 +35,7 @@ use InvalidArgumentException;
 use OCA\OpenRegister\Kernel\Contracts\AppIdentity;
 use OCA\OpenRegister\Search\Controller\Support\ReportGenerationFailures;
 use OCA\OpenRegister\Search\Controller\Support\ReportsControllerServices;
+use OCA\OpenRegister\Search\Service\Reporting\ReportFiscalYear;
 use OCA\OpenRegister\Search\Service\Reporting\ReportParameters;
 use OCA\OpenRegister\Search\Service\Reporting\ReportPeriod;
 use OCA\OpenRegister\Search\Service\Reporting\ReportTemplateGenerator;
@@ -94,8 +95,8 @@ class ReportTemplateController extends Controller {
 
 		$format = strtolower((string)$this->request->getParam(key: 'format', default: 'pdf'));
 		try {
-			$period = $this->period();
 			$template = $this->boundTemplate(identifier: $templateId);
+			$period = $this->period(template: $template);
 			$rendered = $this->generator->generate(template: $template, period: $period, format: $format);
 			if ($format === 'json') {
 				// A screen or a widget reads the figures straight from the body.
@@ -128,16 +129,26 @@ class ReportTemplateController extends Controller {
 	}//end boundTemplate()
 
 	/**
-	 * The requested period: `dateRange.from`/`to`, else the calendar `year`.
+	 * The requested period: `dateRange.from`/`to`, else the `fiscalYear` on the
+	 * template's `fiscalYearStart` month, else the calendar `year`.
+	 *
+	 * @param array<string, mixed> $template The template, for its fiscal year start.
 	 *
 	 * @return ReportPeriod
 	 *
-	 * @throws InvalidArgumentException When neither is given or a bound is invalid.
+	 * @throws InvalidArgumentException When none is given or a bound is invalid.
+	 *
+	 * @spec openspec/changes/report-period-options/specs/rapportage-bi-export/spec.md#requirement-a-report-template-may-use-the-previous-period-several-years-and-a-fiscal-year
 	 */
-	private function period(): ReportPeriod {
+	private function period(array $template): ReportPeriod {
 		$range = $this->request->getParam(key: 'dateRange');
 		if (is_array($range) === true) {
 			return new ReportPeriod(from: (string)($range['from'] ?? ''), to: (string)($range['to'] ?? ''));
+		}
+
+		$fiscal = (string)$this->request->getParam(key: 'fiscalYear', default: '');
+		if (preg_match('/^\d{4}$/', $fiscal) === 1) {
+			return (new ReportFiscalYear(startMonth: (int)($template['fiscalYearStart'] ?? 1)))->period(year: (int)$fiscal);
 		}
 
 		$year = (string)$this->request->getParam(key: 'year', default: '');
