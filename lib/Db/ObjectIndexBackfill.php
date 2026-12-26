@@ -73,7 +73,7 @@ class ObjectIndexBackfill {
 	 *
 	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) The operator's --restart.
 	 */
-	public function run(?float $budgetSeconds=null, bool $restart=false, ?callable $progress=null): array {
+	public function run(float|null $budgetSeconds=null, bool $restart=false, callable|null $progress=null): array {
 		$deadline = $this->deadlineFor(budgetSeconds: $budgetSeconds);
 		$cursor   = $this->startCursor(restart: $restart);
 		$tables   = $this->tableNames();
