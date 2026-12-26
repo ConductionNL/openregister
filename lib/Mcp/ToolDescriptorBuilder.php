@@ -3,6 +3,20 @@
 /**
  * Builds one MCP tool descriptor from an attributed method (ADR-063 chain 3/3).
  *
+ * SPDX-License-Identifier: EUPL-1.2
+ * SPDX-FileCopyrightText: 2026 Conduction B.V.
+ *
+ * @category Mcp
+ * @package  OCA\OpenRegister\Mcp
+ *
+ * @author    Conduction Development Team <dev@conduction.nl>
+ * @copyright 2026 Conduction B.V.
+ * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
+ *
+ * @version GIT: <git_id>
+ *
+ * @link https://OpenRegister.app
+ *
  * @spec openspec/specs/ai-mcp/spec.md
  */
 
