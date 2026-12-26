@@ -119,11 +119,11 @@ final class ObjectWritePlan
 	public int $writes = 0;
 
 	/**
-	 * Objects created, updated and deleted.
+	 * Objects created, updated and deleted, and objects moved to another owner.
 	 *
-	 * @var array{created: int, updated: int, deleted: int}
+	 * @var array{created: int, updated: int, deleted: int, ownerChanged: int}
 	 */
-	public array $counts = ['created' => 0, 'updated' => 0, 'deleted' => 0];
+	public array $counts = ['created' => 0, 'updated' => 0, 'deleted' => 0, 'ownerChanged' => 0];
 
 	/**
 	 * The step's sync options: keep, compare, lifecycle and item outcomes.
@@ -288,7 +288,9 @@ final class ObjectWritePlan
 	 * The created / updated / deleted tally of the per-item path.
 	 *
 	 * The deleted count is not the write count: every delete attempt counts towards
-	 * the cap, but only a delete the service confirms counts as deleted.
+	 * the cap, but only a delete the service confirms counts as deleted. A step that
+	 * names an owner also reports `ownerChanged`: the objects moved to another owner,
+	 * including those otherwise unchanged.
 	 *
 	 * @return array<string, array{count: int}> The report.
 	 *
@@ -300,6 +302,10 @@ final class ObjectWritePlan
 			'updated' => ['count' => $this->counts['updated']],
 			'deleted' => ['count' => $this->counts['deleted']],
 		];
+		if (($this->config['owner'] ?? '') !== '') {
+			$counts['ownerChanged'] = ['count' => $this->counts['ownerChanged']];
+		}
+
 		if ($this->failed !== []) {
 			$counts['failed'] = ['count' => count($this->failed), 'items' => array_slice($this->failed, 0, self::REPORTED_FAILURES)];
 		}
