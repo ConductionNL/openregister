@@ -4493,17 +4493,7 @@ class MagicSearchHandler {
 	}//end boundDraftOwner()
 
 	/**
-	 * Resolve the archive lens a query asks for.
-	 *
-	 * `_archived` absent or false is the working set, `_archived=true` is the
-	 * archived lens alone and `_archived=any` is both. Anything else reads as
-	 * the working set, because an unrecognised lens must never silently widen
-	 * what a list shows.
-	 *
-	 * ⚠️ `filter_var(..., FILTER_VALIDATE_BOOLEAN)` alone cannot do this. It
-	 * maps the string `"any"` to false, which is indistinguishable from
-	 * `_archived=false` — so the one parameter value that means "show me
-	 * everything" would have quietly meant "hide the archive".
+	 * Resolve the archive lens a query asks for; ArchivedLens holds the rule.
 	 *
 	 * @param array $query The search query parameters.
 	 *
@@ -4511,18 +4501,8 @@ class MagicSearchHandler {
 	 *
 	 * @spec openspec/changes/archive/2026-12-05-object-archive-state/specs/object-lifecycle/spec.md
 	 */
-	public function resolveArchivedMode(array $query): string {
-		$raw = ($query['_archived'] ?? null);
-
-		if (is_string($raw) === true && strtolower(trim($raw)) === self::ARCHIVED_ANY) {
-			return self::ARCHIVED_ANY;
-		}
-
-		if (filter_var($raw, FILTER_VALIDATE_BOOLEAN) === true) {
-			return self::ARCHIVED_ONLY;
-		}
-
-		return self::ARCHIVED_EXCLUDE;
+	private function resolveArchivedMode(array $query): string {
+		return (new ArchivedLens())->modeOf(query: $query);
 	}//end resolveArchivedMode()
 
 	/**
