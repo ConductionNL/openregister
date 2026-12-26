@@ -6683,3 +6683,4 @@ Search/Service/Reporting/ReportTemplateAudience.php,,Search,,,,,Search
 Service/PropertyRbacWriteOnlyMethods.php,,Service,,,,,Core
 Search/Service/Reporting/ReportReadLog.php,,Search,,,,,Search
 Service/SchemaImport/Rdf/,,Service,,,,,Core
+Search/Service/Reporting/ReportSectionKeys.php,,Search,,,,,Search

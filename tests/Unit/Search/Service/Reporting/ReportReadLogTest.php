@@ -174,7 +174,7 @@ class ReportReadLogTest extends TestCase {
 		$rows = $this->createMock(ReportRowReader::class);
 		$rows->method('pair')->willReturn([new Register(), new Schema()]);
 		$rows->method('entities')->willReturnCallback(
-			static function (Register $register, Schema $schema, array $filter) use (&$filters): \Generator {
+			static function (array $pair, array $filter) use (&$filters): \Generator {
 				$filters[] = $filter;
 				yield from [];
 			}

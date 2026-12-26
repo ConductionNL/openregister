@@ -63,23 +63,34 @@ final class ReportReadLog {
 	public function record(array $template, array $counted): int {
 		$name = self::templateName(template: $template);
 		$seen = [];
-		foreach ($counted as [$source, $period]) {
-			[$register, $schema] = $this->rows->pair(registerRef: $source->register, schemaRef: $source->schema);
-			$filter = $period->narrow(filter: $source->filter, field: $source->dateField);
-			foreach ($this->rows->entities(register: $register, schema: $schema, filter: $filter) as $object) {
+		foreach ($counted as $count) {
+			foreach ($this->objectsOf(count: $count) as $object) {
 				$key = (string)($object->getUuid() ?? $object->getId());
-				if (isset($seen[$key]) === true) {
-					continue;
+				if (isset($seen[$key]) === false) {
+					$seen[$key] = true;
+					$this->reads->deferRead(object: $object)->setResultSummary(['reportTemplate' => $name]);
 				}
-
-				$seen[$key] = true;
-				$entry = $this->reads->deferRead(object: $object);
-				$entry->setResultSummary(['reportTemplate' => $name]);
 			}
 		}
 
 		return count($seen);
 	}//end record()
+
+	/**
+	 * The objects one counted section read over its period, with the caller's rights.
+	 *
+	 * @param array{0: ReportSectionSource, 1: ReportPeriod} $count The section source and the period it counted.
+	 *
+	 * @return iterable<int, \OCA\OpenRegister\Db\ObjectEntity>
+	 *
+	 * @throws \OCA\OpenRegister\Exception\NotAuthorizedException When the caller may not read the section's schema.
+	 */
+	private function objectsOf(array $count): iterable {
+		[$source, $period] = $count;
+		$pair = $this->rows->pair(registerRef: $source->register, schemaRef: $source->schema);
+
+		return $this->rows->entities(pair: $pair, filter: $period->narrow(filter: $source->filter, field: $source->dateField));
+	}//end objectsOf()
 
 	/**
 	 * The name the read entries give the template: its id, uuid, slug or title.

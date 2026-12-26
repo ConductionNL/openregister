@@ -135,7 +135,7 @@ class ReportRowReader {
 	 */
 	public function rows(Register $register, Schema $schema, array $filter, array $fields): Generator {
 		$this->guard->assertReadable(schema: $schema, fields: $fields);
-		foreach ($this->results(register: $register, schema: $schema, filter: $filter) as $rows) {
+		foreach ($this->results(pair: [$register, $schema], filter: $filter) as $rows) {
 			yield from self::rowArrays(rows: $rows);
 		}
 	}//end rows()
@@ -145,9 +145,8 @@ class ReportRowReader {
 	 *
 	 * Same rights, order and cap as rows(); results that are not objects are left out.
 	 *
-	 * @param Register             $register The register.
-	 * @param Schema               $schema   The schema.
-	 * @param array<string, mixed> $filter   The filter, metadata as `_created` or `@self.created`.
+	 * @param array{0: Register, 1: Schema} $pair   The register and schema, as pair() returns them.
+	 * @param array<string, mixed>          $filter The filter, metadata as `_created` or `@self.created`.
 	 *
 	 * @return Generator<int, ObjectEntity>
 	 *
@@ -156,9 +155,9 @@ class ReportRowReader {
 	 *
 	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-configurable-report-templates
 	 */
-	public function entities(Register $register, Schema $schema, array $filter): Generator {
-		$this->guard->assertReadable(schema: $schema, fields: []);
-		foreach ($this->results(register: $register, schema: $schema, filter: $filter) as $rows) {
+	public function entities(array $pair, array $filter): Generator {
+		$this->guard->assertReadable(schema: $pair[1], fields: []);
+		foreach ($this->results(pair: $pair, filter: $filter) as $rows) {
 			foreach ($rows as $row) {
 				if ($row instanceof ObjectEntity) {
 					yield $row;
@@ -170,9 +169,8 @@ class ReportRowReader {
 	/**
 	 * The search result pages matching a filter, with the caller's rights, in uuid order.
 	 *
-	 * @param Register             $register The register.
-	 * @param Schema               $schema   The schema.
-	 * @param array<string, mixed> $filter   The filter.
+	 * @param array{0: Register, 1: Schema} $pair   The register and schema.
+	 * @param array<string, mixed>          $filter The filter.
 	 *
 	 * @return Generator<int, iterable<mixed>> Each page's results.
 	 *
@@ -180,26 +178,36 @@ class ReportRowReader {
 	 *
 	 * @SuppressWarnings(PHPMD.CountInLoopExpression) The counted list changes on every pass, so the count cannot be hoisted.
 	 */
-	private function results(Register $register, Schema $schema, array $filter): Generator {
+	private function results(array $pair, array $filter): Generator {
 		$params = ReportRowFields::searchParams(filter: $filter);
 
 		$offset = 0;
 		do {
-			$this->objects->setRegister($register);
-			$this->objects->setSchema($schema);
-			$query = $this->objects->buildSearchQuery(
-				requestParams: $params + ['_limit' => self::PAGE, '_offset' => $offset, '_order' => ['@self.uuid' => 'ASC']],
-				register: $register->getId(),
-				schema: $schema->getId()
-			);
-			$page = $this->objects->searchObjectsPaginated(query: $query, _rbac: true, _multitenancy: true);
+			$page  = $this->page(pair: $pair, params: $params + ['_limit' => self::PAGE, '_offset' => $offset, '_order' => ['@self.uuid' => 'ASC']]);
 			$total = self::cappedTotal(page: $page);
-			$rows = ($page['results'] ?? []);
+			$rows  = ($page['results'] ?? []);
 			yield $rows;
 
 			$offset += self::PAGE;
 		} while (count($rows) === self::PAGE && $offset < $total);
 	}//end results()
+
+	/**
+	 * One search page over a register and schema, with the caller's rights.
+	 *
+	 * @param array{0: Register, 1: Schema} $pair   The register and schema.
+	 * @param array<string, mixed>          $params The search parameters, paging included.
+	 *
+	 * @return array<string, mixed> The search page.
+	 */
+	private function page(array $pair, array $params): array {
+		[$register, $schema] = $pair;
+		$this->objects->setRegister($register);
+		$this->objects->setSchema($schema);
+		$query = $this->objects->buildSearchQuery(requestParams: $params, register: $register->getId(), schema: $schema->getId());
+
+		return $this->objects->searchObjectsPaginated(query: $query, _rbac: true, _multitenancy: true);
+	}//end page()
 
 	/**
 	 * The number of objects a search page says match, refused above the cap.

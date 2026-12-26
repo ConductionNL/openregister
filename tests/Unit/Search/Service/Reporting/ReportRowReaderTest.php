@@ -160,7 +160,7 @@ class ReportRowReaderTest extends TestCase {
 		$objects->method('buildSearchQuery')->willReturn([]);
 		$objects->expects($this->once())->method('searchObjectsPaginated')->willReturn(['total' => 3, 'results' => [$first, ['not' => 'an object'], $second]]);
 
-		$read = iterator_to_array($this->reader(null, null, $objects)->entities($this->register([7]), $this->schema(), []), false);
+		$read = iterator_to_array($this->reader(null, null, $objects)->entities([$this->register([7]), $this->schema()], []), false);
 
 		$this->assertSame([$first, $second], $read);
 	}//end testEntitiesYieldTheMatchingObjectsThemselvesAndSkipTheRest()
@@ -171,7 +171,7 @@ class ReportRowReaderTest extends TestCase {
 		$objects->method('searchObjectsPaginated')->willReturn(['total' => ReportRowReader::ROW_CAP + 1, 'results' => []]);
 
 		$this->expectException(InvalidArgumentException::class);
-		iterator_to_array($this->reader(null, null, $objects)->entities($this->register([7]), $this->schema(), []), false);
+		iterator_to_array($this->reader(null, null, $objects)->entities([$this->register([7]), $this->schema()], []), false);
 	}//end testEntitiesKeepTheCap()
 
 	public function testMoreMatchesThanTheCapAreRefused(): void {

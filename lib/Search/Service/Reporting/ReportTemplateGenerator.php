@@ -105,9 +105,9 @@ class ReportTemplateGenerator {
 		$this->assertAudience(template: $template);
 		// Checked before anything is read, like the sections.
 		$logReads = self::logsReads(template: $template);
-		[$resolved, $counted] = $this->resolvedSections(template: $template, period: $period);
+		$resolved = $this->resolvedSections(template: $template, period: $period);
 		if ($logReads === true) {
-			$this->readLog?->record(template: $template, counted: $counted);
+			$this->readLog?->record(template: $template, counted: $this->countedSources(template: $template, period: $period));
 		}
 
 		$content = new ReportContent(
@@ -120,47 +120,56 @@ class ReportTemplateGenerator {
 
 	/**
 	 * Every section resolved over the period in template order, each compared section followed by its
-	 * previous year, and the source and period of every count for the read log. Sections are computed in
-	 * dependency order, so a `within` section sees the keys of the section it names.
+	 * previous year. Sections are computed in dependency order, so a `within` section sees the keys of
+	 * the section it names.
 	 *
 	 * @param array<string, mixed> $template The template.
 	 * @param ReportPeriod         $period   The period.
 	 *
-	 * @return array{0: list<array{widget: array<string, mixed>, data: array<string, mixed>}>, 1: list<array{0: ReportSectionSource, 1: ReportPeriod}>}
+	 * @return list<array{widget: array<string, mixed>, data: array<string, mixed>}>
 	 *
 	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-configurable-report-templates
 	 */
 	private function resolvedSections(array $template, ReportPeriod $period): array {
 		$sections   = $this->sections(template: $template);
 		$byPosition = [];
-		$keys       = [];
-		$sets       = [];
-		$counted    = [];
-		$within     = new ReportSectionWithin();
-		foreach ($within->computingOrder(sections: $sections) as $position) {
-			$section   = $sections[$position];
-			$source    = new ReportSectionSource(template: $template, section: $section);
-			$current   = $this->resolvedSection(template: $template, section: $section, period: $period, sets: $sets);
-			$counted[] = [$source, $period];
-			if (is_string($section['within'] ?? null) === true) {
-				$current['data'] = $within->limited(data: $current['data'], keys: ($keys[$section['within']] ?? []));
-			}
-
-			if (is_string($section['key'] ?? null) === true) {
-				$keys[$section['key']] = $within->keysOf(data: $current['data']);
-				$sets[$section['key']] = ['within' => count($keys[$section['key']]), 'groups' => count((array)($current['data']['groups'] ?? []))];
-			}
-
-			$byPosition[$position] = [$current];
+		$keys       = new ReportSectionKeys();
+		foreach ($keys->order(sections: $sections) as $position) {
+			$section = $sections[$position];
+			$current = $this->resolvedSection(template: $template, section: $section, period: $period, sets: $keys->sets());
+			$byPosition[$position] = [$keys->track(section: $section, current: $current)];
 			if (($section['compareWithPreviousYear'] ?? false) === true) {
 				$byPosition[$position][] = $this->resolvedSection(template: $template, section: $section, period: $period->previousYear());
-				$counted[] = [$source, $period->previousYear()];
 			}
-		}//end foreach
+		}
 
 		ksort($byPosition);
-		return [array_merge(...array_values($byPosition)), $counted];
+		return array_merge(...array_values($byPosition));
 	}//end resolvedSections()
+
+	/**
+	 * The source and period of every count a render makes, a compared section's previous year included,
+	 * for the read log.
+	 *
+	 * @param array<string, mixed> $template The template.
+	 * @param ReportPeriod         $period   The period.
+	 *
+	 * @return list<array{0: ReportSectionSource, 1: ReportPeriod}>
+	 *
+	 * @spec openspec/changes/report-read-logging/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-configurable-report-templates
+	 */
+	private function countedSources(array $template, ReportPeriod $period): array {
+		$counted = [];
+		foreach ($this->sections(template: $template) as $section) {
+			$source    = new ReportSectionSource(template: $template, section: $section);
+			$counted[] = [$source, $period];
+			if (($section['compareWithPreviousYear'] ?? false) === true) {
+				$counted[] = [$source, $period->previousYear()];
+			}
+		}
+
+		return $counted;
+	}//end countedSources()
 
 	/**
 	 * Refuse a template whose audience the signed-in user is outside of; one that names an audience is refused when nobody can decide.
