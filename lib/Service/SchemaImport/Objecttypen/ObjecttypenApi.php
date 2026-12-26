@@ -165,7 +165,7 @@ class ObjecttypenApi {
 	}//end results()
 
 	/**
-	 * Whether a `next` link is a URL on the base host (the credential is never sent elsewhere).
+	 * Whether a `next` link has the same scheme, host and port as the API root (the credential is never sent elsewhere, nor over plain http).
 	 *
 	 * @param SchemaProvider $provider The provider.
 	 * @param mixed          $next     The `next` value of a list answer.
@@ -177,10 +177,30 @@ class ObjecttypenApi {
 			return false;
 		}
 
-		$host = strtolower((string) parse_url($next, PHP_URL_HOST));
-
-		return $host !== '' && $host === strtolower((string) parse_url($this->root(provider: $provider), PHP_URL_HOST));
+		return $this->origin(url: $next) !== '' && $this->origin(url: $next) === $this->origin(url: $this->root(provider: $provider));
 	}//end followable()
+
+	/**
+	 * The origin of a URL (scheme, host and port), or an empty string when it has no host.
+	 *
+	 * @param string $url The URL.
+	 *
+	 * @return string The origin, lower case.
+	 */
+	private function origin(string $url): string {
+		$parts = parse_url($url);
+		if (is_array($parts) === false || isset($parts['host']) === false) {
+			return '';
+		}
+
+		$scheme = strtolower((string) ($parts['scheme'] ?? ''));
+		$port   = (int) ($parts['port'] ?? 80);
+		if (isset($parts['port']) === false && $scheme === 'https') {
+			$port = 443;
+		}
+
+		return $scheme . '://' . strtolower($parts['host']) . ':' . $port;
+	}//end origin()
 
 	/**
 	 * Fetch and decode one JSON document.

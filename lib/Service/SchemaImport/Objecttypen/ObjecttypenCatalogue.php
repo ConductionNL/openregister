@@ -165,6 +165,8 @@ class ObjecttypenCatalogue {
 	 * @param array<string, mixed> $list     The objecttypes() answer.
 	 *
 	 * @return UpstreamVersion The version.
+	 *
+	 * @spec openspec/changes/schema-import-external-sources/specs/schema-import/spec.md#REQ-SIE-003
 	 */
 	public function listVersion(SchemaProvider $provider, array $list): UpstreamVersion {
 		$etag = null;

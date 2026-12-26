@@ -5,7 +5,7 @@
  *
  * Browse lists objecttypes with their versions, import maps the latest published version (or a
  * pinned one), a new published version moves upstream.version, and the token goes to the base
- * host only: a `next` link on another host is never followed.
+ * host only: a `next` link on another scheme, host or port is never followed.
  *
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
@@ -366,12 +366,12 @@ class ObjecttypenImporterTest extends TestCase {
 	}//end testBrowseListsObjecttypesWithVersions()
 
 	/**
-	 * The token is sent to the base host as `Authorization: Token`, and a `next` link on another host is never followed.
+	 * The token is sent to the base host as `Authorization: Token`, and a `next` link on another scheme, host or port is never followed.
 	 *
 	 * @return void
 	 */
 	public function testTokenIsSentToTheBaseHostOnly(): void {
-		$this->queue(self::BASE . '/objecttypes', ['count' => 1, 'next' => 'https://evil.example.net/api/v2/objecttypes?page=2', 'results' => [['uuid' => self::BOOM, 'name' => 'Boom']]]);
+		$this->queue(self::BASE . '/objecttypes', ['count' => 1, 'next' => 'http://ot.example.nl/api/v2/objecttypes?page=2', 'results' => [['uuid' => self::BOOM, 'name' => 'Boom']]]);
 
 		$probe = $this->importer->probe($this->provider());
 
