@@ -503,3 +503,5 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 2026-12-26T21:04:36Z bb-4 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
 2026-12-26T21:16:24Z bb-4 end ConductionNL/stackiq#3027 slice PR #3162 (module read rules); pipelinq#5790 was already being built by bb-3, dropped my copy
 - 2026-12-26T21:16:24Z bb-4 run-end 28m reason:other: second story would not fit after the duplicate on pipelinq#5790 stories:ConductionNL/stackiq#3027
+2026-12-26T21:18:18Z bb-6 start
+pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
