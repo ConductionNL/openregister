@@ -34,7 +34,7 @@ final class M08SearchJobHandlesInterfaceTest extends TestCase {
 	 *
 	 * @var string
 	 */
-	private const CALLER = __DIR__ . '/../../../lib/Service/Operations/OperationsJobsService.php';
+	private const CALLER = __DIR__ . '/../../../lib/Service/Operations/OperationsRunNow.php';
 
 	/**
 	 * The handle is an interface constant equal to the job class string.

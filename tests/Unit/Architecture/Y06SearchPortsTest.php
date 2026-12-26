@@ -31,7 +31,9 @@ final class Y06SearchPortsTest extends TestCase {
 	}//end testTheKernelJobHandleIsExactlyTheJobClass()
 
 	public function testTheOperationsConsoleNamesTheKernelContract(): void {
-		$source = (string) file_get_contents(self::LIB . 'Service/Operations/OperationsJobsService.php');
+		// Run now moved to OperationsRunNow; the console as a whole still names only the kernel contract.
+		$source = (string) file_get_contents(self::LIB . 'Service/Operations/OperationsJobsService.php')
+			.(string) file_get_contents(self::LIB . 'Service/Operations/OperationsRunNow.php');
 		$this->assertStringContainsString('use OCA\\OpenRegister\\Kernel\\Contracts\\Search\\SearchJobHandlesInterface;', $source);
 		$this->assertStringNotContainsString('OCA\\OpenRegister\\Search\\', $source);
 	}//end testTheOperationsConsoleNamesTheKernelContract()
