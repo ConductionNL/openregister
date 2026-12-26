@@ -79,6 +79,12 @@ export const SearchTrailIndex = '/search-trails'
 /** `src/views/logs/AuditTrailIndex.vue` — audit-trail log. */
 export const AuditTrailIndex = '/audit-trails'
 
+/**
+ * `src/views/search/SearchIndex.vue` — faceted search across registers and
+ * schemas (manifest page `tables`). `tests/e2e/manifest-shell.spec.ts` drives it.
+ */
+export const SearchIndex = '/tables'
+
 /** `src/views/files/FilesIndex.vue` — files surface. */
 export const FilesIndex = '/files'
 

@@ -32,6 +32,9 @@ import type { Page } from '@playwright/test'
 import { expect, test } from '@playwright/test'
 import * as fs from 'fs'
 import * as path from 'path'
+// Routes bound to their page component (tests/e2e/_page-routes.ts), so the
+// spec records which page host it drives.
+import { SearchIndex } from './_page-routes.ts'
 
 const STORAGE_STATE = path.resolve(__dirname, '.auth/admin.json')
 const APP_BASE = '/index.php/apps/openregister'
@@ -208,7 +211,7 @@ test.describe('openregister-app-manifest — registry dispatch', () => {
 			'/registers',
 			'/schemas',
 			'/templates',
-			'/tables',
+			SearchIndex,
 			'/files',
 			'/organisation',
 			'/applications',
