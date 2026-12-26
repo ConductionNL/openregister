@@ -445,3 +445,5 @@ pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present
 2026-12-26T16:53:37Z jc-1 end ConductionNL/portaliq#5324 PR #5398 pins facts scenarios, story stays open (page placement left)
 2026-12-26T16:53:37Z jc-1 end ConductionNL/portaliq#5289 PR #5404 ready for review (figure link)
 - 2026-12-26T16:53:37Z jc-1 run-end 28m reason:context-full stories:ConductionNL/integriq#5300,ConductionNL/portaliq#5324,ConductionNL/portaliq#5289
+- 2026-12-26T17:16:29Z jc-3 end ConductionNL/shillinq#4398 built, PR #4411 open for review; 8 reviews posted (7 approve, 1 fixed): openregister#17634, hermiq#2676, learniq#3653, filinq#3193, filinq#3194, decidiq#3281, dossiq#10474
+- 2026-12-26T17:16:29Z jc-3 run-end 40m reason:story-done-next-taken stories:ConductionNL/shillinq#4398
