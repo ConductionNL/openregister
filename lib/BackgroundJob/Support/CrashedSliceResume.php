@@ -105,6 +105,8 @@ final class CrashedSliceResume {
 	 * The slice that died, counting from 1.
 	 *
 	 * @return int The slice number.
+	 *
+	 * @spec openspec/changes/flow-resume-crashed-slice/tasks.md#task-2
 	 */
 	public function slice(): int {
 		return ($this->finishedSlices() + 1);
@@ -114,6 +116,8 @@ final class CrashedSliceResume {
 	 * How often the slice that starts at the committed pass has died, this crash included.
 	 *
 	 * @return int The count.
+	 *
+	 * @spec openspec/changes/flow-resume-crashed-slice/tasks.md#task-2
 	 */
 	public function crashes(): int {
 		$recorded = self::arrayOf(value: ($this->slot[self::CRASHES_KEY] ?? []));
@@ -144,6 +148,8 @@ final class CrashedSliceResume {
 	 * The error the stream and the run are failed with after the last allowed crash.
 	 *
 	 * @return string The reason.
+	 *
+	 * @spec openspec/changes/flow-resume-crashed-slice/tasks.md#task-2
 	 */
 	public function error(): string {
 		return sprintf(
@@ -160,6 +166,8 @@ final class CrashedSliceResume {
 	 * The pass index the step resumes at.
 	 *
 	 * @return int The index.
+	 *
+	 * @spec openspec/changes/flow-resume-crashed-slice/tasks.md#task-2
 	 */
 	private function index(): int {
 		return (int)($this->slot['index'] ?? 0);
@@ -169,6 +177,8 @@ final class CrashedSliceResume {
 	 * How many slices the step finished before the crash.
 	 *
 	 * @return int The count.
+	 *
+	 * @spec openspec/changes/flow-resume-crashed-slice/tasks.md#task-2
 	 */
 	private function finishedSlices(): int {
 		$progress = self::arrayOf(value: ($this->slot[FlowRun::PROGRESS_KEY] ?? []));
@@ -182,12 +192,10 @@ final class CrashedSliceResume {
 	 * @param mixed $value The stored value.
 	 *
 	 * @return array<string, mixed> The array.
+	 *
+	 * @spec openspec/changes/flow-resume-crashed-slice/tasks.md#task-2
 	 */
 	private static function arrayOf(mixed $value): array {
-		if (is_array($value) === false) {
-			return [];
-		}
-
-		return $value;
+		return (array_filter([$value], 'is_array')[0] ?? []);
 	}//end arrayOf()
 }//end class

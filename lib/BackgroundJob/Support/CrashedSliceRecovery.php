@@ -47,6 +47,8 @@ final class CrashedSliceRecovery {
 	 * @param FlowRunMapperInterface    $runs    The run store.
 	 * @param FlowStreamMapperInterface $streams The stream store.
 	 * @param FlowLocatorInterface      $flows   Resolves a run's flow definition.
+	 *
+	 * @spec openspec/changes/flow-resume-crashed-slice/tasks.md#task-3
 	 */
 	public function __construct(
 		private readonly FlowRunMapperInterface $runs,
@@ -77,7 +79,8 @@ final class CrashedSliceRecovery {
 			return true;
 		}
 
-		$this->fail(abandoned: $abandoned, run: $run, error: $decision->error());
+		$run->setError($decision->error());
+		$this->fail(abandoned: $abandoned, run: $run);
 		return true;
 	}//end recover()
 
@@ -88,6 +91,8 @@ final class CrashedSliceRecovery {
 	 * @param string  $transition The abandoned step.
 	 *
 	 * @return CrashedSliceResume|null The decision.
+	 *
+	 * @spec openspec/changes/flow-resume-crashed-slice/tasks.md#task-3
 	 */
 	private function decisionFor(FlowRun $run, string $transition): ?CrashedSliceResume {
 		if ($transition === '') {
@@ -116,9 +121,11 @@ final class CrashedSliceRecovery {
 	 * @param FlowRun            $run       The run.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/changes/flow-resume-crashed-slice/tasks.md#task-3
 	 */
 	private function park(AbandonedFlowClaim $abandoned, FlowRun $run): void {
-		$this->writeStream(abandoned: $abandoned, status: FlowRun::STATUS_SUSPENDED, error: null);
+		$this->writeStream(abandoned: $abandoned, error: null);
 		$run->setStatus(FlowRun::STATUS_SUSPENDED);
 		$run->setError(null);
 		$run->setResumeAt(clone $abandoned->now);
@@ -130,39 +137,41 @@ final class CrashedSliceRecovery {
 	 * Fail the stream and the run with the crash reason.
 	 *
 	 * @param AbandonedFlowClaim $abandoned The abandoned claim.
-	 * @param FlowRun            $run       The run.
-	 * @param string             $error     The reason.
+	 * @param FlowRun            $run       The run, its error already set to the crash reason.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/changes/flow-resume-crashed-slice/tasks.md#task-3
 	 */
-	private function fail(AbandonedFlowClaim $abandoned, FlowRun $run, string $error): void {
-		$this->writeStream(abandoned: $abandoned, status: FlowRun::STATUS_FAILED, error: $error);
+	private function fail(AbandonedFlowClaim $abandoned, FlowRun $run): void {
+		$this->writeStream(abandoned: $abandoned, error: (string)$run->getError());
 		$run->setStatus(FlowRun::STATUS_FAILED);
-		$run->setError($error);
 		$run->setResumeAt(null);
 		$run->setUpdated($abandoned->now);
 		$this->runs->update($run);
 	}//end fail()
 
 	/**
-	 * Write the abandoned stream's status, when the stream still exists.
+	 * Park the abandoned stream again, due now, or fail it with an error, when the stream still exists.
 	 *
 	 * @param AbandonedFlowClaim $abandoned The abandoned claim.
-	 * @param string             $status    The stream's new status.
-	 * @param string|null        $error     Its error, null for none.
+	 * @param string|null        $error     The crash reason to fail it with, null to park it.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/changes/flow-resume-crashed-slice/tasks.md#task-3
 	 */
-	private function writeStream(AbandonedFlowClaim $abandoned, string $status, ?string $error): void {
+	private function writeStream(AbandonedFlowClaim $abandoned, ?string $error): void {
 		$stream = $this->streams->findByRunAndStream(runUuid: $abandoned->runUuid, streamId: $abandoned->branch);
 		if ($stream === null) {
 			return;
 		}
 
-		$stream->setStatus($status);
+		$stream->setStatus(FlowRun::STATUS_FAILED);
 		$stream->setError($error);
 		$stream->setResumeAt(null);
-		if ($status === FlowRun::STATUS_SUSPENDED) {
+		if ($error === null) {
+			$stream->setStatus(FlowRun::STATUS_SUSPENDED);
 			$stream->setResumeAt(clone $abandoned->now);
 		}
 

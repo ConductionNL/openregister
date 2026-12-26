@@ -54,6 +54,8 @@ final class FlowClaimReaper {
 	 * @param FlowStreamMapperInterface $streams The stream store.
 	 * @param FlowLocatorInterface|null $flows   Resolves a run's flow definition, null when unavailable.
 	 * @param LoggerInterface           $logger  The logger.
+	 *
+	 * @spec openspec/specs/flow-parallel-streams/spec.md#requirement-a-branch-abandoned-by-a-crashed-worker-must-be-recovered-and-must-not-be-silently-re-run
 	 */
 	public function __construct(
 		private readonly FlowRunMapperInterface $runs,
@@ -76,21 +78,7 @@ final class FlowClaimReaper {
 	public function reap(AbandonedFlowClaim $abandoned): void {
 		try {
 			$this->claims->releaseByOwner(runUuid: $abandoned->runUuid, owner: (string)$abandoned->claim->getOwner());
-			// A replay-safe sliced step resumes from its last finished slice
-			// (flow-resume-crashed-slice); every other claim fails as before.
-			if ($this->flows !== null
-				&& (new CrashedSliceRecovery(runs: $this->runs, streams: $this->streams, flows: $this->flows))->recover(abandoned: $abandoned) === true
-			) {
-				$this->logger->warning(
-					message: '[FlowRunWorker] Released an abandoned place claim at a replay-safe sliced step',
-					context: ['file' => __FILE__, 'line' => __LINE__, 'run' => $abandoned->runUuid, 'transition' => $abandoned->transition]
-				);
-				return;
-			}
-
-			$this->failAbandonedBranch(abandoned: $abandoned);
-			$this->failOrRearmClaimedRun(abandoned: $abandoned);
-			$this->logReapedClaim(abandoned: $abandoned);
+			$this->settle(abandoned: $abandoned);
 		} catch (Throwable $e) {
 			$this->logger->error(
 				message: '[FlowRunWorker] Could not reap an abandoned claim',
@@ -100,11 +88,53 @@ final class FlowClaimReaper {
 	}//end reap()
 
 	/**
+	 * Resume a replay-safe sliced step from its last finished slice, or fail the branch and run as before.
+	 *
+	 * @param AbandonedFlowClaim $abandoned The abandoned claim, already released.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/flow-resume-crashed-slice/tasks.md#task-3
+	 */
+	private function settle(AbandonedFlowClaim $abandoned): void {
+		if ($this->recovered(abandoned: $abandoned) === true) {
+			$this->logger->warning(
+				message: '[FlowRunWorker] Released an abandoned place claim at a replay-safe sliced step',
+				context: ['file' => __FILE__, 'line' => __LINE__, 'run' => $abandoned->runUuid, 'transition' => $abandoned->transition]
+			);
+			return;
+		}
+
+		$this->failAbandonedBranch(abandoned: $abandoned);
+		$this->failOrRearmClaimedRun(abandoned: $abandoned);
+		$this->logReapedClaim(abandoned: $abandoned);
+	}//end settle()
+
+	/**
+	 * Whether the slice recovery took the claim.
+	 *
+	 * @param AbandonedFlowClaim $abandoned The abandoned claim.
+	 *
+	 * @return bool True when it resumed or failed it itself.
+	 *
+	 * @spec openspec/changes/flow-resume-crashed-slice/tasks.md#task-3
+	 */
+	private function recovered(AbandonedFlowClaim $abandoned): bool {
+		if ($this->flows === null) {
+			return false;
+		}
+
+		return (new CrashedSliceRecovery(runs: $this->runs, streams: $this->streams, flows: $this->flows))->recover(abandoned: $abandoned);
+	}//end recovered()
+
+	/**
 	 * Fail the stream the abandoned claim held, when it still exists.
 	 *
 	 * @param AbandonedFlowClaim $abandoned The abandoned claim.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/flow-parallel-streams/spec.md#requirement-a-branch-abandoned-by-a-crashed-worker-must-be-recovered-and-must-not-be-silently-re-run
 	 */
 	private function failAbandonedBranch(AbandonedFlowClaim $abandoned): void {
 		$stream = $this->streams->findByRunAndStream(runUuid: $abandoned->runUuid, streamId: $abandoned->branch);
@@ -123,6 +153,8 @@ final class FlowClaimReaper {
 	 * @param AbandonedFlowClaim $abandoned The abandoned claim.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/flow-parallel-streams/spec.md#requirement-a-branch-abandoned-by-a-crashed-worker-must-be-recovered-and-must-not-be-silently-re-run
 	 */
 	private function failOrRearmClaimedRun(AbandonedFlowClaim $abandoned): void {
 		$run = $this->runs->findByUuid(uuid: $abandoned->runUuid);
@@ -148,6 +180,8 @@ final class FlowClaimReaper {
 	 * @param AbandonedFlowClaim $abandoned The abandoned claim.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/flow-parallel-streams/spec.md#requirement-a-branch-abandoned-by-a-crashed-worker-must-be-recovered-and-must-not-be-silently-re-run
 	 */
 	private function logReapedClaim(AbandonedFlowClaim $abandoned): void {
 		$this->logger->warning(
@@ -171,6 +205,8 @@ final class FlowClaimReaper {
 	 * @param string $transition The abandoned transition.
 	 *
 	 * @return bool True when the policy is `continue`.
+	 *
+	 * @spec openspec/specs/flow-parallel-streams/spec.md#requirement-a-branch-abandoned-by-a-crashed-worker-must-be-recovered-and-must-not-be-silently-re-run
 	 */
 	private function abandonedStepContinues(FlowRun $run, string $transition): bool {
 		if ($this->flows === null || $transition === '') {
@@ -199,6 +235,8 @@ final class FlowClaimReaper {
 	 * @param string $failed The failed stream id.
 	 *
 	 * @return bool True when a sibling can still advance.
+	 *
+	 * @spec openspec/specs/flow-parallel-streams/spec.md#requirement-a-branch-abandoned-by-a-crashed-worker-must-be-recovered-and-must-not-be-silently-re-run
 	 */
 	private function hasLiveSibling(string $runUuid, string $failed): bool {
 		foreach ($this->streams->findByRun(runUuid: $runUuid) as $stream) {

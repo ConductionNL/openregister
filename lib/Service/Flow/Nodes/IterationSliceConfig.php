@@ -71,8 +71,7 @@ final class IterationSliceConfig {
 	 * @spec openspec/changes/flow-iteration-slices/specs/flow-iteration/spec.md
 	 */
 	public function assert(array $config): void {
-		$this->assertBoolean(config: $config, key: 'collect');
-		$this->assertBoolean(config: $config, key: 'replaySafe');
+		$this->assertBooleans(config: $config);
 		if (array_intersect_key($config, array_flip(IterationSlice::SLICE_KEYS)) === []) {
 			return;
 		}
@@ -101,6 +100,23 @@ final class IterationSliceConfig {
 		return ($config['replaySafe'] ?? false) === true
 			&& array_intersect_key($config, array_flip(IterationSlice::SLICE_KEYS)) !== [];
 	}//end replaySafe()
+
+	/**
+	 * `collect` and `replaySafe`, where set, are true or false.
+	 *
+	 * @param array $config The step configuration.
+	 *
+	 * @return void
+	 *
+	 * @throws UnexpectedValueException When one is not.
+	 *
+	 * @spec openspec/changes/flow-resume-crashed-slice/tasks.md#task-1
+	 */
+	private function assertBooleans(array $config): void {
+		foreach (['collect', 'replaySafe'] as $key) {
+			$this->assertBoolean(config: $config, key: $key);
+		}
+	}//end assertBooleans()
 
 	/**
 	 * A boolean field, where set, is true or false.
