@@ -46,6 +46,7 @@ exports[`index name cells SchemasIndex 1`] = `
   <div class="titleWithBadges"><strong>Titled</strong>
     <!--v-if-->
     <!--v-if-->
+    <!--v-if-->
     <!---->
   </div><span class="textDescription textEllipsis">Says what it is</span>
 </div>
@@ -53,6 +54,7 @@ exports[`index name cells SchemasIndex 1`] = `
 <p class="column-title">
 <div class="titleContent">
   <div class="titleWithBadges"><strong>Bare title</strong>
+    <!--v-if-->
     <!--v-if-->
     <!--v-if-->
     <!---->

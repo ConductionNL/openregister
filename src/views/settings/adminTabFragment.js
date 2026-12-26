@@ -40,6 +40,7 @@ export const SECTION_TABS = Object.freeze({
 	'push-notifications': 'notifications',
 	'notification-rule-reach': 'notifications',
 	'declared-credential-providers': 'integrations',
+	'schema-providers': 'integrations',
 	'federated-config-trust': 'integrations',
 	'export-keys': 'integrations',
 	'integration-registry': 'integrations',

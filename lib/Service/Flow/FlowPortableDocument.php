@@ -91,7 +91,7 @@ final class FlowPortableDocument {
 	 *
 	 * @return array<string, mixed> Identity, metadata, graph, and the source's version for information.
 	 *
-	 * @spec openspec/changes/portable-flows/specs/flow-portability/spec.md#requirement-an-export-leaves-instance-bound-values-out
+	 * @spec openspec/changes/portable-flows/specs/flow-portability/spec.md#requirement-an-administrator-exports-flows-through-the-api
 	 */
 	public static function fromFlow(Flow $flow): array {
 		$serialised = $flow->jsonSerialize();

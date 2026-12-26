@@ -407,7 +407,8 @@
                 "compare",
                 "lifecycle",
                 "itemOutcomes",
-                "inputs"
+                "inputs",
+                "owner"
             ]
         },
         "configForm": {
@@ -477,6 +478,12 @@
                     "label": "Write cap",
                     "type": "number",
                     "help": "The most writes one step execution may perform. The instance default applies when empty."
+                },
+                {
+                    "key": "owner",
+                    "label": "Owner of the written object",
+                    "type": "text",
+                    "help": "A uid or a template such as \"{{case.behandelaar}}\". A new object gets this owner and an existing one moves to it. A name that is no account leaves the owner as it is. The account the flow runs as must be allowed to assign records in this schema. Leave it empty to keep that account as the owner."
                 },
                 {
                     "key": "onMissing",
