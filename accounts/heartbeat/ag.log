@@ -88,3 +88,4 @@ pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present s
 - 2026-12-26T17:41:47Z ag-7 run-end 38m reason:other: time nearly used, decidiq#3283 continues from draft stories:ConductionNL/openregister#17055,ConductionNL/portaliq#5326,ConductionNL/dossiq#10369,ConductionNL/decidiq#3283,ConductionNL/dossiq#10170,ConductionNL/filinq#3007
 - 2026-12-26T17:41:53Z ag-3 end ConductionNL/launchpad#4672 slices PR #4776, #4777 (admin-templates tests)
 - 2026-12-26T17:41:53Z ag-3 run-end 30m reason:other: two coverage slices done, PRs opened, stopped for tool refusals stories:ConductionNL/launchpad#4672
+2026-12-26T17:43:39Z ag-4 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
