@@ -33,7 +33,7 @@ use OCP\AppFramework\Db\DoesNotExistException;
  * for background paths only: a request must go through the catalogue, which applies the
  * caller's own access.
  *
- * @spec openspec/changes/flow-lookup-without-session/specs/flow-engine/spec.md#requirement-a-flow-is-found-in-an-organisation-without-a-session
+ * @spec openspec/changes/archive/2026-12-24-flow-lookup-without-session/specs/flow-engine/spec.md#requirement-a-flow-is-found-in-an-organisation-without-a-session
  */
 interface FlowOrganisationLookupInterface {
 
