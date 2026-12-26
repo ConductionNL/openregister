@@ -253,3 +253,5 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 2026-12-26T09:11:15Z bb-5 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
 - 2026-12-26T09:15:30Z bb-3 end ConductionNL/portaliq#5091 render check 2.1 done at 1440 (Deze maand note), 2.1 and 2.2 ticked; #5132 and nextcloud-vue#3672 already built, waiting on PR review/merge, claims released
 - 2026-12-26T09:15:30Z bb-3 run-end 23m reason:other: remaining ready stories are large board-matching builds, the rest wait on review/merge; token expires today stories:ConductionNL/portaliq#5091,ConductionNL/portaliq#5132,ConductionNL/nextcloud-vue#3672
+2026-12-26T09:23:12Z bb-5 end reviews hermiq#2655 launchpad#4717 planninq#1772 openregister#17365 approved
+- 2026-12-26T09:23:12Z bb-5 run-end 45m reason:other: review queue (stories mostly built or contended; own PRs awaiting review) stories:portaliq#5138,portaliq#5141
