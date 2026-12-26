@@ -1526,3 +1526,20 @@
 2026-12-26T10:33:48Z planninq feature/refactoring #1769 held: new red: PHP Quality (phpcs) PHP Quality (phpmd) PHP Quality (phpstan);
 2026-12-26T10:33:50Z planninq feature/refactoring #1769 red told on planninq#1740 (story #1770)
 2026-12-26T10:33:56Z versioniq feature/refactoring #1246 held: new red: PHP Quality (psalm) Quality Report;
+2026-12-26T11:10:01Z pipelinq feature/refactoring #5589 held: new red: PHP Quality (psalm) PHPUnit (PHP 8.4, NC stable35, sqlite);
+2026-12-26T11:10:33Z learniq feature/performance #3559 held: needs a bypass (ruleset blocks a normal merge)
+2026-12-26T11:10:42Z learniq feature/refactoring #3648 held: needs-review: needs a reviewer (author coordinator, head b07d279b)
+2026-12-26T11:10:54Z portaliq feature/test-coverage #4847 held: new red: Vue Quality (eslint) lint-check validate;
+2026-12-26T11:11:05Z humaniq feature/refactoring #1789 held: new red: PHP Quality (phpmd) PHPUnit (PHP 8.4, NC stable35, sqlite) Quality Report;
+2026-12-26T11:11:33Z filinq feature/test-coverage #3007 held: needs a bypass (ruleset blocks a normal merge)
+2026-12-26T11:11:52Z keepiq feature/refactoring #2509 held: new red: PHP Quality (phpmd);
+2026-12-26T11:11:57Z keepiq feature/refactoring #2509 red told on keepiq#2441 (story #2512)
+2026-12-26T11:12:46Z hermiq feature/refactoring #2666 held: new red: PHP Quality (psalm);
+2026-12-26T11:12:54Z stackiq feature/refactoring #3094 held: new red: PHP Quality (phpstan);
+2026-12-26T11:12:56Z stackiq feature/refactoring #3094 red told on stackiq#3016 (story #3096)
+2026-12-26T11:13:10Z launchpad feature/refactoring #4755 held: new red: PHPUnit (PHP 8.4, NC stable35, sqlite);
+2026-12-26T11:13:16Z launchpad feature/test-coverage #4756 held: new red: Vue Quality (eslint);
+2026-12-26T11:13:29Z larpinq feature/performance #1460 held: changes: changes requested by ag-7 on head 8140dac9
+2026-12-26T11:13:39Z larpinq feature/refactoring #1474 held: new red: PHP Quality (phpcs) PHP Quality (phpmd);
+2026-12-26T11:13:46Z planninq feature/refactoring #1769 held: new red: PHP Quality (phpcs) PHP Quality (phpmd) PHP Quality (phpstan);
+2026-12-26T11:13:58Z versioniq feature/refactoring #1246 held: new red: PHP Quality (psalm) Quality Report;
