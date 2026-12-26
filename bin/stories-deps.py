@@ -67,6 +67,28 @@ def is_open(repo, num):
     return _state[key]
 
 
+def open_pr_names(issue):
+    """True when an open pull request's body names this story with Closes/Fixes/Resolves/Refs.
+
+    GitHub's `linked:pr` only sees closing keywords in the PR's own repository. A PR that must say `Refs` (the story was
+    opened by another account) or that lives in another repo never links, and the story was bounced back to ready
+    while its PR was open and approved. The issue timeline's cross-references find those PRs.
+    """
+    repo = "/".join(issue["repository_url"].rsplit("/", 2)[-2:])
+    n = issue["number"]
+    name = re.compile(rf"\b(?:close[sd]?|fix(?:e[sd])?|resolve[sd]?|refs?)\s*:?\s+(?:https://github\.com/)?(?:{re.escape(repo)}(?:#|/issues/)|#){n}\b", re.I)
+    try:
+        events = gh(f"repos/{repo}/issues/{n}/timeline?per_page=100")
+    except RuntimeError:
+        return True  # unsure: leave the label as it is
+    for e in events if isinstance(events, list) else []:
+        src = (e.get("source") or {}).get("issue") or {}
+        if e.get("event") == "cross-referenced" and src.get("pull_request") and src.get("state") == "open":
+            if name.search(src.get("body") or ""):
+                return True
+    return False
+
+
 def relabel(issue, add, remove, comment=None):
     repo = "/".join(issue["repository_url"].rsplit("/", 2)[-2:])
     n = issue["number"]
@@ -111,6 +133,8 @@ def main():
         relabel(i, "status:in-review", "status:ready")
         inreview += 1
     for i in search(f"org:{ORG} is:issue is:open label:story label:status:in-review -linked:pr"):
+        if open_pr_names(i):
+            continue
         relabel(i, "status:ready", "status:in-review", "Its pull request was closed without closing the story, so it is ready again.")
     print(f"stories-deps: blocked {blocked}, ready again {unblocked}, in review {inreview}")
 
