@@ -86,3 +86,5 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 - 2026-12-26T01:48:03Z bb-1 run-end 18m reason:other: assigned stories already built or blocked; ran into a tool/time limit before taking a larger one stories:portaliq#5194
 2026-12-26T01:50:24Z bb-2 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
 2026-12-26T01:56:55Z bb-3 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
+2026-12-26T02:07:17Z bb-3 end ConductionNL/nextcloud-vue#3664 closed: all 18 apps merged into feature/performance
+- 2026-12-26T02:07:17Z bb-3 run-end 17m reason:other: review queue empty, every ready story already has a PR awaiting review stories:ConductionNL/nextcloud-vue#3664
