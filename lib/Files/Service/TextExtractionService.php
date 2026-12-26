@@ -867,7 +867,7 @@ class TextExtractionService implements TextExtractionServiceInterface {
 	 * 2. Checks if re-extraction is needed (object modified since last extraction)
 	 * 3. Performs extraction if needed using ObjectHandler
 	 *
-	 * @param int $objectId Object ID
+	 * @param int|string $objectId Object ID, or object UUID (unique across magic tables)
 	 * @param bool $forceReExtract Force re-extraction even if object hasn't changed
 	 *
 	 * @return void
@@ -879,40 +879,64 @@ class TextExtractionService implements TextExtractionServiceInterface {
 	 * @spec openspec/specs/object-lifecycle/spec.md
 	 */
 	#[\Override]
-	public function extractObject(int $objectId, bool $forceReExtract = false): void {
+	public function extractObject(int|string $objectId, bool $forceReExtract = false): void {
 		$this->analysis->logger->debug(
 			message: '[TextExtractionService] Starting object extraction',
 			context: ['file' => __FILE__, 'line' => __LINE__, 'objectId' => $objectId]
 		);
 
-		$stamp = $this->dueObjectStamp(objectId: $objectId, forceReExtract: $forceReExtract);
+		$requestedId = null;
+		if (is_int($objectId) === true) {
+			$requestedId = $objectId;
+		}
+
+		$this->extractFound(object: $this->findObjectToExtract(identifier: $objectId), forceReExtract: $forceReExtract, requestedId: $requestedId);
+	}//end extractObject()
+
+	/**
+	 * Extract the found object's text and index it; nothing when it is gone or up to date.
+	 *
+	 * The object is read once and handed on, so the text and the stamp are
+	 * that object's own, not a second lookup of its numeric id.
+	 *
+	 * @param ObjectEntity|null $object         The object, null when it no longer exists.
+	 * @param bool              $forceReExtract Force re-extraction even if object hasn't changed
+	 * @param int|null          $requestedId    The numeric id it was asked for, if any; the object's own id otherwise.
+	 *
+	 * @return void
+	 *
+	 * @throws Exception If extraction fails
+	 *
+	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) The caller's force flag, passed on unchanged.
+	 */
+	private function extractFound(?ObjectEntity $object, bool $forceReExtract, ?int $requestedId = null): void {
+		if ($object === null) {
+			return;
+		}
+
+		$objectId = ($requestedId ?? (int)$object->getId());
+		$stamp    = $this->dueObjectStamp(object: $object, objectId: $objectId, forceReExtract: $forceReExtract);
 		if ($stamp === null) {
 			return;
 		}
 
-		$objectHandler = $this->newObjectHandler();
-		$sourceMeta = $objectHandler->getSourceMetadata($objectId);
-		$extractedData = $objectHandler->extractText(sourceId: $objectId, sourceMeta: $sourceMeta);
-		$payload = $this->objectPayload(objectId: $objectId, extractedData: $extractedData);
+		$extractedData = $this->newObjectHandler()->extractFromObject(object: $object, sourceId: $objectId);
+		$payload       = $this->objectPayload(objectId: $objectId, extractedData: $extractedData);
 		$this->indexObjectPayload(text: new SourceText(payload: $payload, sourceTimestamp: $stamp->timestamp));
-	}//end extractObject()
+	}//end extractFound()
 
 	/**
-	 * The object's stamp when it is due for extraction; null when it no longer exists or is up to date.
+	 * The object's stamp when it is due for extraction; null when it is up to date.
 	 *
-	 * @param int  $objectId       Object ID.
-	 * @param bool $forceReExtract Whether re-extraction is forced.
+	 * @param ObjectEntity $object         The object.
+	 * @param int          $objectId       The object's numeric id.
+	 * @param bool         $forceReExtract Whether re-extraction is forced.
 	 *
 	 * @return SourceStamp|null
 	 *
 	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) The caller's force flag, passed on unchanged.
 	 */
-	private function dueObjectStamp(int $objectId, bool $forceReExtract): ?SourceStamp {
-		$object = $this->findObjectToExtract(objectId: $objectId);
-		if ($object === null) {
-			return null;
-		}
-
+	private function dueObjectStamp(ObjectEntity $object, int $objectId, bool $forceReExtract): ?SourceStamp {
 		$sourceTimestamp = $object->getUpdated()?->getTimestamp() ?? time();
 		$stamp           = new SourceStamp(sourceType: 'object', sourceId: $objectId, timestamp: $sourceTimestamp);
 		if ($this->isObjectUpToDate(stamp: $stamp, forceReExtract: $forceReExtract) === true) {
@@ -948,13 +972,13 @@ class TextExtractionService implements TextExtractionServiceInterface {
 	/**
 	 * Load the object to extract, or null when it was deleted after the job was queued.
 	 *
-	 * @param int $objectId Object ID.
+	 * @param int|string $identifier Object ID or UUID.
 	 *
 	 * @return ObjectEntity|null The object, or null when it no longer exists.
 	 */
-	private function findObjectToExtract(int $objectId): ?ObjectEntity {
+	private function findObjectToExtract(int|string $identifier): ?ObjectEntity {
 		try {
-			return $this->sources->objects->objectEntityMapper->find($objectId);
+			return $this->sources->objects->objectEntityMapper->find($identifier);
 		} catch (DoesNotExistException $e) {
 			// Info, deliberately: this explains why queued work did NOT happen
 			// — the object was deleted between queueing and extraction. Silence
@@ -962,7 +986,7 @@ class TextExtractionService implements TextExtractionServiceInterface {
 			// asserts the level, so the intent is recorded rather than assumed.
 			$this->analysis->logger->info(
 				message: '[TextExtractionService] Object no longer exists, skipping extraction',
-				context: ['file' => __FILE__, 'line' => __LINE__, 'objectId' => $objectId]
+				context: ['file' => __FILE__, 'line' => __LINE__, 'objectId' => $identifier]
 			);
 			return null;
 		}
