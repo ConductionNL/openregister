@@ -517,3 +517,5 @@ pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=prese
 - pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
 2026-12-26T21:32:38Z rc-1 end ConductionNL/shillinq#4223 slice PR 4443 (payment-control-guards, schema-authorization links)
 - 2026-12-26T21:32:38Z rc-1 run-end 8m reason:other: safety check refused several Bash calls, ended after one slice stories:ConductionNL/shillinq#4223
+2026-12-26T21:34:16Z rc-2 start
+pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
