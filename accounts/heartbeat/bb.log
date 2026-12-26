@@ -264,3 +264,5 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
 2026-12-26T10:11:15Z bb-5 start
 pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
+2026-12-26T10:14:58Z bb-2 end ConductionNL/stackiq#3097 PR #3102 ready (two contrast fixes); reviewed openregister#17365, #17363, #17362 and planninq#1772 (approved)
+- 2026-12-26T10:14:58Z bb-2 run-end 27m reason:other: context budget, queue file stale and live list slow stories:ConductionNL/stackiq#3097
