@@ -94,11 +94,11 @@ final class PlatformShareRoutingListener implements IEventListener {
 	 * gate's graph is ~13 ms of construction, while only a share created
 	 * through OpenRegister's own share API reaches it.
 	 *
-	 * @param IRequest                      $request     The request the share is created in.
+	 * @param IRequest                      $request      The request the share is created in.
 	 * @param PlatformShareObjects          $shareObjects Finds the object a folder belongs to and its schema.
-	 * @param ContainerInterface            $container   Resolves the schema's opt-in.
-	 * @param LoggerInterface               $logger      Where an unreadable folder is reported.
-	 * @param PlatformSharePermissions|null $permissions The permission mapping; the default one when null.
+	 * @param ContainerInterface            $container    Resolves the schema's opt-in.
+	 * @param LoggerInterface               $logger       Where an unreadable folder is reported.
+	 * @param PlatformSharePermissions|null $permissions  The permission mapping; the default one when null.
 	 *
 	 * @spec openspec/specs/platform-share-provider/spec.md
 	 */
