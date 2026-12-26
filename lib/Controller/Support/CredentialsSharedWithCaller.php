@@ -28,7 +28,7 @@ use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Service\Credential\CredentialBrokerService;
 use OCA\OpenRegister\Service\Sharing\ShareGrantee;
 use OCA\OpenRegister\Service\Sharing\ShareListCheck;
-use OCA\OpenRegister\Service\Sharing\SharePrincipalDeriverInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\SharePrincipalsInterface;
 use Throwable;
 
 /**
@@ -148,7 +148,7 @@ final class CredentialsSharedWithCaller {
 
 		return $this->services->tokens->shareDeriver->grants(
 			grantee: new ShareGrantee(userId: $caller->uid, groups: $caller->groups),
-			check: new ShareListCheck(sharedWith: ($data[SharePrincipalDeriverInterface::PROP_SHARED_WITH] ?? null), permissions: ['use', null])
+			check: new ShareListCheck(sharedWith: ($data[SharePrincipalsInterface::PROP_SHARED_WITH] ?? null), permissions: ['use', null])
 		);
 	}//end sharedForUse()
 }//end class

@@ -24,7 +24,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Controller\Support;
 
-use OCA\OpenRegister\Service\Sharing\SharePrincipalDeriverInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\SharePrincipalsInterface;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IRequest;
@@ -58,7 +58,7 @@ final class CredentialShareRequest {
 	 * @spec openspec/changes/shared-credentials-and-flows/specs/credential-sharing/spec.md#requirement-a-brokered-credential-carries-a-principal-share-list
 	 */
 	public function requestedShareEntries(): array|JSONResponse {
-		$requested = $this->request->getParam(SharePrincipalDeriverInterface::PROP_SHARED_WITH);
+		$requested = $this->request->getParam(SharePrincipalsInterface::PROP_SHARED_WITH);
 		if (is_array($requested) === false) {
 			return new JSONResponse(['message' => 'sharedWith must be an array'], Http::STATUS_BAD_REQUEST);
 		}
@@ -107,8 +107,8 @@ final class CredentialShareRequest {
 	public function sharePayload(mixed $sharedWith, array $data): array {
 		return [
 			'sharedWith' => $sharedWith,
-			'sharedUsers' => ($data[SharePrincipalDeriverInterface::PROP_SHARED_USERS] ?? []),
-			'sharedGroups' => ($data[SharePrincipalDeriverInterface::PROP_SHARED_GROUPS] ?? []),
+			'sharedUsers' => ($data[SharePrincipalsInterface::PROP_SHARED_USERS] ?? []),
+			'sharedGroups' => ($data[SharePrincipalsInterface::PROP_SHARED_GROUPS] ?? []),
 		];
 	}//end sharePayload()
 }//end class

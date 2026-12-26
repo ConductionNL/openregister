@@ -61,7 +61,8 @@ final class IntegrationsMapperRegistrar {
 	 * @spec exclude Container wiring; no behaviour of its own.
 	 */
 	public static function register(IRegistrationContext $context): void {
-		DbRegistrar::bind(context: $context, bindings: IntegrationsMapperBindings::BINDINGS);
+		// ServiceAliases is Kernel; DbRegistrar::bind only forwards to it and is Core.
+		ServiceAliases::bind(context: $context, bindings: IntegrationsMapperBindings::BINDINGS);
 		$context->registerService(WebhookMapper::class, self::webhookMapper(...));
 	}//end register()
 
