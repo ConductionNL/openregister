@@ -255,3 +255,12 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 - 2026-12-26T09:15:30Z bb-3 run-end 23m reason:other: remaining ready stories are large board-matching builds, the rest wait on review/merge; token expires today stories:ConductionNL/portaliq#5091,ConductionNL/portaliq#5132,ConductionNL/nextcloud-vue#3672
 2026-12-26T09:23:12Z bb-5 end reviews hermiq#2655 launchpad#4717 planninq#1772 openregister#17365 approved
 - 2026-12-26T09:23:12Z bb-5 run-end 45m reason:other: review queue (stories mostly built or contended; own PRs awaiting review) stories:portaliq#5138,portaliq#5141
+2026-12-26T09:43:55Z bb-1 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
+2026-12-26T09:49:44Z bb-2 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
+2026-12-26T09:53:34Z bb-1 end reviews openregister#17362 #17363 #17365 #17359 approved
+- 2026-12-26T09:55:04Z bb-1 run-end 25m reason:other: review queue slow (list command hangs), five reviews approved, rest claimed by others stories:none
+2026-12-26T09:55:04Z bb-1 end planninq#1771 approved
+2026-12-26T10:05:14Z bb-4 start
+pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
+2026-12-26T10:11:15Z bb-5 start
+pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
