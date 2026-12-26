@@ -4472,7 +4472,7 @@ Db/ObjectReadStateMapperInterface.php,,Db,,,,,Core
 Db/ObjectRelationMapperInterface.php,,Db,,,,,Core
 Db/OpenProjectLinkMapperInterface.php,,Db,,,,,Integrations
 Db/Organisation/OrganisationFieldTypes.php,,Db,,,,,Core
-Db/OrganisationFieldTrait.php,,Db,,,,,Core
+Db/OrganisationFieldTrait.php,,Db,,,,,Kernel
 Db/PartialObjectEntity.php,,Db,,,,,Core
 Db/PhotoLinkMapperInterface.php,,Db,,,,,Integrations
 Db/PollLinkMapperInterface.php,,Db,,,,,Integrations
