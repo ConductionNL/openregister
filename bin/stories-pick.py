@@ -78,7 +78,13 @@ def ready(extra, model="opus", pages=10):
             pts = [int(l["name"].split(":")[1]) for l in i["labels"] if re.match(r"points:\d+$", l["name"])]
             return bool(pts) and pts[0] <= 3
         items = [i for i in items if not any(l["name"] == "model:opus" for l in i["labels"]) or small(i)]
-    return sorted(items, key=lambda i: (prio(i), i["created_at"]))
+    # Within a priority, the biggest story first: big work is often the foundation others wait on (Ruben, 26 Dec 2026).
+    return sorted(items, key=lambda i: (prio(i), -points(i), i["created_at"]))
+
+
+def points(i):
+    pts = [int(l["name"].split(":")[1]) for l in i["labels"] if re.match(r"points:\d+$", l["name"])]
+    return pts[0] if pts else 0
 
 
 def cmd_list(a):
