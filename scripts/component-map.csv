@@ -5611,6 +5611,7 @@ Listener/WebhookRequestInterceptionListener.php,,Listener,,,,,Integrations
 BackgroundJob/Support/AbandonedFlowClaim.php,,BackgroundJob,,,,,Processes
 BackgroundJob/Support/CrashedSliceRecovery.php,,BackgroundJob,,,,,Processes
 BackgroundJob/Support/CrashedSliceResume.php,,BackgroundJob,,,,,Processes
+BackgroundJob/Support/FlowClaimReaper.php,,BackgroundJob,,,,,Processes
 BackgroundJob/Support/FlowReapRun.php,,BackgroundJob,,,,,Processes
 BackgroundJob/Support/AutoTransitionServices.php,,BackgroundJob,,,,,Processes
 BackgroundJob/Support/BulkJobServices.php,,BackgroundJob,,,,,Processes

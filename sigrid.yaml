@@ -2095,6 +2095,7 @@ components:
       - ".*/lib/BackgroundJob/Support/BulkJobServices[.]php"
       - ".*/lib/BackgroundJob/Support/CrashedSliceRecovery[.]php"
       - ".*/lib/BackgroundJob/Support/CrashedSliceResume[.]php"
+      - ".*/lib/BackgroundJob/Support/FlowClaimReaper[.]php"
       - ".*/lib/BackgroundJob/Support/FlowReapRun[.]php"
       - ".*/lib/BackgroundJob/Support/FlowRunRetentionServices[.]php"
       - ".*/lib/BackgroundJob/Support/FlowRunRetentionStores[.]php"
