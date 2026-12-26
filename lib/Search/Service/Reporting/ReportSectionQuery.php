@@ -33,6 +33,10 @@ use InvalidArgumentException;
 
 /**
  * Runs one template section with the caller's rights and shapes its groups.
+ *
+ * @SuppressWarnings(PHPMD.CouplingBetweenObjects) The class already sat at the limit on main: it
+ *   composes the aggregation runner, the period, the metric parser and the row shapers by design.
+ *   Splitting it by section kind is its own change.
  */
 class ReportSectionQuery {
 	/**
