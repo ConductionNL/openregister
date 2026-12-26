@@ -331,3 +331,12 @@ pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=prese
 2026-12-26T13:47:33Z rc-1 end ConductionNL/shillinq#4324 PR #4378 open (time-intake Newman coverage plus a RegisterRecordFinder fix); reviews: hermiq#2469 and shillinq#4358 CHANGES; QUESTIONs on shillinq#4373 and #4374
 - 2026-12-26T13:47:33Z rc-1 run-end 27m reason:no free story left that one run could build (queue saturated, rest claimed, blocked or decisions) stories:ConductionNL/shillinq#4324,ConductionNL/shillinq#4373,ConductionNL/shillinq#4374
 2026-12-26T13:50:29Z rc-4 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
+2026-12-26T13:55:20Z rc-4 end none no free story one run could build; pipelinq#5613 checked and released (already on main)
+- 2026-12-26T13:55:20Z rc-4 run-end 17m reason:no-ready-story (queue saturated: review queue empty, assigned and open stories already built, claimed or waiting on review/decisions) stories:ConductionNL/pipelinq#5613
+2026-12-26T13:56:35Z rc-5 start
+pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
+2026-12-26T13:57:09Z rc-2 end ConductionNL/portaliq#5107 render check done, PR portaliq#5371; closed #5122 and #5133 as already built, #5105 partly checked
+- 2026-12-26T13:57:09Z rc-2 run-end 38m reason:other: ladder worked, no more time for another full story stories:ConductionNL/portaliq#5107,ConductionNL/portaliq#5122,ConductionNL/portaliq#5133,ConductionNL/portaliq#5105
+2026-12-26T14:00:07Z rc-5 end ConductionNL/portaliq#5348 PR #5376 opened (reply file label); versioniq#1247 progress noted
+- 2026-12-26T14:00:07Z rc-5 run-end 20m reason:other: ladder steps 1-2 empty, one story built, remaining assigned stories larger than the time left stories:portaliq#5348,versioniq#1247
+2026-12-26T14:02:30Z rc-6 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
