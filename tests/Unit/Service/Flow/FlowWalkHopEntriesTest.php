@@ -112,6 +112,8 @@ final class FlowWalkHopEntriesTest extends TestCase {
 	/**
 	 * One huge item (a fetched page) is traced as a marker on both sides, while the counts stay exact.
 	 *
+	 * @spec openspec/changes/flow-run-log-size/specs/flow-runs/spec.md#scenario-a-fetched-page-is-traced-as-a-marker
+	 *
 	 * @return void
 	 */
 	public function testAPageSizedItemIsTracedAsAMarker(): void {
@@ -124,6 +126,10 @@ final class FlowWalkHopEntriesTest extends TestCase {
 		$this->assertSame(1, $entry['input']['count']);
 		$this->assertTrue($entry['input']['items'][0]['json'][FlowLogItemCap::MARKER]);
 		$this->assertTrue($entry['output']['items'][0]['json'][FlowLogItemCap::MARKER]);
+		$size = strlen(string: (string)json_encode(value: $page, flags: (JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE)));
+		$this->assertSame($size, $entry['input']['items'][0]['json']['bytes'], 'the marker names the input item\'s byte size');
+		$this->assertSame($size, $entry['output']['items'][0]['json']['bytes'], 'the marker names the output item\'s byte size');
+		$this->assertSame(1, $entry['output']['count']);
 		$this->assertLessThan(2 * FlowLogItemCap::MAX_BYTES, strlen(string: (string)json_encode(value: $entry)));
 	}
 

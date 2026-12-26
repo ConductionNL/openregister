@@ -38,11 +38,11 @@ class LiveDatabaseDsnTest extends TestCase {
 		$db = ['dbtype' => 'pgsql', 'dbname' => 'nextcloud', 'dbuser' => 'oc_admin', 'dbpassword' => 'secret'];
 
 		return [
-			'host only'          => [$db + ['dbhost' => 'db'], 'pgsql:host=db;dbname=nextcloud;user=oc_admin;password=secret'],
-			'host with port'     => [$db + ['dbhost' => '127.0.0.1:5433'], 'pgsql:host=127.0.0.1;port=5433;dbname=nextcloud;user=oc_admin;password=secret'],
-			'separate port'      => [$db + ['dbhost' => 'db', 'dbport' => '5434'], 'pgsql:host=db;port=5434;dbname=nextcloud;user=oc_admin;password=secret'],
-			'socket directory'   => [$db + ['dbhost' => 'localhost:/run/postgresql'], 'pgsql:host=/run/postgresql;dbname=nextcloud;user=oc_admin;password=secret'],
-			'empty host'         => [$db + ['dbhost' => ''], 'pgsql:host=localhost;dbname=nextcloud;user=oc_admin;password=secret'],
+			'host only'          => [$db + ['dbhost' => 'db'], 'pgsql:host=db;dbname=nextcloud'],
+			'host with port'     => [$db + ['dbhost' => '127.0.0.1:5433'], 'pgsql:host=127.0.0.1;port=5433;dbname=nextcloud'],
+			'separate port'      => [$db + ['dbhost' => 'db', 'dbport' => '5434'], 'pgsql:host=db;port=5434;dbname=nextcloud'],
+			'socket directory'   => [$db + ['dbhost' => 'localhost:/run/postgresql'], 'pgsql:host=/run/postgresql;dbname=nextcloud'],
+			'empty host'         => [$db + ['dbhost' => ''], 'pgsql:host=localhost;dbname=nextcloud'],
 			'sqlite'             => [['dbtype' => 'sqlite3', 'dbname' => 'owncloud'], null],
 			'mysql'              => [['dbtype' => 'mysql', 'dbhost' => 'db', 'dbname' => 'nextcloud'], null],
 			'pgsql without name' => [['dbtype' => 'pgsql', 'dbhost' => 'db'], null],
@@ -58,6 +58,35 @@ class LiveDatabaseDsnTest extends TestCase {
 	public function testTheDsnFollowsNextcloudsPostgresSettings(array $config, ?string $expected): void {
 		$this->assertSame($expected, LiveDatabaseDsn::fromSystemConfig(config: $config));
 	}//end testTheDsnFollowsNextcloudsPostgresSettings()
+
+	/**
+	 * Passwords that would break a connection string when written into it.
+	 *
+	 * @return array<string, array{string}>
+	 */
+	public static function awkwardPasswords(): array {
+		return [
+			'angle, comma, ampersand' => ['l>4Co,&l'],
+			'semicolon'               => ['a;b=c'],
+			'single quote'            => ["it's"],
+			'backslash'               => ['a\\b'],
+			'space'                   => ['two words'],
+			'double quote'            => ['say "hi"'],
+		];
+	}//end awkwardPasswords()
+
+	#[DataProvider('awkwardPasswords')]
+	public function testAPasswordWithSpecialCharactersStaysOutOfTheDsn(string $password): void {
+		$config = ['dbtype' => 'pgsql', 'dbhost' => 'db', 'dbname' => 'nextcloud', 'dbuser' => 'oc_admin', 'dbpassword' => $password];
+
+		$this->assertSame('pgsql:host=db;dbname=nextcloud', LiveDatabaseDsn::fromSystemConfig(config: $config));
+		$this->assertSame(['oc_admin', $password], LiveDatabaseDsn::credentialsFromSystemConfig(config: $config));
+	}//end testAPasswordWithSpecialCharactersStaysOutOfTheDsn()
+
+	public function testNoCredentialsOutsidePostgres(): void {
+		$this->assertSame([null, null], LiveDatabaseDsn::credentialsFromSystemConfig(config: ['dbtype' => 'mysql', 'dbname' => 'nextcloud']));
+		$this->assertSame([null, null], LiveDatabaseDsn::credentialsFromSystemConfig(config: []));
+	}//end testNoCredentialsOutsidePostgres()
 
 	public function testTheVariableWinsOverNextcloud(): void {
 		$before = getenv(LiveDatabaseDsn::VARIABLE);

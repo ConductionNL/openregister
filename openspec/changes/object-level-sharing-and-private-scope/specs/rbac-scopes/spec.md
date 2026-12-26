@@ -17,11 +17,13 @@ that does not use `private` SHALL be decided exactly as before.
 
 - **WHEN** a schema grants read to `public`, to `authenticated`, to a group, or to `user:<uid>`
 - **THEN** each resolves exactly as it did before `private` existed
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Service\Object\PermissionHandlerPrincipalVocabularyTest::testExistingPrincipalsResolveAsBefore
 
 #### Scenario: An unknown principal still fails closed
 
 - **WHEN** a rule names a principal that is not in the vocabulary
 - **THEN** it admits nobody
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Service\Object\PermissionHandlerPrincipalVocabularyTest::testAnUnknownPrincipalAdmitsNobody
 
 ### Requirement: A new principal or operator lands on every enforcement path at once
 
