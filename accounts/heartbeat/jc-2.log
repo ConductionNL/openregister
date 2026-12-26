@@ -350,3 +350,7 @@ pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present
 pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
 2026-12-26T10:52:25Z jc-2 end ConductionNL/portaliq#5120 sync+archive PR portaliq#5313 (Refs, task 2.1 live check open)
 - 2026-12-26T10:52:25Z jc-2 run-end 28m reason:other: review queue empty, approved integriq#5311 and pipelinq#5581, closed 3 superseded dependabot PRs, ready stories were already built; archived portaliq#5120 via PR 5313 stories:ConductionNL/portaliq#5120
+2026-12-26T11:31:57Z jc-2 start
+pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
+2026-12-26T11:35:44Z jc-2 end ConductionNL/openregister#17232 already built in PR #17316 (released claim); own PRs #16887/#16888 wait on .github#1164 (schema re-vendor, approved, unmerged)
+- 2026-12-26T11:35:44Z jc-2 run-end 9m reason:other: queue empty except a 6k-line conflict PR (too large), every ready story already built or blocked on environment stories:openregister#17232
