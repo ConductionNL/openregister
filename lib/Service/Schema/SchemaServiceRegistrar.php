@@ -78,6 +78,6 @@ final class SchemaServiceRegistrar {
 	 * @spec openspec/changes/functional-areas-depend-in-one-direction/contracts/core.md
 	 */
 	private static function populationRuns(ContainerInterface $container): SchemaPopulationRuns {
-		return SchemaPopulationRuns::fromContainer(container: $container);
+		return (new SchemaPopulationRunsFactory())->build(container: $container);
 	}//end populationRuns()
 }//end class
