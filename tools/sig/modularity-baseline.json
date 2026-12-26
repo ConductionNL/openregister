@@ -552,6 +552,7 @@
   "lib/Kernel/Contracts/Core/ObjectRenderingInterface.php",
   "lib/Kernel/Contracts/Core/ObjectSourceProviderInterface.php",
   "lib/Kernel/Contracts/Core/ObjectSourceProvidersInterface.php",
+  "lib/Kernel/Contracts/Core/ObjectTableScanInterface.php",
   "lib/Kernel/Contracts/Core/ObjectTablesInterface.php",
   "lib/Kernel/Contracts/Core/ObjectTimelineLinksInterface.php",
   "lib/Kernel/Contracts/Core/ObjectTrailReaderInterface.php",
@@ -1320,10 +1321,10 @@
  "exposed_loc": {
   "Compliance": 537,
   "Configuration": 121,
-  "Core": 16589,
+  "Core": 16592,
   "Files": 264,
   "Integrations": 1923,
-  "Kernel": 14742,
+  "Kernel": 14753,
   "Notifications": 894,
   "Platform": 0,
   "Processes": 615,
@@ -2056,6 +2057,7 @@
   "lib/Service/Dmn/RuleMatch.php",
   "lib/Service/Dmn/UnaryTestEvaluator.php",
   "lib/Service/Dmn/UnaryTestValue.php",
+  "lib/Service/EntryScripts.php",
   "lib/Service/Export/SpreadsheetCell.php",
   "lib/Service/File/DocumentStoreMoveGuard.php",
   "lib/Service/File/DocumentStoreMoving.php",
@@ -2139,6 +2141,7 @@
   "lib/Service/Schemas/SchemaRefInRegister.php",
   "lib/Service/Schemas/ScopedPropertyDeclaration.php",
   "lib/Service/Schemas/ScopedPropertyException.php",
+  "lib/Service/ScriptManifestLoader.php",
   "lib/Service/Search/TextSearchConfiguration.php",
   "lib/Service/SearchMeasurement.php",
   "lib/Service/Security/OutboundAddressGuard.php",
@@ -2170,7 +2173,7 @@
   "lib/Support/RouteUrlTemplate.php",
   "lib/Support/UnknownFilterKeys.php"
  ],
- "kernel_loc": 17713,
- "total_loc": 599019,
+ "kernel_loc": 17835,
+ "total_loc": 599033,
  "violation_degree": 0.0019
 }

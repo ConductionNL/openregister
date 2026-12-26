@@ -3779,7 +3779,7 @@ Service/Schemas/SemanticReferenceDeclaration.php,36,Service,Service,Service/Sche
 Service/Schemas/SemanticReferenceException.php,5,Service,Service,Service/Schemas/SemanticReferenceException.php,0,,Core
 Service/Schemas/SemanticRoleHandler.php,120,Service,Service,Service/Schemas/SemanticRoleHandler.php,0,238,Core
 Service/Schemas/UniqueConstraintEvaluator.php,131,Service,Service,Service/Schemas/UniqueConstraintEvaluator.php,0,217,Core
-Service/ScriptManifestLoader.php,48,Service,Flows,Flows/Service/ScriptManifestLoader.php,0,,Core
+Service/ScriptManifestLoader.php,48,Service,Flows,Flows/Service/ScriptManifestLoader.php,0,,Kernel
 Service/Search/ContentSnippetSource.php,14,Service,Service,Service/Search/ContentSnippetSource.php,0,,Core
 Service/Search/DictionaryExpansion.php,41,Service,Service,Service/Search/DictionaryExpansion.php,0,,Core
 Service/Search/HistoryNarrowing.php,48,Service,Service,Service/Search/HistoryNarrowing.php,0,,Core
@@ -4733,7 +4733,7 @@ Service/EmailLinkServiceInterface.php,,Service,,,,,Integrations
 Service/EndpointMappers.php,,Service,,,,,Integrations
 Service/EndpointServiceInterface.php,,Service,,,,,Integrations
 Service/EntityLink.php,,Service,,,,,Integrations
-Service/EntryScripts.php,,Service,,,,,Core
+Service/EntryScripts.php,,Service,,,,,Kernel
 Service/ExecutedDestruction.php,,Service,,,,,Compliance
 Service/FailedAttempt.php,,Service,,,,,Core
 Service/FederationShareServiceInterface.php,,Service,,,,,Integrations
