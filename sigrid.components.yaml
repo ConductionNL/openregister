@@ -3685,6 +3685,7 @@ components:
       - ".*/lib/Files/Service/TextExtraction/EntityRecognitionPeople[.]php"
       - ".*/lib/Files/Service/TextExtraction/EntityRecognitionRules[.]php"
       - ".*/lib/Files/Service/TextExtraction/EntityRecognitionStores[.]php"
+      - ".*/lib/Files/Service/TextExtraction/ExtractionTarget[.]php"
       - ".*/lib/Files/Service/TextExtraction/FileTextReader[.]php"
       - ".*/lib/Files/Service/TextExtraction/InlineReadRun[.]php"
       - ".*/lib/Files/Service/TextExtraction/ObjectHandler[.]php"
