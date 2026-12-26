@@ -6680,3 +6680,4 @@ Files/Service/NoteComments.php,,Files,,,,,Files
 Files/Service/NoteStore.php,,Files,,,,,Files
 Files/Service/NoteContext.php,,Files,,,,,Files
 Files/Service/NoteReading.php,,Files,,,,,Files
+Files/Service/NotePosting.php,,Files,,,,,Files

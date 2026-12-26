@@ -7218,6 +7218,8 @@ deptrac:
         - type: directory
           value: 'lib/Files/Service/NoteLockService[.]php$'
         - type: directory
+          value: 'lib/Files/Service/NotePosting[.]php$'
+        - type: directory
           value: 'lib/Files/Service/NoteReading[.]php$'
         - type: directory
           value: 'lib/Files/Service/NoteReplies[.]php$'
