@@ -244,10 +244,6 @@ class HistoryEntryRedactor {
 		return $cascade;
 	}//end filterCascade()
 
-
-
-
-
 	/**
 	 * Withhold the `@self` copies of withheld properties.
 	 *
