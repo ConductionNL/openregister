@@ -33,8 +33,8 @@ namespace OCA\OpenRegister\Service\Sparql\Parser;
  *   variables, the planner's filter placement;
  * - the pattern count is the number of triple patterns plus the remaining path nodes;
  * - an unsupported feature is refused with `UnsupportedFeatureException`, before the
- *   planner or the engine is called: LOAD, ADD, MOVE and COPY, a custom function, and
- *   REGEX where the database has none.
+ *   planner or the engine is called: LOAD, ADD, MOVE and COPY, a custom function, and a
+ *   built-in call the database cannot run (REGEX on SQLite).
  *
  * @spec openspec/changes/sparql-endpoint/tasks.md#task-A.3
  */
@@ -43,20 +43,29 @@ final class Normaliser {
 	private const REFUSED_UPDATES = ['load', 'add', 'move', 'copy'];
 
 	/**
-	 * Counter for fresh path variables.
+	 * The path expansion of the request being normalised.
 	 *
-	 * @var int
+	 * @var PathExpansion
 	 */
-	private int $fresh = 0;
+	private PathExpansion $paths;
+
+	/**
+	 * The filter placement.
+	 *
+	 * @var FilterPlacement
+	 */
+	private readonly FilterPlacement $filters;
 
 	/**
 	 * Hold the database's abilities.
 	 *
-	 * @param bool $regexSupported Whether the database can run REGEX (SQLite cannot).
+	 * @param list<string> $unsupportedCalls Built-in calls the database cannot run, such as `REGEX` on SQLite.
 	 *
 	 * @spec openspec/changes/sparql-endpoint/tasks.md#task-A.3
 	 */
-	public function __construct(private readonly bool $regexSupported=true) {
+	public function __construct(private readonly array $unsupportedCalls=[]) {
+		$this->paths   = new PathExpansion();
+		$this->filters = new FilterPlacement();
 	}//end __construct()
 
 	/**
@@ -71,7 +80,7 @@ final class Normaliser {
 	 * @spec openspec/changes/sparql-endpoint/tasks.md#task-A.3
 	 */
 	public function normalise(array $parsed): array {
-		$this->fresh = 0;
+		$this->paths = new PathExpansion();
 		if (isset($parsed['operations']) === true) {
 			$parsed['operations'] = $this->operations(operations: $parsed['operations']);
 		}
@@ -121,8 +130,8 @@ final class Normaliser {
 
 		$this->checkNodeExpressions(node: $node);
 		return match ($node['op']) {
-			'path' => $this->expandPath(node: $node),
-			'filter' => $this->placeFilter(node: $node),
+			'path' => $this->paths->expand(node: $node),
+			'filter' => $this->filters->place(node: $node),
 			default => $node,
 		};
 	}//end node()
@@ -182,233 +191,6 @@ final class Normaliser {
 	}//end childList()
 
 	/**
-	 * A fixed-length path as triple patterns on fresh variables; any other path as it is.
-	 *
-	 * @param array<string,mixed> $node The path node.
-	 *
-	 * @return array<string,mixed>
-	 */
-	private function expandPath(array $node): array {
-		$steps = self::fixedSteps(path: $node['path']);
-		if ($steps === null) {
-			return $node;
-		}
-
-		$triples = [];
-		$from    = $node['subject'];
-		foreach ($steps as $index => $step) {
-			$to = $node['object'];
-			if ($index < (count($steps) - 1)) {
-				$to = ['type' => 'var', 'value' => '_path'.(++$this->fresh)];
-			}
-
-			$triples[] = self::step(from: $from, step: $step, to: $to);
-			$from      = $to;
-		}
-
-		return ['op' => 'bgp', 'triples' => $triples];
-	}//end expandPath()
-
-	/**
-	 * The steps of a path made only of IRIs, inverses and sequences, or null for any other path.
-	 *
-	 * @param array<string,mixed> $path The path expression.
-	 *
-	 * @return list<array{iri: string, inverse: bool}>|null
-	 */
-	private static function fixedSteps(array $path): ?array {
-		$single = self::singleStep(path: $path);
-		if ($single !== null) {
-			return [$single];
-		}
-
-		if ($path['op'] !== 'seq') {
-			return null;
-		}
-
-		$left  = self::fixedSteps(path: $path['args'][0]);
-		$right = self::fixedSteps(path: $path['args'][1]);
-		if ($left === null || $right === null) {
-			return null;
-		}
-
-		return array_merge($left, $right);
-	}//end fixedSteps()
-
-	/**
-	 * An IRI or the inverse of one as a single step, else null.
-	 *
-	 * @param array<string,mixed> $path The path expression.
-	 *
-	 * @return array{iri: string, inverse: bool}|null
-	 */
-	private static function singleStep(array $path): ?array {
-		if ($path['op'] === 'link') {
-			return ['iri' => $path['iri'], 'inverse' => false];
-		}
-
-		if ($path['op'] === 'inv' && $path['args'][0]['op'] === 'link') {
-			return ['iri' => $path['args'][0]['iri'], 'inverse' => true];
-		}
-
-		return null;
-	}//end singleStep()
-
-	/**
-	 * One step of a path as a triple pattern, subject and object swapped for an inverse.
-	 *
-	 * @param array<string,mixed>                $from The term the step starts at.
-	 * @param array{iri: string, inverse: bool} $step The step.
-	 * @param array<string,mixed>                $to   The term the step ends at.
-	 *
-	 * @return array{0: array<string,mixed>, 1: array<string,mixed>, 2: array<string,mixed>}
-	 */
-	private static function step(array $from, array $step, array $to): array {
-		$predicate = ['type' => 'iri', 'value' => $step['iri']];
-		if ($step['inverse'] === true) {
-			return [$to, $predicate, $from];
-		}
-
-		return [$from, $predicate, $to];
-	}//end step()
-
-	/**
-	 * A filter over a join: each `&&` part moves onto the first BGP of the join that binds all its variables.
-	 *
-	 * @param array<string,mixed> $node The filter node.
-	 *
-	 * @return array<string,mixed>
-	 */
-	private function placeFilter(array $node): array {
-		if ($node['pattern']['op'] !== 'join') {
-			return $node;
-		}
-
-		$kept = [];
-		foreach (self::conjuncts(expression: $node['expr']) as $part) {
-			if ($this->placed(join: $node['pattern'], part: $part) === false) {
-				$kept[] = $part;
-			}
-		}
-
-		if ($kept === []) {
-			return $node['pattern'];
-		}
-
-		$node['expr'] = self::conjunctionOf(parts: $kept);
-		return $node;
-	}//end placeFilter()
-
-	/**
-	 * Place a filter part on the join when it may move and a BGP binds it.
-	 *
-	 * @param array<string,mixed> $join The join, changed in place.
-	 * @param array<string,mixed> $part The filter part.
-	 *
-	 * @return bool Whether it was placed.
-	 */
-	private function placed(array &$join, array $part): bool {
-		return (self::placeable(expression: $part) === true && $this->pushInto(join: $join, part: $part) === true);
-	}//end placed()
-
-	/**
-	 * Filter parts joined back into one `&&` expression.
-	 *
-	 * @param list<array<string,mixed>> $parts At least one part.
-	 *
-	 * @return array<string,mixed>
-	 */
-	private static function conjunctionOf(array $parts): array {
-		$expression = array_shift($parts);
-		foreach ($parts as $part) {
-			$expression = ['op' => '&&', 'args' => [$expression, $part]];
-		}
-
-		return $expression;
-	}//end conjunctionOf()
-
-	/**
-	 * Wrap the first BGP operand of the join that binds every variable of the part in a filter.
-	 *
-	 * @param array<string,mixed> $join The join, changed in place.
-	 * @param array<string,mixed> $part The filter part.
-	 *
-	 * @return bool Whether it was placed.
-	 */
-	private function pushInto(array &$join, array $part): bool {
-		$needed = self::variables(value: $part);
-		foreach ($join['args'] as $index => $operand) {
-			$bgp = $operand;
-			if ($operand['op'] === 'filter') {
-				$bgp = $operand['pattern'];
-			}
-
-			if ($bgp['op'] === 'bgp' && array_diff($needed, self::variables(value: $bgp['triples'])) === []) {
-				$join['args'][$index] = ['op' => 'filter', 'expr' => $part, 'pattern' => $operand];
-				return true;
-			}
-		}
-
-		return false;
-	}//end pushInto()
-
-	/**
-	 * The `&&` parts of an expression.
-	 *
-	 * @param array<string,mixed> $expression The expression.
-	 *
-	 * @return list<array<string,mixed>>
-	 */
-	private static function conjuncts(array $expression): array {
-		if (($expression['op'] ?? '') !== '&&') {
-			return [$expression];
-		}
-
-		return array_merge(self::conjuncts(expression: $expression['args'][0]), self::conjuncts(expression: $expression['args'][1]));
-	}//end conjuncts()
-
-	/**
-	 * Whether a filter part may move: it names a variable and holds no EXISTS (whose meaning depends on its place).
-	 *
-	 * @param array<string,mixed> $expression The filter part.
-	 *
-	 * @return bool
-	 */
-	private static function placeable(array $expression): bool {
-		$encoded = json_encode($expression);
-
-		if (self::variables(value: $expression) === []) {
-			return false;
-		}
-
-		return (str_contains((string) $encoded, '"exists"') === false && str_contains((string) $encoded, '"notexists"') === false);
-	}//end placeable()
-
-	/**
-	 * Every variable name under a value.
-	 *
-	 * @param mixed $value An expression, a triple list or any nested array.
-	 *
-	 * @return list<string>
-	 */
-	private static function variables(mixed $value): array {
-		if (is_array($value) === false) {
-			return [];
-		}
-
-		if (($value['type'] ?? '') === 'var') {
-			return [$value['value']];
-		}
-
-		$names = [];
-		foreach ($value as $child) {
-			$names = array_merge($names, self::variables(value: $child));
-		}
-
-		return array_values(array_unique($names));
-	}//end variables()
-
-	/**
 	 * Refuse a custom function, and REGEX where the database has none.
 	 *
 	 * @param mixed $value An expression or a list of them.
@@ -444,8 +226,8 @@ final class Normaliser {
 			return $call['iri'];
 		}
 
-		if ($this->regexSupported === false && ($call['op'] ?? '') === 'call' && $call['name'] === 'REGEX') {
-			return 'REGEX';
+		if (($call['op'] ?? '') === 'call' && in_array($call['name'], $this->unsupportedCalls, true) === true) {
+			return $call['name'];
 		}
 
 		return null;

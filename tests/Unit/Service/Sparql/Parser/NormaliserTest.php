@@ -94,7 +94,7 @@ final class NormaliserTest extends TestCase {
 
 		$this->assertArrayHasKey(key: 'patternCount', array: (new Normaliser())->normalise(parsed: $regex));
 		$this->expectException(exception: UnsupportedFeatureException::class);
-		(new Normaliser(regexSupported: false))->normalise(parsed: $regex);
+		(new Normaliser(unsupportedCalls: ['REGEX']))->normalise(parsed: $regex);
 	}//end testRegexAndCustomFunctions()
 
 	/**
