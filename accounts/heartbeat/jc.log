@@ -434,3 +434,5 @@ pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present
 2026-12-26T16:06:20Z jc-7 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
 2026-12-26T16:14:06Z jc-8 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
 2026-12-26T16:25:02Z jc-1 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
+2026-12-26T16:25:04Z jc-7 end ConductionNL/portaliq#5245 shillinq#4397 adds the invoice description column (Refs); reviewed shillinq#4203 APPROVE; hydra#866 set needs-ruben
+- 2026-12-26T16:25:04Z jc-7 run-end 43m reason:other: time used, story continues stories:ConductionNL/hydra#866,ConductionNL/portaliq#5245,ConductionNL/shillinq#4203
