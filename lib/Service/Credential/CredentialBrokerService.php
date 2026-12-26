@@ -817,25 +817,42 @@ class CredentialBrokerService implements CredentialBrokerInterface, CredentialBr
 			return [CredentialFieldReader::FIELD_KEY => ['value' => $secret, 'secret' => true]];
 		}
 
-		// The same routing as injectableSecret(), without reading the single value twice.
-		$provider = $this->resolveProvider(data: $data, credentialId: $request->credentialId);
+		return $this->storedFields(data: $data, credentialId: $request->credentialId);
+	}//end resolveInjectableFields()
+
+	/**
+	 * The fields of a credential whose store reads several named values, or null for a proxy credential.
+	 *
+	 * Called by {@see resolveInjectableFields()} once answersOneField() answered false. The same
+	 * routing as injectableSecret(), without reading the single value twice.
+	 *
+	 * @param array<string, mixed> $data         The admitted credential, serialised.
+	 * @param string               $credentialId The credential id, for the refusals.
+	 *
+	 * @return array<string, array{value: string, secret: bool}>|null The fields by name, or null for a proxy credential.
+	 *
+	 * @throws CredentialAccessDeniedException For an outside-vault connection, or an inject-only credential with nothing stored.
+	 *
+	 * @spec openspec/specs/credential-broker/spec.md#requirement-a-multi-field-credential-is-read-field-by-field
+	 */
+	private function storedFields(array $data, string $credentialId): ?array {
+		$provider = $this->resolveProvider(data: $data, credentialId: $credentialId);
 		$kind     = $this->kindOf(provider: $provider);
 		if ($kind === self::KIND_OUTSIDE_VAULT) {
-			$this->deny(reason: 'an outside-vault connection is never resolved app-side', credentialId: $request->credentialId);
+			$this->deny(reason: 'an outside-vault connection is never resolved app-side', credentialId: $credentialId);
 		}
 
 		if ($this->secretStaysInside(kind: $kind) === true || $this->isInjectOnly(provider: $provider) === false) {
 			return null;
 		}
 
-		// AnswersOneField() answered false, so the store reads fields.
-		$fields = $this->fieldsOf(credentialId: $request->credentialId, scope: $this->scopeOf(data: $data), data: $data);
+		$fields = $this->fieldsOf(credentialId: $credentialId, scope: $this->scopeOf(data: $data), data: $data);
 		if ($fields === null || $fields === []) {
-			$this->deny(reason: 'no secret stored for inject-only credential', credentialId: $request->credentialId);
+			$this->deny(reason: 'no secret stored for inject-only credential', credentialId: $credentialId);
 		}
 
 		return $fields;
-	}//end resolveInjectableFields()
+	}//end storedFields()
 
 	/**
 	 * Check an inbound HMAC against the secret held under a credential; the secret never leaves this method.
@@ -2436,10 +2453,7 @@ class CredentialBrokerService implements CredentialBrokerInterface, CredentialBr
 		}
 
 		$rawPathPart = $this->rawPathPart(path: $path);
-
-		if (str_contains($rawPathPart, '#') === true || preg_match('/%(3f|23)/i', $rawPathPart) === 1) {
-			$this->deny(reason: 'path contains an encoded query or fragment separator', credentialId: '');
-		}
+		$this->refuseHiddenSeparators(rawPathPart: $rawPathPart);
 
 		// Single-decode, then reject traversal in the decoded form.
 		$matchPath = rawurldecode($rawPathPart);
@@ -2469,6 +2483,25 @@ class CredentialBrokerService implements CredentialBrokerInterface, CredentialBr
 
 		return $matchPath;
 	}//end normalisePath()
+
+	/**
+	 * Refuse a literal `#` or a percent-encoded `?` or `#` in the path part (#4653).
+	 *
+	 * See {@see normalisePath()}: with these refused, the single decode of the sent path part is the matched path.
+	 *
+	 * @param string $rawPathPart The path before its first literal `?`.
+	 *
+	 * @return void
+	 *
+	 * @throws CredentialAccessDeniedException When the path part carries such a separator.
+	 *
+	 * @spec openspec/specs/credential-broker/spec.md
+	 */
+	private function refuseHiddenSeparators(string $rawPathPart): void {
+		if (str_contains($rawPathPart, '#') === true || preg_match('/%(3f|23)/i', $rawPathPart) === 1) {
+			$this->deny(reason: 'path contains an encoded query or fragment separator', credentialId: '');
+		}
+	}//end refuseHiddenSeparators()
 
 	/**
 	 * The part of a caller path before its first literal `?`, as the outbound URL is split.
