@@ -33,6 +33,9 @@ use InvalidArgumentException;
 
 /**
  * Runs one template section with the caller's rights and shapes its groups.
+ *
+ * @SuppressWarnings(PHPMD.CouplingBetweenObjects) The section types each bring their own collaborator
+ *   (dates, current-value match); splitting the class would only move the dispatch.
  */
 class ReportSectionQuery {
 	/**

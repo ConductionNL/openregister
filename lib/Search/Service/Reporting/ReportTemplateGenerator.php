@@ -155,10 +155,6 @@ class ReportTemplateGenerator {
 			throw new InvalidArgumentException(sprintf('Grouped section %s MUST name `groupBy`', (string)$index));
 		}
 
-		if (isset($section['currentValue']) === true) {
-			ReportCurrentValueFilter::parse(declaration: $section['currentValue']);
-		}
-
 		if ($type === 'metric') {
 			// Parsed before anything is read, so a typo is a 400 rather than half a report.
 			new ReportMetricExpression(expression: (string)($section['expression'] ?? ''));

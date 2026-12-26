@@ -53,16 +53,49 @@ class ReportCurrentValueFilter {
 	 *
 	 * @param mixed $declaration The section's `currentValue`.
 	 *
-	 * @return array{schema: string, register: string|null, match: array<string, string>, compare: array{field: string, relatedField: string, operator: string}}
+	 * @return array<string, mixed> The schema, register, match and compare parts.
 	 *
 	 * @throws InvalidArgumentException When a part is missing or the comparison is unknown.
 	 */
 	public static function parse(mixed $declaration): array {
-		$declaration = is_array($declaration) === true ? $declaration : [];
+		if (is_array($declaration) === false) {
+			$declaration = [];
+		}
+
 		$match = ($declaration['match'] ?? null);
-		$compare = ($declaration['compare'] ?? null);
-		if (is_string($declaration['schema'] ?? null) === false || is_array($match) === false || $match === [] || is_array($compare) === false) {
+		if (is_string($declaration['schema'] ?? null) === false || is_array($match) === false || $match === []) {
 			throw new InvalidArgumentException('`currentValue` MUST name `schema`, `match` and `compare`');
+		}
+
+		$register = null;
+		if (is_string($declaration['register'] ?? null) === true) {
+			$register = $declaration['register'];
+		}
+
+		return [
+			'schema' => $declaration['schema'],
+			'register' => $register,
+			'match' => array_map(static fn (mixed $related): string => (string)$related, $match),
+			'compare' => self::parseCompare(compare: ($declaration['compare'] ?? null)),
+		];
+	}//end parse()
+
+	/**
+	 * Refuse a malformed `compare` part.
+	 *
+	 * @param mixed $compare The `compare` part.
+	 *
+	 * @return array{field: string, relatedField: string, operator: string}
+	 *
+	 * @throws InvalidArgumentException When a field is missing or the comparison is unknown.
+	 */
+	private static function parseCompare(mixed $compare): array {
+		if (is_array($compare) === false) {
+			$compare = [];
+		}
+
+		if (is_string($compare['field'] ?? null) === false || is_string($compare['relatedField'] ?? null) === false) {
+			throw new InvalidArgumentException('`currentValue` MUST name `compare` with `field` and `relatedField`');
 		}
 
 		$operator = (string)($compare['operator'] ?? '>=');
@@ -70,17 +103,8 @@ class ReportCurrentValueFilter {
 			throw new InvalidArgumentException('`currentValue` compares with one of: '.implode(', ', self::OPERATORS));
 		}
 
-		if (is_string($compare['field'] ?? null) === false || is_string($compare['relatedField'] ?? null) === false) {
-			throw new InvalidArgumentException('`currentValue.compare` MUST name `field` and `relatedField`');
-		}
-
-		return [
-			'schema' => $declaration['schema'],
-			'register' => (is_string($declaration['register'] ?? null) === true) ? $declaration['register'] : null,
-			'match' => array_map(static fn (mixed $related): string => (string)$related, $match),
-			'compare' => ['field' => $compare['field'], 'relatedField' => $compare['relatedField'], 'operator' => $operator],
-		];
-	}//end parse()
+		return ['field' => $compare['field'], 'relatedField' => $compare['relatedField'], 'operator' => $operator];
+	}//end parseCompare()
 
 	/**
 	 * The section's rows that meet their related object's current value.
@@ -102,10 +126,12 @@ class ReportCurrentValueFilter {
 		[$register, $schema] = $this->reader->pair(registerRef: $source->register, schemaRef: $source->schema);
 		$fields = array_merge(array_keys($rule['match']), [$compare['field']]);
 
+		$keys = array_keys($rule['match']);
 		$kept = [];
 		foreach ($this->reader->rows(register: $register, schema: $schema, filter: $filter, fields: $fields) as $row) {
-			$current = ($related[self::key(row: $row, fields: array_keys($rule['match']))] ?? null);
-			if ($current !== null && self::meets(value: ReportRowFields::valueOf(row: $row, field: $compare['field']), current: $current, operator: $compare['operator']) === true) {
+			$current = ($related[self::key(row: $row, fields: $keys)] ?? null);
+			$value = ReportRowFields::valueOf(row: $row, field: $compare['field']);
+			if ($current !== null && self::meets(value: $value, current: $current, operator: $compare['operator']) === true) {
 				$kept[] = $row;
 			}
 		}
@@ -116,8 +142,8 @@ class ReportCurrentValueFilter {
 	/**
 	 * The related objects' compared value by match key, read once.
 	 *
-	 * @param ReportSectionSource                                                                                                                  $source The section's source.
-	 * @param array{schema: string, register: string|null, match: array<string, string>, compare: array{field: string, relatedField: string, operator: string}} $rule   The parsed rule.
+	 * @param ReportSectionSource  $source The section's source.
+	 * @param array<string, mixed> $rule   The parsed rule.
 	 *
 	 * @return array<string, mixed> The compared value per key.
 	 */
@@ -168,9 +194,17 @@ class ReportCurrentValueFilter {
 		}
 
 		if (is_numeric($value) === true && is_numeric($current) === true) {
-			return ($operator === '=') ? ((float)$value === (float)$current) : ((float)$value >= (float)$current);
+			$value = (float)$value;
+			$current = (float)$current;
+		} else {
+			$value = (string)$value;
+			$current = (string)$current;
 		}
 
-		return ($operator === '=') ? ((string)$value === (string)$current) : ((string)$value >= (string)$current);
+		if ($operator === '=') {
+			return $value === $current;
+		}
+
+		return $value >= $current;
 	}//end meets()
 }//end class
