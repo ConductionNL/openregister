@@ -280,6 +280,8 @@ class FederationShareService implements FederationShareServiceInterface {
 	 *
 	 * @throws InvalidArgumentException When the parts or the field list are invalid.
 	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) ShareFields is a stateless helper over its arguments; there is nothing to inject.
+	 *
 	 * @spec openspec/specs/federation/spec.md#requirement-a-federated-share-declares-what-crosses-req-pcf-002
 	 * @spec openspec/changes/federated-share-field-projection/specs/federation-scope-enforcement/spec.md#requirement-a-share-may-name-the-fields-it-serves-req-fse-006
 	 */
