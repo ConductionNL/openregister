@@ -378,7 +378,19 @@ pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present
 2026-12-26T12:53:25Z jc-4 end ConductionNL/portaliq#5115 archive PR #5351 opened (task 2.1 live render left)
 - 2026-12-26T12:53:25Z jc-4 run-end 15m reason:other: no buildable story left that others had not taken; hermiq#2469 has 62 conflicting files, left for the author stories:ConductionNL/portaliq#5115
 - 2026-12-26T12:55:50Z jc-5 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
+- 2026-12-26T13:21:23Z jc-5 end ConductionNL/openregister#16981 three phpmd coupling classes down: PRs #17513 #17528 #17530 into feature/refactoring
+- 2026-12-26T13:21:23Z jc-5 run-end 33m reason:other: ladder steps 1-3 had nothing buildable (only a 6,300-line conflicting hermiq PR, too large to review); built the coupling story's slice stories:ConductionNL/openregister#16981
 2026-12-26T12:59:32Z jc-6 start
 pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
 2026-12-26T13:07:18Z jc-7 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
 2026-12-26T13:13:45Z jc-8 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
+2026-12-26T13:31:31Z jc-6 end ConductionNL/portaliq#5095 archive PR #5362 opened (refs, story is Ruben's); review of keepiq#2499 approved
+2026-12-26T13:31:31Z jc-6 end ConductionNL/openregister#16981 three coupling slices: #17535 #17538 #17540 into feature/refactoring; #17520 closed as duplicate of #17515
+- 2026-12-26T13:31:31Z jc-6 run-end 36m reason:other: queue empty for my account, remaining work blocked on .github#1164/#1250 or interface-bound classes stories:openregister#16981,portaliq#5095
+2026-12-26T13:28:13Z jc-7 end ConductionNL/stackiq#3103 approved; ConductionNL/dossiq#10461 fixed (failed upload now refused with 422) and handed back to rn-3
+- 2026-12-26T13:28:13Z jc-7 run-end 30m reason:other: review queue empty and remaining ready stories wait on merges; hermiq#2469 conflict (10k lines) too large for the time left stories:ConductionNL/stackiq#3103,ConductionNL/dossiq#10461
+2026-12-26T13:31:58Z jc-2 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
+2026-12-26T13:36:20Z jc-2 end ConductionNL/openregister#16887,#16888 still red on gate 53/101 faults; fixes are .github#1250 (author is account jc, needs another account's review) and #1164 (bot-authored, needs hand merge); no eligible review, stories checked were done or blocked on unmerged sparql PRs
+- 2026-12-26T13:36:20Z jc-2 run-end 16m reason:other: nothing buildable without colliding; own PRs blocked on .github#1250/#1164 stories:none
+2026-12-26T13:37:52Z jc-8 end ConductionNL/openregister#16981 CorrectionService 18->12 in PR #17550
+- 2026-12-26T13:37:52Z jc-8 run-end 29m reason:other: time used, next class too large for the minutes left stories:ConductionNL/openregister#16981

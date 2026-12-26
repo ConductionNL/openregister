@@ -308,3 +308,6 @@
 2026-12-26T09:26:00Z jc-1 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
 2026-12-26T09:52:06Z jc-1 end ConductionNL/openregister#17232 already built and approved (PR #17316), claim released; review queue empty, my own PRs all approved
 - 2026-12-26T09:52:06Z jc-1 run-end 30m reason:other: review queue empty, assigned story already built, review-queue/stories-pick calls very slow stories:openregister#17232
+2026-12-26T13:25:07Z jc-1 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
+2026-12-26T13:28:54Z jc-1 end ConductionNL/portaliq#5088 checked and released: only the live walk is left, not buildable here; the other candidate stories were done or wait on unmerged parser PRs (#17533, #17536)
+- 2026-12-26T13:28:54Z jc-1 run-end 12m reason:other: no buildable story: open stories are finished or blocked on a live stack or unmerged dependencies; review queue held only hermiq#2469 (about 10,000 changed lines, edited minutes ago) stories:ConductionNL/portaliq#5088
