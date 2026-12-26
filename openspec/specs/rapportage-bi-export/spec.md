@@ -621,6 +621,69 @@ multi-tenancy filtering on every dashboard load. The endpoint is
 - **AND** the loader MUST NOT bypass those filters (preventing cross-tenant render exfiltration by guessing identifiers)
 - @e2e exclude {a load rule with no screen of its own; asserted by phpunit:Search\Controller\ReportsControllerTest::testTheDashboardIsLoadedWithRbacAndMultitenancyOn (render and preview both call MagicMapper::find with _rbac and _multitenancy true; mutation: _multitenancy false turns it red), plus testRenderLoadsNumericIdAsIntAndLowercasesTheFormat / testRenderLoadsAUuidAsAString for the id and uuid forms}
 
+### Requirement: A report section may count distinct values
+
+A `total` or `grouped` report section, and a calculated metric through `COUNT_DISTINCT(field)`, MAY use the metric `count_distinct` on a field. It MUST count the different non-null values of that field among the rows the caller may read, in total or per group. The metric MUST name a field. A cross-register report MUST refuse it, because adding per-register figures would count a value that is in two registers twice. Existing templates MUST give the same figures as before.
+
+#### Scenario: A grouped section counts distinct values
+@e2e exclude {report engine behaviour with no screen of its own; asserted by phpunit:Search\Service\Reporting\ReportSectionQueryDirectTest::testAGroupedSectionMayCountDistinctValuesPerGroup}
+- GIVEN completions with `userId` and `lessonSlug`, where one person completed the same lesson twice
+- WHEN a `grouped` section by `userId` uses the metric `count_distinct` on the field `lessonSlug`
+- THEN that person's figure counts the lesson once
+
+#### Scenario: A total section counts distinct values
+@e2e exclude {report engine behaviour with no screen of its own; asserted by phpunit:Search\Service\Reporting\ReportSectionQueryDirectTest::testATotalMayCountDistinctValuesAndNeedsAField and Search\Service\Reporting\ReportMetricExpressionTest::testCountDistinctAsksTheAggregatorForADistinctCountOfItsField}
+- GIVEN the same completions
+- WHEN a `total` section uses the metric `count_distinct` on `userId`
+- THEN the figure is the number of different people
+
+#### Scenario: The metric names a field
+@e2e exclude {report engine behaviour with no screen of its own; asserted by phpunit:Search\Service\Reporting\ReportSectionQueryDirectTest::testATotalMayCountDistinctValuesAndNeedsAField and Search\Service\Aggregation\AggregationQueryRulesTest}
+- GIVEN a section or an aggregation with the metric `count_distinct` and no field
+- WHEN it is asked for
+- THEN it is refused with the message that the metric MUST specify a field
+
+#### Scenario: A cross-register report refuses a distinct count
+@e2e exclude {report engine behaviour with no screen of its own; asserted by phpunit:Search\Service\Aggregation\CrossRegisterReportTest::testADistinctCountCannotBeCombinedAcrossRegisters}
+- GIVEN a cross-register report asked for `count_distinct`
+- WHEN it runs
+- THEN it is refused before any register is read
+
+#### Scenario: Existing templates are unchanged
+@e2e exclude {report engine behaviour with no screen of its own; asserted by phpunit:Search\Service\Reporting\ReportTemplateGeneratorTest (the existing templates' figures) and Search\Service\Reporting\ReportSectionQueryDirectTest}
+- GIVEN the shipped report templates
+- WHEN they render before and after the change
+- THEN every figure is the same, and the user's read rights still limit what is counted
+
+### Requirement: A report section may be limited to the members of another section
+
+A `grouped` report section MAY name `within`, the `key` of another `grouped` section of the same template. Its groups MUST then be limited to the group keys of that section, and its data MUST carry `withinCount`, the number of those keys. A `metric` section MAY read the size of a named section's set with `WITHIN(key)` and the number of groups a section kept with `GROUPS(key)`. The template generator MUST compute a named section before the sections that name it, and MUST refuse a `within` that names no grouped section, and a cycle, before any data is read. Templates without these options MUST render as before.
+
+#### Scenario: A section is limited to the members of another section
+@e2e exclude {report engine behaviour with no screen of its own; asserted by phpunit:Search\Service\Reporting\ReportSectionWithinTest::testOnlyTheMembersOfTheNamedSectionAppearWithTheSizeOfTheSet and Search\Service\Reporting\ReportTemplateGeneratorTest::testASectionLimitedToAnotherSectionAndAShareOfItsSet}
+- GIVEN a section `recentUsers` grouped by `userId` over agent sessions updated in the last 90 days, and a section grouped by `userId` over completions
+- WHEN the completions section declares `within: recentUsers`
+- THEN only people in `recentUsers` appear in it, and its `withinCount` is the number of people in `recentUsers`
+
+#### Scenario: A threshold level reads the ratio to that set
+@e2e exclude {report engine behaviour with no screen of its own; asserted by phpunit:Search\Service\Reporting\ReportTemplateGeneratorTest::testASectionLimitedToAnotherSectionAndAShareOfItsSet and Search\Service\Reporting\ReportMetricExpressionTest}
+- GIVEN the limited section `complete` and the section `recentUsers`
+- WHEN a metric section computes `GROUPS(complete) / WITHIN(recentUsers) * 100` with thresholds
+- THEN its level (all, some, none) follows that share
+- AND when `recentUsers` is empty the metric has no value and reads as none, not as an error
+
+#### Scenario: A within that cannot be met is refused before reading
+@e2e exclude {report engine behaviour with no screen of its own; asserted by phpunit:Search\Service\Reporting\ReportSectionWithinTest::testAWithinThatCannotBeMetIsRefused}
+- GIVEN a template whose section names `within` a key no grouped section has, or two sections that name each other
+- WHEN the report is asked for
+- THEN it is refused with a message naming the section, and nothing is read
+
+#### Scenario: Existing templates are unchanged
+@e2e exclude {report engine behaviour with no screen of its own; asserted by phpunit:Search\Service\Reporting\ReportSectionWithinTest::testANamedSectionIsComputedFirstAndTheRestKeepTheirOrder and the existing Search\Service\Reporting\ReportTemplateGeneratorTest cases}
+- GIVEN the shipped report templates
+- WHEN they render before and after the change
+- THEN every figure is the same, and the user's read rights still limit what is counted
+
 ## Implementation
 - **Aggregation API**: `AggregationRunner::run` ([`lib/Service/Aggregation/AggregationRunner.php`](../../../lib/Service/Aggregation/AggregationRunner.php)) supports `count / sum / avg / min / max / count_distinct + groupBy`, declared via the `x-openregister-aggregations` schema annotation. HTTP entry point: `GET /api/objects/aggregations/{register}/{schema}/{name}`. Per-aggregation TTL caching via [`AggregationCache`](../../../lib/Service/Aggregation/AggregationCache.php); eviction on object writes via `AggregationCacheInvalidationListener`.
 - **Cross-register reporting**: GraphQL API ([`lib/Service/GraphQL/`](../../../lib/Service/GraphQL/)) auto-generates a schema spanning every register, supports cross-register queries with filter operators (`gte`, `lte`, `eq`, `in`), pagination, RBAC, and multi-tenancy.
