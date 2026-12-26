@@ -302,3 +302,5 @@ pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=prese
 - pat-check rc as=Rubenclaude-conduction verdict=NO-GRAPHQL write=WRITE expires=2026-12-26
 2026-12-26T12:45:21Z rc-3 end ConductionNL/versioniq#1248 accepted; ConductionNL/integriq#5220 approved; humaniq#1791 fix (phpmd unused param) blocked by the session safety check
 - 2026-12-26T12:45:21Z rc-3 run-end 9m reason:other: auto mode refused the commit/push/PR for humaniq#1791 stories:ConductionNL/versioniq#1248,ConductionNL/integriq#5220
+2026-12-26T12:49:41Z rc-4 start
+pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
