@@ -440,3 +440,4 @@
 - 2026-12-26T14:19:15Z cx-4 run-end 34m reason:other: review queue empty, the account's red PRs wait on other PRs, too little time left for another story stories:ConductionNL/openregister#16994
 2026-12-26T14:18:46Z cx-6 end ConductionNL/openregister#17061 refined into ten stories (#17574-#17583); #17574 built as #17584, #17575 built as #17590 (both ready for review into feature/refactoring), #17576 half done in draft #17592
 - 2026-12-26T14:18:46Z cx-6 run-end 26m reason:other: two stories built, third continued in draft; review queue empty stories:ConductionNL/openregister#17061,ConductionNL/openregister#17574,ConductionNL/openregister#17575,ConductionNL/openregister#17576
+2026-12-26T14:26:09Z cx-1 start pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
