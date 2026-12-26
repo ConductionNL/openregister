@@ -146,3 +146,8 @@ pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=prese
 2026-12-26T20:37:19Z rn-1 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
 2026-12-26T20:45:03Z rn-1 end ConductionNL/pipelinq#5800 PR #5811 outage report is a P1 (listener + tests); #17699 answered
 - 2026-12-26T20:45:03Z rn-1 run-end 33m reason:other: no more time budget used well; one story built, shillinq#4415 claim lost stories:ConductionNL/pipelinq#5800
+2026-12-26T20:47:49Z rn-3 start
+pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
+2026-12-26T21:19:31Z rn-3 end ConductionNL/openregister#16957 PRs #17769, #17770, #17772 bring FileConfiguration, ActionsTab, SearchSideBar, SearchIndex and EditWebhook units under the bounds; commented on #17699
+2026-12-26T21:19:31Z rn-3 end ConductionNL/openregister#16963 PR #17780 four more units under McCabe 5
+- 2026-12-26T21:19:31Z rn-3 run-end 33m reason:other: review queue read timed out and a full phpmd run took over 4 minutes, so the run ended near its budget after 4 PRs; stories:ConductionNL/openregister#16957,ConductionNL/openregister#16963
