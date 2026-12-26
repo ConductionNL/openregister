@@ -10,3 +10,4 @@ pat-check bb-1 as=bobdebouwer-conduction expected=none pat=present source=PAT ty
 - 2026-12-26T05:51:55Z bb-1 run-end 28m reason:other: one conflict fixed and handed back; remaining ready stories need a full stack or are already done and wait on review stories:ConductionNL/learniq#3648
 2026-12-26T13:43:49Z bb-1 start
 pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
+- 2026-12-26T13:46:07Z bb-1 run-end 8m reason:other: auto mode blocked a git fetch/merge in a clone of shillinq for #4358; no work built stories:ConductionNL/shillinq#4358
