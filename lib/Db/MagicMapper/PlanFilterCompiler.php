@@ -115,7 +115,7 @@ final class PlanFilterCompiler {
 			return new ScanPredicate(sql: $column.' IS NULL');
 		}
 
-		if (is_array($value) === true && array_is_list($value) === true && $value !== []) {
+		if (self::isList(value: $value) === true) {
 			return new ScanPredicate(sql: $column.' IN ('.implode(', ', array_fill(0, count($value), '?')).')', bindings: self::bound(values: $value));
 		}
 
@@ -125,6 +125,17 @@ final class PlanFilterCompiler {
 
 		return new ScanPredicate(sql: $column.' = ?', bindings: self::bound(values: [$value]));
 	}//end predicate()
+
+	/**
+	 * Whether a condition value is a non-empty list.
+	 *
+	 * @param mixed $value The condition value.
+	 *
+	 * @return bool True for a non-empty list.
+	 */
+	private static function isList(mixed $value): bool {
+		return is_array($value) === true && $value !== [] && array_is_list($value) === true;
+	}//end isList()
 
 	/**
 	 * The comparisons of an operator object, joined by AND.

@@ -139,8 +139,8 @@ final class PlanComposer {
 	 * @throws InvalidPlan When a sort column is not projected under Distinct.
 	 */
 	private static function assertSortable(array $layers): void {
-		$project = $layers[Project::class];
-		if ($layers[Distinct::class] === null || $layers[Sort::class] === null || $project === null || $project->columns === []) {
+		$project = self::sortedDistinctProjection(layers: $layers);
+		if ($project === null) {
 			return;
 		}
 
@@ -151,6 +151,22 @@ final class PlanComposer {
 			}
 		}
 	}//end assertSortable()
+
+	/**
+	 * The projection of a plan that is both distinct and sorted and selects columns, else null.
+	 *
+	 * @param array<string, PlanNode|null> $layers The plan's layers.
+	 *
+	 * @return Project|null The projection.
+	 */
+	private static function sortedDistinctProjection(array $layers): ?Project {
+		$project = $layers[Project::class];
+		if ($layers[Distinct::class] === null || $layers[Sort::class] === null || $project?->columns === []) {
+			return null;
+		}
+
+		return $project;
+	}//end sortedDistinctProjection()
 
 	/**
 	 * The DISTINCT keyword when the plan asks for distinct rows.
@@ -198,7 +214,7 @@ final class PlanComposer {
 			return ($this->compileScan)($node);
 		}
 
-		if ($node instanceof Join || $node instanceof LeftJoin) {
+		if (self::isJoin(node: $node) === true) {
 			return $this->joined(join: $node);
 		}
 
@@ -208,6 +224,19 @@ final class PlanComposer {
 
 		throw new InvalidPlan(message: 'The plan composer does not compose a '.(new \ReflectionClass($node))->getShortName().' node yet');
 	}//end source()
+
+	/**
+	 * Whether a node is an inner or a left join.
+	 *
+	 * @param PlanNode $node The node.
+	 *
+	 * @return bool True for Join and LeftJoin.
+	 *
+	 * @psalm-assert-if-true Join|LeftJoin $node
+	 */
+	private static function isJoin(PlanNode $node): bool {
+		return $node instanceof Join || $node instanceof LeftJoin;
+	}//end isJoin()
 
 	/**
 	 * Two sources joined on their pairs of equal columns; each side keeps its own scan rules.
@@ -243,22 +272,47 @@ final class PlanComposer {
 	 * @throws InvalidPlan When the left side is not a single scan, or a column is not composable.
 	 */
 	private function minus(Minus $minus): ?CompiledScan {
+		$left  = $this->source(node: self::leftScan(minus: $minus));
+		$right = $this->source(node: $minus->right);
+		if ($left === null || $right === null || $minus->pairs === []) {
+			return self::unlessUncompiled(left: $left, right: $right);
+		}
+
+		return $this->withoutMatches(minus: $minus, sides: [$left, $right, self::leftScan(minus: $minus)->alias]);
+	}//end minus()
+
+	/**
+	 * The left side of a Minus, which must be a single scan for now.
+	 *
+	 * @param Minus $minus The minus.
+	 *
+	 * @return Scan The left scan.
+	 *
+	 * @throws InvalidPlan When the left side is not a single scan.
+	 */
+	private static function leftScan(Minus $minus): Scan {
 		if ($minus->left instanceof Scan === false) {
 			throw new InvalidPlan(message: 'The plan composer composes a Minus over a single scan only, for now');
 		}
 
-		$left  = $this->source(node: $minus->left);
-		$right = $this->source(node: $minus->right);
-		if ($left === null || $right === null) {
+		return $minus->left;
+	}//end leftScan()
+
+	/**
+	 * The left side as it is, or null when either side could not be compiled.
+	 *
+	 * @param CompiledScan|null $left  The compiled left side.
+	 * @param CompiledScan|null $right The compiled right side.
+	 *
+	 * @return CompiledScan|null The left side, or null.
+	 */
+	private static function unlessUncompiled(?CompiledScan $left, ?CompiledScan $right): ?CompiledScan {
+		if ($right === null) {
 			return null;
 		}
 
-		if ($minus->pairs === []) {
-			return $left;
-		}
-
-		return $this->withoutMatches(minus: $minus, sides: [$left, $right, $minus->left->alias]);
-	}//end minus()
+		return $left;
+	}//end unlessUncompiled()
 
 	/**
 	 * The left rows that have no match on the right, as a derived table under the left scan's alias.
@@ -373,7 +427,7 @@ final class PlanComposer {
 	 * @return string The clause with its leading space.
 	 */
 	private static function limit(?Slice $slice): string {
-		if ($slice === null || ($slice->limit === null && $slice->offset === 0)) {
+		if (self::slicesNothing(slice: $slice) === true) {
 			return '';
 		}
 
@@ -385,4 +439,17 @@ final class PlanComposer {
 
 		return $sql;
 	}//end limit()
+
+	/**
+	 * Whether a slice is absent or neither limits nor skips any row.
+	 *
+	 * @param Slice|null $slice The slice.
+	 *
+	 * @return bool True when there is nothing to add.
+	 *
+	 * @psalm-assert-if-false Slice $slice
+	 */
+	private static function slicesNothing(?Slice $slice): bool {
+		return $slice === null || ($slice->limit === null && $slice->offset === 0);
+	}//end slicesNothing()
 }//end class
