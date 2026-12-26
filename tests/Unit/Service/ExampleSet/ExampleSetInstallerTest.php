@@ -662,6 +662,39 @@ class ExampleSetInstallerTest extends ExampleSetTestCase {
 	}
 
 	/**
+	 * An optional change that names an object of its own fragment is left out too when its lookup finds nothing.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/example-sets/spec.md#requirement-a-set-may-change-an-object-it-did-not-create-and-undo-exactly-that-req-exs-011
+	 */
+	public function testAnOptionalChangeOnItsOwnFragmentsObjectWhoseLookupFindsNothingIsLeftOut(): void {
+		$this->app(app: 'invoices', fragment: [
+			'objects' => [['key' => 'customer-1', 'register' => 'cases', 'schema' => 'case', 'data' => ['title' => 'Noorderwaard']]],
+			'changes' => [[
+				'key'      => 'link-client',
+				'optional' => true,
+				'register' => 'cases',
+				'schema'   => 'case',
+				'object'   => 'customer-1',
+				'lookups'  => ['client' => ['register' => 'crm', 'schema' => 'client', 'where' => ['customerNumber' => 'K-1']]],
+				'set'      => ['externalReference' => '{{lookup:client}}'],
+			]],
+		]);
+		$plan = $this->catalogue->gather(set: 'demo');
+
+		$check = $this->installer->check(input: new ExampleSetInstallInput(plan: $plan, today: $this->today()));
+		$this->assertSame([], $check['refusals']);
+		$this->assertCount(1, $check['skipped']);
+
+		$report = $this->installer->install(input: new ExampleSetInstallInput(plan: $plan, today: $this->today()));
+		$this->assertTrue($report['ok'], (string) json_encode($report));
+		$rows = $this->store->rowsMatching(table: new RegisterSchemaRef(register: 'cases', schema: 'case'), where: ['title' => 'Noorderwaard']);
+		$this->assertCount(1, $rows, 'the customer itself is written');
+		$this->assertArrayNotHasKey('externalReference', $rows[0]);
+	}
+
+	/**
 	 * A change whose lookup finds nothing still refuses the set when it is not optional.
 	 *
 	 * @return void
