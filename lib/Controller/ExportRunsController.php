@@ -185,10 +185,7 @@ class ExportRunsController extends Controller {
 		$offset = (int)($this->request->getParam(key: 'offset') ?? 0);
 
 		$results = $this->runs->listVisible(
-			viewer: new ExportRunViewer(
-				actor: $user->getUID(),
-				seesEveryRun: $this->rights->seesEveryExportRun(userId: $user->getUID())
-			),
+			viewer: $this->viewerOf(user: $user),
 			query: new ListQuery(
 				limit: max(1, min($limit, 200)),
 				offset: max(0, $offset),
@@ -198,6 +195,20 @@ class ExportRunsController extends Controller {
 
 		return $this->pageResponse(results: $results, filters: $filters);
 	}//end runPage()
+
+	/**
+	 * The caller as a viewer of export runs.
+	 *
+	 * @param IUser $user The caller
+	 *
+	 * @return ExportRunViewer The viewer, with whether they see every run
+	 */
+	private function viewerOf(IUser $user): ExportRunViewer {
+		return new ExportRunViewer(
+			actor: $user->getUID(),
+			seesEveryRun: $this->rights->seesEveryExportRun(userId: $user->getUID())
+		);
+	}//end viewerOf()
 
 	/**
 	 * The period bounds of the filters as dates.
