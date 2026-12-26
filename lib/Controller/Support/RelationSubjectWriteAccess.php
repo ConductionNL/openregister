@@ -246,7 +246,10 @@ class RelationSubjectWriteAccess {
 			return false;
 		}
 
-		return $this->mayUpdate(object: $object, check: new UpdateRightsCheck(userId: $userId, schemaId: $relation->getSchemaId(), subjectId: $relation->getObjectId()));
+		return $this->mayUpdate(
+			object: $object,
+			check: new UpdateRightsCheck(userId: $userId, schemaId: $relation->getSchemaId(), subjectId: $relation->getObjectId())
+		);
 	}//end canUpdateObject()
 
 	/**

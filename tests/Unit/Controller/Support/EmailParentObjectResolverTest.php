@@ -47,12 +47,32 @@ use RuntimeException;
  */
 final class EmailParentObjectResolverTest extends TestCase {
 
+	/**
+	 * Finds the parent object.
+	 *
+	 * @var MagicMapper
+	 */
 	private MagicMapper $magic;
 
+	/**
+	 * Finds the register a link names.
+	 *
+	 * @var RegisterMapper
+	 */
 	private RegisterMapper $registers;
 
+	/**
+	 * Reads the email link parent.
+	 *
+	 * @var EmailLinkParentInterface
+	 */
 	private EmailLinkParentInterface $parents;
 
+	/**
+	 * Receives the denial log lines.
+	 *
+	 * @var LoggerInterface
+	 */
 	private LoggerInterface $logger;
 
 	protected function setUp(): void {
