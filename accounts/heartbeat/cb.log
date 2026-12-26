@@ -2504,3 +2504,6 @@ pat-check cb-6 as=clydebarcode-conduction expected=none pat=present source=defau
 pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
 - 2026-12-25T23:43:26Z cb-2 budget-stop n/a/99
 - 2026-12-25T23:43:26Z cb-2 run-end 0m reason:other: budget-stop week 99% stories:none
+2026-12-25T23:57:15Z cb-4 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
+2026-12-26T00:00:36Z cb-4 end openregister#16521,#16570,#17073,#17018,#17081,#17074,#16630 accepted reviewer fix on 16521; merged main into 16570 (dropped superseded helper classes); updated 5 red PR branches so CI reruns
+- 2026-12-26T00:00:36Z cb-4 run-end 6m reason:other: used own-PR rung only; CI rerun pending on red PRs, no ready work picked (run was started late/short) stories:ConductionNL/openregister#16521,ConductionNL/openregister#16570
