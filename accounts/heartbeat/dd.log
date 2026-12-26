@@ -1149,3 +1149,5 @@ pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present
 pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
 2026-12-26T22:56:12Z dd-7 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
 2026-12-26T23:02:55Z dd-8 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
+2026-12-26T23:04:48Z dd-3 end ConductionNL/openregister#16959 PR #17837 ready for review: fifteen service units under the 15-line bound
+- 2026-12-26T23:04:48Z dd-3 run-end 36m reason:other: budget of the run used, next slice released stories:ConductionNL/openregister#16959,ConductionNL/openregister#16965
