@@ -29,6 +29,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Notifications\Db;
 
+use OCA\OpenRegister\Kernel\Contracts\ListQuery;
 use OCP\AppFramework\Db\Entity;
 use OCP\AppFramework\Db\QBMapper;
 use OCP\DB\QueryBuilder\IQueryBuilder;
@@ -114,37 +115,31 @@ class TimelineEntryMapper extends QBMapper {
 	 * Four entries out of three hundred are the ones a colleague needs, and
 	 * the sort is where that is delivered (D-4).
 	 *
-	 * @param string      $objectUuid The object the entries hang on.
-	 * @param string|null $visibility Keep only entries carrying this flag; null returns every entry.
-	 * @param integer     $limit      Page size.
-	 * @param integer     $offset     Page offset.
-	 * @param boolean     $includeWithdrawn Also the withdrawn entries; the working timeline leaves them out.
+	 * @param string             $objectUuid   The object the entries hang on.
+	 * @param ListQuery          $page         The limit and offset, and two filters: `visibility` keeps only entries
+	 *                                         carrying that flag (absent or null returns every entry), `withdrawn`
+	 *                                         true also returns the withdrawn entries the working timeline leaves out.
 	 * @param array<int, string> $readerGroups The reader's groups: an entry that names groups is kept only for a member; none keeps none of them.
 	 *
 	 * @return array<int, TimelineEntry> The rows.
 	 *
 	 * @spec openspec/specs/object-interactions/spec.md
 	 * @spec openspec/changes/archive/2026-12-05-object-archive-state/specs/object-lifecycle/spec.md#requirement-a-record-closes-to-new-entries-and-an-entry-can-be-withdrawn-or-locked-req-oas-006
-	 *
-	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) The working timeline is the default; the record read is opt-in.
 	 */
 	public function findForObject(
 		string $objectUuid,
-		?string $visibility = null,
-		int $limit = 50,
-		int $offset = 0,
-		bool $includeWithdrawn = false,
+		ListQuery $page = new ListQuery(limit: 50),
 		array $readerGroups = [],
 	): array {
 		$qb = $this->selectWhereEquals(columns: ['object_uuid' => $objectUuid]);
 		$this->whereAudienceAllows(qb: $qb, readerGroups: $readerGroups);
 		$qb->orderBy('pinned', 'DESC')
 			->addOrderBy('created', 'DESC')
-			->setMaxResults($limit)
-			->setFirstResult($offset);
+			->setMaxResults($page->limit)
+			->setFirstResult($page->offset ?? 0);
 
-		$this->whereEqualsWhenGiven(qb: $qb, columns: ['visibility' => $visibility]);
-		if ($includeWithdrawn === false) {
+		$this->whereEqualsWhenGiven(qb: $qb, columns: ['visibility' => ($page->filters['visibility'] ?? null)]);
+		if (($page->filters['withdrawn'] ?? false) !== true) {
 			$this->whereNotWithdrawn(qb: $qb);
 		}
 
