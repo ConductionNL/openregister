@@ -560,3 +560,5 @@ pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PA
 - 2026-12-26T17:48:06Z cx-7 run-end 39m reason:other: time used, slice pushed and claim released stories:ConductionNL/openregister#17612,ConductionNL/openregister#17180,ConductionNL/openregister#17182
 2026-12-26T18:08:09Z cx-4 end ConductionNL/openregister#17542 executor step 1 started: organisation and lifecycle scan predicates shared (da6a86bf on draft #17547)
 - 2026-12-26T18:08:09Z cx-4 run-end 40m reason:other: time used; own PRs need nothing, review queue empty, continued #17542 stories:ConductionNL/openregister#17542
+2026-12-26T18:08:12Z cx-4 end ConductionNL/openregister#17542 executor step 1 started: organisation and lifecycle scan predicates shared (da6a86bf on draft #17547)
+- 2026-12-26T18:08:12Z cx-4 run-end 42m reason:other: time used; own PRs need nothing, review queue empty, continued #17542 stories:ConductionNL/openregister#17542
