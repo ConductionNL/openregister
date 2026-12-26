@@ -356,3 +356,12 @@ pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=prese
 2026-12-26T14:52:21Z rc-8 end checked after run-end: dossiq#10418 red is fixed by dossiq#10465 (approved), openregister#17394 checks still queued; no claimable review or conflict left
 2026-12-26T14:51:01Z rc-4 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
 - 2026-12-26T14:50:37Z rc-2 run-end 17m reason:other: review queue empty; the assigned stories checked (pipelinq#5613, humaniq#1743, portaliq#5105/5111, decidiq#3240, shillinq#4373/4224) are built or blocked on a decision or live run; git fetch on the shallow state clone hung 3 minutes stories:ConductionNL/pipelinq#5613
+2026-12-26T14:55:59Z rc-5 start
+pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
+- 2026-12-26T14:57:43Z rc-4 end ConductionNL/thematiq#3757 coverage slice, 4 vitest specs, PR #3812
+- 2026-12-26T14:57:43Z rc-4 run-end 15m reason:other: context pressure, coverage slice PR opened; review queue empty stories:ConductionNL/thematiq#3757
+2026-12-26T15:02:31Z rc-6 start
+pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
+2026-12-26T15:07:30Z rc-5 end ConductionNL/pipelinq#5650 slice 1 PR #5726 (refund seed test)
+- 2026-12-26T15:07:30Z rc-5 run-end 20m reason:other: context budget, no free buildable story beyond coverage slice stories:ConductionNL/pipelinq#5650
+2026-12-26T15:10:27Z rc-7 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
