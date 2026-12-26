@@ -80,30 +80,42 @@ final class FlowDraftPins {
 	private static function entries(array $pins, array $steps): array {
 		$stored = [];
 		foreach ($pins as $stepId => $items) {
-			$stored[(string)$stepId] = self::entry(stepId: (string)$stepId, items: $items, steps: $steps);
+			self::refuseUnknownStep(stepId: (string)$stepId, steps: $steps);
+			$stored[(string)$stepId] = self::entry(stepId: (string)$stepId, items: $items);
 		}
 
 		return $stored;
 	}//end entries()
 
 	/**
-	 * One pinned step's items, as the engine's item list.
+	 * Refuse a pin for a step the flow does not have.
 	 *
 	 * @param string             $stepId The pinned step.
-	 * @param mixed              $items  Its pinned output as sent.
 	 * @param array<int, string> $steps  The ids of the flow's steps.
 	 *
-	 * @return array<int, array<string, mixed>> The item list.
+	 * @return void
 	 *
-	 * @throws InvalidArgumentException When the step is unknown or the output is not a list or record.
-	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess) FlowItems is a stateless helper over its arguments; there is nothing to inject.
+	 * @throws InvalidArgumentException When the step is unknown.
 	 */
-	private static function entry(string $stepId, mixed $items, array $steps): array {
+	private static function refuseUnknownStep(string $stepId, array $steps): void {
 		if (in_array($stepId, $steps, true) === false) {
 			throw new InvalidArgumentException('The flow has no step "'.$stepId.'" to pin.');
 		}
+	}//end refuseUnknownStep()
 
+	/**
+	 * One pinned step's items, as the engine's item list.
+	 *
+	 * @param string $stepId The pinned step, a known one.
+	 * @param mixed  $items  Its pinned output as sent.
+	 *
+	 * @return array<int, array<string, mixed>> The item list.
+	 *
+	 * @throws InvalidArgumentException When the output is not a list or record.
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) FlowItems is a stateless helper over its arguments; there is nothing to inject.
+	 */
+	private static function entry(string $stepId, mixed $items): array {
 		if (is_array($items) === false) {
 			throw new InvalidArgumentException('The pinned output of step "'.$stepId.'" must be a list of items or a record.');
 		}
