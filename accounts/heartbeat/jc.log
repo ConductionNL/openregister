@@ -307,3 +307,4 @@ pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present
 - 2026-12-26T09:03:53Z jc-6 run-end 15m reason:other: context budget, remaining stories need live renders or archive steps stories:ConductionNL/portaliq#5108,ConductionNL/portaliq#5110,ConductionNL/portaliq#5093
 2026-12-26T09:03:19Z jc-5 end ConductionNL/portaliq#5297,ConductionNL/openregister#17223 reviewed, both approved
 - 2026-12-26T09:03:19Z jc-5 run-end 15m reason:other: review queue empty, remaining ready stories not buildable by me in the time left (sapp repo not reachable; large stories) stories:ConductionNL/portaliq#5297,ConductionNL/openregister#17223
+2026-12-26T09:07:26Z jc-7 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
