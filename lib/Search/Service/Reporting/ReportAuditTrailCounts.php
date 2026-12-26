@@ -118,7 +118,7 @@ class ReportAuditTrailCounts {
 
 		if ($type === 'series') {
 			$gap = strtolower((string)($section['interval'] ?? 'month'));
-			return static fn (array $entry): string => self::bucketOf(created: (string)($entry['created'] ?? ''), gap: $gap);
+			return static fn (array $entry): string => AggregateReportPeriods::label(key: (string)($entry['created'] ?? ''), gap: $gap);
 		}
 
 		$field = (string)($section['groupBy'] ?? '');
@@ -155,7 +155,13 @@ class ReportAuditTrailCounts {
 		}
 
 		if ($type === 'series') {
-			return $period->labelledSeries(groups: $groups, gap: strtolower((string)($section['interval'] ?? 'month')));
+			// Every bucket of the period, labelled, with the entries counted under the same label.
+			$series = $period->labelledSeries(groups: [], gap: strtolower((string)($section['interval'] ?? 'month')));
+			foreach ($series as $index => $bucket) {
+				$series[$index]['value'] = ($counts[(string)$bucket['key']] ?? 0);
+			}
+
+			return $series;
 		}
 
 		// Largest first, then by key, so a report reads the same on every render.
@@ -207,23 +213,4 @@ class ReportAuditTrailCounts {
 
 		return $user->getUID();
 	}//end userId()
-
-	/**
-	 * The start of the series bucket an entry's creation falls in, as the series labels it.
-	 *
-	 * @param string $created The entry's `created`, ISO 8601.
-	 * @param string $gap     The interval.
-	 *
-	 * @return string The bucket start, `Y-m-d\TH:i:s\Z`, or '' when the moment does not parse.
-	 */
-	private static function bucketOf(string $created, string $gap): string {
-		$seconds = strtotime($created);
-		if ($created === '' || $seconds === false) {
-			return '';
-		}
-
-		// An epoch moment is UTC, as the series buckets are.
-		$moment = date_create_immutable('@' . (string)$seconds);
-		return AggregateReportPeriods::bucketStart(moment: $moment, gap: $gap)->format('Y-m-d\TH:i:s\Z');
-	}//end bucketOf()
 }//end class
