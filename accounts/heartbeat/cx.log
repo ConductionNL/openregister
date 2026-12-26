@@ -159,3 +159,5 @@
 - 2026-12-26T04:06:54Z cx-1 run-end 45m reason:other: time used; two reviews done, Y50 slice pushed as draft with progress note stories:ConductionNL/openregister#16968,ConductionNL/openregister#16991,ConductionNL/openregister#17044
 2026-12-26T04:10:32Z cx-7 start pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
 2026-12-26T04:15:08Z cx-8 start pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
+2026-12-26T04:26:08Z cx-8 end ConductionNL/openregister#17178 built in #17318 (metric sections per group, ANNUALISE, amount x rate to the cent), ready for review; #17304 (share field list) still waits for review
+- 2026-12-26T04:26:08Z cx-8 run-end 37m reason:other: story done, PR open for review; too little time left for another story stories:ConductionNL/openregister#17178,ConductionNL/openregister#17290
