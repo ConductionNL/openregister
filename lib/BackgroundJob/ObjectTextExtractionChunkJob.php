@@ -26,6 +26,7 @@ namespace OCA\OpenRegister\BackgroundJob;
 
 use OCA\OpenRegister\BackgroundJob\Support\ActorForwardingServices;
 use OCA\OpenRegister\Kernel\Contracts\TextExtractionServiceInterface;
+use OCA\OpenRegister\Service\SystemOperationContext;
 use OCA\OpenRegister\Service\Deferral\DeferredListenerContext;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\IAppConfig;
@@ -37,6 +38,14 @@ use OCP\IAppConfig;
  * background extraction mode to the deferral buffer, which queues one of these
  * jobs per chunk instead of one ObjectTextExtractionJob per object
  * (openregister#4241). Each entry is `['id' => <object id>]`.
+ *
+ * Extraction is indexing, not a read on somebody's behalf: one chunk can hold
+ * objects written by several flows of one cron process, each under its own
+ * `runAs` identity, while the chunk carries only the first actor the process
+ * captured. So the objects are read with no session user inside the
+ * system-operation scope, and every object of the chunk is extracted whoever
+ * wrote it (openregister#17389). Who may see an object is decided when search
+ * results are read, not here.
  *
  * @spec openspec/specs/event-driven-architecture/spec.md#requirement-object-text-extraction-in-background-mode-is-deferred-in-chunks
  */
@@ -53,7 +62,7 @@ class ObjectTextExtractionChunkJob extends ActorForwardedJob {
 	 */
 	public function __construct(
 		ITimeFactory $time,
-		ActorForwardingServices $actor,
+		private readonly ActorForwardingServices $actor,
 		private readonly IAppConfig $config,
 		private readonly TextExtractionServiceInterface $textExtractor,
 	) {
@@ -91,6 +100,50 @@ class ObjectTextExtractionChunkJob extends ActorForwardedJob {
 			return;
 		}
 
+		$extracted = $this->asIndexer(work: fn (): int => $this->extractAll(entries: $entries));
+
+		$this->logger->info(
+			message: '[ObjectTextExtractionChunkJob] Chunk processed',
+			context: ['file' => __FILE__, 'line' => __LINE__, 'entries' => count($entries), 'extracted' => $extracted]
+		);
+	}//end runDeferred()
+
+	/**
+	 * Run the work with no session user, inside the system-operation scope, then restore the user.
+	 *
+	 * The actor-forwarded base class has set the session to the chunk's captured
+	 * actor. A trusted system read needs no user at all, so the user is cleared
+	 * for the work and put back in a `finally`, also on an exception.
+	 *
+	 * @param callable(): int $work The extraction of the chunk.
+	 *
+	 * @return int What the work returned.
+	 *
+	 * @spec openspec/specs/event-driven-architecture/spec.md#requirement-object-text-extraction-in-background-mode-is-deferred-in-chunks
+	 */
+	private function asIndexer(callable $work): int {
+		$session  = $this->actor->userSession;
+		$previous = $session->getUser();
+		$session->setUser(null);
+
+		try {
+			// NOSEMGREP: php.lang.security.exec-use.exec-use -- SystemOperationContext is a scope flag, no process is started.
+			return (new SystemOperationContext())->run($work);
+		} finally {
+			$session->setUser($previous);
+		}
+	}//end asIndexer()
+
+	/**
+	 * Extract every object of the chunk, one by one.
+	 *
+	 * @param array<int, array<string, mixed>> $entries The chunk's entries.
+	 *
+	 * @return int How many objects were extracted without an exception.
+	 *
+	 * @spec openspec/specs/event-driven-architecture/spec.md#requirement-object-text-extraction-in-background-mode-is-deferred-in-chunks
+	 */
+	private function extractAll(array $entries): int {
 		$extracted = 0;
 		foreach ($entries as $entry) {
 			$objectId = (int)($entry['id'] ?? 0);
@@ -99,11 +152,8 @@ class ObjectTextExtractionChunkJob extends ActorForwardedJob {
 			}
 		}
 
-		$this->logger->info(
-			message: '[ObjectTextExtractionChunkJob] Chunk processed',
-			context: ['file' => __FILE__, 'line' => __LINE__, 'entries' => count($entries), 'extracted' => $extracted]
-		);
-	}//end runDeferred()
+		return $extracted;
+	}//end extractAll()
 
 	/**
 	 * Extract one object; a failure is logged and reported as false.
