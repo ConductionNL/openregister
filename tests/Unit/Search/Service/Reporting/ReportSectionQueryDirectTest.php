@@ -89,6 +89,18 @@ final class ReportSectionQueryDirectTest extends TestCase {
 		$this->assertSame([2, 0], array_column($data['groups'], 'value'));
 	}//end testAGroupedSectionGroupsOnItsFieldAndKeepsListedRows()
 
+	public function testAGroupedSectionWithALimitKeepsTheTopGroupsAndSumsTheRest(): void {
+		$groups = [['key' => 'a', 'value' => 1], ['key' => 'b', 'value' => 7], ['key' => 'c', 'value' => 4], ['key' => 'd', 'value' => 2]];
+		$data = $this->query(['groups' => $groups])->data(
+			self::source(),
+			['groupBy' => 'onderwerp', 'orderBy' => 'value', 'direction' => 'desc', 'limit' => 2, 'other' => 'Overig'],
+			self::period()
+		);
+
+		$this->assertSame(['b', 'c', 'Overig'], array_column($data['groups'], 'key'));
+		$this->assertSame([7, 4, 3], array_column($data['groups'], 'value'));
+	}//end testAGroupedSectionWithALimitKeepsTheTopGroupsAndSumsTheRest()
+
 	/**
 	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-a-report-section-may-count-distinct-values
 	 */
@@ -330,4 +342,27 @@ final class ReportSectionQueryDirectTest extends TestCase {
 		$section = ['type' => 'grouped', 'entries' => 'devices', 'metric' => 'sum'];
 		$query->data(self::source($section), $section, self::period());
 	}//end testAnEntriesSectionWithoutANestedReaderIsRefused()
+
+	/**
+	 * The top-N cut and the `other` row apply to the summed rows of a nested section.
+	 *
+	 * @spec openspec/changes/report-grouped-item-sums/specs/rapportage-bi-export/spec.md#scenario-together-with-top-n
+	 */
+	public function testTheTopNCutAppliesToTheSummedRows(): void {
+		$nested = $this->createMock(\OCA\OpenRegister\Search\Service\Reporting\ReportNestedSums::class);
+		$nested->method('groups')->willReturn(
+			[['key' => 'desktop', 'value' => 15], ['key' => 'mobile', 'value' => 7], ['key' => 'tablet', 'value' => 2], ['key' => 'tv', 'value' => 1]]
+		);
+		$objects = new \OCA\OpenRegister\Search\Service\Reporting\ReportObjectMetrics(
+			$this->createMock(\OCA\OpenRegister\Search\Service\Reporting\ReportDateDifference::class),
+			$this->createMock(\OCA\OpenRegister\Search\Service\Reporting\ReportFieldProduct::class),
+			$nested
+		);
+		$query = new ReportSectionQuery(new AggregationControllerServices($this->createMock(AggregationRunnerInterface::class), $this->createMock(TimeseriesRequestValidator::class)), $objects);
+
+		$section = ['type' => 'grouped', 'entries' => 'devices', 'metric' => 'sum', 'orderBy' => 'value', 'direction' => 'desc', 'limit' => 2, 'other' => 'Other'];
+		$data = $query->data(self::source($section), $section, self::period());
+
+		$this->assertSame([['key' => 'desktop', 'value' => 15], ['key' => 'mobile', 'value' => 7], ['key' => 'Other', 'value' => 3, 'other' => true]], $data['groups']);
+	}//end testTheTopNCutAppliesToTheSummedRows()
 }//end class
