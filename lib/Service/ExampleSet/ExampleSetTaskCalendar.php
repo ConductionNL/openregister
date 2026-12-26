@@ -83,27 +83,57 @@ class ExampleSetTaskCalendar {
 		}
 
 		try {
-			$caldav  = $this->container->get(CalDavBackend::class);
-			$locator = $this->container->get(VtodoCalendarCheckInterface::class);
-			if ($caldav instanceof CalDavBackend === false || $locator instanceof VtodoCalendarCheckInterface === false) {
-				return false;
-			}
-
-			$principal = 'principals/users/'.$uid;
-			foreach ($caldav->getCalendarsForUser($principal) as $calendar) {
-				// A calendar that takes tasks is there; a Personal calendar that does not is the account's choice.
-				if ($locator->supportsVtodo(components: ($calendar['{urn:ietf:params:xml:ns:caldav}supported-calendar-component-set'] ?? null)) === true
-					|| ($calendar['uri'] ?? null) === self::PERSONAL_URI
-				) {
-					return false;
-				}
-			}
-
-			$caldav->createCalendar($principal, self::PERSONAL_URI, ['{DAV:}displayname' => self::PERSONAL_NAME]);
-
-			return true;
+			return $this->writePersonalUnlessPresent(principal: 'principals/users/'.$uid);
 		} catch (Throwable) {
 			return false;
 		}
 	}//end ensureFor()
+
+	/**
+	 * Write the Personal calendar for a principal that has no calendar taking tasks and no Personal one.
+	 *
+	 * @param string $principal The assignee's principal uri.
+	 *
+	 * @return bool True when a calendar was written.
+	 *
+	 * @spec openspec/specs/example-sets/spec.md#requirement-a-fragment-may-put-tasks-on-its-objects
+	 */
+	private function writePersonalUnlessPresent(string $principal): bool {
+		$caldav  = $this->container->get(CalDavBackend::class);
+		$locator = $this->container->get(VtodoCalendarCheckInterface::class);
+		if ($caldav instanceof CalDavBackend === false || $locator instanceof VtodoCalendarCheckInterface === false) {
+			return false;
+		}
+
+		if ($this->anyCalendarServes(calendars: $caldav->getCalendarsForUser($principal), locator: $locator) === true) {
+			return false;
+		}
+
+		$caldav->createCalendar($principal, self::PERSONAL_URI, ['{DAV:}displayname' => self::PERSONAL_NAME]);
+
+		return true;
+	}//end writePersonalUnlessPresent()
+
+	/**
+	 * Whether one of the calendars already serves: it takes tasks, or it is the Personal calendar (a Personal
+	 * calendar that does not take tasks is the account's choice).
+	 *
+	 * @param array<int, array<string, mixed>> $calendars The calendars as CalDavBackend lists them.
+	 * @param VtodoCalendarCheckInterface      $locator   Tells whether a calendar takes tasks.
+	 *
+	 * @return bool True when no calendar needs to be written.
+	 *
+	 * @spec openspec/specs/example-sets/spec.md#requirement-a-fragment-may-put-tasks-on-its-objects
+	 */
+	private function anyCalendarServes(array $calendars, VtodoCalendarCheckInterface $locator): bool {
+		foreach ($calendars as $calendar) {
+			if ($locator->supportsVtodo(components: ($calendar['{urn:ietf:params:xml:ns:caldav}supported-calendar-component-set'] ?? null)) === true
+				|| ($calendar['uri'] ?? null) === self::PERSONAL_URI
+			) {
+				return true;
+			}
+		}
+
+		return false;
+	}//end anyCalendarServes()
 }//end class
