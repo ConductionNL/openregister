@@ -432,3 +432,5 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 2026-12-26T18:02:01Z bb-7 end ConductionNL/portaliq#5117 signed-in render done (blank page was the single-worker PHP server); archive PR portaliq#5414; evidence on .github#1220; portaliq#5198 checks still queued
 - 2026-12-26T18:02:01Z bb-7 run-end 37m reason:other: review queue empty for this worker near the end of the run stories:ConductionNL/portaliq#5117,ConductionNL/portaliq#5198,ConductionNL/.github#1220
 2026-12-26T18:04:28Z bb-4 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
+2026-12-26T18:14:56Z bb-4 end ConductionNL/portaliq#5390 rendered signed in, PR #5420 ready for review
+- 2026-12-26T18:14:56Z bb-4 run-end 12m reason:other: stack built and one story moved to review; remaining stories large, context budget kept stories:ConductionNL/portaliq#5390
