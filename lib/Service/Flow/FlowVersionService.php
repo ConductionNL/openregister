@@ -119,11 +119,11 @@ class FlowVersionService implements FlowVersionServiceInterface {
 	private readonly ?FlowTriggerFieldsCheck $fields;
 
 	/**
-	 * Re-declares each trigger's runAs for the user acting on a version.
+	 * The graph collaborators, which also re-declare each trigger's runAs for the acting user.
 	 *
-	 * @var FlowTriggerValidatorInterface|null
+	 * @var FlowVersionGraphs
 	 */
-	private readonly ?FlowTriggerValidatorInterface $validator;
+	private readonly FlowVersionGraphs $graphs;
 
 	/**
 	 * Wraps each transition in one transaction.
@@ -162,7 +162,7 @@ class FlowVersionService implements FlowVersionServiceInterface {
 		$this->triggers  = $graphs->triggers;
 		$this->semver    = $graphs->semver;
 		$this->fields    = $graphs->fields;
-		$this->validator = $graphs->validator;
+		$this->graphs    = $graphs;
 		$this->published = new FlowPublishedState(pin: $this->pin, logger: $this->logger);
 	}//end __construct()
 
@@ -262,27 +262,12 @@ class FlowVersionService implements FlowVersionServiceInterface {
 			$options = new FlowPublishOptions(publishedBy: $publishedBy, bump: $bump);
 		}
 
-		$run = new FlowPublishRun(flow: $this->redeclared(flow: $flow), options: $options);
+		$run = new FlowPublishRun(flow: $this->graphs->redeclared(flow: $flow), options: $options);
 		$run->graph = $this->graphOf(flow: $flow);
 		$run->hash = $this->pinPublishable(flow: $flow, graph: $run->graph);
 
 		return $this->commitPublish(run: $run);
 	}//end publish()
-
-	/**
-	 * The flow with each trigger's runAs re-declared for the acting user.
-	 *
-	 * @param Flow $flow The flow a draft or publish is made of.
-	 *
-	 * @throws \InvalidArgumentException When the acting user may not act as a trigger's runAs.
-	 *
-	 * @return Flow The same flow, its delegation stamps corrected.
-	 */
-	private function redeclared(Flow $flow): Flow {
-		$this->validator?->validate(flow: $flow);
-
-		return $flow;
-	}//end redeclared()
 
 	/**
 	 * The release's positional `$publishedBy`: what was passed in the options slot when it is not options.
@@ -464,7 +449,7 @@ class FlowVersionService implements FlowVersionServiceInterface {
 	 */
 	#[\Override]
 	public function createDraft(Flow $flow): FlowVersion {
-		$this->redeclared(flow: $flow);
+		$this->graphs->redeclared(flow: $flow);
 
 		return $this->transactional(
 			work: fn (): FlowVersion => $this->storeDraft(flow: $flow),

@@ -51,4 +51,21 @@ final class FlowVersionGraphs {
 		public readonly ?FlowTriggerValidatorInterface $validator=null,
 	) {
 	}//end __construct()
+
+	/**
+	 * The flow with each trigger's runAs re-declared for the acting user.
+	 *
+	 * @param \OCA\OpenRegister\Db\Flow $flow The flow a draft or publish is made of.
+	 *
+	 * @throws \InvalidArgumentException When the acting user may not act as a trigger's runAs.
+	 *
+	 * @return \OCA\OpenRegister\Db\Flow The same flow, its delegation stamps corrected.
+	 *
+	 * @spec openspec/specs/flow-definition-versioning/spec.md
+	 */
+	public function redeclared(\OCA\OpenRegister\Db\Flow $flow): \OCA\OpenRegister\Db\Flow {
+		$this->validator?->validate(flow: $flow);
+
+		return $flow;
+	}//end redeclared()
 }//end class
