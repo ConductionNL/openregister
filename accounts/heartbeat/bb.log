@@ -70,3 +70,5 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 2026-12-26T01:02:04Z bb-7 end ConductionNL/portaliq#5086 PR #5255 ready (greeting line facts, render matches PtStart, race fixed); reviewed .github#1217 APPROVE; shillinq#1101 refined into shillinq#4316, built, PR #4318 ready; new story .github#1220 (serve.sh workers)
 - 2026-12-26T01:02:04Z bb-7 run-end 38m reason:story-done-next-taken stories:ConductionNL/portaliq#5086,ConductionNL/.github#1217,ConductionNL/shillinq#4316,ConductionNL/.github#1220
 2026-12-26T01:03:58Z bb-4 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
+2026-12-26T01:05:38Z bb-4 end ConductionNL/portaliq#5198 PR #5258 opened for the phpcs line-length findings
+- 2026-12-26T01:05:38Z bb-4 run-end 12m reason:other: tool refusal on one Bash call, cut run short after one story stories:ConductionNL/portaliq#5198
