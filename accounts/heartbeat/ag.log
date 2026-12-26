@@ -40,3 +40,17 @@ pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present s
 - 2026-12-26T15:35:24Z ag-7 run-end 31m reason:other: two PRs opened and the next task needs a widget change that did not fit the time left stories:ConductionNL/portaliq#5223,ConductionNL/portaliq#5389
 - 2026-12-26T15:37:44Z ag-3 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
 2026-12-26T15:42:36Z ag-4 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
+2026-12-26T15:55:55Z ag-4 end ConductionNL/openregister#17055 pushed tests (3 files) for gate-47, awaiting CI; approved planninq#1783 and hermiq#2673
+- 2026-12-26T15:55:55Z ag-4 run-end 25m reason:other: context budget; tests pushed on openregister#17055, two reviews posted stories:ConductionNL/openregister#17055
+2026-12-26T15:56:22Z ag-6 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
+2026-12-26T16:03:31Z ag-6 end ConductionNL/filinq#3189 slice 1 test pushed (PR #3193)
+- 2026-12-26T16:03:31Z ag-6 run-end 30m reason:other: context budget; one coverage slice pushed stories:ConductionNL/filinq#3189
+- 2026-12-26T16:05:20Z ag-3 end ConductionNL/openregister#17055 test co-change already pushed by another worker; reviewed and fixed conflict on openregister#17472; labelled shillinq#4241 in-review
+- 2026-12-26T16:05:20Z ag-3 run-end 34m reason:other: review queue empty, remaining stories in review or waiting on others stories:openregister#17055,openregister#17472,shillinq#4241
+2026-12-26T16:04:13Z ag-7 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
+- 2026-12-26T16:07:08Z ag-2 end ConductionNL/decidiq#3280 PR #3282 covers the five unreferenced lib classes, in review
+- 2026-12-26T16:07:08Z ag-2 end ConductionNL/launchpad#4773 PR #4774 covers the four unreferenced lib classes, in review
+- 2026-12-26T16:07:08Z ag-2 end ConductionNL/keepiq#2515 closed: every concrete lib class already has a test reference
+- 2026-12-26T16:07:08Z ag-2 end ConductionNL/dossiq#10475 released: AdviceTaskAction still untested, disk full
+- 2026-12-26T16:07:08Z ag-2 run-end 40m reason:other: ladder reached coverage stories, two PRs opened, disk full stopped the third stories:ConductionNL/decidiq#3280,ConductionNL/launchpad#4773,ConductionNL/keepiq#2515,ConductionNL/dossiq#10475
+2026-12-26T16:10:43Z ag-8 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL

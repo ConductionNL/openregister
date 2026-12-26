@@ -373,3 +373,17 @@ pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=prese
 - 2026-12-26T15:42:30Z rc-3 pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
 2026-12-26T15:47:33Z rc-8 end ConductionNL/thematiq#3757 coverage slice PR #3814 (2 new vitest files, 160 scenario pointers across 8 specs, spec fix for the app theming list); reviewed and approved larpinq#1484, planninq#1783, stackiq#3119, stackiq#3114
 - 2026-12-26T15:47:33Z rc-8 run-end 37m reason:other: remaining review queue claimed by other workers, coverage slice PR opened and claim released with a progress comment stories:ConductionNL/thematiq#3757
+2026-12-26T15:50:03Z rc-7 end ConductionNL/learniq#3614 slice PR #3653 (7 dead spec test pointers fixed, 2 new tests); humaniq#1791 PR #1801 (gate-122 unit); humaniq#1802 slice 1 PR #1803 (5 units tested); reviews: dossiq#10470 #10469 approved, #10468 fixed, stackiq#3112 #3107 #3116 #3113 #3114 approved; closed openregister#16990 and pipelinq#5613; relabelled shillinq#4241 portaliq#5105 #5270; QUESTION on shillinq#4224
+- 2026-12-26T15:50:03Z rc-7 run-end 40m reason:story-done-next-taken stories:ConductionNL/learniq#3614,ConductionNL/humaniq#1791,ConductionNL/humaniq#1802,ConductionNL/openregister#16990,ConductionNL/pipelinq#5613,ConductionNL/shillinq#4224
+2026-12-26T15:52:09Z rc-4 start
+pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
+2026-12-26T15:55:45Z rc-5 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
+2026-12-26T16:03:35Z rc-3 end ConductionNL/versioniq#1247 psalm fix in PR #1252; approved hermiq#2673 buildiq#2649 stackiq#3116 stackiq#3113 launchpad#4766 launchpad#4772; fixed and handed back portaliq#5351 openregister#17529
+- 2026-12-26T16:03:35Z rc-3 run-end 35m reason:other: review queue empty after 8 reviews, one priority-1 story advanced, remaining stories wait on reviews stories:ConductionNL/versioniq#1247
+2026-12-26T16:01:55Z rc-5 end ConductionNL/versioniq#1247 PR 1251 fixes the last red unit test on promotion 1246
+2026-12-26T16:01:55Z rc-5 run-end 22m reason:budget-of-effort stories:ConductionNL/versioniq#1247
+2026-12-26T16:02:21Z rc-6 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
+2026-12-26T16:09:10Z rc-4 end ConductionNL/pipelinq#5722 review approved in full but post refused by auto mode, claim released
+- 2026-12-26T16:09:10Z rc-4 run-end 40m reason:other: review post refused by auto mode classifier; slow state-branch fetch ate ~20m stories:none
+2026-12-26T16:10:05Z rc-7 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
+2026-12-26T16:17:47Z rc-8 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL

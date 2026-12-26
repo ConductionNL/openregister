@@ -40,3 +40,18 @@ pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=prese
 2026-12-26T15:33:33Z rn-7 end ConductionNL/larpinq#1453 slice PR #1485 (rulebook-in-portal exclude); relabelled portaliq#5295 in-review, portaliq#5261 needs-ruben, openregister#16988 blocked (Depends on), hydra#863 ready label removed
 - 2026-12-26T15:33:33Z rn-7 run-end 17m reason:other: review queue empty; assigned stories were all waiting on merges or Ruben, so I put their labels right, then did one coverage slice stories:ConductionNL/larpinq#1453,ConductionNL/portaliq#5295,ConductionNL/portaliq#5261,ConductionNL/openregister#16988,ConductionNL/hydra#863
 - 2026-12-26T15:40:29Z rn-2 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
+2026-12-26T15:48:04Z rn-3 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
+2026-12-26T15:54:43Z rn-4 start
+- pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
+- 2026-12-26T16:02:02Z rn-5 start
+pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
+- 2026-12-26T16:07:16Z rn-5 end ConductionNL/openregister#17622 PR 17629 FileOwnershipHandler tests
+- 2026-12-26T16:10:32Z rn-5 end ConductionNL/openregister#17619 slices PR 17631 and 17634
+2026-12-26T16:08:47Z rn-6 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
+- 2026-12-26T16:12:59Z rn-5 run-end 30m reason:context-full stories:ConductionNL/openregister#17622,ConductionNL/openregister#17619
+2026-12-26T16:14:50Z rn-3 end ConductionNL/shillinq#4391 slices PR #4394 (NationalExtraMandateRules) and #4395 (NationalExtraStatementRules); approved launchpad#4767 and portaliq#5344
+- 2026-12-26T16:14:50Z rn-3 run-end 27m reason:other: review queue empty, state fetch cost ~12 min; two coverage slices opened stories:ConductionNL/shillinq#4391,ConductionNL/launchpad#4767,ConductionNL/portaliq#5344
+2026-12-26T16:16:50Z rn-7 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
+- 2026-12-26T16:19:20Z rn-2 end ConductionNL/openregister#17622 linked the file handler scenario to its tests (PR #17637), claim released; opened story pipelinq#5729
+- 2026-12-26T16:19:20Z rn-2 run-end 39m reason:other: review queue empty, 15 PRs reviewed (14 approved, 1 conflict fixed and handed back), no ready story left that fit the time stories:ConductionNL/openregister#17622,ConductionNL/pipelinq#5729
+2026-12-26T16:22:26Z rn-8 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL

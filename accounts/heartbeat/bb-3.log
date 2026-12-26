@@ -1,2 +1,7 @@
 2026-12-25T23:57:35Z bb-3 start pat-check bb-3 as=bobdebouwer-conduction expected=none pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=MISMATCH
 - 2026-12-26T00:02:18Z bb-3 run-end 40m reason:other: pool saturated, every ready story already had a reviewed PR or a live claim; opened portaliq#5251 (page-heads test fix on main) stories:ConductionNL/portaliq#5199
+2026-12-26T15:56:50Z bb-3 start
+pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
+- 2026-12-26T16:05:25Z bb-3 end ConductionNL/buildiq#2605 slices on PR 2651 (caller-owner test, REQ-OBR-004 link); ConductionNL/portaliq#5390 draft PR 5393 (side margin, renders pending); accepted pipelinq#5688 as bb-5
+- 2026-12-26T16:05:25Z bb-3 run-end 20m reason:other: ladder worked through, review queue empty for my login, coverage slices done; claim on portaliq#5390 kept for renders stories:ConductionNL/portaliq#5390,ConductionNL/buildiq#2605
+- 2026-12-26T16:07:48Z bb-3 run-end 30m reason:other: coverage slices pushed to buildiq PR 2651, draft portaliq PR 5393 awaits renders; review queue empty for my login stories:ConductionNL/buildiq#2605,ConductionNL/portaliq#5390
