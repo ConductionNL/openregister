@@ -30,6 +30,7 @@
     },
     "schemas": {
       "termRule": {
+        "x-openregister-demo-data": "Term rules are the organisation's always-redact and never-redact lists: every real detection is matched against them, so a generated rule would change what real documents redact.",
         "slug": "termRule",
         "title": "Term rule",
         "version": "1.0.0",
@@ -183,6 +184,7 @@
         }
       },
       "detectionPattern": {
+        "x-openregister-demo-data": "Detection patterns run on every real detection pass: a generated pattern would mark text in real documents for redaction.",
         "slug": "detectionPattern",
         "title": "Detection pattern",
         "version": "1.0.0",
@@ -263,6 +265,7 @@
         }
       },
       "redactionProfile": {
+        "x-openregister-demo-data": "Redaction profiles decide what real documents redact and how; a generated profile could become the one a document type or the organisation default resolves to.",
         "slug": "redactionProfile",
         "title": "Redaction profile",
         "version": "1.0.0",
