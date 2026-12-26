@@ -853,22 +853,28 @@ class MagicSearchHandler {
 	 * @spec openspec/changes/records-tree-view/specs/saved-search-views/spec.md#requirement-a-record-under-an-unreadable-parent-stays-visible
 	 */
 	private function applyRootScope(IQueryBuilder $qb, TableQuery $read): ?array {
-		if ($this->isExplicitlyTrue(value: ($read->query['_roots'] ?? null)) === false) {
+		$parent = AccessDeclarationValidators::hierarchyParentOf(schema: $read->tableSearch->table->schema);
+		if ($this->isExplicitlyTrue(value: ($read->query['_roots'] ?? null)) === false || $parent === null) {
 			return null;
 		}
 
-		$schema = $read->tableSearch->table->schema;
-		$parent = AccessDeclarationValidators::hierarchyParentOf(schema: $schema);
-		if ($parent === null) {
-			return null;
-		}
-
-		$column = 't.' . $this->quoteIdentifier(name: $this->sanitizeColumnName(name: $parent), isPostgres: $this->isPostgresPlatform());
+		$column = $this->hierarchyParentColumn(parent: $parent);
 		$hidden = $this->rootScopeHiddenParents(scope: new HierarchyParentScope(column: $column, tableSearch: $read->tableSearch), query: $read->query);
 		$this->addRootScope(qb: $qb, column: $column, hidden: $hidden);
 
 		return $hidden;
 	}//end applyRootScope()
+
+	/**
+	 * The quoted column of a hierarchy's parent property on the table alias.
+	 *
+	 * @param string $parent The parent property name.
+	 *
+	 * @return string The column reference.
+	 */
+	private function hierarchyParentColumn(string $parent): string {
+		return 't.' . $this->quoteIdentifier(name: $this->sanitizeColumnName(name: $parent), isPostgres: $this->isPostgresPlatform());
+	}//end hierarchyParentColumn()
 
 	/**
 	 * The parent uuids hidden from this caller, memoised for the page and its total count.
@@ -886,9 +892,7 @@ class MagicSearchHandler {
 	 */
 	private function rootScopeHiddenParents(HierarchyParentScope $scope, array $query): array {
 		$context = array_intersect_key($query, array_flip(self::CHILD_COUNT_CONTEXT));
-		$keyed   = $context;
-		ksort($keyed);
-		$memoKey = json_encode([$scope->tableSearch->tableName, $scope->column, $keyed, $this->access->rbacHandler->getCurrentUserId()]);
+		$memoKey = $this->hiddenParentsMemoKey(scope: $scope, context: $context);
 		$memoised = $this->memoisedHiddenParents(memoKey: $memoKey);
 		if ($memoised !== null) {
 			return $memoised;
@@ -901,6 +905,20 @@ class MagicSearchHandler {
 
 		return ($hidden ?? []);
 	}//end rootScopeHiddenParents()
+
+	/**
+	 * The key a request memoises its hidden parents under: the table, column, query context and user.
+	 *
+	 * @param HierarchyParentScope $scope   The hierarchy scope.
+	 * @param array                $context The child-count context of the query.
+	 *
+	 * @return string|false The JSON key, or false when it cannot be encoded.
+	 */
+	private function hiddenParentsMemoKey(HierarchyParentScope $scope, array $context): string|false {
+		ksort($context);
+
+		return json_encode([$scope->tableSearch->tableName, $scope->column, $context, $this->access->rbacHandler->getCurrentUserId()]);
+	}//end hiddenParentsMemoKey()
 
 	/**
 	 * The hidden parents memoised under this key, if any.
@@ -969,11 +987,7 @@ class MagicSearchHandler {
 	 * @return array<int, string> The hidden parent uuids.
 	 */
 	private function hiddenParentsOf(HierarchyParentScope $scope, array $query): array {
-		$named = $this->buildFilteredQuery(query: $query, table: $scope->readTable());
-		$named->select($named->createFunction($scope->column . ' AS parent_uuid'))
-			->andWhere($named->expr()->isNotNull($named->createFunction($scope->column)))
-			->groupBy($named->createFunction($scope->column));
-		$referenced = self::uuidSet(result: $named->executeQuery(), column: 'parent_uuid');
+		$referenced = $this->referencedParentUuids(scope: $scope, query: $query);
 		if ($referenced === []) {
 			return [];
 		}
@@ -985,6 +999,23 @@ class MagicSearchHandler {
 
 		return array_values(array_map('strval', array_keys(array_diff_key($referenced, $readable))));
 	}//end hiddenParentsOf()
+
+	/**
+	 * The set of parent uuids the filtered rows point at.
+	 *
+	 * @param HierarchyParentScope $scope The hierarchy scope.
+	 * @param array                $query The page's query.
+	 *
+	 * @return array The parent uuids as a set (keys).
+	 */
+	private function referencedParentUuids(HierarchyParentScope $scope, array $query): array {
+		$named = $this->buildFilteredQuery(query: $query, table: $scope->readTable());
+		$named->select($named->createFunction($scope->column . ' AS parent_uuid'))
+			->andWhere($named->expr()->isNotNull($named->createFunction($scope->column)))
+			->groupBy($named->createFunction($scope->column));
+
+		return self::uuidSet(result: $named->executeQuery(), column: 'parent_uuid');
+	}//end referencedParentUuids()
 
 	/**
 	 * The non-empty uuids of one column of a result, as a set; the cursor is closed after.
@@ -3384,7 +3415,7 @@ class MagicSearchHandler {
 		$connection = $run->connection;
 		$isPostgres = $run->isPostgres;
 		$quote      = static fn (string $value): string => (string)$connection->quote($value);
-		$target     = static fn (string $expression): NestedPathTarget => new NestedPathTarget(expression: $expression, bind: $quote, isPostgres: $isPostgres);
+		$target     = static fn (string $expr): NestedPathTarget => new NestedPathTarget(expression: $expr, bind: $quote, isPostgres: $isPostgres);
 		$column     = $target($this->quoteIdentifier(name: $this->sanitizeColumnName(name: $filter['root']), isPostgres: $isPostgres));
 		$expression = $this->nestedPaths->expression(column: $column, path: $filter['path']);
 
@@ -4364,11 +4395,7 @@ class MagicSearchHandler {
 	 * @spec openspec/changes/archive/2026-12-05-object-archive-state/specs/object-lifecycle/spec.md
 	 */
 	public function resolveArchivedMode(array $query): string {
-		if (array_key_exists('_archived', $query) === false) {
-			return self::ARCHIVED_EXCLUDE;
-		}
-
-		$raw = $query['_archived'];
+		$raw = ($query['_archived'] ?? null);
 
 		if (is_string($raw) === true && strtolower(trim($raw)) === self::ARCHIVED_ANY) {
 			return self::ARCHIVED_ANY;
@@ -5396,8 +5423,20 @@ class MagicSearchHandler {
 			return $this->jsonArrayContainment(field: $field, value: $value);
 		}
 
-		// One value: the array contains it; several: it contains ANY of them (OR logic).
-		// jsonArrayContains uses COALESCE to handle NULL values and avoid type cast issues with QueryBuilder.
+		return $this->jsonArrayAnyOf(field: $field, value: $value);
+	}//end jsonArrayCondition()
+
+	/**
+	 * One value: the array contains it; several: it contains ANY of them (OR logic).
+	 *
+	 * The inner check uses COALESCE to handle NULL values and avoid type cast issues with QueryBuilder.
+	 *
+	 * @param ObjectFieldFilter $field The field filter.
+	 * @param mixed             $value One value or a list of them.
+	 *
+	 * @return string|ICompositeExpression The condition.
+	 */
+	private function jsonArrayAnyOf(ObjectFieldFilter $field, mixed $value): string|ICompositeExpression {
 		return self::anyOf(
 			qb: $field->qb,
 			conditions: self::perValue(
@@ -5405,7 +5444,7 @@ class MagicSearchHandler {
 				condition: fn (mixed $one): string => $this->jsonArrayContains(field: $field, json: (string) json_encode([$one]))
 			)
 		);
-	}//end jsonArrayCondition()
+	}//end jsonArrayAnyOf()
 
 	/**
 	 * The `contains` condition: one array entry holding every given key and value.
@@ -5989,11 +6028,7 @@ class MagicSearchHandler {
 		$filters = [];
 		foreach ($query as $key => $value) {
 			$field       = $this->relationFilterField(key: $key);
-			$stringValue = null;
-			if ($field !== '') {
-				$stringValue = $this->relationFilterValue(value: $value);
-			}
-
+			$stringValue = $this->relationFilterValueFor(field: $field, value: $value);
 			if ($stringValue !== null) {
 				$filters[$field] = $stringValue;
 			}
@@ -6001,6 +6036,22 @@ class MagicSearchHandler {
 
 		return $filters;
 	}//end extractRelationFieldFilters()
+
+	/**
+	 * The string value of a relation filter, or null when the key names no relation field.
+	 *
+	 * @param string $field The relation field the key names, empty for none.
+	 * @param mixed  $value The filter value.
+	 *
+	 * @return string|null The value as a string, or null when it is not usable.
+	 */
+	private function relationFilterValueFor(string $field, mixed $value): ?string {
+		if ($field === '') {
+			return null;
+		}
+
+		return $this->relationFilterValue(value: $value);
+	}//end relationFilterValueFor()
 
 	/**
 	 * The relation field a `_relations.<field>` key names, or '' for any other key
@@ -7016,14 +7067,7 @@ class MagicSearchHandler {
 	 * @spec openspec/specs/zoeken-filteren/spec.md#requirement-ordering-on-a-field-of-a-referenced-object
 	 */
 	private function referenceOrderJoin(IQueryBuilder $qb, TableQuery $read): \Closure {
-		$target = new RelatedRowFilterTarget(
-			qb: $qb,
-			register: $read->tableSearch->table->register,
-			organisationScopeFor: fn (Schema $related, ?int $relatedRegisterId): array => $this->organisationScopeForRelated(
-				query: $read->query,
-				related: new MagicReadTable(schema: $related, registerId: $relatedRegisterId)
-			)
-		);
+		$target = $this->relatedRowTargetFor(qb: $qb, read: $read);
 
 		return fn (string $property, string $field, string $alias): string => $this->access->relatedRows->joinReferenceForOrder(
 			target: $target,
@@ -7031,6 +7075,25 @@ class MagicSearchHandler {
 			alias: $alias
 		);
 	}//end referenceOrderJoin()
+
+	/**
+	 * The related-row target a reference sort joins through, with the related schema's own organisation scope.
+	 *
+	 * @param IQueryBuilder $qb   The query builder.
+	 * @param TableQuery    $read The search query and the table being searched.
+	 *
+	 * @return RelatedRowFilterTarget The target.
+	 */
+	private function relatedRowTargetFor(IQueryBuilder $qb, TableQuery $read): RelatedRowFilterTarget {
+		return new RelatedRowFilterTarget(
+			qb: $qb,
+			register: $read->tableSearch->table->register,
+			organisationScopeFor: fn (Schema $related, ?int $relatedRegisterId): array => $this->organisationScopeForRelated(
+				query: $read->query,
+				related: new MagicReadTable(schema: $related, registerId: $relatedRegisterId)
+			)
+		);
+	}//end relatedRowTargetFor()
 
 	/**
 	 * Order by a field of the object a reference property points to: `_order[<property>.<field>]`.
