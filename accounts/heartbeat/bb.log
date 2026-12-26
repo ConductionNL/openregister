@@ -181,3 +181,4 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 - 2026-12-26T06:01:09Z bb-7 run-end 36m reason:other: own PRs fixed and one story task finished; CI on the pushed heads still running stories:ConductionNL/portaliq#5132,ConductionNL/pipelinq#5671,ConductionNL/pipelinq#5680,ConductionNL/pipelinq#5677,ConductionNL/openregister#17255
 2026-12-26T05:58:59Z bb-3 end ConductionNL/humaniq#1746 archive PR #1792 opened
 - 2026-12-26T05:58:59Z bb-3 run-end 20m reason:other: tool-limit after one PR stories:ConductionNL/humaniq#1746
+2026-12-26T06:03:32Z bb-4 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
