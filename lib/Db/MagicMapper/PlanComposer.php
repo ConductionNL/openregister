@@ -25,6 +25,7 @@ namespace OCA\OpenRegister\Db\MagicMapper;
 use Closure;
 use OCA\OpenRegister\Db\MagicMapper\Plan\ColumnRef;
 use OCA\OpenRegister\Db\MagicMapper\Plan\Distinct;
+use OCA\OpenRegister\Db\MagicMapper\Plan\Filter;
 use OCA\OpenRegister\Db\MagicMapper\Plan\InvalidPlan;
 use OCA\OpenRegister\Db\MagicMapper\Plan\PlanNode;
 use OCA\OpenRegister\Db\MagicMapper\Plan\Project;
@@ -41,8 +42,8 @@ use OCA\OpenRegister\Db\MagicMapper\Plan\Sort;
  * A scan whose rules cannot be expressed in SQL makes the whole plan uncomposable (null),
  * and the caller falls back to the PHP path.
  *
- * This first step composes a scan with the Sort, Project, Distinct and Slice above it, in
- * that order from the scan up. Any other node is
+ * This first step composes a scan with the Filter, Sort, Project, Distinct and Slice above
+ * it, in that order from the scan up. Any other node is
  * refused with InvalidPlan until it is composed here.
  *
  * @spec openspec/changes/sparql-endpoint/tasks.md#task-C.1
@@ -55,6 +56,13 @@ final class PlanComposer {
 	private const COLUMN = '/^[A-Za-z_][A-Za-z0-9_]{0,62}$/';
 
 	/**
+	 * Compiles a Filter's condition to a WHERE clause over the derived table.
+	 *
+	 * @var PlanFilterCompiler
+	 */
+	private readonly PlanFilterCompiler $filters;
+
+	/**
 	 * Constructor.
 	 *
 	 * @param Closure(Scan): ?CompiledScan $compileScan Compiles one scan to its derived table, or null.
@@ -64,6 +72,7 @@ final class PlanComposer {
 		private readonly Closure $compileScan,
 		private readonly ScanTable $dialect,
 	) {
+		$this->filters = new PlanFilterCompiler(dialect: $dialect);
 	}//end __construct()
 
 	/**
@@ -84,15 +93,16 @@ final class PlanComposer {
 			return null;
 		}
 
+		$where  = $this->filters->where(filter: $layers[Filter::class]);
 		$select = 'SELECT '.self::distinct(distinct: $layers[Distinct::class]).$this->columns(project: $layers[Project::class]).' FROM ';
-		$sql    = $select.$source->sql.$this->orderBy(sort: $layers[Sort::class]).self::limit(slice: $layers[Slice::class]);
+		$sql    = $select.$source->sql.$where->sql.$this->orderBy(sort: $layers[Sort::class]).self::limit(slice: $layers[Slice::class]);
 
-		return new CompiledScan(sql: $sql, bindings: $source->bindings);
+		return new CompiledScan(sql: $sql, bindings: array_merge($source->bindings, $where->bindings));
 	}//end compose()
 
 	/**
 	 * The wrapping nodes of a plan, peeled from the top in the order Slice, Distinct, Project,
-	 * Sort, each null when the plan has none, and the node under them as `scan`.
+	 * Sort, Filter, each null when the plan has none, and the node under them as `scan`.
 	 *
 	 * @param PlanNode $plan The plan.
 	 *
@@ -100,7 +110,7 @@ final class PlanComposer {
 	 */
 	private static function layers(PlanNode $plan): array {
 		$layers = [];
-		foreach ([Slice::class, Distinct::class, Project::class, Sort::class] as $class) {
+		foreach ([Slice::class, Distinct::class, Project::class, Sort::class, Filter::class] as $class) {
 			$layers[$class] = null;
 			if ($plan instanceof $class) {
 				$layers[$class] = $plan;
