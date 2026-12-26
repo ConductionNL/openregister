@@ -20,6 +20,9 @@ use OCA\OpenRegister\Kernel\Contracts\UploadMalwareCheckInterface;
 use OCA\OpenRegister\Service\File\FileUpload;
 use OCA\OpenRegister\Service\Flow\FlowNodeCall;
 use OCA\OpenRegister\Service\Flow\Nodes\FlowNodePresentation;
+use OCA\OpenRegister\Service\Flow\Nodes\FlowFilePlan;
+use OCA\OpenRegister\Service\Flow\Nodes\FlowFileStore;
+use OCA\OpenRegister\Service\Flow\Nodes\FlowFileWrite;
 use OCA\OpenRegister\Service\Flow\Nodes\WriteFileNode;
 use OCP\Files\File;
 use OCP\IL10N;
@@ -108,13 +111,13 @@ class WriteFileNodeTest extends TestCase {
 		$disabled->method('isEnabled')->willReturn(false);
 		$users->method('get')->willReturnCallback(static fn (string $uid): ?IUser => ['betalingen' => $user, 'vertrokken' => $disabled][$uid] ?? null);
 
+		$presentation = new FlowNodePresentation(l10n: $l10n, urls: $this->createMock(IURLGenerator::class));
+
 		return new WriteFileNode(
 			$this->objects,
-			$this->rights,
-			$this->files,
-			$users,
-			new FlowNodePresentation(l10n: $l10n, urls: $this->createMock(IURLGenerator::class)),
-			$this->scanner
+			new FlowFileWrite($this->rights, new FlowFileStore($this->objects, $this->files, $presentation, $this->scanner), $users, $presentation),
+			new FlowFilePlan($presentation),
+			$presentation
 		);
 	}//end node()
 
