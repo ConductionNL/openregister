@@ -430,11 +430,13 @@ All unit tests SHALL pass as part of `composer check:strict`, which runs `lint`,
 - **GIVEN** `php-pcov` is installed in the container
 - **WHEN** `php -d pcov.enabled=1 -d pcov.directory=/var/www/html/custom_apps/openregister/lib vendor/bin/phpunit -c phpunit-unit.xml --coverage-clover=coverage/clover.xml` is run
 - **THEN** a valid Clover XML report SHALL be generated with line-level coverage data
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Architecture\UnitCoverageConfigurationTest::testPcovWritesLineLevelCloverCoverage
 
 #### Scenario: Specific tests can be filtered
 - **GIVEN** a developer working on `ObjectService`
 - **WHEN** `phpunit -c phpunit-unit.xml --filter ObjectServiceTest` is run
 - **THEN** only `ObjectServiceTest` tests SHALL execute, enabling fast feedback loops
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Architecture\UnitCoverageConfigurationTest::testFilterRunsOnlyTheNamedTestClass
 
 ### Requirement: Test Naming Convention and File Organization
 
