@@ -403,3 +403,4 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 2026-12-26T16:43:17Z bb-1 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
 - 2026-12-26T16:51:04Z bb-6 end ConductionNL/openregister#17617,#17618,#17625,#17624: PRs #17640, #17641, #17644, #17645 opened
 - 2026-12-26T16:51:04Z bb-6 run-end 36m reason:tool-limit (the state branch fetch stalled for 10 minutes; the claim on filinq#3084 was not made) stories:ConductionNL/openregister#17617,ConductionNL/openregister#17618,ConductionNL/openregister#17625,ConductionNL/openregister#17624
+2026-12-26T16:50:40Z bb-2 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
