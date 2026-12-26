@@ -340,6 +340,8 @@ pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present
 - 2026-12-26T11:01:40Z jc-6 run-end 8m reason:other: auto-mode classifier blocked merging main into hermiq#2469 branch stories:none
 2026-12-26T11:06:44Z jc-7 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
 2026-12-26T11:14:21Z jc-8 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
+2026-12-26T11:31:07Z jc-7 end ConductionNL/openregister#17176 PR #17475 open for review (previous period, years, fiscal year)
+- 2026-12-26T11:31:07Z jc-7 run-end 30m reason:other: review queue empty; remaining ready stories wait on live checks, reviews or are claimed; openregister PR already used this run stories:ConductionNL/openregister#17176
 2026-12-26T11:24:53Z jc-1 start
 pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
 2026-12-26T11:24:20Z jc-5 end ConductionNL/portaliq#5117 archive PR portaliq#5317 (also 5121, 5123, 5124)
