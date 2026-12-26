@@ -27,9 +27,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Controller\Support;
 
 use OCA\OpenRegister\Db\EntityRelation;
-use OCA\OpenRegister\Db\MagicMapper\MagicObjectFinderInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
-use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaCatalogInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\ObjectAccessInterface;
@@ -58,11 +56,11 @@ class RelationSubjectWriteAccess {
 	private readonly ObjectAccessInterface $permissionHandler;
 
 	/**
-	 * ObjectEntity loader (for object-bound authz).
+	 * Finds the object an object-bound relation names.
 	 *
-	 * @var MagicObjectFinderInterface
+	 * @var RelationObjectResolver
 	 */
-	private readonly MagicObjectFinderInterface $magicMapper;
+	private readonly RelationObjectResolver $relationObjects;
 
 	/**
 	 * Schema and register loader.
@@ -101,7 +99,7 @@ class RelationSubjectWriteAccess {
 		$this->userFiles         = new UserFolderFile(rootFolder: $services->platform->rootFolder);
 		$this->permissionHandler = $services->domain->permissionHandler;
 		$this->catalog           = $services->mappers->catalog;
-		$this->magicMapper       = $this->catalog->tables();
+		$this->relationObjects   = new RelationObjectResolver(services: $services);
 		$this->emailParents      = new EmailParentObjectResolver(services: $services);
 		$this->logger            = $services->platform->session->logger;
 		$this->fileOwners        = $services->domain->fileOwners;
@@ -230,7 +228,7 @@ class RelationSubjectWriteAccess {
 	 * @return bool
 	 */
 	private function canUpdateObject(EntityRelation $relation, string $userId): bool {
-		$object = $this->resolveRelationObject(relation: $relation);
+		$object = $this->relationObjects->resolve(relation: $relation);
 		if ($object === null) {
 			return false;
 		}
@@ -332,76 +330,6 @@ class RelationSubjectWriteAccess {
 	private function updateAsk(Schema $schema, ObjectEntity $object): PermissionAsk {
 		return (new PermissionAsk(schema: $schema, action: 'update'))->about(object: $object, register: null);
 	}//end updateAsk()
-
-	/**
-	 * Resolve the relation's object, disambiguated by register and schema when given.
-	 *
-	 * @param EntityRelation $relation Relation row with a positive object id.
-	 *
-	 * @return ObjectEntity|null The object, or null (logged) when any lookup fails.
-	 */
-	private function resolveRelationObject(EntityRelation $relation): ObjectEntity|null {
-		try {
-			return $this->magicMapper->find(
-				identifier: $relation->getObjectId(),
-				register: $this->findRegister(registerId: $relation->getRegisterId()),
-				schema: $this->findSchema(schemaId: $relation->getSchemaId())
-			);
-		} catch (\Throwable $e) {
-			$this->warnUnresolved(relation: $relation, error: $e);
-			return null;
-		}
-	}//end resolveRelationObject()
-
-	/**
-	 * Log that a relation's object could not be resolved, so the check denies.
-	 *
-	 * @param EntityRelation $relation The relation.
-	 * @param \Throwable     $error    Why the lookup failed.
-	 *
-	 * @return void
-	 */
-	private function warnUnresolved(EntityRelation $relation, \Throwable $error): void {
-		$this->warnDenial(
-			message: '[EntityRelationsController] Object-bound auth check could not resolve object, denying',
-			context: [
-				'object_id'   => $relation->getObjectId(),
-				'register_id' => $relation->getRegisterId(),
-				'schema_id'   => $relation->getSchemaId(),
-				'error'       => $error->getMessage(),
-			]
-		);
-	}//end warnUnresolved()
-
-	/**
-	 * The register of an id, or null when there is no id.
-	 *
-	 * @param int|string|null $registerId The register id, or null.
-	 *
-	 * @return Register|null The register.
-	 */
-	private function findRegister(int|string|null $registerId): ?Register {
-		if ($registerId === null) {
-			return null;
-		}
-
-		return $this->catalog->registers()->find($registerId);
-	}//end findRegister()
-
-	/**
-	 * The schema of an id, or null when there is no id.
-	 *
-	 * @param int|string|null $schemaId The schema id, or null.
-	 *
-	 * @return Schema|null The schema.
-	 */
-	private function findSchema(int|string|null $schemaId): ?Schema {
-		if ($schemaId === null) {
-			return null;
-		}
-
-		return $this->catalog->schemas()->find($schemaId);
-	}//end findSchema()
 
 	/**
 	 * Load the schema the permission verdict is taken against.
