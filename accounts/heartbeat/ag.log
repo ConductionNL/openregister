@@ -119,3 +119,5 @@ pat-check ag-1 as=algorithm-conduction expected=none pat=absent verdict=MISMATCH
 - 2026-12-26T02:38:02Z ag-7 reviews: APPROVE stackiq#3009 (promotion, promo-check clean), thematiq#3796, openregister#17272
 - 2026-12-26T02:38:02Z ag-7 run-end 36m reason:other: time nearly used; pipelinq#5674 and buildiq#2638 left for a fresh run stories:ConductionNL/integriq#5273
 2026-12-26T02:43:13Z ag-4 start pat-check ag-4 as=algorithm-conduction expected=none pat=absent source=default type=? graphql=blocked write=WRITE expires=2026-12-26 verdict=MISMATCH
+2026-12-26T02:44:59Z ag-3 end ConductionNL/openregister#17277,#17223 reviewed (approve, fixed-and-handed-back); shillinq#4310 closed after merge
+2026-12-26T02:44:59Z ag-3 run-end 25m reason:other: stories left are in review, blocked on unmerged dependencies, or large refactors; stopped early stories:ConductionNL/openregister#17277,ConductionNL/openregister#17223,ConductionNL/shillinq#4310
