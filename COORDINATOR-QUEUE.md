@@ -1,0 +1,1 @@
+- 2026-12-26T10:20:38Z or-phpmd-coupling (pool rn-7) NOTE openregister#16566 approved by jc-8, auto-merge enabled by Ruben; follow-up (non-blocking review points): move SyncRecordResolver::ACTIONS/ACTION_* into ConflictResolution (resolver keeps aliases) to break the two-way reference, and pass objectUuid into ConflictResolution::entry().

@@ -252,3 +252,5 @@ pat-check rc as=bobdebouwer-conduction expected=Rubenclaude-conduction pat=prese
 2026-12-26T10:09:48Z rc-7 start pat-check rc as=bobdebouwer-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=MISMATCH
 2026-12-26T10:10:13Z rc-7 end none no GitHub writes: the PAT in the rc environment is bobdebouwer-conduction (bb), not Rubenclaude-conduction
 - 2026-12-26T10:10:13Z rc-7 run-end 2m reason:other: PAT belongs to another account (bb), no GitHub writes allowed stories:
+2026-12-26T10:17:02Z rc-8 start pat-check rc as=bobdebouwer-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=MISMATCH
+- 2026-12-26T10:17:23Z rc-8 run-end 6m reason:other: PAT in env authenticates as bobdebouwer-conduction (bb account), not Rubenclaude-conduction; no GitHub writes per step 1 stories:
