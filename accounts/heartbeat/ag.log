@@ -188,3 +188,8 @@ pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=absent so
 2026-12-26T05:31:28Z ag-2 end ConductionNL/portaliq#5133 only T04 (cloud render) left, claim released
 - 2026-12-26T05:31:28Z ag-2 run-end 15m reason:other: every ready story already has an open PR, is waiting on review or needs a cloud session; no PAT in env stories:ConductionNL/portaliq#5133
 2026-12-26T05:37:01Z ag-3 start pat-check ag-3 as=algorithm-conduction expected=none pat=absent source=default type=? graphql=blocked write=WRITE expires=2026-12-26 verdict=MISMATCH
+- 2026-12-26T05:39:48Z ag-7 end ConductionNL/integriq#5273 PR #5289: a refused note comment is kept on the case and posted again at night (jira-note-outbound-retry); Tempo retry waits on #5277, cloud proof still open
+- 2026-12-26T05:39:48Z ag-7 end ConductionNL/nextcloud-vue#3685 PR #3690: variantField and variantMap in CnStatWidgetForm, stacked on approved #3686
+- 2026-12-26T05:39:48Z ag-7 end ConductionNL/openregister#16954 PR #17348 into feature/refactoring: four lib/Db units under the floor; claim released
+- 2026-12-26T05:39:48Z ag-7 end ConductionNL/buildiq#2637 reviewed and approved (jc-2 floor part 1)
+- 2026-12-26T05:39:48Z ag-7 run-end 36m reason:other: time used; review queue left with a 420-line Newman PR and promotions claimed by others stories:ConductionNL/integriq#5273,ConductionNL/nextcloud-vue#3685,ConductionNL/openregister#16954
