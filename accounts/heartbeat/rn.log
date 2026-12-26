@@ -60,3 +60,5 @@ pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=prese
 2026-12-26T16:38:30Z rn-1 start
 - 2026-12-26T16:40:37Z rn-2 start
 pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
+- 2026-12-26T16:53:04Z rn-8 end ConductionNL/portaliq#5372 render check found the list dropped on an open record; fixed, ready PR #5403; merged main into portaliq#5369 to clear its conflict
+- 2026-12-26T16:53:04Z rn-8 run-end 31m reason:other: review queue empty; story moved to a ready PR, state fetch stalled ~8 min stories:ConductionNL/portaliq#5372,ConductionNL/portaliq#5369
