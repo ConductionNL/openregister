@@ -164,8 +164,8 @@ final class ReportSectionQueryDirectTest extends TestCase {
 		$asked = [];
 		$products = $this->createMock(\OCA\OpenRegister\Search\Service\Reporting\ReportFieldProduct::class);
 		$products->method('sum')->willReturnCallback(
-			static function (ReportSectionSource $source, array $filter, array $factors) use (&$asked): float {
-				$asked[] = [$filter, $factors];
+			static function (ReportSectionSource $source, array $call) use (&$asked): float {
+				$asked[] = [$call['filter'], $call['args']['factors']];
 				return 260.0;
 			}
 		);

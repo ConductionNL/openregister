@@ -309,18 +309,37 @@ final class ReportMetricExpression {
 	 * @throws InvalidArgumentException For an unknown function or bad arguments.
 	 */
 	private function parseCall(string $name): array {
-		if (strtoupper($name) === 'DATEDIFF') {
-			return $this->parseDateDiff();
-		}
+		return ($this->parseNamedCall(name: $name) ?? $this->parseAggregateCall(name: $name));
+	}//end parseCall()
 
-		if (strtoupper($name) === 'SUMPRODUCT') {
-			return $this->parseSumProduct();
-		}
+	/**
+	 * Parse a call that is not an aggregate: DATEDIFF, SUMPRODUCT, WITHIN or GROUPS.
+	 *
+	 * @param string $name The function name.
+	 *
+	 * @return array<string, mixed>|null The call, or null when the name is none of these.
+	 *
+	 * @throws InvalidArgumentException For bad arguments.
+	 */
+	private function parseNamedCall(string $name): ?array {
+		return match (strtoupper($name)) {
+			'DATEDIFF' => $this->parseDateDiff(),
+			'SUMPRODUCT' => $this->parseSumProduct(),
+			'WITHIN', 'GROUPS' => $this->parseSectionCall(name: $name),
+			default => null,
+		};
+	}//end parseNamedCall()
 
-		if (in_array(strtoupper($name), ['WITHIN', 'GROUPS'], true) === true) {
-			return $this->parseSectionCall(name: $name);
-		}
-
+	/**
+	 * Parse the arguments of an aggregate: COUNT, SUM, AVG, MIN or MAX.
+	 *
+	 * @param string $name The function name.
+	 *
+	 * @return array<string, mixed>
+	 *
+	 * @throws InvalidArgumentException For an unknown function or bad arguments.
+	 */
+	private function parseAggregateCall(string $name): array {
 		$metric = self::aggregateOf(name: $name);
 		$this->expect(operator: '(');
 		if ($metric === 'count') {
@@ -331,7 +350,7 @@ final class ReportMetricExpression {
 		$this->expect(operator: ')');
 
 		return ['metric' => $metric, 'field' => $field, 'filter' => []];
-	}//end parseCall()
+	}//end parseAggregateCall()
 
 	/**
 	 * The aggregate metric a function name calls.

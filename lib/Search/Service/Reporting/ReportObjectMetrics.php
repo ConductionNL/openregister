@@ -48,10 +48,12 @@ class ReportObjectMetrics {
 	/**
 	 * The answer to a DATEDIFF or SUMPRODUCT call, or null when it has none.
 	 *
-	 * @param string               $metric The call, ReportMetricExpression::DATEDIFF or ::SUMPRODUCT.
+	 * The call names ReportMetricExpression::DATEDIFF or ::SUMPRODUCT, the section filter
+	 * narrowed to the period, and its arguments: `{later, earlier, unit}` for DATEDIFF,
+	 * `{factors}` for SUMPRODUCT.
+	 *
 	 * @param ReportSectionSource  $source Where the section counts.
-	 * @param array<string, mixed> $filter The section filter, narrowed to the period.
-	 * @param array<string, mixed> $args   `{later, earlier, unit}` for DATEDIFF, `{factors}` for SUMPRODUCT.
+	 * @param array<string, mixed> $call   `{metric, filter, args}`.
 	 *
 	 * @return float|null
 	 *
@@ -60,11 +62,11 @@ class ReportObjectMetrics {
 	 *
 	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-custom-calculated-metrics
 	 */
-	public function answer(string $metric, ReportSectionSource $source, array $filter, array $args): ?float {
-		if ($metric === ReportMetricExpression::SUMPRODUCT) {
-			return $this->products->sum(source: $source, filter: $filter, factors: $args['factors']);
+	public function answer(ReportSectionSource $source, array $call): ?float {
+		if ($call['metric'] === ReportMetricExpression::SUMPRODUCT) {
+			return $this->products->sum(source: $source, call: $call);
 		}
 
-		return $this->dates->average(source: $source, filter: $filter, dates: $args);
+		return $this->dates->average(source: $source, filter: $call['filter'], dates: $call['args']);
 	}//end answer()
 }//end class

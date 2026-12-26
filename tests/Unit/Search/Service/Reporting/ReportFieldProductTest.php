@@ -99,7 +99,7 @@ final class ReportFieldProductTest extends TestCase {
 				],
 			]);
 
-		$sum = $this->service()->sum(source: self::source(), filter: ['query' => 'nextcloud'], factors: ['position', 'impressions']);
+		$sum = $this->service()->sum(source: self::source(), call: ['filter' => ['query' => 'nextcloud'], 'args' => ['factors' => ['position', 'impressions']]]);
 
 		// 2 * 10 + 8 * 30; the object without impressions adds nothing.
 		$this->assertEqualsWithDelta(260.0, $sum, 0.0001);
@@ -109,7 +109,7 @@ final class ReportFieldProductTest extends TestCase {
 	public function testNoObjectWithBothNumbersHasNoValue(): void {
 		$this->objects->method('searchObjectsPaginated')->willReturn(['total' => 1, 'results' => [['position' => 'top', 'impressions' => 3]]]);
 
-		$this->assertNull($this->service()->sum(source: self::source(), filter: [], factors: ['position', 'impressions']));
+		$this->assertNull($this->service()->sum(source: self::source(), call: ['filter' => [], 'args' => ['factors' => ['position', 'impressions']]]));
 	}
 
 	public function testAPropertyTheCallerMayNotReadRefusesTheMetric(): void {
@@ -117,7 +117,7 @@ final class ReportFieldProductTest extends TestCase {
 		$this->expectException(NotAuthorizedException::class);
 		$this->expectExceptionMessage('geheim');
 
-		$this->service()->sum(source: self::source(), filter: [], factors: ['position', 'geheim']);
+		$this->service()->sum(source: self::source(), call: ['filter' => [], 'args' => ['factors' => ['position', 'geheim']]]);
 	}
 
 	public function testAnUnreadableSchemaRefusesTheMetric(): void {
@@ -125,6 +125,6 @@ final class ReportFieldProductTest extends TestCase {
 		$this->objects->expects($this->never())->method('searchObjectsPaginated');
 		$this->expectException(NotAuthorizedException::class);
 
-		$this->service()->sum(source: self::source(), filter: [], factors: ['position', 'impressions']);
+		$this->service()->sum(source: self::source(), call: ['filter' => [], 'args' => ['factors' => ['position', 'impressions']]]);
 	}
 }//end class

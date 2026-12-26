@@ -145,7 +145,7 @@ class ReportSectionQuery {
 				}
 
 				if ($metric === ReportMetricExpression::DATEDIFF || $metric === ReportMetricExpression::SUMPRODUCT) {
-					return $this->objectMetric(metric: $metric, source: $source, filter: $filter, args: $dates);
+					return $this->objectMetric(source: $source, call: ['metric' => $metric, 'filter' => $filter, 'args' => $dates]);
 				}
 
 				return $this->scalar(
@@ -178,10 +178,8 @@ class ReportSectionQuery {
 	/**
 	 * The DATEDIFF or SUMPRODUCT of a calculated metric, with the caller's rights.
 	 *
-	 * @param string               $metric The call.
 	 * @param ReportSectionSource  $source Where the section counts.
-	 * @param array<string, mixed> $filter The source filter, narrowed to the period.
-	 * @param array<string, mixed> $args   The call's arguments.
+	 * @param array<string, mixed> $call   `{metric, filter, args}`: the call, the source filter narrowed to the period, and its arguments.
 	 *
 	 * @return float|null
 	 *
@@ -189,12 +187,12 @@ class ReportSectionQuery {
 	 *
 	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-custom-calculated-metrics
 	 */
-	private function objectMetric(string $metric, ReportSectionSource $source, array $filter, array $args): ?float {
+	private function objectMetric(ReportSectionSource $source, array $call): ?float {
 		if ($this->objects === null) {
-			throw new InvalidArgumentException(strtoupper($metric).' is not available here');
+			throw new InvalidArgumentException(strtoupper($call['metric']).' is not available here');
 		}
 
-		return $this->objects->answer(metric: $metric, source: $source, filter: $filter, args: $args);
+		return $this->objects->answer(source: $source, call: $call);
 	}//end objectMetric()
 
 	/**

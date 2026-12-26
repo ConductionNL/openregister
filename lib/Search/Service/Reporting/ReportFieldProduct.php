@@ -50,9 +50,8 @@ class ReportFieldProduct {
 	/**
 	 * The sum of `first * second` over the section's objects; null when no object has both.
 	 *
-	 * @param ReportSectionSource         $source  Where the section counts.
-	 * @param array<string, mixed>        $filter  The section filter, narrowed to the period.
-	 * @param array{0: string, 1: string} $factors The two number fields.
+	 * @param ReportSectionSource  $source Where the section counts.
+	 * @param array<string, mixed> $call   `{filter, args: {factors}}`: the period filter and the two number fields.
 	 *
 	 * @return float|null
 	 *
@@ -61,12 +60,13 @@ class ReportFieldProduct {
 	 *
 	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-custom-calculated-metrics
 	 */
-	public function sum(ReportSectionSource $source, array $filter, array $factors): ?float {
+	public function sum(ReportSectionSource $source, array $call): ?float {
 		[$register, $schema] = $this->reader->pair(registerRef: $source->register, schemaRef: $source->schema);
 
+		$factors = $call['args']['factors'];
 		$sum = null;
-		foreach ($this->reader->rows(register: $register, schema: $schema, filter: $filter, fields: [$factors[0], $factors[1]]) as $row) {
-			$product = self::product(row: $row, first: $factors[0], second: $factors[1]);
+		foreach ($this->reader->rows(register: $register, schema: $schema, filter: $call['filter'], fields: [$factors[0], $factors[1]]) as $row) {
+			$product = self::product(row: $row, factors: $factors);
 			if ($product !== null) {
 				$sum = (($sum ?? 0.0) + $product);
 			}
@@ -78,17 +78,16 @@ class ReportFieldProduct {
 	/**
 	 * The product of two number fields on one object, or null when either is missing or not a number.
 	 *
-	 * @param array<string, mixed> $row    The rendered object.
-	 * @param string               $first  The first field.
-	 * @param string               $second The second field.
+	 * @param array<string, mixed>        $row     The rendered object.
+	 * @param array{0: string, 1: string} $factors The two number fields.
 	 *
 	 * @return float|null
 	 *
 	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-custom-calculated-metrics
 	 */
-	public static function product(array $row, string $first, string $second): ?float {
-		$left = ReportRowFields::valueOf(row: $row, field: $first);
-		$right = ReportRowFields::valueOf(row: $row, field: $second);
+	public static function product(array $row, array $factors): ?float {
+		$left = ReportRowFields::valueOf(row: $row, field: $factors[0]);
+		$right = ReportRowFields::valueOf(row: $row, field: $factors[1]);
 		if (is_numeric($left) === false || is_numeric($right) === false) {
 			return null;
 		}
