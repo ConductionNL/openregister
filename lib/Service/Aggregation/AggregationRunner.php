@@ -46,7 +46,9 @@ use OCA\OpenRegister\Db\MagicMapper\MagicColumnNameTrait;
 use OCA\OpenRegister\Db\MagicMapper\OrganisationlessAdmission;
 use OCA\OpenRegister\Db\MagicMapper\OrganisationScopeResolverInterface;
 use OCA\OpenRegister\Db\MagicMapper\ScanLifecyclePredicate;
+use OCA\OpenRegister\Db\MagicMapper\ScanListLenses;
 use OCA\OpenRegister\Db\MagicMapper\ScanOrganisationPredicate;
+use OCA\OpenRegister\Db\MagicMapper\ScanTable;
 use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\RegisterSchema;
 use OCA\OpenRegister\Db\RegisterMapperInterface;
@@ -56,11 +58,7 @@ use OCA\OpenRegister\Db\SchemaMapperInterface;
 use OCA\OpenRegister\Exception\NotAuthorizedException;
 use OCA\OpenRegister\Exception\RegisterNotFoundException;
 use OCA\OpenRegister\Exception\SchemaNotInRegisterException;
-use OCA\OpenRegister\Service\Object\DraftListLens;
-use OCA\OpenRegister\Service\Object\DraftListing;
 use OCA\OpenRegister\Service\Object\PermissionHandlerInterface;
-use OCA\OpenRegister\Service\Object\PreservedListing;
-use OCA\OpenRegister\Service\Object\PreservedListLens;
 use OCA\OpenRegister\Service\Object\TranslationHandler;
 use OCA\OpenRegister\Service\ObjectSource\DbalAggregationShape;
 use OCA\OpenRegister\Service\ObjectSource\DbalMetricRequest;
@@ -3308,112 +3306,14 @@ class AggregationRunner implements AggregationRunnerInterface, AdhocAggregationI
 			$query->where(predicate: $predicate->sql);
 		}
 
-		$this->addDraftPredicate(query: $query, schema: $schema);
-		$this->addPreservedPredicate(query: $query, schema: $schema);
+		$lenses = new ScanListLenses(
+			healer: $this->magicMapper->getMetadataColumnHealer(),
+			owner: $this->caller->userSession->getUser()?->getUID()
+		);
+		foreach ($lenses->predicates(schema: $schema, table: new ScanTable(name: $query->tableName, platform: $query->platform)) as $predicate) {
+			$query->where(predicate: $predicate->sql, bindings: $predicate->bindings);
+		}
 	}//end addLifecyclePredicates()
-
-	/**
-	 * Add PreservedListLens's clause for the working set, as a list with no
-	 * query has it: a preserved object stays out, on a schema that offers the
-	 * regime (archiving-as-a-process-with-sign-off).
-	 *
-	 * @param NativeAggregationQuery $query  The query being built
-	 * @param Schema                 $schema The schema
-	 *
-	 * @return void
-	 *
-	 * @spec openspec/specs/object-lifecycle/spec.md#requirement-a-preservation-regime-sits-between-active-and-transferred-req-aps-006
-	 */
-	private function addPreservedPredicate(NativeAggregationQuery $query, Schema $schema): void {
-		if ($schema->isPreservationEnabled() === false) {
-			return;
-		}
-
-		$predicate = (new PreservedListLens())->clauseFor(
-			listing: new PreservedListing(
-				mode: PreservedListLens::EXCLUDE,
-				schema: $schema,
-				platform: $query->platform,
-				columnMissing: in_array(PreservedListLens::COLUMN, $this->magicMapper->getMetadataColumnHealer()->missingFor(tableName: $query->tableName), true)
-			),
-			columnPrefix: ''
-		);
-		if ($predicate !== null) {
-			$query->where(predicate: $predicate);
-		}
-	}//end addPreservedPredicate()
-
-	/**
-	 * Add DraftListLens's clause for the mode a list with no query uses.
-	 *
-	 * Left out of a table that has no `_status` column (REQ-MTH-002).
-	 *
-	 * @param NativeAggregationQuery $query  The query being built
-	 * @param Schema                 $schema The schema
-	 *
-	 * @return void
-	 *
-	 * @spec openspec/specs/aggregation-api/spec.md
-	 */
-	private function addDraftPredicate(NativeAggregationQuery $query, Schema $schema): void {
-		$draftLens = new DraftListLens();
-		if ($this->statusColumnMissing(query: $query) === true) {
-			return;
-		}
-
-		$draftOwner     = $this->caller->userSession->getUser()?->getUID();
-		$draftPredicate = $draftLens->clauseFor(
-			listing: new DraftListing(mode: $draftLens->modeFor(query: [], schema: $schema), owner: self::draftOwnerBinding(owner: $draftOwner)),
-			columnPrefix: ''
-		);
-		if ($draftPredicate === null) {
-			return;
-		}
-
-		$query->where(predicate: $draftPredicate, bindings: self::draftBindings(predicate: $draftPredicate, owner: $draftOwner));
-	}//end addDraftPredicate()
-
-	/**
-	 * Whether the magic table lacks the `_status` column the draft lens reads.
-	 *
-	 * @param NativeAggregationQuery $query The query being built
-	 *
-	 * @return bool
-	 */
-	private function statusColumnMissing(NativeAggregationQuery $query): bool {
-		return in_array('_status', $this->magicMapper->getMetadataColumnHealer()->missingFor(tableName: $query->tableName), true);
-	}//end statusColumnMissing()
-
-	/**
-	 * The owner placeholder of the draft lens: `?` for a signed-in caller with an id, else null.
-	 *
-	 * @param string|null $owner The caller's id
-	 *
-	 * @return string|null
-	 */
-	private static function draftOwnerBinding(?string $owner): ?string {
-		if ($owner !== null && $owner !== '') {
-			return '?';
-		}
-
-		return null;
-	}//end draftOwnerBinding()
-
-	/**
-	 * The bindings of the draft predicate: the owner when the predicate carries its placeholder.
-	 *
-	 * @param string      $predicate The draft predicate
-	 * @param string|null $owner     The caller's id
-	 *
-	 * @return array<int, string>
-	 */
-	private static function draftBindings(string $predicate, ?string $owner): array {
-		if (self::draftOwnerBinding(owner: $owner) !== null && str_contains($predicate, '?') === true) {
-			return [$owner];
-		}
-
-		return [];
-	}//end draftBindings()
 
 	/**
 	 * The organisation scope the list path would apply to this register and schema.

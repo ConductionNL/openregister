@@ -49,9 +49,10 @@ use PHPUnit\Framework\TestCase;
 use ReflectionMethod;
 
 /**
- * Pins addDraftPredicate() for a missing status column, an anonymous caller, a
- * caller whose id is empty and a named caller, and addOperatorPredicates() for
- * every operator it knows, in map order, plus one it does not.
+ * Pins that addLifecyclePredicates() applies the shared draft lens with the
+ * caller's binding (the lens itself is pinned in ScanListLensesTest), and
+ * addOperatorPredicates() for every operator it knows, in map order, plus one
+ * it does not.
  */
 class AggregationRunnerNativePredicateTest extends TestCase {
 
@@ -105,40 +106,35 @@ class AggregationRunnerNativePredicateTest extends TestCase {
 	}
 
 	/**
-	 * Run addDraftPredicate() and return the WHERE clause and its bindings.
+	 * Run addLifecyclePredicates() and return the WHERE clause and its bindings.
 	 *
 	 * @param AggregationRunner $runner The runner.
 	 *
 	 * @return array{0: string, 1: array<int, mixed>}
 	 */
-	private function draftPredicate(AggregationRunner $runner): array {
+	private function lifecyclePredicates(AggregationRunner $runner): array {
 		$query = $this->query();
-		(new ReflectionMethod(AggregationRunner::class, 'addDraftPredicate'))->invoke($runner, $query, new Schema());
+		(new ReflectionMethod(AggregationRunner::class, 'addLifecyclePredicates'))->invoke($runner, $query, new Schema());
 
 		return [$query->whereSql(), $query->bindings()];
 	}
 
-	public function testNoDraftPredicateWithoutAStatusColumn(): void {
-		$this->assertSame(['', []], $this->draftPredicate($this->runner(uid: 'alice', statusMissing: true)));
+	public function testTheDraftLensIsLeftOutWithoutAStatusColumn(): void {
+		[$sql, $bindings] = $this->lifecyclePredicates($this->runner(uid: 'alice', statusMissing: true));
+
+		$this->assertStringContainsString('_deleted', $sql);
+		$this->assertStringNotContainsString('_status', $sql);
+		$this->assertSame([], $bindings);
 	}
 
-	public function testAnAnonymousAndAnEmptyCallerSeeNoDraftsAndBindNothing(): void {
-		[$anonymous, $anonymousBindings] = $this->draftPredicate($this->runner(uid: null));
-		[$empty, $emptyBindings] = $this->draftPredicate($this->runner(uid: ''));
+	public function testTheDraftLensBindsTheSignedInCaller(): void {
+		[$named, $bindings] = $this->lifecyclePredicates($this->runner(uid: 'alice'));
+		[$anonymous, $anonymousBindings] = $this->lifecyclePredicates($this->runner(uid: null));
 
-		$this->assertNotSame('', $anonymous);
-		$this->assertStringNotContainsString('?', $anonymous);
-		$this->assertSame([], $anonymousBindings);
-		$this->assertSame($anonymous, $empty);
-		$this->assertSame([], $emptyBindings);
-	}
-
-	public function testANamedCallerAlsoSeesTheirOwnDraftsThroughOneBinding(): void {
-		[$named, $bindings] = $this->draftPredicate($this->runner(uid: 'alice'));
-		[$anonymous] = $this->draftPredicate($this->runner(uid: null));
-
-		$this->assertSame('(' . $anonymous . ' OR _owner = ?)', $named);
+		$this->assertStringEndsWith(' OR _owner = ?)', $named);
 		$this->assertSame(['alice'], $bindings);
+		$this->assertStringContainsString('_status', $anonymous);
+		$this->assertSame([], $anonymousBindings);
 	}
 
 	public function testOperatorPredicatesFollowTheMapOrder(): void {
