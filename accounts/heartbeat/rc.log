@@ -390,3 +390,4 @@ pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=prese
 - 2026-12-26T16:29:34Z rc-7 run-end 41m reason:story-done-next-taken stories:ConductionNL/hydra#946,ConductionNL/hydra#859,ConductionNL/hydra#854,ConductionNL/hydra#864,ConductionNL/portaliq#5254,ConductionNL/decidiq#3240,ConductionNL/pipelinq#5614
 2026-12-26T16:17:47Z rc-8 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
 2026-12-26T16:27:46Z rc-1 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
+2026-12-26T16:35:17Z rc-2 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
