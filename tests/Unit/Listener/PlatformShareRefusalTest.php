@@ -50,6 +50,7 @@ use RuntimeException;
  * @uses \OCA\OpenRegister\Db\Schema\ConfigurationValidator
  * @uses \OCA\OpenRegister\Db\Schema\ConfigurationValueRules
  * @uses \OCA\OpenRegister\Service\Sharing\PlatformShareGate
+ * @uses \OCA\OpenRegister\Service\Sharing\PlatformShareObjects
  * @uses \OCA\OpenRegister\Service\Sharing\PlatformSharePermissions
  */
 class PlatformShareRefusalTest extends TestCase {

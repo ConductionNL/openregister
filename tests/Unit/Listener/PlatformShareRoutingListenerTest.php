@@ -45,6 +45,7 @@ use Psr\Log\LoggerInterface;
 /**
  * @covers \OCA\OpenRegister\Listener\PlatformShareRoutingListener
  * @uses   \OCA\OpenRegister\Service\Sharing\PlatformShareGate
+ * @uses   \OCA\OpenRegister\Service\Sharing\PlatformShareObjects
  * @uses   \OCA\OpenRegister\Service\Sharing\PlatformSharePermissions
  * @uses   \OCA\OpenRegister\Db\ObjectEntity
  * @uses   \OCA\OpenRegister\Db\Schema
