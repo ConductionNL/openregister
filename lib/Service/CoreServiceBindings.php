@@ -633,6 +633,7 @@ final class CoreServiceBindings {
 		CoreObjectGrantResolverInterface::class => ObjectGrantResolver::class,
 		ObjectGrantsReportInterface::class => ObjectGrantsReport::class,
 		ObjectOwnershipServiceInterface::class => ObjectOwnershipService::class,
+		\OCA\OpenRegister\Kernel\Contracts\Core\ObjectOwnerAssignInterface::class => ObjectOwnershipService::class,
 		ObjectScopeResolverInterface::class => ObjectScopeResolver::class,
 		\OCA\OpenRegister\Kernel\Contracts\Core\SchemaReferenceResolverInterface::class
 			=> \OCA\OpenRegister\Service\Object\SaveObject\RelationCascadeHandler::class,
