@@ -1360,6 +1360,8 @@ deptrac:
         - type: directory
           value: 'lib/Db/MagicMapper/WhereClauseRequest[.]php$'
         - type: directory
+          value: 'lib/Db/MagicMapper/Plan/[^/]*$'
+        - type: directory
           value: 'lib/Db/ObjectReadState/[^/]*$'
         - type: directory
           value: 'lib/Db/ObjectRelation/[^/]*$'
