@@ -1660,6 +1660,8 @@ deptrac:
         - type: directory
           value: 'lib/Service/Deferral/DeferredChunkPacking[.]php$'
         - type: directory
+          value: 'lib/Service/Deferral/DeferredEntryFitter[.]php$'
+        - type: directory
           value: 'lib/Service/Deferral/DeferredEntryObjectResolver[.]php$'
         - type: directory
           value: 'lib/Service/Deferral/DeferredEntryStore[.]php$'

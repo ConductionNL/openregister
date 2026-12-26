@@ -836,6 +836,7 @@ components:
       - ".*/lib/Service/Decision/ReviewDeclarationException[.]php"
       - ".*/lib/Service/Deferral/DeferralQueueServices[.]php"
       - ".*/lib/Service/Deferral/DeferredChunkPacking[.]php"
+      - ".*/lib/Service/Deferral/DeferredEntryFitter[.]php"
       - ".*/lib/Service/Deferral/DeferredEntryObjectResolver[.]php"
       - ".*/lib/Service/Deferral/DeferredEntryStore[.]php"
       - ".*/lib/Service/Deferral/DeferredListenerContext[.]php"
