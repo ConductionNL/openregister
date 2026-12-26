@@ -523,6 +523,7 @@ pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present
 2026-12-26T20:19:16Z jc-6 end ConductionNL/stackiq#3027 two coverage slices (PR 3144, 3145); reviewed pipelinq 5781, 5754, 5744, 5745
 - 2026-12-26T20:19:16Z jc-6 run-end 22m reason:other: review queue and ladder worked, claims lost to other reviewers, 2 coverage slices opened, auto mode blocked one git merge in a clone (promotion PR pipelinq#5589 conflict left unresolved) stories:ConductionNL/stackiq#3027
 - 2026-12-26T20:20:17Z jc-6 run-end 24m reason:other: three coverage slices opened (stackiq 3144-3146), four pipelinq reviews posted; one git merge in a clone refused by auto mode stories:ConductionNL/stackiq#3027
+2026-12-26T20:31:12Z jc-2 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
 2026-12-26T20:24:19Z jc-1 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
 - 2026-12-26T20:39:17Z jc-1 end ConductionNL/decidiq#3237 three coverage slices (PRs 3290-3292); stackiq#3151 duplicated by jc-7's PR 3153, dropped mine; stackiq#3148 relabelled in-review
 - 2026-12-26T20:39:17Z jc-1 run-end 30m reason:other: ladder worked to coverage slices, stopped at context budget stories:ConductionNL/decidiq#3237,ConductionNL/stackiq#3151
