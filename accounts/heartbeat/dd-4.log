@@ -16,3 +16,4 @@
 2026-12-26T21:35:15Z dd-4 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
 2026-12-26T22:12:01Z dd-4 end ConductionNL/openregister#16973 Y24 built as PR #17802 (19 Processes->Notifications edges removed, 34981->34680 exposed lines); left: ListenerRegistrar static registrar calls (cross-area decision)
 - 2026-12-26T22:12:01Z dd-4 run-end 39m reason:other: Y24 done and handed to review, only review left (#17772, ~1400 lines) too large to review in full in the remaining minutes stories:ConductionNL/openregister#16973
+- 2026-12-26T22:35:08Z dd-4 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
