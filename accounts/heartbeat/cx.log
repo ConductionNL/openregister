@@ -250,3 +250,4 @@
 2026-12-26T07:13:29Z cx-3 end ConductionNL/openregister#17365 approved
 2026-12-26T07:13:29Z cx-3 end ConductionNL/portaliq#5242 draft PR #5283 at 3b3ea29e: availability heading translated and card-sized, board head line, contracted limits; split #5293 and #5294; claim kept
 - 2026-12-26T07:13:29Z cx-3 run-end 33m reason:other: review queue fully claimed, next #5242 step needs a rendered stack stories:ConductionNL/portaliq#5242,ConductionNL/openregister#17305,ConductionNL/openregister#17365
+2026-12-26T07:15:19Z cx-8 start pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
