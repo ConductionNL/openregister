@@ -1,1 +1,3 @@
 2026-12-26T13:05:25Z bb-4 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
+2026-12-26T13:11:48Z bb-4 end ConductionNL/pipelinq#5688 maintainability gate fix pushed (31e983a9)
+- 2026-12-26T13:11:48Z bb-4 run-end 12m reason:other: PAT expires today; remaining stories wait on other PRs or a server setting, review queue only held a 10k-line conflict stories:ConductionNL/pipelinq#5688
