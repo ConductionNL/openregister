@@ -30,7 +30,7 @@ use OCA\OpenRegister\Db\Mapping;
 use OCA\OpenRegister\Db\MappingMapper;
 use OCA\OpenRegister\Db\Organisation;
 use OCA\OpenRegister\Db\OrganisationMapper;
-use OCA\OpenRegister\Db\Tenancy\TenancyServices;
+use OCA\OpenRegister\Db\Tenancy\MapperTenancy;
 use OCP\ICache;
 use OCP\ICacheFactory;
 use OCP\IDBConnection;
@@ -52,7 +52,7 @@ use Psr\Log\NullLogger;
  * @uses   \OCA\OpenRegister\Db\Tenancy\OrganisationFilterTrait
  * @uses   \OCA\OpenRegister\Db\Tenancy\OrganisationWriteGuardTrait
  * @uses   \OCA\OpenRegister\Db\Tenancy\TenancyIdentityTrait
- * @uses   \OCA\OpenRegister\Db\Tenancy\TenancyServices
+ * @uses   \OCA\OpenRegister\Db\Tenancy\MapperTenancy
  * @uses   \OCA\OpenRegister\Kernel\Contracts\AdministratorCheck
  * @uses   \OCA\OpenRegister\Service\AnonymousEvaluationContext
  * @uses   \OCA\OpenRegister\Service\Rbac\AuthorizationRuleEvaluator
@@ -208,6 +208,6 @@ final class MappingMapperTenancyGoldenTest extends TestCase {
 		$caches = $this->createMock(ICacheFactory::class);
 		$caches->method('createDistributed')->willReturn($this->createMock(ICache::class));
 
-		return new MappingMapper($db, new TenancyServices($organisations, $session, $groups), $caches, new NullLogger());
+		return new MappingMapper($db, new MapperTenancy($db, $organisations, $session, $groups), $caches, new NullLogger());
 	}//end mapper()
 }//end class

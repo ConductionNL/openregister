@@ -21,22 +21,19 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Db;
 
 use OCA\OpenRegister\Db\FederatedShareMapper;
-use OCA\OpenRegister\Db\OrganisationMapper;
-use OCA\OpenRegister\Db\Tenancy\TenancyServices;
+use OCA\OpenRegister\Tests\Unit\Db\Tenancy\RecordingMapperTenancy;
 use OCP\DB\IResult;
 use OCP\DB\QueryBuilder\IExpressionBuilder;
 use OCP\DB\QueryBuilder\IQueryBuilder;
 use OCP\IAppConfig;
 use OCP\IDBConnection;
-use OCP\IGroupManager;
-use OCP\IUserSession;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The administrator report reads every live outgoing share, across organisations.
  *
  * @covers \OCA\OpenRegister\Db\FederatedShareMapper
- * @uses \OCA\OpenRegister\Db\Tenancy\TenancyServices
+ * @uses \OCA\OpenRegister\Tests\Unit\Db\Tenancy\RecordingMapperTenancy
  */
 class FederatedShareMapperLiveOutgoingTest extends TestCase {
 
@@ -69,23 +66,11 @@ class FederatedShareMapperLiveOutgoingTest extends TestCase {
 		$db = $this->createMock(IDBConnection::class);
 		$db->method('getQueryBuilder')->willReturn($qb);
 
-		$mapper = new class($db, new TenancyServices($this->createMock(OrganisationMapper::class), $this->createMock(IUserSession::class), $this->createMock(IGroupManager::class)), $this->createMock(IAppConfig::class)) extends FederatedShareMapper {
-
-			public bool $filtered = false;
-
-			protected function applyOrganisationFilter(
-				IQueryBuilder $qb,
-				string $columnName = 'organisation',
-				bool $allowNullOrg = false,
-				string $tableAlias = '',
-				bool $multiTenancyEnabled = true,
-			): void {
-				$this->filtered = true;
-			}
-		};
+		$tenancy = new RecordingMapperTenancy();
+		$mapper  = new FederatedShareMapper($db, $tenancy, $this->createMock(IAppConfig::class));
 
 		$this->assertSame([], $mapper->findLiveOutgoingAcrossOrganisations());
-		$this->assertFalse($mapper->filtered);
+		$this->assertSame([], $tenancy->calls());
 		$this->assertSame(['direction = :p0', 'status NOT IN :p1'], $conditions);
 		$this->assertSame(['outgoing', ['revoked', 'declined']], $params);
 	}

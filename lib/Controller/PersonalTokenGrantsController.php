@@ -33,16 +33,11 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Controller;
 
-use DateTimeImmutable;
 use OCA\OpenRegister\Kernel\Contracts\AppIdentity;
+use OCA\OpenRegister\Controller\Support\PersonalTokenGrantDescription;
+use OCA\OpenRegister\Controller\Support\PersonalTokenGrantPreviewRun;
+use OCA\OpenRegister\Controller\Support\PersonalTokenGrantUpdateRun;
 use OCA\OpenRegister\Controller\Support\PersonalTokenGrantsServices;
-use OCA\OpenRegister\Db\ObjectEntity;
-use OCA\OpenRegister\Kernel\Contracts\ObjectRef;
-use OCA\OpenRegister\Service\Rbac\PersonalTokenActor;
-use OCA\OpenRegister\Service\Rbac\PersonalTokenRef;
-use OCA\OpenRegister\Service\Rbac\TokenGrant;
-use OCA\OpenRegister\Service\Rbac\TokenGrantIssue;
-use OCA\OpenRegister\Service\Rbac\TokenGrantWrite;
 use OCP\AppFramework\Controller;
 use OCA\OpenRegister\Service\Authorization\TokenGrantCeiling;
 use OCP\AppFramework\Http;
@@ -101,7 +96,7 @@ class PersonalTokenGrantsController extends Controller {
 			return self::refusal(status: Http::STATUS_NOT_FOUND, message: 'This token carries no grant');
 		}
 
-		return new JSONResponse(data: self::describe(tokenId: $tokenId, record: $record));
+		return new JSONResponse(data: (new PersonalTokenGrantDescription())->describe(tokenId: $tokenId, record: $record));
 	}//end show()
 
 	/**
@@ -119,19 +114,13 @@ class PersonalTokenGrantsController extends Controller {
 	#[NoAdminRequired]
 	public function update(string $tokenId): JSONResponse {
 		$uid = $this->uid();
-		$now = new DateTimeImmutable();
-		$grant = $this->request->getParam(TokenGrant::KEY);
-		$refusal = ($this->changeRefusal(uid: $uid) ?? $this->grantRefusal(grant: $grant, now: $now));
+		$refusal = $this->changeRefusal(uid: $uid);
 		if ($refusal !== null) {
 			return $refusal;
 		}
 
-		$record = $this->services->store->write(
-			token: new PersonalTokenRef(uid: (string) $uid, tokenId: $tokenId),
-			issue: new TokenGrantWrite(grant: $grant, actor: (string) $uid, now: $now, label: self::labelOf(label: $this->request->getParam('label')))
-		);
-
-		return new JSONResponse(data: self::describe(tokenId: $tokenId, record: $record));
+		return (new PersonalTokenGrantUpdateRun(services: $this->services, user: $this->userSession->getUser(), ceiling: $this->ceiling))
+			->answer(request: $this->request, uid: (string) $uid, tokenId: $tokenId);
 	}//end update()
 
 	/**
@@ -152,47 +141,6 @@ class PersonalTokenGrantsController extends Controller {
 
 		return null;
 	}//end changeRefusal()
-
-	/**
-	 * Refuse a grant that is not an object or cannot be issued (422), or that exceeds the issuer's own rights (403).
-	 *
-	 * @param mixed             $grant The grant as sent.
-	 * @param DateTimeImmutable $now   The moment of issue.
-	 *
-	 * @return JSONResponse|null The refusal, or null when the grant may be stored.
-	 */
-	private function grantRefusal(mixed $grant, DateTimeImmutable $now): ?JSONResponse {
-		if (is_array($grant) === false) {
-			return self::refusal(status: Http::STATUS_UNPROCESSABLE_ENTITY, message: 'a grant must be an object');
-		}
-
-		$refusal = $this->services->issuing->validator->refusalFor(
-			issue: new TokenGrantIssue(grant: $grant, issuerVerbs: $this->services->issuing->catalogue->verbs(), now: $now)
-		);
-		if ($refusal !== null) {
-			return self::refusal(status: Http::STATUS_UNPROCESSABLE_ENTITY, message: $refusal);
-		}
-
-		return $this->grantCeilingRefusal(grant: $grant);
-	}//end grantRefusal()
-
-	/**
-	 * Refuse a token grant that names a verb on a schema the issuer does not hold there.
-	 *
-	 * @param array<string, mixed> $grant The grant as sent.
-	 *
-	 * @return JSONResponse|null A 403 naming every excess right, or null when the grant may be stored.
-	 *
-	 * @spec openspec/specs/rbac-scopes/spec.md#requirement-nobody-grants-a-right-they-do-not-hold-req-rah-002
-	 */
-	private function grantCeilingRefusal(array $grant): ?JSONResponse {
-		$body = ($this->ceiling ?? new TokenGrantCeiling())->refusal(issuer: $this->userSession->getUser(), grant: $grant);
-		if ($body === null) {
-			return null;
-		}
-
-		return new JSONResponse(data: $body, statusCode: Http::STATUS_FORBIDDEN);
-	}//end grantCeilingRefusal()
 
 	/**
 	 * Take the grant off one of the caller's tokens.
@@ -249,7 +197,7 @@ class PersonalTokenGrantsController extends Controller {
 
 			$record = $this->services->store->read(uid: $uid, tokenId: $entry['tokenId']);
 			if ($record !== null) {
-				$results[] = self::describe(tokenId: $entry['tokenId'], record: $record);
+				$results[] = (new PersonalTokenGrantDescription())->describe(tokenId: $entry['tokenId'], record: $record);
 			}
 		}
 
@@ -334,7 +282,7 @@ class PersonalTokenGrantsController extends Controller {
 		$record    = $this->services->store->read(uid: $uid, tokenId: $tokenId);
 		$described = null;
 		if ($record !== null) {
-			$described = self::describe(tokenId: $tokenId, record: $record);
+			$described = (new PersonalTokenGrantDescription())->describe(tokenId: $tokenId, record: $record);
 		}
 
 		return [
@@ -364,99 +312,8 @@ class PersonalTokenGrantsController extends Controller {
 			return self::refusal(status: Http::STATUS_UNAUTHORIZED, message: 'not-logged-in');
 		}
 
-		$grant = TokenGrant::fromStored(stored: $this->request->getParam(TokenGrant::KEY));
-		$ref   = $this->objectRef();
-		if ($grant === null || $ref === null) {
-			return self::refusal(status: Http::STATUS_UNPROCESSABLE_ENTITY, message: 'a grant, a register, a schema and an object are required');
-		}
-
-		$preview = $this->previewOf(grant: $grant, ref: $ref);
-		if ($preview === null) {
-			return self::refusal(status: Http::STATUS_NOT_FOUND, message: 'Object not found');
-		}
-
-		return new JSONResponse(data: $preview);
+		return (new PersonalTokenGrantPreviewRun(services: $this->services))->answer(request: $this->request);
 	}//end preview()
-
-	/**
-	 * What the grant would let its token do on the object, or null when the
-	 * object cannot be read or the preview is not wired.
-	 *
-	 * @param TokenGrant $grant The grant.
-	 * @param ObjectRef  $ref   The object asked about.
-	 *
-	 * @return array<string, mixed>|null The preview.
-	 */
-	private function previewOf(TokenGrant $grant, ObjectRef $ref): ?array {
-		$object = $this->readableObject(ref: $ref);
-		if ($object === null || $this->services->previewing->schemas === null || $this->services->previewing->preview === null) {
-			return null;
-		}
-
-		try {
-			$schema = $this->services->previewing->schemas->find((string) $object->getSchema());
-		} catch (\Throwable $unreadable) {
-			return null;
-		}
-
-		return $this->services->previewing->preview->preview(grant: $grant, schema: $schema, object: $object, now: new DateTimeImmutable());
-	}//end previewOf()
-
-	/**
-	 * The object the preview is asked about, from the request.
-	 *
-	 * @return ObjectRef|null The reference, or null when a part is missing.
-	 */
-	private function objectRef(): ?ObjectRef {
-		$parts = [];
-		foreach (['register', 'schema', 'object'] as $name) {
-			$value = $this->request->getParam($name);
-			if (is_string($value) === false && is_int($value) === false) {
-				return null;
-			}
-
-			$value = trim((string) $value);
-			if ($value === '') {
-				return null;
-			}
-
-			$parts[$name] = $value;
-		}
-
-		return new ObjectRef(register: $parts['register'], schema: $parts['schema'], id: $parts['object']);
-	}//end objectRef()
-
-	/**
-	 * The object, when the caller may read it; read with no grant bound so the
-	 * preview is asked of the caller's own rights.
-	 *
-	 * @param ObjectRef $ref The object asked about.
-	 *
-	 * @return ObjectEntity|null The object, or null.
-	 */
-	private function readableObject(ObjectRef $ref): ?ObjectEntity {
-		$gate = $this->services->previewing->gate;
-		if ($gate === null) {
-			return null;
-		}
-
-		return $this->services->callers->source->runWithoutGrant(fn (): ?ObjectEntity => $gate->resolve(ref: $ref));
-	}//end readableObject()
-
-	/**
-	 * A token label as stored and shown: trimmed, at most 200 characters, or null.
-	 *
-	 * @param mixed $label The submitted or stored label.
-	 *
-	 * @return string|null The label, or null when there is none.
-	 */
-	private static function labelOf(mixed $label): ?string {
-		if (is_string($label) === false || trim($label) === '') {
-			return null;
-		}
-
-		return mb_substr(trim($label), 0, 200);
-	}//end labelOf()
 
 	/**
 	 * The calling user's uid.
@@ -475,45 +332,6 @@ class PersonalTokenGrantsController extends Controller {
 	private function isTokenCaller(): bool {
 		return $this->services->callers->binder->isTokenRequest() === true || $this->services->callers->source->isBound() === true;
 	}//end isTokenCaller()
-
-	/**
-	 * The answer for a stored record.
-	 *
-	 * @param string               $tokenId The token id.
-	 * @param array<string, mixed> $record  The stored record.
-	 *
-	 * @return array<string, mixed> The answer.
-	 */
-	private static function describe(string $tokenId, array $record): array {
-		$grant = self::grantOf(record: $record);
-
-		return [
-			'tokenId'  => $tokenId,
-			'label'    => self::labelOf(label: ($record['label'] ?? null)),
-			'actorVia' => PersonalTokenActor::idOf(tokenId: $tokenId),
-			'grant'    => $grant,
-			'readable' => ($grant !== null),
-			'issuedBy' => ($record['issuedBy'] ?? null),
-			'issuedAt' => ($record['issuedAt'] ?? null),
-			'renewals' => ($record['renewals'] ?? []),
-		];
-	}//end describe()
-
-	/**
-	 * The grant of a stored record, or null when it holds none.
-	 *
-	 * @param array<string, mixed> $record The stored record.
-	 *
-	 * @return array<string, mixed>|null The grant.
-	 */
-	private static function grantOf(array $record): ?array {
-		$grant = ($record['grant'] ?? null);
-		if (is_array($grant) === false) {
-			return null;
-		}
-
-		return $grant;
-	}//end grantOf()
 
 	/**
 	 * A refusal naming its reason.
