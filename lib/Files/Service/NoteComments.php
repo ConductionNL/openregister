@@ -355,13 +355,15 @@ class NoteComments {
 	 * @return array<string, mixed> The fields.
 	 */
 	private function accessFields(IComment $comment): array {
+		$lock = $this->lockService->lockedBy(comment: $comment);
+
 		return [
 			'visibility' => $this->readVisibility(comment: $comment),
 			'audienceGroups' => $this->readAudience(comment: $comment),
 			'locked' => $this->lockService->isLocked(comment: $comment),
-			'lockedBy' => $this->lockService->lockedBy(comment: $comment)['by'],
-			'lockedByDisplayName' => $this->displayNameOf(userId: $this->lockService->lockedBy(comment: $comment)['by']),
-			'lockedAt' => $this->lockService->lockedBy(comment: $comment)['at'],
+			'lockedBy' => $lock['by'],
+			'lockedByDisplayName' => $this->displayNameOf(userId: $lock['by']),
+			'lockedAt' => $lock['at'],
 		];
 	}//end accessFields()
 
