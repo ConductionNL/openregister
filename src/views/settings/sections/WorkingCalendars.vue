@@ -170,6 +170,20 @@ function fetchCalendars() {
 	)
 }
 
+/**
+ * The objects API address of a working calendar.
+ *
+ * @param {object} calendar The calendar
+ * @return {string} Its address
+ * @spec openspec/specs/flow-business-timers/spec.md#requirement-only-an-administrator-writes-a-calendar-and-a-referenced-one-cannot-be-deleted
+ */
+function calendarUrl(calendar) {
+	return generateUrl(
+		'/apps/openregister/api/v1/objects/flow-timers/working-calendar/'
+			+ (calendar['@self']?.id || calendar['@self']?.uuid),
+	)
+}
+
 export default {
 	name: 'WorkingCalendars',
 
@@ -319,30 +333,15 @@ export default {
 			this.outcome = null
 
 			try {
-				await axios.delete(
-					generateUrl(
-						'/apps/openregister/api/v1/objects/flow-timers/working-calendar/'
-							+ (calendar['@self']?.id || calendar['@self']?.uuid),
-					),
-				)
-				this.outcome = {
-					ok: true,
-					message: this.t('openregister', 'The calendar was deleted.'),
-				}
+				await axios.delete(calendarUrl(calendar))
+				this.outcome = { ok: true, message: this.t('openregister', 'The calendar was deleted.') }
 				await this.load()
 			} catch (error) {
 				// The refusal names the timers that keep this calendar alive.
 				// Replacing it with "could not delete" would remove the only
 				// information the reader needs to act.
-				this.outcome = {
-					ok: false,
-					message:
-						error.response?.data?.error
-						|| this.t(
-							'openregister',
-							'The calendar could not be deleted.',
-						),
-				}
+				const message = error.response?.data?.error || this.t('openregister', 'The calendar could not be deleted.')
+				this.outcome = { ok: false, message }
 			} finally {
 				this.busy = ''
 			}

@@ -239,6 +239,17 @@ function disagreeing(perAttribute) {
 }
 
 /**
+ * A field of an object's metadata, else the same field on the object itself.
+ *
+ * @param {object|null} object The object
+ * @param {string} field 'register' or 'schema'
+ * @return {string|number|undefined} The value
+ */
+function objectField(object, field) {
+	return object?.['@self']?.[field] ?? object?.[field]
+}
+
+/**
  * Steward-facing conflict-resolution modal (ADR-045 #E). Computes, per
  * attribute, the set of DISAGREEING values across the master object's linked
  * source records (attributes with a single value, or full agreement, are
@@ -517,12 +528,8 @@ export default {
 		 * @return {Promise<void>}
 		 */
 		async touchResolvedObject() {
-			const register =
-				this.object?.['@self']?.register ?? this.object?.register
-			const schema =
-				this.object?.['@self']?.schema
-				?? this.object?.schema
-				?? this.resolveEntityType()
+			const register = objectField(this.object, 'register')
+			const schema = objectField(this.object, 'schema') ?? this.resolveEntityType()
 			if (register && schema) {
 				await qualityStore.touchObject({
 					register,
