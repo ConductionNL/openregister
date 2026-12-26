@@ -4156,6 +4156,12 @@ deptrac:
         - type: directory
           value: 'lib/BackgroundJob/Support/BulkJobServices[.]php$'
         - type: directory
+          value: 'lib/BackgroundJob/Support/CrashedSliceRecovery[.]php$'
+        - type: directory
+          value: 'lib/BackgroundJob/Support/CrashedSliceResume[.]php$'
+        - type: directory
+          value: 'lib/BackgroundJob/Support/FlowClaimReaper[.]php$'
+        - type: directory
           value: 'lib/BackgroundJob/Support/FlowReapRun[.]php$'
         - type: directory
           value: 'lib/BackgroundJob/Support/FlowRunRetentionServices[.]php$'
