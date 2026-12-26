@@ -221,6 +221,7 @@ final class ComplianceServiceBindings {
 		SearchTrailRecorderInterface::class            => SearchTrailService::class,
 		SystemAuditLineInterface::class                => AuditEntryWriter::class,
 		ObjectAuditLineInterface::class                => AuditEntryWriter::class,
+		\OCA\OpenRegister\Kernel\Contracts\Core\AuditEntryWriterInterface::class => AuditEntryWriter::class,
 		SchemaEditHistoryInterface::class              => SchemaEditHistory::class,
 		AnonymisationBackendServiceInterface::class    => AnonymisationBackendService::class,
 		AnonymiserRequestInterface::class              => AnonymisationBackendService::class,
