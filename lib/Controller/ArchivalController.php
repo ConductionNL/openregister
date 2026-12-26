@@ -37,7 +37,6 @@ use OCA\OpenRegister\Controller\Trait\HandlesExceptionsTrait;
 use OCA\OpenRegister\Controller\Support\ArchivalControllerServices;
 use OCA\OpenRegister\Controller\Support\ArchivalDesks;
 use OCA\OpenRegister\Controller\Support\ArchivalEntryRoute;
-use OCA\OpenRegister\Controller\Support\ArchivalReclassification;
 use OCA\OpenRegister\Controller\Support\ArchivalRepliesTrait;
 use OCA\OpenRegister\Db\MagicMapperInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
@@ -612,36 +611,6 @@ class ArchivalController extends Controller {
 	public function recomputeNomination(string $id): JSONResponse {
 		return $this->desks->nominationDesk->recomputeFor(id: $id, reason: (string) $this->request->getParam('reason', ''));
 	}//end recomputeNomination()
-
-	/**
-	 * Give one record its own selectielijst category and derive its nomination again.
-	 *
-	 * PUT /api/archival/objects/{id}/classification with `classification` (the
-	 * selectielijst category, or null to remove an earlier assignment) and a
-	 * required `reason`. Archivists and admins only. The category must match a
-	 * selectielijst row; it wins over the record's own override property and the
-	 * schema's category, and the act is written to the audit trail
-	 * (openregister#2030).
-	 *
-	 * @param string $id The record uuid.
-	 *
-	 * @return JSONResponse 200 with the classification and nomination; 400, 403, 404 or 409 otherwise.
-	 *
-	 * @spec openspec/specs/archival-destruction-workflow/spec.md
-	 */
-	#[NoAdminRequired]
-	public function classify(string $id): JSONResponse {
-		$reason = $this->request->getParam('reason');
-		$textReason = null;
-		if (is_string($reason) === true) {
-			$textReason = $reason;
-		}
-
-		return $this->desks->nominationDesk->classifyFor(
-			id: $id,
-			change: new ArchivalReclassification(classification: $this->request->getParam('classification'), reason: $textReason)
-		);
-	}//end classify()
 
 	/**
 	 * Log a failed archival write and answer it.
