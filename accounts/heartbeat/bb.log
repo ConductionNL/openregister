@@ -491,6 +491,13 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
 2026-12-26T20:50:47Z bb-2 start
 pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
+2026-12-26T20:56:51Z bb-3 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
+2026-12-26T21:29:07Z bb-3 end ConductionNL/workspace-demo#398 PR openproject-thematiq#197 pins OpenProject 17.9.12, core guard files unchanged
+2026-12-26T21:29:07Z bb-3 end ConductionNL/nextcloud-vue#3700,#3701 PRs #3702 (text filter) and #3703 (row highlight)
+2026-12-26T21:29:07Z bb-3 end ConductionNL/pipelinq#5790 PR #5814 em-dashes and overlay
+2026-12-26T21:29:07Z bb-3 end ConductionNL/pipelinq#5604 PR #5815 19 scenarios linked (slice 1)
+2026-12-26T21:29:07Z bb-3 end ConductionNL/pipelinq#5816 PR #5817 terminal requests not overdue
+- 2026-12-26T21:29:07Z bb-3 run-end 33m reason:other: auto mode blocked the final progress comment and claim release on pipelinq#5604, everything else done stories:workspace-demo#398,nextcloud-vue#3700,nextcloud-vue#3701,pipelinq#5790,pipelinq#5604,pipelinq#5816
 - 2026-12-26T21:04:06Z bb-7 end ConductionNL/shillinq#4428 PR #4435 builds the package catalogue as plans; portaliq#5271 and #5101 now name their dependency
 - 2026-12-26T21:04:06Z bb-7 run-end 38m reason:other: coverage and refactor stories all held by other workers, time short for a feature stories:ConductionNL/shillinq#4428,ConductionNL/portaliq#5271,ConductionNL/portaliq#5101,ConductionNL/portaliq#5392
 2026-12-26T20:58:20Z bb-2 end stackiq#3027 slice PR #3161 (usage write authorization test); openregister#17195 split into nextcloud-vue#3700/#3701; shillinq#4373 waits on decisions
@@ -506,3 +513,4 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 2026-12-26T21:18:18Z bb-6 start
 pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
 2026-12-26T21:24:48Z bb-7 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
+2026-12-26T21:32:13Z bb-8 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL

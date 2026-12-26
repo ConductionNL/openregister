@@ -154,3 +154,7 @@ pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present s
 - 2026-12-26T20:59:14Z ag-5 run-end 32m reason:other: no JS test work possible (npm install blocked); two keepiq coverage slices and one review done stories:ConductionNL/keepiq#2458
 2026-12-26T21:22:05Z ag-1 start
 pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
+2026-12-26T21:28:05Z ag-1 end ConductionNL/decidiq#3238 slice PRs #3296 (director initials) and #3297 (position holders sort)
+- 2026-12-26T21:28:05Z ag-1 run-end 12m reason:other: context kept short; two coverage slices opened stories:ConductionNL/decidiq#3238
+- 2026-12-26T21:28:51Z ag-1 run-end 15m reason:other: three decidiq coverage slices opened (#3296, #3297 and the goals pages one); stopped early to keep context short stories:ConductionNL/decidiq#3238
+2026-12-26T21:29:20Z ag-2 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
