@@ -7306,6 +7306,8 @@ deptrac:
         - type: directory
           value: 'lib/Files/Service/TextExtraction/DocumentRead[.]php$'
         - type: directory
+          value: 'lib/Files/Service/TextExtraction/DocumentStructureReader[.]php$'
+        - type: directory
           value: 'lib/Files/Service/TextExtraction/DocumentStyleMap[.]php$'
         - type: directory
           value: 'lib/Files/Service/TextExtraction/EmlAttachment[.]php$'
@@ -8064,6 +8066,8 @@ deptrac:
         - type: directory
           value: 'lib/Notifications/Controller/Support/TimelineEntriesVisibility[.]php$'
         - type: directory
+          value: 'lib/Notifications/Controller/Support/WatcherResponses[.]php$'
+        - type: directory
           value: 'lib/Notifications/Controller/Support/WebPushControllerServices[.]php$'
         - type: directory
           value: 'lib/Notifications/Db/AdministeredDeclaration[.]php$'
@@ -8603,6 +8607,8 @@ deptrac:
           value: 'lib/Controller/Support/ConversationFailure[.]php$'
         - type: directory
           value: 'lib/Controller/Support/ObjectCollectionsControllerServices[.]php$'
+        - type: directory
+          value: 'lib/Dashboard/DashboardLeafScripts[.]php$'
         - type: directory
           value: 'lib/Dashboard/IntegrationDashboardWidget[.]php$'
         - type: directory
