@@ -29,6 +29,7 @@ use Generator;
 use OCA\OpenRegister\Db\QualityAudit;
 use OCA\OpenRegister\Db\QualityAuditRun;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
+use DateTime;
 use DateTimeImmutable;
 
 /**
@@ -51,6 +52,17 @@ class QualityAuditPassRunner {
 		private readonly ObjectOperationsInterface $objects,
 	) {
 	}//end __construct()
+
+	/**
+	 * A point in time as the entities store it.
+	 *
+	 * @param DateTimeImmutable $at The moment.
+	 *
+	 * @return DateTime The same moment, mutable.
+	 */
+	public function moment(DateTimeImmutable $at): DateTime {
+		return DateTime::createFromImmutable($at);
+	}//end moment()
 
 	/**
 	 * Evaluate the population into a stored run, writing its failures in batches.

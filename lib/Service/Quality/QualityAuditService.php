@@ -30,7 +30,6 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Quality;
 
-use DateTime;
 use DateTimeImmutable;
 use OCA\OpenRegister\Db\QualityAudit;
 use OCA\OpenRegister\Db\QualityAuditRun;
@@ -162,7 +161,7 @@ class QualityAuditService {
 	 */
 	public function run(QualityAudit $audit, string $startedBy, DateTimeImmutable $now): QualityAuditRun {
 		$run = self::newRun(audit: $audit, startedBy: $startedBy);
-		$run->setStartedAt(DateTime::createFromImmutable($now));
+		$run->setStartedAt($this->passes()->moment(at: $now));
 		$run = $this->stores->runs->persist(run: $run);
 
 		try {
@@ -173,7 +172,7 @@ class QualityAuditService {
 		}
 
 		$run = $this->finished(run: $run, result: $result);
-		$audit->setLastRunAt(DateTime::createFromImmutable($now));
+		$audit->setLastRunAt($this->passes()->moment(at: $now));
 		$this->stores->audits->persist(audit: $audit);
 
 		return $run;
@@ -244,7 +243,7 @@ class QualityAuditService {
 	public function runDue(DateTimeImmutable $now): int {
 		$ran = 0;
 		foreach ($this->stores->audits->findScheduled() as $audit) {
-			if ($audit->isDue(now: DateTime::createFromImmutable($now)) === true
+			if ($audit->isDue(now: $this->passes()->moment(at: $now)) === true
 				&& $this->runScheduled(audit: $audit, now: $now) === true
 			) {
 				$ran++;
