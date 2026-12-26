@@ -27,7 +27,6 @@ use OCA\OpenRegister\Service\Organisation\OrganisationAnnotation;
 use OCA\OpenRegister\Service\Rbac\AccessDeclarationValidators;
 use OCA\OpenRegister\Service\Rbac\BreakGlassDeclaration;
 use OCA\OpenRegister\Service\Rbac\ClassificationDeclarationValidator;
-use OCA\OpenRegister\Service\Rbac\ClassificationScale;
 use OCA\OpenRegister\Service\Rbac\RelationshipGrantDeclaration;
 use Psr\Log\LoggerInterface;
 
@@ -157,7 +156,7 @@ final class AccessDeclarationChecks {
 	 * @spec openspec/specs/classification-clearance/spec.md#requirement-a-schema-declares-its-own-ordered-classification-vocabulary
 	 */
 	public function checkClassification(Schema $schema): void {
-		$annotation = new SchemaAnnotation(schema: $schema, key: ClassificationScale::ANNOTATION);
+		$annotation = new SchemaAnnotation(schema: $schema, key: ClassificationDeclarationValidator::ANNOTATION);
 		if ($annotation->hasValue() === false) {
 			return;
 		}
@@ -167,7 +166,7 @@ final class AccessDeclarationChecks {
 			properties: $schema->getProperties()
 		);
 		if ($errors !== []) {
-			throw new Exception(ClassificationScale::ANNOTATION . ': ' . implode('; ', $errors));
+			throw new Exception(ClassificationDeclarationValidator::ANNOTATION . ': ' . implode('; ', $errors));
 		}
 	}//end checkClassification()
 
