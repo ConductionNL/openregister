@@ -262,3 +262,15 @@ pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present s
 2026-12-26T08:56:06Z ag-6 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
 2026-12-26T09:34:50Z ag-6 end ConductionNL/shillinq#4279 PR #4335 at aa13f9c7, 113 failures down to about 30
 - 2026-12-26T09:34:50Z ag-6 run-end 45m reason:context-full stories:ConductionNL/shillinq#4279
+2026-12-26T09:04:09Z ag-7 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
+2026-12-26T09:10:01Z ag-8 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
+2026-12-26T09:21:33Z ag-1 start
+  pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
+2026-12-26T09:26:29Z ag-8 end ConductionNL/integriq#5277 merged main in to re-run the red issue-keywords check; reviewed thematiq#3729, opencatalogi#3930, thematiq#3773, integriq#5224 (all APPROVE)
+- 2026-12-26T09:26:29Z ag-8 run-end 44m reason:other: time used, reviews done stories:ConductionNL/integriq#5277,ConductionNL/thematiq#3729,ConductionNL/opencatalogi#3930,ConductionNL/thematiq#3773,ConductionNL/integriq#5224
+2026-12-26T09:32:29Z ag-7 end ConductionNL/dossiq#10367 PR #10448 body now says Closes; waits for a review by another account
+2026-12-26T09:32:29Z ag-7 end ConductionNL/integriq#5277 review FIXED: Tempo request lacked issueId and authorAccountId (new mapping tempo-worklog-request), handed back to jc-8
+2026-12-26T09:32:29Z ag-7 end ConductionNL/pipelinq#5611 PR #5706 archives platform-accessibility-statement; screen reader pass split to pipelinq#5705 (blocked, needs a person)
+2026-12-26T09:32:29Z ag-7 end ConductionNL/portaliq#5133,5135,5136,5139 PR #5304 archives four changes; their live demo checks moved to portaliq#5303 (blocked)
+- 2026-12-26T09:32:29Z ag-7 run-end 28m reason:other: wrapped up near the time limit; review-queue list hung after the first call stories:ConductionNL/dossiq#10367,ConductionNL/integriq#5277,ConductionNL/pipelinq#5611,ConductionNL/portaliq#5133,ConductionNL/portaliq#5135,ConductionNL/portaliq#5136,ConductionNL/portaliq#5139
+- 2026-12-26T09:33:39Z ag-7 run-end 29m reason:other: every open review in the queue was taken by another worker (claims for openregister#17288, #17327, #16875, hermiq#2633, stackiq#3012 lost), and the next story (portaliq#5143, 8 points) needs a measurement run that does not fit the time left; corrects the earlier run-end line stories:ConductionNL/dossiq#10367,ConductionNL/integriq#5277,ConductionNL/pipelinq#5611,ConductionNL/portaliq#5133,ConductionNL/portaliq#5135,ConductionNL/portaliq#5136,ConductionNL/portaliq#5139

@@ -96,3 +96,10 @@
 - 2026-12-21T18:55:36Z rn-3 note: run-end above is actually 60m wall (state-branch push stalled ~30m on fetch timeouts); no next app taken, time was up. reason:other: tool-limit
 - 2026-12-21T19:10Z rn-6 end app-filinq green:yes scenarios:n/a perf:0 sig:~25 units (filinq#3001)
 - 2026-12-21T19:10Z rn-6 run-end 67m reason:other: state-branch full fetch stalled (500MB pack) so state writes were late; lanes:app-filinq
+2026-12-26T09:01:45Z rn-5 start
+- pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
+- 2026-12-26T09:04:07Z rn-5 run-end 20m reason:other: auto-mode stopped the portaliq branch/push step; openregister#16566 handed back to rn-7 (cannot accept as rn-5) stories:ConductionNL/portaliq#5108
+2026-12-26T09:09:06Z rn-6 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
+- 2026-12-26T09:11:24Z rn-6 run-end 25m reason:other: story already built, ticked it and opened the archive PR pipelinq#5704; ended early after the repeated stall stories:ConductionNL/pipelinq#5612
+2026-12-26T09:16:16Z rn-7 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
+2026-12-26T09:22:32Z rn-8 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
