@@ -1064,3 +1064,4 @@ pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present
 - 2026-12-26T19:42:16Z dd-5 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
 2026-12-26T19:48:35Z dd-1 end ConductionNL/openregister#16958 PR #17712: 21 service units in five files under the unit size bound, claim released
 - 2026-12-26T19:48:35Z dd-1 run-end 35m reason:other: time left too short for another slice after folding four PRs into one stories:ConductionNL/openregister#16958
+- 2026-12-26T19:56:16Z dd-7 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
