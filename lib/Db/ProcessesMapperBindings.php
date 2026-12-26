@@ -45,6 +45,7 @@ final class ProcessesMapperBindings {
 		AuditProcessContextInterface::class       => AuditProcessContext::class,
 		BulkJobMapperInterface::class             => BulkJobMapper::class,
 		BulkJobMemberMapperInterface::class       => BulkJobMemberMapper::class,
+		BulkJobMemberReaderInterface::class       => BulkJobMemberMapper::class,
 		CalendarFeedTokenMapperInterface::class   => CalendarFeedTokenMapper::class,
 		CaseItemAuditMapperInterface::class       => CaseItemAuditMapper::class,
 		CaseItemMapperInterface::class            => CaseItemMapper::class,

@@ -742,7 +742,7 @@ class ManualEntityService {
 	 *
 	 * @SuppressWarnings(PHPMD.StaticAccess) EntityMention is a stateless helper over its arguments; there is nothing to inject.
 	 */
-	private function newRelationRow(EntityPlacement $placement, array $match, ?callable $suggest): ?array {
+	private function newRelationRow(EntityPlacement $placement, array $match, callable|null $suggest): array|null {
 		$mention = EntityMention::atMatch(entityId: $placement->entityId(), match: $match);
 		if ($this->entityRelationMapper->existsForFileAtPosition(fileId: $placement->fileId, mention: $mention) === true) {
 			return null;
