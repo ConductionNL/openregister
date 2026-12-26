@@ -355,3 +355,5 @@ pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present
 2026-12-26T11:35:44Z jc-2 end ConductionNL/openregister#17232 already built in PR #17316 (released claim); own PRs #16887/#16888 wait on .github#1164 (schema re-vendor, approved, unmerged)
 - 2026-12-26T11:35:44Z jc-2 run-end 9m reason:other: queue empty except a 6k-line conflict PR (too large), every ready story already built or blocked on environment stories:openregister#17232
 2026-12-26T16:31:40Z jc-2 start pat-check jc as=juanclaude-conduction pat=present graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-26T16:41:14Z jc-2 end ConductionNL/openregister#16978 slices #17647 #17648 (interface splits into feature/refactoring); stories-pick release hung, released by API
+- 2026-12-26T16:41:14Z jc-2 run-end 12m reason:tool-failing (stories-pick release hung; ran short) stories:ConductionNL/openregister#16978
