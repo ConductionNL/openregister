@@ -101,3 +101,18 @@ pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=prese
 2026-12-26T18:33:35Z rn-1 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
 2026-12-26T18:37:54Z rn-1 end ConductionNL/larpinq#1453 slice PR #1489 (phone sheet scenario tagged and strengthened)
 - 2026-12-26T18:37:54Z rn-1 run-end 25m reason:other: context and tool limits, slice done, review queue empty stories:ConductionNL/larpinq#1453
+2026-12-26T18:41:09Z rn-2 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
+2026-12-26T18:43:28Z rn-3 end pipelinq#5643 main merged into feature/refactoring on #5741 (phpmd fix added, suite green); planninq#1787 CaseHandoverService tests; openregister#17160 narrowed, #17673 opened
+- 2026-12-26T18:43:28Z rn-3 run-end 55m reason:other: review queue empty and no free story fit the time left; reviews integriq#5355, portaliq#5406, shillinq#4401, portaliq#5299; state push hung 10m stories:ConductionNL/pipelinq#5643,ConductionNL/planninq#1741,ConductionNL/openregister#17160
+- 2026-12-26T18:16:24Z rn-7 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
+2026-12-26T18:43:41Z rn-7 end ConductionNL/integriq#5350 PR #5373 tests the last five A to M classes; story in-review
+2026-12-26T18:43:41Z rn-7 end ConductionNL/planninq#1741 PR #1788 PlanningActionService slice
+2026-12-26T18:43:41Z rn-7 end ConductionNL/shillinq#4391 relabelled in-review (every slice in a PR)
+2026-12-26T18:43:41Z rn-7 review pipelinq#5686 FIXED (trait test), versioniq#1254 APPROVE, openregister#17669 APPROVE
+- 2026-12-26T18:43:41Z rn-7 run-end 28m reason:other: the reviews left in the queue are 1,400+ lines each and too much context is used to read one in full stories:ConductionNL/integriq#5350,ConductionNL/planninq#1741,ConductionNL/shillinq#4391
+2026-12-26T18:48:21Z rn-3 start
+pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
+2026-12-26T18:53:18Z rn-2 end review 9 reviews: openregister#17667,#17671,#17670 filinq#3205 thematiq#3824,#3827,#3825 shillinq#4405 approved; humaniq#1806 conflict fixed and handed back
+- 2026-12-26T18:53:18Z rn-2 run-end 20m reason:context-full stories:none (review-only run)
+2026-12-26T18:53:14Z rn-8 end ConductionNL/portaliq#5266 signed-in render of mijn-commonground; PR #5424 keeps the usage and facts headings when empty, English contract heading, support line per language; closed duplicate pipelinq#5742 (kept #5741)
+- 2026-12-26T18:53:14Z rn-8 run-end 38m reason:other: last slice (hermiq#2604 replay gate refusal needs a new test) did not fit the minutes left stories:ConductionNL/portaliq#5266,ConductionNL/pipelinq#5643
