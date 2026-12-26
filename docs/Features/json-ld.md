@@ -18,10 +18,6 @@ expressing Linked Data in JSON. JSON-LD output is **opt-in** and
 **read-side only**: the default `application/json` representation is
 never changed, and write endpoints are untouched.
 
-JSON-LD and Turtle are also **import sources for schemas** (see
-[Schema import](./schema-import.md)). That is a separate path: object output
-stays read-side JSON-LD only.
-
 ## Content negotiation
 
 Add `Accept: application/ld+json` to a request on either object read
