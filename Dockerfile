@@ -42,7 +42,7 @@ RUN composer install --no-dev --no-interaction --no-progress \
         --optimize-autoloader --classmap-authoritative --ignore-platform-reqs
 
 # ── Package: the same file set as the release tarball ──
-FROM alpine:3.25@sha256:69447917796609cfd4bc55d0e4989e311549510ca3c5ee4eb768e25dce5f78bc AS package
+FROM alpine:3.25@sha256:deacde40308b959536d03736c06b3d40e090189155a25fe244ec5c606cf9dc2e AS package
 ARG APP_ID
 # hadolint ignore=DL3018
 RUN apk add --no-cache rsync
@@ -65,7 +65,7 @@ RUN mkdir -p "/out/${APP_ID}" && rsync -a \
         /app/ "/out/${APP_ID}/"
 
 # ── OpenRegister: the newest stable release, checked against its SHA-256 ──
-FROM alpine:3.25@sha256:69447917796609cfd4bc55d0e4989e311549510ca3c5ee4eb768e25dce5f78bc AS openregister
+FROM alpine:3.25@sha256:deacde40308b959536d03736c06b3d40e090189155a25fe244ec5c606cf9dc2e AS openregister
 ARG APP_ID
 # Empty means the newest stable release at build time. Prereleases are refused.
 # Pin it for a reproducible build: --build-arg OPENREGISTER_VERSION=2.1.0
