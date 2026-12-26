@@ -147,7 +147,7 @@ final class ReportRollUpSectionTest extends TestCase {
 	public function testAMalformedRollUpIsRefused(): void {
 		$this->assertNull(ReportRollUpSection::config(['groupBy' => 'x']));
 
-		foreach ([['rollUp' => 'tree'], ['rollUp' => ['parent' => 'p']], ['rollUp' => ['key' => 'k'], 'columnBy' => 'y']] as $section) {
+		foreach ([['rollUp' => 'tree'], ['rollUp' => ['parent' => 'p']], ['rollUp' => ['key' => 'k'], 'columnBy' => 'y'], ['rollUp' => ['key' => 'k'], 'minGroupSize' => 5]] as $section) {
 			try {
 				ReportRollUpSection::config($section);
 				$this->fail('refused: '.json_encode($section));

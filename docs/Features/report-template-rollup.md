@@ -57,4 +57,4 @@ The amounts and the nodes are each read with the caller's rights. A node or an a
 
 ## Refused templates
 
-A template is refused before anything is read when `rollUp` is not an object, names no `key`, or sits on a section that also has `columnBy`.
+A template is refused before anything is read when `rollUp` is not an object, names no `key`, or sits on a section that also has `columnBy` or `minGroupSize` (a subtotal would add a hidden small group back up).

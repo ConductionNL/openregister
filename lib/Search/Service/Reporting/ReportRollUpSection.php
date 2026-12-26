@@ -49,7 +49,7 @@ class ReportRollUpSection {
 	 *
 	 * @return array<string, mixed>|null The block, or null when the section does not roll up.
 	 *
-	 * @throws InvalidArgumentException When `rollUp` is not an object, or names no `key`.
+	 * @throws InvalidArgumentException When `rollUp` is not an object, names no `key`, or is combined with `columnBy` or `minGroupSize`.
 	 *
 	 * @spec openspec/changes/report-hierarchy-rollup/specs/rapportage-bi-export/spec.md#requirement-a-grouped-report-section-may-roll-up-along-a-parent-relation
 	 */
@@ -63,8 +63,9 @@ class ReportRollUpSection {
 			throw new InvalidArgumentException('A `rollUp` MUST be an object naming the node property `key`');
 		}
 
-		if (isset($section['columnBy']) === true) {
-			throw new InvalidArgumentException('A `rollUp` section cannot also have `columnBy`');
+		if (isset($section['columnBy']) === true || isset($section['minGroupSize']) === true) {
+			// Subtotals would add up a hidden small group, so suppression and a roll-up do not mix.
+			throw new InvalidArgumentException('A `rollUp` section cannot also have `columnBy` or `minGroupSize`');
 		}
 
 		return $rollUp;
