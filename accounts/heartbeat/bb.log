@@ -193,3 +193,7 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 - 2026-12-26T06:32:27Z bb-8 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
 2026-12-26T06:43:15Z bb-1 start
 pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
+2026-12-26T06:55:27Z bb-6 end ConductionNL/portaliq#5290 render check done and archive for 5141, 5138, 5137 (PR open); reviews FIXED on portaliq#5147 and #5148
+- 2026-12-26T06:55:27Z bb-6 run-end 45m reason:story-done-next-taken stories:ConductionNL/portaliq#5141,ConductionNL/portaliq#5138,ConductionNL/portaliq#5137
+2026-12-26T06:57:09Z bb-3 start
+pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
