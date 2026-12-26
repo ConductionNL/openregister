@@ -177,6 +177,8 @@ class ReportTemplateGenerator {
 	 * @return array<int, array<string, mixed>>
 	 *
 	 * @throws InvalidArgumentException When the template has no sections or one is malformed.
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) ReportRollUpSection::config() refuses a malformed `rollUp` before anything is read.
 	 */
 	private function sections(array $template): array {
 		$sections = ($template['sections'] ?? null);
@@ -188,6 +190,7 @@ class ReportTemplateGenerator {
 			$this->assertSection(section: $section, index: $index);
 			$this->assertColumnBy(section: $section, index: $index);
 			$this->assertYears(section: $section, index: $index);
+			ReportRollUpSection::config(section: $section);
 		}
 
 		return array_values($sections);
@@ -202,8 +205,6 @@ class ReportTemplateGenerator {
 	 * @return void
 	 *
 	 * @throws InvalidArgumentException When the section is malformed.
-	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess) ReportRollUpSection::config() is a stateless check of the section.
 	 */
 	private function assertSection(mixed $section, int|string $index): void {
 		$type = '';
@@ -219,10 +220,6 @@ class ReportTemplateGenerator {
 
 		if ($type === 'grouped' && is_string($section['groupBy'] ?? null) === false) {
 			throw new InvalidArgumentException(sprintf('Grouped section %s MUST name `groupBy`', (string)$index));
-		}
-
-		if ($type === 'grouped') {
-			ReportRollUpSection::config(section: $section);
 		}
 
 		if ($type === 'metric') {
@@ -296,18 +293,11 @@ class ReportTemplateGenerator {
 	 * @param array<string, array{within: int, groups: int}> $sets The sections rendered so far, by key.
 	 *
 	 * @return array{widget: array<string, mixed>, data: array<string, mixed>}
-	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess) ReportRollUpSection::config() is a stateless check of the section.
 	 */
 	private function resolvedSection(array $template, array $section, ReportPeriod $period, array $sets=[]): array {
 		$source = new ReportSectionSource(template: $template, section: $section);
 		$data = $this->sectionQuery->data(source: $source, section: $section, period: $period, sets: $sets);
-		$rollUp = ReportRollUpSection::config(section: $section);
-		if ($rollUp !== null) {
-			$data['groups'] = $this->rolledUp(request: ['source' => $source, 'rollUp' => $rollUp, 'groups' => ($data['groups'] ?? [])]);
-		} else if ($this->vocabulary !== null) {
-			$data = $this->vocabulary->apply(source: $source, section: $section, data: $data);
-		}
+		$data = $this->shapedData(source: $source, section: $section, data: $data);
 
 		$subtitle = $period->label();
 		if ($this->multiValue !== null && $this->multiValue->applies(source: $source, section: $section) === true) {
@@ -325,6 +315,35 @@ class ReportTemplateGenerator {
 			'data' => $data,
 		];
 	}//end resolvedSection()
+
+	/**
+	 * A section's data rolled up along its tree when it declares `rollUp`, else with its vocabulary rows.
+	 *
+	 * Vocabulary rows would add rows without a level to a tree that is already complete, so a roll-up skips them.
+	 *
+	 * @param ReportSectionSource  $source  Where the section counts.
+	 * @param array<string, mixed> $section The section.
+	 * @param array<string, mixed> $data    The section's data as counted.
+	 *
+	 * @return array<string, mixed> The data.
+	 *
+	 * @spec openspec/changes/report-hierarchy-rollup/specs/rapportage-bi-export/spec.md#requirement-a-grouped-report-section-may-roll-up-along-a-parent-relation
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) ReportRollUpSection::config() is a stateless check of the section.
+	 */
+	private function shapedData(ReportSectionSource $source, array $section, array $data): array {
+		$rollUp = ReportRollUpSection::config(section: $section);
+		if ($rollUp !== null) {
+			$data['groups'] = $this->rolledUp(request: ['source' => $source, 'rollUp' => $rollUp, 'groups' => ($data['groups'] ?? [])]);
+			return $data;
+		}
+
+		if ($this->vocabulary !== null) {
+			return $this->vocabulary->apply(source: $source, section: $section, data: $data);
+		}
+
+		return $data;
+	}//end shapedData()
 
 	/**
 	 * A grouped section's groups rolled up along its tree.

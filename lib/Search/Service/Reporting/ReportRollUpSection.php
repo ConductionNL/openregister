@@ -59,7 +59,7 @@ class ReportRollUpSection {
 			return null;
 		}
 
-		if (is_array($rollUp) === false || is_string($rollUp['key'] ?? null) === false || $rollUp['key'] === '') {
+		if (self::namesKey(rollUp: $rollUp) === false) {
 			throw new InvalidArgumentException('A `rollUp` MUST be an object naming the node property `key`');
 		}
 
@@ -70,6 +70,17 @@ class ReportRollUpSection {
 
 		return $rollUp;
 	}//end config()
+
+	/**
+	 * Whether a `rollUp` block is an object that names a non-empty node property `key`.
+	 *
+	 * @param mixed $rollUp The block.
+	 *
+	 * @return bool True when it does.
+	 */
+	private static function namesKey(mixed $rollUp): bool {
+		return is_array($rollUp) === true && is_string($rollUp['key'] ?? null) === true && $rollUp['key'] !== '';
+	}//end namesKey()
 
 	/**
 	 * The section's groups rolled up along its tree.
@@ -121,15 +132,27 @@ class ReportRollUpSection {
 
 		$nodes = [];
 		foreach ($this->reader->rows(register: $register, schema: $schema, filter: $filter, fields: $fields) as $row) {
-			$nodes[] = [
-				'key' => self::text(value: ($row[$fields[0]] ?? null)),
-				'parent' => self::text(value: ($row[$fields[1]] ?? null)),
-				'label' => self::text(value: ($row[($fields[2] ?? $fields[0])] ?? null)),
-			];
+			$nodes[] = self::node(row: $row, fields: $fields);
 		}
 
 		return $nodes;
 	}//end nodes()
+
+	/**
+	 * One read object as a node: its key, parent and label by the configured fields.
+	 *
+	 * @param array<string, mixed> $row    The object as read.
+	 * @param list<string>         $fields The key, parent and (optional) label fields.
+	 *
+	 * @return array{key: string, parent: string, label: string}
+	 */
+	private static function node(array $row, array $fields): array {
+		return [
+			'key' => self::text(value: ($row[$fields[0]] ?? null)),
+			'parent' => self::text(value: ($row[$fields[1]] ?? null)),
+			'label' => self::text(value: ($row[($fields[2] ?? $fields[0])] ?? null)),
+		];
+	}//end node()
 
 	/**
 	 * A node property as text: a scalar as is, a relation object by its id or uuid, anything else empty.

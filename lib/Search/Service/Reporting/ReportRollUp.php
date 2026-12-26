@@ -120,6 +120,18 @@ final class ReportRollUp {
 	 * @return void
 	 */
 	private function index(array $nodes, array $amounts): void {
+		$parents = $this->indexNodes(nodes: $nodes);
+		$this->link(parents: $this->indexAmounts(amounts: $amounts, parents: $parents));
+	}//end index()
+
+	/**
+	 * Keep each node's label and parent; a node without a key, or a repeated key, is skipped.
+	 *
+	 * @param list<array<string, mixed>> $nodes The tree's nodes.
+	 *
+	 * @return array<string, string> Parent key by node key, '' for none.
+	 */
+	private function indexNodes(array $nodes): array {
 		$parents = [];
 		foreach ($nodes as $node) {
 			$key = (string)($node['key'] ?? '');
@@ -131,16 +143,29 @@ final class ReportRollUp {
 			$parents[$key]      = (string)($node['parent'] ?? '');
 		}
 
-		foreach (array_keys($amounts) as $key) {
-			$this->amounts[(string)$key] = (float)($amounts[$key] ?? 0);
-			if (isset($this->labels[(string)$key]) === false) {
-				$this->labels[(string)$key] = (string)$key;
-				$parents[(string)$key]      = '';
+		return $parents;
+	}//end indexNodes()
+
+	/**
+	 * Keep each amount; a booked key the tree lacks becomes a root labelled with its key.
+	 *
+	 * @param array<string, int|float|null> $amounts The amounts by node key.
+	 * @param array<string, string>         $parents Parent key by node key.
+	 *
+	 * @return array<string, string> The parents, with the booked keys the tree lacks as roots.
+	 */
+	private function indexAmounts(array $amounts, array $parents): array {
+		foreach ($amounts as $key => $amount) {
+			$key = (string)$key;
+			$this->amounts[$key] = (float)($amount ?? 0);
+			if (isset($this->labels[$key]) === false) {
+				$this->labels[$key] = $key;
+				$parents[$key]      = '';
 			}
 		}
 
-		$this->link(parents: $parents);
-	}//end index()
+		return $parents;
+	}//end indexAmounts()
 
 	/**
 	 * Build the child lists: a node whose parent is missing or lies on a cycle becomes a root.
@@ -203,16 +228,30 @@ final class ReportRollUp {
 		}
 
 		$value = (float)$sign * ($this->amounts[$key] ?? 0.0);
-		foreach ($this->children[$key] ?? [] as $child) {
-			$value += $this->walk(node: ['key' => $child, 'level' => ($node['level'] + 1), 'sign' => $sign], rows: $rows);
-		}
-
+		$value += $this->childrenValue(node: ['key' => $key, 'level' => $node['level'], 'sign' => $sign], rows: $rows);
 		if (isset($rows[$at]) === true) {
 			$rows[$at]['value'] = $value;
 		}
 
 		return $value;
 	}//end walk()
+
+	/**
+	 * Walk a node's children one level down; answer the sum of their values.
+	 *
+	 * @param array{key: string, level: int, sign: int} $node The parent, its level and its sign.
+	 * @param list<array<string, mixed>>                $rows The rows so far.
+	 *
+	 * @return float The children's values.
+	 */
+	private function childrenValue(array $node, array &$rows): float {
+		$value = 0.0;
+		foreach ($this->children[$node['key']] ?? [] as $child) {
+			$value += $this->walk(node: ['key' => $child, 'level' => ($node['level'] + 1), 'sign' => $node['sign']], rows: $rows);
+		}
+
+		return $value;
+	}//end childrenValue()
 
 	/**
 	 * The sign of a node: its own rule, else the one it inherits.
