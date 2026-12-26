@@ -31,16 +31,48 @@ namespace OCA\OpenRegister\Controller\Support;
  */
 final class UpdateRightsCheck {
 	/**
+	 * The schema id the relation names, or null for the object's own schema.
+	 *
+	 * @var string|null
+	 */
+	private ?string $schemaId = null;
+
+	/**
 	 * Constructor.
 	 *
-	 * @param string      $userId    The acting user's uid.
-	 * @param string|null $schemaId  The schema id the relation names, or null for the object's own schema.
-	 * @param int|null    $subjectId The object or file id, for the denial log.
+	 * @param string   $userId    The acting user's uid.
+	 * @param int|null $subjectId The object or file id, for the denial log.
 	 */
 	public function __construct(
 		public readonly string $userId,
-		public readonly ?string $schemaId,
 		public readonly ?int $subjectId,
 	) {
 	}//end __construct()
+
+	/**
+	 * The same check, in the schema the relation names.
+	 *
+	 * @param string|null $schemaId The schema id, or null for the object's own schema.
+	 *
+	 * @return self The check with that schema.
+	 *
+	 * @spec openspec/specs/entity-relation-grondslagen/spec.md
+	 */
+	public function inSchema(?string $schemaId): self {
+		$check           = new self(userId: $this->userId, subjectId: $this->subjectId);
+		$check->schemaId = $schemaId;
+
+		return $check;
+	}//end inSchema()
+
+	/**
+	 * The schema id the relation names, or null for the object's own schema.
+	 *
+	 * @return string|null The schema id.
+	 *
+	 * @spec openspec/specs/entity-relation-grondslagen/spec.md
+	 */
+	public function schemaId(): ?string {
+		return $this->schemaId;
+	}//end schemaId()
 }//end class

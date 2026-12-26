@@ -35,8 +35,6 @@ use OCA\OpenRegister\Db\SchemaCatalogInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\ObjectAccessInterface;
 use OCA\OpenRegister\Service\Decision\ReviewPolicyFileOwners;
 use OCA\OpenRegister\Service\Object\PermissionAsk;
-use OCP\Files\File;
-use OCP\Files\IRootFolder;
 use Psr\Log\LoggerInterface;
 
 /**
@@ -46,11 +44,11 @@ use Psr\Log\LoggerInterface;
  */
 class RelationSubjectWriteAccess {
 	/**
-	 * Files root, to find a file in the acting user's folder.
+	 * Whether the acting user's own folder holds a file, writable.
 	 *
-	 * @var IRootFolder
+	 * @var UserFolderFile
 	 */
-	private readonly IRootFolder $rootFolder;
+	private readonly UserFolderFile $userFiles;
 
 	/**
 	 * RBAC verdict for object-bound relations.
@@ -100,7 +98,7 @@ class RelationSubjectWriteAccess {
 	 * @param EntityRelationsControllerServices $services The entity relations controller services.
 	 */
 	public function __construct(EntityRelationsControllerServices $services) {
-		$this->rootFolder        = $services->platform->rootFolder;
+		$this->userFiles         = new UserFolderFile(rootFolder: $services->platform->rootFolder);
 		$this->permissionHandler = $services->domain->permissionHandler;
 		$this->catalog           = $services->mappers->catalog;
 		$this->magicMapper       = $this->catalog->tables();
@@ -210,17 +208,8 @@ class RelationSubjectWriteAccess {
 	 * @return bool
 	 */
 	private function canWriteFileNode(int $fileId, string $userId): bool {
-		$nodes = $this->rootFolder->getUserFolder($userId)->getById($fileId);
-		if (empty($nodes) === true) {
-			return $this->canUpdateFileObject(fileId: $fileId, userId: $userId);
-		}
-
-		$node = $nodes[0];
-		if (($node instanceof File) === false) {
-			return false;
-		}
-
-		return $node->isUpdateable();
+		return ($this->userFiles->writable(fileId: $fileId, userId: $userId)
+			?? $this->canUpdateFileObject(fileId: $fileId, userId: $userId));
 	}//end canWriteFileNode()
 
 	/**
@@ -248,7 +237,7 @@ class RelationSubjectWriteAccess {
 
 		return $this->mayUpdate(
 			object: $object,
-			check: new UpdateRightsCheck(userId: $userId, schemaId: $relation->getSchemaId(), subjectId: $relation->getObjectId())
+			check: (new UpdateRightsCheck(userId: $userId, subjectId: $relation->getObjectId()))->inSchema(schemaId: $relation->getSchemaId())
 		);
 	}//end canUpdateObject()
 
@@ -272,7 +261,7 @@ class RelationSubjectWriteAccess {
 			return false;
 		}
 
-		return $this->mayUpdate(object: $object, check: new UpdateRightsCheck(userId: $userId, schemaId: null, subjectId: $fileId));
+		return $this->mayUpdate(object: $object, check: new UpdateRightsCheck(userId: $userId, subjectId: $fileId));
 	}//end canUpdateFileObject()
 
 	/**
@@ -303,7 +292,7 @@ class RelationSubjectWriteAccess {
 	 * @return bool
 	 */
 	private function mayUpdate(ObjectEntity $object, UpdateRightsCheck $check): bool {
-		$resolvedSchemaId = ($check->schemaId ?? (string)$object->getSchema());
+		$resolvedSchemaId = ($check->schemaId() ?? (string)$object->getSchema());
 		$resolvedSchema   = $this->loadSchemaOrDeny(
 			schemaId: $resolvedSchemaId,
 			warning: self::schemaDenial(schemaId: $resolvedSchemaId, subjectId: $check->subjectId)
