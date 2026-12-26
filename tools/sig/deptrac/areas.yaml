@@ -35,6 +35,8 @@ deptrac:
             - type: directory
               value: 'lib/Contract/[^/]*$'
             - type: directory
+              value: 'lib/Controller/Support/AccessLinkPlatform[.]php$'
+            - type: directory
               value: 'lib/Controller/Support/AuditTrailPlatform[.]php$'
             - type: directory
               value: 'lib/Controller/Support/ControllerSession[.]php$'
@@ -88,6 +90,8 @@ deptrac:
               value: 'lib/Db/AuditTrail/RegisterAuditEvent[.]php$'
             - type: directory
               value: 'lib/Db/AuditTrail/RevertOptions[.]php$'
+            - type: directory
+              value: 'lib/Db/Integration/[^/]*$'
             - type: directory
               value: 'lib/Db/MagicMapper/LinkedEntityRef[.]php$'
             - type: directory
@@ -167,6 +171,8 @@ deptrac:
             - type: directory
               value: 'lib/Listener/(WrittenObjectOfEvent)[.]php$'
             - type: directory
+              value: 'lib/Notifications/Controller/Support/ReadableObject[.]php$'
+            - type: directory
               value: 'lib/Notifications/Service/Notification/RecipientResolverInterface[.]php$'
             - type: directory
               value: 'lib/Repair/(AdminUserIds)[.]php$'
@@ -195,7 +201,7 @@ deptrac:
             - type: directory
               value: 'lib/Search/Service/Vectorization/Handlers/ChunkVectorSourceInterface[.]php$'
             - type: directory
-              value: 'lib/Service/(AnonymousEvaluationContext|AppPrincipalContext|AuthorizationChange|CauseFrame|LinkSessionRuntime|OrganisationContext|RecordUpdate|RegisterServiceInterface|RegisterServiceListInterface|RegisterServiceReaderInterface|RegisterServiceWriterInterface|SchemaTeardownOverride|SearchMeasurement|ShippedRegister|SystemOperationContext|TableDeletionOptions|WriteCause)[.]php$'
+              value: 'lib/Service/(AnonymousEvaluationContext|AppPrincipalContext|AuthorizationChange|CauseFrame|DeepLinkRegistryServiceInterface|DeepLinkResolverInterface|LinkSessionRuntime|OrganisationContext|RecordUpdate|RegisterServiceInterface|RegisterServiceListInterface|RegisterServiceReaderInterface|RegisterServiceWriterInterface|SchemaTeardownOverride|SearchMeasurement|ShippedRegister|SystemOperationContext|TableDeletionOptions|WriteCause)[.]php$'
             - type: directory
               value: 'lib/Service/Aggregation/NamedAggregationOptions[.]php$'
             - type: directory
@@ -401,8 +407,6 @@ deptrac:
           value: 'lib/Controller/Support/AccessLinkDomain[.]php$'
         - type: directory
           value: 'lib/Controller/Support/AccessLinkPageControllerServices[.]php$'
-        - type: directory
-          value: 'lib/Controller/Support/AccessLinkPlatform[.]php$'
         - type: directory
           value: 'lib/Controller/Support/AdministratorOnlyGate[.]php$'
         - type: directory
@@ -874,8 +878,6 @@ deptrac:
         - type: directory
           value: 'lib/Db/EntityRelation/[^/]*$'
         - type: directory
-          value: 'lib/Db/Integration/[^/]*$'
-        - type: directory
           value: 'lib/Db/MagicMapper/AccentFoldingSetting[.]php$'
         - type: directory
           value: 'lib/Db/MagicMapper/AccentFoldingState[.]php$'
@@ -1106,7 +1108,11 @@ deptrac:
         - type: directory
           value: 'lib/Db/MagicMapper/MagicQueryAccessInterface[.]php$'
         - type: directory
+          value: 'lib/Db/MagicMapper/MagicRbacFilterInterface[.]php$'
+        - type: directory
           value: 'lib/Db/MagicMapper/MagicRbacHandler[.]php$'
+        - type: directory
+          value: 'lib/Db/MagicMapper/MagicRbacOrganisationInterface[.]php$'
         - type: directory
           value: 'lib/Db/MagicMapper/MagicRbacPredicateInterface[.]php$'
         - type: directory
@@ -1245,6 +1251,8 @@ deptrac:
           value: 'lib/Db/MagicMapper/MagicUuidReaderInterface[.]php$'
         - type: directory
           value: 'lib/Db/MagicMapper/MultiSchemaSearch[.]php$'
+        - type: directory
+          value: 'lib/Db/MagicMapper/NestedColumnRef[.]php$'
         - type: directory
           value: 'lib/Db/MagicMapper/NestedPathFilter[.]php$'
         - type: directory
@@ -1490,8 +1498,6 @@ deptrac:
         - type: directory
           value: 'lib/Listener/Support/SurvivorshipResolvers[.]php$'
         - type: directory
-          value: 'lib/Notifications/Controller/Support/ReadableObject[.]php$'
-        - type: directory
           value: 'lib/Reference/ObjectTeamResourceProvider[.]php$'
         - type: directory
           value: 'lib/Reference/TeamResourceDeclaration[.]php$'
@@ -1514,7 +1520,7 @@ deptrac:
         - type: directory
           value: 'lib/Search/Service/Search/PropertySearchProfile[.]php$'
         - type: directory
-          value: 'lib/Service/(AcceptLanguageHeader|ActiveOrganisationReader|AppConfigurationImporterInterface|AuthFailureRun|BulkTranslationServiceInterface|ComparableInstants|ConditionMatcher|ConditionUserResolvers|ConfigLookup|CoreServiceBindings|CrossRegisterExistenceService|DateTimeNormalizer|DateTimeNormalizerInterface|DeclaredPair|DeclaredRow|DeepLinkRegistryServiceInterface|DeepLinkResolverInterface|DemoDataServiceInterface|EntryScripts|FailedAttempt|FieldDecryptionScope|FieldEncryptionHandler|FieldEncryptionHandlerInterface|FieldEncryptionKeyRing|ForeignIdentifierConflictException|ForeignIdentifierRegistry|IdentifierSchemeCarryOver|IdentifierSchemeMigrationRequest|IdentifierSchemeMigrationRunningException|IdentifierSchemeMigrationService|IdentifierSchemeMigrationStores|IdentifierSchemePass|InboundAuthRateLimitInterface|LanguageGapScan|LanguageService|LanguageServiceInterface|LinkedEntityMappers|LogExportFormatter|MdiIconRenderer|MdiIconSvg|MdiIconSvgInterface|NamedUserScope|OasService|OasServiceInterface|OasSources|ObjectHandlerAccessInterface|ObjectRelationCleanupServiceInterface|ObjectService|ObjectServiceMapperAdapter|ObjectSourceRead|ObjectStreamingSaveInterface|ObjectTranslationRequest|OperatorEvaluator|OrganisationAccessInterface|OrganisationActiveContextInterface|OrganisationDefaultsInterface|OrganisationJoinInterface|OrganisationService|OrganisationServiceInterface|OrganisationSystemUserInterface|OrganisationUsageService|OrganisationUsageServiceInterface|PropertyAccessCollaborators|PropertyAccessRequest|PropertyRbacCaller|PropertyRbacHandler|PropertyRbacHandlerInterface|PropertyRbacRules|PropertyRevealRecorder|PropertyWriteCheck|ProtectedCarryForward|ProtectedPropertyRead|ReadOnlyStamp|RegisterDescriptorServiceInterface|RegisterResolverService|RegisterResolverServiceInterface|RegisterSchemaLinkageRepairService|RegisterSchemaLinkageRepairServiceInterface|RegisterSchemaMappers|RegisterScopedSchemaResolver|RegisterScopedSchemaResolverInterface|RegisterScopedSchemaResolvers|RegisterSearch|RegisterService|RegisterServiceHelpers|RegisterServiceStorage|RegisterSlugProbe|RegisterSlugResolver|SchemaApplicationMigratorInterface|SchemaObjectTally|SchemaProperty|ScriptManifestLoader|SecurityService|SemanticProviderCatalogue|SemanticTypeQuery|SemanticTypeResolver|SemanticTypeResolverInterface|ServiceBootstrap|ServiceRegistrar|SettingsCacheInterface|SettingsDeckDefaultsInterface|SettingsLlmAndFilesInterface|SettingsMultitenancyInterface|SettingsObjectLifecycleInterface|SettingsRbacOrganisationInterface|SettingsServiceInterface|SettingsSystemInfoInterface|SettingsValidationInterface|SharedDeclarationRow|SharedMasterDataService|SharedMasterDataServiceInterface|SourceLanguageLookup|TenancyCollaborators|TenantDirectory|TenantEnvironmentInterface|TenantLifecycleService|TenantLifecycleServiceInterface|TenantLogRedactor|TenantLogRedactorInterface|TenantStatusInterface|TenantTransitionsInterface|TranslationProjectionService|TranslationProjectionServiceInterface|TranslationSearch|TranslationStatusService|TranslationStatusServiceInterface|UrnService|UrnServiceInterface|WriteCauseLookup|WritePhase|WritePhaseProbe)[.]php$'
+          value: 'lib/Service/(AcceptLanguageHeader|ActiveOrganisationReader|AppConfigurationImporterInterface|AuthFailureRun|BulkTranslationServiceInterface|ComparableInstants|ConditionMatcher|ConditionUserResolvers|ConfigLookup|CoreServiceBindings|CrossRegisterExistenceService|DateTimeNormalizer|DateTimeNormalizerInterface|DeclaredPair|DeclaredRow|DemoDataServiceInterface|EntryScripts|FailedAttempt|FieldDecryptionScope|FieldEncryptionHandler|FieldEncryptionHandlerInterface|FieldEncryptionKeyRing|ForeignIdentifierConflictException|ForeignIdentifierRegistry|IdentifierSchemeCarryOver|IdentifierSchemeMigrationRequest|IdentifierSchemeMigrationRunningException|IdentifierSchemeMigrationService|IdentifierSchemeMigrationStores|IdentifierSchemePass|InboundAuthRateLimitInterface|LanguageGapScan|LanguageService|LanguageServiceInterface|LinkedEntityMappers|LogExportFormatter|MdiIconRenderer|MdiIconSvg|MdiIconSvgInterface|NamedUserScope|OasService|OasServiceInterface|OasSources|ObjectHandlerAccessInterface|ObjectRelationCleanupServiceInterface|ObjectService|ObjectServiceMapperAdapter|ObjectSourceRead|ObjectStreamingSaveInterface|ObjectTranslationRequest|OperatorEvaluator|OrganisationAccessInterface|OrganisationActiveContextInterface|OrganisationDefaultsInterface|OrganisationJoinInterface|OrganisationService|OrganisationServiceInterface|OrganisationSystemUserInterface|OrganisationUsageService|OrganisationUsageServiceInterface|PropertyAccessCollaborators|PropertyAccessRequest|PropertyRbacCaller|PropertyRbacHandler|PropertyRbacHandlerInterface|PropertyRbacRules|PropertyRevealRecorder|PropertyWriteCheck|ProtectedCarryForward|ProtectedPropertyRead|ReadOnlyStamp|RegisterDescriptorServiceInterface|RegisterResolverService|RegisterResolverServiceInterface|RegisterSchemaLinkageRepairService|RegisterSchemaLinkageRepairServiceInterface|RegisterSchemaMappers|RegisterScopedSchemaResolver|RegisterScopedSchemaResolverInterface|RegisterScopedSchemaResolvers|RegisterSearch|RegisterService|RegisterServiceHelpers|RegisterServiceStorage|RegisterSlugProbe|RegisterSlugResolver|SchemaApplicationMigratorInterface|SchemaObjectTally|SchemaProperty|ScriptManifestLoader|SecurityService|SemanticProviderCatalogue|SemanticTypeQuery|SemanticTypeResolver|SemanticTypeResolverInterface|ServiceBootstrap|ServiceRegistrar|SettingsCacheInterface|SettingsDeckDefaultsInterface|SettingsLlmAndFilesInterface|SettingsMultitenancyInterface|SettingsObjectLifecycleInterface|SettingsRbacOrganisationInterface|SettingsServiceInterface|SettingsSystemInfoInterface|SettingsValidationInterface|SharedDeclarationRow|SharedMasterDataService|SharedMasterDataServiceInterface|SourceLanguageLookup|TenancyCollaborators|TenantDirectory|TenantEnvironmentInterface|TenantLifecycleService|TenantLifecycleServiceInterface|TenantLogRedactor|TenantLogRedactorInterface|TenantStatusInterface|TenantTransitionsInterface|TranslationProjectionService|TranslationProjectionServiceInterface|TranslationSearch|TranslationStatusService|TranslationStatusServiceInterface|UrnService|UrnServiceInterface|WriteCauseLookup|WritePhase|WritePhaseProbe)[.]php$'
         - type: directory
           value: 'lib/Service/Aggregation/AdhocAggregationRun[.]php$'
         - type: directory
@@ -2290,6 +2296,8 @@ deptrac:
         - type: directory
           value: 'lib/Service/Object/MoveReporting[.]php$'
         - type: directory
+          value: 'lib/Service/Object/MovedObject[.]php$'
+        - type: directory
           value: 'lib/Service/Object/MovedObjectLookup[.]php$'
         - type: directory
           value: 'lib/Service/Object/MovedObjectLookupInterface[.]php$'
@@ -2300,8 +2308,6 @@ deptrac:
         - type: directory
           value: 'lib/Service/Object/NameVisibilityRun[.]php$'
         - type: directory
-          value: 'lib/Service/Object/NewDraft[.]php$'
-        - type: directory
           value: 'lib/Service/Object/NonAggregatedFacetKey[.]php$'
         - type: directory
           value: 'lib/Service/Object/NotSuppliedEntry[.]php$'
@@ -2311,6 +2317,8 @@ deptrac:
           value: 'lib/Service/Object/NotSuppliedRules[.]php$'
         - type: directory
           value: 'lib/Service/Object/ObjectActivityAudit[.]php$'
+        - type: directory
+          value: 'lib/Service/Object/ObjectAddress[.]php$'
         - type: directory
           value: 'lib/Service/Object/ObjectCacheInvalidationInterface[.]php$'
         - type: directory
@@ -2676,13 +2684,13 @@ deptrac:
         - type: directory
           value: 'lib/Service/Object/TranslatedNamePicker[.]php$'
         - type: directory
+          value: 'lib/Service/Object/TranslatedNameSource[.]php$'
+        - type: directory
           value: 'lib/Service/Object/TranslationHandler[.]php$'
         - type: directory
           value: 'lib/Service/Object/TranslationHandlerInterface[.]php$'
         - type: directory
           value: 'lib/Service/Object/TranslationSaveTarget[.]php$'
-        - type: directory
-          value: 'lib/Service/Object/TranslatedNameSource[.]php$'
         - type: directory
           value: 'lib/Service/Object/TranslationScope[.]php$'
         - type: directory
@@ -3328,7 +3336,15 @@ deptrac:
         - type: directory
           value: 'lib/Service/Rbac/ExternalGrantLapseNotifier[.]php$'
         - type: directory
+          value: 'lib/Service/Rbac/FolderCaller[.]php$'
+        - type: directory
+          value: 'lib/Service/Rbac/FolderShareAsk[.]php$'
+        - type: directory
+          value: 'lib/Service/Rbac/FolderShareKind[.]php$'
+        - type: directory
           value: 'lib/Service/Rbac/FolderShareScan[.]php$'
+        - type: directory
+          value: 'lib/Service/Rbac/FolderSharer[.]php$'
         - type: directory
           value: 'lib/Service/Rbac/GovernedVerbsInterface[.]php$'
         - type: directory
@@ -6268,7 +6284,7 @@ deptrac:
         - type: directory
           value: 'lib/Repair/(AdoptAuditTombstoneLedger|PrepareAuditSealing|RechainAuditTrailForFlowAttribution|V1ChainVerificationRun)[.]php$'
         - type: directory
-          value: 'lib/Service/(AuditCanonicalV1|AuditChainKey|AuditHashService|AuditHashServiceInterface|AuditQueryService|AuditQueryServiceInterface|AuditRechainInterface|AuditRetentionResolver|AuditRetentionResolverInterface|AuditSealInterface|AuthorizationAuditService|AvgComplianceService|AvgComplianceServiceInterface|AvgRetentionErasureRun|AvgRetentionObjects|AvgRetentionPassInterface|AvgRetentionService|AvgRetentionSources|ComplianceServiceBindings|ComplianceServiceRegistrar|ContentScanService|DisposalSweep|DsarErasureRun|DsarErasureStep|DsarGuards|DsarService|DsarServiceInterface|DsarStores|DsarSubjectQuery|ExecutedDestruction|HoldOrder|LogObjectInTable|LogService|ProcessingLogService|ProcessingRead|ReadCaptureRun|RetentionClock|RetentionPass|RetentionRules|RetentionService|RetentionServiceInterface|RetentionStores|SchemaCascade|SchemaCascadeRun|SchemaDeletionService|SchemaDeletionStores|SchemaMagicTables|SchemaTableEmptier|SchemaTeardownGuard|SearchPeriod|SearchTrailActivityInsights|SearchTrailListing|SearchTrailNameEnricher|SearchTrailQueryConfig|SearchTrailReports|SearchTrailService|SearchTrailServiceInterface|SearchTrailStatistics|SearchTrailUserAgentParser|TableDeletionRun|TableObjectRef|TenantKeyService|TmloService|UnclassifiedProcessing|WholeTableRowLock|WholeTableRows)[.]php$'
+          value: 'lib/Service/(AuditCanonicalV1|AuditChainKey|AuditHashService|AuditHashServiceInterface|AuditQueryService|AuditQueryServiceInterface|AuditRechainInterface|AuditRetentionResolver|AuditRetentionResolverInterface|AuditSealInterface|AuthorizationAuditService|AvgComplianceService|AvgComplianceServiceInterface|AvgRetentionErasureRun|AvgRetentionObjects|AvgRetentionPassInterface|AvgRetentionService|AvgRetentionSources|ComplianceServiceBindings|ComplianceServiceRegistrar|ContentScanService|DisposalSweep|DsarErasureRun|DsarErasureStep|DsarGuards|DsarService|DsarServiceInterface|DsarStores|DsarSubjectQuery|ExecutedDestruction|HoldOrder|LogObjectInTable|LogService|ProcessingLogService|ProcessingRead|ReadCaptureRun|RetentionClock|RetentionPass|RetentionRules|RetentionService|RetentionServiceInterface|RetentionStores|RowCreationWindow|SchemaCascade|SchemaCascadeRun|SchemaDeletionService|SchemaDeletionStores|SchemaMagicTables|SchemaTableEmptier|SchemaTeardownGuard|SearchPeriod|SearchTrailActivityInsights|SearchTrailListing|SearchTrailNameEnricher|SearchTrailQueryConfig|SearchTrailReports|SearchTrailService|SearchTrailServiceInterface|SearchTrailStatistics|SearchTrailUserAgentParser|TableDeletionRun|TableObjectRef|TenantKeyService|TmloService|UnclassifiedProcessing|WholeTableRowLock|WholeTableRows)[.]php$'
         - type: directory
           value: 'lib/Service/Anonymisation/AnonymisationBackendCollaborators[.]php$'
         - type: directory
