@@ -2065,13 +2065,7 @@ class AggregationRunner implements AggregationRunnerInterface, AdhocAggregationI
 			bypassRbac: $bypassRbac
 		);
 
-		$joinedRows = [];
-		foreach ($this->magicMapper->findAllInRegisterSchemaTable(
-			table: new RegisterSchema(register: $joinedRegister, schema: $joinedSchema),
-			listing: new ListQuery(limit: $this->fallbackRowCap)
-		) as $object) {
-			$joinedRows[] = $object->getObject();
-		}
+		$joinedRows = $this->cappedRows(table: new RegisterSchema(register: $joinedRegister, schema: $joinedSchema));
 
 		$joinedFilter = $this->caller->placeholders->resolveArray(
 			(array)($joinSpec['filter'] ?? $joinSpec['where'] ?? [])
@@ -2168,16 +2162,27 @@ class AggregationRunner implements AggregationRunnerInterface, AdhocAggregationI
 				continue;
 			}
 
-			$scoped = $this->metricEntryRows(rows: $rows, entry: $entry);
-			$key    = $this->metricEntryKey(entry: $entry);
-			$values[$key] = $this->computeMetric(
-				rows: $scoped,
-				aggregation: new RowAggregation(metric: $entry['metric'], field: ($entry['field'] ?? null))
-			);
+			$values[$this->metricEntryKey(entry: $entry)] = $this->entryMetricValue(rows: $rows, entry: $entry);
 		}
 
 		return $values;
 	}//end computeMetrics()
+
+	/**
+	 * The value of one plain metrics entry over the rows its condition
+	 * keeps.
+	 *
+	 * @param array<int, array<string, mixed>> $rows  The rows.
+	 * @param array<string, mixed>             $entry The metric entry (metric, field, condition).
+	 *
+	 * @return int|float|string|null
+	 */
+	private function entryMetricValue(array $rows, array $entry): int|float|string|null {
+		return $this->computeMetric(
+			rows: $this->metricEntryRows(rows: $rows, entry: $entry),
+			aggregation: new RowAggregation(metric: $entry['metric'], field: ($entry['field'] ?? null))
+		);
+	}//end entryMetricValue()
 
 	/**
 	 * The `as` alias of a derived (expression) metric, which it must declare.
@@ -3528,6 +3533,21 @@ class AggregationRunner implements AggregationRunnerInterface, AdhocAggregationI
 			return $orgScope;
 		}
 
+		return $this->rbacOrganisationScope(schema: $schema, orgScope: $orgScope);
+	}//end nativeOrganisationScope()
+
+	/**
+	 * The organisation scope of a native query under row RBAC: the resolved
+	 * scope as the schema's RBAC rules widen it.
+	 *
+	 * @param Schema                                         $schema   The schema.
+	 * @param array{mode: string, uuids: array<int, string>} $orgScope The resolved organisation scope.
+	 *
+	 * @return array{mode: string, uuids: array<int, string>}
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) admitOrganisationless is a pure scope transformation
+	 */
+	private function rbacOrganisationScope(Schema $schema, array $orgScope): array {
 		// The list widens the boundary by the rows of the caller's conditional
 		// `crossOrganisation` rules; this SQL cannot, so a mode it does not know sends the
 		// aggregation to the PHP path, which reads through the list.
@@ -3544,7 +3564,7 @@ class AggregationRunner implements AggregationRunnerInterface, AdhocAggregationI
 		}
 
 		return $orgScope;
-	}//end nativeOrganisationScope()
+	}//end rbacOrganisationScope()
 
 	/**
 	 * Add the organisation boundary on the `_organisation` column.
@@ -5491,18 +5511,9 @@ class AggregationRunner implements AggregationRunnerInterface, AdhocAggregationI
 	 * @return array{values: array<string, array<string, int|float|null>>, backend: string, truncated: bool}
 	 */
 	private function fallbackJoinedValues(JoinedAggregation $joined): array {
-		$objects = $this->magicMapper->findAllInRegisterSchemaTable(
-			table: new RegisterSchema(register: $joined->register, schema: $joined->schema),
-			listing: new ListQuery(limit: $this->fallbackRowCap)
-		);
-		$truncated = (count($objects) >= $this->fallbackRowCap);
-
-		$rows = [];
-		foreach ($objects as $object) {
-			$rows[] = $object->getObject();
-		}
-
-		$rows = $this->applyFilter(rows: $rows, filter: $joined->filter);
+		$rows      = $this->cappedRows(table: new RegisterSchema(register: $joined->register, schema: $joined->schema));
+		$truncated = (count($rows) >= $this->fallbackRowCap);
+		$rows      = $this->applyFilter(rows: $rows, filter: $joined->filter);
 
 		return [
 			'values' => $this->indexJoinedGroups(
@@ -5513,6 +5524,23 @@ class AggregationRunner implements AggregationRunnerInterface, AdhocAggregationI
 			'truncated' => $truncated,
 		];
 	}//end fallbackJoinedValues()
+
+	/**
+	 * The object data of a register/schema table, at most the PHP fallback's
+	 * row cap of them.
+	 *
+	 * @param RegisterSchema $table The register and schema to read.
+	 *
+	 * @return array<int, array<string, mixed>>
+	 */
+	private function cappedRows(RegisterSchema $table): array {
+		$rows = [];
+		foreach ($this->magicMapper->findAllInRegisterSchemaTable(table: $table, listing: new ListQuery(limit: $this->fallbackRowCap)) as $object) {
+			$rows[] = $object->getObject();
+		}
+
+		return $rows;
+	}//end cappedRows()
 
 	/**
 	 * Each select entry of a joined aggregation computed in PHP over the given rows, grouped by the joined fields.
@@ -5944,19 +5972,9 @@ class AggregationRunner implements AggregationRunnerInterface, AdhocAggregationI
 	 * @return array<string, mixed>
 	 */
 	private function crossFigures(CrossSchemaAggregationRun $cross, array $rows): array {
-		$crossGroupFields = $this->resolveGroupFields(groupBy: $cross->getGroupBy());
-		if (count($crossGroupFields) > 0) {
-			return [
-				'groups' => $this->computeGrouped(
-					rows: $rows,
-					aggregation: new RowAggregation(
-						metric: $cross->getMetric(),
-						field: $cross->getField(),
-						groupFields: $crossGroupFields,
-						metrics: $cross->getMetrics()
-					)
-				),
-			];
+		$groups = $this->crossGroupedFigures(cross: $cross, rows: $rows);
+		if ($groups !== null) {
+			return ['groups' => $groups];
 		}
 
 		// Ungrouped: a `metrics` spec yields `values` (a map keyed by alias).
@@ -5970,6 +5988,32 @@ class AggregationRunner implements AggregationRunnerInterface, AdhocAggregationI
 
 		return ['value' => $this->computeMetric(rows: $rows, aggregation: new RowAggregation(metric: $cross->getMetric(), field: $cross->getField()))];
 	}//end crossFigures()
+
+	/**
+	 * The groups of a grouped cross-schema run, or null when it groups by
+	 * nothing.
+	 *
+	 * @param CrossSchemaAggregationRun        $cross The cross-schema run.
+	 * @param array<int, array<string, mixed>> $rows  The filtered rows.
+	 *
+	 * @return array<int, array<string, mixed>>|null
+	 */
+	private function crossGroupedFigures(CrossSchemaAggregationRun $cross, array $rows): ?array {
+		$groupFields = $this->resolveGroupFields(groupBy: $cross->getGroupBy());
+		if (count($groupFields) === 0) {
+			return null;
+		}
+
+		return $this->computeGrouped(
+			rows: $rows,
+			aggregation: new RowAggregation(
+				metric: $cross->getMetric(),
+				field: $cross->getField(),
+				groupFields: $groupFields,
+				metrics: $cross->getMetrics()
+			)
+		);
+	}//end crossGroupedFigures()
 
 	/**
 	 * Resolve `@self.<field>` references in a `where` clause against the parent row.
