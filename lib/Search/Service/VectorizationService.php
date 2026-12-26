@@ -30,10 +30,7 @@ use OCA\OpenRegister\Search\Service\Vectorization\VectorizationRun;
 use OCA\OpenRegister\Search\Service\Vectorization\VectorizedEntity;
 use OCA\OpenRegister\Search\Service\Vectorization\VectorEmbeddingsInterface;
 use Psr\Log\LoggerInterface;
-use OCA\OpenRegister\Search\Service\Vectorization\Handlers\StoredVector;
-use OCA\OpenRegister\Search\Service\Vectorization\Handlers\VectorChunkPosition;
-use OCA\OpenRegister\Search\Service\Vectorization\Handlers\VectorPayload;
-use OCA\OpenRegister\Search\Service\Vectorization\Handlers\VectorSubject;
+use OCA\OpenRegister\Search\Service\Vectorization\Handlers\StoredVectorFactory;
 use OCA\OpenRegister\Kernel\Contracts\Search\EmbeddingProbe;
 use OCA\OpenRegister\Search\Service\Vectorization\HybridSearchRequest;
 
@@ -591,44 +588,8 @@ class VectorizationService implements VectorizationServiceInterface {
 	 */
 	private function storeVector(VectorizedEntity $target, array $embedded): void {
 		$metadata = $target->strategy->prepareVectorMetadata(entity: $target->entity, item: $embedded['item']);
-		$this->vectorService->storeVector(vector: $this->storedVector(metadata: $metadata, embeddingData: $embedded['embeddingData']));
+		$this->vectorService->storeVector(vector: (new StoredVectorFactory())->make(metadata: $metadata, embeddingData: $embedded['embeddingData']));
 	}//end storeVector()
-
-	/**
-	 * The vector to store for one item: its subject and chunk position from the strategy's metadata, its payload from the embedding.
-	 *
-	 * @param array $metadata      The strategy's vector metadata for the item
-	 * @param array $embeddingData Embedding result
-	 *
-	 * @return StoredVector
-	 */
-	private function storedVector(array $metadata, array $embeddingData): StoredVector {
-		return new StoredVector(
-			subject: new VectorSubject(entityType: $metadata['entity_type'], entityId: $metadata['entity_id']),
-			payload: new VectorPayload(
-				embedding: $embeddingData['embedding'],
-				model: $embeddingData['model'],
-				dimensions: $embeddingData['dimensions']
-			),
-			position: self::chunkPosition(metadata: $metadata),
-			metadata: $metadata['additional_metadata'] ?? []
-		);
-	}//end storedVector()
-
-	/**
-	 * The chunk position from the strategy's metadata; a single whole chunk when it names none.
-	 *
-	 * @param array $metadata The strategy's vector metadata for the item
-	 *
-	 * @return VectorChunkPosition The chunk position.
-	 */
-	private static function chunkPosition(array $metadata): VectorChunkPosition {
-		return new VectorChunkPosition(
-			chunkIndex: $metadata['chunk_index'] ?? 0,
-			totalChunks: $metadata['total_chunks'] ?? 1,
-			chunkText: $metadata['chunk_text'] ?? null
-		);
-	}//end chunkPosition()
 
 	/**
 	 * Get strategy for entity type
