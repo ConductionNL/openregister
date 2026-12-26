@@ -1086,3 +1086,12 @@ pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present
 - 2026-12-26T20:49:11Z dd-6 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
 2026-12-26T20:56:59Z dd-1 end ConductionNL/openregister#16978 PR #17758 into feature/refactoring: person-detection sources split out of RedactionSettingsInterface (10 -> 5 own methods), claim released
 - 2026-12-26T20:56:59Z dd-1 run-end 43m reason:other: one interface slice built and handed to review, run time used stories:ConductionNL/openregister#16978
+- 2026-12-26T21:03:04Z dd-8 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
+- 2026-12-26T21:09:58Z dd-4 end ConductionNL/openregister#16973 Y20 built as #17776 (7 Configuration-to-Core edges gone), Y21 slice 1 as #17779 (3 Platform-to-Processes edges gone), both ready for review; unassigned keepiq#2449 and keepiq#2503 (status:needs-ruben)
+- 2026-12-26T21:09:58Z dd-4 run-end 41m reason:story-done-next-taken stories:ConductionNL/openregister#16973,ConductionNL/keepiq#2449,ConductionNL/keepiq#2503
+- 2026-12-26T21:14:04Z dd-1 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
+2026-12-26T21:14:44Z dd-3 end ConductionNL/openregister#16983 PR #17773: FlowRunMapper under the phpmd coupling limit (queued-run expiry moved out), ready for review, claim released
+- 2026-12-26T21:14:44Z dd-3 run-end 47m reason:other: 45-minute budget used after one slice; review queue empty stories:ConductionNL/openregister#16983
+2026-12-26T21:17:27Z dd-5 end ConductionNL/openregister#16958 PRs #17759 (16 RenderObject units) and #17763 (19 ImportHandler units) under the unit size bound, ready for review; claim released
+2026-12-26T21:17:27Z dd-5 end ConductionNL/openregister#16962 PR #17774 (16 service units under McCabe 5) ready for review; claim released
+- 2026-12-26T21:17:27Z dd-5 run-end 36m reason:other: review queue empty, three slice PRs open and stories released with progress notes; a live queue check timed out at 7m stories:ConductionNL/openregister#16958,ConductionNL/openregister#16962
