@@ -120,6 +120,8 @@ class ReportTemplateGenerator {
 	 * @param ReportPeriod         $period   The period.
 	 *
 	 * @return array<int, array{widget: array<string, mixed>, data: array<string, mixed>}>
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) ReportSectionWithin is a stateless helper over the template's sections.
 	 */
 	private function resolvedSections(array $template, ReportPeriod $period): array {
 		$sections   = $this->sections(template: $template);
