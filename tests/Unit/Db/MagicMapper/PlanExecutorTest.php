@@ -38,7 +38,6 @@ use OCA\OpenRegister\Db\MagicMapper\ScanListLenses;
 use OCA\OpenRegister\Db\MagicMapper\ScanRules;
 use OCA\OpenRegister\Db\MagicMapper\ScanSubject;
 use OCA\OpenRegister\Db\MagicMapper\ScanTable;
-use OCA\OpenRegister\Db\Schema;
 use PDO;
 use PHPUnit\Framework\TestCase;
 
@@ -84,12 +83,15 @@ final class PlanExecutorTest extends TestCase {
 		return new PlanExecutor(
 			resolve: static fn (Scan $scan): ?ResolvedScan => match ($resolvable) {
 				true => new ResolvedScan(
-					subject: new ScanSubject(schema: new Schema(), table: $table),
+					subject: new ScanSubject(schema: ReadableScanColumns::schema('id'), table: $table),
 					access: new ScanAccess(organisationScope: ['mode' => OrganisationScopeResolverInterface::SCOPE_IN, 'uuids' => ['A']])
 				),
 				false => null,
 			},
-			compiler: new ScanCompiler(rules: new ScanRules(lenses: new ScanListLenses(healer: $healer, owner: 'jan'))),
+			compiler: new ScanCompiler(
+				rules: new ScanRules(lenses: new ScanListLenses(healer: $healer, owner: 'jan')),
+				columns: ReadableScanColumns::of(['id', '_organisation', '_deleted', '_archived', '_status', '_owner'])
+			),
 			dialect: $table,
 			run: function (string $sql, array $bindings) use ($pdo): array {
 				$this->ran[] = $sql;

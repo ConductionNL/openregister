@@ -35,7 +35,6 @@ use OCA\OpenRegister\Db\MagicMapper\ScanListLenses;
 use OCA\OpenRegister\Db\MagicMapper\ScanRules;
 use OCA\OpenRegister\Db\MagicMapper\ScanSubject;
 use OCA\OpenRegister\Db\MagicMapper\ScanTable;
-use OCA\OpenRegister\Db\Schema;
 use PDO;
 use PHPUnit\Framework\TestCase;
 
@@ -71,8 +70,11 @@ final class ScanCompilerTest extends TestCase {
 	private function compile(array $scope, ?string $rule = null): ?\OCA\OpenRegister\Db\MagicMapper\CompiledScan {
 		$healer = $this->createMock(MagicMetadataColumnHealer::class);
 		$healer->method('missingFor')->willReturn([]);
-		$compiler = new ScanCompiler(rules: new ScanRules(lenses: new ScanListLenses(healer: $healer, owner: 'jan')));
-		$subject  = new ScanSubject(schema: new Schema(), table: new ScanTable(name: 'zaak_table', platform: 'sqlite'));
+		$compiler = new ScanCompiler(
+			rules: new ScanRules(lenses: new ScanListLenses(healer: $healer, owner: 'jan')),
+			columns: ReadableScanColumns::of(['id', '_organisation', '_deleted', '_archived', '_status', '_owner'])
+		);
+		$subject  = new ScanSubject(schema: ReadableScanColumns::schema('id'), table: new ScanTable(name: 'zaak_table', platform: 'sqlite'));
 
 		$access   = new ScanAccess(organisationScope: $scope, rowPredicate: $rule);
 
@@ -124,7 +126,8 @@ final class ScanCompilerTest extends TestCase {
 	public function testTheSqlIsADerivedTableUnderTheQuotedAlias(): void {
 		$compiled = $this->compile(scope: ['mode' => OrganisationScopeResolverInterface::SCOPE_IN, 'uuids' => ['A']]);
 
-		$this->assertStringStartsWith('(SELECT * FROM "*PREFIX*zaak_table" WHERE (_deleted IS NULL', $compiled->sql);
+		$columns = '"id", "_organisation", "_deleted", "_archived", "_status", "_owner"';
+		$this->assertStringStartsWith('(SELECT '.$columns.' FROM "*PREFIX*zaak_table" WHERE (_deleted IS NULL', $compiled->sql);
 		$this->assertStringEndsWith(' AND "_organisation" IN (?)) AS "s"', $compiled->sql);
 		$this->assertSame(['jan', 'A'], $compiled->bindings);
 	}
@@ -135,8 +138,11 @@ final class ScanCompilerTest extends TestCase {
 
 	public function testAnAliasThatIsNotAPlainIdentifierIsRefused(): void {
 		$healer   = $this->createMock(MagicMetadataColumnHealer::class);
-		$compiler = new ScanCompiler(rules: new ScanRules(lenses: new ScanListLenses(healer: $healer, owner: null)));
-		$subject  = new ScanSubject(schema: new Schema(), table: new ScanTable(name: 'zaak_table', platform: 'sqlite'));
+		$compiler = new ScanCompiler(
+			rules: new ScanRules(lenses: new ScanListLenses(healer: $healer, owner: null)),
+			columns: ReadableScanColumns::of(['id', '_organisation', '_deleted', '_archived', '_status', '_owner'])
+		);
+		$subject  = new ScanSubject(schema: ReadableScanColumns::schema('id'), table: new ScanTable(name: 'zaak_table', platform: 'sqlite'));
 
 		$this->expectException(InvalidPlan::class);
 		$compiler->compile(

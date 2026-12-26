@@ -40,7 +40,6 @@ use OCA\OpenRegister\Db\MagicMapper\ScanListLenses;
 use OCA\OpenRegister\Db\MagicMapper\ScanRules;
 use OCA\OpenRegister\Db\MagicMapper\ScanSubject;
 use OCA\OpenRegister\Db\MagicMapper\ScanTable;
-use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Service\ConditionMatcher;
 use OCA\OpenRegister\Service\ConditionUserResolvers;
 use OCA\OpenRegister\Service\OperatorEvaluator;
@@ -101,10 +100,13 @@ final class PlanExecutorPublicationWindowTest extends TestCase {
 
 		$executor = new PlanExecutor(
 			resolve: static fn (Scan $scan): ResolvedScan => new ResolvedScan(
-				subject: new ScanSubject(schema: new Schema(), table: $table),
+				subject: new ScanSubject(schema: ReadableScanColumns::schema('id', 'publicatieDatum'), table: $table),
 				access: new ScanAccess(organisationScope: ['mode' => OrganisationScopeResolverInterface::SCOPE_ALL, 'uuids' => []], rowPredicate: $rule)
 			),
-			compiler: new ScanCompiler(rules: new ScanRules(lenses: new ScanListLenses(healer: $healer, owner: null))),
+			compiler: new ScanCompiler(
+				rules: new ScanRules(lenses: new ScanListLenses(healer: $healer, owner: null)),
+				columns: ReadableScanColumns::of(['id', 'publicatie_datum', '_organisation', '_deleted', '_archived', '_status', '_owner'])
+			),
 			dialect: $table,
 			run: static function (string $sql, array $bindings) use ($pdo): array {
 				$statement = $pdo->prepare(str_replace('*PREFIX*', '', $sql));

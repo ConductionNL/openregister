@@ -112,6 +112,7 @@ use OCA\OpenRegister\Db\MagicMapper\PlanExecutor;
 use OCA\OpenRegister\Db\MagicMapper\PlanScanResolver;
 use OCA\OpenRegister\Db\MagicMapper\ResolvedScan;
 use OCA\OpenRegister\Db\MagicMapper\ScanAccessResolver;
+use OCA\OpenRegister\Db\MagicMapper\ScanColumns;
 use OCA\OpenRegister\Db\MagicMapper\ScanCompiler;
 use OCA\OpenRegister\Db\MagicMapper\ScanListLenses;
 use OCA\OpenRegister\Db\MagicMapper\ScanRules;
@@ -207,6 +208,8 @@ use OCP\IGroupManager;
 use OCP\IUserManager;
 use OCP\IUserSession;
 use OCA\OpenRegister\Service\Object\SaveObject\ObjectSlugTargetInterface;
+use OCA\OpenRegister\Service\PropertyRbacHandlerInterface;
+use OCA\OpenRegister\Service\Rbac\AggregateVisibility;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use Symfony\Component\Uid\Uuid;
@@ -1613,13 +1616,38 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 		$lenses   = new ScanListLenses(healer: $this->getMetadataColumnHealer(), owner: $this->userSession->getUser()?->getUID());
 		$executor = new PlanExecutor(
 			resolve: static fn (Scan $scan): ?ResolvedScan => $resolver->resolve(scan: $scan),
-			compiler: new ScanCompiler(rules: new ScanRules(lenses: $lenses)),
+			compiler: new ScanCompiler(rules: new ScanRules(lenses: $lenses), columns: $this->planColumns()),
 			dialect: new ScanTable(name: '', platform: $platform),
 			run: fn (string $sql, array $bindings): array => $this->db->executeQuery($sql, $bindings)->fetchAll()
 		);
 
 		return $executor->execute(plan: $plan);
 	}//end executePlan()
+
+	/**
+	 * The columns a plan scan selects for the caller: a property column only when its read rule admits the caller at all.
+	 *
+	 * @return ScanColumns
+	 */
+	private function planColumns(): ScanColumns {
+		$rbac = null;
+		try {
+			$rbac = $this->container->get(PropertyRbacHandlerInterface::class);
+		} catch (\Throwable $e) {
+			// AggregateVisibility without a handler withholds every governed property.
+			$this->logger->warning(
+				message: '[MagicMapper] No property read check for a plan; governed properties are withheld',
+				context: ['file' => __FILE__, 'line' => __LINE__, 'exception' => $e->getMessage()]
+			);
+		}
+
+		$visibility = new AggregateVisibility(rbac: $rbac, logger: $this->logger);
+
+		return new ScanColumns(
+			tableColumns: fn (string $table): array => array_map('strval', array_keys($this->getExistingTableColumns(tableName: $table))),
+			mayRead: static fn (Schema $schema, string $property): bool => $visibility->maySummarise(schema: $schema, property: $property)
+		);
+	}//end planColumns()
 
 	/**
 	 * The register and schema a plan scan names, as the caller may read them, or null.

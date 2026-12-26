@@ -31,7 +31,9 @@ use OCA\OpenRegister\Db\MagicMapper\Plan\Scan;
  * The table is read only through ScanRules, so the lifecycle defaults, the
  * draft and preserved lenses, the organisation boundary and the row-level read
  * rule sit inside every scan; nothing a plan joins, filters or projects above
- * it can reach a row the list would hide (REQ-SEA-003, REQ-SAC-001).
+ * it can reach a row the list would hide (REQ-SEA-003, REQ-SAC-001). Its
+ * columns come from ScanColumns, so a property the caller may not read is
+ * NULL before any node above the scan sees it.
  *
  * @spec openspec/changes/sparql-endpoint/tasks.md#task-C.1
  */
@@ -45,15 +47,18 @@ final class ScanCompiler {
 	/**
 	 * Build the compiler for one caller.
 	 *
-	 * @param ScanRules $rules The caller's scan rules
+	 * @param ScanRules   $rules   The caller's scan rules
+	 * @param ScanColumns $columns The columns the caller may read
 	 */
 	public function __construct(
 		private readonly ScanRules $rules,
+		private readonly ScanColumns $columns,
 	) {
 	}//end __construct()
 
 	/**
-	 * The scan as a derived table, or null when its organisation scope cannot be expressed in SQL.
+	 * The scan as a derived table, or null when its organisation scope cannot be expressed in SQL
+	 * or its table has no column to select. Only the columns the caller may read carry values.
 	 *
 	 * @param Scan         $scan     The plan's scan
 	 * @param ResolvedScan $resolved Its schema, table and the caller's access
@@ -74,8 +79,13 @@ final class ScanCompiler {
 			return null;
 		}
 
+		$select = $this->columns->selectList(subject: $resolved->subject);
+		if ($select === null) {
+			return null;
+		}
+
 		$table = $resolved->subject->table;
-		$from  = 'SELECT * FROM '.$table->quoted(column: '*PREFIX*'.$table->name).self::where(predicates: $predicates);
+		$from  = 'SELECT '.$select.' FROM '.$table->quoted(column: '*PREFIX*'.$table->name).self::where(predicates: $predicates);
 		$sql   = '('.$from.') AS '.$table->quoted(column: $scan->alias);
 
 		return new CompiledScan(sql: $sql, bindings: self::bindings(predicates: $predicates));
