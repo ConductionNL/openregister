@@ -1,23 +1,13 @@
 <?php
 
 /**
- * Direct tests for ObjectPreviewText: the title, description and property rows of an object's preview card.
+ * ObjectPreviewText: the title, description and preview rows a link preview shows for an object.
  *
+ * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
- * SPDX-FileCopyrightText: 2026 Conduction B.V.
- *
- * @category Test
- * @package  OCA\OpenRegister\Tests\Unit\Service\Reference
- * @author   Conduction <info@conduction.nl>
- * @license  EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
- * @link     https://github.com/ConductionNL/openregister
- *
- * @spec openspec/changes/schema-scoped-smart-picker/design.md#d1
  */
 
 declare(strict_types=1);
-
-// phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit assertion helpers use positional args.
 
 namespace OCA\OpenRegister\Tests\Unit\Service\Reference;
 
@@ -26,14 +16,12 @@ use OCP\IL10N;
 use PHPUnit\Framework\TestCase;
 
 /**
- * The fallbacks, limits and filters behind a preview card's text.
- *
  * @covers \OCA\OpenRegister\Service\Reference\ObjectPreviewText
  */
 final class ObjectPreviewTextTest extends TestCase {
 
 	/**
-	 * The preview text with an l10n that answers the English source string.
+	 * A preview text helper whose translator returns the English text.
 	 *
 	 * @return ObjectPreviewText
 	 */
@@ -45,120 +33,107 @@ final class ObjectPreviewTextTest extends TestCase {
 	}//end text()
 
 	/**
-	 * The title is the first filled one of @self.name, title and name, then the id, then "Unknown Object".
+	 * The title is @self.name, then title, then name, then the id, then "Unknown Object".
 	 *
 	 * @return void
 	 */
-	public function testTheTitleFallsBackInOrder(): void {
+	public function testTitleFallsBackInOrder(): void {
 		$text = $this->text();
-		$data = ['title' => 'Kapvergunning', 'name' => 'kap-1', 'id' => 'uuid-data'];
 
-		$this->assertSame('Zelfnaam', $text->extractTitle(objectData: $data, selfData: ['name' => 'Zelfnaam', 'id' => 'uuid-self']));
-		$this->assertSame('Kapvergunning', $text->extractTitle(objectData: $data, selfData: ['name' => '']));
-		$this->assertSame('kap-1', $text->extractTitle(objectData: ['title' => '', 'name' => 'kap-1'], selfData: []));
-		$this->assertSame('uuid-self', $text->extractTitle(objectData: ['title' => 42, 'id' => 'uuid-data'], selfData: ['id' => 'uuid-self']));
-		$this->assertSame('uuid-data', $text->extractTitle(objectData: ['id' => 'uuid-data'], selfData: []));
+		$this->assertSame('Self name', $text->extractTitle(objectData: ['title' => 'T', 'name' => 'N'], selfData: ['name' => 'Self name']));
+		$this->assertSame('T', $text->extractTitle(objectData: ['title' => 'T', 'name' => 'N'], selfData: ['name' => '']));
+		$this->assertSame('N', $text->extractTitle(objectData: ['title' => 42, 'name' => 'N'], selfData: []));
+		$this->assertSame('self-id', $text->extractTitle(objectData: ['id' => 'object-id'], selfData: ['id' => 'self-id']));
+		$this->assertSame('object-id', $text->extractTitle(objectData: ['id' => 'object-id'], selfData: []));
 		$this->assertSame('Unknown Object', $text->extractTitle(objectData: ['id' => 7], selfData: []));
-	}//end testTheTitleFallsBackInOrder()
+		$this->assertSame('Unknown Object', $text->extractTitle(objectData: [], selfData: []));
+	}//end testTitleFallsBackInOrder()
 
 	/**
-	 * A summary wins over a description and is cut at 200 characters without an ellipsis.
+	 * A summary wins and is cut at 200 characters without an ellipsis.
 	 *
 	 * @return void
 	 */
-	public function testASummaryWinsAndIsCutWithoutAnEllipsis(): void {
-		$summary = str_repeat('é', 250);
+	public function testSummaryWinsAndIsCut(): void {
+		$summary = str_repeat('s', 250);
 
-		$described = $this->text()->extractDescription(objectData: ['summary' => $summary, 'description' => 'Lang verhaal']);
-
-		$this->assertSame(str_repeat('é', 200), $described);
-	}//end testASummaryWinsAndIsCutWithoutAnEllipsis()
+		$this->assertSame(str_repeat('s', 200), $this->text()->extractDescription(objectData: ['summary' => $summary, 'description' => 'd']));
+	}//end testSummaryWinsAndIsCut()
 
 	/**
-	 * A description longer than 200 characters is cut and ends in "..."; one of exactly 200 is kept whole.
+	 * A description is cut at 200 characters with an ellipsis, and kept whole when it fits.
 	 *
 	 * @return void
 	 */
-	public function testALongDescriptionIsCutWithAnEllipsis(): void {
+	public function testDescriptionIsCutWithEllipsis(): void {
 		$text = $this->text();
 
-		$this->assertSame(str_repeat('a', 200) . '...', $text->extractDescription(objectData: ['description' => str_repeat('a', 201)]));
-		$this->assertSame(str_repeat('a', 200), $text->extractDescription(objectData: ['description' => str_repeat('a', 200)]));
+		$this->assertSame(str_repeat('é', 200) . '...', $text->extractDescription(objectData: ['description' => str_repeat('é', 201)]));
+		$this->assertSame(str_repeat('é', 200), $text->extractDescription(objectData: ['description' => str_repeat('é', 200)]));
 		$this->assertSame('Kort', $text->extractDescription(objectData: ['summary' => '', 'description' => 'Kort']));
-	}//end testALongDescriptionIsCutWithAnEllipsis()
-
-	/**
-	 * Without a filled summary or description string the description is empty.
-	 *
-	 * @return void
-	 */
-	public function testNoTextGivesAnEmptyDescription(): void {
-		$text = $this->text();
-
+		$this->assertSame('', $text->extractDescription(objectData: ['description' => ['not', 'text']]));
 		$this->assertSame('', $text->extractDescription(objectData: []));
-		$this->assertSame('', $text->extractDescription(objectData: ['summary' => ['a'], 'description' => 12]));
-	}//end testNoTextGivesAnEmptyDescription()
+	}//end testDescriptionIsCutWithEllipsis()
 
 	/**
-	 * Preview rows skip internal, underscore and at-sign keys and values that are no string or number, label the key
-	 * with a capital, cut strings at 100 characters, and stop at four rows.
+	 * Preview rows skip internal and underscore fields and values that are not text or numbers, and stop at four.
 	 *
 	 * @return void
 	 */
-	public function testPreviewRowsSkipInternalsAndStopAtFour(): void {
+	public function testPreviewPropertiesSkipAndStopAtFour(): void {
 		$rows = $this->text()->extractPreviewProperties(
 			objectData: [
-				'id'          => 'uuid-1',
-				'@self'       => ['name' => 'x'],
-				'_hidden'     => 'nee',
-				'@context'    => 'nee',
-				'naam'        => 'Boom',
-				'tags'        => ['a', 'b'],
-				'leeg'        => '',
-				'hoogte'      => 12,
-				'gewicht'     => 3.5,
-				'actief'      => true,
-				'omschrijving' => str_repeat('x', 150),
-				'vijfde'      => 'niet getoond',
+				'@self'     => ['id' => 'x'],
+				'id'        => 'x',
+				'uuid'      => 'y',
+				'_created'  => '2027',
+				'_private'  => 'p',
+				'@type'     => 't',
+				'status'    => 'open',
+				'tags'      => ['a'],
+				'empty'     => '',
+				'bedrag'    => 12.5,
+				'aantal'    => 3,
+				'actief'    => true,
+				'omschrijving' => str_repeat('o', 120),
+				'vijfde'    => 'not shown',
 			]
 		);
 
 		$this->assertSame(
 			[
-				['label' => 'Naam', 'value' => 'Boom'],
-				['label' => 'Hoogte', 'value' => '12'],
-				['label' => 'Gewicht', 'value' => '3.5'],
-				['label' => 'Omschrijving', 'value' => str_repeat('x', 100)],
+				['label' => 'Status', 'value' => 'open'],
+				['label' => 'Bedrag', 'value' => '12.5'],
+				['label' => 'Aantal', 'value' => '3'],
+				['label' => 'Omschrijving', 'value' => str_repeat('o', 100)],
 			],
 			$rows
 		);
-	}//end testPreviewRowsSkipInternalsAndStopAtFour()
+	}//end testPreviewPropertiesSkipAndStopAtFour()
 
 	/**
-	 * The summary text joins label and value pairs with a middle dot; no rows give an empty text.
+	 * The summary text joins label and value pairs with a middle dot.
 	 *
 	 * @return void
 	 */
-	public function testTheSummaryTextJoinsTheRows(): void {
-		$text = $this->text();
-
+	public function testSummaryTextJoinsRows(): void {
 		$this->assertSame(
 			'Status: open · Bedrag: 12',
-			$text->summaryText(rows: [['label' => 'Status', 'value' => 'open'], ['label' => 'Bedrag', 'value' => '12']])
+			$this->text()->summaryText(rows: [['label' => 'Status', 'value' => 'open'], ['label' => 'Bedrag', 'value' => '12']])
 		);
-		$this->assertSame('', $text->summaryText(rows: []));
-	}//end testTheSummaryTextJoinsTheRows()
+		$this->assertSame('', $this->text()->summaryText(rows: []));
+	}//end testSummaryTextJoinsRows()
 
 	/**
-	 * A card's declared rows are kept as they are; without them the card falls back to the preview rows.
+	 * Card properties keep given rows, and fall back to the object's preview rows.
 	 *
 	 * @return void
 	 */
-	public function testCardPropertiesPreferTheDeclaredRows(): void {
-		$text = $this->text();
-		$declared = [['label' => 'Zaak', 'value' => 'Z-1']];
+	public function testCardPropertiesFallBack(): void {
+		$text  = $this->text();
+		$given = [['label' => 'X', 'value' => 'y']];
 
-		$this->assertSame($declared, $text->cardProperties(rows: $declared, objectData: ['naam' => 'Boom']));
-		$this->assertSame([['label' => 'Naam', 'value' => 'Boom']], $text->cardProperties(rows: [], objectData: ['naam' => 'Boom']));
-	}//end testCardPropertiesPreferTheDeclaredRows()
+		$this->assertSame($given, $text->cardProperties(rows: $given, objectData: ['status' => 'open']));
+		$this->assertSame([['label' => 'Status', 'value' => 'open']], $text->cardProperties(rows: [], objectData: ['status' => 'open']));
+	}//end testCardPropertiesFallBack()
 }//end class

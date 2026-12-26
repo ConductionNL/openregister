@@ -244,6 +244,7 @@ register+schema, or `ObjectService::searchObjectsPaginated()` otherwise. Unless
 `_empty=true` is supplied, empty values MUST be stripped from each result row.
 
 #### Scenario: Single register+schema served via paginated search
+- @e2e exclude controller routing with no screen of its own; asserted by phpunit:Controller\ObjectsControllerTest::testOneRegisterAndSchemaAnswerThePaginatedEnvelopeWithEmptyValuesStripped and phpunit:Controller\ObjectsControllerTest::testObjectsPreservesEmptyValuesWhenRequested
 - **GIVEN** a request to the objects endpoint with `register` and `schema` query parameters and no magic mapping configured
 - **WHEN** `ObjectsController::objects()` processes the request
 - **THEN** the response MUST be the `searchObjectsPaginated()` envelope (`results`, `total`, `pages`, `page`, `limit`)
@@ -786,6 +787,7 @@ The audit-trail row recorded by the scoped delete MUST capture both the `registe
 - **AND** the row in the `(A, X)` magic table MUST remain present and unmodified
 
 #### Scenario: Legacy unscoped delete remains unchanged
+- @e2e exclude a PHP service call with no screen of its own; asserted by phpunit:Service\Object\DeleteObjectScopedTest::testLegacyUnscopedPathStillUsesCrossTableScan
 - **GIVEN** a caller invokes `ObjectService::deleteObject(uuid: 'abc-123')` with no register/schema (the pre-existing form)
 - **WHEN** the pipeline runs
 - **THEN** the legacy `findAcrossAllSources()` lookup MUST be used (preserves backward compatibility)

@@ -1,23 +1,22 @@
 <?php
 
 /**
- * Direct tests for AnalyzeEntityMapping: the request body and entity rows of an analyze call.
+ * Unit tests for AnalyzeEntityMapping.
  *
- * SPDX-License-Identifier: EUPL-1.2
- * SPDX-FileCopyrightText: 2026 Conduction B.V.
- *
- * @category Test
+ * @category Tests
  * @package  OCA\OpenRegister\Tests\Unit\Files\Service\TextExtraction
- * @author   Conduction <info@conduction.nl>
- * @license  EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
- * @link     https://github.com/ConductionNL/openregister
  *
- * @spec openspec/specs/text-extraction/spec.md
+ * @author    Conduction Development Team <info@conduction.nl>
+ * @copyright 2026 Conduction B.V.
+ * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
+ *
+ * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
+ * SPDX-License-Identifier: EUPL-1.2
+ *
+ * @link https://conduction.nl
  */
 
 declare(strict_types=1);
-
-// phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit assertion helpers use positional args.
 
 namespace OCA\OpenRegister\Tests\Unit\Files\Service\TextExtraction;
 
@@ -29,190 +28,180 @@ use OCA\OpenRegister\Files\Service\TextExtraction\EntityRecognitionHandler;
 use PHPUnit\Framework\TestCase;
 
 /**
- * The entity-name translation each way, the confidence filter and the row each result becomes.
- *
- * @covers \OCA\OpenRegister\Files\Service\TextExtraction\AnalyzeEntityMapping
+ * Tests for AnalyzeEntityMapping: the analyze request body and the mapping of the backend's results.
  */
-final class AnalyzeEntityMappingTest extends TestCase {
-
-	private const TEXT = 'Jan Jansen woont in Utrecht, mail jan@example.org.';
+class AnalyzeEntityMappingTest extends TestCase {
 
 	/**
-	 * A Presidio-style request: English, no name map of its own.
+	 * The mapping under test.
 	 *
-	 * @param array<int, string>|null $types     The entity types asked for.
-	 * @param float                   $threshold The confidence threshold.
+	 * @var AnalyzeEntityMapping
+	 */
+	private AnalyzeEntityMapping $mapping;
+
+	/**
+	 * Build the mapping.
+	 *
+	 * @return void
+	 */
+	protected function setUp(): void {
+		$this->mapping = new AnalyzeEntityMapping();
+	}
+
+	/**
+	 * A Presidio-dialect request (no name map) for this query.
+	 *
+	 * @param EntityDetectionQuery $query The query.
 	 *
 	 * @return AnalyzeRequest
 	 */
-	private static function presidio(?array $types, float $threshold=0.5): AnalyzeRequest {
+	private function presidio(EntityDetectionQuery $query): AnalyzeRequest {
 		return new AnalyzeRequest(
-			query: new EntityDetectionQuery(text: self::TEXT, entityTypes: $types, confidenceThreshold: $threshold),
-			dialect: new AnalyzeDialect(language: 'en', nameMap: null, method: EntityRecognitionHandler::METHOD_PRESIDIO, defaultConfidence: 0.6)
+			query: $query,
+			dialect: new AnalyzeDialect(language: 'en', nameMap: null, method: 'presidio', defaultConfidence: 0.6)
 		);
-	}//end presidio()
+	}
 
 	/**
-	 * Without an entity filter the body holds only the text and the language.
+	 * The OpenAnonymiser request is Dutch, uses its own entity names and its own method and default confidence.
 	 *
 	 * @return void
 	 */
-	public function testWithoutAFilterTheBodyIsTextAndLanguage(): void {
-		$mapping = new AnalyzeEntityMapping();
-
-		$this->assertSame(['text' => self::TEXT, 'language' => 'en'], $mapping->requestBody(request: self::presidio(types: null)));
-		$this->assertSame(['text' => self::TEXT, 'language' => 'en'], $mapping->requestBody(request: self::presidio(types: [])));
-	}//end testWithoutAFilterTheBodyIsTextAndLanguage()
-
-	/**
-	 * Presidio's names replace ours, in order, and a type Presidio has no name for is left out.
-	 *
-	 * @return void
-	 */
-	public function testPresidioGetsItsOwnEntityNames(): void {
-		$body = (new AnalyzeEntityMapping())->requestBody(
-			request: self::presidio(
-				types: [
-					EntityRecognitionHandler::ENTITY_TYPE_EMAIL,
-					EntityRecognitionHandler::ENTITY_TYPE_LICENSE_PLATE,
-					EntityRecognitionHandler::ENTITY_TYPE_PHONE,
-					EntityRecognitionHandler::ENTITY_TYPE_SSN,
-				]
-			)
-		);
-
-		$this->assertSame(['EMAIL_ADDRESS', 'PHONE_NUMBER', 'US_SSN'], $body['entities']);
-	}//end testPresidioGetsItsOwnEntityNames()
-
-	/**
-	 * A filter of only unmappable types sends no `entities` key, so the backend is not asked for an empty list.
-	 *
-	 * @return void
-	 */
-	public function testAFilterOfUnmappableTypesSendsNoEntities(): void {
-		$body = (new AnalyzeEntityMapping())->requestBody(request: self::presidio(types: [EntityRecognitionHandler::ENTITY_TYPE_LICENSE_PLATE]));
-
-		$this->assertArrayNotHasKey('entities', $body);
-	}//end testAFilterOfUnmappableTypesSendsNoEntities()
-
-	/**
-	 * The OpenAnonymiser request is Dutch, uses its own names (EMAIL, IBAN, ADDRESS) and defaults to 0.85 confidence.
-	 *
-	 * @return void
-	 */
-	public function testTheOpenAnonymiserRequestUsesItsOwnDialect(): void {
-		$mapping = new AnalyzeEntityMapping();
-		$query   = new EntityDetectionQuery(
-			text: self::TEXT,
-			entityTypes: [
-				EntityRecognitionHandler::ENTITY_TYPE_EMAIL,
-				EntityRecognitionHandler::ENTITY_TYPE_IBAN,
-				EntityRecognitionHandler::ENTITY_TYPE_ADDRESS,
-				EntityRecognitionHandler::ENTITY_TYPE_SSN,
-			],
-			confidenceThreshold: 0.5
-		);
-
-		$request = $mapping->openAnonymiserRequest(query: $query);
+	public function testOpenAnonymiserRequest(): void {
+		$query   = new EntityDetectionQuery(text: 'Jan woont hier', entityTypes: null, confidenceThreshold: 0.5);
+		$request = $this->mapping->openAnonymiserRequest($query);
 
 		$this->assertSame($query, $request->query);
 		$this->assertSame('nl', $request->dialect->language);
 		$this->assertSame(EntityRecognitionHandler::METHOD_OPENANONYMISER, $request->dialect->method);
 		$this->assertSame(0.85, $request->dialect->defaultConfidence);
-		$this->assertSame(['text' => self::TEXT, 'language' => 'nl', 'entities' => ['EMAIL', 'IBAN', 'ADDRESS']], $mapping->requestBody(request: $request));
-	}//end testTheOpenAnonymiserRequestUsesItsOwnDialect()
+		$this->assertSame('EMAIL', $request->dialect->nameMap[EntityRecognitionHandler::ENTITY_TYPE_EMAIL]);
+		$this->assertSame('ADDRESS', $request->dialect->nameMap[EntityRecognitionHandler::ENTITY_TYPE_ADDRESS]);
+	}
 
 	/**
-	 * Backend names map back to ours; names without an equivalent are kept as the backend gave them.
+	 * Without an entity filter the body carries only the text and the language.
 	 *
 	 * @return void
 	 */
-	public function testBackendNamesMapBack(): void {
-		$mapping = new AnalyzeEntityMapping();
-
-		$this->assertSame(EntityRecognitionHandler::ENTITY_TYPE_EMAIL, $mapping->typeFromBackend(presidioType: 'EMAIL_ADDRESS'));
-		$this->assertSame(EntityRecognitionHandler::ENTITY_TYPE_SSN, $mapping->typeFromBackend(presidioType: 'US_SSN'));
-		$this->assertSame('CREDIT_CARD', $mapping->typeFromBackend(presidioType: 'CREDIT_CARD'));
-		$this->assertSame('MEDICAL_LICENSE', $mapping->typeFromBackend(presidioType: 'MEDICAL_LICENSE'));
-	}//end testBackendNamesMapBack()
+	public function testRequestBodyWithoutAFilter(): void {
+		foreach ([null, []] as $types) {
+			$body = $this->mapping->requestBody($this->presidio(new EntityDetectionQuery(text: 'abc', entityTypes: $types, confidenceThreshold: 0.5)));
+			$this->assertSame(['text' => 'abc', 'language' => 'en'], $body);
+		}
+	}
 
 	/**
-	 * A result becomes a row with our type, its category, its value cut from the text, its positions, its score and
-	 * the method; a result below the threshold is dropped.
+	 * The Presidio dialect names the filtered types the Presidio way and drops types it does not know.
 	 *
 	 * @return void
 	 */
-	public function testResultsBecomeRowsAndLowScoresAreDropped(): void {
-		$rows = (new AnalyzeEntityMapping())->entities(
-			apiResults: [
-				['entity_type' => 'PERSON', 'start' => 0, 'end' => 10, 'score' => 0.9],
-				['entity_type' => 'LOCATION', 'start' => 20, 'end' => 27, 'score' => 0.4],
-				['entity_type' => 'EMAIL_ADDRESS', 'start' => 34, 'end' => 49, 'score' => 0.5],
+	public function testPresidioRequestBodyMapsTheFilter(): void {
+		$query = new EntityDetectionQuery(
+			text: 'abc',
+			entityTypes: [EntityRecognitionHandler::ENTITY_TYPE_EMAIL, 'UNKNOWN', EntityRecognitionHandler::ENTITY_TYPE_IBAN],
+			confidenceThreshold: 0.5
+		);
+		$this->assertSame(
+			['text' => 'abc', 'language' => 'en', 'entities' => ['EMAIL_ADDRESS', 'IBAN_CODE']],
+			$this->mapping->requestBody($this->presidio($query))
+		);
+	}
+
+	/**
+	 * A dialect with a name map uses that map; a filter it cannot name adds no entities key.
+	 *
+	 * @return void
+	 */
+	public function testNameMapRequestBody(): void {
+		$named = new EntityDetectionQuery(
+			text: 't',
+			entityTypes: [EntityRecognitionHandler::ENTITY_TYPE_EMAIL, EntityRecognitionHandler::ENTITY_TYPE_PERSON, 'UNKNOWN'],
+			confidenceThreshold: 0.5
+		);
+		$this->assertSame(
+			['text' => 't', 'language' => 'nl', 'entities' => ['EMAIL', 'PERSON']],
+			$this->mapping->requestBody($this->mapping->openAnonymiserRequest($named))
+		);
+
+		$unnamed = new EntityDetectionQuery(text: 't', entityTypes: ['UNKNOWN'], confidenceThreshold: 0.5);
+		$this->assertSame(['text' => 't', 'language' => 'nl'], $this->mapping->requestBody($this->mapping->openAnonymiserRequest($unnamed)));
+	}
+
+	/**
+	 * Backend types map back to ours; types we have no name for pass through.
+	 *
+	 * @return void
+	 */
+	public function testTypeFromBackend(): void {
+		$this->assertSame(EntityRecognitionHandler::ENTITY_TYPE_EMAIL, $this->mapping->typeFromBackend('EMAIL_ADDRESS'));
+		$this->assertSame(EntityRecognitionHandler::ENTITY_TYPE_IBAN, $this->mapping->typeFromBackend('IBAN_CODE'));
+		$this->assertSame('CREDIT_CARD', $this->mapping->typeFromBackend('CREDIT_CARD'));
+		$this->assertSame('SOMETHING_NEW', $this->mapping->typeFromBackend('SOMETHING_NEW'));
+	}
+
+	/**
+	 * Results under the threshold are dropped; the rest become entities with type, value, category, span and method.
+	 *
+	 * @return void
+	 */
+	public function testEntitiesFilterAndMapTheResults(): void {
+		$request  = $this->presidio(new EntityDetectionQuery(text: 'Mail jan@example.nl now', entityTypes: null, confidenceThreshold: 0.5));
+		$entities = $this->mapping->entities(
+			[
+				['entity_type' => 'EMAIL_ADDRESS', 'start' => 5, 'end' => 19, 'score' => 0.9],
+				['entity_type' => 'PERSON', 'start' => 5, 'end' => 8, 'score' => 0.3, 'text' => 'jan'],
+				['entity_type' => 'IBAN_CODE', 'start' => 0, 'end' => 4, 'text' => 'NL00'],
 			],
-			request: self::presidio(types: null)
+			$request
 		);
 
 		$this->assertSame(
 			[
 				[
-					'type'           => EntityRecognitionHandler::ENTITY_TYPE_PERSON,
-					'value'          => 'Jan Jansen',
+					'type'           => EntityRecognitionHandler::ENTITY_TYPE_EMAIL,
+					'value'          => 'jan@example.nl',
 					'category'       => EntityRecognitionHandler::CATEGORY_PERSONAL_DATA,
-					'position_start' => 0,
-					'position_end'   => 10,
+					'position_start' => 5,
+					'position_end'   => 19,
 					'confidence'     => 0.9,
-					'method'         => EntityRecognitionHandler::METHOD_PRESIDIO,
+					'method'         => 'presidio',
 				],
 				[
-					'type'           => EntityRecognitionHandler::ENTITY_TYPE_EMAIL,
-					'value'          => 'jan@example.org',
-					'category'       => EntityRecognitionHandler::CATEGORY_PERSONAL_DATA,
-					'position_start' => 34,
-					'position_end'   => 49,
-					'confidence'     => 0.5,
-					'method'         => EntityRecognitionHandler::METHOD_PRESIDIO,
+					'type'           => EntityRecognitionHandler::ENTITY_TYPE_IBAN,
+					'value'          => 'NL00',
+					'category'       => EntityRecognitionHandler::CATEGORY_SENSITIVE_PII,
+					'position_start' => 0,
+					'position_end'   => 4,
+					'confidence'     => 0.6,
+					'method'         => 'presidio',
 				],
 			],
-			$rows
+			$entities
 		);
-	}//end testResultsBecomeRowsAndLowScoresAreDropped()
+	}
 
 	/**
-	 * A result without a score takes the dialect's default, a `text` field wins over the cut, and a result without
-	 * positions or type is an UNKNOWN contextual row at 0..0.
+	 * A result without a score takes the dialect's default, and is dropped when that is under the threshold.
 	 *
 	 * @return void
 	 */
-	public function testMissingFieldsFallBack(): void {
-		$rows = (new AnalyzeEntityMapping())->entities(
-			apiResults: [
-				['entity_type' => 'IBAN_CODE', 'start' => 0, 'end' => 3, 'text' => 'NL91ABNA0417164300'],
-				[],
-			],
-			request: self::presidio(types: null)
-		);
-
-		$this->assertSame(
-			['IBAN', 'NL91ABNA0417164300', EntityRecognitionHandler::CATEGORY_SENSITIVE_PII, 0.6],
-			[$rows[0]['type'], $rows[0]['value'], $rows[0]['category'], $rows[0]['confidence']]
-		);
-		$this->assertSame(
-			['UNKNOWN', '', EntityRecognitionHandler::CATEGORY_CONTEXTUAL_DATA, 0, 0],
-			[$rows[1]['type'], $rows[1]['value'], $rows[1]['category'], $rows[1]['position_start'], $rows[1]['position_end']]
-		);
-	}//end testMissingFieldsFallBack()
+	public function testADefaultScoreUnderTheThresholdIsDropped(): void {
+		$request = $this->presidio(new EntityDetectionQuery(text: 'x', entityTypes: null, confidenceThreshold: 0.7));
+		$this->assertSame([], $this->mapping->entities([['entity_type' => 'PERSON', 'start' => 0, 'end' => 1]], $request));
+	}
 
 	/**
-	 * A default confidence below the threshold drops a result that carries no score.
+	 * A result without a type is UNKNOWN; without a span it covers nothing.
 	 *
 	 * @return void
 	 */
-	public function testAnUnscoredResultBelowTheThresholdIsDropped(): void {
-		$rows = (new AnalyzeEntityMapping())->entities(
-			apiResults: [['entity_type' => 'PERSON', 'start' => 0, 'end' => 3]],
-			request: self::presidio(types: null, threshold: 0.7)
-		);
-
-		$this->assertSame([], $rows);
-	}//end testAnUnscoredResultBelowTheThresholdIsDropped()
-}//end class
+	public function testAResultWithoutTypeOrSpan(): void {
+		$request  = $this->presidio(new EntityDetectionQuery(text: 'x', entityTypes: null, confidenceThreshold: 0.1));
+		$entities = $this->mapping->entities([['score' => 0.5]], $request);
+		$this->assertSame('UNKNOWN', $entities[0]['type']);
+		$this->assertSame('', $entities[0]['value']);
+		$this->assertSame(0, $entities[0]['position_start']);
+		$this->assertSame(0, $entities[0]['position_end']);
+	}
+}

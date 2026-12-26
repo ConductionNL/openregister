@@ -1,23 +1,13 @@
 <?php
 
 /**
- * Direct tests for TaskSubjectContexts: the subject context and delivery state of inbox tasks.
+ * TaskSubjectContexts: the inbox's subject rows and portal delivery state.
  *
+ * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
- * SPDX-FileCopyrightText: 2026 Conduction B.V.
- *
- * @category Test
- * @package  OCA\OpenRegister\Tests\Unit\Service\Task
- * @author   Conduction <info@conduction.nl>
- * @license  EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
- * @link     https://github.com/ConductionNL/openregister
- *
- * @spec openspec/specs/flow-tasks/spec.md
  */
 
 declare(strict_types=1);
-
-// phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit assertion helpers use positional args.
 
 namespace OCA\OpenRegister\Tests\Unit\Service\Task;
 
@@ -33,224 +23,190 @@ use Psr\Log\LoggerInterface;
 use RuntimeException;
 
 /**
- * Which subjects are read, how a context row is built, and what a failing source gives back.
- *
  * @covers \OCA\OpenRegister\Service\Task\TaskSubjectContexts
+ * @uses   \OCA\OpenRegister\Service\Task\TaskInboxSubjectSources
+ * @uses   \OCA\OpenRegister\Db\PortalTaskDelivery
+ * @uses   \OCA\OpenRegister\Db\Task
  */
 final class TaskSubjectContextsTest extends TestCase {
 
 	/**
-	 * A task on the given subject.
+	 * A task about the given object.
 	 *
-	 * @param string|null $objectUuid The subject's uuid.
-	 * @param string      $uuid       The task's own uuid.
+	 * @param string|null $objectUuid The subject uuid.
 	 *
 	 * @return Task
 	 */
-	private static function task(?string $objectUuid, string $uuid='task-1'): Task {
+	private function task(?string $objectUuid): Task {
 		$task = new Task();
-		$task->setUuid($uuid);
+		$task->setUuid('task-1');
 		$task->setObjectUuid($objectUuid);
 
 		return $task;
 	}//end task()
 
 	/**
-	 * An object whose jsonSerialize() gives the array.
+	 * An object stand-in that serialises to the given array.
 	 *
-	 * @param array<string, mixed> $serialised The serialised form.
+	 * @param array<string, mixed> $data The serialised form.
 	 *
-	 * @return \JsonSerializable
+	 * @return object
 	 */
-	private static function object(array $serialised): \JsonSerializable {
-		return new class ($serialised) implements \JsonSerializable {
-
+	private function object(array $data): object {
+		return new class($data) implements \JsonSerializable {
 			/**
-			 * @param array<string, mixed> $serialised The serialised form.
+			 * @param array<string, mixed> $data The data.
 			 */
-			public function __construct(private readonly array $serialised) {
+			public function __construct(
+				private readonly array $data,
+			) {
 			}
 
 			/**
 			 * @return array<string, mixed>
 			 */
 			public function jsonSerialize(): array {
-				return $this->serialised;
+				return $this->data;
 			}
 		};
 	}//end object()
 
 	/**
-	 * Tasks without a subject, or a service without an object reader, give no contexts and read nothing.
+	 * Tasks without a subject, or no object reader, give no contexts.
 	 *
 	 * @return void
 	 */
-	public function testNoSubjectOrNoReaderGivesNoContexts(): void {
-		$reader = $this->createMock(ObjectReaderInterface::class);
-		$reader->expects($this->never())->method('findMultiple');
-		$withReader = new TaskSubjectContexts(subjects: new TaskInboxSubjectSources(objects: $reader), logger: $this->createMock(LoggerInterface::class));
+	public function testNoSubjectsOrNoReaderGiveNoContexts(): void {
+		$objects = $this->createMock(ObjectReaderInterface::class);
+		$objects->expects($this->never())->method('findMultiple');
+		$withReader = new TaskSubjectContexts(new TaskInboxSubjectSources(objects: $objects), $this->createMock(LoggerInterface::class));
+		$this->assertSame([], $withReader->contextsFor([$this->task(null), $this->task('  ')]));
 
-		$this->assertSame([], $withReader->contextsFor(tasks: [self::task(null), self::task('  ')]));
-
-		$withoutReader = new TaskSubjectContexts(subjects: new TaskInboxSubjectSources(), logger: $this->createMock(LoggerInterface::class));
-		$this->assertSame([], $withoutReader->contextsFor(tasks: [self::task('uuid-1')]));
-	}//end testNoSubjectOrNoReaderGivesNoContexts()
+		$locator = $this->createMock(TaskSubjectLocator::class);
+		$locator->expects($this->never())->method('readLocated');
+		$withoutReader = new TaskSubjectContexts(new TaskInboxSubjectSources(locator: $locator), $this->createMock(LoggerInterface::class));
+		$this->assertSame([], $withoutReader->contextsFor([$this->task('obj-1')]));
+	}//end testNoSubjectsOrNoReaderGiveNoContexts()
 
 	/**
-	 * Each subject is read once; a row takes @self first, then the top-level fields, and a trimmed identifier.
+	 * Located objects are used as they are; only the rest is read, once per uuid, and rows are keyed by uuid.
 	 *
 	 * @return void
 	 */
-	public function testEachSubjectIsReadOnceAndItsRowPrefersSelf(): void {
-		$reader = $this->createMock(ObjectReaderInterface::class);
-		$reader->expects($this->once())->method('findMultiple')->with(['uuid-1', 'uuid-2'])->willReturn(
-			[
-				self::object(
-					['@self' => ['id' => 'uuid-1', 'register' => 3, 'schema' => 12, 'name' => 'Kapvergunning'], 'name' => 'ignored', 'identifier' => ' Z-2026-1 ']
-				),
-				self::object(['id' => 'uuid-2', 'register' => 4, 'schema' => 13, 'title' => 'Melding', 'identifier' => 77]),
-			]
-		);
-		$contexts = new TaskSubjectContexts(subjects: new TaskInboxSubjectSources(objects: $reader), logger: $this->createMock(LoggerInterface::class));
+	public function testLocatedObjectsAreKeptAndTheRestIsReadOnce(): void {
+		$tasks = [$this->task('obj-1'), $this->task(' obj-2 '), $this->task('obj-2')];
+		$locator = $this->createMock(TaskSubjectLocator::class);
+		$locator->expects($this->once())->method('readLocated')->with($tasks)->willReturn([
+			'obj-1' => $this->object(['@self' => ['id' => 'obj-1', 'register' => 3, 'schema' => 7, 'name' => 'Located'], 'identifier' => 42]),
+		]);
+		$objects = $this->createMock(ObjectReaderInterface::class);
+		$objects->expects($this->once())->method('findMultiple')->with(['obj-2'])->willReturn([
+			$this->object(['uuid' => 'obj-2', 'register' => 4, 'schema' => 8, 'title' => 'Read', 'identifier' => '  ']),
+			$this->object(['title' => 'no id at all']),
+			new \stdClass(),
+		]);
 
-		$rows = $contexts->contextsFor(tasks: [self::task(' uuid-1 '), self::task('uuid-2', 'task-2'), self::task('uuid-1', 'task-3')]);
+		$contexts = (new TaskSubjectContexts(
+			new TaskInboxSubjectSources(objects: $objects, locator: $locator),
+			$this->createMock(LoggerInterface::class)
+		))->contextsFor($tasks);
 
 		$this->assertSame(
 			[
-				'uuid-1' => ['uuid' => 'uuid-1', 'register' => 3, 'schema' => 12, 'title' => 'Kapvergunning', 'identifier' => 'Z-2026-1'],
-				'uuid-2' => ['uuid' => 'uuid-2', 'register' => 4, 'schema' => 13, 'title' => 'Melding', 'identifier' => '77'],
+				'obj-1' => ['uuid' => 'obj-1', 'register' => 3, 'schema' => 7, 'title' => 'Located', 'identifier' => '42'],
+				'obj-2' => ['uuid' => 'obj-2', 'register' => 4, 'schema' => 8, 'title' => 'Read', 'identifier' => null],
 			],
-			$rows
+			$contexts
 		);
-	}//end testEachSubjectIsReadOnceAndItsRowPrefersSelf()
+	}//end testLocatedObjectsAreKeptAndTheRestIsReadOnce()
 
 	/**
-	 * An object without an id gives no row, and an identifier that is blank or no string or number is null.
+	 * The top-level id and name are used when @self carries none; a non-scalar identifier is dropped.
 	 *
 	 * @return void
 	 */
-	public function testAnObjectWithoutAnIdIsLeftOutAndABadIdentifierIsNull(): void {
-		$reader = $this->createMock(ObjectReaderInterface::class);
-		$reader->method('findMultiple')->willReturn(
-			[
-				self::object(['name' => 'Zonder id']),
-				self::object(['uuid' => 'uuid-9', 'identifier' => '   ']),
-				self::object(['uuid' => 'uuid-8', 'identifier' => ['Z-1']]),
-				new \stdClass(),
-			]
-		);
-		$contexts = new TaskSubjectContexts(subjects: new TaskInboxSubjectSources(objects: $reader), logger: $this->createMock(LoggerInterface::class));
+	public function testTopLevelFieldsAreTheFallback(): void {
+		$objects = $this->createMock(ObjectReaderInterface::class);
+		$objects->method('findMultiple')->willReturn([
+			$this->object(['@self' => 'not an array', 'id' => 'obj-3', 'name' => 'Named', 'title' => 'Titled', 'identifier' => ['x']]),
+		]);
 
-		$rows = $contexts->contextsFor(tasks: [self::task('uuid-9')]);
+		$contexts = (new TaskSubjectContexts(new TaskInboxSubjectSources(objects: $objects), $this->createMock(LoggerInterface::class)))
+			->contextsFor([$this->task('obj-3')]);
 
-		$this->assertSame(['uuid-9', 'uuid-8'], array_keys($rows));
-		$this->assertNull($rows['uuid-9']['identifier']);
-		$this->assertNull($rows['uuid-8']['identifier']);
-		$this->assertNull($rows['uuid-9']['title']);
-	}//end testAnObjectWithoutAnIdIsLeftOutAndABadIdentifierIsNull()
+		$this->assertSame(['uuid' => 'obj-3', 'register' => null, 'schema' => null, 'title' => 'Named', 'identifier' => null], $contexts['obj-3']);
+	}//end testTopLevelFieldsAreTheFallback()
 
 	/**
-	 * The locator's objects are used first, and only the subjects it did not find are read by uuid.
+	 * A failing object read is logged at debug level and the located objects are still returned.
 	 *
 	 * @return void
 	 */
-	public function testTheReaderOnlyReadsWhatTheLocatorDidNotFind(): void {
-		$tasks   = [self::task('uuid-1'), self::task('uuid-2', 'task-2')];
+	public function testAFailingReadKeepsTheLocatedObjects(): void {
 		$locator = $this->createMock(TaskSubjectLocator::class);
-		$locator->method('readLocated')->with($tasks)->willReturn(['uuid-1' => self::object(['id' => 'uuid-1', 'name' => 'Gevonden'])]);
-		$reader = $this->createMock(ObjectReaderInterface::class);
-		$reader->expects($this->once())->method('findMultiple')->with(['uuid-2'])->willReturn([self::object(['id' => 'uuid-2', 'name' => 'Gelezen'])]);
-		$contexts = new TaskSubjectContexts(
-			subjects: new TaskInboxSubjectSources(objects: $reader, locator: $locator),
-			logger: $this->createMock(LoggerInterface::class)
-		);
-
-		$rows = $contexts->contextsFor(tasks: $tasks);
-
-		$this->assertSame(['Gevonden', 'Gelezen'], array_column($rows, 'title'));
-	}//end testTheReaderOnlyReadsWhatTheLocatorDidNotFind()
-
-	/**
-	 * When the locator found every subject the reader is not asked.
-	 *
-	 * @return void
-	 */
-	public function testALocatorThatFoundEverythingLeavesTheReaderAlone(): void {
-		$locator = $this->createMock(TaskSubjectLocator::class);
-		$locator->method('readLocated')->willReturn(['uuid-1' => self::object(['id' => 'uuid-1'])]);
-		$reader = $this->createMock(ObjectReaderInterface::class);
-		$reader->expects($this->never())->method('findMultiple');
-		$contexts = new TaskSubjectContexts(
-			subjects: new TaskInboxSubjectSources(objects: $reader, locator: $locator),
-			logger: $this->createMock(LoggerInterface::class)
-		);
-
-		$this->assertSame(['uuid-1'], array_keys($contexts->contextsFor(tasks: [self::task('uuid-1')])));
-	}//end testALocatorThatFoundEverythingLeavesTheReaderAlone()
-
-	/**
-	 * A failing read is a debug line, and the subjects the locator found are still returned.
-	 *
-	 * @return void
-	 */
-	public function testAFailingReadIsLoggedAndKeepsTheLocatedSubjects(): void {
-		$locator = $this->createMock(TaskSubjectLocator::class);
-		$locator->method('readLocated')->willReturn(['uuid-1' => self::object(['id' => 'uuid-1'])]);
-		$reader = $this->createMock(ObjectReaderInterface::class);
-		$reader->method('findMultiple')->willThrowException(new RuntimeException('table gone'));
+		$locator->method('readLocated')->willReturn(['obj-1' => $this->object(['id' => 'obj-1'])]);
+		$objects = $this->createMock(ObjectReaderInterface::class);
+		$objects->method('findMultiple')->willThrowException(new RuntimeException('db down'));
 		$logger = $this->createMock(LoggerInterface::class);
-		$logger->expects($this->once())->method('debug')
-			->with('[TaskInboxService] Could not resolve subject objects: table gone', ['count' => 1]);
-		$contexts = new TaskSubjectContexts(subjects: new TaskInboxSubjectSources(objects: $reader, locator: $locator), logger: $logger);
+		$logger->expects($this->once())->method('debug')->with($this->stringContains('db down'), ['count' => 1]);
 
-		$rows = $contexts->contextsFor(tasks: [self::task('uuid-1'), self::task('uuid-2', 'task-2')]);
+		$contexts = (new TaskSubjectContexts(new TaskInboxSubjectSources(objects: $objects, locator: $locator), $logger))
+			->contextsFor([$this->task('obj-1'), $this->task('obj-2')]);
 
-		$this->assertSame(['uuid-1'], array_keys($rows));
-	}//end testAFailingReadIsLoggedAndKeepsTheLocatedSubjects()
+		$this->assertSame(['obj-1'], array_keys($contexts));
+	}//end testAFailingReadKeepsTheLocatedObjects()
 
 	/**
-	 * Without a delivery mapper, or when it fails, the state is "not recorded" with no channels or instants.
+	 * When every subject was located, the reader is not asked.
 	 *
 	 * @return void
 	 */
-	public function testWithoutReadableDeliveriesTheStateIsNotRecorded(): void {
+	public function testEveryLocatedSubjectSkipsTheReader(): void {
+		$locator = $this->createMock(TaskSubjectLocator::class);
+		$locator->method('readLocated')->willReturn(['obj-1' => $this->object(['id' => 'obj-1'])]);
+		$objects = $this->createMock(ObjectReaderInterface::class);
+		$objects->expects($this->never())->method('findMultiple');
+
+		$contexts = (new TaskSubjectContexts(new TaskInboxSubjectSources(objects: $objects, locator: $locator), $this->createMock(LoggerInterface::class)))
+			->contextsFor([$this->task('obj-1')]);
+
+		$this->assertSame('obj-1', $contexts['obj-1']['uuid']);
+	}//end testEveryLocatedSubjectSkipsTheReader()
+
+	/**
+	 * Without a delivery mapper, or when it fails, the state is not recorded.
+	 *
+	 * @return void
+	 */
+	public function testDeliveryStateIsNotRecordedWithoutRows(): void {
 		$notRecorded = ['state' => PortalTaskDelivery::STATE_NOT_RECORDED, 'channels' => [], 'requestedAt' => null, 'deliveredAt' => null];
-		$plain = new TaskSubjectContexts(subjects: new TaskInboxSubjectSources(), logger: $this->createMock(LoggerInterface::class));
-		$this->assertSame($notRecorded, $plain->deliveryState(task: self::task('uuid-1')));
+		$none = new TaskSubjectContexts(new TaskInboxSubjectSources(), $this->createMock(LoggerInterface::class));
+		$this->assertSame($notRecorded, $none->deliveryState($this->task('obj-1')));
 
 		$deliveries = $this->createMock(PortalTaskDeliveryMapper::class);
 		$deliveries->method('findForTask')->willThrowException(new RuntimeException('no table'));
 		$logger = $this->createMock(LoggerInterface::class);
-		$logger->expects($this->once())->method('debug')->with('[TaskInboxService] Could not read delivery state: no table', ['task' => 'task-7']);
-		$failing = new TaskSubjectContexts(subjects: new TaskInboxSubjectSources(deliveries: $deliveries), logger: $logger);
-
-		$this->assertSame($notRecorded, $failing->deliveryState(task: self::task('uuid-1', 'task-7')));
-	}//end testWithoutReadableDeliveriesTheStateIsNotRecorded()
+		$logger->expects($this->once())->method('debug')->with($this->stringContains('no table'), ['task' => 'task-1']);
+		$failing = new TaskSubjectContexts(new TaskInboxSubjectSources(deliveries: $deliveries), $logger);
+		$this->assertSame($notRecorded, $failing->deliveryState($this->task('obj-1')));
+	}//end testDeliveryStateIsNotRecordedWithoutRows()
 
 	/**
-	 * The task's delivery rows, read by its uuid, are summarised: a portal-inbox row that was delivered makes the task
-	 * delivered.
+	 * The task's delivery rows are read by its uuid and summarised.
 	 *
 	 * @return void
 	 */
-	public function testTheTasksDeliveryRowsAreSummarised(): void {
+	public function testDeliveryStateSummarisesTheTasksRows(): void {
 		$row = new PortalTaskDelivery();
-		$row->setChannel(PortalTaskDelivery::CHANNEL_PORTAL_INBOX);
-		$row->setState(PortalTaskDelivery::STATE_DELIVERED);
-		$row->setRequestedAt(new \DateTime('2026-12-01T09:00:00+00:00'));
-		$row->setDeliveredAt(new \DateTime('2026-12-01T09:05:00+00:00'));
+		$row->setChannel('mail');
+		$row->setState(PortalTaskDelivery::STATE_FAILED);
 		$deliveries = $this->createMock(PortalTaskDeliveryMapper::class);
-		$deliveries->expects($this->once())->method('findForTask')->with('task-7')->willReturn([$row]);
-		$contexts = new TaskSubjectContexts(
-			subjects: new TaskInboxSubjectSources(deliveries: $deliveries),
-			logger: $this->createMock(LoggerInterface::class)
-		);
+		$deliveries->expects($this->once())->method('findForTask')->with('task-1')->willReturn([$row]);
 
-		$state = $contexts->deliveryState(task: self::task('uuid-1', 'task-7'));
+		$state = (new TaskSubjectContexts(new TaskInboxSubjectSources(deliveries: $deliveries), $this->createMock(LoggerInterface::class)))
+			->deliveryState($this->task('obj-1'));
 
-		$this->assertSame(PortalTaskDelivery::summarise(rows: [$row]), $state);
-		$this->assertSame(PortalTaskDelivery::STATE_DELIVERED, $state['state']);
-		$this->assertSame([PortalTaskDelivery::CHANNEL_PORTAL_INBOX], array_keys($state['channels']));
-		$this->assertSame('2026-12-01T09:05:00+00:00', $state['deliveredAt']);
-	}//end testTheTasksDeliveryRowsAreSummarised()
+		$this->assertSame(PortalTaskDelivery::STATE_FAILED, $state['state']);
+		$this->assertSame(['mail'], array_keys($state['channels']));
+	}//end testDeliveryStateSummarisesTheTasksRows()
 }//end class

@@ -262,6 +262,7 @@ All reporting operations MUST enforce the same RBAC rules as the standard object
 - **THEN** the aggregation MUST include only `meldingen` objects
 - **AND** `vertrouwelijk` objects MUST be excluded from all counts, sums, and averages
 - **AND** no error MUST be returned (transparent RBAC filtering)
+- @e2e exclude an aggregate whose RBAC is decided per register and schema below the endpoint, with no screen of its own; covered by tests/Unit/Search/Service/Aggregation/CrossRegisterReportTest.php::testARegisterTheCallerMayNotReadIsLeftOutSilently (an unreadable schema adds nothing to the count and no error is returned) and ::testASchemaTheCallerMayNotReadIsLeftOutOfASumToo (the same for a sum); an average across registers is refused by design, the caller asks for sum and count (phpunit)
 
 #### Scenario: Property-level RBAC on report columns
 - **GIVEN** schema `personen` has property `bsn` with authorization restricting read access to group `privacy-officers`
@@ -630,16 +631,19 @@ A template MAY declare `parameters` (`name`, `type` of string, integer, number, 
 - GIVEN a template with parameter `caseType` used in its data source filter
 - WHEN it renders with `caseType=X`
 - THEN only objects of case type X are counted
+- @e2e exclude binding happens before the count with no screen of its own, so the bound filter is asserted directly; covered by tests/Unit/Search/Service/Reporting/ReportParametersTest.php::testAParameterIsBoundIntoTheDataSourceAndSectionFilters (the value replaces the marker in the data source and section filters the count runs on) and ::testAValueIsNeverSplicedIntoTheFilterShape (phpunit)
 
 #### Scenario: Missing or invalid parameter
 - GIVEN a required parameter
 - WHEN a render omits it or passes a value of the wrong type
 - THEN the render is refused with a message naming the parameter
+- @e2e exclude a refusal with no screen of its own; covered by tests/Unit/Search/Service/Reporting/ReportParametersTest.php::testABadRenderIsRefusedWithTheParameterNamed (a missing required value and a wrongly typed value are refused, the message naming the parameter) (phpunit)
 
 #### Scenario: Scheduled run with parameters
 - GIVEN a scheduled run of the template
 - WHEN the schedule stores parameter values
 - THEN each run uses them
+- @e2e exclude the scheduled run is a background job with no screen of its own; covered by tests/Unit/Search/Service/Reporting/ScheduledTemplateReportTest.php::testScheduleParametersAreStoredAndBoundIntoEveryRun (the stored values are kept and bound into the template the run renders) (phpunit)
 
 ## Implementation
 - **Aggregation API**: `AggregationRunner::run` ([`lib/Service/Aggregation/AggregationRunner.php`](../../../lib/Service/Aggregation/AggregationRunner.php)) supports `count / sum / avg / min / max / count_distinct + groupBy`, declared via the `x-openregister-aggregations` schema annotation. HTTP entry point: `GET /api/objects/aggregations/{register}/{schema}/{name}`. Per-aggregation TTL caching via [`AggregationCache`](../../../lib/Service/Aggregation/AggregationCache.php); eviction on object writes via `AggregationCacheInvalidationListener`.

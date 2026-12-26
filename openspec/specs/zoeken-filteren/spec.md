@@ -227,6 +227,7 @@ The system MUST support filtering on `type: array` (JSONB array columns) using P
 - **GIVEN** schema `meldingen` with property `melder` of `type: object` containing `{ "value": "uuid-123", "label": "Jan" }`
 - **WHEN** the user filters with `?melder=uuid-123`
 - **THEN** `MagicSearchHandler.applyJsonObjectFilter()` MUST extract the `value` key from the JSONB column and compare it
+- @e2e exclude a query-building rule with no screen of its own (the comparison now lives in `MagicSearchHandler::objectValueMatch()`); covered by tests/Unit/Db/MagicSearchHandlerNestedPathFilterTest.php::testAUuidFilterMatchesTheValueKeyOfAStoredObject (the filter matches a plain uuid and the `"value": "<uuid>"` key of a stored object) (phpunit)
 
 ### Requirement: Metadata filtering via @self namespace
 The system MUST support filtering on object metadata fields (register, schema, uuid, organisation, owner, application, created, updated, deleted) through the `@self` namespace in the query structure. These map to underscore-prefixed columns in the dynamic tables (`_register`, `_schema`, `_uuid`, etc.).
@@ -336,12 +337,14 @@ The system MUST support optional fuzzy (typo-tolerant) search when the `_fuzzy=t
 - @e2e exclude a search-handler decision with no screen of its own (no pg_trgm on MariaDB, on PostgreSQL without the extension and on a failed check answers false, and a client `_fuzzy` then emits no similarity()); asserted by phpunit:Db\TrgmProbeAndAppConfigurationsDirectTest::testPostgresWithoutTheExtensionAnswersFalse, phpunit:Db\TrgmProbeAndAppConfigurationsDirectTest::testNoProbeOffPostgres, phpunit:Db\TrgmProbeAndAppConfigurationsDirectTest::testAFailedProbeAnswersFalseWithAWarning, phpunit:Db\MagicMapper\MagicSearchHandlerTest::testBuildSearchConditionSqlWithFuzzyOnMySqlDoesNotEmitSimilarity
 
 #### Scenario: A `_name` match is index-backed on PostgreSQL with pg_trgm
+- @e2e exclude index DDL with no screen of its own; the query plan needs a live PostgreSQL; asserted by phpunit:Db\MagicMapper\MagicMapperSearchableIndexTest::testBaselineNameTrgmIndexCreatedOnPostgresWithPgTrgm
 - **GIVEN** a magic table with 80,000+ rows, PostgreSQL, and `pg_trgm` installed
 - **WHEN** a query matches `_name ILIKE '%<rare term>%'`
 - **THEN** the query plan MUST use the `{table}_name_trgm_idx` GIN index (not a sequential scan)
 - **AND** `?_search=` keeps its current query and results; it is not required to use the index (it ORs unindexed branches)
 
 #### Scenario: Index absent gracefully degrades to unindexed matching
+- @e2e exclude index DDL with no screen of its own; asserted by phpunit:Db\MagicMapper\MagicMapperSearchableIndexTest::testBaselineNameTrgmIndexSkippedWithoutPgTrgm and phpunit:Db\MagicMapper\MagicMapperSearchableIndexTest::testBaselineNameTrgmIndexSkippedOnMariaDb
 - **GIVEN** PostgreSQL without `pg_trgm`, or MariaDB/SQLite
 - **WHEN** a magic table is created or synced
 - **THEN** no `_name` trgm index MUST be created (no error, informative log only)
@@ -750,6 +753,7 @@ The flag MUST be exposed at the `SearchBackendInterface` seam so alternate backe
 - @e2e exclude covered by tests/Unit/Service/Object/QueryHandlerContentSearchTest.php::testContentSearchHandlerIsNeverCalledWhenFlagAbsent (phpunit)
 
 #### Scenario: opt-in triggers chunk fan-out
+- @e2e exclude query fan-out with no screen of its own; asserted by phpunit:Service\Object\QueryHandlerContentSearchTest::testContentSearchHandlerIsInvokedAndItsResultReplacesResultsAndTotalWhenFlagTrue (one chunk arm) and phpunit:Service\Object\ContentSearchHandlerTest::testTheOverlapProbeIsTheSameQueryRestrictedToTheCandidatesWithoutPaging (register and schema scope)
 
 - GIVEN a call to `searchObjectsPaginated($query)` with `_content_search=true` and `_search=<phrase>`,
 - WHEN backend query logs are inspected,
@@ -1070,6 +1074,7 @@ filter does. A block on a property that is not an array, or that the caller may 
 encrypted property SHALL refuse; a query across several schemas SHALL refuse `_element`.
 
 #### Scenario: A case-type field on the case list
+- @e2e exclude query-builder output with no screen of its own; asserted by phpunit:Db\MagicMapper\ArrayElementFilterTest::testABoundOnTheAnswerComparesItAsANumberOnTheSameElement
 
 - **GIVEN** a case carries `properties: [{ "propertyDefinition": "pd-7", "name": "Oppervlakte", "value": "120" }]`
 - **WHEN** the list asks `_element[properties][propertyDefinition]=pd-7&_element[properties][value][gte]=100`
@@ -1339,6 +1344,7 @@ condition. PHP callers SHALL pass the same tree through
 - **GIVEN** the tree of the first scenario
 - **WHEN** the caller asks the count and the `industry` facet with the same `_where`
 - **THEN** the count is 7 and the facet holds horeca 4 and detailhandel 3
+- @e2e exclude a query contract with no screen of its own; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Db\MagicMapper\MagicFacetConditionGroupAgreementTest::testTheCountAndTheIndustryFacetAgreeWithTheList (on a real SQLite table the facet's conditions give the list 7 rows, the count 7 and the facet horeca 4 and detailhandel 3) and ::testTheFacetKeepsTheConditionGroupOfTheList (the facet request keeps the list's `_where`)
 
 ### Requirement: A condition group OpenRegister cannot answer is refused
 
@@ -1560,6 +1566,7 @@ naming the property, rather than returning an empty result.
 - **GIVEN** a case the caller has no read access to that was once in the filtered state
 - **WHEN** the caller runs the history filter
 - **THEN** the case is absent from the result and from the count
+- @e2e exclude the history filter only hands candidate ids to the ordinary access-filtered search, with no screen of its own; covered by tests/Unit/Service/Object/QueryHandlerPaginatedDatabaseTest.php::testThePaginatedSearchAnswersAsRecorded (case "history narrows to some": the narrowed ids go into the one searchObjectsPaginated call that pages and counts, with RBAC on; mutation: turning RBAC off when history narrows turns it red) and tests/Unit/Service/Search/HistoryNarrowingIntersectionTest.php::testTheExistingIdSetIsNarrowedAndNeverWidened (history only removes ids) (phpunit)
 
 #### Scenario: a property with no history is refused, not silently empty
 
@@ -1582,6 +1589,7 @@ scan the audit trail.
 - **GIVEN** a populated projection and the transitions it was derived from
 - **WHEN** the projection is dropped and rebuilt
 - **THEN** the same history filter returns the same records
+- @e2e exclude projection rebuild with no screen of its own; asserted by phpunit:Service\History\StateHistoryRebuildTest::testRebuildingReplacesTheLineRatherThanAddingToIt and phpunit:Service\History\StateHistoryRebuildTest::testTheLineCoversEveryStateTheObjectHeld
 
 #### Scenario: a rebuild resumes where it stopped
 
@@ -1834,6 +1842,7 @@ On PostgreSQL, `_search` SHALL match an object when the existing case-insensitiv
 - @e2e exclude {query semantics with no screen of their own; run against a live PostgreSQL table, in CI on the pgsql PHPUnit job's own database (tests/Unit/Support/LiveDatabaseDsn.php); asserted by phpunit:Db\MagicSearchDutchTest::testAnInflectedFormFindsItsBase}
 
 #### Scenario: a document's text is found by an inflected form
+- @e2e exclude chunk SQL with no screen of its own; asserted by phpunit:Db\ChunkDutchSearchTest::testTheStemmedArmIsOredWithTheSimpleOneAndRankedByTheBetterOfBoth, and against a real PostgreSQL by phpunit:Db\ChunkDutchSearchTest::testAnInflectedFormFindsChunkText when OPENREGISTER_TEST_PGSQL_DSN is set
 
 - **GIVEN** a file whose text contains `besluit` and not `besluiten`
 - **WHEN** `searchByKeyword('besluiten')` runs on PostgreSQL
@@ -1865,6 +1874,7 @@ With `_snippet=true`, each result row SHALL carry `@self.snippet` `{source: "pro
 - @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Service\Search\SnippetSafetyTest::testAPublishedCleanCopyIsQuotedWithTheTermMarked and phpunit:Service\Search\SnippetSafetyTest::testAnUnpublishedCopyHasNoSnippet and phpunit:Service\Search\SnippetSafetyTest::testALeakingVerdictHasNoSnippet and phpunit:Service\Search\SnippetSafetyTest::testWithoutAVerdictNoContentSnippet and phpunit:Service\Search\SnippetSafetyTest::testAContentHitOnAnOriginalHasNoSnippet
 
 #### Scenario: the passage window
+- @e2e exclude snippet text built server-side; asserted by phpunit:Service\Search\StemmedPassageTest::testASubstringMatchKeepsTheWindowAndNeverAsksTheHeadline and phpunit:Service\Search\StemmedPassageTest::testAStemOnlyMatchIsMarkedByTheHeadline
 
 - **GIVEN** a term that matches
 - **WHEN** the passage is built

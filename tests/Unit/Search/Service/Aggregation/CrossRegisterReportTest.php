@@ -137,6 +137,22 @@ class CrossRegisterReportTest extends TestCase {
 		$this->assertSame([['register' => 'zaken', 'count' => 5]], $totals['byRegister']);
 	}//end testARegisterTheCallerMayNotReadIsLeftOutSilently()
 
+	public function testASchemaTheCallerMayNotReadIsLeftOutOfASumToo(): void {
+		$this->answer(
+			[
+				'1/10' => ['value' => 2.5],
+				'1/11' => new NotAuthorizedException('no read'),
+				'2/20' => ['value' => 7],
+				'3/30' => new NotAuthorizedException('no read'),
+			]
+		);
+
+		$sum = $this->report()->totals(metric: 'sum', field: 'bedrag');
+
+		$this->assertSame(9.5, $sum['total']);
+		$this->assertSame([['register' => 'zaken', 'sum' => 2.5], ['register' => 'klanten', 'sum' => 7]], $sum['byRegister']);
+	}//end testASchemaTheCallerMayNotReadIsLeftOutOfASumToo()
+
 	public function testRegistersNarrowsBySlugOrId(): void {
 		$asked = [];
 		$this->runner->method('runAdhocByRef')->willReturnCallback(

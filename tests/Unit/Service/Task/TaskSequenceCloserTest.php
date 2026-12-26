@@ -1,23 +1,13 @@
 <?php
 
 /**
- * Direct tests for TaskSequenceCloser: how an approval sequence is closed and what it tells its listeners.
+ * TaskSequenceCloser: each ending stamps the sequence, terminates what it still owns and announces itself.
  *
+ * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
- * SPDX-FileCopyrightText: 2026 Conduction B.V.
- *
- * @category Test
- * @package  OCA\OpenRegister\Tests\Unit\Service\Task
- * @author   Conduction <info@conduction.nl>
- * @license  EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
- * @link     https://github.com/ConductionNL/openregister
- *
- * @spec openspec/specs/flow-tasks/spec.md
  */
 
 declare(strict_types=1);
-
-// phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit assertion helpers use positional args.
 
 namespace OCA\OpenRegister\Tests\Unit\Service\Task;
 
@@ -32,233 +22,260 @@ use OCA\OpenRegister\Service\Task\TaskSequenceCloser;
 use OCA\OpenRegister\Service\Task\TaskSequenceServices;
 use OCA\OpenRegister\Service\Task\TaskServiceInterface;
 use OCA\OpenRegister\Service\Task\TaskTrigger;
-use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventDispatcher;
+use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
 /**
- * The status and outcome each close writes, the siblings it ends as moot, and the event it dispatches.
- *
  * @covers \OCA\OpenRegister\Service\Task\TaskSequenceCloser
+ * @uses   \OCA\OpenRegister\Service\Task\TaskSequenceServices
+ * @uses   \OCA\OpenRegister\Service\Task\SequenceClosure
+ * @uses   \OCA\OpenRegister\Service\Task\TaskTrigger
+ * @uses   \OCA\OpenRegister\Db\Task
+ * @uses   \OCA\OpenRegister\Db\TaskSequence
  */
 final class TaskSequenceCloserTest extends TestCase {
 
-	/**
-	 * Sequences written, in order.
-	 *
-	 * @var list<array{0: string, 1: string}>
-	 */
-	private array $updated = [];
+	/** @var TaskSequenceMapperInterface&MockObject */
+	private TaskSequenceMapperInterface $sequences;
+
+	/** @var TaskMapper&MockObject */
+	private TaskMapper $taskReader;
+
+	/** @var TaskServiceInterface&MockObject */
+	private TaskServiceInterface $tasks;
+
+	/** @var IEventDispatcher&MockObject */
+	private IEventDispatcher $dispatcher;
+
+	/** @var LoggerInterface&MockObject */
+	private LoggerInterface $logger;
 
 	/**
-	 * Events dispatched, in order.
+	 * Fresh collaborators per test.
 	 *
-	 * @var list<Event>
+	 * @return void
 	 */
-	private array $events = [];
+	protected function setUp(): void {
+		parent::setUp();
+		$this->sequences = $this->createMock(TaskSequenceMapperInterface::class);
+		$this->taskReader = $this->createMock(TaskMapper::class);
+		$this->tasks = $this->createMock(TaskServiceInterface::class);
+		$this->dispatcher = $this->createMock(IEventDispatcher::class);
+		$this->logger = $this->createMock(LoggerInterface::class);
+		$this->sequences->method('update')->willReturnArgument(0);
+	}//end setUp()
 
 	/**
-	 * Moot terminations asked for: uuid, source, reason.
-	 *
-	 * @var list<array{0: string, 1: string, 2: string}>
-	 */
-	private array $mooted = [];
-
-	/**
-	 * A closer over the given siblings, recording what it writes, dispatches and terminates.
-	 *
-	 * @param list<Task>           $siblings The sequence's tasks.
-	 * @param LoggerInterface|null $logger   The logger.
-	 * @param bool                 $failMoot Whether terminating a sibling fails.
+	 * The closer under test.
 	 *
 	 * @return TaskSequenceCloser
 	 */
-	private function closer(array $siblings=[], ?LoggerInterface $logger=null, bool $failMoot=false): TaskSequenceCloser {
-		$sequences = $this->createMock(TaskSequenceMapperInterface::class);
-		$sequences->method('update')->willReturnCallback(
-			function (TaskSequence $sequence): TaskSequence {
-				$this->updated[] = [(string)$sequence->getStatus(), (string)$sequence->getOutcome()];
-				return $sequence;
-			}
-		);
-		$reader = $this->createMock(TaskMapper::class);
-		$reader->method('findBySequence')->with('seq-1')->willReturn($siblings);
-		$tasks = $this->createMock(TaskServiceInterface::class);
-		$tasks->method('terminateAsMoot')->willReturnCallback(
-			function (string $uuid, TaskTrigger $trigger) use ($failMoot): Task {
-				if ($failMoot === true) {
-					throw new RuntimeException('locked');
-				}
-
-				$this->mooted[] = [$uuid, $trigger->source, $trigger->reason];
-				return new Task();
-			}
-		);
-		$dispatcher = $this->createMock(IEventDispatcher::class);
-		$dispatcher->method('dispatchTyped')->willReturnCallback(
-			function (Event $event): void {
-				$this->events[] = $event;
-			}
-		);
-
+	private function closer(): TaskSequenceCloser {
 		return new TaskSequenceCloser(
-			services: new TaskSequenceServices(sequences: $sequences, taskReader: $reader, tasks: $tasks, dispatcher: $dispatcher),
-			logger: ($logger ?? $this->createMock(LoggerInterface::class))
+			services: new TaskSequenceServices($this->sequences, $this->taskReader, $this->tasks, $this->dispatcher),
+			logger: $this->logger
 		);
 	}//end closer()
 
 	/**
-	 * A sequence whose position 2 declares its own approve and reject statuses.
+	 * A task of the sequence.
 	 *
-	 * @param array<string, mixed>|null $tier The resolved tier, which wins over the template snapshot.
+	 * @param string $uuid The uuid.
+	 * @param int $position The position.
+	 * @param string $state The state.
+	 * @param string|null $outcome The outcome.
+	 *
+	 * @return Task
+	 */
+	private function task(string $uuid, int $position, string $state, ?string $outcome = null): Task {
+		$task = new Task();
+		$task->setUuid($uuid);
+		$task->setSequencePosition($position);
+		$task->setState($state);
+		$task->setOutcome($outcome);
+
+		return $task;
+	}//end task()
+
+	/**
+	 * A running sequence.
+	 *
+	 * @param array<string, mixed>|null $snapshot The template snapshot.
+	 * @param array<string, mixed>|null $tier The resolved tier.
 	 *
 	 * @return TaskSequence
 	 */
-	private static function sequence(?array $tier=null): TaskSequence {
+	private function sequence(?array $snapshot = null, ?array $tier = null): TaskSequence {
 		$sequence = new TaskSequence();
-		$sequence->setUuid('seq-1');
-		$sequence->setTemplateSnapshot(
-			['positions' => [['order' => 1, 'statusOnApprove' => 'eerste'], ['order' => 2, 'statusOnApprove' => ' vergund ', 'statusOnReject' => 'geweigerd']]]
-		);
+		$sequence->setUuid('seq-9');
+		$sequence->setStatus(TaskSequence::STATUS_RUNNING);
+		$sequence->setTemplateSnapshot($snapshot);
 		$sequence->setResolvedTier($tier);
 
 		return $sequence;
 	}//end sequence()
 
 	/**
-	 * A task at a position, in a state, decided by someone.
-	 *
-	 * @param string      $uuid     The task uuid.
-	 * @param int         $position The sequence position.
-	 * @param string      $state    The task state.
-	 * @param string|null $by       Who completed it.
-	 *
-	 * @return Task
-	 */
-	private static function task(string $uuid, int $position, string $state, ?string $by=null): Task {
-		$task = new Task();
-		$task->setUuid($uuid);
-		$task->setSequencePosition($position);
-		$task->setState($state);
-		$task->setCompletedBy($by);
-
-		return $task;
-	}//end task()
-
-	/**
-	 * Completing takes the position's declared approve status, trimmed, and announces the decider.
+	 * A terminated position closes the sequence and terminates only the open siblings, naming the state.
 	 *
 	 * @return void
 	 */
-	public function testCompletingUsesThePositionsApproveStatus(): void {
-		$sequence = self::sequence();
+	public function testCloseTerminatedTerminatesOnlyOpenSiblings(): void {
+		$sequence = $this->sequence();
+		$this->taskReader->method('findBySequence')->with('seq-9')->willReturn([
+			$this->task('done', 1, Task::STATE_COMPLETED, 'approved'),
+			$this->task('open', 2, Task::STATE_AVAILABLE),
+		]);
+		$this->tasks->expects($this->once())->method('terminateAsMoot')->with(
+			'open',
+			$this->callback(static fn (TaskTrigger $trigger): bool => $trigger->source === 'task-sequence:seq-9'
+				&& $trigger->reason === "Position 3 ended as 'disabled' without a decision.")
+		);
+		$this->sequences->expects($this->once())->method('update')->with($sequence);
+		$this->dispatcher->expects($this->never())->method('dispatchTyped');
 
-		$this->closer()->completeSequence(sequence: $sequence, completed: self::task('t-2', 2, Task::STATE_COMPLETED, 'anna'));
+		$this->closer()->closeTerminated($sequence, $this->task('t3', 3, Task::STATE_DISABLED));
 
-		$this->assertSame([[TaskSequence::STATUS_COMPLETED, 'vergund']], $this->updated);
-		$this->assertCount(1, $this->events);
-		$this->assertInstanceOf(TaskSequenceCompletedEvent::class, $this->events[0]);
-		$event = $this->events[0];
-		$this->assertSame(['anna', 'vergund', 't-2'], [$event->getDecider(), $event->getStatusOnApprove(), $event->getFinalTask()->getUuid()]);
-	}//end testCompletingUsesThePositionsApproveStatus()
+		$this->assertSame(TaskSequence::STATUS_TERMINATED, $sequence->getStatus());
+		$this->assertSame('terminated', $sequence->getOutcome());
+		$this->assertNotNull($sequence->getClosedAt());
+	}//end testCloseTerminatedTerminatesOnlyOpenSiblings()
 
 	/**
-	 * A position without a declared status falls back to "approved"; a resolved tier wins over the template.
+	 * A sibling that cannot be terminated is logged and the others still are.
 	 *
 	 * @return void
 	 */
-	public function testApproveFallsBackAndTheResolvedTierWins(): void {
-		$this->closer()->completeSequence(sequence: self::sequence(), completed: self::task('t-3', 3, Task::STATE_COMPLETED));
-		$this->closer()->completeSequence(
-			sequence: self::sequence(tier: ['positions' => [['order' => 2, 'statusOnApprove' => 'tier-akkoord']]]),
-			completed: self::task('t-2', 2, Task::STATE_COMPLETED)
+	public function testASiblingThatCannotBeTerminatedIsLogged(): void {
+		$sequence = $this->sequence();
+		$this->taskReader->method('findBySequence')->willReturn([
+			$this->task('a', 2, Task::STATE_AVAILABLE),
+			$this->task('b', 3, Task::STATE_AVAILABLE),
+		]);
+		$this->tasks->expects($this->exactly(2))->method('terminateAsMoot')->willReturnCallback(
+			static function (string $uuid): Task {
+				if ($uuid === 'a') {
+					throw new RuntimeException('locked');
+				}
+
+				return new Task();
+			}
+		);
+		$this->logger->expects($this->once())->method('error')->with(
+			$this->logicalAnd($this->stringContains('task a'), $this->stringContains('seq-9'), $this->stringContains('locked'))
 		);
 
-		$this->assertSame([[TaskSequence::STATUS_COMPLETED, 'approved'], [TaskSequence::STATUS_COMPLETED, 'tier-akkoord']], $this->updated);
-	}//end testApproveFallsBackAndTheResolvedTierWins()
+		$this->closer()->closeTerminated($sequence, $this->task('t1', 1, Task::STATE_TERMINATED));
+	}//end testASiblingThatCannotBeTerminatedIsLogged()
 
 	/**
-	 * Rejecting writes the position's reject status, ends every open sibling as moot naming the decider, leaves a
-	 * finished sibling alone, and announces the rejection after the close.
+	 * A rejection uses the position's declared statusOnReject from the resolved tier and names the decider.
 	 *
 	 * @return void
 	 */
-	public function testRejectingClosesEndsOpenSiblingsAndAnnounces(): void {
-		$siblings = [self::task('t-1', 1, Task::STATE_COMPLETED), self::task('t-3', 3, Task::STATE_ACTIVE), self::task('t-4', 4, Task::STATE_ENABLED)];
-
-		$this->closer(siblings: $siblings)->closeRejected(sequence: self::sequence(), task: self::task('t-2', 2, Task::STATE_COMPLETED, 'bert'));
-
-		$this->assertSame([[TaskSequence::STATUS_REJECTED, 'geweigerd']], $this->updated);
-		$this->assertSame(
-			[
-				['t-3', 'task-sequence:seq-1', 'Rejected at position 2 by bert.'],
-				['t-4', 'task-sequence:seq-1', 'Rejected at position 2 by bert.'],
-			],
-			$this->mooted
+	public function testCloseRejectedUsesTheDeclaredStatusAndAnnounces(): void {
+		$sequence = $this->sequence(
+			['positions' => [['order' => 2, 'statusOnReject' => 'from-snapshot']]],
+			['positions' => [['order' => 1, 'statusOnReject' => 'other'], 'junk', ['order' => 2, 'statusOnReject' => '  '], ['order' => 2, 'statusOnReject' => ' afgewezen ']]]
 		);
-		$this->assertCount(1, $this->events);
-		$this->assertInstanceOf(TaskSequenceRejectedEvent::class, $this->events[0]);
-	}//end testRejectingClosesEndsOpenSiblingsAndAnnounces()
+		$this->taskReader->method('findBySequence')->willReturn([$this->task('open', 3, Task::STATE_AVAILABLE)]);
+		$this->tasks->expects($this->once())->method('terminateAsMoot')->with(
+			'open',
+			$this->callback(static fn (TaskTrigger $trigger): bool => $trigger->reason === 'Rejected at position 2 by bob.')
+		);
+		$task = $this->task('t2', 2, Task::STATE_COMPLETED, 'rejected');
+		$task->setCompletedBy('bob');
+		$this->dispatcher->expects($this->once())->method('dispatchTyped')->with(
+			$this->callback(static fn (object $event): bool => $event instanceof TaskSequenceRejectedEvent && $event->getTask() === $task)
+		);
+
+		$this->closer()->closeRejected($sequence, $task);
+
+		$this->assertSame(TaskSequence::STATUS_REJECTED, $sequence->getStatus());
+		$this->assertSame('afgewezen', $sequence->getOutcome());
+	}//end testCloseRejectedUsesTheDeclaredStatusAndAnnounces()
 
 	/**
-	 * A rejection without a declared status or a decider is "rejected" by "an unnamed decider".
+	 * Without a declaration a rejection's outcome is "rejected" and an unnamed decider is said so.
 	 *
 	 * @return void
 	 */
-	public function testARejectionWithoutDeclarationsFallsBack(): void {
-		$closer = $this->closer(siblings: [self::task('t-9', 9, Task::STATE_ACTIVE)]);
-		$closer->closeRejected(sequence: self::sequence(), task: self::task('t-1', 1, Task::STATE_COMPLETED));
+	public function testCloseRejectedDefaultsWithoutADeclaration(): void {
+		$sequence = $this->sequence();
+		$this->taskReader->method('findBySequence')->willReturn([$this->task('open', 2, Task::STATE_AVAILABLE)]);
+		$this->tasks->expects($this->once())->method('terminateAsMoot')->with(
+			'open',
+			$this->callback(static fn (TaskTrigger $trigger): bool => $trigger->reason === 'Rejected at position 1 by an unnamed decider.')
+		);
 
-		$this->assertSame([[TaskSequence::STATUS_REJECTED, 'rejected']], $this->updated);
-		$this->assertSame('Rejected at position 1 by an unnamed decider.', $this->mooted[0][2]);
-	}//end testARejectionWithoutDeclarationsFallsBack()
+		$this->closer()->closeRejected($sequence, $this->task('t1', 1, Task::STATE_COMPLETED, 'denied'));
+
+		$this->assertSame('rejected', $sequence->getOutcome());
+	}//end testCloseRejectedDefaultsWithoutADeclaration()
 
 	/**
-	 * A terminated position closes the sequence as terminated, naming the position and the state; no event is sent.
+	 * Completion reads statusOnApprove from the snapshot when no tier is resolved, and dispatches it with the persisted row.
 	 *
 	 * @return void
 	 */
-	public function testATerminatedPositionClosesTheSequenceQuietly(): void {
-		$closer = $this->closer(siblings: [self::task('t-3', 3, Task::STATE_ENABLED)]);
-		$closer->closeTerminated(sequence: self::sequence(), task: self::task('t-2', 2, Task::STATE_TERMINATED));
+	public function testCompleteSequenceUsesTheSnapshotStatusOnApprove(): void {
+		$sequence = $this->sequence(['positions' => [['order' => 2, 'statusOnApprove' => 'goedgekeurd']]]);
+		$completed = $this->task('t2', 2, Task::STATE_COMPLETED, 'approved');
+		$completed->setCompletedBy('carol');
+		$persisted = new TaskSequence();
+		$this->sequences = $this->createMock(TaskSequenceMapperInterface::class);
+		$this->sequences->expects($this->once())->method('update')->with($sequence)->willReturn($persisted);
+		$this->tasks->expects($this->never())->method('terminateAsMoot');
+		$this->dispatcher->expects($this->once())->method('dispatchTyped')->with(
+			$this->callback(static fn (object $event): bool => $event instanceof TaskSequenceCompletedEvent
+				&& $event->getStatusOnApprove() === 'goedgekeurd'
+				&& $event->getDecider() === 'carol'
+				&& $event->getFinalTask() === $completed
+				&& $event->getSequence() === $persisted)
+		);
 
-		$this->assertSame([[TaskSequence::STATUS_TERMINATED, 'terminated']], $this->updated);
-		$this->assertSame("Position 2 ended as 'terminated' without a decision.", $this->mooted[0][2]);
-		$this->assertSame([], $this->events);
-	}//end testATerminatedPositionClosesTheSequenceQuietly()
+		$this->closer()->completeSequence($sequence, $completed);
+
+		$this->assertSame(TaskSequence::STATUS_COMPLETED, $sequence->getStatus());
+		$this->assertSame('goedgekeurd', $sequence->getOutcome());
+	}//end testCompleteSequenceUsesTheSnapshotStatusOnApprove()
 
 	/**
-	 * An outcome that neither approves nor rejects closes the sequence as undecided and announces it.
+	 * Without a declaration completion's outcome is "approved".
 	 *
 	 * @return void
 	 */
-	public function testAnUndecidedOutcomeClosesAndAnnounces(): void {
-		$task = self::task('t-2', 2, Task::STATE_COMPLETED);
-		$task->setOutcome('misschien');
+	public function testCompleteSequenceDefaultsToApproved(): void {
+		$sequence = $this->sequence(['positions' => [['order' => 5, 'statusOnApprove' => 'elsewhere']]]);
 
-		$this->closer(siblings: [self::task('t-3', 3, Task::STATE_ENABLED)])->closeUndecided(sequence: self::sequence(), task: $task);
+		$this->closer()->completeSequence($sequence, $this->task('t1', 1, Task::STATE_COMPLETED, 'approved'));
 
-		$this->assertSame([[TaskSequence::STATUS_UNDECIDED, TaskSequence::STATUS_UNDECIDED]], $this->updated);
-		$this->assertSame("Position 2 completed with outcome 'misschien', which neither approves nor rejects.", $this->mooted[0][2]);
-		$this->assertInstanceOf(TaskSequenceUndecidedEvent::class, $this->events[0]);
-	}//end testAnUndecidedOutcomeClosesAndAnnounces()
+		$this->assertSame('approved', $sequence->getOutcome());
+	}//end testCompleteSequenceDefaultsToApproved()
 
 	/**
-	 * A sibling that cannot be terminated is logged as an error and does not stop the close or the announcement.
+	 * An undecided close names the outcome, terminates the remainder and announces itself.
 	 *
 	 * @return void
 	 */
-	public function testASiblingThatCannotBeEndedIsLogged(): void {
-		$logger = $this->createMock(LoggerInterface::class);
-		$logger->expects($this->exactly(2))->method('error')->with($this->stringContains('of closed sequence seq-1: locked'));
+	public function testCloseUndecidedNamesTheOutcomeAndAnnounces(): void {
+		$sequence = $this->sequence();
+		$this->taskReader->method('findBySequence')->willReturn([$this->task('open', 2, Task::STATE_ENABLED)]);
+		$this->tasks->expects($this->once())->method('terminateAsMoot')->with(
+			'open',
+			$this->callback(static fn (TaskTrigger $trigger): bool => $trigger->reason === "Position 1 completed with outcome 'maybe', which neither approves nor rejects.")
+		);
+		$task = $this->task('t1', 1, Task::STATE_COMPLETED, 'maybe');
+		$this->dispatcher->expects($this->once())->method('dispatchTyped')->with(
+			$this->callback(static fn (object $event): bool => $event instanceof TaskSequenceUndecidedEvent && $event->getTask() === $task)
+		);
 
-		$siblings = [self::task('t-3', 3, Task::STATE_ACTIVE), self::task('t-4', 4, Task::STATE_ACTIVE)];
-		$closer   = $this->closer(siblings: $siblings, logger: $logger, failMoot: true);
-		$closer->closeRejected(sequence: self::sequence(), task: self::task('t-2', 2, Task::STATE_COMPLETED));
+		$this->closer()->closeUndecided($sequence, $task);
 
-		$this->assertSame([[TaskSequence::STATUS_REJECTED, 'geweigerd']], $this->updated);
-		$this->assertInstanceOf(TaskSequenceRejectedEvent::class, $this->events[0]);
-	}//end testASiblingThatCannotBeEndedIsLogged()
+		$this->assertSame(TaskSequence::STATUS_UNDECIDED, $sequence->getStatus());
+		$this->assertSame(TaskSequence::STATUS_UNDECIDED, $sequence->getOutcome());
+	}//end testCloseUndecidedNamesTheOutcomeAndAnnounces()
 }//end class
