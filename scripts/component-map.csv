@@ -6691,3 +6691,9 @@ AppHost/Observability/MetricSourceShape.php,,AppHost,Platform,Platform/AppHost/O
 Controller/Support/CredentialManagementGuard.php,,Controller,,,,,Integrations
 Search/ObjectsSchemaTarget.php,,Search,,,,,Search
 Search/SearchableSchemaIds.php,,Search,,,,,Search
+Controller/Support/EmailParentObjectResolver.php,,Controller,,,,,Processes
+Controller/Support/ObjectUpdateVerdict.php,,Controller,,,,,Processes
+Controller/Support/RelationObjectResolver.php,,Controller,,,,,Processes
+Controller/Support/RelationSubjectWriteAccess.php,,Controller,,,,,Processes
+Controller/Support/UpdateRightsCheck.php,,Controller,,,,,Processes
+Controller/Support/UserFolderFile.php,,Controller,,,,,Processes
