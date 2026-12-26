@@ -27,23 +27,29 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\ObjectAction;
 
-use OCA\OpenRegister\Db\Flow;
-use OCA\OpenRegister\Db\Schema;
-use OCA\OpenRegister\Service\Flow\FlowRunOptions;
-use OCA\OpenRegister\Service\Flow\MacroActionBinding;
-use OCP\AppFramework\Http;
 use Psr\Log\LoggerInterface;
 use Throwable;
 
 /**
  * The flow and steps body of the action runner.
  *
- * @SuppressWarnings(PHPMD.StaticAccess) ObjectActionSecrets and MacroActionBinding are the
- *   request-scoped secret holder and a stateless reader, as in the runner they came from.
- *
  * @spec openspec/changes/archive/2026-12-06-object-actions-declared-and-run/specs/object-actions/spec.md#requirement-running-an-action-validates-inputs-checks-the-right-and-the-precondition-then-executes-its-body
  */
 class ObjectActionFlowRun {
+
+	/**
+	 * Starts the flow behind the body.
+	 *
+	 * @var ObjectActionFlowStarter
+	 */
+	private readonly ObjectActionFlowStarter $starter;
+
+	/**
+	 * Records the outcome and answers the caller.
+	 *
+	 * @var ObjectActionFlowAnswers
+	 */
+	private readonly ObjectActionFlowAnswers $answers;
 
 	/**
 	 * Constructor.
@@ -54,11 +60,13 @@ class ObjectActionFlowRun {
 	 * @param LoggerInterface         $logger   Diagnostics.
 	 */
 	public function __construct(
-		private readonly ObjectActionFlowEngines $engines,
+		ObjectActionFlowEngines $engines,
 		private readonly ObjectActionInputs $inputs,
-		private readonly ObjectActionRunRecorder $recorder,
+		ObjectActionRunRecorder $recorder,
 		private readonly LoggerInterface $logger,
 	) {
+		$this->starter = new ObjectActionFlowStarter(engines: $engines);
+		$this->answers = new ObjectActionFlowAnswers(engines: $engines, recorder: $recorder);
 	}//end __construct()
 
 	/**
@@ -81,14 +89,14 @@ class ObjectActionFlowRun {
 		$ref = $this->holdSecrets(secret: $secret);
 
 		try {
-			$start = $this->start(run: $run, context: $this->context(run: $run, ref: $ref));
+			$start = $this->starter->start(run: $run, context: $this->context(run: $run, ref: $ref));
 		} catch (Throwable $e) {
 			return $this->failed(definition: $definition, error: $e);
 		} finally {
 			$this->releaseSecrets(ref: $ref);
 		}
 
-		return $this->answerFor(run: $run, start: $start);
+		return $this->answers->answerFor(run: $run, start: $start);
 	}//end run()
 
 	/**
@@ -150,104 +158,11 @@ class ObjectActionFlowRun {
 			['action' => $definition->key, 'error' => $error->getMessage(), 'exception' => $error]
 		);
 
-		return $this->answer(status: Http::STATUS_UNPROCESSABLE_ENTITY, body: ['error' => $error->getMessage(), 'action' => $definition->key]);
+		return $this->answers->failed(definition: $definition, error: $error);
 	}//end failed()
 
-	/**
-	 * The stored flow a flow or steps body runs.
-	 *
-	 * @param Schema                 $schema     The schema.
-	 * @param ObjectActionDefinition $definition The action.
-	 *
-	 * @return string The flow's uuid.
-	 */
-	private function flowUuid(Schema $schema, ObjectActionDefinition $definition): string {
-		if ($definition->kind === ObjectActionDefinition::KIND_STEPS) {
-			return $this->engines->steps->flowFor(schema: $schema, definition: $definition);
-		}
 
-		$flow = (string)$definition->body;
-		if (MacroActionBinding::namesUuid(flow: $flow) === true) {
-			return $flow;
-		}
 
-		return ($this->engines->macros->declaredFlowUuid(schema: $schema, name: $flow) ?? $flow);
-	}//end flowUuid()
 
-	/**
-	 * Queue the run, and advance it unless the action is `async`.
-	 *
-	 * A bound flow keeps its own run authorization (`FlowService::run()`); a
-	 * steps flow is the system's and is authorised by the action's right alone.
-	 *
-	 * @param FlowBodyRun          $run     The target (its schema and `{uuid, register, schema}` subject) and the action.
-	 * @param array<string, mixed> $context The run context.
-	 *
-	 * @return ObjectActionFlowStart The started run.
-	 */
-	private function start(FlowBodyRun $run, array $context): ObjectActionFlowStart {
-		$definition = $run->definition;
-		$subject    = $run->target->subject();
-		$sync       = ($definition->mode !== 'async');
-		$flowUuid   = $this->flowUuid(schema: $run->target->schema, definition: $definition);
-		if ($definition->kind === ObjectActionDefinition::KIND_STEPS) {
-			$flowRun = $this->engines->flows->runForAction(
-				uuid: $flowUuid,
-				options: new FlowRunOptions(subject: $subject, context: $context, sync: $sync, trigger: Flow::TRIGGER_MANUAL)
-			);
-			return new ObjectActionFlowStart(run: $flowRun, flowUuid: $flowUuid, sync: $sync);
-		}
 
-		$flowRun = $this->engines->flows->run(uuid: $flowUuid, subject: $subject, context: $context, sync: $sync);
-		return new ObjectActionFlowStart(run: $flowRun, flowUuid: $flowUuid, sync: $sync);
-	}//end start()
-
-	/**
-	 * The answer for a started run, and its audit entry.
-	 *
-	 * @param FlowBodyRun           $run   The subject, the action and the storable inputs.
-	 * @param ObjectActionFlowStart $start The started run.
-	 *
-	 * @return array{status: int, body: array<string, mixed>} The answer.
-	 */
-	private function answerFor(FlowBodyRun $run, ObjectActionFlowStart $start): array {
-		$definition = $run->definition;
-		if ($start->isPending() === true) {
-			$this->record(run: $run, outcome: $start->outcome(outcome: $start->pendingStatus(), changes: []));
-			return $this->answer(status: Http::STATUS_ACCEPTED, body: $start->pendingBody(definition: $definition));
-		}
-
-		$changes = $this->engines->macros->changesOf(run: $start->run, flowUuid: $start->flowUuid);
-		$this->record(run: $run, outcome: $start->outcome(outcome: $start->run->getOutcome(), changes: $changes));
-		if ($start->isCompleted() === false) {
-			return $this->answer(status: Http::STATUS_UNPROCESSABLE_ENTITY, body: $start->endedBody(key: $definition->key));
-		}
-
-		$next = $this->engines->macros->nextForRun(flowUuid: $start->flowUuid, run: $start->run);
-		return $this->answer(status: Http::STATUS_OK, body: $start->completedBody(definition: $definition, next: $next));
-	}//end answerFor()
-
-	/**
-	 * Write the run's `action.run` entry.
-	 *
-	 * @param FlowBodyRun            $run     The subject, the action and the storable inputs.
-	 * @param ObjectActionRunOutcome $outcome The outcome.
-	 *
-	 * @return void
-	 */
-	private function record(FlowBodyRun $run, ObjectActionRunOutcome $outcome): void {
-		$this->recorder->record(object: $run->target->object, definition: $run->definition, inputs: $run->storable, outcome: $outcome);
-	}//end record()
-
-	/**
-	 * An answer.
-	 *
-	 * @param int                  $status The HTTP status.
-	 * @param array<string, mixed> $body   The body.
-	 *
-	 * @return array{status: int, body: array<string, mixed>} The answer.
-	 */
-	private function answer(int $status, array $body): array {
-		return ['status' => $status, 'body' => $body];
-	}//end answer()
 }//end class

@@ -46,6 +46,7 @@ use RuntimeException;
 
 #[CoversClass(NotesProvider::class)]
 #[CoversClass(TasksProvider::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Integration\BuiltinProviders\LinkedTaskCreation::class)]
 #[UsesClass(TasksProviderServices::class)]
 #[UsesClass(NoteDraft::class)]
 #[UsesClass(NoteEdit::class)]
