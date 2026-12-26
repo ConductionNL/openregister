@@ -556,5 +556,7 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 - 2026-12-26T22:58:21Z bb-1 run-end 25m reason:other: live review list hung 12+ min on network and the claim was lost, one coverage slice built stories:ConductionNL/buildiq#2605
 2026-12-26T22:57:08Z bb-3 start
 pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
+2026-12-26T23:02:18Z bb-1 end ConductionNL/thematiq#3757 two scenario-link slices, PRs #3843 and #3844
+- 2026-12-26T23:02:18Z bb-1 run-end 25m reason:other: two coverage stories sliced, review list hung on network stories:ConductionNL/buildiq#2605,ConductionNL/thematiq#3757
 2026-12-26T22:59:09Z bb-6 end review: 29 approvals posted (decidiq#3288, keepiq#2519, launchpad#4779, hermiq#2679, opencatalogi#3951, learniq#3659, launchpad#4778, larpinq#1490, openregister#17694 17691 17690 17693 17696 17680 17674 17706 17708, hermiq#2680, pipelinq#5758 5759 5760 5765 5775 5773 5763 5767 5764 5766 5768 5769 5774 5772 5786 5791 5782 5793). Note: pipelinq#5786 5791 5782 reviewed after a failed claim (taken by another worker), posted anyway.
 - 2026-12-26T22:59:09Z bb-6 run-end 42m reason:other: review queue worked, no build story taken stories:none
