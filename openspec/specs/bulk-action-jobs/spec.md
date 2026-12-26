@@ -93,6 +93,7 @@ a later change.
 - **WHEN** the job is reversed
 - **THEN** nine objects are restored
 - **AND** the tenth is reported as not reversible, naming the later change
+- @e2e exclude the undo runs per member in the background worker, so an HTTP assertion would be a timing race; covered by tests/Unit/BulkAction/RestorePriorValuesActionTest.php::testALaterEditIsReportedByNameAndNeverOverwritten (the edited member is skipped naming the property, nothing is written) and ::testTheRecordedPriorValueIsWrittenBack (an unedited member goes back) (phpunit)
 
 #### Scenario: the report is readable after the reversal
 
