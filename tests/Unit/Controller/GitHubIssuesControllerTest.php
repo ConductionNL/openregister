@@ -147,6 +147,29 @@ class GitHubIssuesControllerTest extends TestCase {
 	}//end testCreateRejectsInvalidSpecRefWithoutHittingGithub()
 
 	/**
+	 * A listing without a `repo` query parameter is refused before GitHub is asked.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/github-issue-proxy/spec.md#scenario-missing-repo-parameter
+	 * @e2e github-issue-proxy::missing-repo-parameter
+	 */
+	public function testAListingWithoutARepoIsAnswered400RepoRequired(): void {
+		$handler = $this->createMock(GitHubHandler::class);
+		$handler->expects($this->never())->method($this->anything());
+
+		$controller = $this->buildController(
+			requestParams: ['state' => 'open'],
+			currentUser: 'alice',
+			handler: $handler
+		);
+
+		$response = $controller->index();
+		$this->assertEquals(400, $response->getStatus());
+		$this->assertEquals('repo_required', $this->errorCode(response: $response));
+	}//end testAListingWithoutARepoIsAnswered400RepoRequired()
+
+	/**
 	 * @return void
 	 *
 	 * @spec openspec/changes/add-features-roadmap-menu/tasks.md#task-14

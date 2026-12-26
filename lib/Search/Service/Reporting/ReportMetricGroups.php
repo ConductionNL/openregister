@@ -35,6 +35,18 @@ use InvalidArgumentException;
  */
 final class ReportMetricGroups {
 	/**
+	 * The calls with no grouped form: per-object calls and references to another section.
+	 *
+	 * @var array<int, string>
+	 */
+	private const UNGROUPED = [
+		ReportMetricExpression::DATEDIFF,
+		ReportMetricExpression::SUMPRODUCT,
+		ReportMetricExpression::WITHIN,
+		ReportMetricExpression::GROUPS,
+	];
+
+	/**
 	 * Each aggregation's values by group key, by the aggregation's signature.
 	 *
 	 * @var array<string, array<string, int|float>>
@@ -85,16 +97,12 @@ final class ReportMetricGroups {
 	 *
 	 * @return int Always 0: the first pass only collects.
 	 *
-	 * @throws InvalidArgumentException For DATEDIFF, which has no grouped form.
+	 * @throws InvalidArgumentException For DATEDIFF, SUMPRODUCT, WITHIN or GROUPS, which have no grouped form.
 	 */
 	private function collect(array $call): int {
 		[$metric, $field, $extra] = $call;
-		if ($metric === ReportMetricExpression::DATEDIFF) {
-			throw new InvalidArgumentException('DATEDIFF cannot be grouped; leave out groupBy');
-		}
-
-		if ($metric === ReportMetricExpression::WITHIN || $metric === ReportMetricExpression::GROUPS) {
-			throw new InvalidArgumentException('WITHIN and GROUPS cannot be grouped; leave out groupBy');
+		if (in_array($metric, self::UNGROUPED, true) === true) {
+			throw new InvalidArgumentException(strtoupper($metric).' cannot be grouped; leave out groupBy');
 		}
 
 		$this->answers[self::signature(call: $call)] ??= self::byKey(groups: ($this->run)($metric, $field, $extra, $this->groupBy));

@@ -1,0 +1,18 @@
+{
+	"@context": {
+		"ex": "https://example.org/vocab/trees#",
+		"rdfs": "http://www.w3.org/2000/01/rdf-schema#",
+		"owl": "http://www.w3.org/2002/07/owl#",
+		"xsd": "http://www.w3.org/2001/XMLSchema#",
+		"rdfs:subClassOf": {"@type": "@id"},
+		"rdfs:domain": {"@type": "@id"},
+		"rdfs:range": {"@type": "@id"}
+	},
+	"@graph": [
+		{"@id": "ex:Boom", "@type": "rdfs:Class", "rdfs:label": [{"@value": "Boom", "@language": "nl"}, {"@value": "Tree", "@language": "en"}]},
+		{"@id": "ex:Loofboom", "@type": "rdfs:Class", "rdfs:subClassOf": "ex:Boom", "rdfs:label": {"@value": "Loofboom", "@language": "nl"}},
+		{"@id": "ex:Perceel", "@type": "owl:Class", "rdfs:label": {"@value": "Perceel", "@language": "nl"}},
+		{"@id": "ex:soort", "@type": "owl:DatatypeProperty", "rdfs:domain": "ex:Boom", "rdfs:range": "xsd:string"},
+		{"@id": "ex:staatOp", "@type": "owl:ObjectProperty", "rdfs:domain": "ex:Boom", "rdfs:range": "ex:Perceel"}
+	]
+}

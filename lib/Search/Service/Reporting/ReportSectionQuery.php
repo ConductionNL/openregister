@@ -39,11 +39,11 @@ class ReportSectionQuery {
 	 * Constructor.
 	 *
 	 * @param AggregationControllerServices $services The aggregation runner (the caller's rights) and the series validator.
-	 * @param ReportDateDifference|null     $dates    Answers DATEDIFF in a calculated metric; without it DATEDIFF is refused.
+	 * @param ReportObjectMetrics|null      $objects  Answers DATEDIFF and SUMPRODUCT in a calculated metric; without it both are refused.
 	 */
 	public function __construct(
 		private readonly AggregationControllerServices $services,
-		private readonly ?ReportDateDifference $dates = null,
+		private readonly ?ReportObjectMetrics $objects = null,
 	) {
 	}//end __construct()
 
@@ -179,8 +179,8 @@ class ReportSectionQuery {
 					return ($sets[(string)$field][$metric] ?? null);
 				}
 
-				if ($metric === ReportMetricExpression::DATEDIFF) {
-					return $this->dateDifference(source: $source, filter: $filter, dates: $dates);
+				if ($metric === ReportMetricExpression::DATEDIFF || $metric === ReportMetricExpression::SUMPRODUCT) {
+					return $this->objectMetric(source: $source, call: ['metric' => $metric, 'filter' => $filter, 'args' => $dates]);
 				}
 
 				return $this->scalar(
@@ -211,25 +211,24 @@ class ReportSectionQuery {
 	}//end metricBlock()
 
 	/**
-	 * The DATEDIFF of a calculated metric, with the caller's rights.
+	 * The DATEDIFF or SUMPRODUCT of a calculated metric, with the caller's rights.
 	 *
-	 * @param ReportSectionSource                                 $source Where the section counts.
-	 * @param array<string, mixed>                                $filter The source filter, narrowed to the period.
-	 * @param array{later: string, earlier: string, unit: string} $dates  The two fields and the unit.
+	 * @param ReportSectionSource  $source Where the section counts.
+	 * @param array<string, mixed> $call   `{metric, filter, args}`: the call, the source filter narrowed to the period, and its arguments.
 	 *
 	 * @return float|null
 	 *
-	 * @throws \InvalidArgumentException When no date reader is wired.
+	 * @throws \InvalidArgumentException When no per-object reader is wired.
 	 *
 	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-custom-calculated-metrics
 	 */
-	private function dateDifference(ReportSectionSource $source, array $filter, array $dates): ?float {
-		if ($this->dates === null) {
-			throw new InvalidArgumentException('DATEDIFF is not available here');
+	private function objectMetric(ReportSectionSource $source, array $call): ?float {
+		if ($this->objects === null) {
+			throw new InvalidArgumentException(strtoupper($call['metric']).' is not available here');
 		}
 
-		return $this->dates->average(source: $source, filter: $filter, dates: $dates);
-	}//end dateDifference()
+		return $this->objects->answer(source: $source, call: $call);
+	}//end objectMetric()
 
 	/**
 	 * A series section: one labelled bucket per interval of the period, none missing.

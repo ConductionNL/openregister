@@ -1,8 +1,11 @@
 <?php
 
 /**
- * The tokenizer of a calculated metric's expression: numbers, quoted
- * strings, names and operators, and nothing else.
+ * ReportMetricTokens — the tokenizer of a calculated report metric.
+ *
+ * Splits a metric expression into numbers, quoted strings, names and
+ * operators, refusing any character outside the grammar that
+ * ReportMetricExpression parses.
  *
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
@@ -26,7 +29,7 @@ namespace OCA\OpenRegister\Search\Service\Reporting;
 use InvalidArgumentException;
 
 /**
- * Splits a metric expression into tokens for ReportMetricExpression's parser.
+ * Turns a metric expression into `[kind, text]` tokens.
  *
  * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-custom-calculated-metrics
  */
@@ -56,7 +59,7 @@ final class ReportMetricTokens {
 	 *
 	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-custom-calculated-metrics
 	 */
-	public function tokenize(string $expression): array {
+	public static function of(string $expression): array {
 		$tokens = [];
 		$offset = 0;
 		while (($match = self::nextMatch(expression: $expression, offset: $offset)) !== null) {
@@ -69,7 +72,7 @@ final class ReportMetricTokens {
 		}
 
 		return $tokens;
-	}//end tokenize()
+	}//end of()
 
 	/**
 	 * The match of the next token at an offset, or null when only whitespace is left.
