@@ -332,3 +332,4 @@
 2026-12-26T10:17:58Z cx-3 end ConductionNL/openregister#17407 built: a match rule on a column the queried table lacks grants nothing and a deny on one denies, raw-SQL and QueryBuilder paths, failed column reads judged by schema; real-table test reproduces the 500 without the fix; ready PR #17443 (head fc8c2481) replaces draft #17410
 2026-12-26T10:17:58Z cx-3 end ConductionNL/openregister#17445 opened as the token-ceiling follow-up, then built into the same PR #17443 (NONE is 1 = 0, so the check fails closed there too)
 - 2026-12-26T10:17:58Z cx-3 run-end 39m reason:other: story done and in review, review queue empty, too little time left for another review stories:ConductionNL/openregister#17407,ConductionNL/openregister#17445
+2026-12-26T10:10:33Z cx-7 start pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
