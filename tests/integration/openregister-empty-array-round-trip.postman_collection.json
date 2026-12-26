@@ -56,9 +56,7 @@
 						"value": "application/json"
 					}
 				],
-				"url": {
-					"raw": "{{base_url}}/index.php/apps/openregister/api/schemas"
-				},
+				"url": "{{base_url}}/index.php/apps/openregister/api/schemas",
 				"body": {
 					"mode": "raw",
 					"raw": "{\"title\":\"Empty array round trip {{ear_suffix}}\",\"slug\":\"ear-sheet-{{ear_suffix}}\",\"required\":[\"rubrieken\"],\"properties\":{\"name\":{\"type\":\"string\"},\"rubrieken\":{\"type\":\"array\",\"items\":{\"type\":\"string\"}},\"notes\":{\"type\":\"array\",\"items\":{\"type\":\"string\"}}}}"
@@ -96,9 +94,7 @@
 						"value": "application/json"
 					}
 				],
-				"url": {
-					"raw": "{{base_url}}/index.php/apps/openregister/api/registers"
-				},
+				"url": "{{base_url}}/index.php/apps/openregister/api/registers",
 				"body": {
 					"mode": "raw",
 					"raw": "{\"title\":\"Empty array round trip {{ear_suffix}}\",\"slug\":\"ear-reg-{{ear_suffix}}\",\"schemas\":[{{ear_schema_id}}]}"
@@ -127,9 +123,7 @@
 						"value": "application/json"
 					}
 				],
-				"url": {
-					"raw": "{{base_url}}/index.php/apps/openregister/api/objects/ear-reg-{{ear_suffix}}/ear-sheet-{{ear_suffix}}"
-				},
+				"url": "{{base_url}}/index.php/apps/openregister/api/objects/ear-reg-{{ear_suffix}}/ear-sheet-{{ear_suffix}}",
 				"body": {
 					"mode": "raw",
 					"raw": "{\"name\":\"balance sheet\",\"rubrieken\":[],\"notes\":[]}"
@@ -158,9 +152,7 @@
 						"value": "application/json"
 					}
 				],
-				"url": {
-					"raw": "{{base_url}}/index.php/apps/openregister/api/objects/ear-reg-{{ear_suffix}}/ear-sheet-{{ear_suffix}}/{{ear_object_id}}"
-				}
+				"url": "{{base_url}}/index.php/apps/openregister/api/objects/ear-reg-{{ear_suffix}}/ear-sheet-{{ear_suffix}}/{{ear_object_id}}"
 			},
 			"event": [
 				{
@@ -189,9 +181,7 @@
 						"value": "application/json"
 					}
 				],
-				"url": {
-					"raw": "{{base_url}}/index.php/apps/openregister/api/objects/ear-reg-{{ear_suffix}}/ear-sheet-{{ear_suffix}}"
-				}
+				"url": "{{base_url}}/index.php/apps/openregister/api/objects/ear-reg-{{ear_suffix}}/ear-sheet-{{ear_suffix}}"
 			},
 			"event": [
 				{
@@ -218,9 +208,7 @@
 						"value": "application/json"
 					}
 				],
-				"url": {
-					"raw": "{{base_url}}/index.php/apps/openregister/api/objects/ear-reg-{{ear_suffix}}/ear-sheet-{{ear_suffix}}/{{ear_object_id}}"
-				},
+				"url": "{{base_url}}/index.php/apps/openregister/api/objects/ear-reg-{{ear_suffix}}/ear-sheet-{{ear_suffix}}/{{ear_object_id}}",
 				"body": {
 					"mode": "raw",
 					"raw": "{{ear_read_body}}"
@@ -249,9 +237,7 @@
 						"value": "application/json"
 					}
 				],
-				"url": {
-					"raw": "{{base_url}}/index.php/apps/openregister/api/objects/ear-reg-{{ear_suffix}}/ear-sheet-{{ear_suffix}}/{{ear_object_id}}"
-				}
+				"url": "{{base_url}}/index.php/apps/openregister/api/objects/ear-reg-{{ear_suffix}}/ear-sheet-{{ear_suffix}}/{{ear_object_id}}"
 			},
 			"event": [
 				{
@@ -275,9 +261,7 @@
 						"value": "application/json"
 					}
 				],
-				"url": {
-					"raw": "{{base_url}}/index.php/apps/openregister/api/registers/{{ear_register_id}}"
-				}
+				"url": "{{base_url}}/index.php/apps/openregister/api/registers/{{ear_register_id}}"
 			},
 			"event": [
 				{
@@ -301,9 +285,7 @@
 						"value": "application/json"
 					}
 				],
-				"url": {
-					"raw": "{{base_url}}/index.php/apps/openregister/api/schemas/{{ear_schema_id}}"
-				}
+				"url": "{{base_url}}/index.php/apps/openregister/api/schemas/{{ear_schema_id}}"
 			},
 			"event": [
 				{
