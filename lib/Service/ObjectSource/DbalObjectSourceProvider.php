@@ -46,9 +46,7 @@ use OCA\OpenRegister\Service\Dbal\DbalConnectionException;
 use OCA\OpenRegister\Service\Dbal\DbalConnectionFactory;
 use OCA\OpenRegister\Service\Dbal\ReadOnlyQueryGuard;
 use OCA\OpenRegister\Service\Dbal\ReadOnlyReadScope;
-use OCA\OpenRegister\Kernel\Contracts\DependencyBreakerInterface;
 use OCA\OpenRegister\Kernel\Contracts\DependencyRefusalInterface;
-use WeakMap;
 use OCA\OpenRegister\Support\QueryLimit;
 use OCP\AppFramework\Db\DoesNotExistException;
 use Psr\Log\LoggerInterface;
@@ -115,13 +113,6 @@ class DbalObjectSourceProvider implements WritableObjectSourceProvider {
 	private readonly ReadOnlyQueryGuard $queryGuard;
 
 	/**
-	 * The breaker key of each connection this provider opened, so a query's outcome counts on its source.
-	 *
-	 * @var WeakMap<Connection, string>
-	 */
-	private WeakMap $breakerKeys;
-
-	/**
 	 * The readers of a source's config block: id shape, table and columns.
 	 *
 	 * @var DbalSourceConfig
@@ -150,11 +141,11 @@ class DbalObjectSourceProvider implements WritableObjectSourceProvider {
 	private readonly DbalRowWriter $rowWriter;
 
 	/**
-	 * The dependency breakers; null leaves the sources unguarded.
+	 * Opens source connections, through the dependency breaker when one is set.
 	 *
-	 * @var DependencyBreakerInterface|null
+	 * @var DbalSourceConnector
 	 */
-	private readonly ?DependencyBreakerInterface $breakers;
+	private readonly DbalSourceConnector $connector;
 
 	/**
 	 * Constructor.
@@ -174,15 +165,14 @@ class DbalObjectSourceProvider implements WritableObjectSourceProvider {
 		?DbalReadGuards $guards = null,
 	) {
 		$guards           = ($guards ?? new DbalReadGuards());
-		$this->breakerKeys = new WeakMap();
 		$this->sourceConfig = new DbalSourceConfig();
 		$this->writePayload = new DbalWritePayload();
 		$this->inserter     = new DbalInserter(config: $this->sourceConfig);
 		$this->rowWriter    = new DbalRowWriter(config: $this->sourceConfig, payload: $this->writePayload);
+		$this->connector    = new DbalSourceConnector(connectionFactory: $connectionFactory, breakers: $guards->breakers);
 		$this->aggregator  = new DbalAggregator(logger: $logger);
 		$this->readScope   = $guards->readScope;
 		$this->queryGuard  = $guards->queryGuard;
-		$this->breakers    = $guards->breakers;
 	}//end __construct()
 
 	/**
@@ -331,7 +321,7 @@ class DbalObjectSourceProvider implements WritableObjectSourceProvider {
 	 */
 	private function connectForFind(SourceInterface $source): ?Connection {
 		try {
-			return $this->connect(source: $source);
+			return $this->connector->connect(source: $source);
 		} catch (DbalConnectionException $e) {
 			$this->logger->warning('[ObjectSource:dbal-source] connection unavailable for find: ' . $e->getMessage());
 			return null;
@@ -353,12 +343,12 @@ class DbalObjectSourceProvider implements WritableObjectSourceProvider {
 			$qb = $this->findStatement(target: $target);
 			$row = $this->readThrough(target: $target, read: static fn (): array|false => $qb->executeQuery()->fetchAssociative());
 		} catch (DbalException $e) {
-			$this->countOutcome(connection: $target->connection, failed: true);
+			$this->connector->countOutcome(connection: $target->connection, failed: true);
 			$this->logger->warning('[ObjectSource:dbal-source] query failed for find: ' . $e->getMessage());
 			throw new DbalObjectSourceException('The external database returned an error.', 502, $e);
 		}
 
-		$this->countOutcome(connection: $target->connection, failed: false);
+		$this->connector->countOutcome(connection: $target->connection, failed: false);
 		return $row;
 	}//end findRow()
 
@@ -463,9 +453,9 @@ class DbalObjectSourceProvider implements WritableObjectSourceProvider {
 	 */
 	private function connectForList(SourceInterface $source): ?Connection {
 		try {
-			return $this->connect(source: $source);
+			return $this->connector->connect(source: $source);
 		} catch (DbalConnectionException $e) {
-			if ($this->driverMissing(source: $source) === true) {
+			if ($this->connector->driverMissing(source: $source) === true) {
 				$this->logger->warning('[ObjectSource:dbal-source] driver unavailable — returning empty list: ' . $e->getMessage());
 				return null;
 			}
@@ -489,12 +479,12 @@ class DbalObjectSourceProvider implements WritableObjectSourceProvider {
 			$qb = $this->listStatement(target: $target, query: $query);
 			$rows = $this->readThrough(target: $target, read: static fn (): array => $qb->executeQuery()->fetchAllAssociative());
 		} catch (DbalException $e) {
-			$this->countOutcome(connection: $target->connection, failed: true);
+			$this->connector->countOutcome(connection: $target->connection, failed: true);
 			$this->logger->warning('[ObjectSource:dbal-source] query failed for findAll: ' . $e->getMessage());
 			throw new DbalObjectSourceException('The external database returned an error.', 502, $e);
 		}
 
-		$this->countOutcome(connection: $target->connection, failed: false);
+		$this->connector->countOutcome(connection: $target->connection, failed: false);
 		return $rows;
 	}//end listRows()
 
@@ -569,7 +559,7 @@ class DbalObjectSourceProvider implements WritableObjectSourceProvider {
 
 		[$source, $columns] = $context;
 
-		$connection = $this->connectUnlessDriverMissing(source: $source);
+		$connection = $this->connector->connectUnlessDriverMissing(source: $source);
 		if ($connection === null) {
 			return 0;
 		}
@@ -592,12 +582,12 @@ class DbalObjectSourceProvider implements WritableObjectSourceProvider {
 			$qb = $this->countStatement(target: $target, query: $query);
 			$total = $this->readThrough(target: $target, read: static fn (): mixed => $qb->executeQuery()->fetchOne());
 		} catch (DbalException $e) {
-			$this->countOutcome(connection: $target->connection, failed: true);
+			$this->connector->countOutcome(connection: $target->connection, failed: true);
 			$this->logger->warning('[ObjectSource:dbal-source] query failed for count: ' . $e->getMessage());
 			throw new DbalObjectSourceException('The external database returned an error.', 502, $e);
 		}
 
-		$this->countOutcome(connection: $target->connection, failed: false);
+		$this->connector->countOutcome(connection: $target->connection, failed: false);
 		return (int)$total;
 	}//end countRows()
 
@@ -707,31 +697,8 @@ class DbalObjectSourceProvider implements WritableObjectSourceProvider {
 			return null;
 		}
 
-		return $this->connectUnlessDriverMissing(source: $source);
+		return $this->connector->connectUnlessDriverMissing(source: $source);
 	}//end aggregationConnection()
-
-	/**
-	 * Open the connection an aggregation runs on, or null when the source's driver is not installed.
-	 *
-	 * @param SourceInterface $source The backing source.
-	 *
-	 * @return Connection|null The connection, or null so the caller falls back.
-	 *
-	 * @throws DbalObjectSourceException When the database is unreachable (503).
-	 *
-	 * @spec openspec/specs/dbal-virtual-registers/spec.md
-	 */
-	private function connectUnlessDriverMissing(SourceInterface $source): ?Connection {
-		try {
-			return $this->connect(source: $source);
-		} catch (DbalConnectionException $e) {
-			if ($this->driverMissing(source: $source) === true) {
-				return null;
-			}
-
-			throw new DbalObjectSourceException('The external database is unreachable.', 503, $e);
-		}
-	}//end connectUnlessDriverMissing()
 
 	/**
 	 * Resolve the backing source and the allowlisted scalar column set.
@@ -816,97 +783,6 @@ class DbalObjectSourceProvider implements WritableObjectSourceProvider {
 	private static function isDatabaseSource(?SourceInterface $source): bool {
 		return $source !== null && (string)$source->getType() === 'database';
 	}//end isDatabaseSource()
-
-	/**
-	 * Open the read-only DBAL connection for a source, through the source's breaker (`source:{id}`).
-	 *
-	 * While the breaker is open no connection is attempted: the refusal reaches
-	 * the caller as a 503, so a dead source never reads as a missing record on
-	 * the find path (design D-3). A connection error counts as a failure.
-	 *
-	 * @param SourceInterface $source The backing source.
-	 *
-	 * @return Connection The connection.
-	 *
-	 * @throws DbalConnectionException On any connection/credential error (fail closed).
-	 * @throws DependencyRefusalInterface While the source's breaker is open.
-	 *
-	 * @spec openspec/specs/dbal-virtual-registers/spec.md
-	 * @spec openspec/specs/load-shedding/spec.md
-	 */
-	private function connect(SourceInterface $source): Connection {
-		if ($this->breakers === null) {
-			return $this->connectionFactory->getConnection(source: $source);
-		}
-
-		return $this->connectThroughBreaker(breaker: $this->breakers, source: $source);
-	}//end connect()
-
-	/**
-	 * Open a connection through the source's breaker, counting a connection error as a failure.
-	 *
-	 * @param DependencyBreakerInterface $breaker The dependency breakers.
-	 * @param SourceInterface            $source  The backing source.
-	 *
-	 * @return Connection The connection.
-	 *
-	 * @throws DbalConnectionException On any connection/credential error.
-	 * @throws DependencyRefusalInterface While the source's breaker is open.
-	 */
-	private function connectThroughBreaker(DependencyBreakerInterface $breaker, SourceInterface $source): Connection {
-		$key = $breaker->sourceKey(sourceId: (string)$source->getId());
-		$breaker->allow(key: $key);
-
-		try {
-			$connection = $this->connectionFactory->getConnection(source: $source);
-		} catch (DbalConnectionException $e) {
-			$breaker->recordFailure(key: $key);
-			throw $e;
-		}
-
-		$this->breakerKeys[$connection] = $key;
-		return $connection;
-	}//end connectThroughBreaker()
-
-	/**
-	 * Count one query's outcome on the breaker of the source its connection reaches.
-	 *
-	 * @param Connection $connection The connection the query ran on.
-	 * @param bool       $failed     Whether the query failed.
-	 *
-	 * @return void
-	 *
-	 * @spec openspec/specs/load-shedding/spec.md
-	 */
-	private function countOutcome(Connection $connection, bool $failed): void {
-		$breaker = $this->breakers;
-		$key = ($this->breakerKeys[$connection] ?? null);
-		if ($breaker === null || $key === null) {
-			return;
-		}
-
-		if ($failed === true) {
-			$breaker->recordFailure(key: $key);
-			return;
-		}
-
-		$breaker->recordSuccess(key: $key);
-	}//end countOutcome()
-
-	/**
-	 * Whether the source's configured driver extension is absent on this instance.
-	 *
-	 * @param SourceInterface $source The backing source.
-	 *
-	 * @return bool True when the driver extension is missing.
-	 *
-	 * @spec openspec/specs/dbal-virtual-registers/spec.md
-	 */
-	private function driverMissing(SourceInterface $source): bool {
-		$config = ($source->getAuthConfig() ?? []);
-		$driver = (string)($config['driver'] ?? '');
-		return ($this->connectionFactory->isDriverAvailable(driver: $driver) === false);
-	}//end driverMissing()
 
 	/**
 	 * Build a `SELECT <cols> FROM <source>` query with quoted identifiers.
@@ -1296,7 +1172,7 @@ class DbalObjectSourceProvider implements WritableObjectSourceProvider {
 		$source = $this->writableSource(ref: $ref);
 
 		try {
-			$connection = $this->connect(source: $source);
+			$connection = $this->connector->connect(source: $source);
 		} catch (DbalConnectionException $e) {
 			throw new DbalObjectSourceException('The external database is unreachable.', 503, $e);
 		}
