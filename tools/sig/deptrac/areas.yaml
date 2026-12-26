@@ -29,7 +29,7 @@ deptrac:
             - type: directory
               value: 'lib/AppHost/Scheduling/ScheduleValidationException[.]php$'
             - type: directory
-              value: 'lib/BackgroundJob/(ConfiguredJobRuntime|JobRuntime)[.]php$'
+              value: 'lib/BackgroundJob/(ConfiguredJobRuntime|JobRuntime|RecordedJobRuntime|RecordedQueuedJob|RecordsItsRuns)[.]php$'
             - type: directory
               value: 'lib/BulkAction/(BulkActionInterface|BulkActionOutcomeInterface|BulkActionResult|BulkStep|SelectionExportActionInterface|StepBulkActionInterface)[.]php$'
             - type: directory
@@ -333,6 +333,10 @@ deptrac:
             - type: directory
               value: 'lib/Service/ObjectSource/TablesSchemaReconcilerInterface[.]php$'
             - type: directory
+              value: 'lib/Service/Operations/JobRunContext[.]php$'
+            - type: directory
+              value: 'lib/Service/Operations/JobRunStart[.]php$'
+            - type: directory
               value: 'lib/Service/Quality/QualityAuditPass[.]php$'
             - type: directory
               value: 'lib/Service/Quality/QualityListingRequest[.]php$'
@@ -404,7 +408,7 @@ deptrac:
         - type: directory
           value: 'lib/Kernel/Contracts/Core/.*$'
         - type: directory
-          value: 'lib/BackgroundJob/(AbstractRetentionJob|ActorForwardedJob|CalculationRecomputeJob|CalculationRecomputeQueue|CheckSchemaSourcesJob|DbalIntrospectionJob|DeferredObjectEventJob|DraftExpiryJob|ForwardedJobRunner|GroupReconcilerJob|IdentifierSchemeMigrationJob|JobHandles|ObjectCleanupJob|ObjectIndexBackfillJob|ObjectTextExtractionChunkJob|RecordedJobRuntime|RecordedQueuedJob|RecordsItsRuns|RegisterFilesShareJob|ReindexSelectionJob|SchemaChangeNoticeJob|SchemaRunJob|SearchIndexSyncJob|StateHistoryRebuildJob|TenantDeprovisionJob|TenantPurgeJob|TenantUsageSyncJob|TokenGrantLapseJob|TokenGrantLapseSources)[.]php$'
+          value: 'lib/BackgroundJob/(AbstractRetentionJob|ActorForwardedJob|CalculationRecomputeJob|CalculationRecomputeQueue|CheckSchemaSourcesJob|DbalIntrospectionJob|DeferredObjectEventJob|DraftExpiryJob|ForwardedJobRunner|GroupReconcilerJob|IdentifierSchemeMigrationJob|JobHandles|ObjectCleanupJob|ObjectIndexBackfillJob|ObjectTextExtractionChunkJob|RegisterFilesShareJob|ReindexSelectionJob|SchemaChangeNoticeJob|SchemaRunJob|SearchIndexSyncJob|StateHistoryRebuildJob|TenantDeprovisionJob|TenantPurgeJob|TenantUsageSyncJob|TokenGrantLapseJob|TokenGrantLapseSources)[.]php$'
         - type: directory
           value: 'lib/BackgroundJob/Support/ActorForwardingServices[.]php$'
         - type: directory
@@ -3165,10 +3169,6 @@ deptrac:
           value: 'lib/Service/ObjectSource/VtodoSelection[.]php$'
         - type: directory
           value: 'lib/Service/ObjectSource/WritableObjectSourceProvider[.]php$'
-        - type: directory
-          value: 'lib/Service/Operations/JobRunContext[.]php$'
-        - type: directory
-          value: 'lib/Service/Operations/JobRunStart[.]php$'
         - type: directory
           value: 'lib/Service/Operations/ReindexProgress[.]php$'
         - type: directory
