@@ -1,0 +1,42 @@
+name: Client libraries
+
+on:
+  pull_request:
+    paths: ['clients/**', '.github/workflows/clients-ci.yml']
+  push:
+    branches: [main]
+    paths: ['clients/**']
+
+permissions:
+  contents: read
+
+jobs:
+  typescript:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: clients/ts
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install --no-audit --no-fund
+      - run: npm run typecheck
+      - run: npm test
+      - run: npm run build
+
+  python:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: clients/python
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install -e ".[dev,generate]"
+      - run: ruff check .
+      - run: mypy
+      - run: pytest -q
