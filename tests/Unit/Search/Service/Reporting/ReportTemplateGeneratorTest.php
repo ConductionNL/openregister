@@ -51,6 +51,7 @@ use Psr\Log\LoggerInterface;
 
 #[CoversClass(ReportTemplateGenerator::class)]
 #[CoversClass(ReportPeriod::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Service\Reporting\ReportFiscalYear::class)]
 #[CoversClass(ReportSectionRows::class)]
 #[CoversClass(ReportSectionQuery::class)]
 #[CoversClass(ReportSectionSource::class)]
@@ -183,12 +184,84 @@ class ReportTemplateGeneratorTest extends TestCase {
 		$this->assertSame('Gemeente Voorbeeld', $report['organisation']);
 	}//end testACompareSectionIsFollowedByTheSameSectionAYearEarlier()
 
+	/**
+	 * @spec openspec/changes/report-period-options/specs/rapportage-bi-export/spec.md#requirement-a-report-template-may-use-the-previous-period-several-years-and-a-fiscal-year
+	 */
+	public function testAPreviousPeriodSectionIsFollowedByTheQuarterBefore(): void {
+		$template = $this->template();
+		$template['sections'] = [['key' => 'total', 'title' => 'Totaal', 'type' => 'total', 'compareWithPreviousPeriod' => true]];
+		$report = $this->generatedWidgets($template, '2026-04-01', '2026-06-30');
+
+		$this->assertCount(2, $report['widgets']);
+		$this->assertSame('2026-04-01/2026-06-30', $report['widgets'][0]['widget']['subtitle']);
+		$this->assertSame('2026-01-01/2026-03-31', $report['widgets'][1]['widget']['subtitle']);
+		$this->assertSame(['gte' => '2026-01-01', 'lt' => '2026-04-01'], $this->runs[1]['query']->filter['publicationDate']);
+	}//end testAPreviousPeriodSectionIsFollowedByTheQuarterBefore()
+
+	/**
+	 * @spec openspec/changes/report-period-options/specs/rapportage-bi-export/spec.md#requirement-a-report-template-may-use-the-previous-period-several-years-and-a-fiscal-year
+	 */
+	public function testAYearsSectionShowsEachYearOldestFirst(): void {
+		$template = $this->template();
+		$template['sections'] = [
+			['key' => 'per-category', 'type' => 'grouped', 'groupBy' => 'category', 'years' => 5],
+			['key' => 'total', 'type' => 'total'],
+		];
+		$report = $this->generatedWidgets($template);
+
+		$this->assertSame(
+			['2022', '2023', '2024', '2025', '2026', '2026'],
+			array_map(static fn (array $entry): string => $entry['widget']['subtitle'], $report['widgets'])
+		);
+		$this->assertSame(['gte' => '2022-01-01', 'lt' => '2023-01-01'], $this->runs[1]['query']->filter['publicationDate']);
+		$this->assertSame('total', $report['widgets'][5]['widget']['type']);
+	}//end testAYearsSectionShowsEachYearOldestFirst()
+
+	public function testAYearsValueOutsideOneToTwentyIsRefused(): void {
+		$template = $this->template();
+		$template['sections'] = [['key' => 'total', 'type' => 'total', 'years' => 21]];
+
+		$this->expectException(InvalidArgumentException::class);
+		$this->generator()->generate($template, new ReportPeriod('2026-01-01', '2026-12-31'), 'pdf');
+	}//end testAYearsValueOutsideOneToTwentyIsRefused()
+
+	public function testAFiscalYearStartOutsideOneToTwelveIsRefusedWhateverThePeriod(): void {
+		$template = $this->template();
+		$template['fiscalYearStart'] = 13;
+
+		$this->expectException(InvalidArgumentException::class);
+		$this->generator()->generate($template, new ReportPeriod('2026-01-01', '2026-12-31'), 'pdf');
+	}//end testAFiscalYearStartOutsideOneToTwelveIsRefusedWhateverThePeriod()
+
 	public function testATotalSectionIsOneNumber(): void {
 		$report = $this->generatedWidgets($this->template());
 
 		$this->assertSame([['key' => 'Totaal', 'value' => 5]], $report['widgets'][0]['data']['groups']);
 		$this->assertNull($this->runs[0]['query']->groupBy);
 	}//end testATotalSectionIsOneNumber()
+
+	/**
+	 * @spec openspec/changes/report-section-within/specs/rapportage-bi-export/spec.md#requirement-a-report-section-may-be-limited-to-the-members-of-another-section
+	 */
+	public function testASectionLimitedToAnotherSectionAndAShareOfItsSet(): void {
+		$template = $this->template();
+		$template['sections'] = [
+			['key' => 'status', 'title' => 'Artikel 4', 'type' => 'metric', 'expression' => 'GROUPS(complete) / WITHIN(recentUsers) * 100'],
+			['key' => 'complete', 'type' => 'grouped', 'groupBy' => 'userId', 'filters' => ['kind' => 'completion'], 'within' => 'recentUsers'],
+			['key' => 'recentUsers', 'type' => 'grouped', 'groupBy' => 'userId', 'filters' => ['kind' => 'session']],
+		];
+		$groups = static fn (AggregationQuery $query): array => (($query->filter['kind'] ?? '') === 'session')
+			? [['key' => 'anna', 'value' => 3], ['key' => 'bram', 'value' => 1]]
+			: [['key' => 'anna', 'value' => 5], ['key' => 'cees', 'value' => 5]];
+
+		$rendered = $this->generator($groups)->generate($template, new ReportPeriod('2026-01-01', '2026-12-31'), 'pdf');
+		$report   = json_decode($rendered['bytes'], true);
+
+		$this->assertSame(['Artikel 4', 'complete', 'recentUsers'], array_column(array_column($report['widgets'], 'widget'), 'title'), 'the output keeps the template order');
+		$this->assertSame([['key' => 'anna', 'value' => 5]], $report['widgets'][1]['data']['groups']);
+		$this->assertSame(2, $report['widgets'][1]['data']['withinCount']);
+		$this->assertEquals(50.0, $report['widgets'][0]['data']['groups'][0]['value']);
+	}//end testASectionLimitedToAnotherSectionAndAShareOfItsSet()
 
 	public function testASectionNamesItsOwnSourceAndFilters(): void {
 		$template = $this->template();
@@ -251,6 +324,23 @@ class ReportTemplateGeneratorTest extends TestCase {
 		$template['sections'] = [['key' => 'x', 'type' => 'grouped']];
 		$this->generator()->generate($template, new ReportPeriod('2026-01-01', '2026-12-31'), 'csv');
 	}//end testAGroupedSectionWithoutGroupByIsRefused()
+
+	public function testAColumnByThatIsNotASecondFieldOfAGroupedSectionIsRefused(): void {
+		foreach ([
+			['type' => 'grouped', 'groupBy' => 'category', 'columnBy' => 'category'],
+			['type' => 'grouped', 'groupBy' => 'category', 'columnBy' => ''],
+			['type' => 'total', 'columnBy' => 'month'],
+		] as $section) {
+			$template = $this->template();
+			$template['sections'] = [['key' => 'x'] + $section];
+			try {
+				$this->generator()->generate($template, new ReportPeriod('2026-01-01', '2026-12-31'), 'csv');
+				$this->fail('columnBy should be refused');
+			} catch (InvalidArgumentException $exception) {
+				$this->assertStringContainsString('columnBy', $exception->getMessage());
+			}
+		}
+	}//end testAColumnByThatIsNotASecondFieldOfAGroupedSectionIsRefused()
 
 	public function testATemplateWithAnAudienceIsRefusedWhenNobodyCanDecideWhoIsInIt(): void {
 		$template = $this->template();
