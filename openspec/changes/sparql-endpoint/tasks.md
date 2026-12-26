@@ -17,7 +17,7 @@ Depends on: nothing.
 
 Unlocks: bound-predicate patterns, `rdf:type`, typed literals, language tags, skolem IRIs. Depends on: nothing (uses the `json-ld-output` `@id` rule until `rdf-serialisation` lands).
 
-- [ ] B.1 `PredicateMap::forSchema()` from `JsonLdContextService`: predicate IRI to column or JSON pointer and back, metadata allowlist, exclusions (encrypted, write-only, `x-openregister-sparql: false`), filtered per caller by `PropertyRbacHandler::couldReadProperty`, cached with the context (REQ-SEA-001, REQ-SAC-002). 3 pt
+- [x] B.1 `PredicateMap::forSchema()` from `JsonLdContextService`: predicate IRI to column or JSON pointer and back, metadata allowlist, exclusions (encrypted, write-only, `x-openregister-sparql: false`), filtered per caller by `PropertyRbacHandler::couldReadProperty`, cached with the context (REQ-SEA-001, REQ-SAC-002). 3 pt
 - [ ] B.2 Typed term rendering from column type and JSON Schema format; `i18n` properties as `rdf:langString` (REQ-SEA-001). 1 pt
 - [ ] B.3 `IriResolver`: thing IRI to (register, schema, uuid) and back; skolem IRI to JSON pointer; register IRI `/api/ld/{register}` (REQ-SEA-002). 1 pt
 - [ ] B.4 Unit tests per JSON Schema type and format, per RBAC case. 1 pt
