@@ -321,3 +321,5 @@
 2026-12-25T21:38:44Z jc-3 start as juanclaude-conduction
 2026-12-25T21:57:37Z jc-3 end ConductionNL/openregister#16956 PR 17206 (picker params 5->3), review of #16886 approved
 - 2026-12-25T21:57:37Z jc-3 run-end 30m reason:context-full stories:ConductionNL/openregister#16956
+2026-12-26T01:38:21Z jc-3 start
+pat-check jc-3 as=juanclaude-conduction expected=none pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=MISMATCH
