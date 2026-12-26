@@ -31,7 +31,6 @@ use OCA\OpenRegister\Kernel\Contracts\ObjectIndexInvalidatorInterface;
 use OCA\OpenRegister\Db\RegisterSchema;
 use OCA\OpenRegister\Db\Schema;
 use OCP\IConfig;
-use OCA\OpenRegister\Db\SqliteCatalogueReader;
 use OCP\IDBConnection;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
@@ -520,11 +519,6 @@ class SchemaTableMigrator {
 	 */
 	private function tableExists(string $table): bool {
 		try {
-			$sqlite = new SqliteCatalogueReader(db: $this->db);
-			if ($sqlite->applies() === true) {
-				return $sqlite->tableExists(fullTableName: $table);
-			}
-
 			$stmt = $this->db->prepare(
 				'SELECT 1 FROM information_schema.tables WHERE table_name = ? AND table_schema = ' . $this->currentSchemaFunction() . ' LIMIT 1'
 			);

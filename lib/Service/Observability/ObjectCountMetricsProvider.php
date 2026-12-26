@@ -28,7 +28,6 @@ use OCA\OpenRegister\AppHost\IMetricsProvider;
 use OCA\OpenRegister\AppHost\Observability\MetricSample;
 use OCP\DB\QueryBuilder\IQueryBuilder;
 use OCP\IConfig;
-use OCA\OpenRegister\Db\SqliteCatalogueReader;
 use OCP\IDBConnection;
 use Psr\Log\LoggerInterface;
 use Throwable;
@@ -254,11 +253,6 @@ class ObjectCountMetricsProvider implements IMetricsProvider {
 	 * @return list<string>
 	 */
 	private function listedTables(string $prefix): array {
-		$sqlite = new SqliteCatalogueReader(db: $this->db);
-		if ($sqlite->applies() === true) {
-			return $sqlite->tableNamesLike(pattern: $prefix.'openregister_table_%');
-		}
-
 		$stmt   = $this->db->prepare(
 			'SELECT table_name FROM information_schema.tables WHERE table_name LIKE ? AND '.$this->catalogueScope()
 		);
