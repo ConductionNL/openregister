@@ -686,6 +686,7 @@ Controller/TmloController.php,186,Controller,Compliance,Compliance/Controller/Tm
 Controller/Trait/HandlesExceptionsTrait.php,117,Controller,Service,Service/Controller/Trait/HandlesExceptionsTrait.php,0,237,Kernel
 Controller/Trait/ObjectLinkActionsTrait.php,66,Controller,Service,Service/Controller/Trait/ObjectLinkActionsTrait.php,0,,Integrations
 Controller/Trait/RequiresJsonBodyTrait.php,19,Controller,Service,Service/Controller/Trait/RequiresJsonBodyTrait.php,0,,Core
+Controller/Trait/ChecksObjectUpdateRight.php,,Controller,,,,,Kernel
 Controller/Trait/ResolvesLinkedObjectTrait.php,14,Controller,Service,Service/Controller/Trait/ResolvesLinkedObjectTrait.php,0,,Integrations
 Controller/Trait/ResolvesRegisterAndSchemaTrait.php,41,Controller,Service,Service/Controller/Trait/ResolvesRegisterAndSchemaTrait.php,0,409,Core
 Controller/TransferController.php,150,Controller,Access,Access/Controller/TransferController.php,0,,Compliance
@@ -3523,6 +3524,7 @@ Service/Quality/QualityAuditEvaluator.php,329,Service,Compliance,Compliance/Serv
 Service/Quality/QualityAuditPass.php,,Service,,,,,Kernel
 Service/Quality/QualityScorer.php,153,Service,Compliance,Compliance/Service/Quality/QualityScorer.php,0,,Core
 Service/Quality/QualityStatisticsService.php,221,Service,Compliance,Compliance/Service/Quality/QualityStatisticsService.php,0,,Core
+Service/Quality/UniqueHintAnnotationValidatorInterface.php,,Service,,,,,Kernel
 Service/Quality/UniqueHintChecker.php,100,Service,Service,Service/Quality/UniqueHintChecker.php,0,,Core
 Service/Quality/UniqueHintWarnings.php,18,Service,Service,Service/Quality/UniqueHintWarnings.php,0,,Core
 Service/Query/PropertyReadGuard.php,42,Service,Service,Service/Query/PropertyReadGuard.php,0,,Core
@@ -4699,7 +4701,7 @@ Service/CauseFrame.php,,Service,,,,,Kernel
 Service/CollectiveLinkServiceInterface.php,,Service,,,,,Integrations
 Service/CollectivePageDraft.php,,Service,,,,,Integrations
 Service/ConditionUserResolvers.php,,Service,,,,,Core
-Service/ConfigLookup.php,,Service,,,,,Core
+Service/ConfigLookup.php,,Service,,,,,Kernel
 Service/ConfigurationTransferInterface.php,,Service,,,,,Configuration
 Service/ConfigurationUpdateNotice.php,,Service,,,,,Configuration
 Service/ContactCardRef.php,,Service,,,,,Integrations
