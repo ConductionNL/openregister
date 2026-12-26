@@ -4372,6 +4372,11 @@ components:
       - ".*/src/.*[.](js|mjs|cjs|jsx|ts|tsx|vue|css|scss)"
       - ".*/js/[^/]*[.](js|mjs)"
       - ".*/css/.*[.]css"
+    exclude:
+      - ".*/clients/.*"
   - name: CodeRunner
     include:
       - ".*/exapps/.*[.](js|mjs|cjs|ts)"
+  - name: ClientLibraries
+    include:
+      - ".*/clients/.*[.](py|js|mjs|cjs|ts)"
