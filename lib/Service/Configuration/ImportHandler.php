@@ -852,131 +852,21 @@ class ImportHandler {
 	/**
 	 * Resolve the acting user for import-time object/folder operations.
 	 *
-	 * Precedence, mirroring the architecture's documented acting-user rule
-	 * (explicit user → session → fallback):
-	 *
-	 *  1. The logged-in session user, when present (HTTP request path). A real
-	 *     session is NEVER overridden, so behaviour is unchanged when a user is
-	 *     authenticated.
-	 *  2. The first member of the `admin` group (occ/installer/cron path, where
-	 *     there is no session).
-	 *  3. Any first enabled user, when the admin group cannot be used.
-	 *  4. `null` when none is resolvable — callers then skip only the
-	 *     user-dependent operation, never the whole import.
+	 * The session user, else the first admin, else any first user, else none;
+	 * the precedence lives in ImportActingUser.
 	 *
 	 * @return IUser|null The resolved acting user, or null when none available.
 	 *
 	 * @spec openspec/specs/import-resilient-per-entity-and-no-user-context/spec.md
 	 */
 	private function resolveActingUser(): ?IUser {
-		// A real session user always wins - do not override authenticated callers.
-		$sessionUser = $this->userSession?->getUser();
-		if ($sessionUser !== null) {
-			return $sessionUser;
-		}
-
-		return $this->fallbackActingUser();
+		return (new ImportActingUser(
+			logger: $this->logger,
+			userSession: $this->userSession,
+			groupManager: $this->groupManager,
+			userManager: $this->userManager
+		))->resolve();
 	}//end resolveActingUser()
-
-	/**
-	 * The acting user without a session: the first admin, else any first enabled user, else none.
-	 *
-	 * @return IUser|null The fallback acting user, or null when none is resolvable.
-	 */
-	private function fallbackActingUser(): ?IUser {
-		// No session (occ/installer/cron): prefer the first admin.
-		$adminUser = $this->firstAdminUser();
-		if ($adminUser !== null) {
-			return $adminUser;
-		}
-
-		// Secondary fallback: any first enabled user.
-		$anyUser = $this->firstEnabledUser();
-		if ($anyUser !== null) {
-			return $anyUser;
-		}
-
-		$this->logger->warning(
-			message: '[ImportHandler] No acting user resolvable for import - user-dependent ops (folders) may skip',
-			context: ['file' => __FILE__, 'line' => __LINE__]
-		);
-		return null;
-	}//end fallbackActingUser()
-
-	/**
-	 * The first member of the `admin` group; a failing lookup is logged and gives none.
-	 *
-	 * @return IUser|null The first admin, or null.
-	 */
-	private function firstAdminUser(): ?IUser {
-		try {
-			return $this->firstMemberOfAdminGroup();
-		} catch (\Throwable $e) {
-			$this->logger->warning(
-				message: '[ImportHandler] Failed to resolve admin acting user from admin group: ' . $e->getMessage(),
-				context: ['file' => __FILE__, 'line' => __LINE__]
-			);
-			return null;
-		}
-	}//end firstAdminUser()
-
-	/**
-	 * The first member of the `admin` group, when there is a group manager and the group has members.
-	 *
-	 * @return IUser|null The first admin, or null.
-	 */
-	private function firstMemberOfAdminGroup(): ?IUser {
-		if ($this->groupManager === null) {
-			return null;
-		}
-
-		$adminGroup = $this->groupManager->get('admin');
-		if ($adminGroup === null) {
-			return null;
-		}
-
-		$admins = $adminGroup->getUsers();
-		if (count($admins) === 0) {
-			return null;
-		}
-
-		return reset($admins);
-	}//end firstMemberOfAdminGroup()
-
-	/**
-	 * Any first enabled user, as the secondary fallback; a failing search is logged and gives none.
-	 *
-	 * @return IUser|null The first user found, or null.
-	 */
-	private function firstEnabledUser(): ?IUser {
-		try {
-			return $this->firstUserFound();
-		} catch (\Throwable $e) {
-			$this->logger->warning(
-				message: '[ImportHandler] Failed to resolve any fallback acting user: ' . $e->getMessage(),
-				context: ['file' => __FILE__, 'line' => __LINE__]
-			);
-			return null;
-		}
-	}//end firstEnabledUser()
-
-	/**
-	 * The first user a user search finds, when there is a user manager.
-	 *
-	 * @return IUser|null The first user found, or null.
-	 */
-	private function firstUserFound(): ?IUser {
-		if ($this->userManager === null) {
-			return null;
-		}
-
-		$users = $this->userManager->search('', 1, 0);
-		if (count($users) > 0) {
-			return reset($users);
-		}
-
-		return null;
-	}//end firstUserFound()
 
 	/**
 	 * Set the MagicMapper dependency for ensuring magic mapper tables exist.
