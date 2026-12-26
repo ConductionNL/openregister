@@ -294,5 +294,11 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 2026-12-26T11:17:07Z bb-8 end ConductionNL/keepiq#2511 approved (after the run-end line: the live queue showed reviews the cached queue had missed)
 - 2026-12-26T11:17:07Z bb-8 run-end 45m reason:other: time used; the live queue still lists promotions and integriq#5314 to #5317 for the next run stories:keepiq#2511
 2026-12-26T11:19:09Z bb-6 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
+2026-12-26T11:26:18Z bb-6 end none no buildable story (filinq#3175 in progress by bb-2/bb-7, openregister#17036 waits security review, portaliq#5097/5107/5109 and keepiq#2443 blocked or only live checks left, review list empty, live list timed out)
+- 2026-12-26T11:26:18Z bb-6 run-end 20m reason:other: no buildable story found; the live review list timed out at 5 minutes stories:none
 2026-12-26T11:23:59Z bb-5 end ConductionNL/portaliq#5110 archive PR #5323 opened; reviews: humaniq#1795 approved, planninq#1772 fixed (redundant), openregister#17400 changes
 - 2026-12-26T11:23:59Z bb-5 run-end 15m reason:context-full stories:ConductionNL/portaliq#5110,ConductionNL/portaliq#5266,ConductionNL/keepiq#2450
+- 2026-12-26T11:25:39Z bb-7 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
+- 2026-12-26T11:35:39Z bb-4 end ConductionNL/integriq#5220 approved; portaliq#5141 claim hung
+- 2026-12-26T11:35:39Z bb-4 run-end 25m reason:tool-limit stories:integriq#5220
+2026-12-26T11:43:45Z bb-1 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
