@@ -4387,9 +4387,12 @@ components:
   - name: CodeRunner
     include:
       - ".*/exapps/.*[.](js|mjs|cjs|ts)"
-  - name: ClientLibraries
+  - name: TypeScriptClient
     include:
-      - ".*/clients/.*[.](py|js|mjs|cjs|ts)"
+      - ".*/clients/ts/.*[.](js|mjs|cjs|ts)"
+  - name: PythonClient
+    include:
+      - ".*/clients/python/.*[.]py"
 # END GENERATED components
 
 # Test-code patterns can only be set per language, and listing languages switches

@@ -71,7 +71,9 @@ EXTRA = {
     "Frontend": [".*/src/.*[.](js|mjs|cjs|jsx|ts|tsx|vue|css|scss)", ".*/js/[^/]*[.](js|mjs)", ".*/css/.*[.]css"],
     "CodeRunner": [".*/exapps/.*[.](js|mjs|cjs|ts)"],
     # The official client libraries (openspec/changes/api-client-libraries): their own packages.
-    "ClientLibraries": [".*/clients/.*[.](py|js|mjs|cjs|ts)"],
+    # One component per language family, as ComponentDefinitionTest requires.
+    "TypeScriptClient": [".*/clients/ts/.*[.](js|mjs|cjs|ts)"],
+    "PythonClient": [".*/clients/python/.*[.]py"],
 }
 # Patterns an EXTRA component must leave to another: clients/ts/src would otherwise also be Frontend.
 EXTRA_EXCLUDE = {"Frontend": [".*/clients/.*"]}
