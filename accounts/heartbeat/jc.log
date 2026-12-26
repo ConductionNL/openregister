@@ -373,3 +373,5 @@ pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present
 - 2026-12-26T12:39:54Z jc-7 note hermiq#2671 psalm red traced to the diff-scoped psalm leg (dead-code baseline entries); fixed in ConductionNL/.github#1252 (story #1251)
 2026-12-26T12:47:16Z jc-4 start
 pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
+2026-12-26T12:51:02Z jc-1 end ConductionNL/openregister#16981 ExampleSetAccessLinks coupling 14 to under 13 (PR #17504); thematiq#3746 archive PR #3810; hermiq#2664 merged main; hermiq#2469 CHANGES (too big)
+- 2026-12-26T12:51:02Z jc-1 run-end 32m reason:other: worked down the ladder, remaining stories were already built or need a laptop stories:thematiq#3746,openregister#16981
