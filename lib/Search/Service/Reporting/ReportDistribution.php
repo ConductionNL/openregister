@@ -72,22 +72,47 @@ final class ReportDistribution {
 	 */
 	public function bounds(mixed $bounds): array {
 		if (is_array($bounds) === false || $bounds === []) {
-			throw new InvalidArgumentException('A histogram section MUST list its `buckets` as ascending upper bounds');
+			throw self::badBounds();
 		}
 
 		$result = [];
 		foreach (array_values($bounds) as $bound) {
-			if ((is_int($bound) === false && is_float($bound) === false)
-				|| ($result !== [] && (float)$bound <= $result[count($result) - 1])
-			) {
-				throw new InvalidArgumentException('A histogram section MUST list its `buckets` as ascending upper bounds');
-			}
-
-			$result[] = (float)$bound;
+			$result[] = self::nextBound(bound: $bound, previous: ($result[count($result) - 1] ?? null));
 		}
 
 		return $result;
 	}//end bounds()
+
+	/**
+	 * One bound, which must be a number above the one before it.
+	 *
+	 * @param mixed      $bound    The bound.
+	 * @param float|null $previous The bound before it, null for the first.
+	 *
+	 * @return float
+	 *
+	 * @throws InvalidArgumentException When it is not a number or not above the previous one.
+	 */
+	private static function nextBound(mixed $bound, ?float $previous): float {
+		if (in_array(gettype($bound), ['integer', 'double'], true) === false) {
+			throw self::badBounds();
+		}
+
+		if ($previous !== null && (float)$bound <= $previous) {
+			throw self::badBounds();
+		}
+
+		return (float)$bound;
+	}//end nextBound()
+
+	/**
+	 * The refusal of bucket bounds that are not ascending numbers.
+	 *
+	 * @return InvalidArgumentException
+	 */
+	private static function badBounds(): InvalidArgumentException {
+		return new InvalidArgumentException('A histogram section MUST list its `buckets` as ascending upper bounds');
+	}//end badBounds()
 
 	/**
 	 * The count per bucket, labelled, every value in exactly one bucket.

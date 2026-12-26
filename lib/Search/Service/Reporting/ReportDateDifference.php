@@ -70,7 +70,7 @@ class ReportDateDifference {
 	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-custom-calculated-metrics
 	 */
 	public function average(ReportSectionSource $source, array $filter, array $dates): ?float {
-		$values = $this->values(source: $source, filter: $filter, field: null, dates: $dates);
+		$values = $this->values(span: new ReportValueSpan(source: $source, filter: $filter, value: ['dates' => $dates]));
 		if ($values === []) {
 			return null;
 		}
@@ -79,15 +79,12 @@ class ReportDateDifference {
 	}//end average()
 
 	/**
-	 * One value per object of the section: a numeric field's value, or `later - earlier` in the unit.
+	 * One value per object of the span: a numeric field's value, or `later - earlier` in the unit.
 	 *
 	 * An object without the field, or without either date, gives no value. `TODAY`
 	 * as a date field is the moment of the run, so `DATEDIFF(TODAY, startedAt)` is an age.
 	 *
-	 * @param ReportSectionSource                                       $source Where the section counts.
-	 * @param array<string, mixed>                                      $filter The section filter, narrowed to the period.
-	 * @param string|null                                               $field  The numeric field, or null for a date difference.
-	 * @param array{later?: string, earlier?: string, unit?: string}    $dates  The two fields and the unit when `$field` is null.
+	 * @param ReportValueSpan $span The source, filter and the field or the dates.
 	 *
 	 * @return array<int, float> The values, in the objects' order.
 	 *
@@ -96,26 +93,15 @@ class ReportDateDifference {
 	 *
 	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-custom-calculated-metrics
 	 */
-	public function values(ReportSectionSource $source, array $filter, ?string $field, array $dates): array {
-		$unitSeconds = 1;
-		$fields = [$field];
-		if ($field === null) {
-			$unitSeconds = (ReportMetricExpression::DATEDIFF_UNITS[($dates['unit'] ?? 'days')] ?? null);
-			if ($unitSeconds === null) {
-				throw new InvalidArgumentException('Unknown DATEDIFF unit "'.(string)($dates['unit'] ?? '').'"');
-			}
-
-			$fields = [(string)($dates['later'] ?? ''), (string)($dates['earlier'] ?? '')];
-		}
-
-		[$register, $schema] = $this->reader->pair(registerRef: $source->register, schemaRef: $source->schema);
-		$read = array_values(array_filter($fields, static fn (?string $name): bool => $name !== null && $name !== self::TODAY));
+	public function values(ReportValueSpan $span): array {
+		$divisor = self::divisor(span: $span);
+		[$register, $schema] = $this->reader->pair(registerRef: $span->source->register, schemaRef: $span->source->schema);
 
 		$values = [];
-		foreach ($this->reader->rows(register: $register, schema: $schema, filter: $filter, fields: $read) as $row) {
-			$value = self::valueOf(row: $row, field: $field, dates: $dates);
+		foreach ($this->reader->rows(register: $register, schema: $schema, filter: $span->filter, fields: $span->readFields()) as $row) {
+			$value = self::valueOf(span: $span, row: $row);
 			if ($value !== null) {
-				$values[] = ($value / (float) $unitSeconds);
+				$values[] = ($value / $divisor);
 			}
 		}
 
@@ -123,31 +109,24 @@ class ReportDateDifference {
 	}//end values()
 
 	/**
-	 * The `rank`th percentile of a field or a date difference over the section's objects.
+	 * The `rank`th percentile of the span's values.
 	 *
-	 * @param ReportSectionSource  $source Where the section counts.
-	 * @param array<string, mixed> $filter The section filter, narrowed to the period.
-	 * @param string|null          $field  The numeric field, or null for `$dates`.
-	 * @param array<string, mixed> $dates  `{later, earlier, unit}` when `$field` is null.
-	 * @param float                $rank   The percentile, 0 to 100.
+	 * @param ReportValueSpan $span The source, filter and the field or the dates.
+	 * @param float           $rank The percentile, 0 to 100.
 	 *
 	 * @return float|null Null when no object has a value.
 	 *
 	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-custom-calculated-metrics
 	 */
-	public function percentile(ReportSectionSource $source, array $filter, ?string $field, array $dates, float $rank): ?float {
-		$values = $this->values(source: $source, filter: $filter, field: $field, dates: $dates);
-		return (new ReportDistribution())->percentile(values: $values, rank: $rank);
+	public function percentile(ReportValueSpan $span, float $rank): ?float {
+		return (new ReportDistribution())->percentile(values: $this->values(span: $span), rank: $rank);
 	}//end percentile()
 
 	/**
-	 * The count of the section's objects per bucket of a field or a date difference.
+	 * The count of the span's objects per bucket.
 	 *
-	 * @param ReportSectionSource  $source  Where the section counts.
-	 * @param array<string, mixed> $filter  The section filter, narrowed to the period.
-	 * @param string|null          $field   The numeric field, or null for `$dates`.
-	 * @param array<string, mixed> $dates   `{later, earlier, unit}` when `$field` is null.
-	 * @param mixed                $buckets The section's ascending upper bounds.
+	 * @param ReportValueSpan $span    The source, filter and the field or the dates.
+	 * @param mixed           $buckets The section's ascending upper bounds.
 	 *
 	 * @return array<int, array{key: string, value: int}>
 	 *
@@ -155,30 +134,47 @@ class ReportDateDifference {
 	 *
 	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-custom-calculated-metrics
 	 */
-	public function histogram(ReportSectionSource $source, array $filter, ?string $field, array $dates, mixed $buckets): array {
+	public function histogram(ReportValueSpan $span, mixed $buckets): array {
 		$distribution = new ReportDistribution();
 		$bounds = $distribution->bounds(bounds: $buckets);
-		$values = $this->values(source: $source, filter: $filter, field: $field, dates: $dates);
 
-		return $distribution->histogram(values: $values, bounds: $bounds);
+		return $distribution->histogram(values: $this->values(span: $span), bounds: $bounds);
 	}//end histogram()
+
+	/**
+	 * What one value is divided by: 1 for a field, the unit's seconds for a date difference.
+	 *
+	 * @param ReportValueSpan $span The span.
+	 *
+	 * @return float
+	 *
+	 * @throws InvalidArgumentException When the unit is unknown.
+	 */
+	private static function divisor(ReportValueSpan $span): float {
+		if ($span->field() !== null) {
+			return 1.0;
+		}
+
+		$unit = $span->unit();
+		return (float)(ReportMetricExpression::DATEDIFF_UNITS[$unit] ?? throw new InvalidArgumentException('Unknown DATEDIFF unit "'.$unit.'"'));
+	}//end divisor()
 
 	/**
 	 * One object's value: its numeric field, or its date difference in seconds.
 	 *
-	 * @param array<string, mixed>                                    $row   The rendered object.
-	 * @param string|null                                             $field The numeric field, or null.
-	 * @param array{later?: string, earlier?: string, unit?: string}  $dates The two date fields.
+	 * @param ReportValueSpan      $span The span.
+	 * @param array<string, mixed> $row  The rendered object.
 	 *
 	 * @return float|null
 	 */
-	private static function valueOf(array $row, ?string $field, array $dates): ?float {
+	private static function valueOf(ReportValueSpan $span, array $row): ?float {
+		$field = $span->field();
 		if ($field === null) {
-			return self::difference(row: $row, later: (string)($dates['later'] ?? ''), earlier: (string)($dates['earlier'] ?? ''));
+			return self::difference(row: $row, later: $span->later(), earlier: $span->earlier());
 		}
 
 		$value = ReportRowFields::valueOf(row: $row, field: $field);
-		if (is_int($value) === true || is_float($value) === true || (is_string($value) === true && is_numeric($value) === true)) {
+		if (is_numeric($value) === true) {
 			return (float)$value;
 		}
 

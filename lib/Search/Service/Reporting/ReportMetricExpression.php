@@ -366,13 +366,9 @@ final class ReportMetricExpression {
 	 * @throws InvalidArgumentException For an unknown function or bad arguments.
 	 */
 	private function parseCall(string $name): array {
-		if (strtoupper($name) === 'DATEDIFF') {
-			return $this->parseDateDiff();
-		}
-
-		$rank = self::rankOf(name: $name);
-		if ($rank !== null) {
-			return $this->parsePercentile(rank: $rank);
+		$special = $this->parseSpecial(name: $name);
+		if ($special !== null) {
+			return $special;
 		}
 
 		$metric = self::aggregateOf(name: $name);
@@ -468,6 +464,26 @@ final class ReportMetricExpression {
 
 		return $unit;
 	}//end parseDateDiffUnit()
+
+	/**
+	 * The arguments of a function with its own shape (DATEDIFF, MEDIAN, P<n>), or null for an aggregate.
+	 *
+	 * @param string $name The function name.
+	 *
+	 * @return array<string, mixed>|null
+	 */
+	private function parseSpecial(string $name): ?array {
+		if (strtoupper($name) === 'DATEDIFF') {
+			return $this->parseDateDiff();
+		}
+
+		$rank = self::rankOf(name: $name);
+		if ($rank === null) {
+			return null;
+		}
+
+		return $this->parsePercentile(rank: $rank);
+	}//end parseSpecial()
 
 	/**
 	 * The rank of a percentile function name: 50 for MEDIAN, n for P1 to P99, null for any other name.

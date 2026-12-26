@@ -29,6 +29,7 @@ namespace OCA\OpenRegister\Search\Service\Reporting;
 use OCA\OpenRegister\Search\Controller\Support\AggregationControllerServices;
 use OCA\OpenRegister\Search\Service\Aggregation\AggregationLayout;
 use OCA\OpenRegister\Search\Service\Aggregation\AggregationQuery;
+use Closure;
 use InvalidArgumentException;
 
 /**
@@ -69,7 +70,8 @@ class ReportSectionQuery {
 
 		$filter = $period->narrow(filter: $source->filter, field: $source->dateField);
 		if ($type === 'histogram') {
-			return ['groups' => $this->histogramGroups(source: $source, section: $section, filter: $filter)];
+			$span = new ReportValueSpan(source: $source, filter: $filter, value: $section);
+			return ['groups' => $this->histogramGroups(span: $span, buckets: ($section['buckets'] ?? null))];
 		}
 
 		if ($type === 'metric') {
@@ -139,28 +141,29 @@ class ReportSectionQuery {
 	 */
 	private function metricValue(ReportSectionSource $source, array $section, array $filter): ?float {
 		$expression = new ReportMetricExpression(expression: (string)($section['expression'] ?? ''));
-		return $expression->evaluate(
-			aggregate: function (string $metric, ?string $field, array $extra, array $dates, ?int $rank = null) use ($source, $filter): int|float|null {
-				if ($metric === ReportMetricExpression::DATEDIFF) {
-					return $this->dateDifference(source: $source, filter: $filter, dates: $dates);
-				}
-
-				if ($metric === ReportMetricExpression::PERCENTILE) {
-					return $this->rowReader(field: $field, dates: $dates)->percentile(
-						source: $source,
-						filter: $filter,
-						field: $field,
-						dates: $dates,
-						rank: (float)$rank
-					);
-				}
-
-				return $this->scalar(
-					result: $this->run(source: $source, query: $this->query(metric: $metric, field: $field, filter: array_merge($filter, $extra), layout: null))
-				);
-			}
-		);
+		return $expression->evaluate(aggregate: $this->aggregator(source: $source, filter: $filter));
 	}//end metricValue()
+
+	/**
+	 * Answers each aggregation of a calculated metric with the caller's rights over the source and period.
+	 *
+	 * @param ReportSectionSource  $source Where the section counts.
+	 * @param array<string, mixed> $filter The source filter, narrowed to the period.
+	 *
+	 * @return Closure The aggregator ReportMetricExpression::evaluate() calls.
+	 */
+	private function aggregator(ReportSectionSource $source, array $filter): Closure {
+		return function (string $metric, ?string $field, array $extra, array $dates, ?int $rank = null) use ($source, $filter): int|float|null {
+			$span = new ReportValueSpan(source: $source, filter: $filter, value: ['field' => $field, 'dates' => $dates]);
+			return match ($metric) {
+				ReportMetricExpression::DATEDIFF => $this->dateDifference(source: $source, filter: $filter, dates: $dates),
+				ReportMetricExpression::PERCENTILE => $this->rowReader(span: $span)->percentile(span: $span, rank: (float)$rank),
+				default => $this->scalar(
+					result: $this->run(source: $source, query: $this->query(metric: $metric, field: $field, filter: array_merge($filter, $extra), layout: null))
+				),
+			};
+		};
+	}//end aggregator()
 
 	/**
 	 * The metric block of a calculated metric: value, decimals, unit, level and thresholds.
@@ -189,48 +192,32 @@ class ReportSectionQuery {
 	 * where `TODAY` is the run's moment), and `buckets`, the ascending upper bounds.
 	 * An object without a value is in no bucket; every other object is in exactly one.
 	 *
-	 * @param ReportSectionSource  $source  Where the section counts.
-	 * @param array<string, mixed> $section The section.
-	 * @param array<string, mixed> $filter  The source filter, narrowed to the period.
+	 * @param ReportValueSpan $span    The source, filter and the section's field or dates.
+	 * @param mixed           $buckets The section's `buckets`.
 	 *
 	 * @return array<int, array{key: string, value: int}>
 	 *
 	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-custom-calculated-metrics
 	 */
-	private function histogramGroups(ReportSectionSource $source, array $section, array $filter): array {
-		$field = null;
-		$dates = [];
-		if (is_string($section['field'] ?? null) === true) {
-			$field = $section['field'];
-		} else if (is_array($section['dates'] ?? null) === true) {
-			$dates = $section['dates'];
-		}
-
-		return $this->rowReader(field: $field, dates: $dates)->histogram(
-			source: $source,
-			filter: $filter,
-			field: $field,
-			dates: $dates,
-			buckets: ($section['buckets'] ?? null)
-		);
+	private function histogramGroups(ReportValueSpan $span, mixed $buckets): array {
+		return $this->rowReader(span: $span)->histogram(span: $span, buckets: $buckets);
 	}//end histogramGroups()
 
 	/**
 	 * The per-object reader, once a field or two dates are named.
 	 *
-	 * @param string|null          $field The numeric field, or null for `$dates`.
-	 * @param array<string, mixed> $dates `{later, earlier, unit}` when `$field` is null.
+	 * @param ReportValueSpan $span The span to read.
 	 *
 	 * @return ReportDateDifference
 	 *
 	 * @throws InvalidArgumentException When no row reader is wired, or neither a field nor dates are named.
 	 */
-	private function rowReader(?string $field, array $dates): ReportDateDifference {
+	private function rowReader(ReportValueSpan $span): ReportDateDifference {
 		if ($this->dates === null) {
 			throw new InvalidArgumentException('Per-object values are not available here');
 		}
 
-		if ($field === null && (is_string($dates['later'] ?? null) === false || is_string($dates['earlier'] ?? null) === false)) {
+		if ($span->names() === false) {
 			throw new InvalidArgumentException('Name a `field`, or `dates` with `later` and `earlier`');
 		}
 

@@ -26,6 +26,7 @@ use OCA\OpenRegister\Search\Service\Reporting\ReportMetricExpression;
 use OCA\OpenRegister\Search\Service\Reporting\ReportPeriod;
 use OCA\OpenRegister\Search\Service\Reporting\ReportSectionQuery;
 use OCA\OpenRegister\Search\Service\Reporting\ReportSectionSource;
+use OCA\OpenRegister\Search\Service\Reporting\ReportValueSpan;
 use OCA\OpenRegister\Service\Aggregation\AggregationRunnerInterface;
 use PHPUnit\Framework\TestCase;
 
@@ -38,12 +39,19 @@ final class ReportDistributionTest extends TestCase {
 	 * A section query whose row reader answers `$values` for every request.
 	 *
 	 * @param array<int, float> $values The per-object values.
+	 *
+	 * @return ReportSectionQuery
 	 */
 	private function sectionQuery(array $values): ReportSectionQuery {
 		$this->asked = [];
 		$dates = $this->getMockBuilder(ReportDateDifference::class)->disableOriginalConstructor()->onlyMethods(['values'])->getMock();
-		$dates->method('values')->willReturnCallback(function (ReportSectionSource $source, array $filter, ?string $field, array $dateFields) use ($values): array {
-			$this->asked[] = [$field, $dateFields];
+		$dates->method('values')->willReturnCallback(function (ReportValueSpan $span) use ($values): array {
+			$dateFields = [];
+			if ($span->field() === null) {
+				$dateFields = ['later' => $span->later(), 'earlier' => $span->earlier(), 'unit' => $span->unit()];
+			}
+
+			$this->asked[] = [$span->field(), $dateFields];
 			return $values;
 		});
 
@@ -67,8 +75,10 @@ final class ReportDistributionTest extends TestCase {
 		$values = [13.0, 1.0, 55.0, 2.0, 8.0, 3.0, 34.0, 5.0, 21.0, 4.0];
 		$query = $this->sectionQuery($values);
 
-		$median = $query->data(self::source(), ['type' => 'metric', 'expression' => 'MEDIAN(DATEDIFF(closedAt, startedAt))', 'decimals' => 2], self::period());
-		$p90 = $query->data(self::source(), ['type' => 'metric', 'expression' => "P90(DATEDIFF(closedAt, startedAt, 'days'))", 'decimals' => 2], self::period());
+		$medianSection = ['type' => 'metric', 'expression' => 'MEDIAN(DATEDIFF(closedAt, startedAt))', 'decimals' => 2];
+		$p90Section = ['type' => 'metric', 'expression' => "P90(DATEDIFF(closedAt, startedAt, 'days'))", 'decimals' => 2];
+		$median = $query->data(self::source(), $medianSection, self::period());
+		$p90 = $query->data(self::source(), $p90Section, self::period());
 
 		$this->assertSame(6.5, $median['groups'][0]['value']);
 		$this->assertSame(36.1, $p90['groups'][0]['value']);
@@ -98,7 +108,8 @@ final class ReportDistributionTest extends TestCase {
 	}//end testAgeBucketsCountEveryObjectOnceAndAddUpToTheTotal()
 
 	public function testAHistogramOverAFieldWithBoundsThatAreNotWhole(): void {
-		$data = $this->sectionQuery([0.5, 1.5, 2.5])->data(self::source(), ['type' => 'histogram', 'field' => 'score', 'buckets' => [1, 2.5]], self::period());
+		$section = ['type' => 'histogram', 'field' => 'score', 'buckets' => [1, 2.5]];
+		$data = $this->sectionQuery([0.5, 1.5, 2.5])->data(self::source(), $section, self::period());
 		$this->assertSame([['key' => '≤ 1', 'value' => 1], ['key' => '1-2.5', 'value' => 2], ['key' => '> 2.5', 'value' => 0]], $data['groups']);
 	}//end testAHistogramOverAFieldWithBoundsThatAreNotWhole()
 
