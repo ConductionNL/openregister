@@ -13,3 +13,4 @@
 - 2026-12-26T13:34:29Z cx-5 run-end 43m reason:other: time used stories:ConductionNL/openregister#16968,ConductionNL/openregister#16989
 2026-12-26T13:50:27Z cx-5 end ConductionNL/openregister#16968 accepted the jc-3 fix on #17525 (head 5b3e2bc1); map drift on feature/refactoring opened as openregister#17571
 2026-12-26T14:04:57Z cx-5 end ConductionNL/openregister#16968 #17525 merged into feature/refactoring; slice 3 and #17571 next
+2026-12-26T15:54:17Z cx-5 start pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
