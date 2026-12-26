@@ -1,19 +1,20 @@
 <?php
 
 /**
- * Unit tests for ExampleSetSeedShape, which reads the seed part of an example set file.
+ * Unit tests for ExampleSetSeedShape: an example-set fragment's seed hook declaration.
  *
- * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
- * SPDX-License-Identifier: EUPL-1.2
- *
- * @category Tests
+ * @category Test
  * @package  OCA\OpenRegister\Tests\Unit\Service\ExampleSet
  *
- * @author    Conduction Development Team <dev@conduction.nl>
+ * @author    Conduction Development Team <info@conduction.nl>
  * @copyright 2026 Conduction B.V.
  * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
  *
+ * @version GIT: <git-id>
+ *
  * @link https://OpenRegister.app
+ *
+ * @spec openspec/changes/example-sets-from-config/specs/example-sets/spec.md#requirement-a-fragment-may-name-an-app-seed-hook
  */
 
 declare(strict_types=1);
@@ -22,62 +23,71 @@ namespace OCA\OpenRegister\Tests\Unit\Service\ExampleSet;
 
 use OCA\OpenRegister\Service\ExampleSet\ExampleSetException;
 use OCA\OpenRegister\Service\ExampleSet\ExampleSetSeedShape;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
- * A seed names an OCA hook class and a seed id; options are optional; a missing seed part gives nothing.
- *
- * @covers \OCA\OpenRegister\Service\ExampleSet\ExampleSetSeedShape
+ * part() for no declaration, a valid one, and each refusal.
  */
-final class ExampleSetSeedShapeTest extends TestCase {
+class ExampleSetSeedShapeTest extends TestCase {
 
 	/**
-	 * A set without a seed part contributes nothing.
+	 * No declaration gives no seed part.
 	 *
 	 * @return void
 	 */
-	public function testNoSeedGivesNothing(): void {
-		$this->assertSame(expected: [], actual: (new ExampleSetSeedShape(file: 'zuiddrecht.json'))->part(declared: []));
-	}//end testNoSeedGivesNothing()
+	public function testNoDeclarationGivesNothing(): void {
+		$this->assertSame(expected: [], actual: (new ExampleSetSeedShape(file: 'set.json'))->part(declared: []));
+	}//end testNoDeclarationGivesNothing()
 
 	/**
-	 * A valid seed is kept with its hook, its id and its options, which default to an empty list.
+	 * A valid declaration is kept, with options defaulting to an empty list.
 	 *
 	 * @return void
 	 */
-	public function testAValidSeedIsKept(): void {
-		$shape = new ExampleSetSeedShape(file: 'zuiddrecht.json');
+	public function testValidDeclaration(): void {
+		$shape = new ExampleSetSeedShape(file: 'set.json');
 
 		$this->assertSame(
-			expected: ['seed' => ['hook' => 'OCA\\Procest\\Seed\\Cases', 'seed' => 'cases-2026', 'options' => ['count' => 5]]],
-			actual: $shape->part(declared: ['hook' => 'OCA\\Procest\\Seed\\Cases', 'seed' => 'cases-2026', 'options' => ['count' => 5]])
+			expected: ['seed' => ['hook' => 'OCA\\Demo\\Seed\\Hook', 'seed' => 'base', 'options' => []]],
+			actual: $shape->part(declared: ['hook' => 'OCA\\Demo\\Seed\\Hook', 'seed' => 'base'])
 		);
 		$this->assertSame(
-			expected: ['seed' => ['hook' => 'OCA\\Procest\\Seed', 'seed' => 'x', 'options' => []]],
-			actual: $shape->part(declared: ['hook' => 'OCA\\Procest\\Seed', 'seed' => 'x'])
+			expected: ['seed' => ['hook' => 'OCA\\Demo_2', 'seed' => 'big', 'options' => ['rows' => 10]]],
+			actual: $shape->part(declared: ['hook' => 'OCA\\Demo_2', 'seed' => 'big', 'options' => ['rows' => 10]])
 		);
-	}//end testAValidSeedIsKept()
+	}//end testValidDeclaration()
 
 	/**
-	 * A hook outside OCA, a malformed class name or a missing seed id is refused, naming the file.
+	 * Declarations that are refused.
 	 *
-	 * @return void
+	 * @return array<string, array{0: array<string, mixed>}>
 	 */
-	public function testAnInvalidSeedIsRefused(): void {
-		$bad = [
-			'hook outside OCA' => ['hook' => 'Vendor\\Seed', 'seed' => 'x'],
-			'hook is OCA alone' => ['hook' => 'OCA', 'seed' => 'x'],
-			'hook with a dash' => ['hook' => 'OCA\\Pro-cest\\Seed', 'seed' => 'x'],
-			'no seed id' => ['hook' => 'OCA\\Procest\\Seed'],
+	public static function refused(): array {
+		return [
+			'no hook'                 => [['seed' => 'base']],
+			'hook outside OCA'        => [['hook' => 'App\\Seed', 'seed' => 'base']],
+			'bare OCA'                => [['hook' => 'OCA', 'seed' => 'base']],
+			'segment starts with digit' => [['hook' => 'OCA\\1Demo', 'seed' => 'base']],
+			'trailing backslash'      => [['hook' => 'OCA\\Demo\\', 'seed' => 'base']],
+			'no seed id'              => [['hook' => 'OCA\\Demo\\Hook']],
+			'empty seed id'           => [['hook' => 'OCA\\Demo\\Hook', 'seed' => '']],
 		];
+	}//end refused()
 
-		foreach ($bad as $case => $declared) {
-			try {
-				(new ExampleSetSeedShape(file: 'zuiddrecht.json'))->part(declared: $declared);
-				$this->fail(message: 'Accepted: '.$case);
-			} catch (ExampleSetException $e) {
-				$this->assertStringStartsWith(prefix: 'zuiddrecht.json: seed needs a hook', string: $e->getMessage(), message: $case);
-			}
-		}
-	}//end testAnInvalidSeedIsRefused()
+	/**
+	 * A declaration without an OCA\ hook class or a seed id is refused, naming the file.
+	 *
+	 * @param array<string, mixed> $declared The declaration.
+	 *
+	 * @return void
+	 */
+	#[DataProvider('refused')]
+	public function testRefusesBadDeclaration(array $declared): void {
+		$this->expectException(exception: ExampleSetException::class);
+		$this->expectExceptionMessage(message: 'set.json: seed needs a hook');
+
+		(new ExampleSetSeedShape(file: 'set.json'))->part(declared: $declared);
+	}//end testRefusesBadDeclaration()
+
 }//end class

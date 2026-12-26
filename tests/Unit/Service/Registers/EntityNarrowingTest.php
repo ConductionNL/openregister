@@ -1,58 +1,59 @@
 <?php
 
 /**
- * Unit tests for EntityNarrowing, which narrows an entity to the class a caller expects.
+ * Unit tests for EntityNarrowing: an entity is returned as the expected class or refused.
  *
- * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
- * SPDX-License-Identifier: EUPL-1.2
- *
- * @category Tests
+ * @category Test
  * @package  OCA\OpenRegister\Tests\Unit\Service\Registers
  *
- * @author    Conduction Development Team <dev@conduction.nl>
+ * @author    Conduction Development Team <info@conduction.nl>
  * @copyright 2026 Conduction B.V.
  * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
  *
+ * @version GIT: <git-id>
+ *
  * @link https://OpenRegister.app
+ *
+ * @spec openspec/specs/event-driven-architecture/spec.md#requirement-all-entity-mutations-must-dispatch-typed-php-events-via-ieventdispatcher
  */
 
 declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Service\Registers;
 
+use ArrayObject;
 use InvalidArgumentException;
-use OCA\OpenRegister\Db\ObjectEntity;
-use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Service\Registers\EntityNarrowing;
 use PHPUnit\Framework\TestCase;
+use stdClass;
 
 /**
- * An entity of the expected class is returned as it is; any other is refused, naming both classes.
- *
- * @covers \OCA\OpenRegister\Service\Registers\EntityNarrowing
+ * narrow() passes a matching entity through and refuses any other.
  */
-final class EntityNarrowingTest extends TestCase {
+class EntityNarrowingTest extends TestCase {
 
 	/**
-	 * The same instance comes back when it has the expected class.
+	 * An instance of the class, or of a subclass or interface, comes back as the same object.
 	 *
 	 * @return void
 	 */
-	public function testAnEntityOfTheExpectedClassIsReturned(): void {
-		$register = new Register();
+	public function testMatchingEntityIsReturned(): void {
+		$entity = new ArrayObject();
 
-		$this->assertSame(expected: $register, actual: (new EntityNarrowing())->narrow(entity: $register, class: Register::class));
-	}//end testAnEntityOfTheExpectedClassIsReturned()
+		$this->assertSame(expected: $entity, actual: (new EntityNarrowing())->narrow(entity: $entity, class: ArrayObject::class));
+		$this->assertSame(expected: $entity, actual: (new EntityNarrowing())->narrow(entity: $entity, class: \Countable::class));
+	}//end testMatchingEntityIsReturned()
 
 	/**
-	 * Another class is refused with a message naming what was expected and what was given.
+	 * Another class is refused with a message naming both classes.
 	 *
 	 * @return void
 	 */
-	public function testAnotherClassIsRefused(): void {
+	public function testOtherEntityIsRefused(): void {
 		$this->expectException(exception: InvalidArgumentException::class);
-		$this->expectExceptionMessage(message: 'Expected '.Register::class.', got '.ObjectEntity::class.'.');
+		$this->expectExceptionMessage(message: 'Expected ArrayObject, got stdClass.');
 
-		(new EntityNarrowing())->narrow(entity: new ObjectEntity(), class: Register::class);
-	}//end testAnotherClassIsRefused()
+		(new EntityNarrowing())->narrow(entity: new stdClass(), class: ArrayObject::class);
+	}//end testOtherEntityIsRefused()
+
 }//end class
