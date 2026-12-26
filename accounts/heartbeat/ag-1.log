@@ -242,3 +242,6 @@
 - 2026-12-26T16:53:17Z ag-1 end ConductionNL/learniq#3655 slice 1 PR #3658 (PupilNames, PortalHourWeekReturn tests); release of the claim was refused by the session check
 - 2026-12-26T16:53:17Z ag-1 end ConductionNL/portaliq#5325 labelled in-review, PR #5379 awaits review
 - 2026-12-26T16:53:17Z ag-1 run-end 40m reason:other: review queue empty, own PRs approved; 3 coverage slices opened stories:ConductionNL/filinq#3189,ConductionNL/integriq#5351,ConductionNL/learniq#3655,ConductionNL/portaliq#5325
+2026-12-26T20:21:36Z ag-1 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
+- 2026-12-26T20:32:50Z ag-1 end ConductionNL/integriq#5176,#5180,#5182,keepiq#2451 closed out: archive PRs keepiq#2525, integriq#5380, #5383, #5384; opencatalogi#3890 to needs-ruben
+- 2026-12-26T20:32:50Z ag-1 run-end 20m reason:tool-limit stories:ConductionNL/keepiq#2451,ConductionNL/integriq#5176,ConductionNL/integriq#5180,ConductionNL/integriq#5182

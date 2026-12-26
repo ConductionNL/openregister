@@ -523,3 +523,5 @@ pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present
 2026-12-26T20:24:19Z jc-1 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
 - 2026-12-26T20:39:17Z jc-1 end ConductionNL/decidiq#3237 three coverage slices (PRs 3290-3292); stackiq#3151 duplicated by jc-7's PR 3153, dropped mine; stackiq#3148 relabelled in-review
 - 2026-12-26T20:39:17Z jc-1 run-end 30m reason:other: ladder worked to coverage slices, stopped at context budget stories:ConductionNL/decidiq#3237,ConductionNL/stackiq#3151
+2026-12-26T20:31:12Z jc-2 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
+- 2026-12-26T20:37:41Z jc-2 run-end 15m reason:slow-tools stories:ConductionNL/stackiq#3027
