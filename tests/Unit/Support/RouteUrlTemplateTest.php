@@ -25,6 +25,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Support;
 
 use OCA\OpenRegister\Support\RouteUrlTemplate;
+use OCP\ICache;
 use OCP\IURLGenerator;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
@@ -157,5 +158,85 @@ class RouteUrlTemplateTest extends TestCase {
 		$urls->expects($this->once())->method('linkToRoute')->with('x.y', [])->willReturn('/apps/x');
 
 		$this->assertSame('/apps/x', RouteUrlTemplate::link(urls: $urls, route: 'x.y', params: []));
+	}
+
+	/**
+	 * An in-memory cache shared between "processes", standing in for Redis.
+	 *
+	 * @param array<string, mixed> $store The shared store, by reference.
+	 *
+	 * @return ICache&MockObject
+	 */
+	private function sharedCache(array &$store): ICache {
+		$cache = $this->createMock(ICache::class);
+		$cache->method('get')->willReturnCallback(static fn (string $key): mixed => $store[$key] ?? null);
+		$cache->method('set')->willReturnCallback(
+			static function (string $key, mixed $value) use (&$store): bool {
+				$store[$key] = $value;
+				return true;
+			}
+		);
+
+		return $cache;
+	}
+
+	/**
+	 * A process that starts with an empty local cache still builds the URI without the router once another process kept the template.
+	 *
+	 * @spec openspec/specs/upgrade-performance/spec.md#requirement-a-save-builds-the-objects-uri-without-loading-the-route-table
+	 *
+	 * @return void
+	 */
+	public function testASecondProcessReadsTheTemplateFromTheSharedCache(): void {
+		$store = [];
+		$params = ['register' => 28, 'schema' => 44, 'id' => '66d76305-4d71-4de4-9fa9-18beca4e853b'];
+		$first = RouteUrlTemplate::link(urls: $this->urls(), route: 'openregister.objects.show', params: $params, templates: $this->sharedCache($store), scope: '1.0.0');
+		$this->assertCount(1, $this->asked);
+
+		$this->asked = [];
+		$next = ['register' => 28, 'schema' => 44, 'id' => '0c766f17-618d-4fa4-b19d-06394d09db4f'];
+		$second = RouteUrlTemplate::link(urls: $this->urls(), route: 'openregister.objects.show', params: $next, templates: $this->sharedCache($store), scope: '1.0.0');
+
+		$this->assertSame('/index.php/apps/openregister/api/objects/28/44/66d76305-4d71-4de4-9fa9-18beca4e853b', $first);
+		$this->assertSame('/index.php/apps/openregister/api/objects/28/44/0c766f17-618d-4fa4-b19d-06394d09db4f', $second);
+		$this->assertSame([], $this->asked);
+	}
+
+	/**
+	 * Another app version (or base URL) never reuses an old template.
+	 *
+	 * @spec openspec/specs/upgrade-performance/spec.md#requirement-a-save-builds-the-objects-uri-without-loading-the-route-table
+	 *
+	 * @return void
+	 */
+	public function testAnotherScopeBuildsTheTemplateAgain(): void {
+		$store = [];
+		$params = ['register' => 28, 'schema' => 44, 'id' => '66d76305-4d71-4de4-9fa9-18beca4e853b'];
+		RouteUrlTemplate::link(urls: $this->urls(), route: 'openregister.objects.show', params: $params, templates: $this->sharedCache($store), scope: '1.0.0');
+		RouteUrlTemplate::link(urls: $this->urls(), route: 'openregister.objects.show', params: $params, templates: $this->sharedCache($store), scope: '1.0.1');
+
+		$this->assertCount(2, $this->asked);
+		$this->assertCount(2, $store);
+	}
+
+	/**
+	 * A cached template that lacks a placeholder is not used; the router builds the URL.
+	 *
+	 * @spec openspec/specs/upgrade-performance/spec.md#requirement-a-save-builds-the-objects-uri-without-loading-the-route-table
+	 *
+	 * @return void
+	 */
+	public function testABrokenCachedTemplateIsNotUsed(): void {
+		$store = [];
+		$params = ['register' => 28, 'schema' => 44, 'id' => '66d76305-4d71-4de4-9fa9-18beca4e853b'];
+		RouteUrlTemplate::link(urls: $this->urls(), route: 'openregister.objects.show', params: $params, templates: $this->sharedCache($store), scope: 'v');
+		$key = array_key_first($store);
+		$store[$key] = '/index.php/apps/openregister/api/objects/broken';
+		$this->asked = [];
+
+		$url = RouteUrlTemplate::link(urls: $this->urls(), route: 'openregister.objects.show', params: $params, templates: $this->sharedCache($store), scope: 'v');
+
+		$this->assertSame('/index.php/apps/openregister/api/objects/28/44/66d76305-4d71-4de4-9fa9-18beca4e853b', $url);
+		$this->assertCount(1, $this->asked);
 	}
 }
