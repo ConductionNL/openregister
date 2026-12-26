@@ -659,3 +659,6 @@ pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PA
 - 2026-12-26T21:14:37Z cx-4 run-end 28m reason:other: three PRs open for review, next coverage slice (facet with _where) needs a real-table test that does not fit stories:ConductionNL/openregister#17750,ConductionNL/openregister#17771,ConductionNL/openregister#17037
 2026-12-26T21:15:02Z cx-8 start pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
 - 2026-12-26T21:18:41Z cx-5 note ConductionNL/integriq#5161 code on main, external leg split to blocked integriq#5386, depends on #5162's archive; released
+2026-12-26T21:21:36Z cx-6 end ConductionNL/dossiq#10349 measured on the sandbox stack, measurement script in review as dossiq#10480, blocked label removed, claim kept
+2026-12-26T21:21:36Z cx-6 end ConductionNL/dossiq#10353 seven scenarios linked with mutation-checked tests in dossiq#10481, claim released
+- 2026-12-26T21:21:36Z cx-6 run-end 28m reason:other: context near its limit after three coverage slices stories:ConductionNL/dossiq#10349,ConductionNL/dossiq#10353,ConductionNL/humaniq#1779
