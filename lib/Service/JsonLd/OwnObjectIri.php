@@ -83,18 +83,46 @@ class OwnObjectIri {
 			$iri = substr($iri, 0, -strlen(self::THING_FRAGMENT));
 		}
 
-		$prefix = $this->prefix();
-		if ($prefix === '' || str_starts_with($iri, $prefix) === false || strpbrk($iri, '?#') !== false) {
-			return null;
-		}
-
-		$segments = explode('/', substr($iri, strlen($prefix)));
-		if (count($segments) !== 3 || in_array('', $segments, true) === true) {
+		$segments = $this->routeSegments(document: $iri);
+		if ($segments === null) {
 			return null;
 		}
 
 		return rawurldecode($segments[2]);
 	}//end uuidOf()
+
+	/**
+	 * The `{register}/{schema}/{uuid}` segments of an own document IRI, or null for any other IRI.
+	 *
+	 * @param string $document The IRI, without `#this`.
+	 *
+	 * @return array{0: string, 1: string, 2: string}|null The three segments.
+	 */
+	private function routeSegments(string $document): ?array {
+		if ($this->isOwnDocument(document: $document) === false) {
+			return null;
+		}
+
+		$segments = explode('/', substr($document, strlen($this->prefix())));
+		if (count($segments) !== 3 || in_array('', $segments, true) === true) {
+			return null;
+		}
+
+		return $segments;
+	}//end routeSegments()
+
+	/**
+	 * Whether an IRI starts with the instance's object route and has no query or fragment.
+	 *
+	 * @param string $document The IRI, without `#this`.
+	 *
+	 * @return bool True when it is in the instance's own document pattern.
+	 */
+	private function isOwnDocument(string $document): bool {
+		$prefix = $this->prefix();
+
+		return $prefix !== '' && str_starts_with($document, $prefix) === true && strpbrk($document, '?#') === false;
+	}//end isOwnDocument()
 
 	/**
 	 * The instance's object route prefix, derived once from the route itself.

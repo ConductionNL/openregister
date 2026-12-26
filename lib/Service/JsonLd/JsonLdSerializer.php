@@ -235,11 +235,8 @@ class JsonLdSerializer implements JsonLdSerializerInterface {
 	#[\Override]
 	public function serializeIn(array $renderedObject, RegisterSchema $table): array {
 		$target = new JsonLdTarget(register: $table->register, schema: $table->schema);
-		$graph  = $this->buildNodes(
-			renderedObject: $renderedObject,
-			target: $target,
-			relatedIris: $this->relatedIris(renderedObjects: [$renderedObject], target: $target)
-		);
+		$page   = new JsonLdPage(target: $target, relatedIris: $this->relatedIris(renderedObjects: [$renderedObject], target: $target));
+		$graph  = $this->buildNodes(renderedObject: $renderedObject, page: $page);
 
 		// The thing and its document, under the per-schema context document URL.
 		return [
@@ -296,13 +293,13 @@ class JsonLdSerializer implements JsonLdSerializerInterface {
 			$results = [];
 		}
 
-		$results     = array_filter($results, static fn (mixed $rendered): bool => is_array($rendered));
-		$relatedIris = $this->relatedIris(renderedObjects: $results, target: $target);
+		$results = array_filter($results, static fn (mixed $rendered): bool => is_array($rendered));
+		$page    = new JsonLdPage(target: $target, relatedIris: $this->relatedIris(renderedObjects: $results, target: $target));
 
 		$graph = [];
 		foreach ($results as $rendered) {
 			// Each object adds its thing and its document; no repeated @context.
-			array_push($graph, ...$this->buildNodes(renderedObject: $rendered, target: $target, relatedIris: $relatedIris));
+			array_push($graph, ...$this->buildNodes(renderedObject: $rendered, page: $page));
 		}
 
 		return $graph;
@@ -313,54 +310,104 @@ class JsonLdSerializer implements JsonLdSerializerInterface {
 	 * data properties) and the document (`{doc}`, the record metadata that
 	 * `@self` held as `or:` terms). Neither carries `@context`.
 	 *
-	 * @param array<string, mixed>  $renderedObject The rendered object.
-	 * @param JsonLdTarget          $target         The object's register and schema.
-	 * @param array<string, string> $relatedIris    Document IRI by related-object UUID.
+	 * @param array<string, mixed> $renderedObject The rendered object.
+	 * @param JsonLdPage           $page           The object's register and schema, and the page's related document IRIs.
 	 *
 	 * @return array<int, array<string, mixed>> The thing node, then the document node.
 	 *
 	 * @spec openspec/changes/rdf-serialisation/specs/json-ld-output/spec.md#requirement-id-must-be-the-objects-thing-iri-distinct-from-its-document-iri
-	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess) JsonLdRelationProperties is a stateless reader of property definitions; there is nothing to inject.
 	 */
-	private function buildNodes(array $renderedObject, JsonLdTarget $target, array $relatedIris): array {
+	private function buildNodes(array $renderedObject, JsonLdPage $page): array {
+		$self     = $this->selfOf(renderedObject: $renderedObject);
+		$document = $this->resolveDocumentIri(self: $self, target: $page->target);
+
+		return [
+			$this->thingNode(renderedObject: $renderedObject, page: $page),
+			$this->documentNode(self: $self, document: $document),
+		];
+	}//end buildNodes()
+
+	/**
+	 * The `@self` envelope of a rendered object; anything but an array counts as empty.
+	 *
+	 * @param array<string, mixed> $renderedObject The rendered object.
+	 *
+	 * @return array<string, mixed> The envelope.
+	 */
+	private function selfOf(array $renderedObject): array {
 		$self = ($renderedObject['@self'] ?? []);
 		if (is_array($self) === false) {
-			$self = [];
+			return [];
 		}
 
-		$document = $this->resolveDocumentIri(self: $self, target: $target);
-		$thingIri = self::thingIri(documentIri: $document);
+		return $self;
+	}//end selfOf()
 
-		$thing = [
-			'@id' => $thingIri,
-			'@type' => $this->contextService->getTypeForSchema($target->schema),
+	/**
+	 * The thing node: `{doc}#this`, its `@type` and its data properties.
+	 *
+	 * @param array<string, mixed> $renderedObject The rendered object.
+	 * @param JsonLdPage           $page           The object's register and schema, and the page's related document IRIs.
+	 *
+	 * @return array<string, mixed> The thing node.
+	 */
+	private function thingNode(array $renderedObject, JsonLdPage $page): array {
+		$document = $this->resolveDocumentIri(self: $this->selfOf(renderedObject: $renderedObject), target: $page->target);
+		$thing    = [
+			'@id' => self::thingIri(documentIri: $document),
+			'@type' => $this->contextService->getTypeForSchema($page->target->schema),
 			'foaf:isPrimaryTopicOf' => ['@id' => $document],
 		];
 
-		// Copy the object's data properties, escaping reserved keys; relations point at things.
-		$relations = JsonLdRelationProperties::of(schema: $target->schema);
+		return $thing + $this->thingData(renderedObject: $renderedObject, page: $page);
+	}//end thingNode()
+
+	/**
+	 * The data properties of a thing, reserved keys escaped and relations pointing at the related things.
+	 *
+	 * @param array<string, mixed> $renderedObject The rendered object.
+	 * @param JsonLdPage           $page           The object's register and schema, and the page's related document IRIs.
+	 *
+	 * @return array<int|string, mixed> The properties, in order.
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) JsonLdRelationProperties is a stateless reader of property definitions; there is nothing to inject.
+	 */
+	private function thingData(array $renderedObject, JsonLdPage $page): array {
+		$relations = JsonLdRelationProperties::of(schema: $page->target->schema);
+		$data      = [];
 		foreach ($this->dataProperties(renderedObject: $renderedObject) as $key => $value) {
 			if (in_array($key, $relations, true) === true) {
-				$value = $this->relationValue(value: $value, relatedIris: $relatedIris);
+				$value = $this->relationValue(value: $value, relatedIris: $page->relatedIris);
 			}
 
-			$thing[$key] = $value;
+			$data[$key] = $value;
 		}
 
+		return $data;
+	}//end thingData()
+
+	/**
+	 * The document node: `{doc}`, typed as a document about the thing, with the lifted `@self` metadata.
+	 *
+	 * @param array<string, mixed> $self     The object's `@self` envelope.
+	 * @param string               $document The object's document IRI.
+	 *
+	 * @return array<string, mixed> The document node.
+	 */
+	private function documentNode(array $self, string $document): array {
 		$record = [
 			'@id' => $document,
 			'@type' => self::DOCUMENT_TYPES,
-			'foaf:primaryTopic' => ['@id' => $thingIri],
+			'foaf:primaryTopic' => ['@id' => self::thingIri(documentIri: $document)],
 		];
 
-		// Lift @self metadata to or: terms on the document (skip null/empty so it stays lean).
+		// Lift @self metadata to or: terms (skip null/empty so the node stays lean).
 		foreach ($this->liftSelfMetadata(self: $self) as $term => $value) {
 			$record[$term] = $value;
 		}
 
-		return [$thing, $record];
-	}//end buildNodes()
+		return $record;
+	}//end documentNode()
 
 	/**
 	 * The document IRIs of every related object a page names, in one batch.

@@ -65,6 +65,20 @@ class JsonLdContextService implements JsonLdContextServiceInterface, AbsoluteIri
 	public const FOAF_NAMESPACE = 'http://xmlns.com/foaf/0.1/';
 
 	/**
+	 * The prefixes and terms every schema and register context starts with.
+	 * `or:sameAs` holds the instance's own IRI for a foreign subject it
+	 * imported, so it is coerced to an IRI, never a string.
+	 *
+	 * @var array<string, mixed>
+	 */
+	private const BASE_TERMS = [
+		'or' => self::OR_NAMESPACE,
+		'xsd' => self::XSD_NAMESPACE,
+		'foaf' => self::FOAF_NAMESPACE,
+		'or:sameAs' => ['@type' => '@id'],
+	];
+
+	/**
 	 * Request-scoped cache of derived schema contexts, keyed by
 	 * `{schemaId}:{updatedTimestamp}` so a schema edit busts the entry.
 	 *
@@ -425,14 +439,7 @@ class JsonLdContextService implements JsonLdContextServiceInterface, AbsoluteIri
 	 */
 	private function schemaContextHead(JsonLdContextSource $source): array {
 		$jsonld = $source->jsonld;
-		// Base prefixes always present.
-		$context = [
-			'or' => self::OR_NAMESPACE,
-			'xsd' => self::XSD_NAMESPACE,
-			'foaf' => self::FOAF_NAMESPACE,
-			// The instance's own IRI for a foreign subject it imported: an IRI, never a string.
-			'or:sameAs' => ['@type' => '@id'],
-		];
+		$context = self::BASE_TERMS;
 
 		// Vocabulary base, when declared.
 		$vocab = ($jsonld['@vocab'] ?? null);
@@ -478,13 +485,7 @@ class JsonLdContextService implements JsonLdContextServiceInterface, AbsoluteIri
 	 */
 	#[\Override]
 	public function buildRegisterContext(Register $register, array $schemas): array {
-		$context = [
-			'or' => self::OR_NAMESPACE,
-			'xsd' => self::XSD_NAMESPACE,
-			'foaf' => self::FOAF_NAMESPACE,
-			// The instance's own IRI for a foreign subject it imported: an IRI, never a string.
-			'or:sameAs' => ['@type' => '@id'],
-		];
+		$context = self::BASE_TERMS;
 
 		foreach (array_filter($schemas, static fn (mixed $schema): bool => $schema instanceof Schema) as $schema) {
 			$context = $this->mergeSchemaTerms(

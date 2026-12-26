@@ -83,21 +83,36 @@ class RelatedDocumentIris {
 
 		$iris = [];
 		foreach ($this->index->locateUuids(uuids: $uuids, includeDeleted: false, registerIdScope: null) as $table => $found) {
-			$place = $this->routePlace(table: (string)$table);
-			if ($place === null) {
-				continue;
-			}
-
-			foreach ($found as $uuid) {
-				$iris[$uuid] = $this->urls->linkToRouteAbsolute(
-					'openregister.objects.show',
-					['register' => $place[0], 'schema' => $place[1], 'id' => $uuid]
-				);
-			}
+			$iris += $this->irisIn(table: (string)$table, uuids: $found);
 		}
 
 		return $iris;
 	}//end of()
+
+	/**
+	 * The document IRIs of the UUIDs one magic table holds; none when its register or schema cannot be read.
+	 *
+	 * @param string             $table The unprefixed magic table name.
+	 * @param array<int, string> $uuids The UUIDs the index placed in it.
+	 *
+	 * @return array<string, string> Document IRI by UUID.
+	 */
+	private function irisIn(string $table, array $uuids): array {
+		$place = $this->routePlace(table: $table);
+		if ($place === null) {
+			return [];
+		}
+
+		$iris = [];
+		foreach ($uuids as $uuid) {
+			$iris[$uuid] = $this->urls->linkToRouteAbsolute(
+				'openregister.objects.show',
+				['register' => $place[0], 'schema' => $place[1], 'id' => $uuid]
+			);
+		}
+
+		return $iris;
+	}//end irisIn()
 
 	/**
 	 * The register and schema route slugs of a magic table, or null when either cannot be read.
