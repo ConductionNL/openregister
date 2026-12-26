@@ -47,6 +47,8 @@ final class EntityRelationDecisionRules {
 	 * @return void
 	 *
 	 * @throws CustomValidationException When a whitelist or shape violation is detected.
+	 *
+	 * @spec openspec/specs/entity-relation-grondslagen/spec.md
 	 */
 	public function assertDecisionFieldsValid(array $fields): void {
 		$unknown = array_diff(array_keys($fields), ['bases', 'skipAnonymization', 'decision', 'capacity']);
@@ -289,6 +291,8 @@ final class EntityRelationDecisionRules {
 	 * @param array $fields Validated decision-metadata fields.
 	 *
 	 * @return array<string, array{previous: mixed, new: mixed}> The changed fields.
+	 *
+	 * @spec openspec/specs/entity-relation-grondslagen/spec.md
 	 */
 	public function applyDecisionChanges(EntityRelation $relation, array $fields): array {
 		$changedFields = $this->applyBasesAndSkipChanges(relation: $relation, fields: $fields);
@@ -427,6 +431,8 @@ final class EntityRelationDecisionRules {
 	 * @param DecisionMetadataChange $change   The changed fields.
 	 *
 	 * @return array{subjectType: string, subjectId: int, fields: array}
+	 *
+	 * @spec openspec/specs/entity-relation-grondslagen/spec.md
 	 */
 	public function decisionAuditChanged(EntityRelation $relation, DecisionMetadataChange $change): array {
 		return [
