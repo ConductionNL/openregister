@@ -94,6 +94,9 @@ module.exports = {
 		'/node_modules/',
 		'/vendor/',
 		'<rootDir>/custom_apps/',
+		// The client libraries are their own packages with their own runners
+		// (node --test in clients/ts, pytest in clients/python), run by their workflows.
+		'<rootDir>/clients/',
 		'<rootDir>/\\.claude/worktrees/',
 		// Scratch/tooling directories. A directory hidden from git (via
 		// .gitignore or .git/info/exclude) is still perfectly visible to jest,
@@ -119,6 +122,7 @@ module.exports = {
 	],
 	modulePathIgnorePatterns: [
 		'<rootDir>/custom_apps/',
+		'<rootDir>/clients/',
 		'<rootDir>/\\.claude/worktrees/',
 		'<rootDir>/\\.migration/',
 	],

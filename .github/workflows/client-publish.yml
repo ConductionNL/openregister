@@ -1,0 +1,111 @@
+# SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
+# SPDX-License-Identifier: EUPL-1.2
+#
+# Publishes the client libraries from a tag (openspec/changes/api-client-libraries,
+# design D-6, tasks 2.3 and 3.2). A tag `client-ts-v<version>` publishes
+# clients/ts to npm as @conduction/openregister-client with provenance; a tag
+# `client-python-v<version>` publishes clients/python to PyPI as
+# openregister-client through trusted publishing. Neither needs a registry
+# token in a repository secret: both exchange this run's OIDC identity, so
+# the package accounts must name this repository and workflow as their
+# trusted publisher first. The tag's version must equal the package version.
+#
+# workflow_dispatch runs the same build with a dry-run publish, which prints
+# the package contents without publishing.
+name: Publish client libraries
+
+on:
+  push:
+    tags:
+      - 'client-ts-v*'
+      - 'client-python-v*'
+  workflow_dispatch:
+    inputs:
+      library:
+        description: 'ts or python'
+        required: true
+        type: choice
+        options: [ts, python]
+
+permissions:
+  contents: read
+
+jobs:
+  npm:
+    if: startsWith(github.ref_name, 'client-ts-v') || inputs.library == 'ts'
+    name: Publish the TypeScript client
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      id-token: write
+    defaults:
+      run:
+        working-directory: clients/ts
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '24'
+          registry-url: 'https://registry.npmjs.org'
+      - name: The tag names the package version
+        if: github.event_name == 'push'
+        env:
+          TAG: ${{ github.ref_name }}
+        run: |
+          version="$(node -p "require('./package.json').version")"
+          [ "${TAG#client-ts-v}" = "$version" ] || { echo "Tag $TAG does not match package version $version"; exit 1; }
+      - run: npm ci --no-audit --no-fund
+      - run: npm run typecheck
+      - run: npm test
+      - run: npm run build
+      # Trusted publishing needs npm 11.5.1 or later.
+      - run: npm install -g --no-audit --no-fund 'npm@^11.5.1'
+      - name: Publish with provenance
+        if: github.event_name == 'push'
+        run: npm publish --provenance --access public
+      - name: Dry run
+        if: github.event_name != 'push'
+        run: npm publish --provenance --access public --dry-run
+
+  pypi:
+    if: startsWith(github.ref_name, 'client-python-v') || inputs.library == 'python'
+    name: Publish the Python client
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      id-token: write
+    defaults:
+      run:
+        working-directory: clients/python
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: The tag names the package version
+        if: github.event_name == 'push'
+        env:
+          TAG: ${{ github.ref_name }}
+        run: |
+          version="$(python3 -c "import tomllib; print(tomllib.load(open('pyproject.toml','rb'))['project']['version'])")"
+          [ "${TAG#client-python-v}" = "$version" ] || { echo "Tag $TAG does not match package version $version"; exit 1; }
+      - run: python3 -m venv .venv && .venv/bin/pip install -q -e '.[test]' ruff mypy build twine
+      - run: .venv/bin/ruff check src tests
+      - run: .venv/bin/mypy --strict src
+      - run: .venv/bin/python -m pytest -q
+      - run: .venv/bin/python -m build
+      - run: .venv/bin/twine check dist/*
+      # PyPI trusted publishing without a third-party action: exchange this
+      # run's OIDC token for a short-lived upload token (PyPI documents this
+      # exchange for publishers that do not use its action).
+      - name: Publish through trusted publishing
+        if: github.event_name == 'push'
+        run: |
+          set -euo pipefail
+          oidc="$(curl -sfS -H "Authorization: bearer $ACTIONS_ID_TOKEN_REQUEST_TOKEN" "$ACTIONS_ID_TOKEN_REQUEST_URL&audience=pypi" | python3 -c 'import json,sys; print(json.load(sys.stdin)["value"])')"
+          token="$(curl -sfS -X POST https://pypi.org/_/oidc/mint-token -d "{\"token\":\"$oidc\"}" | python3 -c 'import json,sys; print(json.load(sys.stdin)["token"])')"
+          echo "::add-mask::$token"
+          TWINE_USERNAME=__token__ TWINE_PASSWORD="$token" .venv/bin/twine upload --non-interactive dist/*

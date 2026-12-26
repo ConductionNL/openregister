@@ -70,7 +70,11 @@ EXTRA = {
     "Platform": [".*/appinfo/[^/]*[.]php", ".*/templates/.*[.]php", ".*/lean[.]php"],
     "Frontend": [".*/src/.*[.](js|mjs|cjs|jsx|ts|tsx|vue|css|scss)", ".*/js/[^/]*[.](js|mjs)", ".*/css/.*[.]css"],
     "CodeRunner": [".*/exapps/.*[.](js|mjs|cjs|ts)"],
+    # The official client libraries (openspec/changes/api-client-libraries): their own packages.
+    "ClientLibraries": [".*/clients/.*[.](py|js|mjs|cjs|ts)"],
 }
+# Patterns an EXTRA component must leave to another: clients/ts/src would otherwise also be Frontend.
+EXTRA_EXCLUDE = {"Frontend": [".*/clients/.*"]}
 COMPONENTS = ORDER + [name for name in EXTRA if name not in ORDER]
 
 BEGIN_MARKER = "# BEGIN GENERATED components: scripts/component-patterns.py writes this block. Do not edit by hand.\n"
@@ -237,6 +241,8 @@ def render(assigned: dict[str, str]) -> str:
 
     for component, extra in EXTRA.items():
         patterns[component].extend(extra)
+    for component, extra in EXTRA_EXCLUDE.items():
+        excludes[component].extend(extra)
 
     out = [BLOCK_INTRO]
     for component in COMPONENTS:
