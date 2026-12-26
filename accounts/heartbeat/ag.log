@@ -146,3 +146,5 @@ pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present s
 - 2026-12-26T20:33:37Z ag-7 run-end 32m reason:other: review queue empty and remaining assigned stories in review or too large for the time left stories:ConductionNL/pipelinq#5728,ConductionNL/humaniq#1748,ConductionNL/keepiq#2458,ConductionNL/filinq#3189,ConductionNL/learniq#3655
 2026-12-26T20:42:46Z ag-4 start
 pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
+2026-12-26T20:47:38Z ag-4 end ConductionNL/humaniq#1748 PR #1815 links three leave-buy-sell scenarios
+- 2026-12-26T20:47:38Z ag-4 run-end 8m reason:other: context and tool limits, one slice done stories:ConductionNL/humaniq#1748
