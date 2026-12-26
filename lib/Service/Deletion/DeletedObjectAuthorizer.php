@@ -112,29 +112,31 @@ class DeletedObjectAuthorizer implements DeletedObjectAuthorizerInterface {
 			return true;
 		}
 
-		$schemaId = $object->getSchema();
-		if ($schemaId === null || $schemaId === '') {
+		$schema = $this->resolveSchema(object: $object);
+		if ($schema === null) {
 			// Fail-closed: cannot resolve schema, refuse.
 			return false;
 		}
 
-		try {
-			$schema = $this->schemaMapper->find((int)$schemaId);
-		} catch (\Throwable $e) {
-			return false;
-		}
-
-		try {
-			return $this->permissionHandler->hasPermission(
-				ask: (new PermissionAsk(schema: $schema, action: $action))
-					->askedBy(userId: $user->getUID(), objectOwner: $object->getOwner())
-					->about(object: $object, register: null),
-				_rbac: true
-			);
-		} catch (\Throwable $e) {
-			return false;
-		}
+		$ask = (new PermissionAsk(schema: $schema, action: $action))->about(object: $object, register: null);
+		return $this->permits(ask: $ask->askedBy(userId: $user->getUID(), objectOwner: $object->getOwner()));
 	}//end userMayActOnDeletedObject()
+
+	/**
+	 * Whether the RBAC check grants the ask; a failing check refuses (fail-closed).
+	 *
+	 * @param PermissionAsk $ask The schema, action, caller and object asked about.
+	 *
+	 * @return bool
+	 */
+	private function permits(PermissionAsk $ask): bool
+	{
+		try {
+			return $this->permissionHandler->hasPermission(ask: $ask, _rbac: true);
+		} catch (\Throwable $e) {
+			return false;
+		}
+	}//end permits()
 
 	/**
 	 * Whether the caller may read one destruction record.
