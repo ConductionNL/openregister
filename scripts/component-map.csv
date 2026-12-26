@@ -6676,3 +6676,5 @@ Controller/Support/SchemaImportSource.php,,Controller,,,,,Core
 Controller/Support/ScopeCatalogue.php,,Controller,,,,,Core
 Search/Service/Reporting/ReportTemplateAudience.php,,Search,,,,,Search
 Service/PropertyRbacWriteOnlyMethods.php,,Service,,,,,Core
+AppHost/Store/FederatedInstallReport.php,,AppHost,Platform,Platform/AppHost/Store/FederatedInstallReport.php,0,,Integrations
+Search/Service/GraphQL/SchemaGenerator/PropertyAuthGroups.php,,Search,Search,Search/Service/GraphQL/SchemaGenerator/PropertyAuthGroups.php,0,,Search
