@@ -335,7 +335,9 @@ def candidates(repos):
 
 
 def queue_file(repos):
-    """accounts/review-queue.tsv as (repo, pr) when the merge round wrote it in the last two hours, else None."""
+    """accounts/review-queue.tsv as a lazy sequence of (repo, pr) when the merge round wrote it in the last two hours,
+    else None. Rows are read from the file in order (reviews first, then conflicts, each oldest first) and each PR is
+    fetched only when the caller reaches it, so a worker asking for three PRs does not fetch fifty."""
     try:
         rows = open(os.path.join(ST, "accounts", "review-queue.tsv")).read().splitlines()
         at = ts(re.search(r"at (\S+Z):", rows[0]).group(1))
@@ -343,7 +345,7 @@ def queue_file(repos):
         return None
     if datetime.now(timezone.utc) - at > timedelta(hours=2):
         return None
-    out = []
+    parsed = []
     for row in rows[1:]:
         f = row.split("\t")
         if len(f) < 2:
@@ -351,18 +353,22 @@ def queue_file(repos):
         o, r, n = parse(f[0])
         if repos and r not in repos:
             continue
-        try:
-            pr = gh(f"repos/{o}/{r}/pulls/{n}")
-        except RuntimeError:
-            continue
-        if pr["state"] != "open" or pr["draft"] or pr["head"]["sha"] != f[1]:
-            continue  # merged, closed or moved since the round checked it
-        if any(l["name"] in ("hold", "status:needs-ruben") for l in pr["labels"]):
-            continue
-        pr["_kind"] = f[6] if len(f) > 6 else "review"
-        out.append((r, pr))
-    # Reviews first, then the conflicts, each oldest first.
-    return sorted(out, key=lambda x: (x[1]["_kind"] == "conflict", x[1]["created_at"]))
+        parsed.append((f[6] if len(f) > 6 else "review", f[4] if len(f) > 4 else "", o, r, n, f[1]))
+    parsed.sort(key=lambda x: (x[0] == "conflict", x[1]))
+
+    def gen():
+        for kind, _, o, r, n, head in parsed:
+            try:
+                pr = gh(f"repos/{o}/{r}/pulls/{n}")
+            except RuntimeError:
+                continue
+            if pr["state"] != "open" or pr["draft"] or pr["head"]["sha"] != head:
+                continue  # merged, closed or moved since the round checked it
+            if any(l["name"] in ("hold", "status:needs-ruben") for l in pr["labels"]):
+                continue
+            pr["_kind"] = kind
+            yield r, pr
+    return gen()
 
 
 def cmd_list(a):
@@ -372,8 +378,8 @@ def cmd_list(a):
     for r, pr in allc:
         if found >= a.limit:
             break
-        if exempt(pr):
-            continue
+        if exempt(pr) or taken(pr, a.login, a.worker):
+            continue  # cheap checks first: a claimed PR costs no review lookups
         author = author_worker(ORG, r, pr)
         if same_worker(a.worker, author):
             continue
@@ -384,8 +390,6 @@ def cmd_list(a):
             state, why, valid = verdict(ORG, r, pr, author)
             if state != "needs-review" or valid:
                 continue  # cost guard: one review per head
-        if taken(pr, a.login, a.worker):
-            continue
         if fast is None and not green(ORG, r, pr)[0]:
             continue
         found += 1
