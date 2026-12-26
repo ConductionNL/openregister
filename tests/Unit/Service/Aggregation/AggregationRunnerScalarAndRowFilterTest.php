@@ -43,10 +43,12 @@ use OCP\IUserSession;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use ReflectionMethod;
+use RuntimeException;
 
 /**
- * Pins scalarAggValue(), rowMatchesFilter() and avg(), the helpers that
- * runNativeScalarQuery() and applyFilter() were split into.
+ * Pins scalarAggValue(), rowMatchesFilter(), avg(), mysqlBucketFormat()
+ * and assertJoinParentGrouped(), helpers that AggregationRunner's larger
+ * units were split into.
  */
 class AggregationRunnerScalarAndRowFilterTest extends TestCase {
 
@@ -123,5 +125,27 @@ class AggregationRunnerScalarAndRowFilterTest extends TestCase {
 
 	public function testAvgOfNoNumericValuesIsNull(): void {
 		$this->assertNull($this->call('avg', [['v' => null], ['v' => 'x']], 'v'));
+	}
+
+	public function testMysqlMonthBucketTruncatesToTheFirstDay(): void {
+		$this->assertSame("DATE_FORMAT(`c`, '%Y-%m-01T00:00:00Z')", $this->call('mysqlBucketExpression', '`c`', 'month'));
+	}
+
+	public function testMysqlUnknownGapFallsBackToDay(): void {
+		$this->assertSame('%Y-%m-%dT00:00:00Z', $this->call('mysqlBucketFormat', 'fortnight'));
+	}
+
+	public function testMysqlQuarterIsNotAPlainFormat(): void {
+		$this->assertStringStartsWith('CONCAT(YEAR(`c`)', $this->call('mysqlBucketExpression', '`c`', 'quarter'));
+	}
+
+	public function testJoinOnAGroupedParentFieldMaps(): void {
+		$this->assertSame(['org' => 'id'], $this->call('resolveJoinKeyMap', ['org' => 'id'], ['org']));
+	}
+
+	public function testJoinOnAnUngroupedParentFieldIsRefused(): void {
+		$this->expectException(RuntimeException::class);
+		$this->expectExceptionMessage('Aggregation join.on parent field "org" is not one of the groupBy fields.');
+		$this->call('resolveJoinKeyMap', ['org' => 'id'], ['status']);
 	}
 }
