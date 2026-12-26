@@ -86,9 +86,9 @@ final class NotificationTriggerMatcher {
 	 */
 	private function typeMatches(array $triggerSpec): bool {
 		return match ($this->trigger) {
-			'transition' => $this->transitionActionMatches(triggerSpec: $triggerSpec),
-			'created' => $this->createdTriggerMatches(triggerSpec: $triggerSpec),
-			'updated' => $this->updatedTriggerMatches(triggerSpec: $triggerSpec),
+			'transition' => $this->transitionActionMatches(triggerSpec: $triggerSpec) && $this->dataFilterMatches(triggerSpec: $triggerSpec),
+			'created' => $this->dataFilterMatches(triggerSpec: $triggerSpec),
+			'updated' => $this->updatedTriggerMatches(triggerSpec: $triggerSpec) && $this->dataFilterMatches(triggerSpec: $triggerSpec),
 			'calculatedChange' => $this->calculatedChangeMatches(triggerSpec: $triggerSpec),
 			'noteAdded' => $this->noteVisibilityMatches(triggerSpec: $triggerSpec),
 			default => true,
@@ -144,12 +144,16 @@ final class NotificationTriggerMatcher {
 	}//end noteVisibilityMatches()
 
 	/**
-	 * Apply a `created` trigger's optional field `filter`.
+	 * Apply a trigger's optional field `filter` to the object's data.
 	 *
 	 * The rule fires only when the created object's fields, forwarded as
 	 * `_data`, satisfy the filter (e.g. `channel == "telefoon"`). A rule
 	 * without a filter matches on type alone. Fail-closed when the filter is
 	 * malformed or the data is absent.
+	 *
+	 * The same filter narrows an `updated` and a `transition` trigger: it is
+	 * read against the object's data after the change, so a rule can fire on
+	 * a status change of one kind of object only (`type == "callbackRequest"`).
 	 *
 	 * A filter without a `field` key is in the scheduled grammar (a map of
 	 * fields, a list of clauses, `all`/`any`) and is evaluated by the same
@@ -161,7 +165,7 @@ final class NotificationTriggerMatcher {
 	 *
 	 * @return bool
 	 */
-	private function createdTriggerMatches(array $triggerSpec): bool {
+	private function dataFilterMatches(array $triggerSpec): bool {
 		if (isset($triggerSpec['filter']) === false) {
 			return true;
 		}
@@ -180,7 +184,7 @@ final class NotificationTriggerMatcher {
 		}
 
 		return self::createdFilterMatches(filter: $filter, data: $data, types: $types);
-	}//end createdTriggerMatches()
+	}//end dataFilterMatches()
 
 	/**
 	 * The declared property types the context carries, or an empty map.
