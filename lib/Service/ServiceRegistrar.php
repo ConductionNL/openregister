@@ -168,6 +168,9 @@ final class ServiceRegistrar {
 		// explicitly so the resource root is deterministic; the dialect
 		// registry inside it makes DCAT/SKOS/ZGW importers follow-ups.
 		$context->registerService(\OCA\OpenRegister\Service\SchemaImport\SchemaImportService::class, self::buildSchemaImportService(...));
+
+		// The schema run services are Core's own, so Core registers them.
+		\OCA\OpenRegister\Service\Schema\SchemaRunServicesRegistrar::register(context: $context);
 	}//end registerSeams()
 
 	/**
