@@ -6618,6 +6618,8 @@ deptrac:
         - type: directory
           value: 'lib/Service/Quality/QualityAuditEvaluator[.]php$'
         - type: directory
+          value: 'lib/Service/Quality/QualityAuditPassRunner[.]php$'
+        - type: directory
           value: 'lib/Service/Quality/QualityAuditRefusedException[.]php$'
         - type: directory
           value: 'lib/Service/Quality/QualityAuditService[.]php$'
