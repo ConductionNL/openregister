@@ -9,4 +9,4 @@ Statutory deadlines are counted in working days, so a throughput time in calenda
 - Reporting declares the port `ReportWorkdaysInterface`; the business-timer area answers it (`WorkdayCount`), so reporting does not depend on that area.
 
 ## Out of scope
-DATEDIFF_WORKDAYS inside a COUNT condition (`COUNT(DATEDIFF_WORKDAYS(a, b) <= 8)`): COUNT conditions are field filters run by the aggregation engine, and a per-object working-day condition needs its own row-reading path. Split into its own story. A calendar per organisation for reports.
+DATEDIFF_WORKDAYS inside a COUNT condition (`COUNT(DATEDIFF_WORKDAYS(a, b) <= 8)`): COUNT conditions are field filters run by the aggregation engine, and a per-object working-day condition needs its own row-reading path. Split into its own story, #17322. A calendar per organisation for reports.
