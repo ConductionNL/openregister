@@ -146,3 +146,6 @@ pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=prese
 2026-12-26T14:17:00Z rn-2 end ConductionNL/thematiq#3750 archive PR #3811 open for review
 2026-12-26T14:17:00Z rn-2 end ConductionNL/shillinq#4282 parity test done, QUESTION posted (membership guard), claim released
 - 2026-12-26T14:17:00Z rn-2 run-end 36m reason:other: queue empty and every ready story built or in review; the ladder had no more work a worker could finish stories:ConductionNL/portaliq#5090,ConductionNL/portaliq#5092,ConductionNL/portaliq#5093,ConductionNL/launchpad#4664,ConductionNL/thematiq#3750,ConductionNL/filinq#3172,ConductionNL/dossiq#10421,ConductionNL/shillinq#4282
+2026-12-26T19:41:23Z rn-2 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
+2026-12-26T19:44:48Z rn-2 end ConductionNL/openregister#17674,#17710,#17694 approved
+2026-12-26T19:44:48Z rn-2 run-end 5m reason:session-budget stories:none
