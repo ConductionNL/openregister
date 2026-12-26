@@ -115,12 +115,7 @@ final class ReadRuleResolver implements ReadRuleResolverInterface {
 	 *
 	 * @spec openspec/specs/audit-trail-immutable/spec.md#requirement-a-read-entry-names-the-access-rule-that-let-the-reader-see-the-object
 	 */
-	public function matchFor(
-		array|null $authorization,
-		string|null $version,
-		ObjectEntityInterface $object,
-		ReadRuleCaller $caller
-	): ReadRuleMatch|null {
+	public function matchFor(?array $authorization, ?string $version, ObjectEntityInterface $object, ReadRuleCaller $caller): ?ReadRuleMatch {
 		if ($this->bypassesRules(object: $object, caller: $caller) === true) {
 			return null;
 		}
