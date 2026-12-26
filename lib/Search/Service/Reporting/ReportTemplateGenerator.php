@@ -71,7 +71,7 @@ class ReportTemplateGenerator {
 	 * @param ReportSectionQuery  $sectionQuery  Counts each section with the caller's rights.
 	 * @param ReportRenderService $renderService Writes the report in the chosen format.
 	 * @param ReportTemplateAudience|null $audience Decides who may render a template that names an audience; without it such a template is refused.
-	 * @param ReportExportPackageRender|null $package Renders the template as its export package; without it `package-json` is refused.
+	 * @param ReportExportPackageRender|null $package Renders the template as its export package; without it both package formats are refused.
 	 */
 	public function __construct(
 		private readonly ReportSectionQuery $sectionQuery,
@@ -98,8 +98,8 @@ class ReportTemplateGenerator {
 	 */
 	public function generate(array $template, ReportPeriod $period, string $format): array {
 		$this->assertAudience(template: $template);
-		if ($format === ReportExportPackageRender::FORMAT_JSON) {
-			return $this->packageRender()->render(template: $template, period: $period);
+		if (in_array($format, ReportExportPackageRender::FORMATS, true) === true) {
+			return $this->packageRender()->render(template: $template, period: $period, format: $format);
 		}
 
 		$sections = $this->sections(template: $template);

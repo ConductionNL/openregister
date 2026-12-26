@@ -6,3 +6,11 @@
 - [x] Serve `package-json` through the render endpoint
 - [x] Unit tests for every scenario
 - [x] Update the template documentation with an example
+
+## XML package (ConductionNL/openregister#17484)
+
+- [x] Extend the OpenSpec change of the JSON package story with the XML scenarios
+- [x] Add the XML writer over the mapping (root, row element, element or attribute per field, optional namespace)
+- [x] Serve `package-xml` through the render endpoint
+- [x] Unit tests for every scenario
+- [x] Update the template documentation with an XML example

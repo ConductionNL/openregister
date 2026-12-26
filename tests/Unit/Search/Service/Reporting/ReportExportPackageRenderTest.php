@@ -104,6 +104,45 @@ final class ReportExportPackageRenderTest extends TestCase {
 		$this->assertSame([], $this->reads);
 	}
 
+	public function testATemplateRendersAsItsXmlPackage(): void {
+		$template = self::TEMPLATE;
+		$template['export']['xml'] = ['root' => 'publications', 'row' => 'publication'];
+		$rows = [
+			['title' => 'Besluit A', 'publishedAt' => '2026-12-01'],
+			['title' => 'Besluit B', 'publishedAt' => '2026-12-02'],
+		];
+
+		$rendered = $this->generator($rows)->generate($template, new ReportPeriod('2026-12-01', '2026-12-31'), 'package-xml');
+
+		$this->assertSame('application/xml', $rendered['mime']);
+		$this->assertSame('publicaties-december.xml', $rendered['filename']);
+		$xml = simplexml_load_string($rendered['bytes']);
+		$this->assertNotFalse($xml, 'the package is well-formed XML');
+		$this->assertSame('publications', $xml->getName());
+		$this->assertSame(['Besluit A', 'Besluit B'], array_map('strval', $xml->xpath('/publications/publication/title')));
+		$this->assertSame(['title', 'publishedAt'], $this->reads[0]['fields'], 'only the mapped fields are read');
+	}
+
+	public function testAnXmlPackageWithoutItsRootIsRefusedBeforeAnythingIsRead(): void {
+		try {
+			$this->generator([['title' => 'A', 'publishedAt' => '2026-12-01']])
+				->generate(self::TEMPLATE, new ReportPeriod('2026-12-01', '2026-12-31'), 'package-xml');
+			$this->fail('an XML package without a root rendered');
+		} catch (InvalidArgumentException $refused) {
+			$this->assertStringContainsString('xml.root', $refused->getMessage());
+		}
+
+		$this->assertSame([], $this->reads);
+	}
+
+	public function testAnXmlRowWithoutARequiredFieldRefusesTheRender(): void {
+		$template = self::TEMPLATE;
+		$template['export']['xml'] = ['root' => 'publications', 'row' => 'publication'];
+		$this->expectException(InvalidArgumentException::class);
+		$this->expectExceptionMessage('row 1 lacks meta.date');
+		$this->generator([['title' => 'Besluit A']])->generate($template, new ReportPeriod('2026-12-01', '2026-12-31'), 'package-xml');
+	}
+
 	public function testWithoutAPackageRendererThePackageIsRefused(): void {
 		$generator = new ReportTemplateGenerator(
 			$this->getMockBuilder(ReportSectionQuery::class)->disableOriginalConstructor()->getMock(),

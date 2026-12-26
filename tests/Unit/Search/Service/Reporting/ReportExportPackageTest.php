@@ -61,6 +61,23 @@ final class ReportExportPackageTest extends TestCase {
 		$this->assertSame([], (new ReportExportPackage())->package([], self::MAPPING));
 	}
 
+	public function testAValueThatIsAlsoAParentIsRefused(): void {
+		foreach ([['meta' => ['from' => 'a'], 'meta.date' => ['from' => 'b']], ['a.b.c' => ['from' => 'x'], 'a.b' => ['from' => 'y']]] as $elements) {
+			try {
+				(new ReportExportPackage())->elements(['elements' => $elements]);
+				$this->fail('mapping accepted: '.json_encode($elements));
+			} catch (InvalidArgumentException $refused) {
+				$this->assertStringContainsString('MUST NOT also be the parent', $refused->getMessage());
+			}
+		}
+	}
+
+	public function testAPathWithAnEmptyStepIsRefused(): void {
+		$this->expectException(InvalidArgumentException::class);
+		$this->expectExceptionMessage('empty step');
+		(new ReportExportPackage())->elements(['elements' => ['meta..date' => ['from' => 'b']]]);
+	}
+
 	public function testAMalformedMappingIsRefused(): void {
 		foreach ([null, [], ['elements' => []], ['elements' => ['title' => []]], ['elements' => ['title' => ['from' => '']]]] as $mapping) {
 			try {
