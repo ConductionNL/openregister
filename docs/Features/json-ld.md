@@ -49,27 +49,38 @@ Accept: application/ld+json
 ```jsonc
 {
   "@context": "https://nc.example.org/index.php/apps/openregister/api/contexts/personen/persoon",
-  "@id": "https://nc.example.org/index.php/apps/openregister/api/objects/personen/persoon/550e8400-…",
-  "@type": "persoon",
-  "name": "Jansen",
-  "birthDate": "1980-04-01",
-  "or:register": "personen",
-  "or:schema": "persoon",
-  "or:urn": "urn:gemeente-a:openregister:personen:persoon:550e8400-…"
+  "@graph": [
+    {
+      "@id": "https://nc.example.org/index.php/apps/openregister/api/objects/personen/persoon/550e8400-…#this",
+      "@type": "persoon",
+      "foaf:isPrimaryTopicOf": { "@id": "https://nc.example.org/index.php/apps/openregister/api/objects/personen/persoon/550e8400-…" },
+      "name": "Jansen",
+      "birthDate": "1980-04-01"
+    },
+    {
+      "@id": "https://nc.example.org/index.php/apps/openregister/api/objects/personen/persoon/550e8400-…",
+      "@type": ["foaf:Document", "or:ObjectDocument"],
+      "foaf:primaryTopic": { "@id": "https://nc.example.org/index.php/apps/openregister/api/objects/personen/persoon/550e8400-…#this" },
+      "or:register": "personen",
+      "or:schema": "persoon",
+      "or:urn": "urn:gemeente-a:openregister:personen:persoon:550e8400-…"
+    }
+  ]
 }
 ```
 
 ### Collection
 
 A collection response is a single document with one top-level
-`@context` and the page's objects as nodes in `@graph` (each with its
-own `@id`/`@type`, no repeated `@context`). Pagination metadata is
+`@context` and, for each object on the page, its thing node and its
+document node in `@graph` (each with its own `@id`/`@type`, no repeated
+`@context`). Pagination metadata is
 expressed with `or:` terms so the document stays valid JSON-LD:
 
 ```jsonc
 {
   "@context": "https://nc.example.org/.../api/contexts/personen/persoon",
-  "@graph": [ { "@id": "…", "@type": "persoon", "name": "Jansen" }, … ],
+  "@graph": [ { "@id": "…#this", "@type": "persoon", "name": "Jansen" }, { "@id": "…", "@type": ["foaf:Document", "or:ObjectDocument"] }, … ],
   "or:total": 42,
   "or:page": 1,
   "or:next": "https://nc.example.org/.../api/objects/personen/persoon?_page=2"
@@ -78,14 +89,36 @@ expressed with `or:` terms so the document stays valid JSON-LD:
 
 ## `@id` and URN identity
 
-Each object's `@id` is its canonical, dereferenceable URI
-(`ObjectEntity.uri`). When an object has no stored `uri`, `@id` falls
-back to the absolute URL of its `objects#show` route. The object's
-URN is exposed as the `or:urn` term — not
-as `@id`, because `@id` is meant to be dereferenceable.
+### Identity
 
-The `@self` envelope is **lifted** into `or:`-prefixed terms
-(`or:register`, `or:schema`, `or:urn`, …) and the `@self` key itself
+Every object is described by two nodes. The **thing** is the person,
+permit or case the object is about; its `@id` is the document IRI plus
+`#this`, and it carries `@type` and the data properties. The
+**document** is the record in OpenRegister; its `@id` is the object's
+canonical, dereferenceable URI (`ObjectEntity.uri`, else the absolute
+URL of its `objects#show` route). The document is typed
+`foaf:Document` and `or:ObjectDocument`, points at the thing with
+`foaf:primaryTopic`, and carries the record metadata. The thing points
+back with `foaf:isPrimaryTopicOf`. The object's URN is the `or:urn`
+literal on the document node, never an `@id`.
+
+**Breaking: object `@id` now ends in `#this`.** The `@id` of an object
+in JSON-LD output used to be its document URL; it is now the thing IRI,
+that URL plus `#this`. A consumer that dereferences `@id` is unaffected:
+the client strips the fragment and fetches the same URL, which still
+answers with the same document. A consumer that stores `@id` values and
+compares them to new output must add or strip the `#this` fragment. A
+second node, the document node, now appears beside each object, typed
+`foaf:Document` and `or:ObjectDocument`, and it carries the `or:`
+metadata the object node used to carry. There is no setting that
+restores the old shape. Before: `{ "@id": "{doc}", "@type": "persoon",
+"name": "Jansen", "or:urn": "urn:…" }`. After: `{ "@graph": [ { "@id":
+"{doc}#this", "@type": "persoon", "name": "Jansen" }, { "@id": "{doc}",
+"@type": ["foaf:Document", "or:ObjectDocument"], "foaf:primaryTopic":
+{ "@id": "{doc}#this" }, "or:urn": "urn:…" } ] }`.
+
+The `@self` envelope is **lifted** into `or:`-prefixed terms on the
+document node (`or:register`, `or:schema`, `or:urn`, …) and the `@self` key itself
 never appears in JSON-LD output. Any object data key that begins with
 `@` is escaped under the `or:raw#` prefix to avoid colliding with
 JSON-LD keywords.
