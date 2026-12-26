@@ -860,7 +860,7 @@ class ReferentialIntegrityService {
 	private function magicTableNames(): array {
 		$sqlite = new SqliteCatalogueReader(db: $this->storage->db);
 		if ($sqlite->applies() === true) {
-			$names = $sqlite->tableNamesLike(pattern: $this->storage->db->getPrefix().'openregister_table_%');
+			$names = $sqlite->tableNamesLike(pattern: '%openregister_table_%');
 
 			return array_map(
 				static fn (string $name): string => (string) strstr($name, 'openregister_table_'),
