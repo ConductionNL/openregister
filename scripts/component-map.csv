@@ -1459,6 +1459,7 @@ Kernel/Contracts/RequestMetricsInterface.php,9,Kernel,Kernel,Kernel/Contracts/Re
 Kernel/Contracts/RegisterInterface.php,25,Kernel,Kernel,Kernel/Contracts/RegisterInterface.php,1,,Kernel
 Kernel/Contracts/ScheduledReportInterface.php,10,Kernel,Kernel,Kernel/Contracts/ScheduledReportInterface.php,0,,Kernel
 Kernel/Contracts/ScheduledTemplateReportInterface.php,,Kernel,,,,,Kernel
+Kernel/Contracts/ScheduledReportRunnerInterface.php,,Kernel,,,,,Kernel
 Kernel/Contracts/ScheduledReportsInterface.php,15,Kernel,Kernel,Kernel/Contracts/ScheduledReportsInterface.php,0,,Kernel
 Kernel/Contracts/SchemaExplorationInterface.php,7,Kernel,Kernel,Kernel/Contracts/SchemaExplorationInterface.php,0,,Kernel
 Kernel/Contracts/SchemaInterface.php,75,Kernel,Kernel,Kernel/Contracts/SchemaInterface.php,1,,Kernel
@@ -4070,7 +4071,6 @@ Listener/Registrar/,,Listener,,,,,Processes
 Listener/Support/,,Listener,,,,,Processes
 Listener/Support/ConflictVeto.php,10,Listener,,,0,,Core
 Listener/Support/SurvivorshipResolvers.php,14,Listener,,,0,,Core
-Listener/Support/EventSchemaLookup.php,,Listener,,,0,,Kernel
 Listener/Support/HandlesObjectDeletion.php,,Listener,,,0,,Kernel
 Mcp/,,Mcp,,,,,Integrations
 Middleware/,,Middleware,,,,,Platform
@@ -5544,6 +5544,9 @@ Controller/Support/HandoffControllerServices.php,,Controller,,,,,Integrations
 Controller/Support/IntegrationsControllerServices.php,,Controller,,,,,Integrations
 Controller/Support/ObjectIntegrationsControllerServices.php,,Controller,,,,,Integrations
 Controller/Support/ObjectIntegrationsDomain.php,,Controller,,,,,Integrations
+Controller/Support/ContactLinkActions.php,,Controller,,,,,Integrations
+Controller/Support/ObjectIntegrationsServicesBuilder.php,,Controller,,,,,Integrations
+Controller/Support/PollDraftRequest.php,,Controller,,,,,Integrations
 Controller/Support/TalkLinksControllerServices.php,,Controller,,,,,Integrations
 Controller/Support/TalkRoomLinks.php,,Controller,,,,,Integrations
 Controller/Support/WellKnownControllerServices.php,,Controller,,,,,Integrations
@@ -6685,3 +6688,5 @@ Service/SchemaImport/Rdf/,,Service,,,,,Core
 Kernel/Contracts/Core/ObjectOwnerAssignInterface.php,,Kernel,,,,,Kernel
 AppHost/Observability/MetricSourceShape.php,,AppHost,Platform,Platform/AppHost/Observability/MetricSourceShape.php,0,,Integrations
 Controller/Support/CredentialManagementGuard.php,,Controller,,,,,Integrations
+Search/ObjectsSchemaTarget.php,,Search,,,,,Search
+Search/SearchableSchemaIds.php,,Search,,,,,Search
