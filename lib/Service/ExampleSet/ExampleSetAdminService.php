@@ -411,7 +411,11 @@ class ExampleSetAdminService implements ExampleSetAdminServiceInterface {
 		}
 
 		// A run password is the one the caller chose; only made ones are handed out.
-		return ($password !== '') ? $run : $this->withNewAccounts(run: $run, passwords: $passwords);
+		if ($password !== '') {
+			$passwords = [];
+		}
+
+		return $this->withNewAccounts(run: $run, passwords: $passwords);
 	}//end performInstall()
 
 	/**
