@@ -293,3 +293,4 @@ pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=prese
 2026-12-26T12:27:38Z rc-1 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
 2026-12-26T12:30:37Z rc-1 end ConductionNL/openregister#17263 follow-up PR #17500 for the missed phpmd fix; other stories already built or awaiting review
 - 2026-12-26T12:30:37Z rc-1 run-end 3m reason:other: pool saturated, every assigned story built and waiting on review/merge; opened openregister#17500 stories:openregister#17263
+2026-12-26T12:34:36Z rc-2 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
