@@ -1,0 +1,13 @@
+{
+  "change": "flow-import-sessionless-runas",
+  "project": "openregister",
+  "repo": "ConductionNL/openregister",
+  "base_branch": "main",
+  "tracking_issue": 17383,
+  "feature_branch": "feature/17383/flow-import-sessionless-runas",
+  "created": "2026-12-26",
+  "tasks": [
+    {"id": 1, "title": "1.1 Hold a sessionless import's delegating trigger as a draft", "status": "done"},
+    {"id": 2, "title": "1.2 Unit tests", "status": "done"}
+  ]
+}

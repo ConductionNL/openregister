@@ -29,6 +29,8 @@ use OCA\OpenRegister\Service\Flow\ConfigurationFlowTransfer;
 use OCA\OpenRegister\Service\Flow\FlowLifecycleRefused;
 use OCA\OpenRegister\Service\Flow\FlowTriggerValidatorInterface;
 use OCA\OpenRegister\Service\Flow\FlowVersionService;
+use OCA\OpenRegister\Service\Flow\ImportedTriggerGuard;
+use OCP\IUserSession;
 use OCP\AppFramework\Db\DoesNotExistException;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
@@ -48,6 +50,7 @@ use Psr\Log\LoggerInterface;
 #[UsesClass(Flow::class)]
 #[UsesClass(Configuration::class)]
 #[UsesClass(FlowLifecycleRefused::class)]
+#[UsesClass(ImportedTriggerGuard::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\Flow\FlowJson::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\TypedFieldsJson::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Flow\FlowPublishOptions::class)]
@@ -526,7 +529,7 @@ class ConfigurationFlowTransferTest extends TestCase {
 			flowMapper: $this->flowMapper,
 			logger: $this->logger,
 			flowVersionService: $this->flowVersionService,
-			triggerValidator: $validator
+			triggerGuard: new ImportedTriggerGuard(triggerValidator: $validator)
 		);
 	}//end transferWithValidator()
 
@@ -607,4 +610,38 @@ class ConfigurationFlowTransferTest extends TestCase {
 
 		$this->assertInstanceOf(Flow::class, $result);
 	}//end testAnImportedTriggerWithAGrantIsStampedByTheServer()
+
+	/**
+	 * Scenario: a sessionless import of a delegating trigger is stored as a draft, runAs kept, and the log names the trigger.
+	 *
+	 * @spec openspec/specs/delegation-grants/spec.md
+	 */
+	public function testASessionlessImportOfADelegatingTriggerStaysADraft(): void {
+		$this->flowMapper->method('findByUuid')
+			->willThrowException(new DoesNotExistException('not found'));
+		$session = $this->createMock(IUserSession::class);
+		$session->method('getUser')->willReturn(null);
+		$validator = $this->createMock(FlowTriggerValidatorInterface::class);
+		$validator->expects($this->once())->method('validate');
+		$transfer = new ConfigurationFlowTransfer(
+			flowMapper: $this->flowMapper,
+			logger: $this->logger,
+			flowVersionService: $this->flowVersionService,
+			triggerGuard: new ImportedTriggerGuard(triggerValidator: $validator, userSession: $session)
+		);
+
+		$this->flowMapper->expects($this->once())->method('insert')
+			->with($this->callback(static fn (Flow $flow): bool => $flow->getNodes()[0]['config']['runAs'] === 'bob'));
+		$this->flowVersionService->expects($this->never())->method('publish');
+		$this->logger->expects($this->once())->method('warning')
+			->with(
+				$this->stringContains('stays a draft'),
+				$this->callback(static fn (array $context): bool => $context['triggers'] === [['node' => 't1', 'runAs' => 'bob']])
+			);
+
+		$result = $transfer->importFlow(data: $this->bobTriggerEntry(declaredBy: 'bob'), owner: null);
+
+		$this->assertInstanceOf(Flow::class, $result);
+		$this->assertArrayNotHasKey('runAsDeclaredBy', $result->getNodes()[0]['config']);
+	}//end testASessionlessImportOfADelegatingTriggerStaysADraft()
 }//end class
