@@ -40,7 +40,6 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Settings;
 
-use OCA\OpenRegister\Service\Rbac\SettingsChangeAuditor;
 use OCP\IAppConfig;
 use Psr\Log\LoggerInterface;
 use Throwable;
