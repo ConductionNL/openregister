@@ -193,3 +193,5 @@ pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=prese
 2026-12-26T13:47:06Z rn-7 end ConductionNL/openregister#17167 relation-path grouping and DATEDIFF built on draft #17459 (classify wiring waits on #17163); portaliq#5198 gate fixes in PR #5366; reviews approved: dossiq#10465, stackiq#3105, filinq#3182, shillinq#4369, shillinq#4365
 - 2026-12-26T13:47:06Z rn-7 run-end 36m reason:other: review queue empty, remaining ready stories claimed, in review or waiting on #17163; triage item already handled stories:ConductionNL/openregister#17167,ConductionNL/portaliq#5198
 2026-12-26T13:48:19Z rn-3 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
+2026-12-26T13:51:11Z rn-3 end ConductionNL/portaliq#5269 claimed, board read, no render (no /opt/stack); hermiq#2469 CHANGES (too large)
+- 2026-12-26T13:51:11Z rn-3 run-end 30m reason:other: no stack for rendering, remaining stories claimed or in review stories:ConductionNL/portaliq#5269
