@@ -63,7 +63,7 @@ class ReportTemplateAudience {
 	 */
 	public function allows(array $template): bool {
 		$audience = ($template['audience'] ?? null);
-		if ($audience === null || $audience === [] || $audience === '') {
+		if (in_array(needle: $audience, haystack: [null, [], ''], strict: true) === true) {
 			return true;
 		}
 
@@ -72,23 +72,37 @@ class ReportTemplateAudience {
 			return false;
 		}
 
-		$disabled = self::names(audience: $audience, key: 'disabledFor');
-		if ($disabled !== [] && in_array(needle: $this->organisation->activeOrganisationUuid(), haystack: $disabled, strict: true) === true) {
-			return false;
-		}
+		return ($this->outsideDisabled(audience: $audience) === true && $this->inGroups(audience: $audience) === true);
+	}//end allows()
 
+	/**
+	 * Whether the user's active organisation is not among those the audience is disabled for.
+	 *
+	 * @param array<string, mixed> $audience The audience.
+	 *
+	 * @return bool
+	 */
+	private function outsideDisabled(array $audience): bool {
+		$disabled = self::names(audience: $audience, key: 'disabledFor');
+		return ($disabled === [] || in_array(needle: $this->organisation->activeOrganisationUuid(), haystack: $disabled, strict: true) === false);
+	}//end outsideDisabled()
+
+	/**
+	 * Whether the audience names no group, or the user is in one of the groups it names.
+	 *
+	 * @param array<string, mixed> $audience The audience.
+	 *
+	 * @return bool
+	 */
+	private function inGroups(array $audience): bool {
 		$groups = self::names(audience: $audience, key: 'groups');
 		if ($groups === []) {
 			return true;
 		}
 
 		$user = $this->userSession->getUser();
-		if ($user === null) {
-			return false;
-		}
-
-		return array_intersect($groups, $this->groupManager->getUserGroupIds($user)) !== [];
-	}//end allows()
+		return ($user !== null && array_intersect($groups, $this->groupManager->getUserGroupIds($user)) !== []);
+	}//end inGroups()
 
 	/**
 	 * Refuse the render when the signed-in user is outside the template's audience.
@@ -116,17 +130,24 @@ class ReportTemplateAudience {
 	 */
 	private static function isReadable(array $audience): bool {
 		foreach (['groups', 'disabledFor'] as $key) {
-			if (array_key_exists($key, $audience) === false || $audience[$key] === null) {
-				continue;
-			}
-
-			if (is_array($audience[$key]) === false || count(array_filter($audience[$key], 'is_string')) !== count($audience[$key])) {
+			if (self::isTextList(value: ($audience[$key] ?? null)) === false) {
 				return false;
 			}
 		}
 
 		return true;
 	}//end isReadable()
+
+	/**
+	 * Whether a value is absent or a list of text.
+	 *
+	 * @param mixed $value The value.
+	 *
+	 * @return bool
+	 */
+	private static function isTextList(mixed $value): bool {
+		return ($value === null || (is_array($value) === true && count(array_filter($value, 'is_string')) === count($value)));
+	}//end isTextList()
 
 	/**
 	 * The non-empty names listed under a key of the audience.

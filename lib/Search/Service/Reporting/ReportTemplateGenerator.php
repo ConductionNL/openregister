@@ -96,9 +96,8 @@ class ReportTemplateGenerator {
 	 */
 	public function generate(array $template, ReportPeriod $period, string $format): array {
 		$this->assertAudience(template: $template);
-		$sections = $this->sections(template: $template);
 		$resolved = [];
-		foreach ($sections as $section) {
+		foreach ($this->sections(template: $template) as $section) {
 			$resolved[] = $this->resolvedSection(template: $template, section: $section, period: $period);
 			if (($section['compareWithPreviousYear'] ?? false) === true) {
 				$resolved[] = $this->resolvedSection(template: $template, section: $section, period: $period->previousYear());
