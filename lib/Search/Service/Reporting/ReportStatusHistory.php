@@ -82,24 +82,45 @@ class ReportStatusHistory {
 	 */
 	public function groups(ReportSectionSource $source, array $section, array $filter): array {
 		$plan = self::plan(section: $section);
-		$field = (string)$source->statusField;
 
+		return self::groupsOf(buckets: $this->buckets(source: $source, plan: $plan, filter: $filter), plan: $plan, section: $section);
+	}//end groups()
+
+	/**
+	 * The durations of every transition the section reads, by group key ('' for a total).
+	 *
+	 * @param ReportSectionSource                                    $source Where the section counts.
+	 * @param array{groupBy: string|null, metric: string, unit: int} $plan   The plan.
+	 * @param array<string, mixed>                                   $filter The source filter, narrowed to the period.
+	 *
+	 * @return array<string, list<int>>
+	 */
+	private function buckets(ReportSectionSource $source, array $plan, array $filter): array {
+		$field = (string)$source->statusField;
 		[$register, $schema] = $this->reader->pair(registerRef: $source->register, schemaRef: $source->schema);
+
 		$buckets = [];
 		foreach ($this->reader->rows(register: $register, schema: $schema, filter: $filter, fields: [$field]) as $row) {
 			foreach ($this->transitionsOf(row: $row, field: $field) as $transition) {
-				$key = (string)($section['title'] ?? 'Total');
-				if ($plan['groupBy'] !== null) {
-					$key = self::keyOf(transition: $transition, groupBy: $plan['groupBy']);
-				}
-
-				$buckets[$key][] = $transition['duration'];
+				$buckets[self::keyOf(transition: $transition, groupBy: $plan['groupBy'])][] = $transition['duration'];
 			}
 		}
 
+		return $buckets;
+	}//end buckets()
+
+	/**
+	 * The buckets as groups: one total row, or one row per key with the listed rows kept.
+	 *
+	 * @param array<string, list<int>>                               $buckets The durations by key.
+	 * @param array{groupBy: string|null, metric: string, unit: int} $plan    The plan.
+	 * @param array<string, mixed>                                   $section The section, for its title and rows.
+	 *
+	 * @return array<int, array<string, mixed>>
+	 */
+	private static function groupsOf(array $buckets, array $plan, array $section): array {
 		if ($plan['groupBy'] === null) {
-			$key = (string)($section['title'] ?? 'Total');
-			return [['key' => $key, 'value' => self::measure(durations: ($buckets[$key] ?? []), plan: $plan)]];
+			return [['key' => (string)($section['title'] ?? 'Total'), 'value' => self::measure(durations: ($buckets[''] ?? []), plan: $plan)]];
 		}
 
 		$groups = [];
@@ -108,7 +129,7 @@ class ReportStatusHistory {
 		}
 
 		return (new ReportSectionRows())->withListedRows(groups: $groups, rows: ($section['rows'] ?? []));
-	}//end groups()
+	}//end groupsOf()
 
 	/**
 	 * The transitions of one object's field, oldest first.
@@ -130,7 +151,7 @@ class ReportStatusHistory {
 	/**
 	 * The value the field took at each change, oldest first.
 	 *
-	 * @param array<int, array<string, mixed>> $entries The object's audit entries, in any order.
+	 * @param array<int, array<string, mixed>> $entries The object's changes (`created`, `changed`), in any order.
 	 * @param string                           $field   The status field.
 	 *
 	 * @return list<array{value: string, at: int}>
@@ -138,28 +159,41 @@ class ReportStatusHistory {
 	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-configurable-report-templates
 	 */
 	public static function changesOf(array $entries, string $field): array {
-		usort(
-			$entries,
-			static fn (array $left, array $right): int => self::orderOf(entry: $left) <=> self::orderOf(entry: $right)
-		);
+		// The sort is stable, so changes written in the same second keep the reader's order.
+		usort($entries, static fn (array $left, array $right): int => self::timeOf(entry: $left) <=> self::timeOf(entry: $right));
 
 		$changes = [];
 		foreach ($entries as $entry) {
-			$change = (($entry['changed'] ?? [])[$field] ?? null);
-			if (is_array($change) === false || array_key_exists('new', $change) === false) {
-				continue;
+			$change = self::changeOf(entry: $entry, field: $field);
+			if ($change !== null) {
+				$changes[] = $change;
 			}
-
-			$value = $change['new'];
-			if (is_scalar($value) === false) {
-				continue;
-			}
-
-			$changes[] = ['value' => (string)$value, 'at' => self::timeOf(entry: $entry)];
 		}
 
 		return $changes;
 	}//end changesOf()
+
+	/**
+	 * The value one change gave the field, with its moment; null when it did not set the field to a scalar.
+	 *
+	 * @param array<string, mixed> $entry The change.
+	 * @param string               $field The status field.
+	 *
+	 * @return array{value: string, at: int}|null
+	 */
+	private static function changeOf(array $entry, string $field): ?array {
+		$changed = ($entry['changed'] ?? null);
+		$new = null;
+		if (is_array($changed) === true && is_array($changed[$field] ?? null) === true) {
+			$new = ($changed[$field]['new'] ?? null);
+		}
+
+		if (is_scalar($new) === false) {
+			return null;
+		}
+
+		return ['value' => (string)$new, 'at' => self::timeOf(entry: $entry)];
+	}//end changeOf()
 
 	/**
 	 * Consecutive changes as transitions: each change to another value ends the previous one.
@@ -174,13 +208,15 @@ class ReportStatusHistory {
 		$transitions = [];
 		$current = null;
 		foreach ($changes as $change) {
-			if ($current !== null && $change['value'] !== $current['value']) {
+			if ($current !== null && $change['value'] === $current['value']) {
+				continue;
+			}
+
+			if ($current !== null) {
 				$transitions[] = ['from' => $current['value'], 'to' => $change['value'], 'duration' => max(0, $change['at'] - $current['at'])];
 			}
 
-			if ($current === null || $change['value'] !== $current['value']) {
-				$current = $change;
-			}
+			$current = $change;
 		}
 
 		return $transitions;
@@ -198,32 +234,67 @@ class ReportStatusHistory {
 	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-configurable-report-templates
 	 */
 	public static function plan(array $section): array {
-		$type = (string)($section['type'] ?? 'grouped');
-		if ($type !== 'grouped' && $type !== 'total') {
-			throw new InvalidArgumentException('A status history section MUST be of type grouped or total');
-		}
-
-		$groupBy = null;
-		if ($type === 'grouped') {
-			$groupBy = (string)($section['groupBy'] ?? '');
-			if (in_array(needle: $groupBy, haystack: self::GROUP_FIELDS, strict: true) === false || isset($section['columnBy']) === true) {
-				throw new InvalidArgumentException('A status history section MUST group by one of: '.implode(', ', self::GROUP_FIELDS));
-			}
-		}
-
-		$metric = (string)($section['metric'] ?? 'count');
-		if (in_array(needle: $metric, haystack: self::METRICS, strict: true) === false) {
-			throw new InvalidArgumentException('A status history section MUST measure one of: '.implode(', ', self::METRICS));
-		}
-
-		$unitName = (string)($section['durationUnit'] ?? 'days');
-		$unit = (ReportMetricExpression::DATEDIFF_UNITS[$unitName] ?? null);
-		if ($unit === null) {
-			throw new InvalidArgumentException('Unknown status history `durationUnit` "'.$unitName.'"');
-		}
-
-		return ['groupBy' => $groupBy, 'metric' => $metric, 'unit' => $unit];
+		return [
+			'groupBy' => self::groupByOf(section: $section),
+			'metric' => self::oneOf(value: (string)($section['metric'] ?? 'count'), allowed: self::METRICS),
+			'unit' => self::unitOf(section: $section),
+		];
 	}//end plan()
+
+	/**
+	 * The grouping of a grouped section, null for a total.
+	 *
+	 * @param array<string, mixed> $section The section.
+	 *
+	 * @return string|null
+	 *
+	 * @throws InvalidArgumentException When the section is of another type, has a second field, or groups by another field.
+	 */
+	private static function groupByOf(array $section): ?string {
+		$type = (string)($section['type'] ?? 'grouped');
+		if ($type === 'total') {
+			return null;
+		}
+
+		if ($type !== 'grouped' || isset($section['columnBy']) === true) {
+			throw new InvalidArgumentException('A status history section MUST be of type grouped or total, without `columnBy`');
+		}
+
+		return self::oneOf(value: (string)($section['groupBy'] ?? ''), allowed: self::GROUP_FIELDS);
+	}//end groupByOf()
+
+	/**
+	 * A value that must be one of a list.
+	 *
+	 * @param string       $value   The value.
+	 * @param list<string> $allowed The allowed values.
+	 *
+	 * @return string
+	 *
+	 * @throws InvalidArgumentException When the value is not in the list.
+	 */
+	private static function oneOf(string $value, array $allowed): string {
+		if (in_array(needle: $value, haystack: $allowed, strict: true) === false) {
+			throw new InvalidArgumentException(sprintf('A status history section cannot use "%s"; use one of: %s', $value, implode(', ', $allowed)));
+		}
+
+		return $value;
+	}//end oneOf()
+
+	/**
+	 * The seconds in the section's `durationUnit`.
+	 *
+	 * @param array<string, mixed> $section The section.
+	 *
+	 * @return int
+	 *
+	 * @throws InvalidArgumentException When the unit is unknown.
+	 */
+	private static function unitOf(array $section): int {
+		$name = (string)($section['durationUnit'] ?? 'days');
+
+		return (ReportMetricExpression::DATEDIFF_UNITS[$name] ?? throw new InvalidArgumentException('Unknown status history `durationUnit` "'.$name.'"'));
+	}//end unitOf()
 
 	/**
 	 * A bucket's value: its count, or its durations measured in the unit.
@@ -253,15 +324,16 @@ class ReportStatusHistory {
 	}//end measure()
 
 	/**
-	 * A transition's group key.
+	 * A transition's group key; '' for a total.
 	 *
 	 * @param array{from: string, to: string, duration: int} $transition The transition.
-	 * @param string                                         $groupBy    One of GROUP_FIELDS.
+	 * @param string|null                                    $groupBy    One of GROUP_FIELDS, null for a total.
 	 *
 	 * @return string
 	 */
-	private static function keyOf(array $transition, string $groupBy): string {
+	private static function keyOf(array $transition, ?string $groupBy): string {
 		return match ($groupBy) {
+			null => '',
 			'to' => $transition['to'],
 			'transition' => $transition['from'].self::TRANSITION_SEPARATOR.$transition['to'],
 			default => $transition['from'],
@@ -269,35 +341,14 @@ class ReportStatusHistory {
 	}//end keyOf()
 
 	/**
-	 * An audit entry's place in time: its timestamp, then its id.
+	 * A change's moment as a timestamp; 0 when it has none.
 	 *
-	 * @param array<string, mixed> $entry The entry.
-	 *
-	 * @return array{0: int, 1: int}
-	 */
-	private static function orderOf(array $entry): array {
-		return [self::timeOf(entry: $entry), (int)($entry['id'] ?? 0)];
-	}//end orderOf()
-
-	/**
-	 * An audit entry's time as a timestamp: when the change happened (`occurredAt`, set on
-	 * history brought in by an import), else when it was written; 0 when it has neither.
-	 *
-	 * @param array<string, mixed> $entry The entry.
+	 * @param array<string, mixed> $entry The change.
 	 *
 	 * @return int
 	 */
 	private static function timeOf(array $entry): int {
-		$created = ($entry['occurredAt'] ?? null);
-		if (is_string($created) === false || $created === '') {
-			$created = ($entry['created'] ?? null);
-		}
-
-		if (is_string($created) === false || $created === '') {
-			return 0;
-		}
-
-		$time = strtotime($created);
+		$time = strtotime((string)($entry['created'] ?? ''));
 		if ($time === false) {
 			return 0;
 		}

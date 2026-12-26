@@ -65,16 +65,31 @@ class ReportSectionQuery {
 	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-configurable-report-templates
 	 */
 	public function data(ReportSectionSource $source, array $section, ReportPeriod $period, array $sets=[]): array {
-		$type = (string)($section['type'] ?? 'grouped');
-		if ($type === 'series') {
+		if ($source->statusField !== null) {
+			return ['groups' => $this->statusHistoryGroups(source: $source, section: $section, period: $period)];
+		}
+
+		if ((string)($section['type'] ?? 'grouped') === 'series') {
 			return ['groups' => $this->seriesGroups(source: $source, section: $section, period: $period)];
 		}
 
 		$filter = $period->narrow(filter: $source->filter, field: $source->dateField);
-		if ($source->statusField !== null) {
-			return ['groups' => $this->statusHistoryGroups(source: $source, section: $section, filter: $filter)];
-		}
 
+		return $this->periodData(source: $source, section: $section, filter: $filter, sets: $sets);
+	}//end data()
+
+	/**
+	 * A metric, pivot, total or grouped section over the period-narrowed filter.
+	 *
+	 * @param ReportSectionSource  $source  Where the section counts.
+	 * @param array<string, mixed> $section The section.
+	 * @param array<string, mixed> $filter  The source filter, narrowed to the period.
+	 * @param array<string, array{within: int, groups: int}> $sets The rendered sections, by key.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function periodData(ReportSectionSource $source, array $section, array $filter, array $sets): array {
+		$type = (string)($section['type'] ?? 'grouped');
 		if ($type === 'metric') {
 			return $this->metricData(source: $source, section: $section, filter: $filter, sets: $sets);
 		}
@@ -84,14 +99,14 @@ class ReportSectionQuery {
 		}
 
 		return ['groups' => $this->aggregateGroups(source: $source, section: $section, filter: $filter)];
-	}//end data()
+	}//end periodData()
 
 	/**
 	 * A section over a status history: transitions and the time spent before each.
 	 *
 	 * @param ReportSectionSource  $source  Where the section counts, with its status field.
 	 * @param array<string, mixed> $section The section.
-	 * @param array<string, mixed> $filter  The source filter, narrowed to the period.
+	 * @param ReportPeriod         $period  The period, which narrows the objects on the date field.
 	 *
 	 * @return array<int, array<string, mixed>> The groups.
 	 *
@@ -99,12 +114,12 @@ class ReportSectionQuery {
 	 *
 	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-configurable-report-templates
 	 */
-	private function statusHistoryGroups(ReportSectionSource $source, array $section, array $filter): array {
+	private function statusHistoryGroups(ReportSectionSource $source, array $section, ReportPeriod $period): array {
 		if ($this->history === null) {
 			throw new InvalidArgumentException('A status history section is not available here');
 		}
 
-		return $this->history->groups(source: $source, section: $section, filter: $filter);
+		return $this->history->groups(source: $source, section: $section, filter: $period->narrow(filter: $source->filter, field: $source->dateField));
 	}//end statusHistoryGroups()
 
 	/**
