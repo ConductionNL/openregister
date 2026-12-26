@@ -483,3 +483,6 @@ pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present
 2026-12-26T18:31:37Z jc-2 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
 - 2026-12-26T18:38:01Z jc-2 end ConductionNL/shillinq#4222 slice PR #4422 (intercompany tolerance tests)
 - 2026-12-26T18:38:01Z jc-2 run-end 20m reason:other: one coverage slice shillinq#4422; shillinq#4376 held by jc-4, nextcloud-vue#3662 needs the demo sweep stack; claims released stories:ConductionNL/shillinq#4222
+2026-12-26T18:45:40Z jc-7 end ConductionNL/openregister#16992 contract-test in both clients, live run green, PR #17672 ready; QUESTION on publishers
+2026-12-26T18:45:40Z jc-7 end ConductionNL/shillinq#4376 draft PR #4423, six legacy schemas removed, re-save on stack next
+- 2026-12-26T18:45:40Z jc-7 run-end 39m reason:other: time used, story continues in draft stories:ConductionNL/openregister#16992,ConductionNL/openregister#17221,ConductionNL/portaliq#5095,ConductionNL/portaliq#5113,ConductionNL/shillinq#4376
