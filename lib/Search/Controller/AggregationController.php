@@ -276,11 +276,9 @@ class AggregationController extends Controller {
 			//
 			// Both spellings narrow: `filter[administrationId]=X` and a bare
 			// `administrationId=X` reach the runner as the same constraint.
-			$extraFilter = $this->resolveFilter(run: $run, action: 'aggregate');
-
 			$result = $this->services->runner->run(
 				ref: new NamedAggregationRef(register: $run->register, schema: $run->schema, name: $name),
-				options: $this->namedOptions(extraFilter: $extraFilter)
+				options: $this->namedOptions(run: $run)
 			);
 		} catch (InvalidArgumentException $e) {
 			return new JSONResponse(['error' => $e->getMessage()], Http::STATUS_BAD_REQUEST);
@@ -296,14 +294,16 @@ class AggregationController extends Controller {
 	/**
 	 * The options of a named run: the caller's narrowing filter and the period bounds they picked.
 	 *
-	 * @param array<string, mixed> $extraFilter The narrowing constraints.
+	 * @param AggregationRun $run The register and schema references.
 	 *
 	 * @return NamedAggregationOptions
+	 *
+	 * @throws RuntimeException When the schema cannot be resolved.
 	 */
-	private function namedOptions(array $extraFilter): NamedAggregationOptions {
+	private function namedOptions(AggregationRun $run): NamedAggregationOptions {
 		return new NamedAggregationOptions(
 			bypassRbac: false,
-			extraFilter: $extraFilter,
+			extraFilter: $this->resolveFilter(run: $run, action: 'aggregate'),
 			period: (array)$this->request->getParam('period', [])
 		);
 	}//end namedOptions()
