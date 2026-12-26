@@ -226,10 +226,12 @@ final class NoteEditing {
 		$this->services->noteService->requireNoteOf(objectUuid: (string)$object->getUuid(), noteId: $noteId);
 		$wasLocked = ($this->services->noteService->getNote(noteId: $noteId)['locked'] ?? false) === true;
 
-		$note = $this->services->noteService->lockNote(
-			noteId: $noteId,
-			mayManage: $this->services->visibility->mayManageObject(object: $object)
-		);
+		$noteService = $this->services->noteService;
+		if ($this->services->visibility->mayManageObject(object: $object) === true) {
+			$note = $noteService->lockNoteAsManager(noteId: $noteId);
+		} else {
+			$note = $noteService->lockNote(noteId: $noteId);
+		}
 		if ($wasLocked === false) {
 			$this->services->noteService->auditLock(object: $object, note: $note);
 		}

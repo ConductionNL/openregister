@@ -368,7 +368,12 @@ class SettingsController extends Controller {
 
 		try {
 			$handler = $this->container->get(SearchBackendSettingsInterface::class);
-			$handler->setAccentInsensitive(enabled: $enabled);
+			if ($enabled === true) {
+				$handler->enableAccentInsensitive();
+			} else {
+				$handler->disableAccentInsensitive();
+			}
+
 			return new JSONResponse(data: $handler->getSearchBackendConfig());
 		} catch (InvalidArgumentException $e) {
 			return new JSONResponse(data: ['error' => $e->getMessage()], statusCode: 400);

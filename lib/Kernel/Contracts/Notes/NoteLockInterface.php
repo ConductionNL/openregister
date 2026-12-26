@@ -38,17 +38,31 @@ interface NoteLockInterface {
 	 *
 	 * Locking an already locked note changes nothing and answers it as it is.
 	 *
-	 * @param int  $noteId    The note to lock.
-	 * @param bool $mayManage Whether the caller manages the object the note hangs on.
+	 * The caller must be the note's author.
+	 *
+	 * @param int $noteId The note to lock.
 	 *
 	 * @throws Exception If no user is logged in or the note does not exist.
-	 * @throws NoteEditForbiddenException If the caller is neither the author nor a manager of the object.
+	 * @throws NoteEditForbiddenException If the caller is not the author of the note.
 	 *
 	 * @return array<string, mixed> The locked note.
 	 *
 	 * @spec openspec/changes/archive/2026-12-05-notes-leaf-rich-text-lock-export/specs/object-interactions/spec.md#requirement-a-note-can-be-locked-and-a-locked-note-is-immutable
 	 */
-	public function lockNote(int $noteId, bool $mayManage): array;
+	public function lockNote(int $noteId): array;
+
+	/**
+	 * Lock a note as someone who manages the object it hangs on, whoever wrote it.
+	 *
+	 * @param int $noteId The note to lock.
+	 *
+	 * @throws Exception If no user is logged in or the note does not exist.
+	 *
+	 * @return array<string, mixed> The locked note.
+	 *
+	 * @spec openspec/changes/archive/2026-12-05-notes-leaf-rich-text-lock-export/specs/object-interactions/spec.md#requirement-a-note-can-be-locked-and-a-locked-note-is-immutable
+	 */
+	public function lockNoteAsManager(int $noteId): array;
 
 	/**
 	 * Write the note-locked entry on the object's audit trail.

@@ -40,14 +40,24 @@ interface HtmlPdfConverterInterface {
 	public function isAvailable(): bool;
 
 	/**
-	 * The HTML document's text as an A4 PDF.
+	 * The HTML document's text as an A4 PDF with portrait pages.
 	 *
-	 * @param string $html      The document.
-	 * @param bool   $landscape Landscape pages instead of portrait.
+	 * @param string $html The document.
 	 *
 	 * @return string The PDF bytes.
 	 *
 	 * @spec openspec/specs/export-pdf-format/spec.md
 	 */
-	public function htmlToPdf(string $html, bool $landscape): string;
+	public function htmlToPdf(string $html): string;
+
+	/**
+	 * The HTML document's text as an A4 PDF with landscape pages.
+	 *
+	 * @param string $html The document.
+	 *
+	 * @return string The PDF bytes.
+	 *
+	 * @spec openspec/specs/export-pdf-format/spec.md
+	 */
+	public function htmlToLandscapePdf(string $html): string;
 }//end interface

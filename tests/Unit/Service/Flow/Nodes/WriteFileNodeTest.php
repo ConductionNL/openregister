@@ -85,15 +85,17 @@ class WriteFileNodeTest extends TestCase {
 		$this->rights = $this->createMock(ObjectUpdateRightsInterface::class);
 		$this->rights->method('mayUpdateObject')->willReturn(true);
 		$this->files = $this->createMock(ObjectFileWriterInterface::class);
-		$this->files->method('writeObjectFile')->willReturnCallback(
-			function (ObjectEntity $object, string $fileName, string $content, bool $share=false): File {
+		$record = function (bool $share): callable {
+			return function (ObjectEntity $object, string $fileName, string $content) use ($share): File {
 				$this->written[] = [(string)$object->getUuid(), new FileUpload(fileName: $fileName, content: $content, share: $share)];
 				$file = $this->createMock(File::class);
 				$file->method('getId')->willReturn(40 + count($this->written));
 				$file->method('getName')->willReturn($fileName);
 				return $file;
-			}
-		);
+			};
+		};
+		$this->files->method('writeObjectFile')->willReturnCallback($record(false));
+		$this->files->method('writeSharedObjectFile')->willReturnCallback($record(true));
 	}//end setUp()
 
 	private function node(): WriteFileNode {
