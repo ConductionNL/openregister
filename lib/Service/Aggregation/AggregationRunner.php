@@ -1640,20 +1640,10 @@ class AggregationRunner implements AggregationRunnerInterface, AdhocAggregationI
 	 * @return array<string, mixed>
 	 */
 	private function adhocPhpFigures(AggregationQuery $query, array $rows): array {
-		$metrics     = $query->getMetrics();
-		$groupFields = $this->resolveGroupFields(groupBy: $query->groupBy);
-		if (count($groupFields) > 0) {
-			return [
-				'groups' => $this->computeGrouped(
-					rows: $rows,
-					aggregation: new RowAggregation(
-						metric: $query->metric,
-						field: $query->field,
-						groupFields: $groupFields,
-						metrics: $metrics
-					)
-				),
-			];
+		$metrics = $query->getMetrics();
+		$groups  = $this->adhocGroupedFigures(query: $query, rows: $rows);
+		if ($groups !== null) {
+			return ['groups' => $groups];
 		}
 
 		if (count($metrics) > 1) {
@@ -1662,6 +1652,32 @@ class AggregationRunner implements AggregationRunnerInterface, AdhocAggregationI
 
 		return ['value' => $this->computeMetric(rows: $rows, aggregation: new RowAggregation(metric: $query->metric, field: $query->field))];
 	}//end adhocPhpFigures()
+
+	/**
+	 * The groups of a grouped ad-hoc query, or null when it groups by
+	 * nothing.
+	 *
+	 * @param AggregationQuery                 $query The caller's query.
+	 * @param array<int, array<string, mixed>> $rows  The filtered rows.
+	 *
+	 * @return array<int, array<string, mixed>>|null
+	 */
+	private function adhocGroupedFigures(AggregationQuery $query, array $rows): ?array {
+		$groupFields = $this->resolveGroupFields(groupBy: $query->groupBy);
+		if (count($groupFields) === 0) {
+			return null;
+		}
+
+		return $this->computeGrouped(
+			rows: $rows,
+			aggregation: new RowAggregation(
+				metric: $query->metric,
+				field: $query->field,
+				groupFields: $groupFields,
+				metrics: $query->getMetrics()
+			)
+		);
+	}//end adhocGroupedFigures()
 
 	/**
 	 * Add a `cumulative` (running-total) key to each already-ordered
@@ -3650,27 +3666,55 @@ class AggregationRunner implements AggregationRunnerInterface, AdhocAggregationI
 	 */
 	private function addNativeFilterPredicates(NativeAggregationQuery $query, array $filter): void {
 		foreach ($filter as $name => $value) {
-			$column    = $query->quoted(column: $this->sanitizeColumnName(name: (string) $name));
-			$wantsNull = NullFilter::nullCheck(criterion: $value);
-			if ($wantsNull !== null) {
-				$query->where(predicate: $column.$this->nullPredicate(wantsNull: $wantsNull));
-				continue;
-			}
-
-			if (is_array($value) === false) {
-				$query->where(predicate: $column.' = ?', bindings: [$this->bindValue(value: $value, query: $query)]);
-				continue;
-			}
-
-			$target = new NativeFilterColumn(query: $query, column: $column);
-			if (array_is_list($value) === true) {
-				$this->addInPredicate(target: $target, list: $value);
-				continue;
-			}
-
-			$this->addOperatorPredicates(target: $target, operators: $value);
+			$column = $query->quoted(column: $this->sanitizeColumnName(name: (string) $name));
+			$this->addNativeFilterPredicate(target: new NativeFilterColumn(query: $query, column: $column), value: $value);
 		}
 	}//end addNativeFilterPredicates()
+
+	/**
+	 * Add the predicate of one filter entry: a null check, a scalar
+	 * equality, an implicit `in` for a list, or the operators of a map.
+	 *
+	 * @param NativeFilterColumn $target The query being built and the quoted column.
+	 * @param mixed              $value  The entry's criterion.
+	 *
+	 * @return void
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) NullFilter is a stateless helper over its arguments; there is nothing to inject.
+	 */
+	private function addNativeFilterPredicate(NativeFilterColumn $target, mixed $value): void {
+		$query     = $target->query;
+		$wantsNull = NullFilter::nullCheck(criterion: $value);
+		if ($wantsNull !== null) {
+			$query->where(predicate: $target->column.$this->nullPredicate(wantsNull: $wantsNull));
+			return;
+		}
+
+		if (is_array($value) === false) {
+			$query->where(predicate: $target->column.' = ?', bindings: [$this->bindValue(value: $value, query: $query)]);
+			return;
+		}
+
+		$this->addArrayFilterPredicate(target: $target, value: $value);
+	}//end addNativeFilterPredicate()
+
+	/**
+	 * Add the predicate of an array filter entry: an implicit `in` for a
+	 * plain list, otherwise one predicate per operator of the map.
+	 *
+	 * @param NativeFilterColumn  $target The query being built and the quoted column.
+	 * @param array<mixed, mixed> $value  The entry's criterion.
+	 *
+	 * @return void
+	 */
+	private function addArrayFilterPredicate(NativeFilterColumn $target, array $value): void {
+		if (array_is_list($value) === true) {
+			$this->addInPredicate(target: $target, list: $value);
+			return;
+		}
+
+		$this->addOperatorPredicates(target: $target, operators: $value);
+	}//end addArrayFilterPredicate()
 
 	/**
 	 * Add an `IN` predicate over a list; an empty list matches nothing.
@@ -3973,27 +4017,36 @@ class AggregationRunner implements AggregationRunnerInterface, AdhocAggregationI
 	 */
 	private function prepareNativeBucketStatement(NativeAggregationStatement $statement, array $dateBucket): \OCP\DB\IPreparedStatement {
 		$query     = $statement->query;
-		$aggSql    = $statement->aggSql;
 		$bucketCol = $query->quoted(column: $this->sanitizeColumnName(name: (string) $dateBucket['field']));
+		$target    = new NativeFilterColumn(query: $query, column: $bucketCol);
 
-		$cumulativeSelect = '';
-		if ($statement->windowedTotal() === true) {
-			$cumulativeSelect = ", SUM({$aggSql}) OVER (ORDER BY bucket) AS cumulative_agg";
-		}
-
-		$bucketExpr   = $this->nativeBucketExpression(
-			column: new NativeFilterColumn(query: $query, column: $bucketCol),
-			gap: (string) $dateBucket['gap']
-		);
-		$boundedWhere = $query->whereSql().' AND '.$bucketCol.' >= ? AND '.$bucketCol.' < ?';
+		$cumulativeSelect = $this->cumulativeSelectSql(statement: $statement);
+		$bucketExpr       = $this->nativeBucketExpression(column: $target, gap: (string) $dateBucket['gap']);
+		$boundedWhere     = $query->whereSql().' AND '.$bucketCol.' >= ? AND '.$bucketCol.' < ?';
 		return $this->db->prepare(
-			"SELECT {$bucketExpr} AS bucket, {$aggSql} AS agg{$cumulativeSelect}
+			"SELECT {$bucketExpr} AS bucket, {$statement->aggSql} AS agg{$cumulativeSelect}
                          FROM {$query->table()}
                          WHERE {$boundedWhere}
                          GROUP BY bucket
                          ORDER BY bucket"
 		);
 	}//end prepareNativeBucketStatement()
+
+	/**
+	 * The running-total column of a bucketed statement, or '' when the
+	 * statement does not ask for a windowed total.
+	 *
+	 * @param NativeAggregationStatement $statement The native statement parts.
+	 *
+	 * @return string
+	 */
+	private function cumulativeSelectSql(NativeAggregationStatement $statement): string {
+		if ($statement->windowedTotal() === false) {
+			return '';
+		}
+
+		return ", SUM({$statement->aggSql}) OVER (ORDER BY bucket) AS cumulative_agg";
+	}//end cumulativeSelectSql()
 
 	/**
 	 * The bindings of a time-bucketed series in placeholder order.
@@ -4564,7 +4617,19 @@ class AggregationRunner implements AggregationRunnerInterface, AdhocAggregationI
 			);
 		}
 
-		$format = match ($gap) {
+		return 'DATE_FORMAT(' . $column . ', \'' . $this->mysqlBucketFormat(gap: $gap) . '\')';
+	}//end mysqlBucketExpression()
+
+	/**
+	 * The MySQL DATE_FORMAT pattern that truncates a timestamp to the start
+	 * of its bucket, for the gaps a format alone can express.
+	 *
+	 * @param string $gap Validated gap unit.
+	 *
+	 * @return string
+	 */
+	private function mysqlBucketFormat(string $gap): string {
+		return match ($gap) {
 			'minute' => '%Y-%m-%dT%H:%i:00Z',
 			'hour' => '%Y-%m-%dT%H:00:00Z',
 			'day' => '%Y-%m-%dT00:00:00Z',
@@ -4572,9 +4637,7 @@ class AggregationRunner implements AggregationRunnerInterface, AdhocAggregationI
 			'year' => '%Y-01-01T00:00:00Z',
 			default => '%Y-%m-%dT00:00:00Z',
 		};
-
-		return 'DATE_FORMAT(' . $column . ', \'' . $format . '\')';
-	}//end mysqlBucketExpression()
+	}//end mysqlBucketFormat()
 
 	/**
 	 * Emit a SQLite `strftime`-based bucket expression for the given gap.
@@ -5270,20 +5333,33 @@ class AggregationRunner implements AggregationRunnerInterface, AdhocAggregationI
 				throw new RuntimeException('Aggregation join.on names an empty field.');
 			}
 
-			if (in_array($parentField, $groupFields, true) === false) {
-				throw new RuntimeException(
-					sprintf(
-						'Aggregation join.on parent field "%s" is not one of the groupBy fields.',
-						$parentField
-					)
-				);
-			}
-
+			$this->assertJoinParentGrouped(parentField: $parentField, groupFields: $groupFields);
 			$map[$parentField] = $joinedField;
 		}
 
 		return $map;
 	}//end resolveJoinKeyMap()
+
+	/**
+	 * Refuse a join.on parent field that the aggregation does not group by.
+	 *
+	 * @param string             $parentField The parent-side join field.
+	 * @param array<int, string> $groupFields The parent aggregation's groupBy fields.
+	 *
+	 * @return void
+	 *
+	 * @throws RuntimeException When the parent field is not grouped.
+	 */
+	private function assertJoinParentGrouped(string $parentField, array $groupFields): void {
+		if (in_array($parentField, $groupFields, true) === false) {
+			throw new RuntimeException(
+				sprintf(
+					'Aggregation join.on parent field "%s" is not one of the groupBy fields.',
+					$parentField
+				)
+			);
+		}
+	}//end assertJoinParentGrouped()
 
 	/**
 	 * Strip a leading `Schema.` qualifier from a join field reference.
