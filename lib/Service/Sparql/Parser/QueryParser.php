@@ -112,24 +112,44 @@ final class QueryParser {
 	 * @return void
 	 */
 	private function prologue(): void {
-		while (true) {
-			if ($this->tokens->accept(value: 'BASE') === true) {
-				$this->iriToken();
-				continue;
-			}
-
-			if ($this->tokens->accept(value: 'PREFIX') === false) {
-				return;
-			}
-
-			$prefix = $this->tokens->next();
-			if ($prefix->type !== TokenType::PNAME || str_ends_with($prefix->value, ':') === false) {
-				throw $this->tokens->error(expected: 'prefix name');
-			}
-
-			$this->prefixes[$prefix->value] = $this->iriToken();
-		}
+		do {
+			$more = $this->prologueDeclaration();
+		} while ($more === true);
 	}//end prologue()
+
+	/**
+	 * One BASE or PREFIX declaration.
+	 *
+	 * @return bool Whether there was one.
+	 */
+	private function prologueDeclaration(): bool {
+		if ($this->tokens->accept(value: 'BASE') === true) {
+			$this->iriToken();
+			return true;
+		}
+
+		if ($this->tokens->accept(value: 'PREFIX') === false) {
+			return false;
+		}
+
+		$prefix = $this->prefixName();
+		$this->prefixes[$prefix] = $this->iriToken();
+		return true;
+	}//end prologueDeclaration()
+
+	/**
+	 * The prefix name of a PREFIX declaration.
+	 *
+	 * @return string
+	 */
+	private function prefixName(): string {
+		$prefix = $this->tokens->next();
+		if ($prefix->type !== TokenType::PNAME || str_ends_with($prefix->value, ':') === false) {
+			throw $this->tokens->error(expected: 'prefix name');
+		}
+
+		return $prefix->value;
+	}//end prefixName()
 
 	/**
 	 * One of the four query forms with its WHERE clause and solution modifiers.
@@ -307,9 +327,25 @@ final class QueryParser {
 	 * @return array<string,mixed>
 	 */
 	private function solutionModifiers(array $pattern, ?array $projection): array {
+		$pattern = self::selectExpressions(pattern: $this->groupAndHaving(pattern: $pattern), projection: ($projection ?? []));
+		$order   = $this->orderClause();
+		if ($order !== []) {
+			$pattern = ['op' => 'orderby', 'conditions' => $order, 'pattern' => $pattern];
+		}
+
+		return ['op' => 'project', 'vars' => self::projectedVariables(projection: $projection), 'pattern' => $pattern];
+	}//end solutionModifiers()
+
+	/**
+	 * GROUP BY and HAVING around the pattern; an aggregate without GROUP BY groups everything.
+	 *
+	 * @param array<string,mixed> $pattern The WHERE algebra.
+	 *
+	 * @return array<string,mixed>
+	 */
+	private function groupAndHaving(array $pattern): array {
 		$group  = $this->groupClause();
 		$having = $this->havingClause();
-		$order  = $this->orderClause();
 		if ($group !== null || $this->aggregated === true) {
 			$pattern = ['op' => 'group', 'by' => ($group ?? []), 'pattern' => $pattern];
 		}
@@ -318,23 +354,41 @@ final class QueryParser {
 			$pattern = ['op' => 'filter', 'expr' => self::conjunction(expressions: $having), 'pattern' => $pattern];
 		}
 
-		foreach (($projection ?? []) as $item) {
+		return $pattern;
+	}//end groupAndHaving()
+
+	/**
+	 * An extend per `(expression AS ?var)` of the projection, in order.
+	 *
+	 * @param array<string,mixed>       $pattern    The pattern so far.
+	 * @param list<array<string,mixed>> $projection The projection.
+	 *
+	 * @return array<string,mixed>
+	 */
+	private static function selectExpressions(array $pattern, array $projection): array {
+		foreach ($projection as $item) {
 			if ($item['expr'] !== null) {
 				$pattern = ['op' => 'extend', 'var' => $item['var'], 'expr' => $item['expr'], 'pattern' => $pattern];
 			}
 		}
 
-		if ($order !== []) {
-			$pattern = ['op' => 'orderby', 'conditions' => $order, 'pattern' => $pattern];
+		return $pattern;
+	}//end selectExpressions()
+
+	/**
+	 * The projected variable names, or null for `*`.
+	 *
+	 * @param list<array<string,mixed>>|null $projection The projection.
+	 *
+	 * @return list<string>|null
+	 */
+	private static function projectedVariables(?array $projection): ?array {
+		if ($projection === null) {
+			return null;
 		}
 
-		$variables = null;
-		if ($projection !== null) {
-			$variables = array_column($projection, 'var');
-		}
-
-		return ['op' => 'project', 'vars' => $variables, 'pattern' => $pattern];
-	}//end solutionModifiers()
+		return array_column($projection, 'var');
+	}//end projectedVariables()
 
 	/**
 	 * Modifiers for ASK, CONSTRUCT and DESCRIBE: group, having and order, then the slice.
@@ -446,20 +500,29 @@ final class QueryParser {
 		$slice = ['limit' => null, 'offset' => null];
 		while ($this->tokens->is(value: 'LIMIT') === true || $this->tokens->is(value: 'OFFSET') === true) {
 			$key = strtolower($this->tokens->next()->value);
-			$number = $this->tokens->next();
-			if ($number->type !== TokenType::INTEGER) {
-				throw $this->tokens->error(expected: 'integer');
-			}
-
-			$slice[$key] = (int) $number->value;
+			$slice[$key] = $this->integer();
 		}
 
-		if ($slice['limit'] === null && $slice['offset'] === null) {
+		if ($slice === ['limit' => null, 'offset' => null]) {
 			return $pattern;
 		}
 
 		return ['op' => 'slice', 'limit' => $slice['limit'], 'offset' => $slice['offset'], 'pattern' => $pattern];
 	}//end slice()
+
+	/**
+	 * An integer token's value.
+	 *
+	 * @return int
+	 */
+	private function integer(): int {
+		$number = $this->tokens->next();
+		if ($number->type !== TokenType::INTEGER) {
+			throw $this->tokens->error(expected: 'integer');
+		}
+
+		return (int) $number->value;
+	}//end integer()
 
 	/**
 	 * A group graph pattern `{ ... }` in algebra (SPARQL 1.1 section 18.2.2.6), or a subquery.
@@ -524,22 +587,49 @@ final class QueryParser {
 	 * @return array<string,mixed>
 	 */
 	private function patternElement(array $algebra): array {
-		$keyword = $this->tokens->peek()->value;
 		if ($this->tokens->is(value: '{') === true) {
 			return self::join(left: $algebra, right: $this->union());
 		}
 
-		$this->tokens->next();
+		$keyword = $this->tokens->next()->value;
+		if (in_array($keyword, ['VALUES', 'GRAPH', 'SERVICE'], true) === true) {
+			return self::join(left: $algebra, right: $this->joinedElement(keyword: $keyword));
+		}
+
+		return $this->wrappingElement(keyword: $keyword, algebra: $algebra);
+	}//end patternElement()
+
+	/**
+	 * VALUES, GRAPH or SERVICE: a pattern of its own, joined onto the group.
+	 *
+	 * @param string $keyword The element's keyword, already taken.
+	 *
+	 * @return array<string,mixed>
+	 */
+	private function joinedElement(string $keyword): array {
+		return match ($keyword) {
+			'VALUES' => $this->dataBlock(),
+			'GRAPH' => ['op' => 'graph', 'name' => $this->varOrIri(), 'pattern' => $this->groupGraphPattern()],
+			default => $this->service(),
+		};
+	}//end joinedElement()
+
+	/**
+	 * OPTIONAL, MINUS or BIND: an operator over the group so far.
+	 *
+	 * @param string              $keyword The element's keyword, already taken.
+	 * @param array<string,mixed> $algebra The group's algebra so far.
+	 *
+	 * @return array<string,mixed>
+	 */
+	private function wrappingElement(string $keyword, array $algebra): array {
 		return match ($keyword) {
 			'OPTIONAL' => self::leftJoin(left: $algebra, right: $this->groupGraphPattern()),
 			'MINUS' => ['op' => 'minus', 'args' => [$algebra, $this->groupGraphPattern()]],
 			'BIND' => $this->bind(algebra: $algebra),
-			'VALUES' => self::join(left: $algebra, right: $this->dataBlock()),
-			'GRAPH' => self::join(left: $algebra, right: ['op' => 'graph', 'name' => $this->varOrIri(), 'pattern' => $this->groupGraphPattern()]),
-			'SERVICE' => self::join(left: $algebra, right: $this->service()),
 			default => throw $this->tokens->error(expected: 'graph pattern'),
 		};
-	}//end patternElement()
+	}//end wrappingElement()
 
 	/**
 	 * `{ A } UNION { B } ...`, left-associative.
@@ -847,25 +937,43 @@ final class QueryParser {
 	 * @return array<string,mixed>
 	 */
 	private function relational(): array {
-		$left = $this->additive();
+		$left     = $this->additive();
+		$operator = $this->relationalOperator();
+		if ($operator === null) {
+			return $left;
+		}
+
+		if ($operator === 'in' || $operator === 'notin') {
+			return ['op' => $operator, 'args' => [$left, ...$this->argumentList()]];
+		}
+
+		return ['op' => $operator, 'args' => [$left, $this->additive()]];
+	}//end relational()
+
+	/**
+	 * Take a comparison operator, IN or NOT IN.
+	 *
+	 * @return string|null The operator (`in` and `notin` for the two lists), or null.
+	 */
+	private function relationalOperator(): ?string {
 		foreach (self::RELATIONAL as $operator) {
 			if ($this->tokens->accept(value: $operator) === true) {
-				return ['op' => $operator, 'args' => [$left, $this->additive()]];
+				return $operator;
 			}
 		}
 
 		if ($this->tokens->accept(value: 'IN') === true) {
-			return ['op' => 'in', 'args' => [$left, ...$this->argumentList()]];
+			return 'in';
 		}
 
 		if ($this->tokens->is(value: 'NOT') === true && $this->tokens->peek(ahead: 1)->value === 'IN') {
 			$this->tokens->next();
 			$this->tokens->next();
-			return ['op' => 'notin', 'args' => [$left, ...$this->argumentList()]];
+			return 'notin';
 		}
 
-		return $left;
-	}//end relational()
+		return null;
+	}//end relationalOperator()
 
 	/**
 	 * `+` and `-` over multiplicative expressions.
@@ -918,12 +1026,11 @@ final class QueryParser {
 	 * @return array<string,mixed>
 	 */
 	private function primary(): array {
-		$token = $this->tokens->peek();
 		if ($this->tokens->is(value: '(') === true) {
 			return $this->bracketted();
 		}
 
-		if ($token->type === TokenType::KEYWORD && in_array($token->value, ['TRUE', 'FALSE'], true) === false) {
+		if ($this->startsCall() === true) {
 			return $this->call();
 		}
 
@@ -936,19 +1043,26 @@ final class QueryParser {
 	}//end primary()
 
 	/**
+	 * Whether the current token is a keyword that starts a call (any keyword but true and false).
+	 *
+	 * @return bool
+	 */
+	private function startsCall(): bool {
+		$token = $this->tokens->peek();
+
+		return ($token->type === TokenType::KEYWORD && in_array($token->value, ['TRUE', 'FALSE'], true) === false);
+	}//end startsCall()
+
+	/**
 	 * A built-in call, an aggregate, or EXISTS / NOT EXISTS.
 	 *
 	 * @return array<string,mixed>
 	 */
 	private function call(): array {
-		$name = $this->tokens->next()->value;
-		if ($name === 'EXISTS' || ($name === 'NOT' && $this->tokens->accept(value: 'EXISTS') === true)) {
-			$operator = 'exists';
-			if ($name === 'NOT') {
-				$operator = 'notexists';
-			}
-
-			return ['op' => $operator, 'pattern' => $this->groupGraphPattern()];
+		$name   = $this->tokens->next()->value;
+		$exists = $this->existsOperator(name: $name);
+		if ($exists !== null) {
+			return ['op' => $exists, 'pattern' => $this->groupGraphPattern()];
 		}
 
 		if (in_array($name, self::AGGREGATES, true) === true) {
@@ -961,6 +1075,25 @@ final class QueryParser {
 
 		return ['op' => 'call', 'name' => $name, 'args' => $this->argumentList()];
 	}//end call()
+
+	/**
+	 * `exists` for EXISTS, `notexists` for NOT EXISTS (taking EXISTS), else null.
+	 *
+	 * @param string $name The keyword just taken.
+	 *
+	 * @return string|null
+	 */
+	private function existsOperator(string $name): ?string {
+		if ($name === 'EXISTS') {
+			return 'exists';
+		}
+
+		if ($name === 'NOT' && $this->tokens->accept(value: 'EXISTS') === true) {
+			return 'notexists';
+		}
+
+		return null;
+	}//end existsOperator()
 
 	/**
 	 * An aggregate: `COUNT(DISTINCT? * | expr)`, `GROUP_CONCAT(expr ; SEPARATOR = "x")` and the others.
@@ -1016,11 +1149,13 @@ final class QueryParser {
 	 * @return array<string,mixed>
 	 */
 	private function term(): array {
-		$token = $this->tokens->peek();
-		return match ($token->type) {
-			TokenType::VARIABLE => ['type' => 'var', 'value' => $this->tokens->next()->value],
+		$type = $this->tokens->peek()->type;
+		if ($type === TokenType::VARIABLE || $type === TokenType::BNODE) {
+			return ['type' => ['variable' => 'var', 'bnode' => 'bnode'][$type->value], 'value' => $this->tokens->next()->value];
+		}
+
+		return match ($type) {
 			TokenType::IRI, TokenType::PNAME => $this->iri(),
-			TokenType::BNODE => ['type' => 'bnode', 'value' => $this->tokens->next()->value],
 			TokenType::STRING => $this->literal(),
 			TokenType::INTEGER, TokenType::DECIMAL, TokenType::DOUBLE => $this->numeric(sign: ''),
 			default => $this->otherTerm(),
