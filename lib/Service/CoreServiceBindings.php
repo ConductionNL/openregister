@@ -770,6 +770,7 @@ final class CoreServiceBindings {
 		\OCA\OpenRegister\Kernel\Contracts\Core\TenancyInterface::class => OrganisationService::class,
 		\OCA\OpenRegister\Kernel\Contracts\Core\TenancyActiveOrganisationInterface::class => OrganisationService::class,
 		\OCA\OpenRegister\Kernel\Contracts\Core\TenancyMembershipInterface::class => OrganisationService::class,
+		\OCA\OpenRegister\Kernel\Contracts\Core\TenancyUserOrganisationsInterface::class => OrganisationService::class,
 		\OCA\OpenRegister\Kernel\Contracts\Core\TenancyLookupInterface::class => OrganisationService::class,
 		\OCA\OpenRegister\Kernel\Contracts\Core\SchemaLookupInterface::class => RegisterScopedSchemaResolver::class,
 		\OCA\OpenRegister\Kernel\Contracts\Core\SchemaEvolutionInterface::class => \OCA\OpenRegister\Service\Schema\SchemaEvolution::class,
