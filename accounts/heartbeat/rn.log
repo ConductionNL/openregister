@@ -144,3 +144,5 @@ pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=prese
 2026-12-26T20:33:27Z rn-5 end ConductionNL/hermiq#2604 five scenario slices (#2684-#2688); reviewed pipelinq#5782, #5755, shillinq#4342, pipelinq#5692 (approved)
 - 2026-12-26T20:33:27Z rn-5 run-end 32m reason:other: review queue empty, ladder reached coverage slices, hermiq slices done stories:ConductionNL/hermiq#2604
 2026-12-26T20:37:19Z rn-1 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
+2026-12-26T21:08:12Z rn-8 end ConductionNL/portaliq#5225 PR 5452 (participant chips); dropped a duplicate of #5443; hydra#947 header flags traced to thematiq main, measure run 52007476795 started
+- 2026-12-26T21:08:12Z rn-8 run-end 47m reason:other: time used, claims kept on portaliq#5225 and hydra#947 with progress comments stories:ConductionNL/portaliq#5225,ConductionNL/hydra#947
