@@ -33,7 +33,6 @@ use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaCatalogInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\ObjectAccessInterface;
-use OCA\OpenRegister\Kernel\Contracts\Integrations\EmailLinkParentInterface;
 use OCA\OpenRegister\Service\Decision\ReviewPolicyFileOwners;
 use OCA\OpenRegister\Service\Object\PermissionAsk;
 use OCP\Files\File;
@@ -75,11 +74,11 @@ class RelationSubjectWriteAccess {
 	private readonly SchemaCatalogInterface $catalog;
 
 	/**
-	 * Email link parent reader (for email-bound authz indirection).
+	 * Finds an email's parent object (for email-bound authz indirection).
 	 *
-	 * @var EmailLinkParentInterface
+	 * @var EmailParentObjectResolver
 	 */
-	private readonly EmailLinkParentInterface $emailLinkParents;
+	private readonly EmailParentObjectResolver $emailParents;
 
 	/**
 	 * Structured log sink.
@@ -105,22 +104,10 @@ class RelationSubjectWriteAccess {
 		$this->permissionHandler = $services->domain->permissionHandler;
 		$this->catalog           = $services->mappers->catalog;
 		$this->magicMapper       = $this->catalog->tables();
-		$this->emailLinkParents  = $services->links->emailLinkParents;
+		$this->emailParents      = new EmailParentObjectResolver(services: $services);
 		$this->logger            = $services->platform->session->logger;
 		$this->fileOwners        = $services->domain->fileOwners;
 	}//end __construct()
-
-	/**
-	 * Log an expected denial (info), with this file and line first.
-	 *
-	 * @param string               $message The log message.
-	 * @param array<string, mixed> $context The denial's context.
-	 *
-	 * @return void
-	 */
-	private function noteDenial(string $message, array $context): void {
-		$this->logger->info(message: $message, context: array_merge(['file' => __FILE__, 'line' => __LINE__], $context));
-	}//end noteDenial()
 
 	/**
 	 * Log a denial caused by a failed lookup (warning), with this file and line first.
@@ -259,7 +246,7 @@ class RelationSubjectWriteAccess {
 			return false;
 		}
 
-		return $this->mayUpdate(object: $object, schemaId: $relation->getSchemaId(), userId: $userId, subjectId: $relation->getObjectId());
+		return $this->mayUpdate(object: $object, check: new UpdateRightsCheck(userId: $userId, schemaId: $relation->getSchemaId(), subjectId: $relation->getObjectId()));
 	}//end canUpdateObject()
 
 	/**
@@ -282,7 +269,7 @@ class RelationSubjectWriteAccess {
 			return false;
 		}
 
-		return $this->mayUpdate(object: $object, schemaId: null, userId: $userId, subjectId: $fileId);
+		return $this->mayUpdate(object: $object, check: new UpdateRightsCheck(userId: $userId, schemaId: null, subjectId: $fileId));
 	}//end canUpdateFileObject()
 
 	/**
@@ -307,25 +294,23 @@ class RelationSubjectWriteAccess {
 	/**
 	 * Whether the user holds `update` on the object, under its schema's rules.
 	 *
-	 * @param ObjectEntity $object   The object.
-	 * @param string|null  $schemaId The schema the relation names, or null for the object's own.
-	 * @param string       $userId    Acting user UID.
-	 * @param int|null     $subjectId The relation's object or file id, for the denial log.
+	 * @param ObjectEntity      $object The object.
+	 * @param UpdateRightsCheck $check  Who asks, the schema id when the relation names one, and the subject for the log.
 	 *
 	 * @return bool
 	 */
-	private function mayUpdate(ObjectEntity $object, ?string $schemaId, string $userId, ?int $subjectId): bool {
-		$resolvedSchemaId = ($schemaId ?? (string)$object->getSchema());
+	private function mayUpdate(ObjectEntity $object, UpdateRightsCheck $check): bool {
+		$resolvedSchemaId = ($check->schemaId ?? (string)$object->getSchema());
 		$resolvedSchema   = $this->loadSchemaOrDeny(
 			schemaId: $resolvedSchemaId,
-			warning: self::schemaDenial(schemaId: $resolvedSchemaId, subjectId: $subjectId)
+			warning: self::schemaDenial(schemaId: $resolvedSchemaId, subjectId: $check->subjectId)
 		);
 		if ($resolvedSchema === null) {
 			return false;
 		}
 
 		return $this->permissionHandler->hasPermission(
-			ask: $this->updateAsk(schema: $resolvedSchema, object: $object)->askedBy(userId: $userId, objectOwner: $object->getOwner())
+			ask: $this->updateAsk(schema: $resolvedSchema, object: $object)->askedBy(userId: $check->userId, objectOwner: $object->getOwner())
 		);
 	}//end mayUpdate()
 
@@ -462,12 +447,7 @@ class RelationSubjectWriteAccess {
 	 * @return bool
 	 */
 	private function canUpdateEmailParentObject(int $emailId, string $userId): bool {
-		$parent = $this->loadEmailParentWithObject(emailId: $emailId, userId: $userId);
-		if ($parent === null) {
-			return false;
-		}
-
-		$object = $this->resolveEmailParent(emailId: $emailId, parent: $parent);
+		$object = $this->emailParents->resolve(emailId: $emailId, userId: $userId);
 		if ($object === null) {
 			return false;
 		}
@@ -477,30 +457,6 @@ class RelationSubjectWriteAccess {
 			ask: $this->updateAsk(schema: $schema, object: $object)->askedBy(userId: $userId, objectOwner: $object->getOwner())
 		);
 	}//end canUpdateEmailParentObject()
-
-	/**
-	 * The email's EmailLink parent, or null (logged) when it cannot be
-	 * loaded or names no parent object.
-	 *
-	 * @param int    $emailId EmailLink row id.
-	 * @param string $userId  Acting user UID.
-	 *
-	 * @return array<string, mixed>|null The parent: objectUuid, registerId.
-	 */
-	private function loadEmailParentWithObject(int $emailId, string $userId): ?array {
-		$parent = $this->loadEmailParent(emailId: $emailId);
-		// The column is `?string`. Guard via empty() so we catch both null
-		// and empty-string parents.
-		if ($parent !== null && empty($parent['objectUuid']) === true) {
-			$this->noteDenial(
-				message: '[EntityRelationsController] Email-bound PATCH denied — EmailLink has no parent object',
-				context: ['email_id' => $emailId, 'actor' => $userId]
-			);
-			return null;
-		}
-
-		return $parent;
-	}//end loadEmailParentWithObject()
 
 	/**
 	 * The schema of an email's parent object, or null (logged) when it cannot be loaded.
@@ -520,60 +476,4 @@ class RelationSubjectWriteAccess {
 		);
 	}//end emailParentSchema()
 
-	/**
-	 * Load the parent of the email link a relation hangs off.
-	 *
-	 * @param int $emailId EmailLink row id.
-	 *
-	 * @return array{objectUuid: string|null, registerId: int|null}|null The parent, or null (logged) when the link does not load.
-	 */
-	private function loadEmailParent(int $emailId): ?array {
-		try {
-			return $this->emailLinkParents->parentOf(emailLinkId: $emailId);
-		} catch (\Throwable $e) {
-			$this->warnDenial(
-				message: '[EntityRelationsController] Email-bound auth check could not load EmailLink, denying',
-				context: ['email_id' => $emailId, 'error' => $e->getMessage()]
-			);
-			return null;
-		}
-	}//end loadEmailParent()
-
-	/**
-	 * Resolve the email's parent object, in its register when the link names one.
-	 *
-	 * @param int   $emailId EmailLink row id.
-	 * @param array{objectUuid: string|null, registerId: int|null} $parent The link's parent, with a non-empty object uuid.
-	 *
-	 * @return ObjectEntity|null The parent, or null (logged) when it does not resolve.
-	 */
-	private function resolveEmailParent(int $emailId, array $parent): ?ObjectEntity {
-		$parentObjectUuid = (string)$parent['objectUuid'];
-		try {
-			return $this->magicMapper->find(identifier: $parentObjectUuid, register: $this->emailParentRegister(parent: $parent));
-		} catch (\Throwable $e) {
-			$this->warnDenial(
-				message: '[EntityRelationsController] Email-bound auth check could not resolve parent object, denying',
-				context: ['email_id' => $emailId, 'object_uuid' => $parentObjectUuid, 'error' => $e->getMessage()]
-			);
-			return null;
-		}
-	}//end resolveEmailParent()
-
-	/**
-	 * The register an email link names, or null when it names none.
-	 *
-	 * @param array<string, mixed> $parent The link's parent: objectUuid, registerId.
-	 *
-	 * @return Register|null The register.
-	 */
-	private function emailParentRegister(array $parent): ?Register {
-		// Defensively coerce via empty(): the register id may be null
-		// or 0 when the link names no register.
-		if (empty($parent['registerId']) === true) {
-			return null;
-		}
-
-		return $this->catalog->registers()->find((string)$parent['registerId']);
-	}//end emailParentRegister()
 }//end class
