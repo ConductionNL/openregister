@@ -305,3 +305,5 @@ pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present s
 2026-12-26T11:21:49Z ag-1 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
 - 2026-12-26T11:26:09Z ag-5 run-end 36m reason:other: queue empty, the remaining ready stories were already built and waiting for review, next stories too big for the time left stories:ConductionNL/buildiq#2632,ConductionNL/keepiq#2512
 - 2026-12-26T11:28:06Z ag-2 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
+2026-12-26T11:29:46Z ag-7 end ConductionNL/portaliq#5098 split into #5324-#5329; portaliq#5328 QUESTION (figures vs tiles); filinq#732 refined into filinq#3181 (security)
+- 2026-12-26T11:29:46Z ag-7 run-end 27m reason:context-full stories:ConductionNL/nextcloud-vue#3668,ConductionNL/portaliq#5098,ConductionNL/portaliq#5328,ConductionNL/filinq#3181
