@@ -9,6 +9,11 @@
 		"node": ">=22.6"
 	},
 	"scripts": {
-		"test": "node --experimental-strip-types --no-warnings --test test/client.test.ts"
+		"test": "node --experimental-strip-types --no-warnings --test test/client.test.ts",
+		"typecheck": "tsc -p tsconfig.json"
+	},
+	"devDependencies": {
+		"@types/node": "^22.10.0",
+		"typescript": "^5.7.0"
 	}
 }
