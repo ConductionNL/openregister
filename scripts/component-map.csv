@@ -6710,3 +6710,5 @@ Listener/Support/PushSlugResolver.php,,Listener,,,,,Platform
 Db/SchemaMapper/DepartmentMatrixSaveCheck.php,,Db,,,,,Core
 Service/SchemaImport/Rdf/,,Service,,,,,Core
 Kernel/Contracts/Core/ObjectOwnerAssignInterface.php,,Kernel,,,,,Kernel
+AppHost/Observability/MetricSourceShape.php,,AppHost,Platform,Platform/AppHost/Observability/MetricSourceShape.php,0,,Integrations
+Controller/Support/CredentialManagementGuard.php,,Controller,,,,,Integrations
