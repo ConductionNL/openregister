@@ -194,3 +194,7 @@ pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present s
 2026-12-26T23:10:47Z ag-8 start
 pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
 2026-12-26T23:24:00Z ag-1 start pat-check ag as=algorithm-conduction verdict=NO-GRAPHQL write=WRITE
+2026-12-26T23:38:17Z ag-3 start
+pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
+2026-12-26T23:52:08Z ag-3 end ConductionNL/decidiq#3238 PRs #3318 and #3319 (register tests for REQ-SDM-019 to 026)
+- 2026-12-26T23:52:08Z ag-3 run-end 12m reason:other: tool refusals/slow queue calls; review queue claims all lost, two coverage slices pushed stories:ConductionNL/decidiq#3238
