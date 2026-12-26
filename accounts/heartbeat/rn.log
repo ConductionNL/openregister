@@ -170,3 +170,5 @@ pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=prese
 - 2026-12-26T12:14:32Z rn-6 run-end 15m reason:context-full stories:none
 2026-12-26T12:22:16Z rn-8 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
 2026-12-26T12:33:48Z rn-1 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
+2026-12-26T12:36:20Z rn-1 end ConductionNL/portaliq#5294 PR 5345 opened ready (replaces draft 5306)
+- 2026-12-26T12:36:20Z rn-1 run-end 20m reason:other: stack not running in this sandbox, remaining time short for new story stories:ConductionNL/portaliq#5294
