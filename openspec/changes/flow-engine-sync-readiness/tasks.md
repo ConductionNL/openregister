@@ -12,7 +12,8 @@
 - [x] 1.7a One dry-run flag on every node call context, `FlowRunMode::isDryRun()` (REQ-FESR-004)
 - [x] 1.8 A create over a soft-deleted row writes only the new object (REQ-FESR-030)
 - [x] 1.9 PHPUnit: ObjectWriteKeepTest, ObjectWriteCompareTest, ObjectWriteNodeSyncTest (with an engine-level read then write dry run), PreviewStepDispatcherSyncTest, FlowWriteOutcomesTest, MagicTombstoneReuseTest
-- [ ] 1.10 Live check on a scratch stack: a dry run of a synthetic read then upsert flow, then the real run twice (second run all unchanged), then delete one object and run again (re-created, no leftover fields)
+- [x] 1.10 Live check on a scratch stack: a dry run of a synthetic read then upsert flow, then the real run twice (second run all unchanged), then delete one object and run again (re-created, no leftover fields)
+      Done 2026-12-26 on the sandbox stack (Nextcloud 35, SQLite): the dry run reported 3 created and wrote nothing; the first real run created 3, the second reported 3 unchanged; after one object got an extra field and was deleted, the next run re-created it under a new UUID without that field (1 created, 2 unchanged). The check first found that every flow run failed on SQLite (`FlowRunMapper::lockByUuid()` asked for FOR UPDATE); fixed in the same branch.
 - [x] 1.11 A dry run's simulated create or update is validated like the real save (hard validation only, payload merged over the match unless replace); a refused write is a `failed` item with its reason (REQ-FESR-022, `ObjectWriteSimulatedValidation`)
 - [x] 1.11a A simulated create is refused in a state a new object may not start in (static `initial` and `createStates`; not under `lifecycle: import`; a dynamic initial is left to the real write) (REQ-FESR-022)
 - [x] 1.11b A simulated draft write is validated whatever the hard-validation flag, with `required` excused, as the real save does (REQ-FESR-022)
