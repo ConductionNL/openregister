@@ -7224,15 +7224,25 @@ deptrac:
         - type: directory
           value: 'lib/Files/Service/NoteChangeAnnouncing[.]php$'
         - type: directory
+          value: 'lib/Files/Service/NoteComments[.]php$'
+        - type: directory
+          value: 'lib/Files/Service/NoteContext[.]php$'
+        - type: directory
           value: 'lib/Files/Service/NoteExternalId[.]php$'
         - type: directory
           value: 'lib/Files/Service/NoteLockService[.]php$'
+        - type: directory
+          value: 'lib/Files/Service/NotePosting[.]php$'
+        - type: directory
+          value: 'lib/Files/Service/NoteReading[.]php$'
         - type: directory
           value: 'lib/Files/Service/NoteReplies[.]php$'
         - type: directory
           value: 'lib/Files/Service/NoteService[.]php$'
         - type: directory
           value: 'lib/Files/Service/NoteSourceVersions[.]php$'
+        - type: directory
+          value: 'lib/Files/Service/NoteStore[.]php$'
         - type: directory
           value: 'lib/Files/Service/NoteSyncFields[.]php$'
         - type: directory
