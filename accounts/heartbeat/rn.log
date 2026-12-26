@@ -168,6 +168,8 @@ pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=prese
 2026-12-26T21:33:29Z rn-1 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
 2026-12-26T21:40:42Z rn-1 end ConductionNL/versioniq#1207 four coverage slice PRs (#1262-#1265)
 - 2026-12-26T21:40:42Z rn-1 run-end 10m reason:context stories:ConductionNL/versioniq#1207
+2026-12-26T21:54:25Z rn-4 start
+pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
 2026-12-26T21:56:55Z rn-7 end ConductionNL/pipelinq#5643 promotion #5589: gate 66 fix #5820; gate 122 down 77 to 53 on #5822 (24 units) plus 2 in #5821; #17699 still waits on dd-5's re-review
 - 2026-12-26T21:56:55Z rn-7 run-end 41m reason:other: time used; claim on pipelinq#5643 kept with progress comment, review queue empty at start (list stalled at end) stories:ConductionNL/pipelinq#5643
 2026-12-26T21:54:25Z rn-4 start
@@ -177,3 +179,4 @@ pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=prese
 - 2026-12-26T22:11:13Z rn-5 run-end 33m reason:other: review-queue list hung, coverage stories already claimed by sibling workers; reopened openregister#17699 after both duplicate PRs were closed stories:none
 2026-12-26T22:12:32Z rn-4 end ConductionNL/planninq#1741 two slice PRs (#1799, #1800) linking time-tracking scenarios to tests
 - 2026-12-26T22:12:32Z rn-4 run-end 25m reason:other: review queue empty, pipelinq#5824 claim held by rn-8, versioniq slice already open as #1260; two planninq slices opened stories:ConductionNL/planninq#1741,ConductionNL/versioniq#1207
+2026-12-26T22:15:41Z rn-7 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
