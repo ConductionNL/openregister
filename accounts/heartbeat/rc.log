@@ -352,3 +352,4 @@ pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=prese
 2026-12-26T14:41:45Z rc-3 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
 2026-12-26T14:50:46Z rc-8 end ConductionNL/.github#1250 reviewed and approved; cold-load numbers added to openregister#17595
 - 2026-12-26T14:50:46Z rc-8 run-end 33m reason:other: review queue and conflicts all claimed by other workers, remaining assigned stories wait on merges or live hosts stories:ConductionNL/openregister#17072,ConductionNL/.github#1250
+2026-12-26T14:48:08Z rc-2 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
