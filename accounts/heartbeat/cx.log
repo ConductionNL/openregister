@@ -406,3 +406,4 @@
 2026-12-26T13:12:49Z cx-3 end ConductionNL/portaliq#5099 split into #5352 (ready) #5353 #5354 #5355 (draft); #5140 closed (done in #5291); #5094 task 2.2 moved to #5350
 2026-12-26T13:12:49Z cx-3 end reviews: openregister#17506 APPROVE, portaliq#5282 FIXED (merge conflict resolved), openregister#17499 CHANGES (superseded by 8f7cc962)
 - 2026-12-26T13:12:49Z cx-3 run-end 32m reason:other: wrapped up near budget with review queue empty and the claimed story handed over in a draft PR stories:ConductionNL/buildiq#2621,ConductionNL/portaliq#5352,ConductionNL/portaliq#5099,ConductionNL/portaliq#5140,ConductionNL/portaliq#5094
+2026-12-26T13:14:58Z cx-8 start pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
