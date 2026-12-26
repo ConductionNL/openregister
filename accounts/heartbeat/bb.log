@@ -317,3 +317,5 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 - 2026-12-26T12:06:20Z bb-4 run-end 12m reason:other: review queue held only a 124-file conflict PR (hermiq#2469, too big to review), ready stories were already built or waiting on others stories:openregister#17036
 2026-12-26T12:11:09Z bb-5 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
 2026-12-26T12:19:39Z bb-6 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
+2026-12-26T12:20:18Z bb-5 end ConductionNL/pipelinq#5688 merged main into the branch after a red Hydra gates run (all 42 applicable gates green locally); reviewed and fixed portaliq#5148 (conflict resolved, FIXED posted)
+- 2026-12-26T12:20:18Z bb-5 run-end 25m reason:other: review queue empty, own PRs waiting on reviewers, remaining ready stories need live checks or engine dependencies stories:ConductionNL/pipelinq#5688,ConductionNL/portaliq#5148
