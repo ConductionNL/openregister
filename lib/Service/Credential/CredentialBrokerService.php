@@ -2468,14 +2468,27 @@ class CredentialBrokerService implements CredentialBrokerInterface, CredentialBr
 		// A segment like `..b`, `a..b` or `...` is a literal name and never
 		// walks anywhere. Double-encoding is unaffected: `%252e%252e` single-
 		// decodes to `%2e%2e`, which is not `..`, exactly as before.
+		$this->assertNoTraversal(matchPath: $matchPath);
+
+		return $matchPath;
+	}//end normalisePath()
+
+	/**
+	 * Refuse a decoded path that has a segment equal to `..`.
+	 *
+	 * @param string $matchPath The single-decoded path.
+	 *
+	 * @return void
+	 *
+	 * @throws CredentialAccessDeniedException When a segment is `..`.
+	 */
+	private function assertNoTraversal(string $matchPath): void {
 		foreach (explode('/', $matchPath) as $segment) {
 			if ($segment === '..') {
 				$this->deny(reason: 'path contains traversal', credentialId: '');
 			}
 		}
-
-		return $matchPath;
-	}//end normalisePath()
+	}//end assertNoTraversal()
 
 	/**
 	 * Log a secret-free reason and throw the static access-denied exception.
