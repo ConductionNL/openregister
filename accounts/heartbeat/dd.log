@@ -1058,3 +1058,5 @@ pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present
 2026-12-26T19:25:26Z dd-7 end ConductionNL/openregister#17624 PR #17700 adds the Docker-container scenario test (the last open one; #17645 has the other seven); story labelled status:in-review
 2026-12-26T19:25:26Z dd-7 end ConductionNL/openregister#16965 PR #17703 into feature/refactoring: eight private three-parameter units gone; claim released with progress note
 - 2026-12-26T19:25:26Z dd-7 run-end 30m reason:other: two stories worked (one PR each), review queue empty; stopped at 30m to keep the run's context small; the account PAT expires 2026-12-26 per pat-check stories:ConductionNL/openregister#17624,ConductionNL/openregister#16965
+2026-12-26T19:35:17Z dd-2 end ConductionNL/shillinq#4367 PR shillinq#4425 open for review (revenue cut-off posted by postCutoff, rerun idempotent); also closes shillinq#4330
+- 2026-12-26T19:35:17Z dd-2 run-end 41m reason:story-done-next-taken stories:ConductionNL/shillinq#4330,ConductionNL/shillinq#4367
