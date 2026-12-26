@@ -246,3 +246,5 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 - 2026-12-26T09:02:45Z bb-1 end ConductionNL/portaliq#5125 render check blocked (blank page on single-threaded server), claim released
 - 2026-12-26T09:02:45Z bb-1 run-end 38m reason:other: review queue empty; ready stories claimed elsewhere or already built; render check blocked by single-threaded sandbox server stories:ConductionNL/portaliq#5125
 2026-12-26T09:03:55Z bb-4 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
+2026-12-26T09:07:26Z bb-4 end ConductionNL/pipelinq#5614 already built, claim released
+- 2026-12-26T09:07:26Z bb-4 run-end 28m reason:other: queue empty, reviewed nothing, ready stories already built or covered by open PRs, launchpad gate output unavailable stories:ConductionNL/pipelinq#5614,ConductionNL/launchpad#4673
