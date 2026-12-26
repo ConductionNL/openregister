@@ -31,10 +31,7 @@ namespace OCA\OpenRegister\Service\ExampleSet;
 
 use OCA\OpenRegister\Db\AccessLink;
 use OCA\OpenRegister\Db\AccessLinkMapperInterface;
-use OCA\OpenRegister\Service\Sharing\AccessLinkMintGuard;
 use OCA\OpenRegister\Service\Sharing\AccessLinkService;
-use OCA\OpenRegister\Service\Sharing\AccessLinkTerms;
-use OCA\OpenRegister\Service\Sharing\LinkMintRequest;
 use Psr\Container\ContainerInterface;
 use Throwable;
 
@@ -173,45 +170,13 @@ class ExampleSetAccessLinks extends ExampleSetEngineRows {
 		$data   = $row->data;
 		$object = (string) $data['object'];
 		try {
-			$link = $this->actingAs()->run(uid: (string) $data['createdBy'], operation: fn (): array => $this->mint(data: $data));
+			$link = $this->actingAs()->run(uid: (string) $data['createdBy'], operation: fn (): array => $this->minter()->mint(data: $data));
 		} catch (Throwable $e) {
 			return ['error' => $e->getMessage(), 'entry' => null];
 		}
 
 		return ['error' => '', 'entry' => ['id' => (int) $link['id'], 'uuid' => (string) $link['uuid'], 'object' => $object]];
 	}//end write()
-
-	/**
-	 * Mint the link as the declared account, once the guard says that account may publish the object at a link;
-	 * run inside the acting scope.
-	 *
-	 * @param array<string, mixed> $data The filled link fields: the object's uuid, the declared account (createdBy),
-	 *                                   the capabilities, the expiry and the label.
-	 *
-	 * @return array<string, mixed> The minted link.
-	 *
-	 * @throws ExampleSetException When the guard refuses.
-	 */
-	private function mint(array $data): array {
-		$object    = (string) $data['object'];
-		$createdBy = (string) $data['createdBy'];
-		if ($this->guard()->mayMint(subjectType: AccessLink::SUBJECT_OBJECT, subjectId: $object) === false) {
-			throw new ExampleSetException('"'.$createdBy.'" may not read object "'.$object.'", so may not publish it at a link');
-		}
-
-		return $this->links()->mint(
-			new LinkMintRequest(
-				minter: $createdBy,
-				subjectType: AccessLink::SUBJECT_OBJECT,
-				subjectId: $object,
-				terms: new AccessLinkTerms(
-					capabilities: array_values((array) ($data['capabilities'] ?? [])),
-					expiresAt: (string) $data['expiresAt'],
-					label: $this->labelOf(data: $data)
-				)
-			)
-		);
-	}//end mint()
 
 	/**
 	 * Whether a minted link is gone: no row, another row under its id, or revoked.
@@ -352,21 +317,6 @@ class ExampleSetAccessLinks extends ExampleSetEngineRows {
 	}//end held()
 
 	/**
-	 * The declared label, or null when the row names none.
-	 *
-	 * @param array<string, mixed> $data The filled link fields.
-	 *
-	 * @return string|null
-	 */
-	private function labelOf(array $data): ?string {
-		if (isset($data['label']) === false) {
-			return null;
-		}
-
-		return (string) $data['label'];
-	}//end labelOf()
-
-	/**
 	 * Why declared capabilities cannot be minted, or ''.
 	 *
 	 * @param mixed $capabilities The filled `capabilities`.
@@ -388,6 +338,15 @@ class ExampleSetAccessLinks extends ExampleSetEngineRows {
 	}//end capabilitiesRefusal()
 
 	/**
+	 * The step that mints a link.
+	 *
+	 * @return ExampleSetAccessLinkMint
+	 */
+	private function minter(): ExampleSetAccessLinkMint {
+		return new ExampleSetAccessLinkMint(container: $this->container);
+	}//end minter()
+
+	/**
 	 * The link service.
 	 *
 	 * @return AccessLinkService
@@ -395,15 +354,6 @@ class ExampleSetAccessLinks extends ExampleSetEngineRows {
 	private function links(): AccessLinkService {
 		return $this->container->get(AccessLinkService::class);
 	}//end links()
-
-	/**
-	 * The mint guard, which asks whether the acting account may read the object.
-	 *
-	 * @return AccessLinkMintGuard
-	 */
-	private function guard(): AccessLinkMintGuard {
-		return $this->container->get(AccessLinkMintGuard::class);
-	}//end guard()
 
 	/**
 	 * The link mapper.

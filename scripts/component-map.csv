@@ -3732,6 +3732,7 @@ Service/Schema/SchemaMigrationService.php,252,Service,Service,Service/Schema/Sch
 Service/Schema/SchemaObjectReader.php,65,Service,Service,Service/Schema/SchemaObjectReader.php,0,,Core
 Service/Schema/SchemaRevalidationService.php,112,Service,Service,Service/Schema/SchemaRevalidationService.php,0,177,Core
 Service/Schema/SchemaRunPopulation.php,49,Service,Service,Service/Schema/SchemaRunPopulation.php,0,,Core
+Service/Schema/SchemaServiceRegistrar.php,,Service,,,,,Core
 Service/Schema/SchemaSlugRename.php,247,Service,Service,Service/Schema/SchemaSlugRename.php,0,,Core
 Service/Schema/SchemaVersioningService.php,124,Service,Service,Service/Schema/SchemaVersioningService.php,0,232,Core
 Service/SchemaApplicationMigrator.php,85,Service,Configuration,Configuration/Service/SchemaApplicationMigrator.php,4,,Configuration
@@ -4904,6 +4905,7 @@ Service/TenantLogRedactorInterface.php,,Service,,,,,Core
 Service/TextExtraction/EntityRecognitionBackends.php,,Service,,,,,Files
 Service/TimeTrackerLinkServiceInterface.php,,Service,,,,,Integrations
 Kernel/Contracts/Core/AnonymousRedactionInterface.php,,Kernel,,,,,Core
+Kernel/Contracts/Core/MapperTenancyInterface.php,,Kernel,,,,,Kernel
 Kernel/Contracts/Core/TmloServiceInterface.php,,Kernel,,,,,Core
 Service/TranslationProjectionServiceInterface.php,,Service,,,,,Core
 Service/TranslationSearch.php,,Service,,,,,Core
@@ -6683,3 +6685,4 @@ Controller/Support/ObjectShareLinkThrottle.php,,Controller,,,,,Kernel
 Controller/Support/ScopeCatalogue.php,,Controller,,,,,Core
 Search/Service/Reporting/ReportTemplateAudience.php,,Search,,,,,Search
 Service/PropertyRbacWriteOnlyMethods.php,,Service,,,,,Core
+Db/SchemaMapper/DepartmentMatrixSaveCheck.php,,Db,,,,,Core

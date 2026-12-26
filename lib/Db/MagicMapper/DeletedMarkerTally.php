@@ -82,11 +82,7 @@ final class DeletedMarkerTally {
 	 */
 	public function add(mixed $marker): void {
 		$this->total++;
-		foreach ($this->windows as $key => $window) {
-			if ($window->admitsMarker(marker: $marker) === true) {
-				$this->since[$key]++;
-			}
-		}
+		$this->countWindows(marker: $marker);
 
 		$deleter = self::deletedBy(marker: $marker);
 		if ($deleter !== null) {
@@ -98,6 +94,21 @@ final class DeletedMarkerTally {
 			$this->oldest = $deletedAt;
 		}
 	}//end add()
+
+	/**
+	 * Count the marker in every window that admits it.
+	 *
+	 * @param mixed $marker The raw `_deleted` column value.
+	 *
+	 * @return void
+	 */
+	private function countWindows(mixed $marker): void {
+		foreach ($this->windows as $key => $window) {
+			if ($window->admitsMarker(marker: $marker) === true) {
+				$this->since[$key]++;
+			}
+		}
+	}//end countWindows()
 
 	/**
 	 * The tally.

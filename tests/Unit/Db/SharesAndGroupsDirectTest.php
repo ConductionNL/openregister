@@ -28,7 +28,7 @@ use OCA\OpenRegister\Db\MagicMapper\MagicRbacHandler;
 use OCA\OpenRegister\Db\MagicMapper\MagicRbacSettings;
 use OCA\OpenRegister\Db\MagicMapper\MagicRbacSupport;
 use OCA\OpenRegister\Db\OrganisationMapperInterface;
-use OCA\OpenRegister\Db\Tenancy\TenancyServices;
+use OCA\OpenRegister\Db\Tenancy\MapperTenancy;
 use OCA\OpenRegister\Service\ConditionMatcher;
 use OCA\OpenRegister\Service\Rbac\DenyEnforcementMode;
 use OCP\DB\QueryBuilder\IQueryBuilder;
@@ -64,7 +64,7 @@ class SharesAndGroupsDirectTest extends TestCase
 
         return new FederatedShareMapper(
             $db,
-            new TenancyServices($organisations, $session, $this->createStub(IGroupManager::class)),
+            new MapperTenancy($db, $organisations, $session, $this->createStub(IGroupManager::class)),
             $this->createStub(IAppConfig::class)
         );
     }

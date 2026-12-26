@@ -24,7 +24,7 @@ namespace OCA\OpenRegister\Db;
 
 use OCA\OpenRegister\Db\Support\OpenedSecretMemo;
 use OCA\OpenRegister\Db\Support\SecretAtRest;
-use OCA\OpenRegister\Db\Tenancy\TenancyServices;
+use OCA\OpenRegister\Kernel\Contracts\Core\MapperTenancyInterface;
 use OCA\OpenRegister\Notifications\Service\Webhook\WebhookInterceptionCacheInterface;
 use OCP\AppFramework\Bootstrap\IRegistrationContext;
 use Psr\Container\ContainerInterface;
@@ -76,11 +76,8 @@ final class IntegrationsMapperRegistrar {
 	private static function webhookMapper(ContainerInterface $container): WebhookMapper {
 		return new WebhookMapper(
 			db: $container->get('OCP\IDBConnection'),
-			tenancy: new TenancyServices(
-				organisationMapper: $container->get(OrganisationMapperInterface::class),
-				userSession: $container->get('OCP\IUserSession'),
-				groupManager: $container->get('OCP\IGroupManager')
-			),
+			// Core's tenancy port, so this area names none of Core's tenancy code (Y51).
+			tenancy: $container->get(MapperTenancyInterface::class),
 			appConfig: $container->get('OCP\IAppConfig'),
 			// Without it webhook CRUD never invalidates the interception flag
 			// WebhookService caches, so a new or removed interceptor is seen
