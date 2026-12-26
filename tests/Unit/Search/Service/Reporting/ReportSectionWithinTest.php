@@ -29,8 +29,8 @@ final class ReportSectionWithinTest extends TestCase {
 			['key' => 'recentUsers', 'groupBy' => 'userId'],
 		];
 
-		$this->assertSame([0, 2, 1], ReportSectionWithin::computingOrder($sections));
-		$this->assertSame([0, 1], ReportSectionWithin::computingOrder([['type' => 'total'], ['groupBy' => 'status']]), 'without within the order is the template order');
+		$this->assertSame([0, 2, 1], (new ReportSectionWithin())->computingOrder($sections));
+		$this->assertSame([0, 1], (new ReportSectionWithin())->computingOrder([['type' => 'total'], ['groupBy' => 'status']]), 'without within the order is the template order');
 	}//end testANamedSectionIsComputedFirstAndTheRestKeepTheirOrder()
 
 	public function testAMetricSectionComesAfterTheSectionsItsExpressionNames(): void {
@@ -40,23 +40,23 @@ final class ReportSectionWithinTest extends TestCase {
 			['key' => 'recentUsers', 'groupBy' => 'userId'],
 		];
 
-		$this->assertSame([2, 1, 0], ReportSectionWithin::computingOrder($sections));
+		$this->assertSame([2, 1, 0], (new ReportSectionWithin())->computingOrder($sections));
 
 		$this->expectException(InvalidArgumentException::class);
 		$this->expectExceptionMessage('names section "nobody" in its expression');
-		ReportSectionWithin::computingOrder([['type' => 'metric', 'expression' => 'WITHIN(nobody)']]);
+		(new ReportSectionWithin())->computingOrder([['type' => 'metric', 'expression' => 'WITHIN(nobody)']]);
 	}//end testAMetricSectionComesAfterTheSectionsItsExpressionNames()
 
 	public function testOnlyTheMembersOfTheNamedSectionAppearWithTheSizeOfTheSet(): void {
 		$recent   = ['groups' => [['key' => 'anna', 'value' => 3], ['key' => 'bram', 'value' => 1]]];
 		$complete = ['groups' => [['key' => 'anna', 'value' => 5], ['key' => 'cees', 'value' => 5]], 'metric' => 'count'];
 
-		$limited = ReportSectionWithin::limited($complete, ReportSectionWithin::keysOf($recent));
+		$limited = (new ReportSectionWithin())->limited($complete, (new ReportSectionWithin())->keysOf($recent));
 
 		$this->assertSame([['key' => 'anna', 'value' => 5]], $limited['groups']);
 		$this->assertSame(2, $limited['withinCount']);
 		$this->assertSame('count', $limited['metric']);
-		$this->assertSame(['groups' => [], 'withinCount' => 0], ReportSectionWithin::limited(['groups' => [['key' => 'anna', 'value' => 1]]], []));
+		$this->assertSame(['groups' => [], 'withinCount' => 0], (new ReportSectionWithin())->limited(['groups' => [['key' => 'anna', 'value' => 1]]], []));
 	}//end testOnlyTheMembersOfTheNamedSectionAppearWithTheSizeOfTheSet()
 
 	/**
@@ -82,6 +82,6 @@ final class ReportSectionWithinTest extends TestCase {
 	public function testAWithinThatCannotBeMetIsRefused(array $sections, string $message): void {
 		$this->expectException(InvalidArgumentException::class);
 		$this->expectExceptionMessage($message);
-		ReportSectionWithin::computingOrder($sections);
+		(new ReportSectionWithin())->computingOrder($sections);
 	}//end testAWithinThatCannotBeMetIsRefused()
 }//end class
