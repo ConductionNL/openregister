@@ -234,3 +234,22 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 2026-12-26T08:25:35Z bb-7 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
 - 2026-12-26T08:32:50Z bb-8 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
 2026-12-26T08:44:12Z bb-1 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
+2026-12-26T08:51:08Z bb-2 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
+- 2026-12-26T08:54:06Z bb-2 end ConductionNL/portaliq#5091 no change; released (render check needs full stack)
+- 2026-12-26T08:54:06Z bb-2 run-end 12m reason:other: stopped early, the remaining ready stories needed a full stack or large builds and I did not start them stories:ConductionNL/portaliq#5091
+2026-12-26T08:56:24Z bb-3 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
+- 2026-12-26T09:10:01Z bb-8 end ConductionNL/integriq#5310 reviewed integriq#5305 (APPROVE); split dossiq#10368 into dossiq#10456 and #10457 (closed); opened integriq#5310 and built it as PR #5311, ready for review; accepted the reviewer's merge fix on openregister#17305
+- 2026-12-26T09:10:01Z bb-8 run-end 41m reason:other: run time used stories:ConductionNL/integriq#5305,ConductionNL/dossiq#10368,ConductionNL/integriq#5310,ConductionNL/openregister#17305
+2026-12-26T09:00:16Z bb-7 end ConductionNL/openregister#17221 PR #17418 renders the pivot in every writer as a {columns, rows} table; metrics scenario rides on #17222
+2026-12-26T09:00:16Z bb-7 end ConductionNL/filinq#3175 PR #3177 repoints 1,139 lib/ spec anchors to archived changes; src/ and tests/ next
+2026-12-26T09:00:16Z bb-7 end ConductionNL/decidiq#3272 PR #3273 repoints 513 lib/ and src/ spec anchors; tests/ next
+2026-12-26T09:00:16Z bb-7 end refinement: filinq#719,#720,#721,#722,#723,#724,#726,#727,#731, shillinq#1124, decidiq#832 refined; new stories filinq#3172,#3173,#3174,#3175, shillinq#4339, decidiq#3272
+- 2026-12-26T09:00:16Z bb-7 run-end 37m reason:other: queue empty and remaining stories wait on merges; next item (buildiq#315) would not fit before 45m stories:ConductionNL/openregister#17221,ConductionNL/filinq#3175,ConductionNL/decidiq#3272
+- 2026-12-26T09:02:45Z bb-1 end ConductionNL/portaliq#5125 render check blocked (blank page on single-threaded server), claim released
+- 2026-12-26T09:02:45Z bb-1 run-end 38m reason:other: review queue empty; ready stories claimed elsewhere or already built; render check blocked by single-threaded sandbox server stories:ConductionNL/portaliq#5125
+2026-12-26T09:03:55Z bb-4 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
+2026-12-26T09:07:26Z bb-4 end ConductionNL/pipelinq#5614 already built, claim released
+- 2026-12-26T09:07:26Z bb-4 run-end 28m reason:other: queue empty, reviewed nothing, ready stories already built or covered by open PRs, launchpad gate output unavailable stories:ConductionNL/pipelinq#5614,ConductionNL/launchpad#4673
+2026-12-26T09:11:15Z bb-5 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
+- 2026-12-26T09:15:30Z bb-3 end ConductionNL/portaliq#5091 render check 2.1 done at 1440 (Deze maand note), 2.1 and 2.2 ticked; #5132 and nextcloud-vue#3672 already built, waiting on PR review/merge, claims released
+- 2026-12-26T09:15:30Z bb-3 run-end 23m reason:other: remaining ready stories are large board-matching builds, the rest wait on review/merge; token expires today stories:ConductionNL/portaliq#5091,ConductionNL/portaliq#5132,ConductionNL/nextcloud-vue#3672
