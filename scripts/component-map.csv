@@ -3524,6 +3524,7 @@ Service/Quality/QualityAuditEvaluator.php,329,Service,Compliance,Compliance/Serv
 Service/Quality/QualityAuditPass.php,,Service,,,,,Kernel
 Service/Quality/QualityScorer.php,153,Service,Compliance,Compliance/Service/Quality/QualityScorer.php,0,,Core
 Service/Quality/QualityStatisticsService.php,221,Service,Compliance,Compliance/Service/Quality/QualityStatisticsService.php,0,,Core
+Service/Quality/UniqueHintAnnotationValidatorInterface.php,,Service,,,,,Kernel
 Service/Quality/UniqueHintChecker.php,100,Service,Service,Service/Quality/UniqueHintChecker.php,0,,Core
 Service/Quality/UniqueHintWarnings.php,18,Service,Service,Service/Quality/UniqueHintWarnings.php,0,,Core
 Service/Query/PropertyReadGuard.php,42,Service,Service,Service/Query/PropertyReadGuard.php,0,,Core
