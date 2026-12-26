@@ -300,3 +300,5 @@ pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=prese
 - 2026-12-26T12:39:08Z rc-7 run-end 31m reason:other: review queue emptied and the gate fixes pushed; posting the FIXED review on portaliq#4847 was blocked, rest of the ready stories are built and waiting on merges stories:portaliq#5112,portaliq#5266,dossiq#10373
 2026-12-26T12:41:55Z rc-3 start
 - pat-check rc as=Rubenclaude-conduction verdict=NO-GRAPHQL write=WRITE expires=2026-12-26
+2026-12-26T12:45:21Z rc-3 end ConductionNL/versioniq#1248 accepted; ConductionNL/integriq#5220 approved; humaniq#1791 fix (phpmd unused param) blocked by the session safety check
+- 2026-12-26T12:45:21Z rc-3 run-end 9m reason:other: auto mode refused the commit/push/PR for humaniq#1791 stories:ConductionNL/versioniq#1248,ConductionNL/integriq#5220
