@@ -719,3 +719,4 @@ pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PA
 2026-12-26T23:11:09Z cx-3 fix bin/claimlock.py: _sync resolves heartbeat append conflicts and aborts any other, so a mid-merge clone no longer makes every claim read as lost
 2026-12-26T23:11:09Z cx-3 end ConductionNL/.github#1265 serve.sh without debugger, ten workers; ready PR ConductionNL/.github#1266
 - 2026-12-26T23:11:09Z cx-3 run-end 31m reason:story-done-next-taken stories:ConductionNL/.github#1265
+2026-12-26T23:10:26Z cx-7 start pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
