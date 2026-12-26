@@ -800,6 +800,269 @@ function reportFacetFailure(vm, error) {
 	vm.facetData = null
 }
 
+/**
+ * The unique, trimmed search terms of a comma separated query value.
+ *
+ * @param {string} q The query value.
+ * @return {Array<string>} The terms.
+ */
+function termsFrom(q) {
+	const terms = q
+		.split(',')
+		.map((s) => s.trim())
+		.filter(Boolean)
+	return Array.from(new Set(terms))
+}
+
+/**
+ * The ids in a comma separated query value that exist in a loaded list.
+ *
+ * @param {string} param The query value.
+ * @param {Array<object>} list The loaded registers or schemas.
+ * @return {Array<number>} The known ids.
+ */
+function knownIds(param, list) {
+	return String(param)
+		.split(',')
+		.map((id) => parseInt(id, 10))
+		.filter(Boolean)
+		.filter((id) => list.some((item) => item.id === id))
+}
+
+/**
+ * Take one selection from the route; a list that is not loaded yet leaves it.
+ *
+ * @param {object} vm The sidebar.
+ * @param {string} key The selection to set.
+ * @param {string|undefined} param The query value.
+ * @param {Array<object>} list The loaded registers or schemas.
+ * @return {boolean} False when the list is not loaded yet.
+ */
+function applyRouteParam(vm, key, param, list) {
+	if (!param) return true
+	if (!list.length) return false
+	vm[key] = knownIds(param, list)
+	return true
+}
+
+/**
+ * Clear the selections the route does not name and take its search terms.
+ *
+ * @param {object} vm The sidebar.
+ * @param {object} query The route query.
+ * @return {void}
+ */
+function resetFromRoute(vm, query) {
+	// Clear selection when params absent so table empties
+	if (!query.register) vm.selectedRegisters = []
+	if (!query.schema) vm.selectedSchemas = []
+	if (typeof query.q === 'string') vm.searchTerms = termsFrom(query.q)
+}
+
+/**
+ * Apply the route's registers and schemas to the sidebar.
+ *
+ * @param {object} vm The sidebar.
+ * @return {boolean} False when a list is not loaded yet (applyRouteOnceListsArrive() finishes it).
+ */
+function applyRouteState(vm) {
+	const query = vm.$route.query || {}
+	resetFromRoute(vm, query)
+	const { register, schema } = query
+	const { registerList } = registerStore
+	return (
+		applyRouteParam(vm, 'selectedRegisters', register, registerList)
+		&& applyRouteParam(vm, 'selectedSchemas', schema, schemaStore.schemaList)
+	)
+}
+
+/**
+ * Search when a register and a schema are chosen, else empty the table.
+ *
+ * @param {object} vm The sidebar.
+ * @return {void}
+ */
+function searchOrClear(vm) {
+	if (vm.selectedRegisters.length > 0 && vm.selectedSchemas.length > 0) {
+		vm.performSearchWithFacets()
+	} else {
+		objectStore.clearSearchCollection()
+	}
+}
+
+/**
+ * The register ids a multi-select change holds.
+ *
+ * @param {Array|number|null} options The selected register ids (NcSelect with reduce returns the reduced values).
+ * @return {Array<number>} The ids.
+ */
+function registerIdsFrom(options) {
+	if (!options || options.length === 0) return []
+	return Array.isArray(options) ? options : [options]
+}
+
+/**
+ * The schema ids that belong to any of the given registers.
+ *
+ * @param {Array<number>} registerIds The register ids.
+ * @return {Set<number>} The schema ids.
+ */
+function schemaIdsOf(registerIds) {
+	const ids = new Set()
+	registerIds.forEach((registerId) => {
+		const register = registerStore.registerList.find((r) => r.id === registerId)
+		;(register?.schemas || []).forEach((schemaId) => ids.add(schemaId))
+	})
+	return ids
+}
+
+// The saved view keys that replace a list in the search state.
+const VIEW_LIST_KEYS = [
+	['registers', 'selectedRegisters'],
+	['schemas', 'selectedSchemas'],
+	['searchTerms', 'searchTerms'],
+]
+
+/**
+ * Copy a saved view's configuration into the search state.
+ *
+ * @param {object} vm The sidebar.
+ * @param {object} config The view's configuration.
+ * @return {void}
+ */
+function applyViewConfigTo(vm, config) {
+	for (const [key, target] of VIEW_LIST_KEYS) {
+		if (Array.isArray(config[key])) vm[target] = config[key]
+	}
+	if (config.facetFilters) vm.facetFilters = config.facetFilters
+	if (config.enabledFacets) vm.enabledFacets = config.enabledFacets
+}
+
+/**
+ * The first entry of a selection, or null.
+ *
+ * @param {Array} list The selection.
+ * @return {number|string|null} The first entry, or null when empty.
+ */
+function firstOf(list) {
+	return list.length > 0 ? list[0] : null
+}
+
+/**
+ * Make the chosen register the register item of the store, or clear it.
+ *
+ * @param {number|null} registerId The register id.
+ * @return {void}
+ */
+function selectRegisterItem(registerId) {
+	if (!registerId) {
+		registerStore.setRegisterItem(null)
+		return
+	}
+	const reg = registerStore.registerList.find((r) => r.id === registerId)
+	if (reg) registerStore.setRegisterItem(reg)
+}
+
+/**
+ * Make the chosen schema the schema item of the store, or clear it.
+ *
+ * @param {number|null} schemaId The schema id.
+ * @return {Array<string>} The names of the schema's facetable properties.
+ */
+function selectSchemaItem(schemaId) {
+	if (!schemaId) {
+		schemaStore.setSchemaItem(null)
+		return []
+	}
+	const schema = schemaStore.schemaList.find((s) => s.id === schemaId)
+	if (schema) schemaStore.setSchemaItem(schema)
+	return facetableNames(schema)
+}
+
+/**
+ * The columns are the user's choice FOR THIS SCHEMA: switching to another
+ * schema shows the columns picked there, or its defaults.
+ *
+ * @param {number|null} schemaId The schema id.
+ * @return {void}
+ */
+function switchColumnsFor(schemaId) {
+	if (String(schemaId ?? '') !== String(objectStore.searchParams?.schema ?? '')) {
+		objectStore.setSearchVisibleColumns(rememberedSearchColumns(schemaId))
+	}
+}
+
+/**
+ * The search parameters of the sidebar's current state.
+ *
+ * @param {object} vm The sidebar.
+ * @param {number|null} registerId The register id.
+ * @param {number|null} schemaId The schema id.
+ * @param {Array<string>} facets The facetable property names.
+ * @return {object} The parameters.
+ */
+function searchParamsOf(vm, registerId, schemaId, facets) {
+	return {
+		register: registerId,
+		schema: schemaId,
+		// Underscored: the objects API reads a bare `search` as a filter on a property of that name.
+		_search: vm.searchTerms.join(' '),
+		filters: { ...vm.facetFilters },
+		// The reader's update right per row, which decides where the
+		// records list offers an in-place editor (REQ-RFCE-002).
+		_extend: ['@self.can'],
+		// The Filters section asks one question per facetable property and
+		// draws its options from the facets of this same list request.
+		...(facets.length > 0 ? { _facets: facets.join(',') } : {}),
+	}
+}
+
+/**
+ * Select options for the buckets of one date histogram bracket.
+ *
+ * @param {object} brackets The histogram's brackets.
+ * @param {string} key The bracket: yearly, monthly or daily.
+ * @param {string} prefix The prefix of the option value.
+ * @param {number} [limit] The most buckets to offer.
+ * @return {Array} The options.
+ */
+function bracketOptions(brackets, key, prefix, limit) {
+	const buckets = brackets?.[key]?.buckets || []
+	return buckets.slice(0, limit).map((bucket) => ({
+		value: `${prefix}:${bucket.date}`,
+		label: `${bucket.label} (${bucket.count || 0})`,
+	}))
+}
+
+// How each legacy facet type becomes select options.
+const FACET_OPTION_BUILDERS = new Map([
+	[
+		'terms',
+		(data) =>
+			(data.buckets || []).map((bucket) => ({
+				value: bucket.value,
+				label: `${bucket.label || bucket.value} (${bucket.count || 0})`,
+			})),
+	],
+	[
+		'range',
+		(data) =>
+			(data.buckets || []).map((bucket) => ({
+				value: `${bucket.from}-${bucket.to}`,
+				label: `${bucket.label || `${bucket.from} - ${bucket.to}`} (${bucket.count || 0})`,
+			})),
+	],
+	[
+		'date_histogram',
+		(data) => [
+			...bracketOptions(data.brackets, 'yearly', 'year'),
+			...bracketOptions(data.brackets, 'monthly', 'month'),
+			// Limited to recent entries to avoid clutter
+			...bracketOptions(data.brackets, 'daily', 'day', 30),
+		],
+	],
+])
+
 const INITIAL_STATE = {
 	activeTab: 'search-tab', // Active tab tracker
 	registerLoading: false,
@@ -1497,54 +1760,8 @@ export default {
 		 * @return {void}
 		 */
 		applyQueryParamsFromRoute() {
-			if (this.$route.path !== '/tables') return
-			const { register, schema, q } = this.$route.query || {}
-			// Clear selection when params absent so table empties
-			if (!register) this.selectedRegisters = []
-			if (!schema) this.selectedSchemas = []
-			// Search terms
-			if (typeof q === 'string') {
-				const terms = q
-					.split(',')
-					.map((s) => s.trim())
-					.filter(Boolean)
-				this.searchTerms = Array.from(new Set(terms))
-			}
-			// Registers and schemas depend on lists being loaded
-			const applyRegisters = () => {
-				if (!register) return true
-				if (!registerStore.registerList.length) return false
-				const registerIds = String(register)
-					.split(',')
-					.map((id) => parseInt(id, 10))
-					.filter(Boolean)
-				this.selectedRegisters = registerIds.filter((id) =>
-					registerStore.registerList.some((r) => r.id === id),
-				)
-				return true
-			}
-			const applySchemas = () => {
-				if (!schema) return true
-				if (!schemaStore.schemaList.length) return false
-				const schemaIds = String(schema)
-					.split(',')
-					.map((id) => parseInt(id, 10))
-					.filter(Boolean)
-				this.selectedSchemas = schemaIds.filter((id) =>
-					schemaStore.schemaList.some((s) => s.id === id),
-				)
-				return true
-			}
-			// A list that is not loaded yet leaves this to applyRouteOnceListsArrive().
-			if (applyRegisters() === false || applySchemas() === false) return
-			if (
-				this.selectedRegisters.length > 0
-				&& this.selectedSchemas.length > 0
-			) {
-				this.performSearchWithFacets()
-			} else {
-				objectStore.clearSearchCollection()
-			}
+			if (this.$route.path !== '/tables' || !applyRouteState(this)) return
+			searchOrClear(this)
 		},
 
 		/**
@@ -1569,31 +1786,10 @@ export default {
 		 * @return {void}
 		 */
 		handleRegisterChange(options) {
-			// Handle multi-select - options is an array of values
-			// NcSelect with reduce returns the reduced values directly
-			// For multi-select, it's an array of the reduced values (IDs)
-			if (!options || options.length === 0) {
-				this.selectedRegisters = []
-			} else if (Array.isArray(options)) {
-				// Options should already be an array of IDs thanks to reduce
-				this.selectedRegisters = options
-			} else {
-				// Fallback for single value
-				this.selectedRegisters = [options]
-			}
+			this.selectedRegisters = registerIdsFrom(options)
 
 			// Clear schemas that are no longer valid for selected registers
-			const validSchemaIds = new Set()
-			this.selectedRegisters.forEach((registerId) => {
-				const register = registerStore.registerList.find(
-					(r) => r.id === registerId,
-				)
-				if (register && register.schemas) {
-					register.schemas.forEach((schemaId) =>
-						validSchemaIds.add(schemaId),
-					)
-				}
-			})
+			const validSchemaIds = schemaIdsOf(this.selectedRegisters)
 			this.selectedSchemas = this.selectedSchemas.filter((id) =>
 				validSchemaIds.has(id),
 			)
@@ -1639,52 +1835,14 @@ export default {
 		 * @return {void}
 		 */
 		syncSearchParamsAndRefetch() {
-			const registerId =
-				this.selectedRegisters.length > 0 ? this.selectedRegisters[0] : null
-			const schemaId =
-				this.selectedSchemas.length > 0 ? this.selectedSchemas[0] : null
-			const search =
-				this.searchTerms.length > 0 ? this.searchTerms.join(' ') : ''
-			const filters = { ...this.facetFilters }
-			if (registerId) {
-				const reg = registerStore.registerList.find(
-					(r) => r.id === registerId,
-				)
-				if (reg) registerStore.setRegisterItem(reg)
-			} else {
-				registerStore.setRegisterItem(null)
-			}
-			let facets = []
-			if (schemaId) {
-				const schema = schemaStore.schemaList.find((s) => s.id === schemaId)
-				if (schema) schemaStore.setSchemaItem(schema)
-				facets = facetableNames(schema)
-			} else {
-				schemaStore.setSchemaItem(null)
-			}
-			// The columns are the user's choice FOR THIS SCHEMA: switching to
-			// another schema shows the columns picked there, or its defaults.
-			if (
-				String(schemaId ?? '')
-				!== String(objectStore.searchParams?.schema ?? '')
-			) {
-				objectStore.setSearchVisibleColumns(
-					rememberedSearchColumns(schemaId),
-				)
-			}
-			objectStore.setSearchParams({
-				register: registerId,
-				schema: schemaId,
-				// Underscored: the objects API reads a bare `search` as a filter on a property of that name.
-				_search: search,
-				filters,
-				// The reader's update right per row, which decides where the
-				// records list offers an in-place editor (REQ-RFCE-002).
-				_extend: ['@self.can'],
-				// The Filters section asks one question per facetable property and
-				// draws its options from the facets of this same list request.
-				...(facets.length > 0 ? { _facets: facets.join(',') } : {}),
-			})
+			const registerId = firstOf(this.selectedRegisters)
+			const schemaId = firstOf(this.selectedSchemas)
+			selectRegisterItem(registerId)
+			const facets = selectSchemaItem(schemaId)
+			switchColumnsFor(schemaId)
+			objectStore.setSearchParams(
+				searchParamsOf(this, registerId, schemaId, facets),
+			)
 			objectStore.refetchSearchCollection()
 		},
 
@@ -1937,61 +2095,9 @@ export default {
 			}
 			// Legacy _facets=extend format: facet.data with type and buckets
 			if (!facet || !facet.data) return []
-			const facetData = facet.data
-
-			if (facetData.type === 'terms') {
-				// Terms facet: simple buckets with value and count
-				return (facetData.buckets || []).map((bucket) => ({
-					value: bucket.value,
-					label: `${bucket.label || bucket.value} (${bucket.count || 0})`,
-				}))
-			} else if (facetData.type === 'range') {
-				// Range facet: numeric ranges
-				return (facetData.buckets || []).map((bucket) => ({
-					value: `${bucket.from}-${bucket.to}`,
-					label: `${bucket.label || `${bucket.from} - ${bucket.to}`} (${bucket.count || 0})`,
-				}))
-			} else if (facetData.type === 'date_histogram') {
-				// Date histogram facet: multiple time brackets
-				const options = []
-
-				// Add yearly options
-				if (facetData.brackets?.yearly?.buckets) {
-					facetData.brackets.yearly.buckets.forEach((bucket) => {
-						options.push({
-							value: `year:${bucket.date}`,
-							label: `${bucket.label} (${bucket.count || 0})`,
-						})
-					})
-				}
-
-				// Add monthly options
-				if (facetData.brackets?.monthly?.buckets) {
-					facetData.brackets.monthly.buckets.forEach((bucket) => {
-						options.push({
-							value: `month:${bucket.date}`,
-							label: `${bucket.label} (${bucket.count || 0})`,
-						})
-					})
-				}
-
-				// Add daily options (limit to recent entries to avoid clutter)
-				if (facetData.brackets?.daily?.buckets) {
-					facetData.brackets.daily.buckets
-						.slice(0, 30)
-						.forEach((bucket) => {
-							options.push({
-								value: `day:${bucket.date}`,
-								label: `${bucket.label} (${bucket.count || 0})`,
-							})
-						})
-				}
-
-				return options
-			}
-
-			// Fallback for unknown facet types
-			return []
+			const build = FACET_OPTION_BUILDERS.get(facet.data.type)
+			// Unknown facet types offer nothing
+			return build ? build(facet.data) : []
 		},
 
 		/**
@@ -2075,34 +2181,8 @@ export default {
 			const config = view.query || view.configuration
 			if (!config) return
 
-			// Apply registers (define data scope)
-			if (config.registers && Array.isArray(config.registers)) {
-				this.selectedRegisters = config.registers
-			}
-
-			// Apply schemas (define object types)
-			if (config.schemas && Array.isArray(config.schemas)) {
-				this.selectedSchemas = config.schemas
-			}
-
-			// Apply search terms (default filters)
-			if (config.searchTerms && Array.isArray(config.searchTerms)) {
-				this.searchTerms = config.searchTerms
-			}
-
-			// Apply facet filters (default filters)
-			if (config.facetFilters) {
-				this.facetFilters = config.facetFilters
-			}
-
-			// Apply enabled facets
-			if (config.enabledFacets) {
-				this.enabledFacets = config.enabledFacets
-			}
-
-			// Set as active view
+			applyViewConfigTo(this, config)
 			viewsStore.setActiveView(view)
-
 			// Perform search with new configuration
 			if (this.canSearch) {
 				this.performSearchWithFacets()
