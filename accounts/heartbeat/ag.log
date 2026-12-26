@@ -324,3 +324,6 @@ pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present s
 2026-12-26T12:11:31Z ag-8 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
 2026-12-26T12:21:45Z ag-1 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
 2026-12-26T12:28:29Z ag-2 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
+2026-12-26T12:45:21Z ag-8 end ConductionNL/openregister#17457 conflict with feature/refactoring resolved (aaaa9caf), FIXED review posted and handed back to cx
+2026-12-26T12:45:21Z ag-8 end ConductionNL/integriq#5273 PR #5328 open: Tempo refused worklog write marked on entry and case, nightly retry flow; cloud proof still open, claim kept
+- 2026-12-26T12:45:21Z ag-8 run-end 35m reason:other: review queue empty and too little time left for the next story stories:ConductionNL/openregister#17457,ConductionNL/integriq#5273
