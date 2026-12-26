@@ -12,7 +12,7 @@
  *
  * The run identity may only do that where it may assign the record: it is an
  * administrator, or the record's authorization declares `assign` and admits it.
- * That is {@see ObjectOwnershipServiceInterface}'s rule, asked per item about
+ * That is {@see ObjectOwnerAssignInterface}'s rule, asked per item about
  * the stored record (an update) or the record about to be created (a create),
  * before anything of that item is written. An owner change on an existing object
  * goes through that service too, so it is its own `ownership_handover` audit
@@ -39,7 +39,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Service\Flow\Nodes;
 
 use OCA\OpenRegister\Db\ObjectEntity;
-use OCA\OpenRegister\Service\Rbac\ObjectOwnershipServiceInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectOwnerAssignInterface;
 use OCA\OpenRegister\Service\Rbac\OwnedRecord;
 use OCA\OpenRegister\Service\Rbac\OwnershipHandover;
 use OCP\IL10N;
@@ -70,9 +70,9 @@ final class ObjectWriteOwner {
 	/**
 	 * Decides who may assign, and moves an existing object; null where the instance has none.
 	 *
-	 * @var ObjectOwnershipServiceInterface|null
+	 * @var ObjectOwnerAssignInterface|null
 	 */
-	private readonly ?ObjectOwnershipServiceInterface $ownership;
+	private readonly ?ObjectOwnerAssignInterface $ownership;
 
 	/**
 	 * Constructor.

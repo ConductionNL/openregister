@@ -484,8 +484,6 @@ deptrac:
         - type: directory
           value: 'lib/Controller/Support/ConflictTrail[.]php$'
         - type: directory
-          value: 'lib/Controller/Support/ContactLinkActions[.]php$'
-        - type: directory
           value: 'lib/Controller/Support/ContextsControllerServices[.]php$'
         - type: directory
           value: 'lib/Controller/Support/ConversationPlatform[.]php$'
@@ -602,8 +600,6 @@ deptrac:
         - type: directory
           value: 'lib/Controller/Support/ObjectGrantsControllerServices[.]php$'
         - type: directory
-          value: 'lib/Controller/Support/ObjectIntegrationsServicesBuilder[.]php$'
-        - type: directory
           value: 'lib/Controller/Support/ObjectOwnershipControllerServices[.]php$'
         - type: directory
           value: 'lib/Controller/Support/ObjectPermissionsControllerServices[.]php$'
@@ -707,8 +703,6 @@ deptrac:
           value: 'lib/Controller/Support/PersonalTokenGrantUpdateRun[.]php$'
         - type: directory
           value: 'lib/Controller/Support/PersonalTokenGrantsServices[.]php$'
-        - type: directory
-          value: 'lib/Controller/Support/PollDraftRequest[.]php$'
         - type: directory
           value: 'lib/Controller/Support/PrecompressedJson[.]php$'
         - type: directory
@@ -6863,6 +6857,12 @@ deptrac:
           value: 'lib/Controller/Support/ObjectIntegrationsControllerServices[.]php$'
         - type: directory
           value: 'lib/Controller/Support/ObjectIntegrationsDomain[.]php$'
+        - type: directory
+          value: 'lib/Controller/Support/ContactLinkActions[.]php$'
+        - type: directory
+          value: 'lib/Controller/Support/ObjectIntegrationsServicesBuilder[.]php$'
+        - type: directory
+          value: 'lib/Controller/Support/PollDraftRequest[.]php$'
         - type: directory
           value: 'lib/Controller/Support/ObjectShareLinkControllerServices[.]php$'
         - type: directory
