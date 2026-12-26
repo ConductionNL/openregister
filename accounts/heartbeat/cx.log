@@ -159,3 +159,5 @@
 - 2026-12-26T04:06:54Z cx-1 run-end 45m reason:other: time used; two reviews done, Y50 slice pushed as draft with progress note stories:ConductionNL/openregister#16968,ConductionNL/openregister#16991,ConductionNL/openregister#17044
 2026-12-26T04:10:32Z cx-7 start pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
 2026-12-26T04:15:08Z cx-8 start pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
+2026-12-26T04:17:10Z cx-3 end ConductionNL/portaliq#5268 PR portaliq#5274 (contract line states its total, as PtInvoices draws it); claim kept for the Documenten block; reviews: portaliq#5262 FIXED, portaliq#5265 FIXED, openregister#17298 APPROVE, openregister#17306 APPROVE, pipelinq#5689 APPROVE
+- 2026-12-26T04:17:10Z cx-3 run-end 38m reason:other: run time used (review queue emptied, story PR opened) stories:ConductionNL/portaliq#5268
