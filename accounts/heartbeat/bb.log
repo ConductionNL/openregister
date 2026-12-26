@@ -256,3 +256,4 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 2026-12-26T09:23:12Z bb-5 end reviews hermiq#2655 launchpad#4717 planninq#1772 openregister#17365 approved
 - 2026-12-26T09:23:12Z bb-5 run-end 45m reason:other: review queue (stories mostly built or contended; own PRs awaiting review) stories:portaliq#5138,portaliq#5141
 2026-12-26T09:43:55Z bb-1 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
+2026-12-26T09:49:44Z bb-2 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
