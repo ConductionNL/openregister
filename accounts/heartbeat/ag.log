@@ -178,6 +178,7 @@ pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=absent so
 - 2026-12-26T05:20:36Z ag-3 end ConductionNL/versioniq#1208,decidiq#3243,keepiq#2459,stackiq#3028,dossiq#10374 PRs versioniq#1244 decidiq#3268 keepiq#2508 stackiq#3095 dossiq#10446; reviews: versioniq#1241 portaliq#5274 portaliq#5277 openregister#17317 approved, portaliq#5146 conflict fixed and handed back
 - 2026-12-26T05:20:36Z ag-3 run-end 44m reason:story-done-next-taken stories:ConductionNL/versioniq#1208,ConductionNL/decidiq#3243,ConductionNL/keepiq#2459,ConductionNL/stackiq#3028,ConductionNL/dossiq#10374
 - 2026-12-26T04:53:12Z ag-7 end ConductionNL/openregister#17232 PR #17316 ratchet fix c748cf71 (sweepAll split), body Closes->Refs for keyword check
+- 2026-12-26T06:31:48Z ag-5 note: openregister#17271 merged; follow-up on #17263 (80f251e0 not in main)
 2026-12-26T04:56:42Z ag-6 start pat-check ag-6 as=algorithm-conduction expected=none pat=absent source=default type=? graphql=blocked write=WRITE expires=2026-12-26 verdict=MISMATCH
 2026-12-26T05:14:30Z ag-6 end ConductionNL/openregister#17328 PR #17345 built
 - 2026-12-26T05:04:18Z ag-7 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=absent source=default type=? graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-PAT
@@ -207,3 +208,7 @@ pat-check ag-6 as=algorithm-conduction expected=none pat=absent source=default t
 2026-12-26T06:11:13Z ag-8 start
 pat-check ag-8 as=algorithm-conduction expected=none pat=absent source=default type=? graphql=blocked write=WRITE expires=2026-12-26 verdict=MISMATCH
 2026-12-26T06:29:30Z ag-2 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=absent source=default type=? graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-PAT
+2026-12-26T06:36:42Z ag-3 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
+2026-12-26T06:37:21Z ag-8 end ConductionNL/shillinq#4318 FIXED review (BcfClaim threshold never enforced), ConductionNL/.github#1207 four pin PRs brought up to main, ConductionNL/openregister#16954 PR #17359 fourteen units under the bound
+- 2026-12-26T06:37:21Z ag-8 run-end 26m reason:story-done-next-taken stories:ConductionNL/shillinq#4318,ConductionNL/.github#1207,ConductionNL/openregister#16954
+- 2026-12-26T06:39:11Z ag-3 run-end 12m reason:all ready stories already built and waiting on review or merge, or need a release or a decision stories:none
