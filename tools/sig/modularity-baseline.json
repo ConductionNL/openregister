@@ -156,6 +156,7 @@
   "lib/Db/MagicMapper/MagicObjectSearchInterface.php",
   "lib/Db/MagicMapper/MagicTableRowReaderInterface.php",
   "lib/Db/MagicMapper/RelationBatchLookup.php",
+  "lib/Db/MagicMapper/SqliteCatalogue.php",
   "lib/Db/MagicMapper/StatisticsScope.php",
   "lib/Db/MagicMapperInterface.php",
   "lib/Db/ManagedByConfigurationTrait.php",
@@ -1319,10 +1320,10 @@
  "exposed_loc": {
   "Compliance": 638,
   "Configuration": 121,
-  "Core": 17272,
+  "Core": 17349,
   "Files": 264,
   "Integrations": 2056,
-  "Kernel": 14135,
+  "Kernel": 14146,
   "Notifications": 894,
   "Platform": 0,
   "Processes": 615,
@@ -2129,7 +2130,7 @@
   "lib/Support/RouteUrlTemplate.php",
   "lib/Support/UnknownFilterKeys.php"
  ],
- "kernel_loc": 16980,
- "total_loc": 595661,
+ "kernel_loc": 16991,
+ "total_loc": 596968,
  "violation_degree": 0.0018
 }
