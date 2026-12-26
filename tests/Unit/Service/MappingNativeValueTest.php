@@ -34,7 +34,7 @@ use Twig\Loader\ArrayLoader;
 use Twig\TwigFunction;
 
 /**
- * @spec openspec/changes/mapping-structured-results/specs/flow-mapping/spec.md#requirement-a-single-expression-rule-keeps-its-native-type
+ * @spec openspec/changes/archive/2026-12-24-mapping-structured-results/specs/flow-mapping/spec.md#requirement-a-single-expression-rule-keeps-its-native-type
  */
 class MappingNativeValueTest extends TestCase {
 
