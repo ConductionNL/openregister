@@ -28,6 +28,7 @@ use OCA\OpenRegister\Db\AuditTrailMapperInterface;
 use OCA\OpenRegister\Db\EntityRelationMapper;
 use OCA\OpenRegister\Files\Db\EntityRelationMapperInterface;
 use OCA\OpenRegister\Files\Db\FileMapper;
+use OCA\OpenRegister\Files\Service\TextExtraction\EntityRecognitionHandler;
 use OCA\OpenRegister\Files\Db\FileMapperInterface;
 use OCA\OpenRegister\Db\FlowRunMapper;
 use OCA\OpenRegister\Db\FlowRunMapperInterface;
@@ -41,6 +42,7 @@ use OCA\OpenRegister\Db\TaskMapper;
 use OCA\OpenRegister\Db\TaskMapperInterface;
 use OCA\OpenRegister\Kernel\Contracts\Integrations\CredentialBrokerInterface;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
+use OCA\OpenRegister\Kernel\Contracts\TextEntityDetectorInterface;
 use OCA\OpenRegister\Service\Calculation\CalculationEvaluator;
 use OCA\OpenRegister\Service\Calculation\CalculationEvaluatorInterface;
 use OCA\OpenRegister\Service\ConfigurationService;
@@ -89,6 +91,7 @@ final class HubClassesAreReachedThroughInterfacesTest extends TestCase {
 		CalculationEvaluator::class => CalculationEvaluatorInterface::class,
 		ConfigurationService::class => ConfigurationServiceInterface::class,
 		CredentialBrokerService::class => CredentialBrokerInterface::class,
+		EntityRecognitionHandler::class => TextEntityDetectorInterface::class,
 		EntityRelationMapper::class => EntityRelationMapperInterface::class,
 		ExternalIntegrationRouter::class => ExternalIntegrationRouterInterface::class,
 		FileMapper::class => FileMapperInterface::class,
