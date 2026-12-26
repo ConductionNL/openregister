@@ -135,6 +135,7 @@ class JsonLdBranchesGoldenTest extends TestCase {
 			[
 				'or' => JsonLdContextService::OR_NAMESPACE,
 				'xsd' => JsonLdContextService::XSD_NAMESPACE,
+				'foaf' => JsonLdContextService::FOAF_NAMESPACE,
 				'sch' => self::CTX . '#sch',
 				'name' => self::CTX . '#name',
 				'loose' => self::CTX . '#loose',
@@ -157,6 +158,7 @@ class JsonLdBranchesGoldenTest extends TestCase {
 			[
 				'or' => JsonLdContextService::OR_NAMESPACE,
 				'xsd' => JsonLdContextService::XSD_NAMESPACE,
+				'foaf' => JsonLdContextService::FOAF_NAMESPACE,
 				'@vocab' => 'https://v.test/',
 				'uuid-5' => 'https://nc.test/ctx/reg/uuid-5#uuid-5',
 				'a' => 'https://nc.test/ctx/reg/uuid-5#a',
@@ -192,6 +194,7 @@ class JsonLdBranchesGoldenTest extends TestCase {
 			[
 				'or' => JsonLdContextService::OR_NAMESPACE,
 				'xsd' => JsonLdContextService::XSD_NAMESPACE,
+				'foaf' => JsonLdContextService::FOAF_NAMESPACE,
 				'@vocab' => 'https://v1.test/',
 				's1' => 'https://nc.test/ctx/reg/s1#s1',
 				'a' => ['@id' => 'https://nc.test/ctx/reg/s2#a', '@type' => 'xsd:date'],
@@ -290,15 +293,24 @@ class JsonLdBranchesGoldenTest extends TestCase {
 		$this->assertSame(
 			[
 				'@context' => self::CTX,
-				'@id' => 'https://nc.test/obj/reg/sch/u1',
-				'@type' => 'https://schema.org/Person',
-				'or:id' => 'u1',
-				'or:zero' => 0,
-				'or:owner' => 'me',
-				'name' => 'A',
-				'or:raw#odd' => 1,
-				// array_merge renumbers integer keys.
-				0 => 'num',
+				'@graph' => [
+					[
+						'@id' => 'https://nc.test/obj/reg/sch/u1#this',
+						'@type' => 'https://schema.org/Person',
+						'foaf:isPrimaryTopicOf' => ['@id' => 'https://nc.test/obj/reg/sch/u1'],
+						'name' => 'A',
+						'or:raw#odd' => 1,
+						3 => 'num',
+					],
+					[
+						'@id' => 'https://nc.test/obj/reg/sch/u1',
+						'@type' => ['foaf:Document', 'or:ObjectDocument'],
+						'foaf:primaryTopic' => ['@id' => 'https://nc.test/obj/reg/sch/u1#this'],
+						'or:id' => 'u1',
+						'or:zero' => 0,
+						'or:owner' => 'me',
+					],
+				],
 			],
 			$doc
 		);
@@ -310,7 +322,22 @@ class JsonLdBranchesGoldenTest extends TestCase {
 			table: new RegisterSchema(register: $this->register, schema: $this->schema())
 		);
 		$this->assertSame(
-			['@context' => self::CTX, '@id' => 'https://nc.test/obj/reg/sch/', '@type' => 'sch', 'x' => 1],
+			[
+				'@context' => self::CTX,
+				'@graph' => [
+					[
+						'@id' => 'https://nc.test/obj/reg/sch/#this',
+						'@type' => 'sch',
+						'foaf:isPrimaryTopicOf' => ['@id' => 'https://nc.test/obj/reg/sch/'],
+						'x' => 1,
+					],
+					[
+						'@id' => 'https://nc.test/obj/reg/sch/',
+						'@type' => ['foaf:Document', 'or:ObjectDocument'],
+						'foaf:primaryTopic' => ['@id' => 'https://nc.test/obj/reg/sch/#this'],
+					],
+				],
+			],
 			$doc
 		);
 	}
@@ -332,8 +359,10 @@ class JsonLdBranchesGoldenTest extends TestCase {
 			[
 				'@context' => self::CTX,
 				'@graph' => [
-					['@id' => 'https://o.test/1', '@type' => 'sch'],
-					['@id' => 'https://o.test/2', '@type' => 'sch'],
+					['@id' => 'https://o.test/1#this', '@type' => 'sch', 'foaf:isPrimaryTopicOf' => ['@id' => 'https://o.test/1']],
+					['@id' => 'https://o.test/1', '@type' => ['foaf:Document', 'or:ObjectDocument'], 'foaf:primaryTopic' => ['@id' => 'https://o.test/1#this']],
+					['@id' => 'https://o.test/2#this', '@type' => 'sch', 'foaf:isPrimaryTopicOf' => ['@id' => 'https://o.test/2']],
+					['@id' => 'https://o.test/2', '@type' => ['foaf:Document', 'or:ObjectDocument'], 'foaf:primaryTopic' => ['@id' => 'https://o.test/2#this']],
 				],
 				'or:total' => 0,
 				'or:page' => 2,

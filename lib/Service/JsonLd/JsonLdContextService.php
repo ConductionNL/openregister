@@ -57,6 +57,14 @@ class JsonLdContextService implements JsonLdContextServiceInterface, AbsoluteIri
 	public const XSD_NAMESPACE = 'http://www.w3.org/2001/XMLSchema#';
 
 	/**
+	 * The FOAF namespace: an object's document node is a `foaf:Document`
+	 * whose `foaf:primaryTopic` is the object itself.
+	 *
+	 * @var string
+	 */
+	public const FOAF_NAMESPACE = 'http://xmlns.com/foaf/0.1/';
+
+	/**
 	 * Request-scoped cache of derived schema contexts, keyed by
 	 * `{schemaId}:{updatedTimestamp}` so a schema edit busts the entry.
 	 *
@@ -434,6 +442,7 @@ class JsonLdContextService implements JsonLdContextServiceInterface, AbsoluteIri
 		$context = [
 			'or' => self::OR_NAMESPACE,
 			'xsd' => self::XSD_NAMESPACE,
+			'foaf' => self::FOAF_NAMESPACE,
 		];
 
 		// Vocabulary base, when declared.
@@ -483,6 +492,7 @@ class JsonLdContextService implements JsonLdContextServiceInterface, AbsoluteIri
 		$context = [
 			'or' => self::OR_NAMESPACE,
 			'xsd' => self::XSD_NAMESPACE,
+			'foaf' => self::FOAF_NAMESPACE,
 		];
 
 		foreach (array_filter($schemas, static fn (mixed $schema): bool => $schema instanceof Schema) as $schema) {
@@ -496,7 +506,7 @@ class JsonLdContextService implements JsonLdContextServiceInterface, AbsoluteIri
 	}//end buildRegisterContext()
 
 	/**
-	 * Merge a schema context into the register context; the shared `or`/`xsd`
+	 * Merge a schema context into the register context; the shared `or`/`xsd`/`foaf`
 	 * prefixes of the base are kept, every other term overwrites.
 	 *
 	 * @param array<string, mixed> $context       The register context so far.
@@ -507,7 +517,7 @@ class JsonLdContextService implements JsonLdContextServiceInterface, AbsoluteIri
 	private function mergeSchemaTerms(array $context, array $schemaContext): array {
 		foreach ($schemaContext as $term => $value) {
 			// Keep the shared prefixes from the base; merge the rest.
-			if ($term === 'or' || $term === 'xsd') {
+			if (in_array($term, ['or', 'xsd', 'foaf'], true) === true) {
 				continue;
 			}
 

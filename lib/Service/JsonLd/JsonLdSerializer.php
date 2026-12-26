@@ -61,6 +61,20 @@ class JsonLdSerializer implements JsonLdSerializerInterface {
 	private const RAW_PREFIX = 'or:raw#';
 
 	/**
+	 * The fragment that turns an object's document IRI into its thing IRI.
+	 *
+	 * @var string
+	 */
+	private const THING_FRAGMENT = '#this';
+
+	/**
+	 * The types of an object's document node.
+	 *
+	 * @var array<int, string>
+	 */
+	private const DOCUMENT_TYPES = ['foaf:Document', 'or:ObjectDocument'];
+
+	/**
 	 * Pagination keys of an `index()` result and the `or:` term each is
 	 * emitted under, in emission order.
 	 *
@@ -218,13 +232,13 @@ class JsonLdSerializer implements JsonLdSerializerInterface {
 	 */
 	#[\Override]
 	public function serializeIn(array $renderedObject, RegisterSchema $table): array {
-		$node = $this->buildNode(renderedObject: $renderedObject, target: new JsonLdTarget(register: $table->register, schema: $table->schema));
+		$graph = $this->buildNodes(renderedObject: $renderedObject, target: new JsonLdTarget(register: $table->register, schema: $table->schema));
 
-		// Prepend the @context reference (per-schema context document URL).
-		return array_merge(
-			['@context' => $this->contextService->getSchemaContextUrl($table->register, $table->schema)],
-			$node
-		);
+		// The thing and its document, under the per-schema context document URL.
+		return [
+			'@context' => $this->contextService->getSchemaContextUrl($table->register, $table->schema),
+			'@graph' => $graph,
+		];
 	}//end serializeIn()
 
 	/**
@@ -281,44 +295,71 @@ class JsonLdSerializer implements JsonLdSerializerInterface {
 				continue;
 			}
 
-			// Each node carries its own @id/@type but not a repeated @context.
-			$graph[] = $this->buildNode(renderedObject: $rendered, target: $target);
+			// Each object adds its thing and its document; no repeated @context.
+			array_push($graph, ...$this->buildNodes(renderedObject: $rendered, target: $target));
 		}
 
 		return $graph;
 	}//end buildGraph()
 
 	/**
-	 * Build a single JSON-LD node (no `@context`) from a rendered object array.
+	 * The two nodes of one object: the thing (`{doc}#this`, its `@type` and
+	 * data properties) and the document (`{doc}`, the record metadata that
+	 * `@self` held as `or:` terms). Neither carries `@context`.
 	 *
 	 * @param array<string, mixed> $renderedObject The rendered object.
 	 * @param JsonLdTarget         $target         The object's register and schema.
 	 *
-	 * @return array<string, mixed> The JSON-LD node.
+	 * @return array<int, array<string, mixed>> The thing node, then the document node.
+	 *
+	 * @spec openspec/changes/rdf-serialisation/specs/json-ld-output/spec.md#requirement-id-must-be-the-objects-thing-iri-distinct-from-its-document-iri
 	 */
-	private function buildNode(array $renderedObject, JsonLdTarget $target): array {
+	private function buildNodes(array $renderedObject, JsonLdTarget $target): array {
 		$self = ($renderedObject['@self'] ?? []);
 		if (is_array($self) === false) {
 			$self = [];
 		}
 
-		$node = [
-			'@id' => $this->resolveId(self: $self, target: $target),
-			'@type' => $this->contextService->getTypeForSchema($target->schema),
-		];
+		$document = $this->resolveDocumentIri(self: $self, target: $target);
+		$thingIri = self::thingIri(documentIri: $document);
 
-		// Lift @self metadata to or: terms (skip null/empty so the node stays lean).
-		foreach ($this->liftSelfMetadata(self: $self) as $term => $value) {
-			$node[$term] = $value;
-		}
+		$thing = [
+			'@id' => $thingIri,
+			'@type' => $this->contextService->getTypeForSchema($target->schema),
+			'foaf:isPrimaryTopicOf' => ['@id' => $document],
+		];
 
 		// Copy the object's data properties, escaping reserved keys.
 		foreach ($this->dataProperties(renderedObject: $renderedObject) as $key => $value) {
-			$node[$key] = $value;
+			$thing[$key] = $value;
 		}
 
-		return $node;
-	}//end buildNode()
+		$record = [
+			'@id' => $document,
+			'@type' => self::DOCUMENT_TYPES,
+			'foaf:primaryTopic' => ['@id' => $thingIri],
+		];
+
+		// Lift @self metadata to or: terms on the document (skip null/empty so it stays lean).
+		foreach ($this->liftSelfMetadata(self: $self) as $term => $value) {
+			$record[$term] = $value;
+		}
+
+		return [$thing, $record];
+	}//end buildNodes()
+
+	/**
+	 * The thing IRI of a document IRI: the document IRI plus `#this`.
+	 *
+	 * @param string $documentIri The object's document IRI.
+	 *
+	 * @return string The thing IRI.
+	 *
+	 * @spec openspec/changes/rdf-serialisation/specs/linked-data-description/spec.md
+	 */
+	public static function thingIri(string $documentIri): string {
+		return $documentIri . self::THING_FRAGMENT;
+	}//end thingIri()
 
 	/**
 	 * The data properties of a rendered object: `@self` dropped (it is lifted
@@ -348,17 +389,17 @@ class JsonLdSerializer implements JsonLdSerializerInterface {
 	}//end dataProperties()
 
 	/**
-	 * Resolve a node's `@id`: the canonical object URI, else the absolute
-	 * `objects#show` route URL.
+	 * Resolve an object's document IRI: the canonical object URI, else the
+	 * absolute `objects#show` route URL. The thing IRI is this plus `#this`.
 	 *
 	 * @param array<string, mixed> $self   The object's `@self` envelope.
 	 * @param JsonLdTarget         $target The object's register and schema.
 	 *
-	 * @return string The dereferenceable `@id`.
+	 * @return string The dereferenceable document IRI.
 	 *
 	 * @SuppressWarnings(PHPMD.StaticAccess) JsonLdRouteSlug is a stateless helper over its arguments; there is nothing to inject.
 	 */
-	private function resolveId(array $self, JsonLdTarget $target): string {
+	private function resolveDocumentIri(array $self, JsonLdTarget $target): string {
 		$uri = ($self['uri'] ?? null);
 		if (is_string($uri) === true && $uri !== '') {
 			return $uri;
@@ -373,11 +414,11 @@ class JsonLdSerializer implements JsonLdSerializerInterface {
 				'id' => (string)$uuid,
 			]
 		);
-	}//end resolveId()
+	}//end resolveDocumentIri()
 
 	/**
 	 * Lift the `@self` envelope into `or:`-prefixed JSON-LD terms. The `uri`
-	 * key is excluded (it is the node's `@id`); null/empty values are skipped.
+	 * key is excluded (it is the document node's `@id`); null/empty values are skipped.
 	 *
 	 * @param array<string, mixed> $self The `@self` envelope.
 	 *
@@ -386,7 +427,7 @@ class JsonLdSerializer implements JsonLdSerializerInterface {
 	private function liftSelfMetadata(array $self): array {
 		$lifted = [];
 		foreach ($self as $key => $value) {
-			// The uri is exposed as @id, not duplicated; empty values are skipped.
+			// The uri is the document's @id, not duplicated; empty values are skipped.
 			if ($key === 'uri' || $this->isEmptyMetadata(value: $value) === true) {
 				continue;
 			}
