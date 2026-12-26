@@ -159,3 +159,5 @@
 2026-12-25T21:02:13Z rc-6 start
 2026-12-25T21:04:50Z rc-6 end ConductionNL/humaniq#1784 PR #1785 schema test for sourceRef (already in schema)
 - 2026-12-25T21:04:50Z rc-6 run-end 25m reason:other: stackiq#3041 too large and released, one small story done, time used stories:ConductionNL/humaniq#1784
+2026-12-26T00:02:33Z rc-6 start
+pat-check rc-6 as=bobdebouwer-conduction expected=none pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=MISMATCH
