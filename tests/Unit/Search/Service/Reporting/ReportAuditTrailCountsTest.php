@@ -31,6 +31,7 @@ use OCA\OpenRegister\Kernel\Contracts\Core\SchemaLookupInterface;
 use OCA\OpenRegister\Search\Service\Reporting\ReportAuditTrailCounts;
 use OCA\OpenRegister\Search\Service\Reporting\ReportAuditTrailScope;
 use OCA\OpenRegister\Search\Service\Reporting\ReportPeriod;
+use OCA\OpenRegister\Search\Service\Reporting\ReportSectionRun;
 use OCA\OpenRegister\Search\Service\Reporting\ReportSectionSource;
 use OCP\IUser;
 use OCP\IUserSession;
@@ -55,17 +56,13 @@ final class FakeReadableAuditTrail implements ReadableAuditTrailInterface {
 	public function __construct(private readonly array $entries, private readonly array $readable) {
 	}
 
-	public function eachReadable(string $userId, array $filters, callable $visit): int {
+	public function readable(string $userId, array $filters): iterable {
 		$this->asked = ['user' => $userId, 'filters' => $filters];
-		$count = 0;
 		foreach ($this->entries as $entry) {
 			if (in_array($entry['object'], ($this->readable[$userId] ?? []), true) === true) {
-				$visit($entry);
-				$count++;
+				yield $entry;
 			}
 		}
-
-		return $count;
 	}
 }
 
@@ -95,6 +92,7 @@ class ReportAuditTrailCountsTest extends TestCase {
 		$lookup->method('resolveRegister')->willReturn($register);
 		$lookup->method('resolveSchemaWithin')->willReturn($schema);
 		$lookup->method('resolveSchema')->willReturn($schema);
+		$lookup->method('resolvePair')->willReturn(['register' => $register, 'schema' => $schema]);
 		$identity = $this->createMock(IUser::class);
 		$identity->method('getUID')->willReturn($user);
 		$session = $this->createMock(IUserSession::class);
@@ -112,7 +110,7 @@ class ReportAuditTrailCountsTest extends TestCase {
 	}
 
 	public function testGroupedByActionTheCountsEqualTheEntriesInTheTrail(): void {
-		$data = $this->counts()->data(self::source(), ['type' => 'grouped', 'groupBy' => 'action'], self::quarter());
+		$data = $this->counts()->data(new ReportSectionRun(self::source(), ['type' => 'grouped', 'groupBy' => 'action'], self::quarter()));
 
 		$this->assertSame(
 			[['key' => 'update', 'value' => 3], ['key' => 'create', 'value' => 2], ['key' => 'delete', 'value' => 1]],
@@ -121,20 +119,20 @@ class ReportAuditTrailCountsTest extends TestCase {
 	}
 
 	public function testASeriesByMonthCountsTheEntriesOfEachMonth(): void {
-		$data = $this->counts()->data(self::source(), ['type' => 'series', 'interval' => 'month'], self::quarter());
+		$data = $this->counts()->data(new ReportSectionRun(self::source(), ['type' => 'series', 'interval' => 'month'], self::quarter()));
 
 		$this->assertSame(['2026-01', '2026-02', '2026-03'], array_column($data['groups'], 'key'));
 		$this->assertSame([2, 2, 2], array_column($data['groups'], 'value'));
 	}
 
 	public function testATotalCountsEveryEntryUnderItsTitle(): void {
-		$data = $this->counts()->data(self::source(), ['type' => 'total', 'title' => 'Changes'], self::quarter());
+		$data = $this->counts()->data(new ReportSectionRun(self::source(), ['type' => 'total', 'title' => 'Changes'], self::quarter()));
 
 		$this->assertSame([['key' => 'Changes', 'value' => 6]], $data['groups']);
 	}
 
 	public function testEntriesOfObjectsTheUserMayNotReadAreNotCounted(): void {
-		$data = $this->counts(user: 'clerk')->data(self::source(), ['type' => 'grouped', 'groupBy' => 'action'], self::quarter());
+		$data = $this->counts(user: 'clerk')->data(new ReportSectionRun(self::source(), ['type' => 'grouped', 'groupBy' => 'action'], self::quarter()));
 
 		$this->assertSame('clerk', $this->trail->asked['user']);
 		$this->assertSame([['key' => 'create', 'value' => 1], ['key' => 'update', 'value' => 1]], $data['groups']);
@@ -142,7 +140,7 @@ class ReportAuditTrailCountsTest extends TestCase {
 
 	public function testTheWalkIsNarrowedToTheRegisterSchemaFiltersAndPeriod(): void {
 		$source = self::source(['register' => 'zaken', 'schema' => 'meldingen', 'filters' => ['action' => 'update', 'user' => 'ann']]);
-		$this->counts()->data($source, ['type' => 'total'], self::quarter());
+		$this->counts()->data(new ReportSectionRun($source, ['type' => 'total'], self::quarter()));
 
 		$this->assertSame(
 			[
@@ -158,43 +156,43 @@ class ReportAuditTrailCountsTest extends TestCase {
 
 	public function testWithoutRegisterTheSchemaIsLookedUpOnItsOwnAndWithNeitherTheWholeTrailIsRead(): void {
 		$counts = $this->counts();
-		$counts->data(self::source(['schema' => 'meldingen']), ['type' => 'total'], self::quarter());
+		$counts->data(new ReportSectionRun(self::source(['schema' => 'meldingen']), ['type' => 'total'], self::quarter()));
 		$this->assertSame(12, $this->trail->asked['filters']['schema']);
 		$this->assertArrayNotHasKey('register', $this->trail->asked['filters']);
 
-		$counts->data(self::source([]), ['type' => 'total'], self::quarter());
+		$counts->data(new ReportSectionRun(self::source([]), ['type' => 'total'], self::quarter()));
 		$this->assertSame(['created'], array_keys($this->trail->asked['filters']));
 	}
 
 	public function testListedRowsStayWithZeroAndUnknownGroupFieldsAreRefused(): void {
-		$data = $this->counts()->data(self::source(), ['type' => 'grouped', 'groupBy' => 'action', 'rows' => ['restore']], self::quarter());
+		$data = $this->counts()->data(new ReportSectionRun(self::source(), ['type' => 'grouped', 'groupBy' => 'action', 'rows' => ['restore']], self::quarter()));
 		$this->assertSame(['key' => 'restore', 'value' => 0], $data['groups'][0]);
 
 		$this->expectException(InvalidArgumentException::class);
-		$this->counts()->data(self::source(), ['type' => 'grouped', 'groupBy' => 'changed'], self::quarter());
+		$this->counts()->data(new ReportSectionRun(self::source(), ['type' => 'grouped', 'groupBy' => 'changed'], self::quarter()));
 	}
 
 	public function testAMetricSectionIsRefused(): void {
 		$this->expectException(InvalidArgumentException::class);
-		$this->counts()->data(self::source(), ['type' => 'metric', 'expression' => 'COUNT()'], self::quarter());
+		$this->counts()->data(new ReportSectionRun(self::source(), ['type' => 'metric', 'expression' => 'COUNT()'], self::quarter()));
 	}
 
 	public function testAFilterOnAFieldTheTrailCannotFilterIsRefused(): void {
 		$this->expectException(InvalidArgumentException::class);
 		$this->expectExceptionMessage('ipAddress');
-		$this->counts()->data(self::source(['filters' => ['ipAddress' => '10.0.0.1']]), ['type' => 'total'], self::quarter());
+		$this->counts()->data(new ReportSectionRun(self::source(['filters' => ['ipAddress' => '10.0.0.1']]), ['type' => 'total'], self::quarter()));
 	}
 
 	public function testAnUnknownRegisterIsNotFound(): void {
 		$lookup = $this->createMock(SchemaLookupInterface::class);
-		$lookup->method('resolveRegister')->willThrowException(new \Exception('Register "zaken" not found.'));
+		$lookup->method('resolvePair')->willThrowException(new \Exception('Register "zaken" not found.'));
 		$session = $this->createMock(IUserSession::class);
 		$session->method('getUser')->willReturn($this->signedIn());
 		$counts = new ReportAuditTrailCounts(new FakeReadableAuditTrail([], []), new ReportAuditTrailScope($lookup), $session);
 
 		$this->expectException(RuntimeException::class);
 		$this->expectExceptionMessage('Register "zaken" not found.');
-		$counts->data(self::source(), ['type' => 'total'], self::quarter());
+		$counts->data(new ReportSectionRun(self::source(), ['type' => 'total'], self::quarter()));
 	}
 
 	public function testNobodySignedInIsRefusedBeforeTheTrailIsRead(): void {
@@ -204,7 +202,7 @@ class ReportAuditTrailCountsTest extends TestCase {
 		$counts = new ReportAuditTrailCounts($trail, new ReportAuditTrailScope($this->createMock(SchemaLookupInterface::class)), $session);
 
 		try {
-			$counts->data(self::source([]), ['type' => 'total'], self::quarter());
+			$counts->data(new ReportSectionRun(self::source([]), ['type' => 'total'], self::quarter()));
 			$this->fail('An anonymous render must be refused.');
 		} catch (NotAuthorizedException) {
 			$this->assertSame([], $trail->asked);
@@ -213,14 +211,14 @@ class ReportAuditTrailCountsTest extends TestCase {
 
 	public function testATrailTooLongToCountIsABadRequestNotAServerError(): void {
 		$trail = $this->createMock(ReadableAuditTrailInterface::class);
-		$trail->method('eachReadable')->willThrowException(new \LengthException('narrow the period'));
+		$trail->method('readable')->willThrowException(new \LengthException('narrow the period'));
 		$session = $this->createMock(IUserSession::class);
 		$session->method('getUser')->willReturn($this->signedIn());
 		$counts = new ReportAuditTrailCounts($trail, new ReportAuditTrailScope($this->createMock(SchemaLookupInterface::class)), $session);
 
 		$this->expectException(InvalidArgumentException::class);
 		$this->expectExceptionMessage('narrow the period');
-		$counts->data(self::source([]), ['type' => 'total'], self::quarter());
+		$counts->data(new ReportSectionRun(self::source([]), ['type' => 'total'], self::quarter()));
 	}
 
 	private function signedIn(): IUser {

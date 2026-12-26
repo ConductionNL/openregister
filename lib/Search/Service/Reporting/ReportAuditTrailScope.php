@@ -54,26 +54,36 @@ class ReportAuditTrailScope {
 	 */
 	public function ids(ReportSectionSource $source): array {
 		try {
-			$scope = [];
-			$register = null;
-			if ($source->register !== '') {
-				$register = $this->lookup->resolveRegister(registerRef: $source->register);
-				$scope['register'] = (int)$register->getId();
-			}
-
-			if ($source->schema !== '' && $register !== null) {
-				$scope['schema'] = (int)$this->lookup->resolveSchemaWithin(register: $register, schemaRef: $source->schema)->getId();
-			}
-
-			if ($source->schema !== '' && $register === null) {
-				$scope['schema'] = (int)$this->lookup->resolveSchema(schemaRef: $source->schema)->getId();
-			}
+			return $this->resolved(source: $source);
 		} catch (Exception $e) {
 			// Not found, as an object source reports it: the controller answers 404 with this message.
 			throw new RuntimeException($e->getMessage(), 0, $e);
 		}
-
-		return $scope;
 	}//end ids()
 
+	/**
+	 * The ids, looked up: a schema within its register when both are named.
+	 *
+	 * @param ReportSectionSource $source The source.
+	 *
+	 * @return array<string, int>
+	 *
+	 * @throws Exception When a reference does not resolve.
+	 */
+	private function resolved(ReportSectionSource $source): array {
+		if ($source->register !== '' && $source->schema !== '') {
+			$pair = $this->lookup->resolvePair(registerRef: $source->register, schemaRef: $source->schema);
+			return ['register' => (int)$pair['register']->getId(), 'schema' => (int)$pair['schema']->getId()];
+		}
+
+		if ($source->register !== '') {
+			return ['register' => (int)$this->lookup->resolveRegister(registerRef: $source->register)->getId()];
+		}
+
+		if ($source->schema !== '') {
+			return ['schema' => (int)$this->lookup->resolveSchema(schemaRef: $source->schema)->getId()];
+		}
+
+		return [];
+	}//end resolved()
 }//end class

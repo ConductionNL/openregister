@@ -31,18 +31,20 @@ namespace OCA\OpenRegister\Kernel\Contracts;
 interface ReadableAuditTrailInterface {
 
 	/**
-	 * Hand every readable entry that matches the column filters to a visitor, newest first.
+	 * Every readable entry that matches the column filters, newest first.
 	 *
-	 * @param string                                $userId  The user whose rights decide what is readable.
-	 * @param array<string, mixed>                  $filters Column filters (`register`, `schema`, `action`, `user`,
-	 *                                                       and `created` as `['gte' => ..., 'lt' => ...]`).
-	 * @param callable(array<string, mixed>): void $visit   Called once per readable entry, with the entry as the scoped list shows it.
+	 * The entries are read page by page while the caller iterates, so a long
+	 * trail is never held in memory at once.
 	 *
-	 * @return int How many entries were handed to the visitor.
+	 * @param string               $userId  The user whose rights decide what is readable.
+	 * @param array<string, mixed> $filters Column filters (`register`, `schema`, `action`, `user`,
+	 *                                      and `created` as `['gte' => ..., 'lt' => ...]`).
 	 *
-	 * @throws \LengthException When the walk is longer than the trail allows one caller; narrow the filters.
+	 * @return iterable<array<string, mixed>> Each entry as the scoped list shows it.
+	 *
+	 * @throws \LengthException While iterating, when the walk is longer than the trail allows one caller; narrow the filters.
 	 *
 	 * @spec openspec/changes/report-audit-trail-source/specs/rapportage-bi-export/spec.md#requirement-a-report-template-can-count-the-audit-trail
 	 */
-	public function eachReadable(string $userId, array $filters, callable $visit): int;
+	public function readable(string $userId, array $filters): iterable;
 }//end interface

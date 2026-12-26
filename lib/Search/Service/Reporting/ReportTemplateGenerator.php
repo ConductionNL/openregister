@@ -66,6 +66,13 @@ class ReportTemplateGenerator {
 	public const DEFAULT_DATE_FIELD = '_created';
 
 	/**
+	 * Orders the sections and narrows one to another's keys (`within`).
+	 *
+	 * @var ReportSectionWithin
+	 */
+	private readonly ReportSectionWithin $within;
+
+	/**
 	 * Constructor.
 	 *
 	 * @param ReportSectionQuery  $sectionQuery  Counts each section with the caller's rights.
@@ -79,6 +86,7 @@ class ReportTemplateGenerator {
 		private readonly ?ReportTemplateAudience $audience = null,
 		private readonly ?ReportAuditTrailCounts $auditTrail = null,
 	) {
+		$this->within = new ReportSectionWithin();
 	}//end __construct()
 
 	/**
@@ -102,16 +110,15 @@ class ReportTemplateGenerator {
 		$byPosition = [];
 		$keys       = [];
 		$sets       = [];
-		$within     = new ReportSectionWithin();
-		foreach ($within->computingOrder(sections: $sections) as $position) {
+		foreach ($this->within->computingOrder(sections: $sections) as $position) {
 			$section = $sections[$position];
 			$current = $this->resolvedSection(template: $template, section: $section, period: $period, sets: $sets);
 			if (is_string($section['within'] ?? null) === true) {
-				$current['data'] = $within->limited(data: $current['data'], keys: ($keys[$section['within']] ?? []));
+				$current['data'] = $this->within->limited(data: $current['data'], keys: ($keys[$section['within']] ?? []));
 			}
 
 			if (is_string($section['key'] ?? null) === true) {
-				$keys[$section['key']] = $within->keysOf(data: $current['data']);
+				$keys[$section['key']] = $this->within->keysOf(data: $current['data']);
 				$sets[$section['key']] = ['within' => count($keys[$section['key']]), 'groups' => count((array)($current['data']['groups'] ?? []))];
 			}
 
@@ -221,7 +228,7 @@ class ReportTemplateGenerator {
 	 */
 	private function resolvedSection(array $template, array $section, ReportPeriod $period, array $sets=[]): array {
 		$source = new ReportSectionSource(template: $template, section: $section);
-		$data = $this->sectionData(source: $source, section: $section, period: $period, sets: $sets);
+		$data = $this->sectionData(run: new ReportSectionRun(source: $source, section: $section, period: $period), sets: $sets);
 
 		return [
 			'widget' => [
@@ -242,9 +249,7 @@ class ReportTemplateGenerator {
 	/**
 	 * A section's data: counted over the audit trail or over stored objects, as its source says.
 	 *
-	 * @param ReportSectionSource  $source  Where the section counts.
-	 * @param array<string, mixed> $section The section.
-	 * @param ReportPeriod         $period  The period.
+	 * @param ReportSectionRun                               $run  The section, its source and the period.
 	 * @param array<string, array{within: int, groups: int}> $sets The sections rendered so far, by key; an object section reads them.
 	 *
 	 * @return array<string, mixed>
@@ -253,16 +258,16 @@ class ReportTemplateGenerator {
 	 *
 	 * @spec openspec/changes/report-audit-trail-source/specs/rapportage-bi-export/spec.md#requirement-a-report-template-can-count-the-audit-trail
 	 */
-	private function sectionData(ReportSectionSource $source, array $section, ReportPeriod $period, array $sets): array {
-		if ($source->type !== 'auditTrail') {
-			return $this->sectionQuery->data(source: $source, section: $section, period: $period, sets: $sets);
+	private function sectionData(ReportSectionRun $run, array $sets): array {
+		if ($run->source->type !== 'auditTrail') {
+			return $this->sectionQuery->data(source: $run->source, section: $run->section, period: $run->period, sets: $sets);
 		}
 
 		if ($this->auditTrail === null) {
 			throw new InvalidArgumentException('The audit trail is not available as a report data source here');
 		}
 
-		return $this->auditTrail->data(source: $source, section: $section, period: $period);
+		return $this->auditTrail->data(run: $run);
 	}//end sectionData()
 
 	/**

@@ -49,12 +49,11 @@ class ReadableAuditTrailEntriesTest extends TestCase
             }
         );
 
-        $ids   = [];
-        $count = (new ReadableAuditTrailEntries($lister))->eachReadable('ann', ['action' => 'update'], function (array $entry) use (&$ids): void {
+        $ids = [];
+        foreach ((new ReadableAuditTrailEntries($lister))->readable('ann', ['action' => 'update']) as $entry) {
             $ids[] = $entry['id'];
-        });
+        }
 
-        $this->assertSame(3, $count);
         $this->assertSame([1, 2, 3], $ids);
         $this->assertSame([null, 'c1', 'c2'], $seen);
     }
@@ -67,7 +66,8 @@ class ReadableAuditTrailEntriesTest extends TestCase
             ->willReturn(['results' => [], 'nextCursor' => 'more']);
 
         $this->expectException(LengthException::class);
-        (new ReadableAuditTrailEntries($lister))->eachReadable('ann', [], static function (array $entry): void {
-        });
+        foreach ((new ReadableAuditTrailEntries($lister))->readable('ann', []) as $entry) {
+            $this->fail('No page holds an entry.');
+        }
     }
 }

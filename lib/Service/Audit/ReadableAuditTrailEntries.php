@@ -52,39 +52,31 @@ class ReadableAuditTrailEntries implements ReadableAuditTrailInterface {
 	}//end __construct()
 
 	/**
-	 * Hand every readable entry that matches the column filters to a visitor, newest first.
+	 * Every readable entry that matches the column filters, newest first, read page by page.
 	 *
-	 * @param string                                $userId  The user whose rights decide what is readable.
-	 * @param array<string, mixed>                  $filters Column filters.
-	 * @param callable(array<string, mixed>): void $visit   Called once per readable entry.
+	 * @param string               $userId  The user whose rights decide what is readable.
+	 * @param array<string, mixed> $filters Column filters.
 	 *
-	 * @return int How many entries were handed to the visitor.
+	 * @return iterable<array<string, mixed>>
 	 *
-	 * @throws LengthException When the walk needs more than MAX_PAGES pages.
+	 * @throws LengthException While iterating, when the walk needs more than MAX_PAGES pages.
 	 *
 	 * @spec openspec/changes/report-audit-trail-source/specs/rapportage-bi-export/spec.md#requirement-a-report-template-can-count-the-audit-trail
 	 */
 	#[\Override]
-	public function eachReadable(string $userId, array $filters, callable $visit): int {
+	public function readable(string $userId, array $filters): iterable {
 		$query = $this->lister->query(filters: $filters);
 		$cursor = null;
-		$count = 0;
 		for ($pages = 0; $pages < self::MAX_PAGES; $pages++) {
-			$page = $this->lister->page(
-				userId: $userId,
-				options: new TrailPageOptions(limit: ReadableAuditTrailLister::MAX_LIMIT, cursor: $cursor, query: $query)
-			);
-			foreach (($page['results'] ?? []) as $entry) {
-				$visit($entry);
-				$count++;
-			}
-
+			$options = new TrailPageOptions(limit: ReadableAuditTrailLister::MAX_LIMIT, cursor: $cursor, query: $query);
+			$page = $this->lister->page(userId: $userId, options: $options);
+			yield from array_values($page['results'] ?? []);
 			$cursor = ($page['nextCursor'] ?? null);
 			if ($cursor === null) {
-				return $count;
+				return;
 			}
 		}
 
 		throw new LengthException('The audit trail is too long to count in one report; narrow the period or the filters.');
-	}//end eachReadable()
+	}//end readable()
 }//end class
