@@ -28,20 +28,44 @@ namespace OCA\OpenRegister\Kernel\Contracts\Core;
 final class OwnerHandoff {
 
 	/**
-	 * True to send no notice when the previous owner is the caller.
+	 * Constructor; build one with {@see self::toOwner()} or {@see self::quietlyTo()}.
 	 *
-	 * Set by a caller that hands over records it held itself, such as a flow
-	 * whose run identity owned them.
+	 * @param string $newOwner       The user id of the new owner.
+	 * @param bool   $quietForCaller True to send no notice when the previous owner is the caller.
 	 *
-	 * @var boolean
+	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) Private: only the named constructors below pass the flag.
 	 */
-	public bool $quietForCaller = false;
+	private function __construct(
+		public readonly string $newOwner,
+		public readonly bool $quietForCaller,
+	) {
+	}//end __construct()
 
 	/**
-	 * Constructor.
+	 * A handover whose previous owner is told, also when that owner is the caller.
 	 *
 	 * @param string $newOwner The user id of the new owner.
+	 *
+	 * @return self The handoff.
+	 *
+	 * @spec openspec/changes/flow-write-owner/specs/flow-object-write-node/spec.md
 	 */
-	public function __construct(public readonly string $newOwner) {
-	}//end __construct()
+	public static function toOwner(string $newOwner): self {
+		return new self(newOwner: $newOwner, quietForCaller: false);
+	}//end toOwner()
+
+	/**
+	 * A handover that sends no notice when the previous owner is the caller.
+	 *
+	 * Used by a caller that hands over records it held itself, such as a flow whose run identity owned them.
+	 *
+	 * @param string $newOwner The user id of the new owner.
+	 *
+	 * @return self The handoff.
+	 *
+	 * @spec openspec/changes/flow-write-owner/specs/flow-object-write-node/spec.md
+	 */
+	public static function quietlyTo(string $newOwner): self {
+		return new self(newOwner: $newOwner, quietForCaller: true);
+	}//end quietlyTo()
 }//end class

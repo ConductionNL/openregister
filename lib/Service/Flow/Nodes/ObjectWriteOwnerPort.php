@@ -55,12 +55,15 @@ final class ObjectWriteOwnerPort {
 	 *
 	 * @return OwnerHandoff The handoff.
 	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) toOwner() and quietlyTo() are the named constructors of the immutable handoff.
+	 *
 	 * @spec openspec/changes/flow-write-owner/specs/flow-object-write-node/spec.md
 	 */
 	public function handoff(ObjectWriteItem $item): OwnerHandoff {
-		$handoff = new OwnerHandoff(newOwner: (string)$item->owner);
-		$handoff->quietForCaller = $item->ownerFromRunIdentity;
+		if ($item->ownerFromRunIdentity === true) {
+			return OwnerHandoff::quietlyTo(newOwner: (string)$item->owner);
+		}
 
-		return $handoff;
+		return OwnerHandoff::toOwner(newOwner: (string)$item->owner);
 	}//end handoff()
 }//end class
