@@ -736,3 +736,8 @@ pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PA
 2026-12-26T23:29:27Z cx-6 end ConductionNL/dossiq#10353 dossiq#10485 into feature/test-coverage links six A-M scenarios, released
 - 2026-12-26T23:29:27Z cx-6 run-end 38m reason:other: queue empty, story blocked on openregister#17840, coverage slices pushed stories:ConductionNL/openregister#16595,ConductionNL/dossiq#10349,ConductionNL/dossiq#10353,ConductionNL/openregister#17840
 2026-12-26T23:32:48Z cx-2 start pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
+2026-12-26T23:39:56Z cx-3 start pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
+- 2026-12-26T23:49:28Z cx-8 end ConductionNL/openregister#17840 profiled: sandbox figures were Xdebug; without it all four operations fit the budget; script and draft #17849
+- 2026-12-26T23:49:28Z cx-8 end ConductionNL/openregister#17740 list path fixed and Newman round trip added; ready as #17857
+- 2026-12-26T23:49:28Z cx-8 run-end 36m reason:other: reviews done (17789 17799 17812 17810 approved, 17686 accepted), queue empty, two stories advanced stories:ConductionNL/openregister#17840,ConductionNL/openregister#17740
+2026-12-26T23:47:10Z cx-4 start pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
