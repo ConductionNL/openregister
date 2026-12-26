@@ -29,7 +29,7 @@ use OCP\EventDispatcher\IEventListener;
 use Twig\TwigFunction;
 
 /**
- * Registers `resolveUser(value, fallback)` through the mapping function seam.
+ * Registers `resolveUser(value, fallback)` and `userEmail(id)` through the mapping function seam.
  *
  * Through the seam rather than in the built-in extension, so the mapping engine
  * keeps no dependency on the account directory and the function is allowlisted
@@ -44,7 +44,7 @@ class MappingUserFunctionsListener implements IEventListener {
 	/**
 	 * Constructor.
 	 *
-	 * @param MappingUserResolver $resolver Resolves an id, email address or display name to an account.
+	 * @param MappingUserResolver $resolver Resolves an id, email address or display name to an account, and an account to its email address.
 	 */
 	public function __construct(
 		private readonly MappingUserResolver $resolver,
@@ -52,13 +52,14 @@ class MappingUserFunctionsListener implements IEventListener {
 	}//end __construct()
 
 	/**
-	 * Register the function on the event.
+	 * Register the functions on the event.
 	 *
 	 * @param Event $event The event.
 	 *
 	 * @return void
 	 *
 	 * @spec openspec/changes/flow-engine-sync-readiness/specs/flow-expression-extensions/spec.md
+	 * @spec openspec/changes/mapping-user-email/specs/flow-expression-extensions/spec.md
 	 */
 	#[\Override]
 	public function handle(Event $event): void {
@@ -67,5 +68,6 @@ class MappingUserFunctionsListener implements IEventListener {
 		}
 
 		$event->registerFunction(new TwigFunction(name: 'resolveUser', callable: [$this->resolver, 'resolve']));
+		$event->registerFunction(new TwigFunction(name: 'userEmail', callable: [$this->resolver, 'email']));
 	}//end handle()
 }//end class
