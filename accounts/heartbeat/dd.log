@@ -1138,3 +1138,5 @@ pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present
 2026-12-26T22:42:09Z dd-5 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
 2026-12-26T22:44:10Z dd-7 end ConductionNL/openregister#16979 PR #17810: five hub classes under the fan-in bound (CredentialBroker 20->9, TaskMapper 28->1, EntityRecognitionHandler 14->6, FlowService 14->9, ConditionMatcher 17->3); reviews: approved #17761 #17770 #17772; merged main into red #16549
 - 2026-12-26T22:44:10Z dd-7 run-end 50m reason:other: run time used stories:ConductionNL/openregister#16979
+2026-12-26T22:49:06Z dd-6 start
+pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
