@@ -454,3 +454,5 @@
 - 2026-12-26T10:55:34Z jc-4 end ConductionNL/openregister#16981 EngineRows coupling 17 to 13 in #17465
 - 2026-12-26T10:55:34Z jc-4 run-end 36m reason:context-full stories:ConductionNL/openregister#16981
 2026-12-26T11:45:42Z jc-4 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
+2026-12-26T12:20:34Z jc-4 end ConductionNL/openregister#16981 PR 17496 PdfDocumentSanitizer coupling 13 to 12
+- 2026-12-26T12:20:34Z jc-4 run-end 50m reason:other: time used, story 16981 slice 17496 opened stories:ConductionNL/openregister#16981
