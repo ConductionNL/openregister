@@ -10,3 +10,4 @@ pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present s
 2026-12-26T14:03:30Z ag-7 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
 - 2026-12-26T14:07:30Z ag-6 end ConductionNL/versioniq#1207 PR #1250 covers promotion rollback scenario (7 -> 6 uncovered)
 - 2026-12-26T14:07:30Z ag-6 run-end 25m reason:other: pool saturated, most ready stories already built and awaiting review; one coverage scenario done stories:ConductionNL/versioniq#1207
+- 2026-12-26T14:11:43Z ag-8 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
