@@ -34,6 +34,8 @@ use DateTimeImmutable;
 
 /**
  * Evaluates an audit's population into a run, writing failures in batches.
+ *
+ * @spec openspec/specs/data-quality-scoring/spec.md#requirement-a-quality-audit-run-is-kept-with-its-failures-and-the-tolerance-it-was-judged-against-req-rcn-004
  */
 class QualityAuditPassRunner {
 
@@ -59,6 +61,8 @@ class QualityAuditPassRunner {
 	 * @param DateTimeImmutable $at The moment.
 	 *
 	 * @return DateTime The same moment, mutable.
+	 *
+	 * @spec openspec/specs/data-quality-scoring/spec.md#requirement-a-quality-audit-run-is-kept-with-its-failures-and-the-tolerance-it-was-judged-against-req-rcn-004
 	 */
 	public function moment(DateTimeImmutable $at): DateTime {
 		return DateTime::createFromImmutable($at);
