@@ -537,6 +537,269 @@ import {
 /**
  * The state every instance of this component starts from.
  */
+/**
+ * The data of a new saved view: only the query parameters, not UI state like
+ * pagination, sorting or columns.
+ *
+ * @param {object} vm The sidebar.
+ * @return {object} The view to create.
+ */
+function newViewData(vm) {
+	return {
+		name: vm.viewName.trim(),
+		description: vm.viewDescription || '',
+		isPublic: vm.viewIsPublic,
+		isDefault: vm.viewIsDefault,
+		configuration: vm.viewConfiguration(),
+		presentation: vm.viewPresentation,
+	}
+}
+
+/**
+ * Clear the save-view form and hide it.
+ *
+ * @param {object} vm The sidebar.
+ * @return {void}
+ */
+function clearSaveForm(vm) {
+	vm.viewName = ''
+	vm.viewNameTouched = false
+	vm.viewDescription = ''
+	vm.viewIsPublic = false
+	vm.viewIsDefault = false
+	vm.resetViewPresentation()
+	vm.showSaveForm = false
+}
+
+/**
+ * Say a view could not be saved; a refused presentation stays in the form,
+ * under the field it names.
+ *
+ * @param {object} vm The sidebar.
+ * @param {Error} error What went wrong.
+ * @return {void}
+ */
+function reportSaveFailure(vm, error) {
+	console.error('Error saving view:', error)
+	vm.viewPresentationErrors = presentationErrorsFrom(saveFailureMessage(error))
+	showError(
+		vm.t('openregister', 'Failed to save view: {error}', {
+			error: error.message,
+		}),
+	)
+}
+
+/**
+ * Say a view could not be loaded.
+ *
+ * @param {object} vm The sidebar.
+ * @param {Error} error What went wrong.
+ * @return {void}
+ */
+function reportLoadFailure(vm, error) {
+	console.error('Error loading view:', error)
+	showError(
+		vm.t('openregister', 'Failed to load view: {error}', {
+			error: error.message,
+		}),
+	)
+}
+
+/**
+ * The id of the signed-in user, or undefined.
+ *
+ * @return {string|undefined} The user id.
+ */
+function currentUserId() {
+	// TODO: Remove this once we have a proper user store
+	// eslint-disable-next-line @nextcloud/no-deprecations
+	return OC.getCurrentUser()?.uid
+}
+
+/**
+ * The signed-in user's id; says so when nobody is signed in.
+ *
+ * @param {object} vm The sidebar.
+ * @return {string|null} The user id, or null.
+ */
+function requireUser(vm) {
+	const currentUser = currentUserId()
+	if (!currentUser) {
+		showError(vm.t('openregister', 'You must be logged in to favorite views'))
+		return null
+	}
+	return currentUser
+}
+
+/**
+ * Say a favourite was added or removed.
+ *
+ * @param {object} vm The sidebar.
+ * @param {boolean} wasFavorited Whether the view was a favourite before.
+ * @return {void}
+ */
+function reportFavoriteChange(vm, wasFavorited) {
+	showSuccess(
+		wasFavorited
+			? vm.t('openregister', 'Removed from favorites')
+			: vm.t('openregister', 'Added to favorites'),
+	)
+}
+
+/**
+ * Say the favourite status could not be updated.
+ *
+ * @param {object} vm The sidebar.
+ * @param {Error} error What went wrong.
+ * @return {void}
+ */
+function reportFavoriteFailure(vm, error) {
+	console.error('Error toggling favorite:', error)
+	showError(vm.t('openregister', 'Failed to update favorite status'))
+}
+
+/**
+ * The headers of a view PATCH.
+ *
+ * @return {object} The headers.
+ */
+function patchHeaders() {
+	return {
+		'Content-Type': 'application/json',
+		requesttoken: OC.requestToken,
+	}
+}
+
+/**
+ * PATCH only a view's favoredBy property.
+ *
+ * @param {object} view The view.
+ * @param {Array<string>} favoredBy The new favoredBy list.
+ * @return {Promise<void>}
+ */
+async function sendFavoredBy(view, favoredBy) {
+	const url = generateUrl(
+		`/apps/openregister/api/v1/views/${view.id || view.uuid}`,
+	)
+	const response = await fetch(url, {
+		method: 'PATCH',
+		headers: patchHeaders(),
+		body: JSON.stringify({ favoredBy }),
+	})
+	if (!response.ok) {
+		throw new Error('Failed to toggle favorite status')
+	}
+}
+
+/**
+ * The data to update the active saved view with.
+ *
+ * @param {object} vm The sidebar.
+ * @return {object} The view data.
+ */
+function activeViewData(vm) {
+	const active = viewsStore.activeView
+	return {
+		name: vm.activeViewName.trim(),
+		description: active.description || '',
+		isPublic: active.isPublic,
+		isDefault: active.isDefault,
+		configuration: vm.viewConfiguration(),
+	}
+}
+
+/**
+ * Say the active view could not be updated.
+ *
+ * @param {object} vm The sidebar.
+ * @param {Error} error What went wrong.
+ * @return {void}
+ */
+function reportUpdateFailure(vm, error) {
+	console.error('Error updating view:', error)
+	showError(
+		vm.t('openregister', 'Failed to update view: {error}', {
+			error: error.message,
+		}),
+	)
+}
+
+/**
+ * Search with the current filters and facets and say how long it took.
+ *
+ * @param {object} vm The sidebar.
+ * @return {Promise<{total: number, time: number}>} The result count and time in ms.
+ */
+async function timedSearch(vm) {
+	const startTime = performance.now()
+	await vm.performSearchWithFacets()
+	return {
+		total: objectStore.pagination.total || 0,
+		time: Math.round(performance.now() - startTime),
+	}
+}
+
+/**
+ * The facetable fields of the searched schema, or none without properties.
+ *
+ * @param {object} vm The sidebar.
+ * @return {object} The fields.
+ */
+function facetableFieldsOf(vm) {
+	const searchSchema = objectStore.searchSchema
+	return searchSchema?.properties
+		? { object_fields: vm.resolveInheritedProperties(searchSchema) }
+		: {}
+}
+
+/**
+ * Mark the object search as running or finished.
+ *
+ * @param {object} vm The sidebar.
+ * @param {boolean} on Whether a search is running.
+ * @return {void}
+ */
+function setSearching(vm, on) {
+	vm.searchLoading = on
+	objectStore.loading = on
+}
+
+/**
+ * Whether a register and schema are chosen, so facets can be discovered.
+ *
+ * @return {boolean} True when both are set.
+ */
+function canDiscoverFacets() {
+	return Boolean(
+		objectStore.searchParams.register && objectStore.searchParams.schema,
+	)
+}
+
+/**
+ * Fetch the facets of the current search without any results.
+ *
+ * @return {Promise<void>}
+ */
+function refetchFacets() {
+	return objectStore.refetchSearchCollection({
+		_facets: 'extend',
+		_limit: 0,
+	})
+}
+
+/**
+ * Forget the facets after discovering them failed.
+ *
+ * @param {object} vm The sidebar.
+ * @param {Error} error What went wrong.
+ * @return {void}
+ */
+function reportFacetFailure(vm, error) {
+	console.error('Error loading complete faceting data:', error)
+	vm.facetableFields = null
+	vm.facetData = null
+}
+
 const INITIAL_STATE = {
 	activeTab: 'search-tab', // Active tab tracker
 	registerLoading: false,
@@ -1499,34 +1762,15 @@ export default {
 			// Clear the input after adding terms
 			this.searchQuery = ''
 
-			// Start performance timing
-			const startTime = performance.now()
-
 			try {
-				this.searchLoading = true
-				objectStore.loading = true
+				setSearching(this, true)
 				this.lastSearchStats = null
-
-				// Apply all filters (search terms + facet filters) and perform search with facets
-				await this.performSearchWithFacets()
-
-				// Calculate performance statistics
-				const endTime = performance.now()
-				const executionTime = Math.round(endTime - startTime)
-
-				this.lastSearchStats = {
-					total: objectStore.pagination.total || 0,
-					time: executionTime,
-				}
+				this.lastSearchStats = await timedSearch(this)
 			} catch {
 				// Search failed - error is handled by setting lastSearchStats to defaults
-				this.lastSearchStats = {
-					total: 0,
-					time: 0,
-				}
+				this.lastSearchStats = { total: 0, time: 0 }
 			} finally {
-				this.searchLoading = false
-				objectStore.loading = false
+				setSearching(this, false)
 			}
 			// Reflect search terms in URL
 			this.updateRouteQueryFromState()
@@ -1551,30 +1795,15 @@ export default {
 		 * @return {Promise<void>}
 		 */
 		async discoverFacets() {
-			if (
-				!objectStore.searchParams.register
-				|| !objectStore.searchParams.schema
-			)
-				return
+			if (!canDiscoverFacets()) return
 			try {
 				this.facetsLoading = true
 				this.facetableFields = null
-				await objectStore.refetchSearchCollection({
-					_facets: 'extend',
-					_limit: 0,
-				})
+				await refetchFacets()
 				this.facetData = objectStore.searchFacets || null
-				const searchSchema = objectStore.searchSchema
-				this.facetableFields = searchSchema?.properties
-					? {
-							object_fields:
-								this.resolveInheritedProperties(searchSchema),
-						}
-					: {}
+				this.facetableFields = facetableFieldsOf(this)
 			} catch (error) {
-				console.error('Error loading complete faceting data:', error)
-				this.facetableFields = null
-				this.facetData = null
+				reportFacetFailure(this, error)
 			} finally {
 				this.facetsLoading = false
 			}
@@ -1907,47 +2136,16 @@ export default {
 			if (!this.viewName.trim()) return
 
 			try {
-				// Only save query parameters (not UI state like pagination, sorting, columns)
-				const viewData = {
-					name: this.viewName.trim(),
-					description: this.viewDescription || '',
-					isPublic: this.viewIsPublic,
-					isDefault: this.viewIsDefault,
-					configuration: this.viewConfiguration(),
-					presentation: this.viewPresentation,
-				}
-
-				const newView = await viewsStore.createView(viewData)
-
+				const newView = await viewsStore.createView(newViewData(this))
 				// Refresh the view list to show the newly created view
 				await viewsStore.fetchViews()
-
 				// Set the newly created view as active
 				viewsStore.activeView = newView
 				this.activeViewName = viewsStore.activeView.name
-
-				// Clear form data and hide form
-				this.viewName = ''
-				this.viewNameTouched = false
-				this.viewDescription = ''
-				this.viewIsPublic = false
-				this.viewIsDefault = false
-				this.resetViewPresentation()
-				this.showSaveForm = false
-
-				// Show success message
+				clearSaveForm(this)
 				showSuccess(this.t('openregister', 'View saved successfully!'))
 			} catch (error) {
-				console.error('Error saving view:', error)
-				// A refused presentation stays in the form, under the field it names.
-				this.viewPresentationErrors = presentationErrorsFrom(
-					saveFailureMessage(error),
-				)
-				showError(
-					this.t('openregister', 'Failed to save view: {error}', {
-						error: error.message,
-					}),
-				)
+				reportSaveFailure(this, error)
 			}
 		},
 
@@ -1999,35 +2197,18 @@ export default {
 			if (!viewsStore.activeView || !this.activeViewName.trim()) return
 
 			try {
-				// Get the current search state
-				const viewData = {
-					name: this.activeViewName.trim(),
-					description: viewsStore.activeView.description || '',
-					isPublic: viewsStore.activeView.isPublic,
-					isDefault: viewsStore.activeView.isDefault,
-					configuration: this.viewConfiguration(),
-				}
-
 				const updatedView = await viewsStore.updateView(
 					viewsStore.activeView.id || viewsStore.activeView.uuid,
-					viewData,
+					activeViewData(this),
 				)
-
 				// Refresh the view list to show the updated view
 				await viewsStore.fetchViews()
-
 				// Update the active view with the latest data
 				viewsStore.activeView = updatedView
 				this.activeViewName = viewsStore.activeView.name
-
 				showSuccess(this.t('openregister', 'View updated successfully!'))
 			} catch (error) {
-				console.error('Error updating view:', error)
-				showError(
-					this.t('openregister', 'Failed to update view: {error}', {
-						error: error.message,
-					}),
-				)
+				reportUpdateFailure(this, error)
 			}
 		},
 
@@ -2063,25 +2244,15 @@ export default {
 		 */
 		async loadView(view) {
 			try {
-				// Fetch the full view details
 				const fullView = await viewsStore.fetchView(view.id || view.uuid)
-
-				// Set as active view
 				viewsStore.activeView = fullView
 				this.activeViewName = fullView.name || ''
-
 				// Apply the view configuration to current search state
 				this.applyViewConfiguration(fullView)
-
 				// Switch to search tab to see the applied configuration
 				this.activeTab = 'search-tab'
 			} catch (error) {
-				console.error('Error loading view:', error)
-				showError(
-					this.t('openregister', 'Failed to load view: {error}', {
-						error: error.message,
-					}),
-				)
+				reportLoadFailure(this, error)
 			}
 		},
 
@@ -2136,36 +2307,19 @@ export default {
 		 */
 		async toggleFavorite(view) {
 			try {
-				// TODO: Remove this once we have a proper user store
-				// eslint-disable-next-line @nextcloud/no-deprecations
-				const currentUser = OC.getCurrentUser()?.uid
-				if (!currentUser) {
-					showError(
-						this.t(
-							'openregister',
-							'You must be logged in to favorite views',
-						),
-					)
-					return
-				}
+				const currentUser = requireUser(this)
+				if (!currentUser) return
 
-				const isFavorited = this.isFavorited(view)
+				const wasFavorited = this.isFavorited(view)
 				await this.patchFavoredBy(
 					view,
 					this.toggledFavoredBy(view, currentUser),
 				)
-
 				// Refresh views list to get updated favoredBy
 				await viewsStore.fetchViews()
-
-				showSuccess(
-					!isFavorited
-						? this.t('openregister', 'Added to favorites')
-						: this.t('openregister', 'Removed from favorites'),
-				)
+				reportFavoriteChange(this, wasFavorited)
 			} catch (error) {
-				console.error('Error toggling favorite:', error)
-				showError(this.t('openregister', 'Failed to update favorite status'))
+				reportFavoriteFailure(this, error)
 			}
 		},
 
@@ -2191,22 +2345,7 @@ export default {
 		 * @return {Promise<void>}
 		 */
 		async patchFavoredBy(view, favoredBy) {
-			const response = await fetch(
-				generateUrl(
-					`/apps/openregister/api/v1/views/${view.id || view.uuid}`,
-				),
-				{
-					method: 'PATCH',
-					headers: {
-						'Content-Type': 'application/json',
-						requesttoken: OC.requestToken,
-					},
-					body: JSON.stringify({ favoredBy }),
-				},
-			)
-			if (!response.ok) {
-				throw new Error('Failed to toggle favorite status')
-			}
+			await sendFavoredBy(view, favoredBy)
 		},
 
 		/**
