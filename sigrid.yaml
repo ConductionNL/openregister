@@ -2849,6 +2849,7 @@ components:
       - ".*/lib/Service/Configuration/GitHubRequestValidatorInterface[.]php"
       - ".*/lib/Service/Configuration/GitLabApiClient[.]php"
       - ".*/lib/Service/Configuration/GitLabApiSettings[.]php"
+      - ".*/lib/Service/Configuration/GitLabFileReaderInterface[.]php"
       - ".*/lib/Service/Configuration/GitLabHandler[.]php"
       - ".*/lib/Service/Configuration/GitLabHandlerInterface[.]php"
       - ".*/lib/Service/Configuration/GitLabProjectRef[.]php"
