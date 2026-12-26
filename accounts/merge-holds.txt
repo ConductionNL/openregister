@@ -1,14 +1,13 @@
-# PRs the pool merge held at 2026-12-26T17:40:28Z: <repo>#<n> <reason>. Rewritten every run; red-PR stories fix these.
+# PRs the pool merge held at 2026-12-26T18:39:06Z: <repo>#<n> <reason>. Rewritten every run; red-PR stories fix these.
+dossiq#10170 new red: Install packages on a clean instance;
 dossiq#10251 not mergeable (CONFLICTING)
 dossiq#10253 not mergeable (CONFLICTING)
 dossiq#10418 new red: Frontend Tests (unit);
-humaniq#1803 not mergeable (CONFLICTING)
+humaniq#1806 not mergeable (CONFLICTING)
 integriq#5031 new red: PHPUnit (PHP 8.4, NC stable35, sqlite);
 integriq#5037 new red: PHPUnit (PHP 8.4, NC stable35, sqlite);
+integriq#5354 merge refused (clean): gh: Pull Request has merge conflicts (HTTP 405) 
 openregister#16482 not mergeable (CONFLICTING)
-openregister#16502 not mergeable (CONFLICTING)
-openregister#16511 not mergeable (CONFLICTING)
-openregister#16555 not mergeable (CONFLICTING)
 openregister#16638 not mergeable (CONFLICTING)
 openregister#16649 not mergeable (CONFLICTING)
 openregister#16913 not mergeable (CONFLICTING)
@@ -21,14 +20,14 @@ openregister#17366 not mergeable (CONFLICTING)
 openregister#17400 not mergeable (CONFLICTING)
 openregister#17405 new red: Hydra Gates Newman API Test Suite;
 openregister#17422 not mergeable (CONFLICTING)
-openregister#17627 not mergeable (CONFLICTING)
-openregister#17642 not mergeable (CONFLICTING)
-openregister#17646 not mergeable (CONFLICTING)
-pipelinq#5696 not mergeable (CONFLICTING)
+openregister#17629 not mergeable (CONFLICTING)
+openregister#17634 not mergeable (CONFLICTING)
+openregister#17655 not mergeable (CONFLICTING)
+pipelinq#5589 not mergeable (CONFLICTING)
+pipelinq#5740 merge refused (clean): gh: Pull Request has merge conflicts (HTTP 405) 
 portaliq#5005 not mergeable (CONFLICTING)
-portaliq#5299 not mergeable (CONFLICTING)
 portaliq#5317 not mergeable (CONFLICTING)
 portaliq#5375 not mergeable (CONFLICTING)
-shillinq#4396 not mergeable (CONFLICTING)
-stackiq#3113 not mergeable (CONFLICTING)
+shillinq#4209 not mergeable (CONFLICTING)
+shillinq#4408 not mergeable (CONFLICTING)
 thematiq#3697 new red: PHPUnit (PHP 8.4, NC stable35, sqlite);
