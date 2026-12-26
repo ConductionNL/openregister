@@ -56,6 +56,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 
 /**
  * @covers \OCA\OpenRegister\Service\Task\TaskFormSubjectWriter
+ * @covers \OCA\OpenRegister\Service\Task\TaskSubjectTransitionWrite
  * @covers \OCA\OpenRegister\Service\Task\TaskFormInlineSave
  * @uses \OCA\OpenRegister\Service\Task\TaskFormSubmission
  * @uses \OCA\OpenRegister\Service\Task\TaskSubjectTransition

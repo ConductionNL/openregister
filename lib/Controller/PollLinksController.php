@@ -27,9 +27,8 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Controller;
 
-use DateTime;
-use Closure;
 use Exception;
+use OCA\OpenRegister\Controller\Support\PollDraftParams;
 use OCA\OpenRegister\Controller\Support\PollLinksControllerServices;
 use OCA\OpenRegister\Controller\Trait\ObjectLinkActionsTrait;
 use OCA\OpenRegister\Controller\Support\LinkedSourceActions;
@@ -38,13 +37,9 @@ use OCA\OpenRegister\Controller\Support\ObjectLinkRoute;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Kernel\Contracts\AppIdentity;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
-use OCA\OpenRegister\Kernel\Contracts\ObjectRef;
-use OCA\OpenRegister\Service\PollLinkServiceInterface;
-use OCA\OpenRegister\Service\PollDraft;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IRequest;
-use Throwable;
 
 /**
  * Tier-2 Poll links controller.
@@ -56,11 +51,11 @@ class PollLinksController extends Controller {
 	use ObjectLinkActionsTrait;
 
 	/**
-	 * Backing service.
+	 * The controller's collaborators; the Polls link service is read through it.
 	 *
-	 * @var PollLinkServiceInterface
+	 * @var PollLinksControllerServices
 	 */
-	private readonly PollLinkServiceInterface $pollLinkService;
+	private readonly PollLinksControllerServices $services;
 
 	/**
 	 * OR object resolver.
@@ -80,7 +75,7 @@ class PollLinksController extends Controller {
 		PollLinksControllerServices $services,
 	) {
 		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
-		$this->pollLinkService = $services->pollLinkService;
+		$this->services = $services;
 		$this->objectService = $services->objectService;
 	}//end __construct()
 
@@ -102,21 +97,21 @@ class PollLinksController extends Controller {
 	 *   multitenancy and answers 404 when the caller cannot read it; the listing is that readable object's own link rows.
 	 */
 	public function index(string $register, string $schema, string $id): JSONResponse {
-		return $this->indexForObject(ref: new ObjectRef(register: $register, schema: $schema, id: $id));
+		return $this->indexForObject(route: new ObjectLinkRoute(register: $register, schema: $schema, id: $id));
 	}//end index()
 
 	/**
 	 * index() for the object the route names.
 	 *
-	 * @param ObjectRef $ref The object the route names.
+	 * @param ObjectLinkRoute $route The object the route names.
 	 *
 	 * @return JSONResponse
 	 */
-	private function indexForObject(ObjectRef $ref): JSONResponse {
+	private function indexForObject(ObjectLinkRoute $route): JSONResponse {
 		return $this->whenPollsInstalled(
 			answer: fn (): JSONResponse => $this->listLinkedObject(
-				route: new ObjectLinkRoute(register: (string)$ref->register, schema: (string)$ref->schema, id: $ref->id),
-				action: $this->resultsOf(fetch: fn (ObjectEntity $object): array => $this->pollLinkService->getLinkedPolls($object->getUuid()))
+				route: $route,
+				action: $this->resultsOf(fetch: fn (ObjectEntity $object): array => $this->services->pollLinkService->getLinkedPolls($object->getUuid()))
 			)
 		);
 	}//end indexForObject()
@@ -140,23 +135,23 @@ class PollLinksController extends Controller {
 	 *   RBAC + multitenancy); PollLinkService::linkPoll links only a poll whose owner is the caller (#15200).
 	 */
 	public function link(string $register, string $schema, string $id): JSONResponse {
-		return $this->linkForObject(ref: new ObjectRef(register: $register, schema: $schema, id: $id));
+		return $this->linkForObject(route: new ObjectLinkRoute(register: $register, schema: $schema, id: $id));
 	}//end link()
 
 	/**
 	 * link() for the object the route names.
 	 *
-	 * @param ObjectRef $ref The object the route names.
+	 * @param ObjectLinkRoute $route The object the route names.
 	 *
 	 * @return JSONResponse
 	 */
-	private function linkForObject(ObjectRef $ref): JSONResponse {
+	private function linkForObject(ObjectLinkRoute $route): JSONResponse {
 		return $this->whenPollsInstalled(
 			answer: fn (): JSONResponse => $this->onLinkedObject(
-				route: new ObjectLinkRoute(register: (string)$ref->register, schema: (string)$ref->schema, id: $ref->id),
+				route: $route,
 				action: (new LinkedSourceActions(request: $this->request))->linkById(
 					param: 'pollId',
-					link: fn (ObjectEntity $object, int $pollId) => $this->pollLinkService->linkPoll($this->linkTargetOf(object: $object), $pollId)
+					link: fn (ObjectEntity $object, int $pollId) => $this->services->pollLinkService->linkPoll($this->linkTargetOf(object: $object), $pollId)
 				)
 			)
 		);
@@ -182,20 +177,20 @@ class PollLinksController extends Controller {
 	 *   RBAC + multitenancy); the poll is created as the session user.
 	 */
 	public function createNew(string $register, string $schema, string $id): JSONResponse {
-		return $this->createNewForObject(ref: new ObjectRef(register: $register, schema: $schema, id: $id));
+		return $this->createNewForObject(route: new ObjectLinkRoute(register: $register, schema: $schema, id: $id));
 	}//end createNew()
 
 	/**
 	 * createNew() for the object the route names.
 	 *
-	 * @param ObjectRef $ref The object the route names.
+	 * @param ObjectLinkRoute $route The object the route names.
 	 *
 	 * @return JSONResponse
 	 */
-	private function createNewForObject(ObjectRef $ref): JSONResponse {
+	private function createNewForObject(ObjectLinkRoute $route): JSONResponse {
 		return $this->whenPollsInstalled(
 			answer: fn (): JSONResponse => $this->onLinkedObject(
-				route: new ObjectLinkRoute(register: (string)$ref->register, schema: (string)$ref->schema, id: $ref->id),
+				route: $route,
 				action: $this->createPoll(...)
 			)
 		);
@@ -219,23 +214,23 @@ class PollLinksController extends Controller {
 	 *   RBAC + multitenancy); the delete is scoped to that object's uuid (ObjectKeyLinkTrait::deleteObjectLinks).
 	 */
 	public function destroy(string $register, string $schema, string $id, string $pollId): JSONResponse {
-		return $this->destroyForObject(ref: new ObjectRef(register: $register, schema: $schema, id: $id), pollId: $pollId);
+		return $this->destroyForObject(route: new ObjectLinkRoute(register: $register, schema: $schema, id: $id), pollId: $pollId);
 	}//end destroy()
 
 	/**
 	 * destroy() for the object the route names.
 	 *
-	 * @param ObjectRef $ref    The object the route names.
+	 * @param ObjectLinkRoute $route    The object the route names.
 	 * @param string    $pollId Polls poll id (numeric).
 	 *
 	 * @return JSONResponse
 	 */
-	private function destroyForObject(ObjectRef $ref, string $pollId): JSONResponse {
+	private function destroyForObject(ObjectLinkRoute $route, string $pollId): JSONResponse {
 		return $this->whenPollsInstalled(
 			answer: fn (): JSONResponse => $this->onLinkedObject(
-				route: new ObjectLinkRoute(register: (string)$ref->register, schema: (string)$ref->schema, id: $ref->id),
+				route: $route,
 				action: (new LinkedSourceActions(request: $this->request))->unlink(
-					unlink: fn (string $uuid) => $this->pollLinkService->unlinkPoll($uuid, (int)$pollId)
+					unlink: fn (string $uuid) => $this->services->pollLinkService->unlinkPoll($uuid, (int)$pollId)
 				)
 			)
 		);
@@ -257,7 +252,7 @@ class PollLinksController extends Controller {
 	public function available(): JSONResponse {
 		return $this->whenPollsInstalled(
 			answer: fn (): JSONResponse => LinkedSourceResponses::listed(
-				items: $this->pollLinkService->getAvailablePolls((new LinkedSourceActions(request: $this->request))->search())
+				items: $this->services->pollLinkService->getAvailablePolls((new LinkedSourceActions(request: $this->request))->search())
 			)
 		);
 	}//end available()
@@ -272,95 +267,27 @@ class PollLinksController extends Controller {
 	 * @spec openspec/changes/retrofit-2026-05-25-bw2-ctrl-1/tasks.md#task-1
 	 */
 	private function createPoll(ObjectEntity $object): JSONResponse {
-		$draft      = $this->pollDraft();
-		$rawOptions = $this->request->getParam('options', []);
-		$deadline   = $this->request->getParam('deadline');
-
+		$draft = (new PollDraftParams(request: $this->request))->draft();
 		if (trim($draft->title) === '') {
 			return LinkedSourceResponses::required(param: 'title');
 		}
 
-		$link = $this->pollLinkService->createAndLinkPoll(
-			target: $this->linkTargetOf(object: $object),
-			draft: $draft->withOptions(options: $this->pollOptions(rawOptions: $rawOptions), deadline: $this->pollDeadline(deadline: $deadline))
-		);
+		$link = $this->services->pollLinkService->createAndLinkPoll(target: $this->linkTargetOf(object: $object), draft: $draft);
 
 		return LinkedSourceResponses::created(link: $link);
 	}//end createPoll()
 
 	/**
-	 * The draft of the `title`, `description` and `type` params, without options yet.
-	 *
-	 * @return PollDraft The draft.
-	 *
-	 * @spec openspec/changes/retrofit-2026-05-25-bw2-ctrl-1/tasks.md#task-1
-	 */
-	private function pollDraft(): PollDraft {
-		$title       = (string)$this->request->getParam('title', '');
-		$description = (string)$this->request->getParam('description', '');
-		$type        = (string)$this->request->getParam('type', 'textPoll');
-
-		return (new PollDraft(title: $title, description: $description))->withType(type: $type);
-	}//end pollDraft()
-
-	/**
-	 * The option texts of the `options` param: strings as given, `{text|label}` objects by their text.
-	 *
-	 * @param mixed $rawOptions The param's value.
-	 *
-	 * @return string[] The texts; anything else is skipped.
-	 *
-	 * @spec openspec/changes/retrofit-2026-05-25-bw2-ctrl-1/tasks.md#task-1
-	 */
-	private function pollOptions(mixed $rawOptions): array {
-		if (is_array($rawOptions) === false) {
-			return [];
-		}
-
-		$options = [];
-		foreach ($rawOptions as $option) {
-			if (is_string($option) === true) {
-				$options[] = $option;
-			} elseif (is_array($option) === true) {
-				$options[] = (string)($option['text'] ?? $option['label'] ?? '');
-			}
-		}
-
-		return $options;
-	}//end pollOptions()
-
-	/**
-	 * The deadline the `deadline` param names; null when absent, empty or unparsable.
-	 *
-	 * @param mixed $deadline The param's value.
-	 *
-	 * @return DateTime|null The deadline.
-	 *
-	 * @spec openspec/changes/retrofit-2026-05-25-bw2-ctrl-1/tasks.md#task-1
-	 */
-	private function pollDeadline(mixed $deadline): ?DateTime {
-		if ($deadline === null || $deadline === '') {
-			return null;
-		}
-
-		try {
-			return new DateTime((string)$deadline);
-		} catch (Throwable $e) {
-			return null;
-		}
-	}//end pollDeadline()
-
-	/**
 	 * Run the answer when the Polls app is installed; 501 otherwise.
 	 *
-	 * @param Closure $answer Returns the response.
+	 * @param callable $answer Returns the response.
 	 *
 	 * @return JSONResponse The answer, or 501.
 	 *
 	 * @spec openspec/changes/retrofit-2026-05-25-bw2-ctrl-1/tasks.md#task-1
 	 */
-	private function whenPollsInstalled(Closure $answer): JSONResponse {
-		if ($this->pollLinkService->isPollsAvailable() === false) {
+	private function whenPollsInstalled(callable $answer): JSONResponse {
+		if ($this->services->pollLinkService->isPollsAvailable() === false) {
 			return $this->appNotInstalled(appName: 'Nextcloud Polls');
 		}
 

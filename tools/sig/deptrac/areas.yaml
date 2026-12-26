@@ -6792,6 +6792,8 @@ deptrac:
         - type: directory
           value: 'lib/Controller/Support/PhotoLinksControllerServices[.]php$'
         - type: directory
+          value: 'lib/Controller/Support/PollDraftParams[.]php$'
+        - type: directory
           value: 'lib/Controller/Support/PollLinksControllerServices[.]php$'
         - type: directory
           value: 'lib/Controller/Support/RelationTimeline[.]php$'

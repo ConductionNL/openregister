@@ -1413,6 +1413,8 @@ Files/Service/TextExtractionService.php,1142,Files,Files,Files/Service/TextExtra
 Files/Service/DocumentChunker.php,,Files,,,,,Files
 Files/Service/TextSplitPass.php,71,Files,Files,Files/Service/TextSplitPass.php,0,,Files
 Files/Service/UploadService.php,104,Files,Files,Files/Service/UploadService.php,0,264,Files
+Formats/ContactStringFormats.php,,Formats,,,,,Kernel
+Formats/IdentifierStringFormats.php,,Formats,,,,,Kernel
 Formats/BsnFormat.php,40,Formats,Formats,Formats/BsnFormat.php,2,,Kernel
 Formats/CalendarRangeValue.php,60,Formats,Formats,Formats/CalendarRangeValue.php,0,,Kernel
 Formats/CronFormat.php,78,Formats,Formats,Formats/CronFormat.php,0,,Kernel
@@ -5688,6 +5690,7 @@ BackgroundJob/Support/OAuth2TokenRefreshServices.php,,BackgroundJob,,,,,Integrat
 BackgroundJob/Support/SyncDataServices.php,,BackgroundJob,,,,,Integrations
 BackgroundJob/Support/SyncDataSources.php,,BackgroundJob,,,,,Integrations
 BackgroundJob/Support/WebhookDeliveryStores.php,,BackgroundJob,,,,,Integrations
+Controller/Support/PollDraftParams.php,,Controller,,,,,Integrations
 Controller/Support/PollLinksControllerServices.php,,Controller,,,,,Integrations
 Controller/Support/ShareLinksControllerServices.php,,Controller,,,,,Integrations
 Controller/Support/TimeTrackerLinksControllerServices.php,,Controller,,,,,Integrations
