@@ -6664,3 +6664,4 @@ Controller/Support/SchemaImportPersister.php,,Controller,,,,,Core
 Controller/Support/SchemaImportSource.php,,Controller,,,,,Core
 Controller/Support/ScopeCatalogue.php,,Controller,,,,,Core
 Service/PropertyRbacWriteOnlyMethods.php,,Service,,,,,Core
+Search/Service/Reporting/ReportReadLog.php,,Search,,,,,Search

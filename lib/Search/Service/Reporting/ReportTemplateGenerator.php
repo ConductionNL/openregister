@@ -67,10 +67,12 @@ class ReportTemplateGenerator {
 	 *
 	 * @param ReportSectionQuery  $sectionQuery  Counts each section with the caller's rights.
 	 * @param ReportRenderService $renderService Writes the report in the chosen format.
+	 * @param ReportReadLog|null  $readLog       Logs the counted objects of a template with `logReads: true`.
 	 */
 	public function __construct(
 		private readonly ReportSectionQuery $sectionQuery,
 		private readonly ReportRenderService $renderService,
+		private readonly ?ReportReadLog $readLog = null,
 	) {
 	}//end __construct()
 
@@ -91,12 +93,24 @@ class ReportTemplateGenerator {
 	 */
 	public function generate(array $template, ReportPeriod $period, string $format): array {
 		$sections = $this->sections(template: $template);
+		// Checked before anything is read, like the sections.
+		$logReads = self::logsReads(template: $template);
 		$resolved = [];
+		$counted = [];
 		foreach ($sections as $section) {
-			$resolved[] = $this->resolvedSection(template: $template, section: $section, period: $period);
+			$periods = [$period];
 			if (($section['compareWithPreviousYear'] ?? false) === true) {
-				$resolved[] = $this->resolvedSection(template: $template, section: $section, period: $period->previousYear());
+				$periods[] = $period->previousYear();
 			}
+
+			foreach ($periods as $sectionPeriod) {
+				$resolved[] = $this->resolvedSection(template: $template, section: $section, period: $sectionPeriod);
+				$counted[] = [new ReportSectionSource(template: $template, section: $section), $sectionPeriod];
+			}
+		}
+
+		if ($logReads === true) {
+			$this->readLog?->record(template: $template, counted: $counted);
 		}
 
 		$content = new ReportContent(
@@ -130,6 +144,24 @@ class ReportTemplateGenerator {
 	}//end sections()
 
 	/**
+	 * Whether a template asks for its reads to be logged, checked before anything is read.
+	 *
+	 * @param array<string, mixed> $template The template.
+	 *
+	 * @return bool True for `logReads: true`; false when the option is absent or false.
+	 *
+	 * @throws InvalidArgumentException When `logReads` is set to anything but a boolean.
+	 */
+	private static function logsReads(array $template): bool {
+		$option = ($template['logReads'] ?? false);
+		if (is_bool($option) === false) {
+			throw new InvalidArgumentException('A report template\'s `logReads` MUST be true or false.');
+		}
+
+		return $option;
+	}//end logsReads()
+
+	/**
 	 * Refuse a section without a known type or the field its type needs.
 	 *
 	 * @param mixed      $section The section.
@@ -157,8 +189,7 @@ class ReportTemplateGenerator {
 
 		if ($type === 'metric') {
 			// Parsed before anything is read, so a typo is a 400 rather than half a report.
-			new ReportMetricExpression(expression: (string)($section['expression'] ?? ''));
-			ReportMetricLevel::thresholds(thresholds: ($section['thresholds'] ?? []));
+			$this->sectionQuery->assertMetric(section: $section);
 		}
 	}//end assertSection()
 
