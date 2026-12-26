@@ -175,7 +175,7 @@ final class ReportDistribution {
 
 		$lower = $bounds[$index - 1];
 		if (floor($lower) === $lower && floor($bounds[$index]) === $bounds[$index]) {
-			$lower++;
+			$lower += 1.0;
 		}
 
 		return self::number(value: $lower).'-'.self::number(value: $bounds[$index]);

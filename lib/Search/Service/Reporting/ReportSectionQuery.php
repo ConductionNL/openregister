@@ -29,7 +29,6 @@ namespace OCA\OpenRegister\Search\Service\Reporting;
 use OCA\OpenRegister\Search\Controller\Support\AggregationControllerServices;
 use OCA\OpenRegister\Search\Service\Aggregation\AggregationLayout;
 use OCA\OpenRegister\Search\Service\Aggregation\AggregationQuery;
-use Closure;
 use InvalidArgumentException;
 
 /**
@@ -70,11 +69,6 @@ class ReportSectionQuery {
 		}
 
 		$filter = $period->narrow(filter: $source->filter, field: $source->dateField);
-		if ($type === 'histogram') {
-			$span = new ReportValueSpan(source: $source, read: ['filter' => $filter, 'value' => $section]);
-			return ['groups' => $this->histogramGroups(span: $span, buckets: ($section['buckets'] ?? null))];
-		}
-
 		if ($type === 'metric') {
 			return $this->metricData(source: $source, section: $section, filter: $filter, sets: $sets);
 		}
@@ -87,7 +81,7 @@ class ReportSectionQuery {
 	}//end data()
 
 	/**
-	 * A total or grouped section: one total row, or a row per group with the listed rows kept.
+	 * A total, grouped or histogram section: one total row, a row per group with the listed rows kept, or a row per bucket.
 	 *
 	 * @param ReportSectionSource  $source  Where the section counts.
 	 * @param array<string, mixed> $section The section.
@@ -96,9 +90,14 @@ class ReportSectionQuery {
 	 * @return array<int, array<string, mixed>> The groups.
 	 */
 	private function aggregateGroups(ReportSectionSource $source, array $section, array $filter): array {
+		$type = (string)($section['type'] ?? 'grouped');
+		if ($type === 'histogram') {
+			return $this->rowReader()->histogramFor(source: $source, read: ['filter' => $filter, 'value' => $section]);
+		}
+
 		$metric = (string)($section['metric'] ?? AggregationQuery::METRIC_COUNT);
 		$field = $this->metricField(section: $section, metric: $metric);
-		if ((string)($section['type'] ?? 'grouped') === 'total') {
+		if ($type === 'total') {
 			$result = $this->run(source: $source, query: $this->query(metric: $metric, field: $field, filter: $filter, layout: null));
 			return [['key' => (string)($section['title'] ?? 'Total'), 'value' => $this->scalar(result: $result)]];
 		}
@@ -148,30 +147,20 @@ class ReportSectionQuery {
 	 */
 	private function metricValue(ReportSectionSource $source, array $section, array $filter, array $sets=[]): ?float {
 		$expression = new ReportMetricExpression(expression: (string)($section['expression'] ?? ''));
-		$base = new ReportValueSpan(source: $source, read: ['filter' => $filter]);
-		return $expression->evaluate(aggregate: $this->aggregator(base: $base, sets: $sets));
+		return $expression->evaluate(
+			aggregate: function (string $metric, ?string $field, array $extra, array $dates, ?int $rank = null) use ($source, $filter, $sets): int|float|null {
+				$perObject = ['filter' => $filter, 'value' => ['field' => $field, 'dates' => $dates], 'rank' => $rank];
+				return match ($metric) {
+					ReportMetricExpression::WITHIN, ReportMetricExpression::GROUPS => ($sets[(string)$field][$metric] ?? null),
+					ReportMetricExpression::DATEDIFF => $this->dateDifference(source: $source, filter: $filter, dates: $dates),
+					ReportMetricExpression::PERCENTILE => $this->rowReader()->percentileFor(source: $source, read: $perObject),
+					default => $this->scalar(
+						result: $this->run(source: $source, query: $this->query(metric: $metric, field: $field, filter: array_merge($filter, $extra), layout: null))
+					),
+				};
+			}
+		);
 	}//end metricValue()
-
-	/**
-	 * Answers each aggregation of a calculated metric with the caller's rights over the source and period.
-	 *
-	 * @param ReportValueSpan                                $base The source and the filter narrowed to the period.
-	 * @param array<string, array{within: int, groups: int}> $sets The rendered sections, by key, that WITHIN and GROUPS read.
-	 *
-	 * @return Closure The aggregator ReportMetricExpression::evaluate() calls.
-	 */
-	private function aggregator(ReportValueSpan $base, array $sets): Closure {
-		return function (string $metric, ?string $field, array $extra, array $dates, ?int $rank = null) use ($base, $sets): int|float|null {
-			$span = $base->reading(value: ['field' => $field, 'dates' => $dates]);
-			$query = fn (): AggregationQuery => $this->query(metric: $metric, field: $field, filter: array_merge($base->filter, $extra), layout: null);
-			return match ($metric) {
-				ReportMetricExpression::WITHIN, ReportMetricExpression::GROUPS => ($sets[(string)$field][$metric] ?? null),
-				ReportMetricExpression::DATEDIFF => $this->dateDifference(source: $base->source, filter: $base->filter, dates: $dates),
-				ReportMetricExpression::PERCENTILE => $this->rowReader(span: $span)->percentile(span: $span, rank: (float)$rank),
-				default => $this->scalar(result: $this->run(source: $base->source, query: $query())),
-			};
-		};
-	}//end aggregator()
 
 	/**
 	 * The metric block of a calculated metric: value, decimals, unit, level and thresholds.
@@ -194,39 +183,15 @@ class ReportSectionQuery {
 	}//end metricBlock()
 
 	/**
-	 * A histogram section: the count of objects per bucket of a field or a date difference.
-	 *
-	 * The section names `field` (a numeric property) or `dates` (`{later, earlier, unit}`,
-	 * where `TODAY` is the run's moment), and `buckets`, the ascending upper bounds.
-	 * An object without a value is in no bucket; every other object is in exactly one.
-	 *
-	 * @param ReportValueSpan $span    The source, filter and the section's field or dates.
-	 * @param mixed           $buckets The section's `buckets`.
-	 *
-	 * @return array<int, array{key: string, value: int}>
-	 *
-	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-custom-calculated-metrics
-	 */
-	private function histogramGroups(ReportValueSpan $span, mixed $buckets): array {
-		return $this->rowReader(span: $span)->histogram(span: $span, buckets: $buckets);
-	}//end histogramGroups()
-
-	/**
-	 * The per-object reader, once a field or two dates are named.
-	 *
-	 * @param ReportValueSpan $span The span to read.
+	 * The per-object reader for percentiles and histograms.
 	 *
 	 * @return ReportDateDifference
 	 *
-	 * @throws InvalidArgumentException When no row reader is wired, or neither a field nor dates are named.
+	 * @throws InvalidArgumentException When no row reader is wired.
 	 */
-	private function rowReader(ReportValueSpan $span): ReportDateDifference {
+	private function rowReader(): ReportDateDifference {
 		if ($this->dates === null) {
 			throw new InvalidArgumentException('Per-object values are not available here');
-		}
-
-		if ($span->names() === false) {
-			throw new InvalidArgumentException('Name a `field`, or `dates` with `later` and `earlier`');
 		}
 
 		return $this->dates;

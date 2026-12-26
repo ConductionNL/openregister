@@ -109,37 +109,60 @@ class ReportDateDifference {
 	}//end values()
 
 	/**
-	 * The `rank`th percentile of the span's values.
+	 * The `rank`th percentile of a field or a date difference over the section's objects.
 	 *
-	 * @param ReportValueSpan $span The source, filter and the field or the dates.
-	 * @param float           $rank The percentile, 0 to 100.
+	 * @param ReportSectionSource  $source Where the section counts.
+	 * @param array<string, mixed> $read   `{filter, value: {field} or {dates}, rank}`.
 	 *
 	 * @return float|null Null when no object has a value.
 	 *
+	 * @throws InvalidArgumentException When neither a field nor two dates are named.
+	 *
 	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-custom-calculated-metrics
 	 */
-	public function percentile(ReportValueSpan $span, float $rank): ?float {
-		return (new ReportDistribution())->percentile(values: $this->values(span: $span), rank: $rank);
-	}//end percentile()
+	public function percentileFor(ReportSectionSource $source, array $read): ?float {
+		$values = $this->values(span: self::namedSpan(source: $source, read: $read));
+		return (new ReportDistribution())->percentile(values: $values, rank: (float)($read['rank'] ?? 50));
+	}//end percentileFor()
 
 	/**
-	 * The count of the span's objects per bucket.
+	 * The count of the section's objects per bucket of a field or a date difference.
 	 *
-	 * @param ReportValueSpan $span    The source, filter and the field or the dates.
-	 * @param mixed           $buckets The section's ascending upper bounds.
+	 * @param ReportSectionSource  $source Where the section counts.
+	 * @param array<string, mixed> $read   `{filter, value: the section, with its field or dates and its buckets}`.
 	 *
 	 * @return array<int, array{key: string, value: int}>
 	 *
-	 * @throws InvalidArgumentException When the bounds are not ascending numbers.
+	 * @throws InvalidArgumentException When nothing is named, or the bounds are not ascending numbers.
 	 *
 	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-custom-calculated-metrics
 	 */
-	public function histogram(ReportValueSpan $span, mixed $buckets): array {
+	public function histogramFor(ReportSectionSource $source, array $read): array {
 		$distribution = new ReportDistribution();
-		$bounds = $distribution->bounds(bounds: $buckets);
+		$bounds = $distribution->bounds(bounds: ($read['value']['buckets'] ?? null));
+		$values = $this->values(span: self::namedSpan(source: $source, read: $read));
 
-		return $distribution->histogram(values: $this->values(span: $span), bounds: $bounds);
-	}//end histogram()
+		return $distribution->histogram(values: $values, bounds: $bounds);
+	}//end histogramFor()
+
+	/**
+	 * The span to read, once it names a field or two dates.
+	 *
+	 * @param ReportSectionSource  $source Where the section counts.
+	 * @param array<string, mixed> $read   `{filter, value}`.
+	 *
+	 * @return ReportValueSpan
+	 *
+	 * @throws InvalidArgumentException When neither a field nor two dates are named.
+	 */
+	private static function namedSpan(ReportSectionSource $source, array $read): ReportValueSpan {
+		$span = new ReportValueSpan(source: $source, read: $read);
+		if ($span->names() === false) {
+			throw new InvalidArgumentException('Name a `field`, or `dates` with `later` and `earlier`');
+		}
+
+		return $span;
+	}//end namedSpan()
 
 	/**
 	 * What one value is divided by: 1 for a field, the unit's seconds for a date difference.
