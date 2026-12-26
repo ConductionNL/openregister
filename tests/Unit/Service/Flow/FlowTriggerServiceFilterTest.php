@@ -33,6 +33,8 @@ use Psr\Log\NullLogger;
 
 /**
  * @covers \OCA\OpenRegister\Service\Flow\FlowTriggerService
+ * @covers \OCA\OpenRegister\Service\Flow\FlowInlineRun
+ * @covers \OCA\OpenRegister\Service\Flow\FlowTrigger
  * @uses \OCA\OpenRegister\Service\Flow\FlowTriggerFilter
  * @uses \OCA\OpenRegister\Service\Flow\FlowExecution
  * @uses \OCA\OpenRegister\Service\Flow\FlowTrigger
