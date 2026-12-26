@@ -32,7 +32,6 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\AppHost\Service;
 
-use OCA\OpenRegister\Kernel\Contracts\Value\AppImport;
 use OCP\App\IAppManager;
 use OCP\IAppConfig;
 use OCP\IGroupManager;
@@ -635,9 +634,8 @@ class AppHostSettingsService {
 			return $this->registerJsonNotFound();
 		}
 
-		$configurationService = $this->container->get('OCA\OpenRegister\Kernel\Contracts\Core\AppConfigurationImportInterface');
 		$before = $this->getSettings();
-		$result = $configurationService->importApp(import: new AppImport(appId: $this->appId, data: $data, version: $version, force: $force));
+		$result = $this->registerImport()->run(data: $data, version: $version, force: $force);
 
 		if (empty($result) === false) {
 			$this->auditImport(before: $before, forced: $force);
@@ -727,7 +725,16 @@ class AppHostSettingsService {
 	 * @spec openspec/changes/apphost-boilerplate-controllers/tasks.md#task-2.1
 	 */
 	protected function resolveRegisterConfiguration(): array {
-		return (new RegisterDocumentLoader(appManager: $this->appManager))->load(appId: $this->appId);
+		return $this->registerImport()->document();
 	}//end resolveRegisterConfiguration()
+
+	/**
+	 * The reader and importer of this app's register document.
+	 *
+	 * @return AppRegisterImport The importer.
+	 */
+	private function registerImport(): AppRegisterImport {
+		return new AppRegisterImport(container: $this->container, appManager: $this->appManager, appId: $this->appId);
+	}//end registerImport()
 
 }//end class
