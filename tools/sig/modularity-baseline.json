@@ -486,6 +486,7 @@
   "lib/Kernel/Contracts/Core/DependentValueCheckInterface.php",
   "lib/Kernel/Contracts/Core/DocumentStoreInterface.php",
   "lib/Kernel/Contracts/Core/EntityFolderInterface.php",
+  "lib/Kernel/Contracts/Core/EntryScriptChunksInterface.php",
   "lib/Kernel/Contracts/Core/EnvelopedDefinitionControllerInterface.php",
   "lib/Kernel/Contracts/Core/ExplicitRevealTrailMaskerInterface.php",
   "lib/Kernel/Contracts/Core/ExportGuardInterface.php",
@@ -1319,10 +1320,10 @@
  "exposed_loc": {
   "Compliance": 638,
   "Configuration": 121,
-  "Core": 17272,
+  "Core": 17282,
   "Files": 264,
   "Integrations": 2056,
-  "Kernel": 14135,
+  "Kernel": 14146,
   "Notifications": 894,
   "Platform": 0,
   "Processes": 615,
@@ -2129,7 +2130,7 @@
   "lib/Support/RouteUrlTemplate.php",
   "lib/Support/UnknownFilterKeys.php"
  ],
- "kernel_loc": 16980,
- "total_loc": 595661,
+ "kernel_loc": 16991,
+ "total_loc": 597574,
  "violation_degree": 0.0018
 }
