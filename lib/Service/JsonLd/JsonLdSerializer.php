@@ -90,12 +90,14 @@ class JsonLdSerializer implements JsonLdSerializerInterface {
 	/**
 	 * Constructor.
 	 *
-	 * @param JsonLdContextService $contextService The context-document service.
-	 * @param IURLGenerator $urlGenerator The URL generator (for `@id` fallback).
+	 * @param JsonLdContextService     $contextService The context-document service.
+	 * @param IURLGenerator            $urlGenerator   The URL generator (for the document IRI fallback).
+	 * @param RelatedDocumentIris|null $related        Resolves related-object UUIDs to document IRIs; without it relation values stay as stored.
 	 */
 	public function __construct(
 		private readonly JsonLdContextService $contextService,
 		private readonly IURLGenerator $urlGenerator,
+		private readonly ?RelatedDocumentIris $related = null,
 	) {
 	}//end __construct()
 
@@ -232,7 +234,12 @@ class JsonLdSerializer implements JsonLdSerializerInterface {
 	 */
 	#[\Override]
 	public function serializeIn(array $renderedObject, RegisterSchema $table): array {
-		$graph = $this->buildNodes(renderedObject: $renderedObject, target: new JsonLdTarget(register: $table->register, schema: $table->schema));
+		$target = new JsonLdTarget(register: $table->register, schema: $table->schema);
+		$graph  = $this->buildNodes(
+			renderedObject: $renderedObject,
+			target: $target,
+			relatedIris: $this->relatedIris(renderedObjects: [$renderedObject], target: $target)
+		);
 
 		// The thing and its document, under the per-schema context document URL.
 		return [
@@ -289,14 +296,13 @@ class JsonLdSerializer implements JsonLdSerializerInterface {
 			$results = [];
 		}
 
+		$results     = array_filter($results, static fn (mixed $rendered): bool => is_array($rendered));
+		$relatedIris = $this->relatedIris(renderedObjects: $results, target: $target);
+
 		$graph = [];
 		foreach ($results as $rendered) {
-			if (is_array($rendered) === false) {
-				continue;
-			}
-
 			// Each object adds its thing and its document; no repeated @context.
-			array_push($graph, ...$this->buildNodes(renderedObject: $rendered, target: $target));
+			array_push($graph, ...$this->buildNodes(renderedObject: $rendered, target: $target, relatedIris: $relatedIris));
 		}
 
 		return $graph;
@@ -307,14 +313,17 @@ class JsonLdSerializer implements JsonLdSerializerInterface {
 	 * data properties) and the document (`{doc}`, the record metadata that
 	 * `@self` held as `or:` terms). Neither carries `@context`.
 	 *
-	 * @param array<string, mixed> $renderedObject The rendered object.
-	 * @param JsonLdTarget         $target         The object's register and schema.
+	 * @param array<string, mixed>  $renderedObject The rendered object.
+	 * @param JsonLdTarget          $target         The object's register and schema.
+	 * @param array<string, string> $relatedIris    Document IRI by related-object UUID.
 	 *
 	 * @return array<int, array<string, mixed>> The thing node, then the document node.
 	 *
 	 * @spec openspec/changes/rdf-serialisation/specs/json-ld-output/spec.md#requirement-id-must-be-the-objects-thing-iri-distinct-from-its-document-iri
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) JsonLdRelationProperties is a stateless reader of property definitions; there is nothing to inject.
 	 */
-	private function buildNodes(array $renderedObject, JsonLdTarget $target): array {
+	private function buildNodes(array $renderedObject, JsonLdTarget $target, array $relatedIris): array {
 		$self = ($renderedObject['@self'] ?? []);
 		if (is_array($self) === false) {
 			$self = [];
@@ -329,8 +338,13 @@ class JsonLdSerializer implements JsonLdSerializerInterface {
 			'foaf:isPrimaryTopicOf' => ['@id' => $document],
 		];
 
-		// Copy the object's data properties, escaping reserved keys.
+		// Copy the object's data properties, escaping reserved keys; relations point at things.
+		$relations = JsonLdRelationProperties::of(schema: $target->schema);
 		foreach ($this->dataProperties(renderedObject: $renderedObject) as $key => $value) {
+			if (in_array($key, $relations, true) === true) {
+				$value = $this->relationValue(value: $value, relatedIris: $relatedIris);
+			}
+
 			$thing[$key] = $value;
 		}
 
@@ -347,6 +361,79 @@ class JsonLdSerializer implements JsonLdSerializerInterface {
 
 		return [$thing, $record];
 	}//end buildNodes()
+
+	/**
+	 * The document IRIs of every related object a page names, in one batch.
+	 *
+	 * @param array<int|string, array<string, mixed>> $renderedObjects The rendered objects.
+	 * @param JsonLdTarget                            $target          Their register and schema.
+	 *
+	 * @return array<string, string> Document IRI by related-object UUID.
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) JsonLdRelationProperties is a stateless reader of property definitions; there is nothing to inject.
+	 */
+	private function relatedIris(array $renderedObjects, JsonLdTarget $target): array {
+		if ($this->related === null) {
+			return [];
+		}
+
+		$uuids = [];
+		foreach (JsonLdRelationProperties::of(schema: $target->schema) as $property) {
+			foreach ($renderedObjects as $rendered) {
+				foreach ($this->references(value: ($rendered[$property] ?? null)) as $uuid) {
+					$uuids[$uuid] = true;
+				}
+			}
+		}
+
+		return $this->related->of(uuids: array_keys($uuids));
+	}//end relatedIris()
+
+	/**
+	 * The candidate UUIDs in a relation value: its strings that are not absolute IRIs.
+	 *
+	 * @param mixed $value A relation value (one reference or a list of them).
+	 *
+	 * @return array<int, string> The candidate UUIDs.
+	 */
+	private function references(mixed $value): array {
+		$values = [$value];
+		if (is_array($value) === true) {
+			$values = $value;
+		}
+
+		return array_values(
+			array_filter(
+				$values,
+				fn (mixed $candidate): bool => is_string($candidate) === true && $candidate !== '' && $this->contextService->isAbsoluteIri($candidate) === false
+			)
+		);
+	}//end references()
+
+	/**
+	 * A relation value with every resolved UUID replaced by the related thing IRI.
+	 *
+	 * An absolute URL stays as the author wrote it; a UUID that resolved to no
+	 * readable object stays as stored.
+	 *
+	 * @param mixed                 $value       The relation value.
+	 * @param array<string, string> $relatedIris Document IRI by related-object UUID.
+	 *
+	 * @return mixed The value to emit.
+	 *
+	 * @spec openspec/changes/rdf-serialisation/specs/json-ld-output/spec.md#requirement-id-must-be-the-objects-thing-iri-distinct-from-its-document-iri
+	 */
+	private function relationValue(mixed $value, array $relatedIris): mixed {
+		if (is_string($value) === true && isset($relatedIris[$value]) === true) {
+			return self::thingIri(documentIri: $relatedIris[$value]);
+		}
+
+		if (is_array($value) === true && array_is_list($value) === true) {
+			return array_map(fn (mixed $item): mixed => $this->relationValue(value: $item, relatedIris: $relatedIris), $value);
+		}
+
+		return $value;
+	}//end relationValue()
 
 	/**
 	 * The thing IRI of a document IRI: the document IRI plus `#this`.

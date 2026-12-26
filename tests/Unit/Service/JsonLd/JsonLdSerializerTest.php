@@ -26,6 +26,7 @@ use OCA\OpenRegister\Db\RegisterSchema;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Service\JsonLd\JsonLdContextService;
 use OCA\OpenRegister\Service\JsonLd\JsonLdSerializer;
+use OCA\OpenRegister\Service\JsonLd\RelatedDocumentIris;
 use OCP\IRequest;
 use OCP\IURLGenerator;
 use PHPUnit\Framework\MockObject\MockObject;
@@ -131,6 +132,54 @@ class JsonLdSerializerTest extends TestCase {
 
 		$this->assertSame('https://nc.test/api/objects/personen/persoon/abc-123#this', $doc['@graph'][0]['@id']);
 		$this->assertSame('https://nc.test/api/objects/personen/persoon/abc-123', $doc['@graph'][1]['@id']);
+	}
+
+	/**
+	 * A relation holding a local UUID renders as the related document URL plus `#this`;
+	 * an absolute URL and an unresolved UUID stay as stored.
+	 *
+	 * @spec openspec/changes/rdf-serialisation/specs/json-ld-output/spec.md#requirement-id-must-be-the-objects-thing-iri-distinct-from-its-document-iri
+	 */
+	public function testRelationRendersThingIri(): void {
+		$this->schema->setProperties(
+			[
+				'name' => ['type' => 'string'],
+				'partner' => ['type' => 'string', '$ref' => 'persoon'],
+				'children' => ['type' => 'array', 'items' => ['type' => 'string', '$ref' => 'persoon']],
+				'homepage' => ['type' => 'string', '$ref' => 'persoon'],
+				'note' => ['type' => 'string'],
+			]
+		);
+		$related = $this->createMock(RelatedDocumentIris::class);
+		$related->expects($this->once())->method('of')
+			->with(['rel-1', 'rel-2', 'gone'])
+			->willReturn(
+				[
+					'rel-1' => 'https://nc.test/api/objects/personen/persoon/rel-1',
+					'rel-2' => 'https://nc.test/api/objects/personen/persoon/rel-2',
+				]
+			);
+		$serializer = new JsonLdSerializer(new JsonLdContextService($this->urlGenerator), $this->urlGenerator, $related);
+
+		$thing = $serializer->serializeIn(
+			renderedObject: $this->rendered(
+				['id' => 'x', 'register' => 'personen', 'schema' => 'persoon'],
+				[
+					'name' => 'Jansen',
+					'partner' => 'rel-1',
+					'children' => ['rel-2', 'gone'],
+					'homepage' => 'https://elsewhere.example/p/1',
+					'note' => 'rel-1',
+				]
+			),
+			table: new RegisterSchema(register: $this->register, schema: $this->schema)
+		)['@graph'][0];
+
+		$this->assertSame('https://nc.test/api/objects/personen/persoon/rel-1#this', $thing['partner']);
+		$this->assertSame(['https://nc.test/api/objects/personen/persoon/rel-2#this', 'gone'], $thing['children']);
+		$this->assertSame('https://elsewhere.example/p/1', $thing['homepage']);
+		// Not a relation property: left alone even when it looks like a uuid.
+		$this->assertSame('rel-1', $thing['note']);
 	}
 
 	public function testAtPrefixedDataKeyIsEscaped(): void {
