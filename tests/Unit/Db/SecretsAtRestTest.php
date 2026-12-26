@@ -29,7 +29,7 @@ use OCA\OpenRegister\Db\Consumer;
 use OCA\OpenRegister\Db\ConsumerMapper;
 use OCA\OpenRegister\Db\Support\SealedSecret;
 use OCA\OpenRegister\Db\Support\SecretAtRest;
-use OCA\OpenRegister\Db\Tenancy\TenancyServices;
+use OCA\OpenRegister\Db\Tenancy\MapperTenancy;
 use OCA\OpenRegister\Db\Webhook;
 use OCA\OpenRegister\Db\WebhookMapper;
 use OCA\OpenRegister\Db\OrganisationMapperInterface;
@@ -122,7 +122,7 @@ class SecretsAtRestTest extends TestCase {
 	}//end testOnlyTheSecretKeysOfAConsumerConfigurationAreSealed()
 
 	private function webhookMapper(): WebhookMapper {
-		$tenancy = new TenancyServices(
+		$tenancy = new MapperTenancy($this->createMock(IDBConnection::class), 
 			organisationMapper: $this->createMock(OrganisationMapperInterface::class),
 			userSession: $this->createMock(IUserSession::class),
 			groupManager: $this->createMock(IGroupManager::class)

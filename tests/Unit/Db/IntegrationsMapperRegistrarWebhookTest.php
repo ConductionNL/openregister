@@ -75,9 +75,7 @@ final class IntegrationsMapperRegistrarWebhookTest extends TestCase {
 		$this->assertSame(
 			[
 				'OCP\IDBConnection',
-				'OCA\OpenRegister\Db\OrganisationMapperInterface',
-				'OCP\IUserSession',
-				'OCP\IGroupManager',
+				'OCA\OpenRegister\Kernel\Contracts\Core\MapperTenancyInterface',
 				'OCP\IAppConfig',
 				'OCA\OpenRegister\Notifications\Service\Webhook\WebhookInterceptionCacheInterface',
 				'OCP\Security\ICrypto',
