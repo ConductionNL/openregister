@@ -12,8 +12,9 @@ Depends on: nothing.
 - [x] A.2 Recursive-descent parser for Query and Update producing an algebra tree (BGP, Join, LeftJoin, Union, Minus, Filter, Extend, Values, Group, Aggregate, OrderBy, Slice, Distinct, Reduced, Project, Graph, Service, Path, subquery; InsertData, DeleteData, Modify, graph management) (REQ-SPQ-002, REQ-SPU-001). 4 pt
   - [x] A.2a The Query form: SELECT, ASK, CONSTRUCT and DESCRIBE, group graph patterns translated as SPARQL 1.1 section 18.2 (BGP, Join, LeftJoin, Union, Minus, Filter, Extend, Values, Graph, Service, subquery), solution modifiers (Group, OrderBy, Project, Distinct, Reduced, Slice) and the expression grammar with aggregates (`QueryParser`).
   - [x] A.2b Property paths (sequence, alternative, inverse, negated set, `*`, `+`, `?`) as `path` nodes, and the Update form (`QueryParser::parseUpdate`): InsertData, DeleteData, Modify with WITH and USING, DELETE WHERE, LOAD, CLEAR, DROP, CREATE, ADD, MOVE, COPY.
-- [ ] A.3 Normalisation: filter placement, pattern count, fixed-length path expansion, feature detection for `unsupported_feature` (REQ-SPQ-004). 1 pt
-- [ ] A.4 W3C SPARQL 1.1 syntax test harness (positive and negative) with a committed pass list. 1 pt
+- [x] A.3 Normalisation: filter placement, pattern count, fixed-length path expansion, feature detection for `unsupported_feature` (REQ-SPQ-004). 1 pt
+- [x] A.4 W3C SPARQL 1.1 syntax test harness (positive and negative) with a committed pass list. 1 pt
+  - Harness `W3cSyntaxSuiteTest` over `tests/fixtures/sparql11-syntax/`: 109 of 110 positive tests on the pass list; 23 negative tests still accepted, listed in `negative-accepted.txt` (may only shrink). Emptying that list is #17545.
 
 ## Lane B: engine extension X1 and X2, predicate map and IRI resolver (6 points)
 
