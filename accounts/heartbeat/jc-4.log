@@ -439,3 +439,5 @@
 - 2026-12-26T01:04:10Z jc-4 end ConductionNL/planninq#1742 PR #1765 (20 units), ConductionNL/openregister#17166 PR #17222 cut back to metrics
 - 2026-12-26T01:04:10Z jc-4 run-end 25m reason:other: no budget stop, queue empty, ran the ladder to a refactoring batch stories:ConductionNL/openregister#17166,ConductionNL/planninq#1742
 2026-12-26T02:45:37Z jc-4 start pat-check jc-4 as=juanclaude-conduction expected=none pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=MISMATCH
+2026-12-26T03:20:07Z jc-4 end ConductionNL/openregister#16875,#16611,#16549 merged main into three conflicting phpmd branches, accepted #16878; read PtTickets and PtCredential boards against config (portaliq#5267, #5272), blocked PtOrder (#5271); no story built
+- 2026-12-26T03:20:07Z jc-4 run-end 40m reason:other: no buildable ready story in the time left, spent on conflicts and board gap reads stories:ConductionNL/portaliq#5267,ConductionNL/portaliq#5271,ConductionNL/portaliq#5272,ConductionNL/openregister#16981
