@@ -25,7 +25,7 @@ namespace OCA\OpenRegister\Service;
 use Exception;
 use OCA\OpenRegister\Db\RegisterSchema;
 use InvalidArgumentException;
-use OCA\OpenRegister\Db\AuditTrailMapperInterface;
+use OCA\OpenRegister\Db\AuditTrailMapper;
 use OCA\OpenRegister\Db\MagicMapper\MagicObjectFinderInterface;
 use OCA\OpenRegister\Kernel\Contracts\ListQuery;
 use OCA\OpenRegister\Db\ObjectEntity;
@@ -66,9 +66,9 @@ class LogService {
 	 *
 	 * Handles database operations for audit trail entries.
 	 *
-	 * @var AuditTrailMapperInterface Audit trail mapper instance
+	 * @var AuditTrailMapper Audit trail mapper instance
 	 */
-	private readonly AuditTrailMapperInterface $auditTrailMapper;
+	private readonly AuditTrailMapper $auditTrailMapper;
 
 	/**
 	 * Unified object mapper for magic tables
@@ -124,7 +124,7 @@ class LogService {
 	 * Initializes the LogService with required mapper dependencies for handling
 	 * audit trail logs and related entities.
 	 *
-	 * @param AuditTrailMapperInterface          $auditTrailMapper Mapper for audit trail database operations.
+	 * @param AuditTrailMapper                   $auditTrailMapper Mapper for audit trail database operations.
 	 * @param RegisterSchemaCatalogInterface     $catalog          The register, schema and unified object (magic) mappers.
 	 * @param ExplicitRevealTrailMaskerInterface $revealMasker     Core's explicit-reveal masking of change sets.
 	 * @param AuditExportFormatterInterface      $exportFormatter  Core's audit export shaping and rendering.
@@ -132,7 +132,7 @@ class LogService {
 	 * @return void
 	 */
 	public function __construct(
-		AuditTrailMapperInterface $auditTrailMapper,
+		AuditTrailMapper $auditTrailMapper,
 		RegisterSchemaCatalogInterface $catalog,
 		ExplicitRevealTrailMaskerInterface $revealMasker,
 		AuditExportFormatterInterface $exportFormatter
