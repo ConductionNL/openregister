@@ -4720,6 +4720,7 @@ Service/DeepLinkResolverInterface.php,,Service,,,,,Core
 Service/DemoDataServiceInterface.php,,Service,,,,,Core
 Service/DescriptorImportTarget.php,,Service,,,,,Configuration
 Service/DescriptorImports.php,,Service,,,,,Configuration
+Service/ShippedDescriptorFiles.php,,Service,,,,,Configuration
 Service/DescriptorReimportRun.php,,Service,,,,,Configuration
 Service/DisposalSweep.php,,Service,,,,,Compliance
 Service/DsarGuards.php,,Service,,,,,Compliance
@@ -6075,6 +6076,7 @@ Search/Service/OData/ODataRefusal.php,,Search,,,,,Search
 Search/Service/OData/ODataService.php,,Search,,,,,Search
 Search/Service/OData/ODataEntityReads.php,,Search,,,,,Search
 Search/Service/OData/ODataPageSearch.php,,Search,,,,,Search
+Search/Service/OData/ODataEntityTypes.php,,Search,,,,,Search
 Service/Object/ClassificationFloorCheck.php,,Service,,,,,Core
 Files/Listener/ObjectFileVersionAuthorListener.php,146,Files,Files,Files/Listener/ObjectFileVersionAuthorListener.php,0,,Files
 Kernel/Contracts/GrantHoldInterface.php,,Kernel,,,,,Kernel

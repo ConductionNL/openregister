@@ -43,6 +43,13 @@ use Throwable;
 final class ODataEntityReads {
 
 	/**
+	 * Maps a schema onto its CSDL entity type.
+	 *
+	 * @var ODataEntityTypes
+	 */
+	private readonly ODataEntityTypes $types;
+
+	/**
 	 * Constructor.
 	 *
 	 * @param ODataReadRules $rules The schema and property read rules, the mask and the purpose guard.
@@ -50,7 +57,22 @@ final class ODataEntityReads {
 	public function __construct(
 		private readonly ODataReadRules $rules,
 	) {
+		$this->types = new ODataEntityTypes();
 	}//end __construct()
+
+	/**
+	 * The CSDL entity type of one entity set, for the `$metadata` document.
+	 *
+	 * @param string $name   The entity set name.
+	 * @param Schema $schema The schema of the entity set.
+	 *
+	 * @return string The `EntityType` element.
+	 *
+	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-provide-an-odata-v4-endpoint-for-external-bi-tool-integration
+	 */
+	public function entityType(string $name, Schema $schema): string {
+		return $this->types->entityType(name: $name, schema: $schema);
+	}//end entityType()
 
 	/**
 	 * Whether the caller may read the schema's objects.

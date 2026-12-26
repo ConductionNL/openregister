@@ -159,4 +159,29 @@ final class DescriptorImports {
 			'importAppId' => $target->configId,
 		];
 	}//end fileImportFailed()
+
+	/**
+	 * Run a forced import and catch its failure, for an action somebody just took.
+	 *
+	 * 🔴 REPORTED, NOT SWALLOWED. The Repair steps this complements are
+	 * documented to never throw — defensible at boot, where the alternative is
+	 * an app that will not install. It is not defensible for an action somebody
+	 * just took: an operation that reports nothing is indistinguishable from one
+	 * that did nothing. The failure is logged and handed back to report.
+	 *
+	 * @param string               $configId   The configuration id to import under.
+	 * @param array<string, mixed> $descriptor The descriptor (file, data, registers).
+	 *
+	 * @return array{result?: array<string, mixed>, failure?: string} The import's result, or its failure message.
+	 *
+	 * @spec openspec/specs/register-descriptor-admin/spec.md
+	 */
+	public function attempt(string $configId, array $descriptor): array {
+		try {
+			return ['result' => $this->forced(configId: $configId, descriptor: $descriptor)];
+		} catch (Throwable $e) {
+			$this->logger->warning('[RegisterDescriptorService] re-import failed: ' . $e->getMessage());
+			return ['failure' => $e->getMessage()];
+		}
+	}//end attempt()
 }//end class

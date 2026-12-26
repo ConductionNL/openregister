@@ -51,27 +51,6 @@ class ODataService {
 	public const NAMESPACE = 'OpenRegister';
 
 	/**
-	 * JSON Schema types (and string formats) and the EDM type each becomes.
-	 *
-	 * @var array<string, string>
-	 */
-	private const META_TYPES = [
-		'created'      => 'Edm.DateTimeOffset',
-		'updated'      => 'Edm.DateTimeOffset',
-		'owner'        => 'Edm.String',
-		'organisation' => 'Edm.String',
-	];
-
-	private const EDM_TYPES = [
-		'string' => 'Edm.String',
-		'date-time' => 'Edm.DateTimeOffset',
-		'date' => 'Edm.Date',
-		'integer' => 'Edm.Int64',
-		'number' => 'Edm.Double',
-		'boolean' => 'Edm.Boolean',
-	];
-
-	/**
 	 * Constructor.
 	 *
 	 * @param RegisterMapperInterface   $registers Finds and lists registers, with the caller's rights.
@@ -127,7 +106,7 @@ class ODataService {
 		$sets = '';
 		foreach ($this->readablePairs() as [$register, $schema]) {
 			$name = self::entitySetName(register: $register, schema: $schema);
-			$types .= self::entityType(name: $name, schema: $schema);
+			$types .= $this->reads->entityType(name: $name, schema: $schema);
 			$sets .= '<EntitySet Name="'.$name.'" EntityType="'.self::NAMESPACE.'.'.$name.'"/>';
 		}
 
@@ -282,77 +261,6 @@ class ODataService {
 
 		return (string)$name;
 	}//end entitySetName()
-
-	/**
-	 * The CSDL entity type of a schema.
-	 *
-	 * @param string $name   The entity type name.
-	 * @param Schema $schema The schema.
-	 *
-	 * @return string
-	 *
-	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-provide-an-odata-v4-endpoint-for-external-bi-tool-integration
-	 */
-	public static function entityType(string $name, Schema $schema): string {
-		$xml = '<EntityType Name="'.$name.'" OpenType="true"><Key><PropertyRef Name="id"/></Key>'
-			.'<Property Name="id" Type="Edm.String" Nullable="false"/>';
-		foreach ($schema->getProperties() as $property => $definition) {
-			$type = self::declarableType(property: $property, definition: $definition);
-			if ($type !== null) {
-				$xml .= '<Property Name="'.$property.'" Type="'.$type.'"/>';
-			}
-		}
-
-		// A metadata column is declared unless a property of the same name already is or shadows it.
-		foreach (self::META_TYPES as $meta => $type) {
-			if (array_key_exists($meta, $schema->getProperties()) === false) {
-				$xml .= '<Property Name="'.$meta.'" Type="'.$type.'"/>';
-			}
-		}
-
-		return $xml.'</EntityType>';
-	}//end entityType()
-
-	/**
-	 * The EDM type a property is declared with, or null when it is not declared: not scalar, not a
-	 * valid OData identifier, or the key `id`.
-	 *
-	 * @param int|string $property   The property name.
-	 * @param mixed      $definition The property definition.
-	 *
-	 * @return string|null
-	 */
-	private static function declarableType(int|string $property, mixed $definition): ?string {
-		if (is_array($definition) === false || $property === 'id') {
-			return null;
-		}
-
-		if (preg_match('/^[A-Za-z_][A-Za-z0-9_]*$/', (string)$property) !== 1) {
-			return null;
-		}
-
-		return self::edmType(definition: $definition);
-	}//end declarableType()
-
-	/**
-	 * The EDM type of a scalar property, or null for an object, array or untyped one.
-	 *
-	 * @param array<string, mixed> $definition The property definition.
-	 *
-	 * @return string|null
-	 */
-	private static function edmType(array $definition): ?string {
-		$type = ($definition['type'] ?? null);
-		if (is_string($type) === false) {
-			return null;
-		}
-
-		if ($type === 'string' && in_array(($definition['format'] ?? null), ['date-time', 'date'], true) === true) {
-			return self::EDM_TYPES[$definition['format']];
-		}
-
-		return (self::EDM_TYPES[$type] ?? null);
-	}//end edmType()
 
 	/**
 	 * One row as an OData entity, after the read rules, with `$select` applied.
