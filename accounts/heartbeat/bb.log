@@ -285,3 +285,4 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
 2026-12-26T11:01:42Z bb-3 end ConductionNL/decidiq#3272 tests part PR #3274 opened; hermiq#2469 CHANGES (too large)
 - 2026-12-26T11:01:42Z bb-3 run-end 33m reason:other: no further build fitted the time left stories:ConductionNL/decidiq#3272,ConductionNL/hermiq#2469
+- 2026-12-26T11:04:56Z bb-4 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
