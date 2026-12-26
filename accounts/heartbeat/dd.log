@@ -1118,4 +1118,7 @@ pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present
 2026-12-26T21:56:05Z dd-7 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
 2026-12-26T22:01:09Z dd-2 end ConductionNL/openregister#16962 PR #17799 ready for review: 196 units under McCabe 5 (152 nullable signatures, 44 splits)
 - 2026-12-26T22:01:09Z dd-2 run-end 41m reason:other: 45-minute budget used after one large slice; review queue had only larger PRs or claimed ones stories:ConductionNL/openregister#16962
+<<<<<<< HEAD
+=======
 2026-12-26T22:03:02Z dd-8 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
+>>>>>>> 335ec470b5a94fd5ff362304aab889ec808e6afe
