@@ -392,5 +392,22 @@ pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=prese
 2026-12-26T16:27:46Z rc-1 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
 2026-12-26T16:35:17Z rc-2 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
 2026-12-26T16:41:19Z rc-3 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
+- 2026-12-26T16:49:44Z rc-4 start
+pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
 2026-12-26T16:48:56Z rc-6 end ConductionNL/filinq#3191,filinq#3188,learniq#3654,portaliq#5391,pipelinq#5727 nine coverage and spec PRs opened (filinq #3194 #3195, learniq #3656 #3657, portaliq #5394 #5396, pipelinq #5732-#5737); pipelinq#5614 put right (blocked, unassigned)
 - 2026-12-26T16:48:56Z rc-6 run-end 42m reason:other: ladder reached step 6, review queue empty, coverage slices worked stories:ConductionNL/filinq#3191,ConductionNL/filinq#3188,ConductionNL/learniq#3654,ConductionNL/portaliq#5391,ConductionNL/pipelinq#5727
+2026-12-26T16:56:09Z rc-5 start pat-check rc5 as=Rubenclaude-conduction expected=none pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=MISMATCH
+2026-12-26T17:01:18Z rc-2 end ConductionNL/openregister#17604 merged feature/refactoring into the branch, regenerated the component block and areas, handed back (FIXED); approved 17 other PRs/promotions
+- 2026-12-26T17:01:18Z rc-2 run-end 38m reason:other: review queue emptied, remaining stories need a fresh run stories:ConductionNL/openregister#17604
+- 2026-12-26T17:02:10Z rc-5 end ConductionNL/shillinq#4224 opened humaniq#1805 (wbso tag on TimeEntry)
+- 2026-12-26T17:02:10Z rc-5 run-end 35m reason:context-full stories:ConductionNL/shillinq#4224,ConductionNL/filinq#3184
+- 2026-12-26T17:04:10Z rc-6 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
+- 2026-12-26T17:07:30Z rc-6 end ConductionNL/thematiq#3757 opened thematiq#3817 (component-tokens links)
+- 2026-12-26T17:07:30Z rc-6 run-end 12m reason:other: tool-limit reached on this scheduled run, one coverage slice opened stories:ConductionNL/thematiq#3757
+2026-12-26T16:59:09Z rc-8 end ConductionNL/shillinq#4373 PR #4401 renames the budget-line Programma and Taakveld to BudgetProgramma and BudgetTaakveld; four QUESTIONs posted for the other schemas; plan for #4374 posted
+- 2026-12-26T16:59:09Z rc-8 run-end 55m reason:other: time used, story waits on review and four decisions stories:ConductionNL/shillinq#4373,ConductionNL/shillinq#4374
+2026-12-26T17:10:09Z rc-7 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
+2026-12-26T17:07:12Z rc-1 end ConductionNL/shillinq#4323 tasks 4 pushed on draft PR 4381 (guards, dunning, portal, KOR ported; tests moved); upgrade step and one seed test left
+- 2026-12-26T17:07:12Z rc-1 run-end 40m reason:story-continued-next-run stories:ConductionNL/shillinq#4323
+- 2026-12-26T17:12:59Z rc-5 end ConductionNL/humaniq#1802 slice 2 PR humaniq#1806
+- 2026-12-26T17:12:59Z rc-5 run-end 20m reason:context-full stories:ConductionNL/shillinq#4224,ConductionNL/humaniq#1802,ConductionNL/filinq#3184
