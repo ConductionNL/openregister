@@ -104,3 +104,4 @@
 - 2026-12-16T22:35:52Z integriq-d1 (pool ag-3) checked: #2107 #2728 #2434 all fixed on main (#4774, gzip cap); no PR. Lease released.
 - 2026-12-17T00:13:01Z integriq-d1 (pool jc-8) DONE: decisions #2844/#2847/#2848/#2141/#2105 verified on main a585d1a; lane closed.
 - 2026-12-26T21:25:57Z integriq-d1 HALTED (HALT 13 Dec; no WORKER=, no leases, no unpushed work; lane already DONE 17 Dec).
+- 2026-12-26T22:26:23Z integriq-d1 HALTED again; routine trig_01Fkf3QmAPtghKuzPoGm9smw paused (enabled=false) by its own session. No leases, no unpushed work.
