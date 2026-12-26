@@ -191,6 +191,41 @@ describe('SearchTrailSideBar statistics', () => {
 	})
 })
 
+describe('SearchTrailSideBar analytics scenarios', () => {
+	it('computes the complexity percentage against the bucket total and never divides by zero', () => {
+		const vm = sidebar({ queryComplexity: { simple: 3, medium: 1, complex: 0 } })
+		expect(vm.getComplexityPercentage('simple')).toBe(75)
+		vm.queryComplexity = { simple: 0, medium: 0, complex: 0 }
+		expect(vm.getComplexityPercentage('simple')).toBe(0)
+	})
+
+	it('degrades a failing statistics loader to zero defaults without throwing', async () => {
+		searchTrailStore.getStatistics.mockRejectedValue(new Error('down'))
+		const vm = sidebar({
+			totalSearchTrails: 9,
+			successRate: 80,
+			queryComplexity: { simple: 4, medium: 3, complex: 2 },
+		})
+		await expect(vm.loadStatistics()).resolves.toBeUndefined()
+		expect(vm.totalSearchTrails).toBe(0)
+		expect(vm.successRate).toBe(0)
+		expect(vm.uniqueUsers).toBe(0)
+		expect(vm.queryComplexity).toEqual({ simple: 0, medium: 0, complex: 0 })
+	})
+
+	it('reloads activity for the selected period and mirrors it in the route query', async () => {
+		searchTrailStore.getActivity.mockResolvedValue([{ label: 'Dec', count: 3 }])
+		const vm = sidebar()
+		vm.selectedActivityPeriod = vm.activityPeriodOptions.find(
+			(o) => o.value === 'monthly',
+		)
+		await vm.loadActivityData()
+		expect(searchTrailStore.getActivity).toHaveBeenCalledWith('monthly')
+		expect(vm.currentActivityData).toEqual([{ label: 'Dec', count: 3 }])
+		expect(vm.updateRouteQueryFromState).toHaveBeenCalledTimes(1)
+	})
+})
+
 describe('SearchTrailSideBar filters', () => {
 	it('sends the chosen filters to the store and announces them', () => {
 		registerStore.registerItem = { id: 3 }
