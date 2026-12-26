@@ -78,6 +78,8 @@ final class CrashedSliceResume {
 	 * @return bool True when the crash may be recovered.
 	 *
 	 * @spec openspec/changes/flow-resume-crashed-slice/tasks.md#task-2
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) IterationSliceConfig::replaySafe is a pure check over the step's configuration.
 	 */
 	public function applies(): bool {
 		$config = $this->step;

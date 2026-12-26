@@ -427,7 +427,13 @@ class FlowRunWorker extends TimedJob {
 			$this->claims->releaseByOwner(runUuid: $abandoned->runUuid, owner: (string)$abandoned->claim->getOwner());
 			// A replay-safe sliced step resumes from its last finished slice
 			// (flow-resume-crashed-slice); every other claim fails as before.
-			if ($this->recoveredSlice(abandoned: $abandoned) === true) {
+			if ($this->flows !== null
+				&& (new CrashedSliceRecovery(runs: $this->mapper, streams: $this->streams, flows: $this->flows))->recover(abandoned: $abandoned) === true
+			) {
+				$this->logger->warning(
+					message: '[FlowRunWorker] Released an abandoned place claim at a replay-safe sliced step',
+					context: ['file' => __FILE__, 'line' => __LINE__, 'run' => $abandoned->runUuid, 'transition' => $abandoned->transition]
+				);
 				return;
 			}
 
@@ -441,38 +447,6 @@ class FlowRunWorker extends TimedJob {
 			);
 		}
 	}//end reapClaim()
-
-	/**
-	 * Hand a claim at a replay-safe sliced step to the slice recovery.
-	 *
-	 * @param AbandonedFlowClaim $abandoned The abandoned claim.
-	 *
-	 * @return bool True when the recovery resumed or failed it.
-	 *
-	 * @spec openspec/changes/flow-resume-crashed-slice/tasks.md#task-3
-	 */
-	private function recoveredSlice(AbandonedFlowClaim $abandoned): bool {
-		if ($this->flows === null) {
-			return false;
-		}
-
-		$recovery = new CrashedSliceRecovery(runs: $this->mapper, streams: $this->streams, flows: $this->flows);
-		if ($recovery->recover(abandoned: $abandoned) === false) {
-			return false;
-		}
-
-		$this->logger->warning(
-			message: '[FlowRunWorker] Released an abandoned place claim at a replay-safe sliced step',
-			context: [
-				'file' => __FILE__,
-				'line' => __LINE__,
-				'run' => $abandoned->runUuid,
-				'stream' => $abandoned->branch,
-				'transition' => $abandoned->transition,
-			]
-		);
-		return true;
-	}//end recoveredSlice()
 
 	/**
 	 * Fail the stream the abandoned claim held, when it still exists.
