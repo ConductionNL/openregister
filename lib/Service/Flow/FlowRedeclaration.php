@@ -73,31 +73,72 @@ class FlowRedeclaration {
 	 */
 	public function redeclare(Flow $flow, string $caller): array {
 		$nodes = ($flow->getNodes() ?? []);
-		$indexes = $this->delegatingNodes(nodes: $nodes);
-		if ($indexes === []) {
+		if ($this->delegatingNodes(nodes: $nodes) === []) {
 			return $this->refused(reason: self::REASON_NOTHING_TO_DECLARE, detail: 'No trigger of this flow names a runAs account.');
 		}
 
-		$old = [];
-		foreach ($indexes as $index) {
-			$config = $nodes[$index]['config'];
-			$runAs = trim((string)$config['runAs']);
-			$verdict = $this->refusalFor(caller: $caller, runAs: $runAs);
-			if ($verdict !== null) {
-				return $verdict;
-			}
-
-			$old[] = (string)($config[FlowTriggerValidator::CONFIG_DECLARED_BY] ?? '');
-			$nodes[$index]['config'] = $this->withDeclaration(config: $config, caller: $caller, runAs: $runAs);
+		$refusal = $this->firstRefusal(nodes: $nodes, caller: $caller);
+		if ($refusal !== null) {
+			return $refusal;
 		}
 
-		$flow->setNodes($nodes);
+		$old = $this->declarers(nodes: $nodes);
+		$flow->setNodes($this->stamped(nodes: $nodes, caller: $caller));
 		$flow->setUpdated(new DateTime());
 		$this->mapper->update($flow);
-		$this->audit(flow: $flow, caller: $caller, old: $old);
+		$this->audit(flow: $flow, change: ['newDeclarer' => $caller, 'oldDeclarers' => $old]);
 
 		return ['status' => 'ok', 'reason' => null, 'detail' => null];
 	}//end redeclare()
+
+	/**
+	 * The first refusal among the delegating triggers, null when the caller may take over all of them.
+	 *
+	 * @param array  $nodes  The flow's nodes.
+	 * @param string $caller The caller.
+	 *
+	 * @return array|null The refusal, or null.
+	 */
+	private function firstRefusal(array $nodes, string $caller): ?array {
+		foreach ($this->delegatingNodes(nodes: $nodes) as $index) {
+			$refusal = $this->refusalFor(caller: $caller, runAs: trim((string)$nodes[$index]['config']['runAs']));
+			if ($refusal !== null) {
+				return $refusal;
+			}
+		}
+
+		return null;
+	}//end firstRefusal()
+
+	/**
+	 * The previous declarer of each delegating trigger, empty string for none.
+	 *
+	 * @param array $nodes The flow's nodes.
+	 *
+	 * @return string[] The declarers.
+	 */
+	private function declarers(array $nodes): array {
+		return array_map(
+			static fn (int $index): string => (string)($nodes[$index]['config'][FlowTriggerValidator::CONFIG_DECLARED_BY] ?? ''),
+			$this->delegatingNodes(nodes: $nodes)
+		);
+	}//end declarers()
+
+	/**
+	 * The nodes with the declaration of every delegating trigger set for the caller.
+	 *
+	 * @param array  $nodes  The flow's nodes.
+	 * @param string $caller The caller.
+	 *
+	 * @return array The nodes.
+	 */
+	private function stamped(array $nodes, string $caller): array {
+		foreach ($this->delegatingNodes(nodes: $nodes) as $index) {
+			$nodes[$index]['config'] = $this->withDeclaration(config: $nodes[$index]['config'], caller: $caller);
+		}
+
+		return $nodes;
+	}//end stamped()
 
 	/**
 	 * The indexes of the nodes whose config names a `runAs`.
@@ -127,12 +168,11 @@ class FlowRedeclaration {
 	 *
 	 * @param array  $config The trigger config.
 	 * @param string $caller The caller.
-	 * @param string $runAs  The account the trigger runs as.
 	 *
 	 * @return array The config.
 	 */
-	private function withDeclaration(array $config, string $caller, string $runAs): array {
-		if ($runAs === $caller) {
+	private function withDeclaration(array $config, string $caller): array {
+		if (trim((string)$config['runAs']) === $caller) {
 			unset($config[FlowTriggerValidator::CONFIG_DECLARED_BY]);
 
 			return $config;
@@ -179,22 +219,15 @@ class FlowRedeclaration {
 	/**
 	 * Record who took over which flow, from whom.
 	 *
-	 * @param Flow     $flow   The stored flow.
-	 * @param string   $caller The new declarer.
-	 * @param string[] $old    The previous declarer per trigger, empty string for none.
+	 * @param Flow  $flow   The stored flow.
+	 * @param array $change The new declarer and the previous declarer per trigger.
 	 *
 	 * @return void
 	 */
-	private function audit(Flow $flow, string $caller, array $old): void {
+	private function audit(Flow $flow, array $change): void {
 		$this->logger->info(
-			message: '[FlowRedeclaration] "' . $caller . '" took over the runAs declaration of flow "' . (string)$flow->getUuid() . '"',
-			context: [
-				'file' => __FILE__,
-				'line' => __LINE__,
-				'flow' => (string)$flow->getUuid(),
-				'newDeclarer' => $caller,
-				'oldDeclarers' => $old,
-			]
+			message: '[FlowRedeclaration] "' . $change['newDeclarer'] . '" took over the runAs declaration of flow "' . (string)$flow->getUuid() . '"',
+			context: ['file' => __FILE__, 'line' => __LINE__, 'flow' => (string)$flow->getUuid()] + $change
 		);
 	}//end audit()
 }//end class

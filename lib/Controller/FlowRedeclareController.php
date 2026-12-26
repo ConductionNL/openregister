@@ -33,6 +33,7 @@ use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\NoAdminRequired;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IRequest;
+use OCP\IUser;
 
 /**
  * Lets a caller with a live grant take over the runAs declaration of the flows they name.
@@ -82,12 +83,9 @@ class FlowRedeclareController extends Controller {
 	#[NoAdminRequired]
 	public function redeclare(): JSONResponse {
 		$user = $this->access->currentUser();
-		if ($user === null) {
-			return new JSONResponse(['error' => 'Not signed in.'], Http::STATUS_UNAUTHORIZED);
-		}
-
-		if ($this->access->may(user: $user, action: self::UPDATE_RIGHT) === false) {
-			return new JSONResponse(['error' => sprintf('You do not have the "%s" right.', self::UPDATE_RIGHT)], Http::STATUS_FORBIDDEN);
+		$denied = $this->denial(user: $user);
+		if ($denied !== null) {
+			return $denied;
 		}
 
 		$uuids = $this->request->getParam('flows');
@@ -95,13 +93,44 @@ class FlowRedeclareController extends Controller {
 			return new JSONResponse(['error' => 'Send {"flows": [uuid, ...]}.'], Http::STATUS_BAD_REQUEST);
 		}
 
-		$results = [];
-		foreach (array_values(array_unique(array_map('strval', $uuids))) as $uuid) {
-			$results[] = ['flow' => $uuid] + $this->redeclareOne(uuid: $uuid, caller: $user->getUID());
+		return new JSONResponse(['results' => $this->resultsFor(uuids: $uuids, caller: (string)$user?->getUID())]);
+	}//end redeclare()
+
+	/**
+	 * The refusal for a caller who is not signed in or lacks the right, null when allowed.
+	 *
+	 * @param IUser|null $user The signed-in user.
+	 *
+	 * @return JSONResponse|null The refusal, or null.
+	 */
+	private function denial(?IUser $user): ?JSONResponse {
+		if ($user === null) {
+			return new JSONResponse(['error' => 'Not signed in.'], Http::STATUS_UNAUTHORIZED);
 		}
 
-		return new JSONResponse(['results' => $results]);
-	}//end redeclare()
+		if ($this->access->may(user: $user, action: self::UPDATE_RIGHT) === true) {
+			return null;
+		}
+
+		return new JSONResponse(['error' => 'You do not have the "' . self::UPDATE_RIGHT . '" right.'], Http::STATUS_FORBIDDEN);
+	}//end denial()
+
+	/**
+	 * One result per distinct flow uuid.
+	 *
+	 * @param array  $uuids  The flow uuids as sent.
+	 * @param string $caller The signed-in user.
+	 *
+	 * @return array[] The results, each with the flow uuid.
+	 */
+	private function resultsFor(array $uuids, string $caller): array {
+		$results = [];
+		foreach (array_values(array_unique(array_map('strval', $uuids))) as $uuid) {
+			$results[] = ['flow' => $uuid] + $this->redeclareOne(uuid: $uuid, caller: $caller);
+		}
+
+		return $results;
+	}//end resultsFor()
 
 	/**
 	 * Take over one flow, answering a refusal instead of throwing.

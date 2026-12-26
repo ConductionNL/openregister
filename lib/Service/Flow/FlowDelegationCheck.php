@@ -146,20 +146,9 @@ class FlowDelegationCheck {
 	 */
 	public function refusalFor(string $caller, string $runAs): ?array {
 		try {
-			$service = $this->container->get(DelegationService::class);
-			$verdict = $service->verdictFor(
-				request: new DelegationRequest(principal: $caller, actingAs: $runAs, scope: [], now: new DateTime())
-			);
+			$verdict = $this->takeoverVerdict(caller: $caller, runAs: $runAs);
 		} catch (Throwable $e) {
-			$this->logger->error(
-				message: '[FlowDelegationCheck] Could not resolve the delegation for a takeover; refusing: ' . $e->getMessage(),
-				context: ['file' => __FILE__, 'line' => __LINE__, 'caller' => $caller, 'runAs' => $runAs]
-			);
-
-			return [
-				'reason' => DelegationVerdict::REASON_UNREADABLE,
-				'detail' => 'The delegation store could not be reached, so the declaration was not taken over.',
-			];
+			return $this->takeoverUnreadable(runAs: $runAs, error: $e);
 		}
 
 		if ($verdict->permitted === true) {
@@ -168,6 +157,42 @@ class FlowDelegationCheck {
 
 		return ['reason' => $verdict->reason, 'detail' => $verdict->detail];
 	}//end refusalFor()
+
+	/**
+	 * The verdict on a caller acting as an account, now.
+	 *
+	 * @param string $caller The signed-in user.
+	 * @param string $runAs  The account the trigger runs as.
+	 *
+	 * @return DelegationVerdict The verdict.
+	 */
+	private function takeoverVerdict(string $caller, string $runAs): DelegationVerdict {
+		$service = $this->container->get(DelegationService::class);
+
+		return $service->verdictFor(
+			request: new DelegationRequest(principal: $caller, actingAs: $runAs, scope: [], now: new DateTime())
+		);
+	}//end takeoverVerdict()
+
+	/**
+	 * The refusal for a delegation store that could not be reached.
+	 *
+	 * @param string    $runAs The account the trigger runs as.
+	 * @param Throwable $error Why it could not be reached.
+	 *
+	 * @return array{reason: string, detail: string} The refusal.
+	 */
+	private function takeoverUnreadable(string $runAs, Throwable $error): array {
+		$this->logger->error(
+			message: '[FlowDelegationCheck] Could not resolve the delegation for a takeover; refusing: ' . $error->getMessage(),
+			context: ['file' => __FILE__, 'line' => __LINE__, 'runAs' => $runAs]
+		);
+
+		return [
+			'reason' => DelegationVerdict::REASON_UNREADABLE,
+			'detail' => 'The delegation store could not be reached, so the declaration was not taken over.',
+		];
+	}//end takeoverUnreadable()
 
 	/**
 	 * Park instructions for a run whose consent request is unanswered.
