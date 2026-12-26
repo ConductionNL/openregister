@@ -59,6 +59,8 @@ class PdfDocumentSanitizer {
 	 * @param PdfPayloadStripper     $payload     Strips annotations, embedded files, JavaScript and actions.
 	 * @param PdfReachableSerialiser $serialiser  Writes the full save.
 	 * @param PdfPlainParser         $parser      Parses the bytes, refusing a non-PDF and an encrypted PDF.
+	 *
+	 * @spec openspec/specs/pdf-anonymisation/spec.md
 	 */
 	public function __construct(
 		private readonly IRootFolder $rootFolder,
