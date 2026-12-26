@@ -47,3 +47,4 @@ pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present s
 - 2026-12-26T16:03:31Z ag-6 run-end 30m reason:other: context budget; one coverage slice pushed stories:ConductionNL/filinq#3189
 - 2026-12-26T16:05:20Z ag-3 end ConductionNL/openregister#17055 test co-change already pushed by another worker; reviewed and fixed conflict on openregister#17472; labelled shillinq#4241 in-review
 - 2026-12-26T16:05:20Z ag-3 run-end 34m reason:other: review queue empty, remaining stories in review or waiting on others stories:openregister#17055,openregister#17472,shillinq#4241
+2026-12-26T16:04:13Z ag-7 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL

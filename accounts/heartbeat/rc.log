@@ -378,6 +378,8 @@ pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=prese
 2026-12-26T15:52:09Z rc-4 start
 pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
 2026-12-26T15:55:45Z rc-5 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
+2026-12-26T16:03:35Z rc-3 end ConductionNL/versioniq#1247 psalm fix in PR #1252; approved hermiq#2673 buildiq#2649 stackiq#3116 stackiq#3113 launchpad#4766 launchpad#4772; fixed and handed back portaliq#5351 openregister#17529
+- 2026-12-26T16:03:35Z rc-3 run-end 35m reason:other: review queue empty after 8 reviews, one priority-1 story advanced, remaining stories wait on reviews stories:ConductionNL/versioniq#1247
 2026-12-26T16:01:55Z rc-5 end ConductionNL/versioniq#1247 PR 1251 fixes the last red unit test on promotion 1246
 2026-12-26T16:01:55Z rc-5 run-end 22m reason:budget-of-effort stories:ConductionNL/versioniq#1247
 2026-12-26T16:02:21Z rc-6 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
