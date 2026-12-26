@@ -401,3 +401,5 @@
 - 2026-12-26T13:05:23Z cx-1 run-end 40m reason:other: time used, work continues next run stories:ConductionNL/portaliq#5267,ConductionNL/portaliq#5303
 2026-12-26T13:08:48Z cx-2 note ConductionNL/pipelinq#5710 CI: gate-122 clone fixed in 766a4026 (ParsesCalendarDay); PHPUnit risky KeywordIntelligenceControllerGoldenTest (OpenRegisterAutoloader) not reproducible locally, explained on the PR with the next step.
 2026-12-26T13:10:25Z cx-7 start pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
+2026-12-26T13:18:45Z cx-7 end ConductionNL/openregister#17107 thing/document node split, foaf context prefix, OwnObjectIri and breaking note in draft #17527; relations as {doc}#this, the breaking-note test, Newman and a local PHPUnit run are next (composer did not finish installing). Own red PRs #17360/#17404 already explained by their authors, waiting on .github#1230 and #17236; review queue empty.
+- 2026-12-26T13:18:45Z cx-7 run-end 8m reason:other: time used, story continues next run stories:ConductionNL/openregister#17107
