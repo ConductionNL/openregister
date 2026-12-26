@@ -487,3 +487,8 @@
 2026-12-26T15:53:14Z cx-7 end ConductionNL/openregister#17578 pushed unverified split (ObjectsProvider WMC 83 to 30), tests next
 2026-12-26T15:53:14Z cx-7 review ConductionNL/openregister#17595 APPROVE
 - 2026-12-26T15:53:14Z cx-7 run-end 45m reason:other: time used stories:ConductionNL/openregister#16996,ConductionNL/.github#1207,ConductionNL/.github#1187,ConductionNL/openregister#17577,ConductionNL/openregister#17578
+2026-12-26T15:58:24Z cx-1 end ConductionNL/openregister#17037 slice of 13 classes up for review as #17615 (into feature/test-coverage), claim released
+2026-12-26T15:58:24Z cx-1 end ConductionNL/openregister#17027 split into #17616-#17625 under epic #17291 and closed; last-member policy split to #17626 (needs-ruben)
+2026-12-26T15:58:24Z cx-1 end ConductionNL/openregister#17616 built on feature/17616/unit-test-coverage-1 (0da37cab5), PR next run, claim kept
+2026-12-26T15:58:24Z cx-1 end ConductionNL/openregister#17196 relabelled in-review (built by approved #17243)
+- 2026-12-26T15:58:24Z cx-1 run-end 34m reason:other: review queue empty, this run's one openregister PR opened, remaining stories claimed or waiting on other accounts' reviews stories:ConductionNL/openregister#17037,ConductionNL/openregister#17027,ConductionNL/openregister#17616,ConductionNL/openregister#17196,ConductionNL/openregister#17296
