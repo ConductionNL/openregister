@@ -5047,6 +5047,21 @@ class ObjectsController extends Controller implements
 			return;
 		}
 
+		if ($this->releaseLockQuietly(objectEntity: $objectEntity) === false) {
+			return;
+		}
+
+		$objectEntity->setLocked(null);
+	}//end releaseOwnLockAfterWrite()
+
+	/**
+	 * Release the lock the entity holds, answering false when the release failed.
+	 *
+	 * @param ObjectEntity $objectEntity The entity the write just saved.
+	 *
+	 * @return bool True when the lock was released.
+	 */
+	private function releaseLockQuietly(ObjectEntity $objectEntity): bool {
 		try {
 			$this->objectService->unlockObject(request: new UnlockRequest(identifier: $objectEntity->getUuid()));
 		} catch (\Exception $e) {
@@ -5061,18 +5076,13 @@ class ObjectsController extends Controller implements
 			// which then surfaced as a spurious 403. See openregister#195.
 			$this->logger->debug(
 				message: '[ObjectsController] Failed to release the writer own lock after a write',
-				context: [
-					'file' => __FILE__,
-					'line' => __LINE__,
-					'uuid' => $objectEntity->getUuid(),
-					'exception' => $e->getMessage(),
-				]
+				context: ['file' => __FILE__, 'line' => __LINE__, 'uuid' => $objectEntity->getUuid(), 'exception' => $e->getMessage()]
 			);
-			return;
+			return false;
 		}
 
-		$objectEntity->setLocked(null);
-	}//end releaseOwnLockAfterWrite()
+		return true;
+	}//end releaseLockQuietly()
 
 	/**
 	 * Who is writing, for the release decision.

@@ -9362,23 +9362,33 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	 * @return int The count; 0 when the table must be skipped.
 	 */
 	private function countDeletedInTable(DeletedScanTable $scan, DeletedFilter $filter): int {
-		$deletedCol = 't.' . self::METADATA_PREFIX . 'deleted';
 		$qb = $this->db->getQueryBuilder();
 		// Build the COUNT expression only when counting: a marker read selects the column itself.
-		$selection = $deletedCol;
+		$selection = 't.' . self::METADATA_PREFIX . 'deleted';
 		if ($filter->readsMarkers() === false) {
 			$selection = $qb->func()->count('*', 'cnt');
 		}
 
 		$qb->select($selection);
 
-		$qb->from($scan->bareName(), 't')->where($qb->expr()->isNotNull($deletedCol));
+		$qb->from($scan->bareName(), 't')->where($qb->expr()->isNotNull('t.' . self::METADATA_PREFIX . 'deleted'));
 
 		if ($this->scopeDeletedScanToCaller(qb: $qb, scan: $scan) === false) {
 			return 0;
 		}
 
-		$res = $qb->executeQuery();
+		return $this->countDeletedRows(res: $qb->executeQuery(), filter: $filter);
+	}//end countDeletedInTable()
+
+	/**
+	 * Count the rows of an executed trash scan: the COUNT(*) value, or the markers the filter admits.
+	 *
+	 * @param IResult       $res    The executed scan; closed here.
+	 * @param DeletedFilter $filter The filter.
+	 *
+	 * @return int The count.
+	 */
+	private function countDeletedRows(IResult $res, DeletedFilter $filter): int {
 		if ($filter->readsMarkers() === false) {
 			$row = $res->fetch();
 			$res->closeCursor();
@@ -9394,7 +9404,7 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 
 		$res->closeCursor();
 		return $count;
-	}//end countDeletedInTable()
+	}//end countDeletedRows()
 
 	/**
 	 * Narrow one magic table's trash scan to the rows the caller may read.
