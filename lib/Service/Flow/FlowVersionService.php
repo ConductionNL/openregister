@@ -262,15 +262,27 @@ class FlowVersionService implements FlowVersionServiceInterface {
 			$options = new FlowPublishOptions(publishedBy: $publishedBy, bump: $bump);
 		}
 
-		// The acting user re-declares each trigger's runAs, or is refused as a save is.
-		$this->validator?->validate(flow: $flow);
-
-		$run = new FlowPublishRun(flow: $flow, options: $options);
+		$run = new FlowPublishRun(flow: $this->redeclared(flow: $flow), options: $options);
 		$run->graph = $this->graphOf(flow: $flow);
 		$run->hash = $this->pinPublishable(flow: $flow, graph: $run->graph);
 
 		return $this->commitPublish(run: $run);
 	}//end publish()
+
+	/**
+	 * The flow with each trigger's runAs re-declared for the acting user.
+	 *
+	 * @param Flow $flow The flow a draft or publish is made of.
+	 *
+	 * @throws \InvalidArgumentException When the acting user may not act as a trigger's runAs.
+	 *
+	 * @return Flow The same flow, its delegation stamps corrected.
+	 */
+	private function redeclared(Flow $flow): Flow {
+		$this->validator?->validate(flow: $flow);
+
+		return $flow;
+	}//end redeclared()
 
 	/**
 	 * The release's positional `$publishedBy`: what was passed in the options slot when it is not options.
@@ -452,8 +464,7 @@ class FlowVersionService implements FlowVersionServiceInterface {
 	 */
 	#[\Override]
 	public function createDraft(Flow $flow): FlowVersion {
-		// The acting user re-declares each trigger's runAs, or is refused as a save is.
-		$this->validator?->validate(flow: $flow);
+		$this->redeclared(flow: $flow);
 
 		return $this->transactional(
 			work: fn (): FlowVersion => $this->storeDraft(flow: $flow),
