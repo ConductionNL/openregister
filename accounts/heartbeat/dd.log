@@ -1047,3 +1047,7 @@ pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present
 2026-12-26T19:00:38Z dd-4 end ConductionNL/portaliq#5415 PR portaliq#5429 open for review (forced import plus info log, spec and test agree)
 2026-12-26T19:00:38Z dd-4 end ConductionNL/portaliq#5416 PR portaliq#5430 open for review (glossaryTerm relations $ref, register 0.262.0)
 - 2026-12-26T19:00:38Z dd-4 run-end 26m reason:context-full stories:ConductionNL/keepiq#2449,ConductionNL/openregister#17655,ConductionNL/keepiq#2503,ConductionNL/portaliq#5415,ConductionNL/portaliq#5416
+2026-12-26T19:06:37Z dd-3 end ConductionNL/openregister#16958 PR 17680: nineteen service units within the size bound, ready for review
+- 2026-12-26T19:06:37Z dd-3 run-end 41m reason:story-done-next-taken stories:ConductionNL/openregister#16958
+2026-12-26T19:14:15Z dd-1 start
+pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
