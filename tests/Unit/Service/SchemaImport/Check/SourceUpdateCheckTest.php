@@ -117,6 +117,24 @@ class SourceUpdateCheckTest extends TestCase {
 	}//end testARemovedPropertyIsBreaking()
 
 	/**
+	 * A format the source adds to an imported property tightens it, so the real classifier calls the update breaking.
+	 *
+	 * @return void
+	 */
+	public function testAnUpstreamFormatAdditionIsBreaking(): void {
+		$schema = new Schema();
+		$schema->setProperties(['postcode' => ['type' => 'string']]);
+		$schema->setConfiguration(['importSource' => ['provider' => 'don', 'reference' => 'api', 'baseline' => ['postcode' => ['type' => 'string']]]]);
+
+		$result = $this->check(['postcode' => ['type' => 'string', 'format' => 'regex']])->check($schema, new LastCheck('now'));
+
+		$this->assertSame(['postcode'], $result['diff']['changed']);
+		$this->assertSame('breaking', $result['classification']);
+		$this->assertSame(['postcode'], array_column($result['breaking'], 'property'));
+		$this->assertSame(['postcode' => ['type' => 'string']], $schema->getProperties());
+	}//end testAnUpstreamFormatAdditionIsBreaking()
+
+	/**
 	 * An unchanged source reports no change and leaves the mark off.
 	 *
 	 * @return void
