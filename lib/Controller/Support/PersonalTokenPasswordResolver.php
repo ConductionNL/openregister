@@ -42,13 +42,6 @@ use Throwable;
 final class PersonalTokenPasswordResolver {
 
 	/**
-	 * Describes a stored grant.
-	 *
-	 * @var PersonalTokenGrantView
-	 */
-	private readonly PersonalTokenGrantView $view;
-
-	/**
 	 * Constructor.
 	 *
 	 * @param IRequest                    $request  The request carrying the password.
@@ -58,7 +51,6 @@ final class PersonalTokenPasswordResolver {
 		private readonly IRequest $request,
 		private readonly PersonalTokenGrantsServices $services,
 	) {
-		$this->view = new PersonalTokenGrantView();
 	}//end __construct()
 
 	/**
@@ -112,7 +104,7 @@ final class PersonalTokenPasswordResolver {
 		$record    = $this->services->store->read(uid: $uid, tokenId: $tokenId);
 		$described = null;
 		if ($record !== null) {
-			$described = $this->view->describe(tokenId: $tokenId, record: $record);
+			$described = (new PersonalTokenGrantView())->describe(tokenId: $tokenId, record: $record);
 		}
 
 		return [
