@@ -25,6 +25,7 @@ namespace OCA\OpenRegister\Db;
 use DateTime;
 use OCA\OpenRegister\Exception\CustomValidationException;
 use OCA\OpenRegister\Kernel\Contracts\CapacityPolicy;
+use OCA\OpenRegister\Kernel\Contracts\EntityRelationInterface;
 use OCP\IUser;
 
 /**
@@ -138,9 +139,9 @@ final class EntityRelationDecisionRules {
 			return;
 		}
 
-		if (in_array($fields['decision'], EntityRelation::DECISIONS, true) === false) {
+		if (in_array($fields['decision'], EntityRelationInterface::DECISIONS, true) === false) {
 			throw new CustomValidationException(
-				message: 'Invalid decision: must be one of ' . implode(', ', EntityRelation::DECISIONS),
+				message: 'Invalid decision: must be one of ' . implode(', ', EntityRelationInterface::DECISIONS),
 				errors: ['field' => 'decision', 'reason' => 'unknown_decision']
 			);
 		}
@@ -176,8 +177,8 @@ final class EntityRelationDecisionRules {
 	 */
 	private function skipOf(string $decision): ?bool {
 		return match ($decision) {
-			EntityRelation::DECISION_RELEASE => true,
-			EntityRelation::DECISION_REDACT => false,
+			EntityRelationInterface::DECISION_RELEASE => true,
+			EntityRelationInterface::DECISION_REDACT => false,
 			default => null,
 		};
 	}//end skipOf()
@@ -191,24 +192,24 @@ final class EntityRelationDecisionRules {
 	 */
 	private function decisionOf(bool $skip): string {
 		if ($skip === true) {
-			return EntityRelation::DECISION_RELEASE;
+			return EntityRelationInterface::DECISION_RELEASE;
 		}
 
-		return EntityRelation::DECISION_REDACT;
+		return EntityRelationInterface::DECISION_REDACT;
 	}//end decisionOf()
 
 	/**
 	 * Name the person who took the decision and when; an undecided relation names nobody.
 	 *
-	 * @param EntityRelation $relation   The relation, updated in place.
+	 * @param EntityRelationInterface $relation   The relation, updated in place.
 	 * @param IUser|null     $actingUser The person deciding.
 	 *
 	 * @return void
 	 *
 	 * @spec openspec/changes/archive/2026-12-05-redaction-release-safeguards/tasks.md#task-2.1
 	 */
-	public function stampDecider(EntityRelation $relation, ?IUser $actingUser): void {
-		if ($relation->getRedactionDecision() === EntityRelation::DECISION_UNDECIDED) {
+	public function stampDecider(EntityRelationInterface $relation, ?IUser $actingUser): void {
+		if ($relation->getRedactionDecision() === EntityRelationInterface::DECISION_UNDECIDED) {
 			$relation->setDecidedBy(null);
 			$relation->setDecidedAt(null);
 			return;
@@ -263,7 +264,7 @@ final class EntityRelationDecisionRules {
 	 * capacity applied, who confirmed it and when. Confirming the capacity that
 	 * is already applied changes nothing, so the first confirmation is kept.
 	 *
-	 * @param EntityRelation       $relation   The relation being edited.
+	 * @param EntityRelationInterface      $relation   The relation being edited.
 	 * @param array<string, mixed> $fields     The validated edit fields.
 	 * @param IUser|null           $actingUser The reviewer.
 	 *
@@ -271,7 +272,7 @@ final class EntityRelationDecisionRules {
 	 *
 	 * @spec openspec/changes/archive/2026-12-05-detection-knows-the-person/tasks.md#task-2.1
 	 */
-	public function applyCapacityConfirmation(EntityRelation $relation, array $fields, ?IUser $actingUser): array {
+	public function applyCapacityConfirmation(EntityRelationInterface $relation, array $fields, ?IUser $actingUser): array {
 		if (array_key_exists('capacity', $fields) === false || $relation->getCapacityApplied() === $fields['capacity']) {
 			return [];
 		}
@@ -287,14 +288,14 @@ final class EntityRelationDecisionRules {
 	/**
 	 * Apply the supplied decision metadata to the relation and list what changed.
 	 *
-	 * @param EntityRelation $relation The relation row, updated in place.
+	 * @param EntityRelationInterface $relation The relation row, updated in place.
 	 * @param array $fields Validated decision-metadata fields.
 	 *
 	 * @return array<string, array{previous: mixed, new: mixed}> The changed fields.
 	 *
 	 * @spec openspec/specs/entity-relation-grondslagen/spec.md
 	 */
-	public function applyDecisionChanges(EntityRelation $relation, array $fields): array {
+	public function applyDecisionChanges(EntityRelationInterface $relation, array $fields): array {
 		$changedFields = $this->applyBasesAndSkipChanges(relation: $relation, fields: $fields);
 
 		// The decision and the skip flag say the same thing. A flipped flag is a
@@ -313,12 +314,12 @@ final class EntityRelationDecisionRules {
 	/**
 	 * Apply a supplied decision, and the skip flag it implies, to the relation and list what changed.
 	 *
-	 * @param EntityRelation $relation The relation row, updated in place.
+	 * @param EntityRelationInterface $relation The relation row, updated in place.
 	 * @param string         $decision The validated decision.
 	 *
 	 * @return array<string, array{previous: mixed, new: mixed}> The changed fields.
 	 */
-	private function applyExplicitDecision(EntityRelation $relation, string $decision): array {
+	private function applyExplicitDecision(EntityRelationInterface $relation, string $decision): array {
 		$changedFields = [];
 		$skip          = $this->skipOf(decision: $decision);
 		if ($skip !== null && $relation->getSkipAnonymization() !== $skip) {
@@ -337,12 +338,12 @@ final class EntityRelationDecisionRules {
 	/**
 	 * Apply the supplied `bases` and `skipAnonymization` to the relation and list what changed.
 	 *
-	 * @param EntityRelation $relation The relation row, updated in place.
+	 * @param EntityRelationInterface $relation The relation row, updated in place.
 	 * @param array          $fields   Validated decision-metadata fields.
 	 *
 	 * @return array<string, array{previous: mixed, new: mixed}> The changed fields.
 	 */
-	private function applyBasesAndSkipChanges(EntityRelation $relation, array $fields): array {
+	private function applyBasesAndSkipChanges(EntityRelationInterface $relation, array $fields): array {
 		return array_merge(
 			$this->applyBasesChange(relation: $relation, fields: $fields),
 			$this->applySkipChange(relation: $relation, fields: $fields)
@@ -356,12 +357,12 @@ final class EntityRelationDecisionRules {
 	 * redaction policy. Storage preserves operator-supplied order; only the diff
 	 * check normalises.
 	 *
-	 * @param EntityRelation $relation The relation row, updated in place.
+	 * @param EntityRelationInterface $relation The relation row, updated in place.
 	 * @param array          $fields   Validated decision-metadata fields.
 	 *
 	 * @return array<string, array{previous: mixed, new: mixed}> The change, or nothing.
 	 */
-	private function applyBasesChange(EntityRelation $relation, array $fields): array {
+	private function applyBasesChange(EntityRelationInterface $relation, array $fields): array {
 		if (array_key_exists('bases', $fields) === false
 			|| $this->basesAreEqual(a: $relation->getBases(), b: $fields['bases']) === true
 		) {
@@ -376,12 +377,12 @@ final class EntityRelationDecisionRules {
 	/**
 	 * Apply a supplied `skipAnonymization` that differs from the stored one, and list the change.
 	 *
-	 * @param EntityRelation $relation The relation row, updated in place.
+	 * @param EntityRelationInterface $relation The relation row, updated in place.
 	 * @param array          $fields   Validated decision-metadata fields.
 	 *
 	 * @return array<string, array{previous: mixed, new: mixed}> The change, or nothing.
 	 */
-	private function applySkipChange(EntityRelation $relation, array $fields): array {
+	private function applySkipChange(EntityRelationInterface $relation, array $fields): array {
 		if (array_key_exists('skipAnonymization', $fields) === false
 			|| $relation->getSkipAnonymization() === $fields['skipAnonymization']
 		) {
@@ -427,14 +428,14 @@ final class EntityRelationDecisionRules {
 	/**
 	 * The `changed` payload of a decision audit entry: the subject (table and row id) and the per-field diff.
 	 *
-	 * @param EntityRelation         $relation The relation as stored now.
+	 * @param EntityRelationInterface        $relation The relation as stored now.
 	 * @param DecisionMetadataChange $change   The changed fields.
 	 *
 	 * @return array{subjectType: string, subjectId: int, fields: array}
 	 *
 	 * @spec openspec/specs/entity-relation-grondslagen/spec.md
 	 */
-	public function decisionAuditChanged(EntityRelation $relation, DecisionMetadataChange $change): array {
+	public function decisionAuditChanged(EntityRelationInterface $relation, DecisionMetadataChange $change): array {
 		return [
 			'subjectType' => 'openregister_entity_relations',
 			'subjectId' => (int)$relation->getId(),
