@@ -33,18 +33,18 @@ use UnexpectedValueException;
 final class IterationSliceConfigTest extends TestCase {
 
 	/**
-	 * The editor gets three fields with their labels, types and help, in order.
+	 * The editor gets four fields with their labels, types and help, in order.
 	 *
 	 * @return void
 	 */
-	public function testTheEditorGetsTheThreeSliceFields(): void {
+	public function testTheEditorGetsTheFourSliceFields(): void {
 		$fields = $this->config()->fields();
 
-		$this->assertSame(expected: ['passesPerRun', 'maxSecondsPerRun', 'collect'], actual: array_column($fields, 'key'));
-		$this->assertSame(expected: ['number', 'number', 'boolean'], actual: array_column($fields, 'type'));
+		$this->assertSame(expected: ['passesPerRun', 'maxSecondsPerRun', 'collect', 'replaySafe'], actual: array_column($fields, 'key'));
+		$this->assertSame(expected: ['number', 'number', 'boolean', 'boolean'], actual: array_column($fields, 'type'));
 		$this->assertSame(expected: 'Seconds per slice', actual: $fields[1]['label']);
 		$this->assertStringContainsString(needle: 'Defaults to 600', haystack: $fields[1]['help']);
-	}//end testTheEditorGetsTheThreeSliceFields()
+	}//end testTheEditorGetsTheFourSliceFields()
 
 	/**
 	 * A step without slice settings passes, whatever its collect value, as long as it is a boolean.
@@ -68,6 +68,7 @@ final class IterationSliceConfigTest extends TestCase {
 	public function testSettingsThatCannotRunAreRefused(): void {
 		$cases = [
 			'collect not a boolean' => [['collect' => 'no'], 'The "collect" field must be true or false.'],
+			'replaySafe not a boolean' => [['replaySafe' => 'yes'], 'The "replaySafe" field must be true or false.'],
 			'zero passes' => [['passesPerRun' => 0, 'collect' => false], 'The "passesPerRun" field must be a positive whole number.'],
 			'seconds as text' => [['maxSecondsPerRun' => '60', 'collect' => false], 'The "maxSecondsPerRun" field must be a positive whole number.'],
 			'slices that collect' => [['passesPerRun' => 10], 'A repeat step that runs in slices needs "collect": false'],
@@ -82,6 +83,18 @@ final class IterationSliceConfigTest extends TestCase {
 			}
 		}
 	}//end testSettingsThatCannotRunAreRefused()
+
+	/**
+	 * A slice may be run again after its process died only when the step is sliced and declares replaySafe true.
+	 *
+	 * @return void
+	 */
+	public function testAReplaySafeSlicedStepMayBeRunAgain(): void {
+		$this->assertTrue(condition: IterationSliceConfig::replaySafe(config: ['passesPerRun' => 5, 'collect' => false, 'replaySafe' => true]));
+		$this->assertFalse(condition: IterationSliceConfig::replaySafe(config: ['passesPerRun' => 5, 'collect' => false]));
+		$this->assertFalse(condition: IterationSliceConfig::replaySafe(config: ['passesPerRun' => 5, 'collect' => false, 'replaySafe' => 'true']));
+		$this->assertFalse(condition: IterationSliceConfig::replaySafe(config: ['replaySafe' => true]));
+	}//end testAReplaySafeSlicedStepMayBeRunAgain()
 
 	/**
 	 * The config under test, with a translator that fills in its parameters.
