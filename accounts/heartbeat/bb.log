@@ -528,3 +528,4 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 - 2026-12-26T22:01:31Z bb-7 run-end 38m reason:other: wrapped up with the end lines after the fourth item stories:ConductionNL/portaliq#5268,ConductionNL/pipelinq#5825,ConductionNL/portaliq#5214,ConductionNL/portaliq#4847,ConductionNL/stackiq#3027
 2026-12-26T22:03:36Z bb-4 start
 pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
+- 2026-12-26T22:06:27Z bb-2 run-end 36m reason:other: review queue claimed by other workers, one coverage slice built (stackiq#3171) stories:ConductionNL/stackiq#3027
