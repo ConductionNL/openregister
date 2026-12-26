@@ -444,8 +444,8 @@ class AppHostSettingsService {
 	 * A key that is not declared is refused; AppHostFeatures::update() documents the exception it throws.
 	 *
 	 * @param array<string, mixed> $overrides The submitted overrides.
-	 * @return array<string, bool> The toggles after the write.
 	 *
+	 * @return array<string, bool> The toggles after the write.
 	 *
 	 * @spec openspec/changes/archive/2026-12-06-feature-toggle-surface/specs/apphost-settings-plane/spec.md
 	 */
