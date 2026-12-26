@@ -105,12 +105,29 @@ class DeclaredProviderApprovals {
 	 * @return array<int, array<string, mixed>> The decisions whose `providerIdentifier` is exactly the identifier.
 	 */
 	private function read(string $identifier): array {
+		$decisions = [];
+		foreach ($this->approvalRows(identifier: $identifier) as $object) {
+			$data = $object->getObject();
+			if (is_array($data) === true && ($data['providerIdentifier'] ?? null) === $identifier) {
+				$decisions[] = $data;
+			}
+		}
+
+		return $decisions;
+	}//end read()
+
+	/**
+	 * The approval register's rows for a provider; empty when the read fails (logged) or answers no list.
+	 *
+	 * @param string $identifier The provider identifier.
+	 *
+	 * @return array<int, mixed> The approval objects.
+	 */
+	private function approvalRows(string $identifier): array {
 		try {
 			$result = $this->objectService->searchObjectsBySlug(
 				target: new RegisterSchemaSlugs(register: CredentialBrokerService::REGISTER, schema: self::SCHEMA),
-				filters: ['providerIdentifier' => $identifier],
-				_rbac: false,
-				_multitenancy: false
+				filters: ['providerIdentifier' => $identifier], _rbac: false, _multitenancy: false
 			);
 		} catch (Throwable $e) {
 			$this->logger->warning('[DeclaredProviderApprovals] approval records could not be read for "' . $identifier . '"');
@@ -121,14 +138,6 @@ class DeclaredProviderApprovals {
 			return [];
 		}
 
-		$decisions = [];
-		foreach ($result as $object) {
-			$data = $object->getObject();
-			if (is_array($data) === true && ($data['providerIdentifier'] ?? null) === $identifier) {
-				$decisions[] = $data;
-			}
-		}
-
-		return $decisions;
-	}//end read()
+		return $result;
+	}//end approvalRows()
 }//end class
