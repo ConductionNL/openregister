@@ -71,11 +71,13 @@ class ReportTemplateGenerator {
 	 * @param ReportSectionQuery  $sectionQuery  Counts each section with the caller's rights.
 	 * @param ReportRenderService $renderService Writes the report in the chosen format.
 	 * @param ReportTemplateAudience|null $audience Decides who may render a template that names an audience; without it such a template is refused.
+	 * @param ReportRollUpSection|null    $rollUps  Rolls a grouped section up along its tree; without it a `rollUp` section is refused.
 	 */
 	public function __construct(
 		private readonly ReportSectionQuery $sectionQuery,
 		private readonly ReportRenderService $renderService,
 		private readonly ?ReportTemplateAudience $audience = null,
+		private readonly ?ReportRollUpSection $rollUps = null,
 	) {
 	}//end __construct()
 
@@ -200,6 +202,10 @@ class ReportTemplateGenerator {
 			throw new InvalidArgumentException(sprintf('Grouped section %s MUST name `groupBy`', (string)$index));
 		}
 
+		if ($type === 'grouped') {
+			ReportRollUpSection::config(section: $section);
+		}
+
 		if ($type === 'metric') {
 			// Parsed before anything is read, so a typo is a 400 rather than half a report.
 			new ReportMetricExpression(expression: (string)($section['expression'] ?? ''));
@@ -254,6 +260,10 @@ class ReportTemplateGenerator {
 	private function resolvedSection(array $template, array $section, ReportPeriod $period, array $sets=[]): array {
 		$source = new ReportSectionSource(template: $template, section: $section);
 		$data = $this->sectionQuery->data(source: $source, section: $section, period: $period, sets: $sets);
+		$rollUp = ReportRollUpSection::config(section: $section);
+		if ($rollUp !== null) {
+			$data['groups'] = $this->rolledUp(request: ['source' => $source, 'rollUp' => $rollUp, 'groups' => ($data['groups'] ?? [])]);
+		}
 
 		return [
 			'widget' => [
@@ -265,6 +275,25 @@ class ReportTemplateGenerator {
 			'data' => $data,
 		];
 	}//end resolvedSection()
+
+	/**
+	 * A grouped section's groups rolled up along its tree.
+	 *
+	 * @param array<string, mixed> $request `source`, `rollUp` and `groups` of the section.
+	 *
+	 * @return list<array{key: string, label: string, level: int, value: float}> The roll-up rows.
+	 *
+	 * @throws InvalidArgumentException When no roll-up reader is wired.
+	 *
+	 * @spec openspec/changes/report-hierarchy-rollup/specs/rapportage-bi-export/spec.md#requirement-a-grouped-report-section-may-roll-up-along-a-parent-relation
+	 */
+	private function rolledUp(array $request): array {
+		if ($this->rollUps === null) {
+			throw new InvalidArgumentException('This report engine cannot roll a section up along a tree');
+		}
+
+		return $this->rollUps->rows(request: $request);
+	}//end rolledUp()
 
 
 

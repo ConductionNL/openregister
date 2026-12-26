@@ -248,7 +248,7 @@ class SpreadsheetReportWriter {
 	 */
 	private function groupRow(mixed $group): array {
 		return [
-			(string)($group['key'] ?? $group['label'] ?? ''),
+			ReportRollUp::caption(group: (array)$group),
 			$this->numericOrString(value: ($group['value'] ?? $group['count'] ?? null)),
 		];
 	}//end groupRow()

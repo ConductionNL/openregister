@@ -1,0 +1,149 @@
+<?php
+
+/**
+ * Reads a roll-up section's tree and rolls the section's groups up along it.
+ *
+ * SPDX-License-Identifier: EUPL-1.2
+ * SPDX-FileCopyrightText: 2026 Conduction B.V.
+ *
+ * @category Service
+ * @package  OCA\OpenRegister\Search\Service\Reporting
+ *
+ * @author    Conduction Development Team <dev@conduction.nl>
+ * @copyright 2026 Conduction B.V.
+ * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
+ *
+ * @link https://OpenRegister.app
+ *
+ * @spec openspec/changes/report-hierarchy-rollup/specs/rapportage-bi-export/spec.md#requirement-a-grouped-report-section-may-roll-up-along-a-parent-relation
+ */
+
+declare(strict_types=1);
+
+namespace OCA\OpenRegister\Search\Service\Reporting;
+
+use InvalidArgumentException;
+
+/**
+ * The tree side of a `rollUp` section: reads its nodes with the caller's
+ * rights and hands them, with the amounts the section grouped, to ReportRollUp.
+ *
+ * @spec openspec/changes/report-hierarchy-rollup/specs/rapportage-bi-export/spec.md#requirement-a-grouped-report-section-may-roll-up-along-a-parent-relation
+ */
+class ReportRollUpSection {
+
+	/**
+	 * Wire the reader.
+	 *
+	 * @param ReportRowReader $reader Reads the tree's nodes with the caller's rights.
+	 */
+	public function __construct(
+		private readonly ReportRowReader $reader,
+	) {
+	}//end __construct()
+
+	/**
+	 * The `rollUp` block of a section, refused when it is malformed.
+	 *
+	 * @param array<string, mixed> $section The section.
+	 *
+	 * @return array<string, mixed>|null The block, or null when the section does not roll up.
+	 *
+	 * @throws InvalidArgumentException When `rollUp` is not an object, or names no `key`.
+	 *
+	 * @spec openspec/changes/report-hierarchy-rollup/specs/rapportage-bi-export/spec.md#requirement-a-grouped-report-section-may-roll-up-along-a-parent-relation
+	 */
+	public static function config(array $section): ?array {
+		$rollUp = ($section['rollUp'] ?? null);
+		if ($rollUp === null) {
+			return null;
+		}
+
+		if (is_array($rollUp) === false || is_string($rollUp['key'] ?? null) === false || $rollUp['key'] === '') {
+			throw new InvalidArgumentException('A `rollUp` MUST be an object naming the node property `key`');
+		}
+
+		if (isset($section['columnBy']) === true) {
+			throw new InvalidArgumentException('A `rollUp` section cannot also have `columnBy`');
+		}
+
+		return $rollUp;
+	}//end config()
+
+	/**
+	 * The section's groups rolled up along its tree.
+	 *
+	 * @param array<string, mixed> $request `source` (where the section counts), `rollUp` (its block) and `groups` (amounts by node key).
+	 *
+	 * @return list<array{key: string, label: string, level: int, value: float}> The roll-up rows.
+	 *
+	 * @throws \OCA\OpenRegister\Exception\NotAuthorizedException When the caller may not read the tree's schema or fields.
+	 *
+	 * @spec openspec/changes/report-hierarchy-rollup/specs/rapportage-bi-export/spec.md#requirement-a-grouped-report-section-may-roll-up-along-a-parent-relation
+	 */
+	public function rows(array $request): array {
+		$rollUp  = $request['rollUp'];
+		$amounts = [];
+		foreach ($request['groups'] as $group) {
+			$amounts[(string)($group['key'] ?? '')] = $group['value'] ?? null;
+		}
+
+		$options = ['signs' => ($rollUp['signs'] ?? []), 'depth' => ($rollUp['depth'] ?? null)];
+		if (is_array($options['signs']) === false) {
+			$options['signs'] = [];
+		}
+
+		return ReportRollUp::rows(tree: ['nodes' => $this->nodes(source: $request['source'], rollUp: $rollUp), 'amounts' => $amounts], options: $options);
+	}//end rows()
+
+	/**
+	 * The tree's nodes as `{key, parent, label}`, read with the caller's rights.
+	 *
+	 * @param ReportSectionSource  $source Where the section counts; the tree defaults to it.
+	 * @param array<string, mixed> $rollUp The `rollUp` block.
+	 *
+	 * @return list<array{key: string, parent: string, label: string}>
+	 */
+	private function nodes(ReportSectionSource $source, array $rollUp): array {
+		$fields = array_values(array_filter([$rollUp['key'], ($rollUp['parent'] ?? 'parent'), ($rollUp['label'] ?? null)], 'is_string'));
+		[$register, $schema] = $this->reader->pair(
+			registerRef: (string)($rollUp['register'] ?? $source->register),
+			schemaRef: (string)($rollUp['schema'] ?? $source->schema)
+		);
+
+		$filter = $rollUp['filters'] ?? [];
+		if (is_array($filter) === false) {
+			$filter = [];
+		}
+
+		$nodes = [];
+		foreach ($this->reader->rows(register: $register, schema: $schema, filter: $filter, fields: $fields) as $row) {
+			$nodes[] = [
+				'key' => self::text(value: ($row[$fields[0]] ?? null)),
+				'parent' => self::text(value: ($row[$fields[1]] ?? null)),
+				'label' => self::text(value: ($row[($fields[2] ?? $fields[0])] ?? null)),
+			];
+		}
+
+		return $nodes;
+	}//end nodes()
+
+	/**
+	 * A node property as text: a scalar as is, a relation object by its id or uuid, anything else empty.
+	 *
+	 * @param mixed $value The property value.
+	 *
+	 * @return string The text.
+	 */
+	private static function text(mixed $value): string {
+		if (is_array($value) === true) {
+			$value = ($value['id'] ?? $value['uuid'] ?? null);
+		}
+
+		if (is_scalar($value) === true) {
+			return (string)$value;
+		}
+
+		return '';
+	}//end text()
+}//end class
