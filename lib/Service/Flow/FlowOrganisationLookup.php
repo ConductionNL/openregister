@@ -28,7 +28,7 @@ use OCP\AppFramework\Db\DoesNotExistException;
  * Reads the flow row and checks it belongs to the named organisation; a flow of another
  * organisation answers the same "No such flow" as a missing one, so it is not an oracle.
  *
- * @spec openspec/changes/flow-lookup-without-session/specs/flow-engine/spec.md#requirement-a-flow-is-found-in-an-organisation-without-a-session
+ * @spec openspec/changes/archive/2026-12-24-flow-lookup-without-session/specs/flow-engine/spec.md#requirement-a-flow-is-found-in-an-organisation-without-a-session
  */
 final class FlowOrganisationLookup implements FlowOrganisationLookupInterface {
 
@@ -52,7 +52,7 @@ final class FlowOrganisationLookup implements FlowOrganisationLookupInterface {
 	 *
 	 * @throws DoesNotExistException When there is no such flow in that organisation.
 	 *
-	 * @spec openspec/changes/flow-lookup-without-session/specs/flow-engine/spec.md#requirement-a-flow-is-found-in-an-organisation-without-a-session
+	 * @spec openspec/changes/archive/2026-12-24-flow-lookup-without-session/specs/flow-engine/spec.md#requirement-a-flow-is-found-in-an-organisation-without-a-session
 	 */
 	#[\Override]
 	public function findInOrganisation(string $uuid, string $organisation): Flow {

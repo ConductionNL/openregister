@@ -44,7 +44,7 @@ use Stringable;
  * @covers \OCA\OpenRegister\Service\Credential\InjectableSecretWriter
  * @covers \OCA\OpenRegister\Service\Credential\CredentialFieldChanges
  *
- * @spec openspec/changes/credential-field-update/specs/credential-broker/spec.md#requirement-an-allowed-app-updates-fields-of-a-json-document-credential-atomically
+ * @spec openspec/changes/archive/2026-12-24-credential-field-update/specs/credential-broker/spec.md#requirement-an-allowed-app-updates-fields-of-a-json-document-credential-atomically
  * @uses \OCA\OpenRegister\Contract\ObjectFindOptions
  * @uses \OCA\OpenRegister\Db\ObjectEntity
  * @uses \OCA\OpenRegister\Service\CauseFrame
@@ -260,7 +260,7 @@ class CredentialBrokerFieldUpdateTest extends TestCase {
 	/**
 	 * Set and unset change only the named fields; the rest, nested objects included, is kept byte for byte.
 	 *
-	 * @spec openspec/changes/credential-field-update/specs/credential-broker/spec.md#scenario-a-provider-issued-secret-completes-an-existing-credential
+	 * @spec openspec/changes/archive/2026-12-24-credential-field-update/specs/credential-broker/spec.md#scenario-a-provider-issued-secret-completes-an-existing-credential
 	 */
 	public function testSetAndUnsetKeepTheOtherFields(): void {
 		$this->vault = ['alice|cred-1' => '{"appId":"42","privateKey":"k","permissions":{},"events":[],"pending":true}'];
@@ -308,7 +308,7 @@ class CredentialBrokerFieldUpdateTest extends TestCase {
 	/**
 	 * Two writers completing different fields one after the other both keep their field.
 	 *
-	 * @spec openspec/changes/credential-field-update/specs/credential-broker/spec.md#scenario-concurrent-field-updates-lose-nothing
+	 * @spec openspec/changes/archive/2026-12-24-credential-field-update/specs/credential-broker/spec.md#scenario-concurrent-field-updates-lose-nothing
 	 */
 	public function testAWriterThatLosesTheLockLosesNothingAndRetries(): void {
 		$this->vault = ['alice|cred-1' => '{"appId":"42"}'];
@@ -338,7 +338,7 @@ class CredentialBrokerFieldUpdateTest extends TestCase {
 	/**
 	 * A caller passing the version it read is refused once the document changed since, and nothing is written.
 	 *
-	 * @spec openspec/changes/credential-field-update/specs/credential-broker/spec.md#scenario-a-stale-version-is-refused
+	 * @spec openspec/changes/archive/2026-12-24-credential-field-update/specs/credential-broker/spec.md#scenario-a-stale-version-is-refused
 	 */
 	public function testAStaleVersionIsRefused(): void {
 		$this->vault = ['alice|cred-1' => '{"a":1}'];
@@ -380,7 +380,7 @@ class CredentialBrokerFieldUpdateTest extends TestCase {
 	/**
 	 * An app not on the allowed list, a proxy credential and a token set are refused, and nothing changes.
 	 *
-	 * @spec openspec/changes/credential-field-update/specs/credential-broker/spec.md#scenario-an-app-not-on-the-allowed-list-cannot-update-fields
+	 * @spec openspec/changes/archive/2026-12-24-credential-field-update/specs/credential-broker/spec.md#scenario-an-app-not-on-the-allowed-list-cannot-update-fields
 	 */
 	public function testGuardsRefuseAndNothingChanges(): void {
 		$this->vault = ['alice|cred-1' => '{"a":1}'];
@@ -411,7 +411,7 @@ class CredentialBrokerFieldUpdateTest extends TestCase {
 	/**
 	 * Every update writes one audit line with the field names and the result, and never a value.
 	 *
-	 * @spec openspec/changes/credential-field-update/specs/credential-broker/spec.md#scenario-the-audit-line-names-fields-never-values
+	 * @spec openspec/changes/archive/2026-12-24-credential-field-update/specs/credential-broker/spec.md#scenario-the-audit-line-names-fields-never-values
 	 */
 	public function testTheAuditLineNamesFieldsNeverValues(): void {
 		$this->vault = ['alice|cred-1' => '{"old":"' . self::SECRET . '"}'];
