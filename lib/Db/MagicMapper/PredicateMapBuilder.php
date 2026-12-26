@@ -177,7 +177,7 @@ class PredicateMapBuilder {
 	 */
 	private function namedProperties(Schema $schema): array {
 		$properties = [];
-		foreach (($schema->getProperties() ?? []) as $name => $definition) {
+		foreach ($schema->getProperties() as $name => $definition) {
 			if (is_string($name) === true && $name !== '') {
 				$properties[$name] = $this->definitionArray(definition: $definition);
 			}
