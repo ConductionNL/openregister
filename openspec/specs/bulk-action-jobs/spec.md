@@ -72,6 +72,7 @@ original write and the reversal as two acts with their own actors.
 - **GIVEN** a completed job created by an administrator
 - **WHEN** a caller without write access to the members requests the reversal
 - **THEN** the reversal is refused and nothing is written
+- @e2e exclude the refusal happens per member in the background worker, so an HTTP assertion would be a timing race; covered by tests/Unit/Service/BulkJob/BulkJobReversalTest.php::testAHundredCasesGoBackAsOneJobNamingTheOriginal (the reversal runs as the person requesting it, not as the original job's actor) and tests/Unit/Service/BulkJob/BulkJobExecutorTest.php::testAnObjectTheActorMayNotWriteIsRefusedAndNotSkipped (a member that actor may not write is refused, not written) (phpunit)
 
 #### Scenario: a reversal outside the window is refused
 
