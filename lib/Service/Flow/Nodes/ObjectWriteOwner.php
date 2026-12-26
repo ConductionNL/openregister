@@ -12,7 +12,7 @@
  *
  * The run identity may only do that where it may assign the record: it is an
  * administrator, or the record's authorization declares `assign` and admits it.
- * That is {@see ObjectOwnershipServiceInterface}'s rule, asked per item about
+ * That is {@see RecordOwnerAssignmentInterface}'s rule, asked per item about
  * the stored record (an update) or the record about to be created (a create),
  * before anything of that item is written. An owner change on an existing object
  * goes through that service too, so it is its own `ownership_handover` audit
@@ -39,9 +39,10 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Service\Flow\Nodes;
 
 use OCA\OpenRegister\Db\ObjectEntity;
-use OCA\OpenRegister\Service\Rbac\ObjectOwnershipServiceInterface;
-use OCA\OpenRegister\Service\Rbac\OwnedRecord;
-use OCA\OpenRegister\Service\Rbac\OwnershipHandover;
+use OCA\OpenRegister\Db\RegisterSchema;
+use OCA\OpenRegister\Kernel\Contracts\Core\OwnerHandoff;
+use OCA\OpenRegister\Kernel\Contracts\Core\OwnerTarget;
+use OCA\OpenRegister\Kernel\Contracts\Core\RecordOwnerAssignmentInterface;
 use OCP\IL10N;
 use OCP\IUserManager;
 use RuntimeException;
@@ -70,9 +71,9 @@ final class ObjectWriteOwner {
 	/**
 	 * Decides who may assign, and moves an existing object; null where the instance has none.
 	 *
-	 * @var ObjectOwnershipServiceInterface|null
+	 * @var RecordOwnerAssignmentInterface|null
 	 */
-	private readonly ?ObjectOwnershipServiceInterface $ownership;
+	private readonly ?RecordOwnerAssignmentInterface $ownership;
 
 	/**
 	 * Constructor.
@@ -186,47 +187,47 @@ final class ObjectWriteOwner {
 		$item->ownerChanged = ($item->matched !== null && $stored !== $item->owner);
 		$item->ownerFromRunIdentity = ($stored === $plan->owner->getUID());
 
-		$record = $this->recordToAssign(plan: $plan, item: $item);
-		if ($record !== null && $this->ownership?->mayAssign(record: $record) === false) {
+		$object = $this->objectToAssign(plan: $plan, item: $item);
+		if ($object !== null && $this->ownership?->mayAssignOwner(target: $this->target(plan: $plan, object: $object)) === false) {
 			throw new RuntimeException($this->refusal(plan: $plan));
 		}
 	}//end settle()
 
 	/**
-	 * The record whose handover the item asks for: the stored one, or the one about to be created; null when nothing changes hands.
+	 * The object whose handover the item asks for: the stored one, or the one about to be created; null when nothing changes hands.
 	 *
 	 * @param ObjectWritePlan $plan The step's resolved plan.
 	 * @param ObjectWriteItem $item The item, its owner settled.
 	 *
-	 * @return OwnedRecord|null The record, or null.
+	 * @return ObjectEntity|null The object, or null.
 	 */
-	private function recordToAssign(ObjectWritePlan $plan, ObjectWriteItem $item): ?OwnedRecord {
+	private function objectToAssign(ObjectWritePlan $plan, ObjectWriteItem $item): ?ObjectEntity {
 		if ($item->matched === null) {
-			return $this->recordToCreate(plan: $plan, item: $item);
+			return $this->objectToCreate(plan: $plan, item: $item);
 		}
 
 		if ($item->ownerChanged === false) {
 			return null;
 		}
 
-		return $this->owned(plan: $plan, object: $item->matched);
-	}//end recordToAssign()
+		return $item->matched;
+	}//end objectToAssign()
 
 	/**
-	 * The record a create would give away, or null when the run identity is to own it itself.
+	 * The object a create would give away, or null when the run identity is to own it itself.
 	 *
 	 * @param ObjectWritePlan $plan The step's resolved plan.
 	 * @param ObjectWriteItem $item The item, its owner settled and its payload built.
 	 *
-	 * @return OwnedRecord|null The record, or null.
+	 * @return ObjectEntity|null The object, or null.
 	 */
-	private function recordToCreate(ObjectWritePlan $plan, ObjectWriteItem $item): ?OwnedRecord {
+	private function objectToCreate(ObjectWritePlan $plan, ObjectWriteItem $item): ?ObjectEntity {
 		if ($item->owner === $plan->owner->getUID()) {
 			return null;
 		}
 
-		return $this->owned(plan: $plan, object: $this->draft(plan: $plan, item: $item));
-	}//end recordToCreate()
+		return $this->draft(plan: $plan, item: $item);
+	}//end objectToCreate()
 
 	/**
 	 * The object an insert would create, still unowned: its payload, register, schema and organisation.
@@ -252,18 +253,6 @@ final class ObjectWriteOwner {
 
 		return $object;
 	}//end draft()
-
-	/**
-	 * An object of the step's register and schema as a record whose owner may change.
-	 *
-	 * @param ObjectWritePlan $plan   The step's resolved plan.
-	 * @param ObjectEntity    $object The object.
-	 *
-	 * @return OwnedRecord The record.
-	 */
-	private function owned(ObjectWritePlan $plan, ObjectEntity $object): OwnedRecord {
-		return new OwnedRecord(register: $plan->register, schema: $plan->schema, object: $object);
-	}//end owned()
 
 	/**
 	 * Why a run identity may not name this owner.
@@ -322,24 +311,38 @@ final class ObjectWriteOwner {
 	 *
 	 * A record the run identity held itself changes hands without a notice to it.
 	 *
-	 * @param OwnedRecord     $record The object as written, with its register and schema.
+	 * @param OwnerTarget     $target The object as written, with its register and schema.
 	 * @param ObjectWriteItem $item   The item, its owner resolved.
 	 *
 	 * @return ObjectEntity The object, carrying its new owner.
 	 *
 	 * @spec openspec/changes/flow-write-owner/specs/flow-object-write-node/spec.md
 	 */
-	public function apply(OwnedRecord $record, ObjectWriteItem $item): ObjectEntity {
+	public function apply(OwnerTarget $target, ObjectWriteItem $item): ObjectEntity {
 		$item->ownerChanged = false;
-		if ($item->owner === null || $this->ownership === null || $record->previousOwner === $item->owner) {
-			return $record->object;
+		if ($item->owner === null || $this->ownership === null || $target->object->getOwner() === $item->owner) {
+			return $target->object;
 		}
 
-		$handover = new OwnershipHandover(newOwner: $item->owner, cascade: false);
-		$handover->quietForCaller = $item->ownerFromRunIdentity;
-		$outcome = $this->ownership->assign(record: $record, handover: $handover);
-		$item->ownerChanged = (($outcome['changed'] ?? false) === true);
+		$item->ownerChanged = $this->ownership->assignOwner(
+			target: $target,
+			handoff: new OwnerHandoff(newOwner: $item->owner, quietForCaller: $item->ownerFromRunIdentity)
+		);
 
-		return $record->object;
+		return $target->object;
 	}//end apply()
+
+	/**
+	 * An object of the step's register and schema, as the ownership port takes it.
+	 *
+	 * @param ObjectWritePlan $plan   The step's resolved plan.
+	 * @param ObjectEntity    $object The object.
+	 *
+	 * @return OwnerTarget The target.
+	 *
+	 * @spec openspec/changes/flow-write-owner/specs/flow-object-write-node/spec.md
+	 */
+	public function target(ObjectWritePlan $plan, ObjectEntity $object): OwnerTarget {
+		return new OwnerTarget(scope: new RegisterSchema(register: $plan->register, schema: $plan->schema), object: $object);
+	}//end target()
 }//end class
