@@ -145,6 +145,7 @@ final class ContractBindings {
 	 */
 	public const BINDINGS = [
 		AppConfigurationImporterInterface::class => ConfigurationService::class,
+		\OCA\OpenRegister\Kernel\Contracts\Core\AppConfigurationImportInterface::class => AppConfigurationImporterInterface::class,
 		ApplicationServiceInterface::class => ApplicationService::class,
 		AppRegisterImportRunnerInterface::class => AppRegisterImportRunner::class,
 		MovedJobStateInterface::class => MovedJobState::class,

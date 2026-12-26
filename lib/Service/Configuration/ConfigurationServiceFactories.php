@@ -55,6 +55,7 @@ use OCA\OpenRegister\Service\Configuration\CacheHandler as ConfigurationCacheHan
 use OCA\OpenRegister\Service\Configuration\ExportHandler as ConfigurationExportHandler;
 use OCA\OpenRegister\Service\Configuration\ImportHandler as ConfigurationImportHandler;
 use OCA\OpenRegister\Service\Configuration\UploadHandler as ConfigurationUploadHandler;
+use OCA\OpenRegister\Service\Oas\OasRequestValidatorInterface;
 use OCA\OpenRegister\Service\Schema\SchemaVersioningService;
 use OCA\OpenRegister\Service\SettingsService;
 use OCA\OpenRegister\Service\Settings\CacheSettingsHandler;
@@ -412,6 +413,7 @@ final class ConfigurationServiceFactories {
 			// map is refused before it is touched; without it a malformed schema
 			// is stored as is.
 			schemaSteps: SchemaImportSteps::checkingShape(
+				shapeValidator: $run->container->get(OasRequestValidatorInterface::class),
 				shippedGuard: $shippedGuard,
 				installer: $schemaInstaller,
 				configurationCheck: $run->container->get(SchemaConfigurationCheckInterface::class)
