@@ -72,6 +72,18 @@ Through the plan of `sparql-engine-adapter`, the adapter MUST execute SELECT, AS
 - THEN it fails with line 1 and the column of `§`
 - @e2e exclude {parser unit; PHPUnit tests/Unit/Service/Sparql/Parser/TokeniserTest.php}
 
+#### Scenario: A query with optional, union and filter becomes its algebra
+- GIVEN `SELECT DISTINCT ?s WHERE { ?s a ex:T . OPTIONAL { ?s ex:n ?n } { ?s ex:a 1 } UNION { ?s ex:b 2 } FILTER(?n > 3) } ORDER BY ?s LIMIT 10`
+- WHEN it is parsed
+- THEN the tree is Slice over Distinct over Project over OrderBy over Filter over a Join of the LeftJoin (of the BGP and the optional BGP) and the Union, as SPARQL 1.1 section 18.2 translates it
+- @e2e exclude {parser unit; PHPUnit tests/Unit/Service/Sparql/Parser/QueryParserTest.php}
+
+#### Scenario: Negative syntax names the spot
+- GIVEN the query `SELECT ?s WHERE { ?s ?p }`
+- WHEN it is parsed
+- THEN parsing fails with line 1, a column and the expected token "object"
+- @e2e exclude {parser unit; PHPUnit tests/Unit/Service/Sparql/Parser/QueryParserTest.php}
+
 ### Requirement: Results MUST be served in the standard media types by content negotiation (REQ-SPQ-003)
 
 SELECT and ASK results MUST be available as `application/sparql-results+json` (default), `application/sparql-results+xml`, `text/csv` and `text/tab-separated-values`. CONSTRUCT and DESCRIBE results MUST be available as `text/turtle` (default), `application/n-triples`, `application/rdf+xml` and `application/ld+json`. Responses MUST carry `Vary: Accept`. An `Accept` header with no supported type MUST answer `406 not_acceptable` listing the supported types.
