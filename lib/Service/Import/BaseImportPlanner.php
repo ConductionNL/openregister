@@ -169,17 +169,29 @@ class BaseImportPlanner {
 	private function dependencies(BaseSet $set): array {
 		$needs = [];
 		foreach ($set->tables as $name => $table) {
-			$needs[$name] = [];
-			foreach ($table->columns as $column) {
-				$target = (string)$column->linkTable;
-				if ($column->isLink() === true && $target !== (string)$name && $set->table(name: $target) !== null) {
-					$needs[$name][] = $target;
-				}
-			}
-
-			$needs[$name] = array_values(array_unique($needs[$name]));
+			$needs[$name] = $this->linkedTables(set: $set, table: $table);
 		}
 
 		return $needs;
 	}//end dependencies()
+
+	/**
+	 * The other tables of the base that one table links to, each once.
+	 *
+	 * @param BaseSet   $set   The base.
+	 * @param BaseTable $table The table.
+	 *
+	 * @return array<int, string> The names of the linked tables.
+	 */
+	private function linkedTables(BaseSet $set, BaseTable $table): array {
+		$targets = [];
+		foreach ($table->columns as $column) {
+			$target = (string)$column->linkTable;
+			if ($column->isLink() === true && $target !== $table->name && $set->table(name: $target) !== null) {
+				$targets[] = $target;
+			}
+		}
+
+		return array_values(array_unique($targets));
+	}//end linkedTables()
 }//end class
