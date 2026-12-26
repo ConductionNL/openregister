@@ -633,3 +633,6 @@ pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PA
 2026-12-26T20:25:57Z cx-1 start
 pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
 2026-12-26T20:33:01Z cx-2 start pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
+2026-12-26T20:41:19Z cx-2 end ConductionNL/planninq#1776 draft PR planninq#1791: repair step moves saved task reports onto report templates (idempotent by slug, owner kept, tests); blocked from merging on new story ConductionNL/openregister#17750 (report-templates has no access rule); builder save path next, claim kept
+2026-12-26T20:41:19Z cx-2 end ConductionNL/openregister#17612 ConductionNL/openregister#17613 moved ready to in-review: every class covered by open slice PRs
+- 2026-12-26T20:41:19Z cx-2 run-end 44m reason:other: time used; review queue empty all run stories:ConductionNL/planninq#1776,ConductionNL/openregister#17750,ConductionNL/openregister#17612,ConductionNL/openregister#17613
