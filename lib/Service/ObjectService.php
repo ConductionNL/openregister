@@ -3297,7 +3297,13 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
      */
     private function providedObjectId(array $object): ?string
     {
-        $providedId = ($object['@self']['id'] ?? $object['id'] ?? null);
+        // A schema with an `id` property of its own: the top-level `id` is data, not the identifier.
+        $ownId      = ($this->currentSchema !== null && array_key_exists('id', ($this->currentSchema->getProperties() ?? [])) === true);
+        $providedId = ($object['@self']['id'] ?? null);
+        if ($providedId === null && $ownId === false) {
+            $providedId = ($object['id'] ?? null);
+        }
+
         // A client can send any JSON type: a number is read as its text, an array or object is no id.
         if (is_int($providedId) === true || is_float($providedId) === true) {
             $providedId = (string) $providedId;
