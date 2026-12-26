@@ -33,6 +33,7 @@ use PHPUnit\Framework\Attributes\DataProvider;
  * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetAuditEntries
  * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetCasePlans
  * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetChanges
+ * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetChangeTarget
  * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetCollectivesPages
  * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetEmailLinks
  * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetEngineRows
