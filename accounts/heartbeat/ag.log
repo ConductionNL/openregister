@@ -172,3 +172,4 @@ pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=absent so
 - 2026-12-26T04:34:28Z ag-7 end ConductionNL/openregister#17232 PR #17316 ready for review (replaces draft #17292): measured 10k objects at 512M, main 295 MB vs branch 125 MB, resume tick clears the cursor
 - 2026-12-26T04:34:28Z ag-7 end ConductionNL/shillinq#1108 refined into shillinq#4321; shillinq#1109 refined into shillinq#4322; shillinq#1110 and #1107 already fixed on main, commented
 - 2026-12-26T04:34:28Z ag-7 run-end 32m reason:other: review queue empty, no further story fits the time left after refinement stories:ConductionNL/openregister#17232,ConductionNL/shillinq#4321,ConductionNL/shillinq#4322
+- 2026-12-26T04:52:51Z ag-7 end ConductionNL/openregister#17232 PR #17316 ratchet fix c748cf71 (sweepAll split), body Closes->Refs for keyword check
