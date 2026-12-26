@@ -85,3 +85,5 @@ pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=prese
 2026-12-26T17:34:15Z rn-1 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
 2026-12-26T17:41:00Z rn-2 start
 pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
+2026-12-26T17:42:52Z rn-1 end ConductionNL/hermiq#2604 slice PR #2677 (ungated tool scenario)
+- 2026-12-26T17:42:52Z rn-1 run-end 20m reason:other: sandbox slow, one coverage slice done stories:ConductionNL/hermiq#2604
