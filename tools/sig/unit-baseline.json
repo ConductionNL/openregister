@@ -3192,7 +3192,7 @@
   "lib/Kernel/Contracts/Core/ImageBurnerInterface.php": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "php", "loc": 0, "s": [0, 0, 0], "sha": "62ac0c26620a"},
   "lib/Kernel/Contracts/Core/ImportJobAuditStampInterface.php": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "php", "loc": 0, "s": [0, 0, 0], "sha": "a90c49b91955"},
   "lib/Kernel/Contracts/Core/IntakeSourceRegisterAddressInterface.php": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "php", "loc": 0, "s": [0, 0, 0], "sha": "545770068877"},
-  "lib/Kernel/Contracts/Core/JobRunRecordingInterface.php": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "php", "loc": 0, "s": [0, 0, 0], "sha": "0a030426d42e"},
+  "lib/Kernel/Contracts/JobRunRecordingInterface.php": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "php", "loc": 0, "s": [0, 0, 0], "sha": "0a030426d42e"},
   "lib/Kernel/Contracts/Core/LifecycleStatesKeeperInterface.php": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "php", "loc": 0, "s": [0, 0, 0], "sha": "079d6313b3c6"},
   "lib/Kernel/Contracts/Core/LifecycleStatesQueryInterface.php": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "php", "loc": 0, "s": [0, 0, 0], "sha": "f291ece2c814"},
   "lib/Kernel/Contracts/Core/ListenerDeferralInterface.php": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "php", "loc": 0, "s": [0, 0, 0], "sha": "ac1c77102b33"},
