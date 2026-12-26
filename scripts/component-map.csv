@@ -6676,3 +6676,6 @@ Controller/Support/SchemaImportSource.php,,Controller,,,,,Core
 Controller/Support/ScopeCatalogue.php,,Controller,,,,,Core
 Search/Service/Reporting/ReportTemplateAudience.php,,Search,,,,,Search
 Service/PropertyRbacWriteOnlyMethods.php,,Service,,,,,Core
+Service/Flow/FlowAddressSplit.php,,Service,Flows,Flows/Service/Flow/FlowAddressSplit.php,0,,Processes
+Service/Flow/Nodes/DecisionTableConfigForm.php,,Service,Flows,Flows/Service/Flow/Nodes/DecisionTableConfigForm.php,0,,Processes
+Service/Form/ConditionValueChecks.php,,Service,Work,Work/Service/Form/ConditionValueChecks.php,0,,Kernel
