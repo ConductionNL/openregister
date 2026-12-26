@@ -22,53 +22,35 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service;
 
-use OCA\OpenRegister\Db\MagicMapperInterface;
-use OCA\OpenRegister\Db\OrganisationMapperInterface;
 use OCA\OpenRegister\Db\RegisterMapperInterface;
-use OCA\OpenRegister\Db\SchemaCatalogInterface;
 use OCA\OpenRegister\Db\SchemaMapperInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\LinkedObjectRowsInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\OrganisationListInterface;
 
 /**
- * The object, schema, register and organisation mappers of the linked entity service.
+ * The object, schema, register and organisation stores of the linked entity service.
+ *
+ * The object rows and the organisation list come through Kernel ports, so the service
+ * (Integrations) does not name a Core mapper.
  *
  * @spec openspec/specs/linked-entity-types/spec.md
  */
 final class LinkedEntityMappers {
 	/**
-	 * Magic mapper for object operations
-	 *
-	 * @var MagicMapperInterface
-	 */
-	public readonly MagicMapperInterface $magicMapper;
-
-	/**
-	 * Schema mapper
-	 *
-	 * @var SchemaMapperInterface
-	 */
-	public readonly SchemaMapperInterface $schemaMapper;
-
-	/**
-	 * Register mapper
-	 *
-	 * @var RegisterMapperInterface
-	 */
-	public readonly RegisterMapperInterface $registerMapper;
-
-	/**
 	 * Bundle the collaborators.
 	 *
-	 * @param SchemaCatalogInterface      $catalog            Register, schema and magic-table mappers.
-	 * @param OrganisationMapperInterface $organisationMapper Organisation mapper
+	 * @param LinkedObjectRowsInterface $magicMapper        The object rows of the magic tables
+	 * @param SchemaMapperInterface     $schemaMapper       Schema mapper
+	 * @param RegisterMapperInterface   $registerMapper     Register mapper
+	 * @param OrganisationListInterface $organisationMapper The organisation list
 	 *
 	 * @spec openspec/specs/linked-entity-types/spec.md
 	 */
 	public function __construct(
-		SchemaCatalogInterface $catalog,
-		public readonly OrganisationMapperInterface $organisationMapper,
+		public readonly LinkedObjectRowsInterface $magicMapper,
+		public readonly SchemaMapperInterface $schemaMapper,
+		public readonly RegisterMapperInterface $registerMapper,
+		public readonly OrganisationListInterface $organisationMapper,
 	) {
-		$this->magicMapper    = $catalog->tables();
-		$this->schemaMapper   = $catalog->schemas();
-		$this->registerMapper = $catalog->registers();
 	}//end __construct()
 }//end class

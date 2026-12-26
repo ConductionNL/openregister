@@ -4772,7 +4772,7 @@ Service/LinkPageWindow.php,,Service,,,,,Integrations
 Service/LinkServiceRuntime.php,,Service,,,,,Integrations
 Service/LinkSessionRuntime.php,,Service,,,,,Kernel
 Service/LinkedEntityIntegrations.php,,Service,,,,,Integrations
-Service/LinkedEntityMappers.php,,Service,,,,,Core
+Service/LinkedEntityMappers.php,,Service,,,,,Integrations
 Service/LinkedEntityServiceInterface.php,,Service,,,,,Integrations
 Service/LinkedEventMerge.php,,Service,,,,,Integrations
 Service/LogExportFormatter.php,,Service,,,,,Core
