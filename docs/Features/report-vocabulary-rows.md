@@ -23,3 +23,7 @@ A grouped report section counts objects per value of a property. Values that no 
 Every value the vocabulary offers becomes a row, in the vocabulary's order, with 0 where no object matched. Each row carries the concept's label next to its value, and the HTML, PDF and spreadsheet reports show the label. A value that objects carry but the vocabulary does not offer (a retired concept, for example) follows after the vocabulary's rows under its own value, so no counted object disappears from the report.
 
 A vocabulary that cannot be read, because the property is not coded or the scheme is unknown, makes the render fail with a message that names the section. The counts still respect the reader's rights: the vocabulary only adds rows, it never counts an object the reader may not see.
+
+## Grouping on a property with several values
+
+When `groupBy` (or `columnBy`) is an array property, such as `themes`, an object is counted under each of its values: `themes: ["water", "roads"]` counts once for water and once for roads. Adding up the rows then gives more than the number of objects, so the section says so. Its data carries a `note` ("Totals may exceed the number of objects: an object with several values counts under each of them."), and the same sentence ends the section's subtitle in the HTML, PDF and spreadsheet reports. A vocabulary can be combined with it.

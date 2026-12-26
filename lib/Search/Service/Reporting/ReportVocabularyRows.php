@@ -23,9 +23,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Search\Service\Reporting;
 
 use InvalidArgumentException;
-use OCA\OpenRegister\Service\Vocabulary\CodedOptionsBuilderInterface;
-use OCA\OpenRegister\Service\Vocabulary\DeclarationLookup;
-use OCA\OpenRegister\Service\Vocabulary\VocabularyDeclarationResolverInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\VocabularyLabelsInterface;
 
 /**
  * Reads the values and labels of the vocabulary a grouped section names.
@@ -41,14 +39,12 @@ final class ReportVocabularyRows {
 	/**
 	 * Constructor.
 	 *
-	 * @param VocabularyDeclarationResolverInterface $declarations Resolves the coded declaration of a property or a scheme.
-	 * @param CodedOptionsBuilderInterface           $options      Lists a declaration's values with their labels.
+	 * @param VocabularyLabelsInterface $vocabularies Lists a vocabulary's values with their labels.
 	 *
 	 * @return void
 	 */
 	public function __construct(
-		private readonly VocabularyDeclarationResolverInterface $declarations,
-		private readonly CodedOptionsBuilderInterface $options,
+		private readonly VocabularyLabelsInterface $vocabularies,
 	) {
 	}//end __construct()
 
@@ -88,21 +84,15 @@ final class ReportVocabularyRows {
 	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-configurable-report-templates
 	 */
 	public function labels(ReportSectionSource $source, array $section): array {
-		$lookup = self::lookup(source: $source, section: $section);
-		if ($lookup === null) {
+		$vocabulary = ($section['vocabulary'] ?? null);
+		if ($vocabulary !== true && (is_string($vocabulary) === false || $vocabulary === '')) {
 			return [];
 		}
 
-		$declaration = $this->declarations->resolveDeclaration(lookup: $lookup);
-		if ($declaration === null) {
+		$labels = $this->readLabels(source: $source, section: $section, vocabulary: $vocabulary);
+		if ($labels === null) {
 			$name = (string)($section['key'] ?? $section['title'] ?? '');
 			throw new InvalidArgumentException(sprintf('Section "%s" names a vocabulary that cannot be read', $name));
-		}
-
-		$labels = [];
-		foreach ($this->options->options(declaration: $declaration) as $option) {
-			$value          = (string)($option['value'] ?? '');
-			$labels[$value] = (string)($option['label'] ?? $value);
 		}
 
 		return $labels;
@@ -127,23 +117,19 @@ final class ReportVocabularyRows {
 	}//end labelled()
 
 	/**
-	 * Which declaration the section's `vocabulary` names, or null for none.
+	 * The labels of the vocabulary the section names: its `groupBy` property's own (true), or a scheme uri.
 	 *
-	 * @param ReportSectionSource  $source  The section's register and schema.
-	 * @param array<string, mixed> $section The section definition.
+	 * @param ReportSectionSource  $source     The section's register and schema.
+	 * @param array<string, mixed> $section    The section definition.
+	 * @param string|true          $vocabulary The section's `vocabulary`.
 	 *
-	 * @return DeclarationLookup|null
+	 * @return array<string, string>|null
 	 */
-	private static function lookup(ReportSectionSource $source, array $section): ?DeclarationLookup {
-		$vocabulary = ($section['vocabulary'] ?? null);
-		if (is_string($vocabulary) === true && $vocabulary !== '') {
-			return new DeclarationLookup(schemaRef: '', property: '', schemeUri: $vocabulary);
-		}
-
+	private function readLabels(ReportSectionSource $source, array $section, string|bool $vocabulary): ?array {
 		if ($vocabulary === true) {
-			return new DeclarationLookup(schemaRef: $source->schema, property: (string)($section['groupBy'] ?? ''), schemeUri: '');
+			return $this->vocabularies->labels(schemaRef: $source->schema, property: (string)($section['groupBy'] ?? ''), schemeUri: '');
 		}
 
-		return null;
-	}//end lookup()
+		return $this->vocabularies->labels(schemaRef: '', property: '', schemeUri: (string)$vocabulary);
+	}//end readLabels()
 }//end class

@@ -21,3 +21,19 @@ A `grouped` report section MAY name a vocabulary with `vocabulary`: `true` for t
 - WHEN the report renders
 - THEN it fails with a message naming the section
 - @e2e exclude behaviour with no screen of its own; asserted by phpunit:Search\Service\Reporting\ReportVocabularyRowsTest::testAVocabularyThatCannotBeReadIsRefusedNamingTheSection
+
+### Requirement: A grouped section over an array property says its totals may exceed the number of objects
+
+A `grouped` section whose `groupBy` or `columnBy` is an array-type property counts an object under each of its values (the aggregation runner's "Grouping on an array property counts each element"). Such a section MUST state that its totals may exceed the number of objects: its data MUST carry a `note` saying so, and its subtitle MUST end with that note, so every writer shows it. A section on a scalar property MUST carry no note.
+
+#### Scenario: Array property
+- GIVEN an object whose `themes` holds two values
+- WHEN a grouped section groups by `themes`
+- THEN the object is counted under both values, and the section states that totals may exceed the number of objects
+- @e2e exclude behaviour with no screen of its own; asserted by phpunit:Search\Service\Reporting\ReportMultiValueGroupsTest::testAnArrayPropertySectionStatesThatTotalsMayExceedTheNumberOfObjects
+
+#### Scenario: A scalar property carries no note
+- GIVEN a grouped section on a string property
+- WHEN the report renders
+- THEN the section has no note and its subtitle is the period alone
+- @e2e exclude behaviour with no screen of its own; asserted by phpunit:Search\Service\Reporting\ReportMultiValueGroupsTest::testASectionOnAScalarPropertyCarriesNoNote

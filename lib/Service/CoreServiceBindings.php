@@ -708,6 +708,7 @@ final class CoreServiceBindings {
 		ConceptRepositoryInterface::class => ConceptRepository::class,
 		ConceptShapeGuardInterface::class => ConceptShapeGuard::class,
 		VocabularyDeclarationResolverInterface::class => VocabularyDeclarationResolver::class,
+		\OCA\OpenRegister\Kernel\Contracts\Core\VocabularyLabelsInterface::class => \OCA\OpenRegister\Service\Vocabulary\VocabularyLabels::class,
 		PlaceholderResolverInterface::class => PlaceholderResolver::class,
 		FilterPlaceholdersInterface::class => PlaceholderResolver::class,
 		PropertySearchProfileInterface::class => PropertySearchProfile::class,

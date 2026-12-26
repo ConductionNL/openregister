@@ -36,10 +36,12 @@ use OCA\OpenRegister\Service\Vocabulary\CodedOptionsBuilderInterface;
 use OCA\OpenRegister\Service\Vocabulary\CodedPropertyDeclaration;
 use OCA\OpenRegister\Service\Vocabulary\DeclarationLookup;
 use OCA\OpenRegister\Service\Vocabulary\VocabularyDeclarationResolverInterface;
+use OCA\OpenRegister\Service\Vocabulary\VocabularyLabels;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 #[CoversClass(ReportVocabularyRows::class)]
+#[CoversClass(VocabularyLabels::class)]
 final class ReportVocabularyRowsTest extends TestCase {
 
 	/** @var list<DeclarationLookup> */
@@ -69,7 +71,7 @@ final class ReportVocabularyRowsTest extends TestCase {
 		$builder = $this->createMock(CodedOptionsBuilderInterface::class);
 		$builder->method('options')->willReturn($options);
 
-		return new ReportVocabularyRows($declarations, $builder);
+		return new ReportVocabularyRows(new VocabularyLabels($declarations, $builder));
 	}//end vocabulary()
 
 	/**

@@ -12,8 +12,8 @@
     {"id": 3, "title": "3. The generator applies it; the writers show the label.", "status": "done"},
     {"id": 4, "title": "4. Unit tests for the vocabulary scenarios.", "status": "done"},
     {"id": 5, "title": "5. Documentation with an example.", "status": "done"},
-    {"id": 6, "title": "6. Unnest array properties in grouping.", "status": "pending"},
-    {"id": 7, "title": "7. A section over an array property states that totals may exceed the number of objects.", "status": "pending"},
-    {"id": 8, "title": "8. Unit tests for the array scenario.", "status": "pending"}
+    {"id": 6, "title": "6. Array properties are unnested by the aggregation runner already.", "status": "done"},
+    {"id": 7, "title": "7. A section over an array property states that totals may exceed the number of objects.", "status": "done"},
+    {"id": 8, "title": "8. Unit tests for the array scenario.", "status": "done"}
   ]
 }

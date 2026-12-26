@@ -11,7 +11,7 @@ A grouped report section counts objects per value of a property, and the aggrega
 - The HTML (and so the PDF) and spreadsheet writers show a group's label when it has one, else its key. No group had a label before, so existing reports read the same.
 - A vocabulary that cannot be read is refused with a message naming the section.
 
-Grouping on array properties (an object counted under each of its values), the second part of the story, is not in this change yet: tasks 6 to 8 track it, and its requirement is added to this delta when it is built.
+- A grouped section whose `groupBy` or `columnBy` is an array property says that its totals may exceed the number of objects: a `note` in its data, and the same note at the end of its subtitle, which the HTML, PDF and spreadsheet writers already show. The counting itself needs no change: the aggregation runner already counts an object under each element of an array it groups on.
 
 ## Impact
 
