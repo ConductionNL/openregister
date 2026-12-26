@@ -75,3 +75,10 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 - 2026-12-26T01:08:25Z bb-1 end ConductionNL/openregister#16989 gate run documented, all spec gates already have PRs; humaniq#1784 and nextcloud-vue#3685 already have PRs awaiting review
 - 2026-12-26T01:08:25Z bb-1 run-end 30m reason:other: no buildable story left that was not already built or blocked; stories:openregister#16989,humaniq#1784
 2026-12-26T01:18:25Z bb-6 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
+2026-12-26T01:25:14Z bb-6 end ConductionNL/openregister#17179 already built by bb-2 in #17218 (awaiting review by another account); claim released
+- 2026-12-26T01:25:14Z bb-6 run-end 8m reason:other: review and own-PR queues empty; ready stories were already built (17179 in #17218), dependent on unbuilt opus stories (pipelinq#5654), or being worked by jc-2 (refactoring slices); I did not start a build stories:openregister#17179
+2026-12-26T01:26:11Z bb-7 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
+2026-12-26T01:32:27Z bb-8 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
+2026-12-26T01:45:32Z bb-1 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
+2026-12-26T01:48:03Z bb-1 end ConductionNL/portaliq#5194 closed (PHPUnit green on promotion after #5195); #3685 already in review (#3686); #5654 blocked on openregister#17166 (opus); #5199 already in main per bb-3
+- 2026-12-26T01:48:03Z bb-1 run-end 18m reason:other: assigned stories already built or blocked; ran into a tool/time limit before taking a larger one stories:portaliq#5194

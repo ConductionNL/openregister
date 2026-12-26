@@ -328,3 +328,6 @@
 2026-12-25T22:31:35Z jc-2 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=default type=? graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-PAT
 2026-12-25T23:04:07Z jc-2 end ConductionNL/opencatalogi#3938 PR #3939 open (wooDeadline field, gate 120 fixed); conflicts resolved on larpinq#1469, hermiq#2633, openregister#17081 and #16502; reviews: buildiq#2627, openregister#17207 #17208, filinq#3007 approved
 - 2026-12-25T23:04:07Z jc-2 run-end 35m reason:other: ladder had no story the sonnet worker could build (engine-blocked, stack-bound or claimed); did conflicts, reviews and one split story stories:opencatalogi#3938
+2026-12-26T01:31:44Z jc-2 start pat-check jc-2 as=juanclaude-conduction expected=none pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=MISMATCH
+2026-12-26T01:34:33Z jc-2 end ConductionNL/buildiq#2632 two of 14 findings fixed in draft PR #2637, claim kept
+- 2026-12-26T01:34:33Z jc-2 run-end 45m reason:other: portaliq#5244 needs the sandbox stack (.github#1217 not merged); continued buildiq#2632 stories:ConductionNL/buildiq#2632
