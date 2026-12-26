@@ -1349,15 +1349,28 @@ class AggregationRunner implements AggregationRunnerInterface, AdhocAggregationI
 			return $envelope;
 		}
 
-		$projection = new TranslatableGroupKeyProjection(
-			translations: $this->translationHandler,
-			schema: $grouping->table->schema,
-			register: $grouping->table->register,
-			translatableFields: $translatableGroups
-		);
+		$projection = $this->translatableProjection(table: $grouping->table, translatableFields: $translatableGroups);
 		$envelope['groups'] = $projection->projectGroups(groups: $envelope['groups']);
 		return $envelope;
 	}//end projectTranslatableGroupKeys()
+
+	/**
+	 * The projection that rewrites a table's translatable group keys into the
+	 * caller's language.
+	 *
+	 * @param RegisterSchema     $table              The register and schema grouped over.
+	 * @param array<int, string> $translatableFields The grouped fields that are translatable.
+	 *
+	 * @return TranslatableGroupKeyProjection
+	 */
+	private function translatableProjection(RegisterSchema $table, array $translatableFields): TranslatableGroupKeyProjection {
+		return new TranslatableGroupKeyProjection(
+			translations: $this->translationHandler,
+			schema: $table->schema,
+			register: $table->register,
+			translatableFields: $translatableFields
+		);
+	}//end translatableProjection()
 
 	/**
 	 * The grouped fields that are translatable on the schema, in group order.
@@ -1573,7 +1586,6 @@ class AggregationRunner implements AggregationRunnerInterface, AdhocAggregationI
 			}
 
 			$key = $this->truncateTimestamp(timestamp: (int)$stamp, gap: $gap);
-			$buckets[$key] ??= [];
 			$buckets[$key][] = $row;
 		}
 
@@ -4884,24 +4896,34 @@ class AggregationRunner implements AggregationRunnerInterface, AdhocAggregationI
 		$onMap = $this->resolveJoinKey(join: $join, groupFields: $run->groupFields);
 		$selectEntries = $this->parseJoinSelect(join: $join);
 
-		// Load the joined schema, gate on it, and locate its register —
-		// all BEFORE a single joined row is read.
-		[$joinedSchema, $joinedRegister] = $this->resolveJoinTarget(
-			through: $through,
-			bypassRbac: $run->bypassRbac
-		);
-
-		$joined = new JoinedAggregation(
-			through: $through,
-			schema: $joinedSchema,
-			register: $joinedRegister,
-			rowRbac: $run->bypassRbac === false
-		);
+		$joined = $this->joinedTarget(run: $run, through: $through);
 		$joined->onMap = $onMap;
 		$joined->selectEntries = $selectEntries;
 		$joined->filter = $this->caller->placeholders->resolveArray((array)($join['filter'] ?? $join['where'] ?? []));
 		return $joined;
 	}//end resolveJoin()
+
+	/**
+	 * The joined side of a join, before its keys and selection are set. It
+	 * loads the joined schema, gates on it and locates its register, all
+	 * BEFORE a single joined row is read.
+	 *
+	 * @param NamedAggregationRun $run     The parent run.
+	 * @param string              $through The joined schema ref.
+	 *
+	 * @return JoinedAggregation
+	 *
+	 * @throws RuntimeException When the caller may not read the joined schema, or no register carries it.
+	 */
+	private function joinedTarget(NamedAggregationRun $run, string $through): JoinedAggregation {
+		[$joinedSchema, $joinedRegister] = $this->resolveJoinTarget(through: $through, bypassRbac: $run->bypassRbac);
+		return new JoinedAggregation(
+			through: $through,
+			schema: $joinedSchema,
+			register: $joinedRegister,
+			rowRbac: $run->bypassRbac === false
+		);
+	}//end joinedTarget()
 
 	/**
 	 * Narrow the joined filter by the caller's constraints the joined schema declares.
@@ -5654,26 +5676,37 @@ class AggregationRunner implements AggregationRunnerInterface, AdhocAggregationI
 	 * @spec openspec/specs/aggregation-api/spec.md
 	 */
 	private function indexJoinedGroups(array $perAlias, array $joinedFields): array {
-		$isMulti = count($joinedFields) > 1;
-		$lookup  = [];
+		$lookup = [];
 		foreach ($perAlias as $alias => $groups) {
 			foreach ($groups as $group) {
 				if (is_array($group) === false) {
 					continue;
 				}
 
-				$tuple = [($group['key'] ?? null)];
-				if ($isMulti === true) {
-					$tuple = $this->joinedKeysTuple(group: $group, joinedFields: $joinedFields);
-				}
-
-				$tupleKey = $this->joinTupleKey(values: $tuple);
+				$tupleKey = $this->joinTupleKey(values: $this->joinedGroupTuple(group: $group, joinedFields: $joinedFields));
 				$lookup[$tupleKey][$alias] = ($group['value'] ?? null);
 			}
 		}//end foreach
 
 		return $lookup;
 	}//end indexJoinedGroups()
+
+	/**
+	 * A joined group's join-key tuple: its `keys` values for a composite
+	 * key, else its single `key`.
+	 *
+	 * @param array<string, mixed> $group        The group row.
+	 * @param array<int, string>   $joinedFields Joined-side join key fields.
+	 *
+	 * @return list<mixed>
+	 */
+	private function joinedGroupTuple(array $group, array $joinedFields): array {
+		if (count($joinedFields) > 1) {
+			return $this->joinedKeysTuple(group: $group, joinedFields: $joinedFields);
+		}
+
+		return [($group['key'] ?? null)];
+	}//end joinedGroupTuple()
 
 	/**
 	 * A multi-key group's `keys` values, in joined-field order (null for a missing one).
@@ -5981,13 +6014,7 @@ class AggregationRunner implements AggregationRunnerInterface, AdhocAggregationI
 			request: new NativeAggregationRequest(
 				register: $cross->targetRegister,
 				schema: $cross->targetSchema,
-				spec: [
-					'metric'  => $cross->getMetric(),
-					'field'   => $cross->getStringField(),
-					'filter'  => $cross->where,
-					'groupBy' => $cross->getGroupByArg(),
-					'rowRbac' => $cross->parent->bypassRbac === false,
-				]
+				spec: $this->crossNativeSpec(cross: $cross)
 			)
 		);
 		if ($native === null) {
@@ -5996,6 +6023,24 @@ class AggregationRunner implements AggregationRunnerInterface, AdhocAggregationI
 
 		return $cross->envelope(backend: 'postgres') + $native;
 	}//end nativeCrossResult()
+
+	/**
+	 * The native-path spec of a cross-schema run: its metric, field, resolved
+	 * where and grouping, and whether row RBAC applies.
+	 *
+	 * @param CrossSchemaAggregationRun $cross The cross-schema run.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function crossNativeSpec(CrossSchemaAggregationRun $cross): array {
+		return [
+			'metric'  => $cross->getMetric(),
+			'field'   => $cross->getStringField(),
+			'filter'  => $cross->where,
+			'groupBy' => $cross->getGroupByArg(),
+			'rowRbac' => $cross->parent->bypassRbac === false,
+		];
+	}//end crossNativeSpec()
 
 	/**
 	 * The PHP fallback result over the target schema's rows.
@@ -6417,21 +6462,9 @@ class AggregationRunner implements AggregationRunnerInterface, AdhocAggregationI
 	 * @spec openspec/specs/rbac-scopes/spec.md
 	 */
 	private function assertFieldsAreReadable(Schema $schema, array $fields): void {
-		$named = [];
-		foreach ($fields as $field) {
-			$name = trim((string)$field);
-			// A metadata field is governed by row access, not by a property
-			// rule, and there is no schema property to look up for it.
-			if ($name === '' || str_starts_with($name, '@self') === true) {
-				continue;
-			}
-
-			$named[$name] = true;
-		}
-
 		$split = $this->aggregateVisibility()->partition(
 			schema: $schema,
-			fields: array_keys($named)
+			fields: $this->propertyFieldNames(fields: $fields)
 		);
 
 		if ($split['withheld'] === []) {
@@ -6448,6 +6481,27 @@ class AggregationRunner implements AggregationRunnerInterface, AdhocAggregationI
 			)
 		);
 	}//end assertFieldsAreReadable()
+
+	/**
+	 * The distinct, trimmed property names among `$fields`, in first-seen
+	 * order. A metadata field (`@self...`) is governed by row access, not by
+	 * a property rule, and there is no schema property to look up for it.
+	 *
+	 * @param array<int, string> $fields Every field the aggregate touches.
+	 *
+	 * @return array<int, string>
+	 */
+	private function propertyFieldNames(array $fields): array {
+		$named = [];
+		foreach ($fields as $field) {
+			$name = trim((string)$field);
+			if ($name !== '' && str_starts_with($name, '@self') === false) {
+				$named[$name] = true;
+			}
+		}
+
+		return array_keys($named);
+	}//end propertyFieldNames()
 
 	/**
 	 * Refuse an aggregate that would show the values of an explicit-reveal property.
