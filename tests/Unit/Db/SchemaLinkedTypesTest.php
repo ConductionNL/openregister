@@ -97,6 +97,21 @@ class SchemaLinkedTypesTest extends TestCase {
 	}//end testLegacyLinkedTypesStillAccepted()
 
 	/**
+	 * A schema saved with `files` and `notes` before the registry keeps validating and keeps exactly those two types.
+	 *
+	 * @spec openspec/specs/generic-integrations/spec.md#scenario-existing-schema-with-linkedtypes-works-unchanged
+	 *
+	 * @return void
+	 */
+	public function testExistingSchemaWithLinkedTypesWorksUnchanged(): void {
+		$this->schema->setConfiguration(['linkedTypes' => ['files', 'notes']]);
+		CheckedSchema::settled($this->schema);
+
+		$config = $this->schema->getConfiguration();
+		$this->assertSame(['files', 'notes'], $config['linkedTypes'], 'validation passes and the schema still limits integrations to the same two types');
+	}//end testExistingSchemaWithLinkedTypesWorksUnchanged()
+
+	/**
 	 * A subset of the legacy list (just `files`) also round-trips.
 	 *
 	 * @return void
