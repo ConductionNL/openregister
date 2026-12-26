@@ -28,7 +28,6 @@ namespace OCA\OpenRegister\Controller\Support;
 
 use DateTimeImmutable;
 use OCA\OpenRegister\Service\Rbac\PersonalTokenRef;
-use OCA\OpenRegister\Service\Rbac\TokenGrant;
 use OCA\OpenRegister\Service\Rbac\TokenGrantIssue;
 use OCA\OpenRegister\Service\Rbac\TokenGrantWrite;
 use OCP\AppFramework\Http;
@@ -103,7 +102,7 @@ final class PersonalTokenGrantWriter {
 	 * @spec openspec/specs/auth-system/spec.md#requirement-a-token-carries-a-required-end-date-and-is-warned-before-it-lapses-req-sat-003
 	 */
 	public function sentGrant(): ?array {
-		$grant = $this->request->getParam(TokenGrant::KEY);
+		$grant = $this->request->getParam(\OCA\OpenRegister\Service\Rbac\TokenGrant::KEY);
 		if (is_array($grant) === false) {
 			return null;
 		}
