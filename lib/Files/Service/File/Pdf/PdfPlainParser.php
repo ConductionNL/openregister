@@ -39,6 +39,8 @@ class PdfPlainParser {
 	 * @return PDFDoc The parsed document.
 	 *
 	 * @throws SanitizationException When the bytes are not a PDF, are encrypted, or cannot be parsed.
+	 *
+	 * @spec openspec/specs/pdf-anonymisation/spec.md
 	 */
 	public function parse(string $bytes): PDFDoc {
 		self::assertPlainPdf(bytes: $bytes);
@@ -65,6 +67,8 @@ class PdfPlainParser {
 	 * @return void
 	 *
 	 * @throws SanitizationException When the bytes are not a PDF or are encrypted.
+	 *
+	 * @spec openspec/specs/pdf-anonymisation/spec.md
 	 */
 	private static function assertPlainPdf(string $bytes): void {
 		if (str_starts_with(ltrim($bytes), '%PDF') === false) {
