@@ -173,7 +173,7 @@ class FlowCalendarService {
 				continue;
 			}
 
-			$enabled[$key] = $trigger + ['enabledAt' => $this->enabledAt(trigger: $trigger, key: $key, now: $now)];
+			$enabled[$key] = $trigger + ['enabledAt' => $this->enabledAt(trigger: $trigger, now: $now)];
 		}
 
 		return $enabled;
@@ -183,12 +183,12 @@ class FlowCalendarService {
 	 * When a dispatchable trigger was enabled; a newly seen one is recorded and its existing records placed.
 	 *
 	 * @param array{flow: Flow, node: array<string, mixed>} $trigger The trigger.
-	 * @param string                                        $key     The trigger's key.
 	 * @param DateTimeInterface                             $now     The clock.
 	 *
 	 * @return int A Unix timestamp.
 	 */
-	private function enabledAt(array $trigger, string $key, DateTimeInterface $now): int {
+	private function enabledAt(array $trigger, DateTimeInterface $now): int {
+		$key       = self::key(flowUuid: (string)$trigger['flow']->getUuid(), nodeId: (string)$trigger['node']['id']);
 		$enabledAt = (int)$this->appConfig->getValueString(self::APP_ID, self::ENABLED_KEY . $key, '0');
 		if ($enabledAt !== 0) {
 			return $enabledAt;

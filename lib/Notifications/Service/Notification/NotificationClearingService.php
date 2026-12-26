@@ -114,20 +114,24 @@ class NotificationClearingService implements NotificationClearingServiceInterfac
 			return;
 		}
 
-		$this->markBellProcessed(bell: $this->bell, uid: $uid, objectUuid: $objectUuid);
+		$this->markBellProcessed(uid: $uid, objectUuid: $objectUuid);
 
 	}//end dismissInApp()
 
 	/**
 	 * Marks the reader's in-app notification about an object processed, best-effort.
 	 *
-	 * @param INotificationManager $bell       The Nextcloud notification manager.
-	 * @param string               $uid        The reader.
-	 * @param string               $objectUuid The object that was opened.
+	 * @param string $uid        The reader.
+	 * @param string $objectUuid The object that was opened.
 	 *
 	 * @return void
 	 */
-	private function markBellProcessed(INotificationManager $bell, string $uid, string $objectUuid): void {
+	private function markBellProcessed(string $uid, string $objectUuid): void {
+		$bell = $this->bell;
+		if ($bell === null) {
+			return;
+		}
+
 		try {
 			$notification = $bell->createNotification();
 			$notification->setApp('openregister')

@@ -33,12 +33,14 @@ final class DryRunStep {
 	 * @param array  $config  The step configuration.
 	 * @param array  $items   The input items.
 	 * @param array  $context Run-level metadata.
+	 * @param array  $step    The step as the engine hands it, for a dispatcher that performs it; empty when not needed.
 	 */
 	public function __construct(
 		public readonly string $nodeId,
 		public readonly array $config,
 		public readonly array $items,
 		public readonly array $context,
+		public readonly array $step=[],
 	) {
 	}//end __construct()
 	/**
