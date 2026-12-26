@@ -247,7 +247,7 @@ final class OrganisationMapperTenancyGoldenTest extends TestCase {
 		$this->assertSame(self::A, $missing->resolveMergeTarget(self::A));
 		$missing->organisations[self::B] = $this->organisation(self::B, null, self::D);
 		$missing->organisations[self::D] = new MultipleObjectsReturnedException('x');
-		$this->assertSame(self::D, $missing->resolveMergeTarget(self::B));
+		$this->assertSame(self::B, $missing->resolveMergeTarget(self::B));
 
 		// Any other failure is not swallowed.
 		$broken = $this->stubbedMapper();

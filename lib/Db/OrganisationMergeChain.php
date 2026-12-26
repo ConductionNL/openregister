@@ -60,6 +60,8 @@ class OrganisationMergeChain {
 	 * returns the LAST UUID it could actually load, never null and never a UUID it did
 	 * not verify.
 	 *
+	 * @spec openspec/changes/consolidate-organisation-on-or/specs/consolidated-organisation/spec.md#scenario-an-unresolvable-link-keeps-the-last-verified-uuid
+	 *
 	 * @param string $organisationUuid The (possibly merged-away) organisation UUID
 	 *
 	 * @return string The UUID of the surviving organisation
@@ -67,10 +69,19 @@ class OrganisationMergeChain {
 	public function resolve(string $organisationUuid): string {
 		$seen = [$organisationUuid => true];
 		$current = $organisationUuid;
+		// The UUID returned when the walk reaches a link that cannot be loaded: the last one
+		// that was, or the starting UUID when even that one cannot be loaded.
+		$verified = $organisationUuid;
 
 		// A chain longer than this is a data defect, not a deep hierarchy.
 		for ($hop = 0; $hop < self::MAX_MERGE_HOPS; $hop++) {
 			$next = $this->findMergeSuccessor(current: $current);
+			// Unresolvable link: never hand back a UUID that was not verified.
+			if ($next === null) {
+				return $verified;
+			}
+
+			$verified = $current;
 			// The end of the chain, or a cycle (A merged into B merged into A): stop on the
 			// current node rather than looping; the caller gets a real, loadable tenant.
 			if ($next === '' || isset($seen[$next]) === true) {
@@ -122,10 +133,14 @@ class OrganisationMergeChain {
 	 *
 	 * @param string $current The organisation UUID reached so far
 	 *
-	 * @return string The next UUID in the merge chain, or '' to stop
+	 * @return string|null The next UUID in the merge chain, '' to stop, or null when $current cannot be loaded
 	 */
-	private function findMergeSuccessor(string $current): string {
+	private function findMergeSuccessor(string $current): ?string {
 		$next = $this->loadMergedInto(current: $current);
+		if ($next === null) {
+			return null;
+		}
+
 		if ($next === '' || $next === $current) {
 			return '';
 		}
@@ -134,18 +149,18 @@ class OrganisationMergeChain {
 	}//end findMergeSuccessor()
 
 	/**
-	 * The stored merge target of an organisation, or '' when it has none or cannot be loaded
+	 * The stored merge target of an organisation, '' when it has none, or null when it cannot be loaded
 	 *
 	 * @param string $current The organisation UUID reached so far
 	 *
-	 * @return string The stored merged_into value, or ''
+	 * @return string|null The stored merged_into value, '' or null
 	 */
-	private function loadMergedInto(string $current): string {
+	private function loadMergedInto(string $current): ?string {
 		try {
 			$organisation = ($this->findByUuid)($current);
 		} catch (DoesNotExistException|MultipleObjectsReturnedException $e) {
-			// Unresolvable link: stay on the last UUID we did verify.
-			return '';
+			// Unresolvable link: the caller stays on the last UUID it did verify.
+			return null;
 		}
 
 		return $organisation->getMergedInto() ?? '';
