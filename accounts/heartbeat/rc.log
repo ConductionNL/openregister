@@ -556,3 +556,7 @@ pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=prese
 - 2026-12-26T22:41:09Z rc-7 run-end 31m reason:story-done-next-taken stories:ConductionNL/hydra#857,ConductionNL/launchpad#4659,ConductionNL/openregister#17819,ConductionNL/launchpad#4791
 2026-12-26T22:46:33Z rc-7 end ConductionNL/pipelinq#5650 audit-trail scenario test in PR 5848 (passes on sandbox NC35)
 - 2026-12-26T22:46:33Z rc-7 run-end 37m reason:story-done-next-taken stories:ConductionNL/hydra#857,ConductionNL/launchpad#4659,ConductionNL/openregister#17819,ConductionNL/launchpad#4791,ConductionNL/pipelinq#5650
+2026-12-26T22:50:03Z rc-4 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
+2026-12-26T22:53:37Z rc-4 end ConductionNL/openregister#17500 merged main into red PR branch
+2026-12-26T22:55:40Z rc-4 end ConductionNL/learniq#3614 no slice built, claim released
+- 2026-12-26T22:55:40Z rc-4 run-end 25m reason:other: coverage story had only data-holder classes left, claim released; own red PR openregister#17500 fixed by merging main stories:ConductionNL/openregister#17500,ConductionNL/learniq#3614
