@@ -25,6 +25,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Service\Sparql\Parser;
 
 use OCA\OpenRegister\Service\Sparql\Parser\SparqlSyntaxException;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use OCA\OpenRegister\Service\Sparql\Parser\QueryParser;
 
@@ -44,9 +45,8 @@ final class W3cSyntaxSuiteTest extends TestCase {
 	 * @param bool   $update Whether it is an update.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider positiveTests
 	 */
+	#[DataProvider('positiveTests')]
 	public function testAPositiveTestOnThePassListParses(string $file, bool $update): void {
 		$parsed = self::parse(file: $file, update: $update);
 
@@ -60,9 +60,8 @@ final class W3cSyntaxSuiteTest extends TestCase {
 	 * @param bool   $update Whether it is an update.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider negativeTests
 	 */
+	#[DataProvider('negativeTests')]
 	public function testANegativeTestIsRefused(string $file, bool $update): void {
 		$this->expectException(exception: SparqlSyntaxException::class);
 
