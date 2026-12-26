@@ -339,3 +339,4 @@ pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=prese
 - 2026-12-26T13:57:09Z rc-2 run-end 38m reason:other: ladder worked, no more time for another full story stories:ConductionNL/portaliq#5107,ConductionNL/portaliq#5122,ConductionNL/portaliq#5133,ConductionNL/portaliq#5105
 2026-12-26T14:00:07Z rc-5 end ConductionNL/portaliq#5348 PR #5376 opened (reply file label); versioniq#1247 progress noted
 - 2026-12-26T14:00:07Z rc-5 run-end 20m reason:other: ladder steps 1-2 empty, one story built, remaining assigned stories larger than the time left stories:portaliq#5348,versioniq#1247
+2026-12-26T14:02:30Z rc-6 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL

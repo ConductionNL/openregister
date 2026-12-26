@@ -358,3 +358,4 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 - 2026-12-26T14:01:31Z bb-8 run-end 37m reason:other: time nearly used, story continues (claim kept) stories:ConductionNL/portaliq#5225,ConductionNL/dossiq#10356
 2026-12-26T14:07:01Z bb-3 end ConductionNL/portaliq#5266 PR 5378 latest-invoice chip in English; ConductionNL/shillinq#4372 live check 201 on PR 4377; stackiq#3087 and openregister#17036 released (waiting on Ruben)
 - 2026-12-26T14:07:01Z bb-3 run-end 25m reason:other: no story left that one run can finish; the others wait on review or Ruben stories:ConductionNL/portaliq#5266,ConductionNL/shillinq#4372
+2026-12-26T14:05:36Z bb-4 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
