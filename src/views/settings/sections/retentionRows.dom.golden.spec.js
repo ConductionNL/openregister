@@ -117,3 +117,25 @@ describe('retention table', () => {
 		expect(wrapper.findAll('.retention-display')[index].text()).toMatchSnapshot()
 	})
 })
+
+describe('RetentionConfiguration period format', () => {
+	const format = (ms) => RetentionConfiguration.methods.formatRetentionPeriod.call({}, ms)
+	const DAY = 24 * 60 * 60 * 1000
+
+	it('says Forever for no period', () => {
+		expect(format(0)).toBe('Forever')
+		expect(format(undefined)).toBe('Forever')
+	})
+
+	it('uses the largest unit that fits, with a plural above one', () => {
+		expect(format(365.25 * DAY)).toBe('1.0 year')
+		expect(format(2 * 365.25 * DAY)).toBe('2.0 years')
+		expect(format(60 * DAY)).toBe('2.0 months')
+		expect(format(14 * DAY)).toBe('2.0 weeks')
+		expect(format(DAY)).toBe('1.0 day')
+		expect(format(3 * 60 * 60 * 1000)).toBe('3.0 hours')
+		expect(format(90 * 1000)).toBe('1.5 minutes')
+		expect(format(1000)).toBe('1.0 second')
+		expect(format(500)).toBe('0.5 seconds')
+	})
+})

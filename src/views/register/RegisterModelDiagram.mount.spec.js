@@ -355,3 +355,18 @@ describe('RegisterModelDiagram', () => {
 		click.mockRestore()
 	})
 })
+
+describe('RegisterModelDiagram box titles', () => {
+	const title = (data, id = 'n-1') => RegisterModelDiagram.methods.nodeTitle.call({}, { id, data })
+
+	it('prefers the title, then the slug, then the id', () => {
+		expect(title({ title: 'Person', slug: 'person' })).toBe('Person')
+		expect(title({ slug: 'person' })).toBe('person')
+		expect(title({})).toBe('n-1')
+	})
+
+	it('marks a broken link and a schema the reader cannot open', () => {
+		expect(title({ kind: 'dangling', target: 'gone' })).toContain('gone')
+		expect(title({ readable: false, title: 'Secret' })).not.toBe('Secret')
+	})
+})
