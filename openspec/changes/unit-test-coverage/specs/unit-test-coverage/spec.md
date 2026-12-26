@@ -187,7 +187,7 @@ Service classes contain the bulk of business logic. Tests SHALL cover every publ
 - @e2e exclude covered by tests/Unit/Service/File/ReadFileHandlerAccessGoldenTest.php::testByNameReturnsNullWhenNeitherPathExists (phpunit; a file that exists is returned, one that does not is null)
 - @e2e exclude covered by tests/Unit/Service/File/FileValidationHandlerTest.php::testBlockExecutableFileAllowsSafeExtensions (phpunit; a safe type passes, testBlockExecutableFileBlocksDangerousExtensions throws for an executable one)
 - @e2e exclude covered by tests/Unit/Service/File/FolderManagementHandlerFolderLookupGoldenTest.php::testTheObjectFolderIsFoundOrCreated (phpunit; an existing folder is reused, a missing one is created)
-- @e2e exclude covered by tests/Unit/Files/Service/File/FileOwnershipHandlerTransferTest.php::testAMissingSystemAccountIsCreatedAndGrouped (phpunit; user-owned files are shared back, system-owned and other files are left alone)
+- @e2e exclude covered by tests/Unit/Files/Service/File/FileOwnershipHandlerTransferTest.php::testAFileTheCallerOwnsIsSharedBack and ::testOtherFilesAreLeftAlone (phpunit; a file the caller owns is shared back, other files are left alone)
 - @e2e exclude covered by tests/Unit/Files/Service/File/TaggingHandlerTest.php::testAnObjectWithoutTagsHasNone (phpunit; an object with a tag has it, one without has none)
 
 #### Scenario: GraphQL service tested for schema generation and query resolution
