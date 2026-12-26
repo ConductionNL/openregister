@@ -14,3 +14,4 @@ pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=prese
 2026-12-26T14:53:58Z rn-3 end ConductionNL/larpinq#1453,ConductionNL/hermiq#2604 two slices of scenario coverage opened as larpinq#1481 and hermiq#2672
 - 2026-12-26T14:53:58Z rn-3 run-end 6m reason:other: clock-limited, worker stopped after two coverage slices stories:ConductionNL/larpinq#1453,ConductionNL/hermiq#2604
 - 2026-12-26T14:55:03Z rn-4 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
+- 2026-12-26T14:54:48Z rn-3 run-end 14m reason:context-full stories:ConductionNL/larpinq#1453,ConductionNL/hermiq#2604
