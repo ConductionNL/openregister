@@ -3441,14 +3441,9 @@ class SchemasController extends Controller implements EnvelopedDefinitionControl
 	 * @SuppressWarnings(PHPMD.ShortVariable) $id matches the {id} URL route parameter.
 	 */
 	private function authorizedUploadTarget(?int $id): Schema|JSONResponse {
-		$schema = new Schema();
-		$schema->setUuid(Uuid::v4()->toRfc4122());
-		if ($id !== null) {
-			try {
-				$schema = $this->schemaMapper->find($id);
-			} catch (DoesNotExistException $e) {
-				return new JSONResponse(data: ['error' => 'Schema not found'], statusCode: 404);
-			}
+		$schema = $this->uploadTarget(id: $id);
+		if ($schema instanceof JSONResponse) {
+			return $schema;
 		}
 
 		$denied = $this->uploadPermissionError(schema: $schema, id: $id);
@@ -3458,6 +3453,27 @@ class SchemasController extends Controller implements EnvelopedDefinitionControl
 
 		return $schema;
 	}//end authorizedUploadTarget()
+
+	/**
+	 * The schema an upload writes: the stored one for an id, a new one with a fresh uuid without.
+	 *
+	 * @param int|null $id The schema id, or null for a new schema.
+	 *
+	 * @return Schema|JSONResponse The schema, or a 404 when the id names no schema.
+	 */
+	private function uploadTarget(?int $id): Schema|JSONResponse {
+		if ($id === null) {
+			$schema = new Schema();
+			$schema->setUuid(Uuid::v4()->toRfc4122());
+			return $schema;
+		}
+
+		try {
+			return $this->schemaMapper->find($id);
+		} catch (DoesNotExistException $e) {
+			return new JSONResponse(data: ['error' => 'Schema not found'], statusCode: 404);
+		}
+	}//end uploadTarget()
 
 	/**
 	 * The uploaded document, mapped from its dialect and with authorization as stored, unless it is refused.
