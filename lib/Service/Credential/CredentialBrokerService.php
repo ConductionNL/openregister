@@ -817,11 +817,25 @@ class CredentialBrokerService implements CredentialBrokerInterface, CredentialBr
 			return [CredentialFieldReader::FIELD_KEY => ['value' => $secret, 'secret' => true]];
 		}
 
+		return $this->storedInjectableFields(data: $data, credentialId: $request->credentialId);
+	}//end resolveInjectableFields()
+
+	/**
+	 * The named fields of an inject-only credential whose store holds several values.
+	 *
+	 * @param array<string, mixed> $data         The credential's data.
+	 * @param string               $credentialId The credential id, for the refusal.
+	 *
+	 * @return array<string, array{value: string, secret: bool}>|null The fields, or null for a credential that never resolves app-side.
+	 *
+	 * @throws CredentialAccessDeniedException When the connection is an outside vault or nothing is stored.
+	 */
+	private function storedInjectableFields(array $data, string $credentialId): ?array {
 		// The same routing as injectableSecret(), without reading the single value twice.
-		$provider = $this->resolveProvider(data: $data, credentialId: $request->credentialId);
+		$provider = $this->resolveProvider(data: $data, credentialId: $credentialId);
 		$kind     = $this->kindOf(provider: $provider);
 		if ($kind === self::KIND_OUTSIDE_VAULT) {
-			$this->deny(reason: 'an outside-vault connection is never resolved app-side', credentialId: $request->credentialId);
+			$this->deny(reason: 'an outside-vault connection is never resolved app-side', credentialId: $credentialId);
 		}
 
 		if ($this->secretStaysInside(kind: $kind) === true || $this->isInjectOnly(provider: $provider) === false) {
@@ -829,13 +843,13 @@ class CredentialBrokerService implements CredentialBrokerInterface, CredentialBr
 		}
 
 		// AnswersOneField() answered false, so the store reads fields.
-		$fields = $this->fieldsOf(credentialId: $request->credentialId, scope: $this->scopeOf(data: $data), data: $data);
+		$fields = $this->fieldsOf(credentialId: $credentialId, scope: $this->scopeOf(data: $data), data: $data);
 		if ($fields === null || $fields === []) {
-			$this->deny(reason: 'no secret stored for inject-only credential', credentialId: $request->credentialId);
+			$this->deny(reason: 'no secret stored for inject-only credential', credentialId: $credentialId);
 		}
 
 		return $fields;
-	}//end resolveInjectableFields()
+	}//end storedInjectableFields()
 
 	/**
 	 * Check an inbound HMAC against the secret held under a credential; the secret never leaves this method.
