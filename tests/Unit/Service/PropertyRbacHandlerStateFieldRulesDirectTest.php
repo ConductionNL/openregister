@@ -41,6 +41,8 @@ use Psr\Log\NullLogger;
  * @covers \OCA\OpenRegister\Service\PropertyRbacHandler
  * @uses   \OCA\OpenRegister\Service\PropertyRbacCaller
  * @uses   \OCA\OpenRegister\Service\PropertyRbacRules
+ * @uses   \OCA\OpenRegister\Service\PropertyWriteOnlyRules
+ * @uses   \OCA\OpenRegister\Service\PropertyRevealRecorder
  * @uses   \OCA\OpenRegister\Service\Lifecycle\StateFieldLists
  * @uses   \OCA\OpenRegister\Service\Lifecycle\StateFieldRules
  * @uses \OCA\OpenRegister\Db\Schema
