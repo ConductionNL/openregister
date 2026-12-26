@@ -100,7 +100,7 @@ class RowCreationWindowTest extends TestCase {
 	public function testWithoutASortTheNewestEntryComesFirst(): void {
 		$rows = [self::row('mid', '2026-12-02'), self::row('early', '2026-12-01'), self::row('late', '2026-12-03')];
 
-		$sorted = $this->call('sortRows', [$rows, []]);
+		$sorted = (new RowCreationWindow())->sorted(rows: $rows, filters: []);
 		$this->assertSame(['late', 'mid', 'early'], array_column($sorted, 'id'));
 	}//end testWithoutASortTheNewestEntryComesFirst()
 }//end class

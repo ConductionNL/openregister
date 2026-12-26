@@ -84,13 +84,29 @@ final class NamedConditionCheck {
 	 */
 	public function conditionNodes(Schema $schema, array $configuration): array {
 		$slug = (string)($schema->getSlug() ?? '');
+
+		$lifecycle   = $this->lifecycleNodes(slug: $slug, configuration: $configuration);
+		$validations = $this->validationNodes(slug: $slug, configuration: $configuration);
+
+		return array_replace($lifecycle, $validations);
+	}//end conditionNodes()
+
+	/**
+	 * The conditions of the lifecycle's state-field rules and transitions, by rule id.
+	 *
+	 * @param string               $slug          The schema slug.
+	 * @param array<string, mixed> $configuration The schema configuration.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function lifecycleNodes(string $slug, array $configuration): array {
 		$lifecycle = ($configuration['x-openregister-lifecycle'] ?? []);
 		if (is_array($lifecycle) === false) {
 			$lifecycle = [];
 		}
 
 		$declared = new DeclaredRuleDescriptors(slug: $slug);
-		$nodes = [];
+		$nodes    = [];
 		foreach (array_merge(
 			$declared->stateFieldRules(states: ($lifecycle['states'] ?? [])),
 			$declared->lifecycleConditions(transitions: ($lifecycle['transitions'] ?? []))
@@ -100,18 +116,31 @@ final class NamedConditionCheck {
 			}
 		}
 
+		return $nodes;
+	}//end lifecycleNodes()
+
+	/**
+	 * The conditions of the administered validations, by rule id.
+	 *
+	 * @param string               $slug          The schema slug.
+	 * @param array<string, mixed> $configuration The schema configuration.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function validationNodes(string $slug, array $configuration): array {
 		$validations = ($configuration[AdministeredValidations::ANNOTATION] ?? []);
 		if (is_array($validations) === false) {
 			$validations = [];
 		}
 
+		$nodes = [];
 		foreach ($validations as $key => $validation) {
 			if (is_array($validation) === true && array_key_exists('condition', $validation) === true) {
-				$id = RuleDescriptor::idFor(kind: RuleVocabulary::KIND_ADMINISTERED_VALIDATION, schemaSlug: $slug, key: (string)$key);
+				$id         = RuleDescriptor::idFor(kind: RuleVocabulary::KIND_ADMINISTERED_VALIDATION, schemaSlug: $slug, key: (string)$key);
 				$nodes[$id] = $validation['condition'];
 			}
 		}
 
 		return $nodes;
-	}//end conditionNodes()
+	}//end validationNodes()
 }//end class
