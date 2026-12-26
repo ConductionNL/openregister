@@ -512,14 +512,15 @@ class FlowRunControllerTest extends TestCase {
 		$this->flowOwnership->method('idsOwnedByCaller')->willReturn(['flow-a']);
 
 		$this->mapper->expects($this->once())
-			->method('summarizeByFlow')
-			->willReturnCallback(function (FlowActivityWindow $window, FlowRunViewer $viewer): array {
-				$this->assertSame(['flow-a', 'flow-b'], $window->flowIds);
+			->method('countSinceByFlow')
+			->willReturnCallback(function (array $flowIds, \DateTime $since, FlowRunViewer $viewer): array {
+				$this->assertSame(['flow-a', 'flow-b'], $flowIds);
 				$this->assertSame('alice', $viewer->requesterUid);
 				$this->assertSame(['flow-a'], $viewer->ownedFlowIds);
-				$this->assertEqualsWithDelta((new \DateTime('-7 days'))->getTimestamp(), $window->since->getTimestamp(), 60);
-				return ['flow-a' => ['lastRun' => null, 'runsSince' => 3]];
+				$this->assertEqualsWithDelta((new \DateTime('-7 days'))->getTimestamp(), $since->getTimestamp(), 60);
+				return ['flow-a' => 3];
 			});
+		$this->mapper->method('latestRunsByFlow')->willReturn([]);
 
 		$data = $this->controller->summary()->getData();
 
@@ -541,14 +542,12 @@ class FlowRunControllerTest extends TestCase {
 
 		$seen = [];
 		$this->mapper->expects($this->exactly(2))
-			->method('summarizeByFlow')
-			->willReturnCallback(function (FlowActivityWindow $window, FlowRunViewer $viewer) use (&$seen): array {
-				$seen[] = [$window->flowIds, $window->since->getTimestamp(), $viewer->requesterUid, $viewer->ownedFlowIds];
-				return [
-					'A' => ['lastRun' => '2026-12-07T09:00:00+00:00', 'runsSince' => 3],
-					'B' => ['lastRun' => null, 'runsSince' => 0],
-				];
+			->method('countSinceByFlow')
+			->willReturnCallback(function (array $flowIds, \DateTime $since, FlowRunViewer $viewer) use (&$seen): array {
+				$seen[] = [$flowIds, $since->getTimestamp(), $viewer->requesterUid, $viewer->ownedFlowIds];
+				return ['A' => 3];
 			});
+		$this->mapper->method('latestRunsByFlow')->willReturn([]);
 
 		$reader    = new \OCA\OpenRegister\Service\Flow\FlowRunSummaryReader(
 			$this->mapper,
@@ -583,7 +582,7 @@ class FlowRunControllerTest extends TestCase {
 			flowOwnership: $this->flowOwnership
 		);
 
-		$this->mapper->expects($this->never())->method('summarizeByFlow');
+		$this->mapper->expects($this->never())->method('countSinceByFlow');
 
 		$this->assertSame([], (array) $controller->summary()->getData()['results']);
 	}
@@ -591,7 +590,7 @@ class FlowRunControllerTest extends TestCase {
 	public function testAnUnreadableSinceIsRefusedOnTheSummaryAndTheHistory(): void {
 		$this->params(['since' => 'not-a-date', 'flowIds' => 'flow-a']);
 
-		$this->mapper->expects($this->never())->method('summarizeByFlow');
+		$this->mapper->expects($this->never())->method('countSinceByFlow');
 		$this->mapper->expects($this->never())->method('findAllRuns');
 
 		$this->assertSame(Http::STATUS_BAD_REQUEST, $this->controller->summary()->getStatus());
@@ -745,9 +744,9 @@ class FlowRunControllerTest extends TestCase {
 		$this->flowOwnership->method('idsOwnedByCaller')->willReturn([]);
 
 		$this->mapper->expects($this->once())
-			->method('summarizeByFlow')
-			->willReturnCallback(function (FlowActivityWindow $window): array {
-				$this->assertSame('2026-10-19 10:00:00', $window->since->format('Y-m-d H:i:s'));
+			->method('countSinceByFlow')
+			->willReturnCallback(function (array $flowIds, \DateTime $since): array {
+				$this->assertSame('2026-10-19 10:00:00', $since->format('Y-m-d H:i:s'));
 				return [];
 			});
 		$this->controller->summary();

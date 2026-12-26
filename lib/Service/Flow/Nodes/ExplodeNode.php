@@ -276,7 +276,7 @@ class ExplodeNode extends LogicNodeBase implements IFlowNode, ExplodeNodeInterfa
 	private function recordsFrom(array $json, array $config): array {
 		$under = (string)($config['as'] ?? 'item');
 		$path = trim((string)$config['path']);
-		$base = $this->baseRecord(json: $json, path: $path, config: $config);
+		$base = $this->baseRecord(json: $json, config: $config);
 
 		$records = [];
 		foreach ($this->listAt(json: $json, path: $path) as $entry) {
@@ -295,19 +295,19 @@ class ExplodeNode extends LogicNodeBase implements IFlowNode, ExplodeNodeInterfa
 	 * entry, and a copy of the whole list on every element grows the run with
 	 * the square of the list's length.
 	 *
-	 * @param array  $json   The item's record.
-	 * @param string $path   The dotted path of the list.
-	 * @param array  $config The validated step configuration.
+	 * @param array $json   The item's record.
+	 * @param array $config The validated step configuration; its `path` names the list.
 	 *
 	 * @return array The base record.
 	 *
 	 * @spec openspec/changes/explode-keeps-the-record-without-its-list/specs/flow-nodes/spec.md#requirement-explode-keeps-the-record-without-the-exploded-list
 	 */
-	private function baseRecord(array $json, string $path, array $config): array {
+	private function baseRecord(array $json, array $config): array {
 		if (($config['keepRecord'] ?? true) === false) {
 			return [];
 		}
 
+		$path = trim((string)$config['path']);
 		$keep = array_values(array_filter(array_map('trim', (array)($config['keep'] ?? [])), static fn (string $field): bool => $field !== ''));
 		if ($keep === []) {
 			return $this->without(json: $json, segments: explode('.', $path));

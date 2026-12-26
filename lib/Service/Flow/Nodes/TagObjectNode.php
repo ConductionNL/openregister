@@ -417,17 +417,7 @@ class TagObjectNode implements IFlowNode, IFlowNodeConfigKeys, IFlowNodeConfigFo
 			return trim((string)FlowValueTemplate::render($configured, $json));
 		}
 
-		$own = trim((string)($json['uuid'] ?? ''));
-		if ($own !== '') {
-			return $own;
-		}
-
-		$envelope = ($json['@self'] ?? null);
-		if (is_array($envelope) === true && is_scalar($envelope['id'] ?? null) === true) {
-			return trim((string)$envelope['id']);
-		}
-
-		return '';
+		return ObjectStepTarget::ownId(json: $json);
 	}//end targetOf()
 
 	/**

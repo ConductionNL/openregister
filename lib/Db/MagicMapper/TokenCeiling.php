@@ -18,7 +18,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Db\MagicMapper;
 
-use OCA\OpenRegister\Service\ConditionMatcher;
+use OCA\OpenRegister\Service\ConditionMatcherInterface;
 use OCA\OpenRegister\Service\Rbac\TokenGrantNarrower;
 
 /**
@@ -49,12 +49,12 @@ final class TokenCeiling {
 	 *
 	 * @param TokenGrantNarrower $narrower The reader of the marker.
 	 * @param RbacMatchSql       $compiler The compiler of `match` blocks.
-	 * @param ConditionMatcher   $matcher  The evaluator of `match` blocks on one object.
+	 * @param ConditionMatcherInterface $matcher  The evaluator of `match` blocks on one object.
 	 */
 	public function __construct(
 		private readonly TokenGrantNarrower $narrower,
 		private readonly RbacMatchSql $compiler,
-		private readonly ConditionMatcher $matcher,
+		private readonly ConditionMatcherInterface $matcher,
 	) {
 	}//end __construct()
 
@@ -74,7 +74,7 @@ final class TokenCeiling {
 	 *
 	 * @spec openspec/changes/archive/2026-12-05-scoped-api-tokens/tasks.md#2-1c
 	 */
-	public function predicate(RbacAccessCall $call): ?string {
+	public function predicate(RbacAccessCall $call): string|null {
 		if ($this->markerPermits(call: $call) === false) {
 			return self::NONE;
 		}
@@ -140,7 +140,7 @@ final class TokenCeiling {
 	 *
 	 * @spec openspec/changes/archive/2026-12-05-scoped-api-tokens/tasks.md#1-1d
 	 */
-	private function objectRefused(?array $authorization, ?array $objectData): bool {
+	private function objectRefused(array|null $authorization, array|null $objectData): bool {
 		$match = $this->narrower->markerMatch(authorization: $authorization);
 		if ($match === null || $objectData === null) {
 			return false;

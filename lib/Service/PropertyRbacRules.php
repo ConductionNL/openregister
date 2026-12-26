@@ -58,11 +58,11 @@ final class PropertyRbacRules {
 	/**
 	 * Bundle the services.
 	 *
-	 * @param ConditionMatcher          $conditionMatcher Condition matcher for match expressions.
+	 * @param ConditionMatcherInterface $conditionMatcher Condition matcher for match expressions.
 	 * @param FieldRulesSourceInterface $stateFieldRules  Resolver for the lifecycle state's field rules.
 	 */
 	public function __construct(
-		public readonly ConditionMatcher $conditionMatcher,
+		public readonly ConditionMatcherInterface $conditionMatcher,
 		public readonly FieldRulesSourceInterface $stateFieldRules,
 	) {
 		$this->authorizations = new PropertyAuthorization();

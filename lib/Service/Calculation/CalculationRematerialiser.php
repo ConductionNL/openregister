@@ -477,9 +477,9 @@ class CalculationRematerialiser implements CalculationRecomputeInterface {
 			try {
 				$values[(string)$name] = $this->evaluatedValue(payload: $row['payload'], spec: $spec);
 			} catch (\Throwable $e) {
-				$this->reportFailedCalculation(
-					run: $run,
-					uuid: (string)$row['entity']->getUuid(),
+				$run->fail(
+					id: (string)$row['entity']->getUuid(),
+					reason: RecomputeResult::REASON_CALCULATION,
 					message: sprintf('  <error>! %s on %s: %s</error>', (string)$name, (string)$row['entity']->getUuid(), $e->getMessage())
 				);
 			}
@@ -527,20 +527,6 @@ class CalculationRematerialiser implements CalculationRecomputeInterface {
 		return $value;
 	}//end evaluatedValue()
 
-	/**
-	 * Count a calculation failure and write its error line.
-	 *
-	 * @param RematerialiseRun $run     The run.
-	 * @param string           $uuid    The row's uuid.
-	 * @param string           $message The error line.
-	 *
-	 * @return void
-	 *
-	 * @spec openspec/specs/computed-fields/spec.md
-	 */
-	private function reportFailedCalculation(RematerialiseRun $run, string $uuid, string $message): void {
-		$run->fail(id: $uuid, reason: RecomputeResult::REASON_CALCULATION, message: $message);
-	}//end reportFailedCalculation()
 
 	/**
 	 * Save a row whose calculations changed, unless an earlier save in this run already materialised it.

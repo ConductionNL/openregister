@@ -471,7 +471,7 @@ final class PdfImageDecoder {
 	 *
 	 * @return int|null The id.
 	 */
-	private function reference(mixed $value): ?int {
+	private function reference(mixed $value): int|null {
 		if (is_object($value) === false || method_exists($value, 'get_object_referenced') === false) {
 			return null;
 		}

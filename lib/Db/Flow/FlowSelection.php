@@ -47,14 +47,14 @@ final class FlowSelection {
 	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) Parameter object: each flag is a named readonly field, the remedy this rule asks for.
 	 */
 	public function __construct(
-		public readonly ?string $app = null,
-		public readonly ?string $applicationSlug = null,
-		public readonly ?string $organisation = null,
-		public readonly ?bool $enabled = null,
-		public readonly ?FlowViewer $viewer = null,
+		public readonly string|null $app = null,
+		public readonly string|null $applicationSlug = null,
+		public readonly string|null $organisation = null,
+		public readonly bool|null $enabled = null,
+		public readonly FlowViewer|null $viewer = null,
 		public readonly bool $sharedOnly = false,
-		public readonly ?string $slug = null,
-		public readonly ?string $configuration = null,
+		public readonly string|null $slug = null,
+		public readonly string|null $configuration = null,
 	) {
 	}//end __construct()
 

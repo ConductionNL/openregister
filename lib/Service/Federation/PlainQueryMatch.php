@@ -80,17 +80,29 @@ final class PlainQueryMatch {
 	 *
 	 * @return array<int, scalar>|null
 	 */
-	private static function plainValues(mixed $wanted): ?array {
+	private static function plainValues(mixed $wanted): array|null {
 		if (is_scalar($wanted) === true) {
 			return [$wanted];
 		}
 
-		if (is_array($wanted) === false || $wanted === [] || array_is_list($wanted) === false
-			|| count(array_filter($wanted, 'is_scalar')) !== count($wanted)
-		) {
+		if (is_array($wanted) === false || self::isScalarList(values: $wanted) === false) {
 			return null;
 		}
 
 		return $wanted;
 	}//end plainValues()
+
+	/**
+	 * Whether an array is a non-empty list of scalars.
+	 *
+	 * @param array $values The array.
+	 *
+	 * @return bool
+	 *
+	 * @spec openspec/specs/federation-scope-enforcement/spec.md
+	 */
+	private static function isScalarList(array $values): bool {
+		return $values !== [] && array_is_list($values) === true
+			&& count(array_filter($values, 'is_scalar')) === count($values);
+	}//end isScalarList()
 }//end class

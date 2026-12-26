@@ -178,7 +178,7 @@ class GrantExportWhereReadIsGranted implements IRepairStep {
 	 *
 	 * @spec openspec/specs/authorization-rbac/spec.md
 	 */
-	private static function withExportGrant(Schema $schema): ?array {
+	private static function withExportGrant(Schema $schema): array|null {
 		$authorization = $schema->getAuthorization();
 		if (is_array($authorization) === false || $authorization === []) {
 			// No block at all. Nothing is narrowed here, so nothing has to be

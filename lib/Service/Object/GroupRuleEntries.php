@@ -25,7 +25,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Object;
 
-use OCA\OpenRegister\Service\ConditionMatcher;
+use OCA\OpenRegister\Service\ConditionMatcherInterface;
 use OCA\OpenRegister\Service\Rbac\PartyRoleSlotResolver;
 use OCA\OpenRegister\Service\Rbac\PartyRoleSlots;
 
@@ -41,12 +41,12 @@ final class GroupRuleEntries {
 	/**
 	 * Create the reader.
 	 *
-	 * @param ConditionMatcher $conditionMatcher The shared match evaluator.
+	 * @param ConditionMatcherInterface $conditionMatcher The shared match evaluator.
 	 *
 	 * @spec openspec/specs/rbac-scopes/spec.md
 	 */
 	public function __construct(
-		private readonly ConditionMatcher $conditionMatcher,
+		private readonly ConditionMatcherInterface $conditionMatcher,
 	) {
 	}//end __construct()
 

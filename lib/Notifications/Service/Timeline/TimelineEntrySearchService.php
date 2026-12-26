@@ -202,7 +202,7 @@ class TimelineEntrySearchService {
 	 *
 	 * @return ObjectEntity|null The object, or null when the caller may not read it.
 	 */
-	private function objectFor(string $objectUuid): ?ObjectEntity {
+	private function objectFor(string $objectUuid): ObjectEntity|null {
 		if ($objectUuid === '') {
 			return null;
 		}

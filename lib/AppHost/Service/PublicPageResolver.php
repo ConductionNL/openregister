@@ -219,22 +219,28 @@ class PublicPageResolver {
 	 *
 	 * @return string|null
 	 */
-	private static function publicRouteOf(mixed $page): ?string {
+	private static function publicRouteOf(mixed $page): string|null {
 		if (is_array($page) === false || is_string($page['route'] ?? null) === false) {
 			return null;
 		}
 
-		$config = ($page['config'] ?? []);
-		if (is_array($config) === false || ($config['mode'] ?? null) !== self::PUBLIC_MODE) {
-			return null;
-		}
-
-		if (str_starts_with($page['route'], self::PUBLIC_PREFIX) === false) {
+		if (self::isPublicMode(config: ($page['config'] ?? [])) === false || str_starts_with($page['route'], self::PUBLIC_PREFIX) === false) {
 			return null;
 		}
 
 		return $page['route'];
 	}//end publicRouteOf()
+
+	/**
+	 * Whether a page's config sets the public mode.
+	 *
+	 * @param mixed $config The page's config.
+	 *
+	 * @return bool True when it is an array whose mode is the public mode.
+	 */
+	private static function isPublicMode(mixed $config): bool {
+		return is_array($config) === true && ($config['mode'] ?? null) === self::PUBLIC_MODE;
+	}//end isPublicMode()
 
 	/**
 	 * Whether a manifest route pattern matches a concrete path.

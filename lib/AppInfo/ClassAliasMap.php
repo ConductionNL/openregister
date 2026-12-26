@@ -129,20 +129,31 @@ final class ClassAliasMap {
 	 *
 	 * @return array<string, array{class: string, eager: bool, service: bool}>|null Null when absent or stale.
 	 */
-	public static function compiledEntries(string $jsonPath, string $compiledPath): ?array {
+	public static function compiledEntries(string $jsonPath, string $compiledPath): array|null {
 		if (is_file($compiledPath) === false) {
 			return null;
 		}
 
 		$compiled = include $compiledPath;
-		if (is_array($compiled) === false || is_array($compiled['entries'] ?? null) === false
-			|| is_file($jsonPath) === false || ($compiled['jsonSize'] ?? null) !== filesize($jsonPath)
-		) {
+		if (self::isCurrentCompilation(compiled: $compiled, jsonPath: $jsonPath) === false) {
 			return null;
 		}
 
 		return $compiled['entries'];
 	}//end compiledEntries()
+
+	/**
+	 * Whether a compiled map holds entries and was built from the JSON map as it is now (same size).
+	 *
+	 * @param mixed  $compiled What the compiled file returned.
+	 * @param string $jsonPath The JSON map it was compiled from.
+	 *
+	 * @return bool True when the compiled entries may be used.
+	 */
+	private static function isCurrentCompilation(mixed $compiled, string $jsonPath): bool {
+		return is_array($compiled) === true && is_array($compiled['entries'] ?? null) === true
+			&& is_file($jsonPath) === true && ($compiled['jsonSize'] ?? null) === filesize($jsonPath);
+	}//end isCurrentCompilation()
 
 	/**
 	 * Read a JSON map file. A missing file is an empty map; a malformed one throws.
