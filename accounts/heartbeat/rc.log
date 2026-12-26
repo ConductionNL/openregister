@@ -340,3 +340,5 @@ pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=prese
 2026-12-26T14:00:07Z rc-5 end ConductionNL/portaliq#5348 PR #5376 opened (reply file label); versioniq#1247 progress noted
 - 2026-12-26T14:00:07Z rc-5 run-end 20m reason:other: ladder steps 1-2 empty, one story built, remaining assigned stories larger than the time left stories:portaliq#5348,versioniq#1247
 2026-12-26T14:02:30Z rc-6 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
+2026-12-26T14:07:14Z rc-6 end ConductionNL/versioniq#1247 PR #1249 opens the gate-122 fixes, gate clean locally
+- 2026-12-26T14:07:14Z rc-6 run-end 41m reason:other: story built and PR opened, run time used stories:ConductionNL/versioniq#1247
