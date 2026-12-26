@@ -39,7 +39,6 @@ use OCP\AppFramework\Controller;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\DB\Exception;
-use OCP\IL10N;
 use OCP\IRequest;
 use Symfony\Component\Uid\Uuid;
 use Throwable;
@@ -69,20 +68,6 @@ class SourcesController extends Controller {
 	private readonly SourcesControllerServices $services;
 
 	/**
-	 * The source mapper
-	 *
-	 * @var SourceMapperInterface<Source>
-	 */
-	private readonly SourceMapperInterface $sourceMapper;
-
-	/**
-	 * The localization service
-	 *
-	 * @var IL10N
-	 */
-	private readonly IL10N $l10n;
-
-	/**
 	 * The session bundle, which answers the admin check.
 	 *
 	 * @var ControllerSession
@@ -110,8 +95,6 @@ class SourcesController extends Controller {
 	) {
 		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
 		$this->services = $services;
-		$this->sourceMapper = $services->mappers->sourceMapper;
-		$this->l10n = $services->platform->l10n;
 		$this->session = $services->session;
 		$this->payload = new SourcePayload(crypto: $services->platform->crypto);
 	}//end __construct()
@@ -191,7 +174,7 @@ class SourcesController extends Controller {
 			offset: $offset,
 			filters: $filters
 		);
-		$sources = $this->sourceMapper->findList(query: $query);
+		$sources = $this->services->mappers->sourceMapper->findList(query: $query);
 		return new JSONResponse(
 			data: ['results' => array_map(fn (Source $src) => $this->serializeSource(source: $src), $sources)]
 		);
@@ -214,11 +197,11 @@ class SourcesController extends Controller {
 	public function show(string $id): JSONResponse {
 		try {
 			// Try to find the source by ID.
-			$source = $this->sourceMapper->find(id: (int)$id);
+			$source = $this->services->mappers->sourceMapper->find(id: (int)$id);
 			return new JSONResponse(data: $this->serializeSource(source: $source));
 		} catch (DoesNotExistException $exception) {
 			// Return a 404 error if the source doesn't exist.
-			return $this->fail(message: $this->l10n->t('Not Found'), status: 404);
+			return $this->fail(message: $this->services->platform->l10n->t('Not Found'), status: 404);
 		}
 	}//end show()
 
@@ -245,7 +228,7 @@ class SourcesController extends Controller {
 		$data = $this->payload->forCreate(data: $this->request->getParams());
 		$service = $this->services->domain->sourceService;
 		try {
-			$source = $service?->create(data: $data) ?? $this->sourceMapper->createFromArray(object: $data);
+			$source = $service?->create(data: $data) ?? $this->services->mappers->sourceMapper->createFromArray(object: $data);
 		} catch (SourceRefused $refused) {
 			return new JSONResponse(data: $refused->toArray(), statusCode: 422);
 		}
@@ -278,7 +261,7 @@ class SourcesController extends Controller {
 		$data = $this->payload->forUpdate(data: $this->request->getParams());
 		$service = $this->services->domain->sourceService;
 		try {
-			$source = $service?->update(id: $id, data: $data) ?? $this->sourceMapper->updateFromArray(id: $id, object: $data);
+			$source = $service?->update(id: $id, data: $data) ?? $this->services->mappers->sourceMapper->updateFromArray(id: $id, object: $data);
 		} catch (SourceRefused $refused) {
 			return new JSONResponse(data: $refused->toArray(), statusCode: 422);
 		}
@@ -334,7 +317,7 @@ class SourcesController extends Controller {
 			return new JSONResponse(data: []);
 		}
 
-		$this->sourceMapper->delete($this->sourceMapper->find($id));
+		$this->services->mappers->sourceMapper->delete($this->services->mappers->sourceMapper->find($id));
 		return new JSONResponse(data: []);
 	}//end destroy()
 
@@ -379,7 +362,7 @@ class SourcesController extends Controller {
 
 		$fetcher = $this->services->domain->fetcherRegistry->get((string)$source->getType());
 		if ($fetcher === null) {
-			return $this->fail(message: $this->l10n->t('No sync transport available for this source type'), status: 422);
+			return $this->fail(message: $this->services->platform->l10n->t('No sync transport available for this source type'), status: 422);
 		}
 
 		return $this->runSync(source: $source, fetcher: $fetcher);
@@ -399,10 +382,10 @@ class SourcesController extends Controller {
 		try {
 			$runId = $flows->startManual(uuid: $flowId);
 		} catch (DoesNotExistException $exception) {
-			return $this->fail(message: $this->l10n->t('Not Found'), status: 404);
+			return $this->fail(message: $this->services->platform->l10n->t('Not Found'), status: 404);
 		} catch (Throwable $exception) {
 			return new JSONResponse(
-				data: ['error' => $this->l10n->t('Sync failed'), 'message' => $exception->getMessage()],
+				data: ['error' => $this->services->platform->l10n->t('Sync failed'), 'message' => $exception->getMessage()],
 				statusCode: 409
 			);
 		}
@@ -430,7 +413,7 @@ class SourcesController extends Controller {
 		} catch (Throwable $e) {
 			$this->recordSync(source: $source, status: 'failed');
 			return new JSONResponse(
-				data: ['error' => $this->l10n->t('Sync failed'), 'message' => $e->getMessage()],
+				data: ['error' => $this->services->platform->l10n->t('Sync failed'), 'message' => $e->getMessage()],
 				statusCode: 500
 			);
 		}//end try
@@ -447,7 +430,7 @@ class SourcesController extends Controller {
 	private function recordSync(Source $source, string $status): void {
 		$source->setLastSyncStatus($status);
 		$source->setLastSyncDate(new DateTime());
-		$this->sourceMapper->update($source);
+		$this->services->mappers->sourceMapper->update($source);
 	}//end recordSync()
 
 	/**
@@ -502,9 +485,9 @@ class SourcesController extends Controller {
 	 */
 	public function syncStatus(int $id): JSONResponse {
 		try {
-			$source = $this->sourceMapper->find(id: $id);
+			$source = $this->services->mappers->sourceMapper->find(id: $id);
 		} catch (DoesNotExistException $exception) {
-			return $this->fail(message: $this->l10n->t('Not Found'), status: 404);
+			return $this->fail(message: $this->services->platform->l10n->t('Not Found'), status: 404);
 		}
 
 		return new JSONResponse(data: $this->syncStatusOf(source: $source));
@@ -559,7 +542,7 @@ class SourcesController extends Controller {
 			$connection = $this->services->domain->connectionFactory->getConnection(source: $source);
 		} catch (DbalConnectionException $exception) {
 			// Fail closed: credential/driver/config problem — source unreachable.
-			return $this->fail(message: $this->l10n->t('Could not connect to the database source'), status: 503);
+			return $this->fail(message: $this->services->platform->l10n->t('Could not connect to the database source'), status: 503);
 		}
 
 		return $this->probe(connection: $connection);
@@ -576,7 +559,7 @@ class SourcesController extends Controller {
 		try {
 			$connection->executeQuery($connection->getDatabasePlatform()->getDummySelectSQL());
 		} catch (Throwable $exception) {
-			return $this->fail(message: $this->l10n->t('The database source returned an error'), status: 502);
+			return $this->fail(message: $this->services->platform->l10n->t('The database source returned an error'), status: 502);
 		}
 
 		return new JSONResponse(data: ['success' => true]);
@@ -620,14 +603,14 @@ class SourcesController extends Controller {
 		} catch (InvalidArgumentException $exception) {
 			return $this->fail(message: $exception->getMessage(), status: 400);
 		} catch (DbalConnectionException $exception) {
-			return $this->fail(message: $this->l10n->t('Could not connect to the database source'), status: 503);
+			return $this->fail(message: $this->services->platform->l10n->t('Could not connect to the database source'), status: 503);
 		} catch (QueryPreviewException $exception) {
 			$this->session->logger->warning(
 				'[SourcesController] query preview refused by the database: ' . $exception->errorClass,
 				['exception' => $exception->getPrevious()]
 			);
 			return new JSONResponse(
-				data: ['error' => $this->l10n->t('The database refused the query.'), 'errorClass' => $exception->errorClass],
+				data: ['error' => $this->services->platform->l10n->t('The database refused the query.'), 'errorClass' => $exception->errorClass],
 				statusCode: 502
 			);
 		}//end try
@@ -661,7 +644,7 @@ class SourcesController extends Controller {
 		try {
 			$summary = $this->services->domain->introspectionService->introspect(source: $source);
 		} catch (DbalConnectionException $exception) {
-			return $this->fail(message: $this->l10n->t('Could not connect to the database source'), status: 503);
+			return $this->fail(message: $this->services->platform->l10n->t('Could not connect to the database source'), status: 503);
 		} catch (Throwable $exception) {
 			return $this->introspectionFailed(exception: $exception);
 		}
@@ -698,7 +681,7 @@ class SourcesController extends Controller {
 		try {
 			return new JSONResponse(data: $this->services->domain->introspectionService->listTables(source: $source));
 		} catch (DbalConnectionException $exception) {
-			return $this->fail(message: $this->l10n->t('Could not connect to the database source'), status: 503);
+			return $this->fail(message: $this->services->platform->l10n->t('Could not connect to the database source'), status: 503);
 		} catch (Throwable $exception) {
 			return $this->introspectionFailed(exception: $exception);
 		}
@@ -719,7 +702,7 @@ class SourcesController extends Controller {
 			'[SourcesController] introspection failed: ' . $exception->getMessage(),
 			['file' => __FILE__, 'line' => __LINE__, 'exception' => $exception]
 		);
-		return $this->fail(message: $this->l10n->t('Introspection failed'), status: 502);
+		return $this->fail(message: $this->services->platform->l10n->t('Introspection failed'), status: 502);
 	}//end introspectionFailed()
 
 	/**
@@ -735,7 +718,7 @@ class SourcesController extends Controller {
 			return $source;
 		}
 
-		return $this->fail(message: $this->l10n->t('Source is not a database source'), status: 422);
+		return $this->fail(message: $this->services->platform->l10n->t('Source is not a database source'), status: 422);
 	}//end databaseSource()
 
 	/**
@@ -752,9 +735,9 @@ class SourcesController extends Controller {
 		}
 
 		try {
-			return $this->sourceMapper->find(id: $id);
+			return $this->services->mappers->sourceMapper->find(id: $id);
 		} catch (DoesNotExistException $exception) {
-			return $this->fail(message: $this->l10n->t('Not Found'), status: 404);
+			return $this->fail(message: $this->services->platform->l10n->t('Not Found'), status: 404);
 		}
 	}//end adminSource()
 
@@ -765,7 +748,7 @@ class SourcesController extends Controller {
 	 */
 	private function adminRefusal(): ?JSONResponse {
 		if ($this->isCurrentUserAdmin() === false) {
-			return $this->fail(message: $this->l10n->t('Admin privileges required'), status: 403);
+			return $this->fail(message: $this->services->platform->l10n->t('Admin privileges required'), status: 403);
 		}
 
 		return null;
