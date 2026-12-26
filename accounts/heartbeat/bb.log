@@ -341,3 +341,4 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 - 2026-12-26T13:15:18Z bb-5 run-end 14m reason:other: no buildable story; ready list is stale or waits on Ruben, review queue holds only a 6,300-line conflict PR (hermiq#2469, handed back unreviewed) stories:ConductionNL/portaliq#5135
 2026-12-26T13:18:26Z bb-6 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
 - 2026-12-26T13:21:22Z bb-6 run-end 8m reason:other: review queue held by others, stackiq#3087 and openregister#17036 wait on Ruben (opcache setting, security review); no buildable story taken stories:none
+2026-12-26T13:25:21Z bb-7 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
