@@ -35,10 +35,16 @@ use OCA\OpenRegister\Search\Service\Reporting\ReportSectionSource;
 use OCA\OpenRegister\Search\Service\Reporting\ReportTemplateGenerator;
 use OCA\OpenRegister\Service\Aggregation\AggregationRunnerInterface;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 #[CoversClass(ReportMultiValueGroups::class)]
 #[CoversClass(ReportTemplateGenerator::class)]
+#[UsesClass(Schema::class)]
+#[UsesClass(AggregationControllerServices::class)]
+#[UsesClass(ReportPeriod::class)]
+#[UsesClass(ReportSectionQuery::class)]
+#[UsesClass(ReportSectionSource::class)]
 final class ReportMultiValueGroupsTest extends TestCase {
 
 	private function runner(): AggregationRunnerInterface {

@@ -38,10 +38,17 @@ use OCA\OpenRegister\Service\Vocabulary\DeclarationLookup;
 use OCA\OpenRegister\Service\Vocabulary\VocabularyDeclarationResolverInterface;
 use OCA\OpenRegister\Service\Vocabulary\VocabularyLabels;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 #[CoversClass(ReportVocabularyRows::class)]
 #[CoversClass(VocabularyLabels::class)]
+#[UsesClass(AggregationControllerServices::class)]
+#[UsesClass(HtmlReportWriter::class)]
+#[UsesClass(ReportPeriod::class)]
+#[UsesClass(ReportSectionQuery::class)]
+#[UsesClass(ReportSectionSource::class)]
+#[UsesClass(CodedPropertyDeclaration::class)]
 final class ReportVocabularyRowsTest extends TestCase {
 
 	/** @var list<DeclarationLookup> */
