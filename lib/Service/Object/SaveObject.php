@@ -5322,6 +5322,12 @@ class SaveObject implements SaveObjectInterface {
 	/**
 	 * Prepares the run's object data by applying all necessary transformations.
 	 *
+	 * The name cache is filled with the parent object's name before cascading, so
+	 * that sub-objects (e.g., koppelingen) resolving relation fields (e.g.,
+	 * {{ moduleA }}) through the name template find the parent's name even though
+	 * the parent has not been persisted yet. Without this, cascaded sub-objects
+	 * fall back to showing the raw UUID as the name.
+	 *
 	 * @param CascadeRun $run    The pass: the object entity as parent, and the object data.
 	 * @param Schema     $schema The schema of the object.
 	 *
@@ -5330,63 +5336,105 @@ class SaveObject implements SaveObjectInterface {
 	 * @throws Exception If there is an error during preparation.
 	 *
 	 * @spec openspec/archive/retrofit-object-lifecycle-2026-04-28/tasks.md
-	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess) DefaultValueContext is a stateless helper over its arguments; there is nothing to inject.
 	 */
 	private function prepareCascadeData(CascadeRun $run, Schema $schema): array {
 		$objectEntity = $run->parent;
-		// Sanitize empty strings after validation but before cascading operations.
-		// This prevents empty values from causing issues in downstream processing.
-		$data = $this->sanitizedForCascade(data: $run->data, schema: $schema);
+		$data = $this->incomingCascadeData(run: $run, schema: $schema);
+		$this->preCacheParentName(run: $run, schema: $schema);
+		$data = $this->cascadeAndWriteBack(run: $run, schema: $schema, data: $data);
 
-		// An image is stored in its object form, whichever form it was sent in.
+		return $this->finishedCascadeData(objectEntity: $objectEntity, schema: $schema, data: $data);
+	}//end prepareCascadeData()
+
+	/**
+	 * The run's incoming data, sanitized and with images in object form, set on the run.
+	 *
+	 * Empty strings are sanitized after validation but before cascading, so they
+	 * cause no issues downstream. An image is stored in its object form, whichever
+	 * form it was sent in. Removed references are only cleaned up when the schema
+	 * opts in; the stored data is read before the name pre-cache overwrites the
+	 * entity's data with the incoming data.
+	 *
+	 * @param CascadeRun $run    The pass: the object entity as parent, and the object data.
+	 * @param Schema     $schema The schema of the object.
+	 *
+	 * @return array The incoming data.
+	 *
+	 * @spec openspec/archive/retrofit-object-lifecycle-2026-04-28/tasks.md
+	 */
+	private function incomingCascadeData(CascadeRun $run, Schema $schema): array {
+		$data = $this->sanitizedForCascade(data: $run->data, schema: $schema);
 		$data = (new ImageObjectForm())->apply(data: $data, properties: $schema->getProperties());
 
-		// Removed references are only cleaned up when the schema opts in. Read before
-		// the pre-cache below overwrites the entity's data with the incoming data.
 		$run->data = $data;
 		if (($schema->getConfiguration()['orphanCleanup'] ?? false) === true) {
-			$run->stored = $objectEntity->getObject();
+			$run->stored = $run->parent->getObject();
 		}
 
-		// Pre-populate the name cache with the parent object's name before cascading.
-		// This ensures that when sub-objects (e.g., koppelingen) resolve relation fields
-		// (e.g., {{ moduleA }}) via the name template, they can find the parent's name
-		// in the cache even though the parent hasn't been persisted to the database yet.
-		// Without this, cascaded sub-objects fall back to showing the raw UUID as the name.
-		$this->preCacheParentName(run: $run, schema: $schema);
+		return $data;
+	}//end incomingCascadeData()
 
-		// Apply cascading operations. Both write OTHER objects, so a dry run skips
-		// them and keeps the nested values as they were sent.
-		if ($this->previewing === false) {
-			$data = $this->cascadeObjects(run: $run, schema: $schema);
-			$writeBack = new CascadeRun();
-			$writeBack->parent = $objectEntity;
-			$writeBack->data = $data;
-			$data = $this->inverseWriteBack()->write(run: $writeBack, schema: $schema);
+	/**
+	 * The data after cascading its nested objects and writing inverse relations back.
+	 *
+	 * Both steps write OTHER objects, so a dry run skips them and keeps the nested
+	 * values as they were sent.
+	 *
+	 * @param CascadeRun $run    The pass, its data set to the incoming data.
+	 * @param Schema     $schema The schema of the object.
+	 * @param array      $data   The incoming data.
+	 *
+	 * @return array The data, with nested objects replaced by their references.
+	 *
+	 * @throws Exception If a cascaded save fails.
+	 *
+	 * @spec openspec/archive/retrofit-object-lifecycle-2026-04-28/tasks.md
+	 */
+	private function cascadeAndWriteBack(CascadeRun $run, Schema $schema, array $data): array {
+		if ($this->previewing === true) {
+			return $data;
 		}
 
+		$writeBack = new CascadeRun();
+		$writeBack->parent = $run->parent;
+		$writeBack->data = $this->cascadeObjects(run: $run, schema: $schema);
+
+		return $this->inverseWriteBack()->write(run: $writeBack, schema: $schema);
+	}//end cascadeAndWriteBack()
+
+	/**
+	 * The data with defaults and computed values filled in and flagged properties encrypted.
+	 *
+	 * Properties flagged `x-openregister-encrypted: true` (field-level-object-encryption)
+	 * are encrypted LAST, before the entity is persisted: every transform before it
+	 * (cascading, defaults, computed fields) needs the plaintext value, and nothing
+	 * after it does. Relation scanning treats an opaque ciphertext string like any
+	 * other non-reference scalar, and the mapper insert/update writes exactly what it
+	 * is given. Schema validation already ran on plaintext upstream in
+	 * ObjectService::saveObject(), before this handler is ever invoked.
+	 *
+	 * @param ObjectEntity $objectEntity The object being saved.
+	 * @param Schema       $schema       The schema of the object.
+	 * @param array        $data         The cascaded data.
+	 *
+	 * @return array The finished data.
+	 *
+	 * @spec openspec/archive/retrofit-object-lifecycle-2026-04-28/tasks.md
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) DefaultValueContext is a stateless helper over its arguments; there is nothing to inject.
+	 */
+	private function finishedCascadeData(ObjectEntity $objectEntity, Schema $schema, array $data): array {
 		$data = $this->propertyDefaults()->forSave(
 			schema: $schema,
 			context: DefaultValueContext::ofSave(objectEntity: $objectEntity, data: $data)
 		);
-
 		$data = $this->computedOnSave(data: $data, schema: $schema);
-
-		// Encrypt properties flagged `x-openregister-encrypted: true` (field-level-
-		// object-encryption). This is the LAST step before the entity is persisted —
-		// every transform above (cascading, defaults, computed fields) needs the
-		// plaintext value to operate correctly, and nothing after this point needs
-		// it: relation scanning treats an opaque ciphertext string like any other
-		// non-reference scalar, and the mapper insert/update writes exactly what it
-		// is given. Schema validation already ran on plaintext upstream in
-		// ObjectService::saveObject(), before this handler is ever invoked.
 		if ($this->values->fieldEncryption !== null) {
 			$data = $this->values->fieldEncryption->encryptProperties(data: $data, schema: $schema);
 		}
 
 		return $data;
-	}//end prepareCascadeData()
+	}//end finishedCascadeData()
 
 	/**
 	 * The object data with empty values sanitized, before any cascading.
