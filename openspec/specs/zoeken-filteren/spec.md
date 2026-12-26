@@ -1073,6 +1073,7 @@ filter does. A block on a property that is not an array, or that the caller may 
 encrypted property SHALL refuse; a query across several schemas SHALL refuse `_element`.
 
 #### Scenario: A case-type field on the case list
+- @e2e exclude query-builder output with no screen of its own; asserted by phpunit:Db\MagicMapper\ArrayElementFilterTest::testABoundOnTheAnswerComparesItAsANumberOnTheSameElement
 
 - **GIVEN** a case carries `properties: [{ "propertyDefinition": "pd-7", "name": "Oppervlakte", "value": "120" }]`
 - **WHEN** the list asks `_element[properties][propertyDefinition]=pd-7&_element[properties][value][gte]=100`
