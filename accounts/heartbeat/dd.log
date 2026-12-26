@@ -1140,3 +1140,5 @@ pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present
 - 2026-12-26T22:44:10Z dd-7 run-end 50m reason:other: run time used stories:ConductionNL/openregister#16979
 2026-12-26T22:49:06Z dd-6 start
 pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
+2026-12-26T23:22:07Z dd-5 end ConductionNL/openregister#16962 PR #17843 into feature/refactoring: 27 service units to McCabe 5 or less, 10 new test files; claim released with progress comment; review queue had only #17751 (taken by another worker) and two conflicts
+- 2026-12-26T23:22:07Z dd-5 run-end 39m reason:other: slice PR opened and claim released, review queue empty for this account stories:ConductionNL/openregister#16962
