@@ -49,6 +49,8 @@ final class ImportedRowHistory {
 	 * @param array<string, mixed> $raw The source row.
 	 *
 	 * @return mixed
+	 *
+	 * @spec openspec/changes/historic-audit-trail-import/specs/object-lifecycle/spec.md#requirement-a-historic-import-carries-each-rows-own-past-changes-into-its-audit-trail
 	 */
 	public static function of(array $raw): mixed {
 		$self = ($raw['@self'] ?? null);
