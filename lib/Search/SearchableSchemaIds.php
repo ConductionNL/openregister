@@ -24,7 +24,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Search;
 
-use OCA\OpenRegister\Db\SchemaCatalogInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\RegisterSchemaCatalogInterface;
 
 /**
  * The searchable and opted-out schema ids of an objects search.
@@ -44,15 +44,15 @@ final class SearchableSchemaIds {
 	/**
 	 * Constructor.
 	 *
-	 * @param SchemaCatalogInterface $catalog The schema catalog.
-	 * @param ObjectsProviderOutput  $output  The provider's logger and l10n.
+	 * @param RegisterSchemaCatalogInterface $catalog The schema catalog.
+	 * @param ObjectsProviderOutput          $output  The provider's logger and l10n.
 	 *
 	 * @return void
 	 *
 	 * @spec openspec/specs/unified-search-provider/spec.md
 	 */
 	public function __construct(
-		private readonly SchemaCatalogInterface $catalog,
+		private readonly RegisterSchemaCatalogInterface $catalog,
 		private readonly ObjectsProviderOutput $output,
 	) {
 	}//end __construct()
