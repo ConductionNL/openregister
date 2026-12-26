@@ -4282,7 +4282,6 @@ Service/SchemaImport/UpstreamVersion.php,23,Service,Service,Service/Service/Sche
 Service/SchemaImport/SnapshotProvenanceMigration.php,46,Service,Service,Service/Service/SchemaImport/SnapshotProvenanceMigration.php,0,,Core
 Service/Schemas/,,Service,,,,,Core
 Service/Schemas/PropertyValidatorHandlerInterface.php,,Service,,,,,Kernel
-Service/Schemas/PropertyDeleteAndLanguageRules.php,,Service,,,,,Core
 Service/Schemas/RetentionAnnotationValidator.php,,Service,,,,,Core
 Service/Search/,,Service,,,,,Core
 Service/Security/,,Service,,,,,Core
@@ -4425,7 +4424,6 @@ Db/FlowLinkMapperInterface.php,,Db,,,,,Integrations
 Db/FlowMapperInterface.php,,Db,,,,,Processes
 Db/FlowRun/FlowRunFieldTypes.php,,Db,,,,,Processes
 Db/FlowRun/FlowRunMapperSupport.php,,Db,,,,,Processes
-Db/FlowRun/FlowRunTerminalItems.php,,Db,,,,,Processes
 Db/FlowRunFilter.php,,Db,,,,,Processes
 Db/FlowRunListing.php,,Db,,,,,Processes
 Db/FlowRunQueueExpiry.php,,Db,,,,,Processes
@@ -6561,6 +6559,10 @@ Service/ContactCardReader.php,,Service,,,,,Integrations
 Service/Flow/FlowEditableFields.php,,Service,,,,,Processes
 Service/Flow/FlowHistorySweep.php,,Service,,,,,Processes
 Service/Flow/FlowGraphDocument.php,,Service,,,,,Processes
+Db/MagicMapperWiring.php,,Db,,,,,Core
+Db/RegisterMapperWiring.php,,Db,,,,,Core
+Service/Deletion/ApprovedDestructionDelete.php,,Service,,,,,Core
+Service/Operations/ReindexRun.php,,Service,,,,,Core
 Listener/PartyAnnotationRule.php,,Listener,,,,,Processes
 Listener/SchemaAnnotatedDeclarationChecks.php,,Listener,,,,,Processes
 Listener/SchemaActionStepDeclarationCheck.php,,Listener,,,,,Processes

@@ -28,6 +28,7 @@ use LogicException;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectDeletion;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
+use OCA\OpenRegister\Service\Deletion\ApprovedDestructionDelete;
 use OCA\OpenRegister\Service\Deletion\DestroyRightService;
 use OCA\OpenRegister\Service\Deletion\DestructionRecorder;
 use OCA\OpenRegister\Service\Deletion\DestructionRefusedException;
@@ -146,7 +147,7 @@ final class DestructionServicesPortTest extends TestCase {
 				return true;
 			}
 		);
-		$services = new DestructionServices(scope: $this->scope, recorder: $this->recorder, destroyRight: $this->right, clocks: $this->clocks, deleter: $deleter, retentionDestruction: $frame);
+		$services = new DestructionServices(scope: $this->scope, recorder: $this->recorder, destroyRight: $this->right, clocks: $this->clocks, approvedDelete: new ApprovedDestructionDelete(deleter: $deleter, retentionDestruction: $frame));
 
 		$this->assertTrue($services->delete(new ObjectDeletion(uuid: 'u-1', target: new ObjectFindTarget(register: '5', schema: '7'), permanent: true)));
 	}
@@ -154,7 +155,7 @@ final class DestructionServicesPortTest extends TestCase {
 	public function testDeletePassesAFailedDeleteOn(): void {
 		$deleter = $this->createMock(DeleteObject::class);
 		$deleter->method('deleteObject')->willThrowException(new \RuntimeException('locked'));
-		$services = new DestructionServices(scope: $this->scope, recorder: $this->recorder, destroyRight: $this->right, clocks: $this->clocks, deleter: $deleter);
+		$services = new DestructionServices(scope: $this->scope, recorder: $this->recorder, destroyRight: $this->right, clocks: $this->clocks, approvedDelete: new ApprovedDestructionDelete(deleter: $deleter));
 
 		$this->expectExceptionMessage('locked');
 		$services->delete(new ObjectDeletion(uuid: 'u-1'));
@@ -164,7 +165,7 @@ final class DestructionServicesPortTest extends TestCase {
 		$shared  = new RetentionDestruction();
 		$deleter = $this->createMock(DeleteObject::class);
 		$deleter->method('deleteObject')->willReturnCallback(fn (): bool => $shared->isRunning());
-		$services = new DestructionServices(scope: $this->scope, recorder: $this->recorder, destroyRight: $this->right, clocks: $this->clocks, deleter: $deleter);
+		$services = new DestructionServices(scope: $this->scope, recorder: $this->recorder, destroyRight: $this->right, clocks: $this->clocks, approvedDelete: new ApprovedDestructionDelete(deleter: $deleter));
 
 		$this->assertTrue($services->delete(new ObjectDeletion(uuid: 'u-1')));
 		$this->assertFalse($shared->isRunning());

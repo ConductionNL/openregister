@@ -24,6 +24,8 @@ use PHPUnit\Framework\TestCase;
  * @uses   \OCA\OpenRegister\Db\DbRegistrar
  * @uses   \OCA\OpenRegister\Db\MapperRegistrar
  * @uses   \OCA\OpenRegister\Db\MapperWiring
+ * @uses   \OCA\OpenRegister\Db\MagicMapperWiring
+ * @uses   \OCA\OpenRegister\Db\RegisterMapperWiring
  * @uses \OCA\OpenRegister\Db\Support\SecretAtRest
  * @uses \OCA\OpenRegister\Db\Tenancy\TenancyServices
  * @uses \OCA\OpenRegister\Db\WebhookMapper

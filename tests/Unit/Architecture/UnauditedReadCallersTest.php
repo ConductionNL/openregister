@@ -54,7 +54,7 @@ class UnauditedReadCallersTest extends TestCase {
 		'lib/Mcp/BuiltIn/SchemaDerivedToolProvider.php' => 'The update tool reads the stored object to merge into; the save that follows is audited.',
 		'lib/Service/Object/CorrectionService.php' => 'Reads the record a correction rewrites; the correction is saved and recorded on the audit trail.',
 		'lib/BackgroundJob/OriginalRetentionJob.php' => 'System job deciding whether an original may go; the deletion it makes is audited.',
-		'lib/Service/Operations/ReindexSelectionService.php' => 'System reindex; the object goes to the search index, not to a caller.',
+		'lib/Service/Operations/ReindexRun.php' => 'System reindex; the object goes to the search index, not to a caller.',
 		'lib/Service/Import/BaseImportFiles.php' => 'An import attaching a file to an object it just wrote; the file write is the event.',
 		'lib/Service/Flow/Nodes/WriteFileNode.php' => 'Resolves the object a flow writes a file on, after the write right is checked; nothing is read out.',
 		'lib/Service/Flow/Nodes/AuditTrailNode.php' => 'Resolves the object only to its uuid, to read its trail as the acting identity; the object is not handed on.',

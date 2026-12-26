@@ -18,15 +18,14 @@ use OCA\OpenRegister\Kernel\Contracts\Core\ObjectFileRecordsInterface;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use OCA\OpenRegister\Kernel\Contracts\TextExtractionServiceInterface;
 use OCA\OpenRegister\Service\Operations\ReindexSelection;
+use OCA\OpenRegister\Service\Operations\ReindexRun;
 use OCA\OpenRegister\Service\Operations\ReindexSelectionService;
-use OCP\BackgroundJob\IJobList;
-use OCP\IAppConfig;
-use OCP\IUserManager;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 #[CoversClass(ReindexSelectionService::class)]
+#[CoversClass(ReindexRun::class)]
 #[UsesClass(ReindexSelection::class)]
 #[UsesClass(SearchOptions::class)]
 #[UsesClass(ObjectSelection::class)]
@@ -59,17 +58,10 @@ final class ReindexSelectionServiceLoadTest extends TestCase {
 			)
 			->willReturn([$hit, 'not-an-entity']);
 
-		$service = new ReindexSelectionService(
-			$objects,
-			$this->createMock(TextExtractionServiceInterface::class),
-			$this->createMock(ObjectFileRecordsInterface::class),
-			$this->createMock(IAppConfig::class),
-			$this->createMock(IJobList::class),
-			$this->createMock(IUserManager::class)
-		);
+		$run = new ReindexRun($objects, $this->createMock(TextExtractionServiceInterface::class), $this->createMock(ObjectFileRecordsInterface::class));
 
-		$loaded = (new \ReflectionMethod(ReindexSelectionService::class, 'load'))->invoke(
-			$service,
+		$loaded = (new \ReflectionMethod(ReindexRun::class, 'load'))->invoke(
+			$run,
 			['u-1', 'u-2'],
 			new ReindexSelection(kind: ReindexSelection::KIND_SCHEMA, registerId: 3, schemaId: 4)
 		);
@@ -86,17 +78,10 @@ final class ReindexSelectionServiceLoadTest extends TestCase {
 		$objects = $this->createMock(ObjectOperationsInterface::class);
 		$objects->expects($this->once())->method('searchObjects')->willReturn(2);
 
-		$service = new ReindexSelectionService(
-			$objects,
-			$this->createMock(TextExtractionServiceInterface::class),
-			$this->createMock(ObjectFileRecordsInterface::class),
-			$this->createMock(IAppConfig::class),
-			$this->createMock(IJobList::class),
-			$this->createMock(IUserManager::class)
-		);
+		$run = new ReindexRun($objects, $this->createMock(TextExtractionServiceInterface::class), $this->createMock(ObjectFileRecordsInterface::class));
 
-		$loaded = (new \ReflectionMethod(ReindexSelectionService::class, 'load'))->invoke(
-			$service,
+		$loaded = (new \ReflectionMethod(ReindexRun::class, 'load'))->invoke(
+			$run,
 			['u-1'],
 			new ReindexSelection(kind: ReindexSelection::KIND_FILTER, registerId: 3, schemaId: 4, filters: ['a' => 1])
 		);
