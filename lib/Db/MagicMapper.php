@@ -14300,7 +14300,41 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	 */
 	public function insertWith(MagicObjectInsert $insert, ?RegisterSchema $table=null): ObjectEntity {
 		// Taken first: a refused insert must not leave the deferral for the next one.
-		$defer    = $this->takeDeferNextAnnouncement();
+		$defer  = $this->takeDeferNextAnnouncement();
+		$target = $this->insertTargetOf(insert: $insert, table: $table);
+
+		\OCA\OpenRegister\Service\WritePhase::mark('mm:pre');
+		$insertedEntity = $this->insertObjectEntity(
+			entity: $insert->entity,
+			register: $target->register,
+			schema: $target->schema,
+			dispatchEvents: true,
+			failIfExists: $insert->failIfExists
+		);
+		\OCA\OpenRegister\Service\WritePhase::mark('mm:DB-INSERT');
+
+		// A created-event listener may write this same object (an on-create step),
+		// which sets lastWriteAction to 'update'; the caller asks about THIS insert.
+		$writeAction = $this->lastWriteAction;
+		$this->holdThisInsert = $defer;
+		$this->announceOrHold(inserted: $insertedEntity, target: $target);
+		$this->lastWriteAction = $writeAction;
+		\OCA\OpenRegister\Service\WritePhase::mark('mm:EVENT-DISPATCH');
+
+		return $insertedEntity;
+	}//end insertWith()
+
+	/**
+	 * The register and schema an insert writes to: the given table, else the entity's own.
+	 *
+	 * @param MagicObjectInsert   $insert The insert request.
+	 * @param RegisterSchema|null $table  The table the caller named, if any.
+	 *
+	 * @return RegisterSchema The resolved register and schema.
+	 *
+	 * @throws Exception When neither the table nor the entity names a register and schema.
+	 */
+	private function insertTargetOf(MagicObjectInsert $insert, ?RegisterSchema $table): RegisterSchema {
 		$register = $table?->register;
 		$schema   = $table?->schema;
 
@@ -14312,26 +14346,8 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 			throw new Exception('Cannot insert object without register and schema context');
 		}
 
-		\OCA\OpenRegister\Service\WritePhase::mark('mm:pre');
-		$insertedEntity = $this->insertObjectEntity(
-			entity: $insert->entity,
-			register: $register,
-			schema: $schema,
-			dispatchEvents: true,
-			failIfExists: $insert->failIfExists
-		);
-		\OCA\OpenRegister\Service\WritePhase::mark('mm:DB-INSERT');
-
-		// A created-event listener may write this same object (an on-create step),
-		// which sets lastWriteAction to 'update'; the caller asks about THIS insert.
-		$writeAction = $this->lastWriteAction;
-		$this->holdThisInsert = $defer;
-		$this->announceOrHold(inserted: $insertedEntity, target: new RegisterSchema(register: $register, schema: $schema));
-		$this->lastWriteAction = $writeAction;
-		\OCA\OpenRegister\Service\WritePhase::mark('mm:EVENT-DISPATCH');
-
-		return $insertedEntity;
-	}//end insertWith()
+		return new RegisterSchema(register: $register, schema: $schema);
+	}//end insertTargetOf()
 
 	/**
 	 * Hold back the created/updated event of the next insert until announceDeferredInsert() is called.
