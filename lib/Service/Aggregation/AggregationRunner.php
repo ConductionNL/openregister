@@ -760,16 +760,7 @@ class AggregationRunner implements AggregationRunnerInterface, AdhocAggregationI
 	private function namedFigures(NamedAggregationRun $run, array $rows): array {
 		$metrics = $run->getMetrics();
 		if (count($run->groupFields) > 0) {
-			$groups = $this->computeGrouped(
-				rows: $rows,
-				aggregation: new RowAggregation(
-					metric: $run->getMetric(),
-					field: $run->getField(),
-					groupFields: $run->groupFields,
-					metrics: $metrics
-				)
-			);
-			return ['groups' => $groups];
+			return ['groups' => $this->namedGroupedFigures(run: $run, rows: $rows)];
 		}
 
 		if ($metrics !== null && count($metrics) > 1) {
@@ -778,6 +769,26 @@ class AggregationRunner implements AggregationRunnerInterface, AdhocAggregationI
 
 		return ['value' => $this->computeMetric(rows: $rows, aggregation: new RowAggregation(metric: $run->getMetric(), field: $run->getField()))];
 	}//end namedFigures()
+
+	/**
+	 * The groups of a grouped named run: its metric (or metrics) per group.
+	 *
+	 * @param NamedAggregationRun              $run  The run, with group fields.
+	 * @param array<int, array<string, mixed>> $rows The rows.
+	 *
+	 * @return array<int, array<string, mixed>>
+	 */
+	private function namedGroupedFigures(NamedAggregationRun $run, array $rows): array {
+		return $this->computeGrouped(
+			rows: $rows,
+			aggregation: new RowAggregation(
+				metric: $run->getMetric(),
+				field: $run->getField(),
+				groupFields: $run->groupFields,
+				metrics: $run->getMetrics()
+			)
+		);
+	}//end namedGroupedFigures()
 
 	/**
 	 * Attach the join, or mark it spent when the grouping consumed it.
@@ -1551,10 +1562,7 @@ class AggregationRunner implements AggregationRunnerInterface, AdhocAggregationI
 	 */
 	private function bucketRowsByDate(array $rows, array $dateBucket): array {
 		$bucketField = (string)$dateBucket['field'];
-		$window = [
-			'start' => strtotime((string)$dateBucket['start']),
-			'end' => strtotime((string)$dateBucket['end']),
-		];
+		$window = $this->dateBucketWindow(dateBucket: $dateBucket);
 		$gap = (string)$dateBucket['gap'];
 		$buckets = [];
 
@@ -1571,6 +1579,21 @@ class AggregationRunner implements AggregationRunnerInterface, AdhocAggregationI
 
 		return $buckets;
 	}//end bucketRowsByDate()
+
+	/**
+	 * The start and end of a time-bucket spec as Unix timestamps (false when
+	 * a bound does not parse, as strtotime() returns it).
+	 *
+	 * @param array<string, mixed> $dateBucket The time-bucket spec: start, end.
+	 *
+	 * @return array{start: int|false, end: int|false}
+	 */
+	private function dateBucketWindow(array $dateBucket): array {
+		return [
+			'start' => strtotime((string)$dateBucket['start']),
+			'end' => strtotime((string)$dateBucket['end']),
+		];
+	}//end dateBucketWindow()
 
 	/**
 	 * A row's bucket timestamp: null when the field is absent, false when unparseable.
@@ -4239,24 +4262,36 @@ class AggregationRunner implements AggregationRunnerInterface, AdhocAggregationI
 	 * @return array<string, mixed>|null The native result, or null when the native path declines.
 	 */
 	private function nativeSingleMetric(NativeAggregationRequest $request, array $entry): ?array {
-		$spec = $request->spec;
 		return $this->tryNativeWithSpec(
 			request: new NativeAggregationRequest(
 				register: $request->register,
 				schema: $request->schema,
-				spec: $this->entrySpec(
-					metric: $entry['metric'],
-					field: ($entry['field'] ?? null),
-					rest: [
-						'filter'     => $spec['filter'],
-						'groupBy'    => $spec['groupBy'],
-						'dateBucket' => null,
-						'rowRbac'    => $spec['rowRbac'],
-					]
-				)
+				spec: $this->singleMetricSpec(spec: $request->spec, entry: $entry)
 			)
 		);
 	}//end nativeSingleMetric()
+
+	/**
+	 * The spec of one metrics entry: the entry's metric and field with the
+	 * multi-metric spec's filter, grouping and row RBAC, and no date bucket.
+	 *
+	 * @param array<string, mixed> $spec  The multi-metric spec.
+	 * @param array<string, mixed> $entry One metrics entry (metric, field).
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function singleMetricSpec(array $spec, array $entry): array {
+		return $this->entrySpec(
+			metric: $entry['metric'],
+			field: ($entry['field'] ?? null),
+			rest: [
+				'filter'     => $spec['filter'],
+				'groupBy'    => $spec['groupBy'],
+				'dateBucket' => null,
+				'rowRbac'    => $spec['rowRbac'],
+			]
+		);
+	}//end singleMetricSpec()
 
 	/**
 	 * The native spec for one metric/field pair of a multi-entry spec.
@@ -5749,13 +5784,22 @@ class AggregationRunner implements AggregationRunnerInterface, AdhocAggregationI
 			where: $cross->getRawWhere(),
 			parentRow: $cross->parentRow
 		);
-		$cross->where = $this->caller->placeholders->resolveArray($resolvedWhere);
+		$cross->where    = $this->caller->placeholders->resolveArray($resolvedWhere);
+		$cross->cacheKey = $this->crossCacheKey(cross: $cross);
+	}//end resolveCrossWhere()
 
-		// Build the cache key, including the parent row values that were
-		// substituted so two parent objects with different field values
-		// cache independently.
+	/**
+	 * The cache key of a cross-schema run. It carries the resolved where, so
+	 * the parent row values that were substituted make two parent objects
+	 * with different field values cache independently.
+	 *
+	 * @param CrossSchemaAggregationRun $cross The cross-schema run, its where resolved.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function crossCacheKey(CrossSchemaAggregationRun $cross): array {
 		$activeOrg = $this->caller->organisationService->getActiveOrganisation();
-		$cross->cacheKey = [
+		return [
 			'cross' => true,
 			'from' => $cross->getFromRef(),
 			'metric' => $cross->getMetric(),
@@ -5766,7 +5810,7 @@ class AggregationRunner implements AggregationRunnerInterface, AdhocAggregationI
 			'userId' => $cross->userId,
 			'org' => $activeOrg?->getUuid(),
 		];
-	}//end resolveCrossWhere()
+	}//end crossCacheKey()
 
 	/**
 	 * The cached result for this run, flagged as cached, or null on a miss.
@@ -6298,6 +6342,29 @@ class AggregationRunner implements AggregationRunnerInterface, AdhocAggregationI
 	 * @spec openspec/specs/row-field-level-security/spec.md
 	 */
 	private function assertNoExplicitValues(Schema $schema, array $fields): void {
+		$withheld = $this->explicitFields(schema: $schema, fields: $fields);
+		if ($withheld === []) {
+			return;
+		}
+
+		throw new NotAuthorizedException(
+			message: sprintf(
+				'This aggregation reads %s, which is shown only on request, so it cannot be computed for you.',
+				implode(', ', $withheld)
+			)
+		);
+	}//end assertNoExplicitValues()
+
+	/**
+	 * The distinct, trimmed names among `$fields` that the schema reveals
+	 * only on explicit request, in first-seen order.
+	 *
+	 * @param Schema             $schema The schema.
+	 * @param array<int, string> $fields Every property the aggregate touches.
+	 *
+	 * @return array<int, string>
+	 */
+	private function explicitFields(Schema $schema, array $fields): array {
 		$withheld = [];
 		foreach ($fields as $field) {
 			$name = trim((string)$field);
@@ -6306,17 +6373,8 @@ class AggregationRunner implements AggregationRunnerInterface, AdhocAggregationI
 			}
 		}
 
-		if ($withheld === []) {
-			return;
-		}
-
-		throw new NotAuthorizedException(
-			message: sprintf(
-				'This aggregation reads %s, which is shown only on request, so it cannot be computed for you.',
-				implode(', ', array_keys($withheld))
-			)
-		);
-	}//end assertNoExplicitValues()
+		return array_keys($withheld);
+	}//end explicitFields()
 
 	/**
 	 * Refuse an aggregation filter on an explicit-reveal property.
