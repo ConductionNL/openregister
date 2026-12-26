@@ -1,0 +1,19 @@
+{
+  "change": "report-vocabulary-rows",
+  "project": "openregister",
+  "repo": "ConductionNL/openregister",
+  "base_branch": "main",
+  "tracking_issue": 17170,
+  "feature_branch": "feature/17170/report-vocabulary-rows",
+  "created": "2026-12-26",
+  "tasks": [
+    {"id": 1, "title": "1. The OpenSpec change.", "status": "done"},
+    {"id": 2, "title": "2. ReportVocabularyRows lists every value of a section's vocabulary with its label.", "status": "done"},
+    {"id": 3, "title": "3. The generator applies it; the writers show the label.", "status": "done"},
+    {"id": 4, "title": "4. Unit tests for the vocabulary scenarios.", "status": "done"},
+    {"id": 5, "title": "5. Documentation with an example.", "status": "done"},
+    {"id": 6, "title": "6. Unnest array properties in grouping.", "status": "pending"},
+    {"id": 7, "title": "7. A section over an array property states that totals may exceed the number of objects.", "status": "pending"},
+    {"id": 8, "title": "8. Unit tests for the array scenario.", "status": "pending"}
+  ]
+}
