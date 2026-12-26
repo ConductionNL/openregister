@@ -1070,26 +1070,4 @@ class SaveObjectUuidAndRelationsTest extends TestCase {
 		$this->assertSame([], $relations);
 	}
 
-	/**
-	 * A schema with an `id` property of its own keeps the top-level `id` as data;
-	 * without one, `id` is the object's identifier and leaves the data.
-	 *
-	 * @return void
-	 */
-	public function testSplitSelfDataKeepsASchemasOwnIdProperty(): void {
-		$split = new \ReflectionMethod(SaveObject::class, 'splitSelfData');
-
-		[$uuid, , $data] = $split->invoke(null, ['id' => 7, 'name' => 'x'], null, true);
-		$this->assertNull($uuid, 'a schema\'s own id is not the object identifier');
-		$this->assertSame(['id' => 7, 'name' => 'x'], $data);
-
-		[$uuid, , $data] = $split->invoke(null, ['id' => 7, 'name' => 'x', '@self' => ['id' => 'abc']], null, true);
-		$this->assertSame('abc', $uuid);
-		$this->assertSame(7, $data['id']);
-
-		[$uuid, , $data] = $split->invoke(null, ['id' => 'abc', 'name' => 'x'], null, false);
-		$this->assertSame('abc', $uuid);
-		$this->assertSame(['name' => 'x'], $data);
-	}//end testSplitSelfDataKeepsASchemasOwnIdProperty()
-
 }

@@ -2145,8 +2145,7 @@ class SaveObject implements SaveObjectInterface {
 		}
 
 		// Extract UUID and @self metadata from data, then put the uploaded files in.
-		$ownId = ($schema instanceof Schema && array_key_exists('id', ($schema->getProperties() ?? [])) === true);
-		[$uuid, $selfData, $data] = self::splitSelfData(data: $data, uuid: $options->uuid, ownId: $ownId);
+		[$uuid, $selfData, $data] = OwnIdProperty::split($data, $schema, fn (array $d): array => self::splitSelfData(data: $d, uuid: $options->uuid));
 		$data = $this->injectUploadedFiles(data: $data, uploadedFiles: $options->uploadedFiles);
 
 		$call = new ObjectSaveCall();
@@ -3218,26 +3217,19 @@ class SaveObject implements SaveObjectInterface {
 	 * Takes `@self` and the identifier out of the data.
 	 *
 	 * @param array       $data The object data.
-	 * @param string|null $uuid  The UUID the caller gave, if any.
-	 * @param bool        $ownId Whether the schema defines an `id` property of its own: the top-level
-	 *                           `id` is then data, not the object's identifier, and stays in the data.
+	 * @param string|null $uuid The UUID the caller gave, if any.
 	 *
-	 * @return array{0: string|null, 1: array, 2: array} [uuid, selfData, data without `@self` and, unless the schema owns it, `id`]
+	 * @return array{0: string|null, 1: array, 2: array} [uuid, selfData, data without `@self` and `id`]
 	 *
 	 * @spec openspec/archive/retrofit-object-lifecycle-2026-04-28/tasks.md
 	 */
-	private static function splitSelfData(array $data, string|null $uuid, bool $ownId = false): array {
+	private static function splitSelfData(array $data, string|null $uuid): array {
 		// Extract @self metadata.
 		$selfData = self::selfBlockOf(data: $data);
 
 		// Use @self.id as UUID if no UUID is provided.
 		if ($uuid === null) {
-			$identifierSource = $data;
-			if ($ownId === true) {
-				unset($identifierSource['id']);
-			}
-
-			$uuid = self::embeddedIdentifier(selfData: $selfData, data: $identifierSource);
+			$uuid = self::embeddedIdentifier(selfData: $selfData, data: $data);
 		}
 
 		// Normalize empty string to null.
@@ -3247,9 +3239,7 @@ class SaveObject implements SaveObjectInterface {
 
 		// Remove the @self property from the data.
 		unset($data['@self']);
-		if ($ownId === false) {
-			unset($data['id']);
-		}
+		unset($data['id']);
 
 		return [$uuid, $selfData, $data];
 	}//end splitSelfData()
@@ -5608,15 +5598,10 @@ class SaveObject implements SaveObjectInterface {
 			$run->selfData = $data['@self'];
 		}
 
-		// A schema with an `id` property of its own keeps the top-level `id` as data.
 		unset($data['@self']);
 		$run->register = $this->updateRegister(register: $update->register);
 		$run->schema   = $this->updateSchema(schema: $update->schema);
-		if ($run->schema instanceof Schema === false || array_key_exists('id', ($run->schema->getProperties() ?? [])) === false) {
-			unset($data['id']);
-		}
-
-		$run->data = $data;
+		$run->data     = OwnIdProperty::withoutIdentifier(data: $data, schema: $run->schema);
 
 		return $run;
 	}//end updateRunFor()

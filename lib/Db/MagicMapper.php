@@ -4194,7 +4194,7 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 		$now    = new DateTime();
 		$schema = $table->schema;
 
-		$data = $this->withoutInjectedIdentifier(data: $objectData, schema: $schema);
+		$data = \OCA\OpenRegister\Service\Object\OwnIdProperty::withoutInjectedUuid(data: $objectData, schema: $schema);
 		unset($data['@self']);
 
 		// An encrypted property is written only as an envelope, whichever path
@@ -4221,43 +4221,6 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 
 		return $preparedData;
 	}//end prepareObjectDataForTable()
-
-	/**
-	 * The data without the object's UUID that `ObjectEntity::getObject()` puts under `id`.
-	 *
-	 * A schema with an `id` property of its own would otherwise write that UUID into
-	 * its `id` column, which fails on an integer column. A value the caller posted
-	 * stays: only a value equal to the object's identifier, or a UUID where the
-	 * property is not text, is dropped.
-	 *
-	 * @param array  $data   The object data.
-	 * @param Schema $schema The schema.
-	 *
-	 * @return array The data.
-	 */
-	private function withoutInjectedIdentifier(array $data, Schema $schema): array {
-		$property = ($schema->getProperties()['id'] ?? null);
-		if ($property === null || array_key_exists('id', $data) === false) {
-			return $data;
-		}
-
-		$value = $data['id'];
-		if (is_string($value) === false) {
-			return $data;
-		}
-
-		$identifier = ($data['@self']['id'] ?? ($data['@self']['uuid'] ?? null));
-		$type       = 'string';
-		if (is_array($property) === true) {
-			$type = ($property['type'] ?? 'string');
-		}
-
-		if ($value === $identifier || ($type !== 'string' && Uuid::isValid($value) === true)) {
-			unset($data['id']);
-		}
-
-		return $data;
-	}//end withoutInjectedIdentifier()
 
 	/**
 	 * Convert database row to ObjectEntity.
