@@ -79,12 +79,14 @@ class ReportTemplateGenerator {
 	 *
 	 * @param ReportSectionQuery  $sectionQuery  Counts each section with the caller's rights.
 	 * @param ReportRenderService $renderService Writes the report in the chosen format.
-	 * @param ReportTemplateServices $services Audience check, package renderer, vocabulary rows and multi-value note, each optional.
+	 * @param ReportTemplateServices $services  The audience check and the export package renderer, each optional.
+	 * @param ReportSectionEnrichers $enrichers The vocabulary rows and the multi-value note, each optional.
 	 */
 	public function __construct(
 		private readonly ReportSectionQuery $sectionQuery,
 		private readonly ReportRenderService $renderService,
 		private readonly ReportTemplateServices $services = new ReportTemplateServices(),
+		private readonly ReportSectionEnrichers $enrichers = new ReportSectionEnrichers(),
 	) {
 	}//end __construct()
 
@@ -120,7 +122,7 @@ class ReportTemplateGenerator {
 		foreach (ReportSectionWithin::computingOrder(sections: $sections) as $position) {
 			$section = $sections[$position];
 			$current = $this->resolvedSection(template: $template, section: $section, period: $period, sets: $sets);
-			$current['data'] = $this->withinLimited(data: $current['data'], within: self::withinKeys(section: $section, keys: $keys));
+			$current['data'] = ReportSectionWithin::limitedBy(data: $current['data'], keys: ReportSectionWithin::keysFor(section: $section, keys: $keys));
 
 			if (is_string($section['key'] ?? null) === true) {
 				$keys[$section['key']] = ReportSectionWithin::keysOf(data: $current['data']);
@@ -157,41 +159,6 @@ class ReportTemplateGenerator {
 
 		return $this->services->package;
 	}//end packageRender()
-
-	/**
-	 * The group keys of the section a section is limited to, or null when it names no `within`.
-	 *
-	 * @param array<string, mixed>              $section The section.
-	 * @param array<string, array<int, string>> $keys    The group keys of the sections computed so far, by key.
-	 *
-	 * @return array<int, string>|null
-	 */
-	private static function withinKeys(array $section, array $keys): ?array {
-		$within = ($section['within'] ?? null);
-		if (is_string($within) === false) {
-			return null;
-		}
-
-		return ($keys[$within] ?? []);
-	}//end withinKeys()
-
-	/**
-	 * A section's data limited to the given group keys, or as it is when there are none to limit to.
-	 *
-	 * @param array<string, mixed>    $data   The section's data.
-	 * @param array<int, string>|null $within The keys, or null.
-	 *
-	 * @return array<string, mixed>
-	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess) ReportSectionWithin is a stateless helper over the template's sections.
-	 */
-	private function withinLimited(array $data, ?array $within): array {
-		if ($within === null) {
-			return $data;
-		}
-
-		return ReportSectionWithin::limited(data: $data, keys: $within);
-	}//end withinLimited()
 
 	/**
 	 * Refuse a template whose audience the signed-in user is outside of; one that names an audience is refused when nobody can decide.
@@ -340,12 +307,12 @@ class ReportTemplateGenerator {
 	private function resolvedSection(array $template, array $section, ReportPeriod $period, array $sets=[]): array {
 		$source = new ReportSectionSource(template: $template, section: $section);
 		$data = $this->sectionQuery->data(source: $source, section: $section, period: $period, sets: $sets);
-		if ($this->services->vocabulary !== null) {
-			$data = $this->services->vocabulary->apply(source: $source, section: $section, data: $data);
+		if ($this->enrichers->vocabulary !== null) {
+			$data = $this->enrichers->vocabulary->apply(source: $source, section: $section, data: $data);
 		}
 
 		$subtitle = $period->label();
-		if ($this->services->multiValue !== null && $this->services->multiValue->applies(source: $source, section: $section) === true) {
+		if ($this->enrichers->multiValue !== null && $this->enrichers->multiValue->applies(source: $source, section: $section) === true) {
 			$data['note'] = ReportMultiValueGroups::NOTE;
 			$subtitle    .= ' · ' . ReportMultiValueGroups::NOTE;
 		}

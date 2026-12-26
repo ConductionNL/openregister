@@ -76,6 +76,43 @@ final class ReportSectionWithin {
 	}//end limited()
 
 	/**
+	 * The group keys of the section a section is limited to, or null when it names no `within`.
+	 *
+	 * @param array<string, mixed>              $section The section.
+	 * @param array<string, array<int, string>> $keys    The group keys of the sections computed so far, by key.
+	 *
+	 * @return array<int, string>|null
+	 *
+	 * @spec openspec/changes/report-section-within/specs/rapportage-bi-export/spec.md#requirement-a-report-section-may-be-limited-to-the-members-of-another-section
+	 */
+	public static function keysFor(array $section, array $keys): ?array {
+		$within = ($section['within'] ?? null);
+		if (is_string($within) === false) {
+			return null;
+		}
+
+		return ($keys[$within] ?? []);
+	}//end keysFor()
+
+	/**
+	 * A section's data limited to the given group keys, or as it is when there are none to limit to.
+	 *
+	 * @param array<string, mixed>    $data The section's data.
+	 * @param array<int, string>|null $keys The keys, or null.
+	 *
+	 * @return array<string, mixed>
+	 *
+	 * @spec openspec/changes/report-section-within/specs/rapportage-bi-export/spec.md#requirement-a-report-section-may-be-limited-to-the-members-of-another-section
+	 */
+	public static function limitedBy(array $data, ?array $keys): array {
+		if ($keys === null) {
+			return $data;
+		}
+
+		return self::limited(data: $data, keys: $keys);
+	}//end limitedBy()
+
+	/**
 	 * The group keys of a section's data.
 	 *
 	 * @param array<string, mixed> $data The section's data.
