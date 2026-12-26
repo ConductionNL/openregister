@@ -21,6 +21,7 @@ namespace OCA\OpenRegister\Service\Archival;
 
 use Exception;
 use OCA\OpenRegister\Db\Register;
+use OCA\OpenRegister\Db\RegisterMapperInterface;
 use OCA\OpenRegister\Db\RegisterSchema;
 use OCA\OpenRegister\Db\SchemaMapperInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\ObjectTablesInterface;
@@ -36,16 +37,106 @@ class RetentionMagicSources {
 	private const MAGIC_RETENTION_COLUMN = '_retention';
 
 	/**
+	 * @param RegisterMapperInterface $registers Lists the registers.
 	 * @param SchemaMapperInterface $schemas Finds a schema by id.
 	 * @param ObjectTablesInterface $tables  Resolves the table of a register and schema.
 	 * @param LoggerInterface       $logger  Logs a skipped pair.
 	 */
 	public function __construct(
+		private readonly RegisterMapperInterface $registers,
 		private readonly SchemaMapperInterface $schemas,
 		private readonly ObjectTablesInterface $tables,
 		private readonly LoggerInterface $logger,
 	) {
 	}//end __construct()
+
+	/**
+	 * Resolve one source per (register, schema) pair that has a magic table.
+	 *
+	 * A pair whose table has not been materialised is SKIPPED, not thrown on: a
+	 * schema with no rows yet is an ordinary state, and one unmaterialised pair
+	 * must not take down the sweep for every other pair in the install.
+	 *
+	 * @return array<int, array<string, mixed>> Source descriptors, possibly empty.
+	 */
+	public function all(): array {
+		$sources   = [];
+		$registers = $this->registers();
+		// One read for every schema magicTableSource() finds below. A failing bulk
+		// read leaves each schema to its own find(), as before the preload: one
+		// unreadable schema skips its pair, it does not fail the whole scan.
+		try {
+			$this->schemas->preloadFiltered(ids: self::schemaIdsOf(registers: $registers));
+		} catch (Exception $e) {
+			$this->logger->debug(
+				'[RetentionRowScanner] Schema bulk read failed, reading each schema on its own: ' . $e->getMessage(),
+				['app' => 'openregister']
+			);
+		}
+
+		foreach ($registers as $register) {
+			if (($register instanceof Register) === false) {
+				continue;
+			}
+
+			// The first pair naming a table is the one scanned.
+			foreach ($this->magicSources->ofRegister(register: $register) as $source) {
+				$sources[$source['table']] ??= $source;
+			}
+		}
+
+		return array_values($sources);
+	}//end all()
+
+	/**
+	 * The schema ids the registers name, each once.
+	 *
+	 * @param array<int, mixed> $registers The registers.
+	 *
+	 * @return array<int, int> The ids.
+	 *
+	 * @spec openspec/specs/upgrade-performance/spec.md#requirement-reading-many-schemas-by-id-loads-them-in-one-query
+	 */
+	private static function schemaIdsOf(array $registers): array {
+		$ids = [];
+		foreach ($registers as $register) {
+			if (($register instanceof Register) === false) {
+				continue;
+			}
+
+			try {
+				$schemaIds = $register->getSchemas();
+			} catch (\Throwable) {
+				// The walk below meets this register and handles it as before; the preload only skips it.
+				continue;
+			}
+
+			foreach ($schemaIds as $schemaId) {
+				if (is_numeric($schemaId) === true) {
+					$ids[(int)$schemaId] = (int)$schemaId;
+				}
+			}
+		}
+
+		return array_values($ids);
+	}//end schemaIdsOf()
+
+	/**
+	 * Every register, unscoped; none when they cannot be enumerated.
+	 *
+	 * @return array<int, mixed> The registers.
+	 */
+	private function registers(): array {
+		try {
+			return $this->registers->findAll(_multitenancy: false);
+		} catch (Exception $e) {
+			$this->logger->warning(
+				'[RetentionRowScanner] Could not enumerate registers for the retention scan: ' . $e->getMessage(),
+				['app' => 'openregister', 'exception' => $e]
+			);
+			return [];
+		}
+	}//end registers()
 
 	/**
 	 * The magic-table sources of one register's schemas, in the register's order.
