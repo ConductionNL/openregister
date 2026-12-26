@@ -44,7 +44,7 @@ final class ReportSectionWithin {
 	 *
 	 * @spec openspec/changes/report-section-within/specs/rapportage-bi-export/spec.md#requirement-a-report-section-may-be-limited-to-the-members-of-another-section
 	 */
-	public static function computingOrder(array $sections): array {
+	public function computingOrder(array $sections): array {
 		$byKey = self::positionsByKey(sections: $sections);
 		$order = [];
 		$state = [];
@@ -65,7 +65,7 @@ final class ReportSectionWithin {
 	 *
 	 * @spec openspec/changes/report-section-within/specs/rapportage-bi-export/spec.md#requirement-a-report-section-may-be-limited-to-the-members-of-another-section
 	 */
-	public static function limited(array $data, array $keys): array {
+	public function limited(array $data, array $keys): array {
 		$wanted = array_fill_keys($keys, true);
 		$groups = array_filter(
 			(array)($data['groups'] ?? []),
@@ -81,8 +81,10 @@ final class ReportSectionWithin {
 	 * @param array<string, mixed> $data The section's data.
 	 *
 	 * @return list<string> The keys.
+	 *
+	 * @spec openspec/changes/report-section-within/specs/rapportage-bi-export/spec.md#requirement-a-report-section-may-be-limited-to-the-members-of-another-section
 	 */
-	public static function keysOf(array $data): array {
+	public function keysOf(array $data): array {
 		$keys = [];
 		foreach ((array)($data['groups'] ?? []) as $group) {
 			if (is_array($group) === true && array_key_exists('key', $group) === true) {
