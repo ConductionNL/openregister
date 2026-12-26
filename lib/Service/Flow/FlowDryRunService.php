@@ -34,6 +34,7 @@ use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Kernel\Contracts\ObjectRef;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCP\AppFramework\Db\DoesNotExistException;
+use OCP\IUserSession;
 
 /**
  * Walks a flow against an object and reports what each step would do.
@@ -46,10 +47,12 @@ class FlowDryRunService implements FlowDryRunServiceInterface {
 	 *
 	 * @param FlowDryRunLookups   $lookups Finds the flow, builds its document and reads the object.
 	 * @param FlowRunWalkServices $walk    The engine runs walk and the registry resolving each step's node.
+	 * @param IUserSession|null   $session The signed-in caller, whom the dry run acts as.
 	 */
 	public function __construct(
 		private readonly FlowDryRunLookups $lookups,
 		private readonly FlowRunWalkServices $walk,
+		private readonly ?IUserSession $session = null,
 	) {
 	}//end __construct()
 
@@ -173,6 +176,13 @@ class FlowDryRunService implements FlowDryRunServiceInterface {
 		$dispatcher = new PreviewStepDispatcher(registry: $this->walk->registry);
 		$start = new FlowRunStart(flow: $document, store: new FlowRunMarkingStore(run: new FlowRun()), subject: $object, dispatcher: $dispatcher);
 		$context = [FlowRunMode::CONTEXT_KEY => FlowRunMode::DRY_RUN, FlowRunMode::LEGACY_KEY => true, 'pins' => $pins];
+		// A dry run acts as its caller, as a live run started by them would:
+		// steps that refuse an unattributed run are then previewed, not refused.
+		$caller = $this->session?->getUser()?->getUID();
+		if ($caller !== null && $caller !== '') {
+			$context['triggeredBy'] = $caller;
+		}
+
 		$result = $this->walk->engine->run(start: $start->withContext(context: $context));
 
 		$log = (array)($result['log'] ?? []);
