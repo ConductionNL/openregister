@@ -401,3 +401,8 @@
 - 2026-12-26T13:05:23Z cx-1 run-end 40m reason:other: time used, work continues next run stories:ConductionNL/portaliq#5267,ConductionNL/portaliq#5303
 2026-12-26T13:08:48Z cx-2 note ConductionNL/pipelinq#5710 CI: gate-122 clone fixed in 766a4026 (ParsesCalendarDay); PHPUnit risky KeywordIntelligenceControllerGoldenTest (OpenRegisterAutoloader) not reproducible locally, explained on the PR with the next step.
 2026-12-26T13:10:25Z cx-7 start pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
+2026-12-26T13:12:49Z cx-3 end ConductionNL/buildiq#2621 #2648 adds the @uses lines the floor splits left out; promotion #2539 PHPUnit green locally (5410 tests), waits on review
+2026-12-26T13:12:49Z cx-3 end ConductionNL/portaliq#5352 draft #5356: two server-scenario tests, refusal messages fixed in 4 languages, e2e spec for scenarios 3-6 not yet seen passing (site blank on sandbox stack)
+2026-12-26T13:12:49Z cx-3 end ConductionNL/portaliq#5099 split into #5352 (ready) #5353 #5354 #5355 (draft); #5140 closed (done in #5291); #5094 task 2.2 moved to #5350
+2026-12-26T13:12:49Z cx-3 end reviews: openregister#17506 APPROVE, portaliq#5282 FIXED (merge conflict resolved), openregister#17499 CHANGES (superseded by 8f7cc962)
+- 2026-12-26T13:12:49Z cx-3 run-end 32m reason:other: wrapped up near budget with review queue empty and the claimed story handed over in a draft PR stories:ConductionNL/buildiq#2621,ConductionNL/portaliq#5352,ConductionNL/portaliq#5099,ConductionNL/portaliq#5140,ConductionNL/portaliq#5094
