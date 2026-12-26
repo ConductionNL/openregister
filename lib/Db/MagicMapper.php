@@ -199,6 +199,7 @@ use OCP\IUserSession;
 use OCA\OpenRegister\Service\Object\SaveObject\ObjectSlugTargetInterface;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
+use OCA\OpenRegister\Service\Object\OwnIdProperty;
 use Symfony\Component\Uid\Uuid;
 use OCA\OpenRegister\Db\MagicMapper\MagicMapperIdentity;
 use OCA\OpenRegister\Db\MagicMapper\MagicMapperLookups;
@@ -4911,7 +4912,7 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	}//end prepareObjectDataForTable()
 
 	/**
-	 * The property data of an object as it is stored: share principals recomputed, flagged properties enveloped.
+	 * The property data of an object as it is stored: an injected uuid dropped, share principals recomputed, flagged properties enveloped.
 	 *
 	 * An encrypted property is written only as an envelope, whichever path got here
 	 * (see MagicFlaggedEncryption). A share list's derived principal lists are
@@ -4921,11 +4922,14 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	 * @param \OCA\OpenRegister\Db\Schema $schema     The schema of the table.
 	 *
 	 * @return array The data to turn into property columns.
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) OwnIdProperty is a stateless helper over its arguments; there is nothing to inject.
 	 */
 	private function storedPropertyData(array $objectData, \OCA\OpenRegister\Db\Schema $schema): array {
-		unset($objectData['@self']);
+		$data = OwnIdProperty::withoutInjectedUuid(data: $objectData, schema: $schema);
+		unset($data['@self']);
 
-		$data = (new MagicSharePrincipals(container: $this->container))->forObject(data: $objectData, schema: $schema);
+		$data = (new MagicSharePrincipals(container: $this->container))->forObject(data: $data, schema: $schema);
 
 		return (new MagicFlaggedEncryption(container: $this->container))->forObject(data: $data, schema: $schema);
 	}//end storedPropertyData()
@@ -9363,23 +9367,33 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	 * @return int The count; 0 when the table must be skipped.
 	 */
 	private function countDeletedInTable(DeletedScanTable $scan, DeletedFilter $filter): int {
-		$deletedCol = 't.' . self::METADATA_PREFIX . 'deleted';
 		$qb = $this->db->getQueryBuilder();
 		// Build the COUNT expression only when counting: a marker read selects the column itself.
-		$selection = $deletedCol;
+		$selection = 't.' . self::METADATA_PREFIX . 'deleted';
 		if ($filter->readsMarkers() === false) {
 			$selection = $qb->func()->count('*', 'cnt');
 		}
 
 		$qb->select($selection);
 
-		$qb->from($scan->bareName(), 't')->where($qb->expr()->isNotNull($deletedCol));
+		$qb->from($scan->bareName(), 't')->where($qb->expr()->isNotNull('t.' . self::METADATA_PREFIX . 'deleted'));
 
 		if ($this->scopeDeletedScanToCaller(qb: $qb, scan: $scan) === false) {
 			return 0;
 		}
 
-		$res = $qb->executeQuery();
+		return $this->countDeletedRows(res: $qb->executeQuery(), filter: $filter);
+	}//end countDeletedInTable()
+
+	/**
+	 * Count the rows of an executed trash scan: the COUNT(*) value, or the markers the filter admits.
+	 *
+	 * @param IResult       $res    The executed scan; closed here.
+	 * @param DeletedFilter $filter The filter.
+	 *
+	 * @return int The count.
+	 */
+	private function countDeletedRows(IResult $res, DeletedFilter $filter): int {
 		if ($filter->readsMarkers() === false) {
 			$row = $res->fetch();
 			$res->closeCursor();
@@ -9395,7 +9409,7 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 
 		$res->closeCursor();
 		return $count;
-	}//end countDeletedInTable()
+	}//end countDeletedRows()
 
 	/**
 	 * Narrow one magic table's trash scan to the rows the caller may read.
@@ -14301,7 +14315,41 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	 */
 	public function insertWith(MagicObjectInsert $insert, ?RegisterSchema $table=null): ObjectEntity {
 		// Taken first: a refused insert must not leave the deferral for the next one.
-		$defer    = $this->takeDeferNextAnnouncement();
+		$defer  = $this->takeDeferNextAnnouncement();
+		$target = $this->insertTargetOf(insert: $insert, table: $table);
+
+		\OCA\OpenRegister\Service\WritePhase::mark('mm:pre');
+		$insertedEntity = $this->insertObjectEntity(
+			entity: $insert->entity,
+			register: $target->register,
+			schema: $target->schema,
+			dispatchEvents: true,
+			failIfExists: $insert->failIfExists
+		);
+		\OCA\OpenRegister\Service\WritePhase::mark('mm:DB-INSERT');
+
+		// A created-event listener may write this same object (an on-create step),
+		// which sets lastWriteAction to 'update'; the caller asks about THIS insert.
+		$writeAction = $this->lastWriteAction;
+		$this->holdThisInsert = $defer;
+		$this->announceOrHold(inserted: $insertedEntity, target: $target);
+		$this->lastWriteAction = $writeAction;
+		\OCA\OpenRegister\Service\WritePhase::mark('mm:EVENT-DISPATCH');
+
+		return $insertedEntity;
+	}//end insertWith()
+
+	/**
+	 * The register and schema an insert writes to: the given table, else the entity's own.
+	 *
+	 * @param MagicObjectInsert   $insert The insert request.
+	 * @param RegisterSchema|null $table  The table the caller named, if any.
+	 *
+	 * @return RegisterSchema The resolved register and schema.
+	 *
+	 * @throws Exception When neither the table nor the entity names a register and schema.
+	 */
+	private function insertTargetOf(MagicObjectInsert $insert, ?RegisterSchema $table): RegisterSchema {
 		$register = $table?->register;
 		$schema   = $table?->schema;
 
@@ -14313,26 +14361,8 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 			throw new Exception('Cannot insert object without register and schema context');
 		}
 
-		\OCA\OpenRegister\Service\WritePhase::mark('mm:pre');
-		$insertedEntity = $this->insertObjectEntity(
-			entity: $insert->entity,
-			register: $register,
-			schema: $schema,
-			dispatchEvents: true,
-			failIfExists: $insert->failIfExists
-		);
-		\OCA\OpenRegister\Service\WritePhase::mark('mm:DB-INSERT');
-
-		// A created-event listener may write this same object (an on-create step),
-		// which sets lastWriteAction to 'update'; the caller asks about THIS insert.
-		$writeAction = $this->lastWriteAction;
-		$this->holdThisInsert = $defer;
-		$this->announceOrHold(inserted: $insertedEntity, target: new RegisterSchema(register: $register, schema: $schema));
-		$this->lastWriteAction = $writeAction;
-		\OCA\OpenRegister\Service\WritePhase::mark('mm:EVENT-DISPATCH');
-
-		return $insertedEntity;
-	}//end insertWith()
+		return new RegisterSchema(register: $register, schema: $schema);
+	}//end insertTargetOf()
 
 	/**
 	 * Hold back the created/updated event of the next insert until announceDeferredInsert() is called.

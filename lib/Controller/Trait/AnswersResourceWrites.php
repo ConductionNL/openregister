@@ -48,7 +48,7 @@ trait AnswersResourceWrites
 	 *
 	 * @return JSONResponse|null
 	 */
-	private function missingField(array $data, array $fields): ?JSONResponse {
+	private function missingField(array $data, array $fields): JSONResponse|null {
 		foreach ($fields as $field) {
 			$value = $data[$field] ?? null;
 			if ($value === null || (is_string($value) === true && trim($value) === '')) {

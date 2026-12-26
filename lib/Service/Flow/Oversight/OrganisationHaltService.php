@@ -208,19 +208,31 @@ class OrganisationHaltService implements OrganisationHaltServiceInterface {
 
 		$halts = [];
 		foreach ($decoded as $halt) {
-			if (is_array($halt) === false || isset($halt['id'], $halt['organisation'], $halt['app'], $halt['nodeTypePrefix']) === false) {
-				continue;
+			if ($this->isListedHalt(halt: $halt, organisation: $organisation) === true) {
+				$halts[] = array_map(static fn (mixed $value): string => (string) $value, $halt);
 			}
-
-			if ($organisation !== null && $halt['organisation'] !== $organisation) {
-				continue;
-			}
-
-			$halts[] = array_map(static fn (mixed $value): string => (string) $value, $halt);
 		}
 
 		return $halts;
 	}//end list()
+
+	/**
+	 * Whether one stored entry is a complete halt of the asked organisation.
+	 *
+	 * @param mixed       $halt         The stored entry.
+	 * @param string|null $organisation The organisation uuid, or null for all.
+	 *
+	 * @return bool True when the entry is a complete halt and the organisation matches.
+	 *
+	 * @spec openspec/changes/organisation-capability-halt/specs/flow-engine/spec.md
+	 */
+	private function isListedHalt(mixed $halt, ?string $organisation): bool {
+		if (is_array($halt) === false || isset($halt['id'], $halt['organisation'], $halt['app'], $halt['nodeTypePrefix']) === false) {
+			return false;
+		}
+
+		return $organisation === null || $halt['organisation'] === $organisation;
+	}//end isListedHalt()
 
 	/**
 	 * The halt that stops this organisation's work in this app, or null: the read an app asks.
@@ -233,19 +245,31 @@ class OrganisationHaltService implements OrganisationHaltServiceInterface {
 	 */
 	public function haltFor(HaltLookup $lookup): ?array {
 		foreach ($this->list(organisation: $lookup->organisation) as $halt) {
-			if ($halt['app'] !== $lookup->app) {
-				continue;
+			if ($this->haltCovers(halt: $halt, lookup: $lookup) === true) {
+				return $halt;
 			}
-
-			if ($lookup->nodeType !== null && str_starts_with($lookup->nodeType, $halt['nodeTypePrefix']) === false) {
-				continue;
-			}
-
-			return $halt;
 		}
 
 		return null;
 	}//end haltFor()
+
+	/**
+	 * Whether a halt stops the looked-up app and, when one is named, the node type.
+	 *
+	 * @param array<string, string> $halt   The halt.
+	 * @param HaltLookup            $lookup The organisation, the app and, optionally, the node type about to run.
+	 *
+	 * @return bool True when the halt applies.
+	 *
+	 * @spec openspec/changes/organisation-capability-halt/specs/flow-engine/spec.md
+	 */
+	private function haltCovers(array $halt, HaltLookup $lookup): bool {
+		if ($halt['app'] !== $lookup->app) {
+			return false;
+		}
+
+		return $lookup->nodeType === null || str_starts_with($lookup->nodeType, $halt['nodeTypePrefix']) === true;
+	}//end haltCovers()
 
 	/**
 	 * The halts whose prefix matches this node type, for any organisation.
