@@ -46,13 +46,9 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Service;
 
 use OCA\OpenRegister\Kernel\Contracts\Core\PropertyAccessInterface;
-use OCA\OpenRegister\Kernel\Contracts\Core\PropertyWrite;
 use OCA\OpenRegister\Db\Schema;
-use OCA\OpenRegister\Service\Rbac\OmittedWriteOnly;
 use OCA\OpenRegister\Service\Rbac\RbacRuleChecks;
-use OCA\OpenRegister\Service\Rbac\WriteOnlyPathWalker;
 use OCA\OpenRegister\Service\Rbac\RevealCollector;
-use OCA\OpenRegister\Service\Lifecycle\StateFieldRules;
 use OCP\IGroupManager;
 use OCP\IUserSession;
 use Psr\Log\LoggerInterface;
@@ -67,20 +63,8 @@ use Psr\Log\LoggerInterface;
  * @SuppressWarnings(PHPMD.BooleanArgumentFlag)
  */
 class PropertyRbacHandler implements PropertyRbacHandlerInterface, PropertyAccessInterface {
-
-	/**
-	 * Walks one declared write-only dot-path through a body.
-	 *
-	 * @var WriteOnlyPathWalker
-	 */
-	private readonly WriteOnlyPathWalker $paths;
-
-	/**
-	 * Records the reveals of audited properties.
-	 *
-	 * @var PropertyRevealRecorder
-	 */
-	private readonly PropertyRevealRecorder $revealRecorder;
+	use PropertyRbacPortMethods;
+	use PropertyRbacWriteOnlyMethods;
 
 	/**
 	 * Constructor for PropertyRbacHandler
@@ -98,8 +82,6 @@ class PropertyRbacHandler implements PropertyRbacHandlerInterface, PropertyAcces
 		private readonly LoggerInterface $logger,
 		private readonly ?RevealCollector $reveals = null,
 	) {
-		$this->paths = new WriteOnlyPathWalker(logger: $logger);
-		$this->revealRecorder = new PropertyRevealRecorder(userSession: $caller->userSession, logger: $logger, reveals: $reveals);
 	}//end __construct()
 
 	/**
@@ -315,18 +297,10 @@ class PropertyRbacHandler implements PropertyRbacHandlerInterface, PropertyAcces
 	 * @spec openspec/changes/archive/2026-12-05-sensitive-field-reveal-audit/specs/row-field-level-security/spec.md
 	 */
 	private function countBypassedReveals(Schema $schema, array $object): void {
-		if ($this->reveals?->inProcess() !== true) {
-			return;
-		}
-
-		$revealed = 0;
-		foreach ($this->rules->authorizations->all(properties: $schema->getProperties()) as $propertyName => $authorization) {
-			if (array_key_exists($propertyName, $object) === true && $this->revealRecorder->isAudited(authorization: $authorization) === true) {
-				$revealed++;
-			}
-		}
-
-		$this->reveals->countProcessReveals(revealed: $revealed);
+		$this->caller->revealRecorder(logger: $this->logger, reveals: $this->reveals)->countBypassed(
+			authorizations: $this->rules->authorizations->all(properties: $schema->getProperties()),
+			object: $object
+		);
 	}//end countBypassedReveals()
 
 	/**
@@ -351,7 +325,7 @@ class PropertyRbacHandler implements PropertyRbacHandlerInterface, PropertyAcces
 		// A stripped property reaches the `continue` above and writes
 		// nothing, which is the spec's third scenario and the one an
 		// implementation that recorded before the check would get backwards.
-		$this->revealRecorder->recordRead(property: $property, object: $object);
+		$this->caller->revealRecorder(logger: $this->logger, reveals: $this->reveals)->recordRead(property: $property, object: $object);
 
 		return $object;
 	}//end keepIfReadable()
@@ -373,139 +347,6 @@ class PropertyRbacHandler implements PropertyRbacHandlerInterface, PropertyAcces
 
 		return $object;
 	}//end withoutUnreadable()
-
-	/**
-	 * Strip write-only properties from outgoing object data.
-	 *
-	 * A property declared `writeOnly: true` (standard JSON Schema / OpenAPI
-	 * keyword) is a write-only secret: it may be written but is NEVER returned
-	 * on read, for ANY caller including admin. This is the correct semantic for
-	 * secrets and tokens and is the platform-level answer to openregister#380
-	 * (ADR-063 MCP tools have no field projection of their own, so stripping in
-	 * OpenRegister's read path makes them inherit the redaction automatically).
-	 *
-	 * Fail-safe: only opted-in properties are removed; a schema with no
-	 * writeOnly property returns the object untouched (backward compatible).
-	 * The render path applies this AFTER caller-supplied field/extend selection,
-	 * so a caller cannot re-surface a stripped property by naming it.
-	 *
-	 * @param Schema $schema Schema containing property definitions
-	 * @param array $object Object data to filter
-	 *
-	 * @return array<string, mixed> Object data with write-only properties removed
-	 *
-	 * @spec openspec/specs/row-field-level-security/spec.md#requirement-writeonly-properties-must-never-be-returned-on-any-read
-	 *       (strips writeOnly properties for every reader; short-circuits when the schema has none)
-	 */
-	#[\Override]
-	public function stripWriteOnlyProperties(Schema $schema, array $object): array {
-		$hasProperties = $schema->hasWriteOnlyProperties();
-		$paths = $schema->getWriteOnlyPaths();
-
-		if ($hasProperties === false && empty($paths) === true) {
-			return $object;
-		}
-
-		if ($hasProperties === true) {
-			$object = $this->stripWriteOnlyTopLevel(schema: $schema, object: $object);
-		}
-
-		foreach ($paths as $path) {
-			$object = $this->paths->strip(path: $path, object: $object);
-		}
-
-		return $this->paths->withoutFlatPathsUnder(object: $object, roots: array_merge($schema->getWriteOnlyProperties(), $paths));
-	}//end stripWriteOnlyProperties()
-
-	/**
-	 * Remove the top-level `writeOnly: true` properties from outgoing object data.
-	 *
-	 * @param Schema $schema Schema containing property definitions
-	 * @param array  $object Object data to filter
-	 *
-	 * @return array Object data without its write-only properties
-	 */
-	private function stripWriteOnlyTopLevel(Schema $schema, array $object): array {
-		foreach ($schema->getWriteOnlyProperties() as $propertyName) {
-			if (array_key_exists($propertyName, $object) === true) {
-				unset($object[$propertyName]);
-				$this->logger->debug(
-					message: '[PropertyRbacHandler] Stripped write-only property',
-					context: ['file' => __FILE__, 'line' => __LINE__, 'property' => $propertyName]
-				);
-			}
-		}
-
-		return $object;
-	}//end stripWriteOnlyTopLevel()
-
-	/**
-	 * Collect the declared write-only locations that an incoming update payload OMITS.
-	 *
-	 * This is the detection half of the save-side preserve rule (openregister#463) —
-	 * the exact mirror of stripWriteOnlyProperties(). The strip removes a declared
-	 * location from everything going OUT; this reports which declared locations are
-	 * missing from what came IN, so the caller can carry the stored value forward
-	 * instead of destroying it.
-	 *
-	 * Why the rule has to exist at all: `writeOnly`'s own semantic ("a client may SEND
-	 * this, the server never returns it") tacitly assumes the client re-sends the value.
-	 * A client that was never given the value cannot. The natural round-trip — GET the
-	 * object, edit one field, PUT it back — therefore re-sends a body with the secret
-	 * missing, and PUT semantics (SaveObject::fillMissingSchemaPropertiesWithNull())
-	 * nulls every schema property the payload omits. The read boundary was airtight and
-	 * the write boundary silently deleted. That is not theoretical: nc-vue's generic
-	 * CnFormDialog builds its submit body by spreading the loaded form data and has no
-	 * writeOnly awareness at all, so editing ANY field of an OpenConnector Source wiped
-	 * its credentials (openconnector#245).
-	 *
-	 * A top-level `writeOnly: true` property is treated as a single-segment dot-path, so
-	 * both declaration surfaces collapse into one uniform rule and cannot drift apart.
-	 *
-	 * ── absent vs explicit null ──────────────────────────────────────────────────────
-	 * ONLY an absent location is preserved. A location present with an explicit `null`
-	 * is left exactly as the client sent it and therefore CLEARS the stored secret.
-	 * The distinction is deliberate and load-bearing: if absent and explicit-null were
-	 * treated alike, preserving the first would make clearing a secret IMPOSSIBLE — the
-	 * value could be set and rotated but never removed, which is its own security defect
-	 * (a decommissioned credential you cannot delete). Absent is the ACCIDENTAL case (the
-	 * client never saw the value); explicit null is an act a client can only perform on
-	 * purpose. This also keeps PUT consistent with PATCH, where ObjectsController already
-	 * merges the payload over the stored object — so an omitted key is backfilled from
-	 * storage and an explicit null overwrites it. Both verbs therefore agree: omit to
-	 * keep, send null to clear.
-	 *
-	 * This MUST be called on the RAW incoming payload, BEFORE SaveObject::setDefaultValues()
-	 * runs. That method applies a property's `default` when the key is absent OR null,
-	 * which would materialize an omitted key and mask the omission from this check — a
-	 * write-only property carrying a `default` would then silently overwrite the stored
-	 * secret with its default on every update.
-	 *
-	 * @param Schema $schema Schema whose write-only declarations apply.
-	 * @param array $incoming The raw incoming update payload.
-	 *
-	 * @return array<int, string> Declared dot-paths absent from the payload (possibly empty).
-	 *
-	 * @spec openspec/specs/row-field-level-security/spec.md#requirement-an-omitted-writeonly-value-must-be-preserved-on-save
-	 */
-	#[\Override]
-	public function collectOmittedWriteOnlyPaths(Schema $schema, array $incoming): array {
-		// A top-level writeOnly property is just a one-segment path.
-		$declared = array_merge($schema->getWriteOnlyProperties(), $schema->getWriteOnlyPaths());
-
-		if (empty($declared) === true) {
-			return [];
-		}
-
-		$omitted = [];
-		foreach ($declared as $path) {
-			if ($this->paths->exists(path: $path, object: $incoming) === false) {
-				$omitted[] = $path;
-			}
-		}
-
-		return $omitted;
-	}//end collectOmittedWriteOnlyPaths()
 
 	/**
 	 * Properties an update payload omits that the writer may not read (openregister#4170) or may not update.
@@ -568,47 +409,6 @@ class PropertyRbacHandler implements PropertyRbacHandlerInterface, PropertyAcces
 	}//end carriesForward()
 
 	/**
-	 * Carry stored write-only values forward onto an update payload that omitted them.
-	 *
-	 * The application half of the save-side preserve rule (openregister#463). Restores
-	 * ONLY the declared locations reported absent by collectOmittedWriteOnlyPaths(), read
-	 * from the stored object, leaving every other incoming value untouched.
-	 *
-	 * Restoring the LEAF and never its parent is the whole point of the nested case. The
-	 * canonical shape is a Source's `configuration`, an untyped object holding both a
-	 * secret (`configuration.authentication.client_secret`) and ordinary operator-editable
-	 * settings (`configuration.endpoint`). Carrying the stored `configuration` wholesale
-	 * would revert the operator's edits — a data-loss bug traded for a data-loss bug. The
-	 * path walk below therefore descends INTO the incoming sub-tree and writes just the
-	 * one missing leaf, so a sibling edit in the same object lands normally.
-	 *
-	 * $stored MUST be the RAW stored object, taken from ObjectEntity::getObject() or a
-	 * `_render: false` read. A rendered read is useless here by construction: the render
-	 * boundary strips write-only values unconditionally, so a rendered $stored has nothing
-	 * to preserve and this method would silently no-op. `_rbac: false` is NOT sufficient —
-	 * the writeOnly strip is schema-gated and deliberately ignores `_rbac` (openregister#389,
-	 * #460), so an `_rbac: false` read still comes back stripped.
-	 *
-	 * $stored values are written through VERBATIM. For a property also flagged
-	 * `x-openregister-encrypted` the stored value is ciphertext, so this must run AFTER
-	 * FieldEncryptionHandler::encryptProperties() — restoring ciphertext before encryption
-	 * would double-encrypt it and corrupt the secret beyond recovery.
-	 *
-	 * @param array            $prepared The prepared update payload, mutated copy returned.
-	 * @param OmittedWriteOnly $omitted  The RAW stored object (never a rendered one) and the declared paths absent
-	 *                                   from the incoming payload.
-	 *
-	 * @return array The payload with omitted write-only values carried forward.
-	 *
-	 * @spec openspec/specs/row-field-level-security/spec.md#requirement-an-omitted-writeonly-value-must-be-preserved-on-save
-	 */
-	#[\Override]
-	public function restoreWriteOnlyValues(array $prepared, OmittedWriteOnly $omitted): array {
-		// Nothing stored at a location: the value was never set, so normal PUT semantics apply there.
-		return $this->paths->restoreOmitted(prepared: $prepared, omitted: $omitted);
-	}//end restoreWriteOnlyValues()
-
-	/**
 	 * Validate writable properties on incoming data
 	 *
 	 * Returns an array of property names that the user is not allowed to update.
@@ -647,27 +447,6 @@ class PropertyRbacHandler implements PropertyRbacHandlerInterface, PropertyAcces
 
 		return array_values(array_unique([...$unauthorizedProps, ...$refused]));
 	}//end getUnauthorizedProperties()
-
-	/**
-	 * The port's form of getUnauthorizedProperties(): the same check for a write described by the Core port value.
-	 *
-	 * @param Schema        $schema The schema the object belongs to.
-	 * @param PropertyWrite $write  The stored object, the create flag and the incoming data.
-	 *
-	 * @return array<int, string> The refused property names.
-	 *
-	 * @spec openspec/specs/row-field-level-security/spec.md#field-level-security
-	 */
-	#[\Override]
-	public function unauthorizedWrites(Schema $schema, PropertyWrite $write): array {
-		return $this->getUnauthorizedProperties(
-			write: new PropertyWriteCheck(
-				schema: $schema,
-				request: new PropertyAccessRequest(object: $write->stored, isCreate: $write->isCreate),
-				incoming: $write->incoming
-			)
-		);
-	}//end unauthorizedWrites()
 
 	/**
 	 * The submitted governed properties the user may not write.
@@ -718,26 +497,6 @@ class PropertyRbacHandler implements PropertyRbacHandlerInterface, PropertyAcces
 			request: new PropertyAccessRequest(object: $request->object, isCreate: $request->isCreate)
 		) === false;
 	}//end refusesChange()
-
-	/**
-	 * The lifecycle state's field rules for one object, already decided.
-	 *
-	 * The render path publishes these as `@self.fieldRules`. It asks through
-	 * this handler rather than holding the resolver of its own, so the rules a
-	 * form is shown and the rules the strip applies can never be two different
-	 * readings of the same declaration.
-	 *
-	 * @param Schema $schema Schema containing the lifecycle annotation
-	 * @param array $object Object data to resolve against
-	 *
-	 * @return StateFieldRules The hidden, read-only and required lists
-	 *
-	 * @spec openspec/specs/row-field-level-security/spec.md
-	 */
-	#[\Override]
-	public function stateFieldRulesFor(Schema $schema, array $object): StateFieldRules {
-		return $this->rules->stateFieldRules->resolve(schema: $schema, data: $object);
-	}//end stateFieldRulesFor()
 
 	/**
 	 * Remove the properties the object's lifecycle state hides.
