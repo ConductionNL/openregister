@@ -100,11 +100,16 @@ final class ReportMetricExpression {
 	public const WORKDAYS = 'workdays';
 
 	/**
-	 * The date-difference functions, by their upper-case name, and the method that parses each.
+	 * The functions with their own argument shape, by upper-case name, and the method that parses each.
 	 *
 	 * @var array<string, string>
 	 */
-	private const DATE_CALLS = ['DATEDIFF' => 'parseDateDiff', 'DATEDIFF_WORKDAYS' => 'parseWorkdays'];
+	private const SPECIAL_CALLS = [
+		'DATEDIFF' => 'parseDateDiff',
+		'DATEDIFF_WORKDAYS' => 'parseWorkdays',
+		'WITHIN' => 'parseWithin',
+		'GROUPS' => 'parseGroups',
+	];
 
 	/**
 	 * One token: a number, a quoted string, a name or an operator, each in its own group.
@@ -390,13 +395,9 @@ final class ReportMetricExpression {
 	 * @throws InvalidArgumentException For an unknown function or bad arguments.
 	 */
 	private function parseCall(string $name): array {
-		$dateCall = (self::DATE_CALLS[strtoupper($name)] ?? null);
-		if ($dateCall !== null) {
-			return $this->$dateCall();
-		}
-
-		if (in_array(strtoupper($name), ['WITHIN', 'GROUPS'], true) === true) {
-			return $this->parseSectionCall(name: $name);
+		$special = (self::SPECIAL_CALLS[strtoupper($name)] ?? null);
+		if ($special !== null) {
+			return $this->$special();
 		}
 
 		$metric = self::aggregateOf(name: $name);
@@ -410,6 +411,24 @@ final class ReportMetricExpression {
 
 		return ['metric' => $metric, 'field' => $field, 'filter' => []];
 	}//end parseCall()
+
+	/**
+	 * The arguments of WITHIN, a reference to another section.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function parseWithin(): array {
+		return $this->parseSectionCall(name: 'WITHIN');
+	}//end parseWithin()
+
+	/**
+	 * The arguments of GROUPS, a reference to another section.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function parseGroups(): array {
+		return $this->parseSectionCall(name: 'GROUPS');
+	}//end parseGroups()
 
 	/**
 	 * The aggregate metric a function name calls.

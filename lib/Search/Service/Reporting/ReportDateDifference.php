@@ -67,7 +67,7 @@ class ReportDateDifference {
 	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-custom-calculated-metrics
 	 */
 	public function average(ReportSectionSource $source, array $filter, array $dates): ?float {
-		$span = new ReportDateSpan(source: $source, filter: $filter, dates: $dates);
+		$span = new ReportDateSpan(source: $source, read: ['filter' => $filter, 'dates' => $dates]);
 		if ($dates['unit'] === ReportMetricExpression::WORKDAYS) {
 			return $this->averageWorkdays(span: $span);
 		}

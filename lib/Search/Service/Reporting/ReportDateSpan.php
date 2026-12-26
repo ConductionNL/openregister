@@ -30,16 +30,30 @@ namespace OCA\OpenRegister\Search\Service\Reporting;
  */
 final class ReportDateSpan {
 	/**
+	 * The section filter, narrowed to the period.
+	 *
+	 * @var array<string, mixed>
+	 */
+	public readonly array $filter;
+
+	/**
+	 * `{later, earlier, unit, calendar?}`.
+	 *
+	 * @var array<string, mixed>
+	 */
+	public readonly array $dates;
+
+	/**
 	 * Constructor.
 	 *
 	 * @param ReportSectionSource  $source Where the section counts.
-	 * @param array<string, mixed> $filter The section filter, narrowed to the period.
-	 * @param array<string, mixed> $dates  `{later, earlier, unit, calendar?}`.
+	 * @param array<string, mixed> $read   `{filter, dates}`: the narrowed filter and the DATEDIFF's fields.
 	 */
 	public function __construct(
 		public readonly ReportSectionSource $source,
-		public readonly array $filter,
-		public readonly array $dates,
+		array $read,
 	) {
+		$this->filter = (array)($read['filter'] ?? []);
+		$this->dates = (array)($read['dates'] ?? []);
 	}//end __construct()
 }//end class
