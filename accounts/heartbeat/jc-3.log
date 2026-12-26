@@ -334,3 +334,5 @@ pat-check jc-3 as=juanclaude-conduction expected=none pat=present source=PAT typ
 2026-12-26T05:38:38Z jc-3 start
 pat-check jc-3 as=juanclaude-conduction pat=present graphql=blocked write=WRITE expires=2026-12-26 verdict=MISMATCH(expected=none, own login)
 - 2026-12-26T05:42:51Z jc-3 run-end 12m reason:other: auto mode refused posting review verdicts (python3 bin/review-queue.py post), claims released stories:none
+2026-12-26T07:38:57Z jc-3 start
+pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL

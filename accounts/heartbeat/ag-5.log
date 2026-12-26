@@ -236,3 +236,5 @@ pat-check ag-5 as=algorithm-conduction expected=none pat=absent source=default t
 - 2026-12-26T04:54:12Z ag-5 run-end 30m reason:other: ready stories mostly done or claimed; one unit split, review queue empty stories:ConductionNL/versioniq#1208,ConductionNL/portaliq#5135
 2026-12-26T06:49:30Z ag-5 start
 pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
+2026-12-26T07:20:30Z ag-5 end ConductionNL/integriq#5292 PR #5293 userId on the Tempo time entry mapping; reviewed openregister#17362 and humaniq#1793 (approved)
+- 2026-12-26T07:20:30Z ag-5 run-end 33m reason:other: two reviews done, one fix built, remaining ready stories need a signed-in laptop session or are claimed stories:ConductionNL/integriq#5292

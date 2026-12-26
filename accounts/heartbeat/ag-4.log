@@ -215,3 +215,6 @@ pat-check ag-4 as=algorithm-conduction pat=absent source=default write=WRITE ver
 2026-12-26T05:56:00Z ag-4 end ConductionNL/portaliq#5136 built on main, only live demo check left; released
 - 2026-12-26T05:56:00Z ag-4 run-end 12m reason:other: every reachable story already has a PR awaiting review or only needs a signed-in cloud/demo check (5273, 5133, 5135, 3685, 17203, 5136 checked and released); review queue held only a PR another worker claimed stories:ConductionNL/portaliq#5136
 2026-12-26T06:42:13Z ag-4 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
+- 2026-12-26T07:17:03Z ag-4 end ConductionNL/shillinq#4279 stub default flipped, 113 tests to fix, draft PR open; also dossiq#10448 archive PR and humaniq#1792 conflict fixed
+- 2026-12-26T07:17:03Z ag-4 run-end 36m reason:other: shillinq#4279 too large for the time left, continued in a draft stories:ConductionNL/shillinq#4279,ConductionNL/dossiq#10367,ConductionNL/humaniq#1792
+2026-12-26T07:43:13Z ag-4 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
