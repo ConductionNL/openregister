@@ -171,6 +171,11 @@ final class EmptyValueStripper {
 			$row = $row->jsonSerialize();
 		}
 
-		return $this->strippedListItem(item: $row);
+		// A row's top level is the object's own properties, so the schema's empty arrays stay there (#17740).
+		if (is_array($row) === true) {
+			return $this->stripped(data: $row);
+		}
+
+		return $row;
 	}//end strippedRow()
 }//end class

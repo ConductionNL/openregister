@@ -1915,7 +1915,10 @@ class ObjectsController extends Controller implements
 			filter: FILTER_VALIDATE_BOOLEAN
 		);
 		if ($includeEmpty === false) {
-			$responseData['results'] = $this->stripEmptyFromResults(results: $responseData['results']);
+			$responseData['results'] = $this->stripEmptyFromResults(
+				results: $responseData['results'],
+				schemaEntity: ($listing['resolved']['schemaEntity'] ?? null)
+			);
 		}
 
 		// Spatial post-filter, as on the non-magic-mapped path.
@@ -2425,15 +2428,34 @@ class ObjectsController extends Controller implements
 	/**
 	 * Strip empty values from every row, serializing ObjectEntity rows first.
 	 *
-	 * @param array $results The rows.
+	 * An empty array of a property the schema declares as an array stays (#17740).
+	 *
+	 * @param array      $results      The rows.
+	 * @param mixed|null $schemaEntity The schema the rows belong to, or null when unknown.
 	 *
 	 * @return array The rows without null, empty-string and empty-array values.
 	 *
 	 * @spec openspec/archive/retrofit-annotate-openregister-2026-04-23/tasks.md
 	 */
-	private function stripEmptyFromResults(array $results): array {
-		return (new EmptyValueStripper())->strippedRows(results: $results);
+	private function stripEmptyFromResults(array $results, mixed $schemaEntity=null): array {
+		return $this->emptyValueStripper(schemaEntity: $schemaEntity)->strippedRows(results: $results);
 	}//end stripEmptyFromResults()
+
+	/**
+	 * The stripper for a schema's objects: it keeps an empty array of every property the schema declares as an
+	 * array, so a read-then-save of the object does not lose a required array (#17740).
+	 *
+	 * @param mixed|null $schemaEntity The schema, or null when unknown.
+	 *
+	 * @return EmptyValueStripper
+	 */
+	private function emptyValueStripper(mixed $schemaEntity): EmptyValueStripper {
+		if (is_object($schemaEntity) === false || method_exists($schemaEntity, 'getProperties') === false) {
+			return new EmptyValueStripper();
+		}
+
+		return new EmptyValueStripper(keepEmptyArrays: EmptyValueStripper::arrayPropertyNames(properties: (array) ($schemaEntity->getProperties() ?? [])));
+	}//end emptyValueStripper()
 
 	/**
 	 * List the objects through ObjectService, which picks the source.
@@ -2463,7 +2485,7 @@ class ObjectsController extends Controller implements
 			return new JSONResponse(data: ['error' => 'Not Found'], statusCode: 404);
 		}
 
-		$result = $this->withEmptyStrippedUnlessAsked(result: $result, params: $listing['params']);
+		$result = $this->withEmptyStrippedUnlessAsked(result: $result, listing: $listing);
 
 		// Spatial post-filter for ?geo.bbox= / ?geo.near=&geo.radius= / ?geo.property=.
 		$result = $this->applyGeoQueryFilters(params: $listing['params'], result: $result);
@@ -2486,18 +2508,18 @@ class ObjectsController extends Controller implements
 	/**
 	 * Strip empty values from the results unless the caller asked for them with `_empty`.
 	 *
-	 * @param array<string, mixed> $result The paginated result.
-	 * @param array<string, mixed> $params The listing parameters.
+	 * @param array<string, mixed> $result  The paginated result.
+	 * @param array<string, mixed> $listing The listing: its parameters, and the resolved schema whose empty arrays stay.
 	 *
 	 * @return array<string, mixed>
 	 */
-	private function withEmptyStrippedUnlessAsked(array $result, array $params): array {
+	private function withEmptyStrippedUnlessAsked(array $result, array $listing): array {
 		$includeEmpty = filter_var(
-			value: $params['_empty'] ?? false,
+			value: $listing['params']['_empty'] ?? false,
 			filter: FILTER_VALIDATE_BOOLEAN
 		);
 		if ($includeEmpty === false && isset($result['results']) === true && is_array($result['results']) === true) {
-			$result['results'] = $this->stripEmptyFromResults(results: $result['results']);
+			$result['results'] = $this->stripEmptyFromResults(results: $result['results'], schemaEntity: ($listing['resolved']['schemaEntity'] ?? null));
 		}
 
 		return $result;
@@ -3297,7 +3319,7 @@ class ObjectsController extends Controller implements
 		}
 
 		if ($this->wantsEmptyValues() === false && is_array(($result['results'] ?? null)) === true) {
-			$result['results'] = $this->stripEmptyFromResults(results: $result['results']);
+			$result['results'] = $this->stripEmptyFromResults(results: $result['results'], schemaEntity: ($resolved['schemaEntity'] ?? null));
 		}
 
 		return new JSONResponse(data: $result);
@@ -4220,13 +4242,7 @@ class ObjectsController extends Controller implements
 		$this->grantExplicitReveal(object: $shown->entity);
 		$rendered = $this->withSelfExtras(rendered: $this->renderedEntity(entity: $shown->entity, read: $read), shown: $shown);
 		if ($this->wantsEmptyValues() === false) {
-			$schemaEntity = $shown->show->resolved['schemaEntity'] ?? null;
-			$arrays       = [];
-			if ($schemaEntity !== null) {
-				$arrays = EmptyValueStripper::arrayPropertyNames(properties: (array) ($schemaEntity->getProperties() ?? []));
-			}
-
-			$rendered = (new EmptyValueStripper(keepEmptyArrays: $arrays))->stripped(data: $rendered);
+			$rendered = $this->emptyValueStripper(schemaEntity: ($shown->show->resolved['schemaEntity'] ?? null))->stripped(data: $rendered);
 		}
 
 		$rendered = $this->withPermittedActions(renderedData: $rendered, shown: $shown);

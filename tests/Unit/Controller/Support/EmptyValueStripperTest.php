@@ -79,4 +79,21 @@ final class EmptyValueStripperTest extends TestCase {
 
 		$this->assertSame(['rubrieken'], $names);
 	}
+
+	public function testRowsKeepTheEmptyArraysOfTheirSchemaAtTheirTopLevel(): void {
+		$rows = (new EmptyValueStripper(keepEmptyArrays: ['rubrieken']))->strippedRows(
+			results: [
+				['title' => 't', 'rubrieken' => [], 'notes' => [], 'nested' => ['rubrieken' => []]],
+				['title' => 'u', 'rubrieken' => ['a']],
+			]
+		);
+
+		$this->assertSame([['title' => 't', 'rubrieken' => []], ['title' => 'u', 'rubrieken' => ['a']]], $rows);
+	}
+
+	public function testRowsWithoutASchemaStillLoseEveryEmptyArray(): void {
+		$rows = (new EmptyValueStripper())->strippedRows(results: [['title' => 't', 'rubrieken' => []], 'plain']);
+
+		$this->assertSame([['title' => 't'], 'plain'], $rows);
+	}
 }
