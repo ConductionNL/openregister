@@ -197,22 +197,35 @@ final class OutsideCustody {
 			return null;
 		}
 
-		if (self::scopeOf(data: $data) !== self::scopeOf(data: $connectionData)) {
-			return null;
-		}
-
-		$holder = 'owner';
-		if (self::scopeOf(data: $data) === 'organisation') {
-			$holder = 'organisation';
-		}
-
-		$expected = trim((string)($data[$holder] ?? ''));
-		if ($expected === '' || $expected !== trim((string)($connectionData[$holder] ?? ''))) {
+		if (self::sameHolder(data: $data, connectionData: $connectionData) === false) {
 			return null;
 		}
 
 		return $connectionData;
 	}//end usableConnection()
+
+	/**
+	 * Whether a connection is held by the same organisation or owner as the credential, in the same scope.
+	 *
+	 * @param array<string, mixed> $data           The outside credential's data.
+	 * @param array<string, mixed> $connectionData The connection's data.
+	 *
+	 * @return bool
+	 */
+	private static function sameHolder(array $data, array $connectionData): bool {
+		$scope = self::scopeOf(data: $data);
+		if ($scope !== self::scopeOf(data: $connectionData)) {
+			return false;
+		}
+
+		$holder = 'owner';
+		if ($scope === 'organisation') {
+			$holder = 'organisation';
+		}
+
+		$expected = trim((string)($data[$holder] ?? ''));
+		return $expected !== '' && $expected === trim((string)($connectionData[$holder] ?? ''));
+	}//end sameHolder()
 
 	/**
 	 * How to reach the vault: the connection's address, login and mount, with its login secret from custody.
