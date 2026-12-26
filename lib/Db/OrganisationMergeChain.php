@@ -60,11 +60,11 @@ class OrganisationMergeChain {
 	 * returns the LAST UUID it could actually load, never null and never a UUID it did
 	 * not verify.
 	 *
-	 * @spec openspec/changes/consolidate-organisation-on-or/specs/consolidated-organisation/spec.md#scenario-an-unresolvable-link-keeps-the-last-verified-uuid
-	 *
 	 * @param string $organisationUuid The (possibly merged-away) organisation UUID
 	 *
 	 * @return string The UUID of the surviving organisation
+	 *
+	 * @spec openspec/changes/consolidate-organisation-on-or/specs/consolidated-organisation/spec.md#scenario-an-unresolvable-link-keeps-the-last-verified-uuid
 	 */
 	public function resolve(string $organisationUuid): string {
 		$seen = [$organisationUuid => true];
