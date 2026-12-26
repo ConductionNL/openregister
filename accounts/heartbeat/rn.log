@@ -47,4 +47,4 @@ pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=prese
 pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
 - 2026-12-26T16:07:16Z rn-5 end ConductionNL/openregister#17622 PR 17629 FileOwnershipHandler tests
 - 2026-12-26T16:10:32Z rn-5 end ConductionNL/openregister#17619 slices PR 17631 and 17634
-- 2026-12-26T16:10:32Z rn-5 run-end 20m reason:tool-limit stories:ConductionNL/openregister#17622,ConductionNL/openregister#17619
+2026-12-26T16:08:47Z rn-6 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
