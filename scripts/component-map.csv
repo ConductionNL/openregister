@@ -547,6 +547,7 @@ Controller/Support/GdprEntitiesControllerServices.php,12,Controller,Flows,Flows/
 Controller/Support/GdprEntitiesDomain.php,12,Controller,Flows,Flows/Controller/Support/GdprEntitiesDomain.php,0,,Processes
 Controller/Support/GdprEntitiesMappers.php,12,Controller,Flows,Flows/Controller/Support/GdprEntitiesMappers.php,0,,Processes
 Controller/Support/GdprEntitiesPlatform.php,10,Controller,Flows,Flows/Controller/Support/GdprEntitiesPlatform.php,0,,Processes
+Controller/Support/GdprEntityQueries.php,10,Controller,Flows,Flows/Controller/Support/GdprEntityQueries.php,0,,Processes
 Controller/Support/GeoServices.php,16,Controller,Service,Service/Controller/Support/GeoServices.php,0,,Core
 Controller/Support/GitHubIssuesControllerServices.php,10,Controller,Configuration,Configuration/Controller/Support/GitHubIssuesControllerServices.php,0,,Configuration
 Controller/Support/GitHubIssuesDomain.php,16,Controller,Configuration,Configuration/Controller/Support/GitHubIssuesDomain.php,0,,Configuration
@@ -2477,6 +2478,8 @@ Service/DeckCardService.php,280,Service,Integrations,Integrations/Service/DeckCa
 Service/DeckCardFieldReader.php,100,Service,Integrations,Integrations/Service/DeckCardFieldReader.php,0,,Integrations
 Service/DeckLinkService.php,331,Service,Integrations,Integrations/Service/DeckLinkService.php,0,,Integrations
 Service/DeckRowMapper.php,47,Service,Integrations,Integrations/Service/DeckRowMapper.php,0,,Integrations
+Service/DeckPickerRows.php,,Service,,,,,Integrations
+Service/DeckCardFields.php,,Service,,,,,Integrations
 Service/DeepLinkRegistryService.php,186,Service,Integrations,Integrations/Service/DeepLinkRegistryService.php,0,134,Integrations
 Service/Deferral/DeferredEntryObjectResolver.php,55,Service,Flows,Flows/Service/Deferral/DeferredEntryObjectResolver.php,0,363,Core
 Service/Deferral/DeferredListenerContext.php,50,Service,Flows,Flows/Service/Deferral/DeferredListenerContext.php,73,391,Core
@@ -4682,6 +4685,8 @@ Service/AvgRetentionErasureRun.php,,Service,,,,,Compliance
 Service/AvgRetentionPassInterface.php,,Service,,,,,Compliance
 Service/BookmarkLinkServiceInterface.php,,Service,,,,,Integrations
 Service/BookmarkSearch.php,,Service,,,,,Integrations
+Service/BookmarkRows.php,,Service,,,,,Integrations
+Service/BookmarkPeerMappers.php,,Service,,,,,Integrations
 Service/BulkActionRegistryInterface.php,,Service,,,,,Processes
 Service/BulkTranslationServiceInterface.php,,Service,,,,,Core
 Service/CalculationRun.php,,Service,,,,,Configuration
@@ -4708,6 +4713,7 @@ Service/ContactServiceInterface.php,,Service,,,,,Integrations
 Service/ContractBindingsRegistrar.php,,Service,,,,,Configuration
 Service/CospendLinkServiceInterface.php,,Service,,,,,Integrations
 Service/CospendProjectDraft.php,,Service,,,,,Integrations
+Service/CospendTables.php,,Service,,,,,Integrations
 Service/DateTimeNormalizerInterface.php,,Service,,,,,Core
 Service/DeckCardRun.php,,Service,,,,,Integrations
 Service/DeckCardServiceInterface.php,,Service,,,,,Integrations

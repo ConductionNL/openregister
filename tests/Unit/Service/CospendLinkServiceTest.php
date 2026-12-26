@@ -55,6 +55,7 @@ use Psr\Log\LoggerInterface;
  *
  * @group requires-app-cospend
  * @uses \OCA\OpenRegister\Service\LinkTarget
+ * @uses   \OCA\OpenRegister\Service\CospendTables
  * @uses \OCA\OpenRegister\Db\CospendEntryKey
  */
 class CospendLinkServiceTest extends TestCase {
