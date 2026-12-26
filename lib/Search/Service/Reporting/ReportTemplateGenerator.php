@@ -71,11 +71,13 @@ class ReportTemplateGenerator {
 	 * @param ReportSectionQuery  $sectionQuery  Counts each section with the caller's rights.
 	 * @param ReportRenderService $renderService Writes the report in the chosen format.
 	 * @param ReportTemplateAudience|null $audience Decides who may render a template that names an audience; without it such a template is refused.
+	 * @param ReportExportPackageRender|null $package Renders the template as its export package; without it `package-json` is refused.
 	 */
 	public function __construct(
 		private readonly ReportSectionQuery $sectionQuery,
 		private readonly ReportRenderService $renderService,
 		private readonly ?ReportTemplateAudience $audience = null,
+		private readonly ?ReportExportPackageRender $package = null,
 	) {
 	}//end __construct()
 
@@ -96,6 +98,10 @@ class ReportTemplateGenerator {
 	 */
 	public function generate(array $template, ReportPeriod $period, string $format): array {
 		$this->assertAudience(template: $template);
+		if ($format === ReportExportPackageRender::FORMAT_JSON) {
+			return $this->packageRender()->render(template: $template, period: $period);
+		}
+
 		$sections = $this->sections(template: $template);
 		$byPosition = [];
 		$keys       = [];
@@ -128,6 +134,23 @@ class ReportTemplateGenerator {
 
 		return $this->renderService->renderContent(content: $content, format: $format);
 	}//end generate()
+
+	/**
+	 * The export package renderer.
+	 *
+	 * @return ReportExportPackageRender
+	 *
+	 * @throws InvalidArgumentException When none is wired.
+	 *
+	 * @spec openspec/changes/report-export-package/specs/rapportage-bi-export/spec.md#requirement-a-template-may-map-its-rows-to-an-export-package
+	 */
+	private function packageRender(): ReportExportPackageRender {
+		if ($this->package === null) {
+			throw new InvalidArgumentException('An export package is not available here');
+		}
+
+		return $this->package;
+	}//end packageRender()
 
 	/**
 	 * Refuse a template whose audience the signed-in user is outside of; one that names an audience is refused when nobody can decide.
