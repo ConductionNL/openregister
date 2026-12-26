@@ -11,7 +11,7 @@
     {
       "id": 2,
       "title": "A missing required property is reported by validation",
-      "status": "todo"
+      "status": "done"
     },
     {
       "id": 3,

@@ -16,9 +16,10 @@ A write to an object whose body is declared as JSON but does not decode MUST be 
 - THEN the answer is 400 with the same message, and the object is unchanged
 
 #### Scenario: A missing required property is a validation error
-- GIVEN the same schema
+- GIVEN the same schema, with hard validation on (the default)
 - WHEN a client POSTs a valid JSON body without `slug`
 - THEN the answer is the validation error that names `slug`, not a database error
+- AND with hard validation off, the property is left to the column's NOT NULL, which answers through the database-error scenario below
 
 #### Scenario: A database error is never returned verbatim
 - GIVEN a write that fails in the database
