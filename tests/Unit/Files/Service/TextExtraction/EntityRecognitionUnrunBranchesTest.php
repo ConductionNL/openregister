@@ -115,6 +115,13 @@ class EntityRecognitionUnrunBranchesTest extends TestCase {
 	/**
 	 * Call one private method of the handler.
 	 */
+	private function scrub(string $value): string {
+		$property = new \ReflectionProperty(EntityRecognitionHandler::class, 'entityStore');
+		$property->setAccessible(true);
+
+		return $property->getValue($this->handler())->scrubUtf8(value: $value);
+	}//end scrub()
+
 	private function call(EntityRecognitionHandler $handler, string $name, array $args): mixed {
 		return (new ReflectionMethod(EntityRecognitionHandler::class, $name))->invokeArgs($handler, $args);
 	}//end call()
@@ -200,8 +207,8 @@ class EntityRecognitionUnrunBranchesTest extends TestCase {
 	}//end testAChunkWithoutAnOrganisationTakesTheResolversAnswer()
 
 	public function testTheEmptyStringIsScrubbedToItself(): void {
-		$this->assertSame('', $this->call($this->handler(), 'sanitizeUtf8', ['']));
-		$this->assertSame('a?b', $this->call($this->handler(), 'sanitizeUtf8', ["a\xC3b"]));
+		$this->assertSame('', $this->scrub(value: ''));
+		$this->assertSame('a?b', $this->scrub(value: "a\xC3b"));
 	}//end testTheEmptyStringIsScrubbedToItself()
 
 	public function testWithoutMbScrubIconvDropsTheIllFormedBytes(): void {
@@ -210,7 +217,7 @@ class EntityRecognitionUnrunBranchesTest extends TestCase {
 			static fn (array $args, callable $real): bool => $args[0] === 'mb_scrub' ? false : $real(...$args)
 		);
 
-		$this->assertSame('ab', $this->call($this->handler(), 'sanitizeUtf8', ["a\xC3b"]));
+		$this->assertSame('ab', $this->scrub(value: "a\xC3b"));
 	}//end testWithoutMbScrubIconvDropsTheIllFormedBytes()
 
 	public function testWithoutMbScrubAFailedIconvKeepsTheValue(): void {
@@ -220,6 +227,6 @@ class EntityRecognitionUnrunBranchesTest extends TestCase {
 		);
 		FunctionShadow::override('iconv', static fn (array $args, callable $real): bool => false);
 
-		$this->assertSame("a\xC3b", $this->call($this->handler(), 'sanitizeUtf8', ["a\xC3b"]));
+		$this->assertSame("a\xC3b", $this->scrub(value: "a\xC3b"));
 	}//end testWithoutMbScrubAFailedIconvKeepsTheValue()
 }//end class

@@ -29,15 +29,22 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Service\SchemaImport;
 
 use OCA\OpenRegister\Exception\SchemaImportException;
+use OCA\OpenRegister\Service\SchemaImport\Fetch\SchemaFetchException;
+use OCA\OpenRegister\Service\SchemaImport\Provider\SchemaProvider;
 
 /**
- * Contract for importing a register schema from an external standard.
+ * Contract for importing a register schema from a schema provider.
+ *
+ * One importer per dialect. A provider (how to reach the source) hands its
+ * record to the importer of its dialect (how to read it). An importer never
+ * persists: `import()` maps one reference and the service decides what is saved.
  *
  * @spec openspec/specs/schema-import/spec.md
+ * @spec openspec/changes/schema-import-external-sources/specs/schema-import/spec.md#REQ-SIE-003
  */
 interface SchemaDialectImporter {
 	/**
-	 * The dialect identifier this importer handles (e.g. `schema.org`, `ggm`).
+	 * The dialect identifier this importer handles (e.g. `json-schema`, `rdf`, `ggm`).
 	 *
 	 * @return string The dialect key.
 	 *
@@ -46,36 +53,60 @@ interface SchemaDialectImporter {
 	public function dialect(): string;
 
 	/**
-	 * Search the bundled snapshot for importable types/objecttypes.
+	 * Test the provider's reachability and credentials. Never writes.
 	 *
-	 * @param string $query A name/term query; empty returns a bounded sample.
+	 * @param SchemaProvider $provider The provider to probe.
 	 *
-	 * @return array<int, array<string, mixed>> Candidates: id, label, description, parent (where applicable), snapshotVersion.
+	 * @return ProbeResult Whether it answered, a sentence an administrator can act on, and details.
 	 *
-	 * @spec openspec/specs/schema-import/spec.md
+	 * @throws SchemaFetchException When the provider cannot be fetched (provider_unreachable, provider_auth_failed, unsafe_url).
+	 *
+	 * @spec openspec/changes/schema-import-external-sources/specs/schema-import/spec.md#REQ-SIE-001
 	 */
-	public function discover(string $query): array;
+	public function probe(SchemaProvider $provider): ProbeResult;
 
 	/**
-	 * Resolve and map an external type reference into a register schema.
+	 * Search or walk the provider: `query` searches, `path` walks a tree, `page` pages.
 	 *
-	 * @param string $reference The type reference (IRI, bare name, or objecttype id).
-	 * @param ImportOptions $options Import options (subset, ancestors, target register).
+	 * @param SchemaProvider $provider The provider to browse.
+	 * @param BrowseQuery    $query    The search term, tree node and page.
 	 *
-	 * @return ImportedSchema The mapped schema + configuration fragments.
+	 * @return BrowseResult One page of candidates with the provider's upstream version.
 	 *
-	 * @throws SchemaImportException When the reference is unknown to the snapshot.
+	 * @throws SchemaImportException When the provider cannot be read.
+	 * @throws SchemaFetchException When the provider cannot be fetched (provider_unreachable, provider_auth_failed, unsafe_url).
 	 *
-	 * @spec openspec/specs/schema-import/spec.md
+	 * @spec openspec/changes/schema-import-external-sources/specs/schema-import/spec.md#REQ-SIE-002
 	 */
-	public function import(string $reference, ImportOptions $options): ImportedSchema;
+	public function browse(SchemaProvider $provider, BrowseQuery $query): BrowseResult;
 
 	/**
-	 * The bundled snapshot version this importer reads from.
+	 * Map one reference of the provider into a register schema without persisting it.
 	 *
-	 * @return string The snapshot/release version identifier.
+	 * @param SourceReference $source  The provider and the reference inside it (type IRI, document URL,
+	 *                                 objecttype version, class path).
+	 * @param ImportOptions   $options Import options (include, reference plan, slug, title, target register).
 	 *
-	 * @spec openspec/specs/schema-import/spec.md
+	 * @return ImportedSchema The mapped schema with its warnings, references and licence.
+	 *
+	 * @throws SchemaImportException When the reference is not in the provider.
+	 * @throws SchemaFetchException When the provider cannot be fetched (provider_unreachable, provider_auth_failed, unsafe_url).
+	 *
+	 * @spec openspec/changes/schema-import-external-sources/specs/schema-import/spec.md#REQ-SIE-004
 	 */
-	public function snapshotVersion(): string;
+	public function import(SourceReference $source, ImportOptions $options): ImportedSchema;
+
+	/**
+	 * The upstream version the provider is at now (release tag, commit, ETag or version date).
+	 *
+	 * @param SchemaProvider $provider The provider.
+	 *
+	 * @return UpstreamVersion The current upstream version.
+	 *
+	 * @throws SchemaImportException When the provider cannot be read.
+	 * @throws SchemaFetchException When the provider cannot be fetched (provider_unreachable, provider_auth_failed, unsafe_url).
+	 *
+	 * @spec openspec/changes/schema-import-external-sources/specs/schema-import/spec.md#REQ-SIE-003
+	 */
+	public function upstreamVersion(SchemaProvider $provider): UpstreamVersion;
 }//end interface
