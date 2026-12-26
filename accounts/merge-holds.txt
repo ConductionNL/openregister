@@ -1,29 +1,30 @@
-# PRs the pool merge held at 2026-12-26T00:06:28Z: <repo>#<n> <reason>. Rewritten every run; red-PR stories fix these.
-openregister#16505 not mergeable (CONFLICTING)
-openregister#16511 not mergeable (CONFLICTING)
-openregister#16521 new red: Frontend Coverage Newman API Test Suite;
-openregister#16549 new red: Frontend Coverage Hydra Gates Newman API Test Suite;
+# PRs the pool merge held at 2026-12-26T00:34:24Z: <repo>#<n> <reason>. Rewritten every run; red-PR stories fix these.
+openregister#16521 new red: Frontend Coverage;
+openregister#16549 new red: Frontend Coverage Hydra Gates;
 openregister#16566 not mergeable (CONFLICTING)
 openregister#16611 not mergeable (CONFLICTING)
-openregister#16612 not mergeable (CONFLICTING)
-openregister#16623 new red: Frontend Coverage Hydra Gates Newman API Test Suite;
+openregister#16623 new red: Frontend Coverage Hydra Gates;
 openregister#16879 not mergeable (CONFLICTING)
-openregister#16882 not mergeable (CONFLICTING)
 openregister#16883 new red: Frontend Coverage Hydra Gates;
-openregister#16886 new red: Frontend Coverage Newman API Test Suite;
-openregister#16894 new red: Frontend Coverage Newman API Test Suite PHPUnit (PHP 8.4, NC stable35, sqlite);
-openregister#16897 new red: Frontend Coverage Newman API Test Suite PHPUnit (PHP 8.4, NC stable35, sqlite);
-openregister#16905 new red: Frontend Coverage Hydra Gates Newman API Test Suite;
-openregister#16911 new red: Frontend Coverage Hydra Gates Newman API Test Suite;
+openregister#16894 new red: Frontend Coverage PHPUnit (PHP 8.4, NC stable35, sqlite);
+openregister#16905 new red: Frontend Coverage Hydra Gates;
+openregister#16911 new red: Frontend Coverage Hydra Gates;
 openregister#16913 not mergeable (CONFLICTING)
-openregister#16926 new red: Frontend Coverage Frontend Tests (unit) Newman API Test Suite;
-openregister#16933 new red: Frontend Coverage Hydra Gates Newman API Test Suite;
-openregister#17052 new red: Frontend Coverage Hydra Gates Newman API Test Suite;
-openregister#17058 not mergeable (CONFLICTING)
-openregister#17226 not mergeable (CONFLICTING)
+openregister#16914 new red: Frontend Coverage Hydra Gates;
+openregister#16926 new red: Frontend Coverage Frontend Tests (unit);
+openregister#16933 new red: Frontend Coverage Hydra Gates;
+openregister#17052 new red: Frontend Coverage Hydra Gates;
+openregister#17059 new red: Frontend Coverage Hydra Gates check;
+openregister#17070 new red: Frontend Coverage Hydra Gates;
+openregister#17089 new red: Frontend Coverage Hydra Gates;
+openregister#17185 new red: Frontend Coverage;
+openregister#17209 new red: Frontend Coverage;
+openregister#17213 new red: Frontend Coverage;
 portaliq#4846 not mergeable (CONFLICTING)
 portaliq#4982 new red: validate;
-portaliq#5021 not mergeable (CONFLICTING)
 portaliq#5022 new red: validate;
-portaliq#5248 not mergeable (CONFLICTING)
+portaliq#5145 new red: Hydra Gates;
+portaliq#5149 new red: Hydra Gates;
+portaliq#5231 new red: check;
+shillinq#4313 new red: check;
 stackiq#2987 new red: PHP Quality (phpstan) PHP Quality (psalm);
