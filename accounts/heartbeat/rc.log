@@ -388,3 +388,5 @@ pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=prese
 2026-12-26T16:10:05Z rc-7 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
 2026-12-26T16:17:47Z rc-8 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
 2026-12-26T16:27:46Z rc-1 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
+2026-12-26T17:07:12Z rc-1 end ConductionNL/shillinq#4323 tasks 4 pushed on draft PR 4381 (guards, dunning, portal, KOR ported; tests moved); upgrade step and one seed test left
+- 2026-12-26T17:07:12Z rc-1 run-end 40m reason:story-continued-next-run stories:ConductionNL/shillinq#4323
