@@ -493,19 +493,25 @@ class Configuration extends Entity implements JsonSerializable, ConfigurationMem
 			return $this->title;
 		}
 
-		// Fallback to type if available.
+		return $this->fallbackLabel();
+	}//end __toString()
+
+	/**
+	 * The label of a configuration without a title: its type, else its id, else a plain name.
+	 *
+	 * @return string The label.
+	 */
+	private function fallbackLabel(): string {
 		if ($this->type !== null && $this->type !== '') {
 			return 'Config: ' . $this->type;
 		}
 
-		// Fallback to ID if available.
 		if ($this->id !== null) {
 			return 'Configuration #' . $this->id;
 		}
 
-		// Final fallback.
 		return 'Configuration';
-	}//end __toString()
+	}//end fallbackLabel()
 
 	/**
 	 * Whether the member list of one kind holds an id, compared strictly.

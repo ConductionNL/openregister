@@ -78,7 +78,7 @@ final class FlowProgressPeriod {
 	 *
 	 * @spec openspec/changes/archive/2026-12-05-tasks-progress-report/specs/flow-progress-report/spec.md#requirement-a-flow-reports-its-progress-per-step
 	 */
-	public function __construct(?string $from, ?string $to, DateTime $now) {
+	public function __construct(string|null $from, string|null $to, DateTime $now) {
 		$end = (clone $now);
 		if ($this->given(value: $to) === true) {
 			$end = $this->moment(name: 'to', value: (string)$to);

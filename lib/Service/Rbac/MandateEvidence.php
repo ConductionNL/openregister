@@ -99,7 +99,7 @@ class MandateEvidence implements MandateEvidenceInterface {
 	 * @spec openspec/changes/archive/2026-12-05-tasks-delegation-and-substitution/specs/flow-tasks/spec.md#requirement-a-delegate-must-hold-the-tasks-mandate
 	 */
 	#[\Override]
-	public function evidence(string $verb, string $uid, ?string $objectUuid, ?int $registerId, ?int $schemaId): ?array {
+	public function evidence(string $verb, string $uid, string|null $objectUuid, int|null $registerId, int|null $schemaId): array|null {
 		if ($this->isAnswerable(verb: $verb) === false) {
 			return null;
 		}
@@ -188,7 +188,7 @@ class MandateEvidence implements MandateEvidenceInterface {
 	 *
 	 * @throws \RuntimeException When a subject is named that cannot be loaded.
 	 */
-	private function subjectOf(?string $uuid, ?int $registerId, ?int $schemaId): ?ObjectEntity {
+	private function subjectOf(string|null $uuid, int|null $registerId, int|null $schemaId): ObjectEntity|null {
 		$uuid = trim((string)$uuid);
 		if ($uuid === '') {
 			return null;

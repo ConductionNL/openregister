@@ -175,7 +175,7 @@ class TimeEntryCaptureService {
 	 *
 	 * @return string|null The task's uuid.
 	 */
-	private function linkedTask(array $linked, string $uid): ?string {
+	private function linkedTask(array $linked, string $uid): string|null {
 		foreach ($linked as $link) {
 			$taskUuid = (string)$link->getTaskId();
 			$isTask = $link->getEntryType() === 'task' && $taskUuid !== '';
@@ -246,7 +246,7 @@ class TimeEntryCaptureService {
 	 *
 	 * @return string|null The client's uuid.
 	 */
-	private function linkedClient(array $linked, string $uid): ?string {
+	private function linkedClient(array $linked, string $uid): string|null {
 		foreach ($linked as $link) {
 			$clientUuid = (string)$link->getClientId();
 			$isClient = $link->getEntryType() === 'client' && $clientUuid !== '';

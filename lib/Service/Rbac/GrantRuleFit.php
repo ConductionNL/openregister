@@ -86,7 +86,7 @@ class GrantRuleFit {
 	 *
 	 * @return array{matchedOn: string[], relative: bool}|null The fit.
 	 */
-	private function fitOfMatch(mixed $match, array $envelope): ?array {
+	private function fitOfMatch(mixed $match, array $envelope): array|null {
 		if (self::isEmptyMatch(match: $match) === true) {
 			return ['matchedOn' => [], 'relative' => false];
 		}

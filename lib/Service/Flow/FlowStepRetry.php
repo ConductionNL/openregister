@@ -97,7 +97,7 @@ final class FlowStepRetry {
 	 *
 	 * @spec openspec/changes/flow-error-branch-and-step-retry/specs/flow-engine/spec.md#requirement-a-failed-step-can-retry-itself-before-it-counts-as-failed
 	 */
-	public static function for(?array $step): ?self {
+	public static function for(array|null $step): self|null {
 		$retry = ($step['retry'] ?? null);
 		if (is_array($retry) === false || self::faults(retry: $retry) !== []) {
 			return null;

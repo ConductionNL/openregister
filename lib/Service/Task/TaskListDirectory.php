@@ -129,7 +129,7 @@ class TaskListDirectory {
 	 *
 	 * @return array{id: int, uri: string, displayName: string, color: string|null, owner: string, shared: bool}|null The entry.
 	 */
-	private function writableListOf(array $calendar, string $caller): ?array {
+	private function writableListOf(array $calendar, string $caller): array|null {
 		if ($this->locator->supportsVtodo(components: ($calendar[self::COMPONENT_SET] ?? null)) === false) {
 			return null;
 		}

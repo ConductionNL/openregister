@@ -532,7 +532,7 @@ class FlowService implements FlowServiceInterface {
 	 * @spec openspec/specs/flow-engine/spec.md#requirement-a-flow-with-a-restricted-step-is-saved-only-by-someone-who-holds-its-right
 	 */
 	#[\Override]
-	public function assertCallerMayAuthor(array $document, ?array $stored=null): void {
+	public function assertCallerMayAuthor(array $document, array|null $stored=null): void {
 		try {
 			$guard = $this->platform->container->get(FlowNodeRightsGuardInterface::class);
 		} catch (Throwable $e) {

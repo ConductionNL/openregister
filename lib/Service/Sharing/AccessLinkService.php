@@ -639,7 +639,7 @@ class AccessLinkService implements AccessLinkServiceInterface {
 	 *
 	 * @spec openspec/changes/or-form-and-journey-registry/tasks.md#task-6-1
 	 */
-	private function requireJourneyTerms(string $subjectType, array $declared, ?string $journey): ?string {
+	private function requireJourneyTerms(string $subjectType, array $declared, string|null $journey): string|null {
 		$journey = $this->trimmedOrNull(value: $journey);
 		$edits = in_array(AccessLink::CAP_EDIT, $declared, true);
 		if ($edits === false && $journey === null) {

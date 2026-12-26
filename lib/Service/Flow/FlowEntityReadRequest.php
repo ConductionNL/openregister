@@ -57,7 +57,7 @@ final class FlowEntityReadRequest {
 	 *
 	 * @spec openspec/changes/flow-engine-sync-nodes-2/specs/flow-sync-nodes-2/spec.md
 	 */
-	public static function forItem(string $entityType, string $template, array $json, array $context): ?self {
+	public static function forItem(string $entityType, string $template, array $json, array $context): self|null {
 		$rendered = FlowValueTemplate::renderTracked(value: $template, json: $json);
 		if (is_scalar($rendered['value']) === false || $rendered['unresolved'] !== []) {
 			return null;
