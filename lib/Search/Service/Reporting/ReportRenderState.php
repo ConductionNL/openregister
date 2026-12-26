@@ -58,6 +58,7 @@ final class ReportRenderState {
 	 *
 	 * @return list<int> The positions.
 	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) ReportSectionWithin is a stateless function class.
 	 * @throws \InvalidArgumentException When a `within`, expression or `keep` cannot be met.
 	 */
 	public function order(array $sections): array {
@@ -81,6 +82,7 @@ final class ReportRenderState {
 	 *
 	 * @return array<string, mixed> The data.
 	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) ReportSectionWithin is a stateless function class.
 	 * @throws \InvalidArgumentException When a `keep` bound is not a computed total.
 	 */
 	public function settle(array $section, array $data): array {
@@ -102,6 +104,8 @@ final class ReportRenderState {
 	 * @param array<string, mixed> $data    Its data.
 	 *
 	 * @return void
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) ReportSectionWithin is a stateless function class.
 	 */
 	private function remember(array $section, array $data): void {
 		$key = ($section['key'] ?? null);

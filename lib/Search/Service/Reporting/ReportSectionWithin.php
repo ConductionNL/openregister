@@ -236,6 +236,8 @@ final class ReportSectionWithin {
 	 * @return list<int> The named sections' positions.
 	 *
 	 * @throws InvalidArgumentException When `keep` names a key that is not a `total` section.
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) ReportSectionKeep::namedKeys reads the section alone.
 	 */
 	private static function keepPositions(array $walk, int $position): array {
 		$positions = [];
