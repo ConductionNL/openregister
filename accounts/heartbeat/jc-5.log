@@ -298,3 +298,5 @@
 - 2026-12-26T04:31:43Z jc-5 run-end 37m reason:story-done-next-taken stories:ConductionNL/pipelinq#5681
 - 2026-12-26T04:43:56Z jc-5 note pipelinq#5693 phpmd red: coupling 14>13 in BlastService, ClientCustomFieldService, AbstractExportService, FullExportService; next run of jc fixes it (step 1a)
 2026-12-26T13:56:04Z jc-5 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
+2026-12-26T14:01:24Z jc-5 end ConductionNL/portaliq#5120 already covered by open PR #5313, claim released
+- 2026-12-26T14:01:24Z jc-5 run-end 20m reason:other: queue empty, my PRs all approved, picked story already covered by PR #5313; PAT expires 2026-12-26 stories:ConductionNL/portaliq#5120
