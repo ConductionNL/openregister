@@ -518,3 +518,7 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 - 2026-12-26T21:37:30Z bb-6 run-end 24m reason:other: context spent after 3 coverage slices and 2 story fixes; review queue held only same-account PRs stories:ConductionNL/buildiq#2605,ConductionNL/humaniq#1742,ConductionNL/portaliq#5097
 2026-12-26T21:42:52Z bb-1 start
 pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
+- 2026-12-26T21:50:37Z bb-2 start
+pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
+- 2026-12-26T22:06:08Z bb-2 end ConductionNL/stackiq#3027 slice PR #3171 (manifest notes test)
+- 2026-12-26T22:06:08Z bb-2 run-end 33m reason:other: review queue fully claimed by others, one coverage slice built stories:ConductionNL/stackiq#3027
