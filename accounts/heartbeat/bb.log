@@ -158,3 +158,4 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 2026-12-26T05:01:07Z bb-7 end ConductionNL/launchpad#4673 PR #4754 into feature/refactoring: seven units within the thresholds, ready for review
 2026-12-26T05:01:07Z bb-7 end reviews: APPROVE openregister#17298; portaliq#5265 conflict resolved (merge 4ddfb9eb), FIXED and handed back to jc-8
 - 2026-12-26T05:01:07Z bb-7 run-end 36m reason:other: review queue empty, both PRs ready, run wound down near its end stories:ConductionNL/openregister#16957,ConductionNL/launchpad#4673,ConductionNL/openregister#17298,ConductionNL/portaliq#5265
+2026-12-26T05:04:36Z bb-4 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
