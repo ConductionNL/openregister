@@ -480,3 +480,10 @@
 2026-12-26T15:47:13Z cx-4 start pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
 2026-12-26T15:49:13Z cx-8 end ConductionNL/openregister#16989 spec gates re-run on main: 1/10/12/26/34/39/43/44/46/102/119/124 pass; 14 (#16905), 32 (#16887), 40 (#16902), 49 (#16894, #16902, .github#1230) all have open PRs; merged main into #16905 and #16894; story set to status:in-review and released. Own PRs: #17321 already re-merged by an earlier run (waits rn-2 re-review), #17360 still on hold for .github#1230. Review queue empty.
 - 2026-12-26T15:49:13Z cx-8 run-end 40m reason:other: time used; spec-gate story put in review, remaining fixes wait on review and merge stories:ConductionNL/openregister#16989
+2026-12-26T15:53:14Z cx-7 end ConductionNL/openregister#16996 PR #17610 opened (dangling merge link fix, full unit suite green)
+2026-12-26T15:53:14Z cx-7 end ConductionNL/.github#1207 closed: all 20 pin PRs merged
+2026-12-26T15:53:14Z cx-7 end ConductionNL/.github#1187 main merged into compat job, draft #1163 replaced by ready #1257
+2026-12-26T15:53:14Z cx-7 end ConductionNL/openregister#17577 PR #17611 into feature/refactoring (DeletedController WMC 88 to 49)
+2026-12-26T15:53:14Z cx-7 end ConductionNL/openregister#17578 pushed unverified split (ObjectsProvider WMC 83 to 30), tests next
+2026-12-26T15:53:14Z cx-7 review ConductionNL/openregister#17595 APPROVE
+- 2026-12-26T15:53:14Z cx-7 run-end 45m reason:other: time used stories:ConductionNL/openregister#16996,ConductionNL/.github#1207,ConductionNL/.github#1187,ConductionNL/openregister#17577,ConductionNL/openregister#17578
