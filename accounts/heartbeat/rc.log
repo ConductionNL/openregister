@@ -461,3 +461,5 @@ pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=prese
 pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
 2026-12-26T19:03:43Z rc-5 end ConductionNL/thematiq#3757 four coverage slices PRs 3832-3834 (links proven by broken lines); portaliq#5111 archive PR 5428; humaniq#1791 closed; shillinq#4224 QUESTION posted
 - 2026-12-26T19:03:43Z rc-5 run-end 25m reason:context-full stories:ConductionNL/thematiq#3757,ConductionNL/portaliq#5111,ConductionNL/humaniq#1791,ConductionNL/shillinq#4224
+2026-12-26T19:14:29Z rc-2 end ConductionNL/pipelinq#5603 29 A to M scenarios linked or covered across PRs #5756 to #5792, each seen failing when broken; stories #5770 and #5790 opened for drift found
+- 2026-12-26T19:14:29Z rc-2 run-end 40m reason:other: the review queue was empty and nothing was assigned; the rest of the A to M scenarios need a browser, so the run was stopped at its plateau, short of 45m stories:ConductionNL/pipelinq#5727,ConductionNL/pipelinq#5603
