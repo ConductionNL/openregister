@@ -1,20 +1,18 @@
-# PRs the pool merge held at 2026-12-26T03:36:08Z: <repo>#<n> <reason>. Rewritten every run; red-PR stories fix these.
-humaniq#1785 new red: check;
-integriq#5284 not mergeable (CONFLICTING)
+# PRs the pool merge held at 2026-12-26T04:04:47Z: <repo>#<n> <reason>. Rewritten every run; red-PR stories fix these.
 openregister#16502 not mergeable (CONFLICTING)
-openregister#16886 new red: Newman API Test Suite;
 openregister#16894 new red: Frontend Coverage Newman API Test Suite PHPUnit (PHP 8.4, NC stable35, sqlite);
 openregister#16896 new red: Frontend Coverage Hydra Gates Newman API Test Suite;
 openregister#16905 new red: Frontend Coverage Hydra Gates Newman API Test Suite;
 openregister#16913 not mergeable (CONFLICTING)
 openregister#16926 new red: Frontend Coverage Frontend Tests (unit) Newman API Test Suite;
-openregister#17030 not mergeable (CONFLICTING)
 openregister#17057 new red: Frontend Coverage Newman API Test Suite;
 openregister#17143 new red: Frontend Coverage Hydra Gates Newman API Test Suite;
 openregister#17223 not mergeable (CONFLICTING)
 openregister#17278 not mergeable (CONFLICTING)
+portaliq#4846 not mergeable (CONFLICTING)
 portaliq#4982 new red: validate;
 portaliq#5005 not mergeable (CONFLICTING)
+portaliq#5021 not mergeable (CONFLICTING)
 portaliq#5022 new red: validate;
+portaliq#5039 not mergeable (CONFLICTING)
 portaliq#5149 new red: Hydra Gates;
-versioniq#1232 new red: check;
