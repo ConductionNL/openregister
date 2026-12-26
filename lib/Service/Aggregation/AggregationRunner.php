@@ -1091,13 +1091,7 @@ class AggregationRunner implements AggregationRunnerInterface, AdhocAggregationI
 	 * @return array<string, mixed>|null
 	 */
 	private function nativeAdhocEnvelope(AdhocAggregationRun $run): ?array {
-		$native = $this->tryNativeWithSpec(
-			request: new NativeAggregationRequest(
-				register: $run->register,
-				schema: $run->schema,
-				spec: $this->adhocNativeSpec(run: $run)
-			)
-		);
+		$native = $this->tryNativeWithSpec(request: $this->adhocNativeRequest(run: $run));
 		if ($native === null) {
 			return null;
 		}
@@ -1107,6 +1101,22 @@ class AggregationRunner implements AggregationRunnerInterface, AdhocAggregationI
 			'cached' => false,
 		] + $native;
 	}//end nativeAdhocEnvelope()
+
+	/**
+	 * The native-path request of an ad-hoc run: its register and schema with
+	 * the run's native spec.
+	 *
+	 * @param AdhocAggregationRun $run The resolved ad-hoc run.
+	 *
+	 * @return NativeAggregationRequest
+	 */
+	private function adhocNativeRequest(AdhocAggregationRun $run): NativeAggregationRequest {
+		return new NativeAggregationRequest(
+			register: $run->register,
+			schema: $run->schema,
+			spec: $this->adhocNativeSpec(run: $run)
+		);
+	}//end adhocNativeRequest()
 
 	/**
 	 * The native-path spec of an ad-hoc run: its query's metric, field,
@@ -2567,23 +2577,13 @@ class AggregationRunner implements AggregationRunnerInterface, AdhocAggregationI
 	 * @return float|null The mean, or null when no numeric rows were seen.
 	 */
 	private function avg(array $rows, string $field): ?float {
-		$sum = 0.0;
-		$count = 0;
-		foreach ($rows as $row) {
-			$value = $row[$field] ?? null;
-			if (is_numeric($value) === false) {
-				continue;
-			}
-
-			$sum += (float)$value;
-			$count++;
-		}
-
-		if ($count === 0) {
+		$values = $this->numericValues(rows: $rows, field: $field);
+		if ($values === []) {
 			return null;
 		}
 
-		return ($sum / (float) $count);
+		$sum = array_reduce($values, fn (float $a, float $b) => $a + $b, 0.0);
+		return ($sum / (float) count($values));
 	}//end avg()
 
 	/**
@@ -2612,21 +2612,31 @@ class AggregationRunner implements AggregationRunnerInterface, AdhocAggregationI
 	private function applyFilter(array $rows, array $filter): array {
 		$result = [];
 		foreach ($rows as $row) {
-			$keep = true;
-			foreach ($filter as $field => $criterion) {
-				if ($this->criterionMatches(value: ($row[$field] ?? null), criterion: $criterion) === false) {
-					$keep = false;
-					break;
-				}
-			}
-
-			if ($keep === true) {
+			if ($this->rowMatchesFilter(row: $row, filter: $filter) === true) {
 				$result[] = $row;
 			}
 		}
 
 		return $result;
 	}//end applyFilter()
+
+	/**
+	 * Whether one row satisfies every criterion of an operator-style filter.
+	 *
+	 * @param array<string, mixed> $row    The row to test.
+	 * @param array<string, mixed> $filter Field => criterion.
+	 *
+	 * @return bool
+	 */
+	private function rowMatchesFilter(array $row, array $filter): bool {
+		foreach ($filter as $field => $criterion) {
+			if ($this->criterionMatches(value: ($row[$field] ?? null), criterion: $criterion) === false) {
+				return false;
+			}
+		}
+
+		return true;
+	}//end rowMatchesFilter()
 
 	/**
 	 * Whether one row value satisfies one filter criterion.
@@ -3005,13 +3015,25 @@ class AggregationRunner implements AggregationRunnerInterface, AdhocAggregationI
 			return null;
 		}
 
-		$statement = new NativeAggregationStatement(
+		return $this->runNativeQuery(statement: $this->nativeStatementFor(query: $query, spec: $spec), spec: $spec);
+	}//end tryNativeSingleMetric()
+
+	/**
+	 * The statement of a single-metric native query: its aggregate SQL over the
+	 * spec's field, and whether the spec asks for a cumulative series.
+	 *
+	 * @param NativeAggregationQuery $query The query with its WHERE built.
+	 * @param array<string, mixed>   $spec  The native spec (field, cumulative).
+	 *
+	 * @return NativeAggregationStatement
+	 */
+	private function nativeStatementFor(NativeAggregationQuery $query, array $spec): NativeAggregationStatement {
+		return new NativeAggregationStatement(
 			query: $query,
 			aggSql: $this->nativeAggregateSql(query: $query, field: $spec['field']),
 			cumulative: $spec['cumulative']
 		);
-		return $this->runNativeQuery(statement: $statement, spec: $spec);
-	}//end tryNativeSingleMetric()
+	}//end nativeStatementFor()
 
 	/**
 	 * The native query over the schema's table with its WHERE built, or null when it cannot run.
@@ -3027,25 +3049,37 @@ class AggregationRunner implements AggregationRunnerInterface, AdhocAggregationI
 	 * @spec openspec/specs/aggregation-api/spec.md
 	 */
 	private function nativeQueryFor(NativeAggregationRequest $request, string $platform): ?NativeAggregationQuery {
-		$spec      = $request->spec;
+		$query = $this->nativeQueryShell(request: $request, platform: $platform);
+		if ($query === null || $this->buildNativeWhere(query: $query, request: $request) === false) {
+			return null;
+		}
+
+		$this->addNativeFilterPredicates(query: $query, filter: $request->spec['filter']);
+		return $query;
+	}//end nativeQueryFor()
+
+	/**
+	 * The native query over the schema's table, before its WHERE is built, or
+	 * null when the schema has no table.
+	 *
+	 * @param NativeAggregationRequest $request  The register, schema and spec.
+	 * @param string                   $platform The database platform name.
+	 *
+	 * @return NativeAggregationQuery|null
+	 */
+	private function nativeQueryShell(NativeAggregationRequest $request, string $platform): ?NativeAggregationQuery {
 		$tableName = $this->magicMapper->getTableNameForRegisterSchema(register: $request->register, schema: $request->schema);
 		if ($tableName === '') {
 			return null;
 		}
 
-		$query = new NativeAggregationQuery(
+		return new NativeAggregationQuery(
 			platform: $platform,
 			quote: $this->identifierQuote(platform: $platform),
 			tableName: $tableName,
-			metric: $spec['metric']
+			metric: $request->spec['metric']
 		);
-		if ($this->buildNativeWhere(query: $query, request: $request) === false) {
-			return null;
-		}
-
-		$this->addNativeFilterPredicates(query: $query, filter: $spec['filter']);
-		return $query;
-	}//end nativeQueryFor()
+	}//end nativeQueryShell()
 
 	/**
 	 * Whether the native SQL supports the request's shape, metric and filter on this platform.
@@ -4068,16 +4102,29 @@ class AggregationRunner implements AggregationRunnerInterface, AdhocAggregationI
 			$value = $row['agg'];
 		}
 
-		if ($query->metric === 'count') {
-			return ['value' => (int) ($value ?? 0)];
+		return ['value' => $this->scalarAggValue(metric: $query->metric, value: $value)];
+	}//end runNativeScalarQuery()
+
+	/**
+	 * The value of a native scalar aggregate as the API reports it: an int for
+	 * count (0 when empty), a float for a numeric string, otherwise as read.
+	 *
+	 * @param string $metric The metric that was computed.
+	 * @param mixed  $value  The raw `agg` column, null when no row came back.
+	 *
+	 * @return mixed
+	 */
+	private function scalarAggValue(string $metric, mixed $value): mixed {
+		if ($metric === 'count') {
+			return (int) ($value ?? 0);
 		}
 
 		if (is_string($value) === true) {
-			$value = (float) $value;
+			return (float) $value;
 		}
 
-		return ['value' => $value];
-	}//end runNativeScalarQuery()
+		return $value;
+	}//end scalarAggValue()
 
 	/**
 	 * Multi-metric native dispatch (REQ-AGG-102).
