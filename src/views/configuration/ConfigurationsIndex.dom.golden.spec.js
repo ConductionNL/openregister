@@ -282,4 +282,15 @@ describe('ConfigurationsIndex table', () => {
 		wrapper.vm.toggleSelectAll(true)
 		expect(wrapper.vm.selectedConfigurations).toEqual([1, 2, 3])
 	})
+
+	it('empties the selection from select all and leaves the store list as it was', async () => {
+		const wrapper = await mounted(CONFIGURATIONS)
+		const { configurationStore } = jest.requireMock('../../store/store.js')
+		const before = [...configurationStore.configurationList]
+		wrapper.vm.toggleSelectAll(true)
+		expect(wrapper.vm.selectedConfigurations).toHaveLength(3)
+		wrapper.vm.toggleSelectAll(false)
+		expect(wrapper.vm.selectedConfigurations).toEqual([])
+		expect(configurationStore.configurationList).toEqual(before)
+	})
 })

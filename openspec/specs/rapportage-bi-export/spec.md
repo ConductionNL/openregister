@@ -148,6 +148,7 @@ Register objects MUST be exportable in CSV (already implemented via `ExportServi
 - @e2e exclude covered by tests/Unit/Controller/ObjectExportControllerTest.php::testExportReturnsOdsWithTheSameSheetAsExcel (phpunit)
 
 #### Scenario: Export entire register to multi-sheet Excel
+<!-- @e2e exclude covered by PHPUnit ExportServiceTest::testExportToExcelWithRegisterExportsAllSchemas (one sheet per schema, titled with the slug) and ::testExportToCsvThrowsForMultipleSchemas (CSV refuses a multi-schema export). DRIFT: there is no ODS exporter, so the ODS clause is not asserted (phpunit). -->
 - **GIVEN** register `gemeente-register` with schemas `personen` (500 objects) and `adressen` (800 objects)
 - **WHEN** the user exports the register without specifying a schema
 - **THEN** `ExportService::exportToExcel()` SHALL create one sheet per schema (per existing `populateSheet()`)
@@ -344,6 +345,7 @@ The system MUST generate audit reports from the existing `AuditTrailMapper` data
 - **WHEN** the audit report includes a summary section
 - **THEN** the summary MUST include action distribution as already computed by `DashboardService::getAuditTrailActionDistribution()`
 - **AND** the most active objects list as computed by `DashboardService::getMostActiveObjects()`
+- @e2e exclude covered by tests/Unit/Service/Audit/AuditReportTest.php::testTheSummaryCountsActionsAndTheMostActiveObjectsFromTheListedRows (phpunit)
 
 #### Scenario: User activity audit report
 @e2e exclude an HTTP contract (userId-filtered entries and summary from GET /api/reports/audit) with no screen of its own; asserted by PHPUnit
