@@ -1,13 +1,19 @@
-# PRs the pool merge held at 2026-12-26T05:35:44Z: <repo>#<n> <reason>. Rewritten every run; red-PR stories fix these.
-learniq#3648 not mergeable (CONFLICTING)
+# PRs the pool merge held at 2026-12-26T06:05:45Z: <repo>#<n> <reason>. Rewritten every run; red-PR stories fix these.
+dossiq#10170 new red: Install packages on a clean instance;
 openregister#16502 not mergeable (CONFLICTING)
 openregister#16913 not mergeable (CONFLICTING)
-openregister#17057 new red: Frontend Coverage;
-openregister#17143 new red: Frontend Coverage Hydra Gates;
-openregister#17223 not mergeable (CONFLICTING)
+openregister#17053 not mergeable (CONFLICTING)
+openregister#17057 new red: Frontend Coverage Newman API Test Suite;
+openregister#17143 new red: Frontend Coverage Hydra Gates Newman API Test Suite;
+openregister#17283 new red: Newman API Test Suite;
 openregister#17307 not mergeable (CONFLICTING)
 portaliq#4846 not mergeable (CONFLICTING)
 portaliq#4982 new red: validate;
 portaliq#5005 not mergeable (CONFLICTING)
 portaliq#5022 new red: validate;
+portaliq#5030 not mergeable (CONFLICTING)
+portaliq#5050 not mergeable (CONFLICTING)
+portaliq#5146 not mergeable (CONFLICTING)
+portaliq#5147 not mergeable (CONFLICTING)
+portaliq#5148 not mergeable (CONFLICTING)
 portaliq#5149 new red: Hydra Gates;
