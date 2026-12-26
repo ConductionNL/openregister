@@ -55,6 +55,7 @@ use OCA\OpenRegister\Kernel\Contracts\Core\AuditEntry;
 use OCA\OpenRegister\Kernel\Contracts\Core\AuditActor;
 use OCA\OpenRegister\Kernel\Contracts\Core\AuditChange;
 use OCA\OpenRegister\Kernel\Contracts\Core\AuditEntryWriterInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\SettingsUpdateAuditInterface;
 use OCP\IUserSession;
 use Psr\Log\LoggerInterface;
 use Symfony\Component\Uid\Uuid;
@@ -64,7 +65,7 @@ use Symfony\Component\Uid\Uuid;
  *
  * @spec openspec/specs/audit-trail-immutable/spec.md
  */
-class SettingsChangeAuditor {
+class SettingsChangeAuditor implements SettingsUpdateAuditInterface {
 
 	/**
 	 * The action a per-key settings change carries.
