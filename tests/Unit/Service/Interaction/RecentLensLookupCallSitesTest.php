@@ -77,6 +77,8 @@ class RecentLensLookupCallSitesTest extends TestCase {
 		'lib/Service/Object/ObjectActivityAudit.php' => ['record'],
 		'lib/Service/Object/ClassificationFloorCheck.php' => ['check'],
 		'lib/Service/Integration/ContactCasesReader.php' => ['read'],
+		// $objects is OAuth2CredentialObjects, whose find() wraps ObjectService::find() in asLookup().
+		'lib/Service/Credential/OAuth2MetadataWriter.php' => ['uuidOf', 'write'],
 	];
 
 	/**
