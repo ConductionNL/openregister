@@ -18,7 +18,7 @@ use OCA\OpenRegister\Service\Flow\Timer\SlaCalculator;
 /**
  * A calendar trigger's moment: the date plus the offset, counted in working time when a calendar is named.
  *
- * @spec openspec/changes/flow-calendar-and-webhook-triggers/specs/flow-engine/spec.md
+ * @spec openspec/changes/archive/2026-12-05-flow-calendar-and-webhook-triggers/specs/flow-engine/spec.md
  */
 class TriggerCalendarMomentTest extends TestCase {
 

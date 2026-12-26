@@ -189,6 +189,13 @@ class CrossRegisterReportTest extends TestCase {
 		$this->report()->totals(metric: 'avg', field: 'bedrag');
 	}//end testAnAverageCannotBeCombinedAcrossRegisters()
 
+	public function testADistinctCountCannotBeCombinedAcrossRegisters(): void {
+		$this->runner->expects($this->never())->method('runAdhocByRef');
+
+		$this->expectException(InvalidArgumentException::class);
+		$this->report()->totals(metric: 'count_distinct', field: 'zaaktype');
+	}//end testADistinctCountCannotBeCombinedAcrossRegisters()
+
 	public function testTheSeriesHasOneLineUpPerRegisterWithEveryMonth(): void {
 		$this->answer(
 			[

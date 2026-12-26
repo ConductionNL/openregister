@@ -10,8 +10,9 @@
  *   term     := factor (("*" | "/") factor)*
  *   factor   := number | "(" expr ")" | "-" factor | call
  *   call     := COUNT "(" "*" ")" | COUNT "(" field ("=" | "!=") string ")"
- *             | (SUM | AVG | MIN | MAX) "(" field ")"
+ *             | (COUNT_DISTINCT | SUM | AVG | MIN | MAX) "(" field ")"
  *             | DATEDIFF "(" field "," field ["," unit] ")"
+ *             | (WITHIN | GROUPS) "(" section key ")"
  *   field    := a property name or `@self.<name>`
  *   string   := '...' or "..."
  *
@@ -58,12 +59,33 @@ final class ReportMetricExpression {
 	 *
 	 * @var array<string, string>
 	 */
-	private const AGGREGATES = ['COUNT' => 'count', 'SUM' => 'sum', 'AVG' => 'avg', 'MIN' => 'min', 'MAX' => 'max'];
+	private const AGGREGATES = [
+		'COUNT'          => 'count',
+		'COUNT_DISTINCT' => 'count_distinct',
+		'SUM'            => 'sum',
+		'AVG'            => 'avg',
+		'MIN'            => 'min',
+		'MAX'            => 'max',
+	];
 
 	/**
 	 * The metric name of a DATEDIFF call, as `evaluate()` hands it to the aggregator.
 	 */
 	public const DATEDIFF = 'datediff';
+
+	/**
+	 * The metric name of a WITHIN call: the size of a named section's key set.
+	 *
+	 * @spec openspec/changes/report-section-within/specs/rapportage-bi-export/spec.md#requirement-a-report-section-may-be-limited-to-the-members-of-another-section
+	 */
+	public const WITHIN = 'within';
+
+	/**
+	 * The metric name of a GROUPS call: the number of groups a named section kept.
+	 *
+	 * @spec openspec/changes/report-section-within/specs/rapportage-bi-export/spec.md#requirement-a-report-section-may-be-limited-to-the-members-of-another-section
+	 */
+	public const GROUPS = 'groups';
 
 	/**
 	 * The units of DATEDIFF, in seconds.
@@ -135,9 +157,11 @@ final class ReportMetricExpression {
 	 * @return float|null The value, or null when it divides by zero or an aggregation has no value.
 	 *
 	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-custom-calculated-metrics
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) ReportMetricTree is a stateless calculator over the parsed tree.
 	 */
 	public function evaluate(callable $aggregate): ?float {
-		return self::value(node: $this->tree, aggregate: $aggregate);
+		return ReportMetricTree::valueOf(node: $this->tree, aggregate: $aggregate);
 	}//end evaluate()
 
 	/**
@@ -360,6 +384,10 @@ final class ReportMetricExpression {
 			return $this->parseDateDiff();
 		}
 
+		if (in_array(strtoupper($name), ['WITHIN', 'GROUPS'], true) === true) {
+			return $this->parseSectionCall(name: $name);
+		}
+
 		$metric = self::aggregateOf(name: $name);
 		$this->expect(operator: '(');
 		if ($metric === 'count') {
@@ -384,7 +412,7 @@ final class ReportMetricExpression {
 	private static function aggregateOf(string $name): string {
 		return self::AGGREGATES[strtoupper($name)] ?? throw new InvalidArgumentException(
 			sprintf(
-				'Unknown function "%s" in the metric expression; use one of %s, DATEDIFF',
+				'Unknown function "%s" in the metric expression; use one of %s, DATEDIFF, WITHIN, GROUPS',
 				$name,
 				implode(', ', array_keys(self::AGGREGATES))
 			)
@@ -408,6 +436,29 @@ final class ReportMetricExpression {
 
 		return $this->parseCountCondition(field: $field);
 	}//end parseCountArguments()
+
+	/**
+	 * A WITHIN or GROUPS call: the key of another section of the template.
+	 *
+	 * @param string $name The function name.
+	 *
+	 * @return array{metric: string, field: string, filter: array<string, mixed>}
+	 *
+	 * @throws InvalidArgumentException When the key is missing.
+	 *
+	 * @spec openspec/changes/report-section-within/specs/rapportage-bi-export/spec.md#requirement-a-report-section-may-be-limited-to-the-members-of-another-section
+	 */
+	private function parseSectionCall(string $name): array {
+		$this->expect(operator: '(');
+		$key = $this->take(kinds: ['name'], message: sprintf('%s needs the key of a section', strtoupper($name)));
+		$this->expect(operator: ')');
+
+		$metric = self::GROUPS;
+		if (strtoupper($name) === 'WITHIN') {
+			$metric = self::WITHIN;
+		}
+		return ['metric' => $metric, 'field' => $key, 'filter' => []];
+	}//end parseSectionCall()
 
 	/**
 	 * The arguments of DATEDIFF: two date fields and an optional unit.
@@ -479,80 +530,4 @@ final class ReportMetricExpression {
 
 		return ['metric' => 'count', 'field' => null, 'filter' => [$field => $filterValue]];
 	}//end parseCountCondition()
-
-	/**
-	 * The value of a node.
-	 *
-	 * @param array<string, mixed> $node      The node.
-	 * @param callable             $aggregate The aggregation callback.
-	 *
-	 * @return float|null
-	 */
-	private static function value(array $node, callable $aggregate): ?float {
-		if (array_key_exists('number', $node) === true) {
-			return (float)$node['number'];
-		}
-
-		if (array_key_exists('metric', $node) === true) {
-			return self::aggregated(node: $node, aggregate: $aggregate);
-		}
-
-		return self::combined(node: $node, aggregate: $aggregate);
-	}//end value()
-
-	/**
-	 * The value of an aggregation node, as the aggregator answers it.
-	 *
-	 * @param array<string, mixed> $node      The aggregation node.
-	 * @param callable             $aggregate The aggregation callback.
-	 *
-	 * @return float|null The value, or null when the aggregation has none.
-	 */
-	private static function aggregated(array $node, callable $aggregate): ?float {
-		$result = $aggregate($node['metric'], $node['field'], $node['filter'], ($node['dates'] ?? []));
-		if ($result === null) {
-			return null;
-		}
-
-		return (float)$result;
-	}//end aggregated()
-
-	/**
-	 * The value of an operator node over its two operands.
-	 *
-	 * @param array<string, mixed> $node      The operator node.
-	 * @param callable             $aggregate The aggregation callback.
-	 *
-	 * @return float|null The value, or null when an operand has none or it divides by zero.
-	 */
-	private static function combined(array $node, callable $aggregate): ?float {
-		$left = self::value(node: $node['left'], aggregate: $aggregate);
-		$right = self::value(node: $node['right'], aggregate: $aggregate);
-		if ($left === null || $right === null) {
-			return null;
-		}
-
-		return match ($node['op']) {
-			'+' => $left + $right,
-			'-' => $left - $right,
-			'*' => $left * $right,
-			default => self::divide(left: $left, right: $right),
-		};
-	}//end combined()
-
-	/**
-	 * Divide, null for a division by zero.
-	 *
-	 * @param float $left  The dividend.
-	 * @param float $right The divisor.
-	 *
-	 * @return float|null
-	 */
-	private static function divide(float $left, float $right): ?float {
-		if ($right === 0.0) {
-			return null;
-		}
-
-		return $left / $right;
-	}//end divide()
 }//end class

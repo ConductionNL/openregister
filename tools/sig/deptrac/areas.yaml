@@ -3874,6 +3874,8 @@ deptrac:
         - type: directory
           value: 'lib/Service/SchemaImport/Fetch/[^/]*$'
         - type: directory
+          value: 'lib/Service/SchemaImport/Objecttypen/[^/]*$'
+        - type: directory
           value: 'lib/Service/SchemaImport/Provider/[^/]*$'
         - type: directory
           value: 'lib/Service/SchemaImport/Ref/[^/]*$'
@@ -4111,6 +4113,8 @@ deptrac:
           value: 'lib/Service/Sharing/SharePrincipalRepair[.]php$'
         - type: directory
           value: 'lib/Service/Survivorship/[^/]*$'
+        - type: directory
+          value: 'lib/Service/Urn/[^/]*$'
         - type: directory
           value: 'lib/Service/Vectorization/Strategies/[^/]*$'
         - type: directory
@@ -8609,6 +8613,8 @@ deptrac:
           value: 'lib/Controller/Support/ConversationFailure[.]php$'
         - type: directory
           value: 'lib/Controller/Support/ObjectCollectionsControllerServices[.]php$'
+        - type: directory
+          value: 'lib/Dashboard/DashboardLeafScripts[.]php$'
         - type: directory
           value: 'lib/Dashboard/IntegrationDashboardWidget[.]php$'
         - type: directory
