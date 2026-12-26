@@ -84,12 +84,14 @@ class ConfigurationFlowTransfer implements ConfigurationFlowTransferInterface {
 	 *
 	 * @param FlowMapperInterface     $flowMapper         Resolves, inserts and updates flows.
 	 * @param LoggerInterface         $logger             Logs skipped and failed flows.
-	 * @param FlowVersionService|null $flowVersionService Publishes an imported flow; null leaves it a draft.
+	 * @param FlowVersionService|null            $flowVersionService Publishes an imported flow; null leaves it a draft.
+	 * @param FlowTriggerValidatorInterface|null $triggerValidator   Checks an imported trigger's `runAs` against the importer's grants.
 	 */
 	public function __construct(
 		private readonly FlowMapperInterface $flowMapper,
 		private readonly LoggerInterface $logger,
 		private readonly ?FlowVersionService $flowVersionService = null,
+		private readonly ?FlowTriggerValidatorInterface $triggerValidator = null,
 	) {
 	}//end __construct()
 
@@ -209,10 +211,51 @@ class ConfigurationFlowTransfer implements ConfigurationFlowTransferInterface {
 
 		$flow = $this->flowToMutate(existingFlow: $existingFlow, uuid: $uuid, owner: $owner, organisation: $organisation);
 		$this->applyImportedFlowFields(flow: $flow, data: $data);
+		$this->validateImportedTriggers(flow: $flow);
 		$flow->setUpdated(new DateTime());
 
 		return $this->publishImportedFlow(flow: $this->persistFlow(flow: $flow, isNew: ($existingFlow === null)));
 	}//end importFlowEntry()
+
+	/**
+	 * Hold an imported flow's triggers to the same delegation check as a flow saved through the API.
+	 *
+	 * A bundle can come from a URL, a Git source or an app, so whoever wrote it
+	 * is not the administrator who imports it. Any `runAsDeclaredBy` the bundle
+	 * carries is dropped first: that stamp is written by the server only, and a
+	 * forged one would make the fire-time check skip the grant. The validator
+	 * then refuses a `runAs` the importing user holds no grant for, and stamps
+	 * the importer when they do. A refusal throws, and the import counts the
+	 * flow as skipped.
+	 *
+	 * @param Flow $flow The imported flow, before it is written.
+	 *
+	 * @return void
+	 *
+	 * @throws \InvalidArgumentException When a trigger names a user the importer may not act as.
+	 *
+	 * @spec openspec/specs/delegation-grants/spec.md
+	 */
+	private function validateImportedTriggers(Flow $flow): void {
+		$nodes = ($flow->getNodes() ?? []);
+		$stripped = false;
+		foreach ($nodes as $index => $node) {
+			if (is_array($node) === false || is_array($node['config'] ?? null) === false
+				|| array_key_exists(FlowTriggerValidator::CONFIG_DECLARED_BY, $node['config']) === false
+			) {
+				continue;
+			}
+
+			unset($nodes[$index]['config'][FlowTriggerValidator::CONFIG_DECLARED_BY]);
+			$stripped = true;
+		}
+
+		if ($stripped === true) {
+			$flow->setNodes($nodes);
+		}
+
+		$this->triggerValidator?->validate(flow: $flow);
+	}//end validateImportedTriggers()
 
 	/**
 	 * The trimmed uuid of an imported flow, or null (logged) when it has none.
