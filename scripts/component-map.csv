@@ -5705,6 +5705,8 @@ Service/Object/CorrectionServiceInterface.php,,Service,,,,,Compliance
 Controller/Support/CorrectionsControllerServices.php,,Controller,,,,,Compliance
 Service/Object/Correction.php,,Service,,,,,Compliance
 Service/Object/CorrectionAuditing.php,,Service,,,,,Compliance
+Service/Object/CorrectionWrite.php,,Service,,,,,Compliance
+Service/Object/CorrectionAuditRecorder.php,,Service,,,,,Compliance
 Service/ApiCaller/RouteCallers.php,,Service,,,,,Platform
 Service/Notification/AddressDeliveryServices.php,,Service,,,,,Notifications
 Service/Notification/ClearedMailing.php,,Service,,,,,Notifications
