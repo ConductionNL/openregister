@@ -3516,7 +3516,7 @@ Service/Portal/PortalSubjectAssertion.php,97,Service,Work,Work/Service/Portal/Po
 Service/Portal/PortalTaskDeliveryService.php,68,Service,Work,Work/Service/Portal/PortalTaskDeliveryService.php,1,342,Processes
 Service/Portal/PortalTaskService.php,223,Service,Work,Work/Service/Portal/PortalTaskService.php,0,,Processes
 Service/ProcessingLogService.php,264,Service,Compliance,Compliance/Service/ProcessingLogService.php,0,,Compliance
-Service/PropertyAccessRequest.php,30,Service,Flows,Flows/Service/PropertyAccessRequest.php,0,,Core
+Service/PropertyAccessRequest.php,30,Service,Flows,Flows/Service/PropertyAccessRequest.php,0,,Kernel
 Service/PropertyRbacHandler.php,375,Service,Flows,Flows/Service/PropertyRbacHandler.php,6,53,Core
 Service/Quality/DedupAnnotationValidator.php,87,Service,Service,Service/Quality/DedupAnnotationValidator.php,0,,Core
 Service/Quality/QualityAnnotationValidator.php,80,Service,Service,Service/Quality/QualityAnnotationValidator.php,0,,Core
@@ -3937,6 +3937,9 @@ Service/Translation/TranslationProviderInterface.php,7,Service,Configuration,Con
 Service/TranslationProjectionService.php,183,Service,Configuration,Configuration/Service/TranslationProjectionService.php,0,114,Core
 Service/TranslationStatusService.php,143,Service,Configuration,Configuration/Service/TranslationStatusService.php,0,200,Core
 Service/UrnService.php,214,Service,Service,Service/UrnService.php,0,106,Core
+Service/Urn/UrnCatalogLookup.php,,Service,,,,,Core
+Service/Urn/UrnInstanceSlug.php,,Service,,,,,Core
+Service/Urn/UrnMoveTrail.php,,Service,,,,,Core
 Service/UserLinkWriter.php,50,Service,Integrations,Integrations/Service/UserLinkWriter.php,0,,Integrations
 Service/UserMigration/ImportReport.php,20,Service,Service,Service/UserMigration/ImportReport.php,0,,Platform
 Service/UserMigration/ImportTarget.php,43,Service,Service,Service/UserMigration/ImportTarget.php,0,,Platform
@@ -4360,7 +4363,7 @@ Command/PruneRetiredSchemasRun.php,,Command,,,,,Core
 Command/PurgeCandidate.php,,Command,,,,,Core
 Command/PurgeCandidates.php,,Command,,,,,Core
 Command/PurgeRun.php,,Command,,,,,Core
-Command/RegisterRepairOptions.php,,Command,,,,,Core
+Command/RegisterRepairOptions.php,,Command,,,,,Kernel
 Command/ResetToShippedRun.php,,Command,,,,,Configuration
 Command/RetiredSchemaRow.php,,Command,,,,,Core
 Command/RetiredSlugRows.php,,Command,,,,,Core
@@ -4722,7 +4725,7 @@ Service/DeclaredRow.php,,Service,,,,,Core
 Service/DeepLinkRegistryServiceInterface.php,,Service,,,,,Kernel
 Service/CommentsCollectionCatalog.php,,Service,,,,,Processes
 Service/DeepLinkResolverInterface.php,,Service,,,,,Kernel
-Service/DemoDataServiceInterface.php,,Service,,,,,Core
+Service/DemoDataServiceInterface.php,,Service,,,,,Kernel
 Service/DescriptorImportTarget.php,,Service,,,,,Configuration
 Service/DescriptorReimportRun.php,,Service,,,,,Configuration
 Service/DisposalSweep.php,,Service,,,,,Compliance
@@ -4820,13 +4823,14 @@ Service/PropertyRbacCaller.php,,Service,,,,,Core
 Service/PropertyRbacHandlerInterface.php,,Service,,,,,Core
 Service/PropertyRbacRules.php,,Service,,,,,Core
 Service/PropertyTranslation.php,,Service,,,,,Configuration
+Service/PropertyTranslator.php,,Service,,,,,Configuration
 Service/PropertyWriteCheck.php,,Service,,,,,Core
 Service/ProtectedCarryForward.php,,Service,,,,,Core
 Service/ProtectedPropertyRead.php,,Service,,,,,Core
 Service/RateLimitResetInterface.php,,Service,,,,,Core
 Service/ReadCaptureRun.php,,Service,,,,,Compliance
 Service/RecordUpdate.php,,Service,,,,,Kernel
-Service/RegisterDescriptorServiceInterface.php,,Service,,,,,Core
+Service/RegisterDescriptorServiceInterface.php,,Service,,,,,Kernel
 Service/RegisterImportCall.php,,Service,,,,,Configuration
 Service/RegisterImportDocument.php,,Service,,,,,Configuration
 Service/RegisterImportRoute.php,,Service,,,,,Configuration
@@ -4852,13 +4856,13 @@ Service/ScheduledReportExporters.php,,Service,,,,,Configuration
 Service/ScheduledReportNotice.php,,Service,,,,,Configuration
 Service/ScheduledReportOwnerServices.php,,Service,,,,,Configuration
 Service/ScheduledReportStores.php,,Service,,,,,Configuration
-Service/SchemaApplicationMigratorInterface.php,,Service,,,,,Core
+Service/SchemaApplicationMigratorInterface.php,,Service,,,,,Kernel
 Service/SchemaCascade.php,,Service,,,,,Compliance
 Service/SchemaCascadeRun.php,,Service,,,,,Compliance
 Service/SchemaDeletionStores.php,,Service,,,,,Compliance
 Service/SchemaMagicTables.php,,Service,,,,,Compliance
 Service/SchemaObjectTally.php,,Service,,,,,Core
-Service/SchemaProperty.php,,Service,,,,,Core
+Service/SchemaProperty.php,,Service,,,,,Kernel
 Service/SchemaSplitRun.php,,Service,,,,,Configuration
 Service/SchemaTableEmptier.php,,Service,,,,,Compliance
 Service/SchemaTeardownGuard.php,,Service,,,,,Compliance
@@ -5627,6 +5631,9 @@ Service/Task/OverdueOpenTasks.php,,Service,,,,,Processes
 Event/ObjectWriteRequestEvent.php,,Event,,,,,Kernel
 Listener/WebhookRequestInterceptionListener.php,,Listener,,,,,Integrations
 BackgroundJob/Support/AbandonedFlowClaim.php,,BackgroundJob,,,,,Processes
+BackgroundJob/Support/CrashedSliceRecovery.php,,BackgroundJob,,,,,Processes
+BackgroundJob/Support/CrashedSliceResume.php,,BackgroundJob,,,,,Processes
+BackgroundJob/Support/FlowClaimReaper.php,,BackgroundJob,,,,,Processes
 BackgroundJob/Support/FlowReapRun.php,,BackgroundJob,,,,,Processes
 BackgroundJob/Support/AutoTransitionServices.php,,BackgroundJob,,,,,Processes
 BackgroundJob/Support/BulkJobServices.php,,BackgroundJob,,,,,Processes
@@ -5676,6 +5683,7 @@ Notifications/Service/EmailMailAppReader.php,,Notifications,,,,,Integrations
 Notifications/Controller/Support/EmailsControllerServices.php,,Notifications,,,,,Integrations
 Notifications/Controller/Support/EmailsDomain.php,,Notifications,,,,,Integrations
 Notifications/Controller/Support/EmailsObjectAccess.php,,Notifications,,,,,Integrations
+Notifications/Controller/Support/EmailLinkActions.php,,Notifications,,,,,Integrations
 Notifications/Controller/Support/EmailsPlatform.php,,Notifications,,,,,Integrations
 Notifications/Service/ExampleSet/ExampleSetTimelineRowsInterface.php,,Notifications,,,,,Configuration
 Service/Schemas/HandoffDeclarationValidators.php,,Service,,,,,Integrations
@@ -6682,7 +6690,10 @@ Listener/DeclaredFlowRights.php,,Listener,,,,,Processes
 Controller/Support/SchemaImportPersister.php,,Controller,,,,,Core
 Controller/Support/SchemaImportSource.php,,Controller,,,,,Core
 Controller/Support/ObjectShareLinkThrottle.php,,Controller,,,,,Kernel
+Controller/Support/RegisterDescriptorControllerServices.php,,Controller,,,,,Configuration
 Controller/Support/ScopeCatalogue.php,,Controller,,,,,Core
+Search/Service/Reporting/JsonReportWriter.php,,Search,,,,,Search
 Search/Service/Reporting/ReportTemplateAudience.php,,Search,,,,,Search
 Service/PropertyRbacWriteOnlyMethods.php,,Service,,,,,Core
 Db/SchemaMapper/DepartmentMatrixSaveCheck.php,,Db,,,,,Core
+Service/SchemaImport/Rdf/,,Service,,,,,Core
