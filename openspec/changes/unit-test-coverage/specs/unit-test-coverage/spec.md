@@ -423,6 +423,7 @@ All unit tests SHALL pass as part of `composer check:strict`, which runs `lint`,
 - **GIVEN** the Nextcloud Docker container with OpenRegister mounted
 - **WHEN** `docker exec -w /var/www/html/custom_apps/openregister nextcloud php vendor/bin/phpunit -c phpunit-unit.xml` is run
 - **THEN** all unit tests SHALL pass
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Architecture\UnitSuiteContainerRunTest::testTheContainerMountBootsTheServerItIsMountedIn
 
 #### Scenario: Coverage measurement with PCOV
 - **GIVEN** `php-pcov` is installed in the container
