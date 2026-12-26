@@ -3874,6 +3874,8 @@ deptrac:
         - type: directory
           value: 'lib/Service/SchemaImport/Fetch/[^/]*$'
         - type: directory
+          value: 'lib/Service/SchemaImport/Objecttypen/[^/]*$'
+        - type: directory
           value: 'lib/Service/SchemaImport/Provider/[^/]*$'
         - type: directory
           value: 'lib/Service/SchemaImport/Rdf/[^/]*$'
@@ -4113,6 +4115,8 @@ deptrac:
           value: 'lib/Service/Sharing/SharePrincipalRepair[.]php$'
         - type: directory
           value: 'lib/Service/Survivorship/[^/]*$'
+        - type: directory
+          value: 'lib/Service/Urn/[^/]*$'
         - type: directory
           value: 'lib/Service/Vectorization/Strategies/[^/]*$'
         - type: directory
@@ -7014,6 +7018,8 @@ deptrac:
         - type: directory
           value: 'lib/Notifications/Controller/EmailsController[.]php$'
         - type: directory
+          value: 'lib/Notifications/Controller/Support/EmailLinkActions[.]php$'
+        - type: directory
           value: 'lib/Notifications/Controller/Support/EmailsControllerServices[.]php$'
         - type: directory
           value: 'lib/Notifications/Controller/Support/EmailsDomain[.]php$'
@@ -7307,6 +7313,8 @@ deptrac:
           value: 'lib/Files/Service/TextExtraction/DocumentPart[.]php$'
         - type: directory
           value: 'lib/Files/Service/TextExtraction/DocumentRead[.]php$'
+        - type: directory
+          value: 'lib/Files/Service/TextExtraction/DocumentStructureReader[.]php$'
         - type: directory
           value: 'lib/Files/Service/TextExtraction/DocumentStyleMap[.]php$'
         - type: directory
@@ -8066,6 +8074,8 @@ deptrac:
         - type: directory
           value: 'lib/Notifications/Controller/Support/TimelineEntriesVisibility[.]php$'
         - type: directory
+          value: 'lib/Notifications/Controller/Support/WatcherResponses[.]php$'
+        - type: directory
           value: 'lib/Notifications/Controller/Support/WebPushControllerServices[.]php$'
         - type: directory
           value: 'lib/Notifications/Db/AdministeredDeclaration[.]php$'
@@ -8605,6 +8615,8 @@ deptrac:
           value: 'lib/Controller/Support/ConversationFailure[.]php$'
         - type: directory
           value: 'lib/Controller/Support/ObjectCollectionsControllerServices[.]php$'
+        - type: directory
+          value: 'lib/Dashboard/DashboardLeafScripts[.]php$'
         - type: directory
           value: 'lib/Dashboard/IntegrationDashboardWidget[.]php$'
         - type: directory
