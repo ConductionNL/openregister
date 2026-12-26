@@ -2,3 +2,5 @@
 2026-12-25T21:51:51Z bb-7 end ConductionNL/portaliq#5086 PR #5221 usage meters with notes under each bar (PtStart); reviews: hermiq#2662 APPROVE, buildiq#2626 FIXED, buildiq#2572 APPROVE (promotion), learniq#3559 FIXED (conflict resolved); refined pipelinq#1296 into #5664, pipelinq#1297 into #5665 and #5666
 - 2026-12-25T21:51:51Z bb-7 run-end 30m reason:no-ready-story stories:ConductionNL/portaliq#5086
 2026-12-26T02:25:54Z bb-7 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
+2026-12-26T03:03:20Z bb-7 end ConductionNL/openregister#16958 PR #17286 four service units within the size bound (DraftPromoter, PortalTaskConfig, TriggerCalendarMoment, ExampleSetFlows); openregister#17041 PR #17282 test: a source-note format passes the real property validator (#17052 already maps the rest); review queue empty all run
+- 2026-12-26T03:03:20Z bb-7 run-end 37m reason:story-done-next-taken stories:ConductionNL/openregister#17041,ConductionNL/openregister#16958
