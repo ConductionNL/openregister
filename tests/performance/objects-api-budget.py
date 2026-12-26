@@ -13,6 +13,9 @@ Usage:
 With --check the script exits 1 when an operation at 1 user is over its budget:
 300 ms for list, search and read, 500 ms for create.
 
+Run it against a server without Xdebug: Xdebug in `develop` mode, as the cloud sandbox loads it,
+adds 120 to 175 ms to every request on its own.
+
 Only the standard library is used, so it runs in the cloud sandbox and in CI as it is.
 """
 

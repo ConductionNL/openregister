@@ -172,6 +172,12 @@ Voor vragen over performance testing:
 
 Times list, search, read and create on one register and schema (warm, median of five, at 1 and at N users), next to an authenticated Nextcloud request that OpenRegister does not handle. The difference with that baseline is OpenRegister's own share of the request. `--check` fails when an operation at 1 user is over budget (300 ms for list, search and read, 500 ms for create). Answers throttled with 429 are counted, not timed.
 
+Measure against a server without Xdebug. The cloud sandbox loads Xdebug in `develop` mode, which on its own adds about 120 ms to a read and 175 ms to a create. Start a second server with it off and point `--url` at it:
+
+```bash
+php -d memory_limit=1G -d xdebug.mode=off -S 127.0.0.1:8081 -t /opt/nextcloud-35
+```
+
 ```bash
 python3 tests/performance/objects-api-budget.py --url http://127.0.0.1:8080 --user admin --password-file /opt/stack/admin-pass --users 10 --check
 ```
