@@ -35,17 +35,29 @@ namespace OCA\OpenRegister\Db\MagicMapper\Plan;
 final class Extend implements PlanNode {
 
 	/**
+	 * The variable to bind.
+	 */
+	public readonly string $variable;
+
+	/**
+	 * The expression.
+	 *
+	 * @var array<string, mixed>
+	 */
+	public readonly array $expression;
+
+	/**
 	 * Wrap a plan.
 	 *
-	 * @param PlanNode $input The plan under this node.
-	 * @param string $variable The variable to bind.
-	 * @param array<string, mixed> $expression The expression.
+	 * @param PlanNode $input   The plan under this node.
+	 * @param Binding  $binding The variable and its expression.
 	 */
 	public function __construct(
 		public readonly PlanNode $input,
-		public readonly string $variable,
-		public readonly array $expression,
+		Binding $binding,
 	) {
+		$this->variable   = $binding->variable;
+		$this->expression = $binding->expression;
 	}//end __construct()
 
 	/**

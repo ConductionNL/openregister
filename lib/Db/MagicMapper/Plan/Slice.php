@@ -36,22 +36,27 @@ namespace OCA\OpenRegister\Db\MagicMapper\Plan;
 final class Slice implements PlanNode {
 
 	/**
+	 * The rows to skip.
+	 */
+	public readonly int $offset;
+
+	/**
+	 * The most rows to keep; null keeps the rest.
+	 */
+	public readonly ?int $limit;
+
+	/**
 	 * Wrap a plan.
 	 *
-	 * @param PlanNode $input  The plan under this node.
-	 * @param int      $offset The rows to skip.
-	 * @param int|null $limit  The most rows to keep; null keeps the rest.
-	 *
-	 * @throws InvalidPlan When the offset or the limit is negative.
+	 * @param PlanNode    $input  The plan under this node.
+	 * @param SliceBounds $bounds The offset and limit; checked when they are built.
 	 */
 	public function __construct(
 		public readonly PlanNode $input,
-		public readonly int $offset=0,
-		public readonly ?int $limit=null,
+		SliceBounds $bounds=new SliceBounds(),
 	) {
-		if ($offset < 0 || ($limit !== null && $limit < 0)) {
-			throw new InvalidPlan('A slice needs a non-negative offset and limit');
-		}
+		$this->offset = $bounds->offset;
+		$this->limit  = $bounds->limit;
 	}//end __construct()
 
 	/**

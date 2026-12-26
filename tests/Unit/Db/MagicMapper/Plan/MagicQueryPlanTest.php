@@ -27,12 +27,15 @@ use OCA\OpenRegister\Db\MagicMapper\Plan\Distinct;
 use OCA\OpenRegister\Db\MagicMapper\Plan\Filter;
 use OCA\OpenRegister\Db\MagicMapper\Plan\InvalidPlan;
 use OCA\OpenRegister\Db\MagicMapper\Plan\Join;
+use OCA\OpenRegister\Db\MagicMapper\Plan\JoinSides;
 use OCA\OpenRegister\Db\MagicMapper\Plan\LeftJoin;
 use OCA\OpenRegister\Db\MagicMapper\Plan\MagicQueryPlan;
 use OCA\OpenRegister\Db\MagicMapper\Plan\Minus;
 use OCA\OpenRegister\Db\MagicMapper\Plan\Project;
 use OCA\OpenRegister\Db\MagicMapper\Plan\Scan;
+use OCA\OpenRegister\Db\MagicMapper\Plan\ScanTarget;
 use OCA\OpenRegister\Db\MagicMapper\Plan\Slice;
+use OCA\OpenRegister\Db\MagicMapper\Plan\SliceBounds;
 use OCA\OpenRegister\Db\MagicMapper\Plan\Sort;
 use OCA\OpenRegister\Db\MagicMapper\Plan\Union;
 use OCA\OpenRegister\Db\MagicMapper\Plan\Values;
@@ -46,6 +49,9 @@ use PHPUnit\Framework\TestCase;
  * @covers \OCA\OpenRegister\Db\MagicMapper\Plan\ColumnRef
  * @covers \OCA\OpenRegister\Db\MagicMapper\Plan\Slice
  * @covers \OCA\OpenRegister\Db\MagicMapper\Plan\Values
+ * @covers \OCA\OpenRegister\Db\MagicMapper\Plan\ScanTarget
+ * @covers \OCA\OpenRegister\Db\MagicMapper\Plan\JoinSides
+ * @covers \OCA\OpenRegister\Db\MagicMapper\Plan\SliceBounds
  */
 final class MagicQueryPlanTest extends TestCase {
 
@@ -55,18 +61,17 @@ final class MagicQueryPlanTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheJoinScenarioBuildsAndListsItsScansLeftToRight(): void {
-		$pand = new Scan('bag', 'pand', 'pand');
-		$adres = new Scan('bag', 'adres', 'adres');
-		$vergunning = new Scan('vergunningen', 'vergunning', 'vergunning');
-		$joined = new Join($pand, $adres, [[new ColumnRef('pand', 'heeftAdres'), new ColumnRef('adres', '_uuid')]]);
-		$optional = new LeftJoin($joined, $vergunning, [[new ColumnRef('pand', '_uuid'), new ColumnRef('vergunning', 'betreftPand')]]);
+		$pand = new Scan(new ScanTarget('bag', 'pand'), 'pand');
+		$adres = new Scan(new ScanTarget('bag', 'adres'), 'adres');
+		$vergunning = new Scan(new ScanTarget('vergunningen', 'vergunning'), 'vergunning');
+		$joined = new Join(new JoinSides($pand, $adres), [[new ColumnRef('pand', 'heeftAdres'), new ColumnRef('adres', '_uuid')]]);
+		$optional = new LeftJoin(new JoinSides($joined, $vergunning), [[new ColumnRef('pand', '_uuid'), new ColumnRef('vergunning', 'betreftPand')]]);
 		$root = new Slice(
 			new Sort(
 				new Distinct(new Project(new Filter($optional, ['pand.bouwjaar' => ['$gt' => 1900]]), [new ColumnRef('pand', '_uuid')])),
 				[[new ColumnRef('pand', '_uuid'), false]]
 			),
-			0,
-			10
+			new SliceBounds(0, 10)
 		);
 
 		$plan = new MagicQueryPlan($root);
@@ -82,7 +87,7 @@ final class MagicQueryPlanTest extends TestCase {
 	 * @return void
 	 */
 	public function testUnionAndValuesBuild(): void {
-		$plan = new MagicQueryPlan(new Union(new Scan('bag', 'pand', 'a'), new Values(['s'], [['x'], [null]])));
+		$plan = new MagicQueryPlan(new Union(new Scan(new ScanTarget('bag', 'pand'), 'a'), new Values(['s'], [['x'], [null]])));
 
 		$this->assertCount(1, $plan->scans());
 	}//end testUnionAndValuesBuild()
@@ -96,7 +101,7 @@ final class MagicQueryPlanTest extends TestCase {
 		$this->expectException(InvalidPlan::class);
 		$this->expectExceptionMessage('pand is used twice');
 
-		new MagicQueryPlan(new Union(new Scan('bag', 'pand', 'pand'), new Distinct(new Scan('bag', 'pand', 'pand'))));
+		new MagicQueryPlan(new Union(new Scan(new ScanTarget('bag', 'pand'), 'pand'), new Distinct(new Scan(new ScanTarget('bag', 'pand'), 'pand'))));
 	}//end testAnAliasUsedTwiceIsRefused()
 
 	/**
@@ -109,7 +114,8 @@ final class MagicQueryPlanTest extends TestCase {
 		$this->expectExceptionMessage('adres._uuid = pand.heeftAdres');
 
 		$wrongWay = [[new ColumnRef('adres', '_uuid'), new ColumnRef('pand', 'heeftAdres')]];
-		new MagicQueryPlan(new Join(new Scan('bag', 'pand', 'pand'), new Scan('bag', 'adres', 'adres'), $wrongWay));
+		$sides = new JoinSides(new Scan(new ScanTarget('bag', 'pand'), 'pand'), new Scan(new ScanTarget('bag', 'adres'), 'adres'));
+		new MagicQueryPlan(new Join($sides, $wrongWay));
 	}//end testAJoinPairOnTheWrongSidesIsRefused()
 
 	/**
@@ -121,7 +127,10 @@ final class MagicQueryPlanTest extends TestCase {
 		$this->expectException(InvalidPlan::class);
 
 		new MagicQueryPlan(
-			new Minus(new Scan('bag', 'pand', 'a'), new Scan('bag', 'pand', 'b'), [[new ColumnRef('a', '_uuid'), new ColumnRef('c', '_uuid')]])
+			new Minus(
+				new JoinSides(new Scan(new ScanTarget('bag', 'pand'), 'a'), new Scan(new ScanTarget('bag', 'pand'), 'b')),
+				[[new ColumnRef('a', '_uuid'), new ColumnRef('c', '_uuid')]]
+			)
 		);
 	}//end testAMinusPairNamingAnUnknownScanIsRefused()
 
@@ -133,11 +142,11 @@ final class MagicQueryPlanTest extends TestCase {
 	public function testMalformedNodesAreRefused(): void {
 		$refused = 0;
 		$builders = [
-			static fn () => new Scan('bag', 'pand', ''),
-			static fn () => new Scan('', 'pand', 'a'),
+			static fn () => new Scan(new ScanTarget('bag', 'pand'), ''),
+			static fn () => new ScanTarget('', 'pand'),
 			static fn () => new ColumnRef('a', ''),
-			static fn () => new Slice(new Scan('bag', 'pand', 'a'), -1),
-			static fn () => new Slice(new Scan('bag', 'pand', 'a'), 0, -5),
+			static fn () => new SliceBounds(-1),
+			static fn () => new SliceBounds(0, -5),
 			static fn () => new Values(['s', 'o'], [['x']]),
 		];
 		foreach ($builders as $build) {

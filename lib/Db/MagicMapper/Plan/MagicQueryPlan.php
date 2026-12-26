@@ -97,6 +97,23 @@ final class MagicQueryPlan {
 		}
 
 		$sides = array_map(fn (PlanNode $child): array => $this->aliasesOf(node: $child), $node->children());
+		if ($node instanceof Join || $node instanceof LeftJoin || $node instanceof Minus) {
+			self::checkPairs(node: $node, sides: $sides);
+		}
+
+		return self::disjointUnion(sides: $sides);
+	}//end aliasesOf()
+
+	/**
+	 * The aliases of all sides together, refusing an alias that is on two sides.
+	 *
+	 * @param list<array<string, true>> $sides The aliases of each child.
+	 *
+	 * @return array<string, true>
+	 *
+	 * @throws InvalidPlan When an alias is used twice.
+	 */
+	private static function disjointUnion(array $sides): array {
 		$all = [];
 		foreach ($sides as $side) {
 			$twice = array_intersect_key($all, $side);
@@ -107,27 +124,22 @@ final class MagicQueryPlan {
 			$all += $side;
 		}
 
-		if ($node instanceof Join || $node instanceof LeftJoin || $node instanceof Minus) {
-			self::checkPairs(pairs: $node->pairs, left: $sides[0], right: $sides[1]);
-		}
-
 		return $all;
-	}//end aliasesOf()
+	}//end disjointUnion()
 
 	/**
-	 * Check that each pair names a left scan first and a right scan second.
+	 * Check that each pair of a join names a left scan first and a right scan second.
 	 *
-	 * @param list<array{ColumnRef, ColumnRef}> $pairs The join pairs.
-	 * @param array<string, true>               $left  The aliases on the left.
-	 * @param array<string, true>               $right The aliases on the right.
+	 * @param Join|LeftJoin|Minus       $node  The join.
+	 * @param list<array<string, true>> $sides The aliases on the left and on the right.
 	 *
 	 * @return void
 	 *
 	 * @throws InvalidPlan When a pair names a scan that is not on its side.
 	 */
-	private static function checkPairs(array $pairs, array $left, array $right): void {
-		foreach ($pairs as [$leftColumn, $rightColumn]) {
-			if (isset($left[$leftColumn->alias]) === false || isset($right[$rightColumn->alias]) === false) {
+	private static function checkPairs(Join|LeftJoin|Minus $node, array $sides): void {
+		foreach ($node->pairs as [$leftColumn, $rightColumn]) {
+			if (isset($sides[0][$leftColumn->alias]) === false || isset($sides[1][$rightColumn->alias]) === false) {
 				$pair = $leftColumn->name() . ' = ' . $rightColumn->name();
 				throw new InvalidPlan('The join pair ' . $pair . ' names a scan that is not on its side');
 			}

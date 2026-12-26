@@ -30,8 +30,8 @@ namespace OCA\OpenRegister\Db\MagicMapper\Plan;
  * The access rules are not part of the node: the executor adds the row
  * predicate, the organisation boundary, the `_deleted` filter and the
  * caller's visible columns to every scan it compiles, so a plan cannot leave
- * them out (REQ-SAC-001). `filters` uses the flat filter dialect of
- * `searchObjects` and applies inside the scan.
+ * them out (REQ-SAC-001). A condition on one scan is a Filter node over
+ * it; the compiler places it inside the scan.
  *
  * @category Db
  * @package  OCA\OpenRegister\Db\MagicMapper\Plan
@@ -41,24 +41,33 @@ namespace OCA\OpenRegister\Db\MagicMapper\Plan;
 final class Scan implements PlanNode {
 
 	/**
+	 * The register slug, uuid or id.
+	 */
+	public readonly string $register;
+
+	/**
+	 * The schema slug, uuid or id.
+	 */
+	public readonly string $schema;
+
+	/**
 	 * Build a scan.
 	 *
-	 * @param string               $register The register slug, uuid or id.
-	 * @param string               $schema   The schema slug, uuid or id.
-	 * @param string               $alias    The name the rest of the plan uses for this scan.
-	 * @param array<string, mixed> $filters  Filters in the `searchObjects` dialect, applied inside the scan.
+	 * @param ScanTarget $target The register and schema to read.
+	 * @param string     $alias  The name the rest of the plan uses for this scan.
 	 *
-	 * @throws InvalidPlan When the register, schema or alias is empty.
+	 * @throws InvalidPlan When the alias is empty.
 	 */
 	public function __construct(
-		public readonly string $register,
-		public readonly string $schema,
+		public readonly ScanTarget $target,
 		public readonly string $alias,
-		public readonly array $filters=[],
 	) {
-		if ($register === '' || $schema === '' || $alias === '') {
-			throw new InvalidPlan('A scan needs a register, a schema and an alias');
+		if ($alias === '') {
+			throw new InvalidPlan('A scan needs an alias');
 		}
+
+		$this->register = $target->register;
+		$this->schema   = $target->schema;
 	}//end __construct()
 
 	/**

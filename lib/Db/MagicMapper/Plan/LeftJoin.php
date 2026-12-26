@@ -36,17 +36,27 @@ namespace OCA\OpenRegister\Db\MagicMapper\Plan;
 final class LeftJoin implements PlanNode {
 
 	/**
+	 * The left plan.
+	 */
+	public readonly PlanNode $left;
+
+	/**
+	 * The right plan.
+	 */
+	public readonly PlanNode $right;
+
+	/**
 	 * Combine two plans.
 	 *
-	 * @param PlanNode                       $left  The left plan.
-	 * @param PlanNode                       $right The right plan.
+	 * @param JoinSides $sides The two plans, left side first.
 	 * @param list<array{ColumnRef, ColumnRef}> $pairs Pairs of equal columns, left side first.
 	 */
 	public function __construct(
-		public readonly PlanNode $left,
-		public readonly PlanNode $right,
+		JoinSides $sides,
 		public readonly array $pairs=[],
 	) {
+		$this->left  = $sides->left;
+		$this->right = $sides->right;
 	}//end __construct()
 
 	/**
