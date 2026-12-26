@@ -40,6 +40,7 @@ use OCA\OpenRegister\Kernel\Contracts\Processes\ReviewPolicySettingsInterface;
 use OCA\OpenRegister\Kernel\Contracts\Processes\TaskSeedInterface;
 use OCA\OpenRegister\Kernel\Contracts\Processes\TrustedObjectReadInterface;
 use OCA\OpenRegister\Kernel\Contracts\TaskManagerInterface;
+use OCA\OpenRegister\Kernel\Contracts\ReportWorkdaysInterface;
 use OCA\OpenRegister\Service\BulkJob\BulkJobReversal;
 use OCA\OpenRegister\Service\BulkJob\BulkJobReversalInterface;
 use OCA\OpenRegister\Service\BulkJob\BulkJobService;
@@ -259,6 +260,7 @@ use OCA\OpenRegister\Service\Flow\Timer\SlaCalculatorInterface;
 use OCA\OpenRegister\Service\Flow\Timer\SlaMeasureInterface;
 use OCA\OpenRegister\Service\Flow\Timer\SlaRollInterface;
 use OCA\OpenRegister\Service\Flow\Timer\SlaUnitsInterface;
+use OCA\OpenRegister\Service\Flow\Timer\WorkdayCount;
 use OCA\OpenRegister\Service\Flow\Timer\WorkingCalendar;
 use OCA\OpenRegister\Service\Flow\Timer\WorkingCalendarInterface;
 use OCA\OpenRegister\Service\Flow\Timer\WorkingCalendarWriteGuard;
@@ -397,6 +399,7 @@ final class ProcessesServiceBindings {
 		FlowDryRunServiceInterface::class                => FlowDryRunService::class,
 		FlowPublishedGraphInterface::class               => FlowPublishedGraph::class,
 		WorkingCalendarInterface::class                  => WorkingCalendar::class,
+		ReportWorkdaysInterface::class                   => WorkdayCount::class,
 		CalendarDateDeclarationCheckInterface::class     => CalendarDateDeclarationCheck::class,
 		AwaitSignalNodeInterface::class                  => AwaitSignalNode::class,
 		TaskMetricsProviderInterface::class              => TaskMetricsProvider::class,

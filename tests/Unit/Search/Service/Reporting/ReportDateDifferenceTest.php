@@ -72,15 +72,17 @@ final class ReportDateDifferenceTest extends TestCase {
 	}
 
 	private function service(): ReportDateDifference {
-		return new ReportDateDifference(
-			reader: new ReportRowReader(
-				registers: $this->registers,
-				schemas: $this->schemas,
-				objects: $this->objects,
-				guard: new \OCA\OpenRegister\Search\Service\Reporting\ReportReadGuard(
-					permissions: new \OCA\OpenRegister\Service\Rbac\SchemaPermissionCheck($this->permissions),
-					propertyRbac: new \OCA\OpenRegister\Service\Rbac\PropertyReadRules($this->propertyRbac)
-				)
+		return new ReportDateDifference(reader: $this->rowReader());
+	}
+
+	private function rowReader(): ReportRowReader {
+		return new ReportRowReader(
+			registers: $this->registers,
+			schemas: $this->schemas,
+			objects: $this->objects,
+			guard: new \OCA\OpenRegister\Search\Service\Reporting\ReportReadGuard(
+				permissions: new \OCA\OpenRegister\Service\Rbac\SchemaPermissionCheck($this->permissions),
+				propertyRbac: new \OCA\OpenRegister\Service\Rbac\PropertyReadRules($this->propertyRbac)
 			)
 		);
 	}
@@ -184,5 +186,43 @@ final class ReportDateDifferenceTest extends TestCase {
 
 		$this->expectException(InvalidArgumentException::class);
 		ReportRowFields::searchParams(filter: ['_created' => ['eq' => '2026-01-01', 'gte' => '2026-01-01']]);
+	}
+
+	public function testTheAverageInWorkingDaysUsesTheCalendarCounter(): void {
+		$this->objects->method('searchObjectsPaginated')->willReturn([
+			'total' => 3,
+			'results' => [
+				self::row(created: '2027-03-05T09:00:00+00:00', updated: '2027-03-09T09:00:00+00:00'),
+				self::row(created: '2027-03-01T09:00:00+00:00', updated: '2027-03-04T09:00:00+00:00'),
+				self::row(created: '2027-03-01T09:00:00+00:00', updated: null),
+			],
+		]);
+		$asked = [];
+		$workdays = new class($asked) implements \OCA\OpenRegister\Kernel\Contracts\ReportWorkdaysInterface {
+			public function __construct(private array &$asked) {
+			}
+
+			public function counter(?string $calendar): \Closure {
+				$this->asked[] = $calendar;
+				// Stand-in calendar: whole days between the dates, so the test checks the averaging.
+				return static fn (\DateTimeInterface $later, \DateTimeInterface $earlier): int => (int)$earlier->diff($later)->format('%r%a');
+			}
+		};
+		$service = new ReportDateDifference(reader: $this->rowReader(), workdays: $workdays);
+
+		$average = $service->average(
+			source: self::source(),
+			filter: [],
+			dates: ['later' => '@self.updated', 'earlier' => '@self.created', 'unit' => 'workdays', 'calendar' => 'nl']
+		);
+
+		$this->assertEqualsWithDelta(3.5, $average, 0.0001, '(4 + 3) / 2; the object without an update does not count');
+		$this->assertSame(['nl'], $asked, 'the calendar is resolved once per render');
+	}
+
+	public function testWorkingDaysWithoutACalendarAreRefused(): void {
+		$this->expectException(InvalidArgumentException::class);
+		$this->expectExceptionMessage('DATEDIFF_WORKDAYS needs a working calendar');
+		$this->service()->average(source: self::source(), filter: [], dates: ['later' => 'a', 'earlier' => 'b', 'unit' => 'workdays']);
 	}
 }//end class
