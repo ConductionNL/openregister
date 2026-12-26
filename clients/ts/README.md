@@ -26,3 +26,9 @@ Pass an app password (`{ user, password }`) or a bearer token (`{ token }`). The
 `npm test` runs the unit tests with Node's own test runner (Node 22.6 or newer). `npm run typecheck` checks the types; `npm run build` writes the ESM and CommonJS builds to `dist/`.
 
 The library lives in the OpenRegister repository under `clients/ts` and publishes from here (decision on ConductionNL/openregister#16992, 26 Dec 2026).
+
+## Contract suite
+
+Run the contract suite against an instance with an administrator app password; it creates and removes its own register and schema:
+
+    openregister-client contract-test --base-url https://cloud.example.nl --user admin --password <app password>

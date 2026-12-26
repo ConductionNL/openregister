@@ -25,7 +25,7 @@
 		"node": ">=22.6"
 	},
 	"scripts": {
-		"test": "node --experimental-strip-types --no-warnings --test test/client.test.ts test/generate.test.ts",
+		"test": "node --experimental-strip-types --no-warnings --test test/client.test.ts test/contract.test.ts test/generate.test.ts",
 		"typecheck": "tsc -p tsconfig.json",
 		"build": "tsc -p tsconfig.build.json && tsc -p tsconfig.cjs.json && node -e \"require('fs').writeFileSync('dist/cjs/package.json','{\\\"type\\\":\\\"commonjs\\\"}\\n')\""
 	},

@@ -3,7 +3,9 @@
 // SPDX-License-Identifier: EUPL-1.2
 
 // openregister-client generate --url <base> --register <slug> --out <file>
+// openregister-client contract-test --base-url <base> --user <user> --password <app password>
 import { writeFile } from 'node:fs/promises'
+import { runContractSuite } from './contract.ts'
 import { documentUrl, generateTypes } from './generate.ts'
 
 const args = process.argv.slice(2)
@@ -12,12 +14,17 @@ const option = (name: string): string | undefined => {
 	return at === -1 ? undefined : args[at + 1]
 }
 
-async function main(): Promise<void> {
+const USAGE = 'Usage:\n'
+	+ '  openregister-client generate --url <base URL> --register <slug> --out <file.ts>\n'
+	+ '  openregister-client contract-test --base-url <base URL> --user <user> --password <app password>\n'
+	+ 'The password may also come from OPENREGISTER_PASSWORD.'
+
+async function generate(): Promise<void> {
 	const url = option('url')
 	const register = option('register')
 	const out = option('out')
-	if (args[0] !== 'generate' || url === undefined || register === undefined || out === undefined) {
-		console.error('Usage: openregister-client generate --url <base URL> --register <slug> --out <file.ts>')
+	if (url === undefined || register === undefined || out === undefined) {
+		console.error(USAGE)
 		process.exitCode = 2
 		return
 	}
@@ -35,7 +42,32 @@ async function main(): Promise<void> {
 	console.log(`Wrote the types of register ${register} to ${out}`)
 }
 
-main().catch((error: unknown) => {
-	console.error(error instanceof Error ? error.message : String(error))
-	process.exitCode = 1
-})
+async function contractTest(): Promise<void> {
+	const baseUrl = option('base-url')
+	const user = option('user') ?? process.env.OPENREGISTER_USER
+	const password = option('password') ?? process.env.OPENREGISTER_PASSWORD
+	if (baseUrl === undefined || user === undefined || password === undefined) {
+		console.error(USAGE)
+		process.exitCode = 2
+		return
+	}
+	const checks = await runContractSuite({ baseUrl, user, password })
+	for (const entry of checks) {
+		console.log(`${entry.ok ? 'pass' : 'FAIL'}  ${entry.name}: ${entry.detail}`)
+	}
+	const failed = checks.filter((entry) => entry.ok === false).length
+	console.log(failed === 0 ? `Contract suite passed (${checks.length} checks).` : `Contract suite failed: ${failed} of ${checks.length} checks.`)
+	process.exitCode = failed === 0 ? 0 : 1
+}
+
+const commands: Record<string, () => Promise<void>> = { generate, 'contract-test': contractTest }
+const command = commands[args[0] ?? '']
+if (command === undefined) {
+	console.error(USAGE)
+	process.exitCode = 2
+} else {
+	command().catch((error: unknown) => {
+		console.error(error instanceof Error ? error.message : String(error))
+		process.exitCode = 1
+	})
+}

@@ -55,7 +55,13 @@ def main(argv: list[str] | None = None) -> int:
     gen.add_argument("--url", required=True)
     gen.add_argument("--register", required=True)
     gen.add_argument("--out", required=True)
+    contract = commands.add_parser("contract-test", help="run the contract suite against an instance")
+    contract.add_argument("--base-url", required=True)
+    contract.add_argument("--user", default=os.environ.get("OPENREGISTER_USER"))
+    contract.add_argument("--password", default=os.environ.get("OPENREGISTER_PASSWORD"))
     args = parser.parse_args(argv)
+    if args.command == "contract-test":
+        return _contract_test(args.base_url, args.user, args.password)
 
     user, password = os.environ.get("OPENREGISTER_USER"), os.environ.get("OPENREGISTER_PASSWORD")
     auth = httpx.BasicAuth(user, password) if user and password else None
@@ -65,6 +71,23 @@ def main(argv: list[str] | None = None) -> int:
         return 1
     Path(args.out).write_text(generate_models(response.json()))
     print(f"Wrote the models of register {args.register} to {args.out}")
+    return 0
+
+
+def _contract_test(base_url: str, user: str | None, password: str | None) -> int:
+    from .contract import run_contract_suite
+
+    if not user or not password:
+        print("contract-test needs --user and --password (or OPENREGISTER_USER and OPENREGISTER_PASSWORD)", file=sys.stderr)
+        return 2
+    checks = run_contract_suite(base_url, user, password)
+    for entry in checks:
+        print(f"{'pass' if entry.ok else 'FAIL'}  {entry.name}: {entry.detail}")
+    failed = sum(1 for entry in checks if not entry.ok)
+    if failed:
+        print(f"Contract suite failed: {failed} of {len(checks)} checks.")
+        return 1
+    print(f"Contract suite passed ({len(checks)} checks).")
     return 0
 
 

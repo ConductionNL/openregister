@@ -388,6 +388,23 @@ jobs:
           COLLECTIONS: ${{ inputs.collections || 'crud graphql relations auth-matrix error-matrix referential-integrity flow-subjects' }}
         run: bash tests/newman/run-all.sh
 
+      # Design D-5 of openspec/changes/api-client-libraries: the clients' contract
+      # suites run against this instance, so a pull request that breaks the
+      # official TypeScript or Python client fails here. Until the first npm and
+      # PyPI releases exist (the package accounts are Ruben's step) the suites
+      # run from the source in clients/; task 1.3 then switches them to the
+      # latest published release per served contract major.
+      - if: steps.scope.outputs.code != 'false'
+        name: Client libraries contract suite
+        env:
+          OPENREGISTER_USER: admin
+          OPENREGISTER_PASSWORD: admin
+        run: |
+          set -euo pipefail
+          node --experimental-strip-types --no-warnings clients/ts/src/cli.ts contract-test --base-url http://localhost:8080
+          python3 -m pip install --quiet 'httpx>=0.27'
+          PYTHONPATH=clients/python/src python3 -m openregister_client.generate contract-test --base-url http://localhost:8080
+
       - if: steps.scope.outputs.code != 'false'
         name: Checkout the request budget helper
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
