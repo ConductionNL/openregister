@@ -8,7 +8,7 @@ A refusal that OpenRegister's back end hands to a caller (a 4xx JSON answer's `m
 
 ### Requirement: A refusal answers in the caller's language (REQ-I18N-BE-001)
 
-Every 4xx JSON response of an OpenRegister controller MUST pass its top-level `message`, `error` and `detail` strings through the app's backend catalogue (`l10n/<lang>.json`, read through `IL10N`) for the request's language before it is sent, and before the problem-details renderer copies the message into `detail`. A string the catalogue does not hold, a string containing `%`, and every 2xx, 3xx and 5xx response MUST be left exactly as they were. A translator failure MUST NOT change the status or turn the refusal into a server error. A user-facing refusal thrown with a fixed English sentence MUST have that sentence as a key in `l10n/en.json` and in every backend locale.
+Every 4xx JSON response of an OpenRegister controller MUST pass its top-level `message`, `error` and `detail` strings through the app's backend catalogue (`l10n/<lang>.json`, read through `IL10N`) for the request's language before it is sent, and before the problem-details renderer copies the message into `detail`. A string the catalogue does not hold, a string containing `%`, and every 2xx, 3xx and 5xx response MUST be left exactly as they were. A translator failure MUST NOT change the status or turn the refusal into a server error. A user-facing refusal thrown with a fixed English sentence MUST have that sentence as a key in the English source catalogue `l10n/source/en.json` and in every other backend locale.
 
 #### Scenario: a Dutch user may not change an object
 - **GIVEN** a user whose language is `nl`
@@ -76,7 +76,7 @@ Every 4xx JSON response of an OpenRegister controller MUST pass its top-level `m
 
 ### Requirement: A refusal with a value in it answers in the caller's language too (REQ-I18N-BE-002)
 
-A refusal thrown as a fixed sentence with values concatenated in (a uuid, a slug, a right's name, a version) MUST be listed in `ErrorMessageTranslationMiddleware::TEMPLATES` as that sentence with `%s` where each value goes, and that template MUST be a key in `l10n/en.json` and every backend locale, each translation holding as many `%s` as the template, in the same order, and no other `%`. A 4xx message that matches a template MUST be answered as the template's translation with the matched values put back in, even when a value itself contains `%`. A message matching no template MUST stay as it was.
+A refusal thrown as a fixed sentence with values concatenated in (a uuid, a slug, a right's name, a version) MUST be listed in `ErrorMessageTranslationMiddleware::TEMPLATES` as that sentence with `%s` where each value goes, and that template MUST be a key in the English source catalogue `l10n/source/en.json` and every other backend locale, each translation holding as many `%s` as the template, in the same order, and no other `%`. A 4xx message that matches a template MUST be answered as the template's translation with the matched values put back in, even when a value itself contains `%`. A message matching no template MUST stay as it was.
 
 #### Scenario: a Dutch caller adds a party as its own parent
 - **GIVEN** a user whose language is `nl`
@@ -91,7 +91,7 @@ A refusal thrown as a fixed sentence with values concatenated in (a uuid, a slug
 - @e2e exclude response middleware; covered by PHPUnit
 
 #### Scenario: every template is in every catalogue
-- **WHEN** the backend catalogues are read
+- **WHEN** the backend catalogues are read (the English source `l10n/source/en.json` and every other locale's `l10n/<lang>.json`)
 - **THEN** each template is a key in each of them with as many `%s` in its translation as in the template
 - @e2e exclude covered by tests/Unit/Middleware/ErrorMessageTranslationMiddlewareTest.php::testEveryTemplateIsInEveryCatalogueWithItsPlaceholder (phpunit)
 
@@ -120,3 +120,19 @@ A 4xx JSON response's `errors` member MUST be translated one level deep. Each fi
 - **THEN** `errors.subtype` reads `"subtype" kan niet "x" zijn zolang "type" "a" is. Toegestaan: b, c.`
 - **AND** a code or identifier in the same map stays as it was
 - @e2e exclude response middleware; covered by PHPUnit
+
+### Requirement: The shipped English catalogue holds only what English renders differently (REQ-I18N-BE-004)
+
+The English backend key list MUST be kept by hand in `l10n/source/en.json`. The shipped `l10n/en.json`, which Nextcloud reads and decodes for every English request, MUST be generated from it by `npm run l10n:backend-en` and MUST hold exactly the source's entries that are not identities, plus its `pluralForm` and `plurals`. An identity is a string value equal to its key, or a two-form array `[singular, plural]` under the plural identifier `_<singular>_::_<plural>_`: Nextcloud's `IL10N::t()` and `IL10N::n()` render the same text for those whether the entry is present or not. `npm run test:l10n:backend-en` MUST fail when the shipped file is missing or differs from what the source generates, and it MUST run in CI.
+
+#### Scenario: an English caller reads the same text from the slim catalogue
+- **GIVEN** a user whose language is `en`
+- **WHEN** any catalogue key is rendered through `t()`, or a plural key through `n()` with counts 0, 1, 2 and 5
+- **THEN** the text is byte-identical to the text the full key list renders
+- @e2e exclude {catalogue file contents; covered by the generator's unit test and the CI gate}
+
+#### Scenario: a key added to the source only fails the gate
+- **GIVEN** a developer adds a refusal sentence to `l10n/source/en.json` with a value different from its key
+- **WHEN** `npm run test:l10n:backend-en` runs before `npm run l10n:backend-en`
+- **THEN** it fails and names the command that regenerates `l10n/en.json`
+- @e2e exclude {build gate; covered by the generator's unit test}
