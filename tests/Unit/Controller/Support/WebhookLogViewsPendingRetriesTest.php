@@ -40,6 +40,7 @@ use OCP\IUser;
 use OCP\IUserSession;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
@@ -49,6 +50,12 @@ use Psr\Log\LoggerInterface;
  * @spec openspec/specs/webhook-payload-mapping/spec.md#requirement-webhook-health-monitoring-must-track-delivery-statistics
  */
 #[CoversClass(WebhookLogViews::class)]
+#[UsesClass(TasksPlatform::class)]
+#[UsesClass(WebhookAccess::class)]
+#[UsesClass(WebhooksControllerServices::class)]
+#[UsesClass(WebhooksMappers::class)]
+#[UsesClass(Webhook::class)]
+#[UsesClass(WebhookLog::class)]
 final class WebhookLogViewsPendingRetriesTest extends TestCase {
 
 	/**
