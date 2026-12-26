@@ -338,3 +338,4 @@ pat-check jc-3 as=juanclaude-conduction pat=present graphql=blocked write=WRITE 
 pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
 - 2026-12-26T08:00:30Z jc-3 end ConductionNL/thematiq#3751 PR #3805 built (spec amended per DECIDED), pipelinq#5608 PR #5700 and #5607 PR #5701 archives; reviews: decidiq#3069, buildiq#2482, portaliq#4586 approved
 - 2026-12-26T08:00:30Z jc-3 run-end 27m reason:other: no ready story left that a Sonnet worker could build; most listed stories were already on main and only waited on a live step, a review or the sapp repo stories:ConductionNL/thematiq#3751,ConductionNL/pipelinq#5608,ConductionNL/pipelinq#5607
+2026-12-26T12:39:47Z jc-3 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
