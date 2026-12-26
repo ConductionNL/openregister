@@ -48,6 +48,7 @@ use OCA\OpenRegister\Service\Calculation\TemporalSweep\SweepTarget;
 use OCA\OpenRegister\Service\Calculation\TemporalSweep\TemporalCalculations;
 use OCA\OpenRegister\Service\Calculation\TemporalSweep\TemporalSchemaScan;
 use OCA\OpenRegister\Service\Calculation\TemporalSweep\TemporalSchemaSweeper;
+use OCP\IAppConfig;
 
 /**
  * Re-materialise `now`-dependent calculations for untouched objects.
@@ -61,18 +62,29 @@ use OCA\OpenRegister\Service\Calculation\TemporalSweep\TemporalSchemaSweeper;
  */
 class TemporalCalculationSweepService implements TemporalCalculationSweepServiceInterface {
 	/**
+	 * Pages one sweep reads before it stops and leaves a cursor for the next tick.
+	 */
+	public const PAGES_PER_RUN = 50;
+
+	/**
+	 * App config key of the cursor: the schema id and offset the next sweep continues from.
+	 */
+	public const CURSOR_KEY = 'temporal_calculation_sweep_cursor';
+	/**
 	 * Constructor.
 	 *
 	 * @param TemporalSchemaScan $scan Schema and register enumeration (system scope).
 	 * @param TemporalCalculations $calculations Materialised and `now`-dependent calculation detection.
 	 * @param TemporalSchemaSweeper $sweeper Sweeps the objects of one temporal schema.
 	 * @param MagicTableRowReaderInterface $objectMapper Raw per-table object enumeration.
+	 * @param IAppConfig|null $appConfig Keeps the cursor between ticks; without it every sweep reads everything.
 	 */
 	public function __construct(
 		private readonly TemporalSchemaScan $scan,
 		private readonly TemporalCalculations $calculations,
 		private readonly TemporalSchemaSweeper $sweeper,
 		private readonly MagicTableRowReaderInterface $objectMapper,
+		private readonly ?IAppConfig $appConfig=null,
 	) {
 
 	}//end __construct()
@@ -110,7 +122,19 @@ class TemporalCalculationSweepService implements TemporalCalculationSweepService
 	 */
 	private function sweepAll(array $schemas, array &$summary): void {
 		$registers = $this->scan->registers();
+		$cursor    = $this->cursor();
+		$pages     = PHP_INT_MAX;
+		if ($this->appConfig !== null) {
+			$pages = self::PAGES_PER_RUN;
+		}
+
 		foreach ($schemas as $schema) {
+			if ($cursor !== null && (int)$schema->getId() !== $cursor['schema']) {
+				continue;
+			}
+
+			$offset = $cursor['offset'] ?? 0;
+			$cursor = null;
 			$summary['schemasScanned']++;
 			$target = $this->targetFor(schema: $schema, registers: $registers);
 			if ($target === null) {
@@ -118,11 +142,82 @@ class TemporalCalculationSweepService implements TemporalCalculationSweepService
 			}
 
 			$summary['temporalSchemas']++;
-			foreach ($this->sweeper->sweep(target: $target, rows: $this->objectMapper) as $counter => $count) {
+			$run = $this->sweeper->sweepFrom(target: $target, rows: $this->objectMapper, offset: $offset, pages: $pages);
+			foreach ($run['counts'] as $counter => $count) {
 				$summary[$counter] += $count;
 			}
-		}
+
+			$pages -= $run['pages'];
+			if ($run['next'] !== null) {
+				$this->saveCursor(cursor: ['schema' => (int)$schema->getId(), 'offset' => $run['next']]);
+				return;
+			}
+
+			if ($pages <= 0) {
+				$this->saveCursor(cursor: $this->after(schemas: $schemas, schema: $schema));
+				return;
+			}
+		}//end foreach
+
+		$this->saveCursor(cursor: null);
 	}//end sweepAll()
+
+	/**
+	 * Where the next sweep starts: the schema after this one, or null to start over.
+	 *
+	 * @param array<int, Schema> $schemas The schemas in sweep order.
+	 * @param Schema $schema The schema the budget ran out on.
+	 *
+	 * @return array{schema: int, offset: int}|null The cursor.
+	 */
+	private function after(array $schemas, Schema $schema): ?array {
+		$list = array_values($schemas);
+		foreach ($list as $index => $candidate) {
+			if ($candidate === $schema && isset($list[$index + 1]) === true) {
+				return ['schema' => (int)$list[$index + 1]->getId(), 'offset' => 0];
+			}
+		}
+
+		return null;
+	}//end after()
+
+	/**
+	 * The cursor a previous sweep left, or null to start at the first schema.
+	 *
+	 * @return array{schema: int, offset: int}|null The cursor.
+	 */
+	private function cursor(): ?array {
+		if ($this->appConfig === null) {
+			return null;
+		}
+
+		$value = json_decode($this->appConfig->getValueString(app: 'openregister', key: self::CURSOR_KEY, default: ''), true);
+		if (is_array($value) === false || is_int($value['schema'] ?? null) === false || is_int($value['offset'] ?? null) === false) {
+			return null;
+		}
+
+		return ['schema' => $value['schema'], 'offset' => $value['offset']];
+	}//end cursor()
+
+	/**
+	 * Store the cursor for the next sweep, or clear it.
+	 *
+	 * @param array{schema: int, offset: int}|null $cursor The cursor.
+	 *
+	 * @return void
+	 */
+	private function saveCursor(?array $cursor): void {
+		if ($this->appConfig === null) {
+			return;
+		}
+
+		if ($cursor === null) {
+			$this->appConfig->deleteKey(app: 'openregister', key: self::CURSOR_KEY);
+			return;
+		}
+
+		$this->appConfig->setValueString(app: 'openregister', key: self::CURSOR_KEY, value: (string)json_encode($cursor));
+	}//end saveCursor()
 
 	/**
 	 * Whether any materialised calculation references the evaluation clock.

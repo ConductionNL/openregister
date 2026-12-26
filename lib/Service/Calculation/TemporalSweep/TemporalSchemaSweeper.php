@@ -75,12 +75,33 @@ final class TemporalSchemaSweeper {
 	 *   (Scenario: Tier crossing notifies exactly once)
 	 */
 	public function sweep(SweepTarget $target, MagicTableRowReaderInterface $rows): array {
+		return $this->sweepFrom(target: $target, rows: $rows, offset: 0, pages: PHP_INT_MAX)['counts'];
+	}//end sweep()
+
+	/**
+	 * Sweep the target from an offset for at most a number of pages.
+	 *
+	 * @param SweepTarget $target The register, schema and calculations.
+	 * @param MagicTableRowReaderInterface $rows Raw per-table object enumeration.
+	 * @param int $offset The first object to read.
+	 * @param int $pages The most pages to read.
+	 *
+	 * @return array{counts: array<string, int>, next: int|null, pages: int} The counters, the offset to
+	 *                                                                        continue from (null when the table is done)
+	 *                                                                        and the pages read.
+	 *
+	 * @spec openspec/specs/computed-fields/spec.md
+	 */
+	public function sweepFrom(SweepTarget $target, MagicTableRowReaderInterface $rows, int $offset, int $pages): array {
 		$counts = [];
-		$offset = 0;
-		do {
+		$read   = 0;
+		$next   = null;
+		while ($read < $pages) {
 			$objects = $this->objects(target: $target, rows: $rows, offset: $offset);
+			$read++;
 			if ($objects === null) {
 				$counts[TemporalObjectRefresher::FAILED] = (($counts[TemporalObjectRefresher::FAILED] ?? 0) + 1);
+				$next = null;
 				break;
 			}
 
@@ -91,10 +112,16 @@ final class TemporalSchemaSweeper {
 			$full    = count($objects) === self::PAGE;
 			$offset += self::PAGE;
 			unset($objects);
-		} while ($full === true);
+			$next = null;
+			if ($full === false) {
+				break;
+			}
 
-		return $counts;
-	}//end sweep()
+			$next = $offset;
+		}
+
+		return ['counts' => $counts, 'next' => $next, 'pages' => $read];
+	}//end sweepFrom()
 
 	/**
 	 * Refresh every object outside a terminal lifecycle state.

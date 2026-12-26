@@ -51,6 +51,9 @@ use OCA\OpenRegister\Service\ObjectService;
 use OCA\OpenRegister\Search\Service\Search\PlaceholderResolver;
 use OCP\IUserSession;
 use PHPUnit\Framework\MockObject\MockObject;
+use OCP\IAppConfig;
+use OCA\OpenRegister\Db\RegisterSchema;
+use OCA\OpenRegister\Kernel\Contracts\ListQuery;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
@@ -455,6 +458,84 @@ class TemporalCalculationSweepServiceTest extends TestCase {
 		);
 
 	}//end dsarSchema()
+
+	/**
+	 * A sweep service that keeps its cursor in the given app config.
+	 *
+	 * @param IAppConfig $appConfig The app config.
+	 *
+	 * @return TemporalCalculationSweepService The service.
+	 */
+	private function serviceWith(IAppConfig $appConfig): TemporalCalculationSweepService {
+		$logger = $this->createMock(LoggerInterface::class);
+		return new TemporalCalculationSweepService(
+			scan: new TemporalSchemaScan(catalog: new \OCA\OpenRegister\Db\SchemaCatalog(registers: $this->registerMapper, schemas: $this->schemaMapper, tables: $this->createMock(\OCA\OpenRegister\Db\MagicMapperInterface::class)), logger: $logger),
+			calculations: new TemporalCalculations(),
+			sweeper: new TemporalSchemaSweeper(
+				terminals: new LifecycleTerminals(),
+				refresher: new TemporalObjectRefresher(
+					recomputer: new CalculationRecomputer(evaluator: $this->evaluator, payloadBuilder: $this->payloadBuilder, logger: $logger),
+					objectService: $this->objectService,
+					logger: $logger,
+					types: new \OCA\OpenRegister\Service\Object\SchemaTypeConverter()
+				),
+				logger: $logger
+			),
+			objectMapper: $this->objectMapper,
+			appConfig: $appConfig,
+		);
+	}//end serviceWith()
+
+	/**
+	 * A sweep that reads its page budget stops and leaves a cursor for the next tick.
+	 *
+	 * @return void
+	 */
+	public function testASweepThatUsesItsBudgetLeavesACursor(): void {
+		$this->schemaMapper->method('findAll')->willReturn([$this->dsarSchema()]);
+		$this->registerMapper->method('findAll')->willReturn([$this->register()]);
+		$page = [];
+		for ($i = 0; $i < TemporalSchemaSweeper::PAGE; $i++) {
+			$page[] = $this->caseObject(uuid: 'case-' . $i, status: 'fulfilled', dueInDays: -30, storedTier: 'on-track', storedDaysRemaining: 12);
+		}
+
+		$this->objectMapper->expects($this->exactly(TemporalCalculationSweepService::PAGES_PER_RUN))
+			->method('findAllInRegisterSchemaTable')->willReturn($page);
+		$config = $this->createMock(IAppConfig::class);
+		$config->method('getValueString')->willReturn('');
+		$config->expects($this->once())->method('setValueString')->with(
+			'openregister',
+			TemporalCalculationSweepService::CURSOR_KEY,
+			json_encode(['schema' => 12, 'offset' => (TemporalCalculationSweepService::PAGES_PER_RUN * TemporalSchemaSweeper::PAGE)])
+		);
+		$config->expects($this->never())->method('deleteKey');
+
+		$this->serviceWith($config)->runSweep();
+	}//end testASweepThatUsesItsBudgetLeavesACursor()
+
+	/**
+	 * The next tick continues from the cursor and clears it when the table is done.
+	 *
+	 * @return void
+	 */
+	public function testTheNextSweepContinuesFromTheCursor(): void {
+		$this->schemaMapper->method('findAll')->willReturn([$this->dsarSchema()]);
+		$this->registerMapper->method('findAll')->willReturn([$this->register()]);
+		$offsets = [];
+		$this->objectMapper->method('findAllInRegisterSchemaTable')->willReturnCallback(
+			static function (RegisterSchema $_table, ListQuery $listing) use (&$offsets): array {
+				$offsets[] = $listing->offset;
+				return [];
+			}
+		);
+		$config = $this->createMock(IAppConfig::class);
+		$config->method('getValueString')->willReturn(json_encode(['schema' => 12, 'offset' => 400]));
+		$config->expects($this->once())->method('deleteKey')->with('openregister', TemporalCalculationSweepService::CURSOR_KEY);
+
+		$this->serviceWith($config)->runSweep();
+
+		$this->assertSame([400], $offsets);
+	}//end testTheNextSweepContinuesFromTheCursor()
 
 	/**
 	 * Build a schema entity with the given annotation blocks.
