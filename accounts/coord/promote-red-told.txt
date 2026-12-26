@@ -410,3 +410,5 @@ dossiq#10170@72507114
 portaliq#4847@4873fb78
 humaniq#1789@30170e08
 launchpad#4755@3566a2b2
+humaniq#1789@a03e1a9b
+planninq#1769@9d6fb57f
