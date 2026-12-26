@@ -328,3 +328,5 @@ pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present
 pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
 2026-12-26T10:41:00Z jc-7 end reviews: APPROVE portaliq#5263, shillinq#4334, openregister#17372, openregister#17403, integriq#5305; FIXED stackiq#3099 (bounded read of the PSR-7 body), stackiq#2999 (conflict with feature/refactoring); CHANGES dossiq#10260 (superseded by base tests); thematiq#3751 noted PR #3805 still open
 - 2026-12-26T10:41:00Z jc-7 run-end 39m reason:other: review queue worked down; the rest are 400+ line conflicting PRs that do not fit the time left stories:ConductionNL/thematiq#3751
+- 2026-12-26T10:44:33Z jc-3 reviewed dossiq#10260 (CHANGES: superseded, all five test files already on feature/refactoring); released openregister#17232, #17087, portaliq#5108 (already built, PRs/archives in flight), #17329 blocked on sapp access
+- 2026-12-26T10:44:33Z jc-3 run-end 28m reason:other: review queue held only stale conflicts, ready stories already built; no budget stop stories:dossiq#10260
