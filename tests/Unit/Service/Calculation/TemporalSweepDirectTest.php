@@ -36,6 +36,7 @@ use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\RegisterSchema;
 use OCA\OpenRegister\Db\Schema;
+use OCA\OpenRegister\Kernel\Contracts\ListQuery;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCA\OpenRegister\Service\Calculation\CalculationEvaluatorInterface;
@@ -245,4 +246,60 @@ final class TemporalSweepDirectTest extends TestCase {
 
 		$this->assertSame([], $this->sweeper()->sweep($this->target(['field' => 'status', 'final' => ['afgesloten']]), $rows));
 	}//end testSweepOfAnEmptyTableCountsNothing()
+	public function testSweepReadsTheTableInPagesUntilAShortPage(): void {
+		$listings = [];
+		$rows     = $this->createMock(MagicTableRowReaderInterface::class);
+		$rows->expects($this->exactly(2))->method('findAllInRegisterSchemaTable')->willReturnCallback(
+			function (RegisterSchema $_table, ListQuery $listing) use (&$listings): array {
+				$listings[] = [$listing->limit, $listing->offset, $listing->sort];
+				$size       = 50;
+				if ($listing->offset === 0) {
+					$size = TemporalSchemaSweeper::PAGE;
+				}
+				$page       = [];
+				for ($i = 0; $i < $size; $i++) {
+					$uuid                  = 'obj-' . ((int) $listing->offset + $i);
+					$this->computed[$uuid] = 8;
+					$page[]                = $this->object($uuid, ['dagenOver' => 8]);
+				}
+
+				return $page;
+			}
+		);
+		$this->objects->expects($this->never())->method('saveObject');
+
+		$counts = $this->sweeper()->sweep($this->target(), $rows);
+
+		$this->assertSame(['objectsEvaluated' => TemporalSchemaSweeper::PAGE + 50], $counts);
+		$this->assertSame(
+			[
+				[TemporalSchemaSweeper::PAGE, 0, ['@self.uuid' => 'ASC']],
+				[TemporalSchemaSweeper::PAGE, TemporalSchemaSweeper::PAGE, ['@self.uuid' => 'ASC']],
+			],
+			$listings
+		);
+	}//end testSweepReadsTheTableInPagesUntilAShortPage()
+
+	public function testSweepKeepsTheCountsOfEarlierPagesWhenALaterPageFails(): void {
+		$rows = $this->createMock(MagicTableRowReaderInterface::class);
+		$rows->method('findAllInRegisterSchemaTable')->willReturnCallback(
+			function (RegisterSchema $_table, ListQuery $listing): array {
+				if ($listing->offset !== 0) {
+					throw new RuntimeException('connection lost');
+				}
+
+				$page = [];
+				for ($i = 0; $i < TemporalSchemaSweeper::PAGE; $i++) {
+					$this->computed['obj-' . $i] = 8;
+					$page[] = $this->object('obj-' . $i, ['dagenOver' => 8]);
+				}
+
+				return $page;
+			}
+		);
+
+		$counts = $this->sweeper()->sweep($this->target(), $rows);
+
+		$this->assertSame(['objectsEvaluated' => TemporalSchemaSweeper::PAGE, TemporalObjectRefresher::FAILED => 1], $counts);
+	}//end testSweepKeepsTheCountsOfEarlierPagesWhenALaterPageFails()
 }//end class

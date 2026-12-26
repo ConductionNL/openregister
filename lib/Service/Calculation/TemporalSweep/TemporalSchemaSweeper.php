@@ -4,7 +4,7 @@
  * OpenRegister TemporalSchemaSweeper
  *
  * Sweeps one register+schema pair: refreshes every object in a
- * non-terminal lifecycle state.
+ * non-terminal lifecycle state, reading the table in pages.
  *
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
@@ -30,6 +30,7 @@ namespace OCA\OpenRegister\Service\Calculation\TemporalSweep;
 use OCA\OpenRegister\Db\MagicMapper\MagicTableRowReaderInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\RegisterSchema;
+use OCA\OpenRegister\Kernel\Contracts\ListQuery;
 use Psr\Log\LoggerInterface;
 
 /**
@@ -38,6 +39,11 @@ use Psr\Log\LoggerInterface;
  * @spec openspec/specs/computed-fields/spec.md
  */
 final class TemporalSchemaSweeper {
+
+	/**
+	 * Objects read per page, so a large table never sits in memory at once.
+	 */
+	public const PAGE = 200;
 
 	/**
 	 * Wire the lifecycle reader, the refresher and the logger.
@@ -69,12 +75,25 @@ final class TemporalSchemaSweeper {
 	 *   (Scenario: Tier crossing notifies exactly once)
 	 */
 	public function sweep(SweepTarget $target, MagicTableRowReaderInterface $rows): array {
-		$objects = $this->objects(target: $target, rows: $rows);
-		if ($objects === null) {
-			return [TemporalObjectRefresher::FAILED => 1];
-		}
+		$counts = [];
+		$offset = 0;
+		do {
+			$objects = $this->objects(target: $target, rows: $rows, offset: $offset);
+			if ($objects === null) {
+				$counts[TemporalObjectRefresher::FAILED] = (($counts[TemporalObjectRefresher::FAILED] ?? 0) + 1);
+				break;
+			}
 
-		return $this->sweepObjects(objects: $objects, target: $target);
+			foreach ($this->sweepObjects(objects: $objects, target: $target) as $counter => $count) {
+				$counts[$counter] = (($counts[$counter] ?? 0) + $count);
+			}
+
+			$full    = count($objects) === self::PAGE;
+			$offset += self::PAGE;
+			unset($objects);
+		} while ($full === true);
+
+		return $counts;
 	}//end sweep()
 
 	/**
@@ -106,16 +125,20 @@ final class TemporalSchemaSweeper {
 	}//end sweepObjects()
 
 	/**
-	 * The target's objects, or null after logging a failed enumeration.
+	 * One page of the target's objects in a stable order, or null after logging a failed enumeration.
 	 *
 	 * @param SweepTarget $target The register and schema.
 	 * @param MagicTableRowReaderInterface $rows Raw per-table object enumeration.
+	 * @param int $offset The first object of the page.
 	 *
 	 * @return array<int, ObjectEntity>|null The objects.
 	 */
-	private function objects(SweepTarget $target, MagicTableRowReaderInterface $rows): ?array {
+	private function objects(SweepTarget $target, MagicTableRowReaderInterface $rows, int $offset): ?array {
 		try {
-			return $rows->findAllInRegisterSchemaTable(table: new RegisterSchema(register: $target->register, schema: $target->schema));
+			return $rows->findAllInRegisterSchemaTable(
+				table: new RegisterSchema(register: $target->register, schema: $target->schema),
+				listing: new ListQuery(limit: self::PAGE, offset: $offset, sort: ['@self.uuid' => 'ASC'])
+			);
 		} catch (\Throwable $e) {
 			$this->logger->warning(
 				message: '[TemporalCalculationSweep] object enumeration failed for schema ' . (string)$target->schema->getSlug() . ': ' . $e->getMessage(),
