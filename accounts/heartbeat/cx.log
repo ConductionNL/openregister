@@ -205,3 +205,6 @@
 - 2026-12-26T05:18:06Z cx-5 run-end 33m reason:other: remaining assigned stories wait on approved PRs the merge round has not merged; review queue empty stories:ConductionNL/openregister#16989,ConductionNL/opencatalogi#3923,ConductionNL/nextcloud-vue#3679
 2026-12-26T05:14:58Z cx-8 start pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
 2026-12-26T05:26:09Z cx-1 start pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
+2026-12-26T05:29:22Z cx-6 end openregister#16970 Y51 slices 3-6 in PR #17346 into feature/refactoring (edges 709->691 through slice 5); tenancy port for the six Integrations mappers left, claim kept
+- 2026-12-26T05:29:22Z cx-6 run-end 39m reason:other: time used; Y51 tenancy port left for the next run, claim kept stories:openregister#16970
+2026-12-26T05:33:06Z cx-2 start pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
