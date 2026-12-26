@@ -60,7 +60,7 @@ final class ItemFiring {
 	 *
 	 * @return self The copy.
 	 *
-	 * @spec openspec/changes/flow-token-semantics/specs/flow-token-semantics/spec.md
+	 * @spec openspec/changes/archive/2026-12-24-flow-token-semantics/specs/flow-token-semantics/spec.md
 	 */
 	public function withBranches(array $branches): self {
 		$copy = clone $this;

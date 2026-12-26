@@ -24,6 +24,7 @@ use OCA\OpenRegister\Service\Flow\FlowRunQueueOptions;
 
 /**
  * @covers \OCA\OpenRegister\Service\Flow\Nodes\SubFlowNode
+ * @uses \OCA\OpenRegister\Service\Flow\Nodes\SubFlowChildRuns
  * @uses \OCA\OpenRegister\Db\FlowRun
  * @uses \OCA\OpenRegister\Service\Flow\FlowItems
  * @uses \OCA\OpenRegister\Service\Flow\FlowToken

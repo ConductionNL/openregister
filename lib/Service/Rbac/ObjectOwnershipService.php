@@ -296,6 +296,26 @@ class ObjectOwnershipService implements ObjectOwnershipServiceInterface {
 	}//end assign()
 
 	/**
+	 * Whether the caller may assign this record to somebody else, by the rule assign() applies.
+	 *
+	 * @param OwnedRecord $record The record, its register and schema.
+	 *
+	 * @return bool True when assign() would not refuse the caller.
+	 *
+	 * @spec openspec/changes/flow-write-owner/specs/flow-object-write-node/spec.md
+	 */
+	#[\Override]
+	public function mayAssign(OwnedRecord $record): bool {
+		try {
+			$this->requireAssignRight(record: $record, cascade: false);
+		} catch (NotAuthorizedException) {
+			return false;
+		}
+
+		return true;
+	}//end mayAssign()
+
+	/**
 	 * Hand a stored record to the system identity.
 	 *
 	 * For repair steps that move records an editor came to own, although the
@@ -563,7 +583,7 @@ class ObjectOwnershipService implements ObjectOwnershipServiceInterface {
 	private function handOver(OwnedRecord $record, OwnershipHandover $handover): array {
 		$this->writeAndAuditOwner(record: $record, newOwner: $handover->newOwner);
 
-		$this->notice->tell(record: $record, newOwner: $handover->newOwner);
+		$this->notice->tell(record: $record, handover: $handover);
 
 		if ($handover->cascade === true && $record->depth < OwnershipCascader::MAX_DEPTH) {
 			return $this->cascader->carry(parent: $record, handover: $handover);

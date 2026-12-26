@@ -101,6 +101,21 @@ interface FlowRunListingInterface {
 	public function outcomeOf(FlowRun $run): string;
 
 	/**
+	 * How far a suspended run got, per step that keeps progress; null for any other run.
+	 *
+	 * A run that runs in slices is suspended between them. A list row shows how far it got (passes
+	 * done, the page cursor, the slices used) from the progress its steps keep in their resume slots,
+	 * read from the stored context, which a list row does not carry.
+	 *
+	 * @param FlowRun $run The run, read with or without its context.
+	 *
+	 * @return array<string, array>|null The progress by step id, or null.
+	 *
+	 * @spec openspec/changes/flow-iteration-slices/specs/flow-iteration/spec.md
+	 */
+	public function progressOf(FlowRun $run): ?array;
+
+	/**
 	 * How many runs this flow has EVER had, terminal ones included.
 	 *
 	 * {@see hasActiveRun} answers a different question — whether a run is going

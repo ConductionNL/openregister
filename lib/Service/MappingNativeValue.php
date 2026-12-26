@@ -47,7 +47,7 @@ use UnexpectedValueException;
  * function, so it is compiled from the same source and checked by the same
  * sandbox policy as the rule itself.
  *
- * @spec openspec/changes/mapping-structured-results/specs/flow-mapping/spec.md#requirement-a-single-expression-rule-keeps-its-native-type
+ * @spec openspec/changes/archive/2026-12-24-mapping-structured-results/specs/flow-mapping/spec.md#requirement-a-single-expression-rule-keeps-its-native-type
  */
 final class MappingNativeValue {
 
@@ -84,7 +84,7 @@ final class MappingNativeValue {
 	 *
 	 * @return TwigFunction The function.
 	 *
-	 * @spec openspec/changes/mapping-structured-results/specs/flow-mapping/spec.md#requirement-a-single-expression-rule-keeps-its-native-type
+	 * @spec openspec/changes/archive/2026-12-24-mapping-structured-results/specs/flow-mapping/spec.md#requirement-a-single-expression-rule-keeps-its-native-type
 	 */
 	public function captureFunction(): TwigFunction {
 		return new TwigFunction(name: self::CAPTURE_FUNCTION, callable: [$this, 'capture']);
@@ -97,7 +97,7 @@ final class MappingNativeValue {
 	 *
 	 * @return string Nothing is printed.
 	 *
-	 * @spec openspec/changes/mapping-structured-results/specs/flow-mapping/spec.md#requirement-a-single-expression-rule-keeps-its-native-type
+	 * @spec openspec/changes/archive/2026-12-24-mapping-structured-results/specs/flow-mapping/spec.md#requirement-a-single-expression-rule-keeps-its-native-type
 	 */
 	public function capture(mixed $value): string {
 		if ($this->captured !== []) {
@@ -115,7 +115,7 @@ final class MappingNativeValue {
 	 *
 	 * @return string|null The expression source, or null when the rule renders as text.
 	 *
-	 * @spec openspec/changes/mapping-structured-results/specs/flow-mapping/spec.md#requirement-a-single-expression-rule-keeps-its-native-type
+	 * @spec openspec/changes/archive/2026-12-24-mapping-structured-results/specs/flow-mapping/spec.md#requirement-a-single-expression-rule-keeps-its-native-type
 	 */
 	public function expressionOf(Environment $twig, string $template): ?string {
 		return $this->shapes->expressionOf(twig: $twig, template: $template);
@@ -128,7 +128,7 @@ final class MappingNativeValue {
 	 *
 	 * @return string The capturing template.
 	 *
-	 * @spec openspec/changes/mapping-structured-results/specs/flow-mapping/spec.md#requirement-a-single-expression-rule-keeps-its-native-type
+	 * @spec openspec/changes/archive/2026-12-24-mapping-structured-results/specs/flow-mapping/spec.md#requirement-a-single-expression-rule-keeps-its-native-type
 	 */
 	public function capturingTemplate(string $expression): string {
 		return '{{ '.self::CAPTURE_FUNCTION.'('.$expression.') }}';
@@ -152,7 +152,7 @@ final class MappingNativeValue {
 	 *
 	 * @throws UnexpectedValueException When the value is an object with no text or structured form.
 	 *
-	 * @spec openspec/changes/mapping-structured-results/specs/flow-mapping/spec.md#requirement-a-single-expression-rule-keeps-its-native-type
+	 * @spec openspec/changes/archive/2026-12-24-mapping-structured-results/specs/flow-mapping/spec.md#requirement-a-single-expression-rule-keeps-its-native-type
 	 */
 	public function evaluate(TemplateWrapper $template, array $context, bool $keepScalars): mixed {
 		$this->captured[] = null;
@@ -177,7 +177,7 @@ final class MappingNativeValue {
 	 *
 	 * @return bool True for a `structured(...)` call.
 	 *
-	 * @spec openspec/changes/mapping-structured-results/specs/flow-mapping/spec.md#requirement-a-single-expression-rule-keeps-its-native-type
+	 * @spec openspec/changes/archive/2026-12-24-mapping-structured-results/specs/flow-mapping/spec.md#requirement-a-single-expression-rule-keeps-its-native-type
 	 */
 	public function isExplicit(string $expression): bool {
 		return preg_match('/^structured\s*\(/', $expression) === 1;

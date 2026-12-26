@@ -20,7 +20,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/flow-token-semantics/specs/flow-token-semantics/spec.md
+ * @spec openspec/changes/archive/2026-12-24-flow-token-semantics/specs/flow-token-semantics/spec.md
  */
 
 declare(strict_types=1);
@@ -36,7 +36,7 @@ use OCP\IL10N;
 /**
  * Builds a merged output item that keeps its branches.
  *
- * @spec openspec/changes/flow-token-semantics/specs/flow-token-semantics/spec.md
+ * @spec openspec/changes/archive/2026-12-24-flow-token-semantics/specs/flow-token-semantics/spec.md
  */
 final class MergedBranches {
 
@@ -67,7 +67,7 @@ final class MergedBranches {
 	 *
 	 * @return self The set.
 	 *
-	 * @spec openspec/changes/flow-token-semantics/specs/flow-token-semantics/spec.md
+	 * @spec openspec/changes/archive/2026-12-24-flow-token-semantics/specs/flow-token-semantics/spec.md
 	 */
 	public static function forConfig(array $config): self {
 		return new self(field: trim((string)($config[self::FIELD_KEY] ?? '')));
@@ -105,7 +105,7 @@ final class MergedBranches {
 	 *
 	 * @return array The item.
 	 *
-	 * @spec openspec/changes/flow-token-semantics/specs/flow-token-semantics/spec.md
+	 * @spec openspec/changes/archive/2026-12-24-flow-token-semantics/specs/flow-token-semantics/spec.md
 	 */
 	public function item(array $json, FlowItemOptions $options): array {
 		$single = $this->single();
@@ -124,7 +124,7 @@ final class MergedBranches {
 	 *
 	 * @return array The output item.
 	 *
-	 * @spec openspec/changes/flow-token-semantics/specs/flow-token-semantics/spec.md
+	 * @spec openspec/changes/archive/2026-12-24-flow-token-semantics/specs/flow-token-semantics/spec.md
 	 */
 	public function passOn(array $item, int $index): array {
 		$one = $this->fresh();
@@ -143,7 +143,7 @@ final class MergedBranches {
 	 *
 	 * @return array<string, string> The field.
 	 *
-	 * @spec openspec/changes/flow-token-semantics/specs/flow-token-semantics/spec.md
+	 * @spec openspec/changes/archive/2026-12-24-flow-token-semantics/specs/flow-token-semantics/spec.md
 	 */
 	public static function formField(IL10N $l10n): array {
 		return [

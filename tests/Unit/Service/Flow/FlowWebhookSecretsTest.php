@@ -20,7 +20,7 @@ use PHPUnit\Framework\TestCase;
  * Webhook addresses and secrets: a token on save, the secret kept out of the
  * flow document, handed out once, and replaced on rotation.
  *
- * @spec openspec/changes/flow-calendar-and-webhook-triggers/tasks.md#2-incoming-webhook-trigger
+ * @spec openspec/changes/archive/2026-12-05-flow-calendar-and-webhook-triggers/tasks.md#2-incoming-webhook-trigger
  */
 class FlowWebhookSecretsTest extends TestCase {
 

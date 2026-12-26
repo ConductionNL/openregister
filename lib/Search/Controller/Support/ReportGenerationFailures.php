@@ -90,4 +90,19 @@ class ReportGenerationFailures {
 			statusCode: Http::STATUS_INTERNAL_SERVER_ERROR
 		);
 	}//end response()
+
+	/**
+	 * The 400 answer to a request the controller refuses before generating.
+	 *
+	 * Same body as response() gives an InvalidArgumentException.
+	 *
+	 * @param string $message Why the request is refused.
+	 *
+	 * @return JSONResponse 400 with the message.
+	 *
+	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-woo-transparency-reporting
+	 */
+	public function badRequest(string $message): JSONResponse {
+		return new JSONResponse(data: ['error' => $message], statusCode: Http::STATUS_BAD_REQUEST);
+	}//end badRequest()
 }//end class

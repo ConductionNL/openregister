@@ -110,4 +110,30 @@ final class ScheduledTemplateReportTest extends TestCase {
 
 		$this->assertSame(['bytes' => '%PDF-1.7', 'rowCount' => 0, 'extension' => 'pdf'], $result);
 	}//end testARunRendersTheTemplateOverThePeriodInItsFormat()
+
+	public function testScheduleParametersAreStoredAndBoundIntoEveryRun(): void {
+		$options = ScheduledTemplateReport::options(options: ['templateId' => 'a', 'parameters' => ['caseType' => 'X']]);
+		$this->assertSame(['caseType' => 'X'], $options['parameters']);
+
+		$object = new ObjectEntity();
+		$object->setObject(['parameters' => [['name' => 'caseType']], 'dataSource' => ['filters' => ['t' => ['$param' => 'caseType']]], 'sections' => [['type' => 'total']]]);
+		$finder = $this->createMock(MagicObjectFinderInterface::class);
+		$finder->method('find')->willReturn($object);
+		$generator = $this->createMock(ReportTemplateGenerator::class);
+		$generator->expects($this->once())->method('generate')
+			->with($this->callback(static fn (array $t): bool => $t['dataSource']['filters'] === ['t' => 'X']), $this->anything(), 'pdf')
+			->willReturn(['mime' => 'application/pdf', 'filename' => 'a.pdf', 'bytes' => '%PDF']);
+
+		(new ScheduledTemplateReport(generator: $generator, objectMapper: $finder))->run(
+			options: $options,
+			now: new DateTimeImmutable('2026-03-16 08:00')
+		);
+	}
+
+	public function testParametersThatAreNotAMapAreRefused(): void {
+		$this->expectException(InvalidArgumentException::class);
+		$this->expectExceptionMessage('options.parameters');
+
+		ScheduledTemplateReport::options(options: ['templateId' => 'a', 'parameters' => 'X']);
+	}
 }//end class

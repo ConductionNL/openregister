@@ -22,6 +22,8 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Flow\Nodes;
 
+use OCA\OpenRegister\Service\Flow\FlowStepCounts;
+
 /**
  * The reshaping a `SetFieldsNode` step applies, and where in the batch it is.
  *
@@ -70,6 +72,31 @@ class SetFieldsPlan {
 	public readonly bool $keepOnlySet;
 
 	/**
+	 * The `count` expressions: per count name, a JSONLogic expression summed over the items.
+	 *
+	 * @var array<string, mixed>
+	 */
+	public readonly array $count;
+
+	/**
+	 * Add the step's `count`s over the items it returns to its report.
+	 *
+	 * @param array $items The items the step returns.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/flow-iteration-slices/specs/flow-run-outcome-summary/spec.md
+	 */
+	public function count(array $items): void {
+		if ($this->count === []) {
+			return;
+		}
+
+		$counts = new FlowStepCounts();
+		$counts->add(context: $this->context, counts: $counts->ofItems(expressions: $this->count, call: ['items' => $items, 'context' => $this->context]));
+	}//end count()
+
+	/**
 	 * This item's position in the batch.
 	 *
 	 * @var integer
@@ -93,6 +120,7 @@ class SetFieldsPlan {
 		$this->rename = (array)($config['rename'] ?? []);
 		$this->remove = (array)($config['remove'] ?? []);
 		$this->keepOnlySet = (($config['keepOnlySet'] ?? false) === true);
+		$this->count = (array)($config['count'] ?? []);
 
 	}//end __construct()
 

@@ -21,7 +21,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/specs/schema-declaration-checks/spec.md
+ * @spec openspec/specs/schema-validation-messages/spec.md
  */
 
 declare(strict_types=1);

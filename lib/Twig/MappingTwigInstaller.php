@@ -69,7 +69,7 @@ final class MappingTwigInstaller implements MappingTwigInstallerInterface {
 	 *
 	 * @return array<int, string> The names.
 	 *
-	 * @spec openspec/changes/mapping-structured-results/specs/flow-mapping/spec.md#requirement-a-mapping-function-has-an-owner
+	 * @spec openspec/changes/archive/2026-12-24-mapping-structured-results/specs/flow-mapping/spec.md#requirement-a-mapping-function-has-an-owner
 	 */
 	public function functionNames(): array {
 		$names = [];
