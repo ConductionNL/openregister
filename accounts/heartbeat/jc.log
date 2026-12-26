@@ -371,3 +371,5 @@ pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present
 2026-12-26T12:36:20Z jc-7 end ConductionNL/hermiq#2670 PR #2671 (gate 66 guard); ConductionNL/.github#1249 PR #1250 (gate 101 property named type); reviewed versioniq#1248 fixed, integriq#5325 approve, integriq#5326 and #5327 changes (duplicate of #5325); conflicts resolved on portaliq#5296, portaliq#5280, openregister#17222; .github#1164 updated and flagged (bot author not merged by the round); openregister#17232 released as blocked on #17316
 - 2026-12-26T12:36:20Z jc-7 run-end 33m reason:story-done-next-taken stories:ConductionNL/hermiq#2670,ConductionNL/.github#1249,ConductionNL/openregister#17232
 - 2026-12-26T12:39:54Z jc-7 note hermiq#2671 psalm red traced to the diff-scoped psalm leg (dead-code baseline entries); fixed in ConductionNL/.github#1252 (story #1251)
+2026-12-26T12:47:16Z jc-4 start
+pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
