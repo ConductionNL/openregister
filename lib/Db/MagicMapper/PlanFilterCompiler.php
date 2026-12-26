@@ -78,8 +78,9 @@ final class PlanFilterCompiler {
 			$predicates[] = $this->predicate(column: $this->column(key: (string)$key), value: $value);
 		}
 
-		$sql = ' WHERE '.implode(' AND ', array_map(static fn (ScanPredicate $p): string => $p->sql, $predicates));
-		return new ScanPredicate(sql: $sql, bindings: array_merge([], ...array_map(static fn (ScanPredicate $p): array => $p->bindings, $predicates)));
+		$sql = ' WHERE '.implode(' AND ', array_map(static fn (ScanPredicate $predicate): string => $predicate->sql, $predicates));
+		$bindings = array_merge([], ...array_map(static fn (ScanPredicate $predicate): array => $predicate->bindings, $predicates));
+		return new ScanPredicate(sql: $sql, bindings: $bindings);
 	}//end where()
 
 	/**
