@@ -1,34 +1,33 @@
-# Unreviewed PRs whose checks are green, and (kind conflict) PRs that conflict with their base, at 2026-12-26T05:04:44Z: ref, head, author worker, created, base<-head, title, kind. Rewritten every merge round.
+# Unreviewed PRs whose checks are green, and (kind conflict) PRs that conflict with their base, at 2026-12-26T05:35:44Z: ref, head, author worker, created, base<-head, title, kind. Rewritten every merge round.
 ConductionNL/openregister#16502	3f8dad4fb96d69b6147f057b62c277b10b3bb103	-	2026-12-20	main<-feature/fix-main-green-openregister-phpmd-coupling-20261220-dd4	Reduce CouplingBetweenObjects in eight classes (phpmd, main green)	conflict
-ConductionNL/buildiq#2539	4a038f72127529e7508decfda4210ced3a612a87	coordinator	2026-12-21	main<-feature/refactoring	feat: promote feature/refactoring
-ConductionNL/portaliq#4846	4efefedb014f5c2f6b6db8c0dc9eec3d52d0d791	-	2026-12-21	main<-feature/refactoring	feat: promote feature/refactoring	conflict
+ConductionNL/buildiq#2539	7a9b3447206306bb317bf21d83568c7c00370948	coordinator	2026-12-21	main<-feature/refactoring	feat: promote feature/refactoring
+ConductionNL/dossiq#10170	678a6bbbe232a1d345101459a5a8d6fa7724f062	coordinator	2026-12-21	main<-feature/refactoring	feat: promote feature/refactoring
+ConductionNL/portaliq#4846	1bd20d06b81f10d2ede48134119317c2c9295a8f	-	2026-12-21	main<-feature/refactoring	feat: promote feature/refactoring	conflict
+ConductionNL/openregister#16630	5a5bf4aa0aeeb8b44a21e396d4cf8051eb7d6968	cb-8	2026-12-22	main<-feature/fix-main-green-openregister-phpmd-coupling-2-20261222-cb8	refactor(query): split RelatedRowQueryApplier into collaborators (phpmd CBO)
+ConductionNL/openregister#16875	25df9f63b492c7c90363db32df6b1c2b58f532cc	cb-1	2026-12-23	main<-feature/fix-main-green-openregister-phpmd-coupling-8-20261223-cb1	refactor(example-sets): ExampleSetRemover and ExampleSetAccessLinks under the ph
 ConductionNL/portaliq#5005	ec8c25de170fb1e8d7e8056f522bb7ea4e8fde85	-	2026-12-23	main<-feature/table-foot-documents-zip	feat(site): a table foot downloads the documents of its rows as one zip (PtInvoi	conflict
 ConductionNL/openregister#16913	85164e54de4bd2d89fac14aa6e9858a30b5f89d5	-	2026-12-24	main<-feature/fix-main-green-openregister-phpmd-emails-20261223-cc3	refactor(emails): split ObjectEmailLinks out of EmailsController (phpmd coupling	conflict
 ConductionNL/stackiq#3012	468bbb97d17f25bbbfbe1d76600db89eabe0041b	cc-8	2026-12-24	main<-feature/view-enrichment-meta-cc8-0624	feat(views): enriched view answers carry _meta and _enrichment metadata
 ConductionNL/hermiq#2633	1db948c9e85548c426073d38d8592f2c8910116b	cc-6	2026-12-25	main<-feature/2624/occurrence-claim-main	fix(schedule): take the advisory claim through OpenRegister's published LockRequ
 ConductionNL/openregister#17223	ff3e6c95917de6821071919a9b8646cf874bd693	-	2026-12-25	main<-feature/17165/report-json-output	feat(reports): a report template renders as json	conflict
-ConductionNL/openregister#17228	ad60142aa44028461bd8c54eb7d70772bde0e79e	ag-5	2026-12-25	main<-feature/17219/e5-pivot	feat(reporting): a grouped report section groups by two fields
-ConductionNL/buildiq#2641	5ae970dfde41c03bbca60f11a8ffbe6462b27eca	cx-2	2026-12-26	feature/refactoring<-feature/2634/floor-D	refactor: bring the remaining services listed in #2634 under the maintainability
-ConductionNL/buildiq#2643	e19bc880d102b2fc13eb4bd251204d7c7a64ede2	cx-2	2026-12-26	feature/refactoring<-feature/2642/floor-controllers	refactor(controllers): five controller units within the maintainability floor
-ConductionNL/decidiq#3268	c96932eeb942c4997ec3dcdb0486fecc7972ad20	ag-3	2026-12-26	feature/refactoring<-feature/3243/units-ag3-b	refactor(decidiq): bring four more services under the complexity floor
-ConductionNL/integriq#5287	05b747e4004c5628b18cbdd0ace8220d4efe3b84	ag-4	2026-12-26	feature/refactoring<-feature/5196/peppol-inbound-jc7	refactor(peppol): split handleInboundDocument under 30 NLOC
-ConductionNL/keepiq#2508	dacbc8e03916832e0cf1b49638801769d7ebdf5e	ag-3	2026-12-26	feature/refactoring<-feature/2459/units-ag3	refactor(keepiq): split the share authorization and suite containment checks
-ConductionNL/launchpad#4754	60e4152f62aedd3b71dd169b9d5114732b563c7b	bb-7	2026-12-26	feature/refactoring<-feature/4673/refactor-bb7	refactor: seven more Launchpad units within the thresholds
-ConductionNL/openregister#17278	9a174792bac19a08d8e3cdfbd113f3bdff143327	-	2026-12-26	feature/refactoring<-feature/16957/frontend-unit-token-grant	refactor(frontend): bring five frontend units under the maintainability floor	conflict
-ConductionNL/openregister#17282	274fa846bed32d6cd39d6cd0ac324875c0f5ddbf	bb-7	2026-12-26	main<-feature/17041/schema-import-format-validator	test(schema-import): a source-note format passes the real property validator
+ConductionNL/dossiq#10445	182192387185e397885529816724d6fbda3eb9ac	coordinator	2026-12-26	main<-feature/performance	feat: promote feature/performance
+ConductionNL/dossiq#10446	91077963d4a7950e0cc7a949c7c0dc649f2bcead	ag-3	2026-12-26	feature/refactoring<-feature/10374/units-ag3	refactor(dossiq): split CaseRelatedFacts::describe
+ConductionNL/filinq#3170	6370caf93f1d22e03e11da6d33eaab20e4a32776	coordinator	2026-12-26	main<-feature/refactoring	feat: promote feature/refactoring
+ConductionNL/humaniq#1788	dfb9573763e1092fc4cf7926a176f3368350b0e3	jc-3	2026-12-26	main<-feature/1744/archive-time-entry-request-upsert	chore(openspec): archive time-entry-request-upsert
+ConductionNL/humaniq#1790	3b73b1f01aef185b4b94af499643d65328061675	jc-6	2026-12-26	main<-feature/1744/time-entry-request-upsert-archive	docs(openspec): archive time-entry-request-upsert into the time-entry-capture sp
+ConductionNL/keepiq#2509	678662487f69e34b5031ef0ca8f4ff51e5be6125	coordinator	2026-12-26	main<-feature/refactoring	feat: promote feature/refactoring
+ConductionNL/larpinq#1475	bcb3aaed10793e4ab97f7590400aeac40b60646d	coordinator	2026-12-26	main<-feature/test-coverage	feat: promote feature/test-coverage
+ConductionNL/launchpad#4754	952bf817d74bfbb357584b3bf533743398162a12	bb-7	2026-12-26	feature/refactoring<-feature/4673/refactor-bb7	refactor: seven more Launchpad units within the thresholds
+ConductionNL/launchpad#4755	43e7f43451e3f6c4fae834bd1c8582cf901caf25	coordinator	2026-12-26	main<-feature/refactoring	feat: promote feature/refactoring
+ConductionNL/learniq#3648	51d794a5f0cb40a7d6da03b14caa964fecdd45fb	-	2026-12-26	main<-feature/refactoring	feat: promote feature/refactoring	conflict
+ConductionNL/opencatalogi#3942	73aba726ae29099bba5a2dde46aa2ecc3e41d687	coordinator	2026-12-26	main<-feature/refactoring	feat: promote feature/refactoring
+ConductionNL/openregister#17278	56f9dcddd58e43d022ed58747fa987a2c698af0c	bb-5	2026-12-26	feature/refactoring<-feature/16957/frontend-unit-token-grant	refactor(frontend): bring five frontend units under the maintainability floor
+ConductionNL/openregister#17281	f4e3951682208751ba8332f97799a681188fc668	ag-8	2026-12-26	main<-feature/17276/resume-crashed-sliced-run	feat(flow): a replay-safe sliced run resumes from its last finished slice after 
+ConductionNL/openregister#17283	08a5405c5a714d3c4d6cd0e213d2cc8d0ee62833	bb-1	2026-12-26	main<-feature/17203/own-id-newman	test(objects): Newman case for a schema with its own id property
 ConductionNL/openregister#17288	13837e31324d494f79a92f41376b4eda83e96263	bb-3	2026-12-26	feature/refactoring<-feature/16960/unit-lane-u08-size-other	refactor(mcp): shrink ContextChatSubmissionListener::submitContentItem (unit siz
 ConductionNL/openregister#17307	06ac3f950c2a108d27bf0e7a5da651d0b8b1083d	-	2026-12-26	feature/refactoring<-feature/16969/modularity-builder-b2	refactor(modularity): Integrations reaches Core through ports (Y50, slices 1 and	conflict
-ConductionNL/openregister#17319	5e54036dfbfbbba6eca206d9fb083ad6bed96ff2	bb-7	2026-12-26	feature/refactoring<-feature/16957/frontend-unit-geo-rights	refactor(frontend): bring eleven units under the size and complexity floor
-ConductionNL/openregister#17325	0499a823fa140d125b3a90025390b00cc3a3554d	-	2026-12-26	feature/refactoring<-feature/16971/modularity-builder-b4-y80	refactor(modularity): Y80 1/2, PipelineSteps and AnonymiserCall count to Kernel	conflict
-ConductionNL/openregister#17327	1a934d2c2d77aee1b9507ef1088988039d91466f	-	2026-12-26	feature/refactoring<-feature/16971/modularity-builder-b4-y80-2	refactor(modularity): Y80 2/2, GdprEntity and its mapper interface count to Kern	conflict
-ConductionNL/openregister#17331	52428057a9622b0e6de74c63f31a5274a6a44f5e	-	2026-12-26	feature/refactoring<-cloud/mod-Y51-integrations-core-refs	refactor(architecture): Integrations reaches Core's object-source registry and f	conflict
-ConductionNL/openregister#17332	a630f43e0f5c78491bad45aad51946655d315f83	cx-1	2026-12-26	feature/refactoring<-feature/16971/modularity-builder-b4-y80-3	refactor(modularity): Y80 3/3, entity recognition reaches the anonymiser through
-ConductionNL/openregister#17336	7399c07c7b70e5a617340af6ed9b7f2c9ae7ab4c	cx-1	2026-12-26	feature/refactoring<-feature/16971/modularity-builder-b4-y81	refactor(modularity): Y81 1/2, the file settings controller probes the anonymise
-ConductionNL/openregister#17338	bd853c3c3e9c70253dab342ad22935bc5b110fc1	jc-3	2026-12-26	feature/refactoring<-feature/17326/refactoring-select-goldens	test(goldens): take main's select-option snapshots on the refactoring stream
-ConductionNL/openregister#17340	2c75c33549bb867cba2a60a26e527b0fcbbaf1bc	cx-1	2026-12-26	feature/refactoring<-feature/16971/modularity-builder-b4-y13	refactor(modularity): Y13 1/n, three dependency-free Core files count to Kernel
-ConductionNL/pipelinq#5694	5d79a280a360abd059d56aae000c153c1419e961	ag-2	2026-12-26	main<-feature/5683/register-reads-through-resolver-jobs	refactor(jobs): background jobs read the register through the resolver
-ConductionNL/planninq#1768	eca385e60c807bf90d8a8f26f8f2dead9dd49f14	jc-2	2026-12-26	feature/refactoring<-feature/1742/units-jc2	refactor(planning): split five flagged units into helpers
-ConductionNL/shillinq#4318	2ab7f1c5ff7ee9a49008b6197f07490ea82a4c60	bb-7	2026-12-26	main<-feature/4316/submission-approval-evidence	fix(guard): an approval lets a VAT return or BCF claim above the threshold be su
-ConductionNL/stackiq#3093	7bacfdda55ea9287ffd911c25d49c7b3dd413ffa	ag-1	2026-12-26	main<-feature/3087/probe-last-check-newest-first	perf(probe): read the newest environment checks first
-ConductionNL/versioniq#1244	b4356250fc73ca5adff1c22788a479279a542ab7	ag-3	2026-12-26	feature/refactoring<-feature/1208/units-ag3-c	refactor(units): split the settings, triage, install-step and ocs units over the
-ConductionNL/versioniq#1245	ae5ab0cec776fe882941951f4ff67f6bc503ae80	ag-5	2026-12-26	feature/refactoring<-feature/1208/units-ag5-policies	refactor(app): split loadPolicies so it stays under the McCabe bound
+ConductionNL/openregister#17325	de39522f1092370d64e2481ccfe8ecbea86cec9d	cx-1	2026-12-26	feature/refactoring<-feature/16971/modularity-builder-b4-y80	refactor(modularity): Y80 1/2, PipelineSteps and AnonymiserCall count to Kernel
+ConductionNL/openregister#17327	a1b19ab6f538f8a3d60dca4bfff8fdf65827ae4a	cx-1	2026-12-26	feature/refactoring<-feature/16971/modularity-builder-b4-y80-2	refactor(modularity): Y80 2/2, GdprEntity and its mapper interface count to Kern
+ConductionNL/openregister#17346	c611ef48ac89f7c0a69dc26d1c07dae10207ae7c	cx-6	2026-12-26	feature/refactoring<-cloud/mod-Y51-registrar-kernel-aliases	refactor(architecture): Integrations reaches the mapper bindings, eight small fi
+ConductionNL/openregister#17347	a16f7392a17404fa89cb4bcf66d5cb3998f0eda5	cx-7	2026-12-26	feature/refactoring<-feature/16971/modularity-builder-b4-y13-2	refactor(modularity): Y13, SettingsAuditTrail takes the settings auditor through
+ConductionNL/stackiq#3095	f7636b670a59499af32a285958dc0a8a62b70bcf	ag-3	2026-12-26	feature/refactoring<-feature/3028/units-ag3	refactor(stackiq): split EnvironmentHealthService::newest and isValidApp
