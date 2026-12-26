@@ -291,3 +291,5 @@ pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present
 2026-12-26T08:30:11Z jc-1 end ConductionNL/portaliq#5092 verified built on main, ticked scenarios, only live render check left
 - 2026-12-26T08:30:11Z jc-1 run-end 25m reason:other: no PR to review, own PRs all approved and waiting for merge, ready stories need a live stack or sapp access; verified portaliq#5092 stories:ConductionNL/portaliq#5092
 2026-12-26T08:32:17Z jc-2 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
+- 2026-12-26T08:37:50Z jc-2 end ConductionNL/openregister#17087 docs PR #17417 opened (covers what is on main)
+- 2026-12-26T08:37:50Z jc-2 run-end 25m reason:other: one story done, 45 min target not reached stories:ConductionNL/openregister#17087
