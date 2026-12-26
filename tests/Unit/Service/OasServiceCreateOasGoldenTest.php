@@ -57,6 +57,7 @@ use PHPUnit\Framework\TestCase;
  * @uses \OCA\OpenRegister\Service\Oas\OasExtendedTypes
  * @uses \OCA\OpenRegister\Service\Schemas\SchemaCatalogue
  * @uses \OCA\OpenRegister\Service\Schemas\SchemaDeclarationValidators
+ * @uses \OCA\OpenRegister\Service\Schemas\RelationDeclarationValidators
  */
 class OasServiceCreateOasGoldenTest extends TestCase {
 	private const FIXTURE = __DIR__ . '/fixtures/oas-create-oas-golden.json';

@@ -38,6 +38,7 @@ use PHPUnit\Framework\TestCase;
  * step's writes in declared order, and passes its refusal on unchanged.
  *
  * @covers \OCA\OpenRegister\Service\Form\JourneyRunService
+ * @uses \OCA\OpenRegister\Service\Form\JourneyRunStore
  * @uses \OCA\OpenRegister\Service\Form\JourneyDefinition
  * @uses \OCA\OpenRegister\Service\Form\JourneyRepeatingCommit
  * @uses \OCA\OpenRegister\Service\Form\JourneyStepCommit

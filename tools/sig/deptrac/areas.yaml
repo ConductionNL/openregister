@@ -3946,6 +3946,8 @@ deptrac:
         - type: directory
           value: 'lib/Service/Schemas/RegisterModelService[.]php$'
         - type: directory
+          value: 'lib/Service/Schemas/RelationDeclarationValidators[.]php$'
+        - type: directory
           value: 'lib/Service/Schemas/RepeatingGroupDeclarationRun[.]php$'
         - type: directory
           value: 'lib/Service/Schemas/RepeatingGroupDeclarationValidator[.]php$'
@@ -4891,6 +4893,8 @@ deptrac:
           value: 'lib/Service/Form/JourneyRunLookup[.]php$'
         - type: directory
           value: 'lib/Service/Form/JourneyRunService[.]php$'
+        - type: directory
+          value: 'lib/Service/Form/JourneyRunStore[.]php$'
         - type: directory
           value: 'lib/Service/Form/JourneyStepCommit[.]php$'
         - type: directory

@@ -6678,6 +6678,8 @@ Listener/DeclaredFlowRights.php,,Listener,,,,,Processes
 Controller/Support/SchemaImportPersister.php,,Controller,,,,,Core
 Controller/Support/SchemaImportSource.php,,Controller,,,,,Core
 Controller/Support/ScopeCatalogue.php,,Controller,,,,,Core
+Service/Form/JourneyRunStore.php,,Service,,,,,Processes
+Service/Schemas/RelationDeclarationValidators.php,,Service,,,,,Core
 Search/Service/Reporting/JsonReportWriter.php,,Search,,,,,Search
 Search/Service/Reporting/ReportTemplateAudience.php,,Search,,,,,Search
 Service/PropertyRbacWriteOnlyMethods.php,,Service,,,,,Core

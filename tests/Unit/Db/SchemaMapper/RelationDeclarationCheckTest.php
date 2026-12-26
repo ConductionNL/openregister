@@ -29,6 +29,7 @@ use RuntimeException;
  * @uses   \OCA\OpenRegister\Db\SchemaMapper\SchemaAnnotation
  * @uses   \OCA\OpenRegister\Service\Relation\RelationDeclarationException
  * @uses   \OCA\OpenRegister\Service\Schemas\SchemaDeclarationValidators
+ * @uses   \OCA\OpenRegister\Service\Schemas\RelationDeclarationValidators
  * @uses   \OCA\OpenRegister\Service\Relation\LinkExposure
  * @uses   \OCA\OpenRegister\Service\Relation\RelationTypeResolver
  * @uses   \OCA\OpenRegister\Service\Relation\RelationAnnotationValidator

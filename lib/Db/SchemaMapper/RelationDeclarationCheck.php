@@ -70,7 +70,7 @@ final class RelationDeclarationCheck {
 	 * @spec openspec/specs/referential-integrity/spec.md
 	 */
 	public function check(Schema $schema): void {
-		$errors = SchemaDeclarationValidators::relation()->validate($this->shape(schema: $schema));
+		$errors = SchemaDeclarationValidators::relations()->relation()->validate($this->shape(schema: $schema));
 		if ($errors === []) {
 			$errors = $this->exposureRefusals(schema: $schema);
 		}
@@ -103,9 +103,9 @@ final class RelationDeclarationCheck {
 	 * @spec openspec/changes/archive/2026-12-05-relations-that-travel-and-what-they-expose/specs/referential-integrity/spec.md
 	 */
 	public function exposureRefusals(Schema $schema): array {
-		$exposure = SchemaDeclarationValidators::linkExposure();
+		$exposure = SchemaDeclarationValidators::relations()->linkExposure();
 		$reasons = [];
-		foreach (SchemaDeclarationValidators::relationTypes()->descriptors(schema: $schema) as $property => $descriptor) {
+		foreach (SchemaDeclarationValidators::relations()->relationTypes()->descriptors(schema: $schema) as $property => $descriptor) {
 			$far = $this->exposedSchema(descriptor: $descriptor, property: ($schema->getProperties()[$property] ?? null));
 			if ($far !== null) {
 				$reasons[] = $exposure->refusalFor(
@@ -162,7 +162,7 @@ final class RelationDeclarationCheck {
 	 * @spec openspec/changes/archive/2026-12-05-relations-that-travel-and-what-they-expose/specs/referential-integrity/spec.md
 	 */
 	private function exposedSchema(array $descriptor, mixed $property): ?Schema {
-		if (SchemaDeclarationValidators::linkExposure()->declaresExposure(relationType: $descriptor) === false) {
+		if (SchemaDeclarationValidators::relations()->linkExposure()->declaresExposure(relationType: $descriptor) === false) {
 			return null;
 		}
 

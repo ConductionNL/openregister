@@ -34,6 +34,7 @@ use PHPUnit\Framework\TestCase;
 
 /**
  * @covers \OCA\OpenRegister\Service\Form\JourneyRunService
+ * @uses \OCA\OpenRegister\Service\Form\JourneyRunStore
  * @covers \OCA\OpenRegister\Service\Form\JourneyRepeatingCommit
  * @covers \OCA\OpenRegister\Service\ObjectSource\OpenConnectorHttpProvider
  * @covers \OCA\OpenRegister\AppHost\Routes

@@ -165,6 +165,7 @@ use OCA\OpenRegister\Tests\Unit\Support\ProcessDeclarationChecksDispatcher;
  * @uses \OCA\OpenRegister\Service\Relation\RelationValueReader
  * @uses \OCA\OpenRegister\Service\Rules\ExpressionDefaultDeclarations
  * @uses \OCA\OpenRegister\Service\Schemas\SchemaDeclarationValidators
+ * @uses \OCA\OpenRegister\Service\Schemas\RelationDeclarationValidators
  * @uses \OCA\OpenRegister\Service\WritePhase
  * @uses \OCA\OpenRegister\Db\RegisterMapper
  * @uses \OCA\OpenRegister\Db\Tenancy\EntityRbacTrait
