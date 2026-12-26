@@ -35,6 +35,7 @@ use OCA\OpenRegister\Service\ExampleSet\ExampleSetRunOptions;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\AuthorizedAdminSetting;
+use OCP\AppFramework\Http\Attribute\FrontpageRoute;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IRequest;
 
@@ -79,6 +80,7 @@ class ExampleSetController extends Controller {
 	 * @spec openspec/changes/example-set-admin-http/specs/example-sets/spec.md#requirement-an-administrator-can-run-an-example-set-over-http
 	 */
 	#[AuthorizedAdminSetting(AdminSettingDelegation::OPEN_REGISTER_ADMIN)]
+	#[FrontpageRoute(verb: 'GET', url: '/api{action}/example-sets', requirements: ['action' => '(?:/v1)?'], defaults: ['action' => ''])]
 	public function index(): JSONResponse {
 		return new JSONResponse(data: ['sets' => $this->sets->sets()]);
 	}//end index()
@@ -93,6 +95,12 @@ class ExampleSetController extends Controller {
 	 * @spec openspec/changes/example-set-admin-http/specs/example-sets/spec.md#requirement-new-passwords-are-shown-once
 	 */
 	#[AuthorizedAdminSetting(AdminSettingDelegation::OPEN_REGISTER_ADMIN)]
+	#[FrontpageRoute(
+		verb: 'GET',
+		url: '/api{action}/example-sets/{set}/run',
+		requirements: ['action' => '(?:/v1)?', 'set' => '[a-z0-9\\-]+'],
+		defaults: ['action' => ''],
+	)]
 	public function run(string $set): JSONResponse {
 		$run = $this->sets->status(set: $set);
 		if ($run === null) {
@@ -112,6 +120,12 @@ class ExampleSetController extends Controller {
 	 * @spec openspec/changes/example-set-admin-http/specs/example-sets/spec.md#requirement-one-run-of-a-set-at-a-time-over-http
 	 */
 	#[AuthorizedAdminSetting(AdminSettingDelegation::OPEN_REGISTER_ADMIN)]
+	#[FrontpageRoute(
+		verb: 'POST',
+		url: '/api{action}/example-sets/{set}/check',
+		requirements: ['action' => '(?:/v1)?', 'set' => '[a-z0-9\\-]+'],
+		defaults: ['action' => ''],
+	)]
 	public function check(string $set): JSONResponse {
 		return $this->started(outcome: $this->sets->start(action: 'check', set: $set, adopt: $this->adopted()));
 	}//end check()
@@ -127,6 +141,12 @@ class ExampleSetController extends Controller {
 	 * @spec openspec/changes/example-sets-from-config/specs/example-sets/spec.md#requirement-the-wizard-and-the-config-line-run-one-code-path
 	 */
 	#[AuthorizedAdminSetting(AdminSettingDelegation::OPEN_REGISTER_ADMIN)]
+	#[FrontpageRoute(
+		verb: 'POST',
+		url: '/api{action}/example-sets/{set}/install',
+		requirements: ['action' => '(?:/v1)?', 'set' => '[a-z0-9\\-]+'],
+		defaults: ['action' => ''],
+	)]
 	public function install(string $set): JSONResponse {
 		if (filter_var($this->request->getParam('refresh', false), FILTER_VALIDATE_BOOLEAN) === true) {
 			return $this->started(outcome: $this->sets->startRefreshingInstall(set: $set, adopt: $this->adopted()));
@@ -164,6 +184,12 @@ class ExampleSetController extends Controller {
 	 * @spec openspec/changes/example-set-admin-http/specs/example-sets/spec.md#requirement-one-run-of-a-set-at-a-time-over-http
 	 */
 	#[AuthorizedAdminSetting(AdminSettingDelegation::OPEN_REGISTER_ADMIN)]
+	#[FrontpageRoute(
+		verb: 'DELETE',
+		url: '/api{action}/example-sets/{set}',
+		requirements: ['action' => '(?:/v1)?', 'set' => '[a-z0-9\\-]+'],
+		defaults: ['action' => ''],
+	)]
 	public function remove(string $set): JSONResponse {
 		return $this->started(outcome: $this->sets->start(action: 'remove', set: $set, adopt: []));
 	}//end remove()
