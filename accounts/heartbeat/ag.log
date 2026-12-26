@@ -102,3 +102,5 @@ pat-check ag-1 as=algorithm-conduction expected=none pat=absent verdict=MISMATCH
 - 2026-12-26T01:54:32Z ag-3 run-end 17m reason:other: review queue empty and no ready story buildable without unmerged dependencies, cleanup refactoring done in two batches, stopping early on request of context stories:ConductionNL/openregister#16954,ConductionNL/planninq#1766
 2026-12-26T01:56:47Z ag-6 start
 2026-12-26T01:56:53Z ag-6 start pat-check ag as=algorithm-conduction verdict=NO-PAT
+2026-12-26T01:59:04Z ag-6 end none no buildable story: own PRs approved, review queue empty, assigned and open stories all blocked or already have PRs
+- 2026-12-26T01:59:04Z ag-6 run-end 15m reason:other: no-ready-story (every ready story has a PR or waits on an unmerged PR; refactoring slices need a gate tool not available here) stories:none
