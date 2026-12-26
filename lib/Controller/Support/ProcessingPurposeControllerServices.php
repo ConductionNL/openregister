@@ -22,8 +22,8 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Controller\Support;
 
-use OCA\OpenRegister\Db\AuditTrailMapperInterface;
 use OCA\OpenRegister\Db\ProcessingPurposeMapperInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\Audit\AuditReaderInterface;
 use OCA\OpenRegister\Service\Audit\PurposeRegistryInterface;
 
 /**
@@ -37,7 +37,7 @@ final class ProcessingPurposeControllerServices {
 	 *
 	 * @param ProcessingPurposeMapperInterface $purposes   The administered list.
 	 * @param PurposeRegistryInterface         $registry   Resolves a purpose to its activity.
-	 * @param AuditTrailMapperInterface        $auditTrail Counts entries per purpose.
+	 * @param AuditReaderInterface             $auditTrail Counts entries per purpose.
 	 * @param ControllerSession                $session    Session, group manager and logger.
 	 *
 	 * @spec openspec/specs/verwerkingsregister-api/spec.md
@@ -45,7 +45,7 @@ final class ProcessingPurposeControllerServices {
 	public function __construct(
 		public readonly ProcessingPurposeMapperInterface $purposes,
 		public readonly PurposeRegistryInterface $registry,
-		public readonly AuditTrailMapperInterface $auditTrail,
+		public readonly AuditReaderInterface $auditTrail,
 		public readonly ControllerSession $session,
 	) {
 	}//end __construct()

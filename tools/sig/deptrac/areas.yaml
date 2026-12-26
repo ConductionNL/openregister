@@ -189,8 +189,6 @@ deptrac:
             - type: directory
               value: 'lib/Listener/(NotifyPushBatchInterface|SchemaFlowImportListenerInterface|WrittenObjectOfEvent)[.]php$'
             - type: directory
-              value: 'lib/Listener/Support/EventSchemaLookup[.]php$'
-            - type: directory
               value: 'lib/Listener/Support/HandlesObjectDeletion[.]php$'
             - type: directory
               value: 'lib/Notifications/Controller/Support/ReadableObject[.]php$'
@@ -500,8 +498,6 @@ deptrac:
         - type: directory
           value: 'lib/Controller/Support/ConflictTrail[.]php$'
         - type: directory
-          value: 'lib/Controller/Support/ContactLinkActions[.]php$'
-        - type: directory
           value: 'lib/Controller/Support/ContextsControllerServices[.]php$'
         - type: directory
           value: 'lib/Controller/Support/ConversationPlatform[.]php$'
@@ -618,8 +614,6 @@ deptrac:
         - type: directory
           value: 'lib/Controller/Support/ObjectGrantsControllerServices[.]php$'
         - type: directory
-          value: 'lib/Controller/Support/ObjectIntegrationsServicesBuilder[.]php$'
-        - type: directory
           value: 'lib/Controller/Support/ObjectOwnershipControllerServices[.]php$'
         - type: directory
           value: 'lib/Controller/Support/ObjectPermissionsControllerServices[.]php$'
@@ -723,8 +717,6 @@ deptrac:
           value: 'lib/Controller/Support/PersonalTokenGrantUpdateRun[.]php$'
         - type: directory
           value: 'lib/Controller/Support/PersonalTokenGrantsServices[.]php$'
-        - type: directory
-          value: 'lib/Controller/Support/PollDraftRequest[.]php$'
         - type: directory
           value: 'lib/Controller/Support/PrecompressedJson[.]php$'
         - type: directory
@@ -6776,6 +6768,8 @@ deptrac:
         - type: directory
           value: 'lib/Controller/Support/ConsumersControllerServices[.]php$'
         - type: directory
+          value: 'lib/Controller/Support/ContactLinkActions[.]php$'
+        - type: directory
           value: 'lib/Controller/Support/ContactsControllerServices[.]php$'
         - type: directory
           value: 'lib/Controller/Support/ContactsDomain[.]php$'
@@ -6880,6 +6874,8 @@ deptrac:
         - type: directory
           value: 'lib/Controller/Support/ObjectIntegrationsDomain[.]php$'
         - type: directory
+          value: 'lib/Controller/Support/ObjectIntegrationsServicesBuilder[.]php$'
+        - type: directory
           value: 'lib/Controller/Support/ObjectShareLinkControllerServices[.]php$'
         - type: directory
           value: 'lib/Controller/Support/OpenProjectLinksControllerServices[.]php$'
@@ -6887,6 +6883,8 @@ deptrac:
           value: 'lib/Controller/Support/OwnMailReverseLookup[.]php$'
         - type: directory
           value: 'lib/Controller/Support/PhotoLinksControllerServices[.]php$'
+        - type: directory
+          value: 'lib/Controller/Support/PollDraftRequest[.]php$'
         - type: directory
           value: 'lib/Controller/Support/PollLinksControllerServices[.]php$'
         - type: directory
@@ -7798,6 +7796,8 @@ deptrac:
         - type: directory
           value: 'lib/Search/ObjectsProviderOutput[.]php$'
         - type: directory
+          value: 'lib/Search/ObjectsSchemaTarget[.]php$'
+        - type: directory
           value: 'lib/Search/ObjectsSearchWindow[.]php$'
         - type: directory
           value: 'lib/Search/SearchProviderIdentities[.]php$'
@@ -7815,6 +7815,8 @@ deptrac:
           value: 'lib/Search/SearchScopes[.]php$'
         - type: directory
           value: 'lib/Search/SearchWiring[.]php$'
+        - type: directory
+          value: 'lib/Search/SearchableSchemaIds[.]php$'
         - type: directory
           value: 'lib/Search/BackgroundJob/[^/]*$'
         - type: directory
