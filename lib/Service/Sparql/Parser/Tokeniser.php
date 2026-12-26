@@ -212,7 +212,7 @@ final class Tokeniser {
 			return $match[0];
 		}
 
-		return self::ECHAR_VALUES[$index];
+		return substr(self::ECHAR_VALUES, $index, 1);
 	}//end escaped()
 
 	/**

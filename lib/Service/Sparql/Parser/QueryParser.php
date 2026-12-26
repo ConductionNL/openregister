@@ -1965,8 +1965,8 @@ final class QueryParser {
 	 * @return array<string,mixed>
 	 */
 	private static function conjunction(array $expressions): array {
-		$result = array_shift($expressions);
-		foreach ($expressions as $expression) {
+		$result = $expressions[0];
+		foreach (array_slice($expressions, 1) as $expression) {
 			$result = ['op' => '&&', 'args' => [$result, $expression]];
 		}
 
