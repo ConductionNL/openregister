@@ -177,6 +177,7 @@ final class DbRegistrar {
 		\OCA\OpenRegister\Kernel\Contracts\Core\ObjectReaderTranslatableInterface::class => MagicMapper::class,
 		\OCA\OpenRegister\Kernel\Contracts\Core\ObjectTablesInterface::class => MagicMapper::class,
 		\OCA\OpenRegister\Kernel\Contracts\Core\MagicTableResaveInterface::class => MagicMapper::class,
+		\OCA\OpenRegister\Kernel\Contracts\Core\ObjectRowStoreInterface::class => MagicMapper::class,
 		ObjectReadStateMapperInterface::class => ObjectReadStateMapper::class,
 		ObjectRelationMapperInterface::class => ObjectRelationMapper::class,
 		OrganisationMapperInterface::class => OrganisationMapper::class,
