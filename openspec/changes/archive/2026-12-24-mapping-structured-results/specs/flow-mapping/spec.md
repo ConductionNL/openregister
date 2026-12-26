@@ -41,11 +41,14 @@ Every function an app contributes through `RegisterMappingFunctionsEvent` SHALL 
 #### Scenario: Two apps register the same name
 - **WHEN** app `first` and then app `second` register a function `twice`
 - **THEN** mappings call `first`'s function, the event reports the clash `twice: [first, second]`, and a warning names both owners.
+- @e2e exclude {mapping engine behaviour with no screen of its own; covered by phpunit:MappingServiceNativeValueTest::testAClashKeepsTheFirstOwnerAndWarnsWithEveryOwner, green 2026-12-23}
 
 #### Scenario: An app cannot replace a built-in function
 - **WHEN** an app registers a function named `max`
 - **THEN** the registration is refused, Twig's `max` keeps working, and a warning names `openregister` and the app.
+- @e2e exclude {mapping engine behaviour with no screen of its own; covered by phpunit:MappingServiceNativeValueTest::testAClashKeepsTheFirstOwnerAndWarnsWithEveryOwner, green 2026-12-23}
 
 #### Scenario: Existing registrations keep working
 - **WHEN** an app calls `registerFunction()` without an owner, with a callable in `OCA\Integriq\`
 - **THEN** the function is registered under owner `integriq` and mappings call it by its existing name.
+- @e2e exclude {mapping engine behaviour with no screen of its own; covered by phpunit:MappingFunctionOwnerScenariosTest::testAnUnownedRegistrationIsOwnedByItsNamespaceAndStillCallable, green 2026-12-23}
