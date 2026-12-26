@@ -56,24 +56,34 @@ final class ReportPivotSection {
 	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-configurable-report-templates
 	 */
 	public function data(array $section, array $filter): array {
+		$groupsBy = fn (array $groupBy): array => $this->groups(section: $section, request: ['filter' => $filter, 'groupBy' => $groupBy]);
+		$pivot = $this->pivot(section: $section, groupsBy: $groupsBy);
+
+		return ['groups' => $pivot['rowTotals'], 'pivot' => $pivot];
+	}//end data()
+
+	/**
+	 * The pivot: rows, columns, cells and both totals.
+	 *
+	 * @param array<string, mixed> $section  The section, with `groupBy` and `columnBy`.
+	 * @param Closure              $groupsBy Runs the section grouped by the given `groupBy` spec.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function pivot(array $section, Closure $groupsBy): array {
 		$row = (string)$section['groupBy'];
 		$column = (string)$section['columnBy'];
-		$groupsBy = fn (array $groupBy): array => $this->groups(section: $section, request: ['filter' => $filter, 'groupBy' => $groupBy]);
-
 		$rowTotals = (new ReportSectionRows())->withListedRows(groups: $groupsBy(['field' => $row]), rows: ($section['rows'] ?? []));
 		$columnTotals = $groupsBy(['field' => $column]);
 
 		return [
-			'groups' => $rowTotals,
-			'pivot' => [
-				'rows' => array_column($rowTotals, 'key'),
-				'columns' => array_column($columnTotals, 'key'),
-				'cells' => $this->cells(groups: $groupsBy(['fields' => [$row, $column]]), fields: [$row, $column]),
-				'rowTotals' => $rowTotals,
-				'columnTotals' => $columnTotals,
-			],
+			'rows' => array_column($rowTotals, 'key'),
+			'columns' => array_column($columnTotals, 'key'),
+			'cells' => $this->cells(groups: $groupsBy(['fields' => [$row, $column]]), fields: [$row, $column]),
+			'rowTotals' => $rowTotals,
+			'columnTotals' => $columnTotals,
 		];
-	}//end data()
+	}//end pivot()
 
 	/**
 	 * The groups of one grouped run.
