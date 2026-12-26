@@ -50,6 +50,7 @@ use RuntimeException;
  * @uses   \OCA\OpenRegister\Service\Object\MigrationSide
  * @uses   \OCA\OpenRegister\Service\Object\MoveAddress
  * @uses   \OCA\OpenRegister\Service\Object\MoveObject
+ * @uses   \OCA\OpenRegister\Service\Object\MoveFitErrors
  * @uses   \OCA\OpenRegister\Service\Object\ObjectMove
  * @uses \OCA\OpenRegister\Db\AuditTrail\NamedActor
  * @uses \OCA\OpenRegister\Db\AuditTrail\ObjectAuditEvent

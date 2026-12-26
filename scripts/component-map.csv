@@ -6676,3 +6676,5 @@ Controller/Support/SchemaImportSource.php,,Controller,,,,,Core
 Controller/Support/ScopeCatalogue.php,,Controller,,,,,Core
 Search/Service/Reporting/ReportTemplateAudience.php,,Search,,,,,Search
 Service/PropertyRbacWriteOnlyMethods.php,,Service,,,,,Core
+Search/ObjectsIdentityFilter.php,,Search,,,,,Search
+Service/Object/MoveFitErrors.php,,Service,Service,Service/Object/MoveFitErrors.php,0,,Core

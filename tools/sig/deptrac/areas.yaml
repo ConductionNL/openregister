@@ -2272,6 +2272,8 @@ deptrac:
         - type: directory
           value: 'lib/Service/Object/MoveAddress[.]php$'
         - type: directory
+          value: 'lib/Service/Object/MoveFitErrors[.]php$'
+        - type: directory
           value: 'lib/Service/Object/MoveObject[.]php$'
         - type: directory
           value: 'lib/Service/Object/MoveObjectInterface[.]php$'
@@ -7681,6 +7683,8 @@ deptrac:
           value: 'lib/Search/ObjectsChunkSearch[.]php$'
         - type: directory
           value: 'lib/Search/ObjectsFileArm[.]php$'
+        - type: directory
+          value: 'lib/Search/ObjectsIdentityFilter[.]php$'
         - type: directory
           value: 'lib/Search/ObjectsProvider[.]php$'
         - type: directory
