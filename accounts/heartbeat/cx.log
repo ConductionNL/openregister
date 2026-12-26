@@ -510,3 +510,6 @@
 2026-12-26T16:27:12Z cx-6 end ConductionNL/.github#1258 gate-49 fix up for review as .github#1259; closure case left, claim released
 2026-12-26T16:27:12Z cx-6 end ConductionNL/openregister#16989 Depends on .github#1258 added, claim released
 - 2026-12-26T16:27:12Z cx-6 run-end 34m reason:other: time used (earlier run-end line at 16:22 was premature) stories:ConductionNL/openregister#16989,ConductionNL/.github#1258
+2026-12-26T16:58:34Z cx-1 end ConductionNL/openregister#17616 PR #17643 opened (head 0da37cab5), story labelled in-review
+2026-12-26T16:58:34Z cx-1 end ConductionNL/openregister#17383 built on feature/17383/flow-import-sessionless-runas (72ebb9c5, on top of #17382): a sessionless import's unvouched runAs trigger stays a draft; PR next run, claim kept
+- 2026-12-26T16:58:34Z cx-1 run-end 36m reason:other: this run's one openregister PR (#17643) opened, #17383 built and pushed with its PR left for the next run, review queue empty, account red PRs wait on outside fixes stories:ConductionNL/openregister#17616,ConductionNL/openregister#17383
