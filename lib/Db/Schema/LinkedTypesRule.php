@@ -181,9 +181,9 @@ final class LinkedTypesRule {
 		try {
 			// phpcs:ignore CustomSniffs.Nextcloud.NoLegacyServerAccessors,CustomSniffs.Nextcloud.NoServiceLocator.GlobalContainerLookup -- entity, not DI-built; see the docblock above.
 			$registry = \OC::$server->get(
-				\OCA\OpenRegister\Db\Integration\IntegrationIdIndexInterface::class
+				\OCA\OpenRegister\Kernel\Contracts\Core\IntegrationIdIndexInterface::class
 			);
-			if ($registry instanceof \OCA\OpenRegister\Db\Integration\IntegrationIdIndexInterface) {
+			if ($registry instanceof \OCA\OpenRegister\Kernel\Contracts\Core\IntegrationIdIndexInterface) {
 				return $registry->listIds();
 			}
 		} catch (\Throwable $e) {
