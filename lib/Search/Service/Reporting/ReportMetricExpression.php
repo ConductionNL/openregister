@@ -12,6 +12,7 @@
  *   call     := COUNT "(" "*" ")" | COUNT "(" field ("=" | "!=") string ")"
  *             | (SUM | AVG | MIN | MAX) "(" field ")"
  *             | DATEDIFF "(" field "," field ["," unit] ")"
+ *             | ANNUALISE "(" expr ["," period] ")"
  *   field    := a property name or `@self.<name>`
  *   string   := '...' or "..."
  *
@@ -25,6 +26,11 @@
  * source's objects, of the first date minus the second, in `days` (the
  * default), `weeks`, `hours`, `minutes` or `seconds`: the average handling
  * time. An object missing either date does not count.
+ *
+ * `ANNUALISE(SUM(monthlyAmount))` is a recurring amount per year: the inner
+ * value times 12 for a `'month'` (the default), 4 for a `'quarter'` and 52
+ * for a `'week'`. `SUM(hours) * AVG(rate)` is an amount times a rate; the
+ * section rounds the result to its decimals, so `decimals: 2` is to the cent.
  *
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
@@ -71,6 +77,13 @@ final class ReportMetricExpression {
 	 * @var array<string, int>
 	 */
 	public const DATEDIFF_UNITS = ['seconds' => 1, 'minutes' => 60, 'hours' => 3600, 'days' => 86400, 'weeks' => 604800];
+
+	/**
+	 * The periods ANNUALISE scales from, by how many fit in a year.
+	 *
+	 * @var array<string, int>
+	 */
+	public const ANNUALISE_PERIODS = ['month' => 12, 'quarter' => 4, 'week' => 52];
 
 	/**
 	 * One token: a number, a quoted string, a name or an operator, each in its own group.
@@ -360,6 +373,10 @@ final class ReportMetricExpression {
 			return $this->parseDateDiff();
 		}
 
+		if (strtoupper($name) === 'ANNUALISE') {
+			return $this->parseAnnualise();
+		}
+
 		$metric = self::aggregateOf(name: $name);
 		$this->expect(operator: '(');
 		if ($metric === 'count') {
@@ -384,7 +401,7 @@ final class ReportMetricExpression {
 	private static function aggregateOf(string $name): string {
 		return self::AGGREGATES[strtoupper($name)] ?? throw new InvalidArgumentException(
 			sprintf(
-				'Unknown function "%s" in the metric expression; use one of %s, DATEDIFF',
+				'Unknown function "%s" in the metric expression; use one of %s, DATEDIFF, ANNUALISE',
 				$name,
 				implode(', ', array_keys(self::AGGREGATES))
 			)
@@ -453,6 +470,29 @@ final class ReportMetricExpression {
 
 		return $unit;
 	}//end parseDateDiffUnit()
+
+	/**
+	 * The arguments of ANNUALISE: an expression and an optional quoted period.
+	 *
+	 * @return array{op: string, left: array<string, mixed>, right: array{number: float}}
+	 *
+	 * @throws InvalidArgumentException When the period is bare or unknown.
+	 */
+	private function parseAnnualise(): array {
+		$this->expect(operator: '(');
+		$inner = $this->parseExpression();
+		$period = 'month';
+		if ($this->accept(operator: ',') === true) {
+			$period = strtolower($this->take(kinds: ['string'], message: 'ANNUALISE takes its period quoted, as \'month\''));
+		}
+
+		$this->expect(operator: ')');
+		$factor = self::ANNUALISE_PERIODS[$period] ?? throw new InvalidArgumentException(
+			sprintf('ANNUALISE scales from %s, not "%s"', implode(', ', array_keys(self::ANNUALISE_PERIODS)), $period)
+		);
+
+		return ['op' => '*', 'left' => $inner, 'right' => ['number' => (float)$factor]];
+	}//end parseAnnualise()
 
 	/**
 	 * Parse the `= 'value'` or `!= 'value'` of a COUNT condition and its closing bracket.
