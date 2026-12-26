@@ -1,1 +1,7 @@
 2026-12-26T12:52:58Z cx-6 start pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
+2026-12-26T13:31:11Z cx-6 end ConductionNL/openregister#16989 full-tree gates run on main b18e9442; every remaining spec-gate finding has an open PR, progress posted, claim released
+2026-12-26T13:31:11Z cx-6 end ConductionNL/openregister#17026 already done on main (#16931 merged, change archived); story closed
+2026-12-26T13:31:11Z cx-6 end ConductionNL/openregister#17021 change archived in PR #17526 (task 2b.4 already on main)
+2026-12-26T13:31:11Z cx-6 end ConductionNL/openregister#16891 superseded snapshot PR put on hold (main's jest suite is green)
+2026-12-26T13:31:11Z cx-6 end ConductionNL/openregister#17515 reviewed, APPROVE
+- 2026-12-26T13:31:11Z cx-6 run-end 38m reason:story-done-next-taken stories:ConductionNL/openregister#16989,ConductionNL/openregister#17026,ConductionNL/openregister#17021,ConductionNL/openregister#17515
