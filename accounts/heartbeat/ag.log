@@ -279,3 +279,5 @@ pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present s
 - 2026-12-26T09:37:33Z ag-1 run-end 25m reason:other: every ready story already has an open PR or waits on another story, and the review queue was claimed by other workers stories:ConductionNL/openregister#16910
 2026-12-26T09:42:59Z ag-4 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
 2026-12-26T09:50:24Z ag-5 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
+2026-12-26T09:59:07Z ag-5 end ConductionNL/filinq#3085 PR #3178 SigningTurn split
+- 2026-12-26T09:59:07Z ag-5 run-end 25m reason:other: queue saturated, most stories already built and awaiting review; PAT expires today stories:ConductionNL/filinq#3085
