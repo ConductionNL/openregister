@@ -5047,6 +5047,21 @@ class ObjectsController extends Controller implements
 			return;
 		}
 
+		if ($this->releaseLockQuietly(objectEntity: $objectEntity) === false) {
+			return;
+		}
+
+		$objectEntity->setLocked(null);
+	}//end releaseOwnLockAfterWrite()
+
+	/**
+	 * Release the lock the entity holds, answering false when the release failed.
+	 *
+	 * @param ObjectEntity $objectEntity The entity the write just saved.
+	 *
+	 * @return bool True when the lock was released.
+	 */
+	private function releaseLockQuietly(ObjectEntity $objectEntity): bool {
 		try {
 			$this->objectService->unlockObject(request: new UnlockRequest(identifier: $objectEntity->getUuid()));
 		} catch (\Exception $e) {
@@ -5061,18 +5076,13 @@ class ObjectsController extends Controller implements
 			// which then surfaced as a spurious 403. See openregister#195.
 			$this->logger->debug(
 				message: '[ObjectsController] Failed to release the writer own lock after a write',
-				context: [
-					'file' => __FILE__,
-					'line' => __LINE__,
-					'uuid' => $objectEntity->getUuid(),
-					'exception' => $e->getMessage(),
-				]
+				context: ['file' => __FILE__, 'line' => __LINE__, 'uuid' => $objectEntity->getUuid(), 'exception' => $e->getMessage()]
 			);
-			return;
+			return false;
 		}
 
-		$objectEntity->setLocked(null);
-	}//end releaseOwnLockAfterWrite()
+		return true;
+	}//end releaseLockQuietly()
 
 	/**
 	 * Who is writing, for the release decision.
@@ -6652,25 +6662,12 @@ class ObjectsController extends Controller implements
 	 * @spec openspec/specs/objects-crud/spec.md#requirement-an-object-can-be-copied-with-the-links-the-caller-chooses
 	 */
 	private function copyWithLinks(CopyRun $copy): JSONResponse {
-		$db = $this->container->get(\OCP\IDBConnection::class);
-		$db->beginTransaction();
-		try {
-			$created = $this->createdResponse(create: $copy->create);
-			if ($created->getStatus() !== 201) {
-				$db->rollBack();
-				return $created;
-			}
+		$done = $this->copyInTransaction(copy: $copy);
+		if ($done instanceof JSONResponse) {
+			return $done;
+		}
 
-			$copied = $this->createdCopy(created: $created, create: $copy->create);
-			$links  = $this->container->get(\OCA\OpenRegister\Service\Object\CopyObject::class)->links(
-				pair: new ObjectCopyLinks(source: $copy->source, copy: $copied, objects: $copy->create->objectService),
-				include: $copy->include
-			);
-			$db->commit();
-		} catch (\Throwable $e) {
-			$db->rollBack();
-			return $this->copyRolledBack(exception: $e);
-		}//end try
+		[$created, $copied, $links] = $done;
 
 		// Design D-2: files after the commit, each reported on its own; a
 		// failed file does not undo the committed copy.
@@ -6683,6 +6680,67 @@ class ObjectsController extends Controller implements
 
 		return $this->copyAnswer(created: $created, links: $links);
 	}//end copyWithLinks()
+
+	/**
+	 * Create the copy and write its links inside one transaction.
+	 *
+	 * @param CopyRun $copy The source, the create and the link kinds.
+	 *
+	 * @return JSONResponse|array The create's refusal or the rolled-back answer, else [created response, copied object, links].
+	 */
+	private function copyInTransaction(CopyRun $copy): JSONResponse|array {
+		$db = $this->container->get(\OCP\IDBConnection::class);
+		$db->beginTransaction();
+		try {
+			$done = $this->createCopyAndLinks(copy: $copy);
+			// A refused create undoes the transaction; a finished copy commits it.
+			$this->settleCopy(db: $db, refused: $done instanceof JSONResponse);
+		} catch (\Throwable $e) {
+			$db->rollBack();
+			return $this->copyRolledBack(exception: $e);
+		}//end try
+
+		return $done;
+	}//end copyInTransaction()
+
+	/**
+	 * Roll the copy transaction back when the create was refused, else commit it.
+	 *
+	 * @param \OCP\IDBConnection $db      The connection holding the open transaction.
+	 * @param bool                $refused Whether the create was refused.
+	 *
+	 * @return void
+	 */
+	private function settleCopy(\OCP\IDBConnection $db, bool $refused): void {
+		if ($refused === true) {
+			$db->rollBack();
+			return;
+		}
+
+		$db->commit();
+	}//end settleCopy()
+
+	/**
+	 * Create the copy and write its links; the caller owns the transaction.
+	 *
+	 * @param CopyRun $copy The source, the create and the link kinds.
+	 *
+	 * @return JSONResponse|array The create's refusal, else [created response, copied object, links].
+	 */
+	private function createCopyAndLinks(CopyRun $copy): JSONResponse|array {
+		$created = $this->createdResponse(create: $copy->create);
+		if ($created->getStatus() !== 201) {
+			return $created;
+		}
+
+		$copied = $this->createdCopy(created: $created, create: $copy->create);
+		$links  = $this->container->get(\OCA\OpenRegister\Service\Object\CopyObject::class)->links(
+			pair: new ObjectCopyLinks(source: $copy->source, copy: $copied, objects: $copy->create->objectService),
+			include: $copy->include
+		);
+
+		return [$created, $copied, $links];
+	}//end createCopyAndLinks()
 
 	/**
 	 * The answer to a copy whose transaction was rolled back.
