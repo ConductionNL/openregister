@@ -1353,3 +1353,13 @@
 2026-12-26T01:08:13Z hermiq feature/refactoring #2521 held: needs-review: needs a reviewer (author coordinator, head ed29bfd8)
 2026-12-26T01:08:34Z larpinq feature/performance #1460 held: changes: changes requested by ag-7 on head 8140dac9
 2026-12-26T01:08:54Z versioniq feature/refactoring #1215 held: needs a bypass (ruleset blocks a normal merge)
+2026-12-26T01:36:21Z dossiq feature/refactoring #10170 held: needs a bypass (ruleset blocks a normal merge)
+2026-12-26T01:36:36Z pipelinq feature/refactoring #5589 held: new red: PHP Quality (psalm) PHPUnit (PHP 8.4, NC stable35, sqlite);
+2026-12-26T01:37:09Z learniq feature/performance #3559 held: needs a bypass (ruleset blocks a normal merge)
+2026-12-26T01:37:16Z portaliq feature/refactoring #4846 held: new red: PHP Quality (phpcs);
+2026-12-26T01:37:19Z portaliq feature/refactoring #4846 red told on portaliq#5080 (story #5198)
+2026-12-26T01:37:25Z portaliq feature/test-coverage #4847 held: new red: Vue Quality (eslint) lint-check validate;
+2026-12-26T01:37:42Z thematiq feature/refactoring #3773 held: new red: PHP Quality (phpcs) PHP Quality (phpmd) PHPUnit (PHP 8.4, NC stable35, sqlite);
+2026-12-26T01:38:03Z filinq feature/test-coverage #3007 held: needs a bypass (ruleset blocks a normal merge)
+2026-12-26T01:38:41Z larpinq feature/performance #1460 held: changes: changes requested by ag-7 on head 8140dac9
+2026-12-26T01:39:01Z versioniq feature/refactoring #1215 held: needs a bypass (ruleset blocks a normal merge)
