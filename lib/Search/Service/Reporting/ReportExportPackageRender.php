@@ -55,11 +55,10 @@ final class ReportExportPackageRender {
 	}//end __construct()
 
 	/**
-	 * The template's package over the period, as a JSON or XML download.
+	 * The template's package over the period, as a JSON download.
 	 *
 	 * @param array<string, mixed> $template The template, with its `dataSource` and `export` mapping.
 	 * @param ReportPeriod         $period   The period the data source's date field is narrowed to.
-	 * @param string               $format   `package-json` or `package-xml`.
 	 *
 	 * @return array{mime: string, filename: string, bytes: string}
 	 *
@@ -67,31 +66,10 @@ final class ReportExportPackageRender {
 	 * @throws \OCA\OpenRegister\Exception\NotAuthorizedException When the caller may not read the schema or a mapped field.
 	 *
 	 * @spec openspec/changes/report-export-package/specs/rapportage-bi-export/spec.md#requirement-a-template-may-map-its-rows-to-an-export-package
-	 * @spec openspec/changes/report-export-package/specs/rapportage-bi-export/spec.md#requirement-a-template-may-render-its-export-package-as-xml
 	 */
-	public function render(array $template, ReportPeriod $period, string $format=self::FORMAT_JSON): array {
-		$packager = new ReportExportPackage();
-		$mapping  = ($template['export'] ?? null);
-		$elements = $packager->elements(mapping: $mapping);
-		if ($format === self::FORMAT_XML) {
-			// Check the XML shape before anything is read.
-			$elements = (new ReportExportPackageXml())->shape(mapping: $mapping)['elements'];
-		}
-
-		$fields   = array_values(array_unique(array_column($elements, 'from')));
-		$source   = new ReportSectionSource(template: $template, section: []);
-		[$register, $schema] = $this->rows->pair(registerRef: $source->register, schemaRef: $source->schema);
-		$filter = $period->narrow(filter: $source->filter, field: $source->dateField);
-		$read   = iterator_to_array($this->rows->rows(register: $register, schema: $schema, filter: $filter, fields: $fields), false);
-		if ($format === self::FORMAT_XML) {
-			return [
-				'mime'     => 'application/xml',
-				'filename' => self::filename(template: $template, extension: 'xml'),
-				'bytes'    => (new ReportExportPackageXml())->package(rows: $read, mapping: $mapping),
-			];
-		}
-
-		$items = $packager->package(rows: $read, mapping: $mapping);
+	public function render(array $template, ReportPeriod $period): array {
+		$rows  = $this->read(template: $template, period: $period);
+		$items = (new ReportExportPackage())->package(rows: $rows, mapping: ($template['export'] ?? null));
 
 		return [
 			'mime'     => 'application/json',
@@ -99,6 +77,51 @@ final class ReportExportPackageRender {
 			'bytes'    => json_encode($items, (JSON_THROW_ON_ERROR | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES)),
 		];
 	}//end render()
+
+	/**
+	 * The template's package over the period, as an XML download.
+	 *
+	 * @param array<string, mixed> $template The template, with its `dataSource` and its `export` mapping with an `xml` block.
+	 * @param ReportPeriod         $period   The period the data source's date field is narrowed to.
+	 *
+	 * @return array{mime: string, filename: string, bytes: string}
+	 *
+	 * @throws \InvalidArgumentException When the mapping or its XML shape is malformed, or a row lacks a required element.
+	 * @throws \OCA\OpenRegister\Exception\NotAuthorizedException When the caller may not read the schema or a mapped field.
+	 *
+	 * @spec openspec/changes/report-export-package/specs/rapportage-bi-export/spec.md#requirement-a-template-may-render-its-export-package-as-xml
+	 */
+	public function renderXml(array $template, ReportPeriod $period): array {
+		$writer = new ReportExportPackageXml();
+		// Check the XML shape before anything is read.
+		$writer->shape(mapping: ($template['export'] ?? null));
+
+		return [
+			'mime'     => 'application/xml',
+			'filename' => self::filename(template: $template, extension: 'xml'),
+			'bytes'    => $writer->package(rows: $this->read(template: $template, period: $period), mapping: ($template['export'] ?? null)),
+		];
+	}//end renderXml()
+
+	/**
+	 * The data source's objects over the period, read with the caller's rights and only the mapped fields.
+	 *
+	 * @param array<string, mixed> $template The template.
+	 * @param ReportPeriod         $period   The period.
+	 *
+	 * @return array<int, array<string, mixed>>
+	 *
+	 * @throws \InvalidArgumentException When the mapping is malformed, before anything is read.
+	 */
+	private function read(array $template, ReportPeriod $period): array {
+		$elements = (new ReportExportPackage())->elements(mapping: ($template['export'] ?? null));
+		$fields   = array_values(array_unique(array_column($elements, 'from')));
+		$source   = new ReportSectionSource(template: $template, section: []);
+		[$register, $schema] = $this->rows->pair(registerRef: $source->register, schemaRef: $source->schema);
+		$filter = $period->narrow(filter: $source->filter, field: $source->dateField);
+
+		return iterator_to_array($this->rows->rows(register: $register, schema: $schema, filter: $filter, fields: $fields), false);
+	}//end read()
 
 	/**
 	 * The download's name: the template's name in safe characters, with the format's extension.

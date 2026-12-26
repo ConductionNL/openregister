@@ -51,6 +51,27 @@ final class ReportExportPackageXml {
 	private const NOT_XML = '/[^\x{9}\x{A}\x{D}\x{20}-\x{D7FF}\x{E000}-\x{FFFD}\x{10000}-\x{10FFFF}]/u';
 
 	/**
+	 * The document being written.
+	 *
+	 * @var DOMDocument
+	 */
+	private DOMDocument $document;
+
+	/**
+	 * The default namespace of every element, or ''.
+	 *
+	 * @var string
+	 */
+	private string $namespace = '';
+
+	/**
+	 * The checked elements of the mapping being written.
+	 *
+	 * @var array<string, array{from: string, required: bool, attribute: bool}>
+	 */
+	private array $elements = [];
+
+	/**
 	 * The checked XML shape of a mapping: its root and row element, its namespace and its elements.
 	 *
 	 * @param mixed $mapping The template's `export` mapping, with `xml: {root, row, namespace?}`.
@@ -63,25 +84,17 @@ final class ReportExportPackageXml {
 	 */
 	public function shape(mixed $mapping): array {
 		$elements = (new ReportExportPackage())->elements(mapping: $mapping);
-		$xml      = [];
-		if (is_array($mapping) === true && is_array($mapping['xml'] ?? null) === true) {
-			$xml = $mapping['xml'];
-		}
-
-		$root = self::name(value: ($xml['root'] ?? null), what: 'xml.root');
-		$row  = self::name(value: ($xml['row'] ?? null), what: 'xml.row');
+		$xml      = self::xmlBlock(mapping: $mapping);
 		foreach (array_keys($elements) as $path) {
-			foreach (explode('.', $path) as $step) {
-				self::name(value: $step, what: sprintf('element "%s"', $path));
-			}
+			self::assertPathNames(path: $path);
 		}
 
-		$namespace = ($xml['namespace'] ?? '');
-		if (is_string($namespace) === false) {
-			throw new InvalidArgumentException('The export mapping\'s `xml.namespace` MUST be a string');
-		}
-
-		return ['root' => $root, 'row' => $row, 'namespace' => $namespace, 'elements' => $elements];
+		return [
+			'root'      => self::name(value: ($xml['root'] ?? null), what: 'xml.root'),
+			'row'       => self::name(value: ($xml['row'] ?? null), what: 'xml.row'),
+			'namespace' => self::namespaceOf(xml: $xml),
+			'elements'  => $elements,
+		];
 	}//end shape()
 
 	/**
@@ -99,99 +112,194 @@ final class ReportExportPackageXml {
 	public function package(array $rows, mixed $mapping): string {
 		$shape = $this->shape(mapping: $mapping);
 		(new ReportExportPackage())->assertComplete(rows: $rows, elements: $shape['elements']);
-
-		$document = new DOMDocument('1.0', 'UTF-8');
-		$document->formatOutput = true;
-		$root = self::create(document: $document, name: $shape['root'], namespace: $shape['namespace']);
-		$document->appendChild($root);
+		[$this->namespace, $this->elements] = [$shape['namespace'], $shape['elements']];
+		$this->document = new DOMDocument('1.0', 'UTF-8');
+		$this->document->formatOutput = true;
+		$root = $this->create(name: $shape['root']);
+		$this->document->appendChild($root);
 		foreach (array_values($rows) as $row) {
-			$item = self::create(document: $document, name: $shape['row'], namespace: $shape['namespace']);
+			$item = $this->create(name: $shape['row']);
 			$root->appendChild($item);
-			self::fill(item: $item, row: $row, shape: $shape);
+			$this->fill(item: $item, row: $row);
 		}
 
-		return (string)$document->saveXML();
+		return (string)$this->document->saveXML();
 	}//end package()
 
 	/**
 	 * Write one row's mapped values into its row element; a value that is absent is left out.
 	 *
-	 * @param DOMElement           $item  The row element.
-	 * @param array<string, mixed> $row   The row.
-	 * @param array{namespace: string, elements: array<string, array{from: string, required: bool, attribute: bool}>} $shape The checked shape.
+	 * @param DOMElement           $item The row element.
+	 * @param array<string, mixed> $row  The row.
 	 *
 	 * @return void
 	 */
-	private static function fill(DOMElement $item, array $row, array $shape): void {
-		foreach ($shape['elements'] as $path => $element) {
-			$value = ReportRowFields::valueOf(row: $row, field: $element['from']);
-			if ($value === null) {
-				continue;
-			}
-
-			$steps  = explode('.', $path);
-			$leaf   = (string)array_pop($steps);
-			$parent = $item;
-			foreach ($steps as $step) {
-				$parent = self::child(parent: $parent, name: $step, namespace: $shape['namespace']);
-			}
-
-			if ($element['attribute'] === true) {
+	private function fill(DOMElement $item, array $row): void {
+		foreach ($this->present(row: $row) as $path => $value) {
+			[$parent, $leaf] = $this->target(item: $item, path: $path);
+			if ($this->elements[$path]['attribute'] === true) {
 				$parent->setAttribute($leaf, self::attributeText(value: $value));
 				continue;
 			}
 
-			$values = [$value];
-			if (is_array($value) === true && array_is_list($value) === true && self::scalars(values: $value) === true) {
-				$values = $value;
-			}
-
-			foreach ($values as $one) {
-				$leafElement = self::create(document: $item->ownerDocument, name: $leaf, namespace: $shape['namespace']);
-				$leafElement->appendChild($item->ownerDocument->createTextNode(self::text(value: $one)));
-				$parent->appendChild($leafElement);
+			foreach (self::repeated(value: $value) as $one) {
+				$parent->appendChild($this->textElement(name: $leaf, value: $one));
 			}
 		}
 	}//end fill()
 
 	/**
-	 * The child element of that name, made when the parent has none yet, so paths that share a parent share its element.
+	 * The row's mapped values by element path; an absent value is left out.
 	 *
-	 * @param DOMElement $parent    The parent element.
-	 * @param string     $name      The child's name.
-	 * @param string     $namespace The default namespace, or ''.
+	 * @param array<string, mixed> $row The row.
 	 *
-	 * @return DOMElement
+	 * @return array<string, mixed>
 	 */
-	private static function child(DOMElement $parent, string $name, string $namespace): DOMElement {
+	private function present(array $row): array {
+		$values = [];
+		foreach ($this->elements as $path => $element) {
+			$values[$path] = ReportRowFields::valueOf(row: $row, field: $element['from']);
+		}
+
+		return array_filter($values, static fn (mixed $value): bool => $value !== null);
+	}//end present()
+
+	/**
+	 * Where a path is written: the element its parent steps name under the row element (made where missing, so
+	 * paths that share a parent share its element), and the name of its last step.
+	 *
+	 * @param DOMElement $item The row element.
+	 * @param string     $path The element path.
+	 *
+	 * @return array{0: DOMElement, 1: string}
+	 */
+	private function target(DOMElement $item, string $path): array {
+		$steps  = explode('.', $path);
+		$leaf   = (string)array_pop($steps);
+		$parent = $item;
+		foreach ($steps as $step) {
+			$child = $this->existingChild(parent: $parent, name: $step);
+			if ($child === null) {
+				$child = $this->create(name: $step);
+				$parent->appendChild($child);
+			}
+
+			$parent = $child;
+		}
+
+		return [$parent, $leaf];
+	}//end target()
+
+	/**
+	 * The child element of that name, or null when the parent has none yet.
+	 *
+	 * @param DOMElement $parent The parent element.
+	 * @param string     $name   The child's name.
+	 *
+	 * @return DOMElement|null
+	 */
+	private function existingChild(DOMElement $parent, string $name): ?DOMElement {
 		foreach ($parent->childNodes as $node) {
 			if ($node instanceof DOMElement && $node->localName === $name) {
 				return $node;
 			}
 		}
 
-		$child = self::create(document: $parent->ownerDocument, name: $name, namespace: $namespace);
-		$parent->appendChild($child);
+		return null;
+	}//end existingChild()
 
-		return $child;
-	}//end child()
+	/**
+	 * An element holding one value as its text.
+	 *
+	 * @param string $name  The element's name.
+	 * @param mixed  $value The value.
+	 *
+	 * @return DOMElement
+	 */
+	private function textElement(string $name, mixed $value): DOMElement {
+		$element = $this->create(name: $name);
+		$element->appendChild($this->document->createTextNode(self::text(value: $value)));
+
+		return $element;
+	}//end textElement()
 
 	/**
 	 * A new element, in the default namespace when there is one.
 	 *
-	 * @param DOMDocument $document  The document.
-	 * @param string      $name      The element's name.
-	 * @param string      $namespace The default namespace, or ''.
+	 * @param string $name The element's name.
 	 *
 	 * @return DOMElement
 	 */
-	private static function create(DOMDocument $document, string $name, string $namespace): DOMElement {
-		if ($namespace === '') {
-			return $document->createElement($name);
+	private function create(string $name): DOMElement {
+		if ($this->namespace === '') {
+			return $this->document->createElement($name);
 		}
 
-		return $document->createElementNS($namespace, $name);
+		return $this->document->createElementNS($this->namespace, $name);
 	}//end create()
+
+	/**
+	 * The mapping's `xml` block, or an empty one.
+	 *
+	 * @param mixed $mapping The template's `export` mapping.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private static function xmlBlock(mixed $mapping): array {
+		if (is_array($mapping) === true && is_array($mapping['xml'] ?? null) === true) {
+			return $mapping['xml'];
+		}
+
+		return [];
+	}//end xmlBlock()
+
+	/**
+	 * Refuse an element path whose steps are not all XML names.
+	 *
+	 * @param string $path The element path.
+	 *
+	 * @return void
+	 *
+	 * @throws InvalidArgumentException When a step is not an XML name.
+	 */
+	private static function assertPathNames(string $path): void {
+		foreach (explode('.', $path) as $step) {
+			self::name(value: $step, what: sprintf('element "%s"', $path));
+		}
+	}//end assertPathNames()
+
+	/**
+	 * The default namespace of the `xml` block, or ''.
+	 *
+	 * @param array<string, mixed> $xml The `xml` block.
+	 *
+	 * @return string
+	 *
+	 * @throws InvalidArgumentException When it is not a string.
+	 */
+	private static function namespaceOf(array $xml): string {
+		$namespace = ($xml['namespace'] ?? '');
+		if (is_string($namespace) === false) {
+			throw new InvalidArgumentException('The export mapping\'s `xml.namespace` MUST be a string');
+		}
+
+		return $namespace;
+	}//end namespaceOf()
+
+	/**
+	 * The values an element is written for: each value of a list of scalars, else the value once.
+	 *
+	 * @param mixed $value The value.
+	 *
+	 * @return array<int, mixed>
+	 */
+	private static function repeated(mixed $value): array {
+		if (is_array($value) === true && array_is_list($value) === true && self::scalars(values: $value) === true) {
+			return $value;
+		}
+
+		return [$value];
+	}//end repeated()
 
 	/**
 	 * A checked XML name.
@@ -236,11 +344,7 @@ final class ReportExportPackageXml {
 	 * @return string
 	 */
 	private static function attributeText(mixed $value): string {
-		if (is_array($value) === true && array_is_list($value) === true && self::scalars(values: $value) === true) {
-			return implode(' ', array_map(static fn (mixed $one): string => self::text(value: $one), $value));
-		}
-
-		return self::text(value: $value);
+		return implode(' ', array_map(static fn (mixed $one): string => self::text(value: $one), self::repeated(value: $value)));
 	}//end attributeText()
 
 	/**

@@ -63,7 +63,7 @@ final class ReportExportPackage {
 			$elements[(string)$path] = self::element(path: (string)$path, element: $element);
 		}
 
-		self::assertNoValueIsAParent(paths: array_keys($elements));
+		self::assertPaths(paths: array_keys($elements));
 
 		return $elements;
 	}//end elements()
@@ -114,22 +114,22 @@ final class ReportExportPackage {
 	}//end assertComplete()
 
 	/**
-	 * Refuse a mapping in which one path is a value and also the parent of another (`meta` and `meta.date`).
+	 * Refuse a path with an empty step, and a path that is a value and also the parent of another (`meta` and `meta.date`).
 	 *
 	 * @param array<int, string> $paths The element paths.
 	 *
 	 * @return void
 	 *
-	 * @throws InvalidArgumentException When a path is the parent of another.
+	 * @throws InvalidArgumentException When a path has an empty step or is the parent of another.
 	 */
-	private static function assertNoValueIsAParent(array $paths): void {
+	private static function assertPaths(array $paths): void {
 		$declared = array_flip($paths);
 		foreach ($paths as $path) {
-			$steps = explode('.', $path);
-			array_pop($steps);
-			$parent = '';
-			foreach ($steps as $step) {
-				$parent = ltrim($parent.'.'.$step, '.');
+			if (in_array('', explode('.', $path), true) === true) {
+				throw new InvalidArgumentException(sprintf('Export element "%s" MUST NOT have an empty step in its path', $path));
+			}
+
+			foreach (self::parentsOf(path: $path) as $parent) {
 				if (isset($declared[$parent]) === true) {
 					throw new InvalidArgumentException(
 						sprintf('Export element "%s" is a value, so it MUST NOT also be the parent of "%s"', $parent, $path)
@@ -137,7 +137,25 @@ final class ReportExportPackage {
 				}
 			}
 		}
-	}//end assertNoValueIsAParent()
+	}//end assertPaths()
+
+	/**
+	 * The parent paths of a path: `a.b.c` has `a` and `a.b`.
+	 *
+	 * @param string $path The path.
+	 *
+	 * @return array<int, string>
+	 */
+	private static function parentsOf(string $path): array {
+		$steps = explode('.', $path);
+		array_pop($steps);
+		$parents = [];
+		foreach ($steps as $step) {
+			$parents[] = ltrim((string)end($parents).'.'.$step, '.');
+		}
+
+		return $parents;
+	}//end parentsOf()
 
 	/**
 	 * One checked element.
@@ -147,15 +165,11 @@ final class ReportExportPackage {
 	 *
 	 * @return array{from: string, required: bool, attribute: bool}
 	 *
-	 * @throws InvalidArgumentException When it names no `from` field, or its path has an empty step.
+	 * @throws InvalidArgumentException When it names no `from` field.
 	 */
 	private static function element(string $path, mixed $element): array {
 		if (is_array($element) === false || is_string($element['from'] ?? null) === false || $element['from'] === '' || $path === '') {
 			throw new InvalidArgumentException(sprintf('Export element "%s" MUST name the row field it is filled `from`', $path));
-		}
-
-		if (in_array('', explode('.', $path), true) === true) {
-			throw new InvalidArgumentException(sprintf('Export element "%s" MUST NOT have an empty step in its path', $path));
 		}
 
 		return [
@@ -177,13 +191,24 @@ final class ReportExportPackage {
 		$lacks = [];
 		foreach ($elements as $path => $element) {
 			$value = ReportRowFields::valueOf(row: $row, field: $element['from']);
-			if ($element['required'] === true && ($value === null || $value === '' || $value === [])) {
+			if ($element['required'] === true && self::isEmpty(value: $value) === true) {
 				$lacks[] = $path;
 			}
 		}
 
 		return $lacks;
 	}//end missingIn()
+
+	/**
+	 * Whether a value counts as missing: null, an empty text or an empty list.
+	 *
+	 * @param mixed $value The value.
+	 *
+	 * @return bool
+	 */
+	private static function isEmpty(mixed $value): bool {
+		return in_array($value, [null, '', []], true);
+	}//end isEmpty()
 
 	/**
 	 * A row as its package element; an element without a value is left out.
@@ -197,23 +222,48 @@ final class ReportExportPackage {
 		$item = [];
 		foreach ($elements as $path => $element) {
 			$value = ReportRowFields::valueOf(row: $row, field: $element['from']);
-			if ($value === null) {
-				continue;
+			if ($value !== null) {
+				$item = self::placed(item: $item, path: explode('.', $path), value: $value);
 			}
-
-			$target = &$item;
-			foreach (explode('.', $path) as $part) {
-				if (is_array($target[$part] ?? null) === false) {
-					$target[$part] = [];
-				}
-
-				$target = &$target[$part];
-			}
-
-			$target = $value;
-			unset($target);
 		}
 
 		return $item;
 	}//end mapped()
+
+	/**
+	 * An element with a value placed at a path, the maps on the way made as needed.
+	 *
+	 * @param array<string, mixed> $item  The element so far.
+	 * @param array<int, string>   $path  The path, one part per level; the value goes under the last.
+	 * @param mixed                $value The value.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private static function placed(array $item, array $path, mixed $value): array {
+		$part = (string)array_shift($path);
+		if ($path === []) {
+			$item[$part] = $value;
+			return $item;
+		}
+
+		$item[$part] = self::placed(item: self::childOf(item: $item, part: $part), path: $path, value: $value);
+		return $item;
+	}//end placed()
+
+	/**
+	 * The map under a part of an element, or an empty one when there is none yet or a value stands there.
+	 *
+	 * @param array<string, mixed> $item The element.
+	 * @param string               $part The part.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private static function childOf(array $item, string $part): array {
+		$child = ($item[$part] ?? null);
+		if (is_array($child) === false) {
+			return [];
+		}
+
+		return $child;
+	}//end childOf()
 }//end class
