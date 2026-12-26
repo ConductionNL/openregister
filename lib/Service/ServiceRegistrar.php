@@ -46,6 +46,7 @@ use OCA\OpenRegister\Service\Organisation\OrganisationPlatformServices;
 use OCA\OpenRegister\Service\Organisation\OrganisationUserServices;
 use OCA\OpenRegister\Service\SchemaImport\DialectDetector;
 use OCA\OpenRegister\Service\SchemaImport\Objecttypen\ObjecttypenImporter;
+use OCA\OpenRegister\Service\SchemaImport\Rdf\RdfImporter;
 use OCA\OpenRegister\Service\SchemaImport\SchemaImportService;
 use OCA\OpenRegister\Service\SchemaImport\ThreeWayMerge;
 use OCP\AppFramework\Bootstrap\IRegistrationContext;
@@ -364,6 +365,7 @@ final class ServiceRegistrar {
 			merge: new ThreeWayMerge()
 		);
 		$service->register(importer: $container->get(ObjecttypenImporter::class));
+		$service->register(importer: $container->get(RdfImporter::class));
 
 		return $service;
 	}//end buildSchemaImportService()

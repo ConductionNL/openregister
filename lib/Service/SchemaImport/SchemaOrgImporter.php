@@ -67,7 +67,7 @@ class SchemaOrgImporter extends SnapshotDialectImporter {
 	 *
 	 * @var array<string, array<string, string>>
 	 */
-	private const DATATYPE_FRAGMENTS = [
+	public const DATATYPE_FRAGMENTS = [
 		'Text' => ['type' => 'string'],
 		'PronounceableText' => ['type' => 'string'],
 		'CssSelectorType' => ['type' => 'string'],
