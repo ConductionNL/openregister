@@ -270,3 +270,5 @@ pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=prese
 2026-12-26T11:16:42Z rc-8 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
 2026-12-26T11:30:00Z rc-8 end ConductionNL/openregister#16990 gate 67 passes on main, component edges wait on #17394; pipelinq#5613 already built (PR #5698 approved), released; CHANGES on hermiq#2469 (superseded); filinq#732 refined, all items fixed on main
 - 2026-12-26T11:30:00Z rc-8 run-end 40m reason:other: every ready story assigned to rc is built and waiting on review or merge; review queue empty apart from one superseded PR stories:ConductionNL/openregister#16990,ConductionNL/pipelinq#5613
+2026-12-26T11:28:35Z rc-1 start
+pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
