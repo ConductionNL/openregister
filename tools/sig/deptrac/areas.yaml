@@ -1400,6 +1400,8 @@ deptrac:
         - type: directory
           value: 'lib/Db/SchemaMapper/ConfigurationFields[.]php$'
         - type: directory
+          value: 'lib/Db/SchemaMapper/DepartmentMatrixDeclarationCheck[.]php$'
+        - type: directory
           value: 'lib/Db/SchemaMapper/ExtendedByReads[.]php$'
         - type: directory
           value: 'lib/Db/SchemaMapper/FacetConfiguration[.]php$'
