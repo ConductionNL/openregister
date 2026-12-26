@@ -155,7 +155,7 @@ class ReportTemplateGenerator {
 	 * Narrow a `within` section to the keys of the section it names, and remember a keyed section's keys and sizes.
 	 *
 	 * @param array<string, mixed>                $section The section.
-	 * @param array<string, array<string, mixed>> $state   The keys and sizes so far (`keys`, `sets`) and the resolved section (`current`), updated in place.
+	 * @param array<string, array<string, mixed>> $state   Keys and sizes so far (`keys`, `sets`) and the resolved section (`current`), in place.
 	 *
 	 * @return void
 	 *
