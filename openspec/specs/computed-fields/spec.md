@@ -479,6 +479,7 @@ Changes to computed field values MUST be tracked in the audit trail just like ma
 - **GIVEN** a computed field with `evaluateOn: read`
 - **WHEN** the computed value changes because source data changed
 - **THEN** no audit trail entry MUST be created for the read-time computed field (since it is never persisted)
+- @e2e exclude engine behaviour with no screen of its own (run lifecycle, Petri-net core, document validation or API); asserted by phpunit:SaveObject\ComputedFieldReferenceScenarioTest::testReadTimeComputedFieldsAreNotAudited
 
 ### Requirement: Import and Export Behavior
 During data import, computed field values in the import payload MUST be ignored for `evaluateOn: save` fields (they will be recomputed). During export, computed field values MUST be included in the exported data with a metadata indicator that they are computed.
@@ -1120,6 +1121,7 @@ re-saves with their webhooks and flow triggers (#5141). It SHALL NOT fail the sa
 - **GIVEN** a case whose `hasStartableFlows` materialises `@ref.caseType.startableFlows` and is false
 - **WHEN** its case type is saved with a flow in `startableFlows`
 - **THEN** the case is re-saved and its `hasStartableFlows` is true
+- @e2e exclude covered by tests/Unit/Service/Calculation/ReferencedCalculationRefresherTest.php::testAChangedReadFieldReSavesTheReferringObjects (phpunit); expression true: testTheCaseExpressionIsTrueOnceTheCaseTypeListsFlows
 
 #### Scenario: A cascade waits for the recompute queue
 @e2e exclude a background event, listener, job or outbound delivery with no screen of its own
@@ -1173,6 +1175,7 @@ evaluator's own dispatch, so an operator added to the evaluator appears
 without a second edit.
 
 #### Scenario: an expression builder offers what the engine has
+<!-- @e2e exclude covered by PHPUnit OperatorCatalogueTest::testCatalogueMatchesTheEvaluatorDispatch and ::testEveryRowCarriesArityOperandsResultAndASentence (phpunit). -->
 
 - **GIVEN** an evaluator accepting arithmetic, comparison, logical, string and date operators
 - **WHEN** the operator catalogue is read
@@ -1197,6 +1200,7 @@ reads SHALL be derived from the expression itself, and circular dependency
 detection SHALL run on the derived list.
 
 #### Scenario: an administrator tries an expression before committing it
+<!-- @e2e exclude covered by PHPUnit CalculationsControllerTest::testAnUnsavedDateCalculationAnswersTheResultingDateAndWritesNothing (phpunit). -->
 
 - **GIVEN** an unsaved calculation that adds six weeks to `ontvangstdatum`
 - **WHEN** it is evaluated against a sample payload holding that date
@@ -1529,6 +1533,7 @@ refused while another migration of the same sequence is running.
 - **GIVEN** a schema declaring a second identifier with its own prefix
 - **WHEN** an object is created
 - **THEN** it carries both identifiers, each from its own sequence
+- @e2e exclude engine behaviour with no screen of its own (run lifecycle, Petri-net core, document validation or API); asserted by phpunit:Listener\GeneratedIdentifierReservedTest::testASecondIdentifierDrawsItsOwnSequence
 
 #### Scenario: a reserved value is never issued
 - **GIVEN** a reserved value

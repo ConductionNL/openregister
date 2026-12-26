@@ -20,6 +20,7 @@ the immutable audit trail.
 - **THEN** the case dossier MUST be hard-deleted
 - **AND** the case's evidence PII MUST be scrubbed via `DataSubjectRequestService::erase(mode=pseudonymise)`
 - **AND** each action MUST be recorded in the immutable audit trail
+- @e2e exclude covered by tests/Unit/Service/Gdpr/Retention/RetentionSweepServiceTest.php::testExpiredCaseIsScrubbedAndDeleted (phpunit) (erase pseudonymise once, delete once; the audit rows come from those two audited paths)
 
 #### Scenario: Cases still within their window are untouched
 - **WHEN** the sweep runs and a case's `retainUntil` has not yet passed
