@@ -11,7 +11,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * @link https://conduction.nl
- * @spec openspec/specs/federation-scope-enforcement/spec.md#requirement-a-share-may-name-the-fields-it-serves-req-fse-006
+ * @spec openspec/changes/federated-share-field-projection/specs/federation-scope-enforcement/spec.md#requirement-a-share-may-name-the-fields-it-serves-req-fse-006
  */
 
 declare(strict_types=1);
@@ -29,7 +29,7 @@ use OCA\OpenRegister\Db\FederatedShare;
  * before. Only a read-only share may name fields: a peer that cannot see a
  * property should not be able to change the object it belongs to.
  *
- * @spec openspec/specs/federation-scope-enforcement/spec.md#requirement-a-share-may-name-the-fields-it-serves-req-fse-006
+ * @spec openspec/changes/federated-share-field-projection/specs/federation-scope-enforcement/spec.md#requirement-a-share-may-name-the-fields-it-serves-req-fse-006
  */
 final class ShareFields {
 
@@ -50,21 +50,15 @@ final class ShareFields {
 	 *
 	 * @throws InvalidArgumentException When it is not a list of names, or the share may write.
 	 *
-	 * @spec openspec/specs/federation-scope-enforcement/spec.md#requirement-a-share-may-name-the-fields-it-serves-req-fse-006
+	 * @spec openspec/changes/federated-share-field-projection/specs/federation-scope-enforcement/spec.md#requirement-a-share-may-name-the-fields-it-serves-req-fse-006
 	 */
 	public static function declared(mixed $requested, string $permissions): ?array {
 		if ($requested === null || $requested === [] || $requested === '') {
 			return null;
 		}
 
-		if (is_array($requested) === false || array_is_list($requested) === false) {
+		if (self::isNameList(requested: $requested) === false) {
 			throw new InvalidArgumentException('The fields of a share must be a list of property names');
-		}
-
-		foreach ($requested as $name) {
-			if (is_string($name) === false || trim($name) === '') {
-				throw new InvalidArgumentException('The fields of a share must be a list of property names');
-			}
 		}
 
 		if ($permissions !== 'read') {
@@ -75,6 +69,29 @@ final class ShareFields {
 	}//end declared()
 
 	/**
+	 * Whether a request is a list of non-empty property names.
+	 *
+	 * @param mixed $requested The requested field list.
+	 *
+	 * @return bool True for a list of names.
+	 *
+	 * @phpstan-assert-if-true list<string> $requested
+	 */
+	private static function isNameList(mixed $requested): bool {
+		if (is_array($requested) === false || array_is_list($requested) === false) {
+			return false;
+		}
+
+		foreach ($requested as $name) {
+			if (is_string($name) === false || trim($name) === '') {
+				return false;
+			}
+		}
+
+		return true;
+	}//end isNameList()
+
+	/**
 	 * The first named field the schema does not define, or null when it defines them all.
 	 *
 	 * @param list<string>         $fields     The share's field list.
@@ -82,7 +99,7 @@ final class ShareFields {
 	 *
 	 * @return string|null The unknown field.
 	 *
-	 * @spec openspec/specs/federation-scope-enforcement/spec.md#requirement-a-share-may-name-the-fields-it-serves-req-fse-006
+	 * @spec openspec/changes/federated-share-field-projection/specs/federation-scope-enforcement/spec.md#requirement-a-share-may-name-the-fields-it-serves-req-fse-006
 	 */
 	public static function unknown(array $fields, array $properties): ?string {
 		foreach ($fields as $name) {
@@ -101,7 +118,7 @@ final class ShareFields {
 	 *
 	 * @return list<string>|null The names.
 	 *
-	 * @spec openspec/specs/federation-scope-enforcement/spec.md#requirement-a-share-may-name-the-fields-it-serves-req-fse-006
+	 * @spec openspec/changes/federated-share-field-projection/specs/federation-scope-enforcement/spec.md#requirement-a-share-may-name-the-fields-it-serves-req-fse-006
 	 */
 	public static function of(FederatedShare $share): ?array {
 		$stored = $share->getFields();
@@ -120,7 +137,7 @@ final class ShareFields {
 	 *
 	 * @return array<string, mixed> The object, narrowed.
 	 *
-	 * @spec openspec/specs/federation-scope-enforcement/spec.md#requirement-a-share-may-name-the-fields-it-serves-req-fse-006
+	 * @spec openspec/changes/federated-share-field-projection/specs/federation-scope-enforcement/spec.md#requirement-a-share-may-name-the-fields-it-serves-req-fse-006
 	 */
 	public static function shape(array $rendered, ?array $fields): array {
 		if ($fields === null) {

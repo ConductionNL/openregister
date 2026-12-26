@@ -184,7 +184,7 @@ class ShareGrantor implements ShareGrantorInterface, FederationShareGrantorInter
 	 *
 	 * @SuppressWarnings(PHPMD.StaticAccess) ShareFields is a stateless helper over its arguments.
 	 *
-	 * @spec openspec/specs/federation-scope-enforcement/spec.md#requirement-a-share-may-name-the-fields-it-serves-req-fse-006
+	 * @spec openspec/changes/federated-share-field-projection/specs/federation-scope-enforcement/spec.md#requirement-a-share-may-name-the-fields-it-serves-req-fse-006
 	 */
 	private function fieldsRefusal(mixed $fields, array $properties): ?string {
 		if (is_array($fields) === false || $fields === []) {

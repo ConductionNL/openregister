@@ -20,7 +20,7 @@ use PHPUnit\Framework\TestCase;
  * @covers \OCA\OpenRegister\Migration\Version1Date20261226040000
  * @uses   \OCA\OpenRegister\Migration\TargetedMigrationStep
  *
- * @spec openspec/specs/federation-scope-enforcement/spec.md#requirement-a-share-may-name-the-fields-it-serves-req-fse-006
+ * @spec openspec/changes/federated-share-field-projection/specs/federation-scope-enforcement/spec.md#requirement-a-share-may-name-the-fields-it-serves-req-fse-006
  */
 class Version1Date20261226040000Test extends TestCase {
 	use SchemaTableMockTrait;

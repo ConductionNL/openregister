@@ -250,7 +250,7 @@ class FederationShareService implements FederationShareServiceInterface {
 	 * @throws InvalidArgumentException When the scope, permissions, query filter or field list are invalid.
 	 *
 	 * @spec openspec/specs/federation-scope-enforcement/spec.md#requirement-a-share-never-grants-more-than-its-creator-holds-req-fse-005
-	 * @spec openspec/specs/federation-scope-enforcement/spec.md#requirement-a-share-may-name-the-fields-it-serves-req-fse-006
+	 * @spec openspec/changes/federated-share-field-projection/specs/federation-scope-enforcement/spec.md#requirement-a-share-may-name-the-fields-it-serves-req-fse-006
 	 */
 	private function outgoingGrant(array $params): array {
 		$scope = (string)($params['scope'] ?? 'schema');

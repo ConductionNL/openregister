@@ -202,7 +202,7 @@ final class FederatedShareVisibility {
 	 * @SuppressWarnings(PHPMD.StaticAccess) ShareCrosses and ShareFields are stateless helpers over their arguments; there is nothing to inject.
 	 *
 	 * @spec openspec/specs/federation/spec.md
-	 * @spec openspec/specs/federation-scope-enforcement/spec.md#requirement-a-share-may-name-the-fields-it-serves-req-fse-006
+	 * @spec openspec/changes/federated-share-field-projection/specs/federation-scope-enforcement/spec.md#requirement-a-share-may-name-the-fields-it-serves-req-fse-006
 	 */
 	public function rendered(FederatedShare $share, ObjectEntity $object): array {
 		$rendered = $object->jsonSerialize();
