@@ -459,5 +459,7 @@ pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present
 2026-12-26T17:14:06Z jc-8 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
 - 2026-12-26T17:14:24Z jc-6 end ConductionNL/stackiq#3027 four slices PR 3126-3129; portaliq#5269 stack note, claims released
 - 2026-12-26T17:14:24Z jc-6 run-end 17m reason:other: context budget, review queue empty, no own PRs red; four coverage slices stories:ConductionNL/stackiq#3027,ConductionNL/portaliq#5269
+2026-12-26T17:35:04Z jc-8 end ConductionNL/openregister#17159 mount check green in CI on PR 17598, proven red locally with a broken leaf; waits on review and merge before continue-on-error goes
+- 2026-12-26T17:35:04Z jc-8 run-end 44m reason:other: review queue empty, continued own story to its proof stories:ConductionNL/openregister#17159
 - 2026-12-26T17:18:30Z jc-5 end shillinq#4400 PR #4409 built (import lines name ledger by identity); shillinq#4222 slice PR #4412; openregister#17159 still waiting on queued CI
 - 2026-12-26T17:20:22Z jc-5 run-end 25m reason:other: stack-dependent stories left (no /opt/stack), Actions queue stalled for openregister#17159 stories:shillinq#4400,shillinq#4222,openregister#17159

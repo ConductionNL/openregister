@@ -82,3 +82,4 @@ pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=prese
 2026-12-26T17:23:19Z rn-8 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
 2026-12-26T17:35:47Z rn-8 end ConductionNL/hydra#947 SignIn remember-me flag fixed in thematiq#3821; tidied portaliq#5088 (closed, on main) and #5267 (in-review)
 - 2026-12-26T17:35:47Z rn-8 run-end 12m reason:other: time used; hydra#947 continues at the Header board stories:ConductionNL/hydra#947,ConductionNL/portaliq#5088,ConductionNL/portaliq#5267
+2026-12-26T17:34:15Z rn-1 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
