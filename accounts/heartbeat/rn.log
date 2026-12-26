@@ -105,3 +105,5 @@
 2026-12-26T09:22:32Z rn-8 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
 2026-12-26T09:33:55Z rn-1 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
 2026-12-26T09:40:56Z rn-2 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
+2026-12-26T09:46:12Z rn-7 end ConductionNL/portaliq#5294 draft PR portaliq#5306: tabs row with Toegangsgegevens count built, render check at 1440/390 left; accepted openregister#16566; CHANGES (split) on openregister#16499; triage buildiq#316 no longer holds, buildiq#315 refined into buildiq#2645
+- 2026-12-26T09:46:12Z rn-7 run-end 30m reason:other: 45-minute budget used; story continues at step 3 (render check) stories:ConductionNL/portaliq#5294,ConductionNL/buildiq#2645
