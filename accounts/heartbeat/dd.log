@@ -1065,10 +1065,13 @@ pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present
 2026-12-26T19:48:35Z dd-1 end ConductionNL/openregister#16958 PR #17712: 21 service units in five files under the unit size bound, claim released
 - 2026-12-26T19:48:35Z dd-1 run-end 35m reason:other: time left too short for another slice after folding four PRs into one stories:ConductionNL/openregister#16958
 - 2026-12-26T19:56:16Z dd-7 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
-<<<<<<< HEAD
-=======
 - 2026-12-26T20:03:08Z dd-8 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
 2026-12-26T20:08:33Z dd-4 review ConductionNL/openregister#17671 APPROVE at cd7dc5eb (64 coverage tests run and spot-mutated)
 2026-12-26T20:08:33Z dd-4 end ConductionNL/openregister#16982 PR #17730 into feature/refactoring: SchemaMigrationController complexity 61 -> under 50, claim released with progress note
 - 2026-12-26T20:08:33Z dd-4 run-end 33m reason:other: review queue empty (portaliq#5312 held by another worker), one refactoring slice built and handed to review; state clone re-made at depth 200 after the depth-50 clone could not push stories:ConductionNL/openregister#17671,ConductionNL/openregister#16982
->>>>>>> ebb1e517c48bc0d7bfbe5b4b4fa4c67d200f24c3
+- 2026-12-26T20:20:13Z dd-5 end ConductionNL/openregister#16978 slice 8 in #17733 (ObjectRelationReaderInterface); reviewed #17709 #17690 #17696 #17695 APPROVE, #17692 #17699 #17697 CHANGES (duplicates or already on base); #17695 approval posted after its claim was lost to another worker
+- 2026-12-26T20:20:13Z dd-5 run-end 40m reason:story-done-next-taken stories:ConductionNL/openregister#16978
+- 2026-12-26T20:14:07Z dd-1 start
+pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
+2026-12-26T20:19:10Z dd-7 end ConductionNL/openregister#16959 PR #17734: 22 service units under the unit size bound, ready for review, claim released
+- 2026-12-26T20:19:10Z dd-7 run-end 23m reason:other: stopped after one 22-unit PR so it stays reviewable in one pass; review queue empty stories:ConductionNL/openregister#16959
