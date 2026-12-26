@@ -22,9 +22,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Files;
 
-use OCA\OpenRegister\Kernel\Contracts\AudienceGroupCheckInterface;
 use OCA\OpenRegister\Kernel\Contracts\BasePatternSetInterface;
-use OCA\OpenRegister\Kernel\Contracts\EntryClosureCheckInterface;
 use OCA\OpenRegister\Service\File\AntivirusScannerAdapter;
 use OCA\OpenRegister\Service\File\AntivirusScannerInterface;
 use OCA\OpenRegister\Service\File\UploadMalwareCheck;
@@ -62,10 +60,8 @@ use OCA\OpenRegister\Files\Service\File\RegisterFolderProvisionerInterface;
 use OCA\OpenRegister\Files\Service\File\ShareUrlBuilder;
 use OCA\OpenRegister\Files\Service\File\ShareUrlBuilderInterface;
 use OCA\OpenRegister\Files\Service\File\TaggingHandler;
-use OCA\OpenRegister\Files\Service\NoteAccounts;
 use OCA\OpenRegister\Files\Service\NoteService;
-use OCA\OpenRegister\Files\Service\NoteTimeline;
-use OCA\OpenRegister\Files\Service\NoteVersionService;
+use OCA\OpenRegister\Files\Service\NoteServiceWiring;
 use OCA\OpenRegister\Files\Service\RiskLevelService;
 use OCA\OpenRegister\Files\Service\RiskLevelServiceInterface;
 use OCA\OpenRegister\Kernel\Contracts\Files\RiskLevelMetadataInterface;
@@ -106,7 +102,6 @@ use OCA\OpenRegister\Kernel\Contracts\Search\FileScopeInterface;
 use OCA\OpenRegister\Kernel\Contracts\TaggingHandlerInterface;
 use OCA\OpenRegister\Kernel\Contracts\TextExtractionServiceInterface;
 use OCA\OpenRegister\Kernel\Contracts\UploadServiceInterface;
-use OCA\OpenRegister\Kernel\Contracts\Notifications\ObjectTimelineInterface;
 use OCA\OpenRegister\Service\FileServiceInterface;
 use OCA\OpenRegister\Service\FilesServiceBindings;
 use OCA\OpenRegister\Files\Db\EntityRelationMapperInterface;
@@ -235,19 +230,6 @@ final class FilesRegistrar
      */
     private static function buildNoteService(ContainerInterface $container): NoteServiceInterface
     {
-        return new NoteService(
-            commentsManager: $container->get('OCP\Comments\ICommentsManager'),
-            accounts: new NoteAccounts(
-                userSession: $container->get('OCP\IUserSession'),
-                userManager: $container->get('OCP\IUserManager')
-            ),
-            versions: $container->get(NoteVersionService::class),
-            timeline: new NoteTimeline(
-                visibility: $container->get(ObjectTimelineInterface::class),
-                events: $container->get('OCP\EventDispatcher\IEventDispatcher'),
-                closures: $container->get(EntryClosureCheckInterface::class),
-                audience: $container->get(AudienceGroupCheckInterface::class)
-            )
-        );
+        return (new NoteServiceWiring())->build(container: $container);
     }//end buildNoteService()
 }//end class

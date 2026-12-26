@@ -30,7 +30,6 @@ use OCA\OpenRegister\Kernel\Contracts\Value\NoteDraft;
 use OCA\OpenRegister\Kernel\Contracts\Value\NoteSource;
 use OCA\OpenRegister\Kernel\Contracts\Value\NoteEdit;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectNotesQuery;
-use OCP\Comments\ICommentsManager;
 
 /**
  * NoteService wraps ICommentsManager for OpenRegister object notes.
@@ -39,7 +38,8 @@ use OCP\Comments\ICommentsManager;
  * linked to OpenRegister objects using the objectType "openregister".
  * It is the facade bound to NoteServiceInterface and its five role
  * interfaces: reads go to NoteReading, new notes to NotePosting, and
- * edits, locks, deletes and sync rewrites to NoteEditing.
+ * edits, locks, deletes and sync rewrites to NoteEditing. Build it with
+ * NoteServiceBuilder.
  *
  * @SuppressWarnings(PHPMD.TooManyPublicMethods) A facade: each public method is
  * one of NoteServiceInterface's, a one-line delegation to a role class.
@@ -73,53 +73,19 @@ class NoteService implements NoteServiceInterface {
 	public const LOCKED_VERB = NoteLockService::LOCKED_VERB;
 
 	/**
-	 * Lists, fetches, counts, audits and sweeps notes.
-	 *
-	 * @var NoteReading
-	 */
-	private readonly NoteReading $reading;
-
-	/**
-	 * Creates notes and links them to their source.
-	 *
-	 * @var NotePosting
-	 */
-	private readonly NotePosting $posting;
-
-	/**
-	 * Edits, locks and deletes notes, and rewrites synced ones.
-	 *
-	 * @var NoteEditing
-	 */
-	private readonly NoteEditing $editing;
-
-	/**
 	 * Constructor.
 	 *
-	 * Builds the shared NoteComments and the three role classes from the
-	 * collaborators NoteService has always taken; step 4 of the split moves
-	 * this into NoteServiceBuilder.
-	 *
-	 * @param ICommentsManager   $commentsManager Comments manager for CRUD operations
-	 * @param NoteAccounts       $accounts        User session and user manager
-	 * @param NoteVersionService $versions        Keeps and reads what a note said before
-	 * @param NoteTimeline       $timeline        The visibility flag, and the optional announcement, closure check and reader's groups
+	 * @param NoteReading $reading Lists, fetches, counts, audits and sweeps notes
+	 * @param NotePosting $posting Creates notes and links them to their source
+	 * @param NoteEditing $editing Edits, locks and deletes notes, and rewrites synced ones
 	 *
 	 * @return void
 	 */
 	public function __construct(
-		ICommentsManager $commentsManager,
-		NoteAccounts $accounts,
-		NoteVersionService $versions,
-		NoteTimeline $timeline,
+		private readonly NoteReading $reading,
+		private readonly NotePosting $posting,
+		private readonly NoteEditing $editing,
 	) {
-		$comments = new NoteComments(
-			store: new NoteStore(commentsManager: $commentsManager, versions: $versions),
-			context: new NoteContext(accounts: $accounts, timeline: $timeline)
-		);
-		$this->reading = new NoteReading(comments: $comments);
-		$this->posting = new NotePosting(comments: $comments);
-		$this->editing = new NoteEditing(comments: $comments);
 	}//end __construct()
 
 	/**

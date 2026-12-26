@@ -6683,3 +6683,5 @@ Files/Service/NoteReading.php,,Files,,,,,Files
 Files/Service/NotePosting.php,,Files,,,,,Files
 Files/Service/NoteEditing.php,,Files,,,,,Files
 Files/Service/NoteSyncWrites.php,,Files,,,,,Files
+Files/Service/NoteServiceBuilder.php,,Files,,,,,Files
+Files/Service/NoteServiceWiring.php,,Files,,,,,Files
