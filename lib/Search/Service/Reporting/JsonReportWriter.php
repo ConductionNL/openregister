@@ -69,17 +69,29 @@ final class JsonReportWriter {
 		}
 
 		return json_encode(
-			[
-				'version'      => self::VERSION,
-				'title'        => (string)($dashboard['titel'] ?? $dashboard['title'] ?? ''),
-				'description'  => (string)($dashboard['beschrijving'] ?? ''),
-				'organisation' => (string)($dashboard['category'] ?? ''),
-				'generated'    => (string)($dashboard['generated'] ?? ''),
-				'sections'     => $sections,
-			],
+			$this->document(dashboard: $dashboard, sections: $sections),
 			(JSON_THROW_ON_ERROR | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_PRESERVE_ZERO_FRACTION)
 		);
 	}//end write()
+
+	/**
+	 * The document around the sections.
+	 *
+	 * @param array<string, mixed>             $dashboard The report payload.
+	 * @param array<int, array<string, mixed>> $sections  The built sections.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function document(array $dashboard, array $sections): array {
+		return [
+			'version'      => self::VERSION,
+			'title'        => (string)($dashboard['titel'] ?? $dashboard['title'] ?? ''),
+			'description'  => (string)($dashboard['beschrijving'] ?? ''),
+			'organisation' => (string)($dashboard['category'] ?? ''),
+			'generated'    => (string)($dashboard['generated'] ?? ''),
+			'sections'     => $sections,
+		];
+	}//end document()
 
 	/**
 	 * One section as the document holds it.

@@ -59,6 +59,22 @@ class ReportRenderService {
 	public const FORMATS = ['csv', 'xlsx', 'ods', 'html', 'pdf', 'json'];
 
 	/**
+	 * MIME type of the spreadsheet formats that have no entry in MIME_TYPES.
+	 */
+	private const MIME_XLSX = 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
+
+	/**
+	 * MIME type per format.
+	 */
+	private const MIME_TYPES = [
+		'csv'  => 'text/csv; charset=utf-8',
+		'ods'  => 'application/vnd.oasis.opendocument.spreadsheet',
+		'html' => 'text/html; charset=utf-8',
+		'pdf'  => 'application/pdf',
+		'json' => 'application/json; charset=utf-8',
+	];
+
+	/**
 	 * Constructor.
 	 *
 	 * @param AggregationRunnerInterface $aggregationRunner Server-side aggregation runner.
@@ -204,28 +220,17 @@ class ReportRenderService {
 	 * @throws \OCA\OpenRegister\Exception\OfficeServerRequiredException When a PDF is asked for and no office server converts it.
 	 */
 	private function write(ReportContent $content, string $format): string {
-		if ($format === 'html') {
-			return $this->writers->htmlWriter->write(
-				dashboard: $content->dashboard,
-				resolvedWidgets: $content->resolvedWidgets
-			);
+		$writer = match ($format) {
+			'html' => $this->writers->htmlWriter,
+			'json' => $this->writers->jsonWriter,
+			'pdf'  => $this->writers->pdfWriter,
+			default => null,
+		};
+		if ($writer === null) {
+			return $this->writers->spreadsheetWriter->write(content: $content, format: $format);
 		}
 
-		if ($format === 'json') {
-			return $this->writers->jsonWriter->write(
-				dashboard: $content->dashboard,
-				resolvedWidgets: $content->resolvedWidgets
-			);
-		}
-
-		if ($format === 'pdf') {
-			return $this->writers->pdfWriter->write(
-				dashboard: $content->dashboard,
-				resolvedWidgets: $content->resolvedWidgets
-			);
-		}
-
-		return $this->writers->spreadsheetWriter->write(content: $content, format: $format);
+		return $writer->write(dashboard: $content->dashboard, resolvedWidgets: $content->resolvedWidgets);
 	}//end write()
 
 	/**
@@ -386,26 +391,6 @@ class ReportRenderService {
 	 * @return string MIME type.
 	 */
 	private function mimeFor(string $format): string {
-		if ($format === 'csv') {
-			return 'text/csv; charset=utf-8';
-		}
-
-		if ($format === 'ods') {
-			return 'application/vnd.oasis.opendocument.spreadsheet';
-		}
-
-		if ($format === 'html') {
-			return 'text/html; charset=utf-8';
-		}
-
-		if ($format === 'pdf') {
-			return 'application/pdf';
-		}
-
-		if ($format === 'json') {
-			return 'application/json; charset=utf-8';
-		}
-
-		return 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
+		return (self::MIME_TYPES[$format] ?? self::MIME_XLSX);
 	}//end mimeFor()
 }//end class
