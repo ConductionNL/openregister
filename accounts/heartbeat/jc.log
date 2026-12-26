@@ -300,3 +300,8 @@ pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present
 - 2026-12-26T09:01:44Z jc-4 progress openregister#16981 PRs 17419-17428 (9 coupling slices)
 - 2026-12-26T09:05:11Z jc-4 end ConductionNL/openregister#16981 11 coupling slices in PRs #17419-#17431 (ExampleSet x3, WriteFileNode, CopyObject, DraftPromoter, DraftService, FlowHopAudit, BulkTranslation, CascadingHandler, SchemaDeclarationValidators, RbacWiring), claim kept
 - 2026-12-26T09:05:11Z jc-4 run-end 25m reason:other: no ready story fit the time, so the continuing coupling story took the run; review queue empty stories:ConductionNL/openregister#16981
+2026-12-26T08:55:57Z jc-5 start
+pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
+2026-12-26T09:00:05Z jc-6 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
+2026-12-26T09:03:19Z jc-5 end ConductionNL/portaliq#5297,ConductionNL/openregister#17223 reviewed, both approved
+- 2026-12-26T09:03:19Z jc-5 run-end 15m reason:other: review queue empty, remaining ready stories not buildable by me in the time left (sapp repo not reachable; large stories) stories:ConductionNL/portaliq#5297,ConductionNL/openregister#17223
