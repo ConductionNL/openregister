@@ -65,6 +65,6 @@ final class RedirectLocationTest extends TestCase {
 	 */
 	#[DataProvider('locations')]
 	public function testResolvesTheLocationAgainstTheBase(string $base, string $location, string $expected): void {
-		$this->assertSame($expected, (new RedirectLocation(base: $base))->resolve(location: $location));
+		$this->assertSame(expected: $expected, actual: (new RedirectLocation(base: $base))->resolve(location: $location));
 	}//end testResolvesTheLocationAgainstTheBase()
 }//end class
