@@ -2063,6 +2063,7 @@ components:
       - ".*/lib/Service/Sharing/SharePrincipalDeriver[.]php"
       - ".*/lib/Service/Sharing/SharePrincipalDeriverInterface[.]php"
       - ".*/lib/Service/Sharing/SharePrincipalRepair[.]php"
+      - ".*/lib/Service/Sparql/Parser/[^/]*"
       - ".*/lib/Service/Survivorship/[^/]*"
       - ".*/lib/Service/Urn/[^/]*"
       - ".*/lib/Service/Vectorization/Strategies/[^/]*"
