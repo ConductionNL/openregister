@@ -199,3 +199,5 @@ pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=prese
 - 2026-12-26T13:51:11Z rn-3 run-end 30m reason:other: no stack for rendering, remaining stories claimed or in review stories:ConductionNL/portaliq#5269
 2026-12-26T13:54:25Z rn-4 start
 pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
+2026-12-26T14:00:51Z rn-4 end ConductionNL/portaliq#5372 draft PR #5377 built, render check pending
+- 2026-12-26T14:00:51Z rn-4 run-end 11m reason:other: review queue empty, most ready stories already in review, built one story to a draft PR stories:ConductionNL/portaliq#5372,ConductionNL/pipelinq#5608
