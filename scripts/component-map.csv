@@ -875,7 +875,7 @@ Db/MagicMapper/MagicBulkSaveGroup.php,14,Db,Service,Service/Db/MagicMapper/Magic
 Db/MagicMapper/MagicBulkUpsertSql.php,34,Db,Service,Service/Db/MagicMapper/MagicBulkUpsertSql.php,0,,Core
 Db/MagicMapper/MagicCatalogueCache.php,,Db,,,,,Core
 Db/MagicMapper/MagicColumnNameClaims.php,30,Db,Service,Service/Db/MagicMapper/MagicColumnNameClaims.php,0,,Core
-Db/MagicMapper/MagicColumnNameTrait.php,10,Db,Service,Service/Db/MagicMapper/MagicColumnNameTrait.php,0,,Core
+Db/MagicMapper/MagicColumnNameTrait.php,10,Db,Service,Service/Db/MagicMapper/MagicColumnNameTrait.php,0,,Kernel
 Db/MagicMapper/MagicCrossTableHit.php,21,Db,Service,Service/Db/MagicMapper/MagicCrossTableHit.php,0,,Core
 Db/MagicMapper/MagicColumnDriftRetry.php,40,Db,Service,Service/Db/MagicMapper/MagicColumnDriftRetry.php,0,,Core
 Db/MagicMapper/MagicCrossTableScan.php,34,Db,Service,Service/Db/MagicMapper/MagicCrossTableScan.php,0,,Core
@@ -5735,6 +5735,7 @@ Command/Support/RematerialiseStorage.php,,Command,,,,,Processes
 Db/Flow/FlowJson.php,,Db,,,,,Processes
 Service/Operations/JobRunStart.php,,Service,,,,,Kernel
 Service/Operations/JobRunContext.php,,Service,,,,,Kernel
+Db/MagicMapper/MagicColumnDrift.php,,Db,,,,,Kernel
 Service/Export/Odt/OfficeHtmlPdfConverter.php,,Service,,,,,Configuration
 BackgroundJob/Support/ViewAlertCheck.php,,BackgroundJob,,,,,Search
 BackgroundJob/Support/ViewAlertSweepSources.php,,BackgroundJob,,,,,Search

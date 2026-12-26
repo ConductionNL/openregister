@@ -37,6 +37,7 @@ use OCA\OpenRegister\Db\MagicMapper\MagicTableLocatorInterface;
 use OCA\OpenRegister\Db\MagicMapper\MagicTableMaintenanceInterface;
 use OCA\OpenRegister\Db\MagicMapper\MagicTableRowReaderInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\MagicTableResaveInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectTableReconcileInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\ObjectTablesInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\ObjectTableScanInterface;
 
@@ -62,6 +63,7 @@ interface MagicMapperInterface extends
 	MagicObjectSearchInterface,
 	MagicStatisticsInterface,
 	ObjectTablesInterface,
+	ObjectTableReconcileInterface,
 	ObjectTableScanInterface,
 	MagicTableResaveInterface {
 	// TABLE_PREFIX (without the 'oc_' prefix the QueryBuilder adds) is declared on ObjectTablesInterface.

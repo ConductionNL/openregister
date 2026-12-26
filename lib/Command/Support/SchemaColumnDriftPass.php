@@ -24,10 +24,10 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Command\Support;
 
-use OCA\OpenRegister\Db\MagicMapperInterface;
 use OCA\OpenRegister\Db\MagicMapper\MagicColumnDrift;
 use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\Schema;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectTableReconcileInterface;
 use Symfony\Component\Console\Output\OutputInterface;
 
 /**
@@ -49,9 +49,9 @@ final class SchemaColumnDriftPass {
 	/**
 	 * The magic mapper that reads and alters the tables.
 	 *
-	 * @var MagicMapperInterface
+	 * @var ObjectTableReconcileInterface
 	 */
-	private MagicMapperInterface $magicMapper;
+	private ObjectTableReconcileInterface $magicMapper;
 
 	/**
 	 * Whether --apply was given.
@@ -72,10 +72,10 @@ final class SchemaColumnDriftPass {
 	 * Start one run.
 	 *
 	 * @param OutputInterface $output Console output.
-	 * @param MagicMapperInterface $magicMapper The magic mapper.
+	 * @param ObjectTableReconcileInterface $magicMapper The magic mapper.
 	 * @param array{apply: bool, metadata: list<string>} $options --apply and the metadata column names.
 	 */
-	public function __construct(OutputInterface $output, MagicMapperInterface $magicMapper, array $options) {
+	public function __construct(OutputInterface $output, ObjectTableReconcileInterface $magicMapper, array $options) {
 		$this->output = $output;
 		$this->magicMapper = $magicMapper;
 		$this->apply = $options['apply'];

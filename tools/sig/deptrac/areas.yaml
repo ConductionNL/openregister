@@ -101,6 +101,10 @@ deptrac:
             - type: directory
               value: 'lib/Db/MagicMapper/LinkedEntityRef[.]php$'
             - type: directory
+              value: 'lib/Db/MagicMapper/MagicColumnDrift[.]php$'
+            - type: directory
+              value: 'lib/Db/MagicMapper/MagicColumnNameTrait[.]php$'
+            - type: directory
               value: 'lib/Db/MagicMapper/MagicListRequest[.]php$'
             - type: directory
               value: 'lib/Db/MagicMapper/MagicObjectFinderInterface[.]php$'
@@ -1016,15 +1020,11 @@ deptrac:
         - type: directory
           value: 'lib/Db/MagicMapper/MagicColumnDefaults[.]php$'
         - type: directory
-          value: 'lib/Db/MagicMapper/MagicColumnDrift[.]php$'
-        - type: directory
           value: 'lib/Db/MagicMapper/MagicColumnDriftInterface[.]php$'
         - type: directory
           value: 'lib/Db/MagicMapper/MagicColumnDriftRetry[.]php$'
         - type: directory
           value: 'lib/Db/MagicMapper/MagicColumnNameClaims[.]php$'
-        - type: directory
-          value: 'lib/Db/MagicMapper/MagicColumnNameTrait[.]php$'
         - type: directory
           value: 'lib/Db/MagicMapper/MagicColumnNullability[.]php$'
         - type: directory
@@ -3928,6 +3928,8 @@ deptrac:
         - type: directory
           value: 'lib/Service/Schema/SchemaPopulationRuns[.]php$'
         - type: directory
+          value: 'lib/Service/Schema/SchemaPopulationRunsFactory[.]php$'
+        - type: directory
           value: 'lib/Service/Schema/SchemaRevalidationCount[.]php$'
         - type: directory
           value: 'lib/Service/Schema/SchemaRevalidationService[.]php$'
@@ -4185,6 +4187,8 @@ deptrac:
           value: 'lib/Service/Sharing/ObjectAccessLinks[.]php$'
         - type: directory
           value: 'lib/Service/Sharing/PlatformShareGate[.]php$'
+        - type: directory
+          value: 'lib/Service/Sharing/PlatformShareObjects[.]php$'
         - type: directory
           value: 'lib/Service/Sharing/PlatformSharePermissions[.]php$'
         - type: directory
@@ -8011,6 +8015,8 @@ deptrac:
           value: 'lib/Search/Service/Vectorization/Handlers/ReciprocalRankFusion[.]php$'
         - type: directory
           value: 'lib/Search/Service/Vectorization/Handlers/StoredVector[.]php$'
+        - type: directory
+          value: 'lib/Search/Service/Vectorization/Handlers/StoredVectorFactory[.]php$'
         - type: directory
           value: 'lib/Search/Service/Vectorization/Handlers/VectorChunkPosition[.]php$'
         - type: directory

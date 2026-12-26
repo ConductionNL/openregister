@@ -1420,6 +1420,8 @@
   "lib/Db/LinkedItemsTrait.php",
   "lib/Db/LockTerms.php",
   "lib/Db/MagicMapper/LinkedEntityRef.php",
+  "lib/Db/MagicMapper/MagicColumnDrift.php",
+  "lib/Db/MagicMapper/MagicColumnNameTrait.php",
   "lib/Db/MagicMapper/MagicListRequest.php",
   "lib/Db/MagicMapper/MagicObjectFinderInterface.php",
   "lib/Db/MagicMapper/MagicTableRowReaderInterface.php",
