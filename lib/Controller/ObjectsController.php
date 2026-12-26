@@ -4466,11 +4466,6 @@ class ObjectsController extends Controller implements
 	#[AnonRateLimit(limit: 30, period: 60)]
 	public function create(string $register, string $schema, ObjectOperationsInterface $objectService): JSONResponse {
 		\OCA\OpenRegister\Service\WritePhase::stamp('ctrl.create.in');
-		$malformed = $this->malformedBodyRefusal();
-		if ($malformed !== null) {
-			return $malformed;
-		}
-
 		$register = $this->routeParameter(name: 'register', given: $register);
 		$schema   = $this->routeParameter(name: 'schema', given: $schema);
 		try {
@@ -4483,7 +4478,7 @@ class ObjectsController extends Controller implements
 		$controls = new ObjectCreateControls(request: $this->request, caller: $this->writeCaller());
 		$create = new ObjectCreate(object: $object, resolved: $resolved, objectService: $objectService, controls: $controls);
 
-		return ($this->upsertRefusal(create: $create) ?? $this->createdResponse(create: $create));
+		return ($this->malformedBodyRefusal() ?? $this->upsertRefusal(create: $create) ?? $this->createdResponse(create: $create));
 	}//end create()
 
 	/**
@@ -5159,11 +5154,6 @@ class ObjectsController extends Controller implements
 	#[AnonRateLimit(limit: 30, period: 60)]
 	public function update(string $register, string $schema, string $id, ObjectOperationsInterface $objectService): JSONResponse {
 		\OCA\OpenRegister\Service\WritePhase::stamp('ctrl.update.in');
-		$malformed = $this->malformedBodyRefusal();
-		if ($malformed !== null) {
-			return $malformed;
-		}
-
 		$register = $this->routeParameter(name: 'register', given: $register);
 		$schema   = $this->routeParameter(name: 'schema', given: $schema);
 
@@ -5179,7 +5169,7 @@ class ObjectsController extends Controller implements
 			return $existing;
 		}
 
-		return $this->updatedResponse(update: $update, existing: $existing);
+		return ($this->malformedBodyRefusal() ?? $this->updatedResponse(update: $update, existing: $existing));
 	}//end update()
 
 	/**
@@ -5411,11 +5401,6 @@ class ObjectsController extends Controller implements
 	#[UserRateLimit(limit: 300, period: 60)]
 	#[AnonRateLimit(limit: 30, period: 60)]
 	public function patch(string $register, string $schema, string $id, ObjectOperationsInterface $objectService): JSONResponse {
-		$malformed = $this->malformedBodyRefusal();
-		if ($malformed !== null) {
-			return $malformed;
-		}
-
 		$register = $this->routeParameter(name: 'register', given: $register);
 		$schema   = $this->routeParameter(name: 'schema', given: $schema);
 		try {
@@ -5430,7 +5415,7 @@ class ObjectsController extends Controller implements
 		$this->logPatchScope(patch: $patch);
 
 		try {
-			return $this->patchedResponse(patch: $patch);
+			return ($this->malformedBodyRefusal() ?? $this->patchedResponse(patch: $patch));
 		} catch (\Exception $exception) {
 			return ($this->knownPatchRefusal(exception: $exception, objectService: $objectService) ?? $this->unexpectedPatchFailure(exception: $exception));
 		}

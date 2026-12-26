@@ -80,14 +80,7 @@ final class WriteFailureAnswer {
 			return $this->busy();
 		}
 
-		$database = DatabaseErrorChain::causeOf(failure: $exception);
-		if ($database === null && DatabaseErrorChain::sqlState(failure: $exception) !== null) {
-			// A wrapper that rethrew only the driver's message still carries its
-			// SQLSTATE; that text names tables and row values, so it is answered
-			// like any other database failure and never handed to the client.
-			$database = $exception;
-		}
-
+		$database = self::databaseCause(failure: $exception);
 		if ($database === null) {
 			return new JSONResponse(data: ['error' => $exception->getMessage()], statusCode: 403);
 		}
@@ -99,6 +92,28 @@ final class WriteFailureAnswer {
 
 		return $this->failedSave(database: $database);
 	}//end respond()
+
+	/**
+	 * The database failure in the chain, or the failure itself when only its message names an SQLSTATE.
+	 *
+	 * A wrapper that rethrew only the driver's message still carries its
+	 * SQLSTATE; that text names tables and row values, so it is answered like
+	 * any other database failure and never handed to the client.
+	 *
+	 * @param \Exception $failure The failure.
+	 *
+	 * @return \Exception|null The database failure, or null when there is none.
+	 *
+	 * @spec openspec/changes/malformed-json-body-refused/specs/objects-crud/spec.md#requirement-a-request-body-that-is-not-valid-json-is-refused
+	 */
+	private static function databaseCause(\Exception $failure): ?\Exception {
+		$cause = DatabaseErrorChain::causeOf(failure: $failure);
+		if ($cause === null && DatabaseErrorChain::sqlState(failure: $failure) !== null) {
+			return $failure;
+		}
+
+		return $cause;
+	}//end databaseCause()
 
 	/**
 	 * The answer to a save the database refused: 503 when retrying helps, 409 for a constraint, else 500.

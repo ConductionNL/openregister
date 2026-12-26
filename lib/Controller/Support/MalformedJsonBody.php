@@ -69,22 +69,12 @@ class MalformedJsonBody {
 	 * @spec openspec/changes/malformed-json-body-refused/specs/objects-crud/spec.md#requirement-a-request-body-that-is-not-valid-json-is-refused
 	 */
 	public function refusal(): ?JSONResponse {
-		$method = strtolower((string)$this->request->getMethod());
-		if (in_array($method, ['post', 'put', 'patch'], true) === false) {
-			return null;
-		}
-
-		$type = (string)$this->request->getHeader('Content-Type');
-		if (preg_match('/^application\/(?:[\w.+-]+\+)?json\b/i', $type) !== 1) {
+		if ($this->isJsonWrite() === false) {
 			return null;
 		}
 
 		$body = $this->raw->read(max: $this->maxBytes);
-		if (trim($body) === '' || strlen($body) >= $this->maxBytes) {
-			return null;
-		}
-
-		if (json_validate($body) === true) {
+		if (trim($body) === '' || strlen($body) >= $this->maxBytes || json_validate($body) === true) {
 			return null;
 		}
 
@@ -93,4 +83,19 @@ class MalformedJsonBody {
 			statusCode: Http::STATUS_BAD_REQUEST
 		);
 	}//end refusal()
+
+	/**
+	 * Whether the request is a POST, PUT or PATCH that declares a JSON body.
+	 *
+	 * @return bool True for a JSON write.
+	 *
+	 * @spec openspec/changes/malformed-json-body-refused/specs/objects-crud/spec.md#requirement-a-request-body-that-is-not-valid-json-is-refused
+	 */
+	private function isJsonWrite(): bool {
+		$method = strtolower((string)$this->request->getMethod());
+		$type   = (string)$this->request->getHeader('Content-Type');
+
+		return in_array($method, ['post', 'put', 'patch'], true) === true
+			&& preg_match('/^application\/(?:[\w.+-]+\+)?json\b/i', $type) === 1;
+	}//end isJsonWrite()
 }//end class
