@@ -50,7 +50,7 @@ use OCA\OpenRegister\Db\MagicMapper\MagicObjectFinderInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\Schema;
-use OCA\OpenRegister\Db\SchemaCatalogInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\RegisterSchemaCatalogInterface;
 use OCA\OpenRegister\Exception\CustomValidationException;
 use OCA\OpenRegister\Kernel\Contracts\Files\EntityMentionDecisionsInterface;
 use OCA\OpenRegister\Kernel\Contracts\AppIdentity;
@@ -114,9 +114,9 @@ class EntityRelationsController extends Controller {
 	/**
 	 * Schema loader (for hasPermission inputs) and register loader (for object lookup disambiguation).
 	 *
-	 * @var SchemaCatalogInterface
+	 * @var RegisterSchemaCatalogInterface
 	 */
-	private readonly SchemaCatalogInterface $catalog;
+	private readonly RegisterSchemaCatalogInterface $catalog;
 
 	/**
 	 * Email link parent reader (for email-bound authz indirection).
