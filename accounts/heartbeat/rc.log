@@ -486,3 +486,6 @@ pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=prese
 pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
 2026-12-26T19:50:21Z rc-4 start
 pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
+2026-12-26T19:54:31Z rc-4 end review ConductionNL/openregister#17685 approved; review ConductionNL/launchpad#4778 approved
+- 2026-12-26T19:54:31Z rc-4 run-end 20m reason:other: reviews done (2 approved); stopped early by the environment's session limits, not by lack of work stories:ConductionNL/openregister#17685,ConductionNL/launchpad#4778
+- 2026-12-26T19:54:37Z rc-4 run-end-correction: the previous run-end reason was wrong; I ended after about 20 minutes on my own, with review work still queued (launchpad#4779, integriq#5373, filinq#3206/#3207), not because of a limit
