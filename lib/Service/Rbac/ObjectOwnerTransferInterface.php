@@ -68,6 +68,20 @@ interface ObjectOwnerTransferInterface {
 	public function assign(OwnedRecord $record, OwnershipHandover $handover): array;
 
 	/**
+	 * Whether the caller may assign this record to somebody else, by the rule assign() applies.
+	 *
+	 * Asked before a write that names an owner, so a caller that may not is
+	 * refused before anything is written rather than after.
+	 *
+	 * @param OwnedRecord $record The record, its register and schema.
+	 *
+	 * @return bool True for a system operation, an administrator, or a holder of `assign` on the record.
+	 *
+	 * @spec openspec/changes/flow-write-owner/specs/flow-object-write-node/spec.md
+	 */
+	public function mayAssign(OwnedRecord $record): bool;
+
+	/**
 	 * Hand a stored record to the system identity; only inside a system operation, audited.
 	 *
 	 * @param OwnedRecord $record The record, its register and schema.
