@@ -216,6 +216,18 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 2026-12-26T07:50:14Z bb-2 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
 - 2026-12-26T07:54:46Z bb-2 run-end 12m reason:other: every story listed for my account already had a PR or archive PR open (humaniq#1746, openregister#17196, #17197, dossiq#10356); claims released, other candidates held by bb-4/bb-6 stories:none
 2026-12-26T07:57:31Z bb-3 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
+- 2026-12-26T08:05:50Z bb-3 end ConductionNL/portaliq#5090 verified chip tests, noted open render check
+- 2026-12-26T08:05:50Z bb-3 run-end 20m reason:other: all own PRs approved and waiting, review queue empty, remaining stories need a multi-app render stack stories:ConductionNL/portaliq#5090
 2026-12-26T08:03:48Z bb-7 end ConductionNL/stackiq#3097 sweep run on a current stack with data (1 aria finding, shared: opened nextcloud-vue#3692; contrast undecided behind the backdrop), dark-mode type badge fixed in draft stackiq#3098; render evidence for portaliq#5137 posted (bb-8 holds it); shillinq#4333 ticked, PR #4334 waits on review
 - 2026-12-26T08:03:48Z bb-7 run-end 40m reason:other: time used, stackiq#3097 continues next run stories:ConductionNL/stackiq#3097,ConductionNL/portaliq#5137,ConductionNL/shillinq#4333,ConductionNL/nextcloud-vue#3692
 2026-12-26T08:04:25Z bb-4 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
+2026-12-26T08:08:01Z bb-4 end ConductionNL/stackiq#3087 PR #3099 bounds probe body read; story stays open
+- 2026-12-26T08:08:01Z bb-4 run-end 25m reason:other: most ready stories already had PRs in flight; one fix pushed stories:ConductionNL/stackiq#3087
+2026-12-26T08:08:54Z bb-8 end ConductionNL/portaliq#5137 render check done, archive PR portaliq#5299; .github#1173 measured 26 Dec (cov/DELTA-2026-12-26.md); openregister#16958 batch PR #17399; reviews: openregister#16482 CHANGES (conflict plus area-order reference), dossiq#10168 APPROVE
+- 2026-12-26T08:08:54Z bb-8 run-end 37m reason:other: under 10 minutes left, next review (openregister#17243) needs a thorough read and its checks are still running stories:ConductionNL/portaliq#5137,ConductionNL/.github#1173,ConductionNL/openregister#16958
+2026-12-26T08:12:16Z bb-5 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
+- 2026-12-26T08:16:03Z bb-5 end ConductionNL/portaliq#5091 archive PR #5300 opened
+- 2026-12-26T08:16:03Z bb-5 run-end 25m reason:other: remaining assigned stories already have PRs in review or need a live stack stories:ConductionNL/portaliq#5091
+2026-12-26T08:17:56Z bb-6 start
+pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
+- 2026-12-26T08:19:47Z bb-6 run-end 14m reason:other: review queue empty, my account's assigned stories all have PRs in review or are already built, claim on dossiq#10356 released stories:ConductionNL/dossiq#10356
