@@ -144,24 +144,55 @@ final class ConfigurationCheck implements SchemaConfigurationCheckInterface {
 			return;
 		}
 
+		$this->settleValidated(schema: $schema, unchecked: $unchecked);
+	}//end settleConfiguration()
+
+	/**
+	 * Validate the unchecked configuration and hand the outcome to the schema.
+	 *
+	 * @param Schema               $schema    The schema about to be written.
+	 * @param array<string, mixed> $unchecked The schema's unchecked configuration, its previous value and its check mode.
+	 *
+	 * @throws ObjectSourceQueryRefusedException When the object source's query is not a single read.
+	 * @throws Exception When a directly set configuration is refused.
+	 *
+	 * @return void
+	 */
+	private function settleValidated(Schema $schema, array $unchecked): void {
 		$validator = new ConfigurationValidator(properties: $schema->getProperties(), calendarDates: $this->calendarDates);
 		try {
 			$validated = $validator->validate(configuration: $unchecked['configuration']);
-		} catch (ObjectSourceQueryRefusedException $refusal) {
-			$schema->acceptCheckedConfiguration(configuration: $unchecked['before'], droppedKeys: $validator->droppedKeys());
-			throw $refusal;
-		} catch (Exception $exception) {
-			if ($unchecked['check'] === Schema::CONFIGURATION_CHECK_LENIENT) {
-				$schema->acceptCheckedConfiguration(configuration: null, droppedKeys: $validator->droppedKeys());
-				return;
-			}
-
-			$schema->acceptCheckedConfiguration(configuration: $unchecked['before'], droppedKeys: $validator->droppedKeys());
-			throw $exception;
+		} catch (ObjectSourceQueryRefusedException|Exception $refusal) {
+			$this->settleRefusal(schema: $schema, unchecked: $unchecked, refusal: ['validator' => $validator, 'error' => $refusal]);
+			return;
 		}
 
 		$schema->acceptCheckedConfiguration(configuration: self::nullWhenEmpty(validated: $validated), droppedKeys: $validator->droppedKeys());
-	}//end settleConfiguration()
+	}//end settleValidated()
+
+	/**
+	 * Settle a refused configuration: dropped when the check is lenient, else restored and rethrown.
+	 *
+	 * @param Schema               $schema    The schema about to be written.
+	 * @param array<string, mixed> $unchecked The schema's unchecked configuration, its previous value and its check mode.
+	 * @param array<string, mixed> $refusal   The `validator` that refused and the `error` it threw.
+	 *
+	 * @throws ObjectSourceQueryRefusedException When the object source's query is not a single read.
+	 * @throws Exception When a directly set configuration is refused.
+	 *
+	 * @return void
+	 */
+	private function settleRefusal(Schema $schema, array $unchecked, array $refusal): void {
+		$error   = $refusal['error'];
+		$dropped = $refusal['validator']->droppedKeys();
+		if (($error instanceof ObjectSourceQueryRefusedException) === false && $unchecked['check'] === Schema::CONFIGURATION_CHECK_LENIENT) {
+			$schema->acceptCheckedConfiguration(configuration: null, droppedKeys: $dropped);
+			return;
+		}
+
+		$schema->acceptCheckedConfiguration(configuration: $unchecked['before'], droppedKeys: $dropped);
+		throw $error;
+	}//end settleRefusal()
 
 	/**
 	 * A validated configuration, null when nothing in it was kept.
