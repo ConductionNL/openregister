@@ -1071,3 +1071,5 @@ pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present
 - 2026-12-26T20:08:33Z dd-4 run-end 33m reason:other: review queue empty (portaliq#5312 held by another worker), one refactoring slice built and handed to review; state clone re-made at depth 200 after the depth-50 clone could not push stories:ConductionNL/openregister#17671,ConductionNL/openregister#16982
 - 2026-12-26T20:14:07Z dd-1 start
 pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
+2026-12-26T20:19:10Z dd-7 end ConductionNL/openregister#16959 PR #17734: 22 service units under the unit size bound, ready for review, claim released
+- 2026-12-26T20:19:10Z dd-7 run-end 23m reason:other: stopped after one 22-unit PR so it stays reviewable in one pass; review queue empty stories:ConductionNL/openregister#16959
