@@ -248,3 +248,8 @@ pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present s
 2026-12-26T08:29:13Z ag-2 start
 pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
 - 2026-12-26T08:31:45Z ag-2 run-end 12m reason:other: every story assigned to or open for this account was already built, in review or blocked on another account's claim (buildiq#2632), and the review queue had no PR from another login; no changes made stories:none
+2026-12-26T08:36:20Z ag-7 end ConductionNL/opencatalogi#3896 PR #3943 (19 units under McCabe 5, into feature/refactoring)
+2026-12-26T08:36:20Z ag-7 end ConductionNL/filinq#3085 PR #3171 (8 units)
+2026-12-26T08:36:20Z ag-7 end ConductionNL/stackiq#3028 PR #3100 (4 probe units)
+2026-12-26T08:36:20Z ag-7 end ConductionNL/dossiq#10374 PR #10455 (3 units); openregister#16914 (ag-6) shows a new red Newman check, left for the next run with time to investigate
+- 2026-12-26T08:36:20Z ag-7 run-end 38m reason:other: time left too short for the red Newman check on openregister#16914 stories:ConductionNL/opencatalogi#3896,ConductionNL/filinq#3085,ConductionNL/stackiq#3028,ConductionNL/dossiq#10374
