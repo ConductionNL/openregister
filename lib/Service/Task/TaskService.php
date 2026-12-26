@@ -176,6 +176,17 @@ class TaskService implements TaskServiceInterface, TaskManagerInterface {
 	private const REASSIGNING_ACTIONS = ['assign', 'reassign', 'delegate', 'claim', 'unclaim', 'offer', TaskSubstitution::ACTION_RETURN];
 
 	/**
+	 * The reserved enforcing timer outcomes: outcome => (target state, recorded outcome, audited action).
+	 *
+	 * @var array<string, array{0: string, 1: string, 2: string}>
+	 */
+	private const RESERVED_TIMER_OUTCOMES = [
+		'skip' => [Task::STATE_COMPLETED, 'skipped', 'skip'],
+		'error' => [Task::STATE_TERMINATED, 'failed', 'error'],
+		'dead_letter' => [Task::STATE_DISABLED, 'dead_letter', 'dead_letter'],
+	];
+
+	/**
 	 * Create a task.
 	 *
 	 * Validation happens at THIS boundary, through the published
@@ -362,12 +373,7 @@ class TaskService implements TaskServiceInterface, TaskManagerInterface {
 	#[\Override]
 	public function importTask(TaskImport $import): Task {
 		$data = $this->locate(data: $import->data);
-		$task = $this->services->intake->builder->fromData(data: $data, actor: $import->actor);
-		if ($import->completion !== null) {
-			$this->services->intake->builder->applyCompletion(task: $task, data: $import->completion);
-		}
-
-		$task->setCreated($import->createdAt);
+		$task = $this->builtForImport(import: $import, data: $data);
 		$this->refuseUnrenderableForm(task: $task);
 		(new TaskBlockerGuard(tasks: $this->services->tables->tasks))->assertDeclarable(task: $task, mayRead: $import->mayReadBlocker);
 		$act = $this->authorizedCreation(task: $task, actor: $import->actor);
@@ -380,6 +386,28 @@ class TaskService implements TaskServiceInterface, TaskManagerInterface {
 			)
 		);
 	}//end importTask()
+
+	/**
+	 * Build an imported task: its data, its completion when it has one, and the moment it was created.
+	 *
+	 * @param TaskImport $import The import.
+	 * @param array      $data   The located task data.
+	 *
+	 * @return Task The built task, not yet stored.
+	 *
+	 * @throws TaskValidationException On any refused value.
+	 *
+	 * @spec openspec/specs/example-sets/spec.md#requirement-a-fragments-task-may-carry-the-moment-it-was-created
+	 */
+	private function builtForImport(TaskImport $import, array $data): Task {
+		$task = $this->services->intake->builder->fromData(data: $data, actor: $import->actor);
+		if ($import->completion !== null) {
+			$this->services->intake->builder->applyCompletion(task: $task, data: $import->completion);
+		}
+
+		$task->setCreated($import->createdAt);
+		return $task;
+	}//end builtForImport()
 
 	/**
 	 * Authorize the creation of a built task, and remember that it had no
@@ -1452,17 +1480,12 @@ class TaskService implements TaskServiceInterface, TaskManagerInterface {
 	 * @spec openspec/specs/flow-business-timers/spec.md#requirement-an-advisory-due-date-notifies-an-enforcing-expiry-transitions
 	 */
 	private function timerOutcomeTarget(string $outcome): array {
-		$reserved = [
-			'skip' => [Task::STATE_COMPLETED, 'skipped', 'skip'],
-			'error' => [Task::STATE_TERMINATED, 'failed', 'error'],
-			'dead_letter' => [Task::STATE_DISABLED, 'dead_letter', 'dead_letter'],
-		];
-		if (array_key_exists($outcome, $reserved) === true) {
-			return $reserved[$outcome];
+		if (array_key_exists($outcome, self::RESERVED_TIMER_OUTCOMES) === true) {
+			return self::RESERVED_TIMER_OUTCOMES[$outcome];
 		}
 
 		if (str_starts_with($outcome, 'transition:') === true) {
-			return $this->transitionTarget(outcome: $outcome, reserved: $reserved);
+			return $this->transitionTarget(outcome: $outcome, reserved: self::RESERVED_TIMER_OUTCOMES);
 		}
 
 		throw new TaskValidationException(
