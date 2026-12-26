@@ -35,7 +35,7 @@ use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\RegisterSchema;
 use OCA\OpenRegister\Db\Schema;
-use OCA\OpenRegister\Db\SchemaCatalogInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\RegisterSchemaCatalogInterface;
 use OCA\OpenRegister\ContextChat\Listener\ContextChatSubmissionListenerInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\AppDeepLinksInterface;
 use OCP\ContextChat\IContentProvider;
@@ -61,7 +61,7 @@ class ContentProvider implements IContentProvider, ContentProviderInterface {
 	 * Wire collaborators.
 	 *
 	 * @param ContextChatSubmissionListenerInterface $submissionListener Shared submission logic (single object).
-	 * @param SchemaCatalogInterface                 $catalog            Schema, register and magic-table lookups.
+	 * @param RegisterSchemaCatalogInterface                 $catalog            Schema, register and magic-table lookups.
 	 * @param ContentProviderLinks                   $links              Deep-link resolver and URL generator.
 	 * @param LoggerInterface                        $logger             PSR logger.
 	 *
@@ -71,7 +71,7 @@ class ContentProvider implements IContentProvider, ContentProviderInterface {
 	 */
 	public function __construct(
 		private readonly ContextChatSubmissionListenerInterface $submissionListener,
-		private readonly SchemaCatalogInterface $catalog,
+		private readonly RegisterSchemaCatalogInterface $catalog,
 		private readonly ContentProviderLinks $links,
 		private readonly LoggerInterface $logger,
 	) {
