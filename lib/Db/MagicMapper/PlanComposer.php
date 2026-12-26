@@ -27,6 +27,8 @@ use OCA\OpenRegister\Db\MagicMapper\Plan\ColumnRef;
 use OCA\OpenRegister\Db\MagicMapper\Plan\Distinct;
 use OCA\OpenRegister\Db\MagicMapper\Plan\Filter;
 use OCA\OpenRegister\Db\MagicMapper\Plan\InvalidPlan;
+use OCA\OpenRegister\Db\MagicMapper\Plan\Join;
+use OCA\OpenRegister\Db\MagicMapper\Plan\LeftJoin;
 use OCA\OpenRegister\Db\MagicMapper\Plan\PlanNode;
 use OCA\OpenRegister\Db\MagicMapper\Plan\Project;
 use OCA\OpenRegister\Db\MagicMapper\Plan\Scan;
@@ -42,8 +44,8 @@ use OCA\OpenRegister\Db\MagicMapper\Plan\Sort;
  * A scan whose rules cannot be expressed in SQL makes the whole plan uncomposable (null),
  * and the caller falls back to the PHP path.
  *
- * This first step composes a scan with the Filter, Sort, Project, Distinct and Slice above
- * it, in that order from the scan up. Any other node is
+ * This first step composes scans joined by Join and LeftJoin, with the Filter, Sort, Project,
+ * Distinct and Slice above them, in that order from the scans up. Any other node is
  * refused with InvalidPlan until it is composed here.
  *
  * @spec openspec/changes/sparql-endpoint/tasks.md#task-C.1
@@ -191,12 +193,70 @@ final class PlanComposer {
 	 * @throws InvalidPlan When the node is not a scan.
 	 */
 	private function source(PlanNode $node): ?CompiledScan {
-		if ($node instanceof Scan === false) {
-			throw new InvalidPlan(message: 'The plan composer does not compose a '.(new \ReflectionClass($node))->getShortName().' node yet');
+		if ($node instanceof Scan) {
+			return ($this->compileScan)($node);
 		}
 
-		return ($this->compileScan)($node);
+		if ($node instanceof Join || $node instanceof LeftJoin) {
+			return $this->joined(join: $node);
+		}
+
+		throw new InvalidPlan(message: 'The plan composer does not compose a '.(new \ReflectionClass($node))->getShortName().' node yet');
 	}//end source()
+
+	/**
+	 * Two sources joined on their pairs of equal columns; each side keeps its own scan rules.
+	 *
+	 * @param Join|LeftJoin $join The join.
+	 *
+	 * @return CompiledScan|null The joined sources, or null when a side cannot be compiled.
+	 *
+	 * @throws InvalidPlan When a side or a column is not composable.
+	 */
+	private function joined(Join|LeftJoin $join): ?CompiledScan {
+		$left  = $this->source(node: $join->left);
+		$right = $this->source(node: $join->right);
+		if ($left === null || $right === null) {
+			return null;
+		}
+
+		return new CompiledScan(
+			sql: $left->sql.self::joinKeyword(join: $join).$right->sql.' ON '.$this->on(pairs: $join->pairs),
+			bindings: array_merge($left->bindings, $right->bindings)
+		);
+	}//end joined()
+
+	/**
+	 * The keyword of a join, with its spaces.
+	 *
+	 * @param Join|LeftJoin $join The join.
+	 *
+	 * @return string JOIN or LEFT JOIN.
+	 */
+	private static function joinKeyword(Join|LeftJoin $join): string {
+		if ($join instanceof LeftJoin) {
+			return ' LEFT JOIN ';
+		}
+
+		return ' JOIN ';
+	}//end joinKeyword()
+
+	/**
+	 * The join condition: every pair of columns equal, or always true without pairs.
+	 *
+	 * @param list<array{ColumnRef, ColumnRef}> $pairs The pairs, left side first.
+	 *
+	 * @return string The condition.
+	 *
+	 * @throws InvalidPlan When a column is not a plain identifier.
+	 */
+	private function on(array $pairs): string {
+		if ($pairs === []) {
+			return '1 = 1';
+		}
+
+		return implode(' AND ', array_map(fn (array $pair): string => $this->column(ref: $pair[0]).' = '.$this->column(ref: $pair[1]), $pairs));
+	}//end on()
 
 	/**
 	 * The ORDER BY clause of a Sort, or an empty string without one.
