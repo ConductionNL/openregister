@@ -129,3 +129,5 @@ pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=prese
 - 2026-12-26T10:41:51Z rn-2 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
 - 2026-12-26T10:45:54Z rn-2 end ConductionNL/pipelinq#5581 conflict resolved, FIXED posted; openregister#16566 accept refused by auto mode (author rn-7)
 - 2026-12-26T10:45:54Z rn-2 run-end 8m reason:other: auto mode blocked accepting as rn-7; no story buildable without signed-in helpers stories:ConductionNL/portaliq#5114
+2026-12-26T10:47:23Z rn-3 start
+pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
