@@ -565,3 +565,7 @@ pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present
 2026-12-26T22:00:15Z jc-6 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
 2026-12-26T21:46:21Z jc-4 start
 - 2026-12-26T22:00:51Z jc-4 run-end 33m reason:other: all queued reviews already claimed by others, picked story too wide to start safely in remaining time, plan posted stories:ConductionNL/openregister#16964
+<<<<<<< HEAD
+=======
+2026-12-26T22:07:06Z jc-7 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
+>>>>>>> adb0f7ab532ab7e111c9930a226afe15e14d9ff7
