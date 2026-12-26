@@ -48,7 +48,6 @@ import type { SeededTarget } from './_fixtures.ts'
  */
 import { expect, test } from '@playwright/test'
 import * as path from 'path'
-
 import {
 	createObject,
 	deleteObject,
