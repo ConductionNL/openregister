@@ -92,7 +92,9 @@ final class PlanExecutorPublicationWindowTest extends TestCase {
 		$healer->method('missingFor')->willReturn([]);
 		$table = new ScanTable(name: 'besluit_table', platform: 'sqlite');
 		$pdo   = new PDO('sqlite::memory:');
-		$pdo->exec('CREATE TABLE besluit_table (id TEXT, publicatie_datum TEXT, _organisation TEXT, _deleted TEXT, _archived TEXT, _status TEXT, _owner TEXT)');
+		$pdo->exec(
+			'CREATE TABLE besluit_table (id TEXT, publicatie_datum TEXT, _organisation TEXT, _deleted TEXT, _archived TEXT, _status TEXT, _owner TEXT)'
+		);
 		$insert = $pdo->prepare('INSERT INTO besluit_table VALUES (?, ?, NULL, NULL, NULL, NULL, NULL)');
 		$insert->execute(['published', '2026-12-01 00:00:00']);
 		$insert->execute(['next-week', '2027-01-02 00:00:00']);
