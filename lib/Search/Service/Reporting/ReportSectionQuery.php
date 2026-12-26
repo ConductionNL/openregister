@@ -40,10 +40,12 @@ class ReportSectionQuery {
 	 *
 	 * @param AggregationControllerServices $services The aggregation runner (the caller's rights) and the series validator.
 	 * @param ReportDateDifference|null     $dates    Answers DATEDIFF in a calculated metric; without it DATEDIFF is refused.
+	 * @param ReportCurrentValueFilter|null $current  Counts only rows that meet a related object's current value; without it `currentValue` is refused.
 	 */
 	public function __construct(
 		private readonly AggregationControllerServices $services,
 		private readonly ?ReportDateDifference $dates = null,
+		private readonly ?ReportCurrentValueFilter $current = null,
 	) {
 	}//end __construct()
 
@@ -85,6 +87,10 @@ class ReportSectionQuery {
 	 * @return array<int, array<string, mixed>> The groups.
 	 */
 	private function aggregateGroups(ReportSectionSource $source, array $section, array $filter): array {
+		if (isset($section['currentValue']) === true) {
+			return $this->currentValueGroups(source: $source, section: $section, filter: $filter);
+		}
+
 		$metric = (string)($section['metric'] ?? AggregationQuery::METRIC_COUNT);
 		$field = $this->metricField(section: $section, metric: $metric);
 		if ((string)($section['type'] ?? 'grouped') === 'total') {
@@ -97,6 +103,43 @@ class ReportSectionQuery {
 
 		return (new ReportSectionRows())->withListedRows(groups: $groups, rows: ($section['rows'] ?? []));
 	}//end aggregateGroups()
+
+	/**
+	 * A total or grouped count over the rows that meet a related object's current value.
+	 *
+	 * @param ReportSectionSource  $source  Where the section counts.
+	 * @param array<string, mixed> $section The section, with its `currentValue`.
+	 * @param array<string, mixed> $filter  The source filter, narrowed to the period.
+	 *
+	 * @return array<int, array<string, mixed>> The groups.
+	 *
+	 * @throws InvalidArgumentException When no reader is wired.
+	 *
+	 * @spec openspec/changes/report-current-value-match/specs/rapportage-bi-export/spec.md
+	 */
+	private function currentValueGroups(ReportSectionSource $source, array $section, array $filter): array {
+		if ($this->current === null) {
+			throw new InvalidArgumentException('`currentValue` is not available here');
+		}
+
+		$rows = $this->current->rows(source: $source, filter: $filter, rule: $section['currentValue']);
+		if ((string)($section['type'] ?? 'grouped') === 'total') {
+			return [['key' => (string)($section['title'] ?? 'Total'), 'value' => count($rows)]];
+		}
+
+		$counts = [];
+		foreach ($rows as $row) {
+			$key = (string)ReportRowFields::valueOf(row: $row, field: (string)$section['groupBy']);
+			$counts[$key] = (($counts[$key] ?? 0) + 1);
+		}
+
+		$groups = [];
+		foreach ($counts as $key => $count) {
+			$groups[] = ['key' => (string)$key, 'value' => $count];
+		}
+
+		return (new ReportSectionRows())->withListedRows(groups: $groups, rows: ($section['rows'] ?? []));
+	}//end currentValueGroups()
 
 	/**
 	 * A calculated metric: the expression's value over the period, rounded, with its level.
