@@ -39,13 +39,11 @@ class ReportSectionQuery {
 	 * Constructor.
 	 *
 	 * @param AggregationControllerServices $services The aggregation runner (the caller's rights) and the series validator.
-	 * @param ReportDateDifference|null     $dates    Answers DATEDIFF in a calculated metric; without it DATEDIFF is refused.
-	 * @param ReportFieldProduct|null       $products Answers SUMPRODUCT in a calculated metric; without it SUMPRODUCT is refused.
+	 * @param ReportObjectMetrics|null      $objects  Answers DATEDIFF and SUMPRODUCT in a calculated metric; without it both are refused.
 	 */
 	public function __construct(
 		private readonly AggregationControllerServices $services,
-		private readonly ?ReportDateDifference $dates = null,
-		private readonly ?ReportFieldProduct $products = null,
+		private readonly ?ReportObjectMetrics $objects = null,
 	) {
 	}//end __construct()
 
@@ -139,12 +137,8 @@ class ReportSectionQuery {
 		$expression = new ReportMetricExpression(expression: (string)($section['expression'] ?? ''));
 		return $expression->evaluate(
 			aggregate: function (string $metric, ?string $field, array $extra, array $dates) use ($source, $filter): int|float|null {
-				if ($metric === ReportMetricExpression::DATEDIFF) {
-					return $this->dateDifference(source: $source, filter: $filter, dates: $dates);
-				}
-
-				if ($metric === ReportMetricExpression::SUMPRODUCT) {
-					return $this->fieldProduct(source: $source, filter: $filter, factors: $dates['factors']);
+				if ($metric === ReportMetricExpression::DATEDIFF || $metric === ReportMetricExpression::SUMPRODUCT) {
+					return $this->objectMetric(metric: $metric, source: $source, filter: $filter, args: $dates);
 				}
 
 				return $this->scalar(
@@ -175,46 +169,26 @@ class ReportSectionQuery {
 	}//end metricBlock()
 
 	/**
-	 * The DATEDIFF of a calculated metric, with the caller's rights.
+	 * The DATEDIFF or SUMPRODUCT of a calculated metric, with the caller's rights.
 	 *
-	 * @param ReportSectionSource                                 $source Where the section counts.
-	 * @param array<string, mixed>                                $filter The source filter, narrowed to the period.
-	 * @param array{later: string, earlier: string, unit: string} $dates  The two fields and the unit.
-	 *
-	 * @return float|null
-	 *
-	 * @throws \InvalidArgumentException When no date reader is wired.
-	 *
-	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-custom-calculated-metrics
-	 */
-	private function dateDifference(ReportSectionSource $source, array $filter, array $dates): ?float {
-		if ($this->dates === null) {
-			throw new InvalidArgumentException('DATEDIFF is not available here');
-		}
-
-		return $this->dates->average(source: $source, filter: $filter, dates: $dates);
-	}//end dateDifference()
-
-	/**
-	 * The SUMPRODUCT of a calculated metric, with the caller's rights.
-	 *
-	 * @param ReportSectionSource        $source  Where the section counts.
-	 * @param array<string, mixed>       $filter  The source filter, narrowed to the period.
-	 * @param array{0: string, 1: string} $factors The two number fields.
+	 * @param string               $metric The call.
+	 * @param ReportSectionSource  $source Where the section counts.
+	 * @param array<string, mixed> $filter The source filter, narrowed to the period.
+	 * @param array<string, mixed> $args   The call's arguments.
 	 *
 	 * @return float|null
 	 *
-	 * @throws \InvalidArgumentException When no product reader is wired.
+	 * @throws \InvalidArgumentException When no per-object reader is wired.
 	 *
 	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-custom-calculated-metrics
 	 */
-	private function fieldProduct(ReportSectionSource $source, array $filter, array $factors): ?float {
-		if ($this->products === null) {
-			throw new InvalidArgumentException('SUMPRODUCT is not available here');
+	private function objectMetric(string $metric, ReportSectionSource $source, array $filter, array $args): ?float {
+		if ($this->objects === null) {
+			throw new InvalidArgumentException(strtoupper($metric).' is not available here');
 		}
 
-		return $this->products->sum(source: $source, filter: $filter, factors: $factors);
-	}//end fieldProduct()
+		return $this->objects->answer(metric: $metric, source: $source, filter: $filter, args: $args);
+	}//end objectMetric()
 
 	/**
 	 * A series section: one labelled bucket per interval of the period, none missing.
