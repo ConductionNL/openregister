@@ -18,7 +18,8 @@ for i in $(seq 1 60); do
     git commit -qm "Merge sig-pipeline/state" || { git merge --abort 2>/dev/null; sleep 2; continue; }
   fi
   timeout 60 git push -q origin HEAD:sig-pipeline/state 2>/dev/null && exit 0
-  sleep $((RANDOM % 4 + 1))
+  # Back off further each try: about 60 workers push this branch, and a fixed short wait lost the race 60 times.
+  sleep $(( (RANDOM % 5) + (i < 10 ? i : 10) ))
 done
 echo "st-push: gave up after 60 tries" >&2
 exit 1
