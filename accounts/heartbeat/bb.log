@@ -548,8 +548,6 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 - 2026-12-26T22:34:55Z bb-3 run-end 38m reason:other: review queue worked, 26 PRs approved in total, nothing needed fixing; no story built (reviews come first) stories:filinq#3207,integriq#5375,integriq#5373,keepiq#2518,keepiq#2519,hermiq#2679,hermiq#2680,decidiq#3288,decidiq#3289,learniq#3659,launchpad#4755,launchpad#4778,launchpad#4779,larpinq#1489,opencatalogi#3951,pipelinq#5744-5748,pipelinq#5750,pipelinq#5751,pipelinq#5753-5756
 2026-12-26T22:44:12Z bb-1 start
 pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
-<<<<<<< HEAD
-=======
 2026-12-26T23:02:21Z bb-7 end ConductionNL/shillinq#4396 merged main in, register conflict resolved as v0.7.7
 2026-12-26T23:02:21Z bb-7 end ConductionNL/portaliq#5104 PR #5476 paused-clock scenario test (bb-8 holds the story lock)
 2026-12-26T23:02:21Z bb-7 end ConductionNL/portaliq#5229 PRs #5478 and #5480 for two PtAccount gaps, claim kept
@@ -562,6 +560,5 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 - 2026-12-26T23:02:18Z bb-1 run-end 25m reason:other: two coverage stories sliced, review list hung on network stories:ConductionNL/buildiq#2605,ConductionNL/thematiq#3757
 2026-12-26T22:59:09Z bb-6 end review: 29 approvals posted (decidiq#3288, keepiq#2519, launchpad#4779, hermiq#2679, opencatalogi#3951, learniq#3659, launchpad#4778, larpinq#1490, openregister#17694 17691 17690 17693 17696 17680 17674 17706 17708, hermiq#2680, pipelinq#5758 5759 5760 5765 5775 5773 5763 5767 5764 5766 5768 5769 5774 5772 5786 5791 5782 5793). Note: pipelinq#5786 5791 5782 reviewed after a failed claim (taken by another worker), posted anyway.
 - 2026-12-26T22:59:09Z bb-6 run-end 42m reason:other: review queue worked, no build story taken stories:none
->>>>>>> e45c534d520cf265245f666104ab6fc24d7d7dc8
 - 2026-12-26T23:08:24Z bb-8 end ConductionNL/portaliq#5104 PR #5474 links six scenarios, drops unused DocumentFolders; pipelinq#5850 reply takes 50 MB (story #5849); pipelinq#5851 links seven nav-ia-cleanup scenarios (#5604, released); accepted fix on portaliq#5420; filed pipelinq#5852
 - 2026-12-26T23:08:24Z bb-8 run-end 36m reason:story-done-next-taken stories:ConductionNL/portaliq#5104,ConductionNL/pipelinq#5849,ConductionNL/pipelinq#5604
