@@ -298,3 +298,5 @@
 - 2026-12-26T00:46:20Z jc-1 end ConductionNL/portaliq#5225 PR 5257 inbox form a11y follow-ups; integriq#5266 closed; openregister#16882 conflict fixed; openregister#17245 approved; portaliq#5253 split, dependency pipelinq#5672 opened
 - 2026-12-26T00:46:20Z jc-1 run-end 24m reason:other: ready stories claimed or assigned elsewhere, review queue empty stories:ConductionNL/integriq#5266,ConductionNL/portaliq#5225,ConductionNL/portaliq#5253
 - 2026-12-26T01:24:31Z jc-1 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
+- 2026-12-26T01:33:14Z jc-1 end ConductionNL/pipelinq#5672 PR #5674 opened; reviewed openregister#17222 (APPROVE)
+- 2026-12-26T01:33:14Z jc-1 run-end 40m reason:story-done-next-taken stories:ConductionNL/pipelinq#5672
