@@ -694,3 +694,4 @@ pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PA
 pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
 2026-12-26T22:30:32Z cx-6 end ConductionNL/openregister#17753 reviewed twelve PRs: eleven approved (17802, 17758, 17801, 17803, 17780, 17800, 17759, 17757, 17769, 17770, 17814), 17753 fixed (strict_types regression on a string agentId) and handed back
 - 2026-12-26T22:30:32Z cx-6 run-end 39m reason:other: review queue exhausted, every remaining unreviewed openregister PR was claimed by another worker stories:ConductionNL/openregister#17754
+2026-12-26T22:32:56Z cx-2 start pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
