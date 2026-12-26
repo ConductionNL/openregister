@@ -143,11 +143,21 @@ final class DeletedMarkerTally {
 			return null;
 		}
 
-		$deleter = ($decoded['deletedBy'] ?? null);
-		if (is_string($deleter) === false || trim($deleter) === '') {
+		return self::nonBlank(value: ($decoded['deletedBy'] ?? null));
+	}//end deletedBy()
+
+	/**
+	 * A value as a string when it is a non-blank one, else null.
+	 *
+	 * @param mixed $value The value as stored.
+	 *
+	 * @return string|null
+	 */
+	private static function nonBlank(mixed $value): ?string {
+		if (is_string($value) === false || trim($value) === '') {
 			return null;
 		}
 
-		return $deleter;
-	}//end deletedBy()
+		return $value;
+	}//end nonBlank()
 }//end class
