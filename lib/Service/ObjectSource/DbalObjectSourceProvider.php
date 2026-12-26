@@ -36,7 +36,6 @@ use Doctrine\DBAL\Connection;
 use Doctrine\DBAL\Exception as DbalException;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Register;
-use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Kernel\Contracts\Core\ConnectedSourcesInterface;
 use OCA\OpenRegister\Kernel\Contracts\SourceInterface;
 use OCA\OpenRegister\Service\Dbal\DatabaseIntrospectionService;
@@ -45,7 +44,6 @@ use OCA\OpenRegister\Service\Dbal\DbalConnectionFactory;
 use OCA\OpenRegister\Kernel\Contracts\DependencyRefusalInterface;
 use OCP\AppFramework\Db\DoesNotExistException;
 use Psr\Log\LoggerInterface;
-use RuntimeException;
 
 /**
  * Read-only object-source provider backed by an external SQL database.
@@ -73,6 +71,13 @@ class DbalObjectSourceProvider implements WritableObjectSourceProvider {
 	 * @var DbalSourceResolver
 	 */
 	private readonly DbalSourceResolver $resolver;
+
+	/**
+	 * Opens a table for a write after the fail-closed read-only checks (design D2).
+	 *
+	 * @var DbalWriteOpener
+	 */
+	private readonly DbalWriteOpener $writeOpener;
 
 	/**
 	 * Runs the find, list and count reads and counts their outcome on the breaker.
@@ -148,6 +153,12 @@ class DbalObjectSourceProvider implements WritableObjectSourceProvider {
 		$this->connector    = new DbalSourceConnector(connectionFactory: $connectionFactory, breakers: $guards->breakers);
 		$this->aggregator  = new DbalAggregator(logger: $logger);
 		$this->resolver    = new DbalSourceResolver(sources: $sources, config: $this->sourceConfig, logger: $logger);
+		$this->writeOpener = new DbalWriteOpener(
+			providerId: $this->getId(),
+			config: $this->sourceConfig,
+			resolver: $this->resolver,
+			connector: $this->connector
+		);
 		$this->selects     = new DbalSelectStatements(config: $this->sourceConfig, queryGuard: $guards->queryGuard);
 		$this->reader      = new DbalRowReader(
 			selects: $this->selects,
@@ -595,7 +606,7 @@ class DbalObjectSourceProvider implements WritableObjectSourceProvider {
 	 * @throws DbalWriteException On a refused payload or a driver error.
 	 */
 	private function insertObject(DbalObjectRef $ref, array $data): ObjectEntity {
-		$target = $this->openForWrite(ref: $ref);
+		$target = $this->writeOpener->openForWrite(ref: $ref);
 
 		$values = $this->writePayload->writeValues(data: $data, columns: $target->columns);
 
@@ -665,7 +676,7 @@ class DbalObjectSourceProvider implements WritableObjectSourceProvider {
 	 */
 	private function updateObject(DbalObjectRef $ref, array $data): ObjectEntity {
 		$id     = (string)$ref->id;
-		$target = $this->openForRowWrite(ref: $ref);
+		$target = $this->writeOpener->openForRowWrite(ref: $ref);
 
 		$values   = $this->rowWriter->updateValues(data: $data, target: $target);
 		$affected = $this->rowWriter->executeUpdate(target: $target, values: $values);
@@ -708,132 +719,8 @@ class DbalObjectSourceProvider implements WritableObjectSourceProvider {
 	 * @return bool True when a row was deleted; false when no row matched.
 	 */
 	private function removeObject(DbalObjectRef $ref): bool {
-		$target = $this->openForRowWrite(ref: $ref);
+		$target = $this->writeOpener->openForRowWrite(ref: $ref);
 
 		return ($this->rowWriter->executeDelete(target: $target) > 0);
 	}//end removeObject()
-
-	/**
-	 * Open a table for an insert (design D2, fail closed).
-	 *
-	 * @param DbalObjectRef $ref The object reference.
-	 *
-	 * @return DbalTarget The writable table.
-	 *
-	 * @throws \RuntimeException When the schema or source is read-only.
-	 * @throws DbalObjectSourceException When the external database is unreachable.
-	 *
-	 * @spec openspec/specs/dbal-virtual-registers/spec.md
-	 */
-	private function openForWrite(DbalObjectRef $ref): DbalTarget {
-		$this->refuseReadOnlySchema(ref: $ref);
-
-		return $this->openWritable(ref: $ref);
-	}//end openForWrite()
-
-	/**
-	 * Open a table for an id-addressed write (update/delete), design D2, fail closed.
-	 *
-	 * The read-only refusal comes first, then the keyless one, then the
-	 * source checks: a keyless view is refused as read-only.
-	 *
-	 * @param DbalObjectRef $ref The object reference, with its id.
-	 *
-	 * @return DbalTarget The writable table.
-	 *
-	 * @throws \RuntimeException When the schema or source is read-only.
-	 * @throws DbalWriteException When the table has no primary key (400).
-	 * @throws DbalObjectSourceException When the external database is unreachable.
-	 *
-	 * @spec openspec/specs/dbal-virtual-registers/spec.md
-	 */
-	private function openForRowWrite(DbalObjectRef $ref): DbalTarget {
-		$this->refuseReadOnlySchema(ref: $ref);
-
-		if ($this->sourceConfig->idColumns(config: $ref->config) === []) {
-			throw new DbalWriteException('This external table has no primary key; rows cannot be updated or deleted.', 400);
-		}
-
-		return $this->openWritable(ref: $ref);
-	}//end openForRowWrite()
-
-	/**
-	 * Refuse a write on a view or a query-backed schema.
-	 *
-	 * @param DbalObjectRef $ref The object reference.
-	 *
-	 * @return void
-	 *
-	 * @throws \RuntimeException When the schema is a view or query-backed.
-	 */
-	private function refuseReadOnlySchema(DbalObjectRef $ref): void {
-		if (($ref->config['isView'] ?? false) === true || $this->sourceConfig->isQueryBacked(config: $ref->config) === true) {
-			throw new RuntimeException($this->readOnlyError(schema: $ref->schema));
-		}
-	}//end refuseReadOnlySchema()
-
-	/**
-	 * Resolve and verify the backing source AT WRITE TIME, then connect.
-	 *
-	 * The source must exist, be a database source, and currently have
-	 * `authConfig.writable === true` — a stale schema annotation alone can
-	 * never authorize a write.
-	 *
-	 * @param DbalObjectRef $ref The object reference.
-	 *
-	 * @return DbalTarget The writable table.
-	 *
-	 * @throws \RuntimeException When the source is not writable (read-only rejection).
-	 * @throws DbalObjectSourceException When the external database is unreachable.
-	 */
-	private function openWritable(DbalObjectRef $ref): DbalTarget {
-		$source = $this->writableSource(ref: $ref);
-
-		try {
-			$connection = $this->connector->connect(source: $source);
-		} catch (DbalConnectionException $e) {
-			throw new DbalObjectSourceException('The external database is unreachable.', 503, $e);
-		}
-
-		return new DbalTarget(connection: $connection, ref: $ref, columns: $this->sourceConfig->scalarColumns(schema: $ref->schema));
-	}//end openWritable()
-
-	/**
-	 * The backing source of a reference, when it exists and currently allows writes.
-	 *
-	 * @param DbalObjectRef $ref The object reference.
-	 *
-	 * @return SourceInterface The writable source.
-	 *
-	 * @throws \RuntimeException When the source is missing or not writable (read-only rejection).
-	 */
-	private function writableSource(DbalObjectRef $ref): SourceInterface {
-		$source = $this->resolver->resolveSource(config: $ref->config);
-		if ($source === null) {
-			// Fail closed: an unresolvable source can never authorize a write.
-			throw new RuntimeException($this->readOnlyError(schema: $ref->schema));
-		}
-
-		$authConfig = ($source->getAuthConfig() ?? []);
-		if (($authConfig['writable'] ?? false) !== true) {
-			throw new RuntimeException($this->readOnlyError(schema: $ref->schema));
-		}
-
-		return $source;
-	}//end writableSource()
-
-	/**
-	 * The read-only rejection message for a schema.
-	 *
-	 * @param Schema $schema The sourced schema.
-	 *
-	 * @return string
-	 */
-	private function readOnlyError(Schema $schema): string {
-		return sprintf(
-			'Schema "%s" is a read-only projection of object-source provider "%s"; writes are not allowed.',
-			(string)$schema->getSlug(),
-			$this->getId()
-		);
-	}//end readOnlyError()
 }//end class
