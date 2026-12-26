@@ -135,3 +135,5 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 - 2026-12-26T04:04:30Z bb-7 run-end 39m reason:other: review queue empty, remaining ready stories need live accounts or Ruben, live queue check timed out stories:ConductionNL/openregister#17199,ConductionNL/openregister#17048,ConductionNL/openregister#17299,ConductionNL/humaniq#1745,ConductionNL/humaniq#1746
 2026-12-26T04:06:29Z bb-4 end ConductionNL/integriq#5272 closed after merge of #5284; other candidates in review, blocked or without a buildable unit
 - 2026-12-26T04:06:29Z bb-4 run-end 25m reason:other: review queue empty, ready stories all in review, blocked on engine PRs or without a buildable unit stories:ConductionNL/integriq#5272
+- 2026-12-26T04:19:20Z bb-3 end ConductionNL/pipelinq#5684 second PR #5692 (Util traits + 21 hosts) ready for review
+- 2026-12-26T04:19:20Z bb-3 run-end 35m reason:story-done-next-taken stories:ConductionNL/pipelinq#5684
