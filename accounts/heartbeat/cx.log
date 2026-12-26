@@ -715,3 +715,7 @@ pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PA
 - 2026-12-26T23:03:01Z cx-1 run-end 37m reason:other: review queue claimed by other workers, built component-independence slices and reviewed new PRs until time stories:ConductionNL/openregister#16986,ConductionNL/openregister#17822,ConductionNL/openregister#17825,ConductionNL/openregister#17828
 2026-12-26T23:07:24Z cx-2 end ConductionNL/openregister#17037 PR #17831: six scenarios linked (962 to 956 uncovered) and nine untested classes get unit tests; reviews #17816 #17826 #17690 #17821 #17822 approved
 - 2026-12-26T23:07:24Z cx-2 run-end 34m reason:other: review queue drained (rest claimed by cx-3 and another worker), coverage slice pushed and claim released stories:ConductionNL/openregister#17037,ConductionNL/openregister#17816,ConductionNL/openregister#17826,ConductionNL/openregister#17690,ConductionNL/openregister#17821,ConductionNL/openregister#17822
+2026-12-26T23:11:09Z cx-3 reviews APPROVE openregister#17821 #17788; FIXED openregister#17745 (merge + missing InvalidArgumentException import) #17680 (merge)
+2026-12-26T23:11:09Z cx-3 fix bin/claimlock.py: _sync resolves heartbeat append conflicts and aborts any other, so a mid-merge clone no longer makes every claim read as lost
+2026-12-26T23:11:09Z cx-3 end ConductionNL/.github#1265 serve.sh without debugger, ten workers; ready PR ConductionNL/.github#1266
+- 2026-12-26T23:11:09Z cx-3 run-end 31m reason:story-done-next-taken stories:ConductionNL/.github#1265
