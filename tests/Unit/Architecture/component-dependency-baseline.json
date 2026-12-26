@@ -473,7 +473,6 @@
   "lib/Service/ExampleSet/ExampleSetAccessLinks.php -> lib/Db/AccessLink.php",
   "lib/Service/ExampleSet/ExampleSetAccessLinks.php -> lib/Db/AccessLinkMapperInterface.php",
   "lib/Service/ExampleSet/ExampleSetAccessLinks.php -> lib/Service/Sharing/AccessLinkService.php",
-  "lib/Service/ExampleSet/ExampleSetAuditEntries.php -> lib/Db/AuditTrailMapperInterface.php",
   "lib/Service/ExampleSet/ExampleSetEmailLinks.php -> lib/Db/EmailLink.php",
   "lib/Service/ExampleSet/ExampleSetInstance.php -> lib/Db/Organisation.php",
   "lib/Service/ExampleSet/ExampleSetInstance.php -> lib/Db/OrganisationMapperInterface.php",
