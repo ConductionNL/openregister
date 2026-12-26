@@ -48,9 +48,12 @@ namespace OCA\OpenRegister\Search\Service\Reporting;
 
 use DateTimeImmutable;
 use InvalidArgumentException;
+use OCA\OpenRegister\Exception\NotAuthorizedException;
 
 /**
  * Turns a report template and a period into a rendered report.
+ *
+ * @SuppressWarnings(PHPMD.CouplingBetweenObjects) It joins the section query, the writers and the audience.
  */
 class ReportTemplateGenerator {
 	/**
@@ -73,11 +76,13 @@ class ReportTemplateGenerator {
 	 * @param ReportSectionQuery  $sectionQuery  Counts each section with the caller's rights.
 	 * @param ReportRenderService $renderService Writes the report in the chosen format.
 	 * @param ReportReadLog|null  $readLog       Logs the counted objects of a template with `logReads: true`.
+	 * @param ReportTemplateAudience|null $audience Decides who may render a template that names an audience; without it such a template is refused.
 	 */
 	public function __construct(
 		private readonly ReportSectionQuery $sectionQuery,
 		private readonly ReportRenderService $renderService,
 		private readonly ?ReportReadLog $readLog = null,
+		private readonly ?ReportTemplateAudience $audience = null,
 	) {
 	}//end __construct()
 
@@ -97,6 +102,7 @@ class ReportTemplateGenerator {
 	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-configurable-report-templates
 	 */
 	public function generate(array $template, ReportPeriod $period, string $format): array {
+		$this->assertAudience(template: $template);
 		$sections = $this->sections(template: $template);
 		// Checked before anything is read, like the sections.
 		$logReads = self::logsReads(template: $template);
@@ -125,6 +131,28 @@ class ReportTemplateGenerator {
 
 		return $this->renderService->renderContent(content: $content, format: $format);
 	}//end generate()
+
+	/**
+	 * Refuse a template whose audience the signed-in user is outside of; one that names an audience is refused when nobody can decide.
+	 *
+	 * @param array<string, mixed> $template The template.
+	 *
+	 * @return void
+	 *
+	 * @throws NotAuthorizedException When the user may not render the template.
+	 */
+	private function assertAudience(array $template): void {
+		// The same absent values ReportTemplateAudience::allows() treats as no audience; a false, 0 or "0" is malformed and refused.
+		if (in_array(needle: ($template['audience'] ?? null), haystack: [null, [], ''], strict: true) === true) {
+			return;
+		}
+
+		if ($this->audience === null) {
+			throw new NotAuthorizedException(message: 'You may not render this report template.');
+		}
+
+		$this->audience->assertAllowed(template: $template);
+	}//end assertAudience()
 
 	/**
 	 * The template's sections, each checked before anything is read.
