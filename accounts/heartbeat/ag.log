@@ -137,3 +137,18 @@ pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present s
 pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
 - 2026-12-26T20:04:51Z ag-5 end ConductionNL/pipelinq#5728 four coverage slices (#5801 #5802 #5804 #5805), reviewed thematiq#3833 APPROVE
 - 2026-12-26T20:04:51Z ag-5 run-end 20m reason:other: review queue claimed by other workers, no assigned story left that fits; coverage slices done stories:ConductionNL/pipelinq#5728
+2026-12-26T20:19:33Z ag-6 end ConductionNL/humaniq#1748 five spec-link slices (#1808 to #1812) into feature/test-coverage; eight reviews approved
+- 2026-12-26T20:19:33Z ag-6 run-end 22m reason:other: review queue empty, coverage slices done, remaining scenarios need browser tests stories:ConductionNL/humaniq#1748
+2026-12-26T20:33:37Z ag-7 end ConductionNL/pipelinq#5728 four slices #5806 #5807 #5808 #5809 cover the rest of the N-Z list; reviews: approved pipelinq#5750, fixed pipelinq#5740 conflict; closed own duplicate portaliq#5409; humaniq#1748 links #1813 #1814; keepiq#2458 links pushed on a branch, PR not opened (refused); filinq#3189 and learniq#3655 set to in review
+- 2026-12-26T20:33:37Z ag-7 run-end 32m reason:other: review queue empty and remaining assigned stories in review or too large for the time left stories:ConductionNL/pipelinq#5728,ConductionNL/humaniq#1748,ConductionNL/keepiq#2458,ConductionNL/filinq#3189,ConductionNL/learniq#3655
+2026-12-26T20:37:18Z ag-3 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
+- 2026-12-26T20:48:27Z ag-3 end ConductionNL/shillinq#4415 conflict resolved, FIXED review posted; keepiq#2453 closed (already built); hermiq#2597 commented; keepiq#2458 slice PR #2528
+- 2026-12-26T20:48:27Z ag-3 run-end 20m reason:other: context budget used after a review, two story checks and a coverage slice; main-untested classes left are plain value objects stories:ConductionNL/shillinq#4415,ConductionNL/keepiq#2453,ConductionNL/keepiq#2458,ConductionNL/hermiq#2597
+2026-12-26T20:42:46Z ag-4 start
+pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
+2026-12-26T20:47:38Z ag-4 end ConductionNL/humaniq#1748 PR #1815 links three leave-buy-sell scenarios
+- 2026-12-26T20:47:38Z ag-4 run-end 8m reason:other: context and tool limits, one slice done stories:ConductionNL/humaniq#1748
+2026-12-26T20:49:48Z ag-5 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
+2026-12-26T20:57:57Z ag-5 end ConductionNL/keepiq#2458 slice PR #2529 (value objects); reviewed thematiq#3834 (approve)
+- 2026-12-26T20:57:57Z ag-5 run-end 14m reason:other: sandbox auto-mode blocked npm install so no JS test work; stopped after one review and one coverage slice stories:ConductionNL/keepiq#2458
+- 2026-12-26T20:59:14Z ag-5 run-end 32m reason:other: no JS test work possible (npm install blocked); two keepiq coverage slices and one review done stories:ConductionNL/keepiq#2458
