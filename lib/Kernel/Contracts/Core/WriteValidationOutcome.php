@@ -30,11 +30,11 @@ namespace OCA\OpenRegister\Kernel\Contracts\Core;
 final class WriteValidationOutcome {
 
 	/**
-	 * Whether the write must be refused; set by the factory that built the outcome.
+	 * Whether the write must be refused; only refusal() sets it.
 	 *
-	 * @var bool
+	 * @var boolean
 	 */
-	public readonly bool $refuse;
+	private bool $refuse = false;
 
 	/**
 	 * Build an outcome; use accept(), record() or refusal().
@@ -66,9 +66,7 @@ final class WriteValidationOutcome {
 	 * @return self
 	 */
 	public static function record(array $entries, ?array $metadata): self {
-		$outcome         = new self(entries: $entries, metadata: $metadata);
-		$outcome->refuse = false;
-		return $outcome;
+		return new self(entries: $entries, metadata: $metadata);
 	}//end record()
 
 	/**
@@ -84,4 +82,13 @@ final class WriteValidationOutcome {
 		$outcome->refuse = true;
 		return $outcome;
 	}//end refusal()
+
+	/**
+	 * Whether the write must be refused.
+	 *
+	 * @return boolean True for an outcome built by refusal().
+	 */
+	public function refuses(): bool {
+		return $this->refuse;
+	}//end refuses()
 }//end class

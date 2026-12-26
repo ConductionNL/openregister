@@ -3115,9 +3115,30 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
         try {
             return $this->persistObject(object: $object, options: $options);
         } finally {
-            $this->container->get(WriteValidatorPipeline::class)->release();
+            $this->writeValidatorPipeline()?->release();
         }
     }//end persistReleasingValidation()
+
+    /**
+     * The shared write-validator pipeline, or null where none is wired (a service built without a container).
+     *
+     * @return WriteValidatorPipeline|null The pipeline.
+     *
+     * @spec openspec/changes/shacl-validation/specs/shacl-validation/spec.md#requirement-the-validator-is-an-adapter-of-the-magic-engines-write-path-req-shv-017
+     */
+    private function writeValidatorPipeline(): ?WriteValidatorPipeline
+    {
+        if (isset($this->container) === false) {
+            return null;
+        }
+
+        $pipeline = $this->container->get(WriteValidatorPipeline::class);
+        if ($pipeline instanceof WriteValidatorPipeline === false) {
+            return null;
+        }
+
+        return $pipeline;
+    }//end writeValidatorPipeline()
 
     /**
      * Hand the prepared object to the SaveObject handler.
@@ -3883,8 +3904,8 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
      */
     private function runWriteValidators(array $object, ?string $uuid): void
     {
-        $pipeline = $this->container->get(WriteValidatorPipeline::class);
-        if ($pipeline->hasValidators() === false) {
+        $pipeline = $this->writeValidatorPipeline();
+        if ($pipeline === null || $pipeline->hasValidators() === false) {
             return;
         }
 

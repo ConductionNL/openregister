@@ -42,6 +42,7 @@ use OCA\OpenRegister\Listener\StateHistoryProjectionListener;
 use OCA\OpenRegister\Listener\SurvivorshipRecomputeListener;
 use OCA\OpenRegister\Listener\TeamResourcesDeclarationCheckListener;
 use OCA\OpenRegister\Listener\UniqueConstraintListener;
+use OCA\OpenRegister\Listener\WriteValidationMetadataListener;
 use OCA\OpenRegister\Reference\ObjectTeamResourceProvider;
 use OCA\OpenRegister\Tests\Unit\AppHost\RecordingRegistrationContext;
 use OCP\AppFramework\Bootstrap\IRegistrationContext;
@@ -74,7 +75,7 @@ final class CoreListenerRegistrarTest extends TestCase {
 			'stateDeleteGuard' => ['stateDeleteGuard', [[ObjectDeletingEvent::class, \OCA\OpenRegister\Listener\StateDeleteGuardListener::class]]],
 			'conceptLeavingGuard' => ['conceptLeavingGuard', [[ObjectLeavingEvent::class, ConceptDeleteGuardListener::class]]],
 			'stateLeavingGuard' => ['stateLeavingGuard', [[ObjectLeavingEvent::class, \OCA\OpenRegister\Listener\StateDeleteGuardListener::class]]],
-			'uniqueConstraints' => ['uniqueConstraints', [[ObjectCreatingEvent::class, UniqueConstraintListener::class], [ObjectUpdatingEvent::class, UniqueConstraintListener::class]]],
+			'uniqueConstraints' => ['uniqueConstraints', [[ObjectCreatingEvent::class, UniqueConstraintListener::class], [ObjectUpdatingEvent::class, UniqueConstraintListener::class], [ObjectCreatingEvent::class, WriteValidationMetadataListener::class], [ObjectUpdatingEvent::class, WriteValidationMetadataListener::class]]],
 			'identityGuard' => ['identityGuard', [[ObjectUpdatingEvent::class, IdentityGuardListener::class]]],
 			'grantableRights' => ['grantableRights', [[SchemaCreatedEvent::class, GrantableRightsInvalidationListener::class], [SchemaUpdatedEvent::class, GrantableRightsInvalidationListener::class], [SchemaDeletedEvent::class, GrantableRightsInvalidationListener::class]]],
 			'facetCache' => ['facetCache', [[ObjectCreatedEvent::class, FacetCacheInvalidationListener::class], [ObjectUpdatedEvent::class, FacetCacheInvalidationListener::class], [ObjectDeletedEvent::class, FacetCacheInvalidationListener::class], [ObjectTransitionedEvent::class, FacetCacheInvalidationListener::class]]],

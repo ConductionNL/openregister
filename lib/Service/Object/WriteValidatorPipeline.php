@@ -132,7 +132,7 @@ class WriteValidatorPipeline {
 		$refuser = null;
 		foreach ($outcomes as $key => $outcome) {
 			array_push($entries, ...array_values($outcome->entries));
-			if ($outcome->refuse === true && $refuser === null) {
+			if ($outcome->refuses() === true && $refuser === null) {
 				$refuser = $key;
 			}
 		}

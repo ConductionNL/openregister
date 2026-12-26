@@ -109,6 +109,7 @@
 		"OCA\\OpenRegister\\Listener\\RequiredWhenListener",
 		"OCA\\OpenRegister\\Listener\\SurveyWriteListener",
 		"OCA\\OpenRegister\\Listener\\UniqueConstraintListener",
+		"OCA\\OpenRegister\\Listener\\WriteValidationMetadataListener",
 		"OCA\\OpenRegister\\Listener\\ObjectQuotaListener",
 		"OCA\\OpenRegister\\Listener\\ChangeGateListener"
 	],
@@ -234,6 +235,7 @@
 		"OCA\\OpenRegister\\Listener\\RequiredWhenListener",
 		"OCA\\OpenRegister\\Listener\\SurveyWriteListener",
 		"OCA\\OpenRegister\\Listener\\UniqueConstraintListener",
+		"OCA\\OpenRegister\\Listener\\WriteValidationMetadataListener",
 		"OCA\\OpenRegister\\Listener\\IdentityGuardListener",
 		"OCA\\OpenRegister\\Listener\\ChangeGateListener"
 	],
