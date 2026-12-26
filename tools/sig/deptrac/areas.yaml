@@ -884,6 +884,10 @@ deptrac:
         - type: directory
           value: 'lib/Db/MagicMapper/ArrayElementFilter[.]php$'
         - type: directory
+          value: 'lib/Db/MagicMapper/PredicateMap[.]php$'
+        - type: directory
+          value: 'lib/Db/MagicMapper/PredicateMapBuilder[.]php$'
+        - type: directory
           value: 'lib/Db/MagicMapper/BoundQueryColumn[.]php$'
         - type: directory
           value: 'lib/Db/MagicMapper/BulkUpsertCommand[.]php$'
