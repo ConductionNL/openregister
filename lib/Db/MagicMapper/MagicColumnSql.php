@@ -192,10 +192,7 @@ final class MagicColumnSql {
 	 * @throws InvalidArgumentException When the value is no integer in range.
 	 */
 	private static function size(mixed $value, int $min, int $max): int {
-		if (is_string($value) === true && preg_match('/^[0-9]{1,10}$/', $value) === 1) {
-			$value = (int)$value;
-		}
-
+		$value = self::wholeNumber(value: $value);
 		if (is_int($value) === false || $value < $min || $value > $max) {
 			throw new InvalidArgumentException(
 				sprintf('A column size must be a whole number from %d to %d, got %s', $min, $max, get_debug_type($value))
@@ -204,6 +201,21 @@ final class MagicColumnSql {
 
 		return $value;
 	}//end size()
+
+	/**
+	 * A digit string of at most ten digits read as an integer; any other value as given.
+	 *
+	 * @param mixed $value The size as given.
+	 *
+	 * @return mixed The integer, or the value unchanged.
+	 */
+	private static function wholeNumber(mixed $value): mixed {
+		if (is_string($value) === true && preg_match('/^[0-9]{1,10}$/', $value) === 1) {
+			return (int)$value;
+		}
+
+		return $value;
+	}//end wholeNumber()
 
 	/**
 	 * The check that closes a column definition, with its leading space; empty when the type needs none.
