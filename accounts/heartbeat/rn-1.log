@@ -146,3 +146,5 @@ pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=prese
 - 2026-12-26T19:37:41Z rn-1 run-end 38m reason:other: own PRs waiting on review, review queue empty, took one coverage slice stories:ConductionNL/hermiq#2604
 - 2026-12-26T22:33:00Z rn-1 start
 pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
+- 2026-12-26T22:50:16Z rn-1 end ConductionNL/filinq#3084 PR #3218, licence scenarios tested
+- 2026-12-26T22:50:16Z rn-1 run-end 45m reason:other: review-queue listing hung (killed), took one coverage slice stories:ConductionNL/filinq#3084

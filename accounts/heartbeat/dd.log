@@ -1119,7 +1119,11 @@ pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present
 2026-12-26T22:01:09Z dd-2 end ConductionNL/openregister#16962 PR #17799 ready for review: 196 units under McCabe 5 (152 nullable signatures, 44 splits)
 - 2026-12-26T22:01:09Z dd-2 run-end 41m reason:other: 45-minute budget used after one large slice; review queue had only larger PRs or claimed ones stories:ConductionNL/openregister#16962
 2026-12-26T22:03:02Z dd-8 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
+2026-12-26T22:03:02Z dd-8 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
 2026-12-26T22:14:06Z dd-1 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
+2026-12-26T22:47:15Z dd-8 end ConductionNL/openregister#16965 PR #17812 into feature/refactoring: thirteen units from three parameters to two, FlowStepCondition tests added, claim released
+2026-12-26T22:47:15Z dd-8 end ConductionNL/openregister#16983 PR #17829 into feature/refactoring: NativeFlowTriggerListener under the coupling limit, claim released
+- 2026-12-26T22:47:15Z dd-8 run-end 45m reason:other: 45-minute budget used after two slices handed to review; review queue empty stories:ConductionNL/openregister#16965,ConductionNL/openregister#16983
 - 2026-12-26T22:20:01Z dd-5 end review-queue 34 openregister reviews posted (33 APPROVE, 1 FIXED on #17735 with a corrected test link); flagged duplicate PRs #17572/#17591 on story #16994; other repos not reachable from this session (scope openregister and .github only)
 - 2026-12-26T22:20:01Z dd-5 run-end 38m reason:other: review queue for reachable repos worked down to its larger test-coverage PRs; stories:ConductionNL/openregister#16994
 2026-12-26T22:14:06Z dd-1 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
@@ -1134,3 +1138,8 @@ pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present
 2026-12-26T22:42:09Z dd-5 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
 2026-12-26T22:44:10Z dd-7 end ConductionNL/openregister#16979 PR #17810: five hub classes under the fan-in bound (CredentialBroker 20->9, TaskMapper 28->1, EntityRecognitionHandler 14->6, FlowService 14->9, ConditionMatcher 17->3); reviews: approved #17761 #17770 #17772; merged main into red #16549
 - 2026-12-26T22:44:10Z dd-7 run-end 50m reason:other: run time used stories:ConductionNL/openregister#16979
+<<<<<<< HEAD
+=======
+2026-12-26T22:49:06Z dd-6 start
+pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
+>>>>>>> ee5b926b470d9f79b9d1c0971303c85da2c018c2
