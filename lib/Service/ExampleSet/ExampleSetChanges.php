@@ -33,7 +33,6 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\ExampleSet;
 
-
 /**
  * Applies, proves and reverts changes to existing objects.
  *
