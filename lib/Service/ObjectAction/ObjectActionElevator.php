@@ -27,6 +27,8 @@ namespace OCA\OpenRegister\Service\ObjectAction;
 
 /**
  * Runs an action body with its declared elevation open.
+ *
+ * @SuppressWarnings(PHPMD.StaticAccess) ObjectActionElevationScope is the request-scoped elevation frame.
  */
 final class ObjectActionElevator {
 
