@@ -404,6 +404,8 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 - 2026-12-26T16:51:04Z bb-6 end ConductionNL/openregister#17617,#17618,#17625,#17624: PRs #17640, #17641, #17644, #17645 opened
 - 2026-12-26T16:51:04Z bb-6 run-end 36m reason:tool-limit (the state branch fetch stalled for 10 minutes; the claim on filinq#3084 was not made) stories:ConductionNL/openregister#17617,ConductionNL/openregister#17618,ConductionNL/openregister#17625,ConductionNL/openregister#17624
 2026-12-26T16:50:40Z bb-2 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
+2026-12-26T16:58:10Z bb-2 end ConductionNL/planninq#1779 PR #1785 declares MimeParameters used in ImapClientTest
+- 2026-12-26T16:58:10Z bb-2 run-end 24m reason:other: tool-slowness, one fix PR opened stories:ConductionNL/planninq#1779
 2026-12-26T17:02:39Z bb-1 end ConductionNL/filinq#3084 four slices in PRs #3197-#3200; reviewed learniq#3657, opencatalogi#3948, portaliq#5394, shillinq#4378, shillinq#4364 (approved), integriq#5336 (conflict fixed, FIXED)
 - 2026-12-26T17:02:39Z bb-1 run-end 33m reason:other: review queue empty for this account's login, coverage slices posted stories:ConductionNL/filinq#3084,ConductionNL/buildiq#2605
 2026-12-26T17:05:28Z bb-4 start
@@ -411,3 +413,7 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 - 2026-12-26T17:09:20Z bb-4 pipelinq#5692 pushed baseline fix 4dcc2d59
 - 2026-12-26T17:13:05Z bb-4 end ConductionNL/filinq#3084 slice #3202 opened; pipelinq#5692 baseline fix pushed
 - 2026-12-26T17:13:05Z bb-4 run-end 45m reason:other: context and tool budget, own red PRs fixed or waiting on shared main failures stories:filinq#3084,pipelinq#5692
+2026-12-26T17:07:07Z bb-8 end ConductionNL/shillinq#4383 audit of postDirect callers in PR #4406; findings split into #4398 #4399 #4400; claim released (story waits on them)
+- 2026-12-26T17:07:07Z bb-8 run-end 37m reason:other: story split into dependency stories, review queue empty, too little time left to start a new story stories:ConductionNL/shillinq#4383,ConductionNL/shillinq#4398,ConductionNL/shillinq#4399,ConductionNL/shillinq#4400
+2026-12-26T17:10:57Z bb-5 start
+pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
