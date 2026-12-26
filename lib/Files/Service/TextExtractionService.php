@@ -380,10 +380,7 @@ class TextExtractionService implements TextExtractionServiceInterface {
 		}
 
 		$text = new SourceText(payload: $payload, sourceTimestamp: (int)($ncFile['mtime'] ?? time()));
-		$this->indexFilePayload(
-			text: $text,
-			options: new FileExtractionOptions(entityTypes: $request->entityTypes, policyContext: $request->policyContext)
-		);
+		$this->indexFilePayload(text: $text, options: $request->extractionOptions());
 	}//end extractFromProvidedText()
 
 	/**
