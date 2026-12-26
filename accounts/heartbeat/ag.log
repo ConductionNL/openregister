@@ -255,3 +255,5 @@ pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present s
 - 2026-12-26T08:36:20Z ag-7 run-end 38m reason:other: time left too short for the red Newman check on openregister#16914 stories:ConductionNL/opencatalogi#3896,ConductionNL/filinq#3085,ConductionNL/stackiq#3028,ConductionNL/dossiq#10374
 2026-12-26T08:43:18Z ag-4 start
 pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
+2026-12-26T08:43:33Z ag-8 end ConductionNL/integriq#5196 PR #5303 into feature/refactoring: gate 122 84 -> 10 findings across 27 classes; closed thematiq#3774 (DoD met)
+- 2026-12-26T08:43:33Z ag-8 run-end 33m reason:other: batch pushed and handed to review, no ready story buildable in the time left stories:ConductionNL/integriq#5196,ConductionNL/thematiq#3774
