@@ -201,3 +201,4 @@ pat-check rc as=bobdebouwer-conduction expected=Rubenclaude-conduction pat=prese
 - 2026-12-26T05:16:23Z rc-8 run-end 2m reason:other: PAT belongs to bobdebouwer-conduction (account bb), not rc; no GitHub writes allowed stories:none
 2026-12-26T05:41:22Z rc-3 start
 pat-check rc as=bobdebouwer-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=MISMATCH
+- 2026-12-26T05:41:42Z rc-3 run-end 1m reason:other: PAT resolves to bb's login (bobdebouwer-conduction), no GitHub writes allowed stories:none
