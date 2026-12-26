@@ -38,6 +38,7 @@ The project SHALL enforce a minimum 75% line and method coverage threshold via `
 - **GIVEN** the `phpunit-unit.xml` configuration
 - **WHEN** `composer test:coverage` is run inside the Nextcloud container with PCOV enabled
 - **THEN** coverage reports SHALL be generated as Clover XML (`coverage/clover.xml`), HTML (`coverage/html/`), and text output to stdout
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Architecture\UnitCoverageConfigurationTest::testCoverageIsReportedInThreeFormats
 
 #### Scenario: Excluded directories do not count against coverage
 - **GIVEN** the PHPUnit source configuration excludes `lib/Migration/` and `lib/AppInfo/Application.php`
@@ -418,6 +419,7 @@ All unit tests SHALL pass as part of `composer check:strict`, which runs `lint`,
 - **GIVEN** the full `composer check:strict` pipeline
 - **WHEN** it reaches the `test:all` step
 - **THEN** all unit tests SHALL pass with 0 errors and 0 failures
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Architecture\UnitCoverageConfigurationTest::testCheckStrictEndsWithTheStepThatRunsTheTests
 
 #### Scenario: Unit tests run in Docker container
 - **GIVEN** the Nextcloud Docker container with OpenRegister mounted
@@ -484,16 +486,19 @@ The current `phpunit-unit.xml` excludes `lib/Db/` from coverage measurement, whi
 - **GIVEN** the `phpunit-unit.xml` source exclusion is updated
 - **WHEN** `MagicRbacHandlerTest` runs with coverage enabled
 - **THEN** `lib/Db/MagicMapper/MagicRbacHandler.php` lines SHALL appear in the coverage report
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Architecture\UnitCoverageConfigurationTest::testDatabaseHandlersAndEntitiesAreMeasured
 
 #### Scenario: Simple entity files are included in coverage
 - **GIVEN** entity files like `Register.php`, `Schema.php`, `ObjectEntity.php`
 - **WHEN** their corresponding tests run with coverage enabled
 - **THEN** entity getter/setter/jsonSerialize lines SHALL be counted in the coverage report
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Architecture\UnitCoverageConfigurationTest::testDatabaseHandlersAndEntitiesAreMeasured
 
 #### Scenario: Only Migration directory remains excluded
 - **GIVEN** the updated `phpunit-unit.xml`
 - **WHEN** the source exclusion list is reviewed
 - **THEN** only `lib/Migration/`, `lib/AppInfo/Application.php` and `lib/Contract/` SHALL be excluded, matching the original spec intent; `lib/Contract/` holds the published contracts of ADR-084, which have no executable body, so excluding them changes no measured line
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Architecture\UnitCoverageConfigurationTest::testOnlyMigrationsBootstrapAndContractsAreExcluded
 
 ## Estimated Scope
 
