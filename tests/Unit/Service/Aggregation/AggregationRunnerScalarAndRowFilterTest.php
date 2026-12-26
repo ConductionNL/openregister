@@ -47,7 +47,7 @@ use RuntimeException;
 
 /**
  * Pins scalarAggValue(), rowMatchesFilter(), avg(), mysqlBucketFormat()
- * and assertJoinParentGrouped(), helpers that AggregationRunner's larger
+ * assertJoinParentGrouped() and the native group merge, helpers that AggregationRunner's larger
  * units were split into.
  */
 class AggregationRunnerScalarAndRowFilterTest extends TestCase {
@@ -147,5 +147,26 @@ class AggregationRunnerScalarAndRowFilterTest extends TestCase {
 		$this->expectException(RuntimeException::class);
 		$this->expectExceptionMessage('Aggregation join.on parent field "org" is not one of the groupBy fields.');
 		$this->call('resolveJoinKeyMap', ['org' => 'id'], ['status']);
+	}
+
+	public function testNativeMetricGroupsMergeOnTheirSingleKey(): void {
+		$perMetric = [
+			['total', ['groups' => [['key' => 'a', 'value' => 3], ['value' => 1]]]],
+			['open', ['groups' => [['key' => 'a', 'value' => 2]]]],
+		];
+		$this->assertSame(
+			[['key' => 'a', 'values' => ['total' => 3, 'open' => 2]], ['key' => null, 'values' => ['total' => 1]]],
+			$this->call('mergeNativeMetricGroups', $perMetric, false)
+		);
+	}
+
+	public function testNativeMetricGroupsMergeOnTheirKeyTuple(): void {
+		$perMetric = [
+			['total', ['groups' => [['keys' => ['x' => 1, 'y' => 2], 'value' => 5], ['value' => 7]]]],
+		];
+		$this->assertSame(
+			[['keys' => ['x' => 1, 'y' => 2], 'values' => ['total' => 5]], ['keys' => [], 'values' => ['total' => 7]]],
+			$this->call('mergeNativeMetricGroups', $perMetric, true)
+		);
 	}
 }
