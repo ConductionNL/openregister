@@ -1429,7 +1429,7 @@ export default {
 </script>
 
 <template>
-	<NcAppContent>
+	<NcAppContent data-page-component="SearchIndex">
 		<!--
 			Dispatch on the active view's presentation.viewType
 			(REQ-VIEW-PRES-05): `table` (or no active view / no presentation,

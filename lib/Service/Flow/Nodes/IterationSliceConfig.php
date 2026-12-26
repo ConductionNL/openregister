@@ -94,7 +94,7 @@ final class IterationSliceConfig {
 	 *
 	 * @return bool True when it may.
 	 *
-	 * @spec openspec/changes/flow-resume-crashed-slice/tasks.md#task-1
+	 * @spec openspec/changes/archive/2026-12-26-flow-resume-crashed-slice/tasks.md#task-1
 	 */
 	public static function replaySafe(array $config): bool {
 		return ($config['replaySafe'] ?? false) === true
@@ -110,7 +110,7 @@ final class IterationSliceConfig {
 	 *
 	 * @throws UnexpectedValueException When one is not.
 	 *
-	 * @spec openspec/changes/flow-resume-crashed-slice/tasks.md#task-1
+	 * @spec openspec/changes/archive/2026-12-26-flow-resume-crashed-slice/tasks.md#task-1
 	 */
 	private function assertBooleans(array $config): void {
 		foreach (['collect', 'replaySafe'] as $key) {
