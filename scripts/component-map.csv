@@ -6661,6 +6661,7 @@ Files/Service/NoteSyncWrites.php,,Files,,,,,Files
 Files/Service/NoteServiceWiring.php,,Files,,,,,Files
 Files/Service/NoteStore.php,,Files,,,,,Files
 Files/Service/NoteContext.php,,Files,,,,,Files
+Service/ExampleSet/ExampleSetOrganisationCreator.php,,Service,,,,,Configuration
 Service/PropertyWriteOnlyRules.php,,Service,,,,,Core
 Service/PropertyRbacPortMethods.php,,Service,,,,,Core
 Listener/DeclaredFlowFactory.php,,Listener,,,,,Processes
