@@ -288,3 +288,5 @@
 2026-12-25T20:55:09Z jc-5 start
 2026-12-25T20:58:28Z jc-5 end ConductionNL/openregister#16886 merged main into branch to re-run red gates
 - 2026-12-25T20:58:28Z jc-5 run-end 12m reason:other: only red PRs of other workers and conflicting promotion PRs left; merged main into openregister#16886 stories:none
+2026-12-26T01:55:40Z jc-5 start
+2026-12-26T01:55:40Z jc-5 start pat-check jc-5 as=juanclaude-conduction expected=none pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=MISMATCH
