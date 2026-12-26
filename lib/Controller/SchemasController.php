@@ -2459,6 +2459,10 @@ class SchemasController extends Controller implements EnvelopedDefinitionControl
 	/**
 	 * The update with the next version, unless the caller pinned one or nothing changed.
 	 *
+	 * A body that sends back the version it read (the stored one) pins
+	 * nothing: a client that PUTs the whole schema it fetched would otherwise
+	 * keep a breaking change at its old version (openregister#17060).
+	 *
 	 * @param Schema               $existing The stored schema
 	 * @param array<string, mixed> $update   The gated update, carrying its changeSet
 	 *
@@ -2466,7 +2470,8 @@ class SchemasController extends Controller implements EnvelopedDefinitionControl
 	 */
 	private function versioned(Schema $existing, array $update): array {
 		$changeSet = $update['changeSet'];
-		if (isset($update['data']['version']) === false && $changeSet->hasChanges() === true) {
+		$pinned    = (isset($update['data']['version']) === true && $update['data']['version'] !== $existing->getVersion());
+		if ($pinned === false && $changeSet->hasChanges() === true) {
 			$update['data']['version'] = $this->schemaVersioning->nextVersion(existing: $existing, changeSet: $changeSet);
 		}
 
