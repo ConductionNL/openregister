@@ -125,6 +125,17 @@ final class BindingsInOneMapTest extends TestCase {
 	}//end testEveryIntegrationsServiceImplementsItsContract()
 
 	/**
+	 * The audit entry writer port is bound by Compliance, next to the writer's other two ports.
+	 *
+	 * @return void
+	 */
+	public function testTheAuditEntryWriterIsBoundByCompliance(): void {
+		$contract = \OCA\OpenRegister\Kernel\Contracts\Core\AuditEntryWriterInterface::class;
+		$this->assertSame(\OCA\OpenRegister\Service\Audit\AuditEntryWriter::class, ComplianceServiceBindings::BINDINGS[$contract]);
+		$this->assertArrayNotHasKey($contract, ContractBindings::BINDINGS);
+	}//end testTheAuditEntryWriterIsBoundByCompliance()
+
+	/**
 	 * The link services are bound by Integrations, the area whose work they do.
 	 *
 	 * @return void

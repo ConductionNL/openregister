@@ -5,7 +5,7 @@
   "or a file naming OCA\\OpenRegister\\AppInfo\\ that is not listed here. Entries that no longer occur are",
   "allowed; a cleanup PR regenerates the file to shrink it. Never add an entry to get a green build."
  ],
- "generated_on": "658e591a9fd4",
+ "generated_on": "8cf9def76176",
  "components": "sigrid.components.yaml",
  "scope_excludes": [
   ".*/[.]cache/.*",
@@ -549,7 +549,6 @@
   "lib/Service/Configuration/SeedDirectoryImporter.php -> lib/Service/AppConfigurationImporterInterface.php",
   "lib/Service/ConfigurationTransferInterface.php -> lib/Service/AppConfigurationImporterInterface.php",
   "lib/Service/ContractBindings.php -> lib/Service/AppConfigurationImporterInterface.php",
-  "lib/Service/ContractBindings.php -> lib/Service/Audit/AuditEntryWriter.php",
   "lib/Service/ContractBindings.php -> lib/Service/BulkTranslationServiceInterface.php",
   "lib/Service/ContractBindings.php -> lib/Service/SettingsServiceInterface.php",
   "lib/Service/CountedRegisterImport.php -> lib/Db/SchemaCatalogInterface.php",
