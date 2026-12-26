@@ -349,3 +349,5 @@ pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present
 2026-12-26T15:15:40Z jc-3 end ConductionNL/openregister#17159 built the integration mount check workflow in PR #17598 (not blocking, red/green proof waits for Actions); story stays claimed
 2026-12-26T15:15:40Z jc-3 end ConductionNL/stackiq#3027 PR #3109 names the unit tests behind 24 scenarios of five specs, each seen failing with its code broken; opened ConductionNL/stackiq#3110
 - 2026-12-26T15:15:40Z jc-3 run-end 37m reason:other: reviewed 8 PRs (7 approved, 1 conflict fixed and handed back), fixed story labels on 8 stories, built #17159 and a coverage batch; the review queue was empty and the remaining ready stories need a stack, an Opus worker or a split stories:ConductionNL/openregister#17159,ConductionNL/stackiq#3027
+2026-12-26T15:39:11Z jc-3 start
+pat-check jc as=juanclaude-conduction pat=present graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
