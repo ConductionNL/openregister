@@ -46,6 +46,58 @@ function parseNumericDraft(type, draft) {
 }
 
 /**
+ * The objects API address of a records-list row.
+ *
+ * @param {object} row The row.
+ * @return {string}
+ * @spec openspec/specs/objects-crud/spec.md#requirement-req-rfce-002-a-cell-in-the-records-list-can-be-edited-in-place
+ */
+function objectUrl(row) {
+	const self = row?.['@self'] || {}
+	return generateUrl(
+		`/apps/openregister/api/v1/objects/${self.register}/${self.schema}/${self.id ?? row.id}`,
+	)
+}
+
+/**
+ * PATCH a cell's new value and settle the cell, whatever the answer: on success
+ * show the stored value and tell the parent, on a refusal show why.
+ *
+ * @param {object} cell The EditableCell instance.
+ * @param {string|number|boolean|null} next The value to store.
+ * @return {Promise<void>}
+ * @spec openspec/specs/objects-crud/spec.md#requirement-req-rfce-002-a-cell-in-the-records-list-can-be-edited-in-place
+ */
+async function persistCell(cell, next) {
+	cell.saving = true
+	try {
+		await axios.patch(objectUrl(cell.row), { [cell.field]: next })
+		cell.shown = next
+		cell.error = ''
+		cell.$emit('saved', { row: cell.row, field: cell.field, value: next })
+	} catch (e) {
+		cell.error = saveRefusal(e)
+	} finally {
+		cell.saving = false
+		cell.editing = false
+		cell.draft = null
+	}
+}
+
+/**
+ * The reason the server gave for refusing a save, or a generic one.
+ *
+ * @param {Error} e The failed request.
+ * @return {string}
+ * @spec openspec/specs/objects-crud/spec.md#requirement-req-rfce-002-a-cell-in-the-records-list-can-be-edited-in-place
+ */
+function saveRefusal(e) {
+	return e?.response?.data?.message
+		|| e?.response?.data?.error
+		|| t('openregister', 'The value could not be saved')
+}
+
+/**
  * A records-list cell that a reader with update rights edits in place.
  *
  * Double click edits, Enter saves, Escape cancels. The save is the same PATCH
@@ -158,30 +210,7 @@ export default {
 				this.cancel()
 				return
 			}
-			const self = this.row?.['@self'] || {}
-			const url = generateUrl(
-				`/apps/openregister/api/v1/objects/${self.register}/${self.schema}/${self.id ?? this.row.id}`,
-			)
-			this.saving = true
-			try {
-				await axios.patch(url, { [this.field]: next })
-				this.shown = next
-				this.error = ''
-				this.$emit('saved', {
-					row: this.row,
-					field: this.field,
-					value: next,
-				})
-			} catch (e) {
-				this.error =
-					e?.response?.data?.message
-					|| e?.response?.data?.error
-					|| t('openregister', 'The value could not be saved')
-			} finally {
-				this.saving = false
-				this.editing = false
-				this.draft = null
-			}
+			await persistCell(this, next)
 		},
 
 		/**

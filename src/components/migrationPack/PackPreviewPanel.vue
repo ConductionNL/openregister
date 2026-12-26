@@ -324,34 +324,75 @@ export default {
 			if (!this.definition) {
 				return
 			}
-			this.runSequence += 1
-			const sequence = this.runSequence
-			const row = sampleRowFrom(this.columns, this.sample)
-			this.running = true
+			const sequence = this.startRun()
 			try {
-				const rows = await previewPack(this.definition, [row])
-				if (sequence !== this.runSequence) {
-					return
-				}
-				const first = rows[0] || {}
-				this.result = {
-					data: first.data || {},
-					errors: Array.isArray(first.errors) ? first.errors : [],
-				}
-				this.runError = null
+				const rows = await previewPack(this.definition, [sampleRowFrom(this.columns, this.sample)])
+				this.showResult(sequence, rows)
 			} catch (error) {
-				if (sequence !== this.runSequence) {
-					return
-				}
-				this.result = null
-				this.runError = explainError(error, {
-					fallback: t('openregister', 'The test could not run.'),
-				})
+				this.showRunError(sequence, error)
 			} finally {
-				if (sequence === this.runSequence) {
-					this.running = false
-				}
+				this.endRun(sequence)
 			}
+		},
+
+		/**
+		 * Number a new test and mark the panel busy.
+		 *
+		 * @return {number} The new test's sequence number.
+		 * @spec openspec/changes/archive/2026-12-05-migration-pack-editor-ui/specs/migration-mapping-packs/spec.md#requirement-a-pack-must-be-testable-against-sample-rows-without-saving-it
+		 */
+		startRun() {
+			this.runSequence += 1
+			this.running = true
+			return this.runSequence
+		},
+
+		/**
+		 * Clear the busy mark, unless a newer test has started since.
+		 *
+		 * @param {number} sequence The test that finished.
+		 * @spec openspec/changes/archive/2026-12-05-migration-pack-editor-ui/specs/migration-mapping-packs/spec.md#requirement-a-pack-must-be-testable-against-sample-rows-without-saving-it
+		 */
+		endRun(sequence) {
+			if (sequence === this.runSequence) {
+				this.running = false
+			}
+		},
+
+		/**
+		 * Show the mapped first row, unless a newer test has started since.
+		 *
+		 * @param {number} sequence The test this result belongs to.
+		 * @param {Array<object>} rows The mapped rows.
+		 * @spec openspec/changes/archive/2026-12-05-migration-pack-editor-ui/specs/migration-mapping-packs/spec.md#requirement-a-pack-must-be-testable-against-sample-rows-without-saving-it
+		 */
+		showResult(sequence, rows) {
+			if (sequence !== this.runSequence) {
+				return
+			}
+			const first = rows[0] || {}
+			this.result = {
+				data: first.data || {},
+				errors: Array.isArray(first.errors) ? first.errors : [],
+			}
+			this.runError = null
+		},
+
+		/**
+		 * Show why the test failed, unless a newer test has started since.
+		 *
+		 * @param {number} sequence The test this failure belongs to.
+		 * @param {Error} error The failure.
+		 * @spec openspec/changes/archive/2026-12-05-migration-pack-editor-ui/specs/migration-mapping-packs/spec.md#requirement-a-pack-must-be-testable-against-sample-rows-without-saving-it
+		 */
+		showRunError(sequence, error) {
+			if (sequence !== this.runSequence) {
+				return
+			}
+			this.result = null
+			this.runError = explainError(error, {
+				fallback: t('openregister', 'The test could not run.'),
+			})
 		},
 	},
 }
