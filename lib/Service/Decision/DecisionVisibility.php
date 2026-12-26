@@ -60,7 +60,7 @@ class DecisionVisibility implements DecisionVisibilityInterface {
 	 * give the verdict away in a blind second review that follows a pass.
 	 * `redactionDecision` is the verdict as the row stores it, and
 	 * `decidedBy` / `decidedAt` are stamped on the row by every decision
-	 * (EntityRelationMapper::stampDecider): left in, they would name the
+	 * (DecisionFieldEdits::stampDecider): left in, they would name the
 	 * first reviewer and the verdict that REQ-ROD-002 hides.
 	 */
 	public const MASKED_FIELDS = [

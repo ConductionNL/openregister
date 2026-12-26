@@ -18,6 +18,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Db;
 
 use OCA\OpenRegister\Db\EntityRelation;
+use OCA\OpenRegister\Db\EntityRelation\DecisionFieldEdits;
 use OCA\OpenRegister\Db\EntityRelationMapper;
 use PHPUnit\Framework\TestCase;
 use ReflectionMethod;
@@ -36,6 +37,16 @@ class EntityRelationMapperSplitHelpersTest extends TestCase
 	 * @return mixed The result.
 	 */
 	private static function call(string $name, array $args): mixed {
+		if ($name === 'applyExplicitDecision') {
+			$method = new ReflectionMethod(DecisionFieldEdits::class, $name);
+			return $method->invoke(new DecisionFieldEdits(), ...$args);
+		}
+
+		if ($name === 'entityIdsByValue') {
+			$method = new ReflectionMethod(\OCA\OpenRegister\Db\EntityRelation\EntityRelationRows::class, $name);
+			return $method->invoke(new \OCA\OpenRegister\Db\EntityRelation\EntityRelationRows(), ...$args);
+		}
+
 		$method = new ReflectionMethod(EntityRelationMapper::class, $name);
 		return $method->invoke(null, ...$args);
 	}//end call()

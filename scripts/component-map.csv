@@ -6669,6 +6669,11 @@ Kernel/Contracts/Core/Import/MatchLookupFailedException.php,,Kernel,,,,,Core
 Kernel/Contracts/Core/Import/MatchQuery.php,,Kernel,,,,,Core
 Kernel/Contracts/Core/SchemaChangelogRecorderInterface.php,,Kernel,,,,,Core
 BackgroundJob/ExampleSetConfigTriggerJob.php,,BackgroundJob,,,,,Configuration
+Db/EntityRelation/DecisionAuditNotifier.php,,Db,,,,,Files
+Db/EntityRelation/DecisionFieldEdits.php,,Db,,,,,Files
+Db/EntityRelation/DecisionLinkSwap.php,,Db,,,,,Files
+Db/EntityRelation/EntityRelationQueries.php,,Db,,,,,Files
+Db/EntityRelation/EntityRelationRows.php,,Db,,,,,Files
 Service/ExampleSet/ExampleSetOrganisationCreator.php,,Service,,,,,Configuration
 Service/PropertyWriteOnlyRules.php,,Service,,,,,Core
 Service/PropertyRbacPortMethods.php,,Service,,,,,Core
