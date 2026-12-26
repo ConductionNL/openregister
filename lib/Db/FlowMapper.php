@@ -28,7 +28,6 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Db;
 
 use OCA\OpenRegister\Db\Flow\FlowSelection;
-use OCA\OpenRegister\Db\Flow\FlowShares;
 use OCA\OpenRegister\Db\Flow\FlowViewer;
 use OCA\OpenRegister\Db\Flow\TriggerLookup;
 use OCA\OpenRegister\Kernel\Contracts\ListQuery;
@@ -453,7 +452,7 @@ class FlowMapper extends QBMapper implements FlowMapperInterface {
 		}
 
 		$admits = [$qb->expr()->like('shared_users', $qb->createNamedParameter('%,' . $this->db->escapeLikeParameter($viewer->uid) . ',%'))];
-		foreach (FlowShares::withEveryone(groupIds: $viewer->groupIds) as $group) {
+		foreach ($viewer->sharingGroups() as $group) {
 			$admits[] = $qb->expr()->like('shared_groups', $qb->createNamedParameter('%,' . $this->db->escapeLikeParameter($group) . ',%'));
 		}
 
