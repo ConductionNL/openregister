@@ -173,7 +173,7 @@ class InstanceSetEncryption {
 		$plain = self::plainStream(json: $json);
 		$file  = fopen($path, 'wb');
 		try {
-			$this->withKey(entry: $entry, fileHeader: null, work: self::writeWork(plain: $plain, file: $file));
+			$this->withKey(entry: $entry, fileHeader: null, work: (new EncryptedSetFiles())->writing(plain: $plain, file: $file));
 		} catch (\Throwable $error) {
 			fclose($file);
 			unlink($path);
@@ -205,20 +205,6 @@ class InstanceSetEncryption {
 	}//end plainStream()
 
 	/**
-	 * The work that encrypts the plain stream into the file under a key and header.
-	 *
-	 * @param resource $plain The plain stream.
-	 * @param resource $file  The encrypted file, open for writing.
-	 *
-	 * @return callable(string, EncryptedSetHeader): void
-	 */
-	private static function writeWork($plain, $file): callable {
-		return static function (string $key, EncryptedSetHeader $header) use ($plain, $file): void {
-			(new EncryptedSetWriter())->write(plain: $plain, encrypted: $file, key: $key, header: $header);
-		};
-	}//end writeWork()
-
-	/**
 	 * Read an encrypted set file as JSON text: verified to its final chunk first (D-4), then decrypted.
 	 *
 	 * @param string                $path  The file.
@@ -235,55 +221,10 @@ class InstanceSetEncryption {
 			entry: $entry,
 			fileHeader: $this->headerOf(path: $path),
 			work: static function (string $key) use ($path): string {
-				self::verifyFile(path: $path, key: $key);
-
-				return self::decryptFile(path: $path, key: $key);
+				return (new EncryptedSetFiles())->read(path: $path, key: $key);
 			}
 		);
 	}//end readSet()
-
-	/**
-	 * Verify every chunk of an encrypted file before any of it is decrypted.
-	 *
-	 * @param string $path The encrypted file.
-	 * @param string $key  The set key.
-	 *
-	 * @return void
-	 *
-	 * @throws EncryptedSetException When the file does not verify under the key.
-	 */
-	private static function verifyFile(string $path, string $key): void {
-		$reader = new EncryptedSetReader();
-		$file   = fopen($path, 'rb');
-		try {
-			$reader->verify(encrypted: $file, key: $key, header: $reader->header(encrypted: $file));
-		} finally {
-			fclose($file);
-		}
-	}//end verifyFile()
-
-	/**
-	 * Decrypt an encrypted file into its plain JSON.
-	 *
-	 * @param string $path The encrypted file.
-	 * @param string $key  The set key.
-	 *
-	 * @return string The plain set.
-	 */
-	private static function decryptFile(string $path, string $key): string {
-		$reader = new EncryptedSetReader();
-		$file   = fopen($path, 'rb');
-		$plain  = fopen('php://temp', 'w+b');
-		try {
-			$reader->decrypt(encrypted: $file, plain: $plain, key: $key, header: $reader->header(encrypted: $file));
-			rewind($plain);
-
-			return (string)stream_get_contents($plain);
-		} finally {
-			fclose($file);
-			fclose($plain);
-		}
-	}//end decryptFile()
 
 	/**
 	 * Whether a file starts with the encrypted set's magic.

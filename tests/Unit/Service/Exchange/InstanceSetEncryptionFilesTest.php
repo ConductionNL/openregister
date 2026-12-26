@@ -34,6 +34,7 @@ use RuntimeException;
  * @uses \OCA\OpenRegister\Service\Exchange\EncryptedSetException
  * @uses \OCA\OpenRegister\Service\Exchange\EncryptedSetHeader
  * @uses \OCA\OpenRegister\Service\Exchange\EncryptedSetReader
+ * @uses \OCA\OpenRegister\Service\Exchange\EncryptedSetFiles
  * @uses \OCA\OpenRegister\Service\Exchange\EncryptedSetWriter
  */
 final class InstanceSetEncryptionFilesTest extends TestCase {
