@@ -49,3 +49,6 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 - 2026-12-26T00:05:05Z bb-8 run-end 32m reason:other: refinement after no buildable story was left (assigned ones waiting on merges or claimed by other accounts) stories:ConductionNL/shillinq#4310,ConductionNL/shillinq#4315
 - 2026-12-26T00:03:24Z bb-4 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
 - 2026-12-26T00:10:52Z bb-5 start pat-check bb-5 as=bobdebouwer-conduction expected=none pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=MISMATCH
+2026-12-26T00:10:33Z bb-7 note: the run-end line at 23:35:20Z was written early (10m, not 42m); the run continued to the line below
+2026-12-26T00:10:33Z bb-7 end ConductionNL/portaliq#5086 reviews approved: integriq#5274 portaliq#5230 #5237 #5238 #5239; #5248 main merged in (de401aa6); draft #5250 greeting line row facts (5399c988)
+- 2026-12-26T00:10:33Z bb-7 run-end 45m reason:other: time used stories:ConductionNL/openregister#16991,ConductionNL/portaliq#5086
