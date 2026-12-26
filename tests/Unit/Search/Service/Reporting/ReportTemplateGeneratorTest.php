@@ -191,7 +191,7 @@ class ReportTemplateGeneratorTest extends TestCase {
 	}//end testATotalSectionIsOneNumber()
 
 	/**
-	 * @spec openspec/changes/report-section-within/specs/rapportage-bi-export/spec.md#requirement-a-report-section-may-be-limited-to-the-members-of-another-section
+	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-a-report-section-may-be-limited-to-the-members-of-another-section
 	 */
 	public function testASectionLimitedToAnotherSectionAndAShareOfItsSet(): void {
 		$template = $this->template();
