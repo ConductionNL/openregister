@@ -42,7 +42,7 @@ use OCA\OpenRegister\Service\SequenceServiceInterface;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
-use OCA\OpenRegister\Listener\Support\EventSchemaLookup;
+use OCA\OpenRegister\Kernel\Contracts\Core\EventSchemaLookup;
 use OCA\OpenRegister\Db\SchemaCatalog;
 use OCA\OpenRegister\Db\RegisterMapperInterface;
 use OCA\OpenRegister\Db\MagicMapperInterface;
