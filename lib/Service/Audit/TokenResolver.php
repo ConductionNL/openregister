@@ -110,6 +110,19 @@ class TokenResolver {
 			return null;
 		}
 
+		return $this->tokenFor(password: $password);
+	}//end currentToken()
+
+	/**
+	 * The token record an app password names, or null when it names none.
+	 *
+	 * @param mixed $password The app password the session holds.
+	 *
+	 * @return IToken|null The token, or null for a missing password or an unknown token.
+	 *
+	 * @spec openspec/specs/enhanced-audit-trail/spec.md
+	 */
+	private function tokenFor(mixed $password): ?IToken {
 		if (is_string($password) === false || $password === '') {
 			return null;
 		}
@@ -119,7 +132,7 @@ class TokenResolver {
 		} catch (Throwable $tokenUnavailable) {
 			return null;
 		}
-	}//end currentToken()
+	}//end tokenFor()
 
 	/**
 	 * The label the token carries.
@@ -186,18 +199,44 @@ class TokenResolver {
 			return null;
 		}
 
+		return $this->sessionUserName(ownerUid: $ownerUid);
+	}//end ownerName()
+
+	/**
+	 * The session user's display name, when the session user is the token's owner.
+	 *
+	 * @param string $ownerUid The owner's uid.
+	 *
+	 * @return string|null The display name, or null for another user or a blank name.
+	 *
+	 * @spec openspec/specs/enhanced-audit-trail/spec.md
+	 */
+	private function sessionUserName(string $ownerUid): ?string {
 		$user = $this->sessionUser();
 		if ($user === null || $user->getUID() !== $ownerUid) {
 			return null;
 		}
 
+		return $this->displayNameOf(user: $user);
+	}//end sessionUserName()
+
+	/**
+	 * A user's display name, or null when it is blank.
+	 *
+	 * @param IUser $user The token's owner.
+	 *
+	 * @return string|null The display name.
+	 *
+	 * @spec openspec/specs/enhanced-audit-trail/spec.md
+	 */
+	private function displayNameOf(IUser $user): ?string {
 		$displayName = trim($user->getDisplayName());
 		if ($displayName === '') {
 			return null;
 		}
 
 		return $displayName;
-	}//end ownerName()
+	}//end displayNameOf()
 
 	/**
 	 * The user of the current session, or null when there is none or the session cannot be read.
