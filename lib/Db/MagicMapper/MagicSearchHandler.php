@@ -187,6 +187,11 @@ class MagicSearchHandler {
 	private const METADATA_COMPARISON_METHODS = ['gte' => 'gte', 'lte' => 'lte', 'gt' => 'gt', 'lt' => 'lt', 'ne' => 'neq'];
 
 	/**
+	 * The SQL operator of each comparison operator on a metadata column, in binding order.
+	 */
+	private const METADATA_SQL_OPERATORS = ['gte' => '>=', 'lte' => '<=', 'gt' => '>', 'lt' => '<', 'ne' => '<>'];
+
+	/**
 	 * The builder of the translatable ORDER BY expression per platform-class fragment, first match wins.
 	 */
 	private const TRANSLATABLE_SORT_BUILDERS = [
@@ -4149,16 +4154,8 @@ class MagicSearchHandler {
 	 * @return string[] Array of SQL conditions
 	 */
 	private function metadataComparisonConditionsSql(QuotedSqlColumn $column, array $value): array {
-		$simple = [
-			'gte' => '>=',
-			'lte' => '<=',
-			'gt' => '>',
-			'lt' => '<',
-			'ne' => '<>',
-		];
-
 		$conditions = [];
-		foreach ($simple as $operator => $sqlOperator) {
+		foreach (self::METADATA_SQL_OPERATORS as $operator => $sqlOperator) {
 			if (isset($value[$operator]) === true) {
 				$conditions[] = "{$column->name} {$sqlOperator} " . $column->connection->quote((string)$value[$operator]);
 			}
@@ -4257,13 +4254,27 @@ class MagicSearchHandler {
 				continue;
 			}
 
-			// Standard exact match on TMLO JSON sub-field.
-			$quotedValue  = $connection->quote((string)$value);
-			$conditions[] = $this->tmloSubFieldSql(subField: (string) $subField, connection: $connection, isPostgres: $isPostgres) . " = {$quotedValue}";
+			$conditions[] = $this->tmloExactConditionSql(subField: (string) $subField, value: $value, connection: $connection, isPostgres: $isPostgres);
 		}
 
 		return array_merge($conditions, $this->tmloRangeConditionsSql(range: $range, connection: $connection, isPostgres: $isPostgres));
 	}//end buildTmloFilterConditionsSql()
+
+	/**
+	 * The exact match condition on a TMLO JSON sub-field.
+	 *
+	 * @param string $subField   The TMLO sub-field.
+	 * @param mixed  $value      The value to match.
+	 * @param object $connection The database connection, for quoting.
+	 * @param bool   $isPostgres Whether the platform is PostgreSQL.
+	 *
+	 * @return string The condition.
+	 */
+	private function tmloExactConditionSql(string $subField, mixed $value, object $connection, bool $isPostgres): string {
+		$quotedValue = $connection->quote((string)$value);
+
+		return $this->tmloSubFieldSql(subField: $subField, connection: $connection, isPostgres: $isPostgres) . " = {$quotedValue}";
+	}//end tmloExactConditionSql()
 
 	/**
 	 * The `tmlo.` filters of a query, as sub-field and value pairs in query order
@@ -5467,12 +5478,7 @@ class MagicSearchHandler {
 	 * @return list<string> The predicates.
 	 */
 	private function exclusionPredicates(ObjectFieldFilter $field, array $value): array {
-		$predicates = [];
-		$notIn = $this->asList(value: $value['notIn'] ?? []);
-		if ($notIn !== []) {
-			$predicates[] = $this->listPredicate(field: $field, comparison: new FieldComparison(operator: 'notIn', operand: $notIn));
-		}
-
+		$predicates = $this->notInPredicates(field: $field, value: $value);
 		if (isset($value['ne']) === true) {
 			$predicates[] = $this->comparisonPredicate(field: $field, comparison: new FieldComparison(operator: 'neq', operand: $value['ne']));
 		}
@@ -5483,6 +5489,23 @@ class MagicSearchHandler {
 
 		return $predicates;
 	}//end exclusionPredicates()
+
+	/**
+	 * The `notIn` predicate of an object field's operator bag, as a list of zero or one predicate.
+	 *
+	 * @param ObjectFieldFilter $field The field filter.
+	 * @param array             $value The operator bag.
+	 *
+	 * @return array The predicate, or none when the list is empty.
+	 */
+	private function notInPredicates(ObjectFieldFilter $field, array $value): array {
+		$notIn = $this->asList(value: $value['notIn'] ?? []);
+		if ($notIn === []) {
+			return [];
+		}
+
+		return [$this->listPredicate(field: $field, comparison: new FieldComparison(operator: 'notIn', operand: $notIn))];
+	}//end notInPredicates()
 
 	/**
 	 * The `isnull` predicate: IS NULL when the flag asks for null, IS NOT NULL otherwise.
@@ -5861,16 +5884,25 @@ class MagicSearchHandler {
 			return;
 		}
 
-		$bind = static function (mixed $value, bool $isList) use ($qb): string {
+		$qb->andWhere($qb->createFunction($lensFilter->condition(lens: $lens, outerUuid: 't._uuid', bind: self::lensBinder(qb: $qb))));
+	}//end applyRegistryLens()
+
+	/**
+	 * The binder that turns a lens value, or a list of values, into a named parameter of the query.
+	 *
+	 * @param IQueryBuilder $qb The query builder.
+	 *
+	 * @return \Closure The binder, taking a value and whether it is a list.
+	 */
+	private static function lensBinder(IQueryBuilder $qb): \Closure {
+		return static function (mixed $value, bool $isList) use ($qb): string {
 			if ($isList === true) {
 				return (string)$qb->createNamedParameter($value, IQueryBuilder::PARAM_STR_ARRAY);
 			}
 
 			return (string)$qb->createNamedParameter($value);
 		};
-
-		$qb->andWhere($qb->createFunction($lensFilter->condition(lens: $lens, outerUuid: 't._uuid', bind: $bind)));
-	}//end applyRegistryLens()
+	}//end lensBinder()
 
 	/**
 	 * Narrow a query to the objects one user has starred.
@@ -5902,16 +5934,13 @@ class MagicSearchHandler {
 			return;
 		}
 
-		$owner = $qb->createNamedParameter($userId);
-
 		$sub = $this->core->db->getQueryBuilder();
 		$sub->select('pl.object_uuid')
 			->from($table, 'pl')
-			->where($sub->expr()->eq('pl.user_id', $owner))
+			->where($sub->expr()->eq('pl.user_id', $qb->createNamedParameter($userId)))
 			->andWhere($sub->expr()->eq('pl.object_uuid', 't._uuid'));
 
 		$qb->andWhere($qb->createFunction('EXISTS ('.$sub->getSQL().')'));
-
 	}//end applyPersonalLensFilter()
 
 	/**
@@ -6012,12 +6041,9 @@ class MagicSearchHandler {
 			return;
 		}
 
-		// BUG-DB-4: without an explicit order, LIMIT/OFFSET pagination is
-		// non-deterministic (the database may return rows in any order),
-		// causing duplicates/gaps across pages. Add a stable default order
-		// on the monotonically increasing primary key.
+		// BUG-DB-4: without an explicit order, LIMIT/OFFSET pagination is non-deterministic and
+		// causes duplicates/gaps across pages. Add a stable default order on the primary key.
 		$qb->addOrderBy('t._id', 'ASC');
-
 	}//end applyResultOrder()
 
 	/**
