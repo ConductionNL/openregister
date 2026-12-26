@@ -424,3 +424,4 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 2026-12-26T17:18:54Z bb-5 end ConductionNL/portaliq#5229 roles block PR #5407 opened
 - 2026-12-26T17:18:54Z bb-5 run-end 25m reason:context-full stories:ConductionNL/portaliq#5229
 2026-12-26T17:26:28Z bb-7 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
+2026-12-26T17:32:51Z bb-8 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
