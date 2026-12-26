@@ -80,3 +80,6 @@ pat-check ag-1 as=algorithm-conduction expected=none pat=absent verdict=MISMATCH
 2026-12-26T01:03:46Z ag-7 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=absent source=default type=? graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-PAT
 2026-12-26T01:14:31Z ag-8 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=absent source=default type=? graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-PAT
 - 2026-12-26T01:21:41Z ag-1 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=absent source=default type=? graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-PAT
+- 2026-12-26T01:26:57Z ag-8 end ConductionNL/buildiq#2621 PR #2636 clears gates 16, 24 and 49 on the promotion; gate 122 (96 units) split into buildiq#2631-#2634
+- 2026-12-26T01:26:57Z ag-8 end ConductionNL/buildiq#2633 PR #2635 puts 21 of 23 units under the floor (96 to 83 locally), two left
+- 2026-12-26T01:26:57Z ag-8 run-end 45m reason:other: run time used stories:ConductionNL/buildiq#2621,ConductionNL/buildiq#2633
