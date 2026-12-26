@@ -122,24 +122,63 @@ class FlowTriggerFieldsCheck {
 	 * @return Schema|null
 	 */
 	private function schemaOf(string $register, string $slug): ?Schema {
-		try {
-			$schemaIds = $this->registers->find(id: $register, _rbac: false, _multitenancy: false)->getSchemas();
-		} catch (Throwable $e) {
-			return null;
-		}
-
-		foreach ($schemaIds as $schemaId) {
-			try {
-				$schema = $this->schemas->find(id: $schemaId, _rbac: false, _multitenancy: false);
-			} catch (Throwable $e) {
-				continue;
-			}
-
-			if (strtolower((string)$schema->getSlug()) === strtolower($slug) || (string)$schema->getId() === $slug || (string)$schema->getUuid() === $slug) {
+		foreach ($this->schemaIdsOf(register: $register) as $schemaId) {
+			$schema = $this->findSchema(schemaId: $schemaId);
+			if ($schema !== null && self::answersTo(schema: $schema, reference: $slug) === true) {
 				return $schema;
 			}
 		}
 
 		return null;
 	}//end schemaOf()
+
+	/**
+	 * The schema ids of a register, or none when it cannot be read.
+	 *
+	 * @param string $register The register identifier.
+	 *
+	 * @return array<int, mixed>
+	 *
+	 * @spec openspec/specs/flow-engine/spec.md#requirement-an-update-trigger-can-watch-named-fields
+	 */
+	private function schemaIdsOf(string $register): array {
+		try {
+			return $this->registers->find(id: $register, _rbac: false, _multitenancy: false)->getSchemas();
+		} catch (Throwable $e) {
+			return [];
+		}
+	}//end schemaIdsOf()
+
+	/**
+	 * The schema with this id, or null when it cannot be read.
+	 *
+	 * @param mixed $schemaId The schema id.
+	 *
+	 * @return Schema|null
+	 *
+	 * @spec openspec/specs/flow-engine/spec.md#requirement-an-update-trigger-can-watch-named-fields
+	 */
+	private function findSchema(mixed $schemaId): ?Schema {
+		try {
+			return $this->schemas->find(id: $schemaId, _rbac: false, _multitenancy: false);
+		} catch (Throwable $e) {
+			return null;
+		}
+	}//end findSchema()
+
+	/**
+	 * Whether a schema answers to a reference: its slug (any case), its id or its uuid.
+	 *
+	 * @param Schema $schema    The schema.
+	 * @param string $reference The reference as written in the trigger.
+	 *
+	 * @return bool
+	 *
+	 * @spec openspec/specs/flow-engine/spec.md#requirement-an-update-trigger-can-watch-named-fields
+	 */
+	private static function answersTo(Schema $schema, string $reference): bool {
+		return strtolower((string)$schema->getSlug()) === strtolower($reference)
+			|| (string)$schema->getId() === $reference
+			|| (string)$schema->getUuid() === $reference;
+	}//end answersTo()
 }//end class
