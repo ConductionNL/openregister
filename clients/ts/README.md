@@ -23,6 +23,6 @@ Pass an app password (`{ user, password }`) or a bearer token (`{ token }`). The
 
 ## Development
 
-`npm test` runs the unit tests with Node's own test runner (Node 22.6 or newer, no install needed).
+`npm test` runs the unit tests with Node's own test runner (Node 22.6 or newer). `npm run typecheck` checks the types; `npm run build` writes the ESM and CommonJS builds to `dist/`.
 
 The library lives in the OpenRegister repository under `clients/ts` and publishes from here (decision on ConductionNL/openregister#16992, 26 Dec 2026).

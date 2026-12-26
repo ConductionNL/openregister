@@ -4,13 +4,27 @@
 	"description": "The official OpenRegister client: objects, search, files and the audit log, without writing HTTP calls by hand.",
 	"license": "EUPL-1.2",
 	"type": "module",
-	"main": "src/index.ts",
+	"main": "dist/cjs/index.js",
+	"module": "dist/esm/index.js",
+	"types": "dist/esm/index.d.ts",
+	"exports": {
+		".": {
+			"types": "./dist/esm/index.d.ts",
+			"import": "./dist/esm/index.js",
+			"require": "./dist/cjs/index.js"
+		}
+	},
+	"files": [
+		"dist",
+		"README.md"
+	],
 	"engines": {
 		"node": ">=22.6"
 	},
 	"scripts": {
 		"test": "node --experimental-strip-types --no-warnings --test test/client.test.ts",
-		"typecheck": "tsc -p tsconfig.json"
+		"typecheck": "tsc -p tsconfig.json",
+		"build": "tsc -p tsconfig.build.json && tsc -p tsconfig.cjs.json && node -e \"require('fs').writeFileSync('dist/cjs/package.json','{\\\"type\\\":\\\"commonjs\\\"}\\n')\""
 	},
 	"devDependencies": {
 		"@types/node": "^22.10.0",
