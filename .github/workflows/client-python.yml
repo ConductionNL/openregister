@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: EUPL-1.2
 #
 # The Python client under clients/python (openspec/changes/api-client-libraries,
-# task 3.1): its unit tests, on every pull request and push that touches it.
+# task 3.1): ruff, mypy --strict and its unit tests, on every pull request and push that touches it.
 name: Python client
 
 on:
@@ -29,5 +29,7 @@ jobs:
         working-directory: clients/python
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - run: python3 -m venv .venv && .venv/bin/pip install -q -e '.[test]'
+      - run: python3 -m venv .venv && .venv/bin/pip install -q -e '.[test]' ruff mypy
+      - run: .venv/bin/ruff check src tests
+      - run: .venv/bin/mypy --strict src
       - run: .venv/bin/python -m pytest -q
