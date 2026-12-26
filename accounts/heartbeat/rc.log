@@ -402,3 +402,5 @@ pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=prese
 - 2026-12-26T17:02:10Z rc-5 end ConductionNL/shillinq#4224 opened humaniq#1805 (wbso tag on TimeEntry)
 - 2026-12-26T17:02:10Z rc-5 run-end 35m reason:context-full stories:ConductionNL/shillinq#4224,ConductionNL/filinq#3184
 - 2026-12-26T17:04:10Z rc-6 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
+- 2026-12-26T17:07:30Z rc-6 end ConductionNL/thematiq#3757 opened thematiq#3817 (component-tokens links)
+- 2026-12-26T17:07:30Z rc-6 run-end 12m reason:other: tool-limit reached on this scheduled run, one coverage slice opened stories:ConductionNL/thematiq#3757
