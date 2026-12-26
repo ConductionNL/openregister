@@ -215,6 +215,11 @@ class ReportTemplateGenerator {
 			throw new InvalidArgumentException(sprintf('Grouped section %s MUST name `groupBy`', (string)$index));
 		}
 
+		// A malformed forecast is refused before anything is read.
+		if (array_key_exists('forecast', $section) === true) {
+			new ReportSeriesForecast(section: $section);
+		}
+
 		if ($type === 'metric') {
 			// Parsed before anything is read, so a typo is a 400 rather than half a report.
 			new ReportMetricExpression(expression: (string)($section['expression'] ?? ''));
@@ -290,6 +295,12 @@ class ReportTemplateGenerator {
 	private function resolvedSection(array $template, array $section, ReportPeriod $period, array $sets=[]): array {
 		$source = new ReportSectionSource(template: $template, section: $section);
 		$data = $this->sectionQuery->data(source: $source, section: $section, period: $period, sets: $sets);
+		if (array_key_exists('forecast', $section) === true) {
+			$forecast = new ReportSeriesForecast(section: $section);
+			$gap = strtolower((string)($section['interval'] ?? 'month'));
+			$data = $forecast->project(groups: $data['groups'], keys: $period->followingLabels(gap: $gap, count: $forecast->periods));
+		}
+
 		if ($this->vocabulary !== null) {
 			$data = $this->vocabulary->apply(source: $source, section: $section, data: $data);
 		}
