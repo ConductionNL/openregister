@@ -293,3 +293,4 @@ pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present
 2026-12-26T08:32:17Z jc-2 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
 - 2026-12-26T08:37:50Z jc-2 end ConductionNL/openregister#17087 docs PR #17417 opened (covers what is on main)
 - 2026-12-26T08:37:50Z jc-2 run-end 25m reason:other: one story done, 45 min target not reached stories:ConductionNL/openregister#17087
+2026-12-26T08:38:45Z jc-3 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
