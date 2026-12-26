@@ -480,3 +480,6 @@ pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present
 2026-12-26T18:07:23Z jc-7 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
 2026-12-26T18:25:04Z jc-1 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
 - 2026-12-26T18:28:16Z jc-1 run-end 12m reason:other: review queue empty, own PRs all approved, portaliq#5245 waits on shillinq#4397, coverage slice needs Playwright stack not built; claim on stackiq#3027 released stories:none
+2026-12-26T18:31:37Z jc-2 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
+- 2026-12-26T18:38:01Z jc-2 end ConductionNL/shillinq#4222 slice PR #4422 (intercompany tolerance tests)
+- 2026-12-26T18:38:01Z jc-2 run-end 20m reason:other: one coverage slice shillinq#4422; shillinq#4376 held by jc-4, nextcloud-vue#3662 needs the demo sweep stack; claims released stories:ConductionNL/shillinq#4222
