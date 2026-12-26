@@ -833,7 +833,7 @@ Db/FlowVersionMapper.php,75,Db,Flows,Flows/Db/FlowVersionMapper.php,3,,Processes
 Db/FormLink.php,48,Db,Integrations,Integrations/Db/FormLink.php,0,,Integrations
 Db/FormLinkMapper.php,34,Db,Integrations,Integrations/Db/FormLinkMapper.php,0,341,Integrations
 Db/FormSubmissionRef.php,10,Db,Integrations,Integrations/Db/FormSubmissionRef.php,0,,Integrations
-Db/GdprEntity.php,52,Db,Compliance,Compliance/Db/GdprEntity.php,9,372,Compliance
+Db/GdprEntity.php,52,Db,Compliance,Compliance/Db/GdprEntity.php,9,372,Kernel
 Db/GdprEntityMapper.php,55,Db,Compliance,Compliance/Db/GdprEntityMapper.php,10,370,Compliance
 Db/HandoffQueueEntry.php,62,Db,Integrations,Integrations/Db/HandoffQueueEntry.php,0,,Integrations
 Db/HandoffQueueEntryMapper.php,48,Db,Integrations,Integrations/Db/HandoffQueueEntryMapper.php,0,,Integrations
@@ -2480,7 +2480,7 @@ Service/DeckLinkService.php,331,Service,Integrations,Integrations/Service/DeckLi
 Service/DeckRowMapper.php,47,Service,Integrations,Integrations/Service/DeckRowMapper.php,0,,Integrations
 Service/DeepLinkRegistryService.php,186,Service,Integrations,Integrations/Service/DeepLinkRegistryService.php,0,134,Integrations
 Service/Deferral/DeferredEntryObjectResolver.php,55,Service,Flows,Flows/Service/Deferral/DeferredEntryObjectResolver.php,0,363,Core
-Service/Deferral/DeferredListenerContext.php,50,Service,Flows,Flows/Service/Deferral/DeferredListenerContext.php,73,391,Core
+Service/Deferral/DeferredListenerContext.php,50,Service,Flows,Flows/Service/Deferral/DeferredListenerContext.php,73,391,Kernel
 Service/Deferral/ListenerDeferralService.php,206,Service,Flows,Flows/Service/Deferral/ListenerDeferralService.php,98,111,Core
 Service/Delegation/DelegationConsentService.php,120,Service,Access,Access/Service/Delegation/DelegationConsentService.php,0,,Core
 Service/Delegation/DelegationNotifier.php,69,Service,Access,Access/Service/Delegation/DelegationNotifier.php,0,,Core
@@ -3457,7 +3457,7 @@ Service/ObjectSource/UserDirectoryObjectSourceProvider.php,99,Service,Service,Se
 Service/ObjectSource/ViewObjectSourceProvider.php,130,Service,Service,Service/ObjectSource/ViewObjectSourceProvider.php,0,,Core
 Service/ObjectSource/WritableObjectSourceProvider.php,11,Service,Service,Service/ObjectSource/WritableObjectSourceProvider.php,0,,Core
 Service/ObjectSourceRead.php,14,Service,Service,Service/ObjectSourceRead.php,0,,Core
-Service/ObjectTranslationRequest.php,14,Service,Flows,Flows/Service/ObjectTranslationRequest.php,0,,Core
+Service/ObjectTranslationRequest.php,14,Service,Flows,Flows/Service/ObjectTranslationRequest.php,0,,Kernel
 Service/Observability/OpenRegisterMetricsProvider.php,12,Service,Platform,Platform/Service/Observability/OpenRegisterMetricsProvider.php,0,,Integrations
 Service/Observability/WebhookRetryMetricsProvider.php,20,Service,Platform,Platform/Service/Observability/WebhookRetryMetricsProvider.php,0,,Integrations
 Service/OpenProjectLinkService.php,287,Service,Integrations,Integrations/Service/OpenProjectLinkService.php,0,,Integrations
@@ -4089,7 +4089,7 @@ Listener/Support/,,Listener,,,,,Processes
 Listener/Support/ConflictVeto.php,10,Listener,,,0,,Core
 Listener/Support/SurvivorshipResolvers.php,14,Listener,,,0,,Core
 Listener/Support/EventSchemaLookup.php,,Listener,,,0,,Kernel
-Listener/Support/HandlesObjectDeletion.php,,Listener,,,0,,Core
+Listener/Support/HandlesObjectDeletion.php,,Listener,,,0,,Kernel
 Mcp/,,Mcp,,,,,Integrations
 Middleware/,,Middleware,,,,,Platform
 Notification/,,Notification,,,,,Notifications
@@ -4556,7 +4556,7 @@ Db/TranslationBackfillScope.php,,Db,,,,,Core
 Db/TranslationEdit.php,,Db,,,,,Core
 Db/TranslationFilter.php,,Db,,,,,Core
 Db/TranslationMapperInterface.php,,Db,,,,,Core
-Db/TranslationSlot.php,,Db,,,,,Core
+Db/TranslationSlot.php,,Db,,,,,Kernel
 Db/TranslationSourceLanguageBackfillInterface.php,,Db,,,,,Kernel
 Db/TypedFieldsJson.php,,Db,,,,,Kernel
 Db/TypedFieldsJsonTrait.php,,Db,,,,,Kernel
@@ -4617,7 +4617,7 @@ Listener/ListenerBootstrap.php,,Listener,,,,,Platform
 Listener/ListenerClassesInterface.php,,Listener,,,,,Core
 Listener/NotificationsAnnotationInstallListener.php,,Listener,,,,,Notifications
 Listener/NotifyPushBatch.php,,Listener,,,,,Platform
-Listener/NotifyPushBatchInterface.php,,Listener,,,,,Core
+Listener/NotifyPushBatchInterface.php,,Listener,,,,,Kernel
 Listener/NotifyPushRun.php,,Listener,,,,,Platform
 Listener/PlatformListenerBindings.php,,Listener,,,,,Platform
 Listener/ObjectEventFilterRun.php,,Listener,,,,,Core
@@ -4629,7 +4629,7 @@ Listener/PartyAddressUnionRun.php,,Listener,,,,,Processes
 Listener/Support/PartyMergeMemos.php,,Listener,,,,,Processes
 Listener/Support/PartyMergeReversal.php,,Listener,,,,,Processes
 Listener/PresencePushInterface.php,,Listener,,,,,Core
-Listener/SchemaFlowImportListenerInterface.php,,Listener,,,,,Core
+Listener/SchemaFlowImportListenerInterface.php,,Listener,,,,,Kernel
 Listener/StateFieldSaveRun.php,,Listener,,,,,Processes
 Listener/SurvivorshipRecomputeRun.php,,Listener,,,,,Core
 Listener/UniqueConstraintListenerInterface.php,,Listener,,,,,Core
@@ -4804,7 +4804,7 @@ Service/OperationsConsoleServiceInterface.php,,Service,,,,,Configuration
 Service/OrganisationUsageServiceInterface.php,,Service,,,,,Core
 Service/PersonLinkChange.php,,Service,,,,,Integrations
 Service/PersonLinkPlacement.php,,Service,,,,,Integrations
-Service/PersonLinkRef.php,,Service,,,,,Integrations
+Service/PersonLinkRef.php,,Service,,,,,Kernel
 Service/PersonLinkServiceInterface.php,,Service,,,,,Integrations
 Service/PersonLinkTarget.php,,Service,,,,,Integrations
 Service/PersonLinkTargets.php,,Service,,,,,Integrations
@@ -6183,7 +6183,7 @@ Db/AuditTrail/PurposeRefusal.php,,Db,,,,,Core
 Db/AuditTrail/SharedMasterDataRefusal.php,,Db,,,,,Core
 Db/AuditTrail/SharedMasterDataRefusalOptions.php,,Db,,,,,Core
 Db/AuditTrail/ToolInvocation.php,,Db,,,,,Kernel
-Service/Calculation/CalculationPayload.php,,Service,,,,,Core
+Service/Calculation/CalculationPayload.php,,Service,,,,,Kernel
 Controller/RemoteObjectGrantController.php,,Controller,,,,,Core
 Service/Rbac/RemoteGrantObjectReader.php,,Service,,,,,Core
 Service/Rbac/RemoteSharedObjects.php,,Service,,,,,Core
