@@ -178,3 +178,4 @@ pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=prese
 2026-12-26T12:45:29Z rn-2 end review integriq#5323, shillinq#4213 approved; hermiq#2469 changes (too large)
 - 2026-12-26T12:45:29Z rn-2 run-end 12m reason:other: review queue emptied; every ready story listed was already built and awaiting review or merge stories:ConductionNL/integriq#5323,ConductionNL/shillinq#4213,ConductionNL/hermiq#2469
 2026-12-26T12:47:26Z rn-3 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
+- 2026-12-26T12:49:00Z rn-3 run-end 8m reason:other: review queue held only a 124-file conflict PR (hermiq#2469) already assigned elsewhere; every ready/assigned story checked (portaliq#5112,5134,5090-5093,5198) is built and waiting on review, merge or queued CI stories:none
