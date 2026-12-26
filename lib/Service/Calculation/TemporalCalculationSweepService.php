@@ -44,10 +44,12 @@ namespace OCA\OpenRegister\Service\Calculation;
 use OCA\OpenRegister\Db\MagicMapper\MagicTableRowReaderInterface;
 use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\Schema;
+use OCA\OpenRegister\Service\Calculation\TemporalSweep\SweepPages;
 use OCA\OpenRegister\Service\Calculation\TemporalSweep\SweepTarget;
 use OCA\OpenRegister\Service\Calculation\TemporalSweep\TemporalCalculations;
 use OCA\OpenRegister\Service\Calculation\TemporalSweep\TemporalSchemaScan;
 use OCA\OpenRegister\Service\Calculation\TemporalSweep\TemporalSchemaSweeper;
+use OCA\OpenRegister\Service\Calculation\TemporalSweep\TemporalSweepCursor;
 
 /**
  * Re-materialise `now`-dependent calculations for untouched objects.
@@ -60,6 +62,15 @@ use OCA\OpenRegister\Service\Calculation\TemporalSweep\TemporalSchemaSweeper;
  *   (Requirement: Time-dependent calculated fields re-evaluate without object writes)
  */
 class TemporalCalculationSweepService implements TemporalCalculationSweepServiceInterface {
+
+	/**
+	 * Pages one run may read over every table: 50 pages of 200 rows. A larger
+	 * sweep stops there and the next run continues from the stored cursor.
+	 *
+	 * @var int
+	 */
+	public const PAGES_PER_RUN = 50;
+
 	/**
 	 * Constructor.
 	 *
@@ -67,12 +78,14 @@ class TemporalCalculationSweepService implements TemporalCalculationSweepService
 	 * @param TemporalCalculations $calculations Materialised and `now`-dependent calculation detection.
 	 * @param TemporalSchemaSweeper $sweeper Sweeps the objects of one temporal schema.
 	 * @param MagicTableRowReaderInterface $objectMapper Raw per-table object enumeration.
+	 * @param TemporalSweepCursor $cursor Where a sweep that ran out of pages stopped.
 	 */
 	public function __construct(
 		private readonly TemporalSchemaScan $scan,
 		private readonly TemporalCalculations $calculations,
 		private readonly TemporalSchemaSweeper $sweeper,
 		private readonly MagicTableRowReaderInterface $objectMapper,
+		private readonly TemporalSweepCursor $cursor,
 	) {
 
 	}//end __construct()
@@ -101,27 +114,45 @@ class TemporalCalculationSweepService implements TemporalCalculationSweepService
 	}//end runSweep()
 
 	/**
-	 * Sweep every temporal schema that a register holds.
+	 * Sweep every temporal schema that a register holds, from the stored cursor on.
+	 *
+	 * A run reads at most PAGES_PER_RUN pages. When they run out mid-table the
+	 * cursor keeps the schema and row offset, and the next run starts there.
+	 * A run that reaches the end of the last table clears the cursor.
 	 *
 	 * @param array<int, Schema> $schemas Every schema.
 	 * @param array<string, int> $summary Running summary counters (by reference).
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/changes/temporal-sweep-paged/specs/dsar-deadline-escalation/spec.md
 	 */
 	private function sweepAll(array $schemas, array &$summary): void {
 		$registers = $this->scan->registers();
-		foreach ($schemas as $schema) {
+		[$first, $offset] = $this->cursor->position(schemas: $schemas);
+		$pages = new SweepPages(pagesLeft: self::PAGES_PER_RUN);
+		foreach (array_slice(array_values($schemas), $first) as $schema) {
 			$summary['schemasScanned']++;
 			$target = $this->targetFor(schema: $schema, registers: $registers);
 			if ($target === null) {
+				$offset = 0;
 				continue;
 			}
 
 			$summary['temporalSchemas']++;
-			foreach ($this->sweeper->sweep(target: $target, rows: $this->objectMapper) as $counter => $count) {
+			$pages->start(offset: $offset);
+			$offset = 0;
+			foreach ($this->sweeper->sweep(target: $target, rows: $this->objectMapper, pages: $pages) as $counter => $count) {
 				$summary[$counter] += $count;
 			}
-		}
+
+			if ($pages->complete === false) {
+				$this->cursor->stopAt(schema: $schema, offset: $pages->offset);
+				return;
+			}
+		}//end foreach
+
+		$this->cursor->clear();
 	}//end sweepAll()
 
 	/**
