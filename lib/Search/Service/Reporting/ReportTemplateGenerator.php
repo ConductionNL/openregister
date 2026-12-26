@@ -79,12 +79,12 @@ class ReportTemplateGenerator {
 	 *
 	 * @param ReportSectionQuery  $sectionQuery  Counts each section with the caller's rights.
 	 * @param ReportRenderService $renderService Writes the report in the chosen format.
-	 * @param ReportTemplateAudience|null $audience Decides who may render a template that names an audience; without it such a template is refused.
+	 * @param ReportTemplateServices $services The audience check and the export package renderer, each optional.
 	 */
 	public function __construct(
 		private readonly ReportSectionQuery $sectionQuery,
 		private readonly ReportRenderService $renderService,
-		private readonly ?ReportTemplateAudience $audience = null,
+		private readonly ReportTemplateServices $services = new ReportTemplateServices(),
 	) {
 	}//end __construct()
 
@@ -102,6 +102,8 @@ class ReportTemplateGenerator {
 	 * @throws \RuntimeException When a section's register or schema does not exist.
 	 *
 	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-configurable-report-templates
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) ReportSectionWithin is a stateless helper over the template's sections.
 	 */
 	public function generate(array $template, ReportPeriod $period, string $format): array {
 		$this->assertAudience(template: $template);
@@ -109,16 +111,16 @@ class ReportTemplateGenerator {
 			new ReportFiscalYear(startMonth: (int)$template['fiscalYearStart']);
 		}
 
+		if ($format === ReportExportPackageRender::FORMAT_JSON) {
+			return $this->packageRender()->render(template: $template, period: $period);
+		}
+
 		$sections = $this->sections(template: $template);
-		$byPosition = [];
-		$keys       = [];
-		$sets       = [];
+		[$byPosition, $keys, $sets] = [[], [], []];
 		foreach (ReportSectionWithin::computingOrder(sections: $sections) as $position) {
 			$section = $sections[$position];
 			$current = $this->resolvedSection(template: $template, section: $section, period: $period, sets: $sets);
-			if (is_string($section['within'] ?? null) === true) {
-				$current['data'] = ReportSectionWithin::limited(data: $current['data'], keys: ($keys[$section['within']] ?? []));
-			}
+			$current['data'] = $this->withinLimited(data: $current['data'], within: self::withinKeys(section: $section, keys: $keys));
 
 			if (is_string($section['key'] ?? null) === true) {
 				$keys[$section['key']] = ReportSectionWithin::keysOf(data: $current['data']);
@@ -140,6 +142,58 @@ class ReportTemplateGenerator {
 	}//end generate()
 
 	/**
+	 * The export package renderer.
+	 *
+	 * @return ReportExportPackageRender
+	 *
+	 * @throws InvalidArgumentException When none is wired.
+	 *
+	 * @spec openspec/changes/report-export-package/specs/rapportage-bi-export/spec.md#requirement-a-template-may-map-its-rows-to-an-export-package
+	 */
+	private function packageRender(): ReportExportPackageRender {
+		if ($this->services->package === null) {
+			throw new InvalidArgumentException('An export package is not available here');
+		}
+
+		return $this->services->package;
+	}//end packageRender()
+
+	/**
+	 * The group keys of the section a section is limited to, or null when it names no `within`.
+	 *
+	 * @param array<string, mixed>              $section The section.
+	 * @param array<string, array<int, string>> $keys    The group keys of the sections computed so far, by key.
+	 *
+	 * @return array<int, string>|null
+	 */
+	private static function withinKeys(array $section, array $keys): ?array {
+		$within = ($section['within'] ?? null);
+		if (is_string($within) === false) {
+			return null;
+		}
+
+		return ($keys[$within] ?? []);
+	}//end withinKeys()
+
+	/**
+	 * A section's data limited to the given group keys, or as it is when there are none to limit to.
+	 *
+	 * @param array<string, mixed>    $data   The section's data.
+	 * @param array<int, string>|null $within The keys, or null.
+	 *
+	 * @return array<string, mixed>
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) ReportSectionWithin is a stateless helper over the template's sections.
+	 */
+	private function withinLimited(array $data, ?array $within): array {
+		if ($within === null) {
+			return $data;
+		}
+
+		return ReportSectionWithin::limited(data: $data, keys: $within);
+	}//end withinLimited()
+
+	/**
 	 * Refuse a template whose audience the signed-in user is outside of; one that names an audience is refused when nobody can decide.
 	 *
 	 * @param array<string, mixed> $template The template.
@@ -154,11 +208,11 @@ class ReportTemplateGenerator {
 			return;
 		}
 
-		if ($this->audience === null) {
+		if ($this->services->audience === null) {
 			throw new NotAuthorizedException(message: 'You may not render this report template.');
 		}
 
-		$this->audience->assertAllowed(template: $template);
+		$this->services->audience->assertAllowed(template: $template);
 	}//end assertAudience()
 
 	/**
