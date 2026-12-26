@@ -144,31 +144,38 @@ final class TriggerCalendarMoment {
 			$moment = $date->sub($months);
 		}
 
-		if ($interval->d > 0) {
+		foreach (self::workingSteps(sign: $sign, interval: $interval) as [$value, $unit]) {
 			$moment = $this->calculator->add(
-				addition: new SlaAddition(
-					start: $moment,
-					value: (float)($sign * $interval->d),
-					unit: SlaCalculatorInterface::UNIT_BUSINESS_DAYS,
-					calendar: $calendar
-				)
-			);
-		}
-
-		$hours = (float) (($interval->h * 3600) + ($interval->i * 60) + $interval->s) / 3600.0;
-		if ($hours > 0) {
-			$moment = $this->calculator->add(
-				addition: new SlaAddition(
-					start: $moment,
-					value: ((float) $sign * $hours),
-					unit: SlaCalculatorInterface::UNIT_HOURS,
-					calendar: $calendar
-				)
+				addition: new SlaAddition(start: $moment, value: $value, unit: $unit, calendar: $calendar)
 			);
 		}
 
 		return self::opening(moment: $moment->setTimezone(new DateTimeZone($calendar->getTimezone())), calendar: $calendar);
 	}//end counted()
+
+	/**
+	 * The working-time parts of an offset: its days as business days, then its time as hours.
+	 *
+	 * A part that is zero is left out, so a calendar without hours never counts an empty step.
+	 *
+	 * @param integer      $sign     1 or -1.
+	 * @param DateInterval $interval The unsigned offset.
+	 *
+	 * @return list<array{0: float, 1: string}> The signed value and the calculator unit of each part.
+	 */
+	private static function workingSteps(int $sign, DateInterval $interval): array {
+		$steps = [];
+		if ($interval->d > 0) {
+			$steps[] = [(float)($sign * $interval->d), SlaCalculatorInterface::UNIT_BUSINESS_DAYS];
+		}
+
+		$hours = (float) (($interval->h * 3600) + ($interval->i * 60) + $interval->s) / 3600.0;
+		if ($hours > 0) {
+			$steps[] = [((float) $sign * $hours), SlaCalculatorInterface::UNIT_HOURS];
+		}
+
+		return $steps;
+	}//end workingSteps()
 
 	/**
 	 * The moment itself when it falls in working hours, else the next opening.
