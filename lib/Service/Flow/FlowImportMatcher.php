@@ -15,7 +15,7 @@
  *
  * @link https://www.OpenRegister.nl
  *
- * @spec openspec/changes/portable-flows/specs/flow-portability/spec.md
+ * @spec openspec/specs/flow-portability/spec.md
  */
 
 declare(strict_types=1);
@@ -31,7 +31,7 @@ use OCP\AppFramework\Db\DoesNotExistException;
  *
  * @SuppressWarnings(PHPMD.StaticAccess) FlowIdentity::slugify() and isUuid() are pure functions.
  *
- * @spec openspec/changes/portable-flows/specs/flow-portability/spec.md#requirement-an-import-matches-a-flow-by-uuid-then-by-app-and-slug
+ * @spec openspec/specs/flow-portability/spec.md#requirement-an-import-matches-a-flow-by-uuid-then-by-app-and-slug
  */
 class FlowImportMatcher {
 

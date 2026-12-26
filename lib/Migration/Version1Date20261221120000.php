@@ -22,7 +22,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/portable-flows/specs/flow-portability/spec.md
+ * @spec openspec/specs/flow-portability/spec.md
  */
 
 declare(strict_types=1);
@@ -37,7 +37,7 @@ use OCP\Migration\IOutput;
 /**
  * Adds the flow identity columns and their indexes.
  *
- * @spec openspec/changes/portable-flows/specs/flow-portability/spec.md
+ * @spec openspec/specs/flow-portability/spec.md
  */
 class Version1Date20261221120000 extends TargetedMigrationStep {
 
@@ -52,7 +52,7 @@ class Version1Date20261221120000 extends TargetedMigrationStep {
 	 *
 	 * @return ISchemaWrapper|null The schema.
 	 *
-	 * @spec openspec/changes/portable-flows/specs/flow-portability/spec.md
+	 * @spec openspec/specs/flow-portability/spec.md
 	 */
 	#[\Override]
 	protected function changeTargetedSchema(IOutput $output, Closure $schemaClosure, array $options): ?ISchemaWrapper {

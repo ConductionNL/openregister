@@ -172,7 +172,7 @@ final class FlowTriggerFilter {
 	 *
 	 * @return bool
 	 *
-	 * @spec openspec/changes/portable-flows/specs/flow-portability/spec.md#requirement-a-flow-reference-may-be-a-slug
+	 * @spec openspec/specs/flow-portability/spec.md#requirement-a-flow-reference-may-be-a-slug
 	 */
 	private function namesWriter(string $reference, array $context): bool {
 		$writer = strtolower(trim((string)($context[FlowFiringOrigin::FLOW] ?? '')));

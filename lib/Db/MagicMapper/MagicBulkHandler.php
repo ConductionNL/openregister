@@ -224,7 +224,7 @@ class MagicBulkHandler {
 	 *
 	 * @return array<string, list<array<string, mixed>>> The rows by column signature.
 	 *
-	 * @spec openspec/changes/portable-flows/specs/object-save-semantics/spec.md#requirement-a-bulk-update-writes-what-a-row-carries-and-keeps-what-it-omits
+	 * @spec openspec/specs/object-save-semantics/spec.md#requirement-a-bulk-update-writes-what-a-row-carries-and-keeps-what-it-omits
 	 */
 	public static function rowsByShape(array $rows): array {
 		$groups = [];

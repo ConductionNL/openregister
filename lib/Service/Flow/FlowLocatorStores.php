@@ -54,7 +54,7 @@ final class FlowLocatorStores {
 	 *
 	 * @return FlowReferences The resolver over the flow mapper.
 	 *
-	 * @spec openspec/changes/portable-flows/specs/flow-portability/spec.md#requirement-a-flow-reference-may-be-a-slug
+	 * @spec openspec/specs/flow-portability/spec.md#requirement-a-flow-reference-may-be-a-slug
 	 */
 	public function references(): FlowReferences {
 		return new FlowReferences(mapper: $this->mapper);

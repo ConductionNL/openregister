@@ -110,7 +110,7 @@ class FlowService implements FlowServiceInterface {
 	 *
 	 * @return string|null The organisation uuid.
 	 *
-	 * @spec openspec/changes/portable-flows/specs/flow-portability/spec.md#requirement-an-import-matches-a-flow-by-uuid-then-by-app-and-slug
+	 * @spec openspec/specs/flow-portability/spec.md#requirement-an-import-matches-a-flow-by-uuid-then-by-app-and-slug
 	 */
 	public function activeOrganisation(): ?string {
 		return $this->caller()->activeOrganisation();
