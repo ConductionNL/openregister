@@ -4330,7 +4330,7 @@ BackgroundJob/JobRuntime.php,,BackgroundJob,,,,,Kernel
 BackgroundJob/OpenTimerPages.php,,BackgroundJob,,,,,Processes
 BackgroundJob/ProcessingLogPrune.php,,BackgroundJob,,,,,Compliance
 BackgroundJob/RecomputeTimersForCalendarJobServices.php,,BackgroundJob,,,,,Processes
-BackgroundJob/RecordedJobRuntime.php,,BackgroundJob,,,,,Core
+BackgroundJob/RecordedJobRuntime.php,,BackgroundJob,,,,,Kernel
 BackgroundJob/TransferAttemptRun.php,,BackgroundJob,,,,,Compliance
 BulkAction/ApplyRuleActionInterface.php,,BulkAction,,,,,Processes
 BulkAction/AssignActionInterface.php,,BulkAction,,,,,Processes
@@ -5730,8 +5730,8 @@ Command/Support/PurgeSwitches.php,,Command,,,,,Core
 Command/Support/RematerialiseEvaluation.php,,Command,,,,,Processes
 Command/Support/RematerialiseStorage.php,,Command,,,,,Processes
 Db/Flow/FlowJson.php,,Db,,,,,Processes
-Service/Operations/JobRunStart.php,,Service,,,,,Core
-Service/Operations/JobRunContext.php,,Service,,,,,Core
+Service/Operations/JobRunStart.php,,Service,,,,,Kernel
+Service/Operations/JobRunContext.php,,Service,,,,,Kernel
 Service/Export/Odt/OfficeHtmlPdfConverter.php,,Service,,,,,Configuration
 BackgroundJob/Support/ViewAlertCheck.php,,BackgroundJob,,,,,Search
 BackgroundJob/Support/ViewAlertSweepSources.php,,BackgroundJob,,,,,Search
