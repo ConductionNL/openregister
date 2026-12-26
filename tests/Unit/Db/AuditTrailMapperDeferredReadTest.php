@@ -156,10 +156,32 @@ class AuditTrailMapperDeferredReadTest extends TestCase {
 	 * @return void
 	 */
 	public function testAFullBufferWritesItself(): void {
-		for ($id = 1; $id <= AuditTrailMapper::DEFERRED_READS_MAX; $id++) {
+		for ($id = 1; $id <= AuditTrailMapper::DEFERRED_READS_MAX + 1; $id++) {
 			$this->mapper->deferRead(object: self::object($id));
 		}
 
 		$this->assertCount(AuditTrailMapper::DEFERRED_READS_MAX, $this->readRows());
 	}//end testAFullBufferWritesItself()
+
+	/**
+	 * The row returned is never written yet, also when it fills the buffer, so a caller can add to it.
+	 *
+	 * @return void
+	 */
+	public function testTheRowThatFillsTheBufferCanStillBeAddedTo(): void {
+		for ($id = 1; $id < AuditTrailMapper::DEFERRED_READS_MAX; $id++) {
+			$this->mapper->deferRead(object: self::object($id));
+		}
+
+		$last = $this->mapper->deferRead(object: self::object(AuditTrailMapper::DEFERRED_READS_MAX));
+		$this->assertSame([], $this->readRows());
+		$last->setResultSummary(['reportTemplate' => 'throughput']);
+		$this->mapper->flushDeferredReads();
+
+		$qb = $this->database->idbConnection()->getQueryBuilder();
+		$qb->select('result_summary')->from('openregister_audit_trails')
+			->where($qb->expr()->eq('object_uuid', $qb->createNamedParameter(sprintf('11111111-1111-4111-8111-%012d', AuditTrailMapper::DEFERRED_READS_MAX))));
+		$summary = $qb->executeQuery()->fetchOne();
+		$this->assertStringContainsString('throughput', (string)$summary);
+	}//end testTheRowThatFillsTheBufferCanStillBeAddedTo()
 }//end class

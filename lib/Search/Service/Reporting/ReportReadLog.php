@@ -1,0 +1,101 @@
+<?php
+
+/**
+ * The read trail of one report render.
+ *
+ * SPDX-License-Identifier: EUPL-1.2
+ * SPDX-FileCopyrightText: 2026 Conduction B.V.
+ *
+ * @category Service
+ * @package  OCA\OpenRegister\Search\Service\Reporting
+ *
+ * @author    Conduction Development Team <dev@conduction.nl>
+ * @copyright 2026 Conduction B.V.
+ * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
+ *
+ * @link https://OpenRegister.app
+ *
+ * @spec openspec/changes/report-read-logging/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-configurable-report-templates
+ */
+
+declare(strict_types=1);
+
+namespace OCA\OpenRegister\Search\Service\Reporting;
+
+use OCA\OpenRegister\Kernel\Contracts\Core\Audit\ReadRecorderInterface;
+
+/**
+ * Writes one `read` audit entry per object a template's render counted.
+ *
+ * The section query calls it for a template with `logReads: true`. The entries are deferred:
+ * each is built at the render, attributed to the user who rendered it, and
+ * all are written in one go when the request ends. An object that two
+ * sections count is logged once per render. Each entry names the template in
+ * its result summary, which the hash chain covers when the entry is written.
+ *
+ * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-configurable-report-templates
+ */
+final class ReportReadLog {
+	/**
+	 * Constructor.
+	 *
+	 * @param ReportRowReader       $rows  Reads a section's matching objects with the caller's rights.
+	 * @param ReadRecorderInterface $reads Builds the read entries and writes them when the request ends.
+	 */
+	public function __construct(
+		private readonly ReportRowReader $rows,
+		private readonly ReadRecorderInterface $reads,
+	) {
+	}//end __construct()
+
+	/**
+	 * Log a read of every object the render counted, once per object.
+	 *
+	 * @param array<string, mixed>                                       $template The template.
+	 * @param array<int, array{0: ReportSectionSource, 1: ReportPeriod}> $counted  Each section source with the period it counted.
+	 *
+	 * @return int The number of objects logged.
+	 *
+	 * @throws \OCA\OpenRegister\Exception\NotAuthorizedException When the caller may not read a section's schema.
+	 *
+	 * @spec openspec/changes/report-read-logging/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-configurable-report-templates
+	 */
+	public function record(array $template, array $counted): int {
+		$name = self::templateName(template: $template);
+		$seen = [];
+		foreach ($counted as [$source, $period]) {
+			[$register, $schema] = $this->rows->pair(registerRef: $source->register, schemaRef: $source->schema);
+			$filter = $period->narrow(filter: $source->filter, field: $source->dateField);
+			foreach ($this->rows->entities(register: $register, schema: $schema, filter: $filter) as $object) {
+				$key = (string)($object->getUuid() ?? $object->getId());
+				if (isset($seen[$key]) === true) {
+					continue;
+				}
+
+				$seen[$key] = true;
+				$entry = $this->reads->deferRead(object: $object);
+				$entry->setResultSummary(['reportTemplate' => $name]);
+			}
+		}
+
+		return count($seen);
+	}//end record()
+
+	/**
+	 * The name the read entries give the template: its id, uuid, slug or title.
+	 *
+	 * @param array<string, mixed> $template The template.
+	 *
+	 * @return string The first of those it carries, or an empty string.
+	 */
+	private static function templateName(array $template): string {
+		foreach (['id', 'uuid', 'slug', 'title', 'name'] as $key) {
+			$value = ($template[$key] ?? null);
+			if ((is_string($value) === true && $value !== '') || is_int($value) === true) {
+				return (string)$value;
+			}
+		}
+
+		return '';
+	}//end templateName()
+}//end class

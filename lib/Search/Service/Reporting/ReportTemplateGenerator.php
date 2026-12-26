@@ -17,6 +17,11 @@
  *               (`COUNT(status='afgehandeld') / COUNT(*) * 100`), rounded
  *               to `decimals`, with an optional threshold `level`.
  *
+ * A template with `"logReads": true` writes one `read` audit entry per
+ * object a render counted, once per object, attributed to the user who
+ * rendered it and naming the template; entries are written in bulk when
+ * the request ends. Without the option nothing is logged.
+ *
  * A section with `compareWithPreviousYear` is followed by the same section
  * over the period one year earlier. Sections run with the caller's rights:
  * a section the caller may not read refuses the whole report, so a report
@@ -70,11 +75,13 @@ class ReportTemplateGenerator {
 	 *
 	 * @param ReportSectionQuery  $sectionQuery  Counts each section with the caller's rights.
 	 * @param ReportRenderService $renderService Writes the report in the chosen format.
+	 * @param ReportReadLog|null          $readLog  Logs the counted objects of a template with `logReads: true`.
 	 * @param ReportTemplateAudience|null $audience Decides who may render a template that names an audience; without it such a template is refused.
 	 */
 	public function __construct(
 		private readonly ReportSectionQuery $sectionQuery,
 		private readonly ReportRenderService $renderService,
+		private readonly ?ReportReadLog $readLog = null,
 		private readonly ?ReportTemplateAudience $audience = null,
 	) {
 	}//end __construct()
@@ -96,30 +103,12 @@ class ReportTemplateGenerator {
 	 */
 	public function generate(array $template, ReportPeriod $period, string $format): array {
 		$this->assertAudience(template: $template);
-		$sections = $this->sections(template: $template);
-		$byPosition = [];
-		$keys       = [];
-		$sets       = [];
-		foreach (ReportSectionWithin::computingOrder(sections: $sections) as $position) {
-			$section = $sections[$position];
-			$current = $this->resolvedSection(template: $template, section: $section, period: $period, sets: $sets);
-			if (is_string($section['within'] ?? null) === true) {
-				$current['data'] = ReportSectionWithin::limited(data: $current['data'], keys: ($keys[$section['within']] ?? []));
-			}
-
-			if (is_string($section['key'] ?? null) === true) {
-				$keys[$section['key']] = ReportSectionWithin::keysOf(data: $current['data']);
-				$sets[$section['key']] = ['within' => count($keys[$section['key']]), 'groups' => count((array)($current['data']['groups'] ?? []))];
-			}
-
-			$byPosition[$position] = [$current];
-			if (($section['compareWithPreviousYear'] ?? false) === true) {
-				$byPosition[$position][] = $this->resolvedSection(template: $template, section: $section, period: $period->previousYear());
-			}
+		// Checked before anything is read, like the sections.
+		$logReads = self::logsReads(template: $template);
+		[$resolved, $counted] = $this->resolvedSections(template: $template, period: $period);
+		if ($logReads === true) {
+			$this->readLog?->record(template: $template, counted: $counted);
 		}
-
-		ksort($byPosition);
-		$resolved = array_merge(...array_values($byPosition));
 
 		$content = new ReportContent(
 			dashboard: $this->reportPayload(template: $template, period: $period, widgets: array_column($resolved, 'widget')),
@@ -128,6 +117,50 @@ class ReportTemplateGenerator {
 
 		return $this->renderService->renderContent(content: $content, format: $format);
 	}//end generate()
+
+	/**
+	 * Every section resolved over the period in template order, each compared section followed by its
+	 * previous year, and the source and period of every count for the read log. Sections are computed in
+	 * dependency order, so a `within` section sees the keys of the section it names.
+	 *
+	 * @param array<string, mixed> $template The template.
+	 * @param ReportPeriod         $period   The period.
+	 *
+	 * @return array{0: list<array{widget: array<string, mixed>, data: array<string, mixed>}>, 1: list<array{0: ReportSectionSource, 1: ReportPeriod}>}
+	 *
+	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-configurable-report-templates
+	 */
+	private function resolvedSections(array $template, ReportPeriod $period): array {
+		$sections   = $this->sections(template: $template);
+		$byPosition = [];
+		$keys       = [];
+		$sets       = [];
+		$counted    = [];
+		$within     = new ReportSectionWithin();
+		foreach ($within->computingOrder(sections: $sections) as $position) {
+			$section   = $sections[$position];
+			$source    = new ReportSectionSource(template: $template, section: $section);
+			$current   = $this->resolvedSection(template: $template, section: $section, period: $period, sets: $sets);
+			$counted[] = [$source, $period];
+			if (is_string($section['within'] ?? null) === true) {
+				$current['data'] = $within->limited(data: $current['data'], keys: ($keys[$section['within']] ?? []));
+			}
+
+			if (is_string($section['key'] ?? null) === true) {
+				$keys[$section['key']] = $within->keysOf(data: $current['data']);
+				$sets[$section['key']] = ['within' => count($keys[$section['key']]), 'groups' => count((array)($current['data']['groups'] ?? []))];
+			}
+
+			$byPosition[$position] = [$current];
+			if (($section['compareWithPreviousYear'] ?? false) === true) {
+				$byPosition[$position][] = $this->resolvedSection(template: $template, section: $section, period: $period->previousYear());
+				$counted[] = [$source, $period->previousYear()];
+			}
+		}//end foreach
+
+		ksort($byPosition);
+		return [array_merge(...array_values($byPosition)), $counted];
+	}//end resolvedSections()
 
 	/**
 	 * Refuse a template whose audience the signed-in user is outside of; one that names an audience is refused when nobody can decide.
@@ -175,6 +208,24 @@ class ReportTemplateGenerator {
 	}//end sections()
 
 	/**
+	 * Whether a template asks for its reads to be logged, checked before anything is read.
+	 *
+	 * @param array<string, mixed> $template The template.
+	 *
+	 * @return bool True for `logReads: true`; false when the option is absent or false.
+	 *
+	 * @throws InvalidArgumentException When `logReads` is set to anything but a boolean.
+	 */
+	private static function logsReads(array $template): bool {
+		$option = ($template['logReads'] ?? false);
+		if (is_bool($option) === false) {
+			throw new InvalidArgumentException('A report template\'s `logReads` MUST be true or false.');
+		}
+
+		return $option;
+	}//end logsReads()
+
+	/**
 	 * Refuse a section without a known type or the field its type needs.
 	 *
 	 * @param mixed      $section The section.
@@ -202,8 +253,7 @@ class ReportTemplateGenerator {
 
 		if ($type === 'metric') {
 			// Parsed before anything is read, so a typo is a 400 rather than half a report.
-			new ReportMetricExpression(expression: (string)($section['expression'] ?? ''));
-			ReportMetricLevel::thresholds(thresholds: ($section['thresholds'] ?? []));
+			$this->sectionQuery->assertMetric(section: $section);
 		}
 	}//end assertSection()
 

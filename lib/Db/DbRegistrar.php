@@ -110,6 +110,8 @@ final class DbRegistrar {
 		\OCA\OpenRegister\Kernel\Contracts\Core\AuditTrailResaveInterface::class => AuditTrailMapperInterface::class,
 		// The audit trail's read roles together (dashboard statistics, GraphQL), the same shared mapper.
 		\OCA\OpenRegister\Kernel\Contracts\Core\Audit\AuditReaderInterface::class => AuditTrailMapperInterface::class,
+		// The read entries of one object, written now or when the request ends (a report's read trail), the same shared mapper.
+		\OCA\OpenRegister\Kernel\Contracts\Core\Audit\ReadRecorderInterface::class => AuditTrailMapperInterface::class,
 		// The one-event writes (a duplicate-block override), the same shared mapper.
 		\OCA\OpenRegister\Kernel\Contracts\Core\Audit\EventRecorderInterface::class => AuditTrailMapperInterface::class,
 		// One object's trail by uuid (the RBAC object-trail reader), the same shared mapper.
