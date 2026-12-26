@@ -1007,7 +1007,7 @@ abstract class ExampleSetTestCase extends TestCase {
 			return $entry;
 		});
 		$mapper->method('findForObject')->willReturnCallback(
-			fn (string $objectUuid, ?string $visibility = null, int $limit = 50, int $offset = 0): array => array_values(
+			fn (string $objectUuid): array => array_values(
 				array_filter($this->timelineEntries, static fn (TimelineEntry $row): bool => $row->getObjectUuid() === $objectUuid)
 			)
 		);

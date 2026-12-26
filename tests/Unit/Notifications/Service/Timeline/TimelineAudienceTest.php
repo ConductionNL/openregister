@@ -162,7 +162,7 @@ class TimelineAudienceTest extends TestCase {
 	public function testTheListAsksTheMapperForTheReadersGroups(): void {
 		$this->readerGroups = ['behandelaars', 'admin'];
 		$this->mapper->expects($this->once())->method('findForObject')
-			->with('case-1', null, 50, 0, false, ['behandelaars', 'admin'])
+			->with('case-1', $this->callback(static fn (ListQuery $page): bool => $page->limit === 50 && $page->filters === []), ['behandelaars', 'admin'])
 			->willReturn([]);
 
 		$this->service()->listForObject($this->object(), new ListQuery(limit: 50));
