@@ -5620,6 +5620,9 @@ Service/Task/OverdueOpenTasks.php,,Service,,,,,Processes
 Event/ObjectWriteRequestEvent.php,,Event,,,,,Kernel
 Listener/WebhookRequestInterceptionListener.php,,Listener,,,,,Integrations
 BackgroundJob/Support/AbandonedFlowClaim.php,,BackgroundJob,,,,,Processes
+BackgroundJob/Support/CrashedSliceRecovery.php,,BackgroundJob,,,,,Processes
+BackgroundJob/Support/CrashedSliceResume.php,,BackgroundJob,,,,,Processes
+BackgroundJob/Support/FlowClaimReaper.php,,BackgroundJob,,,,,Processes
 BackgroundJob/Support/FlowReapRun.php,,BackgroundJob,,,,,Processes
 BackgroundJob/Support/AutoTransitionServices.php,,BackgroundJob,,,,,Processes
 BackgroundJob/Support/BulkJobServices.php,,BackgroundJob,,,,,Processes
@@ -6580,6 +6583,7 @@ Db/MagicMapper/MagicTombstoneReuse.php,,Db,,,,,Core
 Service/Lifecycle/LifecycleTransientInputs.php,,Service,,,,,Processes
 Db/FlowRun/FlowRunSampledJson.php,,Db,,,,,Processes
 Db/FlowRun/FlowRunTerminalPlaceItems.php,,Db,,,,,Processes
+Db/FlowRun/FlowRunSharedValues.php,,Db,,,,,Processes
 Repair/MigrateImportSourceSnapshots.php,,Repair,,,,,Core
 Event/ObjectNoteChangedEvent.php,,Event,,,,,Kernel
 Files/Service/NoteChangeAnnouncing.php,,Files,,,,,Files
@@ -6675,5 +6679,7 @@ Listener/DeclaredFlowRights.php,,Listener,,,,,Processes
 Controller/Support/SchemaImportPersister.php,,Controller,,,,,Core
 Controller/Support/SchemaImportSource.php,,Controller,,,,,Core
 Controller/Support/ScopeCatalogue.php,,Controller,,,,,Core
+Search/Service/Reporting/JsonReportWriter.php,,Search,,,,,Search
 Search/Service/Reporting/ReportTemplateAudience.php,,Search,,,,,Search
 Service/PropertyRbacWriteOnlyMethods.php,,Service,,,,,Core
+Service/SchemaImport/Rdf/,,Service,,,,,Core

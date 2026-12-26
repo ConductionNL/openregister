@@ -139,6 +139,7 @@ class TemporalCalculationSweepServiceGoldenTest extends TestCase {
 				logger: $logger
 			),
 			objectMapper: $this->objectMapper,
+			cursor: new \OCA\OpenRegister\Service\Calculation\TemporalSweep\TemporalSweepCursor(appConfig: $this->createMock(\OCP\IAppConfig::class)),
 		);
 
 	}//end setUp()
