@@ -50,4 +50,40 @@ class ExampleSetChangesCurrentTest extends TestCase {
 			(new ReflectionMethod(ExampleSetChangeTarget::class, 'current'))->invoke($target, ['register' => 'zaken', 'schema' => 'melding'], $earlier)
 		);
 	}//end testAnEarlierRowWithoutIdIsNotReadAgain()
+
+	/**
+	 * A change naming an earlier object reads that object, never the instance's matching rows.
+	 *
+	 * @return void
+	 */
+	public function testAChangeNamingAnEarlierObjectFindsOnlyThatObject(): void {
+		$store = $this->createMock(ExampleSetStore::class);
+		$store->method('idOf')->willReturn('');
+		$store->expects($this->never())->method('rowsMatching');
+		$earlier = ['title' => 'Melding'];
+
+		$found = (new ExampleSetChangeTarget($store))->of(
+			['register' => 'zaken', 'schema' => 'melding', 'object' => 'first', 'where' => []],
+			['objects' => ['first' => $earlier]]
+		);
+
+		$this->assertSame([$earlier], $found);
+	}//end testAChangeNamingAnEarlierObjectFindsOnlyThatObject()
+
+	/**
+	 * A change naming an object the fragment has not written finds nothing.
+	 *
+	 * @return void
+	 */
+	public function testAChangeNamingAnUnwrittenObjectFindsNothing(): void {
+		$store = $this->createMock(ExampleSetStore::class);
+		$store->expects($this->never())->method('rowsMatching');
+
+		$found = (new ExampleSetChangeTarget($store))->of(
+			['register' => 'zaken', 'schema' => 'melding', 'object' => 'missing', 'where' => []],
+			['objects' => []]
+		);
+
+		$this->assertSame([], $found);
+	}//end testAChangeNamingAnUnwrittenObjectFindsNothing()
 }//end class
