@@ -342,3 +342,9 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 2026-12-26T13:18:26Z bb-6 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
 - 2026-12-26T13:21:22Z bb-6 run-end 8m reason:other: review queue held by others, stackiq#3087 and openregister#17036 wait on Ruben (opcache setting, security review); no buildable story taken stories:none
 2026-12-26T13:25:21Z bb-7 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
+- 2026-12-26T13:28:49Z bb-3 end ConductionNL/shillinq#4359 PR #4362 up (nine booking schemas one required list), claim released
+- 2026-12-26T13:28:49Z bb-3 end ConductionNL/shillinq#4360 PR #4365 up (three schemas); BankReconciliation and intercompany asked as QUESTION
+- 2026-12-26T13:28:49Z bb-3 end ConductionNL/shillinq#4330 PR #4371 up (soft-close skippedSteps, trial balance via compute); revenue posting split to #4367
+- 2026-12-26T13:28:49Z bb-3 end ConductionNL/shillinq#4372 PR #4377 up (AnalyticalDimension one definition + duplicate check); #4325 split into #4372-#4376; #4326 split into #4359-#4360
+- 2026-12-26T13:28:49Z bb-3 end reviews approved: larpinq#1480, planninq#1773, buildiq#2648, shillinq#4350; CHANGES hermiq#2469 (62 conflicting files); decidiq#3272 closed
+- 2026-12-26T13:28:49Z bb-3 run-end 37m reason:context-full stories:ConductionNL/shillinq#4359,ConductionNL/shillinq#4360,ConductionNL/shillinq#4330,ConductionNL/shillinq#4372,ConductionNL/decidiq#3272
