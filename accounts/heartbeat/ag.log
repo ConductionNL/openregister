@@ -121,3 +121,6 @@ pat-check ag-1 as=algorithm-conduction expected=none pat=absent verdict=MISMATCH
 2026-12-26T02:43:13Z ag-4 start pat-check ag-4 as=algorithm-conduction expected=none pat=absent source=default type=? graphql=blocked write=WRITE expires=2026-12-26 verdict=MISMATCH
 2026-12-26T02:44:59Z ag-3 end ConductionNL/openregister#17277,#17223 reviewed (approve, fixed-and-handed-back); shillinq#4310 closed after merge
 2026-12-26T02:44:59Z ag-3 run-end 25m reason:other: stories left are in review, blocked on unmerged dependencies, or large refactors; stopped early stories:ConductionNL/openregister#17277,ConductionNL/openregister#17223,ConductionNL/shillinq#4310
+2026-12-26T02:47:36Z ag-4 end ConductionNL/openregister#17234 SQLite run done, PR #17239 awaits review
+2026-12-26T02:47:36Z ag-4 end ConductionNL/openregister#17284 PR #17285 opened
+- 2026-12-26T02:47:36Z ag-4 run-end 25m reason:other: two stories advanced, no further ready Sonnet story fit the time stories:ConductionNL/openregister#17234,ConductionNL/openregister#17284
