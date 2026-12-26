@@ -1554,6 +1554,7 @@ components:
       - ".*/lib/Service/ObjectSource/DbalInserter[.]php"
       - ".*/lib/Service/ObjectSource/DbalRowWriter[.]php"
       - ".*/lib/Service/ObjectSource/DbalSourceConnector[.]php"
+      - ".*/lib/Service/ObjectSource/DbalSelectStatements[.]php"
       - ".*/lib/Service/ObjectSource/DbalListClauses[.]php"
       - ".*/lib/Service/ObjectSource/DbalMetricRequest[.]php"
       - ".*/lib/Service/ObjectSource/DbalObjectRef[.]php"

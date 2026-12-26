@@ -34,8 +34,6 @@ namespace OCA\OpenRegister\Service\ObjectSource;
 
 use Doctrine\DBAL\Connection;
 use Doctrine\DBAL\Exception as DbalException;
-use Doctrine\DBAL\Query\QueryBuilder;
-use InvalidArgumentException;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\Schema;
@@ -44,10 +42,8 @@ use OCA\OpenRegister\Kernel\Contracts\SourceInterface;
 use OCA\OpenRegister\Service\Dbal\DatabaseIntrospectionService;
 use OCA\OpenRegister\Service\Dbal\DbalConnectionException;
 use OCA\OpenRegister\Service\Dbal\DbalConnectionFactory;
-use OCA\OpenRegister\Service\Dbal\ReadOnlyQueryGuard;
 use OCA\OpenRegister\Service\Dbal\ReadOnlyReadScope;
 use OCA\OpenRegister\Kernel\Contracts\DependencyRefusalInterface;
-use OCA\OpenRegister\Support\QueryLimit;
 use OCP\AppFramework\Db\DoesNotExistException;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
@@ -65,31 +61,6 @@ use Throwable;
  * @spec openspec/specs/dbal-virtual-registers/spec.md
  */
 class DbalObjectSourceProvider implements WritableObjectSourceProvider {
-	/**
-	 * Hard cap on rows returned by a single findAll() for a NUMERIC limit.
-	 *
-	 * An explicit unlimited (`limit=false`) bypasses it; an oversized number
-	 * does not. See {@see \OCA\OpenRegister\Support\QueryLimit}.
-	 *
-	 * @var int
-	 */
-	private const MAX_RESULTS = 1000;
-
-	/**
-	 * Default page size when the query does not request a limit.
-	 *
-	 * @var int
-	 */
-	private const DEFAULT_LIMIT = 200;
-
-	/**
-	 * Alias for the derived table wrapping a query-backed schema's definition
-	 * (`FROM (<query>) <alias>`). Distinctive to avoid colliding with any table
-	 * alias that appears inside the query definition itself.
-	 *
-	 * @var string
-	 */
-	private const DERIVED_ALIAS = 'or_src';
 
 	/**
 	 * Runs the pushed-down aggregations once the source and connection are resolved.
@@ -106,11 +77,11 @@ class DbalObjectSourceProvider implements WritableObjectSourceProvider {
 	private readonly ReadOnlyReadScope $readScope;
 
 	/**
-	 * Refuses a query-backed schema's SQL that is not a single read (design D-1).
+	 * Builds the find, list and count SELECTs and the FROM of a table or query-backed schema.
 	 *
-	 * @var ReadOnlyQueryGuard
+	 * @var DbalSelectStatements
 	 */
-	private readonly ReadOnlyQueryGuard $queryGuard;
+	private readonly DbalSelectStatements $selects;
 
 	/**
 	 * The readers of a source's config block: id shape, table and columns.
@@ -172,7 +143,7 @@ class DbalObjectSourceProvider implements WritableObjectSourceProvider {
 		$this->connector    = new DbalSourceConnector(connectionFactory: $connectionFactory, breakers: $guards->breakers);
 		$this->aggregator  = new DbalAggregator(logger: $logger);
 		$this->readScope   = $guards->readScope;
-		$this->queryGuard  = $guards->queryGuard;
+		$this->selects     = new DbalSelectStatements(config: $this->sourceConfig, queryGuard: $guards->queryGuard);
 	}//end __construct()
 
 	/**
@@ -340,7 +311,7 @@ class DbalObjectSourceProvider implements WritableObjectSourceProvider {
 	 */
 	private function findRow(DbalTarget $target): array|false {
 		try {
-			$qb = $this->findStatement(target: $target);
+			$qb = $this->selects->findStatement(target: $target);
 			$row = $this->readThrough(target: $target, read: static fn (): array|false => $qb->executeQuery()->fetchAssociative());
 		} catch (DbalException $e) {
 			$this->connector->countOutcome(connection: $target->connection, failed: true);
@@ -351,22 +322,6 @@ class DbalObjectSourceProvider implements WritableObjectSourceProvider {
 		$this->connector->countOutcome(connection: $target->connection, failed: false);
 		return $row;
 	}//end findRow()
-
-	/**
-	 * The statement that selects the one row whose key matches the reference's id.
-	 *
-	 * @param DbalTarget $target The opened table; its reference carries the id.
-	 *
-	 * @return QueryBuilder The statement.
-	 */
-	private function findStatement(DbalTarget $target): QueryBuilder {
-		$qb = $this->baseSelect(target: $target);
-		$pairs = $this->sourceConfig->idPairs(idColumns: $this->sourceConfig->idColumns(config: $target->ref->config), id: (string)$target->ref->id);
-		(new DbalStatement(qb: $qb, connection: $target->connection))->andEquals(pairs: $pairs);
-		$qb->setMaxResults(1);
-
-		return $qb;
-	}//end findStatement()
 
 	/**
 	 * Run one read on an opened table, inside the read-only scope when it is query-backed.
@@ -476,7 +431,7 @@ class DbalObjectSourceProvider implements WritableObjectSourceProvider {
 	 */
 	private function listRows(DbalTarget $target, array $query): array {
 		try {
-			$qb = $this->listStatement(target: $target, query: $query);
+			$qb = $this->selects->listStatement(target: $target, query: $query);
 			$rows = $this->readThrough(target: $target, read: static fn (): array => $qb->executeQuery()->fetchAllAssociative());
 		} catch (DbalException $e) {
 			$this->connector->countOutcome(connection: $target->connection, failed: true);
@@ -487,41 +442,6 @@ class DbalObjectSourceProvider implements WritableObjectSourceProvider {
 		$this->connector->countOutcome(connection: $target->connection, failed: false);
 		return $rows;
 	}//end listRows()
-
-	/**
-	 * The statement that selects one page of filtered, sorted rows.
-	 *
-	 * @param DbalTarget           $target The opened table.
-	 * @param array<string, mixed> $query  Query (filters/search/sort/limit/offset).
-	 *
-	 * @return QueryBuilder The statement.
-	 */
-	private function listStatement(DbalTarget $target, array $query): QueryBuilder {
-		$qb = $this->baseSelect(target: $target);
-		$clauses = $this->listClauses(target: $target, qb: $qb);
-		$clauses->filter(query: $query);
-		$clauses->sort(query: $query, columns: $target->columns);
-
-		$qb->setMaxResults($this->limit(query: $query));
-		$qb->setFirstResult(max(0, (int)($query['offset'] ?? 0)));
-
-		return $qb;
-	}//end listStatement()
-
-	/**
-	 * The filter, search and sort clauses of one statement on an opened table.
-	 *
-	 * @param DbalTarget   $target The opened table.
-	 * @param QueryBuilder $qb     The statement's query builder.
-	 *
-	 * @return DbalListClauses
-	 */
-	private function listClauses(DbalTarget $target, QueryBuilder $qb): DbalListClauses {
-		return new DbalListClauses(
-			statement: new DbalStatement(qb: $qb, connection: $target->connection),
-			filterable: $this->sourceConfig->filterableColumns(columns: $target->columns, config: $target->ref->config)
-		);
-	}//end listClauses()
 
 	/**
 	 * {@inheritDoc}
@@ -579,7 +499,7 @@ class DbalObjectSourceProvider implements WritableObjectSourceProvider {
 	 */
 	private function countRows(DbalTarget $target, array $query): int {
 		try {
-			$qb = $this->countStatement(target: $target, query: $query);
+			$qb = $this->selects->countStatement(target: $target, query: $query);
 			$total = $this->readThrough(target: $target, read: static fn (): mixed => $qb->executeQuery()->fetchOne());
 		} catch (DbalException $e) {
 			$this->connector->countOutcome(connection: $target->connection, failed: true);
@@ -590,22 +510,6 @@ class DbalObjectSourceProvider implements WritableObjectSourceProvider {
 		$this->connector->countOutcome(connection: $target->connection, failed: false);
 		return (int)$total;
 	}//end countRows()
-
-	/**
-	 * The `SELECT COUNT(*)` statement with the list's WHERE predicate.
-	 *
-	 * @param DbalTarget           $target The opened table.
-	 * @param array<string, mixed> $query  Query (filters/search).
-	 *
-	 * @return QueryBuilder The statement.
-	 */
-	private function countStatement(DbalTarget $target, array $query): QueryBuilder {
-		$qb = $target->connection->createQueryBuilder();
-		$qb->select('COUNT(*)')->from($this->fromExpression(connection: $target->connection, config: $target->ref->config));
-		$this->listClauses(target: $target, qb: $qb)->filter(query: $query);
-
-		return $qb;
-	}//end countStatement()
 
 	/**
 	 * Compute one metric live against the external table a reference's schema projects.
@@ -674,7 +578,7 @@ class DbalObjectSourceProvider implements WritableObjectSourceProvider {
 	 * @return DbalAggregationQuery The aggregator's query.
 	 */
 	private function aggregationQuery(DbalTarget $target, DbalAggregation $aggregation): DbalAggregationQuery {
-		$table = $this->fromExpression(connection: $target->connection, config: $target->ref->config);
+		$table = $this->selects->fromExpression(connection: $target->connection, config: $target->ref->config);
 
 		return $this->aggregator->query(from: new DbalFromClause(connection: $target->connection, table: $table), aggregation: $aggregation);
 	}//end aggregationQuery()
@@ -785,36 +689,6 @@ class DbalObjectSourceProvider implements WritableObjectSourceProvider {
 	}//end isDatabaseSource()
 
 	/**
-	 * Build a `SELECT <cols> FROM <source>` query with quoted identifiers.
-	 *
-	 * The FROM source is a quoted base table, or a `(<query>) src` derived table
-	 * for a query-backed schema (see {@see fromExpression()}).
-	 *
-	 * @param DbalTarget $target The opened table; its scalar columns are selected.
-	 *
-	 * @return QueryBuilder The query builder.
-	 *
-	 * @spec openspec/specs/dbal-virtual-registers/spec.md
-	 */
-	private function baseSelect(DbalTarget $target): QueryBuilder {
-		$connection = $target->connection;
-		$qb = $connection->createQueryBuilder();
-
-		$selects = [];
-		foreach ($target->columns as $column) {
-			$selects[] = $this->quote(connection: $connection, identifier: $column);
-		}
-
-		if ($selects === []) {
-			$selects = ['*'];
-		}
-
-		$qb->select(...$selects)->from($this->fromExpression(connection: $connection, config: $target->ref->config));
-
-		return $qb;
-	}//end baseSelect()
-
-	/**
 	 * Map a fetched row onto a non-persisted virtual ObjectEntity.
 	 *
 	 * @param DbalObjectRef        $ref The register, schema and config the row belongs to.
@@ -863,86 +737,6 @@ class DbalObjectSourceProvider implements WritableObjectSourceProvider {
 
 		return $this->readScope->run(connection: $connection, read: $read);
 	}//end readOf()
-
-	/**
-	 * The FROM expression for a read query: a quoted base-table identifier, or a
-	 * `(<query>) src` derived table when the schema is query-backed.
-	 *
-	 * The query definition is emitted verbatim as a sub-select (DBAL's
-	 * QueryBuilder::from() does not quote a raw expression), so it MUST be
-	 * trusted config authored by an administrator — never request input. It is
-	 * read-only: writes are rejected in {@see refuseReadOnlySchema()}.
-	 *
-	 * @param Connection $connection The DBAL connection.
-	 * @param array<string, mixed> $config The object-source config block.
-	 *
-	 * @return string The FROM expression (quoted table, or aliased sub-select).
-	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess) ReadOnlyReadScope is a stateless helper over its arguments; there is nothing to inject.
-	 */
-	private function fromExpression(Connection $connection, array $config): string {
-		if ($this->sourceConfig->isQueryBacked(config: $config) === true) {
-			$sql = trim((string)$config['query']);
-			try {
-				$this->queryGuard->assert(sql: $sql, platform: ReadOnlyReadScope::platformName(connection: $connection));
-			} catch (InvalidArgumentException $e) {
-				throw new DbalObjectSourceException('The query of this schema was refused: ' . $e->getMessage(), 422, $e);
-			}
-
-			return '(' . rtrim($sql, "; \t\n\r") . ') ' . self::DERIVED_ALIAS;
-		}
-
-		return $this->quote(connection: $connection, identifier: $this->sourceConfig->table(config: $config));
-	}//end fromExpression()
-
-	/**
-	 * The effective row limit for a findAll(), clamped to the hard cap.
-	 *
-	 * @param array<string, mixed> $query The OR query.
-	 *
-	 * @return int The clamped limit.
-	 *
-	 * @spec openspec/specs/dbal-virtual-registers/spec.md
-	 */
-	private function limit(array $query): ?int {
-		// An ABSENT limit still takes this provider's default. That is the one
-		// place the default belongs: these queries run against a FOREIGN
-		// database over which this app has no operational control, so a caller
-		// that says nothing gets a bounded page rather than that database's
-		// entire table.
-		if (array_key_exists('limit', $query) === false) {
-			return self::DEFAULT_LIMIT;
-		}
-
-		// An EXPLICIT unlimited is honoured, and is no longer rewritten into
-		// the default. This is the only way past the bound, and it has to be
-		// asked for by name.
-		$limit = QueryLimit::normalise(limit: $query['limit']);
-		if ($limit === null) {
-			return null;
-		}
-
-		// A NUMERIC limit is still capped. The cap is a deliberate protection
-		// (objects-crud: "List page size is bounded by a hard maximum") and it
-		// matters more here than anywhere else: this provider queries a FOREIGN
-		// database, so an accidental `limit=1000000` spends someone else's
-		// resources.
-		return min($limit, self::MAX_RESULTS);
-	}//end limit()
-
-	/**
-	 * Quote a SQL identifier through the connection's platform.
-	 *
-	 * @param Connection $connection The DBAL connection.
-	 * @param string $identifier The raw identifier.
-	 *
-	 * @return string The quoted identifier.
-	 *
-	 * @spec openspec/specs/dbal-virtual-registers/spec.md
-	 */
-	private function quote(Connection $connection, string $identifier): string {
-		return $connection->getDatabasePlatform()->quoteIdentifier($identifier);
-	}//end quote()
 
 	/**
 	 * {@inheritDoc}
