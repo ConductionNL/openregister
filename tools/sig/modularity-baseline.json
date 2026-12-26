@@ -554,6 +554,8 @@
   "lib/Kernel/Contracts/Core/ObjectWatchMarkersInterface.php",
   "lib/Kernel/Contracts/Core/ObjectWriteValidationInterface.php",
   "lib/Kernel/Contracts/Core/ObjectWriterInterface.php",
+  "lib/Kernel/Contracts/Core/OwnerHandoff.php",
+  "lib/Kernel/Contracts/Core/OwnerTarget.php",
   "lib/Kernel/Contracts/Core/PartyParentInterface.php",
   "lib/Kernel/Contracts/Core/PersonalStateSectionInterface.php",
   "lib/Kernel/Contracts/Core/PlacedAuditEntry.php",
@@ -1321,10 +1323,10 @@
  "exposed_loc": {
   "Compliance": 638,
   "Configuration": 121,
-  "Core": 17299,
+  "Core": 17319,
   "Files": 264,
   "Integrations": 2056,
-  "Kernel": 14146,
+  "Kernel": 14147,
   "Notifications": 894,
   "Platform": 0,
   "Processes": 615,
@@ -2131,7 +2133,7 @@
   "lib/Support/RouteUrlTemplate.php",
   "lib/Support/UnknownFilterKeys.php"
  ],
- "kernel_loc": 16991,
- "total_loc": 598379,
+ "kernel_loc": 16992,
+ "total_loc": 598512,
  "violation_degree": 0.0018
 }
