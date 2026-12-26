@@ -11,7 +11,7 @@ Built: `Version1Date20261121170000` adds `client` and rebuilds `idx_or_apicall_u
 
 ## 2. TypeScript library
 
-- [ ] 2.1 Create the TypeScript client under `clients/ts` with the client over the surface in design D-2, the version handling in D-3 and credential handling in D-7. Verify: `npm test` runs unit tests for the `API-Version` header, the one-time deprecation warning and `ContractWithdrawn` on a 410.
+- [x] 2.1 Create the TypeScript client under `clients/ts` with the client over the surface in design D-2, the version handling in D-3 and credential handling in D-7. Verify: `npm test` runs unit tests for the `API-Version` header, the one-time deprecation warning and `ContractWithdrawn` on a 410.
       Decided 26 Dec 2026 (openregister#16992, option b): both libraries live in this repository under `clients/ts` and `clients/python` and publish from here; the npm and PyPI accounts are Ruben's step. Started 26 Dec (jc-7): `clients/ts/src/index.ts` covers the D-2 surface, the D-3 version handling and the D-7 credential handling; `npm test` in `clients/ts` runs eight unit tests (the header, one deprecation warning, `ContractWithdrawn` on a 410, an unserved contract refused, no credential in an error). `npm run build` writes ESM and CommonJS builds, and `.github/workflows/client-ts.yml` runs the type check, the tests and the build on every pull request touching `clients/ts`. Open: the first publish (npm account, Ruben's step).
       Was blocked (5 Dec, or-11): sections 2 and 3 need two new organisation repositories and the npm and PyPI publishing accounts with provenance and trusted publishing (D-6). Creating repositories and package accounts is Ruben's call; queued in COORDINATOR-QUEUE.md. 1.3 and the install half of 4.1 wait on the first release.
 - [x] 2.2 Add the `generate` command writing register types with `openapi-typescript`. Verify: a test generates types for a fixture document and `tsc --noEmit` compiles a typed `objects.get<Zaak>()` call.
@@ -20,7 +20,7 @@ Built: `Version1Date20261121170000` adds `client` and rebuilds `idx_or_apicall_u
 
 ## 3. Python library
 
-- [ ] 3.1 Create the Python client under `clients/python` with the same surface, version and credential handling. Verify: `pytest` covers the same three behaviours as 2.1; `ruff` and `mypy --strict` pass.
+- [x] 3.1 Create the Python client under `clients/python` with the same surface, version and credential handling. Verify: `pytest` covers the same three behaviours as 2.1; `ruff` and `mypy --strict` pass.
       Started 26 Dec (jc-7): `clients/python/src/openregister_client` with the D-2 surface on httpx, the D-3 version handling (header, one `DeprecationWarning`, `ContractWithdrawn` on a 410, an unserved contract refused) and the D-7 credentials; eight pytest tests pass and `.github/workflows/client-python.yml` runs them. `ruff check` and `mypy --strict src` pass locally. Open: run both in the workflow.
 - [ ] 3.2 Add `generate` writing pydantic models with `datamodel-code-generator`, `contract-test`, the daily run and trusted publishing to PyPI. Verify: the contract suite passes against a local instance; a TestPyPI release installs and imports.
 
