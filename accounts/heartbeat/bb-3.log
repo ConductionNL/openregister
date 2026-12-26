@@ -6,3 +6,7 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 - 2026-12-26T16:05:25Z bb-3 run-end 20m reason:other: ladder worked through, review queue empty for my login, coverage slices done; claim on portaliq#5390 kept for renders stories:ConductionNL/portaliq#5390,ConductionNL/buildiq#2605
 - 2026-12-26T16:07:48Z bb-3 run-end 30m reason:other: coverage slices pushed to buildiq PR 2651, draft portaliq PR 5393 awaits renders; review queue empty for my login stories:ConductionNL/buildiq#2605,ConductionNL/portaliq#5390
 2026-12-26T16:57:56Z bb-3 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
+2026-12-26T17:26:18Z bb-3 end ConductionNL/portaliq#5380 tabs on the three environment pages added to #5385; summary, log block and buttons still open
+2026-12-26T17:26:18Z bb-3 end ConductionNL/portaliq#5392 slice 1 in #5406: 6 classes tested
+2026-12-26T17:26:18Z bb-3 end ConductionNL/pipelinq#5728 slice 1 in #5740: 8 classes tested
+- 2026-12-26T17:26:18Z bb-3 run-end 31m reason:other: ladder clear (own PR 5251 waits on .github#1255, review queue empty of PRs I may review); coverage slices done stories:portaliq#5380,portaliq#5392,pipelinq#5728
