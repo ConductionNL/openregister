@@ -186,6 +186,22 @@ final class ReportMetricExpressionTest extends TestCase {
 	}//end testConditionValuesAndUnitsReachTheAggregatorAsWritten()
 
 	/**
+	 * @spec openspec/changes/report-distinct-count/specs/rapportage-bi-export/spec.md#requirement-a-report-section-may-count-distinct-values
+	 */
+	public function testCountDistinctAsksTheAggregatorForADistinctCountOfItsField(): void {
+		$calls     = [];
+		$aggregate = static function (string $metric, ?string $field, array $filter, array $dates) use (&$calls): int {
+			$calls[] = [$metric, $field];
+			return ($metric === 'count_distinct') ? 4 : 8;
+		};
+
+		$value = (new ReportMetricExpression('count_distinct(userId) / COUNT(*) * 100'))->evaluate($aggregate);
+
+		$this->assertSame([['count_distinct', 'userId'], ['count', null]], $calls);
+		$this->assertEqualsWithDelta(50.0, $value, 0.0001);
+	}//end testCountDistinctAsksTheAggregatorForADistinctCountOfItsField()
+
+	/**
 	 * @spec openspec/changes/report-section-within/specs/rapportage-bi-export/spec.md#requirement-a-report-section-may-be-limited-to-the-members-of-another-section
 	 */
 	public function testWithinAndGroupsNameASectionAndAnEmptySetHasNoValue(): void {
@@ -202,22 +218,6 @@ final class ReportMetricExpressionTest extends TestCase {
 		$sets = ['recentUsers' => ['within' => 0, 'groups' => 0], 'complete' => ['within' => 0, 'groups' => 0]];
 		$this->assertNull((new ReportMetricExpression('GROUPS(complete) / WITHIN(recentUsers) * 100'))->evaluate($read));
 	}//end testWithinAndGroupsNameASectionAndAnEmptySetHasNoValue()
-
-	/**
-	 * @spec openspec/changes/report-distinct-count/specs/rapportage-bi-export/spec.md#requirement-a-report-section-may-count-distinct-values
-	 */
-	public function testCountDistinctAsksTheAggregatorForADistinctCountOfItsField(): void {
-		$calls     = [];
-		$aggregate = static function (string $metric, ?string $field, array $filter, array $dates) use (&$calls): int {
-			$calls[] = [$metric, $field];
-			return ($metric === 'count_distinct') ? 4 : 8;
-		};
-
-		$value = (new ReportMetricExpression('count_distinct(userId) / COUNT(*) * 100'))->evaluate($aggregate);
-
-		$this->assertSame([['count_distinct', 'userId'], ['count', null]], $calls);
-		$this->assertEqualsWithDelta(50.0, $value, 0.0001);
-	}//end testCountDistinctAsksTheAggregatorForADistinctCountOfItsField()
 
 	#[DataProvider('refusalMessages')]
 	public function testARefusalSaysWhatIsMissing(string $expression, string $message): void {
