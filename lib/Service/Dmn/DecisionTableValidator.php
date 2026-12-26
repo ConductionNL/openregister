@@ -81,14 +81,7 @@ class DecisionTableValidator implements DecisionTableValidatorInterface {
 	public function validate(array $table): array {
 		$run = new TableValidationRun(table: $table);
 
-		$hitPolicy = strtoupper(trim((string)($table['hitPolicy'] ?? 'UNIQUE')));
-		if (in_array($hitPolicy, DecisionTableEvaluator::IMPLEMENTED_HIT_POLICIES, true) === false) {
-			$run->problems[] = sprintf(
-				'hit policy "%s" is not implemented; the implemented policies are %s',
-				$hitPolicy,
-				implode(', ', DecisionTableEvaluator::IMPLEMENTED_HIT_POLICIES)
-			);
-		}
+		self::validateHitPolicy(run: $run, table: $table);
 
 		$inputs = $this->validateColumns(run: $run, side: 'inputs');
 		$outputs = $this->validateColumns(run: $run, side: 'outputs');
@@ -98,6 +91,27 @@ class DecisionTableValidator implements DecisionTableValidatorInterface {
 
 		return $run->problems;
 	}//end validate()
+
+	/**
+	 * Record a problem when the table declares a hit policy the evaluator does not implement.
+	 *
+	 * @param TableValidationRun   $run   The validation run.
+	 * @param array<string, mixed> $table The decision table.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/flow-decision-tables/spec.md#requirement-a-table-the-evaluator-cannot-execute-is-refused-at-save
+	 */
+	private static function validateHitPolicy(TableValidationRun $run, array $table): void {
+		$hitPolicy = strtoupper(trim((string)($table['hitPolicy'] ?? 'UNIQUE')));
+		if (in_array($hitPolicy, DecisionTableEvaluator::IMPLEMENTED_HIT_POLICIES, true) === false) {
+			$run->problems[] = sprintf(
+				'hit policy "%s" is not implemented; the implemented policies are %s',
+				$hitPolicy,
+				implode(', ', DecisionTableEvaluator::IMPLEMENTED_HIT_POLICIES)
+			);
+		}
+	}//end validateHitPolicy()
 
 	/**
 	 * Validate one side's column declarations.
