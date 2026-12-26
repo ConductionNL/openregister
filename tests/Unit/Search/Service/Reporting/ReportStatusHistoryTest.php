@@ -221,9 +221,6 @@ final class ReportStatusHistoryTest extends TestCase {
 		];
 	}
 
-	/**
-	 * @dataProvider refusedSections
-	 */
 	#[\PHPUnit\Framework\Attributes\DataProvider('refusedSections')]
 	public function testASectionAStatusHistoryCannotAnswerIsRefusedBeforeAnythingIsRead(array $section): void {
 		$this->objects->expects($this->never())->method('searchObjectsPaginated');
