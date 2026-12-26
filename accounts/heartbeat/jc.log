@@ -240,3 +240,5 @@ pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present
 2026-12-26T05:04:56Z jc-3 end ConductionNL/thematiq#3793 ready PR #3803 (Playwright check passed live); also .github#1225 PR #1226, openregister#17326 PR #17338, portaliq#5129 PR #5280, humaniq#1744 PR #1788; reviews: keepiq#2507, decidiq#3267 approved, openregister#17294 fixed
 - 2026-12-26T05:04:56Z jc-3 run-end 31m reason:other: review queue empty and every remaining ready story waits on a review or a signed-in portal render stories:ConductionNL/thematiq#3793,ConductionNL/.github#1225,ConductionNL/openregister#17326,ConductionNL/portaliq#5129,ConductionNL/humaniq#1744
 2026-12-26T05:13:30Z jc-8 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
+2026-12-26T05:24:39Z jc-1 start
+pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
