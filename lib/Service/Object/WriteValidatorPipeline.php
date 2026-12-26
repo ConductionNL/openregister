@@ -24,6 +24,7 @@ namespace OCA\OpenRegister\Service\Object;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Exception\WriteValidationException;
 use OCA\OpenRegister\Kernel\Contracts\Core\ObjectWriteContext;
+use OCA\OpenRegister\Kernel\Contracts\Core\WriteValidationOutcome;
 use OCA\OpenRegister\Kernel\Contracts\Core\WriteValidatorInterface;
 
 /**
@@ -89,16 +90,48 @@ class WriteValidatorPipeline {
 			return [];
 		}
 
-		$entries  = [];
-		$metadata = [];
-		$refuser  = null;
-		foreach ($this->validators as $key => $validator) {
-			$outcome = $validator->validate(context: $context);
-			array_push($entries, ...array_values($outcome->entries));
-			if ($outcome->metadata !== null) {
-				$metadata[$key] = $outcome->metadata;
-			}
+		$outcomes = $this->outcomesOf(context: $context);
 
+		self::refuseOnAny(outcomes: $outcomes);
+
+		$metadata = self::metadataOf(outcomes: $outcomes);
+		if ($metadata !== []) {
+			$this->held = $metadata;
+		}
+
+		return $metadata;
+	}//end run()
+
+	/**
+	 * Every validator's outcome on one write, by validator key, in registration order.
+	 *
+	 * @param ObjectWriteContext $context The write.
+	 *
+	 * @return array<string, WriteValidationOutcome> The outcomes.
+	 */
+	private function outcomesOf(ObjectWriteContext $context): array {
+		$outcomes = [];
+		foreach ($this->validators as $key => $validator) {
+			$outcomes[$key] = $validator->validate(context: $context);
+		}
+
+		return $outcomes;
+	}//end outcomesOf()
+
+	/**
+	 * Refuse the write when any outcome refuses it, with the entries of every outcome.
+	 *
+	 * @param array<string, WriteValidationOutcome> $outcomes The outcomes, by validator key, in run order.
+	 *
+	 * @return void
+	 *
+	 * @throws WriteValidationException When an outcome refuses; the first refusing key names the error.
+	 */
+	private static function refuseOnAny(array $outcomes): void {
+		$entries = [];
+		$refuser = null;
+		foreach ($outcomes as $key => $outcome) {
+			array_push($entries, ...array_values($outcome->entries));
 			if ($outcome->refuse === true && $refuser === null) {
 				$refuser = $key;
 			}
@@ -107,13 +140,25 @@ class WriteValidatorPipeline {
 		if ($refuser !== null) {
 			throw new WriteValidationException(error: $refuser.'_violation', entries: $entries);
 		}
+	}//end refuseOnAny()
 
-		if ($metadata !== []) {
-			$this->held = $metadata;
+	/**
+	 * The metadata blocks of the outcomes that returned one, by validator key.
+	 *
+	 * @param array<string, WriteValidationOutcome> $outcomes The outcomes, by validator key.
+	 *
+	 * @return array<string, array<string, mixed>> The blocks.
+	 */
+	private static function metadataOf(array $outcomes): array {
+		$metadata = [];
+		foreach ($outcomes as $key => $outcome) {
+			if ($outcome->metadata !== null) {
+				$metadata[$key] = $outcome->metadata;
+			}
 		}
 
 		return $metadata;
-	}//end run()
+	}//end metadataOf()
 
 	/**
 	 * Put the held metadata into the object about to be written, and let it go.

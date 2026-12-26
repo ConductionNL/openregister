@@ -81,7 +81,7 @@ class WriteValidatorPipelineTest extends TestCase {
 	 * @return ObjectWriteContext The context.
 	 */
 	private static function create(array $object): ObjectWriteContext {
-		return new ObjectWriteContext(object: $object, stored: null, schemaId: 7, registerId: 3);
+		return new ObjectWriteContext(object: $object, facts: ['schemaId' => 7, 'registerId' => 3]);
 	}//end create()
 
 	/**
@@ -129,7 +129,7 @@ class WriteValidatorPipelineTest extends TestCase {
 		$pipeline->register(
 			validator: self::validator(
 				key: 'shacl',
-				decide: fn () => new WriteValidationOutcome(metadata: ['conforms' => true, 'shapesEvaluated' => 3, 'shapesViolated' => 0])
+				decide: fn () => WriteValidationOutcome::record(entries: [], metadata: ['conforms' => true, 'shapesEvaluated' => 3, 'shapesViolated' => 0])
 			)
 		);
 		$pipeline->register(
@@ -140,9 +140,8 @@ class WriteValidatorPipelineTest extends TestCase {
 						return WriteValidationOutcome::accept();
 					}
 
-					return new WriteValidationOutcome(
-						entries: [['property' => 'name', 'keyword' => 'test:forbidden', 'message' => 'This name is not allowed.']],
-						refuse: true
+					return WriteValidationOutcome::refusal(
+						entries: [['property' => 'name', 'keyword' => 'test:forbidden', 'message' => 'This name is not allowed.']]
 					);
 				}
 			)
@@ -183,19 +182,19 @@ class WriteValidatorPipelineTest extends TestCase {
 		$pipeline->register(
 			validator: self::validator(
 				key: 'shacl',
-				decide: fn () => new WriteValidationOutcome(entries: [['property' => 'telefoon', 'keyword' => 'sh:minCount', 'message' => 'Warning.']])
+				decide: fn () => WriteValidationOutcome::record(entries: [['property' => 'telefoon', 'keyword' => 'sh:minCount', 'message' => 'Warning.']], metadata: null)
 			)
 		);
 		$pipeline->register(
 			validator: self::validator(
 				key: 'consent',
-				decide: fn () => new WriteValidationOutcome(entries: [['property' => 'bsn', 'keyword' => 'consent', 'message' => 'No consent.']], refuse: true)
+				decide: fn () => WriteValidationOutcome::refusal(entries: [['property' => 'bsn', 'keyword' => 'consent', 'message' => 'No consent.']])
 			)
 		);
 		$pipeline->register(
 			validator: self::validator(
 				key: 'dmn',
-				decide: fn () => new WriteValidationOutcome(entries: [['property' => 'age', 'keyword' => 'dmn', 'message' => 'Too young.']], refuse: true)
+				decide: fn () => WriteValidationOutcome::refusal(entries: [['property' => 'age', 'keyword' => 'dmn', 'message' => 'Too young.']])
 			)
 		);
 
@@ -217,7 +216,7 @@ class WriteValidatorPipelineTest extends TestCase {
 	 */
 	public function testMetadataIsWrittenIntoTheEnvelopeOnce(): void {
 		$pipeline = new WriteValidatorPipeline();
-		$pipeline->register(validator: self::validator(key: 'shacl', decide: fn () => new WriteValidationOutcome(metadata: ['conforms' => false, 'warnings' => 1])));
+		$pipeline->register(validator: self::validator(key: 'shacl', decide: fn () => WriteValidationOutcome::record(entries: [], metadata: ['conforms' => false, 'warnings' => 1])));
 		$pipeline->run(context: self::create(object: ['name' => 'a']));
 
 		$object = new ObjectEntity();
@@ -238,7 +237,7 @@ class WriteValidatorPipelineTest extends TestCase {
 	 */
 	public function testReleasedMetadataIsNotWritten(): void {
 		$pipeline = new WriteValidatorPipeline();
-		$pipeline->register(validator: self::validator(key: 'shacl', decide: fn () => new WriteValidationOutcome(metadata: ['conforms' => true])));
+		$pipeline->register(validator: self::validator(key: 'shacl', decide: fn () => WriteValidationOutcome::record(entries: [], metadata: ['conforms' => true])));
 		$pipeline->run(context: self::create(object: []));
 		$pipeline->release();
 

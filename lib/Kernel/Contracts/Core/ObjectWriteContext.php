@@ -30,25 +30,77 @@ namespace OCA\OpenRegister\Kernel\Contracts\Core;
 final class ObjectWriteContext {
 
 	/**
+	 * The object as it will be stored.
+	 *
+	 * @var array<string, mixed>
+	 */
+	public readonly array $object;
+
+	/**
+	 * The stored version, or null on a create.
+	 *
+	 * @var array<string, mixed>|null
+	 */
+	public readonly ?array $stored;
+
+	/**
+	 * The schema the object is stored in.
+	 *
+	 * @var int
+	 */
+	public readonly int $schemaId;
+
+	/**
+	 * The register the object is stored in.
+	 *
+	 * @var int
+	 */
+	public readonly int $registerId;
+
+	/**
+	 * Whether the write saves a draft.
+	 *
+	 * @var bool
+	 */
+	public readonly bool $draft;
+
+	/**
+	 * Properties this write is excused from checking.
+	 *
+	 * @var array<int, string>
+	 */
+	public readonly array $excusedProperties;
+
+	/**
+	 * The uid of the user writing, or null for none.
+	 *
+	 * @var string|null
+	 */
+	public readonly ?string $principal;
+
+	/**
 	 * Build the context of one write.
 	 *
-	 * @param array<string, mixed>      $object             The object as it will be stored.
-	 * @param array<string, mixed>|null $stored             The stored version, or null on a create.
-	 * @param int                       $schemaId           The schema the object is stored in.
-	 * @param int                       $registerId         The register the object is stored in.
-	 * @param boolean                    $draft              Whether the write saves a draft.
-	 * @param array<int, string>        $excusedProperties  Properties this write is excused from checking.
-	 * @param string|null               $principal          The uid of the user writing, or null for none.
+	 * The facts beside the object come as one array, so the port's value
+	 * type stays small; each lands in its own typed property.
+	 *
+	 * @param array<string, mixed> $object The object as it will be stored.
+	 * @param array                $facts  `schemaId` and `registerId` (required), and `stored` (null on a create),
+	 *                                     `draft`, `excusedProperties` and `principal` (optional).
+	 *
+	 * @phpstan-param array{schemaId: int, registerId: int, stored?: array<string, mixed>|null, draft?: bool,
+	 *     excusedProperties?: array<int, string>, principal?: string|null} $facts
+	 * @psalm-param   array{schemaId: int, registerId: int, stored?: array<string, mixed>|null, draft?: bool,
+	 *     excusedProperties?: array<int, string>, principal?: string|null} $facts
 	 */
-	public function __construct(
-		public readonly array $object,
-		public readonly ?array $stored,
-		public readonly int $schemaId,
-		public readonly int $registerId,
-		public readonly bool $draft=false,
-		public readonly array $excusedProperties=[],
-		public readonly ?string $principal=null,
-	) {
+	public function __construct(array $object, array $facts) {
+		$this->object            = $object;
+		$this->stored            = ($facts['stored'] ?? null);
+		$this->schemaId          = $facts['schemaId'];
+		$this->registerId        = $facts['registerId'];
+		$this->draft             = ($facts['draft'] ?? false);
+		$this->excusedProperties = ($facts['excusedProperties'] ?? []);
+		$this->principal         = ($facts['principal'] ?? null);
 	}//end __construct()
 
 	/**

@@ -2837,13 +2837,7 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
      */
     private function persistSave(ObjectSaveRun $run): ObjectEntity
     {
-        try {
-            $savedObject = $this->persistObject(object: $run->object, options: ['uuid' => $run->uuid] + $run->options);
-        } finally {
-            // Metadata a validator held is written in the object's own write, or not at all.
-            $this->container->get(WriteValidatorPipeline::class)->release();
-        }
-
+        $savedObject = $this->persistReleasingValidation(object: $run->object, options: ['uuid' => $run->uuid] + $run->options);
         $this->cacheInvalidator()->afterSave(
             saved: new SavedObjectScope(
                 object: $savedObject,
@@ -3101,6 +3095,29 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
         $this->enforceReadOnlyOnUpdate(object: $object, uuid: $write['uuid']);
         $this->enforceLensesAreReadOnly(object: $object);
     }//end assertSaveIsValid()
+
+    /**
+     * Hand the prepared object to the SaveObject handler, then let go of any validator metadata still held.
+     *
+     * Metadata a write validator held is written in the object's own write, or not at all.
+     *
+     * @param array $object  The prepared object data.
+     * @param array $options The save options with the uuid and the folder id.
+     *
+     * @return ObjectEntity The saved object.
+     *
+     * @throws Exception If the handler cannot save the object.
+     *
+     * @spec openspec/changes/shacl-validation/specs/shacl-validation/spec.md#requirement-the-validator-is-an-adapter-of-the-magic-engines-write-path-req-shv-017
+     */
+    private function persistReleasingValidation(array $object, array $options): ObjectEntity
+    {
+        try {
+            return $this->persistObject(object: $object, options: $options);
+        } finally {
+            $this->container->get(WriteValidatorPipeline::class)->release();
+        }
+    }//end persistReleasingValidation()
 
     /**
      * Hand the prepared object to the SaveObject handler.
@@ -3876,25 +3893,41 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
             $stored = $this->storedInContextOrNull(uuid: $uuid)?->jsonSerialize();
         }
 
+        $facts = ['stored' => $stored] + $this->writeFacts(object: $object, uuid: $uuid);
+        $pipeline->run(context: new ObjectWriteContext(object: $object, facts: $facts));
+    }//end runWriteValidators()
+
+    /**
+     * The schema, register, draft flag, excusals and principal of a write, for the write validators.
+     *
+     * @param array       $object Object data as it will be stored.
+     * @param string|null $uuid   The object's uuid on an update, null on a create.
+     *
+     * @return array The facts, as ObjectWriteContext takes them (without `stored`).
+     *
+     * @phpstan-return array{schemaId: int, registerId: int, draft: bool, excusedProperties: array<int, string>, principal: string|null}
+     * @psalm-return   array{schemaId: int, registerId: int, draft: bool, excusedProperties: array<int, string>, principal: string|null}
+     *
+     * @spec openspec/changes/shacl-validation/specs/shacl-validation/spec.md#requirement-the-validator-is-an-adapter-of-the-magic-engines-write-path-req-shv-017
+     */
+    private function writeFacts(array $object, ?string $uuid): array
+    {
         $schema  = $this->schemaToValidateAgainst();
-        $isDraft  = (new DraftStatusPolicy())->isDraftWrite(object: $object, existing: $this->existingForDraftCheck(object: $object, uuid: $uuid));
+        $policy  = new DraftStatusPolicy();
+        $isDraft = $policy->isDraftWrite(object: $object, existing: $this->existingForDraftCheck(object: $object, uuid: $uuid));
         $excused = $this->notSupplied()->declared(object: $object);
         if ($isDraft === true) {
-            $excused = array_merge((new DraftStatusPolicy())->requiredExcusals(schema: $schema), $excused);
+            $excused = array_merge($policy->requiredExcusals(schema: $schema), $excused);
         }
 
-        $pipeline->run(
-            context: new ObjectWriteContext(
-                object: $object,
-                stored: $stored,
-                schemaId: (int) $schema->getId(),
-                registerId: (int) $this->currentRegister?->getId(),
-                draft: $isDraft,
-                excusedProperties: array_values(array_filter($excused, 'is_string')),
-                principal: $this->caller->userSession->getUser()?->getUID()
-            )
-        );
-    }//end runWriteValidators()
+        return [
+            'schemaId'          => (int) $schema->getId(),
+            'registerId'        => (int) $this->currentRegister?->getId(),
+            'draft'             => $isDraft,
+            'excusedProperties' => array_values(array_filter($excused, 'is_string')),
+            'principal'         => $this->caller->userSession->getUser()?->getUID(),
+        ];
+    }//end writeFacts()
 
     /**
      * The current schema, which validation needs.

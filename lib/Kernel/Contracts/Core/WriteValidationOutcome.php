@@ -30,16 +30,21 @@ namespace OCA\OpenRegister\Kernel\Contracts\Core;
 final class WriteValidationOutcome {
 
 	/**
-	 * Build an outcome.
+	 * Whether the write must be refused; set by the factory that built the outcome.
+	 *
+	 * @var bool
+	 */
+	public readonly bool $refuse;
+
+	/**
+	 * Build an outcome; use accept(), record() or refusal().
 	 *
 	 * @param array<int, array<string, mixed>> $entries  The findings, empty when there are none.
-	 * @param boolean                          $refuse   Whether the write must be refused.
 	 * @param array<string, mixed>|null        $metadata The block to store under the validator's key, or null to store none.
 	 */
-	public function __construct(
-		public readonly array $entries=[],
-		public readonly bool $refuse=false,
-		public readonly ?array $metadata=null,
+	private function __construct(
+		public readonly array $entries,
+		public readonly ?array $metadata,
 	) {
 	}//end __construct()
 
@@ -49,6 +54,34 @@ final class WriteValidationOutcome {
 	 * @return self
 	 */
 	public static function accept(): self {
-		return new self();
+		return self::record(entries: [], metadata: null);
 	}//end accept()
+
+	/**
+	 * An outcome that lets the write through, with findings (warnings) and metadata to store.
+	 *
+	 * @param array<int, array<string, mixed>> $entries  The findings.
+	 * @param array<string, mixed>|null        $metadata The block to store, or null.
+	 *
+	 * @return self
+	 */
+	public static function record(array $entries, ?array $metadata): self {
+		$outcome         = new self(entries: $entries, metadata: $metadata);
+		$outcome->refuse = false;
+		return $outcome;
+	}//end record()
+
+	/**
+	 * An outcome that refuses the write.
+	 *
+	 * @param array<int, array<string, mixed>> $entries  The findings the refusal answers with.
+	 * @param array<string, mixed>|null        $metadata The block a caller may still read, or null.
+	 *
+	 * @return self
+	 */
+	public static function refusal(array $entries, ?array $metadata=null): self {
+		$outcome         = new self(entries: $entries, metadata: $metadata);
+		$outcome->refuse = true;
+		return $outcome;
+	}//end refusal()
 }//end class
