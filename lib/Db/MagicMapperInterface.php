@@ -38,6 +38,7 @@ use OCA\OpenRegister\Db\MagicMapper\MagicTableMaintenanceInterface;
 use OCA\OpenRegister\Db\MagicMapper\MagicTableRowReaderInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\MagicTableResaveInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\ObjectTablesInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectTableScanInterface;
 
 /**
  * Every public method of MagicMapper, as the union of its role interfaces.
@@ -61,6 +62,7 @@ interface MagicMapperInterface extends
 	MagicObjectSearchInterface,
 	MagicStatisticsInterface,
 	ObjectTablesInterface,
+	ObjectTableScanInterface,
 	MagicTableResaveInterface {
 	// TABLE_PREFIX (without the 'oc_' prefix the QueryBuilder adds) is declared on ObjectTablesInterface.
 }//end interface

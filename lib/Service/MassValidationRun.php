@@ -29,8 +29,8 @@ use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
-use OCA\OpenRegister\Db\MagicMapperInterface;
 use OCA\OpenRegister\Kernel\Contracts\AppSettingsInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectTableScanInterface;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 
@@ -94,15 +94,15 @@ final class MassValidationRun {
 	/**
 	 * Constructor.
 	 *
-	 * @param MagicMapperInterface          $objectMapper Mapper that counts and reads the objects.
-	 * @param AppSettingsInterface $settings     Settings service, for formatting byte counts.
-	 * @param LoggerInterface      $logger       Logger.
-	 * @param ContainerInterface   $container    Container that provides the ObjectService at save time.
+	 * @param ObjectTableScanInterface $objectMapper Mapper that counts and reads the objects.
+	 * @param AppSettingsInterface     $settings     Settings service, for formatting byte counts.
+	 * @param LoggerInterface          $logger       Logger.
+	 * @param ContainerInterface       $container    Container that provides the ObjectService at save time.
 	 *
 	 * @spec openspec/changes/retrofit-2026-05-24-b-svc-settings-mgmt/tasks.md#task-4
 	 */
 	public function __construct(
-		private readonly MagicMapperInterface $objectMapper,
+		private readonly ObjectTableScanInterface $objectMapper,
 		private readonly AppSettingsInterface $settings,
 		private readonly LoggerInterface $logger,
 		private readonly ContainerInterface $container,
