@@ -467,3 +467,4 @@
 2026-12-26T15:13:37Z cx-6 end ConductionNL/.github#1172 refined (it waited on the archived coordinator queue) into a daily object-API speed workflow, then built it on openregister feature/1172/object-api-speed 5b9505521 (workflow, JSON output, compare script with 7 passing checks); PR next run
 - 2026-12-26T15:13:37Z cx-6 run-end 46m reason:other: time used; openregister#17602 in review, .github#1172 branch pushed and waits for its PR next run stories:ConductionNL/openregister#17100,ConductionNL/.github#1172
 2026-12-26T15:14:28Z cx-8 follow-up ConductionNL/openregister#17394 merged; phpmd on it flagged OwnerHandoff bool flag and ObjectWriteOwner coupling 13, fixed in #17606 (ready for review)
+2026-12-26T15:15:12Z cx-8 start pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
