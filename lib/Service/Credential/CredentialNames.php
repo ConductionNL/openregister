@@ -90,23 +90,8 @@ final class CredentialNames {
 	 * @return list<string>
 	 */
 	private function uuidsNamed(string $name, bool $multitenancy): array {
-		try {
-			$found = $this->objectService->searchObjectsBySlug(
-				target: new RegisterSchemaSlugs(register: CredentialBrokerStoreInterface::REGISTER, schema: CredentialBrokerStoreInterface::SCHEMA),
-				filters: ['name' => $name],
-				_rbac: false,
-				_multitenancy: $multitenancy
-			);
-		} catch (Throwable) {
-			return [];
-		}
-
-		if (is_array($found) === false) {
-			return [];
-		}
-
 		$uuids = [];
-		foreach ($found as $object) {
+		foreach ($this->credentialsNamed(name: $name, multitenancy: $multitenancy) as $object) {
 			if ($object instanceof ObjectEntity === false) {
 				continue;
 			}
@@ -119,4 +104,29 @@ final class CredentialNames {
 
 		return array_values(array_unique($uuids));
 	}//end uuidsNamed()
+
+	/**
+	 * The broker register's rows filtered on a name; empty when the search fails or answers no list.
+	 *
+	 * @param string $name         The credential name searched for.
+	 * @param bool   $multitenancy Whether the search is scoped to the caller's organisation.
+	 *
+	 * @return array<int, mixed> The rows the search answered.
+	 */
+	private function credentialsNamed(string $name, bool $multitenancy): array {
+		try {
+			$found = $this->objectService->searchObjectsBySlug(
+				target: new RegisterSchemaSlugs(register: CredentialBrokerStoreInterface::REGISTER, schema: CredentialBrokerStoreInterface::SCHEMA),
+				filters: ['name' => $name], _rbac: false, _multitenancy: $multitenancy
+			);
+		} catch (Throwable) {
+			return [];
+		}
+
+		if (is_array($found) === false) {
+			return [];
+		}
+
+		return $found;
+	}//end credentialsNamed()
 }//end class
