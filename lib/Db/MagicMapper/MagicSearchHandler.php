@@ -2890,13 +2890,7 @@ class MagicSearchHandler {
 	 * @return string The SQL condition, already parenthesised.
 	 */
 	private function buildSearchLeafSql(SearchLeaf $leaf): string {
-		$searchConditions = $this->propertyLeafConditions(leaf: $leaf);
-
-		// Search in metadata text fields.
-		$likePattern = $leaf->quote(value: $leaf->pattern);
-		foreach (['_name', '_description', '_summary'] as $metadataColumn) {
-			$searchConditions[] = $leaf->columnMatch(column: $metadataColumn, likePattern: $likePattern);
-		}
+		$searchConditions = array_merge($this->propertyLeafConditions(leaf: $leaf), $this->metadataLeafConditions(leaf: $leaf));
 
 		// Add fuzzy matching ONLY for _name when explicitly requested via _fuzzy=true.
 		// This uses pg_trgm similarity() for typo tolerance at ~13% performance cost.
@@ -2908,6 +2902,23 @@ class MagicSearchHandler {
 	}//end buildSearchLeafSql()
 
 	/**
+	 * The text match of a search leaf on the metadata text fields.
+	 *
+	 * @param SearchLeaf $leaf The search leaf.
+	 *
+	 * @return array<int, string> One condition per metadata text column.
+	 */
+	private function metadataLeafConditions(SearchLeaf $leaf): array {
+		$likePattern = $leaf->quote(value: $leaf->pattern);
+		$conditions  = [];
+		foreach (['_name', '_description', '_summary'] as $metadataColumn) {
+			$conditions[] = $leaf->columnMatch(column: $metadataColumn, likePattern: $likePattern);
+		}
+
+		return $conditions;
+	}//end metadataLeafConditions()
+
+	/**
 	 * The raw-SQL conditions of one term over the schema's own columns.
 	 *
 	 * @param SearchLeaf $leaf The term in its scope.
@@ -2917,22 +2928,35 @@ class MagicSearchHandler {
 	private function propertyLeafConditions(SearchLeaf $leaf): array {
 		$conditions = [];
 		foreach ($this->searchableProperties(scope: $leaf->scope) as $propName => $propDef) {
-			$quotedCol = $this->searchColumn(scope: $leaf->scope, propName: $propName);
-			$matchType = $this->searchProfile()->matchTypeFor(property: $propDef);
-			// The similarity() function is pg_trgm's: without the extension a fuzzy property keeps the substring match.
-			// It takes text, and an object or array property is a jsonb column, so the column is cast on both
-			// paths as columnMatch() does; otherwise openregister_fold(jsonb) fails the whole schema chunk.
-			if ($matchType === PropertySearchProfileInterface::MATCH_FUZZY && $leaf->scope->isPostgres === true && $this->hasPgTrgmExtension() === true) {
-				$conditions[] = $leaf->similarity(plain: "{$quotedCol}::text", text: "{$quotedCol}::text");
-				continue;
-			}
-
-			$pattern = $this->patternForMatchType(matchType: $matchType, leaf: $leaf, property: $propDef);
-			$conditions[] = $leaf->columnMatch(column: $quotedCol, likePattern: $leaf->quote(value: $pattern));
+			$conditions[] = $this->propertyLeafCondition(leaf: $leaf, propName: $propName, propDef: $propDef);
 		}
 
 		return $conditions;
 	}//end propertyLeafConditions()
+
+	/**
+	 * The search condition of one searchable property.
+	 *
+	 * @param SearchLeaf $leaf     The search leaf.
+	 * @param int|string $propName The property name.
+	 * @param array      $propDef  The property definition.
+	 *
+	 * @return string The condition.
+	 */
+	private function propertyLeafCondition(SearchLeaf $leaf, int|string $propName, array $propDef): string {
+		$quotedCol = $this->searchColumn(scope: $leaf->scope, propName: $propName);
+		$matchType = $this->searchProfile()->matchTypeFor(property: $propDef);
+		// The similarity() function is pg_trgm's: without the extension a fuzzy property keeps the substring match.
+		// It takes text, and an object or array property is a jsonb column, so the column is cast on both
+		// paths as columnMatch() does; otherwise openregister_fold(jsonb) fails the whole schema chunk.
+		if ($matchType === PropertySearchProfileInterface::MATCH_FUZZY && $leaf->scope->isPostgres === true && $this->hasPgTrgmExtension() === true) {
+			return $leaf->similarity(plain: "{$quotedCol}::text", text: "{$quotedCol}::text");
+		}
+
+		$pattern = $this->patternForMatchType(matchType: $matchType, leaf: $leaf, property: $propDef);
+
+		return $leaf->columnMatch(column: $quotedCol, likePattern: $leaf->quote(value: $pattern));
+	}//end propertyLeafCondition()
 
 	/**
 	 * The schema properties a free-text term is matched against, in schema order.
@@ -3158,14 +3182,10 @@ class MagicSearchHandler {
 	 */
 	private function buildObjectFilterConditionsSql(ConditionSqlRun $run): array {
 		$schema     = $run->schema();
-		$conditions = [];
 		$properties = $schema->getProperties();
 
 		[$query, $nestedFilters] = $this->nestedPaths->split(filters: $run->query, properties: $properties);
-		foreach ($nestedFilters as $filter) {
-			array_push($conditions, ...$this->nestedPathConditionsSql(run: $run, filter: $filter));
-		}
-
+		$conditions = $this->nestedFilterConditionsSql(run: $run, nestedFilters: $nestedFilters);
 		$conditions = array_merge($conditions, $this->fieldFilterConditionsSql(run: $run, query: $query));
 		$tree       = $this->conditionGroupOf(where: ($run->query['_where'] ?? null));
 		if ($tree !== null) {
@@ -3175,6 +3195,23 @@ class MagicSearchHandler {
 
 		return $conditions;
 	}//end buildObjectFilterConditionsSql()
+
+	/**
+	 * The conditions of every nested-path filter.
+	 *
+	 * @param ConditionSqlRun $run           The condition run.
+	 * @param array           $nestedFilters The nested-path filters.
+	 *
+	 * @return array<int, string> The conditions, in filter order.
+	 */
+	private function nestedFilterConditionsSql(ConditionSqlRun $run, array $nestedFilters): array {
+		$conditions = [];
+		foreach ($nestedFilters as $filter) {
+			array_push($conditions, ...$this->nestedPathConditionsSql(run: $run, filter: $filter));
+		}
+
+		return $conditions;
+	}//end nestedFilterConditionsSql()
 
 	/**
 	 * The `_where` tree as one raw SQL condition: each leaf through the flat
@@ -3319,12 +3356,7 @@ class MagicSearchHandler {
 	private function conditionGroupExpression(ObjectFilterRun $fields, ConditionGroup $group): ICompositeExpression {
 		$parts = [];
 		foreach ($group->children as $child) {
-			if ($child instanceof ConditionGroup) {
-				$parts[] = $this->conditionGroupExpression(fields: $fields, group: $child);
-				continue;
-			}
-
-			$parts[] = $this->conditionLeafExpression(fields: $fields, leaf: $child);
+			$parts[] = $this->conditionChildExpression(fields: $fields, child: $child);
 		}
 
 		$expr = $fields->table->qb->expr();
@@ -3334,6 +3366,22 @@ class MagicSearchHandler {
 
 		return $expr->andX(...$parts);
 	}//end conditionGroupExpression()
+
+	/**
+	 * The expression of one child of a condition group: a nested group or a leaf.
+	 *
+	 * @param ObjectFilterRun             $fields The filter run.
+	 * @param ConditionGroup|ConditionLeaf $child  The child.
+	 *
+	 * @return string|\Stringable|ICompositeExpression The expression.
+	 */
+	private function conditionChildExpression(ObjectFilterRun $fields, ConditionGroup|ConditionLeaf $child): string|\Stringable|ICompositeExpression {
+		if ($child instanceof ConditionGroup) {
+			return $this->conditionGroupExpression(fields: $fields, group: $child);
+		}
+
+		return $this->conditionLeafExpression(fields: $fields, leaf: $child);
+	}//end conditionChildExpression()
 
 	/**
 	 * One leaf as the conditions its flat filter would add, ANDed into one
@@ -3352,6 +3400,18 @@ class MagicSearchHandler {
 			$this->leafFlatFieldConditions(fields: $fields, flat: $flat)
 		);
 
+		return $this->andOfConditions(fields: $fields, conditions: $conditions);
+	}//end conditionLeafExpression()
+
+	/**
+	 * Combine the conditions of a leaf: always-true for none, the condition itself for one, an AND for several.
+	 *
+	 * @param ObjectFilterRun $fields     The filter run.
+	 * @param array           $conditions The leaf's conditions.
+	 *
+	 * @return string|\Stringable|ICompositeExpression The combined condition.
+	 */
+	private function andOfConditions(ObjectFilterRun $fields, array $conditions): string|\Stringable|ICompositeExpression {
 		if ($conditions === []) {
 			return '1 = 1';
 		}
@@ -3361,7 +3421,7 @@ class MagicSearchHandler {
 		}
 
 		return $fields->table->qb->expr()->andX(...$conditions);
-	}//end conditionLeafExpression()
+	}//end andOfConditions()
 
 	/**
 	 * The conditions of a leaf's nested-path filters; a path the caller may not read matches nothing.
@@ -3718,22 +3778,34 @@ class MagicSearchHandler {
 	 * @spec openspec/specs/zoeken-filteren/spec.md
 	 */
 	private function objectOperatorConditionsSql(array $value, RawObjectFieldFilter $field): array {
-		$fieldConditions = [];
-		foreach (['gte' => '>=', 'lte' => '<=', 'gt' => '>', 'lt' => '<'] as $operator => $sqlOperator) {
-			if (isset($value[$operator]) === true) {
-				$colRef = $this->rawColumnRef(field: $field, value: $value[$operator]);
-				$fieldConditions[] = "{$colRef} {$sqlOperator} ".$field->quote(value: $value[$operator]);
-			}
-		}
-
 		return array_merge(
-			$fieldConditions,
+			$this->rawComparisonConditionsSql(value: $value, field: $field),
 			$this->rawInConditionsSql(value: $value, field: $field),
 			$this->rawNotInConditionsSql(value: $value, field: $field),
 			$this->rawNeConditionsSql(value: $value, field: $field),
 			$this->rawIsNullConditionsSql(value: $value, field: $field)
 		);
 	}//end objectOperatorConditionsSql()
+
+	/**
+	 * The gte, lte, gt and lt conditions of an object field's operator bag.
+	 *
+	 * @param array                $value The operator bag.
+	 * @param RawObjectFieldFilter $field The raw field filter.
+	 *
+	 * @return array<int, string> One condition per comparison operator present.
+	 */
+	private function rawComparisonConditionsSql(array $value, RawObjectFieldFilter $field): array {
+		$conditions = [];
+		foreach (['gte' => '>=', 'lte' => '<=', 'gt' => '>', 'lt' => '<'] as $operator => $sqlOperator) {
+			if (isset($value[$operator]) === true) {
+				$colRef       = $this->rawColumnRef(field: $field, value: $value[$operator]);
+				$conditions[] = "{$colRef} {$sqlOperator} ".$field->quote(value: $value[$operator]);
+			}
+		}
+
+		return $conditions;
+	}//end rawComparisonConditionsSql()
 
 	/**
 	 * The `in` condition of a raw-path operator bag, when it carries one
