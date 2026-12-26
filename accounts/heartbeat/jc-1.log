@@ -306,3 +306,5 @@
 2026-12-26T06:24:16Z jc-1 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
 - 2026-12-26T06:45:30Z jc-1 run-end 25m reason:other: auto mode refused posting a FIXED review and a comment on openregister#17321 (I had pushed a merge-conflict fix there; claim still held) stories:ConductionNL/openregister#16981(PR 17362),portaliq#5282,portaliq#5278,pipelinq#5676,openregister#17355 reviewed
 2026-12-26T09:26:00Z jc-1 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
+2026-12-26T09:52:06Z jc-1 end ConductionNL/openregister#17232 already built and approved (PR #17316), claim released; review queue empty, my own PRs all approved
+- 2026-12-26T09:52:06Z jc-1 run-end 30m reason:other: review queue empty, assigned story already built, review-queue/stories-pick calls very slow stories:openregister#17232
