@@ -29,7 +29,7 @@ namespace OCA\OpenRegister\Controller\Support;
 use OCA\OpenRegister\Db\MagicMapper\MagicObjectFinderInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Register;
-use OCA\OpenRegister\Db\SchemaCatalogInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\RegisterSchemaCatalogInterface;
 use OCA\OpenRegister\Kernel\Contracts\Integrations\EmailLinkParentInterface;
 use Psr\Log\LoggerInterface;
 
@@ -56,9 +56,9 @@ class EmailParentObjectResolver {
 	/**
 	 * Register loader.
 	 *
-	 * @var SchemaCatalogInterface
+	 * @var RegisterSchemaCatalogInterface
 	 */
-	private readonly SchemaCatalogInterface $catalog;
+	private readonly RegisterSchemaCatalogInterface $catalog;
 
 	/**
 	 * Structured log sink.

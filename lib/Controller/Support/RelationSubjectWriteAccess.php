@@ -26,8 +26,8 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Controller\Support;
 
-use OCA\OpenRegister\Db\EntityRelation;
 use OCA\OpenRegister\Db\ObjectEntity;
+use OCA\OpenRegister\Kernel\Contracts\EntityRelationInterface;
 use OCA\OpenRegister\Service\Decision\ReviewPolicyFileOwners;
 use Psr\Log\LoggerInterface;
 
@@ -123,12 +123,12 @@ class RelationSubjectWriteAccess {
 	 * Every denial path is logged at `info` (expected operator denials)
 	 * or `warning` (lookup failures) so unexpected drift is visible.
 	 *
-	 * @param EntityRelation $relation Relation row.
+	 * @param EntityRelationInterface $relation Relation row.
 	 * @param string $userId Acting user UID.
 	 *
 	 * @return bool True when the acting user may write.
 	 */
-	public function allows(EntityRelation $relation, string $userId): bool {
+	public function allows(EntityRelationInterface $relation, string $userId): bool {
 		$fileId = $relation->getFileId();
 		if ($this->isPositiveId(id: $fileId) === true) {
 			return $this->canWriteFile(fileId: $fileId, userId: $userId);
@@ -210,12 +210,12 @@ class RelationSubjectWriteAccess {
 	 * back to the magic-mapper's cross-table find, which yields
 	 * `DoesNotExistException` if no match — denied.
 	 *
-	 * @param EntityRelation $relation Relation row with a positive object id.
+	 * @param EntityRelationInterface $relation Relation row with a positive object id.
 	 * @param string         $userId   Acting user UID.
 	 *
 	 * @return bool
 	 */
-	private function canUpdateObject(EntityRelation $relation, string $userId): bool {
+	private function canUpdateObject(EntityRelationInterface $relation, string $userId): bool {
 		$object = $this->relationObjects->resolve(relation: $relation);
 		if ($object === null) {
 			return false;

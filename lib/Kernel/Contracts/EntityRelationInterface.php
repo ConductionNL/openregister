@@ -38,6 +38,8 @@ use JsonSerializable;
  * @method int|null getObjectId()
  * @method int|null getEmailId()
  * @method string|null getObjectUuid()
+ * @method string|null getRegisterId()
+ * @method string|null getSchemaId()
  * @method array|null getBases()
  * @method bool getSkipAnonymization()
  * @method string|null getDecisionUuid()

@@ -26,12 +26,12 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Controller\Support;
 
-use OCA\OpenRegister\Db\EntityRelation;
 use OCA\OpenRegister\Db\MagicMapper\MagicObjectFinderInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\Schema;
-use OCA\OpenRegister\Db\SchemaCatalogInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\RegisterSchemaCatalogInterface;
+use OCA\OpenRegister\Kernel\Contracts\EntityRelationInterface;
 use Psr\Log\LoggerInterface;
 
 /**
@@ -50,9 +50,9 @@ class RelationObjectResolver {
 	/**
 	 * Register and schema loader.
 	 *
-	 * @var SchemaCatalogInterface
+	 * @var RegisterSchemaCatalogInterface
 	 */
-	private readonly SchemaCatalogInterface $catalog;
+	private readonly RegisterSchemaCatalogInterface $catalog;
 
 	/**
 	 * Structured log sink.
@@ -75,11 +75,11 @@ class RelationObjectResolver {
 	/**
 	 * Resolve the relation's object, disambiguated by register and schema when given.
 	 *
-	 * @param EntityRelation $relation Relation row with a positive object id.
+	 * @param EntityRelationInterface $relation Relation row with a positive object id.
 	 *
 	 * @return ObjectEntity|null The object, or null (logged) when any lookup fails.
 	 */
-	public function resolve(EntityRelation $relation): ObjectEntity|null {
+	public function resolve(EntityRelationInterface $relation): ObjectEntity|null {
 		try {
 			return $this->magicMapper->find(
 				identifier: $relation->getObjectId(),
@@ -95,12 +95,12 @@ class RelationObjectResolver {
 	/**
 	 * Log that a relation's object could not be resolved, so the check denies.
 	 *
-	 * @param EntityRelation $relation The relation.
+	 * @param EntityRelationInterface $relation The relation.
 	 * @param \Throwable     $error    Why the lookup failed.
 	 *
 	 * @return void
 	 */
-	private function warnUnresolved(EntityRelation $relation, \Throwable $error): void {
+	private function warnUnresolved(EntityRelationInterface $relation, \Throwable $error): void {
 		$this->warnDenial(
 			message: '[EntityRelationsController] Object-bound auth check could not resolve object, denying',
 			context: [
