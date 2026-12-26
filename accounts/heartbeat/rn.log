@@ -36,3 +36,5 @@ pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=prese
 - 2026-12-26T15:31:58Z rn-8 run-end 43m reason:other: time used, story put right and released stories:ConductionNL/pipelinq#5608,ConductionNL/learniq#3613
 2026-12-26T15:33:56Z rn-1 start
 pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
+2026-12-26T15:33:33Z rn-7 end ConductionNL/larpinq#1453 slice PR #1485 (rulebook-in-portal exclude); relabelled portaliq#5295 in-review, portaliq#5261 needs-ruben, openregister#16988 blocked (Depends on), hydra#863 ready label removed
+- 2026-12-26T15:33:33Z rn-7 run-end 17m reason:other: review queue empty; assigned stories were all waiting on merges or Ruben, so I put their labels right, then did one coverage slice stories:ConductionNL/larpinq#1453,ConductionNL/portaliq#5295,ConductionNL/portaliq#5261,ConductionNL/openregister#16988,ConductionNL/hydra#863
