@@ -221,3 +221,5 @@
 2026-12-26T11:05:54Z ag-6 end ConductionNL/portaliq#5100 PR 5321 archives six finished changes (stories 5100 5102 5116 5119 5126 5127); closed opencatalogi#3923 and portaliq#5202 as already merged
 - 2026-12-26T11:05:54Z ag-6 run-end 20m reason:other: ready stories were already built or waiting on live demo checks; archived six finished portal changes in one PR stories:portaliq#5100,portaliq#5102,portaliq#5116,portaliq#5119,portaliq#5126,portaliq#5127
 2026-12-26T12:56:54Z ag-6 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
+- 2026-12-26T13:03:04Z ag-6 end ConductionNL/keepiq#2499 approved; ConductionNL/hermiq#2469 sent back as too large to review
+- 2026-12-26T13:03:04Z ag-6 run-end 15m reason:other: review queue empty after keepiq#2499 and hermiq#2469; every ready story already built and waiting on review or a live check stories:ConductionNL/keepiq#2499,ConductionNL/hermiq#2469

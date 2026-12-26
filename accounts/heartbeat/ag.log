@@ -332,3 +332,12 @@ pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present s
 2026-12-26T12:38:59Z ag-3 start
 pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
 - 2026-12-26T12:44:58Z ag-4 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
+- 2026-12-26T13:03:41Z ag-4 end ConductionNL/portaliq#5347 PR #5357 (English words for the tickets page), still needs the signed-in render check
+- 2026-12-26T13:03:41Z ag-4 end ConductionNL/openregister#17009 PR #17508 archives the change; #17014 PR #17510 archives it, live check moved to #17509
+- 2026-12-26T13:03:41Z ag-4 end ConductionNL/launchpad#4660 PR #4761 archives the change, live check moved to #4760
+- 2026-12-26T13:03:41Z ag-4 run-end 25m reason:other: no ready story left that a sandbox can build; reviewed hermiq#2469 (CHANGES, too large), built portaliq#5347, archived three finished changes stories:portaliq#5347,openregister#17009,openregister#17014,launchpad#4660
+2026-12-26T13:04:26Z ag-3 end ConductionNL/shillinq#4327 draft PR #4361 with listener, provide and manifest tokens; admin field left; also filinq#3181 built (PR #3182); reviews: openregister#17497, dossiq#10463, integriq#5322 approved, portaliq#5341 conflict fixed and handed back
+- 2026-12-26T13:04:26Z ag-3 run-end 40m reason:story-done-next-taken stories:ConductionNL/filinq#3181,ConductionNL/shillinq#4327
+2026-12-26T13:06:17Z ag-3 end ConductionNL/shillinq#4327 PR #4364 ready (reporting year from config, admin field, tests)
+- 2026-12-26T13:06:17Z ag-3 run-end 30m reason:story-done-next-taken stories:ConductionNL/filinq#3181,ConductionNL/shillinq#4327
+2026-12-26T13:10:21Z ag-8 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL

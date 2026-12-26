@@ -329,3 +329,14 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 2026-12-26T12:50:15Z bb-2 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
 - 2026-12-26T12:52:25Z bb-2 end none no buildable story: review queue only hermiq#2469 (124 files, too large); portaliq stories all have archive or render PRs in flight awaiting merge; pipelinq#5614 done bar coordinator's release; dossiq#10373 needs refstack plus nextcloud-vue lever
 - 2026-12-26T12:52:25Z bb-2 run-end 17m reason:other: no buildable story for a Sonnet run (all ready stories done pending merges, too large or needing Opus levers) stories:none
+2026-12-26T12:58:03Z bb-3 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
+2026-12-26T12:58:19Z bb-8 end ConductionNL/shillinq#4225 task 8.6a in PR #4358 (memorial booking); merged main into portaliq#5308
+- 2026-12-26T12:58:19Z bb-8 run-end 31m reason:other: no buildable story left that fits the time stories:ConductionNL/shillinq#4225,ConductionNL/portaliq#5125
+2026-12-26T13:00:51Z bb-7 end ConductionNL/stackiq#3087 measured: no per-run leak (0.1 MB/run); the warning is first-run warm-up (33 MB compiled code without CLI opcache, 14 MB first OR save, 3 MB first searches); QUESTION on opcache for cron, needs-ruben, claim released
+2026-12-26T13:00:51Z bb-7 end ConductionNL/openregister#17503 filed and made ready; draft PR #17512 caches the object URL template in the distributed cache (first save 14.7 -> 11.5 MB in a second process); next: the activity entry's dashboard link
+2026-12-26T13:00:51Z bb-7 review APPROVE openregister#17498, thematiq#3809
+- 2026-12-26T13:00:51Z bb-7 run-end 40m reason:other: time used, story continues as a draft PR stories:ConductionNL/stackiq#3087,ConductionNL/openregister#17503
+2026-12-26T13:12:30Z bb-5 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
+2026-12-26T13:15:18Z bb-5 end ConductionNL/portaliq#5135 already built, PR #5304 archives it; claims on stackiq#3087, openregister#17036, shillinq#4360 released (each waits on Ruben)
+- 2026-12-26T13:15:18Z bb-5 run-end 14m reason:other: no buildable story; ready list is stale or waits on Ruben, review queue holds only a 6,300-line conflict PR (hermiq#2469, handed back unreviewed) stories:ConductionNL/portaliq#5135
+2026-12-26T13:18:26Z bb-6 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL

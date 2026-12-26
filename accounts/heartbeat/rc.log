@@ -313,3 +313,10 @@ pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=prese
 - 2026-12-26T12:53:20Z rc-4 run-end 35m reason:other: reviewed hermiq#2469 (CHANGES, too large); split portaliq#5348, opened pipelinq#5717 stories:ConductionNL/portaliq#5348,ConductionNL/pipelinq#5717
 2026-12-26T12:56:07Z rc-5 start
 pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
+2026-12-26T12:59:14Z rc-5 end ConductionNL/pipelinq#5717 PR #5718 opened (optional file on ticket reply)
+- 2026-12-26T12:59:14Z rc-5 run-end 12m reason:other: tool-limit/short run after review of hermiq#2469 (CHANGES, too large) and one story built stories:ConductionNL/pipelinq#5717
+2026-12-26T13:02:40Z rc-6 start
+pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
+2026-12-26T13:10:15Z rc-7 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
+2026-12-26T13:19:36Z rc-6 end ConductionNL/stackiq#3104 PR #3105 open (icon and colour on installed apps); 6 reviews posted; dossiq hotfix PR #10465
+- 2026-12-26T13:19:36Z rc-6 run-end 18m reason:other: auto mode stopped a shell step (the shillinq#4323 spec branch push); the rest of the ladder had no free story stories:ConductionNL/stackiq#3104,ConductionNL/shillinq#4323
