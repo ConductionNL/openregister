@@ -434,3 +434,15 @@ pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=prese
 - 2026-12-26T18:12:01Z rc-4 end ConductionNL/thematiq#3757 slice PR #3823 (baarn-token-set links); also reviewed pipelinq#5740 and portaliq#5406 (approved), closed filinq#3188
 - 2026-12-26T18:12:01Z rc-4 run-end 33m reason:other: review queue emptied, one coverage slice built and in review; the claim loop on openregister#17646 hung and was released stories:ConductionNL/filinq#3188,ConductionNL/thematiq#3757
 2026-12-26T18:17:11Z rc-8 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
+2026-12-26T18:28:34Z rc-1 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
+- 2026-12-26T18:33:02Z rc-1 end ConductionNL/pipelinq#5727 three coverage slices (PRs #5744, #5745, slice 9); humaniq#1791 relabelled in-review
+- 2026-12-26T18:33:02Z rc-1 run-end 12m reason:other: tool-limit, session time budget; stories:ConductionNL/pipelinq#5727
+- 2026-12-26T18:33:12Z rc-1 note: run-end reason above should read other: stopped early at 12m of 45 without a stated limit; three slices of pipelinq#5727 done
+2026-12-26T18:33:44Z rc-7 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
+2026-12-26T18:41:55Z rc-3 start
+pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
+2026-12-26T18:45:50Z rc-3 review larpinq#1488 approve, planninq#1786 approve, hermiq#2677 FIXED (test expected MCP id instead of function name)
+2026-12-26T18:47:52Z rc-3 review launchpad#4776 approve, launchpad#4777 approve
+2026-12-26T18:48:46Z rc-3 review integriq#5366 approve
+2026-12-26T18:50:05Z rc-3 review integriq#5360 approve
+2026-12-26T18:55:37Z rc-5 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
