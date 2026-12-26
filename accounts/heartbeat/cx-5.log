@@ -12,3 +12,4 @@
 2026-12-26T13:34:29Z cx-5 end ConductionNL/openregister#16989 gates run on main to gate 21: only gate 14 (spec), fixed by approved #16905; gates 22+ next run
 - 2026-12-26T13:34:29Z cx-5 run-end 43m reason:other: time used stories:ConductionNL/openregister#16968,ConductionNL/openregister#16989
 2026-12-26T13:50:27Z cx-5 end ConductionNL/openregister#16968 accepted the jc-3 fix on #17525 (head 5b3e2bc1); map drift on feature/refactoring opened as openregister#17571
+2026-12-26T14:04:57Z cx-5 end ConductionNL/openregister#16968 #17525 merged into feature/refactoring; slice 3 and #17571 next
