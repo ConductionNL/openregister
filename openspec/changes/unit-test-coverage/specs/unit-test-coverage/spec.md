@@ -189,6 +189,25 @@ Service classes contain the bulk of business logic. Tests SHALL cover every publ
 - **GIVEN** `GraphQLService`, `GraphQLResolver`, `SchemaGenerator`, `TypeMapperHandler`, `CompositionHandler`, `QueryComplexityAnalyzer`, `GraphQLErrorFormatter`, `SubscriptionService`, and scalar types (`DateTimeType`, `EmailType`, `JsonType`, `UploadType`, `UriType`, `UuidType`)
 - **WHEN** GraphQL operations are performed
 - **THEN** tests SHALL cover schema generation from OpenRegister schemas, query resolution with mocked data, mutation handling, subscription lifecycle, scalar type parsing/serialization, complexity analysis thresholds, and error formatting
+- @e2e exclude covered by tests/Unit/Search/Service/GraphQL/SchemaGeneratorTest.php::testGeneratesQueryAndMutationTypes (phpunit; a schema generates query and mutation types)
+- @e2e exclude covered by tests/Unit/Search/Service/GraphQL/SchemaGeneratorTest.php::testGeneratesConnectionType (phpunit; a schema generates its connection type)
+- @e2e exclude covered by tests/Unit/Service/GraphQL/GraphQLResolverListGoldenTest.php::testEdgesCarryFilteredRows (phpunit; a list query resolves its rows)
+- @e2e exclude covered by tests/Unit/Service/GraphQL/GraphQLResolverMutationGoldenTest.php::testCreateOrder (phpunit; a create mutation is handled)
+- @e2e exclude covered by tests/Unit/Service/GraphQL/GraphQLResolverMutationGoldenTest.php::testUpdateOrder (phpunit; an update mutation is handled)
+- @e2e exclude covered by tests/Unit/Service/GraphQL/GraphQLResolverMutationGoldenTest.php::testCreateForbiddenField (phpunit; a mutation naming a forbidden field is refused)
+- @e2e exclude covered by tests/Unit/Notifications/Service/GraphQL/SubscriptionServiceCoverageTest.php::testACreateIsBufferedWithTheObjectAndItsData (phpunit; a created object is buffered for subscribers)
+- @e2e exclude covered by tests/Unit/Notifications/Service/GraphQL/SubscriptionServiceCoverageTest.php::testEventsOlderThanFiveMinutesAreNotReturned (phpunit; old events leave the subscription buffer)
+- @e2e exclude covered by tests/Unit/Notifications/Service/GraphQL/SubscriptionServiceSseTest.php::testAnEventBecomesIdTypeAndJsonData (phpunit; an event is sent as a server-sent message)
+- @e2e exclude covered by tests/Unit/Service/GraphQL/ScalarTypesTest.php::testDateTimeParsesIso8601 (phpunit; a date-time scalar parses an ISO 8601 value)
+- @e2e exclude covered by tests/Unit/Service/GraphQL/ScalarTypesTest.php::testDateTimeRejectsInvalidString (phpunit; a date-time scalar rejects an invalid value)
+- @e2e exclude covered by tests/Unit/Service/GraphQL/ScalarTypesTest.php::testUuidRejectsInvalidFormat (phpunit; a uuid scalar rejects an invalid value)
+- @e2e exclude covered by tests/Unit/Service/GraphQL/ScalarTypesTest.php::testEmailRejectsInvalidEmail (phpunit; an email scalar rejects an invalid value)
+- @e2e exclude covered by tests/Unit/Service/GraphQL/ScalarTypesTest.php::testUriRejectsInvalidUri (phpunit; a uri scalar rejects an invalid value)
+- @e2e exclude covered by tests/Unit/Service/GraphQL/ScalarTypesTest.php::testJsonParsesAnything (phpunit; a json scalar parses any value)
+- @e2e exclude covered by tests/Unit/Search/Service/GraphQL/QueryComplexityAnalyzerTest.php::testDepthLimitingRejectsDeepQuery (phpunit; a query deeper than the limit is rejected)
+- @e2e exclude covered by tests/Unit/Search/Service/GraphQL/QueryComplexityAnalyzerTest.php::testCostBudgetRejectsExpensiveQuery (phpunit; a query over the cost budget is rejected)
+- @e2e exclude covered by tests/Unit/Search/Service/GraphQL/GraphQLErrorFormatterTest.php::testFormatsNotAuthorizedError (phpunit; a not-authorized error is formatted with its code)
+- @e2e exclude covered by tests/Unit/Search/Service/GraphQL/GraphQLErrorFormatterTest.php::testNotFoundCreatesCorrectError (phpunit; a not-found error is formatted with its code)
 
 ### Requirement: Test All Controller Classes with CRUD and Error Handling (~46 root + 12 Settings)
 
