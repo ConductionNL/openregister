@@ -36,6 +36,8 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Credential;
 use OCA\OpenRegister\Controller\CredentialController;
 use OCA\OpenRegister\Tests\Unit\Controller\Support\CredentialControllerFactory;
 use OCA\OpenRegister\Db\ObjectEntity;
+use OCA\OpenRegister\Service\Credential\BrokerCaller;
+use OCA\OpenRegister\Service\Credential\BrokerOutboundCall;
 use OCA\OpenRegister\Service\Credential\CredentialAccessDeniedException;
 use OCA\OpenRegister\Service\Credential\CredentialAppTokenService;
 use OCA\OpenRegister\Service\Credential\CredentialBrokerService;
@@ -342,11 +344,8 @@ class CredentialBrokerActsForOrganisationMemberTest extends TestCase {
 
 		$this->expectException(CredentialAccessDeniedException::class);
 		$broker->requestForBackgroundUser(
-			credentialId: self::UUID,
-			appId: 'hermiq',
-			method: 'POST',
-			path: '/v1/messages',
-			actingUserId: 'admin'
+			new BrokerCaller(credentialId: self::UUID, appId: 'hermiq', actingUserId: 'admin'),
+			new BrokerOutboundCall(method: 'POST', path: '/v1/messages')
 		);
 	}
 
@@ -377,11 +376,8 @@ class CredentialBrokerActsForOrganisationMemberTest extends TestCase {
 		);
 
 		$result = $broker->requestForBackgroundUser(
-			credentialId: self::UUID,
-			appId: 'hermiq',
-			method: 'POST',
-			path: '/v1/messages',
-			actingUserId: 'bob'
+			new BrokerCaller(credentialId: self::UUID, appId: 'hermiq', actingUserId: 'bob'),
+			new BrokerOutboundCall(method: 'POST', path: '/v1/messages')
 		);
 
 		$this->assertSame(401, $result['status']);
@@ -405,11 +401,8 @@ class CredentialBrokerActsForOrganisationMemberTest extends TestCase {
 		foreach (['', 'bob'] as $acting) {
 			try {
 				$broker->requestForBackgroundUser(
-					credentialId: self::UUID,
-					appId: 'hermiq',
-					method: 'POST',
-					path: '/v1/messages',
-					actingUserId: $acting
+					new BrokerCaller(credentialId: self::UUID, appId: 'hermiq', actingUserId: $acting),
+					new BrokerOutboundCall(method: 'POST', path: '/v1/messages')
 				);
 				$this->fail('A background call for "' . $acting . '" must be refused.');
 			} catch (CredentialAccessDeniedException $e) {

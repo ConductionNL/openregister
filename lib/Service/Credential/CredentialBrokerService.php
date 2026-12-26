@@ -509,13 +509,8 @@ class CredentialBrokerService implements CredentialBrokerInterface, CredentialBr
 	 * credential needs `actingUserId` to be an enabled member of its organisation. The
 	 * allowed-app, allow-rule and host-lock guards run unchanged. Not HTTP-routed.
 	 *
-	 * @param string                $credentialId The `credential` object UUID.
-	 * @param string                $appId        The calling app's own id.
-	 * @param string                $method       The HTTP method.
-	 * @param string                $path         The provider-relative path.
-	 * @param array<string, string> $headers      Optional extra request headers.
-	 * @param string|null           $body         Optional raw request body.
-	 * @param string                $actingUserId The task's user, from trusted server state.
+	 * @param BrokerCaller       $caller The credential, the calling app and the task's user (from trusted server state).
+	 * @param BrokerOutboundCall $call   The method, path, extra headers and body of the outbound call.
 	 *
 	 * @return array{status: int, headers: array<string, mixed>, body: string} The upstream answer.
 	 *
@@ -524,30 +519,22 @@ class CredentialBrokerService implements CredentialBrokerInterface, CredentialBr
 	 *
 	 * @spec openspec/specs/credential-broker/spec.md#requirement-background-acting-user-resolution
 	 */
-	public function requestForBackgroundUser(
-		string $credentialId,
-		string $appId,
-		string $method,
-		string $path,
-		array $headers = [],
-		?string $body = null,
-		string $actingUserId = '',
-	): array {
-		if (trim($actingUserId) === '') {
-			$this->deny(reason: 'a background call must name the user it acts for', credentialId: $credentialId);
+	public function requestForBackgroundUser(BrokerCaller $caller, BrokerOutboundCall $call): array {
+		if (trim($caller->actingUserId) === '') {
+			$this->deny(reason: 'a background call must name the user it acts for', credentialId: $caller->credentialId);
 		}
 
 		$previous = $this->ignoreSession;
 		$this->ignoreSession = true;
 		try {
 			return $this->request(
-				credentialId: $credentialId,
-				appId: $appId,
-				method: $method,
-				path: $path,
-				headers: $headers,
-				body: $body,
-				actingUserId: $actingUserId
+				credentialId: $caller->credentialId,
+				appId: $caller->appId,
+				method: $call->method,
+				path: $call->path,
+				headers: $call->headers,
+				body: $call->body,
+				actingUserId: $caller->actingUserId
 			);
 		} finally {
 			$this->ignoreSession = $previous;
