@@ -38,6 +38,8 @@ final class ReportMetricTree {
 	 * @param callable             $aggregate The aggregation callback.
 	 *
 	 * @return float|null
+	 *
+	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-custom-calculated-metrics
 	 */
 	public static function valueOf(array $node, callable $aggregate): ?float {
 		if (array_key_exists('number', $node) === true) {
