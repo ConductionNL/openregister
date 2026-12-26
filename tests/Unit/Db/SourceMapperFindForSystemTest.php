@@ -27,6 +27,7 @@ namespace OCA\OpenRegister\Tests\Unit\Db;
 use OCA\OpenRegister\Db\OrganisationMapper;
 use OCA\OpenRegister\Db\Source;
 use OCA\OpenRegister\Db\SourceMapper;
+use OCA\OpenRegister\Db\Tenancy\MapperTenancy;
 use OCA\OpenRegister\Db\Tenancy\TenancyServices;
 use OCA\OpenRegister\Kernel\Contracts\EntityEventsInterface;
 use OCP\AppFramework\Db\DoesNotExistException;
@@ -41,7 +42,7 @@ use PHPUnit\Framework\TestCase;
  * @covers \OCA\OpenRegister\Db\SourceMapper::findForSystem
  * @uses   \OCA\OpenRegister\Db\SourceMapper
  * @uses   \OCA\OpenRegister\Db\Source
- * @uses   \OCA\OpenRegister\Db\Tenancy\TenancyServices
+ * @uses   \OCA\OpenRegister\Db\Tenancy\MapperTenancy
  */
 final class SourceMapperFindForSystemTest extends TestCase {
 	use RecordingQueryBuilderTrait;
@@ -66,7 +67,7 @@ final class SourceMapperFindForSystemTest extends TestCase {
 
 		return new SourceMapper(
 			$db,
-			new TenancyServices($organisations, $session, $groups),
+			new MapperTenancy($db, $organisations, $session, $groups),
 			$this->createMock(EntityEventsInterface::class),
 			$appConfig
 		);
