@@ -12,7 +12,7 @@ ST = os.environ.get("STATE_DIR") or os.path.dirname(os.path.dirname(os.path.absp
 
 
 def _git(*args):
-    # A time limit per call: a stalled fetch or push of the state branch once held a worker for 10 to 25 minutes.
+    # Fetches are shallow (--depth 50), see st-push.sh. A time limit per call: a stalled fetch or push of the state branch once held a worker for 10 to 25 minutes.
     try:
         return subprocess.run(["git", "-C", ST, *args], capture_output=True, text=True, timeout=90)
     except subprocess.TimeoutExpired:
@@ -24,7 +24,7 @@ def _path(ref):
 
 
 def _sync():
-    _git("fetch", "-q", "--no-tags", "origin", "sig-pipeline/state")
+    _git("fetch", "-q", "--depth", "50", "--no-tags", "origin", "sig-pipeline/state")
     if _git("merge", "-q", "--no-edit", "FETCH_HEAD").returncode != 0:
         # A conflict can only be another worker's claim file: theirs landed first.
         _git("checkout", "--theirs", "accounts/claims")

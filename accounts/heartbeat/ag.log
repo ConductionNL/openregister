@@ -113,7 +113,12 @@ pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present s
 2026-12-26T18:39:44Z ag-7 end ConductionNL/filinq#3189 slice PR #3206 (NewRequestDraft, ReadsVersionContent tests)
 2026-12-26T18:39:44Z ag-7 end ConductionNL/integriq#5351 slice PR #5374 (RepositoryPoll tests)
 - 2026-12-26T18:39:44Z ag-7 run-end 40m reason:other: time used; review queue empty, two coverage slices opened, shillinq#4231 to needs-ruben, openregister#17236 hold lifted after DECIDED stories:ConductionNL/shillinq#4231,ConductionNL/openregister#17212,ConductionNL/filinq#3189,ConductionNL/integriq#5351
+2026-12-26T18:43:01Z ag-4 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
+2026-12-26T19:15:22Z ag-4 end ConductionNL/learniq#3655,ConductionNL/integriq#5351,ConductionNL/planninq#1741,ConductionNL/decidiq#3237,ConductionNL/decidiq#3238,ConductionNL/launchpad#4672 five test slices and two scenario-link slices (PRs learniq#3659, integriq#5375, planninq#1790, decidiq#3287, decidiq#3288, launchpad#4779), four reviews approved (hermiq#2678, stackiq#3131, thematiq#3823, thematiq#3826), launchpad#4773 closed
+- 2026-12-26T19:15:22Z ag-4 run-end 36m reason:other: review queue empty for me, then slices on six coverage stories; stopped with context and time left stories:ConductionNL/learniq#3655,ConductionNL/integriq#5351,ConductionNL/planninq#1741,ConductionNL/decidiq#3237,ConductionNL/decidiq#3238,ConductionNL/launchpad#4672
 2026-12-26T18:49:09Z ag-5 start
 pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
 2026-12-26T19:11:47Z ag-5 end none state-branch fetch/push contended; 3 review claims lost or hung (shillinq#4413 and #4420 taken by others, #4405 claim hung 12m)
 - 2026-12-26T19:11:47Z ag-5 run-end 40m reason:other: state-branch push contention made review claims take 8-12m each, no review fit stories:none
+2026-12-26T19:11:28Z ag-8 start
+pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
