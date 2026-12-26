@@ -215,3 +215,6 @@ pat-check ag-8 as=algorithm-conduction expected=none pat=absent source=default t
 - 2026-12-26T06:57:11Z ag-8 end ConductionNL/openregister#17163 #17213 merged; merging main into #17204 conflicts with main's reworked ReportTemplateGenerator (audience, within, sets); plan in a PR comment, nothing pushed
 - 2026-12-26T06:57:54Z ag-6 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
 2026-12-26T07:04:29Z ag-7 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
+- 2026-12-26T06:57:54Z ag-6 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
+- 2026-12-26T07:04:17Z ag-6 end ConductionNL/portaliq#5143 PR #5292 splits valuesOf and modeRoute; integriq#5273, portaliq#5133/5135/5139 and openregister#17232 checked: built or blocked, released
+- 2026-12-26T07:04:17Z ag-6 run-end 30m reason:other: ladder had little buildable work, one refactor PR opened stories:portaliq#5143
