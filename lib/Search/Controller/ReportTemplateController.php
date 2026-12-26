@@ -34,6 +34,7 @@ use InvalidArgumentException;
 use OCA\OpenRegister\Kernel\Contracts\AppIdentity;
 use OCA\OpenRegister\Search\Controller\Support\ReportGenerationFailures;
 use OCA\OpenRegister\Search\Controller\Support\ReportsControllerServices;
+use OCA\OpenRegister\Search\Service\Reporting\ReportParameters;
 use OCA\OpenRegister\Search\Service\Reporting\ReportPeriod;
 use OCA\OpenRegister\Search\Service\Reporting\ReportTemplateGenerator;
 use OCA\OpenRegister\Service\Resilience\Sheddable;
@@ -46,6 +47,8 @@ use OCP\IRequest;
 
 /**
  * REST endpoint that renders a report template over a period.
+ *
+ * @SuppressWarnings(PHPMD.CouplingBetweenObjects) It joins the request, the template loader, the parameters and the generator.
  */
 class ReportTemplateController extends Controller {
 	/**
@@ -90,7 +93,7 @@ class ReportTemplateController extends Controller {
 
 		try {
 			$period = $this->period();
-			$template = $this->templateData(identifier: $templateId);
+			$template = $this->boundTemplate(identifier: $templateId);
 			$rendered = $this->generator->generate(
 				template: $template,
 				period: $period,
@@ -102,6 +105,25 @@ class ReportTemplateController extends Controller {
 
 		return new DataDownloadResponse(data: $rendered['bytes'], filename: $rendered['filename'], contentType: $rendered['mime']);
 	}//end generate()
+
+	/**
+	 * The template with the sent parameter values bound into its filters.
+	 *
+	 * @param string $identifier Numeric id, uuid or slug.
+	 *
+	 * @return array<string, mixed>
+	 *
+	 * @throws InvalidArgumentException When `parameters` is not a map or a value is refused.
+	 * @throws DoesNotExistException When the caller cannot see the template or it does not exist.
+	 */
+	private function boundTemplate(string $identifier): array {
+		$values = $this->request->getParam(key: 'parameters', default: []);
+		if (is_array($values) === false) {
+			throw new InvalidArgumentException('`parameters` MUST be a map of parameter name to value');
+		}
+
+		return (new ReportParameters())->bind(template: $this->templateData(identifier: $identifier), values: $values);
+	}//end boundTemplate()
 
 	/**
 	 * The requested period: `dateRange.from`/`to`, else the calendar `year`.
