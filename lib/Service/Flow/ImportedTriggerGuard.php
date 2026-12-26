@@ -151,22 +151,30 @@ final class ImportedTriggerGuard {
 	 * @return string|null The `runAs` to hold, or null when the node is fine.
 	 */
 	private function unvouchedRunAs(mixed $node, ?string $importer): ?string {
-		if (is_array($node) === false || is_array($node['config'] ?? null) === false) {
-			return null;
-		}
-
-		$config = $node['config'];
-		$runAs = trim((string)($config['runAs'] ?? ''));
-		if ($runAs === '' || $runAs === $importer) {
-			return null;
-		}
-
-		if (trim((string)($config[self::DECLARED_BY] ?? '')) !== '') {
+		$config   = $this->nodeConfig(node: $node);
+		$runAs    = trim((string)($config['runAs'] ?? ''));
+		$declared = (trim((string)($config[self::DECLARED_BY] ?? '')) !== '');
+		if ($runAs === '' || $runAs === $importer || $declared === true) {
 			return null;
 		}
 
 		return $runAs;
 	}//end unvouchedRunAs()
+
+	/**
+	 * A node's config block, or an empty one when the node or its config is not an array.
+	 *
+	 * @param mixed $node One entry of the flow's node list.
+	 *
+	 * @return array<string, mixed> The config.
+	 */
+	private function nodeConfig(mixed $node): array {
+		if (is_array($node) === false || is_array($node['config'] ?? null) === false) {
+			return [];
+		}
+
+		return $node['config'];
+	}//end nodeConfig()
 
 	/**
 	 * A node's id for the log, or its position when it has none.
