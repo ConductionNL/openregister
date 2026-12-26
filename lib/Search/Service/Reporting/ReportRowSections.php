@@ -150,7 +150,7 @@ class ReportRowSections {
 	 */
 	public function data(ReportReadScope $scope, array $section): array {
 		if (self::handles(section: $section) === false) {
-			return $this->sections->data(source: $scope->source, section: $section, period: $scope->period());
+			return $this->sections->data(source: $scope->source, section: $section, period: $scope->period(), sets: $scope->sets());
 		}
 
 		if ($this->counts === null) {

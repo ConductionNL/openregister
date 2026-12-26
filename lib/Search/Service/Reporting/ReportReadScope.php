@@ -44,6 +44,13 @@ final class ReportReadScope {
 	private ?string $groupBy = null;
 
 	/**
+	 * The sections rendered so far, by key, for a section limited `within` one of them.
+	 *
+	 * @var array<string, array{within: int, groups: int}>
+	 */
+	private array $sets = [];
+
+	/**
 	 * Constructor.
 	 *
 	 * @param ReportSectionSource $source The section's data source.
@@ -67,10 +74,36 @@ final class ReportReadScope {
 	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-configurable-report-templates
 	 */
 	public function groupedBy(?string $groupBy): self {
-		$scope = new self(source: $this->source, window: $this->window);
+		$scope = clone $this;
 		$scope->groupBy = $groupBy;
 		return $scope;
 	}//end groupedBy()
+
+	/**
+	 * The same scope, knowing the sections rendered so far.
+	 *
+	 * @param array<string, array{within: int, groups: int}> $sets The sections rendered so far, by key.
+	 *
+	 * @return self
+	 *
+	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-configurable-report-templates
+	 */
+	public function withSets(array $sets): self {
+		$scope = clone $this;
+		$scope->sets = $sets;
+		return $scope;
+	}//end withSets()
+
+	/**
+	 * The sections rendered so far, by key.
+	 *
+	 * @return array<string, array{within: int, groups: int}>
+	 *
+	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-configurable-report-templates
+	 */
+	public function sets(): array {
+		return $this->sets;
+	}//end sets()
 
 	/**
 	 * The field to group by, or null for one group.

@@ -46,6 +46,13 @@ use Throwable;
 class ReportConditionCount {
 
 	/**
+	 * The render date once read, so every section of a report reads the same day.
+	 *
+	 * @var DateTimeImmutable|null
+	 */
+	private ?DateTimeImmutable $today = null;
+
+	/**
 	 * Constructor.
 	 *
 	 * @param ReportRowReader $reader Reads the section's objects with the caller's rights.
@@ -67,6 +74,19 @@ class ReportConditionCount {
 	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-configurable-report-templates
 	 */
 	public function today(): DateTimeImmutable {
+		if ($this->today === null) {
+			$this->today = $this->zonedNow();
+		}
+
+		return $this->today;
+	}//end today()
+
+	/**
+	 * Now, in the instance time zone (`default_timezone`, else UTC).
+	 *
+	 * @return DateTimeImmutable
+	 */
+	private function zonedNow(): DateTimeImmutable {
 		$zone = 'UTC';
 		if ($this->config !== null) {
 			$zone = $this->config->getSystemValueString('default_timezone', 'UTC');
@@ -77,7 +97,7 @@ class ReportConditionCount {
 		} catch (Throwable $e) {
 			return new DateTimeImmutable('now', new DateTimeZone('UTC'));
 		}
-	}//end today()
+	}//end zonedNow()
 
 	/**
 	 * The number of objects that meet the condition.

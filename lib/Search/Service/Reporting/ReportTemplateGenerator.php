@@ -98,10 +98,30 @@ class ReportTemplateGenerator {
 	 */
 	public function generate(array $template, ReportPeriod $period, string $format): array {
 		$this->assertAudience(template: $template);
-		$resolved = $this->resolvedSections(
-			template: $template,
-			window: new ReportReadWindow(period: $period, today: $this->sectionQuery->today())
-		);
+		$sections = $this->sections(template: $template);
+		$byPosition = [];
+		$keys       = [];
+		$sets       = [];
+		foreach (ReportSectionWithin::computingOrder(sections: $sections) as $position) {
+			$section = $sections[$position];
+			$current = $this->resolvedSection(template: $template, section: $section, period: $period, sets: $sets);
+			if (is_string($section['within'] ?? null) === true) {
+				$current['data'] = ReportSectionWithin::limited(data: $current['data'], keys: ($keys[$section['within']] ?? []));
+			}
+
+			if (is_string($section['key'] ?? null) === true) {
+				$keys[$section['key']] = ReportSectionWithin::keysOf(data: $current['data']);
+				$sets[$section['key']] = ['within' => count($keys[$section['key']]), 'groups' => count((array)($current['data']['groups'] ?? []))];
+			}
+
+			$byPosition[$position] = [$current];
+			if (($section['compareWithPreviousYear'] ?? false) === true) {
+				$byPosition[$position][] = $this->resolvedSection(template: $template, section: $section, period: $period->previousYear());
+			}
+		}
+
+		ksort($byPosition);
+		$resolved = array_merge(...array_values($byPosition));
 
 		$content = new ReportContent(
 			dashboard: $this->reportPayload(template: $template, period: $period, widgets: array_column($resolved, 'widget')),
@@ -110,31 +130,6 @@ class ReportTemplateGenerator {
 
 		return $this->renderService->renderContent(content: $content, format: $format);
 	}//end generate()
-
-	/**
-	 * Every section of a template resolved over one read window, each followed by its
-	 * previous-year twin when it asks for one.
-	 *
-	 * @param array<string, mixed> $template The template object's data.
-	 * @param ReportReadWindow     $window   The period and the render date.
-	 *
-	 * @return array<int, array<string, mixed>>
-	 *
-	 * @throws InvalidArgumentException When a section is malformed.
-	 *
-	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-configurable-report-templates
-	 */
-	private function resolvedSections(array $template, ReportReadWindow $window): array {
-		$resolved = [];
-		foreach ($this->sections(template: $template) as $section) {
-			$resolved[] = $this->resolvedSection(template: $template, section: $section, window: $window);
-			if (($section['compareWithPreviousYear'] ?? false) === true) {
-				$resolved[] = $this->resolvedSection(template: $template, section: $section, window: $window->previousYear());
-			}
-		}
-
-		return $resolved;
-	}//end resolvedSections()
 
 	/**
 	 * Refuse a template whose audience the signed-in user is outside of; one that names an audience is refused when nobody can decide.
@@ -215,14 +210,15 @@ class ReportTemplateGenerator {
 	 *
 	 * @param array<string, mixed> $template The template.
 	 * @param array<string, mixed> $section  The section.
-	 * @param ReportReadWindow     $window   The period and the render date, the same for every section.
+	 * @param ReportPeriod         $period   The period.
+	 * @param array<string, array{within: int, groups: int}> $sets The sections rendered so far, by key.
 	 *
 	 * @return array{widget: array<string, mixed>, data: array<string, mixed>}
 	 */
-	private function resolvedSection(array $template, array $section, ReportReadWindow $window): array {
+	private function resolvedSection(array $template, array $section, ReportPeriod $period, array $sets=[]): array {
 		$source = new ReportSectionSource(template: $template, section: $section);
-		$data = $this->sectionQuery->data(scope: $window->scopeFor(source: $source), section: $section);
-		$period = $window->period;
+		$scope = (new ReportReadWindow(period: $period, today: $this->sectionQuery->today()))->scopeFor(source: $source);
+		$data = $this->sectionQuery->data(scope: $scope->withSets(sets: $sets), section: $section);
 
 		return [
 			'widget' => [

@@ -66,8 +66,11 @@ class ReportRowSectionsTest extends TestCase {
 		$reader = $this->createMock(\OCA\OpenRegister\Search\Service\Reporting\ReportRowReader::class);
 		$sections = new ReportRowSections($this->createMock(ReportSectionQuery::class), new ReportConditionCount($reader, $config));
 
-		$this->assertSame('Europe/Amsterdam', $sections->today()->getTimezone()->getName());
-		$this->assertSame('UTC', $sections->today()->getTimezone()->getName());
+		$first = $sections->today();
+		$this->assertSame('Europe/Amsterdam', $first->getTimezone()->getName());
+		$this->assertSame($first, $sections->today(), 'TODAY is read once, so every section reads the same day');
+		$unknown = new ReportRowSections($this->createMock(ReportSectionQuery::class), new ReportConditionCount($reader, $config));
+		$this->assertSame('UTC', $unknown->today()->getTimezone()->getName());
 		$this->assertSame('UTC', (new ReportRowSections($this->createMock(ReportSectionQuery::class)))->today()->getTimezone()->getName());
 	}//end testTodayIsInTheInstanceTimeZone()
 
