@@ -304,3 +304,10 @@ pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=prese
 - 2026-12-26T12:45:21Z rc-3 run-end 9m reason:other: auto mode refused the commit/push/PR for humaniq#1791 stories:ConductionNL/versioniq#1248,ConductionNL/integriq#5220
 2026-12-26T12:49:41Z rc-4 start
 pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
+2026-12-26T12:51:15Z rc-8 end ConductionNL/portaliq#5030 conflict resolved (package.json scripts), reviewed in full, FIXED handed back
+2026-12-26T12:51:15Z rc-8 end ConductionNL/larpinq#1476 PR #1480 into feature/refactoring clears the promotion's phpcs and phpmd findings
+2026-12-26T12:51:15Z rc-8 end ConductionNL/stackiq#3096 PR #3103 into feature/refactoring clears the promotion's phpmd TooManyMethods
+2026-12-26T12:51:15Z rc-8 end ConductionNL/planninq#1770 PR #1773 into feature/refactoring clears the promotion's phpcs and phpmd findings
+2026-12-26T12:51:15Z rc-8 end ConductionNL/portaliq#5122 dependency story opened as stackiq#3104 (icon per app)
+- 2026-12-26T12:51:15Z rc-8 run-end 35m reason:other: assigned stories left all wait on reviews, real hosts, the laptop or a Ruben decision; PAT expires today stories:ConductionNL/larpinq#1476,ConductionNL/stackiq#3096,ConductionNL/planninq#1770,ConductionNL/portaliq#5030
+- 2026-12-26T12:53:20Z rc-4 run-end 35m reason:other: reviewed hermiq#2469 (CHANGES, too large); split portaliq#5348, opened pipelinq#5717 stories:ConductionNL/portaliq#5348,ConductionNL/pipelinq#5717
