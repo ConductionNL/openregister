@@ -168,12 +168,27 @@ class DuplicateDetectionServiceTest extends TestCase {
 		$this->assertSame([], $this->service->findDuplicates(request: new DedupRun(register: 1, schema: 1, matchRules: $rules, threshold: 0.85)));
 	}
 
+	/**
+	 * @spec openspec/specs/duplicate-detection/spec.md#scenario-fewer-than-two-candidates-returns-empty
+	 */
+	public function testEmptyWhenTheSchemaHoldsNoObjects(): void {
+		$this->objectService->method('findAll')->willReturn([]);
+		$rules = [['field' => 'name', 'method' => 'exact']];
+		$this->assertSame([], $this->service->findDuplicates(request: new DedupRun(register: 1, schema: 1, matchRules: $rules, threshold: 0.85)));
+	}
+
+	/**
+	 * @spec openspec/specs/duplicate-detection/spec.md#scenario-fewer-than-two-candidates-returns-empty
+	 */
 	public function testEmptyWhenFewerThanTwoObjects(): void {
 		$this->objectService->method('findAll')->willReturn([$this->makeObject('a', ['name' => 'x'])]);
 		$rules = [['field' => 'name', 'method' => 'exact']];
 		$this->assertSame([], $this->service->findDuplicates(request: new DedupRun(register: 1, schema: 1, matchRules: $rules, threshold: 0.85)));
 	}
 
+	/**
+	 * @spec openspec/specs/duplicate-detection/spec.md#scenario-match-rules-fall-back-to-the-schema-annotation
+	 */
 	public function testRulesFromAnnotationWhenNoneSupplied(): void {
 		$a = $this->makeObject('a', ['name' => 'Acme', 'email' => 'same@x.test']);
 		$b = $this->makeObject('b', ['name' => 'acme', 'email' => 'same@x.test']);
