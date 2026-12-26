@@ -6686,3 +6686,5 @@ Service/Sparql/Parser/SparqlSyntaxException.php,48,Service,Service,Service/Sparq
 Service/Sparql/Parser/Token.php,50,Service,Service,Service/Sparql/Parser/Token.php,0,,Core
 Service/Sparql/Parser/TokenType.php,41,Service,Service,Service/Sparql/Parser/TokenType.php,0,,Core
 Service/Sparql/Parser/Tokeniser.php,182,Service,Service,Service/Sparql/Parser/Tokeniser.php,0,,Core
+Service/Sparql/Parser/TokenStream.php,138,Service,Service,Service/Sparql/Parser/TokenStream.php,0,,Core
+Service/Sparql/Parser/QueryParser.php,1109,Service,Service,Service/Sparql/Parser/QueryParser.php,0,,Core
