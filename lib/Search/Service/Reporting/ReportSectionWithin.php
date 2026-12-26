@@ -173,8 +173,14 @@ final class ReportSectionWithin {
 			throw new InvalidArgumentException(sprintf($message, $position, (string)json_encode($within)));
 		}
 
-		if (($section['compareWithPreviousYear'] ?? false) === true) {
-			throw new InvalidArgumentException(sprintf('Section %d cannot combine `within` with `compareWithPreviousYear`', $position));
+		foreach (['compareWithPreviousYear', 'compareWithPreviousPeriod'] as $option) {
+			if (($section[$option] ?? false) === true) {
+				throw new InvalidArgumentException(sprintf('Section %d cannot combine `within` with `%s`', $position, $option));
+			}
+		}
+
+		if (($section['years'] ?? 1) !== 1) {
+			throw new InvalidArgumentException(sprintf('Section %d cannot combine `within` with `years`', $position));
 		}
 
 		return $named;

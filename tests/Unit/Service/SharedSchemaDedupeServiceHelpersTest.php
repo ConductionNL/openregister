@@ -73,8 +73,9 @@ final class SharedSchemaDedupeServiceHelpersTest extends TestCase {
 
 		$this->assertNull((new \ReflectionMethod(SharedSchemaDedupeService::class, 'assertNothingUnmapped'))->invoke($service, []));
 
-		$splitPath = new \ReflectionMethod(SharedSchemaDedupeService::class, 'splitPath');
-		$this->assertSame('clone', $splitPath->invoke($service, null));
-		$this->assertSame('configuration', $splitPath->invoke($service, ['slug' => 'zaak']));
+		$planner   = (new \ReflectionClass(\OCA\OpenRegister\Service\SharedSchema\SharedSchemaPlanner::class))->newInstanceWithoutConstructor();
+		$splitPath = new \ReflectionMethod(\OCA\OpenRegister\Service\SharedSchema\SharedSchemaPlanner::class, 'splitPath');
+		$this->assertSame('clone', $splitPath->invoke($planner, null));
+		$this->assertSame('configuration', $splitPath->invoke($planner, ['slug' => 'zaak']));
 	}//end testNothingUnmappedPassesAndTheSplitPathFollowsTheDefinition()
 }//end class
