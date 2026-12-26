@@ -149,26 +149,13 @@ class ContactsMenuProvider implements IProvider {
 	 * @spec openspec/specs/object-lifecycle/spec.md
 	 */
 	private function doProcess(IEntry $entry): void {
-		// Extract contact metadata.
-		$emails = $entry->getEMailAddresses();
-		$primaryEmail = $emails[0] ?? '';
-		$fullName = $entry->getFullName();
-		$organization = $entry->getProperty('ORG');
-
-		if (empty($primaryEmail) === true && empty($fullName) === true) {
+		$contact = $this->contactOf(entry: $entry);
+		if ($contact === null) {
 			return;
 		}
 
 		// Match contact against OpenRegister entities.
-		$organizationString = null;
-		if (is_string($organization) === true) {
-			$organizationString = $organization;
-		}
-
-		$matches = $this->matchingService->matchContact(
-			contact: new ContactDetails(email: $primaryEmail, name: $fullName, organization: $organizationString)
-		);
-
+		$matches = $this->matchingService->matchContact(contact: $contact);
 		if (empty($matches) === true) {
 			return;
 		}
@@ -176,8 +163,8 @@ class ContactsMenuProvider implements IProvider {
 		$run = new ContactMenuRun(
 			entry: $entry,
 			matches: $matches,
-			primaryEmail: $primaryEmail,
-			fullName: $fullName
+			primaryEmail: $contact->email,
+			fullName: (string) $contact->name
 		);
 
 		// Inject count badge (above the entity links, so it renders first).
@@ -188,6 +175,31 @@ class ContactsMenuProvider implements IProvider {
 			$this->injectEntityAction(run: $run, match: $match);
 		}
 	}//end doProcess()
+
+	/**
+	 * The contact metadata to match on: the first email address, the full name and a textual ORG.
+	 *
+	 * @param IEntry $entry The contact entry
+	 *
+	 * @return ContactDetails|null The details, or null when the entry has neither an email address nor a name.
+	 *
+	 * @spec openspec/specs/object-lifecycle/spec.md
+	 */
+	private function contactOf(IEntry $entry): ContactDetails|null {
+		$emails       = $entry->getEMailAddresses();
+		$primaryEmail = ($emails[0] ?? '');
+		$fullName     = $entry->getFullName();
+		if (empty($primaryEmail) === true && empty($fullName) === true) {
+			return null;
+		}
+
+		$organization = $entry->getProperty('ORG');
+		if (is_string($organization) === false) {
+			$organization = null;
+		}
+
+		return new ContactDetails(email: $primaryEmail, name: $fullName, organization: $organization);
+	}//end contactOf()
 
 	/**
 	 * Inject a count badge summary action.

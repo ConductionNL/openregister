@@ -500,7 +500,7 @@ class PermissionsAuditController extends Controller {
 	 *
 	 * @spec openspec/specs/schema-slug-resolution/spec.md
 	 */
-	private function narrowedTo(?string $filter, array $registers): ?Register {
+	private function narrowedTo(string|null $filter, array $registers): Register|null {
 		if ($filter === null || $filter === '' || count($registers) !== 1) {
 			return null;
 		}
