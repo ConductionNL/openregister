@@ -139,26 +139,39 @@ class ReportTemplateGenerator {
 	private function resolvedSections(array $template, ReportPeriod $period): array {
 		$sections   = $this->sections(template: $template);
 		$byPosition = [];
-		$keys       = [];
-		$sets       = [];
+		$state      = ['keys' => [], 'sets' => [], 'current' => []];
 		foreach (ReportSectionWithin::computingOrder(sections: $sections) as $position) {
-			$section = $sections[$position];
-			$current = $this->resolvedSection(template: $template, section: $section, period: $period, sets: $sets);
-			if (is_string($section['within'] ?? null) === true) {
-				$current['data'] = ReportSectionWithin::limited(data: $current['data'], keys: ($keys[$section['within']] ?? []));
-			}
-
-			if (is_string($section['key'] ?? null) === true) {
-				$keys[$section['key']] = ReportSectionWithin::keysOf(data: $current['data']);
-				$sets[$section['key']] = ['within' => count($keys[$section['key']]), 'groups' => count((array)($current['data']['groups'] ?? []))];
-			}
-
-			$byPosition[$position] = $this->periodBlocks(template: $template, section: $section, period: $period, current: $current);
-		}//end foreach
+			$section          = $sections[$position];
+			$state['current'] = $this->resolvedSection(template: $template, section: $section, period: $period, sets: $state['sets']);
+			self::applyWithin(section: $section, state: $state);
+			$byPosition[$position] = $this->periodBlocks(template: $template, section: $section, period: $period, current: $state['current']);
+		}
 
 		ksort($byPosition);
 		return array_merge(...array_values($byPosition));
 	}//end resolvedSections()
+
+	/**
+	 * Narrow a `within` section to the keys of the section it names, and remember a keyed section's keys and sizes.
+	 *
+	 * @param array<string, mixed>                $section The section.
+	 * @param array<string, array<string, mixed>> $state   The keys and sizes so far (`keys`, `sets`) and the resolved section (`current`), updated in place.
+	 *
+	 * @return void
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) ReportSectionWithin is a stateless helper over the template's sections.
+	 */
+	private static function applyWithin(array $section, array &$state): void {
+		if (is_string($section['within'] ?? null) === true) {
+			$state['current']['data'] = ReportSectionWithin::limited(data: $state['current']['data'], keys: ($state['keys'][$section['within']] ?? []));
+		}
+
+		if (is_string($section['key'] ?? null) === true) {
+			$keys = ReportSectionWithin::keysOf(data: $state['current']['data']);
+			$state['keys'][$section['key']] = $keys;
+			$state['sets'][$section['key']] = ['within' => count($keys), 'groups' => count((array)($state['current']['data']['groups'] ?? []))];
+		}
+	}//end applyWithin()
 
 	/**
 	 * Refuse a template whose audience the signed-in user is outside of; one that names an audience is refused when nobody can decide.
