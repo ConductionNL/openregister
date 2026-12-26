@@ -95,12 +95,15 @@ class DutchColumnCatalogueTest extends TestCase {
 		$statement    = $this->createMock(IPreparedStatement::class);
 		$statement->method('execute')->willReturnCallback(
 			function ($params = null) use ($pdoStatement): IResult {
-				$pdoStatement->execute($params ?? []);
+				$pdoStatement->execute($params ?? null);
 				$result = $this->createMock(IResult::class);
 				$result->method('fetchAll')->willReturnCallback(static fn (): array => $pdoStatement->fetchAll(PDO::FETCH_ASSOC));
 				return $result;
 			}
 		);
+
+		$statement->method('bindValue')->willReturnCallback(static fn ($name, $value): bool => $pdoStatement->bindValue($name, $value));
+		$statement->method('fetch')->willReturnCallback(static fn (): mixed => $pdoStatement->fetch(PDO::FETCH_ASSOC));
 
 		return $statement;
 	}//end statement()

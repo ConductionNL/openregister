@@ -23,7 +23,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Repair\Support;
 
 use Exception;
-use OCA\OpenRegister\Db\MagicMapper\SqliteCatalogue;
+use Doctrine\DBAL\Platforms\SqlitePlatform;
 use OCP\DB\IPreparedStatement;
 use OCP\IDBConnection;
 use Psr\Log\LoggerInterface;
@@ -168,7 +168,7 @@ final class DutchColumnCatalogue {
 	 * @return array<int, string>
 	 */
 	private function openRegisterTableNames(): array {
-		if (SqliteCatalogue::appliesTo(db: $this->db) === true) {
+		if ($this->isSqlite() === true) {
 			return $this->sqliteTableNames();
 		}
 
@@ -196,7 +196,7 @@ final class DutchColumnCatalogue {
 	 * @return array<int, string>
 	 */
 	public function columnsOf(string $table): array {
-		if (SqliteCatalogue::appliesTo(db: $this->db) === true) {
+		if ($this->isSqlite() === true) {
 			return $this->sqliteColumnsOf(table: $table);
 		}
 
@@ -217,17 +217,38 @@ final class DutchColumnCatalogue {
 	}//end columnsOf()
 
 	/**
+	 * Whether the connection is SQLite, which has no information_schema.
+	 *
+	 * @return bool
+	 */
+	private function isSqlite(): bool {
+		try {
+			return $this->db->getDatabasePlatform() instanceof SqlitePlatform;
+		} catch (\Throwable) {
+			return false;
+		}
+	}//end isSqlite()
+
+	/**
 	 * Every table name containing the shard marker, read from `sqlite_master`.
 	 *
 	 * @return array<int, string>
 	 */
 	private function sqliteTableNames(): array {
-		$names = [];
-		foreach ((new SqliteCatalogue(db: $this->db))->tablesLike(pattern: '%openregister_table_%') as $row) {
-			$names[] = $row['table_name'];
+		try {
+			$stmt = $this->executed(
+				sql: "SELECT name AS table_name FROM sqlite_master WHERE type = 'table' AND name LIKE :pattern ORDER BY name",
+				bindings: ['pattern' => '%openregister_table_%']
+			);
+		} catch (\Throwable $e) {
+			$this->logger->warning(
+				'RenameDutchColumns: could not list tables; skipping.',
+				['exception' => $e->getMessage()]
+			);
+			return [];
 		}
 
-		return $names;
+		return self::namesIn(stmt: $stmt, column: 'table_name');
 	}//end sqliteTableNames()
 
 	/**
@@ -238,12 +259,20 @@ final class DutchColumnCatalogue {
 	 * @return array<int, string>
 	 */
 	private function sqliteColumnsOf(string $table): array {
-		$names = [];
-		foreach ((new SqliteCatalogue(db: $this->db))->columns(fullTableName: $table) as $column) {
-			$names[] = $column['column_name'];
+		try {
+			$stmt = $this->executed(
+				sql: 'SELECT name AS column_name FROM pragma_table_info(:table)',
+				bindings: ['table' => $table]
+			);
+		} catch (\Throwable $e) {
+			$this->logger->warning(
+				'RenameDutchColumns: could not read columns; skipping table.',
+				['table' => $table, 'exception' => $e->getMessage()]
+			);
+			return [];
 		}
 
-		return $names;
+		return self::namesIn(stmt: $stmt, column: 'column_name');
 	}//end sqliteColumnsOf()
 
 	/**
