@@ -25,6 +25,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Controller\Support;
 
 use OCA\OpenRegister\Db\ObjectEntity;
+use OCA\OpenRegister\Service\Deletion\CascadeRestoreRefusedException;
 use OCA\OpenRegister\Service\Deletion\CascadeRestoreResult;
 use OCA\OpenRegister\Service\Deletion\DeletionWindowInterface;
 use OCA\OpenRegister\Service\Deletion\DeletionWindowQuery;

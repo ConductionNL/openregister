@@ -37,25 +37,15 @@ use OCA\OpenRegister\Controller\Support\DeletedListParams;
 use OCA\OpenRegister\Kernel\Contracts\AppIdentity;
 use OCA\OpenRegister\Controller\Support\BatchOutcome;
 use OCA\OpenRegister\Controller\Support\DeletedControllerServices;
-use OCA\OpenRegister\Controller\Support\PurgeRequest;
 use OCA\OpenRegister\Controller\Support\SyncWatermark;
 use OCA\OpenRegister\Controller\Trait\HandlesExceptionsTrait;
-use OCA\OpenRegister\Db\MagicMapperInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
-use OCA\OpenRegister\Db\RegisterMapperInterface;
-use OCA\OpenRegister\Db\AuditTrailMapperInterface;
 use OCA\OpenRegister\Service\Deletion\CascadeRestoreRefusedException;
-use OCA\OpenRegister\Service\Deletion\CascadeRestoreResult;
-use OCA\OpenRegister\Service\Deletion\DeletionServiceBundle;
-use OCA\OpenRegister\Service\Deletion\DeletionWindowInterface;
-use OCA\OpenRegister\Service\Deletion\DestructionRefusedException;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IRequest;
-use OCP\IUserSession;
 use Psr\Log\LoggerInterface;
-use OCA\OpenRegister\Service\Deletion\DeletionWindowQuery;
 
 /**
  * Class DeletedController
