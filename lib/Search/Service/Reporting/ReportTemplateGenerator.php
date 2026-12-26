@@ -79,7 +79,7 @@ class ReportTemplateGenerator {
 	 *
 	 * @param ReportSectionQuery  $sectionQuery  Counts each section with the caller's rights.
 	 * @param ReportRenderService $renderService Writes the report in the chosen format.
-	 * @param ReportTemplateServices $services The audience check and the export package renderer, each optional.
+	 * @param ReportTemplateServices $services Audience check, package renderer, vocabulary rows and multi-value note, each optional.
 	 */
 	public function __construct(
 		private readonly ReportSectionQuery $sectionQuery,
@@ -340,11 +340,20 @@ class ReportTemplateGenerator {
 	private function resolvedSection(array $template, array $section, ReportPeriod $period, array $sets=[]): array {
 		$source = new ReportSectionSource(template: $template, section: $section);
 		$data = $this->sectionQuery->data(source: $source, section: $section, period: $period, sets: $sets);
+		if ($this->services->vocabulary !== null) {
+			$data = $this->services->vocabulary->apply(source: $source, section: $section, data: $data);
+		}
+
+		$subtitle = $period->label();
+		if ($this->services->multiValue !== null && $this->services->multiValue->applies(source: $source, section: $section) === true) {
+			$data['note'] = ReportMultiValueGroups::NOTE;
+			$subtitle    .= ' · ' . ReportMultiValueGroups::NOTE;
+		}
 
 		return [
 			'widget' => [
 				'title' => (string)($section['title'] ?? $section['key'] ?? ''),
-				'subtitle' => $period->label(),
+				'subtitle' => $subtitle,
 				'type' => (string)($section['type'] ?? 'grouped'),
 				'dataSource' => ['mode' => 'aggregation', 'register' => $source->register, 'schema' => $source->schema],
 			],
