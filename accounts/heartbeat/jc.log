@@ -419,3 +419,5 @@ pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present
 2026-12-26T15:07:03Z jc-7 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
 - 2026-12-26T15:33:58Z jc-2 start
 pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
+- 2026-12-26T15:36:15Z jc-2 end ConductionNL/larpinq#1453 unit tests for RelationObjectReader and StoredMoment, PR #1486
+- 2026-12-26T15:36:15Z jc-2 run-end 25m reason:other: remaining ready stories need the missing /opt/stack stories:ConductionNL/portaliq#5324,ConductionNL/larpinq#1453
