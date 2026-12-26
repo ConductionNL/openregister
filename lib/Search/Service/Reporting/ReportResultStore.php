@@ -26,7 +26,7 @@ use DateTimeImmutable;
 use InvalidArgumentException;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
-use OCA\OpenRegister\Service\ObjectService;
+use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 
 /**
  * A template's optional `result` block (`register`, `schema`; the register
@@ -41,10 +41,10 @@ final class ReportResultStore {
 	/**
 	 * Constructor.
 	 *
-	 * @param ObjectService $objects Saves the result object with the caller's rights.
+	 * @param ObjectOperationsInterface $objects Saves the result object with the caller's rights.
 	 */
 	public function __construct(
-		private readonly ObjectService $objects,
+		private readonly ObjectOperationsInterface $objects,
 	) {
 	}//end __construct()
 

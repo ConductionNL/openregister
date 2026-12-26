@@ -46,7 +46,7 @@ use OCA\OpenRegister\Search\Service\Reporting\SpreadsheetReportWriter;
 use OCA\OpenRegister\Service\Aggregation\AggregationRunnerInterface;
 use OCA\OpenRegister\Search\Service\Reporting\ReportOutput;
 use OCA\OpenRegister\Search\Service\Reporting\ReportResultStore;
-use OCA\OpenRegister\Service\ObjectService;
+use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
@@ -77,6 +77,9 @@ use Psr\Log\LoggerInterface;
 #[UsesClass(\OCA\OpenRegister\Service\Export\SpreadsheetCell::class)]
 #[UsesClass(NotAuthorizedException::class)]
 #[UsesClass(HtmlReportWriter::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Service\Reporting\ReportOutput::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Service\Reporting\ReportResultStore::class)]
 class ReportTemplateGeneratorTest extends TestCase {
 
 	/**
@@ -258,7 +261,7 @@ class ReportTemplateGeneratorTest extends TestCase {
 
 	public function testATemplateWithAResultSchemaStoresTheRunOnce(): void {
 		$saved = [];
-		$objects = $this->createMock(ObjectService::class);
+		$objects = $this->createMock(ObjectOperationsInterface::class);
 		$objects->method('saveObject')->willReturnCallback(function (array $object) use (&$saved): ObjectEntity {
 			$saved[] = $object;
 			return new ObjectEntity();
@@ -278,7 +281,7 @@ class ReportTemplateGeneratorTest extends TestCase {
 		$template['result'] = ['register' => 'zaken'];
 
 		try {
-			$this->generator(results: new ReportResultStore($this->createMock(ObjectService::class)))->generate($template, new ReportPeriod('2026-01-01', '2026-12-31'), 'csv');
+			$this->generator(results: new ReportResultStore($this->createMock(ObjectOperationsInterface::class)))->generate($template, new ReportPeriod('2026-01-01', '2026-12-31'), 'csv');
 			$this->fail('a result without a schema is refused');
 		} catch (InvalidArgumentException $e) {
 			$this->assertStringContainsString('`result`', $e->getMessage());
