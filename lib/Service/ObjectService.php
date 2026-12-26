@@ -3295,7 +3295,7 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
      *
      * @return string|null The provided id.
      */
-    private function providedObjectId(array $object): ?string
+    private function providedObjectId(array $object): string|null
     {
         $providedId = ($object['@self']['id'] ?? $object['id'] ?? null);
         // A client can send any JSON type: a number is read as its text, an array or object is no id.

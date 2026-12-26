@@ -71,7 +71,7 @@ final class McpScope {
 	 *
 	 * @spec openspec/specs/declared-actions/spec.md
 	 */
-	public static function strip(?array $authorization): ?array {
+	public static function strip(array|null $authorization): array|null {
 		if ($authorization === null || $authorization === []) {
 			return $authorization;
 		}
@@ -135,7 +135,7 @@ final class McpScope {
 	 *
 	 * @spec openspec/specs/declared-actions/spec.md
 	 */
-	public static function offeredActions(?array $authorization): array {
+	public static function offeredActions(array|null $authorization): array {
 		if ($authorization === null || $authorization === []) {
 			return [];
 		}

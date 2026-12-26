@@ -521,7 +521,7 @@ class ReferentialIntegrityService {
 	 *
 	 * @spec openspec/specs/object-lifecycle/spec.md
 	 */
-	public function cascadePropertyTable(array $property, RegisterSchema $owner): ?RegisterSchema {
+	public function cascadePropertyTable(array $property, RegisterSchema $owner): RegisterSchema|null {
 		$targetRef = $this->extractTargetRef(property: $property);
 		if ($targetRef === null) {
 			return $owner;

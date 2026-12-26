@@ -148,7 +148,7 @@ class AvgComplianceService implements AvgComplianceServiceInterface {
 	 *
 	 * @return array<string, mixed>|null The issue, or null when the row is attributed or cannot be attributed.
 	 */
-	private function unannotatedIssue(array $row): ?array {
+	private function unannotatedIssue(array $row): array|null {
 		$registerId = (string)($row['register_id'] ?? '');
 		$schemaId = (string)($row['schema_id'] ?? '');
 		if ($registerId === '' || $schemaId === '') {

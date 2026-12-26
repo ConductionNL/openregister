@@ -297,7 +297,7 @@ class WorkingCalendarService {
 	 *
 	 * @return string|null The slug, or null when the organisation has no calendar of its own.
 	 */
-	private function organisationCalendarSlug(?string $organisation): ?string {
+	private function organisationCalendarSlug(string|null $organisation): string|null {
 		$organisation = trim((string)$organisation);
 		if ($organisation === '') {
 			return null;

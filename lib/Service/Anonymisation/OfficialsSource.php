@@ -73,7 +73,7 @@ final class OfficialsSource {
 	 *
 	 * @return array<string, string>|null
 	 */
-	private static function schemaSource(array $value): ?array {
+	private static function schemaSource(array $value): array|null {
 		$source = ['type' => self::SCHEMA];
 		foreach (['register' => '', 'schema' => '', 'nameProperty' => 'name', 'capacityProperty' => 'capacity'] as $key => $default) {
 			$source[$key] = trim((string) ($value[$key] ?? ''));
@@ -96,7 +96,7 @@ final class OfficialsSource {
 	 *
 	 * @return array<string, mixed>|null
 	 */
-	private static function groupsSource(array $value): ?array {
+	private static function groupsSource(array $value): array|null {
 		$groups = [];
 		foreach ((array) ($value['groups'] ?? []) as $gid => $capacity) {
 			if (is_string($gid) === true && trim($gid) !== '' && in_array($capacity, CapacityPolicy::CAPACITIES, true) === true) {

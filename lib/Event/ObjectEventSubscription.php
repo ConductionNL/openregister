@@ -335,9 +335,9 @@ final class ObjectEventSubscription implements IEventListener {
 		IEventDispatcher $dispatcher,
 		string $event,
 		string $listener,
-		?array $registers = null,
-		?array $schemas = null,
-		?int $priority = null,
+		array|null $registers = null,
+		array|null $schemas = null,
+		int|null $priority = null,
 	): void {
 		if ($priority !== null) {
 			self::subscribeAt(

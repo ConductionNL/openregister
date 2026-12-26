@@ -507,7 +507,7 @@ class ApiVersion implements ApiVersionInterface, JsonSerializable {
 	 *
 	 * @return string|null The `Y-m-d` date, or null.
 	 */
-	private static function normaliseDate(?string $value, string $field): ?string {
+	private static function normaliseDate(string|null $value, string $field): string|null {
 		if ($value === null || trim($value) === '') {
 			return null;
 		}
