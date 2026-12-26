@@ -168,6 +168,9 @@ class QualityStatisticsServiceTest extends TestCase {
 		$this->assertSame(1, $stats['buckets']['poor']);
 	}//end testStatusBucketsHonourSchemaThresholds()
 
+	/**
+	 * @spec openspec/specs/mdm-quality-api/spec.md#scenario-score-distribution-histogram
+	 */
 	public function testHistogramSumsToTotal(): void {
 		$this->stubQualityAnnotation([]);
 
@@ -183,6 +186,11 @@ class QualityStatisticsServiceTest extends TestCase {
 		$stats = $this->service->statisticsFor('reg', 'sch');
 
 		$this->assertCount(10, $stats['histogram']);
+		$this->assertEqualsWithDelta(0.0, $stats['histogram'][0]['min'], 1e-9, 'the first bucket starts at 0');
+		$this->assertEqualsWithDelta(1.0, $stats['histogram'][9]['max'], 1e-9, 'the last bucket ends at 1');
+		for ($i = 1; $i < 10; $i++) {
+			$this->assertEqualsWithDelta($stats['histogram'][$i - 1]['max'], $stats['histogram'][$i]['min'], 1e-9, 'the buckets are contiguous');
+		}
 
 		$histogramSum = 0;
 		foreach ($stats['histogram'] as $bucket) {
@@ -327,6 +335,9 @@ class QualityStatisticsServiceTest extends TestCase {
 		$this->assertSame(1, $stats['buckets']['poor']);
 	}//end testAnAnnotationThatIsNoObjectIsIgnored()
 
+	/**
+	 * @spec openspec/specs/mdm-quality-api/spec.md#scenario-worst-objects-first
+	 */
 	public function testLowestQualityOrdersAscendingByScore(): void {
 		$this->stubQualityAnnotation([]);
 
@@ -363,6 +374,9 @@ class QualityStatisticsServiceTest extends TestCase {
 		$this->assertSame(0.2, $result['items'][0]['qualityScore']);
 	}//end testLowestQualityFiltersByStatus()
 
+	/**
+	 * @spec openspec/specs/mdm-quality-api/spec.md#scenario-pagination
+	 */
 	public function testLowestQualityPaginates(): void {
 		$this->stubQualityAnnotation([]);
 
@@ -381,5 +395,7 @@ class QualityStatisticsServiceTest extends TestCase {
 		$this->assertCount(1, $page2['items']);
 		$this->assertSame(3, $page1['total']);
 		$this->assertSame(3, $page2['total']);
+		$this->assertSame([0.1, 0.2], array_column($page1['items'], 'qualityScore'));
+		$this->assertSame([0.3], array_column($page2['items'], 'qualityScore'), 'the second page holds the rest');
 	}//end testLowestQualityPaginates()
 }//end class
