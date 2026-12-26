@@ -37,6 +37,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Service\Rbac;
 
 use OCA\OpenRegister\Exception\TokenRateLimitExceededException;
+use OCA\OpenRegister\Kernel\Contracts\Core\ConsumerGrantBinderInterface;
 use OCA\OpenRegister\Kernel\Contracts\CurrentTokenGrantInterface;
 use OCP\ICacheFactory;
 
@@ -45,7 +46,7 @@ use OCP\ICacheFactory;
  *
  * @spec openspec/specs/auth-system/spec.md
  */
-class TokenGrantSource implements CurrentTokenGrantInterface {
+class TokenGrantSource implements CurrentTokenGrantInterface, ConsumerGrantBinderInterface {
 
 	/**
 	 * The grant in force, when one is.
@@ -85,6 +86,7 @@ class TokenGrantSource implements CurrentTokenGrantInterface {
 	 *
 	 * @spec openspec/specs/auth-system/spec.md
 	 */
+	#[\Override]
 	public function bindFromConsumer(?array $storedAuthorization, string $tokenId): ?TokenGrant {
 		$stored = null;
 		if (is_array($storedAuthorization) === true) {
@@ -159,6 +161,25 @@ class TokenGrantSource implements CurrentTokenGrantInterface {
 			retryAfter: ($outcome['resetAt'] - $now)
 		);
 	}//end refuseOverGrantLimit()
+
+	/**
+	 * Count this call against the grant bound for this request, refusing it when it is over.
+	 *
+	 * The same check as refuseOverGrantLimit(), on the grant bindFromConsumer() just bound.
+	 *
+	 * @param ICacheFactory|null $cacheFactory The cache the counter lives in, or null.
+	 * @param int                $now          The current time (unix seconds).
+	 *
+	 * @return void
+	 *
+	 * @throws TokenRateLimitExceededException When the call is over the grant's limit.
+	 *
+	 * @spec openspec/specs/auth-system/spec.md#scenario-one-runaway-integration-does-not-take-the-balie-down
+	 */
+	#[\Override]
+	public function refuseOverBoundGrantLimit(?ICacheFactory $cacheFactory, int $now): void {
+		$this->refuseOverGrantLimit(grant: $this->grant, cacheFactory: $cacheFactory, now: $now);
+	}//end refuseOverBoundGrantLimit()
 
 	/**
 	 * Whether a machine principal was bound for this request.
