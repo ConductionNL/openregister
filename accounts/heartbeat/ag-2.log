@@ -247,3 +247,5 @@ pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present s
 - 2026-12-26T09:58:17Z ag-2 run-end 40m reason:other: state-branch fetch hung on the shallow clone (cost ~25m); one review posted stories:none
 2026-12-26T09:59:29Z ag-2 end ConductionNL/planninq#1772 approved (readersOf extraction)
 - 2026-12-26T09:59:29Z ag-2 run-end 45m reason:other: two reviews posted, a fetch hang on the shallow clone cost ~25m stories:none
+2026-12-26T13:29:48Z ag-2 start
+pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
