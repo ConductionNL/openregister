@@ -150,12 +150,10 @@ export function grantFromForm(form) {
 	if (errors.length > 0) return { grant: null, errors }
 
 	const grant = { verbs, expiresAt: `${date}T23:59:59+00:00` }
-	const registers = slugs(form.registers)
-	const schemas = slugs(form.schemas)
-	if (registers !== null) grant.registers = registers
-	if (schemas !== null) grant.schemas = schemas
-	if (match !== null) grant.match = match
-	if (rateLimit !== null) grant.rateLimit = rateLimit
+	const optional = { registers: slugs(form.registers), schemas: slugs(form.schemas), match, rateLimit }
+	for (const [key, value] of Object.entries(optional)) {
+		if (value !== null) grant[key] = value
+	}
 
 	return { grant, errors: [] }
 }
