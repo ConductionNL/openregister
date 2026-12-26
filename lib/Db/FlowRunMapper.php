@@ -172,6 +172,9 @@ class FlowRunMapper extends QBMapper implements FlowRunMapperInterface {
 	 * that transaction. Everything FlowRunCommit writes is computed from the
 	 * row this returns, never from a value read before the lock was taken.
 	 *
+	 * SQLite has no FOR UPDATE and runs one writer at a time, so there the
+	 * plain read inside the transaction is the lock.
+	 *
 	 * @param string $uuid The run uuid.
 	 *
 	 * @return FlowRun The locked run.
@@ -185,8 +188,10 @@ class FlowRunMapper extends QBMapper implements FlowRunMapperInterface {
 		$qb = $this->db->getQueryBuilder();
 		$qb->select('*')
 			->from($this->getTableName())
-			->where($qb->expr()->eq('uuid', $qb->createNamedParameter($uuid)))
-			->forUpdate();
+			->where($qb->expr()->eq('uuid', $qb->createNamedParameter($uuid)));
+		if ($this->db->getDatabaseProvider() !== IDBConnection::PLATFORM_SQLITE) {
+			$qb->forUpdate();
+		}
 
 		return $this->findEntity(query: $qb);
 	}//end lockByUuid()
