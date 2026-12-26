@@ -67,25 +67,28 @@ class OrganisationMergeChain {
 	 * @spec openspec/changes/consolidate-organisation-on-or/specs/consolidated-organisation/spec.md#scenario-an-unresolvable-link-keeps-the-last-verified-uuid
 	 */
 	public function resolve(string $organisationUuid): string {
-		// Verified is the UUID returned when the walk reaches a link that cannot be loaded, the
+		// Verified is the UUID returned when the walk reaches a link that cannot be loaded: the
 		// last one that was, or the starting UUID when even that one cannot be loaded.
-		$walk    = ['seen' => [$organisationUuid => true], 'verified' => $organisationUuid];
-		$context = ['organisation' => $organisationUuid, 'at' => $organisationUuid];
+		$walk = [
+			'seen'     => [$organisationUuid => true],
+			'verified' => $organisationUuid,
+			'context'  => ['organisation' => $organisationUuid, 'at' => $organisationUuid],
+		];
 
 		// A chain longer than this is a data defect, not a deep hierarchy.
 		for ($hop = 0; $hop < self::MAX_MERGE_HOPS; $hop++) {
-			$next = $this->findMergeSuccessor(current: $context['at']);
-			$end  = $this->walkEndsAt(next: $next, walk: $walk, context: $context);
+			$next = $this->findMergeSuccessor(current: $walk['context']['at']);
+			$end  = $this->walkEndsAt(next: $next, walk: $walk);
 			if ($end !== null) {
 				return $end;
 			}
 
-			$walk['verified']     = $context['at'];
-			$walk['seen'][$next] = true;
-			$context['at']        = $next;
+			$walk['verified']      = $walk['context']['at'];
+			$walk['seen'][$next]   = true;
+			$walk['context']['at'] = $next;
 		}
 
-		return $this->stopMergeResolution(reason: 'exceeded the hop limit', context: $context);
+		return $this->stopMergeResolution(reason: 'exceeded the hop limit', context: $walk['context']);
 	}//end resolve()
 
 	/**
@@ -95,20 +98,20 @@ class OrganisationMergeChain {
 	 * verified. The end of the chain, or a cycle (A merged into B merged into A), stops on
 	 * the current node rather than looping, so the caller gets a real, loadable tenant.
 	 *
-	 * @param string|null                                                $next    The successor found: '' at the end, null when
-	 *                                                                            the current node cannot be loaded.
-	 * @param array{seen: array<string, true>, verified: string}       $walk    The UUIDs seen and the last verified one.
-	 * @param array{organisation: string, at: string}                  $context The organisation asked for and the node reached.
+	 * @param string|null $next The successor found: '' at the end, null when the current node cannot be loaded.
+	 * @param array         $walk The UUIDs seen, the last verified one, the organisation asked for and the node reached.
+	 *
+	 * @psalm-param array{seen: array<string, true>, verified: string, context: array{organisation: string, at: string}} $walk
 	 *
 	 * @return string|null The UUID the walk ends on, or null to continue
 	 */
-	private function walkEndsAt(?string $next, array $walk, array $context): ?string {
+	private function walkEndsAt(?string $next, array $walk): ?string {
 		if ($next === null) {
 			return $walk['verified'];
 		}
 
 		if ($next === '' || isset($walk['seen'][$next]) === true) {
-			return $this->mergeWalkEnd(next: $next, context: $context);
+			return $this->mergeWalkEnd(next: $next, context: $walk['context']);
 		}
 
 		return null;
