@@ -3960,6 +3960,7 @@ Service/Vocabulary/ConceptLifecycle.php,145,Service,Service,Service/Vocabulary/C
 Service/Vocabulary/ConceptRepository.php,202,Service,Service,Service/Vocabulary/ConceptRepository.php,0,,Core
 Service/Vocabulary/ConceptShapeGuard.php,63,Service,Service,Service/Vocabulary/ConceptShapeGuard.php,0,,Core
 Service/Vocabulary/VocabularyDeclarationResolver.php,60,Service,Service,Service/Vocabulary/VocabularyDeclarationResolver.php,0,,Core
+Service/Vocabulary/VocabularyLabels.php,,Service,,,,,Core
 Service/VocabularyImportService.php,486,Service,Configuration,Configuration/Service/VocabularyImportService.php,0,42,Configuration
 Service/WebhookDeliveryAttempt.php,12,Service,Service,Service/WebhookDeliveryAttempt.php,0,,Integrations
 Service/WebhookDeliveryRecorder.php,204,Service,Service,Service/WebhookDeliveryRecorder.php,0,,Integrations
@@ -5397,6 +5398,9 @@ Service/IdentifierSchemePass.php,,Service,,,,,Core
 Service/IdentifierSchemeCarryOver.php,,Service,,,,,Core
 Service/IdentifierSchemeMigrationRequest.php,,Service,,,,,Core
 Service/IdentifierSchemeMigrationStores.php,,Service,,,,,Core
+Service/IdentifierSchemeBatch.php,,Service,,,,,Core
+Service/IdentifierSchemeDeclarations.php,,Service,,,,,Core
+Service/IdentifierObjectRewrite.php,,Service,,,,,Core
 Controller/PersonalTokenGrantsController.php,,Controller,Access,Access/Controller/PersonalTokenGrantsController.php,0,,Core
 Controller/Support/PersonalTokenGrantsServices.php,,Controller,Access,Access/Controller/Support/PersonalTokenGrantsServices.php,0,,Core
 Controller/Support/PersonalTokenGrantCallers.php,,Controller,Access,Access/Controller/Support/PersonalTokenGrantCallers.php,0,,Core
@@ -6668,6 +6672,7 @@ Controller/Support/TimeTrackerLinkActions.php,,Controller,,,,,Integrations
 Kernel/Contracts/Core/Import/MatchLookupFailedException.php,,Kernel,,,,,Core
 Kernel/Contracts/Core/Import/MatchQuery.php,,Kernel,,,,,Core
 Kernel/Contracts/Core/SchemaChangelogRecorderInterface.php,,Kernel,,,,,Core
+Kernel/Contracts/Core/VocabularyLabelsInterface.php,,Kernel,,,,,Core
 BackgroundJob/ExampleSetConfigTriggerJob.php,,BackgroundJob,,,,,Configuration
 Service/ExampleSet/ExampleSetOrganisationCreator.php,,Service,,,,,Configuration
 Service/PropertyWriteOnlyRules.php,,Service,,,,,Core
@@ -6682,6 +6687,8 @@ Controller/Support/SchemaImportSource.php,,Controller,,,,,Core
 Controller/Support/ScopeCatalogue.php,,Controller,,,,,Core
 Search/Service/Reporting/JsonReportWriter.php,,Search,,,,,Search
 Search/Service/Reporting/ReportTemplateAudience.php,,Search,,,,,Search
+Search/Service/Reporting/ReportMultiValueGroups.php,,Search,,,,,Search
+Search/Service/Reporting/ReportVocabularyRows.php,,Search,,,,,Search
 Service/PropertyRbacWriteOnlyMethods.php,,Service,,,,,Core
 Db/AuditRecording/ImportedHistoryWriter.php,,Db,,,,,Core
 Service/Import/ImportFileHistoryProbe.php,,Service,,,,,Core
