@@ -1954,6 +1954,7 @@ components:
       - ".*/lib/Service/SchemaImport/Check/[^/]*"
       - ".*/lib/Service/SchemaImport/Fetch/[^/]*"
       - ".*/lib/Service/SchemaImport/Provider/[^/]*"
+      - ".*/lib/Service/SchemaImport/Rdf/[^/]*"
       - ".*/lib/Service/SchemaImport/Ref/[^/]*"
       - ".*/lib/Service/Schemas/CodedChoiceDeclaration[.]php"
       - ".*/lib/Service/Schemas/CodedChoiceException[.]php"
