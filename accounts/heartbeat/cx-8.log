@@ -5,3 +5,5 @@
 2026-12-26T11:55:54Z cx-8 end ConductionNL/openregister#16971 Y15 slice 2 pushed as draft #17488 into feature/refactoring (head 5e075798, Configuration to Core 148 to 126, baseline 585 to 546); unit run over touched classes unfinished, next run checks two failures then marks it ready
 - 2026-12-26T11:55:54Z cx-8 run-end 42m reason:other: review queue empty, continued claimed story, slice 2 drafted with verification left for next run stories:ConductionNL/openregister#16971
 2026-12-26T14:15:14Z cx-8 start pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
+2026-12-26T14:45:58Z cx-8 end ConductionNL/openregister#16971 Y15 slice 2 ready for review as #17596 (replaces draft #17488), merged feature/refactoring, baseline 501 to 462, the 6 unit failures are pre-existing on the stream
+- 2026-12-26T14:45:58Z cx-8 run-end 46m reason:other: review queue empty, finished the claimed story slice and opened it for review stories:ConductionNL/openregister#16971
