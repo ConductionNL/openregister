@@ -194,3 +194,5 @@ pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present
 2026-12-26T02:04:12Z jc-4 end ConductionNL/openregister#17165,#17172 fixed gate 122 on PRs 17223 and 17224, holds removed
 - 2026-12-26T02:04:12Z jc-4 run-end 30m reason:other: two held PRs unblocked, context kept short stories:ConductionNL/openregister#17165,ConductionNL/openregister#17172
 2026-12-26T02:06:04Z jc-7 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
+- 2026-12-26T02:13:46Z jc-7 end reviews: openregister#17268 #17269 #17272 #17273 #17274 APPROVE; #16874 #16875 CHANGES then corrected (the branches already hold main's splits; the #16874 conflict is resolved in 783e48d3; #16874 and #16878 overlap); #16947 closed, superseded by ee254ab6
+- 2026-12-26T02:13:46Z jc-7 run-end 42m reason:other: review queue down to promotion and own-account conflicts, time used stories:none
