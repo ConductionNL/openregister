@@ -123,6 +123,7 @@ use OCA\OpenRegister\Service\ExampleSet\ExampleSetCatalogue;
  * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetChanges
  * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetChangeTarget
  * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetRemover
+ * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetPeopleRemoval
  * @uses \OCA\OpenRegister\Service\ExampleSet\AttachedFile
  * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetConfigKey
  * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetConfigValue

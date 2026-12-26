@@ -79,6 +79,7 @@ use OCA\OpenRegister\Service\ExampleSet\ExampleSetValues;
  * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetReadStates
  * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetRecord
  * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetRemover
+ * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetPeopleRemoval
  * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetRemoverObjects
  * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetRemoverRows
  * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetRemoverSettings
