@@ -100,32 +100,6 @@ final class ReportMetricExpression {
 	public const WORKDAYS = 'workdays';
 
 	/**
-	 * The functions with their own argument shape, by upper-case name, and the method that parses each.
-	 *
-	 * @var array<string, string>
-	 */
-	private const SPECIAL_CALLS = [
-		'DATEDIFF' => 'parseDateDiff',
-		'DATEDIFF_WORKDAYS' => 'parseWorkdays',
-		'WITHIN' => 'parseWithin',
-		'GROUPS' => 'parseGroups',
-	];
-
-	/**
-	 * One token: a number, a quoted string, a name or an operator, each in its own group.
-	 *
-	 * @var string
-	 */
-	private const TOKEN_PATTERN = '/\s*(?:(\d+(?:\.\d+)?)|\'([^\']*)\'|"([^"]*)"|(@?[A-Za-z_][A-Za-z0-9_.]*)|(!=|[-+*\/()=,]))/A';
-
-	/**
-	 * The token kind of each group of TOKEN_PATTERN but the last (an operator).
-	 *
-	 * @var array<int, string>
-	 */
-	private const TOKEN_KINDS = [1 => 'number', 2 => 'string', 3 => 'string', 4 => 'name'];
-
-	/**
 	 * The parsed expression.
 	 *
 	 * @var array<string, mixed>
@@ -156,7 +130,7 @@ final class ReportMetricExpression {
 	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-custom-calculated-metrics
 	 */
 	public function __construct(string $expression) {
-		$this->tokens = self::tokenize(expression: $expression);
+		$this->tokens = (new ReportMetricTokens())->tokenize(expression: $expression);
 		$this->position = 0;
 		$this->tree = $this->parseExpression();
 		if ($this->position !== count($this->tokens)) {
@@ -178,69 +152,6 @@ final class ReportMetricExpression {
 	public function evaluate(callable $aggregate): ?float {
 		return self::value(node: $this->tree, aggregate: $aggregate);
 	}//end evaluate()
-
-	/**
-	 * The expression as tokens: numbers, strings, names, operators.
-	 *
-	 * @param string $expression The expression.
-	 *
-	 * @return array<int, array{0: string, 1: string}> `[kind, text]` pairs.
-	 *
-	 * @throws InvalidArgumentException On a character outside the grammar.
-	 */
-	private static function tokenize(string $expression): array {
-		$tokens = [];
-		$offset = 0;
-		while (($match = self::nextMatch(expression: $expression, offset: $offset)) !== null) {
-			$offset  += strlen($match[0]);
-			$tokens[] = self::token(match: $match);
-		}
-
-		if ($tokens === []) {
-			throw new InvalidArgumentException('The metric expression is empty');
-		}
-
-		return $tokens;
-	}//end tokenize()
-
-	/**
-	 * The match of the next token at an offset, or null when only whitespace is left.
-	 *
-	 * @param string $expression The expression.
-	 * @param int    $offset     Where the next token starts.
-	 *
-	 * @return array<int, string|null>|null The match, or null at the end.
-	 *
-	 * @throws InvalidArgumentException On a character outside the grammar.
-	 */
-	private static function nextMatch(string $expression, int $offset): ?array {
-		if (trim(substr($expression, $offset)) === '') {
-			return null;
-		}
-
-		if (preg_match(self::TOKEN_PATTERN, $expression, $match, PREG_UNMATCHED_AS_NULL, $offset) !== 1) {
-			throw new InvalidArgumentException(sprintf('The metric expression cannot be read at "%s"', substr($expression, $offset, 10)));
-		}
-
-		return $match;
-	}//end nextMatch()
-
-	/**
-	 * One token from a match of the tokenizer pattern (unmatched groups are null).
-	 *
-	 * @param array<int, string|null> $match The match.
-	 *
-	 * @return array{0: string, 1: string}
-	 */
-	private static function token(array $match): array {
-		foreach (self::TOKEN_KINDS as $group => $kind) {
-			if ($match[$group] !== null) {
-				return [$kind, $match[$group]];
-			}
-		}
-
-		return ['op', (string)$match[5]];
-	}//end token()
 
 	/**
 	 * The next token, or null at the end.
@@ -395,9 +306,9 @@ final class ReportMetricExpression {
 	 * @throws InvalidArgumentException For an unknown function or bad arguments.
 	 */
 	private function parseCall(string $name): array {
-		$special = (self::SPECIAL_CALLS[strtoupper($name)] ?? null);
+		$special = $this->parseSpecial(name: $name);
 		if ($special !== null) {
-			return $this->$special();
+			return $special;
 		}
 
 		$metric = self::aggregateOf(name: $name);
@@ -413,22 +324,20 @@ final class ReportMetricExpression {
 	}//end parseCall()
 
 	/**
-	 * The arguments of WITHIN, a reference to another section.
+	 * The arguments of a function with its own shape, or null for an aggregate.
 	 *
-	 * @return array<string, mixed>
-	 */
-	private function parseWithin(): array {
-		return $this->parseSectionCall(name: 'WITHIN');
-	}//end parseWithin()
-
-	/**
-	 * The arguments of GROUPS, a reference to another section.
+	 * @param string $name The function name.
 	 *
-	 * @return array<string, mixed>
+	 * @return array<string, mixed>|null
 	 */
-	private function parseGroups(): array {
-		return $this->parseSectionCall(name: 'GROUPS');
-	}//end parseGroups()
+	private function parseSpecial(string $name): ?array {
+		return match (strtoupper($name)) {
+			'DATEDIFF' => $this->parseDateDiff(),
+			'DATEDIFF_WORKDAYS' => $this->parseWorkdays(),
+			'WITHIN', 'GROUPS' => $this->parseSectionCall(name: $name),
+			default => null,
+		};
+	}//end parseSpecial()
 
 	/**
 	 * The aggregate metric a function name calls.

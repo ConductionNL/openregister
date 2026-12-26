@@ -60,6 +60,7 @@ final class WorkdayCount implements ReportWorkdaysInterface {
 	 *
 	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-custom-calculated-metrics
 	 */
+	#[\Override]
 	public function counter(?string $calendar): Closure {
 		$days = new CalendarWorkdays(calendar: $this->calendars->resolve(calendarSlug: $calendar, organisation: null));
 
