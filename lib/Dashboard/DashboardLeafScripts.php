@@ -24,7 +24,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Dashboard;
 
 use OCA\OpenRegister\Kernel\Contracts\AppIdentity;
-use OCA\OpenRegister\Kernel\Contracts\Core\EntryScriptChunksInterface;
+use OCA\OpenRegister\Kernel\Contracts\EntryScriptChunksInterface;
 use OCA\OpenRegister\Kernel\Contracts\Integrations\LeafClientBundlesInterface;
 use OCP\App\IAppManager;
 use Throwable;

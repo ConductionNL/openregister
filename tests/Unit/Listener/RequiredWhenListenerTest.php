@@ -33,8 +33,8 @@ use OCA\OpenRegister\Db\SchemaCatalog;
 use OCA\OpenRegister\Db\SchemaMapper;
 use OCA\OpenRegister\Event\ObjectCreatingEvent;
 use OCA\OpenRegister\Event\ObjectUpdatingEvent;
+use OCA\OpenRegister\Kernel\Contracts\Core\EventSchemaLookup;
 use OCA\OpenRegister\Listener\RequiredWhenListener;
-use OCA\OpenRegister\Listener\Support\EventSchemaLookup;
 use OCP\DB\Exception as DbException;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
@@ -51,7 +51,7 @@ use Psr\Log\LoggerInterface;
  * @uses   \OCA\OpenRegister\Event\ObjectUpdatingEvent
  * @uses   \OCA\OpenRegister\Event\WriteVetoState
  * @uses   \OCA\OpenRegister\Kernel\Contracts\ListQuery
- * @uses   \OCA\OpenRegister\Listener\Support\EventSchemaLookup
+ * @uses   \OCA\OpenRegister\Kernel\Contracts\Core\EventSchemaLookup
  * @uses   \OCA\OpenRegister\Service\Schemas\RequiredWhenDeclaration
  *
  * @spec openspec/specs/object-lifecycle/spec.md

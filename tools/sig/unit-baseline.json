@@ -3970,7 +3970,7 @@
   "lib/Listener/Support/ChangeGateRecords.php": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "php", "loc": 5, "s": [0, 0, 0], "sha": "d4c12b6f2692"},
   "lib/Listener/Support/ConflictVeto.php": {"c": [0, 0, 0], "i": [4, 0, 0], "lang": "php", "loc": 4, "s": [0, 0, 0], "sha": "71daf928800b"},
   "lib/Listener/Support/ConsentSaveContext.php": {"c": [0, 0, 0], "i": [7, 0, 0], "lang": "php", "loc": 7, "s": [0, 0, 0], "sha": "8b1bc4ac3b87"},
-  "lib/Listener/Support/EventSchemaLookup.php": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "php", "loc": 5, "s": [0, 0, 0], "sha": "20176617a86e"},
+  "lib/Kernel/Contracts/Core/EventSchemaLookup.php": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "php", "loc": 5, "s": [0, 0, 0], "sha": "20176617a86e"},
   "lib/Listener/Support/GatedWrite.php": {"c": [0, 0, 0], "i": [7, 0, 0], "lang": "php", "loc": 7, "s": [0, 0, 0], "sha": "68d6cc554e59"},
   "lib/Listener/Support/HandlesObjectDeletion.php": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "php", "loc": 14, "s": [0, 0, 0], "sha": "3281b07f5dd0"},
   "lib/Listener/Support/HeldChange.php": {"c": [0, 0, 0], "i": [6, 0, 0], "lang": "php", "loc": 6, "s": [0, 0, 0], "sha": "739426a142e3"},

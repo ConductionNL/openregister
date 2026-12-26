@@ -7,7 +7,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  *
  * @category Contract
- * @package  OCA\OpenRegister\Kernel\Contracts\Core
+ * @package  OCA\OpenRegister\Kernel\Contracts
  *
  * @author    Conduction Development Team <info@conduction.nl>
  * @copyright 2026 Conduction B.V.
@@ -18,13 +18,13 @@
 
 declare(strict_types=1);
 
-namespace OCA\OpenRegister\Kernel\Contracts\Core;
+namespace OCA\OpenRegister\Kernel\Contracts;
 
 /**
  * The chunk names a webpack entry point loads, read from the app's build manifest.
  *
  * The dashboard's integrations tile (Platform) loads the leaf bundles of other
- * apps itself, so it asks Core's entry-script reader through this port instead
+ * apps itself, so it asks the Kernel's entry-script reader through this port instead
  * of naming the Service class.
  *
  * @spec openspec/specs/integration-registry/spec.md#requirement-a-leafs-client-half-must-be-loaded-on-consuming-pages

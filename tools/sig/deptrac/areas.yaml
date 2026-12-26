@@ -177,8 +177,6 @@ deptrac:
             - type: directory
               value: 'lib/Listener/(NotifyPushBatchInterface|SchemaFlowImportListenerInterface|WrittenObjectOfEvent)[.]php$'
             - type: directory
-              value: 'lib/Listener/Support/EventSchemaLookup[.]php$'
-            - type: directory
               value: 'lib/Listener/Support/HandlesObjectDeletion[.]php$'
             - type: directory
               value: 'lib/Notifications/Controller/Support/ReadableObject[.]php$'
@@ -364,6 +362,10 @@ deptrac:
               value: 'lib/Service/Rbac/GrantRequest[.]php$'
             - type: directory
               value: 'lib/Service/Rbac/GrantTerms[.]php$'
+            - type: directory
+              value: 'lib/Service/Rbac/OwnedRecord[.]php$'
+            - type: directory
+              value: 'lib/Service/Rbac/OwnershipHandover[.]php$'
             - type: directory
               value: 'lib/Service/Rbac/TokenGrantIssue[.]php$'
             - type: directory
@@ -3582,8 +3584,6 @@ deptrac:
         - type: directory
           value: 'lib/Service/Rbac/OrphanCleanupFlagInterface[.]php$'
         - type: directory
-          value: 'lib/Service/Rbac/OwnedRecord[.]php$'
-        - type: directory
           value: 'lib/Service/Rbac/OwnerAssignment[.]php$'
         - type: directory
           value: 'lib/Service/Rbac/OwnerGroupWriter[.]php$'
@@ -3601,8 +3601,6 @@ deptrac:
           value: 'lib/Service/Rbac/OwnershipFamilyRights[.]php$'
         - type: directory
           value: 'lib/Service/Rbac/OwnershipGuards[.]php$'
-        - type: directory
-          value: 'lib/Service/Rbac/OwnershipHandover[.]php$'
         - type: directory
           value: 'lib/Service/Rbac/OwnershipHandoverNotifier[.]php$'
         - type: directory
@@ -6756,6 +6754,8 @@ deptrac:
         - type: directory
           value: 'lib/Controller/Support/ConsumersControllerServices[.]php$'
         - type: directory
+          value: 'lib/Controller/Support/ContactLinkActions[.]php$'
+        - type: directory
           value: 'lib/Controller/Support/ContactsControllerServices[.]php$'
         - type: directory
           value: 'lib/Controller/Support/ContactsDomain[.]php$'
@@ -6858,11 +6858,7 @@ deptrac:
         - type: directory
           value: 'lib/Controller/Support/ObjectIntegrationsDomain[.]php$'
         - type: directory
-          value: 'lib/Controller/Support/ContactLinkActions[.]php$'
-        - type: directory
           value: 'lib/Controller/Support/ObjectIntegrationsServicesBuilder[.]php$'
-        - type: directory
-          value: 'lib/Controller/Support/PollDraftRequest[.]php$'
         - type: directory
           value: 'lib/Controller/Support/ObjectShareLinkControllerServices[.]php$'
         - type: directory
@@ -6871,6 +6867,8 @@ deptrac:
           value: 'lib/Controller/Support/OwnMailReverseLookup[.]php$'
         - type: directory
           value: 'lib/Controller/Support/PhotoLinksControllerServices[.]php$'
+        - type: directory
+          value: 'lib/Controller/Support/PollDraftRequest[.]php$'
         - type: directory
           value: 'lib/Controller/Support/PollLinksControllerServices[.]php$'
         - type: directory

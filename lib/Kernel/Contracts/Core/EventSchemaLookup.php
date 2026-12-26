@@ -6,8 +6,8 @@
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  *
- * @category Listener
- * @package  OCA\OpenRegister\Listener\Support
+ * @category Contract
+ * @package  OCA\OpenRegister\Kernel\Contracts\Core
  *
  * @author    Conduction Development Team <info@conduction.nl>
  * @copyright 2026 Conduction B.V.
@@ -20,9 +20,8 @@
 
 declare(strict_types=1);
 
-namespace OCA\OpenRegister\Listener\Support;
+namespace OCA\OpenRegister\Kernel\Contracts\Core;
 
-use OCA\OpenRegister\Kernel\Contracts\Core\RegisterSchemaCatalogInterface;
 use Psr\Log\LoggerInterface;
 
 /**

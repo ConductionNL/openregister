@@ -1,8 +1,5 @@
 {
- "against_order": [
-  "lib/Listener/Support/EventSchemaLookup.php -> lib/Kernel/Contracts/Core/RegisterSchemaCatalogInterface.php",
-  "lib/Service/EntryScripts.php -> lib/Kernel/Contracts/Core/EntryScriptChunksInterface.php"
- ],
+ "against_order": [],
  "exposed_files": [
   "lib/AppHost/AppHostRegistrar.php",
   "lib/AppHost/FeatureToggleRegistrar.php",
@@ -483,8 +480,8 @@
   "lib/Kernel/Contracts/Core/DependentValueCheckInterface.php",
   "lib/Kernel/Contracts/Core/DocumentStoreInterface.php",
   "lib/Kernel/Contracts/Core/EntityFolderInterface.php",
-  "lib/Kernel/Contracts/Core/EntryScriptChunksInterface.php",
   "lib/Kernel/Contracts/Core/EnvelopedDefinitionControllerInterface.php",
+  "lib/Kernel/Contracts/Core/EventSchemaLookup.php",
   "lib/Kernel/Contracts/Core/ExplicitRevealTrailMaskerInterface.php",
   "lib/Kernel/Contracts/Core/ExportGuardInterface.php",
   "lib/Kernel/Contracts/Core/ExportOutcome.php",
@@ -675,6 +672,7 @@
   "lib/Kernel/Contracts/EntityOrganisationResolverInterface.php",
   "lib/Kernel/Contracts/EntityRelationInterface.php",
   "lib/Kernel/Contracts/EntryClosureCheckInterface.php",
+  "lib/Kernel/Contracts/EntryScriptChunksInterface.php",
   "lib/Kernel/Contracts/ExampleSetInstallInput.php",
   "lib/Kernel/Contracts/ExampleSetInstallerInterface.php",
   "lib/Kernel/Contracts/ExampleSetListingInterface.php",
@@ -993,7 +991,6 @@
   "lib/Listener/Registrar/IntegrationsListenerRegistrar.php",
   "lib/Listener/SchemaFlowImportListenerInterface.php",
   "lib/Listener/Support/ConflictVeto.php",
-  "lib/Listener/Support/EventSchemaLookup.php",
   "lib/Listener/Support/HandlesObjectDeletion.php",
   "lib/Listener/UniqueConstraintListener.php",
   "lib/Listener/UniqueConstraintListenerInterface.php",
@@ -1312,10 +1309,10 @@
  "exposed_loc": {
   "Compliance": 403,
   "Configuration": 89,
-  "Core": 15399,
+  "Core": 15404,
   "Files": 264,
   "Integrations": 1901,
-  "Kernel": 15183,
+  "Kernel": 15177,
   "Notifications": 894,
   "Platform": 0,
   "Processes": 564,
@@ -1739,6 +1736,7 @@
   "lib/Kernel/Contracts/EntityOrganisationResolverInterface.php",
   "lib/Kernel/Contracts/EntityRelationInterface.php",
   "lib/Kernel/Contracts/EntryClosureCheckInterface.php",
+  "lib/Kernel/Contracts/EntryScriptChunksInterface.php",
   "lib/Kernel/Contracts/ExampleSetInstallInput.php",
   "lib/Kernel/Contracts/ExampleSetInstallerInterface.php",
   "lib/Kernel/Contracts/ExampleSetListingInterface.php",
@@ -2007,7 +2005,6 @@
   "lib/Lifecycle/LifecycleInputsInterface.php",
   "lib/Listener/NotifyPushBatchInterface.php",
   "lib/Listener/SchemaFlowImportListenerInterface.php",
-  "lib/Listener/Support/EventSchemaLookup.php",
   "lib/Listener/Support/HandlesObjectDeletion.php",
   "lib/Listener/WrittenObjectOfEvent.php",
   "lib/Notifications/Controller/Support/ReadableObject.php",
@@ -2183,7 +2180,7 @@
   "lib/Support/RouteUrlTemplate.php",
   "lib/Support/UnknownFilterKeys.php"
  ],
- "kernel_loc": 18269,
- "total_loc": 600899,
- "violation_degree": 0.0005
+ "kernel_loc": 18263,
+ "total_loc": 600898,
+ "violation_degree": 0.0003
 }
