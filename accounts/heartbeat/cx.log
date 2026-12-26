@@ -142,3 +142,8 @@
 2026-12-26T03:26:09Z cx-1 start pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
 2026-12-26T03:33:10Z cx-2 start pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
 2026-12-26T03:40:19Z cx-3 start pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
+2026-12-26T03:45:37Z cx-7 end openregister#17182 top-N in grouped sections built, PR #17294 ready for review
+2026-12-26T03:45:37Z cx-7 end openregister#17180 report result stored as an object built, PR #17296 ready for review (replaces draft #17295)
+2026-12-26T03:45:37Z cx-7 end openregister#17173 read logging: OpenSpec change and ReportRowReader::entities() on draft #17297, claim kept; next: template context on deferred reads, logReads pass, tests
+2026-12-26T03:45:37Z cx-7 end reviews: openregister#17286 APPROVE; openregister#17030 FIXED (merged main, dropped 8 plan.json of archived changes)
+- 2026-12-26T03:45:37Z cx-7 run-end 37m reason:other: #17173's next step changes a kernel contract (ReadRecorderInterface), too large for the minutes left; progress note and draft PR left for the next run stories:openregister#17182,openregister#17180,openregister#17173
