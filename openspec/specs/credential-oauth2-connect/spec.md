@@ -85,6 +85,7 @@ The `state` issued at start SHALL be signed with an instance-held key and SHALL 
 
 - **WHEN** a start is issued
 - **THEN** the code verifier is not present in the authorization URL, the `state`, or the response body
+- @e2e exclude covered by tests/Unit/Controller/CredentialOauth2ControllerTest.php::testTheVerifierIsInNeitherTheAuthorizationRequestNorTheResponse (phpunit)
 
 ### Requirement: The callback exchanges the code and mints a token-set credential
 

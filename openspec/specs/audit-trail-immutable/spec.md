@@ -38,12 +38,14 @@ All create, update, and delete operations on register objects MUST generate an a
   - `action`: `update`
   - `changed`: `{"title": {"old": "Overlast", "new": "Geluidsoverlast"}}`
   - `hash`: chained from the previous audit entry's hash
+- @e2e exclude covered by tests/Unit/Db/AuditTrailMapperObjectChangeEntryTest.php::testAnUpdateRowHoldsOnlyTheChangedFieldWithOldAndNew and tests/Unit/Service/AuditHashSealRowsTest.php::testSealRowsChainsFromGenesisAndUpdatesOnce (phpunit)
 
 #### Scenario: Audit entry for object deletion
 - GIVEN object `melding-1` is deleted
 - THEN the audit entry MUST include:
   - `action`: `delete`
   - `data`: full snapshot of the object before deletion
+- @e2e exclude covered by tests/Unit/Db/AuditTrailMapperObjectChangeEntryTest.php::testADeleteRowKeepsTheValuesBeforeTheDeletion (phpunit)
 
 ### Requirement: The AuditTrail entity MUST include hash and previousHash fields
 The `AuditTrail` entity MUST be extended with `hash` and `previousHash` string fields for cryptographic chain integrity.
@@ -836,6 +838,7 @@ An entity edit row SHALL record a changed value under a key named `password`, `s
 Every create, update and delete of an OpenRegister `Organisation` SHALL write one audit trail row through the sealing insert path, with action `organisation.created`, `organisation.updated` or `organisation.deleted`, the organisation's uuid, the acting user or `system`, the cause and run, and for an update each changed field as a path with old and new value. The same masking and size cap as schema rows SHALL apply. A save that changes nothing SHALL write no row.
 
 #### Scenario: a renamed organisation is recorded with who and when
+<!-- @e2e exclude Covered by PHPUnit OrganisationLifecycleAuditTest::testAnEditWritesTheFieldsThatChanged (row, user, moment, name old/new) and AuditTrailActionPrefixTest (administrative view filter). -->
 - **GIVEN** organisation `Gemeente Voorbeeld` and a functional administrator
 - **WHEN** the administrator renames it to `Gemeente Voorbeeld-Noord` on the organisation page
 - **THEN** the audit trail holds a row with action `organisation.updated`, the administrator as user, the moment, and a field entry with path `name`, the old and the new name
