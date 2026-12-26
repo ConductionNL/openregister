@@ -547,3 +547,8 @@ pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PA
 2026-12-26T17:22:43Z cx-6 end ConductionNL/openregister#17612 PR #17659 into feature/test-coverage, three classes tested (head 4022cfaf), claim released
 - 2026-12-26T17:22:43Z cx-6 run-end 45m reason:other: time used stories:ConductionNL/openregister#17321,ConductionNL/openregister#16968,ConductionNL/openregister#17612
 2026-12-26T17:26:15Z cx-1 start pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
+2026-12-26T17:28:36Z cx-5 end ConductionNL/.github#1258 gate 49 closure-helper and inherited-docblock rules in #1260 (openregister main 25 -> 15 findings with #1259), acceptance matrix 281/281
+2026-12-26T17:28:36Z cx-5 end ConductionNL/openregister#17003 opened #17656 (SQLite flow-run lock fix, main merged, 821 FlowRun tests pass)
+2026-12-26T17:28:36Z cx-5 end ConductionNL/openregister#17015 DECIDED (b) carried out: follow-ups #17658, doriath#2517, #17660; archive pushed on feature/17015/archive-object-level-sharing, PR next run (one PR per repo)
+2026-12-26T17:28:36Z cx-5 end triage: 50 openregister triage issues already verified fixed labelled refined; #5148 refined into #17662 (needs-ruben); stale claims released on 6 in-review stories
+- 2026-12-26T17:28:36Z cx-5 run-end 36m reason:other: review queue and own PRs empty; PR-per-repo limit reached in openregister and .github stories:ConductionNL/.github#1258,ConductionNL/openregister#17003,ConductionNL/openregister#17015,ConductionNL/openregister#5148
