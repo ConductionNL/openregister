@@ -44,6 +44,19 @@ import Save from 'vue-material-design-icons/ContentSave.vue'
 import SettingsSection from '../../../components/shared/SettingsSection.vue'
 
 /**
+ * Store the e-Depot host key fingerprint in the settings.
+ *
+ * @param {string} fingerprint The trimmed fingerprint.
+ * @return {Promise<void>}
+ * @spec openspec/specs/edepot-transfer/spec.md
+ */
+async function saveFingerprint(fingerprint) {
+	await axios.patch(generateUrl('/apps/openregister/api/v1/settings/edepot'), {
+		hostKeyFingerprint: fingerprint,
+	})
+}
+
+/**
  * The pinned host key fingerprint of the e-Depot SFTP server.
  *
  * Reads and saves the one setting through the e-Depot settings API.
@@ -105,10 +118,7 @@ export default {
 			this.saving = true
 			try {
 				const fingerprint = this.fingerprint.trim()
-				await axios.patch(
-					generateUrl('/apps/openregister/api/v1/settings/edepot'),
-					{ hostKeyFingerprint: fingerprint },
-				)
+				await saveFingerprint(fingerprint)
 				this.fingerprint = fingerprint
 				showSuccess(this.t('openregister', 'e-Depot host key saved'))
 			} catch {
