@@ -7352,6 +7352,8 @@ deptrac:
         - type: directory
           value: 'lib/Files/Service/TextExtraction/EntityRecognitionStores[.]php$'
         - type: directory
+          value: 'lib/Files/Service/TextExtraction/ExtractionTarget[.]php$'
+        - type: directory
           value: 'lib/Files/Service/TextExtraction/FileTextReader[.]php$'
         - type: directory
           value: 'lib/Files/Service/TextExtraction/InlineReadRun[.]php$'

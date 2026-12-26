@@ -36,7 +36,10 @@ use OCP\IAppConfig;
  * ObjectChangeListener hands the id of every object created or updated in
  * background extraction mode to the deferral buffer, which queues one of these
  * jobs per chunk instead of one ObjectTextExtractionJob per object
- * (openregister#4241). Each entry is `['id' => <object id>]`.
+ * (openregister#4241). Each entry is `['id' => <object id>, 'uuid' => <object uuid>]`;
+ * the uuid names one object across all magic tables, so it is used when
+ * present. An entry queued before it was carried has only the id, which is
+ * read as before (openregister#17397).
  *
  * @spec openspec/specs/event-driven-architecture/spec.md#requirement-object-text-extraction-in-background-mode-is-deferred-in-chunks
  */
@@ -93,8 +96,7 @@ class ObjectTextExtractionChunkJob extends ActorForwardedJob {
 
 		$extracted = 0;
 		foreach ($entries as $entry) {
-			$objectId = (int)($entry['id'] ?? 0);
-			if ($objectId > 0 && $this->extractOne(objectId: $objectId) === true) {
+			if ($this->extractOne(entry: $entry) === true) {
 				$extracted++;
 			}
 		}
@@ -106,26 +108,74 @@ class ObjectTextExtractionChunkJob extends ActorForwardedJob {
 	}//end runDeferred()
 
 	/**
-	 * Extract one object; a failure is logged and reported as false.
+	 * Extract one object, by uuid when the entry carries one; a failure is logged and reported as false.
 	 *
-	 * @param int $objectId The object id.
+	 * @param array<string, mixed> $entry The chunk entry.
 	 *
-	 * @return bool Whether the extraction ran without an exception.
+	 * @return bool Whether the extraction ran without an exception; false for an entry with neither.
 	 *
 	 * @spec openspec/specs/event-driven-architecture/spec.md#requirement-object-text-extraction-in-background-mode-is-deferred-in-chunks
 	 */
-	private function extractOne(int $objectId): bool {
+	private function extractOne(array $entry): bool {
+		$identifier = self::identifierOf(entry: $entry);
+		if ($identifier === null) {
+			return false;
+		}
+
 		try {
-			$this->textExtractor->extractObject(objectId: $objectId, forceReExtract: false);
+			$this->textExtractor->extractObject(objectId: $identifier, forceReExtract: false);
 			return true;
 		} catch (\Throwable $e) {
-			$this->logger->error(
-				message: '[ObjectTextExtractionChunkJob] Text extraction failed for one object of the chunk',
-				context: ['file' => __FILE__, 'line' => __LINE__, 'object_id' => $objectId, 'error' => $e->getMessage()]
-			);
+			$this->logFailure(entry: $entry, error: $e);
 			return false;
 		}
 	}//end extractOne()
+
+	/**
+	 * Log that one object of the chunk failed, with its id and uuid.
+	 *
+	 * @param array<string, mixed> $entry The chunk entry.
+	 * @param \Throwable           $error What went wrong.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/event-driven-architecture/spec.md#requirement-object-text-extraction-in-background-mode-is-deferred-in-chunks
+	 */
+	private function logFailure(array $entry, \Throwable $error): void {
+		$this->logger->error(
+			message: '[ObjectTextExtractionChunkJob] Text extraction failed for one object of the chunk',
+			context: [
+				'file' => __FILE__,
+				'line' => __LINE__,
+				'object_id' => (int)($entry['id'] ?? 0),
+				'object_uuid' => ($entry['uuid'] ?? ''),
+				'error' => $error->getMessage(),
+			]
+		);
+	}//end logFailure()
+
+	/**
+	 * What an entry names its object by: the uuid when it has one, else a positive numeric id, else nothing.
+	 *
+	 * @param array<string, mixed> $entry The chunk entry.
+	 *
+	 * @return int|string|null The uuid or the id; null for an entry with neither.
+	 *
+	 * @spec openspec/specs/event-driven-architecture/spec.md#requirement-object-text-extraction-in-background-mode-is-deferred-in-chunks
+	 */
+	private static function identifierOf(array $entry): int|string|null {
+		$objectUuid = (string)($entry['uuid'] ?? '');
+		if ($objectUuid !== '') {
+			return $objectUuid;
+		}
+
+		$objectId = (int)($entry['id'] ?? 0);
+		if ($objectId > 0) {
+			return $objectId;
+		}
+
+		return null;
+	}//end identifierOf()
 
 	/**
 	 * Whether object text extraction is switched on in the objectManagement setting.
