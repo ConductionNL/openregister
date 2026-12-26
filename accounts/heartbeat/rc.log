@@ -433,3 +433,5 @@ pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=prese
 - 2026-12-26T18:06:15Z rc-6 run-end 40m reason:other: ladder reached coverage stream, specs mostly tested already stories:shillinq#4224,shillinq#4223
 - 2026-12-26T18:12:01Z rc-4 end ConductionNL/thematiq#3757 slice PR #3823 (baarn-token-set links); also reviewed pipelinq#5740 and portaliq#5406 (approved), closed filinq#3188
 - 2026-12-26T18:12:01Z rc-4 run-end 33m reason:other: review queue emptied, one coverage slice built and in review; the claim loop on openregister#17646 hung and was released stories:ConductionNL/filinq#3188,ConductionNL/thematiq#3757
+2026-12-26T18:17:11Z rc-8 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
+2026-12-26T18:28:34Z rc-1 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
