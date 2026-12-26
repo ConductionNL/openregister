@@ -70,3 +70,6 @@ pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=prese
 - 2026-12-26T17:00:00Z rn-1 run-end 47m reason:other: review queue emptied, then two coverage slices stories:ConductionNL/shillinq#4391,ConductionNL/shillinq#4390
 2026-12-26T17:01:37Z rn-5 start
 pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
+2026-12-26T17:08:42Z rn-6 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
+2026-12-26T17:14:46Z rn-6 end ConductionNL/shillinq#4390 slice PR #4410 InvoicingExtraRules tests
+- 2026-12-26T17:14:46Z rn-6 run-end 14m reason:other: one coverage slice done; remaining ladder items already reviewed or waiting stories:ConductionNL/shillinq#4390
