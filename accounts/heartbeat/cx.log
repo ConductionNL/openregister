@@ -226,3 +226,6 @@
 - 2026-12-26T06:17:13Z cx-3 run-end 38m reason:other: one PR per repo done, Y46 remainder too large for the time left stories:ConductionNL/openregister#16971,ConductionNL/.github#1209
 2026-12-26T06:24:31Z cx-6 end openregister#16970 Y51 slices 7-10 in PR #17356 into feature/refactoring (Rule 1 edges 678->671), ready for review; tenancy port split into story #17357
 - 2026-12-26T06:24:31Z cx-6 run-end 33m reason:other: time nearly used, review queue empty, rest of Y51 is #17357 and two smaller ports stories:ConductionNL/openregister#16970,ConductionNL/openregister#17357
+2026-12-26T06:25:03Z cx-2 end ConductionNL/openregister#16968 Y50 finished, verified and reopened ready as #17352 (replaces draft #17308), feature/refactoring merged in
+2026-12-26T06:25:03Z cx-2 end ConductionNL/openregister#17173 logReads built on draft #17297 (head 68fa8884), all tasks done; full suite and ready-PR left for the next run
+- 2026-12-26T06:25:03Z cx-2 run-end 55m reason:other: time used; #17297 left as draft with progress note stories:ConductionNL/openregister#16968,ConductionNL/openregister#17173
