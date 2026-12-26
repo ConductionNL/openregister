@@ -144,15 +144,16 @@ final class PermissionMatrixExporter {
 		$verbs = $this->catalogue->verbs();
 		foreach ($this->schemasOf(register: $register, schemas: $request->schemas) as $schema) {
 			$rules = $this->decidingRules(register: $register, schema: $schema);
+			if ($rules !== null) {
+				$rules['enforcing'] = $request->denyEnforcing;
+			}
+
 			$place = ['register' => (string)$register->getSlug(), 'schema' => (string)$schema->getSlug(), 'object' => ''];
 			foreach ($request->subjects as $subject) {
+				$ask = ['administrator' => $subject->isAdministrator(), 'principals' => $subject->principals()];
 				foreach ($verbs as $verb) {
-					yield $this->row(
-						subject: $subject,
-						place: $place,
-						verb: $verb,
-						decision: $this->decide(rules: $rules, subject: $subject, verb: $verb, enforcing: $request->denyEnforcing)
-					);
+					$cell = [...$place, 'action' => $verb, ...$this->decide(rules: $rules, ask: [...$ask, 'verb' => $verb])];
+					yield $this->row(subject: $subject, cell: $cell);
 				}
 			}
 		}
@@ -290,15 +291,14 @@ final class PermissionMatrixExporter {
 	/**
 	 * Whether the subject holds the verb, and the rule that says so.
 	 *
-	 * @param array|null              $rules     The deciding block's grants and denies, or null.
-	 * @param PermissionMatrixSubject $subject   The subject.
-	 * @param string                  $verb      The verb.
-	 * @param bool                    $enforcing Whether a deny bites now.
+	 * @param array|null                                                         $rules The deciding block's grants and denies,
+	 *                                                                                   and `enforcing` (a deny bites now), or null.
+	 * @param array{administrator: bool, principals: array<int, string>, verb: string} $ask   The subject's standing, principal names and the verb.
 	 *
 	 * @return array{granted: bool, rule: string, level: string, role: string, conditional: bool} The decision.
 	 */
-	private function decide(?array $rules, PermissionMatrixSubject $subject, string $verb, bool $enforcing): array {
-		if ($subject->isAdministrator() === true) {
+	private function decide(?array $rules, array $ask): array {
+		if ($ask['administrator'] === true) {
 			return $this->decision(granted: true, rule: self::RULE_ADMINISTRATOR);
 		}
 
@@ -306,30 +306,27 @@ final class PermissionMatrixExporter {
 			return $this->decision(granted: true, rule: self::RULE_DEFAULT);
 		}
 
-		return $this->ruleDecision(rules: $rules, subject: $subject, verb: $verb, enforcing: $enforcing);
+		return $this->ruleDecision(rules: $rules, ask: $ask);
 	}//end decide()
 
 	/**
 	 * The decision a deciding block writes: a deny on the verb wins over a grant
 	 * (staged while deny enforcement is off), else the grant, else none.
 	 *
-	 * @param array                   $rules     The deciding block's grants and denies.
-	 * @param PermissionMatrixSubject $subject   The subject.
-	 * @param string                  $verb      The verb.
-	 * @param bool                    $enforcing Whether a deny bites now.
+	 * @param array                                         $rules The deciding block's grants and denies, and `enforcing`: whether a deny bites now.
+	 * @param array{principals: array<int, string>, verb: string} $ask   The subject's principal names and the verb.
 	 *
 	 * @return array{granted: bool, rule: string, level: string, role: string, conditional: bool} The decision.
 	 */
-	private function ruleDecision(array $rules, PermissionMatrixSubject $subject, string $verb, bool $enforcing): array {
-		$principals = $subject->principals();
-		$grant = $this->firstFor(rules: $rules['grants'], principals: $principals, verb: $verb);
-		$deny = $this->firstFor(rules: $rules['denied'], principals: $principals, verb: $verb);
+	private function ruleDecision(array $rules, array $ask): array {
+		$grant = $this->firstFor(rules: $rules['grants'], principals: $ask['principals'], verb: $ask['verb']);
+		$deny = $this->firstFor(rules: $rules['denied'], principals: $ask['principals'], verb: $ask['verb']);
 
 		if ($deny === null) {
 			return $this->grantDecision(grant: $grant);
 		}
 
-		if ($enforcing === true) {
+		if (($rules['enforcing'] ?? false) === true) {
 			return $this->decision(granted: false, rule: self::RULE_DENY, from: $deny);
 		}
 
@@ -411,27 +408,25 @@ final class PermissionMatrixExporter {
 	/**
 	 * One matrix row.
 	 *
-	 * @param PermissionMatrixSubject                            $subject  The subject.
-	 * @param array{register: string, schema: string, object: string} $place    Where.
-	 * @param string                                             $verb     The verb.
-	 * @param array<string, mixed>                               $decision The decision.
+	 * @param PermissionMatrixSubject $subject The subject.
+	 * @param array<string, mixed>    $cell    Where (register, schema, object), the verb (action) and the decision.
 	 *
 	 * @return array<string, string> The row, keyed by column.
 	 */
-	private function row(PermissionMatrixSubject $subject, array $place, string $verb, array $decision): array {
+	private function row(PermissionMatrixSubject $subject, array $cell): array {
 		return [
 			'subjectType' => $subject->type,
 			'subject' => $subject->id,
 			'groups' => implode('|', $subject->groups),
-			'register' => $place['register'],
-			'schema' => $place['schema'],
-			'object' => $place['object'],
-			'action' => $verb,
-			'granted' => $this->flag(value: $decision['granted']),
-			'rule' => $decision['rule'],
-			'level' => $decision['level'],
-			'role' => $decision['role'],
-			'conditional' => $this->flag(value: $decision['conditional']),
+			'register' => $cell['register'],
+			'schema' => $cell['schema'],
+			'object' => $cell['object'],
+			'action' => $cell['action'],
+			'granted' => $this->flag(value: $cell['granted']),
+			'rule' => $cell['rule'],
+			'level' => $cell['level'],
+			'role' => $cell['role'],
+			'conditional' => $this->flag(value: $cell['conditional']),
 		];
 	}//end row()
 
