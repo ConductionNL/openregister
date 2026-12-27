@@ -1053,4 +1053,6 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 2026-12-27T19:24:07Z bb-6 end ConductionNL/shillinq#4222 slice PR #4736 (listener routing tests)
 - 2026-12-27T19:24:07Z bb-6 run-end 25m reason:other: effort-limited, one coverage slice built; .github#1281 awaits review stories:ConductionNL/shillinq#4222,ConductionNL/.github#1280
 2026-12-27T19:26:04Z bb-7 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-27T19:33:22Z bb-4 end ConductionNL/portaliq#5335 head/overflow/timeline/reply card on branch 0161bc94, render pending; reviewed shillinq#4738 (approved); opened pipelinq#6251
+- 2026-12-27T19:33:22Z bb-4 run-end 36m reason:other: render stack stuck, stories:ConductionNL/portaliq#5335,ConductionNL/pipelinq#6251
 2026-12-27T19:31:41Z bb-8 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
