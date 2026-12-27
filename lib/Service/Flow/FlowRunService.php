@@ -39,7 +39,7 @@ use OCA\OpenRegister\Db\FlowRun;
 use OCA\OpenRegister\Db\FlowRunStep;
 use OCA\OpenRegister\Exception\FlowRunExpired;
 use OCA\OpenRegister\Service\Delegation\DelegationRefused;
-use OCA\OpenRegister\Service\Delegation\DelegationService;
+use OCA\OpenRegister\Kernel\Contracts\Core\DelegationVerdictsInterface;
 use OCA\OpenRegister\Service\ObjectAction\ObjectActionSecrets;
 use OCP\Notification\IManager as INotificationManager;
 use Psr\Container\ContainerInterface;
@@ -987,7 +987,7 @@ class FlowRunService implements FlowRunServiceInterface {
 
 		$parking = new FlowConsentParking(
 			runs: $this->stores->mapper,
-			delegation: $this->container->get(DelegationService::class),
+			delegation: $this->container->get(DelegationVerdictsInterface::class),
 			logger: $this->logger
 		);
 

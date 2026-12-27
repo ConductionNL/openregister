@@ -60,7 +60,7 @@ use DateTimeImmutable;
 use OCA\OpenRegister\Db\FlowRun;
 use OCA\OpenRegister\Db\FlowRunMapperInterface;
 use OCA\OpenRegister\Service\Delegation\DelegationRequest;
-use OCA\OpenRegister\Service\Delegation\DelegationService;
+use OCA\OpenRegister\Kernel\Contracts\Core\DelegationVerdictsInterface;
 use OCA\OpenRegister\Service\Delegation\DelegationVerdict;
 use Psr\Log\LoggerInterface;
 use Throwable;
@@ -95,12 +95,12 @@ class FlowConsentParking implements FlowConsentSweepInterface {
 	 * Constructor.
 	 *
 	 * @param FlowRunMapperInterface     $runs       Reads and writes runs.
-	 * @param DelegationService $delegation Re-resolves the grant.
+	 * @param DelegationVerdictsInterface $delegation Re-resolves the grant.
 	 * @param LoggerInterface   $logger     Records releases and failures.
 	 */
 	public function __construct(
 		private readonly FlowRunMapperInterface $runs,
-		private readonly DelegationService $delegation,
+		private readonly DelegationVerdictsInterface $delegation,
 		private readonly LoggerInterface $logger,
 	) {
 	}//end __construct()

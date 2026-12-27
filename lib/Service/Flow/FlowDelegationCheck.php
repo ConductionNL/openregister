@@ -47,7 +47,7 @@ use DateTime;
 use OCA\OpenRegister\Db\Flow;
 use OCA\OpenRegister\Service\Delegation\DelegationRefused;
 use OCA\OpenRegister\Service\Delegation\DelegationRequest;
-use OCA\OpenRegister\Service\Delegation\DelegationService;
+use OCA\OpenRegister\Kernel\Contracts\Core\DelegationVerdictsInterface;
 use OCA\OpenRegister\Service\Delegation\DelegationVerdict;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
@@ -180,20 +180,20 @@ class FlowDelegationCheck {
 	 *
 	 * @param DelegatedRun $run The run asserting the delegation.
 	 *
-	 * @return DelegationService The service.
+	 * @return DelegationVerdictsInterface The service.
 	 *
 	 * @throws DelegationRefused When the service cannot be resolved.
 	 */
-	private function delegationService(DelegatedRun $run): DelegationService {
+	private function delegationService(DelegatedRun $run): DelegationVerdictsInterface {
 		try {
-			$resolved = $this->container->get(DelegationService::class);
+			$resolved = $this->container->get(DelegationVerdictsInterface::class);
 		} catch (Throwable $e) {
 			$this->logUnresolvable(run: $run, error: $e);
 
 			throw self::unreadable(run: $run, detail: 'The delegation store could not be reached, so the delegation is refused.');
 		}
 
-		if (($resolved instanceof DelegationService) === false) {
+		if (($resolved instanceof DelegationVerdictsInterface) === false) {
 			throw self::unreadable(run: $run, detail: 'The delegation store did not answer, so the delegation is refused.');
 		}
 
