@@ -63,11 +63,16 @@ interface ObjectExtractionDeferralInterface {
 	/**
 	 * Buffer one object for a chunk extraction job; an object already buffered is not added twice.
 	 *
-	 * @param int $objectId The object id.
+	 * With a uuid the entry carries it and it is the dedupe key, because a
+	 * numeric id is only unique within one magic table. Without one, the
+	 * numeric id is both, as before.
+	 *
+	 * @param int    $objectId   The object id.
+	 * @param string $objectUuid The object uuid; empty when unknown.
 	 *
 	 * @return void
 	 *
 	 * @spec openspec/specs/event-driven-architecture/spec.md#requirement-object-text-extraction-in-background-mode-is-deferred-in-chunks
 	 */
-	public function deferObjectExtraction(int $objectId): void;
+	public function deferObjectExtraction(int $objectId, string $objectUuid = ''): void;
 }//end interface

@@ -26,7 +26,9 @@ use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapper;
 use OCA\OpenRegister\Event\ObjectCreatingEvent;
+use OCA\OpenRegister\Controller\ObjectsController;
 use OCA\OpenRegister\Event\ObjectUpdatingEvent;
+use OCA\OpenRegister\Exception\HookStoppedException;
 use OCA\OpenRegister\Listener\IdentityGuardListener;
 use OCA\OpenRegister\Service\Schemas\IdentityRewriteScope;
 use OCA\OpenRegister\Service\Schemas\UniqueConstraintEvaluator;
@@ -45,6 +47,8 @@ use PHPUnit\Framework\TestCase;
  * @uses \OCA\OpenRegister\Event\ObjectCreatingEvent
  * @uses \OCA\OpenRegister\Event\ObjectUpdatingEvent
  * @uses \OCA\OpenRegister\Event\AbstractObjectEntityEvent
+ * @uses \OCA\OpenRegister\Exception\HookStoppedException
+ * @uses \OCA\OpenRegister\Controller\ObjectsController
  */
 final class IdentityGuardListenerTest extends TestCase {
 
@@ -99,6 +103,29 @@ final class IdentityGuardListenerTest extends TestCase {
 		$this->assertSame('zaaksleutel', $errors['constraint']);
 		$this->assertStringContainsString('zaaknummer', $errors['message']);
 	}//end testChangingAnIdentityValueIsRefusedNamingTheProperty()
+
+	/**
+	 * A renumbering PATCH: the guard's refusal, thrown by the mapper as a HookStoppedException
+	 * before the write, reaches the client as 422 naming zaaknummer; the stored case keeps its number.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/objects-crud/spec.md#scenario-a-caseworker-cannot-renumber-a-case-by-editing-it
+	 */
+	public function testARenumberingPatchIsAnswered422NamingTheProperty(): void {
+		$event = self::renumbering();
+		$this->listener()->handle($event);
+		$this->assertTrue($event->isPropagationStopped());
+
+		$refusal  = new HookStoppedException(message: (string) $event->getErrors()['message'], errors: $event->getErrors());
+		$method   = new \ReflectionMethod(ObjectsController::class, 'hookWriteRefusal');
+		$response = $method->invoke(null, $refusal);
+
+		$this->assertSame(422, $response->getStatus());
+		$this->assertSame('zaaknummer', $response->getData()['errors']['property']);
+		$this->assertStringContainsString('zaaknummer', $response->getData()['error']);
+		$this->assertSame('Z-2026-0042', $event->getOldObject()->getObject()['zaaknummer']);
+	}//end testARenumberingPatchIsAnswered422NamingTheProperty()
 
 	public function testChangingOtherPropertiesIsAllowed(): void {
 		$event = new ObjectUpdatingEvent(

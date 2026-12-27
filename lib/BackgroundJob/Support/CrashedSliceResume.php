@@ -33,7 +33,7 @@ use OCA\OpenRegister\Service\Flow\Nodes\IterationSliceConfig;
  * died again from there; the slot counts how often the slice starting at that
  * pass died, and the third crash fails the run instead of looping.
  *
- * @spec openspec/changes/flow-resume-crashed-slice/specs/flow-iteration/spec.md
+ * @spec openspec/specs/flow-iteration/spec.md
  */
 final class CrashedSliceResume {
 
@@ -61,7 +61,7 @@ final class CrashedSliceResume {
 	 * @param array<string, mixed> $context The run's stored context.
 	 * @param string               $node    The step's id, which keys its resume slot.
 	 *
-	 * @spec openspec/changes/flow-resume-crashed-slice/tasks.md#task-2
+	 * @spec openspec/changes/archive/2026-12-26-flow-resume-crashed-slice/tasks.md#task-2
 	 */
 	public function __construct(
 		private readonly array $step,
@@ -77,7 +77,7 @@ final class CrashedSliceResume {
 	 *
 	 * @return bool True when the crash may be recovered.
 	 *
-	 * @spec openspec/changes/flow-resume-crashed-slice/tasks.md#task-2
+	 * @spec openspec/changes/archive/2026-12-26-flow-resume-crashed-slice/tasks.md#task-2
 	 *
 	 * @SuppressWarnings(PHPMD.StaticAccess) IterationSliceConfig::replaySafe is a pure check over the step's configuration.
 	 */
@@ -95,7 +95,7 @@ final class CrashedSliceResume {
 	 *
 	 * @return bool True when the stream is parked again instead of failed.
 	 *
-	 * @spec openspec/changes/flow-resume-crashed-slice/tasks.md#task-2
+	 * @spec openspec/changes/archive/2026-12-26-flow-resume-crashed-slice/tasks.md#task-2
 	 */
 	public function resumes(): bool {
 		return $this->applies() === true && $this->crashes() < self::MAX_CRASHES;
@@ -106,7 +106,7 @@ final class CrashedSliceResume {
 	 *
 	 * @return int The slice number.
 	 *
-	 * @spec openspec/changes/flow-resume-crashed-slice/tasks.md#task-2
+	 * @spec openspec/changes/archive/2026-12-26-flow-resume-crashed-slice/tasks.md#task-2
 	 */
 	public function slice(): int {
 		return ($this->finishedSlices() + 1);
@@ -117,7 +117,7 @@ final class CrashedSliceResume {
 	 *
 	 * @return int The count.
 	 *
-	 * @spec openspec/changes/flow-resume-crashed-slice/tasks.md#task-2
+	 * @spec openspec/changes/archive/2026-12-26-flow-resume-crashed-slice/tasks.md#task-2
 	 */
 	public function crashes(): int {
 		$recorded = self::arrayOf(value: ($this->slot[self::CRASHES_KEY] ?? []));
@@ -133,7 +133,7 @@ final class CrashedSliceResume {
 	 *
 	 * @return array<string, mixed> The context to store.
 	 *
-	 * @spec openspec/changes/flow-resume-crashed-slice/tasks.md#task-2
+	 * @spec openspec/changes/archive/2026-12-26-flow-resume-crashed-slice/tasks.md#task-2
 	 */
 	public function contextWithCrash(): array {
 		$context = $this->context;
@@ -149,7 +149,7 @@ final class CrashedSliceResume {
 	 *
 	 * @return string The reason.
 	 *
-	 * @spec openspec/changes/flow-resume-crashed-slice/tasks.md#task-2
+	 * @spec openspec/changes/archive/2026-12-26-flow-resume-crashed-slice/tasks.md#task-2
 	 */
 	public function error(): string {
 		return sprintf(
@@ -167,7 +167,7 @@ final class CrashedSliceResume {
 	 *
 	 * @return int The index.
 	 *
-	 * @spec openspec/changes/flow-resume-crashed-slice/tasks.md#task-2
+	 * @spec openspec/changes/archive/2026-12-26-flow-resume-crashed-slice/tasks.md#task-2
 	 */
 	private function index(): int {
 		return (int)($this->slot['index'] ?? 0);
@@ -178,7 +178,7 @@ final class CrashedSliceResume {
 	 *
 	 * @return int The count.
 	 *
-	 * @spec openspec/changes/flow-resume-crashed-slice/tasks.md#task-2
+	 * @spec openspec/changes/archive/2026-12-26-flow-resume-crashed-slice/tasks.md#task-2
 	 */
 	private function finishedSlices(): int {
 		$progress = self::arrayOf(value: ($this->slot[FlowRun::PROGRESS_KEY] ?? []));
@@ -193,7 +193,7 @@ final class CrashedSliceResume {
 	 *
 	 * @return array<string, mixed> The array.
 	 *
-	 * @spec openspec/changes/flow-resume-crashed-slice/tasks.md#task-2
+	 * @spec openspec/changes/archive/2026-12-26-flow-resume-crashed-slice/tasks.md#task-2
 	 */
 	private static function arrayOf(mixed $value): array {
 		return (array_filter([$value], 'is_array')[0] ?? []);

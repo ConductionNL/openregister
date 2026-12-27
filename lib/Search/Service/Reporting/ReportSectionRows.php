@@ -65,7 +65,7 @@ final class ReportSectionRows {
 	 *
 	 * @param array<string, mixed> $request The section's `source`, its `run` closure, the `section` and the period-narrowed `filter`.
 	 *
-	 * @return array{groups: array<int, array<string, mixed>>, pivot: array<string, mixed>}
+	 * @return array{groups: array<int, array<string, mixed>>, pivot: array<string, mixed>, table: array<string, mixed>}
 	 *
 	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-configurable-report-templates
 	 */

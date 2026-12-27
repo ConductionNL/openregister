@@ -341,6 +341,7 @@ Individual fields within a type MUST respect the property-level authorization de
 - **AND** property-level RBAC MUST be applied consistently across all items in the list
 
 #### Scenario: GraphQL introspection includes authorization annotations
+<!-- @e2e exclude covered by PHPUnit TypeMapperHandlerDirectTest::testOnlyAnAdminSeesWhichGroupsAPropertyRequires (the 'Requires group: ...' note) and ObjectPropertyFieldsTest::testAnAdminsGroupNoteFollowsTheDescription (the note lands in the field description that introspection serves) (phpunit). -->
 - **GIVEN** property `bsn` on schema `inwoners` requires group `bsn-geautoriseerd`
 - **WHEN** `TypeMapperHandler.getPropertyAuthDescriptions()` is called for the schema
 - **THEN** the field description MUST be annotated: "Requires group: bsn-geautoriseerd"
