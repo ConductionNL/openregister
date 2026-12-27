@@ -111,33 +111,49 @@ class TaskSubstitutionJob extends QueuedJob {
 	 */
 	public function process(mixed $argument): int {
 		$args = $this->arguments(argument: $argument);
-		if ($args === null) {
+		if ($args === null || self::holderOf(args: $args) === '') {
 			return 0;
 		}
 
-		// On start the absent person's tasks are read; on end, the stand-in's,
-		// keeping those handled for the absent person.
-		$holder = $args['uid'];
-		if ($args['mode'] === self::MODE_END) {
-			$holder = $args['standIn'];
-		}
-
-		if ($holder === '') {
-			return 0;
-		}
-
-		$page = $this->tasks->findOpenAssignedTo(uid: $holder, afterId: $args['after'], limit: self::BATCH);
+		$page = $this->tasks->findOpenAssignedTo(uid: self::holderOf(args: $args), afterId: $args['after'], limit: self::BATCH);
 		foreach ($page as $task) {
 			$this->one(task: $task, args: $args);
 		}
 
+		$this->requeueAfter(args: $args, page: $page);
+		return count($page);
+	}//end process()
+
+	/**
+	 * Whose open tasks a batch reads: on start the absent person's; on end the stand-in's,
+	 * keeping those handled for the absent person.
+	 *
+	 * @param array{mode: string, uid: string, absenceId: string, standIn: string, after: int} $args The job arguments.
+	 *
+	 * @return string The holder's uid, empty when there is none.
+	 */
+	private static function holderOf(array $args): string {
+		if ($args['mode'] === self::MODE_END) {
+			return $args['standIn'];
+		}
+
+		return $args['uid'];
+	}//end holderOf()
+
+	/**
+	 * Requeue the job after the page's last task when the page was full.
+	 *
+	 * @param array{mode: string, uid: string, absenceId: string, standIn: string, after: int} $args The job arguments.
+	 * @param array<int, Task> $page The tasks this batch read.
+	 *
+	 * @return void
+	 */
+	private function requeueAfter(array $args, array $page): void {
 		if (count($page) === self::BATCH) {
 			$last = end($page);
 			$this->jobs->add(self::class, array_merge($args, ['after' => (int)$last->getId()]));
 		}
-
-		return count($page);
-	}//end process()
+	}//end requeueAfter()
 
 	/**
 	 * Substitute or return one task; a failure is logged and the rest go on.
@@ -149,14 +165,7 @@ class TaskSubstitutionJob extends QueuedJob {
 	 */
 	private function one(Task $task, array $args): void {
 		try {
-			if ($args['mode'] === self::MODE_START) {
-				$this->tasker->substituteForAbsence(uuid: (string)$task->getUuid());
-				return;
-			}
-
-			if ($task->getOnBehalfOf() === $args['uid']) {
-				$this->tasker->returnFromStandIn(uuid: (string)$task->getUuid(), absenceId: $args['absenceId']);
-			}
+			$this->substituteOrReturn(task: $task, args: $args);
 		} catch (Throwable $failure) {
 			$this->logger->warning(
 				'[TaskSubstitutionJob] A task could not be substituted or returned: ' . $failure->getMessage(),
@@ -164,6 +173,25 @@ class TaskSubstitutionJob extends QueuedJob {
 			);
 		}
 	}//end one()
+
+	/**
+	 * On start, substitute the task; on end, return it when it was handled for the absent person.
+	 *
+	 * @param Task $task The task.
+	 * @param array{mode: string, uid: string, absenceId: string, standIn: string, after: int} $args The job arguments.
+	 *
+	 * @return void
+	 */
+	private function substituteOrReturn(Task $task, array $args): void {
+		if ($args['mode'] === self::MODE_START) {
+			$this->tasker->substituteForAbsence(uuid: (string)$task->getUuid());
+			return;
+		}
+
+		if ($task->getOnBehalfOf() === $args['uid']) {
+			$this->tasker->returnFromStandIn(uuid: (string)$task->getUuid(), absenceId: $args['absenceId']);
+		}
+	}//end substituteOrReturn()
 
 	/**
 	 * The arguments, or null when they do not describe an absence.
@@ -183,12 +211,22 @@ class TaskSubstitutionJob extends QueuedJob {
 			return null;
 		}
 
-		return [
-			'mode' => $mode,
-			'uid' => $uid,
+		return self::withAbsence(argument: $argument, head: ['mode' => $mode, 'uid' => $uid]);
+	}//end arguments()
+
+	/**
+	 * The validated mode and uid, followed by the absence, the stand-in and the watermark.
+	 *
+	 * @param array<array-key, mixed>       $argument The raw arguments.
+	 * @param array{mode: string, uid: string} $head     The validated mode and uid.
+	 *
+	 * @return array{mode: string, uid: string, absenceId: string, standIn: string, after: int} The arguments.
+	 */
+	private static function withAbsence(array $argument, array $head): array {
+		return $head + [
 			'absenceId' => (string)($argument['absenceId'] ?? ''),
 			'standIn' => trim((string)($argument['standIn'] ?? '')),
 			'after' => (int)($argument['after'] ?? 0),
 		];
-	}//end arguments()
+	}//end withAbsence()
 }//end class
