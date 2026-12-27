@@ -49,7 +49,7 @@ class ValueNormaliser {
 			return null;
 		}
 
-		if (is_float($value) === true && floor($value) === $value && abs($value) < PHP_INT_MAX) {
+		if (self::isWholeFloat(value: $value) === true) {
 			return (int) $value;
 		}
 
@@ -60,6 +60,17 @@ class ValueNormaliser {
 		return $this->normalisedArray(value: $value);
 
 	}//end normalised()
+
+	/**
+	 * Whether a value is a float with no fraction that fits an integer.
+	 *
+	 * @param mixed $value The value.
+	 *
+	 * @return bool
+	 */
+	private static function isWholeFloat(mixed $value): bool {
+		return is_float($value) === true && floor($value) === $value && abs($value) < PHP_INT_MAX;
+	}//end isWholeFloat()
 
 	/**
 	 * An array with each entry normalised, a map sorted by key.

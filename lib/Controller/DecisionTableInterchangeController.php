@@ -88,6 +88,29 @@ class DecisionTableInterchangeController extends Controller {
 	 */
 	#[NoAdminRequired]
 	public function exportDmn(string $id): DataDownloadResponse|JSONResponse {
+		$table = $this->readableTable(id: $id);
+		if ($table instanceof JSONResponse) {
+			return $table;
+		}
+
+		try {
+			$xml = $this->export->export(table: $table);
+		} catch (JsonException $broken) {
+			return new JSONResponse(['error' => 'The table could not be written as DMN: ' . $broken->getMessage()], Http::STATUS_INTERNAL_SERVER_ERROR);
+		}
+
+		return new DataDownloadResponse($xml, self::downloadName(table: $table), 'application/xml');
+	}//end exportDmn()
+
+	/**
+	 * The table the caller may read under this key or uuid, or the refusal: 409 when two
+	 * readable tables share the key, 404 when none is readable.
+	 *
+	 * @param string $id The table's key or uuid.
+	 *
+	 * @return array<string, mixed>|JSONResponse The table, or the refusal.
+	 */
+	private function readableTable(string $id): array|JSONResponse {
 		try {
 			$table = $this->tables->findReadable(reference: $id);
 		} catch (UnexpectedValueException $ambiguous) {
@@ -98,19 +121,24 @@ class DecisionTableInterchangeController extends Controller {
 			return new JSONResponse(['error' => 'No decision table: ' . $id], Http::STATUS_NOT_FOUND);
 		}
 
-		try {
-			$xml = $this->export->export(table: $table);
-		} catch (JsonException $broken) {
-			return new JSONResponse(['error' => 'The table could not be written as DMN: ' . $broken->getMessage()], Http::STATUS_INTERNAL_SERVER_ERROR);
-		}
+		return $table;
+	}//end readableTable()
 
+	/**
+	 * The download's file name: the table's key made safe for a file name, `decision-table` when nothing is left.
+	 *
+	 * @param array<string, mixed> $table The table.
+	 *
+	 * @return string The file name, with `.dmn`.
+	 */
+	private static function downloadName(array $table): string {
 		$name = (string)preg_replace('/[^A-Za-z0-9._-]+/', '-', trim((string)($table['key'] ?? '')));
 		if (trim($name, '-.') === '') {
 			$name = 'decision-table';
 		}
 
-		return new DataDownloadResponse($xml, $name . '.dmn', 'application/xml');
-	}//end exportDmn()
+		return $name . '.dmn';
+	}//end downloadName()
 
 	/**
 	 * A DMN 1.3 file as a new decision table, with the report of what it did.
@@ -147,6 +175,20 @@ class DecisionTableInterchangeController extends Controller {
 			return new JSONResponse(['error' => $clash, 'report' => $report], Http::STATUS_CONFLICT);
 		}
 
+		return $this->store(result: $result);
+	}//end importDmn()
+
+	/**
+	 * Store an imported table as the caller: 201 with its uuid, 403 when the register
+	 * refuses the caller the write, 422 when the save refuses the table. The report goes along every time.
+	 *
+	 * @param array $result The import's result: the table (not null here) and its report.
+	 *
+	 * @return JSONResponse The created table and report, or the refusal.
+	 */
+	private function store(array $result): JSONResponse {
+		['table' => $table, 'report' => $report] = $result;
+
 		try {
 			$uuid = $this->tables->createAsCaller(table: $table);
 		} catch (NotAuthorizedException $denied) {
@@ -156,7 +198,7 @@ class DecisionTableInterchangeController extends Controller {
 		}
 
 		return new JSONResponse(['uuid' => $uuid, 'table' => $table, 'report' => $report], Http::STATUS_CREATED);
-	}//end importDmn()
+	}//end store()
 
 	/**
 	 * Why the key is taken, when a table the caller can read already carries it.

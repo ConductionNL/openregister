@@ -98,11 +98,23 @@ class KeyAuditHashChain implements IRepairStep {
 			return;
 		}
 
+		$this->recordVerdict(output: $output, result: $result);
+	}//end run()
+
+	/**
+	 * Store the verdict on the unkeyed chain a new keyed chain started after, and report it.
+	 *
+	 * @param IOutput $output The repair output.
+	 * @param array<string, mixed> $result The outcome of starting the keyed chain.
+	 *
+	 * @return void
+	 */
+	private function recordVerdict(IOutput $output, array $result): void {
 		$verdict   = (array)$result['unkeyedChain'];
 		$keyedFrom = (int)$result['keyedFrom'];
 		$this->config->setValueString('openregister', self::VERDICT_KEY, (string)json_encode(['keyedFrom' => $result['keyedFrom'], 'verdict' => $verdict]));
 		$this->reportVerdict(output: $output, verdict: $verdict, keyedFrom: $keyedFrom);
-	}//end run()
+	}//end recordVerdict()
 
 	/**
 	 * Report the verdict on the unkeyed rows: a warning when broken, otherwise how many were verified.

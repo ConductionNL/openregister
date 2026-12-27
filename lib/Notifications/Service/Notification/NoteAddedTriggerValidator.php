@@ -58,6 +58,18 @@ final class NoteAddedTriggerValidator {
 	 * @spec openspec/specs/notificatie-engine/spec.md#requirement-a-rule-can-fire-when-a-note-is-added
 	 */
 	public function validate(string $name, array $trigger): array {
+		return array_merge(self::badKeys(name: $name, trigger: $trigger), self::badVisibility(name: $name, trigger: $trigger));
+	}//end validate()
+
+	/**
+	 * One error per trigger key other than `visibility`, in the trigger's order.
+	 *
+	 * @param string               $name    The rule key.
+	 * @param array<string, mixed> $trigger The declared trigger.
+	 *
+	 * @return array<int, array{code: string, message: string}>
+	 */
+	private static function badKeys(string $name, array $trigger): array {
 		$errors = [];
 		foreach (array_keys($trigger) as $key) {
 			if (in_array($key, self::KEYS, true) === false) {
@@ -68,13 +80,27 @@ final class NoteAddedTriggerValidator {
 			}
 		}
 
-		if (array_key_exists('visibility', $trigger) === true && in_array($trigger['visibility'], self::VISIBILITIES, true) === false) {
-			$errors[] = [
-				'code' => 'notification-note-added-bad-visibility',
-				'message' => sprintf('Notification "%s" trigger.visibility must be one of [public, internal].', $name),
-			];
+		return $errors;
+	}//end badKeys()
+
+	/**
+	 * The error for a `visibility` other than `public` or `internal`; none when it is absent or valid.
+	 *
+	 * @param string               $name    The rule key.
+	 * @param array<string, mixed> $trigger The declared trigger.
+	 *
+	 * @return array<int, array{code: string, message: string}>
+	 */
+	private static function badVisibility(string $name, array $trigger): array {
+		if (array_key_exists('visibility', $trigger) === false || in_array($trigger['visibility'], self::VISIBILITIES, true) === true) {
+			return [];
 		}
 
-		return $errors;
-	}//end validate()
+		return [
+			[
+				'code' => 'notification-note-added-bad-visibility',
+				'message' => sprintf('Notification "%s" trigger.visibility must be one of [public, internal].', $name),
+			],
+		];
+	}//end badVisibility()
 }//end class

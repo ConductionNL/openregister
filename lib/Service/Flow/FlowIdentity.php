@@ -225,22 +225,20 @@ class FlowIdentity {
 	}//end slugHeldByAnother()
 
 	/**
-	 * At most two flows of the flow's organisation and app that hold the slug.
+	 * At most two flows of the flow's app and organisation that hold a slug.
 	 *
-	 * @param Flow   $flow The flow being saved.
+	 * @param Flow   $flow The flow whose app and organisation scope the slug.
 	 * @param string $slug The slug.
 	 *
-	 * @return array<int, Flow>
+	 * @return array<int, Flow> The holders.
 	 */
 	private function slugHolders(Flow $flow, string $slug): array {
-		$selection = new FlowSelection(
-			app: (string)$flow->getApp(),
-			organisation: (string)$flow->getOrganisation(),
-			slug: $slug
-		);
-
 		return $this->mapper->findAllFlows(
-			selection: $selection,
+			selection: new FlowSelection(
+				app: (string)$flow->getApp(),
+				organisation: (string)$flow->getOrganisation(),
+				slug: $slug
+			),
 			query: new ListQuery(limit: 2, offset: 0)
 		);
 	}//end slugHolders()

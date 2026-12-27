@@ -96,30 +96,53 @@ class BrpMockRegister {
 	public static function haalCentraalShape(array $person): array {
 		$shaped = [
 			'burgerservicenummer' => (string)($person['burgerservicenummer'] ?? ''),
-			'naam' => array_filter(
-				[
-					'voornamen' => ($person['voornamen'] ?? null),
-					'voorvoegsel' => ($person['voorvoegsel'] ?? null),
-					'geslachtsnaam' => ($person['geslachtsnaam'] ?? null),
-				],
-				static fn ($value): bool => is_string($value) === true && $value !== ''
-			),
+			'naam' => self::nameShape(person: $person),
 			'verblijfplaats' => self::placeShape(place: ($person['verblijfplaats'] ?? [])),
 			'partners' => array_values(array_filter((array)($person['partners'] ?? []), 'is_array')),
 			'kinderen' => array_values(array_filter((array)($person['kinderen'] ?? []), 'is_array')),
 		];
 
-		$birth = ($person['geboortedatum'] ?? null);
+		return array_merge($shaped, self::lifeEvents(person: $person));
+	}//end haalCentraalShape()
+
+	/**
+	 * The name parts a person carries, those that are empty left out.
+	 *
+	 * @param array<string, mixed> $person The flat person record.
+	 *
+	 * @return array<string, string> The name parts.
+	 */
+	private static function nameShape(array $person): array {
+		return array_filter(
+			[
+				'voornamen' => ($person['voornamen'] ?? null),
+				'voorvoegsel' => ($person['voorvoegsel'] ?? null),
+				'geslachtsnaam' => ($person['geslachtsnaam'] ?? null),
+			],
+			static fn ($value): bool => is_string($value) === true && $value !== ''
+		);
+	}//end nameShape()
+
+	/**
+	 * The birth and death entries a person has, in that order; an unknown one is left out.
+	 *
+	 * @param array<string, mixed> $person The flat person record.
+	 *
+	 * @return array<string, mixed> The entries.
+	 */
+	private static function lifeEvents(array $person): array {
+		$events = [];
+		$birth  = ($person['geboortedatum'] ?? null);
 		if (is_string($birth) === true && $birth !== '') {
-			$shaped['geboorte'] = ['datum' => ['datum' => $birth]];
+			$events['geboorte'] = ['datum' => ['datum' => $birth]];
 		}
 
 		if (empty($person['overlijden']) === false) {
-			$shaped['overlijden'] = $person['overlijden'];
+			$events['overlijden'] = $person['overlijden'];
 		}
 
-		return $shaped;
-	}//end haalCentraalShape()
+		return $events;
+	}//end lifeEvents()
 
 	/**
 	 * A flat mock address with the HaalCentraal `verblijfadres` beside it.

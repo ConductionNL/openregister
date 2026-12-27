@@ -380,11 +380,7 @@ class RetentionService implements RetentionServiceInterface {
 	public function applyClassification(RecordUpdate $update): ObjectEntity {
 		$object   = $update->object;
 		$property = $this->categoryChange->property(update: $update);
-		if ($property === null) {
-			return $object;
-		}
-
-		if ($this->categoryChange->unchanged(update: $update, property: $property) === true) {
+		if ($property === null || $this->categoryChange->unchanged(update: $update, property: $property) === true) {
 			return $object;
 		}
 
@@ -986,33 +982,23 @@ class RetentionService implements RetentionServiceInterface {
 	#[\Override]
 	public function createDestructionList(array $objects): ?array {
 		if ($this->pendingLists->ids() === null) {
-			$this->logger->warning(
-				'[RetentionService] Cannot create destruction list: register/schema not configured'
-			);
+			$this->logger->warning('[RetentionService] Cannot create destruction list: register/schema not configured');
 			return null;
 		}
-
-		$userId = $this->currentUserIdOrSystem();
 
 		// Once for the whole list: the finder queries each referencing
 		// schema once for every entry together, never once per entry.
 		$conflicts = ($this->linkConflicts?->forEntries(entries: array_values($objects)) ?? []);
 
 		$objectEntries = [];
-		$conflictCount = 0;
 		foreach ($objects as $object) {
-			$entry = $this->draft->entry(object: $object, action: self::listActionOf(retention: ($object->getRetention() ?? [])));
-			$found = ($conflicts[(string) $object->getUuid()] ?? ['conflicts' => [], 'truncated' => false]);
-			$entry['linkConflicts']          = $found['conflicts'];
-			$entry['linkConflictsTruncated'] = $found['truncated'];
-			$conflictCount += count($found['conflicts']);
-			$objectEntries[] = $entry;
+			$found           = ($conflicts[(string) $object->getUuid()] ?? ['conflicts' => [], 'truncated' => false]);
+			$entry           = $this->draft->entry(object: $object, action: self::listActionOf(retention: ($object->getRetention() ?? [])));
+			$objectEntries[] = $this->draft->withConflicts(entry: $entry, found: $found);
 		}
 
-		$list = $this->draft->inReview(createdBy: $userId, entries: $objectEntries);
-		$list['linkConflictCount'] = $conflictCount;
-
-		return $list;
+		$list = $this->draft->inReview(createdBy: $this->currentUserIdOrSystem(), entries: $objectEntries);
+		return [...$list, 'linkConflictCount' => $this->draft->conflictCount(entries: $objectEntries)];
 	}//end createDestructionList()
 
 	/**

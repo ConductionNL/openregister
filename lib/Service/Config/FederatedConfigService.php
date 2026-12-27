@@ -654,8 +654,7 @@ class FederatedConfigService implements FederatedConfigServiceInterface {
 	 * @param string $repo The `owner/repo`.
 	 * @param string $path The bundle file path within the repo.
 	 * @param string|null $credentialId Optional broker credential for an authenticated read.
-	 * @param string|null $appId The app the broker calls are made for; OpenRegister when null.
-	 * @param string|null $actingUserId The acting user for a sessionless call, or null.
+	 * @param BrokerIdentity|null $identity The app and acting user a brokered read names; OpenRegister when null.
 	 *
 	 * @return array The decoded bundle.
 	 *
@@ -668,15 +667,14 @@ class FederatedConfigService implements FederatedConfigServiceInterface {
 		string $repo,
 		string $path,
 		?string $credentialId = null,
-		?string $appId = null,
-		?string $actingUserId = null
+		?BrokerIdentity $identity = null
 	): array {
 		return $this->fetchPublishedBundle(
 			request: new BundleFetchRequest(
 				repo: trim($repo),
 				path: ltrim(trim($path), '/'),
 				credentialId: $credentialId,
-				brokerIdentity: BrokerIdentity::of(appId: $appId, actingUserId: $actingUserId)
+				brokerIdentity: ($identity ?? BrokerIdentity::of())
 			)
 		);
 	}//end fetchBundle()

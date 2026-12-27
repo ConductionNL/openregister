@@ -72,27 +72,51 @@ class ActivityFeedReader {
 			return null;
 		}
 
-		$requested = trim((string)($query['visibility'] ?? ''));
-		if ($requested === '') {
-			$requested = null;
-		}
-
-		$filter = $this->visibility->effectiveFilter(object: $object, requested: $requested);
-		$page = $this->feed->page(
+		$filter = $this->visibility->effectiveFilter(object: $object, requested: self::requestedVisibility(query: $query));
+		$page   = $this->feed->page(
 			object: new ActivityFeedObject(register: $address->register, schema: $address->schema, id: (string)$object->getUuid()),
 			options: $this->criteria->fromQuery(query: $query, visibility: $filter)
 		);
 
+		return self::pageAnswer(
+			page: $page,
+			visibility: ['visibility' => $filter, 'canSetVisibility' => $this->visibility->mayManage(object: $object)]
+		);
+	}//end page()
+
+	/**
+	 * The visibility the `visibility` parameter asks for, or null when it asks none.
+	 *
+	 * @param array<string,mixed> $query The query parameters.
+	 *
+	 * @return string|null
+	 */
+	private static function requestedVisibility(array $query): ?string {
+		$requested = trim((string)($query['visibility'] ?? ''));
+		if ($requested === '') {
+			return null;
+		}
+
+		return $requested;
+	}//end requestedVisibility()
+
+	/**
+	 * One page of the feed as the caller gets it: the rows, the cursors, the counts and the visibility.
+	 *
+	 * @param array<string,mixed> $page       The merged page: rows, nextCursor, counts, degraded.
+	 * @param array<string,mixed> $visibility The effective `visibility` filter and `canSetVisibility`.
+	 *
+	 * @return array<string,mixed>
+	 */
+	private static function pageAnswer(array $page, array $visibility): array {
 		return [
 			'results' => $page['rows'],
 			'nextCursor' => $page['nextCursor'],
 			'cursor' => $page['nextCursor'],
 			'counts' => $page['counts'],
 			'degraded' => $page['degraded'],
-			'visibility' => $filter,
-			'canSetVisibility' => $this->visibility->mayManage(object: $object),
-		];
-	}//end page()
+		] + $visibility;
+	}//end pageAnswer()
 
 	/**
 	 * The given rows as CSV, or null when the caller may not read the object.

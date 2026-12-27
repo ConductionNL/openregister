@@ -149,6 +149,31 @@ class BreakGlassPolicyTest extends TestCase {
 	}//end testAShortLimitDoesNotShortenAFirstTake()
 
 	/**
+	 * When the declared period is longer than the administered limit, the run may last the declared period.
+	 *
+	 * A one-hour take, followed by a take under a four-hour declaration with a one-hour limit, runs
+	 * to four hours from the run's start, not one.
+	 *
+	 * @return void
+	 */
+	public function testADeclaredPeriodLongerThanTheLimitBoundsTheRun(): void {
+		$policy = new BreakGlassPolicy(limitSeconds: self::HOUR);
+		$first  = $policy->take(
+			declaration: new BreakGlassDeclaration(verbs: ['read'], durationSeconds: self::HOUR, notifyUsers: ['teamlead']),
+			history: new BreakGlassHistory(grantee: 'ana', priorTakes: [], now: self::NOW)
+		);
+
+		$second = $policy->take(
+			declaration: self::fourHoursRead(),
+			history: new BreakGlassHistory(grantee: 'ana', priorTakes: [$first], now: self::NOW + 30 * 60)
+		);
+
+		$this->assertSame(self::NOW + 4 * self::HOUR, $second->until);
+		$this->assertSame(self::NOW, $second->chainStart);
+		$this->assertSame(self::NOW + 30 * 60, $second->takenAt);
+	}//end testADeclaredPeriodLongerThanTheLimitBoundsTheRun()
+
+	/**
 	 * After a run has ended a new take starts a new run.
 	 *
 	 * @return void
