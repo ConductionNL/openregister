@@ -169,8 +169,7 @@ class ObjectsProvider implements IFilteringProvider {
 		$this->fileHits       = $arms?->fileHits;
 		$this->scopeCatalog   = ($arms->scopeCatalog ?? new SearchScopeCatalog(catalog: $catalog, logger: $output->logger));
 		$this->schemaTarget   = new ObjectsSchemaTarget(
-			catalog: $catalog,
-			output: $output,
+			schemaIds: new SearchableSchemaIds(catalog: $catalog, output: $output),
 			scopeCatalog: $this->scopeCatalog,
 			identities: ($arms->identities
 				?? new SearchProviderIdentities(l10n: $output->l10n, logger: $output->logger, claims: $this->scopeCatalog)),
