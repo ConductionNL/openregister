@@ -530,6 +530,22 @@ class View extends Entity implements JsonSerializable, ViewInterface {
 	}//end getManagedByConfigurationFormatted()
 
 	/**
+	 * The fields hydrate() sets, each with the value it takes when the input leaves it out.
+	 */
+	private const HYDRATE_DEFAULTS = [
+		'uuid'         => null,
+		'name'         => null,
+		'description'  => null,
+		'owner'        => null,
+		'isPublic'     => false,
+		'isDefault'    => false,
+		'query'        => [],
+		'presentation' => null,
+		'sharedWith'   => [],
+		'favoredBy'    => [],
+	];
+
+	/**
 	 * Hydrate the entity from an array
 	 *
 	 * Populates entity properties from an array
@@ -538,7 +554,7 @@ class View extends Entity implements JsonSerializable, ViewInterface {
 	 *
 	 * @return static Returns the hydrated entity
 	 *
-	 * @SuppressWarnings(PHPMD.NPathComplexity) Hydration requires handling many optional fields
+	 * @spec openspec/specs/saved-search-views/spec.md
 	 */
 	public function hydrate(array $object): static {
 		// Each property takes its value from the array, else its default in HYDRATE_DEFAULTS.
