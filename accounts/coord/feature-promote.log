@@ -1694,3 +1694,10 @@
 2026-12-26T19:54:23Z larpinq feature/performance PROMOTED #1460
 2026-12-26T19:54:55Z planninq feature/refactoring #1769 held: new red: Hydra Gates Quality Report;
 2026-12-26T23:58:46Z dossiq feature/refactoring #10170 held: new red: Install packages on a clean instance;
+2026-12-27T00:58:49Z dossiq feature/refactoring #10170 held: new red: Install packages on a clean instance;
+2026-12-27T00:59:33Z learniq feature/performance #3559 held: needs a bypass (ruleset blocks a normal merge)
+2026-12-27T00:59:50Z portaliq feature/refactoring #4846 held: new red: PHPUnit (PHP 8.4, NC stable35, sqlite);
+2026-12-27T01:00:28Z decidiq feature/refactoring #3269 held: new red: PHP Quality (phpstan);
+2026-12-27T01:00:43Z keepiq feature/refactoring #2509 held: new red: PHPUnit (PHP 8.4, NC stable35, sqlite);
+2026-12-27T01:01:06Z opencatalogi feature/refactoring #3942 held: needs a bypass (ruleset blocks a normal merge)
+2026-12-27T01:01:21Z hermiq feature/refactoring #2666 held: new red: PHP Quality (psalm);
