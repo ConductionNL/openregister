@@ -144,26 +144,49 @@ class RiskLevelService implements RiskLevelServiceInterface, RiskLevelMetadataIn
 			return self::RISK_NONE;
 		}
 
+		return self::escalated(risk: self::highestEntityRisk(entities: $entities), entityCount: count($entities));
+	}//end computeRiskLevel()
+
+	/**
+	 * The highest risk among the entities' types; an unknown type counts as low.
+	 *
+	 * @param array<int, array<string, mixed>> $entities The entities found in a file.
+	 *
+	 * @return string Risk level constant.
+	 *
+	 * @spec openspec/specs/file-risk-classification/spec.md
+	 */
+	private static function highestEntityRisk(array $entities): string {
 		$highestRisk = self::RISK_NONE;
-
 		foreach ($entities as $entity) {
-			$entityType = $entity['entity_type'] ?? '';
-			$entityRisk = self::ENTITY_RISK_MAP[$entityType] ?? self::RISK_LOW;
-
+			$entityRisk = self::ENTITY_RISK_MAP[$entity['entity_type'] ?? ''] ?? self::RISK_LOW;
 			if (self::RISK_ORDER[$entityRisk] > self::RISK_ORDER[$highestRisk]) {
 				$highestRisk = $entityRisk;
 			}
 		}
 
-		// Escalate if entity count exceeds threshold.
-		if (count($entities) > self::ESCALATION_THRESHOLD && $highestRisk !== self::RISK_VERY_HIGH) {
-			$currentOrder = self::RISK_ORDER[$highestRisk];
-			$riskLevels = array_flip(self::RISK_ORDER);
-			$highestRisk = $riskLevels[$currentOrder + 1] ?? self::RISK_VERY_HIGH;
+		return $highestRisk;
+	}//end highestEntityRisk()
+
+	/**
+	 * The risk one level up when the entity count exceeds the escalation threshold.
+	 *
+	 * @param string $risk        Risk level constant.
+	 * @param int    $entityCount The number of entities found.
+	 *
+	 * @return string Risk level constant, at most RISK_VERY_HIGH.
+	 *
+	 * @spec openspec/specs/file-risk-classification/spec.md
+	 */
+	private static function escalated(string $risk, int $entityCount): string {
+		if ($entityCount <= self::ESCALATION_THRESHOLD || $risk === self::RISK_VERY_HIGH) {
+			return $risk;
 		}
 
-		return $highestRisk;
-	}//end computeRiskLevel()
+		$riskLevels = array_flip(self::RISK_ORDER);
+
+		return $riskLevels[self::RISK_ORDER[$risk] + 1] ?? self::RISK_VERY_HIGH;
+	}//end escalated()
 
 	/**
 	 * Compute and persist the risk level to Nextcloud file metadata.
