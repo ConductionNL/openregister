@@ -23,6 +23,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Listener;
 
 use Closure;
+use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapper\SchemaDeclarationOrder;
 use OCA\OpenRegister\Kernel\Contracts\Core\SchemaDeclarationChecksInterface;
 use OCA\OpenRegister\Listener\ArchivalDeclarationChecksListener;
@@ -108,6 +109,24 @@ final class DeclarationChecksThroughPortTest extends TestCase {
 			public function addAt(int $position, Closure $check): void {
 				$this->positions[] = $position;
 			}//end addAt()
+
+			/**
+			 * No stored schema: the listeners here do not read it.
+			 *
+			 * @return Schema|null
+			 */
+			public function storedSchema(): ?Schema {
+				return null;
+			}//end storedSchema()
+
+			/**
+			 * Not a warn-only save: the listeners here do not read it.
+			 *
+			 * @return bool
+			 */
+			public function warnsOnUnlinkableNotificationActions(): bool {
+				return false;
+			}//end warnsOnUnlinkableNotificationActions()
 		};
 	}//end port()
 
