@@ -372,7 +372,7 @@ deptrac:
         - type: directory
           value: 'lib/Kernel/Contracts/Core/.*$'
         - type: directory
-          value: 'lib/BackgroundJob/(AbstractRetentionJob|ActorForwardedJob|CalculationRecomputeJob|CalculationRecomputeQueue|CheckSchemaSourcesJob|DbalIntrospectionJob|DeferredObjectEventJob|DraftExpiryJob|ForwardedJobRunner|GroupReconcilerJob|IdentifierSchemeMigrationJob|JobHandles|ObjectCleanupJob|ObjectIndexBackfillJob|ObjectTextExtractionChunkJob|RecordedJobRuntime|RecordedQueuedJob|RecordsItsRuns|RegisterFilesShareJob|ReindexSelectionJob|SchemaChangeNoticeJob|SchemaRunJob|SearchIndexSyncJob|StateHistoryRebuildJob|TenantDeprovisionJob|TenantPurgeJob|TenantUsageSyncJob|TokenGrantLapseJob|TokenGrantLapseSources)[.]php$'
+          value: 'lib/BackgroundJob/(AbstractRetentionJob|ActorForwardedJob|CalculationRecomputeJob|CalculationRecomputeQueue|CheckSchemaSourcesJob|DbalIntrospectionJob|DeferredObjectEventJob|DraftExpiryJob|ExpiredDeletionPurgeJob|ForwardedJobRunner|GroupReconcilerJob|IdentifierSchemeMigrationJob|JobHandles|ObjectCleanupJob|ObjectIndexBackfillJob|ObjectTextExtractionChunkJob|RecordedJobRuntime|RecordedQueuedJob|RecordsItsRuns|RegisterFilesShareJob|ReindexSelectionJob|SchemaChangeNoticeJob|SchemaRunJob|SearchIndexSyncJob|StateHistoryRebuildJob|TenantDeprovisionJob|TenantPurgeJob|TenantUsageSyncJob|TokenGrantLapseJob|TokenGrantLapseSources)[.]php$'
         - type: directory
           value: 'lib/BackgroundJob/Support/ActorForwardingServices[.]php$'
         - type: directory
@@ -1767,8 +1767,6 @@ deptrac:
           value: 'lib/Service/Deletion/DestructionServices[.]php$'
         - type: directory
           value: 'lib/Service/Deletion/ExpiredDeletionPurge[.]php$'
-        - type: directory
-          value: 'lib/BackgroundJob/ExpiredDeletionPurgeJob[.]php$'
         - type: directory
           value: 'lib/Service/Deletion/RetentionClockService[.]php$'
         - type: directory

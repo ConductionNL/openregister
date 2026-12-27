@@ -26,11 +26,12 @@ namespace OCA\OpenRegister\Service\Deletion;
 
 use DateTimeImmutable;
 use Exception;
-use OCA\OpenRegister\Db\MagicMapper;
+use OCA\OpenRegister\Db\MagicMapperInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Schema;
-use OCA\OpenRegister\Db\SchemaMapper;
-use OCA\OpenRegister\Kernel\Contracts\Core\Audit\ChangeWriterInterface;
+use OCA\OpenRegister\Db\SchemaMapperInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectAuditEntry;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectAuditRecorderInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\ObjectDestructionInterface;
 
 /**
@@ -65,15 +66,15 @@ class ExpiredDeletionPurge {
 	 * Constructor.
 	 *
 	 * @param ObjectDestructionInterface $destruction The refusals, the scope and the destruction record.
-	 * @param ChangeWriterInterface      $auditTrail  Writes the system.purge row.
-	 * @param MagicMapper                $objects     Reads the deleted rows and deletes a purged one.
-	 * @param SchemaMapper|null          $schemas     Resolves a row's schema for the refusals and the scope.
+	 * @param ObjectAuditRecorderInterface $auditTrail Writes the system.purge row, hash-chained.
+	 * @param MagicMapperInterface       $objects     Reads the deleted rows and deletes a purged one.
+	 * @param SchemaMapperInterface|null $schemas     Resolves a row's schema for the refusals and the scope.
 	 */
 	public function __construct(
 		private readonly ObjectDestructionInterface $destruction,
-		private readonly ChangeWriterInterface $auditTrail,
-		private readonly MagicMapper $objects,
-		private readonly ?SchemaMapper $schemas = null,
+		private readonly ObjectAuditRecorderInterface $auditTrail,
+		private readonly MagicMapperInterface $objects,
+		private readonly ?SchemaMapperInterface $schemas = null,
 	) {
 	}//end __construct()
 
@@ -135,7 +136,9 @@ class ExpiredDeletionPurge {
 			return 'refused: ' . $e->getMessage();
 		}
 
-		$this->auditTrail->createAuditTrail(old: $object, new: null, action: self::AUDIT_ACTION);
+		$this->auditTrail->writeObjectEvent(
+			entry: new ObjectAuditEntry(object: $object, action: self::AUDIT_ACTION, context: ['purgeDate' => ($object->getDeleted()['purgeDate'] ?? null)])
+		);
 		$this->objects->delete($object);
 
 		return 'purged';

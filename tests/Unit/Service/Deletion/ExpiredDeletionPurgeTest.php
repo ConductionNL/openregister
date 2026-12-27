@@ -23,9 +23,10 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Service\Deletion;
 
 use DateTimeImmutable;
-use OCA\OpenRegister\Db\MagicMapper;
+use OCA\OpenRegister\Db\MagicMapperInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
-use OCA\OpenRegister\Kernel\Contracts\Core\Audit\ChangeWriterInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectAuditEntry;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectAuditRecorderInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\ObjectDestructionInterface;
 use OCA\OpenRegister\Service\Deletion\DestructionRefusedException;
 use OCA\OpenRegister\Service\Deletion\ExpiredDeletionPurge;
@@ -54,14 +55,15 @@ class ExpiredDeletionPurgeTest extends TestCase {
 				return [];
 			}
 		);
-		$audit = $this->createMock(originalClassName: ChangeWriterInterface::class);
-		$audit->expects($this->once())->method('createAuditTrail')->with($object, null, 'system.purge')->willReturnCallback(
-			static function () use (&$order) {
+		$audit = $this->createMock(originalClassName: ObjectAuditRecorderInterface::class);
+		$audit->expects($this->once())->method('writeObjectEvent')->willReturnCallback(
+			static function (ObjectAuditEntry $entry) use (&$order, $object): void {
+				self::assertSame(expected: $object, actual: $entry->object);
+				self::assertSame(expected: 'system.purge', actual: $entry->action);
 				$order[] = 'audit';
-				return new \OCA\OpenRegister\Db\AuditTrail();
 			}
 		);
-		$objects = $this->createMock(originalClassName: MagicMapper::class);
+		$objects = $this->createMock(originalClassName: MagicMapperInterface::class);
 		$objects->expects($this->once())->method('delete')->with($object)->willReturnCallback(
 			static function () use (&$order, $object) {
 				$order[] = 'delete';
@@ -84,11 +86,11 @@ class ExpiredDeletionPurgeTest extends TestCase {
 	public function testARowNotYetDueIsLeftAlone(): void {
 		$destruction = $this->createMock(originalClassName: ObjectDestructionInterface::class);
 		$destruction->expects($this->never())->method('destructionRefusal');
-		$objects = $this->createMock(originalClassName: MagicMapper::class);
+		$objects = $this->createMock(originalClassName: MagicMapperInterface::class);
 		$objects->expects($this->never())->method('delete');
 		$purge = new ExpiredDeletionPurge(
 			destruction: $destruction,
-			auditTrail: $this->createMock(originalClassName: ChangeWriterInterface::class),
+			auditTrail: $this->createMock(originalClassName: ObjectAuditRecorderInterface::class),
 			objects: $objects
 		);
 		$now   = new DateTimeImmutable('2026-12-27T00:00:00+00:00');
@@ -108,9 +110,9 @@ class ExpiredDeletionPurgeTest extends TestCase {
 		$destruction = $this->createMock(originalClassName: ObjectDestructionInterface::class);
 		$destruction->method('destructionRefusal')->willReturn(new DestructionRefusedException(rule: 'legal-hold', reason: 'under legal hold'));
 		$destruction->expects($this->never())->method('destroyScope');
-		$audit = $this->createMock(originalClassName: ChangeWriterInterface::class);
-		$audit->expects($this->never())->method('createAuditTrail');
-		$objects = $this->createMock(originalClassName: MagicMapper::class);
+		$audit = $this->createMock(originalClassName: ObjectAuditRecorderInterface::class);
+		$audit->expects($this->never())->method('writeObjectEvent');
+		$objects = $this->createMock(originalClassName: MagicMapperInterface::class);
 		$objects->expects($this->never())->method('delete');
 
 		$outcome = (new ExpiredDeletionPurge(destruction: $destruction, auditTrail: $audit, objects: $objects))
@@ -129,7 +131,7 @@ class ExpiredDeletionPurgeTest extends TestCase {
 		$due     = self::deleted(purgeDate: '2026-12-01T00:00:00+00:00', uuid: 'due');
 		$ahead   = self::deleted(purgeDate: '2027-02-01T00:00:00+00:00', uuid: 'ahead');
 		$held    = self::deleted(purgeDate: '2026-12-02T00:00:00+00:00', uuid: 'held');
-		$objects = $this->createMock(originalClassName: MagicMapper::class);
+		$objects = $this->createMock(originalClassName: MagicMapperInterface::class);
 		$objects->expects($this->once())->method('findDeletedPageAcrossAllMagicTables')
 			->with(200, 0, false, false)
 			->willReturn(['objects' => [$due, $ahead, $held], 'total' => 3]);
@@ -143,7 +145,7 @@ class ExpiredDeletionPurgeTest extends TestCase {
 
 		$report = (new ExpiredDeletionPurge(
 			destruction: $destruction,
-			auditTrail: $this->createMock(originalClassName: ChangeWriterInterface::class),
+			auditTrail: $this->createMock(originalClassName: ObjectAuditRecorderInterface::class),
 			objects: $objects
 		))->sweep(now: new DateTimeImmutable('2026-12-27T00:00:00+00:00'));
 
