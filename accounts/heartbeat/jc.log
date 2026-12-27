@@ -802,3 +802,5 @@ pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present
 2026-12-27T11:13:58Z jc-8 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-27T11:25:19Z jc-7 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-27T11:32:32Z jc-2 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-27T12:10:21Z jc-2 end ConductionNL/portaliq#5084 five coverage slices (#5575 #5577 #5583 #5584 #5585) into feature/test-coverage
+- 2026-12-27T12:10:21Z jc-2 run-end 40m reason:other: ran out of buildable ready work at the coverage step; slices left for the next run stories:ConductionNL/portaliq#5084
