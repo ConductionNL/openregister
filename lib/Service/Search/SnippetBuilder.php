@@ -203,12 +203,7 @@ final class SnippetBuilder {
 	 */
 	private function terms(string $search): array {
 		$terms = [];
-		$words = preg_split('/\s+/u', mb_strtolower(trim($search)));
-		if ($words === false) {
-			$words = [];
-		}
-
-		foreach ($words as $term) {
+		foreach ($this->words(search: $search) as $term) {
 			$term = trim($term, '"\'*%');
 			if (mb_strlen($term) >= 2) {
 				$terms[$term] = true;
@@ -221,6 +216,22 @@ final class SnippetBuilder {
 
 		return $terms;
 	}//end terms()
+
+	/**
+	 * The lower-cased words of the search text, split on whitespace.
+	 *
+	 * @param string $search The search text.
+	 *
+	 * @return list<string> The words, empty when the text cannot be split.
+	 */
+	private function words(string $search): array {
+		$words = preg_split('/\s+/u', mb_strtolower(trim($search)));
+		if ($words === false) {
+			return [];
+		}
+
+		return $words;
+	}//end words()
 
 	/**
 	 * The marked, escaped window around the first match, or null when no term occurs.
