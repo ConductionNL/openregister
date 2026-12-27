@@ -35,8 +35,8 @@ use DateTimeZone;
 use OCA\OpenRegister\Db\AuditTrail;
 use OCA\OpenRegister\Db\AuditTrailMapper;
 use OCA\OpenRegister\Kernel\Contracts\Core\ToolInvocation;
-use OCA\OpenRegister\Db\AuditTrail\SharedMasterDataRefusalOptions;
-use OCA\OpenRegister\Db\AuditTrail\SharedMasterDataRefusal;
+use OCA\OpenRegister\Kernel\Contracts\Core\Audit\SharedMasterDataRefusalOptions;
+use OCA\OpenRegister\Kernel\Contracts\Core\Audit\SharedMasterDataRefusal;
 use OCA\OpenRegister\Db\AuditTrail\NamedActor;
 use OCA\OpenRegister\Kernel\Contracts\Core\ExportOutcome;
 use OCA\OpenRegister\Kernel\Contracts\Core\AuditedObject;
@@ -68,8 +68,8 @@ use ReflectionMethod;
  * @uses   \OCA\OpenRegister\Db\AuditTrail\NamedActor
  * @uses   \OCA\OpenRegister\Db\AuditTrail\ObjectAuditEvent
  * @uses   \OCA\OpenRegister\Db\AuditTrail\ObjectAuditEventOptions
- * @uses   \OCA\OpenRegister\Db\AuditTrail\SharedMasterDataRefusal
- * @uses   \OCA\OpenRegister\Db\AuditTrail\SharedMasterDataRefusalOptions
+ * @uses   \OCA\OpenRegister\Kernel\Contracts\Core\Audit\SharedMasterDataRefusal
+ * @uses   \OCA\OpenRegister\Kernel\Contracts\Core\Audit\SharedMasterDataRefusalOptions
  * @uses   \OCA\OpenRegister\Kernel\Contracts\Core\ToolInvocation
  * @uses   \OCA\OpenRegister\Db\ObjectEntity
  * @uses   \OCA\OpenRegister\Service\AnonymousEvaluationContext

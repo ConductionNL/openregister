@@ -31,8 +31,8 @@ namespace OCA\OpenRegister\Tests\Unit\Db;
 
 use OCA\OpenRegister\Kernel\Contracts\Core\Audit\PartyQueryRefusal;
 use OCA\OpenRegister\Db\AuditTrailMapper;
-use OCA\OpenRegister\Db\AuditTrail\SlugBackfill;
-use OCA\OpenRegister\Db\AuditTrail\PurposeRefusal;
+use OCA\OpenRegister\Kernel\Contracts\Core\Audit\SlugBackfill;
+use OCA\OpenRegister\Kernel\Contracts\Core\Audit\PurposeRefusal;
 use OCA\OpenRegister\Db\AuditTrail\HardeningChange;
 use OCA\OpenRegister\Kernel\Contracts\Core\AuditedObject;
 use OCA\OpenRegister\Db\AuditTrail\ActionScope;
@@ -61,8 +61,8 @@ use Psr\Log\NullLogger;
  * @uses   \OCA\OpenRegister\Kernel\Contracts\Core\AuditedObject
  * @uses   \OCA\OpenRegister\Db\AuditTrail\HardeningChange
  * @uses   \OCA\OpenRegister\Kernel\Contracts\Core\Audit\PartyQueryRefusal
- * @uses   \OCA\OpenRegister\Db\AuditTrail\PurposeRefusal
- * @uses   \OCA\OpenRegister\Db\AuditTrail\SlugBackfill
+ * @uses   \OCA\OpenRegister\Kernel\Contracts\Core\Audit\PurposeRefusal
+ * @uses   \OCA\OpenRegister\Kernel\Contracts\Core\Audit\SlugBackfill
  * @uses   \OCA\OpenRegister\Kernel\Contracts\AuditCategory
  * @uses   \OCA\OpenRegister\Service\Audit\AuditRowAttribution
  * @uses   \OCA\OpenRegister\Service\Audit\AuditTrailCollaborators
