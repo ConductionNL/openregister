@@ -916,6 +916,8 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 - 2026-12-27T15:29:20Z bb-3 run-end 34m reason:other: no free story left that fits the time, review queue empty (the earlier run-end line of this run at 40m was written too soon) stories:ConductionNL/openregister#18804,ConductionNL/pipelinq#5945
 2026-12-27T15:25:01Z bb-7 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 - 2026-12-27T15:32:09Z bb-8 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-27T15:43:34Z bb-4 end ConductionNL/planninq#1741 coverage slice: 13 component specs, 2 mixin specs, scene modules for the render harness (PR #1827); ConductionNL/humaniq#1866 opened, RenderLeafListener test (PR #1867); 8 reviews: 7 approved, 1 FIXED (portaliq#5627)
+- 2026-12-27T15:43:34Z bb-4 run-end 41m reason:other: ladder worked (8 reviews, a coverage slice of planninq#1741 and humaniq#1866); no ready story or review left that another worker had not claimed stories:ConductionNL/planninq#1741,ConductionNL/humaniq#1866
 2026-12-27T16:00:38Z bb-7 end ConductionNL/buildiq#2604 sandbox rebuilt, wizard and dialog-shell green, axe defect traced to nextcloud-vue#3717; reviews: integriq#5542, opencatalogi#4019, opencatalogi#4020 approved
 - 2026-12-27T16:00:38Z bb-7 run-end 42m reason:other: time used, story continues stories:ConductionNL/buildiq#2604,ConductionNL/nextcloud-vue#3717,ConductionNL/integriq#5542,ConductionNL/opencatalogi#4019,ConductionNL/opencatalogi#4020
 2026-12-27T15:43:51Z bb-1 start
