@@ -39,6 +39,7 @@ use OCA\OpenRegister\Kernel\Contracts\SchemaInterface;
 use OCP\AppFramework\Db\Entity;
 use OCP\DB\Types;
 use OCA\OpenRegister\Db\Schema\NotSuppliedReasons;
+use OCA\OpenRegister\Db\Schema\PropertyFlags;
 use OCA\OpenRegister\Db\Schema\ObjectSourceDeclaration;
 use OCA\OpenRegister\Db\Schema\PresentationAnnotations;
 use OCA\OpenRegister\Db\Schema\FacetBlockStamp;
@@ -1002,19 +1003,7 @@ class Schema extends Entity implements JsonSerializable, SchemaInterface {
 	 */
 	#[\Override]
 	public function hasEncryptedProperties(): bool {
-		if (empty($this->properties) === true) {
-			return false;
-		}
-
-		foreach ($this->properties as $propertyConfig) {
-			if (is_array($propertyConfig) === true
-				&& ($propertyConfig['x-openregister-encrypted'] ?? null) === true
-			) {
-				return true;
-			}
-		}
-
-		return false;
+		return (new PropertyFlags())->names(properties: $this->properties, flag: 'x-openregister-encrypted') !== [];
 	}//end hasEncryptedProperties()
 
 	/**
@@ -1029,17 +1018,7 @@ class Schema extends Entity implements JsonSerializable, SchemaInterface {
 	 */
 	#[\Override]
 	public function getPersonalProperties(): array {
-		$result = [];
-
-		foreach (($this->properties ?? []) as $propertyName => $propertyConfig) {
-			if (is_array($propertyConfig) === true
-				&& ($propertyConfig['x-openregister-personal'] ?? null) === true
-			) {
-				$result[] = (string)$propertyName;
-			}
-		}
-
-		return $result;
+		return (new PropertyFlags())->names(properties: $this->properties, flag: 'x-openregister-personal');
 	}//end getPersonalProperties()
 
 	/**
@@ -1051,21 +1030,7 @@ class Schema extends Entity implements JsonSerializable, SchemaInterface {
 	 */
 	#[\Override]
 	public function getEncryptedProperties(): array {
-		$result = [];
-
-		if (empty($this->properties) === true) {
-			return $result;
-		}
-
-		foreach ($this->properties as $propertyName => $propertyConfig) {
-			if (is_array($propertyConfig) === true
-				&& ($propertyConfig['x-openregister-encrypted'] ?? null) === true
-			) {
-				$result[] = (string)$propertyName;
-			}
-		}
-
-		return $result;
+		return (new PropertyFlags())->names(properties: $this->properties, flag: 'x-openregister-encrypted');
 	}//end getEncryptedProperties()
 
 	/**
