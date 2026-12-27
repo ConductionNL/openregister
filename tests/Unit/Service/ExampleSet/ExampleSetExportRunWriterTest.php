@@ -1,19 +1,10 @@
 <?php
 
 /**
- * Tests for ExampleSetExportRunWriter, which records an example set's export as an export run.
+ * ExampleSetExportRunWriter: an example set's export run is recorded, and backdated when it names a moment.
  *
+ * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
- * SPDX-FileCopyrightText: 2026 Conduction B.V.
- *
- * @category Tests
- * @package  OCA\OpenRegister\Tests\Unit\Service\ExampleSet
- *
- * @author    Conduction Development Team <dev@conduction.nl>
- * @copyright 2026 Conduction B.V.
- * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
- *
- * @link https://OpenRegister.app
  */
 
 declare(strict_types=1);
@@ -33,114 +24,134 @@ use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 
 /**
- * The example data becomes the run's origin, content and file; a producedAt backdates the run.
+ * @covers \OCA\OpenRegister\Service\ExampleSet\ExampleSetExportRunWriter
+ * @uses   \OCA\OpenRegister\Service\ExampleSet\ExampleSetDateValue
+ * @uses   \OCA\OpenRegister\Service\Export\ExportRunContent
+ * @uses   \OCA\OpenRegister\Service\Export\ExportRunFile
+ * @uses   \OCA\OpenRegister\Service\Export\ExportRunOrigin
+ * @uses   \OCA\OpenRegister\Db\ExportRun
  */
 final class ExampleSetExportRunWriterTest extends TestCase {
 
-	/**
-	 * The recorder the writer reaches through the container.
-	 *
-	 * @var ExportRunRecorder&MockObject
-	 */
-	private ExportRunRecorder&MockObject $recorder;
+	/** @var ExportRunRecorder&MockObject */
+	private ExportRunRecorder $recorder;
+
+	/** @var ExportRunMapper&MockObject */
+	private ExportRunMapper $mapper;
+
+	/** @var File&MockObject */
+	private File $file;
+
+	private ExampleSetExportRunWriter $writer;
 
 	/**
-	 * The mapper the writer reaches through the container.
-	 *
-	 * @var ExportRunMapper&MockObject
-	 */
-	private ExportRunMapper&MockObject $mapper;
-
-	/**
-	 * The run the recorder returns.
-	 *
-	 * @var ExportRun
-	 */
-	private ExportRun $run;
-
-	/**
-	 * The file the export was written to.
-	 *
-	 * @var File&MockObject
-	 */
-	private File&MockObject $file;
-
-	/**
-	 * A writer whose container serves the recorder and the mapper.
-	 *
-	 * @return ExampleSetExportRunWriter The writer.
-	 */
-	private function writer(): ExampleSetExportRunWriter {
-		$this->run = new ExportRun();
-		$this->run->setUuid('run-uuid-1');
-		$this->run->setRetentionSeconds(3600);
-
-		$this->recorder = $this->createMock(originalClassName: ExportRunRecorder::class);
-		$this->mapper   = $this->createMock(originalClassName: ExportRunMapper::class);
-		$this->file     = $this->createMock(originalClassName: File::class);
-		$this->file->method('getId')->willReturn(value: 42);
-		$this->file->method('getPath')->willReturn(value: '/admin/files/exports/people.csv');
-
-		$container = $this->createMock(originalClassName: ContainerInterface::class);
-		$container->method('get')->willReturnMap(
-			valueMap: [
-				[ExportRunRecorder::class, $this->recorder],
-				[ExportRunMapper::class, $this->mapper],
-			]
-		);
-
-		return new ExampleSetExportRunWriter(container: $container);
-	}//end writer()
-
-	/**
-	 * Without producedAt the recorded run is returned as is; the format falls back to the file extension.
+	 * A writer whose container holds the recorder and the mapper.
 	 *
 	 * @return void
 	 */
-	public function testRecordsTheRunWithoutBackdating(): void {
-		$writer = $this->writer();
-		$this->recorder->expects($this->once())->method('record')->willReturnCallback(
-			function (ExportRunOrigin $origin, ExportRunContent $content, ExportRunFile $file): ExportRun {
-				self::assertSame(expected: 'example-set', actual: $origin->source);
-				self::assertSame(expected: 'alice', actual: $origin->actor);
-				self::assertSame(expected: 'csv', actual: $content->format);
-				self::assertSame(expected: 12, actual: $content->rowCount);
-				self::assertSame(expected: 'People', actual: $content->registerName);
-				self::assertNull(actual: $content->schemaName);
-				self::assertSame(expected: 'people.csv', actual: $file->filename);
-				self::assertSame(expected: 42, actual: $file->fileId);
-				self::assertSame(expected: '/admin/files/exports/people.csv', actual: $file->filePath);
-				self::assertSame(expected: 3, actual: $file->downloadCount);
-				return $this->run;
-			}
-		);
+	protected function setUp(): void {
+		parent::setUp();
+		$this->recorder = $this->createMock(ExportRunRecorder::class);
+		$this->mapper = $this->createMock(ExportRunMapper::class);
+		$container = $this->createMock(ContainerInterface::class);
+		$container->method('get')->willReturnMap([
+			[ExportRunRecorder::class, $this->recorder],
+			[ExportRunMapper::class, $this->mapper],
+		]);
+		$this->file = $this->createMock(File::class);
+		$this->file->method('getId')->willReturn(55);
+		$this->file->method('getPath')->willReturn('/admin/files/Exports/zaken.csv');
+		$this->writer = new ExampleSetExportRunWriter($container);
+	}//end setUp()
+
+	/**
+	 * A recorded run with the given retention.
+	 *
+	 * @param int|null $retention The retention in seconds.
+	 *
+	 * @return ExportRun
+	 */
+	private function exportRun(?int $retention): ExportRun {
+		$run = new ExportRun();
+		$run->setUuid('run-uuid');
+		$run->setRetentionSeconds($retention);
+
+		return $run;
+	}//end exportRun()
+
+	/**
+	 * The run is recorded with the example-set source, the row's content and the file, and its uuid returned.
+	 *
+	 * @return void
+	 */
+	public function testTheRunIsRecordedFromTheRow(): void {
+		$this->recorder->expects($this->once())->method('record')->with(
+			$this->callback(static fn (ExportRunOrigin $origin): bool => $origin->source === 'example-set' && $origin->actor === 'alice'),
+			$this->callback(static fn (ExportRunContent $content): bool => $content->format === 'xlsx' && $content->rowCount === 12
+				&& $content->registerName === 'Zaken' && $content->schemaName === null),
+			$this->callback(static fn (ExportRunFile $file): bool => $file->filename === 'zaken.csv' && $file->fileId === 55
+				&& $file->filePath === '/admin/files/Exports/zaken.csv' && $file->downloadCount === 3)
+		)->willReturn($this->exportRun(600));
 		$this->mapper->expects($this->never())->method('update');
 
-		$uuid = $writer->record(
-			data: ['user' => 'alice', 'fileName' => 'people.csv', 'rowCount' => 12, 'registerName' => 'People', 'schemaName' => '', 'downloadCount' => 3],
-			file: $this->file
+		$uuid = $this->writer->record(
+			['user' => 'alice', 'fileName' => 'zaken.csv', 'format' => 'xlsx', 'rowCount' => '12', 'registerName' => 'Zaken', 'schemaName' => '', 'downloadCount' => 3, 'producedAt' => ' '],
+			$this->file
 		);
 
-		self::assertSame(expected: 'run-uuid-1', actual: $uuid);
-	}//end testRecordsTheRunWithoutBackdating()
+		$this->assertSame('run-uuid', $uuid);
+	}//end testTheRunIsRecordedFromTheRow()
 
 	/**
-	 * With producedAt the run reads as made then and expires its retention after that moment.
+	 * Without a format the file's extension is used, and missing counts are zero.
 	 *
 	 * @return void
 	 */
-	public function testProducedAtBackdatesTheRun(): void {
-		$writer = $this->writer();
-		$this->recorder->method('record')->willReturnCallback(fn (): ExportRun => $this->run);
-		$this->mapper->expects($this->once())->method('update')->willReturnArgument(argumentIndex: 0);
+	public function testTheFormatFallsBackToTheExtension(): void {
+		$this->recorder->expects($this->once())->method('record')->with(
+			$this->anything(),
+			$this->callback(static fn (ExportRunContent $content): bool => $content->format === 'csv' && $content->rowCount === 0 && $content->registerName === null),
+			$this->callback(static fn (ExportRunFile $file): bool => $file->downloadCount === 0)
+		)->willReturn($this->exportRun(600));
 
-		$writer->record(
-			data: ['user' => 'bob', 'fileName' => 'people.xlsx', 'format' => 'excel', 'producedAt' => '2026-11-01T10:00:00+00:00'],
-			file: $this->file
+		$this->writer->record(['user' => 'alice', 'fileName' => 'zaken.csv', 'registerName' => 7], $this->file);
+	}//end testTheFormatFallsBackToTheExtension()
+
+	/**
+	 * A produced-at moment backdates the run, and its expiry follows by the run's own retention.
+	 *
+	 * @return void
+	 */
+	public function testAProducedAtMomentBackdatesTheRun(): void {
+		$run = $this->exportRun(3600);
+		$this->recorder->method('record')->willReturn($run);
+		$stored = $this->exportRun(3600);
+		$stored->setUuid('stored-uuid');
+		$this->mapper->expects($this->once())->method('update')->with($run)->willReturn($stored);
+
+		$uuid = $this->writer->record(['user' => 'alice', 'fileName' => 'a.csv', 'producedAt' => '2026-03-01 10:00:00'], $this->file);
+
+		$this->assertSame('stored-uuid', $uuid);
+		$this->assertSame('2026-03-01 10:00:00', $run->getProducedAt()->format('Y-m-d H:i:s'));
+		$this->assertSame('2026-03-01 10:00:00', $run->getCreated()->format('Y-m-d H:i:s'));
+		$this->assertSame('2026-03-01 11:00:00', $run->getExpiresAt()->format('Y-m-d H:i:s'));
+	}//end testAProducedAtMomentBackdatesTheRun()
+
+	/**
+	 * A run without its own retention keeps the default retention from the produced-at moment.
+	 *
+	 * @return void
+	 */
+	public function testAMissingRetentionUsesTheDefault(): void {
+		$run = $this->exportRun(null);
+		$this->recorder->method('record')->willReturn($run);
+		$this->mapper->method('update')->willReturnArgument(0);
+
+		$this->writer->record(['user' => 'alice', 'fileName' => 'a.csv', 'producedAt' => '2026-03-01 10:00:00'], $this->file);
+
+		$this->assertSame(
+			ExportRunRecorder::DEFAULT_RETENTION_SECONDS,
+			$run->getExpiresAt()->getTimestamp() - $run->getProducedAt()->getTimestamp()
 		);
-
-		self::assertSame(expected: '2026-11-01T10:00:00+00:00', actual: $this->run->getProducedAt()->format(DATE_ATOM));
-		self::assertSame(expected: '2026-11-01T10:00:00+00:00', actual: $this->run->getCreated()->format(DATE_ATOM));
-		self::assertSame(expected: '2026-11-01T11:00:00+00:00', actual: $this->run->getExpiresAt()->format(DATE_ATOM));
-	}//end testProducedAtBackdatesTheRun()
+	}//end testAMissingRetentionUsesTheDefault()
 }//end class

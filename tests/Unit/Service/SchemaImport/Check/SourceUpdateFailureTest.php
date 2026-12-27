@@ -1,7 +1,7 @@
 <?php
 
 /**
- * Tests for SourceUpdateFailure, the response body of a schema source update that failed.
+ * SourceUpdateFailure unit tests
  *
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
@@ -9,14 +9,16 @@
  * @category Tests
  * @package  OCA\OpenRegister\Tests\Unit\Service\SchemaImport\Check
  *
- * @author    Conduction Development Team <dev@conduction.nl>
+ * @author    Conduction Development Team <info@conduction.nl>
  * @copyright 2026 Conduction B.V.
  * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
  *
- * @link https://OpenRegister.app
+ * @link https://www.OpenRegister.app
  */
 
 declare(strict_types=1);
+
+// phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit assertion helpers use positional args.
 
 namespace OCA\OpenRegister\Tests\Unit\Service\SchemaImport\Check;
 
@@ -25,36 +27,36 @@ use OCA\OpenRegister\Service\SchemaImport\Check\SourceUpdateFailure;
 use PHPUnit\Framework\TestCase;
 
 /**
- * A reference the provider no longer has asks for a relink; any other failure passes its message on.
+ * A failed source update answers a relink hint for a reference the provider no longer has, and the failure itself otherwise.
+ *
+ * @spec openspec/specs/schema-import/spec.md
  */
-final class SourceUpdateFailureTest extends TestCase {
+class SourceUpdateFailureTest extends TestCase {
 
 	/**
-	 * A 404 from the provider becomes reference_not_found with a relink action and the original reason.
+	 * A 404 from the provider asks for a relink and keeps the provider's reason.
 	 *
 	 * @return void
 	 */
-	public function testMissingReferenceAsksForARelink(): void {
-		$body = (new SourceUpdateFailure())->body(exception: new SchemaImportException(message: 'objecttype 12 not found', httpStatus: 404));
+	public function testAMissingReferenceAsksForARelink(): void {
+		$body = (new SourceUpdateFailure())->body(new SchemaImportException('Reference 42 is gone', 404));
 
-		self::assertSame(expected: 'reference_not_found', actual: $body['error']);
-		self::assertStringContainsString(needle: 'Relink the schema', haystack: $body['message']);
-		self::assertSame(expected: ['action' => 'relink', 'reason' => 'objecttype 12 not found'], actual: $body['detail']);
-	}//end testMissingReferenceAsksForARelink()
+		$this->assertSame('reference_not_found', $body['error']);
+		$this->assertStringStartsWith('The provider no longer has this reference.', $body['message']);
+		$this->assertSame(['action' => 'relink', 'reason' => 'Reference 42 is gone'], $body['detail']);
+	}//end testAMissingReferenceAsksForARelink()
 
 	/**
-	 * Any other status becomes source_update_failed with the exception's own message and no detail.
+	 * Any other status is a plain update failure carrying the exception's message.
 	 *
 	 * @return void
 	 */
-	public function testOtherFailuresPassTheirMessageOn(): void {
-		foreach ([400, 409, 502] as $status) {
-			$body = (new SourceUpdateFailure())->body(exception: new SchemaImportException(message: 'provider said no', httpStatus: $status));
-
-			self::assertSame(
-				expected: ['error' => 'source_update_failed', 'message' => 'provider said no', 'detail' => []],
-				actual: $body
+	public function testAnyOtherStatusIsAnUpdateFailure(): void {
+		foreach ([400, 403, 500, 502] as $status) {
+			$this->assertSame(
+				['error' => 'source_update_failed', 'message' => 'Provider down', 'detail' => []],
+				(new SourceUpdateFailure())->body(new SchemaImportException('Provider down', $status))
 			);
 		}
-	}//end testOtherFailuresPassTheirMessageOn()
+	}//end testAnyOtherStatusIsAnUpdateFailure()
 }//end class

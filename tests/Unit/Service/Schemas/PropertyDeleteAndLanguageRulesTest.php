@@ -1,19 +1,10 @@
 <?php
 
 /**
- * Tests for PropertyDeleteAndLanguageRules, the schema checks on sourceLanguage and onDelete.
+ * PropertyDeleteAndLanguageRules: a property's sourceLanguage and onDelete are refused when they cannot hold.
  *
+ * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
- * SPDX-FileCopyrightText: 2026 Conduction B.V.
- *
- * @category Tests
- * @package  OCA\OpenRegister\Tests\Unit\Service\Schemas
- *
- * @author    Conduction Development Team <dev@conduction.nl>
- * @copyright 2026 Conduction B.V.
- * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
- *
- * @link https://OpenRegister.app
  */
 
 declare(strict_types=1);
@@ -25,22 +16,27 @@ use OCA\OpenRegister\Service\Schemas\PropertyDeleteAndLanguageRules;
 use PHPUnit\Framework\TestCase;
 
 /**
- * sourceLanguage needs a translatable property and a BCP-47 tag; onDelete needs a relation, a known action,
- * and RESTRICT when a referenceKey is set.
+ * @covers \OCA\OpenRegister\Service\Schemas\PropertyDeleteAndLanguageRules
+ * @uses   \OCA\OpenRegister\Service\Object\ReferenceKey
  */
 final class PropertyDeleteAndLanguageRulesTest extends TestCase {
 
 	/**
-	 * The message the rule refuses the property with, or null when it is accepted.
+	 * The message the rule throws for a property, or null when it passes.
 	 *
-	 * @param string $rule     assertSourceLanguage or assertOnDelete.
-	 * @param array  $property The property.
+	 * @param string               $rule     The assertion: sourceLanguage or onDelete
+	 * @param array<string, mixed> $property The property
 	 *
-	 * @return string|null The refusal.
+	 * @return string|null
 	 */
 	private function refusal(string $rule, array $property): ?string {
+		$rules = new PropertyDeleteAndLanguageRules();
 		try {
-			(new PropertyDeleteAndLanguageRules())->$rule($property, 'props.field');
+			if ($rule === 'sourceLanguage') {
+				$rules->assertSourceLanguage(property: $property, path: 'titel');
+			} else {
+				$rules->assertOnDelete(property: $property, path: 'zaak');
+			}
 		} catch (Exception $e) {
 			return $e->getMessage();
 		}
@@ -49,96 +45,109 @@ final class PropertyDeleteAndLanguageRulesTest extends TestCase {
 	}//end refusal()
 
 	/**
-	 * A translatable property with a valid tag, or one without sourceLanguage, is accepted.
+	 * Without sourceLanguage there is nothing to check; valid BCP-47 tags on a translatable property pass.
 	 *
 	 * @return void
 	 */
-	public function testValidSourceLanguageIsAccepted(): void {
-		foreach (['nl', 'en-GB', 'fry', 'zh-Hant-TW'] as $tag) {
-			$property = ['translatable' => true, 'sourceLanguage' => $tag];
-			self::assertNull(actual: $this->refusal(rule: 'assertSourceLanguage', property: $property), message: $tag);
+	public function testValidSourceLanguagePasses(): void {
+		$this->assertNull($this->refusal(rule: 'sourceLanguage', property: ['type' => 'string']));
+		foreach (['nl', 'nld', 'en-GB', 'zh-Hant-TW', 'sr-Latn'] as $tag) {
+			$this->assertNull($this->refusal(rule: 'sourceLanguage', property: ['translatable' => true, 'sourceLanguage' => $tag]), $tag);
 		}
-
-		self::assertNull(actual: $this->refusal(rule: 'assertSourceLanguage', property: ['type' => 'string']));
-	}//end testValidSourceLanguageIsAccepted()
+	}//end testValidSourceLanguagePasses()
 
 	/**
-	 * sourceLanguage on a property that is not translatable is refused.
+	 * A sourceLanguage on a property that is not translatable is refused.
 	 *
 	 * @return void
 	 */
 	public function testSourceLanguageNeedsTranslatable(): void {
-		$message = $this->refusal(rule: 'assertSourceLanguage', property: ['sourceLanguage' => 'nl']);
+		$expected = "'sourceLanguage' at 'titel' requires translatable: true";
 
-		self::assertSame(expected: "'sourceLanguage' at 'props.field' requires translatable: true", actual: $message);
+		$this->assertSame($expected, $this->refusal(rule: 'sourceLanguage', property: ['sourceLanguage' => 'nl']));
+		$this->assertSame($expected, $this->refusal(rule: 'sourceLanguage', property: ['sourceLanguage' => 'nl', 'translatable' => 'true']));
+		$this->assertSame($expected, $this->refusal(rule: 'sourceLanguage', property: ['sourceLanguage' => null, 'translatable' => false]));
 	}//end testSourceLanguageNeedsTranslatable()
 
 	/**
-	 * An empty, non-string or malformed tag is refused.
+	 * An empty or non-string tag, and one that is not BCP-47, are refused.
 	 *
 	 * @return void
 	 */
-	public function testBadLanguageTagsAreRefused(): void {
-		foreach (['', 12, 'NL', 'english', 'nl_NL', 'n'] as $tag) {
-			$property = ['translatable' => true, 'sourceLanguage' => $tag];
-			self::assertNotNull(actual: $this->refusal(rule: 'assertSourceLanguage', property: $property), message: (string)$tag);
+	public function testMalformedTagsAreRefused(): void {
+		foreach (['', 5, null] as $tag) {
+			$this->assertSame(
+				"'sourceLanguage' at 'titel' must be a non-empty string",
+				$this->refusal(rule: 'sourceLanguage', property: ['translatable' => true, 'sourceLanguage' => $tag])
+			);
 		}
-	}//end testBadLanguageTagsAreRefused()
+
+		foreach (['NL', 'dutch', 'n', 'nl_NL', 'nl-', 'en-x', "nl\n"] as $tag) {
+			$this->assertSame(
+				"'sourceLanguage' at 'titel' is not a valid BCP-47 language tag: '$tag'",
+				$this->refusal(rule: 'sourceLanguage', property: ['translatable' => true, 'sourceLanguage' => $tag]),
+				var_export($tag, true)
+			);
+		}
+	}//end testMalformedTagsAreRefused()
 
 	/**
-	 * Every known action, in any case, is accepted on a relation, through $ref, referenceSchema or items.
+	 * Every known onDelete action passes on a relation, in any casing and every relation spelling.
 	 *
 	 * @return void
 	 */
-	public function testOnDeleteOnARelationIsAccepted(): void {
-		$relations = [['$ref' => '#/s'], ['referenceSchema' => 's'], ['items' => ['$ref' => '#/s']], ['items' => ['referenceSchema' => 's']]];
-		foreach ($relations as $relation) {
-			foreach (['CASCADE', 'restrict', 'Set_Null', 'SET_DEFAULT', 'NO_ACTION'] as $action) {
-				self::assertNull(actual: $this->refusal(rule: 'assertOnDelete', property: $relation + ['onDelete' => $action]), message: $action);
-			}
+	public function testOnDeleteActionsPassOnRelations(): void {
+		$this->assertNull($this->refusal(rule: 'onDelete', property: ['type' => 'string']));
+		foreach (['CASCADE', 'restrict', 'Set_Null', 'SET_DEFAULT', 'no_action'] as $action) {
+			$this->assertNull($this->refusal(rule: 'onDelete', property: ['$ref' => 'zaak', 'onDelete' => $action]), $action);
 		}
 
-		self::assertNull(actual: $this->refusal(rule: 'assertOnDelete', property: ['type' => 'string']));
-	}//end testOnDeleteOnARelationIsAccepted()
+		$this->assertNull($this->refusal(rule: 'onDelete', property: ['items' => ['$ref' => 'zaak'], 'onDelete' => 'CASCADE']));
+		$this->assertNull($this->refusal(rule: 'onDelete', property: ['referenceSchema' => 'zaak', 'onDelete' => 'CASCADE']));
+		$this->assertNull($this->refusal(rule: 'onDelete', property: ['items' => ['referenceSchema' => 'zaak'], 'onDelete' => 'CASCADE']));
+	}//end testOnDeleteActionsPassOnRelations()
 
 	/**
-	 * onDelete on a property that is not a relation is refused.
+	 * onDelete on a property that is no relation is refused.
 	 *
 	 * @return void
 	 */
 	public function testOnDeleteNeedsARelation(): void {
-		$message = $this->refusal(rule: 'assertOnDelete', property: ['type' => 'string', 'onDelete' => 'CASCADE']);
-
-		self::assertStringContainsString(needle: 'only valid on relation properties', haystack: (string)$message);
+		$notRelations = [
+			['onDelete' => 'CASCADE'],
+			['items' => 'zaak', 'onDelete' => 'CASCADE'],
+			['items' => ['type' => 'string'], 'onDelete' => 'CASCADE'],
+		];
+		foreach ($notRelations as $property) {
+			$this->assertSame(
+				"'onDelete' at 'zaak' is only valid on relation properties with '\$ref' or 'referenceSchema'",
+				$this->refusal(rule: 'onDelete', property: $property)
+			);
+		}
 	}//end testOnDeleteNeedsARelation()
 
 	/**
-	 * An unknown action is refused with the list of valid ones.
+	 * An unknown action is refused, naming the valid ones.
 	 *
 	 * @return void
 	 */
 	public function testUnknownActionIsRefused(): void {
-		$message = $this->refusal(rule: 'assertOnDelete', property: ['$ref' => '#/s', 'onDelete' => 'DROP']);
-
-		self::assertSame(
-			expected: "Invalid onDelete value 'DROP' at 'props.field'. Must be one of: CASCADE, RESTRICT, SET_NULL, SET_DEFAULT, NO_ACTION",
-			actual: $message
+		$this->assertSame(
+			"Invalid onDelete value 'delete' at 'zaak'. Must be one of: CASCADE, RESTRICT, SET_NULL, SET_DEFAULT, NO_ACTION",
+			$this->refusal(rule: 'onDelete', property: ['$ref' => 'zaak', 'onDelete' => 'delete'])
 		);
 	}//end testUnknownActionIsRefused()
 
 	/**
-	 * A referenceKey other than uuid is only allowed with RESTRICT.
+	 * A referenceKey other than uuid allows only RESTRICT.
 	 *
 	 * @return void
 	 */
 	public function testReferenceKeyNeedsRestrict(): void {
-		$keyed = ['$ref' => '#/s', 'referenceKey' => 'code'];
+		$expected = "'referenceKey' at 'zaak' is only valid with onDelete RESTRICT";
 
-		self::assertSame(
-			expected: "'referenceKey' at 'props.field' is only valid with onDelete RESTRICT",
-			actual: $this->refusal(rule: 'assertOnDelete', property: $keyed + ['onDelete' => 'CASCADE'])
-		);
-		self::assertNull(actual: $this->refusal(rule: 'assertOnDelete', property: $keyed + ['onDelete' => 'restrict']));
-		self::assertNull(actual: $this->refusal(rule: 'assertOnDelete', property: ['$ref' => '#/s', 'referenceKey' => 'uuid', 'onDelete' => 'CASCADE']));
+		$this->assertSame($expected, $this->refusal(rule: 'onDelete', property: ['$ref' => 'zaak', 'referenceKey' => 'code', 'onDelete' => 'CASCADE']));
+		$this->assertNull($this->refusal(rule: 'onDelete', property: ['$ref' => 'zaak', 'referenceKey' => 'code', 'onDelete' => 'restrict']));
+		$this->assertNull($this->refusal(rule: 'onDelete', property: ['$ref' => 'zaak', 'referenceKey' => 'uuid', 'onDelete' => 'CASCADE']));
 	}//end testReferenceKeyNeedsRestrict()
 }//end class

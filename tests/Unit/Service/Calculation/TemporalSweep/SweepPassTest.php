@@ -1,7 +1,7 @@
 <?php
 
 /**
- * Tests for SweepPass, the state one temporal sweep run carries from schema to schema.
+ * SweepPass unit tests
  *
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
@@ -9,14 +9,16 @@
  * @category Tests
  * @package  OCA\OpenRegister\Tests\Unit\Service\Calculation\TemporalSweep
  *
- * @author    Conduction Development Team <dev@conduction.nl>
+ * @author    Conduction Development Team <info@conduction.nl>
  * @copyright 2026 Conduction B.V.
  * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
  *
- * @link https://OpenRegister.app
+ * @link https://www.OpenRegister.app
  */
 
 declare(strict_types=1);
+
+// phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit assertion helpers use positional args.
 
 namespace OCA\OpenRegister\Tests\Unit\Service\Calculation\TemporalSweep;
 
@@ -25,49 +27,38 @@ use OCA\OpenRegister\Service\Calculation\TemporalSweep\SweepPass;
 use PHPUnit\Framework\TestCase;
 
 /**
- * The stored offset applies to the first schema only, and table counters add up in the summary.
+ * One sweep pass hands out its starting offset once and adds each page's counts to its summary.
  *
  * @spec openspec/changes/temporal-sweep-paged/specs/dsar-deadline-escalation/spec.md
  */
-final class SweepPassTest extends TestCase {
+class SweepPassTest extends TestCase {
 
 	/**
-	 * The first takeOffset() returns the stored offset; every later one returns zero.
+	 * The starting offset is given once; after that the pass starts at zero.
 	 *
 	 * @return void
 	 */
-	public function testOffsetAppliesToTheFirstSchemaOnly(): void {
-		$pass = new SweepPass(registers: [], pages: new SweepPages(), offset: 250, summary: []);
+	public function testTheOffsetIsTakenOnce(): void {
+		$pass = new SweepPass(['r1'], new SweepPages(), 40, ['updated' => 0]);
 
-		self::assertSame(expected: 250, actual: $pass->takeOffset());
-		self::assertSame(expected: 0, actual: $pass->takeOffset());
-		self::assertSame(expected: 0, actual: $pass->takeOffset());
-	}//end testOffsetAppliesToTheFirstSchemaOnly()
+		$this->assertSame(40, $pass->takeOffset());
+		$this->assertSame(0, $pass->takeOffset());
+	}//end testTheOffsetIsTakenOnce()
 
 	/**
-	 * Each table's counters are added to the run's summary, counter by counter.
+	 * Each page's counts are added per counter, and the registers and pages stay as given.
 	 *
 	 * @return void
 	 */
-	public function testAddSumsCountersIntoTheSummary(): void {
-		$pass = new SweepPass(registers: [], pages: new SweepPages(), offset: 0, summary: ['checked' => 1, 'escalated' => 0]);
+	public function testCountsAreAddedPerCounter(): void {
+		$pages = new SweepPages(3);
+		$pass  = new SweepPass(['r1', 'r2'], $pages, 0, ['updated' => 1, 'failed' => 0]);
 
-		$pass->add(counts: ['checked' => 10, 'escalated' => 2]);
-		$pass->add(counts: ['checked' => 5]);
+		$pass->add(['updated' => 4, 'failed' => 2]);
+		$pass->add(['updated' => 5]);
 
-		self::assertSame(expected: ['checked' => 16, 'escalated' => 2], actual: $pass->summary);
-	}//end testAddSumsCountersIntoTheSummary()
-
-	/**
-	 * The registers and the page budget are carried unchanged.
-	 *
-	 * @return void
-	 */
-	public function testCarriesRegistersAndPages(): void {
-		$pages = new SweepPages(pagesLeft: 3);
-		$pass  = new SweepPass(registers: ['r1' => 'one'], pages: $pages, offset: 0, summary: []);
-
-		self::assertSame(expected: ['r1' => 'one'], actual: $pass->registers);
-		self::assertSame(expected: $pages, actual: $pass->pages);
-	}//end testCarriesRegistersAndPages()
+		$this->assertSame(['updated' => 10, 'failed' => 2], $pass->summary);
+		$this->assertSame(['r1', 'r2'], $pass->registers);
+		$this->assertSame($pages, $pass->pages);
+	}//end testCountsAreAddedPerCounter()
 }//end class

@@ -1,19 +1,10 @@
 <?php
 
 /**
- * Tests for SchemaFetchCache, the distributed cache of fetched schema documents.
+ * SchemaFetchCache: a fetched schema is kept for its max-age (capped), read back only when well-formed, and rebuilt as a document.
  *
+ * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
- * SPDX-FileCopyrightText: 2026 Conduction B.V.
- *
- * @category Tests
- * @package  OCA\OpenRegister\Tests\Unit\Service\SchemaImport\Fetch
- *
- * @author    Conduction Development Team <dev@conduction.nl>
- * @copyright 2026 Conduction B.V.
- * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
- *
- * @link https://OpenRegister.app
  */
 
 declare(strict_types=1);
@@ -27,136 +18,117 @@ use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
 /**
- * Entries live for the provider's max-age, capped at an hour, or five minutes without one; max-age=0 stores nothing.
+ * @covers \OCA\OpenRegister\Service\SchemaImport\Fetch\SchemaFetchCache
+ * @uses   \OCA\OpenRegister\Service\SchemaImport\Fetch\FetchedDocument
  */
 final class SchemaFetchCacheTest extends TestCase {
 
-	/**
-	 * The distributed cache behind the fetch cache.
-	 *
-	 * @var ICache&MockObject
-	 */
-	private ICache&MockObject $store;
+	/** @var ICache&MockObject */
+	private ICache $cache;
 
 	/**
-	 * The fetch cache under test.
+	 * The fetch cache over a distributed cache double, created once under its own prefix, or never when unused.
 	 *
-	 * @var SchemaFetchCache
+	 * @param bool $used Whether the test reaches the cache
+	 *
+	 * @return SchemaFetchCache
 	 */
-	private SchemaFetchCache $cache;
+	private function fetchCache(bool $used=true): SchemaFetchCache {
+		$this->cache = $this->createMock(ICache::class);
+		$factory     = $this->createMock(ICacheFactory::class);
+		$expected    = $this->never();
+		if ($used === true) {
+			$expected = $this->once();
+		}
+
+		$factory->expects($expected)->method('createDistributed')->with('openregister-schema-import')->willReturn($this->cache);
+
+		return new SchemaFetchCache(cacheFactory: $factory);
+	}//end fetchCache()
 
 	/**
-	 * A fetch cache over a mocked distributed cache, opened at most once and only when used.
+	 * An entry without cache control is kept for the default five minutes, without the header.
 	 *
 	 * @return void
 	 */
-	protected function setUp(): void {
-		$this->store = $this->createMock(originalClassName: ICache::class);
-		$factory     = $this->createMock(originalClassName: ICacheFactory::class);
-		$factory->expects($this->atMost(allowedInvocations: 1))
-			->method('createDistributed')
-			->with('openregister-schema-import')
-			->willReturn(value: $this->store);
+	public function testStoresForTheDefaultTtl(): void {
+		$fetch = $this->fetchCache();
+		$this->cache->expects($this->once())->method('set')->with('k', '{"url":"u","body":"b"}', 300);
 
-		$this->cache = new SchemaFetchCache(cacheFactory: $factory);
-	}//end setUp()
+		$fetch->store(key: 'k', entry: ['url' => 'u', 'body' => 'b']);
+	}//end testStoresForTheDefaultTtl()
 
 	/**
-	 * Stores an entry with the given Cache-Control and returns the ttl it was stored for, or null.
+	 * A max-age is honoured, in any casing, and capped at an hour; the header is not stored.
 	 *
-	 * @param string|null $cacheControl The header value.
-	 *
-	 * @return int|null The ttl.
+	 * @return void
 	 */
-	private function ttlFor(?string $cacheControl): ?int {
-		$ttl = null;
-		$this->store->method('set')->willReturnCallback(
-			function (string $key, string $value, int $seconds) use (&$ttl): bool {
-				self::assertStringNotContainsString(needle: 'cacheControl', haystack: $value);
-				$ttl = $seconds;
+	public function testMaxAgeIsHonouredAndCapped(): void {
+		$fetch = $this->fetchCache();
+		$ttls  = [];
+		$this->cache->expects($this->exactly(2))->method('set')->willReturnCallback(
+			static function (string $key, mixed $value, int $ttl) use (&$ttls): bool {
+				$ttls[$key] = [$value, $ttl];
 				return true;
 			}
 		);
 
-		$this->cache->store(key: 'k', entry: ['url' => 'https://x/s.json', 'body' => '{}', 'cacheControl' => $cacheControl]);
+		$fetch->store(key: 'short', entry: ['body' => 'b', 'cacheControl' => 'public, MAX-AGE=120']);
+		$fetch->store(key: 'long', entry: ['body' => 'b', 'cacheControl' => 'max-age=86400']);
 
-		return $ttl;
-	}//end ttlFor()
+		$this->assertSame(['short' => ['{"body":"b"}', 120], 'long' => ['{"body":"b"}', 3600]], $ttls);
+	}//end testMaxAgeIsHonouredAndCapped()
 
 	/**
-	 * Without a max-age an entry lives five minutes.
+	 * A max-age of zero is not stored at all; the cache is not even opened.
 	 *
 	 * @return void
 	 */
-	public function testDefaultTtl(): void {
-		self::assertSame(expected: 300, actual: $this->ttlFor(cacheControl: null));
-	}//end testDefaultTtl()
+	public function testMaxAgeZeroIsNotStored(): void {
+		$fetch = $this->fetchCache(used: false);
+		$this->cache->expects($this->never())->method('set');
+
+		$fetch->store(key: 'k', entry: ['body' => 'b', 'cacheControl' => 'no-cache, max-age=0']);
+	}//end testMaxAgeZeroIsNotStored()
 
 	/**
-	 * The provider's max-age is honoured, in any case.
+	 * A stored entry with a string body is read back; anything else is a miss.
 	 *
 	 * @return void
 	 */
-	public function testMaxAgeIsHonoured(): void {
-		self::assertSame(expected: 120, actual: $this->ttlFor(cacheControl: 'public, MAX-AGE=120'));
-	}//end testMaxAgeIsHonoured()
+	public function testCachedReadsOnlyWellFormedEntries(): void {
+		$fetch  = $this->fetchCache();
+		$stored = [
+			'hit'     => '{"url":"u","body":"{}"}',
+			'miss'    => null,
+			'array'   => ['body' => 'b'],
+			'garbled' => '{not json',
+			'nobody'  => '{"url":"u"}',
+			'numeric' => '{"body":5}',
+		];
+		$this->cache->method('get')->willReturnCallback(static fn (string $key): mixed => $stored[$key]);
+
+		$this->assertSame(['url' => 'u', 'body' => '{}'], $fetch->cached(key: 'hit'));
+		foreach (['miss', 'array', 'garbled', 'nobody', 'numeric'] as $key) {
+			$this->assertNull($fetch->cached(key: $key), $key);
+		}
+	}//end testCachedReadsOnlyWellFormedEntries()
 
 	/**
-	 * A max-age above an hour is capped at an hour.
-	 *
-	 * @return void
-	 */
-	public function testMaxAgeIsCappedAtAnHour(): void {
-		self::assertSame(expected: 3600, actual: $this->ttlFor(cacheControl: 'max-age=86400'));
-	}//end testMaxAgeIsCappedAtAnHour()
-
-	/**
-	 * A max-age of zero stores nothing.
-	 *
-	 * @return void
-	 */
-	public function testMaxAgeZeroStoresNothing(): void {
-		$this->store->expects($this->never())->method('set');
-
-		$this->cache->store(key: 'k', entry: ['body' => '{}', 'cacheControl' => 'max-age=0']);
-	}//end testMaxAgeZeroStoresNothing()
-
-	/**
-	 * A stored entry reads back; a missing, undecodable or bodyless one reads as nothing.
-	 *
-	 * @return void
-	 */
-	public function testCachedReadsOnlyEntriesWithABody(): void {
-		$this->store->method('get')->willReturnMap(
-			valueMap: [
-				['good', json_encode(['url' => 'u', 'body' => '{"a":1}'])],
-				['missing', null],
-				['garbage', 'not json'],
-				['bodyless', json_encode(['url' => 'u'])],
-			]
-		);
-
-		self::assertSame(expected: ['url' => 'u', 'body' => '{"a":1}'], actual: $this->cache->cached(key: 'good'));
-		self::assertNull(actual: $this->cache->cached(key: 'missing'));
-		self::assertNull(actual: $this->cache->cached(key: 'garbage'));
-		self::assertNull(actual: $this->cache->cached(key: 'bodyless'));
-	}//end testCachedReadsOnlyEntriesWithABody()
-
-	/**
-	 * An entry becomes a fetched document; header fields that are not strings become null.
+	 * A cached entry becomes a document, with null for headers that are absent or not text.
 	 *
 	 * @return void
 	 */
 	public function testDocumentFromEntry(): void {
-		$document = $this->cache->document(
-			entry: ['url' => 'https://x/s.json', 'body' => '{}', 'contentType' => 'application/json', 'etag' => 42, 'source' => 'cache']
+		$document = (new SchemaFetchCache(cacheFactory: $this->createMock(ICacheFactory::class)))->document(
+			entry: ['url' => 'https://example.org/s.json', 'body' => '{}', 'contentType' => 'application/json', 'etag' => 5, 'source' => 'cache']
 		);
 
-		self::assertSame(expected: 'https://x/s.json', actual: $document->url);
-		self::assertSame(expected: '{}', actual: $document->body);
-		self::assertSame(expected: 'application/json', actual: $document->contentType);
-		self::assertNull(actual: $document->etag);
-		self::assertNull(actual: $document->lastModified);
-		self::assertSame(expected: 'cache', actual: $document->source);
+		$this->assertSame('https://example.org/s.json', $document->url);
+		$this->assertSame('{}', $document->body);
+		$this->assertSame('application/json', $document->contentType);
+		$this->assertNull($document->etag);
+		$this->assertNull($document->lastModified);
+		$this->assertSame('cache', $document->source);
 	}//end testDocumentFromEntry()
 }//end class

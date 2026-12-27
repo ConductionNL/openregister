@@ -1,7 +1,7 @@
 <?php
 
 /**
- * Tests for VersionsPromotion, which promotes a draft and turns each refusal into its HTTP answer.
+ * Unit test for VersionsPromotion.
  *
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
@@ -9,14 +9,19 @@
  * @category Tests
  * @package  OCA\OpenRegister\Tests\Unit\Controller\Support
  *
- * @author    Conduction Development Team <dev@conduction.nl>
+ * @author    Conduction Development Team <info@conduction.nl>
  * @copyright 2026 Conduction B.V.
  * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
  *
- * @link https://OpenRegister.app
+ * @version GIT: <git_id>
+ *
+ * @link https://www.OpenRegister.app
  */
 
 declare(strict_types=1);
+
+// phpcs:disable PEAR.Commenting.FunctionComment.Missing -- arrange/act/assert PHPUnit conventions.
+// phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit assertion helpers use positional args.
 
 namespace OCA\OpenRegister\Tests\Unit\Controller\Support;
 
@@ -34,8 +39,8 @@ use OCA\OpenRegister\Exception\DraftConflictException;
 use OCA\OpenRegister\Exception\HookStoppedException;
 use OCA\OpenRegister\Exception\NotAuthorizedException;
 use OCA\OpenRegister\Exception\ValidationException;
-use OCA\OpenRegister\Kernel\Contracts\Core\HeldChangeCodes;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
+use OCA\OpenRegister\Service\Object\DraftAccess;
 use OCA\OpenRegister\Service\Object\DraftPromoter;
 use OCA\OpenRegister\Service\Object\DraftService;
 use OCA\OpenRegister\Service\Sharing\AccessLinkServiceInterface;
@@ -43,164 +48,110 @@ use OCP\AppFramework\Http\JSONResponse;
 use OCP\IUserSession;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
-use Throwable;
 
 /**
- * A promoted draft answers 200 with the object; each refusal maps to its own status.
+ * Promotes a draft onto its published object and answers every way that can end.
+ *
+ * @covers \OCA\OpenRegister\Controller\Support\VersionsPromotion
  */
-final class VersionsPromotionTest extends TestCase {
-
+class VersionsPromotionTest extends TestCase {
 	/**
-	 * The promoter.
-	 *
-	 * @var DraftPromoter&MockObject
+	 * @var DraftPromoter&MockObject The promoter double.
 	 */
 	private DraftPromoter&MockObject $promoter;
 
 	/**
-	 * The object operations, for validation answers.
-	 *
-	 * @var ObjectOperationsInterface&MockObject
+	 * @var ObjectOperationsInterface&MockObject The objects double.
 	 */
 	private ObjectOperationsInterface&MockObject $objects;
 
-	/**
-	 * The draft being promoted.
-	 *
-	 * @var DraftTarget
-	 */
-	private DraftTarget $found;
-
-	/**
-	 * The promotion under test.
-	 *
-	 * @var VersionsPromotion
-	 */
-	private VersionsPromotion $promotion;
-
-	/**
-	 * A promotion over a mocked promoter and object operations.
-	 *
-	 * @return void
-	 */
 	protected function setUp(): void {
-		$this->promoter = $this->createMock(originalClassName: DraftPromoter::class);
-		$this->objects  = $this->createMock(originalClassName: ObjectOperationsInterface::class);
+		$this->promoter = $this->createMock(DraftPromoter::class);
+		$this->objects  = $this->createMock(ObjectOperationsInterface::class);
+	}
 
-		$services = new VersionsControllerServices(
-			drafts: $this->createMock(originalClassName: DraftService::class),
-			promoter: $this->promoter,
-			links: $this->createMock(originalClassName: AccessLinkServiceInterface::class)
+	private function promotion(): VersionsPromotion {
+		return new VersionsPromotion(
+			new VersionsControllerServices($this->createMock(DraftService::class), $this->promoter, $this->createMock(AccessLinkServiceInterface::class)),
+			new VersionsObjectLookup(
+				$this->createMock(RegisterMapperInterface::class),
+				$this->createMock(SchemaMapperInterface::class),
+				$this->objects,
+				$this->createMock(IUserSession::class)
+			)
 		);
-		$lookup   = new VersionsObjectLookup(
-			registers: $this->createMock(originalClassName: RegisterMapperInterface::class),
-			schemas: $this->createMock(originalClassName: SchemaMapperInterface::class),
-			objects: $this->objects,
-			userSession: $this->createMock(originalClassName: IUserSession::class)
-		);
+	}
 
-		$this->found     = new DraftTarget(
-			draft: new DraftVersion(),
-			target: new VersionsTarget(object: new ObjectEntity(), schema: new Schema(), caller: 'alice')
-		);
-		$this->promotion = new VersionsPromotion(services: $services, lookup: $lookup);
-	}//end setUp()
+	private function found(): DraftTarget {
+		return new DraftTarget(new DraftVersion(), new VersionsTarget(new ObjectEntity(), new Schema(), 'alice'));
+	}
 
-	/**
-	 * Promotes with the promoter throwing the given exception and returns the answer.
-	 *
-	 * @param Throwable $exception The refusal.
-	 *
-	 * @return JSONResponse The answer.
-	 */
-	private function refusedWith(Throwable $exception): JSONResponse {
-		$this->promoter->method('promote')->willThrowException(exception: $exception);
+	public function testAPromotedDraftAnswersWithTheSavedObject(): void {
+		$found = $this->found();
+		$saved = $this->createMock(ObjectEntity::class);
+		$saved->method('jsonSerialize')->willReturn(['id' => 'obj-1', 'title' => 'Promoted']);
+		$this->promoter->expects($this->once())->method('promote')->with(
+			$found->draft,
+			$this->callback(
+				static fn (DraftAccess $access): bool => $access->object === $found->target->object
+					&& $access->schema === $found->target->schema
+					&& $access->caller === 'alice'
+			),
+			true
+		)->willReturn($saved);
 
-		return $this->promotion->promote(found: $this->found, force: false);
-	}//end refusedWith()
+		$answer = $this->promotion()->promote($found, true);
 
-	/**
-	 * A promoted draft answers 200 with the saved object, and the caller and force flag reach the promoter.
-	 *
-	 * @return void
-	 */
-	public function testPromotedDraftAnswersWithTheObject(): void {
-		$saved = $this->createMock(originalClassName: ObjectEntity::class);
-		$saved->method('jsonSerialize')->willReturn(value: ['id' => 'obj-1']);
-		$this->promoter->expects($this->once())->method('promote')->willReturnCallback(
-			function (DraftVersion $draft, $access, bool $force) use ($saved): ObjectEntity {
-				self::assertSame(expected: 'alice', actual: $access->caller);
-				self::assertTrue(condition: $force);
-				return $saved;
-			}
-		);
+		$this->assertSame(200, $answer->getStatus());
+		$this->assertSame(['id' => 'obj-1', 'title' => 'Promoted'], $answer->getData());
+	}
 
-		$response = $this->promotion->promote(found: $this->found, force: true);
+	public function testACallerWhoMayNotPromoteIsForbidden(): void {
+		$this->promoter->method('promote')->willThrowException(new NotAuthorizedException('Not yours'));
 
-		self::assertSame(expected: 200, actual: $response->getStatus());
-		self::assertSame(expected: ['id' => 'obj-1'], actual: $response->getData());
-	}//end testPromotedDraftAnswersWithTheObject()
+		$answer = $this->promotion()->promote($this->found(), false);
 
-	/**
-	 * A caller who may not promote gets 403.
-	 *
-	 * @return void
-	 */
-	public function testNotAuthorizedIsForbidden(): void {
-		$response = $this->refusedWith(exception: new NotAuthorizedException(message: 'no'));
+		$this->assertSame(403, $answer->getStatus());
+		$this->assertSame(['error' => 'Not yours'], $answer->getData());
+	}
 
-		self::assertSame(expected: 403, actual: $response->getStatus());
-		self::assertSame(expected: ['error' => 'no'], actual: $response->getData());
-	}//end testNotAuthorizedIsForbidden()
+	public function testAConflictNamesTheConflictingFields(): void {
+		$conflicts = [['field' => 'title', 'draft' => 'a', 'published' => 'b']];
+		$this->promoter->method('promote')->willThrowException(new DraftConflictException($conflicts));
 
-	/**
-	 * A draft that conflicts with the published object gets 409 with the conflicting fields.
-	 *
-	 * @return void
-	 */
-	public function testConflictListsTheFields(): void {
-		$conflicts = [['field' => 'title']];
-		$response  = $this->refusedWith(exception: new DraftConflictException(conflicts: $conflicts));
+		$answer = $this->promotion()->promote($this->found(), false);
 
-		self::assertSame(expected: 409, actual: $response->getStatus());
-		self::assertSame(expected: $conflicts, actual: $response->getData()['conflicts']);
-	}//end testConflictListsTheFields()
+		$this->assertSame(409, $answer->getStatus());
+		$this->assertSame($conflicts, $answer->getData()['conflicts']);
+		$this->assertStringContainsString('title', $answer->getData()['error']);
+	}
 
-	/**
-	 * A validation failure is answered by the object operations' own validation response.
-	 *
-	 * @return void
-	 */
-	public function testValidationFailureUsesTheObjectAnswer(): void {
-		$answer = new JSONResponse(['message' => 'invalid'], 400);
-		$this->objects->expects($this->once())->method('handleValidationException')->willReturn(value: $answer);
+	public function testAValidationFailureIsAnsweredByTheObjectsValidationAnswer(): void {
+		$exception = new ValidationException('title is required');
+		$this->promoter->method('promote')->willThrowException($exception);
+		$expected = new JSONResponse(['message' => 'title is required'], 400);
+		$this->objects->expects($this->once())->method('handleValidationException')->with($exception)->willReturn($expected);
 
-		self::assertSame(expected: $answer, actual: $this->refusedWith(exception: new ValidationException(message: 'invalid')));
-	}//end testValidationFailureUsesTheObjectAnswer()
+		$this->assertSame($expected, $this->promotion()->promote($this->found(), false));
+	}
 
-	/**
-	 * A hook that holds the change for approval answers 202 with the pending change id.
-	 *
-	 * @return void
-	 */
-	public function testHeldChangeIsAccepted(): void {
-		$response = $this->refusedWith(
-			exception: new HookStoppedException(message: 'held', errors: ['code' => HeldChangeCodes::PENDING, 'pendingChange' => 'pc-1'])
+	public function testAHookThatHoldsTheChangeAnswersAcceptedWithThePendingChange(): void {
+		$this->promoter->method('promote')->willThrowException(
+			new HookStoppedException('Waiting for approval', ['code' => 'change-pending', 'pendingChange' => 'pc-7'])
 		);
 
-		self::assertSame(expected: 202, actual: $response->getStatus());
-		self::assertSame(expected: ['message' => 'held', 'pendingChange' => 'pc-1'], actual: $response->getData());
-	}//end testHeldChangeIsAccepted()
+		$answer = $this->promotion()->promote($this->found(), false);
 
-	/**
-	 * A hook that stops the change answers 422 with its errors.
-	 *
-	 * @return void
-	 */
-	public function testStoppedChangeIsUnprocessable(): void {
-		$response = $this->refusedWith(exception: new HookStoppedException(message: 'stopped', errors: ['title' => 'required']));
+		$this->assertSame(202, $answer->getStatus());
+		$this->assertSame(['message' => 'Waiting for approval', 'pendingChange' => 'pc-7'], $answer->getData());
+	}
 
-		self::assertSame(expected: 422, actual: $response->getStatus());
-		self::assertSame(expected: ['error' => 'stopped', 'errors' => ['title' => 'required']], actual: $response->getData());
-	}//end testStoppedChangeIsUnprocessable()
-}//end class
+	public function testAHookThatStopsTheChangeIsUnprocessableWithItsErrors(): void {
+		$this->promoter->method('promote')->willThrowException(new HookStoppedException('Blocked', ['field' => 'title']));
+
+		$answer = $this->promotion()->promote($this->found(), false);
+
+		$this->assertSame(422, $answer->getStatus());
+		$this->assertSame(['error' => 'Blocked', 'errors' => ['field' => 'title']], $answer->getData());
+	}
+}

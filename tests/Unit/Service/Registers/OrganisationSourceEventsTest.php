@@ -1,24 +1,27 @@
 <?php
 
 /**
- * Tests for OrganisationSourceEvents, which dispatches the organisation and source lifecycle events.
+ * OrganisationSourceEvents: each organisation and source change is announced as its typed event, carrying the entity.
  *
- * SPDX-License-Identifier: EUPL-1.2
- * SPDX-FileCopyrightText: 2026 Conduction B.V.
- *
- * @category Tests
+ * @category Test
  * @package  OCA\OpenRegister\Tests\Unit\Service\Registers
  *
- * @author    Conduction Development Team <dev@conduction.nl>
+ * @author    Conduction Development Team <info@conduction.nl>
  * @copyright 2026 Conduction B.V.
  * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
  *
- * @link https://OpenRegister.app
+ * SPDX-License-Identifier: EUPL-1.2
+ * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
+ *
+ * @link https://www.OpenRegister.app
  */
 
 declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Service\Registers;
+
+// phpcs:disable PEAR.Commenting.FunctionComment.Missing -- arrange/act/assert PHPUnit conventions.
+// phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit positional assertions.
 
 use InvalidArgumentException;
 use OCA\OpenRegister\Db\Organisation;
@@ -35,9 +38,9 @@ use OCP\EventDispatcher\IEventDispatcher;
 use PHPUnit\Framework\TestCase;
 
 /**
- * Each method dispatches its own typed event carrying the entities it was given, and refuses the wrong entity.
+ * @spec openspec/specs/event-driven-architecture/spec.md#requirement-all-entity-mutations-must-dispatch-typed-php-events-via-ieventdispatcher
  */
-final class OrganisationSourceEventsTest extends TestCase {
+class OrganisationSourceEventsTest extends TestCase {
 
 	/**
 	 * The events dispatched so far.
@@ -46,87 +49,122 @@ final class OrganisationSourceEventsTest extends TestCase {
 	 */
 	private array $dispatched = [];
 
-	/**
-	 * The events helper under test.
-	 *
-	 * @var OrganisationSourceEvents
-	 */
-	private OrganisationSourceEvents $events;
+	private function events(): OrganisationSourceEvents {
+		$dispatcher = $this->createMock(IEventDispatcher::class);
+		$dispatcher->method('dispatchTyped')->willReturnCallback(function (Event $event): void {
+			$this->dispatched[] = $event;
+		});
+		return new OrganisationSourceEvents(dispatcher: $dispatcher);
+	}
 
-	/**
-	 * A helper whose dispatcher records every typed event.
-	 *
-	 * @return void
-	 */
-	protected function setUp(): void {
-		$dispatcher = $this->createMock(originalClassName: IEventDispatcher::class);
-		$dispatcher->method('dispatchTyped')->willReturnCallback(
-			function (Event $event): void {
-				$this->dispatched[] = $event;
-			}
-		);
-		$this->events = new OrganisationSourceEvents(dispatcher: $dispatcher);
-	}//end setUp()
+	public function testOrganisationCreatedAndDeletedCarryTheOrganisation(): void {
+		$organisation = new Organisation();
+		$events = $this->events();
 
-	/**
-	 * Created, updated and deleted organisations each get their own event with the right entities.
-	 *
-	 * @return void
-	 */
-	public function testOrganisationEvents(): void {
+		$events->organisationCreated($organisation);
+		$events->organisationDeleted($organisation);
+
+		$this->assertCount(2, $this->dispatched);
+		$this->assertInstanceOf(OrganisationCreatedEvent::class, $this->dispatched[0]);
+		$this->assertSame($organisation, $this->dispatched[0]->getOrganisation());
+		$this->assertInstanceOf(OrganisationDeletedEvent::class, $this->dispatched[1]);
+		$this->assertSame($organisation, $this->dispatched[1]->getOrganisation());
+	}
+
+	public function testOrganisationUpdatedCarriesTheNewAndTheOldOrganisation(): void {
 		$new = new Organisation();
 		$old = new Organisation();
 
-		$this->events->organisationCreated(organisation: $new);
-		$this->events->organisationUpdated(newOrganisation: $new, oldOrganisation: $old);
-		$this->events->organisationDeleted(organisation: $old);
+		$this->events()->organisationUpdated($new, $old);
 
-		self::assertCount(expectedCount: 3, haystack: $this->dispatched);
-		self::assertInstanceOf(expected: OrganisationCreatedEvent::class, actual: $this->dispatched[0]);
-		self::assertSame(expected: $new, actual: $this->dispatched[0]->getOrganisation());
-		self::assertInstanceOf(expected: OrganisationUpdatedEvent::class, actual: $this->dispatched[1]);
-		self::assertSame(expected: $new, actual: $this->dispatched[1]->getNewOrganisation());
-		self::assertSame(expected: $old, actual: $this->dispatched[1]->getOldOrganisation());
-		self::assertInstanceOf(expected: OrganisationDeletedEvent::class, actual: $this->dispatched[2]);
-		self::assertSame(expected: $old, actual: $this->dispatched[2]->getOrganisation());
-	}//end testOrganisationEvents()
+		$this->assertCount(1, $this->dispatched);
+		$this->assertInstanceOf(OrganisationUpdatedEvent::class, $this->dispatched[0]);
+		$this->assertSame($new, $this->dispatched[0]->getNewOrganisation());
+		$this->assertSame($old, $this->dispatched[0]->getOldOrganisation());
+	}
 
-	/**
-	 * Created, updated and deleted sources each get their own event with the right entities.
-	 *
-	 * @return void
-	 */
-	public function testSourceEvents(): void {
+	public function testSourceCreatedAndDeletedCarryTheSource(): void {
+		$source = new Source();
+		$events = $this->events();
+
+		$events->sourceCreated($source);
+		$events->sourceDeleted($source);
+
+		$this->assertCount(2, $this->dispatched);
+		$this->assertInstanceOf(SourceCreatedEvent::class, $this->dispatched[0]);
+		$this->assertSame($source, $this->dispatched[0]->getSource());
+		$this->assertInstanceOf(SourceDeletedEvent::class, $this->dispatched[1]);
+		$this->assertSame($source, $this->dispatched[1]->getSource());
+	}
+
+	public function testSourceUpdatedCarriesTheNewAndTheOldSource(): void {
 		$new = new Source();
 		$old = new Source();
 
-		$this->events->sourceCreated(source: $new);
-		$this->events->sourceUpdated(newSource: $new, oldSource: $old);
-		$this->events->sourceDeleted(source: $old);
+		$this->events()->sourceUpdated($new, $old);
 
-		self::assertCount(expectedCount: 3, haystack: $this->dispatched);
-		self::assertInstanceOf(expected: SourceCreatedEvent::class, actual: $this->dispatched[0]);
-		self::assertSame(expected: $new, actual: $this->dispatched[0]->getSource());
-		self::assertInstanceOf(expected: SourceUpdatedEvent::class, actual: $this->dispatched[1]);
-		self::assertSame(expected: $new, actual: $this->dispatched[1]->getNewSource());
-		self::assertSame(expected: $old, actual: $this->dispatched[1]->getOldSource());
-		self::assertInstanceOf(expected: SourceDeletedEvent::class, actual: $this->dispatched[2]);
-		self::assertSame(expected: $old, actual: $this->dispatched[2]->getSource());
-	}//end testSourceEvents()
+		$this->assertCount(1, $this->dispatched);
+		$this->assertInstanceOf(SourceUpdatedEvent::class, $this->dispatched[0]);
+		$this->assertSame($new, $this->dispatched[0]->getNewSource());
+		$this->assertSame($old, $this->dispatched[0]->getOldSource());
+	}
+
+	public function testASourceAnnouncedAsAnOrganisationIsRefusedBeforeAnythingIsDispatched(): void {
+		$events = $this->events();
+
+		try {
+			$events->organisationUpdated(new Organisation(), new Source());
+			$this->fail('Expected the source to be refused as an organisation.');
+		} catch (InvalidArgumentException $e) {
+			$this->assertStringContainsString(Organisation::class, $e->getMessage());
+		}
+
+		$this->assertSame([], $this->dispatched);
+	}
+
+	public function testAnOrganisationAnnouncedAsASourceIsRefusedBeforeAnythingIsDispatched(): void {
+		$this->expectException(InvalidArgumentException::class);
+
+		try {
+			$this->events()->sourceDeleted(new Organisation());
+		} finally {
+			$this->assertSame([], $this->dispatched);
+		}
+	}
 
 	/**
-	 * A source passed where an organisation is expected is refused and nothing is dispatched.
+	 * Each announcement, called with an entity of the other kind.
+	 *
+	 * @return array<string, array{0: string, 1: array<int, object>}>
+	 */
+	public static function foreignEntities(): array {
+		return [
+			'organisation created' => ['organisationCreated', [new Source()]],
+			'organisation updated' => ['organisationUpdated', [new Source(), new Organisation()]],
+			'organisation deleted' => ['organisationDeleted', [new Source()]],
+			'source created' => ['sourceCreated', [new Organisation()]],
+			'source updated' => ['sourceUpdated', [new Organisation(), new Source()]],
+			'source deleted' => ['sourceDeleted', [new Organisation()]],
+		];
+	}
+
+	/**
+	 * @param string             $method   The announcement to call.
+	 * @param array<int, object> $entities The entities it is called with.
 	 *
 	 * @return void
 	 */
-	public function testWrongEntityIsRefused(): void {
+	#[\PHPUnit\Framework\Attributes\DataProvider('foreignEntities')]
+	public function testEveryAnnouncementRefusesAnEntityOfTheOtherKind(string $method, array $entities): void {
+		$events = $this->events();
+
 		try {
-			$this->events->organisationCreated(organisation: new Source());
-			self::fail(message: 'A source was accepted as an organisation.');
+			$events->$method(...$entities);
+			$this->fail('Expected ' . $method . ' to refuse the foreign entity.');
 		} catch (InvalidArgumentException $e) {
-			self::assertStringContainsString(needle: 'Organisation', haystack: $e->getMessage());
+			$this->assertStringStartsWith('Expected ', $e->getMessage());
 		}
 
-		self::assertSame(expected: [], actual: $this->dispatched);
-	}//end testWrongEntityIsRefused()
-}//end class
+		$this->assertSame([], $this->dispatched);
+	}
+}

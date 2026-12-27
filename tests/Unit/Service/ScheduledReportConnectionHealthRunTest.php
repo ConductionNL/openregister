@@ -72,6 +72,8 @@ final class ScheduledReportConnectionHealthRunTest extends TestCase {
 
 	private IMailer&MockObject $mailer;
 
+	private IMessage&MockObject $message;
+
 	private IRootFolder&MockObject $rootFolder;
 
 	private ConnectionHealthReportBuilder&MockObject $builder;
@@ -114,7 +116,8 @@ final class ScheduledReportConnectionHealthRunTest extends TestCase {
 		$config = $this->createMock(IConfig::class);
 		$config->method('getSystemValue')->willReturnCallback(static fn ($key, $default = null) => $default);
 
-		$this->mailer->method('createMessage')->willReturn($this->createMock(IMessage::class));
+		$this->message = $this->createMock(IMessage::class);
+		$this->mailer->method('createMessage')->willReturn($this->message);
 		$this->mailer->method('createEMailTemplate')->willReturn($this->createMock(IEMailTemplate::class));
 		$this->mailer->method('createAttachment')->willReturnCallback(
 			function (?string $data, ?string $name, ?string $type): IAttachment {
@@ -257,6 +260,8 @@ final class ScheduledReportConnectionHealthRunTest extends TestCase {
 		$this->groups->method('get')->with('admin')->willReturn($group);
 		$this->builder->method('build')->willReturn($this->built(attention: 1));
 		$this->mailer->expects($this->once())->method('send');
+		// The administrators are read when the report runs, so whoever is in the group today receives it.
+		$this->message->expects($this->once())->method('setTo')->with(['anna@example.nl' => 'Anna']);
 		$report = $this->report(recipients: ['@admins']);
 
 		$this->service->runOne(report: $report);

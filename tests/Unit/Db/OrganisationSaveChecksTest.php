@@ -1,19 +1,10 @@
 <?php
 
 /**
- * Tests for OrganisationSaveChecks, the checks and stamps an organisation gets before it is saved.
+ * OrganisationSaveChecks: an organisation's uuid and slug are checked, and it is stamped, before a save.
  *
+ * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
- * SPDX-FileCopyrightText: 2026 Conduction B.V.
- *
- * @category Tests
- * @package  OCA\OpenRegister\Tests\Unit\Db
- *
- * @author    Conduction Development Team <dev@conduction.nl>
- * @copyright 2026 Conduction B.V.
- * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
- *
- * @link https://OpenRegister.app
  */
 
 declare(strict_types=1);
@@ -27,133 +18,152 @@ use OCA\OpenRegister\Db\OrganisationSaveChecks;
 use OCA\OpenRegister\Exception\OrganisationSlugConflictException;
 use OCP\AppFramework\Db\DoesNotExistException;
 use PHPUnit\Framework\TestCase;
+use RuntimeException;
 use Symfony\Component\Uid\Uuid;
 
 /**
- * A new organisation gets a uuid and timestamps; a bad or taken uuid and a taken slug are refused.
+ * @covers \OCA\OpenRegister\Db\OrganisationSaveChecks
+ * @uses   \OCA\OpenRegister\Db\Organisation
+ * @uses   \OCA\OpenRegister\Exception\OrganisationSlugConflictException
  */
 final class OrganisationSaveChecksTest extends TestCase {
 
+	private const UUID = '0b5d3c1e-6a3f-4f1e-9d2a-1c2b3d4e5f60';
+
+	/** @var array<int, array{0: string, 1: int|null}> */
+	private array $uuidLookups = [];
+
 	/**
-	 * Checks whose slug lookup finds nothing and whose uuid lookup reports the given answer.
+	 * Checks whose uuid lookup records its calls and answers with the given verdict, and whose slug lookup finds nothing.
 	 *
-	 * @param bool $uuidTaken What the uuid lookup answers.
+	 * @param bool $uuidTaken Whether the uuid is already in use.
+	 * @param \Closure|null $findBySlug The slug lookup.
 	 *
-	 * @return OrganisationSaveChecks The checks.
+	 * @return OrganisationSaveChecks
 	 */
-	private function checks(bool $uuidTaken=false): OrganisationSaveChecks {
+	private function checks(bool $uuidTaken = false, ?\Closure $findBySlug = null): OrganisationSaveChecks {
+		$findBySlug ??= static function (string $slug): Organisation {
+			throw new DoesNotExistException('none');
+		};
+
 		return new OrganisationSaveChecks(
-			findBySlug: static function (string $slug): Organisation {
-				throw new DoesNotExistException(msg: 'none');
-			},
-			uuidExists: static fn (string $uuid, ?int $id): bool => $uuidTaken
+			$findBySlug,
+			function (string $uuid, ?int $id) use ($uuidTaken): bool {
+				$this->uuidLookups[] = [$uuid, $id];
+				return $uuidTaken;
+			}
 		);
 	}//end checks()
 
 	/**
-	 * An organisation without a uuid gets a valid v4 uuid and both timestamps.
+	 * A new organisation without a uuid gets a valid one and both timestamps.
 	 *
 	 * @return void
 	 */
-	public function testNewOrganisationGetsUuidAndTimestamps(): void {
+	public function testANewOrganisationGetsAUuidAndTimestamps(): void {
 		$organisation = new Organisation();
+		$organisation->setUuid('');
 
-		$this->checks()->prepare(organisation: $organisation);
+		$this->checks()->prepare($organisation);
 
-		self::assertTrue(condition: Uuid::isValid(uuid: (string)$organisation->getUuid()));
-		self::assertInstanceOf(expected: DateTime::class, actual: $organisation->getCreated());
-		self::assertInstanceOf(expected: DateTime::class, actual: $organisation->getUpdated());
-	}//end testNewOrganisationGetsUuidAndTimestamps()
+		$this->assertTrue(Uuid::isValid((string)$organisation->getUuid()));
+		$this->assertInstanceOf(DateTime::class, $organisation->getCreated());
+		$this->assertInstanceOf(DateTime::class, $organisation->getUpdated());
+		$this->assertSame([], $this->uuidLookups);
+	}//end testANewOrganisationGetsAUuidAndTimestamps()
 
 	/**
-	 * A stored organisation keeps its uuid and its created time; only updated is stamped.
+	 * An existing organisation keeps its uuid and created stamp, is checked for a uuid clash with its own id, and is touched.
 	 *
 	 * @return void
 	 */
-	public function testStoredOrganisationKeepsUuidAndCreated(): void {
-		$uuid         = Uuid::v4()->toRfc4122();
+	public function testAnExistingOrganisationKeepsItsUuidAndCreated(): void {
+		$created = new DateTime('2020-01-01');
 		$organisation = new Organisation();
 		$organisation->setId(7);
-		$organisation->setUuid($uuid);
+		$organisation->setUuid(self::UUID);
+		$organisation->setCreated($created);
 
-		$this->checks()->prepare(organisation: $organisation);
+		$this->checks()->prepare($organisation);
 
-		self::assertSame(expected: $uuid, actual: $organisation->getUuid());
-		self::assertNull(actual: $organisation->getCreated());
-		self::assertInstanceOf(expected: DateTime::class, actual: $organisation->getUpdated());
-	}//end testStoredOrganisationKeepsUuidAndCreated()
+		$this->assertSame(self::UUID, $organisation->getUuid());
+		$this->assertSame($created, $organisation->getCreated());
+		$this->assertGreaterThan($created, $organisation->getUpdated());
+		$this->assertSame([[self::UUID, 7]], $this->uuidLookups);
+	}//end testAnExistingOrganisationKeepsItsUuidAndCreated()
 
 	/**
-	 * A uuid that is not RFC 4122 is refused.
+	 * A uuid that is not RFC 4122 is refused before any lookup.
 	 *
 	 * @return void
 	 */
-	public function testMalformedUuidIsRefused(): void {
+	public function testAMalformedUuidIsRefused(): void {
 		$organisation = new Organisation();
 		$organisation->setUuid('not-a-uuid');
 
-		$this->expectException(exception: Exception::class);
-		$this->expectExceptionMessage(message: 'Invalid UUID format');
-		$this->checks()->prepare(organisation: $organisation);
-	}//end testMalformedUuidIsRefused()
+		try {
+			$this->checks()->prepare($organisation);
+			$this->fail('A malformed uuid was accepted');
+		} catch (Exception $e) {
+			$this->assertSame('Invalid UUID format. UUID must be a valid RFC 4122 UUID.', $e->getMessage());
+		}
+
+		$this->assertSame([], $this->uuidLookups);
+		$this->assertNull($organisation->getUpdated());
+	}//end testAMalformedUuidIsRefused()
 
 	/**
-	 * A uuid another organisation already has is refused.
+	 * A uuid another organisation holds is refused.
 	 *
 	 * @return void
 	 */
-	public function testTakenUuidIsRefused(): void {
+	public function testATakenUuidIsRefused(): void {
 		$organisation = new Organisation();
-		$organisation->setUuid(Uuid::v4()->toRfc4122());
+		$organisation->setUuid(self::UUID);
 
-		$this->expectException(exception: Exception::class);
-		$this->expectExceptionMessage(message: 'UUID already exists');
-		$this->checks(uuidTaken: true)->prepare(organisation: $organisation);
-	}//end testTakenUuidIsRefused()
+		$this->expectException(Exception::class);
+		$this->expectExceptionMessage('UUID already exists. Please use a different UUID.');
+		$this->checks(uuidTaken: true)->prepare($organisation);
+	}//end testATakenUuidIsRefused()
 
 	/**
-	 * A slug no other organisation has passes; a blank slug is not looked up at all.
+	 * A slug nobody holds, or no slug at all, passes; the lookup is not asked for an empty slug.
 	 *
 	 * @return void
 	 */
-	public function testFreeOrBlankSlugPasses(): void {
-		$organisation = new Organisation();
-		$organisation->setSlug('free-slug');
-		$this->checks()->refuseTakenSlug(organisation: $organisation);
+	public function testAFreeOrMissingSlugPasses(): void {
+		$asked = [];
+		$checks = $this->checks(findBySlug: static function (string $slug) use (&$asked): Organisation {
+			$asked[] = $slug;
+			throw new DoesNotExistException('none');
+		});
 
-		$blank  = new Organisation();
-		$blank->setSlug('');
-		$checks = new OrganisationSaveChecks(
-			findBySlug: function (string $slug): Organisation {
-				self::fail(message: 'A blank slug is looked up.');
-			},
-			uuidExists: static fn (string $uuid, ?int $id): bool => false
-		);
-		$checks->refuseTakenSlug(organisation: $blank);
+		foreach ([null, '', 'conduction'] as $slug) {
+			$organisation = new Organisation();
+			$organisation->setSlug($slug);
+			$checks->refuseTakenSlug($organisation);
+		}
 
-		self::assertSame(expected: 'free-slug', actual: $organisation->getSlug());
-	}//end testFreeOrBlankSlugPasses()
+		$this->assertSame(['conduction'], $asked);
+	}//end testAFreeOrMissingSlugPasses()
 
 	/**
-	 * A slug another organisation already has is refused with the slug and the earlier exception.
+	 * A slug another organisation holds is a conflict that keeps the original failure.
 	 *
 	 * @return void
 	 */
-	public function testTakenSlugIsRefused(): void {
+	public function testATakenSlugIsAConflict(): void {
 		$organisation = new Organisation();
-		$organisation->setSlug('taken');
-		$previous = new Exception(message: 'unique violation');
-		$checks   = new OrganisationSaveChecks(
-			findBySlug: static fn (string $slug): Organisation => new Organisation(),
-			uuidExists: static fn (string $uuid, ?int $id): bool => false
-		);
+		$organisation->setSlug('conduction');
+		$previous = new RuntimeException('unique violation');
+		$checks = $this->checks(findBySlug: static fn (string $slug): Organisation => new Organisation());
 
 		try {
-			$checks->refuseTakenSlug(organisation: $organisation, previous: $previous);
-			self::fail(message: 'A taken slug was accepted.');
+			$checks->refuseTakenSlug($organisation, $previous);
+			$this->fail('A taken slug was accepted');
 		} catch (OrganisationSlugConflictException $e) {
-			self::assertSame(expected: 'taken', actual: $e->getSlug());
-			self::assertSame(expected: $previous, actual: $e->getPrevious());
+			$this->assertSame($previous, $e->getPrevious());
+			$this->assertSame('conduction', $e->getSlug());
 		}
-	}//end testTakenSlugIsRefused()
+	}//end testATakenSlugIsAConflict()
 }//end class

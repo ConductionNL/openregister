@@ -1,7 +1,7 @@
 <?php
 
 /**
- * Tests for PersonLinkContactWriter, which links a person to an object as a user or as a contact card.
+ * PersonLinkContactWriter unit tests
  *
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
@@ -9,14 +9,16 @@
  * @category Tests
  * @package  OCA\OpenRegister\Tests\Unit\Service
  *
- * @author    Conduction Development Team <dev@conduction.nl>
+ * @author    Conduction Development Team <info@conduction.nl>
  * @copyright 2026 Conduction B.V.
  * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
  *
- * @link https://OpenRegister.app
+ * @link https://www.OpenRegister.app
  */
 
 declare(strict_types=1);
+
+// phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit assertion helpers use positional args.
 
 namespace OCA\OpenRegister\Tests\Unit\Service;
 
@@ -35,23 +37,21 @@ use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
 /**
- * A userId links a user; otherwise an addressbook card is linked; with neither the request is refused.
+ * A person link goes to a user account when the payload names one, and to an address-book card otherwise.
+ *
+ * @spec openspec/specs/people-on-objects/spec.md
  */
-final class PersonLinkContactWriterTest extends TestCase {
+class PersonLinkContactWriterTest extends TestCase {
 
 	/**
-	 * The contact service.
-	 *
 	 * @var ContactService&MockObject
 	 */
-	private ContactService&MockObject $contacts;
+	private $contacts;
 
 	/**
-	 * The user link writer.
-	 *
 	 * @var UserLinkWriter&MockObject
 	 */
-	private UserLinkWriter&MockObject $userLinks;
+	private $userLinks;
 
 	/**
 	 * The writer under test.
@@ -61,92 +61,78 @@ final class PersonLinkContactWriterTest extends TestCase {
 	private PersonLinkContactWriter $writer;
 
 	/**
-	 * The placement every test links to: object obj-1 in register 4, schema 8, as "applicant".
+	 * Where the person is linked: object u-1 in register 4, schema 7, as a witness.
 	 *
 	 * @var PersonLinkPlacement
 	 */
 	private PersonLinkPlacement $placement;
 
 	/**
-	 * A writer over mocked targets.
+	 * Fresh mocks for every test.
 	 *
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->contacts  = $this->createMock(originalClassName: ContactService::class);
-		$this->userLinks = $this->createMock(originalClassName: UserLinkWriter::class);
-		$this->writer    = new PersonLinkContactWriter(targets: new PersonLinkTargets(contacts: $this->contacts, userLinks: $this->userLinks));
-		$this->placement = new PersonLinkPlacement(
-			target: new PersonLinkTarget(objectUuid: 'obj-1', registerId: 4, schemaId: 8),
-			role: 'applicant'
-		);
+		parent::setUp();
+		$this->contacts  = $this->createMock(ContactService::class);
+		$this->userLinks = $this->createMock(UserLinkWriter::class);
+		$this->writer    = new PersonLinkContactWriter(new PersonLinkTargets($this->contacts, $this->userLinks));
+		$this->placement = new PersonLinkPlacement(new PersonLinkTarget('u-1', 4, 7), 'witness');
 	}//end setUp()
 
 	/**
-	 * A userId, trimmed, links that user to the object with the placement's role; no card is linked.
+	 * A payload with a user id links that account, trimmed, on the placement's object and role.
 	 *
 	 * @return void
 	 */
-	public function testUserIdLinksAUser(): void {
+	public function testAUserIdLinksTheAccount(): void {
 		$link = new ContactLink();
 		$this->contacts->expects($this->never())->method('linkCard');
-		$this->userLinks->expects($this->once())->method('write')->willReturnCallback(
-			function (UserLinkRequest $request, ?string $role) use ($link): ContactLink {
-				self::assertSame(expected: 'obj-1', actual: $request->objectUuid);
-				self::assertSame(expected: 4, actual: $request->registerId);
-				self::assertSame(expected: 8, actual: $request->schemaId);
-				self::assertSame(expected: 'alice', actual: $request->userId);
-				self::assertSame(expected: 'applicant', actual: $role);
-				return $link;
-			}
-		);
+		$this->userLinks->expects($this->once())->method('write')
+			->with(
+				$this->callback(static fn (UserLinkRequest $r): bool => [$r->objectUuid, $r->registerId, $r->schemaId, $r->userId] === ['u-1', 4, 7, 'alice']),
+				'witness'
+			)
+			->willReturn($link);
 
-		$result = $this->writer->write(placement: $this->placement, payload: ['userId' => '  alice ', 'addressbookId' => 2, 'contactUri' => 'c.vcf']);
-
-		self::assertSame(expected: $link, actual: $result);
-	}//end testUserIdLinksAUser()
+		$this->assertSame($link, $this->writer->write($this->placement, ['userId' => '  alice ', 'addressbookId' => 3, 'contactUri' => 'c.vcf']));
+	}//end testAUserIdLinksTheAccount()
 
 	/**
-	 * Without a userId the addressbook card is linked to the object with the placement's role.
+	 * Without a user id, the address book and contact uri link the card on the same placement.
 	 *
 	 * @return void
 	 */
-	public function testCardIsLinkedWithoutUserId(): void {
+	public function testAnAddressBookCardIsLinkedWithoutAUserId(): void {
 		$link = new ContactLink();
 		$this->userLinks->expects($this->never())->method('write');
-		$this->contacts->expects($this->once())->method('linkCard')->willReturnCallback(
-			function (ContactCardRef $card, ContactPlacement $placement) use ($link): ContactLink {
-				self::assertSame(expected: 2, actual: $card->addressbookId);
-				self::assertSame(expected: 'person.vcf', actual: $card->contactUri);
-				self::assertSame(expected: 'obj-1', actual: $placement->objectUuid);
-				self::assertSame(expected: 4, actual: $placement->registerId);
-				self::assertSame(expected: 8, actual: $placement->schemaId);
-				self::assertSame(expected: 'applicant', actual: $placement->role);
-				return $link;
-			}
-		);
+		$this->contacts->expects($this->once())->method('linkCard')
+			->with(
+				$this->callback(static fn (ContactCardRef $c): bool => [$c->addressbookId, $c->contactUri] === [3, 'c.vcf']),
+				$this->callback(static fn (ContactPlacement $p): bool => [$p->objectUuid, $p->registerId, $p->schemaId, $p->role] === ['u-1', 4, 7, 'witness'])
+			)
+			->willReturn($link);
 
-		$result = $this->writer->write(placement: $this->placement, payload: ['userId' => ' ', 'addressbookId' => '2', 'contactUri' => ' person.vcf ']);
-
-		self::assertSame(expected: $link, actual: $result);
-	}//end testCardIsLinkedWithoutUserId()
+		$this->assertSame($link, $this->writer->write($this->placement, ['userId' => '  ', 'addressbookId' => '3', 'contactUri' => ' c.vcf ']));
+	}//end testAnAddressBookCardIsLinkedWithoutAUserId()
 
 	/**
-	 * Without a userId, an addressbook id or a contact uri the request is refused with a 400.
+	 * Neither a user id nor a whole card reference is refused with 400.
 	 *
 	 * @return void
 	 */
-	public function testIncompletePayloadIsRefused(): void {
+	public function testNeitherAUserNorACardIsRefused(): void {
 		$this->contacts->expects($this->never())->method('linkCard');
 		$this->userLinks->expects($this->never())->method('write');
 
-		foreach ([[], ['addressbookId' => 2], ['contactUri' => 'c.vcf'], ['addressbookId' => 0, 'contactUri' => 'c.vcf']] as $payload) {
+		foreach ([[], ['addressbookId' => 3], ['contactUri' => 'c.vcf'], ['addressbookId' => 0, 'contactUri' => 'c.vcf'], ['addressbookId' => 3, 'contactUri' => ' ']] as $payload) {
 			try {
-				$this->writer->write(placement: $this->placement, payload: $payload);
-				self::fail(message: 'An incomplete payload was accepted: '.json_encode($payload));
+				$this->writer->write($this->placement, $payload);
+				$this->fail('A payload without a user or a card must be refused');
 			} catch (Exception $e) {
-				self::assertSame(expected: 400, actual: $e->getCode());
+				$this->assertSame('Either userId or addressbookId+contactUri is required', $e->getMessage());
+				$this->assertSame(400, $e->getCode());
 			}
 		}
-	}//end testIncompletePayloadIsRefused()
+	}//end testNeitherAUserNorACardIsRefused()
 }//end class
