@@ -1380,3 +1380,4 @@ pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present
 2026-12-27T08:49:15Z dd-6 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-27T08:44:44Z dd-8 end ConductionNL/openregister#16984 AccessLinkReader complexity slice ready for review in #18591; reviewed and approved #18068
 - 2026-12-27T08:44:44Z dd-8 run-end 43m reason:other: slice done, under 5 minutes left stories:ConductionNL/openregister#16984
+2026-12-27T08:56:17Z dd-7 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
