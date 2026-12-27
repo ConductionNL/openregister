@@ -130,7 +130,7 @@ class ReportReadLogTest extends TestCase {
 		$query->method('data')->willReturn(['groups' => []]);
 		$render = $this->createMock(ReportRenderService::class);
 		$render->method('renderContent')->willReturn(['mime' => 'text/csv', 'filename' => 'r.csv', 'bytes' => '']);
-		return new ReportTemplateGenerator($query, $render, $log);
+		return new ReportTemplateGenerator($query, $render, readLog: $log);
 	}//end generator()
 
 	public function testReadsAreLoggedPerCountedObjectNamingTheTemplate(): void {
@@ -187,6 +187,26 @@ class ReportReadLogTest extends TestCase {
 		$this->assertCount(2, $filters);
 		$this->assertNotEquals($filters[0], $filters[1]);
 	}//end testAComparedYearCountsAsWellAndNarrowsItsOwnPeriod()
+
+	public function testEveryPeriodBlockOfASectionCountsOnceEach(): void {
+		$filters = [];
+		$rows = $this->createMock(ReportRowReader::class);
+		$rows->method('pair')->willReturn([new Register(), new Schema()]);
+		$rows->method('entities')->willReturnCallback(
+			static function (array $pair, array $filter) use (&$filters): \Generator {
+				$filters[] = $filter;
+				yield from [];
+			}
+		);
+		$template = $this->template(['logReads' => true]);
+		$template['sections'] = [['key' => 'total', 'type' => 'total', 'years' => 3, 'compareWithPreviousPeriod' => true]];
+
+		$this->generator(new ReportReadLog($rows, $this->recorder()))->generate($template, new ReportPeriod('2026-01-01', '2026-06-30'), 'csv');
+
+		// Two earlier years, the requested half year and the half year before it: four reads, each over its own period.
+		$this->assertCount(4, $filters);
+		$this->assertCount(4, array_unique(array_map('serialize', $filters)));
+	}//end testEveryPeriodBlockOfASectionCountsOnceEach()
 
 	public function testANonBooleanOptionIsRefusedBeforeAnythingIsRead(): void {
 		$query = $this->createMock(ReportSectionQuery::class);

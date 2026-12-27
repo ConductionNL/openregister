@@ -50,6 +50,9 @@ class QualityScorerTest extends TestCase {
 		$this->assertSame(0.0, $this->scorer->score($object, $rules, $this->now));
 	}
 
+	/**
+	 * @spec openspec/specs/data-quality-scoring/spec.md#scenario-weighting-biases-the-score
+	 */
 	public function testWeightingFavoursHeavyRule(): void {
 		$rules = [
 			['type' => 'required', 'field' => 'name', 'weight' => 3],
@@ -60,6 +63,9 @@ class QualityScorerTest extends TestCase {
 		$this->assertSame(0.75, $this->scorer->score($object, $rules, $this->now));
 	}
 
+	/**
+	 * @spec openspec/specs/data-quality-scoring/spec.md#scenario-invalid-format-scores-zero-for-that-rule
+	 */
 	public function testFormatEmailValidAndInvalid(): void {
 		$rules = [['type' => 'format', 'field' => 'email', 'format' => 'email']];
 		$this->assertSame(1.0, $this->scorer->score(['email' => 'a@b.co'], $rules, $this->now));
@@ -117,6 +123,9 @@ class QualityScorerTest extends TestCase {
 		$this->assertSame(1.0, $this->scorer->score($object, $rules, $this->now));
 	}
 
+	/**
+	 * @spec openspec/specs/data-quality-scoring/spec.md#scenario-status-label-derives-from-thresholds
+	 */
 	public function testStatusThresholds(): void {
 		$thresholds = ['good' => 0.8, 'fair' => 0.5];
 		$this->assertSame('good', $this->scorer->status(0.9, $thresholds));
