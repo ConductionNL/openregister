@@ -708,3 +708,5 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 - 2026-12-27T06:16:47Z bb-5 run-end 15m reason:other: little buildable without a reference stack; portaliq#5538 already in review, portaliq#5269 progress noted stories:ConductionNL/portaliq#5538,ConductionNL/portaliq#5269
 - 2026-12-27T06:19:59Z bb-1 end ConductionNL/openregister#17011 slice 10 (RecordTemplateService contract): exposed 33,125 lines
 2026-12-27T06:24:33Z bb-7 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
+- 2026-12-27T07:00:37Z bb-7 end ConductionNL/openregister#17011 slices 11-13 of task 5.1 on PR #18085 (head 16286e64): exposed code 33,125 to 32,796 lines; fixed a stale translation binding test
+- 2026-12-27T07:00:37Z bb-7 run-end 38m reason:other: story continued, next slice (Kernel value objects for property access) too large for the minutes left, claim kept stories:ConductionNL/openregister#17011
