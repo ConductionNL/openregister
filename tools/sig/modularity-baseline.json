@@ -1305,10 +1305,10 @@
  "exposed_loc": {
   "Compliance": 638,
   "Configuration": 121,
-  "Core": 13666,
+  "Core": 13712,
   "Files": 264,
   "Integrations": 2056,
-  "Kernel": 14197,
+  "Kernel": 14151,
   "Notifications": 894,
   "Platform": 0,
   "Processes": 614,
@@ -2050,7 +2050,6 @@
   "lib/Service/ObjectSource/SourcedObjectBinding.php",
   "lib/Service/ObjectSource/SourcedTable.php",
   "lib/Service/OrganisationContext.php",
-  "lib/Service/PropertyAccessRequest.php",
   "lib/Service/Quality/QualityAuditPass.php",
   "lib/Service/Quality/QualityListingRequest.php",
   "lib/Service/Quality/QualityListingWindow.php",
@@ -2078,7 +2077,6 @@
   "lib/Service/Schema/IncomingDefinition.php",
   "lib/Service/Schema/SchemaChangeRecord.php",
   "lib/Service/Schema/SchemaChangeSet.php",
-  "lib/Service/SchemaProperty.php",
   "lib/Service/SchemaTeardownOverride.php",
   "lib/Service/Schemas/ApprovalChainDeclarations.php",
   "lib/Service/Schemas/ExtendingFormDeclarationInterface.php",
@@ -2117,7 +2115,7 @@
   "lib/Support/RouteUrlTemplate.php",
   "lib/Support/UnknownFilterKeys.php"
  ],
- "kernel_loc": 17042,
+ "kernel_loc": 16996,
  "total_loc": 600224,
  "violation_degree": 0.0018
 }
