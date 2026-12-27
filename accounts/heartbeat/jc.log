@@ -777,9 +777,19 @@ pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present
 2026-12-27T10:06:37Z jc-7 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-27T10:14:02Z jc-8 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 - 2026-12-27T10:15:20Z jc-3 end ConductionNL/thematiq#3757,ConductionNL/dossiq#10354 coverage slices: 6 PRs opened (thematiq #3885 #3886 #3887 #3888 #3889 #3890, dossiq #10586); 14 reviews approved
+- 2026-12-27T10:17:27Z jc-3 run-end 39m reason:context-full-or-time (45-minute budget reached, review queue empty) stories:ConductionNL/thematiq#3757,ConductionNL/dossiq#10354
 2026-12-27T10:20:53Z jc-5 end ConductionNL/pipelinq#5603 PRs #6059 #6065 #6066 #6067 #6068 #6070 (pipelinq), ConductionNL/dossiq#10354 PR #10592; reviewed pipelinq#6061 (approve)
 - 2026-12-27T10:20:53Z jc-5 run-end 24m reason:other: budget used on cleanup slices stories:ConductionNL/pipelinq#5603,ConductionNL/dossiq#10354
 2026-12-27T10:14:02Z jc-8 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 - 2026-12-27T10:15:20Z jc-3 end ConductionNL/thematiq#3757,ConductionNL/dossiq#10354 coverage slices: 6 PRs opened (thematiq #3885 #3886 #3887 #3888 #3889 #3890, dossiq #10586); 14 reviews approved
 - 2026-12-27T10:17:27Z jc-3 run-end 39m reason:context-full-or-time (45-minute budget reached, review queue empty) stories:ConductionNL/thematiq#3757,ConductionNL/dossiq#10354
 - 2026-12-27T10:28:05Z jc-6 run-end 34m reason:context-full stories:ConductionNL/decidiq#3237
+2026-12-27T10:38:36Z jc-3 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-27T10:31:59Z jc-2 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-27T10:38:45Z jc-2 end ConductionNL/stackiq#3028 PR #3263 sync factories split
+- 2026-12-27T10:38:45Z jc-2 run-end 17m reason:other: scheduled run stopped after one slice stories:ConductionNL/stackiq#3028
+2026-12-27T10:51:34Z jc-3 end ConductionNL/shillinq#4223 slice PR #4583 (wbso manifest scenarios); pipelinq#6075 premise false, released with QUESTION
+- 2026-12-27T10:51:34Z jc-3 run-end 40m reason:tool-limit stories:ConductionNL/shillinq#4223,ConductionNL/pipelinq#6075
+2026-12-27T10:43:34Z jc-7 end ConductionNL/pipelinq#6069 PR #6071 (client portal reply resumes a waiting ticket, for portaliq#5104); dossiq#10354 slices #10593 #10595 #10596 #10598 #10599 #10600 #10601; reviewed dossiq#10588 #10589, portaliq#5568 #5569 #5570, openregister#18646 #18650 (approved); opened dossiq#10590 #10594
+- 2026-12-27T10:43:34Z jc-7 run-end 38m reason:other: review queue empty and cleanup slices taken until the 45-minute mark stories:ConductionNL/pipelinq#6069,ConductionNL/portaliq#5104,ConductionNL/dossiq#10354
+2026-12-27T10:46:08Z jc-4 start
