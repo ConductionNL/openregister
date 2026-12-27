@@ -974,3 +974,5 @@ pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PA
 2026-12-27T09:40:18Z cx-3 start pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-27T09:43:37Z cx-6 end ConductionNL/openregister#16986 draft #18589 finished and reopened ready as #18599; slices #18600 (deferral port, 3 edges) and #18605 (eDepot reporter port, 1 edge) opened; review queue empty apart from #16511 (2.3k lines, left for a fresh run)
 - 2026-12-27T09:43:37Z cx-6 run-end 54m reason:other: three slice PRs opened, review queue had only a 2.3k-line PR left with too little time for a full review stories:ConductionNL/openregister#16986
+- 2026-12-27T10:24:18Z cx-2 end ConductionNL/openregister#16986 two slices were duplicates of open PRs (closed my #18630 for cx-1's #18622; ExecutableContentDetector is already in #18487, not pushed); reviews: 6 APPROVE (18608 18609 18612 18613 16511 18617)
+- 2026-12-27T10:24:18Z cx-2 run-end 52m reason:other: time used stories:ConductionNL/openregister#16986
