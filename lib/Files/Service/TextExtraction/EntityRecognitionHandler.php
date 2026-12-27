@@ -72,13 +72,6 @@ use OCA\OpenRegister\Kernel\Contracts\TextEntityDetectorInterface;
  */
 class EntityRecognitionHandler implements TextEntityDetectorInterface, EntityVocabulary {
 
-	/**
-	 * The longest archive member path a relation keeps (the `archive_member` column's length).
-	 *
-	 * @var integer
-	 */
-	private const MEMBER_LENGTH = 1024;
-
 	// The ENTITY_TYPE_*, METHOD_* and CATEGORY_* constants are declared on EntityVocabulary.
 
 	/**
@@ -164,6 +157,13 @@ class EntityRecognitionHandler implements TextEntityDetectorInterface, EntityVoc
 	private DetectionMarker $marker;
 
 	/**
+	 * Sets where a relation's chunk came from: the file or object and the archive member.
+	 *
+	 * @var RelationSource
+	 */
+	private RelationSource $source;
+
+	/**
 	 * The person register and capacity lookups for detected persons.
 	 *
 	 * @var PersonDetectionLookups
@@ -210,6 +210,7 @@ class EntityRecognitionHandler implements TextEntityDetectorInterface, EntityVoc
 		$this->analyzeMapping = new AnalyzeEntityMapping();
 		$this->regexDetector  = new RegexEntityDetector();
 		$this->marker         = new DetectionMarker(logger: $this->logger);
+		$this->source         = new RelationSource(container: $this->backends->container);
 		$this->people         = new PersonDetectionLookups(
 			fileSettings: $this->fileSettings,
 			people: $people,
@@ -675,8 +676,7 @@ class EntityRecognitionHandler implements TextEntityDetectorInterface, EntityVoc
 	 * @throws Exception When the relation cannot be stored.
 	 */
 	private function storeRelation(EntityRelation $relation, Chunk $chunk): void {
-		$this->setRelationSource(relation: $relation, chunk: $chunk);
-		$relation->setArchiveMember(self::memberOf(chunk: $chunk));
+		$this->source->mark(relation: $relation, chunk: $chunk);
 		$this->insertUnlessStored(relation: $relation);
 	}//end storeRelation()
 
@@ -761,57 +761,6 @@ class EntityRecognitionHandler implements TextEntityDetectorInterface, EntityVoc
 			)
 		);
 	}//end alreadyStored()
-
-	/**
-	 * The archive member path a chunk belongs to, cut to the stored length; null outside an archive.
-	 *
-	 * Archive extraction writes each member's chunks under the archive file with
-	 * `positionReference.member`, so detection over the archive runs member by
-	 * member and each relation names the member its chunk came from.
-	 *
-	 * @param Chunk $chunk The chunk the entity was found in.
-	 *
-	 * @return string|null The member path, or null.
-	 *
-	 * @spec openspec/changes/archive/2026-12-05-archive-members-are-searchable/specs/text-extraction/spec.md#requirement-each-member-is-extracted-and-searchable-on-its-own-req-ams-002
-	 */
-	private static function memberOf(Chunk $chunk): ?string {
-		$member = ($chunk->getPositionReference()['member'] ?? null);
-		if (is_string($member) === false || $member === '') {
-			return null;
-		}
-
-		return mb_substr($member, 0, self::MEMBER_LENGTH);
-	}//end memberOf()
-
-	/**
-	 * Set the source references on a relation from the chunk's source type.
-	 *
-	 * @param EntityRelation $relation The relation being built.
-	 * @param Chunk          $chunk    The chunk the entity was found in.
-	 *
-	 * @return void
-	 */
-	private function setRelationSource(EntityRelation $relation, Chunk $chunk): void {
-		if ($chunk->getSourceType() === 'file') {
-			$relation->setFileId($chunk->getSourceId());
-			return;
-		}
-
-		if ($chunk->getSourceType() === 'object') {
-			$relation->setObjectId($chunk->getSourceId());
-
-			// Populate disambiguating columns so DSAR /
-			// retention-enforcement composition can resolve the
-			// owning object deterministically across magic-tables.
-			// The int `object_id` alone collides because magic-table
-			// sequences are scoped per-table.
-			$this->populateObjectContextOnRelation(
-				relation: $relation,
-				objectId: $chunk->getSourceId()
-			);
-		}
-	}//end setRelationSource()
 
 	/**
 	 * Detect entities in a text with one backend method, at the organisation's
@@ -1153,61 +1102,4 @@ class EntityRecognitionHandler implements TextEntityDetectorInterface, EntityVoc
 		return substr($scan->text, $start, $end - $start);
 	}//end extractContext()
 
-	/**
-	 * Populate the disambiguating object-context columns on a relation.
-	 *
-	 * Magic-table id sequences are scoped per-table, so the same
-	 * `object_id` int can collide across tables. Storing the owning
-	 * register slug + schema slug + object uuid makes downstream
-	 * lookups (DSAR composition, retention enforcement) deterministic.
-	 *
-	 * Best-effort: on any failure (object not found, mapper throws,
-	 * etc.) the legacy `object_id` is still set and the new columns
-	 * stay null — preserves current behaviour.
-	 *
-	 * @param EntityRelation $relation Relation being persisted.
-	 * @param int $objectId Magic-table object id.
-	 *
-	 * @return void
-	 */
-	private function populateObjectContextOnRelation(EntityRelation $relation, int $objectId): void {
-		// Resolved lazily through the injected app container (the mapper's own
-		// graph reaches back into this service's collaborators), never through
-		// `\OC::$server`: outside a booted Nextcloud that autowires an unbounded
-		// cycle and eats all memory (19 GB on 2026-09-08).
-		if ($this->backends->container === null) {
-			return;
-		}
-
-		$object = $this->contextObject(objectId: $objectId);
-		if ($object === null) {
-			// Best-effort enrichment; leave the new columns null.
-			return;
-		}
-
-		$relation->setRegisterId((string)$object->getRegister());
-		$relation->setSchemaId((string)$object->getSchema());
-		$relation->setObjectUuid((string)$object->getUuid());
-
-	}//end populateObjectContextOnRelation()
-
-	/**
-	 * The object a relation was found in, read without RBAC or multitenancy; null when it cannot be read.
-	 *
-	 * @param int $objectId The object id.
-	 *
-	 * @return mixed The object, or null.
-	 */
-	private function contextObject(int $objectId): mixed {
-		try {
-			$objectMapper = $this->backends->container->get(\OCA\OpenRegister\Db\MagicMapperInterface::class);
-			return $objectMapper->find(
-				$objectId,
-				_rbac: false,
-				_multitenancy: false
-			);
-		} catch (\Throwable $e) {
-			return null;
-		}
-	}//end contextObject()
 }//end class
