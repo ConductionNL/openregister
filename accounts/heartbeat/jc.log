@@ -890,5 +890,16 @@ pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present
 - 2026-12-27T08:55:27Z jc-8 run-end 43m reason:other: 45-minute budget used on reviews stories:ConductionNL/portaliq#5557
 2026-12-27T09:00:25Z jc-6 start
 pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-27T09:03:06Z jc-6 run-end 8m reason:other: auto mode blocked posting an APPROVE review on openregister#18537; claim released stories:none
 2026-12-27T09:04:48Z jc-1 end reviews: launchpad#4859,#4860 openregister#18488,#18379,#18381,#18409,#18380,#18420 pipelinq#5967,#5966,#5971 stackiq#3209,#3240,#3228 portaliq#5513,#5516 keepiq#2625 shillinq#4185 approved; fixed+handed back integriq#5033 (registerFunctions void) and openregister#18180 (readonly props in takePlatform)
 - 2026-12-27T09:04:48Z jc-1 run-end 42m reason:other: review queue worked until the 45 minutes were used, no budget stop stories:none
+2026-12-27T09:06:33Z jc-7 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-27T09:31:43Z jc-5 end ConductionNL/openregister#16935 FIXED: tests for 11 new Flow classes (6d8d3416); also reviewed shillinq#4515, #4521, openregister#16887 (approved), #16578 (approved, then FIXED with 5 new test files, 12497516); closed portaliq#5139 as already on main
+- 2026-12-27T09:31:43Z jc-5 run-end 37m reason:other: review queue was claimed by siblings faster than I could take PRs, unit tests are done in the apps I checked (filinq, keepiq, launchpad, versioniq) and the open scenario work needs a live stack stories:ConductionNL/openregister#16935,ConductionNL/openregister#16578,ConductionNL/portaliq#5139,ConductionNL/filinq#3084
+- 2026-12-27T09:07:02Z jc-2 end ConductionNL/pipelinq#6042 PR #6043 open; portaliq#5557 PR #5558 open (PHPUnit 13 fixes, claim kept); hermiq#2769 closed
+- 2026-12-27T09:07:02Z jc-2 run-end 41m reason:other: ran to the 45 minute mark, reviews lost to faster reviewers, then built stories stories:ConductionNL/portaliq#5557,ConductionNL/pipelinq#6042,ConductionNL/hermiq#2769
+2026-12-27T09:10:25Z jc-3 end reviews: openregister#16614, shillinq#4534, pipelinq#6014, pipelinq#6015, pipelinq#6001, shillinq#4556 approved; openregister#16942 closed (overtaken by main)
+- 2026-12-27T09:10:25Z jc-3 run-end 37m reason:other: review queue emptied (remaining PRs claimed by other workers); no story picked stories:ConductionNL/openregister#16614,ConductionNL/shillinq#4534,ConductionNL/pipelinq#6014,ConductionNL/pipelinq#6015,ConductionNL/pipelinq#6001,ConductionNL/shillinq#4556
+2026-12-27T09:13:39Z jc-8 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-27T09:39:00Z jc-3 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-27T09:24:32Z jc-1 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
