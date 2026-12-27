@@ -681,7 +681,7 @@ Controller/Trait/ResolvesLinkedObjectTrait.php,14,Controller,Service,Service/Con
 Controller/Trait/ResolvesRegisterAndSchemaTrait.php,41,Controller,Service,Service/Controller/Trait/ResolvesRegisterAndSchemaTrait.php,0,409,Core
 Controller/TransferController.php,150,Controller,Access,Access/Controller/TransferController.php,0,,Compliance
 Controller/TransitionController.php,103,Controller,Flows,Flows/Controller/TransitionController.php,0,,Processes
-Controller/TranslationController.php,161,Controller,Flows,Flows/Controller/TranslationController.php,0,,Configuration
+Controller/TranslationController.php,161,Controller,Flows,Flows/Controller/TranslationController.php,0,,Core
 Controller/UiController.php,113,Controller,Configuration,Configuration/Controller/UiController.php,0,,Configuration
 Controller/UrnController.php,82,Controller,Service,Service/Controller/UrnController.php,0,,Core
 Controller/UserSettingsController.php,127,Controller,Configuration,Configuration/Controller/UserSettingsController.php,0,,Configuration
@@ -6356,7 +6356,7 @@ Controller/Support/AuditObjectLogPages.php,,Controller,,,,,Compliance
 Controller/Support/AuditObjectLogs.php,,Controller,,,,,Compliance
 Controller/Support/AuditTrailDesks.php,,Controller,,,,,Compliance
 Controller/Support/AppStoreCacheFiles.php,,Controller,,,,,Configuration
-Controller/Support/BulkTranslation.php,,Controller,,,,,Configuration
+Controller/Support/BulkTranslation.php,,Controller,,,,,Core
 Controller/Support/CacheSettingsControllerServices.php,,Controller,,,,,Configuration
 Controller/Support/ChatFamilyControllerInterface.php,,Controller,,,,,Platform
 Controller/Support/ChatHealthControllerServices.php,,Controller,,,,,Platform
@@ -6396,10 +6396,10 @@ Controller/Support/RepositoryCallFailure.php,,Controller,,,,,Configuration
 Controller/Support/SearchTrailPageLinks.php,,Controller,,,,,Compliance
 Controller/Support/SearchTrailExportFile.php,,Controller,,,,,Compliance
 Controller/Support/SearchTrailQueryParams.php,,Controller,,,,,Compliance
-Controller/Support/TranslationFilter.php,,Controller,,,,,Configuration
-Controller/Support/TranslationSearchOptions.php,,Controller,,,,,Configuration
-Controller/Support/TranslationSearchRequest.php,,Controller,,,,,Configuration
-Controller/Support/TranslationSlot.php,,Controller,,,,,Configuration
+Controller/Support/TranslationFilter.php,,Controller,,,,,Core
+Controller/Support/TranslationSearchOptions.php,,Controller,,,,,Core
+Controller/Support/TranslationSearchRequest.php,,Controller,,,,,Core
+Controller/Support/TranslationSlot.php,,Controller,,,,,Core
 Controller/Support/UserSettingsControllerServices.php,,Controller,,,,,Configuration
 Controller/Support/ValidationSettingsControllerServices.php,,Controller,,,,,Configuration
 Db/SchemaMapper/ReferenceLoops.php,,Db,,,,,Processes
