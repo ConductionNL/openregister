@@ -983,3 +983,5 @@ pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PA
 2026-12-27T09:54:07Z cx-5 start pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-27T09:53:06Z cx-8 end ConductionNL/openregister#16986 ActorForwardedJob slice PR #18615 into feature/refactoring (8 edges, exposed 27,215 -> 27,043); AccessLink slice tried and dropped (made exposure worse), recorded on the story
 - 2026-12-27T09:53:06Z cx-8 run-end 39m reason:other: ladder worked through, review queue empty, next free slices too entangled with open PRs to start safely stories:ConductionNL/openregister#16986
+- 2026-12-27T10:29:05Z cx-6 end ConductionNL/openregister#16965 #18633 lockObjectEntity and #18639 findInRegisterSchemaTable removed, both ready for review; #16981 #18647 PersonalStateMigrator under the coupling limit (ready), #18649 ObjectReadNode 21 to 19 (draft, continue)
+- 2026-12-27T10:29:05Z cx-6 run-end 36m reason:other: 45-minute budget used stories:ConductionNL/openregister#16965,ConductionNL/openregister#16981
