@@ -5984,6 +5984,7 @@ Service/Audit/ReadRuleCallers.php,,Service,Core,,0,,Core
 Service/Audit/ReadRuleRequests.php,,Service,Core,,0,,Core
 Migration/Version1Date20261124210000.php,,Migration,,,,,Compliance
 Contract/FileTextReaderInterface.php,53,Contract,Contract,Contract/FileTextReaderInterface.php,0,,Kernel
+Files/Service/TextExtraction/ExtractionTarget.php,58,Files,Files,Files/Service/TextExtraction/ExtractionTarget.php,0,,Files
 Files/Service/TextExtraction/FileTextReader.php,119,Files,Files,Files/Service/TextExtraction/FileTextReader.php,0,,Files
 Service/Schemas/PortalPropertyPolicy.php,,Service,,,,,Core
 Exception/PortalPropertyRefusedException.php,,Exception,,,,,Kernel
@@ -6359,6 +6360,7 @@ Controller/Support/LinkedSourceActions.php,,Controller,,,,,Kernel
 Controller/Support/LinkedSourceResponses.php,,Controller,,,,,Kernel
 Service/Flow/FlowDraftPins.php,,Service,,,,,Processes
 Controller/FlowPinController.php,,Controller,,,,,Processes
+Controller/FlowRedeclareController.php,,Controller,,,,,Processes
 Kernel/Contracts/Core/RetainedAuditRowInterface.php,,Kernel,,,,,Core
 Db/ServiceAliases.php,,Db,,,,,Kernel
 Controller/Support/DraftTarget.php,,Controller,,,,,Core

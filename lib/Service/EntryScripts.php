@@ -62,6 +62,7 @@ final class EntryScripts implements EntryScriptChunksInterface {
 	 *
 	 * @spec openspec/specs/integration-registry/spec.md#requirement-a-leafs-client-half-must-be-loaded-on-consuming-pages
 	 */
+	#[\Override]
 	public function chunks(string $appId, string $entry): ?array {
 		return (new ScriptManifestLoader())->resolveEntryScripts(appId: $appId, entry: $entry);
 	}//end chunks()
