@@ -59,8 +59,7 @@ final class NoteAudienceCheck {
 	 * @spec openspec/specs/object-interactions/spec.md
 	 */
 	public function of(array $data): array {
-		$requested = ($data['audienceGroups'] ?? null);
-		if ($requested === null || $requested === [] || $requested === '') {
+		if (self::namesNoGroups(requested: ($data['audienceGroups'] ?? null)) === true) {
 			return ['groups' => [], 'refusal' => null];
 		}
 
@@ -71,6 +70,17 @@ final class NoteAudienceCheck {
 
 		return $this->restrictedAudience(audience: $audience, data: $data);
 	}//end of()
+
+	/**
+	 * Whether the requested audience names no groups: absent, an empty list or an empty string.
+	 *
+	 * @param mixed $requested The request's `audienceGroups`.
+	 *
+	 * @return bool
+	 */
+	private static function namesNoGroups(mixed $requested): bool {
+		return $requested === null || $requested === [] || $requested === '';
+	}//end namesNoGroups()
 
 	/**
 	 * The groups a note restricted to named groups is for, checked against the payload's visibility.

@@ -583,15 +583,26 @@ final class NotificationAnnotationValidator implements NotificationAnnotationVal
 			return $this->isUrlFieldInvalid(hook: $hook);
 		}
 
+		return self::isHttpUrl(hook: $hook) === false;
+	}//end isWebhookUrlMissing()
+
+	/**
+	 * Whether a webhook block carries a valid http or https `url`.
+	 *
+	 * @param mixed $hook The declared webhook block.
+	 *
+	 * @return bool
+	 */
+	private static function isHttpUrl(mixed $hook): bool {
 		if (is_array($hook) === false || empty($hook['url']) === true || is_string($hook['url']) === false
 			|| filter_var($hook['url'], FILTER_VALIDATE_URL) === false
 		) {
-			return true;
+			return false;
 		}
 
 		$scheme = strtolower((string)parse_url($hook['url'], PHP_URL_SCHEME));
-		return in_array($scheme, ['http', 'https'], true) === false;
-	}//end isWebhookUrlMissing()
+		return in_array($scheme, ['http', 'https'], true) === true;
+	}//end isHttpUrl()
 
 	/**
 	 * Whether a `webhook` block's `urlField` is not a plain property name, or the block is persistent.

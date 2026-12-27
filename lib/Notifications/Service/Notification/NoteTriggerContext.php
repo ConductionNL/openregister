@@ -140,12 +140,23 @@ class NoteTriggerContext {
 			return [];
 		}
 
+		return self::audienceGroups(metaData: $metaData);
+	}//end audienceOf()
+
+	/**
+	 * The audience groups in a note's metadata; none when it names none.
+	 *
+	 * @param mixed $metaData The note's metadata.
+	 *
+	 * @return array<int, string>
+	 */
+	private static function audienceGroups(mixed $metaData): array {
 		if (is_array($metaData) === false || is_array($metaData['audienceGroups'] ?? null) === false) {
 			return [];
 		}
 
 		return array_values(array_filter($metaData['audienceGroups'], 'is_string'));
-	}//end audienceOf()
+	}//end audienceGroups()
 
 	/**
 	 * The context with `note.author` and `note.excerpt` added.
