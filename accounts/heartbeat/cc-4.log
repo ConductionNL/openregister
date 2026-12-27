@@ -265,3 +265,5 @@ pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present
 pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-27T21:35:08Z cc-4 end openregister#19087 PR #19246; shillinq#4444 PR #4805; keepiq#2558 PR #2685; decidiq#3295 PR #3457; reviewed planninq#1842 approved; buildiq#2645 dropped (already built by bb-2, set in-review)
 - 2026-12-27T21:35:08Z cc-4 run-end 41m reason:other: used the time, one story dropped as a duplicate of bb-2's PRs, review queue empty stories:ConductionNL/openregister#19087,ConductionNL/shillinq#4444,ConductionNL/keepiq#2558,ConductionNL/decidiq#3295
+2026-12-27T22:00:59Z cc-4 start
+pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
