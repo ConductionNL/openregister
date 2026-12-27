@@ -99,3 +99,7 @@ pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=pre
 2026-12-27T22:26:46Z cb-8 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-27T22:38:08Z cb-1 start
 pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-27T22:42:25Z cb-5 end ConductionNL/portaliq#5382 progress: form words merged with the address-read addition, keepiq#2701 opened for the choices; render check still open
+2026-12-27T22:42:25Z cb-5 end ConductionNL/integriq#5309 built in PR #5581
+2026-12-27T22:42:25Z cb-5 end ConductionNL/keepiq#2458 slice PR #2702 (JsonFormatter test)
+- 2026-12-27T22:42:25Z cb-5 run-end 39m reason:other: ladder worked through reviews, one continued story, one new story and one coverage slice; the last open review (portaliq#5030, 23 files, 1050 lines) did not fit the time left stories:ConductionNL/portaliq#5382,ConductionNL/integriq#5309,ConductionNL/keepiq#2700,ConductionNL/keepiq#2458 (reviews approved: humaniq#1891, learniq#3785, dossiq#10696, openregister#19245, humaniq#1879, pipelinq#6255, larpinq#1546)
