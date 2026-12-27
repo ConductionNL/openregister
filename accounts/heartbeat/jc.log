@@ -990,3 +990,13 @@ pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present
 2026-12-27T17:46:31Z jc-4 budget-stop n/a/98
 - 2026-12-27T17:46:31Z jc-4 run-end 1m reason:other: budget-stop week 98% stories:none
 2026-12-27T17:59:30Z jc-6 start pat-check jc as=juanclaude-conduction verdict=NO-GRAPHQL (usage file 52m old, ignored)
+2026-12-27T18:07:24Z jc-7 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL (usage file 60m old, ignored)
+2026-12-27T18:14:06Z jc-8 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-27T18:14:06Z jc-8 budget-stop n/a/99
+- 2026-12-27T18:14:06Z jc-8 run-end 2m reason:other: budget-stop (week 99%) stories:
+2026-12-27T18:24:25Z jc-1 start
+2026-12-27T18:24:25Z jc-1 budget-stop n/a/99
+- 2026-12-27T18:24:25Z jc-1 run-end 1m reason:other: budget-stop (week 99%) stories:
+2026-12-27T18:31:32Z jc-2 start
+2026-12-27T18:31:32Z jc-2 budget-stop n/a/99
+- 2026-12-27T18:31:32Z jc-2 run-end 1m reason:other: budget-stop week 99% stories:none
