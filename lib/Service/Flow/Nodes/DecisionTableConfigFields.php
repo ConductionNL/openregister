@@ -48,6 +48,8 @@ class DecisionTableConfigFields {
 	 * Every field, in form order.
 	 *
 	 * @return array<int, array<string, mixed>> The field descriptions.
+	 *
+	 * @spec openspec/specs/flow-decision-tables/spec.md#requirement-the-node-describes-its-own-form-and-writes-an-optional-evaluation-record
 	 */
 	public function all(): array {
 		return [
