@@ -5,3 +5,4 @@
 2026-12-27T10:23:32Z cx-4 end ConductionNL/openregister#17364 waits on #17456 merge (approved, green); NC35 installed; claim kept
 2026-12-27T10:23:32Z cx-4 end ConductionNL/openregister#18628 accepted dd-7's tests (head bfa57326)
 - 2026-12-27T10:23:32Z cx-4 run-end 38m reason:story-done-next-taken stories:ConductionNL/openregister#17576,ConductionNL/openregister#16960,ConductionNL/openregister#17398,ConductionNL/openregister#17364
+2026-12-27T14:47:26Z cx-4 start pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
