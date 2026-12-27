@@ -1516,6 +1516,8 @@ pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present
 2026-12-27T20:29:06Z cc-8 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 - 2026-12-27T20:29:56Z cc-6 end ConductionNL/launchpad#4810 slices: PRs #4955 #4956 #4957 #4958
 - 2026-12-27T20:29:56Z cc-6 run-end 20m reason:other: four phpmd slices done, session budget stop stories:ConductionNL/launchpad#4810
+2026-12-27T20:40:33Z cc-1 start
+pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 - 2026-12-27T20:42:15Z cc-5 end ConductionNL/shillinq#4771 reviewed, APPROVE
 - 2026-12-27T20:42:15Z cc-5 run-end 35m reason:other: review queue empty and no ready story fitting the minutes left; three stacked thematiq PRs open stories:ConductionNL/thematiq#3742
 2026-12-27T20:40:33Z cc-1 start
@@ -1532,3 +1534,5 @@ pat-check cc3 as=ClaudiaCodeConduction expected=none pat=present source=PAT type
 - 2026-12-27T21:01:36Z cc-3 run-end 30m reason:other: ran short of tool budget on this run, 3 stories worked stories:ConductionNL/.github#1211,ConductionNL/.github#1185,ConductionNL/decidiq#3418
 2026-12-27T20:56:59Z cc-7 end ConductionNL/versioniq#1207 PR #1302 (RevokedCertificateStore tests); humaniq#1748 PR #1871 (EmployeeFieldFill tests); learniq#3614 PRs #3768, #3769 (scenario markers); reviews approved: openregister#19203, workspace-demo#412, thematiq#3933, thematiq#3936, design-system#1602, humaniq#1875, shillinq#4777
 - 2026-12-27T20:56:59Z cc-7 run-end 34m reason:other: review queue empty and the remaining coverage gaps found need e2e runs the sandbox cannot make stories:ConductionNL/versioniq#1207,ConductionNL/humaniq#1748,ConductionNL/learniq#3614
+2026-12-27T21:08:48Z cc-5 start
+pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
