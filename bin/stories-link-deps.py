@@ -188,9 +188,9 @@ def link_story(story, dry, report):
     if not named:
         return None
     have = existing_links(repo, num)
-    added = []
+    added, unread = [], []
     for r, n in named:
-        for br, bn in blocker_issues(r, n, report):
+        for br, bn in blocker_issues(r, n, unread):
             if (br, bn) == (repo, num) or (br, bn) in have:
                 continue
             have.add((br, bn))
@@ -201,6 +201,7 @@ def link_story(story, dry, report):
                     report.append(f"{name(repo, num)}: link to {name(br, bn)} refused ({e})")
                     continue
             added.append(name(br, bn))
+    report += [f"{name(repo, num)} names {line}" for line in unread if f"{name(repo, num)} names {line}" not in report]
     if added and not dry:
         gh(f"repos/{repo}/issues/{num}/comments", "-X", "POST",
            data={"body": f"{MARK} as native links, so it is released when they close: {', '.join(added)}."})
