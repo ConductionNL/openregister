@@ -99,42 +99,6 @@ class EntityRecognitionHandler implements TextEntityDetectorInterface, EntityVoc
 		'entities' => [],
 	];
 
-	/**
-	 * The regex pattern definitions the regex method detects with: entity type, pattern,
-	 * category and confidence.
-	 *
-	 * @var array<array{type: string, pattern: string, category: string, confidence: float}>
-	 */
-	private const REGEX_PATTERNS = [
-		[
-			'type' => self::ENTITY_TYPE_EMAIL,
-			'pattern' => '/\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Z|a-z]{2,}\b/',
-			'category' => self::CATEGORY_PERSONAL_DATA,
-			'confidence' => 0.9,
-		],
-		[
-			'type' => self::ENTITY_TYPE_PHONE,
-			// A phone number, not any run of digits: an international number
-			// (+ or 00, a country code, 7-13 digits, an optional (0)), a Dutch
-			// national one (0 and nine more digits) or a 3-3-4 number with
-			// separators, each standing alone. The old `\+?[1-9]\d{1,14}` read
-			// every year and amount as a phone (a PDF's CreationDate then
-			// failed redaction) and cut '06-12345678' to '12345678'.
-			'pattern' => '/(?<![\w+])(?:'
-				.'(?:\+|00)[1-9]\d{0,2}(?:[\s.-]?\(0\))?(?:[\s.-]?\d){6,12}'
-				.'|0(?:[\s.-]?\d){9}'
-				.'|\(?\d{3}\)?[-.\s]\d{3}[-.\s]\d{4}'
-				.')(?!\w)/',
-			'category' => self::CATEGORY_PERSONAL_DATA,
-			'confidence' => 0.7,
-		],
-		[
-			'type' => self::ENTITY_TYPE_IBAN,
-			'pattern' => '/[A-Z]{2}\d{2}[A-Z0-9]{4}\d{7}([A-Z0-9]?){0,16}/',
-			'category' => self::CATEGORY_SENSITIVE_PII,
-			'confidence' => 0.8,
-		],
-	];
 
 	/**
 	 * The organisation's detection threshold (REQ-ADI-007).
@@ -193,6 +157,13 @@ class EntityRecognitionHandler implements TextEntityDetectorInterface, EntityVoc
 	private OpenAnonymiserClient $openAnonymiser;
 
 	/**
+	 * Matches the generic regex patterns.
+	 *
+	 * @var RegexEntityDetector
+	 */
+	private RegexEntityDetector $regexDetector;
+
+	/**
 	 * Finds or creates the catalogue entity a detection belongs to.
 	 *
 	 * @var DetectedEntityStore
@@ -230,6 +201,7 @@ class EntityRecognitionHandler implements TextEntityDetectorInterface, EntityVoc
 	private function wireAnalyzeCollaborators(): void {
 		$this->analyzeClient  = new AnalyzeServiceClient(backends: $this->backends, logger: $this->logger);
 		$this->analyzeMapping = new AnalyzeEntityMapping();
+		$this->regexDetector  = new RegexEntityDetector();
 		$this->entityStore    = new DetectedEntityStore(stores: $this->stores);
 		$this->openAnonymiser = new OpenAnonymiserClient(
 			backends: $this->backends,
@@ -1222,89 +1194,8 @@ class EntityRecognitionHandler implements TextEntityDetectorInterface, EntityVoc
 	 * @return array Detected entities with type, value, category, position, and confidence.
 	 */
 	private function detectWithRegex(EntityDetectionQuery $query): array {
-		// Country-specific identifiers (a BSN, a Dutch plate) are not here:
-		// the enabled jurisdiction pattern sets run after every method
-		// (or#4104), see detectEntities().
-		$entities = $this->matchRegexPatterns(query: $query);
-
-		// Filter by confidence threshold.
-		$confidenceThreshold = $query->confidenceThreshold;
-		return array_filter(
-			$entities,
-			fn ($e) => $e['confidence'] >= $confidenceThreshold
-		);
+		return $this->regexDetector->detect(query: $query);
 	}//end detectWithRegex()
-
-	/**
-	 * Match the generic regex patterns the query asks for.
-	 *
-	 * @param EntityDetectionQuery $query Text and entity filter.
-	 *
-	 * @return array Matched entities, unfiltered by confidence.
-	 */
-	private function matchRegexPatterns(EntityDetectionQuery $query): array {
-		$entities = [];
-		foreach ($this->getRegexPatterns() as $patternDef) {
-			// Skip entity types not requested.
-			if ($query->wants(type: $patternDef['type']) === false) {
-				continue;
-			}
-
-			$entities = array_merge($entities, $this->matchRegexPattern(patternDef: $patternDef, text: $query->text));
-		}
-
-		return $entities;
-	}//end matchRegexPatterns()
-
-	/**
-	 * Match one regex pattern definition against the text.
-	 *
-	 * @param array  $patternDef Pattern definition (type, pattern, category, confidence).
-	 * @param string $text       Text to analyse.
-	 *
-	 * @return array The entities the pattern matched.
-	 */
-	private function matchRegexPattern(array $patternDef, string $text): array {
-		$entities = [];
-		if (preg_match_all($patternDef['pattern'], $text, $matches, PREG_OFFSET_CAPTURE) > 0) {
-			foreach ($matches[0] as $match) {
-				$entities[] = self::regexEntity(patternDef: $patternDef, match: $match);
-			}
-		}
-
-		return $entities;
-	}//end matchRegexPattern()
-
-	/**
-	 * One regex match as a detected entity.
-	 *
-	 * @param array $patternDef Pattern definition (type, pattern, category, confidence).
-	 * @param array $match      The matched text and its byte offset.
-	 *
-	 * @return array The entity.
-	 */
-	private static function regexEntity(array $patternDef, array $match): array {
-		return [
-			'type' => $patternDef['type'],
-			'value' => $match[0],
-			'category' => $patternDef['category'],
-			'position_start' => $match[1],
-			'position_end' => $match[1] + strlen($match[0]),
-			'confidence' => $patternDef['confidence'],
-		];
-	}//end regexEntity()
-
-	/**
-	 * Get regex pattern definitions for entity detection.
-	 *
-	 * Returns an array of pattern definitions, each containing the entity type,
-	 * regex pattern, category, and confidence level.
-	 *
-	 * @return array<array{type: string, pattern: string, category: string, confidence: float}> Pattern definitions.
-	 */
-	private function getRegexPatterns(): array {
-		return self::REGEX_PATTERNS;
-	}//end getRegexPatterns()
 
 	/**
 	 * Detect entities using Presidio service.
