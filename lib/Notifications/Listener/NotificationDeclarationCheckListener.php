@@ -64,18 +64,28 @@ final class NotificationDeclarationCheckListener implements IEventListener {
 			return;
 		}
 
-		$logger = $this->logger;
-		$event->addAt(
-			position: SchemaDeclarationOrder::NOTIFICATIONS,
-			check: static function (Schema $schema) use ($logger, $event): void {
-				$check = new NotificationAnnotationCheck(logger: $logger);
-				if ($event->warnsOnUnlinkableNotificationActions() === true) {
-					$check->warn(schema: $schema);
-					return;
-				}
-
-				$check->check(schema: $schema);
-			}
-		);
+		$event->addAt(position: SchemaDeclarationOrder::NOTIFICATIONS, check: $this->checkFor(event: $event));
 	}//end handle()
+
+	/**
+	 * The notification declaration check for one save: it warns instead of refusing when the event asks for that.
+	 *
+	 * @param SchemaDeclarationChecksInterface $event The schema declaration checks being collected.
+	 *
+	 * @return \Closure(Schema): void The check.
+	 *
+	 * @spec openspec/specs/notificatie-engine/spec.md
+	 */
+	private function checkFor(SchemaDeclarationChecksInterface $event): \Closure {
+		$logger = $this->logger;
+		return static function (Schema $schema) use ($logger, $event): void {
+			$check = new NotificationAnnotationCheck(logger: $logger);
+			if ($event->warnsOnUnlinkableNotificationActions() === true) {
+				$check->warn(schema: $schema);
+				return;
+			}
+
+			$check->check(schema: $schema);
+		};
+	}//end checkFor()
 }//end class
