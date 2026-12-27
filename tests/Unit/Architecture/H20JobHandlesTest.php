@@ -21,9 +21,10 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Architecture;
 
-use OCA\OpenRegister\BackgroundJob\ActorForwardedJob;
 use OCA\OpenRegister\BackgroundJob\AnnotationNotificationDispatchJob;
 use OCA\OpenRegister\BackgroundJob\AutoTransitionJob;
+use OCA\OpenRegister\Kernel\Contracts\Core\ActorForwardedRunInterface;
+use OCP\BackgroundJob\QueuedJob;
 use OCA\OpenRegister\BackgroundJob\ProcessesJobHandlesInterface;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
@@ -54,7 +55,12 @@ final class H20JobHandlesTest extends TestCase {
 	#[DataProvider('jobs')]
 	public function testTheHandleIsTheJobClass(string $handle, string $class): void {
 		$this->assertSame($class, $handle);
-		$this->assertContains(ActorForwardedJob::class, class_parents($class), $class . ' is an actor-forwarded job');
+		$this->assertContains(QueuedJob::class, class_parents($class), $class . ' is a queued job');
+		$types = array_map(
+			static fn (\ReflectionParameter $parameter): string => (string) $parameter->getType(),
+			(new \ReflectionMethod($class, '__construct'))->getParameters()
+		);
+		$this->assertContains(ActorForwardedRunInterface::class, $types, $class . ' runs as the forwarded actor through the Kernel port');
 	}//end testTheHandleIsTheJobClass()
 
 	#[DataProvider('jobs')]

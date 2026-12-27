@@ -93,7 +93,18 @@ class ReportTemplateController extends Controller {
 			return new JSONResponse(data: ['error' => '`templateId` is required'], statusCode: Http::STATUS_BAD_REQUEST);
 		}
 
-		$format = strtolower((string)$this->request->getParam(key: 'format', default: 'pdf'));
+		return $this->render(templateId: $templateId, format: strtolower((string)$this->request->getParam(key: 'format', default: 'pdf')));
+	}//end generate()
+
+	/**
+	 * Render the template over its period: the figures as JSON, else the file as a download, or the failure's answer.
+	 *
+	 * @param string $templateId The template's numeric id, uuid or slug.
+	 * @param string $format     The output format, lowercased.
+	 *
+	 * @return DataDownloadResponse|JSONResponse
+	 */
+	private function render(string $templateId, string $format): DataDownloadResponse|JSONResponse {
 		try {
 			$template = $this->boundTemplate(identifier: $templateId);
 			$period = $this->period(template: $template);
@@ -107,7 +118,7 @@ class ReportTemplateController extends Controller {
 		}
 
 		return new DataDownloadResponse(data: $rendered['bytes'], filename: $rendered['filename'], contentType: $rendered['mime']);
-	}//end generate()
+	}//end render()
 
 	/**
 	 * The template with the sent parameter values bound into its filters.

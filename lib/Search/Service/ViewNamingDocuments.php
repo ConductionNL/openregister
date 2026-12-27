@@ -54,8 +54,27 @@ class ViewNamingDocuments implements ViewNamingDocumentsInterface {
 	 */
 	#[\Override]
 	public function namingDocuments(): array {
+		$documents = [];
+		foreach ($this->readableViews() as $view) {
+			if (($view instanceof ViewInterface) === true) {
+				$documents[] = self::documentOf(view: $view);
+			}
+		}
+
+		return $documents;
+	}//end namingDocuments()
+
+	/**
+	 * Every saved view, or none when the list cannot be read; the failure is
+	 * logged, since the rename preview then does not check views.
+	 *
+	 * @return array<mixed> The views.
+	 *
+	 * @spec openspec/changes/archive/2026-12-05-modelling-rename-without-loss/tasks.md#1.2
+	 */
+	private function readableViews(): array {
 		try {
-			$views = $this->views->findAll();
+			return $this->views->findAll();
 		} catch (Throwable $e) {
 			$this->logger->warning(
 				message: '[ViewNamingDocuments] Could not list the saved views; the rename preview does not check them',
@@ -63,24 +82,22 @@ class ViewNamingDocuments implements ViewNamingDocumentsInterface {
 			);
 			return [];
 		}
-
-		$views = array_filter($views, static fn (mixed $view): bool => $view instanceof ViewInterface);
-
-		return array_values(array_map(static fn (ViewInterface $view): array => self::documentOf(view: $view), $views));
-	}//end namingDocuments()
+	}//end readableViews()
 
 	/**
-	 * One saved view as a naming document: its id, its name, and the query and presentation that may name a schema.
+	 * One saved view as a naming document: its uuid (else id), name, query and presentation.
 	 *
 	 * @param ViewInterface $view The saved view.
 	 *
 	 * @return array{kind: string, id: mixed, name: string|null, content: array<mixed>}
+	 *
+	 * @spec openspec/changes/archive/2026-12-05-modelling-rename-without-loss/tasks.md#1.2
 	 */
 	private static function documentOf(ViewInterface $view): array {
 		return [
-			'kind' => 'view',
-			'id' => ($view->getUuid() ?? $view->getId()),
-			'name' => $view->getName(),
+			'kind'    => 'view',
+			'id'      => ($view->getUuid() ?? $view->getId()),
+			'name'    => $view->getName(),
 			'content' => ['query' => ($view->getQuery() ?? []), 'presentation' => ($view->getPresentation() ?? [])],
 		];
 	}//end documentOf()

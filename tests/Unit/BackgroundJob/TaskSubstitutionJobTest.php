@@ -181,6 +181,26 @@ class TaskSubstitutionJobTest extends TestCase {
 	}//end testFourHundredFiftyTasksTakeThreeRuns()
 
 	/**
+	 * A full page requeues the normalised arguments, in their order, with the last id as watermark.
+	 *
+	 * @return void
+	 */
+	public function testAFullPageRequeuesTheNormalisedArguments(): void {
+		$page = [];
+		for ($id = 1; $id <= 200; $id++) {
+			$page[] = $this->task(id: $id, assignee: 'anna');
+		}
+
+		$this->tasks->expects($this->once())->method('findOpenAssignedTo')->with('anna', 0, 200)->willReturn($page);
+		$this->jobs->expects($this->once())->method('add')->with(
+			TaskSubstitutionJob::class,
+			$this->identicalTo(['mode' => 'start', 'uid' => 'anna', 'absenceId' => '', 'standIn' => 'chris', 'after' => 200])
+		);
+
+		$this->assertSame(200, $this->job()->process(argument: ['standIn' => ' chris ', 'uid' => ' anna ', 'mode' => 'start']));
+	}//end testAFullPageRequeuesTheNormalisedArguments()
+
+	/**
 	 * One failing task is logged and the rest still run.
 	 *
 	 * @return void

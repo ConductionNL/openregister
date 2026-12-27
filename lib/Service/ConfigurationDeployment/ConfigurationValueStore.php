@@ -78,22 +78,6 @@ class ConfigurationValueStore {
 	/**
 	 * Read one address.
 	 *
-	 * @param string      $layer     The layer.
-	 * @param string|null $layerRef  The layer reference, null at instance level.
-	 * @param string      $configKey The configuration key.
-	 *
-	 * @return ConfigurationSnapshot What the address holds, and where it came from.
-	 *
-	 * @spec openspec/specs/configuration-deployment/spec.md
-	 */
-	public function read(string $layer, ?string $layerRef, string $configKey): ConfigurationSnapshot {
-		return $this->readAt(address: new ConfigurationAddress(layer: $layer, layerRef: $layerRef, configKey: $configKey));
-
-	}//end read()
-
-	/**
-	 * Read one address.
-	 *
 	 * @param ConfigurationAddress $address The layer, layer reference and key.
 	 *
 	 * @return ConfigurationSnapshot What the address holds, and where it came from.
@@ -228,22 +212,6 @@ class ConfigurationValueStore {
 		);
 
 	}//end rowAt()
-
-	/**
-	 * Remove one address, returning what it takes to put it back.
-	 *
-	 * @param string      $layer     The layer.
-	 * @param string|null $layerRef  The layer reference.
-	 * @param string      $configKey The configuration key.
-	 *
-	 * @return array<string, mixed> The undo entry for this removal.
-	 *
-	 * @spec openspec/specs/configuration-deployment/spec.md
-	 */
-	public function remove(string $layer, ?string $layerRef, string $configKey): array {
-		return $this->removeAt(address: new ConfigurationAddress(layer: $layer, layerRef: $layerRef, configKey: $configKey));
-
-	}//end remove()
 
 	/**
 	 * Remove one address, returning what it takes to put it back.

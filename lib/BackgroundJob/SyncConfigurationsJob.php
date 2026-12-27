@@ -313,25 +313,38 @@ class SyncConfigurationsJob extends TimedJob {
 		}
 
 		foreach ($schemas as $slug => $schema) {
-			if (is_array($schema) === false) {
-				continue;
+			$schemaConfiguration = self::importedConfiguration(schema: $schema);
+			if ($schemaConfiguration !== null) {
+				self::refuseElevatedActions(slug: (string)$slug, declared: ($schemaConfiguration[self::ACTION_BLOCK] ?? null));
 			}
-
-			if (is_string($schema['configuration'] ?? null) === true) {
-				$schema['configuration'] = json_decode($schema['configuration'], true);
-			}
-
-			// Read the configuration the way Schema::hydrate() will store it: top-level
-			// `x-openregister-*` blocks fold into `configuration` on import.
-			$folded = (new TopLevelAnnotationFold())->folded(object: $schema);
-			$schemaConfiguration = ($folded['configuration'] ?? []);
-			if (is_array($schemaConfiguration) === false) {
-				continue;
-			}
-
-			self::refuseElevatedActions(slug: (string)$slug, declared: ($schemaConfiguration[self::ACTION_BLOCK] ?? null));
 		}
 	}//end refuseElevation()
+
+	/**
+	 * A schema's configuration the way Schema::hydrate() will store it: a JSON
+	 * string decoded, and top-level `x-openregister-*` blocks folded into
+	 * `configuration` as on import.
+	 *
+	 * @param mixed $schema The schema as the configuration declares it.
+	 *
+	 * @return array<string, mixed>|null The configuration, null when there is none to read.
+	 */
+	private static function importedConfiguration(mixed $schema): ?array {
+		if (is_array($schema) === false) {
+			return null;
+		}
+
+		if (is_string($schema['configuration'] ?? null) === true) {
+			$schema['configuration'] = json_decode($schema['configuration'], true);
+		}
+
+		$configuration = ((new TopLevelAnnotationFold())->folded(object: $schema)['configuration'] ?? []);
+		if (is_array($configuration) === false) {
+			return null;
+		}
+
+		return $configuration;
+	}//end importedConfiguration()
 
 	/**
 	 * Refuse a schema's declared actions when one declares `elevate`.

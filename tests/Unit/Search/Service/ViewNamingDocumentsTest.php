@@ -54,6 +54,19 @@ class ViewNamingDocumentsTest extends TestCase {
 		);
 	}
 
+	public function testAViewWithoutUuidQueryOrPresentationIsNamedByIdWithEmptyContent(): void {
+		$view = new View();
+		$view->setId(7);
+		$view->setName('Leeg');
+		$mapper = $this->createMock(ViewMapperInterface::class);
+		$mapper->method('findAll')->willReturn([$view]);
+
+		$this->assertSame(
+			[['kind' => 'view', 'id' => 7, 'name' => 'Leeg', 'content' => ['query' => [], 'presentation' => []]]],
+			(new ViewNamingDocuments($mapper, $this->createMock(LoggerInterface::class)))->namingDocuments()
+		);
+	}
+
 	public function testANonViewBetweenViewsLeavesAListAndAViewWithoutUuidOrQueryFallsBack(): void {
 		$first = new View();
 		$first->setUuid('v-1');
