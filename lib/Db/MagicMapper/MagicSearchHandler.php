@@ -1164,31 +1164,49 @@ class MagicSearchHandler implements MagicFacetQueryInterface {
 	 * @spec openspec/changes/records-tree-view/specs/saved-search-views/spec.md#requirement-the-tree-loads-one-level-at-a-time-with-child-counts
 	 */
 	private function applyChildCounts(array $objects, array $query, TableSearch $tableSearch): void {
-		$schema = $tableSearch->table->schema;
 		if ($objects === []) {
 			return;
 		}
 
-		$parent = $this->childCountParentOf(query: $query, schema: $schema);
+		$parent = $this->childCountParentOf(query: $query, schema: $tableSearch->table->schema);
 		if ($parent === null) {
 			return;
 		}
 
-		$counts = $this->childCountsOrNone(
-			count: fn (): array => $this->childCountsOf(
-				uuids: array_values(array_filter(array_map(static fn (ObjectEntity $object): string => (string)$object->getUuid(), $objects))),
-				count: new ChildCountQuery(
-					filtered: $this->buildFilteredQuery(
-						query: array_intersect_key($query, array_flip(self::CHILD_COUNT_CONTEXT)),
-						table: new MagicReadTable(schema: $schema, registerId: $tableSearch->table->register->getId(), tableName: $tableSearch->tableName)
-					),
-					parentColumn: $this->sanitizeColumnName(name: $parent)
-				)
-			),
-			tableName: $tableSearch->tableName
+		$column = $this->sanitizeColumnName(name: $parent);
+		$count  = fn (): array => $this->childCountsOf(
+			uuids: self::pageUuids(objects: $objects),
+			count: new ChildCountQuery(filtered: $this->childCountFiltered(query: $query, tableSearch: $tableSearch), parentColumn: $column)
 		);
-		self::setChildCounts(objects: $objects, counts: $counts);
+		self::setChildCounts(objects: $objects, counts: $this->childCountsOrNone(count: $count, tableName: $tableSearch->tableName));
 	}//end applyChildCounts()
+
+	/**
+	 * The non-empty uuids of a page, in page order.
+	 *
+	 * @param array<int, ObjectEntity> $objects The page.
+	 *
+	 * @return array<int, string> The uuids.
+	 */
+	private static function pageUuids(array $objects): array {
+		return array_values(array_filter(array_map(static fn (ObjectEntity $object): string => (string)$object->getUuid(), $objects)));
+	}//end pageUuids()
+
+	/**
+	 * The rows a grouped child count reads: the list's own access path, narrowed to the access context of the query.
+	 *
+	 * @param array<string, mixed> $query       The page's query.
+	 * @param TableSearch          $tableSearch The table read.
+	 *
+	 * @return IQueryBuilder The filtered query.
+	 */
+	private function childCountFiltered(array $query, TableSearch $tableSearch): IQueryBuilder {
+		$table = $tableSearch->table;
+		return $this->buildFilteredQuery(
+			query: array_intersect_key($query, array_flip(self::CHILD_COUNT_CONTEXT)),
+			table: new MagicReadTable(schema: $table->schema, registerId: $table->register->getId(), tableName: $tableSearch->tableName)
+		);
+	}//end childCountFiltered()
 
 	/**
 	 * Set each object's child count from the counts per uuid; nothing when the counts could not be read.
@@ -1897,30 +1915,22 @@ class MagicSearchHandler implements MagicFacetQueryInterface {
 	 * @return void
 	 */
 	private function applyContentFilters(TableFilterRun $run): void {
-		$qb     = $run->qb;
-		$query  = $run->query;
-		// Extract and clean filters from the query.
-		$metadataFilters = $query['@self'] ?? [];
-		$objectFilters = array_filter(
-			$query,
-			fn ($key): bool => $this->isObjectFieldFilterKey(key: $key),
-			ARRAY_FILTER_USE_KEY
-		);
-		$ids = $query['_ids'] ?? null;
-
 		// Apply metadata filters.
+		$metadataFilters = $run->query['@self'] ?? [];
 		if (empty($metadataFilters) === false) {
-			$this->applyMetadataFilters(qb: $qb, filters: $metadataFilters);
+			$this->applyMetadataFilters(qb: $run->qb, filters: $metadataFilters);
 		}
 
 		// Apply object field filters (schema-specific columns).
+		$objectFilters = $this->objectFieldFilters(query: $run->query);
 		if (empty($objectFilters) === false) {
 			$this->applyObjectFilters(run: $run, filters: $objectFilters);
 		}
 
 		// Apply ID filtering if provided.
+		$ids = $run->query['_ids'] ?? null;
 		if ($ids !== null && empty($ids) === false) {
-			$this->applyIdFilters(qb: $qb, ids: $ids);
+			$this->applyIdFilters(qb: $run->qb, ids: $ids);
 		}
 
 		// The `_where` condition tree: one parenthesised expression, after the
@@ -1928,6 +1938,21 @@ class MagicSearchHandler implements MagicFacetQueryInterface {
 		// outside it and cannot be widened by an OR.
 		$this->applyConditionGroup(run: $run);
 	}//end applyContentFilters()
+
+	/**
+	 * The query keys that filter on an object field, without the reserved context params.
+	 *
+	 * @param array<string, mixed> $query The request query.
+	 *
+	 * @return array<string, mixed> The object-field filters.
+	 */
+	private function objectFieldFilters(array $query): array {
+		return array_filter(
+			$query,
+			fn ($key): bool => $this->isObjectFieldFilterKey(key: $key),
+			ARRAY_FILTER_USE_KEY
+		);
+	}//end objectFieldFilters()
 
 	/**
 	 * Apply the personal lenses, full-text search and relation filters.
@@ -2052,12 +2077,7 @@ class MagicSearchHandler implements MagicFacetQueryInterface {
 	 */
 	#[\Override]
 	public function buildWhereClause(WhereClauseRequest $request): array {
-		$schema = $request->table->schema;
-		// A plain `id`/`uuid` filter the schema does not declare selects by identifier.
-		$query = (new IdentifierFilterLift())->lift(query: $request->query, properties: $schema->getProperties());
-		$this->refuseRelatedRowFilters(query: $query);
-		$this->access->explicitReveal?->refuseOracleQuery(query: $query, schema: $schema);
-		$this->refuseUnreadablePropertyQuery(query: $query, schema: $schema);
+		$query = $this->admittedWhereQuery(request: $request);
 
 		// Get connection for value quoting through QueryBuilder.
 		$qb = $this->core->db->getQueryBuilder();
@@ -2066,6 +2086,39 @@ class MagicSearchHandler implements MagicFacetQueryInterface {
 		$isPostgres = $this->isPostgresPlatform();
 		$run = new ConditionSqlRun(query: $query, table: $request->table, connection: $connection, isPostgres: $isPostgres);
 
+		return $this->whereConditionsSql(run: $run, existingColumns: $request->existingColumns);
+	}//end buildWhereClause()
+
+	/**
+	 * The request query with plain identifier filters lifted, after the refusals a UNION arm applies.
+	 *
+	 * @param WhereClauseRequest $request The request query, the table and its known columns.
+	 *
+	 * @return array<string, mixed> The query to build conditions from.
+	 *
+	 * @throws RelatedRowFilterNotSupportedException When the query carries `_related` or `_referenced`.
+	 */
+	private function admittedWhereQuery(WhereClauseRequest $request): array {
+		$schema = $request->table->schema;
+		// A plain `id`/`uuid` filter the schema does not declare selects by identifier.
+		$query = (new IdentifierFilterLift())->lift(query: $request->query, properties: $schema->getProperties());
+		$this->refuseRelatedRowFilters(query: $query);
+		$this->access->explicitReveal?->refuseOracleQuery(query: $query, schema: $schema);
+		$this->refuseUnreadablePropertyQuery(query: $query, schema: $schema);
+		return $query;
+	}//end admittedWhereQuery()
+
+	/**
+	 * Every WHERE condition of one UNION arm, in the order buildWhereClause() documents.
+	 *
+	 * @param ConditionSqlRun         $run             The query, the table, the connection and the platform.
+	 * @param array<int, string>|null $existingColumns The columns the table has; null when unknown.
+	 *
+	 * @return string[] The SQL conditions.
+	 *
+	 * @throws UnknownMetadataFieldException When a `@self` key names no metadata column.
+	 */
+	private function whereConditionsSql(ConditionSqlRun $run, ?array $existingColumns): array {
 		$conditions = array_merge(
 			$this->lifecycleConditionsSql(run: $run),
 			$this->boundaryConditionsSql(run: $run)
@@ -2077,25 +2130,22 @@ class MagicSearchHandler implements MagicFacetQueryInterface {
 		// metadata filter was silently DROPPED on the UNION path. A dropped
 		// filter returns too MANY rows, which is the dangerous direction — the
 		// single-table path returned too few for the same query.
-		$metadataConditions = $this->buildMetadataFilterConditionsSql(run: $run);
-		$conditions = array_merge($conditions, $metadataConditions);
+		$conditions = array_merge($conditions, $this->buildMetadataFilterConditionsSql(run: $run));
 
 		// `_ids`, as applyIdFilters() applies it on the QueryBuilder path. It
 		// was missing here, so a cross-table `_recent=true` search (the lens
 		// arrives as `_ids`) returned every row of every arm.
-		$idCondition = $this->idConditionSql(query: $query, connection: $connection);
-		if ($idCondition !== null) {
-			$conditions[] = $idCondition;
-		}
+		// 4. Full-text search filter with optional fuzzy matching. Either may be absent.
+		$optional = array_filter(
+			[
+				$this->idConditionSql(query: $run->query, connection: $run->connection),
+				$this->fullTextConditionSql(run: $run, existingColumns: $existingColumns),
+			],
+			static fn (?string $condition): bool => $condition !== null
+		);
 
-		// 4. Full-text search filter with optional fuzzy matching.
-		$searchCondition = $this->fullTextConditionSql(run: $run, existingColumns: $request->existingColumns);
-		if ($searchCondition !== null) {
-			$conditions[] = $searchCondition;
-		}
-
-		return array_merge($conditions, $this->fieldConditionsSql(run: $run));
-	}//end buildWhereClause()
+		return array_merge($conditions, array_values($optional), $this->fieldConditionsSql(run: $run));
+	}//end whereConditionsSql()
 
 	/**
 	 * The full-text `_search` condition of one UNION arm, with optional fuzzy matching; null without a search term.
@@ -3639,19 +3689,31 @@ class MagicSearchHandler implements MagicFacetQueryInterface {
 		// Simple equality filter. Cast numeric columns to text when filtered
 		// by a non-numeric (e.g. UUID) value so PostgreSQL does not abort the
 		// whole UNION query with SQLSTATE[22P02].
+		return [$this->equalitySql(field: $field, value: $value)];
+	}//end typedFieldConditionsSql()
+
+	/**
+	 * The equality condition of a scalar field value; a translatable string also matches its translations.
+	 *
+	 * @param RawObjectFieldFilter $field The field being filtered.
+	 * @param mixed                $value The filter value.
+	 *
+	 * @return string The condition
+	 */
+	private function equalitySql(RawObjectFieldFilter $field, mixed $value): string {
 		$colRef   = $this->rawColumnRef(field: $field, value: $value);
 		$equality = "{$colRef} = ".$field->quote(value: $value);
-		if ($field->translatable === true && is_string($value) === true) {
-			$match = new TranslatableValueMatch(databasePlatform: $this->core->db->getDatabasePlatform());
-			$equality = $match->conditionSql(
-				column: $field->quotedCol,
-				equalitySql: $equality,
-				patternSqls: array_map(static fn (string $pattern): string => $field->quote(value: $pattern), $match->patterns(value: $value))
-			);
+		if ($field->translatable !== true || is_string($value) === false) {
+			return $equality;
 		}
 
-		return [$equality];
-	}//end typedFieldConditionsSql()
+		$match = new TranslatableValueMatch(databasePlatform: $this->core->db->getDatabasePlatform());
+		return $match->conditionSql(
+			column: $field->quotedCol,
+			equalitySql: $equality,
+			patternSqls: array_map(static fn (string $pattern): string => $field->quote(value: $pattern), $match->patterns(value: $value))
+		);
+	}//end equalitySql()
 
 	/**
 	 * The JSON containment condition of a raw-path array-type (JSONB) field
