@@ -6585,6 +6585,8 @@ Controller/Support/FederatedObjectChanges.php,,Controller,,,,,Integrations
 Controller/Support/FederatedObjectCreates.php,,Controller,,,,,Integrations
 Controller/Support/FederatedShareLookup.php,,Controller,,,,,Integrations
 Controller/Support/FederatedShareVisibility.php,,Controller,,,,,Integrations
+Controller/Support/FederatedWriteTargets.php,,Controller,,,,,Integrations
+Controller/Support/FederatedSharePage.php,,Controller,,,,,Integrations
 Db/MagicMapper/MagicBulkRowPreparer.php,,Db,,,,,Core
 Db/MagicMapper/MagicPacketSizing.php,,Db,,,,,Core
 Db/MagicMapper/MagicBulkTableColumns.php,,Db,,,,,Core
