@@ -240,7 +240,7 @@ class DeletedControllerCharacterisationTest extends TestCase {
 		$this->objectMapper->method('find')->willReturn($trashed);
 		$this->objectMapper->expects($this->never())->method('delete');
 
-		$data = $this->controller->destroyMultiple()->getData();
+		$data = DeletedControllerFactory::destructionOf($this->controller)->destroyMultiple()->getData();
 
 		$this->assertSame(
 			['success' => true, 'deleted' => 0, 'failed' => 2, 'notFound' => 1, 'message' => 'Permanently deleted 0 objects, 2 failed (1 not found)'],

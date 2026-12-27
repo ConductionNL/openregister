@@ -282,4 +282,76 @@ class AuditQueryControllerTest extends TestCase {
 		$this->assertSame(403, $result->getStatus());
 
 	}//end testExportReturns403WhenNonAdmin()
+	/**
+	 * Echo the request default for every parameter except format, so the default page size shows.
+	 *
+	 * @param string $format The export format.
+	 *
+	 * @return void
+	 */
+	private function requestWithDefaults(string $format): void {
+		$this->request->method('getParam')->willReturnCallback(
+			function (string $key, $default = null) use ($format) {
+				return ($key === 'format') ? $format : $default;
+			}
+		);
+
+	}//end requestWithDefaults()
+
+	public function testQueryDefaultsToFiftyEntriesFromTheStart(): void {
+		$this->requestWithDefaults(format: 'json');
+
+		$this->auditQueryService->expects($this->once())
+			->method('query')
+			->with(new ListQuery(limit: 50, offset: 0, filters: []))
+			->willReturn(['entries' => [], 'total' => 0, 'limit' => 50, 'offset' => 0]);
+
+		$this->controller->query();
+
+	}//end testQueryDefaultsToFiftyEntriesFromTheStart()
+
+	public function testExportDefaultsToTwoHundredEntriesAndAnswersThePage(): void {
+		$this->requestWithDefaults(format: 'JSON');
+
+		$this->auditQueryService->expects($this->once())
+			->method('query')
+			->with(new ListQuery(limit: 200, offset: 0, filters: []))
+			->willReturn(['entries' => [['id' => 'e1']], 'total' => 7, 'limit' => 200, 'offset' => 0, 'extra' => 'dropped']);
+
+		$result = $this->controller->export();
+
+		$this->assertInstanceOf(JSONResponse::class, $result);
+		$this->assertSame(
+			['entries' => [['id' => 'e1']], 'total' => 7, 'limit' => 200, 'offset' => 0],
+			$result->getData()
+		);
+
+	}//end testExportDefaultsToTwoHundredEntriesAndAnswersThePage()
+
+	public function testExportCsvLeavesAMissingColumnEmptyAndWritesDataAsJson(): void {
+		$this->requestWithDefaults(format: 'csv');
+
+		$this->auditQueryService->method('query')->willReturn(
+			[
+				'entries' => [
+					['id' => 'e1', 'objectId' => 'o1', 'data' => ['a' => 1], 'userId' => 'admin'],
+					['id' => 'e2'],
+				],
+				'total' => 2,
+				'limit' => 200,
+				'offset' => 0,
+			]
+		);
+
+		$result = $this->controller->export();
+
+		$this->assertInstanceOf(DataDownloadResponse::class, $result);
+		$this->assertSame(
+			"id,registerId,schemaId,objectId,data,created,userId\n"
+			."e1,,,o1,\"{\"\"a\"\":1}\",,admin\n"
+			."e2,,,,[],,\n",
+			$result->render()
+		);
+
+	}//end testExportCsvLeavesAMissingColumnEmptyAndWritesDataAsJson()
 }//end class

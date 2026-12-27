@@ -169,29 +169,31 @@ class FlowRunRetentionJob extends TimedJob {
 			return;
 		}
 
-		$overrideIds = self::flowIds(flows: $overriding);
-
-		// Pass 1 — everything that follows the instance default.
-		$swept = $this->sweepInstance(defaultDays: $defaultDays, excludeFlowIds: $overrideIds);
-		// Pass 2 — each flow that declares its own period, shorter or longer.
-		$swept += $this->sweepOverrides(overriding: $overriding, defaultDays: $defaultDays);
-
-		$this->reportSwept(swept: $swept, context: ['retentionDays' => $defaultDays, 'overrides' => count($overrideIds)]);
+		$swept = $this->sweepAll(overriding: $overriding, defaultDays: $defaultDays);
+		if ($swept > 0) {
+			$this->logger->info(
+				message: '[FlowRunRetention] Swept ' . $swept . ' expired flow run(s).',
+				context: ['retentionDays' => $defaultDays, 'overrides' => count(self::flowIds(flows: $overriding))]
+			);
+		}
 	}//end run()
 
 	/**
-	 * Log how many runs were swept, when any were.
+	 * Sweep in two passes: the flows that follow the instance default, then each flow with its own period.
 	 *
-	 * @param int                  $swept   How many runs were swept.
-	 * @param array<string, mixed> $context The retention period and the number of overriding flows.
+	 * @param Flow[] $overriding  The flows that declare their own period.
+	 * @param int    $defaultDays The instance retention period.
 	 *
-	 * @return void
+	 * @return int How many runs were swept.
+	 *
+	 * @spec openspec/changes/flow-engine-unification/specs/flow-execution-history/spec.md
 	 */
-	private function reportSwept(int $swept, array $context): void {
-		if ($swept > 0) {
-			$this->logger->info(message: '[FlowRunRetention] Swept ' . $swept . ' expired flow run(s).', context: $context);
-		}
-	}//end reportSwept()
+	private function sweepAll(array $overriding, int $defaultDays): int {
+		// Pass 1 — everything that follows the instance default.
+		$swept = $this->sweepInstance(defaultDays: $defaultDays, excludeFlowIds: self::flowIds(flows: $overriding));
+		// Pass 2 — each flow that declares its own period, shorter or longer.
+		return $swept + $this->sweepOverrides(overriding: $overriding, defaultDays: $defaultDays);
+	}//end sweepAll()
 
 	/**
 	 * The flows that declare their own retention period; null, logged, when they cannot be listed.
@@ -278,8 +280,7 @@ class FlowRunRetentionJob extends TimedJob {
 		$days = $flow->effectiveRetentionDays(defaultDays: $defaultDays);
 
 		try {
-			$uuids = $this->runs->deleteTerminalOlderThan(cutoff: new DateTime('-' . $days . ' days'), flowId: (string)$flow->getUuid());
-			return $this->purgeSteps(uuids: $uuids);
+			return $this->purgeSteps(uuids: $this->deleteExpiredRuns(flow: $flow, days: $days));
 		} catch (Throwable $e) {
 			$this->logger->warning(
 				message: '[FlowRunRetention] Sweep failed for flow ' . $flow->getUuid() . ': ' . $e->getMessage(),
@@ -288,6 +289,23 @@ class FlowRunRetentionJob extends TimedJob {
 			return 0;
 		}
 	}//end sweepFlow()
+
+	/**
+	 * Delete one flow's terminal runs older than its retention period.
+	 *
+	 * @param Flow $flow The flow.
+	 * @param int  $days Its retention period in days.
+	 *
+	 * @return array<int, string> The uuids of the deleted runs.
+	 *
+	 * @spec openspec/changes/flow-engine-unification/specs/flow-execution-history/spec.md
+	 */
+	private function deleteExpiredRuns(Flow $flow, int $days): array {
+		return $this->runs->deleteTerminalOlderThan(
+			cutoff: new DateTime('-' . $days . ' days'),
+			flowId: (string)$flow->getUuid()
+		);
+	}//end deleteExpiredRuns()
 
 	/**
 	 * Delete the step rows belonging to a set of removed runs.
