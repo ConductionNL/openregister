@@ -83,17 +83,28 @@ class ActionRightsCatalogue implements ActionRightsCatalogueInterface {
 
 		$actions = [];
 		foreach ($names as $name) {
-			$name      = (string) $name;
-			$actions[] = [
-				'action' => $name,
-				'app' => self::APP,
-				'description' => ($nodeRights[$name]['description'] ?? (self::DESCRIPTIONS[$name] ?? '')),
-				'nodeTypes' => ($nodeRights[$name]['nodeTypes'] ?? []),
-			];
+			$actions[] = $this->actionEntry(name: (string) $name, nodeRights: $nodeRights);
 		}
 
 		return $actions;
 	}//end actions()
+
+	/**
+	 * One action right: a node right's own description and node types, else the matrix description.
+	 *
+	 * @param string                                                           $name       The action right.
+	 * @param array<string, array{description?: string, nodeTypes?: array<int, string>}> $nodeRights The node rights by action.
+	 *
+	 * @return array{action: string, app: string, description: string, nodeTypes: array<int, string>}
+	 */
+	private function actionEntry(string $name, array $nodeRights): array {
+		return [
+			'action' => $name,
+			'app' => self::APP,
+			'description' => ($nodeRights[$name]['description'] ?? (self::DESCRIPTIONS[$name] ?? '')),
+			'nodeTypes' => ($nodeRights[$name]['nodeTypes'] ?? []),
+		];
+	}//end actionEntry()
 
 	/**
 	 * Every action right with the groups that hold it.
