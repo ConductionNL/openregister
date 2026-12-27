@@ -32,7 +32,7 @@ use OCP\IDBConnection;
  *
  * @spec openspec/changes/text-extraction-object-chunk-key/specs/text-extraction/spec.md
  */
-final class ObjectChunks {
+class ObjectChunks {
 
 	private const TABLE = 'openregister_chunks';
 
@@ -96,6 +96,17 @@ final class ObjectChunks {
 		$value  = $result->fetchOne();
 		$result->closeCursor();
 
+		return self::timestampOf(value: $value);
+	}//end latestUpdate()
+
+	/**
+	 * A database time as a Unix timestamp, or null when there is none or it is not a time.
+	 *
+	 * @param mixed $value The value read.
+	 *
+	 * @return int|null The timestamp.
+	 */
+	private static function timestampOf(mixed $value): ?int {
 		if (is_string($value) === false || $value === '') {
 			return null;
 		}
@@ -106,7 +117,7 @@ final class ObjectChunks {
 		}
 
 		return $timestamp;
-	}//end latestUpdate()
+	}//end timestampOf()
 
 	/**
 	 * The condition for one object's chunks.

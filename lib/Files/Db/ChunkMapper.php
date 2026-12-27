@@ -89,6 +89,17 @@ class ChunkMapper extends QBMapper implements ChunkMapperInterface, ChunkIndexOv
 	}//end findEntitiesPublic()
 
 	/**
+	 * An object's chunks, keyed by the object's uuid rather than its numeric id.
+	 *
+	 * @return ObjectChunks The uuid-keyed reader and writer over this table.
+	 *
+	 * @spec openspec/changes/text-extraction-object-chunk-key/specs/text-extraction/spec.md
+	 */
+	public function objectChunks(): ObjectChunks {
+		return new ObjectChunks(chunks: $this, db: $this->db);
+	}//end objectChunks()
+
+	/**
 	 * Find chunks by source reference.
 	 *
 	 * @param string $sourceType Source type identifier.

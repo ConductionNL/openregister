@@ -117,6 +117,12 @@ class TextExtractionServiceExtractObjectGoldenTest extends TestCase {
 			$this->calls[] = ['chunk.delete', $sourceType, $sourceId];
 			return 0;
 		});
+		// An object's chunks are replaced by its uuid (text-extraction-object-chunk-key), not its numeric id.
+		$objectChunks = $this->createMock(\OCA\OpenRegister\Files\Db\ObjectChunks::class);
+		$objectChunks->method('delete')->willReturnCallback(function (string $objectUuid): void {
+			$this->calls[] = ['chunk.delete', 'object', $objectUuid];
+		});
+		$chunkMapper->method('objectChunks')->willReturn($objectChunks);
 		$chunkMapper->method('insert')->willReturnCallback(function (Chunk $chunk) {
 			$row = $chunk->jsonSerialize();
 			unset($row['uuid'], $row['createdAt'], $row['updatedAt']);

@@ -3020,29 +3020,6 @@ class TextExtractionServiceTest extends TestCase {
 	// ────────────────────────────────────────────────────────
 
 	/**
-	 * A query builder whose building calls chain and whose query finds no rows.
-	 *
-	 * @return \OCP\DB\QueryBuilder\IQueryBuilder&MockObject The query builder.
-	 */
-	private function chainingQueryBuilder(): \OCP\DB\QueryBuilder\IQueryBuilder&MockObject {
-		$qb = $this->createMock(\OCP\DB\QueryBuilder\IQueryBuilder::class);
-		foreach (['select', 'from', 'where', 'andWhere', 'orderBy', 'delete'] as $method) {
-			$qb->method($method)->willReturnSelf();
-		}
-
-		$expr = $this->createMock(\OCP\DB\QueryBuilder\IExpressionBuilder::class);
-		$expr->method('andX')->willReturn($this->createMock(\OCP\DB\QueryBuilder\ICompositeExpression::class));
-		$qb->method('expr')->willReturn($expr);
-
-		$result = $this->createMock(\OCP\DB\IResult::class);
-		$result->method('fetch')->willReturn(false);
-		$result->method('fetchAll')->willReturn([]);
-		$qb->method('executeQuery')->willReturn($result);
-
-		return $qb;
-	}
-
-	/**
 	 * An object's chunks are replaced by its uuid and stored with it, never by its numeric id,
 	 * which another magic table's object may share.
 	 *
@@ -3061,9 +3038,13 @@ class TextExtractionServiceTest extends TestCase {
 
 		$this->objectMapper->method('find')->willReturn($object);
 		$this->chunkMapper->method('getLatestUpdatedTimestamp')->willReturn(null);
-		$this->db->method('getQueryBuilder')->willReturnCallback(fn () => $this->chainingQueryBuilder());
 
 		$this->entityHandler->method('processSourceChunks')->willReturn(['entities_found' => 0, 'relations_created' => 0]);
+		$objectChunks = $this->createMock(\OCA\OpenRegister\Files\Db\ObjectChunks::class);
+		$objectChunks->expects($this->once())->method('find')->with('u-object-7')->willReturn([]);
+		$objectChunks->expects($this->once())->method('delete')->with('u-object-7');
+		$this->chunkMapper->method('objectChunks')->willReturn($objectChunks);
+		$this->chunkMapper->expects($this->never())->method('findBySource');
 		$this->chunkMapper->expects($this->never())->method('deleteBySource');
 		$stored = [];
 		$this->chunkMapper->method('insert')->willReturnCallback(
@@ -3098,7 +3079,6 @@ class TextExtractionServiceTest extends TestCase {
 
 		$this->objectMapper->method('find')->willReturn($object);
 		$this->chunkMapper->method('getLatestUpdatedTimestamp')->willReturn(null);
-		$this->db->method('getQueryBuilder')->willReturnCallback(fn () => $this->chainingQueryBuilder());
 
 		$this->entityHandler->method('processSourceChunks')
 			->willThrowException(new Exception('entity recognition unavailable'));
