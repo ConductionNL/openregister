@@ -104,8 +104,13 @@ final class PlaceholderText {
 	 * @spec openspec/specs/entity-relation-grondslagen/spec.md#requirement-the-placeholder-carries-the-exception-ground-where-it-applies-req-pis-011
 	 */
 	public static function groundsOf(mixed $bases): array {
+		$bases = self::decoded(bases: $bases);
+		if (is_array($bases) === false) {
+			return [];
+		}
+
 		$grounds = [];
-		foreach (self::basesList(bases: $bases) as $base) {
+		foreach ($bases as $base) {
 			$ground = self::groundOf(base: $base);
 			if ($ground !== '' && in_array($ground, $grounds, true) === false) {
 				$grounds[] = $ground;
@@ -116,30 +121,26 @@ final class PlaceholderText {
 	}//end groundsOf()
 
 	/**
-	 * The stored bases as a list: decoded from JSON text, empty when they are neither.
+	 * The bases as given, or decoded when they arrive as a JSON string.
 	 *
-	 * @param mixed $bases The stored bases: a list, its JSON text, or null.
+	 * @param mixed $bases The stored bases.
 	 *
-	 * @return array<int|string, mixed> The bases.
+	 * @return mixed
 	 */
-	private static function basesList(mixed $bases): array {
+	private static function decoded(mixed $bases): mixed {
 		if (is_string($bases) === true) {
-			$bases = json_decode($bases, true);
-		}
-
-		if (is_array($bases) === false) {
-			return [];
+			return json_decode($bases, true);
 		}
 
 		return $bases;
-	}//end basesList()
+	}//end decoded()
 
 	/**
-	 * One basis as a ground, with the placeholder's own punctuation taken out; '' for a non-text basis.
+	 * One basis as a placeholder ground, without brackets, separators or line breaks; '' for a non-string.
 	 *
-	 * @param mixed $base One stored basis.
+	 * @param mixed $base One basis.
 	 *
-	 * @return string The ground.
+	 * @return string
 	 */
 	private static function groundOf(mixed $base): string {
 		if (is_string($base) === false) {

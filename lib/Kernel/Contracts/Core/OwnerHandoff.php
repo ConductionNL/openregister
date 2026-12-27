@@ -30,12 +30,12 @@ final class OwnerHandoff {
 	/**
 	 * Constructor.
 	 *
-	 * @param string $newOwner       The user id of the new owner.
-	 * @param bool   $quietForCaller True to send no notice when the previous owner is the caller.
+	 * @param string       $newOwner     The user id of the new owner.
+	 * @param CallerNotice $callerNotice Skip to send no notice when the previous owner is the caller.
 	 */
 	public function __construct(
 		public readonly string $newOwner,
-		public readonly bool $quietForCaller = false,
+		public readonly CallerNotice $callerNotice = CallerNotice::Send,
 	) {
 	}//end __construct()
 }//end class

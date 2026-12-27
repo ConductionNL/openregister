@@ -179,29 +179,46 @@ class TypeMapperHandler {
 	 */
 	public function mapPropertyToGraphQLType(array $property): Type {
 		$type = ($property['type'] ?? 'string');
-
-		// Handle object references.
-		if ($type === 'object' && isset($property['$ref']) === true) {
-			return $this->referencedType(ref: $property['$ref']);
-		}
-
-		// Handle arrays of references.
-		if ($type === 'array' && isset($property['items']) === true) {
-			return Type::listOf($this->mapPropertyToGraphQLType(property: $property['items']));
-		}
-
-		// Map by type and format.
 		if ($type === 'object') {
-			return $this->scalars['JSON'];
+			return $this->objectType(property: $property);
 		}
 
 		if ($type === 'array') {
-			return Type::listOf(Type::string());
+			return $this->arrayType(property: $property);
 		}
 
 		return $this->primitiveType(property: $property, formats: self::OUTPUT_FORMATS);
-
 	}//end mapPropertyToGraphQLType()
+
+	/**
+	 * An object property's type: the type its `$ref` resolves to, else JSON.
+	 *
+	 * @param array<string, mixed> $property The property definition
+	 *
+	 * @return Type The GraphQL type
+	 */
+	private function objectType(array $property): Type {
+		if (isset($property['$ref']) === true) {
+			return $this->referencedType(ref: $property['$ref']);
+		}
+
+		return $this->scalars['JSON'];
+	}//end objectType()
+
+	/**
+	 * An array property's type: a list of its items' type, else a list of strings.
+	 *
+	 * @param array<string, mixed> $property The property definition
+	 *
+	 * @return Type The GraphQL type
+	 */
+	private function arrayType(array $property): Type {
+		if (isset($property['items']) === true) {
+			return Type::listOf($this->mapPropertyToGraphQLType(property: $property['items']));
+		}
+
+		return Type::listOf(Type::string());
+	}//end arrayType()
 
 	/**
 	 * The object type a `$ref` resolves to, or JSON when it resolves to nothing.
