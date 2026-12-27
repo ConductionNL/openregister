@@ -152,12 +152,7 @@ class ObjectResourceProvider implements IProvider {
 	#[\Override]
 	public function canAccessResource(IResource $resource, ?IUser $user): bool {
 		$ref = self::parse(resourceId: $resource->getId());
-		if ($ref === null || $user === null) {
-			return false;
-		}
-
-		$current = $this->userSession->getUser();
-		if ($current === null || $current->getUID() !== $user->getUID()) {
+		if ($ref === null || $this->isSessionUser(user: $user) === false) {
 			return false;
 		}
 
@@ -165,6 +160,33 @@ class ObjectResourceProvider implements IProvider {
 			return false;
 		}
 
+		return $this->isReadable(ref: $ref);
+	}//end canAccessResource()
+
+	/**
+	 * Whether the user asking is the one signed in to this request.
+	 *
+	 * @param IUser|null $user The user asking, null for a guest.
+	 *
+	 * @return bool
+	 */
+	private function isSessionUser(?IUser $user): bool {
+		if ($user === null) {
+			return false;
+		}
+
+		$current = $this->userSession->getUser();
+		return ($current !== null && $current->getUID() === $user->getUID());
+	}//end isSessionUser()
+
+	/**
+	 * Whether the read path returns the referenced object to the signed-in user.
+	 *
+	 * @param array{register: int, schema: int, uuid: string} $ref The parsed resource id.
+	 *
+	 * @return bool
+	 */
+	private function isReadable(array $ref): bool {
 		try {
 			$object = $this->objects->find(
 				id: $ref['uuid'],
@@ -177,7 +199,7 @@ class ObjectResourceProvider implements IProvider {
 		}
 
 		return $object !== null;
-	}//end canAccessResource()
+	}//end isReadable()
 
 	/**
 	 * Whether a schema's objects may join collections; a schema that cannot be read may not.
