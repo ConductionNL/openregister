@@ -42,8 +42,7 @@ use OCA\OpenRegister\Kernel\Contracts\DeclaredGroupsReconcileInterface;
 use OCA\OpenRegister\Kernel\Contracts\ListQuery;
 use OCA\OpenRegister\Db\MagicMapperInterface;
 use OCA\OpenRegister\Db\RegisterListing;
-use OCA\OpenRegister\Db\Mapping;
-use OCA\OpenRegister\Db\MappingMapperInterface;
+use OCA\OpenRegister\Kernel\Contracts\Integrations\MappingImportInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\RegisterSchema;
@@ -67,6 +66,7 @@ use OCA\OpenRegister\Service\Schema\SchemaChangeSet;
 use OCA\OpenRegister\Kernel\Contracts\Compliance\SelectionListSeedingInterface;
 use OCA\OpenRegister\Service\Schema\SchemaVersioningService;
 use OCA\OpenRegister\Service\SystemOperationContext;
+use OCP\AppFramework\Db\Entity;
 use OCP\IAppConfig;
 use OCP\IGroupManager;
 use OCP\IUser;
@@ -283,9 +283,9 @@ class ImportHandler {
 	/**
 	 * Mapping mapper instance for handling mapping operations.
 	 *
-	 * @var MappingMapperInterface The mapping mapper instance.
+	 * @var MappingImportInterface The mapping mapper instance.
 	 */
-	private readonly MappingMapperInterface $mappingMapper;
+	private readonly MappingImportInterface $mappingMapper;
 
 	/**
 	 * OpenConnector configuration service for optional integration.
@@ -1389,13 +1389,13 @@ class ImportHandler {
 	 * @param ImportRun $run  The import: its slug-to-ID map, configuration, version and force flag.
 	 * @param array     $data The mapping data from the JSON config.
 	 *
-	 * @return Mapping|null The imported mapping entity or null if skipped.
+	 * @return Entity|null The imported mapping entity or null if skipped.
 	 *
 	 * @throws Exception If import fails.
 	 *
 	 * @spec openspec/specs/data-import-export/spec.md
 	 */
-	private function importMapping(ImportRun $run, array $data): ?Mapping {
+	private function importMapping(ImportRun $run, array $data): ?Entity {
 		$slug = $this->importedMappingSlug(data: $data);
 		if ($slug === null) {
 			return null;
@@ -1415,14 +1415,14 @@ class ImportHandler {
 	 * An existing mapping, updated from the import unless it is current and the import is not forced.
 	 *
 	 * @param ImportRun $run      The import, for its force flag.
-	 * @param Mapping   $existing The stored mapping.
+	 * @param Entity    $existing The stored mapping.
 	 * @param array     $data     The mapping data with the run's defaults.
 	 *
-	 * @return Mapping
+	 * @return Entity
 	 *
 	 * @spec openspec/specs/data-import-export/spec.md
 	 */
-	private function updatedMapping(ImportRun $run, Mapping $existing, array $data): Mapping {
+	private function updatedMapping(ImportRun $run, Entity $existing, array $data): Entity {
 		// Version check: only update if imported version is higher.
 		if ($run->force === false && $this->mappingIsCurrent(existing: $existing, data: $data) === true) {
 			return $existing;
@@ -1475,9 +1475,9 @@ class ImportHandler {
 	 * @param ImportRun $run  The import: its slug-to-ID map.
 	 * @param string    $slug The mapping's slug (or name).
 	 *
-	 * @return Mapping|null
+	 * @return Entity|null
 	 */
-	private function existingMappingFor(ImportRun $run, string $slug): ?Mapping {
+	private function existingMappingFor(ImportRun $run, string $slug): ?Entity {
 		if (isset($run->slugsAndIdsMap[$slug]) === false) {
 			return null;
 		}
@@ -1501,12 +1501,12 @@ class ImportHandler {
 	/**
 	 * Whether the stored mapping is at least as new as the imported one (then the import skips it).
 	 *
-	 * @param Mapping $existing The stored mapping.
+	 * @param Entity $existing The stored mapping.
 	 * @param array   $data     The imported mapping data, its version settled.
 	 *
 	 * @return bool
 	 */
-	private function mappingIsCurrent(Mapping $existing, array $data): bool {
+	private function mappingIsCurrent(Entity $existing, array $data): bool {
 		$slug            = $data['slug'] ?? $data['name'];
 		$importedVersion = $data['version'];
 		$existingVersion = $existing->getVersion() ?? '0.0.0';

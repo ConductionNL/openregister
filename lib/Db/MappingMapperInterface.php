@@ -22,6 +22,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Db;
 
+use OCA\OpenRegister\Kernel\Contracts\Integrations\MappingImportInterface;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\AppFramework\Db\Entity;
 use OCP\AppFramework\Db\MultipleObjectsReturnedException;
@@ -31,7 +32,7 @@ use OCP\AppFramework\Db\MultipleObjectsReturnedException;
  *
  * Bound to MappingMapper in IntegrationsMapperRegistrar.
  */
-interface MappingMapperInterface {
+interface MappingMapperInterface extends MappingImportInterface {
 
 	/**
 	 * Create a new mapping from array data
