@@ -97,21 +97,14 @@ class ObjectFileAccess implements ObjectFileRightsInterface {
 	 */
 	public function readable(ObjectRef $ref): ObjectEntity {
 		try {
-			$object = (new WriteCause())->asLookup(fn () => $this->objectService->find(
-				id: $ref->id,
-				options: new ObjectFindOptions(register: $ref->register, schema: $ref->schema),
-				_rbac: true,
-				_multitenancy: true
-			));
+			$object = $this->findUnderRbac(id: $ref->id, register: $ref->register, schema: $ref->schema, multitenancy: true);
 		} catch (Throwable $e) {
 			throw new ObjectFileAccessDeniedException(httpStatus: ObjectFileAccessDeniedException::NOT_READABLE, previous: $e);
 		}
 
-		if ($object instanceof ObjectEntity === false) {
-			throw new ObjectFileAccessDeniedException(httpStatus: ObjectFileAccessDeniedException::NOT_READABLE);
-		}
-
-		if ($this->mayUseFiles(object: $object, verb: self::READ_FILES) === false) {
+		if ($object instanceof ObjectEntity === false
+			|| $this->mayUseFiles(object: $object, verb: self::READ_FILES) === false
+		) {
 			throw new ObjectFileAccessDeniedException(httpStatus: ObjectFileAccessDeniedException::NOT_READABLE);
 		}
 
@@ -169,20 +162,58 @@ class ObjectFileAccess implements ObjectFileRightsInterface {
 			return false;
 		}
 
-		try {
-			$readable = (new WriteCause())->asLookup(fn () => $this->objectService->find(
-				id: $identifier,
-				options: new ObjectFindOptions(register: $object->getRegister(), schema: $object->getSchema()),
-				_rbac: true,
-				_multitenancy: $multitenancy
-			));
-		} catch (Throwable $e) {
-			return false;
-		}
-
+		$readable = $this->rereadOrNull(object: $object, identifier: $identifier, multitenancy: $multitenancy);
 		return $readable instanceof ObjectEntity
 			&& $this->mayUseFiles(object: $readable, verb: self::READ_FILES) === true;
 	}//end mayRead()
+
+	/**
+	 * An object already in hand, read again under the caller's RBAC; null when that read fails.
+	 *
+	 * @param ObjectEntity $object       The object.
+	 * @param string       $identifier   Its uuid, or its id when it has no uuid.
+	 * @param bool         $multitenancy Whether the organisation filter applies.
+	 *
+	 * @return mixed What the object service finds, or null.
+	 *
+	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) The same read with or without the organisation filter.
+	 */
+	private function rereadOrNull(ObjectEntity $object, string $identifier, bool $multitenancy) {
+		try {
+			return $this->findUnderRbac(
+				id: $identifier,
+				register: $object->getRegister(),
+				schema: $object->getSchema(),
+				multitenancy: $multitenancy
+			);
+		} catch (Throwable $e) {
+			return null;
+		}
+	}//end rereadOrNull()
+
+	/**
+	 * Find an object under the caller's RBAC, inside the lookup audit-cause frame.
+	 *
+	 * @param string          $id           The object's uuid or id.
+	 * @param string|int|null $register     The register to find it in.
+	 * @param string|int|null $schema       The schema to find it in.
+	 * @param bool            $multitenancy Whether the organisation filter applies.
+	 *
+	 * @return mixed What the object service finds.
+	 *
+	 * @throws Throwable When the object service cannot find or read it.
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) (new WriteCause())->asLookup() is the ambient audit-cause frame; there is no instance to inject.
+	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) The same read with or without the organisation filter.
+	 */
+	private function findUnderRbac(string $id, string|int|null $register, string|int|null $schema, bool $multitenancy) {
+		return (new WriteCause())->asLookup(fn () => $this->objectService->find(
+			id: $id,
+			options: new ObjectFindOptions(register: $register, schema: $schema),
+			_rbac: true,
+			_multitenancy: $multitenancy
+		));
+	}//end findUnderRbac()
 
 	/**
 	 * Whether the caller may update an object.
