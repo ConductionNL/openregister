@@ -31,12 +31,12 @@ class PropertyDefaultsClearedRequiredTest extends TestCase
     private function schema(): Schema
     {
         $schema = new Schema();
-        $schema->setRequired(['status', 'naam']);
+        $schema->setRequired(['status', 'name']);
         $schema->setProperties(
             [
-                'naam'   => ['type' => 'string'],
+                'name'   => ['type' => 'string'],
                 'status' => ['type' => 'string', 'default' => 'pending'],
-                'notitie' => ['type' => 'string', 'default' => 'geen'],
+                'note' => ['type' => 'string', 'default' => 'none'],
             ]
         );
         return $schema;
@@ -54,12 +54,12 @@ class PropertyDefaultsClearedRequiredTest extends TestCase
 
     public function testLeavingThePropertyOutIsNotAClear(): void
     {
-        $this->assertSame([], $this->defaults()->clearedRequired($this->schema(), ['naam' => 'Jan']));
+        $this->assertSame([], $this->defaults()->clearedRequired($this->schema(), ['name' => 'Jan']));
     }
 
     public function testRequiredWithoutDefaultAndOptionalWithDefaultAreNotThisRule(): void
     {
-        $sent = ['naam' => '', 'notitie' => ''];
+        $sent = ['name' => '', 'note' => ''];
         $this->assertSame([], $this->defaults()->clearedRequired($this->schema(), $sent));
     }
 

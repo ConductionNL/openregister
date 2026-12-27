@@ -17,3 +17,10 @@ An update that sends null or an empty string for a property that is in the schem
 - **GIVEN** the same schema
 - **WHEN** an update leaves the property out
 - **THEN** the save is not refused for that property
+
+#### Scenario: An empty value on create is governed by defaultBehavior
+- **GIVEN** the same schema with `defaultBehavior: "falsy"` on the property
+- **WHEN** an object is created with that property sent as an empty string
+- **THEN** the default is filled, as before, and the save is not refused
+
+<!-- @e2e exclude covered by tests/Unit/Service/Object/SaveObject/PropertyDefaultsApplyingDirectTest.php::testApplyingFillsWhatIsDue (an empty list on a falsy property takes its default on the create path) and the update scenarios by tests/Unit/Service/Object/SaveObjectDefensiveBranchesTest.php (phpunit) -->
