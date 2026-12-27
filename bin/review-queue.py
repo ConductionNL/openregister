@@ -437,8 +437,24 @@ def cmd_list(a):
         scanned += 1
         if fast is not None and scanned > 40:
             break  # a listing answers within about a minute; the next call starts elsewhere (26 Dec 2026: lists hung 5-12 min)
-        if exempt(pr) or taken(pr, a.login, a.worker):
+        if taken(pr, a.login, a.worker):
             continue  # cheap checks first: a claimed PR costs no review lookups
+        if exempt(pr):
+            # Exempt from the pool's gate, but main's ruleset still wants one approval from another account (27 Dec
+            # 2026: 20 workflow-sync PRs sat unapproved since 26 Dec). Offer it once per head until GitHub has one.
+            head = pr["head"]["sha"]
+            try:
+                revs = gh(f"repos/{ORG}/{r}/pulls/{pr['number']}/reviews?per_page=100")
+            except RuntimeError:
+                continue
+            if any(v.get("state") == "APPROVED" and v.get("commit_id") == head for v in revs):
+                continue
+            if a.login and pr["user"]["login"] == a.login:
+                continue
+            found += 1
+            print(f"{ORG}/{r}#{pr['number']}\tapprove-{exempt(pr).replace(' ', '-')}\thead:{head}\tauthor:coordinator"
+                  f"\tcreated:{pr['created_at'][:10]}\t{pr['base']['ref']}<-{pr['head']['ref']}\t{pr['title'][:80]}")
+            continue
         author = author_worker(ORG, r, pr)
         if same_worker(a.worker, author):
             continue
