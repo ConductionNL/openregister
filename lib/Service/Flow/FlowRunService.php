@@ -171,82 +171,16 @@ class FlowRunService implements FlowRunServiceInterface {
 	}//end stepHistory()
 
 	/**
-	 * The stream collaborator for a persisted run, or null when the three
-	 * parts are not wired (a test-constructed service) — the engine then
-	 * walks a single in-memory stream exactly as before.
+	 * The stream walk for this pass, or null when the service was built without stream persistence.
 	 *
-	 * @param FlowRunPass            $pass    The run about to be walked and its resolved flow document (for a per-flow stream cap).
-	 * @param FlowStreamAdvance|null $advance The one stream an in-request advance is restricted to, and its budget; null for the whole run, unbounded.
+	 * @param FlowRunPass            $pass    The pass.
+	 * @param FlowStreamAdvance|null $advance The branch advance, when this pass advances one stream.
 	 *
-	 * @return FlowStreamWalk|null The collaborator.
-	 *
-	 * @spec openspec/specs/flow-parallel-streams/spec.md#requirement-independent-branches-of-one-run-must-advance-independently
+	 * @return FlowStreamWalk|null The walk.
 	 */
 	private function streamWalkFor(FlowRunPass $pass, ?FlowStreamAdvance $advance): ?FlowStreamWalk {
-		$streams = $this->stores->streams;
-		if ($this->hasStreamParts(streams: $streams) === false) {
-			return null;
-		}
-
-		return new FlowStreamWalk(
-			run: $pass->run,
-			parts: new FlowStreamWalkParts(claims: $streams->claims, commit: $streams->commit, streamMapper: $streams->streamMapper),
-			limits: $this->streamLimits(pass: $pass, advance: $advance)
-		);
+		return (new FlowStreamWalkFactory(streams: $this->stores->streams))->walkFor(pass: $pass, advance: $advance);
 	}//end streamWalkFor()
-
-	/**
-	 * The limits of one stream walk: a fresh claim owner, the flow's stream cap and,
-	 * for an in-request advance, the one stream and its budget.
-	 *
-	 * @param FlowRunPass            $pass    The run and its resolved flow document.
-	 * @param FlowStreamAdvance|null $advance The stream an advance is restricted to; null for the whole run.
-	 *
-	 * @return FlowStreamWalkLimits The limits.
-	 */
-	private function streamLimits(FlowRunPass $pass, ?FlowStreamAdvance $advance): FlowStreamWalkLimits {
-		return new FlowStreamWalkLimits(
-			owner: (new FlowPassOwnerToken())->mint(),
-			runCap: $this->streamCap(flow: $pass->flow),
-			onlyStream: $advance?->streamId,
-			budget: $advance?->firings()
-		);
-	}//end streamLimits()
-
-	/**
-	 * Whether every collaborator a stream walk needs was wired.
-	 *
-	 * @param FlowRunStreamStores $streams The stream rows, the place claims and the commit.
-	 *
-	 * @return bool True when the stream mapper, the place claims and the commit are present.
-	 *
-	 * @phpstan-assert-if-true !null $streams->streamMapper
-	 * @phpstan-assert-if-true !null $streams->claims
-	 * @phpstan-assert-if-true !null $streams->commit
-	 *
-	 * @spec openspec/specs/flow-runs/spec.md
-	 */
-	private function hasStreamParts(FlowRunStreamStores $streams): bool {
-		return $streams->streamMapper !== null && $streams->claims !== null && $streams->commit !== null;
-	}//end hasStreamParts()
-
-	/**
-	 * The run-wide stream cap the flow declares under `limits.streams`, or null.
-	 *
-	 * @param array<string, mixed> $flow The flow document.
-	 *
-	 * @return int|null The cap.
-	 *
-	 * @spec openspec/specs/flow-runs/spec.md
-	 */
-	private function streamCap(array $flow): ?int {
-		$limits = (array)($flow['limits'] ?? []);
-		if (array_key_exists('streams', $limits) === true) {
-			return (int)$limits['streams'];
-		}
-
-		return null;
-	}//end streamCap()
 
 	/**
 	 * Release the claims a failed walk still holds, so a pass that died inside
