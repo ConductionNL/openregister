@@ -2704,6 +2704,7 @@ components:
       - ".*/lib/Service/Configuration/ExportHandler[.]php"
       - ".*/lib/Service/Configuration/ExportHandlerMappers[.]php"
       - ".*/lib/Service/Configuration/ExportSlugMaps[.]php"
+      - ".*/lib/Service/Configuration/ExternalSeedTarget[.]php"
       - ".*/lib/Service/Configuration/FetchHandler[.]php"
       - ".*/lib/Service/Configuration/FinishedImportJob[.]php"
       - ".*/lib/Service/Configuration/FirstPassWrites[.]php"
