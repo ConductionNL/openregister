@@ -2523,28 +2523,39 @@ class ObjectsController extends Controller implements
 	 * @SuppressWarnings(PHPMD.StaticAccess) DraftKeysOnList is a stateless helper over its arguments; there is nothing to inject.
 	 */
 	private function withDraftKeys(array $result, array $listing, ObjectOperationsInterface $objectService): array {
-		$schemaEntity   = ($listing['resolved']['schemaEntity'] ?? null);
-		$registerEntity = ($listing['resolved']['registerEntity'] ?? null);
-		if (DraftKeysOnList::asked(params: $listing['params']) === false
-			|| ($schemaEntity instanceof Schema) === false
-			|| is_array($result['results'] ?? null) === false
-		) {
+		$annotation = $this->draftKeysAnnotation(listing: $listing, objectService: $objectService);
+		if ($annotation === null || is_array($result['results'] ?? null) === false) {
 			return $result;
 		}
 
-		$annotation = new DraftKeysOnList(
-			drafts: $this->container->get(DraftService::class),
-			schema: $schemaEntity,
-			caller: $this->userSession->getUser()?->getUID(),
-			load: fn (string $uuid): mixed => $objectService->find(
-				id: $uuid,
-				options: new ObjectFindOptions(register: $registerEntity, schema: $schemaEntity, render: false, audit: false)
-			)
-		);
 		$result['results'] = $annotation->annotate(results: $result['results']);
 
 		return $result;
 	}//end withDraftKeys()
+
+	/**
+	 * The draft-key annotation of a listing, or null when the caller did not ask for it or the schema is unknown.
+	 *
+	 * @param array                     $listing       The listing scope.
+	 * @param ObjectOperationsInterface $objectService The object service, which loads each object.
+	 *
+	 * @return DraftKeysOnList|null The annotation.
+	 */
+	private function draftKeysAnnotation(array $listing, ObjectOperationsInterface $objectService): ?DraftKeysOnList {
+		$schemaEntity   = ($listing['resolved']['schemaEntity'] ?? null);
+		$registerEntity = ($listing['resolved']['registerEntity'] ?? null);
+		if (DraftKeysOnList::asked(params: $listing['params']) === false || ($schemaEntity instanceof Schema) === false) {
+			return null;
+		}
+
+		$find = new ObjectFindOptions(register: $registerEntity, schema: $schemaEntity, render: false, audit: false);
+		return new DraftKeysOnList(
+			drafts: $this->container->get(DraftService::class),
+			schema: $schemaEntity,
+			caller: $this->userSession->getUser()?->getUID(),
+			load: fn (string $uuid): mixed => $objectService->find(id: $uuid, options: $find)
+		);
+	}//end draftKeysAnnotation()
 
 	/**
 	 * Several object list reads in one request: `POST /api/objects/reads`.
@@ -6288,26 +6299,51 @@ class ObjectsController extends Controller implements
 		// error message we map to 403 here. This closes the wave-3 C14
 		// "any authenticated user can unlock anything" finding.
 		if ($this->userSession->getUser() === null) {
-			return new JSONResponse(
-				data: ['error' => 'Not authenticated'],
-				statusCode: 401
-			);
+			return new JSONResponse(data: ['error' => 'Not authenticated'], statusCode: 401);
 		}
 
 		try {
-			$this->objectService->setRegister(register: $register);
-			$this->objectService->setSchema(schema: $schema);
+			$this->scopeObjectService(register: $register, schema: $schema);
 			$released = $this->objectService->unlockObject(request: new UnlockRequest(identifier: $id));
-		} catch (\OCP\AppFramework\Db\DoesNotExistException $e) {
-			return new JSONResponse(data: ['error' => 'Object not found'], statusCode: 404);
-		} catch (MultipleObjectsReturnedException $e) {
-			return $this->ambiguousIdentifierResponse(id: $id);
 		} catch (\Exception $e) {
-			return self::unlockFailureResponse(message: $e->getMessage());
+			return $this->lockLookupFailure(exception: $e, id: $id) ?? self::unlockFailureResponse(message: $e->getMessage());
 		}
 
 		return self::unlockResponse(released: $released, id: $id);
 	}//end unlock()
+
+	/**
+	 * Point the object service at the register and schema of the route, register first.
+	 *
+	 * @param string $register The register slug or identifier.
+	 * @param string $schema   The schema slug or identifier.
+	 *
+	 * @return void
+	 */
+	private function scopeObjectService(string $register, string $schema): void {
+		$this->objectService->setRegister(register: $register);
+		$this->objectService->setSchema(schema: $schema);
+	}//end scopeObjectService()
+
+	/**
+	 * The answer for an unlock or lock break whose object could not be found, or null for any other failure.
+	 *
+	 * @param \Exception $exception What the lock action threw.
+	 * @param string     $id        The object ID or UUID.
+	 *
+	 * @return JSONResponse|null 404 for a missing object, 409 for an ambiguous identifier.
+	 */
+	private function lockLookupFailure(\Exception $exception, string $id): ?JSONResponse {
+		if ($exception instanceof \OCP\AppFramework\Db\DoesNotExistException) {
+			return new JSONResponse(data: ['error' => 'Object not found'], statusCode: 404);
+		}
+
+		if ($exception instanceof MultipleObjectsReturnedException) {
+			return $this->ambiguousIdentifierResponse(id: $id);
+		}
+
+		return null;
+	}//end lockLookupFailure()
 
 	/**
 	 * Break another holder's lock as an administrator, recorded as `lock.broken`.
@@ -6338,15 +6374,10 @@ class ObjectsController extends Controller implements
 		}
 
 		try {
-			$this->objectService->setRegister(register: $register);
-			$this->objectService->setSchema(schema: $schema);
+			$this->scopeObjectService(register: $register, schema: $schema);
 			$broken = $this->objectService->breakObjectLock(identifier: $id);
-		} catch (\OCP\AppFramework\Db\DoesNotExistException $e) {
-			return new JSONResponse(data: ['error' => 'Object not found'], statusCode: 404);
-		} catch (MultipleObjectsReturnedException $e) {
-			return $this->ambiguousIdentifierResponse(id: $id);
 		} catch (\Exception $e) {
-			return self::breakFailureResponse(message: $e->getMessage());
+			return $this->lockLookupFailure(exception: $e, id: $id) ?? self::breakFailureResponse(message: $e->getMessage());
 		}
 
 		return self::unlockResponse(released: $broken, id: $id);
@@ -6414,16 +6445,7 @@ class ObjectsController extends Controller implements
 		// carries the fact, the body names it, and `locked: false` is true
 		// either way, so a client that only reads that keeps working.
 		if ($released === false) {
-			return new JSONResponse(
-				data: [
-					'message' => 'This object was not locked, so no lock was released.',
-					'error' => 'not-locked',
-					'locked' => false,
-					'released' => false,
-					'uuid' => $id,
-				],
-				statusCode: 404
-			);
+			return self::notLockedResponse(id: $id);
 		}
 
 		// Return response with locked status for test compatibility.
@@ -6436,6 +6458,26 @@ class ObjectsController extends Controller implements
 			]
 		);
 	}//end unlockResponse()
+
+	/**
+	 * The 404 for an unlock of an object that was not locked: a fact, not an error.
+	 *
+	 * @param string $id The object ID or UUID.
+	 *
+	 * @return JSONResponse
+	 */
+	private static function notLockedResponse(string $id): JSONResponse {
+		return new JSONResponse(
+			data: [
+				'message' => 'This object was not locked, so no lock was released.',
+				'error' => 'not-locked',
+				'locked' => false,
+				'released' => false,
+				'uuid' => $id,
+			],
+			statusCode: 404
+		);
+	}//end notLockedResponse()
 
 	/**
 	 * Whether a row exists in other registers, and nothing about the row.
