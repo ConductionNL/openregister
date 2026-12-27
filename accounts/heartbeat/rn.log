@@ -395,3 +395,5 @@ pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=prese
 - 2026-12-27T06:49:52Z rn-7 run-end 40m reason:other: run time used; reviewed design-system#1598 (approve), fixed dossiq#10556, dossiq#10557, launchpad#4839; story continues next run stories:ConductionNL/portaliq#5264,ConductionNL/launchpad#4670
 2026-12-27T06:55:58Z rn-8 end ConductionNL/shillinq#4223 seven coverage slices (#4551 #4552 #4553 #4555 #4556 #4560), drafts #4554 #4557; ConductionNL/shillinq#4559 opened and 15 of 30 leak sites fixed on draft #4562
 - 2026-12-27T06:55:58Z rn-8 run-end 33m reason:context-full stories:ConductionNL/shillinq#4223,ConductionNL/shillinq#4559
+- 2026-12-27T07:02:35Z rn-5 start
+pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
