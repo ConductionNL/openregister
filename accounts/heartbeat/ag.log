@@ -139,3 +139,4 @@ pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present s
 - 2026-12-27T04:21:16Z ag-1 run-end 1m reason:other: budget-stop, account week usage 98% stories:none
 2026-12-27T04:28:39Z ag-2 budget-stop n/a/98%
 - 2026-12-27T04:28:39Z ag-2 run-end 1m reason:other: budget-stop, week 98% on the 04:07Z usage stories:none
+- 2026-12-27T04:38:26Z ag-7 end ConductionNL/openregister#16961 addendum: after the run-end line above, a twelfth PR #18300 with five more Controller units (56 units in all); run used about 37m
