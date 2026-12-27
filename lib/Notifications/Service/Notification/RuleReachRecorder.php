@@ -126,6 +126,18 @@ class RuleReachRecorder {
 			return;
 		}
 
+		$this->warnReachedNobody(rule: $rule, objectUuid: $objectUuid);
+	}//end reachedNobody()
+
+	/**
+	 * Say once in the log that a rule reached nobody, and why that usually happens.
+	 *
+	 * @param string $rule       The rule's name.
+	 * @param string $objectUuid The object it was evaluated for.
+	 *
+	 * @return void
+	 */
+	private function warnReachedNobody(string $rule, string $objectUuid): void {
 		$this->logger->warning(
 			self::MARKER,
 			[
@@ -136,7 +148,7 @@ class RuleReachRecorder {
 					.'newly provisioned group.',
 			]
 		);
-	}//end reachedNobody()
+	}//end warnReachedNobody()
 
 	/**
 	 * The rule's name as it is counted and logged; a blank one is "(unnamed rule)".
