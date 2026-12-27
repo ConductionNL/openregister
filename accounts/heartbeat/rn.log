@@ -690,3 +690,4 @@ pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=prese
 - 2026-12-27T21:43:37Z rn-7 run-end 39m reason:other: 45-minute window nearly used, reviews done and story progress saved stories:ConductionNL/portaliq#5264,ConductionNL/humaniq#1889,ConductionNL/hermiq#2845,ConductionNL/shillinq#4809,ConductionNL/openregister#19252,ConductionNL/openregister#19255,ConductionNL/openregister#19265,ConductionNL/openregister#19266,ConductionNL/pipelinq#6262,ConductionNL/pipelinq#6263,ConductionNL/humaniq#1887,ConductionNL/learniq#3776,ConductionNL/learniq#3777
 2026-12-27T21:40:18Z rn-2 start
 pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-27T21:51:40Z rn-8 end ConductionNL/shillinq#4347 PR #4821 open (CII + PDF/A-3 conformance job); reviews: learniq#3778, launchpad#4960, openregister#19287 approved
