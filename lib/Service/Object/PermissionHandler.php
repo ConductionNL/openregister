@@ -1513,20 +1513,34 @@ class PermissionHandler implements PermissionHandlerInterface, ObjectAccessInter
 		);
 
 		if ($granted === true) {
-			$this->data->logger->info(
-				message: '[PermissionHandler] An app principal acting for an organisation was admitted',
-				context: [
-					'file' => __FILE__,
-					'line' => __LINE__,
-					'schemaId' => $check->schema->getId(),
-					'principal' => $principal,
-					'organisation' => (new OrganisationContext())->current(),
-				]
-			);
+			$this->logAppPrincipalAdmitted(check: $check, principal: $principal);
 		}
 
 		return $granted;
 	}//end appPrincipalGrantsCreate()
+
+	/**
+	 * Record that an app principal acting for an organisation was admitted.
+	 *
+	 * @param PermissionCheck $check     The permission check that admitted it.
+	 * @param string          $principal The app principal's group id.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/rbac-scopes/spec.md
+	 */
+	private function logAppPrincipalAdmitted(PermissionCheck $check, string $principal): void {
+		$this->data->logger->info(
+			message: '[PermissionHandler] An app principal acting for an organisation was admitted',
+			context: [
+				'file'         => __FILE__,
+				'line'         => __LINE__,
+				'schemaId'     => $check->schema->getId(),
+				'principal'    => $principal,
+				'organisation' => (new OrganisationContext())->current(),
+			]
+		);
+	}//end logAppPrincipalAdmitted()
 
 	/**
 	 * Whether the block has a rule naming the verb and does not open the schema with `public: true`.
