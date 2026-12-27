@@ -24,9 +24,7 @@ namespace OCA\OpenRegister\Db\MagicMapper;
 
 use Closure;
 use OCA\OpenRegister\Db\MagicMapper\Plan\InvalidPlan;
-use OCA\OpenRegister\Db\MagicMapper\Plan\Join;
-use OCA\OpenRegister\Db\MagicMapper\Plan\LeftJoin;
-use OCA\OpenRegister\Db\MagicMapper\Plan\Minus;
+use OCA\OpenRegister\Db\MagicMapper\Plan\PairedPlan;
 use OCA\OpenRegister\Db\MagicMapper\Plan\PlanNode;
 use OCA\OpenRegister\Db\MagicMapper\Plan\Scan;
 
@@ -91,7 +89,7 @@ final class PlanSources {
 			return ($this->compileScan)($node);
 		}
 
-		if ($node instanceof Join || $node instanceof LeftJoin || $node instanceof Minus) {
+		if ($node instanceof PairedPlan) {
 			return $this->joins->compile(node: $node);
 		}
 

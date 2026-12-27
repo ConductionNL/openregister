@@ -25,9 +25,9 @@ namespace OCA\OpenRegister\Db\MagicMapper;
 use Closure;
 use OCA\OpenRegister\Db\MagicMapper\Plan\ColumnRef;
 use OCA\OpenRegister\Db\MagicMapper\Plan\InvalidPlan;
-use OCA\OpenRegister\Db\MagicMapper\Plan\Join;
 use OCA\OpenRegister\Db\MagicMapper\Plan\LeftJoin;
 use OCA\OpenRegister\Db\MagicMapper\Plan\Minus;
+use OCA\OpenRegister\Db\MagicMapper\Plan\PairedPlan;
 use OCA\OpenRegister\Db\MagicMapper\Plan\PlanNode;
 use OCA\OpenRegister\Db\MagicMapper\Plan\Scan;
 
@@ -57,7 +57,7 @@ final class PlanJoins {
 	/**
 	 * A join or minus as SQL over its compiled sides.
 	 *
-	 * @param Join|LeftJoin|Minus $node The node.
+	 * @param PairedPlan $node The node.
 	 *
 	 * @return CompiledScan|null The compiled node, or null when a side cannot be compiled.
 	 *
@@ -65,7 +65,7 @@ final class PlanJoins {
 	 *
 	 * @spec openspec/changes/sparql-endpoint/tasks.md#task-C.1
 	 */
-	public function compile(Join|LeftJoin|Minus $node): ?CompiledScan {
+	public function compile(PairedPlan $node): ?CompiledScan {
 		if ($node instanceof Minus) {
 			return $this->minus(minus: $node);
 		}
@@ -76,13 +76,13 @@ final class PlanJoins {
 	/**
 	 * Two sources joined on their pairs of equal columns; each side keeps its own scan rules.
 	 *
-	 * @param Join|LeftJoin $join The join.
+	 * @param PairedPlan $join The join or left join.
 	 *
 	 * @return CompiledScan|null The joined sources, or null when a side cannot be compiled.
 	 *
 	 * @throws InvalidPlan When a side or a column is not composable.
 	 */
-	private function joined(Join|LeftJoin $join): ?CompiledScan {
+	private function joined(PairedPlan $join): ?CompiledScan {
 		$left  = ($this->source)($join->left);
 		$right = ($this->source)($join->right);
 		if ($left === null || $right === null) {
@@ -171,11 +171,11 @@ final class PlanJoins {
 	/**
 	 * The keyword of a join, with its spaces.
 	 *
-	 * @param Join|LeftJoin $join The join.
+	 * @param PairedPlan $join The join or left join.
 	 *
 	 * @return string JOIN or LEFT JOIN.
 	 */
-	private static function joinKeyword(Join|LeftJoin $join): string {
+	private static function joinKeyword(PairedPlan $join): string {
 		if ($join instanceof LeftJoin) {
 			return ' LEFT JOIN ';
 		}

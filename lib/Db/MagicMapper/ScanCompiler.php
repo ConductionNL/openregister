@@ -75,20 +75,15 @@ final class ScanCompiler {
 		}
 
 		$predicates = $this->rules->predicates(subject: $resolved->subject, access: $resolved->access);
-		if ($predicates === null) {
-			return null;
-		}
-
-		$select = $this->columns->selectList(subject: $resolved->subject);
-		if ($select === null) {
+		$select     = $this->columns->selectList(subject: $resolved->subject);
+		if ($predicates === null || $select === null) {
 			return null;
 		}
 
 		$table = $resolved->subject->table;
 		$from  = 'SELECT '.$select.' FROM '.$table->quoted(column: '*PREFIX*'.$table->name).self::where(predicates: $predicates);
-		$sql   = '('.$from.') AS '.$table->quoted(column: $scan->alias);
 
-		return new CompiledScan(sql: $sql, bindings: self::bindings(predicates: $predicates));
+		return new CompiledScan(sql: '('.$from.') AS '.$table->quoted(column: $scan->alias), bindings: self::bindings(predicates: $predicates));
 	}//end compile()
 
 	/**

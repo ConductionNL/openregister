@@ -85,20 +85,47 @@ final class PlanLayers {
 	 * @param PlanNode $plan The plan.
 	 */
 	public function __construct(PlanNode $plan) {
-		$layers = [];
-		foreach ([Slice::class, Distinct::class, Project::class, Sort::class, Filter::class] as $class) {
-			$layers[$class] = null;
-			if ($plan instanceof $class) {
-				$layers[$class] = $plan;
-				$plan           = $plan->input;
-			}
+		[$this->slice, $distinct, $this->project, $this->sort, $this->filter, $this->source] = self::peel(plan: $plan);
+		$this->distinct = $distinct !== null;
+	}//end __construct()
+
+	/**
+	 * The wrapping nodes in the order Slice, Distinct, Project, Sort, Filter, each null when
+	 * absent, followed by the node under them.
+	 *
+	 * @param PlanNode $plan The plan.
+	 *
+	 * @return array{0: Slice|null, 1: Distinct|null, 2: Project|null, 3: Sort|null, 4: Filter|null, 5: PlanNode}
+	 */
+	private static function peel(PlanNode $plan): array {
+		$slice    = self::layer(plan: $plan, class: Slice::class);
+		$plan     = $slice->input ?? $plan;
+		$distinct = self::layer(plan: $plan, class: Distinct::class);
+		$plan     = $distinct->input ?? $plan;
+		$project  = self::layer(plan: $plan, class: Project::class);
+		$plan     = $project->input ?? $plan;
+		$sort     = self::layer(plan: $plan, class: Sort::class);
+		$plan     = $sort->input ?? $plan;
+		$filter   = self::layer(plan: $plan, class: Filter::class);
+
+		return [$slice, $distinct, $project, $sort, $filter, $filter->input ?? $plan];
+	}//end peel()
+
+	/**
+	 * The plan itself when it is a node of the given class, else null.
+	 *
+	 * @param PlanNode        $plan  The plan.
+	 * @param class-string<T> $class The node class.
+	 *
+	 * @return T|null
+	 *
+	 * @template T of PlanNode
+	 */
+	private static function layer(PlanNode $plan, string $class): ?PlanNode {
+		if ($plan instanceof $class) {
+			return $plan;
 		}
 
-		$this->slice    = $layers[Slice::class];
-		$this->distinct = $layers[Distinct::class] !== null;
-		$this->project  = $layers[Project::class];
-		$this->sort     = $layers[Sort::class];
-		$this->filter   = $layers[Filter::class];
-		$this->source   = $plan;
-	}//end __construct()
+		return null;
+	}//end layer()
 }//end class

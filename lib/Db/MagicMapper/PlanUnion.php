@@ -114,10 +114,7 @@ final class PlanUnion {
 	 * @return int|null The count, or null when the side's width is not known here.
 	 */
 	private static function projectedCount(PlanNode $node): ?int {
-		while ($node instanceof Slice || $node instanceof Distinct) {
-			$node = $node->input;
-		}
-
+		$node = self::underSliceAndDistinct(node: $node);
 		if ($node instanceof Values) {
 			return count($node->variables);
 		}
@@ -128,6 +125,21 @@ final class PlanUnion {
 
 		return null;
 	}//end projectedCount()
+
+	/**
+	 * The node under any Slice and Distinct.
+	 *
+	 * @param PlanNode $node The node.
+	 *
+	 * @return PlanNode
+	 */
+	private static function underSliceAndDistinct(PlanNode $node): PlanNode {
+		while ($node instanceof Slice || $node instanceof Distinct) {
+			$node = $node->input;
+		}
+
+		return $node;
+	}//end underSliceAndDistinct()
 
 	/**
 	 * The union's own alias, else the alias of the left plan's first leaf.
@@ -159,10 +171,7 @@ final class PlanUnion {
 	 * @spec openspec/changes/sparql-endpoint/tasks.md#task-C.1
 	 */
 	public function leftAlias(PlanNode $node): string {
-		while (($node instanceof Scan || $node instanceof Values || $node instanceof Union) === false && $node->children() !== []) {
-			$node = $node->children()[0];
-		}
-
+		$node = self::firstLeaf(node: $node);
 		if ($node instanceof Union) {
 			return $this->alias(union: $node);
 		}
@@ -173,6 +182,32 @@ final class PlanUnion {
 
 		throw new InvalidPlan(message: 'An alias is needed where the left plan has no scan');
 	}//end leftAlias()
+
+	/**
+	 * Follow the left side down to the first scan, inline rows or union, or the last node there is.
+	 *
+	 * @param PlanNode $node The plan.
+	 *
+	 * @return PlanNode
+	 */
+	private static function firstLeaf(PlanNode $node): PlanNode {
+		while (self::namesAlias(node: $node) === false && $node->children() !== []) {
+			$node = $node->children()[0];
+		}
+
+		return $node;
+	}//end firstLeaf()
+
+	/**
+	 * Whether a node carries an alias of its own: a scan, inline rows or a union.
+	 *
+	 * @param PlanNode $node The node.
+	 *
+	 * @return bool
+	 */
+	private static function namesAlias(PlanNode $node): bool {
+		return $node instanceof Scan || $node instanceof Values || $node instanceof Union;
+	}//end namesAlias()
 
 	/**
 	 * Refuse a name that is not a plain identifier.

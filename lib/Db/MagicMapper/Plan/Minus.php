@@ -33,45 +33,5 @@ namespace OCA\OpenRegister\Db\MagicMapper\Plan;
  *
  * @spec openspec/changes/sparql-endpoint/tasks.md#task-C.1
  */
-final class Minus implements PlanNode {
-
-	/**
-	 * The left plan.
-	 *
-	 * @var PlanNode
-	 */
-	public readonly PlanNode $left;
-
-	/**
-	 * The right plan.
-	 *
-	 * @var PlanNode
-	 */
-	public readonly PlanNode $right;
-
-	/**
-	 * Combine two plans.
-	 *
-	 * @param JoinSides $sides The two plans, left side first.
-	 * @param list<array{ColumnRef, ColumnRef}> $pairs Pairs of equal columns, left side first.
-	 */
-	public function __construct(
-		JoinSides $sides,
-		public readonly array $pairs=[],
-	) {
-		$this->left  = $sides->left;
-		$this->right = $sides->right;
-	}//end __construct()
-
-	/**
-	 * The left and the right plan.
-	 *
-	 * @return list<PlanNode>
-	 *
-	 * @spec openspec/changes/sparql-endpoint/tasks.md#task-C.1
-	 */
-	#[\Override]
-	public function children(): array {
-		return [$this->left, $this->right];
-	}//end children()
+final class Minus extends PairedPlan {
 }//end class

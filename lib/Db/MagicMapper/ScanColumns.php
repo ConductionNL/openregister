@@ -69,14 +69,15 @@ final class ScanColumns {
 	 * @spec openspec/changes/sparql-endpoint/tasks.md#task-C.1
 	 */
 	public function selectList(ScanSubject $subject): ?string {
-		$properties = $this->propertiesByColumn(schema: $subject->schema);
-		$selected   = [];
+		$readable = $this->readableColumns(schema: $subject->schema);
+		$selected = [];
 		foreach (($this->tableColumns)($subject->table->name) as $column) {
 			if (preg_match(self::COLUMN, $column) !== 1) {
 				continue;
 			}
 
-			$selected[] = $this->select(column: $column, property: $properties[$column] ?? null, subject: $subject);
+			$quoted     = $subject->table->quoted(column: $column);
+			$selected[] = self::select(quoted: $quoted, shown: self::shows(column: $column, readable: $readable));
 		}
 
 		if ($selected === []) {
@@ -89,19 +90,13 @@ final class ScanColumns {
 	/**
 	 * One column of the select list: the column itself, or NULL under its name.
 	 *
-	 * @param string      $column   The column name.
-	 * @param string|null $property The property it holds, null when it holds none.
-	 * @param ScanSubject $subject  The schema and table scanned.
+	 * @param string $quoted The quoted column name.
+	 * @param bool   $shown  Whether its value may be shown.
 	 *
 	 * @return string
 	 */
-	private function select(string $column, ?string $property, ScanSubject $subject): string {
-		$quoted = $subject->table->quoted(column: $column);
-		if (str_starts_with($column, '_') === true) {
-			return $quoted;
-		}
-
-		if ($property !== null && ($this->mayRead)($subject->schema, $property) === true) {
+	private static function select(string $quoted, bool $shown): string {
+		if ($shown === true) {
 			return $quoted;
 		}
 
@@ -109,18 +104,30 @@ final class ScanColumns {
 	}//end select()
 
 	/**
-	 * The schema's property names, keyed by the column that holds each.
+	 * Whether a column's value may be shown: every metadata column, and each readable property column.
+	 *
+	 * @param string              $column   The column name.
+	 * @param array<string, bool> $readable Whether each property column is readable, keyed by column.
+	 *
+	 * @return bool
+	 */
+	private static function shows(string $column, array $readable): bool {
+		return str_starts_with($column, '_') === true || ($readable[$column] ?? false) === true;
+	}//end shows()
+
+	/**
+	 * Whether the caller may read each property of the schema, keyed by the column that holds it.
 	 *
 	 * @param Schema $schema The scanned schema.
 	 *
-	 * @return array<string, string>
+	 * @return array<string, bool>
 	 */
-	private function propertiesByColumn(Schema $schema): array {
-		$byColumn = [];
+	private function readableColumns(Schema $schema): array {
+		$readable = [];
 		foreach (array_keys($schema->getProperties()) as $property) {
-			$byColumn[$this->sanitizeColumnName(name: $property)] = (string) $property;
+			$readable[$this->sanitizeColumnName(name: $property)] = ($this->mayRead)($schema, (string) $property) === true;
 		}
 
-		return $byColumn;
-	}//end propertiesByColumn()
+		return $readable;
+	}//end readableColumns()
 }//end class

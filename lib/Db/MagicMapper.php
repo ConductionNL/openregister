@@ -1607,12 +1607,7 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	 */
 	public function executePlan(MagicQueryPlan $plan): ?array {
 		$platform = (string) $this->db->getDatabaseProvider();
-		$resolver = new PlanScanResolver(
-			lookup: fn (ScanTarget $target): ?ScanSource => $this->planSource(target: $target),
-			tableName: fn (Register $register, Schema $schema): string => $this->getTableNameForRegisterSchema(register: $register, schema: $schema),
-			access: new ScanAccessResolver(tables: $this, scopes: $this->organizationHandler),
-			platform: $platform
-		);
+		$resolver = $this->planResolver(platform: $platform);
 		$lenses   = new ScanListLenses(healer: $this->getMetadataColumnHealer(), owner: $this->userSession->getUser()?->getUID());
 		$executor = new PlanExecutor(
 			resolve: static fn (Scan $scan): ?ResolvedScan => $resolver->resolve(scan: $scan),
@@ -1625,6 +1620,22 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	}//end executePlan()
 
 	/**
+	 * Resolves a plan scan to its schema, table and the caller's access.
+	 *
+	 * @param string $platform The database platform.
+	 *
+	 * @return PlanScanResolver
+	 */
+	private function planResolver(string $platform): PlanScanResolver {
+		return new PlanScanResolver(
+			lookup: fn (ScanTarget $target): ?ScanSource => $this->planSource(target: $target),
+			tableName: fn (Register $register, Schema $schema): string => $this->getTableNameForRegisterSchema(register: $register, schema: $schema),
+			access: new ScanAccessResolver(tables: $this, scopes: $this->organizationHandler),
+			platform: $platform
+		);
+	}//end planResolver()
+
+	/**
 	 * The columns a plan scan selects for the caller: a property column only when its read rule admits the caller at all.
 	 *
 	 * @return ScanColumns
@@ -1632,24 +1643,32 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	 * @SuppressWarnings(PHPMD.StaticAccess) RbacRuleChecks is the named builder of the RBAC rule checks.
 	 */
 	private function planColumns(): ScanColumns {
-		$rbac = null;
-		try {
-			$rbac = $this->container->get(PropertyRbacHandlerInterface::class);
-		} catch (\Throwable $e) {
-			// AggregateVisibility without a handler withholds every governed property.
-			$this->logger->warning(
-				message: '[MagicMapper] No property read check for a plan; governed properties are withheld',
-				context: ['file' => __FILE__, 'line' => __LINE__, 'exception' => $e->getMessage()]
-			);
-		}
-
-		$visibility = RbacRuleChecks::aggregateVisibility(rbac: $rbac, logger: $this->logger);
+		$visibility = RbacRuleChecks::aggregateVisibility(rbac: $this->planPropertyRbac(), logger: $this->logger);
 
 		return new ScanColumns(
 			tableColumns: fn (string $table): array => array_map('strval', array_keys($this->getExistingTableColumns(tableName: $table))),
 			mayRead: static fn (Schema $schema, string $property): bool => $visibility->maySummarise(schema: $schema, property: $property)
 		);
 	}//end planColumns()
+
+	/**
+	 * The property read check for a plan, or null when it cannot be had.
+	 *
+	 * Without it AggregateVisibility withholds every governed property, which is the safe direction.
+	 *
+	 * @return PropertyRbacHandlerInterface|null
+	 */
+	private function planPropertyRbac(): ?PropertyRbacHandlerInterface {
+		try {
+			return $this->container->get(PropertyRbacHandlerInterface::class);
+		} catch (\Throwable $e) {
+			$this->logger->warning(
+				message: '[MagicMapper] No property read check for a plan; governed properties are withheld',
+				context: ['file' => __FILE__, 'line' => __LINE__, 'exception' => $e->getMessage()]
+			);
+			return null;
+		}
+	}//end planPropertyRbac()
 
 	/**
 	 * The register and schema a plan scan names, as the caller may read them, or null.

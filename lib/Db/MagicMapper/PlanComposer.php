@@ -96,7 +96,7 @@ final class PlanComposer {
 	 */
 	public function compose(PlanNode $plan): ?CompiledScan {
 		$layers = new PlanLayers(plan: $plan);
-		$this->clauses->assertSortable(project: $layers->project, distinct: $layers->distinct, sort: $layers->sort);
+		$this->clauses->assertSortable(layers: $layers);
 		$source = $this->sources->source(node: $layers->source);
 		if ($source === null) {
 			return null;

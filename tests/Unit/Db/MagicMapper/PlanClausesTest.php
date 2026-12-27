@@ -24,6 +24,7 @@ namespace OCA\OpenRegister\Tests\Unit\Db\MagicMapper;
 // phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit positional assertions.
 
 use OCA\OpenRegister\Db\MagicMapper\Plan\ColumnRef;
+use OCA\OpenRegister\Db\MagicMapper\Plan\Distinct;
 use OCA\OpenRegister\Db\MagicMapper\Plan\InvalidPlan;
 use OCA\OpenRegister\Db\MagicMapper\Plan\Project;
 use OCA\OpenRegister\Db\MagicMapper\Plan\Scan;
@@ -32,6 +33,7 @@ use OCA\OpenRegister\Db\MagicMapper\Plan\Slice;
 use OCA\OpenRegister\Db\MagicMapper\Plan\SliceBounds;
 use OCA\OpenRegister\Db\MagicMapper\Plan\Sort;
 use OCA\OpenRegister\Db\MagicMapper\PlanClauses;
+use OCA\OpenRegister\Db\MagicMapper\PlanLayers;
 use OCA\OpenRegister\Db\MagicMapper\ScanTable;
 use PHPUnit\Framework\TestCase;
 
@@ -86,22 +88,37 @@ final class PlanClausesTest extends TestCase {
 		$this->assertSame(' LIMIT '.PHP_INT_MAX.' OFFSET 3', $clauses->limit(slice: $skipped));
 	}
 
-	public function testADistinctProjectionCannotBeSortedByAColumnItLeavesOut(): void {
-		$project = new Project(input: self::scan(), columns: [new ColumnRef('z', 'a')]);
-		$sort    = new Sort(input: self::scan(), keys: [[new ColumnRef('z', 'b'), false]]);
+	/**
+	 * A plan sorted by one column, projecting another or every column, distinct or not.
+	 *
+	 * @param string      $sortedBy  The sort column.
+	 * @param string|null $projected The projected column, null for every column.
+	 * @param bool        $distinct  Whether the plan is distinct.
+	 *
+	 * @return PlanLayers
+	 */
+	private static function layers(string $sortedBy, ?string $projected, bool $distinct): PlanLayers {
+		$plan = new Sort(input: self::scan(), keys: [[new ColumnRef('z', $sortedBy), false]]);
+		if ($projected !== null) {
+			$plan = new Project(input: $plan, columns: [new ColumnRef('z', $projected)]);
+		}
 
+		if ($distinct === true) {
+			$plan = new Distinct(input: $plan);
+		}
+
+		return new PlanLayers(plan: $plan);
+	}
+
+	public function testADistinctProjectionCannotBeSortedByAColumnItLeavesOut(): void {
 		$this->expectException(InvalidPlan::class);
-		self::clauses()->assertSortable(project: $project, distinct: true, sort: $sort);
+		self::clauses()->assertSortable(layers: self::layers(sortedBy: 'b', projected: 'a', distinct: true));
 	}
 
 	public function testASortWithoutDistinctOrOnAProjectedColumnIsAllowed(): void {
-		$project = new Project(input: self::scan(), columns: [new ColumnRef('z', 'a')]);
-		$sortB   = new Sort(input: self::scan(), keys: [[new ColumnRef('z', 'b'), false]]);
-		$sortA   = new Sort(input: self::scan(), keys: [[new ColumnRef('z', 'a'), false]]);
-
-		self::clauses()->assertSortable(project: $project, distinct: false, sort: $sortB);
-		self::clauses()->assertSortable(project: $project, distinct: true, sort: $sortA);
-		self::clauses()->assertSortable(project: null, distinct: true, sort: $sortB);
+		self::clauses()->assertSortable(layers: self::layers(sortedBy: 'b', projected: 'a', distinct: false));
+		self::clauses()->assertSortable(layers: self::layers(sortedBy: 'a', projected: 'a', distinct: true));
+		self::clauses()->assertSortable(layers: self::layers(sortedBy: 'b', projected: null, distinct: true));
 		$this->addToAssertionCount(3);
 	}
 }

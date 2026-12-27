@@ -122,9 +122,7 @@ final class PlanClauses {
 	 * Distinct rows have no single value of a column left out of the projection, so
 	 * PostgreSQL refuses that ORDER BY and the other platforms pick one arbitrarily.
 	 *
-	 * @param Project|null $project  The projection, or null.
-	 * @param bool         $distinct Whether the plan asks for distinct rows.
-	 * @param Sort|null    $sort     The sort, or null.
+	 * @param PlanLayers $layers The plan's wrapping nodes.
 	 *
 	 * @return void
 	 *
@@ -132,18 +130,34 @@ final class PlanClauses {
 	 *
 	 * @spec openspec/changes/sparql-endpoint/tasks.md#task-C.1
 	 */
-	public function assertSortable(?Project $project, bool $distinct, ?Sort $sort): void {
-		if ($distinct === false || $project === null || $project->columns === [] || $sort === null) {
+	public function assertSortable(PlanLayers $layers): void {
+		$selected = self::distinctlySelected(layers: $layers);
+		if ($selected === null || $layers->sort === null) {
 			return;
 		}
 
-		$selected = array_map(static fn (ColumnRef $column): string => $column->name(), $project->columns);
-		foreach ($sort->keys as [$column]) {
+		foreach ($layers->sort->keys as [$column]) {
 			if (in_array($column->name(), $selected, true) === false) {
 				throw new InvalidPlan(message: 'A distinct projection cannot be sorted by a column it does not select: '.$column->name());
 			}
 		}
 	}//end assertSortable()
+
+	/**
+	 * The column names a distinct projection selects, or null when the plan is not distinct
+	 * or selects every column.
+	 *
+	 * @param PlanLayers $layers The plan's wrapping nodes.
+	 *
+	 * @return array<int, string>|null
+	 */
+	private static function distinctlySelected(PlanLayers $layers): ?array {
+		if ($layers->distinct === false || $layers->project === null || $layers->project->columns === []) {
+			return null;
+		}
+
+		return array_map(static fn (ColumnRef $column): string => $column->name(), $layers->project->columns);
+	}//end distinctlySelected()
 
 	/**
 	 * The LIMIT and OFFSET of a Slice, as integer literals, or an empty string without one.
