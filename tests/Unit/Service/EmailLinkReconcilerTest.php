@@ -26,6 +26,7 @@ use OCA\OpenRegister\Db\EmailLink;
 use OCA\OpenRegister\Db\EmailLink\EmailLinkAccountQueries;
 use OCA\OpenRegister\Db\EmailLinkMapperInterface;
 use OCA\OpenRegister\Service\EmailLinkReconciler;
+use OCA\OpenRegister\Service\MailTableQueries;
 use OCA\OpenRegister\Service\EntityLink;
 use OCA\OpenRegister\Service\LinkedEntityServiceInterface;
 use OCP\AppFramework\Db\Entity;
@@ -131,7 +132,7 @@ class EmailLinkReconcilerTest extends TestCase {
 
 		$this->logger = $this->createMock(LoggerInterface::class);
 
-		return new EmailLinkReconciler(accountLinks: $accountLinks, links: $mapper, objectLinks: $objectLinks, db: $db, logger: $this->logger);
+		return new EmailLinkReconciler(accountLinks: $accountLinks, links: $mapper, objectLinks: $objectLinks, mail: new MailTableQueries(db: $db), logger: $this->logger);
 	}
 
 	/**
