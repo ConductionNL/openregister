@@ -103,6 +103,22 @@ class RetentionDryRunCommand extends Command {
 			return 0;
 		}
 
+		$this->report(result: $result, output: $output);
+
+		return 0;
+	}//end execute()
+
+	/**
+	 * Print what would go on a destruction list, what is held back and why, and whether the scan stopped early.
+	 *
+	 * @param array<string, mixed> $result The dry run's result.
+	 * @param OutputInterface      $output The output.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/archivering-vernietiging/spec.md
+	 */
+	private function report(array $result, OutputInterface $output): void {
 		$output->writeln(sprintf('Would go on a destruction list: %d. Nothing was written.', count($result['eligible'])));
 		foreach ($result['eligible'] as $object) {
 			$output->writeln(sprintf('  %s (%s)', self::label(name: $object['name']), $object['uuid']));
@@ -116,9 +132,7 @@ class RetentionDryRunCommand extends Command {
 		if ($result['truncated'] === true) {
 			$output->writeln(sprintf('<comment>The scan stopped after %d objects; the next run continues where it left off.</comment>', $result['scanned']));
 		}
-
-		return 0;
-	}//end execute()
+	}//end report()
 
 	/**
 	 * Why an object is held back, naming the ancestor and its appraisal.
