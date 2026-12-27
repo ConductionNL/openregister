@@ -36,3 +36,10 @@ pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=pre
 2026-12-27T21:06:08Z cb-5 start
 pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-27T21:05:27Z cb-7 note: count correction for the end line above, 15 reviews posted: 14 approved and 1 fixed (integriq#5567)
+2026-12-27T21:07:59Z cb-8 end ConductionNL/hydra#922 triage-bot assignment no longer blocks a claim (5b3c29da, story closed); reviews: thematiq#3931 FIXED, opencatalogi#4026, humaniq#1871 #1872 #1873 #1875, learniq#3768 #3769 approved, portaliq#5543 conflict FIXED; portaliq#5229 moved to in-review; opened humaniq#1876
+- 2026-12-27T21:07:59Z cb-8 run-end 41m reason:other: review queue empty of claimable PRs, under 5 minutes left stories:ConductionNL/hydra#922,ConductionNL/portaliq#5229,ConductionNL/humaniq#1876
+2026-12-27T21:12:55Z cb-6 start
+pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-27T21:17:05Z cb-4 end ConductionNL/openregister#16984 slice PR 19253 (ApprovalChainAnnotationInstaller); reviewed #19234, #19241
+- 2026-12-27T21:17:05Z cb-4 run-end 19m reason:other: 3 reviews lost/done, one phpmd slice built, ended after slice stories:ConductionNL/openregister#16984
+- 2026-12-27T21:19:43Z cb-7 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
