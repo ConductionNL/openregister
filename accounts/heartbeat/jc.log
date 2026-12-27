@@ -640,3 +640,5 @@ pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present
 - 2026-12-27T01:43:44Z jc-7 run-end 39m reason:other: run time nearly used after the next slice (MailMessageIdReverseLookup) turned out to collide with #16604; progress comment posted stories:ConductionNL/openregister#16960,ConductionNL/openregister#16887
 - 2026-12-27T01:45:45Z jc-4 start
 pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
+- 2026-12-27T01:50:29Z jc-4 end reviews: filinq#3241, pipelinq#5888, openregister#17936 approved; portaliq#5280 skipped (same GitHub user as author)
+- 2026-12-27T01:50:29Z jc-4 run-end 20m reason:other: 3 reviews done, remaining queue/stories left for next run stories:none
