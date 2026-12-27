@@ -738,3 +738,5 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 2026-12-27T06:56:49Z bb-3 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
 2026-12-27T07:09:59Z bb-5 start
 pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
+2026-12-27T07:52:07Z bb-5 end review queue: about 43 reviews posted (shillinq, openregister, thematiq, stackiq, dossiq, pipelinq, versioniq, decidiq, keepiq); portaliq#4497 fixed (dialogs 8 style.css import) and handed back; pipelinq#5291 and keepiq#2285 CHANGES
+- 2026-12-27T07:52:07Z bb-5 run-end 43m reason:other: used the run on the review queue, which was empty or fully claimed by other workers at the end; no story built stories:none
