@@ -215,16 +215,7 @@ class FlowIdentity {
 	 * @return bool
 	 */
 	private function slugHeldByAnother(Flow $flow, string $slug): bool {
-		$holders = $this->mapper->findAllFlows(
-			selection: new FlowSelection(
-				app: (string)$flow->getApp(),
-				organisation: (string)$flow->getOrganisation(),
-				slug: $slug
-			),
-			query: new ListQuery(limit: 2, offset: 0)
-		);
-
-		foreach ($holders as $holder) {
+		foreach ($this->slugHolders(flow: $flow, slug: $slug) as $holder) {
 			if ($holder->getUuid() !== $flow->getUuid()) {
 				return true;
 			}
@@ -232,6 +223,27 @@ class FlowIdentity {
 
 		return false;
 	}//end slugHeldByAnother()
+
+	/**
+	 * At most two flows of the flow's organisation and app that hold the slug.
+	 *
+	 * @param Flow   $flow The flow being saved.
+	 * @param string $slug The slug.
+	 *
+	 * @return array<int, Flow>
+	 */
+	private function slugHolders(Flow $flow, string $slug): array {
+		$selection = new FlowSelection(
+			app: (string)$flow->getApp(),
+			organisation: (string)$flow->getOrganisation(),
+			slug: $slug
+		);
+
+		return $this->mapper->findAllFlows(
+			selection: $selection,
+			query: new ListQuery(limit: 2, offset: 0)
+		);
+	}//end slugHolders()
 
 	/**
 	 * The flow of an organisation and app with this slug, or null.
