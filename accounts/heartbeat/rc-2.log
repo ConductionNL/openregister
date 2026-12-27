@@ -194,3 +194,4 @@ pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=prese
 pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
 - 2026-12-27T00:07:52Z rc-2 end ConductionNL/learniq#3614 19 slice PRs into feature/test-coverage (#3669-#3688, #3677 is a new story); reviewed pipelinq#5828, thematiq#3841, portaliq#5411 (approved)
 - 2026-12-27T00:07:52Z rc-2 run-end 38m reason:other: ladder worked to the end of the budget window, review queue empty, coverage slices pushed stories:ConductionNL/learniq#3614
+- 2026-12-27T00:34:20Z rc-2 start pat-check rc as=Rubenclaude-conduction pat=present graphql=blocked write=WRITE
