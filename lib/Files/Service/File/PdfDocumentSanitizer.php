@@ -58,7 +58,6 @@ class PdfDocumentSanitizer {
 	 * @param LoggerInterface        $logger      The log.
 	 * @param PdfPayloadStripper     $payload     Strips annotations, embedded files, JavaScript and actions.
 	 * @param PdfReachableSerialiser $serialiser  Writes the full save.
-	 * @param PdfPlainParser         $parser      Parses the bytes, refusing a non-PDF and an encrypted PDF.
 	 *
 	 * @spec openspec/specs/pdf-anonymisation/spec.md
 	 */
@@ -69,7 +68,6 @@ class PdfDocumentSanitizer {
 		private readonly LoggerInterface $logger,
 		private readonly PdfPayloadStripper $payload = new PdfPayloadStripper(),
 		private readonly PdfReachableSerialiser $serialiser = new PdfReachableSerialiser(),
-		private readonly PdfPlainParser $parser = new PdfPlainParser(),
 	) {
 	}//end __construct()
 
@@ -163,7 +161,7 @@ class PdfDocumentSanitizer {
 	 * @throws SanitizationException When the PDF is encrypted or cannot be sanitised.
 	 */
 	public function sanitizeBytes(string $bytes): array {
-		$doc = $this->parser->parse(bytes: $bytes);
+		$doc = (new PdfPlainParser())->parse(bytes: $bytes);
 
 		try {
 			$metadata = $this->metadata->sanitize(doc: $doc);
