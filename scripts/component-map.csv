@@ -4838,6 +4838,7 @@ Service/RegisterImporters.php,,Service,,,,,Configuration
 Service/RegisterResolverServiceInterface.php,,Service,,,,,Core
 Service/RegisterSchemaLinkageRepairServiceInterface.php,,Service,,,,,Core
 Service/RegisterSchemaMappers.php,,Service,,,,,Core
+Service/RegisterSchemaObjectCounter.php,,Service,,,,,Core
 Service/RegisterScopedSchemaResolverInterface.php,,Service,,,,,Core
 Service/RegisterScopedSchemaResolvers.php,,Service,,,,,Core
 Service/RegisterServiceHelpers.php,,Service,,,,,Core
