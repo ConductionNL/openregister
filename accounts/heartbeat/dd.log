@@ -1389,3 +1389,5 @@ pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present
 2026-12-27T09:14:13Z dd-1 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-27T09:21:17Z dd-2 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-27T09:28:21Z dd-3 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-27T09:42:43Z dd-7 end ConductionNL/openregister#16984 OdtFont slice ready for review in #18613; reviewed #18226 #18269 #18476 (approved)
+- 2026-12-27T09:42:43Z dd-7 run-end 46m reason:story-done-next-taken stories:ConductionNL/openregister#16984
