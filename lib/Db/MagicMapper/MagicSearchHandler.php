@@ -100,7 +100,7 @@ use Psr\Log\LoggerInterface;
  * @SuppressWarnings(PHPMD.BooleanArgumentFlag)
  * @SuppressWarnings(PHPMD.CyclomaticComplexity)
  */
-class MagicSearchHandler {
+class MagicSearchHandler implements MagicFacetQueryInterface {
 	use MagicColumnNameTrait;
 	use PropertyReadTypeTrait;
 
@@ -462,19 +462,25 @@ class MagicSearchHandler {
 	/**
 	 * Constructor for MagicSearchHandler
 	 *
-	 * @param MagicSearchCore          $core     The connection, logger and value converters
-	 * @param MagicSearchAccess        $access   What limits the search to the rows the caller may see
-	 * @param MagicSearchColumns|null  $columns  Languages, metadata columns and the property search profile;
-	 *                                           none sorts and matches without them
-	 * @param MagicSearchSettings|null $settings Accent folding, stemmed text search and the probe cache;
-	 *                                           none folds wherever the database can and probes every request
+	 * @param MagicSearchCore                $core                 The connection, logger and value converters
+	 * @param MagicSearchAccess              $access               What limits the search to the rows the caller may see
+	 * @param MagicSearchColumns|null        $columns              Languages, metadata columns and the property search
+	 *                                                             profile; none sorts and matches without them
+	 * @param MagicSearchSettings|null       $settings             Accent folding, stemmed text search and the probe
+	 *                                                             cache; none folds wherever the database can and
+	 *                                                             probes every request
+	 * @param OrganisationBoundaryRules|null $organisationBoundary The organisation boundary decisions the caller also
+	 *                                                             reads, so both share one state; none creates them
+	 *                                                             on first use
 	 */
 	public function __construct(
 		MagicSearchCore $core,
 		MagicSearchAccess $access,
 		?MagicSearchColumns $columns = null,
 		?MagicSearchSettings $settings = null,
+		?OrganisationBoundaryRules $organisationBoundary = null,
 	) {
+		$this->organisationBoundary = $organisationBoundary;
 		$this->core     = $core;
 		$this->access   = $access;
 		$this->columns  = ($columns ?? new MagicSearchColumns());
@@ -1309,10 +1315,11 @@ class MagicSearchHandler {
 	/**
 	 * The organisation boundary decisions this handler's reads take.
 	 *
-	 * MagicMapper and the aggregation runner ask it the same questions the
-	 * handler's own SQL is built from, so both read one decision.
+	 * The handler's own SQL is built from these decisions. MagicMapper
+	 * creates the rules and passes them in, so it reads the same decision
+	 * without going through this handler.
 	 *
-	 * @return OrganisationBoundaryRules The rules, created on first use.
+	 * @return OrganisationBoundaryRules The rules, given or created on first use.
 	 *
 	 * @spec openspec/specs/rbac-scopes/spec.md
 	 */
@@ -1382,6 +1389,7 @@ class MagicSearchHandler {
 	 *
 	 * @return IQueryBuilder QueryBuilder with all filters applied.
 	 */
+	#[\Override]
 	public function buildFilteredQuery(array $query, MagicReadTable $table): IQueryBuilder {
 		$schema = $table->schema;
 		// A plain `id`/`uuid` filter the schema does not declare selects by identifier.
@@ -1691,6 +1699,7 @@ class MagicSearchHandler {
 	 *
 	 * @spec openspec/specs/zoeken-filteren/spec.md
 	 */
+	#[\Override]
 	public function referenceFacetQuery(array $query, MagicReadTable $table, string $property, string $field): ?IQueryBuilder {
 		$registerId = $this->facetRegisterId(query: $query, table: $table);
 		$qb         = $this->buildFilteredQuery(query: $query, table: $table);
@@ -1778,6 +1787,7 @@ class MagicSearchHandler {
 	 * @spec openspec/specs/zoeken-filteren/spec.md
 	 * @spec openspec/changes/registry-subscriptions/specs/registry-subscriptions/spec.md#requirement-subscription-state-and-freshness-are-query-lenses
 	 */
+	#[\Override]
 	public function refuseRelatedRowFilters(array $query): void {
 		foreach (['_related', '_referenced', ReferenceFilterParser::KEY, ArrayElementFilter::KEY, RegistryLens::KEY] as $key) {
 			if (array_key_exists($key, $query) === true) {
@@ -2040,6 +2050,7 @@ class MagicSearchHandler {
 	 *
 	 * @spec openspec/specs/zoeken-filteren/spec.md#requirement-self-metadata-filters-support-comparison-operators
 	 */
+	#[\Override]
 	public function buildWhereClause(WhereClauseRequest $request): array {
 		$schema = $request->table->schema;
 		// A plain `id`/`uuid` filter the schema does not declare selects by identifier.

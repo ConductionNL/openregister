@@ -23,6 +23,7 @@ use OCA\OpenRegister\Search\Service\Reporting\ReportComputedSections;
 use OCA\OpenRegister\Search\Service\Reporting\ReportPeriod;
 use OCA\OpenRegister\Search\Service\Reporting\ReportSectionScope;
 use OCA\OpenRegister\Search\Service\Reporting\ReportSectionSource;
+use OCA\OpenRegister\Search\Service\Reporting\ReportSectionSpan;
 use OCA\OpenRegister\Search\Service\Reporting\ReportStatusHistory;
 use PHPUnit\Framework\TestCase;
 
@@ -80,9 +81,8 @@ class ReportComputedSectionsTest extends TestCase {
 		$this->expectExceptionMessage('A status history section is not available here');
 
 		(new ReportComputedSections())->statusHistoryGroups(
-			source: self::source(['statusHistory' => 'status']),
 			section: ['type' => 'grouped'],
-			period: new ReportPeriod('2026-01-01', '2026-03-31')
+			span: new ReportSectionSpan(source: self::source(['statusHistory' => 'status']), period: new ReportPeriod('2026-01-01', '2026-03-31'))
 		);
 	}//end testAStatusHistorySectionWithoutAReaderIsRefused()
 
@@ -94,7 +94,7 @@ class ReportComputedSectionsTest extends TestCase {
 			->with($source, ['type' => 'grouped'], $period->narrow(filter: $source->filter, field: $source->dateField))
 			->willReturn([['key' => 'open → closed', 'value' => 4]]);
 
-		$groups = (new ReportComputedSections(history: $history))->statusHistoryGroups(source: $source, section: ['type' => 'grouped'], period: $period);
+		$groups = (new ReportComputedSections(history: $history))->statusHistoryGroups(section: ['type' => 'grouped'], span: new ReportSectionSpan(source: $source, period: $period));
 
 		$this->assertSame([['key' => 'open → closed', 'value' => 4]], $groups);
 	}//end testAStatusHistorySectionIsAnsweredByTheReaderOverThePeriodNarrowedFilter()

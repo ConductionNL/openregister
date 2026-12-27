@@ -509,7 +509,26 @@ class ErrorMessageTranslationMiddleware extends Middleware {
 			return $data;
 		}
 
-		$rebuilt = $this->summaryOf(errors: ($data['errors'] ?? null));
+		return $this->withSummaryReplaced(
+			data: $data,
+			original: $original,
+			summary: $summary,
+			rebuilt: $this->summaryOf(errors: ($data['errors'] ?? null))
+		);
+	}//end withRebuiltSummary()
+
+	/**
+	 * The body with every message member that carried the original summary set to the rebuilt one,
+	 * at the top level and inside `errors`.
+	 *
+	 * @param array<mixed> $data     The translated body.
+	 * @param array<mixed> $original The body as the controller returned it.
+	 * @param string       $summary  The original joined summary.
+	 * @param string|null  $rebuilt  The summary rebuilt from the translated findings.
+	 *
+	 * @return array<mixed>
+	 */
+	private function withSummaryReplaced(array $data, array $original, string $summary, ?string $rebuilt): array {
 		foreach (self::MESSAGE_MEMBERS as $member) {
 			if (($original[$member] ?? null) === $summary) {
 				$data[$member] = $rebuilt;
@@ -521,7 +540,7 @@ class ErrorMessageTranslationMiddleware extends Middleware {
 		}
 
 		return $data;
-	}//end withRebuiltSummary()
+	}//end withSummaryReplaced()
 
 	/**
 	 * The `errors` member with its findings' sentences in the caller's language, one level deep.
