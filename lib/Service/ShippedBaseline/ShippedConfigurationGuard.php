@@ -41,12 +41,9 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\ShippedBaseline;
 
-use DateTime;
-use OCA\OpenRegister\Db\AuditTrail;
 use OCA\OpenRegister\Kernel\Contracts\Core\Audit\RowStoreInterface;
 use OCP\IUserSession;
 use Psr\Log\LoggerInterface;
-use Symfony\Component\Uid\Uuid;
 use Throwable;
 
 /**
@@ -821,33 +818,11 @@ class ShippedConfigurationGuard {
 	 */
 	private function record(string $action, array $changed): void {
 		try {
-			$this->audit->insertAuditTrails(entries: [$this->auditRow(action: $action, changed: $changed)]);
+			$this->audit->insertAuditTrails(entries: [ShippedAuditRow::of(action: $action, changed: $changed, user: $this->session->getUser())]);
 		} catch (Throwable $e) {
 			$this->logger->error(
 				'[ShippedConfigurationGuard] the act happened but was not recorded: ' . $e->getMessage()
 			);
 		}
 	}//end record()
-
-	/**
-	 * One audit row for an act, by the signed-in user or else the system.
-	 *
-	 * @param string               $action  The audit action.
-	 * @param array<string, mixed> $changed What the act changed.
-	 *
-	 * @return AuditTrail The row, not yet stored.
-	 */
-	private function auditRow(string $action, array $changed): AuditTrail {
-		$user = $this->session->getUser();
-
-		$row = new AuditTrail();
-		$row->setUuid(Uuid::v4()->toRfc4122());
-		$row->setAction($action);
-		$row->setUser($user?->getUID() ?? 'system');
-		$row->setUserName($user?->getDisplayName() ?? 'System');
-		$row->setChanged($changed);
-		$row->setCreated(new DateTime());
-
-		return $row;
-	}//end auditRow()
 }//end class
