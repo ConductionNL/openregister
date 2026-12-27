@@ -1547,3 +1547,4 @@ pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present
 - 2026-12-27T14:41:12Z dd-8 end ConductionNL/openregister#16983 slices TransparencyReportController (#18856) and ArchivalAnswerCarrier (#18867) into feature/refactoring; reviews: APPROVE openregister#18493 #18857 #18858 #18865 #18877 #18875, FIXED openregister#18776 (merge conflict with the base resolved in 18a80695)
 - 2026-12-27T14:41:12Z dd-8 run-end 40m reason:other: run time used after two refactor slices and seven reviews stories:ConductionNL/openregister#16983
 - 2026-12-27T14:42:15Z dd-5 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-27T14:49Z dd-6 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
