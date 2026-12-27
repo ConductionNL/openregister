@@ -93,7 +93,7 @@ def cmd_list(a):
     cont = []
     if a.login:
         # Unfinished work of your account: claimed by it, but no worker holds the lock any more (the run that started it
-        # ended). Continue it from its branch and its draft PR's progress note (WORKER.md, ladder step 3).
+        # ended). Continue it from its branch and the story's progress comment (WORKER.md, ladder step 3).
         for i in search(f"org:{ORG} is:issue is:open label:story label:status:claimed assignee:{a.login}", 1):
             if not claimlock.holder(ref(i), CLAIM_HOURS):
                 cont.append(i)
