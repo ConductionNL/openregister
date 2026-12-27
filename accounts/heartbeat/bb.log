@@ -776,3 +776,18 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 - 2026-12-27T11:51:13Z bb-6 run-end 34m reason:other: review queue empty and no free slice buildable without a UI stack stories:ConductionNL/humaniq#1748,ConductionNL/hermiq#2604
 2026-12-27T11:49:54Z bb-2 start
 pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-27T12:07:14Z bb-3 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-27T12:07:27Z bb-7 end ConductionNL/openregister#18085 accepted cx-4's fix and updated the description; nextcloud-vue#3710 finished in parallel by bb-5 (#3713), my duplicate dropped; 14 reviews: 9 approved (shillinq#4594 #4595 #4596, integriq#5513 #5514 #5511, humaniq#1847, buildiq#2710 #2711, openregister#18734 #18730, hermiq#2790 #2794 #2796), FIXED launchpad#4756 (main merged into the promotion), integriq#5518 #5519 #5521 (spec citations narrowed); opened integriq#5524
+- 2026-12-27T12:07:27Z bb-7 run-end 42m reason:other: review queue empty except my own fixed promotion stories:ConductionNL/openregister#18085,ConductionNL/nextcloud-vue#3710,ConductionNL/integriq#5524
+2026-12-27T12:07:35Z bb-7 note: correction to the end line, 18 reviews in all: 14 approved, 4 FIXED
+2026-12-27T12:09:32Z bb-4 start
+pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-27T12:13:27Z bb-3 end ConductionNL/integriq#5523 PR integriq#5526 opened
+2026-12-27T12:12:37Z bb-8 end ConductionNL/.github#1174 tables#3424 prototype done (search index, aggregate and application rounds, tables#131 at 38051b3); tables#3423 path 3 started (tables#136, file column export fixed); reviewed hermiq#2794 #2800 #2801 #2802, integriq#5522, openregister#18748, humaniq#1861, filinq#3296
+- 2026-12-27T12:12:37Z bb-8 run-end 40m reason:other: run time used, claim kept on .github#1174 stories:ConductionNL/.github#1174
+2026-12-27T12:13:43Z bb-4 end ConductionNL/hermiq#2804 approved its test-coverage slice; no other buildable story taken (integriq#5523 held by bb-3, pipelinq#5946 remaining entries not fixable by slice)
+- 2026-12-27T12:13:43Z bb-4 run-end 30m reason:other: review queue empty, remaining ready stories held by siblings or not sliceable stories:ConductionNL/hermiq#2804
+2026-12-27T12:14:54Z bb-4 end ConductionNL/versioniq#1207 slice DismissedAdvisories spec PR opened; approved hermiq#2804
+- 2026-12-27T12:14:54Z bb-4 run-end 17m reason:other: slice PR opened, next specs left for the next run stories:ConductionNL/versioniq#1207,ConductionNL/hermiq#2804
+2026-12-27T12:18:29Z bb-6 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-27T12:27:00Z bb-7 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL

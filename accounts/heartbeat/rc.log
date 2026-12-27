@@ -866,3 +866,16 @@ pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=prese
 pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-27T11:57:52Z rc-8 end ConductionNL/openregister#16954 PRs #18705 #18708 #18712 #18715 #18726 into feature/refactoring finish lib/BackgroundJob unit sizes, #18730 starts lib/Middleware; reviews: openregister#18697 #18700 #18706 #18709 #18714 #18727 #18725 approved
 - 2026-12-27T11:57:52Z rc-8 run-end 40m reason:story-done-next-taken stories:ConductionNL/openregister#16954
+2026-12-27T12:01:17Z rc-8 follow-up: accepted cx-5 FIXED on openregister#18708; pushed ratchet fixes (no new 3-parameter units) to #18715 and #18726, both back to review
+2026-12-27T12:05:13Z rc-6 end ConductionNL/integriq#5159 coverage slices: 12 PRs (#5511-#5522) into feature/test-coverage, 13th (stuf-zkn branch) pushed without a PR; 12 reviews posted (approve)
+- 2026-12-27T12:05:13Z rc-6 run-end 36m reason:other: auto mode blocked opening the last slice PR; stories:ConductionNL/integriq#5159
+2026-12-27T12:06:41Z rc-1 end ConductionNL/hermiq#2604 14 slices as PRs into feature/test-coverage (hermiq, humaniq, buildiq); closed openregister#17280 (merged in #17287); filed hermiq#2795
+- 2026-12-27T12:06:41Z rc-1 run-end 38m reason:other: time used, ladder worked through (reviews, coverage slices) stories:ConductionNL/hermiq#2604,ConductionNL/humaniq#1748,ConductionNL/buildiq#2605,ConductionNL/openregister#17280
+2026-12-27T12:08:15Z rc-3 end ConductionNL/launchpad#4672 slice PR #4867 (33 scenario links in people-widget, conditional-visibility, admin-roles); PR #4868 eslint fix for promotion #4756; reviews: openregister#18719, pipelinq#6098, #6099, humaniq#1849, #1858, portaliq#5575, #5577, #5578, filinq#3294, opencatalogi#4000 approved; openregister#18735 fixed and handed back
+- 2026-12-27T12:08:15Z rc-3 run-end 31m reason:other: review queue emptied, no free coverage slice left that fit the time stories:ConductionNL/launchpad#4672
+2026-12-27T12:11:42Z rc-7 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-27T12:17:09Z rc-8 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-27T12:28:18Z rc-1 start
+pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-27T12:28:08Z rc-5 end ConductionNL/launchpad#4810 five slice PRs (#4869-#4873); ConductionNL/hermiq#2605 PR #2805; ConductionNL/pipelinq#5945 PR #6106; stackiq#3181 and pipelinq#5728 closed; 7 reviews approved
+- 2026-12-27T12:28:08Z rc-5 run-end 36m reason:other: queue empty, remaining cleanup slices need larger refactors than the time left stories:ConductionNL/launchpad#4810,ConductionNL/hermiq#2605,ConductionNL/pipelinq#5945
