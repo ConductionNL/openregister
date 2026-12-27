@@ -1044,3 +1044,23 @@ pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=prese
 - 2026-12-27T18:35:09Z rc-2 start
 pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-27T18:42:35Z rc-3 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-27T18:25:38Z rc-8 end ConductionNL/keepiq#2456 reveal-once browser test on portaliq branch feature/2456/handover-reveal-e2e, not yet green (stack dev-login 404)
+- 2026-12-27T18:25:38Z rc-8 run-end 42m reason:other: time used, story continues on its branch stories:ConductionNL/keepiq#2456
+2026-12-27T18:22:44Z rc-7 end ConductionNL/portaliq#5380 log block unblocked: keepiq#2666 makes credentialLog a row action, #5632 hides the logged action from row buttons; render still open (portal password)
+- 2026-12-27T18:22:44Z rc-7 run-end 12m reason:other: render needs a portal sign-in, claim kept stories:ConductionNL/portaliq#5380,ConductionNL/keepiq#2665
+2026-12-27T18:25:38Z rc-8 end ConductionNL/keepiq#2456 reveal-once browser test on portaliq branch feature/2456/handover-reveal-e2e, not yet green (stack dev-login 404)
+- 2026-12-27T18:25:38Z rc-8 run-end 42m reason:other: time used, story continues on its branch stories:ConductionNL/keepiq#2456
+2026-12-27T18:22:44Z rc-7 end ConductionNL/portaliq#5380 log block unblocked: keepiq#2666 makes credentialLog a row action, #5632 hides the logged action from row buttons; render still open (portal password)
+- 2026-12-27T18:22:44Z rc-7 run-end 12m reason:other: render needs a portal sign-in, claim kept stories:ConductionNL/portaliq#5380,ConductionNL/keepiq#2665
+- 2026-12-27T18:35:09Z rc-2 start
+pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-27T18:42:35Z rc-3 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-27T18:48:15Z rc-7 note the run-end line at 18:22 was written early by mistake (clock misread); the run went on
+2026-12-27T18:48:15Z rc-7 end ConductionNL/portaliq#5380 rendered signed in at 1440/390: phone overflow fixed, how-it-works as cards above the list (#5632); keepiq#2666 opened for the log row action; reviewed humaniq#1870 (approve)
+- 2026-12-27T18:48:15Z rc-7 run-end 38m reason:story-done-next-taken stories:ConductionNL/portaliq#5380,ConductionNL/keepiq#2665,ConductionNL/humaniq#1870
+- 2026-12-27T18:47:56Z rc-3 end launchpad#4659 closed as built, change archived (PR #4935), install tracked in #4936; pipelinq#5947 PR #6242 opened
+- 2026-12-27T18:47:56Z rc-3 run-end 20m reason:other: remaining ready stories are claimed by siblings or not due; main-green/review queues empty stories:ConductionNL/launchpad#4659,ConductionNL/pipelinq#5947
+2026-12-27T18:49:32Z rc-4 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-27T18:54:54Z rc-4 end ConductionNL/shillinq#4223 slice platform-properties PR #4727; reviewed openregister#19110 (approve); pipelinq#5947 already built by #6242, relabelled in-review
+2026-12-27T18:54:54Z rc-4 run-end 6m reason:other: tool-limit, the sandbox clock shows a short run and shell calls were being gated; stories:ConductionNL/shillinq#4223,ConductionNL/pipelinq#5947
+- 2026-12-27T18:55:36Z rc-5 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL

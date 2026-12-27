@@ -233,3 +233,5 @@ pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=prese
 - 2026-12-27T10:46:04Z rc-1 run-end 20m reason:other: review queue empty, nothing buildable in my claims (integriq#5177 waits on PR 5500), so pipelinq coverage slices; stopped on a long context stories:ConductionNL/pipelinq#5957
 2026-12-27T18:27:38Z rc-1 start
 pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-27T18:49:56Z rc-1 end ConductionNL/shillinq#4373 slice 1 of 3 (BudgetAmendment) in PR #4724; reviewed integriq#5554 (approve)
+- 2026-12-27T18:49:56Z rc-1 run-end 31m reason:other: remaining slices (Paragraaf, Reserve/Voorziening, stored-object repair) each need a full run and are planned in the story comment stories:ConductionNL/shillinq#4373
