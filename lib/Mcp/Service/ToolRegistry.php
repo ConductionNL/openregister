@@ -120,6 +120,17 @@ class ToolRegistry implements ToolRegistryInterface {
 
 		$this->loaded = true;
 
+		$this->logLoaded();
+	}//end loadTools()
+
+	/**
+	 * Log how many tools the apps registered, and which.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/ai-mcp/spec.md
+	 */
+	private function logLoaded(): void {
 		$this->logger->info(
 			message: '[ToolRegistry] Loaded tools',
 			context: [
@@ -129,7 +140,7 @@ class ToolRegistry implements ToolRegistryInterface {
 				'tools' => array_keys($this->tools),
 			]
 		);
-	}//end loadTools()
+	}//end logLoaded()
 
 	/**
 	 * Register a tool
