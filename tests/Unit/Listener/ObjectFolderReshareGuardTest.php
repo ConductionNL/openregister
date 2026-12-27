@@ -6,7 +6,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  *
- * @spec openspec/changes/object-level-sharing-and-private-scope/specs/object-level-sharing/spec.md
+ * @spec openspec/specs/object-level-sharing/spec.md
  */
 
 declare(strict_types=1);
@@ -57,7 +57,7 @@ final class ObjectFolderReshareGuardTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/object-level-sharing-and-private-scope/specs/object-level-sharing/spec.md
+	 * @spec openspec/specs/object-level-sharing/spec.md
 	 */
 	public function testAnotherUsersShareOfAnOpenRegisterFolderLosesTheShareBit(): void {
 		$share = $this->share(owner: 'openregister', sharedBy: 'alice', permissions: Constants::PERMISSION_ALL);
@@ -72,7 +72,7 @@ final class ObjectFolderReshareGuardTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/object-level-sharing-and-private-scope/specs/object-level-sharing/spec.md
+	 * @spec openspec/specs/object-level-sharing/spec.md
 	 */
 	public function testTheAccountsOwnSharesAndOtherFilesAreLeftAlone(): void {
 		$view  = $this->share(owner: 'openregister', sharedBy: 'openregister', permissions: Constants::PERMISSION_READ | Constants::PERMISSION_SHARE);
