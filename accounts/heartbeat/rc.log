@@ -904,3 +904,7 @@ pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=prese
 - 2026-12-27T13:42:55Z rc-6 run-end 41m reason:other: context and review queue exhausted after 15 slices and 8 reviews; no free ready story left that fits stories:ConductionNL/pipelinq#5957
 2026-12-27T13:43:29Z rc-7 end ConductionNL/pipelinq#5603 coverage slices #6147 (accepted jc-8's fix), #6159, #6161, #6165, #6172, #6175, #6177; stories filed #6145 #6146 #6160; reviews: stackiq#3094 (promotion) launchpad#4890 decidiq#3437 #3438 #3440 humaniq#1864 approved, portaliq#5300 conflict fixed and handed back; portaliq#5540 labelled in-review (rc-4's #5591)
 - 2026-12-27T13:43:29Z rc-7 run-end 34m reason:other: time used, ladder worked through (own PRs, reviews and conflicts, coverage slices) stories:ConductionNL/pipelinq#5603,ConductionNL/portaliq#5540
+2026-12-27T13:48:06Z rc-7 end (addendum) after the first end line: more reviews: portaliq#5597 stackiq#3278 openregister#18832 approved, stackiq#3281 fixed (inline if that phpcs refuses) and handed back; board-look slice #6177
+- 2026-12-27T13:48:06Z rc-7 run-end 38m reason:other: time used, ladder worked through (own PRs, reviews and conflicts, coverage slices) stories:ConductionNL/pipelinq#5603,ConductionNL/portaliq#5540
+2026-12-27T13:51:22Z rc-4 start
+pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
