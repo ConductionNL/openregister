@@ -87,21 +87,61 @@ final class LifecycleOffEdgeMove implements LifecycleOffEdgeMoveInterface {
 	 */
 	#[\Override]
 	public function moveOffTheEdges(string $objectId, string $toState, string $app, string $reason): ObjectEntity {
-		$app     = trim($app);
-		$reason  = trim($reason);
-		$toState = trim($toState);
+		return $this->moveOffTheEdgesWith(objectId: $objectId, move: ['toState' => $toState, 'app' => $app, 'reason' => $reason]);
+	}//end moveOffTheEdges()
+
+	/**
+	 * Move an object to a known state together with the fields that change with it.
+	 *
+	 * @param string $objectId Object id, uuid or slug.
+	 * @param array  $move     `toState`, `app`, `reason` and, optionally, `with`: the fields that change with the state.
+	 *
+	 * @return ObjectEntity The saved object.
+	 *
+	 * @throws LifecycleOffEdgeRefusedException When the object has no lifecycle, the state is unknown or current,
+	 *                                          or the app or reason is empty.
+	 *
+	 * @spec openspec/changes/lifecycle-import-moves-with-its-fields/specs/object-lifecycle/spec.md
+	 */
+	#[\Override]
+	public function moveOffTheEdgesWith(string $objectId, array $move): ObjectEntity {
+		$app     = trim((string)($move['app'] ?? ''));
+		$reason  = trim((string)($move['reason'] ?? ''));
+		$toState = trim((string)($move['toState'] ?? ''));
 		if ($app === '' || $reason === '') {
 			throw new LifecycleOffEdgeRefusedException(reason: 'a move off the transitions must name the app and the reason.');
 		}
 
 		$subject = $this->subject->read(objectId: $objectId);
+		$subject['object'] = $this->withFields(object: $subject['object'], with: (array)($move['with'] ?? []));
 		[$data, $current] = $this->movedData(subject: $subject, toState: $toState);
 
 		return $this->writeOffEdge(
 			object: $subject['object'],
 			move: ['app' => $app, 'reason' => $reason, 'from' => $current, 'to' => $toState, 'data' => $data]
 		);
-	}//end moveOffTheEdges()
+	}//end moveOffTheEdgesWith()
+
+	/**
+	 * The object as it will be: the fields that change with the state laid over the stored ones.
+	 *
+	 * The stored object is left as it was; the lifecycle is read from, and the move saves, a copy.
+	 *
+	 * @param ObjectEntity         $object The stored object.
+	 * @param array<string, mixed> $with   The fields that change with the state.
+	 *
+	 * @return ObjectEntity The object to judge and save.
+	 */
+	private function withFields(ObjectEntity $object, array $with): ObjectEntity {
+		if ($with === []) {
+			return $object;
+		}
+
+		$moved = clone $object;
+		$moved->setObject(array_replace($object->getObject(), $with));
+
+		return $moved;
+	}//end withFields()
 
 	/**
 	 * The object's data with the lifecycle field set to the target state, after the target is checked.

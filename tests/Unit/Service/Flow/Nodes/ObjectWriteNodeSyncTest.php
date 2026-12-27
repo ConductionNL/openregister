@@ -460,8 +460,8 @@ class ObjectWriteNodeSyncTest extends TestCase {
 		$this->keeper = $this->createMock(LifecycleStatesKeeperInterface::class);
 		$this->keeper->expects($this->exactly(2))->method('keepingStates')->willReturnCallback(static fn (callable $operation): mixed => $operation());
 		$this->move = $this->createMock(LifecycleOffEdgeMoveInterface::class);
-		$this->move->expects($this->once())->method('moveOffTheEdges')
-			->with('u-1', 'closed', 'openregister', 'Imported by flow f-1, run r-1.')
+		$this->move->expects($this->once())->method('moveOffTheEdgesWith')
+			->with('u-1', ['toState' => 'closed', 'app' => 'openregister', 'reason' => 'Imported by flow f-1, run r-1.', 'with' => []])
 			->willReturn($this->entity(uuid: 'u-1', data: []));
 
 		$this->node()->execute(new FlowNodeCall(
@@ -497,7 +497,7 @@ class ObjectWriteNodeSyncTest extends TestCase {
 		$this->keeper = new LifecycleStatesKeeper();
 		$held = [];
 		$this->move = $this->createMock(LifecycleOffEdgeMoveInterface::class);
-		$this->move->expects($this->once())->method('moveOffTheEdges')->willReturnCallback(function (string $uuid) use (&$held): ObjectEntity {
+		$this->move->expects($this->once())->method('moveOffTheEdgesWith')->willReturnCallback(function (string $uuid) use (&$held): ObjectEntity {
 			$held = $this->inputs->inputsFor(uuid: $uuid);
 			return $this->entity(uuid: $uuid, data: []);
 		});
@@ -519,7 +519,7 @@ class ObjectWriteNodeSyncTest extends TestCase {
 		$this->keeper = $keeper;
 		$seen = [];
 		$this->move = $this->createMock(LifecycleOffEdgeMoveInterface::class);
-		$this->move->expects($this->once())->method('moveOffTheEdges')->willReturnCallback(function (string $uuid) use ($keeper, &$seen): ObjectEntity {
+		$this->move->expects($this->once())->method('moveOffTheEdgesWith')->willReturnCallback(function (string $uuid) use ($keeper, &$seen): ObjectEntity {
 			// An app-style listener on the transition asks whether the write is an import.
 			$seen[] = ['move', $keeper->isKeepingStates()];
 			return $this->entity(uuid: $uuid, data: []);
