@@ -253,9 +253,10 @@ final class QueryParser {
 	 * @return array<string,mixed>
 	 */
 	private function dataOrModify(): array {
-		$next = $this->tokens->peek(ahead: 1)->value;
+		$next        = $this->tokens->peek(ahead: 1)->value;
 		$deleteWhere = ($this->tokens->sees(value: 'DELETE') === true && $next === 'WHERE');
-		if ($next === 'DATA' || $deleteWhere === true) {
+		$data        = ($this->tokens->sees(value: 'WITH') === false && $next === 'DATA');
+		if ($data === true || $deleteWhere === true) {
 			$keyword = $this->tokens->next()->value;
 			$this->tokens->next();
 			$quads = $this->quadPattern();
