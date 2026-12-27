@@ -64,20 +64,24 @@ class ViewNamingDocuments implements ViewNamingDocumentsInterface {
 			return [];
 		}
 
-		$documents = [];
-		foreach ($views as $view) {
-			if (($view instanceof ViewInterface) === false) {
-				continue;
-			}
+		$views = array_filter($views, static fn (mixed $view): bool => $view instanceof ViewInterface);
 
-			$documents[] = [
-				'kind' => 'view',
-				'id' => ($view->getUuid() ?? $view->getId()),
-				'name' => $view->getName(),
-				'content' => ['query' => ($view->getQuery() ?? []), 'presentation' => ($view->getPresentation() ?? [])],
-			];
-		}
-
-		return $documents;
+		return array_values(array_map(static fn (ViewInterface $view): array => self::documentOf(view: $view), $views));
 	}//end namingDocuments()
+
+	/**
+	 * One saved view as a naming document: its id, its name, and the query and presentation that may name a schema.
+	 *
+	 * @param ViewInterface $view The saved view.
+	 *
+	 * @return array{kind: string, id: mixed, name: string|null, content: array<mixed>}
+	 */
+	private static function documentOf(ViewInterface $view): array {
+		return [
+			'kind' => 'view',
+			'id' => ($view->getUuid() ?? $view->getId()),
+			'name' => $view->getName(),
+			'content' => ['query' => ($view->getQuery() ?? []), 'presentation' => ($view->getPresentation() ?? [])],
+		];
+	}//end documentOf()
 }//end class
