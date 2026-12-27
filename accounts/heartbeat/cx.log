@@ -1077,3 +1077,5 @@ pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PA
 - 2026-12-27T13:24:44Z cx-6 run-end 31m reason:other: 45-minute budget nearly used; own red PRs wait on .github#1164 (needs Ruben), review queue taken by siblings stories:ConductionNL/openregister#16986,ConductionNL/openregister#17522
 2026-12-27T13:26:06Z cx-1 start
 pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-27T13:26:46Z cx-4 end ConductionNL/openregister#16986 two slices ready for review: #18807 (ApiCapabilitiesService behind UploadCeilingInterface, -113 exposed) and #18814 (nine unmapped files plus SourceListShape mapped, on top of #18789: 27,108 to 24,418 exposed); approved #18784, #18781, #18816, #18818; fixed and handed back #18783
+- 2026-12-27T13:26:46Z cx-4 run-end 40m reason:other: ladder worked to the end (own reds wait on .github#1164, review queue emptied, 2 slices built) stories:ConductionNL/openregister#16986
