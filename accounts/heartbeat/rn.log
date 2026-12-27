@@ -270,3 +270,5 @@ pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=prese
 - pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
 2026-12-27T01:08:45Z rn-6 start
 pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
+2026-12-27T01:13:03Z rn-6 end ConductionNL/thematiq#3758 slice PR #3854; closed duplicate-confusion on openregister#17699 (reopened)
+- 2026-12-27T01:13:03Z rn-6 run-end 33m reason:other: ladder reached cleanup slice; most ready stories claimed or waiting stories:ConductionNL/thematiq#3758,ConductionNL/openregister#17699
