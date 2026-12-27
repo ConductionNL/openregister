@@ -106,6 +106,26 @@ final class ReportSeriesForecastTest extends TestCase {
 		$this->assertStringContainsString('needs at least 3 periods', $average['forecast']['note']);
 	}
 
+	public function testASectionWithoutForecastLeavesItsDataAsItIs(): void {
+		$data = ['groups' => [['key' => '2026-01', 'value' => 3]]];
+		$forecast = new ReportSeriesForecast(['type' => 'grouped', 'groupBy' => 'status']);
+
+		$this->assertSame(['none', 0], [$forecast->method, $forecast->periods]);
+		$this->assertSame($data, $forecast->apply($data, new ReportPeriod('2026-01-01', '2026-01-31')));
+	}
+
+	public function testApplyAppendsTheNextPeriodsOfTheSectionsInterval(): void {
+		$forecast = new ReportSeriesForecast(['type' => 'series', 'interval' => 'QUARTER', 'forecast' => ['periods' => 1]]);
+		$data = $forecast->apply(
+			['groups' => [['key' => '2026-Q1', 'value' => 1], ['key' => '2026-Q2', 'value' => 2]], 'extra' => 'kept'],
+			new ReportPeriod('2026-01-01', '2026-06-30')
+		);
+
+		$this->assertSame(['key' => '2026-Q3', 'value' => 3.0, 'forecast' => true], $data['groups'][2]);
+		$this->assertSame(['method' => 'linear', 'periods' => 1], $data['forecast']);
+		$this->assertSame('kept', $data['extra']);
+	}
+
 	public function testTheDefaultsAreLinearAndAWindowOfThree(): void {
 		$forecast = self::forecast(['periods' => 1]);
 
@@ -131,7 +151,6 @@ final class ReportSeriesForecastTest extends TestCase {
 	public static function malformedSections(): array {
 		return [
 			'not a series' => [['type' => 'grouped', 'forecast' => ['periods' => 1]], 'on a series section'],
-			'no forecast' => [['type' => 'series'], 'on a series section'],
 			'not an object' => [['type' => 'series', 'forecast' => 3], 'on a series section'],
 			'unknown method' => [['type' => 'series', 'forecast' => ['method' => 'arima', 'periods' => 1]], '`forecast.method`'],
 			'no periods' => [['type' => 'series', 'forecast' => ['method' => 'linear']], '`forecast.periods`'],

@@ -231,19 +231,32 @@ class SpreadsheetReportWriter {
 
 		$groups = ($data['groups'] ?? null);
 		if (is_array($groups) === true && $groups !== []) {
-			$rows = array_map(fn (mixed $group): array => $this->groupRow(group: $group), array_values($groups));
-			$note = (string)($data['forecast']['note'] ?? '');
-			if ($note !== '') {
-				$rows[] = ['Forecast', $note];
-			}
-
-			return array_merge([['Key', 'Value']], $rows);
+			return $this->groupTable(data: $data);
 		}
 
 		$keys = array_filter(self::SCALAR_KEYS, static fn (string $key): bool => array_key_exists($key, $data) === true && $data[$key] !== null);
 		$rows = array_map(fn (string $key): array => [$key, $this->numericOrString(value: $data[$key])], array_values($keys));
 		return array_merge([['Metric', 'Value']], $rows);
 	}//end dataTable()
+
+	/**
+	 * The groups as a Key/Value table, ending with a forecast's note when it carries one.
+	 *
+	 * @param array<string, mixed> $data Resolved data with its groups.
+	 *
+	 * @return array<int, array{0: mixed, 1: mixed}>
+	 *
+	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-configurable-report-templates
+	 */
+	private function groupTable(array $data): array {
+		$rows = array_map(fn (mixed $group): array => $this->groupRow(group: $group), array_values((array)$data['groups']));
+		$note = (string)($data['forecast']['note'] ?? '');
+		if ($note !== '') {
+			$rows[] = ['Forecast', $note];
+		}
+
+		return array_merge([['Key', 'Value']], $rows);
+	}//end groupTable()
 
 	/**
 	 * One group as a table row: its label (or key) and its value (or count).
@@ -254,7 +267,7 @@ class SpreadsheetReportWriter {
 	 */
 	private function groupRow(mixed $group): array {
 		return [
-			$this->rowLabel(group: (array)$group),
+			(new ReportGroupLabel())->of(group: (array)$group),
 			$this->numericOrString(value: ($group['value'] ?? $group['count'] ?? null)),
 		];
 	}//end groupRow()
@@ -395,22 +408,4 @@ class SpreadsheetReportWriter {
 
 		return (string)$value;
 	}//end numericOrString()
-
-	/**
-	 * A group's label as the report shows it: a projected bucket reads `<key> (forecast)`.
-	 *
-	 * @param array<string, mixed> $group One group.
-	 *
-	 * @return string
-	 *
-	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-configurable-report-templates
-	 */
-	private function rowLabel(array $group): string {
-		$label = (string)($group['label'] ?? $group['key'] ?? '');
-		if (($group['forecast'] ?? false) === true) {
-			return $label . ' (forecast)';
-		}
-
-		return $label;
-	}//end rowLabel()
 }//end class

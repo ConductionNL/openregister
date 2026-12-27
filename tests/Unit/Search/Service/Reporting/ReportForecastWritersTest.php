@@ -29,7 +29,7 @@ use PHPUnit\Framework\TestCase;
  * @covers \OCA\OpenRegister\Search\Service\Reporting\HtmlReportWriter
  * @covers \OCA\OpenRegister\Search\Service\Reporting\JsonReportWriter
  * @covers \OCA\OpenRegister\Search\Service\Reporting\SpreadsheetReportWriter
- * @uses   \OCA\OpenRegister\Search\Service\Reporting\ReportSeriesForecast
+ * @uses   \OCA\OpenRegister\Search\Service\Reporting\ReportGroupLabel
  */
 final class ReportForecastWritersTest extends TestCase {
 

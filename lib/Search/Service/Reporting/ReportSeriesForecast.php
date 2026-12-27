@@ -52,14 +52,19 @@ final class ReportSeriesForecast {
 	public const DEFAULT_WINDOW = 3;
 
 	/**
-	 * `linear` or `movingAverage`.
+	 * The smallest value each numeric setting may take.
+	 */
+	private const MINIMA = ['periods' => 1, 'window' => 2];
+
+	/**
+	 * `linear` or `movingAverage`; `none` when the section asks for no forecast.
 	 *
 	 * @var string
 	 */
 	public readonly string $method;
 
 	/**
-	 * How many periods to project, 1 to MAX_PERIODS.
+	 * How many periods to project, 1 to MAX_PERIODS; 0 when the section asks for no forecast.
 	 *
 	 * @var int
 	 */
@@ -73,29 +78,48 @@ final class ReportSeriesForecast {
 	public readonly int $window;
 
 	/**
-	 * The forecast a series section asks for.
+	 * The section's interval, which the next periods step by.
 	 *
-	 * @param array<string, mixed> $section The section, carrying `forecast`.
+	 * @var string
+	 */
+	public readonly string $gap;
+
+	/**
+	 * The forecast a section asks for; a section without `forecast` asks for none.
+	 *
+	 * @param array<string, mixed> $section The section.
 	 *
 	 * @throws InvalidArgumentException When the forecast option is malformed.
 	 *
 	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-configurable-report-templates
 	 */
 	public function __construct(array $section) {
-		$option = ($section['forecast'] ?? null);
-		if (is_array($option) === false || (string)($section['type'] ?? 'grouped') !== 'series') {
-			throw new InvalidArgumentException('`forecast` MUST be an object on a series section');
-		}
-
-		$method = (string)($option['method'] ?? 'linear');
-		if (in_array(needle: $method, haystack: self::METHODS, strict: true) === false) {
-			throw new InvalidArgumentException(sprintf('`forecast.method` MUST be one of: %s', implode(', ', self::METHODS)));
-		}
-
-		$this->method = $method;
-		$this->periods = $this->boundedInt(value: ($option['periods'] ?? null), name: 'periods', min: 1);
-		$this->window = $this->boundedInt(value: ($option['window'] ?? self::DEFAULT_WINDOW), name: 'window', min: 2);
+		$option = ($section['forecast'] ?? []);
+		$this->gap = strtolower((string)($section['interval'] ?? 'month'));
+		$this->method = $this->methodOf(section: $section);
+		$this->periods = $this->periodsOf(option: $option);
+		$this->window = $this->boundedInt(value: ($option['window'] ?? self::DEFAULT_WINDOW), name: 'window');
 	}//end __construct()
+
+	/**
+	 * A section's data with its forecast applied; unchanged when it asks for none.
+	 *
+	 * @param array<string, mixed> $data   The section's data, with its `groups`.
+	 * @param ReportPeriod         $period The report period, for the labels of the next periods.
+	 *
+	 * @return array<string, mixed>
+	 *
+	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-configurable-report-templates
+	 */
+	public function apply(array $data, ReportPeriod $period): array {
+		if ($this->periods === 0) {
+			return $data;
+		}
+
+		$keys = $period->followingLabels(gap: $this->gap, count: $this->periods);
+
+		return array_merge($data, $this->project(groups: (array)($data['groups'] ?? []), keys: $keys));
+	}//end apply()
 
 	/**
 	 * The series with its projected buckets appended, and the forecast block that describes them.
@@ -109,28 +133,58 @@ final class ReportSeriesForecast {
 	 */
 	public function project(array $groups, array $keys): array {
 		$values = array_map(static fn (array $group): float => (float)($group['value'] ?? 0), array_values($groups));
-		$block = ['method' => $this->method, 'periods' => 0];
-		$needed = $this->needed();
-		if (count($values) < $needed) {
-			$block['note'] = sprintf(
-				'No forecast: the %s method needs at least %d periods of history, this series has %d.',
-				$this->method,
-				$needed,
-				count($values)
-			);
-
-			return ['groups' => $groups, 'forecast' => $block];
+		if (count($values) < $this->needed()) {
+			return ['groups' => $groups, 'forecast' => ['method' => $this->method, 'periods' => 0, 'note' => $this->shortNote(history: count($values))]];
 		}
 
-		$projected = $this->values(values: $values);
-		foreach ($projected as $index => $value) {
+		foreach ($this->values(values: $values) as $index => $value) {
 			$groups[] = ['key' => (string)($keys[$index] ?? ''), 'value' => $value, 'forecast' => true];
 		}
 
-		$block['periods'] = count($projected);
-
-		return ['groups' => $groups, 'forecast' => $block];
+		return ['groups' => $groups, 'forecast' => ['method' => $this->method, 'periods' => $this->periods]];
 	}//end project()
+
+	/**
+	 * Why a series too short for its method shows no forecast.
+	 *
+	 * @param int $history How many buckets the series has.
+	 *
+	 * @return string
+	 */
+	private function shortNote(int $history): string {
+		return sprintf(
+			'No forecast: the %s method needs at least %d periods of history, this series has %d.',
+			$this->method,
+			$this->needed(),
+			$history
+		);
+	}//end shortNote()
+
+	/**
+	 * The method a section's forecast names, after checking the option's shape.
+	 *
+	 * @param array<string, mixed> $section The section.
+	 *
+	 * @return string
+	 *
+	 * @throws InvalidArgumentException When the option is not an object on a series section, or names an unknown method.
+	 */
+	private function methodOf(array $section): string {
+		if (array_key_exists('forecast', $section) === false) {
+			return 'none';
+		}
+
+		if (is_array($section['forecast']) === false || (string)($section['type'] ?? 'grouped') !== 'series') {
+			throw new InvalidArgumentException('`forecast` MUST be an object on a series section');
+		}
+
+		$method = (string)($section['forecast']['method'] ?? 'linear');
+		if (in_array(needle: $method, haystack: self::METHODS, strict: true) === false) {
+			throw new InvalidArgumentException(sprintf('`forecast.method` MUST be one of: %s', implode(', ', self::METHODS)));
+		}
+
+		return $method;
+	}//end methodOf()
 
 	/**
 	 * How many buckets of history the method needs.
@@ -195,17 +249,34 @@ final class ReportSeriesForecast {
 	}//end leastSquares()
 
 	/**
-	 * A whole number between a minimum and MAX_PERIODS.
+	 * How many periods to project: 0 when the section asks for no forecast.
+	 *
+	 * @param mixed $option The forecast option.
+	 *
+	 * @return int
+	 *
+	 * @throws InvalidArgumentException When `periods` is missing or out of range.
+	 */
+	private function periodsOf(mixed $option): int {
+		if ($this->method === 'none') {
+			return 0;
+		}
+
+		return $this->boundedInt(value: ($option['periods'] ?? null), name: 'periods');
+	}//end periodsOf()
+
+	/**
+	 * A whole number between the setting's minimum and MAX_PERIODS.
 	 *
 	 * @param mixed  $value The option value.
-	 * @param string $name  The option name, for the message.
-	 * @param int    $min   The smallest allowed value.
+	 * @param string $name  The option name: `periods` or `window`.
 	 *
 	 * @return int
 	 *
 	 * @throws InvalidArgumentException When the value is not a whole number in range.
 	 */
-	private function boundedInt(mixed $value, string $name, int $min): int {
+	private function boundedInt(mixed $value, string $name): int {
+		$min = self::MINIMA[$name];
 		if (is_int($value) === false || $value < $min || $value > self::MAX_PERIODS) {
 			throw new InvalidArgumentException(sprintf('`forecast.%s` MUST be a whole number from %d to %d', $name, $min, self::MAX_PERIODS));
 		}

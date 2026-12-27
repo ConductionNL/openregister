@@ -235,7 +235,7 @@ CSS;
 	private function renderGroupTable(array $groups, string $valueField): string {
 		$rows = '';
 		foreach ($groups as $group) {
-			$key = $this->escape(value: $this->rowLabel(group: $group));
+			$key = $this->escape(value: (new ReportGroupLabel())->of(group: $group));
 			$value = $group[$valueField] ?? $group['value'] ?? $group['count'] ?? '';
 			$rows .= '<tr><td>' . $key . '</td><td class="num">' . $this->escape(value: (string)$value) . '</td></tr>';
 		}
@@ -374,22 +374,4 @@ HTML;
 	private function escape(string $value): string {
 		return htmlspecialchars($value, ENT_QUOTES | ENT_HTML5, 'UTF-8');
 	}//end escape()
-
-	/**
-	 * A group's label as the report shows it: a projected bucket reads `<key> (forecast)`.
-	 *
-	 * @param array<string, mixed> $group One group.
-	 *
-	 * @return string
-	 *
-	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-configurable-report-templates
-	 */
-	private function rowLabel(array $group): string {
-		$label = (string)($group['label'] ?? $group['key'] ?? '');
-		if (($group['forecast'] ?? false) === true) {
-			return $label . ' (forecast)';
-		}
-
-		return $label;
-	}//end rowLabel()
 }//end class
