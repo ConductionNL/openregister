@@ -706,3 +706,4 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
 - 2026-12-27T06:16:47Z bb-5 end ConductionNL/portaliq#5269 checked PR 5422, handover count blocked on keepiq status values, noted
 - 2026-12-27T06:16:47Z bb-5 run-end 15m reason:other: little buildable without a reference stack; portaliq#5538 already in review, portaliq#5269 progress noted stories:ConductionNL/portaliq#5538,ConductionNL/portaliq#5269
+- 2026-12-27T06:19:59Z bb-1 end ConductionNL/openregister#17011 slice 10 (RecordTemplateService contract): exposed 33,125 lines
