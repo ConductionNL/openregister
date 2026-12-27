@@ -19,6 +19,8 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Migration;
 
+// phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit positional assertions.
+
 use OCA\OpenRegister\Migration\Version1Date20261009100000;
 use OCA\OpenRegister\Tests\Support\SchemaTableMockTrait;
 use OCP\DB\ISchemaWrapper;
@@ -78,4 +80,38 @@ class Version1Date20261009100000Test extends TestCase {
 
 		$this->assertSame($schema, (new Version1Date20261009100000())->changeSchema($this->createMock(IOutput::class), static fn () => $schema, []));
 	}//end testASecondRunChangesNothing()
+
+	/**
+	 * A table that lacks one of the indexed columns gets no index.
+	 *
+	 * @return void
+	 */
+	public function testATableWithoutOneOfTheColumnsIsSkipped(): void {
+		$table = $this->createTableMock();
+		$table->method('hasIndex')->willReturn(false);
+		$table->method('hasColumn')->willReturnCallback(fn (string $column): bool => $column !== 'object_uuid');
+		$table->expects($this->never())->method('addIndex');
+
+		$schema = $this->createMock(ISchemaWrapper::class);
+		$schema->method('hasTable')->willReturn(true);
+		$schema->method('getTable')->willReturn($table);
+
+		$output = $this->createMock(IOutput::class);
+		$output->expects($this->never())->method('info');
+
+		$this->assertSame($schema, (new Version1Date20261009100000())->changeSchema($output, static fn () => $schema, []));
+	}//end testATableWithoutOneOfTheColumnsIsSkipped()
+
+	/**
+	 * Without the audit trail table there is nothing to index.
+	 *
+	 * @return void
+	 */
+	public function testAMissingTableIsSkipped(): void {
+		$schema = $this->createMock(ISchemaWrapper::class);
+		$schema->method('hasTable')->willReturn(false);
+		$schema->expects($this->never())->method('getTable');
+
+		$this->assertSame($schema, (new Version1Date20261009100000())->changeSchema($this->createMock(IOutput::class), static fn () => $schema, []));
+	}//end testAMissingTableIsSkipped()
 }//end class

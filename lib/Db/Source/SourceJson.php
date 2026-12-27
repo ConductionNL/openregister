@@ -33,6 +33,24 @@ namespace OCA\OpenRegister\Db\Source;
 final class SourceJson {
 
 	/**
+	 * The fields harvest() carries over, in the order it writes them.
+	 *
+	 * @var list<string>
+	 */
+	private const HARVEST_KEYS = [
+		'application',
+		'config',
+		'runAs',
+		'schedule',
+		'flowId',
+		'identityProperty',
+		'protectedFields',
+		'provenance',
+		'conflictRules',
+		'maxItemsPerRun',
+	];
+
+	/**
 	 * The serialised source, in its fixed key order.
 	 *
 	 * @param array<string, mixed> $fields The source's field values by name.
@@ -121,21 +139,8 @@ final class SourceJson {
 	 * @spec openspec/changes/app-harvest-fetchers-and-flow-node/specs/data-sync-harvesting/spec.md
 	 */
 	private function harvest(array $fields): array {
-		$keys = [
-			'application',
-			'config',
-			'runAs',
-			'schedule',
-			'flowId',
-			'identityProperty',
-			'protectedFields',
-			'provenance',
-			'conflictRules',
-			'maxItemsPerRun',
-		];
-
 		$harvest = [];
-		foreach ($keys as $key) {
+		foreach (self::HARVEST_KEYS as $key) {
 			$harvest[$key] = ($fields[$key] ?? null);
 		}
 

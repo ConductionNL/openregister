@@ -373,9 +373,9 @@ class ErrorMessageTranslationMiddleware extends Middleware {
 		"File object for property '%s' has no downloadable URL",
 		'Unable to fetch file from URL: %s',
 		"Failed to read uploaded file for field '%s'",
-		\OCA\OpenRegister\Exception\ObjectStateMarker::ARCHIVED_TEMPLATE,
-		\OCA\OpenRegister\Exception\ObjectStateMarker::FROZEN_ON_STATE_TEMPLATE,
-		\OCA\OpenRegister\Exception\ObjectStateMarker::FROZEN_TEMPLATE,
+		\OCA\OpenRegister\Exception\ObjectStateWriteException::ARCHIVED_TEMPLATE,
+		\OCA\OpenRegister\Exception\ObjectStateWriteException::FROZEN_ON_STATE_TEMPLATE,
+		\OCA\OpenRegister\Exception\ObjectStateWriteException::FROZEN_TEMPLATE,
 		...self::LOCATED_TEMPLATES,
 	];
 

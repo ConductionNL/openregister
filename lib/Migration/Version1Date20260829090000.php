@@ -260,51 +260,79 @@ class Version1Date20260829090000 extends SimpleMigrationStep {
 	 * @spec openspec/specs/flow-definition-versioning/spec.md
 	 */
 	private function pinColumns(ISchemaWrapper $schema): bool {
+		$flowsChanged = $this->flowHeadColumns(schema: $schema);
+		$runsChanged  = $this->runPinColumn(schema: $schema);
+
+		return ($flowsChanged === true || $runsChanged === true);
+	}//end pinColumns()
+
+	/**
+	 * Add the flow head columns: the current version and the lifecycle status.
+	 *
+	 * @param ISchemaWrapper $schema The schema being changed.
+	 *
+	 * @return boolean Whether anything changed.
+	 */
+	private function flowHeadColumns(ISchemaWrapper $schema): bool {
+		if ($schema->hasTable('openregister_flows') === false) {
+			return false;
+		}
+
+		$flows   = $schema->getTable('openregister_flows');
 		$changed = false;
 
-	if ($schema->hasTable('openregister_flows') === true) {
-				$flows = $schema->getTable('openregister_flows');
+		if ($flows->hasColumn('version') === false) {
+			$flows->addColumn('version', Types::INTEGER, [
+				'notnull' => true,
+				'default' => 1,
+			]);
+			$changed = true;
+		}
 
-				if ($flows->hasColumn('version') === false) {
-					$flows->addColumn('version', Types::INTEGER, [
-						'notnull' => true,
-						'default' => 1,
-					]);
-					$changed = true;
-				}
+		// 🔴 DELIBERATELY NOT `status`. `openregister_flows` already has a
+		// `status` column, and it means the last RUN's outcome. Reusing it
+		// for the lifecycle would make "this flow is failed" and "this flow
+		// is a draft" the same field. They answer different questions and
+		// change at different times.
+		if ($flows->hasColumn('lifecycle_status') === false) {
+			$flows->addColumn('lifecycle_status', Types::STRING, [
+				'notnull' => true,
+				'length' => 16,
+				'default' => 'draft',
+			]);
+			$changed = true;
+		}
 
-				// 🔴 DELIBERATELY NOT `status`. `openregister_flows` already has a
-				// `status` column, and it means the last RUN's outcome. Reusing it
-				// for the lifecycle would make "this flow is failed" and "this flow
-				// is a draft" the same field. They answer different questions and
-				// change at different times.
-				if ($flows->hasColumn('lifecycle_status') === false) {
-					$flows->addColumn('lifecycle_status', Types::STRING, [
-						'notnull' => true,
-						'length' => 16,
-						'default' => 'draft',
-					]);
-					$changed = true;
-				}
-			}//end if
-
-			if ($schema->hasTable('openregister_flow_runs') === true) {
-				$runs = $schema->getTable('openregister_flow_runs');
-
-				// Nullable, and it must stay nullable at the SCHEMA level: the
-				// column has to exist before the repair step that fills it can run.
-				// The repair step then pins every non-terminal run, so no run that
-				// can still move is left without one — but a terminated run from
-				// before the upgrade keeps its null, because inventing a version
-				// for history would be a lie about what it executed.
-				if ($runs->hasColumn('flow_version') === false) {
-					$runs->addColumn('flow_version', Types::INTEGER, [
-						'notnull' => false,
-					]);
-					$changed = true;
-				}
-			}
 		return $changed;
+	}//end flowHeadColumns()
 
-	}//end pinColumns()
+	/**
+	 * Add the run pin: the flow version a run executes.
+	 *
+	 * Nullable, and it must stay nullable at the SCHEMA level: the column has
+	 * to exist before the repair step that fills it can run. The repair step
+	 * then pins every non-terminal run, so no run that can still move is left
+	 * without one — but a terminated run from before the upgrade keeps its
+	 * null, because inventing a version for history would be a lie about what
+	 * it executed.
+	 *
+	 * @param ISchemaWrapper $schema The schema being changed.
+	 *
+	 * @return boolean Whether anything changed.
+	 */
+	private function runPinColumn(ISchemaWrapper $schema): bool {
+		if ($schema->hasTable('openregister_flow_runs') === false) {
+			return false;
+		}
+
+		$runs = $schema->getTable('openregister_flow_runs');
+		if ($runs->hasColumn('flow_version') === true) {
+			return false;
+		}
+
+		$runs->addColumn('flow_version', Types::INTEGER, [
+			'notnull' => false,
+		]);
+		return true;
+	}//end runPinColumn()
 }//end class

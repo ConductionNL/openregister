@@ -112,18 +112,7 @@ class Version1Date20260831020000 extends SimpleMigrationStep {
 			return $schema;
 		}
 
-		$table = $schema->getTable(self::TABLE);
-		$added = [];
-
-		foreach ($this->columnSpecifications() as $column) {
-			if ($table->hasColumn($column['name']) === true) {
-				continue;
-			}
-
-			$table->addColumn($column['name'], $column['type'], $column['options']);
-			$added[] = $column['name'];
-		}
-
+		$added = $this->addMissingColumns(table: $schema->getTable(self::TABLE));
 		if ($added === []) {
 			return $schema;
 		}
@@ -133,5 +122,24 @@ class Version1Date20260831020000 extends SimpleMigrationStep {
 		return $schema;
 
 	}//end changeSchema()
+
+	/**
+	 * Add each counterparty column the table lacks.
+	 *
+	 * @param mixed $table The organisations table.
+	 *
+	 * @return list<string> The names of the columns added, in order.
+	 */
+	private function addMissingColumns(mixed $table): array {
+		$added = [];
+		foreach ($this->columnSpecifications() as $column) {
+			if ($table->hasColumn($column['name']) === false) {
+				$table->addColumn($column['name'], $column['type'], $column['options']);
+				$added[] = $column['name'];
+			}
+		}
+
+		return $added;
+	}//end addMissingColumns()
 
 }//end class

@@ -87,6 +87,8 @@ final class ConfigurationMapperSyncReadsTest extends TestCase {
 			'select(*) from(openregister_configurations) where(eq(source_url, :p0)) orderBy(created, DESC) setMaxResults(1) executeQuery()',
 			$this->sql(0)
 		);
+		$this->assertSame(['https://example.org/c.json', IQueryBuilder::PARAM_STR], $this->params[':p0'], 'the asked URL is bound');
+		$this->assertSame('https://example.org/d.json', $this->params[':p1'][0]);
 		$this->assertSame([true, false], $this->filters, 'a system lookup is not organisation-scoped');
 	}//end testASourceUrlFindsItsNewestConfigurationOrNone()
 

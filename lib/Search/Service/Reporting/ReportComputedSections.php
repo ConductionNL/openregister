@@ -28,8 +28,24 @@ use InvalidArgumentException;
 
 /**
  * Answers calculated metric and status history sections.
+ *
+ * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-custom-calculated-metrics
  */
 class ReportComputedSections {
+	/**
+	 * The calculated-metric aggregates answered from the rendered sections' sets.
+	 *
+	 * @var list<string>
+	 */
+	private const SET_COUNT_METRICS = [ReportMetricExpression::WITHIN, ReportMetricExpression::GROUPS];
+
+	/**
+	 * The calculated-metric aggregates answered by reading the objects themselves.
+	 *
+	 * @var list<string>
+	 */
+	private const OBJECT_METRICS = [ReportMetricExpression::DATEDIFF, ReportMetricExpression::SUMPRODUCT];
+
 	/**
 	 * Constructor.
 	 *
@@ -98,14 +114,13 @@ class ReportComputedSections {
 	 * @return float|null The value, or null when the expression has none.
 	 */
 	private function metricValue(array $section, ReportSectionScope $scope, Closure $measure): ?float {
-		$expression = new ReportMetricExpression(expression: (string)($section['expression'] ?? ''));
-		return $expression->evaluate(
+		return self::expressionOf(section: $section)->evaluate(
 			aggregate: function (string $metric, ?string $field, array $extra, array $dates) use ($scope, $measure): int|float|null {
-				if ($metric === ReportMetricExpression::WITHIN || $metric === ReportMetricExpression::GROUPS) {
+				if (in_array($metric, self::SET_COUNT_METRICS, true) === true) {
 					return $scope->setCount(key: (string)$field, metric: $metric);
 				}
 
-				if ($metric === ReportMetricExpression::DATEDIFF || $metric === ReportMetricExpression::SUMPRODUCT) {
+				if (in_array($metric, self::OBJECT_METRICS, true) === true) {
 					return $scope->objectMetric(reader: $this->objects, metric: $metric, args: $dates);
 				}
 
@@ -113,6 +128,17 @@ class ReportComputedSections {
 			}
 		);
 	}//end metricValue()
+
+	/**
+	 * The expression of a calculated metric section; a section without one has an empty expression.
+	 *
+	 * @param array<string, mixed> $section The section.
+	 *
+	 * @return ReportMetricExpression The parsed expression.
+	 */
+	private static function expressionOf(array $section): ReportMetricExpression {
+		return new ReportMetricExpression(expression: (string)($section['expression'] ?? ''));
+	}//end expressionOf()
 
 	/**
 	 * The metric block of a calculated metric: value, decimals, unit, level and thresholds.
