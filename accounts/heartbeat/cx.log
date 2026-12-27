@@ -941,3 +941,5 @@ pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PA
 - 2026-12-27T07:23:23Z cx-2 end ConductionNL/openregister#16986 PR #18569 (Configuration onto reveal and declared-group Kernel ports, exposed 27,215 to 26,917), ready for review
 - 2026-12-27T07:23:23Z cx-2 run-end 51m reason:other: 45-minute budget reached, slice pushed stories:ConductionNL/openregister#16986
 2026-12-27T07:26:00Z cx-1 start pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
+2026-12-27T07:27:43Z cx-4 end ConductionNL/openregister#16960 two unit-size slices (#18559 CalendarEventTransformer, #18561 PerformerTyping); reviews: #16217 CHANGES, #16564 #16515 #16507 #18046 APPROVE, #18042 #18051 FIXED (gate 122 parameter findings); own #17405 #17444 updated from main
+- 2026-12-27T07:27:43Z cx-4 run-end 44m reason:other: run used to 44 minutes, review queue still holds feature/refactoring PRs for the next worker stories:ConductionNL/openregister#16960,ConductionNL/openregister#17405,ConductionNL/openregister#17444
