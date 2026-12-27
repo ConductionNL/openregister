@@ -102,12 +102,7 @@ class GenericReadinessController extends Controller {
 	 * @return string|null The reason code.
 	 */
 	private function notReadyReason(): ?string {
-		try {
-			if ($this->appManager->isUpgradeRequired($this->appName) === true) {
-				return self::REASON_MIGRATIONS_PENDING;
-			}
-		} catch (Throwable $unknown) {
-			unset($unknown);
+		if ($this->migrationsPending() === true) {
 			return self::REASON_MIGRATIONS_PENDING;
 		}
 
@@ -120,4 +115,18 @@ class GenericReadinessController extends Controller {
 
 		return null;
 	}//end notReadyReason()
+
+	/**
+	 * Whether the app still has migrations to run; an app manager that cannot tell counts as pending.
+	 *
+	 * @return bool
+	 */
+	private function migrationsPending(): bool {
+		try {
+			return $this->appManager->isUpgradeRequired($this->appName) === true;
+		} catch (Throwable $unknown) {
+			unset($unknown);
+			return true;
+		}
+	}//end migrationsPending()
 }//end class

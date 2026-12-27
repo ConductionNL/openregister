@@ -104,6 +104,17 @@ class GenericSettingsController extends Controller {
 			return new JSONResponse(data: ['message' => $e->getMessage(), 'error' => 'feature-toggle-refused'], statusCode: 422);
 		}
 
+		return $this->savedSettings(data: $data);
+	}//end create()
+
+	/**
+	 * Save the settings in a request and answer with the whole configuration.
+	 *
+	 * @param array<string, mixed> $data The request parameters.
+	 *
+	 * @return JSONResponse
+	 */
+	private function savedSettings(array $data): JSONResponse {
 		$config = array_merge($this->settingsService->updateSettings($data), $this->settingsService->featureSettings());
 
 		return new JSONResponse(
@@ -112,7 +123,7 @@ class GenericSettingsController extends Controller {
 				'config' => $config,
 			]
 		);
-	}//end create()
+	}//end savedSettings()
 
 	/**
 	 * Update settings with the provided data — canonical ADR-066 write verb
