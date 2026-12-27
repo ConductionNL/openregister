@@ -32,7 +32,6 @@ use PHPUnit\Framework\TestCase;
  *
  * @covers \OCA\OpenRegister\Db\SchemaMapper\RecordAnnotationRefusals
  * @covers \OCA\OpenRegister\Service\Schemas\ProcessingAnnotationValidator
- * @uses \OCA\OpenRegister\Db\Verwerkingsactiviteit
  * @uses \OCA\OpenRegister\Db\Schema
  * @uses \OCA\OpenRegister\Db\SchemaMapper\SchemaAnnotation
  * @uses \OCA\OpenRegister\Db\SchemaMapper\AnnotationFaults

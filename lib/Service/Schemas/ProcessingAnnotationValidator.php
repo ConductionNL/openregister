@@ -21,8 +21,6 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Schemas;
 
-use OCA\OpenRegister\Db\Verwerkingsactiviteit;
-
 /**
  * Checks `logReads` and the legal basis of the catalogue entries of a processing annotation.
  *
@@ -32,6 +30,23 @@ use OCA\OpenRegister\Db\Verwerkingsactiviteit;
  * @spec openspec/specs/avg-verwerkingsregister/spec.md
  */
 class ProcessingAnnotationValidator {
+
+	/**
+	 * The Art. 6 legal bases.
+	 *
+	 * Core may not reach into Compliance, so this repeats self::LEGAL_BASES;
+	 * ProcessingAnnotationValidatorTest fails when the two differ.
+	 *
+	 * @var array<int, string>
+	 */
+	public const LEGAL_BASES = [
+		'consent',
+		'contract',
+		'legal_obligation',
+		'vital_interests',
+		'public_task',
+		'legitimate_interest',
+	];
 
 	/**
 	 * The faults of an annotation block.
@@ -70,8 +85,8 @@ class ProcessingAnnotationValidator {
 					$basis = str_replace('-', '_', strtolower($basis));
 				}
 
-				if (in_array(needle: $basis, haystack: Verwerkingsactiviteit::LEGAL_BASIS_VOCABULARY, strict: true) === false) {
-					$messages[] = $path . '.' . $field . ' must be one of ' . implode(', ', Verwerkingsactiviteit::LEGAL_BASIS_VOCABULARY) . '.';
+				if (in_array(needle: $basis, haystack: self::LEGAL_BASES, strict: true) === false) {
+					$messages[] = $path . '.' . $field . ' must be one of ' . implode(', ', self::LEGAL_BASES) . '.';
 				}
 			}
 		}
