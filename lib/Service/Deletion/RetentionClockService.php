@@ -40,6 +40,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Deletion;
 
+use OCA\OpenRegister\Kernel\Contracts\Core\RetentionClockRefusalInterface;
 use DateInterval;
 use DateTimeImmutable;
 use OCA\OpenRegister\Db\ObjectEntity;
@@ -57,7 +58,7 @@ use Throwable;
  *
  * @spec openspec/specs/deletion-audit-trail/spec.md
  */
-class RetentionClockService {
+class RetentionClockService implements RetentionClockRefusalInterface {
 	/**
 	 * The rule reported when no processing activity gives an AVG date.
 	 *

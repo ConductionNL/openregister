@@ -75,4 +75,15 @@ interface ViewAlertInterface {
 	 * @spec openspec/specs/saved-search-views/spec.md#requirement-a-view-may-declare-a-count-alert
 	 */
 	public function decide(string $state, int $count): array;
+	/**
+	 * Whether a view is due for evaluation: never evaluated, or its interval has passed.
+	 *
+	 * @param int|null $lastEvaluated Unix time of the last evaluation.
+	 * @param int      $now           Unix time now.
+	 *
+	 * @return bool True when it is due.
+	 *
+	 * @spec openspec/specs/saved-search-views/spec.md#requirement-a-view-may-declare-a-count-alert
+	 */
+	public function isDue(?int $lastEvaluated, int $now): bool;
 }//end interface

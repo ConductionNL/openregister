@@ -4988,6 +4988,7 @@ Service/Schemas/ProcessDeclarationValidators.php,39,Service,,,0,,Processes
 Service/Schemas/ProcessReviewValidators.php,39,Service,,,0,,Processes
 Listener/RequiredWhenListener.php,,Listener,,,,,Processes
 Service/Schemas/RequiredWhenDeclaration.php,,Service,,,,,Core
+Service/Schemas/RequiredWhenRefusals.php,,Service,,,,,Core
 Db/MagicMapper/ConditionGroup.php,78,Db,Service,Service/Db/MagicMapper/ConditionGroup.php,0,,Core
 Db/MagicMapper/ConditionGroupParser.php,253,Db,Service,Service/Db/MagicMapper/ConditionGroupParser.php,0,,Core
 Db/MagicMapper/ConditionLeaf.php,68,Db,Service,Service/Db/MagicMapper/ConditionLeaf.php,0,,Core

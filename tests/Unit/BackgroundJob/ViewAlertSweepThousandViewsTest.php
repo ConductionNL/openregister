@@ -25,6 +25,7 @@ namespace OCA\OpenRegister\Tests\Unit\BackgroundJob;
 use DateTime;
 use OCA\OpenRegister\BackgroundJob\Support\ViewAlertSweepPlatform;
 use OCA\OpenRegister\BackgroundJob\Support\ViewAlertSweepSources;
+use OCA\OpenRegister\Service\View\ViewAlertDeclarations;
 use OCA\OpenRegister\BackgroundJob\ViewAlertSweepJob;
 use OCA\OpenRegister\Search\Db\View;
 use OCA\OpenRegister\Search\Db\ViewMapper;
@@ -108,7 +109,7 @@ class ViewAlertSweepThousandViewsTest extends TestCase {
 
 		return new ViewAlertSweepJob(
 			$this->createMock(ITimeFactory::class),
-			new ViewAlertSweepSources($views, $objects, new ViewObjectQuery()),
+			new ViewAlertSweepSources($views, $objects, new ViewObjectQuery(), new ViewAlertDeclarations()),
 			new ViewAlertSweepPlatform($users, $this->createMock(IEventDispatcher::class), new NullLogger())
 		);
 	}//end job()

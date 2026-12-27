@@ -32,6 +32,7 @@ use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 use OCA\OpenRegister\BackgroundJob\Support\ViewAlertSweepSources;
+use OCA\OpenRegister\Service\View\ViewAlertDeclarations;
 use OCA\OpenRegister\BackgroundJob\Support\ViewAlertSweepPlatform;
 
 class ViewAlertSweepJobTest extends TestCase {
@@ -80,7 +81,7 @@ class ViewAlertSweepJobTest extends TestCase {
 
 		$this->job = new ViewAlertSweepJob(
 			$this->createMock(ITimeFactory::class),
-			new ViewAlertSweepSources($this->views, $this->objects, new ViewObjectQuery()),
+			new ViewAlertSweepSources($this->views, $this->objects, new ViewObjectQuery(), new ViewAlertDeclarations()),
 			new ViewAlertSweepPlatform($this->users, $dispatcher, new NullLogger())
 		);
 	}//end setUp()
@@ -208,7 +209,7 @@ class ViewAlertSweepJobTest extends TestCase {
 		$this->pass(
 			new ViewAlertSweepJob(
 				$this->createMock(ITimeFactory::class),
-				new ViewAlertSweepSources($views, $objects, new ViewObjectQuery()),
+				new ViewAlertSweepSources($views, $objects, new ViewObjectQuery(), new ViewAlertDeclarations()),
 				new ViewAlertSweepPlatform($users, $this->createMock(IEventDispatcher::class), new NullLogger())
 			)
 		);
@@ -234,7 +235,7 @@ class ViewAlertSweepJobTest extends TestCase {
 		$this->pass(
 			new ViewAlertSweepJob(
 				$this->createMock(ITimeFactory::class),
-				new ViewAlertSweepSources($views, $objects, new ViewObjectQuery()),
+				new ViewAlertSweepSources($views, $objects, new ViewObjectQuery(), new ViewAlertDeclarations()),
 				new ViewAlertSweepPlatform($users, $this->createMock(IEventDispatcher::class), new NullLogger())
 			)
 		);
@@ -329,7 +330,7 @@ class ViewAlertSweepJobTest extends TestCase {
 
 		$job = new ViewAlertSweepJob(
 			$this->createMock(ITimeFactory::class),
-			new ViewAlertSweepSources($this->views, $this->objects, new ViewObjectQuery()),
+			new ViewAlertSweepSources($this->views, $this->objects, new ViewObjectQuery(), new ViewAlertDeclarations()),
 			new ViewAlertSweepPlatform($this->users, $dispatcher, $logger)
 		);
 

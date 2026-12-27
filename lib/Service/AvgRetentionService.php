@@ -42,7 +42,7 @@ use DateTime;
 use Exception;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Verwerkingsactiviteit;
-use OCA\OpenRegister\Service\Deletion\RetentionClockService;
+use OCA\OpenRegister\Kernel\Contracts\Core\RetentionClockRefusalInterface;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\DB\QueryBuilder\IQueryBuilder;
 use Psr\Log\LoggerInterface;
@@ -102,7 +102,7 @@ class AvgRetentionService implements AvgRetentionPassInterface {
 	 * @param AvgRetentionSources        $sources The activity catalogue and the audit-trail database.
 	 * @param AvgRetentionObjects        $objects Loads an overdue object, refuses a retained one, stores it stamped.
 	 * @param LoggerInterface            $logger  Logger.
-	 * @param RetentionClockService|null $clocks  Reports a disagreement between the AVG and Archiefwet clocks.
+	 * @param RetentionClockRefusalInterface|null $clocks  Reports a disagreement between the AVG and Archiefwet clocks.
 	 *
 	 * @spec openspec/specs/retention-management/spec.md
 	 */
@@ -110,7 +110,7 @@ class AvgRetentionService implements AvgRetentionPassInterface {
 		private readonly AvgRetentionSources $sources,
 		private readonly AvgRetentionObjects $objects,
 		private readonly LoggerInterface $logger,
-		private readonly ?RetentionClockService $clocks = null,
+		private readonly ?RetentionClockRefusalInterface $clocks = null,
 	) {
 
 	}//end __construct()

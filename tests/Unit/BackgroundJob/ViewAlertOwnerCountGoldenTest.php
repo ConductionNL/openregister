@@ -23,6 +23,7 @@ namespace OCA\OpenRegister\Tests\Unit\BackgroundJob;
 
 use OCA\OpenRegister\BackgroundJob\Support\ViewAlertSweepPlatform;
 use OCA\OpenRegister\BackgroundJob\Support\ViewAlertSweepSources;
+use OCA\OpenRegister\Service\View\ViewAlertDeclarations;
 use OCA\OpenRegister\BackgroundJob\ViewAlertSweepJob;
 use OCA\OpenRegister\Search\Db\View;
 use OCA\OpenRegister\Search\Db\ViewMapper;
@@ -137,7 +138,7 @@ class ViewAlertOwnerCountGoldenTest extends TestCase {
 
 		$job = new ViewAlertSweepJob(
 			$this->createMock(ITimeFactory::class),
-			new ViewAlertSweepSources($views, $this->objects(count: $count), new ViewObjectQuery()),
+			new ViewAlertSweepSources($views, $this->objects(count: $count), new ViewObjectQuery(), new ViewAlertDeclarations()),
 			new ViewAlertSweepPlatform($this->users(), $this->dispatcher(), $this->logger())
 		);
 

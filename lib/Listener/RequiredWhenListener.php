@@ -31,7 +31,7 @@ use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Event\ObjectCreatingEvent;
 use OCA\OpenRegister\Event\ObjectUpdatingEvent;
 use OCA\OpenRegister\Kernel\Contracts\Core\EventSchemaLookup;
-use OCA\OpenRegister\Service\Schemas\RequiredWhenDeclaration;
+use OCA\OpenRegister\Kernel\Contracts\Core\RequiredWhenRefusalsInterface;
 use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventListener;
 use Throwable;
@@ -66,12 +66,14 @@ class RequiredWhenListener implements IEventListener {
 	/**
 	 * Constructor.
 	 *
-	 * @param EventSchemaLookup $lookup Resolves the object's schema and logs a failure.
+	 * @param EventSchemaLookup             $lookup    Resolves the object's schema and logs a failure.
+	 * @param RequiredWhenRefusalsInterface $refusals  Reads the required-when declarations (Core port).
 	 *
 	 * @return void
 	 */
 	public function __construct(
 		private readonly EventSchemaLookup $lookup,
+		private readonly RequiredWhenRefusalsInterface $refusals,
 	) {
 	}//end __construct()
 
@@ -146,26 +148,9 @@ class RequiredWhenListener implements IEventListener {
 	 *
 	 * @return array<int, array{property: string, message: string}> The refusals.
 	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess) `fromProperty()` and `isEmpty()` are named constructors and checks on a value object.
 	 */
 	private function refusalsOf(ObjectEntity $object, array $data): array {
-		$refusals = [];
-		foreach ($this->propertiesOf(object: $object) as $name => $property) {
-			if (is_array($property) === false) {
-				continue;
-			}
-
-			$declaration = RequiredWhenDeclaration::fromProperty(property: $property, path: '/' . $name);
-			if ($declaration === null || $declaration->holds(data: $data) === false) {
-				continue;
-			}
-
-			if (RequiredWhenDeclaration::isEmpty(value: ($data[$name] ?? null)) === true) {
-				$refusals[] = ['property' => (string)$name, 'message' => $declaration->describe()];
-			}
-		}
-
-		return $refusals;
+		return $this->refusals->refusals(properties: $this->propertiesOf(object: $object), data: $data);
 	}//end refusalsOf()
 
 	/**
