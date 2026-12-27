@@ -881,3 +881,4 @@ pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=prese
 2026-12-27T03:44:39Z rc-3 run-end 8m reason:other: review queue empty, portaliq#5245/#5254 wait on merges, three embedded-analytics slices done; remaining scenarios need UI tests or a decision stories:ConductionNL/launchpad#4672,ConductionNL/launchpad#4833
 2026-12-27T08:41:38Z rc-3 start
 pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
+2026-12-27T08:43:38Z rc-3 run-end 6m reason:other: auto mode blocked posting a review (I had not read the whole diff); claim released stories:none
