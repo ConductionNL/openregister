@@ -227,10 +227,18 @@ class DashboardService {
 			return;
 		}
 
-		$ids = [];
-		foreach ($registers as $register) {
-			$ids[] = (int) $register->getId();
-		}
+		$this->readRegisterPairTotals(registers: $registers);
+	}//end readAuditPairTotals()
+
+	/**
+	 * Read the audit totals of the answer's registers in one grouped query; a failed read leaves the memo unset.
+	 *
+	 * @param array<int, \OCA\OpenRegister\Db\Register> $registers The registers of the answer.
+	 *
+	 * @return void
+	 */
+	private function readRegisterPairTotals(array $registers): void {
+		$ids = array_values(array_map(static fn ($register): int => (int) $register->getId(), $registers));
 
 		try {
 			$this->auditPairTotals = $this->mappers->auditTrailMapper->statisticsTotalsPerPair(registerIds: $ids);
@@ -242,7 +250,7 @@ class DashboardService {
 				context: ['file' => __FILE__, 'line' => __LINE__]
 			);
 		}
-	}//end readAuditPairTotals()
+	}//end readRegisterPairTotals()
 
 	/**
 	 * The webhook log count across all webhooks; webhook log size is not tracked.
