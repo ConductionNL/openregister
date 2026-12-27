@@ -567,21 +567,6 @@ class PersonalStateMigrator implements IMigrator {
 	}//end arrayOrNull()
 
 	/**
-	 * A string, or null for anything else.
-	 *
-	 * @param mixed $value The value.
-	 *
-	 * @return string|null
-	 */
-	private static function stringOrNull(mixed $value): ?string {
-		if (is_string($value) === true) {
-			return $value;
-		}
-
-		return null;
-	}//end stringOrNull()
-
-	/**
 	 * Encode for the export.
 	 *
 	 * @param array<mixed> $data The data.
