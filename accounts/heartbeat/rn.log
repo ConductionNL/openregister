@@ -514,3 +514,5 @@ pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=prese
 - 2026-12-27T14:52:54Z rn-3 run-end 17m reason:other: ladder had no review or own-PR work, coverage stories saturated stories:ConductionNL/stackiq#3284
 2026-12-27T14:55:08Z rn-4 start
 pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-27T15:00:25Z rn-8 end ConductionNL/shillinq#4383 postDirect books through the booking journal (shillinq#4617, ready for review); openregister#16963 six complexity slices (#18898 #18901 #18904 #18907 #18910 #18912, CapacityPolicyTest and a TypeMapperHandler test added); openregister#16979 measured, next hub is MagicSearchHandler; reviewed and approved openregister#18882
+- 2026-12-27T15:00:25Z rn-8 run-end 37m reason:other: run time used, queue empty apart from two conflicts other workers held stories:ConductionNL/shillinq#4383,ConductionNL/openregister#16963,ConductionNL/openregister#16979
