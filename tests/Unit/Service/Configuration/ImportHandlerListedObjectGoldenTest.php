@@ -339,7 +339,7 @@ class ImportHandlerListedObjectGoldenTest extends TestCase {
 		$closure($run, $objectData);
 		$result = $run->result;
 
-		(new \ReflectionProperty(ImportHandler::class, 'shippedMemory'))->getValue($handler)->flush();
+		(new \ReflectionMethod(ImportHandler::class, 'shippedMemory'))->invoke($handler)->flush();
 
 		$saved = [];
 		foreach ($result['objects'] as $object) {

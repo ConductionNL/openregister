@@ -68,7 +68,6 @@ final class ShippedSeedMemoryTest extends TestCase
 		);
 		$this->memory = new ShippedSeedMemory(
 			appConfig: $this->appConfig,
-			shippedContent: new ShippedSeedContent(),
 			logger: $this->createMock(LoggerInterface::class)
 		);
 	}//end setUp()

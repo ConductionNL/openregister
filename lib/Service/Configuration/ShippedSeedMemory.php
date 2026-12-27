@@ -56,17 +56,23 @@ final class ShippedSeedMemory
 	private ?SeedVersionLedger $hashes = null;
 
 	/**
+	 * Hashes shipped content; it keeps no state.
+	 *
+	 * @var ShippedSeedContent
+	 */
+	private readonly ShippedSeedContent $shippedContent;
+
+	/**
 	 * Constructor.
 	 *
-	 * @param IAppConfig         $appConfig      Where the ledgers are kept.
-	 * @param ShippedSeedContent $shippedContent Hashes shipped content.
-	 * @param LoggerInterface    $logger         The logger.
+	 * @param IAppConfig      $appConfig Where the ledgers are kept.
+	 * @param LoggerInterface $logger    The logger.
 	 */
 	public function __construct(
 		private readonly IAppConfig $appConfig,
-		private readonly ShippedSeedContent $shippedContent,
 		private readonly LoggerInterface $logger
 	) {
+		$this->shippedContent = new ShippedSeedContent();
 	}//end __construct()
 
 	/**

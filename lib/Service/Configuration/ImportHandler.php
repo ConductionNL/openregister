@@ -402,9 +402,9 @@ class ImportHandler {
 	/**
 	 * The versions and content hashes the seed objects were last shipped with.
 	 *
-	 * @var ShippedSeedMemory
+	 * @var ShippedSeedMemory|null
 	 */
-	private readonly ShippedSeedMemory $shippedMemory;
+	private ?ShippedSeedMemory $shippedMemory = null;
 
 	/**
 	 * Keeps the administrator's fields of a seed object as stored (integriq#2459).
@@ -500,7 +500,6 @@ class ImportHandler {
 		$this->appDataPath = $services->appDataPath;
 		$this->objectService = $services->objectService;
 		$this->shippedContent = new ShippedSeedContent();
-		$this->shippedMemory = new ShippedSeedMemory(appConfig: $this->appConfig, shippedContent: $this->shippedContent, logger: $logger);
 		$this->administratorOwned = new AdministratorOwnedFields();
 		$this->relatedItems = new SeedRelatedItems(logger: $logger);
 		$this->duplicates = new ImportDuplicates(registerMapper: $this->registerMapper, schemaMapper: $this->schemaMapper, logger: $logger);
@@ -511,6 +510,15 @@ class ImportHandler {
 		$this->rejectedSchemas = new RejectedSchemaReport(logger: $logger);
 		$this->firstPass = new FirstPassWrites();
 	}//end __construct()
+
+	/**
+	 * The ShippedSeedMemory, made on first use.
+	 *
+	 * @return ShippedSeedMemory
+	 */
+	private function shippedMemory(): ShippedSeedMemory {
+		return $this->shippedMemory ??= new ShippedSeedMemory(appConfig: $this->appConfig, logger: $this->logger);
+	}//end shippedMemory()
 
 	/**
 	 * Set the OpenConnector ConfigurationService dependency.
@@ -3810,7 +3818,7 @@ class ImportHandler {
 	 */
 	private function finishImport(ImportRun $run): void {
 		// The shipped versions the seeds recorded are written once, not once per seed.
-		$this->shippedMemory->flush();
+		$this->shippedMemory()->flush();
 		$this->importConnectorConfiguration(run: $run);
 		// Deliberately AFTER OpenConnector: a flow's nodes reference
 		// synchronization/source/mapping/rule slugs that only resolve once
@@ -4310,8 +4318,8 @@ class ImportHandler {
 		$objectData = $listed['data'];
 		$object = $this->saveListedObject(seed: $seed, save: $listed);
 
-		$this->shippedMemory->rememberContent(seed: $seed, shipped: $objectData);
-		$this->shippedMemory->rememberVersion(
+		$this->shippedMemory()->rememberContent(seed: $seed, shipped: $objectData);
+		$this->shippedMemory()->rememberVersion(
 			seed: $seed,
 			version: (string)($objectData['@self']['version'] ?? $objectData['version'] ?? '1.0.0')
 		);
@@ -4342,7 +4350,7 @@ class ImportHandler {
 		$listed['existingVersion'] = $existing['@self']['version'] ?? $existing['version'] ?? '1.0.0';
 		$listed['uuid'] = $existing['@self']['id'] ?? $existing['id'] ?? null;
 
-		$listed['shipped'] = $this->shippedMemory->shippedVersion(seed: $seed);
+		$listed['shipped'] = $this->shippedMemory()->shippedVersion(seed: $seed);
 
 		if (version_compare($listed['importedVersion'], ($listed['shipped'] ?? $listed['existingVersion']), '>') === false) {
 			return $this->followShippedContent(seed: $seed, listed: $listed);
@@ -4351,8 +4359,8 @@ class ImportHandler {
 		// The administrator's fields keep their stored values (integriq#2459).
 		$listed['data'] = $this->keepAdministratorOwned(seed: $seed, shipped: $objectData, stored: $existing);
 		$object = $this->saveListedObject(seed: $seed, save: $listed);
-		$this->shippedMemory->rememberVersion(seed: $seed, version: (string)$listed['importedVersion']);
-		$this->shippedMemory->rememberContent(seed: $seed, shipped: $objectData);
+		$this->shippedMemory()->rememberVersion(seed: $seed, version: (string)$listed['importedVersion']);
+		$this->shippedMemory()->rememberContent(seed: $seed, shipped: $objectData);
 		return $object;
 	}//end updateListedObject()
 
@@ -4373,16 +4381,16 @@ class ImportHandler {
 	 * @spec openspec/specs/data-import-export/spec.md
 	 */
 	private function followShippedContent(ListedSeed $seed, array $listed): ?ObjectEntity {
-		$shipped = new ShippedSeed(content: $listed['data'], remembered: $this->shippedMemory->remembered(seed: $seed));
+		$shipped = new ShippedSeed(content: $listed['data'], remembered: $this->shippedMemory()->remembered(seed: $seed));
 		$follow  = $this->shippedContent->updateFrom(stored: $listed['existing'], shipped: $shipped);
 		if ($follow !== null) {
 			$follow = $this->keepAdministratorOwned(seed: $seed, shipped: $follow, stored: $listed['existing']);
 			$object = $this->saveListedObject(seed: $seed, save: ['data' => $follow, 'uuid' => $listed['uuid']]);
-			$this->shippedMemory->rememberContent(seed: $seed, shipped: $listed['data']);
+			$this->shippedMemory()->rememberContent(seed: $seed, shipped: $listed['data']);
 			return $object;
 		}
 
-		$this->shippedMemory->skip(seed: $seed, listed: $listed);
+		$this->shippedMemory()->skip(seed: $seed, listed: $listed);
 		return null;
 	}//end followShippedContent()
 
