@@ -98,22 +98,48 @@ class StateEntryFreezeListener implements IEventListener {
 		}
 
 		try {
-			$schema = $this->lookup->catalog->schemas()->find(id: (string)$object->getSchema());
-			if (self::stateFreezes(schema: $schema, state: $event->getTo()) === false) {
-				return;
-			}
-
-			$this->freeze(object: $object, schema: $schema, event: $event);
+			$this->freezeIfDeclared(object: $object, event: $event);
 		} catch (Throwable $e) {
 			// The transition already happened. A missed freeze is said out loud;
 			// throwing would not undo the move and would report a failure for it.
-			$this->lookup->logger->error(
-				message: '[StateEntryFreezeListener] Could not freeze '
-					. (string)$object->getUuid() . ' on entering "' . $event->getTo() . '": ' . $e->getMessage(),
-				context: ['file' => __FILE__, 'line' => __LINE__]
-			);
+			$this->reportMissedFreeze(event: $event, failure: $e);
 		}
 	}//end handle()
+
+	/**
+	 * Log a freeze that failed, naming the object, the state it entered and why.
+	 *
+	 * @param ObjectTransitionedEvent $event   The transition.
+	 * @param Throwable               $failure What failed.
+	 *
+	 * @return void
+	 */
+	private function reportMissedFreeze(ObjectTransitionedEvent $event, Throwable $failure): void {
+		$this->lookup->logger->error(
+			message: '[StateEntryFreezeListener] Could not freeze '
+				. (string)$event->getObject()->getUuid() . ' on entering "' . $event->getTo() . '": ' . $failure->getMessage(),
+			context: ['file' => __FILE__, 'line' => __LINE__]
+		);
+	}//end reportMissedFreeze()
+
+	/**
+	 * Freeze the object when its schema declares that the state it entered freezes it.
+	 *
+	 * @param ObjectEntity            $object The transitioned object.
+	 * @param ObjectTransitionedEvent $event  The transition.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/archive/2026-12-05-object-archive-state/specs/object-lifecycle/spec.md
+	 */
+	private function freezeIfDeclared(ObjectEntity $object, ObjectTransitionedEvent $event): void {
+		$schema = $this->lookup->catalog->schemas()->find(id: (string)$object->getSchema());
+		if (self::stateFreezes(schema: $schema, state: $event->getTo()) === false) {
+			return;
+		}
+
+		$this->freeze(object: $object, schema: $schema, event: $event);
+	}//end freezeIfDeclared()
 
 	/**
 	 * Whether the schema's block for this state declares `freezesObject: true`.
@@ -155,17 +181,9 @@ class StateEntryFreezeListener implements IEventListener {
 	 */
 	private function freeze(ObjectEntity $object, Schema $schema, ObjectTransitionedEvent $event): void {
 		$register = $this->lookup->catalog->registers()->find(id: (string)$object->getRegister());
-		$state = $event->getTo();
 
 		$before = clone $object;
-		$object->setFrozen(
-			[
-				'by' => ($event->getUserId() ?? self::SYSTEM_ACTOR),
-				'at' => (new DateTime())->format('c'),
-				'reason' => 'Entered state "' . $state . '"',
-				'state' => $state,
-			]
-		);
+		$object->setFrozen(self::freezeMarker(event: $event));
 
 		$saved = $this->lookup->catalog->tables()->updateObjectEntity(
 			entity: $object,
@@ -176,4 +194,22 @@ class StateEntryFreezeListener implements IEventListener {
 
 		$this->auditTrail->recordChange(old: $before, new: $saved, action: 'freeze');
 	}//end freeze()
+
+	/**
+	 * The freeze marker of a state entry: who froze the object (the system when no user did), when, why and the state.
+	 *
+	 * @param ObjectTransitionedEvent $event The transition: the state entered and the actor.
+	 *
+	 * @return array<string, string> The marker.
+	 */
+	private static function freezeMarker(ObjectTransitionedEvent $event): array {
+		$state = $event->getTo();
+
+		return [
+			'by' => ($event->getUserId() ?? self::SYSTEM_ACTOR),
+			'at' => (new DateTime())->format('c'),
+			'reason' => 'Entered state "' . $state . '"',
+			'state' => $state,
+		];
+	}//end freezeMarker()
 }//end class

@@ -298,10 +298,8 @@ class SettingsDraftGate {
 			return $value;
 		}
 
-		$live = $this->store->read(
-			layer: ConfigurationLayer::INSTANCE,
-			layerRef: null,
-			configKey: (string)$entry['key']
+		$live = $this->store->readAt(
+			address: new ConfigurationAddress(layer: ConfigurationLayer::INSTANCE, layerRef: null, configKey: (string)$entry['key'])
 		);
 
 		if ($live->present === false || is_array($live->value) === false) {

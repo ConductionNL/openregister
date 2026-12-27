@@ -92,8 +92,11 @@ class ListenerRegistrationOrderGoldenTest extends TestCase {
 	 * Then the second FlowTimerSubjectTerminalListener registrations on TaskTerminalEvent and
 	 * FlowRunTerminalEvent were removed: they duplicated the first pair, so the listener ran twice
 	 * per event (#17885; 299 -> 297). Every other registration is unchanged and in the same order.
+	 * Then the UniqueConstraintListenerInterface alias moved from ListenerRegistrar's bindings into
+	 * CoreListenerRegistrar's unique-constraints slot, right before that listener's two registrations
+	 * (#16986: only Core names the listener class; count unchanged).
 	 */
-	private const SEQUENCE_SHA256 = '79e9f7c2b543a813f351ce1375226aff71396be93cd5dec43a5107d1ebb6e232';
+	private const SEQUENCE_SHA256 = '2c5d96647bea078470ab7d0bdcbe5eaab9ff8942452432ff4e9939cff1dacb3b';
 
 	/**
 	 * The registration calls, in call order, with every argument.

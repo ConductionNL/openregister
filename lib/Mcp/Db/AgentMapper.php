@@ -22,6 +22,7 @@
 
 namespace OCA\OpenRegister\Mcp\Db;
 
+use OCA\OpenRegister\Db\Tenancy\OrganisationFilterOptions;
 use OCA\OpenRegister\Kernel\Contracts\ListQuery;
 use DateTime;
 use OCA\OpenRegister\Kernel\Contracts\AgentMapperInterface;
@@ -150,7 +151,7 @@ class AgentMapper extends QBMapper implements AgentMapperInterface {
 			->from($this->tableName)
 			->where($qb->expr()->eq($column, $qb->createNamedParameter($value, $type)));
 
-		$this->tenancy->applyOrganisationFilter(qb: $qb, columnName: 'organisation', allowNullOrg: true);
+		$this->tenancy->applyOrganisationScope(qb: $qb, options: new OrganisationFilterOptions(columnName: 'organisation', allowNullOrg: true));
 
 		return $this->findEntity(query: $qb);
 	}//end findOneBy()
@@ -305,22 +306,35 @@ class AgentMapper extends QBMapper implements AgentMapperInterface {
 		array|null $order = [],
 		int|null $limit = null,
 	): array {
-		if (is_int($query) === true) {
-			$limit = $query;
-			$query = null;
-		}
-
-		$query ??= new ListQuery(
-			limit: ($limit ?? ListQuery::UNBOUNDED),
-			offset: $offset,
-			filters: ($filters ?? []),
-			sort: ($order ?? [])
-		);
+		$query = self::listQueryOf(query: $query, positional: ['offset' => $offset, 'filters' => $filters, 'order' => $order, 'limit' => $limit]);
 		$this->tenancy->verifyRbacPermission(action: 'read', entityType: 'agent');
 		$qb = $this->filteredQuery(filters: $query->filters, order: $query->sort);
 		(new QueryPage(limit: $query->limitOrNull(), offset: $query->offset))->applyTo(qb: $qb);
 		return $this->findInOrganisation(qb: $qb);
 	}//end findAll()
+
+	/**
+	 * The ListQuery findAll() reads: the one given, else one from the release's
+	 * positional arguments. An int in the first slot is the positional `$limit`
+	 * and wins over a `$limit` passed by name.
+	 *
+	 * @param ListQuery|int|null   $query      The ListQuery, the positional limit, or null.
+	 * @param array<string, mixed> $positional The offset, filters, order and limit arguments.
+	 *
+	 * @return ListQuery The query.
+	 */
+	private static function listQueryOf(ListQuery|int|null $query, array $positional): ListQuery {
+		if ($query instanceof ListQuery) {
+			return $query;
+		}
+
+		return new ListQuery(
+			limit: ($query ?? $positional['limit'] ?? ListQuery::UNBOUNDED),
+			offset: $positional['offset'],
+			filters: ($positional['filters'] ?? []),
+			sort: ($positional['order'] ?? [])
+		);
+	}//end listQueryOf()
 
 	/**
 	 * An agent query with the filters and order applied.
@@ -354,11 +368,7 @@ class AgentMapper extends QBMapper implements AgentMapperInterface {
 	 * @psalm-return list<\OCA\OpenRegister\Mcp\Db\Agent>
 	 */
 	private function findInOrganisation(IQueryBuilder $qb): array {
-		$this->tenancy->applyOrganisationFilter(
-			qb: $qb,
-			columnName: 'organisation',
-			allowNullOrg: true
-		);
+		$this->tenancy->applyOrganisationScope(qb: $qb, options: new OrganisationFilterOptions(columnName: 'organisation', allowNullOrg: true));
 
 		return $this->findEntities(query: $qb);
 	}//end findInOrganisation()
@@ -543,7 +553,7 @@ class AgentMapper extends QBMapper implements AgentMapperInterface {
 		$this->applyAgentFilters(qb: $qb, filters: $filters);
 
 		// Apply organisation filter (all users including admins must have active org).
-		$this->tenancy->applyOrganisationFilter(qb: $qb);
+		$this->tenancy->applyOrganisationScope(qb: $qb);
 
 		return (int)$qb->executeQuery()->fetchOne();
 	}//end count()

@@ -79,6 +79,18 @@ class BackfillObjectIndex implements IRepairStep {
 			return;
 		}
 
+		self::report(output: $output, report: $report);
+	}//end run()
+
+	/**
+	 * Report what one backfill pass indexed, and whether the index is complete.
+	 *
+	 * @param IOutput $output The repair output.
+	 * @param array<string, mixed> $report The pass's rows, tables and completeness.
+	 *
+	 * @return void
+	 */
+	private static function report(IOutput $output, array $report): void {
 		$message = sprintf('Indexed %d object(s) from %d table(s).', $report['rows'], $report['tables']);
 		if ($report['complete'] === true) {
 			$output->info($message . ' The index is complete.');
@@ -86,5 +98,5 @@ class BackfillObjectIndex implements IRepairStep {
 		}
 
 		$output->info($message . ' The background job finishes the rest; until then bare identifiers are found by scanning.');
-	}//end run()
+	}//end report()
 }//end class

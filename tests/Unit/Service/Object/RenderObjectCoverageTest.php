@@ -42,6 +42,8 @@ use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use ReflectionClass;
+use OCA\OpenRegister\Db\MagicMapper\RelationBatchLookup;
+use OCA\OpenRegister\Kernel\Contracts\RegisterSchemaRef;
 
 /**
  * Coverage tests for RenderObject
@@ -1218,7 +1220,7 @@ class RenderObjectCoverageTest extends TestCase {
 	/**
 	 * A single-entity render (show() path) must resolve inversedBy properties
 	 * through the same schema-targeted batched machinery as the list path
-	 * (preloadInverseRelationships → findByRelationBatchInSchema) — never
+	 * (preloadInverseRelationships → findByRelationBatchIn) — never
 	 * through the generic cross-table findByRelation() reverse-reference scan —
 	 * while preserving the complete legacy response shape: once ANY inverse
 	 * property is extended, ALL inverse properties are resolved (a non-extended
@@ -1296,14 +1298,10 @@ class RenderObjectCoverageTest extends TestCase {
 		// path preloads BOTH inverse properties (2 calls: fieldName org +
 		// group), the list path preloads only the extended one (1 call: org).
 		$this->objectMapper->expects($this->exactly(3))
-			->method('findByRelationBatchInSchema')
+			->method('findByRelationBatchIn')
 			->willReturnCallback(
-				function (
-					array $uuids,
-					int $schemaId,
-					int $registerId,
-					string $fieldName,
-				) use ($makeContact, $makeMembership): array {
+				function (RegisterSchemaRef $ref, RelationBatchLookup $lookup) use ($makeContact, $makeMembership): array {
+					$fieldName = $lookup->fieldName;
 					if ($fieldName === 'org') {
 						return [$makeContact()];
 					}

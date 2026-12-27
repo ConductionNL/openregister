@@ -175,6 +175,22 @@ final class ReportSectionWithin {
 			throw new InvalidArgumentException(sprintf($message, $position, (string)json_encode($within)));
 		}
 
+		self::refuseCombinations(section: $section, position: $position);
+
+		return $named;
+	}//end namedPosition()
+
+	/**
+	 * Refuse a `within` section that also asks for a comparison or several years.
+	 *
+	 * @param array<string, mixed> $section  The section.
+	 * @param int                  $position The section's position, for the message.
+	 *
+	 * @return void
+	 *
+	 * @throws InvalidArgumentException When the section combines `within` with a comparison or `years`.
+	 */
+	private static function refuseCombinations(array $section, int $position): void {
 		foreach (['compareWithPreviousYear', 'compareWithPreviousPeriod'] as $option) {
 			if (($section[$option] ?? false) === true) {
 				throw new InvalidArgumentException(sprintf('Section %d cannot combine `within` with `%s`', $position, $option));
@@ -184,9 +200,7 @@ final class ReportSectionWithin {
 		if (($section['years'] ?? 1) !== 1) {
 			throw new InvalidArgumentException(sprintf('Section %d cannot combine `within` with `years`', $position));
 		}
-
-		return $named;
-	}//end namedPosition()
+	}//end refuseCombinations()
 
 	/**
 	 * The positions of the sections a metric section's expression names with WITHIN or GROUPS.

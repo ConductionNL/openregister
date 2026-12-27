@@ -24,6 +24,7 @@ namespace OCA\OpenRegister\Service\Exchange;
 
 use InvalidArgumentException;
 use OCA\OpenRegister\Kernel\Contracts\Core\AuditRecorderInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\ExportOutcome;
 use Psr\Log\LoggerInterface;
 use Throwable;
 
@@ -263,7 +264,7 @@ class ExportKeyService {
 	 */
 	private function audit(string $outcome, array $summary, ?string $actorId): void {
 		try {
-			$this->auditTrailMapper->recordExport(outcome: $outcome, summary: $summary, actorId: $actorId);
+			$this->auditTrailMapper->recordExport(export: new ExportOutcome(outcome: $outcome, summary: $summary, actorId: $actorId));
 		} catch (Throwable $e) {
 			$this->logger->error(
 				'[ExportKeyService] the audit row could not be written',
