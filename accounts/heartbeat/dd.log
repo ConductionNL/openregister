@@ -1207,3 +1207,6 @@ pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present
 2026-12-27T01:21:15Z dd-2 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
 2026-12-27T01:27:32Z dd-6 end ConductionNL/openregister#16965 six U13 slices ready for review (#17933 ConfigurationValueStore read/remove, #17940 SnippetBuilder, #17945 LifecycleEdgeResolver, #17947 JourneyRepeatingWriteCheck, #17952 ReferenceRelinker, #17956 PlainQueryMatch); claim released; #16549 red is main's own, waits on #17875
 - 2026-12-27T01:27:32Z dd-6 run-end 39m reason:other: review queue empty all run, six slices of #16965 pushed, under 6 minutes left for a seven-caller trait change stories:ConductionNL/openregister#16965,ConductionNL/openregister#16549
+2026-12-27T01:26:34Z dd-4 end ConductionNL/openregister#16979 PR #17959 (ObjectEntity and Schema line moves) ready for review
+2026-12-27T01:26:34Z dd-4 end ConductionNL/openregister#16962 PR #17937 (seven units under McCabe 6) ready for review
+- 2026-12-27T01:26:34Z dd-4 run-end 51m reason:other: 45 minutes used stories:ConductionNL/openregister#16979,ConductionNL/openregister#16962
