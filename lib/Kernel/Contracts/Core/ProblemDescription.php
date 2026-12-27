@@ -6,8 +6,8 @@
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  *
- * @category Service
- * @package  OCA\OpenRegister\Service\Oas
+ * @category Kernel
+ * @package  OCA\OpenRegister\Kernel\Contracts\Core
  *
  * @author    Conduction Development Team <dev@conduction.nl>
  * @copyright 2026 Conduction B.V.
@@ -20,7 +20,7 @@
 
 declare(strict_types=1);
 
-namespace OCA\OpenRegister\Service\Oas;
+namespace OCA\OpenRegister\Kernel\Contracts\Core;
 
 /**
  * What a problem document says beyond its status and title: the explanation,
@@ -31,6 +31,11 @@ namespace OCA\OpenRegister\Service\Oas;
 final readonly class ProblemDescription {
 
 	/**
+	 * The problem-class URI when none is given (RFC 7807 section 4.2).
+	 */
+	public const DEFAULT_TYPE = 'about:blank';
+
+	/**
 	 * Constructor.
 	 *
 	 * @param string $detail   Per-occurrence explanation; '' = omit.
@@ -39,7 +44,7 @@ final readonly class ProblemDescription {
 	 */
 	public function __construct(
 		public string $detail = '',
-		public string $type = ProblemDetailsBuilder::DEFAULT_TYPE,
+		public string $type = self::DEFAULT_TYPE,
 		public string $instance = '',
 	) {
 	}//end __construct()

@@ -6,8 +6,8 @@
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  *
- * @category Service
- * @package  OCA\OpenRegister\Service\Oas
+ * @category Kernel
+ * @package  OCA\OpenRegister\Kernel\Contracts\Core
  *
  * @author    Conduction Development Team <dev@conduction.nl>
  * @copyright 2026 Conduction B.V.
@@ -20,10 +20,10 @@
 
 declare(strict_types=1);
 
-namespace OCA\OpenRegister\Service\Oas;
+namespace OCA\OpenRegister\Kernel\Contracts\Core;
 
 /**
- * The operation object of {@see ProblemDetailsBuilder::build()}: which problem
+ * The operation object of {@see ProblemDetailsInterface::build()}: which problem
  * is being stated (status and title), how it is described, and the
  * extension members that travel with it.
  *
