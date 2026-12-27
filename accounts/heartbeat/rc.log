@@ -738,3 +738,5 @@ pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=prese
 - 2026-12-27T06:26:37Z rc-6 run-end 24m reason:other: no reviewable PR left and no further buildable gap found with the tools at hand stories:ConductionNL/planninq#1812,ConductionNL/launchpad#4672
 2026-12-27T06:47:44Z rc-7 end ConductionNL/hydra#872 16 sources in 6 template sets plus demo sources via DemoDataService on integriq#5463 (draft, claim kept)
 - 2026-12-27T06:47:44Z rc-7 run-end 37m reason:other: time used, story continues next run stories:ConductionNL/hydra#872
+2026-12-27T06:42:36Z rc-3 start
+pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
