@@ -85,3 +85,6 @@ pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present
 2026-12-27T14:07:49Z cc-5 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-27T14:43:11Z cc-5 end ConductionNL/thematiq#3742 merged main into draft #3767, fixed the tests the new option broke, pushed 810e354, claim kept
 - 2026-12-27T14:43:11Z cc-5 run-end 35m reason:other: PR #3767 continued and pushed, claim kept for next run; review queue was fully claimed by other workers stories:ConductionNL/thematiq#3742
+2026-12-27T14:43:47Z cc-6 end ConductionNL/openregister#17037 PR #18870 now eight Flow classes with unit tests
+- 2026-12-27T14:44:49Z cc-6 run-end 28m reason:other: context kept growing after nine slices; PR 18870 left open for review, next slice named on the story; stories:ConductionNL/openregister#17037,ConductionNL/versioniq#1207
+- 2026-12-27T14:45:35Z cc-6 note: openregister#18870 closed, tests already on feature/test-coverage; slices must be found against the coverage branch
