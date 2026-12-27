@@ -234,27 +234,37 @@ class NotificationHistory extends Entity implements JsonSerializable {
 	protected ?string $eventId = null;
 
 	/**
+	 * The column type of each field, registered in the constructor.
+	 *
+	 * @var array<string, string>
+	 */
+	private const FIELD_TYPES = [
+		'ruleId'       => 'string',
+		'schemaId'     => 'string',
+		'registerId'   => 'string',
+		'objectUuid'   => 'string',
+		'channel'      => 'string',
+		'recipient'    => 'string',
+		'subject'      => 'string',
+		'status'       => 'string',
+		'errorMessage' => 'string',
+		'locale'       => 'string',
+		'dispatchedAt' => 'datetime',
+		'readAt'       => 'datetime',
+		'subjectType'  => 'string',
+		'subjectId'    => 'string',
+		'snoozedUntil' => 'datetime',
+		'archivedAt'   => 'datetime',
+		'eventId'      => 'string',
+	];
+
+	/**
 	 * Constructor.
 	 */
 	public function __construct() {
-		$this->addType(fieldName: 'ruleId', type: 'string');
-		$this->addType(fieldName: 'schemaId', type: 'string');
-		$this->addType(fieldName: 'registerId', type: 'string');
-		$this->addType(fieldName: 'objectUuid', type: 'string');
-		$this->addType(fieldName: 'channel', type: 'string');
-		$this->addType(fieldName: 'recipient', type: 'string');
-		$this->addType(fieldName: 'subject', type: 'string');
-		$this->addType(fieldName: 'status', type: 'string');
-		$this->addType(fieldName: 'errorMessage', type: 'string');
-		$this->addType(fieldName: 'locale', type: 'string');
-		$this->addType(fieldName: 'dispatchedAt', type: 'datetime');
-		$this->addType(fieldName: 'readAt', type: 'datetime');
-		$this->addType(fieldName: 'subjectType', type: 'string');
-		$this->addType(fieldName: 'subjectId', type: 'string');
-		$this->addType(fieldName: 'snoozedUntil', type: 'datetime');
-		$this->addType(fieldName: 'archivedAt', type: 'datetime');
-		$this->addType(fieldName: 'eventId', type: 'string');
-
+		foreach (self::FIELD_TYPES as $fieldName => $type) {
+			$this->addType(fieldName: $fieldName, type: $type);
+		}
 	}//end __construct()
 
 	/**

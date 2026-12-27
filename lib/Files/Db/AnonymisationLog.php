@@ -213,27 +213,38 @@ class AnonymisationLog extends Entity implements JsonSerializable {
 	protected DateTime $created;
 
 	/**
+	 * The column type of each field, registered in the constructor.
+	 *
+	 * @var array<string, string>
+	 */
+	private const FIELD_TYPES = [
+		'fileId'       => 'integer',
+		'objectUuid'   => 'string',
+		'registerId'   => 'integer',
+		'schemaId'     => 'integer',
+		'mimeType'     => 'string',
+		'engine'       => 'string',
+		'status'       => 'string',
+		'reason'       => 'string',
+		'sanitization' => 'string',
+		'replacements' => 'integer',
+		'durationMs'   => 'integer',
+		'steps'        => 'string',
+		'verification' => 'string',
+		'detector'     => 'string',
+		'profile'      => 'string',
+		'created'      => 'datetime',
+	];
+
+	/**
 	 * Constructor.
 	 *
 	 * @return void
 	 */
 	public function __construct() {
-		$this->addType(fieldName: 'fileId', type: 'integer');
-		$this->addType(fieldName: 'objectUuid', type: 'string');
-		$this->addType(fieldName: 'registerId', type: 'integer');
-		$this->addType(fieldName: 'schemaId', type: 'integer');
-		$this->addType(fieldName: 'mimeType', type: 'string');
-		$this->addType(fieldName: 'engine', type: 'string');
-		$this->addType(fieldName: 'status', type: 'string');
-		$this->addType(fieldName: 'reason', type: 'string');
-		$this->addType(fieldName: 'sanitization', type: 'string');
-		$this->addType(fieldName: 'replacements', type: 'integer');
-		$this->addType(fieldName: 'durationMs', type: 'integer');
-		$this->addType(fieldName: 'steps', type: 'string');
-		$this->addType(fieldName: 'verification', type: 'string');
-		$this->addType(fieldName: 'detector', type: 'string');
-		$this->addType(fieldName: 'profile', type: 'string');
-		$this->addType(fieldName: 'created', type: 'datetime');
+		foreach (self::FIELD_TYPES as $fieldName => $type) {
+			$this->addType(fieldName: $fieldName, type: $type);
+		}
 
 		$this->created = new DateTime();
 	}//end __construct()

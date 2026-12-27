@@ -106,15 +106,12 @@ class ReferencedCalculationRefresher implements ReferencedCalculationRefresherIn
 	 * @param ContainerInterface     $container Hands out the object service on first use.
 	 * @param LoggerInterface        $logger    The logger.
 	 * @param CalculationRecomputeQueueInterface|null $recomputeQueue Queues the recompute of a set larger than SYNC_LIMIT; null only logs it.
-	 * @param StringTypedValuesRestorerInterface|null $types          Restores the stored form of `type: string` values;
-	 *                                                                null reads it from the container on first use.
 	 */
 	public function __construct(
 		private readonly RegisterSchemaCatalogInterface $catalog,
 		private readonly ContainerInterface $container,
 		private readonly LoggerInterface $logger,
 		private readonly ?CalculationRecomputeQueueInterface $recomputeQueue=null,
-		private readonly ?StringTypedValuesRestorerInterface $types=null,
 	) {
 	}//end __construct()
 
@@ -736,7 +733,7 @@ class ReferencedCalculationRefresher implements ReferencedCalculationRefresherIn
 	private function resaveRow(Schema $schema, ObjectEntity $row): bool {
 		$service = $this->container->get(ObjectOperationsInterface::class);
 		try {
-			$types = ($this->types ?? $this->container->get(StringTypedValuesRestorerInterface::class));
+			$types = $this->container->get(StringTypedValuesRestorerInterface::class);
 			// The read decodes JSON held in a `type: string` property; hand it back as stored.
 			$service->saveObject(
 				object: $types->restoreStringTypedValues(data: $row->getObject(), properties: $schema->getProperties()),

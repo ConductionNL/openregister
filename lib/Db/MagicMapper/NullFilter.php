@@ -23,7 +23,7 @@
 
 declare(strict_types=1);
 
-namespace OCA\OpenRegister\Support;
+namespace OCA\OpenRegister\Db\MagicMapper;
 
 /**
  * Reads `IS NULL`, `IS NOT NULL` and `{isnull: bool}` filter criteria.

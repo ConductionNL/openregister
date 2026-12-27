@@ -127,17 +127,15 @@ class MoveObject implements MoveObjectInterface {
 	 *                                                  ObjectService, which builds this class, so taking it
 	 *                                                  in the constructor closed a DI loop and the app could
 	 *                                                  not be enabled.
-	 * @param MoveFitVerdicts|null             $verdicts   Turns a validation outcome into the verdict of a move.
 	 */
 	public function __construct(
 		private readonly ObjectChangeRecording $recording,
 		private readonly ObjectValidatorInterface $validator,
 		private readonly RelationAddressRewriteInterface $relations,
 		private readonly ?ContainerInterface $container=null,
-		?MoveFitVerdicts $verdicts=null,
 	) {
 		$this->objects  = $recording->objects;
-		$this->verdicts = ($verdicts ?? new MoveFitVerdicts());
+		$this->verdicts = new MoveFitVerdicts();
 	}//end __construct()
 
 	/**

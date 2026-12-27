@@ -79,7 +79,6 @@ class SurveyResultsControllerTest extends TestCase {
 		$this->session = $this->createMock(IUserSession::class);
 		$this->groups = $this->createMock(IGroupManager::class);
 		$this->controller = new SurveyResultsController(
-			'openregister',
 			$this->createMock(IRequest::class),
 			$this->results,
 			$this->session,

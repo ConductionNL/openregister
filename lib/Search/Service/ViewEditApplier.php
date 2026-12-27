@@ -23,9 +23,6 @@
 namespace OCA\OpenRegister\Search\Service;
 
 use InvalidArgumentException;
-use OCA\OpenRegister\Db\RegisterMapperInterface;
-use OCA\OpenRegister\Db\SchemaMapperInterface;
-use OCA\OpenRegister\Kernel\Contracts\Core\ObjectAccessInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\ViewAlertsInterface;
 use OCA\OpenRegister\Search\Db\View;
 use OCA\OpenRegister\Search\Db\ViewMapperInterface;
@@ -47,33 +44,17 @@ use OCA\OpenRegister\Search\Db\ViewMapperInterface;
 final class ViewEditApplier {
 
 	/**
-	 * Checks that a presentation config can render on the view's schema.
-	 *
-	 * @var ViewPresentationRules
-	 */
-	private readonly ViewPresentationRules $presentationRules;
-
-	/**
 	 * Constructor.
 	 *
-	 * @param ViewMapperInterface          $viewMapper     Reads and updates the owner's other views, for the default flag.
-	 * @param ViewAlertsInterface          $viewAlerts     Reads a declared count alert into its stored form (Core port).
-	 * @param SchemaMapperInterface        $schemaMapper   Resolves the view's schema for the presentation check.
-	 * @param ObjectAccessInterface        $objectAccess   Reads the hierarchy a tree view's schema declares (Core port).
-	 * @param RegisterMapperInterface|null $registerMapper Reads the view's register, so its schema slug resolves inside it.
+	 * @param ViewMapperInterface   $viewMapper        Reads and updates the owner's other views, for the default flag.
+	 * @param ViewAlertsInterface   $viewAlerts        Reads a declared count alert into its stored form (Core port).
+	 * @param ViewPresentationRules $presentationRules Checks that a presentation config can render on the view's schema.
 	 */
 	public function __construct(
 		private readonly ViewMapperInterface $viewMapper,
 		private readonly ViewAlertsInterface $viewAlerts,
-		SchemaMapperInterface $schemaMapper,
-		ObjectAccessInterface $objectAccess,
-		?RegisterMapperInterface $registerMapper=null,
+		private readonly ViewPresentationRules $presentationRules,
 	) {
-		$this->presentationRules = new ViewPresentationRules(
-			schemaMapper: $schemaMapper,
-			objectAccess: $objectAccess,
-			registerMapper: $registerMapper
-		);
 	}//end __construct()
 
 	/**

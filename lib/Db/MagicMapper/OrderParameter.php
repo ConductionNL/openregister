@@ -18,7 +18,7 @@
 
 declare(strict_types=1);
 
-namespace OCA\OpenRegister\Support;
+namespace OCA\OpenRegister\Db\MagicMapper;
 
 /**
  * Read every form of the `_order` parameter as a map of field to direction.

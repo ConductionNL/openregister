@@ -22,6 +22,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Controller;
 
+use OCA\OpenRegister\AppInfo\Application;
 use OCA\OpenRegister\Db\SchemaFollowerMapper;
 use OCA\OpenRegister\Db\SchemaMapperInterface;
 use OCP\AppFramework\Controller;
@@ -46,7 +47,6 @@ class SchemaChangeFollowersController extends Controller {
 	/**
 	 * Constructor.
 	 *
-	 * @param string                $appName   The app.
 	 * @param IRequest              $request   The request.
 	 * @param SchemaMapperInterface $schemas   The schemas, read as the current user.
 	 * @param SchemaFollowerMapper  $followers The followers.
@@ -55,13 +55,12 @@ class SchemaChangeFollowersController extends Controller {
 	 * @spec openspec/changes/schema-breaking-change-notice/specs/schema-migration/spec.md#requirement-a-reader-may-follow-a-schemas-breaking-changes
 	 */
 	public function __construct(
-		string $appName,
 		IRequest $request,
 		private readonly SchemaMapperInterface $schemas,
 		private readonly SchemaFollowerMapper $followers,
 		private readonly IUserSession $session,
 	) {
-		parent::__construct(appName: $appName, request: $request);
+		parent::__construct(appName: Application::APP_ID, request: $request);
 	}//end __construct()
 
 	/**

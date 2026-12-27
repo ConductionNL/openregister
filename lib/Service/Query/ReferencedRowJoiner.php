@@ -35,29 +35,20 @@ use OCA\OpenRegister\Db\Register;
 class ReferencedRowJoiner {
 
 	/**
-	 * The join SQL builder, made from the lookups and the subquery builder.
-	 *
-	 * @var ReferencedRowJoinSql
-	 */
-	private readonly ReferencedRowJoinSql $joinSql;
-
-	/**
 	 * The lookups, the resolver, the SQL builders and the follow rules.
 	 *
-	 * @param RelatedRowLookups      $lookups The register/schema-to-table resolver.
+	 * @param ReferencedRowJoinSql   $joinSql The join SQL builder; its lookups resolve register/schema
+	 *                                        to a table and its SQL helper builds the runs.
 	 * @param RelatedRowTargets      $targets The schema and register resolver.
-	 * @param RelatedRowSql          $sql     The run and subquery builder.
 	 * @param RelatedRowClauseWriter $writer  Makes the query match nothing when the referenced table is missing.
 	 * @param ReferencedRowFollow    $follow  Which row a reference leads to, and whether it may be followed.
 	 */
 	public function __construct(
-		private readonly RelatedRowLookups $lookups,
+		private readonly ReferencedRowJoinSql $joinSql,
 		private readonly RelatedRowTargets $targets,
-		private readonly RelatedRowSql $sql,
 		private readonly RelatedRowClauseWriter $writer,
 		private readonly ReferencedRowFollow $follow,
 	) {
-		$this->joinSql = new ReferencedRowJoinSql(lookups: $lookups, sql: $sql);
 	}//end __construct()
 
 	/**
@@ -90,7 +81,7 @@ class ReferencedRowJoiner {
 
 		[$referenced, $filter] = $followed;
 
-		$run      = $this->sql->applyRun(target: $target);
+		$run      = $this->joinSql->sql->applyRun(target: $target);
 		$register = $this->targets->registerFor(outer: $run->register, filter: $filter);
 		if ($this->writer->matchesNothing(run: $run, schema: $referenced, register: $register) === true) {
 			return 'NULL';
@@ -130,7 +121,7 @@ class ReferencedRowJoiner {
 		$key = sprintf('_order[%s.%s]', $reference->property, $reference->field);
 		[$referenced, $filter] = $this->follow->followedForOrder(reference: $reference, key: $key);
 
-		$run      = $this->sql->applyRun(target: $target);
+		$run      = $this->joinSql->sql->applyRun(target: $target);
 		$register = $this->follow->refusedForOrder(
 			key: $key,
 			read: fn (): Register => $this->targets->registerFor(outer: $run->register, filter: $filter)
@@ -138,7 +129,7 @@ class ReferencedRowJoiner {
 
 		// No table yet: no referenced row exists, so every object sorts as empty.
 		// Unlike a filter, an order never narrows the list.
-		if ($this->lookups->tableHandler->existsTableForRegisterSchema(register: $register, schema: $referenced) === false) {
+		if ($this->joinSql->lookups->tableHandler->existsTableForRegisterSchema(register: $register, schema: $referenced) === false) {
 			return 'NULL';
 		}
 

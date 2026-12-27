@@ -72,25 +72,25 @@ class ReportSectionQuery {
 
 		$filter = $period->narrow(filter: $source->filter, field: $source->dateField);
 
-		return $this->periodData(source: $source, section: $section, filter: $filter, sets: $sets);
+		return $this->periodData(section: $section, scope: new ReportSectionScope(source: $source, filter: $filter, sets: $sets));
 	}//end data()
 
 	/**
 	 * A metric, pivot, total or grouped section over the period-narrowed filter.
 	 *
-	 * @param ReportSectionSource  $source  Where the section counts.
 	 * @param array<string, mixed> $section The section.
-	 * @param array<string, mixed> $filter  The source filter, narrowed to the period.
-	 * @param array<string, array{within: int, groups: int}> $sets The rendered sections, by key.
+	 * @param ReportSectionScope   $scope   Where the section counts, the source filter narrowed to the period,
+	 *                                      and the rendered sections by key.
 	 *
 	 * @return array<string, mixed>
 	 */
-	private function periodData(ReportSectionSource $source, array $section, array $filter, array $sets): array {
+	private function periodData(array $section, ReportSectionScope $scope): array {
+		[$source, $filter] = [$scope->source, $scope->filter];
 		$type = (string)($section['type'] ?? 'grouped');
 		if ($type === 'metric') {
 			return $this->computed->metricData(
 				section: $section,
-				scope: new ReportSectionScope(source: $source, filter: $filter, sets: $sets),
+				scope: $scope,
 				measure: fn (array $measure): int|float => $this->scalar(result: $this->run(source: $source, query: $this->query(measure: $measure)))
 			);
 		}

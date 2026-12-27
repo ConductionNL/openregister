@@ -180,7 +180,7 @@ use OCA\OpenRegister\Service\Object\SaveObject\ObjectSaveGuards;
  * @uses \OCA\OpenRegister\Db\AuditTrail
  * @uses \OCA\OpenRegister\Db\Schema\InlineComposition
  * @uses \OCA\OpenRegister\Service\Rbac\ExplicitRevealRules
- * @uses \OCA\OpenRegister\Support\RouteUrlTemplate
+ * @uses \OCA\OpenRegister\Service\Object\RouteUrlTemplate
  * @uses \OCA\OpenRegister\Service\Object\SaveObject\ObjectCreation
  * @uses   \OCA\OpenRegister\Db\AuditTrail\AuditedChangeDetails
  * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
