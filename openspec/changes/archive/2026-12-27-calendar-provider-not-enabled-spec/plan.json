@@ -10,6 +10,6 @@
     {"id": 1, "title": "1.1 Decide spec or code", "status": "done"},
     {"id": 2, "title": "1.2 MODIFIED delta linked to tests", "status": "done"},
     {"id": 3, "title": "1.3 Controller test for the show endpoint", "status": "done"},
-    {"id": 4, "title": "1.4 Archive and sync", "status": "todo"}
+    {"id": 4, "title": "1.4 Archive and sync", "status": "done"}
   ]
 }
