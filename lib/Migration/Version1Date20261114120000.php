@@ -53,6 +53,26 @@ class Version1Date20261114120000 extends TargetedMigrationStep {
 	private const ROWS = 'openregister_import_preview_rows';
 
 	/**
+	 * The preview columns: the run that caused the preview (indexed) and the prune mark.
+	 *
+	 * @var array<string, array{0: string, 1: array<string, mixed>, 2?: string}>
+	 */
+	private const PREVIEW_COLUMNS = [
+		'cause_run' => [Types::STRING, ['notnull' => false, 'length' => 36], 'idx_or_imprev_cause'],
+		'rows_pruned_at' => [Types::DATETIME, ['notnull' => false]],
+	];
+
+	/**
+	 * The row columns: the submitted row and its outcome.
+	 *
+	 * @var array<string, array{0: string, 1: array<string, mixed>, 2?: string}>
+	 */
+	private const ROW_COLUMNS = [
+		'source' => [Types::TEXT, ['notnull' => false]],
+		'outcome' => [Types::STRING, ['notnull' => false, 'length' => 16]],
+	];
+
+	/**
 	 * Add the four columns.
 	 *
 	 * @param IOutput              $output        Migration output.
@@ -71,35 +91,9 @@ class Version1Date20261114120000 extends TargetedMigrationStep {
 		 * @var ISchemaWrapper $schema
 		 */
 
-		$schema = $schemaClosure();
-		$changed = false;
-
-		if ($schema->hasTable(self::PREVIEWS) === true) {
-			$table = $schema->getTable(self::PREVIEWS);
-			if ($table->hasColumn('cause_run') === false) {
-				$table->addColumn('cause_run', Types::STRING, ['notnull' => false, 'length' => 36]);
-				$table->addIndex(['cause_run'], 'idx_or_imprev_cause');
-				$changed = true;
-			}
-
-			if ($table->hasColumn('rows_pruned_at') === false) {
-				$table->addColumn('rows_pruned_at', Types::DATETIME, ['notnull' => false]);
-				$changed = true;
-			}
-		}
-
-		if ($schema->hasTable(self::ROWS) === true) {
-			$table = $schema->getTable(self::ROWS);
-			if ($table->hasColumn('source') === false) {
-				$table->addColumn('source', Types::TEXT, ['notnull' => false]);
-				$changed = true;
-			}
-
-			if ($table->hasColumn('outcome') === false) {
-				$table->addColumn('outcome', Types::STRING, ['notnull' => false, 'length' => 16]);
-				$changed = true;
-			}
-		}
+		$schema  = $schemaClosure();
+		$changed = $this->addMissingColumns(schema: $schema, tableName: self::PREVIEWS, columns: self::PREVIEW_COLUMNS);
+		$changed = $this->addMissingColumns(schema: $schema, tableName: self::ROWS, columns: self::ROW_COLUMNS) || $changed;
 
 		if ($changed === true) {
 			$output->info('Added the import run lineage, prune mark, submitted row and row outcome columns');
@@ -107,4 +101,36 @@ class Version1Date20261114120000 extends TargetedMigrationStep {
 
 		return $schema;
 	}//end changeTargetedSchema()
+
+	/**
+	 * Add each of these columns the table lacks, with its index when one is named, when the table exists.
+	 *
+	 * @param ISchemaWrapper                                                    $schema    The schema being changed.
+	 * @param string                                                            $tableName The table.
+	 * @param array<string, array{0: string, 1: array<string, mixed>, 2?: string}> $columns   Name => [type, options, index name].
+	 *
+	 * @return bool Whether a column was added.
+	 */
+	private function addMissingColumns(ISchemaWrapper $schema, string $tableName, array $columns): bool {
+		if ($schema->hasTable($tableName) === false) {
+			return false;
+		}
+
+		$table   = $schema->getTable($tableName);
+		$changed = false;
+		foreach ($columns as $name => $column) {
+			if ($table->hasColumn($name) === true) {
+				continue;
+			}
+
+			$table->addColumn($name, $column[0], $column[1]);
+			if (isset($column[2]) === true) {
+				$table->addIndex([$name], $column[2]);
+			}
+
+			$changed = true;
+		}
+
+		return $changed;
+	}//end addMissingColumns()
 }//end class
