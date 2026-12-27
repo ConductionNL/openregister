@@ -49,6 +49,7 @@ use OCA\OpenRegister\Notifications\Db\MessageMapper;
 use OCA\OpenRegister\Tests\Unit\Controller\Support\ChatControllerFactory;
 use OCA\OpenRegister\Service\OrganisationService;
 use OCA\OpenRegister\Service\Rbac\DefinitionWriteRightsInterface;
+use OCA\OpenRegister\Service\Rbac\GrantRightsServices;
 use OCA\OpenRegister\Service\Rbac\GrantServices;
 use OCA\OpenRegister\Service\Rbac\ObjectGrantResolverInterface;
 use OCA\OpenRegister\Service\Rbac\ObjectGrants;
@@ -187,8 +188,7 @@ class ChatSpecialRightsTest extends TestCase {
 					$this->createMock(ObjectOwnershipServiceInterface::class),
 					$this->createMock(ObjectSharingServiceInterface::class),
 					$this->createMock(ObjectGrantResolverInterface::class),
-					$this->createMock(DefinitionWriteRightsInterface::class),
-					$this->createMock(PermissionCatalogueInterface::class)
+					new GrantRightsServices($this->createMock(DefinitionWriteRightsInterface::class), $this->createMock(PermissionCatalogueInterface::class))
 				),
 				$this->createMock(TokenGrantValidator::class),
 				$rights
