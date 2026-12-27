@@ -319,11 +319,9 @@ class FlowEngine {
 			return $pass->result(status: self::STATUS_COMPLETED);
 		}
 
-		$pass->fired++;
-		$limit = new FlowWalkLimit(flow: $pass->flow, engineCeiling: self::MAX_TRANSITIONS);
-		if ($limit->exceededBy(executions: $pass->fired) === true) {
-			$error = $this->failures->ceilingReached(pass: $pass, engineCeiling: self::MAX_TRANSITIONS);
-			return $pass->result(status: self::STATUS_FAILED) + ['error' => $error];
+		$stopped = $this->stopAtWalkLimit(pass: $pass);
+		if ($stopped !== null) {
+			return $stopped;
 		}
 
 		$transition = $this->selector->select(enabled: $enabled, pass: $pass);
@@ -333,6 +331,29 @@ class FlowEngine {
 
 		return $this->singleHop(pass: $pass, transition: $transition);
 	}//end nextSingleHop()
+
+	/**
+	 * Count the next firing, and end the run when it passes the walk limit.
+	 *
+	 * The limit is the flow's own `limits.maxNodes` when it is lower than the
+	 * engine ceiling, else the ceiling.
+	 *
+	 * @param FlowWalkPass $pass The pass.
+	 *
+	 * @return array|null The failed run result, or null when the walk goes on.
+	 *
+	 * @spec openspec/changes/flow-engine-unification/specs/flow-storage/spec.md
+	 */
+	private function stopAtWalkLimit(FlowWalkPass $pass): ?array {
+		$pass->fired++;
+		$limit = new FlowWalkLimit(flow: $pass->flow, engineCeiling: self::MAX_TRANSITIONS);
+		if ($limit->exceededBy(executions: $pass->fired) === false) {
+			return null;
+		}
+
+		$error = $this->failures->ceilingReached(pass: $pass, engineCeiling: self::MAX_TRANSITIONS);
+		return $pass->result(status: self::STATUS_FAILED) + ['error' => $error];
+	}//end stopAtWalkLimit()
 
 	/**
 	 * The hop of a chosen transition; a join reads every branch's items, in the froms' declared order.
