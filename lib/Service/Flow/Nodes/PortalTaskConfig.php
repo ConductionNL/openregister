@@ -229,18 +229,30 @@ final class PortalTaskConfig {
 			$maxFiles = max(1, (int)$config['uploadMaxFiles']);
 		}
 
-		$maxBytes = null;
-		if (is_numeric($config['uploadMaxSizeMb'] ?? null) === true && (float)$config['uploadMaxSizeMb'] > 0) {
-			$maxBytes = (int)round((float)$config['uploadMaxSizeMb'] * 1024.0 * 1024.0);
-		}
-
 		return [
 			'required' => $this->truthy(value: ($config['uploadRequired'] ?? false)),
 			'maxFiles' => $maxFiles,
 			'acceptedTypes' => $this->common->listOf(value: ($config['uploadAcceptedTypes'] ?? null)),
-			'maxSizeBytes' => $maxBytes,
+			'maxSizeBytes' => self::maxBytesOf(config: $config),
 		];
 	}//end uploadConstraints()
+
+	/**
+	 * The largest upload in bytes, from the configured size in megabytes; null when none is set.
+	 *
+	 * @param array<string, mixed> $config The node config.
+	 *
+	 * @return integer|null The bound in bytes.
+	 *
+	 * @spec openspec/specs/flow-portal-task/spec.md#requirement-an-upload-completion-lands-as-a-file-attachment-on-the-case-object
+	 */
+	private static function maxBytesOf(array $config): ?int {
+		if (is_numeric($config['uploadMaxSizeMb'] ?? null) === false || (float)$config['uploadMaxSizeMb'] <= 0) {
+			return null;
+		}
+
+		return (int)round((float)$config['uploadMaxSizeMb'] * 1024.0 * 1024.0);
+	}//end maxBytesOf()
 
 	/**
 	 * The task fields for one ask, templated against the representative item.
