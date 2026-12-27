@@ -43,7 +43,8 @@ class ObjectsControllerGeoRefusalTest extends TestCase {
 			$filter = new SpatialFilter(parser: new GeoFilterParser(), applier: new GeoFilterApplier(new GeoSpatialEvaluator()));
 		}
 
-		(new ReflectionClass(ObjectsController::class))->getProperty('geo')->setValue($controller, new GeoServices(spatialFilter: $filter, pdokGeocoder: null));
+		$services = new GeoServices(spatialFilter: $filter, pdokGeocoder: null);
+		(new ReflectionClass(ObjectsController::class))->getProperty('geo')->setValue($controller, $services);
 		return $controller;
 	}
 
