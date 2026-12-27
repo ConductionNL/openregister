@@ -32,6 +32,7 @@ use OCA\OpenRegister\Service\Flow\Nodes\FlowNodePresentation;
 use OCA\OpenRegister\Service\Flow\Nodes\LinkObjectNode;
 use OCA\OpenRegister\Service\Flow\Nodes\LoopNode;
 use OCA\OpenRegister\Service\Flow\Nodes\ObjectNodeSources;
+use OCA\OpenRegister\Service\Flow\Nodes\ObjectReadOwner;
 use OCA\OpenRegister\Service\Flow\Nodes\ObjectReadNode;
 use OCA\OpenRegister\Service\Flow\Nodes\ObjectWriteNode;
 use OCA\OpenRegister\Service\Flow\Nodes\ObjectWritePlatform;
@@ -90,7 +91,7 @@ final class ObjectNodesGoldenTest extends TestCase {
 			new LinkObjectNode(objects: $objects, handoffs: $this->createMock(ObjectHandoffInterface::class), l10n: $l10n, urls: $urls, lookups: new \OCA\OpenRegister\Service\WriteCauseLookup()),
 			new ObjectReadNode(
 				sources: new ObjectNodeSources(objects: $objects, registers: $registers, schemas: $schemas),
-				userManager: $users,
+				owner: new ObjectReadOwner(users: $users, presentation: new FlowNodePresentation(l10n: $l10n, urls: $urls)),
 				presentation: new FlowNodePresentation(l10n: $l10n, urls: $urls)
 			),
 			new ObjectWriteNode(

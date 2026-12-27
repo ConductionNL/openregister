@@ -11,6 +11,7 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Object;
 
 use OCA\OpenRegister\Db\RegisterSchema;
 use OCA\OpenRegister\Db\MagicMapper\MagicObjectDelete;
+use OCA\OpenRegister\Db\MagicMapper\MagicIdentifierFind;
 use OCA\OpenRegister\Kernel\Contracts\RegisterSchemaRef;
 use OCA\OpenRegister\Kernel\Contracts\ObjectMigration;
 use Exception;
@@ -203,9 +204,10 @@ class MigrationHandlerMigrateObjectsGoldenTest extends TestCase {
 				return array_map(fn (array $data): ObjectEntity => $this->entity(data: $data), $this->world['found']);
 			}
 		);
-		$mapper->method('findInRegisterSchemaTable')->willReturnCallback(
-			function (string $identifier, Register $register, Schema $schema, bool $_rbac, bool $_multitenancy): ObjectEntity {
-				$this->calls[] = ['findInRegisterSchemaTable', $identifier, $register->getId(), $schema->getId(), $_rbac, $_multitenancy];
+		$mapper->method('findInTable')->willReturnCallback(
+			function (RegisterSchema $table, MagicIdentifierFind $find, bool $_rbac, bool $_multitenancy): ObjectEntity {
+				$identifier = $find->identifier;
+				$this->calls[] = ['findInTable', $identifier, $table->register->getId(), $table->schema->getId(), $_rbac, $_multitenancy];
 				foreach ($this->world['found'] as $data) {
 					if ($data['uuid'] === $identifier) {
 						return $this->entity(data: $data);

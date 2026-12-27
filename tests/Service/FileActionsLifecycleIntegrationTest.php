@@ -32,6 +32,8 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Service;
 
+use OCA\OpenRegister\Db\MagicMapper\MagicObjectInsert;
+use OCA\OpenRegister\Db\RegisterSchema;
 use OCA\OpenRegister\Files\Db\FileMapper;
 use OCA\OpenRegister\Service\File\FileUpload;
 use OCA\OpenRegister\Service\File\FileTarget;
@@ -281,12 +283,7 @@ class FileActionsLifecycleIntegrationTest extends TestCase {
 		$source->setRegister((string)$this->testRegister->getId());
 		$source->setSchema((string)$this->testSchema->getId());
 		$source->setObject(['title' => 'Lifecycle source']);
-		$this->sourceObject = $this->objectMapper->insertObjectEntity(
-			$source,
-			$this->testRegister,
-			$this->testSchema,
-			false, false
-		);
+		$this->sourceObject = $this->objectMapper->insertObjectIn(new RegisterSchema(register: $this->testRegister, schema: $this->testSchema), new MagicObjectInsert(entity: $source, dispatchEvents: false, failIfExists: false));
 
 		// Target object — copy lands here.
 		$target = new ObjectEntity();
@@ -294,11 +291,6 @@ class FileActionsLifecycleIntegrationTest extends TestCase {
 		$target->setRegister((string)$this->testRegister->getId());
 		$target->setSchema((string)$this->testSchema->getId());
 		$target->setObject(['title' => 'Lifecycle target']);
-		$this->targetObject = $this->objectMapper->insertObjectEntity(
-			$target,
-			$this->testRegister,
-			$this->testSchema,
-			false, false
-		);
+		$this->targetObject = $this->objectMapper->insertObjectIn(new RegisterSchema(register: $this->testRegister, schema: $this->testSchema), new MagicObjectInsert(entity: $target, dispatchEvents: false, failIfExists: false));
 	}//end createTestFixture()
 }//end class

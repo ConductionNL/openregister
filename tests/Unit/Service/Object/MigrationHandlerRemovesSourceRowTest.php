@@ -11,6 +11,7 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Object;
 
 use OCA\OpenRegister\Db\RegisterSchema;
 use OCA\OpenRegister\Db\MagicMapper\MagicObjectDelete;
+use OCA\OpenRegister\Db\MagicMapper\MagicIdentifierFind;
 use OCA\OpenRegister\Kernel\Contracts\RegisterSchemaRef;
 use OCA\OpenRegister\Kernel\Contracts\ObjectMigration;
 use Exception;
@@ -316,8 +317,8 @@ class MigrationHandlerRemovesSourceRowTest extends TestCase {
 	private function mapper(): MagicMapper {
 		$mapper = $this->createMock(MagicMapper::class);
 		$mapper->method('findMultiple')->willReturnCallback(fn (): array => [$this->slim()]);
-		$mapper->method('findInRegisterSchemaTable')->willReturnCallback(
-			fn (string $uuid, Register $register, Schema $schema): ObjectEntity => clone $this->tables[$this->table($register, $schema)][$uuid]
+		$mapper->method('findInTable')->willReturnCallback(
+			fn (RegisterSchema $table, MagicIdentifierFind $find): ObjectEntity => clone $this->tables[$this->table($table->register, $table->schema)][$find->identifier]
 		);
 		$mapper->method('update')->willReturnCallback(
 			function (ObjectEntity $entity, Register $register, Schema $schema, ?ObjectEntity $oldEntity = null): ObjectEntity {

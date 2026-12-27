@@ -283,7 +283,7 @@ class ImportHandlerComponentStepsGoldenTest extends TestCase {
 		];
 		$out = [];
 		foreach ($cases as $name => $data) {
-			$out[$name] = $this->call('listedSeedObjects', [$data]);
+			$out[$name] = (new \OCA\OpenRegister\Service\Configuration\ListedObjectsPass(logger: new \Psr\Log\NullLogger()))->listedSeedObjects(data: $data);
 		}
 
 		return $out;
