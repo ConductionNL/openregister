@@ -234,10 +234,7 @@ class FlowRunWorker extends TimedJob {
 		$this->advancer = $services->advancer;
 		$this->appConfig = $services->appConfig;
 		$this->logger = $services->logger;
-		$this->claims = $recovery->claims;
-		$this->streams = $recovery->streams;
-		$this->flows = $recovery->flows;
-		$this->locks = $recovery->locks;
+		$this->adoptRecovery(recovery: $recovery);
 		parent::__construct(time: $time);
 		// A FLOOR, not a schedule. `setInterval` says "not more often than
 		// this"; how often the job actually runs is how often Nextcloud's cron
@@ -251,6 +248,20 @@ class FlowRunWorker extends TimedJob {
 		$this->setInterval(seconds: 60);
 
 	}//end __construct()
+
+	/**
+	 * Take the claims, streams, flows and locks the recovery of a dead pass works with.
+	 *
+	 * @param FlowRunRecoveryServices $recovery Claims, streams, flows and locks for recovering a dead pass.
+	 *
+	 * @return void
+	 */
+	private function adoptRecovery(FlowRunRecoveryServices $recovery): void {
+		$this->claims  = $recovery->claims;
+		$this->streams = $recovery->streams;
+		$this->flows   = $recovery->flows;
+		$this->locks   = $recovery->locks;
+	}//end adoptRecovery()
 
 	/**
 	 * One pass: start what is queued, resume what is due, prune what is old.
