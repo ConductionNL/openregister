@@ -23,6 +23,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Files\Service\File;
 
 use OCA\OpenRegister\Db\ObjectEntity;
+use OCA\OpenRegister\Service\File\FileUpload;
 use OCA\OpenRegister\Service\File\UploadMalwareCheck;
 use OCA\OpenRegister\Service\FileServiceInterface;
 
@@ -179,7 +180,10 @@ class ObjectFolderBrowser {
 			$fileName = $relative . '/' . $name;
 		}
 
-		$file = $this->fileWrite->store(object: $object, fileName: $fileName, name: $name, content: $upload->content);
+		$file = $this->fileWrite->store(
+			object: $object,
+			upload: new FileUpload(fileName: $fileName, content: $upload->content, share: false)
+		);
 
 		return $this->tree->describe(root: $root, node: $file);
 	}//end upload()

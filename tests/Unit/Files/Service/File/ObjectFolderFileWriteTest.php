@@ -60,7 +60,7 @@ class ObjectFolderFileWriteTest extends TestCase {
 			->willReturn($stored);
 
 		$file = (new ObjectFolderFileWrite(fileService: $this->fileService, malwareCheck: $check))
-			->store(object: $object, fileName: 'docs/a.pdf', name: 'a.pdf', content: 'bytes');
+			->store(object: $object, upload: new FileUpload(fileName: 'docs/a.pdf', content: 'bytes', share: false));
 
 		$this->assertSame($stored, $file);
 		$this->assertSame(['a.pdf'], $check->scanned);
@@ -72,7 +72,7 @@ class ObjectFolderFileWriteTest extends TestCase {
 
 		$this->expectException(MalwareScanRefusal::class);
 		(new ObjectFolderFileWrite(fileService: $this->fileService))
-			->store(object: new ObjectEntity(), fileName: 'a.pdf', name: 'a.pdf', content: 'bytes');
+			->store(object: new ObjectEntity(), upload: new FileUpload(fileName: 'a.pdf', content: 'bytes', share: false));
 	}//end testWithoutAScannerNothingIsWritten()
 
 	public function testAnInfectedFileIsNotWritten(): void {
@@ -80,6 +80,6 @@ class ObjectFolderFileWriteTest extends TestCase {
 
 		$this->expectException(MalwareScanRefusal::class);
 		(new ObjectFolderFileWrite(fileService: $this->fileService, malwareCheck: PassingUploadMalwareCheck::refusing('a.pdf')))
-			->store(object: new ObjectEntity(), fileName: 'docs/a.pdf', name: 'a.pdf', content: 'bytes');
+			->store(object: new ObjectEntity(), upload: new FileUpload(fileName: 'docs/a.pdf', content: 'bytes', share: false));
 	}//end testAnInfectedFileIsNotWritten()
 }//end class

@@ -59,10 +59,11 @@ class ObjectFolderFileWrite {
 	/**
 	 * Scan the content, write it and record the verdict against the new file.
 	 *
-	 * @param ObjectEntity $object   The object the file belongs to.
-	 * @param string       $fileName The file's path relative to the object folder.
-	 * @param string       $name     The file's own name, as the scanner reports it.
-	 * @param mixed        $content  The uploaded bytes, or a readable stream (resource|string).
+	 * The scanner reports the file by its own name, the last segment of the upload's
+	 * path relative to the object folder.
+	 *
+	 * @param ObjectEntity $object The object the file belongs to.
+	 * @param FileUpload   $upload The file's path relative to the object folder and its bytes (or a readable stream).
 	 *
 	 * @return File The stored file.
 	 *
@@ -70,16 +71,29 @@ class ObjectFolderFileWrite {
 	 *
 	 * @spec openspec/specs/file-actions/spec.md
 	 */
-	public function store(ObjectEntity $object, string $fileName, string $name, mixed $content): File {
+	public function store(ObjectEntity $object, FileUpload $upload): File {
 		// REQ-UMS-001: the upload is scanned before anything is written.
-		$check = ($this->malwareCheck ?? throw MalwareScanRefusal::unavailable());
-		$verdict = $check->scanPosted(fileName: $name, content: $content);
-		$file = $this->fileService->addFile(
-			target: new FileTarget(object: $object),
-			upload: new FileUpload(fileName: $fileName, content: $content, share: false)
-		);
+		$check   = ($this->malwareCheck ?? throw MalwareScanRefusal::unavailable());
+		$verdict = $check->scanPosted(fileName: self::ownName(fileName: $upload->fileName), content: $upload->content);
+		$file    = $this->fileService->addFile(target: new FileTarget(object: $object), upload: $upload);
 		$check->record(fileId: (int)$file->getId(), verdict: $verdict);
 
 		return $file;
 	}//end store()
+
+	/**
+	 * A file's own name: the last segment of its path relative to the object folder.
+	 *
+	 * @param string $fileName The path, `name` or `sub/folder/name`.
+	 *
+	 * @return string The name.
+	 */
+	private static function ownName(string $fileName): string {
+		$slash = strrpos($fileName, '/');
+		if ($slash === false) {
+			return $fileName;
+		}
+
+		return substr($fileName, $slash + 1);
+	}//end ownName()
 }//end class
