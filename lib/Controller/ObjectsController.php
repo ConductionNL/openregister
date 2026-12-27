@@ -1918,6 +1918,12 @@ class ObjectsController extends Controller implements
 			$responseData['results'] = $this->stripEmptyFromResults(results: $responseData['results']);
 		}
 
+		// A malformed geo filter is the caller's error: 422, not an empty 200.
+		$refusal = $this->geoFilterRefusal(params: $listing['params']);
+		if ($refusal !== null) {
+			return $refusal;
+		}
+
 		// Spatial post-filter, as on the non-magic-mapped path.
 		$responseData = $this->applyGeoQueryFilters(params: $listing['params'], result: $responseData);
 
@@ -2465,6 +2471,12 @@ class ObjectsController extends Controller implements
 
 		$result = $this->withEmptyStrippedUnlessAsked(result: $result, params: $listing['params']);
 
+		// A malformed geo filter is the caller's error: 422, not an empty 200.
+		$refusal = $this->geoFilterRefusal(params: $listing['params']);
+		if ($refusal !== null) {
+			return $refusal;
+		}
+
 		// Spatial post-filter for ?geo.bbox= / ?geo.near=&geo.radius= / ?geo.property=.
 		$result = $this->applyGeoQueryFilters(params: $listing['params'], result: $result);
 		$result = $this->withDraftKeys(result: $result, listing: $listing, objectService: $objectService);
@@ -2994,6 +3006,34 @@ class ObjectsController extends Controller implements
 
 		return $result;
 	}//end withGeoFilteredRows()
+
+	/**
+	 * The 422 answer for a geo filter the parser refuses; null when the request names none or it parses.
+	 *
+	 * A malformed `geo.bbox` (not four numbers, or west east of east) or a
+	 * `geo.near` without a usable radius is a client error. Answering it with
+	 * an empty 200 listing made it look like an area with no records.
+	 *
+	 * @param array $params The HTTP query params from the request.
+	 *
+	 * @return JSONResponse|null The refusal, or null.
+	 *
+	 * @spec openspec/specs/geo-metadata-kaart/spec.md#scenario-req-geo-004-filter-objects-within-a-bounding-box
+	 */
+	private function geoFilterRefusal(array $params): ?JSONResponse {
+		$flatParams = $this->flattenGeoParams(params: $params);
+		if ($this->asksForGeoFilter(flatParams: $flatParams) === false) {
+			return null;
+		}
+
+		try {
+			$this->geo->spatialFilter->fromQueryParams(params: $flatParams);
+		} catch (\InvalidArgumentException $e) {
+			return new JSONResponse(data: ['error' => 'geo filter parse error: ' . $e->getMessage()], statusCode: 422);
+		}
+
+		return null;
+	}//end geoFilterRefusal()
 
 	/**
 	 * Apply geo query-param filters to a listing result.
