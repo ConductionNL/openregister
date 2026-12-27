@@ -485,6 +485,13 @@ class ImportHandler {
 	private readonly FirstPassWrites $firstPass;
 
 	/**
+	 * Finds the importing app's own schema by slug, made on first use.
+	 *
+	 * @var AppSchemaBySlug|null
+	 */
+	private ?AppSchemaBySlug $appSchemaBySlug = null;
+
+	/**
 	 * Constructor for ImportHandler.
 	 *
 	 * @param RegisterSchemaCatalogInterface $catalog  The register, schema and magic-table mappers.
@@ -517,6 +524,15 @@ class ImportHandler {
 		$this->rejectedSchemas = new RejectedSchemaReport(logger: $logger);
 		$this->firstPass = new FirstPassWrites();
 	}//end __construct()
+
+	/**
+	 * The AppSchemaBySlug, made on first use.
+	 *
+	 * @return AppSchemaBySlug
+	 */
+	private function appSchemaBySlug(): AppSchemaBySlug {
+		return $this->appSchemaBySlug ??= new AppSchemaBySlug(schemaMapper: $this->schemaMapper, logger: $this->logger);
+	}//end appSchemaBySlug()
 
 	/**
 	 * Set the OpenConnector ConfigurationService dependency.
@@ -1452,7 +1468,7 @@ class ImportHandler {
 
 		$appId = $lookup->options->appId;
 		if ($appId !== null && $appId !== '') {
-			return $this->resolveSchemaByApplication(data: $lookup->data, appId: $appId);
+			return $this->appSchemaBySlug()->resolveSchemaByApplication(data: $lookup->data, appId: $appId);
 		}
 
 		return $this->resolveSchemaGlobally(data: $lookup->data, options: $lookup->options);
@@ -1641,77 +1657,6 @@ class ImportHandler {
 
 		return $best;
 	}//end newerSchema()
-
-	/**
-	 * Application-scoped fallback: resolve via
-	 * `SchemaMapper::findByApplicationAndSlug()`. Used only when the caller
-	 * has no register context for this slug (see
-	 * {@see resolveExistingSchemaForImport()}).
-	 *
-	 * @param array $data The schema data (MUST carry a non-empty `slug`).
-	 * @param string $appId The importing application id.
-	 *
-	 * @return Schema|null The app-owned schema, or null (create a new one).
-	 */
-	private function resolveSchemaByApplication(array $data, string $appId): ?Schema {
-		$existingSchema = $this->schemaMapper->findByApplicationAndSlug(slug: $data['slug'], application: $appId);
-		if ($existingSchema !== null) {
-			return $existingSchema;
-		}
-
-		$this->warnIfSlugOwnedByAnotherApp(data: $data, appId: $appId);
-		return null;
-	}//end resolveSchemaByApplication()
-
-	/**
-	 * Visibility: if the importing app owns none but a DIFFERENT app already owns the slug,
-	 * surface the collision instead of silently forking. The caller still (correctly) creates its own schema.
-	 *
-	 * @param array  $data  The schema data (MUST carry a non-empty `slug`).
-	 * @param string $appId The importing application id.
-	 *
-	 * @return void
-	 */
-	private function warnIfSlugOwnedByAnotherApp(array $data, string $appId): void {
-		$foreignApp = $this->owningAppOfSlug(slug: $data['slug']);
-		if ($foreignApp !== null && $foreignApp !== '' && $foreignApp !== $appId) {
-			$this->logger->warning(
-				message: sprintf(
-					"[ImportHandler] Schema slug '%s' is already owned by app '%s'; "
-					. "app '%s' will create its OWN schema to avoid a cross-app collision.",
-					$data['slug'],
-					$foreignApp,
-					$appId
-				),
-				context: ['file' => __FILE__, 'line' => __LINE__, 'slug' => $data['slug']]
-			);
-		}
-	}//end warnIfSlugOwnedByAnotherApp()
-
-	/**
-	 * The app owning the pre-existing schema with a slug; null when it has none or there is no unambiguous row.
-	 *
-	 * @param mixed $slug The schema slug.
-	 *
-	 * @return string|null The owning app.
-	 */
-	private function owningAppOfSlug(mixed $slug): ?string {
-		try {
-			// Stays global: a diagnostic on the app-scoped path, reached only when the import has no register
-			// schema ids.
-			return $this->schemaMapper->find($slug, _multitenancy: false)->getApplication();
-		} catch (\Throwable $ignore) {
-			// No pre-existing schema (or ambiguous) — nothing to warn about.
-			$this->logger->debug(
-				message: '[ImportHandler] No unambiguous pre-existing schema to check the owning app of',
-				context: [
-					'slug' => $slug,
-					'exception' => $ignore->getMessage(),
-				]
-			);
-			return null;
-		}
-	}//end owningAppOfSlug()
 
 	/**
 	 * Historical global (organisation-scoped) fallback: resolve via
