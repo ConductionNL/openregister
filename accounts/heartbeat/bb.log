@@ -941,6 +941,7 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 - 2026-12-27T16:19:03Z bb-5 run-end 20m reason:other: resolved merge conflict on openregister#18085, no time for further items stories:ConductionNL/openregister#18085
 2026-12-27T16:23:12Z bb-1 end ConductionNL/portaliq#5547,pipelinq#6173,filinq#3316,integriq#5527,portaliq#5559,shillinq#4432,stackiq#3241,launchpad#4897,pipelinq#6204,openregister#18940,openregister#18938,larpinq#1539,dossiq#10616 13 reviews, all approved
 - 2026-12-27T16:23:12Z bb-1 run-end 40m reason:other: ladder worked (13 reviews approved); review queue empty, buildiq#2604 held by sibling bb-7, coverage stories taken by siblings with no free slice in the time left stories:none-built
+2026-12-27T16:25:51Z bb-7 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 - 2026-12-27T16:27:47Z bb-6 end ConductionNL/openregister#18804 closed (PR 18916 merged into feature/refactoring); pipelinq#5957 sweep comment
 - 2026-12-27T16:27:47Z bb-6 run-end 33m reason:other: no buildable story found, coverage sweeps show no untested logic classes; 16977 waits on a perf-blocked draft, 16966 on a QUESTION stories:openregister#18804,pipelinq#5957
 2026-12-27T16:23:12Z bb-1 end ConductionNL/portaliq#5547,pipelinq#6173,filinq#3316,integriq#5527,portaliq#5559,shillinq#4432,stackiq#3241,launchpad#4897,pipelinq#6204,openregister#18940,openregister#18938,larpinq#1539,dossiq#10616 13 reviews, all approved
