@@ -106,3 +106,5 @@ pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=pre
 2026-12-27T22:44:09Z cb-2 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-27T22:51:58Z cb-3 start
 pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-27T23:12:31Z cb-2 end ConductionNL/shillinq#4339 built, PR #4840 open; reviews: openregister#17081 FIXED, openregister#17657 APPROVE, decidiq#3455 APPROVE
+- 2026-12-27T23:12:31Z cb-2 run-end 38m reason:story-done-next-taken stories:ConductionNL/shillinq#4339
