@@ -47,6 +47,7 @@ use OCA\OpenRegister\Service\Object\DeletionGraph\DeletionGraphWalk;
 use OCA\OpenRegister\Dto\DeletionAnalysis;
 use OCP\ICache;
 use OCP\ICacheFactory;
+use OCA\OpenRegister\Db\SqliteCatalogueReader;
 use OCP\IDBConnection;
 use Psr\Log\LoggerInterface;
 use OCA\OpenRegister\Exception\HookStoppedException;
@@ -857,6 +858,22 @@ class ReferentialIntegrityService {
 	 * @spec openspec/specs/referential-integrity/spec.md
 	 */
 	private function magicTableNames(): array {
+		$sqlite = new SqliteCatalogueReader(db: $this->storage->db);
+		if ($sqlite->applies() === true) {
+			return $this->withoutPrefix(names: $sqlite->tableNamesLike(pattern: '%openregister_table_%'));
+		}
+
+		return $this->informationSchemaTableNames();
+	}//end magicTableNames()
+
+	/**
+	 * The magic table names read from information_schema, without their table prefix.
+	 *
+	 * @return array<int, string> The table names.
+	 *
+	 * @spec openspec/specs/referential-integrity/spec.md
+	 */
+	private function informationSchemaTableNames(): array {
 		$stmt = $this->storage->db->prepare(
 			"SELECT table_name FROM information_schema.tables WHERE table_name LIKE '*PREFIX*openregister_table_%' "
 			. "AND table_schema = {$this->currentSchemaFunction()}"
@@ -870,7 +887,18 @@ class ReferentialIntegrityService {
 		}
 
 		return $tables;
-	}//end magicTableNames()
+	}//end informationSchemaTableNames()
+
+	/**
+	 * The table names cut at `openregister_table_`, so the database prefix is gone.
+	 *
+	 * @param array<int, string> $names Table names with their prefix.
+	 *
+	 * @return array<int, string> The names without prefix.
+	 */
+	private function withoutPrefix(array $names): array {
+		return array_map(static fn (string $name): string => (string) strstr($name, 'openregister_table_'), $names);
+	}//end withoutPrefix()
 
 	/**
 	 * The SQL function that names the current schema on this database.

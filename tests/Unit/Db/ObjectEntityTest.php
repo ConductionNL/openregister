@@ -258,6 +258,15 @@ class ObjectEntityTest extends TestCase {
 		$this->assertSame('Test', $json['@self']['name']);
 	}
 
+	public function testJsonSerializeKeepsASchemasOwnIdProperty(): void {
+		$this->entity->setUuid('own-id-uuid');
+		$this->entity->setObject(['id' => 7, 'name' => 'x']);
+		$json = $this->entity->jsonSerialize();
+
+		$this->assertSame(7, $json['id']);
+		$this->assertSame('own-id-uuid', $json['@self']['id']);
+	}
+
 	public function testJsonSerializeNameFallbackToUuid(): void {
 		$this->entity->setUuid('fallback-uuid');
 		$json = $this->entity->jsonSerialize();

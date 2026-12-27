@@ -39,7 +39,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/object-level-sharing-and-private-scope/specs/share-links-and-email-invites/spec.md
+ * @spec openspec/specs/share-links-and-email-invites/spec.md
  */
 
 declare(strict_types=1);
@@ -141,7 +141,7 @@ class ObjectShareLinkController extends Controller {
 	 *
 	 * @return JSONResponse The object, or a refusal.
 	 *
-	 * @spec openspec/changes/object-level-sharing-and-private-scope/specs/share-links-and-email-invites/spec.md
+	 * @spec openspec/specs/share-links-and-email-invites/spec.md
 	 */
 	#[PublicPage]
 	#[NoCSRFRequired]
