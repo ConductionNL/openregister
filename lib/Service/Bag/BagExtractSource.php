@@ -90,11 +90,7 @@ class BagExtractSource {
 		}
 
 		if (self::isUrl(source: $source) === false) {
-			if (is_file($source) === false || is_readable($source) === false) {
-				throw new InvalidArgumentException('The BAG extract file does not exist or cannot be read: ' . basename($source));
-			}
-
-			return $source;
+			return self::readableFile(source: $source);
 		}
 
 		$path = $this->temp->getTemporaryFile('.bag');
@@ -111,6 +107,23 @@ class BagExtractSource {
 
 		return $path;
 	}//end localPath()
+
+	/**
+	 * A local extract file, when it exists and can be read.
+	 *
+	 * @param string $source The file path.
+	 *
+	 * @return string The same path.
+	 *
+	 * @throws InvalidArgumentException When the file is missing or unreadable.
+	 */
+	private static function readableFile(string $source): string {
+		if (is_file($source) === false || is_readable($source) === false) {
+			throw new InvalidArgumentException('The BAG extract file does not exist or cannot be read: ' . basename($source));
+		}
+
+		return $source;
+	}//end readableFile()
 
 	/**
 	 * Remove a downloaded file; a file path given as the source is left alone.

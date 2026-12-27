@@ -202,18 +202,41 @@ final class BagAddressLookup {
 			return false;
 		}
 
-		if (strtoupper(str_replace(' ', '', (string) ($address['postcode'] ?? ''))) !== $asked['postcode']
-			|| (int) ($address['huisnummer'] ?? 0) !== $asked['number']
-		) {
+		if (self::sameNumber(address: $address, asked: $asked) === false) {
 			return false;
 		}
 
+		return self::sameLetterAndAddition(address: $address, asked: $asked);
+	}//end matches()
+
+	/**
+	 * Whether a stored address has the letter and addition asked for; a null in what was asked matches any.
+	 *
+	 * @param array<string, mixed>                                                     $address The stored address.
+	 * @param array{postcode: string, number: int, letter: ?string, addition: ?string} $asked   What was asked, normalised.
+	 *
+	 * @return bool
+	 */
+	private static function sameLetterAndAddition(array $address, array $asked): bool {
 		if ($asked['letter'] !== null && self::stored(value: ($address['huisletter'] ?? null)) !== $asked['letter']) {
 			return false;
 		}
 
 		return $asked['addition'] === null || self::stored(value: ($address['huisnummertoevoeging'] ?? null)) === $asked['addition'];
-	}//end matches()
+	}//end sameLetterAndAddition()
+
+	/**
+	 * Whether a stored address has the postcode and house number asked for.
+	 *
+	 * @param array<string, mixed>                                                     $address The stored address.
+	 * @param array{postcode: string, number: int, letter: ?string, addition: ?string} $asked   What was asked, normalised.
+	 *
+	 * @return bool
+	 */
+	private static function sameNumber(array $address, array $asked): bool {
+		return strtoupper(str_replace(' ', '', (string) ($address['postcode'] ?? ''))) === $asked['postcode']
+			&& (int) ($address['huisnummer'] ?? 0) === $asked['number'];
+	}//end sameNumber()
 
 	/**
 	 * An address as the lookup answers it.

@@ -97,19 +97,30 @@ class RegisterNameReader {
 				continue;
 			}
 
-			$names = [];
-			foreach ((array) $book->search('', ['FN'], ['limit' => self::LIMIT]) as $contact) {
-				$name = trim((string) ($contact['FN'] ?? ''));
-				if ($name !== '') {
-					$names[] = $name;
-				}
-			}
-
-			return $names;
+			return $this->namesIn(book: $book);
 		}
 
 		throw new RuntimeException('The address book '.$addressBook.' is not available');
 	}//end fromAddressBook()
+
+	/**
+	 * The full names of the contacts in an address book, up to the limit.
+	 *
+	 * @param \OCP\IAddressBook $book The address book.
+	 *
+	 * @return list<string>
+	 */
+	private function namesIn(object $book): array {
+		$names = [];
+		foreach ((array) $book->search('', ['FN'], ['limit' => self::LIMIT]) as $contact) {
+			$name = trim((string) ($contact['FN'] ?? ''));
+			if ($name !== '') {
+				$names[] = $name;
+			}
+		}
+
+		return $names;
+	}//end namesIn()
 
 	/**
 	 * The name property of each object of the source schema.

@@ -126,14 +126,9 @@ final class PersonRegisterRun {
 			return $detected;
 		}
 
-		if ($this->register !== null) {
-			$this->lookups++;
-			if (isset($this->personNames[$name]) === true) {
-				$confidence = (float) ($detected['confidence'] ?? 0.0) + $this->boost;
-				$detected['confidence'] = round(min(PersonRegisterSource::MAX_CONFIDENCE, $confidence), 4);
-				$detected['personMatch'] = ['source' => $this->register];
-				return $detected;
-			}
+		$matched = $this->registerMatch(detected: $detected, name: $name);
+		if ($matched !== null) {
+			return $matched;
 		}
 
 		if ($this->inPlaceName(name: $name) === true) {
@@ -142,6 +137,32 @@ final class PersonRegisterRun {
 
 		return $detected;
 	}//end apply()
+
+	/**
+	 * The detection boosted and marked as a person in the register, when the register holds the name.
+	 *
+	 * Every check against a configured register counts as a lookup.
+	 *
+	 * @param array<string, mixed> $detected The detected PERSON entity.
+	 * @param string               $name     Its normalised name.
+	 *
+	 * @return array<string, mixed>|null The matched detection, or null when there is no register or no match.
+	 */
+	private function registerMatch(array $detected, string $name): ?array {
+		if ($this->register === null) {
+			return null;
+		}
+
+		$this->lookups++;
+		if (isset($this->personNames[$name]) === false) {
+			return null;
+		}
+
+		$confidence = (float) ($detected['confidence'] ?? 0.0) + $this->boost;
+		$detected['confidence'] = round(min(PersonRegisterSource::MAX_CONFIDENCE, $confidence), 4);
+		$detected['personMatch'] = ['source' => $this->register];
+		return $detected;
+	}//end registerMatch()
 
 	/**
 	 * What the run records: the persons register or not-configured, its purpose and the number of lookups.

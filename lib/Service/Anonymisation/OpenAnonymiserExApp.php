@@ -94,12 +94,24 @@ class OpenAnonymiserExApp {
 			return $this->notEnabledError();
 		}
 
-		if ($fullEnabled === true && $lightEnabled === true) {
-			$this->logger->debug('[AnonymisationBackendService] both OpenAnonymiser variants enabled; using full, light also-detected');
-		}
+		$this->noteBothEnabled(fullEnabled: $fullEnabled, lightEnabled: $lightEnabled);
 
 		return null;
 	}//end absenceError()
+
+	/**
+	 * Log, at debug level, that both variants are enabled and full is used.
+	 *
+	 * @param bool $fullEnabled  Whether the full variant is enabled.
+	 * @param bool $lightEnabled Whether the light variant is enabled.
+	 *
+	 * @return void
+	 */
+	private function noteBothEnabled(bool $fullEnabled, bool $lightEnabled): void {
+		if ($fullEnabled === true && $lightEnabled === true) {
+			$this->logger->debug('[AnonymisationBackendService] both OpenAnonymiser variants enabled; using full, light also-detected');
+		}
+	}//end noteBothEnabled()
 
 	/**
 	 * Why no OpenAnonymiser variant is enabled: installed-but-disabled, or not installed.

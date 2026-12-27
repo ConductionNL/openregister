@@ -81,6 +81,21 @@ class GrantCeiling {
 			return;
 		}
 
+		$excess = $this->excessOf(granter: $granter, grants: $grants);
+		if ($excess !== []) {
+			throw new GrantExceedsGranterException(excess: $excess);
+		}
+	}//end assertWithin()
+
+	/**
+	 * The names of the rights given that the granter does not hold.
+	 *
+	 * @param IUser               $granter The person granting, not an administrator.
+	 * @param array<GrantedRight> $grants  The rights the write would give.
+	 *
+	 * @return list<array{register: string|null, schema: string, action: string}> The rights beyond the granter's own, in order.
+	 */
+	private function excessOf(IUser $granter, array $grants): array {
 		$excess = [];
 		foreach ($grants as $grant) {
 			if ($this->holds(granter: $granter, grant: $grant) === false) {
@@ -88,10 +103,8 @@ class GrantCeiling {
 			}
 		}
 
-		if ($excess !== []) {
-			throw new GrantExceedsGranterException(excess: $excess);
-		}
-	}//end assertWithin()
+		return $excess;
+	}//end excessOf()
 
 	/**
 	 * Whether the granter holds the right they are giving.
