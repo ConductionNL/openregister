@@ -229,9 +229,9 @@ class DestructionReviewService implements DestructionReviewServiceInterface, Des
 	 * @param ReviewerAnswer       $given       The answer (one of ANSWERS), its reason (required for every
 	 *                                          answer), the new archiefactiedatum a retention requires, and
 	 *                                          the reviewer, who must be the one assigned.
-	 * @param string|null          $transferRef The transfer list this entry was handed to, if any.
-	 * @param array<int, array<string, mixed>> $overriddenConflicts The link conflicts an acknowledged destroy
-	 *                                          overrides; recorded on the decision when not empty.
+	 * @param AnswerOutcome        $outcome     The transfer list this entry was handed to, if any, and the
+	 *                                          link conflicts an acknowledged destroy overrides; those are
+	 *                                          recorded on the decision when not empty.
 	 *
 	 * @return array<string, mixed> The list data, with the entry decided and the history appended.
 	 *
@@ -245,17 +245,16 @@ class DestructionReviewService implements DestructionReviewServiceInterface, Des
 		array $listData,
 		string $entryUuid,
 		ReviewerAnswer $given,
-		?string $transferRef = null,
-		array $overriddenConflicts = []
+		AnswerOutcome $outcome = new AnswerOutcome()
 	): array {
-		$answer = new ReviewAnswer(answer: $given->answer, reason: $given->reason, newDate: $given->newDate, transferRef: $transferRef);
+		$answer = new ReviewAnswer(answer: $given->answer, reason: $given->reason, newDate: $given->newDate, transferRef: $outcome->transferRef);
 		$listData = $this->record(listData: $listData, decided: new DecidedEntry(entryUuid: $entryUuid, given: $given, answer: $answer));
-		if ($overriddenConflicts === [] || $given->answer !== self::ANSWER_DESTROY) {
+		if ($outcome->overriddenConflicts === [] || $given->answer !== self::ANSWER_DESTROY) {
 			return $listData;
 		}
 
 		$last = (count($listData['decisions']) - 1);
-		$listData['decisions'][$last]['overriddenConflicts'] = array_values($overriddenConflicts);
+		$listData['decisions'][$last]['overriddenConflicts'] = array_values($outcome->overriddenConflicts);
 
 		return $listData;
 	}//end recordAnswer()
