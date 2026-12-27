@@ -53,7 +53,7 @@ use OCA\OpenRegister\Service\Rbac\PermissionCatalogueInterface;
 use OCA\OpenRegister\Service\Rbac\TokenGrantValidator;
 use OCA\OpenRegister\Service\Rbac\OrganisationSpecialRights;
 use OCA\OpenRegister\Service\Rbac\ShareTimeWriter;
-use OCA\OpenRegister\Service\Sharing\AccessLinkMintGuard;
+use OCA\OpenRegister\Kernel\Contracts\Core\AccessLinkMintGuardInterface;
 use OCA\OpenRegister\Service\Sharing\AccessLinkSecrets;
 use OCA\OpenRegister\Service\Sharing\AccessLinkService;
 use OCA\OpenRegister\Service\Sharing\AccessLinkServiceInterface;
@@ -167,7 +167,7 @@ class ExampleSetAccessLinksAndGrantsTest extends ExampleSetTestCase {
 			ExampleSetActingAs::class   => new ExampleSetActingAs(userSession: $this->session, userManager: $this->users, cli: true),
 			AccessLinkMapperInterface::class => $mapper,
 			AccessLinkServiceInterface::class    => $this->linkService(mapper: $mapper),
-			AccessLinkMintGuard::class  => $this->mintGuard(),
+			AccessLinkMintGuardInterface::class  => $this->mintGuard(),
 			ObjectGrantsInterface::class => $this->grantsPort(sharing: $this->sharingService(session: $this->session)),
 			IManager::class             => $this->shareManager(),
 		];
@@ -888,10 +888,10 @@ class ExampleSetAccessLinksAndGrantsTest extends ExampleSetTestCase {
 	/**
 	 * A mint guard that admits the accounts in $readers, and notes who asked.
 	 *
-	 * @return AccessLinkMintGuard
+	 * @return AccessLinkMintGuardInterface
 	 */
-	private function mintGuard(): AccessLinkMintGuard {
-		$guard = $this->createMock(AccessLinkMintGuard::class);
+	private function mintGuard(): AccessLinkMintGuardInterface {
+		$guard = $this->createMock(AccessLinkMintGuardInterface::class);
 		$guard->method('mayMint')->willReturnCallback(function (): bool {
 			$uid = $this->activeUser?->getUID();
 			$this->guardSaw[] = $uid;

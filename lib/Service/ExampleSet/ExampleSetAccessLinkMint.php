@@ -27,8 +27,8 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\ExampleSet;
 
-use OCA\OpenRegister\Db\AccessLink;
-use OCA\OpenRegister\Service\Sharing\AccessLinkMintGuard;
+use OCA\OpenRegister\Kernel\Contracts\AccessLinkInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\AccessLinkMintGuardInterface;
 use OCA\OpenRegister\Service\Sharing\AccessLinkServiceInterface;
 use OCA\OpenRegister\Service\Sharing\AccessLinkTerms;
 use OCA\OpenRegister\Service\Sharing\LinkMintRequest;
@@ -65,14 +65,14 @@ final class ExampleSetAccessLinkMint {
 	public function mint(array $data): array {
 		$object    = (string) $data['object'];
 		$createdBy = (string) $data['createdBy'];
-		if ($this->guard()->mayMint(subjectType: AccessLink::SUBJECT_OBJECT, subjectId: $object) === false) {
+		if ($this->guard()->mayMint(subjectType: AccessLinkInterface::SUBJECT_OBJECT, subjectId: $object) === false) {
 			throw new ExampleSetException('"'.$createdBy.'" may not read object "'.$object.'", so may not publish it at a link');
 		}
 
 		return $this->links()->mint(
 			new LinkMintRequest(
 				minter: $createdBy,
-				subjectType: AccessLink::SUBJECT_OBJECT,
+				subjectType: AccessLinkInterface::SUBJECT_OBJECT,
 				subjectId: $object,
 				terms: new AccessLinkTerms(
 					capabilities: array_values((array) ($data['capabilities'] ?? [])),
@@ -110,9 +110,9 @@ final class ExampleSetAccessLinkMint {
 	/**
 	 * The mint guard, which asks whether the acting account may read the object.
 	 *
-	 * @return AccessLinkMintGuard
+	 * @return AccessLinkMintGuardInterface
 	 */
-	private function guard(): AccessLinkMintGuard {
-		return $this->container->get(AccessLinkMintGuard::class);
+	private function guard(): AccessLinkMintGuardInterface {
+		return $this->container->get(AccessLinkMintGuardInterface::class);
 	}//end guard()
 }//end class

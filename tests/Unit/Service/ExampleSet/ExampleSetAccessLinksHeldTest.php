@@ -30,7 +30,7 @@ use OCA\OpenRegister\Db\AccessLinkMapperInterface;
 use OCA\OpenRegister\Service\ExampleSet\ExampleSetAccessLinks;
 use OCA\OpenRegister\Service\ExampleSet\ExampleSetActingAs;
 use OCA\OpenRegister\Service\ExampleSet\ExampleSetRow;
-use OCA\OpenRegister\Service\Sharing\AccessLinkMintGuard;
+use OCA\OpenRegister\Kernel\Contracts\Core\AccessLinkMintGuardInterface;
 use OCA\OpenRegister\Service\Sharing\AccessLinkService;
 use OCA\OpenRegister\Service\Sharing\AccessLinkServiceInterface;
 use OCA\OpenRegister\Service\Sharing\LinkMintRequest;
@@ -55,7 +55,7 @@ final class ExampleSetAccessLinksHeldTest extends TestCase {
 
 	private AccessLinkService&MockObject $service;
 
-	private AccessLinkMintGuard&MockObject $guard;
+	private AccessLinkMintGuardInterface&MockObject $guard;
 
 	/**
 	 * Fresh doubles.
@@ -67,7 +67,7 @@ final class ExampleSetAccessLinksHeldTest extends TestCase {
 		$this->mapper   = $this->createMock(AccessLinkMapperInterface::class);
 		$this->actingAs = $this->createMock(ExampleSetActingAs::class);
 		$this->service  = $this->createMock(AccessLinkService::class);
-		$this->guard    = $this->createMock(AccessLinkMintGuard::class);
+		$this->guard    = $this->createMock(AccessLinkMintGuardInterface::class);
 	}//end setUp()
 
 	/**
@@ -80,7 +80,7 @@ final class ExampleSetAccessLinksHeldTest extends TestCase {
 			AccessLinkMapperInterface::class => $this->mapper,
 			ExampleSetActingAs::class        => $this->actingAs,
 			AccessLinkServiceInterface::class         => $this->service,
-			AccessLinkMintGuard::class       => $this->guard,
+			AccessLinkMintGuardInterface::class       => $this->guard,
 		];
 		$container = $this->createMock(ContainerInterface::class);
 		$container->method('get')->willReturnCallback(static fn (string $id): object => $served[$id]);
