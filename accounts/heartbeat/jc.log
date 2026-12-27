@@ -855,3 +855,6 @@ pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present
 - 2026-12-27T12:47:51Z jc-8 run-end 39m reason:tool-limit stories:ConductionNL/openregister#16961
 2026-12-27T12:53:16Z jc-4 end ConductionNL/larpinq#1535 PR #1537 opened
 - 2026-12-27T12:53:16Z jc-4 run-end 14m reason:other: tool-limit reached early in this session stories:ConductionNL/larpinq#1535
+2026-12-27T12:59:28Z jc-6 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-27T13:03:25Z jc-6 end ConductionNL/pipelinq#5603 PRs #6136 and #6137 opened (two coverage slices of marketing specs)
+- 2026-12-27T13:03:25Z jc-6 run-end 20m reason:tool-limit stories:ConductionNL/pipelinq#5603
