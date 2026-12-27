@@ -497,7 +497,7 @@ class FlowRunService implements FlowRunServiceInterface {
 		$run = $pinned->run;
 		$guard = $this->kit()->records()->guards()->guardFor(run: $run, flow: $pinned->flow);
 		$context = $this->kit()->startParts()->nodeContext()->forNode(run: $run, guard: $guard);
-		$this->kit()->startParts()->directNodeCall()->invoke(run: $run, subject: $pinned->subject, step: $step, guard: $guard, context: $context);
+		$this->kit()->startParts()->directNodeCall()->invoke(pinned: $pinned, step: $step, guard: $guard, context: $context);
 	}//end invokeNode()
 
 	/**
