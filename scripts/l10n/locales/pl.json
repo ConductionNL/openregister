@@ -44,7 +44,10 @@
 		"Respondent": "`Respondent` is the Polish word (respondent, -a), spelled the same.",
 		"Status": "`Status` is the Polish word (status, -u), used throughout this bundle.",
 		"Test": "`Test` is the Polish word (test, -u), spelled the same.",
-		"Token": "`Token` is the established Polish technical term, used as-is."
+		"Token": "`Token` is the established Polish technical term, used as-is.",
+		"beta": "Release-stage label spelled 'beta' in this language.",
+		"Folder": "Established loanword 'folder' in Polish, already the usual UI term.",
+		"Objecttypen API": "Proper name of the Dutch Objecttypen API standard, not translatable."
 	},
 	"corrections": {
 		"A flow runs a series of steps when something happens: an object changes, a schedule fires, or you run it yourself. This list shows every app's flows.": "EM-DASH: the English source lost its em-dash in #13389 (Ruben: no em-dashes in UI text); this value still mirrored it. Replaced with the colon, comma or full stop the English now uses; wording unchanged. or-x12 6 Dec 2026.",

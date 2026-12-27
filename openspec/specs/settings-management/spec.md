@@ -60,9 +60,10 @@ respective business-logic services.
 
 #### Scenario: Facade delegates a domain call to its handler
 - **GIVEN** a configured `SettingsService` with its handlers injected
-- **WHEN** `updateSolrSettingsOnly($data)` is called
-- **THEN** the call MUST be forwarded to `SolrSettingsHandler::updateSolrSettingsOnly`
+- **WHEN** `getLLMSettingsOnly()` is called
+- **THEN** the call MUST be forwarded to `LlmSettingsHandler::getLLMSettingsOnly`
 - **AND** the handler's result MUST be returned unchanged
+- @e2e exclude a service contract with no screen of its own; asserted by phpunit:Service\SettingsServiceTest::testGetLLMSettingsOnly
 
 #### Scenario: Bootstrap-critical reads avoid uninitialized handlers
 - **GIVEN** the search-backend configuration is needed during DI bootstrap

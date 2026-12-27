@@ -23,6 +23,9 @@ use OCA\OpenRegister\Kernel\Contracts\ExampleSetInstallInput;
  * @covers \OCA\OpenRegister\Service\ExampleSet\ExampleSetInstaller
  * @covers \OCA\OpenRegister\Service\ExampleSet\ExampleSetChanges
  * @covers \OCA\OpenRegister\Service\ExampleSet\ExampleSetEngineRows
+ * @covers \OCA\OpenRegister\Service\ExampleSet\ExampleSetRowObjects
+ * @covers \OCA\OpenRegister\Service\ExampleSet\ExampleSetFragmentInstall
+ * @covers \OCA\OpenRegister\Service\ExampleSet\ExampleSetDateRefusals
  * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetAppConfig
  * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetAppointments
  * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetArchival

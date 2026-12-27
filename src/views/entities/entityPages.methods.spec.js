@@ -252,6 +252,16 @@ describe('EntitiesIndex handlers', () => {
 		expect(state.selectedEntities).toEqual([])
 	})
 
+	it('keeps every id but the one a row unchecks after a select all', () => {
+		const state = page(EntitiesIndex, {
+			entitiesList: [{ id: 3 }, { id: 7 }, { id: 9 }],
+			selectedEntities: [],
+		})
+		state.toggleSelectAll(true)
+		state.toggleEntitySelection(7, false)
+		expect(state.selectedEntities).toEqual([3, 9])
+	})
+
 	it('adds and removes one entity from the selection', () => {
 		const state = page(EntitiesIndex, { selectedEntities: [1] })
 		state.toggleEntitySelection(2, true)

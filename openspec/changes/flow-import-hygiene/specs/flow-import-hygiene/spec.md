@@ -57,11 +57,13 @@ The trigger-index repair SHALL remove every trigger row whose flow no longer exi
 - **GIVEN** trigger rows for a flow uuid that has no flow row
 - **WHEN** `occ maintenance:repair` runs
 - **THEN** those rows are removed and the output reports how many
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Repair\BackfillFlowTriggerIndexReportTest::testOrphanedTriggerRowsAreSweptBeforeTheFlowsAreRead
 
 #### Scenario: Live flows keep their rows
 - **GIVEN** trigger rows of flows that exist
 - **WHEN** the sweep runs
 - **THEN** only rows whose `flow_uuid` is not in the flows table are deleted
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Db\FlowTriggerMapperTest::testTheSweepDeletesOnlyRowsWhoseFlowIsGone
 
 ### Requirement: Only an app's configuration import publishes the flows it ships
 
@@ -90,3 +92,4 @@ A flow import SHALL be applied per flow: each flow is reported with its own acti
 - **GIVEN** an import that changes the graph of a published flow, and a save the flow service refuses
 - **WHEN** the import runs
 - **THEN** that flow is reported `failed` with the reason, no draft version is left on it, and the other flows of the package are still imported
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Service\Flow\FlowPortabilityTest::testARefusedSaveFailsOnlyThatFlowAndTheRestStillImport (and ::testARefusedSaveRollsItsNewDraftBack for the rolled-back draft)
