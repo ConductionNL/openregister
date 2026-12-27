@@ -676,3 +676,5 @@ pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=prese
 2026-12-27T21:13:48Z rn-2 end ConductionNL/.github#1205 three Symfony-range PRs (thematiq#3942, larpinq#1547, versioniq#1304); eight reviews approved
 - 2026-12-27T21:13:48Z rn-2 run-end 33m reason:story-done-next-taken stories:ConductionNL/.github#1205,ConductionNL/openregister#19097,ConductionNL/planninq#1741
 2026-12-27T21:17:28Z rn-7 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-27T21:17:50Z rn-4 end more reviews: shillinq#4795,#4796,#4797, larpinq#1551,#1554 approved; larpinq#1552 changes requested (deleted-ability scenario contradicts spec)
+- 2026-12-27T21:17:50Z rn-4 run-end 24m reason:review queue empty, no ready story buildable without a stack stories:ConductionNL/thematiq#3754,ConductionNL/larpinq#1453
