@@ -2983,7 +2983,7 @@ class ObjectsController extends Controller implements
 	}//end reverseGeocodeResponse()
 
 	/**
-	 * A result with its rows run through geo filters, its total following when it has one.
+	 * A result with its rows run through geo filters, its total following when it has one; unchanged without filters or rows.
 	 *
 	 * @param array $result  The result, with an array of rows.
 	 * @param array $filters The parsed filters.
@@ -2993,6 +2993,10 @@ class ObjectsController extends Controller implements
 	 * @spec openspec/specs/geo-metadata-kaart/spec.md REQ-GEO-008
 	 */
 	private function withGeoFilteredRows(array $result, array $filters): array {
+		if ($filters === [] || is_array($result['results'] ?? null) === false) {
+			return $result;
+		}
+
 		$result['results'] = $this->geo->spatialFilter->applyAll(rows: $result['results'], filters: $filters);
 		if (isset($result['total']) === true) {
 			$result['total'] = count($result['results']);
@@ -3066,10 +3070,6 @@ class ObjectsController extends Controller implements
 			return ['error' => 'geo filter parse error: ' . $e->getMessage(), 'results' => [], 'total' => 0];
 		}
 
-		if ($filters === [] || is_array($result['results'] ?? null) === false) {
-			return $result;
-		}
-
 		$result = $this->withGeoFilteredRows(result: $result, filters: $filters);
 		return $this->withNearestFirst(result: $result, filters: self::distanceOrderFilters(params: $params, filters: $filters));
 	}//end applyGeoQueryFilters()
@@ -3103,6 +3103,10 @@ class ObjectsController extends Controller implements
 	 * @spec openspec/specs/geo-metadata-kaart/spec.md#scenario-req-geo-004-filter-objects-within-radius-of-a-point
 	 */
 	private function withNearestFirst(array $result, array $filters): array {
+		if ($filters === [] || is_array($result['results'] ?? null) === false) {
+			return $result;
+		}
+
 		$result['results'] = $this->geo->spatialFilter->nearestFirst(rows: $result['results'], filters: $filters);
 		return $result;
 	}//end withNearestFirst()
