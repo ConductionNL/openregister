@@ -21,7 +21,9 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Migration;
 
 use Closure;
+use Doctrine\DBAL\Schema\Table;
 use OCP\DB\ISchemaWrapper;
+use OCP\DB\Schema\ITable;
 use OCP\DB\Types;
 use OCP\Migration\IOutput;
 use OCP\Migration\SimpleMigrationStep;
@@ -68,7 +70,7 @@ class Version1Date20260325120000 extends SimpleMigrationStep {
 	 * @return ISchemaWrapper|null The updated schema or null if no changes
 	 */
 	#[\Override]
-	public function changeSchema(IOutput $output, Closure $schemaClosure, array $options): ?ISchemaWrapper {
+	public function changeSchema(IOutput $output, Closure $schemaClosure, array $options): ISchemaWrapper|null {
 		$schema = $schemaClosure();
 		$tableName = 'openregister_files';
 
@@ -77,7 +79,22 @@ class Version1Date20260325120000 extends SimpleMigrationStep {
 			return $schema;
 		}
 
-		$table   = $schema->getTable($tableName);
+		if ($this->addMissingColumns(table: $schema->getTable($tableName), output: $output) === false) {
+			$output->info("All file action columns already exist on {$tableName}, skipping");
+		}
+
+		return $schema;
+	}//end changeSchema()
+
+	/**
+	 * Add every file action column the table does not have yet.
+	 *
+	 * @param ITable|Table $table  The files table: Doctrine's Table before Nextcloud 35, ITable from 35 on, so it carries no type hint.
+	 * @param IOutput      $output Output interface.
+	 *
+	 * @return bool Whether any column was added.
+	 */
+	private function addMissingColumns($table, IOutput $output): bool {
 		$changed = false;
 		foreach (self::FILE_ACTION_COLUMNS as $name => [$type, $spec]) {
 			if ($table->hasColumn($name) === true) {
@@ -85,14 +102,10 @@ class Version1Date20260325120000 extends SimpleMigrationStep {
 			}
 
 			$table->addColumn($name, $type, $spec);
-			$output->info("Added '{$name}' column to {$tableName}");
+			$output->info("Added '{$name}' column to openregister_files");
 			$changed = true;
 		}
 
-		if ($changed === false) {
-			$output->info("All file action columns already exist on {$tableName}, skipping");
-		}
-
-		return $schema;
-	}//end changeSchema()
+		return $changed;
+	}//end addMissingColumns()
 }//end class

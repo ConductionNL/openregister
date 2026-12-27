@@ -88,7 +88,7 @@ class Version1Date20251110000000 extends SimpleMigrationStep {
 	 * @return ISchemaWrapper|null Updated schema or null if no changes
 	 */
 	#[\Override]
-	public function changeSchema(IOutput $output, Closure $schemaClosure, array $options): ?ISchemaWrapper {
+	public function changeSchema(IOutput $output, Closure $schemaClosure, array $options): ISchemaWrapper|null {
 		$schema = $schemaClosure();
 
 		$output->info(message: '🏗️  Adding organisation hierarchy support...');

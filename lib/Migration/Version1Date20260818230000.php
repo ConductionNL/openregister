@@ -27,6 +27,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Migration;
 
 use Closure;
+use OCP\DB\Schema\ITable;
 use OCP\DB\ISchemaWrapper;
 use OCP\DB\Types;
 use OCP\IDBConnection;
@@ -146,12 +147,27 @@ class Version1Date20260818230000 extends SimpleMigrationStep {
 			return;
 		}
 
-		$table = $schema->getTable('openregister_verwerkingsactiviteiten');
+		$this->copyOldColumns(output: $output, table: $schema->getTable('openregister_verwerkingsactiviteiten'));
 
+		// Drop via raw SQL, not $table->dropColumn(): mutating the Doctrine Table object
+		// fetched here is never applied by the migration framework — postSchemaChange has no
+		// return value for it to diff against, unlike changeSchema's returned ISchemaWrapper.
+		// Confirmed live: a dropColumn() call here silently no-ops (columns survived a
+		// successful, error-free migration run) until switched to executeStatement().
+		$this->dropOldColumns(table: $schemaClosure()->getTable('openregister_verwerkingsactiviteiten'));
+	}//end postSchemaChange()
+
+	/**
+	 * Copy every old Dutch column that has its new English column next to it, remapping `rechtsgrond`.
+	 *
+	 * @param IOutput $output Migration output sink, passed on to the legal-basis remap.
+	 * @param ITable  $table  The processing-activities table as it stands after changeSchema.
+	 *
+	 * @return void
+	 */
+	private function copyOldColumns(IOutput $output, ITable $table): void {
 		foreach (self::COLUMN_MAP as $oldColumn => $newColumn) {
-			if ($table->hasColumn($oldColumn) === false
-				|| $table->hasColumn($newColumn) === false
-			) {
+			if ($table->hasColumn($oldColumn) === false || $table->hasColumn($newColumn) === false) {
 				continue;
 			}
 
@@ -161,32 +177,27 @@ class Version1Date20260818230000 extends SimpleMigrationStep {
 			}
 
 			$this->connection->executeStatement(
-				sprintf(
-					'UPDATE `*PREFIX*openregister_verwerkingsactiviteiten` SET `%s` = `%s`',
-					$newColumn,
-					$oldColumn
-				)
+				sprintf('UPDATE `*PREFIX*openregister_verwerkingsactiviteiten` SET `%s` = `%s`', $newColumn, $oldColumn)
 			);
-		}//end foreach
+		}
+	}//end copyOldColumns()
 
-		// Drop via raw SQL, not $table->dropColumn(): mutating the Doctrine Table object
-		// fetched here is never applied by the migration framework — postSchemaChange has no
-		// return value for it to diff against, unlike changeSchema's returned ISchemaWrapper.
-		// Confirmed live: a dropColumn() call here silently no-ops (columns survived a
-		// successful, error-free migration run) until switched to executeStatement().
-		$schema = $schemaClosure();
-		$table = $schema->getTable('openregister_verwerkingsactiviteiten');
+	/**
+	 * Drop every old Dutch column the table still holds.
+	 *
+	 * @param ITable $table The processing-activities table, read again after the copy.
+	 *
+	 * @return void
+	 */
+	private function dropOldColumns(ITable $table): void {
 		foreach (array_keys(self::COLUMN_MAP) as $oldColumn) {
 			if ($table->hasColumn($oldColumn) === true) {
 				$this->connection->executeStatement(
-					sprintf(
-						'ALTER TABLE `*PREFIX*openregister_verwerkingsactiviteiten` DROP COLUMN `%s`',
-						$oldColumn
-					)
+					sprintf('ALTER TABLE `*PREFIX*openregister_verwerkingsactiviteiten` DROP COLUMN `%s`', $oldColumn)
 				);
 			}
 		}
-	}//end postSchemaChange()
+	}//end dropOldColumns()
 
 	/**
 	 * Remap `rechtsgrond` (Dutch legal-basis term) into `legal_basis` (GDPR Art. 6(1)(a)-(f)
