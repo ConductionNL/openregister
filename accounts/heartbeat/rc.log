@@ -826,3 +826,5 @@ pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=prese
 - 2026-12-27T09:52:44Z rc-8 run-end 42m reason:story-done-next-taken stories:ConductionNL/openregister#16993,ConductionNL/openregister#16954,ConductionNL/integriq#5498
 2026-12-27T10:02:12Z rc-6 start
 pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-27T10:05:48Z rc-6 end ConductionNL/hydra#872 gate-123 fix pushed (0b0e43bc) on integriq#5499
+- 2026-12-27T10:05:48Z rc-6 run-end 25m reason:other: context kept short, one story advanced stories:ConductionNL/hydra#872
