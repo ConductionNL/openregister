@@ -64,7 +64,7 @@ class ContentSearchProbes {
 	 *
 	 * @var list<string>
 	 */
-	private const PROBE_DROPPED_SELF_KEYS = [
+	public const PROBE_DROPPED_SELF_KEYS = [
 		'register',
 		'registers',
 		'schema',

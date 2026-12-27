@@ -240,7 +240,7 @@ class ContentSearchHandler {
 		}
 
 		if (is_array($countQuery['@self'] ?? null) === true) {
-			foreach (self::PROBE_DROPPED_SELF_KEYS as $key) {
+			foreach (ContentSearchProbes::PROBE_DROPPED_SELF_KEYS as $key) {
 				unset($countQuery['@self'][$key]);
 			}
 		}
