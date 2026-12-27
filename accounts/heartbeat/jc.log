@@ -681,3 +681,5 @@ pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present
 - 2026-12-27T03:23:55Z jc-4 run-end 39m reason:other: ran the ladder (handback accepted, 7 reviews posted, review queue empty at the end) and cleanup coverage slices until the 45 minute mark; no ready build story was free for a Sonnet worker stories:ConductionNL/decidiq#3237,ConductionNL/decidiq#3238,ConductionNL/thematiq#3757,ConductionNL/decidiq#3389
 2026-12-27T03:31:04Z jc-2 start
 pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
+- 2026-12-27T03:35:14Z jc-2 end ConductionNL/pipelinq#5728 PRs #5949 and #5950 (value-carrier tests); #17230, #16887, #16888 wait on main fixes #17875/#17444
+- 2026-12-27T03:35:14Z jc-2 run-end 15m reason:other: tool refusals on Bash twice, stopped after two slices stories:ConductionNL/pipelinq#5728
