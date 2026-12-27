@@ -3,9 +3,8 @@
 /**
  * OpenRegister LifecycleConditionCheck
  *
- * Subscribes to ObjectUpdatingEvent and rejects updates that move the
- * lifecycle field to a value that no declared transition allows from the
- * current value. Uses the existing StoppableEventInterface contract.
+ * Judges a lifecycle transition's JSONLogic condition for
+ * LifecycleValidationListener and records the verdict in the rule run log.
  *
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
