@@ -80,15 +80,31 @@ final class RouteUrlTemplate {
 			return $urls->linkToRoute($route, $params);
 		}
 
-		foreach ($placeholders as $placeholder) {
-			if (substr_count($template, $placeholder) !== 1) {
-				return $urls->linkToRoute($route, $params);
-			}
+		if (self::eachOccursOnce(template: $template, placeholders: $placeholders) === false) {
+			return $urls->linkToRoute($route, $params);
 		}
 
 		// Each placeholder is replaced once, never inside a value already put in (strtr).
 		return strtr($template, array_combine($placeholders, $values));
 	}//end link()
+
+	/**
+	 * Whether every placeholder appears exactly once in the template.
+	 *
+	 * @param string            $template     The route's URL built with the placeholders.
+	 * @param array<int,string> $placeholders One placeholder per parameter.
+	 *
+	 * @return bool
+	 */
+	private static function eachOccursOnce(string $template, array $placeholders): bool {
+		foreach ($placeholders as $placeholder) {
+			if (substr_count($template, $placeholder) !== 1) {
+				return false;
+			}
+		}
+
+		return true;
+	}//end eachOccursOnce()
 
 	/**
 	 * The values as strings, in order, or null when one is not copied into a

@@ -32,6 +32,7 @@ use OCA\OpenRegister\Service\Schemas\ScopedPropertyException;
 use OCA\OpenRegister\Service\Schemas\ScopedField;
 use OCA\OpenRegister\Service\Schemas\ScopedPropertyCensus;
 use OCA\OpenRegister\Service\Schemas\ScopedPropertyGovernance;
+use OCA\OpenRegister\Service\Schemas\ScopedPropertyPromoter;
 use OCP\IAppConfig;
 use OCP\IGroupManager;
 use OCP\IUserSession;
@@ -39,7 +40,7 @@ use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
- * Pins the allowed and refused outcomes of ScopedPropertyDeclaration and ScopedPropertyGovernance.
+ * Pins the allowed and refused outcomes of ScopedPropertyDeclaration, ScopedPropertyGovernance and ScopedPropertyPromoter.
  */
 class ScopedPropertyAccessGoldenTest extends TestCase {
 
@@ -213,12 +214,12 @@ class ScopedPropertyAccessGoldenTest extends TestCase {
 	 * @return void
 	 */
 	public function testPromotionAdmitsAScopedPropertyAndRefusesOthers(): void {
-		$governance = $this->governance();
-		$schema     = $this->schema(['a' => ['type' => 'string', 'scope' => 'team-a', 'title' => 'A'], 'b' => ['type' => 'string']]);
+		$promoter = new ScopedPropertyPromoter($this->createMock(IUserSession::class));
+		$schema   = $this->schema(['a' => ['type' => 'string', 'scope' => 'team-a', 'title' => 'A'], 'b' => ['type' => 'string']]);
 
 		$this->assertSame(
 			['a' => ['type' => 'string', 'title' => 'A'], 'b' => ['type' => 'string']],
-			$governance->promote(schema: $schema, property: 'a')
+			$promoter->promote(schema: $schema, property: 'a')
 		);
 
 		$refusals = [
@@ -228,7 +229,7 @@ class ScopedPropertyAccessGoldenTest extends TestCase {
 		];
 		foreach ($refusals as $property => $message) {
 			try {
-				$governance->promote(schema: $schema, property: $property);
+				$promoter->promote(schema: $schema, property: $property);
 				$this->fail('promoted ' . $property);
 			} catch (ScopedPropertyException $e) {
 				$this->assertSame($message, $e->getMessage());

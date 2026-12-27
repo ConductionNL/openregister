@@ -671,17 +671,28 @@ class ErrorMessageTranslationMiddleware extends Middleware {
 			return null;
 		}
 
-		$findings = $errors;
-		if (array_is_list($errors) === false) {
-			$findings = ($errors['errors'] ?? null);
-		}
-
+		$findings = self::listOf(errors: $errors);
 		if (self::isFindingList(findings: $findings) === false) {
 			return null;
 		}
 
 		return $findings;
 	}//end findingsOf()
+
+	/**
+	 * The findings of an errors value: the list itself, or its `errors` key.
+	 *
+	 * @param array<mixed> $errors The errors value.
+	 *
+	 * @return mixed The candidate findings.
+	 */
+	private static function listOf(array $errors): mixed {
+		if (array_is_list($errors) === true) {
+			return $errors;
+		}
+
+		return ($errors['errors'] ?? null);
+	}//end listOf()
 
 	/**
 	 * Whether a value is a non-empty list.
@@ -767,19 +778,30 @@ class ErrorMessageTranslationMiddleware extends Middleware {
 	private function fromTemplate(string $message): string {
 		foreach (self::TEMPLATES as $template) {
 			$values = $this->valuesOf(template: $template, message: $message);
-			if ($values === null) {
-				continue;
+			if ($values !== null) {
+				return $this->rendered(template: $template, values: $values);
 			}
-
-			if (in_array($template, self::LOCATED_TEMPLATES, true) === true) {
-				$values = $this->locatedValues(template: $template, values: $values, depth: 0);
-			}
-
-			return (string)$this->l10n->t($template, $values);
 		}
 
 		return $message;
 	}//end fromTemplate()
+
+	/**
+	 * A template translated with the values read from a message, located first
+	 * when the template names a location.
+	 *
+	 * @param string       $template The matched template.
+	 * @param array<mixed> $values   The values read from the message.
+	 *
+	 * @return string The translated message.
+	 */
+	private function rendered(string $template, array $values): string {
+		if (in_array($template, self::LOCATED_TEMPLATES, true) === true) {
+			$values = $this->locatedValues(template: $template, values: $values, depth: 0);
+		}
+
+		return (string)$this->l10n->t($template, $values);
+	}//end rendered()
 
 	/**
 	 * The values a message carries where the template has its `%s`, or null when it is not built from it.
