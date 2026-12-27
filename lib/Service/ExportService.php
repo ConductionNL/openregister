@@ -632,12 +632,14 @@ class ExportService implements ObjectExporterInterface, TablePdfRendererInterfac
 		$this->assertPdfAvailable();
 
 		$this->maskedColumns = array_fill_keys(ExplicitReveal::explicitProperties(schema: $schema), true);
-		$table = (new RecordPdfRows())->table(
-			title: (string) ($object->getName() ?? $object->getUuid() ?? 'Record'),
-			uuid: $object->getUuid(),
-			properties: $schema->getProperties(),
+		$rows  = new RecordPdfRows(
 			readable: $this->propertyReadable(schema: $schema, data: $object->getObject()),
 			value: fn (string $name): ?string => $this->getObjectValue(object: $object, header: $name)
+		);
+		$table = $rows->table(
+			title: (string) ($object->getName() ?? $object->getUuid() ?? 'Record'),
+			uuid: $object->getUuid(),
+			properties: $schema->getProperties()
 		);
 
 		return $this->renderPdfDocument(sections: [(new RowsPdfSection())->build(table: $table)], uid: $currentUser?->getUID());
