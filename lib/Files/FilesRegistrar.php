@@ -54,6 +54,7 @@ use OCA\OpenRegister\Files\Service\File\FileScopeReader;
 use OCA\OpenRegister\Files\Service\File\FileSharingHandler;
 use OCA\OpenRegister\Files\Service\File\FileSharingHandlerInterface;
 use OCA\OpenRegister\Files\Service\File\ObjectFileAccess;
+use OCA\OpenRegister\Files\Service\File\ObjectFileAccessInterface;
 use OCA\OpenRegister\Service\File\ObjectFilesArchive;
 use OCA\OpenRegister\Files\Service\File\Office\ConversionManagerConverter;
 use OCA\OpenRegister\Files\Service\File\Pdf\Fallback\NcOfficeConverterInterface;
@@ -177,6 +178,7 @@ final class FilesRegistrar
         NoteReaderInterface::class                => NoteService::class,
         NoteWriterInterface::class                => NoteService::class,
         ObjectFileCopierInterface::class          => CopyFiles::class,
+        ObjectFileAccessInterface::class          => ObjectFileAccess::class,
         ObjectFileRightsInterface::class          => ObjectFileAccess::class,
         ObjectFileRecordsInterface::class         => FileMapper::class,
         ObjectFilesArchiveInterface::class        => ObjectFilesArchive::class,
