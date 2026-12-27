@@ -208,7 +208,7 @@ class DocumentStore implements DocumentStoreInterface {
 	 *
 	 * @return int|null
 	 */
-	private static function freeBytes(Node $node): ?int {
+	private static function freeBytes(Node $node): int|null {
 		if ($node instanceof Folder === false) {
 			return null;
 		}

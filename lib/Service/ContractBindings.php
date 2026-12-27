@@ -231,6 +231,8 @@ final class ContractBindings {
 		NotificationServiceInterface::class => NotificationService::class,
 		NotificationTemplatesInterface::class => NotificationTemplateRegistry::class,
 		ObjectExporterInterface::class => ExportService::class,
+		\OCA\OpenRegister\Kernel\Contracts\ExportTemplateBuilderInterface::class => ExportService::class,
+		\OCA\OpenRegister\Kernel\Contracts\SpreadsheetExporterInterface::class => ExportService::class,
 		ObjectImporterInterface::class => ImportService::class,
 		OperationsConsoleServiceInterface::class => OperationsConsoleService::class,
 		OperationsJobsServiceInterface::class => OperationsJobsService::class,

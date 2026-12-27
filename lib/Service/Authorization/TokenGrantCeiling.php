@@ -62,25 +62,52 @@ class TokenGrantCeiling {
 	 *
 	 * @spec openspec/specs/rbac-scopes/spec.md#requirement-nobody-grants-a-right-they-do-not-hold-req-rah-002
 	 */
-	public function refusal(?IUser $issuer, array $grant): ?array {
-		$slugs = $this->stringList(grant: $grant, key: 'schemas');
-		$verbs = array_values(array_unique($this->stringList(grant: $grant, key: 'verbs')));
-		if ($slugs === [] || $verbs === []) {
+	public function refusal(IUser|null $issuer, array $grant): array|null {
+		if ($this->stringList(grant: $grant, key: 'schemas') === [] || $this->verbsOf(grant: $grant) === []) {
 			return null;
 		}
 
 		try {
-			if ($issuer === null || $this->lacksCeiling() === true) {
-				throw $this->unattributedExcess(verbs: $verbs);
-			}
-
-			$this->ceiling->assertWithin(granter: $issuer, grants: $this->grantedRights(slugs: $slugs, verbs: $verbs));
+			$this->assertGrantable(issuer: $issuer, grant: $grant);
 		} catch (GrantExceedsGranterException $refusal) {
 			return $refusal->body();
 		}
 
 		return null;
 	}//end refusal()
+
+	/**
+	 * Check a grant against the issuer's ceiling; with no issuer or no ceiling, every verb is excess.
+	 *
+	 * The schema lookup and the ceiling call run only when both an issuer and a ceiling exist.
+	 *
+	 * @param IUser|null           $issuer The signed-in issuer.
+	 * @param array<string, mixed> $grant  The grant as sent, with schemas and verbs.
+	 *
+	 * @return void
+	 *
+	 * @throws GrantExceedsGranterException When the grant reaches beyond the issuer's rights.
+	 */
+	private function assertGrantable(IUser|null $issuer, array $grant): void {
+		$verbs = $this->verbsOf(grant: $grant);
+		if ($issuer === null || $this->lacksCeiling() === true) {
+			throw $this->unattributedExcess(verbs: $verbs);
+		}
+
+		$rights = $this->grantedRights(slugs: $this->stringList(grant: $grant, key: 'schemas'), verbs: $verbs);
+		$this->ceiling->assertWithin(granter: $issuer, grants: $rights);
+	}//end assertGrantable()
+
+	/**
+	 * The distinct verbs a grant gives.
+	 *
+	 * @param array<string, mixed> $grant The grant.
+	 *
+	 * @return array<int, string> The verbs, each once.
+	 */
+	private function verbsOf(array $grant): array {
+		return array_values(array_unique($this->stringList(grant: $grant, key: 'verbs')));
+	}//end verbsOf()
 
 	/**
 	 * The refusal for a grant with no issuer or no ceiling to check it against: every verb is excess.
