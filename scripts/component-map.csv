@@ -1422,6 +1422,8 @@ Formats/UserFormat.php,25,Formats,Formats,Formats/UserFormat.php,0,,Kernel
 Formats/UuidFormat.php,25,Formats,Formats,Formats/UuidFormat.php,0,,Kernel
 Kernel/Contracts/IntegrationPromotionRowsInterface.php,,Kernel,,,,,Kernel
 Kernel/Contracts/PromotionLandingInterface.php,,Kernel,,,,,Kernel
+Kernel/Contracts/LinkedFormInterface.php,,Kernel,,,,,Kernel
+Kernel/Contracts/LinkedFormLookupInterface.php,,Kernel,,,,,Kernel
 Kernel/Contracts/StringTypedValuesRestorerInterface.php,,Kernel,,,,,Kernel
 Kernel/Contracts/CalculationRecomputeInterface.php,,Kernel,,,,,Kernel
 Kernel/Contracts/CalculationRecomputeQueueInterface.php,,Kernel,,,,,Kernel
