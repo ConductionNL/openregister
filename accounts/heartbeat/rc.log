@@ -1007,3 +1007,5 @@ pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=prese
 pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-27T17:39:04Z rc-2 end ConductionNL/portaliq#5641 PR #5643 opened (inMonthOf/inYearOf via toDate, per-zone test)
 - 2026-12-27T17:39:04Z rc-2 run-end 8m reason:other: one story built and PR opened, review queue empty, assigned PRs all approved; remaining ready stories are large cleanup slices stories:ConductionNL/portaliq#5641
+2026-12-27T17:41:36Z rc-3 start
+pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
