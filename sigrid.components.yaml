@@ -3793,6 +3793,7 @@ components:
       - ".*/lib/Files/Service/FileTextFacade[.]php"
       - ".*/lib/Files/Service/NoteAccounts[.]php"
       - ".*/lib/Files/Service/NoteChangeAnnouncing[.]php"
+      - ".*/lib/Files/Service/NoteEditAdmission[.]php"
       - ".*/lib/Files/Service/NoteExternalId[.]php"
       - ".*/lib/Files/Service/NoteLockService[.]php"
       - ".*/lib/Files/Service/NoteReplies[.]php"
