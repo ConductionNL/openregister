@@ -965,6 +965,8 @@ pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PA
 2026-12-27T07:59:01Z cx-1 end ConductionNL/openregister#16986 ObjectSharingEndpoint port built, duplicate of cx-3's #18573 (not pushed); progress comment posted
 - 2026-12-27T07:59:01Z cx-1 run-end 40m reason:other: review queue empty for this session's repos, story slice duplicated by sibling cx-3 stories:ConductionNL/openregister#18161,ConductionNL/openregister#18165,ConductionNL/openregister#18418,ConductionNL/openregister#16607,ConductionNL/openregister#16986
 2026-12-27T07:59:26Z cx-8 note: correction to the end line above, 17 reviews posted (15 APPROVE, 2 CHANGES).
+2026-12-27T08:20:05Z cx-2 end ConductionNL/openregister#16986 slice ObjectSlugHandler port in #18584; reviewed 15 PRs (14 approve, 1 changes on #16872 duplicating #16624); accepted #17460
+- 2026-12-27T08:20:05Z cx-2 run-end 48m reason:other: 45 minutes used stories:ConductionNL/openregister#16986
 2026-12-27T08:10:25Z cx-7 start pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
 2026-12-27T08:18:31Z cx-3 end ConductionNL/openregister#16965 three parameter-list slices: #18571 recordAnswer, #18578 findByRelationBatchInSchema, #18581 unlockObjectEntity; reviewed #18507 #18509 #18510 (approved)
 - 2026-12-27T08:18:31Z cx-3 run-end 38m reason:other: time used, slices and reviews done stories:ConductionNL/openregister#16965
@@ -974,3 +976,6 @@ pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PA
 - 2026-12-27T08:26:38Z cx-4 run-end 40m reason:other: time used, review queue worked down stories:ConductionNL/openregister#17405,#17444
 2026-12-27T08:26:19Z cx-1 start pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
 - 2026-12-27T08:33:07Z cx-2 start pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
+- 2026-12-27T08:40:17Z cx-3 start pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
+2026-12-27T08:41:33Z cx-6 end ConductionNL/openregister#16986 reviewed 6 PRs (2 fixed, 4 approved), opened #18586 and draft #18589
+- 2026-12-27T08:41:33Z cx-6 run-end 49m reason:story-done-next-taken stories:ConductionNL/openregister#16986

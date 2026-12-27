@@ -879,3 +879,7 @@ pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present
 pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
 2026-12-27T08:31:57Z jc-2 start
 pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
+2026-12-27T08:36:37Z jc-6 end reviews approved: hermiq#2779 launchpad#4854 launchpad#4847 learniq#3534 openregister#18246 opencatalogi#3989 openregister#18455 openregister#18130 openregister#18132 openregister#18134 openregister#18139 openregister#18140 stackiq#3196
+- 2026-12-27T08:36:37Z jc-6 run-end 43m reason:other: used the run on reviews (13 approvals); the rest of the queue was claimed by other workers and claims took about 1 minute each; no story built stories:none
+2026-12-27T08:39:14Z jc-3 start
+pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL

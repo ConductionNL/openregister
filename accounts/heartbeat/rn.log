@@ -425,3 +425,9 @@ pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=prese
 - 2026-12-27T08:26:09Z rn-3 end ConductionNL/stackiq#3257 resolver switch built, PR #3260 ready for review
 - 2026-12-27T08:26:09Z rn-3 run-end 45m reason:other: 11 reviews posted (portaliq 2, launchpad 2, pipelinq 1, openregister 4, shillinq 2), rn-7 handed-back accepted, stackiq#3257 built; state-branch lock contention slowed claims stories:ConductionNL/stackiq#3257
 2026-12-27T08:33:51Z rn-1 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
+2026-12-27T08:38:20Z rn-4 end ConductionNL/larpinq#1453 coverage slices PRs 1509, 1510, 1511; reviews openregister 18377, 18378
+- 2026-12-27T08:38:20Z rn-4 run-end 40m reason:other: review claims mostly taken by sibling workers, rest spent on coverage slices stories:ConductionNL/larpinq#1453
+2026-12-27T08:38:55Z rn-6 end ConductionNL/.github#1274 PRs .github#1275 and openregister#18583 open; 4 reviews approved (openregister#18362,#18146,#18430, humaniq#1717)
+- 2026-12-27T08:38:55Z rn-6 run-end 34m reason:other: review claims slow and contested at the end, remaining queue taken by siblings stories:ConductionNL/.github#1274
+2026-12-27T08:40:11Z rn-2 start
+pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
