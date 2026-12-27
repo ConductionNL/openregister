@@ -35,58 +35,82 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\BackgroundJob;
 
-use OCA\OpenRegister\Service\Deferral\DeferredEntryObjectResolverInterface;
-use OCA\OpenRegister\Service\Deferral\DeferredListenerContext;
+use OCA\OpenRegister\Kernel\Contracts\Core\ActorForwardedRunInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\TranslationProjectionInterface;
+use OCA\OpenRegister\Service\Deferral\DeferredEntryObjectResolverInterface;
 use OCP\AppFramework\Utility\ITimeFactory;
-use OCA\OpenRegister\BackgroundJob\Support\ActorForwardingServices;
+use OCP\BackgroundJob\QueuedJob;
+use Psr\Log\LoggerInterface;
 
 /**
  * Deferred translation-sidecar projection under the forwarded actor.
  *
+ * The actor forwarding (restoring entries stored aside, impersonating the
+ * captured user, the captured write cause) runs through Core's
+ * ActorForwardedRunInterface port.
+ *
  * @spec openspec/specs/event-driven-architecture/spec.md
  */
-class TranslationProjectionJob extends ActorForwardedJob {
+class TranslationProjectionJob extends QueuedJob {
 	/**
-	 * Wire the projection collaborators on top of the actor plumbing.
+	 * Wire the projection collaborators.
 	 *
-	 * @param ITimeFactory $time Time factory for the parent job class.
-	 * @param ActorForwardingServices $actor The identity plumbing the parent job runs the work as.
-	 * @param DeferredEntryObjectResolverInterface $resolver Stale-safe entry re-fetch.
-	 * @param TranslationProjectionInterface        $projection The Core projection port (Kernel contract), bound by Core.
+	 * @param ITimeFactory                         $time       Time factory for the parent job class.
+	 * @param ActorForwardedRunInterface           $forwarded  Runs the work as the actor captured with the entries.
+	 * @param LoggerInterface                      $logger     Logs an entry whose projection failed.
+	 * @param DeferredEntryObjectResolverInterface $resolver   Stale-safe entry re-fetch.
+	 * @param TranslationProjectionInterface       $projection The Core projection port (Kernel contract), bound by Core.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/event-driven-architecture/spec.md
 	 */
 	public function __construct(
 		ITimeFactory $time,
-		ActorForwardingServices $actor,
+		private readonly ActorForwardedRunInterface $forwarded,
+		private readonly LoggerInterface $logger,
 		private readonly DeferredEntryObjectResolverInterface $resolver,
 		private readonly TranslationProjectionInterface $projection,
 	) {
-		parent::__construct(
-			time: $time,
-			userSession: $actor->userSession,
-			userManager: $actor->userManager,
-			organisation: $actor->organisation,
-			logger: $actor->logger,
-			entryStore: $actor->entryStore
-		);
+		parent::__construct(time: $time);
 	}//end __construct()
 
 	/**
-	 * Project every still-live entry's current state into the sidecar.
+	 * Run the job's entries as the actor captured with them.
 	 *
-	 * Per-entry failures are logged and do not abort the chunk.
-	 *
-	 * @param DeferredListenerContext $context The captured dispatch-time context.
+	 * @param mixed $argument The job argument ListenerDeferralService wrote.
 	 *
 	 * @return void
 	 *
 	 * @spec openspec/specs/event-driven-architecture/spec.md
 	 */
 	#[\Override]
-	protected function runDeferred(DeferredListenerContext $context): void {
-		foreach ($this->liveEntries(context: $context, resolver: $this->resolver) as $entry => $object) {
+	protected function run($argument): void {
+		$this->forwarded->runForwarded(
+			argument: $argument,
+			job: self::class,
+			work: fn (array $entries) => $this->runDeferred(entries: $entries)
+		);
+	}//end run()
+
+	/**
+	 * Project every still-live entry's current state into the sidecar.
+	 *
+	 * Per-entry failures are logged and do not abort the chunk.
+	 *
+	 * @param list<array<string, mixed>> $entries The restored deferred entries.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/event-driven-architecture/spec.md
+	 */
+	private function runDeferred(array $entries): void {
+		foreach ($entries as $entry) {
+			$object = $this->resolver->resolve(entry: $entry);
+			if ($object === null) {
+				continue;
+			}
+
 			try {
 				$this->projection->project($object);
 			} catch (\Throwable $e) {
