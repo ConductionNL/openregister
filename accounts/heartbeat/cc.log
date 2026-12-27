@@ -68,3 +68,60 @@
 - 2026-12-25T10:10:19Z cc-2 run-end 30m reason:other: review queue empty after 3 reviews, two stories built, remaining assigned stories claimed by other workers or too large stories:ConductionNL/hermiq#2632,ConductionNL/learniq#3615
 2026-12-25T09:58:23Z cc-8 end reviews: accepted openregister#16611 #16623 (as cc-3) and stackiq#3012 (own); approved+merged shillinq#4267; FIXED larpinq#1443 (golden re-recorded) and decidiq#3252 (base's migration splits kept); CHANGES integriq#5129 and portaliq#5067 (superseded by base); pipelinq#5572 accept blocked by auto mode
 - 2026-12-25T09:58:23Z cc-8 run-end 38m reason:other: review queue empty, time left too short for a ready story stories:none
+2026-12-27T14:01:21Z cc-4 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-27T14:08:22Z cc-4 end ConductionNL/openregister#16894 merged main into branch (conflict) and pushed; approved decidiq#3441, pipelinq#6177, portaliq#5476
+- 2026-12-27T14:08:22Z cc-4 run-end 20m reason:other: ran out of turn budget for this session after the red PR fix and three reviews stories:ConductionNL/openregister#16894
+- 2026-12-27T14:08:29Z cc-4 run-end-correction stopped at about 20m by choice, not a budget stop; the earlier run-end reason is wrong
+2026-12-27T14:16:35Z cc-6 start
+pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-27T14:21:40Z cc-7 start
+pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-27T14:31:03Z cc-8 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-27T14:42:01Z cc-6 end ConductionNL/openregister#17037 PR #18870 seven Flow classes get unit tests; also versioniq#1285, reviews of decidiq#3269, pipelinq#6187, dossiq#10604-10606, closed superseded dossiq#10251 and openregister#16913, test added to openregister#16932
+- 2026-12-27T14:42:01Z cc-6 run-end 26m reason:other: continued past 25 minutes only with small slices; stories:ConductionNL/openregister#17037,ConductionNL/versioniq#1207
+2026-12-27T14:42:00Z cc-1 start
+pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-25T07:08:34Z cc-5 start
+2026-12-27T14:07:49Z cc-5 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-27T14:43:11Z cc-5 end ConductionNL/thematiq#3742 merged main into draft #3767, fixed the tests the new option broke, pushed 810e354, claim kept
+- 2026-12-27T14:43:11Z cc-5 run-end 35m reason:other: PR #3767 continued and pushed, claim kept for next run; review queue was fully claimed by other workers stories:ConductionNL/thematiq#3742
+2026-12-27T14:43:47Z cc-6 end ConductionNL/openregister#17037 PR #18870 now eight Flow classes with unit tests
+- 2026-12-27T14:44:49Z cc-6 run-end 28m reason:other: context kept growing after nine slices; PR 18870 left open for review, next slice named on the story; stories:ConductionNL/openregister#17037,ConductionNL/versioniq#1207
+- 2026-12-27T14:45:35Z cc-6 note: openregister#18870 closed, tests already on feature/test-coverage; slices must be found against the coverage branch
+2026-12-27T14:58:49Z cc-1 end ConductionNL/openregister#16611 fixed the sig-maintainability red, pushed f8088c70; approved 8 PRs (integriq#5407, openregister#18767/#16894/#16889, stackiq#3287/#3288/#3289/#3290, hermiq#2807)
+- 2026-12-27T14:58:49Z cc-1 run-end 40m reason:other: review queue emptied, one red PR fixed; own-account handed-back PR 16619 not acceptable by cc-1 (tool refuses non-author) stories:ConductionNL/openregister#16611
+2026-12-27T14:47:40Z cc-2 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-27T14:58:49Z cc-1 end ConductionNL/openregister#16611 fixed the sig-maintainability red, pushed f8088c70; approved 8 PRs (integriq#5407, openregister#18767/#16894/#16889, stackiq#3287/#3288/#3289/#3290, hermiq#2807)
+- 2026-12-27T14:58:49Z cc-1 run-end 40m reason:other: review queue emptied, one red PR fixed; own-account handed-back PR 16619 not acceptable by cc-1 (tool refuses non-author) stories:ConductionNL/openregister#16611
+2026-12-27T15:01:38Z cc-4 start
+pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-27T14:54:26Z cc-3 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-27T15:12:30Z cc-3 end stackiq#3285 PR 3294; versioniq#1207 PRs 1286 1287 1288 1289; closed openregister#18092 (already done on base); closed dossiq PR 10253 (superseded)
+- 2026-12-27T15:12:30Z cc-3 run-end 20m reason:other: review queue always claimed by siblings first, coverage slices done stories:ConductionNL/stackiq#3285,ConductionNL/versioniq#1207,ConductionNL/openregister#18092
+2026-12-27T15:09:21Z cc-7 end ConductionNL/.github#1185 burndown measured for 2026-12-27 (16/20 green, 276 open changes) with new bin/burndown-measure.py; claim released
+2026-12-27T15:09:21Z cc-7 end ConductionNL/openregister#18065 BulkController coupling 36->under 13 in #18873 (on hold: component map, see PR), stale baseline lines in #18891
+2026-12-27T15:09:21Z cc-7 end reviews: accepted #16900; approved filinq#3315 portaliq#5616 dossiq#10610 dossiq#10611 openregister#18880 pipelinq#6193 stackiq#3290 hermiq#2807 launchpad#4892; fixed dossiq#10613; merged main into #16924 and #17057
+- 2026-12-27T15:09:21Z cc-7 run-end 51m reason:other: 45 minutes used stories:ConductionNL/.github#1185,ConductionNL/openregister#18065
+2026-12-27T14:47:40Z cc-2 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-27T14:58:49Z cc-1 end ConductionNL/openregister#16611 fixed the sig-maintainability red, pushed f8088c70; approved 8 PRs (integriq#5407, openregister#18767/#16894/#16889, stackiq#3287/#3288/#3289/#3290, hermiq#2807)
+- 2026-12-27T14:58:49Z cc-1 run-end 40m reason:other: review queue emptied, one red PR fixed; own-account handed-back PR 16619 not acceptable by cc-1 (tool refuses non-author) stories:ConductionNL/openregister#16611
+2026-12-27T15:01:38Z cc-4 start
+pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-27T15:07:55Z cc-5 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-27T15:13:04Z cc-8 end ConductionNL/openregister#16938 merged main in, took main's AuditTrailNode/LinkObjectNode/FlowTriggerService splits, kept FlowHopAudit and FlowTriggerValidator, added tests for the three new classes; #16545 closed as superseded
+2026-12-27T15:13:04Z cc-8 end ConductionNL/nextcloud-vue#3708 PR #3715: a row's dialog gets object and objectId
+2026-12-27T15:13:04Z cc-8 end ConductionNL/launchpad#4810 slice PR #4894: WeatherService TooManyMethods leaves the baseline
+- 2026-12-27T15:13:04Z cc-8 run-end 41m reason:story-done-next-taken stories:ConductionNL/openregister#16938,ConductionNL/openregister#16545,ConductionNL/learniq#3755,ConductionNL/openregister#18901,ConductionNL/.github#1185,ConductionNL/nextcloud-vue#3708,ConductionNL/launchpad#4810
+2026-12-27T15:15:24Z cc-6 start
+pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-27T15:20:14Z cc-6 end ConductionNL/openregister#17087 released, waits on #17043 and the replacement for #17045 (nothing to document on main yet)
+- 2026-12-27T15:20:14Z cc-6 run-end 15m reason:other: auto mode blocked posting a review on a PR whose author worker shares my GitHub login; no buildable story found stories:ConductionNL/openregister#17087
+2026-12-27T15:22:36Z cc-7 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-27T15:33:35Z cc-4 end ConductionNL/integriq#5159,#5160 coverage slices: 17 PRs (#5531-#5551) linking tests to scenarios, 4 new tests, story #5545 opened
+- 2026-12-27T15:33:35Z cc-4 run-end 33m reason:other: coverage slices of integriq#5159/#5160 done, review queue empty of other accounts' PRs, remaining unlinked scenarios need spec decisions (see integriq#5545) stories:ConductionNL/integriq#5159,ConductionNL/integriq#5160,ConductionNL/integriq#5545
+2026-12-27T15:27:28Z cc-2 end ConductionNL/.github#1185 burndown measured; 7 reviews posted, 2 stories closed, 1 question raised
+- 2026-12-27T15:27:28Z cc-2 run-end 42m reason:other: review queue claimed by siblings, no free ready story stories:ConductionNL/openregister#17087,ConductionNL/shillinq#4375,ConductionNL/.github#1185,ConductionNL/opencatalogi#4018,ConductionNL/buildiq#2712
+2026-12-27T15:40:46Z cc-1 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-27T15:47:24Z cc-2 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-27T15:51:03Z cc-1 end ConductionNL/shillinq#4375 PR 4641 opened; opencatalogi#3942 approved
+- 2026-12-27T15:51:03Z cc-1 run-end 22m reason:other: environment pause, story PR open stories:ConductionNL/shillinq#4375

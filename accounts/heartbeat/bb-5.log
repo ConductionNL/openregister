@@ -744,3 +744,4 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-27T12:15:41Z bb-5 end ConductionNL/pipelinq#5946 slice PR 6102 SystemTagCrudService stale entries
 2026-12-27T12:34:07Z bb-5 end ConductionNL/pipelinq#5946 slices PRs 6102,6103,6105,6108; #5945 PRs 6111,6112; #5603 PR 6107; #5646 draft PR 6109 (claim kept)
+- 2026-12-27T12:53:21Z bb-5 run-end 43m reason:other: ladder worked to the 45 minutes, review queue empty all run stories:ConductionNL/pipelinq#5946,ConductionNL/pipelinq#5945,ConductionNL/pipelinq#5603,ConductionNL/pipelinq#5646,ConductionNL/versioniq#1207

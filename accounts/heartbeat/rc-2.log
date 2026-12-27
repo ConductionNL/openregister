@@ -205,3 +205,5 @@ pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=prese
 2026-12-27T06:36:05Z rc-2 end ConductionNL/launchpad#4668 PR 4809 marked ready, render unchecked (no stack)
 - 2026-12-27T06:36:05Z rc-2 run-end 12m reason:no-stack-for-render,review-queue-empty stories:ConductionNL/launchpad#4668
 2026-12-27T12:35:00Z rc-2 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-27T13:14:00Z rc-2 end ConductionNL/launchpad#4810 10 slice PRs into feature/refactoring (#4876-#4885), 2 approvals (pipelinq#6111, #6112)
+- 2026-12-27T13:14:00Z rc-2 run-end 40m reason:other: time used, ladder worked (2 reviews, 10 phpmd slices on launchpad#4810) stories:ConductionNL/launchpad#4810
