@@ -161,4 +161,19 @@ final class FileSettingsPartsTest extends TestCase {
 	public function testNormaliseRetentionKeepsAValidDuration(): void {
 		$this->assertSame('P90D', (new FileSettingsParts())->normaliseRetention(value: 'P90D'));
 	}//end testNormaliseRetentionKeepsAValidDuration()
+
+	/**
+	 * A batch size reads between 1 and 500, whatever was submitted or stored.
+	 *
+	 * @return void
+	 */
+	public function testBoundedBatchSizeStaysBetweenOneAndFiveHundred(): void {
+		$parts = new FileSettingsParts();
+
+		$this->assertSame(25, $parts->boundedBatchSize(batchSize: 25));
+		$this->assertSame(1, $parts->boundedBatchSize(batchSize: 0));
+		$this->assertSame(1, $parts->boundedBatchSize(batchSize: -3));
+		$this->assertSame(500, $parts->boundedBatchSize(batchSize: 9000));
+		$this->assertSame(40, $parts->boundedBatchSize(batchSize: '40'));
+	}//end testBoundedBatchSizeStaysBetweenOneAndFiveHundred()
 }//end class
