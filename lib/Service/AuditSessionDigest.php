@@ -90,6 +90,8 @@ final class AuditSessionDigest {
 	 * @param string|null $stored The stored value.
 	 *
 	 * @return bool True for a hashed value.
+	 *
+	 * @spec openspec/changes/audit-session-hash/specs/audit-trail-immutable/spec.md#requirement-an-audit-entry-stores-a-keyed-hash-of-the-session-id
 	 */
 	public static function isHashed(?string $stored): bool {
 		return $stored !== null && preg_match('/^h1:[0-9a-f]{64}$/', $stored) === 1;

@@ -38,9 +38,11 @@ class AuditSessionDigestTest extends TestCase {
 	 * @return AuditSessionDigest The digest.
 	 */
 	private function digest(string $secret): AuditSessionDigest {
-		$config = $this->createMock(IConfig::class);
-		$config->method('getSystemValueString')->willReturnCallback(
-			static fn (string $key, string $default = ''): string => $key === 'secret' ? $secret : $default
+		$config = $this->createMock(originalClassName: IConfig::class);
+		$config->method('getSystemValueString')->willReturnMap(
+			[
+				['secret', '', $secret],
+			]
 		);
 
 		return new AuditSessionDigest(config: $config);
@@ -48,6 +50,8 @@ class AuditSessionDigestTest extends TestCase {
 
 	/**
 	 * Scenario: a new trail entry stores no raw session id.
+	 *
+	 * @return void
 	 */
 	public function testAStoredSessionIsAKeyedHashAndNotTheId(): void {
 		$stored = $this->digest(secret: 'instance-secret')->of(sessionId: 'abc123session');
@@ -57,11 +61,13 @@ class AuditSessionDigestTest extends TestCase {
 			expected: 'h1:'.hash_hmac('sha256', 'abc123session', 'openregister-audit-session|instance-secret'),
 			actual: $stored
 		);
-		$this->assertTrue(AuditSessionDigest::isHashed(stored: $stored));
+		$this->assertTrue(condition: AuditSessionDigest::isHashed(stored: $stored));
 	}//end testAStoredSessionIsAKeyedHashAndNotTheId()
 
 	/**
 	 * Two entries of one session carry the same value, another session another.
+	 *
+	 * @return void
 	 */
 	public function testEntriesOfOneSessionShareTheirValue(): void {
 		$digest = $this->digest(secret: 'instance-secret');
@@ -72,6 +78,8 @@ class AuditSessionDigestTest extends TestCase {
 
 	/**
 	 * The instance secret keys the hash, so another instance gives another value.
+	 *
+	 * @return void
 	 */
 	public function testTheInstanceSecretKeysTheHash(): void {
 		$this->assertNotSame(
@@ -82,6 +90,8 @@ class AuditSessionDigestTest extends TestCase {
 
 	/**
 	 * Without a session nothing is stored, as before.
+	 *
+	 * @return void
 	 */
 	public function testNoSessionStoresEmpty(): void {
 		$this->assertSame(expected: '', actual: $this->digest(secret: 'instance-secret')->of(sessionId: ''));
@@ -89,10 +99,12 @@ class AuditSessionDigestTest extends TestCase {
 
 	/**
 	 * An old raw id reads as not hashed, so the two forms can be told apart.
+	 *
+	 * @return void
 	 */
 	public function testAnOldRawIdIsNotTakenForAHash(): void {
-		$this->assertFalse(AuditSessionDigest::isHashed(stored: 'k2l8v0fq3n1t7c9d'));
-		$this->assertFalse(AuditSessionDigest::isHashed(stored: null));
-		$this->assertFalse(AuditSessionDigest::isHashed(stored: 'h1:'.str_repeat('z', 64)));
+		$this->assertFalse(condition: AuditSessionDigest::isHashed(stored: 'k2l8v0fq3n1t7c9d'));
+		$this->assertFalse(condition: AuditSessionDigest::isHashed(stored: null));
+		$this->assertFalse(condition: AuditSessionDigest::isHashed(stored: 'h1:'.str_repeat('z', 64)));
 	}//end testAnOldRawIdIsNotTakenForAHash()
 }//end class

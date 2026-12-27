@@ -1897,8 +1897,11 @@ class AuditTrailMapper extends QBMapper implements AuditTrailMapperInterface, Au
 	 */
 	private function storedSession(): string {
 		$sessionId = session_id();
+		if ($sessionId === false || $sessionId === '') {
+			return '';
+		}
 
-		return $this->container->get(AuditSessionDigest::class)->of(sessionId: $sessionId === false ? '' : $sessionId);
+		return $this->container->get(AuditSessionDigest::class)->of(sessionId: $sessionId);
 	}//end storedSession()
 
 	/**
