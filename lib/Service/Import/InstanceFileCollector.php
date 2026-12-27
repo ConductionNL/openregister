@@ -68,30 +68,84 @@ class InstanceFileCollector {
 	public function collect(array $objects, string $register): array {
 		$collected = [];
 		$outcome   = [];
-		foreach ($objects as $object) {
-			$uuid = ExportedObjectUuid::of(object: $object);
-			if ($uuid === null) {
-				continue;
+		foreach ($this->uuidsOf(objects: $objects) as $uuid) {
+			[$entries, $rows] = $this->collectOne(uuid: $uuid, register: $register);
+			$outcome = array_merge($outcome, $rows);
+			foreach ($entries as $entry) {
+				$collected[$uuid][] = $entry;
 			}
-
-			try {
-				$nodes = $this->files->filesOf($uuid);
-			} catch (Throwable $error) {
-				$outcome[] = ['register' => $register, 'object' => $uuid, 'status' => 'failed', 'error' => $error->getMessage()];
-				continue;
-			}
-
-			foreach ($nodes as $node) {
-				[$entry, $row] = $this->read(node: $node, register: $register, uuid: $uuid);
-				$outcome[]     = $row;
-				if ($entry !== null) {
-					$collected[$uuid][] = $entry;
-				}
-			}
-		}//end foreach
+		}
 
 		return [$collected, $outcome];
 	}//end collect()
+
+	/**
+	 * The uuid of each exported object that carries one, in order.
+	 *
+	 * @param list<mixed> $objects The objects as the configuration export wrote them.
+	 *
+	 * @return list<string> The uuids.
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) ExportedObjectUuid::of is a stateless reader over its argument.
+	 *
+	 * @spec openspec/changes/import-preview-and-conflict-policy/specs/data-import-export/spec.md#REQ-IPC-005
+	 */
+	private function uuidsOf(array $objects): array {
+		$uuids = [];
+		foreach ($objects as $object) {
+			$uuid = ExportedObjectUuid::of(object: $object);
+			if ($uuid !== null) {
+				$uuids[] = $uuid;
+			}
+		}
+
+		return $uuids;
+	}//end uuidsOf()
+
+	/**
+	 * One object's files as set entries, with one outcome per file, or one failed outcome when its files
+	 * cannot be listed.
+	 *
+	 * @param string $uuid     The object's uuid.
+	 * @param string $register The register's name in the set.
+	 *
+	 * @return array{0: list<array{name: string, mimeType: string, size: int, content: string}>, 1: list<array<string, mixed>>}
+	 *
+	 * @spec openspec/changes/import-preview-and-conflict-policy/specs/data-import-export/spec.md#REQ-IPC-005
+	 */
+	private function collectOne(string $uuid, string $register): array {
+		try {
+			$nodes = $this->files->filesOf($uuid);
+		} catch (Throwable $error) {
+			return [[], [['register' => $register, 'object' => $uuid, 'status' => 'failed', 'error' => $error->getMessage()]]];
+		}
+
+		return $this->readAll(nodes: $nodes, owner: ['register' => $register, 'object' => $uuid]);
+	}//end collectOne()
+
+	/**
+	 * Read every file of one object.
+	 *
+	 * @param list<File>                              $nodes The object's files.
+	 * @param array{register: string, object: string} $owner The register's name in the set and the object's uuid.
+	 *
+	 * @return array{0: list<array{name: string, mimeType: string, size: int, content: string}>, 1: list<array<string, mixed>>}
+	 *
+	 * @spec openspec/changes/import-preview-and-conflict-policy/specs/data-import-export/spec.md#REQ-IPC-005
+	 */
+	private function readAll(array $nodes, array $owner): array {
+		$entries = [];
+		$rows    = [];
+		foreach ($nodes as $node) {
+			[$entry, $row] = $this->read(node: $node, register: $owner['register'], uuid: $owner['object']);
+			$rows[]        = $row;
+			if ($entry !== null) {
+				$entries[] = $entry;
+			}
+		}
+
+		return [$entries, $rows];
+	}//end readAll()
 
 	/**
 	 * One file as a set entry, with its outcome.

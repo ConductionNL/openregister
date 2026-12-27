@@ -61,8 +61,18 @@ class RequestMetricsProvider implements IMetricsProvider {
 	 */
 	#[\Override]
 	public function metrics(): array {
-		$samples = [];
+		return array_merge($this->requestSamples(), $this->errorSamples(), $this->querySamples());
+	}//end metrics()
 
+	/**
+	 * The request counter and the request duration histogram.
+	 *
+	 * @return list<MetricSample> The samples read before the store failed, if it did (logged).
+	 *
+	 * @spec openspec/specs/production-observability/spec.md
+	 */
+	private function requestSamples(): array {
+		$samples = [];
 		try {
 			$requests  = $this->store->requestTotals();
 			$samples[] = $this->requestCounter(requests: $requests);
@@ -71,12 +81,34 @@ class RequestMetricsProvider implements IMetricsProvider {
 			$this->logger->warning('[Observability] request metrics unavailable: '.$e->getMessage());
 		}
 
+		return $samples;
+	}//end requestSamples()
+
+	/**
+	 * The error counter.
+	 *
+	 * @return list<MetricSample> The samples read before the store failed, if it did (logged).
+	 *
+	 * @spec openspec/specs/production-observability/spec.md
+	 */
+	private function errorSamples(): array {
 		try {
-			$samples[] = $this->errorCounter(errors: $this->store->errorTotals());
+			return [$this->errorCounter(errors: $this->store->errorTotals())];
 		} catch (Throwable $e) {
 			$this->logger->warning('[Observability] error metrics unavailable: '.$e->getMessage());
+			return [];
 		}
+	}//end errorSamples()
 
+	/**
+	 * The database query histogram and the slow query counter.
+	 *
+	 * @return list<MetricSample> The samples read before the store failed, if it did (logged).
+	 *
+	 * @spec openspec/specs/production-observability/spec.md
+	 */
+	private function querySamples(): array {
+		$samples = [];
 		try {
 			$samples[] = $this->queryHistogram(totals: $this->store->dbQueryTotals(), buckets: $this->store->dbBucketTotals());
 			$samples[] = $this->slowQueryCounter(slow: $this->store->dbSlowTotals());
@@ -85,7 +117,7 @@ class RequestMetricsProvider implements IMetricsProvider {
 		}
 
 		return $samples;
-	}//end metrics()
+	}//end querySamples()
 
 	/**
 	 * `requests_total{method,endpoint,status}`; routes sharing a template are added up.
