@@ -269,12 +269,7 @@ class ExampleSetChangeResolver {
 	 */
 	private function target(array $change, array $objects): array {
 		if (is_string($change['object'] ?? null) === true) {
-			$earlier = ($objects[$change['object']] ?? null);
-			if (is_array($earlier) === false) {
-				return [];
-			}
-
-			return [$this->current(change: $change, earlier: $earlier)];
+			return $this->writtenEarlier(change: $change, objects: $objects);
 		}
 
 		$where = (array) $change['where'];
@@ -287,6 +282,23 @@ class ExampleSetChangeResolver {
 			where: $where
 		);
 	}//end target()
+
+	/**
+	 * The object an earlier change of the same fragment wrote under the change's `object` key.
+	 *
+	 * @param array<string, mixed>                $change  The declared change, naming its `object`.
+	 * @param array<string, array<string, mixed>> $objects The fragment's objects so far, by key.
+	 *
+	 * @return array<int, array<string, mixed>> The one object as the instance holds it, or none.
+	 */
+	private function writtenEarlier(array $change, array $objects): array {
+		$earlier = ($objects[$change['object']] ?? null);
+		if (is_array($earlier) === false) {
+			return [];
+		}
+
+		return [$this->current(change: $change, earlier: $earlier)];
+	}//end writtenEarlier()
 
 	/**
 	 * The object a change names, as the instance holds it now; the row the set wrote when the instance has none.
