@@ -305,6 +305,7 @@ class EntityRecognitionHandler implements TextEntityDetectorInterface {
 	 *                       - entity_types: array of entity types to detect (default: all).
 	 *                       - confidence_threshold: minimum confidence (default: the anonymisation.confidenceThreshold file setting).
 	 *                       - context_window: characters around entity (default: 50).
+	 * @param string|null $objectUuid The object's uuid, which an object's chunks are keyed on; null for a file.
 	 *
 	 * @return int[]
 	 *
@@ -314,8 +315,10 @@ class EntityRecognitionHandler implements TextEntityDetectorInterface {
 	 *
 	 * @spec openspec/changes/retrofit-2026-05-25-bw-svc-mid2/tasks.md#task-14
 	 */
-	public function processSourceChunks(string $sourceType, int $sourceId, array $options = []): array {
-		return $this->extractEntities(request: new EntityExtractionRequest(sourceType: $sourceType, sourceId: $sourceId, options: $options));
+	public function processSourceChunks(string $sourceType, int $sourceId, array $options = [], ?string $objectUuid = null): array {
+		return $this->extractEntities(
+			request: new EntityExtractionRequest(sourceType: $sourceType, sourceId: $sourceId, options: $options, objectUuid: $objectUuid)
+		);
 	}//end processSourceChunks()
 
 	/**
@@ -365,14 +368,17 @@ class EntityRecognitionHandler implements TextEntityDetectorInterface {
 	}//end logExtractionStart()
 
 	/**
-	 * The source's chunks, without the metadata chunks (chunk_index = -1).
+	 * The source's chunks, without the metadata chunks (chunk_index = -1); an object's by its uuid when the request names it.
 	 *
 	 * @param EntityExtractionRequest $request The source and the processing options.
 	 *
 	 * @return Chunk[]
 	 */
 	private function contentChunks(EntityExtractionRequest $request): array {
-		$chunks = $this->stores->chunkMapper->findBySource(sourceType: $request->sourceType, sourceId: $request->sourceId);
+		// An object's chunks are keyed by its uuid: its numeric id may name another table's object too.
+		$chunks = $request->objectUuid !== null
+			? $this->stores->chunkMapper->findByObjectUuid(objectUuid: $request->objectUuid)
+			: $this->stores->chunkMapper->findBySource(sourceType: $request->sourceType, sourceId: $request->sourceId);
 
 		return array_filter(
 			$chunks,

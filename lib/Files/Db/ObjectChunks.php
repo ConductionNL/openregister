@@ -20,6 +20,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Files\Db;
 
+use OCA\OpenRegister\Kernel\Contracts\ChunkMapperInterface;
 use OCP\DB\QueryBuilder\ICompositeExpression;
 use OCP\DB\QueryBuilder\IQueryBuilder;
 use OCP\IDBConnection;
@@ -39,13 +40,13 @@ class ObjectChunks {
 	/**
 	 * Constructor.
 	 *
-	 * @param ChunkMapper   $chunks The chunk mapper, to map rows to Chunk entities.
-	 * @param IDBConnection $db     The database connection.
+	 * @param ChunkMapperInterface $chunks The chunk mapper, to map rows to Chunk entities.
+	 * @param IDBConnection        $db     The database connection.
 	 *
 	 * @return void
 	 */
 	public function __construct(
-		private readonly ChunkMapper $chunks,
+		private readonly ChunkMapperInterface $chunks,
 		private readonly IDBConnection $db,
 	) {
 	}//end __construct()

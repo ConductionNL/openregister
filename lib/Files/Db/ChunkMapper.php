@@ -29,7 +29,6 @@ use OCP\DB\QueryBuilder\IQueryBuilder;
 use OCA\OpenRegister\Service\Search\TextSearchConfiguration;
 use OCP\IDBConnection;
 use Psr\Log\LoggerInterface;
-use Psr\Log\NullLogger;
 use OCA\OpenRegister\Db\QueryPage;
 
 /**
@@ -53,11 +52,11 @@ use OCA\OpenRegister\Db\QueryPage;
 class ChunkMapper extends QBMapper implements ChunkMapperInterface, ChunkIndexOverviewInterface, ChunkStoreInterface {
 
 	/**
-	 * PSR-3 logger.
+	 * PSR-3 logger; none logs nothing.
 	 *
-	 * @var LoggerInterface
+	 * @var LoggerInterface|null
 	 */
-	private LoggerInterface $logger;
+	private ?LoggerInterface $logger;
 
 	/**
 	 * Constructor.
@@ -73,7 +72,7 @@ class ChunkMapper extends QBMapper implements ChunkMapperInterface, ChunkIndexOv
 		private readonly ?TextSearchConfiguration $textSearch = null,
 	) {
 		parent::__construct(db: $db, tableName: 'openregister_chunks', entityClass: Chunk::class);
-		$this->logger = $logger ?? new NullLogger();
+		$this->logger = $logger;
 	}//end __construct()
 
 	/**
@@ -98,6 +97,36 @@ class ChunkMapper extends QBMapper implements ChunkMapperInterface, ChunkIndexOv
 	public function objectChunks(): ObjectChunks {
 		return new ObjectChunks(chunks: $this, db: $this->db);
 	}//end objectChunks()
+
+	/**
+	 * Every chunk of one object, in chunk order, by the object's uuid.
+	 *
+	 * @param string $objectUuid The object's uuid.
+	 *
+	 * @return Chunk[]
+	 *
+	 * @psalm-return list<\OCA\OpenRegister\Files\Db\Chunk>
+	 *
+	 * @spec openspec/changes/text-extraction-object-chunk-key/specs/text-extraction/spec.md
+	 */
+	#[\Override]
+	public function findByObjectUuid(string $objectUuid): array {
+		return $this->objectChunks()->find(objectUuid: $objectUuid);
+	}//end findByObjectUuid()
+
+	/**
+	 * Delete every chunk of one object, by the object's uuid.
+	 *
+	 * @param string $objectUuid The object's uuid.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/text-extraction-object-chunk-key/specs/text-extraction/spec.md
+	 */
+	#[\Override]
+	public function deleteByObjectUuid(string $objectUuid): void {
+		$this->objectChunks()->delete(objectUuid: $objectUuid);
+	}//end deleteByObjectUuid()
 
 	/**
 	 * Find chunks by source reference.
@@ -520,7 +549,7 @@ class ChunkMapper extends QBMapper implements ChunkMapperInterface, ChunkIndexOv
 	 */
 	private function warnRankedSearchUnavailable(): void {
 		$platform = $this->db->getDatabasePlatform();
-		$this->logger->warning(
+		$this->logger?->warning(
 			message: '[ChunkMapper] Ranked keyword search unavailable: requires PostgreSQL '
 				. 'with the tsvector keyword-search index',
 			context: [
@@ -649,7 +678,7 @@ class ChunkMapper extends QBMapper implements ChunkMapperInterface, ChunkIndexOv
 	 * @return void
 	 */
 	private function warnQueryFailed(string $label, \Exception $error): void {
-		$this->logger->warning(
+		$this->logger?->warning(
 			message: '[ChunkMapper] ' . $label . ' query failed; returning empty result',
 			context: [
 				'file' => __FILE__,

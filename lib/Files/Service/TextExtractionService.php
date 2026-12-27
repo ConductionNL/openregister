@@ -1067,7 +1067,7 @@ class TextExtractionService implements TextExtractionServiceInterface {
 
 		$this->persistChunksForSource(text: $text, chunks: $chunks);
 
-		$this->extractObjectEntities(objectId: $objectId);
+		$this->extractObjectEntities(objectId: $objectId, objectUuid: $text->chunkSource()->objectUuid());
 
 		$this->analysis->logger->debug(
 			message: '[TextExtractionService] Object extraction completed',
@@ -1078,16 +1078,21 @@ class TextExtractionService implements TextExtractionServiceInterface {
 	/**
 	 * Run entity recognition over an object's stored chunks; a failure is logged, not thrown.
 	 *
-	 * @param int $objectId Object ID.
+	 * The chunks are read by the object's uuid when the payload names one, since its numeric id may name another
+	 * table's object too.
+	 *
+	 * @param int         $objectId   Object ID.
+	 * @param string|null $objectUuid The object's uuid, or null when the payload names none.
 	 *
 	 * @return void
 	 */
-	private function extractObjectEntities(int $objectId): void {
+	private function extractObjectEntities(int $objectId, ?string $objectUuid): void {
 		try {
 			$entityResult = $this->analysis->entityHandler->processSourceChunks(
 				sourceType: 'object',
 				sourceId: $objectId,
-				options: ['method' => 'hybrid']
+				options: ['method' => 'hybrid'],
+				objectUuid: $objectUuid
 			);
 			$this->logObjectEntities(objectId: $objectId, entityResult: $entityResult);
 		} catch (Exception $e) {

@@ -172,6 +172,24 @@ class EntityRecognitionHandlerBranchTest extends TestCase {
 		$this->assertSame(0, $result['chunks_processed']);
 	}
 
+	public function testProcessSourceChunksReadsAnObjectsChunksByItsUuid(): void {
+		$metadata = $this->createChunkMock(1, 'object', 42, 'metadata', -1);
+		$content = $this->createChunkMock(2, 'object', 42, 'nothing personal here');
+		$this->chunkMapper->expects($this->once())->method('findByObjectUuid')->with('uuid-of-a')->willReturn([$metadata, $content]);
+		$this->chunkMapper->expects($this->never())->method('findBySource');
+
+		$result = $this->handler->processSourceChunks('object', 42, ['method' => 'regex'], 'uuid-of-a');
+
+		$this->assertSame(1, $result['chunks_processed'], 'the object\'s one content chunk, found by its uuid, is processed');
+	}
+
+	public function testProcessSourceChunksWithoutAUuidReadsByTheSourceId(): void {
+		$this->chunkMapper->expects($this->once())->method('findBySource')->with('file', 7)->willReturn([]);
+		$this->chunkMapper->expects($this->never())->method('findByObjectUuid');
+
+		$this->assertSame(0, $this->handler->processSourceChunks('file', 7)['chunks_processed']);
+	}
+
 	public function testProcessSourceChunksHandlesChunkException(): void {
 		$chunk = $this->createChunkMockThrowsOnText(1);
 		$this->chunkMapper->method('findBySource')->willReturn([$chunk]);
