@@ -71,18 +71,32 @@ final class AccessLinkUseRecorder implements AccessLinkUseRecorderInterface {
 			event: new ObjectAuditEvent(
 				object: $use->object,
 				action: $use->act,
-				context: array_merge(
-					$use->context,
-					[
-						'accessLink' => $link->getUuid(),
-						'capabilities' => $link->declaredCapabilities(),
-						'subjectType' => $link->getSubjectType(),
-						'subjectId' => $link->getSubjectId(),
-						'ipAddress' => $use->ipAddress,
-					]
-				),
+				context: self::contextOf(link: $link, use: $use),
 				options: new ObjectAuditEventOptions(actor: new NamedActor(id: $link->principalId(), name: $link->principalName()), ipAddress: $use->ipAddress)
 			)
 		);
 	}//end recordLinkUse()
+
+	/**
+	 * The use's own context, with the link that was used and the address it came from.
+	 *
+	 * @param AccessLink    $link The link that was used.
+	 * @param AccessLinkUse $use  The use.
+	 *
+	 * @return array<string, mixed> The audit context.
+	 *
+	 * @spec openspec/specs/public-access-links/spec.md#requirement-a-revoked-or-expired-link-answers-404-and-every-use-is-recorded-req-abl-003
+	 */
+	private static function contextOf(AccessLink $link, AccessLinkUse $use): array {
+		return array_merge(
+			$use->context,
+			[
+				'accessLink' => $link->getUuid(),
+				'capabilities' => $link->declaredCapabilities(),
+				'subjectType' => $link->getSubjectType(),
+				'subjectId' => $link->getSubjectId(),
+				'ipAddress' => $use->ipAddress,
+			]
+		);
+	}//end contextOf()
 }//end class

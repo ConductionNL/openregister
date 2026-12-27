@@ -523,13 +523,25 @@ class ObjectDateEventBuilder {
 			);
 		}
 
+		return self::objectPath(object: $object, schemaId: $schemaId);
+	}//end objectUrl()
+
+	/**
+	 * The object's relative path, for when no URL generator is available.
+	 *
+	 * @param ObjectEntity $object   The object.
+	 * @param int|string   $schemaId The object's schema id.
+	 *
+	 * @return string The path.
+	 */
+	private static function objectPath(ObjectEntity $object, int|string $schemaId): string {
 		return sprintf(
 			'/apps/openregister/objects/%s/%s/%s',
 			(string)$object->getRegister(),
 			(string)$schemaId,
 			(string)$object->getUuid()
 		);
-	}//end objectUrl()
+	}//end objectPath()
 
 	/**
 	 * One ATTENDEE line per invitee, carrying the answer on the record.
