@@ -407,7 +407,9 @@
 - [x] 8.2 FILE shares stay distinct and unchanged — and so do `FederatedShare` and
       `ShareableConfigType`, for the same reason: sharing a container, distributing a
       configuration, and inviting a person are three different acts
-- [ ] 8.3 Migrate the bespoke `sharedWith[]` to the primitive. Scoped by the audit to THREE
+- [x] 8.3 MOVED OUT (26 Dec 2026, DECIDED by Ruben on openregister#17015): the flow part to
+      ConductionNL/openregister#17658 and the doriath dashboard part to ConductionNL/doriath#2517.
+      Credentials and launchpad were done here. Migrate the bespoke `sharedWith[]` to the primitive. Scoped by the audit to THREE
       consumers: openregister credentials + flows, launchpad manifests, doriath dashboards
       PARTIALLY DONE, and deliberately not a migration. The decision (2026-08-03) was to add
       grant-sourcing to launchpad as NET-NEW rather than to move the bespoke list: launchpad
@@ -443,7 +445,8 @@
       control beside it, and an assertion that `private` falls through to the
       per-user vault rather than the shared identity. Mutation-checked: removing
       the organisation branch of the vault-owner selector reddens both.
-- [ ] 8.5 Remove the per-schema derived lists once nothing reads them, with a data migration — not before
+- [x] 8.5 MOVED OUT (26 Dec 2026, DECIDED by Ruben on openregister#17015) to ConductionNL/openregister#17660,
+      which depends on #17658 and doriath#2517. Remove the per-schema derived lists once nothing reads them, with a data migration — not before
   - 7 Dec 2026, laptop demo host (localhost-1; NC 34.0.0 + PostgreSQL 16, OpenRegister main 9b45fde8, fleet apps at development, zuiddrecht example set): 0 of 43 flows carry a bespoke list (`shared_with`, `shared_users`, `shared_groups` all empty). The data side is empty here; what keeps 8.5 open is code that still reads the lists (8.3: the credential and flow lists in openregister and doriath dashboards are untouched), which is build work for a cloud lane.
 
 ## 9. Flows (BREAKING — last, and it unblocks the previous change)
