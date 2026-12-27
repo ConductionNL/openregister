@@ -89,29 +89,40 @@ final class BulkSaveWriter {
 			return $refusal;
 		}
 
-		$db = $this->services->platform->db;
-		$db->beginTransaction();
+		$this->services->platform->db->beginTransaction();
 		try {
 			$response = $this->writeChecked(batch: $batch);
 		} catch (\Throwable $e) {
-			$db->rollBack();
+			$this->services->platform->db->rollBack();
 			throw $e;
 		}
 
+		return $this->settleAtomic(response: $response, requestedCount: $requestedCount);
+	}//end writeAtomic()
+
+	/**
+	 * Commit the transaction when every row saved, else roll it back.
+	 *
+	 * @param JSONResponse $response       The response of the checked write.
+	 * @param int          $requestedCount The number of rows sent.
+	 *
+	 * @return JSONResponse The response, marked atomic, or the rollback response.
+	 */
+	private function settleAtomic(JSONResponse $response, int $requestedCount): JSONResponse {
 		$data = $response->getData();
 		if (is_array($data) === false) {
 			$data = [];
 		}
 
 		if (($data['success'] ?? false) === true) {
-			$db->commit();
+			$this->services->platform->db->commit();
 			$data['atomic'] = true;
 			return new JSONResponse(data: $data);
 		}
 
-		$db->rollBack();
+		$this->services->platform->db->rollBack();
 		return BulkSaveResponses::atomicRollbackResponse(data: $data, requestedCount: $requestedCount);
-	}//end writeAtomic()
+	}//end settleAtomic()
 
 	/**
 	 * Stream the rows straight to the save handler (administrators only).
@@ -151,23 +162,14 @@ final class BulkSaveWriter {
 	}//end streamRows()
 
 	/**
-	 * Save the rows with validation, RBAC and multitenancy.
+	 * Save the rows with validation, RBAC and multitenancy, and report.
 	 *
 	 * @param BulkSaveBatch $batch The batch.
 	 *
 	 * @return JSONResponse The bulk-save response.
 	 */
 	private function writeChecked(BulkSaveBatch $batch): JSONResponse {
-		$savedObjects = $this->services->store->objectService->saveObjects(
-			objects: $batch->objects,
-			options: new BulkSaveOptions(
-				defaults: new BulkBatchDefaults(register: $batch->register, schema: $batch->schema),
-				validation: true,
-				events: false
-			),
-			_rbac: true,
-			_multitenancy: true
-		);
+		$savedObjects = $this->saveChecked(batch: $batch);
 		$summary      = BulkSaveResponses::checkedSummary(savedObjects: $savedObjects, requestedCount: count($batch->objects));
 		return BulkSaveResponses::bulkSaveResponse(
 			report: new BulkSaveReport(
@@ -177,4 +179,24 @@ final class BulkSaveWriter {
 			)
 		);
 	}//end writeChecked()
+
+	/**
+	 * Save the rows with validation, RBAC and multitenancy.
+	 *
+	 * @param BulkSaveBatch $batch The batch.
+	 *
+	 * @return array The save result.
+	 */
+	private function saveChecked(BulkSaveBatch $batch): array {
+		return $this->services->store->objectService->saveObjects(
+			objects: $batch->objects,
+			options: new BulkSaveOptions(
+				defaults: new BulkBatchDefaults(register: $batch->register, schema: $batch->schema),
+				validation: true,
+				events: false
+			),
+			_rbac: true,
+			_multitenancy: true
+		);
+	}//end saveChecked()
 }//end class

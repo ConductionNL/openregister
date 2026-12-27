@@ -53,30 +53,22 @@ final class BulkTableDeletes {
 	/**
 	 * Delete every object of a schema named by its numeric id.
 	 *
-	 * @param string $register   The register id.
-	 * @param string $schema     The schema id.
-	 * @param bool   $hardDelete Whether to delete for good.
+	 * @param RegisterSchemaRef $target     The register and schema ids as sent.
+	 * @param bool              $hardDelete Whether to delete for good.
 	 *
 	 * @return JSONResponse The deletion report, a 400 for a non-numeric id or a 404.
 	 */
-	public function deleteSchema(string $register, string $schema, bool $hardDelete): JSONResponse {
-		if (is_numeric($schema) === false) {
+	public function deleteSchema(RegisterSchemaRef $target, bool $hardDelete): JSONResponse {
+		if (is_numeric($target->schema) === false) {
 			return BulkRefusals::invalidId(what: 'schema');
 		}
 
-		$missing = $this->gate->schemaNotFound(schemaId: (int) $schema);
+		$missing = $this->gate->schemaNotFound(schemaId: (int) $target->schema);
 		if ($missing !== null) {
 			return $missing;
 		}
 
-		$objects = $this->services->store->objectService;
-		$objects->setRegister($register);
-		$objects->setSchema($schema);
-		$result = $this->deleteObjectsOfTable(
-			table: new RegisterSchemaRef(register: (int) $register, schema: (int) $schema),
-			hardDelete: $hardDelete
-		);
-
+		$result = $this->deleteTable(target: $target, hardDelete: $hardDelete);
 		return BulkRefusals::schemaDeleteResponse(result: $result, hardDelete: $hardDelete);
 	}//end deleteSchema()
 
@@ -94,14 +86,10 @@ final class BulkTableDeletes {
 			return $missing;
 		}
 
-		$objects = $this->services->store->objectService;
-		$objects->setRegister((string) $resolved['register']);
-		$objects->setSchema((string) $resolved['schema']);
-		$result = $this->deleteObjectsOfTable(
-			table: new RegisterSchemaRef(register: $resolved['register'], schema: $resolved['schema']),
+		$result = $this->deleteTable(
+			target: new RegisterSchemaRef(register: $resolved['register'], schema: $resolved['schema']),
 			hardDelete: $hardDelete
 		);
-
 		return BulkRefusals::schemaObjectsDeleteResponse(
 			result: array_merge($result, ['register_id' => $resolved['register']]),
 			hardDelete: $hardDelete
@@ -172,18 +160,22 @@ final class BulkTableDeletes {
 	}//end refusal()
 
 	/**
-	 * Delete the objects of one register and schema, soft or for good.
+	 * Anchor the object service on a register and schema and delete their objects, soft or for good.
 	 *
-	 * @param RegisterSchemaRef $table      The register and schema.
+	 * @param RegisterSchemaRef $target     The register and schema.
 	 * @param bool              $hardDelete Whether to delete for good.
 	 *
 	 * @return array The deletion result.
 	 */
-	private function deleteObjectsOfTable(RegisterSchemaRef $table, bool $hardDelete): array {
+	private function deleteTable(RegisterSchemaRef $target, bool $hardDelete): array {
+		$objects = $this->services->store->objectService;
+		$objects->setRegister((string) $target->register);
+		$objects->setSchema((string) $target->schema);
+		$table = new RegisterSchemaRef(register: (int) $target->register, schema: (int) $target->schema);
 		if ($hardDelete === true) {
-			return $this->services->store->objectService->hardDeleteObjectsOfTable(table: $table);
+			return $objects->hardDeleteObjectsOfTable(table: $table);
 		}
 
-		return $this->services->store->objectService->deleteObjectsOfTable(table: $table);
-	}//end deleteObjectsOfTable()
+		return $objects->deleteObjectsOfTable(table: $table);
+	}//end deleteTable()
 }//end class

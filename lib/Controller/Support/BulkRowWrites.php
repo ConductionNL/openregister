@@ -43,31 +43,36 @@ final class BulkRowWrites {
 	use ResolvesRegisterAndSchemaTrait;
 
 	/**
-	 * Bundle the services, the gate and the save writer.
+	 * Writes the batch atomic, streamed or checked.
+	 *
+	 * @var BulkSaveWriter
+	 */
+	private readonly BulkSaveWriter $writer;
+
+	/**
+	 * Bundle the services and the gate.
 	 *
 	 * @param BulkControllerServices $services The services the bulk routes run on.
 	 * @param BulkSchemaGate         $gate     Who may write to which schema.
-	 * @param BulkSaveWriter         $writer   Writes the batch atomic, streamed or checked.
 	 */
 	public function __construct(
 		private readonly BulkControllerServices $services,
 		private readonly BulkSchemaGate $gate,
-		private readonly BulkSaveWriter $writer,
 	) {
+		$this->writer = new BulkSaveWriter(services: $services, gate: $gate);
 	}//end __construct()
 
 	/**
 	 * Save a batch of objects into a register and schema.
 	 *
-	 * @param string $register The register slug or id.
-	 * @param string $schema   The schema slug or id, 0 for a mixed-schema batch.
-	 * @param array  $data     The request parameters.
+	 * @param RegisterSchemaRef $target The register and schema slugs or ids; schema 0 for a mixed-schema batch.
+	 * @param array             $data   The request parameters.
 	 *
 	 * @return JSONResponse The bulk-save response, a refusal, a 404 or a 409 for a uuid conflict.
 	 */
-	public function save(string $register, string $schema, array $data): JSONResponse {
+	public function save(RegisterSchemaRef $target, array $data): JSONResponse {
 		try {
-			$resolved = $this->resolve(register: $register, schema: $schema);
+			$resolved = $this->resolve(target: $target);
 			if ($resolved instanceof JSONResponse) {
 				return $resolved;
 			}
@@ -81,14 +86,13 @@ final class BulkRowWrites {
 	/**
 	 * Delete objects of a register and schema by uuid.
 	 *
-	 * @param string $register The register slug or id.
-	 * @param string $schema   The schema slug or id.
-	 * @param array  $data     The request parameters.
+	 * @param RegisterSchemaRef $target The register and schema slugs or ids.
+	 * @param array             $data   The request parameters.
 	 *
 	 * @return JSONResponse The bulk-delete response, a 400 without uuids, or a 404.
 	 */
-	public function delete(string $register, string $schema, array $data): JSONResponse {
-		$resolved = $this->resolve(register: $register, schema: $schema);
+	public function delete(RegisterSchemaRef $target, array $data): JSONResponse {
+		$resolved = $this->resolve(target: $target);
 		if ($resolved instanceof JSONResponse) {
 			return $resolved;
 		}
@@ -98,8 +102,21 @@ final class BulkRowWrites {
 			return BulkRefusals::arrayRequired(field: 'uuids');
 		}
 
-		// Deduplicate before counting: naming one object twice is one deletion, so
-		// counting the raw list would leave requested = deleted + skipped unsatisfiable.
+		return $this->deleteUuids(resolved: $resolved, uuids: $uuids);
+	}//end delete()
+
+	/**
+	 * Delete objects of a resolved register and schema by uuid.
+	 *
+	 * Deduplicates before counting: naming one object twice is one deletion, so
+	 * counting the raw list would leave requested = deleted + skipped unsatisfiable.
+	 *
+	 * @param array $resolved The resolved register and schema ids.
+	 * @param array $uuids    The uuids as sent.
+	 *
+	 * @return JSONResponse The bulk-delete response.
+	 */
+	private function deleteUuids(array $resolved, array $uuids): JSONResponse {
 		$uuids   = array_values(array_unique($uuids));
 		$objects = $this->services->store->objectService;
 		$objects->setRegister((string) $resolved['register']);
@@ -107,7 +124,7 @@ final class BulkRowWrites {
 		$result = $objects->deleteObjects($uuids);
 
 		return BulkRefusals::bulkDeleteResponse(uuids: $uuids, result: $result);
-	}//end delete()
+	}//end deleteUuids()
 
 	/**
 	 * Gate and write a batch whose register and schema resolved.
@@ -123,6 +140,23 @@ final class BulkRowWrites {
 			return $refused;
 		}
 
+		$data = $this->scopedData(resolved: $resolved, data: $data);
+		if ($data instanceof JSONResponse) {
+			return $data;
+		}
+
+		return $this->writer->write(data: $data, resolved: $resolved);
+	}//end saveResolved()
+
+	/**
+	 * The request parameters with their rows scoped to the register, or a refusal.
+	 *
+	 * @param array $resolved The resolved register and schema ids.
+	 * @param array $data     The request parameters.
+	 *
+	 * @return array|JSONResponse The parameters, or a 400 or 403.
+	 */
+	private function scopedData(array $resolved, array $data): array|JSONResponse {
 		$objects = $data['objects'] ?? [];
 		if (empty($objects) === true || is_array($objects) === false) {
 			return BulkRefusals::arrayRequired(field: 'objects');
@@ -134,8 +168,8 @@ final class BulkRowWrites {
 			return $refused;
 		}
 
-		return $this->writer->write(data: $data, resolved: $resolved);
-	}//end saveResolved()
+		return $data;
+	}//end scopedData()
 
 	/**
 	 * The numeric register and schema ids, or a 404 when one does not resolve.
@@ -143,16 +177,15 @@ final class BulkRowWrites {
 	 * The object service is left anchored on the resolved numeric ids, because
 	 * the bulk handlers downstream read its current register and schema.
 	 *
-	 * @param string $register The register slug or id.
-	 * @param string $schema   The schema slug or id.
+	 * @param RegisterSchemaRef $target The register and schema slugs or ids.
 	 *
 	 * @return array|JSONResponse The ids under `register` and `schema`, or a 404.
 	 */
-	public function resolve(string $register, string $schema): array|JSONResponse {
+	public function resolve(RegisterSchemaRef $target): array|JSONResponse {
 		$objects = $this->services->store->objectService;
 		try {
 			$resolved = $this->resolveRegisterSchemaRef(
-				ref: new RegisterSchemaRef(register: $register, schema: $schema),
+				ref: $target,
 				objectService: $objects
 			);
 			$objects->setRegister(register: (string) $resolved['register'])

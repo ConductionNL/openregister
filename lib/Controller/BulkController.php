@@ -29,12 +29,12 @@ namespace OCA\OpenRegister\Controller;
 use Exception;
 use OCA\OpenRegister\Controller\Support\BulkControllerServices;
 use OCA\OpenRegister\Controller\Support\BulkRowWrites;
-use OCA\OpenRegister\Controller\Support\BulkSaveWriter;
 use OCA\OpenRegister\Controller\Support\BulkSchemaGate;
 use OCA\OpenRegister\Controller\Support\BulkTableDeletes;
 use OCA\OpenRegister\Controller\Support\BulkSaveResponses;
 use OCA\OpenRegister\Controller\Trait\HandlesExceptionsTrait;
 use OCA\OpenRegister\Kernel\Contracts\AppIdentity;
+use OCA\OpenRegister\Kernel\Contracts\RegisterSchemaRef;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\JSONResponse;
@@ -101,11 +101,7 @@ class BulkController extends Controller {
 	) {
 		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
 		$this->gate         = new BulkSchemaGate(services: $services);
-		$this->rowWrites    = new BulkRowWrites(
-			services: $services,
-			gate: $this->gate,
-			writer: new BulkSaveWriter(services: $services, gate: $this->gate)
-		);
+		$this->rowWrites    = new BulkRowWrites(services: $services, gate: $this->gate);
 		$this->tableDeletes = new BulkTableDeletes(services: $services, gate: $this->gate);
 		$this->logger        = $services->logger;
 	}//end __construct()
@@ -132,7 +128,7 @@ class BulkController extends Controller {
 	#[Sheddable]
 	public function delete(string $register, string $schema): JSONResponse {
 		try {
-			return $this->rowWrites->delete(register: $register, schema: $schema, data: $this->request->getParams());
+			return $this->rowWrites->delete(target: new RegisterSchemaRef(register: $register, schema: $schema), data: $this->request->getParams());
 		} catch (Exception $e) {
 			return $this->handleApiException(e: $e, context: 'Bulk delete operation failed');
 		}
@@ -173,7 +169,7 @@ class BulkController extends Controller {
 	#[Sheddable]
 	public function save(string $register, string $schema): JSONResponse {
 		try {
-			return $this->rowWrites->save(register: $register, schema: $schema, data: $this->request->getParams());
+			return $this->rowWrites->save(target: new RegisterSchemaRef(register: $register, schema: $schema), data: $this->request->getParams());
 		} catch (Exception $e) {
 			return $this->handleApiException(e: $e, context: 'Bulk save operation failed');
 		}
@@ -213,7 +209,7 @@ class BulkController extends Controller {
 		}
 
 		try {
-			return $this->tableDeletes->deleteSchema(register: $register, schema: $schema, hardDelete: $this->hardDeleteRequested());
+			return $this->tableDeletes->deleteSchema(target: new RegisterSchemaRef(register: $register, schema: $schema), hardDelete: $this->hardDeleteRequested());
 		} catch (Exception $e) {
 			return $this->tableDeleteFailure(exception: $e, prefix: 'Schema objects deletion failed: ');
 		}
@@ -277,7 +273,7 @@ class BulkController extends Controller {
 		}
 
 		try {
-			$resolved = $this->rowWrites->resolve(register: $register, schema: $schema);
+			$resolved = $this->rowWrites->resolve(target: new RegisterSchemaRef(register: $register, schema: $schema));
 			if ($resolved instanceof JSONResponse) {
 				return $resolved;
 			}
