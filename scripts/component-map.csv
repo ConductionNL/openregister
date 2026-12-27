@@ -6825,3 +6825,13 @@ Db/Schema/SchemaJson.php,,Db,,,,,Kernel
 Db/Schema/TopLevelConfigurationFold.php,,Db,,,,,Kernel
 Db/Tenancy/OrganisationFilterOptions.php,,Db,,,,,Kernel
 Db/MagicMapper/MagicIdentifierFind.php,,Db,,,,,Kernel
+Db/WebhookDeliveryOutcome.php,,Db,,,,,Integrations
+Db/WebhookSecretSeal.php,,Db,,,,,Integrations
+Service/Confidentiality/ReleaseMoment.php,,Service,,,,,Core
+Service/Observability/RequestMetricKeyPart.php,,Service,,,,,Integrations
+Service/UserMigration/ExportValues.php,,Service,,,,,Platform
+Service/UserMigration/PersonalStateExport.php,,Service,,,,,Platform
+Service/UserMigration/PersonalStateRestore.php,,Service,,,,,Platform
+Service/Webhook/OwnedWebhookFieldRules.php,,Service,,,,,Integrations
+Service/Retention/ExpiryDeclarationFaults.php,,Service,,,,,Kernel
+Service/ObjectSource/SourceListShape.php,,Service,,,,,Integrations
