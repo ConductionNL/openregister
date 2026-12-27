@@ -43,9 +43,9 @@ class XwikiProviderPageIdentityTest extends TestCase {
 	private function identity(array $row): array {
 		$provider = new XwikiProvider(
 			routing: new ConnectorRouting(
-				$this->createMock(ExternalIntegrationRouterInterface::class),
-				$this->createMock(IAppManager::class),
-				$this->createMock(IL10N::class)
+				router: $this->createMock(originalClassName: ExternalIntegrationRouterInterface::class),
+				appManager: $this->createMock(originalClassName: IAppManager::class),
+				l10n: $this->createMock(originalClassName: IL10N::class)
 			),
 			xwikiLinkMapper: null
 		);
@@ -60,7 +60,11 @@ class XwikiProviderPageIdentityTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheFirstSpellingWins(): void {
-		$row = ['reference' => 'R', 'pageReference' => 'P', 'id' => 'I', 'page' => 'Pg', 'pageName' => 'PN', 'name' => 'N', 'space' => 'S', 'spaceName' => 'SN'];
+		$row = [
+			'reference' => 'R', 'pageReference' => 'P', 'id' => 'I',
+			'page'      => 'Pg', 'pageName' => 'PN', 'name' => 'N',
+			'space'     => 'S', 'spaceName' => 'SN',
+		];
 
 		$this->assertSame(
 			expected: ['id' => 'R', 'reference' => 'R', 'title' => 'Pg', 'space' => 'S', 'page' => 'Pg'],
