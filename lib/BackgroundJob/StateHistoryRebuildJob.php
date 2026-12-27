@@ -34,8 +34,10 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\BackgroundJob;
 
+use OCA\OpenRegister\Db\AuditTrail;
 use OCA\OpenRegister\Db\AuditTrail\ActionLookupOptions;
 use OCA\OpenRegister\Db\AuditTrailMapperInterface;
+use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapperInterface;
 use OCA\OpenRegister\Kernel\Contracts\ObjectRef;
 use OCA\OpenRegister\Service\History\StateHistoryRebuildInterface;
@@ -160,32 +162,7 @@ class StateHistoryRebuildJob extends TimedJob {
 				return;
 			}
 
-			$cursor = $this->appConfig->getValueString('openregister', self::CURSOR, '');
-			$uuids = $this->audit->findObjectUuidsAfter(afterUuid: $cursor, limit: self::BATCH);
-
-			if ($uuids === []) {
-				// The end. Clearing the flag is what makes this a repair rather
-				// than a nightly re-derivation of the whole instance.
-				$this->appConfig->setValueBool('openregister', self::FLAG, false);
-				$this->appConfig->setValueString('openregister', self::CURSOR, '');
-				$this->logger->info('[StateHistoryRebuildJob] Rebuild finished');
-				return;
-			}
-
-			$written = 0;
-			foreach ($uuids as $uuid) {
-				$written += $this->rebuildOne(objectUuid: $uuid);
-			}
-
-			// The cursor moves even when a batch wrote nothing: most objects
-			// have no lifecycle property, and a cursor that only advanced on
-			// success would walk the same batch forever.
-			$this->appConfig->setValueString('openregister', self::CURSOR, (string)end($uuids));
-
-			$this->logger->info(
-				'[StateHistoryRebuildJob] Rebuilt {objects} objects, {written} intervals',
-				['objects' => count($uuids), 'written' => $written]
-			);
+			$this->sweep();
 		} catch (Throwable $e) {
 			$this->logger->warning(
 				'[StateHistoryRebuildJob] Batch failed, the cursor stands: {error}',
@@ -193,6 +170,59 @@ class StateHistoryRebuildJob extends TimedJob {
 			);
 		}//end try
 	}//end run()
+
+	/**
+	 * Rebuild the next batch after the cursor and move the cursor, or end the walk.
+	 *
+	 * @return void
+	 */
+	private function sweep(): void {
+		$cursor = $this->appConfig->getValueString('openregister', self::CURSOR, '');
+		$uuids  = $this->audit->findObjectUuidsAfter(afterUuid: $cursor, limit: self::BATCH);
+		if ($uuids === []) {
+			$this->finish();
+			return;
+		}
+
+		$written = $this->rebuildAll(uuids: $uuids);
+
+		// The cursor moves even when a batch wrote nothing: most objects
+		// have no lifecycle property, and a cursor that only advanced on
+		// success would walk the same batch forever.
+		$this->appConfig->setValueString('openregister', self::CURSOR, (string)end($uuids));
+		$this->logger->info(
+			'[StateHistoryRebuildJob] Rebuilt {objects} objects, {written} intervals',
+			['objects' => count($uuids), 'written' => $written]
+		);
+	}//end sweep()
+
+	/**
+	 * End the walk. Clearing the flag is what makes this a repair rather than a
+	 * nightly re-derivation of the whole instance.
+	 *
+	 * @return void
+	 */
+	private function finish(): void {
+		$this->appConfig->setValueBool('openregister', self::FLAG, false);
+		$this->appConfig->setValueString('openregister', self::CURSOR, '');
+		$this->logger->info('[StateHistoryRebuildJob] Rebuild finished');
+	}//end finish()
+
+	/**
+	 * Rebuild every object of a batch.
+	 *
+	 * @param array<int, string> $uuids The batch.
+	 *
+	 * @return int Intervals written.
+	 */
+	private function rebuildAll(array $uuids): int {
+		$written = 0;
+		foreach ($uuids as $uuid) {
+			$written += $this->rebuildOne(objectUuid: $uuid);
+		}
+
+		return $written;
+	}//end rebuildAll()
 
 	/**
 	 * Rebuild one object, if its schema declares a lifecycle property.
@@ -225,25 +255,10 @@ class StateHistoryRebuildJob extends TimedJob {
 	 * @return array{property: string, register: string, schema: string}|null The context.
 	 */
 	private function contextFor(string $objectUuid): array|null {
-		$row = $this->audit->findObjectActions(objectUuid: $objectUuid, options: new ActionLookupOptions(limit: 1));
-		$entry = ($row[0] ?? null);
-		if ($entry === null) {
-			return null;
-		}
-
-		try {
-			$schema = $this->schemas->find((int)$entry->getSchema(), _multitenancy: false, _rbac: false);
-		} catch (Throwable) {
-			return null;
-		}
-
-		$annotation = (($schema->getConfiguration() ?? [])['x-openregister-lifecycle'] ?? null);
-		if (is_array($annotation) === false) {
-			return null;
-		}
-
-		$property = (string)($annotation['field'] ?? ($annotation['property'] ?? ''));
-		if ($property === '') {
+		$entry    = ($this->audit->findObjectActions(objectUuid: $objectUuid, options: new ActionLookupOptions(limit: 1))[0] ?? null);
+		$schema   = $this->schemaOf(entry: $entry);
+		$property = self::lifecycleProperty(schema: $schema);
+		if ($entry === null || $schema === null || $property === '') {
 			return null;
 		}
 
@@ -253,4 +268,40 @@ class StateHistoryRebuildJob extends TimedJob {
 			'schema' => (string)$schema->getSlug(),
 		];
 	}//end contextFor()
+
+	/**
+	 * The schema of the object's last audit entry, across organisations and without RBAC.
+	 *
+	 * @param AuditTrail|null $entry The entry, null when the object has none.
+	 *
+	 * @return Schema|null The schema, or null without an entry or when it cannot be found.
+	 */
+	private function schemaOf(?AuditTrail $entry): ?Schema {
+		if ($entry === null) {
+			return null;
+		}
+
+		try {
+			return $this->schemas->find((int)$entry->getSchema(), _multitenancy: false, _rbac: false);
+		} catch (Throwable) {
+			return null;
+		}
+	}//end schemaOf()
+
+	/**
+	 * The schema's declared lifecycle property: `field`, else `property`, of its
+	 * `x-openregister-lifecycle` annotation.
+	 *
+	 * @param Schema|null $schema The schema.
+	 *
+	 * @return string The property, empty when there is no schema or no declared property.
+	 */
+	private static function lifecycleProperty(?Schema $schema): string {
+		$annotation = (($schema?->getConfiguration() ?? [])['x-openregister-lifecycle'] ?? null);
+		if (is_array($annotation) === false) {
+			return '';
+		}
+
+		return (string)($annotation['field'] ?? ($annotation['property'] ?? ''));
+	}//end lifecycleProperty()
 }//end class
