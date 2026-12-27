@@ -151,8 +151,12 @@ class RequiredWhenListener implements IEventListener {
 	private function refusalsOf(ObjectEntity $object, array $data): array {
 		$refusals = [];
 		foreach ($this->propertiesOf(object: $object) as $name => $property) {
-			$declaration = self::declarationOf(name: $name, property: $property);
-			if ($declaration === null || $declaration->holds(data: $data) === false) {
+			if (is_array($property) === false) {
+				continue;
+			}
+
+			$declaration = self::holdingDeclaration(property: $property, name: (string)$name, data: $data);
+			if ($declaration === null) {
 				continue;
 			}
 
@@ -165,22 +169,22 @@ class RequiredWhenListener implements IEventListener {
 	}//end refusalsOf()
 
 	/**
-	 * A property's requiredWhen declaration, or null when it declares none or is not a property.
+	 * The property's required-when declaration when its condition holds for the data, else null.
 	 *
-	 * @param int|string $name     The property name.
-	 * @param mixed      $property The property definition.
+	 * @param array<string, mixed> $property The property definition.
+	 * @param string               $name     The property name.
+	 * @param array<string, mixed> $data     The object's data.
 	 *
 	 * @return RequiredWhenDeclaration|null
-	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess) `fromProperty()` is the declaration's named constructor.
 	 */
-	private static function declarationOf(int|string $name, mixed $property): ?RequiredWhenDeclaration {
-		if (is_array($property) === false) {
+	private static function holdingDeclaration(array $property, string $name, array $data): RequiredWhenDeclaration|null {
+		$declaration = RequiredWhenDeclaration::fromProperty(property: $property, path: '/' . $name);
+		if ($declaration === null || $declaration->holds(data: $data) === false) {
 			return null;
 		}
 
-		return RequiredWhenDeclaration::fromProperty(property: $property, path: '/' . $name);
-	}//end declarationOf()
+		return $declaration;
+	}//end holdingDeclaration()
 
 	/**
 	 * The schema's properties, or none when the object names no schema.

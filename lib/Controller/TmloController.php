@@ -421,7 +421,7 @@ class TmloController extends Controller {
 	}//end failure()
 
 	/**
-	 * The 404 for a register or schema that is not there, or null for any other failure.
+	 * The 404 for an unknown register or schema, or null for any other failure.
 	 *
 	 * @param Throwable $e The failure.
 	 *

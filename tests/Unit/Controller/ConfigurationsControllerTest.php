@@ -336,6 +336,43 @@ class ConfigurationsControllerTest extends TestCase {
 		$this->assertArrayHasKey('imported', $data);
 	}
 
+	/**
+	 * @spec openspec/specs/configuration-import/spec.md#scenario-a-descriptor-carrying-seed-objects-imports
+	 */
+	public function testADescriptorWhoseSeedObjectsComeBackAsIdsImportsAndListsThem(): void {
+		$this->request->method('getUploadedFile')->willReturn(['tmp_name' => '/tmp/test.json']);
+		$this->request->method('getParam')
+			->willReturnMap([
+				['appId', null, 'stackiq'],
+				['owner', null, 'admin'],
+				['version', null, '1.0.0'],
+				['force', null, false],
+			]);
+		$this->request->method('getParams')->willReturn([]);
+		$this->configurationService->method('getUploadedJson')->willReturn(
+			['info' => ['title' => 'Stack', 'version' => '1.0.0'], 'x-openregister' => ['app' => 'stackiq']]
+		);
+
+		// The seed paths hand back bare ids, the other paths an entity: a mixed list.
+		$seeded = new \OCA\OpenRegister\Db\ObjectEntity();
+		$seeded->setId(9);
+		$this->configurationService->method('importFromJson')->willReturn(
+			['registers' => [3], 'schemas' => [5, 5], 'objects' => [7, $seeded, 7]]
+		);
+
+		$configuration = new Configuration();
+		$this->configurationMapper->method('createFromArray')->willReturn($configuration);
+		$this->configurationMapper->expects($this->once())->method('update')->with($configuration)->willReturn($configuration);
+
+		$result = $this->controller->import();
+
+		$this->assertSame(200, $result->getStatus());
+		$this->assertSame('Import successful', $result->getData()['message']);
+		$this->assertSame([3], $configuration->getRegisters());
+		$this->assertSame([5], $configuration->getSchemas());
+		$this->assertSame([7, 9], $configuration->getObjects());
+	}
+
 	public function testImportBuildsTheConfigurationThroughTheMapper(): void {
 		// The entity used to be assembled here with `new Configuration()` and
 		// then inserted, and two of the setters wrote `created`/`updated` that

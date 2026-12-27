@@ -40,12 +40,12 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Notifications\Service\Timeline;
 
 use OCA\OpenRegister\Db\ObjectEntity;
+use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\OpenRegister\Notifications\Db\TimelineEntry;
 use OCA\OpenRegister\Notifications\Db\TimelineEntryMapper;
 use OCA\OpenRegister\Notifications\Db\TimelineEntryScope;
 use OCA\OpenRegister\Notifications\Db\TimelineSearch;
-use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use OCA\OpenRegister\Notifications\Service\TimelineVisibilityService;
 use Psr\Log\LoggerInterface;
 use Throwable;
@@ -89,11 +89,11 @@ class TimelineEntrySearchService {
 	/**
 	 * Constructor.
 	 *
-	 * @param TimelineEntryMapper       $entries    The entry records.
-	 * @param ObjectOperationsInterface             $objects    Resolves each hit's object under the caller's own access.
+	 * @param TimelineEntryMapper $entries The entry records.
+	 * @param ObjectOperationsInterface $objects Resolves each hit's object under the caller's own access.
 	 * @param TimelineVisibilityService $visibility Normalises the flag.
-	 * @param LoggerInterface           $logger     Logger.
-	 * @param TimelineAudience|null     $audience   The reader's groups; without it no entry that names groups is a hit.
+	 * @param LoggerInterface $logger Logger.
+	 * @param TimelineAudience|null $audience The reader's groups; without it no entry that names groups is a hit.
 	 *
 	 * @return void
 	 */
@@ -143,7 +143,7 @@ class TimelineEntrySearchService {
 	 * The first candidates, up to the limit, whose object the caller may read.
 	 *
 	 * @param array<int, TimelineEntry> $candidates The matching entries.
-	 * @param integer                   $limit      How many hits to return.
+	 * @param integer $limit How many hits to return.
 	 *
 	 * @return array<int, array{entry: TimelineEntry, object: ObjectEntity}> The hits, each naming its object.
 	 */
@@ -202,7 +202,7 @@ class TimelineEntrySearchService {
 	 *
 	 * @return ObjectEntity|null The object, or null when the caller may not read it.
 	 */
-	private function objectFor(string $objectUuid): ObjectEntity|null {
+	private function objectFor(string $objectUuid): ?ObjectEntity {
 		if ($objectUuid === '') {
 			return null;
 		}
@@ -216,23 +216,30 @@ class TimelineEntrySearchService {
 			return $known;
 		}
 
+		$object = $this->readAsCaller(objectUuid: $objectUuid);
+		$this->resolved[$objectUuid] = ($object ?? false);
+
+		return $object;
+	}//end objectFor()
+
+	/**
+	 * Read the object under the caller's own access; a read that throws is a refusal.
+	 *
+	 * @param string $objectUuid The object a hit sits on.
+	 *
+	 * @return ObjectEntity|null The object, or null when the caller may not read it.
+	 */
+	private function readAsCaller(string $objectUuid): ?ObjectEntity {
 		try {
-			$object = $this->objects->find(
+			return $this->objects->find(
 				id: $objectUuid,
 				options: new ObjectFindOptions(render: false, audit: false),
 				_rbac: true,
 				_multitenancy: true
 			);
 		} catch (Throwable $e) {
-			$this->logger->debug(
-				'[TimelineEntrySearchService] Entry hit on object '.$objectUuid
-					.' dropped; the searcher may not read it'
-			);
-			$object = null;
+			$this->logger->debug('[TimelineEntrySearchService] Entry hit on object ' . $objectUuid . ' dropped; the searcher may not read it');
+			return null;
 		}
-
-		$this->resolved[$objectUuid] = ($object ?? false);
-
-		return $object;
-	}//end objectFor()
+	}//end readAsCaller()
 }//end class

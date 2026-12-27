@@ -125,21 +125,35 @@ class SearchProviderIdentities {
 	 * @return array<string, SearchProviderIdentity> The identities by id.
 	 */
 	private function identities(): array {
-		if ($this->identities !== null) {
-			return $this->identities;
+		if ($this->identities === null) {
+			$this->identities = [SearchProviderIdentity::OPENREGISTER => $this->openRegisterIdentity()] + $this->claimedIdentities();
 		}
 
-		$identities = [
-			SearchProviderIdentity::OPENREGISTER => new SearchProviderIdentity(
-				id: SearchProviderIdentity::OPENREGISTER,
-				name: $this->l10n->t('Open Register Objects'),
-				order: self::BASE_ORDER
-			),
-		];
+		return $this->identities;
+	}//end identities()
 
-		$claims = $this->claimsByApp();
-		$order  = self::BASE_ORDER;
-		foreach ($claims as $appId => $claim) {
+	/**
+	 * OpenRegister's own identity, first in order, for every pair no app claims.
+	 *
+	 * @return SearchProviderIdentity The OpenRegister identity.
+	 */
+	private function openRegisterIdentity(): SearchProviderIdentity {
+		return new SearchProviderIdentity(
+			id: SearchProviderIdentity::OPENREGISTER,
+			name: $this->l10n->t('Open Register Objects'),
+			order: self::BASE_ORDER
+		);
+	}//end openRegisterIdentity()
+
+	/**
+	 * One identity per claiming app, ordered after OpenRegister's in the order the apps first claimed.
+	 *
+	 * @return array<string, SearchProviderIdentity> The identities by app id.
+	 */
+	private function claimedIdentities(): array {
+		$identities = [];
+		$order      = self::BASE_ORDER;
+		foreach ($this->claimsByApp() as $appId => $claim) {
 			$order++;
 			$identities[$appId] = new SearchProviderIdentity(
 				id: $appId,
@@ -149,9 +163,8 @@ class SearchProviderIdentities {
 			);
 		}
 
-		$this->identities = $identities;
-		return $this->identities;
-	}//end identities()
+		return $identities;
+	}//end claimedIdentities()
 
 	/**
 	 * The claimed pairs per app, in the order the apps first claimed, with the app's name.
@@ -192,11 +205,9 @@ class SearchProviderIdentities {
 		$claims = [];
 		foreach ($registrations as $registration) {
 			$appId = self::claimant(registration: $registration);
-			if ($appId === null) {
-				continue;
+			if ($appId !== null) {
+				$claims[$appId] = self::withRegistration(claim: ($claims[$appId] ?? ['name' => '', 'pairs' => []]), registration: $registration);
 			}
-
-			$claims[$appId] = self::withRegistration(claim: ($claims[$appId] ?? ['name' => '', 'pairs' => []]), registration: $registration);
 		}
 
 		return self::namedAfterTheirApp(claims: $claims);

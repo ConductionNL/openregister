@@ -23,6 +23,8 @@ use Psr\Log\LoggerInterface;
 /**
  * @covers \OCA\OpenRegister\Service\Schemas\SchemaCacheHandler
  * @uses   \OCA\OpenRegister\Db\Schema
+ * @uses   \OCA\OpenRegister\Service\Schemas\SchemaCacheCodec
+ * @uses   \OCA\OpenRegister\Service\Schemas\SchemaCacheTable
  */
 final class SchemaCacheHandlerUnreadableRowTest extends TestCase {
 
