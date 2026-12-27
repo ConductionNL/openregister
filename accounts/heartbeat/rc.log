@@ -1149,3 +1149,5 @@ pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=prese
 pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-27T22:10:04Z rc-7 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-27T22:16:32Z rc-8 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-27T22:55:05Z rc-8 end ConductionNL/shillinq#4373 BudgetParagraph slice built on feature/4373/budget-paragraph; #4724 conflict resolved; stack merged up
+- 2026-12-27T22:55:05Z rc-8 run-end 39m reason:story-done-next-taken stories:ConductionNL/shillinq#4373,ConductionNL/openregister#17036,ConductionNL/integriq#5168,ConductionNL/shillinq#4417,ConductionNL/shillinq#4469,ConductionNL/shillinq#4557,ConductionNL/filinq#3309,ConductionNL/shillinq#4645
