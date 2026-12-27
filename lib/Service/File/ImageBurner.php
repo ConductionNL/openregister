@@ -23,7 +23,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Service\File;
 
 use GdImage;
-use OCA\OpenRegister\Kernel\Contracts\Core\ImageBurnerInterface;
+use OCA\OpenRegister\Kernel\Contracts\Files\ImageBurnerInterface;
 
 /**
  * Decodes with GD (or {@see TiffCodec} for TIFF), paints each region as an opaque fill into the pixel data

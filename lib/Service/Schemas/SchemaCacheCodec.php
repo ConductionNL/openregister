@@ -37,6 +37,27 @@ use OCA\OpenRegister\Db\Schema;
  */
 final class SchemaCacheCodec {
 	/**
+	 * The plain fields the cache stores, in cache order; the two dates follow them.
+	 *
+	 * @var list<string>
+	 */
+	private const FIELDS = [
+		'id',
+		'uuid',
+		'title',
+		'version',
+		'description',
+		'summary',
+		'required',
+		'properties',
+		'archive',
+		'configuration',
+		'source',
+		'organisation',
+		'owner',
+	];
+
+	/**
 	 * The cached form of a schema.
 	 *
 	 * Only fields Schema actually declares. `tags` and `register` used to be
@@ -51,23 +72,15 @@ final class SchemaCacheCodec {
 	 * @spec openspec/specs/object-lifecycle/spec.md
 	 */
 	public function encode(Schema $schema): array {
-		return [
-			'id'            => $schema->getId(),
-			'uuid'          => $schema->getUuid(),
-			'title'         => $schema->getTitle(),
-			'version'       => $schema->getVersion(),
-			'description'   => $schema->getDescription(),
-			'summary'       => $schema->getSummary(),
-			'required'      => $schema->getRequired(),
-			'properties'    => $schema->getProperties(),
-			'archive'       => $schema->getArchive(),
-			'configuration' => $schema->getConfiguration(),
-			'source'        => $schema->getSource(),
-			'organisation'  => $schema->getOrganisation(),
-			'owner'         => $schema->getOwner(),
-			'created'       => $schema->getCreated()?->format('Y-m-d H:i:s'),
-			'updated'       => $schema->getUpdated()?->format('Y-m-d H:i:s'),
-		];
+		$fields = [];
+		foreach (self::FIELDS as $field) {
+			$fields[$field] = $schema->{'get'.ucfirst($field)}();
+		}
+
+		$fields['created'] = $schema->getCreated()?->format('Y-m-d H:i:s');
+		$fields['updated'] = $schema->getUpdated()?->format('Y-m-d H:i:s');
+
+		return $fields;
 	}//end encode()
 
 	/**
@@ -83,20 +96,26 @@ final class SchemaCacheCodec {
 	 */
 	public function decode(array $cachedData): Schema {
 		$schema = new Schema();
-		$schema->setId($cachedData['id']);
-		$schema->setUuid($cachedData['uuid']);
-		$schema->setTitle($cachedData['title']);
-		$schema->setVersion($cachedData['version']);
-		$schema->setDescription($cachedData['description']);
-		$schema->setSummary($cachedData['summary']);
-		$schema->setRequired($cachedData['required']);
-		$schema->setProperties($cachedData['properties']);
-		$schema->setArchive($cachedData['archive']);
-		$schema->setConfiguration($cachedData['configuration']);
-		$schema->setSource($cachedData['source']);
-		$schema->setOrganisation($cachedData['organisation']);
-		$schema->setOwner($cachedData['owner']);
+		foreach (self::FIELDS as $field) {
+			$schema->{'set'.ucfirst($field)}($cachedData[$field]);
+		}
 
+		$this->restoreDates(schema: $schema, cachedData: $cachedData);
+
+		return $schema;
+	}//end decode()
+
+	/**
+	 * Sets the cached created and updated dates, when the cache holds them.
+	 *
+	 * @param Schema               $schema     The schema being rebuilt.
+	 * @param array<string, mixed> $cachedData The cached schema data.
+	 *
+	 * @return void
+	 *
+	 * @throws Exception When a cached date does not parse.
+	 */
+	private function restoreDates(Schema $schema, array $cachedData): void {
 		$created = $this->dateOf(value: $cachedData['created'] ?? null);
 		if ($created !== null) {
 			$schema->setCreated($created);
@@ -106,9 +125,7 @@ final class SchemaCacheCodec {
 		if ($updated !== null) {
 			$schema->setUpdated($updated);
 		}
-
-		return $schema;
-	}//end decode()
+	}//end restoreDates()
 
 	/**
 	 * A cached date, or null when the cache holds none.

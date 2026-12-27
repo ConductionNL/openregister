@@ -95,7 +95,7 @@ use OCA\OpenRegister\Kernel\Contracts\StructurePreservation;
 use OCA\OpenRegister\Service\File\ReadFileHandler;
 use OCA\OpenRegister\Kernel\Contracts\Core\FileAccountInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\ManagedFoldersInterface;
-use OCA\OpenRegister\Kernel\Contracts\Core\ShareLinkUrlInterface;
+use OCA\OpenRegister\Kernel\Contracts\Files\ShareLinkUrlInterface;
 use OCA\OpenRegister\Kernel\Contracts\TaggingHandlerInterface;
 use OCA\OpenRegister\Service\File\UpdateFileHandler;
 use OCA\OpenRegister\Files\Service\File\ContentDisposition;

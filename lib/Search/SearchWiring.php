@@ -22,7 +22,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Search;
 
-use OCA\OpenRegister\Db\SchemaMapper\SchemaDeclarationChecksEvent;
+use OCA\OpenRegister\Kernel\Contracts\Core\SchemaDeclarationChecksInterface;
 use OCA\OpenRegister\Listener\UniqueHintDeclarationCheckListener;
 use OCA\OpenRegister\Search\Db\ViewMapper;
 use OCA\OpenRegister\Kernel\Contracts\Core\ViewFinderInterface;
@@ -69,7 +69,7 @@ use OCA\OpenRegister\Search\Service\Vectorization\VectorEmbeddingsInterface;
 use OCA\OpenRegister\Service\Vectorization\Strategies\FileVectorizationStrategyInterface;
 use OCA\OpenRegister\Service\Vectorization\Strategies\ObjectVectorizationStrategyInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\StoredViewQueriesInterface;
-use OCA\OpenRegister\Kernel\Contracts\Core\PersonalStateSectionInterface;
+use OCA\OpenRegister\Kernel\Contracts\Search\PersonalStateSectionInterface;
 use OCA\OpenRegister\Search\Service\ViewPersonalState;
 use OCA\OpenRegister\Kernel\Contracts\ViewNamingDocumentsInterface;
 use OCA\OpenRegister\Search\Service\StoredViewQueries;
@@ -161,10 +161,10 @@ final class SearchWiring {
 
 		// The aggregations declaration check runs inside the schema save, in the
 		// AGGREGATIONS slot of SchemaDeclarationOrder the mapper keeps for it.
-		$context->registerEventListener(SchemaDeclarationChecksEvent::class, AggregationDeclarationCheckListener::class);
+		$context->registerEventListener(SchemaDeclarationChecksInterface::class, AggregationDeclarationCheckListener::class);
 
 		// The unique-hint declaration check runs inside the schema save, in its slot of SchemaDeclarationOrder.
-		$context->registerEventListener(SchemaDeclarationChecksEvent::class, UniqueHintDeclarationCheckListener::class);
+		$context->registerEventListener(SchemaDeclarationChecksInterface::class, UniqueHintDeclarationCheckListener::class);
 	}//end register()
 
 	/**

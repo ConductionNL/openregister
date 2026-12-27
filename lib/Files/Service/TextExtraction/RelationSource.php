@@ -27,6 +27,7 @@ namespace OCA\OpenRegister\Files\Service\TextExtraction;
 
 use OCA\OpenRegister\Db\EntityRelation;
 use OCA\OpenRegister\Files\Db\Chunk;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectReaderFindInterface;
 use Psr\Container\ContainerInterface;
 
 /**
@@ -172,7 +173,7 @@ class RelationSource {
 	 */
 	private function contextObject(int $objectId): mixed {
 		try {
-			$objectMapper = $this->container->get(\OCA\OpenRegister\Db\MagicMapperInterface::class);
+			$objectMapper = $this->container->get(ObjectReaderFindInterface::class);
 			return $objectMapper->find(
 				$objectId,
 				_rbac: false,

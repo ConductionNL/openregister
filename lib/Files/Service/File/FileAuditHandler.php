@@ -170,10 +170,7 @@ class FileAuditHandler implements FileAuditHandlerInterface {
 		try {
 			$auditTrail = $this->newAuditRow(object: $object, action: $action);
 			$auditTrail->setChanged(['fileId' => $fileId, 'data' => $data]);
-			if ($this->stampSessionUser(auditTrail: $auditTrail) === false) {
-				$auditTrail->setUser('System');
-				$auditTrail->setUserName('System');
-			}
+			$this->stampUserOrSystem(auditTrail: $auditTrail);
 
 			return $this->persistRow(auditTrail: $auditTrail, object: $object);
 		} catch (Exception $e) {
@@ -226,6 +223,20 @@ class FileAuditHandler implements FileAuditHandlerInterface {
 
 		return true;
 	}//end stampSessionUser()
+
+	/**
+	 * Attribute the row to the signed-in user, or to `System` when nobody is signed in.
+	 *
+	 * @param AuditTrail $auditTrail The row to attribute.
+	 *
+	 * @return void
+	 */
+	private function stampUserOrSystem(AuditTrail $auditTrail): void {
+		if ($this->stampSessionUser(auditTrail: $auditTrail) === false) {
+			$auditTrail->setUser('System');
+			$auditTrail->setUserName('System');
+		}
+	}//end stampUserOrSystem()
 
 	/**
 	 * Stamp the creation time, retention expiry and size, and insert the row.

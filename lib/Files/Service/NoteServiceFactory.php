@@ -64,23 +64,35 @@ final class NoteServiceFactory
     {
         return new NoteService(
             commentsManager: $container->get('OCP\Comments\ICommentsManager'),
-            accounts: new NoteAccounts(
-                userSession: $container->get('OCP\IUserSession'),
-                userManager: $container->get('OCP\IUserManager')
-            ),
+            accounts: $this->accounts(container: $container),
             versions: $container->get(NoteVersionService::class),
-            timeline: self::timeline(container: $container)
+            timeline: $this->timeline(container: $container)
         );
     }//end build()
 
     /**
-     * The timeline the note service writes to, over the visibility, events, closures and audience checks.
+     * The session and user manager NoteService reads authors from.
+     *
+     * @param ContainerInterface $container The app container.
+     *
+     * @return NoteAccounts The accounts.
+     */
+    private function accounts(ContainerInterface $container): NoteAccounts
+    {
+        return new NoteAccounts(
+            userSession: $container->get('OCP\IUserSession'),
+            userManager: $container->get('OCP\IUserManager')
+        );
+    }//end accounts()
+
+    /**
+     * The timeline filter, events and audience checks NoteService writes notes through.
      *
      * @param ContainerInterface $container The app container.
      *
      * @return NoteTimeline The timeline.
      */
-    private static function timeline(ContainerInterface $container): NoteTimeline
+    private function timeline(ContainerInterface $container): NoteTimeline
     {
         return new NoteTimeline(
             visibility: $container->get(ObjectTimelineInterface::class),

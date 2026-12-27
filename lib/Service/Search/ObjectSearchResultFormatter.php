@@ -31,10 +31,8 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Service\Search;
 
 use OCA\OpenRegister\Db\ObjectEntity;
-use OCA\OpenRegister\Kernel\Contracts\Core\AppDeepLinksInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\RegisterSchemaLabelsInterface;
 use OCA\OpenRegister\Service\Reference\ReferenceCardDeclaration;
-use OCP\IURLGenerator;
 use OCP\L10N\IFactory;
 use OCP\Search\SearchResultEntry;
 
@@ -55,24 +53,10 @@ final class ObjectSearchResultFormatter implements ObjectSearchResultFormatterIn
 	private readonly SearchHitLanguage $language;
 
 	/**
-	 * Draws the excerpt line.
-	 *
-	 * @var SearchHitExcerpt
-	 */
-	private readonly SearchHitExcerpt $excerpt;
-
-	/**
-	 * Builds the links of a hit.
-	 *
-	 * @var SearchHitLinks
-	 */
-	private readonly SearchHitLinks $links;
-
-	/**
 	 * Constructor for ObjectSearchResultFormatter.
 	 *
-	 * @param IURLGenerator $urlGenerator The URL generator service
-	 * @param AppDeepLinksInterface $deepLinkRegistry Deep link registry for URL, icon and app label resolution
+	 * @param SearchHitLinks $links Builds the links of a hit; its deep-link registry also resolves the
+	 *     icon and app label, and its excerpt draws the excerpt line
 	 * @param RegisterSchemaLabelsInterface $formatter Register and schema names and the schema icon
 	 * @param SearchResultDeclarations|null $declarations What each schema declares a result shows;
 	 *     absent keeps the derived title and subline for every schema
@@ -83,15 +67,12 @@ final class ObjectSearchResultFormatter implements ObjectSearchResultFormatterIn
 	 * @spec openspec/changes/schema-scoped-smart-picker/design.md#d1
 	 */
 	public function __construct(
-		IURLGenerator $urlGenerator,
-		private readonly AppDeepLinksInterface $deepLinkRegistry,
+		private readonly SearchHitLinks $links,
 		private readonly RegisterSchemaLabelsInterface $formatter,
 		private readonly ?SearchResultDeclarations $declarations = null,
 		?IFactory $l10nFactory = null,
 	) {
 		$this->language = new SearchHitLanguage(l10nFactory: $l10nFactory);
-		$this->excerpt  = new SearchHitExcerpt();
-		$this->links    = new SearchHitLinks(urlGenerator: $urlGenerator, deepLinkRegistry: $deepLinkRegistry, excerpt: $this->excerpt);
 	}//end __construct()
 
 	/**
@@ -132,9 +113,12 @@ final class ObjectSearchResultFormatter implements ObjectSearchResultFormatterIn
 		$declared = $this->declarations?->forSchema(schemaId: $hit->schemaId());
 		$card = $this->declarations?->cardFor(schemaId: $hit->schemaId());
 
+		// The search result's own declaration wins over the card's summary.
+		$declaredSubline = ($declared?->subline(object: $hit->object()) ?? self::cardSummary(card: $card, object: $hit->object()));
+
 		return [
 			($declared?->title(object: $hit->object()) ?? $card?->title(objectData: $hit->object()) ?? $this->titleOf(hit: $hit)),
-			$this->buildSubline(hit: $hit, term: $term, declared: $declared, card: $card),
+			$this->buildSubline(hit: $hit, term: $term, declaredSubline: $declaredSubline),
 		];
 	}//end titleAndSubline()
 
@@ -179,7 +163,7 @@ final class ObjectSearchResultFormatter implements ObjectSearchResultFormatterIn
 	 * @return ObjectSearchHit The labelled hit.
 	 */
 	private function labelled(ObjectSearchHit $hit): ObjectSearchHit {
-		$registration = $this->deepLinkRegistry->resolve(registerId: $hit->registerId(), schemaId: $hit->schemaId());
+		$registration = $this->links->deepLinkRegistry->resolve(registerId: $hit->registerId(), schemaId: $hit->schemaId());
 		return $hit->withAppLabel($registration?->label());
 	}//end labelled()
 
@@ -240,7 +224,7 @@ final class ObjectSearchResultFormatter implements ObjectSearchResultFormatterIn
 			return [$mdiIconUrl, 'icon-openregister', false];
 		}
 
-		$icon = $this->deepLinkRegistry->resolveIcon(
+		$icon = $this->links->deepLinkRegistry->resolveIcon(
 			registerId: $hit->registerId(),
 			schemaId: $hit->schemaId()
 		) ?? 'icon-openregister';
@@ -256,28 +240,20 @@ final class ObjectSearchResultFormatter implements ObjectSearchResultFormatterIn
 	 * `Open Register` for unclaimed pairs. The excerpt is appended when a
 	 * term-driven match (or fallback summary/description) is available.
 	 *
-	 * @param ObjectSearchHit $hit  The search hit.
-	 * @param string|null     $term The search term, or null for filter-only.
-	 * @param SearchResultDeclaration|null  $declared What the hit's schema declares, or null.
-	 * @param ReferenceCardDeclaration|null $card     The reference card the hit's schema declares, or null.
+	 * @param ObjectSearchHit $hit             The search hit.
+	 * @param string|null     $term            The search term, or null for filter-only.
+	 * @param string|null     $declaredSubline The subline the hit's schema declares (its search result, else its card's summary), or null.
 	 *
 	 * @return string The composed subline.
 	 *
 	 * @spec openspec/specs/unified-search-provider/spec.md
 	 * @spec openspec/specs/schema-scoped-reference-providers/spec.md#requirement-a-schema-declares-what-its-reference-card-shows-req-prp-002
 	 */
-	private function buildSubline(
-		ObjectSearchHit $hit,
-		?string $term,
-		?SearchResultDeclaration $declared = null,
-		?ReferenceCardDeclaration $card = null
-	): string {
+	private function buildSubline(ObjectSearchHit $hit, ?string $term, ?string $declaredSubline=null): string {
 		$subline = implode(' · ', $this->sublineParts(hit: $hit));
 
 		// A declared subline takes the excerpt's place; the owner, register
 		// and schema in front of it stay, so the result still says whose it is.
-		// The search result's own declaration wins over the card's summary.
-		$declaredSubline = ($declared?->subline(object: $hit->object()) ?? self::cardSummary(card: $card, object: $hit->object()));
 		if ($declaredSubline !== null) {
 			return $subline . ' — ' . $declaredSubline;
 		}
@@ -294,7 +270,7 @@ final class ObjectSearchResultFormatter implements ObjectSearchResultFormatterIn
 	 * @return string The excerpt, possibly empty.
 	 */
 	private function excerptOf(ObjectSearchHit $hit, ?string $term): string {
-		return (self::snippetText(hit: $hit) ?? $this->excerpt->of(object: $hit->object(), term: (string)$term));
+		return (self::snippetText(hit: $hit) ?? $this->links->excerpt->of(object: $hit->object(), term: (string)$term));
 	}//end excerptOf()
 
 	/**

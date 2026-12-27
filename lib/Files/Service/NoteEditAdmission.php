@@ -62,7 +62,6 @@ final class NoteEditAdmission {
 	 * @param IComment     $comment  The note.
 	 * @param NoteEdit     $edit     The edit.
 	 * @param string       $userId   The editor.
-	 * @param int          $noteId   The note id.
 	 * @param list<string> $audience The groups the note is for; empty for a note without named groups.
 	 *
 	 * @return void
@@ -72,9 +71,9 @@ final class NoteEditAdmission {
 	 *
 	 * @spec openspec/specs/file-actions/spec.md
 	 */
-	public function assertMayEdit(IComment $comment, NoteEdit $edit, string $userId, int $noteId, array $audience): void {
+	public function assertMayEdit(IComment $comment, NoteEdit $edit, string $userId, array $audience): void {
 		if ($this->lockService->isLocked(comment: $comment) === true) {
-			throw new NoteLockedException(noteId: $noteId);
+			throw new NoteLockedException(noteId: (int) $comment->getId());
 		}
 
 		if ($this->makesGroupNotePublic(edit: $edit, audience: $audience) === true

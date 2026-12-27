@@ -108,15 +108,25 @@ final class IntegrationProviderCalls {
 		$envelope = PaginatedResults::envelope(
 			$this->withTimelineVisibility(integrationId: $integrationId, rows: $rows, object: $object, requested: $visibilityParam)
 		);
+
+		return array_merge($envelope, $this->declaredExtras(provider: $provider, rows: $rows));
+	}//end list()
+
+	/**
+	 * The extra top-level keys a provider declares for its list answer, taken from that answer.
+	 *
+	 * @param IntegrationProvider $provider The provider that listed the rows.
+	 * @param array<mixed>        $rows     The provider's list answer.
+	 *
+	 * @return array<string, mixed> The declared keys present in the answer; empty when the provider declares none.
+	 */
+	private function declaredExtras(IntegrationProvider $provider, array $rows): array {
 		if (($provider instanceof DeclaresListExtraKeys) === false) {
-			return $envelope;
+			return [];
 		}
 
-		return array_merge(
-			$envelope,
-			PaginatedResults::extras(value: $rows, declared: $provider->listExtraKeys())
-		);
-	}//end list()
+		return PaginatedResults::extras(value: $rows, declared: $provider->listExtraKeys());
+	}//end declaredExtras()
 
 	/**
 	 * Keep a timeline leaf's rows on the side of the counter the caller belongs on.

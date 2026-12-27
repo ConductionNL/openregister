@@ -436,7 +436,7 @@ class CredentialBrokerService implements CredentialBrokerInterface, CredentialBr
 	 */
 	private function exchangedToken(BrokerCallRun $run): string {
 		$arguments = $this->exchangeArguments(run: $run);
-		$exchange  = $this->outbound->tokens->clientCredentials;
+		$exchange  = $this->outbound->tokens->oauth2->clientCredentials;
 		if ($run->freshToken === true) {
 			$run->tokenFromCache = false;
 			return $exchange->freshAccessToken(...$arguments)['token'];
@@ -459,7 +459,7 @@ class CredentialBrokerService implements CredentialBrokerInterface, CredentialBr
 	 */
 	private function exchangeArguments(BrokerCallRun $run): array {
 		$block = ($run->provider['tokenExchange'] ?? null);
-		if ($this->outbound->tokens->clientCredentials === null || is_array($block) === false) {
+		if ($this->outbound->tokens->oauth2->clientCredentials === null || is_array($block) === false) {
 			$this->deny(reason: 'client-credentials provider has no usable token exchange', credentialId: $run->credentialId);
 		}
 
@@ -1985,7 +1985,7 @@ class CredentialBrokerService implements CredentialBrokerInterface, CredentialBr
 			$this->deny(reason: 'provider declares the oauth2-token-set kind but carries no oauth2 block', credentialId: $run->credentialId);
 		}
 
-		if ($this->outbound->tokens->oauth2Refresh === null) {
+		if ($this->outbound->tokens->oauth2->oauth2Refresh === null) {
 			// Fail CLOSED. Without the refresh service the stored document is a
 			// token SET, not a bearer token, so falling through to the `secret`
 			// branch would inject a JSON blob into an Authorization header and read
@@ -1995,7 +1995,7 @@ class CredentialBrokerService implements CredentialBrokerInterface, CredentialBr
 
 		$address = new TokenSetAddress(credentialId: $run->credentialId, scope: $run->scope);
 
-		return $this->outbound->tokens->oauth2Refresh->accessTokenFor(
+		return $this->outbound->tokens->oauth2->oauth2Refresh->accessTokenFor(
 			target: new OAuth2RefreshTarget(credential: $run->data, provider: $run->provider, address: $address, actingUserId: $run->actingUserId)
 		);
 	}//end tokenSetAccessToken()

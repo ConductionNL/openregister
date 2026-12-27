@@ -57,47 +57,43 @@ class Version1Date20251128120000 extends SimpleMigrationStep {
 		$schema = $schemaClosure();
 
 		// Create endpoints table.
-		$this->ensureTable(
+		if ($this->ensureTable(
 			schema: $schema,
 			tableName: 'openregister_endpoints',
-			create: fn () => $this->createEndpointsTable(schema: $schema, output: $output),
-			existsLine: 'ℹ️  Endpoints table already exists',
-			output: $output
-		);
+			create: fn () => $this->createEndpointsTable(schema: $schema, output: $output)
+		) === true) {
+			$output->info('ℹ️  Endpoints table already exists');
+		}
 
 		// Create endpoint_logs table.
-		$this->ensureTable(
+		if ($this->ensureTable(
 			schema: $schema,
 			tableName: 'openregister_endpoint_logs',
-			create: fn () => $this->createEndpointLogsTable(schema: $schema, output: $output),
-			existsLine: 'ℹ️  Endpoint_logs table already exists',
-			output: $output
-		);
+			create: fn () => $this->createEndpointLogsTable(schema: $schema, output: $output)
+		) === true) {
+			$output->info('ℹ️  Endpoint_logs table already exists');
+		}
 
 		return $schema;
 	}//end changeSchema()
 
 	/**
-	 * Create the table with the creator when it is absent, then say it exists when it does.
+	 * Create the table with the creator when it is absent, and say whether it exists afterwards.
 	 *
-	 * On a real schema the table exists once created, so both lines are written then, as they always were.
+	 * On a real schema the table exists once created, so the caller writes its line then, as it always did.
 	 *
-	 * @param ISchemaWrapper $schema     The schema being changed.
-	 * @param string         $tableName  The table.
-	 * @param Closure        $create     Creates the table.
-	 * @param string         $existsLine The line written when the table exists.
-	 * @param IOutput        $output     Migration output.
+	 * @param ISchemaWrapper $schema    The schema being changed.
+	 * @param string         $tableName The table.
+	 * @param Closure        $create    Creates the table.
 	 *
-	 * @return void
+	 * @return bool Whether the table exists.
 	 */
-	private function ensureTable(ISchemaWrapper $schema, string $tableName, Closure $create, string $existsLine, IOutput $output): void {
+	private function ensureTable(ISchemaWrapper $schema, string $tableName, Closure $create): bool {
 		if ($schema->hasTable($tableName) === false) {
 			$create();
 		}
 
-		if ($schema->hasTable($tableName) === true) {
-			$output->info($existsLine);
-		}
+		return $schema->hasTable($tableName);
 	}//end ensureTable()
 
 	/**

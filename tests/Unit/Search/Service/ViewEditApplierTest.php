@@ -31,6 +31,7 @@ use OCA\OpenRegister\Search\Service\ViewAudience;
 use OCA\OpenRegister\Search\Service\ViewDefinition;
 use OCA\OpenRegister\Search\Service\ViewEdit;
 use OCA\OpenRegister\Search\Service\ViewEditApplier;
+use OCA\OpenRegister\Search\Service\ViewPresentationRules;
 use OCA\OpenRegister\Tests\Unit\Service\Support\HierarchyOnlyAccess;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
@@ -76,8 +77,10 @@ final class ViewEditApplierTest extends TestCase {
 		return new ViewEditApplier(
 			viewMapper: $this->views,
 			viewAlerts: $this->alerts,
-			schemaMapper: $this->createMock(SchemaMapperInterface::class),
-			objectAccess: new HierarchyOnlyAccess()
+			presentationRules: new ViewPresentationRules(
+				schemaMapper: $this->createMock(SchemaMapperInterface::class),
+				objectAccess: new HierarchyOnlyAccess()
+			)
 		);
 	}//end applier()
 

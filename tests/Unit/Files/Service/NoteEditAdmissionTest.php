@@ -61,20 +61,24 @@ class NoteEditAdmissionTest extends TestCase {
 		$comment = $this->createMock(IComment::class);
 		$comment->method('getActorType')->willReturn('users');
 		$comment->method('getActorId')->willReturn($uid);
+		$comment->method('getId')->willReturn('7');
 		return $comment;
 	}
 
 	public function testALockedNoteIsRefusedBeforeAnythingElse(): void {
 		$this->lockService->method('isLocked')->willReturn(true);
 
-		$this->expectException(NoteLockedException::class);
-		$this->admission->assertMayEdit(
-			comment: $this->noteBy('bob'),
-			edit: new NoteEdit(message: 'new', visibility: NoteDraft::PUBLIC_VISIBILITY),
-			userId: 'alice',
-			noteId: 7,
-			audience: ['hr']
-		);
+		try {
+			$this->admission->assertMayEdit(
+				comment: $this->noteBy('bob'),
+				edit: new NoteEdit(message: 'new', visibility: NoteDraft::PUBLIC_VISIBILITY),
+				userId: 'alice',
+				audience: ['hr']
+			);
+			$this->fail('A locked note must be refused.');
+		} catch (NoteLockedException $locked) {
+			$this->assertSame(7, $locked->getNoteId());
+		}
 	}
 
 	public function testAGroupNoteCannotBeMadePublic(): void {
@@ -83,7 +87,6 @@ class NoteEditAdmissionTest extends TestCase {
 			comment: $this->noteBy('alice'),
 			edit: new NoteEdit(visibility: ' ' . strtoupper(NoteDraft::PUBLIC_VISIBILITY) . ' '),
 			userId: 'alice',
-			noteId: 7,
 			audience: ['hr']
 		);
 	}
@@ -93,7 +96,6 @@ class NoteEditAdmissionTest extends TestCase {
 			comment: $this->noteBy('alice'),
 			edit: new NoteEdit(visibility: 'internal'),
 			userId: 'alice',
-			noteId: 7,
 			audience: ['hr']
 		);
 		$this->addToAssertionCount(1);
@@ -104,7 +106,6 @@ class NoteEditAdmissionTest extends TestCase {
 			comment: $this->noteBy('alice'),
 			edit: new NoteEdit(visibility: NoteDraft::PUBLIC_VISIBILITY),
 			userId: 'alice',
-			noteId: 7,
 			audience: []
 		);
 		$this->addToAssertionCount(1);
@@ -116,7 +117,6 @@ class NoteEditAdmissionTest extends TestCase {
 			comment: $this->noteBy('bob'),
 			edit: new NoteEdit(message: 'rewritten'),
 			userId: 'alice',
-			noteId: 7,
 			audience: []
 		);
 	}
@@ -126,7 +126,6 @@ class NoteEditAdmissionTest extends TestCase {
 			comment: $this->noteBy('bob'),
 			edit: new NoteEdit(message: 'rewritten', mayManage: true),
 			userId: 'alice',
-			noteId: 7,
 			audience: []
 		);
 		$this->addToAssertionCount(1);
@@ -137,7 +136,6 @@ class NoteEditAdmissionTest extends TestCase {
 			comment: $this->noteBy('alice'),
 			edit: new NoteEdit(message: 'rewritten'),
 			userId: 'alice',
-			noteId: 7,
 			audience: []
 		);
 		$this->addToAssertionCount(1);
@@ -148,7 +146,6 @@ class NoteEditAdmissionTest extends TestCase {
 			comment: $this->noteBy('bob'),
 			edit: new NoteEdit(visibility: 'internal'),
 			userId: 'alice',
-			noteId: 7,
 			audience: []
 		);
 		$this->addToAssertionCount(1);

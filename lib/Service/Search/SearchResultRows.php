@@ -66,17 +66,30 @@ class SearchResultRows {
 			return (string)$row->getUuid();
 		}
 
-		if (is_array($row) === false) {
-			return null;
+		if (is_array($row) === true) {
+			return $this->serialisedUuid(row: $row);
 		}
 
+		return null;
+	}//end uuidOf()
+
+	/**
+	 * The uuid a serialised object array carries: `@self.id`, else `id`.
+	 *
+	 * @param array<string, mixed> $row A serialised object array.
+	 *
+	 * @return string|null The uuid, or null when it is missing, empty or not a string.
+	 *
+	 * @spec openspec/changes/search-over-history-and-an-administered-dictionary/specs/zoeken-filteren/spec.md
+	 */
+	private function serialisedUuid(array $row): ?string {
 		$uuid = (($row['@self']['id'] ?? null) ?? ($row['id'] ?? null));
 		if (is_string($uuid) === true && $uuid !== '') {
 			return $uuid;
 		}
 
 		return null;
-	}//end uuidOf()
+	}//end serialisedUuid()
 
 	/**
 	 * The object payloads of a search result.

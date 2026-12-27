@@ -278,6 +278,32 @@ class RegistersController extends Controller implements EnvelopedDefinitionContr
 		$this->downloads = new RegisterDownloads(services: $services);
 		$this->statistics = new RegisterStatistics(services: $services);
 		$this->gitHub = new RegisterGitHubPublisher(request: $request, services: $services);
+		$this->assignSessionAndIntegrations(services: $services);
+		$this->assignMappers(services: $services);
+		$this->traceConstruction(step: 'Constructor completed.');
+	}//end __construct()
+
+	/**
+	 * Take the audit trail, schema and register mappers from the services bundle.
+	 *
+	 * @param RegistersControllerServices $services The registers controller services.
+	 *
+	 * @return void
+	 */
+	private function assignMappers(RegistersControllerServices $services): void {
+		$this->auditTrailMapper = $services->mappers->auditTrailMapper;
+		$this->schemaMapper = $services->mappers->schemaMapper;
+		$this->registerMapper = $services->mappers->registerMapper;
+	}//end assignMappers()
+
+	/**
+	 * Take the register service, the session and the integrations from the services bundle.
+	 *
+	 * @param RegistersControllerServices $services The registers controller services.
+	 *
+	 * @return void
+	 */
+	private function assignSessionAndIntegrations(RegistersControllerServices $services): void {
 		$this->registerService = $services->registers->registerService;
 		$this->userSession = $services->session->userSession;
 		$this->session = $services->session;
@@ -286,11 +312,7 @@ class RegistersController extends Controller implements EnvelopedDefinitionContr
 		$this->traceConstruction(step: 'Parent constructor called.');
 		$this->bundles = $services->integrations->bundles;
 		$this->traceConstruction(step: 'ConfigurationService assigned.');
-		$this->auditTrailMapper = $services->mappers->auditTrailMapper;
-		$this->schemaMapper = $services->mappers->schemaMapper;
-		$this->registerMapper = $services->mappers->registerMapper;
-		$this->traceConstruction(step: 'Constructor completed.');
-	}//end __construct()
+	}//end assignSessionAndIntegrations()
 
 	/**
 	 * Log one construction step at debug level.

@@ -23,13 +23,10 @@
 namespace OCA\OpenRegister\Service\Settings;
 
 use Exception;
-use OCA\OpenRegister\Kernel\Contracts\AdministrativeRetentionPeriod;
 use OCA\OpenRegister\Kernel\Contracts\AppIdentity;
-use OCA\OpenRegister\Kernel\Contracts\Compliance\AuditSettingsInterface;
 use OCA\OpenRegister\Kernel\Contracts\Processes\ProcessSettingKeysInterface;
 use OCP\IAppConfig;
 use RuntimeException;
-use InvalidArgumentException;
 
 /**
  * Handler for configuration settings operations.
@@ -48,7 +45,6 @@ use InvalidArgumentException;
  *
  * @link https://www.OpenRegister.nl
  *
- * @SuppressWarnings(PHPMD.ExcessiveClassLength)     Configuration management requires comprehensive settings methods
  * @SuppressWarnings(PHPMD.ExcessiveClassComplexity) Complex configuration validation and transformation logic
  */
 class ConfigurationSettingsHandler {
@@ -232,13 +228,7 @@ class ConfigurationSettingsHandler {
 					ProcessSettingKeysInterface::PARTY_SEARCH_DEFAULT_CAP
 				),
 			],
-			'audit' => [
-				'readEventsVisibleTo' => $this->support->auditSettings?->readEventGroups(
-					raw: $this->appConfig->getValueString(AppIdentity::APP_ID, AuditSettingsInterface::READ_EVENTS_VISIBLE_TO_KEY, '[]')
-				) ?? [],
-				// REQ-HSA-011: how long administrative audit rows are kept.
-				'administrativeRetention' => (new AdministrativeRetentionPeriod(appConfig: $this->appConfig))->period(),
-			],
+			'audit' => $this->auditSection()->read(),
 		];
 	}//end operationalSettings()
 
@@ -446,7 +436,8 @@ class ConfigurationSettingsHandler {
 	 */
 	private function storeSubmittedSections(array $data): void {
 		// Validated before anything is written, so a refused period leaves the whole save unstored.
-		$retention = $this->submittedAdministrativeRetention(audit: $data['audit'] ?? null);
+		$audit     = $this->auditSection();
+		$retention = $audit->submittedRetention(audit: $data['audit'] ?? null);
 
 		if (($data['rbac'] ?? null) !== null) {
 			$this->storeSection(key: 'rbac', values: $data['rbac']);
@@ -454,10 +445,8 @@ class ConfigurationSettingsHandler {
 
 		$this->storePartyCap(party: $data['party'] ?? null);
 		$this->storeFlowSettings(flow: $data['flow'] ?? null);
-		$this->storeAuditSettings(audit: $data['audit'] ?? null);
-		if ($retention !== null) {
-			(new AdministrativeRetentionPeriod(appConfig: $this->appConfig))->store(period: $retention);
-		}
+		$audit->storeReadEventGroups(audit: $data['audit'] ?? null);
+		$audit->storeRetention(period: $retention);
 
 		foreach (['multitenancy', 'retention'] as $key) {
 			if (($data[$key] ?? null) !== null) {
@@ -515,78 +504,13 @@ class ConfigurationSettingsHandler {
 	}//end storeFlowSettings()
 
 	/**
-	 * The administrative audit retention a save carries, validated; null when it carries none.
+	 * The `audit` block of the settings, over this handler's app config and audit module.
 	 *
-	 * @param mixed $audit The submitted `audit` block.
-	 *
-	 * @return string|null The ISO 8601 duration to store.
-	 *
-	 * @throws \InvalidArgumentException When the period is not text or not an ISO 8601 duration.
-	 *
-	 * @spec openspec/specs/audit-trail-immutable/spec.md#requirement-the-one-trail-separates-administrative-from-domain-history-req-hsa-011
-	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess) AdministrativeRetentionPeriod is a stateless helper over its arguments; there is nothing to inject.
+	 * @return AuditSettingsSection
 	 */
-	private function submittedAdministrativeRetention($audit): string|null {
-		if (is_array($audit) === false || array_key_exists('administrativeRetention', $audit) === false || $audit['administrativeRetention'] === null) {
-			return null;
-		}
-
-		if (is_string($audit['administrativeRetention']) === false) {
-			throw new InvalidArgumentException('The administrative audit retention must be an ISO 8601 duration such as P10Y.');
-		}
-
-		$period = trim($audit['administrativeRetention']);
-		AdministrativeRetentionPeriod::interval(period: $period);
-
-		return $period;
-	}//end submittedAdministrativeRetention()
-
-	/**
-	 * Store which groups see who read a record, as a JSON list of group ids.
-	 *
-	 * Only a submitted list is written: an `audit` block without one leaves the
-	 * stored value as it is, so a save that does not concern it cannot widen or
-	 * narrow it. Blank and non-text entries are dropped and each group is kept
-	 * once; an empty list means only administrators see read entries.
-	 *
-	 * @param mixed $audit The submitted `audit` block.
-	 *
-	 * @return void
-	 *
-	 * @spec openspec/specs/audit-trail-immutable/spec.md#requirement-read-entries-are-shown-only-to-the-groups-named-for-them
-	 */
-	private function storeAuditSettings($audit): void {
-		if (is_array($audit) === false || is_array($audit['readEventsVisibleTo'] ?? null) === false) {
-			return;
-		}
-
-		$groups = self::groupNames(values: $audit['readEventsVisibleTo']);
-
-		$this->appConfig->setValueString(
-			AppIdentity::APP_ID,
-			AuditSettingsInterface::READ_EVENTS_VISIBLE_TO_KEY,
-			(string)json_encode(array_values(array_unique($groups)))
-		);
-	}//end storeAuditSettings()
-
-	/**
-	 * The non-empty group names in a list, trimmed.
-	 *
-	 * @param array<int|string, mixed> $values The submitted values.
-	 *
-	 * @return array<int, string>
-	 */
-	private static function groupNames(array $values): array {
-		$groups = [];
-		foreach ($values as $group) {
-			if (is_string($group) === true && trim($group) !== '') {
-				$groups[] = trim($group);
-			}
-		}
-
-		return $groups;
-	}//end groupNames()
+	private function auditSection(): AuditSettingsSection {
+		return new AuditSettingsSection(appConfig: $this->appConfig, auditSettings: $this->support->auditSettings);
+	}//end auditSection()
 
 	/**
 	 * Get focused RBAC settings only

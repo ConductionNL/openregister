@@ -695,7 +695,6 @@ final class ConfigurationServiceFactories {
 				comparator: $comparator,
 				decision: $container->get(ShippedAuthorizationDecision::class)
 			),
-			comparator: $comparator,
 			trail: new ShippedAuditTrail(
 				audit: $container->get(RowStoreInterface::class),
 				session: $container->get('OCP\IUserSession'),

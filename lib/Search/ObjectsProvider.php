@@ -168,18 +168,35 @@ class ObjectsProvider implements IFilteringProvider {
 	) {
 		$this->fileHits       = $arms?->fileHits;
 		$this->scopeCatalog   = ($arms->scopeCatalog ?? new SearchScopeCatalog(catalog: $catalog, logger: $output->logger));
-		$this->schemaTarget   = new ObjectsSchemaTarget(
-			catalog: $catalog,
-			output: $output,
-			scopeCatalog: $this->scopeCatalog,
-			identities: ($arms->identities
-				?? new SearchProviderIdentities(l10n: $output->l10n, logger: $output->logger, claims: $this->scopeCatalog)),
-			arms: $arms
-		);
+		$this->schemaTarget   = $this->schemaTargetFor(arms: $arms);
 		$this->chunkSearch    = new ObjectsChunkSearch(container: $container, output: $output);
 		$this->fileArm        = new ObjectsFileArm(fileHits: $arms?->fileHits, output: $output);
 		$this->window         = new ObjectsSearchWindow();
 	}//end __construct()
+
+	/**
+	 * The schema target over this provider's catalogue, output and scope catalogue.
+	 *
+	 * Reads the scope catalogue, so it runs after that is set.
+	 *
+	 * @param ObjectsProviderArms|null $arms The optional arms; their identities win when given.
+	 *
+	 * @return ObjectsSchemaTarget The schema target.
+	 */
+	private function schemaTargetFor(?ObjectsProviderArms $arms): ObjectsSchemaTarget {
+		return new ObjectsSchemaTarget(
+			catalog: $this->catalog,
+			output: $this->output,
+			scopeCatalog: $this->scopeCatalog,
+			identities: ($arms->identities
+				?? new SearchProviderIdentities(
+					l10n: $this->output->l10n,
+					logger: $this->output->logger,
+					claims: $this->scopeCatalog
+				)),
+			arms: $arms
+		);
+	}//end schemaTargetFor()
 
 	/**
 	 * Returns the unique identifier for this search provider

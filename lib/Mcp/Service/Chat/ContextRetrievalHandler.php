@@ -202,6 +202,18 @@ class ContextRetrievalHandler {
 			return $agentViews;
 		}
 
+		return $this->sharedViews(agentViews: $agentViews, selectedViews: $selectedViews);
+	}//end resolveViewFilters()
+
+	/**
+	 * The views both the agent and the chat name, logged with the counts that led to them.
+	 *
+	 * @param array $agentViews    The views the agent is configured with.
+	 * @param array $selectedViews The views the chat selected.
+	 *
+	 * @return array The views in both lists.
+	 */
+	private function sharedViews(array $agentViews, array $selectedViews): array {
 		$viewFilters = array_values(array_intersect($agentViews, $selectedViews));
 		$this->logViews(
 			message: '[ContextRetrievalHandler] Using filtered views',
@@ -212,7 +224,7 @@ class ContextRetrievalHandler {
 			]
 		);
 		return $viewFilters;
-	}//end resolveViewFilters()
+	}//end sharedViews()
 
 	/**
 	 * The views the chat selected when the agent has none configured, or null when it selected none.
