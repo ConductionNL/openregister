@@ -2437,10 +2437,7 @@ class CredentialBrokerService implements CredentialBrokerInterface, CredentialBr
 		}
 
 		$rawPathPart = $this->rawPathPart(path: $path);
-
-		if (str_contains($rawPathPart, '#') === true || preg_match('/%(3f|23)/i', $rawPathPart) === 1) {
-			$this->deny(reason: 'path contains an encoded query or fragment separator', credentialId: '');
-		}
+		$this->refuseHiddenSeparators(rawPathPart: $rawPathPart);
 
 		// Single-decode, then reject traversal in the decoded form.
 		$matchPath = rawurldecode($rawPathPart);
@@ -2470,6 +2467,25 @@ class CredentialBrokerService implements CredentialBrokerInterface, CredentialBr
 
 		return $matchPath;
 	}//end normalisePath()
+
+	/**
+	 * Refuse a literal `#` or a percent-encoded `?` or `#` in the path part (#4653).
+	 *
+	 * See {@see normalisePath()}: with these refused, the single decode of the sent path part is the matched path.
+	 *
+	 * @param string $rawPathPart The path before its first literal `?`.
+	 *
+	 * @return void
+	 *
+	 * @throws CredentialAccessDeniedException When the path part carries such a separator.
+	 *
+	 * @spec openspec/specs/credential-broker/spec.md
+	 */
+	private function refuseHiddenSeparators(string $rawPathPart): void {
+		if (str_contains($rawPathPart, '#') === true || preg_match('/%(3f|23)/i', $rawPathPart) === 1) {
+			$this->deny(reason: 'path contains an encoded query or fragment separator', credentialId: '');
+		}
+	}//end refuseHiddenSeparators()
 
 	/**
 	 * The part of a caller path before its first literal `?`, as the outbound URL is split.
