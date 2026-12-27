@@ -125,7 +125,7 @@ final class NoteServiceNoteAddedEventTest extends TestCase {
 		$seen = [];
 		$this->events->expects($this->once())->method('dispatchTyped')->willReturnCallback(function (ObjectNoteAddedEvent $event) use (&$seen): void {
 			$this->order[] = 'dispatch';
-			$seen = [$event->getObjectUuid(), $event->getNoteId(), $event->getActorType(), $event->getActorId(), $event->getVisibility()];
+			$seen = [$event->getObjectUuid(), $event->getNoteId(), $event->getActorType(), $event->getActorId(), $event->getVisibility(), $event->getMessage()];
 		});
 
 		$this->service($this->events)->postNote(
@@ -134,7 +134,7 @@ final class NoteServiceNoteAddedEventTest extends TestCase {
 		);
 
 		$this->assertSame(['save', 'dispatch'], $this->order);
-		$this->assertSame(['task-1', '77', 'users', 'alice', 'internal'], $seen);
+		$this->assertSame(['task-1', '77', 'users', 'alice', 'internal', 'Graag voor vrijdag'], $seen);
 	}
 
 	public function testANoteThroughALinkIsAnnouncedAsTheLink(): void {
