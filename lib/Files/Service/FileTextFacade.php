@@ -110,12 +110,7 @@ class FileTextFacade {
 		}
 
 		try {
-			$node = $this->rootFolder->getUserFolder($userId)->getFirstNodeById($fileId);
-			if ($node instanceof File === false || $node->isReadable() === false) {
-				return null;
-			}
-
-			$text = $this->textOf(file: $node, mimeType: strtolower((string)$node->getMimeType()));
+			$text = $this->readableText(fileId: $fileId, userId: $userId);
 		} catch (Throwable $e) {
 			$this->logger->info(
 				message: '[FileTextFacade] the file gave no text',
@@ -130,6 +125,25 @@ class FileTextFacade {
 
 		return $this->sanitise(text: $text);
 	}//end extractText()
+
+	/**
+	 * The raw text of a file the user can read, or null when it is not a readable file.
+	 *
+	 * @param int    $fileId The file id.
+	 * @param string $userId The user whose folder the file is looked up in.
+	 *
+	 * @return string|null The unsanitised text.
+	 *
+	 * @throws Throwable When the folder or the file cannot be read; the caller logs it.
+	 */
+	private function readableText(int $fileId, string $userId): ?string {
+		$node = $this->rootFolder->getUserFolder($userId)->getFirstNodeById($fileId);
+		if ($node instanceof File === false || $node->isReadable() === false) {
+			return null;
+		}
+
+		return $this->textOf(file: $node, mimeType: strtolower((string)$node->getMimeType()));
+	}//end readableText()
 
 	/**
 	 * The raw text of a file, read the way its mime type asks.

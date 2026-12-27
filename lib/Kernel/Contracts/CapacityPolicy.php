@@ -106,24 +106,49 @@ final class CapacityPolicy {
 		}
 
 		foreach (self::CAPACITIES as $capacity) {
-			$rule = $stored[$capacity] ?? null;
-			if (is_array($rule) === false || in_array(($rule['decision'] ?? null), ['release', 'withhold'], true) === false) {
-				continue;
-			}
-
-			$ground = trim((string) ($rule['ground'] ?? ''));
-			if ($rule['decision'] === 'withhold' && $ground === '') {
-				$ground = (string) self::DEFAULT[$capacity]['ground'];
-			}
-
-			$rules[$capacity] = ['decision' => $rule['decision'], 'ground' => null];
-			if ($ground !== '') {
-				$rules[$capacity]['ground'] = $ground;
-			}
+			$rules[$capacity] = (self::ruleOf(rule: ($stored[$capacity] ?? null), capacity: $capacity) ?? $rules[$capacity]);
 		}
 
 		return new self(rules: $rules);
 	}//end fromStored()
+
+	/**
+	 * One capacity's stored rule, or null when it is not a rule with a known decision.
+	 *
+	 * @param mixed  $rule     The stored rule.
+	 * @param string $capacity The capacity it is for.
+	 *
+	 * @return array{decision: string, ground: string|null}|null The rule.
+	 */
+	private static function ruleOf(mixed $rule, string $capacity): ?array {
+		if (is_array($rule) === false || in_array(($rule['decision'] ?? null), ['release', 'withhold'], true) === false) {
+			return null;
+		}
+
+		$ground = self::groundOf(rule: $rule, capacity: $capacity);
+		if ($ground === '') {
+			$ground = null;
+		}
+
+		return ['decision' => $rule['decision'], 'ground' => $ground];
+	}//end ruleOf()
+
+	/**
+	 * A rule's trimmed ground; a withholding rule without one gets the capacity's default ground.
+	 *
+	 * @param array<string, mixed> $rule     The stored rule, with a known decision.
+	 * @param string               $capacity The capacity it is for.
+	 *
+	 * @return string The ground, or '' when there is none.
+	 */
+	private static function groundOf(array $rule, string $capacity): string {
+		$ground = trim((string) ($rule['ground'] ?? ''));
+		if ($rule['decision'] === 'withhold' && $ground === '') {
+			return (string) self::DEFAULT[$capacity]['ground'];
+		}
+
+		return $ground;
+	}//end groundOf()
 
 	/**
 	 * Every capacity's decision and ground, as stored and read back.
