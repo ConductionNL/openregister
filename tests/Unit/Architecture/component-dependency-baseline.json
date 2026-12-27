@@ -412,7 +412,6 @@
   "lib/Service/File/FileValidationHandler.php -> lib/Service/File/DangerousFileExtensions.php",
   "lib/Service/File/FileValidationHandler.php -> lib/Service/File/ExecutableContentDetector.php",
   "lib/Service/File/ImageRedactionService.php -> lib/Db/EntityRelation.php",
-  "lib/Service/File/UrlFileFetcher.php -> lib/Service/SecurityService.php",
   "lib/Service/File/UrlFileSource.php -> lib/Service/ApiVersion/ApiCapabilitiesService.php",
   "lib/Service/FileService.php -> lib/Service/File/FolderAccessCheck.php",
   "lib/Service/FileService.php -> lib/Service/File/ObjectFolderOptions.php",
