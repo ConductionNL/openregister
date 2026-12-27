@@ -199,4 +199,20 @@ class FederatedShareVisibilityTest extends TestCase {
 		$rendered = $this->visibility->rendered($this->share(), $this->object('a', 'org-1', ['title' => 'x']));
 		$this->assertSame('x', $rendered['title']);
 	}
+
+	/**
+	 * A share that names its fields serves only those and the object's identity (REQ-FSE-006).
+	 *
+	 * @return void
+	 */
+	public function testAShareThatNamesItsFieldsServesOnlyThose(): void {
+		$share = $this->share();
+		$share->setFields(['title']);
+
+		$rendered = $this->visibility->rendered($share, $this->object('a', 'org-1', ['title' => 'x', 'internalNote' => 'y']));
+
+		$this->assertSame('x', $rendered['title']);
+		$this->assertArrayNotHasKey('internalNote', $rendered);
+		$this->assertSame('a', $rendered['@self']['id']);
+	}
 }
