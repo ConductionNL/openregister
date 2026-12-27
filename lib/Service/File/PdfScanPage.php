@@ -109,26 +109,33 @@ class PdfScanPage {
 			return false;
 		}
 
-		$matrix = array_map('floatval', $parts);
+		[$scaleX, $skewA, $skewB, $scaleY, $left, $bottom] = array_map('floatval', $parts);
+		[$pageLeft, $pageBottom, $width, $height] = $size;
 
-		return abs($matrix[1]) < 1e-6 && abs($matrix[2]) < 1e-6 && self::fillsBox(matrix: $matrix, size: $size);
+		$placements = [
+			[$scaleX, $width, $width],
+			[$scaleY, $height, $height],
+			[$left, $pageLeft, $width],
+			[$bottom, $pageBottom, $height],
+		];
+
+		return abs($skewA) < 1e-6 && abs($skewB) < 1e-6 && self::allWithinTolerance(placements: $placements);
 	}//end coversPage()
 
 	/**
-	 * Whether an unskewed `cm` scales and places its image onto the MediaBox, within the tolerance.
+	 * Whether every value lies within the cover tolerance of its target, measured against its span.
 	 *
-	 * @param array<int, float>                             $matrix The six operands of the `cm`, as numbers.
-	 * @param array{0: float, 1: float, 2: float, 3: float} $size   Left, bottom, width and height of the MediaBox.
+	 * @param list<array{0: float, 1: float, 2: float}> $placements Value, target and span, per check.
 	 *
-	 * @return bool
+	 * @return bool True when all are within tolerance.
 	 */
-	private static function fillsBox(array $matrix, array $size): bool {
-		[$scaleX, , , $scaleY, $left, $bottom] = $matrix;
-		[$pageLeft, $pageBottom, $width, $height] = $size;
+	private static function allWithinTolerance(array $placements): bool {
+		foreach ($placements as [$value, $target, $span]) {
+			if (abs($value - $target) > (self::COVER_TOLERANCE * $span)) {
+				return false;
+			}
+		}
 
-		return abs($scaleX - $width) <= (self::COVER_TOLERANCE * $width)
-			&& abs($scaleY - $height) <= (self::COVER_TOLERANCE * $height)
-			&& abs($left - $pageLeft) <= (self::COVER_TOLERANCE * $width)
-			&& abs($bottom - $pageBottom) <= (self::COVER_TOLERANCE * $height);
-	}//end fillsBox()
+		return true;
+	}//end allWithinTolerance()
 }//end class

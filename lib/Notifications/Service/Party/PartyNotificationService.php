@@ -194,21 +194,31 @@ class PartyNotificationService {
 			return ['party' => $recipient['party'], 'address' => null, 'outcome' => $this->refusalOutcome(decision: $decision)];
 		}
 
-		$content = self::contentFor(recipient: $recipient, message: $message);
+		$content = self::contentFor(recipient: $recipient, message: $message) + ['unsubscribe' => $decision['unsubscribe']];
+		$outcome = $this->sendTo(recipient: $recipient, content: $content);
 
-		return [
-			'party' => $recipient['party'],
-			'address' => $recipient['address'],
-			'outcome' => $this->email->sendMailTo(
-				addressee: new MailAddressee(address: $recipient['address'], displayName: (string)($recipient['displayName'] ?? '')),
-				content: new MailContent(
-					subject: $content['subject'],
-					body: $this->optOut->withLink(body: $content['body'], unsubscribe: $decision['unsubscribe']),
-					unsubscribe: $decision['unsubscribe']
-				)
-			),
-		];
+		return ['party' => $recipient['party'], 'address' => $recipient['address'], 'outcome' => $outcome];
 	}//end outcomeFor()
+
+	/**
+	 * Mail one recipient its content, with the unsubscribe link in the body and
+	 * the unsubscribe header, and answer the mailer's outcome.
+	 *
+	 * @param array<string, string|null> $recipient The recipient, with an address.
+	 * @param array<string, mixed>       $content   The `subject`, `body` and `unsubscribe` link.
+	 *
+	 * @return string The mailer's outcome.
+	 */
+	private function sendTo(array $recipient, array $content): string {
+		return $this->email->sendMailTo(
+			addressee: new MailAddressee(address: $recipient['address'], displayName: (string)($recipient['displayName'] ?? '')),
+			content: new MailContent(
+				subject: $content['subject'],
+				body: $this->optOut->withLink(body: $content['body'], unsubscribe: $content['unsubscribe']),
+				unsubscribe: $content['unsubscribe']
+			)
+		);
+	}//end sendTo()
 
 	/**
 	 * What a recipient is sent: the message, or only a pointer for an address marked unverified (D-4).

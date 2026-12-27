@@ -97,13 +97,13 @@ final class PlatformSharePermissions {
 	}//end verbsFor()
 
 	/**
-	 * The object verb one permission bit maps to.
+	 * The object verb one set bit grants.
 	 *
-	 * @param int $bit The bit.
+	 * @param int $bit The single bit.
 	 *
 	 * @throws InvalidArgumentException When the bit maps to no object verb (naming it).
 	 *
-	 * @return string
+	 * @return string The verb.
 	 */
 	private function verbOf(int $bit): string {
 		if (isset(self::MAPPED[$bit]) === false) {

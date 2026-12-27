@@ -76,38 +76,53 @@ final class ImageRegion {
 			throw new InvalidArgumentException('A region must be an object.');
 		}
 
-		$page = self::pageOf(value: ($region['page'] ?? null));
-
-		$type = ($region['entityType'] ?? null);
-		if (is_string($type) === false || trim($type) === '') {
-			throw new InvalidArgumentException('A region needs an entityType.');
-		}
+		$page = self::pageOf(region: $region);
+		$type = self::entityTypeOf(region: $region);
 
 		return new self(
 			page: $page,
 			box: OcrWords::box(value: ($region['box'] ?? null), label: 'region.box'),
-			entityType: strtoupper(trim($type)),
+			entityType: $type,
 			confidence: self::confidenceOf(value: ($region['confidence'] ?? null)),
 			source: $source
 		);
 	}//end fromDetector()
 
 	/**
-	 * A detector's page, checked: null, or a whole number from 1.
+	 * The region's page: null for the whole document, else a whole number from 1.
 	 *
-	 * @param mixed $value The page as the detector gave it.
+	 * @param array<string, mixed> $region The detector's region.
 	 *
-	 * @return int|null
+	 * @return int|null The page.
 	 *
-	 * @throws InvalidArgumentException When the page is neither.
+	 * @throws InvalidArgumentException When the page is neither null nor a whole number from 1.
 	 */
-	private static function pageOf(mixed $value): int|null {
-		if ($value !== null && (is_int($value) === false || $value < 1)) {
+	private static function pageOf(array $region): ?int {
+		$page = ($region['page'] ?? null);
+		if ($page !== null && (is_int($page) === false || $page < 1)) {
 			throw new InvalidArgumentException('A region page must be null or a whole number from 1.');
 		}
 
-		return $value;
+		return $page;
 	}//end pageOf()
+
+	/**
+	 * The region's entity type, trimmed and in upper case.
+	 *
+	 * @param array<string, mixed> $region The detector's region.
+	 *
+	 * @return string The entity type.
+	 *
+	 * @throws InvalidArgumentException When the region has no entity type.
+	 */
+	private static function entityTypeOf(array $region): string {
+		$type = ($region['entityType'] ?? null);
+		if (is_string($type) === false || trim($type) === '') {
+			throw new InvalidArgumentException('A region needs an entityType.');
+		}
+
+		return strtoupper(trim($type));
+	}//end entityTypeOf()
 
 	/**
 	 * A detector's confidence, checked: a number from 0 to 1.

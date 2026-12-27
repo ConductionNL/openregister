@@ -138,12 +138,12 @@ class LinkJourneyGuard {
 	 *
 	 * @return string|null The refusal, or null.
 	 */
-	private function fitRefusal(ObjectEntity $object, JourneyDefinition $journey): string|null {
+	private function fitRefusal(ObjectEntity $object, JourneyDefinition $journey): ?string {
 		if (($journey->body['mode'] ?? null) !== self::MODE_UPDATE) {
 			return 'The journey this link names does not change an existing record: its mode is not update.';
 		}
 
-		$writes = self::writesOf(journey: $journey);
+		$writes = self::allWrites(journey: $journey);
 		if ($writes === []) {
 			return 'The journey this link names writes nothing.';
 		}
@@ -158,20 +158,20 @@ class LinkJourneyGuard {
 	}//end fitRefusal()
 
 	/**
-	 * Every write of every step of the journey.
+	 * Every write the journey's steps declare, in step order.
 	 *
 	 * @param JourneyDefinition $journey The journey.
 	 *
-	 * @return array<int, array<string, mixed>>
+	 * @return list<array<string, mixed>> The writes.
 	 */
-	private static function writesOf(JourneyDefinition $journey): array {
+	private static function allWrites(JourneyDefinition $journey): array {
 		$writes = [];
 		foreach ($journey->stepIds() as $stepId) {
 			$writes = array_merge($writes, $journey->writesOf(stepId: $stepId));
 		}
 
 		return $writes;
-	}//end writesOf()
+	}//end allWrites()
 
 	/**
 	 * The journey object, read with the rules off; null when it is not a journey that can be read.

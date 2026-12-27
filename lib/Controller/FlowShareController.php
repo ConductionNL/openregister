@@ -120,6 +120,17 @@ class FlowShareController extends Controller {
 			return $denied;
 		}
 
+		return $this->sharesUpdated(id: $id);
+	}//end updateShares()
+
+	/**
+	 * Store the posted share list on the flow.
+	 *
+	 * @param string $id The flow uuid.
+	 *
+	 * @return JSONResponse `{ owner, sharedWith }`, 400, 403 or 404.
+	 */
+	private function sharesUpdated(string $id): JSONResponse {
 		try {
 			$flow = $this->flows->updateShares(uuid: $id, entries: $this->request->getParam('sharedWith'));
 		} catch (DoesNotExistException $e) {
@@ -131,7 +142,7 @@ class FlowShareController extends Controller {
 		}
 
 		return new JSONResponse(self::shareBody(flow: $flow));
-	}//end updateShares()
+	}//end sharesUpdated()
 
 	/**
 	 * The flows other people shared with the caller, with the permission each grants.
@@ -152,16 +163,26 @@ class FlowShareController extends Controller {
 		$offset = max(0, (int)$this->request->getParam('offset', 0));
 		$flows  = $this->flows->sharedWithCaller(query: new ListQuery(limit: $limit, offset: $offset));
 
+		return new JSONResponse(['results' => self::asRecipientSees(flows: $flows), 'limit' => $limit, 'offset' => $offset]);
+	}//end sharedWithMe()
+
+	/**
+	 * The flows as a recipient sees them: the flow, not who else it is shared with.
+	 *
+	 * @param iterable<Flow> $flows The flows shared with the caller.
+	 *
+	 * @return array<int, array<string, mixed>>
+	 */
+	private static function asRecipientSees(iterable $flows): array {
 		$results = [];
 		foreach ($flows as $flow) {
 			$json = $flow->jsonSerialize();
-			// The recipient sees the flow, not who else it is shared with.
 			unset($json['sharedWith']);
 			$results[] = $json;
 		}
 
-		return new JSONResponse(['results' => $results, 'limit' => $limit, 'offset' => $offset]);
-	}//end sharedWithMe()
+		return $results;
+	}//end asRecipientSees()
 
 	/**
 	 * A 401 without a session, a 403 without `flow.read`, else null.
