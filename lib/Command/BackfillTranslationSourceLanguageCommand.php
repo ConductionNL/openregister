@@ -70,22 +70,9 @@ class BackfillTranslationSourceLanguageCommand extends Command {
 	#[\Override]
 	protected function configure(): void {
 		$this->setName(name: 'openregister:translations:backfill-source-language')
-			->setDescription(
-				'Back-fill openregister_translations.source_language from each register default. Idempotent.'
-			)
-			->addOption(
-				'batch-size',
-				null,
-				InputOption::VALUE_REQUIRED,
-				'Maximum rows updated per register pass.',
-				'1000'
-			)
-			->addOption(
-				'dry-run',
-				null,
-				InputOption::VALUE_NONE,
-				'Report rows that would be updated without writing.'
-			);
+			->setDescription('Back-fill openregister_translations.source_language from each register default. Idempotent.')
+			->addOption('batch-size', null, InputOption::VALUE_REQUIRED, 'Maximum rows updated per register pass.', '1000')
+			->addOption('dry-run', null, InputOption::VALUE_NONE, 'Report rows that would be updated without writing.');
 	}//end configure()
 
 	/**
