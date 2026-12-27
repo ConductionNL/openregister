@@ -63,26 +63,30 @@ class DecisionAuditNotifier {
 	 * @return void
 	 */
 	public function audit(EntityRelation $relation, DecisionMetadataChange $change): void {
-		$userId = ($change->actingUser?->getUID() ?? 'system');
+		$this->auditTrailMapper->insert($this->entry(relation: $relation, change: $change));
+	}//end audit()
 
+	/**
+	 * Build the audit-trail entry for one decision-metadata write.
+	 *
+	 * @param EntityRelation         $relation The relation as stored now.
+	 * @param DecisionMetadataChange $change   The changed fields and the acting user.
+	 *
+	 * @return AuditTrail The entry, not yet stored.
+	 */
+	private function entry(EntityRelation $relation, DecisionMetadataChange $change): AuditTrail {
 		$auditTrail = new AuditTrail();
 		$auditTrail->setUuid(\Symfony\Component\Uid\Uuid::v4()->toRfc4122());
 		$auditTrail->setAction('entity_relation_decision_updated');
-		$auditTrail->setUser($userId);
+		$auditTrail->setUser(($change->actingUser?->getUID() ?? 'system'));
 		// ADR-005: actor is the UID only. Display name is PII; do not
 		// persist it on entity-relation decision audit entries.
 		$auditTrail->setUserName(null);
 		$auditTrail->setCreated(new DateTime());
-		$auditTrail->setChanged(
-			[
-				'subjectType' => 'openregister_entity_relations',
-				'subjectId' => (int)$relation->getId(),
-				'fields' => $change->changedFields,
-			]
-		);
-
-		$this->auditTrailMapper->insert($auditTrail);
-	}//end audit()
+		$subject = ['subjectType' => 'openregister_entity_relations', 'subjectId' => (int)$relation->getId()];
+		$auditTrail->setChanged(($subject + ['fields' => $change->changedFields]));
+		return $auditTrail;
+	}//end entry()
 
 	/**
 	 * Tell listeners a relation's decision metadata changed.
