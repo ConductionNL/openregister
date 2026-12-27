@@ -209,3 +209,6 @@ pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=prese
 - 2026-12-27T13:14:00Z rc-2 run-end 40m reason:other: time used, ladder worked (2 reviews, 10 phpmd slices on launchpad#4810) stories:ConductionNL/launchpad#4810
 - 2026-12-27T21:11:55Z rc-2 end ConductionNL/shillinq#4545 last scenario of the vendor spec tested (PR #4771); coverage slices opened in shillinq (#4772 #4773 #4774 #4797) and humaniq (#1872 #1873 #1875 #1877 #1879); closed pipelinq#5947 and shillinq#4539 after their PRs merged; approved 17 PRs (humaniq #1874, openregister #19212 #19222 #19244 #16601, learniq #3768 #3769, shillinq #4776 #4777 #4778 #4780 #4781 #4783 #4789 #4790 #4792)
 - 2026-12-27T21:11:55Z rc-2 run-end 38m reason:other: review queue emptied and the free coverage slices I could verify were opened; the one large PR left (openregister#17546, 5,700 lines) is too big to read whole in the time left stories:ConductionNL/shillinq#4545,ConductionNL/shillinq#4223,ConductionNL/humaniq#1748
+- 2026-12-27T21:36:38Z rc-2 start
+pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-27T21:38:37Z rc-2 run-end 12m reason:error: auto mode blocked posting the APPROVE review on portaliq#5502; claim released stories:ConductionNL/portaliq#5502
