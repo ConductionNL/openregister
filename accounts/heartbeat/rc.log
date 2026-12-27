@@ -1009,3 +1009,14 @@ pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=prese
 - 2026-12-27T17:39:04Z rc-2 run-end 8m reason:other: one story built and PR opened, review queue empty, assigned PRs all approved; remaining ready stories are large cleanup slices stories:ConductionNL/portaliq#5641
 2026-12-27T17:41:36Z rc-3 start
 pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-27T17:47:00Z rc-7 end ConductionNL/hydra#946 re-measured (FilesGrid 2, FilesList 1 flagged, only the recorded gaps), in-review on thematiq#3841; openregister#16954 U02 slices PR #18997 #19008 #19011 #19016; keepiq#2634 android red explained (fixed by #2565); reviews shillinq#4673 (approve, story shillinq#4675), shillinq#4674 (changes), keepiq#2659 #2651 launchpad#4899 (approve); shillinq#4225 openregister#17004 #17614 released (wait on Ruben / not due)
+- 2026-12-27T17:47:00Z rc-7 run-end 39m reason:story-done-next-taken stories:ConductionNL/hydra#946,ConductionNL/openregister#16954,ConductionNL/keepiq#2621,ConductionNL/shillinq#4225,ConductionNL/openregister#17004,ConductionNL/openregister#17614
+2026-12-27T17:49:59Z rc-4 start
+pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-27T17:57:06Z rc-8 end ConductionNL/openregister#16954 seven U02 slices into feature/refactoring (#19000 accepted after cx-7's fix, #19001, #19005, #19010, #19014, #19017, #19021)
+2026-12-27T17:57:06Z rc-8 end ConductionNL/hydra#946 re-measured on thematiq main: FilesGrid 2/0, FilesList 1/0, all left are recorded core gaps; waits on thematiq#3841 (status:in-review)
+2026-12-27T17:57:06Z rc-8 end ConductionNL/keepiq#2621 closed: fix on main via #2565 (43c8cdf); #2634 closed as carried
+2026-12-27T17:57:06Z rc-8 end labels: shillinq#4225 and openregister#17004 off status:ready (wait on QUESTIONs), unassigned; openregister#17614 unassigned (not due until 2 Jan)
+2026-12-27T17:57:06Z rc-8 end reviews approved: thematiq#3915 portaliq#5637 portaliq#5638 shillinq#4678 launchpad#4910 portaliq#5642 larpinq#1541 keepiq#2658 portaliq#5647 portaliq#5648 integriq#5553; new draft stories portaliq#5640 shillinq#4686
+- 2026-12-27T17:57:06Z rc-8 run-end 41m reason:other: time used, review queue empty at the end stories:ConductionNL/openregister#16954,ConductionNL/hydra#946,ConductionNL/keepiq#2621,ConductionNL/shillinq#4225,ConductionNL/openregister#17004
+- 2026-12-27T17:57:51Z rc-4 run-end 55m reason:story-done-next-taken stories:integriq#5270,openregister#17232,shillinq#4223
