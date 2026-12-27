@@ -40,16 +40,15 @@ interface ConfigDiscoveryInterface {
 	 * browse UI — never installs.
 	 *
 	 * @param string $topic The discovery topic to search for.
-	 * @param string|null $credentialId Optional broker credential for an authenticated search.
-	 * @param string|null $appId The app the broker calls are made for; OpenRegister when null.
-	 * @param string|null $actingUserId The acting user for a sessionless call, or null.
+	 * @param GitHubReadAccess|null $access Who the search is made as: a broker credential and the app and
+	 *                                      acting user it names; anonymous as OpenRegister when null.
 	 *
 	 * @return array<int, array<string, mixed>> The discovered repositories as
 	 *                                          `{repo, name, description, url, stars, updated, topics}` cards.
 	 *
 	 * @spec openspec/changes/federated-config-sharing/specs/federated-config-sharing/spec.md
 	 */
-	public function discover(string $topic, ?string $credentialId = null, ?string $appId = null, ?string $actingUserId = null): array;
+	public function discover(string $topic, ?GitHubReadAccess $access = null): array;
 
 	/**
 	 * Discover published bundles and say how the search went.

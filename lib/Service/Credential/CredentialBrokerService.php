@@ -672,6 +672,7 @@ class CredentialBrokerService implements CredentialBrokerInterface, CredentialBr
 	 * @spec openspec/specs/credential-broker/spec.md
 	 * @spec openspec/specs/credential-broker/spec.md#requirement-a-token-set-is-never-resolved-app-side
 	 */
+	#[\Override]
 	public function resolveInjectableFor(InjectableSecretRequest $request): ?string {
 		$request = $this->byUuid(request: $request);
 		// Guard 1 — access (per-object IDOR): scope-dispatched owner/membership check.
@@ -2363,13 +2364,7 @@ class CredentialBrokerService implements CredentialBrokerInterface, CredentialBr
 		$rules = ($run->provider['allowRules'] ?? []);
 		if (is_array($rules) === true) {
 			foreach ($rules as $rule) {
-				if (is_array($rule) === false) {
-					continue;
-				}
-
-				$ruleMethod = strtoupper((string)($rule['method'] ?? ''));
-				$rulePattern = (string)($rule['pathPattern'] ?? '');
-				if ($ruleMethod === $method && $rulePattern !== '' && fnmatch($rulePattern, $matchPath) === true) {
+				if ($this->ruleAllows(rule: $rule, method: $method, matchPath: $matchPath) === true) {
 					return;
 				}
 			}
@@ -2377,6 +2372,24 @@ class CredentialBrokerService implements CredentialBrokerInterface, CredentialBr
 
 		$this->deny(reason: 'no allow-rule matches ' . $method . ' ' . $matchPath, credentialId: $run->credentialId);
 	}//end assertRuleAllowed()
+
+	/**
+	 * Whether one allow-rule names the method and a path pattern that matches the path.
+	 *
+	 * @param mixed  $rule      The allow-rule from the provider entry.
+	 * @param string $method    The upper-cased HTTP method.
+	 * @param string $matchPath The normalised path, query stripped.
+	 *
+	 * @return bool
+	 */
+	private function ruleAllows(mixed $rule, string $method, string $matchPath): bool {
+		if (is_array($rule) === false) {
+			return false;
+		}
+
+		$rulePattern = (string)($rule['pathPattern'] ?? '');
+		return strtoupper((string)($rule['method'] ?? '')) === $method && $rulePattern !== '' && fnmatch($rulePattern, $matchPath) === true;
+	}//end ruleAllows()
 
 	/**
 	 * Guard 4 — build the resolved URL and verify its host equals the provider host.
