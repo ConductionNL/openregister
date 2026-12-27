@@ -230,4 +230,31 @@ class GrantHoldTest extends TestCase {
 		$this->assertNull($this->hold(share: 100.0)->hold(target: $this->schema(), document: ['title' => 'x'], requestedBy: 'anna'));
 		$this->assertSame([], $this->facts);
 	}//end testAnEditWithoutAnAuthorizationIsNotHeld()
+
+	/**
+	 * A held grant whose generated id is all digits is still found, confirmed and removed.
+	 *
+	 * @return void
+	 */
+	public function testAHeldGrantWhoseIdIsAllDigitsIsFoundAgain(): void {
+		$id = '1779701412537499';
+		$this->config[GrantHold::HELD_KEY] = (string) json_encode(
+			(object) [
+				$id => [
+					'id'            => $id,
+					'kind'          => 'schema',
+					'targetId'      => 7,
+					'name'          => 'Medewerkers',
+					'authorization' => ['read' => ['iedereen']],
+					'requestedBy'   => 'anna',
+				],
+			]
+		);
+		$hold = $this->hold(share: 40.0);
+
+		$this->assertArrayHasKey($id, $hold->all());
+		$confirmed = $hold->confirm(id: $id, confirmedBy: 'bert');
+		$this->assertSame(['read' => ['iedereen']], $confirmed['authorization']);
+		$this->assertSame([], $hold->all());
+	}//end testAHeldGrantWhoseIdIsAllDigitsIsFoundAgain()
 }//end class

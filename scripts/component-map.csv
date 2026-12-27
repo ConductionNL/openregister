@@ -860,6 +860,8 @@ Db/MagicMapper/ArrayElementFilter.php,58,Db,Service,Service/Db/MagicMapper/Array
 Db/MagicMapper/DeletedFilter.php,54,Db,Service,Service/Db/MagicMapper/DeletedFilter.php,0,,Core
 Db/MagicMapper/SqliteCatalogue.php,,Db,,,,,Core
 Db/MagicMapper/DeletedMarkerTally.php,,Db,,,,,Core
+Db/MagicMapper/PredicateMap.php,,Db,,,,,Core
+Db/MagicMapper/PredicateMapBuilder.php,,Db,,,,,Core
 Db/MagicMapper/DeletedScanTable.php,,Db,,,,,Core
 Db/MagicMapper/DeletionMoment.php,,Db,,,,,Core
 Db/MagicMapper/DeferredChange.php,,Db,,,,,Core
@@ -2641,6 +2643,7 @@ Service/Federation/OcmShareSender.php,,Service,,,,,Integrations
 Service/Federation/RemoteShareNotification.php,50,Service,Access,Access/Service/Federation/RemoteShareNotification.php,0,,Integrations
 Service/Federation/ShareGrantor.php,57,Service,Access,Access/Service/Federation/ShareGrantor.php,0,367,Core
 Service/Federation/ShareCrosses.php,,Service,,,,,Integrations
+Service/Federation/ShareFields.php,,Service,,,,,Integrations
 Service/Federation/RemoteRecipientGate.php,,Service,,,,,Integrations
 Service/Federation/ShareTargets.php,60,Service,Access,Access/Service/Federation/ShareTargets.php,0,,Core
 Service/FederationShareService.php,116,Service,Integrations,Integrations/Service/FederationShareService.php,4,,Integrations
@@ -6732,3 +6735,7 @@ Kernel/Contracts/Core/RecordOwnerAssignmentInterface.php,,Kernel,,,,,Core
 Kernel/Contracts/Core/OwnerTarget.php,,Kernel,,,,,Core
 Kernel/Contracts/Core/OwnerHandoff.php,,Kernel,,,,,Core
 Service/SchemaImport/Rdf/,,Service,,,,,Core
+Service/Sparql/Parser/SparqlSyntaxException.php,48,Service,Service,Service/Sparql/Parser/SparqlSyntaxException.php,0,,Core
+Service/Sparql/Parser/Token.php,50,Service,Service,Service/Sparql/Parser/Token.php,0,,Core
+Service/Sparql/Parser/TokenType.php,41,Service,Service,Service/Sparql/Parser/TokenType.php,0,,Core
+Service/Sparql/Parser/Tokeniser.php,182,Service,Service,Service/Sparql/Parser/Tokeniser.php,0,,Core
