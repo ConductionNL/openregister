@@ -66,11 +66,11 @@ class ReportSectionQuery {
 	 */
 	public function data(ReportSectionSource $source, array $section, ReportPeriod $period, array $sets=[]): array {
 		if ($source->statusField !== null) {
-			return ['groups' => $this->statusHistoryGroups(source: $source, section: $section, period: $period)];
+			return ['groups' => $this->statusHistoryGroups(section: $section, span: new ReportSectionSpan(source: $source, period: $period))];
 		}
 
 		if ((string)($section['type'] ?? 'grouped') === 'series') {
-			return ['groups' => $this->seriesGroups(source: $source, section: $section, period: $period)];
+			return ['groups' => $this->seriesGroups(section: $section, span: new ReportSectionSpan(source: $source, period: $period))];
 		}
 
 		$filter = $period->narrow(filter: $source->filter, field: $source->dateField);
@@ -104,9 +104,8 @@ class ReportSectionQuery {
 	/**
 	 * A section over a status history: transitions and the time spent before each.
 	 *
-	 * @param ReportSectionSource  $source  Where the section counts, with its status field.
 	 * @param array<string, mixed> $section The section.
-	 * @param ReportPeriod         $period  The period, which narrows the objects on the date field.
+	 * @param ReportSectionSpan    $span    Where the section counts, with its status field, and the period that narrows the objects on the date field.
 	 *
 	 * @return array<int, array<string, mixed>> The groups.
 	 *
@@ -114,12 +113,12 @@ class ReportSectionQuery {
 	 *
 	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-configurable-report-templates
 	 */
-	private function statusHistoryGroups(ReportSectionSource $source, array $section, ReportPeriod $period): array {
+	private function statusHistoryGroups(array $section, ReportSectionSpan $span): array {
 		if ($this->history === null) {
 			throw new InvalidArgumentException('A status history section is not available here');
 		}
 
-		return $this->history->groups(source: $source, section: $section, filter: $period->narrow(filter: $source->filter, field: $source->dateField));
+		return $this->history->groups(source: $span->source, section: $section, filter: $span->narrowedFilter());
 	}//end statusHistoryGroups()
 
 	/**
@@ -218,36 +217,35 @@ class ReportSectionQuery {
 	/**
 	 * A series section: one labelled bucket per interval of the period, none missing.
 	 *
-	 * @param ReportSectionSource  $source  Where the section counts.
 	 * @param array<string, mixed> $section The section.
-	 * @param ReportPeriod         $period  The period.
+	 * @param ReportSectionSpan    $span    Where the section counts and the period.
 	 *
 	 * @return array<int, array<string, mixed>>
 	 */
-	private function seriesGroups(ReportSectionSource $source, array $section, ReportPeriod $period): array {
+	private function seriesGroups(array $section, ReportSectionSpan $span): array {
 		$gap = strtolower((string)($section['interval'] ?? 'month'));
-		$range = ['from' => $period->from, 'to' => $period->exclusiveEnd()];
-		$query = $this->seriesQuery(source: $source, gap: $gap, range: $range);
+		$query = $this->seriesQuery(span: $span, gap: $gap);
 
-		return $period->labelledSeries(groups: ($this->run(source: $source, query: $query)['groups'] ?? []), gap: $gap);
+		return $span->period->labelledSeries(groups: ($this->run(source: $span->source, query: $query)['groups'] ?? []), gap: $gap);
 	}//end seriesGroups()
 
 	/**
 	 * The validated count-per-interval query of a series section.
 	 *
-	 * @param ReportSectionSource               $source Where the section counts.
-	 * @param string                            $gap    The interval.
-	 * @param array{from: mixed, to: mixed}     $range  The period, its end exclusive.
+	 * @param ReportSectionSpan $span Where the section counts and the period, its end exclusive.
+	 * @param string            $gap  The interval.
 	 *
 	 * @return AggregationQuery The query.
 	 */
-	private function seriesQuery(ReportSectionSource $source, string $gap, array $range): AggregationQuery {
+	private function seriesQuery(ReportSectionSpan $span, string $gap): AggregationQuery {
+		$source = $span->source;
+
 		return $this->services->validator->validate(
 			input: [
 				'field' => $source->dateField,
 				'interval' => $gap,
-				'from' => $range['from'],
-				'to' => $range['to'],
+				'from' => $span->period->from,
+				'to' => $span->period->exclusiveEnd(),
 				'metric' => AggregationQuery::METRIC_COUNT,
 				'metricField' => null,
 				'filter' => $source->filter,
