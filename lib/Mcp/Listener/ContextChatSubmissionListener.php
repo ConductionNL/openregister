@@ -59,19 +59,15 @@ use OCA\OpenRegister\Db\SchemaMapperInterface;
 use OCA\OpenRegister\Event\ObjectCreatedEvent;
 use OCA\OpenRegister\Event\ObjectDeletedEvent;
 use OCA\OpenRegister\Event\ObjectUpdatedEvent;
-use OCA\OpenRegister\Exception\AuthorizationUnresolvableException;
 use OCA\OpenRegister\Kernel\Contracts\Integrations\ContextChatObjectListenerInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\ListenerDeferralInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\ObjectAccessInterface;
 use OCA\OpenRegister\Service\Deferral\DeferralOptions;
 use OCA\OpenRegister\Kernel\Contracts\Core\DeferredEntry;
-use OCA\OpenRegister\Service\Object\GroupRuleRequest;
 use OCP\ContextChat\ContentItem;
 use OCP\ContextChat\IContentManager;
 use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventListener;
-use OCP\IUser;
-use OCP\IUserManager;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use Throwable;
@@ -82,15 +78,6 @@ use Throwable;
  * @spec openspec/specs/context-chat-provider/spec.md
  */
 class ContextChatSubmissionListener implements IEventListener, ContextChatSubmissionListenerInterface, ContextChatObjectListenerInterface {
-
-	/**
-	 * Request-scoped cache of "seen" (logged in at least once) user ids,
-	 * used as the broadcast audience for a publicly-readable object whose
-	 * authorization does not name specific groups. Populated lazily.
-	 *
-	 * @var string[]|null
-	 */
-	private ?array $seenUserIdsCache = null;
 
 	/**
 	 * Container, for the lazy IContentManager resolve.
@@ -107,11 +94,11 @@ class ContextChatSubmissionListener implements IEventListener, ContextChatSubmis
 	private readonly SchemaMapperInterface $schemaMapper;
 
 	/**
-	 * User manager, for the broadcast-audience fallback.
+	 * Resolves who may read a publicly readable object.
 	 *
-	 * @var IUserManager
+	 * @var ContextChatAudience
 	 */
-	private readonly IUserManager $userManager;
+	private readonly ContextChatAudience $audience;
 
 	/**
 	 * PSR logger.
@@ -160,13 +147,17 @@ class ContextChatSubmissionListener implements IEventListener, ContextChatSubmis
 	 */
 	public function __construct(
 		ContextChatSubmissionServices $services,
-		private readonly ObjectAccessInterface $permissionHandler,
+		ObjectAccessInterface $permissionHandler,
 	) {
 		$this->container = $services->container;
 		$this->schemaMapper = $services->schemaMapper;
-		$this->userManager = $services->userManager;
 		$this->logger = $services->logger;
 		$this->deferral = $services->deferral;
+		$this->audience = new ContextChatAudience(
+			permissionHandler: $permissionHandler,
+			userManager: $services->userManager,
+			logger: $services->logger
+		);
 	}//end __construct()
 
 	/**
@@ -335,7 +326,7 @@ class ContextChatSubmissionListener implements IEventListener, ContextChatSubmis
 			return false;
 		}
 
-		$audience = $this->resolvePublicReadAudience(object: $object, schema: $schema);
+		$audience = $this->audience->publicReaders(object: $object, schema: $schema);
 		if ($audience === null) {
 			// Not publicly readable: remove any previously-submitted content
 			// rather than resubmitting a now-depublished object.
@@ -400,82 +391,6 @@ class ContextChatSubmissionListener implements IEventListener, ContextChatSubmis
 			return null;
 		}
 	}//end resolveSchema()
-
-	/**
-	 * Determine whether the `public` group would be granted `read` on this
-	 * object under the schema's currently-resolved authorization — the
-	 * living equivalent of the removed `@self.published` predicate — and,
-	 * when so, resolve the audience of user ids Context Chat should grant
-	 * access to for this content item.
-	 *
-	 * @param ObjectEntity $object The object being evaluated.
-	 * @param Schema $schema The object's schema.
-	 *
-	 * @return string[]|null The audience (non-empty list of user ids), or null when not publicly readable.
-	 *
-	 * @spec openspec/specs/context-chat-provider/spec.md#requirement-only-opted-in-published-objects-are-submitted-to-context-chat
-	 */
-	private function resolvePublicReadAudience(ObjectEntity $object, Schema $schema): ?array {
-		try {
-			$authorization = $this->permissionHandler->resolveAuthorization(schema: $schema, object: $object);
-		} catch (AuthorizationUnresolvableException $e) {
-			// Fail-closed: an unresolvable authorization must never submit.
-			return null;
-		}
-
-		$isPubliclyReadable = $this->permissionHandler->hasGroupPermission(
-			request: (new GroupRuleRequest(authorization: $authorization, action: 'read'))
-				->forGroup(groupId: 'public', userGroup: null)
-				->onObject(data: $object->getMatchEnvelope(), organisation: $object->getOrganisation())
-		);
-
-		if ($isPubliclyReadable === false) {
-			return null;
-		}
-
-		// Prefer a concrete, group-scoped reader list when the schema names
-		// specific groups; fall back to every seen user for a genuinely
-		// open/broadcast schema (Context Chat's ContentItem::$users contract
-		// requires a non-empty audience — an empty list is interpreted as
-		// "remove from the knowledge base").
-		$readers = $this->permissionHandler->getReadableByUsers(object: $object);
-		if ($readers !== []) {
-			return $readers;
-		}
-
-		return $this->allSeenUserIds();
-	}//end resolvePublicReadAudience()
-
-	/**
-	 * Lazily resolve and cache every "seen" (previously logged in) user id
-	 * on this instance, for the broadcast-audience fallback.
-	 *
-	 * @return string[] User ids.
-	 */
-	private function allSeenUserIds(): array {
-		if ($this->seenUserIdsCache !== null) {
-			return $this->seenUserIdsCache;
-		}
-
-		$userIds = [];
-		try {
-			$this->userManager->callForSeenUsers(
-				function (IUser $user) use (&$userIds): bool {
-					$userIds[] = $user->getUID();
-					// True keeps callForSeenUsers going; false would stop it.
-					return true;
-				}
-			);
-		} catch (Throwable $e) {
-			$this->logger->warning(
-				message: '[ContextChatSubmissionListener] Failed to enumerate seen users for broadcast audience',
-				context: ['file' => __FILE__, 'line' => __LINE__, 'error' => $e->getMessage()]
-			);
-		}
-
-		$this->seenUserIdsCache = $userIds;
-		return $userIds;
-	}//end allSeenUserIds()
 
 	/**
 	 * Build and submit a `ContentItem` for an object.
