@@ -866,7 +866,7 @@ class DocumentProcessingHandler implements DocumentProcessingHandlerInterface {
 		$burned = $this->recordBurnedFindings(file: $file, regions: $regions);
 
 		// The burned copy is verified like a text-path copy, so the caller reads a verdict.
-		$this->verifyWrittenCopy(output: $anonymized, replacements: self::burnedValues(burned: $burned));
+		$this->verifyWrittenCopy(output: $anonymized, replacements: $this->burnedFindings()->values(burned: $burned));
 		$this->persistAnonymisationLog(node: $file, replacements: count($regions));
 
 		return $anonymized;
@@ -880,11 +880,11 @@ class DocumentProcessingHandler implements DocumentProcessingHandlerInterface {
 	 * @param File                                             $file    The image.
 	 * @param list<\OCA\OpenRegister\Service\File\ImageRegion> $regions The regions burned.
 	 *
-	 * @return array<int, array<string, mixed>> The burned rows, as {@see burnedRows()} gives them.
+	 * @return array<int, array<string, mixed>> The burned rows, as {@see BurnedFindings::rows()} gives them.
 	 */
 	private function recordBurnedFindings(File $file, array $regions): array {
 		$fileId = $this->sourceFileId(node: $file);
-		$burned = $this->burnedRows(fileId: $fileId, regions: $regions);
+		$burned = $this->burnedFindings()->rows(fileId: $fileId, regions: $regions);
 		if ($fileId > 0 && $regions !== []) {
 			foreach ($burned as $row) {
 				$this->lastPlaceholderMap[(string)$row['entity_id']] = '[' . $this->localizeEntityType(entityType: (string)$row['entity_type']) . ']';
@@ -895,85 +895,6 @@ class DocumentProcessingHandler implements DocumentProcessingHandlerInterface {
 
 		return $burned;
 	}//end recordBurnedFindings()
-
-	/**
-	 * The burned values as a replacement map onto the empty string, for the residual-text check.
-	 *
-	 * @param array<int, array<string, mixed>> $burned The burned rows.
-	 *
-	 * @return array<string, string> Each burned value mapped to ''.
-	 */
-	private static function burnedValues(array $burned): array {
-		$values = [];
-		foreach ($burned as $row) {
-			$values[(string)$row['entity_value']] = '';
-		}
-
-		return $values;
-	}//end burnedValues()
-
-	/**
-	 * The text findings behind the burned regions: their entity, type and value.
-	 *
-	 * A region a detector drew (a face, a signature) has no text value and adds none.
-	 *
-	 * @param int                                                    $fileId  The source file.
-	 * @param list<\OCA\OpenRegister\Service\File\ImageRegion> $regions The burned regions.
-	 *
-	 * @return list<array{entity_id: int, entity_type: string, entity_value: string}> The findings.
-	 *
-	 * @spec openspec/changes/archive/2026-12-05-redaction-release-safeguards/tasks.md#task-1.2
-	 */
-	private function burnedRows(int $fileId, array $regions): array {
-		$burned = $this->burnedRelationIds(regions: $regions);
-		if ($fileId <= 0 || $burned === []) {
-			return [];
-		}
-
-		$rows = [];
-		foreach ($this->redaction->entityRelationMapper->findEntitiesForFile($fileId) as $row) {
-			$finding = $this->burnedFinding(row: $row, burned: $burned);
-			if ($finding !== null) {
-				$rows[] = $finding;
-			}
-		}
-
-		return $rows;
-	}//end burnedRows()
-
-	/**
-	 * The relation ids of the burned regions, as a set.
-	 *
-	 * @param list<\OCA\OpenRegister\Service\File\ImageRegion> $regions The burned regions.
-	 *
-	 * @return array<int, true> The relation ids, as keys.
-	 */
-	private function burnedRelationIds(array $regions): array {
-		$burned = [];
-		foreach ($regions as $region) {
-			$burned[(int)$region->relationId] = true;
-		}
-
-		return $burned;
-	}//end burnedRelationIds()
-
-	/**
-	 * One entity row as a burned finding, or null when it has no text value or
-	 * its relation was not burned.
-	 *
-	 * @param array<string, mixed> $row    The entity row of the file.
-	 * @param array<int, true>     $burned The burned relation ids.
-	 *
-	 * @return array{entity_id: int, entity_type: string, entity_value: string}|null The finding.
-	 */
-	private function burnedFinding(array $row, array $burned): ?array {
-		$value = (string)($row['entity_value'] ?? '');
-		if ($value === '' || isset($burned[(int)($row['relation_id'] ?? 0)]) === false) {
-			return null;
-		}
-
-		return ['entity_id' => (int)($row['entity_id'] ?? 0), 'entity_type' => (string)($row['entity_type'] ?? ''), 'entity_value' => $value];
-	}//end burnedFinding()
 
 	/**
 	 * Whether a file is redacted by burning its regions: a standalone image always,
@@ -1937,6 +1858,15 @@ class DocumentProcessingHandler implements DocumentProcessingHandlerInterface {
 			$zip->addFromString($part, $xml);
 		}
 	}//end replaceInContainerParts()
+
+	/**
+	 * The text findings behind burned image regions.
+	 *
+	 * @return BurnedFindings
+	 */
+	private function burnedFindings(): BurnedFindings {
+		return new BurnedFindings(entityRelationMapper: $this->redaction->entityRelationMapper);
+	}//end burnedFindings()
 
 	/**
 	 * Delete an existing file with the run's output name next to the source.
