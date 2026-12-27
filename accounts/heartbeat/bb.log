@@ -745,3 +745,5 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 - 2026-12-27T11:10:39Z bb-4 run-end 15m reason:other: tool-limit (repeated tool-use interruptions); slice PR pipelinq#6097 opened, a second slice released with a finding on #5946 stories:ConductionNL/pipelinq#5946
 2026-12-27T11:12:00Z bb-5 start
 pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-27T11:15:46Z bb-3 end ConductionNL/openregister#16964 PR 18686 flowToMutate inlined
+- 2026-12-27T11:15:46Z bb-3 run-end 50m reason:other: one slice built, PR open for review stories:ConductionNL/openregister#16964
