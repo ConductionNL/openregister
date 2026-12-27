@@ -349,29 +349,65 @@ class ExampleSetAdminService implements ExampleSetAdminServiceInterface {
 		}
 
 		$password = $this->takePassword(run: $run);
-		unset($run['password']);
-		$run['state']     = 'running';
-		$run['startedAt'] = $this->runtime->time->getTime();
-		$this->writeRun(run: $run);
+		$run      = $this->markRunning(run: $run);
 
 		try {
 			$run = $this->perform(run: $run, password: $password);
 		} catch (Throwable $e) {
-			$this->runtime->logger->error(
-				'[ExampleSetAdminService] The '.$run['action'].' of an example set failed',
-				['app' => AppIdentity::APP_ID, 'set' => $set, 'exception' => $e->getMessage()]
-			);
-			$run['state']   = 'failed';
-			$run['ok']      = false;
-			$run['message'] = $e->getMessage();
+			$run = $this->failedRun(run: $run, error: $e);
 		}
 
-		$run['finishedAt'] = $this->runtime->time->getTime();
-		// What the run cost, so an operator can compare it with the cron memory_limit.
+		$this->finishRun(run: $run);
+	}//end runQueued()
+
+	/**
+	 * Drop the stored password from the record, mark it running and save it.
+	 *
+	 * @param array<string, mixed> $run The queued record.
+	 *
+	 * @return array<string, mixed> The running record.
+	 */
+	private function markRunning(array $run): array {
+		unset($run['password']);
+		$run['state']     = 'running';
+		$run['startedAt'] = $this->runtime->time->getTime();
+		$this->writeRun(run: $run);
+		return $run;
+	}//end markRunning()
+
+	/**
+	 * Log a run that threw and mark its record failed with the reason.
+	 *
+	 * @param array<string, mixed> $run   The running record.
+	 * @param Throwable            $error What the run threw.
+	 *
+	 * @return array<string, mixed> The failed record.
+	 */
+	private function failedRun(array $run, Throwable $error): array {
+		$this->runtime->logger->error(
+			'[ExampleSetAdminService] The '.$run['action'].' of an example set failed',
+			['app' => AppIdentity::APP_ID, 'set' => $run['set'], 'exception' => $error->getMessage()]
+		);
+		$run['state']   = 'failed';
+		$run['ok']      = false;
+		$run['message'] = $error->getMessage();
+		return $run;
+	}//end failedRun()
+
+	/**
+	 * Stamp the end time and what the run cost, so an operator can compare it with the cron
+	 * memory_limit, and save the record.
+	 *
+	 * @param array<string, mixed> $run The finished or failed record.
+	 *
+	 * @return void
+	 */
+	private function finishRun(array $run): void {
+		$run['finishedAt']  = $this->runtime->time->getTime();
 		$run['peakMemory']  = memory_get_peak_usage(true);
 		$run['memoryLimit'] = (string) ini_get('memory_limit');
 		$this->writeRun(run: $run);
-	}//end runQueued()
+	}//end finishRun()
 
 	/**
 	 * Run the check, install or removal and fold its result into the run.
@@ -452,12 +488,24 @@ class ExampleSetAdminService implements ExampleSetAdminServiceInterface {
 		}
 
 		// A run password is the one the caller chose; only made ones are handed out.
-		if ($password !== '') {
-			$passwords = [];
+		return $this->withNewAccounts(run: $run, passwords: $this->handedOut(made: $passwords, chosen: $password));
+	}//end performInstall()
+
+	/**
+	 * The made passwords to hand out: none when the caller chose the run password.
+	 *
+	 * @param array<mixed> $made   The made passwords by account name.
+	 * @param string       $chosen The run password the caller chose, '' when none.
+	 *
+	 * @return array<mixed> The passwords to seal in the record.
+	 */
+	private function handedOut(array $made, string $chosen): array {
+		if ($chosen !== '') {
+			return [];
 		}
 
-		return $this->withNewAccounts(run: $run, passwords: $passwords);
-	}//end performInstall()
+		return $made;
+	}//end handedOut()
 
 	/**
 	 * The record with the made passwords sealed in it and the new account names listed.

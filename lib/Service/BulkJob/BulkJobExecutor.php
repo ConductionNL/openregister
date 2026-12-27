@@ -192,12 +192,7 @@ class BulkJobExecutor {
 	private function previewRow(BulkJobPass $pass, string $uuid): array {
 		$object = $pass->object(uuid: $uuid);
 		$result = $this->rehearse(pass: $pass, object: $object);
-		$version = null;
-		if ($object !== null) {
-			$version = $this->schemaVersionOf(object: $object);
-		}
-
-		$plan = $this->reversalPlanOf(pass: $pass, object: $object);
+		$version = $this->schemaVersionOf(object: $object);
 
 		return [
 			'jobId' => $pass->job->getId(),
@@ -206,10 +201,23 @@ class BulkJobExecutor {
 			'reason' => $result->getReason(),
 			'schemaVersion' => $version,
 			'addedAtCommit' => false,
+			...$this->reversalValues(plan: $this->reversalPlanOf(pass: $pass, object: $object)),
+		];
+	}//end previewRow()
+
+	/**
+	 * The prior and applied values a reversal plan carries, as member row columns.
+	 *
+	 * @param array<string, mixed>|null $plan The reversal plan, or null when the action is not reversible.
+	 *
+	 * @return array{priorValues: mixed, appliedValues: mixed} The columns, null where there is no plan.
+	 */
+	private function reversalValues(array|null $plan): array {
+		return [
 			'priorValues' => ($plan[ReversibleBulkActionInterface::PLAN_PRIOR] ?? null),
 			'appliedValues' => ($plan[ReversibleBulkActionInterface::PLAN_APPLIED] ?? null),
 		];
-	}//end previewRow()
+	}//end reversalValues()
 
 	/**
 	 * Walk one batch of a committed job.
@@ -458,10 +466,22 @@ class BulkJobExecutor {
 			return null;
 		}
 
+		return $this->deniedRefusal(schema: $schema, actorUid: $actorUid);
+	}//end refusalFor()
+
+	/**
+	 * The refusal naming the schema whose update rule leaves the actor out.
+	 *
+	 * @param Schema $schema   The schema of the object.
+	 * @param string $actorUid The actor's uid.
+	 *
+	 * @return BulkJobRefusal The refusal.
+	 */
+	private function deniedRefusal(Schema $schema, string $actorUid): BulkJobRefusal {
 		return new BulkJobRefusal(
 			rule: "the update rule on schema '".$schema->getTitle()."' does not include ".$actorUid
 		);
-	}//end refusalFor()
+	}//end deniedRefusal()
 
 	/**
 	 * The schema of an object, or null when it cannot be resolved.
@@ -662,11 +682,15 @@ class BulkJobExecutor {
 	/**
 	 * The schema version an object carries, if it records one.
 	 *
-	 * @param ObjectEntity $object The object.
+	 * @param ObjectEntity|null $object The object, or null when it is unreadable.
 	 *
-	 * @return string|null The schema version.
+	 * @return string|null The schema version, null for no object or none recorded.
 	 */
-	private function schemaVersionOf(ObjectEntity $object): ?string {
+	private function schemaVersionOf(ObjectEntity|null $object): ?string {
+		if ($object === null) {
+			return null;
+		}
+
 		// The getter resolves through Entity::__call, and the @method
 		// annotation on ObjectEntity is what makes it visible to static
 		// analysis. Reading the version off jsonSerialize() does NOT work:
