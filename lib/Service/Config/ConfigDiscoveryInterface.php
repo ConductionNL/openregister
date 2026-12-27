@@ -82,8 +82,7 @@ interface ConfigDiscoveryInterface {
 	 * @param string $repo The `owner/repo`.
 	 * @param string $path The bundle file path within the repo.
 	 * @param string|null $credentialId Optional broker credential for an authenticated read.
-	 * @param string|null $appId The app the broker calls are made for; OpenRegister when null.
-	 * @param string|null $actingUserId The acting user for a sessionless call, or null.
+	 * @param BrokerIdentity|null $identity The app and acting user a brokered read names; OpenRegister when null.
 	 *
 	 * @return array The decoded bundle.
 	 *
@@ -91,5 +90,5 @@ interface ConfigDiscoveryInterface {
 	 *
 	 * @spec openspec/changes/federated-config-sharing/specs/federated-config-sharing/spec.md
 	 */
-	public function fetchBundle(string $repo, string $path, ?string $credentialId = null, ?string $appId = null, ?string $actingUserId = null): array;
+	public function fetchBundle(string $repo, string $path, ?string $credentialId = null, ?BrokerIdentity $identity = null): array;
 }//end interface
