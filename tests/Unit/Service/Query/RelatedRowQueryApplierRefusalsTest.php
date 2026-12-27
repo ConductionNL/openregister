@@ -29,14 +29,18 @@ use OCA\OpenRegister\Db\SchemaMapperInterface;
 use OCA\OpenRegister\Exception\ExplicitRevealQueryException;
 use OCA\OpenRegister\Exception\RelatedRowFilterNotSupportedException;
 use OCA\OpenRegister\Service\Query\RelatedRowAccess;
+use OCA\OpenRegister\Service\Query\ReferencedField;
 use OCA\OpenRegister\Service\Query\RelatedRowFilter;
+use OCA\OpenRegister\Service\Query\RelatedRowFilterReading;
+use OCA\OpenRegister\Service\Query\RelatedRowFilterShape;
 use OCA\OpenRegister\Service\Query\RelatedRowLookups;
 use OCA\OpenRegister\Service\Query\RelatedRowQueryApplier;
+use OCA\OpenRegister\Service\Query\RelatedRowReferenceFollow;
+use OCA\OpenRegister\Service\Query\RelatedRowSchemaResolver;
 use OCP\IDBConnection;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
-use ReflectionMethod;
 
 /**
  * @covers \OCA\OpenRegister\Service\Query\RelatedRowQueryApplier
@@ -69,23 +73,28 @@ final class RelatedRowQueryApplierRefusalsTest extends TestCase {
 	}//end setUp()
 
 	/**
-	 * Invoke a private method of the applier.
+	 * A filter reading over mocked lookups.
 	 *
-	 * @param string $method The method name
-	 * @param array  $args   Named arguments
-	 *
-	 * @return mixed The return value.
+	 * @return RelatedRowFilterReading
 	 */
-	private function call(string $method, array $args) {
-		return (new ReflectionMethod(RelatedRowQueryApplier::class, $method))->invokeArgs($this->applier, $args);
-	}//end call()
+	private function reading(): RelatedRowFilterReading {
+		return new RelatedRowFilterReading(
+			resolver: new RelatedRowSchemaResolver(
+				lookups: new RelatedRowLookups(
+					schemaMapper: $this->createMock(SchemaMapperInterface::class),
+					tableHandler: $this->createMock(MagicTableHandlerInterface::class)
+				),
+				logger: new NullLogger()
+			)
+		);
+	}//end reading()
 
 	/**
 	 * A filter on the given foreign key.
 	 *
-	 * @param string $foreignKey The foreign key
+	 * @param string $foreignKey The foreign key.
 	 *
-	 * @return RelatedRowFilter The filter.
+	 * @return RelatedRowFilter
 	 */
 	private function filter(string $foreignKey = 'case'): RelatedRowFilter {
 		return new RelatedRowFilter(schema: 'cases', foreignKey: $foreignKey, conditions: []);
@@ -99,9 +108,9 @@ final class RelatedRowQueryApplierRefusalsTest extends TestCase {
 	public function testARefusalPassesThroughUnchanged(): void {
 		foreach ([new RelatedRowFilterNotSupportedException('nope'), new ExplicitRevealQueryException('reveal')] as $refusal) {
 			try {
-				$this->call('refusedAsCallerMistake', ['read' => static function () use ($refusal): array {
+				$this->reading()->callerMistake(read: static function () use ($refusal): array {
 					throw $refusal;
-				}]);
+				});
 				$this->fail('The refusal was swallowed.');
 			} catch (InvalidArgumentException $e) {
 				$this->assertSame($refusal, $e);
@@ -117,16 +126,16 @@ final class RelatedRowQueryApplierRefusalsTest extends TestCase {
 	public function testAnInvalidArgumentBecomesAnUnsupportedFilterRefusal(): void {
 		$cause = new InvalidArgumentException('bad block');
 		try {
-			$this->call('refusedAsCallerMistake', ['read' => static function () use ($cause): array {
+			$this->reading()->callerMistake(read: static function () use ($cause): array {
 				throw $cause;
-			}]);
+			});
 			$this->fail('The invalid argument escaped unwrapped.');
 		} catch (RelatedRowFilterNotSupportedException $e) {
 			$this->assertSame('bad block', $e->getMessage());
 			$this->assertSame($cause, $e->getPrevious());
 		}
 
-		$this->assertSame(['ok'], $this->call('refusedAsCallerMistake', ['read' => static fn (): array => ['ok']]));
+		$this->assertSame(['ok'], $this->reading()->callerMistake(read: static fn (): array => ['ok']));
 	}//end testAnInvalidArgumentBecomesAnUnsupportedFilterRefusal()
 
 	/**
@@ -141,8 +150,21 @@ final class RelatedRowQueryApplierRefusalsTest extends TestCase {
 			->with($filter, $schema)
 			->willReturnOnConsecutiveCalls($this->throwException(new ExplicitRevealQueryException('on request only')), null);
 
-		$this->assertFalse($this->call('mayFacetOn', ['filter' => $filter, 'schema' => $schema]));
-		$this->assertTrue($this->call('mayFacetOn', ['filter' => $filter, 'schema' => $schema]));
+		$this->access->method('mayReadProperty')->willReturn(true);
+		$follow    = new RelatedRowReferenceFollow(
+			resolver: new RelatedRowSchemaResolver(
+				lookups: new RelatedRowLookups(
+					schemaMapper: $this->createMock(SchemaMapperInterface::class),
+					tableHandler: $this->createMock(MagicTableHandlerInterface::class)
+				),
+				logger: new NullLogger()
+			),
+			access: $this->access
+		);
+		$reference = new ReferencedField(schema: new Schema(), property: 'case', field: 'title');
+
+		$this->assertFalse($follow->mayFollow(reference: $reference, filter: $filter, referenced: $schema));
+		$this->assertTrue($follow->mayFollow(reference: $reference, filter: $filter, referenced: $schema));
 	}//end testFacetingFollowsTheReadCheck()
 
 	/**
@@ -155,6 +177,6 @@ final class RelatedRowQueryApplierRefusalsTest extends TestCase {
 		$schema->method('getProperties')->willReturn(['case' => 'string']);
 		$filter = $this->filter();
 
-		$this->assertSame($filter, $this->call('shapedForProperty', ['schema' => $schema, 'filter' => $filter]));
+		$this->assertSame($filter, (new RelatedRowFilterShape())->forProperty(schema: $schema, filter: $filter));
 	}//end testANonObjectPropertyDefinitionLeavesTheFilterAlone()
 }//end class
