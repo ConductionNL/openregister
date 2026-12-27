@@ -110,6 +110,18 @@ class ImportPreviewRunner extends QueuedJob {
 
 		$this->services->tracker?->open(preview: $preview, commit: $this->phase(argument: $argument) === self::PHASE_COMMIT);
 
+		$this->runTracked(preview: $preview, argument: $argument);
+	}//end run()
+
+	/**
+	 * Run the phase and close its progress record, with the failure when it failed.
+	 *
+	 * @param ImportPreview $preview  The preview.
+	 * @param mixed         $argument The job argument.
+	 *
+	 * @return void
+	 */
+	private function runTracked(ImportPreview $preview, mixed $argument): void {
 		try {
 			$this->runPhase(preview: $preview, argument: $argument);
 			$this->services->tracker?->close(preview: $preview);
@@ -117,7 +129,7 @@ class ImportPreviewRunner extends QueuedJob {
 			$this->services->tracker?->close(preview: $preview, failure: $exception);
 			$this->logFailure(argument: $argument, exception: $exception);
 		}
-	}//end run()
+	}//end runTracked()
 
 	/**
 	 * Write a confirmed whole base as the administrator who confirmed it.
@@ -139,14 +151,26 @@ class ImportPreviewRunner extends QueuedJob {
 			return;
 		}
 
-		$user = $this->base->userManager?->get((string) $job['startedBy']);
-		$this->base->userSession?->setUser($user);
-		try {
-			$this->base->baseRun->run(job: $job, user: $user);
-		} finally {
-			$this->base->userSession?->setUser(null);
-		}
+		$this->runAsStarter(base: $this->base, job: $job);
 	}//end runBase()
+
+	/**
+	 * Run the base job as the administrator who started it, signed out again afterwards.
+	 *
+	 * @param BaseImportJobServices $base The base import services.
+	 * @param array<string, mixed>  $job  The runnable job.
+	 *
+	 * @return void
+	 */
+	private function runAsStarter(BaseImportJobServices $base, array $job): void {
+		$user = $base->userManager?->get((string) $job['startedBy']);
+		$base->userSession?->setUser($user);
+		try {
+			$base->baseRun->run(job: $job, user: $user);
+		} finally {
+			$base->userSession?->setUser(null);
+		}
+	}//end runAsStarter()
 
 	/**
 	 * The preview named by the job argument, or null when it is missing or gone.

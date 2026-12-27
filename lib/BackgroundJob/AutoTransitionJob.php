@@ -117,11 +117,23 @@ class AutoTransitionJob extends ActorForwardedJob {
 			logger: $actor->logger,
 			entryStore: $actor->entryStore
 		);
+		$this->keep(actor: $actor, moves: $moves);
+	}//end __construct()
+
+	/**
+	 * Keep the user manager, the entry re-fetch, the transition engine and the pass.
+	 *
+	 * @param ActorForwardingServices $actor The actor services.
+	 * @param AutoTransitionServices  $moves The transition services.
+	 *
+	 * @return void
+	 */
+	private function keep(ActorForwardingServices $actor, AutoTransitionServices $moves): void {
 		$this->userManager = $actor->userManager;
 		$this->resolver = $moves->resolver;
 		$this->engine = $moves->engine;
 		$this->pass = $moves->pass;
-	}//end __construct()
+	}//end keep()
 
 	/**
 	 * Apply every entry whose object is unchanged since the decision.
@@ -259,16 +271,22 @@ class AutoTransitionJob extends ActorForwardedJob {
 		try {
 			$this->engine->transition(objectId: $uuid, action: $action);
 		} catch (Throwable $e) {
-			$this->logger->warning(
-				message: '[AutoTransitionJob] A queued automatic transition was refused',
-				context: [
-					'file' => __FILE__,
-					'line' => __LINE__,
-					'uuid' => $uuid,
-					'action' => $action,
-					'error' => $e->getMessage(),
-				]
-			);
+			$this->logRefusal(move: ['uuid' => $uuid, 'action' => $action], error: $e);
 		}
 	}//end attemptTransition()
+
+	/**
+	 * Log a queued transition the engine refused.
+	 *
+	 * @param array{uuid: string, action: string} $move  The object's UUID and the transition action.
+	 * @param Throwable                           $error The refusal.
+	 *
+	 * @return void
+	 */
+	private function logRefusal(array $move, Throwable $error): void {
+		$this->logger->warning(
+			message: '[AutoTransitionJob] A queued automatic transition was refused',
+			context: ['file' => __FILE__, 'line' => __LINE__, ...$move, 'error' => $error->getMessage()]
+		);
+	}//end logRefusal()
 }//end class

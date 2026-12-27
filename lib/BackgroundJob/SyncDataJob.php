@@ -83,20 +83,31 @@ class SyncDataJob extends TimedJob {
 
 		try {
 			$sources = $this->jobSources(sources: $this->services->sources->enabled->findBySyncEnabled());
-			$now = new DateTime();
-			$due = $this->services->scheduleService->selectDueSources(sources: $sources, now: $now);
-
-			$this->logger->info(
-				message: sprintf('[SyncDataJob] %d source(s) enabled, %d due', count($sources), count($due))
-			);
-
-			foreach ($due as $source) {
-				$this->syncSource(source: $source);
-			}
+			$this->syncDue(sources: $sources);
 		} catch (Throwable $e) {
 			$this->logger->error(message: '[SyncDataJob] Data sync job failed: ' . $e->getMessage());
 		}
 	}//end run()
+
+	/**
+	 * Sync each of the sources that is due now.
+	 *
+	 * @param Source[] $sources The sources this job schedules.
+	 *
+	 * @return void
+	 */
+	private function syncDue(array $sources): void {
+		$now = new DateTime();
+		$due = $this->services->scheduleService->selectDueSources(sources: $sources, now: $now);
+
+		$this->logger->info(
+			message: sprintf('[SyncDataJob] %d source(s) enabled, %d due', count($sources), count($due))
+		);
+
+		foreach ($due as $source) {
+			$this->syncSource(source: $source);
+		}
+	}//end syncDue()
 
 	/**
 	 * The sources this job still schedules: those without a harvest flow.
@@ -113,12 +124,7 @@ class SyncDataJob extends TimedJob {
 	 * @spec openspec/changes/app-harvest-fetchers-and-flow-node/specs/data-sync-harvesting/spec.md
 	 */
 	private function jobSources(array $sources): array {
-		$onJob = array_values(
-			array_filter(
-				$sources,
-				static fn (Source $source): bool => ($source->getFlowId() === null || $source->getFlowId() === '')
-			)
-		);
+		$onJob = self::withoutFlow(sources: $sources);
 
 		if ($onJob !== []) {
 			$this->logger->warning(
@@ -132,6 +138,22 @@ class SyncDataJob extends TimedJob {
 
 		return $onJob;
 	}//end jobSources()
+
+	/**
+	 * The sources without a harvest flow.
+	 *
+	 * @param Source[] $sources The sync-enabled sources.
+	 *
+	 * @return Source[]
+	 */
+	private static function withoutFlow(array $sources): array {
+		return array_values(
+			array_filter(
+				$sources,
+				static fn (Source $source): bool => ($source->getFlowId() === null || $source->getFlowId() === '')
+			)
+		);
+	}//end withoutFlow()
 
 	/**
 	 * Sync a single source through the harvest pipeline.

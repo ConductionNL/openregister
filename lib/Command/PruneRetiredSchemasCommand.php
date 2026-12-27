@@ -230,13 +230,7 @@ class PruneRetiredSchemasCommand extends Command {
 		$suffix = $this->dryRunSuffix(run: $run);
 
 		$pass->output->writeln(
-			sprintf(
-				'<info>Done. Pruned=%d, skipped=%d, not-found=%d%s</info>',
-				$run->pruned,
-				$run->skipped,
-				$run->missing,
-				$suffix
-			)
+			sprintf('<info>Done. Pruned=%d, skipped=%d, not-found=%d%s</info>', $run->pruned, $run->skipped, $run->missing, $suffix)
 		);
 		if ($run->notUnlinked > 0) {
 			$pass->output->writeln(
@@ -735,9 +729,7 @@ class PruneRetiredSchemasCommand extends Command {
 				$output->writeln(sprintf('  <info>unlinked from %s</info>', $label));
 			} catch (\Throwable $e) {
 				$pass->run->notUnlinked++;
-				$output->writeln(
-					sprintf('  <error>NOT UNLINKED: %s still lists removed schema %d: %s</error>', $label, $schemaId, $e->getMessage())
-				);
+				$output->writeln(sprintf('  <error>NOT UNLINKED: %s still lists removed schema %d: %s</error>', $label, $schemaId, $e->getMessage()));
 			}
 		}
 	}//end unlinkFromRegisters()
