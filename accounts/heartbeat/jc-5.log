@@ -320,3 +320,9 @@ pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present
 pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
 - 2026-12-27T05:32:07Z jc-5 end ConductionNL/dossiq#10354 slices #10555 #10556 #10557 #10558 #10559 #10560 #10561 (spec links, two new tests), decidiq#3237/#3238 slices #3396 #3398 #3399 #3400 #3401 #3402, pipelinq#5957 slice #5989, learniq#3614 slice #3745; reviewed buildiq#2701 #2702 (approve), filinq#3266 (fixed), learniq#3724 (approve); findings: stories decidiq#3397, dossiq#10562
 - 2026-12-27T05:32:07Z jc-5 run-end 38m reason:other: review queue empty, then cleanup coverage slices until the run's time was used stories:ConductionNL/dossiq#10354,ConductionNL/decidiq#3237,ConductionNL/decidiq#3238,ConductionNL/pipelinq#5957,ConductionNL/learniq#3614
+2026-12-27T05:55:43Z jc-5 start
+pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
+2026-12-27T06:15:13Z jc-5 end ConductionNL/hermiq#2769 PR #2782 psalm baseline fix; ConductionNL/pipelinq#5728 slice PR #6009; reviewed learniq#3738,3733,3742,3732,3743,3741,3718 keepiq#2589,2592,2595; .github#1269 waits on openregister#17415 (main psalm red)
+- 2026-12-27T06:15:13Z jc-5 run-end 40m reason:story-done-next-taken stories:ConductionNL/hermiq#2769,ConductionNL/pipelinq#5728,ConductionNL/.github#1269
+2026-12-27T06:23:39Z jc-5 end ConductionNL/pipelinq#5957 slices PR #6010 #6011 #6012
+- 2026-12-27T06:23:39Z jc-5 run-end 30m reason:other: review queue empty after 10 reviews, hermiq#2769 fixed in PR #2782, pipelinq coverage slices #6009-#6012, .github#1269 waits on openregister#17415 stories:ConductionNL/hermiq#2769,ConductionNL/pipelinq#5728,ConductionNL/pipelinq#5957,ConductionNL/.github#1269

@@ -15,3 +15,4 @@
 2026-12-27T00:32:19Z dd-7 end ConductionNL/openregister#16962 PR #17884, eleven units under McCabe 6; claim released with candidate list
 2026-12-27T00:32:19Z dd-7 end reviews: FIXED #17831 and #17817 (add/add conflicts with feature/test-coverage resolved, base copies kept), APPROVE #17737
 - 2026-12-27T00:32:19Z dd-7 run-end 38m reason:other: review queue empty; three B6 slices and one U10 slice opened, progress commented on both stories stories:ConductionNL/openregister#16973,ConductionNL/openregister#16962
+2026-12-27T05:56:17Z dd-7 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL

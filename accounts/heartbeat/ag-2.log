@@ -265,3 +265,5 @@ pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present s
 - 2026-12-27T00:56:04Z ag-2 run-end 30m reason:other: two stories built and in review, then session safety check refused repeated stash/commit calls; stopping cleanly stories:ConductionNL/shillinq#4467,ConductionNL/shillinq#4465
 - 2026-12-27T02:32:21Z ag-2 end ConductionNL/hermiq#2604 PR #2741 (flow-agent-listener scenario linked to its test)
 - 2026-12-27T02:32:21Z ag-2 run-end 20m reason:other: review queue empty, ready stories already built or in review; one coverage slice opened, humaniq#1746 relabelled in-review stories:ConductionNL/hermiq#2604,ConductionNL/humaniq#1746
+- 2026-12-27T06:29:13Z ag-2 budget-stop n/a/99
+- 2026-12-27T06:29:13Z ag-2 run-end 0m reason:other: budget-stop week 99% stories:none
