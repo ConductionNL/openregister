@@ -36,6 +36,8 @@ use DateTime;
 use Exception;
 use OCA\OpenRegister\Db\Configuration;
 use OCA\OpenRegister\Db\ConfigurationMapperInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\DeclaredGroupsInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\GroupProvisioningInterface;
 use OCA\OpenRegister\Kernel\Contracts\ConfigurationFlowTransferInterface;
 use OCA\OpenRegister\Kernel\Contracts\DeclaredGroupRightsInterface;
 use OCA\OpenRegister\Kernel\Contracts\DeclaredGroupsReconcileInterface;
@@ -54,8 +56,6 @@ use OCA\OpenRegister\Db\SchemaMapperInterface;
 use OCA\OpenRegister\Service\Schemas\SchemaRefInRegister;
 use OCA\OpenRegister\Exception\HookStoppedException;
 use OCA\OpenRegister\Exception\ValidationException;
-use OCA\OpenRegister\Service\Authorization\GroupProvisioner;
-use OCA\OpenRegister\Service\Authorization\RbacGroupCollector;
 use OCA\OpenRegister\Kernel\Contracts\Core\StoredFileWriterInterface;
 use OCA\OpenRegister\Kernel\Contracts\Files\RegisterFolderProvisioningInterface;
 use OCA\OpenRegister\Kernel\Contracts\NoteServiceInterface;
@@ -339,9 +339,9 @@ class ImportHandler {
 	 * declares. Null on hosts where it could not be resolved — provisioning is
 	 * then skipped and the import proceeds unchanged.
 	 *
-	 * @var GroupProvisioner|null
+	 * @var GroupProvisioningInterface|null
 	 */
-	private ?GroupProvisioner $groupProvisioner = null;
+	private ?GroupProvisioningInterface $groupProvisioner = null;
 
 	/**
 	 * Optional reconciler run at the end of every import, so an upgrade
@@ -449,12 +449,12 @@ class ImportHandler {
 	private RejectedSchemaReport $rejectedSchemas;
 
 	/**
-	 * Collector for declared RBAC group ids. Dependency-free value object,
-	 * created lazily via {@see self::rbacGroupCollector()}.
+	 * Reads the RBAC group ids a configuration document declares. Null on hosts
+	 * where it could not be resolved: provisioning is then skipped.
 	 *
-	 * @var RbacGroupCollector|null
+	 * @var DeclaredGroupsInterface|null
 	 */
-	private ?RbacGroupCollector $rbacGroupCollector = null;
+	private ?DeclaredGroupsInterface $declaredGroups = null;
 
 	/**
 	 * Stamps each app import with an import job id; null imports untagged.
@@ -641,15 +641,30 @@ class ImportHandler {
 	 *
 	 * Optional: when null, imports run exactly as before and declare no groups.
 	 *
-	 * @param GroupProvisioner|null $groupProvisioner Optional group provisioner.
+	 * @param GroupProvisioningInterface|null $groupProvisioner Optional group provisioner.
 	 *
 	 * @return void
 	 *
 	 * @spec openspec/specs/rbac-scopes/spec.md
 	 */
-	public function setGroupProvisioner(?GroupProvisioner $groupProvisioner): void {
+	public function setGroupProvisioner(?GroupProvisioningInterface $groupProvisioner): void {
 		$this->groupProvisioner = $groupProvisioner;
 	}//end setGroupProvisioner()
+
+	/**
+	 * Set the reader of the groups a configuration document declares.
+	 *
+	 * Optional: when null, imports run exactly as before and declare no groups.
+	 *
+	 * @param DeclaredGroupsInterface|null $declaredGroups Optional declared-group reader.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/rbac-scopes/spec.md
+	 */
+	public function setDeclaredGroups(?DeclaredGroupsInterface $declaredGroups): void {
+		$this->declaredGroups = $declaredGroups;
+	}//end setDeclaredGroups()
 
 	/**
 	 * Set the group reconciler run at the end of every import.
@@ -744,21 +759,6 @@ class ImportHandler {
 	}//end setProcessingCatalogueSeeder()
 
 	/**
-	 * Lazily resolve the dependency-free RBAC group collector.
-	 *
-	 * @return RbacGroupCollector The collector instance.
-	 *
-	 * @spec openspec/specs/rbac-scopes/spec.md
-	 */
-	private function rbacGroupCollector(): RbacGroupCollector {
-		if ($this->rbacGroupCollector === null) {
-			$this->rbacGroupCollector = new RbacGroupCollector();
-		}
-
-		return $this->rbacGroupCollector;
-	}//end rbacGroupCollector()
-
-	/**
 	 * Create every Nextcloud group this configuration declares.
 	 *
 	 * Runs BEFORE the content-hash skip check on purpose. Provisioning is a
@@ -783,7 +783,7 @@ class ImportHandler {
 	 * @spec openspec/specs/rbac-scopes/spec.md
 	 */
 	private function provisionDeclaredGroups(array $data, ?string $appId): void {
-		if ($this->groupProvisioner === null) {
+		if ($this->groupProvisioner === null || $this->declaredGroups === null) {
 			return;
 		}
 
@@ -808,7 +808,7 @@ class ImportHandler {
 	 * @throws \Throwable When the group backend refuses a write.
 	 */
 	private function provisionGroupsOf(array $data, ?string $appId): void {
-		$declared = $this->rbacGroupCollector()->fromDocument(document: $data);
+		$declared = $this->declaredGroups->fromDocument(document: $data);
 		if (empty($declared) === true) {
 			return;
 		}

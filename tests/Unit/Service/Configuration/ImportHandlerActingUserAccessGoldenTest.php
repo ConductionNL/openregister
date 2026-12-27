@@ -232,7 +232,15 @@ class ImportHandlerActingUserAccessGoldenTest extends TestCase {
 			}
 		);
 		$this->handler->setGroupProvisioner($provisioner);
+		$this->handler->setDeclaredGroups(new \OCA\OpenRegister\Service\Authorization\RbacGroupCollector());
 	}//end provisioner()
+
+	public function testWithoutTheDeclaredGroupsReaderNoGroupsAreProvisioned(): void {
+		$this->provisioner();
+		$this->handler->setDeclaredGroups(null);
+		$this->call('provisionDeclaredGroups', [self::RBAC_DOCUMENT, 'zaakapp']);
+		$this->assertSame([], $this->calls);
+	}//end testWithoutTheDeclaredGroupsReaderNoGroupsAreProvisioned()
 
 	public function testWithoutAProvisionerNoGroupsAreProvisioned(): void {
 		$this->call('provisionDeclaredGroups', [self::RBAC_DOCUMENT, 'zaakapp']);

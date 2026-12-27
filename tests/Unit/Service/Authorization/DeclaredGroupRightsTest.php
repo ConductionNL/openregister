@@ -98,6 +98,7 @@ class DeclaredGroupRightsTest extends TestCase {
 		$provisioner = $this->createMock(GroupProvisioner::class);
 		$provisioner->method('provision')->willReturn(['created' => []]);
 		$handler->setGroupProvisioner($provisioner);
+		$handler->setDeclaredGroups(new RbacGroupCollector());
 		$handler->setDeclaredGroupRights(new DeclaredGroupRights(new RbacGroupCollector()));
 
 		(new ReflectionMethod(ImportHandler::class, 'provisionDeclaredGroups'))->invoke($handler, self::DOCUMENT, 'opencatalogi');

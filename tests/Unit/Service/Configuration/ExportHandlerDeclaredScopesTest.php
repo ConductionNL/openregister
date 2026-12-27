@@ -95,7 +95,8 @@ class ExportHandlerDeclaredScopesTest extends TestCase {
 			),
 			mappingMapper: $this->createMock(MappingMapper::class),
 			flowTransfer: $this->createMock(\OCA\OpenRegister\Kernel\Contracts\ConfigurationFlowTransferInterface::class),
-			logger: $this->createMock(LoggerInterface::class)
+			logger: $this->createMock(LoggerInterface::class),
+			declaredGroups: new RbacGroupCollector()
 		);
 	}//end setUp()
 
@@ -206,5 +207,30 @@ class ExportHandlerDeclaredScopesTest extends TestCase {
 		$this->assertContains('archivarissen', $fromScopeMapOnly);
 		$this->assertContains('privacy-officers', $fromScopeMapOnly, 'property-level group, declared explicitly');
 	}//end testScopeMapAloneCarriesEveryGroup()
+
+	/**
+	 * Without the declared-group reader the export carries no scope map, and nothing else changes.
+	 *
+	 * @return void
+	 */
+	public function testWithoutTheDeclaredGroupsReaderNoScopeMapIsAttached(): void {
+		$handler = new ExportHandler(
+			mappers: new ExportHandlerMappers(
+				schemas: $this->schemaMapper,
+				registers: $this->registerMapper,
+				objects: $this->createMock(MagicMapper::class),
+				configurations: $this->createMock(ConfigurationMapper::class)
+			),
+			mappingMapper: $this->createMock(MappingMapper::class),
+			flowTransfer: $this->createMock(\OCA\OpenRegister\Kernel\Contracts\ConfigurationFlowTransferInterface::class),
+			logger: $this->createMock(LoggerInterface::class)
+		);
+		$document = ['components' => ['registers' => ['r' => ['authorization' => ['read' => ['archivarissen']]]]]];
+
+		$result = (new \ReflectionMethod(ExportHandler::class, 'attachDeclaredScopes'))->invoke($handler, $document);
+
+		$this->assertSame($document, $result);
+		$this->assertArrayNotHasKey('securitySchemes', $result['components']);
+	}//end testWithoutTheDeclaredGroupsReaderNoScopeMapIsAttached()
 
 }//end class

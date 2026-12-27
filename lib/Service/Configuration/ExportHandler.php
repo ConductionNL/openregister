@@ -28,6 +28,7 @@ namespace OCA\OpenRegister\Service\Configuration;
 use Exception;
 use JsonSerializable;
 use OCA\OpenRegister\Db\Configuration;
+use OCA\OpenRegister\Kernel\Contracts\Core\DeclaredGroupsInterface;
 use OCA\OpenRegister\Kernel\Contracts\ConfigurationFlowTransferInterface;
 use OCA\OpenRegister\Kernel\Contracts\Integrations\MappingLookupInterface;
 use OCA\OpenRegister\Kernel\Contracts\ListQuery;
@@ -35,7 +36,6 @@ use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\RegisterSchema;
 use OCA\OpenRegister\Db\Schema;
-use OCA\OpenRegister\Service\Authorization\RbacGroupCollector;
 use Psr\Log\LoggerInterface;
 
 /**
@@ -87,6 +87,7 @@ class ExportHandler {
 	 * @param ConfigurationFlowTransferInterface $flowTransfer Exports a configuration's flows.
 	 * @param LoggerInterface            $logger          The logger interface.
 	 * @param ReadableExportObjects|null $readableObjects Projects exported objects to what the caller may read.
+	 * @param DeclaredGroupsInterface|null $declaredGroups Reads the groups the export declares as scopes.
 	 */
 	public function __construct(
 		private readonly ExportHandlerMappers $mappers,
@@ -94,6 +95,7 @@ class ExportHandler {
 		private readonly ConfigurationFlowTransferInterface $flowTransfer,
 		private readonly LoggerInterface $logger,
 		private readonly ?ReadableExportObjects $readableObjects = null,
+		private readonly ?DeclaredGroupsInterface $declaredGroups = null,
 	) {
 	}//end __construct()
 
@@ -625,8 +627,11 @@ class ExportHandler {
 	 * @spec openspec/specs/rbac-scopes/spec.md
 	 */
 	private function attachDeclaredScopes(array $openApiSpec): array {
-		$collector = new RbacGroupCollector();
+		if ($this->declaredGroups === null) {
+			return $openApiSpec;
+		}
 
+		$collector = $this->declaredGroups;
 		$raw = array_merge(
 			$collector->fromAuthorizationOwners(owners: ($openApiSpec['components']['registers'] ?? [])),
 			$collector->fromSchemaDefinitions(schemas: ($openApiSpec['components']['schemas'] ?? []))

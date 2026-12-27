@@ -766,6 +766,9 @@ final class CoreServiceBindings {
 		\OCA\OpenRegister\Kernel\Contracts\Core\ViewShareRulesInterface::class => \OCA\OpenRegister\Service\Rbac\ViewShareResolver::class,
 		\OCA\OpenRegister\Kernel\Contracts\Core\AnonymousRedactionInterface::class => AnonymousEnvelope::class,
 		\OCA\OpenRegister\Kernel\Contracts\Core\RevealInterface::class => \OCA\OpenRegister\Service\Rbac\ExplicitReveal::class,
+		// The groups a configuration declares and their creation, which the configuration import and export (Configuration) use.
+		\OCA\OpenRegister\Kernel\Contracts\Core\DeclaredGroupsInterface::class => \OCA\OpenRegister\Service\Authorization\RbacGroupCollector::class,
+		\OCA\OpenRegister\Kernel\Contracts\Core\GroupProvisioningInterface::class => \OCA\OpenRegister\Service\Authorization\GroupProvisioner::class,
 		\OCA\OpenRegister\Kernel\Contracts\Core\RequestSecurityInterface::class => SecurityService::class,
 		\OCA\OpenRegister\Kernel\Contracts\Core\TenancyInterface::class => OrganisationService::class,
 		\OCA\OpenRegister\Kernel\Contracts\Core\TenancyActiveOrganisationInterface::class => OrganisationService::class,

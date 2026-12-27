@@ -349,7 +349,8 @@ class ExportHandlerGoldenTest extends TestCase {
 			),
 			mappingMapper: $mappingMapper,
 			flowTransfer: new \OCA\OpenRegister\Service\Flow\ConfigurationFlowTransfer(flowMapper: $flowMapper, logger: $logger),
-			logger: $logger
+			logger: $logger,
+			declaredGroups: new \OCA\OpenRegister\Service\Authorization\RbacGroupCollector()
 		);
 
 		$openConnector = null;
