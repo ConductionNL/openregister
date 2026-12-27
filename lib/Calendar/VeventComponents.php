@@ -136,25 +136,37 @@ class VeventComponents {
 		}
 
 		foreach ($props as $propName => $entry) {
-			if (is_array($entry) === false || $entry === []) {
-				continue;
+			foreach ($this->additionsOf(document: $document, named: [(string)$propName => $entry]) as $addition) {
+				$component->add(...$addition);
 			}
-
-			if ($this->isComponentList(entry: $entry) === true) {
-				foreach ($entry as $child) {
-					$component->add($this->toComponent(document: $document, name: (string)$propName, props: $child));
-				}
-
-				continue;
-			}
-
-			foreach ($this->pairsOf(entry: $entry) as $pair) {
-				$component->add((string)$propName, $pair[0], (array)($pair[1] ?? []));
-			}
-		}//end foreach
+		}
 
 		return $component;
 	}//end toComponent()
+
+	/**
+	 * What one property map entry adds to its component, in order: a nested
+	 * component per child for a component list, else one property per value pair.
+	 * An empty or non-array entry adds nothing.
+	 *
+	 * @param VCalendar            $document The document the component belongs to.
+	 * @param array<string, mixed> $named    The entry, keyed by its property or component name.
+	 *
+	 * @return array<int, array<int, mixed>> The argument lists for Component::add().
+	 */
+	private function additionsOf(VCalendar $document, array $named): array {
+		$name  = (string)array_key_first($named);
+		$entry = $named[$name];
+		if (is_array($entry) === false || $entry === []) {
+			return [];
+		}
+
+		if ($this->isComponentList(entry: $entry) === true) {
+			return array_map(fn (array $child): array => [$this->toComponent(document: $document, name: $name, props: $child)], array_values($entry));
+		}
+
+		return array_map(fn (array $pair): array => [$name, $pair[0], (array)($pair[1] ?? [])], array_values($this->pairsOf(entry: $entry)));
+	}//end additionsOf()
 
 	/**
 	 * A property entry as a list of value pairs.
@@ -183,43 +195,7 @@ class VeventComponents {
 	 * @return VEvent The empty event.
 	 */
 	private function newEvent(VCalendar $document): VEvent {
-		return new class($document, 'VEVENT', [], false) extends VEvent {
-			/**
-			 * Whether a property (by name) or a child (by index) exists.
-			 *
-			 * @param mixed $offset The property name or index.
-			 *
-			 * @return bool True when it exists.
-			 *
-			 * @spec openspec/specs/calendar-provider/spec.md#requirement-declared-object-dates-appear-as-platform-calendars-req-pcb-001
-			 */
-			#[\Override]
-			public function offsetExists($offset): bool {
-				if (is_string($offset) === true) {
-					return $this->__isset(name: $offset);
-				}
-
-				return parent::offsetExists(offset: $offset);
-			}//end offsetExists()
-
-			/**
-			 * The first property with that name, or the child at that index.
-			 *
-			 * @param mixed $offset The property name or index.
-			 *
-			 * @return mixed The property or child.
-			 *
-			 * @spec openspec/specs/calendar-provider/spec.md#requirement-declared-object-dates-appear-as-platform-calendars-req-pcb-001
-			 */
-			#[\Override]
-			public function offsetGet($offset): mixed {
-				if (is_string($offset) === true) {
-					return $this->__get(name: $offset);
-				}
-
-				return parent::offsetGet(offset: $offset);
-			}//end offsetGet()
-		};
+		return new KeyedVEvent($document, 'VEVENT', [], false);
 	}//end newEvent()
 
 	/**

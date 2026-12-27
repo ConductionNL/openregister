@@ -114,14 +114,9 @@ final class LogExportFormatter implements AuditExportFormatterInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-12-05-settings-change-audit/specs/apphost-settings-plane/spec.md#requirement-the-audit-page-lists-settings-changes
 	 */
-	private static function settingColumns(mixed $logData): array|null {
-		if (is_array($logData) === false) {
-			return null;
-		}
-
-		$action = ($logData['action'] ?? null);
-		$changed = ($logData['changed'] ?? null);
-		if (self::isSettingsChange(action: $action, changed: $changed) === false) {
+	private static function settingColumns(mixed $logData): ?array {
+		$changed = self::settingChange(logData: $logData);
+		if ($changed === null) {
 			return null;
 		}
 
@@ -138,6 +133,27 @@ final class LogExportFormatter implements AuditExportFormatterInterface {
 			'diff' => self::settingValue(value: ($changed['old'] ?? null)).' -> '.self::settingValue(value: ($changed['new'] ?? null)),
 		];
 	}//end settingColumns()
+
+	/**
+	 * The `changed` block of a settings log entry, or null when the entry is not one.
+	 *
+	 * @param mixed $logData The decoded log data.
+	 *
+	 * @return array<string, mixed>|null The changed block.
+	 */
+	private static function settingChange(mixed $logData): ?array {
+		if (is_array($logData) === false) {
+			return null;
+		}
+
+		$action  = ($logData['action'] ?? null);
+		$changed = ($logData['changed'] ?? null);
+		if (self::isSettingsChange(action: $action, changed: $changed) === false) {
+			return null;
+		}
+
+		return $changed;
+	}//end settingChange()
 
 	/**
 	 * Whether an entry records a settings change: a `settings.` action with its changes.

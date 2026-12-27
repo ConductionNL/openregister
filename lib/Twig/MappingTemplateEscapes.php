@@ -59,31 +59,38 @@ final class MappingTemplateEscapes {
 			return $code;
 		}
 
-		$out    = '';
-		$length = strlen($code);
-		$close  = null;
-		$quote  = null;
-		$pos    = 0;
-		while ($pos < $length) {
-			$pair = substr($code, $pos, 2);
-			if ($close === null) {
-				[$text, $pos, $close] = self::text(code: $code, pos: $pos, pair: $pair);
-				$out .= $text;
-				continue;
-			}
-
-			if ($quote === null) {
-				[$text, $pos, $close, $quote] = self::code(code: $code, pos: $pos, close: $close);
-				$out .= $text;
-				continue;
-			}
-
-			[$text, $pos, $quote] = self::inString(code: $code, pos: $pos, quote: $quote);
+		$out   = '';
+		$state = ['pos' => 0, 'close' => null, 'quote' => null];
+		while ($state['pos'] < strlen($code)) {
+			[$text, $state] = self::step(code: $code, state: $state);
 			$out .= $text;
-		}//end while
+		}
 
 		return $out;
 	}//end keepUnknown()
+
+	/**
+	 * One step of the scan: plain text up to a tag, code up to a string or the tag's end, or a string.
+	 *
+	 * @param string                                        $code  The template source.
+	 * @param array{pos:int,close:?string,quote:?string} $state Where the scan is: the position, the open tag's closer and the open string's quote.
+	 *
+	 * @return array{0:string,1:array{pos:int,close:?string,quote:?string}} The text to emit and the next state.
+	 */
+	private static function step(string $code, array $state): array {
+		if ($state['close'] === null) {
+			[$text, $state['pos'], $state['close']] = self::text(code: $code, pos: $state['pos'], pair: substr($code, $state['pos'], 2));
+			return [$text, $state];
+		}
+
+		if ($state['quote'] === null) {
+			[$text, $state['pos'], $state['close'], $state['quote']] = self::code(code: $code, pos: $state['pos'], close: $state['close']);
+			return [$text, $state];
+		}
+
+		[$text, $state['pos'], $state['quote']] = self::inString(code: $code, pos: $state['pos'], quote: $state['quote']);
+		return [$text, $state];
+	}//end step()
 
 	/**
 	 * One step through template text: a block opening, a comment, or one character.

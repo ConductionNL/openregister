@@ -140,20 +140,29 @@ class DelegationGrantMapper extends QBMapper implements DelegationGrantMapperInt
 			->from($this->getTableName())
 			->where($qb->expr()->eq('principal', $qb->createNamedParameter($principal, IQueryBuilder::PARAM_STR)))
 			->andWhere($qb->expr()->eq('acting_as', $qb->createNamedParameter($actingAs, IQueryBuilder::PARAM_STR)))
-			->andWhere(
-				$qb->expr()->in(
-					'status',
-					$qb->createNamedParameter(
-						[DelegationGrant::STATUS_REQUESTED, DelegationGrant::STATUS_PENDING],
-						IQueryBuilder::PARAM_STR_ARRAY
-					)
-				)
-			)
+			->andWhere(self::awaitingAnswer(qb: $qb))
 			->orderBy('id', 'DESC')
 			->setMaxResults(1);
 
 		return $this->findEntities(query: $qb);
 	}//end latestRequest()
+
+	/**
+	 * The condition for a grant that awaits an answer: requested or pending.
+	 *
+	 * @param IQueryBuilder $qb The query the condition is for.
+	 *
+	 * @return string The condition.
+	 */
+	private static function awaitingAnswer(IQueryBuilder $qb): string {
+		return $qb->expr()->in(
+			'status',
+			$qb->createNamedParameter(
+				[DelegationGrant::STATUS_REQUESTED, DelegationGrant::STATUS_PENDING],
+				IQueryBuilder::PARAM_STR_ARRAY
+			)
+		);
+	}//end awaitingAnswer()
 
 	/**
 	 * The first candidate whose scope is the same delegation as this one.
@@ -192,15 +201,7 @@ class DelegationGrantMapper extends QBMapper implements DelegationGrantMapperInt
 		$qb->select('*')
 			->from($this->getTableName())
 			->where($qb->expr()->eq('acting_as', $qb->createNamedParameter($actingAs, IQueryBuilder::PARAM_STR)))
-			->andWhere(
-				$qb->expr()->in(
-					'status',
-					$qb->createNamedParameter(
-						[DelegationGrant::STATUS_REQUESTED, DelegationGrant::STATUS_PENDING],
-						IQueryBuilder::PARAM_STR_ARRAY
-					)
-				)
-			)
+			->andWhere(self::awaitingAnswer(qb: $qb))
 			->orderBy('id', 'DESC');
 
 		return $this->findEntities(query: $qb);
