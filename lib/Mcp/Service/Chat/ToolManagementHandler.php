@@ -124,16 +124,8 @@ class ToolManagementHandler {
 		// If selectedTools provided, filter enabled tools.
 		if (empty($selectedTools) === false) {
 			$enabledToolIds = array_intersect($enabledToolIds, $selectedTools);
-			$this->logger->info(
-				message: '[ToolManagementHandler] Filtering tools',
-				context: [
-					'file' => __FILE__,
-					'line' => __LINE__,
-					'agentTools' => count($agent->getTools()),
-					'selectedTools' => count($selectedTools),
-					'filteredTools' => count($enabledToolIds),
-				]
-			);
+			$counts = ['agentTools' => count($agent->getTools()), 'selectedTools' => count($selectedTools), 'filteredTools' => count($enabledToolIds)];
+			$this->logger->info(message: '[ToolManagementHandler] Filtering tools', context: ['file' => __FILE__, 'line' => __LINE__] + $counts);
 		}
 
 		return $enabledToolIds;
