@@ -49,6 +49,7 @@ use PHPUnit\Framework\TestCase;
  * @uses \OCA\OpenRegister\Event\AbstractObjectEntityEvent
  * @uses \OCA\OpenRegister\Exception\HookStoppedException
  * @uses \OCA\OpenRegister\Controller\ObjectsController
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 final class IdentityGuardListenerTest extends TestCase {
 
