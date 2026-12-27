@@ -727,3 +727,4 @@ pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=prese
 2026-12-27T23:08:27Z rn-1 end ConductionNL/versioniq#1309 built, PR #1313; also launchpad#4833 (PR #4963), hermiq#2732 (PR #2860), stackiq#3217 question posted; reviews: pipelinq#6253 #6256 #5826 #6277 #6279, openregister#19355 #19356 #19360 #19361 #19363 #19393 #19395, filinq#3322, hermiq#2861 approved, stackiq#3362 fixed and handed back, integriq#5561 changes requested
 2026-12-27T23:09:12Z rn-6 start
 pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-27T23:13:01Z rn-6 run-end 8m reason:other: auto mode refused posting a review verdict stories:ConductionNL/openregister#17495
