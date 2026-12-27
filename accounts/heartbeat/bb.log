@@ -696,3 +696,5 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 - 2026-12-27T06:09:39Z bb-8 run-end 38m reason:other: story progressed, three of seven paths built, claim kept for next run stories:ConductionNL/.github#1174
 2026-12-27T06:08:07Z bb-2 start (logged late)
 - 2026-12-27T06:08:07Z bb-2 run-end 100m reason:context-full stories:ConductionNL/openregister#17011
+2026-12-27T06:13:48Z bb-4 end opencatalogi#3987 PR #3991 open; pipelinq#5728 slice PR #6007
+- 2026-12-27T06:14:31Z bb-4 run-end 14m reason:other: tool/session limit before the 45 minutes; no ready work left that fit a slice cleanly stories:ConductionNL/opencatalogi#3987,ConductionNL/pipelinq#5728
