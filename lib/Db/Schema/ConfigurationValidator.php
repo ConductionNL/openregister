@@ -239,6 +239,10 @@ final class ConfigurationValidator {
 	 * 400s and an app import aborts rather than silently shipping
 	 * an unprotected schema.
 	 *
+	 * A REFUSED SHACL BLOCK FAILS THE SAVE TOO (shacl-validation design 3.3):
+	 * dropped, a schema that carried shapes would save as one without them
+	 * and stop validating with nobody told. Its 422 names the key.
+	 *
 	 * A DECLARED DATE KIND IS EXEMPT FOR THE SAME REASON, INVERTED.
 	 *
 	 * Dropping `calendarProvider` as a whole is a safe degradation:
@@ -258,7 +262,10 @@ final class ConfigurationValidator {
 	 * @return array The values the key keeps: none, `false` for `draftLifetimeDays`, or the known ids of `linkedTypes`.
 	 */
 	private function afterRefusal(int|string $key, mixed $value, InvalidArgumentException $refusal): array {
-		if ((string)$key === Schema::WRITEONLY_PATHS_ANNOTATION || $refusal instanceof CalendarDateKindException) {
+		if ((string)$key === Schema::WRITEONLY_PATHS_ANNOTATION
+			|| $refusal instanceof CalendarDateKindException
+			|| $refusal instanceof ShaclConfigurationException
+		) {
 			throw $refusal;
 		}
 

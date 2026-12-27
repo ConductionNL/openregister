@@ -217,14 +217,14 @@ final class ConfigurationEntryRules {
 	}//end validatesRawConfigurationValue()
 
 	/**
-	 * Validate the tag, linked-type and mail-template keys, stored as given.
+	 * Validate the tag, linked-type, shacl and mail-template keys, stored as given.
 	 *
 	 * @param string $key   The configuration key.
 	 * @param mixed  $value The value given for that key.
 	 *
-	 * @throws \InvalidArgumentException If the tags, linked types or mail template are invalid.
+	 * @throws \InvalidArgumentException If the tags, linked types, shacl block or mail template are invalid.
 	 *
-	 * @return bool Whether the key is one of these three (its value then passed).
+	 * @return bool Whether the key is one of these four (its value then passed).
 	 */
 	private function validatesShapedConfigurationValue(string $key, mixed $value): bool {
 		if ($key === 'allowedTags') {
@@ -234,6 +234,11 @@ final class ConfigurationEntryRules {
 
 		if ($key === 'linkedTypes') {
 			(new LinkedTypesRule())->validateLinkedTypesValue(value: $value);
+			return true;
+		}
+
+		if ($key === ShaclConfigurationRule::KEY) {
+			(new ShaclConfigurationRule())->validate(value: $value);
 			return true;
 		}
 
