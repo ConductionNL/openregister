@@ -12,19 +12,16 @@
   <violation rule="PHPMD\Rule\Design\CouplingBetweenObjects" file="lib/Db/EntityRelationMapper.php"/>
   <violation rule="PHPMD\Rule\Design\TooManyFields" file="lib/Db/MagicMapper.php"/>
   <violation rule="PHPMD\Rule\ExcessivePublicCount" file="lib/Db/Schema.php"/>
-  <violation rule="PHPMD\Rule\Design\TooManyMethods" file="lib/Db/Schema.php"/>
   <violation rule="PHPMD\Rule\Design\LongClass" file="lib/Files/Service/File/DocumentProcessingHandler.php"/>
   <violation rule="PHPMD\Rule\Design\CouplingBetweenObjects" file="lib/Files/Service/File/ManualEntityService.php"/>
   <violation rule="PHPMD\Rule\Design\LongClass" file="lib/Files/Service/TextExtraction/EntityRecognitionHandler.php"/>
   <violation rule="PHPMD\Rule\Design\CouplingBetweenObjects" file="lib/Mcp/Listener/ContextChatSubmissionListener.php"/>
-  <violation rule="PHPMD\Rule\Design\CouplingBetweenObjects" file="lib/Notifications/BackgroundJob/ScheduledNotificationJob.php"/>
   <violation rule="PHPMD\Rule\Design\WeightedMethodCount" file="lib/Service/Config/FederatedConfigService.php"/>
   <violation rule="PHPMD\Rule\Design\CouplingBetweenObjects" file="lib/Service/Configuration/GitHubHandler.php"/>
   <violation rule="PHPMD\Rule\Design\TooManyMethods" file="lib/Service/Configuration/ImportHandler.php"/>
   <violation rule="PHPMD\Rule\Design\CouplingBetweenObjects" file="lib/Service/Credential/CredentialBrokerService.php"/>
   <violation rule="PHPMD\Rule\ExcessivePublicCount" file="lib/Service/FileService.php"/>
   <violation rule="PHPMD\Rule\Design\CouplingBetweenObjects" file="lib/Service/Flow/FlowEngine.php"/>
-  <violation rule="PHPMD\Rule\Design\CouplingBetweenObjects" file="lib/Service/Flow/Nodes/ObjectReadNode.php"/>
   <violation rule="PHPMD\Rule\Design\WeightedMethodCount" file="lib/Service/Handoff/HandoffService.php"/>
   <violation rule="PHPMD\Rule\Design\WeightedMethodCount" file="lib/Service/Integration/ExternalIntegrationRouter.php"/>
   <violation rule="PHPMD\Rule\Design\WeightedMethodCount" file="lib/Service/JsonLd/JsonLdSerializer.php"/>

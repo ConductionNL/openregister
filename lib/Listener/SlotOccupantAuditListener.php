@@ -94,62 +94,59 @@ class SlotOccupantAuditListener implements IEventListener {
 	 */
 	#[\Override]
 	public function handle(Event $event): void {
-		$target = self::occupantTarget(event: $event);
-		if ($target === null) {
+		if (($event instanceof AbstractPersonLinkEvent) === false) {
 			return;
 		}
 
-		[$personLinkEvent, $link, $objectUuid] = $target;
+		$link = self::storedUserLink(event: $event);
+		if ($link === null) {
+			return;
+		}
+
+		$this->recordSafely(event: $event, link: $link);
+	}//end handle()
+
+	/**
+	 * The event's link, when it is a stored row that names a Nextcloud user on an object; else null.
+	 *
+	 * The event carries the Kernel interface; only a stored link row carries the columns read here.
+	 *
+	 * @param AbstractPersonLinkEvent $event The link event.
+	 *
+	 * @return (ContactLinkInterface&Entity)|null
+	 */
+	private static function storedUserLink(AbstractPersonLinkEvent $event): (ContactLinkInterface&Entity)|null {
+		$link = $event->getLink();
+		if ($link instanceof Entity === false || self::isUserLink(link: $link) === false) {
+			return null;
+		}
+
+		if ((string)($link->getObjectUuid() ?? '') === '') {
+			return null;
+		}
+
+		return $link;
+	}//end storedUserLink()
+
+	/**
+	 * Record the change, logging a failure instead of letting it break the link's save.
+	 *
+	 * @param AbstractPersonLinkEvent     $event The link event.
+	 * @param ContactLinkInterface&Entity $link  The link as stored (or as it was, on removal).
+	 *
+	 * @return void
+	 */
+	private function recordSafely(AbstractPersonLinkEvent $event, ContactLinkInterface&Entity $link): void {
+		$objectUuid = (string)$link->getObjectUuid();
 		try {
-			$this->record(event: $personLinkEvent, link: $link, objectUuid: $objectUuid);
+			$this->record(event: $event, link: $link, objectUuid: $objectUuid);
 		} catch (Throwable $e) {
 			$this->logger->error(
 				message: '[SlotOccupantAuditListener] Could not record a slot occupant change',
 				context: ['file' => __FILE__, 'line' => __LINE__, 'objectUuid' => $objectUuid, 'error' => $e->getMessage()]
 			);
 		}
-	}//end handle()
-
-	/**
-	 * The person-link event, the stored user link it is about and its object uuid, or null for anything else.
-	 *
-	 * @param Event $event The dispatched event.
-	 *
-	 * @return array{0: AbstractPersonLinkEvent, 1: Entity&ContactLinkInterface, 2: string}|null The event, link and uuid, or null
-	 */
-	private static function occupantTarget(Event $event): ?array {
-		if (($event instanceof AbstractPersonLinkEvent) === false) {
-			return null;
-		}
-
-		// The event carries the Kernel interface; only a stored link row carries the columns read below.
-		$link = $event->getLink();
-		if ($link instanceof Entity === false) {
-			return null;
-		}
-
-		$objectUuid = self::userLinkObjectUuid(link: $link);
-		if ($objectUuid === '') {
-			return null;
-		}
-
-		return [$event, $link, $objectUuid];
-	}//end occupantTarget()
-
-	/**
-	 * The object uuid of a link that names a Nextcloud user; empty for any other link or a link without one.
-	 *
-	 * @param Entity&ContactLinkInterface $link The stored link row.
-	 *
-	 * @return string
-	 */
-	private static function userLinkObjectUuid(Entity&ContactLinkInterface $link): string {
-		if (self::isUserLink(link: $link) === false) {
-			return '';
-		}
-
-		return (string)($link->getObjectUuid() ?? '');
-	}//end userLinkObjectUuid()
+	}//end recordSafely()
 
 	/**
 	 * Whether a link names a Nextcloud user rather than a vCard or a party.
@@ -176,14 +173,9 @@ class SlotOccupantAuditListener implements IEventListener {
 	private function record(AbstractPersonLinkEvent $event, ContactLinkInterface&Entity $link, string $objectUuid): void {
 		$change = new SlotOccupantChange(event: $event, link: $link);
 		$object = $this->readObject(objectUuid: $objectUuid);
-		$slots  = [];
-		if ($object !== null) {
-			$slots = $change->slotsOn(object: $object);
-			if ($slots === []) {
-				// No slot on this object: the role grants nobody anything, so
-				// changing its occupant moved no access.
-				return;
-			}
+		$slots  = self::slotsOf(change: $change, object: $object);
+		if ($slots === null) {
+			return;
 		}
 
 		$this->audit->recordObjectEvent(
@@ -194,6 +186,31 @@ class SlotOccupantAuditListener implements IEventListener {
 			)
 		);
 	}//end record()
+
+	/**
+	 * The slots the link's role fills on the object, or null when the change moved no access.
+	 *
+	 * An object that could not be read has no known slots: the entry is still written, with none.
+	 *
+	 * @param SlotOccupantChange $change The occupant change.
+	 * @param ObjectEntity|null  $object The object, null when it could not be read.
+	 *
+	 * @return array<int|string, mixed>|null
+	 */
+	private static function slotsOf(SlotOccupantChange $change, ?ObjectEntity $object): ?array {
+		if ($object === null) {
+			return [];
+		}
+
+		$slots = $change->slotsOn(object: $object);
+		if ($slots === []) {
+			// No slot on this object: the role grants nobody anything, so
+			// changing its occupant moved no access.
+			return null;
+		}
+
+		return $slots;
+	}//end slotsOf()
 
 	/**
 	 * The object with its own block, read without RBAC and without a read audit, or null.

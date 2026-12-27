@@ -72,6 +72,8 @@ class RegisterFilesShareListener implements IEventListener {
 	 * @param Event $event The event.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/file-actions/spec.md#requirement-a-registers-files-can-be-shared-into-files-without-widening-access
 	 */
 	#[\Override]
 	public function handle(Event $event): void {
@@ -84,24 +86,27 @@ class RegisterFilesShareListener implements IEventListener {
 			return;
 		}
 
-		$this->reconcileWithoutUser(register: $register);
+		$this->reconcileAsSystem(register: $register);
 	}//end handle()
 
 	/**
-	 * Reconcile the register's share with no active user, restoring the caller afterwards.
+	 * Reconcile the register's Files share without a signed-in user, then restore the user.
 	 *
-	 * A failure is logged, not thrown: the register is saved and the daily job tries again.
+	 * A failure is logged: the register is saved, and the daily job tries again.
 	 *
 	 * @param Register $register The updated register.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/file-actions/spec.md#requirement-a-registers-files-can-be-shared-into-files-without-widening-access
 	 */
-	private function reconcileWithoutUser(Register $register): void {
+	private function reconcileAsSystem(Register $register): void {
 		$previous = $this->userSession->getUser();
 		$this->userSession->setVolatileActiveUser(null);
 		try {
 			$this->share->reconcile(register: $register);
 		} catch (Throwable $failure) {
+			// The register is saved; the daily job tries again.
 			$this->logger->warning(
 				'[RegisterFilesShareListener] reconcile failed',
 				['register' => $register->getId(), 'exception' => $failure->getMessage()]
@@ -109,7 +114,7 @@ class RegisterFilesShareListener implements IEventListener {
 		} finally {
 			$this->userSession->setVolatileActiveUser($previous);
 		}
-	}//end reconcileWithoutUser()
+	}//end reconcileAsSystem()
 
 	/**
 	 * The register's `filesShare` setting, as stored.

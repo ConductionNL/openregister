@@ -33,6 +33,13 @@ use UnexpectedValueException;
 final class IterationSliceConfig {
 
 	/**
+	 * A value that is exactly one `{{ dotted.path }}` placeholder, the shape FlowValueTemplate keeps the type of.
+	 *
+	 * @var string
+	 */
+	public const WHOLE_PLACEHOLDER = '/^\{\{\s*([A-Za-z0-9_@.]+)\s*\}\}$/';
+
+	/**
 	 * Constructor.
 	 *
 	 * @param IL10N $l10n Translations.
@@ -135,21 +142,39 @@ final class IterationSliceConfig {
 	}//end assertBoolean()
 
 	/**
-	 * `passesPerRun` and `maxSecondsPerRun`, where set, are positive whole numbers.
+	 * `passesPerRun` and `maxSecondsPerRun`, where set, are positive whole numbers, or one whole
+	 * `{{ path }}` placeholder that the step resolves on the item entering it.
 	 *
 	 * @param array $config The step configuration.
 	 *
 	 * @return void
 	 *
-	 * @throws UnexpectedValueException When one is not.
+	 * @throws UnexpectedValueException When one is neither.
+	 *
+	 * @spec openspec/changes/flow-slice-size-from-input/specs/flow-iteration/spec.md
 	 */
 	private function assertPositive(array $config): void {
 		foreach (['passesPerRun', 'maxSecondsPerRun'] as $key) {
-			if (array_key_exists($key, $config) === true && (is_int($config[$key]) === false || $config[$key] < 1)) {
+			if (array_key_exists($key, $config) === true && self::isSize(value: $config[$key]) === false) {
 				throw new UnexpectedValueException($this->l10n->t('The "%s" field must be a positive whole number.', [$key]));
 			}
 		}
 	}//end assertPositive()
+
+	/**
+	 * Whether a value is a positive whole number or one whole placeholder.
+	 *
+	 * @param mixed $value The configured value.
+	 *
+	 * @return bool True when it is.
+	 */
+	private static function isSize(mixed $value): bool {
+		if (is_string($value) === true) {
+			return preg_match(self::WHOLE_PLACEHOLDER, $value) === 1;
+		}
+
+		return is_int($value) === true && $value > 0;
+	}//end isSize()
 
 	/**
 	 * One form field.
