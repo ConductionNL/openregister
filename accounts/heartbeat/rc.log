@@ -611,3 +611,4 @@ pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=prese
 - 2026-12-27T00:58:33Z rc-4 run-end 18m reason:other: review queue fully claimed by other workers, own PRs all approved, one coverage slice opened, scenario-gap search for a second slice found the specs already linked stories:ConductionNL/launchpad#4672
 2026-12-27T00:55:27Z rc-8 end ConductionNL/portaliq#5223 #5458: merged main in, rendered signed in at 390 and 1440, fixed the menu laid over the logo and the squeezed emblem (bca666bd, 630fb026); reviewed decidiq#3313 (approved)
 - 2026-12-27T00:55:27Z rc-8 run-end 39m reason:other: 45-minute budget used stories:ConductionNL/portaliq#5223,ConductionNL/decidiq#3313
+2026-12-27T01:02:36Z rc-6 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
