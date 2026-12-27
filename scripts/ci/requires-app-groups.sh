@@ -65,7 +65,7 @@ while read -r group apps; do
 
   log="$OUT/$group.xml"
   rm -f "$log"
-  $PHPUNIT -c phpunit.xml --group "$group" --colors=never --log-junit "$log" > "$OUT/$group.txt" 2>&1
+  $PHPUNIT -c phpunit.xml --no-coverage --group "$group" --colors=never --log-junit "$log" > "$OUT/$group.txt" 2>&1
   rc=$?
   read -r tests failures errors skipped <<< "$(junit_counts "$log")"
   bad=$((failures + errors))
