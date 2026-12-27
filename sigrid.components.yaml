@@ -2049,6 +2049,8 @@ components:
       - ".*/lib/Service/Search/TokenizeRun[.]php"
       - ".*/lib/Service/Search/SearchIndex/[^/]*"
       - ".*/lib/Service/Serializer/[^/]*"
+      - ".*/lib/Service/Shacl/[^/]*"
+      - ".*/lib/Service/Shacl/Constraint/[^/]*"
       - ".*/lib/Service/Sharing/AccessLinkActs[.]php"
       - ".*/lib/Service/Sharing/AccessLinkActsInterface[.]php"
       - ".*/lib/Service/Sharing/AccessLinkManagementInterface[.]php"
