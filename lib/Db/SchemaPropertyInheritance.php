@@ -337,24 +337,13 @@ final class SchemaPropertyInheritance {
 	 * @return void
 	 */
 	private function assertNotRelaxed(string $constraint, array $pair): void {
-		if ($constraint === 'type') {
-			$this->assertTypeNotWidened(pair: $pair);
-			return;
-		}
-
-		if ($constraint === 'enum') {
-			$this->assertEnumNotWidened(pair: $pair);
-			return;
-		}
-
-		if (isset(self::FIXED_VALUE_MESSAGES[$constraint]) === true) {
-			$this->assertFixedValueKept(constraint: $constraint, pair: $pair);
-			return;
-		}
-
-		if (isset(self::BOUND_RELAXATIONS[$constraint]) === true) {
-			$this->assertBoundNotRelaxed(constraint: $constraint, pair: $pair);
-		}
+		match (true) {
+			$constraint === 'type' => $this->assertTypeNotWidened(pair: $pair),
+			$constraint === 'enum' => $this->assertEnumNotWidened(pair: $pair),
+			isset(self::FIXED_VALUE_MESSAGES[$constraint]) === true => $this->assertFixedValueKept(constraint: $constraint, pair: $pair),
+			isset(self::BOUND_RELAXATIONS[$constraint]) === true => $this->assertBoundNotRelaxed(constraint: $constraint, pair: $pair),
+			default => null,
+		};
 	}//end assertNotRelaxed()
 
 	/**
