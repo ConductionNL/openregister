@@ -163,7 +163,6 @@ class DbalObjectSourceProvider implements WritableObjectSourceProvider {
 		$this->reader      = new DbalRowReader(
 			selects: $this->selects,
 			connector: $this->connector,
-			config: $this->sourceConfig,
 			readScope: $guards->readScope,
 			logger: $logger
 		);

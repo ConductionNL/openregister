@@ -92,7 +92,6 @@ final class DbalRowReaderTest extends TestCase {
 		return new DbalRowReader(
 			selects: new DbalSelectStatements(config: $config, queryGuard: new ReadOnlyQueryGuard()),
 			connector: $connector,
-			config: $config,
 			readScope: $this->readScope,
 			logger: new NullLogger()
 		);
