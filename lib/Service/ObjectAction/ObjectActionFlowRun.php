@@ -120,12 +120,12 @@ class ObjectActionFlowRun {
 	private function answerFor(FlowBodyRun $run, ObjectActionFlowStart $start): array {
 		$definition = $run->definition;
 		if ($start->isPending() === true) {
-			$this->record(run: $run, start: $start, outcome: $start->pendingStatus(), changes: []);
+			$this->record(run: $run, outcome: $start->outcome(outcome: $start->pendingStatus(), changes: []));
 			return $this->answer(status: Http::STATUS_ACCEPTED, body: $start->pendingBody(definition: $definition));
 		}
 
 		$changes = $this->engines->macros->changesOf(run: $start->run, flowUuid: $start->flowUuid);
-		$this->record(run: $run, start: $start, outcome: $start->run->getOutcome(), changes: $changes);
+		$this->record(run: $run, outcome: $start->outcome(outcome: $start->run->getOutcome(), changes: $changes));
 		if ($start->isCompleted() === false) {
 			return $this->answer(status: Http::STATUS_UNPROCESSABLE_ENTITY, body: $start->endedBody(key: $definition->key));
 		}
@@ -137,19 +137,17 @@ class ObjectActionFlowRun {
 	/**
 	 * Write the run's `action.run` entry.
 	 *
-	 * @param FlowBodyRun                                   $run     The subject, the action and the storable inputs.
-	 * @param ObjectActionFlowStart                         $start   The started run.
-	 * @param string                                        $outcome The run's outcome.
-	 * @param array<int, array{step: string, kind: string}> $changes What the run changed.
+	 * @param FlowBodyRun            $run     The subject, the action and the storable inputs.
+	 * @param ObjectActionRunOutcome $outcome The run's outcome and what it changed, under its uuid.
 	 *
 	 * @return void
 	 */
-	private function record(FlowBodyRun $run, ObjectActionFlowStart $start, string $outcome, array $changes): void {
+	private function record(FlowBodyRun $run, ObjectActionRunOutcome $outcome): void {
 		$this->recorder->record(
 			object: $run->target->object,
 			definition: $run->definition,
 			inputs: $run->storable,
-			outcome: $start->outcome(outcome: $outcome, changes: $changes)
+			outcome: $outcome
 		);
 	}//end record()
 
