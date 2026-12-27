@@ -54,8 +54,7 @@
 		"OCA\\OpenRegister\\Listener\\TaskRunTerminalListener",
 		"OCA\\OpenRegister\\Listener\\FlowRunLockReleaseListener",
 		"OCA\\OpenRegister\\Listener\\FlowTimerSubjectTerminalListener",
-		"OCA\\OpenRegister\\Listener\\CaseRunTerminalListener",
-		"OCA\\OpenRegister\\Listener\\FlowTimerSubjectTerminalListener"
+		"OCA\\OpenRegister\\Listener\\CaseRunTerminalListener"
 	],
 	"OCA\\OpenRegister\\Event\\FlowTimerFiredEvent": [
 		"OCA\\OpenRegister\\Listener\\PortalTaskReminderListener",
@@ -340,7 +339,6 @@
 		"OCA\\OpenRegister\\Listener\\TaskTerminalProjectionListener",
 		"OCA\\OpenRegister\\Listener\\CaseTaskTerminalListener",
 		"OCA\\OpenRegister\\Listener\\TaskBlockerReleaseListener",
-		"OCA\\OpenRegister\\Listener\\FlowTimerSubjectTerminalListener",
 		"OCA\\OpenRegister\\Listener\\TaskSequenceProgressListener"
 	],
 	"OCA\\OpenRegister\\Event\\TaskTransitionedEvent": [

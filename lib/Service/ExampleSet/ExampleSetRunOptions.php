@@ -22,7 +22,7 @@
  *
  * @link https://www.OpenRegister.nl
  *
- * @spec openspec/changes/example-sets-from-config/specs/example-sets/spec.md#requirement-the-wizard-and-the-config-line-run-one-code-path
+ * @spec openspec/specs/example-sets/spec.md#requirement-the-wizard-and-the-config-line-run-one-code-path
  */
 
 declare(strict_types=1);
@@ -32,7 +32,7 @@ namespace OCA\OpenRegister\Service\ExampleSet;
 /**
  * The options of one install run.
  *
- * @spec openspec/changes/example-sets-from-config/specs/example-sets/spec.md#requirement-the-wizard-and-the-config-line-run-one-code-path
+ * @spec openspec/specs/example-sets/spec.md#requirement-the-wizard-and-the-config-line-run-one-code-path
  */
 final class ExampleSetRunOptions {
 	/**
@@ -60,7 +60,7 @@ final class ExampleSetRunOptions {
 	 *
 	 * @return self
 	 *
-	 * @spec openspec/changes/example-sets-from-config/specs/example-sets/spec.md#requirement-system-config-names-the-example-sets-to-install
+	 * @spec openspec/specs/example-sets/spec.md#requirement-system-config-names-the-example-sets-to-install
 	 */
 	public static function fromConfigEntry(array $entry): self {
 		$password = '';

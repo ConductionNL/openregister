@@ -443,10 +443,12 @@ class ConversationController extends Controller implements ChatFamilyControllerI
 	 */
 	private function newConversation(array $data, ?string $organisationUuid): NewConversation {
 		$agentId = $this->requestedAgentId(data: $data);
-		$title   = $this->titleFor(data: $data, agentId: $agentId);
 		if ($agentId !== null) {
+			// Cast before the default title is asked for: TitleClaim takes an int, and a form post sends "7".
 			$agentId = (int) $agentId;
 		}
+
+		$title = $this->titleFor(data: $data, agentId: $agentId);
 
 		if ($title !== null) {
 			$title = (string) $title;
@@ -505,11 +507,11 @@ class ConversationController extends Controller implements ChatFamilyControllerI
 	 * default when there is an agent, else none.
 	 *
 	 * @param array<string, mixed> $data    The request parameters
-	 * @param mixed                $agentId The agent id, or null
+	 * @param int|null             $agentId The agent id, or null
 	 *
 	 * @return mixed The title, or null
 	 */
-	private function titleFor(array $data, mixed $agentId): mixed {
+	private function titleFor(array $data, ?int $agentId): mixed {
 		$title = $data['title'] ?? null;
 		if ($title !== null || $agentId === null) {
 			return $title;

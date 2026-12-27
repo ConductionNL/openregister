@@ -27,7 +27,10 @@ use OCA\OpenRegister\Db\FlowMapper;
 use OCA\OpenRegister\Db\FlowVersion;
 use OCA\OpenRegister\Service\Flow\ConfigurationFlowTransfer;
 use OCA\OpenRegister\Service\Flow\FlowLifecycleRefused;
+use OCA\OpenRegister\Service\Flow\FlowTriggerValidatorInterface;
 use OCA\OpenRegister\Service\Flow\FlowVersionService;
+use OCA\OpenRegister\Service\Flow\ImportedTriggerGuard;
+use OCP\IUserSession;
 use OCP\AppFramework\Db\DoesNotExistException;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
@@ -47,6 +50,7 @@ use Psr\Log\LoggerInterface;
 #[UsesClass(Flow::class)]
 #[UsesClass(Configuration::class)]
 #[UsesClass(FlowLifecycleRefused::class)]
+#[UsesClass(ImportedTriggerGuard::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\Flow\FlowJson::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\TypedFieldsJson::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Flow\FlowPublishOptions::class)]
@@ -511,4 +515,133 @@ class ConfigurationFlowTransferTest extends TestCase {
 		$this->assertSame('flow-uuid-1', $result->getUuid());
 		$this->assertNotSame(FlowVersion::STATUS_PUBLISHED, $result->getLifecycleStatus());
 	}//end testAFailedPublishIsLoggedAndTheFlowReturned()
+
+	/**
+	 * A transfer whose imports go through the given trigger validator.
+	 *
+	 * @param FlowTriggerValidatorInterface $validator The validator.
+	 */
+	private function transferWithValidator(FlowTriggerValidatorInterface $validator): ConfigurationFlowTransfer {
+		$this->flowMapper->method('findByUuid')
+			->willThrowException(new DoesNotExistException('not found'));
+
+		return new ConfigurationFlowTransfer(
+			flowMapper: $this->flowMapper,
+			logger: $this->logger,
+			flowVersionService: $this->flowVersionService,
+			triggerGuard: new ImportedTriggerGuard(triggerValidator: $validator)
+		);
+	}//end transferWithValidator()
+
+	/**
+	 * A schedule trigger that runs as bob, with an optional forged delegation stamp.
+	 *
+	 * @param string|null $declaredBy The stamp the bundle carries, or null for none.
+	 */
+	private function bobTriggerEntry(?string $declaredBy): array {
+		$config = ['cron' => '*/5 * * * *', 'runAs' => 'bob'];
+		if ($declaredBy !== null) {
+			$config['runAsDeclaredBy'] = $declaredBy;
+		}
+
+		return ['uuid' => 'flow-bob', 'name' => 'Runs as bob', 'nodes' => [['id' => 't1', 'type' => 'trigger.schedule', 'config' => $config]]];
+	}//end bobTriggerEntry()
+
+	/**
+	 * Scenario: an imported trigger naming another user without a grant is refused, and nothing is written.
+	 *
+	 * @spec openspec/specs/delegation-grants/spec.md
+	 */
+	public function testAnImportedTriggerTheImporterMayNotDelegateIsRefused(): void {
+		$validator = $this->createMock(FlowTriggerValidatorInterface::class);
+		$validator->expects($this->once())->method('validate')
+			->willThrowException(new \InvalidArgumentException('"admin" holds no grant to act as "bob"'));
+		$transfer = $this->transferWithValidator(validator: $validator);
+
+		$this->flowMapper->expects($this->never())->method('insert');
+		$this->flowVersionService->expects($this->never())->method('publish');
+
+		$this->expectException(\InvalidArgumentException::class);
+		$transfer->importFlow(data: $this->bobTriggerEntry(declaredBy: null), owner: 'admin');
+	}//end testAnImportedTriggerTheImporterMayNotDelegateIsRefused()
+
+	/**
+	 * Scenario: an incoming delegation stamp is dropped before the validator sees the flow.
+	 *
+	 * @spec openspec/specs/delegation-grants/spec.md
+	 */
+	public function testAnIncomingDelegationStampIsDroppedBeforeValidation(): void {
+		$validator = $this->createMock(FlowTriggerValidatorInterface::class);
+		$validator->expects($this->once())->method('validate')
+			->with($this->callback(static function (Flow $flow): bool {
+				$config = $flow->getNodes()[0]['config'];
+
+				return array_key_exists('runAsDeclaredBy', $config) === false && $config['runAs'] === 'bob';
+			}))
+			->willThrowException(new \InvalidArgumentException('"admin" holds no grant to act as "bob"'));
+		$transfer = $this->transferWithValidator(validator: $validator);
+
+		$this->flowMapper->expects($this->never())->method('insert');
+
+		$this->expectException(\InvalidArgumentException::class);
+		$transfer->reimportFlow(data: $this->bobTriggerEntry(declaredBy: 'bob'), owner: 'admin');
+	}//end testAnIncomingDelegationStampIsDroppedBeforeValidation()
+
+	/**
+	 * Scenario: with a grant, the stored flow carries the stamp the validator wrote for the importer, not the bundle's.
+	 *
+	 * @spec openspec/specs/delegation-grants/spec.md
+	 */
+	public function testAnImportedTriggerWithAGrantIsStampedByTheServer(): void {
+		$validator = $this->createMock(FlowTriggerValidatorInterface::class);
+		$validator->expects($this->once())->method('validate')
+			->willReturnCallback(static function (Flow $flow): void {
+				$nodes = $flow->getNodes();
+				$nodes[0]['config']['runAsDeclaredBy'] = 'admin';
+				$flow->setNodes($nodes);
+			});
+		$transfer = $this->transferWithValidator(validator: $validator);
+
+		$this->flowMapper->expects($this->once())->method('insert')
+			->with($this->callback(static fn (Flow $flow): bool => $flow->getNodes()[0]['config']['runAsDeclaredBy'] === 'admin'));
+		$this->flowVersionService->expects($this->once())->method('publish');
+
+		$result = $transfer->importFlow(data: $this->bobTriggerEntry(declaredBy: 'bob'), owner: 'admin');
+
+		$this->assertInstanceOf(Flow::class, $result);
+	}//end testAnImportedTriggerWithAGrantIsStampedByTheServer()
+
+	/**
+	 * Scenario: a sessionless import of a delegating trigger is stored as a draft, runAs kept, and the log names the trigger.
+	 *
+	 * @spec openspec/specs/delegation-grants/spec.md
+	 */
+	public function testASessionlessImportOfADelegatingTriggerStaysADraft(): void {
+		$this->flowMapper->method('findByUuid')
+			->willThrowException(new DoesNotExistException('not found'));
+		$session = $this->createMock(IUserSession::class);
+		$session->method('getUser')->willReturn(null);
+		$validator = $this->createMock(FlowTriggerValidatorInterface::class);
+		$validator->expects($this->once())->method('validate');
+		$transfer = new ConfigurationFlowTransfer(
+			flowMapper: $this->flowMapper,
+			logger: $this->logger,
+			flowVersionService: $this->flowVersionService,
+			triggerGuard: new ImportedTriggerGuard(triggerValidator: $validator, userSession: $session)
+		);
+
+		$this->flowMapper->expects($this->once())->method('insert')
+			->with($this->callback(static fn (Flow $flow): bool => $flow->getNodes()[0]['config']['runAs'] === 'bob'));
+		$this->flowVersionService->expects($this->never())->method('publish');
+		$this->logger->expects($this->once())->method('warning')
+			->with(
+				$this->stringContains('stays a draft'),
+				$this->callback(static fn (array $context): bool => $context['triggers'] === [['node' => 't1', 'runAs' => 'bob']])
+			);
+
+		$result = $transfer->importFlow(data: $this->bobTriggerEntry(declaredBy: 'bob'), owner: null);
+
+		$this->assertInstanceOf(Flow::class, $result);
+		$this->assertArrayNotHasKey('runAsDeclaredBy', $result->getNodes()[0]['config']);
+	}//end testASessionlessImportOfADelegatingTriggerStaysADraft()
 }//end class
