@@ -58,6 +58,13 @@ final class ReportSectionSource {
 	public readonly string $dateField;
 
 	/**
+	 * The field whose audit history the section reads (`statusHistory`), null for the objects themselves.
+	 *
+	 * @var string|null
+	 */
+	public readonly ?string $statusField;
+
+	/**
 	 * Resolve a section's source.
 	 *
 	 * @param array<string, mixed> $template The template.
@@ -79,16 +86,67 @@ final class ReportSectionSource {
 			throw new InvalidArgumentException('A report section MUST have a register and a schema, its own or the template\'s `dataSource`.');
 		}
 
-		// A section that names its own register or schema counts elsewhere, so the
-		// template's filters (written for the template's schema) do not apply to it.
+		$this->filter = self::filterOf(dataSource: $dataSource, section: $section);
+		$this->dateField = (string)($section['dateField'] ?? $template['dateField'] ?? ReportTemplateGenerator::DEFAULT_DATE_FIELD);
+		$this->statusField = self::statusFieldOf(value: ($section['statusHistory'] ?? $dataSource['statusHistory'] ?? null));
+	}//end __construct()
+
+	/**
+	 * The field a `statusHistory` names, as a field name or `{field: <name>}`; null when none.
+	 *
+	 * @param mixed $value The raw `statusHistory`.
+	 *
+	 * @return string|null
+	 *
+	 * @throws InvalidArgumentException When `statusHistory` is given but names no field.
+	 *
+	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-configurable-report-templates
+	 */
+	private static function statusFieldOf(mixed $value): ?string {
+		if ($value === null) {
+			return null;
+		}
+
+		$field = self::fieldNameOf(value: $value);
+		if (is_string($field) === false || $field === '') {
+			throw new InvalidArgumentException('`statusHistory` MUST name a field, as a string or as `{field: <name>}`.');
+		}
+
+		return $field;
+	}//end statusFieldOf()
+
+	/**
+	 * The field name in a `statusHistory`: the value itself, or its `field` when it is a map.
+	 *
+	 * @param mixed $value The raw `statusHistory`.
+	 *
+	 * @return mixed
+	 */
+	private static function fieldNameOf(mixed $value): mixed {
+		if (is_array($value) === true) {
+			return ($value['field'] ?? null);
+		}
+
+		return $value;
+	}//end fieldNameOf()
+
+	/**
+	 * The template's filters with the section's on top; a section that names its own register
+	 * or schema counts elsewhere, so the template's filters (written for its schema) do not apply.
+	 *
+	 * @param array<string, mixed> $dataSource The template's data source.
+	 * @param array<string, mixed> $section    The section.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private static function filterOf(array $dataSource, array $section): array {
 		$inherited = self::map(value: ($dataSource['filters'] ?? []));
 		if (isset($section['register']) === true || isset($section['schema']) === true) {
 			$inherited = [];
 		}
 
-		$this->filter = array_merge($inherited, self::map(value: ($section['filters'] ?? [])));
-		$this->dateField = (string)($section['dateField'] ?? $template['dateField'] ?? ReportTemplateGenerator::DEFAULT_DATE_FIELD);
-	}//end __construct()
+		return array_merge($inherited, self::map(value: ($section['filters'] ?? [])));
+	}//end filterOf()
 
 	/**
 	 * A filter value as a map; anything else is no filter.

@@ -1009,6 +1009,8 @@ return \OCA\OpenRegister\Middleware\Support\ApiPathAliases::withVersionedPaths([
         // both are called by a browser that has a token to send.
         ['name' => 'flow#exportBpmn', 'url' => '/api/flows/{id}/bpmn',  'verb' => 'GET',  'requirements' => ['id' => '[^/]+']],
         ['name' => 'flow#importBpmn', 'url' => '/api/flows/import/bpmn', 'verb' => 'POST'],
+        // Take over the runAs declaration of the named flows (flow-runas-redeclare).
+        ['name' => 'flowRedeclare#redeclare', 'url' => '/api/flows/redeclare', 'verb' => 'POST'],
         // Portable flows (portable-flows): export as a document, preview an import, import. Administrator
         // only (no NoAdminRequired on FlowTransferController). The literal paths sit above `/api/flows/{id}`
         // so `export` and `import` are never read as a flow id.
@@ -2041,6 +2043,7 @@ return \OCA\OpenRegister\Middleware\Support\ApiPathAliases::withVersionedPaths([
         ['name' => 'schemaProviders#browse', 'url' => '/api/schema-providers/{id}/browse', 'verb' => 'GET', 'requirements' => ['id' => '[a-z0-9-]+']],
         ['name' => 'schemaProviders#preview', 'url' => '/api/schema-providers/{id}/preview', 'verb' => 'POST', 'requirements' => ['id' => '[a-z0-9-]+']],
         ['name' => 'schemaProviders#import', 'url' => '/api/schema-providers/{id}/import', 'verb' => 'POST', 'requirements' => ['id' => '[a-z0-9-]+']],
+        ['name' => 'schemaProviders#nightlyCheck', 'url' => '/api/schema-provider-settings/nightly-check', 'verb' => 'PUT'],
         // Schema import from external standards (schema-import-standards). Admin-gated by NC framework default.
         ['name' => 'schemaImport#types', 'url' => '/api/schema-import/{dialect}/types', 'verb' => 'GET', 'requirements' => ['dialect' => '[^/]+']],
         ['name' => 'schemaImport#snapshot', 'url' => '/api/schema-import/{dialect}/snapshot', 'verb' => 'GET', 'requirements' => ['dialect' => '[^/]+']],
