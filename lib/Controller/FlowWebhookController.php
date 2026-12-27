@@ -85,7 +85,7 @@ class FlowWebhookController extends Controller {
 	#[AnonRateLimit(limit: 60, period: 60)]
 	public function receive(string $token, string $path=''): JSONResponse {
 		$raw      = $this->services->call->body->read(max: (self::MAX_BODY + 1));
-		$admitted = $this->admittedJson(token: $token, raw: $raw);
+		$admitted = $this->admittedTarget(token: $token, raw: $raw);
 		if ($admitted instanceof JSONResponse) {
 			return $admitted;
 		}
@@ -100,14 +100,14 @@ class FlowWebhookController extends Controller {
 	}//end receive()
 
 	/**
-	 * The admitted trigger for a delivery whose body is JSON of at most 1 MB, or the refusal.
+	 * The flow target the call is admitted to, or the refusal: a body over 1 MB, a refused call, or a body that is not JSON, in that order.
 	 *
-	 * @param string $token The address token.
-	 * @param string $raw   The raw body.
+	 * @param string $token The webhook token.
+	 * @param string $raw   The body as read, at most one byte over the limit.
 	 *
-	 * @return JSONResponse|array<string, mixed> A 413 for a body over 1 MB, the admission's refusal, a 400 for a body that is not JSON, or the target.
+	 * @return JSONResponse|array The refusal, or the admitted target.
 	 */
-	private function admittedJson(string $token, string $raw): JSONResponse|array {
+	private function admittedTarget(string $token, string $raw): JSONResponse|array {
 		if (strlen($raw) > self::MAX_BODY) {
 			return new JSONResponse(['error' => 'The body is larger than 1 MB.'], Http::STATUS_REQUEST_ENTITY_TOO_LARGE);
 		}
@@ -122,7 +122,7 @@ class FlowWebhookController extends Controller {
 		}
 
 		return $admitted;
-	}//end admittedJson()
+	}//end admittedTarget()
 
 	/**
 	 * Answer a GET that checks the address, when the trigger declares a challenge.
@@ -152,8 +152,6 @@ class FlowWebhookController extends Controller {
 
 	/**
 	 * Whether a non-empty body is not valid JSON.
-	 *
-	 * Checked with json_validate(), so it does not depend on a json_decode() made before it.
 	 *
 	 * @param string $raw The raw body.
 	 *

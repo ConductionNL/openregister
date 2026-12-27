@@ -181,13 +181,7 @@ class ScheduleFlowSync {
 			return null;
 		}
 
-		return new CompiledScheduleFlow(
-			release: $release,
-			scheduleId: $schedule->id,
-			enabled: $schedule->enabled,
-			cron: $cron,
-			node: $node
-		);
+		return new CompiledScheduleFlow(release: $release, scheduleId: $schedule->id, enabled: $schedule->enabled, cron: $cron, node: $node);
 	}//end compile()
 
 	/**

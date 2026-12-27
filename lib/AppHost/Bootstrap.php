@@ -226,18 +226,32 @@ class Bootstrap {
 
 		$mcpProvider = $adoption->mcpProvider();
 		if ($mcpProvider !== null) {
-			// A service id under the provider's own namespace resolves in the
-			// leaf's container, so the provider is built with its dependencies.
-			$listenerId = $mcpProvider . '::mcpProviderListener';
-			$context->registerService(
-				$listenerId,
-				static fn (ContainerInterface $container): LeafMcpProviderListener => new LeafMcpProviderListener(
-					provider: $container->get($mcpProvider)
-				)
-			);
-			$context->registerEventListener('OCA\\OpenRegister\\Mcp\\RegisterMcpToolProvidersEvent', $listenerId);
+			self::registerMcpProvider(context: $context, mcpProvider: $mcpProvider);
 		}
 	}//end registerExtras()
+
+	/**
+	 * Register the listener that adds a leaf's MCP tool provider.
+	 *
+	 * @param IRegistrationContext $context     The registration context.
+	 * @param string               $mcpProvider The provider's service id.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/apphost-boilerplate/spec.md — Requirement: One-Call Bootstrap
+	 */
+	private static function registerMcpProvider(IRegistrationContext $context, string $mcpProvider): void {
+		// A service id under the provider's own namespace resolves in the
+		// leaf's container, so the provider is built with its dependencies.
+		$listenerId = $mcpProvider . '::mcpProviderListener';
+		$context->registerService(
+			$listenerId,
+			static fn (ContainerInterface $container): LeafMcpProviderListener => new LeafMcpProviderListener(
+				provider: $container->get($mcpProvider)
+			)
+		);
+		$context->registerEventListener('OCA\\OpenRegister\\Mcp\\RegisterMcpToolProvidersEvent', $listenerId);
+	}//end registerMcpProvider()
 
 	/**
 	 * Bind the store controller for one leaf app.

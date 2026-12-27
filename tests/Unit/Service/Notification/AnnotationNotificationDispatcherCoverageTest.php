@@ -46,6 +46,7 @@ use OCA\OpenRegister\Notifications\Service\Notification\NcNotificationSender;
 use OCA\OpenRegister\Notifications\Service\Notification\NotificationRecipientResolver;
 use OCA\OpenRegister\Notifications\Service\Notification\NotificationTemplating;
 use OCA\OpenRegister\Notifications\Service\Notification\RuleAudience;
+use OCA\OpenRegister\Notifications\Service\Notification\AudienceContext;
 use OCA\OpenRegister\Notifications\Service\Notification\RuleFiring;
 use OCA\OpenRegister\Notifications\Service\Notification\TalkSender;
 use OCP\Activity\IManager as IActivityManager;
@@ -86,7 +87,7 @@ class AnnotationNotificationDispatcherCoverageTest extends TestCase {
 					logger: new NullLogger(),
 					serverContainer: $this->createMock(IServerContainer::class)
 				),
-				registerMapper: $registers
+				context: new AudienceContext(registerMapper: $registers)
 			),
 			rendering: new MessageRendering(
 				templating: new NotificationTemplating(logger: new NullLogger()),

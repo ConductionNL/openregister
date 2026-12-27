@@ -105,16 +105,16 @@ class RecomputeController extends Controller {
 			return new JSONResponse(['error' => 'Register or schema not found'], Http::STATUS_NOT_FOUND);
 		}
 
-		return $this->recomputeIn(table: $table, selection: $selection);
+		return $this->runOrQueue(table: $table, selection: $selection);
 	}//end recompute()
 
 	/**
-	 * The register and schema to recompute in, or null when either does not resolve.
+	 * The register and schema's table, or null when either is not found.
 	 *
 	 * @param string $register The register id or slug.
 	 * @param string $schema   The schema id or slug.
 	 *
-	 * @return RegisterSchema|null The pair.
+	 * @return RegisterSchema|null
 	 */
 	private function tableOf(string $register, string $schema): ?RegisterSchema {
 		try {
@@ -125,14 +125,14 @@ class RecomputeController extends Controller {
 	}//end tableOf()
 
 	/**
-	 * Recompute the selection now, or queue it when it is above the synchronous limit.
+	 * Recompute the selection now, or queue it when it is larger than the synchronous limit.
 	 *
-	 * @param RegisterSchema     $table     The register and schema.
+	 * @param RegisterSchema     $table     The register and schema's table.
 	 * @param RecomputeSelection $selection The objects to recompute.
 	 *
-	 * @return JSONResponse The result, or the queued job.
+	 * @return JSONResponse The run's result, or the queued job.
 	 */
-	private function recomputeIn(RegisterSchema $table, RecomputeSelection $selection): JSONResponse {
+	private function runOrQueue(RegisterSchema $table, RecomputeSelection $selection): JSONResponse {
 		$dryRun = filter_var($this->request->getParam('dryRun', false), FILTER_VALIDATE_BOOLEAN);
 		if ($this->rematerialiser->countUpTo(table: $table, selection: $selection) > CalculationRematerialiser::SYNC_LIMIT) {
 			return $this->queue(table: $table, selection: $selection, dryRun: $dryRun);
@@ -140,7 +140,7 @@ class RecomputeController extends Controller {
 
 		$result = $this->rematerialiser->run(table: $table, selection: $selection, dryRun: $dryRun);
 		return new JSONResponse($result->toArray());
-	}//end recomputeIn()
+	}//end runOrQueue()
 
 	/**
 	 * The request's selection: `ids`, or `filters` (none: the whole schema); null when both are sent.

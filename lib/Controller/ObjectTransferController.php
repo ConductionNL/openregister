@@ -122,44 +122,52 @@ class ObjectTransferController extends Controller {
 			return new JSONResponse(['message' => 'Object not found'], Http::STATUS_NOT_FOUND);
 		}
 
-		try {
-			return new JSONResponse($this->transferOf(root: $root));
-		} catch (ObjectGraphTransferRefusal $e) {
-			return new JSONResponse(['message' => $e->getMessage()], $e->getCode());
-		} catch (Throwable $e) {
-			return $this->rolledBack(id: $id, error: $e);
-		}
+		return $this->transferred(root: $root, id: $id);
 	}//end run()
 
 	/**
-	 * Transfer the root's graph with the approval the caller sent.
+	 * Transfer the object's graph, answering a refusal with its own status.
 	 *
-	 * @param ObjectEntity $root The root object.
+	 * @param ObjectEntity $root The object the transfer starts from.
+	 * @param string       $id   The object id as the request named it.
 	 *
-	 * @return array<string, mixed> The transfer's result.
+	 * @return JSONResponse
+	 *
+	 * @spec openspec/changes/several-legal-entities-in-one-instance/specs/saas-multi-tenant/spec.md#requirement-an-object-graph-moves-between-organisations-under-a-per-type-policy-req-sle-002
 	 */
-	private function transferOf(ObjectEntity $root): array {
-		return $this->transfer->transfer(
-			request: $this->transferRequest(root: $root),
-			approval: (string)$this->request->getParam('approval', '')
-		);
-	}//end transferOf()
+	private function transferred(ObjectEntity $root, string $id): JSONResponse {
+		try {
+			return new JSONResponse(
+				$this->transfer->transfer(
+					request: $this->transferRequest(root: $root),
+					approval: (string)$this->request->getParam('approval', '')
+				)
+			);
+		} catch (ObjectGraphTransferRefusal $e) {
+			return new JSONResponse(['message' => $e->getMessage()], $e->getCode());
+		} catch (Throwable $e) {
+			return $this->failed(id: $id, failure: $e);
+		}
+	}//end transferred()
 
 	/**
 	 * Log a transfer that failed and was rolled back, and answer 500.
 	 *
-	 * @param string    $id    The root object id or uuid.
-	 * @param Throwable $error Why the transfer failed.
+	 * @param string    $id      The object id as the request named it.
+	 * @param Throwable $failure The failure.
 	 *
-	 * @return JSONResponse The 500, saying nothing was changed.
+	 * @return JSONResponse
+	 *
+	 * @spec openspec/changes/several-legal-entities-in-one-instance/specs/saas-multi-tenant/spec.md#requirement-an-object-graph-moves-between-organisations-under-a-per-type-policy-req-sle-002
 	 */
-	private function rolledBack(string $id, Throwable $error): JSONResponse {
+	private function failed(string $id, Throwable $failure): JSONResponse {
 		$this->logger->error(
 			message: '[ObjectTransferController] The transfer failed and was rolled back',
-			context: ['file' => __FILE__, 'line' => __LINE__, 'object' => $id, 'exception' => $error->getMessage()]
+			context: ['file' => __FILE__, 'line' => __LINE__, 'object' => $id, 'exception' => $failure->getMessage()]
 		);
+
 		return new JSONResponse(['message' => 'The transfer failed and nothing was changed'], Http::STATUS_INTERNAL_SERVER_ERROR);
-	}//end rolledBack()
+	}//end failed()
 
 	/**
 	 * The root as the caller may read it, or null.
