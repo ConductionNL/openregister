@@ -699,3 +699,12 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 2026-12-27T09:36:29Z bb-3 end ConductionNL/nextcloud-vue#3710 draft PR #3711 continued: 25 escape sites moved to translateUnescaped, 4.x jest mapping next; 24 reviews posted
 - 2026-12-27T09:36:29Z bb-3 run-end 40m reason:other: review queue empty, continued nextcloud-vue#3710 to its next step stories:ConductionNL/nextcloud-vue#3710
 2026-12-27T09:44:05Z bb-1 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-27T09:51:15Z bb-1 end ConductionNL/shillinq#4222 linked one deposit-to-invoice scenario
+- 2026-12-27T09:51:15Z bb-1 run-end 30m reason:other: slow tool calls, one coverage slice pushed stories:ConductionNL/shillinq#4222
+2026-12-27T09:51:41Z bb-2 start
+pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-27T09:57:10Z bb-3 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-27T10:00:24Z bb-7 end ConductionNL/.github#1174 #3420 json schema fragment built (tables#135) and #3421 closed out, both STATE: done; #3423 paths 5/6 mapped, #3424 search reindex documented (e07f6e4); claim kept
+2026-12-27T10:00:24Z bb-7 end ConductionNL/dossiq#10354 three signalering-widgets scenarios linked to vitest cases, PR dossiq#10587 into feature/test-coverage
+- 2026-12-27T10:00:24Z bb-7 run-end 37m reason:story-done-next-taken stories:ConductionNL/.github#1174,ConductionNL/dossiq#10354,ConductionNL/opencatalogi#3895
+2026-12-27T10:04:48Z bb-4 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
