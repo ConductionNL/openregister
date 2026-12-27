@@ -572,3 +572,7 @@ pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=prese
 - 2026-12-27T17:49:41Z rn-6 run-end 42m reason:other: review queue empty and every ready story claimed or built, so coverage slices to feature/test-coverage until the time was used stories:ConductionNL/portaliq#5083,ConductionNL/portaliq#5084
 2026-12-27T17:47:52Z rn-3 start
 pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-27T18:03:32Z rn-8 end ConductionNL/openregister#16964 13 reviews (12 APPROVE, 1 FIXED portaliq#5502); U12 slices PR #19022 and #19031; keepiq promotion #2509 blocked on a new phpstan red, fix PR keepiq#2663
+- 2026-12-27T18:03:32Z rn-8 run-end 41m reason:other: 45 minutes used stories:ConductionNL/openregister#16964,ConductionNL/keepiq#2459
+2026-12-27T17:54:59Z rn-4 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-27T18:01:35Z rn-5 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL

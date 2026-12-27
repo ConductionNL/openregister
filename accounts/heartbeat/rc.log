@@ -1013,3 +1013,13 @@ pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=prese
 - 2026-12-27T17:47:00Z rc-7 run-end 39m reason:story-done-next-taken stories:ConductionNL/hydra#946,ConductionNL/openregister#16954,ConductionNL/keepiq#2621,ConductionNL/shillinq#4225,ConductionNL/openregister#17004,ConductionNL/openregister#17614
 2026-12-27T17:49:59Z rc-4 start
 pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-27T17:57:06Z rc-8 end ConductionNL/openregister#16954 seven U02 slices into feature/refactoring (#19000 accepted after cx-7's fix, #19001, #19005, #19010, #19014, #19017, #19021)
+2026-12-27T17:57:06Z rc-8 end ConductionNL/hydra#946 re-measured on thematiq main: FilesGrid 2/0, FilesList 1/0, all left are recorded core gaps; waits on thematiq#3841 (status:in-review)
+2026-12-27T17:57:06Z rc-8 end ConductionNL/keepiq#2621 closed: fix on main via #2565 (43c8cdf); #2634 closed as carried
+2026-12-27T17:57:06Z rc-8 end labels: shillinq#4225 and openregister#17004 off status:ready (wait on QUESTIONs), unassigned; openregister#17614 unassigned (not due until 2 Jan)
+2026-12-27T17:57:06Z rc-8 end reviews approved: thematiq#3915 portaliq#5637 portaliq#5638 shillinq#4678 launchpad#4910 portaliq#5642 larpinq#1541 keepiq#2658 portaliq#5647 portaliq#5648 integriq#5553; new draft stories portaliq#5640 shillinq#4686
+- 2026-12-27T17:57:06Z rc-8 run-end 41m reason:other: time used, review queue empty at the end stories:ConductionNL/openregister#16954,ConductionNL/hydra#946,ConductionNL/keepiq#2621,ConductionNL/shillinq#4225,ConductionNL/openregister#17004
+- 2026-12-27T17:57:51Z rc-4 run-end 55m reason:story-done-next-taken stories:integriq#5270,openregister#17232,shillinq#4223
+2026-12-27T18:02:56Z rc-6 start pat-check rc as=Rubenclaude-conduction verdict=NO-GRAPHQL
+2026-12-27T18:02:38Z rc-1 end ConductionNL/thematiq#3757 eleven coverage slice PRs (#3917, #3919-#3922, #3924-#3930), keepiq#2664 phpstan fix for promotion #2509; reviews approved: buildiq#2719, openregister#19003 #19013 #18508 #18524 #18500, dossiq#10641 #10642 #10644, launchpad#4911, portaliq#5645 #5646 #5497; accepted launchpad#4856
+- 2026-12-27T18:02:38Z rc-1 run-end 45m reason:other: review queue empty and remaining thematiq scenarios need browser tests stories:ConductionNL/thematiq#3757,ConductionNL/keepiq#2512
