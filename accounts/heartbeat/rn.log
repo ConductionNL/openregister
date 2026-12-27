@@ -447,3 +447,5 @@ pat-check rn as=reinecluade-conduction verdict=NO-GRAPHQL
 - 2026-12-27T12:04:49Z rn-8 run-end 41m reason:other: ladder worked to an empty review queue, own story pushed and CI green so far stories:ConductionNL/shillinq#4559,ConductionNL/portaliq#5573,ConductionNL/pipelinq#6094,ConductionNL/humaniq#1854
 2026-12-27T12:09:27Z rn-6 start
 pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-27T12:12:46Z rn-6 end ConductionNL/integriq#5160 PR #5525 pdok-adapter links
+- 2026-12-27T12:12:46Z rn-6 run-end 15m reason:other: short run, one coverage slice pushed; stack for the env sweep story missing stories:ConductionNL/integriq#5160
