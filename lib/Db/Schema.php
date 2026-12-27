@@ -39,6 +39,7 @@ use OCA\OpenRegister\Kernel\Contracts\SchemaInterface;
 use OCP\AppFramework\Db\Entity;
 use OCP\DB\Types;
 use OCA\OpenRegister\Db\Schema\NotSuppliedReasons;
+use OCA\OpenRegister\Db\Schema\EnabledAnnotation;
 use OCA\OpenRegister\Db\Schema\ObjectSourceDeclaration;
 use OCA\OpenRegister\Db\Schema\PresentationAnnotations;
 use OCA\OpenRegister\Db\Schema\FacetBlockStamp;
@@ -1507,13 +1508,7 @@ class Schema extends Entity implements JsonSerializable, SchemaInterface {
 	 */
 	#[\Override]
 	public function isContextChatIndexingEnabled(): bool {
-		$configuration = $this->getConfiguration();
-
-		if ($configuration === null) {
-			return false;
-		}
-
-		return ($configuration['x-openregister-contextchat'] ?? false) === true;
+		return (new EnabledAnnotation())->flagEnabled(configuration: $this->getConfiguration(), key: 'x-openregister-contextchat');
 	}//end isContextChatIndexingEnabled()
 
 	/**
@@ -1950,14 +1945,7 @@ class Schema extends Entity implements JsonSerializable, SchemaInterface {
 	 */
 	#[\Override]
 	public function isArchivingEnabled(): bool {
-		$configuration = ($this->getConfiguration() ?? []);
-		$annotation = ($configuration[self::ARCHIVE_ANNOTATION] ?? null);
-
-		if (is_array($annotation) === false) {
-			return false;
-		}
-
-		return ($annotation['enabled'] ?? false) === true;
+		return (new EnabledAnnotation())->blockEnabled(configuration: $this->getConfiguration(), key: self::ARCHIVE_ANNOTATION);
 	}//end isArchivingEnabled()
 
 	/**
@@ -1978,14 +1966,7 @@ class Schema extends Entity implements JsonSerializable, SchemaInterface {
 	 */
 	#[\Override]
 	public function isPreservationEnabled(): bool {
-		$configuration = ($this->getConfiguration() ?? []);
-		$annotation = ($configuration[self::PRESERVE_ANNOTATION] ?? null);
-
-		if (is_array($annotation) === false) {
-			return false;
-		}
-
-		return ($annotation['enabled'] ?? false) === true;
+		return (new EnabledAnnotation())->blockEnabled(configuration: $this->getConfiguration(), key: self::PRESERVE_ANNOTATION);
 	}//end isPreservationEnabled()
 
 	/**
