@@ -584,6 +584,7 @@
   "lib/Kernel/Contracts/Core/RegisterSchemaCatalogInterface.php",
   "lib/Kernel/Contracts/Core/RegisterSchemaLabelsInterface.php",
   "lib/Kernel/Contracts/Core/RequestSecurityInterface.php",
+  "lib/Kernel/Contracts/Core/RequiredWhenRefusalsInterface.php",
   "lib/Kernel/Contracts/Core/ReservedPermissionNames.php",
   "lib/Kernel/Contracts/Core/RetainedAuditRowInterface.php",
   "lib/Kernel/Contracts/Core/RetainingActivityInterface.php",
@@ -1269,7 +1270,6 @@
   "lib/Service/Schemas/ExtendingFormDeclarationInterface.php",
   "lib/Service/Schemas/PropertyValidatorHandlerInterface.php",
   "lib/Service/Schemas/PropertyVocabularyException.php",
-  "lib/Service/Schemas/RequiredWhenDeclaration.php",
   "lib/Service/Schemas/RetentionAnnotationValidator.php",
   "lib/Service/Schemas/SchemaRefInRegister.php",
   "lib/Service/Schemas/ScopedPropertyDeclaration.php",
@@ -1320,10 +1320,10 @@
  "exposed_loc": {
   "Compliance": 516,
   "Configuration": 121,
-  "Core": 16889,
+  "Core": 16714,
   "Files": 264,
   "Integrations": 2031,
-  "Kernel": 14159,
+  "Kernel": 14163,
   "Notifications": 578,
   "Platform": 0,
   "Processes": 615,
@@ -2130,7 +2130,7 @@
   "lib/Support/RouteUrlTemplate.php",
   "lib/Support/UnknownFilterKeys.php"
  ],
- "kernel_loc": 17004,
- "total_loc": 602080,
+ "kernel_loc": 17008,
+ "total_loc": 604298,
  "violation_degree": 0.0018
 }
