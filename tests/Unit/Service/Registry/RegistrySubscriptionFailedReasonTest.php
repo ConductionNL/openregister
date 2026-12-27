@@ -27,6 +27,7 @@ use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use OCA\OpenRegister\Service\Registry\InboundUpdate;
 use OCA\OpenRegister\Service\Registry\RegistryIdentity;
 use OCA\OpenRegister\Service\Registry\RegistryInboundServices;
+use OCA\OpenRegister\Service\Registry\RegistryInboundUpdateApplier;
 use OCA\OpenRegister\Service\Registry\RegistrySubscriptionNotifier;
 use OCA\OpenRegister\Service\Registry\RegistrySubscriptionService;
 use OCA\OpenRegister\Service\Registry\RegistryUpdateTargetGuard;
@@ -64,11 +65,11 @@ final class RegistrySubscriptionFailedReasonTest extends TestCase {
 		$objects = $this->createMock(ObjectOperationsInterface::class);
 		$objects->expects($this->never())->method('patchObject');
 
-		$service = new RegistrySubscriptionService(
+		$notifier = $this->createMock(RegistrySubscriptionNotifier::class);
+		$service  = new RegistrySubscriptionService(
 			$mapper,
-			$this->createMock(RegistrySubscriptionNotifier::class),
-			new RegistryInboundServices($objects, $this->createMock(RegistryUpdateTargetGuard::class)),
-			new NullLogger()
+			$notifier,
+			new RegistryInboundUpdateApplier($mapper, $notifier, new RegistryInboundServices($objects, $this->createMock(RegistryUpdateTargetGuard::class)), new NullLogger())
 		);
 
 		$result = $service->applyInboundUpdate(new InboundUpdate(new RegistryIdentity('brp', '999990019'), [], '', 'failed', ''));
