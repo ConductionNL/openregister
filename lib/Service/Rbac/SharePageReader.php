@@ -86,6 +86,7 @@ final class SharePageReader {
 			}
 		}
 
+		$this->warnPagingBound(run: $run);
 		return false;
 	}//end admitsAny()
 	/**
@@ -156,27 +157,14 @@ final class SharePageReader {
 	 * @return IShare[] The shares, empty when the type must be skipped.
 	 */
 	private function readPage(ShareGrantRun $run, int $page): array {
+		$offset = ($page * self::PAGE_SIZE);
 		try {
 			if ($run->issued === true) {
-				// Only shares this caller initiated: not reshares of their
-				// objects by others, which are those others' grants.
-				return $run->manager->getSharesBy(
-					$run->userId,
-					$run->shareType,
-					null,
-					false,
-					self::PAGE_SIZE,
-					($page * self::PAGE_SIZE)
-				);
+				// Only shares this caller initiated: not reshares of their objects by others, which are those others' grants.
+				return $run->manager->getSharesBy($run->userId, $run->shareType, null, false, self::PAGE_SIZE, $offset);
 			}
 
-			return $run->manager->getSharedWith(
-				$run->userId,
-				$run->shareType,
-				null,
-				self::PAGE_SIZE,
-				($page * self::PAGE_SIZE)
-			);
+			return $run->manager->getSharedWith($run->userId, $run->shareType, null, self::PAGE_SIZE, $offset);
 		} catch (Throwable $e) {
 			$this->warnUnreadableType(run: $run, error: $e);
 			return [];

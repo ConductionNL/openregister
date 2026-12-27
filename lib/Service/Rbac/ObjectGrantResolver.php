@@ -87,6 +87,16 @@ class ObjectGrantResolver implements ObjectGrantResolverInterface {
 	private array $memoised = [];
 
 	/**
+	 * Callers the any-grant probe found holding a grant this request, keyed by user id.
+	 *
+	 * A probe that finds none writes an empty map to $memoised instead, so the
+	 * list emitters read the same answer (design D3c).
+	 *
+	 * @var array<string, true>
+	 */
+	private array $holdsAGrant = [];
+
+	/**
 	 * Extension verbs carried by the caller's grants, keyed by object UUID.
 	 *
 	 * Populated during the same resolve as the bitmask and cleared by the same
@@ -121,25 +131,25 @@ class ObjectGrantResolver implements ObjectGrantResolverInterface {
 	private array $notInheritable = [];
 
 	/**
-	 * Reads what a share declares about a grant; stateless, made on first use.
+	 * Reads what a share declares about a grant; stateless.
 	 *
-	 * @var ShareGrantAttributes|null
+	 * @var ShareGrantAttributes
 	 */
-	private ?ShareGrantAttributes $shareAttributes = null;
+	private readonly ShareGrantAttributes $shareAttributes;
 
 	/**
-	 * Keeps the shares that are on their object's stored folder; made on first use.
+	 * Keeps the shares that are on their object's stored folder.
 	 *
-	 * @var StoredFolderShares|null
+	 * @var StoredFolderShares
 	 */
-	private ?StoredFolderShares $storedFolderShares = null;
+	private readonly StoredFolderShares $storedFolderShares;
 
 	/**
-	 * Reads the caller's shares page by page, built on first use.
+	 * Reads the caller's shares page by page.
 	 *
-	 * @var SharePageReader|null
+	 * @var SharePageReader
 	 */
-	private ?SharePageReader $pageReader = null;
+	private readonly SharePageReader $pageReader;
 
 	/**
 	 * Constructor.
@@ -155,34 +165,11 @@ class ObjectGrantResolver implements ObjectGrantResolverInterface {
 		private readonly ContainerInterface $container,
 		private readonly ?HierarchyGrantExpander $hierarchy = null,
 	) {
+		// All three only hold their collaborators; nothing is read until a caller asks.
+		$this->shareAttributes    = new ShareGrantAttributes();
+		$this->storedFolderShares = new StoredFolderShares(logger: $logger, container: $container);
+		$this->pageReader         = new SharePageReader(logger: $logger, attributes: $this->shareAttributes);
 	}//end __construct()
-
-	/**
-	 * The reader of what a share declares about a grant.
-	 *
-	 * @return ShareGrantAttributes The reader.
-	 */
-	private function shareAttributes(): ShareGrantAttributes {
-		return $this->shareAttributes ??= new ShareGrantAttributes();
-	}//end shareAttributes()
-
-	/**
-	 * The folder check every candidate share passes before it grants, created once.
-	 *
-	 * @return StoredFolderShares
-	 */
-	private function storedFolderShares(): StoredFolderShares {
-		return $this->storedFolderShares ??= new StoredFolderShares(logger: $this->logger, container: $this->container);
-	}//end storedFolderShares()
-
-	/**
-	 * The share page reader, created once.
-	 *
-	 * @return SharePageReader
-	 */
-	private function pageReader(): SharePageReader {
-		return $this->pageReader ??= new SharePageReader(logger: $this->logger, attributes: $this->shareAttributes());
-	}//end pageReader()
 
 	/**
 	 * The object UUIDs granted to a caller, mapped to the permission bitmask.
@@ -233,7 +220,7 @@ class ObjectGrantResolver implements ObjectGrantResolverInterface {
 		$run = new ShareGrantRun(manager: $manager, userId: $userId);
 		foreach (self::PRINCIPAL_SHARE_TYPES as $shareType) {
 			$run->shareType = $shareType;
-			$this->pageReader()->collect(run: $run);
+			$this->pageReader->collect(run: $run);
 		}
 
 		// THE ISSUER KEEPS WHAT THEY ISSUED (D-3). A grant the caller issued
@@ -244,7 +231,7 @@ class ObjectGrantResolver implements ObjectGrantResolverInterface {
 		$run->issued = true;
 		foreach (self::PRINCIPAL_SHARE_TYPES as $shareType) {
 			$run->shareType = $shareType;
-			$this->pageReader()->collect(run: $run);
+			$this->pageReader->collect(run: $run);
 		}
 
 		$this->admitCandidates(run: $run);
@@ -329,8 +316,25 @@ class ObjectGrantResolver implements ObjectGrantResolverInterface {
 	 */
 	#[\Override]
 	public function hasAnyGrant(?string $userId): bool {
-		if ($userId === null || $userId === '' || array_key_exists($userId, $this->memoised) === true) {
+		if (in_array($userId, [null, ''], true) === true || array_key_exists((string)$userId, $this->memoised) === true) {
 			return empty($this->grantedObjectUuids(userId: $userId)) === false;
+		}
+
+		return $this->probeAndRemember(userId: (string)$userId);
+	}//end hasAnyGrant()
+
+	/**
+	 * Probe the caller's shares and keep the answer for the rest of the request.
+	 *
+	 * A caller already found holding a grant is answered without reads. An unreachable share manager takes the map's own fail-closed path.
+	 *
+	 * @param string $userId The caller.
+	 *
+	 * @return bool
+	 */
+	private function probeAndRemember(string $userId): bool {
+		if (isset($this->holdsAGrant[$userId]) === true) {
+			return true;
 		}
 
 		$manager = $this->shareManager();
@@ -338,8 +342,32 @@ class ObjectGrantResolver implements ObjectGrantResolverInterface {
 			return empty($this->grantedObjectUuids(userId: $userId)) === false;
 		}
 
-		return $this->probe(run: new ShareGrantRun(manager: $manager, userId: $userId));
-	}//end hasAnyGrant()
+		return $this->remember(userId: $userId, holds: $this->probe(run: new ShareGrantRun(manager: $manager, userId: $userId)));
+	}//end probeAndRemember()
+
+	/**
+	 * Keep the probe's answer for the rest of the request.
+	 *
+	 * "None" is written as the caller's grant map, which is exactly what the full
+	 * walk yields when no share is admitted, so the grant branch of a list read
+	 * cannot later emit a grant this answer denied: one snapshot for both readers
+	 * (design D3c). "Some" forces the organisation boundary on, so a map built
+	 * later is safe either way and is left to be built on demand.
+	 *
+	 * @param string $userId The caller.
+	 * @param bool   $holds  The probe's answer.
+	 *
+	 * @return bool The same answer.
+	 */
+	private function remember(string $userId, bool $holds): bool {
+		if ($holds === true) {
+			$this->holdsAGrant[$userId] = true;
+			return true;
+		}
+
+		$this->memoised[$userId] = [];
+		return false;
+	}//end remember()
 
 	/**
 	 * Whether any share type, received or issued, holds an admitted grant.
@@ -353,7 +381,7 @@ class ObjectGrantResolver implements ObjectGrantResolverInterface {
 			$run->issued = $issued;
 			foreach (self::PRINCIPAL_SHARE_TYPES as $shareType) {
 				$run->shareType = $shareType;
-				if ($this->pageReader()->admitsAny(run: $run, folders: $this->storedFolderShares()) === true) {
+				if ($this->pageReader->admitsAny(run: $run, folders: $this->storedFolderShares) === true) {
 					return true;
 				}
 			}
@@ -458,13 +486,14 @@ class ObjectGrantResolver implements ObjectGrantResolverInterface {
 	public function forget(?string $userId = null): void {
 		if ($userId === null) {
 			$this->memoised = [];
+			$this->holdsAGrant = [];
 			$this->verbs = [];
 			$this->inheritedFrom = [];
 			$this->notInheritable = [];
 			return;
 		}
 
-		unset($this->memoised[$userId]);
+		unset($this->memoised[$userId], $this->holdsAGrant[$userId]);
 
 		// The verb map is keyed by OBJECT, not by user, so a per-user forget
 		// cannot prune it precisely. Clearing it wholly is the safe direction:
@@ -484,7 +513,7 @@ class ObjectGrantResolver implements ObjectGrantResolverInterface {
 	 * @return void
 	 */
 	private function admitCandidates(ShareGrantRun $run): void {
-		foreach ($this->storedFolderShares()->admitted(candidates: $run->candidates) as [$uuid, $share]) {
+		foreach ($this->storedFolderShares->admitted(candidates: $run->candidates) as [$uuid, $share]) {
 			$this->absorbShare(uuid: $uuid, share: $share, run: $run);
 		}
 	}//end admitCandidates()
@@ -509,7 +538,7 @@ class ObjectGrantResolver implements ObjectGrantResolverInterface {
 		// in the permission integer, because core's bitmask has no room
 		// for a verb it does not define. Unioned across overlapping
 		// grants for the same reason the bitmask is.
-		$verbs = $this->shareAttributes()->verbsOf(share: $share);
+		$verbs = $this->shareAttributes->verbsOf(share: $share);
 		if (empty($verbs) === false) {
 			$this->verbs[$uuid] = array_values(
 				array_unique(array_merge(($this->verbs[$uuid] ?? []), $verbs))
@@ -527,7 +556,7 @@ class ObjectGrantResolver implements ObjectGrantResolverInterface {
 		// nothing: the two together are an administrator who wrote
 		// "not below here" once, and the widest-wins rule that composes
 		// the BITMASK must not quietly overrule that.
-		if ($this->shareAttributes()->inheritableOf(share: $share) === false) {
+		if ($this->shareAttributes->inheritableOf(share: $share) === false) {
 			$this->notInheritable[$uuid] = true;
 		}
 	}//end absorbShare()
