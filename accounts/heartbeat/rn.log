@@ -568,3 +568,5 @@ pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=prese
 2026-12-27T17:34:10Z rn-1 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 - 2026-12-27T17:44:39Z rn-7 end ConductionNL/portaliq#5264 PR #5636 merged with main (register 0.268.0) and extended with the head-band search (nlSearchField + searchFrom, REQ-CDO-013); check:specs 455 green, build:site green; stack render still open
 - 2026-12-27T17:44:39Z rn-7 run-end 38m reason:other: story slice done and review queue empty; too little time left to set up the four-app stack for the render stories:ConductionNL/portaliq#5264
+2026-12-27T17:47:52Z rn-3 start
+pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
