@@ -231,25 +231,14 @@ class RegisterMapper extends QBMapper implements RegisterMapperInterface {
 		parent::__construct(db: $db, tableName: 'openregister_registers', entityClass: Register::class);
 
 		// Store dependencies for use in mapper methods.
-		$this->storeServices(services: $services);
-		$this->storeTenancy(tenancy: $tenancy);
-		$this->appConfig = $appConfig;
-		$this->findCache = new RequestIdentityMap();
-	}//end __construct()
-
-	/**
-	 * Keep the mapper's own services, for the constructor.
-	 *
-	 * @param RegisterMapperServices $services The schema mapper, event dispatcher, container and logger.
-	 *
-	 * @return void
-	 */
-	private function storeServices(RegisterMapperServices $services): void {
 		$this->schemaMapper = $services->schemaMapper;
 		$this->eventDispatcher = $services->eventDispatcher;
 		$this->container = $services->container;
 		$this->logger = $services->logger;
-	}//end storeServices()
+		$this->storeTenancy(tenancy: $tenancy);
+		$this->appConfig = $appConfig;
+		$this->findCache = new RequestIdentityMap();
+	}//end __construct()
 
 	/**
 	 * Keep the tenancy services the organisation and RBAC filters read, for the constructor.
