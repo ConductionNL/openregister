@@ -1149,3 +1149,5 @@ pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=prese
 pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-27T22:10:04Z rc-7 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-27T22:16:32Z rc-8 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-27T22:47:03Z rc-7 end ConductionNL/portaliq#5544 display scheme stored, routed, chosen on the account card and applied on every page; render check next, claim kept; 16 reviews posted; portaliq main red fixed in PR #5687 (story #5686)
+- 2026-12-27T22:47:03Z rc-7 run-end 38m reason:other: review queue empty, story continues next run (render check), red-main PR open stories:ConductionNL/portaliq#5544,ConductionNL/portaliq#5686
