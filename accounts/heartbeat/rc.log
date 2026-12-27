@@ -1149,3 +1149,5 @@ pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=prese
 pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-27T22:10:04Z rc-7 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-27T22:16:32Z rc-8 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-27T22:30:59Z rc-6 end ConductionNL/portaliq#5234 rotation form: keepiq#2699 declares it, portaliq#5683 lays it out for both portals (Refs); also approved humaniq#1879, partial review of integriq#5499, #5235 given a dependency on #5383
+- 2026-12-27T22:30:59Z rc-6 run-end 29m reason:other: no review small enough left and the remaining gaps of the stories need a rendered stack or a story in keepiq stories:ConductionNL/portaliq#5234,ConductionNL/portaliq#5232,ConductionNL/portaliq#5382,ConductionNL/portaliq#5235
