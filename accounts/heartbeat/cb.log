@@ -60,3 +60,4 @@ pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=pre
 pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-27T21:52:31Z cb-2 end ConductionNL/shillinq#4374 slice 4 PR #4823; approved openregister#19293
 - 2026-12-27T21:52:31Z cb-2 run-end 24m reason:other: context not full but session stopped for lack of time guidance; next: continue ladder stories:ConductionNL/shillinq#4374,ConductionNL/openregister#19293
+2026-12-27T21:57:48Z cb-4 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
