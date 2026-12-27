@@ -24,6 +24,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Controller;
 
+use OCA\OpenRegister\AppInfo\Application;
 use OCA\OpenRegister\Kernel\Contracts\CsvCell;
 use OCA\OpenRegister\Service\Survey\SurveyAnswerTable;
 use OCA\OpenRegister\Service\Survey\SurveyResults;
@@ -48,20 +49,18 @@ class SurveyResultsController extends Controller {
 	/**
 	 * Constructor.
 	 *
-	 * @param string        $appName      The app name.
 	 * @param IRequest      $request      The request.
 	 * @param SurveyResults $results      The survey's records and rules.
 	 * @param IUserSession  $userSession  The caller.
 	 * @param IGroupManager $groupManager The caller's groups and the admin check.
 	 */
 	public function __construct(
-		string $appName,
 		IRequest $request,
 		private readonly SurveyResults $results,
 		private readonly IUserSession $userSession,
 		private readonly IGroupManager $groupManager,
 	) {
-		parent::__construct(appName: $appName, request: $request);
+		parent::__construct(appName: Application::APP_ID, request: $request);
 	}//end __construct()
 
 	/**
