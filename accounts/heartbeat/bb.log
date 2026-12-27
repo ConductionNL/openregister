@@ -725,3 +725,10 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
 2026-12-27T07:57:26Z bb-3 start
 - pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
+2026-12-27T08:09:44Z bb-3 end ConductionNL/pipelinq#6039 PR #6040 opened
+- 2026-12-27T08:09:44Z bb-3 run-end 25m reason:other: review queue fully claimed by others, one story built stories:ConductionNL/pipelinq#6039
+2026-12-27T08:08:44Z bb-6 end ConductionNL/thematiq#3757 slice: frankendesk roles, workplace-layout pin titles, kvk ground widgets, admin-settings full list, PR #3881; planninq#1741 PR #1815; reviewed portaliq#5509 and #5511 (approved)
+- 2026-12-27T08:08:44Z bb-6 run-end 40m reason:other: review queue claimed by siblings after two reviews; two coverage slices, the rest of the open scenarios need a rendered page or a database stories:ConductionNL/thematiq#3757,ConductionNL/planninq#1741
+- 2026-12-27T08:11:48Z bb-5 start
+pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
+- 2026-12-27T08:19:32Z bb-6 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
