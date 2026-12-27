@@ -35,6 +35,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\BackgroundJob;
 
+use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Service\Deferral\DeferredEntryObjectResolverInterface;
 use OCA\OpenRegister\Service\Deferral\DeferredListenerContext;
 use OCA\OpenRegister\Kernel\Contracts\Core\TranslationProjectionInterface;
@@ -87,19 +88,31 @@ class TranslationProjectionJob extends ActorForwardedJob {
 	#[\Override]
 	protected function runDeferred(DeferredListenerContext $context): void {
 		foreach ($this->liveEntries(context: $context, resolver: $this->resolver) as $entry => $object) {
-			try {
-				$this->projection->project($object);
-			} catch (\Throwable $e) {
-				$this->logger->warning(
-					message: '[TranslationProjectionJob] Projection failed for entry',
-					context: [
-						'file' => __FILE__,
-						'line' => __LINE__,
-						'uuid' => ($entry['uuid'] ?? null),
-						'error' => $e->getMessage(),
-					]
-				);
-			}
-		}//end foreach
+			$this->projectOne(entry: $entry, object: $object);
+		}
 	}//end runDeferred()
+
+	/**
+	 * Project one live object, logging a failure so the other entries still run.
+	 *
+	 * @param array<string, mixed> $entry The deferred entry.
+	 * @param ObjectEntity $object The live object it names.
+	 *
+	 * @return void
+	 */
+	private function projectOne(array $entry, ObjectEntity $object): void {
+		try {
+			$this->projection->project($object);
+		} catch (\Throwable $e) {
+			$this->logger->warning(
+				message: '[TranslationProjectionJob] Projection failed for entry',
+				context: [
+					'file' => __FILE__,
+					'line' => __LINE__,
+					'uuid' => ($entry['uuid'] ?? null),
+					'error' => $e->getMessage(),
+				]
+			);
+		}
+	}//end projectOne()
 }//end class
