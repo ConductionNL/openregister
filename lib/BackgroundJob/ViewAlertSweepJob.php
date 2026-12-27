@@ -111,14 +111,7 @@ class ViewAlertSweepJob extends TimedJob {
 	#[\Override]
 	protected function run($argument): void {
 		try {
-			$now = new DateTime();
-			$crossed = 0;
-			foreach ($this->sources->views->findWithAlerts(limit: self::BATCH) as $view) {
-				if ($this->evaluate(view: $view, now: $now) === true) {
-					$crossed++;
-				}
-			}
-
+			$crossed = $this->sweep(now: new DateTime());
 			if ($crossed > 0) {
 				$this->platform->logger->info('[ViewAlertSweepJob] {count} view alerts crossed', ['count' => $crossed]);
 			}
@@ -129,6 +122,24 @@ class ViewAlertSweepJob extends TimedJob {
 			);
 		}//end try
 	}//end run()
+
+	/**
+	 * Evaluate the alerts of one batch of views.
+	 *
+	 * @param DateTime $now The moment of this pass.
+	 *
+	 * @return int How many alerts crossed their threshold.
+	 */
+	private function sweep(DateTime $now): int {
+		$crossed = 0;
+		foreach ($this->sources->views->findWithAlerts(limit: self::BATCH) as $view) {
+			if ($this->evaluate(view: $view, now: $now) === true) {
+				$crossed++;
+			}
+		}
+
+		return $crossed;
+	}//end sweep()
 
 	/**
 	 * Evaluate one view.

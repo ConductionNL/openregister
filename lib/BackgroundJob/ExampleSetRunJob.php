@@ -110,21 +110,36 @@ class ExampleSetRunJob extends QueuedJob {
 		$deferrals = (int) ($argument['deferrals'] ?? 0);
 		$limit     = self::limitBytes(limit: (string) ini_get('memory_limit'));
 		if (self::shouldDefer(used: $this->memoryInUse(), limit: $limit, deferrals: $deferrals) === true) {
-			// Cron runs every due job in one process and earlier jobs leak; the run needs a fresh process.
-			$this->logger->info(
-				'[ExampleSetRunJob] Deferred the run of '.$argument['set'].' to a fresh cron process',
-				['used' => $this->memoryInUse(), 'limit' => $limit, 'deferrals' => ($deferrals + 1)]
-			);
-			$this->jobs->scheduleAfter(
-				self::class,
-				($this->time->getTime() + self::DEFER_SECONDS),
-				['set' => $argument['set'], 'deferrals' => ($deferrals + 1)]
-			);
+			$this->defer(set: $argument['set'], limit: $limit, deferrals: $deferrals);
 			return;
 		}
 
 		(new ExampleSetBackgroundRun())->inBackgroundJob(run: fn () => $this->service->runQueued(set: $argument['set']));
 	}//end run()
+
+	/**
+	 * Schedule the run again in a later cron process.
+	 *
+	 * Cron runs every due job in one process and earlier jobs leak; the run
+	 * needs a fresh process.
+	 *
+	 * @param string $set       The example set.
+	 * @param int    $limit     The memory limit in bytes.
+	 * @param int    $deferrals How often the run was deferred before.
+	 *
+	 * @return void
+	 */
+	private function defer(string $set, int $limit, int $deferrals): void {
+		$this->logger->info(
+			'[ExampleSetRunJob] Deferred the run of '.$set.' to a fresh cron process',
+			['used' => $this->memoryInUse(), 'limit' => $limit, 'deferrals' => ($deferrals + 1)]
+		);
+		$this->jobs->scheduleAfter(
+			self::class,
+			($this->time->getTime() + self::DEFER_SECONDS),
+			['set' => $set, 'deferrals' => ($deferrals + 1)]
+		);
+	}//end defer()
 
 	/**
 	 * Memory this process holds now, in bytes.
