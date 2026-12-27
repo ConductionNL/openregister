@@ -281,3 +281,6 @@ pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=prese
 2026-12-27T01:16:11Z rn-7 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
 - 2026-12-27T01:18:06Z rn-4 run-end 25m reason:other: reviews done to an empty queue; no stack in this sandbox (/opt/stack missing) for the thematiq header fix; remaining ready stories need a reference stack or are large stories:ConductionNL/pipelinq#5643,ConductionNL/pipelinq#5604,ConductionNL/decidiq#3314
 2026-12-27T01:22:57Z rn-8 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
+2026-12-27T01:41:18Z rn-2 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
+- 2026-12-27T01:44:17Z rn-2 end ConductionNL/thematiq#3758 slice PR #3855 (addBrandedButtonGroup NLOC)
+- 2026-12-27T01:44:17Z rn-2 run-end 12m reason:other: ladder had no unreviewed PRs and the remaining free slices needed the gate runner, which is not in this sandbox stories:ConductionNL/thematiq#3758
