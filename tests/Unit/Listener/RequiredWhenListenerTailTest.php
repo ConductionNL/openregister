@@ -28,6 +28,7 @@ use OCA\OpenRegister\Db\SchemaMapper;
 use OCA\OpenRegister\Event\ObjectUpdatingEvent;
 use OCA\OpenRegister\Listener\RequiredWhenListener;
 use OCA\OpenRegister\Kernel\Contracts\Core\EventSchemaLookup;
+use OCA\OpenRegister\Service\Schemas\RequiredWhenRefusals;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -43,6 +44,7 @@ use PHPUnit\Framework\Attributes\UsesClass;
 #[UsesClass(\OCA\OpenRegister\Kernel\Contracts\ListQuery::class)]
 #[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Core\EventSchemaLookup::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Schemas\RequiredWhenDeclaration::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Schemas\RequiredWhenRefusals::class)]
 final class RequiredWhenListenerTailTest extends TestCase {
 
 	public function testAnUpdateWithoutTheStoredObjectIsJudgedOnTheNewObjectAlone(): void {
@@ -61,7 +63,8 @@ final class RequiredWhenListenerTailTest extends TestCase {
 			lookup: new EventSchemaLookup(
 				new SchemaCatalog($this->createMock(RegisterMapperInterface::class), $mapper, $this->createMock(MagicMapperInterface::class)),
 				$this->createMock(LoggerInterface::class)
-			)
+			),
+			rules: new RequiredWhenRefusals()
 		);
 
 		$object = new ObjectEntity();
