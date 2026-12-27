@@ -34,6 +34,7 @@ use JsonSerializable;
 use OCA\OpenRegister\Db\Schema\AnnotationVocabulary;
 use OCA\OpenRegister\Kernel\Contracts\PropertyAuthorization;
 use OCA\OpenRegister\Db\Schema\SchemaJson;
+use OCA\OpenRegister\Db\Schema\SchemaPropertyFlags;
 use OCA\OpenRegister\Service\Schemas\PropertyValidatorHandlerInterface;
 use OCA\OpenRegister\Kernel\Contracts\SchemaInterface;
 use OCP\AppFramework\Db\Entity;
@@ -632,19 +633,7 @@ class Schema extends Entity implements JsonSerializable, SchemaInterface {
 	 */
 	#[\Override]
 	public function hasWriteOnlyProperties(): bool {
-		if (empty($this->properties) === true) {
-			return false;
-		}
-
-		foreach ($this->properties as $propertyConfig) {
-			if (is_array($propertyConfig) === true
-				&& ($propertyConfig['writeOnly'] ?? null) === true
-			) {
-				return true;
-			}
-		}
-
-		return false;
+		return (new SchemaPropertyFlags())->any(properties: $this->properties, flag: SchemaPropertyFlags::WRITE_ONLY);
 	}//end hasWriteOnlyProperties()
 
 	/**
@@ -656,21 +645,7 @@ class Schema extends Entity implements JsonSerializable, SchemaInterface {
 	 */
 	#[\Override]
 	public function getWriteOnlyProperties(): array {
-		$result = [];
-
-		if (empty($this->properties) === true) {
-			return $result;
-		}
-
-		foreach ($this->properties as $propertyName => $propertyConfig) {
-			if (is_array($propertyConfig) === true
-				&& ($propertyConfig['writeOnly'] ?? null) === true
-			) {
-				$result[] = (string)$propertyName;
-			}
-		}
-
-		return $result;
+		return (new SchemaPropertyFlags())->named(properties: $this->properties, flag: SchemaPropertyFlags::WRITE_ONLY);
 	}//end getWriteOnlyProperties()
 
 	/**
@@ -1014,19 +989,7 @@ class Schema extends Entity implements JsonSerializable, SchemaInterface {
 	 */
 	#[\Override]
 	public function hasEncryptedProperties(): bool {
-		if (empty($this->properties) === true) {
-			return false;
-		}
-
-		foreach ($this->properties as $propertyConfig) {
-			if (is_array($propertyConfig) === true
-				&& ($propertyConfig['x-openregister-encrypted'] ?? null) === true
-			) {
-				return true;
-			}
-		}
-
-		return false;
+		return (new SchemaPropertyFlags())->any(properties: $this->properties, flag: SchemaPropertyFlags::ENCRYPTED);
 	}//end hasEncryptedProperties()
 
 	/**
@@ -1041,17 +1004,7 @@ class Schema extends Entity implements JsonSerializable, SchemaInterface {
 	 */
 	#[\Override]
 	public function getPersonalProperties(): array {
-		$result = [];
-
-		foreach (($this->properties ?? []) as $propertyName => $propertyConfig) {
-			if (is_array($propertyConfig) === true
-				&& ($propertyConfig['x-openregister-personal'] ?? null) === true
-			) {
-				$result[] = (string)$propertyName;
-			}
-		}
-
-		return $result;
+		return (new SchemaPropertyFlags())->named(properties: $this->properties, flag: SchemaPropertyFlags::PERSONAL);
 	}//end getPersonalProperties()
 
 	/**
@@ -1063,21 +1016,7 @@ class Schema extends Entity implements JsonSerializable, SchemaInterface {
 	 */
 	#[\Override]
 	public function getEncryptedProperties(): array {
-		$result = [];
-
-		if (empty($this->properties) === true) {
-			return $result;
-		}
-
-		foreach ($this->properties as $propertyName => $propertyConfig) {
-			if (is_array($propertyConfig) === true
-				&& ($propertyConfig['x-openregister-encrypted'] ?? null) === true
-			) {
-				$result[] = (string)$propertyName;
-			}
-		}
-
-		return $result;
+		return (new SchemaPropertyFlags())->named(properties: $this->properties, flag: SchemaPropertyFlags::ENCRYPTED);
 	}//end getEncryptedProperties()
 
 	/**
