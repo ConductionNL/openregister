@@ -543,18 +543,16 @@ class ViewService {
 		$cover = $check->declared(path: 'gallery.coverField');
 		if ($cover !== null) {
 			$this->assertRequiredField(check: $check, path: 'gallery.coverField');
-			$property = ($this->viewSchema(check: $check, label: 'gallery.coverField')->getProperties()[$cover] ?? []);
-			if (self::isFileOrImageProperty(property: $property) === false) {
-				throw new InvalidArgumentException(
-					'Presentation gallery.coverField "' . $cover . '" is not a file or image property of the view\'s schema'
-				);
+			$properties = $this->viewSchema(check: $check, label: 'gallery.coverField')->getProperties();
+			if (self::isFileOrImageProperty(property: ($properties[$cover] ?? [])) === false) {
+				throw new InvalidArgumentException('Presentation gallery.coverField "' . $cover . '" is not a file or image property of the view\'s schema');
 			}
 		}
 
 		$this->assertGalleryCardFields(check: $check);
 
-		$size = $check->declared(path: 'gallery.cardSize');
-		if ($size !== null && in_array($size, ['small', 'medium', 'large'], true) === false) {
+		// An undeclared card size keeps the default, so it passes as one of the allowed sizes.
+		if (in_array(($check->declared(path: 'gallery.cardSize') ?? 'medium'), ['small', 'medium', 'large'], true) === false) {
 			throw new InvalidArgumentException('Presentation gallery.cardSize must be small, medium or large');
 		}
 	}//end validateGalleryPresentation()
@@ -745,9 +743,7 @@ class ViewService {
 	private function viewSchema(PresentationCheck $check, string $label): Schema {
 		$schemaRef = $check->schemaRef();
 		if ($schemaRef === null || $schemaRef === '') {
-			throw new InvalidArgumentException(
-				'Cannot validate ' . $label . ': the view has no schema configured to validate against'
-			);
+			throw new InvalidArgumentException('Cannot validate ' . $label . ': the view has no schema configured to validate against');
 		}
 
 		try {
@@ -756,11 +752,7 @@ class ViewService {
 			return (new SchemaRefInRegister(schemas: $this->schemaMapper, registers: $this->registerMapper))
 				->find(schemaRef: $schemaRef, register: $check->registerRef());
 		} catch (Exception $e) {
-			throw new InvalidArgumentException(
-				'Cannot validate ' . $label . ': schema "' . $schemaRef . '" could not be resolved',
-				0,
-				$e
-			);
+			throw new InvalidArgumentException('Cannot validate ' . $label . ': schema "' . $schemaRef . '" could not be resolved', 0, $e);
 		}
 	}//end viewSchema()
 }//end class

@@ -106,10 +106,7 @@ class GenericReadinessController extends Controller {
 			return self::REASON_MIGRATIONS_PENDING;
 		}
 
-		try {
-			$this->storage->database();
-		} catch (Throwable $down) {
-			unset($down);
+		if ($this->databaseDown() === true) {
 			return self::REASON_DATABASE_UNAVAILABLE;
 		}
 
@@ -117,7 +114,7 @@ class GenericReadinessController extends Controller {
 	}//end notReadyReason()
 
 	/**
-	 * Whether the app still has migrations to run; an app manager that cannot tell counts as pending.
+	 * Whether the app still has migrations to run; an unknown state counts as pending.
 	 *
 	 * @return bool
 	 */
@@ -129,4 +126,19 @@ class GenericReadinessController extends Controller {
 			return true;
 		}
 	}//end migrationsPending()
+
+	/**
+	 * Whether the database cannot be reached.
+	 *
+	 * @return bool
+	 */
+	private function databaseDown(): bool {
+		try {
+			$this->storage->database();
+			return false;
+		} catch (Throwable $down) {
+			unset($down);
+			return true;
+		}
+	}//end databaseDown()
 }//end class
