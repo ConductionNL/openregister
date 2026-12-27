@@ -109,6 +109,7 @@ final class ObjectWriteConfigValidator {
 		$this->validateOperationKeys(config: $config, operation: $operation);
 		$this->validateOptionKeys(config: $config);
 		(new ObjectWriteSyncValidator(l10n: $this->l10n))->validate(config: $config, operation: $operation);
+		$this->validateOwner(config: $config, operation: $operation);
 
 		if (array_key_exists('bulk', $config) === true) {
 			$this->validateBulkKeys(config: $config, operation: $operation);
@@ -350,6 +351,76 @@ final class ObjectWriteConfigValidator {
 
 		$this->validatePayloadSource(config: $config, operation: $operation);
 	}//end validateOperationKeys()
+
+	/**
+	 * Refuse an `owner` that is not a template or uid, or that names the owner of a delete or a bulk write.
+	 *
+	 * The bulk path saves a page in one call and has no per-object handover, so
+	 * it cannot move an existing object to a new owner with its own audit entry.
+	 *
+	 * @param array  $config    The step configuration.
+	 * @param string $operation The configured operation.
+	 *
+	 * @return void
+	 *
+	 * @throws UnexpectedValueException When the owner cannot apply.
+	 *
+	 * @spec openspec/changes/flow-write-owner/specs/flow-object-write-node/spec.md
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) ObjectWriteOwner::named() is a stateless reading of the configuration.
+	 */
+	private function validateOwner(array $config, string $operation): void {
+		if (ObjectWriteOwner::named(config: $config) === false) {
+			return;
+		}
+
+		$this->refuseIf(
+			broken: self::ownerCandidatesValid(owner: $config[ObjectWriteOwner::CONFIG_KEY]) === false,
+			message: $this->l10n->t(
+				'"owner" must be a uid or a template such as "{{case.behandelaar}}", or a list of them tried in order.'
+			)
+		);
+		$this->validateOwnerOperation(config: $config, operation: $operation);
+	}//end validateOwner()
+
+	/**
+	 * Whether an `owner` is one non-empty string, or a non-empty list of them.
+	 *
+	 * @param mixed $owner The configured owner.
+	 *
+	 * @return bool True when usable.
+	 */
+	private static function ownerCandidatesValid(mixed $owner): bool {
+		$candidates = [$owner];
+		if (is_array($owner) === true) {
+			$candidates = $owner;
+		}
+
+		$valid = static fn (mixed $one): bool => is_string($one) === true && trim($one) !== '';
+
+		return $candidates !== [] && count(array_filter($candidates, $valid)) === count($candidates);
+	}//end ownerCandidatesValid()
+
+	/**
+	 * Refuse an `owner` on a delete or a bulk write.
+	 *
+	 * @param array  $config    The step configuration.
+	 * @param string $operation The configured operation.
+	 *
+	 * @return void
+	 *
+	 * @throws UnexpectedValueException When the operation cannot hand an object over.
+	 */
+	private function validateOwnerOperation(array $config, string $operation): void {
+		$this->refuseIf(
+			broken: $operation === ObjectWriteNode::OP_DELETE,
+			message: $this->l10n->t('"owner" has no meaning for a delete step.')
+		);
+		$this->refuseIf(
+			broken: ($config['bulk'] ?? false) === true,
+			message: $this->l10n->t('"owner" cannot be combined with "bulk": a bulk write cannot hand an existing object over.')
+		);
+	}//end validateOwnerOperation()
 
 	/**
 	 * Require exactly one of `fields` and `payloadFrom`.
