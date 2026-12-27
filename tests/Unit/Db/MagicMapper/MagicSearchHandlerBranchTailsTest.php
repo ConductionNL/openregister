@@ -62,7 +62,7 @@ use ReflectionMethod;
  * @covers \OCA\OpenRegister\Db\MagicMapper\MagicSearchHandler
  * @uses   \OCA\OpenRegister\Db\MagicMapper\ConditionGroup
  * @uses   \OCA\OpenRegister\Db\MagicMapper\ConditionLeaf
- * @uses   \OCA\OpenRegister\Support\NullFilter
+ * @uses   \OCA\OpenRegister\Db\MagicMapper\NullFilter
  * @uses   \OCA\OpenRegister\Db\MagicMapper\ObjectFilterRun
  * @uses   \OCA\OpenRegister\Db\MagicMapper\ConditionSqlRun
  * @uses   \OCA\OpenRegister\Db\MagicMapper\DraftListRequest
