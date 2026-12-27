@@ -253,15 +253,26 @@ class DecisionTableStore {
 				_multitenancy: $asCaller
 			);
 		} catch (Throwable $failure) {
-			throw new UnexpectedValueException(
-				sprintf('The decision-table register could not be read: %s', $failure->getMessage()),
-				0,
-				$failure
-			);
+			throw self::unreadable(failure: $failure);
 		}
 
 		return (array)$rows;
 	}//end tableRows()
+
+	/**
+	 * The error for a decision-table register that could not be read.
+	 *
+	 * @param Throwable $failure Why the read failed.
+	 *
+	 * @return UnexpectedValueException The error, chained to the failure.
+	 */
+	private static function unreadable(Throwable $failure): UnexpectedValueException {
+		return new UnexpectedValueException(
+			sprintf('The decision-table register could not be read: %s', $failure->getMessage()),
+			0,
+			$failure
+		);
+	}//end unreadable()
 
 	/**
 	 * The one table a key names, else null.

@@ -35,7 +35,7 @@ use OCA\OpenRegister\Service\Deferral\DeferredEntryObjectResolverInterface;
 use OCA\OpenRegister\Service\Deferral\DeferredListenerContext;
 use OCA\OpenRegister\Service\Lifecycle\AutoTransitionPassInterface;
 use OCA\OpenRegister\Service\Lifecycle\CarriedLineage;
-use OCA\OpenRegister\Service\Lifecycle\TransitionEngine;
+use OCA\OpenRegister\Service\Lifecycle\TransitionEngineInterface;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\IUserManager;
 use Psr\Log\LoggerInterface;
@@ -84,9 +84,9 @@ class AutoTransitionJob extends ActorForwardedJob {
 	/**
 	 * The one path every automatic move goes through.
 	 *
-	 * @var TransitionEngine
+	 * @var TransitionEngineInterface
 	 */
-	private readonly TransitionEngine $engine;
+	private readonly TransitionEngineInterface $engine;
 
 	/**
 	 * The pass, resumed with the entry's carried lineage.
