@@ -1285,3 +1285,4 @@ pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present
 - 2026-12-27T04:19:41Z dd-6 end ConductionNL/openregister#16983 reviews: #17961 APPROVE, #18000 APPROVE, #18005 APPROVE, #17890 FIXED (merge conflict with feature/test-coverage resolved); #18262 ObjectFileMigration coupling 15 to under 13
 - 2026-12-27T04:19:41Z dd-6 run-end 30m reason:other: queue drained, slice done, budget nearly used stories:ConductionNL/openregister#16983,ConductionNL/openregister#17037
 2026-12-27T04:21:02Z dd-2 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
+2026-12-27T04:28:00Z dd-3 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
