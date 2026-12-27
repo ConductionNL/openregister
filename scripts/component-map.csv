@@ -4666,6 +4666,7 @@ Listener/DeclaredFlowRun.php,,Listener,,,,,Processes
 Listener/GeneratedIdentifierFreezeRun.php,,Listener,,,,,Core
 Listener/GeneratedIdentifierIssueRun.php,,Listener,,,,,Core
 Listener/LifecycleAttempt.php,,Listener,,,,,Processes
+Listener/LifecycleConditionCheck.php,,Listener,,,,,Processes
 Listener/LifecycleCreate.php,,Listener,,,,,Processes
 Listener/LifecycleDeclaration.php,,Listener,,,,,Processes
 Listener/LifecycleEdit.php,,Listener,,,,,Processes
