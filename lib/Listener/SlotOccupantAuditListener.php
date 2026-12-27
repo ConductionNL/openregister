@@ -94,23 +94,14 @@ class SlotOccupantAuditListener implements IEventListener {
 	 */
 	#[\Override]
 	public function handle(Event $event): void {
-		if (($event instanceof AbstractPersonLinkEvent) === false) {
+		$target = self::occupantTarget(event: $event);
+		if ($target === null) {
 			return;
 		}
 
-		// The event carries the Kernel interface; only a stored link row carries the columns read below.
-		$link = $event->getLink();
-		if ($link instanceof Entity === false) {
-			return;
-		}
-
-		$objectUuid = self::userLinkObjectUuid(link: $link);
-		if ($objectUuid === '') {
-			return;
-		}
-
+		[$personLinkEvent, $link, $objectUuid] = $target;
 		try {
-			$this->record(event: $event, link: $link, objectUuid: $objectUuid);
+			$this->record(event: $personLinkEvent, link: $link, objectUuid: $objectUuid);
 		} catch (Throwable $e) {
 			$this->logger->error(
 				message: '[SlotOccupantAuditListener] Could not record a slot occupant change',
@@ -118,6 +109,32 @@ class SlotOccupantAuditListener implements IEventListener {
 			);
 		}
 	}//end handle()
+
+	/**
+	 * The person-link event, the stored user link it is about and its object uuid, or null for anything else.
+	 *
+	 * @param Event $event The dispatched event.
+	 *
+	 * @return array{0: AbstractPersonLinkEvent, 1: Entity&ContactLinkInterface, 2: string}|null The event, link and uuid, or null
+	 */
+	private static function occupantTarget(Event $event): ?array {
+		if (($event instanceof AbstractPersonLinkEvent) === false) {
+			return null;
+		}
+
+		// The event carries the Kernel interface; only a stored link row carries the columns read below.
+		$link = $event->getLink();
+		if ($link instanceof Entity === false) {
+			return null;
+		}
+
+		$objectUuid = self::userLinkObjectUuid(link: $link);
+		if ($objectUuid === '') {
+			return null;
+		}
+
+		return [$event, $link, $objectUuid];
+	}//end occupantTarget()
 
 	/**
 	 * The object uuid of a link that names a Nextcloud user; empty for any other link or a link without one.

@@ -84,12 +84,24 @@ class RegisterFilesShareListener implements IEventListener {
 			return;
 		}
 
+		$this->reconcileWithoutUser(register: $register);
+	}//end handle()
+
+	/**
+	 * Reconcile the register's share with no active user, restoring the caller afterwards.
+	 *
+	 * A failure is logged, not thrown: the register is saved and the daily job tries again.
+	 *
+	 * @param Register $register The updated register.
+	 *
+	 * @return void
+	 */
+	private function reconcileWithoutUser(Register $register): void {
 		$previous = $this->userSession->getUser();
 		$this->userSession->setVolatileActiveUser(null);
 		try {
 			$this->share->reconcile(register: $register);
 		} catch (Throwable $failure) {
-			// The register is saved; the daily job tries again.
 			$this->logger->warning(
 				'[RegisterFilesShareListener] reconcile failed',
 				['register' => $register->getId(), 'exception' => $failure->getMessage()]
@@ -97,7 +109,7 @@ class RegisterFilesShareListener implements IEventListener {
 		} finally {
 			$this->userSession->setVolatileActiveUser($previous);
 		}
-	}//end handle()
+	}//end reconcileWithoutUser()
 
 	/**
 	 * The register's `filesShare` setting, as stored.

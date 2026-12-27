@@ -179,6 +179,18 @@ class TransitionAction implements TransitionActionInterface {
 			return $this->preview(step: $step, action: $action, current: $state['current']);
 		}
 
+		return $this->commit(step: $step, action: $action);
+	}//end apply()
+
+	/**
+	 * Run the move on the member: applied, or failed with the refusal's own words.
+	 *
+	 * @param BulkStep $step   The member, its parameters and the actor.
+	 * @param string   $action The lifecycle action.
+	 *
+	 * @return BulkActionResult
+	 */
+	private function commit(BulkStep $step, string $action): BulkActionResult {
 		try {
 			$this->engine->transition(
 				objectId: $this->idOf(object: $step->object),
@@ -192,7 +204,7 @@ class TransitionAction implements TransitionActionInterface {
 		}
 
 		return BulkActionResult::applied();
-	}//end apply()
+	}//end commit()
 
 	/**
 	 * Whether the action is available to the actor on the member; nothing changes.
