@@ -170,3 +170,5 @@ pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=prese
 - 2026-12-27T01:15:53Z rc-5 end ConductionNL/learniq#3614 slice PR 3692 (attendance sick report links); 8 reviews approved (filinq 3229, versioniq 1266, larpinq 1489, stackiq 3173/3176/3177, filinq 3235)
 - 2026-12-27T01:15:53Z rc-5 run-end 25m reason:other: review queue emptied, one coverage slice pushed; no further buildable slice found in the time spent stories:ConductionNL/learniq#3614
 2026-12-27T09:55:42Z rc-5 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-27T10:18:04Z rc-5 end ConductionNL/dossiq#10354 two coverage slices (#10588, #10589); 6 reviews posted
+- 2026-12-27T10:18:04Z rc-5 run-end 28m reason:other: cleanup slices cost more time than expected finding real gaps, ended early stories:ConductionNL/dossiq#10354
