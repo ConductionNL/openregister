@@ -452,3 +452,4 @@ pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=prese
 - 2026-12-27T12:12:46Z rn-6 run-end 15m reason:other: short run, one coverage slice pushed; stack for the env sweep story missing stories:ConductionNL/integriq#5160
 2026-12-27T12:15:12Z rn-5 end ConductionNL/pipelinq#5603 slice callback-management PR 6101; reviewed portaliq#5320 (approved)
 - 2026-12-27T12:15:12Z rn-5 run-end 30m reason:other: ladder reached cleanup streams, pipelinq A-M coverage story found complete, one spec slice PR stories:ConductionNL/pipelinq#5957,ConductionNL/pipelinq#5603
+2026-12-27T12:16:10Z rn-7 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
