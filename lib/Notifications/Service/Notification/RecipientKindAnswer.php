@@ -79,22 +79,34 @@ class RecipientKindAnswer {
 			return null;
 		}
 
+		$topic     = new PreferenceTopic(schemaSlug: $schemaSlug, notificationKey: $notificationKey, scopes: $scopes);
 		$effective = $this->preferences->resolve(
-			resolution: new PreferenceResolution(
-				schemaDefault: $declaration,
-				userId: $userId,
-				topic: new PreferenceTopic(schemaSlug: $schemaSlug, notificationKey: $notificationKey, scopes: $scopes)
-			)
+			resolution: new PreferenceResolution(schemaDefault: $declaration, userId: $userId, topic: $topic)
 		);
-		$decision = $this->policy->decide(
+		$decision  = $this->policy->decide(
 			preference: new KindPreference(resolved: $effective, declaration: $declaration),
 			audience: RecipientAudience::Internal
 		);
 
+		return $this->shape(topic: $topic, userId: $userId, decision: $decision, effective: $effective, declaration: $declaration);
+	}//end answer()
+
+	/**
+	 * Lay the policy decision out as the answer array.
+	 *
+	 * @param PreferenceTopic      $topic       The schema and notification asked about.
+	 * @param string               $userId      The recipient's user id.
+	 * @param array<string, mixed> $decision    The forced-channel policy's decision.
+	 * @param array<string, mixed> $effective   The merged preference.
+	 * @param array<string, mixed> $declaration The notification's declaration.
+	 *
+	 * @return array<string, mixed> The answer.
+	 */
+	private function shape(PreferenceTopic $topic, string $userId, array $decision, array $effective, array $declaration): array {
 		return [
 			'user' => $userId,
-			'schema' => $schemaSlug,
-			'notification' => $notificationKey,
+			'schema' => $topic->schemaSlug,
+			'notification' => $topic->notificationKey,
 			'enabled' => $decision['enabled'],
 			'channels' => $decision['channels'],
 			'layer' => $decision['layer'],
@@ -104,7 +116,7 @@ class RecipientKindAnswer {
 			'refusal' => $decision['refusal'],
 			'layers' => ($effective['layers'] ?? []),
 		];
-	}//end answer()
+	}//end shape()
 
 	/**
 	 * The declaration of one notification on the first schema with the slug.
