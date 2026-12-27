@@ -62,6 +62,20 @@ final class ReportSectionRows {
 	}//end withListedRows()
 
 	/**
+	 * The section's groups as a report shows them: listed rows in place, then ordered and cut as it asks.
+	 *
+	 * @param array<int, mixed>    $groups  The runner's groups (`key`, `value`).
+	 * @param array<string, mixed> $section The section (`rows`, `orderBy`, `direction`, `limit`, `other`, `metric`).
+	 *
+	 * @return array<int, array<string, mixed>>
+	 *
+	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-configurable-report-templates
+	 */
+	public function shaped(array $groups, array $section): array {
+		return $this->ranked(groups: $this->withListedRows(groups: $groups, rows: ($section['rows'] ?? [])), section: $section);
+	}//end shaped()
+
+	/**
 	 * The groups ordered and cut after `limit` as the section asks, the rest in one row.
 	 *
 	 * @param array<int, array<string, mixed>> $groups  The groups, listed rows already in place.

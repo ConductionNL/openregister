@@ -173,9 +173,7 @@ class ReportSectionQuery {
 		$layout = new AggregationLayout(groupBy: ['field' => (string)$section['groupBy']]);
 		$groups = ($this->run(source: $source, query: $this->query(metric: $metric, field: $field, filter: $filter, layout: $layout))['groups'] ?? []);
 
-		$rows = new ReportSectionRows();
-
-		return $rows->ranked(groups: $rows->withListedRows(groups: $groups, rows: ($section['rows'] ?? [])), section: $section);
+		return (new ReportSectionRows())->shaped(groups: $groups, section: $section);
 	}//end aggregateGroups()
 
 	/**
