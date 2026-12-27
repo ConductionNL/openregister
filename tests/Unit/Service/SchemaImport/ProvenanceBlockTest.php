@@ -71,7 +71,9 @@ class ProvenanceBlockTest extends TestCase {
 		$this->assertSame('don', $block['provider']);
 		$this->assertSame(['url', 'iri', 'version', 'commit', 'fetchedAt'], array_keys($block['upstream']));
 		$this->assertSame('EUPL-1.2', $block['license']['spdx']);
+		$this->assertSame('2026-12-22T10:04:12+00:00', $block['importedAt']);
 		$this->assertSame('sanne', $block['importedBy']);
+		$this->assertArrayNotHasKey('secret', $block);
 		$this->assertSame(['contact', 'title'], $block['include']);
 		$this->assertSame('don-organisation', $block['references']['organisation']['schema']);
 		$this->assertSame(['at' => '2026-12-22T10:04:12+00:00', 'upstreamVersion' => '2026-12-16', 'updateAvailable' => false], $block['lastCheck']);

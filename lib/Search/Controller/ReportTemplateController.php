@@ -7,7 +7,8 @@
  *   {"templateId": "<uuid>", "dateRange": {"from": "2026-01-01", "to": "2026-12-31"}, "format": "pdf"}
  *
  * `year` may stand in for `dateRange` (the calendar year). The response is
- * the rendered file as a download. The template is loaded with the caller's
+ * the rendered file as a download, or, for `format=json`, the report as the
+ * response body (the shape is in the rapportage-bi-export spec). The template is loaded with the caller's
  * rights and every section counts with them; a section the caller may not
  * read refuses the whole report (403) rather than leaving it out.
  *
@@ -34,6 +35,7 @@ use InvalidArgumentException;
 use OCA\OpenRegister\Kernel\Contracts\AppIdentity;
 use OCA\OpenRegister\Search\Controller\Support\ReportGenerationFailures;
 use OCA\OpenRegister\Search\Controller\Support\ReportsControllerServices;
+use OCA\OpenRegister\Search\Service\Reporting\ReportFiscalYear;
 use OCA\OpenRegister\Search\Service\Reporting\ReportParameters;
 use OCA\OpenRegister\Search\Service\Reporting\ReportPeriod;
 use OCA\OpenRegister\Search\Service\Reporting\ReportTemplateGenerator;
@@ -91,14 +93,15 @@ class ReportTemplateController extends Controller {
 			return new JSONResponse(data: ['error' => '`templateId` is required'], statusCode: Http::STATUS_BAD_REQUEST);
 		}
 
+		$format = strtolower((string)$this->request->getParam(key: 'format', default: 'pdf'));
 		try {
-			$period = $this->period();
 			$template = $this->boundTemplate(identifier: $templateId);
-			$rendered = $this->generator->generate(
-				template: $template,
-				period: $period,
-				format: strtolower((string)$this->request->getParam(key: 'format', default: 'pdf'))
-			);
+			$period = $this->period(template: $template);
+			$rendered = $this->generator->generate(template: $template, period: $period, format: $format);
+			if ($format === 'json') {
+				// A screen or a widget reads the figures straight from the body.
+				return new JSONResponse(data: json_decode($rendered['bytes'], true, 512, JSON_THROW_ON_ERROR));
+			}
 		} catch (\Throwable $e) {
 			return $this->failures->response(templateId: $templateId, error: $e);
 		}
@@ -126,16 +129,26 @@ class ReportTemplateController extends Controller {
 	}//end boundTemplate()
 
 	/**
-	 * The requested period: `dateRange.from`/`to`, else the calendar `year`.
+	 * The requested period: `dateRange.from`/`to`, else the `fiscalYear` on the
+	 * template's `fiscalYearStart` month, else the calendar `year`.
+	 *
+	 * @param array<string, mixed> $template The template, for its fiscal year start.
 	 *
 	 * @return ReportPeriod
 	 *
-	 * @throws InvalidArgumentException When neither is given or a bound is invalid.
+	 * @throws InvalidArgumentException When none is given or a bound is invalid.
+	 *
+	 * @spec openspec/changes/report-period-options/specs/rapportage-bi-export/spec.md#requirement-a-report-template-may-use-the-previous-period-several-years-and-a-fiscal-year
 	 */
-	private function period(): ReportPeriod {
+	private function period(array $template): ReportPeriod {
 		$range = $this->request->getParam(key: 'dateRange');
 		if (is_array($range) === true) {
 			return new ReportPeriod(from: (string)($range['from'] ?? ''), to: (string)($range['to'] ?? ''));
+		}
+
+		$fiscal = (string)$this->request->getParam(key: 'fiscalYear', default: '');
+		if (preg_match('/^\d{4}$/', $fiscal) === 1) {
+			return (new ReportFiscalYear(startMonth: (int)($template['fiscalYearStart'] ?? 1)))->period(year: (int)$fiscal);
 		}
 
 		$year = (string)$this->request->getParam(key: 'year', default: '');

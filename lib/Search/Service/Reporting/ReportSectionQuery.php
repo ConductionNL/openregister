@@ -33,17 +33,24 @@ use InvalidArgumentException;
 
 /**
  * Runs one template section with the caller's rights and shapes its groups.
+ *
+ * @SuppressWarnings(PHPMD.CouplingBetweenObjects) The section types each bring their own collaborator
+ *   (dates, current-value match); splitting the class would only move the dispatch.
  */
 class ReportSectionQuery {
 	/**
 	 * Constructor.
 	 *
 	 * @param AggregationControllerServices $services The aggregation runner (the caller's rights) and the series validator.
-	 * @param ReportDateDifference|null     $dates    Answers DATEDIFF in a calculated metric; without it DATEDIFF is refused.
+	 * @param ReportObjectMetrics|null      $objects  Answers DATEDIFF and SUMPRODUCT in a calculated metric; without it both are refused.
+	 * @param ReportStatusHistory|null      $history  Answers a section over a status history; without it such a section is refused.
+	 * @param ReportCurrentValueFilter|null $current  Counts only rows that meet a related object's current value; without it `currentValue` is refused.
 	 */
 	public function __construct(
 		private readonly AggregationControllerServices $services,
-		private readonly ?ReportDateDifference $dates = null,
+		private readonly ?ReportObjectMetrics $objects = null,
+		private readonly ?ReportStatusHistory $history = null,
+		private readonly ?ReportCurrentValueFilter $current = null,
 	) {
 	}//end __construct()
 
@@ -63,12 +70,31 @@ class ReportSectionQuery {
 	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-configurable-report-templates
 	 */
 	public function data(ReportSectionSource $source, array $section, ReportPeriod $period, array $sets=[]): array {
-		$type = (string)($section['type'] ?? 'grouped');
-		if ($type === 'series') {
+		if ($source->statusField !== null) {
+			return ['groups' => $this->statusHistoryGroups(source: $source, section: $section, period: $period)];
+		}
+
+		if ((string)($section['type'] ?? 'grouped') === 'series') {
 			return ['groups' => $this->seriesGroups(source: $source, section: $section, period: $period)];
 		}
 
 		$filter = $period->narrow(filter: $source->filter, field: $source->dateField);
+
+		return $this->periodData(source: $source, section: $section, filter: $filter, sets: $sets);
+	}//end data()
+
+	/**
+	 * A metric, pivot, total or grouped section over the period-narrowed filter.
+	 *
+	 * @param ReportSectionSource  $source  Where the section counts.
+	 * @param array<string, mixed> $section The section.
+	 * @param array<string, mixed> $filter  The source filter, narrowed to the period.
+	 * @param array<string, array{within: int, groups: int}> $sets The rendered sections, by key.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function periodData(ReportSectionSource $source, array $section, array $filter, array $sets): array {
+		$type = (string)($section['type'] ?? 'grouped');
 		if ($type === 'metric') {
 			return $this->metricData(source: $source, section: $section, filter: $filter, sets: $sets);
 		}
@@ -78,7 +104,28 @@ class ReportSectionQuery {
 		}
 
 		return ['groups' => $this->aggregateGroups(source: $source, section: $section, filter: $filter)];
-	}//end data()
+	}//end periodData()
+
+	/**
+	 * A section over a status history: transitions and the time spent before each.
+	 *
+	 * @param ReportSectionSource  $source  Where the section counts, with its status field.
+	 * @param array<string, mixed> $section The section.
+	 * @param ReportPeriod         $period  The period, which narrows the objects on the date field.
+	 *
+	 * @return array<int, array<string, mixed>> The groups.
+	 *
+	 * @throws InvalidArgumentException When no status history reader is wired or the section cannot be answered.
+	 *
+	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-configurable-report-templates
+	 */
+	private function statusHistoryGroups(ReportSectionSource $source, array $section, ReportPeriod $period): array {
+		if ($this->history === null) {
+			throw new InvalidArgumentException('A status history section is not available here');
+		}
+
+		return $this->history->groups(source: $source, section: $section, filter: $period->narrow(filter: $source->filter, field: $source->dateField));
+	}//end statusHistoryGroups()
 
 	/**
 	 * A total or grouped section: one total row, or a row per group with the listed rows kept.
@@ -90,6 +137,11 @@ class ReportSectionQuery {
 	 * @return array<int, array<string, mixed>> The groups.
 	 */
 	private function aggregateGroups(ReportSectionSource $source, array $section, array $filter): array {
+		if (isset($section['currentValue']) === true) {
+			$rule = new ReportCurrentValueRule(declaration: $section['currentValue'], context: ['section' => $section, 'filter' => $filter]);
+			return $this->currentValueGroups(source: $source, rule: $rule);
+		}
+
 		$metric = (string)($section['metric'] ?? AggregationQuery::METRIC_COUNT);
 		$field = $this->metricField(section: $section, metric: $metric);
 		if ((string)($section['type'] ?? 'grouped') === 'total') {
@@ -102,6 +154,61 @@ class ReportSectionQuery {
 
 		return (new ReportSectionRows())->withListedRows(groups: $groups, rows: ($section['rows'] ?? []));
 	}//end aggregateGroups()
+
+	/**
+	 * A total or grouped count over the rows that meet a related object's current value.
+	 *
+	 * Always a count of rows: a `metric` or `field` on the section is not read.
+	 *
+	 * @param ReportSectionSource    $source Where the section counts.
+	 * @param ReportCurrentValueRule $rule   The section's `currentValue`, with the section and its filter.
+	 *
+	 * @return array<int, array<string, mixed>> The groups.
+	 *
+	 * @throws InvalidArgumentException When no reader is wired.
+	 *
+	 * @spec openspec/changes/report-current-value-match/specs/rapportage-bi-export/spec.md
+	 */
+	private function currentValueGroups(ReportSectionSource $source, ReportCurrentValueRule $rule): array {
+		if ($this->current === null) {
+			throw new InvalidArgumentException('`currentValue` is not available here');
+		}
+
+		$rows = $this->current->rows(source: $source, rule: $rule);
+		$section = $rule->section();
+		if ((string)($section['type'] ?? 'grouped') === 'total') {
+			return [['key' => (string)($section['title'] ?? 'Total'), 'value' => count($rows)]];
+		}
+
+		$groups = self::counted(rows: $rows, groupBy: (string)$section['groupBy']);
+
+		return (new ReportSectionRows())->withListedRows(groups: $groups, rows: ($section['rows'] ?? []));
+	}//end currentValueGroups()
+
+	/**
+	 * The rows counted per value of the group field, as groups.
+	 *
+	 * @param list<array<string, mixed>> $rows    The rows that count.
+	 * @param string                     $groupBy The group field.
+	 *
+	 * @return array<int, array<string, mixed>> The groups.
+	 *
+	 * @spec openspec/changes/report-current-value-match/specs/rapportage-bi-export/spec.md
+	 */
+	private static function counted(array $rows, string $groupBy): array {
+		$counts = [];
+		foreach ($rows as $row) {
+			$key = (string)ReportRowFields::valueOf(row: $row, field: $groupBy);
+			$counts[$key] = (($counts[$key] ?? 0) + 1);
+		}
+
+		$groups = [];
+		foreach ($counts as $key => $count) {
+			$groups[] = ['key' => (string)$key, 'value' => $count];
+		}
+
+		return $groups;
+	}//end counted()
 
 	/**
 	 * A calculated metric: the expression's value over the period, rounded, with its level.
@@ -148,8 +255,8 @@ class ReportSectionQuery {
 					return ($sets[(string)$field][$metric] ?? null);
 				}
 
-				if ($metric === ReportMetricExpression::DATEDIFF) {
-					return $this->dateDifference(source: $source, filter: $filter, dates: $dates);
+				if ($metric === ReportMetricExpression::DATEDIFF || $metric === ReportMetricExpression::SUMPRODUCT) {
+					return $this->objectMetric(source: $source, call: ['metric' => $metric, 'filter' => $filter, 'args' => $dates]);
 				}
 
 				return $this->scalar(
@@ -180,25 +287,24 @@ class ReportSectionQuery {
 	}//end metricBlock()
 
 	/**
-	 * The DATEDIFF of a calculated metric, with the caller's rights.
+	 * The DATEDIFF or SUMPRODUCT of a calculated metric, with the caller's rights.
 	 *
-	 * @param ReportSectionSource                                 $source Where the section counts.
-	 * @param array<string, mixed>                                $filter The source filter, narrowed to the period.
-	 * @param array{later: string, earlier: string, unit: string} $dates  The two fields and the unit.
+	 * @param ReportSectionSource  $source Where the section counts.
+	 * @param array<string, mixed> $call   `{metric, filter, args}`: the call, the source filter narrowed to the period, and its arguments.
 	 *
 	 * @return float|null
 	 *
-	 * @throws \InvalidArgumentException When no date reader is wired.
+	 * @throws \InvalidArgumentException When no per-object reader is wired.
 	 *
 	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-custom-calculated-metrics
 	 */
-	private function dateDifference(ReportSectionSource $source, array $filter, array $dates): ?float {
-		if ($this->dates === null) {
-			throw new InvalidArgumentException('DATEDIFF is not available here');
+	private function objectMetric(ReportSectionSource $source, array $call): ?float {
+		if ($this->objects === null) {
+			throw new InvalidArgumentException(strtoupper($call['metric']).' is not available here');
 		}
 
-		return $this->dates->average(source: $source, filter: $filter, dates: $dates);
-	}//end dateDifference()
+		return $this->objects->answer(source: $source, call: $call);
+	}//end objectMetric()
 
 	/**
 	 * A series section: one labelled bucket per interval of the period, none missing.
