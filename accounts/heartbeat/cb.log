@@ -55,3 +55,4 @@ pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=pre
 - 2026-12-27T21:35:54Z cb-5 run-end 30m reason:other: story slice done, next slices left to later runs stories:ConductionNL/shillinq#4374
 - 2026-12-27T21:37:31Z cb-1 start
 pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-27T22:13:46Z cb-1 end ConductionNL/nextcloud-vue#3697 chart relativeRange built (nextcloud-vue#3725, launchpad#4961); reviewed pipelinq#6269, openregister#19277, #19283, #19284 (all approved); shillinq#4374 last slice duplicated by cb-2 (#4823), mine not pushed
