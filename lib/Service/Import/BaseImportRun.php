@@ -26,14 +26,7 @@ use DateTimeImmutable;
 use DateTimeInterface;
 use InvalidArgumentException;
 use OCA\OpenRegister\BackgroundJob\ConfigurationJobHandlesInterface;
-use OCA\OpenRegister\Db\Configuration;
-use OCA\OpenRegister\Db\ConfigurationMapperInterface;
-use OCA\OpenRegister\Db\ImportPreview;
-use OCA\OpenRegister\Db\ImportPreviewRow;
-use OCA\OpenRegister\Db\ImportPreviewRowMapperInterface;
-use OCA\OpenRegister\Kernel\Contracts\ListQuery;
 use OCA\OpenRegister\Kernel\Contracts\RunRecordsInterface;
-use OCA\OpenRegister\Service\ConfigurationTransferInterface;
 use OCP\BackgroundJob\IJobList;
 use OCP\IUser;
 use Throwable;
@@ -85,13 +78,6 @@ class BaseImportRun {
 	public const TRIAL_ROWS = 100;
 
 	/**
-	 * How many skipped attachments per table the report names; the count covers all of them.
-	 *
-	 * @var int
-	 */
-	private const FILE_SKIPS_REPORTED = 50;
-
-	/**
 	 * The bulk job records.
 	 *
 	 * @var RunRecordsInterface
@@ -113,32 +99,18 @@ class BaseImportRun {
 	private readonly BaseImportPlanner $planner;
 
 	/**
-	 * Writes the register and schemas.
+	 * Writes the register and the schemas through the configuration import.
 	 *
-	 * @var ConfigurationTransferInterface
+	 * @var BaseSchemaWrite
 	 */
-	private readonly ConfigurationTransferInterface $transfer;
+	private readonly BaseSchemaWrite $schemaWrite;
 
 	/**
-	 * Tracks what the import wrote.
+	 * Previews and commits each table, and writes its attachments.
 	 *
-	 * @var ConfigurationMapperInterface
+	 * @var BaseTableImport
 	 */
-	private readonly ConfigurationMapperInterface $configurations;
-
-	/**
-	 * Previews and commits each table.
-	 *
-	 * @var ImportPreviewServiceInterface
-	 */
-	private readonly ImportPreviewServiceInterface $previews;
-
-	/**
-	 * Reads which object each row became.
-	 *
-	 * @var ImportPreviewRowMapperInterface
-	 */
-	private readonly ImportPreviewRowMapperInterface $rows;
+	private readonly BaseTableImport $tableImport;
 
 	/**
 	 * Saves the base's record views, or null where a test built the run without it.
@@ -146,13 +118,6 @@ class BaseImportRun {
 	 * @var BaseImportViews|null
 	 */
 	private readonly ?BaseImportViews $views;
-
-	/**
-	 * Writes the base's attachments as files, or null where a test built the run without it.
-	 *
-	 * @var BaseImportFiles|null
-	 */
-	private readonly ?BaseImportFiles $files;
 
 	/**
 	 * Writes history tables onto the audit trail, or null where a test built the run without it.
@@ -171,12 +136,16 @@ class BaseImportRun {
 		$this->records        = $services->records;
 		$this->jobList        = $services->jobList;
 		$this->planner        = $services->planner;
-		$this->transfer       = $services->writers->transfer;
-		$this->configurations = $services->writers->configurations;
-		$this->previews       = $services->writers->previews;
-		$this->rows           = $services->writers->rows;
+		$this->schemaWrite    = new BaseSchemaWrite(
+			transfer: $services->writers->transfer,
+			configurations: $services->writers->configurations
+		);
+		$this->tableImport    = new BaseTableImport(
+			previews: $services->writers->previews,
+			rows: $services->writers->rows,
+			files: $extras?->files
+		);
 		$this->views          = $extras?->views;
-		$this->files          = $extras?->files;
 		$this->history        = $extras?->history;
 	}//end __construct()
 
@@ -391,7 +360,7 @@ class BaseImportRun {
 	private function newPass(BaseSet $set, BaseStagedImport $staged): BaseImportPass {
 		$parameters = $staged->parameters();
 		$proposal   = $this->proposal(set: $set, overrides: (array) ($parameters['overrides'] ?? []));
-		[$registerId, $schemaIds] = $this->writeSchemas(proposal: $proposal);
+		[$registerId, $schemaIds] = $this->schemaWrite->write(proposal: $proposal);
 
 		return new BaseImportPass(
 			set: $set,
@@ -487,12 +456,12 @@ class BaseImportRun {
 	private function importTables(BaseImportPass $pass, array $order, BaseStagedImport $staged): array {
 		$tables = [];
 		foreach ($order as $table) {
-			$tables[] = $this->importTable(step: new BaseTableStep(pass: $pass, table: $table, withDeferred: false, path: $staged->path));
+			$tables[] = $this->tableImport->import(step: new BaseTableStep(pass: $pass, table: $table, withDeferred: false, path: $staged->path));
 			$this->progress(jobId: $staged->jobId(), tables: $tables);
 		}
 
 		foreach ($pass->pendingLinks() as $table) {
-			$tables[] = $this->importTable(step: new BaseTableStep(pass: $pass, table: $table, withDeferred: true));
+			$tables[] = $this->tableImport->import(step: new BaseTableStep(pass: $pass, table: $table, withDeferred: true));
 		}
 
 		return $tables;
@@ -589,314 +558,6 @@ class BaseImportRun {
 
 		return $proposal;
 	}//end withRenamedReferences()
-
-	/**
-	 * Write the register and the schemas through the configuration import.
-	 *
-	 * @param array<string, mixed> $proposal The confirmed proposal.
-	 *
-	 * @return array{0: int, 1: array<string, int>} The register id and the schema ids by table.
-	 *
-	 * @throws InvalidArgumentException When the import wrote no register or misses a schema.
-	 */
-	private function writeSchemas(array $proposal): array {
-		$register = $proposal['register'];
-		$result   = $this->transfer->importFromJson(
-			data: self::configurationDocument(proposal: $proposal),
-			configuration: $this->createConfiguration(register: $register),
-			force: true
-		);
-
-		$registers = array_values((array) ($result['registers'] ?? []));
-		if ($registers === []) {
-			throw new InvalidArgumentException('The register "'.$register['slug'].'" could not be created.');
-		}
-
-		return [(int) $registers[0]->getId(), self::schemaIdsOf(proposal: $proposal, written: (array) ($result['schemas'] ?? []))];
-	}//end writeSchemas()
-
-	/**
-	 * The configuration that tracks what the import writes.
-	 *
-	 * @param array<string, mixed> $register The proposed register.
-	 *
-	 * @return Configuration The created configuration.
-	 */
-	private function createConfiguration(array $register): Configuration {
-		return $this->configurations->createFromArray(
-			[
-				'title'       => $register['title'],
-				'description' => 'Imported from a '.$register['source'].' base.',
-				'version'     => '1.0.0',
-				'sourceType'  => 'store',
-				'app'         => 'openregister',
-				'registers'   => [],
-				'schemas'     => [],
-				'objects'     => [],
-			]
-		);
-	}//end createConfiguration()
-
-	/**
-	 * The configuration document of the proposal: one register holding every schema, each with a source row id.
-	 *
-	 * @param array<string, mixed> $proposal The confirmed proposal.
-	 *
-	 * @return array<string, mixed>
-	 */
-	private static function configurationDocument(array $proposal): array {
-		$register = $proposal['register'];
-		$slugs    = array_column($proposal['schemas'], 'slug');
-
-		return [
-			'openapi'    => '3.0.0',
-			'info'       => ['title' => $register['title'], 'version' => '1.0.0'],
-			'components' => [
-				'registers' => [$register['slug'] => ['title' => $register['title'], 'slug' => $register['slug'], 'schemas' => $slugs]],
-				'schemas'   => self::schemaDocuments(schemas: $proposal['schemas'], source: (string) $register['source']),
-			],
-		];
-	}//end configurationDocument()
-
-	/**
-	 * The proposed schemas as configuration schemas, by slug.
-	 *
-	 * @param array<string, array<string, mixed>> $schemas The proposed schemas by table.
-	 * @param string                              $source  The product the base came from.
-	 *
-	 * @return array<string, array<string, mixed>>
-	 */
-	private static function schemaDocuments(array $schemas, string $source): array {
-		$documents = [];
-		foreach ($schemas as $schema) {
-			$documents[$schema['slug']] = self::schemaDocument(schema: $schema, source: $source);
-		}
-
-		return $documents;
-	}//end schemaDocuments()
-
-	/**
-	 * One proposed schema as a configuration schema, with the source row id property added.
-	 *
-	 * @param array<string, mixed> $schema The proposed schema.
-	 * @param string               $source The product the base came from.
-	 *
-	 * @return array<string, mixed>
-	 */
-	private static function schemaDocument(array $schema, string $source): array {
-		$properties = $schema['properties'];
-		$properties[self::SOURCE_ID] = ['type' => 'string', 'title' => 'Source row id', 'description' => 'The row id in '.$source.'.'];
-
-		return ['title' => $schema['title'], 'slug' => $schema['slug'], 'type' => 'object', 'properties' => $properties];
-	}//end schemaDocument()
-
-	/**
-	 * The id of the schema each proposed table became.
-	 *
-	 * @param array<string, mixed> $proposal The confirmed proposal.
-	 * @param array<mixed>         $written  The schemas the configuration import wrote.
-	 *
-	 * @return array<string, int> The schema ids by table.
-	 *
-	 * @throws InvalidArgumentException When a proposed schema was not written.
-	 */
-	private static function schemaIdsOf(array $proposal, array $written): array {
-		$bySlug = [];
-		foreach ($written as $schema) {
-			$bySlug[(string) $schema->getSlug()] = (int) $schema->getId();
-		}
-
-		$schemaIds = [];
-		foreach ($proposal['schemas'] as $table => $schema) {
-			if (isset($bySlug[$schema['slug']]) === false) {
-				throw new InvalidArgumentException('The schema "'.$schema['slug'].'" for table "'.$table.'" could not be created.');
-			}
-
-			$schemaIds[$table] = $bySlug[$schema['slug']];
-		}
-
-		return $schemaIds;
-	}//end schemaIdsOf()
-
-	/**
-	 * Preview and commit one table, and remember which object each row became.
-	 *
-	 * @param BaseTableStep $step The pass, the table, whether links into tables written later are written too,
-	 *                            and the staged export read for the attachments its archive holds.
-	 *
-	 * @return array<string, mixed> The table's outcome.
-	 */
-	private function importTable(BaseTableStep $step): array {
-		$preview = $this->commitTable(step: $step);
-		[$created, $createdByRow] = $this->rememberRows(step: $step, preview: $preview);
-
-		$passName = 'rows';
-		if ($step->withDeferred === true) {
-			$passName = 'links';
-		}
-
-		$outcome = ['table' => $step->table, 'pass' => $passName] + self::previewOutcome(preview: $preview);
-		$outcome['createdUuids'] = $created;
-		if ($step->withDeferred === true) {
-			return $outcome;
-		}
-
-		return $outcome + $this->files(step: $step, uuids: $createdByRow);
-	}//end importTable()
-
-	/**
-	 * The committed preview's id and counts, as entries of a table's outcome.
-	 *
-	 * @param ImportPreview $preview The committed preview.
-	 *
-	 * @return array<string, mixed>
-	 */
-	private static function previewOutcome(ImportPreview $preview): array {
-		return [
-			'preview' => $preview->getUuid(),
-			'state'   => $preview->getState(),
-			'created' => $preview->getToCreate(),
-			'updated' => $preview->getToUpdate(),
-			'skipped' => $preview->getToSkip(),
-			'refused' => $preview->getToRefuse(),
-			'applied' => $preview->getApplied(),
-			'failed'  => $preview->getFailed(),
-		];
-	}//end previewOutcome()
-
-	/**
-	 * Write one table's rows to a temp file, then preview and commit it.
-	 *
-	 * @param BaseTableStep $step The pass, the table and whether links into tables written later are written too.
-	 *
-	 * @return ImportPreview The committed preview.
-	 *
-	 * @SuppressWarnings(PHPMD.ErrorControlOperator) Best-effort temp-file cleanup; a missing file must not fail it.
-	 */
-	private function commitTable(BaseTableStep $step): ImportPreview {
-		$file = (string) tempnam(sys_get_temp_dir(), 'base-table');
-		file_put_contents($file, json_encode($step->pass->rowsOf(table: $step->table, withDeferred: $step->withDeferred), JSON_THROW_ON_ERROR));
-
-		try {
-			$preview = $this->previewAndCommit(params: self::previewParams(step: $step, file: $file), user: $step->pass->user);
-		} finally {
-			@unlink($file);
-		}
-
-		return $preview;
-	}//end commitTable()
-
-	/**
-	 * The preview parameters of one table's rows file.
-	 *
-	 * @param BaseTableStep $step The pass and the table.
-	 * @param string        $file The temp file holding the table's rows as JSON.
-	 *
-	 * @return array<string, mixed>
-	 */
-	private static function previewParams(BaseTableStep $step, string $file): array {
-		return [
-			'register'   => $step->pass->registerId,
-			'schema'     => $step->pass->schemaIds[$step->table],
-			'filePath'   => $file,
-			'sourceName' => $step->table.'.json',
-			'format'     => SourceRowReader::FORMAT_JSON,
-			'policy'     => $step->pass->policy,
-			'matchKey'   => [self::SOURCE_ID],
-		];
-	}//end previewParams()
-
-	/**
-	 * Create, run and commit a preview.
-	 *
-	 * @param array<string, mixed> $params The preview parameters.
-	 * @param IUser|null           $user   The actor.
-	 *
-	 * @return ImportPreview The committed preview.
-	 */
-	private function previewAndCommit(array $params, ?IUser $user): ImportPreview {
-		$preview = $this->previews->createPreview(params: $params, currentUser: $user);
-		$preview = $this->previews->runPreview(preview: $preview);
-
-		return $this->previews->commit(
-			preview: $preview,
-			commit: new ImportCommit(sourceHash: $preview->getSourceHash(), currentUser: $user)
-		);
-	}//end previewAndCommit()
-
-	/**
-	 * Remember which object each committed row became, and collect what this pass created.
-	 *
-	 * @param BaseTableStep $step    The pass and the table; the links pass creates nothing a rollback removes.
-	 * @param ImportPreview $preview The committed preview.
-	 *
-	 * @return array{0: list<string>, 1: array<string, string>} The created uuids, and the same by source row id.
-	 */
-	private function rememberRows(BaseTableStep $step, ImportPreview $preview): array {
-		$created      = [];
-		$createdByRow = [];
-		foreach ($this->rows->findByPreview((int) $preview->getId(), new ListQuery(limit: ListQuery::UNBOUNDED)) as $row) {
-			$uuid = $this->rememberRow(step: $step, row: $row);
-
-			// What this import created is what a rollback removes; updated objects are left alone.
-			if ($step->withDeferred === false && $row->getDecision() === ImportPreviewRow::DECISION_CREATE && $uuid !== null) {
-				$created[] = $uuid;
-				$createdByRow[(string) (((array) $row->getPayload())[self::SOURCE_ID] ?? '')] = $uuid;
-			}
-		}
-
-		return [$created, $createdByRow];
-	}//end rememberRows()
-
-	/**
-	 * Remember which object one committed row became, when it names its source row.
-	 *
-	 * @param BaseTableStep    $step The pass and the table.
-	 * @param ImportPreviewRow $row  The committed row.
-	 *
-	 * @return string|null The object's uuid, or null when the row names none.
-	 */
-	private function rememberRow(BaseTableStep $step, ImportPreviewRow $row): ?string {
-		$payload = (array) $row->getPayload();
-		$uuid    = ($row->getTargetUuid() ?? ($payload['@self']['id'] ?? null));
-		if (is_string($uuid) === false) {
-			return null;
-		}
-
-		if (isset($payload[self::SOURCE_ID]) === true) {
-			$step->pass->remember(table: $step->table, rowId: (string) $payload[self::SOURCE_ID], uuid: $uuid);
-		}
-
-		return $uuid;
-	}//end rememberRow()
-
-	/**
-	 * Write a table's attachments onto the objects its rows became, and report what happened.
-	 *
-	 * The bulk write stores no file, so a created row's attachments are written here.
-	 *
-	 * @param BaseTableStep         $step  The table and the staged export.
-	 * @param array<string, string> $uuids The uuid of each created object by source row id.
-	 *
-	 * @return array<string, mixed> The files entries of the table's outcome, or nothing when the table has no attachments.
-	 */
-	private function files(BaseTableStep $step, array $uuids): array {
-		$source = $step->source();
-		if ($this->files === null || $source === null || BaseAttachments::declaredIn(table: $source)['count'] === 0) {
-			return [];
-		}
-
-		$files  = $this->files->attach(table: $source, uuids: $uuids, exportPath: $step->path);
-		$tooBig = array_filter($files['skipped'], static fn (array $skip): bool => $skip['reason'] === BaseImportFiles::TOO_LARGE);
-
-		return [
-			'files'         => $files['files'],
-			'fileBytes'     => $files['bytes'],
-			'filesSkipped'  => count($files['skipped']),
-			'filesTooLarge' => count($tooBig),
-			'fileSkips'     => array_slice($files['skipped'], 0, self::FILE_SKIPS_REPORTED),
-		];
-	}//end files()
 
 	/**
 	 * Report progress after a table.
