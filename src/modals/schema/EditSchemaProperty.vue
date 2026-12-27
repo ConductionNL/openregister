@@ -1031,6 +1031,12 @@ import {
 	helpAnnotation,
 	helpTextsOf,
 } from './codeListForm.js'
+import {
+	dateFacetOptions,
+	facetConfigOf,
+	facetSettingsOf,
+	isCustomFacet,
+} from './facetForm.js'
 import { errorMessagesOf, messageRowsOf, titlesOf } from './propertyFormRows.js'
 import {
 	codedStoreOptions as codedStoreChoices,
@@ -1103,6 +1109,18 @@ function calculationTrialFailure(error) {
 }
 
 /**
+ * An object configuration with the stored one laid over the form's defaults;
+ * the query parameters are always a string.
+ *
+ * @param {object} defaults The form's object configuration
+ * @param {object|undefined} stored The stored object configuration
+ * @return {object} The merged configuration
+ */
+function mergedObjectConfiguration(defaults, stored) {
+	return { ...defaults, ...(stored || {}), queryParams: stored?.queryParams || '' }
+}
+
+/**
  * The numeric JSON Schema keywords the form edits as text.
  *
  * @type {Array<string>}
@@ -1117,6 +1135,18 @@ const NUMBER_KEYWORDS = [
 	'minItems',
 	'maxItems',
 ]
+
+/**
+ * The numeric keywords of a stored property, 0 for each one it lacks.
+ *
+ * @param {object} schemaProperty The stored property
+ * @return {object} Keyword to number
+ */
+function storedNumbers(schemaProperty) {
+	return Object.fromEntries(
+		NUMBER_KEYWORDS.map((key) => [key, schemaProperty[key] ?? 0]),
+	)
+}
 
 /**
  * The form's title, coded-value and semantic-role fields, with their options.
@@ -1970,31 +2000,27 @@ export default {
 		 * @spec exclude Modal hydration plumbing — loads the stored facet settings into the form.
 		 */
 		hydrateFacetState(facetableValue) {
-			if (facetableValue === true) {
-				this.facetableEnabled = true
-				this.facetConfig = emptyFacetConfig()
-			} else if (facetableValue && typeof facetableValue === 'object') {
-				this.facetableEnabled = true
-				this.facetConfig = {
-					aggregated: facetableValue.aggregated !== false,
-					title: facetableValue.title || '',
-					description: facetableValue.description || '',
-					order:
-						facetableValue.order !== null
-						&& facetableValue.order !== undefined
-							? String(facetableValue.order)
-							: '',
-				}
-				// Initialize date faceting options from config
-				if (facetableValue.type) {
-					this.facetType = facetableValue.type
-				}
-				if (facetableValue.options) {
-					this.hydrateFacetOptions(facetableValue.options)
-				}
-			} else {
-				this.facetableEnabled = false
-				this.facetConfig = emptyFacetConfig()
+			const stored =
+				Boolean(facetableValue) && typeof facetableValue === 'object'
+			this.facetableEnabled = facetableValue === true || stored
+			this.facetConfig = stored
+				? facetConfigOf(facetableValue)
+				: emptyFacetConfig()
+			if (stored) this.hydrateFacetDate(facetableValue)
+		},
+
+		/**
+		 * Initialize the date faceting fields from a stored facet configuration.
+		 *
+		 * @param {object} stored The stored `facetable` object
+		 * @spec exclude Modal hydration plumbing — loads the stored date facet type and options into the form.
+		 */
+		hydrateFacetDate(stored) {
+			if (stored.type) {
+				this.facetType = stored.type
+			}
+			if (stored.options) {
+				this.hydrateFacetOptions(stored.options)
 			}
 		},
 
@@ -2023,51 +2049,54 @@ export default {
 		 * @spec exclude Modal hydration plumbing — merges the stored property over the form defaults.
 		 */
 		mergedPropertyDefinition(schemaProperty) {
-			const objectConfiguration = schemaProperty.objectConfiguration
-			const items = schemaProperty.items
-			const itemsObjectConfiguration = items && items.objectConfiguration
 			return {
 				...this.properties, // Preserve default structure
 				...schemaProperty, // Override with existing values
-				order: schemaProperty.order ?? 0,
-				minLength: schemaProperty.minLength ?? 0,
-				maxLength: schemaProperty.maxLength ?? 0,
-				minimum: schemaProperty.minimum ?? 0,
-				maximum: schemaProperty.maximum ?? 0,
-				multipleOf: schemaProperty.multipleOf ?? 0,
-				minItems: schemaProperty.minItems ?? 0,
-				maxItems: schemaProperty.maxItems ?? 0,
+				...storedNumbers(schemaProperty),
 				oneOf: schemaProperty.oneOf ?? [],
 				// Preserve nested configurations with existing values or defaults
-				objectConfiguration: {
-					...this.properties.objectConfiguration,
-					...(objectConfiguration || {}),
-					queryParams:
-						objectConfiguration && objectConfiguration.queryParams
-							? objectConfiguration.queryParams
-							: '',
-				},
+				...this.mergedConfigurations(schemaProperty),
+				// Ensure items configuration is properly loaded
+				items: this.mergedItems(schemaProperty.items),
+			}
+		},
+
+		/**
+		 * The form's object and file configurations with the stored ones laid over them.
+		 *
+		 * @param {object} schemaProperty The stored property
+		 * @return {{objectConfiguration: object, fileConfiguration: object}} The merged configurations
+		 * @spec exclude Modal hydration plumbing — merges the stored configurations over the form defaults.
+		 */
+		mergedConfigurations(schemaProperty) {
+			return {
+				objectConfiguration: mergedObjectConfiguration(
+					this.properties.objectConfiguration,
+					schemaProperty.objectConfiguration,
+				),
 
 				fileConfiguration: {
 					...this.properties.fileConfiguration,
 					...(schemaProperty.fileConfiguration || {}),
 				},
+			}
+		},
 
-				// Ensure items configuration is properly loaded
-				items: {
-					...this.properties.items,
-					...(items || {}),
-					objectConfiguration: {
-						...this.properties.items.objectConfiguration,
-						...(itemsObjectConfiguration || {}),
-
-						queryParams:
-							itemsObjectConfiguration
-							&& itemsObjectConfiguration.queryParams
-								? itemsObjectConfiguration.queryParams
-								: '',
-					},
-				},
+		/**
+		 * The form's items configuration with the stored one laid over it.
+		 *
+		 * @param {object|undefined} items The stored `items`
+		 * @return {object} The merged items configuration
+		 * @spec exclude Modal hydration plumbing — merges the stored items over the form defaults.
+		 */
+		mergedItems(items) {
+			return {
+				...this.properties.items,
+				...(items || {}),
+				objectConfiguration: mergedObjectConfiguration(
+					this.properties.items.objectConfiguration,
+					items?.objectConfiguration,
+				),
 			}
 		},
 
@@ -2360,26 +2389,35 @@ export default {
 		 */
 		facetableValue() {
 			if (!this.facetableEnabled) return false
-			const hasDateConfig = this.isDateProperty && this.facetType
+			const hasDateConfig = this.hasDateFacet()
 			if (!this.hasCustomFacetConfig() && !hasDateConfig) return true
+			return {
+				...facetSettingsOf(this.facetConfig, this.hasFacetOrder()),
+				...(hasDateConfig ? this.dateFacetPart() : {}),
+			}
+		},
 
-			const facetableValue = {
-				aggregated: this.facetConfig.aggregated,
-				title: this.facetConfig.title?.trim() || null,
-				description: this.facetConfig.description?.trim() || null,
-				order: this.hasFacetOrder()
-					? parseFloat(this.facetConfig.order) || null
-					: null,
-			}
-			// Add date faceting type and options
-			if (hasDateConfig) {
-				facetableValue.type = this.facetType
-				const options = this.facetDateOptions()
-				if (Object.keys(options).length > 0) {
-					facetableValue.options = options
-				}
-			}
-			return facetableValue
+		/**
+		 * Whether the facet is a date facet: a date property with a facet type chosen.
+		 *
+		 * @return {boolean} True for a date facet
+		 * @spec exclude Modal save plumbing — reads the date facet fields.
+		 */
+		hasDateFacet() {
+			return Boolean(this.isDateProperty && this.facetType)
+		},
+
+		/**
+		 * The facet type and, when there are any, its date options, to store.
+		 *
+		 * @return {object} The `type` and `options` keys
+		 * @spec exclude Modal save plumbing — the date part of the stored facetable value.
+		 */
+		dateFacetPart() {
+			const options = this.facetDateOptions()
+			return Object.keys(options).length > 0
+				? { type: this.facetType, options }
+				: { type: this.facetType }
 		},
 
 		/**
@@ -2387,13 +2425,7 @@ export default {
 		 * @spec exclude Modal save plumbing — decides whether the facet needs a config object.
 		 */
 		hasCustomFacetConfig() {
-			return Boolean(
-				!this.facetConfig.aggregated
-				|| (this.facetConfig.title && this.facetConfig.title.trim())
-				|| (this.facetConfig.description
-					&& this.facetConfig.description.trim())
-				|| this.hasFacetOrder(),
-			)
+			return isCustomFacet(this.facetConfig, this.hasFacetOrder())
 		},
 
 		/**
@@ -2413,29 +2445,13 @@ export default {
 		 * @spec exclude Modal save plumbing — turns the date facet form into stored options.
 		 */
 		facetDateOptions() {
-			const options = {}
-			if (this.facetType === 'date_histogram') {
-				options.interval = this.facetInterval
-				if (this.facetFormat) {
-					options.format = this.facetFormat
-				}
-			} else if (this.facetType === 'date_range') {
-				options.useDefaultRanges = this.facetUseDefaultRanges
-				if (
-					!this.facetUseDefaultRanges
-					&& this.facetCustomRanges.length > 0
-				) {
-					options.ranges = this.facetCustomRanges
-						.filter((r) => r.label)
-						.map((r) => {
-							const range = { label: r.label }
-							if (r.from) range.from = r.from
-							if (r.to) range.to = r.to
-							return range
-						})
-				}
-			}
-			return options
+			return dateFacetOptions({
+				type: this.facetType,
+				interval: this.facetInterval,
+				format: this.facetFormat,
+				useDefaultRanges: this.facetUseDefaultRanges,
+				customRanges: this.facetCustomRanges,
+			})
 		},
 
 		/**
