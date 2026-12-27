@@ -1,0 +1,4 @@
+2026-12-27T00:45:02Z ag-8 end ConductionNL/keepiq#2458 PR #2543 into feature/test-coverage covers 16 scenarios (new tests and links, each seen failing); claim released with progress
+2026-12-27T00:45:02Z ag-8 end ConductionNL/launchpad#4663 PR #4801 archives demo-seed-hook after its recorded live proof; story in review
+2026-12-27T00:45:02Z ag-8 end ConductionNL/launchpad#4666 rendered on the sandbox stack, template texts follow the reader language, hero sentence still hidden (pipelinq count fails); claim kept
+- 2026-12-27T00:45:02Z ag-8 run-end 33m reason:context-full stories:ConductionNL/hermiq#2693,ConductionNL/portaliq#5225,ConductionNL/keepiq#2449,ConductionNL/keepiq#2458,ConductionNL/keepiq#2544,ConductionNL/launchpad#4663,ConductionNL/launchpad#4666
