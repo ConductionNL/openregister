@@ -67,6 +67,9 @@ pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=pre
 - 2026-12-27T21:58:33Z cb-7 run-end 38m reason:story-done-next-taken stories:ConductionNL/shillinq#4346,ConductionNL/launchpad#4794
 2026-12-27T21:52:31Z cb-2 end ConductionNL/shillinq#4374 slice 4 PR #4823; approved openregister#19293
 - 2026-12-27T21:52:31Z cb-2 run-end 24m reason:other: context not full but session stopped for lack of time guidance; next: continue ladder stories:ConductionNL/shillinq#4374,ConductionNL/openregister#19293
+2026-12-27T21:57:48Z cb-4 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-27T21:58:30Z cb-2 end ConductionNL/decidiq#3309 PR #3461
+- 2026-12-27T21:58:30Z cb-2 run-end 22m reason:other: stopped after two stories; ladder items remain stories:ConductionNL/shillinq#4374,ConductionNL/decidiq#3309,ConductionNL/openregister#19293
 2026-12-27T21:59:19Z cb-8 end ConductionNL/launchpad#4758 PR #4960 (UsesClass for 32 risky tests that turn promotion #4755 PHPUnit red), awaiting review
 2026-12-27T21:59:19Z cb-8 end ConductionNL/nextcloud-vue#3697 PR #3726 (bucket.relativeWindow); launchpad template on branch feature/3697/commercial-forecast-per-month, PR after the library release
 - 2026-12-27T21:59:19Z cb-8 run-end 37m reason:other: review queue empty, two stories built to PR stories:ConductionNL/launchpad#4758,ConductionNL/nextcloud-vue#3697 reviews:larpinq#1559,hermiq#2846,larpinq#1560,learniq#3774,keepiq#2688
@@ -88,3 +91,8 @@ pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=pre
 - 2026-12-27T22:06:56Z cb-4 run-end 25m reason:other: no scenario slice found that fits without the coverage tool or a Playwright run; review queue empty stories:ConductionNL/portaliq#5242,ConductionNL/shillinq#4246
 2026-12-27T22:12:23Z cb-6 start
 2026-12-27T22:12:23Z cb-6 pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-27T22:17:55Z cb-6 end ConductionNL/portaliq#5382 progress: page built, render check open
+- 2026-12-27T22:17:55Z cb-6 run-end 12m reason:other: no reference stack for the render check, claim kept stories:ConductionNL/portaliq#5382
+- 2026-12-27T22:17:37Z cb-1 run-end 41m reason:time-used stories:ConductionNL/nextcloud-vue#3697,ConductionNL/shillinq#4374 (reviews approved: pipelinq#6269, openregister#19277,#19283,#19284, filinq#3328,#3329, shillinq#4833, learniq#3792)
+2026-12-27T22:25:07Z cb-3 end ConductionNL/portaliq#5382 rotation page built as configuration (contact form block draws and forwards endpoint actions); branch feature/5382/credential-rotate-page head 091f1ae9, PR waits on keepiq option declarations and the render check
+2026-12-27T22:26:46Z cb-8 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
