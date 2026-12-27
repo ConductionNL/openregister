@@ -1205,3 +1205,6 @@ pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present
 2026-12-27T01:20:13Z dd-5 end ConductionNL/openregister#16962 six U10 PRs ready for review (#17922 #17924 #17928 #17929 #17932 #17944), 40 units from McCabe 6 to 5 or less
 - 2026-12-27T01:20:13Z dd-5 run-end 40m reason:story-done-next-taken stories:ConductionNL/openregister#16962
 2026-12-27T01:21:15Z dd-2 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
+2026-12-27T01:26:34Z dd-4 end ConductionNL/openregister#16979 PR #17959 (ObjectEntity and Schema line moves) ready for review
+2026-12-27T01:26:34Z dd-4 end ConductionNL/openregister#16962 PR #17937 (seven units under McCabe 6) ready for review
+- 2026-12-27T01:26:34Z dd-4 run-end 51m reason:other: 45 minutes used stories:ConductionNL/openregister#16979,ConductionNL/openregister#16962
