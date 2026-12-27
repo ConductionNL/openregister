@@ -10837,35 +10837,9 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	}//end assertDeletable()
 
 	/**
-	 * Delete ObjectEntity from register+schema table.
+	 * Delete an object from its register+schema table.
 	 *
 	 * Supports both soft delete (sets _deleted field) and hard delete (removes from table).
-	 *
-	 * @param ObjectEntity $entity The object entity to delete.
-	 * @param Register $register The register context.
-	 * @param Schema $schema The schema context.
-	 * @param bool $hardDelete Whether to perform hard delete (false: soft delete).
-	 * @param bool $dispatchEvents Whether to dispatch events.
-	 *
-	 * @throws Exception If deletion fails.
-	 *
-	 * @return ObjectEntity The deleted object entity.
-	 */
-	#[\Override]
-	public function deleteObjectEntity(
-		ObjectEntity $entity,
-		Register $register,
-		Schema $schema,
-		bool $hardDelete,
-		bool $dispatchEvents,
-	): ObjectEntity {
-		$table = new RegisterSchema(register: $register, schema: $schema);
-		$delete = new MagicObjectDelete(entity: $entity, hardDelete: $hardDelete, dispatchEvents: $dispatchEvents);
-		return $this->deleteObjectIn(table: $table, delete: $delete);
-	}//end deleteObjectEntity()
-
-	/**
-	 * Delete an object from its register+schema table (see deleteObjectEntity()).
 	 *
 	 * @param RegisterSchema    $table  The register and schema whose table holds the object.
 	 * @param MagicObjectDelete $delete The object, hard or soft, and whether the delete is announced.
@@ -10874,6 +10848,7 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	 * @throws Exception If the delete fails or is refused.
 	 * @spec openspec/specs/object-lifecycle/spec.md
 	 */
+	#[\Override]
 	public function deleteObjectIn(RegisterSchema $table, MagicObjectDelete $delete): ObjectEntity {
 		if ($delete->dispatchEvents === true) {
 			$this->assertDeletable(entity: $delete->entity);
@@ -15039,12 +15014,9 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	private function timedDelete(Entity $entity, RegisterSchema $table): ObjectEntity {
 		return $this->timedQuery(
 			operation: 'delete',
-			run: fn () => $this->deleteObjectEntity(
-				entity: $entity,
-				register: $table->register,
-				schema: $table->schema,
-				hardDelete: true,
-				dispatchEvents: true
+			run: fn () => $this->deleteObjectIn(
+				table: $table,
+				delete: new MagicObjectDelete(entity: $entity, hardDelete: true, dispatchEvents: true)
 			),
 			table: fn (): string => $this->timedTableName(table: $table)
 		);

@@ -13,6 +13,7 @@
 
 namespace OCA\OpenRegister\Tests\Db;
 
+use OCA\OpenRegister\Db\MagicMapper\MagicObjectDelete;
 use OCA\OpenRegister\Db\MagicMapper\MagicIdentifierFind;
 use OCA\OpenRegister\Kernel\Contracts\ListQuery;
 use OCA\OpenRegister\Db\MagicMapper;
@@ -404,7 +405,7 @@ class MagicMapperIntegrationTest extends TestCase {
 		$inserted = $this->mapper->insertObjectEntity($entity, $register, $schema, false, false);
 
 		// Use hardDelete=true to avoid requiring a logged-in user for soft delete
-		$deleted = $this->mapper->deleteObjectEntity($inserted, $register, $schema, true, false);
+		$deleted = $this->mapper->deleteObjectIn(table: new RegisterSchema(register: $register, schema: $schema), delete: new MagicObjectDelete(entity: $inserted, hardDelete: true, dispatchEvents: false));
 		$this->assertInstanceOf(ObjectEntity::class, $deleted);
 	}
 
@@ -1228,7 +1229,7 @@ class MagicMapperIntegrationTest extends TestCase {
 		$entity->setObject(['name' => 'WillBeDeleted', 'age' => 99]);
 
 		$inserted = $this->mapper->insertObjectEntity($entity, $register, $schema, false, false);
-		$this->mapper->deleteObjectEntity($inserted, $register, $schema, true, false);
+		$this->mapper->deleteObjectIn(table: new RegisterSchema(register: $register, schema: $schema), delete: new MagicObjectDelete(entity: $inserted, hardDelete: true, dispatchEvents: false));
 
 		$this->expectException(\OCP\AppFramework\Db\DoesNotExistException::class);
 		$this->mapper->findInRegisterSchemaTable($uuid, $register, $schema);
@@ -1912,7 +1913,7 @@ class MagicMapperIntegrationTest extends TestCase {
 
 		// Soft delete requires a user session for marking who deleted it
 		$this->expectException(\Exception::class);
-		$this->mapper->deleteObjectEntity($inserted, $register, $schema, false, false);
+		$this->mapper->deleteObjectIn(table: new RegisterSchema(register: $register, schema: $schema), delete: new MagicObjectDelete(entity: $inserted, hardDelete: false, dispatchEvents: false));
 	}
 
 	public function testDeleteObjectsByUuidsHardDelete(): void {

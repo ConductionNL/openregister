@@ -9,6 +9,8 @@
 
 namespace OCA\OpenRegister\Tests\Unit\Service\Object;
 
+use OCA\OpenRegister\Db\RegisterSchema;
+use OCA\OpenRegister\Db\MagicMapper\MagicObjectDelete;
 use OCA\OpenRegister\Kernel\Contracts\RegisterSchemaRef;
 use OCA\OpenRegister\Kernel\Contracts\ObjectMigration;
 use Exception;
@@ -324,8 +326,11 @@ class MigrationHandlerRemovesSourceRowTest extends TestCase {
 				return $entity;
 			}
 		);
-		$mapper->method('deleteObjectEntity')->willReturnCallback(
-			function (ObjectEntity $entity, Register $register, Schema $schema): ObjectEntity {
+		$mapper->method('deleteObjectIn')->willReturnCallback(
+			function (RegisterSchema $table, MagicObjectDelete $delete): ObjectEntity {
+				$entity = $delete->entity;
+				$register = $table->register;
+				$schema = $table->schema;
 				if ($this->removalFails === true) {
 					throw new RuntimeException('row locked');
 				}

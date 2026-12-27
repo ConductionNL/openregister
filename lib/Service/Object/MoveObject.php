@@ -44,6 +44,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Service\Object;
 
 use DateTime;
+use OCA\OpenRegister\Db\MagicMapper\MagicObjectDelete;
 use OCA\OpenRegister\Db\MagicMapperInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\RegisterSchema;
@@ -448,12 +449,9 @@ class MoveObject implements MoveObjectInterface {
 	 */
 	private function removeFromSource(ObjectMove $move): bool {
 		try {
-			$this->objects->deleteObjectEntity(
-				entity: $move->object,
-				register: $move->source->register,
-				schema: $move->source->schema,
-				hardDelete: true,
-				dispatchEvents: false
+			$this->objects->deleteObjectIn(
+				table: new RegisterSchema(register: $move->source->register, schema: $move->source->schema),
+				delete: new MagicObjectDelete(entity: $move->object, hardDelete: true, dispatchEvents: false)
 			);
 		} catch (Throwable $e) {
 			// NOT fatal, and NOT silent. The object is readable at its new
