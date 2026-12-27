@@ -155,6 +155,21 @@ class ActionDateFollower {
 		unset($retention['archiefactiedatum']);
 		$object->setRetention($retention);
 
+		$this->auditRemoval(object: $object, oldDate: $oldDate);
+		$this->logger->info(
+			sprintf('[ActionDateFollower] Cleared archiefactiedatum for object %s (was %s)', $object->getUuid(), $oldDate)
+		);
+	}//end clear()
+
+	/**
+	 * Record in the audit trail that the destruction date was removed.
+	 *
+	 * @param ObjectEntity $object  The object whose date was cleared.
+	 * @param string       $oldDate The date it held.
+	 *
+	 * @return void
+	 */
+	private function auditRemoval(ObjectEntity $object, string $oldDate): void {
 		$this->auditMapper->writeObjectEvent(
 			entry: new ObjectAuditEntry(
 				object: $object,
@@ -165,8 +180,5 @@ class ActionDateFollower {
 				]
 			)
 		);
-		$this->logger->info(
-			sprintf('[ActionDateFollower] Cleared archiefactiedatum for object %s (was %s)', $object->getUuid(), $oldDate)
-		);
-	}//end clear()
+	}//end auditRemoval()
 }//end class

@@ -316,23 +316,32 @@ class ApprovalChainAnnotationInstaller implements IEventListener {
 	 */
 	private function changeGate(array $spec, string $chainKey): ?ChangeGateDeclaration {
 		if ((string)($spec['transition'] ?? '') !== '') {
-			$this->logger->error(
-				message: '[ApprovalChainAnnotationInstaller] A chain gates either a transition or a change, not both; the chain is not compiled.',
-				context: ['chain' => $chainKey]
-			);
+			$this->notCompiled(reason: 'A chain gates either a transition or a change, not both', chainKey: $chainKey);
 			return null;
 		}
 
 		$gate = ChangeGateDeclaration::fromChain(chain: $spec);
 		if ($gate === null) {
-			$this->logger->error(
-				message: '[ApprovalChainAnnotationInstaller] Malformed change gate; the chain is not compiled.',
-				context: ['chain' => $chainKey]
-			);
+			$this->notCompiled(reason: 'Malformed change gate', chainKey: $chainKey);
 		}
 
 		return $gate;
 	}//end changeGate()
+
+	/**
+	 * Log why a chain's change gate is not compiled.
+	 *
+	 * @param string $reason   Why, as the start of the log line.
+	 * @param string $chainKey The chain.
+	 *
+	 * @return void
+	 */
+	private function notCompiled(string $reason, string $chainKey): void {
+		$this->logger->error(
+			message: '[ApprovalChainAnnotationInstaller] ' . $reason . '; the chain is not compiled.',
+			context: ['chain' => $chainKey]
+		);
+	}//end notCompiled()
 
 	/**
 	 * How a chain's amount tiers combine.
