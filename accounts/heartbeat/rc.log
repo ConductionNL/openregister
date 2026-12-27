@@ -792,3 +792,6 @@ pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=prese
 2026-12-27T08:17:17Z rc-8 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
 - 2026-12-27T08:25:55Z rc-4 end ConductionNL/launchpad#4810 reviewed 6 PRs (1 conflict fixed), opened refactoring PRs #4858 #4859 #4860
 - 2026-12-27T08:25:55Z rc-4 run-end 38m reason:other: every open review was claimed by a sibling worker at the end, no further slice started stories:ConductionNL/launchpad#4810
+2026-12-27T08:35:52Z rc-2 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
+2026-12-27T08:45:10Z rc-2 end ConductionNL/openregister#18147 reviewed and approved (refactor StateEntryFreezeListener); 7 other review claims lost to sibling workers
+- 2026-12-27T08:45:10Z rc-2 run-end 25m reason:other: review claims contested by siblings, tool slowness stories:ConductionNL/openregister#18147
