@@ -47,7 +47,6 @@ use RuntimeException;
  *
  * @link https://www.OpenRegister.nl
  *
- * @SuppressWarnings(PHPMD.ExcessiveClassComplexity) Complex cache management across multiple cache types
  * @SuppressWarnings(PHPMD.LongVariable)             Cache service properties use descriptive names for clarity
  * @SuppressWarnings(PHPMD.UnusedFormalParameter)
  */
