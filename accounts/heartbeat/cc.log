@@ -1522,3 +1522,5 @@ pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present
 - 2026-12-27T20:42:15Z cc-5 run-end 35m reason:other: review queue empty and no ready story fitting the minutes left; three stacked thematiq PRs open stories:ConductionNL/thematiq#3742
 2026-12-27T20:46:01Z cc-1 end ConductionNL/dossiq#10612 PR 10697 spec rewritten; test mapping left
 - 2026-12-27T20:46:01Z cc-1 run-end 26m reason:other: ladder worked but claims lost to a dirty state clone for a while; one story done, stopped early after one PR stories:ConductionNL/dossiq#10612
+2026-12-27T20:46:59Z cc-2 start
+pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
