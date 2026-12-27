@@ -33,8 +33,8 @@ use ReflectionMethod;
 class GitLabHandlerFileEntryTest extends TestCase {
 
 	/**
-	 * @param array<string, mixed> $item
-	 * @param array<string, mixed> $configData
+	 * @param array<string, mixed> $item       The tree entry.
+	 * @param array<string, mixed> $configData The parsed configuration.
 	 *
 	 * @return array<string, mixed>
 	 */
