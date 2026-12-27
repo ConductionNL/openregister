@@ -167,7 +167,7 @@ class ReportSectionQuery {
 			$value = round($value, $decimals);
 		}
 
-		$metric = self::metricBlock(section: $section, value: $value, decimals: $decimals);
+		$metric = (new ReportSectionRows())->metricBlock(section: $section, value: $value, decimals: $decimals);
 
 		return ['groups' => [['key' => (string)($section['title'] ?? $section['key'] ?? 'Metric'), 'value' => $value]], 'metric' => $metric];
 	}//end metricData()
@@ -200,26 +200,6 @@ class ReportSectionQuery {
 			}
 		);
 	}//end metricValue()
-
-	/**
-	 * The metric block of a calculated metric: value, decimals, unit, level and thresholds.
-	 *
-	 * @param array<string, mixed> $section  The section, for its unit and thresholds.
-	 * @param int|float|null       $value    The rounded value.
-	 * @param int                  $decimals The decimals it was rounded to.
-	 *
-	 * @return array<string, mixed> The block.
-	 */
-	private static function metricBlock(array $section, int|float|null $value, int $decimals): array {
-		$thresholds = ReportMetricLevel::thresholds(thresholds: ($section['thresholds'] ?? []));
-		return [
-			'value' => $value,
-			'decimals' => $decimals,
-			'unit' => (string)($section['unit'] ?? ''),
-			'level' => ReportMetricLevel::levelOf(value: $value, thresholds: $thresholds),
-			'thresholds' => $thresholds,
-		];
-	}//end metricBlock()
 
 	/**
 	 * The DATEDIFF or SUMPRODUCT of a calculated metric, with the caller's rights.
