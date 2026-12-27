@@ -214,3 +214,5 @@
 - 2026-12-27T01:35:53Z rc-1 run-end 13m reason:other: ladder steps 1-3 empty (own PRs approved, review queue empty, no unfinished story); the sandbox clock stood at 13 minutes after six coverage slices, ended by session limits not by the 45 minutes stories:ConductionNL/shillinq#4222
 - 2026-12-27T01:36:44Z rc-1 end ConductionNL/shillinq#4222 seventh slice, PR #4497 (EMU reporting scenarios). Correction to the run-end line above: it was written early and its reason was wrong; nothing forced the stop, seven slices are done and the run stopped at about 15m by the sandbox clock, well short of 45m
 - 2026-12-27T01:36:44Z rc-1 run-end 15m reason:other: seven coverage slices done (shillinq #4491-#4497), stopped early by my own call, not by a budget or tool limit stories:ConductionNL/shillinq#4222
+2026-12-27T06:27:56Z rc-1 start
+pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL

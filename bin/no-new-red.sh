@@ -40,7 +40,16 @@ rids=$(gh api "repos/$R/actions/workflows/code-quality.yml/runs?branch=$base&sta
 rids="$rids $(gh api "repos/$R/actions/runs?branch=$base&status=completed&per_page=100" --jq '[.workflow_runs[]|select(.conclusion=="failure" or .conclusion=="success")]|group_by(.workflow_id)|.[]|max_by(.run_number)|select(.conclusion=="failure")|.id' 2>/dev/null)"
 # Push runs only as well: skipped issue_comment runs (Backport, 83 of main's last 100 on 27 Dec 2026) pushed
 # api-test-coverage out of that window, so main's own Newman red read as a new red on every PR (dd-5).
-rids="$rids $(gh api "repos/$R/actions/runs?branch=$base&status=completed&event=push&per_page=100" --jq '[.workflow_runs[]|select(.conclusion=="failure" or .conclusion=="success")]|group_by(.workflow_id)|.[]|max_by(.run_number)|select(.conclusion=="failure")|.id' 2>/dev/null)"
+# A "success" whose path filter skipped every step tested nothing (api-test-coverage on main at b7ebc906, 27 Dec
+# 2026: Newman's steps all skipped, so main's 12 unit reds read as new on every openregister PR; dd-5). Per workflow,
+# walk the latest four push runs: a failure is main's red; a success counts only when it ran more than four steps.
+rids="$rids $(gh api "repos/$R/actions/runs?branch=$base&status=completed&event=push&per_page=100" --jq '[.workflow_runs[]|select(.conclusion=="failure" or .conclusion=="success")]|group_by(.workflow_id)|.[]|sort_by(-.run_number)|.[0:4]|map("\(.id):\(.conclusion)")|join(" ")' 2>/dev/null | while read -r line; do
+  for rc in $line; do
+    [ "${rc#*:}" = failure ] && { echo "${rc%%:*}"; break; }
+    ran=$(gh api "repos/$R/actions/runs/${rc%%:*}/jobs?per_page=100" --jq '[.jobs[].steps[]?|select(.conclusion=="success")]|length' 2>/dev/null)
+    [ "${ran:-0}" -gt 4 ] && break
+  done
+done)"
 rids=$(echo $rids | tr ' ' '\n' | sort -u | tr '\n' ' ')
 sha=$(gh api repos/$R/commits/$base --jq .sha)
 mainfails=$( { for rid in $rids; do gh api --paginate "repos/$R/actions/runs/$rid/jobs?per_page=100" --jq '.jobs[]|select(.conclusion=="failure")|.name' 2>/dev/null; done; runs $sha | awk -F'\t' '$3=="failure"{print $1}'; } | norm | sed '/^$/d')
