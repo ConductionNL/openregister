@@ -1013,3 +1013,4 @@ pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present
 pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-27T19:05:01Z jc-6 end ConductionNL/openregister#17231 audit line for refused broker nonce is in PR #19128 (built earlier by a sibling run, verified); pipelinq#5946 slice found trait-read false positives, no PR
 - 2026-12-27T19:05:01Z jc-6 run-end 22m reason:other: budget (account week usage reported 99%), second story had no safe slice stories:ConductionNL/openregister#17231,ConductionNL/pipelinq#5946
+- 2026-12-27T19:06:45Z jc-7 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
