@@ -583,7 +583,7 @@ class FlowMapper extends QBMapper implements FlowMapperInterface {
 	 * (the calendar index listener calls this on every object write) then
 	 * failed on its next write. castColumn() casts it to text per platform first.
 	 *
-	 * @spec openspec/changes/flow-calendar-and-webhook-triggers/tasks.md#1-calendar-trigger
+	 * @spec openspec/changes/archive/2026-12-05-flow-calendar-and-webhook-triggers/tasks.md#1-calendar-trigger
 	 * @spec openspec/specs/zoeken-filteren/spec.md#requirement-like-matches-percent-underscore-and-backslash-literally
 	 * @spec openspec/specs/file-actions/spec.md#requirement-swapping-the-store-is-proven-end-to-end-req-rds-005
 	 */

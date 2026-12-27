@@ -10902,7 +10902,6 @@
   "src/views/application/ApplicationDetails.vue": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "vue", "loc": 53, "s": [0, 0, 0], "sha": "b756f5985272"},
   "src/views/application/ApplicationsIndex.vue": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "vue", "loc": 76, "s": [0, 0, 0], "sha": "61e701b985f4"},
   "src/views/avg/AvgIndex.vue": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "vue", "loc": 458, "s": [0, 0, 0], "sha": "27f7d7fb1302"},
-  "src/views/avg/TableHeadRow.vue": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "vue", "loc": 0, "s": [0, 0, 0], "sha": "35e557984cc2"},
   "src/views/configuration/ConfigurationsIndex.vue": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "vue", "loc": 66, "s": [0, 0, 0], "sha": "3bdbf1baa43e"},
   "src/views/consumers/ConsumersIndex.vue": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "vue", "loc": 56, "s": [0, 0, 0], "sha": "fa2fdd7296b9"},
   "src/views/dashboard/DashboardIndex.vue": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "vue", "loc": 269, "s": [0, 0, 0], "sha": "62dd55e8dcb4"},

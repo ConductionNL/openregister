@@ -171,6 +171,31 @@ class ContentSearchHandlerTest extends TestCase {
 	}//end testObjectSourceTypeResolvesDirectlyByEntityId()
 
 	/**
+	 * Two objects in different register/schema tables share the numeric id 42; a word only B's chunk holds finds B.
+	 *
+	 * @spec openspec/changes/text-extraction-object-chunk-key/specs/text-extraction/spec.md
+	 *
+	 * @return void
+	 */
+	public function testAnObjectHitResolvesByItsUuidNotItsSharedId(): void {
+		$this->chunkMapper->method('searchByKeyword')->willReturn(
+			[
+				['entity_type' => 'object', 'entity_id' => '42', 'entity_uuid' => 'uuid-of-b', 'score' => 0.8, 'chunk_text' => 'only b', 'chunk_index' => 0, 'metadata' => []],
+			]
+		);
+
+		$objectB = $this->makeObject(42, '2', '2');
+		$objectB->setUuid('uuid-of-b');
+		$this->objectMapper->expects($this->once())->method('find')->with('uuid-of-b')->willReturn($objectB);
+
+		$result = $this->handler->widen(
+			widening: new ContentSearchWidening(query: ['_search' => 'only b'], page: new MetadataArmPage(results: [], total: 0, limit: 20))
+		);
+
+		$this->assertSame([$objectB], $result['results'], 'B is found by its uuid, not A under the shared id');
+	}//end testAnObjectHitResolvesByItsUuidNotItsSharedId()
+
+	/**
 	 * @spec openspec/specs/zoeken-filteren/spec.md#chunk-hit-maps-to-owning-object
 	 *
 	 * @return void

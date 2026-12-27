@@ -38,7 +38,7 @@ final class LinkedEntityControllerFactory {
 		\OCP\IGroupManager $groupManager,
 		?\OCA\OpenRegister\Service\EmailLinkServiceInterface $emailLinks = null,
 		?\OCA\OpenRegister\Kernel\Contracts\ObjectReadCheckInterface $readAccess = null,
-		?\OCA\OpenRegister\Db\EmailLinkMapperInterface $messageIdLinks = null,
+		?\OCA\OpenRegister\Db\EmailLink\EmailLinkMessageIdsInterface $messageIdLinks = null,
 		?\OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface $objects = null,
 	): array {
 		return [
@@ -65,14 +65,14 @@ final class LinkedEntityControllerFactory {
 	 * The Message-ID lookup; without its collaborators, one whose collaborators are never
 	 * reached: it only answers for an id carrying an `@`, which those tests do not send.
 	 *
-	 * @param \OCA\OpenRegister\Db\EmailLinkMapperInterface|null           $links   The email links.
+	 * @param \OCA\OpenRegister\Db\EmailLink\EmailLinkMessageIdsInterface|null           $links   The email links.
 	 * @param \OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface|null $objects The object reads.
 	 * @param \Psr\Log\LoggerInterface                                       $logger  Logger.
 	 *
 	 * @return \OCA\OpenRegister\Controller\Support\MailMessageIdReverseLookup
 	 */
 	private static function byMessageId(
-		?\OCA\OpenRegister\Db\EmailLinkMapperInterface $links,
+		?\OCA\OpenRegister\Db\EmailLink\EmailLinkMessageIdsInterface $links,
 		?\OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface $objects,
 		\Psr\Log\LoggerInterface $logger,
 	): \OCA\OpenRegister\Controller\Support\MailMessageIdReverseLookup {

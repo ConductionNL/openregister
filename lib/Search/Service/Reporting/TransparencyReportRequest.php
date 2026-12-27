@@ -33,11 +33,11 @@ final class TransparencyReportRequest {
 	/**
 	 * Constructor.
 	 *
-	 * @param string            $registerRef The register's slug or id.
-	 * @param string            $schemaRef   The schema's slug or id; empty when the register has one schema.
-	 * @param int               $year        The year.
-	 * @param TransparencyReportFields   $fields      The field names.
-	 * @param DateTimeImmutable $today       Today, for "published" and "overdue".
+	 * @param string                   $registerRef The register's slug or id.
+	 * @param string                   $schemaRef   The schema's slug or id; empty when the register has one schema.
+	 * @param int                      $year        The year.
+	 * @param TransparencyReportFields $fields      The field names.
+	 * @param DateTimeImmutable        $today       Today, for "published" and "overdue"; now when not given.
 	 *
 	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-woo-transparency-reporting
 	 */
@@ -46,7 +46,7 @@ final class TransparencyReportRequest {
 		public readonly string $schemaRef,
 		public readonly int $year,
 		public readonly TransparencyReportFields $fields,
-		public readonly DateTimeImmutable $today,
+		public readonly DateTimeImmutable $today=new DateTimeImmutable('now'),
 	) {
 	}//end __construct()
 }//end class

@@ -2,7 +2,7 @@
  * The run page shows the sub-steps of a step as nested rows, a page at a time,
  * and counts what the run log left out.
  *
- * @spec openspec/changes/flow-run-substeps-and-paging/specs/flow-run-substeps/spec.md#requirement-the-run-page-shows-sub-steps-as-nested-rows-req-frsp-006
+ * @spec openspec/specs/flow-run-substeps/spec.md#requirement-the-run-page-shows-sub-steps-as-nested-rows-req-frsp-006
  * @license EUPL-1.2
  * @copyright 2026 Conduction B.V.
  */

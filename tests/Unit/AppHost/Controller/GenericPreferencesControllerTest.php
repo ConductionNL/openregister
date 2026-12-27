@@ -64,7 +64,7 @@ class GenericPreferencesControllerTest extends TestCase {
 	/**
 	 * A preference set by one user reads back for that user and not for another.
 	 *
-	 * @spec openspec/changes/apphost-settings-plane/specs/apphost-settings-plane/spec.md#scenario-preference-persists-per-user
+	 * @spec openspec/specs/apphost-settings-plane/spec.md#scenario-preference-persists-per-user
 	 *
 	 * @return void
 	 */
