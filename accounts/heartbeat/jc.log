@@ -841,3 +841,5 @@ pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present
 2026-12-27T12:25:00Z jc-1 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-27T12:39:21Z jc-3 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 - 2026-12-27T12:46:00Z jc-3 run-end 12m reason:other: auto mode blocked posting the shillinq#4427 review; 3 portaliq reviews posted stories:none
+2026-12-27T13:16:15Z jc-2 end ConductionNL/openregister#18766 PR #18778 fix for the coverage-config child run; thematiq#3754 partial esdoornveen dark run noted on PR #3891
+- 2026-12-27T13:16:15Z jc-2 run-end 48m reason:other: 45-minute budget used stories:ConductionNL/openregister#18766,ConductionNL/thematiq#3754
