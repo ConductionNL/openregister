@@ -25,6 +25,7 @@ namespace OCA\OpenRegister\Search\Service;
 use OCA\OpenRegister\Kernel\Contracts\Search\PersonalViewsInterface;
 use OCA\OpenRegister\Search\Db\View;
 use OCA\OpenRegister\Search\Db\ViewMapperInterface;
+use OCP\DB\IResult;
 use OCP\DB\QueryBuilder\IQueryBuilder;
 use OCP\IDBConnection;
 
@@ -76,8 +77,18 @@ final class PersonalViews implements PersonalViewsInterface {
 			->where($qb->expr()->eq('owner', $qb->createNamedParameter($userId, IQueryBuilder::PARAM_STR)))
 			->orderBy('id', 'ASC');
 
-		$result = $qb->executeQuery();
-		$views  = [];
+		return self::viewsOf(result: $qb->executeQuery());
+	}//end ownedBy()
+
+	/**
+	 * The values of every view a query result holds, in its order; the cursor is closed afterwards.
+	 *
+	 * @param IResult $result The query result over the views table.
+	 *
+	 * @return list<array{name: string|null, description: string|null, isDefault: bool|null, query: array<mixed>|null, presentation: array<mixed>|null}>
+	 */
+	private static function viewsOf(IResult $result): array {
+		$views = [];
 		while (($row = $result->fetch()) !== false) {
 			$views[] = self::values(view: (new View())->withRow(row: $row));
 		}
@@ -85,7 +96,7 @@ final class PersonalViews implements PersonalViewsInterface {
 		$result->closeCursor();
 
 		return $views;
-	}//end ownedBy()
+	}//end viewsOf()
 
 	/**
 	 * Store a private view for the owner; a failure throws.

@@ -32,7 +32,10 @@ use OCA\OpenRegister\Db\FeedbackMapper;
 use OCA\OpenRegister\Db\Organisation;
 use OCA\OpenRegister\Db\OrganisationMapper;
 use OCA\OpenRegister\Db\RegisterMapper;
+use OCA\OpenRegister\Db\RegisterMapperInterface;
 use OCA\OpenRegister\Db\SchemaMapper;
+use OCA\OpenRegister\Db\SchemaMapperInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\RegisterSchemaCatalogInterface;
 use OCA\OpenRegister\Mcp\Db\Agent;
 use OCA\OpenRegister\Mcp\Db\AgentMapper;
 use OCA\OpenRegister\Mcp\Db\Conversation;
@@ -167,8 +170,7 @@ class ChatSpecialRightsTest extends TestCase {
 		);
 		$rights = new OrganisationSpecialRights(
 			$organisations,
-			$this->createMock(RegisterMapper::class),
-			$this->createMock(SchemaMapper::class),
+			$this->catalog(registers: $this->createMock(RegisterMapper::class), schemas: $this->createMock(SchemaMapper::class)),
 			new NullLogger(),
 			$groupManager
 		);
@@ -307,4 +309,19 @@ class ChatSpecialRightsTest extends TestCase {
 
 		$this->assertSame(200, $status);
 	}//end testAnOrganisationAfterTheUpgradeRefusesNobody()
+
+	/**
+	 * A catalog handing out the given register and schema mappers.
+	 *
+	 * @param RegisterMapperInterface $registers The register mapper.
+	 * @param SchemaMapperInterface   $schemas   The schema mapper.
+	 *
+	 * @return RegisterSchemaCatalogInterface
+	 */
+	private function catalog(RegisterMapperInterface $registers, SchemaMapperInterface $schemas): RegisterSchemaCatalogInterface {
+		$catalog = $this->createStub(RegisterSchemaCatalogInterface::class);
+		$catalog->method('registers')->willReturn($registers);
+		$catalog->method('schemas')->willReturn($schemas);
+		return $catalog;
+	}
 }//end class

@@ -323,11 +323,7 @@ class ObjectHistoryForReaders implements ObjectHistoryForReadersInterface {
 	 */
 	private function schemaInRegister(Register $register, string $schema): ?Schema {
 		foreach ($register->getSchemas() as $schemaId) {
-			if (is_string($schemaId) === false && is_int($schemaId) === false) {
-				continue;
-			}
-
-			$candidate = $this->access->schemaById(schemaId: $schemaId);
+			$candidate = $this->schemaFor(schemaId: $schemaId);
 			if ($candidate !== null && self::isNamed(candidate: $candidate, schema: $schema) === true) {
 				return $candidate;
 			}
@@ -335,6 +331,21 @@ class ObjectHistoryForReaders implements ObjectHistoryForReadersInterface {
 
 		return null;
 	}//end schemaInRegister()
+
+	/**
+	 * The schema a register's schema entry points at, or null for an entry that is no id.
+	 *
+	 * @param mixed $schemaId One entry of the register's schema list.
+	 *
+	 * @return Schema|null The schema.
+	 */
+	private function schemaFor($schemaId): ?Schema {
+		if (is_string($schemaId) === false && is_int($schemaId) === false) {
+			return null;
+		}
+
+		return $this->access->schemaById(schemaId: $schemaId);
+	}//end schemaFor()
 
 	/**
 	 * Whether the path's schema names this schema, by id, uuid or slug.

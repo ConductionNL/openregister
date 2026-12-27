@@ -22,6 +22,8 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Migration;
 
 use Closure;
+use Doctrine\DBAL\Schema\Table;
+use OCP\DB\Schema\ITable;
 use OCP\DB\ISchemaWrapper;
 use OCP\Migration\IOutput;
 use OCP\Migration\SimpleMigrationStep;
@@ -39,6 +41,23 @@ use Psr\Log\LoggerInterface;
  * @SuppressWarnings(PHPMD.NPathComplexity)
  */
 class Version1Date20260313130000 extends SimpleMigrationStep {
+
+	/**
+	 * The published-related indexes of the objects table.
+	 *
+	 * @var list<string>
+	 */
+	private const OBJECTS_PUBLISHED_INDEXES = [
+		'objects_published_idx',
+		'objects_depublished_idx',
+		'objects_published_depublished_idx',
+		'objects_register_schema_published_idx',
+		'objects_register_published_idx',
+		'objects_schema_published_idx',
+		'objects_org_published_idx',
+		'objects_created_published_idx',
+		'objects_updated_published_idx',
+	];
 	/**
 	 * Constructor
 	 *
@@ -60,93 +79,9 @@ class Version1Date20260313130000 extends SimpleMigrationStep {
 	 */
 	#[\Override]
 	public function changeSchema(IOutput $output, Closure $schemaClosure, array $options): ?ISchemaWrapper {
-		$schema = $schemaClosure();
-		$changed = false;
-
-		// Find all magic tables (pattern: or_{register}_{schema}).
-		foreach ($schema->getTableNames() as $tableName) {
-			// Magic tables start with 'or_' prefix (after oc_ is stripped by Nextcloud).
-			if (str_starts_with($tableName, 'or_') === false) {
-				continue;
-			}
-
-			$table = $schema->getTable($tableName);
-
-			// Drop _published column if it exists.
-			if ($table->hasColumn('_published') === true) {
-				$table->dropColumn('_published');
-				$changed = true;
-				$this->logger->info(
-					message: "[PublishedColumnDrop] Dropped _published from {$tableName}",
-					context: ['file' => __FILE__, 'line' => __LINE__]
-				);
-			}
-
-			// Drop _depublished column if it exists.
-			if ($table->hasColumn('_depublished') === true) {
-				$table->dropColumn('_depublished');
-				$changed = true;
-				$this->logger->info(
-					message: "[PublishedColumnDrop] Dropped _depublished from {$tableName}",
-					context: ['file' => __FILE__, 'line' => __LINE__]
-				);
-			}
-
-			// Drop _published index if it exists.
-			if ($table->hasIndex('idx__published') === true) {
-				$table->dropIndex('idx__published');
-				$this->logger->info(
-					message: "[PublishedColumnDrop] Dropped idx__published from {$tableName}",
-					context: ['file' => __FILE__, 'line' => __LINE__]
-				);
-			}
-		}//end foreach
-
-		// Also drop published/depublished from main objects table.
-		$objectsTable = 'openregister_objects';
-		if ($schema->hasTable($objectsTable) === true) {
-			$table = $schema->getTable($objectsTable);
-
-			if ($table->hasColumn('published') === true) {
-				$table->dropColumn('published');
-				$changed = true;
-				$this->logger->info(
-					message: "[PublishedColumnDrop] Dropped published from {$objectsTable}",
-					context: ['file' => __FILE__, 'line' => __LINE__]
-				);
-			}
-
-			if ($table->hasColumn('depublished') === true) {
-				$table->dropColumn('depublished');
-				$changed = true;
-				$this->logger->info(
-					message: "[PublishedColumnDrop] Dropped depublished from {$objectsTable}",
-					context: ['file' => __FILE__, 'line' => __LINE__]
-				);
-			}
-
-			// Drop published-related indexes.
-			$publishedIndexes = [
-				'objects_published_idx',
-				'objects_depublished_idx',
-				'objects_published_depublished_idx',
-				'objects_register_schema_published_idx',
-				'objects_register_published_idx',
-				'objects_schema_published_idx',
-				'objects_org_published_idx',
-				'objects_created_published_idx',
-				'objects_updated_published_idx',
-			];
-			foreach ($publishedIndexes as $indexName) {
-				if ($table->hasIndex($indexName) === true) {
-					$table->dropIndex($indexName);
-					$this->logger->info(
-						message: "[PublishedColumnDrop] Dropped index {$indexName}",
-						context: ['file' => __FILE__, 'line' => __LINE__]
-					);
-				}
-			}
-		}//end if
+		$schema  = $schemaClosure();
+		$changed = $this->dropFromMagicTables(schema: $schema);
+		$changed = $this->dropFromObjectsTable(schema: $schema) || $changed;
 
 		if ($changed === false) {
 			$output->info('No tables with published/depublished columns found');
@@ -155,4 +90,95 @@ class Version1Date20260313130000 extends SimpleMigrationStep {
 
 		return $schema;
 	}//end changeSchema()
+
+	/**
+	 * Drop `_published`, `_depublished` and their index from every magic table (`or_{register}_{schema}`).
+	 *
+	 * @param ISchemaWrapper $schema The schema.
+	 *
+	 * @return bool Whether any column was dropped.
+	 */
+	private function dropFromMagicTables(ISchemaWrapper $schema): bool {
+		$changed = false;
+		foreach ($schema->getTableNames() as $tableName) {
+			// Magic tables start with 'or_' prefix (after oc_ is stripped by Nextcloud).
+			if (str_starts_with($tableName, 'or_') === false) {
+				continue;
+			}
+
+			$table   = $schema->getTable($tableName);
+			$changed = $this->dropColumns(table: $table, tableName: $tableName, columns: ['_published', '_depublished']) || $changed;
+			$this->dropIndex(table: $table, index: 'idx__published', message: "Dropped idx__published from {$tableName}");
+		}
+
+		return $changed;
+	}//end dropFromMagicTables()
+
+	/**
+	 * Drop `published`, `depublished` and the published-related indexes from the objects table.
+	 *
+	 * @param ISchemaWrapper $schema The schema.
+	 *
+	 * @return bool Whether any column was dropped.
+	 */
+	private function dropFromObjectsTable(ISchemaWrapper $schema): bool {
+		$objectsTable = 'openregister_objects';
+		if ($schema->hasTable($objectsTable) === false) {
+			return false;
+		}
+
+		$table   = $schema->getTable($objectsTable);
+		$changed = $this->dropColumns(table: $table, tableName: $objectsTable, columns: ['published', 'depublished']);
+		foreach (self::OBJECTS_PUBLISHED_INDEXES as $indexName) {
+			$this->dropIndex(table: $table, index: $indexName, message: "Dropped index {$indexName}");
+		}
+
+		return $changed;
+	}//end dropFromObjectsTable()
+
+	/**
+	 * Drop each of these columns the table has, logging every drop.
+	 *
+	 * @param ITable|Table $table     The table: Doctrine's Table before Nextcloud 35, ITable from 35 on, so it carries no type hint.
+	 * @param string       $tableName Its name, for the log.
+	 * @param list<string> $columns   The columns to drop.
+	 *
+	 * @return bool Whether any column was dropped.
+	 */
+	private function dropColumns($table, string $tableName, array $columns): bool {
+		$dropped = false;
+		foreach ($columns as $column) {
+			if ($table->hasColumn($column) === true) {
+				$table->dropColumn($column);
+				$dropped = true;
+				$this->logger->info(
+					message: "[PublishedColumnDrop] Dropped {$column} from {$tableName}",
+					context: ['file' => __FILE__, 'line' => __LINE__]
+				);
+			}
+		}
+
+		return $dropped;
+	}//end dropColumns()
+
+	/**
+	 * Drop an index when the table has it, logging the drop.
+	 *
+	 * @param ITable|Table $table   The table (see dropColumns() for the missing type hint).
+	 * @param string       $index   The index name.
+	 * @param string       $message What the log line says after its prefix.
+	 *
+	 * @return void
+	 */
+	private function dropIndex($table, string $index, string $message): void {
+		if ($table->hasIndex($index) === false) {
+			return;
+		}
+
+		$table->dropIndex($index);
+		$this->logger->info(
+			message: "[PublishedColumnDrop] {$message}",
+			context: ['file' => __FILE__, 'line' => __LINE__]
+		);
+	}//end dropIndex()
 }//end class

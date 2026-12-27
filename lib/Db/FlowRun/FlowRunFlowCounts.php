@@ -24,6 +24,7 @@ namespace OCA\OpenRegister\Db\FlowRun;
 
 use DateTime;
 use OCA\OpenRegister\Db\FlowRunViewer;
+use OCP\DB\IResult;
 use OCP\DB\QueryBuilder\IQueryBuilder;
 use OCP\IDBConnection;
 
@@ -74,8 +75,18 @@ final class FlowRunFlowCounts {
 			->groupBy('flow_id');
 		$this->conditions->scopeToVisible(qb: $qb, viewer: $viewer);
 
+		return self::countsOf(result: $qb->executeQuery());
+	}//end countSince()
+
+	/**
+	 * The run count per flow id a grouped count query returned; the cursor is closed afterwards.
+	 *
+	 * @param IResult $result The result, one row per flow with its `total`.
+	 *
+	 * @return array<string, int>
+	 */
+	private static function countsOf(IResult $result): array {
 		$counts = [];
-		$result = $qb->executeQuery();
 		while (($row = $result->fetch()) !== false) {
 			$counts[(string)$row['flow_id']] = (int)$row['total'];
 		}
@@ -83,7 +94,7 @@ final class FlowRunFlowCounts {
 		$result->closeCursor();
 
 		return $counts;
-	}//end countSince()
+	}//end countsOf()
 
 	/**
 	 * The id of each flow's newest visible run.

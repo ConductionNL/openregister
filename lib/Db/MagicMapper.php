@@ -3066,7 +3066,7 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	 *
 	 * @spec openspec/changes/archive/2026-12-10-a-search-reads-only-its-page-in-full/tasks.md#task-1.4
 	 */
-	private function unionBatchTotal(?int $sum, ?int $batchTotal): ?int {
+	private function unionBatchTotal(int|null $sum, int|null $batchTotal): int|null {
 		if ($sum === null || $batchTotal === null) {
 			return null;
 		}
@@ -8176,29 +8176,38 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	 * @spec openspec/specs/magic-table-reads/spec.md
 	 */
 	private function identifierUnionBranches(array $tables, MagicIdentifierProbe $probe): array {
-		$prefix     = $this->getTablePrefix();
 		$isPostgres = stripos($this->db->getDatabasePlatform()::class, 'PostgreSQL') !== false;
 		$quote      = fn (string $name): string => $this->quoteIdentifier(name: $name, isPostgres: $isPostgres);
 
 		[$idCol, $where] = $this->identifierWhere(quote: $quote, probe: $probe);
 
-		$branches = [];
-		foreach ($tables as $tableName) {
-			if (preg_match('/^openregister_table_(\d+)_(\d+)$/', $tableName) !== 1) {
-				continue;
-			}
-
-			$branches[] = sprintf(
+		return array_map(
+			fn (string $tableName): string => sprintf(
 				"(SELECT '%s' AS src_table, %s AS hit_id FROM %s WHERE %s)",
 				$tableName,
 				$idCol,
-				$quote($prefix . $tableName),
+				$quote($this->getTablePrefix() . $tableName),
 				$where
-			);
-		}
-
-		return $branches;
+			),
+			self::strictMagicTableNames(tables: $tables)
+		);
 	}//end identifierUnionBranches()
+
+	/**
+	 * The names that match the strict magic table pattern, in their order; every other name is dropped.
+	 *
+	 * @param string[] $tables Unprefixed table names.
+	 *
+	 * @return string[] The magic table names.
+	 */
+	private static function strictMagicTableNames(array $tables): array {
+		return array_values(
+			array_filter(
+				$tables,
+				static fn (string $tableName): bool => preg_match('/^openregister_table_(\d+)_(\d+)$/', $tableName) === 1
+			)
+		);
+	}//end strictMagicTableNames()
 
 	/**
 	 * The quoted id column and the WHERE clause that matches an id, uuid, slug or uri.
@@ -13677,7 +13686,7 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	 *
 	 * @return string
 	 */
-	private function timedTableName(?RegisterSchema $table, ?ObjectEntity $entity=null): string {
+	private function timedTableName(RegisterSchema|null $table, ObjectEntity|null $entity=null): string {
 		if ($table === null && $entity !== null) {
 			[$register, $schema] = $this->getResolvedRegisterAndSchema(entity: $entity);
 			$table = $this->registerSchemaOrNull(register: $register, schema: $schema);
@@ -13698,7 +13707,7 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	 *
 	 * @return RegisterSchema|null The pair, or null.
 	 */
-	private function registerSchemaOrNull(?Register $register, ?Schema $schema): ?RegisterSchema {
+	private function registerSchemaOrNull(Register|null $register, Schema|null $schema): RegisterSchema|null {
 		if ($register === null || $schema === null) {
 			return null;
 		}
@@ -14150,7 +14159,7 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	 *
 	 * @throws Exception When neither the table nor the entity names a register and schema.
 	 */
-	private function insertTargetOf(MagicObjectInsert $insert, ?RegisterSchema $table): RegisterSchema {
+	private function insertTargetOf(MagicObjectInsert $insert, RegisterSchema|null $table): RegisterSchema {
 		$register = $table?->register;
 		$schema   = $table?->schema;
 
@@ -14583,37 +14592,37 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	 * @spec openspec/specs/object-lifecycle/spec.md
 	 */
 	public function updateChange(MagicObjectChange $change, ?RegisterSchema $table=null): ObjectEntity {
-		$entity    = $change->entity;
-		$oldEntity = $change->oldEntity;
-		$register  = $table?->register;
-		$schema    = $table?->schema;
-
-		if ($register === null || $schema === null) {
-			[$register, $schema] = $this->getResolvedRegisterAndSchema(entity: $entity);
-		}
-
-		if ($oldEntity === null) {
-			$oldEntity = $this->storedBeforeUpdate(entity: $entity, registerAndSchema: [$register, $schema]);
-		}
+		$entity = $change->entity;
+		[$register, $schema] = $this->updateRoute(entity: $entity, table: $table);
+		$oldEntity           = $change->oldEntity ?? $this->storedBeforeUpdate(entity: $entity, registerAndSchema: [$register, $schema]);
 
 		if ($register === null || $schema === null) {
 			throw new Exception('Cannot update object without register and schema context');
 		}
 
-		$updatedEntity = $this->updateObjectEntity(
-			entity: $entity,
-			register: $register,
-			schema: $schema,
-			oldEntity: $oldEntity
-		);
-
-		$this->dispatchUpdated(
-			written: new MagicObjectChange(entity: $updatedEntity, oldEntity: $oldEntity),
-			table: new RegisterSchema(register: $register, schema: $schema)
-		);
+		$updatedEntity = $this->updateObjectEntity(entity: $entity, register: $register, schema: $schema, oldEntity: $oldEntity);
+		$written       = new MagicObjectChange(entity: $updatedEntity, oldEntity: $oldEntity);
+		$this->dispatchUpdated(written: $written, table: new RegisterSchema(register: $register, schema: $schema));
 
 		return $updatedEntity;
 	}//end updateChange()
+
+	/**
+	 * The register and schema an update writes to: the ones given, otherwise the ones
+	 * resolved from the object.
+	 *
+	 * @param ObjectEntity        $entity The object about to be written.
+	 * @param RegisterSchema|null $table  The register and schema to route to, or null.
+	 *
+	 * @return array{0: Register|null, 1: Schema|null} The register and schema, either may be null.
+	 */
+	private function updateRoute(ObjectEntity $entity, ?RegisterSchema $table): array {
+		if ($table === null) {
+			return $this->getResolvedRegisterAndSchema(entity: $entity);
+		}
+
+		return [$table->register, $table->schema];
+	}//end updateRoute()
 
 	/**
 	 * Read the object as stored before an update; an update without it is refused.
@@ -16361,7 +16370,7 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	 * @SuppressWarnings(PHPMD.CyclomaticComplexity)
 	 */
 	#[\Override]
-	public function countAll(?array $_filters = null, ?Schema $schema = null, ?Register $register = null): int {
+	public function countAll(array|null $_filters = null, Schema|null $schema = null, Register|null $register = null): int {
 		// If register+schema context provided, count in the specific table.
 		if ($register !== null && $schema !== null) {
 			return $this->countObjectsInRegisterSchemaTable(
@@ -16924,15 +16933,29 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 			return $this->searchByIds(request: $request, queryIds: $queryIds);
 		}
 
-		if ($scope['registerId'] === null && $scope['schemaId'] === null) {
-			$answer = $this->searchUnscoped(request: $request);
-			if ($answer !== null) {
-				return $answer;
-			}
+		$answer = $this->unscopedAnswer(request: $request, scope: $scope);
+		if ($answer !== null) {
+			return $answer;
 		}
 
 		return $this->emptySearchWithoutContext();
 	}//end searchWithoutSchema()
+
+	/**
+	 * The relation or text search across every table, when the scope names neither a register nor a schema.
+	 *
+	 * @param array $request The search request: queries and flags
+	 * @param array $scope   The search scope
+	 *
+	 * @return array<string, mixed>|null The answer, or null when the scope names a register or schema or the request names neither a relation nor a term.
+	 */
+	private function unscopedAnswer(array $request, array $scope): ?array {
+		if ($scope['registerId'] !== null || $scope['schemaId'] !== null) {
+			return null;
+		}
+
+		return $this->searchUnscoped(request: $request);
+	}//end unscopedAnswer()
 
 	/**
 	 * The empty answer to a search that names no register, schema, ids, relation or term; logs a warning.

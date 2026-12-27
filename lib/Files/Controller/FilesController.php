@@ -1935,13 +1935,20 @@ class FilesController extends Controller {
 	 * @return array{name: mixed, type: mixed, tmp_name: mixed, error: mixed, size: mixed} The file.
 	 */
 	private function uploadAt(array $files, int $index): array {
-		return [
-			'name' => ($this->uploadColumn(column: $files['name'] ?? null, index: $index) ?? ''),
-			'type' => ($this->uploadColumn(column: $files['type'] ?? null, index: $index) ?? ''),
-			'tmp_name' => ($this->uploadColumn(column: $files['tmp_name'] ?? null, index: $index) ?? ''),
-			'error' => ($this->uploadNumber(column: $files['error'] ?? null, index: $index) ?? UPLOAD_ERR_NO_FILE),
-			'size' => ($this->uploadNumber(column: $files['size'] ?? null, index: $index) ?? 0),
-		];
+		// Each column with its default; a numeric default marks a numeric column.
+		$defaults = ['name' => '', 'type' => '', 'tmp_name' => '', 'error' => UPLOAD_ERR_NO_FILE, 'size' => 0];
+		$file     = [];
+		foreach ($defaults as $key => $default) {
+			$column = ($files[$key] ?? null);
+			$entry  = $this->uploadColumn(column: $column, index: $index);
+			if (is_int($default) === true) {
+				$entry = $this->uploadNumber(column: $column, index: $index);
+			}
+
+			$file[$key] = ($entry ?? $default);
+		}
+
+		return $file;
 	}//end uploadAt()
 
 	/**

@@ -52,7 +52,7 @@ use ReflectionClass;
 /**
  * Tests the scoped delete path on DeleteObject::deleteObject().
  *
- * The legacy unscoped path (cross-table scan via `findAcrossAllSources`) is
+ * The legacy unscoped path (cross-table scan via `findAcross`) is
  * exercised by DeleteObjectTest. This file exercises ONLY the scoped path —
  * the bug that motivated #1638.
  *
@@ -245,7 +245,7 @@ class DeleteObjectScopedTest extends TestCase {
 			)
 			->willThrowException(new DoesNotExistException('not in scope'));
 
-		// findAcrossAllSources MUST NOT be called when scoped=true.
+		// findAcross MUST NOT be called when scoped=true.
 		$this->objectMapper
 			->expects($this->never())
 			->method('findAcross');
@@ -423,7 +423,7 @@ class DeleteObjectScopedTest extends TestCase {
 			)
 			->willReturn($entityInB);
 
-		// The inner ::delete() helper does its own findAcrossAllSources for
+		// The inner ::delete() helper does its own findAcross for
 		// cascade-context — return the entity from the (B, Y) scope so the
 		// PUBLIC contract (scoped find at the outer boundary) is what we
 		// assert. The (A, X) row is never seen by the handler.
@@ -477,7 +477,7 @@ class DeleteObjectScopedTest extends TestCase {
 	 *
 	 * Backward compatibility guarantee: callers passing
 	 * `deleteObject($register, $schema, $uuid)` (positional, without the new
-	 * `scoped` flag) continue to hit `findAcrossAllSources`. The new scope
+	 * `scoped` flag) continue to hit `findAcross`. The new scope
 	 * check is opt-in via `scoped: true`.
 	 *
 	 * @return void
@@ -488,7 +488,7 @@ class DeleteObjectScopedTest extends TestCase {
 		$entity = $this->makeEntity('legacy-uuid', '1', '10');
 
 		// Legacy path: cross-table scan, NOT the scoped find(). The handler
-		// (and the inner ::delete() helper) both call findAcrossAllSources;
+		// (and the inner ::delete() helper) both call findAcross;
 		// we set up the mock with `atLeastOnce` so both calls resolve to the
 		// same context.
 		$this->objectMapper

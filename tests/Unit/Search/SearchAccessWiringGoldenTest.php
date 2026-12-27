@@ -21,6 +21,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Search;
 
 use OCA\OpenRegister\Tests\Unit\Support\OneServiceContainer;
+use OCA\OpenRegister\Db\Tenancy\MapperTenancy;
 use InvalidArgumentException;
 use OCA\OpenRegister\Db\Organisation;
 use OCA\OpenRegister\Db\OrganisationMapperInterface;
@@ -165,7 +166,8 @@ class SearchAccessWiringGoldenTest extends TestCase {
 		return new ViewMapper(
 			$this->createMock(IDBConnection::class),
 			new ViewMapperAccess(
-				new \OCA\OpenRegister\Db\Tenancy\TenancyServices(
+				new MapperTenancy(
+					$this->createMock(IDBConnection::class),
 					$organisations,
 					$this->session($uid),
 					$this->groupManager($groups)
@@ -185,7 +187,9 @@ class SearchAccessWiringGoldenTest extends TestCase {
 	 * @return bool
 	 */
 	private function grants(ViewMapper $mapper, string $action): bool {
-		return (bool)(new ReflectionMethod($mapper, 'hasRbacPermission'))->invoke($mapper, $action, 'view');
+		// The mapper decides through Core's tenancy port, bound to the views table.
+		$tenancy = (new \ReflectionProperty($mapper, 'tenancy'))->getValue($mapper);
+		return (bool)(new ReflectionMethod($tenancy, 'hasRbacPermission'))->invoke($tenancy, $action, 'view');
 	}//end grants()
 
 	/**
