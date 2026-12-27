@@ -66,6 +66,18 @@ final class ScheduledDedupedDispatch {
 		}
 
 		// Fingerprint unchanged: touch seen_at, skip dispatch.
+		$this->touchSeen(fire: $fire);
+		$fire->deduplicated++;
+	}//end dispatchUnlessUnchanged()
+
+	/**
+	 * Touch the dedupe state's seen_at for an unchanged fire; a failure is logged, the sweep reclaims it.
+	 *
+	 * @param ScheduledFire $fire The fire whose fingerprint did not change.
+	 *
+	 * @return void
+	 */
+	private function touchSeen(ScheduledFire $fire): void {
 		try {
 			$this->upsertState(fire: $fire, dispatched: false);
 		} catch (\Throwable $e) {
@@ -78,9 +90,7 @@ final class ScheduledDedupedDispatch {
 				]
 			);
 		}
-
-		$fire->deduplicated++;
-	}//end dispatchUnlessUnchanged()
+	}//end touchSeen()
 
 	/**
 	 * Dispatch the notification for an object and record it in the dedupe state.
