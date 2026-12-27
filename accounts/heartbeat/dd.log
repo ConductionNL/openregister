@@ -1566,3 +1566,9 @@ pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present
 - 2026-12-27T14:59:37Z dd-4 run-end 45m reason:other: 45-minute run time used after one refactor slice stories:ConductionNL/openregister#16982
 - 2026-12-27T15:03:09Z dd-2 end ConductionNL/openregister#16983 FlowTriggerValidator coupling slice in #18909 (ready for review); reviewed and approved #18851, #18905, #18908, #18906
 - 2026-12-27T15:03:09Z dd-2 run-end 43m reason:other: 45-minute budget used stories:ConductionNL/openregister#16983
+2026-12-27T15:06:46Z dd-3 end ConductionNL/openregister#16983 slice ObjectReadNode PR #18883 ready; accepted #16502 for dd-4; reviews: FIXED #18715 #18726 #18525 #18495 #17941 #18005 #18446 #18462, APPROVE #18876 #18884, CHANGES (superseded) #18794 #18461; re-ran cancelled checks on #18643
+- 2026-12-27T15:06:46Z dd-3 run-end 41m reason:other: review queue empty (all remaining PRs claimed by others) with under 5 minutes left stories:ConductionNL/openregister#16983,ConductionNL/openregister#18625
+2026-12-27T15:09:17Z dd-3 note ConductionNL/openregister#18883 closed as superseded by the #16981 slices (built on a stale local feature/refactoring); stale baseline entry removed in #18915
+- 2026-12-27T15:21:36Z dd-2 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-27T15:25:48Z dd-5 end reviews: FIXED openregister#18612,#18053,#18475,#18904,#18449,#18455,#18467,#18019,#18311,#18376,#18393,#18416; CHANGES #18503,#18332,#18324 (duplicates of merged slices)
+- 2026-12-27T15:25:48Z dd-5 run-end 44m reason:other: review queue worked for the whole run (15 reviews, mostly conflict resolutions) stories:ConductionNL/openregister#16954,#16957,#16959,#16960,#16963
