@@ -56,11 +56,24 @@ class FlowSubjectRenderer extends SubjectRenderer {
 			return null;
 		}
 
+		$this->parse(notification: $notification, l: $l);
+		$this->withAppIcon(notification: $notification);
+		$this->addOpenFlowAction(notification: $notification, l: $l);
+
+		return $notification;
+	}//end render()
+
+	/**
+	 * Set the parsed subject and message: which flow's schedule was switched off, and why.
+	 *
+	 * @param INotification $notification The notification.
+	 * @param IL10N         $l            The translator.
+	 *
+	 * @return void
+	 */
+	private function parse(INotification $notification, IL10N $l): void {
 		$parameters = $notification->getSubjectParameters();
-		$flow = (string) ($parameters['flow'] ?? '');
-		if ($flow === '') {
-			$flow = (string) ($parameters['flowId'] ?? '');
-		}
+		$flow       = self::flowName(parameters: $parameters);
 
 		$notification->setParsedSubject($l->t('The schedule of %s was switched off', [$flow]));
 		$notification->setParsedMessage(
@@ -69,16 +82,41 @@ class FlowSubjectRenderer extends SubjectRenderer {
 				[$flow, (string) ($parameters['reason'] ?? '')]
 			)
 		);
-		$this->withAppIcon(notification: $notification);
+	}//end parse()
 
-		$flowId = (string) ($parameters['flowId'] ?? '');
-		if ($flowId !== '') {
-			$url = $this->urlGenerator->linkToRouteAbsolute(routeName: 'openregister.dashboard.page') . '#/flows/' . rawurlencode($flowId);
-			$notification->addParsedAction(
-				$this->primaryAction(notification: $notification, label: $l->t('Open flow'))->setLink(link: $url, requestType: IAction::TYPE_WEB)
-			);
+	/**
+	 * The flow's name, or its id when it has none.
+	 *
+	 * @param array<array-key, mixed> $parameters The subject parameters.
+	 *
+	 * @return string
+	 */
+	private static function flowName(array $parameters): string {
+		$flow = (string) ($parameters['flow'] ?? '');
+		if ($flow === '') {
+			return (string) ($parameters['flowId'] ?? '');
 		}
 
-		return $notification;
-	}//end render()
+		return $flow;
+	}//end flowName()
+
+	/**
+	 * Link the notification to the flow's page, when it names the flow's id.
+	 *
+	 * @param INotification $notification The notification.
+	 * @param IL10N         $l            The translator.
+	 *
+	 * @return void
+	 */
+	private function addOpenFlowAction(INotification $notification, IL10N $l): void {
+		$flowId = (string) ($notification->getSubjectParameters()['flowId'] ?? '');
+		if ($flowId === '') {
+			return;
+		}
+
+		$url = $this->urlGenerator->linkToRouteAbsolute(routeName: 'openregister.dashboard.page') . '#/flows/' . rawurlencode($flowId);
+		$notification->addParsedAction(
+			$this->primaryAction(notification: $notification, label: $l->t('Open flow'))->setLink(link: $url, requestType: IAction::TYPE_WEB)
+		);
+	}//end addOpenFlowAction()
 }//end class
