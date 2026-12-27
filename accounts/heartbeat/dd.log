@@ -1313,3 +1313,4 @@ pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present
 - 2026-12-27T05:26:19Z dd-6 end ConductionNL/openregister#18343 PR #18347 into feature/refactoring: grant-ceiling coverage test follows delegation
 - 2026-12-27T05:26:19Z dd-6 end ConductionNL/openregister#16983 five coupling slices in review: #18390 ArchivalNomination, #18398 RegistrySubscription, #18406 OData, #18418 RegisterDescriptor, #18426 Reports
 - 2026-12-27T05:26:19Z dd-6 run-end 39m reason:other: review queue empty and the next cleanup class needs more than the minutes left stories:ConductionNL/openregister#16502,ConductionNL/openregister#18343,ConductionNL/openregister#16983
+- 2026-12-27T05:28:17Z dd-3 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
