@@ -5,7 +5,7 @@
   "or a file naming OCA\\OpenRegister\\AppInfo\\ that is not listed here. Entries that no longer occur are",
   "allowed; a cleanup PR regenerates the file to shrink it. Never add an entry to get a green build."
  ],
- "generated_on": "a486859e460d",
+ "generated_on": "a0f0174be096",
  "components": "sigrid.components.yaml",
  "scope_excludes": [
   ".*/[.]cache/.*",
@@ -210,6 +210,7 @@
   "lib/Controller/RetentionController.php -> lib/Db/MagicMapperInterface.php",
   "lib/Controller/SearchTrailController.php -> lib/Controller/Support/ResultWindow.php",
   "lib/Controller/Settings/AuditSettingsController.php -> lib/Service/Audit/AuditAggregationServiceInterface.php",
+  "lib/Controller/Settings/LlmSettingsController.php -> lib/Service/Connection/ConnectionReporterInterface.php",
   "lib/Controller/SettingsController.php -> lib/Controller/Support/SettingsControllerServices.php",
   "lib/Controller/Support/AgentsControllerServices.php -> lib/Mcp/Service/ToolRegistryInterface.php",
   "lib/Controller/Support/ArchivalMappers.php -> lib/Db/MagicMapperInterface.php",
@@ -217,9 +218,11 @@
   "lib/Controller/Support/CalendarEventsControllerServices.php -> lib/Service/CalendarLinkServiceInterface.php",
   "lib/Controller/Support/CalendarEventsControllerServices.php -> lib/Service/Object/PermissionHandlerInterface.php",
   "lib/Controller/Support/ChatMappers.php -> lib/Notifications/Db/MessageMapperInterface.php",
+  "lib/Controller/Support/ConnectionReporting.php -> lib/Service/Connection/ConnectionReporterInterface.php",
   "lib/Controller/Support/ConversationControllerServices.php -> lib/Controller/Support/ConversationPlatform.php",
   "lib/Controller/Support/EntityRelationPatch.php -> lib/Db/EntityRelation.php",
   "lib/Controller/Support/FlowNodeRunExecution.php -> lib/Service/Object/PermissionHandlerInterface.php",
+  "lib/Controller/Support/LlmSettingsDomain.php -> lib/Service/Connection/ConnectionReporterInterface.php",
   "lib/Controller/Support/ObjectActionsControllerServices.php -> lib/Controller/Support/ConversationPlatform.php",
   "lib/Controller/Support/RetentionMappers.php -> lib/Db/MagicMapperInterface.php",
   "lib/Controller/TmloController.php -> lib/Controller/Support/TmloControllerServices.php",
