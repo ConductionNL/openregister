@@ -189,15 +189,14 @@ const inFlightLoads = new WeakMap()
  * key. A forced refresh always starts its own load.
  *
  * @param {object} store The reports store.
- * @param {{widget: object, key: string}} job The widget and its cache key.
- * @param {boolean} forceRefresh Whether the caller bypasses the cache.
+ * @param {{widget: object, key: string, forceRefresh: boolean}} job The widget, its cache key and whether the caller bypasses the cache.
  * @return {Promise<object|null>} The data, or null after a failure.
  * @spec openspec/specs/frontend-store-client-state/spec.md
  */
-function loadSharedWidget(store, job, forceRefresh) {
+function loadSharedWidget(store, job) {
 	if (!inFlightLoads.has(store)) inFlightLoads.set(store, new Map())
 	const loads = inFlightLoads.get(store)
-	if (!forceRefresh && loads.has(job.key)) return loads.get(job.key)
+	if (!job.forceRefresh && loads.has(job.key)) return loads.get(job.key)
 	const load = loadWidget(store, job).finally(() => {
 		if (loads.get(job.key) === load) loads.delete(job.key)
 	})
@@ -303,7 +302,7 @@ export const useReportsStore = defineStore('reports', {
 			if (!forceRefresh && this.widgetData[key]?.data) {
 				return this.widgetData[key].data
 			}
-			return loadSharedWidget(this, { widget, key }, forceRefresh)
+			return loadSharedWidget(this, { widget, key, forceRefresh })
 		},
 
 		/**
