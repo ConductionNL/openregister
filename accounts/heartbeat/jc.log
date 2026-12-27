@@ -625,3 +625,5 @@ pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present
 - 2026-12-27T00:52:00Z jc-8 run-end 38m reason:other: about 45 minutes reached with the next review (integriq#5398, 1,507 lines) too large to finish stories:ConductionNL/openregister#16981,ConductionNL/openregister#16966,ConductionNL/portaliq#5257
 2026-12-27T00:59:57Z jc-6 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
 2026-12-27T01:06:47Z jc-7 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
+- 2026-12-27T01:31:59Z jc-6 end ConductionNL/decidiq#3237 18 coverage slices as PRs 3329-3362 (mutation-checked)
+- 2026-12-27T01:31:59Z jc-6 run-end 34m reason:other: budget of my context for further slices reached after 18 slice PRs and 2 reviews; review queue was empty at the last check stories:ConductionNL/decidiq#3237
