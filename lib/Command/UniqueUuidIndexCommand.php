@@ -101,6 +101,20 @@ class UniqueUuidIndexCommand extends MagicTableCommand {
 			return;
 		}
 
+		$this->addIndex(target: $target, run: $run);
+	}//end workOn()
+
+	/**
+	 * Add the unique uuid index to a table without duplicates, or say it can be added on a dry run.
+	 *
+	 * @param MagicTableTarget $target The table.
+	 * @param MagicTableRun    $run    The run.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/magic-table-columns/spec.md
+	 */
+	private function addIndex(MagicTableTarget $target, MagicTableRun $run): void {
 		if ($run->isDryRun() === true) {
 			$run->output->writeln('  ' . $target->label() . ': no duplicates, the index can be added');
 			return;
@@ -109,7 +123,7 @@ class UniqueUuidIndexCommand extends MagicTableCommand {
 		$this->index->add(tableName: $target->tableName);
 		$run->changed += 1;
 		$run->output->writeln('  ' . $target->label() . ': added the unique uuid index');
-	}//end workOn()
+	}//end addIndex()
 
 	/**
 	 * Summarise the run.
