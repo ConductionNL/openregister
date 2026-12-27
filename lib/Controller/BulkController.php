@@ -209,7 +209,10 @@ class BulkController extends Controller {
 		}
 
 		try {
-			return $this->tableDeletes->deleteSchema(target: new RegisterSchemaRef(register: $register, schema: $schema), hardDelete: $this->hardDeleteRequested());
+			return $this->tableDeletes->deleteSchema(
+				target: new RegisterSchemaRef(register: $register, schema: $schema),
+				hardDelete: $this->hardDeleteRequested()
+			);
 		} catch (Exception $e) {
 			return $this->tableDeleteFailure(exception: $e, prefix: 'Schema objects deletion failed: ');
 		}
@@ -246,7 +249,12 @@ class BulkController extends Controller {
 	 * @return JSONResponse The answer.
 	 */
 	private function tableDeleteFailure(Exception $exception, string $prefix): JSONResponse {
-		return ($this->tableDeletes->refusal(exception: $exception) ?? $this->handleApiException(e: $exception, context: rtrim(string: $prefix, characters: ': ')));
+		$refusal = $this->tableDeletes->refusal(exception: $exception);
+		if ($refusal !== null) {
+			return $refusal;
+		}
+
+		return $this->handleApiException(e: $exception, context: rtrim(string: $prefix, characters: ': '));
 	}//end tableDeleteFailure()
 
 	/**
@@ -278,7 +286,10 @@ class BulkController extends Controller {
 				return $resolved;
 			}
 
-			return $this->tableDeletes->deleteSchemaObjects(resolved: $resolved, hardDelete: $this->hardDeleteRequested());
+			return $this->tableDeletes->deleteSchemaObjects(
+				resolved: $resolved,
+				hardDelete: $this->hardDeleteRequested()
+			);
 		} catch (Exception $e) {
 			return $this->tableDeleteFailure(exception: $e, prefix: 'Objects deletion failed: ');
 		}
