@@ -277,28 +277,6 @@ class BuiltinIntegrationProviderRegistrationTest extends TestCase {
 			'OCP\IDBConnection',
 			'OCA\OpenRegister\Service\LinkServiceRuntime',
 		],
-		'OCA\OpenRegister\Service\Schema\SchemaDiffService' => [
-		],
-		'OCA\OpenRegister\Service\Schema\SchemaMigrationPlanner' => [
-		],
-		'OCA\OpenRegister\Service\Schema\SchemaVersioningService' => [
-			'OCA\OpenRegister\Kernel\Contracts\Core\SchemaChangelogRecorderInterface',
-			'OCA\OpenRegister\Db\SchemaRunMapperInterface',
-			'OCA\OpenRegister\Db\SchemaRunEntryMapperInterface',
-			'OCA\OpenRegister\Db\SchemaMapperInterface',
-		],
-		'OCA\OpenRegister\Service\Schema\SchemaRevalidationService' => [
-			'OCA\OpenRegister\Db\SchemaRunMapperInterface',
-			'OCA\OpenRegister\Db\SchemaRunEntryMapperInterface',
-			'OCA\OpenRegister\Db\SchemaMapperInterface',
-			'OCA\OpenRegister\Service\Object\ValidateObject',
-		],
-		'OCA\OpenRegister\Service\Schema\SchemaMigrationService' => [
-			'OCA\OpenRegister\Service\Schema\SchemaMigrationPlanner',
-			'OCA\OpenRegister\Db\SchemaRunMapperInterface',
-			'OCA\OpenRegister\Db\SchemaRunEntryMapperInterface',
-			'OCA\OpenRegister\Db\SchemaMapperInterface',
-		],
 		'OCA\OpenRegister\Service\ObjectSource\OpenConnectorHttpProvider' => [
 			'OCA\OpenRegister\Service\Integration\ExternalIntegrationRouterInterface',
 			'OCA\OpenRegister\Db\MappingMapperInterface',
