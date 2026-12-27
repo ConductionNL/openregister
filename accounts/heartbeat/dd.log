@@ -1197,3 +1197,4 @@ pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present
 2026-12-27T00:52:47Z dd-1 end ConductionNL/openregister#16962 PR #17919: ODataService readablePairs and readablePair under McCabe 5, claim released; accepted #17825; approved #17832 #17881 #17873 #17877
 - 2026-12-27T00:52:47Z dd-1 run-end 39m reason:other: two slices open as PRs and four reviews posted; the remaining review queue was claimed by other workers stories:ConductionNL/openregister#16982,ConductionNL/openregister#16962
 - 2026-12-27T00:56:18Z dd-7 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
+2026-12-27T01:02:57Z dd-8 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
