@@ -7852,9 +7852,9 @@ deptrac:
         - type: directory
           value: 'lib/Search/Service/ObjectVectorizer[.]php$'
         - type: directory
-          value: 'lib/Search/Service/PresentationCheck[.]php$'
-        - type: directory
           value: 'lib/Search/Service/PortableViews[.]php$'
+        - type: directory
+          value: 'lib/Search/Service/PresentationCheck[.]php$'
         - type: directory
           value: 'lib/Search/Service/PrivateViewCreator[.]php$'
         - type: directory
