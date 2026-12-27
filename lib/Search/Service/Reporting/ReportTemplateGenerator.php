@@ -113,35 +113,43 @@ class ReportTemplateGenerator {
 			new ReportFiscalYear(startMonth: (int)$template['fiscalYearStart']);
 		}
 
-		$sections = $this->sections(template: $template);
-		$byPosition = [];
-		$keys       = [];
-		$sets       = [];
-		foreach (ReportSectionWithin::computingOrder(sections: $sections) as $position) {
-			$section = $sections[$position];
-			$current = $this->resolvedSection(template: $template, section: $section, period: $period, sets: $sets);
-			if (is_string($section['within'] ?? null) === true) {
-				$current['data'] = ReportSectionWithin::limited(data: $current['data'], keys: ($keys[$section['within']] ?? []));
-			}
-
-			if (is_string($section['key'] ?? null) === true) {
-				$keys[$section['key']] = ReportSectionWithin::keysOf(data: $current['data']);
-				$sets[$section['key']] = ['within' => count($keys[$section['key']]), 'groups' => count((array)($current['data']['groups'] ?? []))];
-			}
-
-			$byPosition[$position] = $this->periodBlocks(template: $template, section: $section, period: $period, current: $current);
-		}
-
-		ksort($byPosition);
-		$resolved = array_merge(...array_values($byPosition));
-
-		$content = new ReportContent(
+		$resolved = $this->resolvedWidgets(template: $template, period: $period);
+		$content  = new ReportContent(
 			dashboard: $this->reportPayload(template: $template, period: $period, widgets: array_column($resolved, 'widget')),
 			resolvedWidgets: $resolved
 		);
 
 		return $this->renderService->renderContent(content: $content, format: $format);
 	}//end generate()
+
+	/**
+	 * Every section's widgets in the template's order, each section computed
+	 * after the section its `within` names and limited to that section's groups.
+	 *
+	 * @param array<string, mixed> $template The template object's data.
+	 * @param ReportPeriod         $period   The period.
+	 *
+	 * @return list<array<string, mixed>> The resolved widgets.
+	 *
+	 * @throws InvalidArgumentException When a section is invalid.
+	 *
+	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-a-report-section-may-be-limited-to-the-members-of-another-section
+	 */
+	private function resolvedWidgets(array $template, ReportPeriod $period): array {
+		$sections   = $this->sections(template: $template);
+		$memory     = new ReportSectionMemory();
+		$byPosition = [];
+		foreach (ReportSectionWithin::computingOrder(sections: $sections) as $position) {
+			$section = $sections[$position];
+			$current = $this->resolvedSection(template: $template, section: $section, period: $period, sets: $memory->sets());
+			$current = $memory->limit(section: $section, current: $current);
+			$memory->record(section: $section, current: $current);
+			$byPosition[$position] = $this->periodBlocks(template: $template, section: $section, period: $period, current: $current);
+		}
+
+		ksort($byPosition);
+		return array_merge(...array_values($byPosition));
+	}//end resolvedWidgets()
 
 	/**
 	 * Refuse a template whose audience the signed-in user is outside of; one that names an audience is refused when nobody can decide.

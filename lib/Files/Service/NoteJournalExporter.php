@@ -84,23 +84,29 @@ class NoteJournalExporter {
 	 * @spec openspec/changes/archive/2026-12-05-notes-leaf-rich-text-lock-export/specs/object-interactions/spec.md#requirement-an-objects-notes-export-as-a-journal-sheet
 	 */
 	public function table(string $title, array $notes): array {
-		$rows = [];
-		foreach ($this->chronological(notes: $notes) as $note) {
-			$rows[] = [
-				'time'    => (string)($note['createdAt'] ?? ''),
-				'author'  => $this->plainAuthor(note: $note),
-				'lock'    => $this->lockState(note: $note),
-				'message' => rtrim((string)($note['message'] ?? '')),
-			];
-		}
-
 		return [
 			'title'      => 'Journal: ' . trim($title),
 			'columns'    => ['time' => 'Time', 'author' => 'Author', 'lock' => 'Lock', 'message' => 'Note'],
-			'rows'       => $rows,
+			'rows'       => array_map(fn (array $note): array => $this->row(note: $note), $this->chronological(notes: $notes)),
 			'wholeCells' => true,
 		];
 	}//end table()
+
+	/**
+	 * One note as a journal row.
+	 *
+	 * @param array<string, mixed> $note The note.
+	 *
+	 * @return array{time: string, author: string, lock: string, message: string}
+	 */
+	private function row(array $note): array {
+		return [
+			'time'    => (string)($note['createdAt'] ?? ''),
+			'author'  => $this->plainAuthor(note: $note),
+			'lock'    => $this->lockState(note: $note),
+			'message' => rtrim((string)($note['message'] ?? '')),
+		];
+	}//end row()
 
 	/**
 	 * Who locked a note and when, or an empty string for an open note.

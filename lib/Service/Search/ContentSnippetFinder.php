@@ -22,6 +22,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Search;
 
+use Generator;
 use OCA\OpenRegister\Kernel\Contracts\ChunkMapperInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\FileReadRestrictionInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\ObjectFileRecordsInterface;
@@ -184,19 +185,8 @@ final class ContentSnippetFinder {
 			return null;
 		}
 
-		$readable = (($this->restrictions->readable(fileIds: [$fileId])[$fileId] ?? false) === true);
-		foreach ($this->chunks->findBySource(sourceType: 'file', sourceId: $fileId) as $chunk) {
-			$snippet = $this->snippets->forContent(
-				search: $search,
-				source: new ContentSnippetSource(
-					fileId: $fileId,
-					text: (string) $chunk->getTextContent(),
-					anonymisedCopy: true,
-					verdict: $verdict,
-					published: $published,
-					readableByCaller: $readable,
-				)
-			);
+		foreach ($this->cleanSources(fileId: $fileId) as $source) {
+			$snippet = $this->snippets->forContent(search: $search, source: $source);
 			if ($snippet !== null) {
 				return $snippet;
 			}
@@ -204,4 +194,28 @@ final class ContentSnippetFinder {
 
 		return null;
 	}//end fromCopy()
+
+	/**
+	 * The chunks of a published, clean copy as snippet sources, one at a time.
+	 *
+	 * Only a copy that passed fromCopy()'s check gets here, so each source is
+	 * published and carries the clean verdict.
+	 *
+	 * @param int $fileId The copy.
+	 *
+	 * @return Generator<int, ContentSnippetSource>
+	 */
+	private function cleanSources(int $fileId): Generator {
+		$readable = (($this->restrictions->readable(fileIds: [$fileId])[$fileId] ?? false) === true);
+		foreach ($this->chunks->findBySource(sourceType: 'file', sourceId: $fileId) as $chunk) {
+			yield new ContentSnippetSource(
+				fileId: $fileId,
+				text: (string) $chunk->getTextContent(),
+				anonymisedCopy: true,
+				verdict: SnippetBuilder::CLEAN_VERDICT,
+				published: true,
+				readableByCaller: $readable,
+			);
+		}
+	}//end cleanSources()
 }//end class

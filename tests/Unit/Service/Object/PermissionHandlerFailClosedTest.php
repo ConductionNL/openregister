@@ -287,4 +287,24 @@ class PermissionHandlerFailClosedTest extends TestCase {
 		);
 	}//end testResolutionFailureIsNotCachedAsAnAnswer()
 
+	/**
+	 * The fail-closed exception names the register and chains the lookup failure.
+	 *
+	 * @return void
+	 */
+	public function testUnresolvableAuthorizationChainsTheLookupFailure(): void {
+		$this->breakRegisterLookup();
+
+		$resolver = new \ReflectionMethod(PermissionHandler::class, 'getRegisterAuthorization');
+
+		try {
+			$resolver->invoke($this->handler, 7);
+			$this->fail('An unresolvable register must throw, never answer.');
+		} catch (\OCA\OpenRegister\Exception\AuthorizationUnresolvableException $e) {
+			$this->assertSame('Unable to resolve authorization for register 7', $e->getMessage());
+			$this->assertInstanceOf(\RuntimeException::class, $e->getPrevious());
+			$this->assertSame('database is on fire', $e->getPrevious()->getMessage());
+		}
+	}//end testUnresolvableAuthorizationChainsTheLookupFailure()
+
 }//end class

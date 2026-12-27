@@ -11,7 +11,7 @@
  * docudesk (13 call sites at audit time, 2026-05-03).
  *
  * The service is multi-tenant aware (the underlying mappers already
- * call `applyOrganisationFilter`), supports an explicit
+ * call `applyOrganisationScope`), supports an explicit
  * organisationUuid override for cross-tenant admin tooling, and caches
  * resolved entities at request scope so a single request only hits the
  * mapper once per (appId, configKey, organisationUuid) tuple.
@@ -182,7 +182,7 @@ final class RegisterResolverService implements RegisterResolverServiceInterface 
 	 * When an explicit org override was passed, bypass multi-tenancy
 	 * filtering at the mapper layer and verify membership ourselves
 	 * after fetch; otherwise rely on the mapper's implicit caller-
-	 * tenant scoping via applyOrganisationFilter().
+	 * tenant scoping via applyOrganisationScope().
 	 *
 	 * @param ConfigLookup $lookup     The lookup: app, config key and explicit tenant.
 	 * @param string       $slugOrUuid The configured slug or UUID.

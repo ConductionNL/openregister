@@ -97,7 +97,7 @@ class PresenceExpiryJob extends TimedJob {
 	 */
 	#[\Override]
 	protected function run($argument): void {
-		$gone = $this->expired();
+		$gone = $this->sweep();
 		if ($gone === null || $gone === []) {
 			return;
 		}
@@ -109,11 +109,11 @@ class PresenceExpiryJob extends TimedJob {
 	}//end run()
 
 	/**
-	 * Expire the stale presence rows; a failed sweep is logged and answers null.
+	 * Expire the stale presence rows; a failed sweep is logged.
 	 *
 	 * @return array<int, array<string, mixed>>|null The readers who expired, or null when the sweep failed.
 	 */
-	private function expired(): ?array {
+	private function sweep(): ?array {
 		try {
 			return $this->presence->expire();
 		} catch (Throwable $e) {
@@ -124,5 +124,5 @@ class PresenceExpiryJob extends TimedJob {
 
 			return null;
 		}
-	}//end expired()
+	}//end sweep()
 }//end class
