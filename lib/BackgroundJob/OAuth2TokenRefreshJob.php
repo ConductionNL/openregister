@@ -250,16 +250,23 @@ class OAuth2TokenRefreshJob extends TimedJob {
 		$candidates = [];
 		foreach ($objects as $object) {
 			$data = $object->jsonSerialize();
-			if ((string)($data['kind'] ?? '') !== self::KIND || (string)($data['status'] ?? '') !== 'active') {
-				continue;
-			}
-
 			$uuid = (string)$object->getUuid();
-			if ($uuid !== '') {
+			if (self::isActiveTokenSet(data: $data) === true && $uuid !== '') {
 				$candidates[$uuid] = $data;
 			}
 		}
 
 		return $candidates;
 	}//end activeTokenSetCredentials()
+
+	/**
+	 * Whether a stored credential is an OAuth2 token set that is active.
+	 *
+	 * @param array<string, mixed> $data The credential's data.
+	 *
+	 * @return bool
+	 */
+	private static function isActiveTokenSet(array $data): bool {
+		return (string)($data['kind'] ?? '') === self::KIND && (string)($data['status'] ?? '') === 'active';
+	}//end isActiveTokenSet()
 }//end class

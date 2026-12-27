@@ -246,14 +246,8 @@ class RelatedRetentionRecalculationJob extends QueuedJob {
 		try {
 			return $this->storeFollowed(object: $object, place: $place);
 		} catch (Throwable $failure) {
-			$this->logger->warning(
-				sprintf(
-					'[RelatedRetentionRecalculationJob] could not recalculate %s from %s: %s',
-					(string)$object->getUuid(),
-					$place->sourceUuid,
-					$failure->getMessage()
-				)
-			);
+			$message = sprintf('could not recalculate %s from %s: %s', (string)$object->getUuid(), $place->sourceUuid, $failure->getMessage());
+			$this->logger->warning('[RelatedRetentionRecalculationJob] '.$message);
 
 			return false;
 		}

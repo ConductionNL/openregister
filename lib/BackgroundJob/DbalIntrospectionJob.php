@@ -115,11 +115,7 @@ class DbalIntrospectionJob extends TimedJob {
 			}
 		} catch (Throwable $e) {
 			$this->logger->warning(
-				sprintf(
-					'[DbalIntrospectionJob] source %s re-introspection failed: %s',
-					self::sourceLabel(source: $source),
-					$e->getMessage()
-				)
+				sprintf('[DbalIntrospectionJob] source %s re-introspection failed: %s', self::sourceLabel(source: $source), $e->getMessage())
 			);
 		}//end try
 	}//end introspectSource()

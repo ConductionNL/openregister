@@ -50,6 +50,7 @@ use OCA\OpenRegister\Kernel\Contracts\ObjectRef;
 use OCA\OpenRegister\Service\Object\ObjectEventGate;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\BackgroundJob\QueuedJob;
+use OCP\IUser;
 use Throwable;
 
 /**
@@ -103,14 +104,26 @@ class DeferredObjectEventJob extends QueuedJob {
 		} catch (Throwable $e) {
 			$this->logUndispatched(uuid: $uuid, error: $e);
 		} finally {
-			// Do not leave the impersonation standing for whatever job the
-			// worker runs next out of the same process.
-			if ($restored === true) {
-				$this->actor->userSession->setUser(null);
-			}
+			$this->endImpersonation(restored: $restored);
 		}//end try
 
 	}//end run()
+
+	/**
+	 * Sign the restored acting user out again.
+	 *
+	 * Do not leave the impersonation standing for whatever job the worker runs
+	 * next out of the same process.
+	 *
+	 * @param bool $restored Whether run() set a user on the session.
+	 *
+	 * @return void
+	 */
+	private function endImpersonation(bool $restored): void {
+		if ($restored === true) {
+			$this->actor->userSession->setUser(null);
+		}
+	}//end endImpersonation()
 
 	/**
 	 * The reference of the object a job is for.
@@ -184,11 +197,7 @@ class DeferredObjectEventJob extends QueuedJob {
 	 * @spec openspec/changes/draft-creation-side-effects/specs/object-events/spec.md#requirement-creation-side-effects-must-be-held-for-a-draft-and-run-once-when-it-leaves-draft
 	 */
 	private function restoreActingUser(string $uid, string $uuid): bool {
-		$actingUser = null;
-		if ($uid !== '') {
-			$actingUser = $this->actor->userManager->get($uid);
-		}
-
+		$actingUser = $this->actingUser(uid: $uid);
 		if ($actingUser === null) {
 			$this->platform->logger->warning(
 				message: '[DeferredObjectEventJob] No acting user for ' . $uuid
@@ -201,6 +210,21 @@ class DeferredObjectEventJob extends QueuedJob {
 		$this->actor->userSession->setUser($actingUser);
 		return true;
 	}//end restoreActingUser()
+
+	/**
+	 * The user the job acts for, or null when none was captured or the account is gone.
+	 *
+	 * @param string $uid The acting user's uid, empty when none was captured.
+	 *
+	 * @return IUser|null
+	 */
+	private function actingUser(string $uid): ?IUser {
+		if ($uid === '') {
+			return null;
+		}
+
+		return $this->actor->userManager->get($uid);
+	}//end actingUser()
 
 	/**
 	 * Dispatch the event the job was queued for.
