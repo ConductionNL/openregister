@@ -1410,6 +1410,7 @@ organisation, shared master data) admits them.
 - **AND** a case saved in organisation `zuiddrecht` whose lifecycle initial state reads `caseType.initialStatus`
 - **WHEN** the reference is resolved
 - **THEN** the case type MUST be admitted and its `initialStatus` read
+- @e2e exclude a tenant rule on the save path with no screen of its own; asserted by phpunit:Service\Calculation\ReferenceTenantGuardDefaultOrganisationTest::testADefaultOrganisationRowIsAdmittedFromAnotherOrganisation (a row owned by the Default Organisation is admitted for a saver in `zuiddrecht`) and Service\Calculation\ReferenceTenantGuardDefaultOrganisationTest::testFirstAdmittedReturnsTheDefaultOrganisationRow (among candidates the shipped row is the one returned, a foreign row is passed over)
 
 #### Scenario: Another organisation's row stays refused
 - **GIVEN** a referenced object owned by an organisation that is neither the Default Organisation nor in the saving organisation's scope
