@@ -235,12 +235,7 @@ class DatabaseIntrospectionService implements DatabaseIntrospectionServiceInterf
 	 * @spec openspec/specs/dbal-virtual-registers/spec.md
 	 */
 	private function workingRecords(SourceIntrospection $pass, array $only=[]): array {
-		$tableNames = $this->userTableNames(schemaManager: $pass->schemaManager);
-		$viewNames  = $this->userViewNames(schemaManager: $pass->schemaManager);
-		if ($only !== []) {
-			$tableNames = array_values(array_intersect($tableNames, $only));
-			$viewNames  = array_values(array_intersect($viewNames, $only));
-		}
+		[$tableNames, $viewNames] = $this->namesWithin(pass: $pass, only: $only);
 
 		$tables = [];
 		foreach ($tableNames as $tableName) {
@@ -255,6 +250,26 @@ class DatabaseIntrospectionService implements DatabaseIntrospectionServiceInterf
 
 		return $tables;
 	}//end workingRecords()
+
+	/**
+	 * The user table names and the user view names, each narrowed to the chosen names.
+	 *
+	 * @param SourceIntrospection $pass The schema manager and the owning source id.
+	 * @param array<int, string>  $only The table and view names to keep; empty keeps all.
+	 *
+	 * @return array{0: array<int, string>, 1: array<int, string>} The table names, then the view names.
+	 *
+	 * @spec openspec/specs/dbal-virtual-registers/spec.md
+	 */
+	private function namesWithin(SourceIntrospection $pass, array $only): array {
+		$tableNames = $this->userTableNames(schemaManager: $pass->schemaManager);
+		$viewNames  = $this->userViewNames(schemaManager: $pass->schemaManager);
+		if ($only === []) {
+			return [$tableNames, $viewNames];
+		}
+
+		return [array_values(array_intersect($tableNames, $only)), array_values(array_intersect($viewNames, $only))];
+	}//end namesWithin()
 
 	/**
 	 * The source's table names, system objects left out, sorted.
@@ -463,26 +478,19 @@ class DatabaseIntrospectionService implements DatabaseIntrospectionServiceInterf
 	 * @spec openspec/specs/dbal-virtual-registers/spec.md
 	 */
 	private function introspectTable(SourceIntrospection $pass, TableRef $table): array {
-		$tableName  = $table->name;
-		$isView     = $table->isView;
-		$columns    = $pass->schemaManager->listTableColumns($tableName);
 		$primaryKey = $this->primaryKeyColumns(schemaManager: $pass->schemaManager, table: $table);
-
-		[$properties, $required, $nonFilterable] = $this->columnProperties(columns: $columns, primaryKey: $primaryKey);
-		[$idColumn, $idColumns] = $this->resolveIdentity(primaryKey: $primaryKey, tableName: $tableName);
+		$columns    = $this->columnProperties(columns: $pass->schemaManager->listTableColumns($table->name), primaryKey: $primaryKey);
+		$columns['properties']  = $this->withStringPrimaryKeys(properties: $columns['properties'], primaryKey: $primaryKey);
+		[$idColumn, $idColumns] = $this->resolveIdentity(primaryKey: $primaryKey, tableName: $table->name);
 
 		return [
-			'table' => $tableName,
-			'slug' => $this->slugify(value: $tableName),
-			'title' => $tableName,
-			'isView' => $isView,
+			'table' => $table->name,
+			'slug' => $this->slugify(value: $table->name),
+			'title' => $table->name,
+			'isView' => $table->isView,
 			'idColumn' => $idColumn,
 			'idColumns' => $idColumns,
-			'properties' => $this->withStringPrimaryKeys(properties: $properties, primaryKey: $primaryKey),
-			'required' => $required,
-			'nonFilterable' => $nonFilterable,
-			'sourceId' => $pass->sourceId,
-		];
+		] + $columns + ['sourceId' => $pass->sourceId];
 	}//end introspectTable()
 
 	/**
@@ -491,33 +499,49 @@ class DatabaseIntrospectionService implements DatabaseIntrospectionServiceInterf
 	 * @param array<int|string, Column> $columns    The table's columns.
 	 * @param array<int, string>        $primaryKey The primary-key columns.
 	 *
-	 * @return array{0: array<string, array<string, mixed>>, 1: array<int, string>, 2: array<int, string>}
+	 * @return array{properties: array<string, array<string, mixed>>, required: array<int, string>, nonFilterable: array<int, string>}
 	 *
 	 * @spec openspec/specs/dbal-virtual-registers/spec.md
 	 */
 	private function columnProperties(array $columns, array $primaryKey): array {
 		$properties    = [];
-		$required      = [];
 		$nonFilterable = [];
 
 		foreach ($columns as $column) {
 			$name     = $column->getName();
 			$fragment = $this->tools->typeMapper->mapColumn(column: $column);
-
 			if (($fragment['x-filterable'] ?? true) === false) {
 				$nonFilterable[] = $name;
 			}
 
 			unset($fragment['x-filterable']);
 			$properties[$name] = $fragment;
+		}
 
+		$required = $this->requiredColumns(columns: $columns, primaryKey: $primaryKey);
+		return ['properties' => $properties, 'required' => $required, 'nonFilterable' => $nonFilterable];
+	}//end columnProperties()
+
+	/**
+	 * The names of the columns a record must carry, in column order.
+	 *
+	 * @param array<int|string, Column> $columns    The table's columns.
+	 * @param array<int, string>        $primaryKey The primary-key columns.
+	 *
+	 * @return array<int, string> The required column names.
+	 *
+	 * @spec openspec/specs/dbal-virtual-registers/spec.md
+	 */
+	private function requiredColumns(array $columns, array $primaryKey): array {
+		$required = [];
+		foreach ($columns as $column) {
 			if ($this->isRequired(column: $column, primaryKey: $primaryKey) === true) {
-				$required[] = $name;
+				$required[] = $column->getName();
 			}
 		}
 
-		return [$properties, $required, $nonFilterable];
-	}//end columnProperties()
+		return $required;
+	}//end requiredColumns()
 
 	/**
 	 * The properties with every primary-key column declared `type: string`.
