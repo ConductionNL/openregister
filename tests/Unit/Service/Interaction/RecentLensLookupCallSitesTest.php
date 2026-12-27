@@ -53,8 +53,8 @@ class RecentLensLookupCallSitesTest extends TestCase {
 		'lib/Controller/ObjectsController.php' => ['foundForShow', 'rowWithoutRules'],
 		'lib/Controller/TmloController.php' => ['exportSingle'],
 		'lib/Controller/ObjectShareLinkController.php' => ['show'],
-		// pdfDownload is show's download step (split out in #15218).
-		'lib/Controller/RecordPdfController.php' => ['pdfDownload'],
+		// forTarget is RecordPdfController::show's download step (split out in #15218, moved to its own class in #16549).
+		'lib/Controller/Support/RecordPdfDownload.php' => ['forTarget'],
 		'lib/Service/CaseTokenService.php' => ['resolve'],
 		'lib/Service/ObjectServiceMapperAdapter.php' => ['find'],
 	];
