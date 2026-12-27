@@ -962,3 +962,9 @@ pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PA
 - 2026-12-27T09:03:02Z cx-1 run-end 38m reason:story-done-next-taken stories:ConductionNL/openregister#16986,ConductionNL/openregister#18587
 2026-12-27T08:53:00Z cx-6 start pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-27T08:54:07Z cx-5 start pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-27T09:10:27Z cx-7 start pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-27T09:09:22Z cx-2 end ConductionNL/openregister#16986 two slices ready for review (#18595 MappingMapper and TenantKeyService out of Configuration's factories; #18597 RevealFlusher chunk via its interface); reviews: 14 APPROVE (18538 18543 18545 18551 18294 18297 18298 18300 18562 18563 18564 18565 18568 16941), 3 CHANGES (17056 16944 17153)
+- 2026-12-27T09:09:22Z cx-2 run-end 38m reason:story-done-next-taken stories:ConductionNL/openregister#16986
+2026-12-27T09:15:09Z cx-8 start
+pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-27T09:26:06Z cx-1 start pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
