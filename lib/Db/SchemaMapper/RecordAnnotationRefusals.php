@@ -21,7 +21,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Db\SchemaMapper;
 
 use OCA\OpenRegister\Db\Schema;
-use OCA\OpenRegister\Db\Verwerkingsactiviteit;
+use OCA\OpenRegister\Service\Schemas\ProcessingAnnotationValidator;
 use OCA\OpenRegister\Service\ExternalLink\ExternalLinkResolverInterface;
 use OCA\OpenRegister\Service\Search\SearchResultDeclaration;
 use OCA\OpenRegister\Service\Schemas\SchemaDeclarationValidators;
@@ -115,57 +115,7 @@ final class RecordAnnotationRefusals {
 			return;
 		}
 
-		$block    = $annotation->block();
-		$messages = [];
-		if (array_key_exists('logReads', $block) === true && is_bool($block['logReads']) === false) {
-			$messages[] = 'logReads must be true or false.';
-		}
-
-		$entries = [];
-		if (is_array($block['activities'] ?? null) === true) {
-			$entries = $block['activities'];
-		}
-
-		foreach ($entries as $index => $entry) {
-			$messages = array_merge($messages, $this->legalBasisFaults(entry: $entry, path: 'activities[' . $index . ']'));
-		}
-
-		$messages = array_merge($messages, $this->legalBasisFaults(entry: $block, path: 'annotation'));
-
+		$messages = ProcessingAnnotationValidator::faults(block: $annotation->block());
 		$annotation->faults()->refuseWith(messages: $messages);
 	}//end checkProcessing()
-
-	/**
-	 * The faults of the legal basis of one catalogue entry.
-	 *
-	 * @param mixed  $entry The catalogue entry.
-	 * @param string $path  Where the entry sits in the annotation.
-	 *
-	 * @return array<int, string> The reasons, none when the entry is fine.
-	 *
-	 * @spec openspec/specs/avg-verwerkingsregister/spec.md#requirement-apps-must-contribute-processing-activities-and-attribution-declaratively-via-x-openregister-processing-or-pa-2
-	 */
-	private function legalBasisFaults(mixed $entry, string $path): array {
-		if (is_array($entry) === false) {
-			return [];
-		}
-
-		$messages = [];
-		foreach (['rechtsgrond', 'legalBasis'] as $field) {
-			if (array_key_exists($field, $entry) === false || $entry[$field] === null || $entry[$field] === '') {
-				continue;
-			}
-
-			$basis = $entry[$field];
-			if (is_string($basis) === true) {
-				$basis = str_replace('-', '_', strtolower($basis));
-			}
-
-			if (in_array(needle: $basis, haystack: Verwerkingsactiviteit::LEGAL_BASIS_VOCABULARY, strict: true) === false) {
-				$messages[] = $path . '.' . $field . ' must be one of ' . implode(', ', Verwerkingsactiviteit::LEGAL_BASIS_VOCABULARY) . '.';
-			}
-		}
-
-		return $messages;
-	}//end legalBasisFaults()
 }//end class
