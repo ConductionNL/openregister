@@ -107,3 +107,5 @@ pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present
 - 2026-12-27T15:13:04Z cc-8 run-end 41m reason:story-done-next-taken stories:ConductionNL/openregister#16938,ConductionNL/openregister#16545,ConductionNL/learniq#3755,ConductionNL/openregister#18901,ConductionNL/.github#1185,ConductionNL/nextcloud-vue#3708,ConductionNL/launchpad#4810
 2026-12-27T15:15:24Z cc-6 start
 pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-27T15:20:14Z cc-6 end ConductionNL/openregister#17087 released, waits on #17043 and the replacement for #17045 (nothing to document on main yet)
+- 2026-12-27T15:20:14Z cc-6 run-end 15m reason:other: auto mode blocked posting a review on a PR whose author worker shares my GitHub login; no buildable story found stories:ConductionNL/openregister#17087
