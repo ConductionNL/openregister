@@ -919,13 +919,29 @@ class CredentialBrokerService implements CredentialBrokerInterface, CredentialBr
 		}
 
 		// AnswersOneField() answered false, so the store reads fields.
-		$fields = $this->fieldsOf(credentialId: $credentialId, scope: $this->scopeOf(data: $data), data: $data);
+		return $this->requiredFields(
+			fields: $this->fieldsOf(credentialId: $credentialId, scope: $this->scopeOf(data: $data), data: $data),
+			credentialId: $credentialId
+		);
+	}//end storedInjectableFields()
+
+	/**
+	 * The fields an inject-only credential's store read, refused when it read none.
+	 *
+	 * @param array<string, array{value: string, secret: bool}>|null $fields       What the store read.
+	 * @param string                                                  $credentialId The credential id, for the refusal.
+	 *
+	 * @return array<string, array{value: string, secret: bool}> The fields, never empty.
+	 *
+	 * @throws CredentialAccessDeniedException When nothing is stored.
+	 */
+	private function requiredFields(?array $fields, string $credentialId): array {
 		if ($fields === null || $fields === []) {
 			$this->deny(reason: 'no secret stored for inject-only credential', credentialId: $credentialId);
 		}
 
 		return $fields;
-	}//end storedInjectableFields()
+	}//end requiredFields()
 
 	/**
 	 * Check an inbound HMAC against the secret held under a credential; the secret never leaves this method.
@@ -2014,12 +2030,12 @@ class CredentialBrokerService implements CredentialBrokerInterface, CredentialBr
 	 * @spec openspec/specs/credential-broker/spec.md#requirement-background-acting-user-resolution
 	 */
 	private function actingUserIsMember(string $organisation, ?string $actingUserId): bool {
-		if ($actingUserId === null || $actingUserId === '' || $this->principals->userManager === null) {
+		if ($actingUserId === null || $actingUserId === '') {
 			return false;
 		}
 
-		$user = $this->principals->userManager->get($actingUserId);
-		if ($user === null || $user->isEnabled() === false) {
+		$user = $this->enabledUser(userId: $actingUserId);
+		if ($user === null) {
 			return false;
 		}
 
@@ -2028,6 +2044,26 @@ class CredentialBrokerService implements CredentialBrokerInterface, CredentialBr
 			userId: $user->getUID()
 		) === true;
 	}//end actingUserIsMember()
+
+	/**
+	 * A user by id, when a user manager is wired and the user exists and is enabled.
+	 *
+	 * Fails closed: no user manager, an unknown user and a disabled user all answer null.
+	 *
+	 * @param string $userId The asserted user id (non-empty).
+	 *
+	 * @return IUser|null The enabled user, or null.
+	 *
+	 * @spec openspec/specs/credential-broker/spec.md#requirement-background-acting-user-resolution
+	 */
+	private function enabledUser(string $userId): ?IUser {
+		$user = $this->principals->userManager?->get($userId);
+		if ($user === null || $user->isEnabled() === false) {
+			return null;
+		}
+
+		return $user;
+	}//end enabledUser()
 
 	/**
 	 * Resolve a credential's scope from its serialised data (absent ⇒ personal).
