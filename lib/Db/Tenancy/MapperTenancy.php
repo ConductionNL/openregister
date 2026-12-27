@@ -44,6 +44,7 @@ use Psr\Log\LoggerInterface;
  */
 final class MapperTenancy implements MapperTenancyInterface {
 	use MultiTenancyTrait {
+		applyOrganisationScope as private traitApplyOrganisationScope;
 		setOrganisationOnCreate as private traitSetOrganisationOnCreate;
 		verifyOrganisationAccess as private traitVerifyOrganisationAccess;
 		verifyRbacPermission as private traitVerifyRbacPermission;
@@ -129,38 +130,19 @@ final class MapperTenancy implements MapperTenancyInterface {
 	}//end getTableName()
 
 	/**
-	 * Limit a query to the rows the active organisation may see (MultiTenancyTrait).
+	 * Limit a query to the rows the current user's active organisation may see.
 	 *
-	 * @param IQueryBuilder $qb                  The query.
-	 * @param string        $columnName          The organisation column.
-	 * @param bool          $allowNullOrg        Whether rows without an organisation are visible.
-	 * @param string        $tableAlias          The table alias, or ''.
-	 * @param bool          $multiTenancyEnabled Whether multi-tenancy applies.
+	 * @param IQueryBuilder             $qb      The query to limit.
+	 * @param OrganisationFilterOptions $options Column, alias, NULL-organisation and on/off settings.
 	 *
 	 * @return void
-	 *
-	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) Same signature as MultiTenancyTrait::applyOrganisationFilter().
 	 *
 	 * @spec exclude Reference change (Y51): delegates to MultiTenancyTrait unchanged.
 	 */
 	#[\Override]
-	public function applyOrganisationFilter(
-		IQueryBuilder $qb,
-		string $columnName = 'organisation',
-		bool $allowNullOrg = false,
-		string $tableAlias = '',
-		bool $multiTenancyEnabled = true,
-	): void {
-		$this->applyOrganisationScope(
-			qb: $qb,
-			options: new OrganisationFilterOptions(
-				columnName: $columnName,
-				allowNullOrg: $allowNullOrg,
-				tableAlias: $tableAlias,
-				multiTenancyEnabled: $multiTenancyEnabled
-			)
-		);
-	}//end applyOrganisationFilter()
+	public function applyOrganisationScope(IQueryBuilder $qb, OrganisationFilterOptions $options=new OrganisationFilterOptions()): void {
+		$this->traitApplyOrganisationScope(qb: $qb, options: $options);
+	}//end applyOrganisationScope()
 
 	/**
 	 * Stamp a new entity with the active organisation (MultiTenancyTrait).

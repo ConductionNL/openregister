@@ -66,7 +66,6 @@ trait MultiTenancyTrait {
 	use OrganisationWriteGuardTrait;
 	use EntityRbacTrait;
 
-
 	/**
 	 * Apply the organisation filter described by an options object, with advanced multi-tenancy support.
 	 *
@@ -95,6 +94,9 @@ trait MultiTenancyTrait {
 	 *
 	 * @param IQueryBuilder             $qb      The query builder
 	 * @param OrganisationFilterOptions $options Column, alias, NULL-organisation and on/off settings
+	 *
+	 * @spec openspec/specs/deprecate-published-metadata/spec.md#REQ-5 (MultiTenancyTrait Documentation —
+	 *       published/depublished column bypass removed; Register/Schema visibility now governed by RBAC only)
 	 *
 	 * @return void
 	 */
