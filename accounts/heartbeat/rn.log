@@ -704,3 +704,4 @@ pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=prese
 2026-12-27T22:17:19Z rn-3 end ConductionNL/shillinq#4565 PR #4836 open; also #4824 (4819), #4830 (4829), merged main into #17495, MCP tool onto #4825, reviewed keepiq#2691 #2692
 - 2026-12-27T22:17:19Z rn-3 run-end 33m reason:other: 2 of 3 minutes of the 45 left, no ready story worth starting; context fine stories:shillinq#4819,shillinq#4829,shillinq#4565,shillinq#4474,keepiq#2691,keepiq#2692
 - 2026-12-27T22:20:11Z rn-3 run-end 38m reason:other: no ready story left that fits the time, work pushed and handed to review stories:shillinq#4819,shillinq#4829,shillinq#4565,shillinq#4474,shillinq#4520,keepiq#2691,keepiq#2692
+2026-12-27T22:22:20Z rn-8 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
