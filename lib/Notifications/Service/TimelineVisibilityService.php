@@ -184,22 +184,24 @@ class TimelineVisibilityService implements TimelineVisibilityServiceInterface {
 			return false;
 		}
 
-		$user = $this->platform->userSession->getUser();
 		return $this->permissionHandler->hasPermission(
 			ask: (new PermissionAsk(schema: $schema, action: $action))
-				->askedBy(userId: $user?->getUID(), objectOwner: $object->getOwner())
+				->askedBy(userId: $this->currentUserId(), objectOwner: $object->getOwner())
 				->about(object: $object, register: null),
 			_rbac: true
 		);
 	}//end holds()
 
 	/**
-	 * The object's schema, or null (logged) when it cannot be resolved.
+	 * The object's schema, read without RBAC or multitenancy, or null when it
+	 * cannot be resolved; the refusal is logged with the action it blocks.
 	 *
-	 * @param ObjectEntity $object The object.
-	 * @param string       $action The action being asked, for the log line.
+	 * @param ObjectEntity $object The object being acted on.
+	 * @param string       $action The permission asked for, named in the log line.
 	 *
-	 * @return Schema|null The schema, or null.
+	 * @return Schema|null The schema, or null so the caller refuses.
+	 *
+	 * @spec openspec/changes/timeline-entry-visibility/specs/object-interactions/spec.md
 	 */
 	private function schemaOf(ObjectEntity $object, string $action): ?Schema {
 		try {
@@ -217,6 +219,17 @@ class TimelineVisibilityService implements TimelineVisibilityServiceInterface {
 			return null;
 		}
 	}//end schemaOf()
+
+	/**
+	 * The signed-in user's id, or null for an anonymous caller.
+	 *
+	 * @return string|null The user id.
+	 *
+	 * @spec openspec/changes/timeline-entry-visibility/specs/object-interactions/spec.md
+	 */
+	private function currentUserId(): ?string {
+		return $this->platform->userSession->getUser()?->getUID();
+	}//end currentUserId()
 
 	/**
 	 * The filter a read actually gets, whatever it asked for.
