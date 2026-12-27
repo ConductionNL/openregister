@@ -6801,3 +6801,4 @@ Service/UserMigration/PersonalStateRestore.php,,Service,,,,,Platform
 Db/Schema/SchemaJson.php,,Db,,,,,Kernel
 Db/Schema/TopLevelConfigurationFold.php,,Db,,,,,Kernel
 Db/Tenancy/OrganisationFilterOptions.php,,Db,,,,,Kernel
+Db/MagicMapper/MagicIdentifierFind.php,,Db,,,,,Kernel
