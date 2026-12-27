@@ -815,8 +815,17 @@ pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=prese
 2026-12-27T09:24:45Z rc-5 end ConductionNL/pipelinq#5957 slice PR #6044 (three carrier tests); reviewed openregister#18253,#18266,#18461, pipelinq#5982,#5975,#6010, portaliq#5533 (approved), launchpad#4682 and versioniq#1239 (changes: l10n 4 peer conflict, see nextcloud-vue#3710)
 - 2026-12-27T09:24:45Z rc-5 run-end 31m reason:context-full stories:ConductionNL/pipelinq#5957
 2026-12-27T09:34:49Z rc-2 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-27T09:50:24Z rc-4 start
+pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-27T10:03:14Z rc-4 end ConductionNL/integriq#5498 fix pushed, PR #5500 ready (80/80 on stack)
+2026-12-27T09:59:45Z rc-7 end ConductionNL/hydra#872 integriq#5499 ready for review: clean-up repair step and occ dry run, gates 16/110/122 fixed, gate-123 to check; reviews: openregister#18370 18371 18485 18489 18503 18498, pipelinq#6045, stackiq#3242 3244 approved
+- 2026-12-27T09:59:45Z rc-7 run-end 39m reason:story-done-next-taken stories:ConductionNL/hydra#872
+2026-12-27T09:59:48Z rc-7 end ConductionNL/hydra#872 integriq#5499 ready for review: clean-up repair step and occ dry run, gates 16/110/122 fixed, gate-123 to check; reviews approved: openregister#18370 18371 18485 18489 18503 18498, pipelinq#6045, stackiq#3242 3244
+- 2026-12-27T09:59:48Z rc-7 run-end 45m reason:story-done-next-taken stories:ConductionNL/hydra#872
 - 2026-12-27T09:52:04Z rc-2 end ConductionNL/launchpad#4810 PRs #4861 and #4862 (refactor slices); reviewed pipelinq#5687 (approved); integriq#5498 analysed and released
 - 2026-12-27T09:52:04Z rc-2 run-end 20m reason:context-full-or-other: queue empty, slices done stories:ConductionNL/launchpad#4810,ConductionNL/integriq#5498,ConductionNL/pipelinq#5687
 - 2026-12-27T09:53:41Z rc-2 note: the run-end line above is wrong on its reason. Context was not full; I stopped after two slices because the remaining launchpad#4810 entries each touch 6+ callers or a contract interface. Next slice: EgressGuard::refusal (6 callers) or the Cleanup categories with their interface.
 2026-12-27T09:52:44Z rc-8 end ConductionNL/openregister#16993 PR #18607 archives api-test-coverage (main's Newman run now reports PCOV server coverage); refactoring slices of openregister#16954 in #18609 #18612 #18620 #18621; integriq#5498 narrowed (userId stamp lead) and released; .github#1179/1181/1182/1183 unassigned (no access to ConductionNL/tables); reviews: openregister#18283 #18350 #18359 #18376 #18461 #18462 #17395, opencatalogi#3988, decidiq#3405, dossiq#10586 approved, pipelinq#6049 changes
 - 2026-12-27T09:52:44Z rc-8 run-end 42m reason:story-done-next-taken stories:ConductionNL/openregister#16993,ConductionNL/openregister#16954,ConductionNL/integriq#5498
+2026-12-27T10:02:12Z rc-6 start
+pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
