@@ -99,7 +99,6 @@ class TransparencyReportController extends Controller {
 	 */
 	public function compliance(): JSONResponse|DataDownloadResponse {
 		$register = trim((string)$this->request->getParam('register', ''));
-		$schema = trim((string)$this->request->getParam('schema', ''));
 		$year = trim((string)$this->request->getParam('year', ''));
 		$format = strtolower(trim((string)$this->request->getParam('format', 'json')));
 
@@ -108,17 +107,44 @@ class TransparencyReportController extends Controller {
 		}
 
 		try {
-			$fields = TransparencyReportFields::fromParams(params: $this->request->getParams());
-			$report = new TransparencyReportRequest(registerRef: $register, schemaRef: $schema, year: (int)$year, fields: $fields);
-			if (in_array($format, ['json', 'plooi', ...self::REPORT_FORMATS], true) === false) {
-				return $this->failures->badRequest(message: '`format` must be one of json, plooi, '.implode(', ', self::REPORT_FORMATS));
-			}
-
-			return $this->answer(request: $report, format: $format);
+			return $this->checkedAnswer(request: $this->reportRequest(register: $register, year: (int)$year), format: $format);
 		} catch (\Throwable $e) {
 			return $this->failures->response(templateId: 'woo-compliance', error: $e);
 		}
 	}//end compliance()
+
+	/**
+	 * The report request for a register and year, with the schema and field names the request carries.
+	 *
+	 * @param string $register The register reference.
+	 * @param int    $year     The reporting year.
+	 *
+	 * @return TransparencyReportRequest
+	 *
+	 * @throws \InvalidArgumentException When a field name is not valid.
+	 */
+	private function reportRequest(string $register, int $year): TransparencyReportRequest {
+		$schema = trim((string)$this->request->getParam('schema', ''));
+		$fields = TransparencyReportFields::fromParams(params: $this->request->getParams());
+
+		return new TransparencyReportRequest(registerRef: $register, schemaRef: $schema, year: $year, fields: $fields);
+	}//end reportRequest()
+
+	/**
+	 * The answer in the asked format, or a 400 when the format is not a known one.
+	 *
+	 * @param TransparencyReportRequest $request The register, schema, year, field names and today.
+	 * @param string                    $format  The asked format.
+	 *
+	 * @return JSONResponse|DataDownloadResponse
+	 */
+	private function checkedAnswer(TransparencyReportRequest $request, string $format): JSONResponse|DataDownloadResponse {
+		if (in_array($format, ['json', 'plooi', ...self::REPORT_FORMATS], true) === false) {
+			return $this->failures->badRequest(message: '`format` must be one of json, plooi, '.implode(', ', self::REPORT_FORMATS));
+		}
+
+		return $this->answer(request: $request, format: $format);
+	}//end checkedAnswer()
 
 	/**
 	 * The answer in the asked format, already checked to be a known one.
@@ -134,19 +160,7 @@ class TransparencyReportController extends Controller {
 		}
 
 		if ($format === 'plooi') {
-			$package = $this->report->publicationPackage(
-				request: $request,
-				reference: fn (string $reg, string $sch, string $id): string => $this->urls->linkToRouteAbsolute(
-					AppIdentity::APP_ID.'.objects.show',
-					['register' => $reg, 'schema' => $sch, 'id' => $id]
-				)
-			);
-
-			return new DataDownloadResponse(
-				data: (string)json_encode($package, (JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE)),
-				filename: sprintf('woo-publicatie_%s_%d.json', $package['register'], $request->year),
-				contentType: 'application/json'
-			);
+			return $this->plooiDownload(request: $request);
 		}
 
 		$content = $this->report->annualContent(request: $request);
@@ -154,4 +168,27 @@ class TransparencyReportController extends Controller {
 
 		return new DataDownloadResponse(data: $rendered['bytes'], filename: $rendered['filename'], contentType: $rendered['mime']);
 	}//end answer()
+
+	/**
+	 * The publication package as a JSON download, each document referenced by its object URL.
+	 *
+	 * @param TransparencyReportRequest $request The register, schema, year, field names and today.
+	 *
+	 * @return DataDownloadResponse
+	 */
+	private function plooiDownload(TransparencyReportRequest $request): DataDownloadResponse {
+		$package = $this->report->publicationPackage(
+			request: $request,
+			reference: fn (string $reg, string $sch, string $id): string => $this->urls->linkToRouteAbsolute(
+				AppIdentity::APP_ID.'.objects.show',
+				['register' => $reg, 'schema' => $sch, 'id' => $id]
+			)
+		);
+
+		return new DataDownloadResponse(
+			data: (string)json_encode($package, (JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE)),
+			filename: sprintf('woo-publicatie_%s_%d.json', $package['register'], $request->year),
+			contentType: 'application/json'
+		);
+	}//end plooiDownload()
 }//end class
