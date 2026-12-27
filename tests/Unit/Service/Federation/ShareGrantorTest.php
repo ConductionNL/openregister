@@ -257,6 +257,36 @@ class ShareGrantorTest extends TestCase {
 		$this->assertNull($this->grantorFor($schema)->federationRefusal(share: $this->share('object', 'read-write')));
 	}
 
+	public function testAFieldListOfDefinedPropertiesIsServed(): void {
+		$schema = new Schema();
+		$schema->setConfiguration(['federatable' => true]);
+		$schema->setProperties(['title' => ['type' => 'string'], 'status' => ['type' => 'string']]);
+		$share = $this->share('object', 'read');
+		$share->setFields(['title', 'status']);
+
+		$this->assertNull($this->grantorFor($schema)->federationRefusal(share: $share));
+	}
+
+	public function testAFieldTheSchemaDoesNotDefineIsRefusedByName(): void {
+		$schema = new Schema();
+		$schema->setConfiguration(['federatable' => true]);
+		$schema->setProperties(['title' => ['type' => 'string']]);
+		$share = $this->share('schema', 'read');
+		$share->setFields(['title', 'phone']);
+
+		$this->assertSame('This schema has no field named phone', $this->grantorFor($schema)->federationRefusal(share: $share));
+	}
+
+	public function testARegisterShareCannotNameFields(): void {
+		$share = $this->share('register', 'read');
+		$share->setFields(['title']);
+
+		$this->assertSame(
+			'A share that names its fields must be a share on one schema',
+			$this->grantorForRegister([$this->federatable(true)])->federationRefusal(share: $share)
+		);
+	}
+
 	/**
 	 * A grantor whose register share resolves to these schemas.
 	 *
