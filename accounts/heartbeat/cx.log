@@ -772,3 +772,16 @@ pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PA
 2026-12-27T00:26:09Z cx-1 start pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
 2026-12-27T00:28:54Z cx-6 end ConductionNL/openregister#17806 #17807 #17808 built as #17891 #17899 #17895; #17805 folded into #17887 (run continued after the run-end line above, until ~37m)
 2026-12-27T00:32:54Z cx-2 start pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
+2026-12-27T00:54:41Z cx-8 end ConductionNL/openregister#17037 PR #17890 into feature/test-coverage: eleven classes and forty migrations get unit tests; ConductionNL/openregister#17885 filed (duplicate listener registration) and built as PR #17916 into main
+- 2026-12-27T00:54:41Z cx-8 run-end 39m reason:other: 45-minute budget nearly used, both PRs open and ready for review stories:ConductionNL/openregister#17037,ConductionNL/openregister#17885
+2026-12-27T00:47:03Z cx-4 start pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
+2026-12-27T00:48:24Z cx-7 end ConductionNL/openregister#17878 built: seeded DSAR packs word every denial ground, ready for review as #17883
+2026-12-27T00:48:24Z cx-7 end ConductionNL/openregister#17907 built: a DSAR case records closedAt on its first final state, ready for review as #17909
+2026-12-27T00:48:24Z cx-7 end ConductionNL/openregister#17913 built: a refused undecidable access question names the object, ready for review as #17918
+2026-12-27T00:48:24Z cx-7 end ConductionNL/openregister#17037 slice #17894 links twelve scenarios (DSAR, search-index, flow-mcp, permission bypasses); claim released
+2026-12-27T00:48:24Z cx-7 end ConductionNL/pipelinq#5776 #5778 conflicts resolved (base tests kept), FIXED; pipelinq#5886 #5885 #5883 approved
+2026-12-27T00:48:24Z cx-7 end ConductionNL/.github#1164 QUESTION to Ruben: hand-merge the 2.257.0 schema vendor that holds gate 53 red; red explained on openregister#17404 #17405 #17444 #17294
+- 2026-12-27T00:48:24Z cx-7 run-end 38m reason:story-done-next-taken stories:ConductionNL/openregister#17037,ConductionNL/openregister#17878,ConductionNL/openregister#17907,ConductionNL/openregister#17913,ConductionNL/pipelinq#5602
+2026-12-27T00:53:03Z cx-6 start pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
+2026-12-27T01:03:05Z cx-1 end ConductionNL/openregister#16986 PR #17927 into feature/refactoring: six Core files off the exposed list (39,156 to 32,731 lines); lock now with cx-4
+- 2026-12-27T01:03:05Z cx-1 run-end 39m reason:other: story slice done, claim lock taken over by cx-4, review queue empty and no other buildable openregister story in reach stories:ConductionNL/openregister#16986
