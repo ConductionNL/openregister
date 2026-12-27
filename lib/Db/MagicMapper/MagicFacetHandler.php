@@ -2356,23 +2356,37 @@ class MagicFacetHandler {
 	 * @spec openspec/specs/faceting-configuration/spec.md
 	 */
 	private function columnExists(string $tableName, string $columnName): bool {
-		if ($this->tableColumns !== null) {
-			$columns = ($this->tableColumns)($tableName);
-			return isset($columns[strtolower($columnName)]);
-		}
-
-		try {
-			$columns = $this->cachedColumns(tableName: $tableName);
-		} catch (\Exception $e) {
-			$this->logger->warning(
-				message: '[MagicFacetHandler] Failed to check column existence',
-				context: ['file' => __FILE__, 'line' => __LINE__, 'tableName' => $tableName, 'column' => $columnName, 'error' => $e->getMessage()]
-			);
+		$columns = $this->columnSet(tableName: $tableName, columnName: $columnName);
+		if ($columns === null) {
 			return false;
 		}
 
 		return isset($columns[strtolower($columnName)]);
 	}//end columnExists()
+
+	/**
+	 * The column set of a table, from the shared lookup when there is one, else from the cache.
+	 *
+	 * @param string $tableName  The table name.
+	 * @param string $columnName The column being checked, named in the log when the read fails.
+	 *
+	 * @return array<string, bool>|null The column set, or null when it could not be read.
+	 */
+	private function columnSet(string $tableName, string $columnName): ?array {
+		if ($this->tableColumns !== null) {
+			return ($this->tableColumns)($tableName);
+		}
+
+		try {
+			return $this->cachedColumns(tableName: $tableName);
+		} catch (\Exception $e) {
+			$this->logger->warning(
+				message: '[MagicFacetHandler] Failed to check column existence',
+				context: ['file' => __FILE__, 'line' => __LINE__, 'tableName' => $tableName, 'column' => $columnName, 'error' => $e->getMessage()]
+			);
+			return null;
+		}
+	}//end columnSet()
 
 	/**
 	 * The column set of a table (lowercased name => true), read once and then served from memory.
