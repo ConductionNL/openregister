@@ -1339,4 +1339,12 @@ pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present
 - 2026-12-27T06:20:37Z dd-5 run-end 38m reason:other: run time used stories:ConductionNL/openregister#16984,ConductionNL/openregister#16482,ConductionNL/openregister#16511,ConductionNL/openregister#16549
 2026-12-27T06:21:04Z dd-2 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
 2026-12-27T06:28:11Z dd-3 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
+2026-12-27T06:42:58Z dd-8 end ConductionNL/keepiq#2456 five handover scenarios get browser tests in #2620 (9 green on a seeded NC35); reviewed decidiq#3401 (approve) and decidiq#3218 (changes: superseded by #3325); integriq#5385 labelled blocked on #5461; no free CBO slice left on openregister#16983
+- 2026-12-27T06:42:58Z dd-8 run-end 41m reason:story-done-next-taken stories:ConductionNL/keepiq#2456,ConductionNL/integriq#5385,ConductionNL/openregister#16983
 2026-12-27T06:35:11Z dd-4 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
+2026-12-27T06:42:13Z dd-5 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
+2026-12-27T06:49:04Z dd-6 start
+pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
+2026-12-27T06:56:15Z dd-7 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
+2026-12-27T06:55:02Z dd-1 end ConductionNL/openregister#16983 CascadeRestoreService coupling 21 to under 13 in #18515, ManualEntityService 33 to under 13 in #18556
+- 2026-12-27T06:55:02Z dd-1 run-end 43m reason:story-done-next-taken stories:ConductionNL/openregister#16983
