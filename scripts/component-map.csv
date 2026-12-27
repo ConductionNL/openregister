@@ -672,7 +672,7 @@ Controller/TaskEventsController.php,163,Controller,Work,Work/Controller/TaskEven
 Controller/TaskNotesController.php,95,Controller,Work,Work/Controller/TaskNotesController.php,0,,Processes
 Controller/TasksController.php,262,Controller,Work,Work/Controller/TasksController.php,0,,Processes
 Controller/TimeTrackerLinksController.php,95,Controller,Integrations,Integrations/Controller/TimeTrackerLinksController.php,0,,Integrations
-Controller/TmloController.php,186,Controller,Compliance,Compliance/Controller/TmloController.php,0,,Compliance
+Controller/TmloController.php,186,Controller,Compliance,Compliance/Controller/TmloController.php,0,,Core
 Controller/Trait/HandlesExceptionsTrait.php,117,Controller,Service,Service/Controller/Trait/HandlesExceptionsTrait.php,0,237,Kernel
 Controller/Trait/ObjectLinkActionsTrait.php,66,Controller,Service,Service/Controller/Trait/ObjectLinkActionsTrait.php,0,,Integrations
 Controller/Trait/RequiresJsonBodyTrait.php,19,Controller,Service,Service/Controller/Trait/RequiresJsonBodyTrait.php,0,,Kernel
@@ -1964,7 +1964,7 @@ Repair/SeedIntakeSourceRegister.php,48,Repair,Platform,Platform/Repair/SeedIntak
 Repair/SeedTablesVirtualSchemas.php,55,Repair,Platform,Platform/Repair/SeedTablesVirtualSchemas.php,0,,Platform
 Repair/SeedTaskFixtures.php,288,Repair,Work,Work/Repair/SeedTaskFixtures.php,0,,Processes
 Repair/SeedVocabularyRegister.php,92,Repair,Platform,Platform/Repair/SeedVocabularyRegister.php,0,,Platform
-Repair/SeedZgwZakenMigrationPack.php,101,Repair,Platform,Platform/Repair/SeedZgwZakenMigrationPack.php,0,,Platform
+Repair/SeedZgwZakenMigrationPack.php,101,Repair,Platform,Platform/Repair/SeedZgwZakenMigrationPack.php,0,,Configuration
 Repair/TypePerformerReferences.php,226,Repair,Platform,Platform/Repair/TypePerformerReferences.php,0,,Processes
 Repair/WidenMagicNumberColumns.php,48,Repair,Platform,Platform/Repair/WidenMagicNumberColumns.php,0,,Platform
 Search/BackgroundJob/AggregationThresholdJob.php,56,Search,Search,Search/BackgroundJob/AggregationThresholdJob.php,0,,Search
@@ -4991,7 +4991,7 @@ Listener/SharerViewsEndWithUserListener.php,,Listener,,,,,Processes
 Listener/ServiceAccountLoginListener.php,,Listener,,,,,Core
 Listener/PlatformShareRoutingListener.php,,Listener,,,,,Core
 Listener/ObjectFolderReshareGuard.php,,Listener,,,,,Core
-Repair/KeyAuditHashChain.php,,Repair,,,,,Platform
+Repair/KeyAuditHashChain.php,,Repair,,,,,Compliance
 Service/AuditChainKey.php,,Service,,,,,Compliance
 Db/HydrationKey.php,,Db,,,,,Kernel
 Exception/DatabaseErrorChain.php,,Exception,,,,,Kernel
@@ -5205,7 +5205,7 @@ Service/Object/SampleValidationErrors.php,48,Service,Service,Service/Object/Samp
 Service/Configuration/SeedReport.php,166,Service,Configuration,Configuration/Service/Configuration/SeedReport.php,0,,Configuration
 Service/Configuration/SeedDirectoryImporter.php,164,Service,Configuration,Configuration/Service/Configuration/SeedDirectoryImporter.php,0,,Configuration
 Service/Configuration/ShippedRegisterBaseline.php,,Service,,,,,Configuration
-Repair/SeedFromDirectory.php,37,Repair,Platform,Platform/Repair/SeedFromDirectory.php,0,,Platform
+Repair/SeedFromDirectory.php,37,Repair,Platform,Platform/Repair/SeedFromDirectory.php,0,,Configuration
 BackgroundJob/SeedDirectoryJob.php,19,BackgroundJob,Configuration,Configuration/BackgroundJob/SeedDirectoryJob.php,0,,Configuration
 Command/SeedImportCommand.php,58,Command,Configuration,Configuration/Command/SeedImportCommand.php,0,,Configuration
 Controller/Settings/SeedReportController.php,19,Controller,Configuration,Configuration/Controller/Settings/SeedReportController.php,0,,Configuration
