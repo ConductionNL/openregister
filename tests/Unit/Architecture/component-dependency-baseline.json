@@ -476,9 +476,10 @@
   "lib/Service/Task/TaskFormResolver.php -> lib/Db/FormLink.php",
   "lib/Service/Task/TaskFormResolverServices.php -> lib/Db/FormLinkMapperInterface.php",
   "lib/Service/TranslationStores.php -> lib/Db/TranslationMapperInterface.php",
-  "lib/Service/UserMigration/PersonalStateMigrator.php -> lib/Search/Db/View.php",
-  "lib/Service/UserMigration/PersonalStateMigrator.php -> lib/Search/Db/ViewMapperInterface.php",
-  "lib/Service/UserMigration/PersonalStateReader.php -> lib/Search/Db/View.php"
+  "lib/Service/UserMigration/PersonalStateExport.php -> lib/Search/Db/View.php",
+  "lib/Service/UserMigration/PersonalStateReader.php -> lib/Search/Db/View.php",
+  "lib/Service/UserMigration/PersonalStateRestore.php -> lib/Search/Db/View.php",
+  "lib/Service/UserMigration/PersonalStateRestore.php -> lib/Search/Db/ViewMapperInterface.php"
  ],
  "appinfo_naming": [
   "lib/Controller/ChatHealthController.php",
