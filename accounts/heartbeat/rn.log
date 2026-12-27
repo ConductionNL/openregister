@@ -660,3 +660,7 @@ pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=prese
 - 2026-12-27T20:55:31Z rn-7 run-end 39m reason:other: 45-minute budget used stories:ConductionNL/portaliq#5264,ConductionNL/shillinq#4768
 2026-12-27T20:56:51Z rn-3 end ConductionNL/shillinq#4366 PR #4782 opened; stackiq#3133 closed as already done
 - 2026-12-27T20:56:51Z rn-3 run-end 25m reason:other: harness refused several Bash calls, stopped after two stories stories:ConductionNL/shillinq#4366,ConductionNL/stackiq#3133
+2026-12-27T21:02:12Z rn-4 end ConductionNL/thematiq#3754 PR 3891 ready, 3.2c ticked; reviewed shillinq#4783, openregister#19224
+- 2026-12-27T21:02:12Z rn-4 run-end 25m reason:ran out of obvious work at ladder step 4, stopped early stories:ConductionNL/thematiq#3754
+2026-12-27T21:02:14Z rn-5 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-27T21:01:12Z rn-8 run-end 38m reason:tool-limit (claim lock for .github#1205 lost its race on every try; notes left on the story) stories:ConductionNL/openregister#17103,ConductionNL/launchpad#4735,ConductionNL/dossiq#10583,ConductionNL/dossiq#10584,ConductionNL/keepiq#2503,ConductionNL/.github#1205
