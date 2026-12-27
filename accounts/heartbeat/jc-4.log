@@ -475,3 +475,5 @@ pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present
 - 2026-12-27T09:24:11Z jc-4 run-end 38m reason:review-queue-worked stories:none
 2026-12-27T09:45:43Z jc-4 start
 pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-27T10:18:57Z jc-4 end ConductionNL/shillinq#4222 slice leaves-library-card PR #4575; reviewed decidiq#3403,#3404 shillinq#4572 openregister#17400 pipelinq#6055-6058,#6062 dossiq#10587 (all approved)
+- 2026-12-27T10:18:57Z jc-4 run-end 36m reason:other: review queue emptied, one coverage slice opened; no further free item found stories:ConductionNL/shillinq#4222
