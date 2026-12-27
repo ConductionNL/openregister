@@ -103,12 +103,12 @@ final class FilesBindsFileServiceContractsTest extends TestCase {
 	}//end testCoreResolvesObjectFilesThroughTheKernelPort()
 
 	/**
-	 * FilesRegistrar registers the map with the container.
+	 * FilesWiring, behind FilesRegistrar, registers the map with the container.
 	 *
 	 * @return void
 	 */
 	public function testFilesRegistrarRegistersTheMap(): void {
-		$source = (string) file_get_contents(__DIR__ . '/../../../lib/Files/FilesRegistrar.php');
+		$source = (string) file_get_contents(__DIR__ . '/../../../lib/Files/FilesWiring.php');
 		$this->assertStringContainsString('(new FilesServiceBindings())->register(context: $context);', $source);
 	}//end testFilesRegistrarRegistersTheMap()
 

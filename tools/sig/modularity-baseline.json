@@ -753,9 +753,7 @@
   "lib/Kernel/Contracts/MetricsRetentionInterface.php",
   "lib/Kernel/Contracts/NamedUserScopeInterface.php",
   "lib/Kernel/Contracts/NoteServiceInterface.php",
-  "lib/Kernel/Contracts/Notes/NoteAuditInterface.php",
   "lib/Kernel/Contracts/Notes/NoteCleanupInterface.php",
-  "lib/Kernel/Contracts/Notes/NoteLockInterface.php",
   "lib/Kernel/Contracts/Notes/NoteReaderInterface.php",
   "lib/Kernel/Contracts/Notes/NoteWriterInterface.php",
   "lib/Kernel/Contracts/NotificationPreferencesInterface.php",
@@ -1324,10 +1322,10 @@
  "exposed_loc": {
   "Compliance": 638,
   "Configuration": 121,
-  "Core": 17326,
-  "Files": 264,
-  "Integrations": 2056,
-  "Kernel": 14147,
+  "Core": 17228,
+  "Files": 79,
+  "Integrations": 2031,
+  "Kernel": 14144,
   "Notifications": 894,
   "Platform": 0,
   "Processes": 615,
@@ -2134,7 +2132,7 @@
   "lib/Support/RouteUrlTemplate.php",
   "lib/Support/UnknownFilterKeys.php"
  ],
- "kernel_loc": 16992,
- "total_loc": 599445,
+ "kernel_loc": 17006,
+ "total_loc": 603560,
  "violation_degree": 0.0018
 }

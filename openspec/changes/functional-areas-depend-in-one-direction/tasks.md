@@ -56,6 +56,7 @@
 - [ ] 5.2 Entities that cross an area passed as ids or Kernel value objects
 - [ ] 5.3 Milestone: exposed code at most 4.1% (independence 4.0)
 - [ ] 5.4 Milestone: exposed code at most 2.75% (independence 4.5), modularity at least 4.5
+  - 5.1, 27 Dec (bb-7): `Files/FilesRegistrar.php` keeps only the entry point Application calls; its binding map and service builders moved to `Files/FilesWiring.php`, inside Files, the way `SearchRegistrar` and `SearchWiring` split. Its exposed code goes from 197 to 12 lines (Files 264 -> 79). The "37 lines" noted for it earlier was the stale size in `scripts/component-map.csv`, not what the check measures.
 
 ## 6. Documentation and fleet
 - [ ] 6.1 `docs/sig/component-analysis.md` updated with the numbers after each milestone

@@ -28,7 +28,7 @@ final class Y07PlatformFilesPortsTest extends TestCase {
 	private const LIB = __DIR__ . '/../../../lib/';
 
 	/**
-	 * Application no longer names FilesMapperRegistrar; FilesRegistrar registers it, once.
+	 * Application no longer names FilesMapperRegistrar; FilesWiring, behind FilesRegistrar, registers it, once.
 	 *
 	 * @return void
 	 */
@@ -37,7 +37,7 @@ final class Y07PlatformFilesPortsTest extends TestCase {
 		$this->assertStringNotContainsString(needle: 'FilesMapperRegistrar', haystack: $application);
 		$this->assertStringContainsString(needle: 'FilesRegistrar::register(context: $context);', haystack: $application);
 
-		$files = (string) file_get_contents(filename: self::LIB . 'Files/FilesRegistrar.php');
+		$files = (string) file_get_contents(filename: self::LIB . 'Files/FilesWiring.php');
 		$this->assertSame(expected: 1, actual: substr_count(haystack: $files, needle: '(new FilesMapperRegistrar())->register(context: $context);'));
 	}//end testFilesRegistersItsOwnMappers()
 

@@ -59,7 +59,7 @@ final class A27InterfaceBindingsTest extends TestCase {
 	/**
 	 * Lib files, other than the class itself, still allowed to name the class, and why.
 	 *
-	 * FilesRegistrar binds the interfaces to the class. ObjectHandler is changed by
+	 * FilesWiring binds the interfaces to the class. ObjectHandler is changed by
 	 * an open PR and is left for after it lands; TextExtractionService passes its
 	 * mapper on to ObjectHandler, so it keeps the class type until ObjectHandler
 	 * moves. ReadFileHandler, DeleteFileHandler, UpdateFileGuards and
@@ -70,11 +70,11 @@ final class A27InterfaceBindingsTest extends TestCase {
 	 */
 	private const KEPT_CALLERS = [
 		ChunkMapper::class => [
-			'Files/FilesRegistrar.php',
+			'Files/FilesWiring.php',
 			'Files/Service/TextExtraction/ObjectHandler.php',
 			'Files/Service/TextExtractionService.php',
 		],
-		FileOwnershipHandler::class => ['Files/FilesRegistrar.php'],
+		FileOwnershipHandler::class => ['Files/FilesWiring.php'],
 	];
 
 	/**
