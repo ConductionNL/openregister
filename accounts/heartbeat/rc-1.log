@@ -216,3 +216,7 @@
 - 2026-12-27T01:36:44Z rc-1 run-end 15m reason:other: seven coverage slices done (shillinq #4491-#4497), stopped early by my own call, not by a budget or tool limit stories:ConductionNL/shillinq#4222
 2026-12-27T06:27:56Z rc-1 start
 pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
+2026-12-27T07:02:43Z rc-1 end ConductionNL/pipelinq#5957 coverage slices as PRs #6014-#6017, #6018, #6019, #6020, #6021, #6022, #6023, #6024, #6026; also shillinq#4561, portaliq#5554, #5555, #5556
+2026-12-27T07:02:43Z rc-1 end ConductionNL/launchpad#4810 refactoring PRs #4856, #4857 (phpmd baseline entries)
+2026-12-27T07:02:43Z rc-1 end ConductionNL/pipelinq#5945 and #5946 refactoring PRs #6033, #6034, #6035, #6036 (stale baseline entries, phpstan and psalm errors)
+- 2026-12-27T07:02:43Z rc-1 run-end 40m reason:other: all free slices found were taken and each ended in a PR; the review queue was empty at every check stories:ConductionNL/pipelinq#5957,ConductionNL/launchpad#4810,ConductionNL/pipelinq#5945,ConductionNL/pipelinq#5946,ConductionNL/portaliq#5083,ConductionNL/portaliq#5084,ConductionNL/shillinq#4222
