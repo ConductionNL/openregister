@@ -20,3 +20,4 @@
 2026-12-27T06:30:14Z dd-7 end ConductionNL/openregister#16984 PR #18528 into feature/refactoring: RequestMetricsRecorder class complexity 50 to 47 (RequestMetricKeyPart)
 2026-12-27T06:30:14Z dd-7 note review queue held only promotion #16482 (conflict already resolved by dd-5 in #18505, needs another account's review); full phpmd over lib/ aborts on a duplicate trait use in FlowRunMapperSupport, fixed by open #18363; PAT expires 2026-12-27
 - 2026-12-27T06:30:14Z dd-7 run-end 34m reason:other: two slices opened; next free slice (IterateNode) would not fit the time left stories:ConductionNL/openregister#16983,ConductionNL/openregister#16984
+2026-12-27T06:31:15Z dd-7 end ConductionNL/openregister#16984 draft #18531 IterateNode (complexity under 50, coupling 13 left to fix, test to add); slice kept for the next dd run
