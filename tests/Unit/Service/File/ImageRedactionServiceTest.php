@@ -136,7 +136,6 @@ final class ImageRedactionServiceTest extends TestCase {
 			),
 			tools: new ImageRedactionTools(
 				detectors: new ImageRegionDetectorRegistry($this->anonymiq),
-				locator: new OcrWordLocator(),
 				burner: new ImageBurner()
 			)
 		);
@@ -345,7 +344,6 @@ final class ImageRedactionServiceTest extends TestCase {
 			),
 			tools: new ImageRedactionTools(
 				detectors: new ImageRegionDetectorRegistry($this->anonymiq),
-				locator: new OcrWordLocator(),
 				burner: new ImageBurner(),
 				textLayer: new PdfTextLayerWords()
 			)
@@ -566,7 +564,6 @@ final class ImageRedactionServiceTest extends TestCase {
 			),
 			tools: new ImageRedactionTools(
 				detectors: new ImageRegionDetectorRegistry($this->anonymiq),
-				locator: new OcrWordLocator(),
 				burner: new ImageBurner(),
 				pdfImages: new PdfImageBurner(new ImageBurner())
 			)
@@ -1021,7 +1018,6 @@ final class ImageRedactionServiceTest extends TestCase {
 			),
 			tools: new ImageRedactionTools(
 				detectors: new ImageRegionDetectorRegistry($this->anonymiq),
-				locator: new OcrWordLocator(),
 				burner: new ImageBurner()
 			)
 		);
@@ -1048,7 +1044,6 @@ final class ImageRedactionServiceTest extends TestCase {
 			),
 			tools: new ImageRedactionTools(
 				detectors: new ImageRegionDetectorRegistry($this->anonymiq),
-				locator: new OcrWordLocator(),
 				burner: new ImageBurner(),
 				pdfImages: $pages
 			)
