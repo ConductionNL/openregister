@@ -47,9 +47,18 @@ class Decide(unittest.TestCase):
     def test_a_blocker_closed_as_not_planned_asks_ruben_once(self):
         blockers = [closed("ConductionNL/openregister#1"), closed("ConductionNL/openregister#4", "not_planned")]
         self.assertEqual(("needs-ruben", ["ConductionNL/openregister#4"]), su.decide(blockers, ["status:blocked"]))
-        self.assertEqual(("asked", ["ConductionNL/openregister#4"]), su.decide(blockers, ["status:blocked", "status:needs-ruben"]))
+        self.assertEqual(("held", []), su.decide(blockers, ["status:blocked", "status:needs-ruben"]), "a story that already asks gets no second comment")
         self.assertTrue(su.comment("needs-ruben", ["ConductionNL/openregister#4"]).startswith("QUESTION:"))
-        self.assertIsNone(su.comment("asked", ["ConductionNL/openregister#4"]), "a story that already asks gets no second comment")
+        self.assertIsNone(su.comment("held", []))
+
+    def test_a_draft_or_a_question_for_ruben_is_held_even_when_every_blocker_closed(self):
+        blockers = [closed("ConductionNL/openregister#1")]
+        self.assertEqual(("held", []), su.decide(blockers, ["status:blocked", "status:draft"]))
+        self.assertEqual(("held", []), su.decide(blockers, ["status:blocked", "status:needs-ruben"]))
+        self.assertEqual(("held", []), su.decide([], ["status:blocked", "status:draft"]), "held wins over no link")
+
+    def test_a_blocker_closed_as_duplicate_counts_as_done(self):
+        self.assertEqual("release", su.decide([closed("ConductionNL/openregister#1", "duplicate")], ["status:blocked"])[0])
 
     def test_the_release_comment_names_the_blockers(self):
         text = su.comment("release", ["ConductionNL/openregister#1", "ConductionNL/hydra#2"])
@@ -103,6 +112,46 @@ class Run(unittest.TestCase):
         self.assertEqual(["story", "status:blocked"], self.labels[12])
         self.assertEqual(3, len(first), "drop blocked, add ready, one comment")
         self.assertEqual([], second)
+
+    def test_ready_is_added_before_blocked_is_removed(self):
+        with mock.patch.object(su, "gh", side_effect=self.fake_gh), mock.patch("builtins.print"):
+            su.main([])
+        verbs = [c[0][1] for c in self.writes()]
+        self.assertEqual(["POST", "DELETE", "POST"], verbs, "add ready, drop blocked, then comment")
+
+    def test_a_failed_write_is_counted_and_the_run_goes_on(self):
+        self.blockers[11] = self.blockers[10]
+        failing = {"n": 0}
+
+        def flaky(*args, data=None):
+            if args[:2] == ("-X", "POST") and args[2].endswith("/labels") and failing["n"] == 0:
+                failing["n"] += 1
+                raise RuntimeError("HTTP 502")
+            return self.fake_gh(*args, data=data)
+
+        with mock.patch.object(su, "gh", side_effect=flaky), mock.patch("builtins.print") as out:
+            su.main([])
+        last = out.call_args_list[-1][0][0]
+        self.assertIn("released 1", last, "only the story whose writes went through counts as released")
+        self.assertIn("failed 1", last)
+        self.assertIn("status:ready", self.labels[11], "the story after the failure is still released")
+        self.assertIn("status:blocked", self.labels[10], "the failed story keeps its blocked label")
+
+    def test_every_blocked_story_is_read_past_200(self):
+        pages = []
+
+        def search(*args, data=None):
+            if args[:3] == ("-X", "GET", "search/issues"):
+                page = int([a for a in args if str(a).startswith("page=")][0].split("=")[1])
+                pages.append(page)
+                count = 100 if page < 3 else 15
+                return {"items": [story(page * 1000 + i, ["story", "status:blocked"]) for i in range(count)]}
+            return []
+
+        with mock.patch.object(su, "gh", side_effect=search), mock.patch.object(su.time, "sleep"), mock.patch("builtins.print") as out:
+            su.main(["--dry-run"])
+        self.assertEqual([1, 2, 3], pages)
+        self.assertIn("without a link 215", out.call_args_list[-1][0][0])
 
     def test_a_dry_run_writes_nothing(self):
         with mock.patch.object(su, "gh", side_effect=self.fake_gh), mock.patch("builtins.print") as out:
