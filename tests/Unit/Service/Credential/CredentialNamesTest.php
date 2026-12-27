@@ -1,92 +1,115 @@
 <?php
 
 /**
- * CredentialNamesTest — a credential name resolves to the one admitted credential with exactly that name.
+ * Unit tests for CredentialNames: a credential reference given by name resolves to the one
+ * admitted credential with exactly that name, and every failing or ambiguous lookup is handled.
  *
- * @category Test
- * @package  OCA\OpenRegister\Tests\Unit\Service\Credential
- *
- * @author    Conduction Development Team <info@conduction.nl>
- * @copyright 2026 Conduction B.V.
- * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
- *
- * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
- *
- * @link https://conduction.nl
- *
- * @spec openspec/changes/credential-broker-ref-by-name/specs/credential-broker/spec.md#requirement-a-credential-reference-may-be-the-credentials-name
+ * SPDX-FileCopyrightText: 2026 Conduction B.V.
  */
 
 declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Service\Credential;
 
+use OCA\OpenRegister\Contract\RegisterSchemaSlugs;
 use OCA\OpenRegister\Db\ObjectEntity;
+use OCA\OpenRegister\Kernel\Contracts\Integrations\CredentialBrokerStoreInterface;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use OCA\OpenRegister\Service\Credential\CredentialAccessDeniedException;
 use OCA\OpenRegister\Service\Credential\CredentialNames;
-use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
-#[CoversClass(CredentialNames::class)]
 final class CredentialNamesTest extends TestCase {
 
 	private const UUID_A = '11111111-1111-4111-8111-111111111111';
 	private const UUID_B = '22222222-2222-4222-8222-222222222222';
 
-	private static function credential(string $uuid, string $name): ObjectEntity {
-		$object = new ObjectEntity();
-		$object->setUuid($uuid);
-		$object->setObject(['name' => $name]);
-		return $object;
+	private function entity(string $uuid, string $name): ObjectEntity {
+		$entity = new ObjectEntity();
+		$entity->setUuid($uuid);
+		$entity->setObject(['name' => $name]);
+		return $entity;
 	}
 
-	private function names(array|int $found): CredentialNames {
+	private function names(mixed $answer): CredentialNames {
 		$objects = $this->createMock(ObjectOperationsInterface::class);
-		$objects->method('searchObjectsBySlug')->willReturn($found);
-		return new CredentialNames($objects);
+		$objects->method('searchObjectsBySlug')->willReturn($answer);
+		return new CredentialNames(objectService: $objects);
 	}
 
-	public function testAUuidIsNeverLookedUpAsAName(): void {
+	public function testAUuidReferenceIsReturnedWithoutASearch(): void {
 		$objects = $this->createMock(ObjectOperationsInterface::class);
 		$objects->expects($this->never())->method('searchObjectsBySlug');
 
-		$this->assertSame(self::UUID_A, (new CredentialNames($objects))->uuidOf(self::UUID_A, true, static fn (): bool => true));
+		$uuid = (new CredentialNames(objectService: $objects))->uuidOf(ref: self::UUID_A, multitenancy: true, admits: static fn (): bool => true);
+
+		self::assertSame(self::UUID_A, $uuid);
 	}
 
-	public function testANameResolvesToTheOneCredentialWithExactlyThatName(): void {
+	public function testANameResolvesToTheOneAdmittedCredentialWithExactlyThatName(): void {
 		$names = $this->names([
-			'not an object',
-			self::credential(self::UUID_B, 'Mailer (old)'),
-			self::credential('', 'Mailer'),
-			self::credential(self::UUID_A, 'Mailer'),
-			self::credential(self::UUID_A, 'Mailer'),
+			'not an entity',
+			$this->entity(uuid: self::UUID_B, name: 'github-token-old'),
+			$this->entity(uuid: '', name: 'github-token'),
+			$this->entity(uuid: self::UUID_A, name: 'github-token'),
+			$this->entity(uuid: self::UUID_A, name: 'github-token'),
 		]);
 
-		$this->assertSame(self::UUID_A, $names->uuidOf('Mailer', true, static fn (): bool => true));
+		self::assertSame(self::UUID_A, $names->uuidOf(ref: ' github-token ', multitenancy: true, admits: static fn (): bool => true));
 	}
 
 	public function testOnlyAdmittedCredentialsCount(): void {
-		$names = $this->names([self::credential(self::UUID_A, 'Mailer'), self::credential(self::UUID_B, 'Mailer')]);
+		$names = $this->names([
+			$this->entity(uuid: self::UUID_A, name: 'shared'),
+			$this->entity(uuid: self::UUID_B, name: 'shared'),
+		]);
 
-		$this->assertSame(self::UUID_B, $names->uuidOf('Mailer', false, static fn (string $uuid): bool => $uuid === self::UUID_B));
+		$uuid = $names->uuidOf(ref: 'shared', multitenancy: false, admits: static fn (string $uuid): bool => $uuid === self::UUID_B);
+
+		self::assertSame(self::UUID_B, $uuid);
 	}
 
 	public function testTwoAdmittedCredentialsWithTheNameAreRefused(): void {
-		$names = $this->names([self::credential(self::UUID_A, 'Mailer'), self::credential(self::UUID_B, 'Mailer')]);
+		$names = $this->names([
+			$this->entity(uuid: self::UUID_A, name: 'shared'),
+			$this->entity(uuid: self::UUID_B, name: 'shared'),
+		]);
 
 		$this->expectException(CredentialAccessDeniedException::class);
-		$names->uuidOf('Mailer', true, static fn (): bool => true);
+		$names->uuidOf(ref: 'shared', multitenancy: true, admits: static fn (): bool => true);
 	}
 
-	public function testAnUnknownNameOrAFailingSearchLeavesTheReferenceUnchanged(): void {
-		$this->assertSame('Mailer', $this->names([self::credential(self::UUID_A, 'Other')])->uuidOf('Mailer', true, static fn (): bool => true));
-		$this->assertSame('Mailer', $this->names(0)->uuidOf('Mailer', true, static fn (): bool => true));
-
+	public function testAFailingSearchLeavesTheReferenceUnchanged(): void {
 		$objects = $this->createMock(ObjectOperationsInterface::class);
-		$objects->method('searchObjectsBySlug')->willThrowException(new RuntimeException('down'));
-		$this->assertSame('Mailer', (new CredentialNames($objects))->uuidOf('Mailer', true, static fn (): bool => true));
+		$objects->method('searchObjectsBySlug')->willThrowException(new RuntimeException('register missing'));
+
+		$uuid = (new CredentialNames(objectService: $objects))->uuidOf(ref: 'github-token', multitenancy: true, admits: static fn (): bool => true);
+
+		self::assertSame('github-token', $uuid);
+	}
+
+	public function testAnUnknownNameLeavesTheReferenceUnchanged(): void {
+		self::assertSame('github-token', $this->names([$this->entity(self::UUID_A, 'other-token')])->uuidOf(ref: 'github-token', multitenancy: true, admits: static fn (): bool => true));
+	}
+
+	public function testASearchThatAnswersACountLeavesTheReferenceUnchanged(): void {
+		self::assertSame('github-token', $this->names(3)->uuidOf(ref: 'github-token', multitenancy: true, admits: static fn (): bool => true));
+	}
+
+	public function testTheSearchAsksTheBrokerRegisterForTheNameWithTheGivenTenancy(): void {
+		$objects = $this->createMock(ObjectOperationsInterface::class);
+		$objects->expects($this->once())->method('searchObjectsBySlug')->with(
+			$this->callback(static fn (RegisterSchemaSlugs $target): bool => $target->register === CredentialBrokerStoreInterface::REGISTER
+				&& $target->schema === CredentialBrokerStoreInterface::SCHEMA),
+			['name' => 'github-token'],
+			false,
+			false
+		)->willReturn([]);
+
+		$uuid = (new CredentialNames(objectService: $objects))->uuidOf(ref: 'github-token', multitenancy: false, admits: static fn (): bool => true);
+
+		self::assertSame('github-token', $uuid);
 	}
 }
