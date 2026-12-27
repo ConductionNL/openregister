@@ -22,6 +22,9 @@ namespace OCA\OpenRegister\Listener\Registrar;
 
 use OCA\OpenRegister\Event\ObjectCreatedEvent;
 use OCA\OpenRegister\Event\ObjectDeletedEvent;
+use OCA\OpenRegister\Event\ObjectLockedEvent;
+use OCA\OpenRegister\Event\ObjectRevertedEvent;
+use OCA\OpenRegister\Event\ObjectUnlockedEvent;
 use OCA\OpenRegister\Event\ObjectUpdatedEvent;
 use OCA\OpenRegister\Event\RegisterCreatedEvent;
 use OCA\OpenRegister\Event\RegisterDeletedEvent;
@@ -79,4 +82,19 @@ final class IntegrationsWebhookListeners {
 			$context->registerEventListener($event, WebhookDeliveryListenerInterface::class);
 		}
 	}//end webhookDelivery()
+
+	/**
+	 * Webhook delivery on lock, unlock and revert.
+	 *
+	 * @param IRegistrationContext $context The registration context.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/event-driven-architecture/spec.md#requirement-webhookeventlistener-must-extract-structured-payloads-from-all-event-types
+	 */
+	public function objectStateWebhooks(IRegistrationContext $context): void {
+		$context->registerEventListener(ObjectLockedEvent::class, WebhookDeliveryListenerInterface::class);
+		$context->registerEventListener(ObjectUnlockedEvent::class, WebhookDeliveryListenerInterface::class);
+		$context->registerEventListener(ObjectRevertedEvent::class, WebhookDeliveryListenerInterface::class);
+	}//end objectStateWebhooks()
 }//end class
