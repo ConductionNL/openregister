@@ -55,6 +55,20 @@ use OCP\Migration\SimpleMigrationStep;
  */
 class Version1Date20260525110000 extends SimpleMigrationStep {
 	/**
+	 * The columns an older openregister_talk_links table may lack, in the order they are added:
+	 * type, options and, for a column that gets one, the name of its index.
+	 *
+	 * @var array<string, array{0: string, 1: array<string, mixed>, 2?: string}>
+	 */
+	private const ADDED_COLUMNS = [
+		'schema_id' => [Types::BIGINT, ['notnull' => false, 'unsigned' => true, 'default' => null], 'idx_talk_schema'],
+		'subtitle' => [Types::STRING, ['notnull' => false, 'length' => 255, 'default' => null]],
+		'participant_count' => [Types::INTEGER, ['notnull' => false, 'default' => null]],
+		'last_message_data' => [Types::TEXT, ['notnull' => false, 'default' => null]],
+		'last_activity' => [Types::DATETIME, ['notnull' => false, 'default' => null]],
+	];
+
+	/**
 	 * Change the database schema.
 	 *
 	 * @param IOutput $output Output for the migration process
@@ -127,41 +141,20 @@ class Version1Date20260525110000 extends SimpleMigrationStep {
 	 * @return bool True when a column was added.
 	 */
 	private function extendTalkLinksTable(ISchemaWrapper $schema, IOutput $output): bool {
-		$table = $schema->getTable('openregister_talk_links');
+		$table   = $schema->getTable('openregister_talk_links');
 		$changed = false;
 
-		if ($table->hasColumn('schema_id') === false) {
-			$table->addColumn(
-				'schema_id',
-				Types::BIGINT,
-				['notnull' => false, 'unsigned' => true, 'default' => null]
-			);
-			$table->addIndex(['schema_id'], 'idx_talk_schema');
-			$output->info('Added schema_id column to openregister_talk_links');
-			$changed = true;
-		}
+		foreach (self::ADDED_COLUMNS as $column => $spec) {
+			if ($table->hasColumn($column) === true) {
+				continue;
+			}
 
-		if ($table->hasColumn('subtitle') === false) {
-			$table->addColumn('subtitle', Types::STRING, ['notnull' => false, 'length' => 255, 'default' => null]);
-			$output->info('Added subtitle column to openregister_talk_links');
-			$changed = true;
-		}
+			$table->addColumn($column, $spec[0], $spec[1]);
+			if (isset($spec[2]) === true) {
+				$table->addIndex([$column], $spec[2]);
+			}
 
-		if ($table->hasColumn('participant_count') === false) {
-			$table->addColumn('participant_count', Types::INTEGER, ['notnull' => false, 'default' => null]);
-			$output->info('Added participant_count column to openregister_talk_links');
-			$changed = true;
-		}
-
-		if ($table->hasColumn('last_message_data') === false) {
-			$table->addColumn('last_message_data', Types::TEXT, ['notnull' => false, 'default' => null]);
-			$output->info('Added last_message_data column to openregister_talk_links');
-			$changed = true;
-		}
-
-		if ($table->hasColumn('last_activity') === false) {
-			$table->addColumn('last_activity', Types::DATETIME, ['notnull' => false, 'default' => null]);
-			$output->info('Added last_activity column to openregister_talk_links');
+			$output->info('Added ' . $column . ' column to openregister_talk_links');
 			$changed = true;
 		}
 

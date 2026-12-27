@@ -51,6 +51,21 @@ use OCP\Migration\SimpleMigrationStep;
  */
 class Version1Date20260525140000 extends SimpleMigrationStep {
 	/**
+	 * The columns an older openregister_bookmark_links table may lack, in the order they are added:
+	 * type, options and, for a column that gets one, the name of its index.
+	 *
+	 * @var array<string, array{0: string, 1: array<string, mixed>, 2?: string}>
+	 */
+	private const ADDED_COLUMNS = [
+		'schema_id' => [Types::BIGINT, ['notnull' => false, 'unsigned' => true, 'default' => null], 'idx_bm_schema'],
+		'title' => [Types::STRING, ['notnull' => false, 'length' => 512, 'default' => null]],
+		'url' => [Types::TEXT, ['notnull' => false, 'default' => null]],
+		'description' => [Types::TEXT, ['notnull' => false, 'default' => null]],
+		'tags' => [Types::JSON, ['notnull' => false, 'default' => null]],
+		'added_at' => [Types::DATETIME, ['notnull' => false, 'default' => null]],
+	];
+
+	/**
 	 * Change the database schema.
 	 *
 	 * @param IOutput $output Output for the migration process
@@ -122,47 +137,20 @@ class Version1Date20260525140000 extends SimpleMigrationStep {
 	 * @return bool True when a column was added.
 	 */
 	private function extendBookmarkLinksTable(ISchemaWrapper $schema, IOutput $output): bool {
-		$table = $schema->getTable('openregister_bookmark_links');
+		$table   = $schema->getTable('openregister_bookmark_links');
 		$changed = false;
 
-		if ($table->hasColumn('schema_id') === false) {
-			$table->addColumn(
-				'schema_id',
-				Types::BIGINT,
-				['notnull' => false, 'unsigned' => true, 'default' => null]
-			);
-			$table->addIndex(['schema_id'], 'idx_bm_schema');
-			$output->info('Added schema_id column to openregister_bookmark_links');
-			$changed = true;
-		}
+		foreach (self::ADDED_COLUMNS as $column => $spec) {
+			if ($table->hasColumn($column) === true) {
+				continue;
+			}
 
-		if ($table->hasColumn('title') === false) {
-			$table->addColumn('title', Types::STRING, ['notnull' => false, 'length' => 512, 'default' => null]);
-			$output->info('Added title column to openregister_bookmark_links');
-			$changed = true;
-		}
+			$table->addColumn($column, $spec[0], $spec[1]);
+			if (isset($spec[2]) === true) {
+				$table->addIndex([$column], $spec[2]);
+			}
 
-		if ($table->hasColumn('url') === false) {
-			$table->addColumn('url', Types::TEXT, ['notnull' => false, 'default' => null]);
-			$output->info('Added url column to openregister_bookmark_links');
-			$changed = true;
-		}
-
-		if ($table->hasColumn('description') === false) {
-			$table->addColumn('description', Types::TEXT, ['notnull' => false, 'default' => null]);
-			$output->info('Added description column to openregister_bookmark_links');
-			$changed = true;
-		}
-
-		if ($table->hasColumn('tags') === false) {
-			$table->addColumn('tags', Types::JSON, ['notnull' => false, 'default' => null]);
-			$output->info('Added tags column to openregister_bookmark_links');
-			$changed = true;
-		}
-
-		if ($table->hasColumn('added_at') === false) {
-			$table->addColumn('added_at', Types::DATETIME, ['notnull' => false, 'default' => null]);
-			$output->info('Added added_at column to openregister_bookmark_links');
+			$output->info('Added ' . $column . ' column to openregister_bookmark_links');
 			$changed = true;
 		}
 

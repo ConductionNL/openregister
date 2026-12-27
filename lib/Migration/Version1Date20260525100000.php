@@ -58,6 +58,18 @@ use OCP\Migration\SimpleMigrationStep;
  */
 class Version1Date20260525100000 extends SimpleMigrationStep {
 	/**
+	 * The columns an older openregister_email_links table may lack, in the order they are added: type and options.
+	 *
+	 * @var array<string, array{0: string, 1: array<string, mixed>}>
+	 */
+	private const ADDED_COLUMNS = [
+		'schema_id' => [Types::BIGINT, ['notnull' => false, 'unsigned' => true, 'default' => null]],
+		'register_id' => [Types::BIGINT, ['notnull' => false, 'unsigned' => true, 'default' => null]],
+		'mail_date' => [Types::DATETIME, ['notnull' => false, 'default' => null]],
+		'metadata' => [Types::TEXT, ['notnull' => false, 'default' => null]],
+	];
+
+	/**
 	 * Change the database schema.
 	 *
 	 * @param IOutput $output Output for the migration process.
@@ -138,18 +150,48 @@ class Version1Date20260525100000 extends SimpleMigrationStep {
 	 * @return bool True when a column or index was added.
 	 */
 	private function extendEmailLinksTable(ISchemaWrapper $schema, IOutput $output): bool {
-		$table = $schema->getTable('openregister_email_links');
+		$columns = $this->addMissingColumns(schema: $schema, output: $output);
+		$indexes = $this->addMissingIndexes(schema: $schema, output: $output);
+
+		return $columns || $indexes;
+	}//end extendEmailLinksTable()
+
+	/**
+	 * Add the columns an older openregister_email_links table lacks, in order.
+	 *
+	 * @param ISchemaWrapper $schema The schema wrapper
+	 * @param IOutput        $output Migration output
+	 *
+	 * @return bool True when a column was added.
+	 */
+	private function addMissingColumns(ISchemaWrapper $schema, IOutput $output): bool {
+		$table   = $schema->getTable('openregister_email_links');
 		$changed = false;
 
-		if ($table->hasColumn('schema_id') === false) {
-			$table->addColumn(
-				'schema_id',
-				Types::BIGINT,
-				['notnull' => false, 'unsigned' => true, 'default' => null]
-			);
-			$output->info('Added schema_id column to openregister_email_links');
+		foreach (self::ADDED_COLUMNS as $column => $spec) {
+			if ($table->hasColumn($column) === true) {
+				continue;
+			}
+
+			$table->addColumn($column, $spec[0], $spec[1]);
+			$output->info('Added ' . $column . ' column to openregister_email_links');
 			$changed = true;
 		}
+
+		return $changed;
+	}//end addMissingColumns()
+
+	/**
+	 * Add the schema index and the unique message index an older openregister_email_links table lacks.
+	 *
+	 * @param ISchemaWrapper $schema The schema wrapper
+	 * @param IOutput        $output Migration output
+	 *
+	 * @return bool True when an index was added.
+	 */
+	private function addMissingIndexes(ISchemaWrapper $schema, IOutput $output): bool {
+		$table   = $schema->getTable('openregister_email_links');
+		$changed = false;
 
 		if ($table->hasIndex('idx_email_schema') === false) {
 			$table->addIndex(['schema_id'], 'idx_email_schema');
@@ -157,37 +199,12 @@ class Version1Date20260525100000 extends SimpleMigrationStep {
 			$changed = true;
 		}
 
-		if ($table->hasColumn('register_id') === false) {
-			$table->addColumn(
-				'register_id',
-				Types::BIGINT,
-				['notnull' => false, 'unsigned' => true, 'default' => null]
-			);
-			$output->info('Added register_id column to openregister_email_links');
-			$changed = true;
-		}
-
-		if ($table->hasColumn('mail_date') === false) {
-			$table->addColumn('mail_date', Types::DATETIME, ['notnull' => false, 'default' => null]);
-			$output->info('Added mail_date column to openregister_email_links');
-			$changed = true;
-		}
-
-		if ($table->hasColumn('metadata') === false) {
-			$table->addColumn('metadata', Types::TEXT, ['notnull' => false, 'default' => null]);
-			$output->info('Added metadata column to openregister_email_links');
-			$changed = true;
-		}
-
 		if ($table->hasIndex('idx_email_object_message') === false) {
-			$table->addUniqueIndex(
-				['object_uuid', 'mail_account_id', 'mail_message_id', 'mail_message_uid'],
-				'idx_email_object_message'
-			);
+			$table->addUniqueIndex(['object_uuid', 'mail_account_id', 'mail_message_id', 'mail_message_uid'], 'idx_email_object_message');
 			$output->info('Added idx_email_object_message unique index to openregister_email_links');
 			$changed = true;
 		}
 
 		return $changed;
-	}//end extendEmailLinksTable()
+	}//end addMissingIndexes()
 }//end class
