@@ -29,7 +29,7 @@ use ReflectionClass;
 /**
  * FlowRunService::baseContextFor() and the credential identity (7.5, 7.6).
  *
- * @spec openspec/changes/shared-credentials-and-flows/specs/flow-sharing/spec.md
+ * @spec openspec/specs/flow-sharing/spec.md
  */
 final class FlowRunCredentialContextTest extends TestCase {
 

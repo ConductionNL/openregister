@@ -64,7 +64,7 @@ final class CredentialDataWrites {
 	 *
 	 * @return JSONResponse The stored share list, or the static 500.
 	 *
-	 * @spec openspec/changes/shared-credentials-and-flows/specs/credential-sharing/spec.md#requirement-a-brokered-credential-carries-a-principal-share-list
+	 * @spec openspec/specs/credential-sharing/spec.md#requirement-a-brokered-credential-carries-a-principal-share-list
 	 */
 	public function saveShares(ObjectEntity $existing, array $sharedWith): JSONResponse {
 		$data = $existing->getObject();
@@ -87,7 +87,7 @@ final class CredentialDataWrites {
 	 *
 	 * @return array<string, mixed> The share payload.
 	 *
-	 * @spec openspec/changes/shared-credentials-and-flows/specs/credential-sharing/spec.md#requirement-a-brokered-credential-carries-a-principal-share-list
+	 * @spec openspec/specs/credential-sharing/spec.md#requirement-a-brokered-credential-carries-a-principal-share-list
 	 */
 	private function payloadOf(ObjectEntity $saved): array {
 		$data  = $saved->getObject();

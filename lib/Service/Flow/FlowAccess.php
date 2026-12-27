@@ -124,7 +124,7 @@ class FlowAccess implements FlowAccessInterface {
 	 *
 	 * @return array<int, string> Group ids.
 	 *
-	 * @spec openspec/changes/shared-credentials-and-flows/specs/flow-sharing/spec.md
+	 * @spec openspec/specs/flow-sharing/spec.md
 	 */
 	#[\Override]
 	public function groupIdsOf(IUser $user): array {

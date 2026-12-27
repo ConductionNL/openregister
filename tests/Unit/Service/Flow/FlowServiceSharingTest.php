@@ -54,7 +54,7 @@ use Psr\Log\LoggerInterface;
 /**
  * FlowService under flow sharing (shared-credentials-and-flows, groups 6 and 7).
  *
- * @spec openspec/changes/shared-credentials-and-flows/specs/flow-sharing/spec.md
+ * @spec openspec/specs/flow-sharing/spec.md
  */
 final class FlowServiceSharingTest extends TestCase {
 
@@ -196,7 +196,7 @@ final class FlowServiceSharingTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/shared-credentials-and-flows/specs/flow-sharing/spec.md#scenario-a-share-cannot-cross-a-tenant-boundary
+	 * @spec openspec/specs/flow-sharing/spec.md#scenario-a-share-cannot-cross-a-tenant-boundary
 	 */
 	public function testAShareCannotCrossATenantBoundary(): void {
 		// Control: the same recipient inside the flow's organisation finds it.

@@ -254,7 +254,7 @@ class FlowService implements FlowServiceInterface {
 	 * @throws FlowEditRefused When the caller sees it but does not own it.
 	 * @throws \InvalidArgumentException When the list or an entry is malformed.
 	 *
-	 * @spec openspec/changes/shared-credentials-and-flows/specs/flow-sharing/spec.md
+	 * @spec openspec/specs/flow-sharing/spec.md
 	 */
 	#[\Override]
 	public function updateShares(string $uuid, mixed $entries): Flow {
@@ -308,7 +308,7 @@ class FlowService implements FlowServiceInterface {
 	 *
 	 * @return array<int, Flow>
 	 *
-	 * @spec openspec/changes/shared-credentials-and-flows/specs/flow-sharing/spec.md
+	 * @spec openspec/specs/flow-sharing/spec.md
 	 */
 	#[\Override]
 	public function sharedWithCaller(ListQuery $query): array {
@@ -369,7 +369,7 @@ class FlowService implements FlowServiceInterface {
 	 *
 	 * @throws FlowEditRefused When the caller may not change it.
 	 *
-	 * @spec openspec/changes/shared-credentials-and-flows/specs/flow-sharing/spec.md
+	 * @spec openspec/specs/flow-sharing/spec.md
 	 */
 	#[\Override]
 	public function assertEditable(Flow $flow): void {

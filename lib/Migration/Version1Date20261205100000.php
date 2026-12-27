@@ -32,7 +32,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/shared-credentials-and-flows/specs/flow-sharing/spec.md
+ * @spec openspec/specs/flow-sharing/spec.md
  */
 
 declare(strict_types=1);
@@ -52,7 +52,7 @@ use Throwable;
 /**
  * Add the flow share columns and the run's credential identity; share existing flows as before.
  *
- * @spec openspec/changes/shared-credentials-and-flows/specs/flow-sharing/spec.md
+ * @spec openspec/specs/flow-sharing/spec.md
  */
 class Version1Date20261205100000 extends TargetedMigrationStep {
 

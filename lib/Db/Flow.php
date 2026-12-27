@@ -662,7 +662,7 @@ class Flow extends Entity implements JsonSerializable {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/shared-credentials-and-flows/specs/flow-sharing/spec.md
+	 * @spec openspec/specs/flow-sharing/spec.md
 	 */
 	public function applyShares(array $entries): void {
 		$entries = array_values($entries);
@@ -676,7 +676,7 @@ class Flow extends Entity implements JsonSerializable {
 	 *
 	 * @return string `runner` or `owner`.
 	 *
-	 * @spec openspec/changes/shared-credentials-and-flows/specs/flow-sharing/spec.md
+	 * @spec openspec/specs/flow-sharing/spec.md
 	 */
 	public function effectiveCredentialIdentity(): string {
 		if ($this->credentialIdentity === self::CREDENTIAL_IDENTITY_OWNER) {

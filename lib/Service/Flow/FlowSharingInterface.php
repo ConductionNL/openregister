@@ -37,7 +37,7 @@ interface FlowSharingInterface {
 	 *
 	 * @return Flow The stored flow.
 	 *
-	 * @spec openspec/changes/shared-credentials-and-flows/specs/flow-sharing/spec.md
+	 * @spec openspec/specs/flow-sharing/spec.md
 	 */
 	public function updateShares(string $uuid, mixed $entries): Flow;
 

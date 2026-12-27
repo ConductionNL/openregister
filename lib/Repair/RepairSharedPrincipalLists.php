@@ -15,7 +15,7 @@
  *
  * @link https://www.OpenRegister.app
  *
- * @spec openspec/changes/shared-credentials-and-flows/tasks.md
+ * @spec openspec/changes/archive/2026-12-27-shared-credentials-and-flows/tasks.md
  */
 
 declare(strict_types=1);
@@ -41,7 +41,7 @@ use Throwable;
  * the same lists, but flow sharing is not enabled yet (tasks group 6), so no
  * flow write path derives them; they join this step when it is.
  *
- * @spec openspec/changes/shared-credentials-and-flows/tasks.md
+ * @spec openspec/changes/archive/2026-12-27-shared-credentials-and-flows/tasks.md
  */
 class RepairSharedPrincipalLists implements IRepairStep {
 
@@ -71,7 +71,7 @@ class RepairSharedPrincipalLists implements IRepairStep {
 	 *
 	 * @return string
 	 *
-	 * @spec openspec/changes/shared-credentials-and-flows/tasks.md
+	 * @spec openspec/changes/archive/2026-12-27-shared-credentials-and-flows/tasks.md
 	 */
 	#[\Override]
 	public function getName(): string {
@@ -85,7 +85,7 @@ class RepairSharedPrincipalLists implements IRepairStep {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/shared-credentials-and-flows/tasks.md
+	 * @spec openspec/changes/archive/2026-12-27-shared-credentials-and-flows/tasks.md
 	 */
 	#[\Override]
 	public function run(IOutput $output): void {

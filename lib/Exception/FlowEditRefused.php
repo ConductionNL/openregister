@@ -19,7 +19,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/shared-credentials-and-flows/specs/flow-sharing/spec.md
+ * @spec openspec/specs/flow-sharing/spec.md
  */
 
 declare(strict_types=1);
@@ -31,7 +31,7 @@ use RuntimeException;
 /**
  * Refusal of an edit to a flow the caller does not own; the controller answers 403.
  *
- * @spec openspec/changes/shared-credentials-and-flows/specs/flow-sharing/spec.md
+ * @spec openspec/specs/flow-sharing/spec.md
  */
 class FlowEditRefused extends RuntimeException {
 

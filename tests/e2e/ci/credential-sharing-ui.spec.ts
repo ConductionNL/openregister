@@ -17,7 +17,7 @@
  * Users are the fixed e2e-owner / e2e-other accounts the seed command creates
  * (see object-sharing.spec.ts for why they are fixed).
  *
- * @spec openspec/changes/shared-credentials-and-flows/tasks.md
+ * @spec openspec/changes/archive/2026-12-27-shared-credentials-and-flows/tasks.md
  */
 import type { APIRequestContext, Browser, Page } from '@playwright/test'
 

@@ -71,7 +71,7 @@ interface FlowCatalogueInterface {
 	 *
 	 * @return array<int, Flow>
 	 *
-	 * @spec openspec/changes/shared-credentials-and-flows/specs/flow-sharing/spec.md
+	 * @spec openspec/specs/flow-sharing/spec.md
 	 */
 	public function sharedWithCaller(\OCA\OpenRegister\Kernel\Contracts\ListQuery $query): array;
 }//end interface

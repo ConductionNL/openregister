@@ -39,7 +39,7 @@ use Psr\Log\NullLogger;
 /**
  * Pins the shared-with-me selection: other owners only, a `use` grant by user or group.
  *
- * @spec openspec/changes/shared-credentials-and-flows/specs/credential-sharing/spec.md#requirement-shares-are-discoverable-by-owner-and-recipient
+ * @spec openspec/specs/credential-sharing/spec.md#requirement-shares-are-discoverable-by-owner-and-recipient
  */
 final class CredentialsSharedWithCallerTest extends TestCase {
 	/**

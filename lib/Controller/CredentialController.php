@@ -229,7 +229,7 @@ class CredentialController extends Controller {
 	 *
 	 * @return JSONResponse The share list, or a static error.
 	 *
-	 * @spec openspec/changes/shared-credentials-and-flows/specs/credential-sharing/spec.md#requirement-shares-are-discoverable-by-owner-and-recipient
+	 * @spec openspec/specs/credential-sharing/spec.md#requirement-shares-are-discoverable-by-owner-and-recipient
 	 */
 	#[NoAdminRequired]
 	public function shares(string $id): JSONResponse {
@@ -267,7 +267,7 @@ class CredentialController extends Controller {
 	 *
 	 * @return JSONResponse The stored share list, or a static error.
 	 *
-	 * @spec openspec/changes/shared-credentials-and-flows/specs/credential-sharing/spec.md#requirement-a-brokered-credential-carries-a-principal-share-list
+	 * @spec openspec/specs/credential-sharing/spec.md#requirement-a-brokered-credential-carries-a-principal-share-list
 	 */
 	#[NoAdminRequired]
 	public function updateShares(string $id): JSONResponse {
@@ -294,7 +294,7 @@ class CredentialController extends Controller {
 	 *
 	 * @return JSONResponse The credentials shared with the caller, or a static error.
 	 *
-	 * @spec openspec/changes/shared-credentials-and-flows/specs/credential-sharing/spec.md#requirement-shares-are-discoverable-by-owner-and-recipient
+	 * @spec openspec/specs/credential-sharing/spec.md#requirement-shares-are-discoverable-by-owner-and-recipient
 	 */
 	#[NoAdminRequired]
 	public function sharedWithMe(): JSONResponse {
@@ -652,7 +652,7 @@ class CredentialController extends Controller {
 	 *
 	 * @return CredentialShareRequest The helpers.
 	 *
-	 * @spec openspec/changes/shared-credentials-and-flows/specs/credential-sharing/spec.md
+	 * @spec openspec/specs/credential-sharing/spec.md
 	 */
 	private function shareRequest(): CredentialShareRequest {
 		return new CredentialShareRequest(services: $this->services, request: $this->request);

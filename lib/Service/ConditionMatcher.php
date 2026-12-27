@@ -352,7 +352,7 @@ class ConditionMatcher {
 	 * prevent. Callers MUST treat a null result as deny; the SQL emitter emits an
 	 * impossible predicate rather than dropping the condition.
 	 *
-	 * @spec openspec/changes/shared-credentials-and-flows/specs/flow-sharing/spec.md#requirement-the-single-object-and-list-access-decisions-agree
+	 * @spec openspec/specs/flow-sharing/spec.md#requirement-the-single-object-and-list-access-decisions-agree
 	 */
 	public function resolveDynamicValue(mixed $value): mixed {
 		if (isset($value[MemberOfResolver::OPERATOR]) === true) {

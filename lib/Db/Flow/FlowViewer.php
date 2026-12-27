@@ -17,7 +17,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/shared-credentials-and-flows/specs/flow-sharing/spec.md
+ * @spec openspec/specs/flow-sharing/spec.md
  */
 
 declare(strict_types=1);
@@ -33,7 +33,7 @@ use OCA\OpenRegister\Db\Flow;
  *
  * Administrators get no viewer at all: a null viewer means no restriction.
  *
- * @spec openspec/changes/shared-credentials-and-flows/specs/flow-sharing/spec.md
+ * @spec openspec/specs/flow-sharing/spec.md
  */
 final readonly class FlowViewer {
 
@@ -61,7 +61,7 @@ final readonly class FlowViewer {
 	 *
 	 * @return bool
 	 *
-	 * @spec openspec/changes/shared-credentials-and-flows/specs/flow-sharing/spec.md
+	 * @spec openspec/specs/flow-sharing/spec.md
 	 */
 	public function sees(Flow $flow): bool {
 		$owner = trim((string)$flow->getOwner());
@@ -85,7 +85,7 @@ final readonly class FlowViewer {
 	 *
 	 * @return bool
 	 *
-	 * @spec openspec/changes/shared-credentials-and-flows/specs/flow-sharing/spec.md
+	 * @spec openspec/specs/flow-sharing/spec.md
 	 */
 	public function mayEdit(Flow $flow): bool {
 		$owner = trim((string)$flow->getOwner());
@@ -103,7 +103,7 @@ final readonly class FlowViewer {
 	 *
 	 * @return bool
 	 *
-	 * @spec openspec/changes/shared-credentials-and-flows/specs/flow-sharing/spec.md
+	 * @spec openspec/specs/flow-sharing/spec.md
 	 */
 	public function mayRun(Flow $flow): bool {
 		$owner = trim((string)$flow->getOwner());

@@ -368,7 +368,7 @@ class FlowMapper extends QBMapper implements FlowMapperInterface {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/shared-credentials-and-flows/specs/flow-sharing/spec.md
+	 * @spec openspec/specs/flow-sharing/spec.md
 	 */
 	private function applyViewer(IQueryBuilder $qb, FlowSelection $selection): void {
 		$viewer = $selection->viewer;

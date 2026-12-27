@@ -15,7 +15,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/shared-credentials-and-flows/specs/flow-sharing/spec.md
+ * @spec openspec/specs/flow-sharing/spec.md
  */
 
 declare(strict_types=1);
@@ -34,7 +34,7 @@ use OCA\OpenRegister\Db\Flow;
  * Owner mode is safe to offer only because running somebody else's flow now
  * takes a `run` share (group 6, design D13).
  *
- * @spec openspec/changes/shared-credentials-and-flows/specs/flow-sharing/spec.md
+ * @spec openspec/specs/flow-sharing/spec.md
  */
 final class FlowCredentialIdentity {
 
@@ -53,7 +53,7 @@ final class FlowCredentialIdentity {
 	 *
 	 * @return string|null The uid, or null when there is none.
 	 *
-	 * @spec openspec/changes/shared-credentials-and-flows/specs/flow-sharing/spec.md
+	 * @spec openspec/specs/flow-sharing/spec.md
 	 */
 	public static function resolve(?Flow $flow, ?string $runAs): ?string {
 		if ($flow !== null && $flow->effectiveCredentialIdentity() === Flow::CREDENTIAL_IDENTITY_OWNER) {

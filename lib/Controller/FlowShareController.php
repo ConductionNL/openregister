@@ -15,7 +15,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/shared-credentials-and-flows/specs/flow-sharing/spec.md
+ * @spec openspec/specs/flow-sharing/spec.md
  */
 
 declare(strict_types=1);
@@ -45,7 +45,7 @@ use OCP\IRequest;
  * edit. Every read goes through `FlowService::find()`, so a flow the caller
  * cannot see answers 404 exactly like one that does not exist.
  *
- * @spec openspec/changes/shared-credentials-and-flows/specs/flow-sharing/spec.md
+ * @spec openspec/specs/flow-sharing/spec.md
  */
 class FlowShareController extends Controller {
 
@@ -78,7 +78,7 @@ class FlowShareController extends Controller {
 	 *
 	 * @return JSONResponse `{ owner, sharedWith }`, 403 or 404.
 	 *
-	 * @spec openspec/changes/shared-credentials-and-flows/specs/flow-sharing/spec.md
+	 * @spec openspec/specs/flow-sharing/spec.md
 	 */
 	#[NoAdminRequired]
 	#[NoCSRFRequired]
@@ -111,7 +111,7 @@ class FlowShareController extends Controller {
 	 *
 	 * @return JSONResponse `{ owner, sharedWith }`, 400, 403 or 404.
 	 *
-	 * @spec openspec/changes/shared-credentials-and-flows/specs/flow-sharing/spec.md
+	 * @spec openspec/specs/flow-sharing/spec.md
 	 */
 	#[NoAdminRequired]
 	public function updateShares(string $id): JSONResponse {
@@ -138,7 +138,7 @@ class FlowShareController extends Controller {
 	 *
 	 * @return JSONResponse `{ results, limit, offset }`.
 	 *
-	 * @spec openspec/changes/shared-credentials-and-flows/specs/flow-sharing/spec.md
+	 * @spec openspec/specs/flow-sharing/spec.md
 	 */
 	#[NoAdminRequired]
 	#[NoCSRFRequired]

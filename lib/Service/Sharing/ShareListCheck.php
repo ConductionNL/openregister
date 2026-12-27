@@ -26,7 +26,7 @@ namespace OCA\OpenRegister\Service\Sharing;
  * The raw `sharedWith` value and the permissions that satisfy
  * {@see SharePrincipalDeriver::grants()}.
  *
- * @spec openspec/changes/shared-credentials-and-flows/specs/credential-sharing/spec.md#requirement-a-brokered-credential-carries-a-principal-share-list
+ * @spec openspec/specs/credential-sharing/spec.md#requirement-a-brokered-credential-carries-a-principal-share-list
  */
 final class ShareListCheck {
 

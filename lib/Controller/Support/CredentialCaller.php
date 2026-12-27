@@ -25,7 +25,7 @@ namespace OCA\OpenRegister\Controller\Support;
 /**
  * The principal a share list is judged for: the caller and their groups.
  *
- * @spec openspec/changes/shared-credentials-and-flows/specs/credential-sharing/spec.md#requirement-shares-are-discoverable-by-owner-and-recipient
+ * @spec openspec/specs/credential-sharing/spec.md#requirement-shares-are-discoverable-by-owner-and-recipient
  */
 final readonly class CredentialCaller {
 	/**
@@ -34,7 +34,7 @@ final readonly class CredentialCaller {
 	 * @param string   $uid    The caller's user id.
 	 * @param string[] $groups The caller's group ids.
 	 *
-	 * @spec openspec/changes/shared-credentials-and-flows/specs/credential-sharing/spec.md#requirement-shares-are-discoverable-by-owner-and-recipient
+	 * @spec openspec/specs/credential-sharing/spec.md#requirement-shares-are-discoverable-by-owner-and-recipient
 	 */
 	public function __construct(
 		public string $uid,

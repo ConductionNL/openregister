@@ -228,7 +228,7 @@ class OperatorEvaluator {
 	 *
 	 * @return bool True when the object's array contains the operand (or any of them).
 	 *
-	 * @spec openspec/changes/shared-credentials-and-flows/specs/flow-sharing/spec.md#requirement-the-single-object-and-list-access-decisions-agree
+	 * @spec openspec/specs/flow-sharing/spec.md#requirement-the-single-object-and-list-access-decisions-agree
 	 *
 	 * @SuppressWarnings(PHPMD.UnusedPrivateMethod) Dispatched by name from the operator map.
 	 */

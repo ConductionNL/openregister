@@ -1676,7 +1676,7 @@ class CredentialBrokerService implements CredentialBrokerInterface, CredentialBr
 	 *
 	 * @return bool True when a share admits the acting identity.
 	 *
-	 * @spec openspec/changes/shared-credentials-and-flows/specs/credential-broker/spec.md#requirement-share-principal-broker-guard
+	 * @spec openspec/specs/credential-broker/spec.md#requirement-share-principal-broker-guard
 	 */
 	private function sharedPrincipalAdmits(array $data, CredentialAdmissionRequest $ask): bool {
 		$sharedWith = ($data[SharePrincipalDeriver::PROP_SHARED_WITH] ?? null);

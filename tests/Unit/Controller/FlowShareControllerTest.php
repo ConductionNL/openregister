@@ -34,7 +34,7 @@ use PHPUnit\Framework\TestCase;
 /**
  * Status codes and bodies of GET/PUT /api/flows/{id}/shares and GET /api/flows/shared-with-me.
  *
- * @spec openspec/changes/shared-credentials-and-flows/specs/flow-sharing/spec.md
+ * @spec openspec/specs/flow-sharing/spec.md
  */
 final class FlowShareControllerTest extends TestCase {
 
