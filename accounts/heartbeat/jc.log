@@ -796,6 +796,15 @@ pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present
 2026-12-27T05:39:42Z jc-8 end ConductionNL/openregister#16981 NotificationPreferenceService coupling 15 to 12 in #18444; #16962 two units McCabe 8 to 4 (#18450) and 6 to 4 (#18452)
 - 2026-12-27T05:39:42Z jc-8 run-end 29m reason:other: every remaining CBO and complexity unit found in the touched dirs already has an open PR, review queue empty stories:ConductionNL/openregister#16981,ConductionNL/openregister#16962
 - 2026-12-27T05:24:18Z jc-1 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
+- 2026-12-27T05:49:24Z jc-1 end launchpad#4810,pipelinq#5945/5946 slices: PRs launchpad#4842/4843/4844, pipelinq#5998/6000/6002 (Refs, into feature/refactoring)
+- 2026-12-27T05:49:24Z jc-1 run-end 31m reason:other: no reviewable PR for this account and no ready feature story fit; spent on refactoring slices, stopped after the slices that fit stories:ConductionNL/launchpad#4810,ConductionNL/pipelinq#5945,ConductionNL/pipelinq#5946
 2026-12-27T05:31:16Z jc-2 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
 2026-12-27T05:35:23Z jc-2 end openregister#16887,#16888,#17230 reds were main drift (Newman fix waits on #17875); updated branches
 - 2026-12-27T05:35:23Z jc-2 run-end 12m reason:short-run stories:ConductionNL/openregister#16887,16888,17230
+2026-12-27T05:39:15Z jc-3 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
+2026-12-27T06:14:02Z jc-3 end ConductionNL/.github#1269 test PR openregister#18459 waiting on CI
+- 2026-12-27T06:14:02Z jc-3 run-end 37m reason:ci-backlog stories:ConductionNL/.github#1269
+2026-12-27T05:46:16Z jc-4 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
+- 2026-12-27T05:52:37Z jc-4 run-end 17m reason:push-and-PR-for-.github#1271-refused-by-safety-check stories:ConductionNL/portaliq#5546,ConductionNL/.github#1271
+2026-12-27T06:06:42Z jc-7 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
+2026-12-27T06:13:06Z jc-8 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
