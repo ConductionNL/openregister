@@ -308,3 +308,4 @@ pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present
 2026-12-27T01:31:45Z jc-5 end ConductionNL/decidiq#3237 reviewed 9 PRs (all approved: portaliq#5424, learniq#3686/#3669, thematiq#3848, launchpad#4798/#4792, pipelinq#5802/#5806/#5807/#5809), accepted integriq#5403, ten coverage slices #3335 #3338 #3340 #3344 #3345 #3348 #3352 #3353 #3355 #3358 #3359 #3361, opened story decidiq#3346
 - 2026-12-27T01:31:45Z jc-5 run-end 37m reason:other: review queue emptied, then coverage slices on decidiq#3237 until the run budget stories:ConductionNL/decidiq#3237,ConductionNL/portaliq#5324
 2026-12-27T02:56:05Z jc-5 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
+- 2026-12-27T03:07:52Z jc-5 end ConductionNL/thematiq#3853 PR #3870 opened non-draft
