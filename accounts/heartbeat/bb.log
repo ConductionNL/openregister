@@ -1053,13 +1053,28 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 2026-12-27T19:24:07Z bb-6 end ConductionNL/shillinq#4222 slice PR #4736 (listener routing tests)
 - 2026-12-27T19:24:07Z bb-6 run-end 25m reason:other: effort-limited, one coverage slice built; .github#1281 awaits review stories:ConductionNL/shillinq#4222,ConductionNL/.github#1280
 2026-12-27T19:26:04Z bb-7 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-27T19:33:22Z bb-4 end ConductionNL/portaliq#5335 head/overflow/timeline/reply card on branch 0161bc94, render pending; reviewed shillinq#4738 (approved); opened pipelinq#6251
+- 2026-12-27T19:33:22Z bb-4 run-end 36m reason:other: render stack stuck, stories:ConductionNL/portaliq#5335,ConductionNL/pipelinq#6251
 2026-12-27T19:31:41Z bb-8 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-27T19:40:42Z bb-7 end ConductionNL/openregister#17011 listener entry slice in PR #19170 (exposed 36298 -> 36047)
 - 2026-12-27T19:40:42Z bb-7 run-end 43m reason:other: time used, slice done, claim kept stories:ConductionNL/openregister#17011
 2026-12-27T19:33:22Z bb-4 end ConductionNL/portaliq#5335 head/overflow/timeline/reply card on branch 0161bc94, render pending; reviewed shillinq#4738 (approved); opened pipelinq#6251
 - 2026-12-27T19:33:22Z bb-4 run-end 36m reason:other: render stack stuck, stories:ConductionNL/portaliq#5335,ConductionNL/pipelinq#6251
 2026-12-27T19:31:41Z bb-8 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-27T19:43:58Z bb-1 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-27T19:54:05Z bb-1 end ConductionNL/versioniq#1207 coverage slice already on feature/test-coverage, commented
+- 2026-12-27T19:54:05Z bb-1 run-end 20m reason:other: reviews posted (portaliq#5308, #5451), queue emptied by siblings, no buildable slice left stories:ConductionNL/versioniq#1207
 2026-12-27T19:47:40Z bb-5 end ConductionNL/shillinq#4418 PR #4739 opened; ConductionNL/shillinq#4474 backend hold pushed on feature/4474/bounded-catch-up-holds-older-periods, detail actions next
 - 2026-12-27T19:47:40Z bb-5 run-end 37m reason:other: time used on reviews (launchpad promotion, filinq#3318, hermiq#2832-2834 approved) and two stories stories:ConductionNL/shillinq#4418,ConductionNL/shillinq#4474
 2026-12-27T19:50:45Z bb-2 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 - 2026-12-27T20:30:08Z bb-2 run-end 47m reason:story-done-next-taken stories:ConductionNL/openregister#18587
+2026-12-27T20:04:48Z bb-4 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-27T20:11:55Z bb-5 start
+pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-27T20:12:16Z bb-8 end ConductionNL/portaliq#5269 first signed-in render of PtEnvironment (list and record page, nl/en, 1440/390) with gap list; portaliq#5670 (line table scrolls on a phone), portaliq#5671 (back-ups once, on top of #5654); record-page tabs drawn on branch feature/5269/record-page-head-tabs (no PR, current tab next); claim kept
+2026-12-27T20:12:16Z bb-8 end reviews: approved buildiq#2731 buildiq#2729 shillinq#4747; render check noted on portaliq#5380
+- 2026-12-27T20:12:16Z bb-8 run-end 41m reason:story-done-next-taken stories:ConductionNL/portaliq#5269
+- 2026-12-27T20:18:02Z bb-5 run-end 14m reason:other: auto mode blocked posting a review I had not read in full; claim released, no story built stories:openregister#17546
+2026-12-27T20:18:41Z bb-6 start
+pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-27T20:25:42Z bb-6 run-end 27m reason:other: hermiq#2657 slice pushed, continue blocked on openregister#19185 stories:ConductionNL/hermiq#2657
