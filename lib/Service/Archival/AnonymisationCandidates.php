@@ -138,19 +138,28 @@ final class AnonymisationCandidates {
 		}
 
 		$retention = ($object->getRetention() ?? []);
-		$hold      = self::arrayAt(source: $retention, key: 'legalHold');
-		$marker    = self::arrayAt(source: $retention, key: self::MARKER_KEY);
-
 		return [
-			'uuid'         => (string)$object->getUuid(),
-			'payload'      => ($object->getObject()),
-			'annotation'   => $this->profileBlock(schema: $schema),
-			'profileName'  => (string)($schema->getSlug() ?? $schema->getTitle() ?? ''),
-			'marker'       => $marker,
+			'uuid'        => (string)$object->getUuid(),
+			'payload'     => ($object->getObject()),
+			'annotation'  => $this->profileBlock(schema: $schema),
+			'profileName' => (string)($schema->getSlug() ?? $schema->getTitle() ?? ''),
+			'marker'      => self::arrayAt(source: $retention, key: self::MARKER_KEY),
+		] + self::holdFields(hold: self::arrayAt(source: $retention, key: 'legalHold'));
+	}//end candidateOf()
+
+	/**
+	 * Whether a candidate is under an active legal hold, and why.
+	 *
+	 * @param array<mixed> $hold The record's legal hold block.
+	 *
+	 * @return array{hasLegalHold: bool, holdReason: string}
+	 */
+	private static function holdFields(array $hold): array {
+		return [
 			'hasLegalHold' => (($hold['active'] ?? false) === true),
 			'holdReason'   => (string)($hold['reason'] ?? ''),
 		];
-	}//end candidateOf()
+	}//end holdFields()
 
 	/**
 	 * The array stored under a key, or an empty array when it is missing or not an array.
