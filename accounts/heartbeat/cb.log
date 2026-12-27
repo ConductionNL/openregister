@@ -31,3 +31,5 @@ pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=pre
 2026-12-27T20:51:29Z cb-3 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-27T20:55:42Z cb-3 end ConductionNL/dossiq#10565 PR 10698 opened
 - 2026-12-27T20:55:42Z cb-3 run-end 22m reason:other: story built, PR open; continuing ladder was cut short stories:ConductionNL/dossiq#10565
+- 2026-12-27T21:29:31Z cb-2 end filinq#3264,openregister#17432,stackiq#3262 PRs filinq#3323 openregister#19240 stackiq#3378 plus versioniq slice #1305
+- 2026-12-27T21:29:31Z cb-2 run-end 44m reason:other: ladder worked, no free review or ready story left to claim stories:ConductionNL/filinq#3264,ConductionNL/openregister#17432,ConductionNL/stackiq#3262,ConductionNL/versioniq#1207
