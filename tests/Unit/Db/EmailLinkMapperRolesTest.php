@@ -25,6 +25,7 @@ namespace OCA\OpenRegister\Tests\Unit\Db;
 
 use OCA\OpenRegister\Db\EmailLinkMapper;
 use OCA\OpenRegister\Db\EmailLink\EmailLinkFinderInterface;
+use OCA\OpenRegister\Db\EmailLink\EmailLinkMessageIdMapper;
 use OCA\OpenRegister\Db\EmailLink\EmailLinkMessageIdsInterface;
 use OCA\OpenRegister\Db\EmailLink\EmailLinkObjectListingInterface;
 use OCA\OpenRegister\Db\EmailLink\EmailLinkWritesInterface;
@@ -33,14 +34,14 @@ use PHPUnit\Framework\TestCase;
 use ReflectionClass;
 
 /**
- * The split keeps the whole mapper contract: every role is extended, every method is declared once.
+ * The split keeps the whole mapper contract: every role is extended, every method is declared once;
+ * the message-id role is served by EmailLinkMessageIdMapper.
  */
 final class EmailLinkMapperRolesTest extends TestCase {
 
 	private const ROLES = [
 		EmailLinkFinderInterface::class,
 		EmailLinkObjectListingInterface::class,
-		EmailLinkMessageIdsInterface::class,
 		EmailLinkWritesInterface::class,
 	];
 
@@ -53,9 +54,14 @@ final class EmailLinkMapperRolesTest extends TestCase {
 		$this->assertContains(EmailLinkMapperInterface::class, class_implements(EmailLinkMapper::class));
 	}
 
+	public function testTheMessageIdRoleLivesOnItsOwnMapper(): void {
+		$this->assertNotContains(EmailLinkMessageIdsInterface::class, class_implements(EmailLinkMapper::class));
+		$this->assertContains(EmailLinkMessageIdsInterface::class, class_implements(EmailLinkMessageIdMapper::class));
+	}
+
 	public function testEveryMethodLivesInExactlyOneRole(): void {
 		$declared = [];
-		foreach (self::ROLES as $role) {
+		foreach ([...self::ROLES, EmailLinkMessageIdsInterface::class] as $role) {
 			foreach ((new ReflectionClass($role))->getMethods() as $method) {
 				$declared[] = $method->getName();
 			}

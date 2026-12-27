@@ -652,11 +652,21 @@ deptrac:
         - type: directory
           value: 'lib/Controller/Support/PersonalTokenGrantCallers[.]php$'
         - type: directory
+          value: 'lib/Controller/Support/PersonalTokenGrantCeilingCheck[.]php$'
+        - type: directory
           value: 'lib/Controller/Support/PersonalTokenGrantIssuing[.]php$'
+        - type: directory
+          value: 'lib/Controller/Support/PersonalTokenGrantPreviewer[.]php$'
         - type: directory
           value: 'lib/Controller/Support/PersonalTokenGrantPreviewing[.]php$'
         - type: directory
+          value: 'lib/Controller/Support/PersonalTokenGrantView[.]php$'
+        - type: directory
+          value: 'lib/Controller/Support/PersonalTokenGrantWriter[.]php$'
+        - type: directory
           value: 'lib/Controller/Support/PersonalTokenGrantsServices[.]php$'
+        - type: directory
+          value: 'lib/Controller/Support/PersonalTokenPasswordResolver[.]php$'
         - type: directory
           value: 'lib/Controller/Support/PrecompressedJson[.]php$'
         - type: directory
@@ -5462,6 +5472,10 @@ deptrac:
         - type: directory
           value: 'lib/Controller/Support/PublicObjectExport[.]php$'
         - type: directory
+          value: 'lib/Controller/Support/RecordPdfDownload[.]php$'
+        - type: directory
+          value: 'lib/Controller/Support/RecordPdfFailures[.]php$'
+        - type: directory
           value: 'lib/Controller/Support/RecordTemplatesControllerServices[.]php$'
         - type: directory
           value: 'lib/Controller/Support/RepositoryCallFailure[.]php$'
@@ -7363,6 +7377,8 @@ deptrac:
           value: 'lib/Files/Service/TextExtraction/EntityRecognitionRules[.]php$'
         - type: directory
           value: 'lib/Files/Service/TextExtraction/EntityRecognitionStores[.]php$'
+        - type: directory
+          value: 'lib/Files/Service/TextExtraction/ExtractionTarget[.]php$'
         - type: directory
           value: 'lib/Files/Service/TextExtraction/FileTextReader[.]php$'
         - type: directory
