@@ -40,6 +40,9 @@ use OCA\OpenRegister\Service\Flow\Nodes\FlowNodePresentation;
 
 /**
  * @covers \OCA\OpenRegister\Service\Flow\Nodes\ObjectReadNode
+ * @uses \OCA\OpenRegister\Service\Flow\Nodes\ObjectReadOwner
+ * @uses \OCA\OpenRegister\Service\Flow\Nodes\ObjectReadPass
+ * @uses \OCA\OpenRegister\Service\Flow\Nodes\ObjectReadRunResolver
  * @uses \OCA\OpenRegister\Db\ObjectEntity
  * @uses \OCA\OpenRegister\Db\Register
  * @uses \OCA\OpenRegister\Db\Schema
