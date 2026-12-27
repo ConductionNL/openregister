@@ -1619,3 +1619,4 @@ pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present
 2026-12-27T17:21:23Z dd-2 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-27T17:22:49Z dd-6 end ConductionNL/openregister#16983 reviews: approved #18524, #18963, #18930 and #18933; built the CredentialBrokerService coupling slice #18974 (mint path into CredentialMinting with its own test, coupling 47 to 44)
 - 2026-12-27T17:22:49Z dd-6 run-end 36m reason:other: review queue claimed out by other workers and the next CredentialBroker part (guard chain) needs a design choice stories:ConductionNL/openregister#16983,ConductionNL/openregister#17011
+2026-12-27T17:28:09Z dd-3 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
