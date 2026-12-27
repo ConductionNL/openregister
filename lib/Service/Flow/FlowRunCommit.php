@@ -259,7 +259,7 @@ class FlowRunCommit {
 	 * @return array<string, int> The marking after.
 	 *
 	 * @spec openspec/specs/flow-parallel-streams/spec.md#requirement-a-marking-must-be-written-as-a-delta-never-as-a-whole-overwrite
-	 * @spec openspec/changes/flow-token-semantics/specs/flow-token-semantics/spec.md
+	 * @spec openspec/changes/archive/2026-12-24-flow-token-semantics/specs/flow-token-semantics/spec.md
 	 */
 	private static function markingAfter(array $marking, FlowFiring $firing): array {
 		foreach ($firing->froms as $from) {
@@ -477,7 +477,7 @@ class FlowRunCommit {
 	private function applyDerivedStatus(FlowRun $run, FlowStreamRelease $release): array {
 		$streams = $this->rows->streams->findByRun(runUuid: (string)$run->getUuid());
 		$status = self::projectedStatus(streams: $streams, enabled: $release->enabled);
-		if ($this->holdsForeignClaim(run: $run, owner: $release->owner) === true) {
+		if ($this->holdsForeignClaim(run: $run, owner: $release->owner) === true || self::heldQueued(run: $run, status: $status) === true) {
 			$status = FlowRun::STATUS_RUNNING;
 		}
 
@@ -491,6 +491,23 @@ class FlowRunCommit {
 
 		return $streams;
 	}//end applyDerivedStatus()
+
+	/**
+	 * Whether a run its caller walks itself (a waited sub-flow) would show as queued between its steps.
+	 *
+	 * Shown as queued, the flow worker would take it up and walk it beside its caller, firing its
+	 * remaining steps twice; it stays running until its caller's walk ends.
+	 *
+	 * @param FlowRun $run    The run, locked.
+	 * @param string  $status The status the streams project.
+	 *
+	 * @return bool True when the run is held and would show as queued.
+	 *
+	 * @spec openspec/changes/flow-iteration-slices/specs/flow-iteration/spec.md
+	 */
+	private static function heldQueued(FlowRun $run, string $status): bool {
+		return $status === FlowRun::STATUS_QUEUED && ((($run->getContext() ?? [])[FlowRunQueueOptions::HELD_BY_CALLER] ?? false) === true);
+	}//end heldQueued()
 
 	/**
 	 * Whether another pass holds a live claim on this run.

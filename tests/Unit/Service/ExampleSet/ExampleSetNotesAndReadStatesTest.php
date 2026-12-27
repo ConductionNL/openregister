@@ -42,6 +42,7 @@ use PHPUnit\Framework\Attributes\DataProvider;
  * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetOwnFilesAccount
  * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetFlows
  * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetInstance
+ * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetOrganisationCreator
  * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetLock
  * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetOrder
  * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetParties

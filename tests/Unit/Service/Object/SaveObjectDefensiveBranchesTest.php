@@ -643,6 +643,15 @@ final class SaveObjectDefensiveBranchesTest extends TestCase {
 		);
 	}
 
+	public function testAFloorThatCannotBeReadForAnotherReasonRefusesTheSave(): void {
+		$this->unified->expects($this->once())->method('find')->willThrowException(new RuntimeException('database gone'));
+
+		$this->expectException(RuntimeException::class);
+		$this->expectExceptionMessage('database gone');
+
+		$this->call('guardClassificationFloor', self::saveCall(null, self::floorSchema(), ['vertrouwelijkheidaanduiding' => 'openbaar', 'documentType' => 'type-1']));
+	}
+
 	public function testArchivalMetadataThatFailsKeepsTheObjectAndLogs(): void {
 		$retention = $this->createMock(RecordRetentionStampsInterface::class);
 		$retention->expects($this->once())->method('guardClassificationOverride');

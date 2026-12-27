@@ -68,7 +68,7 @@ use Psr\Log\LoggerInterface;
  * @uses \OCA\OpenRegister\Service\Import\ImportRowPayload
  * @uses \OCA\OpenRegister\Service\Import\ImportRun
  * @uses \OCA\OpenRegister\Service\Import\ImportSourceCheck
- * @uses \OCA\OpenRegister\Service\Import\MatchQuery
+ * @uses \OCA\OpenRegister\Kernel\Contracts\Core\Import\MatchQuery
  * @uses \OCA\OpenRegister\Service\Import\MatchResolver
  * @uses \OCA\OpenRegister\Service\Import\RowImportTarget
  * @uses \OCA\OpenRegister\Service\Import\SourceRowReader

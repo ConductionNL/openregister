@@ -386,7 +386,7 @@ class AntiJoinNode extends LogicNodeBase implements IFlowNode, AntiJoinNodeInter
 	 *
 	 * @return mixed The side.
 	 *
-	 * @spec openspec/changes/flow-token-semantics/specs/flow-token-semantics/spec.md
+	 * @spec openspec/changes/archive/2026-12-24-flow-token-semantics/specs/flow-token-semantics/spec.md
 	 */
 	private static function sideOf(array $item, string $sideField): mixed {
 		if ($sideField === '') {

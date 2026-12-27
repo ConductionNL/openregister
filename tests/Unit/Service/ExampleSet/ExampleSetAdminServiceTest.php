@@ -208,6 +208,20 @@ class ExampleSetAdminServiceTest extends TestCase {
 		$this->assertSame(1000, $run['finishedAt']);
 	}
 
+	public function testRunQueuedRecordsThePeakMemoryAndTheLimit(): void {
+		$this->lock->method('hold')->willReturn(true);
+		$this->service->start(action: 'remove', set: 'conduction', adopt: []);
+		$this->remover->method('remove')
+			->willReturn(['installed' => true, 'removed' => ['objects' => 3], 'left' => [], 'failed' => []]);
+
+		$this->service->runQueued(set: 'conduction');
+
+		$run = $this->service->status(set: 'conduction');
+		$this->assertIsInt($run['peakMemory']);
+		$this->assertGreaterThan(0, $run['peakMemory']);
+		$this->assertSame((string) ini_get('memory_limit'), $run['memoryLimit']);
+	}
+
 	public function testRunQueuedIgnoresASetThatIsNotQueued(): void {
 		$this->installer->expects($this->never())->method('install');
 		$this->remover->expects($this->never())->method('remove');

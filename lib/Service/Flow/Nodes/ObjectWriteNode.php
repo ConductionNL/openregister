@@ -17,9 +17,12 @@
  * THE THREE THINGS THIS NODE REFUSES TO DO
  * ----------------------------------------
  *  1. **Write without an owner.** Every write runs as `context.triggeredBy`,
- *     passed explicitly. No system user, no `runAsSystem()`, no owner named in
- *     the step's own configuration. A flow is authored data; if a flow could
- *     write past RBAC then authoring a flow would be a privilege escalation.
+ *     passed explicitly. No system user, no `runAsSystem()`, no acting user
+ *     named in the step's own configuration. A flow is authored data; if a flow
+ *     could write past RBAC then authoring a flow would be a privilege escalation.
+ *     The `owner` option names who OWNS the written object, never who writes
+ *     it: the run identity still writes, and may only name an owner where it may
+ *     assign records ({@see ObjectWriteOwner}).
  *     A run with no resolvable owner writes nothing and says why — which is a
  *     live state today, since MCP-triggered runs carry a null `triggeredBy`
  *     (ConductionNL/openregister#2158).
@@ -183,6 +186,11 @@ class ObjectWriteNode extends ObjectNodeBase implements IFlowNode, ObjectWriteNo
 	public const RIGHT_DELETE = 'flow.node.object-delete';
 
 	/**
+	 * The right an author needs to put a step that names the written object's owner in a flow.
+	 */
+	public const RIGHT_OWNER = 'flow.node.object-owner';
+
+	/**
 	 * Patch an existing object resolved through the configured match.
 	 *
 	 * @var string
@@ -242,6 +250,7 @@ class ObjectWriteNode extends ObjectNodeBase implements IFlowNode, ObjectWriteNo
 		'lifecycle',
 		'itemOutcomes',
 		'inputs',
+		'owner',
 	];
 
 	/**
@@ -336,6 +345,13 @@ class ObjectWriteNode extends ObjectNodeBase implements IFlowNode, ObjectWriteNo
 	private ObjectWriteSimulatedValidation $simulatedValidation;
 
 	/**
+	 * Resolves, guards and applies the owner a step names.
+	 *
+	 * @var ObjectWriteOwner
+	 */
+	private ObjectWriteOwner $owners;
+
+	/**
 	 * Constructor.
 	 *
 	 * @param ObjectWriteStores    $stores       Performs every write, and resolves the configured
@@ -373,6 +389,7 @@ class ObjectWriteNode extends ObjectNodeBase implements IFlowNode, ObjectWriteNo
 	private function wirePlatformServices(ObjectWritePlatform $platform, IL10N $l10n): void {
 		$this->lifecycle = new ObjectWriteLifecycleImport(platform: $platform, l10n: $l10n);
 		$this->simulatedValidation = new ObjectWriteSimulatedValidation(validator: $platform->validator);
+		$this->owners = new ObjectWriteOwner(platform: $platform, l10n: $l10n);
 	}//end wirePlatformServices()
 
 	/**
@@ -580,7 +597,10 @@ class ObjectWriteNode extends ObjectNodeBase implements IFlowNode, ObjectWriteNo
 
 		$plan = $this->writePlan(config: $call->config, context: $call->context);
 
-		return $this->objects->runAs($plan->owner, fn (): array => $this->simulateItems(items: $call->items, plan: $plan));
+		return $this->objects->runAs($plan->owner, function () use ($call, $plan): array {
+			$this->owners->guard(plan: $plan);
+			return $this->simulateItems(items: $call->items, plan: $plan);
+		});
 	}//end simulate()
 
 	/**
@@ -661,7 +681,10 @@ class ObjectWriteNode extends ObjectNodeBase implements IFlowNode, ObjectWriteNo
 	 * @return array The written items.
 	 */
 	private function writeAs(array $items, ObjectWritePlan $plan): array {
-		$written = $this->objects->runAs($plan->owner, fn (): array => $this->writeAll(items: $items, plan: $plan));
+		$written = $this->objects->runAs($plan->owner, function () use ($items, $plan): array {
+			$this->owners->guard(plan: $plan);
+			return $this->writeAll(items: $items, plan: $plan);
+		});
 		$this->recordSubject(written: $written, plan: $plan);
 
 		return $written;
@@ -931,6 +954,8 @@ class ObjectWriteNode extends ObjectNodeBase implements IFlowNode, ObjectWriteNo
 			$plan->countSave(matched: $item->matched !== null);
 		}
 
+		$plan->counts['ownerChanged'] += (int)$item->ownerChanged;
+
 		$item->writtenUuid = (string)$saved->getUuid();
 		$json = $plan->shaped(incoming: $item->json, written: $this->writtenJson(saved: $saved, plan: $plan));
 
@@ -963,10 +988,17 @@ class ObjectWriteNode extends ObjectNodeBase implements IFlowNode, ObjectWriteNo
 	private function saveObject(ObjectWritePlan $plan, ObjectWriteItem $item): ObjectEntity {
 		$this->resolveItem(plan: $plan, item: $item);
 		if ($item->outcome === FlowWriteOutcomes::UNCHANGED && $item->matched !== null) {
-			return $item->matched;
+			return $this->owners->apply(target: $this->owners->target(plan: $plan, object: $item->matched), item: $item);
 		}
 
-		return $this->persist(plan: $plan, item: $item);
+		$saved = $this->persist(plan: $plan, item: $item);
+		if ($item->matched === null) {
+			return $saved;
+		}
+
+		// After the write and outside its lifecycle scope: the owner moves through the
+		// ownership service, as the run identity, with its own audit entry.
+		return $this->owners->apply(target: $this->owners->target(plan: $plan, object: $saved), item: $item);
 	}//end saveObject()
 
 	/**
@@ -985,6 +1017,7 @@ class ObjectWriteNode extends ObjectNodeBase implements IFlowNode, ObjectWriteNo
 		$item->payload = $this->payloads()->build(plan: $plan, json: $item->json);
 		$item->inputs  = $this->payloads()->inputs(plan: $plan, json: $item->json);
 		$item->matched = $this->saveTarget(plan: $plan, json: $item->json);
+		$this->owners->resolve(plan: $plan, item: $item);
 		if ($plan->operation === self::OP_UPSERT && $item->matched === null) {
 			$item->insertUuid = $this->matcher()->insertUuid(plan: $plan, json: $item->json);
 		}
@@ -1289,7 +1322,7 @@ class ObjectWriteNode extends ObjectNodeBase implements IFlowNode, ObjectWriteNo
 				target: new ObjectFindTarget(register: $plan->register, schema: $plan->schema),
 				uuid: $uuid,
 				policy: new SavePolicy(failIfExists: ($plan->onConflict === ObjectWriteOptions::ON_CONFLICT_FAIL)),
-				actor: new SaveActor(currentUser: $plan->owner)
+				actor: new SaveActor(currentUser: $plan->owner, owner: $item->owner)
 			)
 		);
 	}//end insert()
@@ -1371,8 +1404,8 @@ class ObjectWriteNode extends ObjectNodeBase implements IFlowNode, ObjectWriteNo
 	 *
 	 * There is deliberately no fallback. Writing as a system user would make
 	 * every flow a privilege-escalation primitive and produce audit entries that
-	 * name nobody; letting the step configuration name an owner is the same
-	 * escalation one indirection further away. An unattributable row in a
+	 * name nobody; letting the step configuration name the acting user is the
+	 * same escalation one indirection further away. An unattributable row in a
 	 * register is worse than a failed run, and an unattributable DELETE is worse
 	 * again, because there is no row left to notice.
 	 *
@@ -1642,11 +1675,17 @@ class ObjectWriteNode extends ObjectNodeBase implements IFlowNode, ObjectWriteNo
 	 * @return string|null The right, or null.
 	 *
 	 * @spec openspec/specs/flow-engine/spec.md#requirement-a-flow-step-type-can-require-a-named-right
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) ObjectWriteOwner::named() is a stateless reading of the configuration.
 	 */
 	#[\Override]
 	public function requiredRight(array $config): ?string {
 		if (trim((string) ($config['operation'] ?? self::OP_CREATE)) === self::OP_DELETE) {
 			return self::RIGHT_DELETE;
+		}
+
+		if (ObjectWriteOwner::named(config: $config) === true) {
+			return self::RIGHT_OWNER;
 		}
 
 		return null;
@@ -1661,6 +1700,9 @@ class ObjectWriteNode extends ObjectNodeBase implements IFlowNode, ObjectWriteNo
 	 */
 	#[\Override]
 	public function declaredRights(): array {
-		return [self::RIGHT_DELETE => 'Put a step that deletes objects in a flow.'];
+		return [
+			self::RIGHT_DELETE => 'Put a step that deletes objects in a flow.',
+			self::RIGHT_OWNER => 'Put a step that sets the owner of the objects it writes in a flow.',
+		];
 	}//end declaredRights()
 }//end class

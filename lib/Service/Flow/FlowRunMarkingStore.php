@@ -169,7 +169,7 @@ class FlowRunMarkingStore implements MarkingStoreInterface {
 	 *
 	 * @param integer|float $diff The token difference for one place.
 	 *
-	 * @return string `consumed` for a loss, `produced` for a gain.
+	 * @return 'consumed'|'produced' `consumed` for a loss, `produced` for a gain.
 	 */
 	private function deltaSide(int|float $diff): string {
 		if ($diff < 0) {
