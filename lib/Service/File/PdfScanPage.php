@@ -56,15 +56,24 @@ class PdfScanPage {
 		}
 
 		foreach ($page->getDataCommands() as $command) {
-			if (($command['o'] ?? '') === 'cm' && is_string($command['c'] ?? null) === true
-				&& $this->coversPage(operands: $command['c'], size: $size) === true
-			) {
+			if (self::isMatrixCommand(command: $command) === true && $this->coversPage(operands: $command['c'], size: $size) === true) {
 				return true;
 			}
 		}
 
 		return false;
 	}//end isScan()
+
+	/**
+	 * Whether a content-stream command sets the transformation matrix (`cm`) with string operands.
+	 *
+	 * @param array<string, mixed> $command The parsed command.
+	 *
+	 * @return bool True for a `cm` command.
+	 */
+	private static function isMatrixCommand(array $command): bool {
+		return ($command['o'] ?? '') === 'cm' && is_string($command['c'] ?? null) === true;
+	}//end isMatrixCommand()
 
 	/**
 	 * The number of distinct image XObjects on the page.

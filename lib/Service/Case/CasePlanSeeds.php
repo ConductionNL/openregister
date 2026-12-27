@@ -23,7 +23,7 @@ namespace OCA\OpenRegister\Service\Case;
 
 use OCA\OpenRegister\Db\CaseItem;
 use OCA\OpenRegister\Db\CaseItemMapperInterface;
-use OCA\OpenRegister\Db\TaskMapper;
+use OCA\OpenRegister\Db\TaskMapperInterface;
 use OCA\OpenRegister\Kernel\Contracts\Processes\CasePlanSeedInterface;
 use OCA\OpenRegister\Service\Party\TrustedPartyReaderInterface;
 use OCP\AppFramework\Db\DoesNotExistException;
@@ -43,7 +43,7 @@ class CasePlanSeeds implements CasePlanSeedInterface {
 	 * @param CasePlanService             $plans   Ensures the declared items as the system for an app.
 	 * @param CaseItemMapperInterface     $items   Reads and deletes the items of the object.
 	 * @param TrustedPartyReaderInterface $objects Reads the case object without scoping.
-	 * @param TaskMapper                  $tasks   Deletes the task that realises an item.
+	 * @param TaskMapperInterface         $tasks   Deletes the task that realises an item.
 	 *
 	 * @return void
 	 */
@@ -51,7 +51,7 @@ class CasePlanSeeds implements CasePlanSeedInterface {
 		private readonly CasePlanService $plans,
 		private readonly CaseItemMapperInterface $items,
 		private readonly TrustedPartyReaderInterface $objects,
-		private readonly TaskMapper $tasks,
+		private readonly TaskMapperInterface $tasks,
 	) {
 	}//end __construct()
 

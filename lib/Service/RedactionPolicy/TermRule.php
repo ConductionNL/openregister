@@ -144,7 +144,7 @@ final class TermRule {
 		$uuid       = self::identity(object: $object, key: 'uuid');
 		$list       = ($object['list'] ?? null);
 		$matchRules = self::wellFormed(matchRules: ($object['matchRules'] ?? null));
-		if (self::isComplete(uuid: $uuid, list: $list, matchRules: $matchRules) === false
+		if (self::isComplete(object: $object, matchRules: $matchRules) === false
 			|| self::isLive(object: $object, now: $now) === false
 		) {
 			return null;
@@ -173,14 +173,15 @@ final class TermRule {
 	/**
 	 * Whether a rule names an identity, a known list and at least one usable match rule.
 	 *
-	 * @param string|null                                    $uuid       The rule's uuid.
-	 * @param mixed                                          $list       The stored list.
+	 * @param array<string, mixed>                           $object     The object, for its uuid and stored list.
 	 * @param array<int, array{type: string, value: string}> $matchRules The well-formed match rules.
 	 *
 	 * @return bool
 	 */
-	private static function isComplete(?string $uuid, mixed $list, array $matchRules): bool {
-		return $uuid !== null && in_array($list, [self::LIST_ALWAYS, self::LIST_NEVER], true) === true && $matchRules !== [];
+	private static function isComplete(array $object, array $matchRules): bool {
+		return self::identity(object: $object, key: 'uuid') !== null
+			&& in_array(($object['list'] ?? null), [self::LIST_ALWAYS, self::LIST_NEVER], true) === true
+			&& $matchRules !== [];
 	}//end isComplete()
 
 	/**

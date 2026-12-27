@@ -36,6 +36,7 @@ use OCA\OpenRegister\Controller\Support\FlowRunPlatform;
 use OCA\OpenRegister\Db\AuditFlowAttributionInterface;
 use OCA\OpenRegister\Db\AuditTrail;
 use OCA\OpenRegister\Db\FlowActivityWindow;
+use OCA\OpenRegister\Db\FlowRun\FlowRunActivitySummary;
 use OCA\OpenRegister\Db\FlowRun;
 use OCA\OpenRegister\Db\FlowRun\FlowRunSampledJson;
 use OCA\OpenRegister\Db\FlowRunFilter;
@@ -417,7 +418,8 @@ class FlowRunController extends Controller {
 	 * @return JSONResponse `{results, since}`.
 	 */
 	private function summaryFor(FlowRunViewer $viewer, DateTime $since): JSONResponse {
-		$summary = $this->mapper->summarizeByFlow(
+		$summaries = new FlowRunActivitySummary(runs: $this->mapper);
+		$summary = $summaries->summarize(
 			window: new FlowActivityWindow(flowIds: array_slice($this->flowIdsParam(), 0, 200), since: $since),
 			viewer: $viewer
 		);
