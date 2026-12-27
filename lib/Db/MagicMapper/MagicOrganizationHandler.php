@@ -264,7 +264,7 @@ class MagicOrganizationHandler implements OrganisationScopeResolverInterface {
 	 *
 	 * @spec openspec/specs/organisation-tenancy-scope/spec.md#requirement-req-ots-004-reads-admit-the-default-organisations-shipped-configuration
 	 */
-	public function defaultOrganisation(): ?string {
+	public function defaultOrganisation(): string|null {
 		if ($this->defaultOrgRead === true) {
 			return $this->defaultOrgUuid;
 		}
@@ -282,7 +282,12 @@ class MagicOrganizationHandler implements OrganisationScopeResolverInterface {
 	 */
 	private function readDefaultOrganisation(): ?string {
 		try {
-			return $this->configuredDefaultOrganisation();
+			$organisations = $this->container->get(OrganisationMapperInterface::class);
+			if (($organisations instanceof OrganisationMapperInterface) === false) {
+				return null;
+			}
+
+			return self::nonEmptyString(value: $organisations->getDefaultOrganisationFromConfig());
 		} catch (\Throwable $e) {
 			$this->logger->warning(
 				message: '[MagicOrganizationHandler] Default Organisation unreadable; shipped configuration not admitted',
@@ -293,23 +298,19 @@ class MagicOrganizationHandler implements OrganisationScopeResolverInterface {
 	}//end readDefaultOrganisation()
 
 	/**
-	 * The default organisation's UUID from the app config, or null when none is set.
+	 * The value when it is a non-empty string, else null.
+	 *
+	 * @param mixed $value The value.
 	 *
 	 * @return string|null
 	 */
-	private function configuredDefaultOrganisation(): ?string {
-		$organisations = $this->container->get(OrganisationMapperInterface::class);
-		if (($organisations instanceof OrganisationMapperInterface) === false) {
-			return null;
-		}
-
-		$uuid = $organisations->getDefaultOrganisationFromConfig();
-		if (is_string($uuid) === true && $uuid !== '') {
-			return $uuid;
+	private static function nonEmptyString(mixed $value): string|null {
+		if (is_string($value) === true && $value !== '') {
+			return $value;
 		}
 
 		return null;
-	}//end configuredDefaultOrganisation()
+	}//end nonEmptyString()
 
 	/**
 	 * The organisation scope of a table: the active organisation context's, else the session caller's.

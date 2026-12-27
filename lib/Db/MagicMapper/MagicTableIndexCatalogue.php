@@ -54,10 +54,17 @@ final class MagicTableIndexCatalogue {
 	 */
 	public function names(string $fullTableName, bool $isPostgres): array {
 		$result = $this->db->executeQuery($this->indexSql(isPostgres: $isPostgres), ['tbl' => $fullTableName]);
-		$names  = self::namesOf(rows: $result->fetchAll());
+		$names  = [];
+		foreach ($result->fetchAll() as $row) {
+			$name = self::rowName(row: $row);
+			if ($name !== '') {
+				$names[] = $name;
+			}
+		}
+
 		$result->closeCursor();
 
-		return $names;
+		return array_values(array_unique($names));
 	}//end names()
 
 	/**
@@ -80,25 +87,22 @@ final class MagicTableIndexCatalogue {
 	}//end indexSql()
 
 	/**
-	 * The distinct, non-empty index names in the catalogue rows.
+	 * The index name a catalogue row holds, or '' when it holds none.
 	 *
-	 * @param array $rows The rows, each an array with the name first or the name itself.
+	 * @param mixed $row One row: the name, or an array whose first value is the name.
 	 *
-	 * @return list<string> The names.
+	 * @return string
 	 */
-	private static function namesOf(array $rows): array {
-		$names = [];
-		foreach ($rows as $row) {
-			$name = $row;
-			if (is_array($row) === true) {
-				$name = reset($row);
-			}
-
-			if (is_string($name) === true && $name !== '') {
-				$names[] = $name;
-			}
+	private static function rowName(mixed $row): string {
+		$name = $row;
+		if (is_array($row) === true) {
+			$name = reset($row);
 		}
 
-		return array_values(array_unique($names));
-	}//end namesOf()
+		if (is_string($name) === false) {
+			return '';
+		}
+
+		return $name;
+	}//end rowName()
 }//end class

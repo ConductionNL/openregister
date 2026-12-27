@@ -130,11 +130,11 @@ class TransferController extends Controller {
 	}//end eligible()
 
 	/**
-	 * One object eligible for transfer, as the eligible list shows it.
+	 * One object eligible for transfer, as the list answers it.
 	 *
 	 * @param ObjectEntity $object The eligible object.
 	 *
-	 * @return array{uuid: string|null, name: string|null, register: mixed, schema: mixed, retention: array} The row.
+	 * @return array<string, mixed> Its uuid, name, register, schema and retention.
 	 */
 	private static function eligibleRow(ObjectEntity $object): array {
 		return [
