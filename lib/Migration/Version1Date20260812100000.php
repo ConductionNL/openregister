@@ -105,26 +105,7 @@ class Version1Date20260812100000 extends SimpleMigrationStep
             "SELECT tablename FROM pg_tables WHERE tablename LIKE '%openregister\\_table\\_%'"
         )->fetchAll();
 
-        $indexed = 0;
-        $failed  = 0;
-        foreach ($tables as $row) {
-            $table = ($row['tablename'] ?? '');
-            if ($table === '') {
-                continue;
-            }
-
-            foreach (['slug', 'uri'] as $column) {
-                try {
-                    $this->connection->executeStatement(
-                        'CREATE INDEX IF NOT EXISTS "'.$table.'_'.$column.'_idx" ON "'.$table.'" (_'.$column.')'
-                    );
-                    $indexed++;
-                } catch (Throwable $e) {
-                    $failed++;
-                    $output->warning('Could not index '.$table.'._'.$column.': '.$e->getMessage());
-                }
-            }
-        }
+        [$indexed, $failed] = $this->indexTables(tables: $tables, output: $output);
 
         $output->info(
             sprintf(
@@ -136,6 +117,61 @@ class Version1Date20260812100000 extends SimpleMigrationStep
         );
 
     }//end postSchemaChange()
+
+    /**
+     * Index `_slug` and `_uri` on every sharded table, counting what worked and what was refused.
+     *
+     * @param array<int, array<string, mixed>> $tables The pg_tables rows, each with a tablename.
+     * @param IOutput                          $output Migration output, for each refusal.
+     *
+     * @return array{0: int, 1: int} The indexes created or already present, and the refusals.
+     */
+    private function indexTables(array $tables, IOutput $output): array
+    {
+        $indexed = 0;
+        $failed  = 0;
+        foreach ($tables as $row) {
+            $table = ($row['tablename'] ?? '');
+            if ($table === '') {
+                continue;
+            }
+
+            [$tableIndexed, $tableFailed] = $this->indexTable(table: $table, output: $output);
+            $indexed += $tableIndexed;
+            $failed  += $tableFailed;
+        }
+
+        return [$indexed, $failed];
+
+    }//end indexTables()
+
+    /**
+     * Index `_slug` and `_uri` on one sharded table; a refusal is a warning, not fatal.
+     *
+     * @param string  $table  The table name.
+     * @param IOutput $output Migration output, for each refusal.
+     *
+     * @return array{0: int, 1: int} The indexes created or already present, and the refusals.
+     */
+    private function indexTable(string $table, IOutput $output): array
+    {
+        $indexed = 0;
+        $failed  = 0;
+        foreach (['slug', 'uri'] as $column) {
+            try {
+                $this->connection->executeStatement(
+                    'CREATE INDEX IF NOT EXISTS "'.$table.'_'.$column.'_idx" ON "'.$table.'" (_'.$column.')'
+                );
+                $indexed++;
+            } catch (Throwable $e) {
+                $failed++;
+                $output->warning('Could not index '.$table.'._'.$column.': '.$e->getMessage());
+            }
+        }
+
+        return [$indexed, $failed];
+
+    }//end indexTable()
 
     /**
      * Add the comment column.
