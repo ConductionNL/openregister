@@ -708,3 +708,8 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 - 2026-12-27T06:16:47Z bb-5 run-end 15m reason:other: little buildable without a reference stack; portaliq#5538 already in review, portaliq#5269 progress noted stories:ConductionNL/portaliq#5538,ConductionNL/portaliq#5269
 - 2026-12-27T06:19:59Z bb-1 end ConductionNL/openregister#17011 slice 10 (RecordTemplateService contract): exposed 33,125 lines
 2026-12-27T06:24:33Z bb-7 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
+2026-12-27T06:32:46Z bb-8 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
+2026-12-27T06:43:00Z bb-1 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
+2026-12-27T06:47:54Z bb-1 end ConductionNL/pipelinq#5957 slice ClientVcardController test in #6032
+2026-12-27T06:47:54Z bb-1 run-end 14m reason:other: review queue empty, continue-stories only wait on merges, one coverage slice built; remaining A-M classes are value carriers/traits stories:ConductionNL/pipelinq#5957
+2026-12-27T06:50:03Z bb-2 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL

@@ -593,3 +593,6 @@ pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present s
 pat-check ag as=algorithm-conduction verdict=NO-GRAPHQL
 2026-12-27T01:39:16Z ag-3 end ConductionNL/hermiq#2604 slice found spec violation, opened story
 - 2026-12-27T01:39:16Z ag-3 run-end 15m reason:other: claims held by sibling workers, cleanup slices saturated stories:ConductionNL/hermiq#2604
+2026-12-27T06:36:41Z ag-3 start
+2026-12-27T06:36:41Z ag-3 budget-stop n/a/99
+- 2026-12-27T06:36:41Z ag-3 run-end 1m reason:other: budget-stop week 99% stories:none
