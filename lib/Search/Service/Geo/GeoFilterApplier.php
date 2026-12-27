@@ -88,6 +88,7 @@ class GeoFilterApplier implements GeoFilterApplierInterface {
 	 *
 	 * @spec openspec/specs/geo-metadata-kaart/spec.md#scenario-req-geo-004-filter-objects-within-radius-of-a-point
 	 */
+	#[\Override]
 	public function nearestFirst(array $rows, array $filters): array {
 		$near = null;
 		foreach ($filters as $filter) {
