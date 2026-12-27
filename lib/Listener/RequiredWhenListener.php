@@ -146,12 +146,17 @@ class RequiredWhenListener implements IEventListener {
 	 *
 	 * @return array<int, array{property: string, message: string}> The refusals.
 	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess) `isEmpty()` is a check on the declaration value object.
+	 * @SuppressWarnings(PHPMD.StaticAccess) `fromProperty()` and `isEmpty()` are named constructors and checks on a value object.
 	 */
 	private function refusalsOf(ObjectEntity $object, array $data): array {
 		$refusals = [];
-		foreach ($this->declarationsOf(object: $object) as $name => $declaration) {
-			if ($declaration->holds(data: $data) === false) {
+		foreach ($this->propertiesOf(object: $object) as $name => $property) {
+			if (is_array($property) === false) {
+				continue;
+			}
+
+			$declaration = self::holdingDeclaration(property: $property, name: (string)$name, data: $data);
+			if ($declaration === null) {
 				continue;
 			}
 
@@ -164,29 +169,22 @@ class RequiredWhenListener implements IEventListener {
 	}//end refusalsOf()
 
 	/**
-	 * The required-when declaration of each property of the object's schema that has one.
+	 * The property's required-when declaration when its condition holds for the data, else null.
 	 *
-	 * @param ObjectEntity $object The object the write carries.
+	 * @param array<string, mixed> $property The property definition.
+	 * @param string               $name     The property name.
+	 * @param array<string, mixed> $data     The object's data.
 	 *
-	 * @return array<string, RequiredWhenDeclaration> The declarations, by property name.
-	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess) `fromProperty()` is the named constructor of the declaration.
+	 * @return RequiredWhenDeclaration|null
 	 */
-	private function declarationsOf(ObjectEntity $object): array {
-		$declarations = [];
-		foreach ($this->propertiesOf(object: $object) as $name => $property) {
-			if (is_array($property) === false) {
-				continue;
-			}
-
-			$declaration = RequiredWhenDeclaration::fromProperty(property: $property, path: '/' . $name);
-			if ($declaration !== null) {
-				$declarations[$name] = $declaration;
-			}
+	private static function holdingDeclaration(array $property, string $name, array $data): RequiredWhenDeclaration|null {
+		$declaration = RequiredWhenDeclaration::fromProperty(property: $property, path: '/' . $name);
+		if ($declaration === null || $declaration->holds(data: $data) === false) {
+			return null;
 		}
 
-		return $declarations;
-	}//end declarationsOf()
+		return $declaration;
+	}//end holdingDeclaration()
 
 	/**
 	 * The schema's properties, or none when the object names no schema.

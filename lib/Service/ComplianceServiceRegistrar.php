@@ -25,6 +25,10 @@ namespace OCA\OpenRegister\Service;
 use OCA\OpenRegister\Db\ServiceAliases;
 use OCA\OpenRegister\Service\Gdpr\GdprRegistrar;
 use OCP\AppFramework\Bootstrap\IRegistrationContext;
+use OCP\IDBConnection;
+use OCP\Security\ICrypto;
+use Psr\Container\ContainerInterface;
+use Psr\Log\LoggerInterface;
 
 /**
  * Binds the interfaces of the Compliance area's services: the archival,
@@ -47,7 +51,7 @@ final class ComplianceServiceRegistrar {
 	public const BINDINGS = ComplianceServiceBindings::BINDINGS;
 
 	/**
-	 * Register every binding with the app container, then the GDPR services.
+	 * Register every binding with the app container, the TenantKeyService, then the GDPR services.
 	 *
 	 * The GDPR registrar (the DSAR signer and the shared DSAR registries with
 	 * their fail-closed defaults) registers only Compliance services, none of
@@ -62,6 +66,31 @@ final class ComplianceServiceRegistrar {
 	 */
 	public static function register(IRegistrationContext $context): void {
 		ServiceAliases::bind(context: $context, bindings: ComplianceServiceBindings::BINDINGS);
+		self::registerTenantKeyService(context: $context);
 		GdprRegistrar::register(context: $context);
 	}//end register()
+
+	/**
+	 * The TenantKeyService, which holds the per-tenant audit-trail HMAC keys.
+	 *
+	 * Compliance registers its own service here, so no other area names the
+	 * class: the key rotation command reaches it through the Kernel port
+	 * TenantKeyRotationInterface (bound in ComplianceServiceBindings).
+	 *
+	 * @param IRegistrationContext $context The registration context.
+	 *
+	 * @return void
+	 *
+	 * @spec exclude Container wiring; no behaviour of its own.
+	 */
+	private static function registerTenantKeyService(IRegistrationContext $context): void {
+		$context->registerService(
+			TenantKeyService::class,
+			static fn (ContainerInterface $container): TenantKeyService => new TenantKeyService(
+				db: $container->get(IDBConnection::class),
+				crypto: $container->get(ICrypto::class),
+				logger: $container->get(LoggerInterface::class)
+			)
+		);
+	}//end registerTenantKeyService()
 }//end class

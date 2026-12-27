@@ -40,6 +40,7 @@ use OCA\OpenRegister\Db\SchemaMapperInterface;
 use OCA\OpenRegister\Event\ObjectCreatedEvent;
 use OCA\OpenRegister\Event\ObjectUpdatedEvent;
 use OCA\OpenRegister\Kernel\Contracts\RegisterFlowWriteThroughInterface;
+use OCA\OpenRegister\Repair\MigrateRegisterFlowsRun;
 use OCA\OpenRegister\Repair\MigrateRegisterFlowsToTable;
 use OCP\EventDispatcher\Event;
 use Psr\Log\LoggerInterface;
@@ -89,29 +90,28 @@ class RegisterFlowWriteThroughListener implements RegisterFlowWriteThroughInterf
 			return;
 		}
 
-		$this->copy(object: $object);
-	}//end handle()
-
-	/**
-	 * Copy the flow into the flow table; a failed copy is logged and the next upgrade retries it.
-	 *
-	 * @param ObjectEntity $object The written register flow.
-	 *
-	 * @return void
-	 */
-	private function copy(ObjectEntity $object): void {
-		try {
-			$tally = $this->copier->copyOne(object: $object);
-		} catch (Throwable $e) {
-			$this->logger->warning('[RegisterFlowWriteThroughListener] copy of ' . $object->getUuid() . ' failed: ' . $e->getMessage());
-			return;
-		}
-
-		if ($tally->failed > 0) {
+		$tally = $this->copy(object: $object);
+		if ($tally !== null && $tally->failed > 0) {
 			$this->logger->warning(
 				'[RegisterFlowWriteThroughListener] flow ' . $object->getUuid()
 				. ' is in the register but not in the flow table; the next upgrade retries it.'
 			);
+		}
+	}//end handle()
+
+	/**
+	 * Copy the flow into the flow table; a copy that throws is logged and gives null.
+	 *
+	 * @param ObjectEntity $object The written register flow.
+	 *
+	 * @return MigrateRegisterFlowsRun|null The tally, or null when the copy threw.
+	 */
+	private function copy(ObjectEntity $object): ?MigrateRegisterFlowsRun {
+		try {
+			return $this->copier->copyOne(object: $object);
+		} catch (Throwable $e) {
+			$this->logger->warning('[RegisterFlowWriteThroughListener] copy of ' . $object->getUuid() . ' failed: ' . $e->getMessage());
+			return null;
 		}
 	}//end copy()
 

@@ -45,7 +45,7 @@ use OCA\OpenRegister\Kernel\Contracts\Core\CascadeRetentionCheckInterface;
  * the others.
  *
  * FOUR DELETE DOORS ALREADY ASK THIS QUESTION — `objects#destroy`,
- * `deleted#destroy`, `bulk#delete` and `bulk#deleteSchema` via
+ * `deletedDestruction#destroy`, `bulk#delete` and `bulk#deleteSchema` via
  * {@see \OCA\OpenRegister\Service\SchemaDeletionService}. They ask it of
  * {@see Schema::hasArchivalAnnotation()}, the single definition of "is
  * archival". This guard is the fifth consumer of that same method, not a fifth

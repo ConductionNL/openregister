@@ -122,11 +122,7 @@ class JourneyRunController extends Controller {
 	#[UserRateLimit(limit: 60, period: 60)]
 	#[BruteForceProtection(action: self::THROTTLE_ACTION)]
 	public function answer(string $journeyId): JSONResponse {
-		$key = trim($this->request->getHeader('Idempotency-Key'));
-		if ($key === '') {
-			$key = null;
-		}
-
+		$key = $this->idempotencyKey();
 		return $this->answered(
 			call: fn (): array => $this->runs->answer(
 				input: new JourneyStepInput(
@@ -140,6 +136,20 @@ class JourneyRunController extends Controller {
 			status: 200
 		);
 	}//end answer()
+
+	/**
+	 * The request's Idempotency-Key header, or null when it sends none.
+	 *
+	 * @return string|null
+	 */
+	private function idempotencyKey(): ?string {
+		$key = trim($this->request->getHeader('Idempotency-Key'));
+		if ($key === '') {
+			return null;
+		}
+
+		return $key;
+	}//end idempotencyKey()
 
 	/**
 	 * Save a run part-way: `{ step, answers, _draft? }`, kept as a draft.

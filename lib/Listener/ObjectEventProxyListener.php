@@ -160,10 +160,7 @@ final class ObjectEventProxyListener implements IEventListener {
 	}//end handleAt()
 
 	/**
-	 * Invoke the subscriptions of one slot that want the written object.
-	 *
-	 * Stops at the first listener that stops the event's propagation, the way
-	 * the dispatcher itself does between listeners.
+	 * Invoke the subscriptions of one slot that want the written object, and trace the slot.
 	 *
 	 * @param Event $event The dispatched event.
 	 * @param array<int, array{listener: string, registers: array<int,string>|null, schemas: array<int,string>|null}> $subscriptions Slot's.
@@ -175,23 +172,27 @@ final class ObjectEventProxyListener implements IEventListener {
 			return;
 		}
 
-		$start      = $this->tracer->dispatch();
-		$listenerNs = $this->invokeWanted(event: $event, subscriptions: $subscriptions);
-		$this->tracer->totals(start: $start, listenerNs: $listenerNs);
+		$start = $this->tracer->dispatch();
+		$this->tracer->totals(start: $start, listenerNs: $this->invokeWanted(event: $event, subscriptions: $subscriptions));
+
 	}//end route()
 
 	/**
-	 * Invoke each subscription that wants the written object, until one stops propagation.
+	 * Invoke the subscriptions that want the written object, in order.
+	 *
+	 * Stops at the first listener that stops the event's propagation, the way
+	 * the dispatcher itself does between listeners.
 	 *
 	 * @param Event $event The dispatched event.
 	 * @param array<int, array{listener: string, registers: array<int,string>|null, schemas: array<int,string>|null}> $subscriptions Slot's.
 	 *
-	 * @return float The nanoseconds spent in the invoked listeners.
+	 * @return float The nanoseconds the invoked listeners took together.
 	 *
 	 * @SuppressWarnings(PHPMD.StaticAccess) ObjectEventFilterRun::targetOf reads the written object off the event.
 	 */
 	private function invokeWanted(Event $event, array $subscriptions): float {
-		$target     = ObjectEventFilterRun::targetOf(event: $event);
+		$target = ObjectEventFilterRun::targetOf(event: $event);
+
 		$listenerNs = 0.0;
 		foreach ($subscriptions as $subscription) {
 			if ($this->wants(subscription: $subscription, target: $target) === false) {

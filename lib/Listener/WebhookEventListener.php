@@ -190,6 +190,7 @@ class WebhookEventListener implements IEventListener, AppEventWebhookListenerInt
 		}
 
 		$this->logProcessing(eventClass: $eventClass);
+
 		$this->dispatch(eventClass: $eventClass, payload: $payload);
 	}//end handle()
 
