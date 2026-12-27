@@ -134,18 +134,14 @@ final class SeedImportLogTest extends TestCase
 		]);
 	}//end testTheTargetRegisterSetsItsIdOrWarnsThatThereIsNone()
 
-	public function testAnUnresolvableSchemaAndATableFailureAreWarnings(): void {
+	public function testTheTablePrecreateIsDebugAndItsFailureAWarning(): void {
 		$seed = $this->seed();
 		$seed->targetRegisterId = 4;
 
-		$this->log->warnUnresolvableSeedSchema(seed: $seed, error: new RuntimeException('gone'), availableSchemas: ['news']);
 		$this->log->logSeedTablePrecreate(seed: $seed);
 		$this->log->logSeedTableFailure(seed: $seed, error: new RuntimeException('no table'));
 
-		$this->assertSame('warning', $this->lines[0][0]);
-		$this->assertStringContainsString("schema 'page' - schema not resolvable: gone", $this->lines[0][1]);
-		$this->assertSame(['news'], $this->lines[0][2]['availableSchemasInMap']);
-		$this->assertSame(['debug', 5, 4], [$this->lines[1][0], $this->lines[1][2]['schema_id'], $this->lines[1][2]['register_id']]);
-		$this->assertSame(['warning', 'no table'], [$this->lines[2][0], $this->lines[2][2]['error']]);
-	}//end testAnUnresolvableSchemaAndATableFailureAreWarnings()
+		$this->assertSame(['debug', 5, 4], [$this->lines[0][0], $this->lines[0][2]['schema_id'], $this->lines[0][2]['register_id']]);
+		$this->assertSame(['warning', 'no table'], [$this->lines[1][0], $this->lines[1][2]['error']]);
+	}//end testTheTablePrecreateIsDebugAndItsFailureAWarning()
 }//end class

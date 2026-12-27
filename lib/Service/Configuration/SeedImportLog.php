@@ -26,8 +26,7 @@ use Psr\Log\LoggerInterface;
 
 /**
  * Writes what the seed data import does to the log: its start and summary, the
- * register it targets, a schema it cannot resolve, and the magic table it
- * pre-creates.
+ * register it targets, and the magic table it pre-creates.
  *
  * Moved out of ImportHandler unchanged, messages and context keys included.
  * logSeedTargetRegister() also sets the seed's target register id, as before.
@@ -188,28 +187,4 @@ final class SeedImportLog
 			]
 		);
 	}//end logSeedTableFailure()
-
-	/**
-	 * Warn that a seed schema cannot be resolved, so its seed objects are skipped.
-	 *
-	 * @param SeedImport $seed  The seed pass, positioned on the schema.
-	 * @param \Throwable $error Why the stored lookup failed.
-	 * @param array      $availableSchemas The schema slugs this import has resolved so far.
-	 *
-	 * @return void
-	 *
-	 * @spec openspec/specs/object-lifecycle/spec.md
-	 */
-	public function warnUnresolvableSeedSchema(SeedImport $seed, \Throwable $error, array $availableSchemas): void {
-		$this->logger->warning(
-			message: "[ImportHandler] Skipping seed data for schema '{$seed->schemaSlug}' - schema not resolvable: " . $error->getMessage(),
-			context: [
-				'file' => __FILE__,
-				'line' => __LINE__,
-				'appId' => $seed->appId,
-				'error' => $error->getMessage(),
-				'availableSchemasInMap' => $availableSchemas,
-			]
-		);
-	}//end warnUnresolvableSeedSchema()
 }//end class

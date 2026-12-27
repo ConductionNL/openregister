@@ -487,9 +487,9 @@ class ImportHandler {
 	/**
 	 * The log lines of the seed data import.
 	 *
-	 * @var SeedImportLog
+	 * @var SeedImportLog|null
 	 */
-	private readonly SeedImportLog $seedImportLog;
+	private ?SeedImportLog $seedImportLog = null;
 
 	/**
 	 * Constructor for ImportHandler.
@@ -522,9 +522,17 @@ class ImportHandler {
 		$this->appConfigurations = new AppConfigurationRecord(configurationMapper: $this->configurationMapper, logger: $logger);
 		$this->schemaShape = new ImportedSchemaShape(validator: $schemaSteps->shapeValidator, logger: $logger);
 		$this->rejectedSchemas = new RejectedSchemaReport(logger: $logger);
-		$this->seedImportLog = new SeedImportLog(logger: $logger);
 		$this->firstPass = new FirstPassWrites();
 	}//end __construct()
+
+	/**
+	 * The SeedImportLog, made on first use.
+	 *
+	 * @return SeedImportLog
+	 */
+	private function seedImportLog(): SeedImportLog {
+		return $this->seedImportLog ??= new SeedImportLog(logger: $this->logger);
+	}//end seedImportLog()
 
 	/**
 	 * Set the OpenConnector ConfigurationService dependency.
@@ -6445,7 +6453,7 @@ class ImportHandler {
 		$this->startSeedImport(seed: $seed);
 		$this->resolveSeedTargetRegister(seed: $seed, configuration: $configuration);
 
-		$this->seedImportLog->logSeedDataImportStart(seed: $seed, seedData: $seedData);
+		$this->seedImportLog()->logSeedDataImportStart(seed: $seed, seedData: $seedData);
 
 		foreach ($seedData['objects'] as $schemaSlug => $objects) {
 			$seed->schemaSlug = $schemaSlug;
@@ -6453,7 +6461,7 @@ class ImportHandler {
 			$this->importSeedSchemaObjects(seed: $seed);
 		}
 
-		$this->seedImportLog->logSeedImportComplete(seed: $seed);
+		$this->seedImportLog()->logSeedImportComplete(seed: $seed);
 	}//end importSeedDataObjects()
 
 	/**
@@ -6513,7 +6521,7 @@ class ImportHandler {
 			$seed->targetRegister = $this->registerMapper->find($registerIds[0], _multitenancy: false, _rbac: false);
 		}
 
-		$this->seedImportLog->logSeedTargetRegister(seed: $seed);
+		$this->seedImportLog()->logSeedTargetRegister(seed: $seed);
 	}//end resolveSeedTargetRegister()
 
 	/**
@@ -6602,10 +6610,33 @@ class ImportHandler {
 		try {
 			return $this->storedSeedSchema(seed: $seed);
 		} catch (\Throwable $e) {
-			$this->seedImportLog->warnUnresolvableSeedSchema(seed: $seed, error: $e, availableSchemas: array_keys($this->schemasMap));
+			$this->warnUnresolvableSeedSchema(seed: $seed, error: $e);
 			return null;
 		}
 	}//end resolveSeedSchema()
+
+	/**
+	 * Warn that a seed schema cannot be resolved, so its seed objects are skipped.
+	 *
+	 * @param SeedImport $seed  The seed pass, positioned on the schema.
+	 * @param \Throwable $error Why the stored lookup failed.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/object-lifecycle/spec.md
+	 */
+	private function warnUnresolvableSeedSchema(SeedImport $seed, \Throwable $error): void {
+		$this->logger->warning(
+			message: "[ImportHandler] Skipping seed data for schema '{$seed->schemaSlug}' - schema not resolvable: " . $error->getMessage(),
+			context: [
+				'file' => __FILE__,
+				'line' => __LINE__,
+				'appId' => $seed->appId,
+				'error' => $error->getMessage(),
+				'availableSchemasInMap' => array_keys($this->schemasMap),
+			]
+		);
+	}//end warnUnresolvableSeedSchema()
 
 	/**
 	 * The stored schema a seed slug names in the target register, ignoring RBAC.
@@ -6644,10 +6675,10 @@ class ImportHandler {
 		}
 
 		try {
-			$this->seedImportLog->logSeedTablePrecreate(seed: $seed);
+			$this->seedImportLog()->logSeedTablePrecreate(seed: $seed);
 			$this->magicMapper->ensureTableForRegisterSchema(register: $seed->targetRegister, schema: $seed->schema);
 		} catch (\Exception $e) {
-			$this->seedImportLog->logSeedTableFailure(seed: $seed, error: $e);
+			$this->seedImportLog()->logSeedTableFailure(seed: $seed, error: $e);
 		}
 	}//end ensureSeedObjectTable()
 
