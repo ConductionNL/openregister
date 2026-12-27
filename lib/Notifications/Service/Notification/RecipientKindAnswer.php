@@ -129,16 +129,34 @@ class RecipientKindAnswer {
 		}
 
 		foreach ($schemas as $schema) {
-			if ($schema instanceof Schema === false || (string)($schema->getSlug() ?? $schema->getId()) !== $schemaSlug) {
-				continue;
-			}
-
-			$declared = ((($schema->getConfiguration() ?? [])['x-openregister-notifications'] ?? [])[$notificationKey] ?? null);
-			if (is_array($declared) === true) {
+			$declared = self::declaredOn(schema: $schema, schemaSlug: $schemaSlug, notificationKey: $notificationKey);
+			if ($declared !== null) {
 				return $declared;
 			}
 		}
 
 		return null;
 	}//end declaration()
+
+	/**
+	 * The declaration of one notification on a schema, when the schema has the slug.
+	 *
+	 * @param mixed  $schema          A row the schema mapper returned.
+	 * @param string $schemaSlug      The schema slug.
+	 * @param string $notificationKey The notification key.
+	 *
+	 * @return array<string, mixed>|null The declaration, or null when the schema has another slug or declares none.
+	 */
+	private static function declaredOn(mixed $schema, string $schemaSlug, string $notificationKey): ?array {
+		if ($schema instanceof Schema === false || (string)($schema->getSlug() ?? $schema->getId()) !== $schemaSlug) {
+			return null;
+		}
+
+		$declared = ((($schema->getConfiguration() ?? [])['x-openregister-notifications'] ?? [])[$notificationKey] ?? null);
+		if (is_array($declared) === false) {
+			return null;
+		}
+
+		return $declared;
+	}//end declaredOn()
 }//end class
