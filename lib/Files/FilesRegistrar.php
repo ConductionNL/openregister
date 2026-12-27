@@ -83,7 +83,7 @@ use OCA\OpenRegister\Kernel\Contracts\Compliance\DetectionPatternsVersionInterfa
 use OCA\OpenRegister\Kernel\Contracts\Core\FileAccountInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\FileReadRestrictionInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\RegisterFolderRecordsInterface;
-use OCA\OpenRegister\Kernel\Contracts\Core\ShareLinkUrlInterface;
+use OCA\OpenRegister\Kernel\Contracts\Files\ShareLinkUrlInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\StoredFileReaderInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\StoredFileWriterInterface;
 use OCA\OpenRegister\Kernel\Contracts\DocumentProcessingHandlerInterface;
@@ -94,7 +94,7 @@ use OCA\OpenRegister\Kernel\Contracts\Notes\NoteLockInterface;
 use OCA\OpenRegister\Kernel\Contracts\Notes\NoteReaderInterface;
 use OCA\OpenRegister\Kernel\Contracts\Notes\NoteWriterInterface;
 use OCA\OpenRegister\Kernel\Contracts\PdfPageImagesInterface;
-use OCA\OpenRegister\Kernel\Contracts\Core\ImageBurnerInterface;
+use OCA\OpenRegister\Kernel\Contracts\Files\ImageBurnerInterface;
 use OCA\OpenRegister\Service\File\ImageBurner;
 use OCA\OpenRegister\Service\File\PdfImageBurner;
 use OCA\OpenRegister\Kernel\Contracts\ObjectFileCopierInterface;
