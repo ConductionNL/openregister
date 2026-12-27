@@ -19,30 +19,19 @@
 
 namespace OCA\OpenRegister\Controller;
 
-use DateTime;
-use InvalidArgumentException;
-use Doctrine\DBAL\Connection;
-use OCA\OpenRegister\Controller\Support\ControllerSession;
+use OCA\OpenRegister\Controller\Support\SourceDatabaseCalls;
 use OCA\OpenRegister\Controller\Support\SourcePayload;
+use OCA\OpenRegister\Controller\Support\SourceSync;
 use OCA\OpenRegister\Controller\Support\SourcesControllerServices;
 use OCA\OpenRegister\Kernel\Contracts\AppIdentity;
 use OCA\OpenRegister\Kernel\Contracts\ListQuery;
-use OCA\OpenRegister\Kernel\Contracts\StoredFlowWriterInterface;
 use OCA\OpenRegister\Db\Source;
-use OCA\OpenRegister\Db\SourceMapperInterface;
-use OCA\OpenRegister\Service\Dbal\DbalConnectionException;
-use OCA\OpenRegister\Service\Dbal\QueryPreviewException;
-use OCA\OpenRegister\Service\Sync\HarvestRun;
 use OCA\OpenRegister\Service\Sync\SourceRefused;
-use OCA\OpenRegister\Service\Sync\SourceFetcherInterface;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\DB\Exception;
-use OCP\IL10N;
 use OCP\IRequest;
-use Symfony\Component\Uid\Uuid;
-use Throwable;
 
 /**
  * Class SourcesController
@@ -71,32 +60,25 @@ class SourcesController extends Controller {
 	private readonly SourcesControllerServices $services;
 
 	/**
-	 * The source mapper
-	 *
-	 * @var SourceMapperInterface<Source>
-	 */
-	private readonly SourceMapperInterface $sourceMapper;
-
-	/**
-	 * The localization service
-	 *
-	 * @var IL10N
-	 */
-	private readonly IL10N $l10n;
-
-	/**
-	 * The session bundle, which answers the admin check.
-	 *
-	 * @var ControllerSession
-	 */
-	private readonly ControllerSession $session;
-
-	/**
 	 * Cleans and secures a submitted source before it is persisted.
 	 *
 	 * @var SourcePayload
 	 */
 	private readonly SourcePayload $payload;
+
+	/**
+	 * Runs the "sync now" action.
+	 *
+	 * @var SourceSync
+	 */
+	private readonly SourceSync $sync;
+
+	/**
+	 * The calls made on a `type: database` source.
+	 *
+	 * @var SourceDatabaseCalls
+	 */
+	private readonly SourceDatabaseCalls $database;
 
 	/**
 	 * Constructor for the SourcesController
@@ -112,10 +94,17 @@ class SourcesController extends Controller {
 	) {
 		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
 		$this->services = $services;
-		$this->sourceMapper = $services->mappers->sourceMapper;
-		$this->l10n = $services->platform->l10n;
-		$this->session = $services->session;
-		$this->payload = new SourcePayload(crypto: $services->platform->crypto);
+		$this->payload  = new SourcePayload(crypto: $services->platform->crypto);
+		$this->sync     = new SourceSync(
+			domain: $services->domain,
+			sourceMapper: $services->mappers->sourceMapper,
+			l10n: $services->platform->l10n
+		);
+		$this->database = new SourceDatabaseCalls(
+			domain: $services->domain,
+			l10n: $services->platform->l10n,
+			logger: $services->session->logger
+		);
 	}//end __construct()
 
 	/**
@@ -124,7 +113,7 @@ class SourcesController extends Controller {
 	 * @return bool True if a user is signed in and belongs to the admin group.
 	 */
 	private function isCurrentUserAdmin(): bool {
-		return $this->session->isAdmin();
+		return $this->services->session->isAdmin();
 	}//end isCurrentUserAdmin()
 
 	/**
@@ -173,7 +162,7 @@ class SourcesController extends Controller {
 	public function index(): JSONResponse {
 		// Return all sources that match the filters.
 		// Strip databaseUrl from non-admin responses to prevent credential exposure.
-		$sources = $this->sourceMapper->findList(query: $this->listQuery(params: $this->request->getParams()));
+		$sources = $this->services->mappers->sourceMapper->findList(query: $this->listQuery(params: $this->request->getParams()));
 		return new JSONResponse(
 			data: ['results' => array_map(fn (Source $src) => $this->serializeSource(source: $src), $sources)]
 		);
@@ -224,11 +213,11 @@ class SourcesController extends Controller {
 	public function show(string $id): JSONResponse {
 		try {
 			// Try to find the source by ID.
-			$source = $this->sourceMapper->find(id: (int)$id);
+			$source = $this->services->mappers->sourceMapper->find(id: (int)$id);
 			return new JSONResponse(data: $this->serializeSource(source: $source));
 		} catch (DoesNotExistException $exception) {
 			// Return a 404 error if the source doesn't exist.
-			return $this->fail(message: $this->l10n->t('Not Found'), status: 404);
+			return $this->fail(message: $this->services->platform->l10n->t('Not Found'), status: 404);
 		}
 	}//end show()
 
@@ -255,7 +244,7 @@ class SourcesController extends Controller {
 		$data = $this->payload->forCreate(data: $this->request->getParams());
 		$service = $this->services->domain->sourceService;
 		try {
-			$source = $service?->create(data: $data) ?? $this->sourceMapper->createFromArray(object: $data);
+			$source = $service?->create(data: $data) ?? $this->services->mappers->sourceMapper->createFromArray(object: $data);
 		} catch (SourceRefused $refused) {
 			return new JSONResponse(data: $refused->toArray(), statusCode: 422);
 		}
@@ -288,7 +277,7 @@ class SourcesController extends Controller {
 		$data = $this->payload->forUpdate(data: $this->request->getParams());
 		$service = $this->services->domain->sourceService;
 		try {
-			$source = $service?->update(id: $id, data: $data) ?? $this->sourceMapper->updateFromArray(id: $id, object: $data);
+			$source = $service?->update(id: $id, data: $data) ?? $this->services->mappers->sourceMapper->updateFromArray(id: $id, object: $data);
 		} catch (SourceRefused $refused) {
 			return new JSONResponse(data: $refused->toArray(), statusCode: 422);
 		}
@@ -344,7 +333,7 @@ class SourcesController extends Controller {
 			return new JSONResponse(data: []);
 		}
 
-		$this->sourceMapper->delete($this->sourceMapper->find($id));
+		$this->services->mappers->sourceMapper->delete($this->services->mappers->sourceMapper->find($id));
 		return new JSONResponse(data: []);
 	}//end destroy()
 
@@ -381,95 +370,8 @@ class SourcesController extends Controller {
 			return $source;
 		}
 
-		return $this->syncSource(source: $source);
+		return $this->sync->sync(source: $source);
 	}//end syncNow()
-
-	/**
-	 * Sync one source: through its flow when it names one, else through its type's fetcher.
-	 *
-	 * @param Source $source The source the caller may sync.
-	 *
-	 * @return JSONResponse The run id, the sync summary, or a 422 without a transport.
-	 */
-	private function syncSource(Source $source): JSONResponse {
-		$flowId = trim((string)$source->getFlowId());
-		$flows  = $this->services->domain->flows;
-		if ($flowId !== '' && $flows !== null) {
-			return $this->startFlow(flows: $flows, flowId: $flowId);
-		}
-
-		$fetcher = $this->services->domain->fetcherRegistry->get((string)$source->getType());
-		if ($fetcher === null) {
-			return $this->fail(message: $this->l10n->t('No sync transport available for this source type'), status: 422);
-		}
-
-		return $this->runSync(source: $source, fetcher: $fetcher);
-	}//end syncSource()
-
-	/**
-	 * Start a scheduled source's flow through its manual trigger.
-	 *
-	 * @param StoredFlowWriterInterface $flows  Starts the flow.
-	 * @param string                    $flowId The source's flow.
-	 *
-	 * @return JSONResponse `{runId, flowId}` (202), or the refusal.
-	 *
-	 * @spec openspec/changes/app-harvest-fetchers-and-flow-node/specs/data-sync-harvesting/spec.md
-	 */
-	private function startFlow(StoredFlowWriterInterface $flows, string $flowId): JSONResponse {
-		try {
-			$runId = $flows->startManual(uuid: $flowId);
-		} catch (DoesNotExistException $exception) {
-			return $this->fail(message: $this->l10n->t('Not Found'), status: 404);
-		} catch (Throwable $exception) {
-			return new JSONResponse(
-				data: ['error' => $this->l10n->t('Sync failed'), 'message' => $exception->getMessage()],
-				statusCode: 409
-			);
-		}
-
-		return new JSONResponse(data: ['runId' => $runId, 'flowId' => $flowId], statusCode: 202);
-	}//end startFlow()
-
-	/**
-	 * Run the harvest pipeline inline and record its outcome on the source.
-	 *
-	 * @param Source $source The source to sync.
-	 * @param SourceFetcherInterface $fetcher The transport for its type.
-	 *
-	 * @return JSONResponse The sync summary, or a 500 when the run failed.
-	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess) Symfony Uid only offers Uuid generation as a static factory.
-	 */
-	private function runSync(Source $source, SourceFetcherInterface $fetcher): JSONResponse {
-		$executionId = (string)Uuid::v4();
-
-		try {
-			$summary = $this->services->domain->pipeline->run(new HarvestRun(source: $source, fetcher: $fetcher, executionId: $executionId));
-			$this->recordSync(source: $source, status: (string)($summary['status'] ?? 'success'));
-			return new JSONResponse(data: $summary);
-		} catch (Throwable $e) {
-			$this->recordSync(source: $source, status: 'failed');
-			return new JSONResponse(
-				data: ['error' => $this->l10n->t('Sync failed'), 'message' => $e->getMessage()],
-				statusCode: 500
-			);
-		}//end try
-	}//end runSync()
-
-	/**
-	 * Persist a sync outcome and its moment on the source.
-	 *
-	 * @param Source $source The synced source.
-	 * @param string $status The outcome.
-	 *
-	 * @return void
-	 */
-	private function recordSync(Source $source, string $status): void {
-		$source->setLastSyncStatus($status);
-		$source->setLastSyncDate(new DateTime());
-		$this->sourceMapper->update($source);
-	}//end recordSync()
 
 	/**
 	 * Lists every registered source type: OpenRegister's own and those apps add.
@@ -523,9 +425,9 @@ class SourcesController extends Controller {
 	 */
 	public function syncStatus(int $id): JSONResponse {
 		try {
-			$source = $this->sourceMapper->find(id: $id);
+			$source = $this->services->mappers->sourceMapper->find(id: $id);
 		} catch (DoesNotExistException $exception) {
-			return $this->fail(message: $this->l10n->t('Not Found'), status: 404);
+			return $this->fail(message: $this->services->platform->l10n->t('Not Found'), status: 404);
 		}
 
 		return new JSONResponse(data: $this->syncStatusOf(source: $source));
@@ -576,32 +478,8 @@ class SourcesController extends Controller {
 			return $source;
 		}
 
-		try {
-			$connection = $this->services->domain->connectionFactory->getConnection(source: $source);
-		} catch (DbalConnectionException $exception) {
-			// Fail closed: credential/driver/config problem — source unreachable.
-			return $this->fail(message: $this->l10n->t('Could not connect to the database source'), status: 503);
-		}
-
-		return $this->probe(connection: $connection);
+		return $this->database->testConnection(source: $source);
 	}//end testConnection()
-
-	/**
-	 * Run a trivial read over an open connection.
-	 *
-	 * @param Connection $connection The read-only connection.
-	 *
-	 * @return JSONResponse Success, or a 502 when the source answered with an error.
-	 */
-	private function probe(Connection $connection): JSONResponse {
-		try {
-			$connection->executeQuery($connection->getDatabasePlatform()->getDummySelectSQL());
-		} catch (Throwable $exception) {
-			return $this->fail(message: $this->l10n->t('The database source returned an error'), status: 502);
-		}
-
-		return new JSONResponse(data: ['success' => true]);
-	}//end probe()
 
 	/**
 	 * Preview a query for a query-backed schema on a `type: database` source.
@@ -631,7 +509,7 @@ class SourcesController extends Controller {
 			return $source;
 		}
 
-		return $this->previewOrFail(source: $source, query: $this->previewQueryParam());
+		return $this->database->preview(source: $source, query: $this->previewQueryParam());
 	}//end queryPreview()
 
 	/**
@@ -647,44 +525,6 @@ class SourcesController extends Controller {
 
 		return $query;
 	}//end previewQueryParam()
-
-	/**
-	 * Preview the query on the source, mapping each refusal to its status.
-	 *
-	 * @param Source $source The database source.
-	 * @param string $query  The statement to preview.
-	 *
-	 * @return JSONResponse The preview, or 400/502/503.
-	 */
-	private function previewOrFail(Source $source, string $query): JSONResponse {
-		try {
-			return new JSONResponse(data: $this->services->domain->queryPreview->preview(source: $source, query: $query));
-		} catch (InvalidArgumentException $exception) {
-			return $this->fail(message: $exception->getMessage(), status: 400);
-		} catch (DbalConnectionException $exception) {
-			return $this->fail(message: $this->l10n->t('Could not connect to the database source'), status: 503);
-		} catch (QueryPreviewException $exception) {
-			return $this->refusedByDatabase(exception: $exception);
-		}//end try
-	}//end previewOrFail()
-
-	/**
-	 * Log a query the database refused and answer 502 with its error class only.
-	 *
-	 * @param QueryPreviewException $exception The refusal.
-	 *
-	 * @return JSONResponse The 502, never carrying the database's own message.
-	 */
-	private function refusedByDatabase(QueryPreviewException $exception): JSONResponse {
-		$this->session->logger->warning(
-			'[SourcesController] query preview refused by the database: ' . $exception->errorClass,
-			['exception' => $exception->getPrevious()]
-		);
-		return new JSONResponse(
-			data: ['error' => $this->l10n->t('The database refused the query.'), 'errorClass' => $exception->errorClass],
-			statusCode: 502
-		);
-	}//end refusedByDatabase()
 
 	/**
 	 * Introspect a `type: database` source into a virtual register + schemas.
@@ -711,15 +551,7 @@ class SourcesController extends Controller {
 			return $source;
 		}
 
-		try {
-			$summary = $this->services->domain->introspectionService->introspect(source: $source);
-		} catch (DbalConnectionException $exception) {
-			return $this->fail(message: $this->l10n->t('Could not connect to the database source'), status: 503);
-		} catch (Throwable $exception) {
-			return $this->introspectionFailed(exception: $exception);
-		}
-
-		return new JSONResponse(data: $summary);
+		return $this->database->introspect(source: $source);
 	}//end introspect()
 
 	/**
@@ -748,32 +580,8 @@ class SourcesController extends Controller {
 			return $source;
 		}
 
-		try {
-			return new JSONResponse(data: $this->services->domain->introspectionService->listTables(source: $source));
-		} catch (DbalConnectionException $exception) {
-			return $this->fail(message: $this->l10n->t('Could not connect to the database source'), status: 503);
-		} catch (Throwable $exception) {
-			return $this->introspectionFailed(exception: $exception);
-		}
+		return $this->database->tables(source: $source);
 	}//end tables()
-
-	/**
-	 * Log an unexpected introspection failure and answer a fixed 502.
-	 *
-	 * Never echo raw exception text to the client (it may carry DSN fragments
-	 * or SQL); log it server-side and return a fixed message.
-	 *
-	 * @param Throwable $exception The failure.
-	 *
-	 * @return JSONResponse The 502.
-	 */
-	private function introspectionFailed(Throwable $exception): JSONResponse {
-		$this->session->logger->error(
-			'[SourcesController] introspection failed: ' . $exception->getMessage(),
-			['file' => __FILE__, 'line' => __LINE__, 'exception' => $exception]
-		);
-		return $this->fail(message: $this->l10n->t('Introspection failed'), status: 502);
-	}//end introspectionFailed()
 
 	/**
 	 * The admin-gated, organisation-scoped `type: database` source, or the refusal.
@@ -788,7 +596,7 @@ class SourcesController extends Controller {
 			return $source;
 		}
 
-		return $this->fail(message: $this->l10n->t('Source is not a database source'), status: 422);
+		return $this->fail(message: $this->services->platform->l10n->t('Source is not a database source'), status: 422);
 	}//end databaseSource()
 
 	/**
@@ -805,9 +613,9 @@ class SourcesController extends Controller {
 		}
 
 		try {
-			return $this->sourceMapper->find(id: $id);
+			return $this->services->mappers->sourceMapper->find(id: $id);
 		} catch (DoesNotExistException $exception) {
-			return $this->fail(message: $this->l10n->t('Not Found'), status: 404);
+			return $this->fail(message: $this->services->platform->l10n->t('Not Found'), status: 404);
 		}
 	}//end adminSource()
 
@@ -818,7 +626,7 @@ class SourcesController extends Controller {
 	 */
 	private function adminRefusal(): ?JSONResponse {
 		if ($this->isCurrentUserAdmin() === false) {
-			return $this->fail(message: $this->l10n->t('Admin privileges required'), status: 403);
+			return $this->fail(message: $this->services->platform->l10n->t('Admin privileges required'), status: 403);
 		}
 
 		return null;

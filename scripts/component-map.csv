@@ -6796,3 +6796,5 @@ Db/WebhookSecretSeal.php,,Db,,,,,Integrations
 Service/UserMigration/ExportValues.php,,Service,,,,,Platform
 Service/UserMigration/PersonalStateExport.php,,Service,,,,,Platform
 Service/UserMigration/PersonalStateRestore.php,,Service,,,,,Platform
+Controller/Support/SourceSync.php,,Controller,,,,,Integrations
+Controller/Support/SourceDatabaseCalls.php,,Controller,,,,,Integrations

@@ -12,6 +12,10 @@ use OCA\OpenRegister\Files\Controller\Support\FileTextDomain;
 use OCA\OpenRegister\Files\Controller\Support\FileTextMappers;
 use OCA\OpenRegister\Files\Controller\Support\FileTextPlatform;
 use OCA\OpenRegister\Controller\Support\ControllerSession;
+use OCA\OpenRegister\Controller\Support\SourcesControllerServices;
+use OCA\OpenRegister\Controller\Support\SourcesDomain;
+use OCA\OpenRegister\Controller\Support\SourcesMappers;
+use OCA\OpenRegister\Controller\Support\SourcesPlatform;
 use OCP\IGroupManager;
 use OCP\IUser;
 use OCP\IUserSession;
@@ -111,7 +115,7 @@ class ControllerAdminCheckGoldenTest extends TestCase {
 			}
 		}
 
-		// A controller that keeps its services bundle (FileTextController) reads the
+		// A controller that keeps its services bundle (FileTextController, SourcesController) reads the
 		// session through it, so the bundle carries the same session.
 		if ($reflection->hasProperty('services') === true
 			&& (string) $reflection->getProperty('services')->getType() === FileTextControllerServices::class
@@ -124,6 +128,21 @@ class ControllerAdminCheckGoldenTest extends TestCase {
 					mappers: $blank(FileTextMappers::class),
 					domain: $blank(FileTextDomain::class),
 					platform: $blank(FileTextPlatform::class)
+				)
+			);
+		}
+
+		if ($reflection->hasProperty('services') === true
+			&& (string) $reflection->getProperty('services')->getType() === SourcesControllerServices::class
+		) {
+			$blank = static fn (string $part): object => (new ReflectionClass($part))->newInstanceWithoutConstructor();
+			$reflection->getProperty('services')->setValue(
+				$controller,
+				new SourcesControllerServices(
+					session: $values['session'],
+					mappers: $blank(SourcesMappers::class),
+					domain: $blank(SourcesDomain::class),
+					platform: $blank(SourcesPlatform::class)
 				)
 			);
 		}
