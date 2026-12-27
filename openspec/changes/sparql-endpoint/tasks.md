@@ -8,7 +8,7 @@ Total: 85 points over 13 lanes.
 
 Depends on: nothing.
 
-- [ ] A.1 Tokeniser for the SPARQL 1.1 terminals (IRIs, prefixed names, literals with language and datatype, numerics, variables, blank node labels, comments). 2 pt
+- [x] A.1 Tokeniser for the SPARQL 1.1 terminals (IRIs, prefixed names, literals with language and datatype, numerics, variables, blank node labels, comments). 2 pt
 - [ ] A.2 Recursive-descent parser for Query and Update producing an algebra tree (BGP, Join, LeftJoin, Union, Minus, Filter, Extend, Values, Group, Aggregate, OrderBy, Slice, Distinct, Reduced, Project, Graph, Service, Path, subquery; InsertData, DeleteData, Modify, graph management) (REQ-SPQ-002, REQ-SPU-001). 4 pt
 - [ ] A.3 Normalisation: filter placement, pattern count, fixed-length path expansion, feature detection for `unsupported_feature` (REQ-SPQ-004). 1 pt
 - [ ] A.4 W3C SPARQL 1.1 syntax test harness (positive and negative) with a committed pass list. 1 pt
