@@ -132,4 +132,61 @@ class Version1Date20260313130000Test extends TestCase {
 		$result = $this->migration->changeSchema($output, fn () => $schema, []);
 		$this->assertSame($schema, $result);
 	}
+
+	/**
+	 * The objects table loses published, depublished and every published-related index it has.
+	 */
+	public function testMigrationDropsColumnsAndIndexesFromObjectsTable(): void {
+		$output = $this->createMock(IOutput::class);
+		$schema = $this->createMock(ISchemaWrapper::class);
+
+		$table = $this->createTableMock();
+		$table->method('hasColumn')->willReturnMap([
+			['published', true],
+			['depublished', false],
+		]);
+		$table->method('hasIndex')->willReturnCallback(
+			static fn (string $name): bool => in_array($name, ['objects_published_idx', 'objects_updated_published_idx'], true)
+		);
+		$table->expects($this->once())->method('dropColumn')->with('published');
+		$dropped = [];
+		$table->expects($this->exactly(2))->method('dropIndex')->with(
+			$this->callback(
+				static function (string $name) use (&$dropped): bool {
+					$dropped[] = $name;
+					return true;
+				}
+			)
+		);
+
+		$schema->method('getTableNames')->willReturn(['openregister_objects']);
+		$schema->method('hasTable')->with('openregister_objects')->willReturn(true);
+		$schema->method('getTable')->with('openregister_objects')->willReturn($table);
+		$output->expects($this->never())->method('info');
+
+		$result = $this->migration->changeSchema($output, fn () => $schema, []);
+		$this->assertSame($schema, $result);
+		$this->assertSame(['objects_published_idx', 'objects_updated_published_idx'], $dropped);
+	}
+
+	/**
+	 * Dropping only indexes is not a column change: the migration still says it found nothing.
+	 */
+	public function testIndexOnlyDropStillReportsNoColumns(): void {
+		$output = $this->createMock(IOutput::class);
+		$schema = $this->createMock(ISchemaWrapper::class);
+
+		$table = $this->createTableMock();
+		$table->method('hasColumn')->willReturn(false);
+		$table->method('hasIndex')->willReturnCallback(static fn (string $name): bool => $name === 'idx__published');
+		$table->expects($this->never())->method('dropColumn');
+		$table->expects($this->once())->method('dropIndex')->with('idx__published');
+
+		$schema->method('getTableNames')->willReturn(['or_reg_schema']);
+		$schema->method('getTable')->with('or_reg_schema')->willReturn($table);
+		$schema->method('hasTable')->with('openregister_objects')->willReturn(false);
+		$output->expects($this->once())->method('info')->with($this->stringContains('No tables'));
+
+		$this->assertSame($schema, $this->migration->changeSchema($output, fn () => $schema, []));
+	}
 }
