@@ -339,7 +339,7 @@ class ObjectHistoryForReaders implements ObjectHistoryForReadersInterface {
 	 *
 	 * @return Schema|null The schema.
 	 */
-	private function schemaFor(mixed $schemaId): ?Schema {
+	private function schemaFor($schemaId): ?Schema {
 		if (is_string($schemaId) === false && is_int($schemaId) === false) {
 			return null;
 		}
