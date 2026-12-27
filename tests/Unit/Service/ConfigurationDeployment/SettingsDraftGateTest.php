@@ -117,8 +117,9 @@ final class SettingsDraftGateTest extends TestCase {
 
 	private function store(array $live = []): ConfigurationValueStore&MockObject {
 		$store = $this->createMock(ConfigurationValueStore::class);
-		$store->method('read')->willReturnCallback(
-			static function (string $layer, ?string $ref, string $key) use ($live): ConfigurationSnapshot {
+		$store->method('readAt')->willReturnCallback(
+			static function (ConfigurationAddress $address) use ($live): ConfigurationSnapshot {
+				[$layer, $ref, $key] = [$address->layer, $address->layerRef, $address->configKey];
 				if (array_key_exists($key, $live) === false) {
 					return ConfigurationSnapshot::absent(address: new ConfigurationAddress(layer: $layer, layerRef: $ref, configKey: $key));
 				}
