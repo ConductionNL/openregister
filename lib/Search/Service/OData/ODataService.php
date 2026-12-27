@@ -536,9 +536,41 @@ class ODataService {
 	 */
 	private function recordAndMeta(mixed $item, callable $readable): array {
 		if ($item instanceof ObjectEntity === true) {
-			return [$item->filterAsRecord(data: $item->getObject(), filter: $readable), self::entityMeta(entity: $item)];
+			return $this->entityRecordAndMeta(item: $item, readable: $readable);
 		}
 
+		return $this->rowRecordAndMeta(item: $item, readable: $readable);
+	}//end recordAndMeta()
+
+	/**
+	 * The readable record and the metadata of an object entity.
+	 *
+	 * @param ObjectEntity $item     The object.
+	 * @param callable     $readable Keeps only the properties the caller may read.
+	 *
+	 * @return array{0: array<string, mixed>, 1: array<string, mixed>} The record and its metadata.
+	 */
+	private function entityRecordAndMeta(ObjectEntity $item, callable $readable): array {
+		$data = $item->filterAsRecord(data: $item->getObject(), filter: $readable);
+		$meta = [
+			'id' => $item->getUuid(),
+			'created' => $item->getCreated(),
+			'updated' => $item->getUpdated(),
+			'owner' => $item->getOwner(),
+			'organisation' => $item->getOrganisation(),
+		];
+		return [$data, $meta];
+	}//end entityRecordAndMeta()
+
+	/**
+	 * The readable record and the metadata of a row array, read from its `@self` block.
+	 *
+	 * @param mixed    $item     The row; anything but an array reads as an empty row.
+	 * @param callable $readable Keeps only the properties the caller may read.
+	 *
+	 * @return array{0: array<string, mixed>, 1: array<string, mixed>} The record and its metadata.
+	 */
+	private function rowRecordAndMeta(mixed $item, callable $readable): array {
 		$row = [];
 		if (is_array($item) === true) {
 			$row = $item;
@@ -546,25 +578,8 @@ class ODataService {
 
 		$data = $readable($row);
 		unset($data['@self']);
-		return [$data, self::rowMeta(row: $row)];
-	}//end recordAndMeta()
-
-	/**
-	 * The metadata of an object entity: its uuid, timestamps, owner and organisation.
-	 *
-	 * @param ObjectEntity $entity The object.
-	 *
-	 * @return array<string, mixed> The metadata.
-	 */
-	private static function entityMeta(ObjectEntity $entity): array {
-		return [
-			'id' => $entity->getUuid(),
-			'created' => $entity->getCreated(),
-			'updated' => $entity->getUpdated(),
-			'owner' => $entity->getOwner(),
-			'organisation' => $entity->getOrganisation(),
-		];
-	}//end entityMeta()
+		return [$data, $this->rowMeta(row: $row)];
+	}//end rowRecordAndMeta()
 
 	/**
 	 * The metadata of a row array, read from its `@self` block; the id falls back to the row's own.
@@ -573,12 +588,8 @@ class ODataService {
 	 *
 	 * @return array<string, mixed> The metadata.
 	 */
-	private static function rowMeta(array $row): array {
-		$self = [];
-		if (is_array(($row['@self'] ?? null)) === true) {
-			$self = $row['@self'];
-		}
-
+	private function rowMeta(array $row): array {
+		$self = $this->selfBlock(row: $row);
 		return [
 			'id' => ($self['id'] ?? $self['uuid'] ?? $row['id'] ?? null),
 			'created' => ($self['created'] ?? null),
@@ -587,6 +598,21 @@ class ODataService {
 			'organisation' => ($self['organisation'] ?? null),
 		];
 	}//end rowMeta()
+
+	/**
+	 * The row's `@self` block, or an empty array when it has none.
+	 *
+	 * @param array<string, mixed> $row The row.
+	 *
+	 * @return array<string, mixed> The metadata block.
+	 */
+	private function selfBlock(array $row): array {
+		if (is_array(($row['@self'] ?? null)) === true) {
+			return $row['@self'];
+		}
+
+		return [];
+	}//end selfBlock()
 
 	/**
 	 * Resolve a pair the caller may read.
@@ -607,6 +633,7 @@ class ODataService {
 		}
 
 		$this->enforcePurpose(register: $register, schema: $schema);
+
 		return [$register, $schema];
 	}//end readablePair()
 
@@ -633,7 +660,7 @@ class ODataService {
 	}//end foundPair()
 
 	/**
-	 * Apply the purpose guard, when there is one, to a read of the pair.
+	 * Refuse a pair whose read purpose the purpose guard refuses; without a guard every pair passes.
 	 *
 	 * @param Register $register The register.
 	 * @param Schema   $schema   The schema.
@@ -681,38 +708,32 @@ class ODataService {
 	}//end readablePairs()
 
 	/**
-	 * The schema with this id in the register, when it exists, the caller may read it and its purpose is not refused.
+	 * A register's listed schema, when it loads, the caller may read it and no purpose refuses it.
 	 *
-	 * @param Register $register The register that names the schema.
-	 * @param mixed    $schemaId The schema id, as the register stores it.
+	 * @param Register $register The register that lists the schema.
+	 * @param mixed    $schemaId The listed schema id.
 	 *
-	 * @return Schema|null The schema, or null when it is not to be listed.
+	 * @return Schema|null The schema, or null when it is skipped.
+	 *
+	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-odata-service-and-metadata-documents-read-the-schemas-in-one-query
 	 */
-	private function readableSchema(Register $register, mixed $schemaId): ?Schema {
+	private function readableSchema(Register $register, mixed $schemaId): Schema|null {
 		try {
 			$schema = $this->schemas->find((int)$schemaId);
 		} catch (Throwable $e) {
 			return null;
 		}
 
-		if ($this->mayRead(schema: $schema) === false || $this->purposeAllows(register: $register, schema: $schema) === false) {
+		if ($this->mayRead(schema: $schema) === false) {
+			return null;
+		}
+
+		if ($this->rules->purposeGuard !== null && $this->rules->purposeGuard->allows(register: $register, schema: $schema) === false) {
 			return null;
 		}
 
 		return $schema;
 	}//end readableSchema()
-
-	/**
-	 * Whether the purpose guard, when there is one, allows a read of the pair.
-	 *
-	 * @param Register $register The register.
-	 * @param Schema   $schema   The schema.
-	 *
-	 * @return bool True when there is no guard or it allows the read.
-	 */
-	private function purposeAllows(Register $register, Schema $schema): bool {
-		return $this->rules->purposeGuard === null || $this->rules->purposeGuard->allows(register: $register, schema: $schema) === true;
-	}//end purposeAllows()
 
 	/**
 	 * The schema ids the registers name, each once.
