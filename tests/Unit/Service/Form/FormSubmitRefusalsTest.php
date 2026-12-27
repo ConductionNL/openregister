@@ -17,7 +17,7 @@ use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Exception\DraftAlreadyLeftException;
 use OCA\OpenRegister\Exception\FormSubmitRefusedException;
 use OCA\OpenRegister\Exception\NotAuthorizedException;
-use OCA\OpenRegister\Service\Form\FormPayloadFindings;
+use OCA\OpenRegister\Kernel\Contracts\Core\FormPayloadFindingsInterface;
 use OCA\OpenRegister\Service\Form\FormSubmitRefusals;
 use OCP\IL10N;
 use PHPUnit\Framework\MockObject\MockObject;
@@ -30,14 +30,14 @@ use RuntimeException;
  */
 class FormSubmitRefusalsTest extends TestCase {
 
-	/** @var FormPayloadFindings&MockObject */
-	private FormPayloadFindings $findings;
+	/** @var FormPayloadFindingsInterface&MockObject */
+	private FormPayloadFindingsInterface $findings;
 
 	/** @var LoggerInterface&MockObject */
 	private LoggerInterface $logger;
 
 	protected function setUp(): void {
-		$this->findings = $this->createMock(FormPayloadFindings::class);
+		$this->findings = $this->createMock(FormPayloadFindingsInterface::class);
 		$this->logger   = $this->createMock(LoggerInterface::class);
 	}//end setUp()
 
