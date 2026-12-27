@@ -193,13 +193,39 @@ final class OutsideCustody {
 		}
 
 		$connectionData = $connection->jsonSerialize();
-		$provider = $this->sources->catalogue->get((string)($connectionData['provider'] ?? ''));
-		if ($provider === null || ($provider['kind'] ?? null) !== self::KIND) {
+		if ($this->isVaultConnection(connection: $connectionData) === false
+			|| self::sameHolder(data: $data, connection: $connectionData) === false
+		) {
 			return null;
 		}
 
-		if (self::scopeOf(data: $data) !== self::scopeOf(data: $connectionData)) {
-			return null;
+		return $connectionData;
+	}//end usableConnection()
+
+	/**
+	 * Whether a stored credential's provider is of the `outside-vault` kind.
+	 *
+	 * @param array<string, mixed> $connection The connection's data.
+	 *
+	 * @return bool True for a vault connection.
+	 */
+	private function isVaultConnection(array $connection): bool {
+		$provider = $this->sources->catalogue->get((string)($connection['provider'] ?? ''));
+
+		return $provider !== null && ($provider['kind'] ?? null) === self::KIND;
+	}//end isVaultConnection()
+
+	/**
+	 * Whether a connection has the outside credential's scope and holder: the same organisation, or the same owner.
+	 *
+	 * @param array<string, mixed> $data       The outside credential's data.
+	 * @param array<string, mixed> $connection The connection's data.
+	 *
+	 * @return bool True when the connection is held by the credential's own holder.
+	 */
+	private static function sameHolder(array $data, array $connection): bool {
+		if (self::scopeOf(data: $data) !== self::scopeOf(data: $connection)) {
+			return false;
 		}
 
 		$holder = 'owner';
@@ -208,12 +234,9 @@ final class OutsideCustody {
 		}
 
 		$expected = trim((string)($data[$holder] ?? ''));
-		if ($expected === '' || $expected !== trim((string)($connectionData[$holder] ?? ''))) {
-			return null;
-		}
 
-		return $connectionData;
-	}//end usableConnection()
+		return $expected !== '' && $expected === trim((string)($connection[$holder] ?? ''));
+	}//end sameHolder()
 
 	/**
 	 * How to reach the vault: the connection's address, login and mount, with its login secret from custody.
@@ -278,9 +301,7 @@ final class OutsideCustody {
 				return;
 			}
 
-			$data = $stored->jsonSerialize();
-			unset($data['@self']);
-			$this->saveCredential(stored: $stored, data: array_merge($data, ['lastError' => self::READ_FAILED]));
+			$this->saveCredential(stored: $stored, data: array_merge(self::dataOf(stored: $stored), ['lastError' => self::READ_FAILED]));
 		} catch (Throwable $e) {
 			$this->logger->warning('[CredentialBroker] could not record the outside vault failure on ' . $credentialId);
 		}//end try
@@ -307,25 +328,51 @@ final class OutsideCustody {
 				return;
 			}
 
-			$data = $stored->jsonSerialize();
-			unset($data['@self']);
-			$now = $this->clock->now();
-			if ($this->stampIsFresh(stamp: $data['lastReadAt'] ?? null, now: $now) === true
-				&& ($data['lastError'] ?? null) !== self::READ_FAILED
-			) {
-				return;
+			$stamped = $this->stampedRead(data: self::dataOf(stored: $stored));
+			if ($stamped !== null) {
+				$this->saveCredential(stored: $stored, data: $stamped);
 			}
-
-			$data['lastReadAt'] = $now->format(DATE_ATOM);
-			if (($data['lastError'] ?? null) === self::READ_FAILED) {
-				unset($data['lastError']);
-			}
-
-			$this->saveCredential(stored: $stored, data: $data);
 		} catch (Throwable $e) {
 			$this->logger->warning('[CredentialBroker] could not record the outside vault read on ' . $credentialId);
 		}//end try
 	}//end recordRead()
+
+	/**
+	 * A credential's data with `lastReadAt` stamped now and this class's own `lastError` cleared.
+	 *
+	 * @param array<string, mixed> $data The credential's data, without `@self`.
+	 *
+	 * @return array<string, mixed>|null The stamped data, or null when a stamp of the last minute stands and
+	 *                                    no read failure of this class is left to clear.
+	 */
+	private function stampedRead(array $data): ?array {
+		$now    = $this->clock->now();
+		$failed = (($data['lastError'] ?? null) === self::READ_FAILED);
+		if ($failed === false && $this->stampIsFresh(stamp: $data['lastReadAt'] ?? null, now: $now) === true) {
+			return null;
+		}
+
+		$data['lastReadAt'] = $now->format(DATE_ATOM);
+		if ($failed === true) {
+			unset($data['lastError']);
+		}
+
+		return $data;
+	}//end stampedRead()
+
+	/**
+	 * A stored credential's data without its `@self` metadata, ready to save back.
+	 *
+	 * @param ObjectEntity $stored The stored credential.
+	 *
+	 * @return array<string, mixed> The data.
+	 */
+	private static function dataOf(ObjectEntity $stored): array {
+		$data = $stored->jsonSerialize();
+		unset($data['@self']);
+
+		return $data;
+	}//end dataOf()
 
 	/**
 	 * Write the credential's data back under its own uuid, outside RBAC and multitenancy.
