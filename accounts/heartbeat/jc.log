@@ -647,3 +647,16 @@ pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present
 2026-12-27T01:56:14Z jc-5 start
 pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
 2026-12-27T02:01:13Z jc-6 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
+2026-12-27T02:19:16Z jc-5 end ConductionNL/decidiq#3237 slice agenda-item-crud in PR 3365; opened stories decidiq#3367 and #3368; 8 reviews approved
+2026-12-27T02:19:16Z jc-5 run-end 30m reason:other: review queue empty and no free buildable story left this run; ladder reached coverage slice stories:ConductionNL/decidiq#3237
+2026-12-27T02:07:27Z jc-7 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
+- 2026-12-27T02:12:36Z jc-3 end ConductionNL/dossiq#10354 slice PR #10511 (woo-delivered-set, user-preferences, woo-parties, metrics content type, remedy-lodging, tenant-isolation runbook, retention card); 17 reviews approved
+- 2026-12-27T02:12:36Z jc-3 run-end 40m reason:other: review queue emptied and the story slices used up; coverage slices continue next run stories:ConductionNL/dossiq#10354
+2026-12-27T02:13:27Z jc-8 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
+- 2026-12-27T02:25:29Z jc-6 end openregister#17989 PR 18027 built; openregister#17993 PR 18012; dossiq#10354 slices 10516/10518/10520/10521; reviewed integriq#5430, portaliq#5385, learniq#3692/3683/3687
+- 2026-12-27T02:25:29Z jc-6 run-end 24m reason:other: ladder worked to the cleanup streams, remaining stories need long builds; context kept for next run stories:ConductionNL/openregister#17993,ConductionNL/openregister#17989,ConductionNL/dossiq#10354
+2026-12-27T02:24:47Z jc-1 start
+pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
+2026-12-27T02:31:45Z jc-2 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
+2026-12-27T02:32:20Z jc-7 end ConductionNL/dossiq#10354 ten N to Z coverage slices (dossiq 10512 10513 10514 10515 10519 10522 10523 10524 10525 10526) and two nextcloud-vue test PRs (3705 3706); closed openregister#17078 (its promotion had merged); opened dossiq#10517 for the besluittype gap; one push and PR (people-on-the-case) was refused by auto mode and dropped
+- 2026-12-27T02:32:20Z jc-7 run-end 26m reason:other: one action refused by auto mode, slice dropped; stopped after ten slices stories:ConductionNL/dossiq#10354,ConductionNL/openregister#17078,ConductionNL/dossiq#10517

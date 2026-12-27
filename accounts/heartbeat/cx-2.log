@@ -9,3 +9,4 @@
 2026-12-27T02:03:44Z cx-2 end ConductionNL/hydra#946 measured all fixes together (FilesGrid 11 to 3 high); thematiq#3841 conflict resolved, #3831 FIXED, #3856 hotfix for main's stale parser golden, #3858 head spacing, draft #3859 view toggle; claim kept
 2026-12-27T02:03:44Z cx-2 reviews APPROVE openregister#17935 #17930 #17919 #17957 #17897 #17922 #17924 #17929
 - 2026-12-27T02:03:44Z cx-2 run-end 33m reason:other: time used; measure run for thematiq#3859 still going, read it next run stories:ConductionNL/openregister#17840,ConductionNL/hydra#946
+2026-12-27T02:17:25Z cx-2 note hydra#946 thematiq#3859 measured: toggle 44px fixed on both boards, grid wash tint still off (use --color-primary-element-light next run)
