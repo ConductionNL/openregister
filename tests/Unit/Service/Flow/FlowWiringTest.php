@@ -35,7 +35,6 @@ use OCA\OpenRegister\AppHost\Scheduling\ScheduleFlowStoreInterface;
 use OCA\OpenRegister\AppHost\Scheduling\ScheduleRefusalReportInterface;
 use OCA\OpenRegister\Kernel\Contracts\Processes\ScheduleRefusalsInterface;
 use OCA\OpenRegister\AppHost\Scheduling\ScheduleRefusals;
-use OCA\OpenRegister\Kernel\Contracts\Processes\ScheduleRefusalsInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\BulkRowRefusalsInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\DependentValueCheckInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\ContactMatchCacheInterface;
