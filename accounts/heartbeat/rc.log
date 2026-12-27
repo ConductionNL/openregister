@@ -846,3 +846,15 @@ pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=prese
 2026-12-27T11:07:27Z rc-2 end ConductionNL/shillinq#4222 7 coverage slices (PRs 4576-4579, 4584-4586) into feature/test-coverage; 23 reviews posted (22 approve, 1 changes)
 2026-12-27T11:07:27Z rc-2 run-end 40m reason:other: review queue emptied repeatedly, then coverage slices until the time was used stories:ConductionNL/shillinq#4222
 2026-12-27T11:17:13Z rc-8 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-27T11:28:23Z rc-6 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-27T11:28:22Z rc-1 start
+pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-27T10:56:00Z rc-5 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-27T11:28:00Z rc-5 end ConductionNL/filinq#3084 twelve coverage slices (PRs 3280 to 3292) into feature/test-coverage; 7 reviews approved (hermiq#2786, openregister#18674, #18675, #18677, #18678, #18679, pipelinq#6092); opened filinq#3282 for the stale filinq-or-adoption spec
+- 2026-12-27T11:32:21Z rc-5 run-end 41m reason:other: review queue emptied, then coverage slices until the time was used stories:ConductionNL/filinq#3084,ConductionNL/filinq#3282
+2026-12-27T11:34:50Z rc-2 start
+2026-12-27T11:34:50Z pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-27T11:40:43Z rc-2 end ConductionNL/shillinq#4222 three coverage slices (PRs 4594, 4595, 4596)
+- 2026-12-27T11:40:43Z rc-2 run-end 14m reason:other: review queue empty and own PRs all approved; three coverage slices, then stopped early on context cost stories:ConductionNL/shillinq#4222
+2026-12-27T11:41:54Z rc-3 start
+pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL

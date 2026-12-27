@@ -328,3 +328,6 @@ pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present
 - 2026-12-27T10:53:42Z jc-1 run-end 40m reason:context-full-or-time (cleanup slices left: carrier classes mostly covered; review queue empty) stories:ConductionNL/dossiq#10594,ConductionNL/pipelinq#5603,ConductionNL/integriq#5159,ConductionNL/portaliq#5083
 2026-12-27T11:26:17Z jc-1 start
 pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-27T11:29:41Z jc-1 end ConductionNL/stackiq#3268,#3269 reviewed (fixed doubled comment close on 3268, approved 3269)
+- 2026-12-27T11:29:41Z jc-1 run-end 15m reason:context-full stories:ConductionNL/stackiq#3268,ConductionNL/stackiq#3269
+- 2026-12-27T11:32:03Z jc-1 run-end 33m reason:other: review queue emptied (stackiq#3268 fixed+handed back, stackiq#3269 and filinq#3280 approved); no buildable story left in this sandbox (versioniq slice needs /opt/stack, which is missing here; the 'continue' stories are already in review) stories:ConductionNL/stackiq#3268,ConductionNL/stackiq#3269,ConductionNL/filinq#3280
