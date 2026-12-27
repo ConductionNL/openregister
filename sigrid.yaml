@@ -4434,6 +4434,7 @@ components:
       - ".*/lib/Notifications/Service/Notification/RecipientKindAnswer[.]php"
       - ".*/lib/Notifications/Service/Notification/ReferrerRecipients[.]php"
       - ".*/lib/Notifications/Service/Notification/ReferrersRecipientValidator[.]php"
+      - ".*/lib/Notifications/Service/Notification/ReminderClock[.]php"
       - ".*/lib/Notifications/Service/Notification/ReminderDecision[.]php"
       - ".*/lib/Notifications/Service/Notification/ReminderPlan[.]php"
       - ".*/lib/Notifications/Service/Notification/RuleAudience[.]php"

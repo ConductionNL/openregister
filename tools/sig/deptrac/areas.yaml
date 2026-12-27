@@ -8570,6 +8570,8 @@ deptrac:
         - type: directory
           value: 'lib/Notifications/Service/Notification/ReferrersRecipientValidator[.]php$'
         - type: directory
+          value: 'lib/Notifications/Service/Notification/ReminderClock[.]php$'
+        - type: directory
           value: 'lib/Notifications/Service/Notification/ReminderDecision[.]php$'
         - type: directory
           value: 'lib/Notifications/Service/Notification/ReminderPlan[.]php$'
