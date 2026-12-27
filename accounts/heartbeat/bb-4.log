@@ -10,3 +10,4 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 2026-12-27T00:14:25Z bb-4 end ConductionNL/stackiq#3027 PRs stackiq#3176, #3177, buildiq#2690, filinq#3230 opened
 - 2026-12-27T00:14:25Z bb-4 run-end 12m reason:other: sandbox clock shows 12m used; stopping after slices opened, context lean stories:ConductionNL/filinq#3085,ConductionNL/stackiq#3027,ConductionNL/buildiq#2605
 2026-12-27T08:04:18Z bb-4 start pat-check bb4 as=bobdebouwer-conduction expected=none pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=MISMATCH
+2026-12-27T08:32:52Z bb-4 run-end 33m reason:review queue claims all lost to siblings, launchpad and pipelinq coverage slices already done, no build started stories:none
