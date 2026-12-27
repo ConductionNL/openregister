@@ -44,10 +44,6 @@ use Psr\Log\LoggerInterface;
  * @category Service
  * @package  OCA\OpenRegister\Service\Vectorization\Handlers
  *
- * @SuppressWarnings(PHPMD.ExcessiveClassComplexity) The class deliberately carries BOTH
- *   ranking paths (index-backed SQL KNN primary + PHP-cosine fallback) plus RRF fusion;
- *   splitting them would separate two implementations of one contract that must stay
- *   result-shape-identical.
  */
 class VectorSearchHandler {
 
@@ -411,11 +407,7 @@ class VectorSearchHandler {
 		} catch (Exception $e) {
 			$this->logger->warning(
 				message: '[VectorSearchHandler] Vector search failed in hybrid search',
-				context: [
-					'file' => __FILE__,
-					'line' => __LINE__,
-					'error' => $e->getMessage(),
-				]
+				context: ['file' => __FILE__, 'line' => __LINE__, 'error' => $e->getMessage()]
 			);
 			return [];
 		}

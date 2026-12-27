@@ -101,11 +101,8 @@ class AccessLinkSubjectLinks {
 			return false;
 		}
 
-		$link = $this->mapper->findById(id: $id);
-		if ($link === null
-			|| $link->getSubjectType() !== $subjectType
-			|| $link->getSubjectId() !== $subjectId
-		) {
+		$link = $this->linkOnSubject(id: $id, subjectType: $subjectType, subjectId: $subjectId);
+		if ($link === null) {
 			return false;
 		}
 
@@ -116,6 +113,27 @@ class AccessLinkSubjectLinks {
 
 		return true;
 	}//end revokeOn()
+
+	/**
+	 * The link with this id when it sits on this subject; null when it is missing or on another subject.
+	 *
+	 * @param int    $id          The link id.
+	 * @param string $subjectType The subject type.
+	 * @param string $subjectId   The subject id.
+	 *
+	 * @return AccessLink|null The link.
+	 */
+	private function linkOnSubject(int $id, string $subjectType, string $subjectId): ?AccessLink {
+		$link = $this->mapper->findById(id: $id);
+		if ($link === null
+			|| $link->getSubjectType() !== $subjectType
+			|| $link->getSubjectId() !== $subjectId
+		) {
+			return null;
+		}
+
+		return $link;
+	}//end linkOnSubject()
 
 	/**
 	 * One link for this caller: their own with its anchor and URLs, anybody else's without.

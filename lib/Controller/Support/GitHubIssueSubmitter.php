@@ -119,13 +119,24 @@ final class GitHubIssueSubmitter {
 			return $this->failures->map(exception: $e, isRead: false);
 		}
 
+		$this->markSubmitted(uid: $uid);
+
+		return new JSONResponse($result, Http::STATUS_CREATED);
+	}//end openIssue()
+
+	/**
+	 * Start the user's submission window, so the next submit within it is refused.
+	 *
+	 * @param string $uid The submitting user's id.
+	 *
+	 * @return void
+	 */
+	private function markSubmitted(string $uid): void {
 		$this->domain->rateLimiter->markFixedWindow(
 			bucketKey: 'feature_submission:' . $uid,
 			windowSeconds: self::SUBMIT_RATE_LIMIT_TTL
 		);
-
-		return new JSONResponse($result, Http::STATUS_CREATED);
-	}//end openIssue()
+	}//end markSubmitted()
 
 	/**
 	 * Open the issue on GitHub in the draft's repository.

@@ -57,7 +57,6 @@ use Symfony\Component\Uid\Uuid;
  * @template-extends QBMapper<Organisation>
  *
  * @SuppressWarnings(PHPMD.TooManyPublicMethods)
- * @SuppressWarnings(PHPMD.ExcessiveClassComplexity)
  * @SuppressWarnings(PHPMD.CouplingBetweenObjects)
  * @SuppressWarnings(PHPMD.ExcessiveClassLength)
  */
@@ -823,7 +822,7 @@ class OrganisationMapper extends QBMapper implements OrganisationMapperInterface
 	 */
 	#[\Override]
 	public function isEntityRbacEnforcementEnabled(): bool {
-		return $this->appConfig->getValueString('openregister', 'rbac_entity_enforcement', '') === 'enabled';
+		return (new OrganisationConfigDefaults(appConfig: $this->appConfig))->entityRbacEnforced();
 	}//end isEntityRbacEnforcementEnabled()
 
 	/**
@@ -833,22 +832,7 @@ class OrganisationMapper extends QBMapper implements OrganisationMapperInterface
 	 */
 	#[\Override]
 	public function getDefaultOrganisationFromConfig(): ?string {
-		// Try direct config key (newer format).
-		$defaultOrg = $this->appConfig->getValueString('openregister', 'defaultOrganisation', '');
-		if (empty($defaultOrg) === false) {
-			return $defaultOrg;
-		}
-
-		// Try nested organisation config (legacy format).
-		$organisationConfig = $this->appConfig->getValueString('openregister', 'organisation', '');
-		if (empty($organisationConfig) === false) {
-			$storedData = json_decode($organisationConfig, true);
-			if (isset($storedData['default_organisation']) === true) {
-				return $storedData['default_organisation'];
-			}
-		}
-
-		return null;
+		return (new OrganisationConfigDefaults(appConfig: $this->appConfig))->defaultOrganisation();
 	}//end getDefaultOrganisationFromConfig()
 
 	/**

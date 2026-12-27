@@ -23,8 +23,10 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Db\ObjectEntity;
 
 // phpcs:disable PEAR.Commenting.FunctionComment.Missing -- arrange/act/assert PHPUnit conventions.
+// phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit assertion helpers use positional args.
 
 use DateTime;
+use OCA\OpenRegister\Db\EmptyJsonHydration;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\ObjectEntity\ObjectEntityJson;
 use OCA\OpenRegister\Db\ObjectEntity\ObjectSelfOverrides;
@@ -35,6 +37,7 @@ use PHPUnit\Framework\TestCase;
 
 #[CoversClass(ObjectEntityJson::class)]
 #[UsesClass(ObjectEntity::class)]
+#[UsesClass(EmptyJsonHydration::class)]
 #[UsesClass(ObjectSelfOverrides::class)]
 #[UsesClass(ObjectTransientFields::class)]
 class ObjectEntityJsonTest extends TestCase {
@@ -110,4 +113,20 @@ class ObjectEntityJsonTest extends TestCase {
 		$this->assertArrayNotHasKey('urn', $self);
 		$this->assertSame([], $entity->getFiles());
 	}//end testTheEntityServesExactlyTheHelpersForm()
+	public function testHydrateFillsTheEntityThroughItsSetters(): void {
+		$entity = new ObjectEntity();
+
+		(new ObjectEntityJson())->hydrate(entity: $entity, object: ['uuid' => 'u-3', 'name' => 'Gevuld', 'files' => [], 'noSuchField' => 'x']);
+
+		$this->assertSame('u-3', $entity->getUuid());
+		$this->assertSame('Gevuld', $entity->getName());
+		$this->assertSame([], $entity->getFiles(), 'an empty JSON field is stored as null and read back as []');
+	}//end testHydrateFillsTheEntityThroughItsSetters()
+
+	public function testTheEntityHydratesThroughTheHelper(): void {
+		$entity = (new ObjectEntity())->hydrate(['uuid' => 'u-4', 'status' => 'open']);
+
+		$this->assertSame('u-4', $entity->getUuid());
+		$this->assertSame('open', $entity->getStatus());
+	}//end testTheEntityHydratesThroughTheHelper()
 }//end class
