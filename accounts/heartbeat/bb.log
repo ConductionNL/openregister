@@ -701,3 +701,5 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 2026-12-27T09:44:05Z bb-1 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-27T09:51:15Z bb-1 end ConductionNL/shillinq#4222 linked one deposit-to-invoice scenario
 - 2026-12-27T09:51:15Z bb-1 run-end 30m reason:other: slow tool calls, one coverage slice pushed stories:ConductionNL/shillinq#4222
+2026-12-27T09:51:41Z bb-2 start
+pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
