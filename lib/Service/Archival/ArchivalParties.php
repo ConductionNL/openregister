@@ -115,13 +115,25 @@ final class ArchivalParties {
 			return self::partiesInList(items: $value, role: $role);
 		}
 
+		return self::objectParties(value: $value, role: $role);
+	}//end partiesIn()
+
+	/**
+	 * The party an object stands for, as a list of at most one.
+	 *
+	 * @param array<string, mixed> $value The object.
+	 * @param string               $role  The role the party plays.
+	 *
+	 * @return list<array{role: string, name: string, id?: string}> The party, or none when the object names nobody.
+	 */
+	private static function objectParties(array $value, string $role): array {
 		$party = self::partyObject(value: $value, role: $role);
 		if ($party === null) {
 			return [];
 		}
 
 		return [$party];
-	}//end partiesIn()
+	}//end objectParties()
 
 	/**
 	 * The party a plain name stands for, or none for a blank name.

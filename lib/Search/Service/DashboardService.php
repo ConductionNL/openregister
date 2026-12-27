@@ -155,7 +155,7 @@ class DashboardService {
 	 * @spec openspec/specs/built-in-dashboards/spec.md#requirement-dashboardservice-must-assemble-or-canned-statistics-and-chart-payloads-with-fail-soft-semantics
 	 */
 	private function auditTotals(AuditStatisticsScope $scope): array {
-		if ($this->auditPairTotals !== null && $this->auditPairsCoverAll === true && $scope->registerId === null && $scope->schemaId === null) {
+		if ($this->coversEveryAuditPair(scope: $scope) === true) {
 			return $this->sumAuditPairs(keep: static fn (): bool => true);
 		}
 
@@ -163,7 +163,35 @@ class DashboardService {
 			return $this->sizeTotals(stats: $this->mappers->auditTrailMapper->statisticsTotals(scope: $scope));
 		}
 
-		$perSchema = ($this->auditPairTotals[(string) $scope->registerId] ?? []);
+		return $this->memoisedRegisterTotals(pairTotals: $this->auditPairTotals, scope: $scope);
+	}//end auditTotals()
+
+	/**
+	 * Whether the memoised pair totals cover every register and the scope asks for all of them.
+	 *
+	 * @param AuditStatisticsScope $scope The register and schema to count.
+	 *
+	 * @return bool
+	 */
+	private function coversEveryAuditPair(AuditStatisticsScope $scope): bool {
+		return $this->auditPairTotals !== null
+			&& $this->auditPairsCoverAll === true
+			&& $scope->registerId === null
+			&& $scope->schemaId === null;
+	}//end coversEveryAuditPair()
+
+	/**
+	 * The audit totals of one register, or of one of its schemas, from the memoised pair totals.
+	 *
+	 * @param array<array-key, mixed> $pairTotals The memoised totals, by register and schema.
+	 * @param AuditStatisticsScope    $scope      The scope, with a register id.
+	 *
+	 * @return array{total: int, size: int}
+	 *
+	 * @spec openspec/specs/built-in-dashboards/spec.md#requirement-dashboardservice-must-assemble-or-canned-statistics-and-chart-payloads-with-fail-soft-semantics
+	 */
+	private function memoisedRegisterTotals(array $pairTotals, AuditStatisticsScope $scope): array {
+		$perSchema = ($pairTotals[(string) $scope->registerId] ?? []);
 		if ($scope->schemaId !== null) {
 			return ($perSchema[(string) $scope->schemaId] ?? self::ZERO_TOTALS);
 		}
@@ -175,7 +203,7 @@ class DashboardService {
 		}
 
 		return $totals;
-	}//end auditTotals()
+	}//end memoisedRegisterTotals()
 
 	/**
 	 * Read the audit totals of every stored pair in one grouped query, which then

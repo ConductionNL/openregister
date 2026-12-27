@@ -39,12 +39,12 @@ final readonly class QueryPlatform {
 	 * Bundle the collaborators.
 	 *
 	 * @param MagicMapperInterface $objectMapper  Unified mapper for objects.
-	 * @param RenderObject         $renderHandler Render handler.
+	 * @param RenderObjectInterface         $renderHandler Render handler.
 	 * @param IAppContainer        $container     App container.
 	 */
 	public function __construct(
 		public MagicMapperInterface $objectMapper,
-		public RenderObject $renderHandler,
+		public RenderObjectInterface $renderHandler,
 		public IAppContainer $container,
 	) {
 	}//end __construct()
