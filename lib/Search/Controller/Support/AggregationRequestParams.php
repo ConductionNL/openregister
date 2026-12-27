@@ -258,6 +258,28 @@ final class AggregationRequestParams {
 	}//end periodParam()
 
 	/**
+	 * What a period comparison asks for: the trimmed `register` and `schema` and both periods.
+	 *
+	 * @return array{register: string, schema: string, periods: array<string, array{from: string, to: string}>}|null
+	 *         `periods` holds `period1` and `period2`; null when the register, the schema or a bound of either period is missing.
+	 *
+	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-date-range-filtering-and-period-over-period-comparison
+	 */
+	public function comparison(): ?array {
+		$register = trim((string)$this->request->getParam('register', ''));
+		$schema   = trim((string)$this->request->getParam('schema', ''));
+		$periods  = [
+			'period1' => $this->periodParam(name: 'period1'),
+			'period2' => $this->periodParam(name: 'period2'),
+		];
+		if (in_array('', [$register, $schema], true) === true || in_array(null, $periods, true) === true) {
+			return null;
+		}
+
+		return ['register' => $register, 'schema' => $schema, 'periods' => $periods];
+	}//end comparison()
+
+	/**
 	 * One bound of a period, `<name>[<bound>]` before `<name>_<bound>`, trimmed; null when missing.
 	 *
 	 * @param string $name  `period1` or `period2`.

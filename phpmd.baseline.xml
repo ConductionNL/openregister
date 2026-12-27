@@ -2,10 +2,8 @@
 <phpmd-baseline>
   <violation rule="PHPMD\Rule\Design\CouplingBetweenObjects" file="lib/Controller/BulkController.php"/>
   <violation rule="PHPMD\Rule\Design\CouplingBetweenObjects" file="lib/Controller/CredentialController.php"/>
-  <violation rule="PHPMD\Rule\Design\WeightedMethodCount" file="lib/Controller/DeletedController.php"/>
   <violation rule="PHPMD\Rule\Design\CouplingBetweenObjects" file="lib/Controller/EntityRelationsController.php"/>
   <violation rule="PHPMD\Rule\Design\CouplingBetweenObjects" file="lib/Controller/ObjectIntegrationsController.php"/>
-  <violation rule="PHPMD\Rule\Design\CouplingBetweenObjects" file="lib/Controller/SchemaImportController.php"/>
   <violation rule="PHPMD\Rule\Design\CouplingBetweenObjects" file="lib/Controller/SchemaMigrationController.php"/>
   <violation rule="PHPMD\Rule\Design\LongClass" file="lib/Controller/SearchTrailController.php"/>
   <violation rule="PHPMD\Rule\Design\CouplingBetweenObjects" file="lib/Controller/SourcesController.php"/>
@@ -26,12 +24,9 @@
   <violation rule="PHPMD\Rule\Design\CouplingBetweenObjects" file="lib/Service/Credential/CredentialBrokerService.php"/>
   <violation rule="PHPMD\Rule\ExcessivePublicCount" file="lib/Service/FileService.php"/>
   <violation rule="PHPMD\Rule\Design\CouplingBetweenObjects" file="lib/Service/Flow/FlowEngine.php"/>
-  <violation rule="PHPMD\Rule\Design\CouplingBetweenObjects" file="lib/Service/Flow/FlowRunService.php"/>
   <violation rule="PHPMD\Rule\Design\CouplingBetweenObjects" file="lib/Service/Flow/Nodes/ObjectReadNode.php"/>
-  <violation rule="PHPMD\Rule\Design\WeightedMethodCount" file="lib/Service/Geo/GeoJsonGeometryValidator.php"/>
   <violation rule="PHPMD\Rule\Design\WeightedMethodCount" file="lib/Service/Handoff/HandoffService.php"/>
   <violation rule="PHPMD\Rule\Design\WeightedMethodCount" file="lib/Service/Integration/ExternalIntegrationRouter.php"/>
-  <violation rule="PHPMD\Rule\Design\WeightedMethodCount" file="lib/Service/JsonLd/JsonLdContextService.php"/>
   <violation rule="PHPMD\Rule\Design\WeightedMethodCount" file="lib/Service/JsonLd/JsonLdSerializer.php"/>
   <violation rule="PHPMD\Rule\Design\WeightedMethodCount" file="lib/Service/Lifecycle/TransitionEngine.php"/>
   <violation rule="PHPMD\Rule\Design\CouplingBetweenObjects" file="lib/Service/Lifecycle/TransitionEngine.php"/>
@@ -39,7 +34,6 @@
   <violation rule="PHPMD\Rule\Design\CouplingBetweenObjects" file="lib/Service/RegisterResolverService.php"/>
   <violation rule="PHPMD\Rule\Design\CouplingBetweenObjects" file="lib/Service/RegisterService.php"/>
   <violation rule="PHPMD\Rule\Design\WeightedMethodCount" file="lib/Service/Schema/SchemaDiffService.php"/>
-  <violation rule="PHPMD\Rule\Design\CouplingBetweenObjects" file="lib/Service/Schema/SchemaVersioningService.php"/>
   <violation rule="PHPMD\Rule\Design\WeightedMethodCount" file="lib/Service/SecurityService.php"/>
   <violation rule="PHPMD\Rule\Design\LongClass" file="lib/Service/WebhookService.php"/>
 </phpmd-baseline>

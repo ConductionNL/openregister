@@ -176,7 +176,7 @@ class FederationController extends Controller {
 	 * @no-admin-idor-exempt Tenancy is enforced in the query, not in this body:
 	 *       `FederationShareService::listShares()` reads through
 	 *       `FederatedShareMapper::findAll()`, which applies
-	 *       `MultiTenancyTrait::applyOrganisationFilter()` and fails CLOSED
+	 *       `MultiTenancyTrait::applyOrganisationScope()` and fails CLOSED
 	 *       (`1 = 0`) when the session has no active organisation. There is no
 	 *       caller-supplied object reference here to substitute, and a guard
 	 *       repeated in the controller would only be a second, weaker copy of the
@@ -250,7 +250,7 @@ class FederationController extends Controller {
 	 *       layer down. `FederationShareService::setStatus()` writes through
 	 *       `FederatedShareMapper::updateFromArray()`, which loads the row with
 	 *       `find()` FIRST, and `find()` applies
-	 *       `MultiTenancyTrait::applyOrganisationFilter()`. Another
+	 *       `MultiTenancyTrait::applyOrganisationScope()`. Another
 	 *       organisation's id therefore raises `DoesNotExistException` and is
 	 *       answered 404, deliberately rather than 403: a 403 would confirm the
 	 *       id exists and turn this endpoint into an existence oracle for

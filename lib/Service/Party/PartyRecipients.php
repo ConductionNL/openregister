@@ -119,8 +119,24 @@ final class PartyRecipients implements PartyRecipientsInterface {
 		}
 
 		$definition = $this->parties->definitionFor(party: $party);
-		$address    = $this->outboundEmail(party: $party, definition: $definition);
 
+		return $this->recipientRow(
+			link: $link,
+			address: $this->outboundEmail(party: $party, definition: $definition)
+		);
+	}//end recipientOf()
+
+	/**
+	 * The recipient row of a link whose party was found.
+	 *
+	 * @param ContactLinkInterface      $link    The link, naming a party.
+	 * @param array<string, mixed>|null $address The party's outbound e-mail address, or null.
+	 *
+	 * @return array<string, string|false|null> The recipient: party, role, displayName, address, refusedBy,
+	 *                                          and addressVerified false for an address marked unverified.
+	 */
+	private function recipientRow(ContactLinkInterface $link, ?array $address): array {
+		$partyUuid = (string) $link->getPartyUuid();
 		$recipient = [
 			'party' => $partyUuid,
 			'role' => $link->getRole(),
@@ -135,7 +151,7 @@ final class PartyRecipients implements PartyRecipientsInterface {
 		}
 
 		return $recipient;
-	}//end recipientOf()
+	}//end recipientRow()
 
 	/**
 	 * The e-mail address an outbound message picks: the correspondence one, else the first.

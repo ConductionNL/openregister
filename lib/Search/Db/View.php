@@ -538,7 +538,7 @@ class View extends Entity implements JsonSerializable, ViewInterface {
 	 *
 	 * @return static Returns the hydrated entity
 	 *
-	 * @SuppressWarnings(PHPMD.NPathComplexity) Hydration requires handling many optional fields
+	 * @spec openspec/specs/saved-search-views/spec.md
 	 */
 	public function hydrate(array $object): static {
 		// Each property takes its value from the array, else its default in HYDRATE_DEFAULTS.

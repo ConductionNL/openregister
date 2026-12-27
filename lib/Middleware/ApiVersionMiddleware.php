@@ -296,12 +296,26 @@ class ApiVersionMiddleware extends Middleware {
 			$response->addHeader('Sunset', $sunset);
 		}
 
-		$successor = $version->successorIdentifier();
+		$this->addSuccessorLink(response: $response, successor: $version->successorIdentifier());
+
+	}//end addSunsetAndSuccessor()
+
+	/**
+	 * Add the RFC 8594 successor-version link, when the deprecated version names a successor.
+	 *
+	 * @param Response    $response  The response to decorate.
+	 * @param string|null $successor The successor version's identifier, or null when there is none.
+	 *
+	 * @return Response The decorated response.
+	 */
+	private function addSuccessorLink(Response $response, ?string $successor): Response {
 		if ($successor !== null) {
 			$response->addHeader('Link', '<' . self::CONTRACT_PATH . $successor . '/oas>; rel="successor-version"');
 		}
 
-	}//end addSunsetAndSuccessor()
+		return $response;
+
+	}//end addSuccessorLink()
 
 	/**
 	 * Whether the current request is part of the API surface.

@@ -73,34 +73,16 @@ class EncryptedFieldFilterMiddleware extends Middleware {
 			throw $exception;
 		}
 
-		$this->logRejection(exception: $exception, where: $controller::class . '::' . $methodName);
+		$this->logRejection(exception: $exception, where: $controller::class.'::'.$methodName);
 
-		return $this->rejectionResponse(exception: $exception);
+		return self::badRequest(exception: $exception);
 	}//end afterException()
 
 	/**
-	 * The 400 response that names the refused filter.
+	 * Log a refused filter on an encrypted field.
 	 *
 	 * @param EncryptedFieldFilterException $exception The refusal.
-	 *
-	 * @return JSONResponse The error, the property and the message.
-	 */
-	private function rejectionResponse(EncryptedFieldFilterException $exception): JSONResponse {
-		return new JSONResponse(
-			data: [
-				'error' => $exception->getReason(),
-				'property' => $exception->getProperty(),
-				'message' => $exception->getMessage(),
-			],
-			statusCode: 400
-		);
-	}//end rejectionResponse()
-
-	/**
-	 * Log a refused filter on an encrypted property.
-	 *
-	 * @param EncryptedFieldFilterException $exception The refusal.
-	 * @param string                        $where     The controller method, as Class::method.
+	 * @param string                        $where     The controller class and method, as `Class::method`.
 	 *
 	 * @return void
 	 */
@@ -115,4 +97,22 @@ class EncryptedFieldFilterMiddleware extends Middleware {
 			['file' => __FILE__, 'line' => __LINE__]
 		);
 	}//end logRejection()
+
+	/**
+	 * The 400 for a refused filter on an encrypted field.
+	 *
+	 * @param EncryptedFieldFilterException $exception The refusal.
+	 *
+	 * @return JSONResponse The 400 response.
+	 */
+	private static function badRequest(EncryptedFieldFilterException $exception): JSONResponse {
+		return new JSONResponse(
+			data: [
+				'error' => $exception->getReason(),
+				'property' => $exception->getProperty(),
+				'message' => $exception->getMessage(),
+			],
+			statusCode: 400
+		);
+	}//end badRequest()
 }//end class

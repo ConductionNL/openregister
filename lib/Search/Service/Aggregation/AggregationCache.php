@@ -313,14 +313,6 @@ class AggregationCache implements AggregationCacheInterface {
 	 * @spec openspec/changes/retrofit-2026-05-24-annotate-openregister/tasks.md#task-20
 	 */
 	private function key(AggregationSlot $slot): string {
-		$filter = $slot->filter;
-		ksort($filter);
-		$filterEncoded = json_encode($filter);
-		$filterStr = '';
-		if ($filterEncoded !== false) {
-			$filterStr = $filterEncoded;
-		}
-
 		// Fold the per-(register, schema) version into the key so eviction can be
 		// scoped by bumping that version (scope-cache-invalidation) rather than
 		// wiping the whole aggregation cache: after a bump, every key for the
@@ -333,11 +325,25 @@ class AggregationCache implements AggregationCacheInterface {
 			$slot->schemaSlug,
 			$version,
 			$slot->name,
-			// NOSEMGREP: php.lang.security.weak-crypto.weak-crypto -- The hash only builds a cache, lock or settings key, not a security value.
-			sha1($filterStr),
+			self::filterHash(filter: $slot->filter),
 			$this->rbacScopeHash()
 		);
 	}//end key()
+
+	/**
+	 * The hash of a filter, the same for the same keys and values in any order.
+	 *
+	 * @param array<string, mixed> $filter The resolved filter.
+	 *
+	 * @return string The hash.
+	 */
+	private static function filterHash(array $filter): string {
+		ksort($filter);
+		$filterStr = (string)json_encode($filter);
+
+		// NOSEMGREP: php.lang.security.weak-crypto.weak-crypto -- The hash only builds a cache, lock or settings key, not a security value.
+		return sha1($filterStr);
+	}//end filterHash()
 
 	/**
 	 * Version-counter cache key for a (register, schema) pair.

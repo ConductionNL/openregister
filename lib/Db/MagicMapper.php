@@ -8635,47 +8635,17 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	}//end discoverMagicTables()
 
 	/**
-	 * Find all soft-deleted objects across ALL magic tables.
+	 * Find the soft-deleted objects of every magic table the caller may read, newest first.
 	 *
 	 * Objects live in per-register/schema magic tables, so there is no single
 	 * table to query for `/api/deleted`. This scans every magic table for rows
-	 * whose `_deleted` marker is set and returns them newest-first. Replaces the
-	 * broken register/schema-less `searchObjectsPaginated()` path which always
-	 * fell through to an empty result.
-	 *
-	 * Each table is narrowed IN THE QUERY to the rows the caller may read, with
-	 * the same organisation and RBAC filters the object list applies
-	 * ({@see MagicSearchHandler::applyAccessControlToQuery()}), so a trashed
-	 * object is never shown to someone who could not read it before it was
-	 * deleted, and the total the count answers matches the pages this returns
-	 * (openregister#4078). A table whose schema cannot be resolved is skipped:
-	 * whether the caller may read it cannot be answered, and the answer is no.
-	 *
-	 * @param int|null $limit Maximum rows to return.
-	 * @param int|null $offset Rows to skip (pagination).
-	 * @param bool $_rbac Apply the schema's read rules for the caller (false only for an admin or system caller).
-	 * @param bool $_multitenancy Apply the organisation boundary for the caller.
-	 * @param DeletedFilter|null $filter Only this register, schema and deletion window; null reads the whole bin.
-	 *
-	 * @return ObjectEntity[] Soft-deleted objects across all magic tables.
-	 *
-	 * @spec openspec/specs/deletion-audit-trail/spec.md
-	 * @spec openspec/specs/incremental-sync/spec.md#requirement-the-deleted-list-filters-by-register-schema-and-deletion-time-req-sync-002
-	 */
-	#[\Override]
-	public function findDeletedAcrossAllMagicTables(
-		?int $limit = null,
-		?int $offset = null,
-		bool $_rbac = true,
-		bool $_multitenancy = true,
-		?DeletedFilter $filter = null,
-	): array {
-		$page = new ListQuery(limit: ($limit ?? ListQuery::UNBOUNDED), offset: $offset);
-		return $this->findDeletedAcross(page: $page, _rbac: $_rbac, _multitenancy: $_multitenancy, filter: $filter);
-	}//end findDeletedAcrossAllMagicTables()
-
-	/**
-	 * Find the soft-deleted objects of every magic table the caller may read, newest first (see findDeletedAcrossAllMagicTables()).
+	 * whose `_deleted` marker is set. Each table is narrowed IN THE QUERY to the
+	 * rows the caller may read, with the same organisation and RBAC filters the
+	 * object list applies ({@see MagicSearchHandler::applyAccessControlToQuery()}),
+	 * so a trashed object is never shown to someone who could not read it before
+	 * it was deleted, and the total the count answers matches the pages this
+	 * returns (openregister#4078). A table whose schema cannot be resolved is
+	 * skipped: whether the caller may read it cannot be answered, and the answer is no.
 	 *
 	 * @param ListQuery $page          The limit (unbounded for all) and offset, applied after the merge.
 	 * @param bool      $_rbac         Whether to apply RBAC.
@@ -8688,6 +8658,7 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	 * @spec openspec/specs/incremental-sync/spec.md#requirement-the-deleted-list-filters-by-register-schema-and-deletion-time-req-sync-002
 	 * @spec openspec/specs/deletion-audit-trail/spec.md#requirement-trash-scans-pass-by-tables-without-rows
 	 */
+	#[\Override]
 	public function findDeletedAcross(ListQuery $page, bool $_rbac=true, bool $_multitenancy=true, ?DeletedFilter $filter=null): array {
 		return $this->newestFirstPage(
 			items: $this->deletedItemsAcross(access: ['rbac' => $_rbac, 'multitenancy' => $_multitenancy], filter: ($filter ?? new DeletedFilter())),
@@ -8698,7 +8669,7 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	/**
 	 * One page of the soft-deleted objects the caller may read, with how many there are in all, from one walk.
 	 *
-	 * The page is exactly what findDeletedAcrossAllMagicTables() answers. The
+	 * The page is exactly what findDeletedAcross() answers. The
 	 * total is the number of objects that walk found before it took the page,
 	 * so it never counts a row the listing would not return; the trash list
 	 * reads both with one scan of the magic tables instead of two.
@@ -8768,7 +8739,7 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 			return $this->scanDeletedRows(scan: $scan, filter: $filter);
 		} catch (\Exception $e) {
 			$this->logger->debug(
-				message: '[MagicMapper] findDeletedAcrossAllMagicTables: skipping table',
+				message: '[MagicMapper] findDeletedAcross: skipping table',
 				context: ['file' => __FILE__, 'line' => __LINE__, 'table' => $scan->bareName(), 'error' => $e->getMessage()]
 			);
 			return [];
@@ -9201,7 +9172,7 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	/**
 	 * Count all soft-deleted objects across ALL magic tables.
 	 *
-	 * Narrowed per table exactly as {@see findDeletedAcrossAllMagicTables()}
+	 * Narrowed per table exactly as {@see findDeletedAcross()}
 	 * is, so the total never counts a row the listing would not return.
 	 *
 	 * @param bool $_rbac Apply the schema's read rules for the caller (false only for an admin or system caller).
@@ -10176,33 +10147,7 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	}//end numericIdOrNull()
 
 	/**
-	 * Insert ObjectEntity into register+schema table.
-	 *
-	 * @param ObjectEntity $entity The object entity to insert.
-	 * @param Register $register The register context.
-	 * @param Schema $schema The schema context.
-	 * @param bool $dispatchEvents Whether to dispatch events.
-	 * @param bool $failIfExists Insert-only: refuse instead of updating when the identifier is taken.
-	 *
-	 * @throws Exception If insertion fails.
-	 *
-	 * @return ObjectEntity The inserted object entity.
-	 */
-	#[\Override]
-	public function insertObjectEntity(
-		ObjectEntity $entity,
-		Register $register,
-		Schema $schema,
-		bool $dispatchEvents,
-		bool $failIfExists,
-	): ObjectEntity {
-		$table = new RegisterSchema(register: $register, schema: $schema);
-		$insert = new MagicObjectInsert(entity: $entity, dispatchEvents: $dispatchEvents, failIfExists: $failIfExists);
-		return $this->insertObjectIn(table: $table, insert: $insert);
-	}//end insertObjectEntity()
-
-	/**
-	 * Insert an object into its register+schema table (see insertObjectEntity()).
+	 * Insert an object into its register+schema table.
 	 *
 	 * @param RegisterSchema    $table  The register and schema whose table holds the object.
 	 * @param MagicObjectInsert $insert The object, whether hooks run and whether a taken identifier is refused.
@@ -10211,6 +10156,7 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	 * @throws Exception If the insert fails or is refused.
 	 * @spec openspec/specs/object-lifecycle/spec.md
 	 */
+	#[\Override]
 	public function insertObjectIn(RegisterSchema $table, MagicObjectInsert $insert): ObjectEntity {
 		$entity = $insert->entity;
 		$write  = $this->insertPlan(table: $table, insert: $insert);
@@ -12335,38 +12281,11 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	}//end getTableName()
 
 	/**
-	 * Batch find objects in a specific schema that reference ANY of the given UUIDs.
+	 * Find the objects of one register+schema table whose relation fields hold any of the given uuids.
 	 *
-	 * This is a CRITICAL performance optimization for inverse relationship preloading.
-	 * Instead of N queries (one per entity), we do ONE query per target schema to find
-	 * ALL objects that reference ANY of our entities.
-	 *
-	 * Uses the _relations GIN index for efficient containment queries.
-	 *
-	 * @param array $uuids Array of UUIDs to search for in _relations.
-	 * @param int $schemaId The target schema ID to search in.
-	 * @param int $registerId The register ID for the magic table.
-	 * @param string $fieldName The field name to check (for logging/debugging).
-	 * @param array $additionalFieldNames Additional field names to check.
-	 *
-	 * @return ObjectEntity[] Array of objects that have ANY of the UUIDs in _relations
-	 *
-	 * @psalm-return list<ObjectEntity>
-	 */
-	#[\Override]
-	public function findByRelationBatchInSchema(
-		array $uuids,
-		int $schemaId,
-		int $registerId,
-		string $fieldName,
-		array $additionalFieldNames = [],
-	): array {
-		$lookup = new RelationBatchLookup(uuids: $uuids, fieldName: $fieldName, additionalFieldNames: $additionalFieldNames);
-		return $this->findByRelationBatchIn(ref: new RegisterSchemaRef(register: $registerId, schema: $schemaId), lookup: $lookup);
-	}//end findByRelationBatchInSchema()
-
-	/**
-	 * Find the objects of one register+schema table whose relation fields hold any of the given uuids (see findByRelationBatchInSchema()).
+	 * This is a CRITICAL performance optimization for inverse relationship preloading:
+	 * one query per target schema finds ALL objects that reference ANY of the entities,
+	 * through the _relations GIN index.
 	 *
 	 * @param RegisterSchemaRef   $ref    The register and schema ids of the table.
 	 * @param RelationBatchLookup $lookup The uuids and the relation fields to match in.
@@ -13881,7 +13800,13 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	 * @spec openspec/changes/functional-areas-depend-in-one-direction/specs/backend-modularity/spec.md#requirement-a-contract-is-called-and-implemented-by-the-right-ranks
 	 */
 	#[\Override]
-	public function markSeen(string $userId, string $objectUuid, ?string $register=null, ?string $schema=null, ?DateTime $seenAt=null): void {
+	public function markSeen(
+		string $userId,
+		string $objectUuid,
+		?string $register=null,
+		?string $schema=null,
+		?DateTime $seenAt=null
+	): void {
 		$sighting = new ObjectReadState();
 		$sighting->setUserId($userId);
 		$sighting->setObjectUuid($objectUuid);
@@ -14234,12 +14159,9 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 		$target = $this->insertTargetOf(insert: $insert, table: $table);
 
 		\OCA\OpenRegister\Service\WritePhase::mark('mm:pre');
-		$insertedEntity = $this->insertObjectEntity(
-			entity: $insert->entity,
-			register: $target->register,
-			schema: $target->schema,
-			dispatchEvents: true,
-			failIfExists: $insert->failIfExists
+		$insertedEntity = $this->insertObjectIn(
+			table: $target,
+			insert: new MagicObjectInsert(entity: $insert->entity, dispatchEvents: true, failIfExists: $insert->failIfExists)
 		);
 		\OCA\OpenRegister\Service\WritePhase::mark('mm:DB-INSERT');
 
@@ -15023,7 +14945,10 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 		$register = $result['register'];
 		$schema = $result['schema'];
 
-		$this->unlockIn(table: new RegisterSchema(register: $register, schema: $schema), unlock: new MagicObjectUnlock(entity: $entity, runUuid: null, break: false));
+		$this->unlockIn(
+			table: new RegisterSchema(register: $register, schema: $schema),
+			unlock: new MagicObjectUnlock(entity: $entity, runUuid: null, break: false)
+		);
 
 		return true;
 	}//end unlockObject()

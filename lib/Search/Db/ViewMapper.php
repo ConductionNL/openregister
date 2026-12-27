@@ -23,6 +23,7 @@
 
 namespace OCA\OpenRegister\Search\Db;
 
+use OCA\OpenRegister\Db\Tenancy\OrganisationFilterOptions;
 use DateTime;
 use OCA\OpenRegister\Event\ViewCreatedEvent;
 use OCA\OpenRegister\Event\ViewDeletedEvent;
@@ -231,7 +232,12 @@ class ViewMapper extends QBMapper implements ViewMapperInterface {
 
 		// Step 4: Apply organisation filter for multi-tenancy.
 		// All users including admins must have active organisation.
-		$this->applyOrganisationFilter(qb: $qb, multiTenancyEnabled: $_multitenancy);
+		$this->applyOrganisationScope(
+			qb: $qb,
+			options: new OrganisationFilterOptions(
+				multiTenancyEnabled: $_multitenancy
+			)
+		);
 
 		$entity = $this->findEntity(query: $qb);
 
@@ -288,7 +294,7 @@ class ViewMapper extends QBMapper implements ViewMapperInterface {
 		$qb = $this->selectViewsOf(owner: $owner);
 
 		// Apply organisation filter (all users including admins must have active org).
-		$this->applyOrganisationFilter(qb: $qb);
+		$this->applyOrganisationScope(qb: $qb);
 
 		$entities = $this->findEntities(query: $qb);
 
@@ -358,7 +364,7 @@ class ViewMapper extends QBMapper implements ViewMapperInterface {
 		$this->verifyRbacPermission(action: 'read', entityType: 'view');
 
 		$qb = $this->selectViewsReachableBy(reach: $reach);
-		$this->applyOrganisationFilter(qb: $qb);
+		$this->applyOrganisationScope(qb: $qb);
 
 		return $this->grantedViews(views: $this->findEntities(query: $qb), reach: $reach);
 	}//end findAllFor()

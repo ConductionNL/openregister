@@ -106,13 +106,13 @@ final class ScheduledReminders {
 	 * @return void
 	 */
 	private function due(ScheduledFire $fire, ObjectEntity $object, ReminderPlan $plan, ReminderDecision $decision): void {
-		$key      = new NotificationDedupeKey(schemaId: $fire->schemaId, ruleKey: $fire->name, objectUuid: (string)$object->getUuid());
+		$key      = self::keyFor(fire: $fire, object: $object);
 		$progress = $decision->progress;
 		if ($progress === null) {
 			return;
 		}
 
-		if ($this->stopped(fire: $fire, object: $object, plan: $plan, key: $key, progress: $progress) === true) {
+		if ($this->stopped(fire: $fire, object: $object, plan: $plan, progress: $progress) === true) {
 			return;
 		}
 
@@ -131,18 +131,11 @@ final class ScheduledReminders {
 	 * @param ScheduledFire        $fire     The running fire.
 	 * @param ObjectEntity         $object   The object the reminder is for.
 	 * @param ReminderPlan         $plan     The reminder plan.
-	 * @param NotificationDedupeKey $key      The reminder's dedupe key.
 	 * @param ReminderProgress     $progress The progress so far.
 	 *
 	 * @return bool True when the reminder was stopped and recorded.
 	 */
-	private function stopped(
-		ScheduledFire $fire,
-		ObjectEntity $object,
-		ReminderPlan $plan,
-		NotificationDedupeKey $key,
-		ReminderProgress $progress
-	): bool {
+	private function stopped(ScheduledFire $fire, ObjectEntity $object, ReminderPlan $plan, ReminderProgress $progress): bool {
 		$stopWhen = $plan->stopWhen();
 		$target   = new ScheduledFilterTarget(objectData: (array)($object->getObject()), now: $fire->nowDt, types: $fire->types);
 		if ($stopWhen === null || $this->sources->filterEvaluator->matchesTarget(filter: $stopWhen, target: $target) !== true) {
@@ -150,10 +143,22 @@ final class ScheduledReminders {
 		}
 
 		$stopped = new ReminderProgress(fingerprint: $progress->fingerprint, sent: $progress->sent, stopped: $plan->stopReason());
-		$this->record(key: $key, fire: $fire, progress: $stopped, dispatched: false);
+		$this->record(key: self::keyFor(fire: $fire, object: $object), fire: $fire, progress: $stopped, dispatched: false);
 		$fire->deduplicated++;
 		return true;
 	}//end stopped()
+
+	/**
+	 * The dedupe key of one object's reminder under this fire's rule.
+	 *
+	 * @param ScheduledFire $fire   The running fire.
+	 * @param ObjectEntity  $object The object the reminder is for.
+	 *
+	 * @return NotificationDedupeKey The key.
+	 */
+	private static function keyFor(ScheduledFire $fire, ObjectEntity $object): NotificationDedupeKey {
+		return new NotificationDedupeKey(schemaId: $fire->schemaId, ruleKey: $fire->name, objectUuid: (string)$object->getUuid());
+	}//end keyFor()
 
 	/**
 	 * Dispatch the scheduled event for one reminder; a failure is logged, not thrown.
