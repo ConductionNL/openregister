@@ -1694,3 +1694,9 @@ pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present
 2026-12-27T19:49:30Z dd-1 end ConductionNL/openregister#16963 two slice PRs (#19174, #19175), six units off McCabe 6
 - 2026-12-27T19:49:30Z dd-1 run-end 37m reason:other: every unit-complexity and coupling unit is now in a slice or PR, review queue empty stories:ConductionNL/openregister#16963,ConductionNL/openregister#16983
 2026-12-27T19:49:22Z dd-6 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-27T19:56:15Z dd-7 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-27T20:02:37Z dd-2 end ConductionNL/thematiq#3897 closed: promotion #3773 merged as cca62449
+2026-12-27T20:02:37Z dd-2 end ConductionNL/openregister#16963 PR #19177 into feature/refactoring, thirteen units under McCabe 5 (cx-4 fixed a hint, last commit needs a fresh look)
+2026-12-27T20:02:37Z dd-2 end ConductionNL/keepiq#2652 put right: human work per DECIDED, status:blocked, unassigned
+2026-12-27T20:02:37Z dd-2 end ConductionNL/keepiq#2675 reviewed: APPROVE
+- 2026-12-27T20:02:37Z dd-2 run-end 42m reason:other: next review (openregister#17541, 2362 lines) too large for the minutes left stories:ConductionNL/thematiq#3897,ConductionNL/openregister#16963,ConductionNL/keepiq#2652,ConductionNL/keepiq#2675
