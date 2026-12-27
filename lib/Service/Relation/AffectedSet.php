@@ -152,7 +152,7 @@ class AffectedSet implements AffectedSetInterface {
 			$type = (string)($edge['type'] ?? '');
 			if ($query->prunes(type: $type) === true) {
 				[$near, $far] = [(string)($edge['from'] ?? ''), (string)($edge['to'] ?? '')];
-				if (($edge['direction'] ?? null) === RelationTypeResolver::DIRECTION_INCOMING) {
+				if (($edge['direction'] ?? null) === RelationTypeResolverInterface::DIRECTION_INCOMING) {
 					[$near, $far] = [$far, $near];
 				}
 
@@ -283,7 +283,7 @@ class AffectedSet implements AffectedSetInterface {
 			[$near, $far] = [$from, $to];
 			if (isset($edge['direction']) === true) {
 				$step['direction'] = (string)$edge['direction'];
-				if ($edge['direction'] === RelationTypeResolver::DIRECTION_INCOMING) {
+				if ($edge['direction'] === RelationTypeResolverInterface::DIRECTION_INCOMING) {
 					[$near, $far] = [$to, $from];
 				}
 			}

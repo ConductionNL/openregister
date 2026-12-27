@@ -87,19 +87,35 @@ class OdtTableBuilder {
 				continue;
 			}
 
-			$text = (new VisibleText())->read(node: $child);
-			if (strtolower($child->tagName) === 'dt') {
-				$body[] = [$text, ''];
-				continue;
-			}
-
-			if (strtolower($child->tagName) === 'dd' && $body !== []) {
-				$body[count($body) - 1][1] = $text;
-			}
+			$body = self::withDefinitionPart(body: $body, child: $child);
 		}
 
 		return $this->build(header: [], body: $body);
 	}//end definitionTable()
+
+	/**
+	 * The definition rows with one `dt` or `dd` element added: a term opens a row, a description fills the last one.
+	 *
+	 * A description before any term, and any other element, is left out.
+	 *
+	 * @param array<int, array{0: string, 1: string}> $body  The rows so far.
+	 * @param DOMElement                              $child The element.
+	 *
+	 * @return array<int, array{0: string, 1: string}>
+	 */
+	private static function withDefinitionPart(array $body, DOMElement $child): array {
+		$text = (new VisibleText())->read(node: $child);
+		if (strtolower($child->tagName) === 'dt') {
+			$body[] = [$text, ''];
+			return $body;
+		}
+
+		if (strtolower($child->tagName) === 'dd' && $body !== []) {
+			$body[count($body) - 1][1] = $text;
+		}
+
+		return $body;
+	}//end withDefinitionPart()
 
 	/**
 	 * Texts of the `th` and `td` cells of an HTML row.

@@ -179,6 +179,19 @@ final class ConfigurationValidator {
 			return;
 		}
 
+		self::assertReadOnly(query: $query);
+	}//end guardSourceQuery()
+
+	/**
+	 * Refuse a source query that is not a single read-only statement.
+	 *
+	 * @param string $query The source's SQL.
+	 *
+	 * @return void
+	 *
+	 * @throws ObjectSourceQueryRefusedException When the guard refuses the query.
+	 */
+	private static function assertReadOnly(string $query): void {
 		try {
 			(new ReadOnlyQueryGuard())->assert(sql: $query, platform: 'mysql');
 		} catch (InvalidArgumentException $e) {
@@ -188,7 +201,7 @@ final class ConfigurationValidator {
 				previous: $e
 			);
 		}
-	}//end guardSourceQuery()
+	}//end assertReadOnly()
 
 	/**
 	 * Whether an object source reads from the database provider.

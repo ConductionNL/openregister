@@ -55,7 +55,7 @@ class InverseRelationPreloadEmptyFieldsTest extends TestCase {
 		$target = new Schema();
 
 		$mapper = $this->createMock(MagicMapperInterface::class);
-		$mapper->expects($this->never())->method('findByRelationBatchInSchema');
+		$mapper->expects($this->never())->method('findByRelationBatchIn');
 
 		$cache = $this->createMock(InverseRelationCache::class);
 		$cache->expects($this->once())
