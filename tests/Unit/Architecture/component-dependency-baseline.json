@@ -5,7 +5,7 @@
   "or a file naming OCA\\OpenRegister\\AppInfo\\ that is not listed here. Entries that no longer occur are",
   "allowed; a cleanup PR regenerates the file to shrink it. Never add an entry to get a green build."
  ],
- "generated_on": "663ae9865688",
+ "generated_on": "a486859e460d",
  "components": "sigrid.components.yaml",
  "scope_excludes": [
   ".*/[.]cache/.*",
@@ -465,9 +465,7 @@
   "lib/Service/Interaction/ReadHistoryService.php -> lib/Db/AuditTrailMapperInterface.php",
   "lib/Service/Interaction/ReadHistoryService.php -> lib/Service/ProcessingRead.php",
   "lib/Service/Interaction/UnreadCountCalculator.php -> lib/Db/ObjectReadState.php",
-  "lib/Service/Lifecycle/StateFieldRuleResolver.php -> lib/Service/Lifecycle/StateFieldLists.php",
-  "lib/Service/Lifecycle/StateFieldRuleResolver.php -> lib/Service/Lifecycle/StateFieldRules.php",
-  "lib/Service/Lifecycle/StateFieldRuleResolverInterface.php -> lib/Service/Lifecycle/StateFieldRules.php",
+  "lib/Service/Lifecycle/StateFieldRules.php -> lib/Service/Lifecycle/StateFieldRulesInterface.php",
   "lib/Service/Lifecycle/TransitionSubjects.php -> lib/Db/SchemaCatalogInterface.php",
   "lib/Service/LinkedEntityService.php -> lib/Db/MagicMapperInterface.php",
   "lib/Service/LinkedEntityService.php -> lib/Db/OrganisationMapperInterface.php",
