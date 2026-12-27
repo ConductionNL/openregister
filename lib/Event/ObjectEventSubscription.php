@@ -339,22 +339,35 @@ final class ObjectEventSubscription implements IEventListener {
 		array|null $schemas = null,
 		int|null $priority = null,
 	): void {
+		$entry = ['listener' => $listener, 'registers' => $registers, 'schemas' => $schemas];
 		if ($priority !== null) {
-			self::subscribeAt(
-				dispatcher: $dispatcher,
-				entry: ['event' => $event, 'priority' => $priority, 'listener' => $listener, 'registers' => $registers, 'schemas' => $schemas]
-			);
+			self::subscribeAt(dispatcher: $dispatcher, entry: ['event' => $event, 'priority' => $priority] + $entry);
 			return;
 		}
 
+		self::subscribeDefault(dispatcher: $dispatcher, entry: ['event' => $event] + $entry);
+	}//end subscribe()
+
+	/**
+	 * Join the event's default slot: register its proxy listener once per request, then record the subscription.
+	 *
+	 * @param IEventDispatcher     $dispatcher The live event dispatcher.
+	 * @param array<string, mixed> $entry      The event, listener, registers and schemas.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/event-driven-architecture/spec.md
+	 */
+	private static function subscribeDefault(IEventDispatcher $dispatcher, array $entry): void {
+		$event = $entry['event'];
 		if (self::needsProxy(event: $event) === true) {
 			$dispatcher->addServiceListener($event, self::PROXY_LISTENER);
 			self::$proxied[$event] = true;
 		}
 
-		self::record(event: $event, entry: ['listener' => $listener, 'registers' => $registers, 'schemas' => $schemas]);
-
-	}//end subscribe()
+		unset($entry['event']);
+		self::record(event: $event, entry: $entry);
+	}//end subscribeDefault()
 
 	/**
 	 * Whether an event still needs its proxy listener in the current request.

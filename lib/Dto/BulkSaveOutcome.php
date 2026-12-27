@@ -233,38 +233,53 @@ class BulkSaveOutcome implements BulkSaveOutcomeInterface {
 	public static function fromStreamedBatch(BatchOperationStatusInterface $status, StreamedRowCount $rows): self {
 		$failures = [];
 		foreach ($status->getFailed() as $failure) {
-			$failures[] = [
-				'index' => ($failure['index'] ?? null),
-				'uuid' => ($failure['uuid'] ?? null),
-				// No `??` fallback on these two: the source array's shape declares
-				// both as non-nullable `string`, so the fallback is unreachable and
-				// PHPStan reports it. A defaulted read that can never default is
-				// worse than none — it reads as a handled edge case that does not
-				// exist, and hides the day the shape actually changes.
-				'error' => (string)$failure['message'],
-				'type' => (string)$failure['exceptionClass'],
-			];
+			$failures[] = self::streamedFailure(failure: $failure);
 		}
 
 		$unaccounted = max(0, ($rows->requested - $rows->accounted - count($failures)));
 		if ($unaccounted > 0) {
-			$failures[] = [
-				'index' => null,
-				'uuid' => null,
-				'error' => sprintf(
-					'%d object(s) were not written and the streaming path recorded no per-row reason.',
-					$unaccounted
-				),
-				'type' => 'UnaccountedObject',
-			];
+			$failures[] = self::unaccounted(count: $unaccounted);
 		}
 
-		return new self(
-			failedCount: ($status->getFailedCount() + $unaccounted),
-			failures: $failures
-		);
-
+		return new self(failedCount: ($status->getFailedCount() + $unaccounted), failures: $failures);
 	}//end fromStreamedBatch()
+
+	/**
+	 * One failure entry from one row the streaming save reported as failed.
+	 *
+	 * @param array{uuid: string|null, message: string, exceptionClass: string, index: int|null} $failure The reported row.
+	 *
+	 * @return array{index: int|null, uuid: string|null, error: string, type: string}
+	 */
+	private static function streamedFailure(array $failure): array {
+		return [
+			'index' => ($failure['index'] ?? null),
+			'uuid' => ($failure['uuid'] ?? null),
+			// No `??` fallback on these two: the source array's shape declares
+			// both as non-nullable `string`, so the fallback is unreachable and
+			// PHPStan reports it. A defaulted read that can never default is
+			// worse than none — it reads as a handled edge case that does not
+			// exist, and hides the day the shape actually changes.
+			'error' => (string)$failure['message'],
+			'type' => (string)$failure['exceptionClass'],
+		];
+	}//end streamedFailure()
+
+	/**
+	 * The one failure entry for rows the streaming save neither wrote nor gave a reason for.
+	 *
+	 * @param integer $count The rows unaccounted for, at least one.
+	 *
+	 * @return array{index: null, uuid: null, error: string, type: string}
+	 */
+	private static function unaccounted(int $count): array {
+		return [
+			'index' => null,
+			'uuid' => null,
+			'error' => sprintf('%d object(s) were not written and the streaming path recorded no per-row reason.', $count),
+			'type' => 'UnaccountedObject',
+		];
+	}//end unaccounted()
 
 	/**
 	 * Collect batch-level errors that are not already attributed to a row.

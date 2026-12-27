@@ -500,23 +500,36 @@ class RegistersController extends Controller implements EnvelopedDefinitionContr
 	 * @return array<int, array<string, mixed>> The serialized registers.
 	 */
 	private function serializedList(array $registers, mixed $extend): array {
-		$listStats = $this->listStats(registers: $registers, extend: $extend);
-		[$statsByRegisterId, $schemasById] = $listStats;
+		$listStats  = $this->listStats(registers: $registers, extend: $extend);
 		$serialized = $this->services->registers->registerSerializer->serializePage(
 			$registers,
-			new RegisterListExtension(extend: $extend, statsByRegister: $statsByRegisterId, schemasById: $schemasById)
+			self::listExtension(extend: $extend, listStats: $listStats)
 		);
 		if (in_array('@self.stats', $extend, true) === false) {
 			return $serialized;
 		}
 
-		$serialized = $this->withRegisterStats(registers: $serialized, statsByRegisterId: $statsByRegisterId);
+		$serialized = $this->withRegisterStats(registers: $serialized, statsByRegisterId: $listStats[0]);
 		if (self::wantsSchemaTotals(extend: $extend) === true) {
 			return $this->withSchemaTotals(registers: $serialized, listStats: $listStats);
 		}
 
 		return $serialized;
 	}//end serializedList()
+
+	/**
+	 * What the serializer adds to each listed register: the requested extensions,
+	 * the per-register statistics and the schemas by id.
+	 *
+	 * @param mixed                          $extend    The requested `_extend` values.
+	 * @param array{0: array|null, 1: array} $listStats The statistics by register id and the schemas by id.
+	 *
+	 * @return RegisterListExtension The extension for the page.
+	 */
+	private static function listExtension(mixed $extend, array $listStats): RegisterListExtension {
+		[$statsByRegisterId, $schemasById] = $listStats;
+		return new RegisterListExtension(extend: $extend, statsByRegister: $statsByRegisterId, schemasById: $schemasById);
+	}//end listExtension()
 
 	/**
 	 * The schema counts per register and the schemas they were counted from, as far as `_extend` asks.
@@ -786,23 +799,23 @@ class RegistersController extends Controller implements EnvelopedDefinitionContr
 	 * @spec openspec/changes/retrofit-2026-05-25-bw2-ctrl-2/tasks.md#task-7
 	 */
 	public function create(): JSONResponse {
-		// Authorization: creating a register defines a new data model and is
-		// restricted to administrators. Reading register metadata stays open so
-		// frontends can build their UIs; only create/update/delete are gated.
-		if ($this->isCurrentUserAdmin() === false) {
-			return new JSONResponse(data: ['error' => 'Only administrators may create registers'], statusCode: 403);
+		$refusal = $this->createRefusal();
+		if ($refusal !== null) {
+			return $refusal;
 		}
 
 		$data = $this->createFields();
+		return (self::languageRefusal(data: $data) ?? $this->createdResponse(data: $data));
+	}//end create()
 
-		$invalid = (new RegisterLanguageCodes())->invalidCodes(languages: ($data['languages'] ?? null));
-		if ($invalid !== []) {
-			return new JSONResponse(
-				data: ['error' => 'Invalid language code: '.implode(', ', $invalid)],
-				statusCode: 400
-			);
-		}
-
+	/**
+	 * Create the register and answer 201 with it, or the refusal or error the write met.
+	 *
+	 * @param array<string, mixed> $data The fields of the register.
+	 *
+	 * @return JSONResponse The created register, or the refusal.
+	 */
+	private function createdResponse(array $data): JSONResponse {
 		try {
 			return new JSONResponse(data: $this->createRegister(data: $data), statusCode: 201);
 		} catch (AuthorizationBlockException | DBException | DatabaseConstraintException $e) {
@@ -810,7 +823,40 @@ class RegistersController extends Controller implements EnvelopedDefinitionContr
 		} catch (\Exception $e) {
 			return $this->handleApiException(e: $e, context: 'Register creation failed');
 		}
-	}//end create()
+	}//end createdResponse()
+
+	/**
+	 * Refuse a create by a non-administrator.
+	 *
+	 * Creating a register defines a new data model and is restricted to
+	 * administrators. Reading register metadata stays open so frontends can
+	 * build their UIs; only create/update/delete are gated.
+	 *
+	 * @return JSONResponse|null A 403, or null when the caller is an administrator.
+	 */
+	private function createRefusal(): ?JSONResponse {
+		if ($this->isCurrentUserAdmin() === false) {
+			return new JSONResponse(data: ['error' => 'Only administrators may create registers'], statusCode: 403);
+		}
+
+		return null;
+	}//end createRefusal()
+
+	/**
+	 * Refuse a register whose `languages` holds a code that is not a valid language code.
+	 *
+	 * @param array<string, mixed> $data The register fields.
+	 *
+	 * @return JSONResponse|null A 400 naming the invalid codes, or null when all are valid.
+	 */
+	private static function languageRefusal(array $data): ?JSONResponse {
+		$invalid = (new RegisterLanguageCodes())->invalidCodes(languages: ($data['languages'] ?? null));
+		if ($invalid === []) {
+			return null;
+		}
+
+		return new JSONResponse(data: ['error' => 'Invalid language code: '.implode(', ', $invalid)], statusCode: 400);
+	}//end languageRefusal()
 
 	/**
 	 * The request's fields without internal parameters, those starting with '_'.
@@ -934,15 +980,8 @@ class RegistersController extends Controller implements EnvelopedDefinitionContr
 			return new JSONResponse(data: ['error' => 'User does not have permission to manage this register'], statusCode: 403);
 		}
 
-		$invalid = (new RegisterLanguageCodes())->invalidCodes(languages: ($document['languages'] ?? null));
-		if ($invalid !== []) {
-			return new JSONResponse(
-				data: ['error' => 'Invalid language code: '.implode(', ', $invalid)],
-				statusCode: 400
-			);
-		}
-
-		return $this->grantCeilingRefusal(existing: $existing, document: $document)
+		return self::languageRefusal(data: $document)
+			?? $this->grantCeilingRefusal(existing: $existing, document: $document)
 			?? $this->lastAdministratorRefusal(existing: $existing, document: $document)
 			?? HeldGrantAnswer::for(
 				container: $this->container,

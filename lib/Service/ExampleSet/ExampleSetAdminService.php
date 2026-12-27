@@ -65,31 +65,84 @@ class ExampleSetAdminService implements ExampleSetAdminServiceInterface {
 	private readonly ExampleSetRunRecord $runRecord;
 
 	/**
+	 * Lists the sets and gathers a plan.
+	 *
+	 * @var ExampleSetCatalogueInterface
+	 */
+	private readonly ExampleSetCatalogueInterface $catalogue;
+
+	/**
+	 * Says whether a set is loaded.
+	 *
+	 * @var ExampleSetRecordInterface
+	 */
+	private readonly ExampleSetRecordInterface $record;
+
+	/**
+	 * Checks and installs a plan.
+	 *
+	 * @var ExampleSetInstallerInterface
+	 */
+	private readonly ExampleSetInstallerInterface $installer;
+
+	/**
+	 * Removes a set.
+	 *
+	 * @var ExampleSetRemoverInterface
+	 */
+	private readonly ExampleSetRemoverInterface $remover;
+
+	/**
+	 * Marks a set for the daily refresh when a run asks for it.
+	 *
+	 * @var ExampleSetDailyMarksInterface|null
+	 */
+	private readonly ?ExampleSetDailyMarksInterface $daily;
+
+	/**
+	 * Records the platform administrators and keeps group admin to them.
+	 *
+	 * @var ExampleSetHardening|null
+	 */
+	private readonly ?ExampleSetHardening $hardening;
+
+	/**
+	 * Routes self-registered accounts to the group the set names.
+	 *
+	 * @var ExampleSetRegistration|null
+	 */
+	private readonly ?ExampleSetRegistration $signUp;
+
+	/**
+	 * Applies and reverts the apps' seed hooks the fragments name.
+	 *
+	 * @var ExampleSetSeedHooks|null
+	 */
+	private readonly ?ExampleSetSeedHooks $seeds;
+
+	/**
 	 * Constructor.
 	 *
-	 * @param ExampleSetCatalogueInterface $catalogue Lists the sets and gathers a plan.
-	 * @param ExampleSetRecordInterface    $record    Says whether a set is loaded.
-	 * @param ExampleSetInstallerInterface $installer Checks and installs a plan.
-	 * @param ExampleSetRemoverInterface   $remover   Removes a set.
-	 * @param ExampleSetAdminRuntime             $runtime   App config, job list, lock, crypto, clock and logger.
-	 * @param ExampleSetDailyMarksInterface|null $daily     Marks a set for the daily refresh when a run asks for it.
-	 * @param ExampleSetHardening|null           $hardening Records the platform administrators and keeps group admin to them.
-	 * @param ExampleSetRegistration|null        $signUp    Routes self-registered accounts to the group the set names.
-	 * @param ExampleSetSeedHooks|null           $seeds     Applies and reverts the apps' seed hooks the fragments name.
+	 * @param ExampleSetAdminPorts       $ports   The catalogue, run record, installer and remover.
+	 * @param ExampleSetAdminRuntime     $runtime App config, job list, lock, crypto, clock and logger.
+	 * @param ExampleSetAdminExtras|null $extras  The optional daily marks, hardening, sign-up routing and seed hooks.
 	 *
 	 * @return void
 	 */
 	public function __construct(
-		private readonly ExampleSetCatalogueInterface $catalogue,
-		private readonly ExampleSetRecordInterface $record,
-		private readonly ExampleSetInstallerInterface $installer,
-		private readonly ExampleSetRemoverInterface $remover,
+		ExampleSetAdminPorts $ports,
 		private readonly ExampleSetAdminRuntime $runtime,
-		private readonly ?ExampleSetDailyMarksInterface $daily=null,
-		private readonly ?ExampleSetHardening $hardening=null,
-		private readonly ?ExampleSetRegistration $signUp=null,
-		private readonly ?ExampleSetSeedHooks $seeds=null,
+		?ExampleSetAdminExtras $extras=null,
 	) {
+		$this->catalogue = $ports->catalogue;
+		$this->record    = $ports->record;
+		$this->installer = $ports->installer;
+		$this->remover   = $ports->remover;
+		$extras        ??= new ExampleSetAdminExtras();
+		$this->daily     = $extras->daily;
+		$this->hardening = $extras->hardening;
+		$this->signUp    = $extras->signUp;
+		$this->seeds     = $extras->seeds;
 		$this->runRecord = new ExampleSetRunRecord();
 	}//end __construct()
 
@@ -349,29 +402,32 @@ class ExampleSetAdminService implements ExampleSetAdminServiceInterface {
 		}
 
 		$password = $this->takePassword(run: $run);
-		unset($run['password']);
-		$run['state']     = 'running';
-		$run['startedAt'] = $this->runtime->time->getTime();
+		$run      = $this->runRecord->running(run: $run, now: $this->runtime->time->getTime());
 		$this->writeRun(run: $run);
 
+		$run = $this->performOrFail(run: $run, password: $password);
+		$this->writeRun(run: $this->runRecord->closed(run: $run, now: $this->runtime->time->getTime()));
+	}//end runQueued()
+
+	/**
+	 * Run the check, install or removal, and record a failure on the run instead of throwing.
+	 *
+	 * @param array<string, mixed> $run      The running record.
+	 * @param string               $password The run password, '' for one per new account.
+	 *
+	 * @return array<string, mixed> The finished or failed record.
+	 */
+	private function performOrFail(array $run, string $password): array {
 		try {
-			$run = $this->perform(run: $run, password: $password);
+			return $this->perform(run: $run, password: $password);
 		} catch (Throwable $e) {
 			$this->runtime->logger->error(
 				'[ExampleSetAdminService] The '.$run['action'].' of an example set failed',
-				['app' => AppIdentity::APP_ID, 'set' => $set, 'exception' => $e->getMessage()]
+				['app' => AppIdentity::APP_ID, 'set' => (string) $run['set'], 'exception' => $e->getMessage()]
 			);
-			$run['state']   = 'failed';
-			$run['ok']      = false;
-			$run['message'] = $e->getMessage();
+			return $this->runRecord->failed(run: $run, message: $e->getMessage());
 		}
-
-		$run['finishedAt'] = $this->runtime->time->getTime();
-		// What the run cost, so an operator can compare it with the cron memory_limit.
-		$run['peakMemory']  = memory_get_peak_usage(true);
-		$run['memoryLimit'] = (string) ini_get('memory_limit');
-		$this->writeRun(run: $run);
-	}//end runQueued()
+	}//end performOrFail()
 
 	/**
 	 * Run the check, install or removal and fold its result into the run.
@@ -433,7 +489,7 @@ class ExampleSetAdminService implements ExampleSetAdminServiceInterface {
 		$result          = $this->installer->install(input: new ExampleSetInstallInput(plan: $plan, adopt: $adopt, password: $password));
 		$passwords       = (array) ($result['passwords'] ?? []);
 		unset($result['passwords']);
-		$run = $this->runRecord->finished(run: $run, result: $result, ok: ($result['refusals'] === [] && ($result['ok'] ?? false) === true));
+		$run = $this->runRecord->installed(run: $run, result: $result);
 		if ($result['refusals'] === []) {
 			$run = $this->afterInstall(run: $run, plan: $plan, password: $password);
 		}
@@ -553,17 +609,9 @@ class ExampleSetAdminService implements ExampleSetAdminServiceInterface {
 	 * @return array<string, mixed>|null
 	 */
 	private function readRun(string $set): ?array {
-		$raw = $this->runtime->appConfig->getValueString(AppIdentity::APP_ID, self::RUN_KEY_PREFIX.$set, '');
-		if ($raw === '') {
-			return null;
-		}
-
-		$run = json_decode($raw, true);
-		if (is_array($run) === false) {
-			return null;
-		}
-
-		return $run;
+		return $this->runRecord->parsed(
+			raw: $this->runtime->appConfig->getValueString(AppIdentity::APP_ID, self::RUN_KEY_PREFIX.$set, '')
+		);
 	}//end readRun()
 
 	/**

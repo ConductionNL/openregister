@@ -251,6 +251,25 @@ class PermissionsAuditController extends Controller {
 	 */
 	#[NoCSRFRequired]
 	public function matrix(string $format = PermissionMatrixExport::FORMAT_CSV, string $level = PermissionMatrixSubject::TYPE_GROUP): Response {
+		$refusal = $this->matrixRefusal(format: $format, level: $level);
+		if ($refusal !== null) {
+			return $refusal;
+		}
+
+		return $this->streamMatrix(format: $format, level: $level);
+	}//end matrix()
+
+	/**
+	 * The refusal for a matrix export a caller may not ask for, or null when it may.
+	 *
+	 * @param string $format The format asked for.
+	 * @param string $level  The subject level asked for.
+	 *
+	 * @return Response|null The 403 for a non-administrator, the 400 for an unknown format or level, or null.
+	 *
+	 * @spec openspec/specs/rbac-scopes/spec.md#requirement-an-administrator-exports-the-full-authorisation-matrix-with-provenance-req-rah-001
+	 */
+	private function matrixRefusal(string $format, string $level): ?Response {
 		if ($this->services->scope->adminGate->isAdmin() === false) {
 			return $this->services->scope->adminGate->refusal(doing: 'export the authorisation matrix');
 		}
@@ -261,23 +280,51 @@ class PermissionsAuditController extends Controller {
 			return new JSONResponse(['error' => 'format must be csv or json, and level group or user'], 400);
 		}
 
-		if ($this->services->matrix === null) {
+		return null;
+	}//end matrixRefusal()
+
+	/**
+	 * Seal, record and stream the matrix of an allowed request.
+	 *
+	 * @param string $format `csv` or `json`.
+	 * @param string $level  `group` or `user`.
+	 *
+	 * @return Response The streamed export, or a 503 when the export is not wired.
+	 *
+	 * @spec openspec/specs/rbac-scopes/spec.md#requirement-an-administrator-exports-the-full-authorisation-matrix-with-provenance-req-rah-001
+	 */
+	private function streamMatrix(string $format, string $level): Response {
+		$matrix = $this->services->matrix;
+		if ($matrix === null) {
 			return new JSONResponse(['error' => 'The matrix export is not available.'], 503);
 		}
 
-		$export = $this->services->matrix->exporter->export(
-			request: new PermissionMatrixRequest(
-				registers: $this->services->rules->scope->registers(filter: null),
-				schemas: $this->services->rules->scope->schemas(filter: null),
-				subjects: $this->services->matrix->subjects->of(level: $level),
-				denyEnforcing: $this->services->rules->enforcement->enforces()
-			),
-			provenance: $this->services->matrix->provenance(level: $level, denyEnforcement: $this->services->rules->enforcement->current())
+		$export = $matrix->exporter->export(
+			request: $this->matrixRequest(subjects: $matrix->subjects->of(level: $level)),
+			provenance: $matrix->provenance(level: $level, denyEnforcement: $this->services->rules->enforcement->current())
 		);
-		$this->services->matrix->recordExport(export: $export, format: $format);
+		$matrix->recordExport(export: $export, format: $format);
 
 		return new StreamedTextResponse(chunks: $export->chunks(format: $format), headers: $this->downloadHeaders(export: $export, format: $format));
-	}//end matrix()
+	}//end streamMatrix()
+
+	/**
+	 * The matrix request over every register and schema in scope, for the given subjects.
+	 *
+	 * @param array<int, PermissionMatrixSubject> $subjects The groups or users the rows are drawn for.
+	 *
+	 * @return PermissionMatrixRequest The request.
+	 *
+	 * @spec openspec/specs/rbac-scopes/spec.md#requirement-an-administrator-exports-the-full-authorisation-matrix-with-provenance-req-rah-001
+	 */
+	private function matrixRequest(array $subjects): PermissionMatrixRequest {
+		return new PermissionMatrixRequest(
+			registers: $this->services->rules->scope->registers(filter: null),
+			schemas: $this->services->rules->scope->schemas(filter: null),
+			subjects: $subjects,
+			denyEnforcing: $this->services->rules->enforcement->enforces()
+		);
+	}//end matrixRequest()
 
 	/**
 	 * The content type and download name of an export, and its hash for a client that checks it.

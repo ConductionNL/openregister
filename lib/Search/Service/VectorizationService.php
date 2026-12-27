@@ -507,33 +507,38 @@ class VectorizationService implements VectorizationServiceInterface {
 	private function vectorizeItemBatch(VectorizedEntity $target, array $batch): array {
 		$part = self::NO_ITEMS;
 		try {
-			$texts      = array_map(fn (array $item): string => $item['text'], $batch);
-			$embeddings = $this->vectorService->generateBatchEmbeddings($texts);
-
+			$embeddings = $this->vectorService->generateBatchEmbeddings(array_map(fn (array $item): string => $item['text'], $batch));
 			foreach ($batch as $index => $item) {
-				$part = $this->addTally(
-					tally: $part,
-					part: $this->storeBatchItem(
-						target: $target,
-						embedded: ['index' => $index, 'item' => $item, 'embeddingData' => ($embeddings[$index] ?? null)]
-					)
-				);
+				$embedded = ['index' => $index, 'item' => $item, 'embeddingData' => ($embeddings[$index] ?? null)];
+				$part     = $this->addTally(tally: $part, part: $this->storeBatchItem(target: $target, embedded: $embedded));
 			}
 		} catch (\Exception $e) {
 			$part['failed'] += count($batch);
-			$this->logger->error(
-				message: '[VectorizationService] Batch processing failed',
-				context: [
-					'file' => __FILE__,
-					'line' => __LINE__,
-					'entityId' => $target->entityId,
-					'error' => $e->getMessage(),
-				]
-			);
-		}//end try
+			$this->logItemBatchFailure(target: $target, error: $e);
+		}
 
 		return $part;
 	}//end vectorizeItemBatch()
+
+	/**
+	 * Log a batch whose request or store failed; its items are already counted as failed.
+	 *
+	 * @param VectorizedEntity $target The entity, its strategy and identifier
+	 * @param \Exception       $error  What went wrong
+	 *
+	 * @return void
+	 */
+	private function logItemBatchFailure(VectorizedEntity $target, \Exception $error): void {
+		$this->logger->error(
+			message: '[VectorizationService] Batch processing failed',
+			context: [
+				'file' => __FILE__,
+				'line' => __LINE__,
+				'entityId' => $target->entityId,
+				'error' => $error->getMessage(),
+			]
+		);
+	}//end logItemBatchFailure()
 
 	/**
 	 * Store one item of a batch, or list it as failed when it has no embedding.

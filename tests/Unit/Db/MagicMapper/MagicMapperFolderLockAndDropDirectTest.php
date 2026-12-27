@@ -18,9 +18,11 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Db\MagicMapper;
 
+use OCA\OpenRegister\Db\MagicMapper\MagicObjectLock;
 use Doctrine\DBAL\Connection;
 use Doctrine\DBAL\DriverManager;
 use OCA\OpenRegister\Db\MagicMapper;
+use OCA\OpenRegister\Db\MagicMapper\MagicIdentifierFind;
 use OCA\OpenRegister\Db\MagicMapper\MagicTableCache;
 use OCA\OpenRegister\Db\MagicMapper\MagicMetadataColumnHealer;
 use OCA\OpenRegister\Db\ObjectEntity;
@@ -36,6 +38,8 @@ use Psr\Log\LoggerInterface;
 use Psr\Log\NullLogger;
 use ReflectionClass;
 use ReflectionProperty;
+use OCA\OpenRegister\Db\MagicMapper\MagicObjectUnlock;
+use OCA\OpenRegister\Db\RegisterSchema;
 
 /**
  * FindFolderIdsByUuids on SQLite; lockObject/unlockObject over their lookups; dropTable.
@@ -198,7 +202,7 @@ class MagicMapperFolderLockAndDropDirectTest extends TestCase {
 	}//end testNoUsableUuidAsksNoTable()
 
 	/**
-	 * The object, register and schema findAcrossAllSources answers for u-lock, asked without access filters.
+	 * The object, register and schema findAcross answers for u-lock, asked without access filters.
 	 *
 	 * @param MagicMapper&MockObject $mapper The mapper.
 	 *
@@ -207,21 +211,28 @@ class MagicMapperFolderLockAndDropDirectTest extends TestCase {
 	private function found(MagicMapper $mapper): array {
 		$found = ['object' => new ObjectEntity(), 'register' => new Register(), 'schema' => new Schema()];
 		$found['object']->setUuid('u-lock');
-		$mapper->expects($this->once())->method('findAcrossAllSources')
-			->with('u-lock', false, false, false)
+		$mapper->expects($this->once())->method('findAcross')
+			->with(
+				$this->callback(static fn (MagicIdentifierFind $find): bool => $find->identifier === 'u-lock' && $find->includeDeleted === false && $find->registerIdScope === null),
+				false,
+				false
+			)
 			->willReturn($found);
 
 		return $found;
 	}//end found()
 
 	public function testLockingByUuidLocksTheObjectWhereverItLivesAndAnswersTheLock(): void {
-		$mapper = $this->mapper(['findAcrossAllSources', 'lockObjectEntity']);
+		$mapper = $this->mapper(['findAcross', 'lockIn']);
 		$found  = $this->found($mapper);
 
 		$locked = new ObjectEntity();
 		$locked->setLocked(['user' => 'admin', 'expiration' => '2026-12-07T13:00:00+00:00']);
-		$mapper->expects($this->once())->method('lockObjectEntity')
-			->with($found['object'], $found['register'], $found['schema'], 600)
+		$mapper->expects($this->once())->method('lockIn')
+			->with(
+				new RegisterSchema(register: $found['register'], schema: $found['schema']),
+				new MagicObjectLock(entity: $found['object'], duration: 600)
+			)
 			->willReturn($locked);
 
 		$this->assertSame(
@@ -231,11 +242,11 @@ class MagicMapperFolderLockAndDropDirectTest extends TestCase {
 	}//end testLockingByUuidLocksTheObjectWhereverItLivesAndAnswersTheLock()
 
 	public function testUnlockingByUuidReleasesTheCallersLockWithoutBreakingAnother(): void {
-		$mapper = $this->mapper(['findAcrossAllSources', 'unlockObjectEntity']);
+		$mapper = $this->mapper(['findAcross', 'unlockIn']);
 		$found  = $this->found($mapper);
 
-		$mapper->expects($this->once())->method('unlockObjectEntity')
-			->with($found['object'], $found['register'], $found['schema'], null, false)
+		$mapper->expects($this->once())->method('unlockIn')
+			->with(new RegisterSchema($found['register'], $found['schema']), new MagicObjectUnlock($found['object'], null, false))
 			->willReturn($found['object']);
 
 		$this->assertTrue($mapper->unlockObject('u-lock'));

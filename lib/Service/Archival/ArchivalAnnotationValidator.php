@@ -232,27 +232,48 @@ final class ArchivalAnnotationValidator implements ArchivalAnnotationValidatorIn
 	 * @return array<int, array{code: string, message: string}>
 	 */
 	private function retentionFindings(array $retention): array {
+		return array_merge(
+			$this->unknownRetentionKeys(retention: $retention),
+			$this->defaultFindings(retention: $retention),
+			$this->dateFindings(retention: $retention),
+			$this->ruleListFindings(retention: $retention)
+		);
+	}//end retentionFindings()
+
+	/**
+	 * Findings on where the term's date comes from and where it starts counting.
+	 *
+	 * @param array $retention The retention block.
+	 *
+	 * @return array
+	 */
+	private function dateFindings(array $retention): array {
 		// `dateProperty` (#3552): the property the destruction date is read
 		// from, when the app computes it. It must name a property.
-		$dateProperty = ($retention['dateProperty'] ?? null);
-		$dateFindings = [];
-		if ($dateProperty !== null && (is_string($dateProperty) === false || trim($dateProperty) === '')) {
-			$dateFindings[] = $this->annotationFinding(code: 'archival-retention-date-property-malformed');
+		$findings = [];
+		if (self::isMalformedName(name: ($retention['dateProperty'] ?? null)) === true) {
+			$findings[] = $this->annotationFinding(code: 'archival-retention-date-property-malformed');
 		}
 
 		// `countFrom` (#3552 item 3): where the term starts counting.
 		$countFrom = ($retention['countFrom'] ?? null);
 		if ($countFrom !== null && in_array($countFrom, RetentionEvaluator::COUNT_FROM, true) === false) {
-			$dateFindings[] = $this->annotationFinding(code: 'archival-retention-count-from-unknown');
+			$findings[] = $this->annotationFinding(code: 'archival-retention-count-from-unknown');
 		}
 
-		return array_merge(
-			$this->unknownRetentionKeys(retention: $retention),
-			$this->defaultFindings(retention: $retention),
-			$dateFindings,
-			$this->ruleListFindings(retention: $retention)
-		);
-	}//end retentionFindings()
+		return $findings;
+	}//end dateFindings()
+
+	/**
+	 * Whether a property name is given but is no non-empty string.
+	 *
+	 * @param mixed $name The setting; null when absent.
+	 *
+	 * @return bool
+	 */
+	private static function isMalformedName(mixed $name): bool {
+		return $name !== null && (is_string($name) === false || trim($name) === '');
+	}//end isMalformedName()
 
 	/**
 	 * Reject unknown keys under `retention` so typos fail loudly.

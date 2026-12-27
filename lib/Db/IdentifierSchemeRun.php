@@ -228,13 +228,7 @@ class IdentifierSchemeRun extends Entity implements JsonSerializable {
 	 */
 	#[\Override]
 	public function jsonSerialize(): array {
-		return [
-			'id'             => $this->id,
-			'sequence'       => $this->sequence,
-			'registerId'     => $this->registerId,
-			'schemaId'       => $this->schemaId,
-			'property'       => $this->property,
-			'previousFormat' => $this->previousFormat,
+		return $this->targetFields() + [
 			'state'          => $this->state,
 			'total'          => $this->total,
 			'processed'      => $this->processed,
@@ -247,4 +241,20 @@ class IdentifierSchemeRun extends Entity implements JsonSerializable {
 			'lastError'      => $this->lastError,
 		];
 	}//end jsonSerialize()
+
+	/**
+	 * The run's identity and what it rewrites: id, sequence, register, schema, property and the previous format.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function targetFields(): array {
+		return [
+			'id'             => $this->id,
+			'sequence'       => $this->sequence,
+			'registerId'     => $this->registerId,
+			'schemaId'       => $this->schemaId,
+			'property'       => $this->property,
+			'previousFormat' => $this->previousFormat,
+		];
+	}//end targetFields()
 }//end class

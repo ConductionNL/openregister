@@ -120,15 +120,28 @@ final class SearchScopes {
 		}
 
 		return new self(
-			targets: new SearchScopeTargets(
-				apps: self::distinct(values: $found['app']),
-				registers: self::distinct(values: $found['register']),
-				schemas: self::distinct(values: $found['schema'])
-			),
+			targets: self::targetsOf(found: $found),
 			filesOnly: $found[self::FILES] !== [],
 			unparsed: self::distinct(values: $found['unparsed']),
 		);
 	}//end parse()
+
+	/**
+	 * The apps, registers and schemas a caller named, each once.
+	 *
+	 * @param array<string, list<string>> $found The scopes read, by bucket.
+	 *
+	 * @return SearchScopeTargets The targets.
+	 *
+	 * @spec openspec/specs/unified-search-provider/spec.md#requirement-the-provider-accepts-scopes-and-advertises-them
+	 */
+	private static function targetsOf(array $found): SearchScopeTargets {
+		return new SearchScopeTargets(
+			apps: self::distinct(values: $found['app']),
+			registers: self::distinct(values: $found['register']),
+			schemas: self::distinct(values: $found['schema'])
+		);
+	}//end targetsOf()
 
 	/**
 	 * Whether anything was asked for at all.

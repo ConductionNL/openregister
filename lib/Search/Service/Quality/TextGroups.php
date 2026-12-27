@@ -138,6 +138,22 @@ final class TextGroups {
 		$this->checkedThreshold(threshold: $threshold);
 		$this->comparisons = 0;
 
+		$clusters = self::clustersOf(parents: $this->linkedParents(files: $files, threshold: $threshold));
+		$groups   = array_map(fn (array $members): array => $this->describe(files: $files, members: $members), $clusters);
+		usort($groups, static fn (array $left, array $right): int => $left['representative'] <=> $right['representative']);
+
+		return $groups;
+	}//end group()
+
+	/**
+	 * Compare every candidate pair and link the ones at least the threshold alike, counting the comparisons.
+	 *
+	 * @param array<int, array{signature: list<int>, textSha256: string, created: DateTimeInterface|null}> $files     The signed files, keyed by file id.
+	 * @param float                                                                                         $threshold The threshold.
+	 *
+	 * @return array<int, int> The union-find parents of every linked file.
+	 */
+	private function linkedParents(array $files, float $threshold): array {
 		$parents = [];
 		foreach ($this->candidatePairs(files: $files) as [$first, $second]) {
 			$this->comparisons++;
@@ -146,16 +162,24 @@ final class TextGroups {
 			}
 		}
 
+		return $parents;
+	}//end linkedParents()
+
+	/**
+	 * The linked files, gathered per root.
+	 *
+	 * @param array<int, int> $parents The union-find parents.
+	 *
+	 * @return list<list<int>> The file ids of each cluster.
+	 */
+	private static function clustersOf(array $parents): array {
 		$clusters = [];
 		foreach (array_keys($parents) as $fileId) {
 			$clusters[self::find(parents: $parents, fileId: $fileId)][] = $fileId;
 		}
 
-		$groups = array_map(fn (array $members): array => $this->describe(files: $files, members: $members), array_values($clusters));
-		usort($groups, static fn (array $left, array $right): int => $left['representative'] <=> $right['representative']);
-
-		return $groups;
-	}//end group()
+		return array_values($clusters);
+	}//end clustersOf()
 
 	/**
 	 * How many pairs the last group() call compared.
@@ -176,6 +200,22 @@ final class TextGroups {
 	 * @return list<array{0: int, 1: int}> The pairs.
 	 */
 	private function candidatePairs(array $files): array {
+		$pairs = [];
+		foreach (self::buckets(files: $files) as $members) {
+			$pairs = self::withPairsOf(members: $members, pairs: $pairs);
+		}
+
+		return array_values($pairs);
+	}//end candidatePairs()
+
+	/**
+	 * The file ids per band key of their signatures.
+	 *
+	 * @param array<int, array{signature: list<int>, textSha256: string, created: DateTimeInterface|null}> $files The signed files, by file id.
+	 *
+	 * @return array<string, list<int>>
+	 */
+	private static function buckets(array $files): array {
 		$buckets = [];
 		foreach ($files as $fileId => $file) {
 			foreach (self::bandKeys(signature: $file['signature']) as $key) {
@@ -183,19 +223,28 @@ final class TextGroups {
 			}
 		}
 
-		$pairs = [];
-		foreach ($buckets as $members) {
-			sort($members);
-			$count = count($members);
-			for ($i = 0; $i < $count; $i++) {
-				for ($j = $i + 1; $j < $count; $j++) {
-					$pairs[$members[$i].':'.$members[$j]] = [$members[$i], $members[$j]];
-				}
+		return $buckets;
+	}//end buckets()
+
+	/**
+	 * Add every pair of one bucket's members, lower id first, keyed so a pair found in two buckets is kept once.
+	 *
+	 * @param list<int>                         $members The file ids in the bucket.
+	 * @param array<string, array{0: int, 1: int}> $pairs   The pairs so far.
+	 *
+	 * @return array<string, array{0: int, 1: int}>
+	 */
+	private static function withPairsOf(array $members, array $pairs): array {
+		sort($members);
+		$count = count($members);
+		for ($i = 0; $i < $count; $i++) {
+			for ($j = $i + 1; $j < $count; $j++) {
+				$pairs[$members[$i].':'.$members[$j]] = [$members[$i], $members[$j]];
 			}
 		}
 
-		return array_values($pairs);
-	}//end candidatePairs()
+		return $pairs;
+	}//end withPairsOf()
 
 	/**
 	 * The bucket key of each band of a signature.

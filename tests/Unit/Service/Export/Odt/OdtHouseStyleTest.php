@@ -111,6 +111,21 @@ class OdtHouseStyleTest extends TestCase {
 		$this->assertNull(OdtHouseStyle::withLogo(null, null));
 	}
 
+	public function testPackagePartsCarryTheLogoAndEveryFontByTheirPackagePaths(): void {
+		require_once __DIR__ . '/OdtFontTest.php';
+		require_once __DIR__ . '/OdtLogoTest.php';
+		$logo = \OCA\OpenRegister\Service\Export\Odt\OdtLogo::fromBytes(OdtLogoTest::png(10, 10));
+		$heading = \OCA\OpenRegister\Service\Export\Odt\OdtFont::fromBytes('heading', 'Kop', OdtFontTest::sfnt());
+		$body = \OCA\OpenRegister\Service\Export\Odt\OdtFont::fromBytes('body', 'Tekst', OdtFontTest::sfnt());
+
+		$parts = (new OdtHouseStyle(logo: $logo, headingFont: $heading, bodyFont: $body))->packageParts();
+
+		$this->assertSame([$logo->packagePath(), $heading->packagePath(), $body->packagePath()], array_keys($parts));
+		$this->assertSame($logo->bytes, $parts[$logo->packagePath()]);
+		$this->assertSame($body->bytes, $parts[$body->packagePath()]);
+		$this->assertSame([], (new OdtHouseStyle(headBackground: '#112233', footerLines: ['Regel']))->packageParts());
+	}
+
 	public function testWithFontsPutsEachFontOnItsRoleAndKeepsTheRest(): void {
 		require_once __DIR__ . '/OdtFontTest.php';
 		require_once __DIR__ . '/OdtLogoTest.php';

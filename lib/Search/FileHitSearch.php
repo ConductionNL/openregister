@@ -245,12 +245,7 @@ final class FileHitSearch {
 	 */
 	private function readableOwner(int $fileId): ObjectEntity|null {
 		try {
-			$uuid = $this->files->findOwningObjectUuid(fileId: $fileId);
-			if ($uuid === null || $uuid === '') {
-				return null;
-			}
-
-			$object = $this->objects()->findSilent(id: $uuid, _rbac: true, _multitenancy: true);
+			$object = $this->ownerOf(fileId: $fileId);
 		} catch (Throwable $e) {
 			$this->logger->debug(
 				'[FileHitSearch] A matching file chunk was left out: its object could not be read: {error}',
@@ -259,11 +254,29 @@ final class FileHitSearch {
 			return null;
 		}
 
-		if ($object->isSoftDeleted() === true) {
+		if ($object === null || $object->isSoftDeleted() === true) {
 			return null;
 		}
 
 		return $object;
+	}//end readableOwner()
+
+	/**
+	 * The object a file is attached to, read with the caller's rights.
+	 *
+	 * @param int $fileId The file id.
+	 *
+	 * @return ObjectEntity|null The object; null when the file is attached to none.
+	 *
+	 * @throws Throwable When the object cannot be read.
+	 */
+	private function ownerOf(int $fileId): ObjectEntity|null {
+		$uuid = $this->files->findOwningObjectUuid(fileId: $fileId);
+		if ($uuid === null || $uuid === '') {
+			return null;
+		}
+
+		return $this->objects()->findSilent(id: $uuid, _rbac: true, _multitenancy: true);
 	}//end readableOwner()
 
 	/**
@@ -295,17 +308,42 @@ final class FileHitSearch {
 		$text     = trim((string) preg_replace('/\s+/u', ' ', $text));
 		$position = mb_stripos($text, $term);
 		if ($position === false) {
-			$fragment = mb_substr($text, 0, self::EXCERPT_FALLBACK);
-			if (mb_strlen($text) > self::EXCERPT_FALLBACK) {
-				$fragment .= '…';
-			}
-
-			return $fragment;
+			return self::leadingExcerpt(text: $text);
 		}
 
-		$start    = max(0, ($position - self::EXCERPT_CONTEXT));
-		$end      = min(mb_strlen($text), ($position + mb_strlen($term) + self::EXCERPT_CONTEXT));
-		$fragment = mb_substr($text, $start, ($end - $start));
+		$start = max(0, ($position - self::EXCERPT_CONTEXT));
+		$end   = min(mb_strlen($text), ($position + mb_strlen($term) + self::EXCERPT_CONTEXT));
+
+		return self::cut(text: $text, span: [$start, $end]);
+	}//end excerpt()
+
+	/**
+	 * The start of a chunk that does not contain the term.
+	 *
+	 * @param string $text The chunk text, whitespace collapsed.
+	 *
+	 * @return string The excerpt, with an ellipsis where the chunk was cut.
+	 */
+	private static function leadingExcerpt(string $text): string {
+		$fragment = mb_substr($text, 0, self::EXCERPT_FALLBACK);
+		if (mb_strlen($text) > self::EXCERPT_FALLBACK) {
+			$fragment .= '…';
+		}
+
+		return $fragment;
+	}//end leadingExcerpt()
+
+	/**
+	 * The part of a text between two positions, with an ellipsis on each side that was cut.
+	 *
+	 * @param string             $text The text.
+	 * @param array{0:int,1:int} $span The start and end position.
+	 *
+	 * @return string
+	 */
+	private static function cut(string $text, array $span): string {
+		[$start, $end] = $span;
+		$fragment      = mb_substr($text, $start, ($end - $start));
 		if ($start > 0) {
 			$fragment = '…'.$fragment;
 		}
@@ -315,5 +353,5 @@ final class FileHitSearch {
 		}
 
 		return $fragment;
-	}//end excerpt()
+	}//end cut()
 }//end class

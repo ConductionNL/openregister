@@ -74,7 +74,7 @@ class ViewMapperListsOnlyReachableViewsTest extends TestCase {
 				),
 				$this->createMock(IEventDispatcher::class),
 			])
-			->onlyMethods(['findEntities', 'verifyRbacPermission', 'applyOrganisationFilter'])
+			->onlyMethods(['findEntities', 'verifyRbacPermission', 'applyOrganisationScope'])
 			->getMock();
 		$mapper->method('findEntities')->willReturn($views);
 

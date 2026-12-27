@@ -309,16 +309,7 @@ class MigrateNotificationSubscriptionsToUserConfig implements IRepairStep {
 		}
 
 		try {
-			$qb = $db->getQueryBuilder();
-			$qb->select('user_id', 'schema_id')->from(self::TABLE);
-			$result = $qb->executeQuery();
-			$rows = $result->fetchAll();
-			$result->closeCursor();
-			if (is_array($rows) === false) {
-				return [];
-			}
-
-			return $rows;
+			return self::subscriptionRows(db: $db);
 		} catch (\Throwable $e) {
 			$this->logger->debug(
 				'[OpenRegister] MigrateNotificationSubscriptions could not read table — skipping',
@@ -327,6 +318,26 @@ class MigrateNotificationSubscriptionsToUserConfig implements IRepairStep {
 			return null;
 		}
 	}//end loadSubscriptionRows()
+
+	/**
+	 * Every legacy subscription row, as user id and schema id.
+	 *
+	 * @param IDBConnection $db The database connection.
+	 *
+	 * @return array<int, array<string, mixed>> The rows; none when the driver gives no list.
+	 */
+	private static function subscriptionRows(IDBConnection $db): array {
+		$qb = $db->getQueryBuilder();
+		$qb->select('user_id', 'schema_id')->from(self::TABLE);
+		$result = $qb->executeQuery();
+		$rows   = $result->fetchAll();
+		$result->closeCursor();
+		if (is_array($rows) === false) {
+			return [];
+		}
+
+		return $rows;
+	}//end subscriptionRows()
 
 	/**
 	 * Lazily resolve the preference service.

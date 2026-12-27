@@ -34,6 +34,7 @@ namespace OCA\OpenRegister\Tests\Integration;
 
 use OCA\OpenRegister\BackgroundJob\CalculationRecomputeJob;
 use OCA\OpenRegister\Db\MagicMapper;
+use OCA\OpenRegister\Db\MagicMapper\MagicObjectInsert;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\RegisterMapper;
@@ -306,7 +307,7 @@ class ParentChangeRecomputesChildrenTest extends TestCase {
 			$entity->setSchema((string)$table['case']->getId());
 			$entity->setObject(['title' => 'Boom ' . $i, 'caseType' => $caseType, 'caseTypeName' => self::OLD_NAME]);
 			$entity->setOwner($this->officer?->getUID());
-			$mapper->insertObjectEntity($entity, $table['register'], $table['case'], false, false);
+			$mapper->insertObjectIn(new RegisterSchema(register: $table['register'], schema: $table['case']), new MagicObjectInsert(entity: $entity, dispatchEvents: false, failIfExists: false));
 			$uuids[] = (string)$entity->getUuid();
 		}
 

@@ -85,30 +85,60 @@ final class NlGovErrorRules {
 	 * @spec openspec/specs/oas-validation/spec.md
 	 */
 	public function check(array $oas): void {
-		$notProblem = [];
-		$noBadRequest = [];
-		foreach ($this->operations(oas: $oas) as $path => [$method, $operation]) {
-			$responses = self::listOf(value: ($operation['responses'] ?? null));
-			foreach ($responses as $code => $response) {
+		$operations = $this->operations(oas: $oas);
+		$this->report(
+			ruleId: '/core/error-handling/problem-details',
+			paths: $this->notProblemPaths(oas: $oas, operations: $operations),
+			what: 'error responses do not declare '.self::PROBLEM_JSON.' with the Error schema'
+		);
+		$this->report(
+			ruleId: '/core/error-handling/invalid-input',
+			paths: self::noBadRequestPaths(operations: $operations),
+			what: 'POST, PUT or PATCH operations declare no 400 response'
+		);
+	}//end check()
+
+	/**
+	 * The 4xx and 5xx responses that are not problem details, as `<path>.responses.<code>`.
+	 *
+	 * @param array<string, mixed>                                 $oas        The OpenAPI document, to resolve references in.
+	 * @param array<string, array{0: string, 1: array<mixed>}> $operations The operations, by path.
+	 *
+	 * @return list<string> The offending response paths, in document order.
+	 */
+	private function notProblemPaths(array $oas, array $operations): array {
+		$paths = [];
+		foreach ($operations as $path => [, $operation]) {
+			foreach (self::listOf(value: ($operation['responses'] ?? null)) as $code => $response) {
 				if (preg_match('/^[45]/', (string)$code) === 1
 					&& $this->isProblemDetails(response: $this->resolve(oas: $oas, response: $response)) === false
 				) {
-					$notProblem[] = $path.'.responses.'.$code;
+					$paths[] = $path.'.responses.'.$code;
 				}
-			}
-
-			if (in_array($method, self::BODY_METHODS, true) === true && isset($responses['400']) === false) {
-				$noBadRequest[] = $path.'.responses';
 			}
 		}
 
-		$this->report(
-			ruleId: '/core/error-handling/problem-details',
-			paths: $notProblem,
-			what: 'error responses do not declare '.self::PROBLEM_JSON.' with the Error schema'
-		);
-		$this->report(ruleId: '/core/error-handling/invalid-input', paths: $noBadRequest, what: 'POST, PUT or PATCH operations declare no 400 response');
-	}//end check()
+		return $paths;
+	}//end notProblemPaths()
+
+	/**
+	 * The POST, PUT and PATCH operations that declare no 400 response, as `<path>.responses`.
+	 *
+	 * @param array<string, array{0: string, 1: array<mixed>}> $operations The operations, by path.
+	 *
+	 * @return list<string> The offending operations' response paths, in document order.
+	 */
+	private static function noBadRequestPaths(array $operations): array {
+		$paths = [];
+		foreach ($operations as $path => [$method, $operation]) {
+			$responses = self::listOf(value: ($operation['responses'] ?? null));
+			if (in_array($method, self::BODY_METHODS, true) === true && isset($responses['400']) === false) {
+				$paths[] = $path.'.responses';
+			}
+		}
+
+		return $paths;
+	}//end noBadRequestPaths()
 
 	/**
 	 * Every operation of the document, by its path, with its lower-case method.

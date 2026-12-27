@@ -56,7 +56,6 @@ use OCA\OpenRegister\Kernel\Contracts\Core\ObjectAccessInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\ObjectWatchMarkersInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Notifications\Db\Watcher;
-use OCA\OpenRegister\Notifications\Db\WatcherMapperInterface;
 use OCA\OpenRegister\Exception\NotAuthorizedException;
 use OCA\OpenRegister\Service\Object\PermissionAsk;
 use OCA\OpenRegister\Service\Object\PermissionCheckInterface;
@@ -90,25 +89,11 @@ class WatcherService implements WatcherServiceInterface, ObjectWatchMarkersInter
 	private ?array $watchedByCallerMemo = null;
 
 	/**
-	 * Watcher counts per object uuid, loaded once per request.
+	 * The watcher counts this request already knows.
 	 *
-	 * @var array<string, int>|null
+	 * @var WatcherCountCache
 	 */
-	private ?array $countsMemo = null;
-
-	/**
-	 * Whether the grouped count map is complete, or hit its cap.
-	 *
-	 * @var boolean
-	 */
-	private bool $countsComplete = true;
-
-	/**
-	 * Exact watcher counts of the objects a list render primed, by uuid.
-	 *
-	 * @var array<string, int>
-	 */
-	private array $primedCounts = [];
+	private readonly WatcherCountCache $counts;
 
 	/**
 	 * Constructor.
@@ -124,6 +109,7 @@ class WatcherService implements WatcherServiceInterface, ObjectWatchMarkersInter
 		private readonly PermissionCheckInterface $permissions,
 		private readonly ObjectAccessInterface $scopeResolver,
 	) {
+		$this->counts = new WatcherCountCache(store: $store);
 	}//end __construct()
 
 	/**
@@ -426,57 +412,8 @@ class WatcherService implements WatcherServiceInterface, ObjectWatchMarkersInter
 	 */
 	#[\Override]
 	public function watcherCount(string $objectUuid): int {
-		if ($objectUuid === '') {
-			return 0;
-		}
-
-		return ($this->knownCount(objectUuid: $objectUuid) ?? $this->countOneObject(objectUuid: $objectUuid));
+		return $this->counts->count(objectUuid: $objectUuid);
 	}//end watcherCount()
-
-	/**
-	 * An object's watcher count as this request already knows it: primed, or from the count map.
-	 *
-	 * @param string $objectUuid The object's uuid, not empty.
-	 *
-	 * @return integer|null The count, or null when the capped map did not load this object.
-	 */
-	private function knownCount(string $objectUuid): ?int {
-		if (array_key_exists($objectUuid, $this->primedCounts) === true) {
-			return $this->primedCounts[$objectUuid];
-		}
-
-		$counts = $this->countMap();
-		if (array_key_exists($objectUuid, $counts) === true) {
-			return $counts[$objectUuid];
-		}
-
-		// Absent from a COMPLETE map means "nobody watches it", which is a real
-		// zero. Absent from a map that hit its cap means "not loaded", and the
-		// only honest answer is to go and count that one object.
-		if ($this->countsComplete === true) {
-			return 0;
-		}
-
-		return null;
-	}//end knownCount()
-
-	/**
-	 * Count the watchers of one object with its own query; zero, logged, when the count fails.
-	 *
-	 * @param string $objectUuid The object's uuid.
-	 *
-	 * @return integer The watcher count.
-	 */
-	private function countOneObject(string $objectUuid): int {
-		try {
-			return (int)array_sum($this->store->mapper->countsForObjects(objectUuids: [$objectUuid]));
-		} catch (\Throwable $e) {
-			$this->store->logger->warning(
-				sprintf('[WatcherService] watcher count failed for "%s": %s', $objectUuid, $e->getMessage())
-			);
-			return 0;
-		}
-	}//end countOneObject()
 
 	/**
 	 * Count the watchers of a page of objects in one indexed query, so watcherCount() answers them from memory.
@@ -494,36 +431,8 @@ class WatcherService implements WatcherServiceInterface, ObjectWatchMarkersInter
 	 */
 	#[\Override]
 	public function primeWatcherCounts(array $objectUuids): void {
-		$wanted = $this->unprimed(objectUuids: $objectUuids);
-		if ($wanted === []) {
-			return;
-		}
-
-		try {
-			$counts = $this->store->mapper->countsForObjects(objectUuids: $wanted);
-		} catch (\Throwable $e) {
-			$this->store->logger->warning(sprintf('[WatcherService] watcher counts for a page failed: %s', $e->getMessage()));
-			return;
-		}
-
-		foreach ($wanted as $uuid) {
-			$this->primedCounts[$uuid] = ($counts[$uuid] ?? 0);
-		}
+		$this->counts->prime(objectUuids: $objectUuids);
 	}//end primeWatcherCounts()
-
-	/**
-	 * The distinct, non-empty uuids whose watcher count is not primed yet.
-	 *
-	 * @param list<string> $objectUuids The objects' uuids.
-	 *
-	 * @return list<string> The uuids still to count, in first-seen order.
-	 */
-	private function unprimed(array $objectUuids): array {
-		return array_values(array_filter(
-			array_unique($objectUuids),
-			fn (string $uuid): bool => $uuid !== '' && array_key_exists($uuid, $this->primedCounts) === false
-		));
-	}//end unprimed()
 
 	/**
 	 * Whether the caller may see an object's watcher list and its count.
@@ -762,8 +671,7 @@ class WatcherService implements WatcherServiceInterface, ObjectWatchMarkersInter
 	 */
 	private function forgetMemos(): void {
 		$this->watchedByCallerMemo = null;
-		$this->countsMemo = null;
-		$this->primedCounts = [];
+		$this->counts->forget();
 	}//end forgetMemos()
 
 	/**
@@ -780,40 +688,6 @@ class WatcherService implements WatcherServiceInterface, ObjectWatchMarkersInter
 
 		return $this->watchedByCallerMemo;
 	}//end watchedSetForCaller()
-
-	/**
-	 * The per-request map of watcher counts.
-	 *
-	 * @return array<string, int> Uuid to count.
-	 */
-	private function countMap(): array {
-		if ($this->countsMemo !== null) {
-			return $this->countsMemo;
-		}
-
-		$counts = $this->loadCountMap();
-
-		$this->countsComplete = (count($counts) < WatcherMapperInterface::COUNT_MAP_LIMIT);
-		$this->countsMemo = $counts;
-
-		return $counts;
-	}//end countMap()
-
-	/**
-	 * Read the capped whole-table map of watcher counts; empty, logged, when the read fails.
-	 *
-	 * @return array<string, int> Uuid to count.
-	 */
-	private function loadCountMap(): array {
-		try {
-			return $this->store->mapper->countsByObject();
-		} catch (\Throwable $e) {
-			$this->store->logger->warning(
-				sprintf('[WatcherService] watcher count map failed: %s', $e->getMessage())
-			);
-			return [];
-		}
-	}//end loadCountMap()
 
 	/**
 	 * The calling uid, or a refusal.
