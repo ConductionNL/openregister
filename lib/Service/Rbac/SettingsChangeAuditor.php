@@ -158,18 +158,18 @@ class SettingsChangeAuditor implements SettingsUpdateAuditInterface {
 	 *
 	 * @return array{key: string, old: mixed, new: mixed, secret: bool}|null The change.
 	 */
-	private function changeOf(SettingsChange $change, string $key): ?array {
+	private function changeOf(SettingsChange $change, string $key): array|null {
+		// A write that sets a key to the value it already had is not a
+		// change, and recording it would fill the trail with the noise of
+		// every save of a settings form that touched one field.
+		if ($this->isUnchanged(change: $change, key: $key) === true) {
+			return null;
+		}
+
 		$hadBefore = array_key_exists($key, $change->before);
 		$hasAfter = array_key_exists($key, $change->after);
 		$old = ($change->before[$key] ?? null);
 		$new = ($change->after[$key] ?? null);
-
-		// A write that sets a key to the value it already had is not a
-		// change, and recording it would fill the trail with the noise of
-		// every save of a settings form that touched one field.
-		if (($hadBefore === true && $hasAfter === true && $this->same(a: $old, b: $new) === true) || ($hadBefore === false && $hasAfter === false)) {
-			return null;
-		}
 
 		$secret = in_array($key, $change->secretKeys, true);
 		if ($secret === true) {
@@ -179,6 +179,25 @@ class SettingsChangeAuditor implements SettingsUpdateAuditInterface {
 
 		return ['key' => $key, 'old' => $old, 'new' => $new, 'secret' => $secret];
 	}//end changeOf()
+
+	/**
+	 * Whether a key is absent on both sides of a settings change, or present on both with the same value.
+	 *
+	 * @param SettingsChange $change The settings change.
+	 * @param string         $key    The key.
+	 *
+	 * @return bool True when the key did not change.
+	 *
+	 * @spec openspec/specs/audit-trail-immutable/spec.md
+	 */
+	private function isUnchanged(SettingsChange $change, string $key): bool {
+		$hadBefore = array_key_exists($key, $change->before);
+		if ($hadBefore !== array_key_exists($key, $change->after)) {
+			return false;
+		}
+
+		return $hadBefore === false || $this->same(a: $change->before[$key], b: $change->after[$key]) === true;
+	}//end isUnchanged()
 
 	/**
 	 * The keys an app's register configuration declares secret.

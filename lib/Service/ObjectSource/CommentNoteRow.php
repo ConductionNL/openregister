@@ -70,7 +70,7 @@ final class CommentNoteRow {
 	 *
 	 * @return string|null The ISO-8601 moment, or null when there is none.
 	 */
-	private static function moment(mixed $value): ?string {
+	private static function moment(mixed $value): string|null {
 		if ($value instanceof DateTimeInterface) {
 			return $value->format(DateTimeInterface::ATOM);
 		}
