@@ -76,9 +76,9 @@ use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\OpenRegister\Service\Rbac\GrantLookup;
 use OCA\OpenRegister\Kernel\Contracts\Core\ObjectGrantResolverInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\SharePrincipalsInterface;
 use OCA\OpenRegister\Service\Sharing\ShareGrantee;
 use OCA\OpenRegister\Service\Sharing\ShareListCheck;
-use OCA\OpenRegister\Service\Sharing\SharePrincipalDeriver;
 use OCA\OpenRegister\Service\WriteCause;
 use OCP\Http\Client\IClientService;
 use OCP\IUser;
@@ -176,10 +176,11 @@ class CredentialBrokerService implements CredentialBrokerInterface, CredentialBr
 	/**
 	 * Constructor.
 	 *
-	 * @param CredentialSources                 $sources      The credential metadata, secret store and provider catalogue.
-	 * @param CredentialPrincipals              $principals   The session, organisation, group and user lookups the guards use.
-	 * @param CredentialOutbound                $outbound     The HTTP client, OAuth2 refresh and logger.
-	 * @param ObjectGrantResolverInterface|null $objectGrants Per-object grant resolver for Guard 1d.
+	 * @param CredentialSources                 $sources         The credential metadata, secret store and provider catalogue.
+	 * @param CredentialPrincipals              $principals      The session, organisation, group and user lookups the guards use.
+	 * @param CredentialOutbound                $outbound        The HTTP client, OAuth2 refresh and logger.
+	 * @param ObjectGrantResolverInterface|null $objectGrants    Per-object grant resolver for Guard 1d.
+	 * @param SharePrincipalsInterface|null     $sharePrincipals Reads a credential's share list (Guard 1c); null admits no share.
 	 *
 	 * @return void
 	 */
@@ -188,6 +189,7 @@ class CredentialBrokerService implements CredentialBrokerInterface, CredentialBr
 		private readonly CredentialPrincipals $principals,
 		private readonly CredentialOutbound $outbound,
 		private readonly ?ObjectGrantResolverInterface $objectGrants = null,
+		private readonly ?SharePrincipalsInterface $sharePrincipals = null,
 	) {
 	}//end __construct()
 
@@ -1680,8 +1682,8 @@ class CredentialBrokerService implements CredentialBrokerInterface, CredentialBr
 	 * @spec openspec/changes/shared-credentials-and-flows/specs/credential-broker/spec.md#requirement-share-principal-broker-guard
 	 */
 	private function sharedPrincipalAdmits(array $data, CredentialAdmissionRequest $ask): bool {
-		$sharedWith = ($data[SharePrincipalDeriver::PROP_SHARED_WITH] ?? null);
-		if (is_array($sharedWith) === false || $sharedWith === []) {
+		$sharedWith = ($data[SharePrincipalsInterface::PROP_SHARED_WITH] ?? null);
+		if ($this->sharePrincipals === null || is_array($sharedWith) === false || $sharedWith === []) {
 			return false;
 		}
 
@@ -1694,12 +1696,10 @@ class CredentialBrokerService implements CredentialBrokerInterface, CredentialBr
 			return false;
 		}
 
-		$deriver = new SharePrincipalDeriver();
-
 		// A credential share grants `use`. The schema's `default: use` is not
 		// applied to stored data, so an entry that omits `permission` is treated
 		// as the default here rather than being silently dropped.
-		return $deriver->grants(
+		return $this->sharePrincipals->grants(
 			grantee: new ShareGrantee(userId: $uid, groups: $this->groupsOf(uid: $uid)),
 			check: new ShareListCheck(sharedWith: $sharedWith, permissions: ['use', null])
 		);
