@@ -914,3 +914,5 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 - 2026-12-27T15:29:20Z bb-3 run-end 34m reason:other: no free story left that fits the time, review queue empty (the earlier run-end line of this run at 40m was written too soon) stories:ConductionNL/openregister#18804,ConductionNL/pipelinq#5945
 2026-12-27T15:25:01Z bb-7 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 - 2026-12-27T15:32:09Z bb-8 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-27T16:00:38Z bb-7 end ConductionNL/buildiq#2604 sandbox rebuilt, wizard and dialog-shell green, axe defect traced to nextcloud-vue#3717; reviews: integriq#5542, opencatalogi#4019, opencatalogi#4020 approved
+- 2026-12-27T16:00:38Z bb-7 run-end 42m reason:other: time used, story continues stories:ConductionNL/buildiq#2604,ConductionNL/nextcloud-vue#3717,ConductionNL/integriq#5542,ConductionNL/opencatalogi#4019,ConductionNL/opencatalogi#4020
