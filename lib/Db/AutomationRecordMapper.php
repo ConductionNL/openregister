@@ -29,6 +29,7 @@ namespace OCA\OpenRegister\Db;
 use DateTime;
 use DateTimeZone;
 use OCP\AppFramework\Db\QBMapper;
+use OCP\DB\QueryBuilder\IQueryBuilder;
 use OCP\IDBConnection;
 
 /**
@@ -76,13 +77,7 @@ class AutomationRecordMapper extends QBMapper {
 			$qb->andWhere($qb->expr()->like('automation_key', $qb->createNamedParameter($this->db->escapeLikeParameter($filter->keyPrefix) . '%')));
 		}
 
-		if ($filter->since !== null) {
-			$qb->andWhere($qb->expr()->gte('recorded_at', $qb->createNamedParameter(self::utc(moment: $filter->since))));
-		}
-
-		if ($filter->until !== null) {
-			$qb->andWhere($qb->expr()->lte('recorded_at', $qb->createNamedParameter(self::utc(moment: $filter->until))));
-		}
+		self::whereRecordedWithin(qb: $qb, filter: $filter);
 
 		$qb->orderBy('recorded_at', 'DESC')
 			->addOrderBy('id', 'DESC')
@@ -91,6 +86,24 @@ class AutomationRecordMapper extends QBMapper {
 
 		return $this->findEntities(query: $qb);
 	}//end findFiltered()
+
+	/**
+	 * Narrow the query to records recorded within the filter's since and until, where it names them.
+	 *
+	 * @param IQueryBuilder          $qb     The query being built.
+	 * @param AutomationRecordFilter $filter The filter.
+	 *
+	 * @return void
+	 */
+	private static function whereRecordedWithin(IQueryBuilder $qb, AutomationRecordFilter $filter): void {
+		if ($filter->since !== null) {
+			$qb->andWhere($qb->expr()->gte('recorded_at', $qb->createNamedParameter(self::utc(moment: $filter->since))));
+		}
+
+		if ($filter->until !== null) {
+			$qb->andWhere($qb->expr()->lte('recorded_at', $qb->createNamedParameter(self::utc(moment: $filter->until))));
+		}
+	}//end whereRecordedWithin()
 
 	/**
 	 * Delete every record written before a moment.

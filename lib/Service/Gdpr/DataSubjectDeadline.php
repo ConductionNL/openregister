@@ -146,21 +146,32 @@ class DataSubjectDeadline {
 			throw new DomainException(self::REFUSAL_NO_REASON, 400);
 		}
 
-		$dueAt = $case['dueAt'] ?? null;
+		$case['extendedUntil'] = $this->extend(dueAt: self::dueDateOf(case: $case))->format(DATE_ATOM);
+		$case['extensionReason'] = trim($reason);
+		return $case;
+	}//end extendCase()
+
+	/**
+	 * The case's due date.
+	 *
+	 * @param array $case The case.
+	 *
+	 * @return DateTimeImmutable
+	 *
+	 * @throws DomainException When the case has no due date, or one that does not parse.
+	 */
+	private static function dueDateOf(array $case): DateTimeImmutable {
+		$dueAt = ($case['dueAt'] ?? null);
 		if (is_string($dueAt) === false || trim($dueAt) === '') {
 			throw new DomainException(self::REFUSAL_NO_DUE_DATE, 400);
 		}
 
 		try {
-			$base = new DateTimeImmutable($dueAt);
+			return new DateTimeImmutable($dueAt);
 		} catch (Exception) {
 			throw new DomainException(self::REFUSAL_NO_DUE_DATE, 400);
 		}
-
-		$case['extendedUntil'] = $this->extend(dueAt: $base)->format(DATE_ATOM);
-		$case['extensionReason'] = trim($reason);
-		return $case;
-	}//end extendCase()
+	}//end dueDateOf()
 
 	/**
 	 * Whether the deadline has passed relative to a reference time.

@@ -67,20 +67,12 @@ class TaskAbsenceListener implements IEventListener {
 	 */
 	#[\Override]
 	public function handle(Event $event): void {
-		$mode = null;
-		$data = null;
-		if ($event instanceof OutOfOfficeStartedEvent) {
-			$mode = TaskSubstitutionJob::MODE_START;
-			$data = $event->getData();
-		} else if ($event instanceof OutOfOfficeEndedEvent) {
-			$mode = TaskSubstitutionJob::MODE_END;
-			$data = $event->getData();
-		}
-
-		if ($mode === null || $data === null) {
+		$absence = self::absenceOf(event: $event);
+		if ($absence === null) {
 			return;
 		}
 
+		[$mode, $data] = $absence;
 		try {
 			$this->jobs->add(TaskSubstitutionJob::class, $this->arguments(mode: $mode, data: $data));
 		} catch (Throwable $failure) {
@@ -91,6 +83,25 @@ class TaskAbsenceListener implements IEventListener {
 			);
 		}
 	}//end handle()
+
+	/**
+	 * The job mode and the absence an out-of-office event carries, or null for any other event.
+	 *
+	 * @param Event $event The event.
+	 *
+	 * @return array{0: string, 1: IOutOfOfficeData}|null
+	 */
+	private static function absenceOf(Event $event): ?array {
+		if ($event instanceof OutOfOfficeStartedEvent) {
+			return [TaskSubstitutionJob::MODE_START, $event->getData()];
+		}
+
+		if ($event instanceof OutOfOfficeEndedEvent) {
+			return [TaskSubstitutionJob::MODE_END, $event->getData()];
+		}
+
+		return null;
+	}//end absenceOf()
 
 	/**
 	 * The job arguments for one absence; never its message.
