@@ -3,7 +3,7 @@
 /**
  * OpenConnector Consumers Controller
  *
- * This file contains the controller for handling consumer related operations
+ * This file holds the controller for handling consumer related operations
  * in the OpenRegister application.
  *
  * SPDX-License-Identifier: EUPL-1.2
