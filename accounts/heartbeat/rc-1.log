@@ -208,3 +208,5 @@
 - 2026-12-26T14:32:52Z rc-1 run-end 20m reason:other: every ready story already built on main, review and conflict claims all taken by other workers stories:ConductionNL/pipelinq#5613,ConductionNL/portaliq#5105
 - 2026-12-27T01:28:20Z rc-1 start
 - pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
+- 2026-12-27T01:31:12Z rc-1 end ConductionNL/shillinq#4222 slice PR #4491 (KOR threshold scenarios)
+- 2026-12-27T01:31:12Z rc-1 run-end 22m reason:other: ladder steps 1-3 had nothing (own PRs approved, review queue empty, no unfinished story); one coverage slice done, time used short of 45m stories:ConductionNL/shillinq#4222
