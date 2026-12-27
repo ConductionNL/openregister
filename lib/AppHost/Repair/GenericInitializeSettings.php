@@ -340,19 +340,8 @@ class GenericInitializeSettings implements IRepairStep {
 	 * @spec openspec/specs/credential-broker/spec.md
 	 */
 	protected function manifestDeclaresCredentials(): bool {
-		try {
-			$appManager = ($this->appManager ?? Server::get(IAppManager::class));
-			$manifestPath = $appManager->getAppPath($this->appId) . '/src/manifest.json';
-		} catch (Throwable $e) {
-			return false;
-		}
-
-		if (is_readable($manifestPath) === false) {
-			return false;
-		}
-
-		$manifest = json_decode((string)file_get_contents($manifestPath), true);
-		if (is_array($manifest) === false) {
+		$manifest = $this->readManifest();
+		if ($manifest === null) {
 			return false;
 		}
 
@@ -360,4 +349,37 @@ class GenericInitializeSettings implements IRepairStep {
 
 		return (is_array($credentials) === true && $credentials !== []);
 	}//end manifestDeclaresCredentials()
+
+	/**
+	 * The app's decoded src/manifest.json, or null when it cannot be found, read or decoded.
+	 *
+	 * @return array<string, mixed>|null
+	 */
+	private function readManifest(): ?array {
+		$manifestPath = $this->manifestPath();
+		if ($manifestPath === null || is_readable($manifestPath) === false) {
+			return null;
+		}
+
+		$manifest = json_decode((string)file_get_contents($manifestPath), true);
+		if (is_array($manifest) === false) {
+			return null;
+		}
+
+		return $manifest;
+	}//end readManifest()
+
+	/**
+	 * The path of the app's src/manifest.json, or null when the app path is unknown.
+	 *
+	 * @return string|null
+	 */
+	private function manifestPath(): ?string {
+		try {
+			$appManager = ($this->appManager ?? Server::get(IAppManager::class));
+			return $appManager->getAppPath($this->appId) . '/src/manifest.json';
+		} catch (Throwable $e) {
+			return null;
+		}
+	}//end manifestPath()
 }//end class
