@@ -37,6 +37,8 @@ use Psr\Log\LoggerInterface;
 
 use PHPUnit\Framework\Attributes\UsesClass;
 #[CoversClass(RecordPdfController::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\RecordPdfDownload::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\RecordPdfFailures::class)]
 #[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
 #[UsesClass(\OCA\OpenRegister\Db\Register::class)]
 #[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
