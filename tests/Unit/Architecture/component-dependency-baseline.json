@@ -473,8 +473,6 @@
   "lib/Service/ScheduledReportService.php -> lib/Notifications/Db/ScheduledReportMapperInterface.php",
   "lib/Service/ScheduledReportStores.php -> lib/Notifications/Db/ScheduledReportMapperInterface.php",
   "lib/Service/SettingsService.php -> lib/Service/SettingsServiceInterface.php",
-  "lib/Service/Task/TaskFormResolver.php -> lib/Db/FormLink.php",
-  "lib/Service/Task/TaskFormResolverServices.php -> lib/Db/FormLinkMapperInterface.php",
   "lib/Service/TranslationStores.php -> lib/Db/TranslationMapperInterface.php",
   "lib/Service/UserMigration/PersonalStateMigrator.php -> lib/Search/Db/View.php",
   "lib/Service/UserMigration/PersonalStateMigrator.php -> lib/Search/Db/ViewMapperInterface.php",
