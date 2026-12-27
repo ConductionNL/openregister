@@ -1940,6 +1940,7 @@ components:
       - ".*/lib/Service/Schema/SchemaRollbackTally[.]php"
       - ".*/lib/Service/Schema/SchemaRunBatch[.]php"
       - ".*/lib/Service/Schema/SchemaRunPopulation[.]php"
+      - ".*/lib/Service/Schema/SchemaServiceFactories[.]php"
       - ".*/lib/Service/Schema/SchemaSlugRename[.]php"
       - ".*/lib/Service/Schema/SchemaSlugRenamePlan[.]php"
       - ".*/lib/Service/Schema/SchemaVersioningService[.]php"

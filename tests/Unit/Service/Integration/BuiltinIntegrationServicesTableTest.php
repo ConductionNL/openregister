@@ -30,7 +30,7 @@ class BuiltinIntegrationServicesTableTest extends TestCase {
 	public function testWiringTableIsUnchanged(): void {
 		$encoded = json_encode(BuiltinIntegrationServices::FACTORIES, JSON_THROW_ON_ERROR);
 
-		$this->assertSame('6abc305488ed9464b7714d4b3ce4a3af8f7315907cf89ab9b244e0fde909e976', hash('sha256', $encoded));
+		$this->assertSame('0a9aabb1b5a2462596c671d4782848b7e27a04130d9adf1e4845676294bc9e25', hash('sha256', $encoded));
 	}
 
 	public function testConnectorProvidersShareOneRoutingBundle(): void {

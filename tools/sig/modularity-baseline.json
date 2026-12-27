@@ -197,8 +197,6 @@
   "lib/Db/SchemaMapper/SchemaDeclarationChecksEvent.php",
   "lib/Db/SchemaMapper/SchemaDeclarationOrder.php",
   "lib/Db/SchemaMapperInterface.php",
-  "lib/Db/SchemaRunEntryMapperInterface.php",
-  "lib/Db/SchemaRunMapperInterface.php",
   "lib/Db/SelectByColumnTrait.php",
   "lib/Db/ServiceAliases.php",
   "lib/Db/SoftDeletion.php",
@@ -602,7 +600,6 @@
   "lib/Kernel/Contracts/Core/SchemaAuthorizationRulesInterface.php",
   "lib/Kernel/Contracts/Core/SchemaCacheHandlerInterface.php",
   "lib/Kernel/Contracts/Core/SchemaChangeReportingControllerInterface.php",
-  "lib/Kernel/Contracts/Core/SchemaChangelogRecorderInterface.php",
   "lib/Kernel/Contracts/Core/SchemaCheck.php",
   "lib/Kernel/Contracts/Core/SchemaDeclarationChecksInterface.php",
   "lib/Kernel/Contracts/Core/SchemaEvolutionInterface.php",
@@ -1260,11 +1257,6 @@
   "lib/Service/Schema/IncomingDefinition.php",
   "lib/Service/Schema/SchemaChangeRecord.php",
   "lib/Service/Schema/SchemaChangeSet.php",
-  "lib/Service/Schema/SchemaDiffService.php",
-  "lib/Service/Schema/SchemaMigrationPlanner.php",
-  "lib/Service/Schema/SchemaMigrationService.php",
-  "lib/Service/Schema/SchemaPopulationRuns.php",
-  "lib/Service/Schema/SchemaRevalidationService.php",
   "lib/Service/Schema/SchemaVersioningService.php",
   "lib/Service/SchemaApplicationMigratorInterface.php",
   "lib/Service/SchemaProperty.php",
@@ -1324,7 +1316,7 @@
  "exposed_loc": {
   "Compliance": 638,
   "Configuration": 121,
-  "Core": 15533,
+  "Core": 14701,
   "Files": 264,
   "Integrations": 2056,
   "Kernel": 14151,
@@ -2135,6 +2127,6 @@
   "lib/Support/UnknownFilterKeys.php"
  ],
  "kernel_loc": 16996,
- "total_loc": 600155,
+ "total_loc": 600179,
  "violation_degree": 0.0018
 }
