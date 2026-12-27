@@ -164,50 +164,33 @@ class AuditQueryController extends Controller {
 			return $denial;
 		}
 
+		$filters = $this->extractFilters();
 		$format = (string)$this->request->getParam('format', 'csv');
-		$result = $this->exportPage();
+		// Export defaults to the maximum page size (still clamped by the
+		// service to [1, 200]) so a single call carries as much of the
+		// filtered result set as the clamp allows.
+		$limit = (int)$this->request->getParam('limit', '200');
+		$offset = (int)$this->request->getParam('offset', '0');
+
+		$result = $this->auditQueryService->query(query: new ListQuery(limit: $limit, offset: $offset, filters: $filters));
+		$entries = $result['entries'];
+
 		if (strtolower($format) === 'json') {
-			return self::jsonExport(result: $result);
+			return new JSONResponse(
+				data: [
+					'entries' => $entries,
+					'total' => $result['total'],
+					'limit' => $result['limit'],
+					'offset' => $result['offset'],
+				]
+			);
 		}
 
+		$csv = $this->buildCsvFromAuditEntries(entries: $entries);
 		$filename = sprintf('audit-export_%s.csv', (new DateTime())->format('Y-m-d_His'));
-		return new DataDownloadResponse($this->buildCsvFromAuditEntries(entries: $result['entries']), $filename, 'text/csv');
+
+		return new DataDownloadResponse($csv, $filename, 'text/csv');
 	}//end export()
-
-	/**
-	 * The page of audit entries the export carries, under the request's filters.
-	 *
-	 * Export defaults to the maximum page size (still clamped by the service
-	 * to [1, 200]) so a single call carries as much of the filtered result
-	 * set as the clamp allows.
-	 *
-	 * @return array The query result, with `entries`, `total`, `limit` and `offset`.
-	 */
-	private function exportPage(): array {
-		$filters = $this->extractFilters();
-		$limit   = (int)$this->request->getParam('limit', '200');
-		$offset  = (int)$this->request->getParam('offset', '0');
-
-		return $this->auditQueryService->query(query: new ListQuery(limit: $limit, offset: $offset, filters: $filters));
-	}//end exportPage()
-
-	/**
-	 * The export as JSON: the entries with the page they came from.
-	 *
-	 * @param array $result The query result.
-	 *
-	 * @return JSONResponse
-	 */
-	private static function jsonExport(array $result): JSONResponse {
-		return new JSONResponse(
-			data: [
-				'entries' => $result['entries'],
-				'total' => $result['total'],
-				'limit' => $result['limit'],
-				'offset' => $result['offset'],
-			]
-		);
-	}//end jsonExport()
 
 	/**
 	 * Flatten audit entries into a CSV string.
@@ -226,7 +209,18 @@ class AuditQueryController extends Controller {
 		fputcsv($handle, ['id', 'registerId', 'schemaId', 'objectId', 'data', 'created', 'userId']);
 
 		foreach ($entries as $entry) {
-			fputcsv($handle, SpreadsheetCell::csvRow(row: self::csvFields(entry: $entry)));
+			fputcsv(
+				$handle,
+				SpreadsheetCell::csvRow(row: [
+					($entry['id'] ?? ''),
+					($entry['registerId'] ?? ''),
+					($entry['schemaId'] ?? ''),
+					($entry['objectId'] ?? ''),
+					json_encode($entry['data'] ?? []),
+					($entry['created'] ?? ''),
+					($entry['userId'] ?? ''),
+				])
+			);
 		}
 
 		rewind($handle);
@@ -239,23 +233,4 @@ class AuditQueryController extends Controller {
 
 		return $csv;
 	}//end buildCsvFromAuditEntries()
-
-	/**
-	 * One audit entry's CSV fields, in the header's order.
-	 *
-	 * @param array $entry The audit entry.
-	 *
-	 * @return array The fields.
-	 */
-	private static function csvFields(array $entry): array {
-		return [
-			($entry['id'] ?? ''),
-			($entry['registerId'] ?? ''),
-			($entry['schemaId'] ?? ''),
-			($entry['objectId'] ?? ''),
-			json_encode($entry['data'] ?? []),
-			($entry['created'] ?? ''),
-			($entry['userId'] ?? ''),
-		];
-	}//end csvFields()
 }//end class
