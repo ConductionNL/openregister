@@ -935,3 +935,5 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 - 2026-12-27T16:19:58Z bb-6 start
 pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 - 2026-12-27T16:19:03Z bb-5 run-end 20m reason:other: resolved merge conflict on openregister#18085, no time for further items stories:ConductionNL/openregister#18085
+- 2026-12-27T16:27:47Z bb-6 end ConductionNL/openregister#18804 closed (PR 18916 merged into feature/refactoring); pipelinq#5957 sweep comment
+- 2026-12-27T16:27:47Z bb-6 run-end 33m reason:other: no buildable story found, coverage sweeps show no untested logic classes; 16977 waits on a perf-blocked draft, 16966 on a QUESTION stories:openregister#18804,pipelinq#5957
