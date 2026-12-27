@@ -6586,6 +6586,8 @@ Controller/Support/FederatedObjectChanges.php,,Controller,,,,,Integrations
 Controller/Support/FederatedObjectCreates.php,,Controller,,,,,Integrations
 Controller/Support/FederatedShareLookup.php,,Controller,,,,,Integrations
 Controller/Support/FederatedShareVisibility.php,,Controller,,,,,Integrations
+Controller/Support/FederatedWriteTargets.php,,Controller,,,,,Integrations
+Controller/Support/FederatedSharePage.php,,Controller,,,,,Integrations
 Db/MagicMapper/MagicBulkRowPreparer.php,,Db,,,,,Core
 Db/MagicMapper/MagicPacketSizing.php,,Db,,,,,Core
 Db/MagicMapper/MagicBulkTableColumns.php,,Db,,,,,Core
@@ -6743,6 +6745,8 @@ Kernel/Contracts/Core/OwnerTarget.php,,Kernel,,,,,Core
 Kernel/Contracts/Core/OwnerHandoff.php,,Kernel,,,,,Core
 Service/SchemaImport/Rdf/,,Service,,,,,Core
 Kernel/Contracts/Core/ObjectOwnerAssignInterface.php,,Kernel,,,,,Kernel
+Notifications/BackgroundJob/ScheduledFireState.php,,Notifications,,,,,Notifications
+Notifications/BackgroundJob/ScheduledFireWindow.php,,Notifications,,,,,Notifications
 AppHost/Observability/MetricSourceShape.php,,AppHost,Platform,Platform/AppHost/Observability/MetricSourceShape.php,0,,Integrations
 Controller/Support/ConversationListing.php,,Controller,,,,,Platform
 Controller/Support/CredentialManagementGuard.php,,Controller,,,,,Integrations
