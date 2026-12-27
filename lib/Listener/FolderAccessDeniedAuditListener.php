@@ -86,6 +86,8 @@ final class FolderAccessDeniedAuditListener implements IEventListener {
 	 * @param Exception               $error  Why the write failed.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/self-folder-access-control/spec.md
 	 */
 	private function warnUnaudited(FolderAccessDeniedEvent $denial, Exception $error): void {
 		$this->logger->warning(
