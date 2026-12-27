@@ -1036,7 +1036,6 @@
   "lib/Service/Configuration/ConfigurationServiceFactories.php -> lib/Service/Authorization/GroupProvisioner.php",
   "lib/Service/Configuration/ConfigurationServiceFactories.php -> lib/Service/Object/SaveObject/ObjectSlugHandler.php",
   "lib/Service/Configuration/ConfigurationServiceFactories.php -> lib/Service/Schema/SchemaVersioningService.php",
-  "lib/Service/Configuration/ConfigurationServiceFactories.php -> lib/Service/TenantKeyService.php",
   "lib/Service/Configuration/ExportHandler.php -> lib/Db/Mapping.php",
   "lib/Service/Configuration/ExportHandler.php -> lib/Db/MappingMapper.php",
   "lib/Service/Configuration/ExportHandler.php -> lib/Service/Authorization/RbacGroupCollector.php",

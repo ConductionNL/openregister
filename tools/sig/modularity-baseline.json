@@ -1295,7 +1295,6 @@
   "lib/Service/ShippedRegister.php",
   "lib/Service/SystemOperationContext.php",
   "lib/Service/TableDeletionOptions.php",
-  "lib/Service/TenantKeyService.php",
   "lib/Service/TranslationSearch.php",
   "lib/Service/TranslationStatusServiceInterface.php",
   "lib/Service/UrnServiceInterface.php",
@@ -1319,7 +1318,7 @@
   "lib/Support/UnknownFilterKeys.php"
  ],
  "exposed_loc": {
-  "Compliance": 638,
+  "Compliance": 516,
   "Configuration": 121,
   "Core": 17062,
   "Files": 264,
@@ -2132,6 +2131,6 @@
   "lib/Support/UnknownFilterKeys.php"
  ],
  "kernel_loc": 17004,
- "total_loc": 602077,
+ "total_loc": 602068,
  "violation_degree": 0.0018
 }
