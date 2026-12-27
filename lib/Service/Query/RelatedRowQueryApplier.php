@@ -31,7 +31,7 @@ use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Service\Schemas\SchemaRefInRegister;
 use OCA\OpenRegister\Service\SystemOperationContext;
-use OCA\OpenRegister\Support\OrderParameter;
+use OCA\OpenRegister\Db\MagicMapper\OrderParameter;
 use OCP\DB\QueryBuilder\IQueryBuilder;
 use OCP\IDBConnection;
 use Psr\Log\LoggerInterface;
