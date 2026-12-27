@@ -88,17 +88,29 @@ class RelinkRegisterSchemasCommand extends Command {
 		}
 
 		$this->renderReport(output: $output, report: $report);
-
-		if ((bool)$input->getOption('write') === false) {
-			$output->writeln('');
-			RegisterRepairOptions::writeDryRunNotice(output: $output);
-			return Command::SUCCESS;
-		}
-
-		$this->applyReport(output: $output, report: $report);
+		$this->applyUnlessDry(input: $input, output: $output, report: $report);
 
 		return Command::SUCCESS;
 	}//end execute()
+
+	/**
+	 * Apply the repairs when `--write` is given; otherwise say it was a dry run.
+	 *
+	 * @param InputInterface       $input  The console input.
+	 * @param OutputInterface      $output The console output.
+	 * @param array<string, mixed> $report The inspection report.
+	 *
+	 * @return void
+	 */
+	private function applyUnlessDry(InputInterface $input, OutputInterface $output, array $report): void {
+		if ((bool)$input->getOption('write') === false) {
+			$output->writeln('');
+			RegisterRepairOptions::writeDryRunNotice(output: $output);
+			return;
+		}
+
+		$this->applyReport(output: $output, report: $report);
+	}//end applyUnlessDry()
 
 	/**
 	 * Print how many registers can be repaired, then each one's findings.
