@@ -63,7 +63,6 @@ use Exception;
 use stdClass;
 use RuntimeException;
 use ReflectionClass;
-use ReflectionProperty;
 use InvalidArgumentException;
 use JsonSerializable;
 use OCA\OpenRegister\Db\ObjectEntity;
@@ -3122,7 +3121,7 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
     }//end persistReleasingValidation()
 
     /**
-     * The shared write-validator pipeline, or null where none is wired (a service built without a container).
+     * The shared write-validator pipeline, or null where the container gives none (a mocked container in unit tests).
      *
      * @return WriteValidatorPipeline|null The pipeline.
      *
@@ -3130,11 +3129,6 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
      */
     private function writeValidatorPipeline(): ?WriteValidatorPipeline
     {
-        // A service built without its constructor (some unit tests do) has no container yet.
-        if ((new ReflectionProperty(self::class, 'container'))->isInitialized($this) === false) {
-            return null;
-        }
-
         $pipeline = $this->container->get(WriteValidatorPipeline::class);
         if ($pipeline instanceof WriteValidatorPipeline === false) {
             return null;

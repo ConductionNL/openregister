@@ -4868,8 +4868,7 @@ class ObjectsController extends Controller implements
 	private function writeRefusal(\Exception $exception, ObjectOperationsInterface $objectService): ?JSONResponse {
 		$e = $exception;
 
-		return match (true) {
-			self::bodyRefusal(exception: $e) !== null => self::bodyRefusal(exception: $e),
+		return self::bodyRefusal(exception: $e) ?? match (true) {
 			$e instanceof TranslationTargetConflictException => new JSONResponse(data: $e->toErrorBody(), statusCode: 400),
 			$e instanceof ValidationException, $e instanceof CustomValidationException => $objectService->handleValidationException(exception: $e),
 			$e instanceof PropertyWriteNotAuthorizedException => new JSONResponse(

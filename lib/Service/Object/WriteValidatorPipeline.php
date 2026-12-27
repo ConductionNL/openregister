@@ -56,6 +56,13 @@ class WriteValidatorPipeline {
 	private ?array $held = null;
 
 	/**
+	 * The object the held metadata belongs to: register id, schema id, and uuid on an update (null on a create).
+	 *
+	 * @var array{register: string, schema: string, uuid: string|null}|null
+	 */
+	private ?array $heldFor = null;
+
+	/**
 	 * Register a validator. A second registration under the same key replaces the first.
 	 *
 	 * @param WriteValidatorInterface $validator The validator.
@@ -85,7 +92,7 @@ class WriteValidatorPipeline {
 	 * @throws WriteValidationException When any validator refuses.
 	 */
 	public function run(ObjectWriteContext $context): array {
-		$this->held = null;
+		$this->release();
 		if ($this->validators === []) {
 			return [];
 		}
@@ -96,11 +103,47 @@ class WriteValidatorPipeline {
 
 		$metadata = self::metadataOf(outcomes: $outcomes);
 		if ($metadata !== []) {
-			$this->held = $metadata;
+			$this->held    = $metadata;
+			$this->heldFor = self::targetOf(context: $context);
 		}
 
 		return $metadata;
 	}//end run()
+
+	/**
+	 * The object a write's metadata belongs to.
+	 *
+	 * @param ObjectWriteContext $context The write.
+	 *
+	 * @return array{register: string, schema: string, uuid: string|null} The target.
+	 */
+	private static function targetOf(ObjectWriteContext $context): array {
+		$uuid = ($context->stored['@self']['id'] ?? $context->stored['id'] ?? null);
+		if (is_string($uuid) === false) {
+			$uuid = null;
+		}
+
+		return ['register' => (string) $context->registerId, 'schema' => (string) $context->schemaId, 'uuid' => $uuid];
+	}//end targetOf()
+
+	/**
+	 * Whether an object about to be written is the one the held metadata belongs to.
+	 *
+	 * Another object written in between (a related object the save handler
+	 * creates or updates on the way) has another register, schema or uuid.
+	 *
+	 * @param ObjectEntity $object The object about to be written.
+	 *
+	 * @return bool True when the held metadata is for this object.
+	 */
+	private function isHeldFor(ObjectEntity $object): bool {
+		$target = $this->heldFor;
+		if ($target === null || (string) $object->getRegister() !== $target['register'] || (string) $object->getSchema() !== $target['schema']) {
+			return false;
+		}
+
+		return $target['uuid'] === null || $target['uuid'] === $object->getUuid();
+	}//end isHeldFor()
 
 	/**
 	 * Every validator's outcome on one write, by validator key, in registration order.
@@ -164,15 +207,18 @@ class WriteValidatorPipeline {
 	 * Put the held metadata into the object about to be written, and let it go.
 	 *
 	 * Called from the creating and updating events, so the blocks are stored in
-	 * the same write as the object. Each block replaces the validator's previous
-	 * block; other keys of the envelope stay.
+	 * the same write as the object. Only the object the metadata was held for
+	 * takes it (same register and schema, and on an update the same uuid); a
+	 * related object the save handler writes on the way is left alone. Each
+	 * block replaces the validator's previous block; other keys of the
+	 * envelope stay.
 	 *
 	 * @param ObjectEntity $object The object about to be written.
 	 *
 	 * @return void
 	 */
 	public function writeHeldInto(ObjectEntity $object): void {
-		if ($this->held === null) {
+		if ($this->held === null || $this->isHeldFor(object: $object) === false) {
 			return;
 		}
 
@@ -182,7 +228,7 @@ class WriteValidatorPipeline {
 		}
 
 		$object->setValidation(array_merge($validation, $this->held));
-		$this->held = null;
+		$this->release();
 	}//end writeHeldInto()
 
 	/**
@@ -191,6 +237,7 @@ class WriteValidatorPipeline {
 	 * @return void
 	 */
 	public function release(): void {
-		$this->held = null;
+		$this->held    = null;
+		$this->heldFor = null;
 	}//end release()
 }//end class

@@ -85,6 +85,22 @@ class WriteValidatorPipelineTest extends TestCase {
 	}//end create()
 
 	/**
+	 * An object about to be written in register 3, schema 7 (the write of create()), with an optional uuid.
+	 *
+	 * @param string|null $uuid   The object's uuid.
+	 * @param string      $schema The schema id.
+	 *
+	 * @return ObjectEntity The object.
+	 */
+	private static function entity(?string $uuid=null, string $schema='7'): ObjectEntity {
+		$object = new ObjectEntity();
+		$object->setRegister('3');
+		$object->setSchema($schema);
+		$object->setUuid($uuid);
+		return $object;
+	}//end entity()
+
+	/**
 	 * With no validator registered the pipeline does nothing and holds nothing.
 	 *
 	 * @return void
@@ -94,7 +110,7 @@ class WriteValidatorPipelineTest extends TestCase {
 		$this->assertFalse($pipeline->hasValidators());
 		$this->assertSame([], $pipeline->run(context: self::create(object: ['name' => 'a'])));
 
-		$object = new ObjectEntity();
+		$object = self::entity();
 		$object->setValidation(['unique' => []]);
 		$pipeline->writeHeldInto(object: $object);
 		$this->assertSame(['unique' => []], $object->getValidation());
@@ -163,7 +179,7 @@ class WriteValidatorPipelineTest extends TestCase {
 		}
 
 		// A refused write stores nothing, so no metadata waits for it.
-		$object = new ObjectEntity();
+		$object = self::entity();
 		$pipeline->writeHeldInto(object: $object);
 		$this->assertSame([], $object->getValidation());
 
@@ -219,13 +235,13 @@ class WriteValidatorPipelineTest extends TestCase {
 		$pipeline->register(validator: self::validator(key: 'shacl', decide: fn () => WriteValidationOutcome::record(entries: [], metadata: ['conforms' => false, 'warnings' => 1])));
 		$pipeline->run(context: self::create(object: ['name' => 'a']));
 
-		$object = new ObjectEntity();
+		$object = self::entity();
 		$object->setValidation(['unique' => [], 'shacl' => ['conforms' => true]]);
 		$pipeline->writeHeldInto(object: $object);
 		$this->assertSame(['unique' => [], 'shacl' => ['conforms' => false, 'warnings' => 1]], $object->getValidation());
 
 		// A second write that did not run the validators gets nothing.
-		$other = new ObjectEntity();
+		$other = self::entity();
 		$pipeline->writeHeldInto(object: $other);
 		$this->assertSame([], $other->getValidation());
 	}//end testMetadataIsWrittenIntoTheEnvelopeOnce()
@@ -241,8 +257,51 @@ class WriteValidatorPipelineTest extends TestCase {
 		$pipeline->run(context: self::create(object: []));
 		$pipeline->release();
 
-		$object = new ObjectEntity();
+		$object = self::entity();
 		$pipeline->writeHeldInto(object: $object);
 		$this->assertSame([], $object->getValidation());
 	}//end testReleasedMetadataIsNotWritten()
+
+	/**
+	 * A related object written on the way (another schema) does not take the held metadata; the object itself still does.
+	 *
+	 * @return void
+	 */
+	public function testAnotherObjectWrittenOnTheWayDoesNotTakeTheMetadata(): void {
+		$pipeline = new WriteValidatorPipeline();
+		$pipeline->register(validator: self::validator(key: 'shacl', decide: fn () => WriteValidationOutcome::record(entries: [], metadata: ['conforms' => true])));
+		$pipeline->run(context: self::create(object: ['name' => 'parent']));
+
+		$child = self::entity(uuid: 'child-uuid', schema: '8');
+		$pipeline->writeHeldInto(object: $child);
+		$this->assertSame([], $child->getValidation());
+
+		$parent = self::entity(uuid: 'parent-uuid');
+		$pipeline->writeHeldInto(object: $parent);
+		$this->assertSame(['shacl' => ['conforms' => true]], $parent->getValidation());
+	}//end testAnotherObjectWrittenOnTheWayDoesNotTakeTheMetadata()
+
+	/**
+	 * On an update only the object with the stored uuid takes the metadata.
+	 *
+	 * @return void
+	 */
+	public function testAnUpdateWritesOnlyIntoTheStoredObject(): void {
+		$pipeline = new WriteValidatorPipeline();
+		$pipeline->register(validator: self::validator(key: 'shacl', decide: fn () => WriteValidationOutcome::record(entries: [], metadata: ['conforms' => false])));
+		$pipeline->run(
+			context: new ObjectWriteContext(
+				object: ['name' => 'b'],
+				facts: ['schemaId' => 7, 'registerId' => 3, 'stored' => ['@self' => ['id' => 'stored-uuid']]]
+			)
+		);
+
+		$sibling = self::entity(uuid: 'sibling-uuid');
+		$pipeline->writeHeldInto(object: $sibling);
+		$this->assertSame([], $sibling->getValidation());
+
+		$stored = self::entity(uuid: 'stored-uuid');
+		$pipeline->writeHeldInto(object: $stored);
+		$this->assertSame(['shacl' => ['conforms' => false]], $stored->getValidation());
+	}//end testAnUpdateWritesOnlyIntoTheStoredObject()
 }//end class
