@@ -890,3 +890,6 @@ pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present
 - 2026-12-27T08:55:27Z jc-8 run-end 43m reason:other: 45-minute budget used on reviews stories:ConductionNL/portaliq#5557
 2026-12-27T09:00:25Z jc-6 start
 pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-27T09:03:06Z jc-6 run-end 8m reason:other: auto mode blocked posting an APPROVE review on openregister#18537; claim released stories:none
+2026-12-27T09:04:48Z jc-1 end reviews: launchpad#4859,#4860 openregister#18488,#18379,#18381,#18409,#18380,#18420 pipelinq#5967,#5966,#5971 stackiq#3209,#3240,#3228 portaliq#5513,#5516 keepiq#2625 shillinq#4185 approved; fixed+handed back integriq#5033 (registerFunctions void) and openregister#18180 (readonly props in takePlatform)
+- 2026-12-27T09:04:48Z jc-1 run-end 42m reason:other: review queue worked until the 45 minutes were used, no budget stop stories:none
