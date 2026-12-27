@@ -117,6 +117,7 @@ as "no rule" would make it default-open.
 - **GIVEN** two agents owned by the same user
 - **WHEN** one is granted a tool and the other is not
 - **THEN** only the granted one may call it
+- @e2e exclude {no screen: grants are checked inside McpAgentScope on each MCP tool call; asserted by phpunit:Service\Mcp\McpAgentScopeGoldenTest::testTwoAgentsOfOneOwnerKeepTheirOwnGrants (two agents owned by `bob`, each bound to its own session; the granted one may delete, the other is refused as not-granted)}
 
 ### Requirement: The grantable-rights index is cached and write-invalidated
 
