@@ -6862,3 +6862,4 @@ Db/Schema/JsonColumnValue.php,,Db,,,,,Kernel
 Controller/Support/DsarCaseResponses.php,,Controller,,,,,Compliance
 Controller/Support/DsarCaseSeams.php,,Controller,,,,,Compliance
 Controller/Support/DsarNewCasePayload.php,,Controller,,,,,Compliance
+Service/Credential/CredentialMinting.php,,Service,,,,,Integrations
