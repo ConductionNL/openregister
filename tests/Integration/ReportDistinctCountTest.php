@@ -48,7 +48,7 @@ use Symfony\Component\Uid\Uuid;
  * The reader may read only the completions whose `learner` is their account (`read` matches `learner` on `$userId`); one completion
  * belongs to another user and must not be counted.
  *
- * @spec openspec/changes/report-distinct-count/specs/rapportage-bi-export/spec.md
+ * @spec openspec/specs/rapportage-bi-export/spec.md
  */
 class ReportDistinctCountTest extends TestCase {
 
@@ -155,7 +155,7 @@ class ReportDistinctCountTest extends TestCase {
 	 * @return void
 	 */
 	public function testAGroupedDistinctCountCountsARepeatedLessonOnce(): void {
-		// GIVEN completions where the reader's first person completed lesson-a twice.
+		// GIVEN completions where the same person completed lesson-a twice.
 		[$register, $schema] = $this->completions();
 
 		// WHEN a grouped section by userId counts distinct lessonSlug, as the reader.
