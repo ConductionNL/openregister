@@ -19,6 +19,7 @@ use GuzzleHttp\Psr7\Request;
 use GuzzleHttp\Psr7\Response;
 use OCA\OpenRegister\Kernel\Contracts\Value\GitHubFileLocation;
 use OCA\OpenRegister\Service\Configuration\AttributionFormatter;
+use OCA\OpenRegister\Service\Configuration\GitHubConfigDetails;
 use OCA\OpenRegister\Service\Configuration\GitHubHandler;
 use OCA\OpenRegister\Service\Configuration\GitHubHandlerFactory;
 use OCA\OpenRegister\Service\Configuration\GitHubPublisher;
@@ -158,6 +159,31 @@ class GitHubHandlerPartsTest extends TestCase {
 
 		$this->assertSame([], $reader->getRepositories());
 	}//end testRepositoriesNeedTheAppToken()
+
+	/**
+	 * A configuration's details are cached under its SHA: a cached entry is served without
+	 * a request, a fetched one is stored, and a file without a SHA is never cached.
+	 *
+	 * @return void
+	 */
+	public function testConfigDetailsAreCachedByTheFileSha(): void {
+		$location = new GitHubFileLocation(owner: 'acme', repo: 'conf', path: 'zaken.json', branch: 'main');
+		$response = $this->createMock(IResponse::class);
+		$response->method('getBody')->willReturn('{"info":{"title":"Zaken","version":"1.2.0"},"x-openregister":{"type":"application"}}');
+		$client = $this->createMock(IClient::class);
+		$client->expects($this->exactly(2))->method('request')->willReturn($response);
+		$cache = $this->createMock(ICache::class);
+		$cache->method('get')->willReturnMap([['config_acme_conf_cached', ['title' => 'From cache']], ['config_acme_conf_new', null]]);
+		$stored = $this->callback(static fn (array $d): bool => $d['title'] === 'Zaken');
+		$cache->expects($this->once())->method('set')->with('config_acme_conf_new', $stored, 604800);
+		$cacheFactory = $this->createMock(ICacheFactory::class);
+		$cacheFactory->method('createDistributed')->willReturn($cache);
+		$details = new GitHubConfigDetails(client: $client, cacheFactory: $cacheFactory, logger: $this->createMock(LoggerInterface::class));
+
+		$this->assertSame(['title' => 'From cache'], $details->getEnrichedConfigDetails(location: $location, fileSha: 'cached'));
+		$this->assertSame('1.2.0', $details->getEnrichedConfigDetails(location: $location, fileSha: 'new')['version']);
+		$this->assertSame('application', $details->getEnrichedConfigDetails(location: $location, fileSha: null)['type']);
+	}//end testConfigDetailsAreCachedByTheFileSha()
 
 	/**
 	 * The factory builds a handler whose token methods reach the user configuration.
