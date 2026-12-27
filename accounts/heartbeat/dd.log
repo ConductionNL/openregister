@@ -1351,6 +1351,8 @@ pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present
 2026-12-27T06:55:02Z dd-1 end ConductionNL/openregister#16983 CascadeRestoreService coupling 21 to under 13 in #18515, ManualEntityService 33 to under 13 in #18556
 - 2026-12-27T06:55:02Z dd-1 run-end 43m reason:story-done-next-taken stories:ConductionNL/openregister#16983
 2026-12-27T07:02:53Z dd-8 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
+- 2026-12-27T07:20:35Z dd-5 end ConductionNL/openregister#16984 three slices ready (#18562 ApiVersion, #18564 McpToolClient, #18568 DepartmentMatrixCompiler); #18567 closed as duplicate of #18565; review queue had nothing free for me
+- 2026-12-27T07:20:35Z dd-5 run-end 39m reason:other: run time used stories:ConductionNL/openregister#16984
 - 2026-12-27T07:14:03Z dd-1 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
 2026-12-27T07:14:08Z dd-4 end ConductionNL/openregister#16984 two complexity slices opened (#18551, #18554); reviews: approved #18047 #18049 #18050 #18057 #18062 #18064, changes #18054, fixed #18069; draft story #18557 opened
 - 2026-12-27T07:14:08Z dd-4 run-end 38m reason:other: review queue fully claimed by others, two cleanup slices done stories:ConductionNL/openregister#16984,ConductionNL/openregister#18557
