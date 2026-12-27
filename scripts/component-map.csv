@@ -6824,3 +6824,4 @@ Service/UserMigration/PersonalStateExport.php,,Service,,,,,Platform
 Service/UserMigration/PersonalStateRestore.php,,Service,,,,,Platform
 Service/Webhook/OwnedWebhookFieldRules.php,,Service,,,,,Integrations
 Service/Retention/ExpiryDeclarationFaults.php,,Service,,,,,Kernel
+Service/ObjectSource/SourceListShape.php,,Service,,,,,Integrations
