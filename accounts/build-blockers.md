@@ -271,8 +271,6 @@ filinq, larpinq, buildiq, versioniq and planninq have no open changes.
   - NEEDS-LAPTOP · 5.1: gated on clients-mobile-apps archive (its manual phone checks)
 - **passwork-sync**
   - EXTERNAL · 1.1: Passwork 7 test vault to record real API responses
-  - NEEDS-APP · 1.2: design-system: KqPassworkSync + KqAdminPasswork boards on identity.conduction.nl/screens
-  - NEEDS-APP · 4.2: design-system: boards from 1.2 (plus integriq mock-mode Passwork source)
   - BUILDABLE · 4.3
   - BUILDABLE · 5.1
   - NEEDS-LAPTOP · 5.2: pilot on cloud.conduction.nl with a real Conduction Passwork vault, compare counts
