@@ -82,18 +82,34 @@ class RedactionCustodyController extends Controller {
 			);
 		}
 
-		try {
-			$file = ($this->rootFolder->getById($fileId)[0] ?? null);
-		} catch (Throwable $unreachable) {
-			$file = null;
-		}
-
-		if (($file instanceof File) === false) {
+		$file = $this->fileOf(fileId: $fileId);
+		if ($file === null) {
 			return new JSONResponse(data: ['error' => 'not_found'], statusCode: Http::STATUS_NOT_FOUND);
 		}
 
 		return new JSONResponse(data: $this->custody->statement(file: $file));
 	}//end show()
+
+	/**
+	 * The file with this id, or null when there is none or the storage cannot be reached.
+	 *
+	 * @param int $fileId The file.
+	 *
+	 * @return File|null The file.
+	 */
+	private function fileOf(int $fileId): ?File {
+		try {
+			$file = ($this->rootFolder->getById($fileId)[0] ?? null);
+		} catch (Throwable $unreachable) {
+			return null;
+		}
+
+		if ($file instanceof File) {
+			return $file;
+		}
+
+		return null;
+	}//end fileOf()
 
 	/**
 	 * Whether the caller may read the file: the check that opening it applies.

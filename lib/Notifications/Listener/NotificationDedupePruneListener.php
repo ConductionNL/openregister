@@ -78,7 +78,7 @@ final class NotificationDedupePruneListener implements IEventListener {
 	}//end handle()
 
 	/**
-	 * Drop the dedup state of a permanently deleted object; a failure is only logged.
+	 * Delete the deleted object's dedupe rows; a failure is skipped with a debug line.
 	 *
 	 * @param ObjectDeletedEvent $event The permanent delete.
 	 *

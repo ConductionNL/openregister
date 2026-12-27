@@ -185,16 +185,39 @@ class ExportRunsController extends Controller {
 			return new JSONResponse(data: ['error' => 'Authentication required'], statusCode: Http::STATUS_UNAUTHORIZED);
 		}
 
-		$found = $this->runs->openForDownload(
-			uuid: $uuid,
-			callerUid: $user->getUID(),
-			seesEveryRun: $this->rights->seesEveryExportRun(userId: $user->getUID())
-		);
+		$found = $this->runForDownload(uuid: $uuid, user: $user);
 		if ($found['status'] !== Http::STATUS_OK || isset($found['file']) === false) {
 			return new JSONResponse(data: ['error' => ($found['error'] ?? 'No export with this id.')], statusCode: $found['status']);
 		}
 
-		$file = $found['file'];
+		return $this->streamed(uuid: $uuid, file: $found['file']);
+	}//end download()
+
+	/**
+	 * The export run with this uuid when the caller may download it: their own, or any run for one who sees every run.
+	 *
+	 * @param string $uuid The run uuid.
+	 * @param IUser  $user The signed-in caller.
+	 *
+	 * @return array{status: int, error?: string, run?: \OCA\OpenRegister\Db\ExportRun, file?: \OCP\Files\File} 200 with the run and its file, or the refusal.
+	 */
+	private function runForDownload(string $uuid, IUser $user): array {
+		return $this->runs->openForDownload(
+			uuid: $uuid,
+			callerUid: $user->getUID(),
+			seesEveryRun: $this->rights->seesEveryExportRun(userId: $user->getUID())
+		);
+	}//end runForDownload()
+
+	/**
+	 * The run's file streamed as a download under its own name and mime type, counting the download; 410 when it cannot be opened.
+	 *
+	 * @param string           $uuid The run uuid.
+	 * @param \OCP\Files\File $file The export file.
+	 *
+	 * @return Response
+	 */
+	private function streamed(string $uuid, $file): Response {
 		$handle = $file->fopen('r');
 		if (is_resource($handle) === false) {
 			return new JSONResponse(data: ['error' => 'The file of this export could not be opened.'], statusCode: Http::STATUS_GONE);
@@ -207,5 +230,5 @@ class ExportRunsController extends Controller {
 		$response->addHeader('Content-Disposition', 'attachment; filename="'.rawurlencode((string)$file->getName()).'"');
 
 		return $response;
-	}//end download()
+	}//end streamed()
 }//end class

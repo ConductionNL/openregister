@@ -96,6 +96,30 @@ use OCP\AppFramework\Db\Entity;
  *     field count, not reduce it.
  */
 class ScheduledReport extends Entity implements JsonSerializable, ScheduledReportInterface {
+	/**
+	 * The text columns.
+	 *
+	 * @var list<string>
+	 */
+	private const STRING_FIELDS = [
+		'owner', 'name', 'filters', 'format', 'scheduleType', 'deliveryFolder',
+		'deliveryMode', 'recipients', 'kind', 'options', 'lastStatus', 'lastError',
+	];
+
+	/**
+	 * The integer columns.
+	 *
+	 * @var list<string>
+	 */
+	private const INTEGER_FIELDS = ['registerId', 'schemaId', 'profileId', 'scheduleHour', 'scheduleDayOfWeek', 'scheduleDayOfMonth'];
+
+	/**
+	 * The date-time columns.
+	 *
+	 * @var list<string>
+	 */
+	private const DATETIME_FIELDS = ['lastRunAt', 'createdAt', 'updatedAt'];
+
 
 	/**
 	 * The owning Nextcloud user id.
@@ -270,29 +294,45 @@ class ScheduledReport extends Entity implements JsonSerializable, ScheduledRepor
 	 * Constructor.
 	 */
 	public function __construct() {
-		$this->addType(fieldName: 'owner', type: 'string');
-		$this->addType(fieldName: 'name', type: 'string');
-		$this->addType(fieldName: 'registerId', type: 'integer');
-		$this->addType(fieldName: 'schemaId', type: 'integer');
-		$this->addType(fieldName: 'filters', type: 'string');
-		$this->addType(fieldName: 'format', type: 'string');
-		$this->addType(fieldName: 'profileId', type: 'integer');
-		$this->addType(fieldName: 'scheduleType', type: 'string');
-		$this->addType(fieldName: 'scheduleHour', type: 'integer');
-		$this->addType(fieldName: 'scheduleDayOfWeek', type: 'integer');
-		$this->addType(fieldName: 'scheduleDayOfMonth', type: 'integer');
-		$this->addType(fieldName: 'deliveryFolder', type: 'string');
-		$this->addType(fieldName: 'deliveryMode', type: 'string');
-		$this->addType(fieldName: 'recipients', type: 'string');
-		$this->addType(fieldName: 'kind', type: 'string');
-		$this->addType(fieldName: 'options', type: 'string');
+		$this->addTypes(fields: self::STRING_FIELDS, type: 'string');
+		$this->addTypes(fields: self::INTEGER_FIELDS, type: 'integer');
 		$this->addType(fieldName: 'enabled', type: 'boolean');
-		$this->addType(fieldName: 'lastRunAt', type: 'datetime');
-		$this->addType(fieldName: 'lastStatus', type: 'string');
-		$this->addType(fieldName: 'lastError', type: 'string');
-		$this->addType(fieldName: 'createdAt', type: 'datetime');
-		$this->addType(fieldName: 'updatedAt', type: 'datetime');
+		$this->addTypes(fields: self::DATETIME_FIELDS, type: 'datetime');
 	}//end __construct()
+
+	/**
+	 * Give each of the fields the same column type.
+	 *
+	 * @param list<string> $fields The fields.
+	 * @param string       $type   Their type.
+	 *
+	 * @return void
+	 */
+	private function addTypes(array $fields, string $type): void {
+		foreach ($fields as $field) {
+			$this->addType(fieldName: $field, type: $type);
+		}
+	}//end addTypes()
+
+	/**
+	 * A stored JSON object or list, decoded; an empty array when none is stored or it is not one.
+	 *
+	 * @param string|null $json The stored JSON.
+	 *
+	 * @return array<mixed> The decoded value.
+	 */
+	private static function decodedArray(?string $json): array {
+		if ($json === null || $json === '') {
+			return [];
+		}
+
+		$decoded = json_decode($json, true);
+		if (is_array($decoded) === false) {
+			return [];
+		}
+
+		return $decoded;
+	}//end decodedArray()
 
 	/**
 	 * The decoded filter map, or an empty array when none is stored.
@@ -303,16 +343,7 @@ class ScheduledReport extends Entity implements JsonSerializable, ScheduledRepor
 	 */
 	#[\Override]
 	public function getFiltersArray(): array {
-		if ($this->filters === null || $this->filters === '') {
-			return [];
-		}
-
-		$decoded = json_decode($this->filters, true);
-		if (is_array($decoded) === false) {
-			return [];
-		}
-
-		return $decoded;
+		return self::decodedArray(json: $this->filters);
 	}//end getFiltersArray()
 
 	/**
@@ -325,14 +356,7 @@ class ScheduledReport extends Entity implements JsonSerializable, ScheduledRepor
 	 */
 	#[\Override]
 	public function getRecipientsArray(): array {
-		if ($this->recipients === null || $this->recipients === '') {
-			return [];
-		}
-
-		$decoded = json_decode($this->recipients, true);
-		if (is_array($decoded) === false) {
-			return [];
-		}
+		$decoded = self::decodedArray(json: $this->recipients);
 
 		return array_values(array_filter($decoded, static fn ($value) => is_string($value) === true));
 	}//end getRecipientsArray()
@@ -362,16 +386,7 @@ class ScheduledReport extends Entity implements JsonSerializable, ScheduledRepor
 	 */
 	#[\Override]
 	public function getOptionsArray(): array {
-		if ($this->options === null || $this->options === '') {
-			return [];
-		}
-
-		$decoded = json_decode($this->options, true);
-		if (is_array($decoded) === false) {
-			return [];
-		}
-
-		return $decoded;
+		return self::decodedArray(json: $this->options);
 	}//end getOptionsArray()
 
 	/**
@@ -383,6 +398,15 @@ class ScheduledReport extends Entity implements JsonSerializable, ScheduledRepor
 	 */
 	#[\Override]
 	public function jsonSerialize(): array {
+		return array_merge($this->reportFields(), $this->deliveryFields(), $this->runFields());
+	}//end jsonSerialize()
+
+	/**
+	 * What the report exports: its owner, name, source, filters, format and profile.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function reportFields(): array {
 		return [
 			'id' => $this->id,
 			'owner' => $this->owner,
@@ -392,6 +416,16 @@ class ScheduledReport extends Entity implements JsonSerializable, ScheduledRepor
 			'filters' => $this->getFiltersArray(),
 			'format' => $this->format,
 			'profileId' => $this->profileId,
+		];
+	}//end reportFields()
+
+	/**
+	 * When and how the report is delivered, and its kind and options.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function deliveryFields(): array {
+		return [
 			'scheduleType' => $this->scheduleType,
 			'scheduleHour' => $this->scheduleHour,
 			'scheduleDayOfWeek' => $this->scheduleDayOfWeek,
@@ -401,6 +435,16 @@ class ScheduledReport extends Entity implements JsonSerializable, ScheduledRepor
 			'recipients' => $this->getRecipientsArray(),
 			'kind' => $this->getKindOrDefault(),
 			'options' => $this->getOptionsArray(),
+		];
+	}//end deliveryFields()
+
+	/**
+	 * Whether the report runs, how its last run went, and when the row was written.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function runFields(): array {
+		return [
 			'enabled' => $this->enabled,
 			'lastRunAt' => $this->lastRunAt?->format(DateTime::ATOM),
 			'lastStatus' => $this->lastStatus,
@@ -408,5 +452,5 @@ class ScheduledReport extends Entity implements JsonSerializable, ScheduledRepor
 			'createdAt' => $this->createdAt?->format(DateTime::ATOM),
 			'updatedAt' => $this->updatedAt?->format(DateTime::ATOM),
 		];
-	}//end jsonSerialize()
+	}//end runFields()
 }//end class

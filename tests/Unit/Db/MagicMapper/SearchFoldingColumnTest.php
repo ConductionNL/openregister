@@ -12,6 +12,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Db\MagicMapper;
 
 use OCA\OpenRegister\Db\MagicMapper\SearchFolding;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -28,9 +29,8 @@ final class SearchFoldingColumnTest extends TestCase {
 	 * @param string $expected The expression.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider columns
 	 */
+	#[DataProvider('columns')]
 	public function testTheColumnExpression(string $platform, bool $folded, bool $nullSafe, string $expected): void {
 		self::assertSame($expected, (new SearchFolding($platform, $folded))->column('"t"', $nullSafe));
 	}//end testTheColumnExpression()
