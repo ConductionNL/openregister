@@ -1167,3 +1167,5 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 - 2026-12-27T23:47:38Z bb-6 run-end 42m reason:other: stopped near 45 minutes, story pushed with progress comment stories:ConductionNL/shillinq#4345,ConductionNL/dossiq#10667
 2026-12-27T23:48:29Z bb-5 end ConductionNL/shillinq#4847 PR #4848 (book value as relatedObject @ref) plus 22 stale-exclusion slices on thematiq, humaniq, decidiq, dossiq, portaliq, integriq, pipelinq, shillinq, launchpad, openregister; reviews: planninq#1855, stackiq#3388, shillinq#4845 approved, pipelinq#6290 fixed, learniq#3815 approved
 - 2026-12-27T23:48:29Z bb-5 run-end 40m reason:story-done-next-taken stories:ConductionNL/shillinq#4847,ConductionNL/thematiq#3757,ConductionNL/humaniq#1748,ConductionNL/decidiq#3237,ConductionNL/dossiq#10353,ConductionNL/portaliq#5083,ConductionNL/integriq#5160,ConductionNL/pipelinq#5603,ConductionNL/openregister#17037
+- 2026-12-27T23:50:53Z bb-2 start
+pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
