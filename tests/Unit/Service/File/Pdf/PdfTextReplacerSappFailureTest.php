@@ -30,6 +30,8 @@ namespace OCA\OpenRegister\Tests\Unit\Service\File\Pdf;
 
 use ddn\sapp\PDFDoc;
 use OCA\OpenRegister\Exception\PdfAnonymisationException;
+use OCA\OpenRegister\Files\Service\File\Pdf\PdfDocumentCodec;
+use OCA\OpenRegister\Files\Service\File\Pdf\PdfResidualCheck;
 use OCA\OpenRegister\Files\Service\File\Pdf\PdfTextReplacer;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
@@ -39,6 +41,8 @@ use RuntimeException;
 
 /**
  * @covers \OCA\OpenRegister\Files\Service\File\Pdf\PdfTextReplacer
+ * @covers \OCA\OpenRegister\Files\Service\File\Pdf\PdfDocumentCodec
+ * @covers \OCA\OpenRegister\Files\Service\File\Pdf\PdfResidualCheck
  * @uses   \OCA\OpenRegister\Exception\PdfAnonymisationException
  * @uses   \OCA\OpenRegister\Files\Service\TextExtraction\PdfExtractor
  * @uses   \OCA\OpenRegister\Files\Service\File\Pdf\PdfStructureInspector
@@ -71,7 +75,16 @@ class PdfTextReplacerSappFailureTest extends TestCase {
 	 * @return mixed
 	 */
 	private function call(string $name, mixed ...$args): mixed {
-		return (new ReflectionMethod($this->replacer, $name))->invoke($this->replacer, ...$args);
+		$target = $this->replacer;
+		if (method_exists($target, $name) === false) {
+			// Loading, serialising and the residual check moved out of the replacer (coupling split).
+			$target = new PdfDocumentCodec(logger: $this->logger);
+			if (method_exists($target, $name) === false) {
+				$target = new PdfResidualCheck(logger: $this->logger);
+			}
+		}
+
+		return (new ReflectionMethod($target, $name))->invoke($target, ...$args);
 	}//end call()
 
 	/**
@@ -81,7 +94,7 @@ class PdfTextReplacerSappFailureTest extends TestCase {
 	 */
 	public function testALoadThatThrowsIsWrapped(): void {
 		try {
-			$this->call('loadDocument', "%PDF-1.4\n1 0 obj\n<<\nendobj\nstartxref\n9\n%%EOF");
+			$this->call('load', "%PDF-1.4\n1 0 obj\n<<\nendobj\nstartxref\n9\n%%EOF");
 			$this->fail('Expected a PdfAnonymisationException');
 		} catch (PdfAnonymisationException $e) {
 			$this->assertSame(PdfAnonymisationException::REASON_INTERNAL_ERROR, $e->getReason());
