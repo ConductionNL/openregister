@@ -22,6 +22,7 @@
 
 namespace OCA\OpenRegister\Mcp\Db;
 
+use OCA\OpenRegister\Db\Tenancy\OrganisationFilterOptions;
 use OCA\OpenRegister\Kernel\Contracts\ListQuery;
 use DateTime;
 use OCA\OpenRegister\Kernel\Contracts\AgentMapperInterface;
@@ -150,7 +151,7 @@ class AgentMapper extends QBMapper implements AgentMapperInterface {
 			->from($this->tableName)
 			->where($qb->expr()->eq($column, $qb->createNamedParameter($value, $type)));
 
-		$this->tenancy->applyOrganisationFilter(qb: $qb, columnName: 'organisation', allowNullOrg: true);
+		$this->tenancy->applyOrganisationScope(qb: $qb, options: new OrganisationFilterOptions(columnName: 'organisation', allowNullOrg: true));
 
 		return $this->findEntity(query: $qb);
 	}//end findOneBy()
@@ -354,11 +355,7 @@ class AgentMapper extends QBMapper implements AgentMapperInterface {
 	 * @psalm-return list<\OCA\OpenRegister\Mcp\Db\Agent>
 	 */
 	private function findInOrganisation(IQueryBuilder $qb): array {
-		$this->tenancy->applyOrganisationFilter(
-			qb: $qb,
-			columnName: 'organisation',
-			allowNullOrg: true
-		);
+		$this->tenancy->applyOrganisationScope(qb: $qb, options: new OrganisationFilterOptions(columnName: 'organisation', allowNullOrg: true));
 
 		return $this->findEntities(query: $qb);
 	}//end findInOrganisation()
@@ -543,7 +540,7 @@ class AgentMapper extends QBMapper implements AgentMapperInterface {
 		$this->applyAgentFilters(qb: $qb, filters: $filters);
 
 		// Apply organisation filter (all users including admins must have active org).
-		$this->tenancy->applyOrganisationFilter(qb: $qb);
+		$this->tenancy->applyOrganisationScope(qb: $qb);
 
 		return (int)$qb->executeQuery()->fetchOne();
 	}//end count()

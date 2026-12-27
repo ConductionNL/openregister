@@ -166,7 +166,7 @@ class WebhookMapper extends QBMapper implements WebhookMapperInterface {
 		$this->applyColumnFilters(qb: $qb, filters: $filters);
 
 		// Users only see webhooks from their organisation.
-		$this->tenancy->applyOrganisationFilter(qb: $qb);
+		$this->tenancy->applyOrganisationScope(qb: $qb);
 
 		return $qb;
 	}//end listQuery()
@@ -201,7 +201,7 @@ class WebhookMapper extends QBMapper implements WebhookMapperInterface {
 
 		// Step 3: Apply organisation filter for multi-tenancy.
 		// This ensures users can only access webhooks from their organisation.
-		$this->tenancy->applyOrganisationFilter(qb: $qb);
+		$this->tenancy->applyOrganisationScope(qb: $qb);
 
 		// Step 4: Execute query and return single entity.
 		return $this->findEntity(query: $qb);
@@ -250,7 +250,7 @@ class WebhookMapper extends QBMapper implements WebhookMapperInterface {
 			->where($qb->expr()->eq('enabled', $qb->createNamedParameter(true, IQueryBuilder::PARAM_BOOL)));
 
 		// Apply organisation filter.
-		$this->tenancy->applyOrganisationFilter(qb: $qb);
+		$this->tenancy->applyOrganisationScope(qb: $qb);
 
 		return $qb;
 	}//end enabledQuery()
@@ -317,7 +317,7 @@ class WebhookMapper extends QBMapper implements WebhookMapperInterface {
 			->where($qb->expr()->eq('owner', $qb->createNamedParameter($uid)))
 			->orderBy('id', 'ASC');
 
-		$this->tenancy->applyOrganisationFilter(qb: $qb);
+		$this->tenancy->applyOrganisationScope(qb: $qb);
 
 		return $this->findEntities(query: $qb);
 	}//end findOwnedBy()

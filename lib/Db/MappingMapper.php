@@ -24,6 +24,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Db;
 
+use OCA\OpenRegister\Db\Tenancy\OrganisationFilterOptions;
 use DateTime;
 use OCA\OpenRegister\Kernel\Contracts\Core\MapperTenancyInterface;
 use OCA\OpenRegister\Kernel\Contracts\Integrations\MappingLookupInterface;
@@ -170,7 +171,7 @@ class MappingMapper extends QBMapper implements MappingMapperInterface, MappingL
 		// welded onto the query while createFromArray() happily writes the row with
 		// organisation NULL — so POST returns 201 and the very next GET returns 404,
 		// for the same session, every time.
-		$this->tenancy->applyOrganisationFilter(qb: $qb, allowNullOrg: true);
+		$this->tenancy->applyOrganisationScope(qb: $qb, options: new OrganisationFilterOptions(allowNullOrg: true));
 
 		// Step 4: Apply pagination if limit specified.
 		if ($limit !== null) {
@@ -237,7 +238,7 @@ class MappingMapper extends QBMapper implements MappingMapperInterface, MappingL
 		// Step 4: Apply organisation filter for multi-tenancy.
 		// This ensures users can only access mappings from their organisation.
 		// When includeNullOrg is true, also matches mappings with no organisation set.
-		$this->tenancy->applyOrganisationFilter(qb: $qb, allowNullOrg: $includeNullOrg);
+		$this->tenancy->applyOrganisationScope(qb: $qb, options: new OrganisationFilterOptions(allowNullOrg: $includeNullOrg));
 
 		// Step 5: Execute query and return single entity.
 		return $this->findEntity(query: $qb);
@@ -262,7 +263,7 @@ class MappingMapper extends QBMapper implements MappingMapperInterface, MappingL
 				$qb->expr()->eq('reference', $qb->createNamedParameter($reference))
 			);
 
-		$this->tenancy->applyOrganisationFilter(qb: $qb, allowNullOrg: true);
+		$this->tenancy->applyOrganisationScope(qb: $qb, options: new OrganisationFilterOptions(allowNullOrg: true));
 
 		return $this->findEntities(query: $qb);
 	}//end findByRef()
@@ -445,7 +446,7 @@ class MappingMapper extends QBMapper implements MappingMapperInterface, MappingL
 		$qb->select('id', 'slug')
 			->from($this->getTableName());
 
-		$this->tenancy->applyOrganisationFilter(qb: $qb, allowNullOrg: $includeNullOrg);
+		$this->tenancy->applyOrganisationScope(qb: $qb, options: new OrganisationFilterOptions(allowNullOrg: $includeNullOrg));
 
 		$result = $qb->executeQuery();
 		$mappings = [];
@@ -471,7 +472,7 @@ class MappingMapper extends QBMapper implements MappingMapperInterface, MappingL
 		$qb->select('id', 'slug')
 			->from($this->getTableName());
 
-		$this->tenancy->applyOrganisationFilter(qb: $qb, allowNullOrg: $includeNullOrg);
+		$this->tenancy->applyOrganisationScope(qb: $qb, options: new OrganisationFilterOptions(allowNullOrg: $includeNullOrg));
 
 		$result = $qb->executeQuery();
 		$mappings = [];
