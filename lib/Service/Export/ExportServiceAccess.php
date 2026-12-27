@@ -22,6 +22,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Export;
 
+use OCA\OpenRegister\Kernel\Contracts\Core\AnonymousRedactionInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\PropertyAccessInterface;
 use OCP\IGroupManager;
 
@@ -37,10 +38,12 @@ final class ExportServiceAccess {
 	 *
 	 * @param IGroupManager           $groupManager        The group manager.
 	 * @param PropertyAccessInterface $propertyRbacHandler The property read rules.
+	 * @param AnonymousRedactionInterface|null $redaction  Redacts personal data from a public export; without it a public export is refused.
 	 */
 	public function __construct(
 		public readonly IGroupManager $groupManager,
 		public readonly PropertyAccessInterface $propertyRbacHandler,
+		public readonly ?AnonymousRedactionInterface $redaction=null,
 	) {
 	}//end __construct()
 }//end class

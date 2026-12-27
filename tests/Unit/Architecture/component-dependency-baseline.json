@@ -1147,7 +1147,6 @@
   "lib/Service/ExportService.php -> lib/Service/Object/CacheHandlerInterface.php",
   "lib/Service/ExportService.php -> lib/Service/PropertyAccessRequest.php",
   "lib/Service/ExportService.php -> lib/Service/PropertyRbacHandler.php",
-  "lib/Service/ExportService.php -> lib/Service/Rbac/AnonymousEnvelope.php",
   "lib/Service/ExportService.php -> lib/Service/Rbac/ExplicitReveal.php",
   "lib/Service/ExportService.php -> lib/Service/Rbac/ProcessRevealAuditInterface.php",
   "lib/Service/ExportService.php -> lib/Service/Rbac/RevealingProcess.php",

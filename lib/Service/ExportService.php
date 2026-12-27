@@ -37,7 +37,6 @@ use OCA\OpenRegister\Kernel\Contracts\RegisterInterface;
 use OCA\OpenRegister\Kernel\Contracts\SchemaInterface;
 use OCA\OpenRegister\Contract\SearchOptions;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectExportRequest;
-use OCA\OpenRegister\Service\Rbac\AnonymousEnvelope;
 use OCA\OpenRegister\Service\Rbac\ExplicitReveal;
 use OCA\OpenRegister\Service\Export\ExportRequest;
 use OCA\OpenRegister\Service\Export\ExportTable;
@@ -55,6 +54,7 @@ use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Exception\ExportTooLargeException;
 use OCA\OpenRegister\Exception\OfficeServerRequiredException;
 use OCA\OpenRegister\Service\Export\DocumentStyleReader;
+use OCA\OpenRegister\Kernel\Contracts\Core\AnonymousRedactionInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\PropertyAccessInterface;
 use OCA\OpenRegister\Service\Export\ExportServiceAccess;
 use OCA\OpenRegister\Service\Export\ExportServiceOutput;
@@ -208,6 +208,13 @@ class ExportService implements ObjectExporterInterface, TablePdfRendererInterfac
 	private readonly ?ProcessRevealAuditInterface $processAudit;
 
 	/**
+	 * Redacts personal data from a public export.
+	 *
+	 * @var AnonymousRedactionInterface|null
+	 */
+	private readonly ?AnonymousRedactionInterface $redaction;
+
+	/**
 	 * Reads the organisation's house style for PDF output, when thematiq offers one.
 	 *
 	 * @var DocumentStyleReader|null
@@ -232,6 +239,7 @@ class ExportService implements ObjectExporterInterface, TablePdfRendererInterfac
 		$this->cacheHandler        = $readers->cacheHandler;
 		$this->groupManager        = $access->groupManager;
 		$this->propertyRbacHandler = $access->propertyRbacHandler;
+		$this->redaction           = $access->redaction;
 		$this->officeConverter     = $output->officeConverter;
 		$this->processAudit        = $output->processAudit;
 		$this->documentStyle       = $output->documentStyle;
@@ -497,18 +505,25 @@ class ExportService implements ObjectExporterInterface, TablePdfRendererInterfac
 			return $rows;
 		}
 
-		return self::anonymousRows(rows: $rows);
+		return $this->anonymousRows(rows: $rows);
 	}//end documentRows()
 
 	/**
 	 * Rows for a public document: without `@self` and with personal data redacted.
 	 *
+	 * Without a redaction the export is refused rather than written unredacted.
+	 *
 	 * @param array<int, array<string, mixed>> $rows The rows.
 	 *
 	 * @return array<int, array<string, mixed>> The redacted rows.
+	 *
+	 * @throws \RuntimeException When no redaction is available.
 	 */
-	private static function anonymousRows(array $rows): array {
-		$envelope = new AnonymousEnvelope();
+	private function anonymousRows(array $rows): array {
+		$envelope = $this->redaction;
+		if ($envelope === null) {
+			throw new \RuntimeException('A public export needs the anonymous redaction, and none is configured.');
+		}
 
 		return array_map(
 			static function (array $row) use ($envelope): array {

@@ -80,7 +80,8 @@ final class ExportServiceAnonymousPagingTest extends TestCase {
 			),
 			new ExportServiceAccess(
 				$this->createMock(IGroupManager::class),
-				$this->createMock(PropertyRbacHandler::class)
+				$this->createMock(PropertyRbacHandler::class),
+				new AnonymousEnvelope()
 			)
 		);
 	}//end service()
@@ -199,6 +200,53 @@ final class ExportServiceAnonymousPagingTest extends TestCase {
 		$this->assertSame(['id' => 'z1'], $rows[0]['zaak']['@self']);
 		$this->assertStringNotContainsString('alice', json_encode($rows));
 	}//end testAPublicJsonExportLeavesOutTheAdministration()
+
+	/**
+	 * Without the anonymous redaction a public export is refused, never written unredacted.
+	 *
+	 * @return void
+	 */
+	public function testAPublicExportWithoutTheRedactionIsRefused(): void {
+		$this->objects->method('searchObjects')->willReturn([$this->decision()]);
+		$service = new ExportService(
+			new ExportServiceReaders(
+				$this->createMock(RegisterMapper::class),
+				$this->objects,
+				$this->createMock(CacheHandler::class)
+			),
+			new ExportServiceAccess(
+				$this->createMock(IGroupManager::class),
+				$this->createMock(PropertyRbacHandler::class)
+			)
+		);
+
+		$this->expectException(\RuntimeException::class);
+		$service->jsonFor(request: $this->request(page: new ExportPage())->forThePublic());
+	}//end testAPublicExportWithoutTheRedactionIsRefused()
+
+	/**
+	 * A non-public export needs no redaction.
+	 *
+	 * @return void
+	 */
+	public function testAnInternalExportNeedsNoRedaction(): void {
+		$this->objects->method('searchObjects')->willReturn([$this->decision()]);
+		$service = new ExportService(
+			new ExportServiceReaders(
+				$this->createMock(RegisterMapper::class),
+				$this->objects,
+				$this->createMock(CacheHandler::class)
+			),
+			new ExportServiceAccess(
+				$this->createMock(IGroupManager::class),
+				$this->createMock(PropertyRbacHandler::class)
+			)
+		);
+
+		$rows = json_decode($service->jsonFor(request: $this->request(page: new ExportPage())), true);
+
+		$this->assertSame('Besluit milieu', $rows[0]['titel']);
+	}//end testAnInternalExportNeedsNoRedaction()
 
 	/**
 	 * A public XML export leaves out the owner too, and keeps the record id.

@@ -1213,7 +1213,6 @@
   "lib/Service/Quality/QualityScopeMappers.php",
   "lib/Service/Quality/TextSignature.php",
   "lib/Service/Quality/UniqueHintAnnotationValidatorInterface.php",
-  "lib/Service/Rbac/AnonymousEnvelope.php",
   "lib/Service/Rbac/AppDeclaredVerbs.php",
   "lib/Service/Rbac/CrossOrganisationMarkerChange.php",
   "lib/Service/Rbac/ExplicitReveal.php",
@@ -1307,7 +1306,7 @@
  "exposed_loc": {
   "Compliance": 638,
   "Configuration": 121,
-  "Core": 13876,
+  "Core": 13809,
   "Files": 264,
   "Integrations": 2056,
   "Kernel": 14151,
@@ -2118,6 +2117,6 @@
   "lib/Support/UnknownFilterKeys.php"
  ],
  "kernel_loc": 16996,
- "total_loc": 600206,
+ "total_loc": 600213,
  "violation_degree": 0.0018
 }
