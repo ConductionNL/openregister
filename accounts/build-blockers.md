@@ -391,7 +391,7 @@ filinq, larpinq, buildiq, versioniq and planninq have no open changes.
 ## dossiq
 
 - **advice-onto-task**
-  - NEEDS-APP · 4.5b: integriq: eHerkenning IdP adapter so an external advisor organisation can identify at the portal
+  - BUILDABLE · 4.5b: integriq's eHerkenning IdP adapter is on main (integriq#5158 closed, 27 Dec 2026): build the portal path on it
   - NEEDS-DECISION · 5.1: advice_store default is still `schema`: flip it to `task` now (then one release, then remove) / keep schema until 4.5b portal path lands
   - NEEDS-DECISION · 5.2: follows 5.1: same choice (flip advice_store default to task now / wait for 4.5b)
   - NEEDS-DECISION · 5.3: follows 5.1 removal: same choice (flip advice_store default to task now / wait for 4.5b)
@@ -414,7 +414,7 @@ filinq, larpinq, buildiq, versioniq and planninq have no open changes.
   - EXTERNAL · When cross-municipality ZGW push activates: a customer activating cross-municipality ZGW push
   - EXTERNAL · DSO-LV production auth OAuth2 + PKIoverheid: DSO-LV production credentials / PKIoverheid mTLS certificate (Omgevingsloket/customer)
 - **dossiq-duplication-to-abstractions**
-  - NEEDS-APP · 3.1 Advice: integriq: eHerkenning IdP adapter (via advice-onto-task 4.5b); also the advice_store default decision
+  - NEEDS-DECISION · 3.1 Advice: integriq's eHerkenning adapter is on main (integriq#5158); still waits on advice-onto-task 4.5b and the advice_store default decision
   - BUILDABLE · 3.2 Inspection checklists
   - BUILDABLE · 4.2 Documents
   - EXTERNAL · 4.6 Contacts and email: email half waits on upstream Nextcloud Mail header option (case-mail change); contacts done
