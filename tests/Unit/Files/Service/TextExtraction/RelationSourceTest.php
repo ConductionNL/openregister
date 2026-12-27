@@ -21,10 +21,10 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Files\Service\TextExtraction;
 
 use OCA\OpenRegister\Db\EntityRelation;
-use OCA\OpenRegister\Db\MagicMapperInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Files\Db\Chunk;
 use OCA\OpenRegister\Files\Service\TextExtraction\RelationSource;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectReaderFindInterface;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 
@@ -87,10 +87,10 @@ class RelationSourceTest extends TestCase {
 		$object->setRegister('3');
 		$object->setSchema('9');
 		$object->setUuid('abc-123');
-		$mapper = $this->createMock(MagicMapperInterface::class);
+		$mapper = $this->createMock(ObjectReaderFindInterface::class);
 		$mapper->method('find')->willReturn($object);
 		$container = $this->createMock(ContainerInterface::class);
-		$container->method('get')->with(MagicMapperInterface::class)->willReturn($mapper);
+		$container->method('get')->with(ObjectReaderFindInterface::class)->willReturn($mapper);
 		$relation = new EntityRelation();
 
 		(new RelationSource(container: $container))->mark(relation: $relation, chunk: $this->chunk('object', 7));
