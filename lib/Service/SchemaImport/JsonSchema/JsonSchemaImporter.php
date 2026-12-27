@@ -33,6 +33,7 @@ use OCA\OpenRegister\Service\SchemaImport\ImportedSchema;
 use OCA\OpenRegister\Service\SchemaImport\ImportOptions;
 use OCA\OpenRegister\Service\SchemaImport\ProbeResult;
 use OCA\OpenRegister\Service\SchemaImport\Provider\SchemaProvider;
+use OCA\OpenRegister\Service\SchemaImport\Ref\RefDocument;
 use OCA\OpenRegister\Service\SchemaImport\Ref\RefPointer;
 use OCA\OpenRegister\Service\SchemaImport\Ref\RefUrl;
 use OCA\OpenRegister\Service\SchemaImport\SchemaDialectImporter;
@@ -137,8 +138,8 @@ class JsonSchemaImporter implements SchemaDialectImporter
 
         $url      = $this->documentUrl(provider: $provider);
         $document = $this->load(provider: $provider, url: $url);
-        $rows     = $this->rows(document: $document['decoded'], url: $url, query: $query->query);
-        return $query->pageOf(candidates: $rows, upstreamVersion: $this->versionOf(document: $document['fetched']));
+        $rows     = $this->matching(rows: $this->rows(document: $document['decoded'], url: $url), query: $query->query);
+        return $query->pageOf(candidates: $rows, upstreamVersion: $document['fetched']->version());
     }//end browse()
 
     /**
@@ -158,19 +159,32 @@ class JsonSchemaImporter implements SchemaDialectImporter
     {
         [$file, $pointer] = array_pad(explode('#', $source->reference, 2), 2, '');
         $loaded = $this->load(provider: $source->provider, url: $this->fetchUrl(provider: $source->provider, file: $file));
-        $target = $loaded['decoded'];
-        $name   = $this->nameOf(file: $file);
-        if ($pointer !== '') {
-            $target = $this->definition(document: $target, pointer: '#' . $pointer, reference: $source->reference);
-            $name   = basename($pointer);
-        }
-
+        [$target, $name] = $this->picked(loaded: $loaded['decoded'], file: $file, source: $source);
         $fetchUrl   = $loaded['fetched']->url;
-        $resolution = $this->mapper->map(provider: $source->provider, document: $target, fetchUrl: $fetchUrl);
+        $resolution = $this->mapper->map(provider: $source->provider, source: new RefDocument(document: $target, fetchUrl: $fetchUrl));
         $upstream   = $this->upstreamOf(source: $source, loaded: $loaded + ['pointer' => $pointer]);
         $mapped     = ['dialect' => self::DIALECT, 'name' => $name, 'target' => $target, 'resolution' => $resolution];
         return MappedSchema::of(source: $source, mapped: $mapped + ['fetchUrl' => $fetchUrl, 'upstream' => $upstream]);
     }//end import()
+
+    /**
+     * The document, or the definition the reference's pointer finds in it, with its name.
+     *
+     * @param array<string, mixed> $loaded The decoded document.
+     * @param string               $file   The reference without its pointer.
+     * @param SourceReference      $source The provider and reference.
+     *
+     * @return array{0: array<string, mixed>, 1: string} The target schema and its name.
+     */
+    private function picked(array $loaded, string $file, SourceReference $source): array
+    {
+        $pointer = (string) substr($source->reference, (strlen($file) + 1));
+        if (str_contains($source->reference, '#') === false || $pointer === '') {
+            return [$loaded, $this->nameOf(file: $file)];
+        }
+
+        return [$this->definition(document: $loaded, reference: $source->reference), basename($pointer)];
+    }//end picked()
 
     /**
      * The upstream block of an imported document: its version and canonical URL, with the pointer.
@@ -184,7 +198,7 @@ class JsonSchemaImporter implements SchemaDialectImporter
     {
         $provider = $source->provider;
         $upstream = $this->versionFor(provider: $provider, fetched: $loaded['fetched'])->toArray();
-        $upstream['url'] = $this->canonical(provider: $provider, decoded: $loaded['decoded'], fetchUrl: $loaded['fetched']->url);
+        $upstream['url'] = $this->canonical(provider: $provider, loaded: $loaded);
         if ($loaded['pointer'] !== '') {
             $upstream['url'] .= '#' . $loaded['pointer'];
         }
@@ -208,7 +222,7 @@ class JsonSchemaImporter implements SchemaDialectImporter
             return $this->tree->version(provider: $provider);
         }
 
-        return $this->versionOf(document: $this->load(provider: $provider, url: $this->documentUrl(provider: $provider))['fetched']);
+        return $this->load(provider: $provider, url: $this->documentUrl(provider: $provider))['fetched']->version();
     }//end upstreamVersion()
 
     /**
@@ -232,30 +246,11 @@ class JsonSchemaImporter implements SchemaDialectImporter
         $fetched = $this->fetcher->fetch(provider: $provider, options: new FetchOptions(record: $record));
         $decoded = json_decode($fetched->body, true);
         if (is_array($decoded) === false) {
-            throw $this->unsupported(url: $url);
+            throw SchemaFetchException::unsupportedFormat(message: 'This document is not a JSON schema.', url: $url);
         }
 
         return ['fetched' => $fetched, 'decoded' => $decoded];
     }//end load()
-
-    /**
-     * The refusal for a document that is not in this dialect.
-     *
-     * @param string $url The document URL.
-     *
-     * @return SchemaFetchException The 422 `unsupported_format` error.
-     */
-    private function unsupported(string $url): SchemaFetchException
-    {
-        return new SchemaFetchException(
-            record: [
-                'errorCode' => 'unsupported_format',
-                'httpStatus' => 422,
-                'message' => 'This document is not a JSON schema.',
-                'detail' => ['url' => $url],
-            ]
-        );
-    }//end unsupported()
 
     /**
      * @param SchemaProvider $provider A json-schema-url provider.
@@ -302,7 +297,7 @@ class JsonSchemaImporter implements SchemaDialectImporter
         $found = [];
         foreach (['$defs', 'definitions'] as $key) {
             foreach ((array) ($document[$key] ?? []) as $name => $definition) {
-                if (is_array($definition) === true && (isset($definition['properties']) === true || ($definition['type'] ?? '') === 'object')) {
+                if ($this->isObject(definition: $definition) === true) {
                     $found[$key . '/' . $name] = $definition;
                 }
             }
@@ -312,17 +307,30 @@ class JsonSchemaImporter implements SchemaDialectImporter
     }//end definitions()
 
     /**
-     * @param array<string, mixed> $document The decoded document.
-     * @param string               $pointer  A `#/$defs/<Name>` pointer.
-     * @param string               $reference The full reference, for the error.
+     * @param mixed $definition A `$defs` or `definitions` entry.
+     *
+     * @return bool Whether it describes an object.
+     */
+    private function isObject(mixed $definition): bool
+    {
+        if (is_array($definition) === false) {
+            return false;
+        }
+
+        return isset($definition['properties']) === true || ($definition['type'] ?? '') === 'object';
+    }//end isObject()
+
+    /**
+     * @param array<string, mixed> $document  The decoded document.
+     * @param string               $reference The full reference (`<file>#/$defs/<Name>`), also for the error.
      *
      * @return array<string, mixed> The definition with the document's `$defs` carried along.
      *
      * @throws SchemaImportException When the pointer finds nothing.
      */
-    private function definition(array $document, string $pointer, string $reference): array
+    private function definition(array $document, string $reference): array
     {
-        $found = (new RefPointer())->find(document: $document, ref: $pointer);
+        $found = (new RefPointer())->find(document: $document, ref: '#' . explode('#', $reference, 2)[1]);
         if ($found === null) {
             throw SchemaImportException::unknownReference($reference, self::DIALECT);
         }
@@ -335,45 +343,51 @@ class JsonSchemaImporter implements SchemaDialectImporter
      *
      * @param array<string, mixed> $document The decoded document.
      * @param string               $url      The document URL.
-     * @param string               $query    Search term.
      *
      * @return array<int, array<string, string>> The rows.
      */
-    private function rows(array $document, string $url, string $query): array
+    private function rows(array $document, string $url): array
     {
         $rows = [];
         if (isset($document['properties']) === true) {
-            $rows[] = $this->row(id: $url, definition: $document, fallback: $this->nameOf(file: $url));
+            $rows[] = $this->row(id: $url, definition: $document + ['title' => $this->nameOf(file: $url)]);
         }
 
         foreach ($this->definitions(document: $document) as $path => $definition) {
-            $name   = substr($path, (strpos($path, '/') + 1));
-            $rows[] = $this->row(id: $url . '#/' . $path, definition: $definition, fallback: $name);
+            $rows[] = $this->row(id: $url . '#/' . $path, definition: $definition + ['title' => substr($path, (strpos($path, '/') + 1))]);
         }
 
-        if ($query === '') {
-            return $rows;
-        }
+        return $rows;
+    }//end rows()
 
+    /**
+     * The rows whose label or id contains the search term (all rows when it is empty).
+     *
+     * @param array<int, array<string, string>> $rows  The rows.
+     * @param string                            $query The search term.
+     *
+     * @return array<int, array<string, string>> The matching rows.
+     */
+    private function matching(array $rows, string $query): array
+    {
         $needle = strtolower($query);
         $match  = static fn (array $row): bool => str_contains(strtolower($row['label'] . ' ' . $row['id']), $needle);
         return array_values(array_filter($rows, $match));
-    }//end rows()
+    }//end matching()
 
     /**
      * One browse row.
      *
      * @param string               $id         The reference.
-     * @param array<string, mixed> $definition The schema it points at.
-     * @param string               $fallback   The label when the schema has no title.
+     * @param array<string, mixed> $definition The schema it points at, with its fallback `title` filled in.
      *
      * @return array<string, string> The row.
      */
-    private function row(string $id, array $definition, string $fallback): array
+    private function row(string $id, array $definition): array
     {
         return [
             'id' => $id,
-            'label' => (string) ($definition['title'] ?? $fallback),
+            'label' => (string) $definition['title'],
             'description' => (string) ($definition['description'] ?? ''),
             'kind' => 'schema',
         ];
@@ -382,15 +396,14 @@ class JsonSchemaImporter implements SchemaDialectImporter
     /**
      * The identity URL of a document: its `$id` (or fetch URL) after the provider's `idRewrite`.
      *
-     * @param SchemaProvider       $provider The provider.
-     * @param array<string, mixed> $decoded  The decoded document.
-     * @param string               $fetchUrl Where it was fetched from.
+     * @param SchemaProvider                                                  $provider The provider.
+     * @param array{fetched: FetchedDocument, decoded: array<string, mixed>} $loaded   The loaded document.
      *
      * @return string The URL a bound schema is matched on.
      */
-    private function canonical(SchemaProvider $provider, array $decoded, string $fetchUrl): string
+    private function canonical(SchemaProvider $provider, array $loaded): string
     {
-        return $this->urls->rewrite(url: $this->urls->base(document: $decoded, fetchUrl: $fetchUrl), provider: $provider);
+        return $this->urls->rewrite(url: $this->urls->base(document: $loaded['decoded'], fetchUrl: $loaded['fetched']->url), provider: $provider);
     }//end canonical()
 
     /**
@@ -415,24 +428,6 @@ class JsonSchemaImporter implements SchemaDialectImporter
             return $this->tree->version(provider: $provider);
         }
 
-        return $this->versionOf(document: $fetched);
+        return $fetched->version();
     }//end versionFor()
-
-    /**
-     * @param FetchedDocument $document The fetched document.
-     *
-     * @return UpstreamVersion Version from its ETag or Last-Modified, else a content hash.
-     */
-    private function versionOf(FetchedDocument $document): UpstreamVersion
-    {
-        $version = ($document->etag ?? $document->lastModified ?? substr(hash('sha256', $document->body), 0, 12));
-        return new UpstreamVersion(
-            record: [
-                'version' => trim($version, '"'),
-                'url' => $document->url,
-                'etag' => $document->etag,
-                'fetchedAt' => gmdate('c'),
-            ]
-        );
-    }//end versionOf()
 }//end class

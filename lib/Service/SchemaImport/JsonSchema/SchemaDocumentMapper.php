@@ -70,20 +70,20 @@ class SchemaDocumentMapper
     /**
      * Map one object document.
      *
-     * @param SchemaProvider       $provider The provider the document came from.
-     * @param array<string, mixed> $document The decoded object schema (with `$defs` or `components` for local refs).
-     * @param string               $fetchUrl The URL the document was fetched from.
+     * @param SchemaProvider $provider The provider the document came from.
+     * @param RefDocument    $source   The decoded object schema (with `$defs` or `components` for local refs) and the URL it was fetched from.
      *
      * @return RefResolution Properties (with `required` flags), references and warnings.
      *
      * @spec openspec/specs/schema-import/spec.md
      */
-    public function map(SchemaProvider $provider, array $document, string $fetchUrl): RefResolution
+    public function map(SchemaProvider $provider, RefDocument $source): RefResolution
     {
-        $warnings   = [];
-        $flat       = $this->flatten(document: $document, scope: $document, warnings: $warnings);
+        $document   = $source->document;
+        $flattened  = $this->flattened(document: $document);
+        $flat       = $flattened['schema'];
         $resolution = $this->resolver->resolve(
-            document: new RefDocument(document: $flat + $this->carried(document: $document), fetchUrl: $fetchUrl),
+            document: new RefDocument(document: $flat + $this->carried(document: $document), fetchUrl: $source->fetchUrl),
             context: new RefContext(provider: $provider, bound: $this->bound)
         );
 
@@ -92,35 +92,49 @@ class SchemaDocumentMapper
             $resolution->properties[$name] = $this->cleaned(property: (array) $property, required: in_array((string) $name, $required, true));
         }
 
-        $resolution->warnings = array_merge($resolution->warnings, $warnings);
+        $resolution->warnings = array_merge($resolution->warnings, $flattened['warnings']);
         return $resolution;
     }//end map()
+
+    /**
+     * Flatten a document and collect the notices on the way.
+     *
+     * @param array<string, mixed> $document The object schema, also the scope for local `$ref` members.
+     *
+     * @return array{schema: array<string, mixed>, warnings: array<int, mixed>} The merged schema and its notices.
+     */
+    private function flattened(array $document): array
+    {
+        $state  = new FlattenState(scope: $document);
+        $schema = $this->flatten(document: $document, state: $state);
+        return ['schema' => $schema, 'warnings' => $state->warnings];
+    }//end flattened()
 
     /**
      * Merge `allOf` members into the document's own properties and required list.
      *
      * @param array<string, mixed> $document The object schema.
-     * @param array<string, mixed> $scope    The whole document, to find local `$ref` members.
-     * @param array<int, mixed>    $warnings Collects "not mapped" notices.
-     * @param int                  $depth    Nesting guard.
+     * @param FlattenState         $state    The whole document (to find local `$ref` members), the nesting depth and the notices.
      *
      * @return array<string, mixed> The schema with `properties` and `required` merged.
      */
-    private function flatten(array $document, array $scope, array &$warnings, int $depth = 0): array
+    private function flatten(array $document, FlattenState $state): array
     {
         $document += ['properties' => (array) ($document['properties'] ?? []), 'required' => (array) ($document['required'] ?? [])];
         foreach ((array) ($document['allOf'] ?? []) as $member) {
-            $member = $this->member(member: (array) $member, scope: $scope);
-            if ($member === null || $depth > 5) {
-                $warnings[] = ['path' => '', 'message' => 'an allOf member could not be merged and was left out'];
+            $member = $this->member(member: (array) $member, scope: $state->scope);
+            if ($member === null || $state->depth > 5) {
+                $state->warnings[] = ['path' => '', 'message' => 'an allOf member could not be merged and was left out'];
                 continue;
             }
 
-            $part     = $this->flatten(document: $member, scope: $scope, warnings: $warnings, depth: ($depth + 1));
+            $state->depth++;
+            $part = $this->flatten(document: $member, state: $state);
+            $state->depth--;
             $document = $this->mergePart(document: $document, part: $part);
         }
 
-        $warnings = array_merge((array) $warnings, $this->unmappedVariants(document: $document));
+        $state->warnings = array_merge($state->warnings, $this->unmappedVariants(document: $document));
         unset($document['allOf'], $document['oneOf'], $document['anyOf']);
         return $document;
     }//end flatten()

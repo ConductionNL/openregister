@@ -186,18 +186,11 @@ class GithubTreeListing
     {
         $url      = $this->apiUrl(provider: $provider, tail: 'commits/' . $this->ref(provider: $provider));
         $document = $this->fetcher->get(provider: $provider, url: $url);
-        $decoded  = (array) json_decode($document->body, true);
-        $sha      = (string) ($decoded['sha'] ?? '');
-        $date     = substr((string) ($decoded['commit']['committer']['date'] ?? ''), 0, 10);
-        return new UpstreamVersion(
-            record: [
-                'version' => trim($date . ' ' . substr($sha, 0, 7)),
-                'url' => $url,
-                'etag' => $document->etag,
-                'commit' => $sha,
-                'fetchedAt' => gmdate('c'),
-            ]
-        );
+        $commit   = (array) json_decode($document->body, true);
+        $sha      = (string) ($commit['sha'] ?? '');
+        $date     = substr((string) ($commit['commit']['committer']['date'] ?? ''), 0, 10);
+        $record   = ['version' => trim($date . ' ' . substr($sha, 0, 7)), 'commit' => $sha];
+        return new UpstreamVersion(record: $record + ['url' => $url, 'etag' => $document->etag, 'fetchedAt' => gmdate('c')]);
     }//end version()
 
     /**

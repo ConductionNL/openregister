@@ -34,6 +34,7 @@ use OCA\OpenRegister\Service\SchemaImport\JsonSchema\MappedSchema;
 use OCA\OpenRegister\Service\SchemaImport\JsonSchema\SchemaDocumentMapper;
 use OCA\OpenRegister\Service\SchemaImport\ProbeResult;
 use OCA\OpenRegister\Service\SchemaImport\Provider\SchemaProvider;
+use OCA\OpenRegister\Service\SchemaImport\Ref\RefDocument;
 use OCA\OpenRegister\Service\SchemaImport\SchemaDialectImporter;
 use OCA\OpenRegister\Service\SchemaImport\SourceReference;
 use OCA\OpenRegister\Service\SchemaImport\UpstreamVersion;
@@ -112,20 +113,8 @@ class OpenApiImporter implements SchemaDialectImporter
     public function browse(SchemaProvider $provider, BrowseQuery $query): BrowseResult
     {
         $loaded = $this->load(provider: $provider);
-        $rows   = [];
-        foreach ($this->components(decoded: $loaded['decoded']) as $name => $component) {
-            $row = [
-                'id' => $this->url(provider: $provider) . self::COMPONENT . $name,
-                'label' => (string) ($component['title'] ?? $name),
-                'description' => (string) ($component['description'] ?? ''),
-                'kind' => 'schema',
-            ];
-            if ($query->query === '' || str_contains(strtolower($row['label']), strtolower($query->query)) === true) {
-                $rows[] = $row;
-            }
-        }
-
-        return $query->pageOf(candidates: $rows, upstreamVersion: $this->versionOf(document: $loaded['fetched']));
+        $rows   = $this->matching(rows: $this->rows(provider: $provider, decoded: $loaded['decoded']), query: $query->query);
+        return $query->pageOf(candidates: $rows, upstreamVersion: $loaded['fetched']->version());
     }//end browse()
 
     /**
@@ -171,10 +160,11 @@ class OpenApiImporter implements SchemaDialectImporter
     {
         $fetchUrl = $found['fetched']->url;
         $document = $found['component'] + ['components' => $found['decoded']['components']];
-        $upstream = $this->versionOf(document: $found['fetched'])->toArray();
+        $upstream = $found['fetched']->version()->toArray();
         $upstream['url'] = $fetchUrl . self::COMPONENT . $found['name'];
         $mapped   = ['dialect' => self::DIALECT, 'name' => $found['name'], 'target' => $found['component'], 'fetchUrl' => $fetchUrl];
-        $mapped  += ['resolution' => $this->mapper->map(provider: $source->provider, document: $document, fetchUrl: $fetchUrl)];
+        $resolved = $this->mapper->map(provider: $source->provider, source: new RefDocument(document: $document, fetchUrl: $fetchUrl));
+        $mapped  += ['resolution' => $resolved];
         return MappedSchema::of(source: $source, mapped: $mapped + ['upstream' => $upstream]);
     }//end mapped()
 
@@ -190,7 +180,7 @@ class OpenApiImporter implements SchemaDialectImporter
     #[\Override]
     public function upstreamVersion(SchemaProvider $provider): UpstreamVersion
     {
-        return $this->versionOf(document: $this->load(provider: $provider)['fetched']);
+        return $this->load(provider: $provider)['fetched']->version();
     }//end upstreamVersion()
 
     /**
@@ -221,30 +211,12 @@ class OpenApiImporter implements SchemaDialectImporter
         }
 
         if (is_array($decoded) === false || isset($decoded['components']['schemas']) === false) {
-            throw $this->unsupported(url: $fetched->url);
+            $message = 'This document is not an OpenAPI 3 document with components.schemas.';
+            throw SchemaFetchException::unsupportedFormat(message: $message, url: $fetched->url);
         }
 
         return ['fetched' => $fetched, 'decoded' => $decoded];
     }//end load()
-
-    /**
-     * The refusal for a document that is not in this dialect.
-     *
-     * @param string $url The document URL.
-     *
-     * @return SchemaFetchException The 422 `unsupported_format` error.
-     */
-    private function unsupported(string $url): SchemaFetchException
-    {
-        return new SchemaFetchException(
-            record: [
-                'errorCode' => 'unsupported_format',
-                'httpStatus' => 422,
-                'message' => 'This document is not an OpenAPI 3 document with components.schemas.',
-                'detail' => ['url' => $url],
-            ]
-        );
-    }//end unsupported()
 
     /**
      * @param string $body The document text.
@@ -261,6 +233,57 @@ class OpenApiImporter implements SchemaDialectImporter
     }//end yaml()
 
     /**
+     * One browse row per object component.
+     *
+     * @param SchemaProvider       $provider The provider.
+     * @param array<string, mixed> $decoded  The OpenAPI document.
+     *
+     * @return array<int, array<string, string>> The rows.
+     */
+    private function rows(SchemaProvider $provider, array $decoded): array
+    {
+        $rows = [];
+        foreach ($this->components(decoded: $decoded) as $name => $component) {
+            $rows[] = [
+                'id' => $this->url(provider: $provider) . self::COMPONENT . $name,
+                'label' => (string) ($component['title'] ?? $name),
+                'description' => (string) ($component['description'] ?? ''),
+                'kind' => 'schema',
+            ];
+        }
+
+        return $rows;
+    }//end rows()
+
+    /**
+     * The rows whose label contains the search term (all rows when it is empty).
+     *
+     * @param array<int, array<string, string>> $rows  The rows.
+     * @param string                            $query The search term.
+     *
+     * @return array<int, array<string, string>> The matching rows.
+     */
+    private function matching(array $rows, string $query): array
+    {
+        $needle = strtolower($query);
+        return array_values(array_filter($rows, static fn (array $row): bool => str_contains(strtolower($row['label']), $needle)));
+    }//end matching()
+
+    /**
+     * @param mixed $component A `components.schemas` entry.
+     *
+     * @return bool Whether it describes an object.
+     */
+    private function isObject(mixed $component): bool
+    {
+        if (is_array($component) === false) {
+            return false;
+        }
+
+        return isset($component['properties']) === true || isset($component['allOf']) === true || ($component['type'] ?? '') === 'object';
+    }//end isObject()
+
+    /**
      * @param array<string, mixed> $decoded The OpenAPI document.
      *
      * @return array<string, array<string, mixed>> Object components by name.
@@ -269,30 +292,11 @@ class OpenApiImporter implements SchemaDialectImporter
     {
         $found = [];
         foreach ((array) ($decoded['components']['schemas'] ?? []) as $name => $component) {
-            $isObject = is_array($component) === true && (isset($component['properties']) === true || isset($component['allOf']) === true);
-            if ($isObject === true || (is_array($component) === true && ($component['type'] ?? '') === 'object')) {
+            if ($this->isObject(component: $component) === true) {
                 $found[(string) $name] = $component;
             }
         }
 
         return $found;
     }//end components()
-
-    /**
-     * @param FetchedDocument $document The fetched document.
-     *
-     * @return UpstreamVersion Version from its ETag or Last-Modified, else a content hash.
-     */
-    private function versionOf(FetchedDocument $document): UpstreamVersion
-    {
-        $version = ($document->etag ?? $document->lastModified ?? substr(hash('sha256', $document->body), 0, 12));
-        return new UpstreamVersion(
-            record: [
-                'version' => trim($version, '"'),
-                'url' => $document->url,
-                'etag' => $document->etag,
-                'fetchedAt' => gmdate('c'),
-            ]
-        );
-    }//end versionOf()
 }//end class
