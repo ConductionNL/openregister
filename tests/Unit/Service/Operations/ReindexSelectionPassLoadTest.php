@@ -1,7 +1,7 @@
 <?php
 
 /**
- * ReindexSelectionService: a register/schema selection loads its batch through one scoped search.
+ * ReindexSelectionPass: a register/schema selection loads its batch through one scoped search, and a selection resolves to its uuids.
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -18,15 +18,13 @@ use OCA\OpenRegister\Kernel\Contracts\Core\ObjectFileRecordsInterface;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use OCA\OpenRegister\Kernel\Contracts\TextExtractionServiceInterface;
 use OCA\OpenRegister\Service\Operations\ReindexSelection;
-use OCA\OpenRegister\Service\Operations\ReindexSelectionService;
-use OCP\BackgroundJob\IJobList;
-use OCP\IAppConfig;
-use OCP\IUserManager;
+use OCA\OpenRegister\Service\Operations\ReindexSelectionPass;
+use OCA\OpenRegister\Service\Operations\ReindexSelectionServiceInterface;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-#[CoversClass(ReindexSelectionService::class)]
+#[CoversClass(ReindexSelectionPass::class)]
 #[UsesClass(ReindexSelection::class)]
 #[UsesClass(SearchOptions::class)]
 #[UsesClass(ObjectSelection::class)]
@@ -37,7 +35,7 @@ use PHPUnit\Framework\TestCase;
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Contract\ObjectSaveOptions::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Contract\SaveActor::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Contract\SavePolicy::class)]
-final class ReindexSelectionServiceLoadTest extends TestCase {
+final class ReindexSelectionPassLoadTest extends TestCase {
 
 	/**
 	 * A schema selection searches its register and schema for the batch's uuids and keys the hits by uuid.
@@ -59,16 +57,13 @@ final class ReindexSelectionServiceLoadTest extends TestCase {
 			)
 			->willReturn([$hit, 'not-an-entity']);
 
-		$service = new ReindexSelectionService(
+		$service = new ReindexSelectionPass(
 			$objects,
 			$this->createMock(TextExtractionServiceInterface::class),
-			$this->createMock(ObjectFileRecordsInterface::class),
-			$this->createMock(IAppConfig::class),
-			$this->createMock(IJobList::class),
-			$this->createMock(IUserManager::class)
+			$this->createMock(ObjectFileRecordsInterface::class)
 		);
 
-		$loaded = (new \ReflectionMethod(ReindexSelectionService::class, 'load'))->invoke(
+		$loaded = (new \ReflectionMethod(ReindexSelectionPass::class, 'load'))->invoke(
 			$service,
 			['u-1', 'u-2'],
 			new ReindexSelection(kind: ReindexSelection::KIND_SCHEMA, registerId: 3, schemaId: 4)
@@ -86,16 +81,13 @@ final class ReindexSelectionServiceLoadTest extends TestCase {
 		$objects = $this->createMock(ObjectOperationsInterface::class);
 		$objects->expects($this->once())->method('searchObjects')->willReturn(2);
 
-		$service = new ReindexSelectionService(
+		$service = new ReindexSelectionPass(
 			$objects,
 			$this->createMock(TextExtractionServiceInterface::class),
-			$this->createMock(ObjectFileRecordsInterface::class),
-			$this->createMock(IAppConfig::class),
-			$this->createMock(IJobList::class),
-			$this->createMock(IUserManager::class)
+			$this->createMock(ObjectFileRecordsInterface::class)
 		);
 
-		$loaded = (new \ReflectionMethod(ReindexSelectionService::class, 'load'))->invoke(
+		$loaded = (new \ReflectionMethod(ReindexSelectionPass::class, 'load'))->invoke(
 			$service,
 			['u-1'],
 			new ReindexSelection(kind: ReindexSelection::KIND_FILTER, registerId: 3, schemaId: 4, filters: ['a' => 1])
@@ -103,4 +95,26 @@ final class ReindexSelectionServiceLoadTest extends TestCase {
 
 		$this->assertSame([], $loaded);
 	}//end testACountAnswerLoadsNothing()
+
+	/**
+	 * An id selection resolves to its own ids without a search; a schema selection searches one past the ceiling.
+	 *
+	 * @return void
+	 */
+	public function testASelectionResolvesToItsUuids(): void {
+		$hit = new ObjectEntity();
+		$hit->setUuid('u-9');
+		$objects = $this->createMock(ObjectOperationsInterface::class);
+		$objects->expects($this->once())->method('searchObjects')
+			->with($this->callback(static fn (array $query): bool => $query['_limit'] === (ReindexSelectionServiceInterface::MAX_OBJECTS + 1)))
+			->willReturn([$hit, 'not-an-entity']);
+		$pass = new ReindexSelectionPass(
+			$objects,
+			$this->createMock(TextExtractionServiceInterface::class),
+			$this->createMock(ObjectFileRecordsInterface::class)
+		);
+
+		$this->assertSame(['a', 'b'], $pass->uuidsOf(selection: new ReindexSelection(kind: ReindexSelection::KIND_IDS, ids: ['a', 'b'])));
+		$this->assertSame(['u-9'], $pass->uuidsOf(selection: new ReindexSelection(kind: ReindexSelection::KIND_SCHEMA, registerId: 3, schemaId: 4)));
+	}//end testASelectionResolvesToItsUuids()
 }//end class
