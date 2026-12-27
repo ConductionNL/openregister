@@ -33,7 +33,7 @@ use OCP\AppFramework\Http\JSONResponse;
 /**
  * Fires a test payload at a webhook and answers how it went.
  *
- * @spec openspec/specs/webhook-management/spec.md
+ * @spec openspec/specs/webhook-payload-mapping/spec.md
  */
 final class WebhookTestDelivery {
 

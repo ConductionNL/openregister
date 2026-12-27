@@ -36,7 +36,7 @@ interface MagicRbacPredicateInterface {
 	 *
 	 * For a caller that writes its own SQL against the table (the aggregation
 	 * fast path) and must count the rows a list read would return, no more.
-	 * The predicate is {@see MagicRbacHandler::buildRbacRowPredicateSql()}'s, so
+	 * The predicate is {@see RbacRowPredicate::forCall()}'s, so
 	 * the list and the raw query cannot drift apart. Columns are unqualified:
 	 * the query must read the magic table without an alias.
 	 *

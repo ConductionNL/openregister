@@ -99,7 +99,8 @@ final class ExactMultipleOfKeyword extends MultipleOfKeyword {
 			return false;
 		}
 
-		return self::exactly(value: $value, divisor: $divisor) ?? Helper::isMultipleOf(number: $value, divisor: $divisor);
+		// Called on an instance: Helper is opis's stateless, final helper with no constructor.
+		return self::exactly(value: $value, divisor: $divisor) ?? (new Helper())->isMultipleOf(number: $value, divisor: $divisor);
 	}//end isMultipleOf()
 
 	/**

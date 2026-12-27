@@ -26,15 +26,9 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Sync;
 
-use DateTime;
-use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Source;
 use OCA\OpenRegister\Db\SyncRecord;
 use OCA\OpenRegister\Db\SyncRecordMapperInterface;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
-use Throwable;
 
 /**
  * Lists a source's records and resolves its conflicts under the caller's own rights.
@@ -78,16 +72,16 @@ class SyncRecordResolver {
 	/**
 	 * Constructor.
 	 *
-	 * @param SyncRecordMapperInterface $records  The sync records.
-	 * @param HarvestImportServices     $import   The mapping lookup and the object service.
-	 * @param HarvestPipelineService    $pipeline Maps and guards a harvested item exactly as the import does.
-	 * @param SyncObjectRights          $rights   Whether the caller may change a linked object.
+	 * @param SyncRecordMapperInterface $records    The sync records.
+	 * @param SyncLocalObjects          $locals     The linked local object and whether the caller may change it.
+	 * @param SyncMappedItem            $mapped     The harvested item mapped exactly as the import does.
+	 * @param ConflictResolution        $resolution Validates and carries out one resolution as the caller.
 	 */
 	public function __construct(
 		private readonly SyncRecordMapperInterface $records,
-		private readonly HarvestImportServices $import,
-		private readonly HarvestPipelineService $pipeline,
-		private readonly SyncObjectRights $rights,
+		private readonly SyncLocalObjects $locals,
+		private readonly SyncMappedItem $mapped,
+		private readonly ConflictResolution $resolution,
 	) {
 	}//end __construct()
 
@@ -104,7 +98,7 @@ class SyncRecordResolver {
 	public function queue(Source $source, SyncQueueFilter $filter): array {
 		$rows = [];
 		foreach ($this->records->findLatestBySource(sourceId: (int)$source->getId(), status: $filter->status) as $record) {
-			if ($filter->audience === QueueAudience::UpdatableOnly && $this->mayUpdateLinked(source: $source, record: $record) === false) {
+			if ($filter->audience === QueueAudience::UpdatableOnly && $this->locals->mayUpdateLinked(source: $source, record: $record) === false) {
 				continue;
 			}
 
@@ -130,23 +124,7 @@ class SyncRecordResolver {
 	 * @spec openspec/changes/app-harvest-fetchers-and-flow-node/specs/data-sync-harvesting/spec.md
 	 */
 	public function mappedOf(Source $source, SyncRecord $record): array {
-		try {
-			$mapping = null;
-			if ($source->getMappingId() !== null) {
-				$mapping = $this->import->mappingMapper->find($source->getMappingId());
-			}
-
-			return [
-				'mappedData' => $this->pipeline->writablePayload(
-					source: $source,
-					mapping: $mapping,
-					raw: ($record->getRawData() ?? []),
-					externalId: (string)$record->getExternalId()
-				),
-			];
-		} catch (Throwable $e) {
-			return ['mappedData' => null, 'mappingError' => $e->getMessage()];
-		}
+		return $this->mapped->of(source: $source, record: $record);
 	}//end mappedOf()
 
 	/**
@@ -162,251 +140,8 @@ class SyncRecordResolver {
 	 * @spec openspec/changes/app-harvest-fetchers-and-flow-node/specs/data-sync-harvesting/spec.md
 	 */
 	public function resolve(ConflictCase $conflict, ResolutionAsk $ask): SyncRecord {
-		$record = $conflict->record;
-		$step   = $this->stepOf(conflict: $conflict, request: $ask->request);
-		$status = $this->apply(conflict: $conflict, step: $step);
+		$status = $this->resolution->settle(conflict: $conflict, ask: $ask);
 
-		$record->setResolutions([
-			...($record->getResolutions() ?? []),
-			[
-				'resolvedBy' => $ask->userId,
-				'resolvedAt' => (new DateTime())->format(DATE_ATOM),
-				'action' => $step->action,
-				'fields' => $step->fields,
-				'objectUuid' => $record->getObjectUuid(),
-				'bulk' => $ask->scope === ResolutionScope::BulkItem,
-			],
-		]);
-
-		return $this->records->transitionStatus(record: $record, newStatus: $status);
+		return $this->records->transitionStatus(record: $conflict->record, newStatus: $status);
 	}//end resolve()
-
-	/**
-	 * Validate the request against the conflict and the caller's rights.
-	 *
-	 * @param ConflictCase         $conflict The source and the conflict.
-	 * @param array<string, mixed> $request  `action`, and `fields` for a merge.
-	 *
-	 * @return ResolutionStep The action, a merge's field choices and the local object.
-	 *
-	 * @throws ResolutionRefused 409 when the record is no conflict, 422 for a bad action, 403 when the caller may not change the object.
-	 */
-	private function stepOf(ConflictCase $conflict, array $request): ResolutionStep {
-		if ($conflict->record->getStatus() !== SyncRecordStatus::CONFLICT) {
-			throw new ResolutionRefused(status: 409, message: 'Only a conflict can be resolved; this record is '.$conflict->record->getStatus());
-		}
-
-		$action = (string)($request['action'] ?? '');
-		if (in_array($action, self::ACTIONS, true) === false) {
-			throw new ResolutionRefused(status: 422, message: 'action must be one of '.implode(', ', self::ACTIONS));
-		}
-
-		$fields = self::mergeFields(action: $action, fields: ($request['fields'] ?? []));
-		$local  = $this->localObject(source: $conflict->source, record: $conflict->record);
-		if ($this->rights->mayChange(source: $conflict->source, local: $local) === false) {
-			throw new ResolutionRefused(status: 403, message: 'You may not change the object this record is linked to');
-		}
-
-		return new ResolutionStep(action: $action, fields: $fields, local: $local);
-	}//end stepOf()
-
-	/**
-	 * A merge's field choices; empty for every other action.
-	 *
-	 * @param string $action The action.
-	 * @param mixed  $fields The requested fields.
-	 *
-	 * @return array<string, string> Property => local|harvested.
-	 *
-	 * @throws ResolutionRefused 422 when a merge names no fields or a side that is neither.
-	 */
-	private static function mergeFields(string $action, mixed $fields): array {
-		if ($action !== self::ACTION_MERGE) {
-			return [];
-		}
-
-		if (is_array($fields) === false || $fields === []) {
-			throw new ResolutionRefused(status: 422, message: 'A merge needs fields: property => local or harvested');
-		}
-
-		$choices = [];
-		foreach ($fields as $property => $side) {
-			$choices[(string)$property] = self::mergeSide(property: $property, side: $side);
-		}
-
-		return $choices;
-	}//end mergeFields()
-
-	/**
-	 * The side a merge takes one field from.
-	 *
-	 * @param int|string $property The field.
-	 * @param mixed      $side     `local` or `harvested`.
-	 *
-	 * @return string The side.
-	 *
-	 * @throws ResolutionRefused 422 when the side is neither.
-	 */
-	private static function mergeSide(int|string $property, mixed $side): string {
-		if (in_array($side, ['local', 'harvested'], true) === false) {
-			throw new ResolutionRefused(status: 422, message: 'fields.'.$property.' must be local or harvested');
-		}
-
-		return $side;
-	}//end mergeSide()
-
-	/**
-	 * Carry out the action and return the status the record settles in.
-	 *
-	 * @param ConflictCase   $conflict The source and the conflict.
-	 * @param ResolutionStep $step     The action, a merge's field choices and the local object.
-	 *
-	 * @return string The new status.
-	 *
-	 * @throws ResolutionRefused 422 when the harvested item cannot be mapped.
-	 */
-	private function apply(ConflictCase $conflict, ResolutionStep $step): string {
-		$record = $conflict->record;
-		if ($step->action === self::ACTION_KEEP_LOCAL) {
-			return SyncRecordStatus::SHADOWED;
-		}
-
-		if ($step->action === self::ACTION_DISCARD) {
-			$record->setRawData(null);
-			return SyncRecordStatus::REJECTED;
-		}
-
-		$payload = $this->payloadOf(conflict: $conflict, step: $step);
-		$source  = $conflict->source;
-		$saved   = $this->import->objectService->saveObject(
-			object: $payload,
-			options: new ObjectSaveOptions(
-				target: new ObjectFindTarget(register: $source->getTargetRegister(), schema: $source->getTargetSchema()),
-				uuid: $step->local?->getUuid()
-			)
-		);
-
-		$record->setObjectUuid((string)($saved->getUuid() ?? $step->local?->getUuid()));
-		$record->setLastAppliedAt(new DateTime());
-		$record->setConflictReason(null);
-		$record->setRawData(null);
-
-		return SyncRecordStatus::IMPORTED;
-	}//end apply()
-
-	/**
-	 * What use-harvested or merge writes: the mapped item, or for a merge the local object with the harvested fields.
-	 *
-	 * Protected fields and the provenance properties never come from the
-	 * harvested side in a merge: a protected field keeps its local value, and
-	 * the provenance properties take the source's own values.
-	 *
-	 * @param ConflictCase   $conflict The source and the conflict.
-	 * @param ResolutionStep $step     The action, the field choices and the local object.
-	 *
-	 * @return array<string, mixed> The payload to write.
-	 *
-	 * @throws ResolutionRefused 422 when the harvested item cannot be mapped.
-	 */
-	private function payloadOf(ConflictCase $conflict, ResolutionStep $step): array {
-		$mapped = $this->mappedOrRefused(conflict: $conflict);
-		if ($step->action !== self::ACTION_MERGE) {
-			return $mapped;
-		}
-
-		$payload = ($step->local?->getObject() ?? []);
-		unset($payload['@self'], $payload['id']);
-
-		$taken = self::harvestedTaken(fields: $step->fields, protected: HarvestSourceRules::protectedFieldsOf(source: $conflict->source));
-		foreach ($taken as $property) {
-			if (array_key_exists($property, $mapped) === true) {
-				$payload[$property] = $mapped[$property];
-				continue;
-			}
-
-			unset($payload[$property]);
-		}
-
-		// The provenance properties only: guarded() over an empty payload yields
-		// just those, so the local values of protected fields stay as they are.
-		$externalId = (string)$conflict->record->getExternalId();
-		return array_replace($payload, HarvestSourceRules::guarded(source: $conflict->source, payload: [], externalId: $externalId));
-	}//end payloadOf()
-
-	/**
-	 * The harvested item mapped to an object, refused when it cannot be mapped.
-	 *
-	 * @param ConflictCase $conflict The conflicting record and its source.
-	 *
-	 * @return array<string, mixed> The mapped item.
-	 *
-	 * @throws ResolutionRefused 422 when the mapping fails.
-	 */
-	private function mappedOrRefused(ConflictCase $conflict): array {
-		$result = $this->mappedOf(source: $conflict->source, record: $conflict->record);
-		if ($result['mappedData'] === null) {
-			throw new ResolutionRefused(status: 422, message: 'The harvested item cannot be mapped: '.($result['mappingError'] ?? ''));
-		}
-
-		return $result['mappedData'];
-	}//end mappedOrRefused()
-
-	/**
-	 * The fields a merge takes from the harvested item: those set to `harvested`, never a protected one.
-	 *
-	 * @param array<string, string> $fields    The merge's choices, field => side.
-	 * @param array<int, string>    $protected The source's protected fields.
-	 *
-	 * @return array<int, string> The fields, in the order given.
-	 */
-	private static function harvestedTaken(array $fields, array $protected): array {
-		$taken = [];
-		foreach ($fields as $property => $side) {
-			if ($side !== 'harvested' || in_array($property, $protected, true) === true) {
-				continue;
-			}
-
-			$taken[] = $property;
-		}
-
-		return $taken;
-	}//end harvestedTaken()
-
-	/**
-	 * The record's local object, read without an audit entry; null when it has none or it is gone.
-	 *
-	 * @param Source     $source The source.
-	 * @param SyncRecord $record The record.
-	 *
-	 * @return ObjectEntity|null
-	 */
-	private function localObject(Source $source, SyncRecord $record): ?ObjectEntity {
-		$uuid = trim((string)$record->getObjectUuid());
-		if ($uuid === '') {
-			return null;
-		}
-
-		try {
-			return $this->import->objectService->find(
-				id: $uuid,
-				options: new ObjectFindOptions(register: $source->getTargetRegister(), schema: $source->getTargetSchema(), audit: false)
-			);
-		} catch (Throwable) {
-			return null;
-		}
-	}//end localObject()
-
-	/**
-	 * Whether the record links an object the caller may update; a record without one is not theirs to see.
-	 *
-	 * @param Source     $source The source.
-	 * @param SyncRecord $record The record.
-	 *
-	 * @return bool
-	 */
-	private function mayUpdateLinked(Source $source, SyncRecord $record): bool {
-		$local = $this->localObject(source: $source, record: $record);
-
-		return $local !== null && $this->rights->mayChange(source: $source, local: $local);
-	}//end mayUpdateLinked()
 }//end class

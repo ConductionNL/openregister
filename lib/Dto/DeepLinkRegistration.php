@@ -75,6 +75,21 @@ class DeepLinkRegistration {
 	}//end __construct()
 
 	/**
+	 * The label a surface shows for the claiming app: its display name, else its app id.
+	 *
+	 * @return string The label.
+	 *
+	 * @spec openspec/specs/deep-link-registry/spec.md
+	 */
+	public function label(): string {
+		if ($this->displayName !== null && $this->displayName !== '') {
+			return $this->displayName;
+		}
+
+		return $this->appId;
+	}//end label()
+
+	/**
 	 * The same registration with a route for the files attached to an object of this schema.
 	 *
 	 * The route takes {fileId}, {objectUuid}, {register} and {schema}; null or blank is no route.

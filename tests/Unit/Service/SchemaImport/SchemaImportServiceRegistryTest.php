@@ -39,6 +39,7 @@ use OCA\OpenRegister\Service\SchemaImport\MergeInstruction;
 use OCA\OpenRegister\Service\SchemaImport\SchemaDialectImporter;
 use OCA\OpenRegister\Service\SchemaImport\SchemaImportService;
 use OCA\OpenRegister\Service\SchemaImport\ThreeWayMerge;
+use OCA\OpenRegister\Service\SchemaImport\UpstreamVersion;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -55,6 +56,16 @@ use PHPUnit\Framework\TestCase;
  * @uses \OCA\OpenRegister\Service\SchemaImport\SchemaOrgSnapshot
  * @uses \OCA\OpenRegister\Service\SchemaImport\SourceUpdate
  * @uses \OCA\OpenRegister\Service\SchemaImport\ThreeWayMerge
+ * @uses \OCA\OpenRegister\Service\SchemaImport\PresetDialectAliases
+ * @uses \OCA\OpenRegister\Service\SchemaImport\GgmUploadImport
+ * @uses \OCA\OpenRegister\Service\SchemaImport\BrowseQuery
+ * @uses \OCA\OpenRegister\Service\SchemaImport\BrowseResult
+ * @uses \OCA\OpenRegister\Service\SchemaImport\UpstreamVersion
+ * @uses \OCA\OpenRegister\Service\SchemaImport\SnapshotDialectImporter
+ * @uses \OCA\OpenRegister\Service\SchemaImport\SourceReference
+ * @uses \OCA\OpenRegister\Service\SchemaImport\ProbeResult
+ * @uses \OCA\OpenRegister\Service\SchemaImport\Provider\SchemaProvider
+ * @uses \OCA\OpenRegister\Service\SchemaImport\Provider\SchemaProviderPresets
  */
 class SchemaImportServiceRegistryTest extends TestCase {
 
@@ -90,7 +101,10 @@ class SchemaImportServiceRegistryTest extends TestCase {
 	}
 
 	public function testAMissingVersionFileFallsBackToUnknown(): void {
-		$this->assertSame(['dialect' => 'schema.org', 'snapshotVersion' => 'schemaorg-unknown'], $this->service()->snapshotInfo('schema.org'));
+		$this->assertSame(
+			['dialect' => 'schema.org', 'snapshotVersion' => 'schemaorg-unknown', 'upstreamVersion' => ['version' => 'schemaorg-unknown', 'url' => 'https://schema.org/version/latest/schemaorg-current-https.jsonld']],
+			$this->service()->snapshotInfo('schema.org')
+		);
 	}
 
 	public function testAVersionFileWithoutAStringVersionFallsBackToUnknown(): void {
@@ -129,12 +143,12 @@ class SchemaImportServiceRegistryTest extends TestCase {
 	private function importer(string $dialect, string $version): SchemaDialectImporter {
 		$importer = $this->createMock(SchemaDialectImporter::class);
 		$importer->method('dialect')->willReturn($dialect);
-		$importer->method('snapshotVersion')->willReturn($version);
-		$importer->method('import')->willReturn(new ImportedSchema(
-			new ImportedSchemaHeading('Thing', ''),
-			new ImportedSchemaDefinition(['name' => ['type' => 'string'], 'url' => ['type' => 'string']], ['@type' => 'Thing']),
-			['dialect' => $dialect, 'reference' => 'Thing']
-		));
+		$importer->method('upstreamVersion')->willReturn(new UpstreamVersion(['version' => $version]));
+		$importer->method('import')->willReturn(new ImportedSchema([
+			'heading' => new ImportedSchemaHeading('Thing', ''),
+			'definition' => new ImportedSchemaDefinition(['name' => ['type' => 'string'], 'url' => ['type' => 'string']], ['@type' => 'Thing']),
+			'importSource' => ['dialect' => $dialect, 'reference' => 'Thing'],
+		]));
 		return $importer;
 	}
 }

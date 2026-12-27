@@ -55,7 +55,7 @@ class RegistryStepDispatcherContextGuardBehaviourTest extends TestCase {
 		$this->expectException(FlowRunExpired::class);
 		$this->expectExceptionMessage('The run exceeded its maximum runtime of 60 seconds');
 
-		$dispatcher->dispatch(step: [], items: [FlowItems::item(json: [])], context: [FlowRunGuard::CONTEXT_KEY => $this->guard(startedAt: microtime(true) - 3600)]);
+		$dispatcher->dispatch(step: [], items: [FlowItems::item(json: [])], context: [FlowRunGuard::CONTEXT_KEY => $this->guard(startedAt: FlowRunGuardClock::now() - 3600)]);
 	}//end testAnExpiredRunGuardFromTheContextStopsARoutingEdge()
 
 	public function testSomethingElseUnderTheGuardKeyIsIgnored(): void {

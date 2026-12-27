@@ -392,12 +392,14 @@ Each service MUST expose a consistent orchestration surface:
 - **WHEN** the picker-source read runs
 - **THEN** it MUST return an empty array rather than throwing
 - **AND** the linked-list read MUST return the cached link-row values unchanged
+- @e2e exclude covered by tests/Unit/Service/CollectiveLinkServiceTest.php::testAnUninstalledPeerAppReturnsCachedRowsUnchangedWithoutARefresh (phpunit)
 
 #### Scenario: Linked-list refreshes stale cached metadata
 - **GIVEN** a link row whose cached metadata is older than the service's staleness window and the peer app is available
 - **WHEN** the linked-list read runs
 - **THEN** the row's cached title/type/timestamps MUST be refreshed from the peer app
 - **AND** a refresh failure MUST leave the cached values untouched (the peer entity may have been deleted)
+- @e2e exclude covered by tests/Unit/Service/PhotoLinkServiceGoldenTest.php::testAStaleLinkIsRefreshedAndSaved, testAnUnfoundStaleAlbumKeepsTheCachedRow (phpunit)
 
 ### Requirement: Tier-2 Remote-Entity Link Service Contract
 A Tier-2 link service MUST persist object↔remote-entity bindings in its own local link table, resolve its provider/router lazily so the service loads even when the backing app is absent, and expose five operations — link an existing remote entity, create-and-link a new one, unlink (binding only, never deleting the remote), list linked entities with stale-cache refresh, and browse available entities for the picker — each degrading gracefully when the backing app or upstream is unavailable.
@@ -416,6 +418,7 @@ Mutating operations MUST require an authenticated user (401 otherwise) and MUST 
 - **WHEN** the link operation runs and no binding yet exists
 - **THEN** a link row MUST be persisted with the canonical reference and cached display metadata
 - **AND** a second identical link attempt MUST be rejected with 409
+- @e2e exclude covered by tests/Unit/Service/PhotoLinkServiceGoldenTest.php::testALinkIsPersistedOnceWithTheCachedAlbumAndASecondOneIsRejectedWith409 (phpunit)
 
 #### Scenario: Unlink leaves the remote entity intact
 - **GIVEN** an existing binding between an object and a remote entity
@@ -432,12 +435,14 @@ Mutating operations MUST require an authenticated user (401 otherwise) and MUST 
 - **GIVEN** linked rows whose cached metadata is stale and the upstream is down
 - **WHEN** the list operation runs
 - **THEN** the stale rows MUST be returned as-is rather than the call failing
+- @e2e exclude covered by tests/Unit/Service/PhotoLinkServiceGoldenTest.php::testAnUnfoundStaleAlbumKeepsTheCachedRow (phpunit)
 
 ### Requirement: Constants Removed
 
 `LinkedEntityService::TYPE_COLUMN_MAP` and `Schema::VALID_LINKED_TYPES` SHALL be absent from the codebase after this change.
 
 #### Scenario: Grep confirms absence
+<!-- @e2e exclude covered by PHPUnit SchemaLinkedTypesCleanupTest::testValidLinkedTypesConstantIsRemoved and LinkedEntityServiceTest (TYPE_COLUMN_MAP constant removed), with no match left under lib/ or src/ (phpunit). -->
 
 - **WHEN** the codebase is grep'd for `TYPE_COLUMN_MAP` or `VALID_LINKED_TYPES`
 - **THEN** zero matches MUST exist in OR core or `@conduction/nextcloud-vue`
@@ -447,6 +452,7 @@ Mutating operations MUST require an authenticated user (401 otherwise) and MUST 
 All integration discovery and schema validation SHALL continue to function via `IntegrationRegistry`.
 
 #### Scenario: Existing schemas continue to validate
+<!-- @e2e exclude covered by PHPUnit SchemaLinkedTypesTest::testLegacyLinkedTypesStillAccepted (files and notes round-trip through setConfiguration) and SchemaLinkedTypesCleanupTest::testLinkedTypesAcceptedWhenRegistryUnavailable (phpunit). -->
 
 - **GIVEN** a schema with `configuration.linkedTypes: ["files", "notes"]`
 - **WHEN** the schema is saved after this change
@@ -965,6 +971,7 @@ Before this change, `CnObjectSidebar` showed all 5 hardcoded tabs regardless of 
 - **THEN** validation MUST NOT reject on read
 - **AND** a warning MUST be logged identifying the schema and the stale id
 - **AND** the `calendar` tab MUST simply not render (stage 1 registry filter drops it)
+- @e2e exclude a repair step with no screen of its own; asserted by phpunit:Repair\LogDanglingLinkedTypesTest::testDanglingTypeIsReportedWithTheSchemaSlugAndId (the warning names the schema and the stale id; the step finishes without rejecting) (the sidebar half is nextcloud-vue's)
 
 #### Scenario: Schema with mid-rollout linkedTypes ids (umbrella deployed, leaf pending)
 
@@ -974,6 +981,7 @@ Before this change, `CnObjectSidebar` showed all 5 hardcoded tabs regardless of 
 - **THEN** stage 1 registry filter MUST drop `mail` and `calendar` (no tabs rendered for those types)
 - **AND** the schema MUST NOT be modified by the umbrella's migration (auto-population only fires when `linkedTypes` is absent — present-but-stale is left intact for the leaves to satisfy on merge)
 - **AND** an admin-visible dashboard notice (or warning log per schema) MUST identify the schema and the unregistered ids so admins can audit during rollout
+- @e2e exclude a repair step with no screen of its own; asserted by phpunit:Repair\LogDanglingLinkedTypesTest::testMidRolloutIdsAreEachReportedAndTheSchemaIsLeftIntact (one warning per unregistered id naming the schema, the schema's linkedTypes unchanged) (the sidebar stage-1 filter is nextcloud-vue's)
 
 ---
 
@@ -995,6 +1003,7 @@ The change SHALL preserve the public API of `CnObjectSidebar` and the existing `
 - **WHEN** the schema is loaded after the change
 - **THEN** `linkedTypes` validation MUST pass
 - **AND** the schema MUST continue to limit integrations to the same two types
+- @e2e exclude engine behaviour with no screen of its own (run lifecycle, Petri-net core, document validation or API); asserted by phpunit:Db\SchemaLinkedTypesTest::testExistingSchemaWithLinkedTypesWorksUnchanged
 
 #### Scenario: Schema author can narrow the migrated defaults
 

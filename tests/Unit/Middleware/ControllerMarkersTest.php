@@ -30,7 +30,7 @@ use OCA\OpenRegister\Kernel\Contracts\Core\EnvelopedDefinitionControllerInterfac
 use OCA\OpenRegister\Kernel\Contracts\Core\SchemaChangeReportingControllerInterface;
 use OCA\OpenRegister\Middleware\AnonymousEnvelopeMiddleware;
 use OCA\OpenRegister\Middleware\SchemaChangeHeaderMiddleware;
-use OCA\OpenRegister\Kernel\Contracts\Core\ViewerReachInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\AnonymousRedactionInterface;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IRequest;
@@ -44,6 +44,7 @@ use ReflectionClass;
  * @covers \OCA\OpenRegister\Middleware\SchemaChangeHeaderMiddleware
  * @uses   \OCA\OpenRegister\Db\SchemaChangelog
  * @uses \OCA\OpenRegister\Db\Schema
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 final class ControllerMarkersTest extends TestCase {
 
@@ -88,7 +89,7 @@ final class ControllerMarkersTest extends TestCase {
 	private function redactionFor(Controller $controller): string {
 		$session = $this->createMock(IUserSession::class);
 		$session->method('getUser')->willReturn(null);
-		$envelope = $this->createMock(ViewerReachInterface::class);
+		$envelope = $this->createMock(AnonymousRedactionInterface::class);
 		$envelope->method('redactConfiguration')->willReturn(['as' => 'configuration']);
 		$envelope->method('redact')->willReturn(['as' => 'data']);
 

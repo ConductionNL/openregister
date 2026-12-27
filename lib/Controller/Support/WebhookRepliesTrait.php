@@ -27,7 +27,7 @@ use OCP\AppFramework\Http\JSONResponse;
 /**
  * The answers every webhook route refuses with, used as `self::`.
  *
- * @spec openspec/specs/webhook-management/spec.md
+ * @spec openspec/specs/webhook-payload-mapping/spec.md
  */
 trait WebhookRepliesTrait {
 

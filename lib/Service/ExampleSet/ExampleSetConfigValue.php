@@ -47,6 +47,16 @@ final class ExampleSetConfigValue {
 	public const KIND_GENERATED = 'generated';
 
 	/**
+	 * A value that quotes the run password: written as declared, recorded only as a fingerprint.
+	 */
+	public const KIND_SECRET = 'secret';
+
+	/**
+	 * A declared value that quotes the run password.
+	 */
+	private const QUOTES_PASSWORD = '/\{\{\s*set:\s*password\s*\}\}/';
+
+	/**
 	 * The app.
 	 *
 	 * @var string
@@ -94,6 +104,10 @@ final class ExampleSetConfigValue {
 
 		if (($entry['atLeast'] ?? false) === true) {
 			return self::KIND_FLOOR;
+		}
+
+		if (preg_match(self::QUOTES_PASSWORD, (string) ($entry['value'] ?? '')) === 1) {
+			return self::KIND_SECRET;
 		}
 
 		return self::KIND_EXACT;

@@ -31,11 +31,8 @@ namespace OCA\OpenRegister\Collaboration;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Kernel\Contracts\ObjectActivityAuditInterface;
 use OCA\OpenRegister\Kernel\Contracts\ObjectUpdateRightsInterface;
-use OCP\Collaboration\Resources\CollectionException;
 use OCP\Collaboration\Resources\ICollection;
 use OCP\Collaboration\Resources\IManager;
-use OCP\Collaboration\Resources\IResource;
-use OCP\Collaboration\Resources\ResourceException;
 use OCP\IUser;
 use Psr\Log\LoggerInterface;
 use Throwable;
@@ -108,6 +105,13 @@ class ObjectMembership {
 	public const ACTION_REMOVED = 'collection.removed';
 
 	/**
+	 * Reads and changes collections through core.
+	 *
+	 * @var ResourceCollections
+	 */
+	private readonly ResourceCollections $collections;
+
+	/**
 	 * Constructor.
 	 *
 	 * @param IManager                    $manager  Nextcloud's collaboration resources.
@@ -119,12 +123,13 @@ class ObjectMembership {
 	 * @spec openspec/specs/platform-collaboration-resources/spec.md#requirement-membership-is-changed-by-anyone-who-may-update-the-object-and-is-readable-from-it-req-pcr-002
 	 */
 	public function __construct(
-		private readonly IManager $manager,
+		IManager $manager,
 		private readonly ObjectResourceProvider $provider,
 		private readonly ObjectUpdateRightsInterface $rights,
 		private readonly ObjectActivityAuditInterface $audit,
 		private readonly LoggerInterface $logger,
 	) {
+		$this->collections = new ResourceCollections(manager: $manager);
 	}//end __construct()
 
 	/**
@@ -177,29 +182,13 @@ class ObjectMembership {
 			return self::FORBIDDEN;
 		}
 
-		$collection = $this->collectionFor(collectionId: $collectionId, actor: $actor);
+		$collection = $this->collections->collectionFor(collectionId: $collectionId, actor: $actor);
 		if ($collection === null) {
 			return self::NO_COLLECTION;
 		}
 
 		return $this->apply(object: $object, collection: $collection, resourceId: $resourceId, adding: $adding);
 	}//end change()
-
-	/**
-	 * The collection as the actor sees it, or null when core does not give it to them.
-	 *
-	 * @param int   $collectionId The collection.
-	 * @param IUser $actor        The actor.
-	 *
-	 * @return ICollection|null
-	 */
-	private function collectionFor(int $collectionId, IUser $actor): ?ICollection {
-		try {
-			return $this->manager->getCollectionForUser($collectionId, $actor);
-		} catch (CollectionException $e) {
-			return null;
-		}
-	}//end collectionFor()
 
 	/**
 	 * Change the membership when it differs from what was asked, and audit the change.
@@ -216,8 +205,11 @@ class ObjectMembership {
 			return self::UNCHANGED;
 		}
 
-		$resource = $this->manager->createResource(ObjectResourceProvider::TYPE, $resourceId);
-		if ($this->write(collection: $collection, resource: $resource, adding: $adding) === false) {
+		$changed = match ($adding) {
+			true => $this->collections->add(collection: $collection, resourceId: $resourceId),
+			false => $this->collections->remove(collection: $collection, resourceId: $resourceId),
+		};
+		if ($changed === false) {
 			return self::UNCHANGED;
 		}
 
@@ -225,32 +217,6 @@ class ObjectMembership {
 
 		return self::CHANGED;
 	}//end apply()
-
-	/**
-	 * Add the resource to the collection or remove it; false when core refuses.
-	 *
-	 * @param ICollection $collection The collection.
-	 * @param IResource   $resource   The object's resource.
-	 * @param bool        $adding     True to add, false to remove.
-	 *
-	 * @return bool
-	 */
-	private function write(ICollection $collection, IResource $resource, bool $adding): bool {
-		try {
-			if ($adding === true) {
-				$collection->addResource($resource);
-			}
-
-			if ($adding === false) {
-				$collection->removeResource($resource);
-			}
-		} catch (ResourceException $e) {
-			// Core refuses a duplicate add; the membership is what was asked for.
-			return false;
-		}
-
-		return true;
-	}//end write()
 
 	/**
 	 * Whether the actor holds `update` on the object; a check that cannot run says no.

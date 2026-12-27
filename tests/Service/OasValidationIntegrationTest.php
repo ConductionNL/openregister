@@ -307,7 +307,7 @@ class OasValidationIntegrationTest extends TestCase {
 		// Inject an invalid server URL after generation by short-circuiting
 		// through reflection — simulates the case where a plugin or future
 		// refactor breaks the absolute-URL invariant. Rather than mutating
-		// shared state, we invoke validateServerUrls via reflection on a
+		// shared state, we invoke validateOasIntegrity via reflection on a
 		// copy of the OAS array.
 		$register = $this->makeRegister();
 		$schema = $this->makeSchema('Module', ['title' => ['type' => 'string']]);
@@ -332,7 +332,7 @@ class OasValidationIntegrationTest extends TestCase {
 		$reportProp->setAccessible(true);
 		$reportProp->setValue($service, new OasValidationReport());
 
-		$validate = $reflection->getMethod('validateServerUrls');
+		$validate = $reflection->getMethod('validateOasIntegrity');
 		$validate->setAccessible(true);
 		$validate->invoke($service);
 

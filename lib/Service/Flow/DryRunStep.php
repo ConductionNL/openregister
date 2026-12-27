@@ -51,4 +51,20 @@ final class DryRunStep {
 	public function nodeCall(): FlowNodeCall {
 		return new FlowNodeCall(items: $this->items, config: $this->config, context: $this->context);
 	}//end nodeCall()
+
+	/**
+	 * Put `performed: false` on the step's run-log entry, when the context carries its report handle.
+	 *
+	 * So a stored dry run shows a described step was passed through, not performed.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/flow-engine-sync-readiness/specs/flow-sync-dry-run/spec.md#requirement-a-dry-run-is-a-stored-inspectable-run-req-fesr-003
+	 */
+	public function markNotPerformed(): void {
+		$report = ($this->context[FlowStepReport::CONTEXT_KEY] ?? null);
+		if ($report instanceof FlowStepReport) {
+			$report->put(key: 'performed', value: false);
+		}
+	}//end markNotPerformed()
 }//end class

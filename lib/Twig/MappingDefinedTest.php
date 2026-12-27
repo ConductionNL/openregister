@@ -23,7 +23,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/flow-mapping-engine-traps/specs/flow-mapping/spec.md
+ * @spec openspec/changes/archive/2026-12-24-flow-mapping-engine-traps/specs/flow-mapping/spec.md
  */
 
 declare(strict_types=1);
@@ -40,7 +40,7 @@ use Twig\TwigTest;
 /**
  * Compiles `x is defined` for a simple and for any other expression.
  *
- * @spec openspec/changes/flow-mapping-engine-traps/specs/flow-mapping/spec.md
+ * @spec openspec/changes/archive/2026-12-24-flow-mapping-engine-traps/specs/flow-mapping/spec.md
  */
 final class MappingDefinedTest extends TestExpression {
 
@@ -68,7 +68,7 @@ final class MappingDefinedTest extends TestExpression {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/flow-mapping-engine-traps/specs/flow-mapping/spec.md
+	 * @spec openspec/changes/archive/2026-12-24-flow-mapping-engine-traps/specs/flow-mapping/spec.md
 	 */
 	#[\Override]
 	public function compile(Compiler $compiler): void {
@@ -86,7 +86,7 @@ final class MappingDefinedTest extends TestExpression {
 	 *
 	 * @return array<int, string> No child names.
 	 *
-	 * @spec openspec/changes/flow-mapping-engine-traps/specs/flow-mapping/spec.md
+	 * @spec openspec/changes/archive/2026-12-24-flow-mapping-engine-traps/specs/flow-mapping/spec.md
 	 */
 	#[\Override]
 	public function getStringCoercedChildNames(): array {

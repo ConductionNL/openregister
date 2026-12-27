@@ -1612,4 +1612,86 @@ class FlowControllerTest extends TestCase {
 
 		$this->assertSame([401, ['error' => 'Not signed in.']], [$response->getStatus(), $response->getData()]);
 	}//end testCreateRefusesWhenTheSessionEndsBeforeTheStepCheck()
+
+	/**
+	 * Update a scheduled, enabled flow through a controller whose version service answers $versions.
+	 *
+	 * @param array<int, \OCA\OpenRegister\Db\FlowVersion> $versions The flow's versions.
+	 *
+	 * @return array<string, mixed> The response body.
+	 */
+	private function enableScheduledFlow(array $versions): array {
+		$flow = new Flow();
+		$flow->setUuid('flow-1');
+		$flow->setEnabled(true);
+		$flow->setTrigger(Flow::TRIGGER_SCHEDULE);
+		$this->flows->method('find')->willReturn(new Flow());
+		$this->flows->method('save')->willReturn($flow);
+		$this->flows->method('issuedWebhookSecrets')->willReturn([]);
+		$this->request->method('getParams')->willReturn(['enabled' => true]);
+		$this->preflight->method('inspect')->willReturn(['blocking' => [], 'warnings' => []]);
+
+		$versionService = $this->createMock(\OCA\OpenRegister\Service\Flow\FlowVersionService::class);
+		$versionService->method('versionsOf')->with('flow-1')->willReturn($versions);
+
+		$controller = FlowControllerFactory::create(
+			'openregister',
+			$this->request,
+			$this->createMock(EventCatalogService::class),
+			$this->nodes,
+			$this->createMock(\OCA\OpenRegister\Db\FlowStateMapper::class),
+			$this->preflight,
+			$this->flows,
+			$this->access($this->userSession, $this->groupManager, $this->actionAuth),
+			$versionService
+		);
+
+		$response = $controller->update(id: 'flow-1');
+		$this->assertSame(200, $response->getStatus());
+
+		return $response->getData();
+	}//end enableScheduledFlow()
+
+	/**
+	 * A version in the given lifecycle state.
+	 *
+	 * @param string $status The version's status.
+	 *
+	 * @return \OCA\OpenRegister\Db\FlowVersion The version.
+	 */
+	private function versionIn(string $status): \OCA\OpenRegister\Db\FlowVersion {
+		$version = new \OCA\OpenRegister\Db\FlowVersion();
+		$version->setStatus($status);
+
+		return $version;
+	}//end versionIn()
+
+	/**
+	 * Enabling a scheduled flow that has only a draft says it will not fire until a version is published.
+	 *
+	 * @return void
+	 */
+	public function testEnablingAnUnpublishedScheduledFlowWarnsItWillNotFire(): void {
+		$data = $this->enableScheduledFlow(versions: [$this->versionIn(status: \OCA\OpenRegister\Db\FlowVersion::STATUS_DRAFT)]);
+
+		$this->assertCount(1, $data['warnings']);
+		$this->assertSame(\OCA\OpenRegister\Service\Flow\FlowLifecycleRefused::REASON_NO_PUBLISHED_VERSION, $data['warnings'][0]['reason']);
+		$this->assertStringContainsString('will not fire', $data['warnings'][0]['detail']);
+	}//end testEnablingAnUnpublishedScheduledFlowWarnsItWillNotFire()
+
+	/**
+	 * A scheduled flow with a published version, even under an open draft, gets no such warning.
+	 *
+	 * @return void
+	 */
+	public function testAPublishedScheduledFlowGetsNoUnpublishedWarning(): void {
+		$data = $this->enableScheduledFlow(
+			versions: [
+				$this->versionIn(status: \OCA\OpenRegister\Db\FlowVersion::STATUS_DRAFT),
+				$this->versionIn(status: \OCA\OpenRegister\Db\FlowVersion::STATUS_PUBLISHED),
+			]
+		);
+
+		$this->assertSame([], $data['warnings']);
+	}//end testAPublishedScheduledFlowGetsNoUnpublishedWarning()
 }//end class

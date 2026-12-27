@@ -12,6 +12,7 @@ namespace OCA\OpenRegister\Tests\Unit\Db\MagicMapper;
 use OCA\OpenRegister\Db\MagicMapper\AliasedRows;
 use OCA\OpenRegister\Db\MagicMapper\MagicRbacHandler;
 use OCA\OpenRegister\Db\MagicMapper\RbacAccessCall;
+use OCA\OpenRegister\Db\MagicMapper\RbacRowPredicate;
 use OCA\OpenRegister\Db\MagicMapper\RbacFilterCall;
 use OCA\OpenRegister\Db\MagicMapper\RbacResolvers;
 use OCA\OpenRegister\Db\Schema;
@@ -78,6 +79,7 @@ use OCA\OpenRegister\Db\MagicMapper\MagicRbacSupport;
  * @uses \OCA\OpenRegister\Service\Confidentiality\ConfidentialityReadGate
  * @uses \OCA\OpenRegister\Service\Rbac\ClassificationCaller
  * @uses \OCA\OpenRegister\Service\Rbac\ClassificationListTerm
+ * @uses \OCA\OpenRegister\Service\Rbac\ClassificationClearances
  * @uses \OCA\OpenRegister\Service\Rbac\ClearanceResolver
  * @uses \OCA\OpenRegister\Service\Rbac\TokenGrantNarrower
  * @uses \OCA\OpenRegister\Service\Rbac\UndecidablePosture
@@ -306,7 +308,7 @@ class RuleKeyColumnsGoldenTest extends TestCase {
 		return [
 			'union'    => $handler->buildRbacConditionsSql((new RbacAccessCall(schema: $allow))->forAction('read'))['conditions'],
 			'aliased'  => $handler->buildRbacPredicateForAlias(schema: $allow, rows: new AliasedRows(alias: 'r0')),
-			'row'      => $handler->buildRbacRowPredicateSql((new RbacAccessCall(schema: $allow))),
+			'row'      => (new RbacRowPredicate($handler))->forCall((new RbacAccessCall(schema: $allow))),
 			'crossSql' => $handler->getCrossOrganisationBranchSql(schema: $cross),
 			'crossQb'  => (string)$handler->getCrossOrganisationBranch($this->queryBuilder(), $cross),
 			'qb'       => $wheres,

@@ -11,13 +11,16 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Object;
 
 use OCA\OpenRegister\Db\AuditTrailMapper;
 use OCA\OpenRegister\Db\ObjectEntity;
+use OCA\OpenRegister\Kernel\Contracts\Core\ReadHistoryInterface;
 use OCA\OpenRegister\Service\Object\GetObject;
+use OCA\OpenRegister\Service\Object\GetObjectReadAudit;
 use OCA\OpenRegister\Tests\Support\AuditTrailListing;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
 
 /**
  * @covers \OCA\OpenRegister\Service\Object\GetObject
+ * @uses \OCA\OpenRegister\Service\Object\GetObjectReadAudit
  * @uses   \OCA\OpenRegister\Db\ObjectEntity
  * @uses \OCA\OpenRegister\Kernel\Contracts\ListQuery
  * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
@@ -61,8 +64,9 @@ class GetObjectFindLogsTest extends TestCase {
 		));
 
 		$handler = (new ReflectionClass(GetObject::class))->newInstanceWithoutConstructor();
-		$property = (new ReflectionClass(GetObject::class))->getProperty('auditTrailMapper');
-		$property->setValue($handler, $audit);
+		$property = (new ReflectionClass(GetObject::class))->getProperty('audit');
+		$history = $this->createMock(ReadHistoryInterface::class);
+		$property->setValue($handler, new GetObjectReadAudit($audit, $history));
 
 		$object = new ObjectEntity();
 		$object->setUuid('u-1');
@@ -89,8 +93,9 @@ class GetObjectFindLogsTest extends TestCase {
 		));
 
 		$handler = (new ReflectionClass(GetObject::class))->newInstanceWithoutConstructor();
-		$property = (new ReflectionClass(GetObject::class))->getProperty('auditTrailMapper');
-		$property->setValue($handler, $audit);
+		$property = (new ReflectionClass(GetObject::class))->getProperty('audit');
+		$history = $this->createMock(ReadHistoryInterface::class);
+		$property->setValue($handler, new GetObjectReadAudit($audit, $history));
 
 		$object = new ObjectEntity();
 		$object->setId(9);

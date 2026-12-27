@@ -24,7 +24,6 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service;
 
-use DateTime;
 use OCA\OpenRegister\Db\MigrationPack;
 use OCA\OpenRegister\Db\MigrationPackMapperInterface;
 use OCA\OpenRegister\Exception\BuiltinPackSlugLockedException;
@@ -209,8 +208,7 @@ class MigrationPackService implements MigrationPackServiceInterface {
 		$pack = new MigrationPack();
 		$this->applyDefinition(pack: $pack, definition: $definition);
 		$pack->setOwner($ownerUid);
-		$pack->setCreatedAt(new DateTime());
-		$pack->setUpdatedAt(new DateTime());
+		$pack->stampCreated();
 
 		return $pack;
 	}//end newPack()
@@ -267,7 +265,7 @@ class MigrationPackService implements MigrationPackServiceInterface {
 		$this->admitSlugChange(pack: $pack, slug: (string)$definition['id']);
 
 		$this->applyDefinition(pack: $pack, definition: $definition);
-		$pack->setUpdatedAt(new DateTime());
+		$pack->stampSaved();
 
 		return $this->mapper->update(entity: $pack);
 	}//end revise()

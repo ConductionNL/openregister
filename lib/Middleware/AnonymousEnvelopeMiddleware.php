@@ -23,7 +23,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Middleware;
 
 use OCA\OpenRegister\Kernel\Contracts\Core\EnvelopedDefinitionControllerInterface;
-use OCA\OpenRegister\Kernel\Contracts\Core\ViewerReachInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\AnonymousRedactionInterface;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http\DataResponse;
 use OCP\AppFramework\Http\JSONResponse;
@@ -46,13 +46,13 @@ class AnonymousEnvelopeMiddleware extends Middleware {
 	 * Constructor.
 	 *
 	 * @param IUserSession         $userSession The session that says who is asking.
-	 * @param ViewerReachInterface $envelope    The filter for an anonymous caller's answer (Core's viewer-reach port).
+	 * @param AnonymousRedactionInterface $envelope    The filter for an anonymous caller's answer (Core's anonymous-redaction port).
 	 *
 	 * @return void
 	 */
 	public function __construct(
 		private readonly IUserSession $userSession,
-		private readonly ViewerReachInterface $envelope,
+		private readonly AnonymousRedactionInterface $envelope,
 	) {
 	}//end __construct()
 

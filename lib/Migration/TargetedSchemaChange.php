@@ -28,9 +28,9 @@ use Doctrine\DBAL\Schema\Schema;
 use Doctrine\DBAL\Types\StringType;
 use Doctrine\DBAL\Types\Type;
 use OC\DB\Connection;
+use OC\DB\ConnectionAdapter;
 use OC\DB\SchemaWrapper;
 use OCP\DB\ISchemaWrapper;
-use OCP\Server;
 
 /**
  * One migration step's change to the database, worked out from the tables the step touched.
@@ -60,23 +60,41 @@ final class TargetedSchemaChange {
 	private readonly SchemaWrapper $wrapper;
 
 	/**
-	 * A change on the server's own connection, for a caller outside a migration (a repair step).
+	 * Nextcloud's database connection the change reads and writes through.
 	 *
-	 * @return self
+	 * @var Connection
 	 */
-	public static function onTheServer(): self {
-		return new self(connection: Server::get(Connection::class));
-	}//end onTheServer()
+	private readonly Connection $connection;
 
 	/**
 	 * Constructor.
 	 *
-	 * @param Connection $connection Nextcloud's database connection.
+	 * Anything other than Nextcloud's own connection or its adapter is refused with a TypeError.
+	 *
+	 * @param object $connection Nextcloud's database connection, or the adapter around it that a
+	 *                           repair step is injected with as its database connection.
 	 */
-	public function __construct(private readonly Connection $connection) {
-		$this->schema = new TargetedSchema(manager: $connection->createSchemaManager());
-		$this->wrapper = new SchemaWrapper($connection, $this->schema);
+	public function __construct(object $connection) {
+		$this->connection = $this->serverConnection(connection: $connection);
+		$this->schema = new TargetedSchema(manager: $this->connection->createSchemaManager());
+		$this->wrapper = new SchemaWrapper($this->connection, $this->schema);
 	}//end __construct()
+
+	/**
+	 * Nextcloud's own connection: the one given, or the one behind its adapter.
+	 *
+	 * @param object $connection The connection the caller holds.
+	 *
+	 * @return Connection
+	 */
+	private function serverConnection(object $connection): Connection {
+		if ($connection instanceof ConnectionAdapter) {
+			return $connection->getInner();
+		}
+
+		// Anything that is not Nextcloud's own connection is refused here by the return type (a TypeError).
+		return $connection;
+	}//end serverConnection()
 
 	/**
 	 * The schema wrapper to hand the step.

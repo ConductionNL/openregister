@@ -43,6 +43,9 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
  * Every branch of a correction.
  *
  * @covers \OCA\OpenRegister\Service\Object\CorrectionService
+ * @covers \OCA\OpenRegister\Service\Object\CorrectionAuditing
+ * @covers \OCA\OpenRegister\Service\Object\Correction
+ * @covers \OCA\OpenRegister\Service\Object\CorrectionTarget
  * @uses \OCA\OpenRegister\Service\Object\CorrectionAuditing
  * @uses \OCA\OpenRegister\Service\Object\CorrectionTarget
  * @uses \OCA\OpenRegister\Exception\NotAuthorizedException

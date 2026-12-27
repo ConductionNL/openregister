@@ -108,6 +108,8 @@ use Psr\Log\NullLogger;
 #[UsesClass(\OCA\OpenRegister\Notifications\Service\Notification\PlaceholderValues::class)]
 #[UsesClass(\OCA\OpenRegister\Notifications\Service\Notification\TaskActionLinks::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Object\PermissionCheckOptions::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Notifications\Service\Notification\GroupRecipients::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Notifications\Service\Notification\WatcherRecipients::class)]
 class AnnotationNotificationDispatcherNoteAddedTest extends TestCase {
 
 	/**

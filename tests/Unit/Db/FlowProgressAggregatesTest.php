@@ -46,6 +46,7 @@ use PHPUnit\Framework\TestCase;
  * @covers \OCA\OpenRegister\Db\FlowRunStepMapper
  * @covers \OCA\OpenRegister\Db\TaskMapper
  * @covers \OCA\OpenRegister\Db\StoredMomentTrait
+ * @uses \OCA\OpenRegister\Db\FlowRun\FlowRunMapperSupport
  * @uses \OCA\OpenRegister\Db\TaskInboxCriteria
  * @uses \OCA\OpenRegister\Db\TaskInboxAnchor
  * @uses \OCA\OpenRegister\Db\TaskInboxAudience

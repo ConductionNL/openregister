@@ -26,6 +26,8 @@ use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Event\ObjectCreatingEvent;
 use OCA\OpenRegister\Event\ObjectUpdatingEvent;
+use OCA\OpenRegister\Service\Schemas\UniqueConflict;
+use OCA\OpenRegister\Service\Schemas\UniqueConstraintEvaluatorInterface;
 
 /**
  * One write being checked against a schema's named uniqueness constraints.
@@ -64,4 +66,19 @@ final class UniqueConstraintRun {
 	 * @var array<string,mixed>
 	 */
 	public array $data = [];
+
+	/**
+	 * The message describing a breach of one constraint by this write.
+	 *
+	 * @param UniqueConstraintEvaluatorInterface $evaluator Words the breach.
+	 * @param array{constraint: array<string,mixed>, conflict: string} $breach The breached constraint and the uuid of the object it collides with.
+	 *
+	 * @return string The breach message.
+	 */
+	public function describeBreach(UniqueConstraintEvaluatorInterface $evaluator, array $breach): string {
+		return $evaluator->describeBreach(
+			constraint: $breach['constraint'],
+			conflict: new UniqueConflict(object: $this->data, conflictingId: $breach['conflict'])
+		);
+	}//end describeBreach()
 }//end class

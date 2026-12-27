@@ -58,6 +58,9 @@ use Psr\Log\LoggerInterface;
 
 /**
  * @covers \OCA\OpenRegister\Service\Flow\FlowService
+ * @uses \OCA\OpenRegister\Service\Flow\FlowAdoption
+ * @uses \OCA\OpenRegister\Service\Flow\FlowSave
+ * @uses \OCA\OpenRegister\Service\Flow\FlowSaveTarget
  * @covers \OCA\OpenRegister\Service\Flow\FlowNodeRightsGuard
  * @uses \OCA\OpenRegister\Db\Flow
  * @uses \OCA\OpenRegister\Db\Flow\FlowViewer

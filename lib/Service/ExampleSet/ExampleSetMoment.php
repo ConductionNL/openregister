@@ -170,7 +170,7 @@ class ExampleSetMoment {
 	 *
 	 * @return DateTimeImmutable The month's first day, at the install day's time.
 	 *
-	 * @spec openspec/changes/example-set-month-dates/specs/example-sets/spec.md#requirement-a-date-may-be-anchored-to-a-month-req-exs-027
+	 * @spec openspec/specs/example-sets/spec.md#requirement-a-date-may-be-anchored-to-a-month-req-exs-027
 	 */
 	private function monthStart(DateTimeImmutable $today, int $months): DateTimeImmutable {
 		$first = $today->setDate((int) $today->format('Y'), (int) $today->format('n'), 1);
@@ -186,7 +186,7 @@ class ExampleSetMoment {
 	 *
 	 * @return string|null `2026-09`, or null without an install day or when malformed.
 	 *
-	 * @spec openspec/changes/example-set-month-dates/specs/example-sets/spec.md#requirement-a-placeholder-may-name-a-month-req-exs-028
+	 * @spec openspec/specs/example-sets/spec.md#requirement-a-placeholder-may-name-a-month-req-exs-028
 	 */
 	public function month(string $rest, mixed $today): ?string {
 		if (($today instanceof DateTimeImmutable) === false || preg_match('/^m(?<month>[+-]\d{1,2})$/', $rest, $match) !== 1) {

@@ -39,7 +39,6 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Gdpr\Erasure;
 
-use DateTimeImmutable;
 use OCA\OpenRegister\Db\ErasurePreview;
 use OCA\OpenRegister\Service\Gdpr\DataSubjectRequestService;
 use OCA\OpenRegister\Service\Gdpr\SubjectMatch;
@@ -173,7 +172,7 @@ class ErasureRunner implements ErasureRunnerInterface {
 			'request' => $run->record->getRequestId(),
 			'subject' => $run->subject(),
 			'eraseMode' => $run->mode(),
-			'ranAt' => (new DateTimeImmutable())->format(DATE_ATOM),
+			'ranAt' => date(DATE_ATOM),
 		];
 
 		return array_merge($outcome, array_fill_keys(self::OUTCOME_BUCKETS, []));

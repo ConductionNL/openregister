@@ -50,7 +50,6 @@ use OCP\AppFramework\Http\Attribute\NoAdminRequired;
 use OCP\AppFramework\Http\Attribute\NoCSRFRequired;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IRequest;
-use Psr\Log\LoggerInterface;
 
 /**
  * Handoff availability + execution endpoints.
@@ -71,18 +70,11 @@ class HandoffController extends Controller {
 	];
 
 	/**
-	 * The handoff engine.
+	 * The controller's collaborators.
 	 *
-	 * @var HandoffServiceInterface
+	 * @var HandoffControllerServices
 	 */
-	private readonly HandoffServiceInterface $handoffService;
-
-	/**
-	 * Structured logging.
-	 *
-	 * @var LoggerInterface
-	 */
-	private readonly LoggerInterface $logger;
+	private readonly HandoffControllerServices $services;
 
 	/**
 	 * Constructor.
@@ -95,8 +87,7 @@ class HandoffController extends Controller {
 		HandoffControllerServices $services,
 	) {
 		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
-		$this->handoffService = $services->handoffService;
-		$this->logger = $services->logger;
+		$this->services = $services;
 	}//end __construct()
 
 	/**
@@ -134,7 +125,7 @@ class HandoffController extends Controller {
 	 */
 	private function availabilityForObject(ObjectRef $ref): JSONResponse {
 		try {
-			$handoffs = $this->handoffService->listAvailability(
+			$handoffs = $this->services->handoffService->listAvailability(
 				ref: new HandoffSourceRef(register: (string)$ref->register, schema: (string)$ref->schema, id: $ref->id)
 			);
 			return new JSONResponse(data: ['handoffs' => $handoffs]);
@@ -182,7 +173,8 @@ class HandoffController extends Controller {
 	 */
 	private function executeForObject(ObjectRef $ref, string $handoffId): JSONResponse {
 		try {
-			$result = $this->handoffService->execute(register: (string)$ref->register, schema: (string)$ref->schema, id: $ref->id, handoffId: $handoffId);
+			$engine = $this->services->handoffService;
+			$result = $engine->execute(register: (string)$ref->register, schema: (string)$ref->schema, id: $ref->id, handoffId: $handoffId);
 			return new JSONResponse(data: $result, statusCode: $this->executedStatus(result: $result));
 		} catch (HandoffException $e) {
 			return $this->handoffRefusal(e: $e);
@@ -268,7 +260,7 @@ class HandoffController extends Controller {
 	 * @return JSONResponse The 500.
 	 */
 	private function internalError(\Throwable $e, string $operation): JSONResponse {
-		$this->logger->error(
+		$this->services->logger->error(
 			message: '[HandoffController] ' . $operation . ' failed: ' . $e->getMessage(),
 			context: ['file' => __FILE__, 'line' => __LINE__, 'exception' => $e]
 		);

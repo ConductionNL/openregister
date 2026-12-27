@@ -16,7 +16,27 @@ jest.mock('@nextcloud/l10n', () => ({
 		s.replace(/{(\w+)}/g, (m, k) => (k in vars ? String(vars[k]) : m)),
 	translatePlural: (app, s) => s,
 }))
+jest.mock('@nextcloud/dialogs', () => ({
+	showError: jest.fn(),
+	showSuccess: jest.fn(),
+}))
 jest.mock('@conduction/nextcloud-vue', () => ({
+	CnDetailGrid: {
+		name: 'CnDetailGrid',
+		props: ['items'],
+		render() {
+			const { h } = require('vue')
+			return h(
+				'x-CnDetailGrid',
+				this.items.map((item, index) =>
+					h('div', { class: 'identifier-row' }, [
+						h('span', { class: 'identifier-label' }, item.label),
+						this.$slots[`item-${index}`]?.({ item, index }),
+					]),
+				),
+			)
+		},
+	},
 	CnDetailPage: {
 		name: 'CnDetailPage',
 		props: [
@@ -539,6 +559,52 @@ describe('RegisterDetail mounted', () => {
 			true,
 		)
 		expect(wrapper.findAll('.card')).toHaveLength(2)
+	})
+})
+
+describe('RegisterDetail identifiers', () => {
+	const { showSuccess, showError } = jest.requireMock('@nextcloud/dialogs')
+
+	it('shows the ID, UUID and slug, each labelled', async () => {
+		const wrapper = await mounted({
+			id: 4,
+			uuid: 'u-4',
+			slug: 'zaken',
+			title: 'Zaken',
+			schemas: [],
+		})
+
+		const rows = wrapper.findAll('.identifier-row')
+		expect(rows.map((row) => row.find('.identifier-label').text())).toEqual([
+			'ID',
+			'UUID',
+			'Slug',
+		])
+		expect(rows.map((row) => row.find('code').text())).toEqual([
+			'4',
+			'u-4',
+			'zaken',
+		])
+	})
+
+	it('copies an identifier and confirms it', async () => {
+		const writeText = jest.fn(() => Promise.resolve())
+		Object.assign(navigator, { clipboard: { writeText } })
+		const wrapper = await mounted({ id: 4, uuid: 'u-4', title: 'Zaken', schemas: [] })
+
+		await wrapper.find('[data-testid="register-copy-uuid"]').trigger('click')
+		await flushPromises()
+
+		expect(writeText).toHaveBeenCalledWith('u-4')
+		expect(showSuccess).toHaveBeenCalledWith('Copied')
+		expect(showError).not.toHaveBeenCalled()
+	})
+
+	it('leaves out the slug row of a register without a slug', async () => {
+		const wrapper = await mounted({ id: 4, uuid: 'u-4', slug: null, title: 'Zaken', schemas: [] })
+
+		expect(wrapper.find('[data-testid="register-copy-slug"]').exists()).toBe(false)
+		expect(wrapper.findAll('.identifier-row')).toHaveLength(2)
 	})
 })
 

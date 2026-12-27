@@ -52,7 +52,7 @@ class SchemaDeletionServiceReclaimFailureTest extends TestCase {
 				$this->callback(static fn (array $ctx): bool => $ctx['schemaId'] === 42 && $ctx['error'] === 'catalog offline')
 			);
 
-		$service = new SchemaDeletionService(
+		$service = \OCA\OpenRegister\Tests\Unit\Service\Support\SchemaDeletionServices::make(
 			$db,
 			new SchemaDeletionStores(
 				tables: $magic,

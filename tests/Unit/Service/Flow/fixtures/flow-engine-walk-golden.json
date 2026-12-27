@@ -48,6 +48,22 @@
                     "startedAt": "~",
                     "type": "t.two",
                     "status": "failed",
+                    "itemsIn": 1,
+                    "input": {
+                        "count": 1,
+                        "truncated": false,
+                        "items": [
+                            {
+                                "json": {
+                                    "n": 1
+                                },
+                                "binary": [],
+                                "pairedItem": {
+                                    "item": 0
+                                }
+                            }
+                        ]
+                    },
                     "error": "boom at two",
                     "durationMs": "~"
                 },
@@ -260,6 +276,22 @@
                     "startedAt": "~",
                     "type": "t.hearing",
                     "status": "failed",
+                    "itemsIn": 1,
+                    "input": {
+                        "count": 1,
+                        "truncated": false,
+                        "items": [
+                            {
+                                "json": {
+                                    "n": 1
+                                },
+                                "binary": [],
+                                "pairedItem": {
+                                    "item": 0
+                                }
+                            }
+                        ]
+                    },
                     "error": "boom at hearing",
                     "durationMs": "~"
                 },
@@ -445,6 +477,22 @@
                     "startedAt": "~",
                     "type": "t.two",
                     "status": "failed",
+                    "itemsIn": 1,
+                    "input": {
+                        "count": 1,
+                        "truncated": false,
+                        "items": [
+                            {
+                                "json": {
+                                    "n": 1
+                                },
+                                "binary": [],
+                                "pairedItem": {
+                                    "item": 0
+                                }
+                            }
+                        ]
+                    },
                     "error": "boom at two",
                     "durationMs": "~"
                 }
@@ -602,6 +650,22 @@
                     "startedAt": "~",
                     "type": "t.hearing",
                     "status": "failed",
+                    "itemsIn": 1,
+                    "input": {
+                        "count": 1,
+                        "truncated": false,
+                        "items": [
+                            {
+                                "json": {
+                                    "n": 1
+                                },
+                                "binary": [],
+                                "pairedItem": {
+                                    "item": 0
+                                }
+                            }
+                        ]
+                    },
                     "error": "boom at hearing",
                     "durationMs": "~"
                 }
@@ -732,6 +796,22 @@
                     "startedAt": "~",
                     "type": "t.two",
                     "status": "failed",
+                    "itemsIn": 1,
+                    "input": {
+                        "count": 1,
+                        "truncated": false,
+                        "items": [
+                            {
+                                "json": {
+                                    "n": 1
+                                },
+                                "binary": [],
+                                "pairedItem": {
+                                    "item": 0
+                                }
+                            }
+                        ]
+                    },
                     "error": "boom at two",
                     "durationMs": "~"
                 }
@@ -3349,6 +3429,22 @@
                     "startedAt": "~",
                     "type": "t.three",
                     "status": "failed",
+                    "itemsIn": 1,
+                    "input": {
+                        "count": 1,
+                        "truncated": false,
+                        "items": [
+                            {
+                                "json": {
+                                    "n": 1
+                                },
+                                "binary": [],
+                                "pairedItem": {
+                                    "item": 0
+                                }
+                            }
+                        ]
+                    },
                     "error": "boom at three",
                     "durationMs": "~",
                     "report": {
@@ -3904,6 +4000,22 @@
                     "startedAt": "~",
                     "type": "t.advice",
                     "status": "failed",
+                    "itemsIn": 1,
+                    "input": {
+                        "count": 1,
+                        "truncated": false,
+                        "items": [
+                            {
+                                "json": {
+                                    "n": 1
+                                },
+                                "binary": [],
+                                "pairedItem": {
+                                    "item": 0
+                                }
+                            }
+                        ]
+                    },
                     "error": "boom at advice",
                     "durationMs": "~"
                 }
@@ -5070,6 +5182,22 @@
                     "startedAt": "~",
                     "type": "t.two",
                     "status": "failed",
+                    "itemsIn": 1,
+                    "input": {
+                        "count": 1,
+                        "truncated": false,
+                        "items": [
+                            {
+                                "json": {
+                                    "n": 1
+                                },
+                                "binary": [],
+                                "pairedItem": {
+                                    "item": 0
+                                }
+                            }
+                        ]
+                    },
                     "error": "boom at two",
                     "durationMs": "~",
                     "recorded": true,
@@ -5324,6 +5452,22 @@
                     "startedAt": "~",
                     "type": "t.two",
                     "status": "failed",
+                    "itemsIn": 1,
+                    "input": {
+                        "count": 1,
+                        "truncated": false,
+                        "items": [
+                            {
+                                "json": {
+                                    "n": 1
+                                },
+                                "binary": [],
+                                "pairedItem": {
+                                    "item": 0
+                                }
+                            }
+                        ]
+                    },
                     "error": "boom at two",
                     "durationMs": "~"
                 },
@@ -5569,6 +5713,22 @@
                     "startedAt": "~",
                     "type": "t.hearing",
                     "status": "failed",
+                    "itemsIn": 1,
+                    "input": {
+                        "count": 1,
+                        "truncated": false,
+                        "items": [
+                            {
+                                "json": {
+                                    "n": 1
+                                },
+                                "binary": [],
+                                "pairedItem": {
+                                    "item": 0
+                                }
+                            }
+                        ]
+                    },
                     "error": "boom at hearing",
                     "durationMs": "~",
                     "recorded": true,
@@ -5938,6 +6098,22 @@
                     "startedAt": "~",
                     "type": "t.hearing",
                     "status": "failed",
+                    "itemsIn": 1,
+                    "input": {
+                        "count": 1,
+                        "truncated": false,
+                        "items": [
+                            {
+                                "json": {
+                                    "n": 1
+                                },
+                                "binary": [],
+                                "pairedItem": {
+                                    "item": 0
+                                }
+                            }
+                        ]
+                    },
                     "error": "boom at hearing",
                     "durationMs": "~"
                 },
@@ -6161,6 +6337,22 @@
                     "startedAt": "~",
                     "type": "t.two",
                     "status": "failed",
+                    "itemsIn": 1,
+                    "input": {
+                        "count": 1,
+                        "truncated": false,
+                        "items": [
+                            {
+                                "json": {
+                                    "n": 1
+                                },
+                                "binary": [],
+                                "pairedItem": {
+                                    "item": 0
+                                }
+                            }
+                        ]
+                    },
                     "error": "boom at two",
                     "durationMs": "~",
                     "streamId": "s1",
@@ -6454,6 +6646,22 @@
                     "startedAt": "~",
                     "type": "t.hearing",
                     "status": "failed",
+                    "itemsIn": 1,
+                    "input": {
+                        "count": 1,
+                        "truncated": false,
+                        "items": [
+                            {
+                                "json": {
+                                    "n": 1
+                                },
+                                "binary": [],
+                                "pairedItem": {
+                                    "item": 0
+                                }
+                            }
+                        ]
+                    },
                     "error": "boom at hearing",
                     "durationMs": "~",
                     "streamId": "s1.2",
@@ -6814,6 +7022,22 @@
                     "startedAt": "~",
                     "type": "t.two",
                     "status": "failed",
+                    "itemsIn": 1,
+                    "input": {
+                        "count": 1,
+                        "truncated": false,
+                        "items": [
+                            {
+                                "json": {
+                                    "n": 1
+                                },
+                                "binary": [],
+                                "pairedItem": {
+                                    "item": 0
+                                }
+                            }
+                        ]
+                    },
                     "error": "boom at two",
                     "durationMs": "~",
                     "streamId": "s1",
@@ -10784,6 +11008,22 @@
                     "startedAt": "~",
                     "type": "t.three",
                     "status": "failed",
+                    "itemsIn": 1,
+                    "input": {
+                        "count": 1,
+                        "truncated": false,
+                        "items": [
+                            {
+                                "json": {
+                                    "n": 1
+                                },
+                                "binary": [],
+                                "pairedItem": {
+                                    "item": 0
+                                }
+                            }
+                        ]
+                    },
                     "error": "boom at three",
                     "durationMs": "~",
                     "report": {
@@ -12622,6 +12862,22 @@
                     "startedAt": "~",
                     "type": "t.advice",
                     "status": "failed",
+                    "itemsIn": 1,
+                    "input": {
+                        "count": 1,
+                        "truncated": false,
+                        "items": [
+                            {
+                                "json": {
+                                    "n": 1
+                                },
+                                "binary": [],
+                                "pairedItem": {
+                                    "item": 0
+                                }
+                            }
+                        ]
+                    },
                     "error": "boom at advice",
                     "durationMs": "~",
                     "streamId": "s1.1",

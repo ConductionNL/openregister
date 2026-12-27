@@ -305,7 +305,7 @@ class RelationsController extends Controller {
 		$relations = $this->gatherRelations(objectUuid: $objectUuid, typesFilter: $this->typesFilter(params: $params));
 
 		if (($params['view'] ?? null) === 'timeline') {
-			return new JSONResponse(RelationTimeline::build(relations: $relations));
+			return new JSONResponse((new RelationTimeline())->build(relations: $relations));
 		}
 
 		return new JSONResponse($relations);

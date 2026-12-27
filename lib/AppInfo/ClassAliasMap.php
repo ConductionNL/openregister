@@ -121,27 +121,13 @@ final class ClassAliasMap {
 	/**
 	 * The entries of the compiled map, when it was generated from this JSON file (same size).
 	 *
-	 * A JSON file edited after the last generation nearly always changes size; the map is then read from the
-	 * JSON, and tests/Unit/Architecture/ClassAliasStubTest fails until the generator runs again.
-	 *
 	 * @param string $jsonPath     The JSON file.
 	 * @param string $compiledPath The generated PHP file.
 	 *
 	 * @return array<string, array{class: string, eager: bool, service: bool}>|null Null when absent or stale.
 	 */
 	public static function compiledEntries(string $jsonPath, string $compiledPath): ?array {
-		if (is_file($compiledPath) === false) {
-			return null;
-		}
-
-		$compiled = include $compiledPath;
-		if (is_array($compiled) === false || is_array($compiled['entries'] ?? null) === false
-			|| is_file($jsonPath) === false || ($compiled['jsonSize'] ?? null) !== filesize($jsonPath)
-		) {
-			return null;
-		}
-
-		return $compiled['entries'];
+		return (new CompiledClassAliasFile(jsonPath: $jsonPath, compiledPath: $compiledPath))->entries();
 	}//end compiledEntries()
 
 	/**

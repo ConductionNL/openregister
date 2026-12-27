@@ -92,7 +92,9 @@ final class ConfigurationEntryRules {
 	// (contract field → own property, per kind URI); its shape is
 	// validated at save time by HandoffContractBindingValidator.
 	// `importSource` is the schema-import provenance block (dialect,
-	// reference, snapshot version, baseline) written by
+	// provider, reference, upstream, license, importedAt, importedBy,
+	// include, references, baseline, lastCheck; snapshotVersion on
+	// schemas imported before provider imports) written by
 	// SchemaImportService and read back by the reimport / update-from-
 	// source endpoint; without it in the allowlist the provenance is
 	// silently dropped on save and the entire update-from-source feature

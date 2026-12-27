@@ -25,11 +25,13 @@ namespace OCA\OpenRegister\Tests\Unit\Service\ExampleSet;
 
 use DateTimeImmutable;
 use DateTimeZone;
+use OCA\OpenRegister\Service\ExampleSet\ExampleSetAppVersions;
 use OCA\OpenRegister\Service\ExampleSet\ExampleSetInstance;
 use OCA\OpenRegister\Service\ExampleSet\ExampleSetPeople;
 use OCA\OpenRegister\Service\ExampleSet\ExampleSetPrerequisites;
 use OCA\OpenRegister\Service\ExampleSet\ExampleSetRecord;
 use OCA\OpenRegister\Service\ExampleSet\ExampleSetRegisters;
+use OCP\App\IAppManager;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
@@ -84,7 +86,10 @@ class ExampleSetPrerequisitesBehaviourTest extends TestCase {
 		$this->instance  = $this->createMock(ExampleSetInstance::class);
 		$this->record    = $this->createMock(ExampleSetRecord::class);
 		$this->people    = $this->createMock(ExampleSetPeople::class);
-		$this->subject   = new ExampleSetPrerequisites($this->registers, $this->instance, $this->record, $this->people);
+		$apps = $this->createMock(IAppManager::class);
+		$apps->method('getEnabledApps')->willReturn(['thematiq']);
+		$apps->method('getAppVersion')->willReturn('1.4.0');
+		$this->subject   = new ExampleSetPrerequisites($this->registers, $this->instance, $this->record, $this->people, new ExampleSetAppVersions($apps));
 	}//end setUp()
 
 	/**
@@ -283,6 +288,7 @@ class ExampleSetPrerequisitesBehaviourTest extends TestCase {
 				'accounts'      => ['bot' => ['uid' => 'svc-bot', 'displayName' => 'Bot']],
 				'organisations' => ['acme' => 'u-acme'],
 				'instance'      => ['name' => 'Zuiddrecht'],
+				'apps'          => ['thematiq.version' => '1.4.0'],
 			],
 			$this->subject->context(plan: $plan, today: $today)
 		);

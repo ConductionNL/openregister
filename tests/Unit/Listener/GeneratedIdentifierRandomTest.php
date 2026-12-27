@@ -42,6 +42,8 @@ use Psr\Log\LoggerInterface;
  * shows it as a code keyed by the instance secret and the sequence name.
  *
  * @covers \OCA\OpenRegister\Listener\GeneratedIdentifierListener
+ * @uses   \OCA\OpenRegister\Listener\GeneratedIdentifierDeclarations
+ * @uses   \OCA\OpenRegister\Listener\GeneratedIdentifierFreeze
  * @uses   \OCA\OpenRegister\Service\RunningNumbers
  * @uses   \OCA\OpenRegister\Service\Schemas\GeneratedIdentifierDeclaration
  * @uses   \OCA\OpenRegister\Service\Schemas\GeneratedIdentifierDeclarationReader

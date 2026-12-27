@@ -137,12 +137,12 @@ final class ProgressClaimAndImportObjectsTest extends TestCase {
 	}
 
 	public function testAnImportedSchemaBecomesASchemaArray(): void {
-		$schema = new ImportedSchema(
-			new ImportedSchemaHeading('Zaak', 'Een zaak'),
-			new ImportedSchemaDefinition(['title' => ['type' => 'string']], ['@context' => 'https://schema.org']),
-			['type' => 'url', 'url' => 'https://example.org/zaak.json'],
-			['missing-prop']
-		);
+		$schema = new ImportedSchema([
+			'heading' => new ImportedSchemaHeading('Zaak', 'Een zaak'),
+			'definition' => new ImportedSchemaDefinition(['title' => ['type' => 'string']], ['@context' => 'https://schema.org']),
+			'importSource' => ['type' => 'url', 'url' => 'https://example.org/zaak.json'],
+			'unknownRequested' => ['missing-prop'],
+		]);
 
 		$this->assertSame(['missing-prop'], $schema->unknownRequested());
 		$this->assertSame(
@@ -161,7 +161,7 @@ final class ProgressClaimAndImportObjectsTest extends TestCase {
 	}
 
 	public function testWithoutJsonLdNoJsonLdKeyIsAdded(): void {
-		$schema = new ImportedSchema(new ImportedSchemaHeading('A', ''), new ImportedSchemaDefinition([], []), ['type' => 'file']);
+		$schema = new ImportedSchema(['heading' => new ImportedSchemaHeading('A', ''), 'definition' => new ImportedSchemaDefinition([], []), 'importSource' => ['type' => 'file']]);
 
 		$this->assertSame([], $schema->unknownRequested());
 		$this->assertSame(['importSource' => ['type' => 'file']], $schema->toSchemaArray()['configuration']);

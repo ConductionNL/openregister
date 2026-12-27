@@ -34,11 +34,11 @@ use OCA\OpenRegister\Kernel\Contracts\AppIdentity;
 use OCA\OpenRegister\Service\HoldOrder;
 use OCA\OpenRegister\BackgroundJob\DestructionExecutionJobInterface;
 use OCA\OpenRegister\Controller\Support\DestructionListApproval;
+use OCA\OpenRegister\Controller\Support\DestructionListReview;
 use OCA\OpenRegister\Controller\Support\RetentionControllerServices;
 use OCA\OpenRegister\Controller\Trait\HandlesExceptionsTrait;
 use OCA\OpenRegister\Db\MagicMapperInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
-use OCA\OpenRegister\Db\SchemaMapperInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\ObjectAuditEntry;
 use OCA\OpenRegister\Kernel\Contracts\Core\ObjectAuditRecorderInterface;
 use OCA\OpenRegister\Service\Archival\DestructionServiceInterface;
@@ -65,13 +65,6 @@ class RetentionController extends Controller {
 	use HandlesExceptionsTrait;
 
 	/**
-	 * Statuses in which a destruction list can be approved or rejected.
-	 *
-	 * @var list<string>
-	 */
-	private const REVIEWABLE_STATUSES = ['in_review', 'awaiting_second_approval'];
-
-	/**
 	 * Retention service
 	 *
 	 * @var RetentionServiceInterface
@@ -91,13 +84,6 @@ class RetentionController extends Controller {
 	 * @var MagicMapperInterface
 	 */
 	private readonly MagicMapperInterface $objectMapper;
-
-	/**
-	 * Schema mapper
-	 *
-	 * @var SchemaMapperInterface
-	 */
-	private readonly SchemaMapperInterface $schemaMapper;
 
 	/**
 	 * Audit trail mapper
@@ -135,6 +121,13 @@ class RetentionController extends Controller {
 	private readonly LoggerInterface $logger;
 
 	/**
+	 * Rejection, archive date extension and the dual approval rule of a destruction list.
+	 *
+	 * @var DestructionListReview
+	 */
+	private readonly DestructionListReview $review;
+
+	/**
 	 * Constructor.
 	 *
 	 * @param IRequest $request Request
@@ -148,12 +141,12 @@ class RetentionController extends Controller {
 		$this->retentionService = $services->domain->retentionService;
 		$this->settingsHandler = $services->domain->settingsHandler;
 		$this->objectMapper = $services->mappers->objectMapper;
-		$this->schemaMapper = $services->mappers->schemaMapper;
 		$this->auditMapper = $services->mappers->auditMapper;
 		$this->destructionService = $services->domain->destructionService;
 		$this->jobList = $services->platform->jobList;
 		$this->userSession = $services->platform->userSession;
 		$this->logger = $services->platform->logger;
+		$this->review = new DestructionListReview(services: $services, extendDate: $this->extendObject(...));
 	}//end __construct()
 
 	/**
@@ -175,11 +168,11 @@ class RetentionController extends Controller {
 			$listObject = $this->objectMapper->find($id, null, null, false, false, false);
 
 			$approval = self::approvalOf(id: $id, listObject: $listObject);
-			if (in_array($approval->status, self::REVIEWABLE_STATUSES, true) === false) {
+			if (in_array($approval->status, DestructionListReview::REVIEWABLE_STATUSES, true) === false) {
 				return new JSONResponse(['error' => 'Destruction list is not in reviewable status: ' . $approval->status], 409);
 			}
 
-			$approval->userId = $this->currentUserId();
+			$approval->userId = $this->review->currentUserId();
 			return $this->approveReviewable(listObject: $listObject, approval: $approval);
 		} catch (Exception $e) {
 			return $this->handleApiException(e: $e, context: 'Destruction list approval failed');
@@ -213,7 +206,7 @@ class RetentionController extends Controller {
 	 */
 	private function approveReviewable(ObjectEntity $listObject, DestructionListApproval $approval): JSONResponse {
 		$this->applyExclusions(approval: $approval);
-		$requiresDualApproval = $this->checkDualApprovalRequired(listData: $approval->listData);
+		$requiresDualApproval = $this->review->requiresDualApproval(listData: $approval->listData);
 		self::recordApproval(approval: $approval);
 		if ($requiresDualApproval === true && $approval->status === 'in_review') {
 			return $this->awaitSecondApproval(listObject: $listObject, listData: $approval->listData);
@@ -261,7 +254,7 @@ class RetentionController extends Controller {
 			$exclUuid = $approval->exclude(excl: $excl);
 			if ($exclUuid !== null) {
 				$excludeUuids[] = $exclUuid;
-				$this->extendArchiveDate(uuid: $exclUuid, kind: 'excluded');
+				$this->review->extendArchiveDate(uuid: $exclUuid, kind: 'excluded');
 			}
 		}
 
@@ -346,50 +339,27 @@ class RetentionController extends Controller {
 			$listObject = $this->objectMapper->find($id, null, null, false, false, false);
 
 			$reason = $this->request->getParam('reason');
-			$refusal = self::rejectionRefusal(listObject: $listObject, reason: $reason);
+			$refusal = $this->review->rejectionRefusal(listObject: $listObject, reason: $reason);
 			if ($refusal !== null) {
 				return $refusal;
 			}
 
-			return $this->reject(listObject: $listObject, reason: $reason);
+			return $this->storeRejection(listObject: $listObject, reason: $reason);
 		} catch (Exception $e) {
 			return $this->handleApiException(e: $e, context: 'Destruction list rejection failed');
 		}
 	}//end rejectDestructionList()
 
 	/**
-	 * Why a rejection cannot proceed: no reason given, or a list that is not under review.
-	 *
-	 * @param ObjectEntity $listObject The destruction list object
-	 * @param mixed        $reason     The rejection reason from the request
-	 *
-	 * @return JSONResponse|null The refusal, or null when the rejection may proceed
-	 */
-	private static function rejectionRefusal(ObjectEntity $listObject, mixed $reason): ?JSONResponse {
-		if (empty($reason) === true) {
-			return new JSONResponse(['error' => 'Rejection reason is required'], 400);
-		}
-
-		$listData = $listObject->getObject();
-		if (in_array($listData['status'] ?? '', self::REVIEWABLE_STATUSES, true) === false) {
-			return new JSONResponse(['error' => 'Destruction list is not in reviewable status'], 409);
-		}
-
-		return null;
-	}//end rejectionRefusal()
-
-	/**
-	 * Store a rejection on the list and extend the archive action date of every entry.
+	 * Store the rejected list, with every entry's deadline extended.
 	 *
 	 * @param ObjectEntity $listObject The stored destruction list
 	 * @param mixed        $reason     The rejection reason
 	 *
 	 * @return JSONResponse The rejected response
 	 */
-	private function reject(ObjectEntity $listObject, mixed $reason): JSONResponse {
-		$listData = $this->markRejected(listData: $listObject->getObject(), reason: $reason);
-		$this->extendEntries(objects: $listData['objects'] ?? []);
-		$listObject->setObject($listData);
+	private function storeRejection(ObjectEntity $listObject, mixed $reason): JSONResponse {
+		$listObject->setObject($this->review->rejected(listObject: $listObject, reason: $reason));
 		$this->objectMapper->update($listObject);
 
 		return new JSONResponse(
@@ -399,73 +369,20 @@ class RetentionController extends Controller {
 				'message' => 'Destruction list rejected. All object deadlines extended.',
 			]
 		);
-	}//end reject()
+	}//end storeRejection()
 
 	/**
-	 * The list data marked as rejected by the current user, with the reason and the moment.
-	 *
-	 * @param array $listData The destruction list data
-	 * @param mixed $reason   The rejection reason
-	 *
-	 * @return array The rejected list data
-	 */
-	private function markRejected(array $listData, mixed $reason): array {
-		$listData['status'] = 'rejected';
-		$listData['rejectedBy'] = $this->currentUserId();
-		$listData['rejectionReason'] = $reason;
-		$listData['rejectedAt'] = (new DateTime())->format('c');
-
-		return $listData;
-	}//end markRejected()
-
-	/**
-	 * Extend the archive action date of every list entry that names a uuid.
-	 *
-	 * @param array $objects The list entries
-	 *
-	 * @return void
-	 */
-	private function extendEntries(array $objects): void {
-		foreach ($objects as $objRef) {
-			$uuid = $objRef['uuid'] ?? null;
-			if ($uuid !== null) {
-				$this->extendArchiveDate(uuid: $uuid, kind: 'rejected');
-			}
-		}
-	}//end extendEntries()
-
-	/**
-	 * Extend one object's archive action date; a failure is logged, not raised.
+	 * Extend one object's archive action date and store it.
 	 *
 	 * @param string $uuid The object uuid
-	 * @param string $kind Why it is extended, for the log line
 	 *
 	 * @return void
 	 */
-	private function extendArchiveDate(string $uuid, string $kind): void {
-		try {
-			// The find() call throws rather than returning null; the catch handles a missing object.
-			$object = $this->objectMapper->find($uuid, null, null, false, false, false);
-			$this->retentionService->extendArchiveActionDate($object);
-			$this->objectMapper->update($object);
-		} catch (Exception $e) {
-			$this->logger->warning('[RetentionController] Failed to extend ' . $kind . ' object: ' . $e->getMessage());
-		}
-	}//end extendArchiveDate()
-
-	/**
-	 * The session user's id, or 'unknown' without a session user.
-	 *
-	 * @return string The user id
-	 */
-	private function currentUserId(): string {
-		$user = $this->userSession->getUser();
-		if ($user === null) {
-			return 'unknown';
-		}
-
-		return $user->getUID();
-	}//end currentUserId()
+	private function extendObject(string $uuid): void {
+		$object = $this->objectMapper->find($uuid, null, null, false, false, false);
+		$this->retentionService->extendArchiveActionDate($object);
+		$this->objectMapper->update($object);
+	}//end extendObject()
 
 	/**
 	 * Place a legal hold on a single object.
@@ -638,42 +555,4 @@ class RetentionController extends Controller {
 			]
 		);
 	}//end queueBulkLegalHold()
-
-	/**
-	 * Check if any objects in the destruction list require dual approval.
-	 *
-	 * @param array $listData The destruction list data
-	 *
-	 * @return bool True if dual approval is required
-	 */
-	private function checkDualApprovalRequired(array $listData): bool {
-		$schemaIds = array_unique(
-			array_column($listData['objects'] ?? [], 'schema')
-		);
-
-		foreach ($schemaIds as $schemaId) {
-			if ($schemaId !== null && $this->schemaRequiresDualApproval(schemaId: $schemaId) === true) {
-				return true;
-			}
-		}
-
-		return false;
-	}//end checkDualApprovalRequired()
-
-	/**
-	 * Whether a schema's archive settings require dual approval; an unreadable schema does not.
-	 *
-	 * @param mixed $schemaId The schema id
-	 *
-	 * @return bool True if dual approval is required
-	 */
-	private function schemaRequiresDualApproval(mixed $schemaId): bool {
-		try {
-			$archive = $this->schemaMapper->find((int)$schemaId)->getArchive();
-		} catch (Exception $e) {
-			return false;
-		}
-
-		return ($archive['requireDualApproval'] ?? false) === true;
-	}//end schemaRequiresDualApproval()
 }//end class

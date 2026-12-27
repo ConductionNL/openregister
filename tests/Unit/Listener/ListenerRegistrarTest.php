@@ -18,6 +18,7 @@ use OCA\OpenRegister\Kernel\Contracts\Processes\ObjectWritePushInterface;
 use OCA\OpenRegister\Kernel\Contracts\RegisterFlowWriteThroughInterface;
 use OCA\OpenRegister\Listener\NotifyPushListener;
 use OCA\OpenRegister\Kernel\Contracts\Integrations\ContextChatObjectListenerInterface;
+use OCA\OpenRegister\Kernel\Contracts\Integrations\CredentialSecretPurgeListenerInterface;
 use OCA\OpenRegister\Kernel\Contracts\Integrations\HandoffDeclarationChecksListenerInterface;
 use OCA\OpenRegister\Kernel\Contracts\Integrations\HandoffQueueDrainListenerInterface;
 use OCA\OpenRegister\Kernel\Contracts\Integrations\LeafScriptListenerInterface;
@@ -25,6 +26,7 @@ use OCA\OpenRegister\Kernel\Contracts\Integrations\McpDeclarationChecksListenerI
 use OCA\OpenRegister\Kernel\Contracts\Integrations\WebhookDeliveryListenerInterface;
 use OCA\OpenRegister\Listener\DetectionPatternValidationListener;
 use OCA\OpenRegister\Listener\HandoffDeclarationChecksListener;
+use OCA\OpenRegister\Listener\CredentialSecretPurgeListener;
 use OCA\OpenRegister\Listener\HandoffQueueDrainListener;
 use OCA\OpenRegister\Listener\LeafScriptListener;
 use OCA\OpenRegister\Listener\WebhookEventListener;
@@ -100,6 +102,7 @@ class ListenerRegistrarTest extends TestCase {
 				ContextChatObjectListenerInterface::class => ContextChatSubmissionListener::class,
 				ObjectWriteCacheFollowerInterface::class => RedactionPolicyCacheListener::class,
 				HandoffQueueDrainListenerInterface::class => HandoffQueueDrainListener::class,
+				CredentialSecretPurgeListenerInterface::class => CredentialSecretPurgeListener::class,
 				ObjectWritePushInterface::class => NotifyPushListener::class,
 			],
 			$contracts

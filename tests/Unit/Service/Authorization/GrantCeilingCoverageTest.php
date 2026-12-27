@@ -63,6 +63,13 @@ class GrantCeilingCoverageTest extends TestCase {
 	];
 
 	/**
+	 * Helpers a controller hands the judgement to, as the call it makes => the class that must reach the ceiling.
+	 */
+	private const CEILING_CHECKS = [
+		'$this->ceiling->refusal(' => 'OCA\\OpenRegister\\Controller\\Support\\ObjectGrantCeilingCheck',
+	];
+
+	/**
 	 * Write routes that match the name filter but grant no register or schema right, each with why.
 	 */
 	private const NOT_A_RIGHTS_GRANT = [
@@ -167,6 +174,12 @@ class GrantCeilingCoverageTest extends TestCase {
 			}
 		}
 
+		foreach (self::CEILING_CHECKS as $call => $checkClass) {
+			if (str_contains($body, $call) === true && $this->reachesTheCeiling(class: $checkClass, method: 'refusal', seen: []) === true) {
+				return true;
+			}
+		}
+
 		preg_match_all(pattern: '/\$this->([a-zA-Z0-9_]+)\(/', subject: $body, matches: $calls);
 		foreach (array_unique($calls[1]) as $callee) {
 			if ($this->reachesTheCeiling(class: $class, method: $callee, seen: $seen) === true) {
@@ -174,8 +187,39 @@ class GrantCeilingCoverageTest extends TestCase {
 			}
 		}
 
-		return false;
+		return $this->collaboratorReachesTheCeiling(class: $class, body: $body);
 	}//end reachesTheCeiling()
+
+	/**
+	 * Whether a call on a collaborator the class holds in a typed property
+	 * (`$this->writer->respond(`) reaches the ceiling inside that collaborator.
+	 *
+	 * @param class-string $class The class whose method body is read.
+	 * @param string       $body  The method body.
+	 *
+	 * @return bool
+	 */
+	private function collaboratorReachesTheCeiling(string $class, string $body): bool {
+		preg_match_all(pattern: '/\$this->([a-zA-Z0-9_]+)->([a-zA-Z0-9_]+)\(/', subject: $body, matches: $calls, flags: PREG_SET_ORDER);
+		foreach ($calls as [, $property, $callee]) {
+			if (property_exists($class, $property) === false) {
+				continue;
+			}
+
+			$type = (new \ReflectionProperty($class, $property))->getType();
+			if (($type instanceof \ReflectionNamedType) === false || $type->isBuiltin() === true
+				|| str_starts_with($type->getName(), 'OCA\\OpenRegister\\') === false
+			) {
+				continue;
+			}
+
+			if ($this->reachesTheCeiling(class: $type->getName(), method: $callee, seen: []) === true) {
+				return true;
+			}
+		}
+
+		return false;
+	}//end collaboratorReachesTheCeiling()
 
 	/**
 	 * A method's source text.

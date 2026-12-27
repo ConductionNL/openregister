@@ -37,6 +37,8 @@ use RuntimeException;
 /**
  * @covers \OCA\OpenRegister\Notifications\Service\Notification\NotificationRecipientResolver
  */
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Notifications\Service\Notification\GroupRecipients::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Notifications\Service\Notification\WatcherRecipients::class)]
 final class NotificationRecipientResolverLookupTest extends TestCase {
 
 	/** @var IUserManager&MockObject */

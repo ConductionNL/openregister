@@ -251,15 +251,16 @@ class SchemaTest extends TestCase {
 	public function testValidatePropertiesEmptyReturnsTrue(): void {
 		$validator = $this->createMock(\OCA\OpenRegister\Service\Schemas\PropertyValidatorHandler::class);
 		$validator->expects($this->never())->method('validateProperties');
-		$this->assertTrue($this->schema->validateProperties($validator));
+		$this->schema->hydrate(['properties' => []], $validator);
+		$this->assertSame([], $this->schema->getProperties());
 	}
 
 	public function testValidatePropertiesDelegatesToValidator(): void {
 		$props = ['name' => ['type' => 'string']];
-		$this->schema->setProperties($props);
 		$validator = $this->createMock(\OCA\OpenRegister\Service\Schemas\PropertyValidatorHandler::class);
 		$validator->expects($this->once())->method('validateProperties')->with($props)->willReturn(true);
-		$this->assertTrue($this->schema->validateProperties($validator));
+		$this->schema->hydrate(['properties' => $props], $validator);
+		$this->assertSame($props, $this->schema->getProperties());
 	}
 
 	// --- hasPermission ---

@@ -58,6 +58,6 @@ final class ObjectOwnershipServiceRolesTest extends TestCase {
 		}
 
 		$this->assertSame($declared, array_values(array_unique($declared)));
-		$this->assertCount(6, (new ReflectionClass(ObjectOwnershipServiceInterface::class))->getMethods());
+		$this->assertCount(7, (new ReflectionClass(ObjectOwnershipServiceInterface::class))->getMethods());
 	}
 }

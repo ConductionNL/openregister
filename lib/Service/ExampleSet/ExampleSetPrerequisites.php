@@ -41,10 +41,11 @@ class ExampleSetPrerequisites {
 	/**
 	 * Constructor.
 	 *
-	 * @param ExampleSetRegisters $registers Imports required registers.
-	 * @param ExampleSetInstance  $instance  The instance's address and organisations.
-	 * @param ExampleSetRecord    $record    What an install made.
-	 * @param ExampleSetPeople    $people    Names the service accounts.
+	 * @param ExampleSetRegisters        $registers   Imports required registers.
+	 * @param ExampleSetInstance         $instance    The instance's address and organisations.
+	 * @param ExampleSetRecord           $record      What an install made.
+	 * @param ExampleSetPeople           $people      Names the service accounts.
+	 * @param ExampleSetAppVersions|null $appVersions The enabled apps' versions, for `{{app:<id>.version}}`.
 	 *
 	 * @return void
 	 */
@@ -53,6 +54,7 @@ class ExampleSetPrerequisites {
 		private readonly ExampleSetInstance $instance,
 		private readonly ExampleSetRecord $record,
 		private readonly ExampleSetPeople $people,
+		private readonly ?ExampleSetAppVersions $appVersions=null,
 	) {
 	}//end __construct()
 
@@ -99,6 +101,7 @@ class ExampleSetPrerequisites {
 			'accounts'      => $accounts,
 			'organisations' => $this->instance->uuids(),
 			'instance'      => $this->instance->values(),
+			'apps'          => $this->appVersions?->versions() ?? [],
 		];
 	}//end context()
 

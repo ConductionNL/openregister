@@ -1,7 +1,7 @@
 <?php
 
 /**
- * SyncRecordMapper: tombstoning what a full sync no longer saw, and the reads around it.
+ * SyncRecordTombstones and SyncRecordMapper: tombstoning what a full sync no longer saw, and the reads around it.
  *
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
@@ -20,6 +20,8 @@ namespace OCA\OpenRegister\Tests\Unit\Db;
 
 use DateTime;
 use OCA\OpenRegister\Db\SyncRecordMapper;
+use OCA\OpenRegister\Db\SyncRecordTombstones;
+use OCA\OpenRegister\Db\TombstoneMoment;
 use OCP\DB\QueryBuilder\IQueryBuilder;
 use PHPUnit\Framework\TestCase;
 
@@ -27,6 +29,7 @@ use PHPUnit\Framework\TestCase;
  * markTombstones(), objectUuidsTombstonedAt() and findByExternalId(); the other reads have their own tests.
  *
  * @covers \OCA\OpenRegister\Db\SyncRecordMapper
+ * @covers \OCA\OpenRegister\Db\SyncRecordTombstones
  * @uses   \OCA\OpenRegister\Db\SyncRecord
  */
 final class SyncRecordMapperTombstonesTest extends TestCase {
@@ -43,7 +46,7 @@ final class SyncRecordMapperTombstonesTest extends TestCase {
 		];
 		$at = new DateTime('2026-12-06');
 
-		$count = (new SyncRecordMapper($this->recordingDb()))->markTombstones(7, ['e1' => true, 'e4' => true], $at);
+		$count = (new SyncRecordTombstones($this->recordingDb()))->markTombstones(new TombstoneMoment(7, $at), ['e1' => true, 'e4' => true]);
 
 		$this->assertSame(2, $count, 'e3 and e5: unseen and live; e2 was already gone');
 		$this->assertSame(
@@ -70,21 +73,21 @@ final class SyncRecordMapperTombstonesTest extends TestCase {
 			['id' => 8, 'external_id' => 'e6', 'tombstoned' => 1],
 		];
 
-		$this->assertSame(0, (new SyncRecordMapper($this->recordingDb()))->markTombstones(7, [], new DateTime()), 'e6 is already gone in its latest record');
+		$this->assertSame(0, (new SyncRecordTombstones($this->recordingDb()))->markTombstones(new TombstoneMoment(7, new DateTime()), []), 'e6 is already gone in its latest record');
 		$this->assertCount(1, $this->queries);
 	}//end testTheLatestRecordOfAnIdDecidesNotAnOlderOne()
 
 	public function testNothingToChangeSendsOnlyTheRead(): void {
 		$this->results[] = [['id' => 1, 'external_id' => 'e1', 'tombstoned' => 1]];
 
-		$this->assertSame(0, (new SyncRecordMapper($this->recordingDb()))->markTombstones(7, [], new DateTime()));
+		$this->assertSame(0, (new SyncRecordTombstones($this->recordingDb()))->markTombstones(new TombstoneMoment(7, new DateTime()), []));
 		$this->assertCount(1, $this->queries);
 	}//end testNothingToChangeSendsOnlyTheRead()
 
 	public function testManyIdsAreTombstonedInChunksOf500(): void {
 		$this->results[] = array_map(static fn (int $i): array => ['id' => $i, 'external_id' => 'e'.$i, 'tombstoned' => 0], range(1, 501));
 
-		$this->assertSame(501, (new SyncRecordMapper($this->recordingDb()))->markTombstones(7, [], new DateTime()));
+		$this->assertSame(501, (new SyncRecordTombstones($this->recordingDb()))->markTombstones(new TombstoneMoment(7, new DateTime()), []));
 		$this->assertCount(3, $this->queries, 'one read, two updates');
 	}//end testManyIdsAreTombstonedInChunksOf500()
 
@@ -92,7 +95,7 @@ final class SyncRecordMapperTombstonesTest extends TestCase {
 		$this->results[] = [['object_uuid' => 'o-1'], ['object_uuid' => ''], ['object_uuid' => 'o-2']];
 		$at = new DateTime('2026-12-06');
 
-		$this->assertSame(['o-1', 'o-2'], (new SyncRecordMapper($this->recordingDb()))->objectUuidsTombstonedAt(7, $at));
+		$this->assertSame(['o-1', 'o-2'], (new SyncRecordTombstones($this->recordingDb()))->objectUuidsTombstonedAt(new TombstoneMoment(7, $at)));
 		$this->assertSame(
 			'selectDistinct(object_uuid) from(openregister_sync_records) where(eq(source_id, :p0)) andWhere(eq(tombstoned, :p1)) andWhere(eq(tombstoned_at, :p2)) andWhere(isNotNull(object_uuid)) executeQuery()',
 			$this->sql()

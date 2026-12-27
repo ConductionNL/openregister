@@ -171,7 +171,7 @@ class DeepLinkRegistryRegisterGoldenTest extends TestCase {
 		$service->add(new DeepLinkRegistration('app', 'r', 's', '/u', 'icon-custom', 'Shown'));
 
 		$this->assertSame('icon-custom', $service->resolveIcon(1, 2));
-		$this->assertSame('Shown', $service->resolveDisplayName(1, 2));
+		$this->assertSame('Shown', $service->resolve(1, 2)?->label());
 	}//end testAGivenIconAndDisplayNameAreKept()
 
 	public function testBlankSlugsAreNotMapped(): void {

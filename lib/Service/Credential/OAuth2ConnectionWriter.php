@@ -43,6 +43,13 @@ use RuntimeException;
  */
 class OAuth2ConnectionWriter {
 	/**
+	 * Mints the credential of a new connection.
+	 *
+	 * @var OAuth2CredentialMinter
+	 */
+	private readonly OAuth2CredentialMinter $minter;
+
+	/**
 	 * Constructor.
 	 *
 	 * @param CredentialBrokerService $broker Mints the credential and its metadata object.
@@ -53,11 +60,12 @@ class OAuth2ConnectionWriter {
 	 * @return void
 	 */
 	public function __construct(
-		private readonly CredentialBrokerService $broker,
+		CredentialBrokerService $broker,
 		private readonly OAuth2RefreshService $refresh,
 		private readonly OAuth2AccountIdentity $identities,
 		private readonly ObjectOperationsInterface $objectService,
 	) {
+		$this->minter = new OAuth2CredentialMinter(broker: $broker);
 	}//end __construct()
 
 	/**
@@ -145,7 +153,7 @@ class OAuth2ConnectionWriter {
 		$credentialId = $flow->string(key: 'cid');
 
 		if ($connection->existing === null) {
-			$credentialId = $this->mintNew(flow: $flow, tokenSet: $connection->tokenSet);
+			$credentialId = $this->minter->mint(flow: $flow, tokenSet: $connection->tokenSet);
 		}
 
 		$address = new TokenSetAddress(credentialId: $credentialId, scope: $scope);
@@ -157,58 +165,4 @@ class OAuth2ConnectionWriter {
 
 		return $credentialId;
 	}//end store()
-
-	/**
-	 * Mint a brand-new connection, in the scope the flow names.
-	 *
-	 * @param OAuth2FlowClaims $flow     The verified state claims.
-	 * @param OAuth2TokenSet   $tokenSet The token set to store.
-	 *
-	 * @return string The new credential UUID.
-	 *
-	 * @spec openspec/specs/credential-oauth2-connect/spec.md#requirement-the-callback-exchanges-the-code-and-mints-a-token-set-credential
-	 */
-	private function mintNew(OAuth2FlowClaims $flow, OAuth2TokenSet $tokenSet): string {
-		$providerId = $flow->string(key: 'p');
-		$minted = $this->broker->mintCredential(
-			mint: new CredentialMint(
-				name: $flow->string(key: 'nm', default: $providerId),
-				provider: $providerId,
-				owner: $flow->string(key: 'u'),
-				metadata: $this->metadata(flow: $flow, tokenSet: $tokenSet)
-			),
-			options: new CredentialMintOptions(
-				allowedApps: $flow->allowedApps(),
-				secret: $tokenSet->toStoredJson(),
-				scope: $flow->string(key: 's', default: 'personal'),
-				organisation: $flow->organisation()
-			)
-		);
-
-		return (string)$minted->getUuid();
-	}//end mintNew()
-
-	/**
-	 * The non-secret metadata a new connection is minted with.
-	 *
-	 * @param OAuth2FlowClaims $flow The verified state claims.
-	 * @param OAuth2TokenSet $tokenSet The token set to store.
-	 *
-	 * @return array<string, mixed> The metadata.
-	 *
-	 * @spec openspec/specs/credential-oauth2-token-set/spec.md#requirement-non-secret-connection-metadata-lives-on-the-credential-object
-	 */
-	private function metadata(OAuth2FlowClaims $flow, OAuth2TokenSet $tokenSet): array {
-		$metadata = ['kind' => OAuth2ConnectService::KIND, 'status' => 'active', 'scopes' => $tokenSet->getScopes(), 'account' => $tokenSet->getAccount()];
-		$metadata['expiresAt'] = $tokenSet->getExpiresAt()?->format(DATE_ATOM);
-		$metadata['clientId'] = $flow->string(key: 'cl');
-		$metadata['clientCredentialRef'] = $flow->string(key: 'cr');
-
-		$instanceBaseUrl = $flow->pinnedHost();
-		if ($instanceBaseUrl !== null) {
-			$metadata['instanceBaseUrl'] = $instanceBaseUrl;
-		}
-
-		return $metadata;
-	}//end metadata()
 }//end class

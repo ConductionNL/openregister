@@ -34,6 +34,7 @@ use PHPUnit\Framework\TestCase;
  * @covers \OCA\OpenRegister\Db\Schema
  *
  * @uses \OCA\OpenRegister\Db\Schema\TopLevelAnnotationFold
+ * @uses \OCA\OpenRegister\Db\Schema\AuthorizationCheckState
  */
 class SchemaHydratePrivateKeysTest extends TestCase {
 	/**
@@ -44,6 +45,7 @@ class SchemaHydratePrivateKeysTest extends TestCase {
 	public static function internalKeys(): array {
 		return [
 			'authUnchecked'      => ['authUnchecked', true],
+			'authorizationCheck' => ['authorizationCheck', true],
 			'droppedKeys'        => ['droppedKeys', ['x']],
 			'configurationCheck' => ['configurationCheck', 'forged'],
 			'configBeforeCheck'  => ['configBeforeCheck', ['a' => 1]],
@@ -68,8 +70,7 @@ class SchemaHydratePrivateKeysTest extends TestCase {
 
 	public function testAnAuthUncheckedKeyDoesNotMarkTheSchemaUnchecked(): void {
 		$schema = (new Schema())->hydrate(['title' => 'x', 'authUnchecked' => true]);
-		$flag   = (new \ReflectionProperty(Schema::class, 'authUnchecked'))->getValue($schema);
 
-		$this->assertFalse($flag);
+		$this->assertFalse($schema->getAuthorizationCheck()->isPending());
 	}
 }

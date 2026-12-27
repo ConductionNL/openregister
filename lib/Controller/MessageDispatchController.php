@@ -56,10 +56,9 @@ use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Kernel\Contracts\AppIdentity;
 use OCA\OpenRegister\Kernel\Contracts\Notifications\ScheduledMessagesInterface;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
+use OCA\OpenRegister\Controller\Support\EmailDispatchMessage;
 use OCA\OpenRegister\Notifications\Controller\Support\ReadableObject;
 use OCA\OpenRegister\Service\Integration\Providers\MessageDispatcherInterface;
-use OCA\OpenRegister\Service\Integration\Providers\MessageIdMinter;
-use OCA\OpenRegister\Service\Integration\Providers\OutboundMessage;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http\Attribute\NoAdminRequired;
 use OCP\AppFramework\Http\Attribute\UserRateLimit;
@@ -175,21 +174,18 @@ class MessageDispatchController extends Controller {
 	#[NoAdminRequired]
 	#[UserRateLimit(limit: 30, period: 60)]
 	public function emailSend(): JSONResponse {
-		$composed = $this->composedEmail();
-		if ($composed instanceof JSONResponse) {
-			return $composed;
+		$built = (new EmailDispatchMessage(request: $this->request))->build();
+		if (is_string($built) === true) {
+			return new JSONResponse(['error' => $built], 400);
 		}
 
-		$messageId = (new MessageIdMinter())->mint(host: $this->request->getServerHost());
-		$message   = new OutboundMessage(
-			path: trim((string)$this->request->getParam('path', '')),
-			body: $composed,
-			headers: [MessageIdMinter::HEADER => $messageId]
-		);
+		$messageId = $built['messageId'];
+		$message   = $built['message'];
 		$source    = MessageDispatcherInterface::EMAIL_SOURCE;
 
 		if (trim((string)$this->request->getParam('sendAt', '')) !== '') {
-			$response = $this->scheduleSend(channel: 'email', source: $source, path: $message->path, message: $message);
+			$composed = ['body' => $message->body, 'headers' => $message->headers];
+			$response = $this->scheduleSend(channel: 'email', source: $source, path: $message->path, composed: $composed);
 			if ($response->getStatus() === 202) {
 				$response->setData(((array)$response->getData()) + ['messageId' => $messageId]);
 			}
@@ -201,139 +197,6 @@ class MessageDispatchController extends Controller {
 
 		return $this->relayResult(source: $source, result: $result);
 	}//end emailSend()
-
-	/**
-	 * The e-mail body the source receives, or the 400 naming what is wrong.
-	 *
-	 * @return array<string,mixed>|JSONResponse `{to: [...], subject, text, html?, replyTo?}`, or the refusal.
-	 *
-	 * @spec openspec/specs/integration-message-dispatch/spec.md#requirement-e-mail-is-a-channel-of-the-dispatch-leaf
-	 */
-	private function composedEmail(): array|JSONResponse {
-		$to = $this->addresses(value: $this->request->getParam('to', null));
-		if ($to === null) {
-			return new JSONResponse(['error' => 'to must be an e-mail address or a list of them'], 400);
-		}
-
-		$body = $this->withRequiredText(body: ['to' => $to]);
-		if ($body instanceof JSONResponse) {
-			return $body;
-		}
-
-		$body = $this->withHtml(body: $body, html: $this->request->getParam('html', null));
-
-		return $this->withReplyTo(body: $body, replyTo: $this->request->getParam('replyTo', null));
-	}//end composedEmail()
-
-	/**
-	 * The body with its subject and text, or the 400 naming the first one missing.
-	 *
-	 * @param array<string,mixed> $body The body so far.
-	 *
-	 * @return array<string,mixed>|JSONResponse
-	 */
-	private function withRequiredText(array $body): array|JSONResponse {
-		foreach (['subject', 'text'] as $field) {
-			$value = $this->request->getParam($field, null);
-			if (is_string($value) === false || trim($value) === '') {
-				return new JSONResponse(['error' => $field . ' is required'], 400);
-			}
-
-			$body[$field] = $value;
-		}
-
-		return $body;
-	}//end withRequiredText()
-
-	/**
-	 * The body with its HTML alternative when a non-blank one is given.
-	 *
-	 * @param array<string,mixed> $body The body so far.
-	 * @param mixed               $html The `html` parameter.
-	 *
-	 * @return array<string,mixed>
-	 */
-	private function withHtml(array $body, mixed $html): array {
-		if (is_string($html) === true && trim($html) !== '') {
-			$body['html'] = $html;
-		}
-
-		return $body;
-	}//end withHtml()
-
-	/**
-	 * The body with its reply-to address when one is given, or the 400 when it is not an address.
-	 *
-	 * @param array<string,mixed> $body    The body so far.
-	 * @param mixed               $replyTo The `replyTo` parameter.
-	 *
-	 * @return array<string,mixed>|JSONResponse
-	 */
-	private function withReplyTo(array $body, mixed $replyTo): array|JSONResponse {
-		if ($replyTo === null || $replyTo === '') {
-			return $body;
-		}
-
-		if (self::isAddress(value: $replyTo) === false) {
-			return new JSONResponse(['error' => 'replyTo must be an e-mail address'], 400);
-		}
-
-		$body['replyTo'] = trim($replyTo);
-
-		return $body;
-	}//end withReplyTo()
-
-	/**
-	 * One address or a list of them, each a valid address; null when any is not.
-	 *
-	 * @param mixed $value The `to` parameter.
-	 *
-	 * @return array<int,string>|null The addresses, or null.
-	 */
-	private function addresses(mixed $value): ?array {
-		if (is_string($value) === true) {
-			$value = [$value];
-		}
-
-		if (is_array($value) === false || $value === []) {
-			return null;
-		}
-
-		return self::validAddresses(values: $value);
-	}//end addresses()
-
-	/**
-	 * Every value trimmed, when each is a valid address; null when any is not.
-	 *
-	 * @param array<mixed> $values The candidate addresses.
-	 *
-	 * @return array<int,string>|null The addresses, or null.
-	 */
-	private static function validAddresses(array $values): ?array {
-		$addresses = [];
-		foreach ($values as $address) {
-			if (self::isAddress(value: $address) === false) {
-				return null;
-			}
-
-			$addresses[] = trim($address);
-		}
-
-		return $addresses;
-	}//end validAddresses()
-
-	/**
-	 * Whether a value is a string holding one valid e-mail address, ignoring surrounding space.
-	 *
-	 * @param mixed $value The candidate.
-	 *
-	 * @return bool
-	 *
-	 * @phpstan-assert-if-true string $value
-	 */
-	private static function isAddress(mixed $value): bool {
-		return is_string($value) === true && filter_var(trim($value), FILTER_VALIDATE_EMAIL) !== false;
-	}//end isAddress()
 
 	/**
 	 * Shared send relay — validates the request, gates the `source` to the
@@ -381,13 +244,13 @@ class MessageDispatchController extends Controller {
 	 * @param string                    $channel The channel.
 	 * @param string                    $source  The messaging source.
 	 * @param string                    $path    The provider path.
-	 * @param OutboundMessage|null      $message The composed message; null reads `body` and `headers` from the request.
+	 * @param array<string,array<mixed>>|null $composed The composed `body` and `headers`; null reads them from the request.
 	 *
 	 * @return JSONResponse The scheduled message, or the refusal.
 	 *
 	 * @spec openspec/specs/integration-message-dispatch/spec.md#requirement-a-send-may-be-scheduled-and-bound-to-an-object
 	 */
-	private function scheduleSend(string $channel, string $source, string $path, ?OutboundMessage $message = null): JSONResponse {
+	private function scheduleSend(string $channel, string $source, string $path, ?array $composed = null): JSONResponse {
 		if ($this->scheduler === null) {
 			return new JSONResponse(['error' => 'scheduled sending is not available'], 503);
 		}
@@ -403,8 +266,8 @@ class MessageDispatchController extends Controller {
 					'channel' => $channel,
 					'source' => $source,
 					'path' => $path,
-					'body' => ($message->body ?? $this->arrayParam(name: 'body')),
-					'headers' => ($message->headers ?? $this->stringifyHeaders(headers: $this->arrayParam(name: 'headers'))),
+					'body' => ($composed['body'] ?? $this->arrayParam(name: 'body')),
+					'headers' => ($composed['headers'] ?? $this->stringifyHeaders(headers: $this->arrayParam(name: 'headers'))),
 					'sendAt' => (string)$this->request->getParam('sendAt', ''),
 				],
 				object: $object,
@@ -535,10 +398,12 @@ class MessageDispatchController extends Controller {
 	private function sendThroughProvider(string $source, string $path): array {
 		return $this->provider->dispatch(
 			source: $source,
-			message: new OutboundMessage(
+			message: (new EmailDispatchMessage(request: $this->request))->outbound(
 				path: $path,
-				body: $this->arrayParam(name: 'body'),
-				headers: $this->stringifyHeaders(headers: $this->arrayParam(name: 'headers'))
+				parts: [
+					'body' => $this->arrayParam(name: 'body'),
+					'headers' => $this->stringifyHeaders(headers: $this->arrayParam(name: 'headers')),
+				]
 			),
 		);
 	}//end sendThroughProvider()

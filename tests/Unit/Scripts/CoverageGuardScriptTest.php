@@ -147,7 +147,8 @@ class CoverageGuardScriptTest extends TestCase {
 	 */
 	public function testMigrationsAndTheApplicationAreOutsideTheMeasuredSource(): void {
 		foreach (['phpunit.xml', 'phpunit-unit.xml'] as $config) {
-			$xml = simplexml_load_file(dirname(__DIR__, 3) . '/' . $config);
+			// Read as a string: Nextcloud's external entity loader refuses simplexml_load_file().
+			$xml = simplexml_load_string((string) file_get_contents(dirname(__DIR__, 3) . '/' . $config));
 			$this->assertNotFalse($xml, $config);
 
 			$directories = array_map('strval', $xml->xpath('/phpunit/source/exclude/directory'));

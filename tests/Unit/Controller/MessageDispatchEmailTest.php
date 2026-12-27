@@ -42,6 +42,7 @@ use PHPUnit\Framework\TestCase;
  * @covers \OCA\OpenRegister\Controller\MessageDispatchController
  * @uses   \OCA\OpenRegister\Service\Integration\Providers\MessageIdMinter
  * @uses   \OCA\OpenRegister\Service\Integration\Providers\OutboundMessage
+ * @uses \OCA\OpenRegister\Controller\Support\EmailDispatchMessage
  */
 class MessageDispatchEmailTest extends TestCase {
 

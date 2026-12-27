@@ -146,10 +146,15 @@ class TextExtractionServiceCoverageTest extends TestCase {
 	 * @return mixed
 	 */
 	private function invokePrivate(string $methodName, array $args): mixed {
-		$ref = new ReflectionMethod(TextExtractionService::class, $methodName);
+		$target = $this->service;
+		if (method_exists(\OCA\OpenRegister\Files\Service\DocumentChunker::class, $methodName) === true) {
+			$target = $this->service->chunker;
+		}
+
+		$ref = new ReflectionMethod($target, $methodName);
 		$ref->setAccessible(true);
 
-		return $ref->invoke($this->service, ...$args);
+		return $ref->invoke($target, ...$args);
 	}
 
 	// ================================================================
@@ -351,7 +356,7 @@ class TextExtractionServiceCoverageTest extends TestCase {
 	public function testChunkDocumentFixedSizeStrategy(): void {
 		$text = str_repeat('Testing fixed size chunking strategy. ', 30);
 
-		$result = $this->service->chunkDocument($text, [
+		$result = $this->service->chunker->chunkDocument($text, [
 			'chunk_size' => 200,
 			'chunk_overlap' => 0,
 			'strategy' => 'FIXED_SIZE',
@@ -369,7 +374,7 @@ class TextExtractionServiceCoverageTest extends TestCase {
 		// Very small chunk size on large text to generate lots of chunks.
 		$text = str_repeat('x ', 5000); // 10000 chars.
 
-		$result = $this->service->chunkDocument($text, [
+		$result = $this->service->chunker->chunkDocument($text, [
 			'chunk_size' => 100,
 			'chunk_overlap' => 0,
 			'strategy' => 'FIXED_SIZE',

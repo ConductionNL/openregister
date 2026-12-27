@@ -35,14 +35,11 @@ namespace OCA\OpenRegister\Controller;
 
 use Exception;
 use OCA\OpenRegister\Controller\Support\GitHubFailureResponses;
-use OCA\OpenRegister\Controller\Support\GitHubIssueDraft;
 use OCA\OpenRegister\Controller\Support\GitHubIssueListing;
 use OCA\OpenRegister\Controller\Support\GitHubIssuesControllerServices;
 use OCA\OpenRegister\Kernel\Contracts\AppIdentity;
-use OCA\OpenRegister\Kernel\Contracts\GitHubClientInterface;
 use OCA\OpenRegister\Service\Configuration\GitHubGuardsInterface;
 use OCA\OpenRegister\Service\Configuration\GitHubRequestValidatorInterface;
-use OCA\OpenRegister\Service\Configuration\RateLimiterServiceInterface;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\NoAdminRequired;
@@ -50,11 +47,7 @@ use OCP\AppFramework\Http\Attribute\NoCSRFRequired;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\ICache;
 use OCP\IRequest;
-use OCP\IUserSession;
-use Psr\Log\LoggerInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\GitHubIssueSelection;
-use OCA\OpenRegister\Kernel\Contracts\Value\GitHubIssueSubmission;
-use OCA\OpenRegister\Kernel\Contracts\Value\GitHubIssueText;
 
 /**
  * Class GitHubIssuesController.
@@ -71,11 +64,6 @@ class GitHubIssuesController extends Controller {
 	 * Cache TTL for GET responses, in seconds (15 minutes per design D9).
 	 */
 	private const READ_CACHE_TTL = 900;
-
-	/**
-	 * Per-user submission rate-limit window, in seconds (design D21).
-	 */
-	private const SUBMIT_RATE_LIMIT_TTL = 60;
 
 	/**
 	 * Distributed cache for the GET responses.
@@ -97,13 +85,6 @@ class GitHubIssuesController extends Controller {
 	 * @var GitHubRequestValidatorInterface
 	 */
 	private readonly GitHubRequestValidatorInterface $validator;
-
-	/**
-	 * Cache-backed rate limiter with fail-closed contract
-	 *
-	 * @var RateLimiterServiceInterface
-	 */
-	private readonly RateLimiterServiceInterface $rateLimiter;
 
 	/**
 	 * The controller's injected services.
@@ -136,7 +117,6 @@ class GitHubIssuesController extends Controller {
 		$this->failures = new GitHubFailureResponses(logger: $services->platform->session->logger);
 		$this->guards = $services->domain->guards;
 		$this->validator = $services->domain->validator;
-		$this->rateLimiter = $services->domain->rateLimiter;
 		$this->readCache = $services->platform->cacheFactory->createDistributed('openregister_github_issues');
 	}//end __construct()
 
@@ -322,84 +302,8 @@ class GitHubIssuesController extends Controller {
 			return new JSONResponse(['error' => 'unauthenticated'], Http::STATUS_UNAUTHORIZED);
 		}
 
-		$uid        = $user->getUID();
-		$draft      = $this->draftParam();
-		$guardError = $this->guards->runGuards(
-			$this->writeGuardPipeline(draft: $draft, uid: $uid)
-		);
-		if ($guardError !== null) {
-			return $guardError;
-		}
-
-		return $this->submitDraft(draft: $draft, uid: $uid);
+		return $this->services->submitter->submit(request: $this->request, uid: $user->getUID());
 	}//end create()
-
-	/**
-	 * The issue the request submits: repo, title, body and spec reference.
-	 *
-	 * @return GitHubIssueDraft The draft.
-	 */
-	private function draftParam(): GitHubIssueDraft {
-		return new GitHubIssueDraft(
-			repo: (string)$this->request->getParam('repo', ''),
-			title: (string)$this->request->getParam('title', ''),
-			body: (string)$this->request->getParam('body', ''),
-			specRef: $this->specRefParam()
-		);
-	}//end draftParam()
-
-	/**
-	 * The spec reference a submission names, or null for none.
-	 *
-	 * @return string|null
-	 */
-	private function specRefParam(): string|null {
-		$specRefRaw = $this->request->getParam('specRef');
-		if ($specRefRaw !== null && $specRefRaw !== '') {
-			return (string)$specRefRaw;
-		}
-
-		return null;
-	}//end specRefParam()
-
-	/**
-	 * Open the issue on GitHub and mark the caller's submission slot used.
-	 *
-	 * @param GitHubIssueDraft $draft The accepted submission.
-	 * @param string           $uid   The submitting user.
-	 *
-	 * @return JSONResponse 201 with the issue, or the mapped GitHub failure.
-	 */
-	private function submitDraft(GitHubIssueDraft $draft, string $uid): JSONResponse {
-		[$owner, $repoName] = explode('/', $draft->repo, 2);
-
-		try {
-			$result = $this->services->domain->githubHandler->createIssue(
-				submission: new GitHubIssueSubmission(owner: $owner, repo: $repoName, userId: $uid, specRef: $draft->specRef),
-				text: new GitHubIssueText(title: $draft->title, body: $draft->body)
-			);
-		} catch (Exception $e) {
-			return $this->failures->map(exception: $e, isRead: false);
-		}
-
-		$this->markSubmitted(uid: $uid);
-
-		return new JSONResponse($result, Http::STATUS_CREATED);
-	}//end submitDraft()
-
-	/**
-	 * Mark the user's submission rate-limit slot consumed; it records the time so Retry-After can be computed.
-	 *
-	 * @param string $uid The submitting user.
-	 *
-	 * @return void
-	 */
-	private function markSubmitted(string $uid): void {
-		$this->rateLimiter->markFixedWindow(
-			bucketKey: 'feature_submission:' . $uid,
-			windowSeconds: self::SUBMIT_RATE_LIMIT_TTL
-		);
-	}//end markSubmitted()
 
 	/**
 	 * Build the ordered guard pipeline for the GET (read) path. Extracted from `index()` so the
@@ -422,77 +326,6 @@ class GitHubIssuesController extends Controller {
 			fn () => $this->validator->validateLabels(labels: $labels),
 		];
 	}//end readGuardPipeline()
-
-	/**
-	 * Build the ordered guard pipeline for the POST (write) path. Extracted from `create()` so the
-	 * inline closures do not inflate that method's cyclomatic / NPath complexity past PHPMD's
-	 * thresholds.
-	 *
-	 * @param GitHubIssueDraft $draft Caller-supplied repository slug, title, body and capability slug.
-	 * @param string $uid Submitting user's UID (for the per-user rate-limit bucket).
-	 *
-	 * @return array<callable(): ?JSONResponse> Ordered guard closures.
-	 *
-	 * @spec openspec/changes/add-features-roadmap-menu/tasks.md#task-6
-	 */
-	private function writeGuardPipeline(GitHubIssueDraft $draft, string $uid): array {
-		return [
-			fn () => $this->guards->enforceFeatureFlag(),
-			fn () => $this->validator->validateRepoFormat(repo: $draft->repo),
-			fn () => $this->guards->enforceRepoAllowlist(repo: $draft->repo, isRead: false),
-			fn () => $this->validator->validateTitleLength(title: $draft->title),
-			fn () => $this->validator->validateBodyLength(body: $draft->body),
-			fn () => $this->validator->validateSpecRef(specRef: $draft->specRef),
-			fn () => $this->enforceRateLimiterOperational(),
-			fn () => $this->enforceSubmitRateLimit(uid: $uid),
-		];
-	}//end writeGuardPipeline()
-
-	/**
-	 * Fail closed when no cache backend is available (task 1.18). On a cache-less instance the
-	 * rate limiters silently never fire, so both endpoints reject with HTTP 503
-	 * `rate_limiter_unavailable` rather than running unbounded.
-	 *
-	 * @return JSONResponse|null Null when a cache backend is available, 503 otherwise.
-	 *
-	 * @spec openspec/changes/add-features-roadmap-menu/tasks.md#task-18
-	 */
-	private function enforceRateLimiterOperational(): ?JSONResponse {
-		if ($this->rateLimiter->isOperational() === true) {
-			return null;
-		}
-
-		return new JSONResponse(['error' => 'rate_limiter_unavailable'], Http::STATUS_SERVICE_UNAVAILABLE);
-	}//end enforceRateLimiterOperational()
-
-	/**
-	 * Enforce the per-user 1/60s submission rate limit (tasks 1.6 + 1.18). Returns null when the
-	 * user is within their budget, or a 429 JSONResponse with `Retry-After` header when they are
-	 * currently rate-limited.
-	 *
-	 * @param string $uid Submitting user's UID.
-	 *
-	 * @return JSONResponse|null Null on success, 429 with structured error_code + retry_after.
-	 *
-	 * @spec openspec/changes/add-features-roadmap-menu/tasks.md#task-6
-	 * @spec openspec/changes/add-features-roadmap-menu/tasks.md#task-18
-	 */
-	private function enforceSubmitRateLimit(string $uid): ?JSONResponse {
-		$retryAfter = $this->rateLimiter->checkFixedWindow(
-			bucketKey: 'feature_submission:' . $uid,
-			windowSeconds: self::SUBMIT_RATE_LIMIT_TTL
-		);
-		if ($retryAfter === null) {
-			return null;
-		}
-
-		$response = new JSONResponse(
-			['error' => 'rate_limited', 'retry_after' => $retryAfter],
-			Http::STATUS_TOO_MANY_REQUESTS
-		);
-		$response->addHeader('Retry-After', (string)$retryAfter);
-		return $response;
-	}//end enforceSubmitRateLimit()
 
 	/**
 	 * Build the read cache key. Includes the (sorted) label list so different filter
