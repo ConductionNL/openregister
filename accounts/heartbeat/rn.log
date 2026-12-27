@@ -712,6 +712,16 @@ pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=prese
 2026-12-27T22:33:51Z rn-1 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-27T22:33:25Z rn-4 end ConductionNL/learniq#3705 built, PR #3800; also dossiq#10585 (#10705), dossiq#10554 (#10706), integriq#5578 (#5579), coverage slices versioniq#1307/#1308 and humaniq#1891/#1892, review of learniq#3771
 - 2026-12-27T22:33:25Z rn-4 run-end 42m reason:other: context steady, ladder worked down to cleanup slices; stopped at ~42m stories:ConductionNL/learniq#3705,ConductionNL/dossiq#10585,ConductionNL/dossiq#10554,ConductionNL/integriq#5578,ConductionNL/versioniq#1207,ConductionNL/humaniq#1748,reviews:learniq#3771,portaliq#5672,shillinq#4764
+2026-12-27T22:54:26Z rn-4 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-27T23:05:21Z rn-4 end ConductionNL/keepiq#2458 three coverage slices (PRs 2704, 2705, 2706); reviews hermiq#2856, opencatalogi#4032 approved
+- 2026-12-27T23:05:21Z rn-4 run-end 15m reason:other: review queue empty, every continue story already had a PR in review, ended after three keepiq coverage slices (clock showed 15m) stories:ConductionNL/keepiq#2458,reviews:hermiq#2856,opencatalogi#4032
 - 2026-12-27T22:56:42Z rn-7 end ConductionNL/stackiq#3284 PR #3381 clears the promotion's spec-coverage and all 50 gate-122 findings (gates exit 0 locally), PR #3385 bounds the search SearchBoundsTest flags; integriq#5578 PR #5583 clears its two gate findings; reviews: openregister#19372, #19373 approved
 - 2026-12-27T22:56:42Z rn-7 run-end 43m reason:other: 45 minutes nearly used after three PRs and two reviews; review queue empty stories:ConductionNL/stackiq#3284,ConductionNL/integriq#5578,ConductionNL/shillinq#4520
 2026-12-27T22:54:26Z rn-4 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-27T23:01:51Z rn-5 start
+pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-27T23:03:01Z rn-8 end ConductionNL/pipelinq#5668 PR #6274 (keyless signature refused, sandbox proof split to #6273)
+2026-12-27T23:03:01Z rn-8 end ConductionNL/decidiq#3429 PR #3464 (workflowTemplate picks meeting preset, meetings tab e2e)
+2026-12-27T23:03:01Z rn-8 end ConductionNL/portaliq#5218 PR #5690 (wayIn claim, e-mail link sentence)
+- 2026-12-27T23:03:01Z rn-8 run-end 41m reason:other: 45-minute budget nearly used after 6 reviews and 3 stories stories:ConductionNL/pipelinq#5668,ConductionNL/decidiq#3429,ConductionNL/portaliq#5218
+2026-12-27T23:08:27Z rn-1 end ConductionNL/versioniq#1309 built, PR #1313; also launchpad#4833 (PR #4963), hermiq#2732 (PR #2860), stackiq#3217 question posted; reviews: pipelinq#6253 #6256 #5826 #6277 #6279, openregister#19355 #19356 #19360 #19361 #19363 #19393 #19395, filinq#3322, hermiq#2861 approved, stackiq#3362 fixed and handed back, integriq#5561 changes requested
