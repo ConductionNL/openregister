@@ -108,23 +108,11 @@ class AuditTrailPageService implements AuditTrailPageServiceInterface {
 	 * @spec openspec/specs/audit-trail-immutable/spec.md#requirement-the-filtered-audit-list-exports-with-its-hash-chain
 	 */
 	private function exportRows(AuditTrailExport $export): array {
-		$query = $export->query;
-		$collected = $this->source->pageQuery->collect(
-			criteria: new AuditTrailCriteria(filters: $query->filters, search: $query->search),
-			ceiling: ComplianceJobHandlesInterface::AUDIT_TRAIL_EXPORT_INLINE_LIMIT
-		);
+		$criteria  = new AuditTrailCriteria(filters: $export->query->filters, search: $export->query->search);
+		$collected = $this->source->pageQuery->collect(criteria: $criteria, ceiling: ComplianceJobHandlesInterface::AUDIT_TRAIL_EXPORT_INLINE_LIMIT);
 
 		if ($collected['truncated'] === true) {
-			$this->jobList->add(
-				ComplianceJobHandlesInterface::AUDIT_TRAIL_EXPORT,
-				[
-					'actor' => $export->actor,
-					'filters' => $query->filters,
-					'search' => $query->search,
-					'format' => $export->format,
-					'includeChanges' => $export->includeChanges,
-				]
-			);
+			$this->queueExport(export: $export);
 
 			return ['queued' => true, 'rows' => count($collected['results']), 'file' => null];
 		}
@@ -137,6 +125,26 @@ class AuditTrailPageService implements AuditTrailPageServiceInterface {
 
 		return ['queued' => false, 'rows' => count($collected['results']), 'file' => $file];
 	}//end exportRows()
+
+	/**
+	 * Queue an export above the inline ceiling as a background job for its requester.
+	 *
+	 * @param AuditTrailExport $export The query, format, change-summary flag and requester.
+	 *
+	 * @return void
+	 */
+	private function queueExport(AuditTrailExport $export): void {
+		$this->jobList->add(
+			ComplianceJobHandlesInterface::AUDIT_TRAIL_EXPORT,
+			[
+				'actor'          => $export->actor,
+				'filters'        => $export->query->filters,
+				'search'         => $export->query->search,
+				'format'         => $export->format,
+				'includeChanges' => $export->includeChanges,
+			]
+		);
+	}//end queueExport()
 
 	/**
 	 * The query a page or an export is selected under.

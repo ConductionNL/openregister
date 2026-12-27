@@ -113,6 +113,18 @@ final class StructureMeasurement {
 			);
 		}
 
+		return $this->taggedResult(streamsModified: $streamsModified);
+
+	}//end attest()
+
+	/**
+	 * The result block for a tagged input preservation was requested for.
+	 *
+	 * @param int $streamsModified Count of content streams the replacement touched.
+	 *
+	 * @return StructurePreservation The result block; preserved only without a loss reason.
+	 */
+	private function taggedResult(int $streamsModified): StructurePreservation {
 		$lossReasons = $this->taggedLossReasons(streamsModified: $streamsModified);
 
 		return new StructurePreservation(
@@ -122,18 +134,14 @@ final class StructureMeasurement {
 			tagCountAfter: $this->tagCountAfter,
 			lossReasons: $lossReasons
 		);
-
-	}//end attest()
+	}//end taggedResult()
 
 	/**
-	 * Why a tagged input lost its structure: the tree changed, or, with the tree intact, a content
-	 * stream was modified, which breaks the marked-content correspondence.
+	 * Why the structure of a tagged input was not preserved: the tree changed, or a content stream was modified.
 	 *
 	 * @param int $streamsModified Count of content streams the replacement touched.
 	 *
-	 * @return list<string> The loss reasons, none when the structure is preserved.
-	 *
-	 * @spec openspec/specs/tag-preserving-redaction/spec.md
+	 * @return array<int, string> The loss reasons; empty when the structure was preserved.
 	 */
 	private function taggedLossReasons(int $streamsModified): array {
 		if ($this->tagCountAfter !== $this->tagCountBefore || $this->structureIntactAfter === false) {
