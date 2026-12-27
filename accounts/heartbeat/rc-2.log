@@ -190,3 +190,5 @@
 pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
 2026-12-26T15:39:34Z rc-2 end ConductionNL/opencatalogi#3895 slice PR #3948 (prometheus-metrics scenario tests)
 - 2026-12-26T15:39:34Z rc-2 run-end 22m reason:other: one coverage slice built and PR opened; remaining ladder items were already-built stories awaiting review stories:ConductionNL/opencatalogi#3895
+2026-12-26T23:34:51Z rc-2 start
+pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
