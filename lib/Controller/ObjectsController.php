@@ -6768,13 +6768,7 @@ class ObjectsController extends Controller implements
 	 * @throws \RuntimeException When the copy cannot be read back.
 	 */
 	private function createdCopy(JSONResponse $created, ObjectCreate $create): ObjectEntity {
-		$data = (array) $created->getData();
-		$self = [];
-		if (is_array($data['@self'] ?? null) === true) {
-			$self = $data['@self'];
-		}
-
-		$uuid = (string) ($self['id'] ?? ($data['id'] ?? ''));
+		$uuid = self::createdUuid(created: $created);
 		$copy = $create->objectService->find(
 			id: $uuid,
 			options: new ObjectFindOptions(register: $create->resolved['registerEntity']->getId(), schema: $create->resolved['schemaEntity']->getId()),
@@ -6787,6 +6781,23 @@ class ObjectsController extends Controller implements
 
 		return $copy;
 	}//end createdCopy()
+
+	/**
+	 * The uuid a create answered with: its @self id, else its top-level id, else ''.
+	 *
+	 * @param JSONResponse $created The create's answer.
+	 *
+	 * @return string
+	 */
+	private static function createdUuid(JSONResponse $created): string {
+		$data = (array) $created->getData();
+		$self = [];
+		if (is_array($data['@self'] ?? null) === true) {
+			$self = $data['@self'];
+		}
+
+		return (string) ($self['id'] ?? ($data['id'] ?? ''));
+	}//end createdUuid()
 
 	/**
 	 * The copy's answer: the create's refusal, or 201 with the object and every link's outcome.
@@ -7262,12 +7273,8 @@ class ObjectsController extends Controller implements
 			return $object;
 		}
 
-		return new JSONResponse(
-			data: [
-				'present' => $this->container->get(ObjectPresenceInterface::class)
-					->present(objectUuid: $id, exceptUser: $caller),
-			]
-		);
+		$present = $this->container->get(ObjectPresenceInterface::class)->present(objectUuid: $id, exceptUser: $caller);
+		return new JSONResponse(data: ['present' => $present]);
 	}//end presenceList()
 
 	/**
@@ -7588,22 +7595,31 @@ class ObjectsController extends Controller implements
 	 */
 	public function vectorizeBatch(): JSONResponse {
 		try {
-			$data = $this->request->getParams();
-			$views = $this->vectorizationViews(views: $data['views'] ?? null);
-			$batchSize = (int)($data['batchSize'] ?? 25);
-			$offset = (int)($data['offset'] ?? 0);
-
-			$result = $this->container->get(ObjectVectorizerInterface::class)->vectorizeObjects(
-				views: $views,
-				batchSize: $batchSize,
-				offset: $offset
-			);
-
+			$result = $this->vectorizedBatch(data: $this->request->getParams());
 			return new JSONResponse(data: ['success' => true, 'data' => $result]);
 		} catch (\Throwable $e) {
 			return $this->vectorizationFailureResponse(failure: $e);
 		}
 	}//end vectorizeBatch()
+
+	/**
+	 * Vectorize one batch of objects as the request asks: its views, batch size (25) and offset (0).
+	 *
+	 * @param array<string, mixed> $data The request parameters.
+	 *
+	 * @return mixed The vectorizer's result.
+	 */
+	private function vectorizedBatch(array $data): mixed {
+		$views     = $this->vectorizationViews(views: $data['views'] ?? null);
+		$batchSize = (int)($data['batchSize'] ?? 25);
+		$offset    = (int)($data['offset'] ?? 0);
+
+		return $this->container->get(ObjectVectorizerInterface::class)->vectorizeObjects(
+			views: $views,
+			batchSize: $batchSize,
+			offset: $offset
+		);
+	}//end vectorizedBatch()
 
 	/**
 	 * Get object vectorization statistics
@@ -7804,12 +7820,7 @@ class ObjectsController extends Controller implements
 		$this->rethrowExternalSourceFailure(failure: $failure);
 		$this->logger->error(
 			message: '[ObjectsController] Bulk validation failed',
-			context: [
-				'file' => __FILE__,
-				'line' => __LINE__,
-				'error' => $failure->getMessage(),
-				'trace' => $failure->getTraceAsString(),
-			]
+			context: ['file' => __FILE__, 'line' => __LINE__, 'error' => $failure->getMessage(), 'trace' => $failure->getTraceAsString()]
 		);
 
 		return new JSONResponse(
@@ -8314,18 +8325,10 @@ class ObjectsController extends Controller implements
 	 * @return ObjectEntity|JSONResponse The object, or 409 for an ambiguous id and 404 when it cannot be read.
 	 *
 	 * @spec openspec/specs/linked-entity-types/spec.md
-	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess) WriteCause is a request-wide frame stack every writer shares by design; an injected instance
-	 * would split it.
 	 */
 	private function readableObject(ObjectRef $ref, ObjectOperationsInterface $objectService, bool $rbac): ObjectEntity|JSONResponse {
 		try {
-			$objectEntity = (new WriteCause())->asLookup(fn () => $objectService->find(
-				id: $ref->id,
-				options: new ObjectFindOptions(register: $ref->register, schema: $ref->schema, render: false),
-				_rbac: $rbac,
-				_multitenancy: $rbac
-			));
+			$objectEntity = self::lookedUpObject(ref: $ref, objectService: $objectService, rbac: $rbac);
 		} catch (MultipleObjectsReturnedException $e) {
 			return $this->ambiguousIdentifierResponse(id: $ref->id);
 		} catch (\Exception $e) {
@@ -8337,6 +8340,27 @@ class ObjectsController extends Controller implements
 			statusCode: Http::STATUS_NOT_FOUND
 		);
 	}//end readableObject()
+
+	/**
+	 * The object a reference names, read unrendered as a lookup, with RBAC and tenancy as asked; null when absent.
+	 *
+	 * @param ObjectRef                 $ref           The register, schema and id.
+	 * @param ObjectOperationsInterface $objectService The object service.
+	 * @param bool                      $rbac          Whether the read applies RBAC and tenancy.
+	 *
+	 * @return ObjectEntity|null
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) WriteCause is a request-wide frame stack every writer shares by design; an injected instance
+	 * would split it.
+	 */
+	private static function lookedUpObject(ObjectRef $ref, ObjectOperationsInterface $objectService, bool $rbac): ?ObjectEntity {
+		return (new WriteCause())->asLookup(fn () => $objectService->find(
+			id: $ref->id,
+			options: new ObjectFindOptions(register: $ref->register, schema: $ref->schema, render: false),
+			_rbac: $rbac,
+			_multitenancy: $rbac
+		));
+	}//end lookedUpObject()
 
 	/**
 	 * Put any soft-uniqueness warnings this write produced onto the response.
