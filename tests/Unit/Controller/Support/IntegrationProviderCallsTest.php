@@ -23,6 +23,7 @@ namespace OCA\OpenRegister\Tests\Unit\Controller\Support;
 use OCA\OpenRegister\Controller\Support\IntegrationProviderCalls;
 use OCA\OpenRegister\Kernel\Contracts\Notifications\ObjectTimelineInterface;
 use OCA\OpenRegister\Kernel\Contracts\ObjectRef;
+use OCA\OpenRegister\Service\Integration\DeclaresListExtraKeys;
 use OCA\OpenRegister\Service\Integration\IntegrationCreateIdempotency;
 use OCA\OpenRegister\Service\Integration\RefIntegrationProvider;
 use PHPUnit\Framework\MockObject\MockObject;
@@ -119,6 +120,52 @@ final class IntegrationProviderCallsTest extends TestCase {
 		$this->assertCount(2, $answer['items']);
 		$this->assertSame(2, $answer['total']);
 	}//end testAPlainLeafIsListedUnfiltered()
+
+	/**
+	 * A provider that declares extra keys gets exactly those passed through next to the envelope.
+	 *
+	 * @return void
+	 */
+	public function testDeclaredExtraKeysArePassedThrough(): void {
+		$this->visibility->method('isTimelineIntegration')->willReturn(false);
+		$provider = $this->createMockForIntersectionOfInterfaces([RefIntegrationProvider::class, DeclaresListExtraKeys::class]);
+		$provider->method('list')->willReturn(['items' => [['id' => 'a']], 'total' => 1, 'unread' => 3, 'debug' => 'x']);
+		$provider->method('listExtraKeys')->willReturn(['unread']);
+
+		$answer = $this->calls()->list(
+			provider: $provider,
+			ref: $this->ref(),
+			integrationId: 'mail',
+			filters: [],
+			object: null,
+			visibilityParam: null
+		);
+
+		$this->assertSame(3, $answer['unread']);
+		$this->assertArrayNotHasKey('debug', $answer);
+		$this->assertSame(1, $answer['total']);
+	}//end testDeclaredExtraKeysArePassedThrough()
+
+	/**
+	 * A provider that declares no extra keys answers the bare envelope.
+	 *
+	 * @return void
+	 */
+	public function testUndeclaredKeysAreDropped(): void {
+		$this->visibility->method('isTimelineIntegration')->willReturn(false);
+
+		$answer = $this->calls()->list(
+			provider: $this->provider(['items' => [['id' => 'a']], 'total' => 1, 'unread' => 3]),
+			ref: $this->ref(),
+			integrationId: 'mail',
+			filters: [],
+			object: null,
+			visibilityParam: null
+		);
+
+		$this->assertArrayNotHasKey('unread', $answer);
+		$this->assertSame(1, $answer['total']);
+	}//end testUndeclaredKeysAreDropped()
 
 	/**
 	 * A timeline leaf is filtered with the caller's effective filter, not the requested one.
