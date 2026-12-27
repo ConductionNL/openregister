@@ -69,25 +69,48 @@ class PrometheusRenderer {
 	 * @return string[]
 	 */
 	private function familyLines(string $metricName, MetricSample $sample): array {
-		$metricType = 'gauge';
-		if (in_array($sample->type, ['counter', 'histogram'], true) === true) {
-			$metricType = $sample->type;
-		}
+		$metricType = self::metricTypeOf(sample: $sample);
 
 		$lines   = [];
 		$lines[] = '# HELP ' . $metricName . ' ' . $this->escapeHelp(text: $sample->help);
 		$lines[] = '# TYPE ' . $metricName . ' ' . $metricType;
 
 		foreach ($sample->samples as $point) {
-			$labels  = $point['labels'];
-			$value   = $point['value'];
-			$suffix  = $this->pointSuffix(metricType: $metricType, point: $point);
-			$lines[] = $metricName . $suffix . $this->renderLabels(labels: $labels) . ' ' . $this->renderValue(value: $value);
+			$lines[] = $this->pointLine(metricName: $metricName, metricType: $metricType, point: $point);
 		}
 
 		$lines[] = '';
 		return $lines;
 	}//end familyLines()
+
+	/**
+	 * The exposition type of a sample: counter and histogram as declared, anything else a gauge.
+	 *
+	 * @param MetricSample $sample The sample family.
+	 *
+	 * @return string
+	 */
+	private static function metricTypeOf(MetricSample $sample): string {
+		if (in_array($sample->type, ['counter', 'histogram'], true) === true) {
+			return $sample->type;
+		}
+
+		return 'gauge';
+	}//end metricTypeOf()
+
+	/**
+	 * One sample line: name, suffix, labels and value.
+	 *
+	 * @param string               $metricName The family name.
+	 * @param string               $metricType The exposition type.
+	 * @param array<string, mixed> $point      The sample point, with labels and value.
+	 *
+	 * @return string
+	 */
+	private function pointLine(string $metricName, string $metricType, array $point): string {
+		$suffix = $this->pointSuffix(metricType: $metricType, point: $point);
+		return $metricName . $suffix . $this->renderLabels(labels: $point['labels']) . ' ' . $this->renderValue(value: $point['value']);
+	}//end pointLine()
 
 	/**
 	 * The series suffix of one point of a family.
