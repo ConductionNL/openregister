@@ -30,6 +30,7 @@ namespace OCA\OpenRegister\Controller;
 use OCA\OpenRegister\Controller\Support\CrossTableTargets;
 use OCA\OpenRegister\Controller\Support\RawRequestBody;
 use OCA\OpenRegister\Service\Rbac\TokenGrantSource;
+use OCA\OpenRegister\Service\Object\DraftAccess;
 use OCA\OpenRegister\Service\Object\DraftService;
 use OCA\OpenRegister\Controller\Support\DraftVersionRead;
 use OCA\OpenRegister\Controller\Support\DraftKeysOnList;
@@ -3915,10 +3916,8 @@ class ObjectsController extends Controller implements
 		if ($schema instanceof Schema) {
 			$draft = DraftVersionRead::of(
 				drafts: $this->container->get(DraftService::class),
-				object: $object,
-				schema: $schema,
-				key: $version,
-				caller: $this->userSession->getUser()?->getUID()
+				access: new DraftAccess(object: $object, schema: $schema, caller: $this->userSession->getUser()?->getUID()),
+				key: $version
 			);
 		}
 
