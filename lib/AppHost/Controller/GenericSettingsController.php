@@ -95,13 +95,10 @@ class GenericSettingsController extends Controller {
 	 */
 	public function create(): JSONResponse {
 		$data = $this->request->getParams();
-		try {
-			// The toggles first: an undeclared key refuses the whole request, settings included.
-			if (is_array($data['features'] ?? null) === true) {
-				$this->settingsService->updateFeatures($data['features']);
-			}
-		} catch (FeatureToggleRefusedException $e) {
-			return new JSONResponse(data: ['message' => $e->getMessage(), 'error' => 'feature-toggle-refused'], statusCode: 422);
+		// The toggles first: an undeclared key refuses the whole request, settings included.
+		$refusal = $this->updateFeatures(data: $data);
+		if ($refusal !== null) {
+			return $refusal;
 		}
 
 		$config = array_merge($this->settingsService->updateSettings($data), $this->settingsService->featureSettings());
@@ -113,6 +110,25 @@ class GenericSettingsController extends Controller {
 			]
 		);
 	}//end create()
+
+	/**
+	 * Apply the feature toggles of the request, if it carries any.
+	 *
+	 * @param array<string, mixed> $data The request parameters.
+	 *
+	 * @return JSONResponse|null A 422 refusal for an undeclared toggle, else null.
+	 */
+	private function updateFeatures(array $data): ?JSONResponse {
+		try {
+			if (is_array($data['features'] ?? null) === true) {
+				$this->settingsService->updateFeatures($data['features']);
+			}
+		} catch (FeatureToggleRefusedException $e) {
+			return new JSONResponse(data: ['message' => $e->getMessage(), 'error' => 'feature-toggle-refused'], statusCode: 422);
+		}
+
+		return null;
+	}//end updateFeatures()
 
 	/**
 	 * Update settings with the provided data — canonical ADR-066 write verb

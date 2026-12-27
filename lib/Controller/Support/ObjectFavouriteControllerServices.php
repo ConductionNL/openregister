@@ -22,6 +22,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Controller\Support;
 
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectSharingEndpointsInterface;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use OCA\OpenRegister\Service\Interaction\FavouriteServiceInterface;
 use Psr\Log\LoggerInterface;
@@ -35,9 +36,10 @@ final class ObjectFavouriteControllerServices {
 	/**
 	 * Bundle the services.
 	 *
-	 * @param ObjectOperationsInterface $objectService Resolves an object through the RBAC boundary.
-	 * @param FavouriteServiceInterface $favourites    The favourite primitive.
-	 * @param LoggerInterface           $logger        Logger.
+	 * @param ObjectOperationsInterface       $objectService Resolves an object through the RBAC boundary.
+	 * @param FavouriteServiceInterface       $favourites    The favourite primitive.
+	 * @param LoggerInterface                 $logger        Logger.
+	 * @param ObjectSharingEndpointsInterface $endpoints     Hands out the endpoint that resolves the object and answers refusals.
 	 *
 	 * @spec openspec/specs/object-interactions/spec.md#requirement-a-user-can-star-an-object-without-changing-it
 	 */
@@ -45,6 +47,7 @@ final class ObjectFavouriteControllerServices {
 		public readonly ObjectOperationsInterface $objectService,
 		public readonly FavouriteServiceInterface $favourites,
 		public readonly LoggerInterface $logger,
+		public readonly ObjectSharingEndpointsInterface $endpoints,
 	) {
 	}//end __construct()
 }//end class
