@@ -777,3 +777,18 @@ pat-check jc as=juanclaude-conduction verdict=NO-GRAPHQL write=WRITE
 2026-12-27T04:24:53Z jc-1 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
 2026-12-27T04:28:11Z jc-1 end ConductionNL/pipelinq#5728 slice PR #5980 (six value carriers)
 2026-12-27T04:28:11Z jc-1 run-end 20m reason:tool-limits(no phpunit) stories:ConductionNL/pipelinq#5728
+2026-12-27T04:38:22Z jc-3 start
+pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
+2026-12-27T05:17:59Z jc-3 end ConductionNL/decidiq#3394 PR #3395 (404 on refused read); pipelinq#5957 PR #5985, #5945 PR #5986, #5946 PR #5987, launchpad#4810 PR #4839, openregister#18065 PR #18363
+- 2026-12-27T05:17:59Z jc-3 run-end 42m reason:other: ladder worked to the cleanup streams; 6 PRs opened, last long phpmd measure on openregister not finished stories:ConductionNL/decidiq#3394,ConductionNL/pipelinq#5957,ConductionNL/pipelinq#5945,ConductionNL/pipelinq#5946,ConductionNL/launchpad#4810,ConductionNL/openregister#18065
+2026-12-27T04:52:32Z jc-8 end ConductionNL/shillinq#4411 conflict with main resolved (14faa1f8), hydra#865 back to in-review; buildiq#2604 e2e measured on sandbox, 14 of first 38 fail, claim kept
+- 2026-12-27T04:52:32Z jc-8 run-end 41m reason:story-done-next-taken stories:ConductionNL/hydra#865,ConductionNL/buildiq#2604,ConductionNL/.github#1271
+2026-12-27T04:24:53Z jc-1 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
+2026-12-27T04:28:11Z jc-1 end ConductionNL/pipelinq#5728 slice PR #5980 (six value carriers)
+2026-12-27T04:28:11Z jc-1 run-end 20m reason:tool-limits(no phpunit) stories:ConductionNL/pipelinq#5728
+2026-12-27T04:59:47Z jc-6 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
+- 2026-12-27T05:11:59Z jc-6 end ConductionNL/integriq#5159 four slice PRs (#5476 #5478 #5479 #5480), three reviews posted (learniq#3727 #3721, launchpad#4834)
+- 2026-12-27T05:11:59Z jc-6 run-end 14m reason:other: review queue empty, four coverage slices pushed; stopped by own judgement before 45m stories:ConductionNL/integriq#5159
+2026-12-27T05:06:37Z jc-7 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
+2026-12-27T05:13:05Z jc-8 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
+- 2026-12-27T05:24:18Z jc-1 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
