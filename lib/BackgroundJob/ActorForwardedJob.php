@@ -139,27 +139,36 @@ abstract class ActorForwardedJob extends QueuedJob {
 		}
 
 		$store    = $this->deferredEntryStore();
-		$restored = [];
-		foreach ($entries as $entry) {
-			if ($this->isStoredAside(entry: $entry) === false) {
-				$restored[] = $entry;
-				continue;
-			}
+		$restored = array_map(fn (array $entry): ?array => $this->restoredEntry(entry: $entry, store: $store), $entries);
 
-			$full = $store?->take(stub: $entry);
-			if ($full === null) {
-				$this->logger->error(
-					message: '[ActorForwardedJob] A deferred entry stored aside could not be read; it is skipped',
-					context: ['file' => __FILE__, 'line' => __LINE__, 'job' => $this->jobName(), 'uuid' => (string)($entry['uuid'] ?? '')]
-				);
-				continue;
-			}
+		return $context->withEntries(entries: array_values(array_filter($restored, static fn (?array $entry): bool => $entry !== null)));
+	}//end withEntriesStoredAside()
 
-			$restored[] = $full;
+	/**
+	 * One entry as the listeners get it: itself when it was kept inline, else the full entry read back.
+	 *
+	 * A stored-aside entry that cannot be read back is logged and gives null, so it is skipped.
+	 *
+	 * @param array<string, mixed>    $entry The entry as queued.
+	 * @param DeferredEntryStore|null $store Where stored-aside entries are kept.
+	 *
+	 * @return array<string, mixed>|null
+	 */
+	private function restoredEntry(array $entry, ?DeferredEntryStore $store): ?array {
+		if ($this->isStoredAside(entry: $entry) === false) {
+			return $entry;
 		}
 
-		return $context->withEntries(entries: $restored);
-	}//end withEntriesStoredAside()
+		$full = $store?->take(stub: $entry);
+		if ($full === null) {
+			$this->logger->error(
+				message: '[ActorForwardedJob] A deferred entry stored aside could not be read; it is skipped',
+				context: ['file' => __FILE__, 'line' => __LINE__, 'job' => $this->jobName(), 'uuid' => (string)($entry['uuid'] ?? '')]
+			);
+		}
+
+		return $full;
+	}//end restoredEntry()
 
 	/**
 	 * The job name the log lines carry: the concrete job class.
