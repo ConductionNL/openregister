@@ -67,12 +67,7 @@ final class NewConversationRequest {
 	 * @spec openspec/specs/chat-ai/spec.md
 	 */
 	public function conversation(array $data, string $userId, ?string $organisationUuid): NewConversation {
-		$agentId = $this->requestedAgentId(data: $data);
-		if ($agentId !== null) {
-			// Cast before the title claim: TitleClaim takes an int, and this file is strict.
-			$agentId = (int) $agentId;
-		}
-
+		$agentId = $this->agentIdOf(data: $data);
 		$title = $this->titleFor(data: $data, userId: $userId, agentId: $agentId);
 
 		if ($title !== null) {
@@ -87,6 +82,23 @@ final class NewConversationRequest {
 			metadata: $data['metadata'] ?? []
 		);
 	}//end conversation()
+
+	/**
+	 * The requested agent id as an int, or null when none is requested.
+	 *
+	 * @param array<string, mixed> $data The request parameters
+	 *
+	 * @return int|null
+	 */
+	private function agentIdOf(array $data): ?int {
+		$agentId = $this->requestedAgentId(data: $data);
+		if ($agentId === null) {
+			return null;
+		}
+
+		// Cast before the title claim: TitleClaim takes an int, and this file is strict.
+		return (int) $agentId;
+	}//end agentIdOf()
 
 	/**
 	 * The agent of a new conversation: `agentId`, else the id of the agent
