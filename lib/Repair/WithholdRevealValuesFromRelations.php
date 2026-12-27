@@ -170,20 +170,38 @@ class WithholdRevealValuesFromRelations implements IRepairStep {
 			$rows = $this->page(tableName: $target->tableName, afterId: $lastId);
 			foreach ($rows as $row) {
 				$lastId = (int)$row['_id'];
-				$relations = RevealRelations::withoutRevealValues(
-					relations: self::decode(value: $row['_relations'] ?? null),
-					properties: $properties,
-					values: self::revealValues(row: $row, columns: $columns)
-				);
-				if ($relations !== null) {
-					$this->write(tableName: $target->tableName, rowId: $lastId, relations: $relations);
-					$rewritten++;
-				}
+				$rewritten += $this->rewriteRow(target: $target, row: $row, properties: $properties, columns: $columns);
 			}
 		} while (count($rows) === self::PAGE);
 
 		return $rewritten;
 	}//end rebuildTable()
+
+	/**
+	 * Rewrite one row's relations without its reveal values, when that changes them.
+	 *
+	 * @param MagicTableTarget     $target     The table.
+	 * @param array<string, mixed> $row        The row.
+	 * @param list<string>         $properties The explicit-reveal property names.
+	 * @param list<string>         $columns    Their column names.
+	 *
+	 * @return int 1 when the row was rewritten, 0 when its relations already hold no reveal value.
+	 *
+	 * @spec openspec/specs/authorization-rbac/spec.md
+	 */
+	private function rewriteRow(MagicTableTarget $target, array $row, array $properties, array $columns): int {
+		$relations = RevealRelations::withoutRevealValues(
+			relations: self::decode(value: $row['_relations'] ?? null),
+			properties: $properties,
+			values: self::revealValues(row: $row, columns: $columns)
+		);
+		if ($relations === null) {
+			return 0;
+		}
+
+		$this->write(tableName: $target->tableName, rowId: (int)$row['_id'], relations: $relations);
+		return 1;
+	}//end rewriteRow()
 
 	/**
 	 * The string values a row holds in its explicit-reveal columns, nested values included.
