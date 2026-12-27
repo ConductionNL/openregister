@@ -776,3 +776,7 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 - 2026-12-27T11:51:13Z bb-6 run-end 34m reason:other: review queue empty and no free slice buildable without a UI stack stories:ConductionNL/humaniq#1748,ConductionNL/hermiq#2604
 2026-12-27T11:49:54Z bb-2 start
 pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-27T12:07:14Z bb-3 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-27T12:07:27Z bb-7 end ConductionNL/openregister#18085 accepted cx-4's fix and updated the description; nextcloud-vue#3710 finished in parallel by bb-5 (#3713), my duplicate dropped; 14 reviews: 9 approved (shillinq#4594 #4595 #4596, integriq#5513 #5514 #5511, humaniq#1847, buildiq#2710 #2711, openregister#18734 #18730, hermiq#2790 #2794 #2796), FIXED launchpad#4756 (main merged into the promotion), integriq#5518 #5519 #5521 (spec citations narrowed); opened integriq#5524
+- 2026-12-27T12:07:27Z bb-7 run-end 42m reason:other: review queue empty except my own fixed promotion stories:ConductionNL/openregister#18085,ConductionNL/nextcloud-vue#3710,ConductionNL/integriq#5524
+2026-12-27T12:07:35Z bb-7 note: correction to the end line, 18 reviews in all: 14 approved, 4 FIXED
