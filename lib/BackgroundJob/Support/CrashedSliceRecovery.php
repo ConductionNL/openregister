@@ -22,8 +22,10 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\BackgroundJob\Support;
 
+use DateTime;
 use OCA\OpenRegister\Db\FlowRun;
 use OCA\OpenRegister\Db\FlowRunMapperInterface;
+use OCA\OpenRegister\Db\FlowStream;
 use OCA\OpenRegister\Db\FlowStreamMapperInterface;
 use OCA\OpenRegister\Service\Flow\FlowLocatorInterface;
 use OCA\OpenRegister\Service\Flow\FlowTokenRouter;
@@ -73,16 +75,31 @@ final class CrashedSliceRecovery {
 			return false;
 		}
 
+		$this->settle(abandoned: $abandoned, run: $run, decision: $decision);
+		return true;
+	}//end recover()
+
+	/**
+	 * Record the crash on the run, then park it to resume or fail it, as the decision says.
+	 *
+	 * @param AbandonedFlowClaim $abandoned The abandoned claim.
+	 * @param FlowRun            $run       The run.
+	 * @param CrashedSliceResume $decision  The decision for the claimed step.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/archive/2026-12-26-flow-resume-crashed-slice/tasks.md#task-3
+	 */
+	private function settle(AbandonedFlowClaim $abandoned, FlowRun $run, CrashedSliceResume $decision): void {
 		$run->setContext($decision->contextWithCrash());
 		if ($decision->resumes() === true) {
 			$this->park(abandoned: $abandoned, run: $run);
-			return true;
+			return;
 		}
 
 		$run->setError($decision->error());
 		$this->fail(abandoned: $abandoned, run: $run);
-		return true;
-	}//end recover()
+	}//end settle()
 
 	/**
 	 * The decision for the claimed step, or null when its flow or step cannot be read.
@@ -99,12 +116,7 @@ final class CrashedSliceRecovery {
 			return null;
 		}
 
-		try {
-			$flow = $this->flows->resolveFlow((string)$run->getFlowId());
-		} catch (Throwable $e) {
-			return null;
-		}
-
+		$flow = $this->flowOf(run: $run);
 		if ($flow === null) {
 			return null;
 		}
@@ -113,6 +125,21 @@ final class CrashedSliceRecovery {
 
 		return new CrashedSliceResume(step: $step, context: ($run->getContext() ?? []), node: $transition);
 	}//end decisionFor()
+
+	/**
+	 * The run's flow, or null when it cannot be read.
+	 *
+	 * @param FlowRun $run The run.
+	 *
+	 * @return mixed The flow, or null.
+	 */
+	private function flowOf(FlowRun $run): mixed {
+		try {
+			return $this->flows->resolveFlow((string)$run->getFlowId());
+		} catch (Throwable $e) {
+			return null;
+		}
+	}//end flowOf()
 
 	/**
 	 * Park the stream again, due now, and re-arm the run.
@@ -167,15 +194,28 @@ final class CrashedSliceRecovery {
 			return;
 		}
 
+		self::markStream(stream: $stream, error: $error, now: $abandoned->now);
+		$this->streams->update($stream);
+	}//end writeStream()
+
+	/**
+	 * Set a stream failed with the error, or suspended and due now when there is none.
+	 *
+	 * @param FlowStream  $stream The stream row.
+	 * @param string|null $error  The crash reason, null to park it.
+	 * @param DateTime    $now    The pass clock.
+	 *
+	 * @return void
+	 */
+	private static function markStream(FlowStream $stream, ?string $error, DateTime $now): void {
 		$stream->setStatus(FlowRun::STATUS_FAILED);
 		$stream->setError($error);
 		$stream->setResumeAt(null);
 		if ($error === null) {
 			$stream->setStatus(FlowRun::STATUS_SUSPENDED);
-			$stream->setResumeAt(clone $abandoned->now);
+			$stream->setResumeAt(clone $now);
 		}
 
-		$stream->setUpdated($abandoned->now);
-		$this->streams->update($stream);
-	}//end writeStream()
+		$stream->setUpdated($now);
+	}//end markStream()
 }//end class
