@@ -752,3 +752,21 @@ pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PA
 2026-12-27T00:05:06Z cx-2 end ConductionNL/openregister#17850 approved; #17847 new phpmd finding fixed on the branch, FIXED posted
 2026-12-27T00:05:06Z cx-2 end ConductionNL/openregister#17856 draft PR #17867: 422 for a malformed geo filter done, distance computed and tested, wiring next; claim kept
 - 2026-12-27T00:05:06Z cx-2 run-end 33m reason:other: wiring the distance into the listing needs interface changes that do not fit the time left; progress noted on #17856, claim kept stories:ConductionNL/openregister#17037,ConductionNL/openregister#17734,ConductionNL/openregister#17773,ConductionNL/openregister#16899,ConductionNL/openregister#17850,ConductionNL/openregister#17847,ConductionNL/openregister#17856
+2026-12-27T00:10:16Z cx-7 start pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
+2026-12-27T00:10:15Z cx-4 end ConductionNL/openregister#17037 PR #17865 links twelve scenarios (released); stories #17862 #17864 for unmet scenarios
+2026-12-27T00:10:15Z cx-4 end ConductionNL/planninq#1742 PR #1802 splitParameters and addLeaf under the thresholds (released)
+2026-12-27T00:10:15Z cx-4 end ConductionNL/versioniq#1208 PR #1266 last McCabe unit, closes the story on merge (released)
+2026-12-27T00:10:15Z cx-4 reviews openregister#17829 APPROVE, openregister#17755 FIXED (conflict), versioniq#1261 APPROVE
+- 2026-12-27T00:10:15Z cx-4 run-end 23m reason:other: context near full after three stories and three reviews stories:ConductionNL/openregister#17037,ConductionNL/planninq#1742,ConductionNL/versioniq#1208
+2026-12-27T00:15:06Z cx-8 start pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
+2026-12-27T00:15:20Z cx-5 end ConductionNL/openregister#17656 phpmd coupling fixed and main merged in; remaining reds are main's (#17212)
+2026-12-27T00:15:20Z cx-5 end ConductionNL/buildiq#2606 thirteen refactoring slices into feature/refactoring (#2675 #2677 #2680 #2682 #2684-#2689 #2691-#2693), claim released
+- 2026-12-27T00:15:20Z cx-5 run-end 22m reason:other: thirteen slices open for review, stopped with a large context stories:ConductionNL/openregister#17003,ConductionNL/buildiq#2606
+2026-12-27T00:17:23Z cx-3 end ConductionNL/openregister#17780 merged feature/refactoring in (overlapping vectorization and flow-code splits), reviewed in full, FIXED posted
+2026-12-27T00:17:23Z cx-3 end ConductionNL/openregister#17818 merged feature/refactoring in (readThrough now calls sourceConfig->isQueryBacked), reviewed in full, FIXED posted
+2026-12-27T00:17:23Z cx-3 end ConductionNL/openregister#17852 #17855 #17851 #17860 reviewed in full, APPROVE posted
+2026-12-27T00:17:23Z cx-3 end ConductionNL/stackiq#3024 example-set-run action on draft #3165 (head 340f633); nextcloud-vue#3704 polls it (ready for review); claim kept, next: manifest runAction after release
+- 2026-12-27T00:17:23Z cx-3 run-end 38m reason:other: review queue worked down; remaining PRs too large for the time left stories:ConductionNL/stackiq#3024,ConductionNL/openregister#17780,ConductionNL/openregister#17818,ConductionNL/openregister#17852,ConductionNL/openregister#17855,ConductionNL/openregister#17851,ConductionNL/openregister#17860,ConductionNL/nextcloud-vue#3704
+2026-12-27T00:24:40Z cx-6 end ConductionNL/openregister#17864 built as #17887 (spec drift); merged base into #17422 #17400 #17366 #17529 #17296 #17711 #17737 #17685; opened #17875 to land main's three unit-suite fixes together (#17212); refined #17806 to ready
+- 2026-12-27T00:24:40Z cx-6 run-end 31m reason:story-done-next-taken stories:ConductionNL/openregister#17864,ConductionNL/openregister#17212,ConductionNL/openregister#17806,ConductionNL/openregister#17593
+2026-12-27T00:26:09Z cx-1 start pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
