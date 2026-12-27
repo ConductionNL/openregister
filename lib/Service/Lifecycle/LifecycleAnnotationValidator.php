@@ -62,11 +62,18 @@ final class LifecycleAnnotationValidator implements LifecycleAnnotationValidator
 	private readonly LifecycleGraphValidator $graph;
 
 	/**
-	 * Owns the rules of a transition's optional keys.
+	 * Owns the rules of a static-mode transition map.
 	 *
-	 * @var LifecycleTransitionOptionsValidator
+	 * @var LifecycleStaticTransitionsValidator
 	 */
-	private readonly LifecycleTransitionOptionsValidator $options;
+	private readonly LifecycleStaticTransitionsValidator $transitions;
+
+	/**
+	 * Owns the provider-mode rules.
+	 *
+	 * @var LifecycleProviderModeValidator
+	 */
+	private readonly LifecycleProviderModeValidator $provider;
 
 	/**
 	 * Shape rules of an edges-mode block.
@@ -85,7 +92,8 @@ final class LifecycleAnnotationValidator implements LifecycleAnnotationValidator
 		$this->states = new LifecycleStateValidator();
 		$this->forms = new LifecycleDeclarationForms();
 		$this->graph = new LifecycleGraphValidator();
-		$this->options = new LifecycleTransitionOptionsValidator();
+		$this->transitions = new LifecycleStaticTransitionsValidator();
+		$this->provider = new LifecycleProviderModeValidator();
 		$this->edges = new LifecycleEdgesValidator();
 	}//end __construct()
 
@@ -122,7 +130,7 @@ final class LifecycleAnnotationValidator implements LifecycleAnnotationValidator
 		// both is refused by the provider-mode conflict rule, with a message
 		// naming the real mistake.
 		if (isset($annotation['provider']) === true) {
-			$errors = $this->validateProviderMode(annotation: $annotation, schema: $schema);
+			$errors = $this->provider->validate(annotation: $annotation, schema: $schema);
 			return array_merge($errors, $this->unscopedStateErrors(annotation: $annotation, schema: $schema));
 		}
 
@@ -239,7 +247,7 @@ final class LifecycleAnnotationValidator implements LifecycleAnnotationValidator
 		}
 
 		return array_merge(
-			$this->validateTransitions(transitions: $transitions, enumSet: $scope['enumSet']),
+			$this->transitions->validate(transitions: $transitions, enumSet: $scope['enumSet']),
 			$this->states->validateStates(
 				annotation: $annotation,
 				scope: LifecycleStateValidator::scopeOf(schema: $scope['schema'], enumSet: $scope['enumSet'])
@@ -247,24 +255,6 @@ final class LifecycleAnnotationValidator implements LifecycleAnnotationValidator
 			$this->states->validateInputsAgainstHiddenFields(annotation: $annotation, transitions: $transitions)
 		);
 	}//end validateTransitionsAndStates()
-
-	/**
-	 * Validate every transition.
-	 *
-	 * @param array<mixed, mixed> $transitions The declared transitions.
-	 * @param array<string, int>  $enumSet     The enum values as a set.
-	 *
-	 * @return array<int, array{code: string, message: string}> List of errors (empty = valid).
-	 */
-	private function validateTransitions(array $transitions, array $enumSet): array {
-		$errors = [];
-		foreach ($transitions as $action => $spec) {
-			$context = ['action' => (string)$action, 'enumSet' => $enumSet];
-			$errors = array_merge($errors, $this->validateTransition(spec: $spec, context: $context));
-		}
-
-		return $errors;
-	}//end validateTransitions()
 
 	/**
 	 * The errors for each required static-mode key the annotation lacks.
@@ -431,172 +421,5 @@ final class LifecycleAnnotationValidator implements LifecycleAnnotationValidator
 	private function isEnumState(mixed $state, array $enumSet): bool {
 		return is_string($state) === true && isset($enumSet[$state]) === true;
 	}//end isEnumState()
-
-	/**
-	 * Validate one static-mode transition.
-	 *
-	 * @param mixed                $spec    The transition declaration.
-	 * @param array<string, mixed> $context The action name and the enum set.
-	 *
-	 * @return array<int, array{code: string, message: string}> List of errors (empty = valid).
-	 */
-	private function validateTransition(mixed $spec, array $context): array {
-		if (is_array($spec) === false) {
-			$message = sprintf('Transition "%s" must be an object with `from` and `to`.', $context['action']);
-			return [$this->error(code: 'lifecycle-transition-malformed', message: $message)];
-		}
-
-		return array_merge(
-			$this->validateTransitionFrom(spec: $spec, context: $context),
-			$this->validateTransitionTo(spec: $spec, context: $context),
-			$this->options->validate(spec: $spec, action: $context['action'])
-		);
-	}//end validateTransition()
-
-	/**
-	 * Check a transition's `from`: a state or a non-empty list of states, all in the enum.
-	 *
-	 * @param array<string, mixed> $spec    The transition declaration.
-	 * @param array<string, mixed> $context The action name and the enum set.
-	 *
-	 * @return array<int, array{code: string, message: string}> List of errors (empty = valid).
-	 */
-	private function validateTransitionFrom(array $spec, array $context): array {
-		$from = $this->fromStates(from: ($spec['from'] ?? null));
-		if ($from === []) {
-			$message = sprintf('Transition "%s" must declare a non-empty `from` array.', $context['action']);
-			return [$this->error(code: 'lifecycle-from-missing', message: $message)];
-		}
-
-		$errors = [];
-		foreach ($from as $fromState) {
-			if (isset($context['enumSet'][(string)$fromState]) === false) {
-				$template = 'Transition "%s" lists "from" state "%s" which is not in the field\'s enum.';
-				$errors[] = $this->error(code: 'lifecycle-from-not-in-enum', message: sprintf($template, $context['action'], (string)$fromState));
-			}
-		}
-
-		return $errors;
-	}//end validateTransitionFrom()
-
-	/**
-	 * A transition's `from` as a list of states.
-	 *
-	 * @param mixed $from The declared value.
-	 *
-	 * @return array<mixed> The states; none when the value is not a state or a list.
-	 */
-	private function fromStates(mixed $from): array {
-		if (is_string($from) === true && $from !== '') {
-			return [$from];
-		}
-
-		if (is_array($from) === true) {
-			return $from;
-		}
-
-		return [];
-	}//end fromStates()
-
-	/**
-	 * Check a transition's `to`: a non-empty string in the enum.
-	 *
-	 * @param array<string, mixed> $spec    The transition declaration.
-	 * @param array<string, mixed> $context The action name and the enum set.
-	 *
-	 * @return array<int, array{code: string, message: string}> List of errors (empty = valid).
-	 */
-	private function validateTransitionTo(array $spec, array $context): array {
-		$to = ($spec['to'] ?? null);
-		if (is_string($to) === false || $to === '') {
-			$message = sprintf('Transition "%s" must declare a string `to` value.', $context['action']);
-			return [$this->error(code: 'lifecycle-to-missing', message: $message)];
-		}
-
-		if (isset($context['enumSet'][$to]) === false) {
-			$message = sprintf('Transition "%s" `to` value "%s" is not in the field\'s enum.', $context['action'], $to);
-			return [$this->error(code: 'lifecycle-to-not-in-enum', message: $message)];
-		}
-
-		return [];
-	}//end validateTransitionTo()
-
-	/**
-	 * Validate a provider-mode annotation.
-	 *
-	 * Provider mode delegates the whole state machine to an app service, so
-	 * the schema cannot be asked what the states are: the enum requirement is
-	 * relaxed exactly as it is for graph mode, where the field is a `$ref`.
-	 * What IS checked is that the delegation can be performed at all, because
-	 * a provider that resolves to nothing fails at render time, on a GET, in
-	 * front of a user.
-	 *
-	 * Declaring `transitions` or `graph` beside `provider` is REFUSED rather
-	 * than resolved by precedence. The engine does have a precedence order,
-	 * but an author who wrote two modes on one field meant one of them, and
-	 * the one the engine drops would silently never run. That is the same
-	 * mistake the graph `condition` refusal already guards against: a rule
-	 * that reads as enforced and is not.
-	 *
-	 * @param array<string, mixed> $annotation The normalised annotation block.
-	 * @param array<string, mixed> $schema Full schema definition.
-	 *
-	 * @return array<int, array{code: string, message: string}> List of errors (empty = valid).
-	 *
-	 * @spec openspec/specs/object-lifecycle/spec.md
-	 */
-	private function validateProviderMode(array $annotation, array $schema): array {
-		return array_merge(
-			$this->validateProviderName(provider: ($annotation['provider'] ?? null)),
-			$this->declaredFieldErrors(annotation: $annotation, schema: $schema),
-			$this->forms->validateEndpoints(annotation: $annotation),
-			$this->validateProviderModeConflicts(annotation: $annotation)
-		);
-	}//end validateProviderMode()
-
-	/**
-	 * Check that `provider` can name something resolvable: a non-empty string, a DI tag or an FQCN.
-	 *
-	 * @param mixed $provider The declared value.
-	 *
-	 * @return array<int, array{code: string, message: string}> List of errors (empty = valid).
-	 */
-	private function validateProviderName(mixed $provider): array {
-		if (is_string($provider) === true && trim($provider) !== '') {
-			return [];
-		}
-
-		$message = 'x-openregister-lifecycle.provider must be a non-empty string naming a '
-			. 'registered LifecycleActionProviderInterface service.';
-
-		return [$this->error(code: 'lifecycle-provider-invalid', message: $message)];
-	}//end validateProviderName()
-
-	/**
-	 * Refuse a second lifecycle mode declared beside `provider`.
-	 *
-	 * An empty `transitions: {}` or `graph: {}` declares no second mode, so it
-	 * is not a conflict; anything else is. See {@see validateProviderMode()}
-	 * for why this refuses rather than leaning on the engine's precedence.
-	 *
-	 * @param array<string, mixed> $annotation The normalised annotation block.
-	 *
-	 * @return array<int, array{code: string, message: string}> List of errors (empty = valid).
-	 *
-	 * @spec openspec/specs/object-lifecycle/spec.md
-	 */
-	private function validateProviderModeConflicts(array $annotation): array {
-		$template = 'x-openregister-lifecycle declares both `provider` and `%s`. A field has one '
-			. 'lifecycle mode: declare the transitions in the schema or in the provider, not both.';
-
-		$errors = [];
-		foreach (['transitions', 'graph'] as $rival) {
-			if (isset($annotation[$rival]) === true && $annotation[$rival] !== []) {
-				$errors[] = $this->error(code: 'lifecycle-provider-mode-conflict', message: sprintf($template, $rival));
-			}
-		}
-
-		return $errors;
-	}//end validateProviderModeConflicts()
 
 }//end class
