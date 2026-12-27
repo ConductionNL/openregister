@@ -94,6 +94,25 @@ class NoteLockService {
 			throw new Exception('No user logged in');
 		}
 
+		$comment = $this->noteOf(noteId: $noteId);
+		if ($this->isLocked(comment: $comment) === false) {
+			$this->lock(comment: $comment, userId: $user->getUID(), mayManage: $mayManage);
+			$this->commentsManager?->save($comment);
+		}
+
+		return $comment;
+	}//end apply()
+
+	/**
+	 * The note with this id.
+	 *
+	 * @param int $noteId The note's comment id.
+	 *
+	 * @return IComment The note.
+	 *
+	 * @throws Exception With code 404 when the note does not exist.
+	 */
+	private function noteOf(int $noteId): IComment {
 		try {
 			$comment = $this->commentsManager?->get((string)$noteId);
 		} catch (CommentsNotFoundException $e) {
@@ -104,13 +123,8 @@ class NoteLockService {
 			throw new Exception('Note not found', 404);
 		}
 
-		if ($this->isLocked(comment: $comment) === false) {
-			$this->lock(comment: $comment, userId: $user->getUID(), mayManage: $mayManage);
-			$this->commentsManager?->save($comment);
-		}
-
 		return $comment;
-	}//end apply()
+	}//end noteOf()
 
 	/**
 	 * Whether the comment is a locked note.

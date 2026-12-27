@@ -165,7 +165,20 @@ class BrpMockRegister {
 			return $place;
 		}
 
-		$place['verblijfadres'] = array_filter(
+		$place['verblijfadres'] = self::verblijfadresOf(place: $place);
+
+		return $place;
+	}//end placeShape()
+
+	/**
+	 * The set address parts of a flat place, in the Haal Centraal `verblijfadres` shape.
+	 *
+	 * @param array<string,mixed> $place The flat place, with a street.
+	 *
+	 * @return array<string,mixed>
+	 */
+	private static function verblijfadresOf(array $place): array {
+		return array_filter(
 			[
 				'officieleStraatnaam' => $place['straat'],
 				'korteStraatnaam' => $place['straat'],
@@ -177,9 +190,7 @@ class BrpMockRegister {
 			],
 			static fn ($value): bool => $value !== null && $value !== ''
 		);
-
-		return $place;
-	}//end placeShape()
+	}//end verblijfadresOf()
 
 	/**
 	 * The mock object of one BSN, or null.
@@ -202,7 +213,19 @@ class BrpMockRegister {
 			_multitenancy: false
 		);
 
-		foreach (($found['results'] ?? $found) as $entity) {
+		return self::matching(found: ($found['results'] ?? $found), bsn: $bsn);
+	}//end objectFor()
+
+	/**
+	 * The data of the first found object whose BSN is the one asked for, or null.
+	 *
+	 * @param iterable<mixed> $found The found objects.
+	 * @param string          $bsn   The BSN.
+	 *
+	 * @return array<string,mixed>|null
+	 */
+	private static function matching(iterable $found, string $bsn): array|null {
+		foreach ($found as $entity) {
 			if ($entity instanceof ObjectEntity === true) {
 				$data = $entity->getObject();
 				if ((string)($data['burgerservicenummer'] ?? '') === $bsn) {
@@ -212,5 +235,5 @@ class BrpMockRegister {
 		}
 
 		return null;
-	}//end objectFor()
+	}//end matching()
 }//end class
