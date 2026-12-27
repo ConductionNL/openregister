@@ -63,6 +63,12 @@ final class ShareGrantProbe {
 	 * this admits every name {@see \OCA\OpenRegister\Formats\UuidFormat::isCanonical()}
 	 * admits, and more.
 	 *
+	 * It is matched against the shared folder's own file-cache name, which is the
+	 * node name the walk reads for every folder that is not a storage root. This
+	 * ASSUMES OBJECT FOLDERS ARE NEVER STORAGE ROOTS (a mount or group-folder
+	 * root has an empty cache name but a mount-point node name); OpenRegister
+	 * creates them inside its own tree. Change this probe if that ever changes.
+	 *
 	 * @var string
 	 */
 	private const UUID_SHAPED_NAME = '________-____-____-____-____________';

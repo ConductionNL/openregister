@@ -54,6 +54,13 @@ final class ShareGrantProbeTest extends TestCase {
 	private array $params = [];
 
 	/**
+	 * Conditions the query was built with, as "<op> <column> <value>".
+	 *
+	 * @var list<string>
+	 */
+	private array $columns = [];
+
+	/**
 	 * A container serving a user with the given groups and a database answering $row.
 	 *
 	 * @param array<string,mixed>|false|RuntimeException $row    What the query fetches, or throws.
@@ -73,9 +80,15 @@ final class ShareGrantProbeTest extends TestCase {
 		$result = $this->createMock(IResult::class);
 		$result->method('fetch')->willReturn($row instanceof RuntimeException ? false : $row);
 
-		$expr = $this->createMock(IExpressionBuilder::class);
+		$columns = &$this->columns;
+		$expr    = $this->createMock(IExpressionBuilder::class);
 		foreach (['eq', 'in', 'like'] as $method) {
-			$expr->method($method)->willReturn('cond');
+			$expr->method($method)->willReturnCallback(
+				static function ($column, $value) use ($method, &$columns): string {
+					$columns[] = $method.' '.$column.' '.$value;
+					return 'cond';
+				}
+			);
 		}
 
 		$expr->method('orX')->willReturn($this->createMock(ICompositeExpression::class));
@@ -129,6 +142,29 @@ final class ShareGrantProbeTest extends TestCase {
 		$this->assertContains('________-____-____-____-____________', $this->params);
 		$this->assertContains('folder', $this->params);
 	}//end testNoCandidateRowMeansNone()
+
+	/**
+	 * The query keeps every condition the superset depends on.
+	 *
+	 * A probe that dropped one of these would answer "none" for a caller the
+	 * walk admits: received grants match share_with, issued grants (design D-3)
+	 * match uid_initiator, and the name and folder conditions must sit on the
+	 * joined file-cache row and the share's item type.
+	 *
+	 * @return void
+	 */
+	public function testTheQueryKeepsEveryConditionTheSupersetNeeds(): void {
+		(new ShareGrantProbe($this->container(false, ['staff'])))->mayHoldGrants('alice', self::TYPES);
+
+		$joined = implode("\n", $this->columns);
+		$this->assertStringContainsString('eq f.fileid s.file_source', $joined);
+		$this->assertMatchesRegularExpression('/^eq s\.item_type :p\d+$/m', $joined);
+		$this->assertMatchesRegularExpression('/^in s\.share_type :p\d+$/m', $joined);
+		$this->assertMatchesRegularExpression('/^like f\.name :p\d+$/m', $joined);
+		$this->assertMatchesRegularExpression('/^in s\.share_with :p\d+$/m', $joined);
+		$this->assertMatchesRegularExpression('/^eq s\.uid_initiator :p\d+$/m', $joined);
+		$this->assertMatchesRegularExpression('/^eq s\.uid_owner :p\d+$/m', $joined);
+	}//end testTheQueryKeepsEveryConditionTheSupersetNeeds()
 
 	/**
 	 * A candidate row: the caller may hold a grant.
