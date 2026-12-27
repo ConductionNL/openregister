@@ -37,12 +37,12 @@ final readonly class RelationGraphSources {
 	 *
 	 * @param ObjectRelationReaderInterface $relationMapper Mapper for stored relation rows.
 	 * @param SchemaMapperInterface         $schemaMapper   Mapper for schemas.
-	 * @param RelationTypeResolver          $relationTypes  Resolves what a relation is called.
+	 * @param RelationTypeResolverInterface          $relationTypes  Resolves what a relation is called.
 	 */
 	public function __construct(
 		public ObjectRelationReaderInterface $relationMapper,
 		public SchemaMapperInterface $schemaMapper,
-		public RelationTypeResolver $relationTypes,
+		public RelationTypeResolverInterface $relationTypes,
 	) {
 	}//end __construct()
 }//end class
