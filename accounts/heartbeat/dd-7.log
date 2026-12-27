@@ -22,3 +22,6 @@
 - 2026-12-27T06:30:14Z dd-7 run-end 34m reason:other: two slices opened; next free slice (IterateNode) would not fit the time left stories:ConductionNL/openregister#16983,ConductionNL/openregister#16984
 2026-12-27T06:31:15Z dd-7 end ConductionNL/openregister#16984 draft #18531 IterateNode (complexity under 50, coupling 13 left to fix, test to add); slice kept for the next dd run
 2026-12-27T10:56:34Z dd-7 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-27T11:34:49Z dd-7 end ConductionNL/openregister#16984 IterateNode slice ready as #18713 (replaces draft #18531), head 05fc0789: all save-time checks in IterationShapeConfig with its own test, phpmd clean
+2026-12-27T11:34:49Z dd-7 note reviewed and approved openregister #18673, #18676, #18711; review queue otherwise only dd-account PRs or claimed by others
+- 2026-12-27T11:34:49Z dd-7 run-end 41m reason:other: review queue worked, own draft finished and reopened ready; next item would start past the 45-minute mark stories:ConductionNL/openregister#16984
