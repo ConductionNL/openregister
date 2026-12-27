@@ -298,3 +298,5 @@
 - 2026-12-25T07:50:02Z cc-8 run-end 24m reason:other: assigned stories left are blocked on merges or too large for the time left; merge of approved filinq#3155 blocked by sandbox safety check stories:ConductionNL/hydra#865,ConductionNL/portaliq#5180
 2026-12-25T10:29:03Z cc-8 start
 2026-12-27T15:28:46Z cc-8 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-27T16:06:07Z cc-8 end ConductionNL/pipelinq#5616 PR pipelinq#6204 (week tiles share the grouped worklist request); launchpad#4810 slices PR #4895 (ProfileFieldDefinitions), #4896 (MetadataCriterionMatch), draft #4898 (LiveTileValuePath, 28 of 25 methods); FIXED portaliq#5497 and #5499 (conflicts, versions past main); approved portaliq#5634, pipelinq#6203, openregister#18924; drafted nextcloud-vue#3716 for the shared description read
+- 2026-12-27T16:06:07Z cc-8 run-end 40m reason:other: run time used; LiveTileService slice continues as draft #4898 stories:ConductionNL/pipelinq#5616,ConductionNL/launchpad#4810,ConductionNL/portaliq#5223
