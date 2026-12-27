@@ -95,13 +95,14 @@ class DerivedToolVerbsTest extends TestCase {
 	/**
 	 * A call on the lead schema with the given arguments.
 	 *
+	 * @param string               $verb      The verb.
 	 * @param array<string, mixed> $arguments The tool arguments.
 	 * @param Schema|null          $schema    The schema; the default lead schema when null.
 	 *
 	 * @return DerivedToolCall The call.
 	 */
-	private function call(array $arguments, ?Schema $schema = null): DerivedToolCall {
-		return new DerivedToolCall(schema: ($schema ?? $this->schema()), register: $this->register(), arguments: $arguments);
+	private function call(string $verb, array $arguments, ?Schema $schema = null): DerivedToolCall {
+		return new DerivedToolCall(schema: ($schema ?? $this->schema()), register: $this->register(), arguments: $arguments, verb: $verb);
 	}//end call()
 
 	/**
@@ -132,7 +133,7 @@ class DerivedToolVerbsTest extends TestCase {
 			->with(['filters' => ['status' => 'open']])
 			->willReturn(5);
 
-		$result = $this->verbs->run(verb: 'search', call: $this->call(['filters' => ['status' => 'open'], 'pageSize' => 2]));
+		$result = $this->verbs->run(call: $this->call('search', ['filters' => ['status' => 'open'], 'pageSize' => 2]));
 
 		$this->assertCount(2, $result['results']);
 		$this->assertSame(1, $result['page']);
@@ -150,7 +151,7 @@ class DerivedToolVerbsTest extends TestCase {
 		$this->objectService->expects($this->never())->method('findAll');
 
 		$this->expectException(InvalidArgumentException::class);
-		$this->verbs->run(verb: 'search', call: $this->call(['filters' => ['assignee' => 'me']]));
+		$this->verbs->run(call: $this->call('search', ['filters' => ['assignee' => 'me']]));
 	}//end testSearchRefusesAnUndeclaredFilter()
 
 	/**
@@ -160,7 +161,7 @@ class DerivedToolVerbsTest extends TestCase {
 	 */
 	public function testSearchWithAMalformedFilterListDeclaresNone(): void {
 		$this->expectException(InvalidArgumentException::class);
-		$this->verbs->run(verb: 'search', call: $this->call(['filters' => ['status' => 'open']], $this->schema('status')));
+		$this->verbs->run(call: $this->call('search', ['filters' => ['status' => 'open']], $this->schema('status')));
 	}//end testSearchWithAMalformedFilterListDeclaresNone()
 
 	/**
@@ -174,7 +175,7 @@ class DerivedToolVerbsTest extends TestCase {
 			->with('uuid-1', $this->anything())
 			->willReturn($this->object(['id' => 'uuid-1', 'name' => 'Lead']));
 
-		$result = $this->verbs->run(verb: 'get', call: $this->call(['id' => 'uuid-1']));
+		$result = $this->verbs->run(call: $this->call('get', ['id' => 'uuid-1']));
 
 		$this->assertSame($this->object(['id' => 'uuid-1', 'name' => 'Lead'])->jsonSerialize(), $result);
 	}//end testGetReturnsTheSerialisedObject()
@@ -188,7 +189,7 @@ class DerivedToolVerbsTest extends TestCase {
 		$this->objectService->expects($this->never())->method('find');
 
 		$this->expectException(InvalidArgumentException::class);
-		$this->verbs->run(verb: 'get', call: $this->call([]));
+		$this->verbs->run(call: $this->call('get', []));
 	}//end testGetRequiresAnId()
 
 	/**
@@ -205,7 +206,7 @@ class DerivedToolVerbsTest extends TestCase {
 				return $this->object(['id' => 'new', 'name' => 'X']);
 			});
 
-		$result = $this->verbs->run(verb: 'create', call: $this->call(['name' => 'X']));
+		$result = $this->verbs->run(call: $this->call('create', ['name' => 'X']));
 
 		$this->assertSame([['name' => 'X'], 7, 3, null], $captured);
 		$this->assertSame($this->object(['id' => 'new', 'name' => 'X'])->jsonSerialize(), $result);
@@ -230,7 +231,7 @@ class DerivedToolVerbsTest extends TestCase {
 				return $this->object(['id' => 'uuid-2', 'name' => 'New', 'status' => 'open']);
 			});
 
-		$this->verbs->run(verb: 'update', call: $this->call(['id' => 'uuid-2', 'name' => 'New']));
+		$this->verbs->run(call: $this->call('update', ['id' => 'uuid-2', 'name' => 'New']));
 
 		$this->assertSame('New', $captured[0]['name']);
 		$this->assertSame('open', $captured[0]['status']);
@@ -251,7 +252,7 @@ class DerivedToolVerbsTest extends TestCase {
 				return true;
 			});
 
-		$result = $this->verbs->run(verb: 'delete', call: $this->call(['id' => 'uuid-3']));
+		$result = $this->verbs->run(call: $this->call('delete', ['id' => 'uuid-3']));
 
 		$this->assertSame(['uuid-3', 7, 3], $captured);
 		$this->assertSame(['deleted' => true, 'id' => 'uuid-3'], $result);
@@ -265,6 +266,6 @@ class DerivedToolVerbsTest extends TestCase {
 	public function testAnUnknownVerbIsRefused(): void {
 		$this->expectException(InvalidArgumentException::class);
 		$this->expectExceptionMessage('Unknown verb: patch');
-		$this->verbs->run(verb: 'patch', call: $this->call(['id' => 'x']));
+		$this->verbs->run(call: $this->call('patch', ['id' => 'x']));
 	}//end testAnUnknownVerbIsRefused()
 }//end class

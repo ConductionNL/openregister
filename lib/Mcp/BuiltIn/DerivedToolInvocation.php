@@ -99,23 +99,22 @@ class DerivedToolInvocation {
 	 * Run one verb and write its audit record, then return the result or rethrow.
 	 *
 	 * @param string          $toolId Namespaced tool id, e.g. "pipelinq.lead.search".
-	 * @param string          $verb   The verb.
-	 * @param DerivedToolCall $call   The target schema, its register and the tool arguments.
+	 * @param DerivedToolCall $call   The verb, the target schema, its register and the tool arguments.
 	 *
 	 * @return array<string, mixed> The verb's result.
 	 *
 	 * @spec openspec/specs/ai-mcp/spec.md
 	 *   (Requirement: REQ-DERIVED-006 — Every invocation is audited)
 	 */
-	public function run(string $toolId, string $verb, DerivedToolCall $call): array {
+	public function run(string $toolId, DerivedToolCall $call): array {
 		$audit = new ToolInvocationAudit(auditTrailMapper: $this->auditTrailMapper, logger: $this->logger, source: self::AUDIT_SOURCE);
 
 		return $audit->run(
 			target: new ToolAuditTarget(toolId: $toolId, register: $call->register?->getId(), schema: $call->schema->getId()),
 			invocation: new AuditedInvocation(
 				arguments: $call->arguments,
-				call: fn (): array => $this->verbs->run(verb: $verb, call: $call),
-				summarise: fn (array $result): array => $this->results->summary(verb: $verb, result: $result)
+				call: fn (): array => $this->verbs->run(call: $call),
+				summarise: fn (array $result): array => $this->results->summary(verb: $call->verb, result: $result)
 			)
 		);
 	}//end run()

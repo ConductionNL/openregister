@@ -94,7 +94,7 @@ class DerivedToolInvocationTest extends TestCase {
 		$register = new Register();
 		$register->setId(3);
 
-		return new DerivedToolCall(schema: $schema, register: $register, arguments: ['id' => 'uuid-9']);
+		return new DerivedToolCall(schema: $schema, register: $register, arguments: ['id' => 'uuid-9'], verb: 'delete');
 	}//end deleteCall()
 
 	/**
@@ -118,7 +118,7 @@ class DerivedToolInvocationTest extends TestCase {
 				return new AuditTrail();
 			});
 
-		$result = $this->invocation()->run(toolId: 'pipelinq.lead.delete', verb: 'delete', call: $this->deleteCall());
+		$result = $this->invocation()->run(toolId: 'pipelinq.lead.delete', call: $this->deleteCall());
 
 		$this->assertSame(['deleted' => true, 'id' => 'uuid-9'], $result);
 		$this->assertSame(['pipelinq.lead.delete', 3, 7, false], $recorded);
@@ -141,7 +141,7 @@ class DerivedToolInvocationTest extends TestCase {
 			});
 
 		try {
-			$this->invocation()->run(toolId: 'pipelinq.lead.delete', verb: 'delete', call: $this->deleteCall());
+			$this->invocation()->run(toolId: 'pipelinq.lead.delete', call: $this->deleteCall());
 			$this->fail('The failure should be rethrown.');
 		} catch (RuntimeException $e) {
 			$this->assertSame('not allowed', $e->getMessage());
@@ -162,7 +162,7 @@ class DerivedToolInvocationTest extends TestCase {
 			->method('error')
 			->with($this->stringContains('[SchemaDerivedToolProvider]'), $this->anything());
 
-		$result = $this->invocation()->run(toolId: 'pipelinq.lead.delete', verb: 'delete', call: $this->deleteCall());
+		$result = $this->invocation()->run(toolId: 'pipelinq.lead.delete', call: $this->deleteCall());
 
 		$this->assertSame(['deleted' => true, 'id' => 'uuid-9'], $result);
 	}//end testAFailingAuditWriteIsLoggedUnderTheProviderSource()

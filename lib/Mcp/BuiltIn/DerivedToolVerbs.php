@@ -70,8 +70,7 @@ class DerivedToolVerbs {
 	/**
 	 * Run one verb of a schema-derived tool.
 	 *
-	 * @param string          $verb The verb.
-	 * @param DerivedToolCall $call The target schema, its register and the tool arguments.
+	 * @param DerivedToolCall $call The verb, the target schema, its register and the tool arguments.
 	 *
 	 * @return array<string, mixed> The verb's result.
 	 *
@@ -80,14 +79,14 @@ class DerivedToolVerbs {
 	 * @spec openspec/specs/ai-mcp/spec.md
 	 *   (Requirement: REQ-DERIVED-005 — Writes go through ObjectService with RBAC intact)
 	 */
-	public function run(string $verb, DerivedToolCall $call): array {
-		return match ($verb) {
+	public function run(DerivedToolCall $call): array {
+		return match ($call->verb) {
 			'search' => $this->search(call: $call),
 			'get' => $this->get(call: $call),
 			'create' => $this->create(call: $call),
 			'update' => $this->update(call: $call),
 			'delete' => $this->delete(call: $call),
-			default => throw new InvalidArgumentException('Unknown verb: ' . $verb),
+			default => throw new InvalidArgumentException('Unknown verb: ' . $call->verb),
 		};
 	}//end run()
 
