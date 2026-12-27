@@ -23,6 +23,8 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Listener;
 
 use OCA\OpenRegister\Listener\FlowNodeRegistrationListener;
+use OCA\OpenRegister\Listener\FlowNodes\OptionalFlowNodes;
+use OCA\OpenRegister\Listener\FlowNodes\OutboundFlowNodes;
 use OCA\OpenRegister\Listener\FlowNodes\ActionFlowNodes;
 use OCA\OpenRegister\Listener\FlowNodes\BoundaryFlowNodes;
 use OCA\OpenRegister\Listener\FlowNodes\CaseFlowNodes;
@@ -167,7 +169,7 @@ class FlowNodeBuiltInRegistrationTest extends TestCase {
 			),
 		);
 
-		return new FlowNodeRegistrationListener($core, $actions, $boundary);
+		return new FlowNodeRegistrationListener($core, $actions, $boundary, new OptionalFlowNodes(new OutboundFlowNodes()));
 	}
 
 	public function testRegistersEveryBuiltInOnceInCoreActionBoundaryOrder(): void {

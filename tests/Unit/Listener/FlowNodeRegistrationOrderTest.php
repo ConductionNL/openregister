@@ -56,6 +56,8 @@ use ReflectionNamedType;
  * @uses \OCA\OpenRegister\Listener\FlowNodes\ReshapingFlowNodes
  * @uses \OCA\OpenRegister\Listener\FlowNodes\RoutingFlowNodes
  * @uses \OCA\OpenRegister\Listener\FlowNodes\TriggerFlowNodes
+ * @uses \OCA\OpenRegister\Listener\FlowNodes\OptionalFlowNodes
+ * @uses \OCA\OpenRegister\Listener\FlowNodes\OutboundFlowNodes
  * @uses \OCA\OpenRegister\Listener\FlowNodes\WaitAndBranchFlowNodes
  * @uses \OCA\OpenRegister\Listener\FlowNodes\WaitFlowNodes
  * @uses \OCA\OpenRegister\Service\Flow\RegisterFlowNodesEvent
