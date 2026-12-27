@@ -143,7 +143,7 @@ final class WorkingCalendarScope {
 	 * resolves exactly as before. With a person, the scoped resolution lays
 	 * their working pattern over it when an app answers.
 	 *
-	 * @param WorkingCalendarService $calendars The resolver.
+	 * @param WorkingCalendarServiceInterface $calendars The resolver.
 	 *
 	 * @return WorkingCalendar The calendar.
 	 *
@@ -151,7 +151,7 @@ final class WorkingCalendarScope {
 	 *
 	 * @spec openspec/specs/flow-business-timers/spec.md#requirement-a-persons-working-pattern-is-read-from-the-app-that-owns-it-req-wca-006
 	 */
-	public function calendarFrom(WorkingCalendarService $calendars): WorkingCalendar {
+	public function calendarFrom(WorkingCalendarServiceInterface $calendars): WorkingCalendar {
 		if ($this->person === null) {
 			return $calendars->resolve(calendarSlug: $this->calendarSlug, organisation: $this->organisation);
 		}
