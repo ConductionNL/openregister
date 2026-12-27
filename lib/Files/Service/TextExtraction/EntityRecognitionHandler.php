@@ -164,6 +164,13 @@ class EntityRecognitionHandler implements TextEntityDetectorInterface, EntityVoc
 	private RegexEntityDetector $regexDetector;
 
 	/**
+	 * Detects with the Presidio service, falling back to the regex patterns.
+	 *
+	 * @var PresidioDetector
+	 */
+	private PresidioDetector $presidio;
+
+	/**
 	 * Finds or creates the catalogue entity a detection belongs to.
 	 *
 	 * @var DetectedEntityStore
@@ -202,6 +209,13 @@ class EntityRecognitionHandler implements TextEntityDetectorInterface, EntityVoc
 		$this->analyzeClient  = new AnalyzeServiceClient(backends: $this->backends, logger: $this->logger);
 		$this->analyzeMapping = new AnalyzeEntityMapping();
 		$this->regexDetector  = new RegexEntityDetector();
+		$this->presidio       = new PresidioDetector(
+			backends: $this->backends,
+			logger: $this->logger,
+			client: $this->analyzeClient,
+			mapping: $this->analyzeMapping,
+			regex: $this->regexDetector
+		);
 		$this->entityStore    = new DetectedEntityStore(stores: $this->stores);
 		$this->openAnonymiser = new OpenAnonymiserClient(
 			backends: $this->backends,
@@ -1207,126 +1221,8 @@ class EntityRecognitionHandler implements TextEntityDetectorInterface, EntityVoc
 	 * @throws TextDisclosureNotRecordedException When the disclosure record cannot be written.
 	 */
 	private function detectWithPresidio(EntityDetectionQuery $query): array {
-		try {
-			return $this->runPresidio(query: $query);
-		} catch (TextDisclosureNotRecordedException $e) {
-			// The text was not sent; the regex fallback would hide that.
-			throw $e;
-		} catch (Exception $e) {
-			$this->logger->error(
-				message: '[EntityRecognitionHandler] Presidio detection failed: ' . $e->getMessage(),
-				context: ['file' => __FILE__, 'line' => __LINE__]
-			);
-			return $this->detectWithRegex(query: $query);
-		}//end try
+		return $this->presidio->detect(query: $query);
 	}//end detectWithPresidio()
-
-	/**
-	 * Ask Presidio for entities, falling back to regex when it is not configured or not reachable.
-	 *
-	 * @param EntityDetectionQuery $query Text, entity filter and minimum confidence.
-	 *
-	 * @return array Detected entities.
-	 *
-	 * @throws Exception When settings or the request fail.
-	 */
-	private function runPresidio(EntityDetectionQuery $query): array {
-		$presidioEndpoint = $this->presidioEndpoint();
-		if ($presidioEndpoint === null) {
-			return $this->detectWithRegex(query: $query);
-		}
-
-		$request = $this->presidioRequest(query: $query);
-		$apiResults = $this->postToPresidio(request: $request, endpoint: $presidioEndpoint);
-		if ($apiResults === null) {
-			return $this->detectWithRegex(query: $query);
-		}
-
-		return $this->presidioEntities(apiResults: $apiResults, request: $request);
-	}//end runPresidio()
-
-	/**
-	 * Convert Presidio's results to our format.
-	 *
-	 * @param array          $apiResults Presidio's results.
-	 * @param AnalyzeRequest $request    The analyze request.
-	 *
-	 * @return array Detected entities.
-	 */
-	private function presidioEntities(array $apiResults, AnalyzeRequest $request): array {
-		$this->logger->debug(
-			message: '[EntityRecognitionHandler] Presidio found ' . count($apiResults) . ' entities',
-			context: ['file' => __FILE__, 'line' => __LINE__]
-		);
-
-		// Convert results to our format.
-		return $this->analyzeMapping->entities(apiResults: $apiResults, request: $request);
-	}//end presidioEntities()
-
-	/**
-	 * The configured Presidio endpoint, or null (with a warning) when none is configured.
-	 *
-	 * @return string|null The endpoint without a trailing slash, or null.
-	 *
-	 * @throws Exception When the settings cannot be read.
-	 */
-	private function presidioEndpoint(): ?string {
-		$fileSettings = $this->backends->settingsService->getFileSettingsOnly();
-		// Strip a trailing slash to avoid a double-slash "//analyze" URL
-		// (some servers 404, silently sending the run to the regex fallback).
-		$presidioEndpoint = rtrim(trim((string)($fileSettings['presidioApiEndpoint'] ?? '')), '/');
-
-		if (empty($presidioEndpoint) === true) {
-			$this->logger->warning(
-				message: '[EntityRecognitionHandler] Presidio endpoint not configured, falling back to regex',
-				context: ['file' => __FILE__, 'line' => __LINE__]
-			);
-			return null;
-		}
-
-		return $presidioEndpoint;
-	}//end presidioEndpoint()
-
-	/**
-	 * The analyze request for Presidio: English, Presidio's entity names, no default confidence.
-	 *
-	 * @param EntityDetectionQuery $query Text, entity filter and minimum confidence.
-	 *
-	 * @return AnalyzeRequest
-	 */
-	private function presidioRequest(EntityDetectionQuery $query): AnalyzeRequest {
-		return new AnalyzeRequest(
-			query: $query,
-			dialect: new AnalyzeDialect(
-				language: 'en',
-				nameMap: null,
-				method: self::METHOD_PRESIDIO,
-				defaultConfidence: 0
-			)
-		);
-	}//end presidioRequest()
-
-	/**
-	 * Post an analyze request to Presidio's /analyze route.
-	 *
-	 * @param AnalyzeRequest $request  The analyze request.
-	 * @param string         $endpoint The Presidio endpoint.
-	 *
-	 * @return array|null The results, or null on failure.
-	 *
-	 * @throws AnalyzeRequestRejectedException When Presidio answers with a request error.
-	 */
-	private function postToPresidio(AnalyzeRequest $request, string $endpoint): ?array {
-		// Make HTTP request and parse response.
-		return $this->analyzeClient->post(
-			call: new AnalyzeCall(
-				url: $endpoint . '/analyze',
-				requestBody: $this->analyzeMapping->requestBody(request: $request),
-				serviceName: 'Presidio',
-				source: $request->query->source
-			)
-		);
-	}//end postToPresidio()
 
 	/**
 	 * Detect entities using OpenAnonymiser service.
