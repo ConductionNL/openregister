@@ -101,7 +101,8 @@ final class DestroyedTombstones {
 	 */
 	public function listing(DestructionQuery $query, int $deletedTotal, int $limit, int $offset): array {
 		$offset  = max(0, $offset);
-		$take    = self::takeOf(limit: $limit, offset: $offset, deletedTotal: $deletedTotal);
+		$binRows = max($offset, $deletedTotal) - $offset;
+		$take    = self::takeOf(limit: $limit, binRows: $binRows);
 		$results = [];
 		if ($take === null || $take > 0) {
 			$results = $this->pageTombstones(page: $query->page(limit: $take, offset: max($offset, $deletedTotal) - $deletedTotal));
@@ -115,20 +116,19 @@ final class DestroyedTombstones {
 	}//end listing()
 
 	/**
-	 * How many tombstones the page has room for after the bin rows before them; null for no maximum.
+	 * How many tombstones the page has room for after its bin rows; null for no maximum.
 	 *
-	 * @param int $limit        The page size; no maximum when zero or less.
-	 * @param int $offset       The page's offset in the combined list, at least zero.
-	 * @param int $deletedTotal How many bin rows precede the tombstones.
+	 * @param int $limit   The page size; no maximum when zero or less.
+	 * @param int $binRows How many bin rows the page shows before its tombstones.
 	 *
 	 * @return int|null
 	 */
-	private static function takeOf(int $limit, int $offset, int $deletedTotal): ?int {
+	private static function takeOf(int $limit, int $binRows): ?int {
 		if ($limit <= 0) {
 			return null;
 		}
 
-		return ($offset + $limit) - max($offset, $deletedTotal);
+		return $limit - $binRows;
 	}//end takeOf()
 
 	/**

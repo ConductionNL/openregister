@@ -33,10 +33,10 @@ class TombstonesAndMailLookupHelpersTest extends TestCase {
 	public function testThePageTakesTheRoomLeftAfterTheBinRows(): void {
 		$takeOf = new ReflectionMethod(DestroyedTombstones::class, 'takeOf');
 
-		$this->assertSame(7, $takeOf->invoke(null, 10, 0, 3));
-		$this->assertSame(10, $takeOf->invoke(null, 10, 20, 3));
-		$this->assertSame(-5, $takeOf->invoke(null, 10, 0, 15));
-		$this->assertNull($takeOf->invoke(null, 0, 0, 3));
+		$this->assertSame(7, $takeOf->invoke(null, 10, 3));
+		$this->assertSame(10, $takeOf->invoke(null, 10, 0));
+		$this->assertSame(-5, $takeOf->invoke(null, 10, 15));
+		$this->assertNull($takeOf->invoke(null, 0, 3));
 	}//end testThePageTakesTheRoomLeftAfterTheBinRows()
 
 	/**
