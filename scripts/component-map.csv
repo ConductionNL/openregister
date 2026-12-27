@@ -105,7 +105,7 @@ BackgroundJob/DsarDpiaDetectionJob.php,177,BackgroundJob,Compliance,Compliance/B
 BackgroundJob/DsarRetentionSweepJob.php,73,BackgroundJob,Compliance,Compliance/BackgroundJob/DsarRetentionSweepJob.php,0,,Compliance
 BackgroundJob/ExampleSetDailyRefreshJob.php,34,BackgroundJob,Configuration,Configuration/BackgroundJob/ExampleSetDailyRefreshJob.php,0,,Configuration
 BackgroundJob/ExampleSetRunJob.php,80,BackgroundJob,Configuration,Configuration/BackgroundJob/ExampleSetRunJob.php,0,,Configuration
-BackgroundJob/ExternalGrantLapseJob.php,42,BackgroundJob,Compliance,Compliance/BackgroundJob/ExternalGrantLapseJob.php,0,,Compliance
+BackgroundJob/ExternalGrantLapseJob.php,42,BackgroundJob,Compliance,Compliance/BackgroundJob/ExternalGrantLapseJob.php,0,,Core
 BackgroundJob/FileTextExtractionJob.php,18,BackgroundJob,Flows,Flows/BackgroundJob/FileTextExtractionJob.php,0,,Processes
 BackgroundJob/FlowRunRetentionJob.php,104,BackgroundJob,Flows,Flows/BackgroundJob/FlowRunRetentionJob.php,0,,Processes
 BackgroundJob/FlowRunWorker.php,343,BackgroundJob,Flows,Flows/BackgroundJob/FlowRunWorker.php,0,,Processes
@@ -394,7 +394,7 @@ Controller/PrincipalReachController.php,44,Controller,Access,Access/Controller/P
 Controller/ProcessingLogController.php,185,Controller,Compliance,Compliance/Controller/ProcessingLogController.php,0,,Compliance
 Controller/ProcessingPurposeController.php,225,Controller,Compliance,Compliance/Controller/ProcessingPurposeController.php,0,,Compliance
 Controller/PropertyVocabularyController.php,52,Controller,Service,Service/Controller/PropertyVocabularyController.php,0,,Core
-Controller/QualityController.php,61,Controller,Compliance,Compliance/Controller/QualityController.php,0,,Compliance
+Controller/QualityController.php,61,Controller,Compliance,Compliance/Controller/QualityController.php,0,,Core
 Controller/RecordPdfController.php,72,Controller,Configuration,Configuration/Controller/RecordPdfController.php,0,,Configuration
 Controller/RecordTemplatesController.php,105,Controller,Configuration,Configuration/Controller/RecordTemplatesController.php,0,,Configuration
 Controller/RegisterDescriptorController.php,76,Controller,Configuration,Configuration/Controller/RegisterDescriptorController.php,0,,Configuration
