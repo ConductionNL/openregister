@@ -1272,6 +1272,10 @@ deptrac:
         - type: directory
           value: 'lib/Db/MagicMapper/PatternedTermRun[.]php$'
         - type: directory
+          value: 'lib/Db/MagicMapper/PredicateMap[.]php$'
+        - type: directory
+          value: 'lib/Db/MagicMapper/PredicateMapBuilder[.]php$'
+        - type: directory
           value: 'lib/Db/MagicMapper/PropertyReadTypeTrait[.]php$'
         - type: directory
           value: 'lib/Db/MagicMapper/PurposeBoundTables[.]php$'
@@ -4137,6 +4141,8 @@ deptrac:
           value: 'lib/Service/Sharing/SharePrincipalDeriverInterface[.]php$'
         - type: directory
           value: 'lib/Service/Sharing/SharePrincipalRepair[.]php$'
+        - type: directory
+          value: 'lib/Service/Sparql/Parser/[^/]*$'
         - type: directory
           value: 'lib/Service/Survivorship/[^/]*$'
         - type: directory
@@ -7165,6 +7171,8 @@ deptrac:
           value: 'lib/Service/Federation/RemoteShareNotification[.]php$'
         - type: directory
           value: 'lib/Service/Federation/ShareCrosses[.]php$'
+        - type: directory
+          value: 'lib/Service/Federation/ShareFields[.]php$'
         - type: directory
           value: 'lib/Service/Handoff/[^/]*$'
         - type: directory
