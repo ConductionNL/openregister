@@ -1523,7 +1523,7 @@ class FileService implements FileServiceInterface, FileHandlerSupportInterface, 
 		int|string|Register|null $_register = null,
 		int|string|null $registerId = null,
 		ObjectEntity|string|null $objectEntity = null,
-		?string $fileName = null,
+		string|null $fileName = null,
 	): File {
 		// A value object wins; otherwise the object and file name passed by name win over the positional ones.
 		if (($target instanceof FileTarget) === false) {
