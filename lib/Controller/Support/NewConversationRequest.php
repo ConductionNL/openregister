@@ -68,8 +68,7 @@ final class NewConversationRequest {
 	 */
 	public function conversation(array $data, string $userId, ?string $organisationUuid): NewConversation {
 		$agentId = $this->agentIdOf(data: $data);
-		$title = $this->titleFor(data: $data, userId: $userId, agentId: $agentId);
-
+		$title   = $this->titleFor(data: $data, userId: $userId, agentId: $agentId);
 		if ($title !== null) {
 			$title = (string) $title;
 		}
@@ -84,11 +83,13 @@ final class NewConversationRequest {
 	}//end conversation()
 
 	/**
-	 * The requested agent id as an int, or null when none is requested.
+	 * The requested agent id as an int, or null when the request names none.
+	 *
+	 * Cast before the title claim: TitleClaim takes an int, and this file is strict.
 	 *
 	 * @param array<string, mixed> $data The request parameters
 	 *
-	 * @return int|null
+	 * @return int|null The agent id
 	 */
 	private function agentIdOf(array $data): ?int {
 		$agentId = $this->requestedAgentId(data: $data);
@@ -96,7 +97,6 @@ final class NewConversationRequest {
 			return null;
 		}
 
-		// Cast before the title claim: TitleClaim takes an int, and this file is strict.
 		return (int) $agentId;
 	}//end agentIdOf()
 
@@ -145,11 +145,11 @@ final class NewConversationRequest {
 	 *
 	 * @param array<string, mixed> $data    The request parameters
 	 * @param string               $userId  The current user
-	 * @param mixed                $agentId The agent id, or null
+	 * @param int|null             $agentId The agent id, or null
 	 *
 	 * @return mixed The title, or null
 	 */
-	private function titleFor(array $data, string $userId, mixed $agentId): mixed {
+	private function titleFor(array $data, string $userId, ?int $agentId): mixed {
 		$title = $data['title'] ?? null;
 		if ($title !== null || $agentId === null) {
 			return $title;

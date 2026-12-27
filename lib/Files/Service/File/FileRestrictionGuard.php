@@ -176,11 +176,7 @@ class FileRestrictionGuard implements FileRestrictionGuardInterface {
 			return true;
 		}
 
-		$check->groups        ??= $this->callerGroups();
-		$check->administrator ??= AdministratorCheck::isAdministrator(
-			groupManager: $this->caller->groupManager,
-			user: $this->caller->userSession->getUser()
-		);
+		$this->resolveCaller(check: $check);
 		// An anonymous caller is never admitted to a restricted file.
 		if ($check->callerIsNamed() === false) {
 			return false;
@@ -192,6 +188,23 @@ class FileRestrictionGuard implements FileRestrictionGuardInterface {
 			administrator: $check->administrator
 		);
 	}//end verdictFor()
+
+	/**
+	 * Read the caller's groups and administrator status into the check, once per check.
+	 *
+	 * @param FileReadCheck $check The read check.
+	 *
+	 * @return void
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) AdministratorCheck is a stateless helper over its arguments.
+	 */
+	private function resolveCaller(FileReadCheck $check): void {
+		$check->groups        ??= $this->callerGroups();
+		$check->administrator ??= AdministratorCheck::isAdministrator(
+			groupManager: $this->caller->groupManager,
+			user: $this->caller->userSession->getUser()
+		);
+	}//end resolveCaller()
 
 	/**
 	 * Keep only the nodes the caller may read, in their order.

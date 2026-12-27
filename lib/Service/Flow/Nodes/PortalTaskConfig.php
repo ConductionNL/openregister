@@ -45,14 +45,6 @@ use UnexpectedValueException;
  * @SuppressWarnings(PHPMD.StaticAccess) FlowValueTemplate and FlowAdvanceBudget
  * are stateless helpers over values; a factory to call them would add a
  * dependency to say the same thing.
- * @SuppressWarnings(PHPMD.ExcessiveClassComplexity) The sum of many small
- * readers, each a default-or-refuse over one key; the same shape and the same
- * justification as UserTaskConfig, which sits just under the threshold only
- * because it has no upload vocabulary.
- * @SuppressWarnings(PHPMD.TooManyPublicMethods) One reader per config key
- * family the node consumes (role, upload, reason, outcome, heartbeat, slot);
- * folding them into fewer readers would put the vocabulary back into the
- * node, which is the split this class exists to keep.
  */
 final class PortalTaskConfig {
 	use TaskConfigReadingsTrait;
@@ -229,18 +221,30 @@ final class PortalTaskConfig {
 			$maxFiles = max(1, (int)$config['uploadMaxFiles']);
 		}
 
-		$maxBytes = null;
-		if (is_numeric($config['uploadMaxSizeMb'] ?? null) === true && (float)$config['uploadMaxSizeMb'] > 0) {
-			$maxBytes = (int)round((float)$config['uploadMaxSizeMb'] * 1024.0 * 1024.0);
-		}
-
 		return [
 			'required' => $this->truthy(value: ($config['uploadRequired'] ?? false)),
 			'maxFiles' => $maxFiles,
 			'acceptedTypes' => $this->common->listOf(value: ($config['uploadAcceptedTypes'] ?? null)),
-			'maxSizeBytes' => $maxBytes,
+			'maxSizeBytes' => self::maxBytesOf(config: $config),
 		];
 	}//end uploadConstraints()
+
+	/**
+	 * The largest upload in bytes, from the configured size in megabytes; null when none is set.
+	 *
+	 * @param array<string, mixed> $config The node config.
+	 *
+	 * @return integer|null The bound in bytes.
+	 *
+	 * @spec openspec/specs/flow-portal-task/spec.md#requirement-an-upload-completion-lands-as-a-file-attachment-on-the-case-object
+	 */
+	private static function maxBytesOf(array $config): ?int {
+		if (is_numeric($config['uploadMaxSizeMb'] ?? null) === false || (float)$config['uploadMaxSizeMb'] <= 0) {
+			return null;
+		}
+
+		return (int)round((float)$config['uploadMaxSizeMb'] * 1024.0 * 1024.0);
+	}//end maxBytesOf()
 
 	/**
 	 * The task fields for one ask, templated against the representative item.

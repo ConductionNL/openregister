@@ -67,6 +67,8 @@ final class SchemaConversionPreview {
 	 * @param int $id The schema id.
 	 *
 	 * @return JSONResponse The preview, or the refusal with its status.
+	 *
+	 * @spec openspec/specs/runtime-schema-api/spec.md#requirement-a-property-type-change-on-populated-objects-is-a-declared-conversion-req-clh-005
 	 */
 	public function preview(int $id): JSONResponse {
 		$conversions = $this->domain->conversions;
@@ -74,7 +76,7 @@ final class SchemaConversionPreview {
 			return new JSONResponse(['error' => 'Property conversion is not configured'], 501);
 		}
 
-		$schema = $this->schemaOrNotFound(id: $id);
+		$schema = $this->schemaOrRefusal(id: $id);
 		if ($schema instanceof JSONResponse) {
 			return $schema;
 		}
@@ -88,19 +90,19 @@ final class SchemaConversionPreview {
 	}//end preview()
 
 	/**
-	 * The schema, or the 404 when there is none with that id.
+	 * The schema with this id, or the 404 refusal.
 	 *
 	 * @param int $id The schema id.
 	 *
-	 * @return Schema|JSONResponse
+	 * @return Schema|JSONResponse The schema, or a 404 refusal.
 	 */
-	private function schemaOrNotFound(int $id): Schema|JSONResponse {
+	private function schemaOrRefusal(int $id): Schema|JSONResponse {
 		try {
 			return $this->schemaMapper->find($id);
 		} catch (DoesNotExistException $e) {
 			return new JSONResponse(['error' => 'Schema not found'], 404);
 		}
-	}//end schemaOrNotFound()
+	}//end schemaOrRefusal()
 
 	/**
 	 * The conversion the request asks for, or the refusal.

@@ -43,62 +43,83 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\BackgroundJob;
 
-use OCA\OpenRegister\Service\Notification\UpdatedDataChanges;
-use OCA\OpenRegister\BackgroundJob\Support\ActorForwardingServices;
 use OCA\OpenRegister\Db\ObjectEntity;
-use OCA\OpenRegister\Service\Deferral\DeferredEntryObjectResolverInterface;
-use OCA\OpenRegister\Service\Deferral\DeferredListenerContext;
+use OCA\OpenRegister\Kernel\Contracts\Core\ActorForwardedRunInterface;
 use OCA\OpenRegister\Kernel\Contracts\Notifications\NotificationRulesInterface;
+use OCA\OpenRegister\Service\Deferral\DeferredEntryObjectResolverInterface;
+use OCA\OpenRegister\Service\Notification\UpdatedDataChanges;
 use OCP\AppFramework\Utility\ITimeFactory;
+use OCP\BackgroundJob\QueuedJob;
 use Psr\Log\LoggerInterface;
 
 /**
  * Deferred x-openregister-notifications dispatch under the forwarded actor.
  *
+ * The actor forwarding (restoring entries stored aside, impersonating the
+ * captured user, the captured write cause) runs through Core's
+ * ActorForwardedRunInterface port.
+ *
  * @spec openspec/specs/event-driven-architecture/spec.md
  */
-class AnnotationNotificationDispatchJob extends ActorForwardedJob {
+class AnnotationNotificationDispatchJob extends QueuedJob {
 	/**
-	 * Wire the dispatcher on top of the actor plumbing.
+	 * Wire the dispatcher.
 	 *
 	 * @param ITimeFactory                         $time       Time factory for the parent job class.
-	 * @param ActorForwardingServices              $actor      Session, user manager, organisation and logger for the parent job class.
+	 * @param ActorForwardedRunInterface           $forwarded  Runs the work as the actor captured with the entries.
+	 * @param LoggerInterface                      $logger     Logs an entry whose dispatch failed.
 	 * @param DeferredEntryObjectResolverInterface $resolver   Stale-safe entry re-fetch.
 	 * @param NotificationRulesInterface           $dispatcher Notification dispatcher doing the real work.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/event-driven-architecture/spec.md
 	 */
 	public function __construct(
 		ITimeFactory $time,
-		ActorForwardingServices $actor,
+		private readonly ActorForwardedRunInterface $forwarded,
+		private readonly LoggerInterface $logger,
 		private readonly DeferredEntryObjectResolverInterface $resolver,
 		private readonly NotificationRulesInterface $dispatcher,
 	) {
-		parent::__construct(
-			time: $time,
-			userSession: $actor->userSession,
-			userManager: $actor->userManager,
-			organisation: $actor->organisation,
-			logger: $actor->logger,
-			entryStore: $actor->entryStore
-		);
+		parent::__construct(time: $time);
 	}//end __construct()
 
 	/**
-	 * Replay the inline listener's dispatch calls for every live entry.
+	 * Run the job's entries as the actor captured with them.
 	 *
-	 * Per-entry failures are logged and do not abort the chunk.
-	 *
-	 * @param DeferredListenerContext $context The captured dispatch-time context.
+	 * @param mixed $argument The job argument ListenerDeferralService wrote.
 	 *
 	 * @return void
 	 *
 	 * @spec openspec/specs/event-driven-architecture/spec.md
 	 */
 	#[\Override]
-	protected function runDeferred(DeferredListenerContext $context): void {
-		foreach ($this->liveEntries(context: $context, resolver: $this->resolver) as $entry => $object) {
-			$this->dispatchSafely(entry: $entry, object: $object);
+	protected function run($argument): void {
+		$this->forwarded->runForwarded(
+			argument: $argument,
+			job: self::class,
+			work: fn (array $entries) => $this->runDeferred(entries: $entries)
+		);
+	}//end run()
+
+	/**
+	 * Replay the inline listener's dispatch calls for every live entry.
+	 *
+	 * Per-entry failures are logged and do not abort the chunk.
+	 *
+	 * @param list<array<string, mixed>> $entries The restored deferred entries.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/event-driven-architecture/spec.md
+	 */
+	private function runDeferred(array $entries): void {
+		foreach ($entries as $entry) {
+			$object = $this->resolver->resolve(entry: $entry);
+			if ($object !== null) {
+				$this->dispatchSafely(entry: $entry, object: $object);
+			}
 		}
 	}//end runDeferred()
 
@@ -114,18 +135,30 @@ class AnnotationNotificationDispatchJob extends ActorForwardedJob {
 		try {
 			$this->dispatchEntry(entry: $entry, object: $object);
 		} catch (\Throwable $e) {
-			$this->logger->warning(
-				message: '[AnnotationNotificationDispatchJob] Dispatch failed for entry',
-				context: [
-					'file' => __FILE__,
-					'line' => __LINE__,
-					'uuid' => ($entry['uuid'] ?? null),
-					'trigger' => ($entry['trigger'] ?? null),
-					'error' => $e->getMessage(),
-				]
-			);
+			$this->logFailure(entry: $entry, error: $e);
 		}
 	}//end dispatchSafely()
+
+	/**
+	 * Log a dispatch that failed for one entry.
+	 *
+	 * @param array<string, mixed> $entry The deferred entry.
+	 * @param \Throwable           $error The failure.
+	 *
+	 * @return void
+	 */
+	private function logFailure(array $entry, \Throwable $error): void {
+		$this->logger->warning(
+			message: '[AnnotationNotificationDispatchJob] Dispatch failed for entry',
+			context: [
+				'file'    => __FILE__,
+				'line'    => __LINE__,
+				'uuid'    => ($entry['uuid'] ?? null),
+				'trigger' => ($entry['trigger'] ?? null),
+				'error'   => $error->getMessage(),
+			]
+		);
+	}//end logFailure()
 
 	/**
 	 * Mirror the inline AnnotationNotificationListener dispatch semantics.

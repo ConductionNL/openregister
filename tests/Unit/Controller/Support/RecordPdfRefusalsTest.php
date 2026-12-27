@@ -20,11 +20,13 @@ use OCA\OpenRegister\Controller\Support\RecordPdfRefusals;
 use OCA\OpenRegister\Exception\RegisterNotFoundException;
 use OCP\AppFramework\Http;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
 #[CoversClass(RecordPdfRefusals::class)]
+#[UsesClass(RegisterNotFoundException::class)]
 final class RecordPdfRefusalsTest extends TestCase {
 
 	public function testAnUnknownFailureIsLoggedAndAnswersWith500(): void {
