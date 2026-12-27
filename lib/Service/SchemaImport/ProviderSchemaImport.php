@@ -148,7 +148,8 @@ class ProviderSchemaImport {
 		$provenance   = new ProvenanceBlock();
 		$importSource = $provenance->build(provider: $request->source->provider, facts: $this->facts(draft: $draft, request: $request));
 		$schema       = array_intersect_key($draft, array_flip(['title', 'description', 'slug', 'properties', 'required']));
-		$schema['configuration'] = array_filter(['jsonld' => $draft['jsonld']]) + ['importSource' => $importSource];
+		$markers = (array) ($draft['configuration'] ?? []);
+		$schema['configuration'] = array_filter(['jsonld' => $draft['jsonld']]) + ['importSource' => $importSource] + $markers;
 
 		return $schema + array_filter(['source' => $provenance->sourceUrl(importSource: $importSource)]);
 	}//end schemaArray()

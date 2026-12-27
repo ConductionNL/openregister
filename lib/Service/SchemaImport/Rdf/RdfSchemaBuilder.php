@@ -63,7 +63,8 @@ class RdfSchemaBuilder
         $drafter  = new RdfClassDraft(options: $this->draftOptions(provider: $provider, parsed: $parsed));
         $draft    = $drafter->draft(graph: $parsed['graph'], classIri: $iri);
 
-        [$properties, $unknown] = $this->subset(properties: ($draft['properties'] ?? []), options: $options);
+        $marked = $this->markedRequired(properties: ($draft['properties'] ?? []), required: ($draft['required'] ?? []));
+        [$properties, $unknown] = $this->subset(properties: $marked, options: $options);
         $provenance = ['version' => $parsed['version'], 'iri' => $iri, 'properties' => $properties];
         $provenance['fileName'] = ($provider->config['fileName'] ?? '');
         $parts      = ['properties' => $properties, 'unknown' => $unknown, 'license' => $provider->license];
@@ -118,9 +119,31 @@ class RdfSchemaBuilder
                 'warnings'         => ($draft['warnings'] ?? []),
                 'references'       => ($draft['references'] ?? []),
                 'license'          => $parts['license'],
+                'configuration'    => ($draft['configuration'] ?? []),
             ]
         );
     }//end schemaOf()
+
+    /**
+     * The properties with `required: true` on each one the draft lists as required, the flag the import path reads.
+     *
+     * @param array<string, array<string, mixed>> $properties The mapped properties.
+     * @param array<int, string>                  $required   The names the shape or class marks required.
+     *
+     * @return array<string, array<string, mixed>> The properties.
+     *
+     * @spec openspec/changes/schema-import-external-sources/specs/schema-import/spec.md#REQ-SIE-010
+     */
+    private function markedRequired(array $properties, array $required): array
+    {
+        foreach ($required as $name) {
+            if (isset($properties[$name]) === true) {
+                $properties[$name]['required'] = true;
+            }
+        }
+
+        return $properties;
+    }//end markedRequired()
 
     /**
      * Narrows the properties to the requested subset.

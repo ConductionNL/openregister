@@ -111,6 +111,22 @@ class RdfImporterTest extends TestCase {
 		$this->assertSame($result->properties, $result->importSource['baseline']);
 	}
 
+	public function testAShapeMinCountReachesTheImportedSchemaAsRequired(): void {
+		$source = new SourceReference($this->provider(), self::EX.'Boom');
+		$result = $this->importer('trees-shapes.ttl')->import($source, new ImportOptions([]));
+
+		$this->assertTrue($result->properties['soort']['required'] ?? false);
+		$this->assertArrayNotHasKey('required', $result->properties['plantdatum']);
+	}
+
+	public function testTheClassIriReachesTheSchemaConfiguration(): void {
+		$source = new SourceReference($this->provider(), self::EX.'Boom');
+		$schema = $this->importer()->import($source, new ImportOptions([]))->toSchemaArray();
+
+		$this->assertSame(self::EX.'Boom', $schema['configuration']['x-rdf-class']);
+		$this->assertSame('rdf', $schema['configuration']['importSource']['dialect']);
+	}
+
 	public function testImportAcceptsABareClassName(): void {
 		$result = $this->importer()->import(new SourceReference($this->provider(), 'Boom'), new ImportOptions([]));
 

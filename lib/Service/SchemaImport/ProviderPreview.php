@@ -38,7 +38,7 @@ class ProviderPreview {
 	 *
 	 * @var array<int, string>
 	 */
-	private const DRAFT_ONLY = ['upstream', 'jsonld'];
+	private const DRAFT_ONLY = ['upstream', 'jsonld', 'configuration'];
 
 	/**
 	 * Constructor.
@@ -74,7 +74,7 @@ class ProviderPreview {
 	 * @param SourceReference $source  The provider and the reference.
 	 * @param ImportOptions   $options The include list, slug and title overrides.
 	 *
-	 * @return array<string, mixed> The preview keys plus upstream and jsonld.
+	 * @return array<string, mixed> The preview keys plus upstream, jsonld and configuration.
 	 *
 	 * @throws \OCA\OpenRegister\Exception\SchemaImportException When no importer reads the provider or the reference is unknown.
 	 *
@@ -112,7 +112,9 @@ class ProviderPreview {
 			'references' => count($draft['references']),
 		];
 
-		return $draft + ['upstream' => (array) ($imported->importSource['upstream'] ?? []), 'jsonld' => $imported->jsonld];
+		$stored = ['upstream' => (array) ($imported->importSource['upstream'] ?? []), 'jsonld' => $imported->jsonld];
+
+		return $draft + $stored + ['configuration' => $imported->configuration];
 	}//end withCounts()
 
 	/**
