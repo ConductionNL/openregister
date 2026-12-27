@@ -79,6 +79,7 @@ class GroupProvisioner implements DeclaredGroupProvisionerInterface {
 	 *
 	 * @spec openspec/specs/rbac-scopes/spec.md
 	 */
+	#[\Override]
 	public function provision(array $groups, string $declaredBy): array {
 		$run = new GroupProvisionRun();
 		$run->declaredBy = $declaredBy;

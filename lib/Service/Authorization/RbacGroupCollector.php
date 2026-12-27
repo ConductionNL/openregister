@@ -90,6 +90,7 @@ class RbacGroupCollector implements DeclaredGroupCollectorInterface {
 	 *
 	 * @spec openspec/specs/rbac-scopes/spec.md
 	 */
+	#[\Override]
 	public function fromDocument(array $document): array {
 		$groups = array_merge(
 			$this->fromAuthorizationOwners(owners: ($document['components']['registers'] ?? [])),
@@ -130,6 +131,7 @@ class RbacGroupCollector implements DeclaredGroupCollectorInterface {
 	 *
 	 * @spec openspec/specs/rbac-scopes/spec.md
 	 */
+	#[\Override]
 	public function fromSchemaDefinitions($schemas): array {
 		if (is_array($schemas) === false) {
 			return [];
@@ -176,6 +178,7 @@ class RbacGroupCollector implements DeclaredGroupCollectorInterface {
 	 *
 	 * @spec openspec/specs/rbac-scopes/spec.md
 	 */
+	#[\Override]
 	public function fromAuthorizationOwners($owners): array {
 		if (is_array($owners) === false) {
 			return [];
@@ -334,6 +337,7 @@ class RbacGroupCollector implements DeclaredGroupCollectorInterface {
 	 *
 	 * @spec openspec/specs/rbac-scopes/spec.md
 	 */
+	#[\Override]
 	public function provisionable(array $groups): array {
 		$provisionable = [];
 		foreach ($groups as $group) {
