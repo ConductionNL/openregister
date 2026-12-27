@@ -67,13 +67,7 @@ class OrganisationMergeChain {
 	 * @spec openspec/changes/consolidate-organisation-on-or/specs/consolidated-organisation/spec.md#scenario-an-unresolvable-link-keeps-the-last-verified-uuid
 	 */
 	public function resolve(string $organisationUuid): string {
-		// Verified is the UUID returned when the walk reaches a link that cannot be loaded: the
-		// last one that was, or the starting UUID when even that one cannot be loaded.
-		$walk = [
-			'seen'     => [$organisationUuid => true],
-			'verified' => $organisationUuid,
-			'context'  => ['organisation' => $organisationUuid, 'at' => $organisationUuid],
-		];
+		$walk = self::startWalk(organisationUuid: $organisationUuid);
 
 		// A chain longer than this is a data defect, not a deep hierarchy.
 		for ($hop = 0; $hop < self::MAX_MERGE_HOPS; $hop++) {
@@ -90,6 +84,24 @@ class OrganisationMergeChain {
 
 		return $this->stopMergeResolution(reason: 'exceeded the hop limit', context: $walk['context']);
 	}//end resolve()
+
+	/**
+	 * The state of a merge-chain walk that starts at the given organisation.
+	 *
+	 * Verified is the UUID returned when the walk reaches a link that cannot be loaded: the
+	 * last one that was, or the starting UUID when even that one cannot be loaded.
+	 *
+	 * @param string $organisationUuid The organisation the walk starts at
+	 *
+	 * @return array{seen: array<string, true>, verified: string, context: array{organisation: string, at: string}}
+	 */
+	private static function startWalk(string $organisationUuid): array {
+		return [
+			'seen'     => [$organisationUuid => true],
+			'verified' => $organisationUuid,
+			'context'  => ['organisation' => $organisationUuid, 'at' => $organisationUuid],
+		];
+	}//end startWalk()
 
 	/**
 	 * Where a merge-chain walk stops at this step, or null to take the next hop.
