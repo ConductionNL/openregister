@@ -31,6 +31,27 @@ namespace OCA\OpenRegister\Kernel\Contracts\Core;
 interface ViewerReachInterface {
 
 	/**
+	 * The access of the owner of a view.
+	 *
+	 * @var string
+	 */
+	public const ACCESS_OWNER = 'owner';
+
+	/**
+	 * The access of a caller who may change a view.
+	 *
+	 * @var string
+	 */
+	public const ACCESS_WRITE = 'write';
+
+	/**
+	 * The access of a caller who may only read a view.
+	 *
+	 * @var string
+	 */
+	public const ACCESS_READ = 'read';
+
+	/**
 	 * The signed-in user's id, or an empty string.
 	 *
 	 * @return string
@@ -73,6 +94,18 @@ interface ViewerReachInterface {
 	 * @spec openspec/specs/saved-search-views/spec.md
 	 */
 	public function accessOf(array $view, ViewerReach $reach): ?string;
+
+	/**
+	 * Whether a caller may change a view's sharing and delete it: its owner or an administrator.
+	 *
+	 * @param array       $view  The serialised view.
+	 * @param ViewerReach $reach The caller's reach.
+	 *
+	 * @return bool
+	 *
+	 * @spec openspec/changes/functional-areas-depend-in-one-direction/specs/backend-modularity/spec.md#requirement-a-contract-is-called-and-implemented-by-the-right-ranks
+	 */
+	public function mayAdministerAs(array $view, ViewerReach $reach): bool;
 
 	/**
 	 * Findings for a share list about to be written, against the users and groups that exist.

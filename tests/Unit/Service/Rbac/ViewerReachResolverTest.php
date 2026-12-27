@@ -33,6 +33,7 @@ use OCA\OpenRegister\Exception\ViewAlertRecipientException;
 use OCA\OpenRegister\Service\Rbac\AlertRecipientChange;
 use OCA\OpenRegister\Kernel\Contracts\Core\ReachedView;
 use OCA\OpenRegister\Kernel\Contracts\Core\ViewerReach;
+use OCA\OpenRegister\Kernel\Contracts\Core\ViewerReachInterface;
 use OCA\OpenRegister\Service\Rbac\ViewerReachResolver;
 use OCP\IGroupManager;
 use OCP\IUser;
@@ -194,6 +195,34 @@ class ViewerReachResolverTest extends TestCase {
 
 		$this->assertSame([], $refused);
 	}//end testTheOwnerIsRefusedNothingOnTheirOwnView()
+
+	/**
+	 * The owner and an administrator may administer a view; a write member and
+	 * an anonymous caller may not.
+	 *
+	 * @return void
+	 */
+	public function testOnlyTheOwnerOrAnAdministratorMayAdministerAView(): void {
+		$view = ['owner' => 'annemarie', 'isPublic' => false, 'sharedWith' => [['group' => 'kcc', 'mode' => 'write']]];
+
+		$this->assertTrue($this->resolver->mayAdministerAs(view: $view, reach: new ViewerReach('annemarie', [], false)));
+		$this->assertTrue($this->resolver->mayAdministerAs(view: $view, reach: new ViewerReach('root', [], true)));
+		$this->assertFalse($this->resolver->mayAdministerAs(view: $view, reach: new ViewerReach('piet', ['kcc'], false)));
+		$this->assertFalse($this->resolver->mayAdministerAs(view: ['owner' => ''], reach: new ViewerReach('', [], false)));
+	}//end testOnlyTheOwnerOrAnAdministratorMayAdministerAView()
+
+	/**
+	 * The contract names the same access levels the resolver answers.
+	 *
+	 * @return void
+	 */
+	public function testTheContractAccessLevelsAreTheResolversAnswers(): void {
+		$view = ['owner' => 'annemarie', 'isPublic' => true, 'sharedWith' => [['group' => 'kcc', 'mode' => 'write']]];
+
+		$this->assertSame(ViewerReachInterface::ACCESS_OWNER, $this->resolver->accessOf(view: $view, reach: new ViewerReach('annemarie', [], false)));
+		$this->assertSame(ViewerReachInterface::ACCESS_WRITE, $this->resolver->accessOf(view: $view, reach: new ViewerReach('piet', ['kcc'], false)));
+		$this->assertSame(ViewerReachInterface::ACCESS_READ, $this->resolver->accessOf(view: $view, reach: new ViewerReach('joost', [], false)));
+	}//end testTheContractAccessLevelsAreTheResolversAnswers()
 
 	/**
 	 * An administrator is refused nothing on somebody else's view, and a

@@ -198,6 +198,21 @@ class ViewerReachResolver implements ViewerReachResolverInterface, ViewerReachCh
 	}//end accessOf()
 
 	/**
+	 * Whether a caller may change a view's sharing and delete it: its owner or an administrator.
+	 *
+	 * @param array<string, mixed> $view  The serialised view.
+	 * @param ViewerReach          $reach The caller's reach.
+	 *
+	 * @return bool True for the owner or an administrator.
+	 *
+	 * @spec openspec/specs/saved-search-views/spec.md
+	 */
+	#[\Override]
+	public function mayAdministerAs(array $view, ViewerReach $reach): bool {
+		return $this->shares()->mayAdministerAs(view: $view, reach: $reach);
+	}//end mayAdministerAs()
+
+	/**
 	 * The fields of an update this caller may NOT make to one view.
 	 *
 	 * The three questions the endpoint used to ask separately, answered
