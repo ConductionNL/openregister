@@ -129,7 +129,11 @@ class RecipientKindAnswer {
 		}
 
 		foreach ($schemas as $schema) {
-			$declared = self::declaredOn(schema: $schema, schemaSlug: $schemaSlug, notificationKey: $notificationKey);
+			if (self::hasSlug(schema: $schema, schemaSlug: $schemaSlug) === false) {
+				continue;
+			}
+
+			$declared = self::declarationOf(schema: $schema, notificationKey: $notificationKey);
 			if ($declared !== null) {
 				return $declared;
 			}
@@ -139,24 +143,31 @@ class RecipientKindAnswer {
 	}//end declaration()
 
 	/**
-	 * The declaration of one notification on a schema, when the schema has the slug.
+	 * Whether a row the schema mapper returned is a schema with the slug (or, without one, the id).
 	 *
-	 * @param mixed  $schema          A row the schema mapper returned.
-	 * @param string $schemaSlug      The schema slug.
+	 * @param mixed  $schema     A row the schema mapper returned.
+	 * @param string $schemaSlug The schema slug.
+	 *
+	 * @return bool
+	 */
+	private static function hasSlug(mixed $schema, string $schemaSlug): bool {
+		return $schema instanceof Schema === true && (string)($schema->getSlug() ?? $schema->getId()) === $schemaSlug;
+	}//end hasSlug()
+
+	/**
+	 * The declaration of one notification on a schema.
+	 *
+	 * @param Schema $schema          The schema.
 	 * @param string $notificationKey The notification key.
 	 *
-	 * @return array<string, mixed>|null The declaration, or null when the schema has another slug or declares none.
+	 * @return array<string, mixed>|null The declaration, or null when the schema declares none.
 	 */
-	private static function declaredOn(mixed $schema, string $schemaSlug, string $notificationKey): ?array {
-		if ($schema instanceof Schema === false || (string)($schema->getSlug() ?? $schema->getId()) !== $schemaSlug) {
-			return null;
-		}
-
+	private static function declarationOf(Schema $schema, string $notificationKey): ?array {
 		$declared = ((($schema->getConfiguration() ?? [])['x-openregister-notifications'] ?? [])[$notificationKey] ?? null);
 		if (is_array($declared) === false) {
 			return null;
 		}
 
 		return $declared;
-	}//end declaredOn()
+	}//end declarationOf()
 }//end class
