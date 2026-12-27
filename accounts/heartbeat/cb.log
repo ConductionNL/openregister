@@ -140,3 +140,4 @@ pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=pre
 - 2026-12-27T23:55:33Z cb-3 end ConductionNL/nextcloud-vue#3731 PR 3733 opened
 - 2026-12-27T23:55:33Z cb-3 run-end 12m reason:other: stopped after one story, session limits stories:ConductionNL/nextcloud-vue#3731
 - 2026-12-27T23:56:15Z cb-3 run-end 14m reason:other: correction of the line above, ended early by my own choice after one story and two label fixes, not a budget stop stories:ConductionNL/nextcloud-vue#3731,ConductionNL/shillinq#4346,ConductionNL/openregister#17432
+- 2026-12-27T23:57:56Z cb-4 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
