@@ -1806,3 +1806,6 @@ pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present
 2026-12-27T22:56:39Z dd-2 end ConductionNL/portaliq#5355 PR #5689, staff settings and Playwright per scenario done, story in review
 2026-12-27T22:56:39Z dd-2 end ConductionNL/openregister#17719 reviewed in part (state module and wiring), handed back to the queue
 - 2026-12-27T22:56:39Z dd-2 run-end 37m reason:other: under 9 minutes left, too little for the 1,282-line wizard component of #17719, partial review posted stories:ConductionNL/portaliq#5355,ConductionNL/openregister#17719
+2026-12-27T23:03:03Z dd-8 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-27T23:07:30Z dd-3 end ConductionNL/openregister#16984 PR #19366 FileSettingsHandler under the complexity and method limits; reviews: approved #19365 #19364 #19259 #19250 #19254, fixed #18921 (merge conflict), changes on #19168; promotion #16482 left (conflicts with main, no checks)
+- 2026-12-27T23:07:30Z dd-3 run-end 40m reason:other: run time used; next item #19344 too large for a full review in the minutes left stories:ConductionNL/openregister#16984,ConductionNL/openregister#16983
