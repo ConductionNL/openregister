@@ -31,3 +31,4 @@
 2026-12-26T23:42:01Z dd-5 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
 - 2026-12-27T00:22:56Z dd-5 end ConductionNL/openregister#17795 ready as #17859 (nested item sums, merge after #17294); #16979 slices #17870 (FolderManagementHandler 12->6) and #17886 (RelationTypeResolver 11->3); closed #16978
 - 2026-12-27T00:22:56Z dd-5 run-end 46m reason:story-done-next-taken stories:ConductionNL/openregister#16978,ConductionNL/openregister#17795,ConductionNL/openregister#16979
+2026-12-27T07:41:59Z dd-5 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
