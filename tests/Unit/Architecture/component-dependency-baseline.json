@@ -313,8 +313,6 @@
   "lib/Repair/SeedIntakeSourceRegister.php -> lib/Repair/IntakeSourceRegisterSlugsInterface.php",
   "lib/Repair/SeedIntakeSourceRegister.php -> lib/Repair/RegisterDescriptorImport.php",
   "lib/Repair/SeedVocabularyRegister.php -> lib/Repair/RegisterDescriptorImport.php",
-  "lib/Repair/WithholdRevealValuesFromRelations.php -> lib/Command/MagicTableSelection.php",
-  "lib/Repair/WithholdRevealValuesFromRelations.php -> lib/Command/MagicTableTarget.php",
   "lib/Search/BackgroundJob/Support/ReportRenderSources.php -> lib/Db/MagicMapperInterface.php",
   "lib/Search/BackgroundJob/Support/ReportRenderSources.php -> lib/Db/SchemaCatalogInterface.php",
   "lib/Search/Controller/Support/AggregationControllerServices.php -> lib/Service/Aggregation/AggregationRunnerInterface.php",
