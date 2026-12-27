@@ -5,7 +5,7 @@
   "or a file naming OCA\\OpenRegister\\AppInfo\\ that is not listed here. Entries that no longer occur are",
   "allowed; a cleanup PR regenerates the file to shrink it. Never add an entry to get a green build."
  ],
- "generated_on": "663ae9865688",
+ "generated_on": "a486859e460d",
  "components": "sigrid.components.yaml",
  "scope_excludes": [
   ".*/[.]cache/.*",
@@ -274,7 +274,6 @@
   "lib/Files/Service/TextExtraction/EntityRecognitionHandler.php -> lib/Db/EntityRelation.php",
   "lib/Files/Service/TextExtraction/EntityRecognitionHandler.php -> lib/Db/MagicMapperInterface.php",
   "lib/Files/Service/TextExtraction/TextExtractionObjects.php -> lib/Db/MagicMapperInterface.php",
-  "lib/Listener/AnnotationNotificationListener.php -> lib/Service/Deferral/ListenerDeferralInterface.php",
   "lib/Listener/ConsentPropertyEvaluation.php -> lib/Service/Consent/ConsentPropertyWrite.php",
   "lib/Listener/ConsentWriteOrigin.php -> lib/Service/Consent/ConsentEvidenceSource.php",
   "lib/Listener/DecisionTableValidationListener.php -> lib/Listener/ValidatesPreWriteObject.php",
@@ -304,8 +303,6 @@
   "lib/Listener/Support/AssigneeFollowServices.php -> lib/Service/Schemas/SemanticRoleHandlerInterface.php",
   "lib/Listener/Support/PartyMergeReversal.php -> lib/Db/ContactLink.php",
   "lib/Listener/Support/PartyMergeReversal.php -> lib/Db/ContactLinkMapperInterface.php",
-  "lib/Listener/Support/SourceRecordChangeServices.php -> lib/Service/Deferral/ListenerDeferralInterface.php",
-  "lib/Listener/TranslationProjectionListener.php -> lib/Service/Deferral/ListenerDeferralInterface.php",
   "lib/Listener/WorkingCalendarDeleteGuardListener.php -> lib/Listener/Support/ConflictVeto.php",
   "lib/Listener/WorkingCalendarValidationListener.php -> lib/Listener/ValidatesPreWriteObject.php",
   "lib/Mcp/BuiltIn/FlowMcpToolProvider.php -> lib/Mcp/BuiltIn/AbstractBuiltInToolProvider.php",
