@@ -106,6 +106,8 @@ pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=pre
 2026-12-27T22:44:09Z cb-2 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-27T22:51:58Z cb-3 start
 pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-27T23:04:35Z cb-8 end ConductionNL/humaniq#1889 PR #1894 into feature/test-coverage; pipelinq#6125 slices #6277 #6279 #6280; .github#1220 closed (done via #1221); reviews: portaliq#5654 APPROVE, thematiq#3952 APPROVE, opencatalogi#4025 APPROVE, thematiq#3938 FIXED, dossiq#10697 FIXED, larpinq#1547 FIXED, versioniq#1304 FIXED, design-system#1603 APPROVE, opencatalogi#4028 APPROVE
+- 2026-12-27T23:04:35Z cb-8 run-end 40m reason:story-done-next-taken stories:ConductionNL/humaniq#1889,ConductionNL/pipelinq#6125,ConductionNL/.github#1220,ConductionNL/integriq#5309,ConductionNL/shillinq#4374
 - 2026-12-27T23:12:31Z cb-2 end ConductionNL/shillinq#4339 built, PR #4840 open; reviews: openregister#17081 FIXED, openregister#17657 APPROVE, decidiq#3455 APPROVE
 - 2026-12-27T23:12:31Z cb-2 run-end 38m reason:story-done-next-taken stories:ConductionNL/shillinq#4339
 2026-12-27T23:04:35Z cb-8 end ConductionNL/humaniq#1889 PR #1894 into feature/test-coverage; pipelinq#6125 slices #6277 #6279 #6280; .github#1220 closed (done via #1221); reviews: portaliq#5654 APPROVE, thematiq#3952 APPROVE, opencatalogi#4025 APPROVE, thematiq#3938 FIXED, dossiq#10697 FIXED, larpinq#1547 FIXED, versioniq#1304 FIXED, design-system#1603 APPROVE, opencatalogi#4028 APPROVE
