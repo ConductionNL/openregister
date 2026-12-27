@@ -659,3 +659,6 @@ pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present
 pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
 2026-12-27T02:38:43Z jc-1 end ConductionNL/portaliq#5264 added white Mappen card to PR #5410, finding on invoice scope, render still open
 - 2026-12-27T02:38:43Z jc-1 run-end 25m reason:other: sandbox render needs a linked portal account, story continues stories:ConductionNL/portaliq#5264
+2026-12-27T02:31:45Z jc-2 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
+2026-12-27T02:32:20Z jc-7 end ConductionNL/dossiq#10354 ten N to Z coverage slices (dossiq 10512 10513 10514 10515 10519 10522 10523 10524 10525 10526) and two nextcloud-vue test PRs (3705 3706); closed openregister#17078 (its promotion had merged); opened dossiq#10517 for the besluittype gap; one push and PR (people-on-the-case) was refused by auto mode and dropped
+- 2026-12-27T02:32:20Z jc-7 run-end 26m reason:other: one action refused by auto mode, slice dropped; stopped after ten slices stories:ConductionNL/dossiq#10354,ConductionNL/openregister#17078,ConductionNL/dossiq#10517
