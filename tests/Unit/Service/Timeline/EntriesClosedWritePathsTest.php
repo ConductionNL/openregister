@@ -16,6 +16,9 @@ use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Exception\EntriesClosedException;
 use OCA\OpenRegister\Files\Service\NoteAccounts;
 use OCA\OpenRegister\Files\Service\NoteService;
+use OCA\OpenRegister\Files\Service\NoteServiceBuilder;
+use OCA\OpenRegister\Files\Service\NoteStore;
+use OCA\OpenRegister\Files\Service\NoteContext;
 use OCA\OpenRegister\Files\Service\NoteVersionService;
 use OCA\OpenRegister\Kernel\Contracts\EntryClosureCheckInterface;
 use OCA\OpenRegister\Kernel\Contracts\NoteServiceInterface;
@@ -98,14 +101,11 @@ final class EntriesClosedWritePathsTest extends TestCase {
 		$user->method('getUID')->willReturn('medewerker');
 		$session = $this->createMock(IUserSession::class);
 		$session->method('getUser')->willReturn($user);
-		$notes = new NoteService(
-			commentsManager: $comments,
-			accounts: new NoteAccounts(userSession: $session, userManager: $this->createMock(IUserManager::class)),
-			versions: $this->createMock(NoteVersionService::class),
-			timeline: new \OCA\OpenRegister\Files\Service\NoteTimeline(
+		$notes = (new NoteServiceBuilder())->build(store: new NoteStore(commentsManager: $comments, versions: $this->createMock(NoteVersionService::class)),
+			context: new NoteContext(accounts: new NoteAccounts(userSession: $session, userManager: $this->createMock(IUserManager::class)), timeline: new \OCA\OpenRegister\Files\Service\NoteTimeline(
 				visibility: $this->createMock(ObjectTimelineInterface::class),
 				closures: $this->closures(closed: ['case-1'])
-			)
+			))
 		);
 
 		$this->expectException(EntriesClosedException::class);
