@@ -735,3 +735,5 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 - 2026-12-27T10:58:34Z bb-2 run-end 12m reason:other: auto mode blocked posting a review verdict stories:ConductionNL/integriq#5499
 2026-12-27T11:05:37Z bb-4 start
 pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-27T11:09:48Z bb-4 end ConductionNL/pipelinq#5946 slice PR #6097 (CallbackOverdueJob unused service)
+- 2026-12-27T11:09:48Z bb-4 run-end 25m reason:other: tool-limit risk, one slice done stories:ConductionNL/pipelinq#5946
