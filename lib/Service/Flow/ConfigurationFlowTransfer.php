@@ -205,7 +205,7 @@ class ConfigurationFlowTransfer implements ConfigurationFlowTransferInterface {
 			return $existingFlow;
 		}
 
-		$flow = $this->flowToMutate(existingFlow: $existingFlow, uuid: $uuid, request: $request);
+		$flow = ($existingFlow === null) ? $request->newFlow(uuid: $uuid) : $this->ensureFlowIsDraft(flow: $existingFlow);
 		$this->applyImportedFlowFields(flow: $flow, data: $data);
 		$flow->setUpdated(new DateTime());
 
@@ -231,29 +231,6 @@ class ConfigurationFlowTransfer implements ConfigurationFlowTransferInterface {
 		);
 		return null;
 	}//end importedUuid()
-
-	/**
-	 * The flow an import writes fields onto: a fresh one, or the caller's existing one opened for editing.
-	 *
-	 * Extracted so the create/update branch is two returns rather than an
-	 * if/else, the same shape {@see \OCA\OpenRegister\Service\Flow\FlowService::persistFlow()}
-	 * uses and for the same reason: the `ElseExpression` rule is on in phpmd.xml.
-	 *
-	 * @param Flow|null         $existingFlow The flow already stored under this uuid, or null to create.
-	 * @param string            $uuid         The uuid a new flow is stamped with; ignored for an existing flow.
-	 * @param FlowImportRequest $request      The owner and organisation a new flow is stamped with.
-	 *
-	 * @return Flow The flow to apply imported fields to.
-	 *
-	 * @spec openspec/specs/data-import-export/spec.md
-	 */
-	private function flowToMutate(?Flow $existingFlow, string $uuid, FlowImportRequest $request): Flow {
-		if ($existingFlow === null) {
-			return $request->newFlow(uuid: $uuid);
-		}
-
-		return $this->ensureFlowIsDraft(flow: $existingFlow);
-	}//end flowToMutate()
 
 	/**
 	 * Insert a new flow, or update the existing one.
