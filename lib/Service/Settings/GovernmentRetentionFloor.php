@@ -25,7 +25,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Service\Settings;
 
 use OCA\OpenRegister\Db\Schema;
-use OCA\OpenRegister\Db\SchemaMapper;
+use OCA\OpenRegister\Db\SchemaMapperInterface;
 
 /**
  * Refuse an `objectDeleteRetention` under ten years while any schema declares
@@ -45,10 +45,10 @@ class GovernmentRetentionFloor {
 	/**
 	 * Constructor.
 	 *
-	 * @param SchemaMapper $schemaMapper Lists the schemas, across organisations.
+	 * @param SchemaMapperInterface $schemaMapper Finds the schemas that carry the archival annotation, across organisations.
 	 */
 	public function __construct(
-		private readonly SchemaMapper $schemaMapper,
+		private readonly SchemaMapperInterface $schemaMapper,
 	) {
 	}//end __construct()
 
@@ -84,7 +84,8 @@ class GovernmentRetentionFloor {
 	 * @return bool
 	 */
 	private function holdsGovernmentRecords(): bool {
-		foreach ($this->schemaMapper->findAll(_rbac: false, _multitenancy: false) as $schema) {
+		$mentioned = $this->schemaMapper->findAllWithConfigurationKey(key: 'x-openregister-archival', _multitenancy: false);
+		foreach ($mentioned as $schema) {
 			if ($schema->hasArchivalAnnotation() === true) {
 				return true;
 			}

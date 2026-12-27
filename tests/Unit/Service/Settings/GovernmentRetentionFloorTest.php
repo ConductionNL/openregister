@@ -23,7 +23,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Service\Settings;
 
 use OCA\OpenRegister\Db\Schema;
-use OCA\OpenRegister\Db\SchemaMapper;
+use OCA\OpenRegister\Db\SchemaMapperInterface;
 use OCA\OpenRegister\Service\Settings\GovernmentRetentionFloor;
 use OCA\OpenRegister\Service\Settings\ObjectRetentionHandler;
 use OCA\OpenRegister\Service\Settings\RetentionBelowGovernmentFloorException;
@@ -86,8 +86,8 @@ class GovernmentRetentionFloorTest extends TestCase {
 		$plain->method('hasArchivalAnnotation')->willReturn(false);
 		$record = $this->createMock(originalClassName: Schema::class);
 		$record->method('hasArchivalAnnotation')->willReturn($archival);
-		$mapper = $this->createMock(originalClassName: SchemaMapper::class);
-		$mapper->method('findAll')->willReturn([$plain, $record]);
+		$mapper = $this->createMock(originalClassName: SchemaMapperInterface::class);
+		$mapper->method('findAllWithConfigurationKey')->with('x-openregister-archival', false)->willReturn([$plain, $record]);
 
 		return new GovernmentRetentionFloor(schemaMapper: $mapper);
 	}//end floor()

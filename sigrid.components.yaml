@@ -889,6 +889,8 @@ components:
       - ".*/lib/Service/Deletion/DestructionScopeReader[.]php"
       - ".*/lib/Service/Deletion/DestructionScopeService[.]php"
       - ".*/lib/Service/Deletion/DestructionServices[.]php"
+      - ".*/lib/Service/Deletion/ExpiredDeletionPurge[.]php"
+      - ".*/lib/BackgroundJob/ExpiredDeletionPurgeJob[.]php"
       - ".*/lib/Service/Deletion/RetentionClockService[.]php"
       - ".*/lib/Service/Deletion/ScopeMember[.]php"
       - ".*/lib/Service/ExternalLink/[^/]*"
