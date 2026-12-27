@@ -49,6 +49,7 @@ use Psr\Log\LoggerInterface;
  * @uses \OCA\OpenRegister\Db\ApiCall\ApiCallPeriod
  * @uses \OCA\OpenRegister\Db\TypedFieldsJson
  * @uses \OCA\OpenRegister\Service\ApiVersion\ApiVersionLifecycle
+ * @uses \OCA\OpenRegister\Service\ApiVersion\ApiVersionField
  */
 class ApiCallersControllerTest extends TestCase {
 

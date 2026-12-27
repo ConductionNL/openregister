@@ -358,25 +358,36 @@ class HexIconService {
 	 * @return string|null The path, or null when the app / file is absent.
 	 */
 	private function appSvgPath(string $appId): ?string {
-		try {
-			$path = $this->appManager->getAppPath($appId) . '/img/app.svg';
-		} catch (\Throwable $e) {
-			$path = '';
-		}
-
-		if ($path !== '' && is_file($path) === true) {
-			return $path;
-		}
-
-		return $this->fallbackSvgPath();
+		return ($this->ownAppSvg(appId: $appId) ?? $this->fallbackAppSvg());
 	}//end appSvgPath()
 
 	/**
-	 * The path to openregister's own img/app.svg, the glyph used when an app has none.
+	 * The app's own img/app.svg, when the app and the file are there.
 	 *
-	 * @return string|null The path, or null when it is absent.
+	 * @param string $appId The app id.
+	 *
+	 * @return string|null The path, or null when the app or the file is absent.
 	 */
-	private function fallbackSvgPath(): ?string {
+	private function ownAppSvg(string $appId): ?string {
+		try {
+			$path = $this->appManager->getAppPath($appId) . '/img/app.svg';
+		} catch (\Throwable $e) {
+			return null;
+		}
+
+		if (is_file($path) === true) {
+			return $path;
+		}
+
+		return null;
+	}//end ownAppSvg()
+
+	/**
+	 * Openregister's own glyph, the fallback for an app without one.
+	 *
+	 * @return string|null The path, or null when it is missing too.
+	 */
+	private function fallbackAppSvg(): ?string {
 		try {
 			$fallback = $this->appManager->getAppPath('openregister') . '/img/app.svg';
 			if (is_file($fallback) === true) {
@@ -387,7 +398,7 @@ class HexIconService {
 		}
 
 		return null;
-	}//end fallbackSvgPath()
+	}//end fallbackAppSvg()
 
 	/**
 	 * Degrade to the raw app.svg bytes when Imagick is unavailable.

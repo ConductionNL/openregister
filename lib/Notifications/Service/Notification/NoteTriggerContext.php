@@ -130,33 +130,36 @@ class NoteTriggerContext {
 	 * @return array<int, string>
 	 */
 	private function audienceOf(string $noteId): array {
-		if ($noteId === '' || $this->comments === null) {
+		if ($noteId === '') {
 			return [];
 		}
 
-		try {
-			$metaData = $this->comments->get($noteId)->getMetaData();
-		} catch (Throwable $e) {
-			return [];
-		}
-
-		return self::audienceGroups(metaData: $metaData);
-	}//end audienceOf()
-
-	/**
-	 * The audience groups in a note's metadata; none when it names none.
-	 *
-	 * @param mixed $metaData The note's metadata.
-	 *
-	 * @return array<int, string>
-	 */
-	private static function audienceGroups(mixed $metaData): array {
+		$metaData = $this->metaDataOf(noteId: $noteId);
 		if (is_array($metaData) === false || is_array($metaData['audienceGroups'] ?? null) === false) {
 			return [];
 		}
 
 		return array_values(array_filter($metaData['audienceGroups'], 'is_string'));
-	}//end audienceGroups()
+	}//end audienceOf()
+
+	/**
+	 * The metadata of a stored note; null when there is no comments manager or the note cannot be read.
+	 *
+	 * @param string $noteId The note id.
+	 *
+	 * @return mixed
+	 */
+	private function metaDataOf(string $noteId): mixed {
+		if ($this->comments === null) {
+			return null;
+		}
+
+		try {
+			return $this->comments->get($noteId)->getMetaData();
+		} catch (Throwable $e) {
+			return null;
+		}
+	}//end metaDataOf()
 
 	/**
 	 * The context with `note.author` and `note.excerpt` added.

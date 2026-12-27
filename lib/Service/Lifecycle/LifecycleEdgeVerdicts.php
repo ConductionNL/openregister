@@ -88,22 +88,45 @@ class LifecycleEdgeVerdicts {
 
 		try {
 			$guard  = $this->guards->resolve($requires);
-			$inputs = $this->answeredInputs(guard: $guard, move: $move);
-			if ($inputs !== null) {
-				$item['inputs'] = $inputs;
-			}
-
+			$item   = self::withInputs(item: $item, inputs: $this->answeredInputs(guard: $guard, move: $move));
 			$result = $guard->check(object: $move->object, action: $move->action(), userId: $move->userId);
 		} catch (Throwable $e) {
-			$this->logger->warning(
-				message: '[LifecycleEdgeVerdicts] Guard could not be asked for a listed move; the move stays as listed.',
-				context: ['requires' => $requires, 'action' => $item['action'] ?? null, 'exception' => $e->getMessage()]
-			);
+			$this->warnUnasked(context: ['requires' => $requires, 'action' => $item['action'] ?? null, 'exception' => $e->getMessage()]);
 			return $item;
 		}
 
 		return $this->withVerdict(item: $item, result: $result);
 	}//end markOne()
+
+	/**
+	 * The move with the inputs its guard answered; as listed when it answered none.
+	 *
+	 * @param array<string, mixed>            $item   The move as listed.
+	 * @param list<array<string, mixed>>|null $inputs The answered inputs in the published shape, or null.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private static function withInputs(array $item, ?array $inputs): array {
+		if ($inputs !== null) {
+			$item['inputs'] = $inputs;
+		}
+
+		return $item;
+	}//end withInputs()
+
+	/**
+	 * Log that a listed move's guard could not be asked.
+	 *
+	 * @param array<string, mixed> $context The guard, the action and the exception message.
+	 *
+	 * @return void
+	 */
+	private function warnUnasked(array $context): void {
+		$this->logger->warning(
+			message: '[LifecycleEdgeVerdicts] Guard could not be asked for a listed move; the move stays as listed.',
+			context: $context
+		);
+	}//end warnUnasked()
 
 	/**
 	 * The move as listed when the guard allows it, else blocked with the guard's message as its description.
@@ -190,8 +213,33 @@ class LifecycleEdgeVerdicts {
 			return null;
 		}
 
+		return $this->publishedShape(field: $field, input: $input);
+	}//end publishedInput()
+
+	/**
+	 * A declared input in the published shape: its field, whether it is required, its label and its options.
+	 *
+	 * @param string               $field The declared field.
+	 * @param array<string, mixed> $input The answered input.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function publishedShape(string $field, array $input): array {
 		$published = ['field' => $field, 'required' => (($input['required'] ?? false) === true)];
-		$label     = trim((string)($input['label'] ?? ''));
+
+		return $this->withLabelAndOptions(published: $published, input: $input);
+	}//end publishedShape()
+
+	/**
+	 * A published input with the answered label and options added, when they are given.
+	 *
+	 * @param array<string, mixed> $published The published field and required flag.
+	 * @param array<string, mixed> $input     The answered input.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function withLabelAndOptions(array $published, array $input): array {
+		$label = trim((string)($input['label'] ?? ''));
 		if ($label !== '') {
 			$published['label'] = $label;
 		}
@@ -202,7 +250,7 @@ class LifecycleEdgeVerdicts {
 		}
 
 		return $published;
-	}//end publishedInput()
+	}//end withLabelAndOptions()
 
 	/**
 	 * The usable options of an answered input, each labelled by its value when it has no label.
@@ -214,23 +262,37 @@ class LifecycleEdgeVerdicts {
 	private function publishedOptions(array $options): array {
 		$published = [];
 		foreach ($options as $option) {
-			if (is_array($option) === false) {
-				continue;
+			$usable = self::publishedOption(option: $option);
+			if ($usable !== null) {
+				$published[] = $usable;
 			}
-
-			$value = trim((string)($option['value'] ?? ''));
-			if ($value === '') {
-				continue;
-			}
-
-			$label = trim((string)($option['label'] ?? ''));
-			if ($label === '') {
-				$label = $value;
-			}
-
-			$published[] = ['value' => $value, 'label' => $label];
 		}
 
 		return $published;
 	}//end publishedOptions()
+
+	/**
+	 * One answered option labelled by its value when it has no label, or null when it has no value.
+	 *
+	 * @param mixed $option The answered option.
+	 *
+	 * @return array{value: string, label: string}|null
+	 */
+	private static function publishedOption(mixed $option): ?array {
+		if (is_array($option) === false) {
+			return null;
+		}
+
+		$value = trim((string)($option['value'] ?? ''));
+		if ($value === '') {
+			return null;
+		}
+
+		$label = trim((string)($option['label'] ?? ''));
+		if ($label === '') {
+			$label = $value;
+		}
+
+		return ['value' => $value, 'label' => $label];
+	}//end publishedOption()
 }//end class
