@@ -2345,27 +2345,48 @@ class MagicSearchHandler {
 	 * @spec openspec/specs/classification-clearance/spec.md#requirement-a-scale-may-bind-administrators-to-their-group-clearance
 	 */
 	private function boundaryConditionsSql(ConditionSqlRun $run): array {
-		$rbac       = ($run->query['_rbac'] ?? true);
 		$conditions = $this->organisationBoundaryConditionsSql(run: $run);
-		if ($rbac === true) {
-			$rbacCondition = $this->buildRbacConditionSql(schema: $run->schema(), tableName: $run->table->tableName);
-			if ($rbacCondition !== null) {
-				$conditions[] = $rbacCondition;
-			}
-
-			return $conditions;
+		if (($run->query['_rbac'] ?? true) === true) {
+			return array_merge($conditions, $this->rbacConditionsSql(run: $run));
 		}
 
 		// A read that skips RBAC (an administrator's) still honours a scale that binds administrators.
+		return array_merge($conditions, $this->administratorScaleConditionsSql(run: $run));
+	}//end boundaryConditionsSql()
+
+	/**
+	 * The RBAC condition of a read that applies RBAC; none when the schema grants the caller everything.
+	 *
+	 * @param ConditionSqlRun $run The condition pass: query, table, connection and platform.
+	 *
+	 * @return string[] The RBAC condition, or none.
+	 */
+	private function rbacConditionsSql(ConditionSqlRun $run): array {
+		$rbacCondition = $this->buildRbacConditionSql(schema: $run->schema(), tableName: $run->table->tableName);
+		if ($rbacCondition === null) {
+			return [];
+		}
+
+		return [$rbacCondition];
+	}//end rbacConditionsSql()
+
+	/**
+	 * The classification condition a scale that binds administrators puts on a read that skips RBAC.
+	 *
+	 * @param ConditionSqlRun $run The condition pass: query, table, connection and platform.
+	 *
+	 * @return string[] The classification condition, or none.
+	 */
+	private function administratorScaleConditionsSql(ConditionSqlRun $run): array {
 		$classification = $this->access->rbacHandler->administratorClassificationSql(
 			call: (new RbacAccessCall(schema: $run->schema()))->onTable(tableName: $run->table->tableName)
 		);
-		if ($classification !== null) {
-			$conditions[] = $classification;
+		if ($classification === null) {
+			return [];
 		}
 
-		return $conditions;
-	}//end boundaryConditionsSql()
+		return [$classification];
+	}//end administratorScaleConditionsSql()
 
 	/**
 	 * The organisation predicate of the union path, when multitenancy applies to the read
