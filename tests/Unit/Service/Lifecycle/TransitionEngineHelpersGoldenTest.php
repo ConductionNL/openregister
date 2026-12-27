@@ -42,6 +42,7 @@ use OCP\IUserSession;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\AbstractLogger;
 use ReflectionMethod;
+use OCA\OpenRegister\Service\Lifecycle\GraphSiblingRead;
 use ReflectionProperty;
 use OCA\OpenRegister\Service\Lifecycle\TransitionAnnouncer;
 use RuntimeException;
@@ -145,6 +146,17 @@ final class TransitionEngineHelpersGoldenTest extends TestCase {
 	}//end call()
 
 	/**
+	 * The sibling read over the engine's own object read path.
+	 *
+	 * @param TransitionEngine $engine The engine.
+	 *
+	 * @return GraphSiblingRead The read.
+	 */
+	private static function siblingRead(TransitionEngine $engine): GraphSiblingRead {
+		return new GraphSiblingRead((new \ReflectionProperty(TransitionEngine::class, 'objectService'))->getValue($engine));
+	}//end siblingRead()
+
+	/**
 	 * A transitioning object under parent p-1, in no register.
 	 *
 	 * @return ObjectEntity The object.
@@ -216,11 +228,11 @@ final class TransitionEngineHelpersGoldenTest extends TestCase {
 
 		$noParentField = ['schema' => 'step', 'orderField' => 'pos', 'parentFrom' => 'case'];
 		$noSchema      = ['parentField' => 'case', 'orderField' => 'pos', 'parentFrom' => 'case'];
-		$this->assertSame([], self::call($engine, 'fetchOrderedSiblings', [$noParentField, self::child()]));
-		$this->assertSame([], self::call($engine, 'fetchOrderedSiblings', [$noSchema, self::child()]));
+		$this->assertSame([], self::siblingRead($engine)->ordered($noParentField, self::child()));
+		$this->assertSame([], self::siblingRead($engine)->ordered($noSchema, self::child()));
 		$this->assertSame([], $this->reads);
 
-		self::call($engine, 'fetchOrderedSiblings', [self::GRAPH, self::child()]);
+		self::siblingRead($engine)->ordered(self::GRAPH, self::child());
 		$this->assertSame([['filters' => ['schema' => 'step', 'case' => 'p-1'], 'sort' => ['pos' => 'ASC']]], $this->reads);
 	}//end testTheSiblingReadNeedsSchemaAndParentField()
 
@@ -232,7 +244,7 @@ final class TransitionEngineHelpersGoldenTest extends TestCase {
 	public function testSiblingsAreEntitiesOrderedWithAUuidTiebreak(): void {
 		$engine = $this->engine(rows: [self::sibling('c', 2), ['uuid' => 'array-row'], self::sibling('b', 1), self::sibling('a', 2), 'text-row']);
 
-		$siblings = self::call($engine, 'fetchOrderedSiblings', [self::GRAPH, self::child()]);
+		$siblings = self::siblingRead($engine)->ordered(self::GRAPH, self::child());
 
 		$this->assertSame(['b', 'a', 'c'], array_map(static fn (ObjectEntity $o): ?string => $o->getUuid(), $siblings));
 		$this->assertSame([0, 1, 2], array_keys($siblings));

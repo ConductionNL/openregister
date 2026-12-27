@@ -38,10 +38,8 @@ use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use OCP\IUser;
 use OCP\IUserSession;
 use InvalidArgumentException;
-use OCA\OpenRegister\Service\Object\PermissionAsk;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
-use OCA\OpenRegister\Kernel\Contracts\Core\ObjectAccessInterface;
 use OCA\OpenRegister\Kernel\Contracts\StringTypedValuesRestorerInterface;
 
 /**
@@ -105,6 +103,13 @@ class TransitionEngine implements TransitionEngineInterface {
 	private readonly IUserSession $userSession;
 
 	/**
+	 * Whether the caller holds an action on an object.
+	 *
+	 * @var LifecycleCallerPermission
+	 */
+	private readonly LifecycleCallerPermission $permission;
+
+	/**
 	 * Logger for post-commit listener failures.
 	 *
 	 * @var LoggerInterface
@@ -140,13 +145,6 @@ class TransitionEngine implements TransitionEngineInterface {
 	private readonly LifecycleProviderMove $providerMove;
 
 	/**
-	 * The graph-mode forms, side moves and reopen.
-	 *
-	 * @var GraphMoveCatalogue
-	 */
-	private readonly GraphMoveCatalogue $graphMoves;
-
-	/**
 	 * Reads an edges-mode lifecycle's transitions off the object's definition.
 	 *
 	 * @var LifecycleEdgeResolver|null
@@ -159,13 +157,6 @@ class TransitionEngine implements TransitionEngineInterface {
 	 * @var LifecycleEdgeVerdicts|null
 	 */
 	private readonly ?LifecycleEdgeVerdicts $edgeVerdicts;
-
-	/**
-	 * The access guard every transition passes.
-	 *
-	 * @var ObjectAccessInterface
-	 */
-	private readonly ObjectAccessInterface $permissionHandler;
 
 	/**
 	 * Puts decoded string-typed values back as text before the save.
@@ -186,7 +177,7 @@ class TransitionEngine implements TransitionEngineInterface {
 		$subjects = $services->subjects;
 		$dispatch = $services->dispatch;
 		$platform = $services->platform;
-		$this->permissionHandler = $services->permissionHandler;
+		$this->permission = new LifecycleCallerPermission(permissionHandler: $services->permissionHandler, userSession: $services->platform->userSession);
 		$this->stringTypes = $services->stringTypes;
 		$this->objectService = $subjects->objectService;
 		$this->schemaMapper = $subjects->catalog->schemas();
@@ -203,7 +194,6 @@ class TransitionEngine implements TransitionEngineInterface {
 		);
 		$this->edgeResolver = $dispatch->edgeResolver;
 		$this->edgeVerdicts = $dispatch->edgeVerdicts;
-		$this->graphMoves = new GraphMoveCatalogue();
 		$this->announcer = $this->announcerFor(services: $services);
 	}//end __construct()
 
@@ -217,6 +207,21 @@ class TransitionEngine implements TransitionEngineInterface {
 	private function subjectLookup(): TransitionSubjectLookup {
 		return new TransitionSubjectLookup(objectService: $this->objectService);
 	}//end subjectLookup()
+
+	/**
+	 * The candidate moves of a graph-mode lifecycle.
+	 *
+	 * @return LifecycleGraphCandidates
+	 *
+	 * @spec openspec/specs/object-lifecycle/spec.md
+	 */
+	private function graphCandidates(): LifecycleGraphCandidates {
+		return new LifecycleGraphCandidates(
+			objectService: $this->objectService,
+			permission: $this->permission,
+			loadSchema: $this->loadSchema(...)
+		);
+	}//end graphCandidates()
 
 	/**
 	 * The save of a transitioned object's data, inside the write boundary.
@@ -471,11 +476,7 @@ class TransitionEngine implements TransitionEngineInterface {
 	 * @return bool True when the caller may update it.
 	 */
 	private function callerMayUpdate(ObjectEntity $object, Schema $schema): bool {
-		return $this->permissionHandler->hasPermission(
-			ask: (new PermissionAsk(schema: $schema, action: 'update'))
-				->askedBy(userId: $this->userSession->getUser()?->getUID(), objectOwner: $object->getOwner())
-				->about(object: $object, register: null)
-		);
+		return $this->permission->may(schema: $schema, object: $object, action: 'update');
 	}//end callerMayUpdate()
 
 	/**
@@ -1052,13 +1053,7 @@ class TransitionEngine implements TransitionEngineInterface {
 	 * @return bool
 	 */
 	private function mayReadActions(Schema $schema, ObjectEntity $object): bool {
-		$callerId = $this->userSession->getUser()?->getUID();
-
-		return $this->permissionHandler->hasPermission(
-			ask: (new PermissionAsk(schema: $schema, action: 'read'))
-				->askedBy(userId: $callerId, objectOwner: $object->getOwner())
-				->about(object: $object, register: null)
-		) !== false;
+		return $this->permission->may(schema: $schema, object: $object, action: 'read');
 	}//end mayReadActions()
 
 	/**
@@ -1079,7 +1074,7 @@ class TransitionEngine implements TransitionEngineInterface {
 		$graph = (array)($annotation['graph'] ?? []);
 		if ($graph !== []) {
 			$field = (string)($annotation['field'] ?? ($annotation['property'] ?? ''));
-			return $this->deriveGraphActions(object: $object, graph: new LifecycleGraphBlock(block: $graph, field: $field));
+			return $this->graphCandidates()->actions(object: $object, graph: new LifecycleGraphBlock(block: $graph, field: $field));
 		}
 
 		return null;
@@ -1300,530 +1295,6 @@ class TransitionEngine implements TransitionEngineInterface {
 
 		return $item;
 	}//end withProviderMarks()
-
-	/**
-	 * Derive the candidate transitions for a graph-mode object.
-	 *
-	 * Reads the parent reference off the object, fetches the ordered sibling
-	 * set of the related schema scoped to that parent (through the standard
-	 * ObjectService read path, so RBAC + multitenancy apply), locates the
-	 * object's current state, and returns the candidate targets permitted by
-	 * `allowedMoves`. Terminal states (`finalField` true) are sinks unless
-	 * `allowedMoves` is `any`. An orphaned current value (not among the
-	 * siblings) recovers to the first sibling. The SAME method backs both
-	 * `availableActions()` and the validation inside `transition()`, so a
-	 * client can only apply a `move-to-<uuid>` the graph currently offers.
-	 *
-	 * @param ObjectEntity $object The transitioning object.
-	 * @param LifecycleGraphBlock $graph The `graph` block off the annotation and the lifecycle field it drives.
-	 *
-	 * @return list<array{action:string,to:string,label:string,requires:?string,description:?string,inputs:list<array{field:string,required:bool}>}>
-	 *
-	 * @spec openspec/specs/object-lifecycle/spec.md
-	 */
-	private function deriveGraphActions(ObjectEntity $object, LifecycleGraphBlock $graph): array {
-		return array_map(
-			static fn (array $candidate): array => $candidate['published'],
-			$this->graphCandidates(object: $object, graph: $graph)
-		);
-	}//end deriveGraphActions()
-
-	/**
-	 * The graph-mode candidates: what each action publishes, writes, and accepts as its form.
-	 *
-	 * Ordered moves come from the siblings and `allowedMoves`. A declared
-	 * `sideMoves` adds moves that set a second field; while a side move holds
-	 * its field at true the ordered moves are withheld and only the reversing
-	 * side move is offered. A terminal state stays locked out (unless
-	 * `allowedMoves` is `any`) except for a declared `reopen`, offered to a
-	 * caller holding the action it requires.
-	 *
-	 * @param ObjectEntity        $object The transitioning object.
-	 * @param LifecycleGraphBlock $graph  The `graph` block off the annotation and the lifecycle field it drives.
-	 *
-	 * @return list<array{published: array<string, mixed>, write: array<string, mixed>, form: array|null}>
-	 *
-	 * @spec openspec/specs/object-lifecycle/spec.md
-	 * @spec openspec/specs/object-lifecycle/spec.md
-	 */
-	private function graphCandidates(ObjectEntity $object, LifecycleGraphBlock $graph): array {
-		$at = ['graph' => $graph->block, 'field' => $graph->field];
-		$data = $object->getObject();
-		$siblings = $this->graphSiblings(object: $object, graph: $at['graph']);
-		if ($siblings === []) {
-			return [];
-		}
-
-		$currentUuid = (string)($data[$at['field']] ?? '');
-		$currentIndex = self::siblingIndex(siblings: $siblings, uuid: $currentUuid);
-
-		// Orphaned / unset current value → recover-to-start: offer the first
-		// sibling only (design decision, Ruben 2026-07-08).
-		if ($currentIndex === null) {
-			return [$this->graphMoveCandidate(at: $at, sibling: $siblings[0])];
-		}
-
-		$at += ['siblings' => $siblings, 'index' => $currentIndex, 'uuid' => $currentUuid, 'data' => $data];
-		return $this->candidatesAt(object: $object, at: self::withCurrentSiblingFlags(at: $at));
-	}//end graphCandidates()
-
-	/**
-	 * The graph position with the current sibling's final flag and allowed moves added.
-	 *
-	 * @param array<string, mixed> $at The position: graph, field, siblings, index, uuid and data.
-	 *
-	 * @return array<string, mixed> The position with `final` and `allowed`.
-	 */
-	private static function withCurrentSiblingFlags(array $at): array {
-		$currentData = $at['siblings'][$at['index']]->getObject() ?? [];
-		$at['final'] = (bool)($currentData[(string)($at['graph']['finalField'] ?? '')] ?? false);
-		$at['allowed'] = (string)($at['graph']['allowedMoves'] ?? '');
-		return $at;
-	}//end withCurrentSiblingFlags()
-
-	/**
-	 * The ordered siblings under the object's parent, or none when it has no parent reference.
-	 *
-	 * @param ObjectEntity         $object The transitioning object.
-	 * @param array<string, mixed> $graph  The `graph` block off the lifecycle annotation.
-	 *
-	 * @return array<int, ObjectEntity> The ordered siblings, empty when there is nothing to scope the graph to.
-	 *
-	 * @spec openspec/specs/object-lifecycle/spec.md
-	 */
-	private function graphSiblings(ObjectEntity $object, array $graph): array {
-		// No parent reference → nothing to scope the graph to.
-		if (self::parentValueOf(graph: $graph, object: $object) === '') {
-			return [];
-		}
-
-		return $this->fetchOrderedSiblings(graph: $graph, object: $object);
-	}//end graphSiblings()
-
-	/**
-	 * The object's parent reference, read from the field the graph's `parentFrom` names; empty when absent.
-	 *
-	 * @param array<string, mixed> $graph  The `graph` block off the lifecycle annotation.
-	 * @param ObjectEntity         $object The transitioning object.
-	 *
-	 * @return string The parent reference.
-	 *
-	 * @spec openspec/specs/object-lifecycle/spec.md
-	 */
-	private static function parentValueOf(array $graph, ObjectEntity $object): string {
-		return (string)($object->getObject()[(string)($graph['parentFrom'] ?? '')] ?? '');
-	}//end parentValueOf()
-
-	/**
-	 * The index of the sibling with this uuid; null for an empty or unknown uuid.
-	 *
-	 * @param list<ObjectEntity> $siblings The ordered siblings.
-	 * @param string             $uuid     The current value of the lifecycle field.
-	 *
-	 * @return int|null The index.
-	 */
-	private static function siblingIndex(array $siblings, string $uuid): ?int {
-		if ($uuid === '') {
-			return null;
-		}
-
-		foreach ($siblings as $i => $sibling) {
-			if ((string)$sibling->getUuid() === $uuid) {
-				return $i;
-			}
-		}
-
-		return null;
-	}//end siblingIndex()
-
-	/**
-	 * The candidates from a located current sibling: locked moves first, else the ordered moves plus the way out.
-	 *
-	 * @param ObjectEntity         $object The transitioning object.
-	 * @param array<string, mixed> $at     graph, field, siblings, index, uuid, data, final (bool) and allowed (policy).
-	 *
-	 * @return list<array{published: array<string, mixed>, write: array<string, mixed>, form: array|null}>
-	 *
-	 * @spec openspec/specs/object-lifecycle/spec.md
-	 */
-	private function candidatesAt(ObjectEntity $object, array $at): array {
-		$locked = $this->lockedCandidates(object: $object, at: $at);
-		if ($locked !== null) {
-			return $locked;
-		}
-
-		$ordered = [];
-		foreach (self::graphTargets(at: $at) as $target) {
-			$ordered[] = $this->graphMoveCandidate(at: $at, sibling: $target);
-		}
-
-		if ($ordered === [] && in_array($at['allowed'], ['forward', 'adjacent', 'any'], true) === false) {
-			return [];
-		}
-
-		return array_merge($ordered, $this->exitCandidates(object: $object, at: $at));
-	}//end candidatesAt()
-
-	/**
-	 * The only moves a locked state offers, or null when the ordered graph applies.
-	 *
-	 * A terminal state (unless `allowedMoves` is `any`) offers only its reopen;
-	 * a side move holding its field freezes the ordered graph and offers only the side moves.
-	 *
-	 * @param ObjectEntity         $object The transitioning object.
-	 * @param array<string, mixed> $at     See candidatesAt().
-	 *
-	 * @return list<array<string, mixed>>|null The locked moves, or null.
-	 */
-	private function lockedCandidates(ObjectEntity $object, array $at): ?array {
-		if ($at['final'] === true) {
-			return $this->terminalCandidates(object: $object, at: $at);
-		}
-
-		if ($this->graphMoves->frozen(graph: $at['graph'], data: $at['data']) === true) {
-			return $this->graphMoves->sideMoveCandidates(graph: $at['graph'], data: $at['data'], current: $at['uuid']);
-		}
-
-		return null;
-	}//end lockedCandidates()
-
-	/**
-	 * The only moves a terminal state offers: its reopen, or null when `allowedMoves` is `any`.
-	 *
-	 * @param ObjectEntity         $object The transitioning object.
-	 * @param array<string, mixed> $at     See candidatesAt().
-	 *
-	 * @return list<array<string, mixed>>|null The reopen moves, or null.
-	 */
-	private function terminalCandidates(ObjectEntity $object, array $at): ?array {
-		// `any` keeps a terminal state on the ordered graph.
-		if ($at['allowed'] === 'any') {
-			return null;
-		}
-
-		return $this->reopenCandidates(object: $object, at: $at);
-	}//end terminalCandidates()
-
-	/**
-	 * The moves offered next to the ordered ones: a final state's reopen, else the side moves.
-	 *
-	 * @param ObjectEntity         $object The transitioning object.
-	 * @param array<string, mixed> $at     See candidatesAt().
-	 *
-	 * @return list<array<string, mixed>>
-	 */
-	private function exitCandidates(ObjectEntity $object, array $at): array {
-		if ($at['final'] === true) {
-			return $this->reopenCandidates(object: $object, at: $at);
-		}
-
-		return $this->graphMoves->sideMoveCandidates(graph: $at['graph'], data: $at['data'], current: $at['uuid']);
-	}//end exitCandidates()
-
-	/**
-	 * Sibling offsets per `allowedMoves` policy (`any` is every other sibling).
-	 *
-	 * @var array<string, list<int>>
-	 */
-	private const GRAPH_TARGET_OFFSETS = [
-		'forward'  => [1],
-		'adjacent' => [-1, 1],
-	];
-
-	/**
-	 * The siblings `allowedMoves` permits from the current one; empty for an unknown policy.
-	 *
-	 * @param array<string, mixed> $at The located current sibling: the ordered `siblings`, the current
-	 *                                 sibling's `index` and the `allowed` (`allowedMoves`) policy.
-	 *
-	 * @return list<ObjectEntity>
-	 *
-	 * @spec openspec/specs/object-lifecycle/spec.md
-	 */
-	private static function graphTargets(array $at): array {
-		$siblings     = $at['siblings'];
-		$currentIndex = $at['index'];
-		$allowed      = $at['allowed'];
-		if ($allowed === 'any') {
-			return array_values(array_filter($siblings, static fn (int $index): bool => $index !== $currentIndex, ARRAY_FILTER_USE_KEY));
-		}
-
-		$targets = [];
-		foreach ((self::GRAPH_TARGET_OFFSETS[$allowed] ?? []) as $offset) {
-			if (isset($siblings[($currentIndex + $offset)]) === true) {
-				$targets[] = $siblings[($currentIndex + $offset)];
-			}
-		}
-
-		return $targets;
-	}//end graphTargets()
-
-	/**
-	 * An ordered move to a sibling, with the graph's form when it applies to that move.
-	 *
-	 * @param array{graph: array<string, mixed>, field: string} $at      The `graph` block off the annotation and the lifecycle field name.
-	 * @param ObjectEntity                                    $sibling The target sibling.
-	 *
-	 * @return array{published: array<string, mixed>, write: array<string, mixed>, form: array|null}
-	 *
-	 * @spec openspec/specs/object-lifecycle/spec.md
-	 */
-	private function graphMoveCandidate(array $at, ObjectEntity $sibling): array {
-		$graph       = $at['graph'];
-		$field       = $at['field'];
-		$siblingData = $sibling->getObject();
-		$targetFinal = (bool)($siblingData[(string)($graph['finalField'] ?? '')] ?? false);
-		$form = $this->graphMoves->moveForm(graph: $graph, targetFinal: $targetFinal);
-
-		return [
-			'published' => $this->graphMoves->withForm(action: $this->buildGraphAction(sibling: $sibling), form: $form),
-			'write' => [$field => (string)$sibling->getUuid()],
-			'form' => $form,
-		];
-	}//end graphMoveCandidate()
-
-	/**
-	 * The declared reopen out of a terminal state, when the caller holds the action it requires.
-	 *
-	 * @param ObjectEntity                                                                    $object The object in a terminal state.
-	 * @param array{graph: array<string, mixed>, siblings: list<ObjectEntity>, field: string} $at     The graph block, ordered siblings and field.
-	 *
-	 * @return list<array{published: array<string, mixed>, write: array<string, mixed>, form: array|null}>
-	 *
-	 * @spec openspec/specs/object-lifecycle/spec.md
-	 */
-	private function reopenCandidates(ObjectEntity $object, array $at): array {
-		$reopen = $this->graphMoves->reopen(graph: $at['graph']);
-		if ($reopen === null) {
-			return [];
-		}
-
-		$target = $this->graphMoves->reopenTarget(target: $reopen['to'], siblings: $at['siblings']);
-		if ($target === null || $this->mayReopen(object: $object, requires: $reopen['requires']) === false) {
-			return [];
-		}
-
-		return [
-			[
-				'published' => $this->graphMoves->withForm(
-					action: $this->reopenAction(target: $target, reopen: $reopen),
-					form: $reopen['form']
-				),
-				'write' => [$at['field'] => (string)$target->getUuid()],
-				'form' => $reopen['form'],
-			],
-		];
-	}//end reopenCandidates()
-
-	/**
-	 * Whether the caller holds the action a reopen requires on this object; false without a schema.
-	 *
-	 * @param ObjectEntity $object   The object in a terminal state.
-	 * @param string       $requires The action the reopen requires.
-	 *
-	 * @return bool True when the reopen may be offered.
-	 */
-	private function mayReopen(ObjectEntity $object, string $requires): bool {
-		$schema = $this->loadSchema(object: $object);
-		if ($schema === null) {
-			return false;
-		}
-
-		return $this->permissionHandler->hasPermission(
-			ask: (new PermissionAsk(schema: $schema, action: $requires))
-				->askedBy(userId: $this->userSession->getUser()?->getUID(), objectOwner: $object->getOwner())
-				->about(object: $object, register: null)
-		) !== false;
-	}//end mayReopen()
-
-	/**
-	 * The published reopen action to a target sibling.
-	 *
-	 * @param ObjectEntity         $target The sibling the reopen moves to.
-	 * @param array<string, mixed> $reopen The declared reopen (`label`, `requires`).
-	 *
-	 * @return array<string, mixed> The action, before its form is attached.
-	 */
-	private function reopenAction(ObjectEntity $target, array $reopen): array {
-		$published = $this->buildGraphAction(sibling: $target);
-		$published['action'] = GraphMoveCatalogue::REOPEN;
-		$published['label'] = $reopen['label'];
-		$published['requires'] = $reopen['requires'];
-
-		return $published;
-	}//end reopenAction()
-
-	/**
-	 * Fetch the ordered sibling set for a graph derivation.
-	 *
-	 * Uses `ObjectService::findAll` (the standard read path) filtered by the
-	 * sibling schema and the parent FK, then sorts ascending by `orderField`
-	 * with a deterministic UUID tiebreak so derivation never depends on
-	 * database row order.
-	 *
-	 * @param array<string, mixed> $graph  The `graph` block off the annotation.
-	 * @param ObjectEntity         $object The transitioning object: its parent reference and its register,
-	 *                                     which holds the siblings.
-	 *
-	 * @return array<int, ObjectEntity> The ordered sibling entities (0-indexed, re-keyed).
-	 *
-	 * @spec openspec/specs/object-lifecycle/spec.md
-	 * @spec openspec/specs/object-lifecycle/spec.md
-	 */
-	private function fetchOrderedSiblings(array $graph, ObjectEntity $object): array {
-		$query = self::siblingQuery(graph: $graph, object: $object);
-		if ($query === null) {
-			return [];
-		}
-
-		$siblings = $this->objectService->findAll(config: $query);
-
-		return self::sortedByOrder(
-			entities: self::objectEntitiesOf(siblings: $siblings),
-			orderField: (string)($graph['orderField'] ?? '')
-		);
-	}//end fetchOrderedSiblings()
-
-	/**
-	 * The read that finds a graph's siblings: its schema, under the parent, by order; null when incomplete.
-	 *
-	 * The read is scoped to the transitioning object's register as well: a
-	 * schema alone names no object table, so without the register the read
-	 * found no siblings on a real instance and the graph offered nothing.
-	 *
-	 * @param array<string, mixed> $graph  The `graph` block off the annotation.
-	 * @param ObjectEntity         $object The transitioning object: its parent reference, and its register
-	 *                                     (none leaves the read unscoped).
-	 *
-	 * @return array<string, mixed>|null The findAll config.
-	 *
-	 * @spec openspec/specs/object-lifecycle/spec.md
-	 * @spec openspec/specs/object-lifecycle/spec.md
-	 */
-	private static function siblingQuery(array $graph, ObjectEntity $object): array|null {
-		if ((string)($graph['schema'] ?? '') === '' || (string)($graph['parentField'] ?? '') === '') {
-			return null;
-		}
-
-		return [
-			'filters' => self::siblingFilters(graph: $graph, object: $object),
-			'sort' => [(string)($graph['orderField'] ?? '') => 'ASC'],
-		];
-	}//end siblingQuery()
-
-	/**
-	 * The filters of the sibling read: the object's register when it has one, the graph's schema and the parent.
-	 *
-	 * @param array<string, mixed> $graph  The `graph` block off the annotation, with its schema and parent field set.
-	 * @param ObjectEntity         $object The transitioning object.
-	 *
-	 * @return array<string, mixed> The findAll filters.
-	 *
-	 * @spec openspec/specs/object-lifecycle/spec.md
-	 */
-	private static function siblingFilters(array $graph, ObjectEntity $object): array {
-		$filters = [
-			'schema' => (string)$graph['schema'],
-			(string)$graph['parentField'] => self::parentValueOf(graph: $graph, object: $object),
-		];
-		$register = (string)$object->getRegister();
-		if ($register !== '') {
-			$filters = ['register' => $register] + $filters;
-		}
-
-		return $filters;
-	}//end siblingFilters()
-
-	/**
-	 * Keep only ObjectEntity results and re-index.
-	 *
-	 * @param array<int|string, mixed> $siblings What the read returned.
-	 *
-	 * @return array<int, ObjectEntity> The entities, 0-indexed.
-	 *
-	 * @spec openspec/specs/object-lifecycle/spec.md
-	 */
-	private static function objectEntitiesOf(array $siblings): array {
-		$entities = [];
-		foreach ($siblings as $sibling) {
-			if ($sibling instanceof ObjectEntity) {
-				$entities[] = $sibling;
-			}
-		}
-
-		return $entities;
-	}//end objectEntitiesOf()
-
-	/**
-	 * Deterministic sort (ascending order, UUID tiebreak) — do not rely on
-	 * the storage layer's ordering.
-	 *
-	 * @param array<int, ObjectEntity> $entities   The siblings.
-	 * @param string                   $orderField The field holding each sibling's position.
-	 *
-	 * @return array<int, ObjectEntity> The sorted siblings.
-	 *
-	 * @spec openspec/specs/object-lifecycle/spec.md
-	 */
-	private static function sortedByOrder(array $entities, string $orderField): array {
-		usort(
-			$entities,
-			function (ObjectEntity $a, ObjectEntity $b) use ($orderField): int {
-				$aOrder = (float)($a->getObject()[$orderField] ?? 0);
-				$bOrder = (float)($b->getObject()[$orderField] ?? 0);
-				if ($aOrder === $bOrder) {
-					return strcmp((string)$a->getUuid(), (string)$b->getUuid());
-				}
-
-				return ($aOrder <=> $bOrder);
-			}
-		);
-
-		return $entities;
-	}//end sortedByOrder()
-
-	/**
-	 * Build a derived graph action envelope for a target sibling.
-	 *
-	 * @param ObjectEntity $sibling The target sibling to move to.
-	 *
-	 * A graph-derived action declares no `inputs`, and says so: the key is
-	 * present and empty, so a client handles static and graph responses alike.
-	 *
-	 * @return array{action:string, to:string, label:string, requires:?string, description:?string, inputs:array<int,array{field:string,required:bool}>}
-	 *
-	 * @spec openspec/specs/object-lifecycle/spec.md
-	 * @spec openspec/specs/object-lifecycle/spec.md#requirement-the-available-actions-response-must-publish-each-actions-declared-inputs
-	 */
-	private function buildGraphAction(ObjectEntity $sibling): array {
-		$uuid = (string)$sibling->getUuid();
-
-		return [
-			'action' => 'move-to-' . $uuid,
-			'to' => $uuid,
-			'label' => self::siblingLabel(sibling: $sibling),
-			'requires' => null,
-			'description' => null,
-			'inputs' => [],
-		];
-	}//end buildGraphAction()
-
-	/**
-	 * The label of a sibling state: its name, else its data's name or title, else its uuid.
-	 *
-	 * @param ObjectEntity $sibling The sibling state object.
-	 *
-	 * @return string The label.
-	 */
-	private static function siblingLabel(ObjectEntity $sibling): string {
-		$name = $sibling->getName();
-		if ($name !== null && trim((string)$name) !== '') {
-			return (string)$name;
-		}
-
-		$data = $sibling->getObject();
-		return (string)($data['name'] ?? ($data['title'] ?? (string)$sibling->getUuid()));
-	}//end siblingLabel()
 
 	/**
 	 * A transition's declared `inputs`, normalised to the contract's shape.
@@ -2300,7 +1771,7 @@ class TransitionEngine implements TransitionEngineInterface {
 
 		// A graph that declares no form accepts no payload at all, refused
 		// before any sibling is read, exactly as before forms existed.
-		if ($this->graphMoves->declaresForms(graph: $graph->block) === false) {
+		if ($this->graphCandidates()->moves()->declaresForms(graph: $graph->block) === false) {
 			$this->acceptInputs(inputs: [], submission: new TransitionSubmission(action: $request->action, data: $request->data));
 		}
 
@@ -2322,7 +1793,7 @@ class TransitionEngine implements TransitionEngineInterface {
 	 */
 	private function saveGraphMatch(TransitionRequest $request, array $match): ObjectEntity {
 		$field      = $match['field'];
-		$accepted   = $this->graphMoves->acceptedValues(form: $match['form'], data: $request->data, action: $request->action);
+		$accepted   = $this->graphCandidates()->moves()->acceptedValues(form: $match['form'], data: $request->data, action: $request->action);
 		$objectData = $request->object->getObject();
 		$from       = (string)($objectData[$field] ?? '');
 		$objectData = array_merge($objectData, $accepted, $match['write']);
@@ -2355,7 +1826,7 @@ class TransitionEngine implements TransitionEngineInterface {
 	 * @spec openspec/specs/object-lifecycle/spec.md
 	 */
 	private function offeredGraphCandidate(TransitionRequest $request, LifecycleGraphBlock $graph): array {
-		$candidates = $this->graphCandidates(object: $request->object, graph: $graph);
+		$candidates = $this->graphCandidates()->candidates(object: $request->object, graph: $graph);
 		foreach ($candidates as $candidate) {
 			if ($candidate['published']['action'] === $request->action) {
 				return $candidate;
