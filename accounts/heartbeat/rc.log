@@ -617,3 +617,10 @@ pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=prese
 - 2026-12-27T01:02:19Z rc-3 run-end 20m reason:other: review queue emptied by sibling workers, stories advanced, render step needs reference stack stories:integriq#5169,portaliq#5254
 2026-12-27T01:10:20Z rc-7 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
 2026-12-27T01:17:00Z rc-8 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
+- 2026-12-27T01:32:57Z rc-6 end ConductionNL/portaliq#5254 card built on both sides, renders checked at 1440 and 390 in nl and en, PRs portaliq#5496 and pipelinq#5905 ready for review
+- 2026-12-27T01:32:57Z rc-6 end ConductionNL/pipelinq#5603 ten spec-only coverage slices (#5906 to #5917), story #5910 opened
+- 2026-12-27T01:32:57Z rc-6 run-end 32m reason:other: context kept short, review queue empty, ten coverage slices done stories:ConductionNL/portaliq#5254,ConductionNL/pipelinq#5603,ConductionNL/integriq#5398
+2026-12-27T01:34:09Z rc-2 start
+pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
+2026-12-27T01:43:00Z rc-2 end ConductionNL/learniq#3614 two coverage slices (#3693, #3695), story #3694 opened
+- 2026-12-27T01:43:00Z rc-2 run-end 15m reason:stopped-early-unreliable-clock stories:ConductionNL/learniq#3614
