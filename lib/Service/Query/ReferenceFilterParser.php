@@ -67,6 +67,11 @@ final class ReferenceFilterParser {
 	private const SUFFIX_SEPARATOR = ':';
 
 	/**
+	 * The refusal for a reference whose schema cannot be found: path, target, property.
+	 */
+	private const UNRESOLVED_REFERENCE = '%s: the schema \'%s\' that property \'%s\' references cannot be found.';
+
+	/**
 	 * Constructor.
 	 *
 	 * @param Closure(string): ?Schema $resolveSchema Resolves a property's `$ref` (id, uuid, slug or path)
@@ -173,7 +178,7 @@ final class ReferenceFilterParser {
 		$referenced = $this->referencedSchema(property: $property, schema: $schema, path: $path);
 
 		if (is_array($block) === false || $block === []) {
-			throw new InvalidArgumentException(sprintf('%s must carry at least one condition.', $path));
+			throw self::refused(format: '%s must carry at least one condition.', args: [$path]);
 		}
 
 		$this->assertFields(block: $block, referenced: $referenced, path: $path);
@@ -182,15 +187,51 @@ final class ReferenceFilterParser {
 		// equivalent forward block so `_ref` and `_referenced` cannot drift apart.
 		$schemaKey = (string)$referenced->getId();
 		try {
-			return (new RelatedRowFilterParser(key: RelatedRowFilterParser::FORWARD_KEY))->parse(
-				[RelatedRowFilterParser::FORWARD_KEY => [$schemaKey => [$property => $block]]]
-			);
+			return self::forwardFilters(forwardBlock: [$schemaKey => [$property => $block]]);
 		} catch (InvalidArgumentException $e) {
 			// Name the block as the caller wrote it, not as it was translated.
-			$internal = sprintf('%s[%s][%s]', RelatedRowFilterParser::FORWARD_KEY, $schemaKey, $property);
-			throw new InvalidArgumentException(str_replace($internal, $path, $e->getMessage()), 0, $e);
+			throw self::asWritten(error: $e, names: [sprintf('%s[%s][%s]', RelatedRowFilterParser::FORWARD_KEY, $schemaKey, $property), $path]);
 		}
 	}//end filtersForBlock()
+
+	/**
+	 * The filters RelatedRowFilterParser reads from one forward block.
+	 *
+	 * @param array<string, array<string, mixed>> $forwardBlock The conditions, keyed by schema id, then property.
+	 *
+	 * @return array<int, RelatedRowFilter> The filters.
+	 *
+	 * @throws InvalidArgumentException When the forward parser refuses the block.
+	 */
+	private static function forwardFilters(array $forwardBlock): array {
+		return (new RelatedRowFilterParser(key: RelatedRowFilterParser::FORWARD_KEY))->parse(
+			[RelatedRowFilterParser::FORWARD_KEY => $forwardBlock]
+		);
+	}//end forwardFilters()
+
+	/**
+	 * The forward parser's refusal, naming the block as the caller wrote it.
+	 *
+	 * @param InvalidArgumentException $error The forward parser's refusal.
+	 * @param array{0: string, 1: string} $names The translated block path, then the path as written.
+	 *
+	 * @return InvalidArgumentException The same refusal under the written path, chained to the original.
+	 */
+	private static function asWritten(InvalidArgumentException $error, array $names): InvalidArgumentException {
+		return new InvalidArgumentException(str_replace($names[0], $names[1], $error->getMessage()), 0, $error);
+	}//end asWritten()
+
+	/**
+	 * A refusal with its message filled in.
+	 *
+	 * @param string            $format The message, as for sprintf.
+	 * @param array<int, mixed> $args   The values for its placeholders.
+	 *
+	 * @return InvalidArgumentException The refusal.
+	 */
+	private static function refused(string $format, array $args): InvalidArgumentException {
+		return new InvalidArgumentException(vsprintf($format, $args));
+	}//end refused()
 
 	/**
 	 * The property a block key names, without its suffix, refusing a blank name or a chain.
@@ -202,18 +243,7 @@ final class ReferenceFilterParser {
 	 * @throws InvalidArgumentException When it is blank or a chain.
 	 */
 	private static function propertyName(string $key): string {
-		$property = trim($key);
-		$cut      = strpos($property, self::SUFFIX_SEPARATOR);
-		if ($cut !== false) {
-			$suffix   = substr($property, ($cut + 1));
-			$property = trim(substr($property, 0, $cut));
-			if ($suffix === '' || ctype_digit($suffix) === false) {
-				throw new InvalidArgumentException(
-					sprintf('%s[%s]: the suffix after \':\' must be a number.', self::KEY, $key)
-				);
-			}
-		}
-
+		$property = self::withoutSuffix(key: $key);
 		if ($property === '') {
 			throw new InvalidArgumentException(sprintf('%s[%s] names no property.', self::KEY, $key));
 		}
@@ -222,6 +252,30 @@ final class ReferenceFilterParser {
 
 		return $property;
 	}//end propertyName()
+
+	/**
+	 * A block key without its `:n` suffix, trimmed, refusing a suffix that is not a number.
+	 *
+	 * @param string $key The block key.
+	 *
+	 * @return string The key without its suffix; may be blank.
+	 *
+	 * @throws InvalidArgumentException When the suffix is blank or not a number.
+	 */
+	private static function withoutSuffix(string $key): string {
+		$property = trim($key);
+		$cut      = strpos($property, self::SUFFIX_SEPARATOR);
+		if ($cut === false) {
+			return $property;
+		}
+
+		$suffix = substr($property, ($cut + 1));
+		if ($suffix === '' || ctype_digit($suffix) === false) {
+			throw self::refused(format: '%s[%s]: the suffix after \':\' must be a number.', args: [self::KEY, $key]);
+		}
+
+		return trim(substr($property, 0, $cut));
+	}//end withoutSuffix()
 
 	/**
 	 * The schema a reference property of the queried schema points to.
@@ -235,26 +289,19 @@ final class ReferenceFilterParser {
 	 * @throws InvalidArgumentException When the property is unknown, not a reference, or its schema cannot be found.
 	 */
 	private function referencedSchema(string $property, Schema $schema, string $path): Schema {
-		$properties = $schema->getProperties();
-		$config     = ($properties[$property] ?? null);
+		$config = ($schema->getProperties()[$property] ?? null);
 		if (is_array($config) === false) {
-			throw new InvalidArgumentException(
-				sprintf('%s: the schema has no property \'%s\'.', $path, $property)
-			);
+			throw self::refused(format: '%s: the schema has no property \'%s\'.', args: [$path, $property]);
 		}
 
 		$target = ReferenceFilterDeclaration::targetSchemaOf(config: $config);
 		if ($target === null) {
-			throw new InvalidArgumentException(
-				sprintf('%s: the property \'%s\' is not a reference to another schema.', $path, $property)
-			);
+			throw self::refused(format: '%s: the property \'%s\' is not a reference to another schema.', args: [$path, $property]);
 		}
 
 		$referenced = ($this->resolveSchema)(self::schemaReference(target: $target));
 		if ($referenced instanceof Schema === false) {
-			throw new InvalidArgumentException(
-				sprintf('%s: the schema \'%s\' that property \'%s\' references cannot be found.', $path, $target, $property)
-			);
+			throw self::refused(format: self::UNRESOLVED_REFERENCE, args: [$path, $target, $property]);
 		}
 
 		return $referenced;

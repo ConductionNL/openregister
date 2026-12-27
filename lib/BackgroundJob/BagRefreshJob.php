@@ -101,7 +101,7 @@ class BagRefreshJob extends TimedJob {
 	}//end run()
 
 	/**
-	 * Load the BAG extract from its source and log the counts, or log why it failed.
+	 * Load the BAG extract from the configured source and log the outcome.
 	 *
 	 * @param string $source The extract's URL or path.
 	 *

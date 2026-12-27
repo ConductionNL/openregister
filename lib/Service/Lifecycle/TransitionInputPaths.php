@@ -165,7 +165,7 @@ final class TransitionInputPaths {
 			}
 
 			$children = $this->childPaths(paths: $paths, parent: $key);
-			if ($children === [] || is_array($value) === false || ($value !== [] && array_is_list($value) === true)) {
+			if (self::isLeaf(children: $children, value: $value) === true) {
 				$unknown[] = $prefix.$key;
 				continue;
 			}
@@ -178,6 +178,18 @@ final class TransitionInputPaths {
 
 		return $unknown;
 	}//end undeclaredUnder()
+
+	/**
+	 * Whether an undeclared key is reported whole: nothing is declared below it, or its value is no map to walk.
+	 *
+	 * @param array<mixed> $children The declared paths below the key.
+	 * @param mixed        $value    The key's value.
+	 *
+	 * @return bool
+	 */
+	private static function isLeaf(array $children, mixed $value): bool {
+		return $children === [] || is_array($value) === false || ($value !== [] && array_is_list($value) === true);
+	}//end isLeaf()
 
 	/**
 	 * The declared paths below one parent key, relative to it.

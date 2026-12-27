@@ -138,15 +138,8 @@ final class AnonymisationCandidates {
 		}
 
 		$retention = ($object->getRetention() ?? []);
-		$hold      = ($retention['legalHold'] ?? []);
-		if (is_array($hold) === false) {
-			$hold = [];
-		}
-
-		$marker = ($retention[self::MARKER_KEY] ?? []);
-		if (is_array($marker) === false) {
-			$marker = [];
-		}
+		$hold      = self::arrayAt(source: $retention, key: 'legalHold');
+		$marker    = self::arrayAt(source: $retention, key: self::MARKER_KEY);
 
 		return [
 			'uuid'         => (string)$object->getUuid(),
@@ -158,6 +151,23 @@ final class AnonymisationCandidates {
 			'holdReason'   => (string)($hold['reason'] ?? ''),
 		];
 	}//end candidateOf()
+
+	/**
+	 * The array stored under a key, or an empty array when it is missing or not an array.
+	 *
+	 * @param array<string, mixed> $source The array to read from.
+	 * @param string               $key    The key.
+	 *
+	 * @return array<string, mixed> The stored array.
+	 */
+	private static function arrayAt(array $source, string $key): array {
+		$value = ($source[$key] ?? []);
+		if (is_array($value) === false) {
+			return [];
+		}
+
+		return $value;
+	}//end arrayAt()
 
 	/**
 	 * The block declaring the schema's profile: `x-openregister-archival`, else `archive`.

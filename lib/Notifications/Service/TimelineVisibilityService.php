@@ -30,6 +30,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Notifications\Service;
 
 use OCA\OpenRegister\Db\ObjectEntity;
+use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Kernel\Contracts\Core\ObjectAuditEntry;
 use OCA\OpenRegister\Kernel\Contracts\Core\ObjectAuditRecorderInterface;
 use OCA\OpenRegister\Db\SchemaMapperInterface;
@@ -178,8 +179,31 @@ class TimelineVisibilityService implements TimelineVisibilityServiceInterface {
 			return false;
 		}
 
+		$schema = $this->schemaOf(object: $object, action: $action);
+		if ($schema === null) {
+			return false;
+		}
+
+		$user = $this->platform->userSession->getUser();
+		return $this->permissionHandler->hasPermission(
+			ask: (new PermissionAsk(schema: $schema, action: $action))
+				->askedBy(userId: $user?->getUID(), objectOwner: $object->getOwner())
+				->about(object: $object, register: null),
+			_rbac: true
+		);
+	}//end holds()
+
+	/**
+	 * The object's schema, or null (logged) when it cannot be resolved.
+	 *
+	 * @param ObjectEntity $object The object.
+	 * @param string       $action The action being asked, for the log line.
+	 *
+	 * @return Schema|null The schema, or null.
+	 */
+	private function schemaOf(ObjectEntity $object, string $action): ?Schema {
 		try {
-			$schema = $this->platform->schemaMapper->find(
+			return $this->platform->schemaMapper->find(
 				id: (string)$object->getSchema(),
 				_rbac: false,
 				_multitenancy: false
@@ -190,22 +214,9 @@ class TimelineVisibilityService implements TimelineVisibilityServiceInterface {
 					. ' could not be resolved; refusing ' . $action,
 				['exception' => $e]
 			);
-			return false;
+			return null;
 		}
-
-		$userId = null;
-		$user = $this->platform->userSession->getUser();
-		if ($user !== null) {
-			$userId = $user->getUID();
-		}
-
-		return $this->permissionHandler->hasPermission(
-			ask: (new PermissionAsk(schema: $schema, action: $action))
-				->askedBy(userId: $userId, objectOwner: $object->getOwner())
-				->about(object: $object, register: null),
-			_rbac: true
-		);
-	}//end holds()
+	}//end schemaOf()
 
 	/**
 	 * The filter a read actually gets, whatever it asked for.
