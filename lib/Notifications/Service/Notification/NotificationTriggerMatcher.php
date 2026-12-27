@@ -312,18 +312,32 @@ final class NotificationTriggerMatcher {
 		$type = ($types[$field] ?? $compare->typeOf(value: ($filter['value'] ?? ($filter['values'][0] ?? null))));
 		$actual = ($data[$field] ?? null);
 		if ($operator === 'in' || $operator === 'notIn') {
-			$values = ($filter['values'] ?? []);
-			if (is_array($values) === false) {
-				return false;
-			}
-
-			$present = self::anySame(values: $values, same: static fn (mixed $value): bool => $compare->same(actual: $actual, expected: $value, type: $type));
-
-			return $present === ($operator === 'in');
+			return self::membershipMatches(values: ($filter['values'] ?? []), within: ($operator === 'in'), actual: $actual, type: $type);
 		}
 
 		return $compare->same(actual: $actual, expected: ($filter['value'] ?? ''), type: $type);
 	}//end createdFilterMatches()
+
+	/**
+	 * Whether a value is in (or, for notIn, absent from) a filter's values.
+	 *
+	 * @param mixed  $values The filter's values; anything but a list never matches.
+	 * @param bool   $within True for the in operator, false for notIn.
+	 * @param mixed  $actual The value the object holds.
+	 * @param string $type   The comparison type.
+	 *
+	 * @return bool
+	 */
+	private static function membershipMatches(mixed $values, bool $within, mixed $actual, string $type): bool {
+		if (is_array($values) === false) {
+			return false;
+		}
+
+		$compare = new FilterValueComparison();
+		$present = self::anySame(values: $values, same: static fn (mixed $value): bool => $compare->same(actual: $actual, expected: $value, type: $type));
+
+		return $present === $within;
+	}//end membershipMatches()
 
 	/**
 	 * Whether any of the values matches, stopping at the first that does.

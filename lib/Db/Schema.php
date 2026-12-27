@@ -33,7 +33,7 @@ use OCA\OpenRegister\Db\Schema\InlineComposition;
 use JsonSerializable;
 use OCA\OpenRegister\Db\Schema\AnnotationVocabulary;
 use OCA\OpenRegister\Kernel\Contracts\PropertyAuthorization;
-use OCA\OpenRegister\Db\Schema\PropertySourceConfigShape;
+use OCA\OpenRegister\Db\Schema\SchemaJson;
 use OCA\OpenRegister\Service\Schemas\PropertyValidatorHandlerInterface;
 use OCA\OpenRegister\Kernel\Contracts\SchemaInterface;
 use OCP\AppFramework\Db\Entity;
@@ -48,6 +48,7 @@ use ReflectionProperty;
 use stdClass;
 use OCA\OpenRegister\Db\Schema\SchemaFieldTypes;
 use OCA\OpenRegister\Db\Schema\TopLevelAnnotationFold;
+use OCA\OpenRegister\Db\Schema\TopLevelConfigurationFold;
 use OCA\OpenRegister\Db\Schema\SchemaHydrateInput;
 
 /**
@@ -1149,10 +1150,8 @@ class Schema extends Entity implements JsonSerializable, SchemaInterface {
 	 */
 	public function hydrate(array $object, ?PropertyValidatorHandlerInterface $validator = null): static {
 		$object = $this->withExactKeysOnly(
-			object: $this->foldTopLevelVocabularies(
-				object: $this->foldTopLevelExportable(
-					object: $this->foldTopLevelAnnotations(object: (new SchemaHydrateInput())->withHydrateDefaults(object: $object))
-				)
+			object: (new TopLevelConfigurationFold(stored: $this->configuration))->folded(
+				object: $this->foldTopLevelAnnotations(object: (new SchemaHydrateInput())->withHydrateDefaults(object: $object))
 			)
 		);
 
@@ -1263,185 +1262,14 @@ class Schema extends Entity implements JsonSerializable, SchemaInterface {
 	}//end hydrateBySetter()
 
 	/**
-	 * Serializes the schema to an array
+	 * Prepares the schema for JSON serialisation; see SchemaJson.
 	 *
-	 * Converts entity data to a JSON serializable array
-	 *
-	 * @return ((mixed|string[])[]|bool|int|null|string)[] The serialized schema data
-	 *
-	 * @psalm-return array{id: int, uuid: null|string, uri: null|string,
-	 *     slug: null|string, title: null|string, description: null|string,
-	 *     version: null|string, summary: null|string, icon: null|string,
-	 *     required: array, properties: array, archive: array|null,
-	 *     source: null|string, hardValidation: bool, immutable: bool, appendOnly: bool,
-	 *     searchable: bool, smartPickerEnabled: bool, updated: null|string, created: null|string,
-	 *     maxDepth: int, owner: null|string, application: null|string,
-	 *     organisation: null|string,
-	 *     groups: array<string, list<string>>|null, authorization: array|null,
-	 *     deleted: null|string, configuration: array|null|string,
-	 *     allOf: array|null, oneOf: array|null, anyOf: array|null}
+	 * @return array<string, mixed> The serialised schema data
 	 */
 	#[\Override]
 	public function jsonSerialize(): array {
-		return array_merge(
-			$this->serialisedIdentity(),
-			$this->serialisedContent(),
-			$this->serialisedOwnership(),
-			$this->serialisedComposition(),
-			$this->serialisedLinks(),
-			$this->serialisedCatalogue()
-		);
+		return (new SchemaJson())->serialise(fields: get_object_vars($this));
 	}//end jsonSerialize()
-
-	/**
-	 * The classification and catalogue block, only when set, so a schema
-	 * without them serialises exactly as before.
-	 *
-	 * @return array<string, mixed> The set fields.
-	 *
-	 * @spec openspec/specs/schema-catalogue-metadata/spec.md#requirement-a-schema-carries-catalogue-metadata
-	 */
-	private function serialisedCatalogue(): array {
-		$fields = [];
-		if ($this->classification !== null) {
-			$fields['classification'] = $this->classification;
-		}
-
-		if ($this->catalogue !== null) {
-			$fields['catalogue'] = $this->catalogue;
-		}
-
-		return $fields;
-	}//end serialisedCatalogue()
-
-	/**
-	 * The identity fields of the serialised schema.
-	 *
-	 * @return array<string, mixed>
-	 */
-	private function serialisedIdentity(): array {
-		return [
-			'id' => $this->id,
-			'uuid' => $this->uuid,
-			'uri' => $this->uri,
-			'slug' => $this->slug,
-			'title' => $this->title,
-			'description' => $this->description,
-			'version' => $this->version,
-			'summary' => $this->summary,
-			'icon' => $this->icon,
-		];
-	}//end serialisedIdentity()
-
-	/**
-	 * The content and behaviour fields of the serialised schema.
-	 *
-	 * @return array<string, mixed>
-	 */
-	private function serialisedContent(): array {
-		return [
-			'required' => $this->requiredWithFlaggedProperties(),
-			'properties' => (new PropertySourceConfigShape())->forOutput(properties: ($this->properties ?? [])),
-			'archive' => $this->archive,
-			'source' => $this->source,
-			'hardValidation' => $this->hardValidation,
-			'immutable' => $this->immutable,
-			'appendOnly' => $this->appendOnly,
-			'searchable' => $this->searchable,
-			'smartPickerEnabled' => $this->smartPickerEnabled,
-		];
-	}//end serialisedContent()
-
-	/**
-	 * The `required` list plus every property flagged `required: true`.
-	 *
-	 * @return array<int, string>
-	 */
-	private function requiredWithFlaggedProperties(): array {
-		$required = ($this->required ?? []);
-		foreach (($this->properties ?? []) as $propertyKey => $property) {
-			if (($property['required'] ?? null) === true && in_array($propertyKey, $required) === false) {
-				$required[] = $propertyKey;
-			}
-		}
-
-		return $required;
-	}//end requiredWithFlaggedProperties()
-
-	/**
-	 * The dates and ownership fields of the serialised schema.
-	 *
-	 * @return array<string, mixed>
-	 */
-	private function serialisedOwnership(): array {
-		return [
-			// @todo: should be refactored to strict.
-			'updated' => $this->updated?->format('c'),
-			'created' => $this->created?->format('c'),
-			'maxDepth' => $this->maxDepth,
-			'owner' => $this->owner,
-			'application' => $this->application,
-			'organisation' => $this->organisation,
-			'groups' => $this->groups,
-			'authorization' => $this->authorization,
-			'sharedWith' => ($this->sharedWith ?? []),
-			'deleted' => $this->deleted?->format('c'),
-		];
-	}//end serialisedOwnership()
-
-	/**
-	 * The configuration and composition fields of the serialised schema.
-	 *
-	 * @return array<string, mixed>
-	 */
-	private function serialisedComposition(): array {
-		return [
-			'configuration' => $this->configuration,
-			// Mirror of `configuration.exportable`, the one place the flag is
-			// stored, served at the top level too because that is where the
-			// index page's Export menu reads it (or#4103).
-			'exportable' => (($this->configuration['exportable'] ?? false) === true),
-			'allOf' => $this->allOf,
-			'oneOf' => $this->oneOf,
-			'anyOf' => $this->anyOf,
-			'facets' => $this->facets,
-			'hooks' => $this->hooks,
-		];
-	}//end serialisedComposition()
-
-	/**
-	 * The linked-entity blocks and the draft of the serialised schema.
-	 *
-	 * @return array<string, mixed>
-	 */
-	private function serialisedLinks(): array {
-		return [
-			'_mail' => $this->mail,
-			'_contacts' => $this->contacts,
-			'_notes' => $this->notes,
-			'_todos' => $this->todos,
-			'_calendar' => $this->calendar,
-			'_talk' => $this->talk,
-			'_deck' => $this->deck,
-			'draft' => $this->draft,
-		] + $this->serialisedFormerSlugs();
-	}//end serialisedLinks()
-
-	/**
-	 * The former slugs, only on a schema that was renamed, so every other
-	 * schema serialises as before.
-	 *
-	 * @return array<string, array<int, string>>
-	 *
-	 * @spec openspec/specs/schema-migration/spec.md#requirement-a-record-type-can-be-renamed-without-breaking-its-links
-	 */
-	private function serialisedFormerSlugs(): array {
-		if ($this->formerSlugs === null || $this->formerSlugs === []) {
-			return [];
-		}
-
-		return ['formerSlugs' => $this->formerSlugs];
-	}//end serialisedFormerSlugs()
 
 	/**
 	 * Converts schema to an object representation
@@ -1938,113 +1766,6 @@ class Schema extends Entity implements JsonSerializable, SchemaInterface {
 
 		return (new ReflectionProperty($this, $key))->isPrivate() === false;
 	}//end isHydratableField()
-
-	/**
-	 * Fold a top-level `exportable` into `configuration.exportable`.
-	 *
-	 * The entity has no `exportable` field, so a top-level flag used to fall
-	 * through to a `setExportable()` that does not exist and be swallowed by
-	 * hydrate()'s silent catch (or#4103). It is folded into the configuration
-	 * instead, the same way `x-schema-org` is: an explicit
-	 * `configuration.exportable` wins. A top-level `false` with no
-	 * configuration value is not written, because absent already means not
-	 * exportable and the serialised schema carries the mirror on every read,
-	 * so a read-and-save round trip would otherwise add the key to every
-	 * schema. When the payload carries no configuration the stored one is
-	 * the base, so a partial write of the flag keeps the rest.
-	 *
-	 * @param array $object The hydrate payload.
-	 *
-	 * @return array The payload without a top-level `exportable`.
-	 *
-	 * @spec openspec/specs/data-import-export/spec.md
-	 */
-	private function foldTopLevelExportable(array $object): array {
-		if (array_key_exists('exportable', $object) === false) {
-			return $object;
-		}
-
-		$exportable = $object['exportable'];
-		unset($object['exportable']);
-
-		$config = $this->foldBaseConfiguration(object: $object);
-
-		if (is_array($config) === false || array_key_exists('exportable', $config) === true || $exportable === false) {
-			return $object;
-		}
-
-		$config['exportable'] = $exportable;
-		$object['configuration'] = $config;
-
-		return $object;
-	}//end foldTopLevelExportable()
-
-	/**
-	 * Fold a top-level `linkRoles` and `partyKinds` into the configuration.
-	 *
-	 * Both are read from `configuration` only, and the entity has no field for
-	 * either, so a schema body declaring them at the top level, as
-	 * docs/Features/parties.md shows, saved with neither and in silence: every
-	 * role was then accepted and no kind was declared. They are folded the way
-	 * `exportable` is; an explicit `configuration` entry wins. The configuration
-	 * validator then checks them as if they had been written there.
-	 *
-	 * @param array<string, mixed> $object The hydrate input.
-	 *
-	 * @return array<string, mixed> The input with the vocabularies in its configuration.
-	 *
-	 * @spec openspec/specs/party-model/spec.md
-	 */
-	private function foldTopLevelVocabularies(array $object): array {
-		$present = array_values(array_filter(['linkRoles', 'partyKinds'], static fn (string $key): bool => array_key_exists($key, $object) === true));
-		if ($present === []) {
-			return $object;
-		}
-
-		$config = $this->foldBaseConfiguration(object: $object);
-		[$object, $vocabularies] = self::splitVocabularies(object: $object, present: $present);
-
-		// An explicit configuration entry wins: `+` keeps the keys it already has.
-		if (is_array($config) === true) {
-			$object['configuration'] = ($config + $vocabularies);
-		}
-
-		return $object;
-	}//end foldTopLevelVocabularies()
-
-	/**
-	 * Take the top-level vocabularies out of the object.
-	 *
-	 * @param array<string, mixed> $object  The object.
-	 * @param list<string>         $present The vocabulary keys it carries.
-	 *
-	 * @return array{0: array<string, mixed>, 1: array<string, mixed>} The object without them, and the vocabularies.
-	 */
-	private static function splitVocabularies(array $object, array $present): array {
-		$vocabularies = [];
-		foreach ($present as $key) {
-			$vocabularies[$key] = $object[$key];
-			unset($object[$key]);
-		}
-
-		return [$object, $vocabularies];
-	}//end splitVocabularies()
-
-	/**
-	 * The configuration a top-level fold writes into: the payload's, else the stored one, JSON decoded.
-	 *
-	 * @param array<string, mixed> $object The hydrate input.
-	 *
-	 * @return mixed The configuration; not an array when it cannot be folded into.
-	 */
-	private function foldBaseConfiguration(array $object): mixed {
-		$config = ($object['configuration'] ?? $this->configuration ?? []);
-		if (is_string($config) === true) {
-			$config = json_decode($config, true);
-		}
-
-		return $config;
-	}//end foldBaseConfiguration()
 
 	/**
 	 * Dropped `x-openregister-*` annotation keys collected during the most

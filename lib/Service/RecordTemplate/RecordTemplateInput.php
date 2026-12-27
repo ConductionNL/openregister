@@ -187,6 +187,18 @@ class RecordTemplateInput {
 			$findings[] = ['code' => 'name.too-long', 'message' => 'name is longer than ' . self::NAME_MAX . ' characters.'];
 		}
 
+		return array_merge($findings, $this->typeFindings(fields: $fields));
+	}//end shapeFindings()
+
+	/**
+	 * Findings for a values that is no object and an isPublic that is no boolean, when they are given.
+	 *
+	 * @param array<string, mixed> $fields The submitted fields.
+	 *
+	 * @return list<array{code: string, message: string}>
+	 */
+	private function typeFindings(array $fields): array {
+		$findings = [];
 		if (array_key_exists('values', $fields) === true && $this->isObject(value: $fields['values']) === false) {
 			$findings[] = ['code' => 'values.not-an-object', 'message' => 'values must be an object keyed by property name.'];
 		}
@@ -196,7 +208,7 @@ class RecordTemplateInput {
 		}
 
 		return $findings;
-	}//end shapeFindings()
+	}//end typeFindings()
 
 	/**
 	 * Whether a value is a JSON object (an empty one included), not a list.
