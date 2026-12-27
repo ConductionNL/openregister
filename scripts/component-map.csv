@@ -6846,5 +6846,4 @@ Service/ObjectSource/SourceListShape.php,,Service,,,,,Integrations
 Service/SearchAnswerRows.php,,Service,,,,,Core
 Listener/GeneratedIdentifierIssuer.php,,Listener,,,,,Core
 Db/Schema/SchemaDocumentMemo.php,,Db,,,,,Kernel
-Controller/Support/ExportRunFilters.php,,Controller,,,,,Configuration
 Controller/Support/RecordPdfRefusals.php,,Controller,,,,,Configuration
