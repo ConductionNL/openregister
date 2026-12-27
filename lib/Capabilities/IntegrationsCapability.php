@@ -177,29 +177,6 @@ class IntegrationsCapability implements ICapability {
 	}//end remember()
 
 	/**
-	 * The registry rows cached under the key, or null when there is no key or no well-formed cached entry.
-	 *
-	 * @param string|null $key The cache key, or null when the rows are not cached.
-	 *
-	 * @return array{registered: array, providers: array}|null
-	 */
-	private function cachedRows(?string $key): ?array {
-		if ($key === null) {
-			return null;
-		}
-
-		$cached = $this->services->cache?->get($key);
-		if (is_array($cached) === true
-			&& is_array($cached['registered'] ?? null) === true
-			&& is_array($cached['providers'] ?? null) === true
-		) {
-			return ['registered' => $cached['registered'], 'providers' => $cached['providers']];
-		}
-
-		return null;
-	}//end cachedRows()
-
-	/**
 	 * The rows cached under the key, or null when there is no key or no usable cached entry.
 	 *
 	 * @param string|null $key The cache key, or null when the rows are not cached.
