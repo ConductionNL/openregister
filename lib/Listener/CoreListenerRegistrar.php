@@ -62,6 +62,15 @@ use OCP\Authentication\Events\TokenInvalidatedEvent;
 final class CoreListenerRegistrar {
 
 	/**
+	 * The interfaces callers outside the component type against, bound to their Core class.
+	 *
+	 * @var array<class-string, class-string>
+	 */
+	public const BINDINGS = [
+		UniqueConstraintListenerInterface::class => UniqueConstraintListener::class,
+	];
+
+	/**
 	 * Access derived from what an identity provider asserted, once per sign-in.
 	 *
 	 * Costs one app-config read on an instance that declares no rule, and

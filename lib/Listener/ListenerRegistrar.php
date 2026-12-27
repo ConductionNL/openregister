@@ -78,7 +78,6 @@ final class ListenerRegistrar {
 	public const BINDINGS = [
 		DecisionTableValidationListenerInterface::class => DecisionTableValidationListener::class,
 		SchemaFlowImportListenerInterface::class => SchemaFlowImportListener::class,
-		UniqueConstraintListenerInterface::class => UniqueConstraintListener::class,
 	];
 
 	/**
@@ -171,7 +170,7 @@ final class ListenerRegistrar {
 	 * @spec exclude Container wiring; no behaviour of its own.
 	 */
 	private static function registerBindings(IRegistrationContext $context): void {
-		(new DirectServiceAliases())->aliasAll(context: $context, bindings: self::BINDINGS);
+		(new DirectServiceAliases())->aliasAll(context: $context, bindings: (self::BINDINGS + CoreListenerRegistrar::BINDINGS));
 	}//end registerBindings()
 
 	/**

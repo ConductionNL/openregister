@@ -990,8 +990,6 @@
   "lib/Listener/Support/HandlesObjectDeletion.php",
   "lib/Listener/Support/NotifyPushPlatform.php",
   "lib/Listener/Support/PushSlugResolver.php",
-  "lib/Listener/UniqueConstraintListener.php",
-  "lib/Listener/UniqueConstraintListenerInterface.php",
   "lib/Listener/ValidatesPreWriteObject.php",
   "lib/Listener/WrittenObjectOfEvent.php",
   "lib/Mcp/BuiltIn/AbstractBuiltInToolProvider.php",
@@ -1314,13 +1312,13 @@
  "exposed_loc": {
   "Compliance": 638,
   "Configuration": 121,
-  "Core": 14456,
+  "Core": 14289,
   "Files": 264,
   "Integrations": 2056,
   "Kernel": 14151,
   "Notifications": 894,
   "Platform": 0,
-  "Processes": 615,
+  "Processes": 614,
   "Search": 346
  },
  "kernel_files": [
@@ -2125,6 +2123,6 @@
   "lib/Support/UnknownFilterKeys.php"
  ],
  "kernel_loc": 16996,
- "total_loc": 600178,
+ "total_loc": 600180,
  "violation_degree": 0.0018
 }

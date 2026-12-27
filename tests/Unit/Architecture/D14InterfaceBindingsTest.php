@@ -29,6 +29,7 @@ use OCA\OpenRegister\Files\Service\File\ShareUrlBuilder;
 use OCA\OpenRegister\Files\Service\File\ShareUrlBuilderInterface;
 use OCA\OpenRegister\Files\Service\NoteService;
 use OCA\OpenRegister\Kernel\Contracts\NoteServiceInterface;
+use OCA\OpenRegister\Listener\CoreListenerRegistrar;
 use OCA\OpenRegister\Listener\ListenerRegistrar;
 use OCA\OpenRegister\Listener\SchemaFlowImportListener;
 use OCA\OpenRegister\Listener\SchemaFlowImportListenerInterface;
@@ -75,7 +76,7 @@ final class D14InterfaceBindingsTest extends TestCase {
 		SearchIndexMaintenance::class => [SearchIndexMaintenanceInterface::class, SearchRegistrar::class],
 		ShareUrlBuilder::class => [ShareUrlBuilderInterface::class, FilesRegistrar::class],
 		ToolRegistry::class => [ToolRegistryInterface::class, McpRegistrar::class],
-		UniqueConstraintListener::class => [UniqueConstraintListenerInterface::class, ListenerRegistrar::class],
+		UniqueConstraintListener::class => [UniqueConstraintListenerInterface::class, CoreListenerRegistrar::class],
 	];
 
 	/**
