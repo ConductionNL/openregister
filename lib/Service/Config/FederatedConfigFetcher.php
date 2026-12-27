@@ -52,6 +52,52 @@ final class FederatedConfigFetcher {
 	}//end __construct()
 
 	/**
+	 * The discovery cards of the configs published under a topic; none for a blank topic.
+	 *
+	 * @param string         $topic        The discovery topic.
+	 * @param string|null    $credentialId Optional broker credential for an authenticated search.
+	 * @param BrokerIdentity $identity     The app and acting user a brokered search names.
+	 *
+	 * @return array The cards.
+	 *
+	 * @spec openspec/specs/federated-config-sharing/spec.md
+	 */
+	public function cards(string $topic, ?string $credentialId, BrokerIdentity $identity): array {
+		$topic = trim($topic);
+		if ($topic === '') {
+			return [];
+		}
+
+		return $this->discovery->cards(topic: $topic, access: new GitHubReadAccess(credentialId: $credentialId, identity: $identity));
+	}//end cards()
+
+	/**
+	 * The outcome of a topic search, narrowed by a term; the empty answer for a blank topic.
+	 *
+	 * @param string         $topic        The discovery topic.
+	 * @param string         $term         A search term, or empty.
+	 * @param string|null    $credentialId Optional broker credential for an authenticated search.
+	 * @param BrokerIdentity $identity     The app and acting user a brokered search names.
+	 *
+	 * @return array The search answer, with its outcome.
+	 *
+	 * @spec openspec/specs/federated-config-sharing/spec.md
+	 */
+	public function searchOutcome(string $topic, string $term, ?string $credentialId, BrokerIdentity $identity): array {
+		$topic = trim($topic);
+		if ($topic === '') {
+			return $this->discovery->emptyAnswer();
+		}
+
+		$read = $this->discovery->read(
+			path: $this->discovery->searchPath(topic: $topic, term: trim($term)),
+			access: new GitHubReadAccess(credentialId: $credentialId, identity: $identity)
+		);
+
+		return $this->discovery->searchAnswer(topic: $topic, read: $read);
+	}//end searchOutcome()
+
+	/**
 	 * Fetch a published bundle file from a GitHub repository.
 	 *
 	 * The bridge between discover() (which returns repo cards) and install()

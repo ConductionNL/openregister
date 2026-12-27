@@ -97,6 +97,34 @@ final class FederatedConfigPublisher {
 	}//end publishFiles()
 
 	/**
+	 * Publish a type's selection, signed, to a target through the broker.
+	 *
+	 * @param IShareableConfigType $type         The type that serialises the selection.
+	 * @param array                $selection    What to publish.
+	 * @param ConfigPublishTarget  $target       The repository, path and branch.
+	 * @param string               $credentialId The broker credential that makes the calls.
+	 * @param BrokerIdentity       $identity     The app and acting user the calls are made for.
+	 *
+	 * @return array{published: bool, repo: string, path: string, topic: string, status: int}
+	 *
+	 * @spec openspec/specs/federated-config-sharing/spec.md
+	 */
+	public function publishTo(
+		IShareableConfigType $type,
+		array $selection,
+		ConfigPublishTarget $target,
+		string $credentialId,
+		BrokerIdentity $identity
+	): array {
+		$destination = new BrokeredPublishTarget(target: $target, credentialId: $credentialId, identity: $identity);
+
+		return $this->publishBundle(
+			type: $type,
+			request: new ConfigPublishRequest(typeId: $type->getId(), selection: $selection, destination: $destination)
+		);
+	}//end publishTo()
+
+	/**
 	 * Publish one bundle as its request describes.
 	 *
 	 * @param IShareableConfigType $type    The type that serialises the selection.

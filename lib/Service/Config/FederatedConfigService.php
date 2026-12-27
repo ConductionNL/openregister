@@ -80,39 +80,11 @@ class FederatedConfigService implements FederatedConfigServiceInterface {
 	public const MAX_PACKAGE_FILES = 4096;
 
 	/**
-	 * Vouches for a bundle and installs it, logging who installed what.
+	 * The publisher, fetcher, trust settings and installer the engine delegates to.
 	 *
-	 * @var FederatedConfigInstaller
+	 * @var FederatedConfigParts
 	 */
-	private readonly FederatedConfigInstaller $installer;
-
-	/**
-	 * The organisation's trust settings.
-	 *
-	 * @var FederatedTrustSettings
-	 */
-	private readonly FederatedTrustSettings $trust;
-
-	/**
-	 * Fetches published bundles and repository packages.
-	 *
-	 * @var FederatedConfigFetcher
-	 */
-	private readonly FederatedConfigFetcher $fetcher;
-
-	/**
-	 * Publishes bundles and file sets through the credential broker.
-	 *
-	 * @var FederatedConfigPublisher
-	 */
-	private readonly FederatedConfigPublisher $publisher;
-
-	/**
-	 * Searches GitHub for published bundles and reads single API paths.
-	 *
-	 * @var GitHubDiscovery
-	 */
-	private readonly GitHubDiscovery $discovery;
+	private readonly FederatedConfigParts $parts;
 
 	/**
 	 * Constructor.
@@ -128,20 +100,7 @@ class FederatedConfigService implements FederatedConfigServiceInterface {
 		FederatedConfigRuntime $runtime,
 		?FederatedConfigRepoTools $repoTools = null,
 	) {
-		$this->trust         = new FederatedTrustSettings(appConfig: $runtime->appConfig);
-		$this->installer     = new FederatedConfigInstaller(transport: $transport, trust: $this->trust, runtime: $runtime);
-		$this->publisher     = new FederatedConfigPublisher(
-			transport: $transport,
-			logger: $runtime->logger,
-			treeCommitter: $repoTools?->treeCommitter
-		);
-		$this->discovery     = new GitHubDiscovery(transport: $transport, runtime: $runtime);
-		$this->fetcher       = new FederatedConfigFetcher(
-			transport: $transport,
-			discovery: $this->discovery,
-			runtime: $runtime,
-			repoReader: $repoTools?->repoReader
-		);
+		$this->parts = new FederatedConfigParts(transport: $transport, runtime: $runtime, repoTools: $repoTools);
 	}//end __construct()
 
 	/**
@@ -201,7 +160,7 @@ class FederatedConfigService implements FederatedConfigServiceInterface {
 	 */
 	#[\Override]
 	public function install(string $typeId, array $bundle, string $source = '', ?callable $prepare = null): array {
-		return $this->installer->install(
+		return $this->parts->installer->install(
 			typeId: $typeId,
 			bundle: $bundle,
 			source: $source,
@@ -236,15 +195,12 @@ class FederatedConfigService implements FederatedConfigServiceInterface {
 		?string $appId = null,
 		?string $actingUserId = null
 	): array {
-		$destination = new BrokeredPublishTarget(
+		return $this->parts->publisher->publishTo(
+			type: $this->typeOrFail(typeId: $typeId),
+			selection: $selection,
 			target: $target,
 			credentialId: $credentialId,
 			identity: BrokerIdentity::of(appId: $appId, actingUserId: $actingUserId)
-		);
-
-		return $this->publisher->publishBundle(
-			type: $this->typeOrFail(typeId: $typeId),
-			request: new ConfigPublishRequest(typeId: $typeId, selection: $selection, destination: $destination)
 		);
 	}//end publish()
 
@@ -272,7 +228,7 @@ class FederatedConfigService implements FederatedConfigServiceInterface {
 	 */
 	#[\Override]
 	public function publishFiles(RepoFilesPublish $request): array {
-		return $this->publisher->publishFiles(request: $request);
+		return $this->parts->publisher->publishFiles(request: $request);
 	}//end publishFiles()
 
 	/**
@@ -295,14 +251,11 @@ class FederatedConfigService implements FederatedConfigServiceInterface {
 	 */
 	#[\Override]
 	public function discover(string $topic, ?string $credentialId = null, ?string $appId = null, ?string $actingUserId = null): array {
-		$topic = trim($topic);
-		if ($topic === '') {
-			return [];
-		}
-
-		$access = new GitHubReadAccess(credentialId: $credentialId, identity: BrokerIdentity::of(appId: $appId, actingUserId: $actingUserId));
-
-		return $this->discovery->cards(topic: $topic, access: $access);
+		return $this->parts->fetcher->cards(
+			topic: $topic,
+			credentialId: $credentialId,
+			identity: BrokerIdentity::of(appId: $appId, actingUserId: $actingUserId)
+		);
 	}//end discover()
 
 	/**
@@ -319,17 +272,12 @@ class FederatedConfigService implements FederatedConfigServiceInterface {
 	 */
 	#[\Override]
 	public function discoverOutcome(string $topic, string $term = '', ?string $credentialId = null, ?BrokerIdentity $identity = null): array {
-		$topic = trim($topic);
-		if ($topic === '') {
-			return $this->discovery->emptyAnswer();
-		}
-
-		$read = $this->discovery->read(
-			path: $this->discovery->searchPath(topic: $topic, term: trim($term)),
-			access: new GitHubReadAccess(credentialId: $credentialId, identity: ($identity ?? BrokerIdentity::of()))
+		return $this->parts->fetcher->searchOutcome(
+			topic: $topic,
+			term: $term,
+			credentialId: $credentialId,
+			identity: ($identity ?? BrokerIdentity::of())
 		);
-
-		return $this->discovery->searchAnswer(topic: $topic, read: $read);
 	}//end discoverOutcome()
 
 	/**
@@ -360,7 +308,7 @@ class FederatedConfigService implements FederatedConfigServiceInterface {
 		?string $appId = null,
 		?string $actingUserId = null
 	): array {
-		return $this->fetcher->bundle(
+		return $this->parts->fetcher->bundle(
 			repo: $repo,
 			path: $path,
 			credentialId: $credentialId,
@@ -401,7 +349,7 @@ class FederatedConfigService implements FederatedConfigServiceInterface {
 		?string $credentialId = null,
 		?BrokerIdentity $identity = null
 	): array {
-		return $this->fetcher->package(repo: $repo, ref: $ref, paths: $paths, credentialId: $credentialId, identity: $identity);
+		return $this->parts->fetcher->package(repo: $repo, ref: $ref, paths: $paths, credentialId: $credentialId, identity: $identity);
 	}//end fetchPackage()
 
 	/**
@@ -425,7 +373,7 @@ class FederatedConfigService implements FederatedConfigServiceInterface {
 	 */
 	#[\Override]
 	public function getTrustConfig(): array {
-		return $this->trust->config();
+		return $this->parts->trust->config();
 	}//end getTrustConfig()
 
 	/**
@@ -442,7 +390,7 @@ class FederatedConfigService implements FederatedConfigServiceInterface {
 	 */
 	#[\Override]
 	public function setTrustValue(string $field, string $value): void {
-		$this->trust->set(field: $field, value: $value);
+		$this->parts->trust->set(field: $field, value: $value);
 	}//end setTrustValue()
 
 	/**
@@ -457,7 +405,7 @@ class FederatedConfigService implements FederatedConfigServiceInterface {
 	 */
 	#[\Override]
 	public function trustPublisherKey(string $publicKey): void {
-		$this->trust->trustKey(publicKey: $publicKey);
+		$this->parts->trust->trustKey(publicKey: $publicKey);
 	}//end trustPublisherKey()
 
 	/**
@@ -474,7 +422,7 @@ class FederatedConfigService implements FederatedConfigServiceInterface {
 	 */
 	#[\Override]
 	public function isSourceAllowed(string $source): bool {
-		return $this->trust->allowsSource(source: $source);
+		return $this->parts->trust->allowsSource(source: $source);
 	}//end isSourceAllowed()
 
 	/**
