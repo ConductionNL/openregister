@@ -20,3 +20,5 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 2026-12-27T05:07:31Z bb-3 end ConductionNL/keepiq#2512 PR 2594 opened (risky golden test); reviews: filinq#3257 3261 3262, launchpad#4819 4821 4822 4828 approved; pipelinq#5604 slice PR 5988
 2026-12-27T05:10:57Z bb-3 end ConductionNL/pipelinq#5604 slices PR 5988 5990 5991; ConductionNL/keepiq#2512 PR 2594
 - 2026-12-27T05:10:57Z bb-3 run-end 15m reason:other: I stopped at 15 of 45 minutes by my own choice, not a budget or tool limit; reviews empty, three coverage slices and one fix pushed stories:ConductionNL/keepiq#2512,ConductionNL/pipelinq#5604
+2026-12-27T19:56:50Z bb-3 start
+pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
