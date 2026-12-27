@@ -190,9 +190,9 @@ class ContextChatVersionGuardTest extends TestCase {
 	}//end testTheReindexCommandGuardsItsExecutePath()
 
 	/**
-	 * The submission listener guards both of its content-manager call paths.
+	 * The submission listener's content writer guards both of its content-manager call paths.
 	 *
-	 * Both submitContentItem() and removeContentItem() touch
+	 * Both submit() and remove() of ContextChatContentWriter touch
 	 * `ContentProvider::` constants, and loading that class is fatal below
 	 * NC 32 — so each needs its own guard, not just the shared resolver.
 	 *
@@ -200,13 +200,13 @@ class ContextChatVersionGuardTest extends TestCase {
 	 */
 	public function testTheSubmissionListenerGuardsBothCallPaths(): void {
 		$source = (string)file_get_contents(
-			__DIR__ . '/../../../lib/Mcp/Listener/ContextChatSubmissionListener.php'
+			__DIR__ . '/../../../lib/Mcp/Listener/ContextChatContentWriter.php'
 		);
 
 		self::assertSame(
 			2,
 			substr_count($source, '$contentManager = $this->contentManager();'),
-			'both submitContentItem() and removeContentItem() must resolve behind the guard'
+			'both submit() and remove() must resolve behind the guard'
 		);
 		self::assertStringContainsString(
 			"interface_exists('OCP\\\\ContextChat\\\\IContentManager')",
