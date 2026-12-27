@@ -8176,29 +8176,38 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	 * @spec openspec/specs/magic-table-reads/spec.md
 	 */
 	private function identifierUnionBranches(array $tables, MagicIdentifierProbe $probe): array {
-		$prefix     = $this->getTablePrefix();
 		$isPostgres = stripos($this->db->getDatabasePlatform()::class, 'PostgreSQL') !== false;
 		$quote      = fn (string $name): string => $this->quoteIdentifier(name: $name, isPostgres: $isPostgres);
 
 		[$idCol, $where] = $this->identifierWhere(quote: $quote, probe: $probe);
 
-		$branches = [];
-		foreach ($tables as $tableName) {
-			if (preg_match('/^openregister_table_(\d+)_(\d+)$/', $tableName) !== 1) {
-				continue;
-			}
-
-			$branches[] = sprintf(
+		return array_map(
+			fn (string $tableName): string => sprintf(
 				"(SELECT '%s' AS src_table, %s AS hit_id FROM %s WHERE %s)",
 				$tableName,
 				$idCol,
-				$quote($prefix . $tableName),
+				$quote($this->getTablePrefix() . $tableName),
 				$where
-			);
-		}
-
-		return $branches;
+			),
+			self::strictMagicTableNames(tables: $tables)
+		);
 	}//end identifierUnionBranches()
+
+	/**
+	 * The names that match the strict magic table pattern, in their order; every other name is dropped.
+	 *
+	 * @param string[] $tables Unprefixed table names.
+	 *
+	 * @return string[] The magic table names.
+	 */
+	private static function strictMagicTableNames(array $tables): array {
+		return array_values(
+			array_filter(
+				$tables,
+				static fn (string $tableName): bool => preg_match('/^openregister_table_(\d+)_(\d+)$/', $tableName) === 1
+			)
+		);
+	}//end strictMagicTableNames()
 
 	/**
 	 * The quoted id column and the WHERE clause that matches an id, uuid, slug or uri.
