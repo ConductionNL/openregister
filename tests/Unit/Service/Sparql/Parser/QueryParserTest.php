@@ -99,6 +99,25 @@ final class QueryParserTest extends TestCase {
 	}//end testATripleWithoutAPredicateIsNamedAtItsSpot()
 
 	/**
+	 * A generated blank node never shares its name with a blank node the query wrote.
+	 *
+	 * @return void
+	 */
+	public function testAGeneratedBlankNodeDiffersFromAWrittenOne(): void {
+		$parsed  = (new QueryParser())->parse(text: 'SELECT * { [ <http://p> 1 ] <http://q> _:b1 }');
+		$triples = $parsed['algebra']['pattern']['triples'];
+		$this->assertCount(expectedCount: 2, haystack: $triples);
+
+		// A triple is [subject, predicate, object].
+		$generated = $triples[0][0];
+		$written   = $triples[1][2];
+		$this->assertSame(expected: ['bnode', 'bnode'], actual: [$generated['type'], $written['type']]);
+		$this->assertSame(expected: 'b1', actual: $written['value']);
+		$this->assertNotSame(expected: $written['value'], actual: $generated['value']);
+		$this->assertSame(expected: $generated, actual: $triples[1][0]);
+	}//end testAGeneratedBlankNodeDiffersFromAWrittenOne()
+
+	/**
 	 * Grouping, having, select expressions, VALUES, MINUS, GRAPH and the filter of a group nest in spec order.
 	 *
 	 * @return void

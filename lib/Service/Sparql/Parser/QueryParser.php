@@ -120,9 +120,10 @@ final class QueryParser {
 	 */
 	public function parseUpdate(string $text): array {
 		$this->tokens   = new TokenStream(tokens: (new Tokeniser())->tokenise(text: $text));
-		$this->prefixes = [];
-		$this->fresh    = 0;
-		$operations     = $this->updateOperations();
+		$this->prefixes   = [];
+		$this->fresh      = 0;
+		$this->aggregated = false;
+		$operations       = $this->updateOperations();
 		if ($this->tokens->peek()->type !== TokenType::EOF) {
 			throw $this->tokens->error(expected: "';' or end of update");
 		}
@@ -1306,7 +1307,8 @@ final class QueryParser {
 			return $this->term();
 		}
 
-		$node = ['type' => 'bnode', 'value' => 'b'.(++$this->fresh)];
+		// A written label cannot contain ':', so a generated node never equals a written `_:b1`.
+		$node = ['type' => 'bnode', 'value' => 'anon:'.(++$this->fresh)];
 		if ($this->tokens->accept(value: ']') === true) {
 			// `[]` is a plain blank node: as a subject it still needs a predicate.
 			return $node;
