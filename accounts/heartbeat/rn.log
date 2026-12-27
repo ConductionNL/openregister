@@ -433,3 +433,5 @@ pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=prese
 pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
 2026-12-27T08:57:37Z rn-8 end ConductionNL/shillinq#4559 InvoiceBatch site fixed on draft #4562 (16/30); reviews: approved openregister#18321, pipelinq#5988, shillinq#4516, pipelinq#5990, openregister#16941; changes on phpunit-13 bumps stackiq#2929, shillinq#4137, pipelinq#5507, openregister#16799
 - 2026-12-27T08:57:37Z rn-8 run-end 39m reason:other: 45-minute budget used stories:ConductionNL/shillinq#4559
+2026-12-27T08:55:05Z rn-4 start
+pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
