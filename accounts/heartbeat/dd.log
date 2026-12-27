@@ -1441,3 +1441,4 @@ pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present
 - 2026-12-27T11:48:22Z dd-1 run-end 37m reason:other: run budget used; replaces the earlier run-end lines of this run (widget actions, repair step, import of open page actions done; scheme import left as a question in the insight) stories:ConductionNL/.github#1179
 2026-12-27T11:49:06Z dd-6 start
 pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-27T11:56:36Z dd-7 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
