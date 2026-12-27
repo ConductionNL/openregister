@@ -1759,11 +1759,37 @@ pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present
 2026-12-27T21:30:51Z dd-6 end ConductionNL/openregister#18558 number bounds cleared on type change, PR #19241 into feature/refactoring; #17037 coverage slice PR #19245 (register-detail linked, admin-settings push scenarios tested, section-link and detection tests linked), drift story #19257 opened; closed #17577 (done on feature/refactoring); .github#1272 moved to in-review (built by #1266); reviews approved: #19249 #19251 #19250 #19256 #19259 #19267 #19270
 - 2026-12-27T21:30:51Z dd-6 run-end 42m reason:other: review queue empty and 45-minute budget nearly used after two story PRs and seven reviews stories:ConductionNL/openregister#18558,ConductionNL/openregister#17037,ConductionNL/openregister#17577,ConductionNL/.github#1272
 2026-12-27T21:27:49Z dd-3 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-27T21:35:03Z dd-4 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-27T21:37:04Z dd-7 end ConductionNL/openregister#16958 nine unit-size slice PRs into feature/refactoring (#19248 #19252 #19255 #19261 #19265 #19269 #19271 #19275 #19277); reviews: FIXED #17546 (generated blank node collided with written _:b1, fixed 11481022), APPROVE #19276 #19274 #19272
+- 2026-12-27T21:37:04Z dd-7 run-end 41m reason:story-done-next-taken stories:ConductionNL/openregister#16958,ConductionNL/openregister#17524
+2026-12-27T21:41:45Z dd-5 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-27T21:59:00Z dd-2 end ConductionNL/openregister#19263 reviewed: APPROVE
+2026-12-27T21:59:00Z dd-2 end ConductionNL/openregister#19264 reviewed: APPROVE
+2026-12-27T21:59:00Z dd-2 end ConductionNL/openregister#19015 labelled status:in-review (test PR #19242)
+2026-12-27T21:59:00Z dd-2 end ConductionNL/openregister#16963 no slice left: every unit above McCabe 5 has an open PR; moved to status:in-review
+2026-12-27T21:59:00Z dd-2 end ConductionNL/opencatalogi#3921 PR #4030, OAI-PMH @spec tags point at the living spec
+2026-12-27T21:59:00Z dd-2 end ConductionNL/keepiq#2556 PR #2690, an OS lock locks every unlocked account
+2026-12-27T21:59:00Z dd-2 end ConductionNL/portaliq#5355 in progress on feature/5355/client-environment-users (e08b212): broker, consent, actions, endpoints, page; staff settings and Playwright next
+- 2026-12-27T21:59:00Z dd-2 run-end 39m reason:other: under 6 minutes left after pushing the portaliq milestone, claim kept with progress comment stories:ConductionNL/openregister#19263,ConductionNL/openregister#19264,ConductionNL/openregister#16963,ConductionNL/opencatalogi#3921,ConductionNL/keepiq#2556,ConductionNL/portaliq#5355
 2026-12-27T21:46:11Z dd-3 end ConductionNL/openregister#16983 RelatedRowQueryApplier coupling 30 to 0 findings on branch feature/16983/or-phpmd-coupling-related-row-applier-dd3 (3b3b3170); unit tests for new classes and PR next
 - 2026-12-27T21:46:11Z dd-3 run-end 52m reason:other: time used, slice pushed with progress comment stories:ConductionNL/openregister#16983
 2026-12-27T21:35:03Z dd-4 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 - 2026-12-27T21:37:04Z dd-7 end ConductionNL/openregister#16958 nine unit-size slice PRs into feature/refactoring (#19248 #19252 #19255 #19261 #19265 #19269 #19271 #19275 #19277); reviews: FIXED #17546 (generated blank node collided with written _:b1, fixed 11481022), APPROVE #19276 #19274 #19272
 - 2026-12-27T21:37:04Z dd-7 run-end 41m reason:story-done-next-taken stories:ConductionNL/openregister#16958,ConductionNL/openregister#17524
+2026-12-27T21:58:49Z dd-1 end ConductionNL/openregister#16973 slice 2 of Y28 ready as #19280; reviewed openregister#19253, #19254, #19278 (all approved)
+- 2026-12-27T21:58:49Z dd-1 run-end 45m reason:other: run time used; every flagged CouplingBetweenObjects class already has an open PR stories:ConductionNL/openregister#16973,ConductionNL/openregister#16983
 2026-12-27T21:41:45Z dd-5 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-27T21:49:12Z dd-6 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-27T21:55:59Z dd-7 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-27T21:58:49Z dd-1 end ConductionNL/openregister#16973 slice 2 of Y28 ready as #19280; reviewed openregister#19253, #19254, #19278 (all approved)
+- 2026-12-27T21:58:49Z dd-1 run-end 45m reason:other: run time used; every flagged CouplingBetweenObjects class already has an open PR stories:ConductionNL/openregister#16973,ConductionNL/openregister#16983
+2026-12-27T21:41:45Z dd-5 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-27T21:49:12Z dd-6 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-27T21:55:59Z dd-7 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-27T22:02:50Z dd-8 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-27T22:15:42Z dd-4 end ConductionNL/openregister#18740 download audit row states size and type, anonymous web caller recorded with address and user-agent, PR #19296; #17809 restricted note text left out of the noteAdded run context as decided, PR #19314; reviews approved: #19279 #19282 #19295 #19308 #19312 #19309 #19311
+- 2026-12-27T22:15:42Z dd-4 run-end 43m reason:other: 45-minute budget used after two story PRs and seven reviews stories:ConductionNL/openregister#18740,ConductionNL/openregister#17809
+2026-12-27T22:20:51Z dd-2 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-27T22:21:18Z dd-5 end ConductionNL/openregister#16973 Y28 slice 3 PR #19322 (DeclaredShareableType to the Kernel's values); ConductionNL/openregister#17037 PR #19332 (tag trigger tests, two specs linked; overlaps cx-5 #19331, noted on both)
+- 2026-12-27T22:21:18Z dd-5 run-end 39m reason:other: two PRs opened, coupling story fully covered by open slices, review queue items claimed by other reviewers stories:ConductionNL/openregister#16973,ConductionNL/openregister#17037,ConductionNL/openregister#16983
+2026-12-27T22:27:59Z dd-3 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
