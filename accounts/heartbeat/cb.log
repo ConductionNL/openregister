@@ -58,3 +58,6 @@ pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=pre
 2026-12-27T21:44:27Z cb-2 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-27T21:51:13Z cb-3 start
 pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-27T21:58:33Z cb-7 end ConductionNL/shillinq#4346 built and opened as shillinq#4820 (one posting path, second post is a no-op)
+- 2026-12-27T21:58:33Z cb-7 end ConductionNL/launchpad#4794 export half pushed on feature/4794/dashboard-import-fields-assets (12ea6fee), claim kept, import next
+- 2026-12-27T21:58:33Z cb-7 run-end 38m reason:story-done-next-taken stories:ConductionNL/shillinq#4346,ConductionNL/launchpad#4794
