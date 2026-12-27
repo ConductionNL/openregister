@@ -1634,3 +1634,5 @@ pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present
 - 2026-12-27T18:02:28Z dd-2 run-end 43m reason:other: ladder worked through, review queue empty, cleanup slices until time stories:ConductionNL/openregister#16983,ConductionNL/openregister#16963
 2026-12-27T18:03:19Z dd-8 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-27T18:14:07Z dd-1 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-27T18:15:15Z dd-4 end ConductionNL/openregister#16963 ten unit-complexity PRs (#19013 #19020 #19025 #19030 #19042 #19045 #19052 #19058 #19060 #19061; #19039 closed as duplicate); reviews: APPROVE #19006 #19012
+- 2026-12-27T18:15:15Z dd-4 run-end 41m reason:other: 45 minutes nearly used, slices of #16963 in review stories:ConductionNL/openregister#16963
