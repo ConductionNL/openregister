@@ -1088,3 +1088,5 @@ pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=prese
 2026-12-27T19:35:51Z rc-6 end ConductionNL/hermiq#2605 nine slice PRs #2829-#2838 into feature/refactoring; ConductionNL/portaliq#5505 reviewed (APPROVE)
 - 2026-12-27T19:35:51Z rc-6 run-end 39m reason:other: ladder worked to the end of the time budget; story-done-next-taken for nextcloud-vue#3716 (PR #3723) and ten hermiq refactor slices stories:ConductionNL/nextcloud-vue#3716,ConductionNL/hermiq#2605,ConductionNL/workspace-demo#392,ConductionNL/pipelinq#6075,ConductionNL/openregister#18775
 2026-12-27T19:42:30Z rc-3 start pat-check rc as=Rubenclaude-conduction verdict=NO-GRAPHQL
+2026-12-27T19:50:26Z rc-7 end ConductionNL/portaliq#5380 rendered signed in with seeded data, head and cards match PtCredentials, list blocked by keepiq 404; opened and built portaliq#5668 (PR #5669)
+- 2026-12-27T19:50:26Z rc-7 run-end 42m reason:other: time used, #5380 continues next run stories:ConductionNL/portaliq#5380,ConductionNL/portaliq#5668
