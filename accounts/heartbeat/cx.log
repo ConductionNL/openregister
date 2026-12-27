@@ -931,3 +931,4 @@ pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PA
 2026-12-27T06:52:00Z cx-7 end ConductionNL/openregister#18536 all 11 fixed in PR #18540 into feature/refactoring, awaiting review
 2026-12-27T06:52:00Z cx-7 review APPROVE ConductionNL/openregister#18194, ConductionNL/openregister#18497
 - 2026-12-27T06:52:00Z cx-7 run-end 43m reason:story-done-next-taken stories:ConductionNL/openregister#18235,ConductionNL/openregister#18536,ConductionNL/openregister#18194,ConductionNL/openregister#18497
+2026-12-27T06:52:52Z cx-6 start pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
