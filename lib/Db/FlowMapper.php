@@ -28,11 +28,9 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Db;
 
 use OCA\OpenRegister\Db\Flow\FlowSelection;
-use OCA\OpenRegister\Db\Flow\FlowShares;
 use OCA\OpenRegister\Db\Flow\FlowViewer;
 use OCA\OpenRegister\Db\Flow\TriggerLookup;
 use OCA\OpenRegister\Kernel\Contracts\ListQuery;
-use OCA\OpenRegister\Kernel\Contracts\ReleasedArguments;
 use OCP\AppFramework\Db\Entity;
 use OCP\AppFramework\Db\QBMapper;
 use OCP\DB\QueryBuilder\IQueryBuilder;
@@ -242,7 +240,7 @@ class FlowMapper extends QBMapper implements FlowMapperInterface {
 	 *
 	 * @throws \Error When a released argument is named that the release did not take.
 	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess) ReleasedArguments::read() is the named constructor of the released arguments.
+	 * @SuppressWarnings(PHPMD.StaticAccess) FlowSelection::fromRelease() is the named constructor of the release's arguments.
 	 *
 	 * @spec openspec/specs/flow-engine/spec.md
 	 */
@@ -252,60 +250,15 @@ class FlowMapper extends QBMapper implements FlowMapperInterface {
 		ListQuery|string|null $query = new ListQuery(limit: 100, offset: 0),
 		mixed ...$released,
 	): array {
-		$values = ReleasedArguments::read(given: $released, defaults: self::FIND_ALL_FLOWS_RELEASED)->all();
-		if (is_string($selection) === true || $selection === null) {
-			$values['app'] ??= $selection;
-			$selection       = null;
-		}
-
-		if (is_string($query) === true || $query === null) {
-			$values['applicationSlug'] ??= $query;
-			$query                       = null;
-		}
-
-		return $this->findPage(
-			selection: self::releasedSelection(selection: $selection, values: $values),
-			query: self::releasedQuery(query: $query, values: $values)
+		$page = FlowSelection::fromRelease(
+			selection: $selection,
+			query: $query,
+			released: $released,
+			defaults: self::FIND_ALL_FLOWS_RELEASED
 		);
+
+		return $this->findPage(selection: $page['selection'], query: $page['query']);
 	}//end findAllFlows()
-
-	/**
-	 * Main's FlowSelection, unless it was not given or the release's separate filters were.
-	 *
-	 * @param FlowSelection|null  $selection Main's selection, null when a string or nothing stood in its slot.
-	 * @param array<string,mixed> $values    The release's arguments (FIND_ALL_FLOWS_RELEASED's keys).
-	 *
-	 * @return FlowSelection The selection to apply.
-	 */
-	private static function releasedSelection(?FlowSelection $selection, array $values): FlowSelection {
-		$filters = [
-			'app'             => $values['app'],
-			'applicationSlug' => $values['applicationSlug'],
-			'organisation'    => $values['organisation'],
-			'enabled'         => $values['enabled'],
-		];
-		if ($selection !== null && $filters === array_fill_keys(array_keys($filters), null)) {
-			return $selection;
-		}
-
-		return new FlowSelection(...$filters);
-	}//end releasedSelection()
-
-	/**
-	 * Main's ListQuery, unless it was not given or the release's separate page was.
-	 *
-	 * @param ListQuery|null      $query  Main's page, null when a string or nothing stood in its slot.
-	 * @param array<string,mixed> $values The release's arguments (FIND_ALL_FLOWS_RELEASED's keys).
-	 *
-	 * @return ListQuery The page to read.
-	 */
-	private static function releasedQuery(?ListQuery $query, array $values): ListQuery {
-		if ($query !== null && [$values['limit'], $values['offset']] === [100, 0]) {
-			return $query;
-		}
-
-		return new ListQuery(limit: $values['limit'], offset: $values['offset']);
-	}//end releasedQuery()
 
 	/**
 	 * One page of the selected flows, newest first.
@@ -453,7 +406,7 @@ class FlowMapper extends QBMapper implements FlowMapperInterface {
 		}
 
 		$admits = [$qb->expr()->like('shared_users', $qb->createNamedParameter('%,' . $this->db->escapeLikeParameter($viewer->uid) . ',%'))];
-		foreach (FlowShares::withEveryone(groupIds: $viewer->groupIds) as $group) {
+		foreach ($viewer->groupsWithEveryone() as $group) {
 			$admits[] = $qb->expr()->like('shared_groups', $qb->createNamedParameter('%,' . $this->db->escapeLikeParameter($group) . ',%'));
 		}
 

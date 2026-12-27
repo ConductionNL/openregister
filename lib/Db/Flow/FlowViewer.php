@@ -117,4 +117,14 @@ final readonly class FlowViewer {
 
 		return FlowShares::grants(entries: $flow->getSharedWith(), uid: $this->uid, groupIds: $this->groupIds, permission: FlowShares::PERMISSION_RUN);
 	}//end mayRun()
+	/**
+	 * The caller's groups plus the everyone pseudo-group, as the share lists name them.
+	 *
+	 * @return array<int, string> The group ids, each once, without blanks.
+	 *
+	 * @spec openspec/changes/shared-credentials-and-flows/specs/flow-sharing/spec.md
+	 */
+	public function groupsWithEveryone(): array {
+		return FlowShares::withEveryone(groupIds: $this->groupIds);
+	}//end groupsWithEveryone()
 }//end class
