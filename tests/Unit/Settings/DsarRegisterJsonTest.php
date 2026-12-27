@@ -113,6 +113,7 @@ class DsarRegisterJsonTest extends TestCase {
 	 * The denial ground offers generic kebab-case keys only, with no statutory wording in the schema.
 	 *
 	 * @spec openspec/specs/dsar-case-entity/spec.md#scenario-denial-ground-is-a-config-driven-enum-not-hard-coded-wording
+	 * @spec openspec/specs/dsar-case-entity/spec.md#scenario-a-denied-case-records-ground-and-regulator-reference
 	 *
 	 * @return void
 	 */
