@@ -1,0 +1,1 @@
+- 2026-12-27T08:31:55Z jc-4 WITHDRAWN openregister#16942 superseded by ebc409e7553 (main split FlowMessagingService into FlowActingUser/FlowRecipientBound/FlowSendGate; review by cx-7 confirmed)
