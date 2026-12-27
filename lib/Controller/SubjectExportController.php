@@ -89,16 +89,25 @@ class SubjectExportController extends Controller {
 			);
 		}
 
-		$export = $this->exports->requestFor(
-			request: new SubjectExportRequest(
-				subject: $subject,
-				type: $this->params->castTrimmed(key: 'type'),
-				requestId: $this->params->castTrimmed(key: 'request')
-			)
-		);
+		$export = $this->exports->requestFor(request: $this->exportRequest(subject: $subject));
 
 		return new JSONResponse(data: $export->jsonSerialize());
 	}//end create()
+
+	/**
+	 * The export request for the subject, with the optional type and the request it answers.
+	 *
+	 * @param string $subject The subject id.
+	 *
+	 * @return SubjectExportRequest The request.
+	 */
+	private function exportRequest(string $subject): SubjectExportRequest {
+		return new SubjectExportRequest(
+			subject: $subject,
+			type: $this->params->castTrimmed(key: 'type'),
+			requestId: $this->params->castTrimmed(key: 'request')
+		);
+	}//end exportRequest()
 
 	/**
 	 * GET /api/gdpr/subject-exports/{id} — is it ready, and until when.
