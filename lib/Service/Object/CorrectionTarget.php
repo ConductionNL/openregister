@@ -22,6 +22,9 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Object;
 
+use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
+use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
+
 /**
  * The record a correction is made on, as the route names it.
  *
@@ -43,4 +46,26 @@ final class CorrectionTarget {
 		public readonly string $id,
 	) {
 	}//end __construct()
+
+	/**
+	 * The register and schema this record is saved under.
+	 *
+	 * @return ObjectFindTarget
+	 *
+	 * @spec openspec/specs/enhanced-audit-trail/spec.md
+	 */
+	public function findTarget(): ObjectFindTarget {
+		return new ObjectFindTarget(register: $this->register, schema: $this->schema);
+	}//end findTarget()
+
+	/**
+	 * The options the stored record is read with.
+	 *
+	 * @return ObjectFindOptions
+	 *
+	 * @spec openspec/specs/enhanced-audit-trail/spec.md
+	 */
+	public function findOptions(): ObjectFindOptions {
+		return new ObjectFindOptions(register: $this->register, schema: $this->schema);
+	}//end findOptions()
 }//end class

@@ -14,8 +14,11 @@ use OCA\OpenRegister\Notifications\Db\Message;
 use OCA\OpenRegister\Notifications\Db\MessageMapper;
 use OCA\OpenRegister\Mcp\Service\ChatService;
 use OCA\OpenRegister\Service\OrganisationService;
+use OCA\OpenRegister\Kernel\Contracts\Value\NewConversation;
+use OCA\OpenRegister\Kernel\Contracts\Value\TitleClaim;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\IRequest;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -444,6 +447,52 @@ class ConversationControllerTest extends TestCase {
 		$result = $this->controller->create();
 
 		$this->assertEquals(201, $result->getStatus());
+	}
+
+	/**
+	 * A string agent id without a title (a form post) gets the default title, read for agent 7 as an int, and 201.
+	 *
+	 * @param int|string $agentId The agent id as the client sends it.
+	 *
+	 * @return void
+	 */
+	#[DataProvider('agentIdForms')]
+	public function testAnAgentIdAsTextOrNumberGetsTheDefaultTitle(int|string $agentId): void {
+		$this->request->method('getParams')->willReturn(['agentId' => $agentId]);
+		$this->organisationService->method('getActiveOrganisation')->willReturn(null);
+		$claims = [];
+		$this->chatService->method('ensureUniqueTitle')->willReturnCallback(
+			static function (TitleClaim $claim) use (&$claims): string {
+				$claims[] = $claim;
+				return 'New Conversation (2)';
+			}
+		);
+		$started = [];
+		$conv    = new Conversation();
+		$conv->setUuid('new-uuid');
+		$this->conversationMapper->method('start')->willReturnCallback(
+			static function (NewConversation $new) use (&$started, $conv): Conversation {
+				$started[] = $new;
+				return $conv;
+			}
+		);
+
+		$result = $this->controller->create();
+
+		$this->assertEquals(201, $result->getStatus());
+		$this->assertSame(7, $claims[0]->agentId);
+		$this->assertSame('New Conversation', $claims[0]->baseTitle);
+		$this->assertSame(7, $started[0]->agentId);
+		$this->assertSame('New Conversation (2)', $started[0]->title);
+	}
+
+	/**
+	 * The agent id as text and as a number.
+	 *
+	 * @return array<string, array{0: int|string}>
+	 */
+	public static function agentIdForms(): array {
+		return ['as text' => ['7'], 'as a number' => [7]];
 	}
 
 	// ── Update edge cases ──
