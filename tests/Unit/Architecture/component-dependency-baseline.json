@@ -5,7 +5,7 @@
   "or a file naming OCA\\OpenRegister\\AppInfo\\ that is not listed here. Entries that no longer occur are",
   "allowed; a cleanup PR regenerates the file to shrink it. Never add an entry to get a green build."
  ],
- "generated_on": "663ae9865688",
+ "generated_on": "a486859e460d",
  "components": "sigrid.components.yaml",
  "scope_excludes": [
   ".*/[.]cache/.*",
@@ -256,7 +256,6 @@
   "lib/Db/DecisionMetadataChange.php -> lib/Db/EntityRelation.php",
   "lib/Db/EntityRelationMapper.php -> lib/Db/DecisionMetadataEdit.php",
   "lib/Db/EntityRelationMapper.php -> lib/Db/EntityRelation.php",
-  "lib/Db/FeedbackMapper.php -> lib/Notifications/Db/Message.php",
   "lib/Db/PlatformMapperRegistrar.php -> lib/Db/DbRegistrar.php",
   "lib/Db/ProcessesMapperBindings.php -> lib/Db/RunObjectLockMapperInterface.php",
   "lib/Db/ProcessesMapperRegistrar.php -> lib/Db/DbRegistrar.php",
