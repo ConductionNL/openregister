@@ -85,19 +85,8 @@ class CopyFiles implements ObjectFileCopierInterface {
 			return [];
 		}
 
-		try {
-			$nodes = $this->files->getFiles(object: $source);
-		} catch (Throwable $e) {
-			// An object that never had a file has no folder to list.
-			$this->logger->info(
-				message: '[CopyFiles] The source has no files to copy',
-				context: ['file' => __FILE__, 'line' => __LINE__, 'source' => $source->getUuid(), 'exception' => $e->getMessage()]
-			);
-			return [];
-		}
-
 		$outcomes = [];
-		foreach ($nodes as $node) {
+		foreach ($this->sourceFiles(source: $source) as $node) {
 			if ($node instanceof File === false) {
 				continue;
 			}
@@ -107,6 +96,26 @@ class CopyFiles implements ObjectFileCopierInterface {
 
 		return $outcomes;
 	}//end copy()
+
+	/**
+	 * The nodes in the source's folder, or none when it never had a folder.
+	 *
+	 * @param ObjectEntity $source The object copied.
+	 *
+	 * @return array<int, mixed> The nodes, files and others.
+	 */
+	private function sourceFiles(ObjectEntity $source): array {
+		try {
+			return $this->files->getFiles(object: $source);
+		} catch (Throwable $e) {
+			// An object that never had a file has no folder to list.
+			$this->logger->info(
+				message: '[CopyFiles] The source has no files to copy',
+				context: ['file' => __FILE__, 'line' => __LINE__, 'source' => $source->getUuid(), 'exception' => $e->getMessage()]
+			);
+			return [];
+		}
+	}//end sourceFiles()
 
 	/**
 	 * Copy one file and report how it went.
