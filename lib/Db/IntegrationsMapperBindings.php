@@ -22,6 +22,8 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Db;
 
+use OCA\OpenRegister\Db\EmailLink\EmailLinkMessageIdMapper;
+use OCA\OpenRegister\Db\EmailLink\EmailLinkMessageIdsInterface;
 use OCA\OpenRegister\Kernel\Contracts\Integrations\EmailLinkParentInterface;
 use OCA\OpenRegister\Kernel\Contracts\Integrations\MappingLookupInterface;
 use OCA\OpenRegister\Kernel\Contracts\Integrations\ObjectPartyLinksInterface;
@@ -58,6 +60,7 @@ final class IntegrationsMapperBindings {
 		DeckLinkMapperInterface::class        => DeckLinkMapper::class,
 		EmailLinkMapperInterface::class       => EmailLinkMapper::class,
 		EmailLinkParentInterface::class       => EmailLinkMapper::class,
+		EmailLinkMessageIdsInterface::class   => EmailLinkMessageIdMapper::class,
 		EndpointLogMapperInterface::class     => EndpointLogMapper::class,
 		EndpointMapperInterface::class        => EndpointMapper::class,
 		FederatedShareMapperInterface::class  => FederatedShareMapper::class,
