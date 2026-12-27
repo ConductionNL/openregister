@@ -33,6 +33,7 @@ use OCA\OpenRegister\Service\Quota\ObjectQuotaService;
 use OCA\OpenRegister\AppHost\Scheduling\ScheduleFlowStore;
 use OCA\OpenRegister\AppHost\Scheduling\ScheduleFlowStoreInterface;
 use OCA\OpenRegister\AppHost\Scheduling\ScheduleRefusalReportInterface;
+use OCA\OpenRegister\Kernel\Contracts\Processes\ScheduleRefusalsInterface;
 use OCA\OpenRegister\AppHost\Scheduling\ScheduleRefusals;
 use OCA\OpenRegister\Kernel\Contracts\Core\BulkRowRefusalsInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\DependentValueCheckInterface;
@@ -153,6 +154,9 @@ use OCA\OpenRegister\Service\Rules\SaveWarnings;
 
 /**
  * @covers \OCA\OpenRegister\Service\Flow\FlowWiring
+ * @covers \OCA\OpenRegister\Service\Flow\FlowRunWiring
+ * @covers \OCA\OpenRegister\Service\Flow\FlowTaskWiring
+ * @covers \OCA\OpenRegister\Service\Flow\FlowTaskInboxWiring
  * @uses   \OCA\OpenRegister\Service\Flow\FlowRunAuthorization
  * @uses   \OCA\OpenRegister\Service\Flow\FlowRunnableGuard
  * @uses   \OCA\OpenRegister\Service\Flow\FlowRunContext
@@ -465,6 +469,7 @@ final class FlowWiringTest extends TestCase {
 				CurrentFlowRunInterface::class             => FlowRunContext::class,
 				ScheduleFlowStoreInterface::class          => ScheduleFlowStore::class,
 				ScheduleRefusalReportInterface::class      => ScheduleRefusals::class,
+				ScheduleRefusalsInterface::class           => ScheduleRefusals::class,
 				SequenceServiceInterface::class            => SequenceService::class,
 				NodeRightsMapInterface::class              => FlowNodeRightsGuard::class,
 				ProcessingReadsInterface::class            => ReadHistoryService::class,

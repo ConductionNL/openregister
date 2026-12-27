@@ -176,7 +176,7 @@ class ApplicationMapper extends QBMapper implements ApplicationMapperInterface {
 		$qb = $this->selectWhere(column: new LinkColumn(name: 'id', value: $id));
 
 		// Apply organisation filter (all users including admins must have active org).
-		$this->applyOrganisationFilter(qb: $qb);
+		$this->applyOrganisationScope(qb: $qb);
 
 		// Execute query and return entity.
 		return $this->findEntity(query: $qb);
@@ -207,7 +207,7 @@ class ApplicationMapper extends QBMapper implements ApplicationMapperInterface {
 		$qb = $this->selectWhere(column: new LinkColumn(name: 'uuid', value: $uuid));
 
 		// Apply organisation filter to ensure user can only access their organisation's applications.
-		$this->applyOrganisationFilter(qb: $qb);
+		$this->applyOrganisationScope(qb: $qb);
 
 		// Execute query and return entity.
 		return $this->findEntity(query: $qb);
@@ -299,7 +299,7 @@ class ApplicationMapper extends QBMapper implements ApplicationMapperInterface {
 		$this->applyEqualityFilters(qb: $qb, filters: $query->filters);
 
 		// Apply organisation filter (all users including admins must have active org).
-		$this->applyOrganisationFilter(qb: $qb);
+		$this->applyOrganisationScope(qb: $qb);
 
 		return $this->findEntities(query: $qb);
 	}//end findAllBy()
@@ -550,7 +550,7 @@ class ApplicationMapper extends QBMapper implements ApplicationMapperInterface {
 			->from($this->tableName);
 
 		// Apply organisation filter (all users including admins must have active org).
-		$this->applyOrganisationFilter(qb: $qb);
+		$this->applyOrganisationScope(qb: $qb);
 
 		// Execute query and get count.
 		$result = $qb->executeQuery();

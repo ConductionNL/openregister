@@ -483,14 +483,24 @@ class QualityStatisticsService implements QualityStatisticsServiceInterface {
 
 		// No instanceof re-check: the lookup above is declared to return Schema
 		// and throws otherwise, which the catch already handles.
-		$config = ($entity->getConfiguration() ?? []);
-		$annotation = ($config['x-openregister-quality'] ?? null);
+		return self::qualityAnnotationIn(configuration: ($entity->getConfiguration() ?? []));
+	}//end loadAnnotation()
+
+	/**
+	 * The `x-openregister-quality` annotation in a schema's configuration, or an empty list when it has none.
+	 *
+	 * @param array $configuration The schema's configuration.
+	 *
+	 * @return array The annotation.
+	 */
+	private static function qualityAnnotationIn(array $configuration): array {
+		$annotation = ($configuration['x-openregister-quality'] ?? null);
 		if (is_array($annotation) === true) {
 			return $annotation;
 		}
 
 		return [];
-	}//end loadAnnotation()
+	}//end qualityAnnotationIn()
 
 	/**
 	 * Resolve the payload field the quality score was materialised into.

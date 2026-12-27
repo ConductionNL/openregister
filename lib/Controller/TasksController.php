@@ -174,19 +174,26 @@ class TasksController extends Controller {
 			return new JSONResponse(data: ['error' => 'No session'], statusCode: Http::STATUS_UNAUTHORIZED);
 		}
 
-		$changes = array_intersect_key(
-			$this->request->getParams(),
-			array_flip(['summary', 'description', 'priority', 'due', 'status'])
-		);
-
 		try {
-			return new JSONResponse(data: $this->taskService->changeUserTask(uid: $uid, data: $changes));
+			return new JSONResponse(data: $this->taskService->changeUserTask(uid: $uid, data: $this->userTaskChanges()));
 		} catch (TaskAccessDeniedException $refused) {
 			return $this->failure(e: $refused, status: Http::STATUS_FORBIDDEN);
 		} catch (Exception $e) {
 			return $this->writeFailure(e: $e);
 		}
 	}//end updateUserTask()
+
+	/**
+	 * The fields of a user task the request may change; anything else it sends is ignored.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function userTaskChanges(): array {
+		return array_intersect_key(
+			$this->request->getParams(),
+			array_flip(['summary', 'description', 'priority', 'due', 'status'])
+		);
+	}//end userTaskChanges()
 
 	/**
 	 * List all tasks linked to a specific object.

@@ -112,33 +112,86 @@ final class FlowWebhookQueueing {
 	 * @return JSONResponse|FlowRun The 202 of a repeat, the 404 of a refused run, or the queued run.
 	 */
 	private function queue(array $trigger, string $token, mixed $input, array $call): JSONResponse|FlowRun {
-		$delivery    = $call['delivery'];
-		$deliveryKey = md5($token . '|' . $delivery);
-		if ($delivery !== '') {
-			$seen = $this->seenDelivery(token: $token, deliveryKey: $deliveryKey);
-			if ($seen !== null) {
-				return new JSONResponse(['runId' => $seen], Http::STATUS_ACCEPTED);
-			}
+		$delivery = $call['delivery'];
+		$repeat   = $this->repeatOf(token: $token, delivery: $delivery);
+		if ($repeat !== null) {
+			return $repeat;
 		}
 
-		$run = $this->startRun(
-			flowId: $trigger['flow'],
-			context: [
-				'payload' => $input,
-				FlowWebhookRequest::KEY => $call['request'],
-				'webhook' => ['nodeId' => $trigger['node'], 'deliveryId' => $delivery],
-			]
-		);
+		$run = $this->startRun(flowId: $trigger['flow'], context: self::runContext(trigger: $trigger, call: ['payload' => $input] + $call));
 		if ($run === null) {
 			return new JSONResponse(['error' => 'Not found'], Http::STATUS_NOT_FOUND);
 		}
 
-		if ($delivery !== '') {
-			$this->rememberDelivery(delivery: ['token' => $token, 'key' => $deliveryKey], runId: (string)$run->getUuid());
-		}
-
+		$this->rememberRun(delivery: ['token' => $token, 'id' => $delivery], run: $run);
 		return $run;
 	}//end queue()
+
+	/**
+	 * Remember the run a delivery id started, so a repeat answers 202 with it; a call without one is not remembered.
+	 *
+	 * @param array{token: string, id: string} $delivery The address token and the delivery id, '' when the call carries none.
+	 * @param FlowRun                          $run      The queued run.
+	 *
+	 * @return void
+	 */
+	private function rememberRun(array $delivery, FlowRun $run): void {
+		if ($delivery['id'] === '') {
+			return;
+		}
+
+		$key = ['token' => $delivery['token'], 'key' => self::deliveryKey(token: $delivery['token'], delivery: $delivery['id'])];
+		$this->rememberDelivery(delivery: $key, runId: (string)$run->getUuid());
+	}//end rememberRun()
+
+	/**
+	 * The 202 of a delivery id already seen at this address, or null.
+	 *
+	 * @param string $token    The address token.
+	 * @param string $delivery The delivery id, '' when the call carries none.
+	 *
+	 * @return JSONResponse|null
+	 */
+	private function repeatOf(string $token, string $delivery): ?JSONResponse {
+		if ($delivery === '') {
+			return null;
+		}
+
+		$seen = $this->seenDelivery(token: $token, deliveryKey: self::deliveryKey(token: $token, delivery: $delivery));
+		if ($seen === null) {
+			return null;
+		}
+
+		return new JSONResponse(['runId' => $seen], Http::STATUS_ACCEPTED);
+	}//end repeatOf()
+
+	/**
+	 * The key a delivery is remembered under: its id, scoped to the address.
+	 *
+	 * @param string $token    The address token.
+	 * @param string $delivery The delivery id.
+	 *
+	 * @return string
+	 */
+	private static function deliveryKey(string $token, string $delivery): string {
+		return md5($token . '|' . $delivery);
+	}//end deliveryKey()
+
+	/**
+	 * The context of a webhook run: the body, the bound request and the node and delivery it came through.
+	 *
+	 * @param array $trigger The stored trigger.
+	 * @param array $call    The parsed body under `payload`, the bound request and the delivery id.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private static function runContext(array $trigger, array $call): array {
+		return [
+			'payload' => $call['payload'],
+			FlowWebhookRequest::KEY => $call['request'],
+			'webhook' => ['nodeId' => $trigger['node'], 'deliveryId' => $call['delivery']],
+		];
+	}//end runContext()
 
 	/**
 	 * Queue the run of a flow, or null when it is refused.
@@ -216,6 +269,18 @@ final class FlowWebhookQueueing {
 			return;
 		}
 
+		$this->rememberDurably(delivery: $delivery, runId: $runId);
+	}//end rememberDelivery()
+
+	/**
+	 * Remember the run a delivery started in the durable store; a failure is logged, not thrown.
+	 *
+	 * @param array{token: string, key: string} $delivery The address token and the delivery key.
+	 * @param string                            $runId    The run uuid.
+	 *
+	 * @return void
+	 */
+	private function rememberDurably(array $delivery, string $runId): void {
 		try {
 			$this->deliveries->durable->remember(
 				scope: self::DELIVERY_SCOPE,
@@ -229,7 +294,7 @@ final class FlowWebhookQueueing {
 				context: ['file' => __FILE__, 'line' => __LINE__]
 			);
 		}
-	}//end rememberDelivery()
+	}//end rememberDurably()
 
 	/**
 	 * What a durable delivery record is bound to.
