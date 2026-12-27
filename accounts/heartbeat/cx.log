@@ -869,3 +869,5 @@ pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PA
 2026-12-27T04:26:21Z cx-4 end ConductionNL/openregister#16960 eight U08 slices (#18240 #18241 #18243 #18252 #18258 #18269 #18274 #18280); FIXED #17897 (conflict merge) and #17963 (gate-122 unit bounds, new ReindexObjectExtraction); #17405 #17444 red still external (gate 53 vendored schema, .github#1164)
 - 2026-12-27T04:26:21Z cx-4 run-end 41m reason:other: time used, review queue emptied twice, then eight cleanup slices stories:ConductionNL/openregister#16960
 2026-12-27T04:32:59Z cx-2 start pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
+2026-12-27T05:09:24Z cx-2 end ConductionNL/openregister#16960 five unit-size slices (#18301 #18324 #18338 #18348 #18370) ready, #18375 draft awaiting its controller test
+- 2026-12-27T05:09:24Z cx-2 run-end 38m reason:other: 45-minute budget nearly used, draft #18375 kept for the next cx run stories:ConductionNL/openregister#16960
