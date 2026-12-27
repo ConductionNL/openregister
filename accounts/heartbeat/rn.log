@@ -657,3 +657,5 @@ pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=prese
 - 2026-12-27T20:55:31Z rn-7 run-end 39m reason:other: 45-minute budget used stories:ConductionNL/portaliq#5264,ConductionNL/shillinq#4768
 2026-12-27T20:56:51Z rn-3 end ConductionNL/shillinq#4366 PR #4782 opened; stackiq#3133 closed as already done
 - 2026-12-27T20:56:51Z rn-3 run-end 25m reason:other: harness refused several Bash calls, stopped after two stories stories:ConductionNL/shillinq#4366,ConductionNL/stackiq#3133
+2026-12-27T21:10:42Z rn-3 end ConductionNL/shillinq#4686 PR #4787; portaliq#5640 PR #5679; opencatalogi#3998 PR #4029; shillinq#4366 PR #4782
+- 2026-12-27T21:10:42Z rn-3 run-end 25m reason:other: later claims lost races and the review queue was taken by other workers; stories:ConductionNL/shillinq#4366,ConductionNL/shillinq#4686,ConductionNL/portaliq#5640,ConductionNL/opencatalogi#3998,ConductionNL/stackiq#3133
