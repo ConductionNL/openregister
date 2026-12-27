@@ -827,3 +827,4 @@ pat-check jc3 as=juanclaude-conduction expected=none pat=present source=PAT type
 - 2026-12-27T06:55:31Z jc-8 run-end 43m reason:other: 45-minute budget used stories:ConductionNL/.github#1271,ConductionNL/thematiq#3754,ConductionNL/openregister#16981
 2026-12-27T06:57:40Z jc-5 start
 pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
+- 2026-12-27T07:00:28Z jc-5 run-end 12m reason:other: only red PRs 16887/17230 were failing on unrelated rate-limit unit tests (main flapped); re-ran failed jobs; stopping per runtime limits stories:ConductionNL/openregister#16887,ConductionNL/openregister#17230
