@@ -1232,7 +1232,6 @@
   "lib/Service/Rbac/TokenGrantIssue.php",
   "lib/Service/Rbac/TokenGrantSource.php",
   "lib/Service/Rbac/ViewShareResolver.php",
-  "lib/Service/Rbac/ViewerReachResolver.php",
   "lib/Service/RecordUpdate.php",
   "lib/Service/Reference/ReferenceCardDeclaration.php",
   "lib/Service/RegisterDescriptorServiceInterface.php",
@@ -1309,7 +1308,7 @@
  "exposed_loc": {
   "Compliance": 638,
   "Configuration": 121,
-  "Core": 14129,
+  "Core": 14041,
   "Files": 264,
   "Integrations": 2056,
   "Kernel": 14151,

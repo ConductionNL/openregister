@@ -33,7 +33,7 @@ use OCA\OpenRegister\Exception\RecordTemplateRefused;
 use OCA\OpenRegister\Service\Object\PermissionAsk;
 use OCA\OpenRegister\Service\Object\PermissionCheckInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\ViewerReach;
-use OCA\OpenRegister\Service\Rbac\ViewerReachResolver;
+use OCA\OpenRegister\Kernel\Contracts\Core\ViewerReachInterface;
 use OCA\OpenRegister\Service\Rbac\ViewShareResolver;
 use OCP\AppFramework\Db\DoesNotExistException;
 use Throwable;
@@ -81,14 +81,14 @@ class RecordTemplateService implements RecordTemplateStoreInterface {
 	 *
 	 * @param RecordTemplateCollaborators $store The template rows, the schema lookups and the log.
 	 * @param PermissionCheckInterface    $permissions Answers whether a caller may create in a schema.
-	 * @param ViewerReachResolver  $viewers     Validates shares against existing groups.
+	 * @param ViewerReachInterface      $viewers     Validates shares against existing groups.
 	 *
 	 * @spec openspec/specs/record-templates/spec.md#requirement-a-user-can-save-and-share-a-named-record-template
 	 */
 	public function __construct(
 		private readonly RecordTemplateCollaborators $store,
 		private readonly PermissionCheckInterface $permissions,
-		private readonly ViewerReachResolver $viewers,
+		private readonly ViewerReachInterface $viewers,
 	) {
 		$this->shares = new ViewShareResolver();
 		$this->input = new RecordTemplateInput(shareFindings: $this->viewers->shareFindings(...));

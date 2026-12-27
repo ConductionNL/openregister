@@ -1335,7 +1335,6 @@
   "lib/Service/Rbac/AuditRowWriter.php -> lib/Service/Rbac/RevealFlusher.php",
   "lib/Service/RecordTemplate/RecordTemplateService.php -> lib/Service/Rbac/ViewShareResolver.php",
   "lib/Service/RecordTemplate/RecordTemplateService.php -> lib/Service/Rbac/ViewerReach.php",
-  "lib/Service/RecordTemplate/RecordTemplateService.php -> lib/Service/Rbac/ViewerReachResolver.php",
   "lib/Service/RecordTemplate/RecordTemplateStoreInterface.php -> lib/Service/Rbac/ViewerReach.php",
   "lib/Service/Reference/ObjectPreviewFormatter.php -> lib/Service/DeepLinkRegistryService.php",
   "lib/Service/Reference/ObjectPreviewFormatter.php -> lib/Service/MdiIconRenderer.php",
