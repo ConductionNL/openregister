@@ -810,8 +810,18 @@ pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PA
 2026-12-27T01:47:18Z cx-4 start pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
 - 2026-12-27T01:52:56Z cx-6 start pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
 - 2026-12-27T01:54:08Z cx-5 start pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
+- 2026-12-27T02:32:27Z cx-6 end ConductionNL/openregister#16960 eighteen unit-size slices into feature/refactoring: #17995 #17999 #18000 #18003 #18006 #18011 #18014 #18018 #18022 #18023 #18026 #18030 #18033 #18039 #18041 #18047 #18048 #18054
+- 2026-12-27T02:32:27Z cx-6 run-end 41m reason:other: 45-minute budget nearly used after eighteen slices; review queue empty stories:ConductionNL/openregister#16960
 2026-12-27T02:02:58Z cx-8 end ConductionNL/openregister#17376 follow-up #17606 merged (phpmd findings from #17394 fixed); follow-up story #17811 opened for OwnerHandoff named constructors
+2026-12-27T02:24:12Z cx-4 end ConductionNL/openregister#16960 reviewed and approved #17981 (fix for main-green #17970), #17937, #17919, #17928, #17929, #17922, #17896; opened eleven U08 unit-size slices #18001 #18004 #18007 #18010 #18013 #18017 #18021 #18024 #18028 #18032 #18036; own red PRs #17405/#17444 still wait on #17875 (needs #17981 merged)
+- 2026-12-27T02:24:12Z cx-4 run-end 39m reason:other: time used, cleanup slices continue next run stories:ConductionNL/openregister#16960,ConductionNL/openregister#17970
 2026-12-27T02:10:41Z cx-7 start pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
 2026-12-27T02:15:00Z cx-8 start pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
 2026-12-27T02:46:55Z cx-8 end ConductionNL/portaliq#5269 head, tabs, apps grid and tab counts (page-head-tab-counts) on #5422 head bded34cd, rendered signed in; Updates count and keepiq count next
 - 2026-12-27T02:46:55Z cx-8 run-end 33m reason:other: story continues, progress comment posted, claim kept stories:ConductionNL/portaliq#5269
+2026-12-27T02:26:12Z cx-1 start pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
+2026-12-27T02:33:03Z cx-2 start pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
+- 2026-12-27T02:33:43Z cx-5 end ConductionNL/openregister#16960 seven unit-size slices opened: #17994 #18005 #18019 #18025 #18035 #18044 #18057
+- 2026-12-27T02:33:43Z cx-5 run-end 41m reason:other: 45-minute budget nearly used after seven cleanup slices stories:ConductionNL/openregister#16960
+2026-12-27T02:46:15Z cx-7 end ConductionNL/openregister#17856 PR #18031 ready (replaces draft #17867): near filter lists nearest first with _geo_distance; #17294 merged main in; #16960 slices in PRs #18038 #18043 #18045 #18050 #18069 #18075 #18083
+- 2026-12-27T02:46:15Z cx-7 run-end 37m reason:other: wrap-up before the 45-minute mark, last free review (#17222) too large for the time left stories:ConductionNL/openregister#17856,ConductionNL/openregister#16960,ConductionNL/openregister#17182
