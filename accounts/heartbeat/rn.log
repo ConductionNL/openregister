@@ -419,6 +419,8 @@ pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=prese
 2026-12-27T10:16:06Z rn-7 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-27T10:33:42Z rn-1 start
 pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-27T11:06:09Z rn-1 end ConductionNL/openregister#16963 21 slice PRs into feature/refactoring (U11 complexity), progress comment posted, claim released
+- 2026-12-27T11:06:09Z rn-1 run-end 38m reason:other: ladder worked, 21 refactor slices pushed, stopped before 45m to save state stories:ConductionNL/openregister#16963,ConductionNL/.github#1274
 2026-12-27T10:40:51Z rn-2 start pat-check rn as=reinecluade-conduction verdict=NO-GRAPHQL
 2026-12-27T10:47:22Z rn-3 start
 pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
