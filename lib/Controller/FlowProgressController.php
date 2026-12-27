@@ -66,18 +66,16 @@ class FlowProgressController extends Controller {
 	/**
 	 * Constructor.
 	 *
-	 * @param IRequest               $request  The request.
-	 * @param FlowServiceInterface   $flows    Reads flows with the caller's organisation guard.
-	 * @param FlowAccessInterface    $access   The session user and their rights.
-	 * @param FlowProgressService    $progress Adds up runs, steps and tasks.
-	 * @param TaskTemporalProjection $temporal The clock the window ends at by default.
+	 * @param IRequest             $request  The request.
+	 * @param FlowServiceInterface $flows    Reads flows with the caller's organisation guard.
+	 * @param FlowAccessInterface  $access   The session user and their rights.
+	 * @param FlowProgressService  $progress Adds up runs, steps and tasks.
 	 */
 	public function __construct(
 		IRequest $request,
 		private readonly FlowServiceInterface $flows,
 		private readonly FlowAccessInterface $access,
 		private readonly FlowProgressService $progress,
-		private readonly TaskTemporalProjection $temporal,
 	) {
 		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
 	}//end __construct()
@@ -166,7 +164,8 @@ class FlowProgressController extends Controller {
 		return new FlowProgressPeriod(
 			from: $this->stringParam(name: 'from'),
 			to: $this->stringParam(name: 'to'),
-			now: $this->temporal->now()
+			// The tasks' clock, so the window ends where their deadlines are measured.
+			now: (new TaskTemporalProjection())->now()
 		);
 	}//end period()
 
