@@ -30,6 +30,7 @@ use OCA\OpenRegister\Kernel\Contracts\Core\ObjectTablesInterface;
 use OCA\OpenRegister\Kernel\Contracts\ObjectIndexInvalidatorInterface;
 use OCA\OpenRegister\Db\RegisterSchema;
 use OCA\OpenRegister\Db\Schema;
+use OCA\OpenRegister\Kernel\Contracts\Core\TableCatalogueInterface;
 use OCP\IConfig;
 use OCP\IDBConnection;
 use Psr\Log\LoggerInterface;
@@ -83,6 +84,7 @@ class SchemaTableMigrator {
 	 * @param ObjectTablesInterface    $tables      Magic-table DDL and introspection (the Core tables port).
 	 * @param LoggerInterface $logger      Audit trail for every mutation.
 	 * @param ObjectIndexInvalidatorInterface|null $objectIndex Marked incomplete when rows move between tables.
+	 * @param TableCatalogueInterface|null         $sqliteCatalogue Answers the table-exists check on SQLite, which has no information_schema.
 	 *
 	 * @return void
 	 */
@@ -92,6 +94,7 @@ class SchemaTableMigrator {
 		private readonly ObjectTablesInterface $tables,
 		private readonly LoggerInterface $logger,
 		private readonly ?ObjectIndexInvalidatorInterface $objectIndex=null,
+		private readonly ?TableCatalogueInterface $sqliteCatalogue=null,
 	) {
 	}//end __construct()
 
@@ -518,6 +521,10 @@ class SchemaTableMigrator {
 	 * @return bool True when it exists.
 	 */
 	private function tableExists(string $table): bool {
+		if ($this->sqliteCatalogue !== null && $this->sqliteCatalogue->applies() === true) {
+			return $this->sqliteCatalogue->tableExists(fullTableName: $table);
+		}
+
 		try {
 			$stmt = $this->db->prepare(
 				'SELECT 1 FROM information_schema.tables WHERE table_name = ? AND table_schema = ' . $this->currentSchemaFunction() . ' LIMIT 1'
