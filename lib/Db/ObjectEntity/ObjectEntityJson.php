@@ -23,6 +23,8 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Db\ObjectEntity;
 
 use DateTimeInterface;
+use OCA\OpenRegister\Db\EmptyJsonHydration;
+use OCA\OpenRegister\Db\ObjectEntity;
 
 /**
  * The `@self` form of an object, in its fixed key order: identity, ownership,
@@ -31,6 +33,7 @@ use DateTimeInterface;
  * It reads the entity's field values by name, so the entity hands over
  * `get_object_vars($this)` and keeps no serialisation code of its own. The
  * collection fields read as `[]` when unset, as the entity's getters return them.
+ * The other way round, it fills an entity from such an array (`hydrate()`).
  *
  * @spec exclude object plumbing moved out of the entity, not a capability of its own
  */
@@ -55,6 +58,20 @@ final class ObjectEntityJson {
 		'retention',
 		'tmlo',
 	];
+
+	/**
+	 * Fill an entity from an array of field values through its setters (see EmptyJsonHydration).
+	 *
+	 * @param ObjectEntity         $entity The entity to fill.
+	 * @param array<string, mixed> $object The field values by name.
+	 *
+	 * @return void
+	 *
+	 * @spec exclude object plumbing moved out of the entity, not a capability of its own
+	 */
+	public function hydrate(ObjectEntity $entity, array $object): void {
+		(new EmptyJsonHydration())->hydrate(entity: $entity, object: $object);
+	}//end hydrate()
 
 	/**
 	 * The persisted part of `@self`: identity, ownership and lifecycle.
