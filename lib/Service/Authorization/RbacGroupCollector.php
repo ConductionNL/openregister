@@ -32,12 +32,14 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Authorization;
 
+use OCA\OpenRegister\Kernel\Contracts\Core\DeclaredGroupCollectorInterface;
+
 /**
  * Collects declared RBAC group ids from OAS-shaped configuration documents.
  *
  * @spec openspec/specs/rbac-scopes/spec.md
  */
-class RbacGroupCollector {
+class RbacGroupCollector implements DeclaredGroupCollectorInterface {
 
 	/**
 	 * Principals that are never provisionable as Nextcloud groups.
