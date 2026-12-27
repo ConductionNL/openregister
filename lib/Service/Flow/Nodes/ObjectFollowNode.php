@@ -208,28 +208,51 @@ class ObjectFollowNode implements
 	 */
 	#[\Override]
 	public function configForm(): array {
-		return [
-			[
-				'key' => 'uuid',
-				'label' => $this->l10n->t('Object'),
-				'type' => 'text',
-				'help' => $this->l10n->t('Which object to follow. Leave empty for the object the step receives.'),
-			],
-			[
-				'key' => 'userId',
-				'label' => $this->l10n->t('User'),
-				'type' => 'text',
-				'help' => $this->l10n->t('The account that follows the object. It can use fields of the item, such as {{watcher}}.'),
-				'required' => true,
-			],
-			[
-				'key' => 'notify',
-				'label' => $this->l10n->t('Send notifications'),
-				'type' => 'boolean',
-				'help' => $this->l10n->t('Optional. Leave unset to keep the default, or an existing follow\'s choice.'),
-			],
-		];
+		return [$this->objectField(), $this->userField(), $this->notifyField()];
 	}//end configForm()
+
+	/**
+	 * The form field naming the object to follow.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function objectField(): array {
+		return [
+			'key' => 'uuid',
+			'label' => $this->l10n->t('Object'),
+			'type' => 'text',
+			'help' => $this->l10n->t('Which object to follow. Leave empty for the object the step receives.'),
+		];
+	}//end objectField()
+
+	/**
+	 * The form field naming the account that follows.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function userField(): array {
+		return [
+			'key' => 'userId',
+			'label' => $this->l10n->t('User'),
+			'type' => 'text',
+			'help' => $this->l10n->t('The account that follows the object. It can use fields of the item, such as {{watcher}}.'),
+			'required' => true,
+		];
+	}//end userField()
+
+	/**
+	 * The form field switching notifications.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function notifyField(): array {
+		return [
+			'key' => 'notify',
+			'label' => $this->l10n->t('Send notifications'),
+			'type' => 'boolean',
+			'help' => $this->l10n->t('Optional. Leave unset to keep the default, or an existing follow\'s choice.'),
+		];
+	}//end notifyField()
 
 	/**
 	 * Refuse a configuration the run could not act on.
@@ -305,12 +328,8 @@ class ObjectFollowNode implements
 		foreach ($call->items as $index => $item) {
 			$json = ObjectStepTarget::jsonOf(item: $item);
 			$uuid = ObjectStepTarget::uuidOf(json: $json, configured: ($call->config['uuid'] ?? null));
-			if ($uuid === '') {
-				throw new RuntimeException($this->l10n->t('Item %s names no object to follow: it has no uuid and the step names none.', [(string)$index]));
-			}
-
-			$refusal = $this->l10n->t('This flow run may not change object %s, so it cannot add a follower to it.', [$uuid]);
-			$this->rights->requireUpdate(uuid: $uuid, actor: $actor, refusal: $refusal);
+			$this->requireUuid(uuid: $uuid, index: $index);
+			$this->requireChangeable(uuid: $uuid, actor: $actor);
 			$userId          = ObjectStepTarget::rendered(template: $call->config['userId'], json: $json);
 			$follower        = $this->people->enabled(uid: $userId);
 			$json['_follow'] = ['userId' => $userId] + $this->follow(uuid: $uuid, follower: $follower, notify: ($call->config['notify'] ?? null));
@@ -319,6 +338,35 @@ class ObjectFollowNode implements
 
 		return $out;
 	}//end followAll()
+
+	/**
+	 * Refuse an item that names no object to follow.
+	 *
+	 * @param string     $uuid  The object uuid the item resolved to.
+	 * @param int|string $index The item's index.
+	 *
+	 * @return void
+	 *
+	 * @throws RuntimeException When the uuid is empty.
+	 */
+	private function requireUuid(string $uuid, int|string $index): void {
+		if ($uuid === '') {
+			throw new RuntimeException($this->l10n->t('Item %s names no object to follow: it has no uuid and the step names none.', [(string)$index]));
+		}
+	}//end requireUuid()
+
+	/**
+	 * Refuse an object this flow run may not change.
+	 *
+	 * @param string $uuid  The object uuid.
+	 * @param IUser  $actor The account the flow runs as.
+	 *
+	 * @return void
+	 */
+	private function requireChangeable(string $uuid, IUser $actor): void {
+		$refusal = $this->l10n->t('This flow run may not change object %s, so it cannot add a follower to it.', [$uuid]);
+		$this->rights->requireUpdate(uuid: $uuid, actor: $actor, refusal: $refusal);
+	}//end requireChangeable()
 
 	/**
 	 * Make one account follow one object, unless it may not.
