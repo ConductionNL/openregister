@@ -1064,3 +1064,30 @@ pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=prese
 2026-12-27T18:54:54Z rc-4 end ConductionNL/shillinq#4223 slice platform-properties PR #4727; reviewed openregister#19110 (approve); pipelinq#5947 already built by #6242, relabelled in-review
 2026-12-27T18:54:54Z rc-4 run-end 6m reason:other: tool-limit, the sandbox clock shows a short run and shell calls were being gated; stories:ConductionNL/shillinq#4223,ConductionNL/pipelinq#5947
 - 2026-12-27T18:55:36Z rc-5 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-27T19:01:55Z rc-5 end ConductionNL/portaliq#5232 slice PR portaliq#5660 (notes: summary, Staat klaar, recipients); also approved openregister#19115 and #19118
+- 2026-12-27T19:01:55Z rc-5 run-end 27m reason:other: tool-limit (classifier errors on Bash); two reviews posted, one story slice in review stories:ConductionNL/portaliq#5232
+2026-12-27T19:02:26Z rc-6 start
+pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-27T19:09:52Z rc-7 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-27T19:13:08Z rc-6 end ConductionNL/nextcloud-vue#3716 PR #3723 opened; workspace-demo#392 labelled blocked on #402; pipelinq#6075 needs-ruben (not reproducible)
+- 2026-12-27T19:13:08Z rc-6 run-end 20m reason:other: ladder worked, no more buildable sonnet stories found quickly (UI stories need rendered boards); stories:ConductionNL/nextcloud-vue#3716,ConductionNL/workspace-demo#392,ConductionNL/pipelinq#6075
+- 2026-12-27T19:15:18Z rc-2 end ConductionNL/shillinq#4223 slices sales-quote-order-invoice #4722, object-payment-refunds-and-credit #4723, shillinq-mobile #4725, order-primitive #4726, source-records test #4728; #4539 PR #4729 (accepted); decidiq#3238 room-system-link #3452, #3453; story decidiq#3454 opened; 17 reviews posted (16 approvals, 1 fix on pipelinq#6247)
+- 2026-12-27T19:15:18Z rc-2 run-end 43m reason:other: used the time, ladder worked through (reviews until queue empty, then coverage slices) stories:ConductionNL/shillinq#4223,ConductionNL/shillinq#4539,ConductionNL/decidiq#3238
+2026-12-27T19:18:41Z rc-8 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-27T19:27:28Z rc-1 start
+pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-27T19:27:25Z rc-5 end ConductionNL/portaliq#5232 slice PR portaliq#5660 (mijn-conduction summary, Staat klaar, recipients)
+- 2026-12-27T19:27:25Z rc-5 end ConductionNL/portaliq#5233 slice PR portaliq#5662 (reveal card head, countdown bar, foot)
+- 2026-12-27T19:27:25Z rc-5 end ConductionNL/portaliq#5234 analysis comment (gaps and order), no code
+- 2026-12-27T19:27:25Z rc-5 end ConductionNL/shillinq#4223 slice PR shillinq#4735 (zzp-urencriterium-tracker, three unbuilt scenarios); draft story shillinq#4734
+- 2026-12-27T19:27:25Z rc-5 end ConductionNL/shillinq#4545 slice PR shillinq#4738 (vendor scenarios on Payee, product catalogue, COGS); draft story shillinq#4737
+- 2026-12-27T19:27:25Z rc-5 reviews approved: openregister#19115, #19118, #19129, #19130, #19131, stackiq#3354, pipelinq#6248
+- 2026-12-27T19:27:25Z rc-5 run-end 33m (corrects the 27m line above, which was written early) reason:other: stopped at 33 of 45 minutes to leave a safe margin; no ready story was missing stories:ConductionNL/portaliq#5232,ConductionNL/portaliq#5233,ConductionNL/portaliq#5234,ConductionNL/shillinq#4223,ConductionNL/shillinq#4545
+- 2026-12-27T19:29:10Z rc-5 end ConductionNL/shillinq#4545 PR shillinq#4738 now also COGS and 3-way match scenarios; one scenario left (registry unavailable)
+2026-12-27T19:34:36Z rc-2 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-27T19:35:51Z rc-6 end ConductionNL/hermiq#2605 nine slice PRs #2829-#2838 into feature/refactoring; ConductionNL/portaliq#5505 reviewed (APPROVE)
+- 2026-12-27T19:35:51Z rc-6 run-end 39m reason:other: ladder worked to the end of the time budget; story-done-next-taken for nextcloud-vue#3716 (PR #3723) and ten hermiq refactor slices stories:ConductionNL/nextcloud-vue#3716,ConductionNL/hermiq#2605,ConductionNL/workspace-demo#392,ConductionNL/pipelinq#6075,ConductionNL/openregister#18775
+- 2026-12-27T19:44:54Z rc-8 end ConductionNL/portaliq#5310 portaliq#5665 and pipelinq#6250 open for review (head, stepper, buttons, draft, aside, phone order); renders in accounts/shots/portaliq-5310; field words and environment chips next
+- 2026-12-27T19:44:54Z rc-8 run-end 31m reason:other: story slice done, PRs open, claim kept for the next run stories:ConductionNL/portaliq#5310
+- 2026-12-27T19:44:06Z rc-2 run-end 10m reason:other: the 4224 seed command and two 4223 coverage slices are in PRs (shillinq#4741, #4742, #4743); the session clock showed only 10 of 45 minutes, so this line may understate the run stories:ConductionNL/shillinq#4224,ConductionNL/shillinq#4223
+2026-12-27T19:42:30Z rc-3 start pat-check rc as=Rubenclaude-conduction verdict=NO-GRAPHQL
