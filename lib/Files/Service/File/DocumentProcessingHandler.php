@@ -615,10 +615,8 @@ class DocumentProcessingHandler implements DocumentProcessingHandlerInterface {
 		$output = null;
 		try {
 			$source = $message->getParent()->newFile($stem . '.' . $extension, $attachment->content);
-			$output = $this->replaceDocument(
-				job: (new DocumentReplacement(node: $source, replacements: $replacements, outputName: $stem . '_anonymized.' . $extension))
-					->withPdfOptions(strict: true, preserveStructure: null)
-			);
+			$job    = new DocumentReplacement(node: $source, replacements: $replacements, outputName: $stem . '_anonymized.' . $extension);
+			$output = $this->replaceDocument(job: $job->withPdfOptions(strict: true, preserveStructure: null));
 
 			return self::stringContentOf(file: $output);
 		} finally {
@@ -1066,21 +1064,34 @@ class DocumentProcessingHandler implements DocumentProcessingHandlerInterface {
 			return;
 		}
 
+		$burn = static fn (): string => $images->burnEmbeddedImages(
+			bytes: (string)$output->getContent(),
+			mimeType: (string)$source->getMimeType(),
+			regions: $regions,
+			fileName: $source->getName()
+		);
+		$output->putContent(self::burnedOrDeleted(output: $output, burn: $burn));
+		$this->markStepRan(step: PipelineSteps::IMAGE_BURNER);
+	}//end burnEmbeddedImages()
+
+	/**
+	 * The burned bytes, or the output deleted and the refusal rethrown, so no half-redacted copy is left behind.
+	 *
+	 * @param File                  $output The `_anonymized` output the bytes are for.
+	 * @param \Closure(): string    $burn   Burns the regions and returns the new bytes.
+	 *
+	 * @throws ImageRegionNotBurnableException When a region cannot be burned.
+	 *
+	 * @return string
+	 */
+	private static function burnedOrDeleted(File $output, \Closure $burn): string {
 		try {
-			$burned = $images->burnEmbeddedImages(
-				bytes: (string)$output->getContent(),
-				mimeType: (string)$source->getMimeType(),
-				regions: $regions,
-				fileName: $source->getName()
-			);
+			return $burn();
 		} catch (ImageRegionNotBurnableException $e) {
 			$output->delete();
 			throw $e;
 		}
-
-		$output->putContent($burned);
-		$this->markStepRan(step: PipelineSteps::IMAGE_BURNER);
-	}//end burnEmbeddedImages()
+	}//end burnedOrDeleted()
 
 	/**
 	 * The decided regions to burn into a file's embedded images, after placing a scan's text findings.

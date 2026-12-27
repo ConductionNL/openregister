@@ -126,20 +126,22 @@ final class FolderAccessDeniedAuditListener implements IEventListener {
 		$auditTrail->setSession('');
 		$auditTrail->setCreated(new DateTime());
 		$auditTrail->setChanged(['folder' => $denial->folderId, 'reason' => $denial->reason]);
-		self::scopeTo(auditTrail: $auditTrail, denial: $denial);
 
-		return $auditTrail;
+		return self::withScope(auditTrail: $auditTrail, denial: $denial);
 	}//end auditEntry()
 
 	/**
-	 * Name the object, register and schema the denial concerns, where it names them.
+	 * The entry with the denied object's uuid, register and schema set, each
+	 * only when the denial names it, so an unnamed one keeps the column default.
 	 *
 	 * @param AuditTrail              $auditTrail The entry being built.
 	 * @param FolderAccessDeniedEvent $denial     The denial.
 	 *
-	 * @return void
+	 * @return AuditTrail The same entry.
+	 *
+	 * @spec openspec/specs/self-folder-access-control/spec.md
 	 */
-	private static function scopeTo(AuditTrail $auditTrail, FolderAccessDeniedEvent $denial): void {
+	private static function withScope(AuditTrail $auditTrail, FolderAccessDeniedEvent $denial): AuditTrail {
 		if ($denial->objectUuid !== null) {
 			$auditTrail->setObjectUuid($denial->objectUuid);
 		}
@@ -151,5 +153,7 @@ final class FolderAccessDeniedAuditListener implements IEventListener {
 		if ($denial->schema !== null) {
 			$auditTrail->setSchema($denial->schema);
 		}
-	}//end scopeTo()
+
+		return $auditTrail;
+	}//end withScope()
 }//end class

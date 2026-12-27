@@ -86,28 +86,63 @@ final class TimeCaptureEndpoint {
 	 */
 	public function answer(ObjectEntity $object, LinkTarget $target, string $table): JSONResponse {
 		$capture = $this->capture ?? throw new Exception('Time capture is not available', 503);
-		[$register, $schema] = array_pad(explode('/', $table, 2), 2, '');
-		$time = CapturedTime::fromFields(fields: $this->request->getParams(), taskName: (string)($object->getName() ?? $object->getUuid()));
+		$time    = CapturedTime::fromFields(fields: $this->request->getParams(), taskName: (string)($object->getName() ?? $object->getUuid()));
 
 		try {
 			$result = $this->idempotency->run(
-				request: new IntegrationCreateRequest(
-					key: $this->idempotencyKey(),
-					integrationId: self::INTEGRATION_ID,
-					object: new ObjectRef(register: $register, schema: $schema, id: (string)$object->getUuid()),
-					payload: self::payloadOf(time: $time)
-				),
+				request: $this->createRequest(ref: self::objectRef(object: $object, table: $table), time: $time),
 				create: fn (): array => $capture->capture(target: $target, time: $time)->jsonSerialize()
 			);
 		} catch (IdempotencyConflictException $e) {
 			return new JSONResponse(['error' => $e->getMessage()], 409);
 		}
 
+		return self::created(result: $result);
+	}//end answer()
+
+	/**
+	 * The object as a reference in its register and schema.
+	 *
+	 * @param ObjectEntity $object The object the time is captured on.
+	 * @param string       $table  The object's table, `register/schema`.
+	 *
+	 * @return ObjectRef
+	 */
+	private static function objectRef(ObjectEntity $object, string $table): ObjectRef {
+		[$register, $schema] = array_pad(explode('/', $table, 2), 2, '');
+		return new ObjectRef(register: $register, schema: $schema, id: (string)$object->getUuid());
+	}//end objectRef()
+
+	/**
+	 * The idempotent create request for one captured time.
+	 *
+	 * @param ObjectRef    $ref  The object the time is captured on.
+	 * @param CapturedTime $time The captured time.
+	 *
+	 * @return IntegrationCreateRequest
+	 */
+	private function createRequest(ObjectRef $ref, CapturedTime $time): IntegrationCreateRequest {
+		return new IntegrationCreateRequest(
+			key: $this->idempotencyKey(),
+			integrationId: self::INTEGRATION_ID,
+			object: $ref,
+			payload: self::payloadOf(time: $time)
+		);
+	}//end createRequest()
+
+	/**
+	 * The 201 answer, saying whether it replays an earlier capture.
+	 *
+	 * @param array{answer: mixed, replayed: bool} $result The idempotent run's result.
+	 *
+	 * @return JSONResponse
+	 */
+	private static function created(array $result): JSONResponse {
 		$response = new JSONResponse($result['answer'], 201);
 		$response->addHeader('Idempotent-Replayed', json_encode($result['replayed']));
 
 		return $response;
-	}//end answer()
+	}//end created()
 
 	/**
 	 * What a repeated key must match: the capture as it was read, not the raw body.
