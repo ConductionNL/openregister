@@ -531,7 +531,7 @@ class DocumentProcessingHandler implements DocumentProcessingHandlerInterface {
 		$this->runProfile = $request->options->profile;
 		$replacements = $this->replacementsForRequest(request: $request, fileId: $fileId);
 
-		$result = $this->emlRedactor(message: $file, replacements: $replacements)->redact(structure: $parser->parse(file: $file));
+		$result = $this->attachmentRedactions()->redactorFor(message: $file, replacements: $replacements)->redact(structure: $parser->parse(file: $file));
 		$this->markStepRan(step: PipelineSteps::ANONYMISER);
 
 		$this->markAnonymizedWhenReplaced(fileId: $fileId, replacements: $replacements);
@@ -540,6 +540,18 @@ class DocumentProcessingHandler implements DocumentProcessingHandlerInterface {
 
 		return $result;
 	}//end anonymizeEmlStructured()
+
+	/**
+	 * The redactor of e-mail attachments, running each through this handler's document redactor.
+	 *
+	 * @return EmlAttachmentRedactions
+	 */
+	private function attachmentRedactions(): EmlAttachmentRedactions {
+		return new EmlAttachmentRedactions(
+			replaceDocument: fn (DocumentReplacement $job): File => $this->replaceDocument(job: $job),
+			logger: $this->logger
+		);
+	}//end attachmentRedactions()
 
 	/**
 	 * The e-mail parser.
@@ -570,132 +582,6 @@ class DocumentProcessingHandler implements DocumentProcessingHandlerInterface {
 			$this->markAnonymized(fileId: $fileId);
 		}
 	}//end markAnonymizedWhenReplaced()
-
-	/**
-	 * The redactor of one e-mail message: its parts and headers take the map, its
-	 * Word and PDF attachments go through the existing redactor.
-	 *
-	 * @param File                  $message      The message file the attachments are materialised beside.
-	 * @param array<string, string> $replacements The value-to-placeholder map.
-	 *
-	 * @return EmlRedactor The redactor.
-	 */
-	private function emlRedactor(File $message, array $replacements): EmlRedactor {
-		return new EmlRedactor(
-			replacements: $replacements,
-			documents: fn (EmlAttachment $attachment, int $index): ?string => $this->redactAttachmentBytes(
-				message: $message,
-				attachment: $attachment,
-				replacements: $replacements,
-				index: $index
-			),
-			logger: $this->logger
-		);
-	}//end emlRedactor()
-
-	/**
-	 * Run one Word or PDF attachment through the existing redactor and hand back its bytes.
-	 *
-	 * The decoded bytes are written beside the message under a unique name,
-	 * redacted to a second file, read and both files removed, whatever happens.
-	 *
-	 * @param File                  $message      The message the attachment came from.
-	 * @param EmlAttachment         $attachment   The attachment.
-	 * @param array<string, string> $replacements The message's map.
-	 * @param int                   $index        The attachment's position.
-	 *
-	 * @return string|null The redacted bytes, or null when there are none.
-	 *
-	 * @spec openspec/specs/eml-anonymisation/spec.md#requirement-each-attachment-must-be-redacted-by-the-matching-existing-per-format-redactor-on-its-decoded-bytes
-	 */
-	private function redactAttachmentBytes(File $message, EmlAttachment $attachment, array $replacements, int $index): ?string {
-		$extension = $this->attachmentExtension(attachment: $attachment);
-		$stem      = self::attachmentStem(message: $message, index: $index);
-		$source = null;
-		$output = null;
-		try {
-			$source = $message->getParent()->newFile($stem . '.' . $extension, $attachment->content);
-			$job    = new DocumentReplacement(node: $source, replacements: $replacements, outputName: $stem . '_anonymized.' . $extension);
-			$output = $this->replaceDocument(job: $job->withPdfOptions(strict: true, preserveStructure: null));
-
-			return self::stringContentOf(file: $output);
-		} finally {
-			$this->removeTemporaryAttachmentFiles(files: [$output, $source], index: $index);
-		}
-	}//end redactAttachmentBytes()
-
-	/**
-	 * The unique hidden name stem for one attachment's temporary files beside its message.
-	 *
-	 * @param File $message The message the attachment came from.
-	 * @param int  $index   The attachment's position.
-	 *
-	 * @return string
-	 *
-	 * @spec openspec/specs/eml-anonymisation/spec.md#requirement-each-attachment-must-be-redacted-by-the-matching-existing-per-format-redactor-on-its-decoded-bytes
-	 */
-	private static function attachmentStem(File $message, int $index): string {
-		return '.eml-attachment-' . $message->getId() . '-' . $index . '-' . bin2hex(random_bytes(4));
-	}//end attachmentStem()
-
-	/**
-	 * A file's content when it reads as a string, else null.
-	 *
-	 * @param File $file The file.
-	 *
-	 * @return string|null
-	 *
-	 * @spec openspec/specs/eml-anonymisation/spec.md#requirement-each-attachment-must-be-redacted-by-the-matching-existing-per-format-redactor-on-its-decoded-bytes
-	 */
-	private static function stringContentOf(File $file): ?string {
-		$content = $file->getContent();
-		if (is_string($content) === false) {
-			return null;
-		}
-
-		return $content;
-	}//end stringContentOf()
-
-	/**
-	 * The extension an attachment is redacted under: its own, else docx for a Word type, else pdf.
-	 *
-	 * @param EmlAttachment $attachment The attachment.
-	 *
-	 * @return string The extension.
-	 */
-	private function attachmentExtension(EmlAttachment $attachment): string {
-		$extension = strtolower(pathinfo($attachment->filename, PATHINFO_EXTENSION));
-		if ($extension !== '') {
-			return $extension;
-		}
-
-		if (str_contains(strtolower($attachment->mimeType), 'word') === true) {
-			return 'docx';
-		}
-
-		return 'pdf';
-	}//end attachmentExtension()
-
-	/**
-	 * Remove the temporary files of one attachment, logging any that cannot be removed.
-	 *
-	 * @param array<int, File|null> $files The files; null where none was written.
-	 * @param int                   $index The attachment's position.
-	 *
-	 * @return void
-	 */
-	private function removeTemporaryAttachmentFiles(array $files, int $index): void {
-		foreach ($files as $temporary) {
-			try {
-				$temporary?->delete();
-			} catch (Throwable $e) {
-				$this->logger->warning(
-					message: '[DocumentProcessingHandler] A temporary attachment file could not be removed',
-					context: ['index' => $index, 'error' => $e::class]
-				);
-			}
-		}
-	}//end removeTemporaryAttachmentFiles()
 
 	/**
 	 * Whether a node is an e-mail message: its MIME type, else its `.eml` extension.
