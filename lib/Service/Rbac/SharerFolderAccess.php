@@ -15,7 +15,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/object-level-sharing-and-private-scope/specs/object-level-sharing/spec.md
+ * @spec openspec/specs/object-level-sharing/spec.md
  */
 
 declare(strict_types=1);
@@ -46,7 +46,7 @@ use Throwable;
  * made on the folder end with it: a share is made in its sharer's name and is
  * revoked with them.
  *
- * @spec openspec/changes/object-level-sharing-and-private-scope/specs/object-level-sharing/spec.md
+ * @spec openspec/specs/object-level-sharing/spec.md
  *
  * @SuppressWarnings(PHPMD.CouplingBetweenObjects) It spans core's share surface (manager, share, attributes,
  * the already-shared refusal), the mounts that make a new view count in the request, and the two answers it
@@ -98,7 +98,7 @@ class SharerFolderAccess {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/object-level-sharing-and-private-scope/specs/object-level-sharing/spec.md
+	 * @spec openspec/specs/object-level-sharing/spec.md
 	 */
 	public function ensureFor(ObjectEntity $object, Folder $folder, string $uid, int $permissions): void {
 		$owner = $folder->getOwner()?->getUID();
@@ -172,7 +172,7 @@ class SharerFolderAccess {
 	 *
 	 * @return int The view's permission mask.
 	 *
-	 * @spec openspec/changes/object-level-sharing-and-private-scope/specs/object-level-sharing/spec.md
+	 * @spec openspec/specs/object-level-sharing/spec.md
 	 */
 	private static function viewRights(int $held): int {
 		return ($held | Constants::PERMISSION_SHARE);
@@ -186,7 +186,7 @@ class SharerFolderAccess {
 	 *
 	 * @return int How many views were ended.
 	 *
-	 * @spec openspec/changes/object-level-sharing-and-private-scope/specs/object-level-sharing/spec.md
+	 * @spec openspec/specs/object-level-sharing/spec.md
 	 */
 	public function endViewOf(ObjectEntity $object, string $uid): int {
 		try {
@@ -211,7 +211,7 @@ class SharerFolderAccess {
 	 *
 	 * @return IShare[] The views.
 	 *
-	 * @spec openspec/changes/object-level-sharing-and-private-scope/specs/object-level-sharing/spec.md
+	 * @spec openspec/specs/object-level-sharing/spec.md
 	 */
 	public function allViews(string $owner): array {
 		return array_values(
@@ -230,7 +230,7 @@ class SharerFolderAccess {
 	 *
 	 * @return int How many views were ended.
 	 *
-	 * @spec openspec/changes/object-level-sharing-and-private-scope/specs/object-level-sharing/spec.md
+	 * @spec openspec/specs/object-level-sharing/spec.md
 	 */
 	public function endStaleViews(?ObjectEntity $object, array $views): int {
 		$ended = 0;
@@ -277,7 +277,7 @@ class SharerFolderAccess {
 	 *
 	 * @return int How many views were ended.
 	 *
-	 * @spec openspec/changes/object-level-sharing-and-private-scope/specs/object-level-sharing/spec.md
+	 * @spec openspec/specs/object-level-sharing/spec.md
 	 */
 	public function endAllViewsOf(string $uid): int {
 		$views = array_values(

@@ -208,6 +208,20 @@ class ExampleSetAdminServiceTest extends TestCase {
 		$this->assertSame(1000, $run['finishedAt']);
 	}
 
+	public function testRunQueuedRecordsThePeakMemoryAndTheLimit(): void {
+		$this->lock->method('hold')->willReturn(true);
+		$this->service->start(action: 'remove', set: 'conduction', adopt: []);
+		$this->remover->method('remove')
+			->willReturn(['installed' => true, 'removed' => ['objects' => 3], 'left' => [], 'failed' => []]);
+
+		$this->service->runQueued(set: 'conduction');
+
+		$run = $this->service->status(set: 'conduction');
+		$this->assertIsInt($run['peakMemory']);
+		$this->assertGreaterThan(0, $run['peakMemory']);
+		$this->assertSame((string) ini_get('memory_limit'), $run['memoryLimit']);
+	}
+
 	public function testRunQueuedIgnoresASetThatIsNotQueued(): void {
 		$this->installer->expects($this->never())->method('install');
 		$this->remover->expects($this->never())->method('remove');
@@ -245,7 +259,7 @@ class ExampleSetAdminServiceTest extends TestCase {
 	}
 
 	/**
-	 * @spec openspec/changes/example-sets-from-config/specs/example-sets/spec.md#requirement-a-run-password-is-given-to-the-sets-own-accounts-and-never-recorded
+	 * @spec openspec/specs/example-sets/spec.md#requirement-a-run-password-is-given-to-the-sets-own-accounts-and-never-recorded
 	 */
 	public function testARunPasswordIsSealedWhileQueuedAndReachesTheInstallerOnly(): void {
 		$this->lock->method('hold')->willReturn(true);
@@ -268,7 +282,7 @@ class ExampleSetAdminServiceTest extends TestCase {
 	}
 
 	/**
-	 * @spec openspec/changes/example-sets-from-config/specs/example-sets/spec.md#requirement-the-wizard-and-the-config-line-run-one-code-path
+	 * @spec openspec/specs/example-sets/spec.md#requirement-the-wizard-and-the-config-line-run-one-code-path
 	 */
 	public function testADailyRunMarksTheSetAfterAnInstallThatWasNotRefused(): void {
 		$this->lock->method('hold')->willReturn(true);
@@ -299,7 +313,7 @@ class ExampleSetAdminServiceTest extends TestCase {
 	}
 
 	/**
-	 * @spec openspec/changes/example-sets-from-config/specs/example-sets/spec.md#requirement-hardening-keeps-only-the-platform-administrators
+	 * @spec openspec/specs/example-sets/spec.md#requirement-hardening-keeps-only-the-platform-administrators
 	 */
 	public function testAHardeningInstallRecordsTheAdminsFirstAndHardensAfter(): void {
 		$this->lock->method('hold')->willReturn(true);
@@ -338,7 +352,7 @@ class ExampleSetAdminServiceTest extends TestCase {
 	}
 
 	/**
-	 * @spec openspec/changes/example-sets-from-config/specs/example-sets/spec.md#requirement-a-set-may-route-self-registered-accounts-to-its-own-group
+	 * @spec openspec/specs/example-sets/spec.md#requirement-a-set-may-route-self-registered-accounts-to-its-own-group
 	 */
 	public function testAnInstallAppliesTheRegistrationBlockAndARemoveRevertsIt(): void {
 		$this->lock->method('hold')->willReturn(true);
@@ -357,7 +371,7 @@ class ExampleSetAdminServiceTest extends TestCase {
 	}
 
 	/**
-	 * @spec openspec/changes/example-sets-from-config/specs/example-sets/spec.md#requirement-a-fragment-may-name-an-app-seed-hook
+	 * @spec openspec/specs/example-sets/spec.md#requirement-a-fragment-may-name-an-app-seed-hook
 	 */
 	public function testSeedHooksRunWithTheRunPasswordBeforeHardeningAndARemoveRevertsThem(): void {
 		$this->lock->method('hold')->willReturn(true);
@@ -384,7 +398,7 @@ class ExampleSetAdminServiceTest extends TestCase {
 	}
 
 	/**
-	 * @spec openspec/changes/example-sets-from-config/specs/example-sets/spec.md#requirement-a-fragment-may-name-an-app-seed-hook
+	 * @spec openspec/specs/example-sets/spec.md#requirement-a-fragment-may-name-an-app-seed-hook
 	 */
 	public function testAnUnusableSeedHookRefusesTheCheckAndTheInstallBeforeAnythingIsWritten(): void {
 		$this->lock->method('hold')->willReturn(true);

@@ -21,7 +21,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/flow-mapping-engine-traps/specs/flow-mapping/spec.md
+ * @spec openspec/changes/archive/2026-12-24-flow-mapping-engine-traps/specs/flow-mapping/spec.md
  */
 
 declare(strict_types=1);
@@ -40,7 +40,7 @@ use Twig\Token;
 /**
  * Parses `??` with the same precedence and associativity as Twig.
  *
- * @spec openspec/changes/flow-mapping-engine-traps/specs/flow-mapping/spec.md
+ * @spec openspec/changes/archive/2026-12-24-flow-mapping-engine-traps/specs/flow-mapping/spec.md
  */
 final class MappingNullCoalesce extends AbstractExpressionParser implements InfixExpressionParserInterface {
 
@@ -58,7 +58,7 @@ final class MappingNullCoalesce extends AbstractExpressionParser implements Infi
 	 *
 	 * @return AbstractExpression The node.
 	 *
-	 * @spec openspec/changes/flow-mapping-engine-traps/specs/flow-mapping/spec.md
+	 * @spec openspec/changes/archive/2026-12-24-flow-mapping-engine-traps/specs/flow-mapping/spec.md
 	 */
 	#[\Override]
 	public function parse(Parser $parser, AbstractExpression $left, Token $token): AbstractExpression {
@@ -75,7 +75,7 @@ final class MappingNullCoalesce extends AbstractExpressionParser implements Infi
 	 *
 	 * @return string The name.
 	 *
-	 * @spec openspec/changes/flow-mapping-engine-traps/specs/flow-mapping/spec.md
+	 * @spec openspec/changes/archive/2026-12-24-flow-mapping-engine-traps/specs/flow-mapping/spec.md
 	 */
 	#[\Override]
 	public function getName(): string {
@@ -87,7 +87,7 @@ final class MappingNullCoalesce extends AbstractExpressionParser implements Infi
 	 *
 	 * @return int The precedence.
 	 *
-	 * @spec openspec/changes/flow-mapping-engine-traps/specs/flow-mapping/spec.md
+	 * @spec openspec/changes/archive/2026-12-24-flow-mapping-engine-traps/specs/flow-mapping/spec.md
 	 */
 	#[\Override]
 	public function getPrecedence(): int {
@@ -99,7 +99,7 @@ final class MappingNullCoalesce extends AbstractExpressionParser implements Infi
 	 *
 	 * @return InfixAssociativity Right.
 	 *
-	 * @spec openspec/changes/flow-mapping-engine-traps/specs/flow-mapping/spec.md
+	 * @spec openspec/changes/archive/2026-12-24-flow-mapping-engine-traps/specs/flow-mapping/spec.md
 	 */
 	#[\Override]
 	public function getAssociativity(): InfixAssociativity {

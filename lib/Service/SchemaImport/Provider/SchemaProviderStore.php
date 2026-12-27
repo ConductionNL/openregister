@@ -162,6 +162,28 @@ class SchemaProviderStore {
 	}//end nightlyCheck()
 
 	/**
+	 * Switch the nightly check on or off and answer the new state.
+	 *
+	 * @param bool $enabled Whether the nightly check runs.
+	 *
+	 * @return array{enabled: bool, lastRun: string|null, providers: array<string, mixed>} The state.
+	 *
+	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) The admin switch is a boolean setting.
+	 *
+	 * @spec openspec/changes/schema-import-external-sources/specs/schema-import/spec.md#REQ-SIE-011
+	 */
+	public function setNightlyCheck(bool $enabled): array {
+		$value = 'false';
+		if ($enabled === true) {
+			$value = 'true';
+		}
+
+		$this->appConfig->setValueString('openregister', SchemaSourceCheck::SETTING, $value);
+
+		return $this->nightlyCheck();
+	}//end setNightlyCheck()
+
+	/**
 	 * One provider by id, disabled ones included, or null.
 	 *
 	 * @param string $id The provider id.

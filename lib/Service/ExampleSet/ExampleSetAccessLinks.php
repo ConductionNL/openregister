@@ -48,7 +48,7 @@ class ExampleSetAccessLinks extends ExampleSetEngineRows {
 	/**
 	 * Constructor.
 	 *
-	 * @param ContainerInterface $container Hands out the link mapper, the acting scope and (through ExampleSetLinkMint) the link services on first use.
+	 * @param ContainerInterface $container Hands out the link services, the mapper and the acting scope on first use.
 	 *
 	 * @return void
 	 */
@@ -169,24 +169,13 @@ class ExampleSetAccessLinks extends ExampleSetEngineRows {
 		$data   = $row->data;
 		$object = (string) $data['object'];
 		try {
-			$link = $this->actingAs()->run(uid: (string) $data['createdBy'], operation: fn (): array => $this->mint(data: $data));
+			$link = $this->actingAs()->run(uid: (string) $data['createdBy'], operation: fn (): array => $this->minter()->mint(data: $data));
 		} catch (Throwable $e) {
 			return ['error' => $e->getMessage(), 'entry' => null];
 		}
 
 		return ['error' => '', 'entry' => ['id' => (int) $link['id'], 'uuid' => (string) $link['uuid'], 'object' => $object]];
 	}//end write()
-
-	/**
-	 * Mint the link as the declared account (ExampleSetLinkMint); run inside the acting scope.
-	 *
-	 * @param array<string, mixed> $data The filled link fields.
-	 *
-	 * @return array<string, mixed> The minted link.
-	 */
-	private function mint(array $data): array {
-		return $this->linkMint()->mint(data: $data, label: $this->labelOf(data: $data));
-	}//end mint()
 
 	/**
 	 * Whether a minted link is gone: no row, another row under its id, or revoked.
@@ -282,7 +271,7 @@ class ExampleSetAccessLinks extends ExampleSetEngineRows {
 		return [
 			'id'   => (int) $link->getId(),
 			'uuid' => (string) $link->getUuid(),
-			'url'  => $this->linkMint()->linkUrl(anchor: (string) $link->getAnchor()),
+			'url'  => $this->minter()->url(anchor: (string) $link->getAnchor()),
 		];
 	}//end minted()
 
@@ -327,21 +316,6 @@ class ExampleSetAccessLinks extends ExampleSetEngineRows {
 	}//end held()
 
 	/**
-	 * The declared label, or null when the row names none.
-	 *
-	 * @param array<string, mixed> $data The filled link fields.
-	 *
-	 * @return string|null
-	 */
-	private function labelOf(array $data): ?string {
-		if (isset($data['label']) === false) {
-			return null;
-		}
-
-		return (string) $data['label'];
-	}//end labelOf()
-
-	/**
 	 * Why declared capabilities cannot be minted, or ''.
 	 *
 	 * @param mixed $capabilities The filled `capabilities`.
@@ -363,13 +337,13 @@ class ExampleSetAccessLinks extends ExampleSetEngineRows {
 	}//end capabilitiesRefusal()
 
 	/**
-	 * The mint step, which holds the link service and the mint guard.
+	 * The minter of this set's links, over the same container.
 	 *
 	 * @return ExampleSetLinkMint
 	 */
-	private function linkMint(): ExampleSetLinkMint {
+	private function minter(): ExampleSetLinkMint {
 		return new ExampleSetLinkMint(container: $this->container);
-	}//end linkMint()
+	}//end minter()
 
 	/**
 	 * The link mapper.

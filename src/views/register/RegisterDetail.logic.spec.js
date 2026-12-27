@@ -10,6 +10,7 @@
  */
 import RegisterDetail from './RegisterDetail.vue'
 
+jest.mock('@nextcloud/dialogs', () => ({ showError: jest.fn(), showSuccess: jest.fn() }))
 jest.mock('@conduction/nextcloud-vue', () => ({ CnDetailPage: {} }))
 jest.mock('@nextcloud/vue', () => ({}))
 jest.mock('@nextcloud/l10n', () => ({

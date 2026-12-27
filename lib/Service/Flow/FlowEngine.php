@@ -52,6 +52,8 @@ use Throwable;
  * worker pass uses. Sharing the hop body between them would make the first depend on the second.
  * @SuppressWarnings(PHPMD.ExcessiveClassComplexity) One labelled branch per way a hop can end,
  * in each walk; PHPMD sums them into the class total.
+ * @SuppressWarnings(PHPMD.TooManyMethods) The same two walks: each hop outcome has its own
+ * small method in each walk, so the count follows the walks rather than extra duties.
  *
  * @spec openspec/changes/or-flow-engine/specs/flow-engine/spec.md
  */
@@ -523,8 +525,13 @@ class FlowEngine {
 	private function dispatchStep(FlowWalkHop|FlowStreamHop $hop): array {
 		$this->assertOversightAllows(hop: $hop);
 
-		$produced = $hop->pass->dispatcher->dispatch(step: $hop->step, items: $hop->itemsIn, context: $hop->pass->context);
-		$hop->pass->items = FlowItems::normalise(value: $produced);
+		$constants = new FlowRunConstants();
+		$itemsIn = $constants->view(items: $hop->itemsIn, constants: $constants->of(context: $hop->pass->context));
+		$produced = $hop->pass->dispatcher->dispatch(step: $hop->step, items: $itemsIn, context: $hop->pass->context);
+		$hop->pass->items = $constants->settle(
+			step: $hop->step,
+			carried: ['items' => FlowItems::normalise(value: $produced), 'context' => $hop->pass->context]
+		);
 		$entry = $hop->completedEntry();
 		$this->forgetAttempts(hop: $hop);
 
@@ -1016,7 +1023,7 @@ class FlowEngine {
 	 * @return object|null The transition to fire, or null when none is eligible.
 	 *
 	 * @spec openspec/specs/flow-logic/spec.md
-	 * @spec openspec/changes/flow-engine-sync-nodes-2/specs/flow-sync-nodes-2/spec.md
+	 * @spec openspec/specs/flow-sync-nodes-2/spec.md
 	 */
 	private function selectTransition(array $enabled, FlowWalkPass|FlowStreamPass $pass): ?object {
 		$fallback = null;

@@ -32,9 +32,9 @@
 				<table v-if="fields(row).length > 0" class="entityChanges__fields">
 					<thead>
 						<tr>
-							<th>{{ t('openregister', 'Path') }}</th>
-							<th>{{ t('openregister', 'Before') }}</th>
-							<th>{{ t('openregister', 'After') }}</th>
+							<th scope="col">{{ t('openregister', 'Path') }}</th>
+							<th scope="col">{{ t('openregister', 'Before') }}</th>
+							<th scope="col">{{ t('openregister', 'After') }}</th>
 						</tr>
 					</thead>
 					<tbody>

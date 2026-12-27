@@ -36,6 +36,8 @@ use OCA\OpenRegister\Service\ObjectHandlerAccessInterface;
 use OCA\OpenRegister\Service\Object\PermissionAsk;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Db\DoesNotExistException;
+use OCP\AppFramework\Http\Attribute\AnonRateLimit;
+use OCP\AppFramework\Http\Attribute\UserRateLimit;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IRequest;
 use OCP\IUserSession;
@@ -96,6 +98,8 @@ class TagsController extends Controller {
 	 *
 	 * @spec openspec/changes/retrofit-2026-05-24-b-ctrl-misc/tasks.md#task-4
 	 */
+	#[UserRateLimit(limit: 600, period: 60)]
+	#[AnonRateLimit(limit: 120, period: 60)]
 	public function getAllTags(): JSONResponse {
 		// @PublicPage opens this route past the group-locked app gate so a
 		// consuming app (e.g. OpenCatalogi) can populate its label picker even
@@ -246,6 +250,8 @@ class TagsController extends Controller {
 	 * @param ObjectLinkRoute $route The register slug or identifier, the schema slug or identifier and the object ID
 	 *
 	 * @return ObjectEntity|null The object, or null when it is not found.
+	 *
+	 * @throws DoesNotExistException When the register, schema or object does not resolve; both callers answer 404.
 	 */
 	private function selectObject(ObjectLinkRoute $route): ?ObjectEntity {
 		$this->objectService->setRegister($route->register);

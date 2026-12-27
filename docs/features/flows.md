@@ -641,12 +641,30 @@ step rather than leaving the raw reference in place.
 deletes one object per item. Keys: `register`, `schema`, `operation`, `fields`,
 `payloadFrom`, `match`, `replace`, `bulk`, `skipWhen`, `output`,
 `confirmDelete`, `permanent`, `maxWrites`, `onConflict`, `onMissing`,
-`onNoMatch`, `subjectRole`. `operation` is `create`, `update`, `upsert` or
+`onNoMatch`, `subjectRole`, `owner`. `operation` is `create`, `update`, `upsert` or
 `delete`; the last three need a `match`. Updates patch: a field you do not map
 is left alone, unless you set `"replace": true`. A delete needs a `match` that
 finds exactly one object and `"confirmDelete": true`, and is a soft delete
 unless `"permanent": true`. `bulk: true` writes a whole page in one call
 (create and upsert only).
+
+`owner` names who owns the written object: a uid or a template such as
+`"{{ case.behandelaar }}"`, or a list of them tried in order, where the first
+that names an existing account wins (`["{{ case.behandelaar }}",
+"{{ case.melder }}"]`). The account may be disabled; the owner is stored as the
+directory spells the uid. A new object is created with that owner, and an
+existing object moves to it, also when nothing else on it changed. When no
+candidate names an account, the owner stays as it is (on a new object, the run
+identity) and the item's `_write` reports `ownerUnresolved`; a resolved one
+reports `owner` and `ownerChanged`, in a dry run too, and the step report counts
+the objects that moved under `ownerChanged`. The run identity still writes the
+object. Before anything of an item is written, the step asks whether the run
+identity may assign that record (the stored one, or the one it is about to
+create): as an administrator, or where the record's authorization grants it
+`assign`. If not, the item fails with the reason and nothing of it is written.
+An owner change is an `ownership_handover` entry in the object's audit trail,
+and the previous owner is notified unless that is the run identity itself.
+`owner` cannot be combined with `delete` or `bulk`.
 
 ```json
 { "register": "zaken", "schema": "melding", "operation": "update",
@@ -881,6 +899,7 @@ its own, separate from the right to create or change flows:
 | `flow.node.send-notification` | `openregister.send-notification` |
 | `flow.node.send-talk-message` | `openregister.send-talk-message` |
 | `flow.node.object-delete` | `openregister.object-write` with `delete` |
+| `flow.node.object-owner` | `openregister.object-write` with `owner` |
 
 Administrators always hold every right. Anyone else needs the right through a
 group. Without it, the step is marked `locked` for them in the node catalogue
@@ -900,7 +919,8 @@ by `GET` and `PUT /api/settings/action-rights` (administrators only), with
 unknown right is refused with a 400 that names it. `nodeRights` in the same
 body lets an administrator move a step type onto another right, or lift its
 requirement with `null`. The administrator's map wins over what the step
-declares. `GET /api/permissions` publishes the rights with their step types
+declares: an entry for `openregister.object-write` replaces both
+`flow.node.object-delete` and `flow.node.object-owner` for every such step. `GET /api/permissions` publishes the rights with their step types
 under `actions`, so other apps can read who may do what.
 
 ![The Action rights section of the Open Register admin settings](../screenshots/openregister-action-rights.png)

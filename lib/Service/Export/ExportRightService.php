@@ -307,13 +307,17 @@ class ExportRightService implements ExportRightInterface {
 	}//end refusalForAnonymous()
 
 	/**
-	 * The schema's authorization block, or null when it cannot be resolved
-	 * (logged with what the caller does instead).
+	 * The schema's authorization block, or an empty block when it cannot be
+	 * resolved (logged with what the caller does instead).
+	 *
+	 * Fails closed: an empty block grants `public` nothing and declares no
+	 * `export` list, so an anonymous export is refused and a signed-in one
+	 * falls back to the `read` grant, which is itself enforced.
 	 *
 	 * @param Schema $schema    The schema.
 	 * @param string $onFailure What happens when it cannot be resolved, for the log.
 	 *
-	 * @return array<string, mixed>|null The authorization block, or null.
+	 * @return array<string, mixed>|null The authorization block (null when the schema has none), empty when unreadable.
 	 */
 	private function readableAuthorization(Schema $schema, string $onFailure): ?array {
 		try {
@@ -323,7 +327,7 @@ class ExportRightService implements ExportRightInterface {
 				message: '[ExportRight] Authorization unresolvable, ' . $onFailure,
 				context: ['schema' => $schema->getId(), 'error' => $e->getMessage()]
 			);
-			return null;
+			return [];
 		}
 	}//end readableAuthorization()
 

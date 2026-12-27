@@ -172,6 +172,7 @@ class ReportingNode implements IFlowNode {
  * @uses \OCA\OpenRegister\Service\Flow\FlowRunStores
  * @uses \OCA\OpenRegister\Service\Flow\FlowRunStreamStores
  * @uses \OCA\OpenRegister\Service\Flow\FlowRunVersionPin
+ * @uses \OCA\OpenRegister\Service\Flow\FlowDeadEndGate
  * @uses \OCA\OpenRegister\Service\Flow\FlowRunWalkServices
  * @uses \OCA\OpenRegister\Service\Flow\FlowStateBinding
  * @uses \OCA\OpenRegister\Service\Flow\FlowStateHandle

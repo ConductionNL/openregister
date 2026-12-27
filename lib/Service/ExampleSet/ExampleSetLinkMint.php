@@ -3,9 +3,9 @@
 /**
  * OpenRegister Example Set Link Mint
  *
- * Mints one access link of an example set through AccessLinkService, once the
- * mint guard admits the acting account to the object. Runs inside the acting
- * scope ExampleSetAccessLinks opens for the link's declared account.
+ * Mints one access link for an example set through AccessLinkService, after
+ * the mint guard admits the declared account. Split from ExampleSetAccessLinks
+ * to keep that class's coupling under the phpmd limit.
  *
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
@@ -36,7 +36,7 @@ use OCA\OpenRegister\Service\Sharing\LinkMintRequest;
 use Psr\Container\ContainerInterface;
 
 /**
- * Mints the access link of one example-set row as its declared account.
+ * Mints the access link a set row declares, and words the link's address.
  *
  * @spec openspec/changes/example-set-access-links-and-grants/specs/example-sets/spec.md#requirement-a-fragment-may-declare-access-links-on-its-objects
  */
@@ -57,9 +57,8 @@ class ExampleSetLinkMint {
 	 * Mint the link as the declared account, once the guard says that account may publish the object at a link;
 	 * run inside the acting scope.
 	 *
-	 * @param array<string, mixed> $data  The filled link fields: the object's uuid, the declared account (createdBy),
-	 *                                    the capabilities and the expiry.
-	 * @param string|null          $label The link's label, or null.
+	 * @param array<string, mixed> $data The filled link fields: the object's uuid, the declared account (createdBy),
+	 *                                   the capabilities, the expiry and the label.
 	 *
 	 * @return array<string, mixed> The minted link.
 	 *
@@ -67,48 +66,52 @@ class ExampleSetLinkMint {
 	 *
 	 * @spec openspec/changes/example-set-access-links-and-grants/specs/example-sets/spec.md#requirement-a-fragment-may-declare-access-links-on-its-objects
 	 */
-	public function mint(array $data, ?string $label): array {
+	public function mint(array $data): array {
 		$object    = (string) $data['object'];
 		$createdBy = (string) $data['createdBy'];
-		$guard     = $this->container->get(AccessLinkMintGuard::class);
-		if ($guard->mayMint(subjectType: AccessLink::SUBJECT_OBJECT, subjectId: $object) === false) {
+		if ($this->container->get(AccessLinkMintGuard::class)->mayMint(subjectType: AccessLink::SUBJECT_OBJECT, subjectId: $object) === false) {
 			throw new ExampleSetException('"'.$createdBy.'" may not read object "'.$object.'", so may not publish it at a link');
 		}
 
-		return $this->container->get(AccessLinkService::class)->mint($this->request(data: $data, label: $label));
+		return $this->container->get(AccessLinkService::class)->mint(
+			new LinkMintRequest(
+				minter: $createdBy,
+				subjectType: AccessLink::SUBJECT_OBJECT,
+				subjectId: $object,
+				terms: new AccessLinkTerms(
+					capabilities: array_values((array) ($data['capabilities'] ?? [])),
+					expiresAt: (string) $data['expiresAt'],
+					label: $this->labelOf(data: $data)
+				)
+			)
+		);
 	}//end mint()
 
 	/**
-	 * The mint request for one link: the declared account mints it over the object, with its terms.
-	 *
-	 * @param array<string, mixed> $data  The filled link fields.
-	 * @param string|null          $label The link's label, or null.
-	 *
-	 * @return LinkMintRequest
-	 */
-	private function request(array $data, ?string $label): LinkMintRequest {
-		return new LinkMintRequest(
-			minter: (string) $data['createdBy'],
-			subjectType: AccessLink::SUBJECT_OBJECT,
-			subjectId: (string) $data['object'],
-			terms: new AccessLinkTerms(
-				capabilities: array_values((array) ($data['capabilities'] ?? [])),
-				expiresAt: (string) $data['expiresAt'],
-				label: $label
-			)
-		);
-	}//end request()
-
-	/**
-	 * The public address of a link, from its anchor.
+	 * The address a link's anchor opens.
 	 *
 	 * @param string $anchor The link's anchor.
 	 *
 	 * @return string
 	 *
-	 * @spec openspec/changes/example-set-access-links-and-grants/specs/example-sets/spec.md#requirement-a-change-may-quote-an-access-link-of-its-fragment
+	 * @spec openspec/changes/example-set-access-links-and-grants/specs/example-sets/spec.md#requirement-a-fragment-may-declare-access-links-on-its-objects
 	 */
-	public function linkUrl(string $anchor): string {
+	public function url(string $anchor): string {
 		return $this->container->get(AccessLinkService::class)->linkUrl(anchor: $anchor);
-	}//end linkUrl()
+	}//end url()
+
+	/**
+	 * The link's label as text, or null when the row names none.
+	 *
+	 * @param array<string, mixed> $data The filled link fields.
+	 *
+	 * @return string|null
+	 */
+	private function labelOf(array $data): ?string {
+		if (isset($data['label']) === false) {
+			return null;
+		}
+
+		return (string) $data['label'];
+	}//end labelOf()
 }//end class

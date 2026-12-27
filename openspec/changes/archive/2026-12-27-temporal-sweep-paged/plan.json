@@ -1,0 +1,6 @@
+{
+    "change": "temporal-sweep-paged",
+    "tracking_issue": 17232,
+    "feature_branch": "feature/17232/temporal-sweep-paged-memory",
+    "repo": "ConductionNL/openregister"
+}

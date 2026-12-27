@@ -42,6 +42,9 @@ use Psr\Log\LoggerInterface;
  *
  * @covers \OCA\OpenRegister\Files\Controller\Settings\FileSettingsController
  * @covers \OCA\OpenRegister\Service\Settings\FileSettingsHandler
+ * @uses \OCA\OpenRegister\Service\Settings\ReviewDefaultSetting
+ * @uses \OCA\OpenRegister\Service\Settings\OpenAnonymiserPasswordStore
+ * @uses \OCA\OpenRegister\Service\Settings\AnonymisationSettingsForm
  * @uses \OCA\OpenRegister\Files\Controller\Support\FileSettingsControllerServices
  * @uses \OCA\OpenRegister\Files\Service\TextExtraction\ExtractionCeiling
  * @uses \OCA\OpenRegister\Kernel\Contracts\CapacityPolicy

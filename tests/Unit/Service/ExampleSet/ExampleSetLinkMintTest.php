@@ -1,26 +1,26 @@
 <?php
 
 /**
- * ExampleSetLinkMint: mints an example set's access link once the guard admits the object.
+ * Tests for ExampleSetLinkMint.
  *
- * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
+ * SPDX-FileCopyrightText: 2026 Conduction B.V.
  *
- * @category Test
+ * @category Tests
  * @package  OCA\OpenRegister\Tests\Unit\Service\ExampleSet
  *
  * @author    Conduction Development Team <info@conduction.nl>
  * @copyright 2026 Conduction B.V.
  * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
  *
- * @link https://www.OpenRegister.app
- *
- * @spec exclude Unit test of the example-set link mint step (plumbing).
+ * @link https://www.OpenRegister.nl
  */
 
 declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Service\ExampleSet;
+
+// phpcs:disable PEAR.Commenting.FunctionComment.Missing -- arrange/act/assert PHPUnit conventions.
 
 use OCA\OpenRegister\Db\AccessLink;
 use OCA\OpenRegister\Service\ExampleSet\ExampleSetException;
@@ -32,81 +32,76 @@ use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 
 /**
- * @covers \OCA\OpenRegister\Service\ExampleSet\ExampleSetLinkMint
- * @uses   \OCA\OpenRegister\Service\Sharing\LinkMintRequest
- * @uses   \OCA\OpenRegister\Service\Sharing\AccessLinkTerms
+ * The link minting split from ExampleSetAccessLinks: the guard decides, the link service mints.
  */
-class ExampleSetLinkMintTest extends TestCase {
+final class ExampleSetLinkMintTest extends TestCase {
 
-	/**
-	 * A mint step over the given guard answer and link service.
-	 *
-	 * @param bool              $admits Whether the guard admits the object.
-	 * @param AccessLinkService $links  The link service.
-	 *
-	 * @return ExampleSetLinkMint The mint step.
-	 */
-	private function mintStep(bool $admits, AccessLinkService $links): ExampleSetLinkMint {
-		$guard = $this->createMock(AccessLinkMintGuard::class);
-		$guard->method('mayMint')->willReturnCallback(
-			function (string $subjectType, string $subjectId) use ($admits): bool {
-				$this->assertSame([AccessLink::SUBJECT_OBJECT, 'o-1'], [$subjectType, $subjectId]);
-				return $admits;
-			}
-		);
+	private AccessLinkMintGuard $guard;
 
+	private AccessLinkService $links;
+
+	protected function setUp(): void {
+		$this->guard = $this->createMock(AccessLinkMintGuard::class);
+		$this->links = $this->createMock(AccessLinkService::class);
+	}//end setUp()
+
+	private function minter(): ExampleSetLinkMint {
 		$container = $this->createMock(ContainerInterface::class);
-		$container->method('get')->willReturnMap([[AccessLinkMintGuard::class, $guard], [AccessLinkService::class, $links]]);
+		$container->method('get')->willReturnMap([
+			[AccessLinkMintGuard::class, $this->guard],
+			[AccessLinkService::class, $this->links],
+		]);
 
 		return new ExampleSetLinkMint(container: $container);
-	}//end mintStep()
+	}//end minter()
 
-	/**
-	 * An admitted link is minted by its declared account over the object, with the row's terms.
-	 *
-	 * @return void
-	 */
-	public function testAnAdmittedLinkIsMintedWithTheRowsTerms(): void {
-		$links = $this->createMock(AccessLinkService::class);
-		$links->expects($this->once())->method('mint')->willReturnCallback(
+	public function testAnAdmittedAccountMintsWithTheDeclaredTerms(): void {
+		$this->guard->expects($this->once())->method('mayMint')->with(AccessLink::SUBJECT_OBJECT, 'obj-1')->willReturn(true);
+		$this->links->expects($this->once())->method('mint')->willReturnCallback(
 			function (LinkMintRequest $request): array {
-				$this->assertSame(['anna', AccessLink::SUBJECT_OBJECT, 'o-1'], [$request->minter, $request->subjectType, $request->subjectId]);
+				$this->assertSame('alice', $request->minter);
+				$this->assertSame(AccessLink::SUBJECT_OBJECT, $request->subjectType);
+				$this->assertSame('obj-1', $request->subjectId);
 				$this->assertSame(['read'], $request->terms->capabilities);
 				$this->assertSame('2027-01-01T00:00:00+00:00', $request->terms->expiresAt);
-				$this->assertSame('Voor de buren', $request->terms->label);
-				return ['id' => 7];
+				$this->assertSame('Inspection', $request->terms->label);
+				return ['id' => 7, 'uuid' => 'link-7'];
 			}
 		);
 
-		$data = ['object' => 'o-1', 'createdBy' => 'anna', 'capabilities' => ['x' => 'read'], 'expiresAt' => '2027-01-01T00:00:00+00:00'];
+		$link = $this->minter()->mint(
+			data: ['object' => 'obj-1', 'createdBy' => 'alice', 'capabilities' => ['read'], 'expiresAt' => '2027-01-01T00:00:00+00:00', 'label' => 'Inspection']
+		);
 
-		$this->assertSame(['id' => 7], $this->mintStep(admits: true, links: $links)->mint(data: $data, label: 'Voor de buren'));
-	}//end testAnAdmittedLinkIsMintedWithTheRowsTerms()
+		$this->assertSame(['id' => 7, 'uuid' => 'link-7'], $link);
+	}//end testAnAdmittedAccountMintsWithTheDeclaredTerms()
 
-	/**
-	 * A link the guard refuses is never minted, and the refusal names the account and the object.
-	 *
-	 * @return void
-	 */
-	public function testARefusedLinkIsNotMinted(): void {
-		$links = $this->createMock(AccessLinkService::class);
-		$links->expects($this->never())->method('mint');
+	public function testARowWithoutALabelMintsWithoutOne(): void {
+		$this->guard->method('mayMint')->willReturn(true);
+		$this->links->expects($this->once())->method('mint')->willReturnCallback(
+			function (LinkMintRequest $request): array {
+				$this->assertNull($request->terms->label);
+				$this->assertSame([], $request->terms->capabilities);
+				return ['id' => 1, 'uuid' => 'link-1'];
+			}
+		);
+
+		$this->minter()->mint(data: ['object' => 'obj-1', 'createdBy' => 'alice', 'expiresAt' => '2027-01-01T00:00:00+00:00']);
+	}//end testARowWithoutALabelMintsWithoutOne()
+
+	public function testARefusedAccountMintsNothing(): void {
+		$this->guard->method('mayMint')->willReturn(false);
+		$this->links->expects($this->never())->method('mint');
 
 		$this->expectException(ExampleSetException::class);
-		$this->expectExceptionMessage('"anna" may not read object "o-1", so may not publish it at a link');
+		$this->expectExceptionMessage('"bob" may not read object "obj-1", so may not publish it at a link');
 
-		$this->mintStep(admits: false, links: $links)->mint(data: ['object' => 'o-1', 'createdBy' => 'anna', 'expiresAt' => ''], label: null);
-	}//end testARefusedLinkIsNotMinted()
+		$this->minter()->mint(data: ['object' => 'obj-1', 'createdBy' => 'bob', 'expiresAt' => '2027-01-01T00:00:00+00:00']);
+	}//end testARefusedAccountMintsNothing()
 
-	/**
-	 * A link's address comes from the link service, by its anchor.
-	 *
-	 * @return void
-	 */
-	public function testTheLinkUrlComesFromTheLinkService(): void {
-		$links = $this->createMock(AccessLinkService::class);
-		$links->method('linkUrl')->with('abc')->willReturn('https://cloud.example/l/abc');
+	public function testTheUrlComesFromTheLinkService(): void {
+		$this->links->expects($this->once())->method('linkUrl')->with('anchor-1')->willReturn('https://cloud.example/s/anchor-1');
 
-		$this->assertSame('https://cloud.example/l/abc', $this->mintStep(admits: true, links: $links)->linkUrl(anchor: 'abc'));
-	}//end testTheLinkUrlComesFromTheLinkService()
+		$this->assertSame('https://cloud.example/s/anchor-1', $this->minter()->url(anchor: 'anchor-1'));
+	}//end testTheUrlComesFromTheLinkService()
 }//end class

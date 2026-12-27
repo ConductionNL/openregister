@@ -57,7 +57,7 @@ async function searchField(page: Page) {
 	const field = page.getByRole('textbox', { name: 'Search by file name or path' })
 	await expect(field).toBeVisible({ timeout: 30_000 })
 	// Let the first, unfiltered load finish so it cannot be mistaken for a search.
-	await page.waitForLoadState('networkidle')
+	await page.waitForLoadState('domcontentloaded')
 
 	return field
 }
