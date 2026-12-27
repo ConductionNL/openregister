@@ -151,21 +151,7 @@ class ScheduledMessageStore implements ScheduledMessageStoreInterface {
 	 */
 	#[\Override]
 	public function insert(array $message): string {
-		$now = gmdate('Y-m-d H:i:s');
-		$values = [
-			'channel' => (string)($message['channel'] ?? ''),
-			'source' => (string)($message['source'] ?? ''),
-			'path' => (string)($message['path'] ?? ''),
-			'body' => (string)json_encode(($message['body'] ?? [])),
-			'headers' => (string)json_encode(($message['headers'] ?? [])),
-			'object_uuid' => ($message['objectUuid'] ?? null),
-			'author' => ($message['author'] ?? null),
-			'send_at' => (string)($message['sendAt'] ?? ''),
-			'state' => ScheduledMessagePolicy::PENDING,
-			'attempts' => 0,
-			'created' => $now,
-			'updated' => $now,
-		];
+		$values = self::messageColumns(message: $message) + self::pendingColumns(now: gmdate('Y-m-d H:i:s'));
 
 		$qb = $this->db->getQueryBuilder();
 		$qb->insert(self::TABLE);
@@ -177,6 +163,42 @@ class ScheduledMessageStore implements ScheduledMessageStoreInterface {
 
 		return (string)$qb->getLastInsertId();
 	}//end insert()
+
+	/**
+	 * The columns a composed message fills: route, JSON body and headers, the
+	 * bound object, the author and when to send.
+	 *
+	 * @param array<string, mixed> $message channel, source, path, body, headers, objectUuid, author, sendAt.
+	 *
+	 * @return array<string, string|null> The column values.
+	 *
+	 * @spec openspec/specs/integration-message-dispatch/spec.md#requirement-a-send-may-be-scheduled-and-bound-to-an-object
+	 */
+	private static function messageColumns(array $message): array {
+		return [
+			'channel'     => (string)($message['channel'] ?? ''),
+			'source'      => (string)($message['source'] ?? ''),
+			'path'        => (string)($message['path'] ?? ''),
+			'body'        => (string)json_encode(($message['body'] ?? [])),
+			'headers'     => (string)json_encode(($message['headers'] ?? [])),
+			'object_uuid' => ($message['objectUuid'] ?? null),
+			'author'      => ($message['author'] ?? null),
+			'send_at'     => (string)($message['sendAt'] ?? ''),
+		];
+	}//end messageColumns()
+
+	/**
+	 * The columns of a new pending row: no attempts yet, created and updated now.
+	 *
+	 * @param string $now The current UTC time as `Y-m-d H:i:s`.
+	 *
+	 * @return array<string, string|int> The column values.
+	 *
+	 * @spec openspec/specs/integration-message-dispatch/spec.md#requirement-a-send-may-be-scheduled-and-bound-to-an-object
+	 */
+	private static function pendingColumns(string $now): array {
+		return ['state' => ScheduledMessagePolicy::PENDING, 'attempts' => 0, 'created' => $now, 'updated' => $now];
+	}//end pendingColumns()
 
 	/**
 	 * The messages bound to one object, newest first.

@@ -160,6 +160,20 @@ class ScheduledMessageStoreTest extends TestCase {
 		$this->assertArrayHasKey('created', $this->set);
 	}
 
+	public function testAnUnboundMessageWithoutPartsIsStoredWithItsDefaultsAndOneTimestamp(): void {
+		$this->store()->insert(['channel' => 'email']);
+
+		$this->assertSame(
+			['email', '', '', '[]', '[]', '', '', '', 'pending'],
+			[
+				$this->set['channel'], $this->set['source'], $this->set['path'], $this->set['body'], $this->set['headers'],
+				$this->set['object_uuid'], $this->set['author'], $this->set['send_at'], $this->set['state'],
+			]
+		);
+		$this->assertMatchesRegularExpression('/^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}$/', (string)$this->set['created']);
+		$this->assertSame($this->set['created'], $this->set['updated']);
+	}
+
 	public function testAnObjectsMessagesComeBackWithTheirBindingAndOutcome(): void {
 		$rows = $this->store(1, [[
 			'id' => 9, 'channel' => 'whatsapp', 'state' => 'parked', 'attempts' => 5, 'send_at' => '2026-11-16T07:00:00+00:00',
