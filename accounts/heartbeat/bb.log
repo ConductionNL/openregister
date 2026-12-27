@@ -948,3 +948,6 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 - 2026-12-27T16:23:12Z bb-1 run-end 40m reason:other: ladder worked (13 reviews approved); review queue empty, buildiq#2604 held by sibling bb-7, coverage stories taken by siblings with no free slice in the time left stories:none-built
 2026-12-27T16:25:51Z bb-7 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-27T16:32:03Z bb-8 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-27T16:50:02Z bb-2 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-27T16:57:30Z bb-2 end ConductionNL/shillinq#4222 slice PR #4652 (register row traits tests)
+- 2026-12-27T17:20:03Z bb-2 run-end 30m reason:other: review queue always claimed by other workers; 8 coverage slice PRs on shillinq#4222 stories:ConductionNL/shillinq#4222
