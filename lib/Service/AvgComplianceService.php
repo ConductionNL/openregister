@@ -32,7 +32,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Service;
 
 use OCA\OpenRegister\Db\Schema;
-use OCA\OpenRegister\Db\SchemaCatalogInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\RegisterSchemaCatalogInterface;
 use OCP\IDBConnection;
 use Psr\Log\LoggerInterface;
 
@@ -71,13 +71,13 @@ class AvgComplianceService implements AvgComplianceServiceInterface {
 	 * Constructor.
 	 *
 	 * @param IDBConnection          $db           DB for the GdprEntity join.
-	 * @param SchemaCatalogInterface $catalog      Register and schema lookup (annotation check).
+	 * @param RegisterSchemaCatalogInterface $catalog      Register and schema lookup (annotation check).
 	 * @param LoggerInterface        $logger       Logger.
 	 * @param UnclassifiedProcessing $unclassified The fallback-gap count.
 	 */
 	public function __construct(
 		private readonly IDBConnection $db,
-		private readonly SchemaCatalogInterface $catalog,
+		private readonly RegisterSchemaCatalogInterface $catalog,
 		private readonly LoggerInterface $logger,
 		private readonly UnclassifiedProcessing $unclassified,
 	) {

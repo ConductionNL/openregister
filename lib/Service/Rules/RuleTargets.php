@@ -22,7 +22,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Rules;
 
-use OCA\OpenRegister\Db\SchemaCatalogInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\RegisterSchemaCatalogInterface;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 
 /**
@@ -38,12 +38,12 @@ final class RuleTargets {
 	 * Bundle the collaborators.
 	 *
 	 * @param RuleInventoryServiceInterface $rules The rules declared on a schema.
-	 * @param SchemaCatalogInterface    $catalog The register, schema and magic table mappers.
+	 * @param RegisterSchemaCatalogInterface    $catalog The register, schema and magic table mappers.
 	 * @param ObjectOperationsInterface $objects The stored objects a rule is applied to.
 	 */
 	public function __construct(
 		public readonly RuleInventoryServiceInterface $rules,
-		public readonly SchemaCatalogInterface $catalog,
+		public readonly RegisterSchemaCatalogInterface $catalog,
 		public readonly ObjectOperationsInterface $objects,
 	) {
 	}//end __construct()

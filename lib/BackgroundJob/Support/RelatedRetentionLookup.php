@@ -24,7 +24,7 @@ namespace OCA\OpenRegister\BackgroundJob\Support;
 
 use OCA\OpenRegister\Db\MagicMapperInterface;
 use OCA\OpenRegister\Db\RegisterMapperInterface;
-use OCA\OpenRegister\Db\SchemaCatalogInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\RegisterSchemaCatalogInterface;
 use OCA\OpenRegister\Db\SchemaMapperInterface;
 
 /**
@@ -57,11 +57,11 @@ final class RelatedRetentionLookup {
 	/**
 	 * Bundle the services.
 	 *
-	 * @param SchemaCatalogInterface $catalog The register, schema and magic-table mappers.
+	 * @param RegisterSchemaCatalogInterface $catalog The register, schema and magic-table mappers.
 	 *
 	 * @spec openspec/specs/retention-management/spec.md#requirement-the-destruction-date-follows-its-source-date-under-every-method
 	 */
-	public function __construct(SchemaCatalogInterface $catalog) {
+	public function __construct(RegisterSchemaCatalogInterface $catalog) {
 		$this->objectMapper = $catalog->tables();
 		$this->schemaMapper = $catalog->schemas();
 		$this->registerMapper = $catalog->registers();
