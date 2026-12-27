@@ -61,18 +61,47 @@ final class CredentialProviderAdmission {
 			return $allowed;
 		}
 
+		$origin = $this->admittedOrigin(provider: $provider);
+		if ($origin === null) {
+			return null;
+		}
+
+		return [$origin];
+	}//end usableAllowedApps()
+
+	/**
+	 * The app that declared an admitted provider, or null when the provider is not declared,
+	 * not admitted, or has no declaring app.
+	 *
+	 * @param string $provider The requested provider identifier.
+	 *
+	 * @return string|null The declaring app.
+	 *
+	 * @spec openspec/specs/app-declared-credential-providers/spec.md#requirement-a-declared-provider-is-usable-only-by-the-app-that-declared-it
+	 */
+	private function admittedOrigin(string $provider): ?string {
 		$declared = $this->services->vault->declared;
 		if ($declared === null || $declared->isDeclaredIdentifier(identifier: $provider) === false) {
 			return null;
 		}
 
-		$state = $declared->resolve(identifier: $provider);
+		return self::originWhenAdmitted(state: $declared->resolve(identifier: $provider));
+	}//end admittedOrigin()
+
+	/**
+	 * A resolved provider's declaring app, or null unless it is admitted and names one.
+	 *
+	 * @param array<string, mixed> $state The resolver's state for the provider.
+	 *
+	 * @return string|null The declaring app.
+	 */
+	private static function originWhenAdmitted(array $state): ?string {
 		if ($state['status'] !== DeclaredProviderResolver::STATUS_ADMITTED || $state['origin'] === '') {
 			return null;
 		}
 
-		return [$state['origin']];
-	}//end usableAllowedApps()
+		return $state['origin'];
+	}//end originWhenAdmitted()
 
 	/**
 	 * Whether an update adds an app other than the declaring one to a declared provider's credential.
