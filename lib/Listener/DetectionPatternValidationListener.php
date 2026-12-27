@@ -123,17 +123,33 @@ class DetectionPatternValidationListener implements ObjectWriteValidatorInterfac
 		$findSchema = fn (string $ref) => $this->schemas->find($ref, _rbac: false, _multitenancy: false);
 		$schemaSlug = $this->slugOf(find: $findSchema, reference: (string)$object->getSchema());
 		if ($schemaSlug === self::PROFILE_SCHEMA) {
-			$this->validateProfile(event: $event, object: $object);
+			$this->validatePolicyProfile(event: $event, object: $object);
 			return;
 		}
 
 		$isPattern = $this->isDetectionPattern(schemaSlug: $schemaSlug, register: (string)$object->getRegister());
 		$problems  = self::patternProblems(isPattern: $isPattern, object: $object);
-		if ($problems !== []) {
-			$event->setErrors(['code' => self::ERROR_CODE, 'message' => 'The detection pattern cannot be saved: '.implode('; ', $problems).'.']);
-			$event->stopPropagation();
+		if ($problems === []) {
+			return;
 		}
+
+		$event->setErrors(['code' => self::ERROR_CODE, 'message' => 'The detection pattern cannot be saved: '.implode('; ', $problems).'.']);
+		$event->stopPropagation();
 	}//end validate()
+
+	/**
+	 * Check a profile when it lives in the redaction policy register; a profile elsewhere is not ours.
+	 *
+	 * @param ObjectCreatingEvent|ObjectUpdatingEvent $event  The pre-write event.
+	 * @param ObjectEntity                            $object The profile about to be written.
+	 *
+	 * @return void
+	 */
+	private function validatePolicyProfile(ObjectCreatingEvent|ObjectUpdatingEvent $event, ObjectEntity $object): void {
+		if ($this->inPolicyRegister(register: (string)$object->getRegister()) === true) {
+			$this->validateProfile(event: $event, object: $object);
+		}
+	}//end validatePolicyProfile()
 
 	/**
 	 * What is wrong with the object as a detection pattern: nothing when it is none,
@@ -157,7 +173,7 @@ class DetectionPatternValidationListener implements ObjectWriteValidatorInterfac
 	}//end patternProblems()
 
 	/**
-	 * Refuse a profile in the policy register that binds a document type another active profile already binds.
+	 * Refuse a profile that binds a document type another active profile already binds.
 	 *
 	 * @param ObjectCreatingEvent|ObjectUpdatingEvent $event  The pre-write event.
 	 * @param ObjectEntity                            $object The profile about to be written.
@@ -167,7 +183,7 @@ class DetectionPatternValidationListener implements ObjectWriteValidatorInterfac
 	 * @spec openspec/changes/archive/2026-12-05-redaction-policy-as-data/specs/redaction-policy/spec.md#REQ-RPD-006
 	 */
 	private function validateProfile(ObjectCreatingEvent|ObjectUpdatingEvent $event, ObjectEntity $object): void {
-		if ($this->inPolicyRegister(register: (string)$object->getRegister()) === false || $this->profiles === null) {
+		if ($this->profiles === null) {
 			return;
 		}
 
@@ -183,11 +199,11 @@ class DetectionPatternValidationListener implements ObjectWriteValidatorInterfac
 	}//end validateProfile()
 
 	/**
-	 * The refusal message for a profile whose document types other profiles already bind.
+	 * The refusal naming each document type that another profile already binds.
 	 *
-	 * @param array<string, string> $conflicts The document type and the profile that binds it.
+	 * @param array<string, string> $conflicts The holder per document type.
 	 *
-	 * @return string The message.
+	 * @return string
 	 */
 	private static function conflictMessage(array $conflicts): string {
 		$named = [];

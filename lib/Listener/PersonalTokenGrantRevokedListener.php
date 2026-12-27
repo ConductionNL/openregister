@@ -74,18 +74,28 @@ class PersonalTokenGrantRevokedListener implements IEventListener {
 		}
 
 		try {
-			$token   = $event->getToken();
-			$uid     = $token->getUID();
-			$tokenId = (string) $token->getId();
-			// Every sign-out invalidates a session token; only a token that
-			// carries a grant has anything to remove.
-			if ($this->store->read(uid: $uid, tokenId: $tokenId) === null) {
-				return;
-			}
-
-			$this->store->remove(uid: $uid, tokenId: $tokenId);
+			$token = $event->getToken();
+			$this->removeGrant(uid: $token->getUID(), tokenId: (string) $token->getId());
 		} catch (Throwable $e) {
 			$this->logger->warning('[PersonalTokenGrantRevokedListener] Could not remove a revoked token\'s grant: {error}', ['error' => $e->getMessage()]);
 		}
 	}//end handle()
+
+	/**
+	 * Remove the grant a revoked token carried, if it carried one.
+	 *
+	 * @param string $uid The token's owner.
+	 * @param string $tokenId The token id.
+	 *
+	 * @return void
+	 */
+	private function removeGrant(string $uid, string $tokenId): void {
+		// Every sign-out invalidates a session token; only a token that
+		// carries a grant has anything to remove.
+		if ($this->store->read(uid: $uid, tokenId: $tokenId) === null) {
+			return;
+		}
+
+		$this->store->remove(uid: $uid, tokenId: $tokenId);
+	}//end removeGrant()
 }//end class

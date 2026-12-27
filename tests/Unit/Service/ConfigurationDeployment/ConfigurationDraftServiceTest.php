@@ -114,7 +114,7 @@ final class ConfigurationDraftServiceTest extends TestCase {
 		$draftMapper->method('save')->willReturnArgument(0);
 
 		$store = $this->createMock(ConfigurationValueStore::class);
-		$store->method('read')->willReturn(
+		$store->method('readAt')->willReturn(
 			new ConfigurationSnapshot(new ConfigurationAddress(ConfigurationLayer::INSTANCE, null, 'rbac'), ['enabled' => true], true, new ConfigurationProvenance('dep-1'))
 		);
 
@@ -146,7 +146,7 @@ final class ConfigurationDraftServiceTest extends TestCase {
 		// The whole of REQ-CAD-001's first scenario: drafting writes no live
 		// value, so a read afterwards still answers with the old one.
 		$store->expects($this->never())->method('write');
-		$store->expects($this->never())->method('remove');
+		$store->expects($this->never())->method('removeAt');
 
 		$draft = $service->draftValue(new ConfigurationDraftTarget('set-1', new ConfigurationAddress(ConfigurationLayer::INSTANCE, null, 'rbac')), ['enabled' => false]);
 
@@ -175,7 +175,7 @@ final class ConfigurationDraftServiceTest extends TestCase {
 		$draftMapper->expects($this->never())->method('createFromArray');
 
 		$store = $this->createMock(ConfigurationValueStore::class);
-		$store->method('read')->willReturn(
+		$store->method('readAt')->willReturn(
 			new ConfigurationSnapshot(new ConfigurationAddress(ConfigurationLayer::INSTANCE, null, 'rbac'), ['enabled' => true], true)
 		);
 
@@ -201,7 +201,7 @@ final class ConfigurationDraftServiceTest extends TestCase {
 
 	public function testDraftingARemovalIsItsOwnActNotAFlag(): void {
 		[$service, $store] = $this->service($this->set());
-		$store->expects($this->never())->method('remove');
+		$store->expects($this->never())->method('removeAt');
 
 		$draft = $service->draftRemoval(new ConfigurationDraftTarget('set-1', new ConfigurationAddress(ConfigurationLayer::INSTANCE, null, 'rbac')));
 
@@ -224,7 +224,7 @@ final class ConfigurationDraftServiceTest extends TestCase {
 
 	public function testANewDraftIsWrittenAgainstTheLiveValueFieldForField(): void {
 		[$service, $store] = $this->service($this->set(), [], false, 'author');
-		$store->expects($this->once())->method('read')->with(ConfigurationLayer::INSTANCE, null, 'rbac')->willReturn(
+		$store->expects($this->once())->method('readAt')->with(new ConfigurationAddress(ConfigurationLayer::INSTANCE, null, 'rbac'))->willReturn(
 			new ConfigurationSnapshot(new ConfigurationAddress(ConfigurationLayer::INSTANCE, null, 'rbac'), ['enabled' => true], true, new ConfigurationProvenance('dep-1'))
 		);
 
@@ -248,7 +248,7 @@ final class ConfigurationDraftServiceTest extends TestCase {
 
 	public function testAnAddressRefusalNamesTheAddressAndReadsNothing(): void {
 		[$service, $store] = $this->service($this->set());
-		$store->expects($this->never())->method('read');
+		$store->expects($this->never())->method('readAt');
 
 		foreach ([[ConfigurationLayer::INSTANCE, null, 'whatever'], [ConfigurationLayer::REGISTER, null, 'integration.mail']] as [$layer, $ref, $key]) {
 			try {

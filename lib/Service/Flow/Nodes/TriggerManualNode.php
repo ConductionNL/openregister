@@ -218,10 +218,23 @@ class TriggerManualNode extends TriggerNodeBase implements IFlowNode, TriggerMan
 			throw new UnexpectedValueException($this->l10n->t('"runAs" must name a user account.'));
 		}
 
-		if ($this->userManager !== null && $this->userManager->get(trim($runAs)) === null) {
+		$this->refuseUnknownUser(uid: trim($runAs));
+	}//end validateRunAs()
+
+	/**
+	 * Refuse a `runAs` that names no existing account, when the user manager is there to ask.
+	 *
+	 * @param string $uid The trimmed account name.
+	 *
+	 * @return void
+	 *
+	 * @throws UnexpectedValueException When the account does not exist.
+	 */
+	private function refuseUnknownUser(string $uid): void {
+		if ($this->userManager !== null && $this->userManager->get($uid) === null) {
 			throw new UnexpectedValueException(
-				$this->l10n->t('"runAs" names "%s", which is not an existing user account.', [trim($runAs)])
+				$this->l10n->t('"runAs" names "%s", which is not an existing user account.', [$uid])
 			);
 		}
-	}//end validateRunAs()
+	}//end refuseUnknownUser()
 }//end class

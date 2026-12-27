@@ -29,7 +29,6 @@ use Throwable;
  *
  * Tables is a soft dependency without a stable API, so every getter is guarded.
  *
- * @SuppressWarnings(PHPMD.ExcessiveClassComplexity) Every Tables-entity getter is individually guarded (soft dependency).
  */
 trait TablesEntityDescriptors {
 
