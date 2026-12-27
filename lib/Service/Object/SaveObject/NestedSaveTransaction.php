@@ -93,17 +93,7 @@ final class NestedSaveTransaction {
 			return $save();
 		}
 
-		$outermost = ($this->isOpen() === false && $this->db->inTransaction() === false);
-		if ($outermost === true) {
-			$heal();
-		}
-
-		$this->db->beginTransaction();
-		if ($outermost === true) {
-			$this->reserveWriteLock();
-		}
-
-		(new AfterCommitQueue())->open();
+		$this->open(db: $this->db, heal: $heal);
 		$this->depth++;
 		try {
 			$result = $save();
@@ -120,6 +110,32 @@ final class NestedSaveTransaction {
 		(new AfterCommitQueue())->commit();
 		return $result;
 	}//end run()
+
+	/**
+	 * Open this save's transaction, or its savepoint when one is already open.
+	 *
+	 * Only the outermost transaction heals the tables first and takes SQLite's write lock.
+	 *
+	 * @param IDBConnection $db   The connection.
+	 * @param callable      $heal Heals the tables the save writes to.
+	 *
+	 * @return void
+	 *
+	 * @spec exclude Private step of run(); behaviour covered through run().
+	 */
+	private function open(IDBConnection $db, callable $heal): void {
+		$outermost = ($this->isOpen() === false && $db->inTransaction() === false);
+		if ($outermost === true) {
+			$heal();
+		}
+
+		$db->beginTransaction();
+		if ($outermost === true) {
+			$this->reserveWriteLock();
+		}
+
+		(new AfterCommitQueue())->open();
+	}//end open()
 
 	/**
 	 * Take SQLite's write lock as the outermost transaction opens.
