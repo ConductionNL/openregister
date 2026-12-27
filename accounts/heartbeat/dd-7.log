@@ -11,3 +11,7 @@
 2026-12-26T21:23:18Z dd-7 end ConductionNL/openregister#16962 seven units under McCabe 5 in PR #17787 into feature/refactoring, claim released
 - 2026-12-26T21:23:18Z dd-7 run-end 27m reason:other: stopped after three items with context growing; next slice listed on #16962 stories:ConductionNL/openregister#17767,ConductionNL/hermiq#2597,ConductionNL/openregister#16962
 2026-12-26T23:56:08Z dd-7 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
+2026-12-27T00:32:19Z dd-7 end ConductionNL/openregister#16973 three PRs into feature/refactoring: #17872 (15 component-map rows, 114 new module edges to 22), #17874 and #17879 (declaration-check listeners through the Kernel port, 22 to 5); claim kept
+2026-12-27T00:32:19Z dd-7 end ConductionNL/openregister#16962 PR #17884, eleven units under McCabe 6; claim released with candidate list
+2026-12-27T00:32:19Z dd-7 end reviews: FIXED #17831 and #17817 (add/add conflicts with feature/test-coverage resolved, base copies kept), APPROVE #17737
+- 2026-12-27T00:32:19Z dd-7 run-end 38m reason:other: review queue empty; three B6 slices and one U10 slice opened, progress commented on both stories stories:ConductionNL/openregister#16973,ConductionNL/openregister#16962
