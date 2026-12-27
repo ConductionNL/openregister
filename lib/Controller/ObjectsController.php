@@ -2682,12 +2682,15 @@ class ObjectsController extends Controller implements
 			return null;
 		}
 
-		$find = new ObjectFindOptions(register: $registerEntity, schema: $schemaEntity, render: false, audit: false);
+		// Each find is a lookup that writes no audit row, not a person opening the object.
 		return new DraftKeysOnList(
 			drafts: $this->container->get(DraftService::class),
 			schema: $schemaEntity,
 			caller: $this->userSession->getUser()?->getUID(),
-			load: fn (string $uuid): mixed => $objectService->find(id: $uuid, options: $find)
+			load: fn (string $uuid): mixed => $objectService->find(
+				id: $uuid,
+				options: new ObjectFindOptions(register: $registerEntity, schema: $schemaEntity, render: false, audit: false)
+			)
 		);
 	}//end draftKeysAnnotation()
 
