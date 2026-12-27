@@ -358,12 +358,7 @@ class FeatureToggleService implements FeatureTogglesInterface {
 
 		$before = $this->merged(app: $app, declarations: $toggles->declarations);
 
-		$stored = ($this->storedOverrides(app: $app) ?? []);
-		foreach ($overrides as $key => $value) {
-			$stored[(string)$key] = $this->asBool(value: $value);
-		}
-
-		$this->appConfig->setValueString($app, self::OVERRIDE_KEY, (string)json_encode($stored));
+		$this->storeOverrides(app: $app, overrides: $overrides);
 
 		// The memo is this request's answer and it is now stale. Dropping it
 		// here rather than recomputing keeps one place where the map is built.
@@ -374,6 +369,23 @@ class FeatureToggleService implements FeatureTogglesInterface {
 
 		return $after;
 	}//end updateToggles()
+
+	/**
+	 * Lay the new overrides over the stored ones and store the result.
+	 *
+	 * @param string               $app       The app.
+	 * @param array<string, mixed> $overrides The new overrides, key to on or off.
+	 *
+	 * @return void
+	 */
+	private function storeOverrides(string $app, array $overrides): void {
+		$stored = ($this->storedOverrides(app: $app) ?? []);
+		foreach ($overrides as $key => $value) {
+			$stored[(string)$key] = $this->asBool(value: $value);
+		}
+
+		$this->appConfig->setValueString($app, self::OVERRIDE_KEY, (string)json_encode($stored));
+	}//end storeOverrides()
 
 	/**
 	 * The stored overrides, or null when they cannot be read.
@@ -425,12 +437,7 @@ class FeatureToggleService implements FeatureTogglesInterface {
 				return;
 			}
 
-			$auditor->recordUpdate(
-				$app,
-				$this->prefixed(map: $change->before),
-				$this->prefixed(map: $change->after),
-				[]
-			);
+			$auditor->recordUpdate($app, $this->prefixed(map: $change->before), $this->prefixed(map: $change->after), []);
 		} catch (Throwable $e) {
 			$this->logger->warning(
 				sprintf('[AppHost:%s] feature toggle changed but not audited: %s', $app, $e->getMessage())
