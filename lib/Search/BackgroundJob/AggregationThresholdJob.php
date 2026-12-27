@@ -37,6 +37,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Search\BackgroundJob;
 
+use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Kernel\Contracts\Core\ActorForwardedRunInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\RevealingProcess;
 use OCA\OpenRegister\Search\BackgroundJob\Support\AggregationThresholdServices;
@@ -134,21 +135,33 @@ class AggregationThresholdJob extends QueuedJob {
 				continue;
 			}
 
-			try {
-				$schema = $this->evaluation->schemaMapper->find((string)($entry['schema'] ?? ''));
-				$this->evaluation->evaluator->evaluateSchema(schema: $schema, object: $object);
-			} catch (\Throwable $e) {
-				$this->logger->warning(
-					message: '[AggregationThresholdJob] Threshold evaluation failed for entry',
-					context: [
-						'file' => __FILE__,
-						'line' => __LINE__,
-						'uuid' => ($entry['uuid'] ?? null),
-						'schema' => ($entry['schema'] ?? null),
-						'error' => $e->getMessage(),
-					]
-				);
-			}
+			$this->evaluateEntry(entry: $entry, object: $object);
 		}//end foreach
 	}//end evaluateEntries()
+
+	/**
+	 * Evaluate one entry's schema thresholds, logging a failure instead of stopping the run.
+	 *
+	 * @param array        $entry  The queued entry.
+	 * @param ObjectEntity $object The object it names.
+	 *
+	 * @return void
+	 */
+	private function evaluateEntry(array $entry, ObjectEntity $object): void {
+		try {
+			$schema = $this->evaluation->schemaMapper->find((string)($entry['schema'] ?? ''));
+			$this->evaluation->evaluator->evaluateSchema(schema: $schema, object: $object);
+		} catch (\Throwable $e) {
+			$this->logger->warning(
+				message: '[AggregationThresholdJob] Threshold evaluation failed for entry',
+				context: [
+					'file' => __FILE__,
+					'line' => __LINE__,
+					'uuid' => ($entry['uuid'] ?? null),
+					'schema' => ($entry['schema'] ?? null),
+					'error' => $e->getMessage(),
+				]
+			);
+		}
+	}//end evaluateEntry()
 }//end class

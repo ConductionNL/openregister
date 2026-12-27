@@ -71,12 +71,7 @@ final class ChunkRelationCarryOver {
 			return $none;
 		}
 
-		$successors = [];
-		foreach ($current as $chunk) {
-			if ((int) $chunk->getId() > 0) {
-				$successors[self::identity(chunk: $chunk)] = (int) $chunk->getId();
-			}
-		}
+		$successors = self::successorsOf(current: $current);
 
 		$moved   = 0;
 		$dropped = 0;
@@ -95,6 +90,24 @@ final class ChunkRelationCarryOver {
 
 		return ['moved' => $moved, 'dropped' => $dropped];
 	}//end carry()
+
+	/**
+	 * The stored ids of the new chunks, by chunk identity.
+	 *
+	 * @param array $current The chunks after the change.
+	 *
+	 * @return array<string, int> Identity to id, for chunks that have been stored.
+	 */
+	private static function successorsOf(array $current): array {
+		$successors = [];
+		foreach ($current as $chunk) {
+			if ((int) $chunk->getId() > 0) {
+				$successors[self::identity(chunk: $chunk)] = (int) $chunk->getId();
+			}
+		}
+
+		return $successors;
+	}//end successorsOf()
 
 	/**
 	 * What makes a new chunk the same place as an old one: its index and its text.
