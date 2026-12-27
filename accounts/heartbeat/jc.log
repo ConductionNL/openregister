@@ -1009,6 +1009,9 @@ pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present
 - 2026-12-27T18:48:46Z jc-7 run-end 45m reason:other: time used, review queue worked down stories:none
 2026-12-27T18:49:13Z jc-7 note: corrected count for this run is 28 PRs reviewed, 17 approved and 11 fixed and handed back
 2026-12-27T18:55:36Z jc-5 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-27T19:16:03Z jc-5 end ConductionNL/openregister#17231 PR #19128 logs a session broker call refused by its app nonce (the other two scenarios were already built)
+2026-12-27T19:16:03Z jc-5 end ConductionNL/dossiq#10354 four spec-pointer slices: PRs #10673 #10674 #10675 and ConductionNL/dossiq#10353 PR #10676; the e2e tag formats include scenario-<req>-<id> slugs, so a slug scan overstates the unlinked scenarios
+- 2026-12-27T19:16:03Z jc-5 run-end 20m reason:other: no reviewable PR for this account, no buildable coverage slice found beyond what is listed stories:ConductionNL/openregister#17231,ConductionNL/dossiq#10354,ConductionNL/dossiq#10353,ConductionNL/pipelinq#5946
 2026-12-27T18:59:08Z jc-6 start
 pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-27T19:05:01Z jc-6 end ConductionNL/openregister#17231 audit line for refused broker nonce is in PR #19128 (built earlier by a sibling run, verified); pipelinq#5946 slice found trait-read false positives, no PR
