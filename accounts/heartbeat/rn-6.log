@@ -140,3 +140,5 @@ pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=prese
 - 2026-12-27T15:43:30Z rn-6 run-end 40m reason:other: queue empty and the coverage slices done within the time, ladder worked to the end stories:ConductionNL/portaliq#5083,ConductionNL/portaliq#5084,ConductionNL/portaliq#5629
 2026-12-27T22:09:11Z rn-6 start
 pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-27T22:12:14Z rn-6 end ConductionNL/decidiq#3270 PR 3462 opened for phpstan findings
+- 2026-12-27T22:12:14Z rn-6 run-end 12m reason:other: tool-limit, built one story; no local phpstan stories:ConductionNL/decidiq#3270
