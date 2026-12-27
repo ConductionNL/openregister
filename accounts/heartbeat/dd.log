@@ -1569,3 +1569,4 @@ pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present
 2026-12-27T15:06:46Z dd-3 end ConductionNL/openregister#16983 slice ObjectReadNode PR #18883 ready; accepted #16502 for dd-4; reviews: FIXED #18715 #18726 #18525 #18495 #17941 #18005 #18446 #18462, APPROVE #18876 #18884, CHANGES (superseded) #18794 #18461; re-ran cancelled checks on #18643
 - 2026-12-27T15:06:46Z dd-3 run-end 41m reason:other: review queue empty (all remaining PRs claimed by others) with under 5 minutes left stories:ConductionNL/openregister#16983,ConductionNL/openregister#18625
 2026-12-27T15:09:17Z dd-3 note ConductionNL/openregister#18883 closed as superseded by the #16981 slices (built on a stale local feature/refactoring); stale baseline entry removed in #18915
+- 2026-12-27T15:21:36Z dd-2 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
