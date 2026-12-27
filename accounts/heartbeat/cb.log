@@ -5,3 +5,4 @@
 2026-12-27T20:04:18Z cb-8 end ConductionNL/portaliq#5242 rendered on main, progress comment with remaining differences, claim kept; reviewed portaliq#5005 (FIXED: conflicts + e2e excludes); fixed openregister#16875 tests; accepted filinq#3067; held openregister#16872 behind #16624
 - 2026-12-27T20:04:18Z cb-8 run-end 37m reason:other: time used stories:ConductionNL/portaliq#5242,ConductionNL/portaliq#5005,ConductionNL/openregister#16875,ConductionNL/filinq#3067,ConductionNL/openregister#16872
 - 2026-12-27T20:12:20Z cb-6 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-27T20:20:16Z cb-7 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
