@@ -48,7 +48,6 @@ use OCA\OpenRegister\Service\ConfigurationDeployment\DeploymentRecords;
 use OCA\OpenRegister\Service\ConfigurationDeployment\DeploymentService;
 use OCA\OpenRegister\Service\ConfigurationDeployment\DeploymentValues;
 use OCA\OpenRegister\Service\ConfigurationDeployment\SeedActionProviderRegistry;
-use OCA\OpenRegister\Service\ConfigurationDeployment\SettingsDomainMap;
 use OCA\OpenRegister\Service\ConfigurationDeployment\SettingsDraftGate;
 use OCA\OpenRegister\Service\ConfigurationService;
 use OCA\OpenRegister\Service\Configuration\CacheHandler as ConfigurationCacheHandler;
@@ -71,6 +70,7 @@ use OCA\OpenRegister\Service\ShippedBaseline\DescriptorParts;
 use OCA\OpenRegister\Service\ShippedBaseline\DivergenceComparator;
 use OCA\OpenRegister\Service\ShippedBaseline\GuardedDescriptorMerge;
 use OCA\OpenRegister\Service\ShippedBaseline\LocalEditAttribution;
+use OCA\OpenRegister\Service\ShippedBaseline\ShippedAuditTrail;
 use OCA\OpenRegister\Service\ShippedBaseline\ShippedAuthorizationDecision;
 use OCA\OpenRegister\Service\ShippedBaseline\ShippedBaselineStore;
 use OCA\OpenRegister\Service\ShippedBaseline\ShippedConfigurationGuard;
@@ -700,8 +700,11 @@ final class ConfigurationServiceFactories {
 				decision: $container->get(ShippedAuthorizationDecision::class)
 			),
 			comparator: $comparator,
-			audit: $container->get(RowStoreInterface::class),
-			session: $container->get('OCP\IUserSession'),
+			trail: new ShippedAuditTrail(
+				audit: $container->get(RowStoreInterface::class),
+				session: $container->get('OCP\IUserSession'),
+				logger: $container->get('Psr\Log\LoggerInterface')
+			),
 			logger: $container->get('Psr\Log\LoggerInterface')
 		);
 	}//end buildShippedConfigurationGuard()
@@ -842,7 +845,6 @@ final class ConfigurationServiceFactories {
 		return new SettingsDraftGate(
 			drafts: $container->get(ConfigurationDraftService::class),
 			store: $container->get(ConfigurationValueStore::class),
-			domains: new SettingsDomainMap(),
 			appConfig: $container->get('OCP\IAppConfig'),
 			appName: 'openregister'
 		);
