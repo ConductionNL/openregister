@@ -647,10 +647,9 @@ pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=prese
 2026-12-27T20:22:49Z rn-8 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-27T20:34:10Z rn-1 start
 - pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
-<<<<<<< HEAD
 2026-12-27T20:47:20Z rn-6 end ConductionNL/dossiq#10425 PR 10688 phpunit attributes; dossiq#10471 PR 10690; stackiq#3172 PR 3377; openregister#18984 PR 19217; reviewed 10 PRs
 - 2026-12-27T20:47:20Z rn-6 run-end 39m reason:other: review queue empty and next stories claimed by others stories:ConductionNL/dossiq#10425,ConductionNL/dossiq#10471,ConductionNL/stackiq#3172,ConductionNL/openregister#18984
-=======
+2026-12-27T20:59:13Z rn-8 end ConductionNL/openregister#17103 PR #19237 opened: SHACL Core engine part one (tasks 2.1-2.6, 106 tests); reviews approved launchpad#4957 openregister#19204 shillinq#4739 portaliq#5501 portaliq#5499; closed launchpad#4735 dossiq#10583 dossiq#10584 keepiq#2503 (DECIDED)
 2026-12-27T20:47:49Z rn-3 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-27T20:40:55Z rn-2 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-27T20:47:20Z rn-6 end ConductionNL/dossiq#10425 PR 10688 phpunit attributes; dossiq#10471 PR 10690; stackiq#3172 PR 3377; openregister#18984 PR 19217; reviewed 10 PRs
@@ -661,4 +660,3 @@ pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=prese
 - 2026-12-27T20:55:31Z rn-7 run-end 39m reason:other: 45-minute budget used stories:ConductionNL/portaliq#5264,ConductionNL/shillinq#4768
 2026-12-27T20:56:51Z rn-3 end ConductionNL/shillinq#4366 PR #4782 opened; stackiq#3133 closed as already done
 - 2026-12-27T20:56:51Z rn-3 run-end 25m reason:other: harness refused several Bash calls, stopped after two stories stories:ConductionNL/shillinq#4366,ConductionNL/stackiq#3133
->>>>>>> d0aecafeedecba33022b194ed28467919d7bfd65
