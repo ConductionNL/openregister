@@ -91,3 +91,5 @@ pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present
 2026-12-27T14:47:40Z cc-2 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-27T14:58:49Z cc-1 end ConductionNL/openregister#16611 fixed the sig-maintainability red, pushed f8088c70; approved 8 PRs (integriq#5407, openregister#18767/#16894/#16889, stackiq#3287/#3288/#3289/#3290, hermiq#2807)
 - 2026-12-27T14:58:49Z cc-1 run-end 40m reason:other: review queue emptied, one red PR fixed; own-account handed-back PR 16619 not acceptable by cc-1 (tool refuses non-author) stories:ConductionNL/openregister#16611
+2026-12-27T15:01:38Z cc-4 start
+pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
