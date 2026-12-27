@@ -382,11 +382,15 @@ class SettingsController extends Controller {
 	 * @return bool|null
 	 */
 	private static function accentFlag(mixed $value): ?bool {
-		if (is_bool($value) === false && in_array($value, ['true', 'false', '1', '0'], true) === false) {
-			return null;
+		if (is_bool($value) === true) {
+			return $value;
 		}
 
-		return ($value === true || $value === 'true' || $value === '1');
+		return match ($value) {
+			'true', '1' => true,
+			'false', '0' => false,
+			default => null,
+		};
 	}//end accentFlag()
 
 	/**
