@@ -1117,3 +1117,7 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 - 2026-12-27T21:36:36Z bb-3 end ConductionNL/pipelinq#5945 six coupling slices (PRs 6262-6264, 6265-6269 minus none), hermiq#2657 template and version bump pushed, 7 reviews approved
 - 2026-12-27T21:36:36Z bb-3 run-end 39m reason:other: review queue empty and every remaining ready story needs a live stack or is another worker's claim stories:ConductionNL/pipelinq#5945,ConductionNL/hermiq#2657
 2026-12-27T21:43:15Z bb-1 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-27T21:48:42Z bb-6 end decidiq#3458 spec marks the retired p4-collaboration requirements as superseded (PR decidiq#3459); 15 reviews approved (larpinq#1557, 1558; integriq#5573, 5574; hermiq#2842, 2847; learniq#3773, 3774, 3778; keepiq#2688; humaniq#1890; launchpad#4960; openregister#19275, 19277, 19280, 19285, 19286, 19287, 19288, 19289, 19290)
+- 2026-12-27T21:49:37Z bb-6 run-end 31m reason:other: review queue emptied repeatedly and the cleanup stories I checked were already covered; ended on the tool-time I had stories:ConductionNL/decidiq#3458
+2026-12-27T21:57:47Z bb-3 start
+pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
