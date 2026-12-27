@@ -1511,3 +1511,5 @@ pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present
 2026-12-27T20:14:31Z cc-6 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 - 2026-12-27T20:22:30Z cc-6 end ConductionNL/launchpad#4810 slice EmbedTokenApiController telemetry split, PR #4955
 - 2026-12-27T20:22:30Z cc-6 run-end 30m reason:other: slice done; harness stop before 45m stories:ConductionNL/launchpad#4810
+- 2026-12-27T20:25:34Z cc-5 end ConductionNL/thematiq#3742 PR #3938 opened (stacked on #3931)
+- 2026-12-27T20:39:00Z cc-5 end ConductionNL/thematiq#3742 PR #3939 opened (stacked on #3938, #3931)
