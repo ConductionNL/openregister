@@ -1301,3 +1301,6 @@ pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PA
 2026-12-27T22:25:51Z cx-4 end ConductionNL/openregister#16965 ten unit-interfacing slice PRs into feature/refactoring (#19298 #19305 #19308 #19312 #19319 merged; #19315 #19318 #19324 #19325 #19339 in review, two conflicts resolved); reviewed #19322 #19326 #19330 (approved) and #19327 (fixed a dangling @spec, handed back)
 - 2026-12-27T22:25:51Z cx-4 run-end 40m reason:other: ten slices and four reviews done, review queue empty, stopped near the 45-minute mark stories:ConductionNL/openregister#16965
 2026-12-27T22:25:51Z cx-1 start pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-27T22:51:29Z cx-8 end ConductionNL/openregister#16961 #19338: four units outside services under the size bound; the remaining ones are all in open PRs or in lib/Migration
+2026-12-27T22:51:29Z cx-8 end ConductionNL/openregister#16965 thirteen parameter-list PRs into feature/refactoring (#19349 to #19378); approved openregister#19335
+- 2026-12-27T22:51:29Z cx-8 run-end 38m reason:story-done-next-taken stories:ConductionNL/openregister#16961,ConductionNL/openregister#16965
