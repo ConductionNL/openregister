@@ -1193,7 +1193,7 @@ Exception/ExportTooLargeException.php,25,Exception,Exception,Exception/ExportToo
 Exception/FieldDecryptionException.php,13,Exception,Exception,Exception/FieldDecryptionException.php,0,,Core
 Exception/FileActionRefusedException.php,40,Exception,Exception,Exception/FileActionRefusedException.php,0,,Files
 Exception/FlowRunExpired.php,6,Exception,Exception,Exception/FlowRunExpired.php,0,,Processes
-Exception/FlowRunRefused.php,17,Exception,Exception,Exception/FlowRunRefused.php,0,,Kernel
+Exception/FlowRunRefused.php,17,Exception,Exception,Exception/FlowRunRefused.php,0,,Processes
 Exception/FlowSignalRefused.php,26,Exception,Exception,Exception/FlowSignalRefused.php,23,,Processes
 Exception/FlowTimerStateException.php,6,Exception,Exception,Exception/FlowTimerStateException.php,0,,Processes
 Exception/FlowTimerValidationException.php,6,Exception,Exception,Exception/FlowTimerValidationException.php,0,,Processes
@@ -1224,11 +1224,11 @@ Exception/NoteLockedException.php,17,Exception,Exception,Exception/NoteLockedExc
 Exception/EntriesClosedException.php,,Exception,,,,,Kernel
 Exception/NoteWriteRefusedException.php,10,Exception,Exception,Exception/NoteWriteRefusedException.php,0,,Kernel
 Exception/OasValidationException.php,19,Exception,Exception,Exception/OasValidationException.php,0,,Core
-Exception/ObjectExistsException.php,19,Exception,Exception,Exception/ObjectExistsException.php,9,,Kernel
+Exception/ObjectExistsException.php,19,Exception,Exception,Exception/ObjectExistsException.php,9,,Core
 Exception/ObjectFileAccessDeniedException.php,21,Exception,Exception,Exception/ObjectFileAccessDeniedException.php,0,,Files
 Exception/ObjectFolderConflictException.php,6,Exception,Exception,Exception/ObjectFolderConflictException.php,0,,Files
 Exception/ObjectStateWriteException.php,82,Exception,Exception,Exception/ObjectStateWriteException.php,0,,Kernel
-Exception/PropertyWriteNotAuthorizedException.php,85,Exception,Exception,Exception/PropertyWriteNotAuthorizedException.php,0,,Kernel
+Exception/PropertyWriteNotAuthorizedException.php,85,Exception,Exception,Exception/PropertyWriteNotAuthorizedException.php,0,,Core
 Exception/OfficeOpenRefusedException.php,20,Exception,Exception,Exception/OfficeOpenRefusedException.php,0,,Files
 Exception/OfficeServerRequiredException.php,15,Exception,Exception,Exception/OfficeServerRequiredException.php,0,,Kernel
 Exception/OrganisationSlugConflictException.php,13,Exception,Exception,Exception/OrganisationSlugConflictException.php,9,,Core
@@ -3552,7 +3552,7 @@ Service/Quality/DedupAnnotationValidator.php,87,Service,Service,Service/Quality/
 Service/Quality/QualityAnnotationValidator.php,80,Service,Service,Service/Quality/QualityAnnotationValidator.php,0,,Core
 Service/Quality/QualityAuditDefinitionCheck.php,165,Service,Compliance,Compliance/Service/Quality/QualityAuditDefinitionCheck.php,0,,Compliance
 Service/Quality/QualityAuditEvaluator.php,329,Service,Compliance,Compliance/Service/Quality/QualityAuditEvaluator.php,0,,Compliance
-Service/Quality/QualityAuditPass.php,,Service,,,,,Kernel
+Service/Quality/QualityAuditPass.php,,Service,,,,,Compliance
 Service/Quality/QualityAuditPassRunner.php,,Service,,,,,Compliance
 Service/Quality/QualityScorer.php,153,Service,Compliance,Compliance/Service/Quality/QualityScorer.php,0,,Core
 Service/Quality/QualityStatisticsService.php,221,Service,Compliance,Compliance/Service/Quality/QualityStatisticsService.php,0,,Core
@@ -3806,7 +3806,7 @@ Service/Schemas/RegisterModelService.php,344,Service,Service,Service/Schemas/Reg
 Service/Schemas/ModelEdgeMatches.php,,Service,,,,,Core
 Service/Schemas/RepeatingGroupDeclarationValidator.php,65,Service,Service,Service/Schemas/RepeatingGroupDeclarationValidator.php,0,,Core
 Service/Schemas/SchemaCacheHandler.php,334,Service,Service,Service/Schemas/SchemaCacheHandler.php,0,63,Core
-Service/Schemas/ScopedPropertyDeclaration.php,60,Service,Service,Service/Schemas/ScopedPropertyDeclaration.php,0,351,Kernel
+Service/Schemas/ScopedPropertyDeclaration.php,60,Service,Service,Service/Schemas/ScopedPropertyDeclaration.php,0,351,Core
 Service/Schemas/ScopedPropertyException.php,5,Service,Service,Service/Schemas/ScopedPropertyException.php,0,,Kernel
 Service/Schemas/ScopedPropertyGovernance.php,158,Service,Service,Service/Schemas/ScopedPropertyGovernance.php,0,,Core
 Service/Schemas/SemanticReferenceDeclaration.php,36,Service,Service,Service/Schemas/SemanticReferenceDeclaration.php,0,,Core
@@ -4998,7 +4998,7 @@ BackgroundJob/ExpiredObjectSweepJob.php,,BackgroundJob,,,,,Compliance
 Command/ExpirySweepCommand.php,,Command,,,,,Compliance
 Listener/SchemaAuthorizationAuditListener.php,,Listener,,,,,Compliance
 Command/ReconcileOrganisationCommand.php,,Command,,,,,Core
-Exception/OrganisationFromPropertyException.php,,Exception,,,,,Kernel
+Exception/OrganisationFromPropertyException.php,,Exception,,,,,Core
 Service/Organisation/OrganisationAnnotation.php,,Service,,,,,Core
 Service/Organisation/OrganisationFromProperty.php,,Service,,,,,Core
 Formats/WebsiteFormat.php,96,Formats,Formats,Formats/WebsiteFormat.php,0,,Kernel
@@ -5371,10 +5371,10 @@ Service/Configuration/SeedReferenceTargets.php,,Service,,,,,Configuration
 Controller/Support/DraftKeysOnList.php,188,Controller,Controller,Controller/Support/DraftKeysOnList.php,0,,Core
 Service/Object/DraftPromoter.php,274,Service,Service,Service/Object/DraftPromoter.php,0,,Core
 Service/Object/DraftPromotionWrites.php,,Service,,,,,Core
-Exception/DraftConflictException.php,59,Exception,Exception,Exception/DraftConflictException.php,0,,Kernel
+Exception/DraftConflictException.php,59,Exception,Exception,Exception/DraftConflictException.php,0,,Core
 Db/Schema/PreviewUrlTemplate.php,142,Db,Db,Db/Schema/PreviewUrlTemplate.php,0,,Core
 Service/Anonymisation/RedactionVerdictStore.php,,Service,,,,,Files
-Exception/RedactionNotPublishableException.php,,Exception,,,,,Kernel
+Exception/RedactionNotPublishableException.php,,Exception,,,,,Files
 Migration/Version1Date20261114100011.php,,Migration,,,,,Platform
 Migration/Version1Date20261114100100.php,,Migration,,,,,Platform
 Db/RedactionReviewMark.php,,Db,,,,,Files
@@ -5382,7 +5382,7 @@ Db/RedactionReviewMarkMapper.php,,Db,,,,,Files
 Controller/RedactionReviewMarkController.php,,Controller,,,,,Files
 Service/Anonymisation/RedactionRunFingerprint.php,,Service,,,,,Files
 Service/Anonymisation/RedactionReviewGate.php,,Service,,,,,Files
-Exception/ReviewRequiredException.php,,Exception,,,,,Kernel
+Exception/ReviewRequiredException.php,,Exception,,,,,Files
 Migration/Version1Date20261114100200.php,,Migration,,,,,Platform
 Files/Service/File/Sanitizer/MetadataMask.php,,Files,,,,,Files
 Files/Service/File/Sanitizer/MetadataMaskingSanitizerInterface.php,,Files,,,,,Files
@@ -5540,7 +5540,7 @@ Notifications/Service/OutboundMailLinkWriter.php,,Notifications,,,,,Integrations
 Contract/ReplyThreadResolutionInterface.php,,Contract,,,,,Kernel
 Service/Mail/MailThreadService.php,,Service,,,,,Files
 Migration/Version1Date20261114103700.php,,Migration,,,,,Platform
-Exception/TaskMandateRefusedException.php,,Exception,Exception,Exception/TaskMandateRefusedException.php,0,,Kernel
+Exception/TaskMandateRefusedException.php,,Exception,Exception,Exception/TaskMandateRefusedException.php,0,,Processes
 Service/Task/TaskMandateGuard.php,,Service,Work,Work/Service/Task/TaskMandateGuard.php,0,,Processes
 Service/Rbac/MandateEvidence.php,,Service,Access,Access/Service/Rbac/MandateEvidence.php,0,,Core
 Kernel/Contracts/MandateEvidenceInterface.php,,Kernel,Kernel,Kernel/Contracts/MandateEvidenceInterface.php,0,,Kernel
@@ -6111,7 +6111,7 @@ Db/ObjectIndexQueries.php,,Db,,,,,Core
 Db/ObjectIndexRowSet.php,,Db,,,,,Core
 Db/ObjectIndexRows.php,,Db,,,,,Core
 Exception/FlowEditRefused.php,,Exception,,,,,Processes
-Exception/WriteRuleRefusedException.php,,Exception,,,,,Kernel
+Exception/WriteRuleRefusedException.php,,Exception,,,,,Core
 Listener/StateDeleteGuardListener.php,,Listener,,,,,Core
 Listener/SearchIndexListener.php,,Listener,,,,,Core
 Repair/BackfillEntityOrganisation.php,,Repair,,,,,Core
@@ -6153,8 +6153,8 @@ Search/Service/ViewAudience.php,,Search,,,,,Kernel
 Search/Service/ViewDefinition.php,,Search,,,,,Kernel
 Search/Service/ViewEdit.php,,Search,,,,,Kernel
 Service/Schemas/ExtendingFormDeclarationInterface.php,,Service,,,,,Kernel
-Service/Object/DeletionOptions.php,,Service,,,,,Kernel
-Service/Rbac/AppDeclaredVerbs.php,,Service,,,,,Kernel
+Service/Object/DeletionOptions.php,,Service,,,,,Core
+Service/Rbac/AppDeclaredVerbs.php,,Service,,,,,Core
 Db/MagicMapper/MagicTableRowReaderInterface.php,,Db,,,,,Kernel
 Db/MagicMapper/MagicObjectFinderInterface.php,,Db,,,,,Kernel
 Db/MagicMapper/MagicListRequest.php,,Db,,,,,Kernel
