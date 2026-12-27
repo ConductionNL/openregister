@@ -493,3 +493,4 @@ pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=prese
 - 2026-12-27T14:01:53Z rn-8 run-end 40m reason:other: review queue down to one PR too large for the time left (integriq#5506) stories:ConductionNL/openregister#16979,ConductionNL/workspace-demo#382,ConductionNL/opencatalogi#4005
 - 2026-12-27T14:25:52Z rn-5 end ConductionNL/launchpad#4810 slice PR #4891 (releaseLock admin flag); reviewed openregister#17462 (CHANGES), buildiq#2703, openregister#18747, opencatalogi#4014 (APPROVE); .github#1278 +updatenotification; versioniq#1207 findings posted
 - 2026-12-27T14:25:52Z rn-5 run-end 35m reason:other: review queue empty, remaining slices need CI or a stack stories:ConductionNL/launchpad#4810,ConductionNL/openregister#17462,ConductionNL/.github#1277
+2026-12-27T14:23:13Z rn-8 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
