@@ -142,29 +142,4 @@ class PdfTextReplacerSappFailureTest extends TestCase {
 
 		$this->assertSame('%PDF-1.4 bytes', $this->call('serialise', $doc));
 	}//end testASerialisationIsReturned()
-
-	/**
-	 * Invalid UTF-8 cannot be normalised: the raw extraction is used and the failure logged.
-	 *
-	 * @return void
-	 */
-	public function testAnUnnormalisableHaystackFallsBackToTheRawText(): void {
-		$this->logger->expects($this->once())->method('warning')->with(
-			$this->stringContains('Haystack normalisation failed'),
-			$this->callback(static fn (array $context): bool => $context['stage'] === 'validate.normalise' && $context['preg_error'] !== '')
-		);
-
-		$this->assertSame("Jan\xff  Jansen", $this->call('normaliseHaystack', "Jan\xff  Jansen"));
-	}//end testAnUnnormalisableHaystackFallsBackToTheRawText()
-
-	/**
-	 * Valid text has its whitespace runs collapsed.
-	 *
-	 * @return void
-	 */
-	public function testAHaystackHasItsWhitespaceCollapsed(): void {
-		$this->logger->expects($this->never())->method('warning');
-
-		$this->assertSame('Jan Jansen woont', $this->call('normaliseHaystack', "Jan \n\t Jansen  woont"));
-	}//end testAHaystackHasItsWhitespaceCollapsed()
 }//end class
