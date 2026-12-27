@@ -56,6 +56,8 @@ use OCP\Authentication\Events\TokenInvalidatedEvent;
  *
  * @SuppressWarnings(PHPMD.CouplingBetweenObjects) A registrar names every listener
  *   and every event it subscribes to; that coupling is what it is for.
+ * @SuppressWarnings(PHPMD.TooManyPublicMethods) Each listener position is its own public slot,
+ *   called by the registrar that owns the ordered list.
  *
  * @spec openspec/specs/event-driven-architecture/spec.md
  */

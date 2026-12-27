@@ -252,6 +252,7 @@ use TypeError;
  * @SuppressWarnings(PHPMD.ExcessiveMethodLength)
  * @SuppressWarnings(PHPMD.UnusedFormalParameter)
  * @SuppressWarnings(PHPMD.LongVariable)
+ * @SuppressWarnings(PHPMD.TooManyFields)          The facade holds one injected handler per object concern
  *
  * @spec openspec/specs/objects-crud/spec.md#requirement-partial-object-updates-are-protected-against-lost-updates
  * @spec openspec/specs/object-lifecycle/spec.md#requirement-declared-initial-lifecycle-state-applied-on-create
@@ -3339,6 +3340,8 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
      * @param array $object The object data.
      *
      * @return string|null The provided id.
+     *
+     * @SuppressWarnings(PHPMD.StaticAccess) OwnIdProperty is a stateless helper of pure functions.
      */
     private function providedObjectId(array $object): ?string
     {
