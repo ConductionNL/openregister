@@ -100,7 +100,7 @@ use Psr\Log\LoggerInterface;
  * @SuppressWarnings(PHPMD.BooleanArgumentFlag)
  * @SuppressWarnings(PHPMD.CyclomaticComplexity)
  */
-class MagicSearchHandler {
+class MagicSearchHandler implements MagicFacetQueryInterface {
 	use MagicColumnNameTrait;
 	use PropertyReadTypeTrait;
 
@@ -1389,6 +1389,7 @@ class MagicSearchHandler {
 	 *
 	 * @return IQueryBuilder QueryBuilder with all filters applied.
 	 */
+	#[\Override]
 	public function buildFilteredQuery(array $query, MagicReadTable $table): IQueryBuilder {
 		$schema = $table->schema;
 		// A plain `id`/`uuid` filter the schema does not declare selects by identifier.
@@ -1698,6 +1699,7 @@ class MagicSearchHandler {
 	 *
 	 * @spec openspec/specs/zoeken-filteren/spec.md
 	 */
+	#[\Override]
 	public function referenceFacetQuery(array $query, MagicReadTable $table, string $property, string $field): ?IQueryBuilder {
 		$registerId = $this->facetRegisterId(query: $query, table: $table);
 		$qb         = $this->buildFilteredQuery(query: $query, table: $table);
@@ -1785,6 +1787,7 @@ class MagicSearchHandler {
 	 * @spec openspec/specs/zoeken-filteren/spec.md
 	 * @spec openspec/changes/registry-subscriptions/specs/registry-subscriptions/spec.md#requirement-subscription-state-and-freshness-are-query-lenses
 	 */
+	#[\Override]
 	public function refuseRelatedRowFilters(array $query): void {
 		foreach (['_related', '_referenced', ReferenceFilterParser::KEY, ArrayElementFilter::KEY, RegistryLens::KEY] as $key) {
 			if (array_key_exists($key, $query) === true) {
@@ -2047,6 +2050,7 @@ class MagicSearchHandler {
 	 *
 	 * @spec openspec/specs/zoeken-filteren/spec.md#requirement-self-metadata-filters-support-comparison-operators
 	 */
+	#[\Override]
 	public function buildWhereClause(WhereClauseRequest $request): array {
 		$schema = $request->table->schema;
 		// A plain `id`/`uuid` filter the schema does not declare selects by identifier.
