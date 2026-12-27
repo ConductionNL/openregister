@@ -143,26 +143,9 @@ final class AnonymisationCandidates {
 			'payload'     => ($object->getObject()),
 			'annotation'  => $this->profileBlock(schema: $schema),
 			'profileName' => (string)($schema->getSlug() ?? $schema->getTitle() ?? ''),
-			'marker'      => self::mapIn(retention: $retention, key: self::MARKER_KEY),
-		] + self::holdFields(hold: self::mapIn(retention: $retention, key: 'legalHold'));
+			'marker'      => self::arrayAt(source: $retention, key: self::MARKER_KEY),
+		] + self::holdFields(hold: self::arrayAt(source: $retention, key: 'legalHold'));
 	}//end candidateOf()
-
-	/**
-	 * The map a retention block holds under a key; an empty map when it holds none or something else.
-	 *
-	 * @param array<string, mixed> $retention The record's retention block.
-	 * @param string               $key       The key.
-	 *
-	 * @return array<mixed>
-	 */
-	private static function mapIn(array $retention, string $key): array {
-		$value = ($retention[$key] ?? []);
-		if (is_array($value) === false) {
-			return [];
-		}
-
-		return $value;
-	}//end mapIn()
 
 	/**
 	 * Whether a candidate is under an active legal hold, and why.
@@ -177,6 +160,23 @@ final class AnonymisationCandidates {
 			'holdReason'   => (string)($hold['reason'] ?? ''),
 		];
 	}//end holdFields()
+
+	/**
+	 * The array stored under a key, or an empty array when it is missing or not an array.
+	 *
+	 * @param array<string, mixed> $source The array to read from.
+	 * @param string               $key    The key.
+	 *
+	 * @return array<string, mixed> The stored array.
+	 */
+	private static function arrayAt(array $source, string $key): array {
+		$value = ($source[$key] ?? []);
+		if (is_array($value) === false) {
+			return [];
+		}
+
+		return $value;
+	}//end arrayAt()
 
 	/**
 	 * The block declaring the schema's profile: `x-openregister-archival`, else `archive`.

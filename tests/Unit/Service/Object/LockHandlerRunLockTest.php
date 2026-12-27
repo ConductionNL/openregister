@@ -211,7 +211,7 @@ final class LockHandlerRunLockTest extends TestCase {
 		$admin->method('getUID')->willReturn('admin');
 		$this->session->method('getUser')->willReturn($admin);
 		$this->groups->method('isAdmin')->willReturn(true);
-		$this->magic->method('unlockObjectEntity')->willReturn(new ObjectEntity());
+		$this->magic->method('unlockIn')->willReturn(new ObjectEntity());
 
 		$recorded = [];
 		$this->audit->method('writeObjectEvent')->willReturnCallback(AuditTrailEvents::positional(
@@ -263,7 +263,7 @@ final class LockHandlerRunLockTest extends TestCase {
 		$owner->method('getUID')->willReturn('owner-uid');
 		$this->session->method('getUser')->willReturn($owner);
 		$this->groups->method('isAdmin')->willReturn(false);
-		$this->magic->method('unlockObjectEntity')->willReturn(new ObjectEntity());
+		$this->magic->method('unlockIn')->willReturn(new ObjectEntity());
 
 		$this->assertTrue($this->handler()->unlock(request: new UnlockRequest(identifier: self::OBJ, advisory: false, runUuid: null, break: false)));
 	}//end testTheObjectOwnerCanStillUnlockAUserLock()

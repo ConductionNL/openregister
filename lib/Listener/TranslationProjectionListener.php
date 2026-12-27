@@ -44,7 +44,7 @@ use OCA\OpenRegister\Event\ObjectDeletedEvent;
 use OCA\OpenRegister\Event\ObjectTransitionedEvent;
 use OCA\OpenRegister\Event\ObjectUpdatedEvent;
 use OCA\OpenRegister\Kernel\Contracts\Core\ObjectReaderInterface;
-use OCA\OpenRegister\Service\Deferral\ListenerDeferralInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\ListenerDeferralInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\TranslationProjectionInterface;
 use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventListener;
@@ -131,20 +131,7 @@ class TranslationProjectionListener implements IEventListener {
 			return;
 		}
 
-		$translatable = $this->hasTranslatableProperties(object: $object);
-		if ($translatable === false && $created === true) {
-			// No translatable property and an object stored for the first
-			// time: nothing to project and no earlier row to prune, so the
-			// sidecar is not read at all.
-			return;
-		}
-
-		if ($translatable !== true) {
-			// No translatable properties → project() only performs the
-			// cheap stale-row prune (enqueueing a job for every save would
-			// defeat the gate); an unknown schema → project() re-resolves
-			// it and bails safely.
-			$this->projection->project($object);
+		if ($this->handledWithoutDeferral(object: $object, created: $created) === true) {
 			return;
 		}
 
@@ -155,6 +142,35 @@ class TranslationProjectionListener implements IEventListener {
 			dedupeKey: (string)$object->getUuid()
 		);
 	}//end projectOrDefer()
+
+	/**
+	 * Handle an object that needs no deferred projection; false when it does.
+	 *
+	 * @param ObjectEntity $object  The saved object.
+	 * @param bool         $created Whether it was stored for the first time.
+	 *
+	 * @return bool Whether the object was handled here.
+	 */
+	private function handledWithoutDeferral(ObjectEntity $object, bool $created): bool {
+		$translatable = $this->hasTranslatableProperties(object: $object);
+		if ($translatable === false && $created === true) {
+			// No translatable property and an object stored for the first
+			// time: nothing to project and no earlier row to prune, so the
+			// sidecar is not read at all.
+			return true;
+		}
+
+		if ($translatable !== true) {
+			// No translatable properties → project() only performs the
+			// cheap stale-row prune (enqueueing a job for every save would
+			// defeat the gate); an unknown schema → project() re-resolves
+			// it and bails safely.
+			$this->projection->project($object);
+			return true;
+		}
+
+		return false;
+	}//end handledWithoutDeferral()
 
 	/**
 	 * The queue entry the deferred projection job re-reads the object from.

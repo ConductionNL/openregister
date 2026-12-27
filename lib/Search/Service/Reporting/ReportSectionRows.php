@@ -39,6 +39,24 @@ final class ReportSectionRows {
 	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-configurable-report-templates
 	 */
 	public function withListedRows(array $groups, mixed $rows): array {
+		$byKey  = self::byKey(groups: $groups);
+		$result = [];
+		foreach (self::listedKeys(rows: $rows) as $key) {
+			$result[] = ($byKey[$key] ?? ['key' => $key, 'value' => 0]);
+			unset($byKey[$key]);
+		}
+
+		return array_merge($result, array_values($byKey));
+	}//end withListedRows()
+
+	/**
+	 * The groups by their key; a group that is not an array is left out.
+	 *
+	 * @param array<int, mixed> $groups The section's groups.
+	 *
+	 * @return array<string, array<string, mixed>>
+	 */
+	private static function byKey(array $groups): array {
 		$byKey = [];
 		foreach ($groups as $group) {
 			if (is_array($group) === true) {
@@ -46,19 +64,23 @@ final class ReportSectionRows {
 			}
 		}
 
-		$listed = [];
-		if (is_array($rows) === true) {
-			$listed = array_values(array_unique(array_map(static fn (mixed $row): string => (string)$row, $rows)));
+		return $byKey;
+	}//end byKey()
+
+	/**
+	 * The listed row keys, as text, each once and in the order listed; none when the rows are not a list.
+	 *
+	 * @param mixed $rows The section's listed rows.
+	 *
+	 * @return array<int, string>
+	 */
+	private static function listedKeys(mixed $rows): array {
+		if (is_array($rows) === false) {
+			return [];
 		}
 
-		$result = [];
-		foreach ($listed as $key) {
-			$result[] = ($byKey[$key] ?? ['key' => $key, 'value' => 0]);
-			unset($byKey[$key]);
-		}
-
-		return array_merge($result, array_values($byKey));
-	}//end withListedRows()
+		return array_values(array_unique(array_map(static fn (mixed $row): string => (string)$row, $rows)));
+	}//end listedKeys()
 
 	/**
 	 * A grouped section with a second field, as a cross table (see ReportPivotSection).
