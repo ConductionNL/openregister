@@ -28,13 +28,11 @@ use GuzzleHttp\Exception\RequestException;
 use InvalidArgumentException;
 use OCA\OpenRegister\Kernel\Contracts\GitHubClientInterface;
 use OCP\Http\Client\IClient;
-use OCP\Http\Client\IResponse;
 use OCP\IAppConfig;
 use OCP\ICache;
 use OCP\ICacheFactory;
 use OCP\IConfig;
 use Psr\Log\LoggerInterface;
-use RuntimeException;
 use OCA\OpenRegister\Kernel\Contracts\Value\GitHubFileLocation;
 use OCA\OpenRegister\Kernel\Contracts\Value\GitHubIssueSubmission;
 use OCA\OpenRegister\Kernel\Contracts\Value\GitHubIssueText;
@@ -97,6 +95,20 @@ class GitHubHandler implements GitHubClientInterface {
 	private ICache $cache;
 
 	/**
+	 * Lists a repository's issues.
+	 *
+	 * @var GitHubIssueReader
+	 */
+	private readonly GitHubIssueReader $issueReader;
+
+	/**
+	 * Creates issues.
+	 *
+	 * @var GitHubIssueCreator
+	 */
+	private readonly GitHubIssueCreator $issueCreator;
+
+	/**
 	 * GitHubHandler constructor
 	 *
 	 * @param IClient $client HTTP client (built by the DI factory in
@@ -112,10 +124,18 @@ class GitHubHandler implements GitHubClientInterface {
 		private readonly IAppConfig $appConfig,
 		private readonly IConfig $config,
 		ICacheFactory $cacheFactory,
-		private readonly AttributionFormatter $attributionFormatter,
+		AttributionFormatter $attributionFormatter,
 		private readonly LoggerInterface $logger,
 	) {
-		$this->cache = $cacheFactory->createDistributed('openregister_github_configs');
+		$this->cache        = $cacheFactory->createDistributed('openregister_github_configs');
+		$this->issueReader  = new GitHubIssueReader(client: $client, appConfig: $appConfig);
+		$this->issueCreator = new GitHubIssueCreator(
+			client: $client,
+			appConfig: $appConfig,
+			config: $config,
+			attributionFormatter: $attributionFormatter,
+			logger: $logger
+		);
 	}//end __construct()
 
 	/**
@@ -1365,379 +1385,31 @@ class GitHubHandler implements GitHubClientInterface {
 	}//end bearerHeaders()
 
 	/**
-	 * List GitHub Issues for a repository, with sensitive fields stripped and pull requests excluded.
-	 *
-	 * When `$labels` contains two or more entries, the method issues one GitHub request per label and
-	 * merges the results deduplicated by issue `number` — OR semantics (see D23 in design.md). When
-	 * `$labels` has exactly one entry, a single request with `labels=<name>` is issued. When `null`,
-	 * no label filter is applied.
-	 *
-	 * Reads the app-level PAT from `IAppConfig::openregister::github_api_token`. Returns an empty
-	 * `items` array with a `hint: github_pat_not_configured` marker when the PAT is missing (the
-	 * controller turns this into a clean HTTP 200 graceful-degradation response, task 1.7).
+	 * List GitHub Issues for a repository; see GitHubIssueReader::listIssues().
 	 *
 	 * @param GitHubIssueSelection $selection The repository, state, sort order, page size and labels.
 	 *
 	 * @return array{items: array, hint?: string, github_status?: int, reset_at?: string}
 	 *
-	 * @throws GuzzleException When the underlying HTTP client errors in a way not covered by the
-	 *                         rate-limit / 4xx / 5xx mapping (e.g. DNS failure).
-	 *
 	 * @spec openspec/changes/add-features-roadmap-menu/tasks.md#task-1
-	 * @spec openspec/changes/add-features-roadmap-menu/tasks.md#task-10
 	 */
 	#[\Override]
 	public function listIssues(GitHubIssueSelection $selection): array {
-		$query = (new GitHubIssueQuery(owner: $selection->owner, repo: $selection->repo))
-			->filteredBy(state: $selection->state, sort: $selection->sort)
-			->pagedBy(perPage: $selection->perPage)
-			->withLabels(labels: $selection->labels);
-
-		// PAT is optional for reads — GitHub's public Issues API serves anonymous
-		// requests at a lower rate limit (60/hr unauth vs 5000/hr authenticated).
-		// Supersedes the original D23 (add-features-roadmap-menu) decision to gate
-		// reads on a configured PAT.
-		$token = $this->appConfig->getValueString('openregister', 'github_api_token', '');
-		return $this->issuesFor(query: $query->withToken(token: $token));
+		return $this->issueReader->listIssues(selection: $selection);
 	}//end listIssues()
 
-
 	/**
-	 * The issues of a listing: one request, or one per label merged (OR semantics) for two or more labels.
+	 * Create a GitHub Issue on the named repository; see GitHubIssueCreator::createIssue().
 	 *
-	 * @param GitHubIssueQuery $query The listing.
-	 *
-	 * @return array{items: array}
-	 *
-	 * @throws GuzzleException
-	 */
-	private function issuesFor(GitHubIssueQuery $query): array {
-		$labels = $query->labels();
-		if (count($labels) < 2) {
-			return ['items' => $this->fetchIssuesPage(query: $query, label: ($labels[0] ?? null))];
-		}
-
-		$pages = [];
-		foreach ($labels as $label) {
-			$pages[] = $this->fetchIssuesPage(query: $query, label: $label);
-		}
-
-		return ['items' => $query->merge(pages: $pages)];
-	}//end issuesFor()
-
-	/**
-	 * Create a GitHub Issue on the named repository.
-	 *
-	 * Authorship policy: prefer the user's per-user PAT (`IConfig::openregister::github_token`); when
-	 * absent or empty, fall back to the app-level PAT (`IAppConfig::openregister::github_api_token`)
-	 * with an attribution prefix prepended to the body so the human submitter is preserved.
-	 *
-	 * When `$specRef` is non-empty, the body sent to GitHub is suffixed with
-	 * `\n\n---\nRelated capability: \`<specRef>\`\n` AND the created issue carries a
-	 * `specRef:<slug>` label. The label is created on-demand by GitHub if absent.
-	 *
-	 * Returns the structured response shape `{number, html_url, state, specRef?, used_server_pat}`.
-	 *
-	 * @param GitHubIssueSubmission $submission The repository, the submitting user's Nextcloud UID (whose PAT is used, else the server PAT) and the
-	 *                                          optional validated spec reference.
+	 * @param GitHubIssueSubmission $submission The repository, the submitting user and the optional spec reference.
 	 * @param GitHubIssueText       $text       The issue title and body.
 	 *
 	 * @return array{number: int, html_url: string, state: string, specRef?: string, used_server_pat: bool}
 	 *
-	 * @throws \RuntimeException `github_pat_not_configured` when neither PAT is available
-	 * @throws GuzzleException Network errors not covered by structured mapping
-	 *
 	 * @spec openspec/changes/add-features-roadmap-menu/tasks.md#task-2
-	 * @spec openspec/changes/add-features-roadmap-menu/tasks.md#task-8
 	 */
 	#[\Override]
 	public function createIssue(GitHubIssueSubmission $submission, GitHubIssueText $text): array {
-		$delivery = $this->resolveCreateIssueDelivery(submission: $submission);
-		$effectiveBody = $this->buildIssueBody(delivery: $delivery, body: $text->body);
-		$payload = self::withSpecRefLabel(payload: ['title' => $text->title, 'body' => $effectiveBody], specRef: $submission->specRef);
-
-		return $this->dispatchCreateIssue(delivery: $delivery, payload: $payload);
+		return $this->issueCreator->createIssue(submission: $submission, text: $text);
 	}//end createIssue()
-
-
-	/**
-	 * The structured response shape of a created issue.
-	 *
-	 * @param array<string, mixed> $data     The decoded GitHub response.
-	 * @param GitHubIssueDelivery  $delivery The submission and its credential.
-	 *
-	 * @return array{number: int, html_url: string, state: string, specRef?: string, used_server_pat: bool}
-	 */
-	private static function createdIssue(array $data, GitHubIssueDelivery $delivery): array {
-		$result = [
-			'number' => (int)($data['number'] ?? 0),
-			'html_url' => (string)($data['html_url'] ?? ''),
-			'state' => (string)($data['state'] ?? 'open'),
-			'used_server_pat' => $delivery->useServerPat,
-		];
-		$specRef = $delivery->submission->specRef;
-		if ($specRef !== null && $specRef !== '') {
-			$result['specRef'] = $specRef;
-		}
-
-		return $result;
-	}//end createdIssue()
-
-	/**
-	 * Resolve the PAT to use for a `createIssue` call: prefer the user's per-user token, fall
-	 * back to the app-level PAT. The delivery says which one was taken, so the caller can branch
-	 * on it for attribution + audit logging.
-	 *
-	 * @param GitHubIssueSubmission $submission Where the issue goes and who submits it.
-	 *
-	 * @return GitHubIssueDelivery The submission with a non-empty token and its server-PAT flag.
-	 *
-	 * @throws \RuntimeException `github_pat_not_configured` when neither PAT is available.
-	 *
-	 * @spec openspec/changes/add-features-roadmap-menu/tasks.md#task-2
-	 */
-	private function resolveCreateIssueDelivery(GitHubIssueSubmission $submission): GitHubIssueDelivery {
-		$userToken = $this->getUserToken(userId: $submission->userId) ?? '';
-		if ($userToken !== '') {
-			return new GitHubIssueDelivery(submission: $submission, token: $userToken, useServerPat: false);
-		}
-
-		$serverToken = $this->appConfig->getValueString('openregister', 'github_api_token', '');
-		if ($serverToken === '') {
-			throw new RuntimeException('github_pat_not_configured');
-		}
-
-		return new GitHubIssueDelivery(submission: $submission, token: $serverToken, useServerPat: true);
-	}//end resolveCreateIssueDelivery()
-
-	/**
-	 * The body sent to GitHub: attributed when the server PAT carries it,
-	 * suffixed with the related capability when one is named.
-	 *
-	 * @param GitHubIssueDelivery $delivery The submission and its credential.
-	 * @param string              $body     The body as the user wrote it.
-	 *
-	 * @return string The effective body.
-	 */
-	private function buildIssueBody(GitHubIssueDelivery $delivery, string $body): string {
-		$effectiveBody = $body;
-		if ($delivery->useServerPat === true) {
-			$effectiveBody = $this->attributionFormatter->format(userId: $delivery->submission->userId) . $body;
-		}
-
-		$specRef = $delivery->submission->specRef;
-		if ($specRef !== null && $specRef !== '') {
-			$effectiveBody .= "\n\n---\nRelated capability: `" . $specRef . "`\n";
-		}
-
-		return $effectiveBody;
-	}//end buildIssueBody()
-
-	/**
-	 * The issue payload, carrying the `specRef:<slug>` label when a capability is named.
-	 *
-	 * @param array{title: string, body: string} $payload The title and effective body.
-	 * @param string|null                        $specRef The capability slug, or null.
-	 *
-	 * @return array<string, mixed> The payload.
-	 */
-	private static function withSpecRefLabel(array $payload, ?string $specRef): array {
-		if ($specRef !== null && $specRef !== '') {
-			$payload['labels'] = ['specRef:' . $specRef];
-		}
-
-		return $payload;
-	}//end withSpecRefLabel()
-
-	/**
-	 * Send the issue, auditing a server-PAT submission whichever way it ends.
-	 *
-	 * @param GitHubIssueDelivery  $delivery The submission and its credential.
-	 * @param array<string, mixed> $payload  The issue payload.
-	 *
-	 * @return array{number: int, html_url: string, state: string, specRef?: string, used_server_pat: bool}
-	 *
-	 * @throws Exception The request failure, after it was audited.
-	 */
-	private function dispatchCreateIssue(GitHubIssueDelivery $delivery, array $payload): array {
-		$submission = $delivery->submission;
-		try {
-			$headers = self::bearerHeaders(token: $delivery->token) + ['Content-Type' => 'application/json'];
-			$options = ['headers' => $headers, 'body' => json_encode($payload, JSON_THROW_ON_ERROR)];
-			$response = $this->client->request('POST', $submission->issuesUrl(apiBase: self::API_BASE), $options);
-		} catch (Exception $exception) {
-			$failure = ['error_code' => $exception::class, 'github_status' => $this->extractGitHubStatus(exception: $exception)];
-			$this->auditServerPatFailure(delivery: $delivery, failure: $failure);
-			throw $exception;
-		}
-
-		$data = self::decodedIssue(response: $response);
-		$this->auditServerPatSuccess(delivery: $delivery, issueNumber: (int)($data['number'] ?? 0));
-		return self::createdIssue(data: $data, delivery: $delivery);
-	}//end dispatchCreateIssue()
-
-	/**
-	 * The decoded Issues API response, or an empty array when it is not a JSON object.
-	 *
-	 * @param IResponse $response The response.
-	 *
-	 * @return array<string, mixed>
-	 */
-	private static function decodedIssue(IResponse $response): array {
-		$data = json_decode((string)$response->getBody(), true);
-		if (is_array($data) === false) {
-			return [];
-		}
-
-		return $data;
-	}//end decodedIssue()
-
-	/**
-	 * Audit a server-PAT submission that succeeded; a user-PAT one is not audited here.
-	 *
-	 * @param GitHubIssueDelivery $delivery    The submission and its credential.
-	 * @param int                 $issueNumber The created issue's number.
-	 *
-	 * @return void
-	 */
-	private function auditServerPatSuccess(GitHubIssueDelivery $delivery, int $issueNumber): void {
-		if ($delivery->useServerPat === false) {
-			return;
-		}
-
-		$this->logger->info(
-			message: '[GitHubHandler] Server-PAT submission succeeded',
-			context: $this->serverPatContext(submission: $delivery->submission, issueNumber: $issueNumber)
-		);
-	}//end auditServerPatSuccess()
-
-	/**
-	 * Audit a server-PAT submission that failed; a user-PAT one is not audited here.
-	 *
-	 * @param GitHubIssueDelivery  $delivery The submission and its credential.
-	 * @param array<string, mixed> $failure  `error_code` and `github_status`.
-	 *
-	 * @return void
-	 */
-	private function auditServerPatFailure(GitHubIssueDelivery $delivery, array $failure): void {
-		if ($delivery->useServerPat === false) {
-			return;
-		}
-
-		$this->logger->warning(
-			message: '[GitHubHandler] Server-PAT submission failed',
-			context: $this->serverPatContext(submission: $delivery->submission, issueNumber: 0) + $failure
-		);
-	}//end auditServerPatFailure()
-
-	/**
-	 * The audit context of a server-PAT submission.
-	 *
-	 * @param GitHubIssueSubmission $submission  Where the issue went and who submitted it.
-	 * @param int                   $issueNumber The issue number, 0 when none was created.
-	 *
-	 * @return array<string, mixed> The context.
-	 */
-	private function serverPatContext(GitHubIssueSubmission $submission, int $issueNumber): array {
-		$context = ['user_id' => $submission->userId, 'repo' => $submission->repoSlug(), 'issue_number' => $issueNumber];
-
-		return $context + ['specref' => $submission->specRef ?? '', 'timestamp' => gmdate('c')];
-	}//end serverPatContext()
-
-	/**
-	 * Extract GitHub's HTTP status from a Guzzle exception when available. Returns 0 when the
-	 * exception is not a BadResponseException or carries no response.
-	 *
-	 * @param Exception $exception Exception raised by the client.
-	 *
-	 * @return int HTTP status, or 0 when unavailable.
-	 */
-	private function extractGitHubStatus(Exception $exception): int {
-		// Use is_a() instead of importing BadResponseException — keeps the class's
-		// coupling-between-objects count under the PHPMD threshold. The runtime check is
-		// identical to instanceof.
-		if (is_a($exception, 'GuzzleHttp\\Exception\\BadResponseException') === false) {
-			return 0;
-		}
-
-		// The class is confirmed by the is_a() check above, so getResponse() is
-		// safe — the method_exists() bail-out that used to sit here could never
-		// be reached.
-
-		// BadResponseException always carries a response (it is required by its constructor),
-		// so getResponse() is non-null here.
-		return $exception->getResponse()->getStatusCode();
-	}//end extractGitHubStatus()
-
-	/**
-	 * Issue a single GitHub `/issues` request and return the stripped, PR-filtered item list.
-	 *
-	 * Sensitive fields are stripped per task 1.10 — only `number`, `title`, `body`, `html_url`,
-	 * `user.login`, `user.avatar_url`, `reactions.{total_count, +1}`, `created_at`, `updated_at`,
-	 * and `labels[].{name,color}` survive. GitHub returns pull requests in the issues endpoint
-	 * with a `pull_request` field — those are filtered out.
-	 *
-	 * @param GitHubIssueQuery $query The listing
-	 * @param string|null $label Single label filter or null
-	 *
-	 * @return array<int, array> Sanitized issue items
-	 *
-	 * @throws GuzzleException
-	 *
-	 * @spec openspec/changes/add-features-roadmap-menu/tasks.md#task-1
-	 * @spec openspec/changes/add-features-roadmap-menu/tasks.md#task-10
-	 */
-	private function fetchIssuesPage(GitHubIssueQuery $query, ?string $label): array {
-		$response = $this->client->request('GET', $query->url(apiBase: self::API_BASE), $query->requestOptions(label: $label));
-
-		$raw = json_decode((string)$response->getBody(), true);
-		if (is_array($raw) === false) {
-			return [];
-		}
-
-		// Pull requests come back on the issues endpoint too; they are skipped.
-		$issues = array_filter($raw, static fn (mixed $issue): bool => is_array($issue) === true && isset($issue['pull_request']) === false);
-		return array_values(array_map(fn (array $issue): array => $this->stripIssueFields(issue: $issue), $issues));
-	}//end fetchIssuesPage()
-
-	/**
-	 * Strip GitHub issue payload to the allowlisted fields per task 1.10.
-	 *
-	 * @param array $issue Raw issue payload from the GitHub API
-	 *
-	 * @return array Sanitized issue
-	 *
-	 * @spec openspec/changes/add-features-roadmap-menu/tasks.md#task-10
-	 */
-	private function stripIssueFields(array $issue): array {
-		return [
-			'number' => (int)($issue['number'] ?? 0),
-			'title' => (string)($issue['title'] ?? ''),
-			'body' => (string)($issue['body'] ?? ''),
-			'html_url' => (string)($issue['html_url'] ?? ''),
-			'user' => ['login' => (string)($issue['user']['login'] ?? ''), 'avatar_url' => (string)($issue['user']['avatar_url'] ?? '')],
-			'reactions' => ['total_count' => (int)($issue['reactions']['total_count'] ?? 0), '+1' => (int)($issue['reactions']['+1'] ?? 0)],
-			'created_at' => (string)($issue['created_at'] ?? ''),
-			'updated_at' => (string)($issue['updated_at'] ?? ''),
-			'labels' => self::issueLabels(labels: ($issue['labels'] ?? [])),
-		];
-	}//end stripIssueFields()
-
-	/**
-	 * An issue's labels, reduced to their name and color; anything that is not a label is dropped.
-	 *
-	 * @param iterable $labels The raw labels.
-	 *
-	 * @return array<int, array{name: string, color: string}>
-	 */
-	private static function issueLabels(iterable $labels): array {
-		$stripped = [];
-		foreach ($labels as $label) {
-			if (is_array($label) === true) {
-				$stripped[] = ['name' => (string)($label['name'] ?? ''), 'color' => (string)($label['color'] ?? '')];
-			}
-		}
-
-		return $stripped;
-	}//end issueLabels()
 }//end class
