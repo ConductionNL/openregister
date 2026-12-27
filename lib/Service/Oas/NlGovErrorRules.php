@@ -89,13 +89,7 @@ final class NlGovErrorRules {
 		$noBadRequest = [];
 		foreach ($this->operations(oas: $oas) as $path => [$method, $operation]) {
 			$responses = self::listOf(value: ($operation['responses'] ?? null));
-			foreach ($responses as $code => $response) {
-				if (preg_match('/^[45]/', (string)$code) === 1
-					&& $this->isProblemDetails(response: $this->resolve(oas: $oas, response: $response)) === false
-				) {
-					$notProblem[] = $path.'.responses.'.$code;
-				}
-			}
+			$notProblem = array_merge($notProblem, $this->notProblemPaths(oas: $oas, path: $path, responses: $responses));
 
 			if (in_array($method, self::BODY_METHODS, true) === true && isset($responses['400']) === false) {
 				$noBadRequest[] = $path.'.responses';
@@ -109,6 +103,28 @@ final class NlGovErrorRules {
 		);
 		$this->report(ruleId: '/core/error-handling/invalid-input', paths: $noBadRequest, what: 'POST, PUT or PATCH operations declare no 400 response');
 	}//end check()
+
+	/**
+	 * The paths of an operation's 4xx and 5xx responses that do not declare problem details.
+	 *
+	 * @param array<string, mixed> $oas       The OpenAPI document.
+	 * @param string               $path      The operation's path.
+	 * @param array<string, mixed> $responses The operation's responses by code.
+	 *
+	 * @return list<string> The response paths.
+	 */
+	private function notProblemPaths(array $oas, string $path, array $responses): array {
+		$found = [];
+		foreach ($responses as $code => $response) {
+			if (preg_match('/^[45]/', (string)$code) === 1
+				&& $this->isProblemDetails(response: $this->resolve(oas: $oas, response: $response)) === false
+			) {
+				$found[] = $path.'.responses.'.$code;
+			}
+		}
+
+		return $found;
+	}//end notProblemPaths()
 
 	/**
 	 * Every operation of the document, by its path, with its lower-case method.

@@ -136,10 +136,26 @@ final class Provenance {
 
 		$provider   = trim((string)$provider);
 		$identifier = trim((string)$identifier);
-		if ($provider === '' || $identifier === '' || strlen($provider) > 64 || strlen($identifier) > 255) {
+		if (self::fits(provider: $provider, identifier: $identifier) === false) {
 			return null;
 		}
 
 		return new Provenance(provider: $provider, sourceIdentifier: $identifier, matchable: (($value['matchable'] ?? true) !== false));
 	}//end fromArray()
+
+	/**
+	 * Whether a provider and a source identifier are filled and short enough.
+	 *
+	 * @param string $provider   The provider, trimmed.
+	 * @param string $identifier The source identifier, trimmed.
+	 *
+	 * @return bool
+	 */
+	private static function fits(string $provider, string $identifier): bool {
+		if ($provider === '' || $identifier === '') {
+			return false;
+		}
+
+		return strlen($provider) <= 64 && strlen($identifier) <= 255;
+	}//end fits()
 }//end class

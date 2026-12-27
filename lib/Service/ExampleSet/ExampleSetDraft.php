@@ -58,15 +58,42 @@ final class ExampleSetDraft {
 
 		$self = $data['@self'];
 		unset($data['@self']);
+		$refusal = $this->selfRefusal(self: $self);
+		if ($refusal !== '') {
+			return ['data' => $data, 'owner' => null, 'refusal' => $refusal];
+		}
+
+		return $this->withOwner(data: $data, owner: (string) ($self['owner'] ?? ''));
+	}//end split()
+
+	/**
+	 * Why a `@self` block cannot declare a draft, or '' when it can.
+	 *
+	 * @param mixed $self The `@self` block.
+	 *
+	 * @return string The refusal.
+	 */
+	private function selfRefusal(mixed $self): string {
 		if (is_array($self) === false || array_diff(array_keys($self), ['status', 'owner']) !== []) {
-			return ['data' => $data, 'owner' => null, 'refusal' => '@self may declare status and owner only'];
+			return '@self may declare status and owner only';
 		}
 
 		if (($self['status'] ?? null) !== ObjectEntity::STATUS_DRAFT) {
-			return ['data' => $data, 'owner' => null, 'refusal' => '@self status may only be "'.ObjectEntity::STATUS_DRAFT.'"'];
+			return '@self status may only be "'.ObjectEntity::STATUS_DRAFT.'"';
 		}
 
-		$owner = (string) ($self['owner'] ?? '');
+		return '';
+	}//end selfRefusal()
+
+	/**
+	 * The split result for a draft owner written as "<scope>:<reference>".
+	 *
+	 * @param array<string, mixed> $data  The object data without its `@self`.
+	 * @param string               $owner The declared owner.
+	 *
+	 * @return array{data: array<string, mixed>, owner: DraftOwner|null, refusal: string}
+	 */
+	private function withOwner(array $data, string $owner): array {
 		$colon = strpos($owner, ':');
 		if ($colon === false) {
 			return ['data' => $data, 'owner' => null, 'refusal' => 'a draft owner is "<scope>:<reference>", not "'.$owner.'"'];
@@ -79,5 +106,5 @@ final class ExampleSetDraft {
 		}
 
 		return ['data' => $data, 'owner' => $scoped, 'refusal' => ''];
-	}//end split()
+	}//end withOwner()
 }//end class
