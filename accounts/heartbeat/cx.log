@@ -966,3 +966,5 @@ pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PA
 - 2026-12-27T07:59:01Z cx-1 run-end 40m reason:other: review queue empty for this session's repos, story slice duplicated by sibling cx-3 stories:ConductionNL/openregister#18161,ConductionNL/openregister#18165,ConductionNL/openregister#18418,ConductionNL/openregister#16607,ConductionNL/openregister#16986
 2026-12-27T07:59:26Z cx-8 note: correction to the end line above, 17 reviews posted (15 APPROVE, 2 CHANGES).
 2026-12-27T08:10:25Z cx-7 start pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
+2026-12-27T08:18:31Z cx-3 end ConductionNL/openregister#16965 three parameter-list slices: #18571 recordAnswer, #18578 findByRelationBatchInSchema, #18581 unlockObjectEntity; reviewed #18507 #18509 #18510 (approved)
+- 2026-12-27T08:18:31Z cx-3 run-end 38m reason:other: time used, slices and reviews done stories:ConductionNL/openregister#16965
