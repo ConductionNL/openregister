@@ -1876,8 +1876,6 @@ deptrac:
         - type: directory
           value: 'lib/Service/File/ExecutableContentDetector[.]php$'
         - type: directory
-          value: 'lib/Service/File/FileValidationHandler[.]php$'
-        - type: directory
           value: 'lib/Service/File/FolderAccessCheck[.]php$'
         - type: directory
           value: 'lib/Service/File/FolderAccessDenial[.]php$'
@@ -7607,6 +7605,8 @@ deptrac:
           value: 'lib/Service/File/ChunkedUploadStorage[.]php$'
         - type: directory
           value: 'lib/Service/File/CreateFileHandler[.]php$'
+        - type: directory
+          value: 'lib/Service/File/FileValidationHandler[.]php$'
         - type: directory
           value: 'lib/Service/File/CreateFileSources[.]php$'
         - type: directory
