@@ -56,6 +56,7 @@ class FormPayloadFindings implements FormPayloadFindingsInterface {
 	 *
 	 * @spec openspec/specs/form-destination/spec.md#requirement-a-submit-must-create-the-destination-in-one-request-and-return-its-reference
 	 */
+	#[\Override]
 	public function fromResult(ValidationResult $result, ?string $write = null): array {
 		$error = $result->error();
 		if ($result->isValid() === true || $error === null) {
@@ -75,6 +76,7 @@ class FormPayloadFindings implements FormPayloadFindingsInterface {
 	 *
 	 * @spec openspec/specs/form-destination/spec.md#requirement-a-submit-must-create-the-destination-in-one-request-and-return-its-reference
 	 */
+	#[\Override]
 	public function fromThrowable(Throwable $exception, ?string $write = null): array {
 		return $this->tagged(findings: $this->throwableFindings(exception: $exception), write: $write);
 	}//end fromThrowable()
@@ -88,6 +90,7 @@ class FormPayloadFindings implements FormPayloadFindingsInterface {
 	 *
 	 * @spec openspec/specs/form-destination/spec.md#requirement-a-submit-writing-several-objects-must-commit-all-or-none
 	 */
+	#[\Override]
 	public function isPayloadRefusal(Throwable $exception): bool {
 		return $exception instanceof ValidationException
 			|| $exception instanceof CustomValidationException
