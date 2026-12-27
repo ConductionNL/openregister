@@ -81,12 +81,7 @@ class TimeReconcileCommand extends Command {
 				InputOption::VALUE_REQUIRED,
 				'Optionally restrict the scan to a single object uuid; default is every link row.'
 			)
-			->addOption(
-				'dry-run',
-				null,
-				InputOption::VALUE_NONE,
-				'Report drift without writing the link table.'
-			);
+			->addOption('dry-run', null, InputOption::VALUE_NONE, 'Report drift without writing the link table.');
 	}//end configure()
 
 	/**
