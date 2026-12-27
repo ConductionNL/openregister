@@ -322,7 +322,6 @@
   "lib/Middleware/PublicApiCorsMiddleware.php -> lib/Service/Hardening/AllowedOriginsInterface.php",
   "lib/Middleware/RateLimitMiddleware.php -> lib/Service/FailedAttempt.php",
   "lib/Middleware/RevealAuditMiddleware.php -> lib/Service/Rbac/RevealFlusherInterface.php",
-  "lib/Middleware/SchemaChangeHeaderMiddleware.php -> lib/Db/SchemaChangelog.php",
   "lib/Repair/AbstractRegisterImportStep.php -> lib/Repair/RegisterDescriptorImport.php",
   "lib/Repair/AppRegisterDescriptor.php -> lib/Repair/RegisterDescriptorImport.php",
   "lib/Repair/GiveFederationSharesALifetime.php -> lib/Service/Federation/ShareLifetime.php",
