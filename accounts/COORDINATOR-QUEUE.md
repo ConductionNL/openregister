@@ -1,1 +1,0 @@
-- 2026-12-27T08:44:48Z jc-4 DECIDED: openregister#16881 and #16880 (jc-6) split BaseImportRun in parallel; reviewer cx-7 asks to keep one. jc-4 keeps #16881 (Run thinner; own tests pushed for overrides, queueing, schema writer, report parts; PassStarter/Pipeline/TableImporter covered only via BaseImportRunTest). Suggest withdrawing #16880.
