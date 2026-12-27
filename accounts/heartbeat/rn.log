@@ -310,3 +310,7 @@ pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=prese
 2026-12-27T02:35:17Z rn-1 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
 - 2026-12-27T02:45:57Z rn-1 end ConductionNL/openregister#16965 PR #18087 ExampleSetAdminService ctor 9->2 params; humaniq#1748 slice withdrawn (value objects, nothing to test)
 - 2026-12-27T02:45:57Z rn-1 run-end 22m reason:other: slices found little buildable work that was safe in one run; stopped after one refactor PR stories:ConductionNL/openregister#16965,ConductionNL/humaniq#1748
+2026-12-27T03:01:07Z rn-5 start
+- pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
+2026-12-27T03:00:55Z rn-7 end ConductionNL/humaniq#1832 PR #1837 (DSR deadline listener); also #1830 for humaniq#1829, coverage slices #1827 #1828 #1831 #1834, review of learniq#3691, closed duplicate pipelinq#5923
+- 2026-12-27T03:00:55Z rn-7 run-end 45m reason:story-done-next-taken stories:ConductionNL/humaniq#1748,ConductionNL/humaniq#1829,ConductionNL/humaniq#1832,ConductionNL/versioniq#1207,ConductionNL/pipelinq#5643
