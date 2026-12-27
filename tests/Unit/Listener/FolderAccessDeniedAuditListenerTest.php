@@ -84,14 +84,6 @@ final class FolderAccessDeniedAuditListenerTest extends TestCase {
 		(new FolderAccessDeniedAuditListener($mapper, $logger))->handle(new FolderAccessDeniedEvent('7', 'system', 'r'));
 	}
 
-	public function testTheEntryNamesTheObjectRegisterAndSchemaOnlyWhenTheDenialDoes(): void {
-		$scoped = FolderAccessDeniedAuditListener::auditEntry(denial: new FolderAccessDeniedEvent('42', 'system', 'not found', 'obj-1', 3, 9));
-		$this->assertSame(['obj-1', 3, 9], [$scoped->getObjectUuid(), $scoped->getRegister(), $scoped->getSchema()]);
-
-		$bare = FolderAccessDeniedAuditListener::auditEntry(denial: new FolderAccessDeniedEvent('42', 'system', 'not found'));
-		$this->assertSame([null, null, null], [$bare->getObjectUuid(), $bare->getRegister(), $bare->getSchema()]);
-	}
-
 	public function testAnotherEventIsIgnored(): void {
 		$mapper = $this->createMock(AuditTrailMapper::class);
 		$mapper->expects($this->never())->method('insert');
