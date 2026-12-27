@@ -157,13 +157,13 @@ Individual users MUST be grantable permissions independent of group membership t
 - **AND** after `2026-04-01`, the delegation MUST automatically expire and access MUST be denied
 
 #### Scenario: A delegation ending on `_expires` reads the record's own expiry
-@e2e exclude an authorisation rule (_expires in a user override match resolves to the record's own expiry) with no screen of its own; asserted by PHPUnit
 - **GIVEN** a user override `{ "user": "vervanger-1", "match": { "_expires": { "$gt": "$now" } } }`
 - **WHEN** it is evaluated against a record
 - **THEN** `_expires` MUST be read from the record's own `expires`, which the match envelope carries (the rendered `@self` does not)
 - **AND** a record that expired, or has no expiry, MUST NOT be admitted by it
 - **AND** a body key `_expires` or a data `@self.expires` MUST NOT answer it
 - **AND** saving such a rule MUST NOT be refused as a condition on unknown record metadata
+- @e2e exclude an authorisation rule (_expires in a user override match resolves to the record's own expiry) with no screen of its own; asserted by phpunit:Db\MatchEnvelopeExpiresTest::testADelegationEndsWhenTheRecordExpires (the rule admits a record expiring tomorrow and refuses one that expired and one with no expiry), Db\MatchEnvelopeExpiresTest::testTheBodyDoesNotAnswerForTheExpiry (a body `_expires` and a data `@self.expires` in 2099 do not admit an expired record), Db\MatchEnvelopeExpiresTest::testTheRenderedSelfIsUnchanged (the rendered `@self` carries no `expires`) and Db\MatchEnvelopeExpiresTest::testExpiresIsRecordMetadata (`_expires` is known record metadata, so the rule is not refused on save)
 
 #### Scenario: Delegation does not affect group permissions
 - **GIVEN** user `jan` is in group `kcc-team` which has `read` on schema `meldingen`
@@ -240,12 +240,12 @@ The ZGW standard defines 8 confidentiality levels (vertrouwelijkheidaanduiding) 
 - @e2e exclude a query predicate with no screen of its own; asserted by phpunit:Db\MagicMapper\MagicRbacHandlerGoldenTest::testPredicatesAndAnswersMatchGolden (a member's conditional rule with `$in` becomes a SQL `<field> IN (...)` clause on the read, case 'web / mysql / member / in list', and an outsider gets 1 = 0)
 
 #### Scenario: Higher clearance group sees more confidential objects
-@e2e exclude an authorisation rule (conditional vertrouwelijkheidaanduiding $in match giving two groups different visible sets) with no screen of its own; asserted by PHPUnit
 - **GIVEN** group `management` has authorization with match: `{ "vertrouwelijkheidaanduiding": { "$in": ["openbaar", "beperkt_openbaar", "intern", "zaakvertrouwelijk", "vertrouwelijk", "confidentieel"] } }`
 - **AND** group `kcc-team` has match: `{ "vertrouwelijkheidaanduiding": { "$in": ["openbaar", "beperkt_openbaar", "intern"] } }`
 - **WHEN** a user in `management` and a user in `kcc-team` both list the same schema
 - **THEN** the management user MUST see objects up to `confidentieel`
 - **AND** the kcc-team user MUST only see objects up to `intern`
+- @e2e exclude an authorisation rule (conditional vertrouwelijkheidaanduiding $in match giving two groups different visible sets) with no screen of its own; asserted by phpunit:Service\Object\PermissionHandlerZaaktypeGroupRulesTest::testAHigherClearanceGroupReadsMoreConfidentialObjects (with the real condition matcher, a `management` member reads objects up to `confidentieel` and a `kcc-team` member up to `intern`, and neither reads `geheim`)
 
 #### Scenario: Admin bypasses vertrouwelijkheidaanduiding filtering
 - **GIVEN** a user in the `admin` group
@@ -496,20 +496,20 @@ The system MUST provide a clear mapping from ZGW Autorisaties API concepts (Appl
 When a register models a zaakcatalogus (catalog of zaaktypen), schemas (zaaktypen) within that catalogus SHALL be able to inherit default authorization rules from the catalogus level, with per-zaaktype overrides.
 
 #### Scenario: Schema inherits default authorization from register
-@e2e exclude an authorisation rule (schema without an authorization block falls back to the register default) with no screen of its own; asserted by PHPUnit
 - **GIVEN** register `zaakregistratie` has a default authorization policy: `{ "read": ["alle-medewerkers"], "create": ["behandelaars"] }`
 - **AND** schema `standaard-zaak` has no explicit authorization block
 - **WHEN** a user in `alle-medewerkers` reads `standaard-zaak` objects
 - **THEN** the system MUST fall back to the register's default authorization
 - **AND** access MUST be granted
+- @e2e exclude an authorisation rule (schema without an authorization block falls back to the register default) with no screen of its own; asserted by phpunit:Service\Object\PermissionHandlerZaaktypeGroupRulesTest::testASchemaWithoutABlockReadsTheRegisterDefault (a schema without a block in register `zaakregistratie` gives `alle-medewerkers` read and `behandelaars` create, as the register says, and an outsider nothing)
 
 #### Scenario: Schema-level authorization overrides register defaults
-@e2e exclude an authorisation rule (schema-level authorization overrides the register default with a 403) with no screen of its own; asserted by PHPUnit
 - **GIVEN** register `zaakregistratie` has default authorization allowing `alle-medewerkers` to read
 - **AND** schema `vertrouwelijk-zaaktype` has explicit authorization: `{ "read": ["directie"] }`
 - **WHEN** a user in `alle-medewerkers` (but NOT `directie`) reads `vertrouwelijk-zaaktype`
 - **THEN** the schema-level authorization MUST take precedence
 - **AND** access MUST be denied with HTTP 403
+- @e2e exclude an authorisation rule (schema-level authorization overrides the register default with a 403) with no screen of its own; asserted by phpunit:Service\Object\PermissionHandlerZaaktypeGroupRulesTest::testASchemaBlockOverridesTheRegisterDefault (the schema's `directie` read wins over the register's `alle-medewerkers` read, and `checkPermission` refuses the register reader with a NotAuthorizedException)
 
 #### Scenario: New zaaktype automatically inherits catalogus permissions
 - **GIVEN** register `zaakregistratie` has default authorization rules
@@ -557,11 +557,11 @@ In multi-tenant deployments, zaaktype authorization MUST be combined with organi
 Users with Nextcloud admin or OpenRegister admin role MUST have unrestricted access to all schemas and objects regardless of zaaktype-level authorization configuration.
 
 #### Scenario: Admin bypasses zaaktype RBAC
-@e2e exclude an authorisation rule (admin group short-circuit in PermissionHandler::hasPermission) with no screen of its own; asserted by PHPUnit
 - **GIVEN** schema `vertrouwelijk` with access restricted to `directie` group
 - **WHEN** a Nextcloud admin user accesses `vertrouwelijk` objects
 - **THEN** all CRUD operations MUST succeed regardless of group membership
 - **AND** `PermissionHandler::hasPermission()` MUST detect `in_array('admin', $userGroups)` and return `true` immediately
+- @e2e exclude an authorisation rule (admin group short-circuit in PermissionHandler::hasPermission) with no screen of its own; asserted by phpunit:Service\Object\PermissionHandlerRbacTest::testAdminBypassesEveryCrudRuleOfARestrictedSchema (a user in the `admin` group may use every verb on a schema restricted to `directie`) and Service\Object\PermissionHandlerRbacTest::testTheRestrictedSchemaRefusesAUserOutsideTheGroup (the same schema refuses a user outside `directie`)
 
 #### Scenario: Admin sees all zaaktypen in schema listing
 - **GIVEN** a register with 15 schemas, each with different authorization groups

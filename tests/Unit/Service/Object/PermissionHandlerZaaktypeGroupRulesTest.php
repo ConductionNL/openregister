@@ -3,10 +3,10 @@
 /**
  * The rbac-zaaktype group-rule scenarios, answered by PermissionHandler.
  *
- * Each schema stands for one zaaktype and carries its own authorization block, so
- * these cases run the real group-rule evaluation with only the Nextcloud user,
- * session and group lookups mocked. Every test uses the schemas, groups and users
- * the spec names.
+ * Each schema stands for one zaaktype. These cases run the real group-rule
+ * evaluation, the real condition matcher and the register cascade, with only the
+ * Nextcloud user, session and group lookups and the register mapper mocked. Every
+ * test uses the schemas, groups and users the spec names.
  *
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
@@ -17,10 +17,16 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Service\Object;
 
 use OCA\OpenRegister\Db\MagicMapper;
+use OCA\OpenRegister\Db\ObjectEntity;
+use OCA\OpenRegister\Db\Register;
+use OCA\OpenRegister\Db\RegisterMapper;
+use OCA\OpenRegister\Db\RegisterMapperInterface;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapper;
 use OCA\OpenRegister\Exception\NotAuthorizedException;
 use OCA\OpenRegister\Service\ConditionMatcher;
+use OCA\OpenRegister\Service\ConditionUserResolvers;
+use OCA\OpenRegister\Service\OperatorEvaluator;
 use OCA\OpenRegister\Service\Object\PermissionAsk;
 use OCA\OpenRegister\Service\Object\PermissionCheckOptions;
 use OCA\OpenRegister\Service\Object\PermissionHandler;
@@ -32,11 +38,12 @@ use OCP\IUserManager;
 use OCP\IUserSession;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
-use Psr\Log\LoggerInterface;
+use Psr\Log\NullLogger;
 
 /**
  * Per-zaaktype group rules: read-only, full CRUD, split read and write, several
- * groups per action, per-zaaktype roles, a shared group and a union of role groups.
+ * groups per action, per-zaaktype roles, a shared group, a union of role groups,
+ * clearance by group and the register default.
  */
 class PermissionHandlerZaaktypeGroupRulesTest extends TestCase {
 	/** The CRUD verbs a schema's authorization block names. */
@@ -55,6 +62,9 @@ class PermissionHandlerZaaktypeGroupRulesTest extends TestCase {
 	private array $groups = [];
 
 	private int $nextSchemaId = 1;
+
+	/** The register every schema here belongs to, null for none. */
+	private ?Register $register = null;
 
 	protected function setUp(): void {
 		$userSession = $this->createMock(IUserSession::class);
@@ -75,12 +85,28 @@ class PermissionHandlerZaaktypeGroupRulesTest extends TestCase {
 		$appConfig = $this->createMock(IAppConfig::class);
 		$appConfig->method('getValueBool')->willReturn(true);
 
-		// Every schema here carries its own block, so no register cascade is read.
+		// The register cascade reads the one register a test sets; nothing else is served.
+		$registerMapper = $this->createMock(RegisterMapper::class);
+		$registerMapper->method('getFirstRegisterWithSchema')->willReturnCallback(fn (): ?int => $this->register?->getId());
+		$registerMapper->method('find')->willReturnCallback(fn (): ?Register => $this->register);
 		$container = $this->createMock(ContainerInterface::class);
 		$container->method('get')->willReturnCallback(
-			static function (string $class) {
+			static function (string $class) use ($registerMapper) {
+				if ($class === RegisterMapperInterface::class) {
+					return $registerMapper;
+				}
+
 				throw new \RuntimeException('Not available: ' . $class);
 			}
+		);
+
+		// A real matcher, so a rule's `match` clause is evaluated as in production.
+		$logger = new NullLogger();
+		$matcher = new ConditionMatcher(
+			new ConditionUserResolvers($userSession),
+			$container,
+			new OperatorEvaluator(logger: $logger),
+			$logger
 		);
 
 		$this->handler = PermissionHandlerFactory::create(
@@ -89,9 +115,9 @@ class PermissionHandlerZaaktypeGroupRulesTest extends TestCase {
 			$groupManager,
 			$this->createMock(SchemaMapper::class),
 			$this->createMock(MagicMapper::class),
-			$this->createMock(ConditionMatcher::class),
+			$matcher,
 			$appConfig,
-			$this->createMock(LoggerInterface::class),
+			$logger,
 			$container
 		);
 	}
@@ -328,5 +354,104 @@ class PermissionHandlerZaaktypeGroupRulesTest extends TestCase {
 
 		$this->signIn('coordinator-1', ['vergunningen-coordinator', 'vergunningen-behandelaar', 'vergunningen-raadpleger']);
 		$this->assertSame(['create', 'read', 'update'], $this->verbs($vergunningen));
+	}
+
+	/**
+	 * Two groups whose read rules match different confidentiality levels see different objects.
+	 *
+	 * @spec openspec/specs/rbac-zaaktype/spec.md#scenario-higher-clearance-group-sees-more-confidential-objects
+	 */
+	public function testAHigherClearanceGroupReadsMoreConfidentialObjects(): void {
+		$upToConfidentieel = ['openbaar', 'beperkt_openbaar', 'intern', 'zaakvertrouwelijk', 'vertrouwelijk', 'confidentieel'];
+		$upToIntern = ['openbaar', 'beperkt_openbaar', 'intern'];
+		$zaken = $this->zaaktype('Zaken', [
+			'read' => [
+				['group' => 'management', 'match' => ['vertrouwelijkheidaanduiding' => ['$in' => $upToConfidentieel]]],
+				['group' => 'kcc-team', 'match' => ['vertrouwelijkheidaanduiding' => ['$in' => $upToIntern]]],
+			],
+		]);
+		$levels = [...$upToConfidentieel, 'geheim'];
+
+		$this->signIn('manager-1', ['management']);
+		$this->assertSame($upToConfidentieel, $this->readableLevels($zaken, $levels));
+
+		$this->signIn('kcc-1', ['kcc-team']);
+		$this->assertSame($upToIntern, $this->readableLevels($zaken, $levels));
+	}
+
+	/**
+	 * The levels of the objects, one per level, the signed-in user may read.
+	 *
+	 * @param Schema       $schema The zaaktype.
+	 * @param list<string> $levels One object is made at each of these levels.
+	 *
+	 * @return list<string>
+	 */
+	private function readableLevels(Schema $schema, array $levels): array {
+		$readable = [];
+		foreach ($levels as $n => $level) {
+			$object = new ObjectEntity();
+			$object->setUuid("zaak-$n");
+			$object->setObject(['vertrouwelijkheidaanduiding' => $level]);
+			$ask = (new PermissionAsk(schema: $schema, action: 'read'))
+				->askedBy(userId: $this->uid, objectOwner: null)
+				->about(object: $object, register: null);
+			if ($this->handler->hasPermission(ask: $ask) === true) {
+				$readable[] = $level;
+			}
+		}
+
+		return $readable;
+	}
+
+	/**
+	 * A register's default block answers for a schema without one of its own.
+	 *
+	 * @spec openspec/specs/rbac-zaaktype/spec.md#scenario-schema-inherits-default-authorization-from-register
+	 */
+	public function testASchemaWithoutABlockReadsTheRegisterDefault(): void {
+		$this->inRegister(['read' => ['alle-medewerkers'], 'create' => ['behandelaars']]);
+		$standaardZaak = $this->zaaktype('Standaard zaak', []);
+
+		$this->signIn('medewerker-1', ['alle-medewerkers']);
+		$this->assertSame(['read'], $this->verbs($standaardZaak));
+
+		$this->signIn('behandelaar-1', ['behandelaars']);
+		$this->assertSame(['create'], $this->verbs($standaardZaak));
+
+		$this->signIn('buitenstaander', ['vrienden-van-de-koffie']);
+		$this->assertSame([], $this->verbs($standaardZaak));
+	}
+
+	/**
+	 * A schema's own block wins over the register default: a register reader is refused with a 403.
+	 *
+	 * @spec openspec/specs/rbac-zaaktype/spec.md#scenario-schema-level-authorization-overrides-register-defaults
+	 */
+	public function testASchemaBlockOverridesTheRegisterDefault(): void {
+		$this->inRegister(['read' => ['alle-medewerkers']]);
+		$vertrouwelijk = $this->zaaktype('Vertrouwelijk zaaktype', ['read' => ['directie']]);
+
+		$this->signIn('directeur-1', ['alle-medewerkers', 'directie']);
+		$this->assertTrue($this->may($vertrouwelijk, 'read'));
+
+		$this->signIn('medewerker-1', ['alle-medewerkers']);
+		$this->assertFalse($this->may($vertrouwelijk, 'read'));
+		$this->expectException(NotAuthorizedException::class);
+		$this->handler->checkPermission($vertrouwelijk, 'read', new PermissionCheckOptions(userId: 'medewerker-1'));
+	}
+
+	/**
+	 * Put every schema in a register `zaakregistratie` with this default block.
+	 *
+	 * @param array<string, mixed> $authorization The register's block.
+	 */
+	private function inRegister(array $authorization): void {
+		$register = new Register();
+		$register->setId(10);
+		$register->setTitle('Zaakregistratie');
+		$register->setAuthorization($authorization);
+		$register->setConfiguration([]);
+		$this->register = $register;
 	}
 }
