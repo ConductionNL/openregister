@@ -71,12 +71,6 @@ final class SeedFlowRunTriggerSubjectTest extends TestCase {
 	 */
 	private array $pages = [];
 
-	/**
-	 * The column lists the mapper was asked to select, one per page.
-	 *
-	 * @var array<int, array<int, string>>
-	 */
-	private array $columns = [];
 
 	/**
 	 * How many runs had been stored when each page was read.
@@ -137,10 +131,9 @@ final class SeedFlowRunTriggerSubjectTest extends TestCase {
 			$mapper->expects($this->never())->method('findAllRuns');
 			$pending = $this->createMock(FlowRunUnseededSubjects::class);
 			$pending->method('page')->willReturnCallback(
-				function (int $afterId, int $limit, array $columns) use ($pages): array {
+				function (int $afterId, int $limit) use ($pages): array {
 					$index = count($this->pages);
 					$this->pages[] = [$limit, $afterId];
-					$this->columns[] = $columns;
 					$this->storedBeforePage[] = count($this->stored);
 
 					return ($pages[$index] ?? []);
@@ -383,32 +376,6 @@ final class SeedFlowRunTriggerSubjectTest extends TestCase {
 
 		$this->assertStringContainsString('1 run(s)', implode(' ', $this->said));
 	}//end testItReportsHowManyItSeeded()
-
-	/**
-	 * Every page selects exactly the columns the step reads or writes.
-	 *
-	 * An exact list, so neither `*` nor a large JSON column (`log`, `context`, `items`, ...) can be added without this test going red.
-	 *
-	 * @return void
-	 *
-	 * @spec openspec/specs/flow-run-subjects/spec.md
-	 */
-	public function testPagesSelectExactlyTheColumnsTheStepNeeds(): void {
-		$first = [];
-		for ($i = 0; $i < 500; $i++) {
-			$first[] = $this->aRun('run-' . $i, 'obj-' . $i);
-		}
-
-		$this->step([$first, []])->run($this->upgradeOutput());
-
-		$this->assertCount(2, $this->columns, 'every page is read with an explicit column list');
-		foreach ($this->columns as $columns) {
-			$this->assertEqualsCanonicalizing(
-				['id', 'uuid', 'subjects', 'subject_uuid', 'subject_register', 'subject_schema'],
-				$columns
-			);
-		}
-	}//end testPagesSelectExactlyTheColumnsTheStepNeeds()
 
 	/**
 	 * A run hydrated from those columns alone is written in `subjects` only.

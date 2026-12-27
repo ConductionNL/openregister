@@ -53,20 +53,6 @@ use Throwable;
 class SeedFlowRunTriggerSubject implements IRepairStep {
 
 	/**
-	 * The `openregister_flow_runs` columns a page is read with; see everyRun().
-	 *
-	 * @var array<int, string>
-	 */
-	private const COLUMNS = [
-		'id',
-		'uuid',
-		'subjects',
-		'subject_uuid',
-		'subject_register',
-		'subject_schema',
-	];
-
-	/**
 	 * Constructor.
 	 *
 	 * Resolved lazily from the container, like the other flow repair steps:
@@ -221,7 +207,7 @@ class SeedFlowRunTriggerSubject implements IRepairStep {
 	 * table, not to raise the ceiling. A page is only referenced while
 	 * seedAll() iterates it, so it can be collected before the next page is read.
 	 *
-	 * 🔴 ONLY THE COLUMNS IN self::COLUMNS. A page of full rows decodes every
+	 * 🔴 ONLY THE COLUMNS IN FlowRunUnseededSubjects::COLUMNS. A page of full rows decodes every
 	 * run's `log`, `context`, `items`, `marking` and `place_items`; with large
 	 * run logs one page of 500 is several gigabytes. The step reads the
 	 * `subject_*` columns and `subjects`, and writes `subjects` alone through
@@ -247,7 +233,7 @@ class SeedFlowRunTriggerSubject implements IRepairStep {
 
 		while (true) {
 			$from  = $after;
-			$batch = $pending->page(afterId: $from, limit: $page, columns: self::COLUMNS);
+			$batch = $pending->page(afterId: $from, limit: $page);
 			foreach ($batch as $run) {
 				$after = max($after, (int)$run->getId());
 				yield $run;

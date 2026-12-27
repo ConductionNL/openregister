@@ -50,6 +50,24 @@ use OCP\IDBConnection;
 class FlowRunUnseededSubjects extends QBMapper {
 
 	/**
+	 * The columns a page is read with: what the repair step reads and writes, and nothing else.
+	 *
+	 * A page of full rows decodes every run's `log`, `context`, `items`,
+	 * `marking` and `place_items`; with large run logs one page of 500 is
+	 * several gigabytes. `id` is the keyset.
+	 *
+	 * @var array<int, string>
+	 */
+	public const COLUMNS = [
+		'id',
+		'uuid',
+		'subjects',
+		'subject_uuid',
+		'subject_register',
+		'subject_schema',
+	];
+
+	/**
 	 * Constructor.
 	 *
 	 * @param IDBConnection $db The database connection.
@@ -61,17 +79,16 @@ class FlowRunUnseededSubjects extends QBMapper {
 	/**
 	 * One page of the runs still to seed.
 	 *
-	 * @param integer            $afterId The last id of the previous page; 0 for the first page.
-	 * @param integer            $limit   The page size.
-	 * @param array<int, string> $columns The columns to read.
+	 * @param integer $afterId The last id of the previous page; 0 for the first page.
+	 * @param integer $limit   The page size.
 	 *
-	 * @return array<int, FlowRun> The runs, ordered by id.
+	 * @return array<int, FlowRun> The runs, read with self::COLUMNS only, ordered by id.
 	 *
 	 * @spec openspec/changes/seed-run-subjects-reads-unseeded/specs/upgrade-performance/spec.md
 	 */
-	public function page(int $afterId, int $limit, array $columns): array {
+	public function page(int $afterId, int $limit): array {
 		$qb = $this->db->getQueryBuilder();
-		$qb->select(...$columns)
+		$qb->select(...self::COLUMNS)
 			->from($this->getTableName())
 			->where($qb->expr()->isNull('subjects'))
 			->andWhere($qb->expr()->isNotNull('subject_uuid'))
