@@ -1128,7 +1128,7 @@ class FlowRunMapper extends QBMapper implements FlowRunMapperInterface {
 		$qb->select('flow_id', 'status')
 			->selectAlias($qb->func()->count('id'), 'total')
 			->from($this->getTableName());
-		$this->narrowToProgressWindow(qb: $qb, flowIds: $flowIds, organisation: $organisation, between: [$from, $to]);
+		$this->narrowToProgressWindow(qb: $qb, flowIds: $flowIds, window: [$organisation, $from, $to]);
 		$qb->groupBy('flow_id', 'status');
 
 		return $this->table->support->statusCounts(qb: $qb);
@@ -1155,7 +1155,7 @@ class FlowRunMapper extends QBMapper implements FlowRunMapperInterface {
 
 		$qb = $this->db->getQueryBuilder();
 		$qb->select('uuid', 'created')->from($this->getTableName());
-		$this->narrowToProgressWindow(qb: $qb, flowIds: [$flowId], organisation: $organisation, between: [$from, $to]);
+		$this->narrowToProgressWindow(qb: $qb, flowIds: [$flowId], window: [$organisation, $from, $to]);
 		$qb->andWhere($qb->expr()->eq('status', $qb->createNamedParameter(FlowRun::STATUS_COMPLETED)));
 
 		return $this->table->support->starts(qb: $qb);
@@ -1164,17 +1164,17 @@ class FlowRunMapper extends QBMapper implements FlowRunMapperInterface {
 	/**
 	 * Narrow a run query to the window's flows, organisation and creation window.
 	 *
-	 * @param IQueryBuilder             $qb           The query being built.
-	 * @param array<int, string>        $flowIds      The flows.
-	 * @param string                    $organisation The organisation.
-	 * @param array{0: DateTime, 1: DateTime} $between The window's first and last moment.
+	 * @param IQueryBuilder                             $qb      The query being built.
+	 * @param array<int, string>                        $flowIds The flows.
+	 * @param array{0: string, 1: DateTime, 2: DateTime} $window  The organisation, and the window's first and last moment.
 	 *
 	 * @return void
 	 */
-	private function narrowToProgressWindow(IQueryBuilder $qb, array $flowIds, string $organisation, array $between): void {
+	private function narrowToProgressWindow(IQueryBuilder $qb, array $flowIds, array $window): void {
+		[$organisation, $from, $to] = $window;
 		$qb->where($qb->expr()->in('flow_id', $qb->createNamedParameter($flowIds, IQueryBuilder::PARAM_STR_ARRAY)))
 			->andWhere($qb->expr()->eq('organisation', $qb->createNamedParameter($organisation)))
-			->andWhere($qb->expr()->gte('created', $qb->createNamedParameter($between[0], IQueryBuilder::PARAM_DATETIME_MUTABLE)))
-			->andWhere($qb->expr()->lte('created', $qb->createNamedParameter($between[1], IQueryBuilder::PARAM_DATETIME_MUTABLE)));
+			->andWhere($qb->expr()->gte('created', $qb->createNamedParameter($from, IQueryBuilder::PARAM_DATETIME_MUTABLE)))
+			->andWhere($qb->expr()->lte('created', $qb->createNamedParameter($to, IQueryBuilder::PARAM_DATETIME_MUTABLE)));
 	}//end narrowToProgressWindow()
 }//end class
