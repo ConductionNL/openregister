@@ -642,3 +642,5 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 - 2026-12-27T03:19:55Z bb-1 run-end 37m reason:other: review queue empty or all claimed by siblings; bb-3 holds the red portaliq#5251 stories:none-built
 2026-12-27T03:22:33Z bb-3 end ConductionNL/keepiq#2446 not buildable: three scenarios already built, Safari needs a macOS runner; QUESTION posted, status:needs-ruben
 - 2026-12-27T03:22:33Z bb-3 run-end 25m reason:other: review queue empty and the free stories were claimed or already built; 12 PRs reviewed and approved, one duplicate coverage slice closed, keepiq#2558 drafted stories:ConductionNL/keepiq#2446,ConductionNL/keepiq#2458
+2026-12-27T03:24:50Z bb-5 end ConductionNL/stackiq#3027 seven coverage slices (PRs 3214, 3216, 3218, 3225, 3226, 3229, 3233), three reviews approved (hermiq 2720, 2729, 2730), stories 3213, 3215, 3217, 3223, 3227 opened
+- 2026-12-27T03:24:50Z bb-5 run-end 19m reason:other: the sandbox clock shows well under 45 minutes, I stopped after seven slices to keep the state branch push safe stories:ConductionNL/stackiq#3027,ConductionNL/hermiq#2720,ConductionNL/hermiq#2729,ConductionNL/hermiq#2730
