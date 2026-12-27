@@ -50,6 +50,14 @@ class Version1Date20251202000000 extends SimpleMigrationStep {
 	];
 
 	/**
+	 * The timestamp columns, each with its comment; %s is what a row of the table is.
+	 */
+	private const COMMENTS = [
+		'published'   => 'Publication timestamp. When set, %s becomes publicly accessible regardless of organisation restrictions.',
+		'depublished' => 'Depublication timestamp. When set, %s becomes inaccessible after this date/time.',
+	];
+
+	/**
 	 * The lines printed at the end.
 	 */
 	private const CLOSING = [
@@ -104,28 +112,25 @@ class Version1Date20251202000000 extends SimpleMigrationStep {
 			return;
 		}
 
-		$comments = [
-			'published'   => 'Publication timestamp. When set, '.$noun.' becomes publicly accessible regardless of organisation restrictions.',
-			'depublished' => 'Depublication timestamp. When set, '.$noun.' becomes inaccessible after this date/time.',
-		];
-		foreach ($comments as $column => $comment) {
-			$this->ensureColumn(table: $schema->getTable($table), output: $output, column: $column, comment: $comment, label: $noun.'s');
+		foreach (array_keys(self::COMMENTS) as $column) {
+			$this->ensureColumn(table: $schema->getTable($table), output: $output, column: $column, noun: $noun);
 		}
 	}//end addTimestamps()
 
 	/**
 	 * Add a nullable timestamp column when the table lacks it, and report it when the table has it.
 	 *
-	 * @param object  $table   The table (the server's own table type)
-	 * @param IOutput $output  Migration output
-	 * @param string  $column  The column name
-	 * @param string  $comment The column comment
-	 * @param string  $label   The table's name in the messages
+	 * @param object  $table  The table (the server's own table type)
+	 * @param IOutput $output Migration output
+	 * @param string  $column The column name, a key of COMMENTS
+	 * @param string  $noun   What a row of the table is, for the comment and the messages
 	 *
 	 * @return void
 	 */
-	private function ensureColumn(object $table, IOutput $output, string $column, string $comment, string $label): void {
+	private function ensureColumn(object $table, IOutput $output, string $column, string $noun): void {
+		$label = $noun.'s';
 		if ($table->hasColumn($column) === false) {
+			$comment = sprintf(self::COMMENTS[$column], $noun);
 			$table->addColumn($column, Types::DATETIME, ['notnull' => false, 'default' => null, 'comment' => $comment]);
 			$output->info('   ✓ Added '.$column.' column to '.$label.' table');
 		}

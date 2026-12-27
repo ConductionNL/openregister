@@ -7,7 +7,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  *
  * @category Test
- * @package  OCA\OpenRegister\Tests\Unit\Kernel\Contracts\Core\Import
+ * @package  OCA\OpenRegister\Tests\Unit\Service\Import
  *
  * @author    Conduction Development Team <info@conduction.nl>
  * @copyright 2026 Conduction B.V.
@@ -21,9 +21,9 @@ declare(strict_types=1);
 // phpcs:disable PEAR.Commenting.FunctionComment.Missing -- arrange/act/assert PHPUnit conventions.
 // phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit assertion helpers use positional args.
 
-namespace OCA\OpenRegister\Tests\Unit\Kernel\Contracts\Core\Import;
+namespace OCA\OpenRegister\Tests\Unit\Service\Import;
 
-use OCA\OpenRegister\Kernel\Contracts\Core\Import\MatchKey;
+use OCA\OpenRegister\Service\Import\MatchKey;
 use PHPUnit\Framework\TestCase;
 
 /**

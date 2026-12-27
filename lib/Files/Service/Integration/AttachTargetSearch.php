@@ -48,7 +48,7 @@ use Throwable;
 class AttachTargetSearch {
 
 	/**
-	 * The rule that decides what may be offered.
+	 * The rule that decides what may be offered; stateless, so the search builds it.
 	 *
 	 * @var AttachTargetFilter
 	 */
@@ -62,7 +62,6 @@ class AttachTargetSearch {
 	 * @param SchemaWriteRightsInterface $permissions    The platform's verdict on who may change what.
 	 * @param ObjectOperationsInterface  $objects        The object search.
 	 * @param LoggerInterface            $logger         The logger.
-	 * @param AttachTargetFilter|null    $filter         The offer rule.
 	 *
 	 * @spec openspec/specs/file-actions/spec.md
 	 */
@@ -72,9 +71,8 @@ class AttachTargetSearch {
 		private readonly SchemaWriteRightsInterface $permissions,
 		private readonly ObjectOperationsInterface $objects,
 		private readonly LoggerInterface $logger,
-		?AttachTargetFilter $filter = null,
 	) {
-		$this->filter = ($filter ?? new AttachTargetFilter());
+		$this->filter = new AttachTargetFilter();
 	}//end __construct()
 
 	/**

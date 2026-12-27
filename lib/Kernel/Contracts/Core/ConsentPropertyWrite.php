@@ -9,8 +9,8 @@
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  *
- * @category Service
- * @package  OCA\OpenRegister\Service\Consent
+ * @category Kernel
+ * @package  OCA\OpenRegister\Kernel\Contracts\Core
  *
  * @author    Conduction Development Team <info@conduction.nl>
  * @copyright 2026 Conduction B.V.
@@ -25,12 +25,12 @@
 
 declare(strict_types=1);
 
-namespace OCA\OpenRegister\Service\Consent;
+namespace OCA\OpenRegister\Kernel\Contracts\Core;
 
 /**
  * One write to one consent-shaped property.
  *
- * {@see ConsentEnvelopeEvaluator} judges it append-only and fills the
+ * {@see ConsentEnvelopeEvaluatorInterface} judges it append-only and fills the
  * evidence of every newly appended entry. A value that is not an array
  * reads as no entries, exactly as the evaluator always read it.
  *

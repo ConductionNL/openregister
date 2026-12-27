@@ -233,15 +233,25 @@ class ObjectFileAccess implements ObjectFileRightsInterface {
 		try {
 			$schema = $this->schemaMapper->find(id: $schemaId, _rbac: false, _multitenancy: false);
 
-			return $this->permissionHandler->hasPermission(
-				ask: (new PermissionAsk(schema: $schema, action: 'update'))
-					->askedBy(userId: null, objectOwner: $object->getOwner())
-					->about(object: $object, register: null)
-			);
+			return $this->permissionHandler->hasPermission(ask: self::updateAsk(schema: $schema, object: $object));
 		} catch (Throwable $e) {
 			return false;
 		}
 	}//end mayUpdate()
+
+	/**
+	 * The question whether the caller may update an object under its schema.
+	 *
+	 * @param Schema       $schema The object's schema.
+	 * @param ObjectEntity $object The object.
+	 *
+	 * @return PermissionAsk The update ask, about this object and its owner.
+	 */
+	private static function updateAsk(Schema $schema, ObjectEntity $object): PermissionAsk {
+		return (new PermissionAsk(schema: $schema, action: 'update'))
+			->askedBy(userId: null, objectOwner: $object->getOwner())
+			->about(object: $object, register: null);
+	}//end updateAsk()
 
 	/**
 	 * Whether the caller may change an object's files with this verb.
