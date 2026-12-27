@@ -1651,7 +1651,7 @@ const VALUE_TYPES = { boolean: 'boolean', number: 'number', object: 'object' }
 /**
  * The JSON schema type a value looks like; anything else is a string.
  *
- * @param {*} value The value
+ * @param {unknown} value The value
  * @return {string} The type
  */
 function valueType(value) {
@@ -1714,7 +1714,7 @@ async function fetchResolvedSchema(schema) {
 /**
  * Whether a value is missing or empty.
  *
- * @param {*} value The value
+ * @param {unknown} value The value
  * @return {boolean} Whether it is blank
  */
 function isBlank(value) {
@@ -1724,7 +1724,7 @@ function isBlank(value) {
 /**
  * The actual type of a value as a schema names it.
  *
- * @param {*} value The value
+ * @param {unknown} value The value
  * @return {string} The type
  */
 function actualType(value) {
@@ -1853,7 +1853,7 @@ const INPUT_COMPONENTS = {
 /**
  * Whether a value is a plain object (not null, not an array).
  *
- * @param {*} value The value
+ * @param {unknown} value The value
  * @return {boolean} True for a plain object
  */
 function isPlainObject(value) {
@@ -1863,7 +1863,7 @@ function isPlainObject(value) {
 /**
  * Whether a value is empty: null, undefined or the empty string.
  *
- * @param {*} value The value
+ * @param {unknown} value The value
  * @return {boolean} True when empty
  */
 function isEmptyValue(value) {

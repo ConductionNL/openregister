@@ -339,7 +339,7 @@ import { getTheme } from '@/services/getTheme.js'
 /**
  * Whether a register's schema entry is a full schema object rather than a bare id.
  *
- * @param {*} schema The entry
+ * @param {unknown} schema The entry
  * @return {boolean} True for an object
  */
 function isSchemaObject(schema) {
