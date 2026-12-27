@@ -109,19 +109,31 @@ final class ViewEditApplier {
 		}
 
 		$view = new View();
-		$view->setName($edit->definition->name);
-		$view->setDescription($edit->definition->description);
-		$view->setOwner($edit->audience->owner);
+		$this->writeDefinitionAndOwner(view: $view, edit: $edit);
 		$view->setIsPublic($edit->audience->isPublic);
 		$view->setIsDefault($edit->audience->isDefault);
-		$view->setQuery($edit->definition->query);
-		$view->setPresentation($edit->definition->presentation);
 		$view->setFavoredBy([]);
 		$view->setSharedWith(array_values($edit->audience->sharedWith ?? []));
 		$this->applyAlert(view: $view, alert: $edit->alert);
 
 		return $view;
 	}//end fresh()
+
+	/**
+	 * Write the name, description, query, presentation and owner of an edit onto a new view.
+	 *
+	 * @param View     $view The new view.
+	 * @param ViewEdit $edit The edit.
+	 *
+	 * @return void
+	 */
+	private function writeDefinitionAndOwner(View $view, ViewEdit $edit): void {
+		$view->setName($edit->definition->name);
+		$view->setDescription($edit->definition->description);
+		$view->setQuery($edit->definition->query);
+		$view->setPresentation($edit->definition->presentation);
+		$view->setOwner($edit->audience->owner);
+	}//end writeDefinitionAndOwner()
 
 	/**
 	 * Write a checked edit onto a stored view.

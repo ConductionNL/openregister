@@ -64,17 +64,41 @@ final class NoteServiceFactory
     {
         return new NoteService(
             commentsManager: $container->get('OCP\Comments\ICommentsManager'),
-            accounts: new NoteAccounts(
-                userSession: $container->get('OCP\IUserSession'),
-                userManager: $container->get('OCP\IUserManager')
-            ),
+            accounts: $this->accounts(container: $container),
             versions: $container->get(NoteVersionService::class),
-            timeline: new NoteTimeline(
-                visibility: $container->get(ObjectTimelineInterface::class),
-                events: $container->get('OCP\EventDispatcher\IEventDispatcher'),
-                closures: $container->get(EntryClosureCheckInterface::class),
-                audience: $container->get(AudienceGroupCheckInterface::class)
-            )
+            timeline: $this->timeline(container: $container)
         );
     }//end build()
+
+    /**
+     * The session and user manager NoteService reads authors from.
+     *
+     * @param ContainerInterface $container The app container.
+     *
+     * @return NoteAccounts The accounts.
+     */
+    private function accounts(ContainerInterface $container): NoteAccounts
+    {
+        return new NoteAccounts(
+            userSession: $container->get('OCP\IUserSession'),
+            userManager: $container->get('OCP\IUserManager')
+        );
+    }//end accounts()
+
+    /**
+     * The timeline filter, events and audience checks NoteService writes notes through.
+     *
+     * @param ContainerInterface $container The app container.
+     *
+     * @return NoteTimeline The timeline.
+     */
+    private function timeline(ContainerInterface $container): NoteTimeline
+    {
+        return new NoteTimeline(
+            visibility: $container->get(ObjectTimelineInterface::class),
+            events: $container->get('OCP\EventDispatcher\IEventDispatcher'),
+            closures: $container->get(EntryClosureCheckInterface::class),
+            audience: $container->get(AudienceGroupCheckInterface::class)
+        );
+    }//end timeline()
 }//end class
