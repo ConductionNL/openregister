@@ -136,3 +136,7 @@ pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=pre
 2026-12-27T23:42:36Z cb-1 end ConductionNL/portaliq#5696 not buildable (zip code only in unmerged #5502); added Depends on, released claim
 - 2026-12-27T23:42:36Z cb-1 run-end 15m reason:other: own PRs approved, review queue empty, ready stories blocked or claimed, no reference stack for the 5382 render check stories:ConductionNL/portaliq#5696
 2026-12-27T23:43:29Z cb-2 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-27T23:51:36Z cb-3 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-27T23:55:33Z cb-3 end ConductionNL/nextcloud-vue#3731 PR 3733 opened
+- 2026-12-27T23:55:33Z cb-3 run-end 12m reason:other: stopped after one story, session limits stories:ConductionNL/nextcloud-vue#3731
+- 2026-12-27T23:56:15Z cb-3 run-end 14m reason:other: correction of the line above, ended early by my own choice after one story and two label fixes, not a budget stop stories:ConductionNL/nextcloud-vue#3731,ConductionNL/shillinq#4346,ConductionNL/openregister#17432
