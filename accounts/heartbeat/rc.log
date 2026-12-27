@@ -933,3 +933,7 @@ pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=prese
 - 2026-12-27T14:40:36Z rc-6 run-end 38m reason:other: coverage slices ran to the end of the time window stories:ConductionNL/shillinq#4222,ConductionNL/dossiq#10354
 - 2026-12-27T14:51:14Z rc-2 end ConductionNL/stackiq#3285 slice PR #3286 (parameter objects test); ConductionNL/hermiq#2806 slice PR #2807 (run-token migration test); reviews approved: shillinq#4615, shillinq#4616, portaliq#5617; pipelinq#5945 slice PosPaymentService tried and released (#6194 closed, entry still needed)
 - 2026-12-27T14:51:14Z rc-2 run-end 17m reason:other: review queue empty, remaining ready coverage/unit stories found already covered (larpinq, buildiq, opencatalogi, dossiq lib scans clean); ran out of buildable slices without a Nextcloud stack stories:ConductionNL/stackiq#3285,ConductionNL/hermiq#2806,ConductionNL/pipelinq#5945
+2026-12-27T14:48:32Z rc-7 end ConductionNL/shillinq#4225 8.6c5 postDirect on the booking journal, PR #4618 (Refs; 8.5c2e waits on Ruben)
+2026-12-27T14:48:32Z rc-7 end ConductionNL/shillinq#4222 slice bookkeeping-journal-entries, PR #4614
+2026-12-27T14:48:32Z rc-7 end ConductionNL/shillinq#4619 red unit suite on main (3 tests) fixed, PR #4620
+- 2026-12-27T14:48:32Z rc-7 run-end 41m reason:other: time used, two features and a red-main fix opened stories:ConductionNL/shillinq#4225,ConductionNL/shillinq#4222,ConductionNL/shillinq#4619
