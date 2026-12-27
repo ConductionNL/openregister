@@ -55,6 +55,7 @@ use Psr\Log\LoggerInterface;
  * @uses \OCA\OpenRegister\Db\AuditTrail\AuditedChange
  * @uses \OCA\OpenRegister\Service\Audit\AuditRowAttribution
  * @uses \OCA\OpenRegister\Service\Audit\AuditTrailCollaborators
+ * @uses \OCA\OpenRegister\Service\Audit\AuditTrailSharedServices
  * @uses \OCA\OpenRegister\Db\AuditProcessContext
  * @uses \OCA\OpenRegister\Service\Lifecycle\LifecycleActionContext
  * @uses \OCA\OpenRegister\Service\Audit\ActingAgentAttribution

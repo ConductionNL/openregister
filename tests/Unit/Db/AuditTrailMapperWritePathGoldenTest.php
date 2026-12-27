@@ -77,6 +77,7 @@ use ReflectionMethod;
  * @uses   \OCA\OpenRegister\Kernel\Contracts\AuditCategory
  * @uses   \OCA\OpenRegister\Service\Audit\AuditRowAttribution
  * @uses   \OCA\OpenRegister\Service\Audit\AuditTrailCollaborators
+ * @uses   \OCA\OpenRegister\Service\Audit\AuditTrailSharedServices
  * @uses   \OCA\OpenRegister\Service\Audit\OrganisationContextAttribution
  * @uses   \OCA\OpenRegister\Service\Audit\PurposeAttribution
  * @uses   \OCA\OpenRegister\Service\Audit\TokenAttribution

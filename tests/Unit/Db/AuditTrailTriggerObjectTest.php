@@ -50,6 +50,7 @@ use Psr\Log\LoggerInterface;
  * @uses \OCA\OpenRegister\Db\AuditTrail\AuditedChange
  * @uses \OCA\OpenRegister\Service\Audit\AuditRowAttribution
  * @uses \OCA\OpenRegister\Service\Audit\AuditTrailCollaborators
+ * @uses \OCA\OpenRegister\Service\Audit\AuditTrailSharedServices
  * @uses \OCA\OpenRegister\Service\Object\IntegrityAuditEntry
  *
  * @spec openspec/specs/deletion-audit-trail/spec.md#requirement-the-cascade-evidence-is-findable-and-lasts-as-long-as-the-recovery-window

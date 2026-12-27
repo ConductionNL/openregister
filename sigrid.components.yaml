@@ -3283,6 +3283,7 @@ components:
       - ".*/lib/Service/Audit/AuditTombstoneLedger[.]php"
       - ".*/lib/Service/Audit/AuditTombstoneLedgerInterface[.]php"
       - ".*/lib/Service/Audit/AuditTrailCollaborators[.]php"
+      - ".*/lib/Service/Audit/AuditTrailSharedServices[.]php"
       - ".*/lib/Service/Audit/AuditTrailExport[.]php"
       - ".*/lib/Service/Audit/AuditTrailPageService[.]php"
       - ".*/lib/Service/Audit/AuditTrailPageServiceInterface[.]php"

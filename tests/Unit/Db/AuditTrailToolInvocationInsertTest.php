@@ -54,6 +54,7 @@ use Psr\Log\NullLogger;
  * @uses \OCA\OpenRegister\Kernel\Contracts\AuditCategory
  * @uses \OCA\OpenRegister\Service\Audit\AuditRowAttribution
  * @uses \OCA\OpenRegister\Service\Audit\AuditTrailCollaborators
+ * @uses \OCA\OpenRegister\Service\Audit\AuditTrailSharedServices
  */
 class AuditTrailToolInvocationInsertTest extends TestCase {
 

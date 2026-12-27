@@ -4,7 +4,7 @@
  * C12 cases: the audit, tenancy and field-level helpers the Db layer reaches.
  *
  * The audit-trail mapper and the tenancy traits build them through
- * AuditTrailCollaborators / TenancyCollaborators, or resolve them from the
+ * AuditTrailCollaborators / AuditTrailSharedServices / TenancyCollaborators, or resolve them from the
  * container under their class id from inside lib/Service; the encryption
  * command and the settings controller type against the interface. ObjectActionElevationScope has no
  * interface: its request frame is static and only its read is delegated.

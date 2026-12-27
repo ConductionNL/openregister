@@ -57,6 +57,7 @@ use OCA\OpenRegister\Kernel\Contracts\Core\ToolInvocation;
 use OCA\OpenRegister\Service\Audit\AuditSinkShipperInterface;
 use OCA\OpenRegister\Service\Audit\AuditTombstoneLedgerInterface;
 use OCA\OpenRegister\Service\Audit\AuditTrailCollaborators;
+use OCA\OpenRegister\Service\Audit\AuditTrailSharedServices;
 use OCA\OpenRegister\Service\Audit\PurposeGuardInterface;
 use OCA\OpenRegister\Service\WriteCause;
 use OCA\OpenRegister\Service\Object\IntegrityAuditEntry;
@@ -1432,7 +1433,7 @@ class AuditTrailMapper extends QBMapper implements AuditTrailMapperInterface, Au
 	 *
 	 * @return AuditAggregationServiceInterface|null The service, or null.
 	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess) AuditTrailCollaborators is the factory that builds the service from the app config.
+	 * @SuppressWarnings(PHPMD.StaticAccess) AuditTrailSharedServices is the factory that builds the service from the app config.
 	 *
 	 * @spec openspec/specs/enhanced-audit-trail/spec.md
 	 */
@@ -1442,7 +1443,7 @@ class AuditTrailMapper extends QBMapper implements AuditTrailMapperInterface, Au
 			return null;
 		}
 
-		return AuditTrailCollaborators::aggregation(appConfig: $appConfig);
+		return AuditTrailSharedServices::aggregation(appConfig: $appConfig);
 	}//end windowAggregation()
 
 	/**
@@ -1969,7 +1970,7 @@ class AuditTrailMapper extends QBMapper implements AuditTrailMapperInterface, Au
 		}
 
 		try {
-			return AuditTrailCollaborators::lifecycleActionContextFrom(container: $this->container)
+			return AuditTrailSharedServices::lifecycleActionContextFrom(container: $this->container)
 				->systemAppFor($uuid);
 		} catch (\Throwable $contextUnavailable) {
 			return null;
@@ -1993,7 +1994,7 @@ class AuditTrailMapper extends QBMapper implements AuditTrailMapperInterface, Au
 		}
 
 		try {
-			return AuditTrailCollaborators::offEdgeMarksFrom(container: $this->container)->markFor($uuid);
+			return AuditTrailSharedServices::offEdgeMarksFrom(container: $this->container)->markFor($uuid);
 		} catch (\Throwable $marksUnavailable) {
 			return null;
 		}
@@ -2237,7 +2238,7 @@ class AuditTrailMapper extends QBMapper implements AuditTrailMapperInterface, Au
 	 * @SuppressWarnings(PHPMD.StaticAccess) DateTime::createFromInterface is the standard immutable-to-mutable bridge
 	 */
 	private function resolvedAuditExpiry(ObjectEntity $objectEntity, \DateTime $createdAt): array {
-		$resolver = AuditTrailCollaborators::retentionResolverFrom(container: $this->container);
+		$resolver = AuditTrailSharedServices::retentionResolverFrom(container: $this->container);
 
 		$resolved = $resolver->resolve(object: $objectEntity, createdAt: $createdAt);
 

@@ -9,7 +9,7 @@
  * first one-parameter GET path as item with the nil uuid) with
  * ::lastResult and ::isFullVersion, PromotionIntegrationRows::rows (only
  * the organisation's entities, instance fields stripped) and the
- * AuditTrailCollaborators factories and container lookups.
+ * AuditTrailCollaborators factories and AuditTrailSharedServices container lookups.
  *
  * @spec openspec/changes/unit-test-coverage/tasks.md
  */
@@ -28,6 +28,7 @@ use OCA\OpenRegister\Kernel\Contracts\Compliance\TransitionInFlightInterface;
 use OCA\OpenRegister\Kernel\Contracts\LifecycleOffEdgeMarksInterface;
 use OCA\OpenRegister\Service\Audit\AuditAggregationService;
 use OCA\OpenRegister\Service\Audit\AuditTrailCollaborators;
+use OCA\OpenRegister\Service\Audit\AuditTrailSharedServices;
 use OCA\OpenRegister\Service\Audit\OrganisationContextAttribution;
 use OCA\OpenRegister\Service\Audit\PurposeAttribution;
 use OCA\OpenRegister\Service\Audit\TokenAttribution;
@@ -146,13 +147,13 @@ class ProbeTargetsAndCollaboratorsDirectTest extends TestCase
             }
         );
 
-        $this->assertInstanceOf(AuditAggregationService::class, AuditTrailCollaborators::aggregation($this->createMock(IAppConfig::class)));
+        $this->assertInstanceOf(AuditAggregationService::class, AuditTrailSharedServices::aggregation($this->createMock(IAppConfig::class)));
         $this->assertInstanceOf(PurposeAttribution::class, AuditTrailCollaborators::purposeAttribution($container));
         $this->assertInstanceOf(TokenAttribution::class, AuditTrailCollaborators::tokenAttribution($container));
         $this->assertInstanceOf(OrganisationContextAttribution::class, AuditTrailCollaborators::organisationContextAttribution());
-        $this->assertSame($resolver, AuditTrailCollaborators::retentionResolverFrom($container));
-        $this->assertSame($inFlight, AuditTrailCollaborators::lifecycleActionContextFrom($container));
-        $this->assertSame($marks, AuditTrailCollaborators::offEdgeMarksFrom($container));
+        $this->assertSame($resolver, AuditTrailSharedServices::retentionResolverFrom($container));
+        $this->assertSame($inFlight, AuditTrailSharedServices::lifecycleActionContextFrom($container));
+        $this->assertSame($marks, AuditTrailSharedServices::offEdgeMarksFrom($container));
         $this->assertNull(AuditTrailCollaborators::elevationAttribution($container, new AuditTrail()));
 
         $elevation = $this->createMock(ElevationAttributionInterface::class);
