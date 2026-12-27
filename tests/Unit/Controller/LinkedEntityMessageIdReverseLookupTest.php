@@ -13,7 +13,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Controller;
 
 use OCA\OpenRegister\Controller\LinkedEntityController;
-use OCA\OpenRegister\Db\EmailLinkMapperInterface;
+use OCA\OpenRegister\Db\EmailLink\EmailLinkMessageIdsInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use OCA\OpenRegister\Service\EmailLinkServiceInterface;
@@ -62,7 +62,7 @@ class LinkedEntityMessageIdReverseLookupTest extends TestCase {
 			}
 		);
 
-		$links = $this->createMock(EmailLinkMapperInterface::class);
+		$links = $this->createMock(EmailLinkMessageIdsInterface::class);
 		$links->method('objectUuidsByRfcMessageId')->willReturnCallback(
 			function (string $rfcMessageId): array {
 				$this->calls[] = ['byMessageId', $rfcMessageId];
