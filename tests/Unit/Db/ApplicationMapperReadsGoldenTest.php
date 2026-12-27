@@ -66,7 +66,7 @@ final class ApplicationMapperReadsGoldenTest extends TestCase {
 				new TenancyServices($this->createMock(OrganisationMapper::class), $this->createMock(IUserSession::class), $this->createMock(IGroupManager::class)),
 				$this->createMock(EntityEventsInterface::class),
 			])
-			->onlyMethods(['verifyRbacPermission', 'applyOrganisationFilter'])
+			->onlyMethods(['verifyRbacPermission', 'applyOrganisationScope'])
 			->getMock();
 		$mapper->method('verifyRbacPermission')->willReturnCallback(
 			function (string $action, string $entityType) use ($refuse): void {
@@ -76,7 +76,7 @@ final class ApplicationMapperReadsGoldenTest extends TestCase {
 				}
 			}
 		);
-		$mapper->method('applyOrganisationFilter')->willReturnCallback(
+		$mapper->method('applyOrganisationScope')->willReturnCallback(
 			function (IQueryBuilder $qb): void {
 				$this->steps[] = 'organisation filter after: ' . implode(' ', end($this->queries));
 			}

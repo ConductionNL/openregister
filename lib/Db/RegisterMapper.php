@@ -23,6 +23,7 @@
 
 namespace OCA\OpenRegister\Db;
 
+use OCA\OpenRegister\Db\Tenancy\OrganisationFilterOptions;
 use OCA\OpenRegister\Db\MagicMapper\MagicCatalogueCache;
 use OCA\OpenRegister\Db\Tenancy\TenancyServices;
 use OCA\OpenRegister\Event\RegisterCreatedEvent;
@@ -356,11 +357,13 @@ class RegisterMapper extends QBMapper implements RegisterMapperInterface {
 	 * @return IQueryBuilder The filtered query, capped to the oldest row.
 	 */
 	private function filteredArmQuery(IQueryBuilder $qb, RegisterLookup $lookup): IQueryBuilder {
-		$this->applyOrganisationFilter(
+		$this->applyOrganisationScope(
 			qb: $qb,
-			columnName: 'organisation',
-			allowNullOrg: true,
-			multiTenancyEnabled: $lookup->multitenancy
+			options: new OrganisationFilterOptions(
+				columnName: 'organisation',
+				allowNullOrg: true,
+				multiTenancyEnabled: $lookup->multitenancy
+			)
 		);
 		$qb->orderBy('id', 'ASC');
 		$qb->setMaxResults(1);
@@ -687,11 +690,13 @@ class RegisterMapper extends QBMapper implements RegisterMapperInterface {
 	 * @psalm-return list<\OCA\OpenRegister\Db\Register>
 	 */
 	private function findInTenancy(IQueryBuilder $qb, bool $multitenancy): array {
-		$this->applyOrganisationFilter(
+		$this->applyOrganisationScope(
 			qb: $qb,
-			columnName: 'organisation',
-			allowNullOrg: true,
-			multiTenancyEnabled: $multitenancy
+			options: new OrganisationFilterOptions(
+				columnName: 'organisation',
+				allowNullOrg: true,
+				multiTenancyEnabled: $multitenancy
+			)
 		);
 
 		return $this->findEntities(query: $qb);
