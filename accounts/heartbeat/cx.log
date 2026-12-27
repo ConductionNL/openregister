@@ -1182,3 +1182,10 @@ pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PA
 2026-12-27T17:44:54Z cx-7 note: correction to the end line above: 10 reviews in total, 8 approved and 2 fixed and handed back
 2026-12-27T17:47:25Z cx-4 start pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 - 2026-12-27T17:54:19Z cx-5 start pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-27T18:01:31Z cx-1 end ConductionNL/openregister#16986 slice #19012 (23 Kernel-mapped modules used by one component get its row; exposed 22,754 to 22,659); reviews: APPROVE #19005 #19011 #19030 #19033, FIXED #19009 #19018 (component rows/blocks for new Controller/Support helpers)
+- 2026-12-27T18:01:31Z cx-1 run-end 36m reason:other: review queue empty, remap route of #16986 used up (rest needs Kernel ports, open slices cover the large modules); own red PRs 17405 17444 17909 still wait on .github#1164 stories:ConductionNL/openregister#16986
+2026-12-27T18:22:25Z cx-3 end ConductionNL/openregister#16986 slices ready for review: #19035 (nine Contract map rows, cx-8's unpushed slice) and #19075 (SeedSlugPolicyInterface port, exposed 21,988 to 21,852); reviews APPROVE #19014 #19016 #19017 #19019 #19020 #19023 #19032 #19039 (flagged #19039/#19032/#19037 duplicate migration splits)
+- 2026-12-27T18:22:25Z cx-3 run-end 44m reason:other: 45-minute budget used, two slices and eight reviews done stories:ConductionNL/openregister#16986
+- 2026-12-27T18:10:36Z cx-7 start pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-27T18:25:55Z cx-1 start
+pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL

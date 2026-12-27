@@ -171,7 +171,10 @@ pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present
 2026-12-27T17:35:16Z cc-3 end launchpad#4810,launchpad#4672 slices: PRs 4907, 4909 (refactoring), 4910-4913 (coverage); 10 reviews posted (all APPROVE)
 - 2026-12-27T17:35:16Z cc-3 run-end 40m reason:other: nothing left in the review queue and the remaining stories were claimed or too large for the minutes left stories:ConductionNL/launchpad#4810,ConductionNL/launchpad#4672
 2026-12-27T17:39:58Z cc-1 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-27T18:00:19Z cc-7 end ConductionNL/launchpad#4810 reviews: dossiq#10640 APPROVE, shillinq#4681 APPROVE, shillinq#4684 FIXED; launchpad#4810 slices as PRs into feature/refactoring: #4914 #4916 #4917 #4919 #4921 #4923 #4924 (every BooleanArgumentFlag file plus ImportService TooManyMethods); CatalogueService slice withdrawn (getters do not count toward TooManyPublicMethods)
+- 2026-12-27T18:00:19Z cc-7 run-end 38m reason:other: queue empty, launchpad BooleanArgumentFlag entries all handled, next slices need a larger split than the time left stories:ConductionNL/dossiq#10640,ConductionNL/shillinq#4681,ConductionNL/shillinq#4684,ConductionNL/launchpad#4810
 2026-12-27T17:43:06Z cc-1 end ConductionNL/.github#1185 burndown measured 18/20 green, 284 open changes (coverage carried forward)
+2026-12-27T17:47:10Z cc-2 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 - 2026-12-27T17:47:39Z cc-1 run-end 14m reason:other: review queue empty, ladder items were already in review; measured burndown and opened two integriq coverage slices stories:ConductionNL/.github#1185,ConductionNL/integriq#5159
 2026-12-27T17:47:10Z cc-2 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 - 2026-12-27T17:48:16Z cc-5 end ConductionNL/thematiq#3757 slices #3912 #3913 (token-sets links) into feature/test-coverage
@@ -181,3 +184,13 @@ pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present
 - pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 - 2026-12-27T17:56:43Z cc-2 end ConductionNL/integriq#5418 PR #5555 opened (compute-step tests); integriq#5441 closed as already built; reviewed shillinq#4641, keepiq#2658, portaliq#5628 (approved), accepted filinq#3317
 - 2026-12-27T17:56:43Z cc-2 run-end 33m reason:other: tool holds on commit/push slowed the run, no further story started stories:ConductionNL/integriq#5418,ConductionNL/integriq#5441
+2026-12-27T18:08:03Z cc-3 end ConductionNL/planninq#1741 five coverage slices opened (#1832-#1837); #16900 ratchet fix pushed; two reviews posted
+- 2026-12-27T18:08:03Z cc-3 run-end 20m reason:other: pool queue handled, context budget; stories:ConductionNL/planninq#1741,ConductionNL/openregister#16900
+- 2026-12-27T18:08:47Z cc-3 extra: planninq#1741 slice PR #1838 opened
+2026-12-27T18:09:38Z cc-8 end ConductionNL/nextcloud-vue#3718 built as nextcloud-vue#3719 (description reads through the shared endpoint cache), lever for pipelinq#5616
+2026-12-27T18:09:38Z cc-8 end ConductionNL/launchpad#4810 nine slice PRs into feature/refactoring (#4915 #4918 #4920 #4922 #4925 #4926 #4927 #4930 #4931 #4932); four of them clear the stream's PHPUnit, phpmd, psalm and phpcs reds
+2026-12-27T18:09:38Z cc-8 reviews approved stackiq#3313 portaliq#5649 portaliq#5650 shillinq#4692 dossiq#10646 dossiq#10648
+- 2026-12-27T18:09:38Z cc-8 run-end 40m reason:other: about 45 minutes used, next queue items taken by other workers stories:ConductionNL/nextcloud-vue#3718,ConductionNL/pipelinq#5616,ConductionNL/launchpad#4810
+- 2026-12-27T18:17:50Z cc-2 end ConductionNL/dossiq#10412 closed (suite green against openregister main); integriq#5538 PR #5556 opened; reviewed thematiq#3930, openregister#19036, #19037 (approved); hermiq#2768 relabelled in-review
+- 2026-12-27T18:17:50Z cc-2 run-end 36m reason:other: review queue empty and the remaining ready stories were assigned to another account or too large to finish; held on later tool holds stories:ConductionNL/integriq#5418,ConductionNL/integriq#5538,ConductionNL/integriq#5441,ConductionNL/dossiq#10412
+2026-12-27T18:22:01Z cc-7 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
