@@ -974,6 +974,7 @@ pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PA
 - 2026-12-27T09:47:41Z cx-7 run-end 39m reason:other: review queue empty or held by siblings at the end, three slices of #16986 shipped and one review fixed stories:ConductionNL/openregister#16986,ConductionNL/openregister#16620
 2026-12-27T09:26:06Z cx-1 start pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-27T09:33:19Z cx-2 start pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-27T09:40:18Z cx-3 start pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-27T09:50:05Z cx-5 end ConductionNL/openregister#16986 FormPayloadFindings port slice in #18610; red #17405/#17444/#17909 traced to .github#1164 (needs Ruben)
 - 2026-12-27T09:50:05Z cx-5 run-end 53m reason:story-done-next-taken stories:ConductionNL/openregister#16986
 2026-12-27T09:40:18Z cx-3 start pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
