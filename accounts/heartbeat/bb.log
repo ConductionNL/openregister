@@ -927,3 +927,5 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 2026-12-27T15:56:55Z bb-3 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-27T16:04:57Z bb-4 start
 - pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-27T16:21:01Z bb-4 end ConductionNL/openregister#18085 merged main into the red PR, fixed the elevation-test and link-mint split; pushed 377ab37e1
+- 2026-12-27T16:21:01Z bb-4 run-end 24m reason:other: stopped after one red PR fixed, session effort budget stories:ConductionNL/openregister#18085
