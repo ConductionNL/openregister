@@ -80,19 +80,31 @@ class UnversionedPathDeprecationMiddleware extends Middleware {
 			return $response;
 		}
 
+		$this->markDeprecated(response: $response, successor: $successor);
+
+		return $response;
+	}//end afterController()
+
+	/**
+	 * Add the sunset date, and the deprecation and successor link unless the controller already deprecated it.
+	 *
+	 * @param Response $response  The response to an unversioned path.
+	 * @param string   $successor The versioned path that succeeds it.
+	 *
+	 * @return void
+	 */
+	private function markDeprecated(Response $response, string $successor): void {
 		if ($this->hasHeader(response: $response, name: 'sunset') === false) {
 			$response->addHeader('Sunset', ApiPathAliases::SUNSET);
 		}
 
 		if ($this->isAlreadyDeprecated(response: $response) === true) {
-			return $response;
+			return;
 		}
 
 		$response->addHeader('Deprecation', ApiPathAliases::DEPRECATED_SINCE);
 		$response->addHeader('Link', '<' . $this->scriptPrefix() . $successor . '>; rel="successor-version"');
-
-		return $response;
-	}//end afterController()
+	}//end markDeprecated()
 
 	/**
 	 * Whether the controller already marked the response deprecated, naming its own successor.
