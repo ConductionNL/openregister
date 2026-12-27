@@ -24,7 +24,6 @@
 namespace OCA\OpenRegister\Db;
 
 use DateTime;
-use Exception;
 use InvalidArgumentException;
 use OCA\OpenRegister\Db\Schema\AuthorizationCheckState;
 use OCA\OpenRegister\Db\Schema\InversedByNormaliser;
@@ -34,12 +33,14 @@ use JsonSerializable;
 use OCA\OpenRegister\Db\Schema\AnnotationVocabulary;
 use OCA\OpenRegister\Kernel\Contracts\PropertyAuthorization;
 use OCA\OpenRegister\Db\Schema\SchemaJson;
+use OCA\OpenRegister\Db\Schema\SchemaPropertyFlags;
 use OCA\OpenRegister\Service\Schemas\PropertyValidatorHandlerInterface;
 use OCA\OpenRegister\Kernel\Contracts\SchemaInterface;
 use OCP\AppFramework\Db\Entity;
 use OCP\DB\Types;
 use OCA\OpenRegister\Db\Schema\NotSuppliedReasons;
 use OCA\OpenRegister\Db\Schema\EnabledAnnotation;
+use OCA\OpenRegister\Db\Schema\JsonColumnValue;
 use OCA\OpenRegister\Db\Schema\ObjectSourceDeclaration;
 use OCA\OpenRegister\Db\Schema\PresentationAnnotations;
 use OCA\OpenRegister\Db\Schema\FacetBlockStamp;
@@ -525,18 +526,8 @@ class Schema extends Entity implements JsonSerializable, SchemaInterface {
 	public function setRequired(array|string|null $required): void {
 		// **DATABASE COMPATIBILITY**: Handle JSON string from database.
 		if (is_string($required) === true) {
-			try {
-				$decoded = json_decode($required, true);
-				// Invalid JSON, set to empty array.
-				$this->required = [];
-				if (json_last_error() === JSON_ERROR_NONE && is_array($decoded) === true) {
-					$this->required = $decoded;
-				}
-			} catch (Exception $e) {
-				// If decoding fails, set to empty array.
-				$this->required = [];
-			}
-
+			// Invalid JSON, or JSON that is not a list, leaves no required fields.
+			$this->required = (new JsonColumnValue())->arrayOrEmpty(json: $required);
 			$this->markFieldUpdated(attribute: 'required');
 			return;
 		}
@@ -621,19 +612,7 @@ class Schema extends Entity implements JsonSerializable, SchemaInterface {
 	 */
 	#[\Override]
 	public function hasWriteOnlyProperties(): bool {
-		if (empty($this->properties) === true) {
-			return false;
-		}
-
-		foreach ($this->properties as $propertyConfig) {
-			if (is_array($propertyConfig) === true
-				&& ($propertyConfig['writeOnly'] ?? null) === true
-			) {
-				return true;
-			}
-		}
-
-		return false;
+		return (new SchemaPropertyFlags())->any(properties: $this->properties, flag: SchemaPropertyFlags::WRITE_ONLY);
 	}//end hasWriteOnlyProperties()
 
 	/**
@@ -645,21 +624,7 @@ class Schema extends Entity implements JsonSerializable, SchemaInterface {
 	 */
 	#[\Override]
 	public function getWriteOnlyProperties(): array {
-		$result = [];
-
-		if (empty($this->properties) === true) {
-			return $result;
-		}
-
-		foreach ($this->properties as $propertyName => $propertyConfig) {
-			if (is_array($propertyConfig) === true
-				&& ($propertyConfig['writeOnly'] ?? null) === true
-			) {
-				$result[] = (string)$propertyName;
-			}
-		}
-
-		return $result;
+		return (new SchemaPropertyFlags())->named(properties: $this->properties, flag: SchemaPropertyFlags::WRITE_ONLY);
 	}//end getWriteOnlyProperties()
 
 	/**
@@ -1003,19 +968,7 @@ class Schema extends Entity implements JsonSerializable, SchemaInterface {
 	 */
 	#[\Override]
 	public function hasEncryptedProperties(): bool {
-		if (empty($this->properties) === true) {
-			return false;
-		}
-
-		foreach ($this->properties as $propertyConfig) {
-			if (is_array($propertyConfig) === true
-				&& ($propertyConfig['x-openregister-encrypted'] ?? null) === true
-			) {
-				return true;
-			}
-		}
-
-		return false;
+		return (new SchemaPropertyFlags())->any(properties: $this->properties, flag: SchemaPropertyFlags::ENCRYPTED);
 	}//end hasEncryptedProperties()
 
 	/**
@@ -1030,17 +983,7 @@ class Schema extends Entity implements JsonSerializable, SchemaInterface {
 	 */
 	#[\Override]
 	public function getPersonalProperties(): array {
-		$result = [];
-
-		foreach (($this->properties ?? []) as $propertyName => $propertyConfig) {
-			if (is_array($propertyConfig) === true
-				&& ($propertyConfig['x-openregister-personal'] ?? null) === true
-			) {
-				$result[] = (string)$propertyName;
-			}
-		}
-
-		return $result;
+		return (new SchemaPropertyFlags())->named(properties: $this->properties, flag: SchemaPropertyFlags::PERSONAL);
 	}//end getPersonalProperties()
 
 	/**
@@ -1052,21 +995,7 @@ class Schema extends Entity implements JsonSerializable, SchemaInterface {
 	 */
 	#[\Override]
 	public function getEncryptedProperties(): array {
-		$result = [];
-
-		if (empty($this->properties) === true) {
-			return $result;
-		}
-
-		foreach ($this->properties as $propertyName => $propertyConfig) {
-			if (is_array($propertyConfig) === true
-				&& ($propertyConfig['x-openregister-encrypted'] ?? null) === true
-			) {
-				$result[] = (string)$propertyName;
-			}
-		}
-
-		return $result;
+		return (new SchemaPropertyFlags())->named(properties: $this->properties, flag: SchemaPropertyFlags::ENCRYPTED);
 	}//end getEncryptedProperties()
 
 	/**
@@ -2031,14 +1960,9 @@ class Schema extends Entity implements JsonSerializable, SchemaInterface {
 			return null;
 		}
 
-		// If it's a JSON string, decode it.
+		// If it's a JSON string, decode it; invalid JSON reads as no facets.
 		if (is_string($this->facets) === true) {
-			$decoded = json_decode($this->facets, true);
-			if (json_last_error() === JSON_ERROR_NONE) {
-				return $decoded;
-			}
-
-			return null;
+			return (new JsonColumnValue())->decodedOrNull(json: $this->facets);
 		}
 
 		// Otherwise, it's already an array.
@@ -2063,11 +1987,8 @@ class Schema extends Entity implements JsonSerializable, SchemaInterface {
 	public function setFacets(array|string|null $facets): void {
 		// **DATABASE COMPATIBILITY**: Handle JSON string from database.
 		if (is_string($facets) === true) {
-			// Without JSON_THROW_ON_ERROR json_decode does not throw; invalid JSON leaves null.
-			$this->facets = json_decode($facets, true);
-			if (json_last_error() !== JSON_ERROR_NONE) {
-				$this->facets = null;
-			}
+			// Invalid JSON leaves null.
+			$this->facets = (new JsonColumnValue())->decodedOrNull(json: $facets);
 
 			$this->markFieldUpdated(attribute: 'facets');
 
