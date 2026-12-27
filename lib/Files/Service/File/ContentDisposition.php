@@ -11,7 +11,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  *
  * @category Support
- * @package  OCA\OpenRegister\Support
+ * @package  OCA\OpenRegister\Files\Service\File
  *
  * @author    Conduction Development Team <dev@conduction.nl>
  * @copyright 2026 Conduction B.V.
@@ -22,7 +22,7 @@
 
 declare(strict_types=1);
 
-namespace OCA\OpenRegister\Support;
+namespace OCA\OpenRegister\Files\Service\File;
 
 /**
  * How a file is offered ('inline' or 'attachment') and under which name.

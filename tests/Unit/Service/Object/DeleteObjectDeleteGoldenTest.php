@@ -11,6 +11,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Service\Object;
 
+use OCA\OpenRegister\Db\MagicMapper\MagicObjectDelete;
 use DateTime;
 use DateTimeImmutable;
 use Exception;
@@ -317,8 +318,12 @@ class DeleteObjectDeleteGoldenTest extends TestCase {
 				return $entity;
 			}
 		);
-		$mapper->method('deleteObjectEntity')->willReturnCallback(
-			function (ObjectEntity $entity, Register $register, Schema $schema, bool $hardDelete = false) use (&$calls, $lookedUp, $stored): ObjectEntity {
+		$mapper->method('deleteObjectIn')->willReturnCallback(
+			function (RegisterSchema $table, MagicObjectDelete $delete) use (&$calls, $lookedUp, $stored): ObjectEntity {
+				$entity = $delete->entity;
+				$register = $table->register;
+				$schema = $table->schema;
+				$hardDelete = $delete->hardDelete;
 				$calls[] = ['hardDelete' => $this->entityFacts($entity, $lookedUp, $stored), 'register' => $register->getId(), 'schema' => $schema->getId(), 'hard' => $hardDelete];
 				return $entity;
 			}
