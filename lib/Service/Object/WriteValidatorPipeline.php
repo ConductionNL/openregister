@@ -68,6 +68,8 @@ class WriteValidatorPipeline {
 	 * @param WriteValidatorInterface $validator The validator.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/changes/shacl-validation/specs/shacl-validation/spec.md#requirement-the-validator-is-an-adapter-of-the-magic-engines-write-path-req-shv-017
 	 */
 	public function register(WriteValidatorInterface $validator): void {
 		$this->validators[$validator->key()] = $validator;
@@ -90,6 +92,8 @@ class WriteValidatorPipeline {
 	 * @return array<string, array<string, mixed>> The metadata blocks, by validator key.
 	 *
 	 * @throws WriteValidationException When any validator refuses.
+	 *
+	 * @spec openspec/changes/shacl-validation/specs/shacl-validation/spec.md#requirement-the-validator-is-an-adapter-of-the-magic-engines-write-path-req-shv-017
 	 */
 	public function run(ObjectWriteContext $context): array {
 		$this->release();
@@ -216,6 +220,8 @@ class WriteValidatorPipeline {
 	 * @param ObjectEntity $object The object about to be written.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/changes/shacl-validation/specs/shacl-validation/spec.md#requirement-the-validator-is-an-adapter-of-the-magic-engines-write-path-req-shv-017
 	 */
 	public function writeHeldInto(ObjectEntity $object): void {
 		if ($this->held === null || $this->isHeldFor(object: $object) === false) {
@@ -235,6 +241,8 @@ class WriteValidatorPipeline {
 	 * Let held metadata go without writing it (the write failed or ended).
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/changes/shacl-validation/specs/shacl-validation/spec.md#requirement-the-validator-is-an-adapter-of-the-magic-engines-write-path-req-shv-017
 	 */
 	public function release(): void {
 		$this->held    = null;

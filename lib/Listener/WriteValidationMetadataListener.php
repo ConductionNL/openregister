@@ -51,6 +51,8 @@ class WriteValidationMetadataListener implements IEventListener {
 	 * @param Event $event The inbound event.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/changes/shacl-validation/specs/shacl-validation/spec.md#requirement-the-validator-is-an-adapter-of-the-magic-engines-write-path-req-shv-017
 	 */
 	#[\Override]
 	public function handle(Event $event): void {
