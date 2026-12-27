@@ -121,3 +121,10 @@ pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present
 - 2026-12-27T15:33:35Z cc-4 run-end 33m reason:other: coverage slices of integriq#5159/#5160 done, review queue empty of other accounts' PRs, remaining unlinked scenarios need spec decisions (see integriq#5545) stories:ConductionNL/integriq#5159,ConductionNL/integriq#5160,ConductionNL/integriq#5545
 2026-12-27T15:27:28Z cc-2 end ConductionNL/.github#1185 burndown measured; 7 reviews posted, 2 stories closed, 1 question raised
 - 2026-12-27T15:27:28Z cc-2 run-end 42m reason:other: review queue claimed by siblings, no free ready story stories:ConductionNL/openregister#17087,ConductionNL/shillinq#4375,ConductionNL/.github#1185,ConductionNL/opencatalogi#4018,ConductionNL/buildiq#2712
+2026-12-27T15:40:46Z cc-1 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-27T15:47:24Z cc-2 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-27T15:51:03Z cc-1 end ConductionNL/shillinq#4375 PR 4641 opened; opencatalogi#3942 approved
+- 2026-12-27T15:51:03Z cc-1 run-end 22m reason:other: environment pause, story PR open stories:ConductionNL/shillinq#4375
+2026-12-27T16:00:31Z cc-7 end ConductionNL/openregister#18065 slice CredentialController in #18925; reviews: CHANGES openregister#18433 (duplicate of landed refactor), APPROVE portaliq#5633 thematiq#3898 thematiq#3900 pipelinq#6207 pipelinq#6208 pipelinq#6205 hermiq#2818 shillinq#4433
+- 2026-12-27T16:00:31Z cc-7 run-end 38m reason:other: review queue empty for this worker, one refactor slice built stories:ConductionNL/openregister#18065
+- 2026-12-27T16:01:01Z cc-4 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
