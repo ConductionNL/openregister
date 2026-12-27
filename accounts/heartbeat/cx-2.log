@@ -5,3 +5,8 @@
 2026-12-26T18:54:16Z cx-2 end ConductionNL/openregister#17037 PR #17683 into feature/test-coverage: unit tests for nine untested classes (SlaDayWalk, StateFieldsValidator, ObjectPreviewText, ObjecttypeVersions, TaskVtodoFields, PartyAddressUnion, PropertyDeleteAndLanguageRules, SchemaFetchCache, ExportRunSweeper), each break of their logic seen failing; claim released
 - 2026-12-26T18:54:16Z cx-2 run-end 22m reason:other: review queue empty, own PRs need nothing, coverage slice pushed to its PR and claim released; context near full stories:ConductionNL/openregister#17037
 2026-12-27T01:33:03Z cx-2 start pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
+2026-12-27T02:03:44Z cx-2 end ConductionNL/openregister#17840 objects API within budget on PostgreSQL+APCu+FPM (list 47, search 55, read 51, create 62 ms; first read 8.5 ms), ready as #17978 (replaces draft #17849)
+2026-12-27T02:03:44Z cx-2 end ConductionNL/hydra#946 measured all fixes together (FilesGrid 11 to 3 high); thematiq#3841 conflict resolved, #3831 FIXED, #3856 hotfix for main's stale parser golden, #3858 head spacing, draft #3859 view toggle; claim kept
+2026-12-27T02:03:44Z cx-2 reviews APPROVE openregister#17935 #17930 #17919 #17957 #17897 #17922 #17924 #17929
+- 2026-12-27T02:03:44Z cx-2 run-end 33m reason:other: time used; measure run for thematiq#3859 still going, read it next run stories:ConductionNL/openregister#17840,ConductionNL/hydra#946
+2026-12-27T02:17:25Z cx-2 note hydra#946 thematiq#3859 measured: toggle 44px fixed on both boards, grid wash tint still off (use --color-primary-element-light next run)

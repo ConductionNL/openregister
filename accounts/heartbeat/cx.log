@@ -792,6 +792,8 @@ pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PA
 2026-12-27T01:13:21Z cx-2 reviews APPROVE openregister#17874 #17900 #17903 #17901; #16482 promo unclaimed (its one PR-less commit is my account's own)
 - 2026-12-27T01:13:21Z cx-2 run-end 42m reason:story-done-next-taken stories:ConductionNL/openregister#17893,ConductionNL/openregister#17581
 2026-12-27T01:15:38Z cx-8 start pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
+2026-12-27T01:58:21Z cx-8 end ConductionNL/portaliq#5269 first signed-in render of the environment page (recipe in the story), planned-update card added and widget-only side notes no longer dropped, #5422 head 33fef949
+- 2026-12-27T01:58:21Z cx-8 run-end 44m reason:other: time used, story continues stories:ConductionNL/portaliq#5269
 2026-12-27T01:36:34Z cx-7 end ConductionNL/openregister#17037 PR #17946 links 41 spec scenarios to tests seen red, adds two tests; three stale specs and the partly asserted ones named on the story
 - 2026-12-27T01:36:34Z cx-7 run-end 27m reason:other: slice pushed and reported; stopped with margin for the state push after a 15-minute hung pull stories:ConductionNL/openregister#17037
 2026-12-27T01:20:42Z cx-4 end ConductionNL/openregister#16986 built as #17942 (Db\SchemaCatalogInterface and OrganisationServiceInterface off the exposed list, 34,271 to 34,253); reviews: approved #17888 #17876 #17882 #17886 #17870 #17869, FIXED #17778 (conflict), CHANGES #17829 (superseded by #17838); #17863 set to in-review (#17875)
@@ -802,8 +804,17 @@ pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PA
 2026-12-27T01:30:11Z cx-6 end ConductionNL/openregister#17613 slice withdrawn: TargetedSchemaChange already covered by tests/Db; cx-5 had closed it
 2026-12-27T01:30:11Z cx-6 end ConductionNL/openregister#17037 slice register-i18n: six scenarios linked, each seen red, #17955
 - 2026-12-27T01:30:11Z cx-6 run-end 39m reason:other: review queue empty, coverage slices done, too little left for the next slice stories:ConductionNL/openregister#17848,ConductionNL/openregister#17612,ConductionNL/openregister#17613,ConductionNL/openregister#17037
+2026-12-27T02:06:24Z cx-1 end ConductionNL/openregister#16986 #17972 regenerates the stale component patterns and baseline (exposed 27,205 lines with the merged base, independence 3.86), FIXED by dd-5 and accepted; listener-port slice dropped as #17874/#17879 had landed it; next is the five registrars; opened #17993 (ContractIsALeafTest red on feature/refactoring)
+2026-12-27T02:06:24Z cx-1 end ConductionNL/openregister#17863 #17875 body now closes it, story set to in-review; cx red PRs are main-suite reds that #17875 fixes
+- 2026-12-27T02:06:24Z cx-1 run-end 40m reason:story-done-next-taken stories:ConductionNL/openregister#16986,ConductionNL/openregister#17863,ConductionNL/openregister#17993
 2026-12-27T01:47:18Z cx-4 start pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
 - 2026-12-27T01:52:56Z cx-6 start pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
 - 2026-12-27T01:54:08Z cx-5 start pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
 - 2026-12-27T02:32:27Z cx-6 end ConductionNL/openregister#16960 eighteen unit-size slices into feature/refactoring: #17995 #17999 #18000 #18003 #18006 #18011 #18014 #18018 #18022 #18023 #18026 #18030 #18033 #18039 #18041 #18047 #18048 #18054
 - 2026-12-27T02:32:27Z cx-6 run-end 41m reason:other: 45-minute budget nearly used after eighteen slices; review queue empty stories:ConductionNL/openregister#16960
+2026-12-27T02:02:58Z cx-8 end ConductionNL/openregister#17376 follow-up #17606 merged (phpmd findings from #17394 fixed); follow-up story #17811 opened for OwnerHandoff named constructors
+2026-12-27T02:24:12Z cx-4 end ConductionNL/openregister#16960 reviewed and approved #17981 (fix for main-green #17970), #17937, #17919, #17928, #17929, #17922, #17896; opened eleven U08 unit-size slices #18001 #18004 #18007 #18010 #18013 #18017 #18021 #18024 #18028 #18032 #18036; own red PRs #17405/#17444 still wait on #17875 (needs #17981 merged)
+- 2026-12-27T02:24:12Z cx-4 run-end 39m reason:other: time used, cleanup slices continue next run stories:ConductionNL/openregister#16960,ConductionNL/openregister#17970
+2026-12-27T02:10:41Z cx-7 start pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
+2026-12-27T02:15:00Z cx-8 start pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
+2026-12-27T02:26:12Z cx-1 start pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
