@@ -148,14 +148,12 @@ class OriginalRetentionJob extends TimedJob {
 			return ['outcome' => 'gone', 'entry' => $entry];
 		}
 
-		try {
-			$deleted = $this->writes->deleter->deleteFile(file: $file, object: $object);
-		} catch (Throwable $error) {
-			$deleted = false;
-			$entry['error'] = $error->getMessage();
+		$attempt = $this->attemptDelete(file: $file, object: $object);
+		if ($attempt['error'] !== null) {
+			$entry['error'] = $attempt['error'];
 		}
 
-		if ($deleted === false) {
+		if ($attempt['deleted'] === false) {
 			// Left scheduled: the next run tries again.
 			return ['outcome' => 'failed', 'entry' => $entry];
 		}
@@ -165,6 +163,22 @@ class OriginalRetentionJob extends TimedJob {
 
 		return ['outcome' => 'deleted', 'entry' => $entry];
 	}//end handle()
+
+	/**
+	 * Delete the original, turning a failure into a message.
+	 *
+	 * @param File              $file   The original file.
+	 * @param ObjectEntity|null $object The object it belongs to, when readable.
+	 *
+	 * @return array{deleted: bool, error: string|null} Whether it went, and why not.
+	 */
+	private function attemptDelete(File $file, ?ObjectEntity $object): array {
+		try {
+			return ['deleted' => (bool) $this->writes->deleter->deleteFile(file: $file, object: $object), 'error' => null];
+		} catch (Throwable $error) {
+			return ['deleted' => false, 'error' => $error->getMessage()];
+		}
+	}//end attemptDelete()
 
 	/**
 	 * The object the original belongs to, or null when it cannot be read.

@@ -28,6 +28,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\BulkAction;
 
 use InvalidArgumentException;
+use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Service\Rules\RuleDescriptor;
 use OCA\OpenRegister\Service\Rules\RuleVocabulary;
 use Throwable;
@@ -281,20 +282,32 @@ class ApplyRuleAction implements ApplyRuleActionInterface {
 				)
 			);
 		} catch (Throwable $failure) {
-			$this->access->logger->warning(
-				message: '[ApplyRuleAction] Write failed for object',
-				context: [
-					'action' => self::ID,
-					'object' => $object->getUuid(),
-					'error' => $failure->getMessage(),
-				]
-			);
+			$this->logWriteFailure(object: $object, failure: $failure);
 
 			return BulkActionResult::failed(message: $failure->getMessage());
 		}
 
 		return BulkActionResult::applied();
 	}//end write()
+
+	/**
+	 * Log that writing one object failed.
+	 *
+	 * @param ObjectEntity $object  The object the write targeted.
+	 * @param Throwable    $failure What went wrong.
+	 *
+	 * @return void
+	 */
+	private function logWriteFailure(ObjectEntity $object, Throwable $failure): void {
+		$this->access->logger->warning(
+			message: '[ApplyRuleAction] Write failed for object',
+			context: [
+				'action' => self::ID,
+				'object' => $object->getUuid(),
+				'error' => $failure->getMessage(),
+			]
+		);
+	}//end logWriteFailure()
 
 	/**
 	 * The rule the job's parameters name, or null when they name none.

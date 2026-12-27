@@ -288,20 +288,32 @@ class RestorePriorValuesAction implements ReversibleBulkActionInterface, Restore
 				)
 			);
 		} catch (\Throwable $exception) {
-			$this->access->logger->warning(
-				message: '[BulkAction] Restoring the prior value failed for object',
-				context: [
-					'action' => self::ID,
-					'object' => $object->getUuid(),
-					'error' => $exception->getMessage(),
-				]
-			);
+			$this->logWriteFailure(object: $object, failure: $exception);
 
 			return BulkActionResult::failed(message: $exception->getMessage());
 		}//end try
 
 		return BulkActionResult::applied();
 	}//end write()
+
+	/**
+	 * Log that writing one object failed.
+	 *
+	 * @param ObjectEntity $object  The object the write targeted.
+	 * @param \Throwable    $failure What went wrong.
+	 *
+	 * @return void
+	 */
+	private function logWriteFailure(ObjectEntity $object, \Throwable $failure): void {
+		$this->access->logger->warning(
+			message: '[BulkAction] Restoring the prior value failed for object',
+			context: [
+				'action' => self::ID,
+				'object' => $object->getUuid(),
+				'error' => $failure->getMessage(),
+			]
+		);
+	}//end logWriteFailure()
 
 	/**
 	 * The properties somebody changed after the original job wrote them.
