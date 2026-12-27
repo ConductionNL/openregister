@@ -998,6 +998,12 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 - 2026-12-27T18:21:35Z bb-1 run-end 36m reason:other: queue empty, 36 of 45 minutes used (nothing left to review; next unnamed slices would need a rendered page) stories:opencatalogi#4011,shillinq#4222
 2026-12-27T18:18:43Z bb-6 start
 pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-27T18:24:36Z bb-1 accepted shillinq#4716 (jc-7 fix)
+2026-12-27T18:22:31Z bb-5 end ConductionNL/portaliq#5269 back-ups last-run widget in PR #5654
+- 2026-12-27T18:22:31Z bb-5 run-end 20m reason:other: one slice built, run cut short by the session stories:ConductionNL/portaliq#5269
+2026-12-27T18:43:11Z bb-6 end ConductionNL/buildiq#2604 sandbox stack built, two e2e failures diagnosed, no commits; 4 reviews approved (shillinq#4715, dossiq#10659, #10660, larpinq#1543)
+- 2026-12-27T18:43:11Z bb-6 run-end 25m reason:other: ran out of useful diagnosis, claim kept on buildiq#2604 stories:ConductionNL/buildiq#2604
+2026-12-27T18:25:43Z bb-7 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-27T18:22:31Z bb-5 end ConductionNL/portaliq#5269 back-ups last-run widget in PR #5654
 - 2026-12-27T18:22:31Z bb-5 run-end 20m reason:other: one slice built, run cut short by the session stories:ConductionNL/portaliq#5269
 - 2026-12-27T18:24:36Z bb-1 accepted shillinq#4716 (jc-7 fix)
@@ -1027,3 +1033,4 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 2026-12-27T18:47:10Z bb-7 end ConductionNL/openregister#17011 Search view contract slice in PR #19104; reviewed dossiq#10662 #10661 #10668 #10670, shillinq#4721
 - 2026-12-27T18:47:10Z bb-7 run-end 47m reason:other: 45 minutes used stories:ConductionNL/openregister#17011
 2026-12-27T18:43:53Z bb-1 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-27T18:49:49Z bb-2 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
