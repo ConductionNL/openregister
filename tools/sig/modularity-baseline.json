@@ -623,6 +623,7 @@
   "lib/Kernel/Contracts/Core/StoredFileReaderInterface.php",
   "lib/Kernel/Contracts/Core/StoredFileWriterInterface.php",
   "lib/Kernel/Contracts/Core/StoredViewQueriesInterface.php",
+  "lib/Kernel/Contracts/Core/TableCatalogueInterface.php",
   "lib/Kernel/Contracts/Core/TablesSchemaRetirementInterface.php",
   "lib/Kernel/Contracts/Core/TenancyInterface.php",
   "lib/Kernel/Contracts/Core/TenantKeyRotationInterface.php",
@@ -1324,10 +1325,10 @@
  "exposed_loc": {
   "Compliance": 638,
   "Configuration": 121,
-  "Core": 17326,
+  "Core": 17251,
   "Files": 264,
-  "Integrations": 2056,
-  "Kernel": 14147,
+  "Integrations": 2031,
+  "Kernel": 14163,
   "Notifications": 894,
   "Platform": 0,
   "Processes": 615,
@@ -2134,7 +2135,7 @@
   "lib/Support/RouteUrlTemplate.php",
   "lib/Support/UnknownFilterKeys.php"
  ],
- "kernel_loc": 16992,
- "total_loc": 599445,
+ "kernel_loc": 17008,
+ "total_loc": 604196,
  "violation_degree": 0.0018
 }
