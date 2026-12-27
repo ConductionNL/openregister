@@ -89,7 +89,7 @@ class FlowCalendarEnabling {
 	 * @spec openspec/changes/archive/2026-12-05-flow-calendar-and-webhook-triggers/specs/flow-engine/spec.md#scenario-enabling-a-trigger-does-not-fire-for-dates-already-past
 	 */
 	public function skippedBeforeEnabling(string $flowUuid, string $nodeId): int {
-		return (int)$this->appConfig->getValueString(self::APP_ID, self::SKIPPED_KEY . self::key(flowUuid: $flowUuid, nodeId: $nodeId), '0');
+		return (int)$this->appConfig->getValueString(self::APP_ID, self::SKIPPED_KEY . $this->key(flowUuid: $flowUuid, nodeId: $nodeId), '0');
 	}//end skippedBeforeEnabling()
 
 	/**
@@ -104,7 +104,7 @@ class FlowCalendarEnabling {
 	public function noteEnabling(DateTimeInterface $now): array {
 		$enabled = [];
 		foreach ($this->index->triggers() as $trigger) {
-			$key = self::key(flowUuid: (string)$trigger['flow']->getUuid(), nodeId: (string)$trigger['node']['id']);
+			$key = $this->key(flowUuid: (string)$trigger['flow']->getUuid(), nodeId: (string)$trigger['node']['id']);
 			if ($trigger['flow']->canDispatch() === false) {
 				$this->appConfig->deleteKey(self::APP_ID, self::ENABLED_KEY . $key);
 				continue;
@@ -125,7 +125,7 @@ class FlowCalendarEnabling {
 	 * @return int A Unix timestamp.
 	 */
 	private function enabledAt(array $trigger, DateTimeInterface $now): int {
-		$key       = self::key(flowUuid: (string)$trigger['flow']->getUuid(), nodeId: (string)$trigger['node']['id']);
+		$key       = $this->key(flowUuid: (string)$trigger['flow']->getUuid(), nodeId: (string)$trigger['node']['id']);
 		$enabledAt = (int)$this->appConfig->getValueString(self::APP_ID, self::ENABLED_KEY . $key, '0');
 		if ($enabledAt !== 0) {
 			return $enabledAt;
@@ -188,7 +188,7 @@ class FlowCalendarEnabling {
 	 * @spec openspec/changes/archive/2026-12-05-flow-calendar-and-webhook-triggers/specs/flow-engine/spec.md#scenario-enabling-a-trigger-does-not-fire-for-dates-already-past
 	 */
 	public function countSkipped(FlowMoment $moment): void {
-		$key     = self::key(flowUuid: $moment->getFlowUuid(), nodeId: $moment->getNodeId());
+		$key     = $this->key(flowUuid: $moment->getFlowUuid(), nodeId: $moment->getNodeId());
 		$skipped = ($this->skippedBeforeEnabling(flowUuid: $moment->getFlowUuid(), nodeId: $moment->getNodeId()) + 1);
 		$this->appConfig->setValueString(self::APP_ID, self::SKIPPED_KEY . $key, (string)$skipped);
 	}//end countSkipped()
@@ -203,7 +203,7 @@ class FlowCalendarEnabling {
 	 *
 	 * @spec openspec/changes/archive/2026-12-05-flow-calendar-and-webhook-triggers/tasks.md#1-calendar-trigger
 	 */
-	public static function key(string $flowUuid, string $nodeId): string {
+	public function key(string $flowUuid, string $nodeId): string {
 		return md5($flowUuid . '|' . $nodeId);
 	}//end key()
 }//end class

@@ -104,7 +104,7 @@ class FlowCalendarService {
 	private function fireMoments(array $enabled, DateTimeInterface $now): array {
 		$queued = [];
 		foreach ($this->moments->findDue(now: $now, limit: self::BATCH) as $moment) {
-			$trigger = ($enabled[FlowCalendarEnabling::key(flowUuid: $moment->getFlowUuid(), nodeId: $moment->getNodeId())] ?? null);
+			$trigger = ($enabled[$this->enabling->key(flowUuid: $moment->getFlowUuid(), nodeId: $moment->getNodeId())] ?? null);
 			if ($trigger === null) {
 				continue;
 			}

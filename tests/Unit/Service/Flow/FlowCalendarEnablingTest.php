@@ -100,29 +100,32 @@ class FlowCalendarEnablingTest extends TestCase {
 		$this->records->expects($this->once())->method('recordsOf')->with('contracts', 'contracten')->willReturn(['c-1' => ['einddatum' => '2027-03-01']]);
 		$this->index->expects($this->once())->method('place')->with($this->callback(static fn (FlowCalendarPlacement $p): bool => $p->objectUuid === 'c-1'));
 
-		$enabled = $this->enabling()->noteEnabling(now: new DateTimeImmutable('2027-02-01T12:05:00+00:00'));
+		$enabling = $this->enabling();
+		$enabled  = $enabling->noteEnabling(now: new DateTimeImmutable('2027-02-01T12:05:00+00:00'));
 
-		$key = FlowCalendarEnabling::key(flowUuid: 'flow-1', nodeId: 'reminder');
+		$key = $enabling->key(flowUuid: 'flow-1', nodeId: 'reminder');
 		$this->assertSame([$key], array_keys($enabled));
 		$this->assertSame((new DateTime('2027-02-01T12:00:00+00:00'))->getTimestamp(), $enabled[$key]['enabledAt']);
 		$this->assertSame('0', $this->config['flow_cal_skipped_' . $key]);
 	}//end testAFirstTickRecordsTheSaveAsTheEnablingAndPlacesTheExistingRecords()
 
 	public function testALaterTickKeepsTheRecordedEnablingAndPlacesNothing(): void {
-		$key = FlowCalendarEnabling::key(flowUuid: 'flow-1', nodeId: 'reminder');
+		$enabling = $this->enabling();
+		$key      = $enabling->key(flowUuid: 'flow-1', nodeId: 'reminder');
 		$this->config['flow_cal_enabled_' . $key] = '1000';
 		$this->records->expects($this->never())->method('recordsOf');
 
-		$enabled = $this->enabling()->noteEnabling(now: new DateTimeImmutable('2027-02-01T12:05:00+00:00'));
+		$enabled = $enabling->noteEnabling(now: new DateTimeImmutable('2027-02-01T12:05:00+00:00'));
 
 		$this->assertSame(1000, $enabled[$key]['enabledAt']);
 	}//end testALaterTickKeepsTheRecordedEnablingAndPlacesNothing()
 
 	public function testADisabledFlowIsLeftOutAndItsEnablingForgotten(): void {
-		$key = FlowCalendarEnabling::key(flowUuid: 'flow-1', nodeId: 'reminder');
+		$enabling = $this->enabling(enabled: false);
+		$key      = $enabling->key(flowUuid: 'flow-1', nodeId: 'reminder');
 		$this->config['flow_cal_enabled_' . $key] = '1000';
 
-		$this->assertSame([], $this->enabling(enabled: false)->noteEnabling(now: new DateTimeImmutable('2027-02-01T12:05:00+00:00')));
+		$this->assertSame([], $enabling->noteEnabling(now: new DateTimeImmutable('2027-02-01T12:05:00+00:00')));
 		$this->assertArrayNotHasKey('flow_cal_enabled_' . $key, $this->config);
 	}//end testADisabledFlowIsLeftOutAndItsEnablingForgotten()
 
@@ -141,6 +144,6 @@ class FlowCalendarEnablingTest extends TestCase {
 	}//end testEachSkippedMomentIsCountedOnItsTrigger()
 
 	public function testTheKeyIsADigestOfFlowAndNode(): void {
-		$this->assertSame(md5('flow-1|reminder'), FlowCalendarEnabling::key(flowUuid: 'flow-1', nodeId: 'reminder'));
+		$this->assertSame(md5('flow-1|reminder'), $this->enabling()->key(flowUuid: 'flow-1', nodeId: 'reminder'));
 	}//end testTheKeyIsADigestOfFlowAndNode()
 }//end class
