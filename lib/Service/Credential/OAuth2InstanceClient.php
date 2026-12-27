@@ -37,6 +37,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Credential;
 
+use OCA\OpenRegister\Kernel\Contracts\Integrations\CredentialBrokerStoreInterface;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use OCP\Http\Client\IClientService;
 use Throwable;
@@ -49,14 +50,14 @@ class OAuth2InstanceClient implements OAuth2InstanceClientInterface {
 	/**
 	 * Constructor.
 	 *
-	 * @param CredentialBrokerService $broker Mints the client-secret credential.
+	 * @param CredentialBrokerStoreInterface $broker Mints the client-secret credential.
 	 * @param ObjectOperationsInterface $objectService Reads the client already pinned to a credential.
 	 * @param IClientService $clientService NC HTTP client factory.
 	 *
 	 * @return void
 	 */
 	public function __construct(
-		private readonly CredentialBrokerService $broker,
+		private readonly CredentialBrokerStoreInterface $broker,
 		private readonly ObjectOperationsInterface $objectService,
 		private readonly IClientService $clientService,
 	) {
