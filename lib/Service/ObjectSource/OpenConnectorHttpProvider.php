@@ -64,6 +64,13 @@ class OpenConnectorHttpProvider implements ObjectSourceProviderInterface {
 	public const ID = 'openconnector-http';
 
 	/**
+	 * Reads the declared query and the rows of a list read.
+	 *
+	 * @var SourceListShape
+	 */
+	private readonly SourceListShape $listShape;
+
+	/**
 	 * Constructor.
 	 *
 	 * @param ExternalIntegrationRouterInterface $router Calls the OpenConnector source.
@@ -79,6 +86,7 @@ class OpenConnectorHttpProvider implements ObjectSourceProviderInterface {
 		private readonly MappingService $mappingService,
 		private readonly LoggerInterface $logger,
 	) {
+		$this->listShape = new SourceListShape();
 	}//end __construct()
 
 	/**
@@ -310,14 +318,14 @@ class OpenConnectorHttpProvider implements ObjectSourceProviderInterface {
 			return [];
 		}
 
-		$body = $this->get(config: $config, path: $path, query: self::declaredQuery(config: $config, query: $query));
+		$body = $this->get(config: $config, path: $path, query: $this->listShape->declaredQuery(config: $config, query: $query));
 		if (is_array($body) === false) {
 			return [];
 		}
 
 		$entities = [];
 		$binding  = $source->binding();
-		foreach (self::rows(body: $body, path: (string)($config['results'] ?? 'results')) as $index => $row) {
+		foreach ($this->listShape->rows(body: $body, path: (string)($config['results'] ?? 'results')) as $index => $row) {
 			$record = $this->mapped(config: $config, raw: $row);
 			if ($record !== null) {
 				$entities[] = $binding->toEntity(uuid: $this->recordId(config: $config, record: $record, fallback: (string)$index), data: $record);
@@ -338,16 +346,7 @@ class OpenConnectorHttpProvider implements ObjectSourceProviderInterface {
 	 * @spec openspec/changes/external-register-view-leaf/specs/object-source-providers/spec.md
 	 */
 	public static function declaredQuery(array $config, array $query): array {
-		$filters = (array)($query['filters'] ?? []);
-		$params  = [];
-		foreach ((array)($config['query'] ?? []) as $name) {
-			$value = ($filters[$name] ?? $query[$name] ?? null);
-			if (is_string($name) === true && is_scalar($value) === true && (string)$value !== '') {
-				$params[$name] = (string)$value;
-			}
-		}
-
-		return $params;
+		return (new SourceListShape())->declaredQuery(config: $config, query: $query);
 	}//end declaredQuery()
 
 	/**
@@ -361,37 +360,8 @@ class OpenConnectorHttpProvider implements ObjectSourceProviderInterface {
 	 * @spec openspec/changes/external-register-view-leaf/specs/object-source-providers/spec.md
 	 */
 	public static function rows(array $body, string $path): array {
-		$node = $body;
-		if (array_is_list($body) === false) {
-			$node = self::atPath(node: $body, path: $path);
-		}
-
-		if (is_array($node) === false) {
-			return [];
-		}
-
-		return array_filter($node, 'is_array');
+		return (new SourceListShape())->rows(body: $body, path: $path);
 	}//end rows()
-
-	/**
-	 * The value at a dot path; null when a segment is missing.
-	 *
-	 * @param array<mixed> $node The decoded body.
-	 * @param string       $path The dot path.
-	 *
-	 * @return mixed
-	 */
-	private static function atPath(array $node, string $path): mixed {
-		foreach (explode('.', $path) as $segment) {
-			if (is_array($node) === false || array_key_exists($segment, $node) === false) {
-				return null;
-			}
-
-			$node = $node[$segment];
-		}
-
-		return $node;
-	}//end atPath()
 
 	/**
 	 * GET a path at the configured source; null when the read fails.
