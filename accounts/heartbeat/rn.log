@@ -310,6 +310,8 @@ pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=prese
 2026-12-27T02:35:17Z rn-1 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
 - 2026-12-27T02:45:57Z rn-1 end ConductionNL/openregister#16965 PR #18087 ExampleSetAdminService ctor 9->2 params; humaniq#1748 slice withdrawn (value objects, nothing to test)
 - 2026-12-27T02:45:57Z rn-1 run-end 22m reason:other: slices found little buildable work that was safe in one run; stopped after one refactor PR stories:ConductionNL/openregister#16965,ConductionNL/humaniq#1748
+2026-12-27T02:54:09Z rn-4 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
+- 2026-12-27T03:18:20Z rn-4 end ConductionNL/openregister#18096 PR #18101 (audit:false in the draft-key find); planninq#1741 PR #1804 (app-metadata link); reopened openregister#17699; reviewed 5 PRs (approved nextcloud-vue#3705, dossiq#10519, openregister#17991, #18009, #18034); launchpad#4763 put on depends-on .github#1267
 2026-12-27T03:04:57Z rn-8 end ConductionNL/openregister#16984 three TooManyMethods slices as PRs #18086 #18091 #18104; reviewed keepiq#2547 (approve), opened keepiq#2556
 - 2026-12-27T03:04:57Z rn-8 run-end 43m reason:story-done-next-taken stories:ConductionNL/openregister#16984,ConductionNL/keepiq#2547,ConductionNL/keepiq#2556
 2026-12-27T03:01:07Z rn-5 start
@@ -319,3 +321,6 @@ pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=prese
 2026-12-27T03:04:57Z rn-8 end ConductionNL/openregister#16984 three TooManyMethods slices as PRs #18086 #18091 #18104; reviewed keepiq#2547 (approve), opened keepiq#2556
 - 2026-12-27T03:04:57Z rn-8 run-end 43m reason:story-done-next-taken stories:ConductionNL/openregister#16984,ConductionNL/keepiq#2547,ConductionNL/keepiq#2556
 2026-12-27T03:15:11Z rn-7 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
+- 2026-12-27T03:20:32Z rn-4 end ConductionNL/openregister#18096 PR #18101 (audit:false in the draft-key find); planninq#1741 PR #1804 (app-metadata link); reopened openregister#17699 (both duplicate PRs had been closed); approved nextcloud-vue#3705, dossiq#10519, openregister#17991, #18009, #18034; launchpad#4763 set to depend on .github#1267
+- 2026-12-27T03:20:32Z rn-4 run-end 32m reason:other: review queue empty or every PR claimed by a sibling, assigned stories already in review, remaining slices needed the Playwright suite and App Store data stories:ConductionNL/openregister#18096,ConductionNL/planninq#1741,ConductionNL/launchpad#4763
+2026-12-27T03:22:44Z rn-8 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
