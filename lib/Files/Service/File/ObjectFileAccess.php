@@ -178,7 +178,7 @@ class ObjectFileAccess implements ObjectFileRightsInterface {
 	 *
 	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) The same read with or without the organisation filter.
 	 */
-	private function rereadOrNull(ObjectEntity $object, string $identifier, bool $multitenancy): mixed {
+	private function rereadOrNull(ObjectEntity $object, string $identifier, bool $multitenancy) {
 		try {
 			return $this->findUnderRbac(
 				id: $identifier,
@@ -206,7 +206,7 @@ class ObjectFileAccess implements ObjectFileRightsInterface {
 	 * @SuppressWarnings(PHPMD.StaticAccess) (new WriteCause())->asLookup() is the ambient audit-cause frame; there is no instance to inject.
 	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) The same read with or without the organisation filter.
 	 */
-	private function findUnderRbac(string $id, string|int|null $register, string|int|null $schema, bool $multitenancy): mixed {
+	private function findUnderRbac(string $id, string|int|null $register, string|int|null $schema, bool $multitenancy) {
 		return (new WriteCause())->asLookup(fn () => $this->objectService->find(
 			id: $id,
 			options: new ObjectFindOptions(register: $register, schema: $schema),
