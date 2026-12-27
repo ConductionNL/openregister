@@ -91,6 +91,37 @@ class SubjectObjectLoader {
 	}//end loadEntry()
 
 	/**
+	 * Load an index entry's object when it is soft-deleted, with RBAC and tenant scoping on.
+	 *
+	 * A live object, or one the caller may not read, gives null: the erasure reaches a
+	 * deleted object's audit trail only when the caller could read the object itself.
+	 *
+	 * @param array{object_id: int, object_uuid: string} $entry Grouped entry.
+	 *
+	 * @return ObjectEntity|null The soft-deleted object, or null.
+	 *
+	 * @spec openspec/specs/deletion-audit-trail/spec.md#scenario-erasure-request-for-personal-data-referenced-in-deletion-audit-trail
+	 */
+	public function loadDeletedEntry(array $entry): ?ObjectEntity {
+		$identifier = $this->identifierOf(entry: $entry);
+		if ($identifier === 0) {
+			return null;
+		}
+
+		try {
+			$object = $this->objectMapper->find($identifier, includeDeleted: true, _rbac: true, _multitenancy: true);
+		} catch (\Throwable $e) {
+			return null;
+		}
+
+		if (empty($object->getDeleted()) === true) {
+			return null;
+		}
+
+		return $object;
+	}//end loadDeletedEntry()
+
+	/**
 	 * Load a single object by id/uuid, with RBAC and tenant scoping on.
 	 *
 	 * @param string $identifier Object id or uuid.

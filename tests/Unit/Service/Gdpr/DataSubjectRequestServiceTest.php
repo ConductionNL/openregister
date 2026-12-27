@@ -587,6 +587,41 @@ class DataSubjectRequestServiceTest extends TestCase {
 	}//end testEraseTakesTheSubjectOutOfTheObjectsAuditTrail()
 
 	/**
+	 * A soft-deleted object the caller may read is not saved again, but the subject's values leave its audit trail.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/deletion-audit-trail/spec.md#scenario-erasure-request-for-personal-data-referenced-in-deletion-audit-trail
+	 */
+	public function testEraseReachesTheAuditTrailOfASoftDeletedObject(): void {
+		$hit = ['id' => 1, 'type' => 'email', 'value' => 'jane@example.org', 'category' => 'pii', 'detected_at' => ''];
+		$this->wireIndexJoin([$hit + ['object_id' => 10, 'object_uuid' => 'gone']]);
+		$deleted = $this->buildObject('gone', ['email' => 'jane@example.org']);
+		$deleted->setDeleted(['deleted' => '2026-12-01T00:00:00+00:00', 'deletedBy' => 'medewerker-1']);
+		$this->objectMapper->method('find')->willReturnCallback(
+			static function (string|int $identifier, mixed $register = null, mixed $schema = null, bool $includeDeleted = false) use ($deleted): ObjectEntity {
+				if ($includeDeleted === false) {
+					throw new \OCP\AppFramework\Db\DoesNotExistException('soft-deleted');
+				}
+
+				return $deleted;
+			}
+		);
+		$this->objectService->expects(matcher: $this->never())->method(constraint: 'saveObject');
+
+		$trail = $this->createMock(originalClassName: AuditTrailPseudonymiser::class);
+		$trail->expects(matcher: $this->once())->method(constraint: 'pseudonymise')
+			->with('gone', ['jane@example.org'], $this->anything())
+			->willReturn([3]);
+
+		$summary = $this->buildService(trail: $trail)->erase(new ErasureRequest(subjectId: 'jane@example.org'));
+
+		$this->assertCount(expectedCount: 1, haystack: $summary['erased']);
+		$this->assertTrue(condition: $summary['erased'][0]['auditTrailOnly']);
+		$this->assertSame(expected: [], actual: $summary['failed']);
+	}//end testEraseReachesTheAuditTrailOfASoftDeletedObject()
+
+	/**
 	 * A dry-run reports matches but mutates nothing.
 	 *
 	 * @return void

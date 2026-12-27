@@ -472,7 +472,7 @@ class DataSubjectRequestService implements DataSubjectRequestServiceInterface {
 	private function eraseEntry(array $entry, ErasureRun $run): void {
 		$object = $this->records->loader->loadEntry(entry: $entry, rbac: true, multitenancy: true);
 		if ($object === null) {
-			$run->record(bucket: 'failed', row: $this->loadFailure(entry: $entry));
+			$this->eraseDeletedTrail(entry: $entry, run: $run);
 			return;
 		}
 
@@ -484,6 +484,44 @@ class DataSubjectRequestService implements DataSubjectRequestServiceInterface {
 
 		$this->eraseOne(match: new SubjectMatch(object: $object, matched: $entry['gdprEntities']), run: $run);
 	}//end eraseEntry()
+
+	/**
+	 * An entry whose object is not live: when it is soft-deleted and the caller may read it,
+	 * the subject's values leave its audit trail (its deletion entry included); otherwise the
+	 * entry is reported failed as before.
+	 *
+	 * @param array<string, mixed> $entry Grouped index entry.
+	 * @param ErasureRun           $run   The erasure in progress: request and summary.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/deletion-audit-trail/spec.md#scenario-erasure-request-for-personal-data-referenced-in-deletion-audit-trail
+	 */
+	private function eraseDeletedTrail(array $entry, ErasureRun $run): void {
+		$deleted = null;
+		if ($this->trail !== null) {
+			$deleted = $this->records->loader->loadDeletedEntry(entry: $entry);
+		}
+
+		if ($deleted === null) {
+			$run->record(bucket: 'failed', row: $this->loadFailure(entry: $entry));
+			return;
+		}
+
+		$ref = $this->refOf(entry: [], object: $deleted);
+		if ($run->request->dryRun === false) {
+			$this->trail->pseudonymise(
+				objectUuid: (string) $deleted->getUuid(),
+				values: $this->subjectValues(
+					match: new SubjectMatch(object: $deleted, matched: ($entry['gdprEntities'] ?? [])),
+					subjectId: $run->request->subjectId
+				),
+				actorId: (string) $this->records->writer->currentUserId()
+			);
+		}
+
+		$run->record(bucket: 'erased', row: $ref + ['auditTrailOnly' => true]);
+	}//end eraseDeletedTrail()
 
 	/**
 	 * The summary row of an object that could not be loaded.
