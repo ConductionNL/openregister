@@ -65,18 +65,42 @@ final class PolicyLayers {
 		$patterns = self::split(objects: $this->patterns->detectionPatternObjects());
 
 		return [
-			'base'  => [
-				'patternSet' => $this->patternSet->basePatternSet(),
-				'termRules'  => count($rules['base']),
-				'patterns'   => count($patterns['base']),
-			],
-			'local' => [
-				'termRules'   => count($rules['local']),
-				'patterns'    => count($patterns['local']),
-				'switchedOff' => self::switchedOff(local: array_merge($rules['local'], $patterns['local'])),
-			],
+			'base'  => $this->baseLayer(rules: $rules['base'], patterns: $patterns['base']),
+			'local' => self::localLayer(rules: $rules['local'], patterns: $patterns['local']),
 		];
 	}//end report()
+
+	/**
+	 * The shipped base layer: its pattern set and how many rules and patterns it holds.
+	 *
+	 * @param array<int, mixed> $rules    The base term rules.
+	 * @param array<int, mixed> $patterns The base detection patterns.
+	 *
+	 * @return array{patternSet: mixed, termRules: int, patterns: int} The base layer.
+	 */
+	private function baseLayer(array $rules, array $patterns): array {
+		return [
+			'patternSet' => $this->patternSet->basePatternSet(),
+			'termRules'  => count($rules),
+			'patterns'   => count($patterns),
+		];
+	}//end baseLayer()
+
+	/**
+	 * The local layer: how many rules and patterns it adds and which it switched off.
+	 *
+	 * @param array<int, mixed> $rules    The local term rules.
+	 * @param array<int, mixed> $patterns The local detection patterns.
+	 *
+	 * @return array{termRules: int, patterns: int, switchedOff: mixed} The local layer.
+	 */
+	private static function localLayer(array $rules, array $patterns): array {
+		return [
+			'termRules'   => count($rules),
+			'patterns'    => count($patterns),
+			'switchedOff' => self::switchedOff(local: array_merge($rules, $patterns)),
+		];
+	}//end localLayer()
 
 	/**
 	 * The objects split by layer; an object without one counts as local.
