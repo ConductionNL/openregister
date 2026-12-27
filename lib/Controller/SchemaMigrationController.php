@@ -32,18 +32,13 @@ namespace OCA\OpenRegister\Controller;
 
 use OCA\OpenRegister\Controller\Support\MigrationStart;
 use OCA\OpenRegister\Controller\Support\MigrationListParams;
-use OCA\OpenRegister\Controller\Support\RetentionPlatform;
 use OCA\OpenRegister\Controller\Support\SchemaConversionPreview;
 use OCA\OpenRegister\Controller\Support\SchemaMigrationControllerServices;
 use OCA\OpenRegister\Controller\Support\SchemaMigrationDomain;
 use OCA\OpenRegister\Controller\Support\SchemaMigrationLookup;
 use OCA\OpenRegister\Controller\Support\SchemaMigrationMappers;
+use OCA\OpenRegister\Controller\Support\SchemaRunStarter;
 use OCA\OpenRegister\Kernel\Contracts\AppIdentity;
-use OCA\OpenRegister\Db\SchemaRun;
-use OCA\OpenRegister\Exception\SchemaRunConcurrencyException;
-use OCA\OpenRegister\Service\Schema\MigrationRequest;
-use OCA\OpenRegister\Service\Schema\RevalidationRequest;
-use OCA\OpenRegister\Service\Schema\SchemaMigrationServiceInterface;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IRequest;
@@ -68,11 +63,11 @@ class SchemaMigrationController extends Controller {
 	private readonly SchemaMigrationDomain $domain;
 
 	/**
-	 * Job list, current user and logger.
+	 * Starts, previews and rolls back the runs.
 	 *
-	 * @var RetentionPlatform
+	 * @var SchemaRunStarter
 	 */
-	private readonly RetentionPlatform $platform;
+	private readonly SchemaRunStarter $starter;
 
 	/**
 	 * Constructor.
@@ -87,7 +82,7 @@ class SchemaMigrationController extends Controller {
 		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
 		$this->mappers = $services->mappers;
 		$this->domain = $services->domain;
-		$this->platform = $services->platform;
+		$this->starter = new SchemaRunStarter(domain: $services->domain, platform: $services->platform);
 
 	}//end __construct()
 
@@ -166,16 +161,7 @@ class SchemaMigrationController extends Controller {
 			return $registerId;
 		}
 
-		try {
-			$run = $this->domain->revalidationService->startRevalidation(
-				request: new RevalidationRequest(schemaId: $id, registerId: $registerId, proposedDefinition: $this->proposedDefinition()),
-				startedBy: $this->currentUid()
-			);
-		} catch (SchemaRunConcurrencyException $e) {
-			return new JSONResponse(['error' => $e->getMessage()], 409);
-		}
-
-		return $this->enqueued(run: $run);
+		return $this->starter->revalidate(schemaId: $id, registerId: $registerId, proposed: $this->proposedDefinition());
 	}//end revalidate()
 
 	/**
@@ -263,34 +249,9 @@ class SchemaMigrationController extends Controller {
 			return $registerId;
 		}
 
-		$request = new MigrationRequest(schemaId: $id, registerId: $registerId, plan: $plan);
-		return new JSONResponse(
-			[
-				'results' => $this->domain->migrationService->previewSample(request: $request, sampleSize: $this->sampleSize()),
-				'warnings' => $this->renameWarnings(plan: $plan),
-			]
-		);
+		$start = new MigrationStart(schemaId: $id, registerId: $registerId, plan: $plan);
+		return $this->starter->preview(start: $start, sample: $this->request->getParam('sample'));
 	}//end previewMigration()
-
-	/**
-	 * The flows, notification rules and saved views that still name what the plan renames.
-	 *
-	 * Warnings only: the run does not rewrite them, so the administrator sees
-	 * them before running. Empty when the plan renames nothing.
-	 *
-	 * @param array $plan The migration plan.
-	 *
-	 * @return array The warnings.
-	 *
-	 * @spec openspec/changes/archive/2026-12-05-modelling-rename-without-loss/tasks.md#1.2
-	 */
-	private function renameWarnings(array $plan): array {
-		if ($this->domain->renameWarnings === null) {
-			return [];
-		}
-
-		return $this->domain->renameWarnings->forPlan(plan: $plan);
-	}//end renameWarnings()
 
 	/**
 	 * Execute a migration plan over a schema's population (background).
@@ -315,39 +276,8 @@ class SchemaMigrationController extends Controller {
 			return $registerId;
 		}
 
-		return $this->startMigration(start: new MigrationStart(schemaId: $id, registerId: $registerId, plan: $plan));
+		return $this->starter->migrate(start: new MigrationStart(schemaId: $id, registerId: $registerId, plan: $plan), options: $this->migrationOptions());
 	}//end migrate()
-
-	/**
-	 * How many objects a migration preview samples.
-	 *
-	 * @return int The sample size.
-	 */
-	private function sampleSize(): int {
-		return (int)($this->request->getParam('sample') ?? SchemaMigrationServiceInterface::DEFAULT_PREVIEW_SAMPLE);
-	}//end sampleSize()
-
-	/**
-	 * Start a migration run with the requested options and enqueue it.
-	 *
-	 * @param MigrationStart $start The schema, its register and the migration plan.
-	 *
-	 * @return JSONResponse The created run, or a 422/409 error.
-	 */
-	private function startMigration(MigrationStart $start): JSONResponse {
-		try {
-			$run = $this->domain->migrationService->startMigration(
-				request: new MigrationRequest(schemaId: $start->schemaId, registerId: $start->registerId, plan: $start->plan, options: $this->migrationOptions()),
-				startedBy: $this->currentUid()
-			);
-		} catch (\InvalidArgumentException $e) {
-			return new JSONResponse(['error' => 'Invalid migration plan', 'problems' => [$e->getMessage()]], 422);
-		} catch (SchemaRunConcurrencyException $e) {
-			return new JSONResponse(['error' => $e->getMessage()], 409);
-		}
-
-		return $this->enqueued(run: $run);
-	}//end startMigration()
 
 	/**
 	 * The options a migration run is started with; none when the caller sent no array.
@@ -382,15 +312,7 @@ class SchemaMigrationController extends Controller {
 			return $entity;
 		}
 
-		try {
-			$result = $this->domain->migrationService->rollback($run, $this->currentUid());
-		} catch (\InvalidArgumentException $e) {
-			return new JSONResponse(['error' => $e->getMessage()], 422);
-		} catch (SchemaRunConcurrencyException $e) {
-			return new JSONResponse(['error' => $e->getMessage()], 409);
-		}
-
-		return new JSONResponse($result->jsonSerialize());
+		return $this->starter->rollback(run: $run);
 	}//end rollback()
 
 	/**
@@ -440,31 +362,4 @@ class SchemaMigrationController extends Controller {
 
 		return $plan;
 	}//end requestedPlan()
-
-	/**
-	 * Enqueue a created run for background processing and answer it as created.
-	 *
-	 * @param SchemaRun $run The created run.
-	 *
-	 * @return JSONResponse The 201 with the run.
-	 */
-	private function enqueued(SchemaRun $run): JSONResponse {
-		$this->platform->jobList->add(\OCA\OpenRegister\BackgroundJob\JobHandles::SCHEMA_RUN, ['run_id' => $run->getId()]);
-
-		return new JSONResponse($run->jsonSerialize(), 201);
-	}//end enqueued()
-
-	/**
-	 * The current user id, or null.
-	 *
-	 * @return string|null The uid.
-	 */
-	private function currentUid(): ?string {
-		$user = $this->platform->userSession->getUser();
-		if ($user !== null) {
-			return $user->getUID();
-		}
-
-		return null;
-	}//end currentUid()
 }//end class
