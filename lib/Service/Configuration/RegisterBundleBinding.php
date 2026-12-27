@@ -29,6 +29,7 @@ namespace OCA\OpenRegister\Service\Configuration;
 use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapperInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\CrossOrganisationMarkerChangeInterface;
 
 /**
  * Judges a bundle against the register it was uploaded to.
@@ -45,10 +46,12 @@ class RegisterBundleBinding implements RegisterBundleBindingInterface {
 	/**
 	 * Constructor.
 	 *
-	 * @param SchemaMapperInterface $schemaMapper Reads the schemas of the register.
+	 * @param SchemaMapperInterface                  $schemaMapper Reads the schemas of the register.
+	 * @param CrossOrganisationMarkerChangeInterface $markers      Finds the rules marked to read across organisations.
 	 */
 	public function __construct(
 		private readonly SchemaMapperInterface $schemaMapper,
+		private readonly CrossOrganisationMarkerChangeInterface $markers,
 	) {
 	}//end __construct()
 
@@ -69,7 +72,11 @@ class RegisterBundleBinding implements RegisterBundleBindingInterface {
 			return 'A register manager may only import schemas and the register itself';
 		}
 
-		$rules = new RegisterBundleEntryRules(register: $register, own: $this->schemasBySlug(register: $register));
+		$rules = new RegisterBundleEntryRules(
+			register: $register,
+			own: $this->schemasBySlug(register: $register),
+			markers: $this->markers
+		);
 
 		return $this->registerRefusal(registers: ($components['registers'] ?? []), rules: $rules)
 			?? $this->schemaRefusal(schemas: ($components['schemas'] ?? []), rules: $rules);

@@ -29,7 +29,7 @@ use OCA\OpenRegister\Service\CoreServiceBindings;
 use OCA\OpenRegister\Service\Rbac\AggregateVisibility;
 use OCA\OpenRegister\Service\Rbac\AggregateVisibilityInterface;
 use OCA\OpenRegister\Service\Rbac\CrossOrganisationMarkerChange;
-use OCA\OpenRegister\Service\Rbac\CrossOrganisationMarkerChangeInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\CrossOrganisationMarkerChangeInterface;
 use OCA\OpenRegister\Service\Rbac\DefinitionWriteRights;
 use OCA\OpenRegister\Service\Rbac\DefinitionWriteRightsInterface;
 use OCA\OpenRegister\Service\Rbac\GrantChangeAuditor;

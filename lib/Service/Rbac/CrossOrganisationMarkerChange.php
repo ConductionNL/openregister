@@ -28,6 +28,8 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Rbac;
 
+use OCA\OpenRegister\Kernel\Contracts\Core\CrossOrganisationMarkerChangeInterface;
+
 /**
  * Compares the crossing rules of two authorization blocks.
  *

@@ -26,7 +26,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Config;
 
-use OCA\OpenRegister\Service\Rbac\CrossOrganisationMarkerChange;
+use OCA\OpenRegister\Kernel\Contracts\Core\CrossOrganisationMarkerChangeInterface;
 use OCP\IGroupManager;
 use OCP\IUserSession;
 use RuntimeException;
@@ -41,12 +41,14 @@ class BundleCrossingGuard {
 	/**
 	 * Constructor.
 	 *
-	 * @param IUserSession  $userSession  The session of the person installing.
-	 * @param IGroupManager $groupManager Resolves administrator status.
+	 * @param IUserSession                           $userSession  The session of the person installing.
+	 * @param IGroupManager                          $groupManager Resolves administrator status.
+	 * @param CrossOrganisationMarkerChangeInterface $markers      Finds the rules marked to read across organisations.
 	 */
 	public function __construct(
 		private readonly IUserSession $userSession,
 		private readonly IGroupManager $groupManager,
+		private readonly CrossOrganisationMarkerChangeInterface $markers,
 	) {
 	}//end __construct()
 
@@ -85,9 +87,8 @@ class BundleCrossingGuard {
 			return false;
 		}
 
-		$change = new CrossOrganisationMarkerChange();
 		foreach ($schemas as $document) {
-			if ($change->widens(old: null, new: ($document['authorization'] ?? null)) === true) {
+			if ($this->markers->widens(old: null, new: ($document['authorization'] ?? null)) === true) {
 				return true;
 			}
 		}

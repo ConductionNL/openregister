@@ -22,6 +22,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Rbac;
 
+use OCA\OpenRegister\Kernel\Contracts\Core\CrossOrganisationMarkerChangeInterface;
 use OCA\OpenRegister\Service\PropertyRbacHandlerInterface;
 use OCP\IGroupManager;
 use OCP\IUserSession;
