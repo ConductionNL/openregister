@@ -32,7 +32,7 @@ use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\OrganisationMapperInterface;
 use OCA\OpenRegister\Service\Calculation\ReferenceTenantGuard;
 use OCA\OpenRegister\Service\DeclaredPair;
-use OCA\OpenRegister\Service\SharedMasterDataService;
+use OCA\OpenRegister\Service\SharedMasterDataServiceInterface;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -75,7 +75,7 @@ final class ReferenceTenantGuardGoldenTest extends TestCase {
 			}
 		);
 
-		$shared = $this->createMock(SharedMasterDataService::class);
+		$shared = $this->createMock(SharedMasterDataServiceInterface::class);
 		$shared->method('holdersForResource')->willReturnCallback(
 			function (DeclaredPair $pair, array $consumerOrgUuids) use ($holders): array {
 				$this->calls[] = ['holders', $pair->registerId, $pair->schemaId, $consumerOrgUuids];

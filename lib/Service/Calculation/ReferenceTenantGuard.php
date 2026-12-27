@@ -31,7 +31,7 @@ namespace OCA\OpenRegister\Service\Calculation;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\OrganisationMapperInterface;
 use OCA\OpenRegister\Service\DeclaredPair;
-use OCA\OpenRegister\Service\SharedMasterDataService;
+use OCA\OpenRegister\Service\SharedMasterDataServiceInterface;
 use Psr\Log\LoggerInterface;
 use Throwable;
 
@@ -48,7 +48,7 @@ use Throwable;
  *    (OrganisationMapper::findParentChain(), the chain getUserActiveOrganisations() adds).
  * 4. A referenced object whose register or schema is shared master data, held by its
  *    organisation and shared with the saving organisation (or a parent), is admitted
- *    (SharedMasterDataService::holdersForResource(), REQ-SLE-001).
+ *    (SharedMasterDataServiceInterface::holdersForResource(), REQ-SLE-001).
  * 5. A referenced object owned by the Default Organisation is admitted from any
  *    organisation, and from an org-less saver: an app's shipped configuration (a case
  *    type, a status type) is stamped with the organisation that imported it, the
@@ -66,7 +66,7 @@ class ReferenceTenantGuard {
 	 * Wire the organisation hierarchy and the shared-master-data resolver.
 	 *
 	 * @param OrganisationMapperInterface $organisations Reads an organisation's parent chain.
-	 * @param SharedMasterDataService $sharedMasterData Reads declared master-data shares.
+	 * @param SharedMasterDataServiceInterface $sharedMasterData Reads declared master-data shares.
 	 * @param LoggerInterface $logger PSR logger for refused references.
 	 *
 	 * @return void
@@ -75,7 +75,7 @@ class ReferenceTenantGuard {
 	 */
 	public function __construct(
 		private readonly OrganisationMapperInterface $organisations,
-		private readonly SharedMasterDataService $sharedMasterData,
+		private readonly SharedMasterDataServiceInterface $sharedMasterData,
 		private readonly LoggerInterface $logger,
 	) {
 	}//end __construct()
