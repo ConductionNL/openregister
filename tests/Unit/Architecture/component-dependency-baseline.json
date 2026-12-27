@@ -5,7 +5,7 @@
   "or a file naming OCA\\OpenRegister\\AppInfo\\ that is not listed here. Entries that no longer occur are",
   "allowed; a cleanup PR regenerates the file to shrink it. Never add an entry to get a green build."
  ],
- "generated_on": "5b5ddc229b1b",
+ "generated_on": "9bf91153551b",
  "components": "sigrid.components.yaml",
  "scope_excludes": [
   ".*/[.]cache/.*",
@@ -173,7 +173,6 @@
   "lib/BackgroundJob/Support/RelatedRetentionLookup.php -> lib/Db/SchemaCatalogInterface.php",
   "lib/BackgroundJob/TranslationProjectionJob.php -> lib/BackgroundJob/ActorForwardedJob.php",
   "lib/BackgroundJob/TranslationProjectionJob.php -> lib/BackgroundJob/Support/ActorForwardingServices.php",
-  "lib/BackgroundJob/ViewAlertSweepJob.php -> lib/Service/View/ViewAlert.php",
   "lib/Capabilities/CapabilityRegistrar.php -> lib/Service/Integration/IntegrationCatalogueInterface.php",
   "lib/Capabilities/CapabilityRegistrar.php -> lib/Service/Integration/LeafRegistryInterface.php",
   "lib/Capabilities/IntegrationsCapability.php -> lib/Service/Integration/IntegrationAdminView.php",
