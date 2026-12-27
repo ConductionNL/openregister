@@ -1582,3 +1582,5 @@ pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present
 - 2026-12-27T22:50:52Z cc-1 run-end 15m reason:other: tool/clock limit reached after reviews and one coverage slice stories:ConductionNL/learniq#3614
 - 2026-12-27T22:54:54Z cc-1 correction: the run-end line above was written early; work continued: second slice learniq#3802, one review attempt lost to another worker
 - 2026-12-27T22:54:54Z cc-1 run-end 13m reason:other: tool refusals on shell calls slowed the run; two coverage slices opened stories:ConductionNL/learniq#3614
+2026-12-27T22:55:05Z cc-3 start
+pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
