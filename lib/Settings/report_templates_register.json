@@ -222,7 +222,8 @@
                     "properties": {
                       "min": {
                         "type": "number",
-                        "title": "Minimum"
+                        "title": "Minimum",
+                        "description": "The lowest value that reaches this level. An entry without a minimum is the floor."
                       },
                       "level": {
                         "type": "string",
@@ -257,7 +258,8 @@
             "properties": {
               "organisation": {
                 "type": "string",
-                "title": "Organisation"
+                "title": "Organisation",
+                "description": "The organisation name shown in the report header."
               }
             }
           }

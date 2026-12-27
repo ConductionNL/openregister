@@ -38,6 +38,7 @@ use RuntimeException;
 
 /**
  * @covers \OCA\OpenRegister\Service\ExampleSet\ExampleSetInstance
+ * @covers \OCA\OpenRegister\Service\ExampleSet\ExampleSetOrganisationCreator
  * @uses \OCA\OpenRegister\Db\Organisation
  */
 class ExampleSetInstanceGoldenTest extends TestCase {

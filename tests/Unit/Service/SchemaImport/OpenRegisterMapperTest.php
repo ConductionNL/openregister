@@ -26,6 +26,7 @@ use OCA\OpenRegister\Service\SchemaImport\ImportBatchResult;
 use OCA\OpenRegister\Service\SchemaImport\OpenRegisterMapper;
 use OCA\OpenRegister\Service\SchemaImport\Provider\SchemaProvider;
 use OCA\OpenRegister\Service\SchemaImport\Provider\SchemaProviderPresets;
+use OCA\OpenRegister\Service\Schemas\PropertyValidatorHandler;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -92,6 +93,29 @@ class OpenRegisterMapperTest extends TestCase {
 		$this->assertSame('group', $guarded->warnings[0]['path']);
 		$this->assertStringContainsString('nc-group', $guarded->warnings[0]['message']);
 	}
+
+	/**
+	 * The property validator accepts a schema whose unknown format became a source note.
+	 *
+	 * Scenario "An unknown format is kept as a source note", last line: checked with the real handler.
+	 *
+	 * @return void
+	 */
+	public function testASourceNoteFormatIsAcceptedByThePropertyValidator(): void {
+		$validator = new PropertyValidatorHandler();
+		$guarded   = $this->mapper->guard(['group' => ['type' => 'string', 'format' => 'nc-group']]);
+
+		$this->assertTrue($validator->validateProperties($guarded->properties));
+
+		try {
+			$validator->validateProperties(['group' => ['type' => 'string', 'format' => 'nc-group']]);
+			$refused = false;
+		} catch (\Exception $e) {
+			$refused = true;
+		}
+
+		$this->assertTrue($refused, 'The unguarded property should be refused, or this test proves nothing.');
+	}//end testASourceNoteFormatIsAcceptedByThePropertyValidator()
 
 	public function testANonStringFormatIsDroppedWithAWarning(): void {
 		$guarded = $this->mapper->guard(['x' => ['type' => 'string', 'format' => ['date']]]);

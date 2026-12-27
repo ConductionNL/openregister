@@ -16,8 +16,8 @@ jest.mock('vue', () => ({
 		return app
 	}),
 }))
-jest.mock('@conduction/nextcloud-vue/dist/esm/utils/lazyComponent.js', () => ({
-	lazyComponent: (loader, name) => ({ name: `Lazy${name}`, loader }),
+jest.mock('@conduction/nextcloud-vue/dist/esm/utils/lazyLoader.js', () => ({
+	lazyLoader: (loader, name) => ({ name: `Lazy${name}`, loader }),
 }))
 
 let mod
