@@ -67,7 +67,12 @@ def main():
     deadline = time.time() + a.minutes * 60
     trusted = rq.authors()
     counts = {"merged": 0, "auto": 0, "kicked": 0, "skipped": 0}
-    for r, n in approved_prs()[: a.max]:
+    prs = approved_prs()
+    # Start each run elsewhere in the list: the oldest approved PRs are often conflicts, which every run would retry first.
+    if prs:
+        k = int(time.time() // 900) * 37 % len(prs)
+        prs = prs[k:] + prs[:k]
+    for r, n in prs[: a.max]:
         if time.time() > deadline:
             print("time budget used, the next run continues")
             break
@@ -93,9 +98,12 @@ def main():
             counts["skipped"] += 1
             continue
         if DRY:
-            print(f"{ref}: {'merge' if mg in ('clean', 'unstable', 'has_hooks') else 'auto-merge'} ({mg}; {why})")
+            direct = mg in ('clean', 'unstable', 'has_hooks') or rq.STREAMS.match(b)
+            print(f"{ref}: {'merge' if direct else 'auto-merge'} ({mg}; {why})")
             continue
-        if mg in ("clean", "unstable", "has_hooks"):
+        # A workstream branch has no ruleset, so GitHub refuses auto-merge there and allows a direct merge of any PR that
+        # does not conflict.
+        if mg in ("clean", "unstable", "has_hooks") or rq.STREAMS.match(b):
             try:
                 res = rq.gh(f"repos/{rq.ORG}/{r}/pulls/{n}/merge", "-X", "PUT",
                             data={"merge_method": "merge", "sha": pr["head"]["sha"]})
@@ -103,7 +111,9 @@ def main():
                 counts["merged"] += 1
                 continue
             except RuntimeError as e:
-                print(f"{ref}: merge refused ({str(e)[:120]}), switching on auto-merge")
+                print(f"{ref}: merge refused ({str(e)[:120]})")
+        if rq.STREAMS.match(b):
+            continue
         if not pr.get("auto_merge"):
             print(f"{ref}: {helper('auto', ref)[0]}")
             counts["auto"] += 1
