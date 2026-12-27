@@ -6696,6 +6696,7 @@ Service/Object/ObjectCopyRelationRows.php,,Service,,,,,Core
 Service/Object/SaveObject/EntityReferenceResolver.php,,Service,,,,,Core
 Listener/Support/PlatformShareObjects.php,,Listener,,,,,Core
 Middleware/Support/PortalStoredValues.php,,Middleware,,,,,Platform
+Files/Controller/Support/ObjectFilesArchiveDownload.php,,Files,,,,,Files
 Controller/Support/ScopeCatalogue.php,,Controller,,,,,Core
 Search/Service/Reporting/JsonReportWriter.php,,Search,,,,,Search
 Search/Service/Reporting/ReportTemplateAudience.php,,Search,,,,,Search
