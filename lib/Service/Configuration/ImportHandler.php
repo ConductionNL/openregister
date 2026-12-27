@@ -487,9 +487,9 @@ class ImportHandler {
 	/**
 	 * Finds the stored object a listed seed was imported as.
 	 *
-	 * @var ListedObjectLookup
+	 * @var ListedObjectLookup|null
 	 */
-	private readonly ListedObjectLookup $listedObjectLookup;
+	private ?ListedObjectLookup $listedObjectLookup = null;
 
 	/**
 	 * Constructor for ImportHandler.
@@ -513,7 +513,6 @@ class ImportHandler {
 		$this->logger = $logger;
 		$this->appDataPath = $services->appDataPath;
 		$this->objectService = $services->objectService;
-		$this->listedObjectLookup = new ListedObjectLookup(objectService: $services->objectService, logger: $logger);
 		$this->shippedContent = new ShippedSeedContent();
 		$this->administratorOwned = new AdministratorOwnedFields();
 		$this->relatedItems = new SeedRelatedItems(logger: $logger);
@@ -525,6 +524,15 @@ class ImportHandler {
 		$this->rejectedSchemas = new RejectedSchemaReport(logger: $logger);
 		$this->firstPass = new FirstPassWrites();
 	}//end __construct()
+
+	/**
+	 * The ListedObjectLookup, made on first use.
+	 *
+	 * @return ListedObjectLookup
+	 */
+	private function listedObjectLookup(): ListedObjectLookup {
+		return $this->listedObjectLookup ??= new ListedObjectLookup(objectService: $this->objectService, logger: $this->logger);
+	}//end listedObjectLookup()
 
 	/**
 	 * Set the OpenConnector ConfigurationService dependency.
@@ -3985,7 +3993,7 @@ class ImportHandler {
 	 * @return ObjectEntity|null The created or updated object, or null when unchanged.
 	 */
 	private function storeListedObject(ListedSeed $seed, array $objectData): ?ObjectEntity {
-		$existingObject = $this->listedObjectLookup->existingListedObject(seed: $seed);
+		$existingObject = $this->listedObjectLookup()->existingListedObject(seed: $seed);
 
 		// Integer ids, not slugs, in @self, so no internal lookup uses a slug.
 		$objectData['@self']['register'] = (int)$seed->register->getId();
