@@ -860,6 +860,7 @@ emits expressly so a following write or delete can name the row.
 - **WHEN** the step executes
 - **THEN** the item SHALL fail with an error naming `nonsense`
 - **AND** the step SHALL NOT run a query that can only return zero rows
+- @e2e exclude covered by tests/Unit/Service/Flow/Nodes/ObjectWriteMatcherUndeclaredPropertyTest.php::testAMatchThatCouldNeverResolveIsRefused (phpunit)
 
 #### Scenario: Two pairs narrow to one object
 

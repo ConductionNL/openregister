@@ -388,7 +388,7 @@ class ViewPresentationService {
 	 *
 	 * @return array<int, mixed>|null The ordered column values, or null when none are declared
 	 */
-	private function declaredColumnValues(?array $columnOrder, mixed $enum): ?array {
+	private function declaredColumnValues(array|null $columnOrder, mixed $enum): array|null {
 		if ($columnOrder !== null && empty($columnOrder) === false) {
 			return array_values($columnOrder);
 		}
@@ -520,14 +520,9 @@ class ViewPresentationService {
 	 * @return string|null
 	 */
 	private function entityIdentity(Entity $entity): ?string {
-		$uuid = null;
-		if (property_exists($entity, 'uuid') === true) {
-			// A plain Entity declares getUuid() only through __call(); the callable dispatches as a direct call would.
-			$uuid = call_user_func([$entity, 'getUuid']);
-		}
-
-		if ($uuid !== null && $uuid !== '') {
-			return (string) $uuid;
+		$uuid = self::declaredUuid(entity: $entity);
+		if ($uuid !== null) {
+			return $uuid;
 		}
 
 		if ($entity->getId() !== null) {
@@ -536,4 +531,25 @@ class ViewPresentationService {
 
 		return null;
 	}//end entityIdentity()
+
+	/**
+	 * The entity's uuid when it declares one and it is not empty, else null.
+	 *
+	 * @param Entity $entity The entity.
+	 *
+	 * @return string|null
+	 */
+	private static function declaredUuid(Entity $entity): ?string {
+		if (property_exists($entity, 'uuid') === false) {
+			return null;
+		}
+
+		// A plain Entity declares getUuid() only through __call(); the callable dispatches as a direct call would.
+		$uuid = call_user_func([$entity, 'getUuid']);
+		if ($uuid === null || $uuid === '') {
+			return null;
+		}
+
+		return (string) $uuid;
+	}//end declaredUuid()
 }//end class

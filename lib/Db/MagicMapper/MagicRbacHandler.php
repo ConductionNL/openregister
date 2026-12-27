@@ -62,7 +62,7 @@ use OCA\OpenRegister\Service\SystemOperationContext;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Exception\AuthorizationUnresolvableException;
-use OCA\OpenRegister\Service\ConditionMatcher;
+use OCA\OpenRegister\Service\ConditionMatcherInterface;
 use OCA\OpenRegister\Service\Confidentiality\ConfidentialityReadGate;
 use OCA\OpenRegister\Service\Object\PermissionHandlerInterface;
 use OCA\OpenRegister\Service\Rbac\DenyEnforcementModeInterface;
@@ -181,7 +181,7 @@ class MagicRbacHandler implements RelatedRowRbacInterface, MagicRbacQueryInterfa
 	 *
 	 * @var ConditionMatcher
 	 */
-	private readonly ConditionMatcher $conditionMatcher;
+	private readonly ConditionMatcherInterface $conditionMatcher;
 
 	/**
 	 * Container for service injection.
@@ -2052,7 +2052,7 @@ class MagicRbacHandler implements RelatedRowRbacInterface, MagicRbacQueryInterfa
 	 *
 	 * @return bool True when the caller may perform the action.
 	 */
-	private function objectVerdict(RbacPermissionCheck $check, ?string $objectOwner): bool {
+	private function objectVerdict(RbacPermissionCheck $check, string|null $objectOwner): bool {
 		if ($this->deniesHere(check: $check) === true) {
 			return false;
 		}

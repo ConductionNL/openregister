@@ -430,13 +430,21 @@ class Register extends Entity implements JsonSerializable, RegisterInterface {
 			return $this->slug;
 		}
 
-		// An entity that was never saved has no id yet.
+		return $this->idLabel();
+	}//end __toString()
+
+	/**
+	 * The label of a register without a title or slug, by its id.
+	 *
+	 * @return string The label; an entity that was never saved has no id yet.
+	 */
+	private function idLabel(): string {
 		if (empty($this->id) === true) {
 			return 'Register #unknown';
 		}
 
 		return 'Register #' . $this->id;
-	}//end __toString()
+	}//end idLabel()
 
 	/**
 	 * The member list a configuration keeps its registers in, see ManagedByConfigurationTrait.

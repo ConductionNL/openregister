@@ -38,7 +38,7 @@ use OCA\OpenRegister\Service\Anonymisation\RedactionVerdictStore;
 use OCA\OpenRegister\Service\File\ImageRedactionService;
 use OCA\OpenRegister\Service\File\ImageRegionNotBurnableException;
 use OCA\OpenRegister\Files\Service\TextExtraction\EmlAttachment;
-use OCA\OpenRegister\Files\Service\TextExtraction\EntityRecognitionHandler;
+use OCA\OpenRegister\Files\Service\TextExtraction\EntityVocabulary;
 use OCA\OpenRegister\Files\Service\TextExtraction\PdfExtractor;
 use OCP\Files\File;
 use OCP\Files\Node;
@@ -83,17 +83,17 @@ class DocumentProcessingHandler implements DocumentProcessingHandlerInterface {
 	 * @var array<int, string>
 	 */
 	private const LOCALIZABLE_ENTITY_TYPES = [
-		EntityRecognitionHandler::ENTITY_TYPE_PERSON,
-		EntityRecognitionHandler::ENTITY_TYPE_ORGANIZATION,
-		EntityRecognitionHandler::ENTITY_TYPE_LOCATION,
-		EntityRecognitionHandler::ENTITY_TYPE_EMAIL,
-		EntityRecognitionHandler::ENTITY_TYPE_PHONE,
-		EntityRecognitionHandler::ENTITY_TYPE_ADDRESS,
-		EntityRecognitionHandler::ENTITY_TYPE_DATE,
-		EntityRecognitionHandler::ENTITY_TYPE_IBAN,
-		EntityRecognitionHandler::ENTITY_TYPE_SSN,
-		EntityRecognitionHandler::ENTITY_TYPE_IP_ADDRESS,
-		EntityRecognitionHandler::ENTITY_TYPE_LICENSE_PLATE,
+		EntityVocabulary::ENTITY_TYPE_PERSON,
+		EntityVocabulary::ENTITY_TYPE_ORGANIZATION,
+		EntityVocabulary::ENTITY_TYPE_LOCATION,
+		EntityVocabulary::ENTITY_TYPE_EMAIL,
+		EntityVocabulary::ENTITY_TYPE_PHONE,
+		EntityVocabulary::ENTITY_TYPE_ADDRESS,
+		EntityVocabulary::ENTITY_TYPE_DATE,
+		EntityVocabulary::ENTITY_TYPE_IBAN,
+		EntityVocabulary::ENTITY_TYPE_SSN,
+		EntityVocabulary::ENTITY_TYPE_IP_ADDRESS,
+		EntityVocabulary::ENTITY_TYPE_LICENSE_PLATE,
 	];
 
 	/**

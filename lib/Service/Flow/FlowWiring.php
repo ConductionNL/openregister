@@ -45,9 +45,7 @@ use OCA\OpenRegister\Service\Lifecycle\LifecycleOffEdgeMarks;
 use OCA\OpenRegister\Kernel\Contracts\Core\ExpressionDefaultsInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\ExpressionEvaluatorInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\FieldRulesSourceInterface;
-use OCA\OpenRegister\Kernel\Contracts\Core\ObjectWatchMarkersInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\RunnableActionsInterface;
-use OCA\OpenRegister\Service\Interaction\WatcherService;
 use OCA\OpenRegister\Service\ObjectAction\ObjectActionList;
 use OCA\OpenRegister\Kernel\Contracts\Core\NodeRightsMapInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\ProcessingReadsInterface;
@@ -71,7 +69,6 @@ use OCA\OpenRegister\Kernel\Contracts\Core\SchemaFormDependentsInterface;
 use OCA\OpenRegister\Kernel\Contracts\FlowNamingDocumentsInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\SchemaRenameWarningsInterface;
 use OCA\OpenRegister\Kernel\Contracts\Notifications\NotificationRunRecorderInterface;
-use OCA\OpenRegister\Kernel\Contracts\Notifications\ObjectWatchersInterface;
 use OCA\OpenRegister\Kernel\Contracts\Notifications\TaskRowSourceInterface;
 use OCA\OpenRegister\Kernel\Contracts\Notifications\OverdueTaskSourceInterface;
 use OCA\OpenRegister\Service\Task\OverdueOpenTasks;
@@ -169,6 +166,7 @@ final class FlowWiring {
 		CurrentFlowRunInterface::class => FlowRunContext::class,
 		ScheduleFlowStoreInterface::class => ScheduleFlowStore::class,
 		ScheduleRefusalReportInterface::class => ScheduleRefusals::class,
+		\OCA\OpenRegister\Kernel\Contracts\Processes\ScheduleRefusalsInterface::class => ScheduleRefusals::class,
 		SequenceServiceInterface::class => SequenceService::class,
 		NodeRightsMapInterface::class => FlowNodeRightsGuard::class,
 		ProcessingReadsInterface::class => ReadHistoryService::class,
@@ -181,7 +179,6 @@ final class FlowWiring {
 		ObjectDateEventsSourceInterface::class => ObjectCalendarFeedService::class,
 		TaskRowSourceInterface::class => TaskInboxService::class,
 		OverdueTaskSourceInterface::class => OverdueOpenTasks::class,
-		ObjectWatchersInterface::class => WatcherService::class,
 		NotificationRunRecorderInterface::class => AutomationRecordWriter::class,
 		SchemaRenameWarningsInterface::class => FlowTriggerRenameCheck::class,
 		FlowNamingDocumentsInterface::class => FlowNamingDocuments::class,
@@ -218,8 +215,8 @@ final class FlowWiring {
 		LifecycleOffEdgeMarksInterface::class => LifecycleOffEdgeMarks::class,
 		LifecycleTransientInputsInterface::class => LifecycleTransientInputs::class,
 		LifecycleActionsInterface::class => TransitionEngine::class,
+		\OCA\OpenRegister\Service\Lifecycle\TransitionEngineInterface::class => TransitionEngine::class,
 		ExpressionDefaultsInterface::class => ExpressionDefaults::class,
-		ObjectWatchMarkersInterface::class => WatcherService::class,
 		RunnableActionsInterface::class => ObjectActionList::class,
 		BulkRowRefusalsInterface::class => DecisionTableBulkGuard::class,
 		DependentValueCheckInterface::class => DependentValueListener::class,
@@ -476,7 +473,7 @@ final class FlowWiring {
 	 */
 	private static function buildTaskInboxService(ContainerInterface $container): TaskInboxService {
 			return new TaskInboxService(
-				tasks: $container->get(\OCA\OpenRegister\Db\TaskMapper::class),
+				tasks: $container->get(\OCA\OpenRegister\Db\TaskMapperInterface::class),
 				logger: $container->get('Psr\Log\LoggerInterface'),
 				subjects: self::buildTaskInboxSubjects(container: $container),
 				flags: self::buildTaskInboxRowFlags(container: $container)

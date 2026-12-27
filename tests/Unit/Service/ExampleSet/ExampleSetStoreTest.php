@@ -4,7 +4,7 @@
  * The store hands the set's planned accounts to OpenRegister's validator.
  *
  * The installer tests run over an in-memory store, so this is the test that
- * the real store passes the planned account ids on to ValidateObject.
+ * the real store passes the planned account ids on to the object validator.
  *
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
@@ -27,11 +27,11 @@ use OCA\OpenRegister\Tests\Support\RealObjectEntity;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Service\Lifecycle\LifecycleActionContext;
-use OCA\OpenRegister\Service\Rbac\ObjectOwnershipService;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectGrantsInterface;
 use OCA\OpenRegister\Service\Rbac\OwnershipReassignment;
 use OCA\OpenRegister\Service\SystemOperationContext;
 use OCA\OpenRegister\Service\ExampleSet\ExampleSetStore;
-use OCA\OpenRegister\Service\Object\ValidateObject;
+use OCA\OpenRegister\Service\Object\ObjectValidatorInterface;
 use OCA\OpenRegister\Service\ObjectService;
 use OCP\AppFramework\Db\DoesNotExistException;
 use Opis\JsonSchema\ValidationResult;
@@ -86,7 +86,7 @@ class ExampleSetStoreTest extends TestCase {
 		$objects->method('setSchema')->willReturnSelf();
 		$objects->method('getSchema')->willReturn(42);
 
-		$validator = $this->createMock(ValidateObject::class);
+		$validator = $this->createMock(ObjectValidatorInterface::class);
 		$validator->expects($this->once())
 			->method('validateWithPlannedAccounts')
 			->with(['assignee' => 'daan.verbeek'], new \OCA\OpenRegister\Service\Object\PlannedAccountsCheck(schema: 42, plannedUsers: ['daan.verbeek']))
@@ -96,7 +96,7 @@ class ExampleSetStoreTest extends TestCase {
 		$container = $this->createMock(ContainerInterface::class);
 		$container->method('get')->willReturnCallback(static fn (string $id): object => match ($id) {
 			\OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface::class  => $objects,
-			ValidateObject::class => $validator,
+			ObjectValidatorInterface::class => $validator,
 		});
 
 		$store = new ExampleSetStore(container: $container, logger: $this->createMock(LoggerInterface::class));
@@ -355,7 +355,7 @@ class ExampleSetStoreTest extends TestCase {
 			false
 		)->willReturn($saved);
 		$system    = [];
-		$ownership = $this->createMock(ObjectOwnershipService::class);
+		$ownership = $this->createMock(ObjectGrantsInterface::class);
 		$ownership->method('reassign')->willReturnCallback(
 			static function (array $identifiers, OwnershipReassignment $reassignment) use (&$system): array {
 				$system[] = (new SystemOperationContext())->isActive();
@@ -365,7 +365,7 @@ class ExampleSetStoreTest extends TestCase {
 		$container = $this->createMock(ContainerInterface::class);
 		$container->method('get')->willReturnCallback(static fn (string $id): object => match ($id) {
 			\OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface::class          => $objects,
-			ObjectOwnershipService::class => $ownership,
+			ObjectGrantsInterface::class => $ownership,
 		});
 		$store = new ExampleSetStore(container: $container, logger: $this->createMock(LoggerInterface::class));
 
@@ -395,7 +395,7 @@ class ExampleSetStoreTest extends TestCase {
 			}
 		);
 
-		$validator = $this->createMock(ValidateObject::class);
+		$validator = $this->createMock(ObjectValidatorInterface::class);
 		$validator->expects($this->once())
 			->method('validateWithPlannedAccounts')
 			->with(['title' => 'Verlichting'], $this->anything())
@@ -404,7 +404,7 @@ class ExampleSetStoreTest extends TestCase {
 		$container = $this->createMock(ContainerInterface::class);
 		$container->method('get')->willReturnCallback(static fn (string $id): object => match ($id) {
 			\OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface::class => $objects,
-			ValidateObject::class => $validator,
+			ObjectValidatorInterface::class => $validator,
 		});
 		$store = new ExampleSetStore(container: $container, logger: $this->createMock(LoggerInterface::class));
 		$data  = ['title' => 'Verlichting', '@self' => ['status' => 'draft', 'owner' => 'portal:sanne.devries']];

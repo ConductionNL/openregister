@@ -31,7 +31,7 @@ namespace OCA\OpenRegister\Service\Calculation;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\OrganisationMapperInterface;
 use OCA\OpenRegister\Service\DeclaredPair;
-use OCA\OpenRegister\Service\SharedMasterDataService;
+use OCA\OpenRegister\Service\SharedMasterDataServiceInterface;
 use Psr\Log\LoggerInterface;
 use Throwable;
 
@@ -66,7 +66,7 @@ class ReferenceTenantGuard {
 	 * Wire the organisation hierarchy and the shared-master-data resolver.
 	 *
 	 * @param OrganisationMapperInterface $organisations Reads an organisation's parent chain.
-	 * @param SharedMasterDataService $sharedMasterData Reads declared master-data shares.
+	 * @param SharedMasterDataServiceInterface $sharedMasterData Reads declared master-data shares.
 	 * @param LoggerInterface $logger PSR logger for refused references.
 	 *
 	 * @return void
@@ -75,7 +75,7 @@ class ReferenceTenantGuard {
 	 */
 	public function __construct(
 		private readonly OrganisationMapperInterface $organisations,
-		private readonly SharedMasterDataService $sharedMasterData,
+		private readonly SharedMasterDataServiceInterface $sharedMasterData,
 		private readonly LoggerInterface $logger,
 	) {
 	}//end __construct()
@@ -130,7 +130,7 @@ class ReferenceTenantGuard {
 	 *
 	 * @spec openspec/specs/computed-fields/spec.md
 	 */
-	public function admits(?string $savingOrganisation, ObjectEntity $referenced): bool {
+	public function admits(string|null $savingOrganisation, ObjectEntity $referenced): bool {
 		// Rule 1: no organisation, no tenant.
 		if (in_array($referenced->getOrganisation(), [null, ''], true) === true) {
 			return true;

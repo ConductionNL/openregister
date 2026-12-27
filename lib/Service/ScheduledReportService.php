@@ -38,13 +38,14 @@ use OCA\OpenRegister\Notifications\Db\ScheduledReport;
 use OCA\OpenRegister\Notifications\Db\ScheduledReportMapperInterface;
 use OCA\OpenRegister\Db\SchemaMapperInterface;
 use OCA\OpenRegister\Exception\ExportTooLargeException;
+use OCA\OpenRegister\Kernel\Contracts\Integrations\ConnectionHealthOptions;
+use OCA\OpenRegister\Kernel\Contracts\Integrations\ConnectionHealthReportInterface;
 use OCA\OpenRegister\Kernel\Contracts\ReportCaller;
 use OCA\OpenRegister\Kernel\Contracts\ScheduledReportInterface;
 use OCA\OpenRegister\Kernel\Contracts\ScheduledReportsInterface;
 use OCA\OpenRegister\Kernel\Contracts\ScheduledReportUpdate;
 use OCA\OpenRegister\Service\Connection\ConnectionReportForbiddenException;
 use OCA\OpenRegister\Kernel\Contracts\ScheduledTemplateReportInterface;
-use OCA\OpenRegister\Service\Connection\ConnectionReportKind;
 use OCA\OpenRegister\Service\Export\ExportProfileService;
 use OCA\OpenRegister\Service\Export\ExportRunRecorder;
 use OCA\OpenRegister\Service\Export\ExportRunContent;
@@ -234,9 +235,9 @@ class ScheduledReportService implements ScheduledReportsInterface {
 	/**
 	 * Runs the connection-health kind; null when it was not wired in.
 	 *
-	 * @var ConnectionReportKind|null
+	 * @var ConnectionHealthReportInterface|null
 	 */
-	private readonly ?ConnectionReportKind $connectionReports;
+	private readonly ?ConnectionHealthReportInterface $connectionReports;
 
 	/**
 	 * Runs the report-template kind; null when it was not wired in.
@@ -441,7 +442,7 @@ class ScheduledReportService implements ScheduledReportsInterface {
 	public function applyUpdate(ScheduledReportUpdate $update): ScheduledReport {
 		$report = $this->mapper->find(id: $update->id);
 		$this->assertMayAccess(report: $report, caller: $update->caller);
-		$this->assertMayChangeKind(report: $report, data: $update->data, caller: $update->caller);
+		$this->assertMayChangeKind(report: $report, update: $update);
 
 		$this->applyFields(report: $report, data: $update->data);
 		$report->setUpdatedAt(new DateTime());
@@ -452,9 +453,8 @@ class ScheduledReportService implements ScheduledReportsInterface {
 	/**
 	 * Refuse a non-administrator a connection report, existing or asked for.
 	 *
-	 * @param ScheduledReport     $report The stored report.
-	 * @param array<string,mixed> $data   The update.
-	 * @param ReportCaller        $caller The caller.
+	 * @param ScheduledReport       $report The stored report.
+	 * @param ScheduledReportUpdate $update The fields to update and who asks.
 	 *
 	 * @return void
 	 *
@@ -462,13 +462,13 @@ class ScheduledReportService implements ScheduledReportsInterface {
 	 *
 	 * @spec openspec/specs/scheduled-report-jobs/spec.md#requirement-a-scheduled-report-can-be-a-daily-connection-health-report
 	 */
-	private function assertMayChangeKind(ScheduledReport $report, array $data, ReportCaller $caller): void {
-		if ($caller->isAdmin === true) {
+	private function assertMayChangeKind(ScheduledReport $report, ScheduledReportUpdate $update): void {
+		if ($update->caller->isAdmin === true) {
 			return;
 		}
 
-		$asked = ($data['kind'] ?? null);
-		if ($report->getKindOrDefault() === ConnectionReportKind::CONNECTION_HEALTH || $asked === ConnectionReportKind::CONNECTION_HEALTH) {
+		$asked = ($update->data['kind'] ?? null);
+		if ($report->getKindOrDefault() === ScheduledReportInterface::KIND_CONNECTION_HEALTH || $asked === ScheduledReportInterface::KIND_CONNECTION_HEALTH) {
 			throw new ConnectionReportForbiddenException();
 		}
 	}//end assertMayChangeKind()
@@ -622,12 +622,12 @@ class ScheduledReportService implements ScheduledReportsInterface {
 	 * @throws InvalidArgumentException When any field is invalid.
 	 */
 	private function validate(array $data): void {
-		$kind = ($data['kind'] ?? ConnectionReportKind::EXPORT);
-		if (in_array($kind, ConnectionReportKind::KINDS, true) === false) {
-			throw new InvalidArgumentException(sprintf('kind must be one of: %s', implode(', ', ConnectionReportKind::KINDS)));
+		$kind = ($data['kind'] ?? ScheduledReportInterface::KIND_EXPORT);
+		if (in_array($kind, ConnectionHealthOptions::KINDS, true) === false) {
+			throw new InvalidArgumentException(sprintf('kind must be one of: %s', implode(', ', ConnectionHealthOptions::KINDS)));
 		}
 
-		if ($kind === ConnectionReportKind::CONNECTION_HEALTH) {
+		if ($kind === ScheduledReportInterface::KIND_CONNECTION_HEALTH) {
 			$this->validateConnectionHealth(data: $data);
 			return;
 		}
@@ -677,7 +677,7 @@ class ScheduledReportService implements ScheduledReportsInterface {
 	 *
 	 * @spec openspec/specs/scheduled-report-jobs/spec.md#requirement-a-scheduled-report-can-be-a-daily-connection-health-report
 	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess) ConnectionReportKind::options() is a stateless validator
+	 * @SuppressWarnings(PHPMD.StaticAccess) ConnectionHealthOptions::normalise() is a stateless validator
 	 *     (no static property), and validation must work when the kind itself is not wired in.
 	 */
 	private function validateConnectionHealth(array $data): void {
@@ -696,7 +696,7 @@ class ScheduledReportService implements ScheduledReportsInterface {
 		}
 
 		$this->validateRecipients(recipients: ($data['recipients'] ?? []));
-		ConnectionReportKind::options(options: ($data['options'] ?? []));
+		ConnectionHealthOptions::normalise(options: ($data['options'] ?? []));
 	}//end validateConnectionHealth()
 
 	/**
@@ -711,7 +711,7 @@ class ScheduledReportService implements ScheduledReportsInterface {
 	 * @throws InvalidArgumentException When it is not valid.
 	 *
 	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-scheduled-report-generation
-	 * @SuppressWarnings(PHPMD.StaticAccess) ConnectionReportKind::options() is that kind's pure option validator.
+	 * @SuppressWarnings(PHPMD.StaticAccess) ConnectionHealthOptions::normalise() is that kind's pure option validator.
 	 */
 	private function validateTemplateReport(array $data): void {
 		if (empty($data['name']) === true) {
@@ -757,17 +757,17 @@ class ScheduledReportService implements ScheduledReportsInterface {
 	 * @return void
 	 *
 	 * @spec openspec/specs/scheduled-report-jobs/spec.md#requirement-a-scheduled-report-can-be-a-daily-connection-health-report
-	 * @SuppressWarnings(PHPMD.StaticAccess) ConnectionReportKind::options() is that kind's pure option validator.
+	 * @SuppressWarnings(PHPMD.StaticAccess) ConnectionHealthOptions::normalise() is that kind's pure option validator.
 	 */
 	private function applyKind(ScheduledReport $report, array $data): void {
-		$kind = (string)($data['kind'] ?? ConnectionReportKind::EXPORT);
+		$kind = (string)($data['kind'] ?? ScheduledReportInterface::KIND_EXPORT);
 		$report->setKind($kind);
 		if ($kind === ScheduledReportInterface::KIND_REPORT_TEMPLATE) {
 			$this->applyTemplateKind(report: $report, data: $data);
 			return;
 		}
 
-		if ($kind === ConnectionReportKind::CONNECTION_HEALTH) {
+		if ($kind === ScheduledReportInterface::KIND_CONNECTION_HEALTH) {
 			self::applyConnectionHealthKind(report: $report, data: $data);
 		}
 	}//end applyKind()
@@ -794,12 +794,12 @@ class ScheduledReportService implements ScheduledReportsInterface {
 	 *
 	 * @return void
 	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess) ConnectionReportKind::options() is that kind's pure option validator.
+	 * @SuppressWarnings(PHPMD.StaticAccess) ConnectionHealthOptions::normalise() is that kind's pure option validator.
 	 */
 	private static function applyConnectionHealthKind(ScheduledReport $report, array $data): void {
 		self::clearSource(report: $report, format: 'csv');
 		$report->setOptions(
-			json_encode(ConnectionReportKind::options(options: ($data['options'] ?? [])), JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE)
+			json_encode(ConnectionHealthOptions::normalise(options: ($data['options'] ?? [])), JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE)
 		);
 	}//end applyConnectionHealthKind()
 
@@ -826,7 +826,7 @@ class ScheduledReportService implements ScheduledReportsInterface {
 	 * @return string The delivery mode.
 	 */
 	private function defaultDeliveryMode(array $data): string {
-		if (($data['kind'] ?? ConnectionReportKind::EXPORT) === ConnectionReportKind::CONNECTION_HEALTH) {
+		if (($data['kind'] ?? ScheduledReportInterface::KIND_EXPORT) === ScheduledReportInterface::KIND_CONNECTION_HEALTH) {
 			return 'email';
 		}
 
@@ -1245,7 +1245,7 @@ class ScheduledReportService implements ScheduledReportsInterface {
 		$run->export = $this->runExport(report: $report, owner: $run->owner);
 		if (($run->export['quiet'] ?? false) === true) {
 			// A quiet day under onlyWhenAttention: a success with no mail.
-			$this->markSucceeded(report: $report, note: ConnectionReportKind::QUIET_DAY);
+			$this->markSucceeded(report: $report, note: ConnectionHealthOptions::QUIET_DAY);
 			return;
 		}
 
@@ -1404,7 +1404,7 @@ class ScheduledReportService implements ScheduledReportsInterface {
 	 * @throws ExportTooLargeException When the pdf row cap is exceeded.
 	 */
 	private function runExport(ScheduledReport $report, \OCP\IUser $owner): array {
-		if ($report->getKindOrDefault() === ConnectionReportKind::CONNECTION_HEALTH) {
+		if ($report->getKindOrDefault() === ScheduledReportInterface::KIND_CONNECTION_HEALTH) {
 			return $this->runConnectionReport(report: $report);
 		}
 
@@ -1635,10 +1635,10 @@ class ScheduledReportService implements ScheduledReportsInterface {
 	 * @param ScheduledReport $report The report.
 	 *
 	 * @return string
-	 * @SuppressWarnings(PHPMD.StaticAccess) ConnectionReportKind::options() is that kind's pure option validator.
+	 * @SuppressWarnings(PHPMD.StaticAccess) ConnectionHealthOptions::normalise() is that kind's pure option validator.
 	 */
 	private function buildFilename(ScheduledReport $report): string {
-		if ($report->getKindOrDefault() === ConnectionReportKind::CONNECTION_HEALTH) {
+		if ($report->getKindOrDefault() === ScheduledReportInterface::KIND_CONNECTION_HEALTH) {
 			return 'connection-report-' . (new DateTime())->format('Y-m-d') . '.csv';
 		}
 

@@ -17,7 +17,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Service;
 
-use OCA\OpenRegister\Db\MagicMapperInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectTableScanInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Kernel\Contracts\AppSettingsInterface;
 use OCA\OpenRegister\Service\MassValidationRun;
@@ -62,7 +62,7 @@ class MassValidationRunTablesTest extends TestCase {
 	 * @return array{0: list<string>, 1: array<string, mixed>} The re-saved uuids and the result.
 	 */
 	private function validate(array $config): array {
-		$mapper = $this->createMock(MagicMapperInterface::class);
+		$mapper = $this->createMock(ObjectTableScanInterface::class);
 		$mapper->method('getAllRegisterSchemaPairs')->willReturn([['registerId' => 1, 'schemaId' => 2], ['registerId' => 1, 'schemaId' => 3]]);
 		// Like the real mapper, a query that names no register and schema counts and finds nothing.
 		$mapper->method('countSearchObjects')->willReturnCallback(

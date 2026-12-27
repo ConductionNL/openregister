@@ -243,7 +243,7 @@ final class FileHitSearch {
 	 *
 	 * @return ObjectEntity|null The object; null when there is none or it is not readable.
 	 */
-	private function readableOwner(int $fileId): ?ObjectEntity {
+	private function readableOwner(int $fileId): ObjectEntity|null {
 		try {
 			$uuid = $this->files->findOwningObjectUuid(fileId: $fileId);
 			if ($uuid === null || $uuid === '') {

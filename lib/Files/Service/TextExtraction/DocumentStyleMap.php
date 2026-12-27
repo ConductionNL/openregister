@@ -146,7 +146,7 @@ class DocumentStyleMap {
 	 *
 	 * @return ParagraphKind|null Null when the style is neither.
 	 */
-	private function styleHeading(string $styleId): ?array {
+	private function styleHeading(string $styleId): array|null {
 		if ($styleId !== '' && isset($this->styles[$styleId]) === false) {
 			return $this->headingFromId(styleId: $styleId);
 		}
@@ -235,7 +235,7 @@ class DocumentStyleMap {
 	 *
 	 * @return ParagraphKind
 	 */
-	private function listOrText(?DOMElement $properties, string $styleId): array {
+	private function listOrText(DOMElement|null $properties, string $styleId): array {
 		$numbering = $this->elements->child(parent: $properties, localName: 'numPr');
 		$numId = $this->elements->childValue(parent: $numbering, localName: 'numId');
 		$level = $this->elements->integer(value: $this->elements->childValue(parent: $numbering, localName: 'ilvl'));

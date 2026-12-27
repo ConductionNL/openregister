@@ -464,7 +464,7 @@ class ObjectHandler implements TextExtractionHandlerInterface {
 	 *
 	 * @return string|null The line, or null for any other value.
 	 */
-	private function scalarText(mixed $value, string $contextKey): ?string {
+	private function scalarText(mixed $value, string $contextKey): string|null {
 		if (is_string($value) === true && trim($value) !== '') {
 			return "{$contextKey}: {$value}";
 		}

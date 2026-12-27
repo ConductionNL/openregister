@@ -95,6 +95,12 @@ jobs:
         name: Tests of the check
         run: python3 -m unittest discover -s tools/sig -p 'test_*.py'
 
+      # The component block is generated from scripts/component-map.csv; a file added without
+      # regenerating it has no component, and regenerating later moves files between areas.
+      - if: steps.scope.outputs.code != 'false'
+        name: The component block matches the component map
+        run: python3 scripts/component-patterns.py --check
+
       - if: steps.scope.outputs.code != 'false'
         name: The ratchet
         run: python3 tools/sig/modularity_check.py --check

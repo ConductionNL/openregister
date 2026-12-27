@@ -734,7 +734,7 @@ final class NotificationAnnotationValidator implements NotificationAnnotationVal
 	 *
 	 * @return array{code: string, message: string}|null
 	 */
-	private function validateOrganisationList(array $org, string $name): ?array {
+	private function validateOrganisationList(array $org, string $name): array|null {
 		if (count($org) === 0) {
 			return $this->fault(fault: 'organisation-no-entry', args: [$name]);
 		}

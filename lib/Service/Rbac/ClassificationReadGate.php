@@ -76,7 +76,7 @@ final class ClassificationReadGate {
 	 *
 	 * @spec openspec/specs/classification-clearance/spec.md#requirement-read-above-a-callers-clearance-is-refused-on-both-layers
 	 */
-	public function refusal(Schema $schema, ObjectEntity $object, ClassificationCaller $caller): ?string {
+	public function refusal(Schema $schema, ObjectEntity $object, ClassificationCaller $caller): string|null {
 		$block = (new SchemaAnnotation(schema: $schema, key: ClassificationScale::ANNOTATION))->value();
 		if (is_array($block) === false) {
 			return null;

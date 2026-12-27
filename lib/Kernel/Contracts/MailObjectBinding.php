@@ -76,7 +76,7 @@ final class MailObjectBinding {
 	 *
 	 * @return int|null The id.
 	 */
-	private static function positiveId(mixed $value): ?int {
+	private static function positiveId(mixed $value): int|null {
 		if (is_int($value) === true && $value > 0) {
 			return $value;
 		}

@@ -385,7 +385,7 @@ class DashboardController extends Controller {
 	 *
 	 * @spec openspec/changes/retrofit-2026-05-24-b-ctrl-graphql-rt-dash/tasks.md#task-7
 	 */
-	public function calculate(?int $registerId = null, ?int $schemaId = null): JSONResponse {
+	public function calculate(int|null $registerId = null, int|null $schemaId = null): JSONResponse {
 		if ($this->isCurrentUserAdmin() === false) {
 			return new JSONResponse(['error' => 'Admin privileges required'], 403);
 		}
@@ -417,7 +417,7 @@ class DashboardController extends Controller {
 	 *
 	 * @return string|null 'Register not found' or 'Schema not found', or null for any other failure.
 	 */
-	private static function missingEntity(\Exception $error): ?string {
+	private static function missingEntity(\Exception $error): string|null {
 		$wrapper = null;
 		for ($cause = $error; $cause !== null; $cause = $cause->getPrevious()) {
 			if ($cause instanceof DoesNotExistException) {

@@ -240,7 +240,7 @@ class SpreadsheetReportWriter {
 	}//end dataTable()
 
 	/**
-	 * One group as a table row: its key (or label) and its value (or count).
+	 * One group as a table row: its label (or key) and its value (or count).
 	 *
 	 * @param mixed $group One aggregation group.
 	 *
@@ -248,7 +248,7 @@ class SpreadsheetReportWriter {
 	 */
 	private function groupRow(mixed $group): array {
 		return [
-			(string)($group['key'] ?? $group['label'] ?? ''),
+			(string)($group['label'] ?? $group['key'] ?? ''),
 			$this->numericOrString(value: ($group['value'] ?? $group['count'] ?? null)),
 		];
 	}//end groupRow()
@@ -328,7 +328,7 @@ class SpreadsheetReportWriter {
 	 *
 	 * @return string Headline value.
 	 */
-	private function headlineFor(array $widget, ?array $data): string {
+	private function headlineFor(array $widget, array|null $data): string {
 		if ($data === null) {
 			return '—';
 		}

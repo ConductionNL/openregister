@@ -28,6 +28,7 @@ use OCA\OpenRegister\Db\AuditTrailMapperInterface;
 use OCA\OpenRegister\Db\EntityRelationMapper;
 use OCA\OpenRegister\Files\Db\EntityRelationMapperInterface;
 use OCA\OpenRegister\Files\Db\FileMapper;
+use OCA\OpenRegister\Files\Service\TextExtraction\EntityRecognitionHandler;
 use OCA\OpenRegister\Files\Db\FileMapperInterface;
 use OCA\OpenRegister\Db\FlowRunMapper;
 use OCA\OpenRegister\Db\FlowRunMapperInterface;
@@ -37,12 +38,19 @@ use OCA\OpenRegister\Db\RegisterMapper;
 use OCA\OpenRegister\Db\RegisterMapperInterface;
 use OCA\OpenRegister\Db\SchemaMapper;
 use OCA\OpenRegister\Db\SchemaMapperInterface;
+use OCA\OpenRegister\Db\TaskMapper;
+use OCA\OpenRegister\Db\TaskMapperInterface;
+use OCA\OpenRegister\Kernel\Contracts\Integrations\CredentialBrokerInterface;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
+use OCA\OpenRegister\Kernel\Contracts\TextEntityDetectorInterface;
 use OCA\OpenRegister\Service\Calculation\CalculationEvaluator;
 use OCA\OpenRegister\Service\Calculation\CalculationEvaluatorInterface;
+use OCA\OpenRegister\Service\ConditionMatcher;
+use OCA\OpenRegister\Service\ConditionMatcherInterface;
 use OCA\OpenRegister\Service\ConfigurationService;
 use OCA\OpenRegister\Service\ConfigurationServiceInterface;
 use OCA\OpenRegister\Service\ContractBindings;
+use OCA\OpenRegister\Service\Credential\CredentialBrokerService;
 use OCA\OpenRegister\Service\Integration\IntegrationWiring;
 use OCA\OpenRegister\Service\ComplianceServiceBindings;
 use OCA\OpenRegister\Service\ProcessesServiceBindings;
@@ -50,6 +58,8 @@ use OCA\OpenRegister\Service\CoreServiceBindings;
 use OCA\OpenRegister\Tests\Unit\Db\DbBindingMaps;
 use OCA\OpenRegister\Service\Flow\FlowRunService;
 use OCA\OpenRegister\Service\Flow\FlowRunServiceInterface;
+use OCA\OpenRegister\Service\Flow\FlowService;
+use OCA\OpenRegister\Service\Flow\FlowServiceInterface;
 use OCA\OpenRegister\Service\Integration\ExternalIntegrationRouter;
 use OCA\OpenRegister\Service\Integration\ExternalIntegrationRouterInterface;
 use OCA\OpenRegister\Service\ObjectService;
@@ -83,14 +93,21 @@ final class HubClassesAreReachedThroughInterfacesTest extends TestCase {
 	private const HUBS = [
 		AuditTrailMapper::class => AuditTrailMapperInterface::class,
 		CalculationEvaluator::class => CalculationEvaluatorInterface::class,
+		ConditionMatcher::class => ConditionMatcherInterface::class,
 		ConfigurationService::class => ConfigurationServiceInterface::class,
+		CredentialBrokerService::class => CredentialBrokerInterface::class,
+		EntityRecognitionHandler::class => TextEntityDetectorInterface::class,
 		EntityRelationMapper::class => EntityRelationMapperInterface::class,
 		ExternalIntegrationRouter::class => ExternalIntegrationRouterInterface::class,
 		FileMapper::class => FileMapperInterface::class,
 		FlowRunMapper::class => FlowRunMapperInterface::class,
+		FlowService::class => FlowServiceInterface::class,
+		\OCA\OpenRegister\Service\Relation\RelationTypeResolver::class => \OCA\OpenRegister\Service\Relation\RelationTypeResolverInterface::class,
+		\OCA\OpenRegister\Service\File\FolderManagementHandler::class => \OCA\OpenRegister\Kernel\Contracts\Core\ManagedFoldersInterface::class,
 		FlowRunService::class => FlowRunServiceInterface::class,
 		\OCA\OpenRegister\Db\MagicMapper::class => \OCA\OpenRegister\Db\MagicMapperInterface::class,
 		\OCA\OpenRegister\Service\Object\CacheHandler::class => \OCA\OpenRegister\Service\Object\CacheHandlerInterface::class,
+		\OCA\OpenRegister\Service\Object\RenderObject::class => \OCA\OpenRegister\Service\Object\RenderObjectInterface::class,
 		\OCA\OpenRegister\Service\Object\SaveObject::class => \OCA\OpenRegister\Service\Object\SaveObjectInterface::class,
 		\OCA\OpenRegister\Service\Object\ValidateObject::class => \OCA\OpenRegister\Service\Object\ValidateObjectInterface::class,
 		ObjectService::class => ObjectOperationsInterface::class,
@@ -100,6 +117,7 @@ final class HubClassesAreReachedThroughInterfacesTest extends TestCase {
 		RetentionService::class => RetentionServiceInterface::class,
 		SchemaMapper::class => SchemaMapperInterface::class,
 		SettingsService::class => SettingsServiceInterface::class,
+		TaskMapper::class => TaskMapperInterface::class,
 		TaskService::class => TaskServiceInterface::class,
 	];
 

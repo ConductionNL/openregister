@@ -149,7 +149,7 @@ class AdministeredValidations {
 	 *
 	 * @spec openspec/changes/rules-compose-read-transitions-and-time/specs/object-lifecycle/spec.md
 	 */
-	public function refusalFor(?array $annotation, array $declaredProperties = []): ?string {
+	public function refusalFor(array|null $annotation, array $declaredProperties = []): string|null {
 		foreach ($this->declarationsFrom(annotation: $annotation) as $name => $declaration) {
 			$reason = ($this->severityRefusal(declaration: $declaration) ?? $this->contentRefusal(declaration: $declaration))
 				?? $this->propertyRefusal(declaration: $declaration, declaredProperties: $declaredProperties);

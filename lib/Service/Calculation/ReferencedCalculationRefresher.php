@@ -40,12 +40,12 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Calculation;
 
+use OCA\OpenRegister\Kernel\Contracts\Core\RegisterSchemaCatalogInterface;
 use OCA\OpenRegister\Kernel\Contracts\ListQuery;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\RegisterSchema;
 use OCA\OpenRegister\Db\Schema;
-use OCA\OpenRegister\Db\SchemaCatalogInterface;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use OCA\OpenRegister\Kernel\Contracts\CalculationRecomputeQueueInterface;
 use OCA\OpenRegister\Kernel\Contracts\StringTypedValuesRestorerInterface;
@@ -102,7 +102,7 @@ class ReferencedCalculationRefresher implements ReferencedCalculationRefresherIn
 	/**
 	 * Constructor.
 	 *
-	 * @param SchemaCatalogInterface $catalog   The registers, the schemas and the rows that find the referring objects.
+	 * @param RegisterSchemaCatalogInterface $catalog   The registers, the schemas and the rows that find the referring objects.
 	 * @param ContainerInterface     $container Hands out the object service on first use.
 	 * @param LoggerInterface        $logger    The logger.
 	 * @param CalculationRecomputeQueueInterface|null $recomputeQueue Queues the recompute of a set larger than SYNC_LIMIT; null only logs it.
@@ -110,7 +110,7 @@ class ReferencedCalculationRefresher implements ReferencedCalculationRefresherIn
 	 *                                                                null reads it from the container on first use.
 	 */
 	public function __construct(
-		private readonly SchemaCatalogInterface $catalog,
+		private readonly RegisterSchemaCatalogInterface $catalog,
 		private readonly ContainerInterface $container,
 		private readonly LoggerInterface $logger,
 		private readonly ?CalculationRecomputeQueueInterface $recomputeQueue=null,

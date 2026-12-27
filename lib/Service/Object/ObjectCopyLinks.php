@@ -47,4 +47,38 @@ final class ObjectCopyLinks {
 		public readonly ObjectOperationsInterface $objects,
 	) {
 	}//end __construct()
+
+	/**
+	 * The objects that refer to the source, as `getObjectUsedBy` returns them, up to the copy's referrer cap.
+	 *
+	 * @return array<string, mixed> The `used` answer, rows under `results`.
+	 *
+	 * @spec openspec/specs/objects-crud/spec.md#requirement-an-object-can-be-copied-with-the-links-the-caller-chooses
+	 */
+	public function referrers(): array {
+		return $this->objects->getObjectUsedBy(
+			objectId: (string) $this->source->getUuid(),
+			query: ['_limit' => CopyObject::MAX_REFERRERS],
+			_rbac: true,
+			_multitenancy: true
+		);
+	}//end referrers()
+
+	/**
+	 * The outcome and reason of one link, which follow its id and title.
+	 *
+	 * @param string|null $reason Why it was skipped; null when copied.
+	 *
+	 * @return array{outcome: string, reason: string|null}
+	 *
+	 * @spec openspec/specs/objects-crud/spec.md#requirement-an-object-can-be-copied-with-the-links-the-caller-chooses
+	 */
+	public function verdict(?string $reason): array {
+		$outcome = CopyObject::SKIPPED;
+		if ($reason === null) {
+			$outcome = CopyObject::COPIED;
+		}
+
+		return ['outcome' => $outcome, 'reason' => $reason];
+	}//end verdict()
 }//end class

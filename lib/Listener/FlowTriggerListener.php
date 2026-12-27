@@ -467,7 +467,7 @@ class FlowTriggerListener implements IEventListener {
 	 *
 	 * @return ObjectEntity|null The object, or null.
 	 */
-	private function objectOf(Event $event): ?ObjectEntity {
+	private function objectOf(Event $event): ObjectEntity|null {
 		if ($event instanceof AbstractObjectEntityEvent
 			|| $event instanceof ObjectUpdatedEvent
 			|| $event instanceof ObjectRevertedEvent

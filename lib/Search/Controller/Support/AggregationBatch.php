@@ -144,7 +144,7 @@ final class AggregationBatch {
 	 *
 	 * @spec openspec/specs/aggregation-api/spec.md#requirement-aggregation-reads-can-be-asked-in-one-request
 	 */
-	private static function refusalFor(mixed $reads): ?JSONResponse {
+	private static function refusalFor(mixed $reads): JSONResponse|null {
 		if (is_array($reads) === false || array_is_list($reads) === false) {
 			return self::refusal(message: 'reads must be a list of { kind, register, schema, query } entries');
 		}
