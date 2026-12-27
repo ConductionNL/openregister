@@ -53,7 +53,7 @@ final class RelationGraphShapes {
 	 */
 	public function outgoingDetails(array $row): array {
 		return [
-			'direction' => RelationTypeResolver::DIRECTION_OUTGOING,
+			'direction' => RelationTypeResolverInterface::DIRECTION_OUTGOING,
 			'label' => ($row['displayLabel'] ?? null),
 			'inverseLabel' => ($row['inverseLabel'] ?? null),
 			'type' => ($row['type'] ?? null),
@@ -75,9 +75,9 @@ final class RelationGraphShapes {
 	 */
 	public function storedEdge(ObjectRelation $stored, array $uuids): array {
 		$source    = (string)$stored->getSourceUuid();
-		$direction = RelationTypeResolver::DIRECTION_INCOMING;
+		$direction = RelationTypeResolverInterface::DIRECTION_INCOMING;
 		if (in_array($source, $uuids, true) === true) {
-			$direction = RelationTypeResolver::DIRECTION_OUTGOING;
+			$direction = RelationTypeResolverInterface::DIRECTION_OUTGOING;
 		}
 
 		return ['from' => $source, 'to' => $this->storedTarget(stored: $stored), 'direction' => $direction] + $this->storedDetails(stored: $stored);

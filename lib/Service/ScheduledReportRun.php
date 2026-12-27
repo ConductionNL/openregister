@@ -24,7 +24,8 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service;
 
-use OCA\OpenRegister\Notifications\Db\ScheduledReport;
+use OCA\OpenRegister\Kernel\Contracts\ScheduledReportInterface;
+use OCP\AppFramework\Db\Entity;
 use OCP\Files\Node;
 use OCP\IUser;
 
@@ -81,13 +82,13 @@ final class ScheduledReportRun {
 	/**
 	 * Constructor.
 	 *
-	 * @param ScheduledReport $report The report being run.
+	 * @param ScheduledReportInterface&Entity $report The report being run.
 	 * @param IUser           $owner  The owner the run is made for.
 	 *
 	 * @spec openspec/specs/scheduled-report-jobs/spec.md
 	 */
 	public function __construct(
-		public readonly ScheduledReport $report,
+		public readonly ScheduledReportInterface&Entity $report,
 		public readonly IUser $owner,
 	) {
 	}//end __construct()

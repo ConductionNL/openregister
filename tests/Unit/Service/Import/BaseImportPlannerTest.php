@@ -63,6 +63,10 @@ class BaseImportPlannerTest extends TestCase {
 	public function testTheTwoTableFixtureIsPlanned(): void {
 		$plan = $this->planner()->plan(format: ' Baserow ', filePath: self::FIXTURE);
 
+		self::assertSame(
+			['format', 'proposal', 'tables', 'views', 'attachments', 'order', 'deferredLinks', 'history'],
+			array_keys($plan)
+		);
 		self::assertSame('baserow', $plan['format']);
 		self::assertSame(['Projecten', 'Taken'], array_keys($plan['proposal']['schemas']));
 		self::assertCount(1, $plan['proposal']['relations']);

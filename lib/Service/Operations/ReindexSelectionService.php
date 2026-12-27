@@ -104,7 +104,26 @@ class ReindexSelectionService implements ReindexSelectionServiceInterface {
 	public function start(array $params, string $actor): array {
 		$selection = ReindexSelection::fromRequest(params: $params);
 		$total = count($this->uuidsOf(selection: $selection));
+		self::refuseSize(total: $total);
 
+		$runKey = bin2hex(random_bytes(8));
+		$this->config->setValueArray(app: AppIdentity::APP_ID, key: self::STORE_PREFIX.$runKey, value: $selection->toArray(), lazy: true);
+		$this->jobs->add(job: JobHandles::REINDEX_SELECTION, argument: ['run' => $runKey, 'actor' => $actor]);
+
+		return ['run' => $runKey, 'kind' => $selection->kind, 'total' => $total];
+
+	}//end start()
+
+	/**
+	 * Refuse a selection that holds more objects than one reindex may take, or none at all.
+	 *
+	 * @param int $total The number of objects the selection holds.
+	 *
+	 * @return void
+	 *
+	 * @throws ReindexRefusedException When the selection is too large or empty.
+	 */
+	private static function refuseSize(int $total): void {
 		if ($total > self::MAX_OBJECTS) {
 			throw new ReindexRefusedException(
 				message: 'This selection holds more than '.number_format(self::MAX_OBJECTS)
@@ -115,14 +134,7 @@ class ReindexSelectionService implements ReindexSelectionServiceInterface {
 		if ($total === 0) {
 			throw new ReindexRefusedException(message: 'This selection holds no objects, so there is nothing to reindex.');
 		}
-
-		$runKey = bin2hex(random_bytes(8));
-		$this->config->setValueArray(app: AppIdentity::APP_ID, key: self::STORE_PREFIX.$runKey, value: $selection->toArray(), lazy: true);
-		$this->jobs->add(job: JobHandles::REINDEX_SELECTION, argument: ['run' => $runKey, 'actor' => $actor]);
-
-		return ['run' => $runKey, 'kind' => $selection->kind, 'total' => $total];
-
-	}//end start()
+	}//end refuseSize()
 
 	/**
 	 * Reindex the selection a queued run stored, as the administrator who started it.
