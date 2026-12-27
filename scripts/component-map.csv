@@ -6602,6 +6602,7 @@ Db/FlowRun/FlowRunSampledJson.php,,Db,,,,,Processes
 Db/FlowRun/FlowRunTerminalPlaceItems.php,,Db,,,,,Processes
 Db/FlowRun/FlowRunQueueExpirer.php,,Db,,,,,Processes
 Db/FlowRun/FlowRunActivitySummary.php,,Db,,,,,Processes
+Db/FlowRun/FlowRunConditions.php,,Db,,,,,Processes
 Db/FlowRun/FlowRunSharedValues.php,,Db,,,,,Processes
 Repair/MigrateImportSourceSnapshots.php,,Repair,,,,,Core
 Event/ObjectNoteChangedEvent.php,,Event,,,,,Kernel
