@@ -15,6 +15,11 @@
  * metric sums it over a section's objects. A field that is empty or not a number,
  * and a division by zero, make the object's value null: it adds nothing.
  *
+ * The arithmetic is the calculated metric's own: each field is rewritten as a
+ * call the metric grammar knows (`SUM(field)`, and MONTHS_IN_PERIOD as a
+ * two-field SUMPRODUCT), parsed by ReportMetricExpression and evaluated by
+ * ReportMetricTree, with each call answered from the one object.
+ *
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  *
@@ -32,6 +37,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Search\Service\Reporting;
 
+use Closure;
 use InvalidArgumentException;
 
 /**
@@ -48,11 +54,18 @@ final class ReportObjectExpression {
 	public const MONTHS_IN_PERIOD = 'MONTHS_IN_PERIOD';
 
 	/**
-	 * The parsed expression.
+	 * The tokens of a MONTHS_IN_PERIOD call after its name, with `name` for a field.
 	 *
-	 * @var array<string, mixed>
+	 * @var array<int, string>
 	 */
-	private array $tree;
+	private const MONTHS_SHAPE = ['(', 'name', ',', 'name', ')'];
+
+	/**
+	 * The expression in the metric grammar.
+	 *
+	 * @var ReportMetricExpression
+	 */
+	private ReportMetricExpression $metric;
 
 	/**
 	 * The fields the expression reads, as keys.
@@ -60,13 +73,6 @@ final class ReportObjectExpression {
 	 * @var array<string, true>
 	 */
 	private array $fields = [];
-
-	/**
-	 * The parser's position in the tokens.
-	 *
-	 * @var integer
-	 */
-	private int $position = 0;
 
 	/**
 	 * Parse an expression from its tokens, as ReportMetricTokens gives them.
@@ -77,15 +83,12 @@ final class ReportObjectExpression {
 	 *
 	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-custom-calculated-metrics
 	 */
-	public function __construct(private readonly array $tokens) {
+	public function __construct(array $tokens) {
 		if ($tokens === []) {
 			throw new InvalidArgumentException('SUMEXPR needs an expression');
 		}
 
-		$this->tree = $this->parseExpression();
-		if ($this->position !== count($this->tokens)) {
-			throw new InvalidArgumentException(sprintf('Unexpected "%s" in the per-object expression', $this->tokens[$this->position][1]));
-		}
+		$this->metric = new ReportMetricExpression(expression: implode(' ', $this->rewritten(tokens: $tokens)));
 	}//end __construct()
 
 	/**
@@ -127,68 +130,61 @@ final class ReportObjectExpression {
 	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-custom-calculated-metrics
 	 */
 	public function valueFor(array $row, ?ReportPeriod $period): ?float {
-		return self::valueOf(node: $this->tree, row: $row, period: $period);
+		return $this->metric->evaluate(aggregate: self::reader(subject: ['row' => $row, 'period' => $period]));
 	}//end valueFor()
 
 	/**
-	 * The value of one node.
+	 * The aggregate callback of the metric tree, answering each call from one object.
 	 *
-	 * @param array<string, mixed> $node   The node.
-	 * @param array<string, mixed> $row    The object.
-	 * @param ReportPeriod|null    $period The report period.
+	 * @param array{row: array<string, mixed>, period: ReportPeriod|null} $subject The object and the period.
+	 *
+	 * @return Closure
+	 */
+	private static function reader(array $subject): Closure {
+		// The tree calls back with (metric, field, filter, arguments); only the first, second and last matter here.
+		return static fn (): ?float => self::leaf(call: func_get_args(), subject: $subject);
+	}//end reader()
+
+	/**
+	 * One field's number, or the months of a MONTHS_IN_PERIOD call; null when it has none.
+	 *
+	 * @param array<int, mixed>                                            $call    `[metric, field, filter, arguments]`.
+	 * @param array{row: array<string, mixed>, period: ReportPeriod|null} $subject The object and the period.
 	 *
 	 * @return float|null
 	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess) ReportRowFields and ReportPeriodMonths are stateless readers.
+	 * @SuppressWarnings(PHPMD.StaticAccess) ReportRowFields is a stateless reader.
 	 */
-	private static function valueOf(array $node, array $row, ?ReportPeriod $period): ?float {
-		if (array_key_exists('number', $node) === true) {
-			return $node['number'];
+	private static function leaf(array $call, array $subject): ?float {
+		if ($call[0] === ReportMetricExpression::SUMPRODUCT) {
+			return self::months(fields: $call[3]['factors'], subject: $subject);
 		}
 
-		if (array_key_exists('field', $node) === true) {
-			$value = ReportRowFields::valueOf(row: $row, field: $node['field']);
-			if (is_numeric($value) === false) {
-				return null;
-			}
-
-			return (float) $value;
-		}
-
-		if (array_key_exists('months', $node) === true) {
-			return self::months(node: $node, row: $row, period: $period);
-		}
-
-		$left  = self::valueOf(node: $node['left'], row: $row, period: $period);
-		$right = self::valueOf(node: $node['right'], row: $row, period: $period);
-		if ($left === null || $right === null) {
+		$value = ReportRowFields::valueOf(row: $subject['row'], field: (string) $call[1]);
+		if (is_numeric($value) === false) {
 			return null;
 		}
 
-		return self::apply(operator: $node['op'], left: $left, right: $right);
-	}//end valueOf()
+		return (float) $value;
+	}//end leaf()
 
 	/**
 	 * The months of the period an object's date range covers.
 	 *
-	 * @param array<string, mixed> $node   The MONTHS_IN_PERIOD node.
-	 * @param array<string, mixed> $row    The object.
-	 * @param ReportPeriod|null    $period The report period.
+	 * @param array{0: string, 1: string}                                  $fields  The start and end date fields.
+	 * @param array{row: array<string, mixed>, period: ReportPeriod|null} $subject The object and the period.
 	 *
 	 * @return float|null
 	 *
 	 * @SuppressWarnings(PHPMD.StaticAccess) ReportRowFields and ReportPeriodMonths are stateless readers.
 	 */
-	private static function months(array $node, array $row, ?ReportPeriod $period): ?float {
-		if ($period === null) {
+	private static function months(array $fields, array $subject): ?float {
+		if ($subject['period'] === null) {
 			return null;
 		}
 
-		$months = ReportPeriodMonths::count(
-			start: ReportRowFields::valueOf(row: $row, field: $node['months'][0]),
-			end: ReportRowFields::valueOf(row: $row, field: $node['months'][1]),
-			period: $period
-		);
+		$range  = [ReportRowFields::valueOf(row: $subject['row'], field: $fields[0]), ReportRowFields::valueOf(row: $subject['row'], field: $fields[1])];
+		$months = ReportPeriodMonths::count(range: $range, period: $subject['period']);
 		if ($months === null) {
 			return null;
 		}
@@ -197,183 +193,95 @@ final class ReportObjectExpression {
 	}//end months()
 
 	/**
-	 * One arithmetic step; null for a division by zero.
+	 * The expression's tokens as text in the metric grammar.
 	 *
-	 * @param string $operator One of + - * /.
-	 * @param float  $left     The left side.
-	 * @param float  $right    The right side.
+	 * @param array<int, array{0: string, 1: string}> $tokens The tokens.
 	 *
-	 * @return float|null
+	 * @return array<int, string>
+	 *
+	 * @throws InvalidArgumentException For a quoted value, an unknown function or a malformed MONTHS_IN_PERIOD.
 	 */
-	private static function apply(string $operator, float $left, float $right): ?float {
-		return match ($operator) {
-			'+' => ($left + $right),
-			'-' => ($left - $right),
-			'*' => ($left * $right),
-			default => self::divide(left: $left, right: $right),
-		};
-	}//end apply()
+	private function rewritten(array $tokens): array {
+		$text  = [];
+		$at    = 0;
+		$count = count($tokens);
+		while ($at < $count) {
+			[$part, $at] = $this->step(tokens: $tokens, at: $at);
+			array_push($text, ...$part);
+		}
+
+		return $text;
+	}//end rewritten()
 
 	/**
-	 * A division; null when the divisor is zero.
+	 * The text for the token at $at, and where the next one starts.
 	 *
-	 * @param float $left  The dividend.
-	 * @param float $right The divisor.
+	 * @param array<int, array{0: string, 1: string}> $tokens The tokens.
+	 * @param integer                                  $at     The token's position.
 	 *
-	 * @return float|null
+	 * @return array{0: array<int, string>, 1: int}
+	 *
+	 * @throws InvalidArgumentException For a quoted value or an unknown function.
 	 */
-	private static function divide(float $left, float $right): ?float {
-		if ($right === 0.0) {
-			return null;
+	private function step(array $tokens, int $at): array {
+		[$kind, $text] = $tokens[$at];
+		if ($kind === 'string') {
+			throw new InvalidArgumentException('The per-object expression takes numbers and fields, not a quoted value');
 		}
 
-		return ($left / $right);
-	}//end divide()
+		if ($kind !== 'name') {
+			return [[$text], ($at + 1)];
+		}
+
+		if (($tokens[($at + 1)] ?? null) !== ['op', '(']) {
+			$this->fields[$text] = true;
+			return [['SUM', '(', $text, ')'], ($at + 1)];
+		}
+
+		return $this->monthsCall(tokens: $tokens, at: $at);
+	}//end step()
 
 	/**
-	 * Take the next token when it is this operator.
+	 * The text of a MONTHS_IN_PERIOD call starting at $at, as a two-field SUMPRODUCT.
 	 *
-	 * @param string $operator The operator.
+	 * @param array<int, array{0: string, 1: string}> $tokens The tokens.
+	 * @param integer                                  $at     The position of its name.
 	 *
-	 * @return boolean Whether it was taken.
+	 * @return array{0: array<int, string>, 1: int}
+	 *
+	 * @throws InvalidArgumentException For another function, or arguments other than two fields.
 	 */
-	private function accept(string $operator): bool {
-		if (($this->tokens[$this->position] ?? null) !== ['op', $operator]) {
-			return false;
+	private function monthsCall(array $tokens, int $at): array {
+		if (strtoupper($tokens[$at][1]) !== self::MONTHS_IN_PERIOD) {
+			throw new InvalidArgumentException(sprintf('Unknown function "%s" in the per-object expression; use MONTHS_IN_PERIOD', $tokens[$at][1]));
 		}
 
-		$this->position++;
-		return true;
-	}//end accept()
+		$call  = array_slice($tokens, ($at + 1), 5);
+		if (self::shapeOf(tokens: $call) !== self::MONTHS_SHAPE) {
+			throw new InvalidArgumentException('MONTHS_IN_PERIOD needs a start and an end date field');
+		}
+
+		$this->fields[$call[1][1]] = true;
+		$this->fields[$call[3][1]] = true;
+		return [['SUMPRODUCT', '(', $call[1][1], ',', $call[3][1], ')'], ($at + 6)];
+	}//end monthsCall()
 
 	/**
-	 * Take the next token, which must be this operator.
+	 * The tokens as their operators, with `name` for every field.
 	 *
-	 * @param string $operator The operator.
+	 * @param array<int, array{0: string, 1: string}> $tokens The tokens.
 	 *
-	 * @return void
-	 *
-	 * @throws InvalidArgumentException When it is something else.
+	 * @return array<int, string>
 	 */
-	private function expect(string $operator): void {
-		if ($this->accept(operator: $operator) === false) {
-			throw new InvalidArgumentException(sprintf('The per-object expression expects "%s"', $operator));
-		}
-	}//end expect()
-
-	/**
-	 * Take the next token, which must be a name.
-	 *
-	 * @param string $message The refusal when it is something else.
-	 *
-	 * @return string The name.
-	 *
-	 * @throws InvalidArgumentException When it is something else.
-	 */
-	private function takeName(string $message): string {
-		$next = ($this->tokens[$this->position] ?? null);
-		if ($next === null || $next[0] !== 'name') {
-			throw new InvalidArgumentException($message);
+	private static function shapeOf(array $tokens): array {
+		$shape = [];
+		foreach ($tokens as [$kind, $text]) {
+			$shape[] = match ($kind) {
+				'name' => 'name',
+				default => $text,
+			};
 		}
 
-		$this->position++;
-		return $next[1];
-	}//end takeName()
-
-	/**
-	 * Parse `term (("+" | "-") term)*`.
-	 *
-	 * @return array<string, mixed>
-	 */
-	private function parseExpression(): array {
-		$node = $this->parseTerm();
-		while (($operator = $this->acceptAny(operators: ['+', '-'])) !== null) {
-			$node = ['op' => $operator, 'left' => $node, 'right' => $this->parseTerm()];
-		}
-
-		return $node;
-	}//end parseExpression()
-
-	/**
-	 * Parse `factor (("*" | "/") factor)*`.
-	 *
-	 * @return array<string, mixed>
-	 */
-	private function parseTerm(): array {
-		$node = $this->parseFactor();
-		while (($operator = $this->acceptAny(operators: ['*', '/'])) !== null) {
-			$node = ['op' => $operator, 'left' => $node, 'right' => $this->parseFactor()];
-		}
-
-		return $node;
-	}//end parseTerm()
-
-	/**
-	 * Take the next token when it is one of these operators.
-	 *
-	 * @param array<int, string> $operators The operators.
-	 *
-	 * @return string|null The operator taken, or null.
-	 */
-	private function acceptAny(array $operators): ?string {
-		foreach ($operators as $operator) {
-			if ($this->accept(operator: $operator) === true) {
-				return $operator;
-			}
-		}
-
-		return null;
-	}//end acceptAny()
-
-	/**
-	 * Parse a number, a bracketed expression, a negation, MONTHS_IN_PERIOD or a field.
-	 *
-	 * @return array<string, mixed>
-	 *
-	 * @throws InvalidArgumentException When none of those follows.
-	 */
-	private function parseFactor(): array {
-		if ($this->accept(operator: '(') === true) {
-			$node = $this->parseExpression();
-			$this->expect(operator: ')');
-			return $node;
-		}
-
-		if ($this->accept(operator: '-') === true) {
-			return ['op' => '-', 'left' => ['number' => 0.0], 'right' => $this->parseFactor()];
-		}
-
-		$next = ($this->tokens[$this->position] ?? null);
-		if ($next !== null && $next[0] === 'number') {
-			$this->position++;
-			return ['number' => (float) $next[1]];
-		}
-
-		$name = $this->takeName(message: 'The per-object expression ends where a value was expected');
-		if (strtoupper($name) === self::MONTHS_IN_PERIOD) {
-			return $this->parseMonths();
-		}
-
-		$this->fields[$name] = true;
-		return ['field' => $name];
-	}//end parseFactor()
-
-	/**
-	 * The arguments of MONTHS_IN_PERIOD: the start and end date fields.
-	 *
-	 * @return array{months: array{0: string, 1: string}}
-	 *
-	 * @throws InvalidArgumentException When a field is missing.
-	 */
-	private function parseMonths(): array {
-		$this->expect(operator: '(');
-		$start = $this->takeName(message: 'MONTHS_IN_PERIOD needs a start and an end date field');
-		$this->expect(operator: ',');
-		$end = $this->takeName(message: 'MONTHS_IN_PERIOD needs a start and an end date field');
-		$this->expect(operator: ')');
-
-		$this->fields[$start] = true;
-		$this->fields[$end]   = true;
-		return ['months' => [$start, $end]];
-	}//end parseMonths()
+		return $shape;
+	}//end shapeOf()
 }//end class

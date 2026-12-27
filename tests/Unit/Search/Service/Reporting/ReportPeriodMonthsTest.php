@@ -45,13 +45,13 @@ final class ReportPeriodMonthsTest extends TestCase {
 	public function testMonthsOfTheYearARangeCovers(mixed $start, mixed $end, ?int $expected): void {
 		$year = new ReportPeriod(from: '2026-01-01', to: '2026-12-31');
 
-		$this->assertSame($expected, ReportPeriodMonths::count(start: $start, end: $end, period: $year));
+		$this->assertSame($expected, ReportPeriodMonths::count(range: [$start, $end], period: $year));
 	}
 
 	public function testAPeriodAcrossTwoYearsCountsBoth(): void {
 		$period = new ReportPeriod(from: '2025-11-15', to: '2026-02-01');
 
-		$this->assertSame(4, ReportPeriodMonths::count(start: null, end: null, period: $period));
-		$this->assertSame(3, ReportPeriodMonths::count(start: new DateTimeImmutable('2025-12-31'), end: null, period: $period));
+		$this->assertSame(4, ReportPeriodMonths::count(range: [null, null], period: $period));
+		$this->assertSame(3, ReportPeriodMonths::count(range: [new DateTimeImmutable('2025-12-31'), null], period: $period));
 	}
 }

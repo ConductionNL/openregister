@@ -27,6 +27,8 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Search\Service\Reporting;
 
+use Generator;
+
 /**
  * Sums a per-object expression over a section's objects with the caller's rights.
  *
@@ -36,10 +38,10 @@ class ReportExpressionSum {
 	/**
 	 * Constructor.
 	 *
-	 * @param ReportRowReader $reader Reads the section's objects with the caller's rights.
+	 * @param ReportRowReader $rows Reads a section's objects, with the caller's rights, for the expression and the groups.
 	 */
 	public function __construct(
-		private readonly ReportRowReader $reader,
+		private readonly ReportRowReader $rows,
 	) {
 	}//end __construct()
 
@@ -58,29 +60,22 @@ class ReportExpressionSum {
 	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-custom-calculated-metrics
 	 */
 	public function sum(ReportSectionSource $source, array $call): ?float {
-		[$register, $schema] = $this->reader->pair(registerRef: $source->register, schemaRef: $source->schema);
-
-		$expression = $call['args']['expression'];
-		$period     = ($call['period'] ?? null);
-		$sum        = null;
-		foreach ($this->reader->rows(register: $register, schema: $schema, filter: $call['filter'], fields: $expression->fields()) as $row) {
-			$value = $expression->valueFor(row: $row, period: $period);
-			if ($value !== null) {
-				$sum = (($sum ?? 0.0) + $value);
-			}
+		$sum = null;
+		foreach ($this->valuesOf(source: $source, call: $call) as $value) {
+			$sum = (($sum ?? 0.0) + $value);
 		}
 
 		return $sum;
 	}//end sum()
 
 	/**
-	 * The runner-shaped answer of a SUMEXPR section: \`{value}\` ungrouped, or \`{groups}\` by one or two fields.
+	 * The runner-shaped answer of a SUMEXPR section: `{value}` ungrouped, or `{groups}` by one or two fields.
 	 *
-	 * One field gives \`{key, value}\` per group, two give \`{keys: {field: key}, value}\`, as the
+	 * One field gives `{key, value}` per group, two give `{keys: {field: key}, value}`, as the
 	 * aggregation runner answers. A group's value is the sum of its objects' values, 0 when none has one.
 	 *
 	 * @param ReportSectionSource  $source Where the section counts.
-	 * @param array<string, mixed> $call   \`{filter, args: {expression}, period, groupBy: [field...]}\`.
+	 * @param array<string, mixed> $call   `{filter, args: {expression}, period, groupBy: [field...]}`.
 	 *
 	 * @return array<string, mixed>
 	 *
@@ -95,19 +90,36 @@ class ReportExpressionSum {
 			return ['value' => ($this->sum(source: $source, call: $call) ?? 0.0)];
 		}
 
-		[$register, $schema] = $this->reader->pair(registerRef: $source->register, schemaRef: $source->schema);
-		$expression = $call['args']['expression'];
-		$fields     = array_values(array_unique(array_merge($expression->fields(), $groupBy)));
-		$groups     = [];
-		foreach ($this->reader->rows(register: $register, schema: $schema, filter: $call['filter'], fields: $fields) as $row) {
-			$keys = self::keysOf(row: $row, groupBy: $groupBy);
-			$id   = json_encode($keys);
+		$groups = [];
+		foreach ($this->valuesOf(source: $source, call: $call) as $keys => $value) {
+			$id = json_encode($keys);
 			$groups[$id] ??= ['keys' => $keys, 'value' => 0.0];
-			$groups[$id]['value'] += ($expression->valueFor(row: $row, period: ($call['period'] ?? null)) ?? 0.0);
+			$groups[$id]['value'] += $value;
 		}
 
 		return ['groups' => self::shaped(groups: array_values($groups), single: count($groupBy) === 1)];
 	}//end grouped()
+
+	/**
+	 * Each object's value, keyed by its group keys; an object without a value adds 0 to its group and nothing to a sum.
+	 *
+	 * @param ReportSectionSource  $source Where the section counts.
+	 * @param array<string, mixed> $call   The call, with its optional `groupBy`.
+	 *
+	 * @return Generator<array<string, string|null>, float>
+	 */
+	private function valuesOf(ReportSectionSource $source, array $call): Generator {
+		[$register, $schema] = $this->rows->pair(registerRef: $source->register, schemaRef: $source->schema);
+		$expression = $call['args']['expression'];
+		$groupBy    = array_values($call['groupBy'] ?? []);
+		$fields     = array_values(array_unique(array_merge($expression->fields(), $groupBy)));
+		foreach ($this->rows->rows(register: $register, schema: $schema, filter: $call['filter'], fields: $fields) as $row) {
+			$value = $expression->valueFor(row: $row, period: ($call['period'] ?? null));
+			if ($value !== null || $groupBy !== []) {
+				yield self::keysOf(row: $row, groupBy: $groupBy) => (float) $value;
+			}
+		}
+	}//end valuesOf()
 
 	/**
 	 * The group keys of one object, by group field.
@@ -120,38 +132,33 @@ class ReportExpressionSum {
 	private static function keysOf(array $row, array $groupBy): array {
 		$keys = [];
 		foreach ($groupBy as $field) {
-			$value = ReportRowFields::valueOf(row: $row, field: $field);
-			if (is_array($value) === true) {
-				$value = (string) json_encode($value);
-			}
-
-			$keys[$field] = self::keyText(value: $value);
+			$keys[$field] = self::keyText(value: ReportRowFields::valueOf(row: $row, field: $field));
 		}
 
 		return $keys;
 	}//end keysOf()
 
 	/**
-	 * A group key as text; null for an empty value.
+	 * A group key as text; null for an empty value. A list or object is its JSON.
 	 *
 	 * @param mixed $value The value.
 	 *
 	 * @return string|null
 	 */
 	private static function keyText(mixed $value): ?string {
-		if ($value === null || $value === '' || is_scalar($value) === false) {
-			return null;
+		if (is_array($value) === true || is_bool($value) === true) {
+			return (string) json_encode($value);
 		}
 
-		if (is_bool($value) === true) {
-			return var_export($value, true);
+		if (is_scalar($value) === false || $value === '') {
+			return null;
 		}
 
 		return (string) $value;
 	}//end keyText()
 
 	/**
-	 * The groups as the runner shapes them: \`{key, value}\` for one field, \`{keys, value}\` for more.
+	 * The groups as the runner shapes them: `{key, value}` for one field, `{keys, value}` for more.
 	 *
 	 * @param array<int, array{keys: array<string, string|null>, value: float}> $groups The groups.
 	 * @param boolean                                                          $single Whether there is one group field.

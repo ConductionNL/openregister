@@ -73,8 +73,12 @@ class ReportSectionQuery {
 		}
 
 		$filter = $period->narrow(filter: $source->filter, field: $source->dateField);
+		$source = $source->inPeriod(period: $period);
+		if (($section['metric'] ?? null) === ReportMetricExpression::SUMEXPR) {
+			return $this->objectSection(request: ['source' => $source, 'section' => $section, 'filter' => $filter]);
+		}
 
-		return $this->periodData(source: $source, section: $section, filter: $filter, sets: $sets, period: $period);
+		return $this->periodData(source: $source, section: $section, filter: $filter, sets: $sets);
 	}//end data()
 
 	/**
@@ -84,18 +88,13 @@ class ReportSectionQuery {
 	 * @param array<string, mixed> $section The section.
 	 * @param array<string, mixed> $filter  The source filter, narrowed to the period.
 	 * @param array<string, array{within: int, groups: int}> $sets The rendered sections, by key.
-	 * @param ReportPeriod|null    $period  The period, for SUMEXPR's MONTHS_IN_PERIOD.
 	 *
 	 * @return array<string, mixed>
 	 */
-	private function periodData(ReportSectionSource $source, array $section, array $filter, array $sets, ?ReportPeriod $period=null): array {
+	private function periodData(ReportSectionSource $source, array $section, array $filter, array $sets): array {
 		$type = (string)($section['type'] ?? 'grouped');
 		if ($type === 'metric') {
-			return $this->metricData(source: $source, section: $section, filter: $filter, sets: $sets, period: $period);
-		}
-
-		if (($section['metric'] ?? null) === ReportMetricExpression::SUMEXPR) {
-			return $this->objectSection(source: $source, section: $section, filter: $filter, period: $period);
+			return $this->metricData(source: $source, section: $section, filter: $filter, sets: $sets);
 		}
 
 		if ($type === 'grouped' && is_string($section['columnBy'] ?? null) === true) {
@@ -159,14 +158,13 @@ class ReportSectionQuery {
 	 * @param array<string, mixed> $section The section.
 	 * @param array<string, mixed> $filter  The source filter, narrowed to the period.
 	 * @param array<string, array{within: int, groups: int}> $sets The rendered sections, by key.
-	 * @param ReportPeriod|null    $period  The period, for SUMEXPR's MONTHS_IN_PERIOD.
 	 *
 	 * @return array{groups: array<int, array<string, mixed>>, metric: array<string, mixed>}
 	 *
 	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-custom-calculated-metrics
 	 */
-	private function metricData(ReportSectionSource $source, array $section, array $filter, array $sets=[], ?ReportPeriod $period=null): array {
-		$value = $this->metricValue(source: $source, section: $section, filter: $filter, sets: $sets, period: $period);
+	private function metricData(ReportSectionSource $source, array $section, array $filter, array $sets=[]): array {
+		$value = $this->metricValue(source: $source, section: $section, filter: $filter, sets: $sets);
 		$decimals = max(0, min(6, (int)($section['decimals'] ?? 1)));
 		if ($value !== null) {
 			$value = round($value, $decimals);
@@ -184,20 +182,19 @@ class ReportSectionQuery {
 	 * @param array<string, mixed> $section The section, for its expression.
 	 * @param array<string, mixed> $filter  The source filter, narrowed to the period.
 	 * @param array<string, array{within: int, groups: int}> $sets The rendered sections, by key.
-	 * @param ReportPeriod|null    $period  The period, for SUMEXPR's MONTHS_IN_PERIOD.
 	 *
 	 * @return float|null The value, or null when the expression has none.
 	 */
-	private function metricValue(ReportSectionSource $source, array $section, array $filter, array $sets=[], ?ReportPeriod $period=null): ?float {
+	private function metricValue(ReportSectionSource $source, array $section, array $filter, array $sets=[]): ?float {
 		$expression = new ReportMetricExpression(expression: (string)($section['expression'] ?? ''));
 		return $expression->evaluate(
-			aggregate: function (string $metric, ?string $field, array $extra, array $dates) use ($source, $filter, $sets, $period): int|float|null {
+			aggregate: function (string $metric, ?string $field, array $extra, array $dates) use ($source, $filter, $sets): int|float|null {
 				if ($metric === ReportMetricExpression::WITHIN || $metric === ReportMetricExpression::GROUPS) {
 					return ($sets[(string)$field][$metric] ?? null);
 				}
 
 				if (in_array($metric, [ReportMetricExpression::DATEDIFF, ReportMetricExpression::SUMPRODUCT, ReportMetricExpression::SUMEXPR], true) === true) {
-					return $this->objectMetric(source: $source, call: ['metric' => $metric, 'filter' => $filter, 'args' => $dates, 'period' => $period]);
+					return $this->objectMetric(source: $source, call: ['metric' => $metric, 'filter' => $filter, 'args' => $dates, 'period' => $source->period]);
 				}
 
 				return $this->scalar(
@@ -250,10 +247,7 @@ class ReportSectionQuery {
 	/**
 	 * A total, grouped or pivot section whose metric is SUMEXPR, with the caller's rights.
 	 *
-	 * @param ReportSectionSource  $source  Where the section counts.
-	 * @param array<string, mixed> $section The section.
-	 * @param array<string, mixed> $filter  The source filter, narrowed to the period.
-	 * @param ReportPeriod|null    $period  The period, for MONTHS_IN_PERIOD.
+	 * @param array<string, mixed> $request `{source, section, filter}`: the source in its period, the section and the period filter.
 	 *
 	 * @return array<string, mixed>
 	 *
@@ -261,12 +255,12 @@ class ReportSectionQuery {
 	 *
 	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-custom-calculated-metrics
 	 */
-	private function objectSection(ReportSectionSource $source, array $section, array $filter, ?ReportPeriod $period): array {
+	private function objectSection(array $request): array {
 		if ($this->objects === null) {
 			throw new InvalidArgumentException('SUMEXPR is not available here');
 		}
 
-		return $this->objects->section(source: $source, section: $section, filter: $filter, period: $period);
+		return $this->objects->section(request: $request);
 	}//end objectSection()
 
 	/**

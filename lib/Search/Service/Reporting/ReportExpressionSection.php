@@ -27,6 +27,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Search\Service\Reporting;
 
+use Closure;
 use OCA\OpenRegister\Search\Service\Aggregation\AggregationQuery;
 
 /**
@@ -55,10 +56,8 @@ final class ReportExpressionSection {
 	/**
 	 * The section's data, as a total, grouped or pivot section of any other metric.
 	 *
-	 * @param ReportSectionSource  $source  Where the section counts.
-	 * @param array<string, mixed> $section The section, with its `expression`.
-	 * @param array<string, mixed> $filter  The source filter, narrowed to the period.
-	 * @param ReportPeriod|null    $period  The period, for MONTHS_IN_PERIOD.
+	 * @param array<string, mixed> $request `{source, section, filter}`: the source in its period (ReportSectionSource),
+	 *                                      the section with its `expression`, and the source filter narrowed to the period.
 	 *
 	 * @return array<string, mixed>
 	 *
@@ -68,29 +67,62 @@ final class ReportExpressionSection {
 	 *
 	 * @SuppressWarnings(PHPMD.StaticAccess) ReportObjectExpression::of is a parser over its argument.
 	 */
-	public function data(ReportSectionSource $source, array $section, array $filter, ?ReportPeriod $period): array {
-		$expression = ReportObjectExpression::of(expression: (string) ($section['expression'] ?? ''));
-		$run        = fn (ReportSectionSource $where, AggregationQuery $query): array => $this->sums->grouped(
-			source: $where,
-			call: ['filter' => $query->filter, 'args' => ['expression' => $expression], 'period' => $period, 'groupBy' => $query->getGroupByFields()]
-		);
-
-		// The pivot builds count queries for its groupings; the run above answers them with the sums.
-		$counted = ['metric' => AggregationQuery::METRIC_COUNT] + $section;
-		$type    = (string) ($section['type'] ?? 'grouped');
-		if ($type === 'total') {
-			$value = $run($source, AggregationQuery::create(metric: AggregationQuery::METRIC_COUNT, filter: $filter))['value'];
-			return ['groups' => [['key' => (string) ($section['title'] ?? 'Total'), 'value' => $value]]];
+	public function data(array $request): array {
+		$section = $request['section'];
+		$request['run'] = $this->runner(expression: ReportObjectExpression::of(expression: (string) ($section['expression'] ?? '')));
+		if ((string) ($section['type'] ?? 'grouped') === 'total') {
+			return self::total(request: $request);
 		}
 
 		if (is_string($section['columnBy'] ?? null) === true) {
-			return (new ReportSectionRows())->pivot(request: ['source' => $source, 'run' => $run, 'section' => $counted, 'filter' => $filter]);
+			// The pivot builds count queries for its groupings; the runner answers them with the sums.
+			$request['section'] = ['metric' => AggregationQuery::METRIC_COUNT] + $section;
+			return (new ReportSectionRows())->pivot(request: $request);
 		}
 
-		$groupBy = ['field' => (string) ($section['groupBy'] ?? '')];
-		$query   = AggregationQuery::grouped(metric: AggregationQuery::METRIC_COUNT, filter: $filter, groupBy: $groupBy);
-		$groups = $run($source, $query)['groups'];
-
-		return ['groups' => (new ReportSectionRows())->withListedRows(groups: $groups, rows: ($section['rows'] ?? []))];
+		return self::grouped(request: $request);
 	}//end data()
+
+	/**
+	 * A runner in the shape the pivot calls: `fn (ReportSectionSource, AggregationQuery): array`.
+	 *
+	 * @param ReportObjectExpression $expression The per-object expression.
+	 *
+	 * @return Closure
+	 */
+	private function runner(ReportObjectExpression $expression): Closure {
+		return fn (ReportSectionSource $where, AggregationQuery $query): array => $this->sums->grouped(
+			source: $where,
+			call: ['filter' => $query->filter, 'args' => ['expression' => $expression], 'period' => $where->period, 'groupBy' => $query->getGroupByFields()]
+		);
+	}//end runner()
+
+	/**
+	 * A total section: one row with the sum over every object.
+	 *
+	 * @param array<string, mixed> $request The request, with its `run`.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private static function total(array $request): array {
+		$query = AggregationQuery::create(metric: AggregationQuery::METRIC_COUNT, filter: $request['filter']);
+		$value = ($request['run'])($request['source'], $query)['value'];
+
+		return ['groups' => [['key' => (string) ($request['section']['title'] ?? 'Total'), 'value' => $value]]];
+	}//end total()
+
+	/**
+	 * A grouped section: one row per `groupBy` value, with the listed rows kept.
+	 *
+	 * @param array<string, mixed> $request The request, with its `run`.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private static function grouped(array $request): array {
+		$groupBy = ['field' => (string) ($request['section']['groupBy'] ?? '')];
+		$query   = AggregationQuery::grouped(metric: AggregationQuery::METRIC_COUNT, filter: $request['filter'], groupBy: $groupBy);
+		$groups  = ($request['run'])($request['source'], $query)['groups'];
+
+		return ['groups' => (new ReportSectionRows())->withListedRows(groups: $groups, rows: ($request['section']['rows'] ?? []))];
+	}//end grouped()
 }//end class

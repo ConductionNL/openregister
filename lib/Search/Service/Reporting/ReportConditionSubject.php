@@ -53,6 +53,29 @@ final class ReportConditionSubject {
 	}//end __construct()
 
 	/**
+	 * The value of an operand for this object: a field, a literal, `TODAY` or a period bound.
+	 *
+	 * @param array<string, mixed> $operand The parsed operand.
+	 *
+	 * @return mixed
+	 *
+	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-configurable-report-templates
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) ReportRowFields is a stateless reader.
+	 */
+	public function valueOf(array $operand): mixed {
+		if (array_key_exists('field', $operand) === true) {
+			return ReportRowFields::valueOf(row: $this->row, field: $operand['field']);
+		}
+
+		if (array_key_exists('value', $operand) === true) {
+			return $operand['value'];
+		}
+
+		return $this->named(operand: $operand);
+	}//end valueOf()
+
+	/**
 	 * The value of `TODAY`, `PERIOD_START` or `PERIOD_END`; a period bound is null without a period.
 	 *
 	 * @param array<string, mixed> $operand `{today: true}` or `{period: 'from'|'to'}`.

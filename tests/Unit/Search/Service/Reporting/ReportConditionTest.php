@@ -199,10 +199,12 @@ class ReportConditionTest extends TestCase {
 			['startDate' => '2027-01-01', 'endDate' => null],
 		];
 
-		$matched = array_keys(array_filter($rows, fn (array $row): bool => $condition->matches($row, self::today(), $year)));
+		$inYear  = $condition->forPeriod($year);
+		$matched = array_keys(array_filter($rows, fn (array $row): bool => $inYear->matches($row, self::today())));
 
 		$this->assertSame([0, 1, 2, 3], $matched);
 		$this->assertSame(['startDate', 'endDate'], $condition->fields());
+		$this->assertFalse($condition->matches($rows[0], self::today()), 'the condition itself keeps no period');
 	}//end testThePeriodBoundsSelectTheRangesThatOverlapIt()
 
 	/**

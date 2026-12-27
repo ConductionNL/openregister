@@ -72,6 +72,13 @@ final class ReportCondition {
 	];
 
 	/**
+	 * The report period `PERIOD_START` and `PERIOD_END` name; without one a comparison with them is false.
+	 *
+	 * @var ReportPeriod|null
+	 */
+	private ?ReportPeriod $period = null;
+
+	/**
 	 * The parsed tree.
 	 *
 	 * @var array<string, mixed>
@@ -140,16 +147,31 @@ final class ReportCondition {
 	 * Whether one object meets the condition.
 	 *
 	 * @param array<string, mixed> $row   The object, as the row reader gives it.
-	 * @param DateTimeImmutable    $today  The render date; `TODAY` is its calendar day.
-	 * @param ReportPeriod|null    $period The report period; `PERIOD_START` and `PERIOD_END` are its first and last day.
+	 * @param DateTimeImmutable    $today The render date; `TODAY` is its calendar day.
 	 *
 	 * @return boolean
 	 *
 	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-configurable-report-templates
 	 */
-	public function matches(array $row, DateTimeImmutable $today, ?ReportPeriod $period=null): bool {
-		return $this->evaluate(node: $this->tree, subject: new ReportConditionSubject(row: $row, today: $today, period: $period));
+	public function matches(array $row, DateTimeImmutable $today): bool {
+		return $this->evaluate(node: $this->tree, subject: new ReportConditionSubject(row: $row, today: $today, period: $this->period));
 	}//end matches()
+
+	/**
+	 * The same condition for a report period: `PERIOD_START` and `PERIOD_END` become its first and last day.
+	 *
+	 * @param ReportPeriod $period The report period.
+	 *
+	 * @return self A copy; this condition is left as it is.
+	 *
+	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-custom-calculated-metrics
+	 */
+	public function forPeriod(ReportPeriod $period): self {
+		$copy = clone $this;
+		$copy->period = $period;
+
+		return $copy;
+	}//end forPeriod()
 
 	/**
 	 * Evaluate one node.
@@ -178,37 +200,17 @@ final class ReportCondition {
 	 * @return boolean
 	 */
 	private function test(array $node, ReportConditionSubject $subject): bool {
-		$left = self::operandValue(operand: $node['left'], subject: $subject);
+		$left = $subject->valueOf(operand: $node['left']);
 		if ($node['op'] === 'IS NULL' || $node['op'] === 'IS NOT NULL') {
 			return $this->values->isEmptyValue(value: $left) === ($node['op'] === 'IS NULL');
 		}
 
 		$pair = new ReportValuePair(
-			values: [$left, self::operandValue(operand: $node['right'], subject: $subject)],
+			values: [$left, $subject->valueOf(operand: $node['right'])],
 			byDay: $this->values->comparesDays(node: $node)
 		);
 		return $this->values->compareValues(pair: $pair, operator: $node['op']);
 	}//end test()
-
-	/**
-	 * The value of an operand for one object.
-	 *
-	 * @param array<string, mixed>   $operand The operand.
-	 * @param ReportConditionSubject $subject The object and the render date.
-	 *
-	 * @return mixed
-	 */
-	private static function operandValue(array $operand, ReportConditionSubject $subject): mixed {
-		if (array_key_exists('field', $operand) === true) {
-			return ReportRowFields::valueOf(row: $subject->row, field: $operand['field']);
-		}
-
-		if (array_key_exists('value', $operand) === true) {
-			return $operand['value'];
-		}
-
-		return $subject->named(operand: $operand);
-	}//end operandValue()
 
 	/**
 	 * Split a condition into tokens.

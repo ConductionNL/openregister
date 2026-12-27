@@ -43,35 +43,42 @@ final class ReportPeriodMonths {
 	private const DATE_SHAPE = '/^(\d{4})-(\d{2})-(\d{2})/';
 
 	/**
-	 * The months of the period that the range from $start to $end overlaps.
+	 * The months of the period that a date range overlaps.
 	 *
-	 * @param mixed        $start  The range's first day; empty is open.
-	 * @param mixed        $end    The range's last day; empty is open.
-	 * @param ReportPeriod $period The report period.
+	 * @param array{0: mixed, 1: mixed} $range  The range's first and last day; an empty one is open.
+	 * @param ReportPeriod              $period The report period.
 	 *
 	 * @return integer|null The number of months, or null when a bound is filled but not a date.
 	 *
 	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-custom-calculated-metrics
 	 */
-	public static function count(mixed $start, mixed $end, ReportPeriod $period): ?int {
-		$first = self::dayOf(value: $start, open: $period->from);
-		$last  = self::dayOf(value: $end, open: $period->to);
+	public static function count(array $range, ReportPeriod $period): ?int {
+		$first = self::dayOf(value: $range[0], open: $period->from);
+		$last  = self::dayOf(value: $range[1], open: $period->to);
 		if ($first === null || $last === null) {
 			return null;
 		}
 
-		$first = max($first, $period->from);
-		$last  = min($last, $period->to);
+		return self::monthsFrom(first: max($first, $period->from), last: min($last, $period->to));
+	}//end count()
+
+	/**
+	 * The calendar months from one day to another, both counted; 0 when the first is later.
+	 *
+	 * @param string $first The first day, `Y-m-d`.
+	 * @param string $last  The last day, `Y-m-d`.
+	 *
+	 * @return integer
+	 */
+	private static function monthsFrom(string $first, string $last): int {
 		if ($first > $last) {
 			return 0;
 		}
 
-		$from = new DateTimeImmutable(substr($first, 0, 7).'-01');
-		$to   = new DateTimeImmutable(substr($last, 0, 7).'-01');
-		$gap  = $from->diff($to);
+		$gap = (new DateTimeImmutable(substr($first, 0, 7).'-01'))->diff(new DateTimeImmutable(substr($last, 0, 7).'-01'));
 
 		return (($gap->y * 12) + $gap->m + 1);
-	}//end count()
+	}//end monthsFrom()
 
 	/**
 	 * A bound as `Y-m-d`: the open value when it is empty, null when it is not a date.
@@ -90,6 +97,17 @@ final class ReportPeriodMonths {
 			return $value->format('Y-m-d');
 		}
 
+		return self::parsedDay(value: $value);
+	}//end dayOf()
+
+	/**
+	 * The calendar day at the start of a text value, null when it does not start with a real date.
+	 *
+	 * @param mixed $value The value.
+	 *
+	 * @return string|null
+	 */
+	private static function parsedDay(mixed $value): ?string {
 		if (is_string($value) === false || preg_match(self::DATE_SHAPE, $value, $parts) !== 1) {
 			return null;
 		}
@@ -99,5 +117,5 @@ final class ReportPeriodMonths {
 		}
 
 		return $parts[0];
-	}//end dayOf()
+	}//end parsedDay()
 }//end class

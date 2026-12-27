@@ -74,7 +74,7 @@ final class ReportExpressionSumTest extends TestCase {
 
 	private function service(): ReportExpressionSum {
 		return new ReportExpressionSum(
-			reader: new ReportRowReader(
+			rows: new ReportRowReader(
 				registers: $this->registers,
 				schemas: $this->schemas,
 				objects: $this->objects,
@@ -140,8 +140,14 @@ final class ReportExpressionSumTest extends TestCase {
 	private const TRIPS = [
 		['transportMode' => 'car', 'fuelType' => 'petrol', 'distanceKmOneWay' => 30, 'daysPerWeek' => 5, 'startDate' => '2026-07-01', 'endDate' => null],
 		['transportMode' => 'car', 'fuelType' => 'petrol', 'distanceKmOneWay' => 10, 'daysPerWeek' => 2, 'startDate' => null, 'endDate' => null],
-		['transportMode' => 'car', 'fuelType' => 'electric', 'distanceKmOneWay' => 12, 'daysPerWeek' => 3, 'startDate' => '2025-03-01', 'endDate' => ''],
-		['transportMode' => 'bike', 'fuelType' => null, 'distanceKmOneWay' => 6, 'daysPerWeek' => 5, 'startDate' => '2026-01-01', 'endDate' => '2026-06-30'],
+		[
+			'transportMode' => 'car', 'fuelType' => 'electric', 'distanceKmOneWay' => 12, 'daysPerWeek' => 3,
+			'startDate' => '2025-03-01', 'endDate' => '',
+		],
+		[
+			'transportMode' => 'bike', 'fuelType' => null, 'distanceKmOneWay' => 6, 'daysPerWeek' => 5,
+			'startDate' => '2026-01-01', 'endDate' => '2026-06-30',
+		],
 		['transportMode' => 'bike', 'fuelType' => null, 'daysPerWeek' => 5, 'startDate' => '2026-01-01'],
 	];
 
@@ -149,6 +155,10 @@ final class ReportExpressionSumTest extends TestCase {
 
 	/**
 	 * Each value is one employee's yearly kilometres, as humaniq's TravelAllowanceCalculator computes them.
+	 *
+	 * @param int $distance The one-way distance in km.
+	 * @param int $days     The days per week.
+	 * @param int $months   The months of the year commuted.
 	 */
 	private static function commute(int $distance, int $days, int $months): float {
 		return ($distance * $days * $months * 214 / 60);
@@ -177,9 +187,13 @@ final class ReportExpressionSumTest extends TestCase {
 	 */
 	public function testAPivotSectionSumsTheExpressionPerCell(): void {
 		$this->objects->method('searchObjectsPaginated')->willReturn(['total' => 5, 'results' => self::TRIPS]);
-		$section = ['type' => 'grouped', 'key' => 'woonwerk', 'metric' => 'sumexpr', 'expression' => self::COMMUTE, 'groupBy' => 'transportMode', 'columnBy' => 'fuelType'];
+		$section = [
+			'type' => 'grouped', 'key' => 'woonwerk', 'metric' => 'sumexpr', 'expression' => self::COMMUTE,
+			'groupBy' => 'transportMode', 'columnBy' => 'fuelType',
+		];
 
-		$data = (new ReportExpressionSection($this->service()))->data(self::source(), $section, ['status' => 'approved'], new ReportPeriod('2026-01-01', '2026-12-31'));
+		$source = self::source()->inPeriod(new ReportPeriod('2026-01-01', '2026-12-31'));
+		$data   = (new ReportExpressionSection($this->service()))->data(['source' => $source, 'section' => $section, 'filter' => ['status' => 'approved']]);
 
 		$cells = [];
 		foreach ($data['pivot']['cells'] as $cell) {
@@ -202,7 +216,7 @@ final class ReportExpressionSumTest extends TestCase {
 		$this->objects->method('searchObjectsPaginated')->willReturn(['total' => 5, 'results' => self::TRIPS]);
 		$section = ['type' => 'total', 'title' => 'Woon-werk', 'metric' => 'sumexpr', 'expression' => 'daysPerWeek'];
 
-		$data = (new ReportExpressionSection($this->service()))->data(self::source(), $section, [], null);
+		$data = (new ReportExpressionSection($this->service()))->data(['source' => self::source(), 'section' => $section, 'filter' => []]);
 
 		$this->assertSame([['key' => 'Woon-werk', 'value' => 20.0]], $data['groups']);
 	}

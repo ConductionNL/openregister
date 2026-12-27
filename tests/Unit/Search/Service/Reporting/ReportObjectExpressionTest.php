@@ -76,6 +76,8 @@ final class ReportObjectExpressionTest extends TestCase {
 			'a dangling operator' => ['SUMEXPR(a *)'],
 			'months with one field' => ['SUMEXPR(MONTHS_IN_PERIOD(start))'],
 			'two values side by side' => ['SUMEXPR(a b)'],
+			'an aggregate inside' => ['SUMEXPR(SUM(a))'],
+			'months with a value' => ['SUMEXPR(MONTHS_IN_PERIOD(start, 3))'],
 		];
 	}
 
