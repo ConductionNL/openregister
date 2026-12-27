@@ -776,6 +776,7 @@ Db/EndpointMapper.php,78,Db,Integrations,Integrations/Db/EndpointMapper.php,0,,I
 Db/EntityChangeDetector.php,37,Db,Service,Service/Db/EntityChangeDetector.php,0,,Core
 Db/EntityRelation.php,75,Db,Service,Service/Db/EntityRelation.php,15,318,Core
 Db/EntityRelationMapper.php,475,Db,Service,Service/Db/EntityRelationMapper.php,97,18,Files
+Db/EntityRelationDecisionRules.php,,Db,,,,,Files
 Db/ErasurePreview.php,67,Db,Compliance,Compliance/Db/ErasurePreview.php,0,,Compliance
 Db/ErasurePreviewMapper.php,63,Db,Compliance,Compliance/Db/ErasurePreviewMapper.php,0,,Compliance
 Db/ExportProfile.php,90,Db,Configuration,Configuration/Db/ExportProfile.php,0,,Configuration
