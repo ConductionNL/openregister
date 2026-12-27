@@ -93,17 +93,29 @@ class AddUniqueUuidIndex implements IRepairStep {
 		}
 
 		foreach ($tables as $target) {
-			try {
-				$this->repairTable(target: $target, output: $output);
-			} catch (Throwable $e) {
-				$this->logger->warning(
-					message: '[AddUniqueUuidIndex] Skipped a table',
-					context: ['table' => $target->tableName, 'exception' => $e->getMessage()]
-				);
-				$output->warning($target->label() . ': skipped, ' . $e->getMessage());
-			}
+			$this->repairOrSkip(target: $target, output: $output);
 		}
 	}//end run()
+
+	/**
+	 * Repair one table; a failure skips it with a warning so the other tables still run.
+	 *
+	 * @param MagicTableTarget $target The table.
+	 * @param IOutput          $output Upgrade output.
+	 *
+	 * @return void
+	 */
+	private function repairOrSkip(MagicTableTarget $target, IOutput $output): void {
+		try {
+			$this->repairTable(target: $target, output: $output);
+		} catch (Throwable $e) {
+			$this->logger->warning(
+				message: '[AddUniqueUuidIndex] Skipped a table',
+				context: ['table' => $target->tableName, 'exception' => $e->getMessage()]
+			);
+			$output->warning($target->label() . ': skipped, ' . $e->getMessage());
+		}
+	}//end repairOrSkip()
 
 	/**
 	 * Report one table's duplicates, or add its index.
