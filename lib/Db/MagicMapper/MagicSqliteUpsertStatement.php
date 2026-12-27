@@ -35,22 +35,32 @@ namespace OCA\OpenRegister\Db\MagicMapper;
 final class MagicSqliteUpsertStatement {
 
 	/**
+	 * Constructor.
+	 *
+	 * @param MagicUpsertChunkRun $run        The chunk run (table and columns).
+	 * @param bool                $freezeSlug Whether a stored slug is kept.
+	 */
+	public function __construct(
+		private readonly MagicUpsertChunkRun $run,
+		private readonly bool $freezeSlug,
+	) {
+	}//end __construct()
+
+	/**
 	 * The full upsert statement of one chunk.
 	 *
-	 * @param MagicUpsertChunkRun $run          The chunk run (table and columns).
-	 * @param string              $valuesClause The VALUES rows, placeholders included.
-	 * @param bool                $freezeSlug   Whether a stored slug is kept.
+	 * @param string $valuesClause The VALUES rows, placeholders included.
 	 *
 	 * @return string
 	 *
 	 * @spec openspec/specs/data-import-export/spec.md#requirement-import-must-support-duplicate-detection-and-upsert-idempotent-import
 	 */
-	public function sql(MagicUpsertChunkRun $run, string $valuesClause, bool $freezeSlug): string {
-		$table = $run->fullTableName;
-		$sql   = "INSERT INTO \"{$table}\" (\"".implode('", "', $run->columns).'") VALUES '.$valuesClause
-			.' ON CONFLICT (_uuid) DO UPDATE SET '.implode(', ', $this->updateClauses(run: $run, freezeSlug: $freezeSlug));
+	public function sql(string $valuesClause): string {
+		$table = $this->run->fullTableName;
+		$sql   = "INSERT INTO \"{$table}\" (\"".implode('", "', $this->run->columns).'") VALUES '.$valuesClause
+			.' ON CONFLICT (_uuid) DO UPDATE SET '.implode(', ', $this->updateClauses());
 
-		$changed = $this->changedPredicate(run: $run, freezeSlug: $freezeSlug);
+		$changed = $this->changedPredicate();
 		if ($changed !== '') {
 			$sql .= ' WHERE '.$changed;
 		}
@@ -61,17 +71,14 @@ final class MagicSqliteUpsertStatement {
 	/**
 	 * The SET assignments: every column but the kept ones, `_updated` touched.
 	 *
-	 * @param MagicUpsertChunkRun $run        The chunk run.
-	 * @param bool                $freezeSlug Whether a stored slug is kept.
-	 *
 	 * @return array<int, string>
 	 */
-	private function updateClauses(MagicUpsertChunkRun $run, bool $freezeSlug): array {
+	private function updateClauses(): array {
 		$clauses = [];
-		foreach (array_diff($run->columns, MagicUpsertStatement::COLUMNS_KEPT_ON_UPDATE) as $column) {
+		foreach (array_diff($this->run->columns, MagicUpsertStatement::COLUMNS_KEPT_ON_UPDATE) as $column) {
 			$clauses[] = match (true) {
 				$column === '_updated' => '"_updated" = CURRENT_TIMESTAMP',
-				default => "\"{$column}\" = ".$this->incoming(table: $run->fullTableName, column: $column, frozen: ($column === '_slug' && $freezeSlug === true)),
+				default => "\"{$column}\" = ".$this->incoming(column: $column),
 			};
 		}
 
@@ -81,16 +88,13 @@ final class MagicSqliteUpsertStatement {
 	/**
 	 * Whether any written column differs from what is stored, or '' when no column is compared.
 	 *
-	 * @param MagicUpsertChunkRun $run        The chunk run.
-	 * @param bool                $freezeSlug Whether a stored slug is kept.
-	 *
 	 * @return string
 	 */
-	private function changedPredicate(MagicUpsertChunkRun $run, bool $freezeSlug): string {
-		$table = $run->fullTableName;
+	private function changedPredicate(): string {
+		$table = $this->run->fullTableName;
 		$parts = [];
-		foreach (array_diff($run->columns, ['_updated', ...MagicUpsertStatement::COLUMNS_KEPT_ON_UPDATE]) as $column) {
-			$incoming = $this->incoming(table: $table, column: $column, frozen: ($column === '_slug' && $freezeSlug === true));
+		foreach (array_diff($this->run->columns, ['_updated', ...MagicUpsertStatement::COLUMNS_KEPT_ON_UPDATE]) as $column) {
+			$incoming = $this->incoming(column: $column);
 			$parts[]  = "\"{$table}\".\"{$column}\" IS NOT {$incoming}";
 		}
 
@@ -104,15 +108,13 @@ final class MagicSqliteUpsertStatement {
 	/**
 	 * The value a column takes on conflict; a frozen slug keeps a stored non-empty slug.
 	 *
-	 * @param string $table  The full table name.
 	 * @param string $column The column.
-	 * @param bool   $frozen Whether this is a frozen slug.
 	 *
 	 * @return string
 	 */
-	private function incoming(string $table, string $column, bool $frozen): string {
-		if ($frozen === true) {
-			return "COALESCE(NULLIF(\"{$table}\".\"_slug\", ''), excluded.\"_slug\")";
+	private function incoming(string $column): string {
+		if ($column === '_slug' && $this->freezeSlug === true) {
+			return "COALESCE(NULLIF(\"{$this->run->fullTableName}\".\"_slug\", ''), excluded.\"_slug\")";
 		}
 
 		return "excluded.\"{$column}\"";

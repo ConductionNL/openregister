@@ -58,7 +58,7 @@ final class MagicUpsertStatement {
 	 */
 	public function sql(MagicUpsertChunkRun $run, string $valuesClause, bool $freezeSlug): string {
 		if ($run->isSqlite === true) {
-			return (new MagicSqliteUpsertStatement())->sql(run: $run, valuesClause: $valuesClause, freezeSlug: $freezeSlug);
+			return (new MagicSqliteUpsertStatement(run: $run, freezeSlug: $freezeSlug))->sql(valuesClause: $valuesClause);
 		}
 
 		$sql = $this->upsertHead(run: $run, valuesClause: $valuesClause);
