@@ -141,25 +141,40 @@ abstract class ActorForwardedJob extends QueuedJob {
 		$store    = $this->deferredEntryStore();
 		$restored = [];
 		foreach ($entries as $entry) {
-			if ($this->isStoredAside(entry: $entry) === false) {
-				$restored[] = $entry;
-				continue;
-			}
-
-			$full = $store?->take(stub: $entry);
-			if ($full === null) {
-				$this->logger->error(
-					message: '[ActorForwardedJob] A deferred entry stored aside could not be read; it is skipped',
-					context: ['file' => __FILE__, 'line' => __LINE__, 'job' => $this->jobName(), 'uuid' => (string)($entry['uuid'] ?? '')]
-				);
-				continue;
-			}
-
-			$restored[] = $full;
+			$restored[] = $this->restoredEntry(entry: $entry, store: $store);
 		}
+
+		$restored = array_values(array_filter($restored, static fn (?array $entry): bool => $entry !== null));
 
 		return $context->withEntries(entries: $restored);
 	}//end withEntriesStoredAside()
+
+	/**
+	 * One entry as the job should run it: unchanged when it travelled whole,
+	 * read back when it was stored aside, or null (logged) when that read fails.
+	 *
+	 * @param array<string, mixed>    $entry The entry as the job received it.
+	 * @param DeferredEntryStore|null $store The store entries were set aside in.
+	 *
+	 * @return array<string, mixed>|null The entry, or null to skip it.
+	 *
+	 * @spec openspec/specs/event-driven-architecture/spec.md#requirement-a-deferred-listener-chunk-fits-the-job-argument-limit
+	 */
+	private function restoredEntry(array $entry, ?DeferredEntryStore $store): ?array {
+		if ($this->isStoredAside(entry: $entry) === false) {
+			return $entry;
+		}
+
+		$full = $store?->take(stub: $entry);
+		if ($full === null) {
+			$this->logger->error(
+				message: '[ActorForwardedJob] A deferred entry stored aside could not be read; it is skipped',
+				context: ['file' => __FILE__, 'line' => __LINE__, 'job' => $this->jobName(), 'uuid' => (string)($entry['uuid'] ?? '')]
+			);
+		}
+
+		return $full;
+	}//end restoredEntry()
 
 	/**
 	 * The job name the log lines carry: the concrete job class.
