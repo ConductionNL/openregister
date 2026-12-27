@@ -31,6 +31,7 @@ use OCA\OpenRegister\Service\Lifecycle\LifecycleActionContext;
 use OCA\OpenRegister\Service\Lifecycle\LifecycleActionProviderRegistry;
 use OCA\OpenRegister\Service\Lifecycle\LifecycleWriteBoundary;
 use OCA\OpenRegister\Service\Lifecycle\TransitionDispatch;
+use OCA\OpenRegister\Service\Lifecycle\TransitionBoundary;
 use OCA\OpenRegister\Service\Lifecycle\TransitionEngine;
 use OCA\OpenRegister\Service\Lifecycle\TransitionPlatform;
 use OCA\OpenRegister\Service\Lifecycle\TransitionSubjects;
@@ -153,7 +154,9 @@ final class TransitionEngineHelpersGoldenTest extends TestCase {
 	 * @return GraphSiblingRead The read.
 	 */
 	private static function siblingRead(TransitionEngine $engine): GraphSiblingRead {
-		return new GraphSiblingRead((new \ReflectionProperty(TransitionEngine::class, 'objectService'))->getValue($engine));
+		$boundary = (new \ReflectionProperty(TransitionEngine::class, 'boundary'))->getValue($engine);
+
+		return new GraphSiblingRead((new \ReflectionProperty(TransitionBoundary::class, 'objectService'))->getValue($boundary));
 	}//end siblingRead()
 
 	/**
@@ -194,7 +197,7 @@ final class TransitionEngineHelpersGoldenTest extends TestCase {
 		$object->setRegister('17');
 		$object->setSchema('116');
 
-		$announcer = (new ReflectionProperty(TransitionEngine::class, 'parts'))->getValue($this->engine())->announcer;
+		$announcer = (new ReflectionProperty(TransitionEngine::class, 'applier'))->getValue($this->engine())->parts->announcer;
 		$scope = (new ReflectionProperty(TransitionAnnouncer::class, 'scope'))->getValue($announcer)->of($object);
 
 		$this->assertSame(['register' => '17', 'schema' => '116'], ['register' => $scope->register, 'schema' => $scope->schema]);

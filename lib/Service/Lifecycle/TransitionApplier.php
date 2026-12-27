@@ -51,6 +51,13 @@ final class TransitionApplier {
 	private readonly TransitionSystemRun $systemRun;
 
 	/**
+	 * The parts the apply side and the listing share: subject lookup, permission ask, inputs, save and modes.
+	 *
+	 * @var TransitionEngineParts
+	 */
+	public readonly TransitionEngineParts $parts;
+
+	/**
 	 * The static mode: the actions a declared `transitions` map offers and the move it applies.
 	 *
 	 * @var LifecycleStaticMode
@@ -62,7 +69,6 @@ final class TransitionApplier {
 	 *
 	 * @param TransitionEngineServices $services      The engine's services: the write boundary, the logger, the
 	 *                                                session and the string-type restorer.
-	 * @param TransitionEngineParts    $parts         The subject lookup, the permission ask and the three modes.
 	 * @param Closure                  $loadSchema    The object's schema, or null: fn(ObjectEntity): ?Schema.
 	 * @param Closure                  $annotationFor The schema's lifecycle annotation for the object, or null:
 	 *                                                fn(Schema, ObjectEntity): ?array.
@@ -71,11 +77,12 @@ final class TransitionApplier {
 	 */
 	public function __construct(
 		TransitionEngineServices $services,
-		private readonly TransitionEngineParts $parts,
 		private readonly Closure $loadSchema,
 		private readonly Closure $annotationFor
 	) {
 		$platform          = $services->platform;
+		$this->parts       = new TransitionEngineParts(services: $services, loadSchema: $loadSchema);
+		$parts             = $this->parts;
 		$this->staticMode  = new LifecycleStaticMode(
 			words: $parts->words,
 			inputs: $parts->inputs,

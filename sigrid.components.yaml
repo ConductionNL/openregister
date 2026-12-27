@@ -2636,6 +2636,7 @@ components:
       - ".*/lib/Service/Lifecycle/TransitionAnnouncer[.]php"
       - ".*/lib/Service/Lifecycle/TransitionApplier[.]php"
       - ".*/lib/Service/Lifecycle/TransitionAttempt[.]php"
+      - ".*/lib/Service/Lifecycle/TransitionBoundary[.]php"
       - ".*/lib/Service/Lifecycle/TransitionCommand[.]php"
       - ".*/lib/Service/Lifecycle/TransitionDispatch[.]php"
       - ".*/lib/Service/Lifecycle/TransitionEngine[.]php"

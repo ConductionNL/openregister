@@ -51,19 +51,4 @@ final class TransitionCommand {
 		public readonly TransitionSubmission $submission,
 	) {
 	}//end __construct()
-
-	/**
-	 * The command for one object, action and payload.
-	 *
-	 * @param string               $objectId Object id/uuid/slug.
-	 * @param string               $action   The transition action name.
-	 * @param array<string, mixed> $data     The input values for the transition's declared `inputs`.
-	 *
-	 * @return self The command.
-	 *
-	 * @spec openspec/specs/object-lifecycle/spec.md
-	 */
-	public static function of(string $objectId, string $action, array $data): self {
-		return new self(objectId: $objectId, submission: new TransitionSubmission(action: $action, data: $data));
-	}//end of()
 }//end class

@@ -33,7 +33,6 @@ use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Exception\HookStoppedException;
 use OCA\OpenRegister\Exception\InvalidTransitionInputException;
 use OCA\OpenRegister\Exception\NotAuthorizedException;
-use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use OCP\IUser;
 use InvalidArgumentException;
 use RuntimeException;
@@ -70,13 +69,6 @@ class TransitionEngine implements TransitionEngineInterface {
 	public const SLUG_CONTRACT_FLAG = TransitionEventScope::SLUG_CONTRACT_FLAG;
 
 	/**
-	 * Reads and saves the object.
-	 *
-	 * @var ObjectOperationsInterface
-	 */
-	private readonly ObjectOperationsInterface $objectService;
-
-	/**
 	 * Lists the actions a lifecycle offers, and reads an object's schema and lifecycle.
 	 *
 	 * @var LifecycleActionListing
@@ -84,25 +76,18 @@ class TransitionEngine implements TransitionEngineInterface {
 	private readonly LifecycleActionListing $listing;
 
 	/**
+	 * Opens the automatic-transition boundary around a transition, as its actor or as the system.
+	 *
+	 * @var TransitionBoundary
+	 */
+	private readonly TransitionBoundary $boundary;
+
+	/**
 	 * Applies a named transition once the engine has opened the write boundary.
 	 *
 	 * @var TransitionApplier
 	 */
 	private readonly TransitionApplier $applier;
-
-	/**
-	 * The parts the engine hands its jobs to.
-	 *
-	 * @var TransitionEngineParts
-	 */
-	private readonly TransitionEngineParts $parts;
-
-	/**
-	 * Names the transition for the listeners and wraps the automatic-transition pass.
-	 *
-	 * @var LifecycleWriteBoundary
-	 */
-	private readonly LifecycleWriteBoundary $writeBoundary;
 
 	/**
 	 * Constructor.
@@ -113,24 +98,19 @@ class TransitionEngine implements TransitionEngineInterface {
 	 * @spec openspec/specs/object-lifecycle/spec.md
 	 */
 	public function __construct(TransitionEngineServices $services) {
-		$this->objectService = $services->subjects->objectService;
-		$this->writeBoundary = $services->dispatch->writeBoundary;
-		// The parts read the schema through the listing, which needs the parts' inputs: a closure breaks the cycle.
-		$this->parts   = new TransitionEngineParts(
+		// The apply side reads the schema and the lifecycle through the listing, which shares the apply side's
+		// static mode: the closures break that cycle.
+		$this->applier  = new TransitionApplier(
 			services: $services,
-			loadSchema: fn (ObjectEntity $object): ?Schema => $this->listing->schemaOf(object: $object)
-		);
-		$this->applier = new TransitionApplier(
-			services: $services,
-			parts: $this->parts,
 			loadSchema: fn (ObjectEntity $object): ?Schema => $this->listing->schemaOf(object: $object),
 			annotationFor: fn (Schema $schema, ObjectEntity $object): ?array => $this->listing->annotationFor(schema: $schema, object: $object)
 		);
-		$this->listing = new LifecycleActionListing(
+		$this->listing  = new LifecycleActionListing(
 			services: $services,
-			parts: $this->parts,
+			parts: $this->applier->parts,
 			staticMode: $this->applier->staticMode
 		);
+		$this->boundary = new TransitionBoundary(services: $services, applier: $this->applier);
 	}//end __construct()
 
 
@@ -173,23 +153,8 @@ class TransitionEngine implements TransitionEngineInterface {
 	 */
 	#[\Override]
 	public function transition(string $objectId, string $action, array $data = [], ?IUser $actor = null): ObjectEntity {
-		// OPEN THE AUTOMATIC-TRANSITION BOUNDARY around the whole transition,
-		// not around its save: this transition's own `ObjectTransitionedEvent`
-		// is dispatched after the save returns, and a listener must see the
-		// named move before any automatic move that followed from it. Leaving
-		// the OUTERMOST boundary drains, so the entity answered here is the one
-		// the last automatic move produced, when there was one.
-		$command = TransitionCommand::of(objectId: $objectId, action: $action, data: $data);
-		$move = fn (): ObjectEntity => $this->writeBoundary->around(
-			write: fn (): ObjectEntity => $this->applier->apply(command: $command)
-		);
-		if ($actor === null) {
-			return $move();
-		}
-
-		// The whole move, automatic moves after it included, as the actor
-		// (records-bulk-transition D-1).
-		return $this->objectService->runAs($actor, $move);
+		// The boundary opens around the whole transition, not around its save; see TransitionBoundary.
+		return $this->boundary->asActor(objectId: $objectId, action: $action, data: $data, actor: $actor);
 	}//end transition()
 
 	/**
@@ -238,35 +203,8 @@ class TransitionEngine implements TransitionEngineInterface {
 	 * @spec openspec/specs/object-lifecycle/spec.md
 	 */
 	public function transitionAsSystem(string $objectId, string $action, string $app, array $data = []): ObjectEntity {
-		$command = TransitionCommand::of(objectId: $objectId, action: $action, data: $data);
-		return $this->transitionApprovedBy(command: $command, app: $app);
+		return $this->boundary->asSystem(objectId: $objectId, action: $action, data: $data, app: $app);
 	}//end transitionAsSystem()
-
-	/**
-	 * Apply a named transition as the system, for transitionAsSystem() only.
-	 *
-	 * Private, so no controller and no other class can reach the system path
-	 * except through {@see transitionAsSystem()}.
-	 *
-	 * @param TransitionCommand $command The object id, the action and its input values.
-	 * @param string $app The id of the app taking responsibility for the caller check.
-	 *
-	 * @return ObjectEntity The saved object after the transition.
-	 *
-	 * @throws InvalidArgumentException When `$app` is empty.
-	 *
-	 * @spec openspec/specs/object-lifecycle/spec.md
-	 */
-	private function transitionApprovedBy(TransitionCommand $command, string $app): ObjectEntity {
-		$app = trim($app);
-		if ($app === '') {
-			throw new InvalidArgumentException('A transition run as the system must name the app that approved the caller.');
-		}
-
-		return $this->writeBoundary->around(
-			write: fn (): ObjectEntity => $this->applier->apply(command: $command, asSystemFor: $app)
-		);
-	}//end transitionApprovedBy()
 
 
 
