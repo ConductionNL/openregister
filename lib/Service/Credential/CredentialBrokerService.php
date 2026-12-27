@@ -81,6 +81,7 @@ use OCA\OpenRegister\Service\Sharing\ShareListCheck;
 use OCA\OpenRegister\Service\Sharing\SharePrincipalDeriver;
 use OCA\OpenRegister\Service\WriteCause;
 use OCP\Http\Client\IClientService;
+use OCP\Http\Client\IResponse;
 use OCP\IUser;
 use OCP\IUserSession;
 use Throwable;
@@ -2441,17 +2442,9 @@ class CredentialBrokerService implements CredentialBrokerInterface, CredentialBr
 	 * @spec openspec/specs/credential-broker/spec.md#requirement-upstream-transport-failures-carry-a-secret-free-real-reason
 	 */
 	private function performCall(BrokerCallRun $run, string $url, #[\SensitiveParameter] string $secret): array {
-		$options = [
-			'headers' => $this->injectAuth(run: $run, secret: $secret),
-			'http_errors' => false,
-		];
-		if ($run->body !== null) {
-			$options['body'] = $run->body;
-		}
-
 		try {
-			$client = $this->outbound->clientService->newClient();
-			$response = $client->request($run->method, $url, $options);
+			$client   = $this->outbound->clientService->newClient();
+			$response = $client->request($run->method, $url, $this->requestOptions(run: $run, secret: $secret));
 		} catch (Throwable $e) {
 			// The secret was just injected into these headers a few lines above,
 			// so a transport exception's OWN message can embed it verbatim (e.g.
@@ -2467,6 +2460,37 @@ class CredentialBrokerService implements CredentialBrokerInterface, CredentialBr
 			throw new CredentialUpstreamException(message: 'Upstream request failed: ' . $reason);
 		}
 
+		return self::responseShape(response: $response);
+	}//end performCall()
+
+	/**
+	 * The HTTP client options of an admitted call: its headers with the secret injected, and its body if any.
+	 *
+	 * @param BrokerCallRun $run    The admitted call.
+	 * @param string        $secret The raw secret to inject.
+	 *
+	 * @return array<string, mixed> The client options; `http_errors` is off, so a non-2xx status is returned.
+	 */
+	private function requestOptions(BrokerCallRun $run, #[\SensitiveParameter] string $secret): array {
+		$options = [
+			'headers' => $this->injectAuth(run: $run, secret: $secret),
+			'http_errors' => false,
+		];
+		if ($run->body !== null) {
+			$options['body'] = $run->body;
+		}
+
+		return $options;
+	}//end requestOptions()
+
+	/**
+	 * The upstream response as the broker returns it, with a streamed body read out.
+	 *
+	 * @param IResponse $response The upstream response.
+	 *
+	 * @return array{status: int, headers: array<string, mixed>, body: string} The upstream response.
+	 */
+	private static function responseShape(IResponse $response): array {
 		$rawBody = $response->getBody();
 		if (is_resource($rawBody) === true) {
 			$rawBody = stream_get_contents($rawBody);
@@ -2477,7 +2501,7 @@ class CredentialBrokerService implements CredentialBrokerInterface, CredentialBr
 			'headers' => $response->getHeaders(),
 			'body' => (string)$rawBody,
 		];
-	}//end performCall()
+	}//end responseShape()
 
 	/**
 	 * Describe a transport failure with the credential's secret redacted.
