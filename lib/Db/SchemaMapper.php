@@ -310,7 +310,7 @@ class SchemaMapper extends QBMapper implements SchemaMapperInterface {
 		$this->eventDispatcher    = $services->eventDispatcher;
 		$this->validator          = $services->validator;
 		$this->logger             = $services->logger;
-		$this->configurationCheck = new ConfigurationCheck(calendarDates: $services->calendarDates);
+		$this->configurationCheck = new ConfigurationCheck(calendarDates: $services->calendarDates, shapesBodies: $services->shapesBodies);
 		$this->rowCache           = new SchemaRowCache(cacheFactory: $services->cacheFactory);
 		$this->cacheFactory       = $services->cacheFactory;
 		$this->listAnswers        = new SchemaListAnswerCache(cacheFactory: $services->cacheFactory);

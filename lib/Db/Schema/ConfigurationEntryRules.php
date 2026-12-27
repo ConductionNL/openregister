@@ -20,6 +20,7 @@ namespace OCA\OpenRegister\Db\Schema;
 
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Kernel\Contracts\Core\CalendarDateDeclarationCheckInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\ShaclShapesBodyCheckInterface;
 
 /**
  * Routes one configuration key to the rule that validates or converts its value.
@@ -149,15 +150,28 @@ final class ConfigurationEntryRules {
 	private readonly VocabularyEntries $vocabulary;
 
 	/**
+	 * The check that a shacl slice body parses, when one is bound.
+	 *
+	 * @var ShaclShapesBodyCheckInterface|null
+	 */
+	private readonly ?ShaclShapesBodyCheckInterface $shapesBodies;
+
+	/**
 	 * Constructor.
 	 *
 	 * @param array|null                                 $properties    The schema's declared properties.
 	 * @param CalendarDateDeclarationCheckInterface|null $calendarDates The check of a calendar-provider block's declared dates.
+	 * @param ShaclShapesBodyCheckInterface|null         $shapesBodies  The check that a shacl slice body parses.
 	 *
 	 * @spec openspec/changes/functional-areas-depend-in-one-direction/tasks.md
 	 */
-	public function __construct(?array $properties, ?CalendarDateDeclarationCheckInterface $calendarDates = null) {
-		$this->properties = $properties;
+	public function __construct(
+		?array $properties,
+		?CalendarDateDeclarationCheckInterface $calendarDates=null,
+		?ShaclShapesBodyCheckInterface $shapesBodies=null
+	) {
+		$this->properties   = $properties;
+		$this->shapesBodies = $shapesBodies;
 		$this->values = new ConfigurationValueRules(calendarDates: $calendarDates);
 		$this->vocabulary = new VocabularyEntries();
 	}//end __construct()
@@ -238,7 +252,7 @@ final class ConfigurationEntryRules {
 		}
 
 		if ($key === ShaclConfigurationRule::KEY) {
-			(new ShaclConfigurationRule())->validate(value: $value);
+			(new ShaclConfigurationRule(bodies: $this->shapesBodies))->validate(value: $value);
 			return true;
 		}
 

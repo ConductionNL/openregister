@@ -24,6 +24,7 @@ use Exception;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Exception\ObjectSourceQueryRefusedException;
 use OCA\OpenRegister\Kernel\Contracts\Core\CalendarDateDeclarationCheckInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\ShaclShapesBodyCheckInterface;
 use OCA\OpenRegister\Kernel\Contracts\SchemaConfigurationCheckInterface;
 
 /**
@@ -52,11 +53,15 @@ final class ConfigurationCheck implements SchemaConfigurationCheckInterface {
 	 *                                                                  dates, contributed by Processes (bound in its
 	 *                                                                  registrar); null checks only the block's
 	 *                                                                  required fields.
+	 * @param ShaclShapesBodyCheckInterface|null         $shapesBodies  The check that a shacl slice body parses (the
+	 *                                                                  schema import's RDF parser); null checks the
+	 *                                                                  slices' shape only.
 	 *
 	 * @spec openspec/changes/functional-areas-depend-in-one-direction/tasks.md
 	 */
 	public function __construct(
-		private readonly ?CalendarDateDeclarationCheckInterface $calendarDates = null
+		private readonly ?CalendarDateDeclarationCheckInterface $calendarDates = null,
+		private readonly ?ShaclShapesBodyCheckInterface $shapesBodies = null
 	) {
 	}//end __construct()
 
@@ -78,7 +83,8 @@ final class ConfigurationCheck implements SchemaConfigurationCheckInterface {
 			return null;
 		}
 
-		$validated = (new ConfigurationValidator(properties: $properties, calendarDates: $this->calendarDates))->validate(configuration: $configuration);
+		$validator = new ConfigurationValidator(properties: $properties, calendarDates: $this->calendarDates, shapesBodies: $this->shapesBodies);
+		$validated = $validator->validate(configuration: $configuration);
 
 		return self::nullWhenEmpty(validated: $validated);
 	}//end checked()
@@ -144,7 +150,11 @@ final class ConfigurationCheck implements SchemaConfigurationCheckInterface {
 			return;
 		}
 
-		$validator = new ConfigurationValidator(properties: $schema->getProperties(), calendarDates: $this->calendarDates);
+		$validator = new ConfigurationValidator(
+			properties: $schema->getProperties(),
+			calendarDates: $this->calendarDates,
+			shapesBodies: $this->shapesBodies
+		);
 		try {
 			$validated = $validator->validate(configuration: $unchecked['configuration']);
 		} catch (ObjectSourceQueryRefusedException $refusal) {

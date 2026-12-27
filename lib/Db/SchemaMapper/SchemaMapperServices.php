@@ -27,6 +27,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Db\SchemaMapper;
 
 use OCA\OpenRegister\Kernel\Contracts\Core\CalendarDateDeclarationCheckInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\ShaclShapesBodyCheckInterface;
 use OCA\OpenRegister\Service\Schemas\PropertyValidatorHandlerInterface;
 use OCP\EventDispatcher\IEventDispatcher;
 use OCP\ICacheFactory;
@@ -48,6 +49,8 @@ final readonly class SchemaMapperServices {
 	 * @param ICacheFactory|null                         $cacheFactory    Builds the cross-request row cache; null reads full rows every time.
 	 * @param CalendarDateDeclarationCheckInterface|null $calendarDates   The configuration check's calendar date check (Processes);
 	 *                                                                    null checks only the block's required fields.
+	 * @param ShaclShapesBodyCheckInterface|null         $shapesBodies    The configuration check's shacl slice body check;
+	 *                                                                    null checks the slices' shape only.
 	 *
 	 * @spec openspec/changes/functional-areas-depend-in-one-direction/tasks.md
 	 */
@@ -57,6 +60,7 @@ final readonly class SchemaMapperServices {
 		public LoggerInterface $logger,
 		public ?ICacheFactory $cacheFactory = null,
 		public ?CalendarDateDeclarationCheckInterface $calendarDates = null,
+		public ?ShaclShapesBodyCheckInterface $shapesBodies = null,
 	) {
 	}//end __construct()
 }//end class

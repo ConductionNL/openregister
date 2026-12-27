@@ -27,6 +27,7 @@ use OCA\OpenRegister\Db\MagicMapper\MagicMapperRuntime;
 use OCA\OpenRegister\Db\SchemaMapper\SchemaMapperServices;
 use OCA\OpenRegister\Db\Tenancy\TenancyServices;
 use OCA\OpenRegister\Kernel\Contracts\Core\CalendarDateDeclarationCheckInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\ShaclShapesBodyCheckInterface;
 use OCP\AppFramework\Bootstrap\IRegistrationContext;
 use Psr\Container\ContainerInterface;
 
@@ -85,7 +86,8 @@ final class MapperWiring {
 				validator: $validator,
 				logger: $container->get('Psr\Log\LoggerInterface'),
 				cacheFactory: $container->get('OCP\ICacheFactory'),
-				calendarDates: $container->get(CalendarDateDeclarationCheckInterface::class)
+				calendarDates: $container->get(CalendarDateDeclarationCheckInterface::class),
+				shapesBodies: $container->get(ShaclShapesBodyCheckInterface::class)
 			)
 		);
 	}//end schemaMapper()

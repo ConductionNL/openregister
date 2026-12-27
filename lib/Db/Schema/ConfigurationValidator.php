@@ -21,6 +21,7 @@ namespace OCA\OpenRegister\Db\Schema;
 use InvalidArgumentException;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Kernel\Contracts\Core\CalendarDateDeclarationCheckInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\ShaclShapesBodyCheckInterface;
 use OCA\OpenRegister\Exception\CalendarDateKindException;
 use OCA\OpenRegister\Exception\ObjectSourceQueryRefusedException;
 use OCA\OpenRegister\Service\Dbal\ReadOnlyQueryGuard;
@@ -74,11 +75,16 @@ final class ConfigurationValidator {
 	 *
 	 * @param array|null                                 $properties    The schema's declared properties, which a write-only path must be rooted at.
 	 * @param CalendarDateDeclarationCheckInterface|null $calendarDates The check of a calendar-provider block's declared dates.
+	 * @param ShaclShapesBodyCheckInterface|null         $shapesBodies  The check that a shacl slice body parses.
 	 *
 	 * @spec openspec/changes/functional-areas-depend-in-one-direction/tasks.md
 	 */
-	public function __construct(?array $properties, ?CalendarDateDeclarationCheckInterface $calendarDates = null) {
-		$this->entries = new ConfigurationEntryRules(properties: $properties, calendarDates: $calendarDates);
+	public function __construct(
+		?array $properties,
+		?CalendarDateDeclarationCheckInterface $calendarDates=null,
+		?ShaclShapesBodyCheckInterface $shapesBodies=null
+	) {
+		$this->entries = new ConfigurationEntryRules(properties: $properties, calendarDates: $calendarDates, shapesBodies: $shapesBodies);
 		$this->vocabulary = new AnnotationVocabulary();
 	}//end __construct()
 

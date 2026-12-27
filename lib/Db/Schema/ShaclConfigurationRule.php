@@ -20,6 +20,8 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Db\Schema;
 
+use OCA\OpenRegister\Kernel\Contracts\Core\ShaclShapesBodyCheckInterface;
+
 /**
  * Checks the `shacl` block on every schema save (design 3.1 to 3.3).
  *
@@ -101,6 +103,16 @@ class ShaclConfigurationRule
 	 * @var array<int, string>
 	 */
 	private const FORMATS = ['turtle', 'jsonld'];
+
+	/**
+	 * Constructor.
+	 *
+	 * @param ShaclShapesBodyCheckInterface|null $bodies Refuses a slice body that does not parse; null checks the shape only.
+	 */
+	public function __construct(
+		private readonly ?ShaclShapesBodyCheckInterface $bodies = null,
+	) {
+	}//end __construct()
 
 	/**
 	 * Check a `shacl` block.
@@ -200,6 +212,7 @@ class ShaclConfigurationRule
 		}
 
 		$this->oneOf(value: $slice['format'], allowed: self::FORMATS, path: $path.'.format');
+		$this->bodies?->refuseUnparseable(body: $slice['body'], format: $slice['format'], key: $path);
 		if (is_string($slice['sha256']) === false || preg_match('/^[0-9a-f]{64}$/', $slice['sha256']) !== 1) {
 			throw $this->invalid(key: $path.'.sha256', message: $path.'.sha256 must be a sha256 in lower-case hex.');
 		}
