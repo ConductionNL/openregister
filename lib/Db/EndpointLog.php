@@ -203,13 +203,7 @@ class EndpointLog extends Entity implements JsonSerializable {
 				$value = [];
 			}
 
-			$method = 'set' . ucfirst($key);
-
-			try {
-				$this->$method($value);
-			} catch (\Exception $exception) {
-				// Keys without a setter on this entity are ignored, as in the other entity hydrators.
-			}
+			$this->setByKey(key: $key, value: $value);
 		}
 
 		// Recalculate size after hydration to ensure it reflects current data.
@@ -217,6 +211,24 @@ class EndpointLog extends Entity implements JsonSerializable {
 
 		return $this;
 	}//end hydrate()
+
+	/**
+	 * Set one field through its setter; a key without a setter is ignored, as in the other entity hydrators.
+	 *
+	 * @param string $key   The field name.
+	 * @param mixed  $value The value.
+	 *
+	 * @return void
+	 */
+	private function setByKey(string $key, mixed $value): void {
+		$method = 'set' . ucfirst($key);
+
+		try {
+			$this->$method($value);
+		} catch (\Exception $exception) {
+			// Keys without a setter on this entity are ignored, as in the other entity hydrators.
+		}
+	}//end setByKey()
 
 	/**
 	 * Calculate and set the size of this log entry
