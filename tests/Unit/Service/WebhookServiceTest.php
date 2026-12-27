@@ -285,7 +285,7 @@ class WebhookServiceTest extends TestCase {
 	 * Invoke a method on the service, or on the collaborator that took it over.
 	 *
 	 * The payload methods moved to WebhookPayloadBuilder (build) and WebhookMappingRunner (apply,
-	 * getShortEventName), the interception selection to WebhookInterceptionTargets; the old names
+	 * getShortEventName), the interception selection to WebhookInterceptionTargets, the filters to WebhookPayloadFilter; the old names
 	 * still reach them.
 	 *
 	 * @param object $object     The service
@@ -308,6 +308,12 @@ class WebhookServiceTest extends TestCase {
 			'matchesInterception' => 'matchesInterception',
 		];
 		$target = $object;
+		$filters = ['passesFilters' => 'passes', 'filterMatches' => 'filterMatches', 'getNestedValue' => 'getNestedValue'];
+		if (isset($filters[$methodName]) === true) {
+			$target = (new \ReflectionProperty(class: $object, property: 'payloadFilter'))->getValue($object);
+			$methodName = $filters[$methodName];
+		}
+
 		if (isset($targets[$methodName]) === true) {
 			$target = (new \ReflectionMethod(objectOrMethod: $object, method: 'interceptionTargets'))->invoke($object);
 			$methodName = $targets[$methodName];

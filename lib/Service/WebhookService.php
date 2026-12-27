@@ -102,6 +102,13 @@ class WebhookService {
 	private ?WebhookInterceptionTargets $interceptionTargets = null;
 
 	/**
+	 * Matches an event payload against a webhook's filters.
+	 *
+	 * @var WebhookPayloadFilter
+	 */
+	private readonly WebhookPayloadFilter $payloadFilter;
+
+	/**
 	 * Constructor
 	 *
 	 * @param WebhookStores           $stores           Webhook, log and mapping stores
@@ -117,6 +124,7 @@ class WebhookService {
 		private readonly LoggerInterface $logger,
 		private readonly ?DependencyBreakerInterface $breakers = null,
 	) {
+		$this->payloadFilter = new WebhookPayloadFilter();
 		$this->initializeHttpClient();
 	}//end __construct()
 
@@ -660,7 +668,7 @@ class WebhookService {
 		}
 
 		return OwnedWebhookView::mayQueue(webhook: $webhook, eventName: $eventName) === false
-			|| $this->passesFilters(webhook: $webhook, payload: $payload) === false;
+			|| $this->payloadFilter->passes(webhook: $webhook, payload: $payload) === false;
 	}//end ownedWebhookSkipsEvent()
 
 	/**
@@ -988,79 +996,12 @@ class WebhookService {
 			return '[WebhookService] Webhook is disabled, skipping delivery';
 		}
 
-		if ($this->passesFilters(webhook: $webhook, payload: $payload) === false) {
+		if ($this->payloadFilter->passes(webhook: $webhook, payload: $payload) === false) {
 			return '[WebhookService] Webhook filters did not match, skipping delivery';
 		}
 
 		return null;
 	}//end deliverySkipReason()
-
-	/**
-	 * Check if payload passes webhook filters
-	 *
-	 * @param Webhook $webhook Webhook configuration
-	 * @param array $payload Event payload
-	 *
-	 * @return bool
-	 */
-	private function passesFilters(Webhook $webhook, array $payload): bool {
-		$filters = $webhook->getFiltersArray();
-
-		if (empty($filters) === true) {
-			return true;
-		}
-
-		foreach ($filters as $key => $value) {
-			// Support dot notation for nested keys.
-			$actualValue = $this->getNestedValue(array: $payload, key: $key);
-			if ($this->filterMatches(expected: $value, actual: $actualValue) === false) {
-				return false;
-			}
-		}
-
-		return true;
-	}//end passesFilters()
-
-	/**
-	 * Whether one payload value satisfies one filter value.
-	 *
-	 * @param mixed $expected The filter value; a list means "one of these" (loose comparison).
-	 * @param mixed $actual   The payload value.
-	 *
-	 * @return bool
-	 */
-	private function filterMatches(mixed $expected, mixed $actual): bool {
-		// If filter value is array, check if actual value is in array.
-		if (is_array($expected) === true) {
-			return in_array($actual, $expected);
-		}
-
-		return $actual === $expected;
-	}//end filterMatches()
-
-	/**
-	 * Get nested value from array using dot notation
-	 *
-	 * @param array $array Array to search
-	 * @param string $key Dot-notated key
-	 *
-	 * @return mixed
-	 *
-	 * @spec openspec/specs/webhook-payload-mapping/spec.md
-	 */
-	private function getNestedValue(array $array, string $key) {
-		$keys = explode('.', $key);
-
-		foreach ($keys as $k) {
-			if (isset($array[$k]) === false) {
-				return null;
-			}
-
-			$array = $array[$k];
-		}
-
-		return $array;
-	}//end getNestedValue()
 
 	/**
 	 * The payload a delivery of this webhook would send for one event, without sending it
