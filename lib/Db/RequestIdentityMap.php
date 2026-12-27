@@ -116,18 +116,34 @@ final class RequestIdentityMap {
 	public function idsNotHeld(array $ids, bool $multitenancy): array {
 		$missing = [];
 		foreach ($ids as $id) {
-			$isId = (is_int($id) === true || (is_string($id) === true && ctype_digit($id) === true));
-			if ($isId === false || (int)$id <= 0) {
+			$id = self::positiveId(value: $id);
+			if ($id === 0) {
 				continue;
 			}
 
-			if ($this->get(identifier: (int)$id, multitenancy: $multitenancy) === null) {
-				$missing[(int)$id] = (int)$id;
+			if ($this->get(identifier: $id, multitenancy: $multitenancy) === null) {
+				$missing[$id] = $id;
 			}
 		}
 
 		return array_values($missing);
 	}//end idsNotHeld()
+
+	/**
+	 * A value as a database id: an int or a digit string above zero; 0 for anything else.
+	 *
+	 * @param mixed $value The value.
+	 *
+	 * @return int
+	 */
+	private static function positiveId(mixed $value): int {
+		$isId = (is_int($value) === true || (is_string($value) === true && ctype_digit($value) === true));
+		if ($isId === false) {
+			return 0;
+		}
+
+		return max(0, (int)$value);
+	}//end positiveId()
 
 	/**
 	 * Remember an entity under the identifier asked for and its own aliases.

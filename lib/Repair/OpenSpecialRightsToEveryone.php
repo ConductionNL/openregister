@@ -105,22 +105,20 @@ class OpenSpecialRightsToEveryone implements IRepairStep {
 		}
 
 		try {
-			[$changed, $organisations] = $this->openEveryRight();
+			$totals = $this->openEveryRight();
 		} catch (Throwable $e) {
 			$this->reportUnfinished(output: $output, error: $e);
 			return;
 		}
 
 		$this->appConfig->setValueBool('openregister', self::DONE_KEY, true);
-		$output->info($this->summary(changed: $changed, organisations: $organisations));
+		$output->info($this->summary(changed: $totals['changed'], organisations: $totals['organisations']));
 	}//end run()
 
 	/**
-	 * Open every right that is open by default to everyone, in every organisation.
+	 * Write `*` under every default-open right in every organisation.
 	 *
-	 * @return array{0: int, 1: int} The lists written to, and the organisations the last right was opened in.
-	 *
-	 * @throws Throwable When opening a right fails; the rights before it stay open.
+	 * @return array{changed: int, organisations: int} Lists changed and organisations seen.
 	 */
 	private function openEveryRight(): array {
 		$changed       = 0;
@@ -131,7 +129,7 @@ class OpenSpecialRightsToEveryone implements IRepairStep {
 			$organisations  = $answer['organisations'];
 		}
 
-		return [$changed, $organisations];
+		return ['changed' => $changed, 'organisations' => $organisations];
 	}//end openEveryRight()
 
 	/**
@@ -151,12 +149,12 @@ class OpenSpecialRightsToEveryone implements IRepairStep {
 	}//end reportUnfinished()
 
 	/**
-	 * The line the repair reports after opening the rights.
+	 * The line the step prints when it finished.
 	 *
-	 * @param integer $changed       The lists written to.
-	 * @param integer $organisations The organisations.
+	 * @param int $changed       Lists that gained `*`.
+	 * @param int $organisations Organisations seen.
 	 *
-	 * @return string
+	 * @return string The message.
 	 */
 	private function summary(int $changed, int $organisations): string {
 		return sprintf(
