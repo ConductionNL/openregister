@@ -36,7 +36,6 @@ use OCA\OpenRegister\ContextChat\ContextChatRegistrar;
 use OCA\OpenRegister\Db\DbRegistrar;
 use OCA\OpenRegister\Db\MapperRegistrar;
 use OCA\OpenRegister\Db\PlatformMapperRegistrar;
-use OCA\OpenRegister\Db\ConfigurationMapperRegistrar;
 use OCA\OpenRegister\Db\ComplianceMapperRegistrar;
 use OCA\OpenRegister\Db\IntegrationsMapperRegistrar;
 use OCA\OpenRegister\Db\ProcessesMapperRegistrar;
@@ -50,7 +49,6 @@ use OCA\OpenRegister\Files\FilesRegistrar;
 use OCA\OpenRegister\Mcp\McpRegistrar;
 use OCA\OpenRegister\Search\SearchRegistrar;
 use OCA\OpenRegister\Notifications\NotificationsRegistrar;
-use OCA\OpenRegister\Service\ContractBindingsRegistrar;
 use OCA\OpenRegister\Service\Flow\FlowRegistrar;
 use OCA\OpenRegister\Service\Integration\IntegrationRegistrar;
 use OCA\OpenRegister\Service\ObjectSource\ObjectSourceRegistrar;
@@ -200,13 +198,13 @@ class Application extends App implements IBootstrap {
 	 * @SuppressWarnings(PHPMD.StaticAccess) The registrars are stateless boot-time registration steps.
 	 */
 	private function registerBindingsAndMappers(IRegistrationContext $context): void {
-		ContractBindingsRegistrar::register(context: $context);
+		ConfigurationServiceRegistrar::contracts(context: $context);
 		PlatformServiceRegistrar::register(context: $context);
 		NotificationsServiceRegistrar::register(context: $context);
 		ComplianceServiceRegistrar::register(context: $context);
 		DbRegistrar::register(context: $context);
 		PlatformMapperRegistrar::register(context: $context);
-		ConfigurationMapperRegistrar::register(context: $context);
+		ConfigurationServiceRegistrar::mappers(context: $context);
 		ComplianceMapperRegistrar::register(context: $context);
 		IntegrationsMapperRegistrar::register(context: $context);
 		ProcessesMapperRegistrar::register(context: $context);
