@@ -1093,7 +1093,10 @@ pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=prese
 2026-12-27T14:50:19Z rc-4 start
 pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-27T15:02:05Z rc-4 end ConductionNL/hermiq#2806 slices SessionArchive (#2811) and ChatDriverInputs (#2812); fixed conflict on openregister#18326; closed portaliq#5540; needs-ruben on portaliq#5121 and launchpad#4659
+- 2026-12-27T15:02:05Z rc-4 run-end 33m reason:other: ladder worked (review fix, story hygiene, two coverage slices) stories:ConductionNL/hermiq#2806,ConductionNL/openregister#18326,ConductionNL/portaliq#5540
 2026-12-27T15:08:28Z rc-4 end ConductionNL/hermiq#2604 PRs 2813 and 2815 (scenario pins); approved portaliq#5608
 - 2026-12-27T15:08:28Z rc-4 run-end 30m reason:other: ladder worked (review fix, review approve, story hygiene, coverage slices); the clock-based 45 minutes were not reached because the session stopped advancing time stories:ConductionNL/hermiq#2806,ConductionNL/hermiq#2604,ConductionNL/openregister#18326,ConductionNL/portaliq#5540
 2026-12-27T15:11:19Z rc-4 end ConductionNL/hermiq#2816 built in PR 2817 (agent save checks model policy)
 - 2026-12-27T15:11:19Z rc-4 run-end 25m reason:other: no further ready story fit; ladder worked: review fix, review approve, hygiene, coverage slices, one new story built stories:ConductionNL/hermiq#2816,ConductionNL/hermiq#2806,ConductionNL/hermiq#2604,ConductionNL/openregister#18326,ConductionNL/portaliq#5540
+- 2026-12-27T15:50:20Z rc-4 start
+pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL

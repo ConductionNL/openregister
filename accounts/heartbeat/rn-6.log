@@ -136,3 +136,5 @@ pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=prese
 - 2026-12-27T13:35:44Z rn-6 run-end 42m reason:other: story progress, review queue empty stories:ConductionNL/nextcloud-vue#3662,ConductionNL/portaliq#5589
 2026-12-27T15:08:52Z rn-6 start
 pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-27T15:43:30Z rn-6 end ConductionNL/portaliq#5083 slices #5623 #5624 #5627 #5630 #5633 #5634 opened; 11 reviews posted (9 approve, 2 changes on superseded openregister refactors)
+- 2026-12-27T15:43:30Z rn-6 run-end 40m reason:other: queue empty and the coverage slices done within the time, ladder worked to the end stories:ConductionNL/portaliq#5083,ConductionNL/portaliq#5084,ConductionNL/portaliq#5629

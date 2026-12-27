@@ -445,3 +445,9 @@ launchpad#4756@36fc2f0d
 launchpad#4755@6ede5376
 launchpad#4755@ae796593
 launchpad#4756@36f557e3
+opencatalogi#3942@edca6159
+launchpad#4755@bb619171
+portaliq#4847@4d72dee2
+decidiq#3269@e6d8dd8f
+stackiq#3094@7e62aed8
+launchpad#4755@f1e4deb7
