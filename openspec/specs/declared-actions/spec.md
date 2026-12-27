@@ -358,9 +358,11 @@ The action's own authorisation SHALL govern; the flow SHALL NOT widen it.
 - **GIVEN** the same action and a user without its right
 - **WHEN** the user invokes it
 - **THEN** the response is 403 and no run is queued
+- @e2e exclude covered by tests/Unit/Service/ObjectAction/ObjectActionRunnerTest.php::testNoRightIs403BeforeAnythingElse and tests/Unit/Service/ObjectAction/ObjectActionRunnerGoldenTest.php::testRefusalsInOrderWithTheirExactAnswers (403 before the flow is asked to run) (phpunit)
 
 #### Scenario: a bulk macro reports per object
 
 - **GIVEN** a selection of three cases, one of which the flow refuses
 - **WHEN** the action is invoked on the selection
 - **THEN** the summary reads two succeeded, one failed with its reason, and `next` is `list`
+- @e2e exclude covered by tests/Unit/Controller/ObjectActionsControllerTest.php::testASelectionRunsEachObjectThroughTheSinglePath (the summary counts, the refused object's reason and `next` is `list`) (phpunit)
