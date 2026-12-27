@@ -444,7 +444,7 @@ class GraphQLResolver implements GraphQLObjectResolverInterface {
 			$loaded = $this->objects->relationHandler->bulkLoadRelationshipsBatched($uuids);
 
 			foreach ($loaded as $key => $object) {
-				$this->relationCache[$key] = $this->objectToArray(object: $object);
+				$this->relationCache[(string) $key] = $this->objectToArray(object: $object);
 			}
 		} catch (\Exception $e) {
 			$this->logger->warning('GraphQL relation batch load failed: ' . $e->getMessage());

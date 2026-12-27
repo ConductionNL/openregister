@@ -2561,7 +2561,7 @@ class RegistersController extends Controller implements EnvelopedDefinitionContr
 		$register = $this->registerService->find($id);
 		$mergedSchemaArray = array_merge($register->getSchemas(), $createdSchemas);
 		$register->setSchemas(array_keys(array_flip($mergedSchemaArray)));
-		$this->registerService->updateFromArray(id: $id, data: $register->jsonSerialize());
+		$this->registerService->updateFromArray(id: (int) $register->getId(), data: $register->jsonSerialize());
 	}//end addCreatedSchemasToRegister()
 
 	/**
