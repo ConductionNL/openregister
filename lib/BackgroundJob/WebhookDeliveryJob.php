@@ -215,6 +215,19 @@ class WebhookDeliveryJob extends QueuedJob {
 			return $webhook->forTarget(url: $target);
 		}
 
+		$this->logTargetMismatch(argument: $argument, webhook: $webhook);
+		return null;
+	}//end targetOf()
+
+	/**
+	 * Log a delivery dropped because its target does not match how the webhook delivers.
+	 *
+	 * @param array   $argument The job argument.
+	 * @param Webhook $webhook  The webhook.
+	 *
+	 * @return void
+	 */
+	private function logTargetMismatch(array $argument, Webhook $webhook): void {
 		$this->logger->warning(
 			message: '[WebhookDeliveryJob] Dropped a delivery whose target does not match the webhook',
 			context: [
@@ -225,8 +238,7 @@ class WebhookDeliveryJob extends QueuedJob {
 				'per_target' => $webhook->deliversPerTarget(),
 			]
 		);
-		return null;
-	}//end targetOf()
+	}//end logTargetMismatch()
 
 	/**
 	 * Build the delivery for the job's event and attempt.

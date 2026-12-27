@@ -149,27 +149,55 @@ class IntegrationsCapability implements ICapability {
 		$isAdmin = $this->currentUserIsAdmin();
 		$key     = $this->cacheKey(isAdmin: $isAdmin);
 
-		if ($key !== null) {
-			$cached = $this->services->cache?->get($key);
-			if (is_array($cached) === true
-				&& is_array($cached['registered'] ?? null) === true
-				&& is_array($cached['providers'] ?? null) === true
-			) {
-				return ['registered' => $cached['registered'], 'providers' => $cached['providers']];
-			}
+		$cached = $this->cachedRows(key: $key);
+		if ($cached !== null) {
+			return $cached;
 		}
 
-		$rows = [
-			'registered' => $this->registry->listIds(),
-			'providers' => $this->providerRows(isAdmin: $isAdmin),
-		];
+		return $this->remember(
+			key: $key,
+			rows: ['registered' => $this->registry->listIds(), 'providers' => $this->providerRows(isAdmin: $isAdmin)]
+		);
+	}//end registryRows()
 
+	/**
+	 * Cache the registry rows under the key, when there is one.
+	 *
+	 * @param string|null                                $key  The cache key, or null when the rows are not cached.
+	 * @param array{registered: array, providers: array} $rows The rows.
+	 *
+	 * @return array{registered: array, providers: array} The same rows.
+	 */
+	private function remember(?string $key, array $rows): array {
 		if ($key !== null) {
 			$this->services->cache?->set($key, $rows, self::CACHE_TTL);
 		}
 
 		return $rows;
-	}//end registryRows()
+	}//end remember()
+
+	/**
+	 * The registry rows cached under the key, or null when there is no key or no well-formed cached entry.
+	 *
+	 * @param string|null $key The cache key, or null when the rows are not cached.
+	 *
+	 * @return array{registered: array, providers: array}|null
+	 */
+	private function cachedRows(?string $key): ?array {
+		if ($key === null) {
+			return null;
+		}
+
+		$cached = $this->services->cache?->get($key);
+		if (is_array($cached) === true
+			&& is_array($cached['registered'] ?? null) === true
+			&& is_array($cached['providers'] ?? null) === true
+		) {
+			return ['registered' => $cached['registered'], 'providers' => $cached['providers']];
+		}
+
+		return null;
+	}//end cachedRows()
 
 	/**
 	 * The cache key for this reader, or null when nothing is cached.
