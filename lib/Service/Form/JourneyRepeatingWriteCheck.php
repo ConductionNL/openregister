@@ -77,6 +77,13 @@ final class JourneyRepeatingWriteCheck {
 	public const BUNDLE_TWICE = 'write-bundle-twice';
 
 	/**
+	 * The checks of `targetBy` and `targets`.
+	 *
+	 * @var JourneyWriteTargetCheck
+	 */
+	private readonly JourneyWriteTargetCheck $targets;
+
+	/**
 	 * Constructor.
 	 *
 	 * @param IL10N $l10n Translations, for findings an author reads.
@@ -84,6 +91,7 @@ final class JourneyRepeatingWriteCheck {
 	public function __construct(
 		private readonly IL10N $l10n,
 	) {
+		$this->targets = new JourneyWriteTargetCheck(l10n: $l10n);
 	}//end __construct()
 
 	/**
@@ -143,32 +151,8 @@ final class JourneyRepeatingWriteCheck {
 	 * @spec openspec/changes/or-form-and-journey-registry/specs/form-and-journey-registry/spec.md#requirement-a-journey-write-may-repeat-per-list-item-each-item-to-its-own-target-req-fjr-009
 	 */
 	public function targetsOf(array $write): array {
-		$targets = ($write['targets'] ?? null);
-		if (is_array($targets) === false || $targets === [] || array_is_list($targets) === true) {
-			return [];
-		}
-
-		return self::targetMap(targets: $targets);
+		return $this->targets->targetsOf(write: $write);
 	}//end targetsOf()
-
-	/**
-	 * The targets keyed by their value as text, a target that is no array read as none.
-	 *
-	 * @param array<mixed> $targets The targets, keyed by value.
-	 *
-	 * @return array<string, array<mixed>> The targets.
-	 */
-	private static function targetMap(array $targets): array {
-		$out = [];
-		foreach ($targets as $value => $target) {
-			$out[(string)$value] = [];
-			if (is_array($target) === true) {
-				$out[(string)$value] = $target;
-			}
-		}
-
-		return $out;
-	}//end targetMap()
 
 	/**
 	 * Whether a write repeats: it names a list answer in `forEach`.
@@ -202,9 +186,7 @@ final class JourneyRepeatingWriteCheck {
 		return array_merge(
 			$this->forEachFindings(write: $write, stepId: $stepId, list: $list),
 			$this->targetsWithoutForEachFindings(write: $write, repeats: $repeats),
-			$this->targetByMissingFindings(write: $write),
-			$this->invalidTargetFindings(write: $write),
-			$this->missingTargetFindings(write: $write, list: $list),
+			$this->targets->findings(write: $write, list: $list),
 			$this->bundleFindings(write: $write, repeats: $repeats, bundles: $bundles)
 		);
 	}//end writeFindings()
@@ -296,84 +278,6 @@ final class JourneyRepeatingWriteCheck {
 	}//end targetsWithoutForEachFindings()
 
 	/**
-	 * `targets` without the `targetBy` item field that picks one.
-	 *
-	 * @param array<string, mixed> $write The write.
-	 *
-	 * @return list<array<string, string>> The findings.
-	 */
-	private function targetByMissingFindings(array $write): array {
-		if (array_key_exists('targets', $write) === false || trim((string)($write['targetBy'] ?? '')) !== '') {
-			return [];
-		}
-
-		return [$this->finding(code: self::TARGET_BY_MISSING, message: $this->l10n->t('Name the item field that picks the target, usually the product.'))];
-	}//end targetByMissingFindings()
-
-	/**
-	 * A target without a register or a schema, named by its value.
-	 *
-	 * @param array<string, mixed> $write The write.
-	 *
-	 * @return list<array<string, string>> The findings.
-	 */
-	private function invalidTargetFindings(array $write): array {
-		$findings = [];
-		foreach ($this->targetsOf(write: $write) as $value => $target) {
-			if (trim((string)($target['register'] ?? '')) === '' || trim((string)($target['schema'] ?? '')) === '') {
-				$findings[] = $this->finding(
-					code: self::TARGET_INVALID,
-					message: $this->l10n->t('%s: the target needs a register and a schema.', [$value]),
-					product: $value
-				);
-			}
-		}
-
-		return $findings;
-	}//end invalidTargetFindings()
-
-	/**
-	 * A value the list can hold for the `targetBy` field that has no target, named by the value.
-	 *
-	 * @param array<string, mixed> $write The write.
-	 * @param JourneyListField|null $list The list it repeats over, when that is one.
-	 *
-	 * @return list<array<string, string>> The findings.
-	 */
-	private function missingTargetFindings(array $write, ?JourneyListField $list): array {
-		$targetBy = trim((string)($write['targetBy'] ?? ''));
-		if ($list === null || $targetBy === '' || array_key_exists('targets', $write) === false) {
-			return [];
-		}
-
-		$targets  = $this->targetsOf(write: $write);
-		$findings = [];
-		foreach ($list->valuesOf(itemField: $targetBy) as $value) {
-			if (array_key_exists($value, $targets) === false) {
-				$findings[] = $this->missingTargetFinding(value: $value, targetBy: $targetBy);
-			}
-		}
-
-		return $findings;
-	}//end missingTargetFindings()
-
-	/**
-	 * The finding of one value the list can hold that has no target.
-	 *
-	 * @param string $value    The value.
-	 * @param string $targetBy The item field it is a value of.
-	 *
-	 * @return array<string, string> The finding.
-	 */
-	private function missingTargetFinding(string $value, string $targetBy): array {
-		return $this->finding(
-			code: self::TARGET_MISSING,
-			message: $this->l10n->t('%1$s can be chosen for %2$s, but the write has no target for it.', [$value, $targetBy]),
-			product: $value
-		);
-	}//end missingTargetFinding()
-
-	/**
 	 * The findings of a write's `bundle`.
 	 *
 	 * @param array<string, mixed> $write   The write.
@@ -402,18 +306,12 @@ final class JourneyRepeatingWriteCheck {
 	/**
 	 * One finding.
 	 *
-	 * @param string      $code    The code.
-	 * @param string      $message What the author reads.
-	 * @param string|null $product The target value it is about, when it is about one.
+	 * @param string $code    The code.
+	 * @param string $message What the author reads.
 	 *
-	 * @return array<string, string> The finding: code, message and product when given.
+	 * @return array<string, string> The finding: code and message.
 	 */
-	private function finding(string $code, string $message, ?string $product=null): array {
-		$finding = ['code' => $code, 'message' => $message];
-		if ($product !== null) {
-			$finding['product'] = $product;
-		}
-
-		return $finding;
+	private function finding(string $code, string $message): array {
+		return ['code' => $code, 'message' => $message];
 	}//end finding()
 }//end class
