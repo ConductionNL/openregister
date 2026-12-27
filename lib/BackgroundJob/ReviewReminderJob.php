@@ -90,10 +90,7 @@ class ReviewReminderJob extends TimedJob {
 			$handler = $this->container->get(ArchivalSettingsInterface::class);
 			$settings = $handler->getArchivalSettingsOnly();
 			$frequency = (string)($settings['reviewReminderFrequency'] ?? self::DEFAULT_FREQUENCY);
-
-			$now = new DateTimeImmutable('@0');
-			$then = $now->add(new DateInterval($frequency));
-			$seconds = ($then->getTimestamp() - $now->getTimestamp());
+			$seconds = self::secondsIn(frequency: $frequency);
 
 			if ($seconds <= 0) {
 				return self::DEFAULT_INTERVAL;
@@ -104,6 +101,22 @@ class ReviewReminderJob extends TimedJob {
 			return self::DEFAULT_INTERVAL;
 		}//end try
 	}//end intervalSeconds()
+
+	/**
+	 * The length of an ISO-8601 duration, in seconds, counted from the epoch.
+	 *
+	 * @param string $frequency The duration, such as P1M.
+	 *
+	 * @return int The seconds; zero or less for an empty or negative duration.
+	 *
+	 * @throws Exception When the duration cannot be parsed.
+	 */
+	private static function secondsIn(string $frequency): int {
+		$now = new DateTimeImmutable('@0');
+		$then = $now->add(new DateInterval($frequency));
+
+		return ($then->getTimestamp() - $now->getTimestamp());
+	}//end secondsIn()
 
 	/**
 	 * Remind every reviewer holding work that has waited long enough.
