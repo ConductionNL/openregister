@@ -23,6 +23,7 @@ namespace OCA\OpenRegister\Tests\Unit\Service;
 use OCA\OpenRegister\AppInfo\Application;
 use OCA\OpenRegister\Kernel\Contracts\Core\AccessLinkMinterInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\FilterPlaceholdersInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectOwnershipInterface;
 use OCA\OpenRegister\Kernel\Contracts\PropertySearchProfileInterface;
 use OCA\OpenRegister\Kernel\Contracts\SemanticProvidersInterface;
 use OCA\OpenRegister\Search\Service\Search\PlaceholderResolver;
@@ -31,6 +32,7 @@ use OCA\OpenRegister\Search\Service\Search\PropertySearchProfile;
 use OCA\OpenRegister\Service\ContractBindings;
 use OCA\OpenRegister\Service\CoreServiceBindings;
 use OCA\OpenRegister\Service\SemanticProviderCatalogue;
+use OCA\OpenRegister\Service\Rbac\ObjectOwnershipService;
 use OCA\OpenRegister\Service\ServiceRegistrar;
 use OCA\OpenRegister\Service\Sharing\AccessLinkService;
 use OCA\OpenRegister\Tests\Unit\AppHost\RecordingRegistrationContext;
@@ -84,6 +86,15 @@ final class CoreServiceBindingsTest extends TestCase {
 	public function testTheMintingContractResolvesToTheAccessLinkService(): void {
 		$this->assertSame(AccessLinkService::class, CoreServiceBindings::BINDINGS[AccessLinkMinterInterface::class]);
 	}//end testTheMintingContractResolvesToTheAccessLinkService()
+
+	/**
+	 * The ownership contract, which the example sets call to hand an object over, resolves to the ownership service.
+	 *
+	 * @return void
+	 */
+	public function testTheOwnershipContractResolvesToTheOwnershipService(): void {
+		$this->assertSame(ObjectOwnershipService::class, CoreServiceBindings::BINDINGS[ObjectOwnershipInterface::class]);
+	}//end testTheOwnershipContractResolvesToTheOwnershipService()
 
 	/**
 	 * The app registers each Core id exactly once, as an alias of its class, so it resolves to that class's shared instance.

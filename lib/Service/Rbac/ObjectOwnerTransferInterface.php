@@ -22,12 +22,14 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Rbac;
 
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectOwnershipInterface;
+
 /**
  * Claims, assigns, releases and reassigns the owner of objects.
  *
  * One role of ObjectOwnershipServiceInterface: a caller that needs only this role types against it.
  */
-interface ObjectOwnerTransferInterface {
+interface ObjectOwnerTransferInterface extends ObjectOwnershipInterface {
 	/**
 	 * Take ownership of one record, as the acting user.
 	 *

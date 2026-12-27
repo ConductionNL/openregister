@@ -351,6 +351,7 @@ use OCA\OpenRegister\Service\Sharing\AccessLinkActsInterface;
 use OCA\OpenRegister\Service\Sharing\AccessLinkMintGuard;
 use OCA\OpenRegister\Service\Sharing\AccessLinkMintGuardInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\AccessLinkMinterInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectOwnershipInterface;
 use OCA\OpenRegister\Service\Sharing\AccessLinkService;
 use OCA\OpenRegister\Service\Sharing\AccessLinkServiceInterface;
 use OCA\OpenRegister\Kernel\Contracts\ObjectAccessLinksInterface;
@@ -631,6 +632,7 @@ final class CoreServiceBindings {
 		CoreObjectGrantResolverInterface::class => ObjectGrantResolver::class,
 		ObjectGrantsReportInterface::class => ObjectGrantsReport::class,
 		ObjectOwnershipServiceInterface::class => ObjectOwnershipService::class,
+		ObjectOwnershipInterface::class => ObjectOwnershipService::class,
 		RecordOwnerAssignmentInterface::class => RecordOwnerAssignment::class,
 		ObjectScopeResolverInterface::class => ObjectScopeResolver::class,
 		\OCA\OpenRegister\Kernel\Contracts\Core\SchemaReferenceResolverInterface::class

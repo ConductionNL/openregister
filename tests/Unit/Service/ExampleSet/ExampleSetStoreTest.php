@@ -27,7 +27,7 @@ use OCA\OpenRegister\Tests\Support\RealObjectEntity;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Service\Lifecycle\LifecycleActionContext;
-use OCA\OpenRegister\Service\Rbac\ObjectOwnershipService;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectOwnershipInterface;
 use OCA\OpenRegister\Service\Rbac\OwnershipReassignment;
 use OCA\OpenRegister\Service\SystemOperationContext;
 use OCA\OpenRegister\Service\ExampleSet\ExampleSetStore;
@@ -355,7 +355,7 @@ class ExampleSetStoreTest extends TestCase {
 			false
 		)->willReturn($saved);
 		$system    = [];
-		$ownership = $this->createMock(ObjectOwnershipService::class);
+		$ownership = $this->createMock(ObjectOwnershipInterface::class);
 		$ownership->method('reassign')->willReturnCallback(
 			static function (array $identifiers, OwnershipReassignment $reassignment) use (&$system): array {
 				$system[] = (new SystemOperationContext())->isActive();
@@ -365,7 +365,7 @@ class ExampleSetStoreTest extends TestCase {
 		$container = $this->createMock(ContainerInterface::class);
 		$container->method('get')->willReturnCallback(static fn (string $id): object => match ($id) {
 			\OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface::class          => $objects,
-			ObjectOwnershipService::class => $ownership,
+			ObjectOwnershipInterface::class => $ownership,
 		});
 		$store = new ExampleSetStore(container: $container, logger: $this->createMock(LoggerInterface::class));
 

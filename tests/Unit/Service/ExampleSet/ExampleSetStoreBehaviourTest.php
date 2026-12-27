@@ -35,7 +35,7 @@ use OCA\OpenRegister\Service\ExampleSet\ObjectCheck;
 use OCA\OpenRegister\Service\Lifecycle\LifecycleActionContext;
 use OCA\OpenRegister\Service\Object\ValidateObject;
 use OCA\OpenRegister\Service\ObjectService;
-use OCA\OpenRegister\Service\Rbac\ObjectOwnershipService;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectOwnershipInterface;
 use OCP\AppFramework\Db\DoesNotExistException;
 use Opis\JsonSchema\ValidationResult;
 use PHPUnit\Framework\MockObject\MockObject;
@@ -383,13 +383,13 @@ class ExampleSetStoreBehaviourTest extends TestCase {
 	}
 
 	public function testAHandOverThatThrowsOrFailsSeveralTimesNamesEveryReason(): void {
-		$ownership = $this->createMock(ObjectOwnershipService::class);
+		$ownership = $this->createMock(ObjectOwnershipInterface::class);
 		$ownership->method('reassign')->willReturnOnConsecutiveCalls(
 			$this->throwException(new RuntimeException('not an admin')),
 			['failed' => [['reason' => 'a'], ['reason' => 'b']]],
 			[]
 		);
-		$store = $this->store(services: [ObjectOwnershipService::class => $ownership]);
+		$store = $this->store(services: [ObjectOwnershipInterface::class => $ownership]);
 
 		$this->assertSame('not an admin', $store->assignOwner(id: 'x', owner: 'u'));
 		$this->assertSame('a; b', $store->assignOwner(id: 'x', owner: 'u'));

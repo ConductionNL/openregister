@@ -1142,7 +1142,7 @@
   "lib/Service/ExampleSet/ExampleSetStore.php -> lib/Service/Object/ValidateObject.php",
   "lib/Service/ExampleSet/ExampleSetStore.php -> lib/Service/Object/ValidateObjectInterface.php",
   "lib/Service/ExampleSet/ExampleSetStore.php -> lib/Service/ObjectService.php",
-  "lib/Service/ExampleSet/ExampleSetStore.php -> lib/Service/Rbac/ObjectOwnershipService.php",
+  "lib/Service/ExampleSet/ExampleSetStore.php -> lib/Kernel/Contracts/Core/ObjectOwnershipInterface.php",
   "lib/Service/ExampleSet/ExampleSetStore.php -> lib/Service/Rbac/OwnershipReassignment.php",
   "lib/Service/Exchange/BrokeredKeys.php -> lib/Service/Credential/CredentialMint.php",
   "lib/Service/Exchange/BrokeredKeys.php -> lib/Service/Credential/CredentialMintOptions.php",
