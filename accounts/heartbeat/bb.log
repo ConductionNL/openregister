@@ -1148,3 +1148,5 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 2026-12-27T22:51:04Z bb-2 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-27T22:57:08Z bb-3 start
 pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-27T23:09:02Z bb-8 end reviews: approved integriq#5569 portaliq#5679 pipelinq#6258 keepiq#2678 openregister#19371 #19369 #19370 #19367 #19368 hermiq#2857; fixed pipelinq#6252 (createdBy overwrite) opencatalogi#4027 (missing test); changes decidiq#3455; opened story decidiq#3466
+- 2026-12-27T23:09:02Z bb-8 run-end 35m reason:other: review queue empty and no free story or coverage slice with logic left in the repos checked stories:ConductionNL/decidiq#3466,ConductionNL/learniq#3614
