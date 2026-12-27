@@ -51,9 +51,7 @@ use Throwable;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
 use OCA\OpenRegister\Kernel\Contracts\Value\SaveActor;
-use OCA\OpenRegister\Kernel\Contracts\Compliance\LifecycleTransitionInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\ObjectAccessInterface;
-use OCA\OpenRegister\Kernel\Contracts\LifecycleActionsInterface;
 use OCA\OpenRegister\Kernel\Contracts\StringTypedValuesRestorerInterface;
 
 /**
@@ -78,7 +76,7 @@ use OCA\OpenRegister\Kernel\Contracts\StringTypedValuesRestorerInterface;
  * contract, and live beside `publishedInputs()` for the reason above: one
  * place decides what a client is told a transition asks for.
  */
-class TransitionEngine implements LifecycleTransitionInterface, LifecycleActionsInterface {
+class TransitionEngine implements TransitionEngineInterface {
 	/**
 	 * App-config key opting an instance into the documented slug contract.
 	 *
