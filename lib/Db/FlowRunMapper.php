@@ -185,8 +185,13 @@ class FlowRunMapper extends QBMapper implements FlowRunMapperInterface {
 		$qb = $this->db->getQueryBuilder();
 		$qb->select('*')
 			->from($this->getTableName())
-			->where($qb->expr()->eq('uuid', $qb->createNamedParameter($uuid)))
-			->forUpdate();
+			->where($qb->expr()->eq('uuid', $qb->createNamedParameter($uuid)));
+
+		// SQLite has no FOR UPDATE: it runs one writer at a time, so the
+		// surrounding transaction already serialises the critical section.
+		if ($this->db->getDatabaseProvider() !== IDBConnection::PLATFORM_SQLITE) {
+			$qb->forUpdate();
+		}
 
 		return $this->findEntity(query: $qb);
 	}//end lockByUuid()
