@@ -105,3 +105,5 @@ pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present
 2026-12-27T15:13:04Z cc-8 end ConductionNL/nextcloud-vue#3708 PR #3715: a row's dialog gets object and objectId
 2026-12-27T15:13:04Z cc-8 end ConductionNL/launchpad#4810 slice PR #4894: WeatherService TooManyMethods leaves the baseline
 - 2026-12-27T15:13:04Z cc-8 run-end 41m reason:story-done-next-taken stories:ConductionNL/openregister#16938,ConductionNL/openregister#16545,ConductionNL/learniq#3755,ConductionNL/openregister#18901,ConductionNL/.github#1185,ConductionNL/nextcloud-vue#3708,ConductionNL/launchpad#4810
+2026-12-27T15:45:11Z cc-5 end ConductionNL/openregister#18065 slice PR #18926 (31 stale phpmd baseline lines); reviewed hermiq#2813, hermiq#2814 (approved)
+- 2026-12-27T15:45:11Z cc-5 run-end 46m reason:story-done-next-taken stories:ConductionNL/openregister#18065,ConductionNL/.github#1185
