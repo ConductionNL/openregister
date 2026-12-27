@@ -1134,4 +1134,6 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 - 2026-12-27T22:18:21Z bb-5 run-end 20m reason:other: review queue empty, ready stories already built or in review, cleanup slices saturated by sibling workers stories:ConductionNL/keepiq#2512
 2026-12-27T22:11:56Z bb-1 end ConductionNL/shillinq#4222 5 coverage slice PRs (4827,4828,4831,4832,4833), story 4826 opened
 - 2026-12-27T22:11:56Z bb-1 run-end 29m reason:other: session wall clock ran far slower than work; stopped after one story PR and five coverage slices stories:ConductionNL/shillinq#4474,ConductionNL/shillinq#4222
+2026-12-27T22:22:20Z bb-3 end ConductionNL/hermiq#2657 built in hermiq#2852, depends on openregister#19329 (report-templates schema: count_distinct and parameters); reviewed decidiq#3462 (approved)
+- 2026-12-27T22:22:20Z bb-3 run-end 27m reason:other: story built and a review done, then no free item the sandbox could build or verify (coverage saturated in hermiq, refactor slices need lizard, review queue empty) stories:ConductionNL/hermiq#2657,ConductionNL/openregister#19329
 2026-12-27T22:18:01Z bb-6 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
