@@ -34,6 +34,7 @@ use OCA\OpenRegister\Files\Service\File\DossierFiles;
 use OCA\OpenRegister\Files\Service\File\DocumentProcessingPlatform;
 use OCA\OpenRegister\Files\Service\File\DocumentRedactionServices;
 use OCA\OpenRegister\Files\Service\File\DocumentReplacement;
+use OCA\OpenRegister\Files\Service\File\WordDocumentReplacement;
 use OCA\OpenRegister\Files\Service\File\OfficeDocumentSanitizer;
 use OCA\OpenRegister\Files\Service\File\Pdf\PdfTextReplacer;
 use OCA\OpenRegister\Files\Service\File\PlaceholderIdTranslator;
@@ -93,6 +94,18 @@ class DocumentProcessingHandlerUnrunBranchesTest extends TestCase {
 	/**
 	 * Call one private method of the handler.
 	 */
+	/**
+	 * The Word replacement over a clearer that deletes an existing output.
+	 */
+	private function words(): WordDocumentReplacement {
+		return new WordDocumentReplacement(removeExistingOutput: static function (DocumentReplacement $job): void {
+			$folder = $job->node->getParent();
+			if ($folder->nodeExists($job->outputName) === true) {
+				$folder->get($job->outputName)->delete();
+			}
+		}, logger: new \Psr\Log\NullLogger());
+	}//end words()
+
 	private function call(string $name, array $args): mixed {
 		return (new ReflectionMethod(DocumentProcessingHandler::class, $name))->invokeArgs($this->handler, $args);
 	}//end call()
@@ -221,7 +234,7 @@ class DocumentProcessingHandlerUnrunBranchesTest extends TestCase {
 		$target = tempnam(sys_get_temp_dir(), 'or_copy_');
 
 		try {
-			$this->call('copyNodeTo', [$node, $target]);
+			(new \ReflectionMethod(WordDocumentReplacement::class, 'copyNodeTo'))->invoke($this->words(), $node, $target);
 			$this->fail('An unopenable document must not be copied.');
 		} catch (Exception $e) {
 			$this->assertSame('Failed to open the document for processing', $e->getMessage());
@@ -295,7 +308,7 @@ class DocumentProcessingHandlerUnrunBranchesTest extends TestCase {
 		try {
 			$this->expectException(Exception::class);
 			$this->expectExceptionMessage('Failed to copy sanitised source for processing');
-			$this->call('replaceWordsInWordDocument', [$job]);
+			$this->words()->replace(job: $job);
 		} finally {
 			restore_error_handler();
 		}
@@ -415,7 +428,7 @@ class DocumentProcessingHandlerUnrunBranchesTest extends TestCase {
 
 		$this->expectException(Exception::class);
 		$this->expectExceptionMessage('Failed to create temporary file');
-		$this->call('replaceWordsInWordDocument', [$job]);
+		$this->words()->replace(job: $job);
 	}//end testAWordRunWithoutATemporaryFileFails()
 
 	/**
