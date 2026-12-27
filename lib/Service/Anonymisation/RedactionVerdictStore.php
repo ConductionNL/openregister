@@ -72,15 +72,7 @@ class RedactionVerdictStore implements RedactionVerdictReaderInterface {
 	 * @spec openspec/changes/archive/2026-12-05-redaction-release-safeguards/tasks.md#task-1.2
 	 */
 	public static function publicForm(array $verification): array {
-		$findings = [];
-		foreach (($verification['findings'] ?? []) as $finding) {
-			if (is_array($finding) === false) {
-				continue;
-			}
-
-			$findings[] = ['route' => (string)($finding['route'] ?? ''), 'count' => (int)($finding['count'] ?? 0)];
-		}
-
+		$findings = self::publicFindings(findings: ($verification['findings'] ?? []));
 		$verdict = (string)($verification['verdict'] ?? RedactionIrreversibilityVerifier::UNVERIFIABLE);
 
 		return [
@@ -91,6 +83,26 @@ class RedactionVerdictStore implements RedactionVerdictReaderInterface {
 			'findings' => $findings,
 		];
 	}//end publicForm()
+
+	/**
+	 * The findings of a verification result, as route and count only.
+	 *
+	 * @param iterable<mixed> $findings The verifier's findings.
+	 *
+	 * @return list<array{route: string, count: int}>
+	 */
+	private static function publicFindings(iterable $findings): array {
+		$public = [];
+		foreach ($findings as $finding) {
+			if (is_array($finding) === false) {
+				continue;
+			}
+
+			$public[] = ['route' => (string)($finding['route'] ?? ''), 'count' => (int)($finding['count'] ?? 0)];
+		}
+
+		return $public;
+	}//end publicFindings()
 
 	/**
 	 * Keep the verdict on the written copy.
