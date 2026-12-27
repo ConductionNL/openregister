@@ -15,6 +15,7 @@ The system SHALL register `CospendProvider` with id='cospend', group='workflow',
 
 - **WHEN** `IntegrationRegistry::getEnabled()` is called with Cospend installed
 - **THEN** the result MUST include the provider with `id='cospend'`, `group='workflow'`, `storageStrategy='link-table'`
+- @e2e exclude {a provider registration with no screen of its own; asserted by phpunit:Service\Integration\Providers\LeafProvidersMetadataTest::testGreenfieldProviderContract (data set cospend: with Cospend installed the provider is enabled, id cospend, group workflow, storage link-table)}
 
 ### Requirement: Project or Bill Link Types
 
@@ -60,4 +61,5 @@ Totals SHALL aggregate only bills in the same currency. Mixed-currency sets SHAL
 
 - **WHEN** `CospendProvider::requiresPermission()` is called
 - **THEN** the system MUST return `null` so access inherits from object RBAC and Cospend ACLs
+- @e2e exclude {a provider descriptor with no screen of its own; asserted by phpunit:Service\Integration\Providers\LeafProvidersMetadataTest::testGreenfieldProviderContract (data set cospend: requiresPermission() is null; mutation: a non-null default turns it red)}
 

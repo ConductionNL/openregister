@@ -90,6 +90,10 @@ class SettingsLoadConfigurationTrailTest extends TestCase {
 			public function __construct(private array|\Throwable $result) {
 			}
 
+			public function importApp(\OCA\OpenRegister\Kernel\Contracts\Value\AppImport $import): array {
+				return $this->importFromApp(appId: $import->appId, data: $import->data, version: $import->version, force: $import->force);
+			}
+
 			public function importFromApp(string $appId, array $data, string $version, bool $force): array {
 				if ($this->result instanceof \Throwable) {
 					throw $this->result;

@@ -54,6 +54,7 @@ use OCA\OpenRegister\Db\MagicMapper\ObjectEventDeferral;
 use OCA\OpenRegister\Db\MagicMapper\BulkUpsertCommand;
 use OCA\OpenRegister\Db\MagicMapper\RbacAccessCall;
 use OCA\OpenRegister\Db\MagicMapper\RbacFilterCall;
+use OCA\OpenRegister\Db\MagicMapper\RbacRowPredicate;
 use OCA\OpenRegister\Db\MagicMapper\MagicReadTable;
 use OCA\OpenRegister\Db\MagicMapper\ReadPosture;
 use OCA\OpenRegister\Db\MagicMapper\StatisticsScope;
@@ -117,6 +118,7 @@ use OCA\OpenRegister\Db\MagicMapper\MagicTableHandler;
 use OCA\OpenRegister\Db\MagicMapper\MagicTableSql;
 use OCA\OpenRegister\Db\MagicMapper\MagicTableTarget;
 use OCA\OpenRegister\Db\MagicMapper\MagicTableIndexRun;
+use OCA\OpenRegister\Db\MagicMapper\MagicTombstoneReuse;
 use OCA\OpenRegister\Db\MagicMapper\MagicUnionArm;
 use OCA\OpenRegister\Db\MagicMapper\UnionPageLayout;
 use OCA\OpenRegister\Db\MagicMapper\MagicUnionBatch;
@@ -194,6 +196,7 @@ use OCP\IUserSession;
 use OCA\OpenRegister\Service\Object\SaveObject\ObjectSlugTargetInterface;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
+use OCA\OpenRegister\Service\Object\OwnIdProperty;
 use Symfony\Component\Uid\Uuid;
 use OCA\OpenRegister\Db\MagicMapper\MagicMapperIdentity;
 use OCA\OpenRegister\Db\MagicMapper\MagicMapperLookups;
@@ -1092,15 +1095,20 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	 *
 	 * CacheHandler and ICacheFactory are resolved lazily via container to
 	 * avoid circular DI: MagicMapper → CacheHandler → RegisterMapper → MagicMapper.
+	 * The handler checks columns through this mapper's column set, which is
+	 * shared across requests and reads SQLite's own catalogue on SQLite.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/faceting-configuration/spec.md
 	 */
 	private function initializeFacetHandler(): void {
 		$this->facetHandler = new MagicFacetHandler(
 			db: $this->db,
 			logger: $this->logger,
 			searchHandler: $this->searchHandler,
-			container: $this->container
+			container: $this->container,
+			tableColumns: fn (string $tableName): array => $this->tableColumnSet(tableName: $tableName)
 		);
 	}//end initializeFacetHandler()
 
@@ -3924,16 +3932,37 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 		$write->uuid = $write->row[self::METADATA_PREFIX . 'uuid'];
 
 		try {
-			if ($this->findObjectInRegisterSchemaTable(uuid: $write->uuid, tableName: $write->tableName) === null) {
+			$stored = $this->findObjectInRegisterSchemaTable(uuid: $write->uuid, tableName: $write->tableName);
+			if ($stored === null) {
 				return $this->insertClaimedRow(write: $write);
 			}
 
-			return $this->updateFoundRow(write: $write);
+			return $this->updateFoundRow(write: $this->overTombstone(write: $write, stored: $stored));
 		} catch (Exception $e) {
 			$this->logFailedSave(error: $e, where: ['uuid' => $write->uuid, 'tableName' => $write->tableName]);
 			throw $e;
 		}
 	}//end saveObjectToRegisterSchemaTable()
+
+	/**
+	 * The write over a stored row: over a soft-deleted one, the new object without the deleted one's leftovers.
+	 *
+	 * A claim or a live-row-only write keeps its refusal: neither may bring a deleted row back.
+	 *
+	 * @param MagicRowWrite        $write  The write; its row is prepared.
+	 * @param array<string, mixed> $stored The stored row of the same uuid.
+	 *
+	 * @return MagicRowWrite The write.
+	 *
+	 * @spec openspec/changes/flow-engine-sync-readiness/specs/object-identifier-reuse/spec.md#requirement-a-soft-deleted-object-does-not-block-re-creating-its-identifier-req-fesr-030
+	 */
+	private function overTombstone(MagicRowWrite $write, array $stored): MagicRowWrite {
+		if ($write->failIfExists === false && isset($this->liveRowOnlyWrites[(string)$write->uuid]) === false) {
+			$write->row = (new MagicTombstoneReuse())->rowOver(stored: $stored, row: $write->row);
+		}
+
+		return $write;
+	}//end overTombstone()
 
 	/**
 	 * The uuid a row is written under: the one in the prepared row, in `@self`
@@ -4161,12 +4190,14 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	 * @return (false|mixed|null|string)[]
 	 *
 	 * @psalm-return array<string, false|mixed|null|string>
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) OwnIdProperty is a stateless helper over its arguments; there is nothing to inject.
 	 */
 	private function prepareObjectDataForTable(array $objectData, RegisterSchema $table): array {
 		$now    = new DateTime();
 		$schema = $table->schema;
 
-		$data = $objectData;
+		$data = OwnIdProperty::withoutInjectedUuid(data: $objectData, schema: $schema);
 		unset($data['@self']);
 
 		// An encrypted property is written only as an envelope, whichever path
@@ -8280,7 +8311,7 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	 *
 	 * For a caller that writes its own SQL against the table (the aggregation
 	 * fast path) and must count the rows a list read would return, no more.
-	 * The predicate is {@see MagicRbacHandler::buildRbacRowPredicateSql()}'s, so
+	 * The predicate is {@see RbacRowPredicate::forCall()}'s, so
 	 * the list and the raw query cannot drift apart. Columns are unqualified:
 	 * the query must read the magic table without an alias.
 	 *
@@ -8302,7 +8333,7 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 			$tableName = $this->getTableNameForRegisterSchema(register: $register, schema: $schema);
 		}
 
-		return $this->rbacHandler->buildRbacRowPredicateSql(call: (new RbacAccessCall(schema: $schema))->onTable(tableName: $tableName));
+		return (new RbacRowPredicate(rbac: $this->rbacHandler))->forCall(call: (new RbacAccessCall(schema: $schema))->onTable(tableName: $tableName));
 	}//end rbacRowPredicateSql()
 
 	/**

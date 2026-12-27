@@ -42,6 +42,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service;
 
+use OCA\OpenRegister\Kernel\Contracts\Value\AppImport;
 use OCA\OpenRegister\AppHost\Service\RegisterDocumentLoaderInterface;
 use OCA\OpenRegister\Kernel\Contracts\AppContainerFinderInterface;
 use OCP\App\IAppManager;
@@ -402,11 +403,11 @@ class AppRegisterImportRunner implements AppRegisterImportRunnerInterface {
 	 * @return array<string, mixed> The importer's result.
 	 */
 	private function forcedImport(array $request): array {
-		return $this->configurationService->importFromApp(
+		return $this->configurationService->importApp(import: new AppImport(
 			appId: $request['appId'],
 			data: $request['data'],
 			version: $request['version'],
 			force: true
-		);
+		));
 	}//end forcedImport()
 }//end class

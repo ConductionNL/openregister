@@ -39,12 +39,14 @@ holds it.
 - **GIVEN** a job whose last run failed
 - **WHEN** an administrator starts it from the console
 - **THEN** a new run appears, recording the administrator as its cause
+- @e2e exclude service behaviour with no screen of its own; asserted by phpunit:Service\Operations\OperationsJobsServiceTest::testRunNowStartsTheJobAndRecordsTheAdministratorAsItsCause (only a running run refuses a start, see testARunningJobIsNotStartedASecondTimeAndTheRefusalNamesTheRun)
 
 #### Scenario: a running job is not started twice
 
 - **GIVEN** a job that is currently running
 - **WHEN** an administrator starts it
 - **THEN** the attempt is refused, naming the running run
+- @e2e exclude service behaviour with no screen of its own; asserted by phpunit:Service\Operations\OperationsJobsServiceTest::testARunningJobIsNotStartedASecondTimeAndTheRefusalNamesTheRun
 
 ### Requirement: A recurring job's schedule is administered and failures raise an alert (REQ-AOC-003)
 
@@ -60,6 +62,7 @@ and its first failure in that period.
 - **GIVEN** an enabled recurring job
 - **WHEN** an administrator disables it
 - **THEN** it has no next due time and does not run
+- @e2e exclude scheduling logic with no screen of its own; asserted by phpunit:Service\Operations\JobScheduleServiceTest::testADisabledJobHasNoNextDueTimeAndMayNotRun
 
 #### Scenario: repeated failures alert the administrators
 
@@ -94,12 +97,14 @@ the audit trail.
 - **GIVEN** a register holding a known inconsistency
 - **WHEN** the check runs
 - **THEN** the inconsistency is reported and no object is written
+- @e2e exclude service behaviour with no screen of its own; asserted by phpunit:Service\Operations\ConsistencyCheckServiceTest::testAReadingProbeNamesTheObjectsItFound and phpunit:Service\Operations\ConsistencyCheckServiceTest::testAProbeThatWouldWriteIsRefusedBeforeItRuns
 
 #### Scenario: the repair is authorised and recorded
 
 - **GIVEN** the reported inconsistency
 - **WHEN** an authorised administrator repairs it
 - **THEN** the change is applied and one audit entry names the actor and the objects
+- @e2e exclude service behaviour with no screen of its own; asserted by phpunit:Service\Operations\ConsistencyRepairServiceTest::testTheRepairActsOnTheRowsTheAdministratorWasShownAndIsRecorded and phpunit:Service\Operations\ConsistencyRepairServiceTest::testARepairWithoutAnActorIsRefusedAndWritesNothing
 
 ### Requirement: Maintenance mode closes the instance without locking administration out (REQ-AOC-006)
 

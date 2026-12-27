@@ -30,12 +30,14 @@ be recorded with both values masked. Per-user preferences SHALL NOT be audited.
 - **GIVEN** a key declared secret
 - **WHEN** its value changes
 - **THEN** the entry names the key and shows `***` for both values
+- @e2e exclude an audit row with no screen of its own; asserted by phpunit:Service\Rbac\SettingsChangeAuditorTest::testASecretIsMaskedAndStillRecorded (one row naming the key apiToken, both values the mask, neither secret anywhere in the serialised row)
 
 #### Scenario: an unreadable configuration keeps every value off the trail
 
 - **GIVEN** a register configuration or fragment that cannot be read
 - **WHEN** any key changes
 - **THEN** the entry names the key and shows `***` for both values
+- @e2e exclude covered by tests/Unit/AppHost/AppHostSettingsSecretAuditTest.php::testAnUnreadableConfigurationRecordsTheChangeWithoutTheValue (phpunit)
 
 ### Requirement: The audit page lists settings changes
 

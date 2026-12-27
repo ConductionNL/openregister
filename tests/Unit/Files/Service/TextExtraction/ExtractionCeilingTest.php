@@ -76,10 +76,11 @@ final class ExtractionCeilingTest extends TestCase {
 	 * @param int       $size       The size the file row states.
 	 * @param File|null $node       The node the root folder answers, or null when it must never be asked.
 	 * @param bool      $unreadable Whether reading the file settings fails.
+	 * @param LoggerInterface|null $logger The logger, a mock when null.
 	 *
 	 * @return TextExtractionService
 	 */
-	private function service(int $size, ?File $node, bool $unreadable = false): TextExtractionService {
+	private function service(int $size, ?File $node, bool $unreadable = false, ?LoggerInterface $logger = null): TextExtractionService {
 		$files = $this->createMock(FileMapper::class);
 		$files->method('getFile')->willReturn(
 			['fileid' => 7, 'name' => 'raadsdossier-2024.txt', 'path' => 'files/raadsdossier-2024.txt', 'mimetype' => 'text/plain', 'size' => $size, 'mtime' => 1700000000, 'owner' => null]
@@ -109,7 +110,7 @@ final class ExtractionCeilingTest extends TestCase {
 			$settings->method('getFileSettingsOnly')->willReturn(['textExtraction' => ['maxBytes' => 1000], 'entityRecognitionEnabled' => false]);
 		}
 
-		$logger = $this->createMock(LoggerInterface::class);
+		$logger ??= $this->createMock(LoggerInterface::class);
 
 		return TextExtractionServiceFactory::create(
 			$files,
@@ -170,6 +171,28 @@ final class ExtractionCeilingTest extends TestCase {
 		$this->assertSame('raadsdossier-2024.txt', $metadata['file_metadata']['file_name']);
 		$this->assertSame(300000000, $metadata['file_metadata']['file_size']);
 	}//end testAFileOverTheCeilingGetsItsMetadataChunk()
+
+	/**
+	 * A file over the ceiling is skipped without an error: its content is never read and the skip is logged.
+	 *
+	 * @spec openspec/specs/data-import-export/spec.md#scenario-oversized-file-skips-extraction
+	 * @e2e data-import-export::oversized-file-skips-extraction
+	 *
+	 * @return void
+	 */
+	public function testAnOversizedFileIsSkippedWithALoggedNonFatalOutcome(): void {
+		$logger = $this->createMock(LoggerInterface::class);
+		$logger->expects($this->never())->method('error');
+		$logger->expects($this->once())->method('info')->with(
+			$this->stringContains('above the extraction ceiling'),
+			$this->callback(static fn (array $context): bool => $context['fileId'] === 7 && $context['size'] === 5000 && $context['ceiling'] === 1000)
+		);
+
+		$this->service(size: 5000, node: null, logger: $logger)->extractFile(7);
+
+		$this->assertCount(1, $this->inserted, 'only the metadata chunk');
+		$this->assertSame(ExtractionCeiling::SKIPPED_TOO_LARGE, $this->metadataChunk()['extraction_status']);
+	}//end testAnOversizedFileIsSkippedWithALoggedNonFatalOutcome()
 
 	/**
 	 * A file exactly at the ceiling is read and chunked as before, without a status.

@@ -117,6 +117,9 @@ test.describe('api-explorer', () => {
 		}
 	})
 
+	/**
+	 * @e2e graphql-api::the-explorer-works-under-a-strict-policy
+	 */
 	test('the GraphQL explorer runs a query without a request leaving the instance', async ({
 		page,
 	}) => {
@@ -165,6 +168,9 @@ test.describe('api-explorer', () => {
 		expect(outside, 'no request left the instance').toEqual([])
 	})
 
+	/**
+	 * @e2e graphql-api::a-developer-tries-a-call
+	 */
 	test('the register API page runs the list call and shows its curl sample', async ({
 		page,
 	}) => {

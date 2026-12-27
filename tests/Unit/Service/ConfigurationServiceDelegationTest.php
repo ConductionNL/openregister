@@ -277,7 +277,7 @@ class ConfigurationServiceDelegationTest extends TestCase {
 	public function testAnAppImportRunsAsASystemOperation(): void {
 		$scoped = null;
 		$this->importHandler->expects($this->once())->method('importApp')
-			->with(new \OCA\OpenRegister\Service\Configuration\AppImport('app', ['x' => 1], '3.0', false))
+			->with(new \OCA\OpenRegister\Kernel\Contracts\Value\AppImport('app', ['x' => 1], '3.0', false))
 			->willReturnCallback(
 				static function () use (&$scoped): array {
 					$scoped = (new SystemOperationContext())->isActive();
@@ -289,6 +289,29 @@ class ConfigurationServiceDelegationTest extends TestCase {
 		self::assertTrue($scoped);
 		self::assertFalse((new SystemOperationContext())->isActive());
 	}//end testAnAppImportRunsAsASystemOperation()
+
+	/**
+	 * The contract's importApp hands the caller's AppImport on unchanged, forced flag included, as a system operation.
+	 *
+	 * @spec openspec/specs/data-import-export/spec.md#scenario-app-imports-its-bundled-configuration-through-the-facade
+	 *
+	 * @return void
+	 */
+	public function testImportAppPassesTheForcedImportOnAsASystemOperation(): void {
+		$import = new \OCA\OpenRegister\Kernel\Contracts\Value\AppImport(appId: 'app', data: ['x' => 1], version: '3.0', force: true);
+		$scoped = null;
+		$this->importHandler->expects($this->once())->method('importApp')
+			->with($this->identicalTo($import))
+			->willReturnCallback(
+				static function () use (&$scoped): array {
+					$scoped = (new SystemOperationContext())->isActive();
+					return ['d' => 4];
+				}
+			);
+
+		self::assertSame(['d' => 4], $this->service()->importApp($import));
+		self::assertTrue($scoped);
+	}//end testImportAppPassesTheForcedImportOnAsASystemOperation()
 
 	/**
 	 * A Guzzle failure while recording the remote version is logged and rethrown.

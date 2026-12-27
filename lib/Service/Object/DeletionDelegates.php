@@ -26,6 +26,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Object;
 
+use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\RegisterMapperInterface;
 use OCA\OpenRegister\Service\ObjectSource\ObjectSourceRegistry;
 use OCP\EventDispatcher\IEventDispatcher;
@@ -54,4 +55,41 @@ final class DeletionDelegates {
 		public readonly ?IEventDispatcher $eventDispatcher=null,
 	) {
 	}//end __construct()
+
+	/**
+	 * The register of an object-source delete as an entity, or null when it does not resolve.
+	 *
+	 * @param Register|int|string|null $register The register (entity or identifier).
+	 *
+	 * @return Register|null The register entity.
+	 *
+	 * @spec openspec/specs/dbal-virtual-registers/spec.md
+	 */
+	public function resolveRegister(Register|int|string|null $register): ?Register {
+		if ($register instanceof Register) {
+			return $register;
+		}
+
+		if ($register === null || $this->registerMapper === null) {
+			return null;
+		}
+
+		return $this->findRegister(registers: $this->registerMapper, register: $register);
+	}//end resolveRegister()
+
+	/**
+	 * Look a register up by id; one that cannot be found resolves to null.
+	 *
+	 * @param RegisterMapperInterface $registers The register mapper.
+	 * @param int|string                                    $register  The register id.
+	 *
+	 * @return Register|null The register entity.
+	 */
+	private function findRegister(RegisterMapperInterface $registers, int|string $register): ?Register {
+		try {
+			return $registers->find($register);
+		} catch (\Throwable $e) {
+			return null;
+		}
+	}//end findRegister()
 }//end class

@@ -30,12 +30,10 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Case\Nodes;
 
-use OCA\OpenRegister\Service\Case\CaseAnchor;
 use OCA\OpenRegister\Service\Case\CasePlanService;
 use OCA\OpenRegister\Service\Flow\FlowItems;
 use OCA\OpenRegister\Service\Flow\FlowRunAsScope;
 use OCA\OpenRegister\Service\Flow\FlowRunServiceInterface;
-use OCA\OpenRegister\Service\Flow\FlowValueTemplate;
 use OCA\OpenRegister\Service\Flow\IFlowNode;
 use OCA\OpenRegister\Service\Flow\IFlowNodeConfigForm;
 use OCA\OpenRegister\Service\Flow\IFlowNodeConfigKeys;
@@ -158,96 +156,20 @@ abstract class CaseNodeBase implements IFlowNode, IFlowNodeConfigKeys, IFlowNode
 	}//end actingUid()
 
 	/**
-	 * The distinct objects the step acts on, with the register and schema
-	 * the received item names in its `@self` block, when numeric and when the
-	 * target is that item's own object (a configured `uuid` naming another
-	 * object carries none).
+	 * The distinct objects the step acts on, by uuid (the case anchor of each).
 	 *
-	 * @param array $items The incoming items.
+	 * @param array $items  The incoming items.
 	 * @param array $config The step configuration.
 	 *
-	 * @return array<string, CaseAnchor> The targets, by uuid.
+	 * @return array<string, \OCA\OpenRegister\Service\Case\CaseAnchor> The targets, by uuid.
 	 *
 	 * @throws RuntimeException When an item names no object.
 	 *
 	 * @spec openspec/specs/flow-cases/spec.md#requirement-a-flow-step-opens-or-advances-a-case
 	 */
 	protected function targets(array $items, array $config): array {
-		$configured = ($config['uuid'] ?? null);
-		$targets = [];
-		foreach ($items as $item) {
-			$target = $this->targetOf(item: $item, configured: $configured);
-			$targets[$target->objectUuid] = $target;
-		}
-
-		return $targets;
+		return (new CaseTargetResolver(l10n: $this->l10n))->targets(items: $items, config: $config);
 	}//end targets()
-
-	/**
-	 * The object one received item makes the step act on.
-	 *
-	 * @param mixed $item The incoming item.
-	 * @param mixed $configured The configured `uuid` template, when any.
-	 *
-	 * @return CaseAnchor The target, with the register and schema only when they are its own.
-	 *
-	 * @throws RuntimeException When the item names no object.
-	 *
-	 * @spec openspec/specs/flow-cases/spec.md#requirement-a-flow-step-opens-or-advances-a-case
-	 */
-	private function targetOf(mixed $item, mixed $configured): CaseAnchor {
-		$json = self::arrayOrEmpty(value: ($item[FlowItems::JSON] ?? []));
-		$own = self::ownUuid(json: $json);
-		$uuid = self::resolveUuid(configured: $configured, json: $json);
-		if ($uuid === '') {
-			throw new RuntimeException($this->l10n->t('A case step could not work out which object the case is from the item it received.'));
-		}
-
-		// The register and schema in `@self` belong to the RECEIVED item. A configured `uuid` may name another
-		// object (a parent, a related record); anchoring that object's plan to the item's register and schema
-		// would make a later ensure refuse the anchor and every read that filters on them miss the rows, so
-		// such a plan is anchored to neither.
-		$self = self::arrayOrEmpty(value: ($json['@self'] ?? []));
-		$ownObject = ($uuid === $own);
-
-		return new CaseAnchor(
-			objectUuid: $uuid,
-			registerId: $this->anchorId(value: ($self['register'] ?? null), ownObject: $ownObject),
-			schemaId: $this->anchorId(value: ($self['schema'] ?? null), ownObject: $ownObject)
-		);
-	}//end targetOf()
-
-	/**
-	 * The object uuid: the configured template rendered over the item, or the item's own.
-	 *
-	 * @param mixed $configured The configured `uuid` template, when any.
-	 * @param array $json       The item's data.
-	 *
-	 * @return string The trimmed uuid, possibly ''.
-	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess) FlowValueTemplate is the engine's
-	 * stateless template renderer and every node calls it this way.
-	 *
-	 * @spec openspec/specs/flow-cases/spec.md#requirement-a-flow-step-opens-or-advances-a-case
-	 */
-	private static function resolveUuid(mixed $configured, array $json): string {
-		if (is_string($configured) === true && trim($configured) !== '') {
-			return trim((string)FlowValueTemplate::render($configured, $json));
-		}
-
-		return self::ownUuid(json: $json);
-	}//end resolveUuid()
-
-	/**
-	 * The received item's own uuid (or id), trimmed; '' when it names none.
-	 *
-	 * @param array<string, mixed> $json The item's data.
-	 *
-	 * @return string The uuid.
-	 */
-	private static function ownUuid(array $json): string {
-		return trim((string)($json['uuid'] ?? ($json['id'] ?? '')));
-	}//end ownUuid()
 
 	/**
 	 * Run a case verb once per distinct object, as the run's identity, and
@@ -314,60 +236,4 @@ abstract class CaseNodeBase implements IFlowNode, IFlowNodeConfigKeys, IFlowNode
 			'help' => $this->l10n->t('Which object the case is. Leave empty to use the object the step receives.'),
 		];
 	}//end objectField()
-
-	/**
-	 * An array value, or an empty one.
-	 *
-	 * @param mixed $value The value.
-	 *
-	 * @return array The value when it is an array, otherwise [].
-	 *
-	 * @spec openspec/specs/flow-cases/spec.md#requirement-a-flow-step-opens-or-advances-a-case
-	 */
-	private static function arrayOrEmpty(mixed $value): array {
-		if (is_array($value) === true) {
-			return $value;
-		}
-
-		return [];
-	}//end arrayOrEmpty()
-
-	/**
-	 * The register or schema id to anchor a plan to: the item's own, only for the item's own object.
-	 *
-	 * @param mixed $value The `@self` value.
-	 * @param bool $ownObject Whether the target is the object the item is.
-	 *
-	 * @return int|null The id, or null when it is not numeric or the target is another object.
-	 *
-	 * @spec openspec/specs/flow-cases/spec.md#requirement-a-flow-step-opens-or-advances-a-case
-	 */
-	private function anchorId(mixed $value, bool $ownObject): ?int {
-		if ($ownObject === false) {
-			return null;
-		}
-
-		return $this->intOrNull(value: $value);
-	}//end anchorId()
-
-	/**
-	 * A numeric id, or null.
-	 *
-	 * @param mixed $value The value.
-	 *
-	 * @return int|null The id.
-	 *
-	 * @spec openspec/specs/flow-cases/spec.md#requirement-a-flow-step-opens-or-advances-a-case
-	 */
-	private function intOrNull(mixed $value): ?int {
-		if (is_string($value) === true && ctype_digit($value) === true) {
-			return (int)$value;
-		}
-
-		if (is_int($value) === false) {
-			return null;
-		}
-
-		return $value;
-	}//end intOrNull()
 }//end class

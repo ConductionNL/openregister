@@ -175,6 +175,7 @@ Each register MUST define an ordered fallback chain for language resolution. Whe
 - **WHEN** the system validates the language array
 - **THEN** each language code MUST conform to BCP 47 / RFC 5646 pattern (`/^[a-z]{2,3}(-[a-zA-Z0-9]{2,8})*$/`)
 - **AND** invalid codes SHALL be rejected with a `400 Bad Request` response
+- @e2e exclude register update refusal with no screen of its own; asserted by phpunit:Controller\RegistersControllerTest::testUpdateRejectsInvalidLanguageCode, phpunit:Controller\RegistersControllerTest::testCreateRejectsInvalidLanguageCode and phpunit:Controller\Support\RegisterLanguageCodesTest
 
 ### Requirement: Nextcloud IL10N integration MUST translate app UI independently from object content
 
@@ -278,6 +279,7 @@ Each translatable property per language MUST support a translation status to ena
 - **GIVEN** an object with translatable property `omschrijving` and a user adding an English translation
 - **WHEN** the English value is saved for the first time
 - **THEN** the translation status for `omschrijving.en` SHALL be set to `draft`
+- @e2e exclude a backend save rule with no screen of its own; asserted by phpunit:Db\TranslationMapperGoldenTest::testMatchesGolden (the 'upsert new slot, defaults' case stores the new slot with status draft)
 
 #### Scenario: Source text change marks translations as outdated
 
@@ -286,6 +288,7 @@ Each translatable property per language MUST support a translation status to ena
 - **WHEN** the Dutch (source) text is updated to `"Nieuw paspoort aanvragen"`
 - **THEN** the English translation status SHALL automatically change to `outdated`
 - **AND** the UI SHALL display a visual indicator on the English tab showing the translation needs updating
+- @e2e exclude the status flip is a backend rule with no screen of its own, asserted by phpunit:Service\Object\SaveObject\OutdatedTranslationsTest::testFlagsOnlyASourceChange (a changed source value marks the derived translations) and phpunit:Db\TranslationMapperGoldenTest::testMatchesGolden (the 'markDerivedOutdated' case sets approved, human_reviewed and machine_translated rows of the other languages to outdated); the tab indicator is not asserted by these
 
 #### Scenario: Mark translation as approved
 
@@ -293,6 +296,7 @@ Each translatable property per language MUST support a translation status to ena
 - **GIVEN** a user with translation review permissions
 - **WHEN** they review the English translation and click "Approve"
 - **THEN** the translation status for `omschrijving.en` SHALL change to `approved`
+- @e2e exclude a backend status rule with no screen of its own; asserted by phpunit:Service\TranslationStatusServiceGoldenTest::testSetStatusUpsertsExistingValueWithSessionTranslator (setStatus stores approved on the existing slot with the session user as translator)
 
 #### Scenario: Filter objects by translation status
 
@@ -342,6 +346,7 @@ Data import and export operations (CSV, Excel, JSON, XML) MUST handle translatab
 - **WHEN** the user exports to CSV format
 - **THEN** the CSV SHALL contain separate columns: `omschrijving_nl`, `omschrijving_en`
 - **AND** each column SHALL contain the respective language's value
+- @e2e exclude engine behaviour with no screen of its own (CSV codec); asserted by tests/Unit/Service/Translation/TranslationCsvCodecGoldenTest.php::testCsvExportFlattensTranslationsToColumns (phpunit)
 
 #### Scenario: JSON import with translations
 - **GIVEN** a JSON file containing `[{"omschrijving": {"nl": "Paspoort aanvragen", "en": "Passport application"}}]`
@@ -354,6 +359,7 @@ Data import and export operations (CSV, Excel, JSON, XML) MUST handle translatab
 - **WHEN** the user imports this file into a schema where `naam` is translatable
 - **THEN** the importer SHALL detect the `_nl` and `_en` suffixes and construct the language-keyed object `{"naam": {"nl": "...", "en": "..."}}`
 - **AND** `code` (non-translatable) SHALL be imported as a simple value
+- @e2e exclude engine behaviour with no screen of its own (CSV codec); asserted by tests/Unit/Service/Translation/TranslationCsvCodecGoldenTest.php::testCsvImportWithLanguageColumns (phpunit)
 
 #### Scenario: Export in single language
 - **GIVEN** an export request with header `Accept-Language: en`
@@ -427,6 +433,7 @@ When a register includes RTL (right-to-left) languages such as Arabic (`ar`) or 
 - **WHEN** the UI renders language tabs
 - **THEN** the system SHALL detect RTL languages from a known list (ar, he, fa, ur, etc.)
 - **AND** apply `dir="rtl"` automatically without manual configuration
+- @e2e exclude {a component contract below the screen; asserted by jest:src/components/i18n/TranslationFieldEditor.mounted.spec.js 'renders one labelled input per language with its direction' (nl, ar, en give ltr, rtl, ltr with no direction configured) and src/store/modules/translations.spec.js 'returns true for known RTL languages' (ar, he, fa, ur)}
 
 ### Requirement: Translation completeness tracking MUST be available per object and per register
 
@@ -439,6 +446,7 @@ The system MUST track and expose translation completeness metrics at both the ob
 - **AND** all 4 properties have Dutch values, 3 have English values, and 1 has a German value
 - **WHEN** the object completeness is calculated
 - **THEN** the completeness SHALL be: `{"nl": 100, "en": 75, "de": 25}` (percentages)
+- @e2e exclude completeness is computed by the service, no screen of its own; asserted by phpunit:Service\TranslationStatusServiceGoldenTest::testObjectCompletenessIsAShareOfTheTranslatablePropertiesPerLanguage
 
 #### Scenario: Register-level translation dashboard
 - **GIVEN** register `producten` with 100 objects, each with 3 translatable properties, and languages `["nl", "en"]`
@@ -512,12 +520,14 @@ The register settings page MUST include a language configuration section where a
 - **GIVEN** register `producten` with languages `["nl", "en"]` where `nl` is the default (first in list)
 - **WHEN** the admin attempts to remove `nl`
 - **THEN** the action SHALL be blocked with message: `t('openregister', 'The default language cannot be removed. Change the default language first.')`
+- @e2e exclude {a component contract below the screen; asserted by jest:src/components/i18n/RegisterLanguagesEditor.spec.js 'refuses to remove the default language and says why' (nothing emitted, the message shown)}
 
 #### Scenario: Reorder languages to change default
 - **GIVEN** register `producten` with languages `["nl", "en"]`
 - **WHEN** the admin reorders to `["en", "nl"]`
 - **THEN** `Register::getDefaultLanguage()` SHALL now return `"en"`
 - **AND** new objects created without explicit language keys SHALL have their simple values stored under `"en"`
+- @e2e exclude register entity behaviour with no screen of its own; asserted by phpunit:Service\Object\RegisterLanguageScenarioTest::testReorderingTheLanguagesChangesTheDefault (default becomes en, simple value stored under en)
 
 #### Scenario: Language selector shows native names
 - **GIVEN** the language configuration UI
@@ -926,3 +936,17 @@ The object page SHALL offer a "Translate" action to administrators when the obje
 - `i18n-dutch-translations` -- Dutch translation completeness and terminology consistency
 - `data-import-export` -- Import/export pipeline must handle translatable property columns
 - `row-field-level-security` -- Property-level RBAC may restrict translation editing per language
+
+### Requirement: Ordering by a text property MUST ignore case
+
+Ordering objects by a plain string property (other than a date or date-time),
+by a translatable property, or by the `_name`, `_description` or `_summary`
+metadata SHALL compare lower-cased values, on PostgreSQL, MySQL/MariaDB and
+SQLite, so the order matches OpenRegister's own lists.
+
+#### Scenario: capitals do not sort first
+
+- **GIVEN** objects titled "Leverancier IBAN-wijziging" and "Leverancier accreditatie"
+- **WHEN** a client orders by `title` ascending
+- **THEN** "Leverancier accreditatie" comes first
+- @e2e exclude covered by tests/Unit/Db/MagicSearchHandlerDateSortTest.php::testNonDatePropertyKeepsBareColumn (phpunit; ordering on the string property title compares LOWER(title) first, so 'Leverancier accreditatie' precedes 'Leverancier IBAN-wijziging')

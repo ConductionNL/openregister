@@ -60,7 +60,8 @@ schema says `open`.
 
 - **GIVEN** a schema with no `onUndecidable`
 - **WHEN** the access evaluation cannot resolve the object
-- **THEN** access is refused and a warning names the object and the missing input
+- **THEN** access is refused and the logged refusal names the object and the missing input
+- @e2e exclude behaviour with no screen of its own; asserted by phpunit:Service\Object\PermissionHandlerUndecidablePostureTest::testANonOpenSchemaRefusesWhenTheCascadeFails (refused; the fail-closed error line carries the object uuid and the unresolved register)
 
 #### Scenario: a schema that says open is honoured and still logged
 
@@ -110,6 +111,7 @@ A validator with no production caller SHALL be removed rather than kept.
 
 - **WHEN** a caller issues a grant naming a verb they do not themselves hold
 - **THEN** issuance is refused naming that verb
+- @e2e exclude an HTTP refusal with no screen of its own; asserted by phpunit:Controller\PersonalTokenGrantsControllerTest::testATokenGrantBeyondTheIssuersRightsIsRefused (a grant naming delete the issuer does not hold answers 403 grant-exceeds-granter naming the delete action, nothing stored)
 
 ### Requirement: An app can ask one question instead of guessing
 

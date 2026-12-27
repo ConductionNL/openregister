@@ -27,15 +27,12 @@ namespace OCA\OpenRegister\Search\Service\Vectorization;
 
 use OCA\OpenRegister\Kernel\Contracts\Search\EmbeddingProbe;
 use Exception;
-use LLPhant\Embeddings\EmbeddingGenerator\EmbeddingGeneratorInterface as LlphantEmbeddingGenerator;
 use OCA\OpenRegister\Search\Service\Vectorization\Handlers\StoredVector;
 use OCA\OpenRegister\Kernel\Contracts\EmbeddingGeneratorInterface;
 use OCA\OpenRegister\Kernel\Contracts\Search\EmbeddingAdministrationInterface;
 use OCA\OpenRegister\Kernel\Contracts\Search\VectorSearchInterface;
 use OCA\OpenRegister\Kernel\Contracts\AppSettingsInterface;
 use OCA\OpenRegister\Search\Service\Vectorization\Handlers\VectorEmbeddingHandlers;
-use OCA\OpenRegister\Search\Service\Vectorization\Handlers\VectorQuery;
-use OCA\OpenRegister\Search\Service\Vectorization\Handlers\KeywordFusion;
 use OCP\IDBConnection;
 use Psr\Log\LoggerInterface;
 
@@ -178,125 +175,8 @@ class VectorEmbeddings implements VectorEmbeddingsInterface, EmbeddingGeneratorI
 	 */
 	#[\Override]
 	public function generateEmbeddingWithCustomConfig(string $text, array $config): array {
-		$this->logCustomConfigStart(text: $text, config: $config);
-
-		try {
-			$normalizedConfig = $this->normalizeCustomConfig(config: $config);
-			$this->assertUsableCustomConfig(normalizedConfig: $normalizedConfig);
-
-			return $this->embedWithCustomConfig(text: $text, normalizedConfig: $normalizedConfig);
-		} catch (Exception $e) {
-			throw $this->customConfigFailure(
-				error: $e->getMessage(),
-				attempt: ['provider' => $config['provider'] ?? 'unknown', 'text_length' => strlen($text)]
-			);
-		}
+		return $this->runs()->embed(text: $text, config: $config);
 	}//end generateEmbeddingWithCustomConfig()
-
-	/**
-	 * Log the start of a custom-config embedding.
-	 *
-	 * @param string $text   Text to embed
-	 * @param array  $config Custom configuration array
-	 *
-	 * @return void
-	 */
-	private function logCustomConfigStart(string $text, array $config): void {
-		$this->logger->debug(
-			message: '[VectorEmbeddings] Generating embedding with custom config',
-			context: [
-				'file' => __FILE__,
-				'line' => __LINE__,
-				'text_length' => strlen($text),
-				'provider' => $config['provider'] ?? 'unknown',
-				'model' => $config['model'] ?? 'unknown',
-			]
-		);
-	}//end logCustomConfigStart()
-
-	/**
-	 * The custom configuration in the generator's format.
-	 *
-	 * @param array $config Custom configuration array
-	 *
-	 * @return array{provider: mixed, model: mixed, api_key: mixed, base_url: mixed} The normalised config.
-	 */
-	private function normalizeCustomConfig(array $config): array {
-		return [
-			'provider' => $config['provider'],
-			'model' => $config['model'] ?? null,
-			'api_key' => $config['apiKey'] ?? null,
-			'base_url' => $config['baseUrl'] ?? $config['url'] ?? null,
-		];
-	}//end normalizeCustomConfig()
-
-	/**
-	 * Refuse a normalised config without a provider, a model, or the API key its provider needs.
-	 *
-	 * @param array $normalizedConfig The normalised config.
-	 *
-	 * @return void
-	 *
-	 * @throws Exception When a required field is missing.
-	 */
-	private function assertUsableCustomConfig(array $normalizedConfig): void {
-		if (empty($normalizedConfig['provider']) === true) {
-			throw new Exception('Provider is required');
-		}
-
-		if (empty($normalizedConfig['model']) === true) {
-			throw new Exception('Model is required');
-		}
-
-		// Validate API keys for providers that need them.
-		if (in_array($normalizedConfig['provider'], ['openai', 'fireworks'], true) === true
-			&& empty($normalizedConfig['api_key']) === true
-		) {
-			throw new Exception("API key is required for {$normalizedConfig['provider']}");
-		}
-	}//end assertUsableCustomConfig()
-
-	/**
-	 * Create the embedding generator for a normalised config and embed the text.
-	 *
-	 * @param string $text             Text to embed
-	 * @param array  $normalizedConfig The normalised config.
-	 *
-	 * @return float[] Embedding vector (array of floats)
-	 */
-	private function embedWithCustomConfig(string $text, array $normalizedConfig): array {
-		$generator = $this->handlers->generator->getGenerator($normalizedConfig);
-		$embedding = $generator->embedText($text);
-
-		$this->logger->debug(
-			message: '[VectorEmbeddings] Embedding generated successfully with custom config',
-			context: [
-				'file' => __FILE__,
-				'line' => __LINE__,
-				'dimensions' => count($embedding),
-				'model' => $normalizedConfig['model'],
-			]
-		);
-
-		return $embedding;
-	}//end embedWithCustomConfig()
-
-	/**
-	 * Log a failed custom-config embedding and build the exception that reports it.
-	 *
-	 * @param string $error   The failure message.
-	 * @param array  $attempt The provider and text length of the attempt, as logged.
-	 *
-	 * @return Exception The exception to throw.
-	 */
-	private function customConfigFailure(string $error, array $attempt): Exception {
-		$this->logger->error(
-			message: '[VectorEmbeddings] Failed to generate embedding with custom config',
-			context: ['file' => __FILE__, 'line' => __LINE__, 'error' => $error] + $attempt
-		);
-
-		return new Exception('Embedding generation failed: ' . $error);
-	}//end customConfigFailure()
 
 	/**
 	 * Test embedding generation with custom configuration
@@ -309,129 +189,8 @@ class VectorEmbeddings implements VectorEmbeddingsInterface, EmbeddingGeneratorI
 	 */
 	#[\Override]
 	public function testEmbedding(EmbeddingProbe $probe): array {
-		return $this->probe(probe: $probe);
+		return $this->runs()->probe(probe: $probe);
 	}//end testEmbedding()
-
-	/**
-	 * Generate one embedding for a probe's text with its provider and config, and report the outcome.
-	 *
-	 * @param EmbeddingProbe $probe The provider, the config and the test text.
-	 *
-	 * @return array{success: bool, message: string, data?: array, error?: string}
-	 */
-	private function probe(EmbeddingProbe $probe): array {
-		$this->logProbeStart(probe: $probe);
-
-		try {
-			$embedding = $this->generateEmbeddingWithCustomConfig(text: $probe->testText, config: $probe->customConfig());
-			return $this->probeSucceeded(probe: $probe, embedding: $embedding);
-		} catch (Exception $e) {
-			return $this->probeFailed(probe: $probe, error: $e);
-		}
-	}//end probe()
-
-	/**
-	 * Log that a probe is about to generate its test embedding.
-	 *
-	 * @param EmbeddingProbe $probe The probe.
-	 *
-	 * @return void
-	 */
-	private function logProbeStart(EmbeddingProbe $probe): void {
-		$this->logger->info(
-			message: '[VectorEmbeddings] Testing embedding generation',
-			context: [
-				'file' => __FILE__,
-				'line' => __LINE__,
-				'provider' => $probe->provider,
-				'model' => $probe->model(),
-				'testTextLength' => strlen($probe->testText),
-			]
-		);
-	}//end logProbeStart()
-
-	/**
-	 * Log and report a probe that produced an embedding.
-	 *
-	 * @param EmbeddingProbe $probe     The probe.
-	 * @param array          $embedding The embedding it produced.
-	 *
-	 * @return array{success: true, message: string, data: array}
-	 */
-	private function probeSucceeded(EmbeddingProbe $probe, array $embedding): array {
-		$this->logger->info(
-			message: '[VectorEmbeddings] Embedding test successful',
-			context: [
-				'file' => __FILE__,
-				'line' => __LINE__,
-				'provider' => $probe->provider,
-				'model' => $probe->model(),
-				'dimensions' => count($embedding),
-			]
-		);
-
-		return self::probeSuccessReport(probe: $probe, embedding: $embedding);
-	}//end probeSucceeded()
-
-	/**
-	 * The report of a probe that produced an embedding: its length and first five values.
-	 *
-	 * @param EmbeddingProbe $probe     The probe.
-	 * @param array          $embedding The embedding it produced.
-	 *
-	 * @return array{success: true, message: string, data: array}
-	 */
-	private static function probeSuccessReport(EmbeddingProbe $probe, array $embedding): array {
-		return [
-			'success' => true,
-			'message' => 'Embedding test successful',
-			'data' => [
-				'provider' => $probe->provider,
-				'model' => $probe->model(),
-				'vectorLength' => count($embedding),
-				'sampleValues' => array_slice($embedding, 0, 5),
-				'testText' => $probe->testText,
-			],
-		];
-	}//end probeSuccessReport()
-
-	/**
-	 * Log and report a probe that failed.
-	 *
-	 * @param EmbeddingProbe $probe The probe.
-	 * @param Exception      $error Why it failed.
-	 *
-	 * @return array{success: false, error: string, message: string}
-	 */
-	private function probeFailed(EmbeddingProbe $probe, Exception $error): array {
-		$this->logger->error(
-			message: '[VectorEmbeddings] Embedding test failed',
-			context: [
-				'file' => __FILE__,
-				'line' => __LINE__,
-				'provider' => $probe->provider,
-				'error' => $error->getMessage(),
-			]
-		);
-
-		return self::failureReport(error: $error, prefix: 'Failed to generate embedding: ');
-	}//end probeFailed()
-
-	/**
-	 * The report of a failed operation: the error and a message naming it.
-	 *
-	 * @param Exception $error  Why it failed.
-	 * @param string    $prefix The message before the error text.
-	 *
-	 * @return array{success: false, error: string, message: string}
-	 */
-	private static function failureReport(Exception $error, string $prefix): array {
-		return [
-			'success' => false,
-			'error' => $error->getMessage(),
-			'message' => $prefix . $error->getMessage(),
-		];
-	}//end failureReport()
 
 	/**
 	 * Generate embeddings for multiple texts in batch
@@ -451,121 +210,9 @@ class VectorEmbeddings implements VectorEmbeddingsInterface, EmbeddingGeneratorI
 	#[\Override]
 	public function generateBatchEmbeddings(array $texts, ?string $provider = null): array {
 		$config = $this->getEmbeddingConfig(provider: $provider);
-		$this->logBatchStart(count: count($texts), config: $config);
 
-		$generator = $this->batchGenerator(config: $config, count: count($texts));
-		$results   = $this->embedAll(generator: $generator, texts: $texts, model: $config['model']);
-
-		$this->logBatchCompleted(total: count($texts), results: $results);
-
-		return $results;
+		return $this->runs()->batch(texts: $texts, config: $config);
 	}//end generateBatchEmbeddings()
-
-	/**
-	 * Log that a batch of embeddings is about to be generated.
-	 *
-	 * @param int                  $count  How many texts the batch holds.
-	 * @param array<string, mixed> $config The embedding config (provider, model).
-	 *
-	 * @return void
-	 */
-	private function logBatchStart(int $count, array $config): void {
-		$this->logger->info(
-			message: '[VectorEmbeddings] Generating batch embeddings',
-			context: [
-				'file' => __FILE__,
-				'line' => __LINE__,
-				'count' => $count,
-				'provider' => $config['provider'],
-				'model' => $config['model'],
-			]
-		);
-	}//end logBatchStart()
-
-	/**
-	 * The generator for a batch; a generator that cannot be built fails the whole batch.
-	 *
-	 * @param array<string, mixed> $config The embedding config.
-	 * @param int                  $count  How many texts the batch holds, for the log.
-	 *
-	 * @return LlphantEmbeddingGenerator The generator.
-	 *
-	 * @throws Exception When no generator can be built for the config.
-	 */
-	private function batchGenerator(array $config, int $count): LlphantEmbeddingGenerator {
-		try {
-			return $this->handlers->generator->getGenerator($config);
-		} catch (Exception $e) {
-			$this->logger->error(
-				message: '[VectorEmbeddings] Failed to generate batch embeddings',
-				context: ['file' => __FILE__, 'line' => __LINE__, 'error' => $e->getMessage(), 'count' => $count]
-			);
-			throw new Exception('Batch embedding generation failed: ' . $e->getMessage());
-		}
-	}//end batchGenerator()
-
-	/**
-	 * Embed every text of a batch; a text that fails gets a null embedding and its error instead.
-	 *
-	 * @param LlphantEmbeddingGenerator $generator The generator.
-	 * @param array<string>             $texts     The texts.
-	 * @param string                    $model     The model the generator uses.
-	 *
-	 * @return array<int, array{embedding: array<float>|null, model: string, dimensions: int, error?: string}>
-	 */
-	private function embedAll(LlphantEmbeddingGenerator $generator, array $texts, string $model): array {
-		$results = [];
-		foreach ($texts as $index => $text) {
-			try {
-				$embedding = $generator->embedText($text);
-				$results[] = ['embedding' => $embedding, 'model' => $model, 'dimensions' => count($embedding)];
-			} catch (Exception $e) {
-				$results[] = ['embedding' => null, 'model' => $model, 'dimensions' => 0, 'error' => $this->loggedBatchError(index: $index, error: $e)];
-			}
-		}
-
-		return $results;
-	}//end embedAll()
-
-	/**
-	 * Log a text of a batch that failed and give the error its entry carries.
-	 *
-	 * @param int|string $index The text's position in the batch.
-	 * @param Exception  $error Why it failed.
-	 *
-	 * @return string The error message.
-	 */
-	private function loggedBatchError(int|string $index, Exception $error): string {
-		$this->logger->warning(
-			message: '[VectorEmbeddings] Failed to generate embedding for text',
-			context: ['file' => __FILE__, 'line' => __LINE__, 'index' => $index, 'error' => $error->getMessage()]
-		);
-
-		return $error->getMessage();
-	}//end loggedBatchError()
-
-	/**
-	 * Log how many entries of a batch got an embedding.
-	 *
-	 * @param int                                      $total   How many texts the batch had.
-	 * @param array<int, array{embedding: array|null}> $results The batch entries.
-	 *
-	 * @return void
-	 */
-	private function logBatchCompleted(int $total, array $results): void {
-		$successful = count(array_filter($results, fn ($r) => $r['embedding'] !== null));
-
-		$this->logger->info(
-			message: '[VectorEmbeddings] Batch embedding generation completed',
-			context: [
-				'file' => __FILE__,
-				'line' => __LINE__,
-				'total' => $total,
-				'successful' => $successful,
-				'failed' => $total - $successful,
-			]
-		);
-	}//end logBatchCompleted()
 
 	// =============================================================================
 	// VECTOR STORAGE
@@ -605,7 +252,7 @@ class VectorEmbeddings implements VectorEmbeddingsInterface, EmbeddingGeneratorI
 	#[\Override]
 	public function semanticSearch(SemanticSearchRequest $request): array {
 		$embedding = $this->generateEmbedding(text: $request->query, provider: $request->provider)['embedding'];
-		return $this->handlers->search->semanticSearch(query: new VectorQuery(embedding: $embedding, limit: $request->limit, filters: $request->filters));
+		return $this->runs()->semantic(request: $request, embedding: $embedding);
 	}//end semanticSearch()
 
 	/**
@@ -626,13 +273,7 @@ class VectorEmbeddings implements VectorEmbeddingsInterface, EmbeddingGeneratorI
 	#[\Override]
 	public function hybridSearch(HybridSearchRequest $request): array {
 		// The query embedding comes from the configured provider.
-		$vectorQuery = new VectorQuery(
-			embedding: $this->generateEmbedding(text: $request->query)['embedding'],
-			limit: $request->limit,
-			filters: $request->filters()
-		);
-		$keyword     = new KeywordFusion(results: $request->keywordResults, weights: $request->weights);
-		return $this->handlers->search->hybridSearch(query: $vectorQuery, keyword: $keyword);
+		return $this->runs()->hybrid(request: $request, embedding: $this->generateEmbedding(text: $request->query)['embedding']);
 	}//end hybridSearch()
 
 	// =============================================================================
@@ -672,7 +313,7 @@ class VectorEmbeddings implements VectorEmbeddingsInterface, EmbeddingGeneratorI
 	#[\Override]
 	public function checkEmbeddingModelMismatch(): array {
 		try {
-			return $this->modelMismatchReport();
+			return (new VectorModelMismatch(db: $this->db, settingsService: $this->settingsService))->report();
 		} catch (Exception $e) {
 			$this->logger->error(
 				message: '[VectorEmbeddings] Failed to check embedding model mismatch',
@@ -688,161 +329,6 @@ class VectorEmbeddings implements VectorEmbeddingsInterface, EmbeddingGeneratorI
 	}//end checkEmbeddingModelMismatch()
 
 	/**
-	 * The model mismatch report: nothing to compare without a configured model or without vectors.
-	 *
-	 * @return array<string, mixed> The report.
-	 */
-	private function modelMismatchReport(): array {
-		$currentModel = $this->configuredEmbeddingModel(settings: $this->settingsService->getLLMSettingsOnly());
-		if ($currentModel === null || $currentModel === '') {
-			return [
-				'has_vectors' => false,
-				'mismatch' => false,
-				'message' => 'No embedding model configured',
-			];
-		}
-
-		$totalVectors = $this->countVectors();
-		if ($totalVectors === 0) {
-			return self::noVectorsReport(currentModel: $currentModel);
-		}
-
-		return $this->modelReport(currentModel: $currentModel, totalVectors: $totalVectors);
-	}//end modelMismatchReport()
-
-	/**
-	 * The mismatch report when a model is configured but no vectors exist yet.
-	 *
-	 * @param mixed $currentModel The configured model.
-	 *
-	 * @return array<string, mixed> The report.
-	 */
-	private static function noVectorsReport(mixed $currentModel): array {
-		return [
-			'has_vectors' => false,
-			'mismatch' => false,
-			'current_model' => $currentModel,
-			'message' => 'No vectors exist yet',
-		];
-	}//end noVectorsReport()
-
-	/**
-	 * The embedding model the configured provider uses, or null.
-	 *
-	 * @param array<string, mixed> $settings The LLM settings.
-	 *
-	 * @return mixed The model.
-	 */
-	private function configuredEmbeddingModel(array $settings): mixed {
-		return match ($settings['embeddingProvider'] ?? null) {
-			'openai' => $settings['openaiConfig']['model'] ?? null,
-			'ollama' => $settings['ollamaConfig']['model'] ?? null,
-			'fireworks' => $settings['fireworksConfig']['embeddingModel'] ?? null,
-			default => null,
-		};
-	}//end configuredEmbeddingModel()
-
-	/**
-	 * How many vectors are stored.
-	 *
-	 * @return int The count.
-	 */
-	private function countVectors(): int {
-		$qb = $this->db->getQueryBuilder();
-		$qb->select($qb->func()->count('*', 'total'))
-			->from('openregister_vectors');
-		$result = $qb->executeQuery();
-		$total  = (int)$result->fetchOne();
-		$result->closeCursor();
-
-		return $total;
-	}//end countVectors()
-
-	/**
-	 * How many stored vectors carry no model.
-	 *
-	 * @return int The count.
-	 */
-	private function countVectorsWithoutModel(): int {
-		$qb = $this->db->getQueryBuilder();
-		$qb->select($qb->func()->count('*', 'null_count'))
-			->from('openregister_vectors')
-			->where($qb->expr()->isNull('embedding_model'));
-		$result = $qb->executeQuery();
-		$count  = (int)$result->fetchOne();
-		$result->closeCursor();
-
-		return $count;
-	}//end countVectorsWithoutModel()
-
-	/**
-	 * The distinct models the stored vectors were embedded with.
-	 *
-	 * @return array<int, mixed> The models.
-	 */
-	private function distinctEmbeddingModels(): array {
-		$qb = $this->db->getQueryBuilder();
-		$qb->selectDistinct('embedding_model')
-			->from('openregister_vectors')
-			->where($qb->expr()->isNotNull('embedding_model'));
-		$result = $qb->executeQuery();
-		$models = [];
-		while (($row = $result->fetch()) !== false) {
-			$models[] = $row['embedding_model'];
-		}
-
-		$result->closeCursor();
-
-		return $models;
-	}//end distinctEmbeddingModels()
-
-	/**
-	 * The mismatch report over existing vectors: reads the distinct stored
-	 * models, then how many vectors carry no model.
-	 *
-	 * @param mixed $currentModel The configured model.
-	 * @param int   $totalVectors How many vectors exist.
-	 *
-	 * @return array<string, mixed> The report.
-	 */
-	private function modelReport(mixed $currentModel, int $totalVectors): array {
-		$existingModels = $this->distinctEmbeddingModels();
-		$nullModelCount = $this->countVectorsWithoutModel();
-		$mismatchDetails = array_values(array_filter($existingModels, static fn ($model): bool => $model !== $currentModel));
-
-		return [
-			'has_vectors' => true,
-			'mismatch' => $mismatchDetails !== [] || $nullModelCount > 0,
-			'current_model' => $currentModel,
-			'existing_models' => $existingModels,
-			'total_vectors' => $totalVectors,
-			'null_model_count' => $nullModelCount,
-			'mismatched_models' => $mismatchDetails,
-			'message' => self::mismatchMessage(hasMismatch: $mismatchDetails !== [], nullModelCount: $nullModelCount),
-		];
-	}//end modelReport()
-
-	/**
-	 * The message of a mismatch report: several models first, then vectors without a model.
-	 *
-	 * @param bool $hasMismatch    Whether a stored model differs from the configured one.
-	 * @param int  $nullModelCount How many vectors carry no model.
-	 *
-	 * @return string The message.
-	 */
-	private static function mismatchMessage(bool $hasMismatch, int $nullModelCount): string {
-		if ($hasMismatch === true) {
-			return 'Multiple embedding models detected. Consider re-embedding all vectors with a single model.';
-		}
-
-		if ($nullModelCount > 0) {
-			return sprintf('%d vectors have no model information.', $nullModelCount);
-		}
-
-		return 'All vectors use the same embedding model.';
-	}//end mismatchMessage()
-
-	/**
 	 * Clear all embeddings from the database
 	 *
 	 * @return (bool|int|string)[]
@@ -854,7 +340,7 @@ class VectorEmbeddings implements VectorEmbeddingsInterface, EmbeddingGeneratorI
 	#[\Override]
 	public function clearAllEmbeddings(): array {
 		try {
-			if ($this->countVectors() === 0) {
+			if ((new VectorModelMismatch(db: $this->db, settingsService: $this->settingsService))->countVectors() === 0) {
 				return [
 					'success' => true,
 					'deleted' => 0,
@@ -881,7 +367,11 @@ class VectorEmbeddings implements VectorEmbeddingsInterface, EmbeddingGeneratorI
 			context: ['file' => __FILE__, 'line' => __LINE__, 'error' => $error->getMessage()]
 		);
 
-		return self::failureReport(error: $error, prefix: 'Failed to clear embeddings: ');
+		return [
+			'success' => false,
+			'error' => $error->getMessage(),
+			'message' => 'Failed to clear embeddings: ' . $error->getMessage(),
+		];
 	}//end clearFailed()
 
 	/**
@@ -909,6 +399,15 @@ class VectorEmbeddings implements VectorEmbeddingsInterface, EmbeddingGeneratorI
 	// =============================================================================
 	// CONFIGURATION HELPERS
 	// =============================================================================
+
+	/**
+	 * The embedding runs over this facade's handlers and logger.
+	 *
+	 * @return VectorEmbeddingRuns The runs.
+	 */
+	private function runs(): VectorEmbeddingRuns {
+		return new VectorEmbeddingRuns(handlers: $this->handlers, logger: $this->logger);
+	}//end runs()
 
 	/**
 	 * Get embedding configuration from settings

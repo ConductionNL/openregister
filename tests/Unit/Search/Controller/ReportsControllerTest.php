@@ -85,6 +85,24 @@ class ReportsControllerTest extends TestCase {
 		$this->assertInstanceOf(DataDownloadResponse::class, $this->controller->render('5f0c-uuid'));
 	}
 
+	/**
+	 * A slug is looked up with the mapper's own RBAC and multi-tenancy filters on.
+	 *
+	 * @spec openspec/specs/rapportage-bi-export/spec.md#scenario-dashboard-load-is-rbac-and-tenant-filtered
+	 *
+	 * @return void
+	 */
+	public function testTheDashboardIsLoadedWithRbacAndMultitenancyOn(): void {
+		$this->request->method('getParam')->willReturn('html');
+		$this->objectMapper->expects($this->exactly(2))->method('find')
+			->with($this->identicalTo('woo-dashboard'), $this->isNull(), $this->isNull(), $this->isFalse(), $this->isTrue(), $this->isTrue())
+			->willReturn(new ObjectEntity());
+		$this->renderService->method('render')->willReturn($this->rendered());
+
+		$this->controller->render('woo-dashboard');
+		$this->controller->preview('woo-dashboard');
+	}
+
 	public function testRenderOfAnUnknownDashboardIs404(): void {
 		$this->request->method('getParam')->willReturn('xlsx');
 		$this->objectMapper->method('find')->willThrowException(new DoesNotExistException('x'));

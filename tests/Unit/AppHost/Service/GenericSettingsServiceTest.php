@@ -18,6 +18,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\AppHost\Service;
 
 use OCA\OpenRegister\AppHost\Service\AppHostSettingsServices;
+use OCA\OpenRegister\Tests\Support\AppImportArgs;
 use OCA\OpenRegister\AppHost\Exception\ConfigurationMissingException;
 use OCA\OpenRegister\AppHost\Exception\FoundationUnavailableException;
 use OCA\OpenRegister\AppHost\Service\GenericSettingsService;
@@ -181,13 +182,13 @@ class GenericSettingsServiceTest extends TestCase {
 
 		$configurationService = $this->createMock(ConfigurationService::class);
 		$configurationService->expects($this->once())
-			->method('importFromApp')
-			->with(
+			->method('importApp')
+			->with(AppImportArgs::matching(
 				'myapp',
 				['info' => ['version' => '2.0.0'], 'components' => ['schemas' => ['Widget' => ['type' => 'object']]]],
 				'2.0.0',
 				true
-			)
+			))
 			->willReturn(['version' => '2.0.0']);
 
 		$container = $this->createMock(ContainerInterface::class);
@@ -228,7 +229,7 @@ class GenericSettingsServiceTest extends TestCase {
 		$appManager->method('getAppPath')->with('myapp')->willReturn($appPath);
 
 		$configurationService = $this->createMock(ConfigurationService::class);
-		$configurationService->method('importFromApp')->willReturn([]);
+		$configurationService->method('importApp')->willReturn([]);
 
 		$container = $this->createMock(ContainerInterface::class);
 		$container->method('get')->willReturn($configurationService);

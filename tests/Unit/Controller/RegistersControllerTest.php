@@ -327,6 +327,23 @@ class RegistersControllerTest extends TestCase {
 		$result = $this->controller->create();
 
 		$this->assertSame(201, $result->getStatus());
+		$this->assertSame('New Register', $this->dataOf($result)['title']);
+	}
+
+	/**
+	 * The answer's data as an array, whether it is the entity or its serialisation.
+	 *
+	 * @param \OCP\AppFramework\Http\JSONResponse $result The answer.
+	 *
+	 * @return array<string, mixed> The data.
+	 */
+	private function dataOf(\OCP\AppFramework\Http\JSONResponse $result): array {
+		$data = $result->getData();
+		if ($data instanceof \JsonSerializable) {
+			$data = $data->jsonSerialize();
+		}
+
+		return (array)$data;
 	}
 
 	public function testCreateRemovesInternalParamsAndId(): void {
@@ -345,6 +362,16 @@ class RegistersControllerTest extends TestCase {
 			->willReturn($register);
 
 		$this->controller->create();
+	}
+
+	public function testCreateRejectsInvalidLanguageCode(): void {
+		$this->request->method('getParams')->willReturn(['title' => 'Test', 'languages' => ['nl', 'invalid!!']]);
+		$this->registerService->expects($this->never())->method('createFromArray');
+
+		$result = $this->controller->create();
+
+		$this->assertSame(400, $result->getStatus());
+		$this->assertSame('Invalid language code: invalid!!', $result->getData()['error']);
 	}
 
 	public function testCreateReturns500OnGenericException(): void {
@@ -368,6 +395,24 @@ class RegistersControllerTest extends TestCase {
 		$result = $this->controller->update(1);
 
 		$this->assertSame(200, $result->getStatus());
+	}
+
+	/**
+	 * A register update whose languages hold an invalid code is refused with 400 and stores nothing.
+	 *
+	 * @spec openspec/specs/register-i18n/spec.md#scenario-validate-language-codes
+	 * @e2e register-i18n::validate-language-codes
+	 *
+	 * @return void
+	 */
+	public function testUpdateRejectsInvalidLanguageCode(): void {
+		$this->request->method('getParams')->willReturn(['languages' => ['nl', 'invalid!!']]);
+		$this->registerService->expects($this->never())->method('updateFromArray');
+
+		$result = $this->controller->update(1);
+
+		$this->assertSame(400, $result->getStatus());
+		$this->assertSame('Invalid language code: invalid!!', $result->getData()['error']);
 	}
 
 	public function testUpdateRemovesImmutableFields(): void {

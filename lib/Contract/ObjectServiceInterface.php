@@ -329,6 +329,13 @@ interface ObjectServiceInterface {
 	/**
 	 * Persist many objects in one bulk operation.
 	 *
+	 * Update semantics: a row whose uuid names a stored object updates it with
+	 * the properties the row carries (an explicit null clears one) and keeps
+	 * every property the row omits, whatever else is in the batch (the result
+	 * says `updateMode: "merge"`). saveObject() replaces instead and
+	 * patchObject() merges. Properties the schema does not declare are not
+	 * stored; the result lists them per uuid under `droppedProperties`.
+	 *
 	 * @param array           $objects       The objects to store.
 	 * @param BulkSaveOptions $options       The register and schema for rows that name none (id, UUID
 	 *                                       or slug), whether to validate against the schema, whether

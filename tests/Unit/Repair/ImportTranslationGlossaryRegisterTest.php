@@ -32,6 +32,7 @@ namespace OCA\OpenRegister\Tests\Unit\Repair;
 // phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit positional assertions.
 
 use OCA\OpenRegister\Repair\ImportTranslationGlossaryRegister;
+use OCA\OpenRegister\Kernel\Contracts\Value\AppImport;
 use OCA\OpenRegister\Repair\RegisterDescriptorImport;
 use OCA\OpenRegister\Service\ConfigurationService;
 use OCP\App\IAppManager;
@@ -94,8 +95,9 @@ class ImportTranslationGlossaryRegisterTest extends TestCase {
 	public function testImportingTwiceSendsTheSameVersionGatedImport(): void {
 		$calls  = [];
 		$config = $this->createMock(ConfigurationService::class);
-		$config->expects($this->exactly(2))->method('importFromApp')->willReturnCallback(
-			static function (string $appId, array $data, string $version, bool $force) use (&$calls): array {
+		$config->expects($this->exactly(2))->method('importApp')->willReturnCallback(
+			static function (AppImport $import) use (&$calls): array {
+				[$appId, $data, $version, $force] = [$import->appId, $import->data, $import->version, $import->force];
 				$calls[] = [$appId, $data, $version, $force];
 				return [];
 			}
@@ -121,7 +123,7 @@ class ImportTranslationGlossaryRegisterTest extends TestCase {
 	 */
 	public function testAFailingImportIsReportedNotThrown(): void {
 		$config = $this->createMock(ConfigurationService::class);
-		$config->method('importFromApp')->willThrowException(new RuntimeException('database gone'));
+		$config->method('importApp')->willThrowException(new RuntimeException('database gone'));
 		$output = $this->createMock(IOutput::class);
 		$output->expects($this->once())->method('warning')
 			->with('Translation-glossary register import skipped: database gone');

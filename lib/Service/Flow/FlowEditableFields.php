@@ -55,6 +55,8 @@ final class FlowEditableFields {
 		'notes' => 'setNotes',
 		'comment' => 'setComment',
 		'applicationSlug' => 'setApplicationSlug',
+		'slug' => 'setSlug',
+		'configuration' => 'setConfiguration',
 	];
 
 	/**

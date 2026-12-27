@@ -54,8 +54,8 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Repair;
 
 use OCA\OpenRegister\Repair\Support\ColumnMove;
+use OCA\OpenRegister\Repair\Support\DutchColumnCatalogue;
 use OCP\DB\Exception;
-use OCP\DB\IPreparedStatement;
 use OCP\IDBConnection;
 use OCP\Migration\IOutput;
 use OCP\Migration\IRepairStep;
@@ -69,22 +69,13 @@ use Psr\Log\LoggerInterface;
 	 *  requirement that says nothing about it.
  */
 class RenameDutchColumns implements IRepairStep {
+
 	/**
-	 * Slug prefix of the registers in scope.
+	 * Lists the register shard tables and their columns.
 	 *
-	 * OpenRegister owns FOURTEEN registers. The renamed properties live in two of
-	 * them — `ori` and `credential-broker` — verified per file rather than assumed
-	 * from the app name. A single `ori%` match would silently skip the other, and
-	 * its column would keep the Dutch name for ever while every read looked at the
-	 * English one.
-	 *
-	 * The BAG / BRP / KvK / DSO registers are deliberately absent: those mirror
-	 * NATIONAL BASE REGISTRIES, their field names ARE the published standard, and
-	 * all 91 of their properties are excluded from the rename entirely.
-	 *
-	 * @var array<int, string>
+	 * @var DutchColumnCatalogue
 	 */
-	private const REGISTER_SLUG_PREFIXES = ['ori', 'credential-broker'];
+	private readonly DutchColumnCatalogue $catalogue;
 
 	/**
 	 * Old snake_case column name => new snake_case column name.
@@ -122,6 +113,7 @@ class RenameDutchColumns implements IRepairStep {
 		private readonly IDBConnection $db,
 		private readonly LoggerInterface $logger,
 	) {
+		$this->catalogue = new DutchColumnCatalogue(db: $db, logger: $logger);
 	}//end __construct()
 
 	/**
@@ -151,7 +143,7 @@ class RenameDutchColumns implements IRepairStep {
 	 */
 	#[\Override]
 	public function run(IOutput $output): void {
-		$tables = $this->shardTables();
+		$tables = $this->catalogue->shardTables();
 		if ($tables === []) {
 			$output->info('RenameDutchColumns: no openregister shard tables on this install; nothing to do.');
 			return;
@@ -196,7 +188,7 @@ class RenameDutchColumns implements IRepairStep {
 	 * @spec exclude No canonical spec covers the Dutch-to-English vocabulary
 	 */
 	private function migrateTable(string $table): array {
-		$columns = $this->columnsOf(table: $table);
+		$columns = $this->catalogue->columnsOf(table: $table);
 		$outcomes = [];
 
 		foreach (self::COLUMN_MAP as $old => $new) {
@@ -313,191 +305,6 @@ class RenameDutchColumns implements IRepairStep {
 	}//end hasCollision()
 
 	/**
-	 * Resolve the shard tables of every register whose slug starts with the prefix.
-	 *
-	 * Table discovery goes through information_schema, NOT IDBConnection:
-	 * OCP\IDBConnection exposes neither getSchema() nor getPrefix(), and calling
-	 * either is a runtime fatal that `php -l` and phpcs both report as clean.
-	 * Matching anchors on the `openregister_table_` MARKER rather than a computed
-	 * prefix, because getTableName('') yields the literal `*PREFIX*` placeholder
-	 * which a raw information_schema string never resolves.
-	 *
-	 * @return array<int, string>
-	 */
-	private function shardTables(): array {
-		$ids = $this->registerIds();
-		if ($ids === []) {
-			return [];
-		}
-
-		$names = $this->openRegisterTableNames();
-		if ($names === []) {
-			return [];
-		}
-
-		$markers = [];
-		foreach ($ids as $id) {
-			$markers[] = 'openregister_table_' . ((int)$id) . '_';
-		}
-
-		return self::matchingShards(names: $names, markers: $markers);
-	}
-
-	/**
-	 * The table names that are a numbered shard of one of the registers.
-	 *
-	 * @param array<int, string> $names   Table names.
-	 * @param array<int, string> $markers `openregister_table_<registerId>_` markers.
-	 *
-	 * @return array<int, string> The shard tables, each once, in listing order.
-	 *
-	 * @spec exclude No canonical spec covers the Dutch-to-English vocabulary
-	 */
-	private static function matchingShards(array $names, array $markers): array {
-		$tables = [];
-		foreach ($names as $name) {
-			foreach ($markers as $marker) {
-				$offset = strpos($name, $marker);
-				if ($offset !== false && ctype_digit(substr($name, ($offset + strlen($marker)))) === true) {
-					$tables[] = $name;
-				}
-			}
-		}
-
-		return array_values(array_unique($tables));
-	}//end matchingShards()
-
-	/**
-	 * Ids of every register whose slug starts with the prefix.
-	 *
-	 * Split out of shardTables() only to keep that method under phpmd's
-	 * cyclomatic-complexity limit; the behaviour is unchanged.
-	 *
-	 * @return array<int, mixed>
-	 */
-	private function registerIds(): array {
-		try {
-			$ids = [];
-			foreach (self::REGISTER_SLUG_PREFIXES as $prefix) {
-				$ids = array_merge($ids, $this->registerIdsWithPrefix(prefix: $prefix));
-			}
-
-			return array_values(array_unique($ids));
-		} catch (Exception $e) {
-			$this->logger->warning(
-				'RenameDutchColumns: could not resolve the registers; skipping.',
-				['exception' => $e->getMessage()]
-			);
-			return [];
-		}
-	}
-
-	/**
-	 * The ids of the registers whose slug starts with a prefix.
-	 *
-	 * @param string $prefix The slug prefix.
-	 *
-	 * @return array<int, mixed> The ids.
-	 *
-	 * @throws Exception When the query fails.
-	 */
-	private function registerIdsWithPrefix(string $prefix): array {
-		$rows = $this->db->executeQuery(
-			'SELECT id FROM `*PREFIX*openregister_registers` WHERE slug LIKE ?',
-			[$prefix . '%']
-		)->fetchAll(\PDO::FETCH_COLUMN);
-
-		return (array)$rows;
-	}//end registerIdsWithPrefix()
-
-	/**
-	 * Every table name containing the openregister shard marker.
-	 *
-	 * @return array<int, string>
-	 */
-	private function openRegisterTableNames(): array {
-		try {
-			$stmt = $this->executed(
-				sql: 'SELECT table_name FROM information_schema.tables WHERE table_name LIKE :pattern AND table_schema = ' . $this->currentSchemaFunction(),
-				bindings: ['pattern' => '%openregister\_table\_%']
-			);
-		} catch (\Throwable $e) {
-			$this->logger->warning(
-				'RenameDutchColumns: could not list tables; skipping.',
-				['exception' => $e->getMessage()]
-			);
-			return [];
-		}
-
-		return self::namesIn(stmt: $stmt, column: 'table_name');
-	}//end shardTables()
-
-	/**
-	 * List the column names of a table.
-	 *
-	 * @param string $table Table name.
-	 *
-	 * @return array<int, string>
-	 */
-	private function columnsOf(string $table): array {
-		try {
-			$stmt = $this->executed(
-				sql: 'SELECT column_name FROM information_schema.columns WHERE table_name = :table AND table_schema = ' . $this->currentSchemaFunction(),
-				bindings: ['table' => $table]
-			);
-		} catch (\Throwable $e) {
-			$this->logger->warning(
-				'RenameDutchColumns: could not read columns; skipping table.',
-				['table' => $table, 'exception' => $e->getMessage()]
-			);
-			return [];
-		}
-
-		return self::namesIn(stmt: $stmt, column: 'column_name');
-	}//end columnsOf()
-
-	/**
-	 * Prepare a statement, bind its named values in order and execute it.
-	 *
-	 * @param string                $sql      The query.
-	 * @param array<string, string> $bindings The named values.
-	 *
-	 * @return IPreparedStatement The executed statement.
-	 *
-	 * @throws \Throwable When the statement cannot be prepared or executed.
-	 */
-	private function executed(string $sql, array $bindings): IPreparedStatement {
-		$stmt = $this->db->prepare($sql);
-		foreach ($bindings as $name => $value) {
-			$stmt->bindValue($name, $value);
-		}
-
-		$stmt->execute();
-
-		return $stmt;
-	}//end executed()
-
-	/**
-	 * The non-empty values of one column of an executed statement, in row order.
-	 *
-	 * @param IPreparedStatement $stmt   The executed statement.
-	 * @param string             $column The column holding the name.
-	 *
-	 * @return array<int, string> The names.
-	 */
-	private static function namesIn(IPreparedStatement $stmt, string $column): array {
-		$names = [];
-		while (($row = $stmt->fetch(\PDO::FETCH_ASSOC)) !== false) {
-			$name = (string)($row[$column] ?? '');
-			if ($name !== '') {
-				$names[] = $name;
-			}
-		}
-
-		return $names;
-	}//end namesIn()
-
-	/**
 	 * Execute one statement, logging and swallowing failure.
 	 *
 	 * @param string $sql The statement.
@@ -529,16 +336,4 @@ class RenameDutchColumns implements IRepairStep {
 		return $this->db->getDatabasePlatform()->quoteSingleIdentifier($identifier);
 	}//end quote()
 
-	/**
-	 * The SQL function that names the instance's own database, to keep a catalogue query inside it.
-	 *
-	 * @return string
-	 */
-	private function currentSchemaFunction(): string {
-		if (stripos(get_debug_type($this->db->getDatabasePlatform()), 'PostgreSQL') !== false) {
-			return 'current_schema()';
-		}
-
-		return 'DATABASE()';
-	}//end currentSchemaFunction()
 }//end class

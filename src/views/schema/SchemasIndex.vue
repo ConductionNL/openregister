@@ -70,6 +70,11 @@ import {
 							class="statusPill statusPill--success">
 							{{ t('openregister', 'In use') }}
 						</span>
+						<span
+							v-if="hasSourceUpdate(row)"
+							class="statusPill statusPill--alert">
+							{{ t('openregister', 'Update available') }}
+						</span>
 						<ManagedBadge :config="getManagingConfiguration(row)" />
 					</div>
 					<IndexRowDescription :text="row.description" />
@@ -286,6 +291,17 @@ export default {
 
 	methods: {
 		classificationLabel,
+
+		/**
+		 * Whether the nightly source check found a newer version of the schema's imported source.
+		 *
+		 * @spec openspec/changes/schema-import-external-sources/specs/schema-import/spec.md#REQ-SIE-011
+		 * @param {object} row The schema.
+		 * @return {boolean} True when the last check marked an update.
+		 */
+		hasSourceUpdate(row) {
+			return row?.configuration?.importSource?.lastCheck?.updateAvailable === true
+		},
 
 		...headerListMethods(() => schemaStore),
 

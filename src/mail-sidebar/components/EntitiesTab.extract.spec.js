@@ -161,6 +161,33 @@ describe('EntitiesTab loading', () => {
 		)
 	})
 
+	it('replaces the values of the previous message with those of the next one', async () => {
+		axios.get
+			.mockResolvedValueOnce({
+				data: { data: { body: 'mail old@example.nl' } },
+			})
+			.mockResolvedValueOnce({
+				data: { data: { body: 'mail new@example.nl' } },
+			})
+		const wrapper = mount(EntitiesTab, {
+			props: { accountId: 1, messageId: 42 },
+		})
+		await flushPromises()
+		expect(wrapper.vm.entities.map((entity) => entity.value)).toEqual([
+			'old@example.nl',
+		])
+
+		await wrapper.setProps({ messageId: 43 })
+		await flushPromises()
+
+		expect(axios.get).toHaveBeenCalledTimes(2)
+		expect(axios.get.mock.calls[1][0]).toContain('/messages/43/body')
+		expect(wrapper.vm.entities.map((entity) => entity.value)).toEqual([
+			'new@example.nl',
+		])
+		expect(wrapper.text()).not.toContain('old@example.nl')
+	})
+
 	it('clears the entities without a request when the message closes', async () => {
 		axios.get.mockResolvedValue({ data: { data: { body: 'a@b.nl' } } })
 		const wrapper = mount(EntitiesTab, { props: { accountId: 1, messageId: 3 } })

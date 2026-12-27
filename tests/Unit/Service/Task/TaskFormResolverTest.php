@@ -205,6 +205,42 @@ class TaskFormResolverTest extends TestCase {
 	}//end testARunlessTaskCarriesItsOwnDeclaration()
 
 	/**
+	 * Three declared fields come out in the declared order, which is neither the
+	 * schema's own order nor alphabetical.
+	 *
+	 * @spec openspec/specs/flow-task-forms/spec.md#scenario-declared-order-survives-to-the-screen
+	 */
+	public function testThreeFieldsRenderInTheDeclaredOrder(): void {
+		$schema = new Schema();
+		$schema->setId(6);
+		$schema->setSlug('request');
+		$schema->setTitle('Request');
+		$schema->setProperties(
+			[
+				'title' => ['type' => 'string', 'order' => 1],
+				'amount' => ['type' => 'string', 'order' => 2],
+				'note' => ['type' => 'string', 'order' => 3],
+			]
+		);
+		$this->schemas->method('find')->willReturn($schema);
+		$task = $this->taskOfRun(runUuid: null);
+		$task->setMetadata(
+			[
+				'form' => [
+					'kind' => 'fields',
+					'schema' => 'request',
+					'fields' => [['field' => 'note'], ['field' => 'title'], ['field' => 'amount']],
+				],
+			]
+		);
+
+		$fields = $this->resolver->describe(task: $task)['form']['fields'];
+
+		$this->assertSame(['note', 'title', 'amount'], array_column($fields, 'field'));
+		$this->assertSame([0, 1, 2], array_column($fields, 'order'));
+	}//end testThreeFieldsRenderInTheDeclaredOrder()
+
+	/**
 	 * A pinned task resolves through the run's version and NEVER reads the editable head.
 	 */
 	public function testAPinnedTaskResolvesThroughTheVersionNotTheHead(): void {

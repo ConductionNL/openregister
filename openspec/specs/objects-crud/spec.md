@@ -329,6 +329,7 @@ checks run on every call.
 - **WHEN** the same uuid is read again under the same stale register/schema scope
 - **THEN** exactly one scoped lookup runs, targeting the object's true register and schema
 - **AND** no cross-table search is executed
+- @e2e exclude covered by tests/Unit/Service/ObjectServiceTest.php::testFindUsesUuidScopeCacheOnRepeatedStaleScopeLookups (phpunit; the second read under the stale scope makes exactly one lookup, scoped to the true register and schema)
 
 #### Scenario: Stale cache entry falls back safely
 
@@ -513,6 +514,7 @@ given, and SHALL always end with the uuid ascending as the tiebreaker.
 - **WHEN** it runs
 - **THEN** that field is left out, as on a search of one schema, and the search answers
 - **AND** a property only some batches project orders those batches, and is null in the others
+- @e2e exclude {a query rule with no screen of its own; asserted by phpunit:Db\MagicMapper\MagicMapperUnionOrderKeysTest::testAnUnknownFieldIsLeftOut and testAPropertyCountsUnderItsExactNameOnly (_foo and another spelling of a property are left out of a multi-schema order) and phpunit:Db\MagicMapper\MagicMapperUnionBatchingTest::testMergeToleratesRowsMissingTheOrderedColumn (a property only some batches project orders those rows, and the rows without it sort as null)}
 
 #### Scenario: no order asked
 
@@ -747,6 +749,7 @@ For every schema in a register, the system SHALL serve `/api/objects/{register}/
 - **WHEN** a client posts `{"soort": "eik"}` to `/api/objects/groen/boom`
 - **THEN** the response is 201 with the stored object and its uuid
 - **AND** `GET /api/objects/groen/boom/{uuid}` returns it
+- @e2e exclude {an HTTP contract with no screen of its own; asserted by newman:openregister-crud (tests/integration/openregister-crud.postman_collection.json, the first default run-all.sh domain; Newman API Test Suite green on main 51701139), requests '2. Create Schema' (201), '5. Create Object 1' (201 with a uuid, posted to the new schema at once) and '5. Read Object 1' (200 with the stored data)}
 
 #### Scenario: A patch changes only the named field
 - **GIVEN** an object with `soort: eik` and `hoogte: 12`
@@ -865,6 +868,7 @@ the matching uuids when more than one does. RBAC and multitenancy MUST apply as 
 `objects#show`.
 
 #### Scenario: An outside system fetches a case by its number
+@e2e exclude covered by tests/Unit/Service/Object/ObjectKeyResolverTest.php::testOneMatchIsLookedUpByTheIdentityUnderTheCallersAccess, tests/Unit/Controller/ObjectsControllerByKeyTest.php::testOneMatchGoesOnToTheActionWithItsUuid and tests/Unit/Service/Object/RecordAnnotationsKeyTest.php::testTheKeyJoinsTheIdentityValuesInDeclaredOrder (phpunit)
 
 - **GIVEN** a case in schema `zaken` with `gemeentecode` 0363 and `zaaknummer` Z-2026-0042
 - **WHEN** a synchronisation client with read access requests `GET /api/objects/zaken-register/zaken/by-key?gemeentecode=0363&zaaknummer=Z-2026-0042`
@@ -872,6 +876,7 @@ the matching uuids when more than one does. RBAC and multitenancy MUST apply as 
 - **AND** the body carries `@self.key` `0363:Z-2026-0042`
 
 #### Scenario: A caller who may not read the case gets not found
+@e2e exclude covered by tests/Unit/Service/Object/ObjectKeyResolverTest.php::testOneMatchIsLookedUpByTheIdentityUnderTheCallersAccess (the lookup runs under the caller's RBAC) and tests/Unit/Controller/ObjectsControllerByKeyTest.php::testAKeyNoObjectHasIsNotFound (phpunit)
 
 - **GIVEN** the same case and a user without read access to it
 - **WHEN** the user requests the same by-key URL
@@ -892,6 +897,7 @@ identity property of an existing object. Only the audited schema migration path
 SHALL rewrite identity values.
 
 #### Scenario: A caseworker cannot renumber a case by editing it
+@e2e exclude covered by tests/Unit/Listener/IdentityGuardListenerTest.php::testARenumberingPatchIsAnswered422NamingTheProperty (phpunit)
 
 - **GIVEN** an existing case with `zaaknummer` Z-2026-0042
 - **WHEN** a caseworker sends `PATCH /api/objects/zaken-register/zaken/{id}` with `zaaknummer` Z-2026-0043

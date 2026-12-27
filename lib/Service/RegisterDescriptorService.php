@@ -43,6 +43,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service;
 
+use OCA\OpenRegister\Kernel\Contracts\Value\AppImport;
 use OCA\OpenRegister\Db\RegisterMapperInterface;
 use OCA\OpenRegister\Service\Configuration\DescriptorConfigIds;
 use OCA\OpenRegister\Service\ShippedBaseline\ShippedAuthorizationDecision;
@@ -411,12 +412,12 @@ class RegisterDescriptorService implements RegisterDescriptorServiceInterface {
 	 * @return array<string, mixed> The import's own result.
 	 */
 	private function forcedImport(string $configId, array $descriptor): array {
-		return $this->configurationService->importFromApp(
+		return $this->configurationService->importApp(import: new AppImport(
 			appId: $configId,
 			data: $descriptor['data'],
 			version: $this->versionOf(descriptor: $descriptor),
 			force: true
-		);
+		));
 	}//end forcedImport()
 
 	/**

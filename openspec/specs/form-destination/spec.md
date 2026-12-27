@@ -255,6 +255,7 @@ When a schema's properties or required list are saved, OpenRegister SHALL dispat
 - **GIVEN** two published forms into `ticket`, one mapping `priority` and one not
 - **WHEN** a save proposes `priority` as required
 - **THEN** the validator runs for both forms and only the second has a `required-unmapped` finding
+- @e2e exclude a save-time check with no screen of its own; asserted by phpunit:Service\Form\FormDependentsCheckTest::testTheOwningAppsFormsAreJudgedAgainstTheProposedDefinition
 
 ### Requirement: A schema save MUST unpublish the forms it breaks by default
 
@@ -276,6 +277,7 @@ An owning app whose setting `formDestinationBreak` is `refuse` SHALL block a sav
 - **GIVEN** a published form into `ticket` without `priority`, owned by an app set to `refuse`
 - **WHEN** `priority` is made required through the schema API
 - **THEN** the save answers 409 naming the form, the schema is unchanged and the form stays published
+- @e2e exclude a save-time refusal with no screen of its own; asserted by phpunit:Controller\SchemasControllerFormRefusalTest::testARefusingAppBlocksTheSaveWith409NamingTheFormAndWritesNothing (control: testWithTheDefaultSettingTheSameChangeIsWritten)
 
 ### Requirement: Every writer of a schema MUST re-check the forms that submit into it
 
@@ -677,3 +679,4 @@ A schema SHALL be able to declare `draftsListed: false` in its configuration (de
 - **WHEN** the agent lists the schema without `_drafts`
 - **THEN** the draft is not in the list, its total or its facets
 - **AND** with `_drafts=true` the list holds the draft
+- @e2e exclude query building with no screen of its own; asserted by phpunit:Service\Object\DraftListLensTest::testASchemaCanKeepOwnDraftsOutOfItsLists and Db\MagicMapper\MagicSearchHandlerDraftLensTest::testASchemaKeepsOwnDraftsOutOnBothPaths (the facet handler reads the same buildWhereClause)

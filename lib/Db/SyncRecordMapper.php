@@ -29,7 +29,6 @@ use InvalidArgumentException;
 use OCA\OpenRegister\Service\Sync\SyncRecordStatusInterface;
 use OCP\AppFramework\Db\Entity;
 use OCP\AppFramework\Db\QBMapper;
-use OCP\DB\IResult;
 use OCP\DB\QueryBuilder\IQueryBuilder;
 use OCP\IDBConnection;
 use Symfony\Component\Uid\Uuid;
@@ -160,29 +159,6 @@ class SyncRecordMapper extends QBMapper implements SyncRecordMapperInterface {
 	}//end touch()
 
 	/**
-	 * Find records for a source/execution still awaiting fetch (resume support).
-	 *
-	 * @param int $sourceId The source id
-	 * @param string $executionId The execution id
-	 *
-	 * @return SyncRecord[] The pending records
-	 *
-	 * @psalm-return list<\OCA\OpenRegister\Db\SyncRecord>
-	 *
-	 * @spec openspec/specs/data-sync-harvesting/spec.md
-	 */
-	public function findPending(int $sourceId, string $executionId): array {
-		$qb = $this->db->getQueryBuilder();
-		$qb->select('*')
-			->from($this->getTableName())
-			->where($qb->expr()->eq('source_id', $qb->createNamedParameter($sourceId, IQueryBuilder::PARAM_INT)))
-			->andWhere($qb->expr()->eq('execution_id', $qb->createNamedParameter($executionId)))
-			->andWhere($qb->expr()->eq('status', $qb->createNamedParameter(SyncRecordStatusInterface::PENDING)));
-
-		return $this->findEntities(query: $qb);
-	}//end findPending()
-
-	/**
 	 * Find a record by source + external id (latest by id).
 	 *
 	 * @param int $sourceId The source id
@@ -208,101 +184,16 @@ class SyncRecordMapper extends QBMapper implements SyncRecordMapperInterface {
 	}//end findByExternalId()
 
 	/**
-	 * Tombstone every external id of a source a complete run did not see, and clear the tombstone of those it did.
+	 * The tombstone bookkeeping of the same table, for the pass a complete harvest run applies.
 	 *
-	 * The latest record of an unseen id gets `tombstoned` and `tombstonedAt`;
-	 * every tombstoned record of a seen id has both cleared.
-	 *
-	 * @param int                 $sourceId The source.
-	 * @param array<string, true> $seenIds  External ids the run saw, as keys.
-	 * @param DateTime            $at       The tombstone time.
-	 *
-	 * @return int How many external ids were newly tombstoned.
+	 * @return SyncRecordTombstonesInterface
 	 *
 	 * @spec openspec/changes/app-harvest-fetchers-and-flow-node/specs/data-sync-harvesting/spec.md
-	 *
-	 * @SuppressWarnings(PHPMD.ShortVariable) $at is a public parameter callers pass by name.
 	 */
 	#[\Override]
-	public function markTombstones(int $sourceId, array $seenIds, DateTime $at): int {
-		[$toTombstone, $toClear] = self::partitionBySeen(
-			latest: $this->latestPerExternalId(sourceId: $sourceId),
-			seenIds: $seenIds
-		);
-
-		foreach (array_chunk($toTombstone, 500) as $chunk) {
-			$this->tombstoneRecords(recordIds: $chunk, at: $at);
-		}
-
-		foreach (array_chunk($toClear, 500) as $chunk) {
-			$this->clearTombstones(sourceId: $sourceId, externalIds: $chunk);
-		}
-
-		return count($toTombstone);
-	}//end markTombstones()
-
-	/**
-	 * Split a source's latest records into the record ids to tombstone and the external ids to revive.
-	 *
-	 * @param array<string, array{id: int|string, tombstoned: mixed}> $latest  Row per external id.
-	 * @param array<string, true>                                     $seenIds External ids the run saw, as keys.
-	 *
-	 * @return array{0: list<int>, 1: list<string>} Record ids of unseen live ids, then the seen external ids.
-	 */
-	private static function partitionBySeen(array $latest, array $seenIds): array {
-		$toTombstone = [];
-		$toClear     = [];
-		foreach ($latest as $externalId => $row) {
-			if (isset($seenIds[$externalId]) === true) {
-				$toClear[] = (string)$externalId;
-				continue;
-			}
-
-			if ((bool)$row['tombstoned'] === false) {
-				$toTombstone[] = (int)$row['id'];
-			}
-		}
-
-		return [$toTombstone, $toClear];
-	}//end partitionBySeen()
-
-	/**
-	 * Mark records tombstoned at one moment.
-	 *
-	 * @param list<int> $recordIds The records.
-	 * @param DateTime  $at        The tombstone time.
-	 *
-	 * @return void
-	 *
-	 * @SuppressWarnings(PHPMD.ShortVariable) $at matches markTombstones().
-	 */
-	private function tombstoneRecords(array $recordIds, DateTime $at): void {
-		$qb = $this->db->getQueryBuilder();
-		$qb->update($this->getTableName())
-			->set('tombstoned', $qb->createNamedParameter(true, IQueryBuilder::PARAM_BOOL))
-			->set('tombstoned_at', $qb->createNamedParameter($at, IQueryBuilder::PARAM_DATE))
-			->where($qb->expr()->in('id', $qb->createNamedParameter($recordIds, IQueryBuilder::PARAM_INT_ARRAY)));
-		$qb->executeStatement();
-	}//end tombstoneRecords()
-
-	/**
-	 * Clear the tombstone of every tombstoned record of a source with one of the given external ids.
-	 *
-	 * @param int          $sourceId    The source.
-	 * @param list<string> $externalIds The external ids.
-	 *
-	 * @return void
-	 */
-	private function clearTombstones(int $sourceId, array $externalIds): void {
-		$qb = $this->db->getQueryBuilder();
-		$qb->update($this->getTableName())
-			->set('tombstoned', $qb->createNamedParameter(false, IQueryBuilder::PARAM_BOOL))
-			->set('tombstoned_at', $qb->createNamedParameter(null, IQueryBuilder::PARAM_NULL))
-			->where($qb->expr()->eq('source_id', $qb->createNamedParameter($sourceId, IQueryBuilder::PARAM_INT)))
-			->andWhere($qb->expr()->eq('tombstoned', $qb->createNamedParameter(true, IQueryBuilder::PARAM_BOOL)))
-			->andWhere($qb->expr()->in('external_id', $qb->createNamedParameter($externalIds, IQueryBuilder::PARAM_STR_ARRAY)));
-		$qb->executeStatement();
-	}//end clearTombstones()
+	public function tombstones(): SyncRecordTombstonesInterface {
+		return new SyncRecordTombstones(db: $this->db);
+	}//end tombstones()
 
 	/**
 	 * The latest record per external id of a source, optionally only those in one status.
@@ -366,72 +257,6 @@ class SyncRecordMapper extends QBMapper implements SyncRecordMapperInterface {
 	public function save(SyncRecord $record): SyncRecord {
 		return $this->touch(record: $record);
 	}//end save()
-
-	/**
-	 * The object uuids of a source's records tombstoned at one moment.
-	 *
-	 * @param int      $sourceId The source.
-	 * @param DateTime $at       The tombstone time the pass wrote.
-	 *
-	 * @return list<string> The linked object uuids, without duplicates.
-	 *
-	 * @spec openspec/changes/app-harvest-fetchers-and-flow-node/specs/data-sync-harvesting/spec.md
-	 *
-	 * @SuppressWarnings(PHPMD.ShortVariable) $at is a public parameter callers pass by name.
-	 */
-	#[\Override]
-	public function objectUuidsTombstonedAt(int $sourceId, DateTime $at): array {
-		$qb = $this->db->getQueryBuilder();
-		$qb->selectDistinct('object_uuid')
-			->from($this->getTableName())
-			->where($qb->expr()->eq('source_id', $qb->createNamedParameter($sourceId, IQueryBuilder::PARAM_INT)))
-			->andWhere($qb->expr()->eq('tombstoned', $qb->createNamedParameter(true, IQueryBuilder::PARAM_BOOL)))
-			->andWhere($qb->expr()->eq('tombstoned_at', $qb->createNamedParameter($at, IQueryBuilder::PARAM_DATE)))
-			->andWhere($qb->expr()->isNotNull('object_uuid'));
-
-		return self::nonEmptyColumn(result: $qb->executeQuery(), column: 'object_uuid');
-	}//end objectUuidsTombstonedAt()
-
-	/**
-	 * The non-empty values of one column of a result, in row order; closes the result.
-	 *
-	 * @param IResult $result The result.
-	 * @param string  $column The column.
-	 *
-	 * @return list<string>
-	 */
-	private static function nonEmptyColumn(IResult $result, string $column): array {
-		$values = [];
-		while (($row = $result->fetch()) !== false) {
-			if ((string)$row[$column] !== '') {
-				$values[] = (string)$row[$column];
-			}
-		}
-
-		$result->closeCursor();
-
-		return $values;
-	}//end nonEmptyColumn()
-
-	/**
-	 * The latest record (id and tombstone flag) per external id of a source.
-	 *
-	 * @param int $sourceId The source.
-	 *
-	 * @return array<string, array{id: int|string, tombstoned: mixed}> Row per external id.
-	 */
-	private function latestPerExternalId(int $sourceId): array {
-		$latest = [];
-		$result = $this->externalIdsInIdOrder(sourceId: $sourceId, columns: ['id', 'external_id', 'tombstoned'])->executeQuery();
-		while (($row = $result->fetch()) !== false) {
-			// Ascending ids: the last row seen per external id is its latest record.
-			$latest[(string)$row['external_id']] = ['id' => $row['id'], 'tombstoned' => $row['tombstoned']];
-		}
-
-		$result->closeCursor();
-
-		return $latest;
-	}//end latestPerExternalId()
 
 	/**
 	 * A read of a source's records that carry an external id, in ascending id order.

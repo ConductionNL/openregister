@@ -92,6 +92,7 @@ a group they belong to. Neither listing SHALL include secret material.
 - **WHEN** a user requests the credentials shared with them
 - **THEN** credentials naming them directly and credentials naming a group they belong to are both returned
 - **AND** each entry carries metadata only
+- @e2e exclude {an HTTP contract with no screen of its own; asserted by phpunit:Controller\CredentialShareApiTest::testRecipientSeesACredentialSharedWithThem and ::testRecipientSeesACredentialSharedWithTheirGroup (a direct and a group share are both listed), ::testUnsharedUserSeesNothing and ::testOwnerDoesNotSeeTheirOwnCredentialHere; the secret itself lives in the vault, never on the listed object}
 
 #### Scenario: Unshared credential is not listed
 

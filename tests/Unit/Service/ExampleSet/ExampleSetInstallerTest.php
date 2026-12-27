@@ -35,6 +35,7 @@ use OCA\OpenRegister\Kernel\Contracts\RegisterSchemaRef;
  * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetFiles
  * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetOwnFilesAccount
  * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetInstance
+ * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetOrganisationCreator
  * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetOrder
  * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetPaths
  * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetPeople
@@ -517,6 +518,68 @@ class ExampleSetInstallerTest extends ExampleSetTestCase {
 		$this->assertSame('form-7', $rows[0]['formBinding']);
 	}
 
+	/**
+	 * An object reference does not cross fragments: the `cases` fragment
+	 * declares case-1, and the `portal` fragment's object names
+	 * `{{object:case-1.id}}`. The check refuses the placeholder (the portal
+	 * fragment must look the case up on a business key instead), and a refused
+	 * set writes nothing.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/example-sets/spec.md#scenario-an-object-reference-does-not-cross-fragments
+	 */
+	public function testAnObjectReferenceToAnotherFragmentIsRefused(): void {
+		$this->app(app: 'portal', fragment: ['objects' => [['key' => 'p-1', 'register' => 'cases', 'schema' => 'case', 'data' => ['case' => '{{object:case-1.id}}']]]]);
+		$plan = $this->catalogue->gather(set: 'demo');
+
+		$check = $this->installer->check(input: new ExampleSetInstallInput(plan: $plan, today: $this->today()));
+
+		$this->assertCount(1, $check['refusals']);
+		$this->assertStringContainsString('{{object:case-1.id}}', $check['refusals'][0]);
+
+		$report = $this->installer->install(input: new ExampleSetInstallInput(plan: $plan, today: $this->today()));
+		$this->assertNotSame([], $report['refusals']);
+		$this->assertSame(0, $this->store->creates, 'a refused set writes nothing');
+	}
+
+	/**
+	 * A change does not raise the object count: a fragment with ten
+	 * `cases case` objects and two changes on `cases case` is checked as its
+	 * objects plus 2 change(s), and installed as its objects declared; the two
+	 * changes are counted apart and never as objects. (The base fixture's
+	 * `cases` fragment declares two `cases case` objects of its own, so the
+	 * objects count is 10 + 2.)
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/example-sets/spec.md#scenario-a-change-does-not-raise-the-object-count
+	 */
+	public function testAChangeDoesNotRaiseTheObjectCount(): void {
+		$objects = [];
+		foreach (range(1, 10) as $n) {
+			$objects[] = ['key' => 'dossier-' . $n, 'register' => 'cases', 'schema' => 'case', 'data' => ['title' => 'Dossier ' . $n]];
+		}
+
+		$this->app(app: 'dossiq', fragment: [
+			'objects' => $objects,
+			'changes' => [
+				['key' => 'close-1', 'register' => 'cases', 'schema' => 'case', 'object' => 'dossier-1', 'set' => ['status' => 'closed']],
+				['key' => 'close-2', 'register' => 'cases', 'schema' => 'case', 'object' => 'dossier-2', 'set' => ['status' => 'closed']],
+			],
+		]);
+		$plan = $this->catalogue->gather(set: 'demo');
+
+		$check = $this->installer->check(input: new ExampleSetInstallInput(plan: $plan, today: $this->today()));
+		$this->assertSame([], $check['refusals']);
+		$this->assertSame(12, $check['checked']['cases case']);
+		$this->assertSame(2, $check['checkedChanges']['cases case']);
+
+		$report = $this->installer->install(input: new ExampleSetInstallInput(plan: $plan, today: $this->today()));
+		$this->assertTrue($report['ok'], (string)json_encode($report));
+		$this->assertSame(12, $report['types']['cases case']['declared']);
+	}
+
 	public function testAChangeOnAnObjectNoFragmentDeclaresStillRefusesTheCheck(): void {
 		$this->app(app: 'portal', fragment: ['changes' => [
 			['key' => 'bind-form', 'register' => 'cases', 'schema' => 'case', 'where' => ['title' => 'Warmtenet Oost'], 'set' => ['formBinding' => 'form-7']],
@@ -526,6 +589,126 @@ class ExampleSetInstallerTest extends ExampleSetTestCase {
 
 		$this->assertCount(1, $check['refusals']);
 		$this->assertStringContainsString('no cases case with {"title":"Warmtenet Oost"} to change', $check['refusals'][0]);
+	}
+
+	/**
+	 * A fragment whose change on an event an earlier fragment creates looks up a client in another app.
+	 *
+	 * @param bool $optional Whether the change is marked optional.
+	 *
+	 * @return void
+	 */
+	private function changeWithLookupFragment(bool $optional): void {
+		$this->app(app: 'events', fragment: ['objects' => [['key' => 'event-1', 'register' => 'cases', 'schema' => 'case', 'data' => ['title' => 'Warmtenet Oost']]]]);
+		$change = [
+			'key'      => 'link-client',
+			'register' => 'cases',
+			'schema'   => 'case',
+			'where'    => ['title' => 'Warmtenet Oost'],
+			'lookups'  => ['client' => ['register' => 'crm', 'schema' => 'client', 'where' => ['customerNumber' => 'K-1']]],
+			'set'      => ['externalReference' => '{{lookup:client}}'],
+		];
+		if ($optional === true) {
+			$change['optional'] = true;
+		}
+
+		$this->app(app: 'invoices', fragment: ['changes' => [$change]]);
+	}//end changeWithLookupFragment()
+
+	/**
+	 * A change fills a value from an object another app holds, found by its lookup.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/example-sets/spec.md#requirement-a-set-may-change-an-object-it-did-not-create-and-undo-exactly-that-req-exs-011
+	 */
+	public function testAChangeFillsAValueFromAnotherAppsObject(): void {
+		$this->store->offer(register: 'crm', schema: 'client');
+		$client = $this->store->seed(register: 'crm', schema: 'client', data: ['customerNumber' => 'K-1']);
+		$this->changeWithLookupFragment(optional: false);
+		$plan = $this->catalogue->gather(set: 'demo');
+
+		$check = $this->installer->check(input: new ExampleSetInstallInput(plan: $plan, today: $this->today()));
+		$this->assertSame([], $check['refusals']);
+
+		$report = $this->installer->install(input: new ExampleSetInstallInput(plan: $plan, today: $this->today()));
+		$this->assertTrue($report['ok'], (string) json_encode($report));
+		$rows = $this->store->rowsMatching(table: new RegisterSchemaRef(register: 'cases', schema: 'case'), where: ['title' => 'Warmtenet Oost']);
+		$this->assertSame($client, $rows[0]['externalReference']);
+	}
+
+	/**
+	 * An optional change whose lookup finds nothing is left out, and the rest of the set installs.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/example-sets/spec.md#requirement-a-set-may-change-an-object-it-did-not-create-and-undo-exactly-that-req-exs-011
+	 */
+	public function testAnOptionalChangeWhoseLookupFindsNothingIsLeftOut(): void {
+		$this->changeWithLookupFragment(optional: true);
+		$plan = $this->catalogue->gather(set: 'demo');
+
+		$check = $this->installer->check(input: new ExampleSetInstallInput(plan: $plan, today: $this->today()));
+		$this->assertSame([], $check['refusals']);
+		$this->assertCount(1, $check['skipped']);
+		$this->assertStringContainsString('lookup "client" found no crm client', $check['skipped'][0]);
+
+		$report = $this->installer->install(input: new ExampleSetInstallInput(plan: $plan, today: $this->today()));
+		$this->assertTrue($report['ok'], (string) json_encode($report));
+		$this->assertCount(1, $report['skipped']);
+		$this->assertStringContainsString('change "link-client"', $report['skipped'][0]);
+		$rows = $this->store->rowsMatching(table: new RegisterSchemaRef(register: 'cases', schema: 'case'), where: ['title' => 'Warmtenet Oost']);
+		$this->assertArrayNotHasKey('externalReference', $rows[0]);
+	}
+
+	/**
+	 * An optional change that names an object of its own fragment is left out too when its lookup finds nothing.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/example-sets/spec.md#requirement-a-set-may-change-an-object-it-did-not-create-and-undo-exactly-that-req-exs-011
+	 */
+	public function testAnOptionalChangeOnItsOwnFragmentsObjectWhoseLookupFindsNothingIsLeftOut(): void {
+		$this->app(app: 'invoices', fragment: [
+			'objects' => [['key' => 'customer-1', 'register' => 'cases', 'schema' => 'case', 'data' => ['title' => 'Noorderwaard']]],
+			'changes' => [[
+				'key'      => 'link-client',
+				'optional' => true,
+				'register' => 'cases',
+				'schema'   => 'case',
+				'object'   => 'customer-1',
+				'lookups'  => ['client' => ['register' => 'crm', 'schema' => 'client', 'where' => ['customerNumber' => 'K-1']]],
+				'set'      => ['externalReference' => '{{lookup:client}}'],
+			]],
+		]);
+		$plan = $this->catalogue->gather(set: 'demo');
+
+		$check = $this->installer->check(input: new ExampleSetInstallInput(plan: $plan, today: $this->today()));
+		$this->assertSame([], $check['refusals']);
+		$this->assertCount(1, $check['skipped']);
+
+		$report = $this->installer->install(input: new ExampleSetInstallInput(plan: $plan, today: $this->today()));
+		$this->assertTrue($report['ok'], (string) json_encode($report));
+		$rows = $this->store->rowsMatching(table: new RegisterSchemaRef(register: 'cases', schema: 'case'), where: ['title' => 'Noorderwaard']);
+		$this->assertCount(1, $rows, 'the customer itself is written');
+		$this->assertArrayNotHasKey('externalReference', $rows[0]);
+	}
+
+	/**
+	 * A change whose lookup finds nothing still refuses the set when it is not optional.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/example-sets/spec.md#requirement-a-set-may-change-an-object-it-did-not-create-and-undo-exactly-that-req-exs-011
+	 */
+	public function testAChangeWhoseLookupFindsNothingRefusesWhenNotOptional(): void {
+		$this->changeWithLookupFragment(optional: false);
+
+		$check = $this->installer->check(input: new ExampleSetInstallInput(plan: $this->catalogue->gather(set: 'demo'), today: $this->today()));
+
+		$this->assertSame([], $check['skipped']);
+		$this->assertCount(1, $check['refusals']);
+		$this->assertStringContainsString('lookup "client" found no crm client', $check['refusals'][0]);
 	}
 
 	public function testAnOptionalEntryWhoseAppIsAbsentIsSkippedAndTheSetInstalls(): void {

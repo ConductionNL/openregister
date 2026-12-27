@@ -27,10 +27,12 @@ every app.
 #### Scenario: An app sees only its own flows
 - **WHEN** a client lists flows with `app=openconnector`
 - **THEN** only flows whose `app` is `openconnector` are returned, and a flow owned by `hermiq` is absent.
+- @e2e exclude a listing filter with no screen of its own; asserted by phpunit:Db\FlowMapperQueryGoldenTest::testEveryListingFilterAddsItsPredicateInOrder (app=hydra adds eq('app') to the query) and phpunit:Controller\FlowControllerTest::testIndexComposesTheAppAndApplicationSlugFilters (the app parameter reaches the store)
 
 #### Scenario: OpenRegister sees every flow
 - **WHEN** a client lists flows with no `app` filter
 - **THEN** flows owned by every app are returned, including those owned by `hermiq` and `openconnector`.
+- @e2e exclude a listing filter with no screen of its own; asserted by phpunit:Db\FlowMapperQueryGoldenTest::testEmptyListingFiltersAddNothing (no app filter adds no app predicate) and phpunit:Service\Flow\FlowServiceListingScopeGoldenTest::testTheDefaultsListAHundredFromTheStart (app null is forwarded)
 
 ### Requirement: A flow without an owner does not dispatch
 
@@ -42,6 +44,7 @@ trigger or schedule, and SHALL NOT be defaulted to an empty, system or admin own
 #### Scenario: An ownerless flow is refused at dispatch
 - **WHEN** a trigger matches a flow whose `owner` is null
 - **THEN** no run is queued, and the refusal is recorded with the reason.
+- @e2e exclude covered by tests/Unit/Service/Flow/FlowLocatorTriggerCutoverTest.php::testAnOwnerlessFlowFromTheIndexIsRefusedNotDispatched (phpunit; a subscribed flow without owner is not returned for dispatch and a warning records why) and tests/Unit/Db/FlowTest.php::testAnOwnerlessFlowCannotDispatch (phpunit)
 
 ### Requirement: Bounded execution
 
@@ -63,14 +66,17 @@ alone.
 #### Scenario: A flow of another organisation is not listable
 - **WHEN** a user lists flows while their organisation differs from a stored flow's organisation
 - **THEN** that flow is absent from the response.
+- @e2e exclude tenant scoping with no screen of its own; asserted by phpunit:Service\Flow\FlowServiceListingScopeGoldenTest::testTheListingIsScopedToTheActiveOrganisation (the listing carries the caller's organisation) and phpunit:Db\FlowMapperQueryGoldenTest::testEveryListingFilterAddsItsPredicateInOrder (organisation becomes an eq predicate)
 
 #### Scenario: Running another user's flow by id is refused
 - **WHEN** an authenticated non-admin user posts a run for a flow id belonging to another organisation
 - **THEN** the request is refused and no run is queued, with the same response a genuinely absent flow produces so the endpoint cannot be used to enumerate other tenants' flow ids.
+- @e2e exclude an HTTP refusal with no screen of its own; asserted by phpunit:Service\Flow\FlowServiceRunAccessGoldenTest::testAnotherOrganisationsFlowReadsAsAbsent (the same DoesNotExistException an absent flow throws, nothing queued)
 
 #### Scenario: An unattributed flow or caller fails closed
 - **WHEN** a flow carries no organisation, or the caller has no resolvable organisation
 - **THEN** the check refuses rather than treating the blank value as a wildcard.
+- @e2e exclude a tenancy check with no screen of its own; asserted by phpunit:Db\FlowTest::testAnUnattributedFlowBelongsToNobody, phpunit:Db\FlowTest::testACallerWithoutAnOrganisationOwnsNothing and phpunit:Service\Flow\FlowServiceListingScopeGoldenTest::testNoActiveOrganisationListsNothing
 
 ### Requirement: Apps hook in through node contribution only
 
@@ -81,6 +87,7 @@ indirection for locating flow documents.
 #### Scenario: A contributed node is executable
 - **WHEN** an app registers a node type and a flow uses it
 - **THEN** the node appears in the node catalogue and the engine executes it during a run.
+- @e2e exclude {node registration and execution, no screen of its own; asserted by phpunit:Service\Flow\FlowNodeRegistryTest::testAnAppContributesANodeThroughTheEvent and Service\Flow\FlowRunServiceUncoveredBranchesTest::testAContributedNodeRunsInsideTheContainerBuiltIdentityScope}
 
 ### Requirement: Node type ids are namespaced end to end
 
@@ -93,6 +100,7 @@ success.
 #### Scenario: An unresolvable node type fails the step
 - **WHEN** a flow contains a node whose `type` matches no registered node
 - **THEN** that step is recorded as failed with the unresolved type in its error, and the run does not report success.
+- @e2e exclude {engine behaviour at run time, no screen of its own; asserted by phpunit:Service\Flow\FlowRunServiceUncoveredBranchesTest::testAnUnknownNodeTypeTakesNothingFromTheCallerAndFailsTheRun}
 
 #### Scenario: A node placed from the palette executes
 - **WHEN** a node is dragged from the builder palette and the flow is run
@@ -108,6 +116,7 @@ list, and the service that executed that dialect SHALL be removed.
 #### Scenario: A register file ships a flow
 - **WHEN** an app's register file declares `x-openregister-flows` on a schema and the register is imported
 - **THEN** each declared flow is stored in the flow store with `app` set to the declaring app and its trigger schema set to that schema.
+- @e2e exclude {a register import listener, no screen of its own; asserted by phpunit:Listener\SchemaFlowImportListenerTest::testADeclaredFlowBelongsToTheAppThatDeclaresIt and Listener\SchemaFlowImportListenerTest::testADeclaredFlowIsImported}
 
 #### Scenario: The old dialect is gone
 - **WHEN** a schema declares the legacy `{ name, trigger, actions[] }` shape

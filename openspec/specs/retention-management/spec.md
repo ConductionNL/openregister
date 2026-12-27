@@ -160,6 +160,7 @@ Destruction lists MUST be reviewed and approved by authorized users before objec
 - **THEN** the status MUST change to `approved`
 - **AND** a `DestructionExecutionJob` (QueuedJob) MUST be queued to process the destruction
 - **AND** an audit trail entry MUST be created with action `archival.destruction_approved`
+- @e2e exclude covered by tests/Unit/Controller/RetentionControllerDestructionListGoldenTest.php::testDestructionListActionMatchesTheRecording (phpunit; case 'approve: plain in review': status approved, DestructionExecutionJob queued with the list uuid, archival.destruction_approved audit naming the approver)
 
 #### Scenario: Partially reject destruction list
 @e2e exclude no screen exists yet for excluding single entries from a destruction list; the Archival page approves or rejects whole lists only, partial approval is asserted by PHPUnit
@@ -175,6 +176,7 @@ Destruction lists MUST be reviewed and approved by authorized users before objec
 - **THEN** no objects MUST be destroyed
 - **AND** the status MUST change to `rejected`
 - **AND** all objects MUST have `archiefactiedatum` extended by the configured extension period
+- @e2e exclude covered by tests/Unit/Controller/RetentionControllerDestructionListGoldenTest.php::testDestructionListActionMatchesTheRecording (phpunit; case 'reject: objects extended': status rejected with reason, every object's archiefactiedatum extended, no job queued) and tests/Unit/Service/Archival/DestructionServiceTest.php::testRejectList (phpunit)
 
 #### Scenario: Two-step approval for sensitive schemas
 - **GIVEN** a schema with `archive.requireDualApproval` set to `true`
@@ -182,6 +184,7 @@ Destruction lists MUST be reviewed and approved by authorized users before objec
 - **WHEN** the first archivist approves
 - **THEN** the status MUST change to `awaiting_second_approval`
 - **AND** a different archivist MUST provide second approval before destruction proceeds
+- @e2e exclude covered by tests/Unit/Controller/RetentionControllerDestructionListGoldenTest.php::testDestructionListActionMatchesTheRecording (phpunit; cases 'approve: dual approval first step' -> awaiting_second_approval, 'approve: second approval by first approver' refused, 'approve: second approval by another archivist' -> approved)
 
 #### Scenario: Destruction execution processes objects in batches
 @e2e exclude a background job (DestructionExecutionJob destroys in batches and audits archival.destroyed) with no screen of its own; asserted by PHPUnit

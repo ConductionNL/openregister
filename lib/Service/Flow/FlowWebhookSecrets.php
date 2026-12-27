@@ -22,7 +22,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/flow-calendar-and-webhook-triggers/tasks.md#2-incoming-webhook-trigger
+ * @spec openspec/changes/archive/2026-12-05-flow-calendar-and-webhook-triggers/tasks.md#2-incoming-webhook-trigger
  */
 
 declare(strict_types=1);
@@ -30,7 +30,6 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Service\Flow;
 
 use OCA\OpenRegister\Db\Flow;
-use OCA\OpenRegister\Service\Flow\Nodes\TriggerWebhookNode;
 use OCP\IAppConfig;
 use OCP\Security\ICrypto;
 use OCP\Security\ISecureRandom;
@@ -38,7 +37,7 @@ use OCP\Security\ISecureRandom;
 /**
  * Stamps tokens, stores secrets encrypted and finds a trigger by its token.
  *
- * @spec openspec/changes/flow-calendar-and-webhook-triggers/tasks.md#2-incoming-webhook-trigger
+ * @spec openspec/changes/archive/2026-12-05-flow-calendar-and-webhook-triggers/tasks.md#2-incoming-webhook-trigger
  */
 class FlowWebhookSecrets {
 
@@ -92,7 +91,7 @@ class FlowWebhookSecrets {
 	 *
 	 * @return list<string> The ids of the nodes whose secret is to be rotated.
 	 *
-	 * @spec openspec/changes/flow-calendar-and-webhook-triggers/tasks.md#2-incoming-webhook-trigger
+	 * @spec openspec/changes/archive/2026-12-05-flow-calendar-and-webhook-triggers/tasks.md#2-incoming-webhook-trigger
 	 */
 	public function stamp(Flow $flow): array {
 		$nodes = ($flow->getNodes() ?? []);
@@ -114,7 +113,7 @@ class FlowWebhookSecrets {
 	 *
 	 * @return array<string, array{address: string, secret: string}> The new secrets by node id.
 	 *
-	 * @spec openspec/changes/flow-calendar-and-webhook-triggers/specs/flow-engine/spec.md#scenario-the-secret-is-shown-once-and-can-be-rotated
+	 * @spec openspec/changes/archive/2026-12-05-flow-calendar-and-webhook-triggers/specs/flow-engine/spec.md#scenario-the-secret-is-shown-once-and-can-be-rotated
 	 */
 	public function provision(Flow $flow, array $rotate=[]): array {
 		$issued = [];
@@ -140,7 +139,7 @@ class FlowWebhookSecrets {
 	 *
 	 * @return array{flow: string, node: string, secret: string}|null
 	 *
-	 * @spec openspec/changes/flow-calendar-and-webhook-triggers/tasks.md#2-incoming-webhook-trigger
+	 * @spec openspec/changes/archive/2026-12-05-flow-calendar-and-webhook-triggers/tasks.md#2-incoming-webhook-trigger
 	 */
 	public function find(string $token): ?array {
 		if (self::isToken(token: $token) === false) {
@@ -163,7 +162,7 @@ class FlowWebhookSecrets {
 	 *
 	 * @return string
 	 *
-	 * @spec openspec/changes/flow-calendar-and-webhook-triggers/tasks.md#2-incoming-webhook-trigger
+	 * @spec openspec/changes/archive/2026-12-05-flow-calendar-and-webhook-triggers/tasks.md#2-incoming-webhook-trigger
 	 * @spec openspec/changes/archive/2026-11-30-server-hands-out-versioned-paths/tasks.md
 	 */
 	public static function address(string $token): string {
@@ -375,10 +374,10 @@ class FlowWebhookSecrets {
 	 * @param mixed $node A node of the flow.
 	 *
 	 * @return bool
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) FlowWebhookTokens is a stateless helper of pure functions.
 	 */
 	private static function isWebhookNode(mixed $node): bool {
-		return is_array($node) === true
-			&& ($node['type'] ?? null) === TriggerWebhookNode::TYPE
-			&& trim((string)($node['id'] ?? '')) !== '';
+		return FlowWebhookTokens::isWebhookNode(node: $node);
 	}//end isWebhookNode()
 }//end class

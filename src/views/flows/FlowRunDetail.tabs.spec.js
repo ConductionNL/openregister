@@ -213,6 +213,45 @@ describe('FlowRunDetail tabs', () => {
 		)
 	})
 
+	it("shows the count of a run's items and pages through their sample", async () => {
+		const items = Array.from({ length: 12 }, (_, i) => ({ n: i }))
+		const wrapper = await mounted({
+			run: {
+				...RUN,
+				items,
+				itemCount: 10000,
+				itemsTruncated: true,
+				placeItems: { 'p-done': [{ n: 'p' }], 'p-empty': [] },
+			},
+		})
+
+		await open(wrapper, 'items')
+		expect(wrapper.find('[data-testid="run-items-count"]').text()).toBe(
+			't:Showing {showing} of {total} items{"showing":12,"total":10000}',
+		)
+		expect(wrapper.findAll('.runItems__list pre')).toHaveLength(10)
+
+		const next = wrapper.findAll('[data-testid="run-items-pager"] button')[1]
+		await next.trigger('click')
+		expect(
+			wrapper
+				.findAll('.runItems__list pre')
+				.map((pre) => JSON.parse(pre.text())),
+		).toEqual([{ n: 10 }, { n: 11 }])
+		expect(next.attributes('disabled')).toBeDefined()
+
+		const places = wrapper.findAll('[data-testid="run-items-place"]')
+		expect(places).toHaveLength(1)
+		expect(places[0].find('.mono').text()).toBe('p-done')
+	})
+
+	it('says when a run kept no items', async () => {
+		const wrapper = await mounted({ run: { ...RUN, items: [], placeItems: {} } })
+
+		await open(wrapper, 'items')
+		expect(panel(wrapper)).toBe('t:This run kept no items.')
+	})
+
 	it('moves between tabs with the arrow keys and wraps at both ends', async () => {
 		const wrapper = await mounted({})
 		const selected = () =>

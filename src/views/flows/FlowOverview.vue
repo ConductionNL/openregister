@@ -273,6 +273,20 @@
 									}}
 								</dd>
 							</div>
+							<div v-if="flow.slug" data-testid="flow-overview-slug">
+								<dt>{{ t('openregister', 'Slug') }}</dt>
+								<dd class="mono">
+									{{ flow.slug }}
+								</dd>
+							</div>
+							<div
+								v-if="flow.configuration"
+								data-testid="flow-overview-configuration">
+								<dt>{{ t('openregister', 'Configuration') }}</dt>
+								<dd class="mono">
+									{{ flow.configuration }}
+								</dd>
+							</div>
 							<div v-if="flow.owner">
 								<dt>{{ t('openregister', 'Owner') }}</dt>
 								<dd>{{ flow.owner }}</dd>

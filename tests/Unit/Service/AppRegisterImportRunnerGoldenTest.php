@@ -356,8 +356,9 @@ class AppRegisterImportRunnerGoldenTest extends TestCase {
 	 */
 	private function importer(string $mode): ConfigurationServiceInterface {
 		$importer = $this->createMock(ConfigurationServiceInterface::class);
-		$importer->method('importFromApp')->willReturnCallback(
-			function (...$args) use ($mode): array {
+		$importer->method('importApp')->willReturnCallback(
+			function (\OCA\OpenRegister\Kernel\Contracts\Value\AppImport $import) use ($mode): array {
+				$args        = [$import->appId, $import->data, $import->version, $import->force];
 				$this->log[] = ['importer.importFromApp', $args];
 				if ($mode === 'throws') {
 					throw new RuntimeException('import failed');

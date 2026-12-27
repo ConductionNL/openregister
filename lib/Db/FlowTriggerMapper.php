@@ -313,4 +313,29 @@ class FlowTriggerMapper implements FlowTriggerMapperInterface {
 
 		return $deleted;
 	}//end deleteFor()
+	/**
+	 * Delete trigger rows whose flow no longer exists.
+	 *
+	 * `FlowService::delete()` forgets a flow's rows, but a flow removed before
+	 * that cascade, or straight from the table, left them: every matching event
+	 * then named a flow nobody could load (88 `object.created` runs queued for
+	 * one deleted flow, two days running). Only rows whose `flow_uuid` has no
+	 * `openregister_flows` row are removed.
+	 *
+	 * @return int The number of orphaned rows removed.
+	 *
+	 * @spec openspec/changes/flow-import-hygiene/specs/flow-import-hygiene/spec.md#requirement-a-deleted-flow-keeps-no-trigger-subscription
+	 */
+	#[\Override]
+	public function deleteOrphaned(): int {
+		$qb = $this->db->getQueryBuilder();
+		$sub = $this->db->getQueryBuilder();
+		$sub->select('uuid')->from('openregister_flows');
+		$qb->delete(self::TABLE)
+			->where($qb->expr()->notIn('flow_uuid', $qb->createFunction('(' . $sub->getSQL() . ')')));
+		$this->held = [];
+		$this->reads?->forget();
+
+		return (int)$qb->executeStatement();
+	}//end deleteOrphaned()
 }//end class

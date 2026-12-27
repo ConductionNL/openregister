@@ -88,7 +88,7 @@ class MapperColumnFiltersGoldenTest extends TestCase {
 			'organisation findAll' => [OrganisationMapper::class, 'findAll', []],
 			'organisation findLocalTenants' => [OrganisationMapper::class, 'findLocalTenants', []],
 			'schema findAll' => [SchemaMapper::class, 'findAll', ['_rbac' => false, '_multitenancy' => false]],
-			'source findAll' => [SourceMapper::class, 'findAll', []],
+			'source findAll' => [SourceMapper::class, 'findList', ['query' => ListQuery::class]],
 			'configuration findAll' => [ConfigurationMapper::class, 'findAll', ['_multitenancy' => false]],
 			'consumer findAll' => [ConsumerMapper::class, 'findAll', []],
 		];

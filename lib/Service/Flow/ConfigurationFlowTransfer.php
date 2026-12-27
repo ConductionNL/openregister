@@ -46,6 +46,8 @@ class ConfigurationFlowTransfer implements ConfigurationFlowTransferInterface {
 		'description' => 'setDescription',
 		'app' => 'setApp',
 		'applicationSlug' => 'setApplicationSlug',
+		'slug' => 'setSlug',
+		'configuration' => 'setConfiguration',
 		'trigger' => 'setTrigger',
 		'triggerRegister' => 'setTriggerRegister',
 		'triggerSchema' => 'setTriggerSchema',
@@ -457,6 +459,10 @@ class ConfigurationFlowTransfer implements ConfigurationFlowTransferInterface {
 	 * A flow the publish guard refuses (a dead-end node, or any other refusal)
 	 * stays a draft and the reason is logged; an import never marks a flow
 	 * published past that guard.
+	 *
+	 * This is the one import that publishes on purpose: it installs the flows
+	 * an app ships in its register configuration, and those must be live after
+	 * install. A user-driven import (upload, paste, package) lands drafts only.
 	 *
 	 * @param Flow $flow The flow to publish.
 	 *

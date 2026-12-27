@@ -91,6 +91,7 @@ as "no rule" would make it default-open.
 - **AND** an agent holds no grant for that tool
 - **WHEN** the agent calls it
 - **THEN** it is refused exactly as an ungranted tool is
+- @e2e exclude covered by tests/Unit/Service/Object/PermissionHandlerMcpScopeTest.php::testAnOfferAdmitsNobodyOnItsOwn (phpunit; read offered to mcp grants nobody on its own) and tests/Unit/Service/Mcp/McpAgentScopeGoldenTest.php::testAToolOutsideTheGrantIsAuditedAsNotGranted (phpunit; an agent without a grant for the tool is refused as not-granted)
 
 #### Scenario: A real group named `mcp` is not the scope
 - **GIVEN** an administrator has created a Nextcloud group named `mcp`

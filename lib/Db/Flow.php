@@ -65,6 +65,10 @@ use OCP\AppFramework\Db\Entity;
  * @method void setApp(?string $app)
  * @method string|null getApplicationSlug()
  * @method void setApplicationSlug(?string $applicationSlug)
+ * @method string|null getSlug()
+ * @method void setSlug(?string $slug)
+ * @method string|null getConfiguration()
+ * @method void setConfiguration(?string $configuration)
  * @method boolean|null getEnabled()
  * @method void setEnabled(?bool $enabled)
  * @method integer|null getVersion()
@@ -241,6 +245,26 @@ class Flow extends Entity implements JsonSerializable {
 	 * @var string|null
 	 */
 	protected ?string $applicationSlug = null;
+
+	/**
+	 * The flow's portable name, unique per app within an organisation.
+	 *
+	 * Lowercase letters, digits and dashes. Together with `app` it identifies
+	 * the flow on another instance, where its uuid may already be taken.
+	 *
+	 * @var string|null
+	 */
+	protected ?string $slug = null;
+
+	/**
+	 * The configuration or package this flow belongs to, by that configuration's own identifier.
+	 *
+	 * An export of a configuration selects its flows on this field rather than
+	 * guessing from what the nodes reference.
+	 *
+	 * @var string|null
+	 */
+	protected ?string $configuration = null;
 
 	/**
 	 * Whether the flow is active. A trigger only fires an enabled flow.

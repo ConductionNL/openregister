@@ -120,6 +120,36 @@ class AuditTrailFlowRunFilterTest extends TestCase {
 		$this->assertSame([], $this->ids(['flowRun' => 'eeeeeeee-eeee-4eee-8eee-eeeeeeeeeeee']));
 	}
 
+	/**
+	 * An object's history names the responsible node: reading obj-1's audit
+	 * history (no run filter) gives every row, and each row a run caused
+	 * carries that run, the node and the step in what the reader receives,
+	 * with no lookup of the run itself.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/flow-object-attribution/spec.md#scenario-an-objects-history-names-the-responsible-node
+	 */
+	public function testAnObjectsHistoryNamesTheRunNodeAndStepOfEachChange(): void {
+		$history = array_map(
+			static function (AuditTrail $row): array {
+				$read = $row->jsonSerialize();
+
+				return [$read['flowRun'], $read['flowNode'], $read['flowStep']];
+			},
+			$this->rows(['object_uuid' => 'obj-1'])
+		);
+
+		$this->assertSame(
+			[
+				[self::RUN_A, 'enrich', 1],
+				[self::RUN_PRUNED, 'notify', 3],
+				[null, null, null],
+			],
+			$history
+		);
+	}
+
 	public function testTheRunFilterNarrowsAnObjectsHistory(): void {
 		$this->assertSame([4], $this->ids(['object_uuid' => 'obj-2', 'flowRun' => self::RUN_A]));
 	}
@@ -133,6 +163,13 @@ class AuditTrailFlowRunFilterTest extends TestCase {
 		$this->assertSame([2, 5], $this->ids(['flowRun' => 'IS NULL']));
 	}
 
+	/**
+	 * Rows of a run that no longer exists keep and serialise their stamp.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/flow-object-attribution/spec.md#scenario-pruning-a-run-leaves-its-attribution-intact
+	 */
 	public function testAPrunedRunsRowsStillReadWithTheirStamp(): void {
 		$rows = $this->rows(['flowRun' => self::RUN_PRUNED]);
 

@@ -129,7 +129,7 @@ class ImportRevertsOwnedGroupTest extends TestCase {
 		$extra         = $app.'-extra';
 		$configuration = \OC::$server->get(ConfigurationService::class);
 
-		$configuration->importFromApp(appId: $app, data: $this->document(version: '1.0.0'), version: '1.0.0', force: true);
+		$configuration->importApp(import: new \OCA\OpenRegister\Kernel\Contracts\Value\AppImport(appId: $app, data: $this->document(version: '1.0.0'), version: '1.0.0', force: true));
 		$mapper         = \OC::$server->get(SchemaMapper::class);
 		$schema         = $mapper->find($app);
 		$this->schemaId = (int)$schema->getId();
@@ -140,7 +140,7 @@ class ImportRevertsOwnedGroupTest extends TestCase {
 		$mapper->update($schema);
 		$this->assertSame([], ($this->storedAuthorization()['update'] ?? null), 'the tamper is stored');
 
-		$configuration->importFromApp(appId: $app, data: $this->document(version: '1.0.1'), version: '1.0.1', force: true);
+		$configuration->importApp(import: new \OCA\OpenRegister\Kernel\Contracts\Value\AppImport(appId: $app, data: $this->document(version: '1.0.1'), version: '1.0.1', force: true));
 		$after = $this->storedAuthorization();
 
 		$this->assertContains($owned, ($after['update'] ?? []), 'the declared update is restored');

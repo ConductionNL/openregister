@@ -22,6 +22,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Service;
 
 use OCA\OpenRegister\AppHost\Service\RegisterDocumentLoaderInterface;
+use OCA\OpenRegister\Tests\Support\AppImportArgs;
 use OCA\OpenRegister\Kernel\Contracts\AppContainerFinderInterface;
 use OCA\OpenRegister\Service\AppConfigurationImporterInterface;
 use OCA\OpenRegister\Service\AppRegisterImportRunner;
@@ -92,11 +93,11 @@ class AppRegisterImportRunnerBehaviourTest extends TestCase
         $this->documents->method('load')->with('demo')->willReturn([$data, '1.2.0']);
         $this->apps->method('getAppPath')->willReturn($this->appDir);
         if ($result instanceof RuntimeException) {
-            $this->importer->method('importFromApp')->willThrowException($result);
+            $this->importer->method('importApp')->willThrowException($result);
             return;
         }
 
-        $this->importer->method('importFromApp')->willReturn($result);
+        $this->importer->method('importApp')->willReturn($result);
     }//end openRegisterImports()
 
     public function testDocumentCountsTheRegisterFragmentsOfTheApp(): void
@@ -127,8 +128,8 @@ class AppRegisterImportRunnerBehaviourTest extends TestCase
         $this->containers->expects($this->never())->method('find');
         $this->openRegisterImports(['registers' => ['x']], ['ok' => true]);
         $this->importer->expects($this->once())
-            ->method('importFromApp')
-            ->with('demo', ['registers' => ['x']], '1.2.0', true);
+            ->method('importApp')
+            ->with(AppImportArgs::matching('demo', ['registers' => ['x']], '1.2.0', true));
 
         $this->assertSame(
             [
@@ -228,7 +229,7 @@ class AppRegisterImportRunnerBehaviourTest extends TestCase
             }
         };
         $this->appWithService($service);
-        $this->importer->expects($this->never())->method('importFromApp');
+        $this->importer->expects($this->never())->method('importApp');
 
         $this->assertSame(
             [
@@ -316,7 +317,7 @@ class AppRegisterImportRunnerBehaviourTest extends TestCase
     {
         $this->apps->method('getAppInfo')->willReturn([]);
         $this->openRegisterImports(null, ['ok' => true]);
-        $this->importer->expects($this->never())->method('importFromApp');
+        $this->importer->expects($this->never())->method('importApp');
 
         $result = $this->runner()->run('demo');
 

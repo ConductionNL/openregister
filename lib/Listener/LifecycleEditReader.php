@@ -333,26 +333,6 @@ class LifecycleEditReader {
 			return null;
 		}
 
-		return $this->find(schemaRef: $schemaRef, logAs: $logAs);
+		return $this->schemas->findQuietly(schemaRef: $schemaRef, logAs: $logAs);
 	}//end schemaOf()
-
-	/**
-	 * Read a schema across tenants, or null when that fails.
-	 *
-	 * @param string $schemaRef The object's schema reference.
-	 * @param string $logAs     Who to name in the warning of a failed lookup; empty keeps it silent.
-	 *
-	 * @return Schema|null
-	 */
-	private function find(string $schemaRef, string $logAs): ?Schema {
-		try {
-			return $this->schemas->schemaMapper->find($schemaRef, _multitenancy: false);
-		} catch (\Throwable $e) {
-			if ($logAs !== '') {
-				$this->schemas->logger->warning(sprintf('%s could not load schema "%s": %s', $logAs, $schemaRef, $e->getMessage()));
-			}
-
-			return null;
-		}
-	}//end find()
 }//end class

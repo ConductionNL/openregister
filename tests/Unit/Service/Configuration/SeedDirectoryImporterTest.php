@@ -21,6 +21,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Service\Configuration;
 
 use DateTime;
+use OCA\OpenRegister\Kernel\Contracts\Value\AppImport;
 use OCA\OpenRegister\Service\AppConfigurationImporterInterface;
 use OCA\OpenRegister\Service\CauseFrame;
 use OCA\OpenRegister\Service\Configuration\SeedDirectoryImporter;
@@ -76,8 +77,9 @@ class SeedDirectoryImporterTest extends TestCase {
 		(new WriteCause())->reset();
 
 		$this->importer = $this->createMock(AppConfigurationImporterInterface::class);
-		$this->importer->method('importFromApp')->willReturnCallback(
-			function (string $appId, array $data, string $version, bool $force = false): array {
+		$this->importer->method('importApp')->willReturnCallback(
+			function (AppImport $import): array {
+				[$appId, $data, $version, $force] = [$import->appId, $import->data, $import->version, $import->force];
 				$frame           = (new WriteCause())->current();
 				$this->imports[] = ['appId' => $appId, 'data' => $data, 'version' => $version, 'force' => $force, 'cause' => $frame['cause'], 'run' => $frame['run']];
 				if ($this->importBehaviour !== null) {

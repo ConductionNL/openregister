@@ -83,6 +83,13 @@ describe('SettingsSection', () => {
 		expect(html).not.toContain('img')
 	})
 
+	it('shows a plain-text detailed description verbatim', () => {
+		const text = 'Quotas are enforced per organisation.'
+		const wrapper = mountSection({ detailedDescription: text })
+		expect(wrapper.find('.main-description').text()).toBe(text)
+		expect(wrapper.find('.main-description').html()).toContain(text)
+	})
+
 	it('shows the loading message and hides error and empty while loading', () => {
 		const wrapper = mountSection({ loading: true, error: true, empty: true })
 		expect(wrapper.find('.loading-section').text()).toBe('Loading...')

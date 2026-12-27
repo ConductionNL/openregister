@@ -40,6 +40,9 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
  *
  * @covers \OCA\OpenRegister\Controller\FederationController
  * @uses \OCA\OpenRegister\Controller\Support\FederationControllerServices
+ * @uses \OCA\OpenRegister\Controller\Support\FederatedObjectChanges
+ * @uses \OCA\OpenRegister\Controller\Support\FederatedObjectCreates
+ * @uses \OCA\OpenRegister\Controller\Support\FederatedShareLookup
  * @uses   \OCA\OpenRegister\Db\FederatedShare
  * @uses   \OCA\OpenRegister\Db\ObjectEntity
  * @uses   \OCA\OpenRegister\Service\WriteCause

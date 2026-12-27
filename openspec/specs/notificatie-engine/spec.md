@@ -35,7 +35,7 @@ All notification delivery to Nextcloud users MUST go through Nextcloud's native 
   - `subject` = `object_created` with parameters including register, schema, object UUID, and object title
   - `object` type = `register_object`, id = the object's database ID
 - AND the notification MUST appear in the Nextcloud notification bell within 2 seconds
-- AND clicking the notification MUST navigate to `/apps/openregister/#/registers/{registerId}/schemas/{schemaId}/objects/{objectUuid}`
+- AND clicking the notification MUST navigate to OpenRegister's object view `/apps/openregister/objects/{registerId}/{schemaId}/{objectUuid}` (no hash fragment), or the owning app's registered deep link when an app claimed the schema
 
 #### Scenario: Dismiss notifications when object is deleted
 - GIVEN user `behandelaar-1` has 3 unread notifications for object `melding-5`
@@ -48,8 +48,9 @@ All notification delivery to Nextcloud users MUST go through Nextcloud's native 
 - WHEN `prepare()` is called
 - THEN it MUST use `IFactory::get('openregister', 'nl')` to load Dutch translations
 - AND the parsed subject MUST read the schema's custom per-locale subject when declared, otherwise the canonical Dutch object-created string with the object title and register name substituted
-- AND it MUST add a primary action labelled `Bekijken` linking to the absolute route `openregister.dashboard.page` with fragment `#/registers/{registerId}/schemas/{schemaId}/objects/{objectUuid}`, request type `GET`
+- AND it MUST add a primary action labelled `Bekijken` linking to the object: the owning app's registered deep link when an app claimed the schema, else OpenRegister's object view `/apps/openregister/objects/{registerId}/{schemaId}/{objectUuid}` (no hash fragment), action type `WEB` (`IAction::TYPE_WEB`, a plain link the browser opens)
 - AND the notification icon MUST be set via `IURLGenerator::imagePath('openregister', ...)`
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Notification\AnnotationNotifierTest::testRendersObjectCreatedInDutchWithABekijkenToTheObjectView
 
 #### Scenario: AnnotationNotifier renders object_updated with en i18n
 - GIVEN `AnnotationNotifier` receives an `INotification` with subject `object_updated` and `languageCode` = `en`
@@ -1781,8 +1782,10 @@ boolean flag `allowPrivateTargets` (default `false`).
 notification that carries a register, a schema and an object uuid. The link
 SHALL be the owning app's detail page from the deep link registry when an app
 claimed the schema, else OpenRegister's object view
-(`openregister.dashboard.page` + `#/registers/{registerId}/schemas/{schemaId}/objects/{objectUuid}`).
-The link SHALL be absolute. The implicit View action SHALL use the same link.
+(`openregister.dashboard.page` + `objects/{registerId}/{schemaId}/{objectUuid}`).
+The dispatcher's `object-detail` action target SHALL fall back to the same
+object view, never to a hash route on the origin app. The link SHALL be
+absolute. The implicit View action SHALL use the same link.
 Declared actions keep their own targets; one whose resolved url is a path
 SHALL be made absolute, because Nextcloud refuses a relative action link.
 Actions SHALL be added as parsed actions (`setParsedLabel()` +
@@ -1790,19 +1793,20 @@ Actions SHALL be added as parsed actions (`setParsedLabel()` +
 actions only: an action added with `addAction()` never reached the client.
 
 #### Scenario: a pipelinq client notification links to pipelinq
-@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 
 - **GIVEN** pipelinq registered `/apps/pipelinq/clients/{uuid}` for its client schema
 - **WHEN** the notifier prepares a "Client changed" notification for client `c-1`
 - **THEN** the notification link is the absolute URL of `/apps/pipelinq/clients/c-1`
 - **AND** the View action links there too and is returned by the notifications API
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 
 #### Scenario: an unclaimed schema links to OpenRegister
 
 - **GIVEN** no app registered a deep link for the object's schema
-- **WHEN** the notifier prepares an object notification
-- **THEN** the link is OpenRegister's object view for that register, schema and uuid
-- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Notification\AnnotationNotifierLinkTest::testAnUnclaimedSchemaLinksToTheOpenRegisterObjectView
+- **WHEN** the notifier prepares an object notification, or the dispatcher resolves an `object-detail` action
+- **THEN** the link is `/index.php/apps/openregister/objects/{registerId}/{schemaId}/{objectUuid}`
+- **AND** it is not the dashboard hash `#/registers/...`
+- @e2e exclude {notifier rendering; covered by tests/Unit/Notification/AnnotationNotifierLinkTest.php and tests/Unit/Service/Notification/DispatcherObjectDetailFallbackTest.php}
 
 ### Requirement: The preference list names each rule once
 
@@ -2554,3 +2558,27 @@ non-boolean value SHALL be refused when the schema is saved.
 - **WHEN** the schema is saved
 - **THEN** it SHALL be refused with `notification-recipient-exclude-actor-not-boolean`
 - @e2e exclude {save-time validation; covered by NotificationAnnotationValidatorExcludeActorTest}
+
+### Requirement: A translatable value MUST fill its placeholder
+
+`NotificationTemplating::interpolate()` SHALL render a language map
+(`{"nl": "Bel klant", "en": "Call client"}`: an object whose keys are all
+language codes and whose values are all scalar) as its value in the
+recipient's language, then the register's default language and other
+languages, then its first non-empty value. The value SHALL be HTML-escaped
+like any other. Any other object or list SHALL stay unanswered, so its
+placeholder remains visible.
+
+#### Scenario: a task subject in the recipient's language
+
+- **GIVEN** a crmTask whose translatable `subject` is `{"nl": "Bel klant", "en": "Call client"}`
+- **WHEN** an English-speaking recipient gets "Task changed: {{subject}}"
+- **THEN** the subject reads "Task changed: Call client"
+- @e2e exclude covered by tests/Unit/Service/Notification/TranslatablePlaceholderTest.php::testALanguageMapFillsThePlaceholderInTheRecipientsLanguage (phpunit; 'Task changed: {{subject}}' renders 'Task changed: Call client' for an English recipient)
+
+#### Scenario: a recipient language the map lacks
+
+- **GIVEN** a register whose default language is `nl`
+- **WHEN** a French-speaking recipient gets a subject naming a translatable field that has `en` and `nl`
+- **THEN** the field renders in Dutch
+- @e2e exclude covered by tests/Unit/Service/Notification/TranslatablePlaceholderTest.php::testTheDispatcherFallsBackToTheRegistersDefaultLanguage (phpunit; a recipient whose language the map lacks reads the register's default language)

@@ -36,6 +36,7 @@ The system SHALL introspect a connected database via the DBAL schema manager and
 #### Scenario: Introspecting a table produces a schema with typed properties
 - **WHEN** an administrator introspects a database source containing an `applicants(id PK, full_name TEXT NOT NULL, email VARCHAR(255) NOT NULL, kvk_number VARCHAR NULL)` table
 - **THEN** a schema `applicants` is created with `full_name` and `email` in `required`, `kvk_number` optional, `email` typed `string` with `maxLength` 255, `idColumn` set to `id`, and the `x-openregister-object-source` annotation naming provider `dbal-source`
+- @e2e exclude {an introspection result with no screen of its own; asserted by phpunit:Service\Dbal\DatabaseIntrospectionServiceTest::testApplicantsSchemaShape (applicants: required exactly full_name and email, kvk_number optional, email a string with maxLength 255, idColumn id, x-openregister-object-source provider dbal-source on table applicants)}
 
 #### Scenario: Views are exposed as schemas
 - **WHEN** the source contains a view `active_permits`
@@ -125,6 +126,7 @@ On a writable `dbal-source` schema, `PUT/PATCH` and `DELETE` on `/api/objects/{r
 #### Scenario: Delete an absent external row yields 404
 - **WHEN** a client deletes id `9999` on a writable `dbal-source` schema
 - **THEN** the response is the same 404 an absent native object produces and no row is removed
+- @e2e exclude {a not-found answer with no screen of its own; asserted by phpunit:Service\Object\DeleteObjectSourceDelegateGoldenTest::testAMissingRowIsNotFound (an absent external row throws the same DoesNotExistException as phpunit:Service\ObjectServiceDeleteOnObjectSourceTest::testAnAbsentNativeObjectIsStillNotFound, which the objects controller answers 404, and no audit row is written)}
 
 ### Requirement: External constraint violations map to sanitized 4xx responses
 Constraint violations raised by the external database during a write SHALL map to: unique (23505) and foreign-key (23503) violations → 409; not-null (23502), check (23514) and data/type errors (22xxx) → 422. Connection failures SHALL keep the v1 semantics (503 unreachable / 502 upstream). Client-visible messages SHALL name only the constraint class and never contain SQL fragments, DSNs, or credentials; the underlying database exception SHALL be logged server-side.
@@ -201,6 +203,7 @@ timeout and the provider's row cap.
 - **GIVEN** an administrator with a DBAL source on the municipality's permit database
 - **WHEN** a `dbal-source` schema is saved with `query: "SELECT p.id, p.status, a.naam FROM permit p JOIN applicant a ON a.id = p.applicant_id"`
 - **THEN** the schema is saved, and its objects list through `GET /api/objects/{register}/{schema}` with paging
+- @e2e exclude {a database source with no screen of its own; asserted by phpunit:Db\Schema\ObjectSourceQueryGuardOnSaveTest::testTheMakersJoinIsSaved (the join is saved as the schema's source) and Service\ObjectSource\DbalObjectSourceProviderQueryBackedTest::testTheMakersJoinListsItsRowsWithPaging (on a real sqlite database the join lists 5 rows two at a time, with the joined column)}
 
 #### Scenario: a statement that writes is refused
 
@@ -222,3 +225,4 @@ non-administrator and 404 for a source of another organisation.
 - **GIVEN** the administrator from the first scenario
 - **WHEN** buildiq calls `POST /index.php/apps/openregister/api/sources/{id}/query-preview` with the join
 - **THEN** the answer lists the columns `id`, `status` and `naam` with their types and at most 50 rows
+- @e2e exclude covered by tests/Unit/Service/Dbal/QueryPreviewServiceTest.php::testAJoinPreviewsFiftyRowsWithTypedColumns (phpunit; a join preview answers its columns with types and at most 50 rows)

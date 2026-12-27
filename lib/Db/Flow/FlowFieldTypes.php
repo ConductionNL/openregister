@@ -40,6 +40,8 @@ final class FlowFieldTypes {
 		'description' => 'string',
 		'app' => 'string',
 		'applicationSlug' => 'string',
+		'slug' => 'string',
+		'configuration' => 'string',
 		'enabled' => 'boolean',
 		'version' => 'integer',
 		'semver' => 'string',

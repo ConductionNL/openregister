@@ -192,6 +192,7 @@ different declaration and keeps its meaning.
 - **GIVEN** an existing object holding the value that the caller may not read
 - **WHEN** the caller saves an object with the same value
 - **THEN** the response reports that a match exists without naming the object
+- @e2e exclude needs a second user and an object they may not read, which the test stack does not seed; asserted by phpunit:Service\Quality\UniqueHintCheckerTest::testAnUnreadableHolderIsReportedWithoutBeingNamed (one warning, not visible, no matches named)
 
 ### Requirement: Every extracted file carries a text signature (REQ-NDT-001)
 

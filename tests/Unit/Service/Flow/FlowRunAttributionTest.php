@@ -36,6 +36,7 @@ use OCA\OpenRegister\Service\Flow\FlowUnattributed;
 use OCP\EventDispatcher\IEventDispatcher;
 use OCP\IUser;
 use OCP\IUserManager;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
@@ -276,7 +277,7 @@ class FlowRunAttributionTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/flow-calendar-and-webhook-triggers/specs/flow-engine/spec.md#requirement-a-calendar-trigger-starts-a-flow-at-a-date-held-on-a-record
+	 * @spec openspec/changes/archive/2026-12-05-flow-calendar-and-webhook-triggers/specs/flow-engine/spec.md#requirement-a-calendar-trigger-starts-a-flow-at-a-date-held-on-a-record
 	 */
 	public function testACalendarRunActsAsTheCalendarTriggersIdentity(): void {
 		$flow = $this->ownedFlow('alice', 'org-a');
@@ -296,7 +297,7 @@ class FlowRunAttributionTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/flow-calendar-and-webhook-triggers/specs/flow-engine/spec.md#requirement-an-incoming-webhook-trigger-starts-a-flow-from-a-signed-call-by-another-system
+	 * @spec openspec/changes/archive/2026-12-05-flow-calendar-and-webhook-triggers/specs/flow-engine/spec.md#requirement-an-incoming-webhook-trigger-starts-a-flow-from-a-signed-call-by-another-system
 	 */
 	public function testAWebhookRunActsAsTheWebhookTriggersIdentity(): void {
 		$flow = $this->ownedFlow('alice', 'org-a');
@@ -461,10 +462,9 @@ class FlowRunAttributionTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @dataProvider dispatchPaths
-	 *
 	 * @spec openspec/specs/flow-engine/spec.md#scenario-a-run-records-both-values
 	 */
+	#[DataProvider('dispatchPaths')]
 	public function testARunRecordsBothValuesOnEveryDispatchPath(string $trigger, ?string $user, ?string $declared, string $nodeType): void {
 		$flow = $this->ownedFlow('alice', 'org-a');
 		$flow->setNodes([

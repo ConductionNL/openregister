@@ -27,7 +27,9 @@ use OCA\OpenRegister\Service\Flow\Nodes\TriggerObjectNode;
  *
  * The index matches a firing on event, register and schema only. A trigger
  * node can narrow further: a `transition` filter on `object.transitioned`
- * (action, from, to) and a `changedFields` list on `object.updated`. This
+ * (action, from, to), a `changedFields` list on `object.updated`, a
+ * `visibility` list on `object.noteAdded`, and on any event an
+ * `ignoreWritesFrom` list of flows whose own writes do not start it. This
  * answers whether ANY of the flow's object triggers for the event accepts the
  * firing's context.
  *
@@ -37,6 +39,21 @@ use OCA\OpenRegister\Service\Flow\Nodes\TriggerObjectNode;
  * @spec openspec/specs/flow-engine/spec.md
  */
 final class FlowTriggerFilter {
+
+	/**
+	 * The context key under which the trigger service names the flow whose trigger is checked.
+	 */
+	public const HOLDER = 'triggerFlow';
+
+	/**
+	 * Constructor.
+	 *
+	 * @param FlowLocator|null $locator Resolves an `ignoreWritesFrom` slug in the holder flow's organisation; without it only uuids match.
+	 */
+	public function __construct(
+		private readonly ?FlowLocator $locator=null,
+	) {
+	}//end __construct()
 
 	/**
 	 * Whether the flow should start for this firing.
@@ -97,6 +114,16 @@ final class FlowTriggerFilter {
 	 * @return bool
 	 */
 	private function triggerAccepts(array $config, array $context): bool {
+		if ($this->writtenByIgnoredFlow(config: $config, context: $context) === true) {
+			return false;
+		}
+
+		if (is_array($config['visibility'] ?? null) === true
+			&& in_array((string)($context['visibility'] ?? ''), $config['visibility'], true) === false
+		) {
+			return false;
+		}
+
 		if (is_array($config['transition'] ?? null) === true
 			&& $this->transitionAccepts(filter: $config['transition'], context: $context) === false
 		) {
@@ -109,6 +136,57 @@ final class FlowTriggerFilter {
 
 		return true;
 	}//end triggerAccepts()
+
+	/**
+	 * Whether the change was written by a run of a flow the trigger ignores.
+	 *
+	 * @param array<string, mixed> $config  The trigger config.
+	 * @param array<string, mixed> $context The firing's context.
+	 *
+	 * @return bool True when the writing flow is listed in `ignoreWritesFrom`.
+	 *
+	 * @spec openspec/changes/flow-engine-sync-readiness/specs/flow-object-trigger-origin/spec.md
+	 */
+	private function writtenByIgnoredFlow(array $config, array $context): bool {
+		$writer = trim((string)($context[FlowFiringOrigin::FLOW] ?? ''));
+		if ($writer === '' || is_array($config['ignoreWritesFrom'] ?? null) === false) {
+			return false;
+		}
+
+		foreach ($config['ignoreWritesFrom'] as $reference) {
+			if (is_scalar($reference) === true && $this->namesWriter(reference: trim((string)$reference), context: $context) === true) {
+				return true;
+			}
+		}
+
+		return false;
+	}//end writtenByIgnoredFlow()
+
+	/**
+	 * Whether one `ignoreWritesFrom` entry, a uuid or a slug, names the flow that wrote the change.
+	 *
+	 * A slug is looked up the way a step reference is: in the organisation and app of the flow that holds the trigger.
+	 *
+	 * @param string               $reference The entry.
+	 * @param array<string, mixed> $context   The firing's context, with the writer and the holder flow.
+	 *
+	 * @return bool
+	 *
+	 * @spec openspec/changes/portable-flows/specs/flow-portability/spec.md#requirement-a-flow-reference-may-be-a-slug
+	 */
+	private function namesWriter(string $reference, array $context): bool {
+		$writer = strtolower(trim((string)($context[FlowFiringOrigin::FLOW] ?? '')));
+		if ($reference === '' || strtolower($reference) === $writer) {
+			return $reference !== '';
+		}
+
+		$holder = trim((string)($context[self::HOLDER] ?? ''));
+		if ($this->locator === null || $holder === '') {
+			return false;
+		}
+
+		return $this->locator->resolveFlowReference(reference: $reference, fromFlowId: $holder) === $writer;
+	}//end namesWriter()
 
 	/**
 	 * Every list the filter holds contains the transition's own value.

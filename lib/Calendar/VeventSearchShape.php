@@ -41,6 +41,18 @@ use Throwable;
 class VeventSearchShape {
 
 	/**
+	 * Set up the text helper.
+	 *
+	 * @param IcalText $text Splits and unescapes iCalendar text.
+	 *
+	 * @return void
+	 */
+	public function __construct(
+		private readonly IcalText $text=new IcalText(),
+	) {
+	}//end __construct()
+
+	/**
 	 * Properties that may occur more than once in one component.
 	 *
 	 * @var array<int, string>
@@ -296,12 +308,12 @@ class VeventSearchShape {
 	 * @return array{name: string, value: mixed, params: array<string, string>}|null The property.
 	 */
 	private function property(string $line): ?array {
-		$colon = $this->firstUnquoted(text: $line, char: ':');
+		$colon = $this->text->firstUnquoted(text: $line, char: ':');
 		if ($colon === null) {
 			return null;
 		}
 
-		$head  = $this->splitUnquoted(text: substr($line, 0, $colon), char: ';');
+		$head  = $this->text->splitUnquoted(text: substr($line, 0, $colon), char: ';');
 		$name  = strtoupper((string)array_shift($head));
 		$value = substr($line, ($colon + 1));
 
@@ -323,13 +335,13 @@ class VeventSearchShape {
 	private function typedValue(string $name, string $value): mixed {
 		if ($name === 'CATEGORIES') {
 			return array_map(
-				fn (string $category): string => $this->unescape(text: $category),
-				$this->splitUnescaped(text: $value)
+				fn (string $category): string => $this->text->unescape(text: $category),
+				$this->text->splitUnescaped(text: $value)
 			);
 		}
 
 		if (in_array($name, self::TEXT_VALUED, true) === true) {
-			return $this->unescape(text: $value);
+			return $this->text->unescape(text: $value);
 		}
 
 		return $value;
@@ -355,82 +367,4 @@ class VeventSearchShape {
 
 		return $params;
 	}//end parameters()
-
-	/**
-	 * The offset of the first occurrence of a character outside double quotes.
-	 *
-	 * @param string $text The text.
-	 * @param string $char The character.
-	 *
-	 * @return int|null The offset, or null.
-	 */
-	private function firstUnquoted(string $text, string $char): ?int {
-		$quoted = false;
-		$length = strlen($text);
-		for ($i = 0; $i < $length; $i++) {
-			$quoted = ($quoted !== ($text[$i] === '"'));
-			if ($quoted === false && $this->isSoughtChar(found: $text[$i], char: $char) === true) {
-				return $i;
-			}
-		}
-
-		return null;
-	}//end firstUnquoted()
-
-	/**
-	 * Whether a character is the one looked for; a double quote never is, it opens or closes a quoted run.
-	 *
-	 * @param string $found The character at the offset.
-	 * @param string $char  The character looked for.
-	 *
-	 * @return bool True when the character is a match.
-	 */
-	private function isSoughtChar(string $found, string $char): bool {
-		return $found === $char && $found !== '"';
-	}//end isSoughtChar()
-
-	/**
-	 * Split text on a character outside double quotes.
-	 *
-	 * @param string $text The text.
-	 * @param string $char The separator.
-	 *
-	 * @return array<int, string> The parts.
-	 */
-	private function splitUnquoted(string $text, string $char): array {
-		$parts  = [];
-		$offset = $this->firstUnquoted(text: $text, char: $char);
-		while ($offset !== null) {
-			$parts[] = substr($text, 0, $offset);
-			$text    = substr($text, ($offset + 1));
-			$offset  = $this->firstUnquoted(text: $text, char: $char);
-		}
-
-		$parts[] = $text;
-
-		return $parts;
-	}//end splitUnquoted()
-
-	/**
-	 * Split a TEXT list on commas that are not escaped.
-	 *
-	 * @param string $text The list.
-	 *
-	 * @return array<int, string> The still-escaped items.
-	 */
-	private function splitUnescaped(string $text): array {
-		return (array)preg_split('/(?<!\\\\),/', $text);
-	}//end splitUnescaped()
-
-	/**
-	 * Undo RFC 5545 TEXT escaping.
-	 *
-	 * @param string $text The escaped text.
-	 *
-	 * @return string The text.
-	 */
-	private function unescape(string $text): string {
-		// The strtr() call replaces the longest match first and never rescans, so `\\n` stays a backslash and an n.
-		return strtr($text, ['\\\\' => '\\', '\\;' => ';', '\\,' => ',', '\\n' => "\n", '\\N' => "\n"]);
-	}//end unescape()
 }//end class

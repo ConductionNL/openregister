@@ -61,6 +61,7 @@ The `demo-data` setup step MUST be a cards choice step with `loadAction: load-de
 - GIVEN a dataset was stored through `/api/setup/config`
 - WHEN `/api/setup/action/load-demo-data` is called without a body
 - THEN the stored dataset is loaded
+- @e2e exclude {a REST compatibility rule with no screen of its own; asserted by phpunit:Controller\SetupControllerA24GoldenTest::testLoadSucceedsForLegacyStoredAndPosted (load-demo-data without a body loads the stored dataset demo and records it installed; a posted dataset wins over the stored one)}
 
 #### Scenario: A failed load leaves the step open
 

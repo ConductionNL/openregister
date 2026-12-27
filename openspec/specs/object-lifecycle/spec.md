@@ -4119,12 +4119,14 @@ call a single move uses, as the job's actor, and its outcome SHALL be
 - **GIVEN** the same job where one record's lifecycle requires an input `reden` that the job's `data` lacks
 - **WHEN** the job runs
 - **THEN** that record stays where it was and its outcome is `failed` with the missing-input message
+- @e2e exclude {a bulk-job member outcome with no screen of its own; asserted by phpunit:BulkAction\TransitionActionTest::testARefusedMoveFailsWithTheEnginesMessage (a move refused for a missing input 'reden' fails that member with the engine's missing-input message; nothing is forced)}
 
 #### Scenario: the preview shows what would move
 
 - **GIVEN** the same selection
 - **WHEN** the handler previews the job before committing
 - **THEN** each record is listed as available or not for `start`, and nothing changes
+- @e2e exclude {a bulk-job preview with no screen of its own; asserted by phpunit:BulkAction\TransitionActionTest::testThePreviewAsksTheAvailableActionsAsTheActor (each member is reported available or not for start, transition() never runs) and testAMemberAlreadyThereIsSkipped}
 
 ### Requirement: A transition guard can judge the stored object
 
@@ -4320,6 +4322,7 @@ the date SHALL behave exactly as on an open object.
 - **WHEN** a user saves a change to one of its fields
 - **THEN** the write is refused and the message names the archive, Anna and that date
 - **AND** the object is unchanged
+- @e2e exclude covered by tests/Unit/Service/Object/SaveObjectArchiveGuardTest.php::testWriteToAnArchivedObjectIsRefusedAndSaysWhy and tests/Unit/Exception/ObjectStateWriteExceptionGoldenTest.php::testArchivedWithAFullMarker (phpunit)
 
 #### Scenario: an archived object is not deleted
 
@@ -4377,6 +4380,7 @@ when another object points at it.
 - **GIVEN** an archived object whose title contains "Bouwvergunning"
 - **WHEN** a user searches for that word
 - **THEN** the archived object is not in the results
+- @e2e exclude the working-list predicate is a SQL condition with no screen of its own; covered by MagicSearchHandlerArchiveLensTest::testASearchForAWordExcludesArchivedRows (phpunit)
 
 #### Scenario: a reference into an archived object still resolves
 @e2e exclude an HTTP contract (an expanded reference into an archived object still resolves) with no screen of its own; the API check is Newman's job

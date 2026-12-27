@@ -27,6 +27,7 @@ namespace OCA\OpenRegister\Tests\Unit\Db;
 
 use OCA\OpenRegister\Db\SearchTrail;
 use OCA\OpenRegister\Db\SearchTrailCriteria;
+use OCA\OpenRegister\Db\SearchTrail\SearchTrailFiller;
 use OCA\OpenRegister\Db\SearchTrailMapper;
 use OCP\IDBConnection;
 use OCP\IRequest;
@@ -119,7 +120,7 @@ final class SearchTrailFiltersGoldenTest extends TestCase {
 	}//end testOutcomesMatchGolden()
 
 	/**
-	 * The fields extractSearchParameters() records for one query.
+	 * The fields SearchTrailFiller records for one query.
 	 *
 	 * @param array<string, mixed> $query The query.
 	 *
@@ -127,9 +128,10 @@ final class SearchTrailFiltersGoldenTest extends TestCase {
 	 */
 	private function extracted(array $query): array {
 		$trail = new SearchTrail();
-		$method = new ReflectionMethod(SearchTrailMapper::class, 'extractSearchParameters');
+		$filler = new SearchTrailFiller($this->createMock(IRequest::class), $this->createMock(IUserSession::class));
+		$method = new ReflectionMethod(SearchTrailFiller::class, 'searchParameters');
 		try {
-			$method->invoke($this->mapper(), $trail, $query);
+			$method->invoke($filler, $trail, $query);
 		} catch (\Throwable $e) {
 			return ['thrown' => get_class($e)];
 		}

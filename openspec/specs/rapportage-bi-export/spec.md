@@ -127,6 +127,7 @@ Register objects MUST be exportable in CSV (already implemented via `ExportServi
 - **THEN** the XLSX MUST include both the UUID column (`toegewezen_aan`) and the companion name column (`_toegewezen_aan`) as implemented in `ExportService::identifyNameCompanionColumns()`
 - **AND** names MUST be resolved via the two-pass bulk approach in `ExportService::resolveUuidNameMap()`
 - **AND** admin users MUST see `@self.*` metadata columns (per `ExportService::getHeaders()` admin check)
+- @e2e exclude behaviour with no screen of its own; asserted by phpunit:Service\ExportServiceGapTest::testExportToExcelAddsRelationCompanionColumns (uuid column plus its _companion), phpunit:Service\ExportServiceTest::testExportToExcelResolvesUuidNames and ::testExportPreSeedsNameMapFromLoadedObjects (names resolved in bulk, pre-seeded from the loaded objects), phpunit:Service\ExportServiceGapTest::testExportToExcelWithAdminUserAddsMetadata (@self.* columns for an admin)
 
 #### Scenario: Export to PDF as a formatted report
 - **GIVEN** 25 `vergunningen` objects filtered by date range Q1 2026
@@ -147,6 +148,7 @@ Register objects MUST be exportable in CSV (already implemented via `ExportServi
 - @e2e exclude covered by tests/Unit/Controller/ObjectExportControllerTest.php::testExportReturnsOdsWithTheSameSheetAsExcel (phpunit)
 
 #### Scenario: Export entire register to multi-sheet Excel
+<!-- @e2e exclude covered by PHPUnit ExportServiceTest::testExportToExcelWithRegisterExportsAllSchemas (one sheet per schema, titled with the slug) and ::testExportToCsvThrowsForMultipleSchemas (CSV refuses a multi-schema export). DRIFT: there is no ODS exporter, so the ODS clause is not asserted (phpunit). -->
 - **GIVEN** register `gemeente-register` with schemas `personen` (500 objects) and `adressen` (800 objects)
 - **WHEN** the user exports the register without specifying a schema
 - **THEN** `ExportService::exportToExcel()` SHALL create one sheet per schema (per existing `populateSheet()`)
@@ -268,12 +270,14 @@ All reporting operations MUST enforce the same RBAC rules as the standard object
 - **THEN** the `bsn` column MUST be excluded from the data table section
 - **AND** the companion `_bsn` column MUST also be excluded
 - **AND** any aggregation on the `bsn` field MUST be rejected with HTTP 403
+- @e2e exclude behaviour with no screen of its own; asserted by phpunit:Service\ExportServiceGapTest::testAWithheldRelationPropertyLosesItsCompanionColumnToo (the withheld column and its _companion are left out of the table) and phpunit:Service\Aggregation\AggregationRunnerAdhocPropertyReadTest::testAnAdhocAggregationOverAWithheldPropertyIsRefused (a group-by, sum or max over the withheld property is refused with NotAuthorizedException, answered 403)
 
 #### Scenario: Admin-only metadata in reports
 - **GIVEN** user `admin` is in the `admin` group
 - **WHEN** admin generates a detailed report
 - **THEN** `@self.*` metadata columns (created, updated, owner, organisation, locked, deleted) MUST be available
 - **AND** non-admin users MUST NOT see these columns in reports (per `ExportService::getHeaders()` admin check)
+- @e2e exclude covered by tests/Unit/Service/ExportServiceTest.php::testExportToExcelAddsMetadataColumnsForAdmin (phpunit; an admin's export carries @self.created, updated, owner, organisation, locked and deleted) and tests/Unit/Service/ExportServiceTest.php::testExportToExcelNoMetadataForNonAdmin (phpunit)
 
 ### Requirement: The system MUST support report caching for performance
 Aggregation query results and generated report files MUST be cached to avoid redundant computation. Cache invalidation MUST occur when objects in the aggregated register-schema pair are created, updated, or deleted. The caching layer SHALL use the same APCu/Redis infrastructure already used by `FacetCacheHandler` and `SchemaCacheHandler`.
@@ -283,12 +287,14 @@ Aggregation query results and generated report files MUST be cached to avoid red
 - **WHEN** the same query is repeated within the cache TTL (60 seconds, the aggregation cache's TTL set by the aggregations-backend-native capability; every create, update, delete and transition evicts sooner)
 - **THEN** the cached result MUST be returned in under 50ms
 - **AND** the response MUST include a `X-Cache: HIT` header
+- @e2e exclude behaviour with no screen of its own; asserted by phpunit:Service\Aggregation\AggregationRunnerAdhocCacheTest::testCacheHitFlipsCachedFlagAndSkipsDispatch (a repeated query is answered from the cache without running the aggregation) and phpunit:Controller\AggregationControllerChartTest::testABarChartOfTheStatusDistribution (a cached answer carries X-Cache: HIT)
 
 #### Scenario: Invalidate cache on data change
 - **GIVEN** a cached aggregation result for schema `meldingen`
 - **WHEN** a new `meldingen` object is created via the objects API
 - **THEN** the cache key for `meldingen` aggregations MUST be invalidated
 - **AND** the next aggregation query MUST execute fresh and return updated counts
+- @e2e exclude behaviour with no screen of its own; asserted by phpunit:Listener\AggregationCacheInvalidationListenerTest::testCreatedEventEvictsByRegisterAndSchemaSlug (a create evicts that register and schema) and phpunit:Service\Aggregation\AggregationCacheScopeTest::testEvictForSchemaInvalidatesTheEvictedSchema (the next read of the evicted schema misses and runs fresh)
 
 #### Scenario: Cache scheduled report output
 - **GIVEN** a scheduled report that generates a 5MB PDF every Monday
@@ -339,6 +345,7 @@ The system MUST generate audit reports from the existing `AuditTrailMapper` data
 - **WHEN** the audit report includes a summary section
 - **THEN** the summary MUST include action distribution as already computed by `DashboardService::getAuditTrailActionDistribution()`
 - **AND** the most active objects list as computed by `DashboardService::getMostActiveObjects()`
+- @e2e exclude covered by tests/Unit/Service/Audit/AuditReportTest.php::testTheSummaryCountsActionsAndTheMostActiveObjectsFromTheListedRows (phpunit)
 
 #### Scenario: User activity audit report
 @e2e exclude an HTTP contract (userId-filtered entries and summary from GET /api/reports/audit) with no screen of its own; asserted by PHPUnit
@@ -357,12 +364,14 @@ In multi-tenant deployments, reports MUST only include objects belonging to the 
 - **THEN** the aggregation MUST include only `gemeente-utrecht` objects
 - **AND** `gemeente-amsterdam` objects MUST be completely invisible
 - **AND** the `_multitenancy` flag from `ExportService::fetchObjectsForExport()` MUST be applied
+- @e2e exclude behaviour with no screen of its own; asserted by phpunit:Service\Aggregation\AggregationRunnerReadPermissionTest::testTheOrganisationBoundaryFollowsTheListDecision (with the organisation boundary applied, another organisation's rows count nothing) and ::testARegisterCascadeGrantCountsOrganisationlessRowsButNotAnotherOrganisation (the caller's own organisation is counted, another organisation's never)
 
 #### Scenario: Scheduled report respects tenant context
 - **GIVEN** a scheduled report owned by a user from `gemeente-utrecht`
 - **WHEN** the `ScheduledReportJob` runs in the Nextcloud cron context
 - **THEN** the job MUST execute with the report owner's tenant context
 - **AND** the generated report MUST contain only `gemeente-utrecht` data
+- @e2e exclude {a background cron job with no screen of its own; asserted by phpunit:Service\ScheduledReportServiceRunOneTest::testSessionIsSwappedToOwnerAndRestoredAfterRun (the export runs inside the report owner's session, so the owner's organisation scope filters it, and the previous session is restored after the run)}
 
 #### Scenario: Admin can request cross-tenant report
 - **GIVEN** a system administrator (instance admin, not tenant admin)
@@ -498,6 +507,7 @@ data (logged at warning level) and MUST NOT abort the whole render.
 - **WHEN** the widget is resolved during `render()`
 - **THEN** `AggregationRunner::run()` MUST be called with `bypassRbac: true` (the dashboard's own RBAC gate already filtered the viewer at load time)
 - **AND** the resolved data MUST be paired with its widget descriptor for the writer
+- @e2e exclude {a render-time resolution with no screen of its own; asserted by phpunit:Search\Service\Reporting\ReportRenderServiceCharacterisationTest::testPdfCarriesTheResolvedWidgetData (the stub runner answers 7 only when bypassRbac is true, and the writer receives that data paired with its widget)}
 
 #### Scenario: A widget that fails to resolve does not abort the report
 - **GIVEN** a dashboard with three widgets where the second widget's data source throws
@@ -565,6 +575,7 @@ which the reports endpoint answers with HTTP 501 `office_server_required`.
 - **WHEN** the PDF is rendered
 - **THEN** the ODT is A4 portrait with the dashboard title as document title
 - **AND** the returned bytes are the office server's PDF
+- @e2e exclude {a PDF render with no screen of its own; asserted by phpunit:Search\Service\Reporting\PdfReportWriterTest::testConvertsTheReportAsOdt (the ODT handed to the office server is A4 portrait, 21 x 29.7 cm, its dc:title is the dashboard title, and the office server's PDF bytes are returned; mutation: landscape turns it red)}
 
 ### Requirement: The report render endpoint MUST stream a download with a defined error contract
 
@@ -610,6 +621,88 @@ multi-tenancy filtering on every dashboard load. The endpoint is
 - **WHEN** `loadDashboard` resolves the identifier (numeric id, uuid, or slug) via `MagicMapper::find`
 - **THEN** the mapper's standard RBAC and multi-tenancy filters MUST apply on every load
 - **AND** the loader MUST NOT bypass those filters (preventing cross-tenant render exfiltration by guessing identifiers)
+- @e2e exclude {a load rule with no screen of its own; asserted by phpunit:Search\Controller\ReportsControllerTest::testTheDashboardIsLoadedWithRbacAndMultitenancyOn (render and preview both call MagicMapper::find with _rbac and _multitenancy true; mutation: _multitenancy false turns it red), plus testRenderLoadsNumericIdAsIntAndLowercasesTheFormat / testRenderLoadsAUuidAsAString for the id and uuid forms}
+
+### Requirement: A report section may count distinct values
+
+A `total` or `grouped` report section, and a calculated metric through `COUNT_DISTINCT(field)`, MAY use the metric `count_distinct` on a field. It MUST count the different non-null values of that field among the rows the caller may read, in total or per group. The metric MUST name a field. A cross-register report MUST refuse it, because adding per-register figures would count a value that is in two registers twice. Existing templates MUST give the same figures as before.
+
+#### Scenario: A grouped section counts distinct values
+@e2e exclude {report engine behaviour with no screen of its own; asserted by phpunit:Search\Service\Reporting\ReportSectionQueryDirectTest::testAGroupedSectionMayCountDistinctValuesPerGroup}
+- GIVEN completions with `userId` and `lessonSlug`, where one person completed the same lesson twice
+- WHEN a `grouped` section by `userId` uses the metric `count_distinct` on the field `lessonSlug`
+- THEN that person's figure counts the lesson once
+
+#### Scenario: A total section counts distinct values
+@e2e exclude {report engine behaviour with no screen of its own; asserted by phpunit:Search\Service\Reporting\ReportSectionQueryDirectTest::testATotalMayCountDistinctValuesAndNeedsAField and Search\Service\Reporting\ReportMetricExpressionTest::testCountDistinctAsksTheAggregatorForADistinctCountOfItsField}
+- GIVEN the same completions
+- WHEN a `total` section uses the metric `count_distinct` on `userId`
+- THEN the figure is the number of different people
+
+#### Scenario: The metric names a field
+@e2e exclude {report engine behaviour with no screen of its own; asserted by phpunit:Search\Service\Reporting\ReportSectionQueryDirectTest::testATotalMayCountDistinctValuesAndNeedsAField and Search\Service\Aggregation\AggregationQueryRulesTest}
+- GIVEN a section or an aggregation with the metric `count_distinct` and no field
+- WHEN it is asked for
+- THEN it is refused with the message that the metric MUST specify a field
+
+#### Scenario: A cross-register report refuses a distinct count
+@e2e exclude {report engine behaviour with no screen of its own; asserted by phpunit:Search\Service\Aggregation\CrossRegisterReportTest::testADistinctCountCannotBeCombinedAcrossRegisters}
+- GIVEN a cross-register report asked for `count_distinct`
+- WHEN it runs
+- THEN it is refused before any register is read
+
+#### Scenario: Existing templates are unchanged
+@e2e exclude {report engine behaviour with no screen of its own; asserted by phpunit:Search\Service\Reporting\ReportTemplateGeneratorTest (the existing templates' figures) and Search\Service\Reporting\ReportSectionQueryDirectTest}
+- GIVEN the shipped report templates
+- WHEN they render before and after the change
+- THEN every figure is the same, and the user's read rights still limit what is counted
+
+### Requirement: A report section may be limited to the members of another section
+
+A `grouped` report section MAY name `within`, the `key` of another `grouped` section of the same template. Its groups MUST then be limited to the group keys of that section, and its data MUST carry `withinCount`, the number of those keys. A `metric` section MAY read the size of a named section's set with `WITHIN(key)` and the number of groups a section kept with `GROUPS(key)`. The template generator MUST compute a named section before the sections that name it, and MUST refuse a `within` that names no grouped section, and a cycle, before any data is read. Templates without these options MUST render as before.
+
+#### Scenario: A section is limited to the members of another section
+@e2e exclude {report engine behaviour with no screen of its own; asserted by phpunit:Search\Service\Reporting\ReportSectionWithinTest::testOnlyTheMembersOfTheNamedSectionAppearWithTheSizeOfTheSet and Search\Service\Reporting\ReportTemplateGeneratorTest::testASectionLimitedToAnotherSectionAndAShareOfItsSet}
+- GIVEN a section `recentUsers` grouped by `userId` over agent sessions updated in the last 90 days, and a section grouped by `userId` over completions
+- WHEN the completions section declares `within: recentUsers`
+- THEN only people in `recentUsers` appear in it, and its `withinCount` is the number of people in `recentUsers`
+
+#### Scenario: A threshold level reads the ratio to that set
+@e2e exclude {report engine behaviour with no screen of its own; asserted by phpunit:Search\Service\Reporting\ReportTemplateGeneratorTest::testASectionLimitedToAnotherSectionAndAShareOfItsSet and Search\Service\Reporting\ReportMetricExpressionTest}
+- GIVEN the limited section `complete` and the section `recentUsers`
+- WHEN a metric section computes `GROUPS(complete) / WITHIN(recentUsers) * 100` with thresholds
+- THEN its level (all, some, none) follows that share
+- AND when `recentUsers` is empty the metric has no value and reads as none, not as an error
+
+#### Scenario: A within that cannot be met is refused before reading
+@e2e exclude {report engine behaviour with no screen of its own; asserted by phpunit:Search\Service\Reporting\ReportSectionWithinTest::testAWithinThatCannotBeMetIsRefused}
+- GIVEN a template whose section names `within` a key no grouped section has, or two sections that name each other
+- WHEN the report is asked for
+- THEN it is refused with a message naming the section, and nothing is read
+
+#### Scenario: Existing templates are unchanged
+@e2e exclude {report engine behaviour with no screen of its own; asserted by phpunit:Search\Service\Reporting\ReportSectionWithinTest::testANamedSectionIsComputedFirstAndTheRestKeepTheirOrder and the existing Search\Service\Reporting\ReportTemplateGeneratorTest cases}
+- GIVEN the shipped report templates
+- WHEN they render before and after the change
+- THEN every figure is the same, and the user's read rights still limit what is counted
+
+### Requirement: Report templates MUST accept run-time parameters bound into their filters
+A template MAY declare `parameters` (`name`, `type` of string, integer, number, boolean or date, `required`, `default`). A filter value of the form `{"$param": "<name>"}` in the data source or in a section is replaced by the typed value at render time. A value MUST NOT be spliced into text.
+
+#### Scenario: Parameter bound into a filter
+- GIVEN a template with parameter `caseType` used in its data source filter
+- WHEN it renders with `caseType=X`
+- THEN only objects of case type X are counted
+
+#### Scenario: Missing or invalid parameter
+- GIVEN a required parameter
+- WHEN a render omits it or passes a value of the wrong type
+- THEN the render is refused with a message naming the parameter
+
+#### Scenario: Scheduled run with parameters
+- GIVEN a scheduled run of the template
+- WHEN the schedule stores parameter values
+- THEN each run uses them
 
 ## Implementation
 - **Aggregation API**: `AggregationRunner::run` ([`lib/Service/Aggregation/AggregationRunner.php`](../../../lib/Service/Aggregation/AggregationRunner.php)) supports `count / sum / avg / min / max / count_distinct + groupBy`, declared via the `x-openregister-aggregations` schema annotation. HTTP entry point: `GET /api/objects/aggregations/{register}/{schema}/{name}`. Per-aggregation TTL caching via [`AggregationCache`](../../../lib/Service/Aggregation/AggregationCache.php); eviction on object writes via `AggregationCacheInvalidationListener`.
@@ -627,7 +720,7 @@ multi-tenancy filtering on every dashboard load. The endpoint is
 - **OData v4**: [`ODataController`](../../../lib/Search/Controller/ODataController.php) over [`ODataService`](../../../lib/Search/Service/OData/ODataService.php) and [`ODataQueryTranslator`](../../../lib/Search/Service/OData/ODataQueryTranslator.php): `GET /api/odata` (service document), `/api/odata/$metadata` (CSDL) and `/api/odata/{register}/{schema}` (`$filter`, `$select`, `$orderby`, `$top`, `$skip`, `$count`, `@odata.nextLink`), read through `searchObjectsPaginated()` with RBAC, multi-tenancy, property rules and doelbinding. GraphQL stays available beside it.
 - **Sync and BI options on the object list**: [`ListingSyncParams`](../../../lib/Controller/Support/ListingSyncParams.php): `_cursor` / `_nextCursor` keyset paging by UUID, the `If-Modified-Since` header, and `_format=jsonl` (`application/x-ndjson`, streamed 500 rows at a time).
 - **Calculated metrics**: report template sections of type `metric` evaluate [`ReportMetricExpression`](../../../lib/Search/Service/Reporting/ReportMetricExpression.php); `DATEDIFF` is answered by [`ReportDateDifference`](../../../lib/Search/Service/Reporting/ReportDateDifference.php) over rows read by [`ReportRowReader`](../../../lib/Search/Service/Reporting/ReportRowReader.php).
-- **Woo transparency**: [`WooReportController`](../../../lib/Search/Controller/WooReportController.php) over [`WooComplianceReport`](../../../lib/Search/Service/Reporting/WooComplianceReport.php): `GET /api/reports/woo-compliance` (figures per TOOI category, the annual report through the report writers, and the publication package).
+- **Woo transparency**: [`TransparencyReportController`](../../../lib/Search/Controller/TransparencyReportController.php) over [`TransparencyComplianceReport`](../../../lib/Search/Service/Reporting/TransparencyComplianceReport.php): `GET /api/reports/woo-compliance` (figures per TOOI category, the annual report through the report writers, and the publication package).
 
 ## Standards & References
 - **ISO 32000 (PDF specification)** — for PDF report generation

@@ -24,6 +24,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Middleware;
 
 use OCA\OpenRegister\Kernel\Contracts\Core\ProblemDetailsInterface;
+use OCA\OpenRegister\Middleware\Support\SecretBearingPaths;
 use OCA\OpenRegister\Middleware\Support\StandardProtocolPaths;
 use OCA\OpenRegister\Service\Oas\ProblemDescription;
 use OCA\OpenRegister\Service\Oas\ProblemStatement;
@@ -208,10 +209,19 @@ class ProblemDetailsMiddleware extends Middleware {
 	/**
 	 * The path of the request that failed, without its query string.
 	 *
-	 * @return string The request path.
+	 * A path that carries a capability token (a webhook trigger, a share link)
+	 * is never repeated: the answer then has no instance.
+	 *
+	 * @return string The request path, or '' to omit it.
+	 *
+	 * @spec openspec/specs/openapi-generation/spec.md#requirement-error-responses-never-echo-a-secret-bearing-path
 	 */
 	private function instance(): string {
 		$uri = (string)$this->request->getRequestUri();
+		if (SecretBearingPaths::matches(path: $uri) === true) {
+			return '';
+		}
+
 		$queryAt = strpos($uri, '?');
 		if ($queryAt === false) {
 			return $uri;

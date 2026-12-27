@@ -108,13 +108,13 @@ class EntityEditAuditDoorsTest extends TestCase {
 		$configuration = \OC::$server->get(ConfigurationService::class);
 
 		// Door 1: a configuration import creates the schema, a second import changes it.
-		$configuration->importFromApp(appId: $app, data: $this->configurationDocument(slug: $slug, maxLength: 100, version: '1.0.0'), version: '1.0.0', force: true);
+		$configuration->importApp(import: new \OCA\OpenRegister\Kernel\Contracts\Value\AppImport(appId: $app, data: $this->configurationDocument(slug: $slug, maxLength: 100, version: '1.0.0'), version: '1.0.0', force: true));
 		$mapper = \OC::$server->get(SchemaMapper::class);
 		$schema = $mapper->find($slug);
 		$this->schemaId = (int)$schema->getId();
 		$uuid = (string)$schema->getUuid();
 		$before = count($this->updatedRows(uuid: $uuid));
-		$configuration->importFromApp(appId: $app, data: $this->configurationDocument(slug: $slug, maxLength: 200, version: '1.0.1'), version: '1.0.1', force: true);
+		$configuration->importApp(import: new \OCA\OpenRegister\Kernel\Contracts\Value\AppImport(appId: $app, data: $this->configurationDocument(slug: $slug, maxLength: 200, version: '1.0.1'), version: '1.0.1', force: true));
 		$afterImport = $this->updatedRows(uuid: $uuid);
 		$this->assertGreaterThan($before, count($afterImport), 'the import door writes a schema.updated row');
 		$doorRows = [end($afterImport)];

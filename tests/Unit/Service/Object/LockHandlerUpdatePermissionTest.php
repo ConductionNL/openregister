@@ -169,8 +169,10 @@ final class LockHandlerUpdatePermissionTest extends TestCase {
 	 */
 	public function testAWriterTakesTheLock(): void {
 		$this->permissions->expects($this->once())->method('checkPermission');
+		// No duration asked: the lock is taken without one, so it holds until unlocked.
 		$this->magic->expects($this->once())
 			->method('lockObjectEntity')
+			->with($this->identicalTo($this->object), $this->anything(), $this->anything(), $this->isNull())
 			->willReturn($this->object);
 
 		$result = $this->handler()->lock(

@@ -101,6 +101,7 @@ the schema's authored `authorization.read` rules.
 - **WHEN** `pieter` reads or lists `besluit-2`
 - **THEN** `besluit-2` MUST be visible to `pieter` (the release condition satisfied the rule
   regardless of clearance)
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test named after this scenario; asserted by phpunit:Service\Confidentiality\ConfidentialityReadGateTest::testAPastReleaseAdmitsRegardlessOfClearance
 
 #### Scenario: An unmet future release condition does not grant access
 - **GIVEN** object `besluit-3` has `confidentialityTier: "confidential"` and
@@ -108,11 +109,13 @@ the schema's authored `authorization.read` rules.
 - **AND** user `pieter` is NOT in group `raadsleden`
 - **WHEN** `pieter` reads or lists `besluit-3`
 - **THEN** `besluit-3` MUST NOT be visible to `pieter`
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test named after this scenario; asserted by phpunit:Service\Confidentiality\ConfidentialityReadGateTest::testAFutureReleaseDoesNotAdmit
 
 #### Scenario: Owner and admin bypass apply unchanged
 - **GIVEN** object `besluit-1` (tier `confidential`, no release set)
 - **WHEN** the object's owner, or a Nextcloud admin-group user, reads `besluit-1`
 - **THEN** `besluit-1` MUST be visible regardless of the caller's group clearance
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test named after this scenario; asserted by phpunit:Service\Confidentiality\ConfidentialityReadGateTest::testTheOwnerAndAnAdministratorPass
 
 #### Scenario: List/search pagination reflects only classification-accessible objects
 - **GIVEN** 10 `besluit` objects at tier `confidential`, of which 3 have a past `releaseAtProperty`
@@ -122,6 +125,7 @@ the schema's authored `authorization.read` rules.
 - **THEN** exactly the 3 released objects MUST appear
 - **AND** the pagination `total` MUST reflect 3, not 10, and no post-fetch PHP filtering MUST be
   used to reach that count
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test named after this scenario; asserted by phpunit:Db\MagicMapper\MagicRbacConfidentialityTest::testBelowClearanceOnlyReleasedRowsOfTheTierAreListedAndCounted and ::testTheQueryBuilderPathAndsTheTerm (the term is in the query, so no PHP post-filter)
 
 #### Scenario: The query-level rule joins the authored read rules
 - **GIVEN** the `besluit` schema also declares an authored `authorization.read` rule

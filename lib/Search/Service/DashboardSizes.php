@@ -25,6 +25,7 @@ use OCA\OpenRegister\Db\RegisterSchema;
 use OCA\OpenRegister\Kernel\Contracts\Core\AuditTrailResaveInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\MagicTableResaveInterface;
 use OCA\OpenRegister\Kernel\Contracts\ListQuery;
+use OCP\AppFramework\Db\Entity;
 use Psr\Log\LoggerInterface;
 
 /**
@@ -297,18 +298,18 @@ class DashboardSizes {
 	/**
 	 * The id and title of a register or schema a calculation covered
 	 *
-	 * @param \OCA\OpenRegister\Db\Register|\OCA\OpenRegister\Db\Schema|null $entity The entity.
+	 * @param Entity|null $entity The register or schema (both are entities).
 	 *
 	 * @return array{id: int, title: string|null}|null The scope entry, or null when not narrowed.
 	 */
-	private function scopeEntry(\OCA\OpenRegister\Db\Register|\OCA\OpenRegister\Db\Schema|null $entity): ?array {
+	private function scopeEntry(?Entity $entity): ?array {
 		if ($entity === null) {
 			return null;
 		}
 
 		return [
 			'id' => $entity->getId(),
-			'title' => $entity->getTitle(),
+			'title' => $entity->__call('getTitle', []),
 		];
 	}//end scopeEntry()
 

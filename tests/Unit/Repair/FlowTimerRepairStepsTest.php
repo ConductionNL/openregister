@@ -22,6 +22,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Repair;
 
 use DateTime;
+use OCA\OpenRegister\Tests\Support\AppImportArgs;
 use OCA\OpenRegister\Db\FlowTimer;
 use OCA\OpenRegister\Db\Task;
 use OCA\OpenRegister\Repair\CheckFlowTimerInvariants;
@@ -54,8 +55,8 @@ class FlowTimerRepairStepsTest extends TestCase {
 		$configuration = $this->createMock(ConfigurationService::class);
 		$appManager = $this->createMock(IAppManager::class);
 		$appManager->method('getAppPath')->with('openregister')->willReturn(realpath(__DIR__ . '/../../..'));
-		$configuration->expects(self::once())->method('importFromApp')
-			->with(
+		$configuration->expects(self::once())->method('importApp')
+			->with(AppImportArgs::matching(
 				'openregister',
 				self::callback(
 					callback: static fn (array $data): bool => count($data['components']['objects']) === 3
@@ -69,7 +70,7 @@ class FlowTimerRepairStepsTest extends TestCase {
 				// behind, which is the one test this branch broke.
 				'1.5.0',
 				false
-			)
+			))
 			->willReturn([]);
 		$output = $this->createMock(IOutput::class);
 		$output->expects(self::once())->method('info')->with(self::stringContains('Flow-timers register imported'));
@@ -88,7 +89,7 @@ class FlowTimerRepairStepsTest extends TestCase {
 		(new SeedFlowTimerRegister(descriptors: new RegisterDescriptorImport(configurationService: $configuration, appManager: $appManager, logger: new NullLogger())))->run($output);
 
 		$failing = $this->createMock(ConfigurationService::class);
-		$failing->method('importFromApp')->willThrowException(new RuntimeException('db down'));
+		$failing->method('importApp')->willThrowException(new RuntimeException('db down'));
 		$real = $this->createMock(IAppManager::class);
 		$real->method('getAppPath')->willReturn(realpath(__DIR__ . '/../../..'));
 		$output2 = $this->createMock(IOutput::class);

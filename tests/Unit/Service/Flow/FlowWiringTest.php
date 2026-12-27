@@ -154,6 +154,9 @@ use OCA\OpenRegister\Service\Rules\SaveWarnings;
 
 /**
  * @covers \OCA\OpenRegister\Service\Flow\FlowWiring
+ * @covers \OCA\OpenRegister\Service\Flow\FlowRunWiring
+ * @covers \OCA\OpenRegister\Service\Flow\FlowTaskWiring
+ * @covers \OCA\OpenRegister\Service\Flow\FlowTaskInboxWiring
  * @uses   \OCA\OpenRegister\Service\Flow\FlowRunAuthorization
  * @uses   \OCA\OpenRegister\Service\Flow\FlowRunnableGuard
  * @uses   \OCA\OpenRegister\Service\Flow\FlowRunContext
@@ -325,7 +328,7 @@ final class FlowWiringTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/flow-calendar-and-webhook-triggers/tasks.md#1-calendar-trigger
+	 * @spec openspec/changes/archive/2026-12-05-flow-calendar-and-webhook-triggers/tasks.md#1-calendar-trigger
 	 */
 	public function testTheCalendarAndWebhookTriggerNodesAreBoundByTheFlowArea(): void {
 		self::assertSame(TriggerCalendarNode::class, (FlowWiring::BINDINGS[TriggerCalendarNodeInterface::class] ?? null));
@@ -514,6 +517,7 @@ final class FlowWiringTest extends TestCase {
 				LifecycleTransitionInterface::class        => TransitionEngine::class,
 				\OCA\OpenRegister\Kernel\Contracts\Processes\LifecycleOffEdgeMoveInterface::class => \OCA\OpenRegister\Service\Lifecycle\LifecycleOffEdgeMove::class,
 				\OCA\OpenRegister\Kernel\Contracts\LifecycleOffEdgeMarksInterface::class => \OCA\OpenRegister\Service\Lifecycle\LifecycleOffEdgeMarks::class,
+				\OCA\OpenRegister\Kernel\Contracts\Processes\LifecycleTransientInputsInterface::class => \OCA\OpenRegister\Service\Lifecycle\LifecycleTransientInputs::class,
 				\OCA\OpenRegister\Kernel\Contracts\LifecycleActionsInterface::class => TransitionEngine::class,
 				ExpressionDefaultsInterface::class         => ExpressionDefaults::class,
 				ObjectWatchMarkersInterface::class         => WatcherService::class,
@@ -524,6 +528,7 @@ final class FlowWiringTest extends TestCase {
 				ObjectQuotaInterface::class                => ObjectQuotaService::class,
 				PartyParentInterface::class                => PartyParent::class,
 				LifecycleStatesKeeperInterface::class      => LifecycleStatesKeeper::class,
+				\OCA\OpenRegister\Kernel\Contracts\Core\LifecycleStatesQueryInterface::class => LifecycleStatesKeeper::class,
 				UnreadCountsInterface::class               => UnreadCountCalculator::class,
 				SaveBoundaryInterface::class               => AutoTransitionPass::class,
 				ElevationAttributionInterface::class       => ObjectActionElevationAttribution::class,

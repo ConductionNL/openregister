@@ -219,6 +219,22 @@ class FlowTriggerListenerTest extends TestCase {
 	}
 
 	/**
+	 * A soft delete (the row only marked deleted) fires `object.deleted` like a permanent one,
+	 * so a flow triggered on deletion runs for an ordinary API delete.
+	 *
+	 * @spec openspec/specs/object-events/spec.md#scenario-a-normal-delete-runs-the-delete-listeners
+	 */
+	public function testASoftDeleteFiresTheDeletedTrigger(): void {
+		$object = $this->object();
+
+		$this->triggers->expects($this->once())->method('fire')
+			->with('object.deleted', $this->anything(), null, ['payload' => $object->jsonSerialize()])
+			->willReturn(1);
+
+		$this->listener->handle((new ObjectDeletedEvent($object))->asSoft());
+	}
+
+	/**
 	 * A CaseItem's terminal transition (flow-cmmn-case-semantics) is fired
 	 * through the SAME seam as every object event: the item's numeric
 	 * register/schema ids arrive at the trigger service as the slugs the

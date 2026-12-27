@@ -22,6 +22,8 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Service\Flow;
 
+use OCA\OpenRegister\Service\Flow\FlowFiringOrigin;
+use OCA\OpenRegister\Service\Flow\FlowLocator;
 use OCA\OpenRegister\Service\Flow\FlowTriggerFilter;
 use PHPUnit\Framework\TestCase;
 
@@ -123,4 +125,39 @@ final class FlowTriggerFilterTest extends TestCase {
 		$this->assertTrue($this->filter->accepts(graph: $graph, event: 'object.updated', context: ['changedFields' => ['b']]));
 		$this->assertFalse($this->filter->accepts(graph: $graph, event: 'object.updated', context: ['changedFields' => ['c']]));
 	}//end testOneAcceptingTriggerOfSeveralIsEnough()
+
+	/**
+	 * `ignoreWritesFrom` matches the writing flow by uuid, case-insensitively, without a lookup.
+	 *
+	 * @return void
+	 */
+	public function testIgnoreWritesFromMatchesTheWriterByUuid(): void {
+		$writer = 'aaaaaaaa-1111-4111-8111-111111111111';
+		$graph = $this->graph(['event' => 'object.created', 'ignoreWritesFrom' => [strtoupper($writer)]]);
+
+		$this->assertFalse($this->filter->accepts(graph: $graph, event: 'object.created', context: [FlowFiringOrigin::FLOW => $writer]));
+		$this->assertTrue($this->filter->accepts(graph: $graph, event: 'object.created', context: [FlowFiringOrigin::FLOW => 'bbbbbbbb-2222-4222-8222-222222222222']));
+		$this->assertTrue($this->filter->accepts(graph: $graph, event: 'object.created', context: []));
+	}//end testIgnoreWritesFromMatchesTheWriterByUuid()
+
+	/**
+	 * A slug in `ignoreWritesFrom` is resolved in the holder flow's organisation, so a flow ignores its sibling's writes by slug.
+	 *
+	 * @return void
+	 */
+	public function testIgnoreWritesFromResolvesASlugFromTheHolderFlow(): void {
+		$writer = 'aaaaaaaa-1111-4111-8111-111111111111';
+		$locator = $this->createMock(FlowLocator::class);
+		$locator->method('resolveFlowReference')->willReturnCallback(
+			static fn (string $reference, ?string $fromFlowId): ?string => ($reference === 'issue-sync' && $fromFlowId === 'holder-flow') ? $writer : null
+		);
+		$filter = new FlowTriggerFilter(locator: $locator);
+		$graph  = $this->graph(['event' => 'object.updated', 'ignoreWritesFrom' => ['issue-sync']]);
+
+		$fromHolder = [FlowFiringOrigin::FLOW => $writer, FlowTriggerFilter::HOLDER => 'holder-flow'];
+		$this->assertFalse($filter->accepts(graph: $graph, event: 'object.updated', context: $fromHolder));
+		$this->assertTrue($filter->accepts(graph: $graph, event: 'object.updated', context: [FlowFiringOrigin::FLOW => $writer, FlowTriggerFilter::HOLDER => 'other-flow']));
+		$this->assertTrue($filter->accepts(graph: $graph, event: 'object.updated', context: [FlowFiringOrigin::FLOW => $writer]));
+		$this->assertTrue($this->filter->accepts(graph: $graph, event: 'object.updated', context: $fromHolder));
+	}//end testIgnoreWritesFromResolvesASlugFromTheHolderFlow()
 }//end class

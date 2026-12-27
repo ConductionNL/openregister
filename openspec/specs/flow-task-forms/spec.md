@@ -145,6 +145,7 @@ and the live schema. It SHALL NOT be cached on the task record.
   schema's own order nor alphabetical
 - **WHEN** the form renders
 - **THEN** the three fields MUST appear in the declared order
+- @e2e exclude form description contract with no screen of its own; asserted by tests/Unit/Service/Task/TaskFormResolverTest.php::testThreeFieldsRenderInTheDeclaredOrder (the described form lists the three fields in the declared order, with order 0, 1, 2) (phpunit)
 
 ### Requirement: A completion payload is validated by the lifecycle input allowlist and by nothing else
 
@@ -199,6 +200,7 @@ object; both checks SHALL apply and either SHALL be able to refuse.
 - **WHEN** the completion is submitted
 - **THEN** the subject object's lifecycle field MUST be unchanged
 - **AND** no partial write MUST be observable
+- @e2e exclude form completion contract with no screen of its own; asserted by tests/Unit/Service/Task/TaskFormCompletionTest.php::testASchemaRefusalLeavesTheTaskOpen and tests/Unit/Service/Task/TaskFormCompletionTest.php::testAnInlineSaveRefusalLeavesTheTaskOpen (the refusal is rethrown, the task is never completed, the attempt is recorded) (phpunit)
 
 ### Requirement: A validation failure names its fields and completes nothing
 
@@ -235,6 +237,7 @@ The task SHALL NOT complete. Specifically, after a failed completion:
 - **GIVEN** a form filled with several values, one of which fails validation
 - **WHEN** the failure is shown
 - **THEN** the other values MUST still be present in the form
+- @e2e exclude {a component contract below the screen; asserted by jest:src/views/task/FlowTaskDetail.spec.js 'flags the fields a refusal names and keeps what was typed' (a 400 naming one field flags that row, the other typed value stays in its row, and typing in the flagged field clears the flag)}
 
 #### Scenario: A refused completion is not an audited completion
 
@@ -313,6 +316,7 @@ does not complete and the run does not advance.
 - **WHEN** a performer checks one checklist item
 - **THEN** only that item's state MUST change
 - **AND** the subject object MUST be unchanged
+- @e2e exclude {a component contract below the screen; asserted by jest:src/views/task/FlowTaskDetail.spec.js 'checks a checklist item through the task verb, never as a form value' (one PATCH to the item route, no other write, no form value)}
 
 #### Scenario: An unchecked mandatory item refuses the completion
 
@@ -388,6 +392,7 @@ An inline field entry of a native task form MAY carry `answer: true`. Such a fie
 - WHEN the performer submits both
 - THEN only `title` is merged onto the subject
 - AND `returnToStep` is kept on the task
+- @e2e exclude form completion contract with no screen of its own; asserted by tests/Unit/Service/Task/TaskFormSubjectWriterTest.php::testAnAnswerFieldIsReturnedAndNotWrittenToTheSubject (saveObject receives title only, returnToStep returned as an answer) and tests/Unit/Service/Task/TaskFormCompletionTest.php::testAnAnswerFieldIsKeptOnTheTaskNotTheSubject (returnToStep kept as the task's responses) (phpunit)
 
 #### Scenario: an undeclared key is still refused
 - GIVEN a form of answers only

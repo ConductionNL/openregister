@@ -350,8 +350,14 @@ class FlowTaskBridgeTest extends TestCase {
 		$this->streams->method('findByRun')->willReturn([$this->stream('s-ask', 'ask')]);
 		$this->advancer->method('advanceStream')->willThrowException(new RuntimeException('downstream step blew up'));
 
-		$after = $this->bridge->continueRun(task: $this->terminalTask());
+		$task = $this->terminalTask();
+		$after = $this->bridge->continueRun(task: $task);
 
+		// The answer is not lost: the task stays completed and the caller gets
+		// the run back (accepted) rather than an exception.
+		$this->assertTrue($task->getIsTerminal());
+		$this->assertSame(Task::STATE_COMPLETED, $task->getState());
+		$this->assertSame('approved', $task->getOutcome());
 		$this->assertNotNull($after);
 		$this->assertSame(FlowRun::STATUS_SUSPENDED, $after->getStatus());
 		$this->assertNotNull($after->getResumeAt(), 'still due: the worker takes over');

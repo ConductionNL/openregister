@@ -23,6 +23,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Repair;
 
 use OCA\OpenRegister\Repair\RegisterDescriptorImport;
+use OCA\OpenRegister\Kernel\Contracts\Value\AppImport;
 use OCA\OpenRegister\Service\ConfigurationServiceInterface;
 use OCP\App\IAppManager;
 use OCP\Migration\IOutput;
@@ -104,8 +105,9 @@ class RegisterImportStepsGoldenTest extends TestCase {
 			return $app;
 		});
 		$config = $this->createMock(ConfigurationServiceInterface::class);
-		$config->method('importFromApp')->willReturnCallback(
-			function (string $appId, array $data, string $version, bool $force = false) use ($case, &$seen) {
+		$config->method('importApp')->willReturnCallback(
+			function (AppImport $import) use ($case, &$seen) {
+				[$appId, $data, $version, $force] = [$import->appId, $import->data, $import->version, $import->force];
 				$seen[] = 'import ' . $appId . ' ' . json_encode($data) . ' ' . $version . ' ' . var_export($force, true);
 				if ($case === 'failing') {
 					throw new RuntimeException('importer down');

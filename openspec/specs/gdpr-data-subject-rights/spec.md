@@ -24,6 +24,7 @@ Dutch-specific field (no BSN, no AP complaint reference, no FG/DPO naming).
 - **WHEN** a request is created with a `subjectId`, a `type` of `access`, and a `receivedAt`
 - **THEN** its `status` MUST be `received`
 - **AND** its `dueAt` MUST equal `receivedAt` plus one month
+- @e2e exclude covered by tests/Unit/Settings/DsarDeadlineTrackingCalculationsTest.php::testANewDataSubjectRequestStartsInTheReceivedState and tests/Unit/Controller/DsarCaseControllerActionsTest.php::testCreateStampsTheBaseDeadlineOneMonthAfterReceipt (phpunit)
 
 #### Scenario: The lifecycle annotation governs allowed status transitions
 - **GIVEN** a `dataSubjectRequest` in status `received`
@@ -64,6 +65,7 @@ be deterministic and unit-testable without a database or Nextcloud runtime.
 - **WHEN** overdue status is evaluated
 - **THEN** it MUST report overdue
 - **AND** a request whose due date is in the future MUST report not-overdue
+- @e2e exclude behaviour asserted in unit tests, no screen of its own; asserted by phpunit:Service\Gdpr\DataSubjectDeadlineTest::testIsOverdueWhenReferenceIsPastDeadline and phpunit:Service\Gdpr\DataSubjectDeadlineTest::testIsNotOverdueWhenDeadlineInFuture
 
 ### Requirement: Consumable RBAC + tenant scoped data-subject-request service
 OpenRegister SHALL expose a `DataSubjectRequestService` that any app can resolve
@@ -305,6 +307,7 @@ A draft holds half-filled form input, and its creation listeners are held until 
 - **GIVEN** a schema that declares `learnerId` as a subject id field, and a draft enrolment whose `learnerId` is the subject
 - **WHEN** the handler requests the subject's data
 - **THEN** the declared-field search asks for drafts too and the draft enrolment is among the hits
+- @e2e exclude discovery runs in PHP and over the API, no screen of its own; asserted by phpunit:Service\Gdpr\DataSubjectRequestServiceDeclaredFieldsTest::testADraftEnrolmentKeyedOnTheSubjectIsFound
 
 ### Requirement: A data-subject request also finds the subject in drafts
 
@@ -322,6 +325,7 @@ The entity index is filled by the detector when an object is created or updated,
 - **GIVEN** drafts named `Janssen` and `Jan de Vries`
 - **WHEN** the handler requests `jan` in `exact` mode
 - **THEN** only `Jan de Vries` is returned; in `ilike` mode both are
+- @e2e exclude discovery runs in PHP and over the API, no screen of its own; asserted by phpunit:Service\Gdpr\Subject\SubjectDraftTextIndexTest::testExactIsAWholeWordAndIlikeASubstring
 
 #### Scenario: a published record that mentions the subject is not a draft hit
 

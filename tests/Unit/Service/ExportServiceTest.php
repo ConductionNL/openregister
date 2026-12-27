@@ -170,6 +170,7 @@ class ExportServiceTest extends TestCase {
 		$spreadsheet = $this->service->exportToExcel(request: new ObjectExportRequest(register: $register));
 
 		$this->assertSame(2, $spreadsheet->getSheetCount());
+		$this->assertSame(['schema-a', 'schema-b'], $spreadsheet->getSheetNames());
 	}
 
 	public function testExportToExcelWithObjectData(): void {
@@ -285,6 +286,9 @@ class ExportServiceTest extends TestCase {
 		$this->assertContains('@self.created', $headerValues);
 		$this->assertContains('@self.updated', $headerValues);
 		$this->assertContains('@self.owner', $headerValues);
+		$this->assertContains('@self.organisation', $headerValues);
+		$this->assertContains('@self.locked', $headerValues);
+		$this->assertContains('@self.deleted', $headerValues);
 	}
 
 	/**
@@ -752,6 +756,38 @@ class ExportServiceTest extends TestCase {
 		$this->assertInstanceOf(\PhpOffice\PhpSpreadsheet\Spreadsheet::class, $spreadsheet);
 		$sheet = $spreadsheet->getActiveSheet();
 		$this->assertSame('uuid-1', $sheet->getCell('A2')->getValue());
+	}
+
+	/**
+	 * A filtered CSV export forwards the filter and holds exactly the matching rows.
+	 */
+	public function testAFilteredCsvExportHoldsExactlyTheMatchingRows(): void {
+		$schema = new Schema();
+		$schema->setSlug('meldingen');
+		$schema->setProperties([
+			'status' => ['type' => 'string'],
+		]);
+
+		$this->propertyRbacHandler
+			->method('canReadProperty')
+			->willReturn(true);
+
+		$matching = [];
+		for ($i = 0; $i < 3; $i++) {
+			$matching[] = $this->createObjectEntity("uuid-$i", "Melding $i", ['status' => 'afgehandeld']);
+		}
+
+		$this->objectService
+			->expects($this->once())
+			->method('searchObjects')
+			->with($this->callback(static fn ($query) => ($query['status'] ?? null) === 'afgehandeld'))
+			->willReturn($matching);
+
+		$csv = $this->service->exportToCsv(request: new ObjectExportRequest(schema: $schema, filters: ['status' => 'afgehandeld']));
+
+		$lines = array_filter(explode("\n", trim($csv)));
+		$this->assertCount(4, $lines, 'one header row and three data rows');
+		$this->assertStringContainsString('afgehandeld', $csv);
 	}
 
 	public function testExportToCsvWithMultipleObjectsVerifyRowCount(): void {
@@ -1360,6 +1396,53 @@ class ExportServiceTest extends TestCase {
 		$this->assertNotNull($nameCol);
 		$this->assertSame('Self Ref', $sheet->getCell($nameCol . '2')->getValue());
 	}
+
+	/**
+	 * A reference to an exported object is named from the loaded set; only the UUID outside it goes to the cache.
+	 *
+	 * @spec openspec/specs/data-import-export/spec.md#scenario-bulk-uuid-resolution-with-pre-seeding
+	 * @e2e data-import-export::bulk-uuid-resolution-with-pre-seeding
+	 *
+	 * @return void
+	 */
+	public function testOnlyUuidsOutsideTheExportAreResolvedThroughTheCache(): void {
+		$schema = new Schema();
+		$schema->setSlug('test');
+		$schema->setProperties([
+			'parent' => ['type' => 'string', 'format' => 'uuid'],
+		]);
+
+		$first  = $this->createObjectEntity('uuid-1', 'First', ['parent' => 'uuid-2']);
+		$second = $this->createObjectEntity('uuid-2', 'Second', ['parent' => 'uuid-ext']);
+
+		$this->propertyRbacHandler
+			->method('canReadProperty')
+			->willReturn(true);
+
+		$this->objectService
+			->method('searchObjects')
+			->willReturn([$first, $second]);
+
+		$this->cacheHandler
+			->expects($this->once())
+			->method('getMultipleObjectNames')
+			->with(['uuid-ext'])
+			->willReturn(['uuid-ext' => 'Outside']);
+
+		$sheet = $this->service->exportToExcel(request: new ObjectExportRequest(schema: $schema))->getActiveSheet();
+
+		$nameCol = null;
+		for ($col = 'A'; $col !== 'ZZ'; $col++) {
+			if ($sheet->getCell($col . '1')->getValue() === '_parent') {
+				$nameCol = $col;
+				break;
+			}
+		}
+
+		$this->assertNotNull($nameCol);
+		$this->assertSame('Second', $sheet->getCell($nameCol . '2')->getValue());
+		$this->assertSame('Outside', $sheet->getCell($nameCol . '3')->getValue());
+	}//end testOnlyUuidsOutsideTheExportAreResolvedThroughTheCache()
 
 	// ── isRelationProperty: non-relation properties ─────────────────────
 

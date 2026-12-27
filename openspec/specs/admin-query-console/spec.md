@@ -34,6 +34,7 @@ Open Register SHALL offer administrators `POST /api/operations/query`, which run
 - **GIVEN** a signed-in caseworker who is not an administrator
 - **WHEN** they call `POST /api/operations/query`
 - **THEN** the response is 403
+- @e2e exclude covered by tests/Unit/Architecture/OperationsQueryIsAdminOnlyTest.php::testNeitherConsoleMethodOpensItselfToANonAdministrator and tests/Unit/Architecture/OperationsQueryIsAdminOnlyTest.php::testBothConsoleRoutesAreDeclared (phpunit; neither console method carries NoAdminRequired/PublicPage/SubAdminRequired, so Nextcloud's middleware answers a non-administrator 403 before the controller is built)
 
 ### Requirement: The result downloads as CSV or JSON
 
@@ -50,6 +51,7 @@ Open Register SHALL offer administrators `POST /api/operations/query`, which run
 - **GIVEN** a case whose `omschrijving` is `=HYPERLINK("http://example.org")`
 - **WHEN** an administrator downloads a query result that includes it as CSV
 - **THEN** the cell reads `'=HYPERLINK("http://example.org")`
+- @e2e exclude {a CSV cell rule with no screen of its own; asserted by phpunit:Controller\OperationsQueryControllerTest::testAnExportDownloadsTheFirstListAsCsvWithFormulaSafeCells (a cell starting with = is written with a leading apostrophe)}
 
 ### Requirement: Every run and download is on the audit trail
 
@@ -61,3 +63,4 @@ Each console run SHALL write a `query.run` audit row and each download a `query.
 - **WHEN** an auditor reads `GET /api/audit-trails?action=query.export`
 - **THEN** the row names the administrator, the organisation, the query text and the variable name `bsn`
 - **AND** the citizen's number does not appear in the row
+- @e2e exclude {an audit row with no screen of its own; asserted by phpunit:Service\GraphQL\AdminQueryAuditTest::testAnExportRowNamesTheAdministratorTheOrganisationTheQueryAndTheVariableButNotItsValue (the query.export row names user, organisation, query and variable name, never the value; mutation: writing the values turns it red)}

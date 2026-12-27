@@ -121,10 +121,8 @@ class SchemaDraftTest extends TestCase {
 		$this->changelogMapper = $this->createMock(SchemaChangelogMapper::class);
 
 		$versioning = new SchemaVersioningService(
-			$this->changelogMapper,
-			new SchemaPopulationRuns($this->createMock(SchemaRunMapper::class), $this->createMock(SchemaRunEntryMapper::class), $this->createMock(\OCA\OpenRegister\Db\SchemaMapperInterface::class), $this->createMock(\OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface::class)),
-			$userSession,
-			$this->createMock(LoggerInterface::class)
+			new \OCA\OpenRegister\Service\Schema\SchemaChangelogRecorder($this->changelogMapper, $userSession, $this->createMock(LoggerInterface::class)),
+			new SchemaPopulationRuns($this->createMock(SchemaRunMapper::class), $this->createMock(SchemaRunEntryMapper::class), $this->createMock(\OCA\OpenRegister\Db\SchemaMapperInterface::class), $this->createMock(\OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface::class))
 		);
 
 		$this->controller = SchemasControllerFactory::create(

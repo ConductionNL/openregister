@@ -32,6 +32,7 @@ The provider SHALL query shares live from `OCP\Share\IManager::getSharesBy()` fi
 - **WHEN** `SharesProvider::list()` is invoked for that object
 - **THEN** `IManager::getSharesBy()` MUST be called for each linked file
 - **AND** the returned rows MUST union shares across files, deduplicated by share id
+- @e2e exclude provider logic with no screen of its own; asserted by phpunit:Service\Integration\Providers\SharesProviderTest::testListUnionsTheSharesOfEveryLinkedFileOncePerShareId
 
 ---
 

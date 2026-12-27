@@ -403,7 +403,7 @@ class RetentionServiceRulesGoldenTest extends TestCase {
 
 		$given = $this->object(['archiefactiedatum' => '2030-01-15']);
 		$this->assertSame(
-			['archiefactiedatum' => '2032-01-15', 'originalArchiefactiedatum' => '2032-01-15'],
+			['archiefactiedatum' => '2032-01-15', 'originalArchiefactiedatum' => '2030-01-15'],
 			$this->service->extendArchiveActionDate($given, 'P2Y')->getRetention()
 		);
 

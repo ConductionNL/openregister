@@ -333,11 +333,13 @@ Every `GET` endpoint that returns a collection (index routes) SHALL be tested wi
 - **AND** the response SHALL include pagination metadata (`total`, `page`, `pages` or equivalent)
 - **AND WHEN** `_offset=10` is used
 - **THEN** the response SHALL return the next 10 items with no overlap
+- @e2e exclude {an HTTP contract with no screen of its own; asserted by newman:openregister-list-paging (tests/integration/openregister-list-paging.postman_collection.json, a default run-all.sh domain; Newman API Test Suite green on main 51701139), requests 'objects: _limit=10&_offset=0' (exactly 10, total 25, page 1, pages 3) and 'objects: _limit=10&_offset=10 is the next ten'}
 
 #### Scenario: Pagination with page and limit
 - **GIVEN** a register with 25+ objects
 - **WHEN** `GET /api/objects/{register}/{schema}?_page=2&_limit=10` is called
 - **THEN** the response SHALL return items 11-20
+- @e2e exclude {an HTTP contract with no screen of its own; asserted by newman:openregister-list-paging (tests/integration/openregister-list-paging.postman_collection.json, a default run-all.sh domain; Newman API Test Suite green on main 51701139), request 'objects: _page=2&_limit=10 is items 11-20'}
 
 #### Scenario: Sorting ascending and descending
 - **GIVEN** a register with objects having varying `title` values
@@ -345,21 +347,25 @@ Every `GET` endpoint that returns a collection (index routes) SHALL be tested wi
 - **THEN** the results SHALL be sorted alphabetically A-Z by title
 - **AND WHEN** `_order[title]=desc` is used
 - **THEN** results SHALL be sorted Z-A
+- @e2e exclude {an HTTP contract with no screen of its own; asserted by newman:openregister-list-paging (tests/integration/openregister-list-paging.postman_collection.json, a default run-all.sh domain; Newman API Test Suite green on main 51701139), requests 'objects: _order[name]=asc' and 'objects: _order[name]=desc' (sorted A-Z and Z-A)}
 
 #### Scenario: Filtering by property value
 - **GIVEN** objects with a `status` property having values `draft`, `published`, `archived`
 - **WHEN** `GET /api/objects/{register}/{schema}?status=published` is called
 - **THEN** only objects with `status=published` SHALL be returned
+- @e2e exclude {an HTTP contract with no screen of its own; asserted by newman:openregister-list-paging (tests/integration/openregister-list-paging.postman_collection.json, a default run-all.sh domain; Newman API Test Suite green on main 51701139), request 'objects: filter by property value' (colour=blue answers only the 8 blue objects, total 8)}
 
 #### Scenario: Filtering by date range
 - **GIVEN** objects created on different dates
 - **WHEN** `GET /api/objects/{register}/{schema}?_created[after]=2024-01-01&_created[before]=2024-12-31` is called
 - **THEN** only objects created within that range SHALL be returned
+- @e2e exclude {an HTTP contract with no screen of its own; asserted by newman:openregister-list-paging (tests/integration/openregister-list-paging.postman_collection.json, a default run-all.sh domain; Newman API Test Suite green on main 51701139), requests 'objects: created within a range' (all 25), 'objects: created before a past date' (none) and 'objects: created after a past date'}
 
 #### Scenario: Empty collection returns valid response
 - **GIVEN** a register/schema combination with zero objects
 - **WHEN** `GET /api/objects/{register}/{schema}` is called
 - **THEN** the response SHALL return HTTP 200 with an empty array and `total: 0`
+- @e2e exclude {an HTTP contract with no screen of its own; asserted by newman:openregister-list-paging (tests/integration/openregister-list-paging.postman_collection.json, a default run-all.sh domain; Newman API Test Suite green on main 51701139), request 'objects: an empty collection is a valid answer' (200, results [], total 0)}
 
 ### Requirement: Authentication matrix testing (admin, regular user, public, no-auth)
 
@@ -686,6 +692,7 @@ Search functionality spans multiple controllers (SearchController, SolrControlle
 - **GIVEN** indexed objects
 - **WHEN** `GET /api/search?q=keyword` is called
 - **THEN** matching objects SHALL be returned ranked by relevance
+- @e2e exclude {an HTTP contract with no screen of its own; asserted by newman:openregister-search-filtering (tests/integration/openregister-search-filtering.postman_collection.json, a default run-all.sh domain; Newman API Test Suite green on main 51701139), requests 'global search finds a word only one object holds', 'global search for a word nobody holds', '_search on the list matches a property's text' and '_search together with a filter'}
 
 #### Scenario: Semantic vector search
 - **GIVEN** objects with vector embeddings

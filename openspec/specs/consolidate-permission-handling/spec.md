@@ -62,6 +62,7 @@ refuse an anonymous caller after this change.
 - **GIVEN** a register that declares no authorization
 - **WHEN** a caller with no Nextcloud session attempts to update it
 - **THEN** it is refused, exactly as before this change
+- @e2e exclude no browser surface; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Db\Tenancy\EntityPlanePublicGrantTest::testTheDefaultAuthorizationStillRefusesEveryEntityByName
 
 #### Scenario: the blanket bypasses stay narrow
 
@@ -87,6 +88,7 @@ exactly when it is needed — an operator debugging a 403 cannot tell
 - **WHEN** the refusal is recorded
 - **THEN** it names the entity type, the action, and whether any authorization
   block existed at all
+- @e2e exclude no browser surface; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Db\Tenancy\EntityPlanePublicGrantTest::testARefusalIsLoggedOncePerKindNamingTheCause
 
 #### Scenario: the observability must not become a flood
 
@@ -94,6 +96,7 @@ exactly when it is needed — an operator debugging a 403 cannot tell
 - **WHEN** the refusals are recorded
 - **THEN** they are emitted once per (entity type, action) per request, not
   once per row
+- @e2e exclude no browser surface; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Service\Object\PermissionHandlerAnonymousRefusalRecordTest::testManyRefusalsOfOneSchemaAndVerbRecordOneLine and Db\Tenancy\EntityPlanePublicGrantTest::testARefusalIsLoggedOncePerKindNamingTheCause
 
 An unthrottled line on a list endpoint is a log flood, and a flood is what gets
 logging switched off.

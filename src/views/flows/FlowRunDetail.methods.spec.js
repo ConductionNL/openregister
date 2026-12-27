@@ -212,3 +212,35 @@ describe('FlowRunDetail panels', () => {
 		]).toEqual([null, [], {}, [], []])
 	})
 })
+
+describe('FlowRunDetail sub-steps', () => {
+	it('gives each step the sub-steps its log entries recorded, and says when one failed', () => {
+		const state = page({
+			run: {
+				log: [
+					{
+						transition: 'loop',
+						report: {
+							substeps: [
+								{
+									name: 'Page 1',
+									status: 'completed',
+									substeps: [{ name: 'GET', status: 'failed' }],
+								},
+							],
+						},
+					},
+				],
+			},
+		})
+
+		const loop = state.subStepsOf({ nodeId: 'loop' })
+		expect(loop.substeps.map((substep) => substep.name)).toEqual(['Page 1'])
+		expect(loop.failed).toBe(true)
+		expect(state.subStepsOf({ nodeId: 'write' })).toEqual({
+			substeps: [],
+			omitted: null,
+			failed: false,
+		})
+	})
+})

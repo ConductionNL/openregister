@@ -57,7 +57,9 @@ interface IFlowNodeConfigForm {
 	 *                       actually reads — a field over a key the node
 	 *                       ignores looks like it works and changes nothing.
 	 *   label       string  Translated, because it is shown to an operator.
-	 *   type        string  `text`, `textarea`, `number`, `boolean`, `select`.
+	 *   type        string  `text`, `textarea`, `number`, `boolean`, `select`,
+	 *                       `principal`, `list` (a list of names) or `object`
+	 *                       (a keyed structure, edited as JSON).
 	 *   help        string  Optional. What the value means, not what it is.
 	 *   required    bool    Optional. Whether the node needs it to run.
 	 *   optionsFrom string  Optional. A REFERENCE the providing app resolves —

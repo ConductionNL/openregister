@@ -38,12 +38,14 @@ All create, update, and delete operations on register objects MUST generate an a
   - `action`: `update`
   - `changed`: `{"title": {"old": "Overlast", "new": "Geluidsoverlast"}}`
   - `hash`: chained from the previous audit entry's hash
+- @e2e exclude covered by tests/Unit/Db/AuditTrailMapperObjectChangeEntryTest.php::testAnUpdateRowHoldsOnlyTheChangedFieldWithOldAndNew and tests/Unit/Service/AuditHashSealRowsTest.php::testSealRowsChainsFromGenesisAndUpdatesOnce (phpunit)
 
 #### Scenario: Audit entry for object deletion
 - GIVEN object `melding-1` is deleted
 - THEN the audit entry MUST include:
   - `action`: `delete`
   - `data`: full snapshot of the object before deletion
+- @e2e exclude covered by tests/Unit/Db/AuditTrailMapperObjectChangeEntryTest.php::testADeleteRowKeepsTheValuesBeforeTheDeletion (phpunit)
 
 ### Requirement: The AuditTrail entity MUST include hash and previousHash fields
 The `AuditTrail` entity MUST be extended with `hash` and `previousHash` string fields for cryptographic chain integrity.
@@ -640,6 +642,7 @@ Every `read` audit entry written by `ReadHistoryService::registerAuditRead()` SH
 - **AND** the schema's read rule has changed since
 - **WHEN** an auditor takes the schema at version V and computes the digest of the rule that matched
 - **THEN** the result equals D
+- @e2e exclude an audit property with no screen of its own; asserted by phpunit:Db\AuditTrailReadRuleEntryTest::testABuiltReadEntryCarriesTheRuleDigestAndVersion (a read entry stores ruleDigest and ruleVersion) and phpunit:Service\Audit\RuleDigestTest::testKeyOrderDoesNotChangeTheDigest with testAChangedRuleChangesTheDigest (recomputing the digest of the same rule gives the same value, a changed rule a different one)
 
 ### Requirement: The rule digest is part of the hash chain
 
@@ -691,6 +694,7 @@ the grant.
 - **GIVEN** an emergency grant taken with a reason
 - **WHEN** the audit trail is verified
 - **THEN** the entry holding the reason is part of the chain
+- @e2e exclude covered by tests/Unit/Db/AuditTrailRegisterEventTest.php::testAnEmergencyGrantReasonIsSealedInTheChainAndCannotBeEditedLater (phpunit)
 
 #### Scenario: what was looked at is on the record
 
@@ -718,6 +722,7 @@ column is one of the values. Any other operator SHALL be refused, never read as 
 - **WHEN** a reader asks `/api/objects/{register}/{schema}/{id}/audit-trails?limit=10&action[notIn]=read&user[notIn]=System`
 - **THEN** the first page holds the `file.downloaded` row
 - **AND** `total` counts only the rows that are left
+- @e2e exclude covered by tests/Unit/Db/AuditTrailNotInFilterTest.php::testTheExclusionsApplyBeforeTheLimit (phpunit; on a real SQLite table, action[notIn] and user[notIn] apply before the limit, so the first page holds what is left) and tests/Unit/Db/AuditTrailNotInFilterTest.php::testTheTotalCountsOnlyTheRowsThatAreLeft (phpunit; countTrail answers only the remaining rows)
 
 #### Scenario: An unknown operator
 
@@ -808,6 +813,7 @@ An entity edit row SHALL record a changed value under a key named `password`, `s
 - **WHEN** a functional administrator replaces the secret
 - **THEN** the row lists path `hooks.0.configuration.clientSecret` as changed
 - **AND** neither the old nor the new value appears in the row
+- @e2e exclude covered by tests/Unit/Service/Audit/EntityEditAuditorTest.php::testARotatedHookSecretIsRecordedWithoutItsValue (phpunit)
 
 ### Requirement: Administrators read an entity's change history
 
@@ -832,6 +838,7 @@ An entity edit row SHALL record a changed value under a key named `password`, `s
 Every create, update and delete of an OpenRegister `Organisation` SHALL write one audit trail row through the sealing insert path, with action `organisation.created`, `organisation.updated` or `organisation.deleted`, the organisation's uuid, the acting user or `system`, the cause and run, and for an update each changed field as a path with old and new value. The same masking and size cap as schema rows SHALL apply. A save that changes nothing SHALL write no row.
 
 #### Scenario: a renamed organisation is recorded with who and when
+<!-- @e2e exclude Covered by PHPUnit OrganisationLifecycleAuditTest::testAnEditWritesTheFieldsThatChanged (row, user, moment, name old/new) and AuditTrailActionPrefixTest (administrative view filter). -->
 - **GIVEN** organisation `Gemeente Voorbeeld` and a functional administrator
 - **WHEN** the administrator renames it to `Gemeente Voorbeeld-Noord` on the organisation page
 - **THEN** the audit trail holds a row with action `organisation.updated`, the administrator as user, the moment, and a field entry with path `name`, the old and the new name

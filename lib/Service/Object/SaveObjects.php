@@ -74,6 +74,7 @@ use OCA\OpenRegister\Exception\LockedException;
 use OCA\OpenRegister\Exception\ObjectStateWriteException;
 use OCA\OpenRegister\Service\Object\SaveObject\BulkObjectSlugs;
 use OCA\OpenRegister\Service\Object\SaveObjects\BulkChunkRun;
+use OCA\OpenRegister\Service\Object\SaveObjects\BulkDroppedProperties;
 use OCA\OpenRegister\Service\Object\SaveObjects\BulkRelationRun;
 use OCA\OpenRegister\Service\Object\SaveObjects\BulkRelationScanner;
 use OCA\OpenRegister\Service\Object\SaveObjects\BulkObjectDefaults;
@@ -113,6 +114,17 @@ use OCA\OpenRegister\Kernel\Contracts\Value\BulkBatchDefaults;
  * @SuppressWarnings(PHPMD.UnusedFormalParameter)
  */
 class SaveObjects {
+
+	/**
+	 * How a bulk save updates an existing object: each row writes the
+	 * properties it carries (an explicit null clears one) and keeps every
+	 * property it omits. Rows are written in groups of the same shape, so what
+	 * one row omits is never taken from what another row in the batch carries.
+	 * Reported in the result as `updateMode`. A single save replaces instead;
+	 * patchObject() merges.
+	 */
+	public const UPDATE_MODE = 'merge';
+
 	/**
 	 * Maximum number of audit entries materialised into AuditTrail entities
 	 * and persisted per insertAuditTrails() call. Bounds peak memory: a save
@@ -216,6 +228,13 @@ class SaveObjects {
 	 * @var BulkObjectSlugs|null
 	 */
 	private ?BulkObjectSlugs $bulkSlugs = null;
+
+	/**
+	 * The undeclared properties the current bulk save drops, per object.
+	 *
+	 * @var BulkDroppedProperties|null
+	 */
+	private ?BulkDroppedProperties $droppedProperties = null;
 
 	/**
 	 * Constructor for SaveObjects handler
@@ -402,6 +421,7 @@ class SaveObjects {
 	 */
 	private function openBulkSaveRun(int $totalObjects): BulkSaveRun {
 		$run = new BulkSaveRun();
+		$this->droppedProperties = new BulkDroppedProperties(logger: $this->reporting->logger);
 		$run->timings->startTime = microtime(true);
 		$run->totalObjects = $totalObjects;
 		$run->result       = $this->initializeSaveResult(totalObjects: $totalObjects);
@@ -752,6 +772,11 @@ class SaveObjects {
 	 */
 	private function finishBulkResult(BulkSaveRun $run, int $processedCount): array {
 		$run->result['performance'] = $this->bulkPerformance(run: $run, processedCount: $processedCount);
+		$run->result['updateMode'] = self::UPDATE_MODE;
+		$dropped = ($this->droppedProperties?->all() ?? []);
+		if ($dropped !== []) {
+			$run->result['droppedProperties'] = $dropped;
+		}
 
 		// Add deduplication efficiency if we have unchanged objects.
 		$deduplication = self::deduplicationEfficiency(result: $run->result);
@@ -2541,6 +2566,7 @@ class SaveObjects {
 		// `image` / `slug` property is not mistaken for the magic-table column of
 		// the same name (openregister#2781).
 		$businessData = $this->extractBusinessData(object: $object, schema: $defaults->schema);
+		$this->droppedProperties?->record(uuid: (string)($object['@self']['uuid'] ?? ''), data: $businessData, schema: $defaults->schema);
 		$selfData['relations'] = (new BulkRelationScanner())->scan(data: $businessData, run: new BulkRelationRun(schema: $defaults->schema));
 		$this->logBulkRelationScan(selfData: $selfData, businessData: $businessData);
 
@@ -4054,6 +4080,7 @@ class SaveObjects {
 
 		$cached       = ($schemaCache[$selfData['schema']] ?? null);
 		$businessData = $this->extractBusinessData(object: $row->object, schema: $cached);
+		$this->droppedProperties?->record(uuid: (string)($selfData['uuid'] ?? ''), data: $businessData, schema: $cached);
 		if ($this->hasPreparedRelations(selfData: $selfData) === false && $cached !== null) {
 			$selfData['relations'] = (new BulkRelationScanner())->scan(data: $businessData, run: new BulkRelationRun(schema: $cached));
 			$this->logRelationCount(message: '[SaveObjects] Relations scanned in transformation', selfData: $selfData);

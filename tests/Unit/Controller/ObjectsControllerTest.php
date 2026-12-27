@@ -234,6 +234,27 @@ class ObjectsControllerTest extends TestCase {
 		$this->assertSame(404, $result->getStatus());
 	}
 
+	/**
+	 * A caller who may read but not update the object is answered 403, naming the refusal.
+	 *
+	 * @spec openspec/specs/lock-needs-update-permission/spec.md#scenario-a-reader-cannot-freeze-a-record
+	 *
+	 * @return void
+	 */
+	public function testALockRefusedForWantOfUpdateIsAnswered403(): void {
+		$this->request->method('getParams')->willReturn([]);
+
+		$this->objectService->method('setSchema')->willReturnSelf();
+		$this->objectService->method('setRegister')->willReturnSelf();
+		$this->objectService->method('lockObject')
+			->willThrowException(new \OCA\OpenRegister\Exception\NotAuthorizedException(message: 'No update permission'));
+
+		$result = $this->controller->lock('reg1', 'schema1', 'uuid-123');
+
+		$this->assertSame(403, $result->getStatus());
+		$this->assertSame(['error' => 'No update permission'], $result->getData());
+	}
+
 	public function testLockReturns500OnError(): void {
 		$this->request->method('getParams')->willReturn([]);
 

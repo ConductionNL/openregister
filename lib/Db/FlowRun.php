@@ -38,6 +38,10 @@ namespace OCA\OpenRegister\Db;
 use DateTime;
 use JsonSerializable;
 use OCA\OpenRegister\Db\FlowRun\FlowRunFieldTypes;
+use OCA\OpenRegister\Db\FlowRun\FlowRunSharedValues;
+use OCA\OpenRegister\Service\Flow\FlowRunMode;
+use OCA\OpenRegister\Service\Flow\FlowRunOutcomeSummary;
+use OCA\OpenRegister\Service\Flow\FlowWriteOutcomes;
 use OCP\AppFramework\Db\Entity;
 
 /**
@@ -102,6 +106,16 @@ use OCP\AppFramework\Db\Entity;
  * run needs to be resumable, not simplifying anything.
  */
 class FlowRun extends Entity implements JsonSerializable {
+
+	/**
+	 * The context key of the steps' resume slots ({@see \OCA\OpenRegister\Service\Flow\FlowResumeState}).
+	 */
+	public const RESUME_STATE_KEY = 'resumeState';
+
+	/**
+	 * The resume slot key of the progress a step that runs in slices keeps.
+	 */
+	public const PROGRESS_KEY = 'progress';
 
 	/**
 	 * Statuses a run can hold.
@@ -415,6 +429,37 @@ class FlowRun extends Entity implements JsonSerializable {
 	}//end __construct()
 
 	/**
+	 * Set a field; the place items keep equal large values once, however they arrived.
+	 *
+	 * Reading the row decodes `placeItems` from JSON, which would give every item
+	 * its own copy of a record an explode step kept for all of them. The stored
+	 * column holds such a value once ({@see FlowRunSharedValues::packed()}); a
+	 * string from the row is unpacked here.
+	 *
+	 * @param string $name The field.
+	 * @param array  $args The value, first.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/flow-explode-shared-record/specs/flow-engine/spec.md
+	 */
+	#[\Override]
+	protected function setter(string $name, array $args): void {
+		parent::setter(name: $name, args: $args);
+		if ($name !== 'placeItems' || is_array($this->placeItems) === false) {
+			return;
+		}
+
+		$values = new FlowRunSharedValues();
+		$placeItems = $this->placeItems;
+		if (is_string($args[0] ?? null) === true) {
+			$placeItems = $values->unpacked(placeItems: $placeItems);
+		}
+
+		$this->placeItems = $values->shared(placeItems: $placeItems);
+	}//end setter()
+
+	/**
 	 * Whether this run has finished for good.
 	 *
 	 * @return boolean True when no further progress is possible.
@@ -424,6 +469,22 @@ class FlowRun extends Entity implements JsonSerializable {
 	public function isTerminal(): bool {
 		return in_array($this->status, self::TERMINAL, true);
 	}//end isTerminal()
+
+	/**
+	 * How many item writes failed in this run, over every write step (sub-flows included).
+	 *
+	 * A run can complete while some of its writes failed; a consumer that advances
+	 * an incremental cursor on completion must hold it back when this is above zero.
+	 *
+	 * @return integer The number of failed writes.
+	 *
+	 * @spec openspec/specs/event-driven-architecture/spec.md#requirement-all-entity-mutations-must-dispatch-typed-php-events-via-ieventdispatcher
+	 */
+	public function failedWrites(): int {
+		$summary = (new FlowRunOutcomeSummary())->summarize(log: ($this->log ?? []));
+
+		return (int)($summary['outcomes'][FlowWriteOutcomes::FAILED] ?? 0);
+	}//end failedWrites()
 
 	/**
 	 * Whether this run's unresolved subject should fall back to its payload
@@ -505,7 +566,8 @@ class FlowRun extends Entity implements JsonSerializable {
 	public function jsonSerializeSummary(?string $outcome=null): array {
 		$data = array_diff_key(
 			$this->jsonSerialize(),
-			array_flip(['marking', 'placeItems', 'items', 'context', 'log'])
+			// `mode` and `summary` are read from the context and the log, which a listing does not load.
+			array_flip(['marking', 'placeItems', 'items', 'context', 'log', 'mode', 'summary'])
 		);
 		$data['outcome'] = ($outcome ?? $this->getOutcome());
 
@@ -533,6 +595,11 @@ class FlowRun extends Entity implements JsonSerializable {
 	/**
 	 * The serialised fields that never go out as null, each in its fixed shape.
 	 *
+	 * `mode` says whether the run executed or was a dry run, and `summary` rolls
+	 * the step outcomes of the log up, in total and per step.
+	 *
+	 * @spec openspec/changes/flow-engine-sync-readiness/specs/flow-run-outcome-summary/spec.md#requirement-a-run-rolls-up-the-outcomes-of-its-steps-req-fesr-020
+	 *
 	 * @return array<string, mixed> The defaulted fields.
 	 */
 	private function defaultedJson(): array {
@@ -550,6 +617,8 @@ class FlowRun extends Entity implements JsonSerializable {
 			// CI, where the Newman collection read `[]` and could not tell an
 			// empty set from a wrong type.
 			'subjects' => (object)($this->subjects ?? []),
+			'mode' => (new FlowRunMode())->of(context: $this->context),
+			'summary' => (new FlowRunOutcomeSummary())->summarize(log: ($this->log ?? [])),
 		];
 	}//end defaultedJson()
 }//end class

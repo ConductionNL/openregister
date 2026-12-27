@@ -725,6 +725,9 @@ describe('FlowTaskDetail form and checklist', () => {
 				.attributes('data-checked'),
 		).toBe('true')
 		expect(wrapper.vm.formValues).toEqual({})
+		// Only the item changes: nothing else is written, the subject least of all.
+		expect(axios.patch).toHaveBeenCalledTimes(1)
+		expect(axios.post).not.toHaveBeenCalled()
 	})
 
 	it('shows a refused check in the server words and leaves the item as it was', async () => {

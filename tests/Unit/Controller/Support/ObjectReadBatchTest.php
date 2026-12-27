@@ -330,9 +330,9 @@ final class ObjectReadBatchTest extends TestCase {
 		$this->assertSame(['X-OR-Cache' => 'hit', 'Link' => '<next>; rel="next"', 'API-Version' => '1'], array_diff_key($results[0]['headers'], ['Content-Type' => 1]));
 	}
 
-	public function testReadsAreNotCountedWhileTheGetDeclaresNoRateLimit(): void {
+	public function testEachReadIsCountedWithTheListRoutesUserRateLimit(): void {
 		$limiter = $this->createMock(originalClassName: ILimiter::class);
-		$limiter->expects($this->never())->method(constraint: 'registerUserRequest');
+		$limiter->expects($this->exactly(2))->method(constraint: 'registerUserRequest');
 
 		$results = $this->results($this->batch(limiter: $limiter, user: $this->createMock(originalClassName: IUser::class))->respond(reads: [
 			['register' => 'crm', 'schema' => 'lead', 'query' => 'a=1'],

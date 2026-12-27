@@ -119,4 +119,46 @@ final class EndNodeTest extends TestCase {
 		$this->assertSame([], $out);
 
 	}//end testACleanEndOnAnUntakenBranchAlsoPassesThrough()
+	/**
+	 * A clean end with `scope: "path"` closes its own path and lets the run go on (F18).
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/end-node-path-scope/specs/flow-engine/spec.md
+	 */
+	public function testAPathScopedEndClosesOnlyItsPath(): void {
+		$out = $this->node->execute(new FlowNodeCall(items: [['json' => ['a' => 1]]], config: ['scope' => 'path', 'message' => 'done here'], context: []));
+
+		$this->assertSame([], $out);
+
+	}//end testAPathScopedEndClosesOnlyItsPath()
+
+	/**
+	 * An error end fails the run even with `scope: "path"`: a failure is never local to a path.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/end-node-path-scope/specs/flow-engine/spec.md
+	 */
+	public function testAPathScopedErrorEndStillFailsTheRun(): void {
+		$this->expectException(FlowStop::class);
+		$this->expectExceptionMessage('broken');
+
+		$this->node->execute(new FlowNodeCall(items: [['json' => ['a' => 1]]], config: ['scope' => 'path', 'error' => true, 'message' => 'broken'], context: []));
+
+	}//end testAPathScopedErrorEndStillFailsTheRun()
+
+	/**
+	 * Without a scope, or with any other value, an end with items ends the whole run, as before.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/end-node-path-scope/specs/flow-engine/spec.md
+	 */
+	public function testAnEndWithoutPathScopeEndsTheRun(): void {
+		$this->expectException(FlowStop::class);
+
+		$this->node->execute(new FlowNodeCall(items: [['json' => ['a' => 1]]], config: ['scope' => 'everything'], context: []));
+
+	}//end testAnEndWithoutPathScopeEndsTheRun()
 }//end class

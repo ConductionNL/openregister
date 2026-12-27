@@ -43,6 +43,7 @@ use ReflectionProperty;
  * @covers \OCA\OpenRegister\Db\MagicMapper\MagicColumnNameTrait
  * @covers \OCA\OpenRegister\Db\MagicMapper\MagicMetadataColumn
  * @covers \OCA\OpenRegister\Db\MagicMapper\MagicSchemaColumns
+ * @uses   \OCA\OpenRegister\Db\MagicMapper\MagicObjectReferenceShape
  * @covers \OCA\OpenRegister\Db\MagicMapper\MagicSearchHandler
  * @covers \OCA\OpenRegister\Db\MagicMapper\MagicTableIndexer
  * @covers \OCA\OpenRegister\Db\ObjectEntity

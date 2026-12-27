@@ -44,6 +44,8 @@ use Symfony\Component\Workflow\Transition;
 /**
  * One run's streams, for one worker pass.
  *
+ * @spec openspec/specs/flow-parallel-streams/spec.md#requirement-independent-branches-of-one-run-must-advance-independently
+ *
  * @SuppressWarnings(PHPMD.TooManyPublicMethods) The engine's per-hop protocol —
  * schedule, claim, commit, park, end, finalize — is one method each on purpose,
  * so the walk in FlowEngine reads as the walk.
@@ -306,6 +308,28 @@ class FlowStreamWalk {
 	}//end streamsOn()
 
 	/**
+	 * How many streams stand on each of these places: the tokens a firing
+	 * from them takes, since it receives every one of their items.
+	 *
+	 * @param array<int, string> $places The places.
+	 *
+	 * @return array<string, int> Place => streams.
+	 *
+	 * @spec openspec/changes/archive/2026-12-24-flow-token-semantics/specs/flow-token-semantics/spec.md
+	 */
+	public function tokensOn(array $places): array {
+		$tokens = [];
+		foreach ($this->streams as $stream) {
+			$place = $stream['place'];
+			if ($place !== null && in_array($place, $places, true) === true) {
+				$tokens[$place] = (($tokens[$place] ?? 0) + 1);
+			}
+		}
+
+		return $tokens;
+	}//end tokensOn()
+
+	/**
 	 * Note that a stream found nothing to fire on this visit.
 	 *
 	 * @param string $id The stream id.
@@ -332,30 +356,14 @@ class FlowStreamWalk {
 	 * @spec openspec/specs/flow-parallel-streams/spec.md#requirement-a-firing-must-exclusively-claim-every-place-it-touches
 	 */
 	public function claim(string $id, Transition $transition): ?array {
-		$places = array_map('strval', array_merge($transition->getFroms(), $transition->getTos()));
-
-		return $this->claimFiring(
-			firing: new FiringClaim(runUuid: (string)$this->run->getUuid(), streamId: $id, transition: $transition->getName(), places: $places)
-		);
-	}//end claim()
-
-	/**
-	 * Claim one firing's places for this pass; a refused stream is not walked again this pass.
-	 *
-	 * @param FiringClaim $firing The run, the stream, the transition and the places it touches.
-	 *
-	 * @return array<int, string>|null The claimed places, or null when refused.
-	 *
-	 * @spec openspec/specs/flow-parallel-streams/spec.md#requirement-a-firing-must-exclusively-claim-every-place-it-touches
-	 */
-	private function claimFiring(FiringClaim $firing): ?array {
-		$claimed = $this->parts->claims->claim(firing: $firing, pass: new ClaimPass(owner: $this->limits->owner, runCap: $this->limits->runCap));
+		$firing  = $this->entries->firingClaim(id: $id, transition: $transition);
+		$claimed = $this->parts->claims->claim(firing: $firing, pass: $this->limits->claimPass());
 		if ($claimed === null) {
-			$this->visits->refuse(id: $firing->streamId);
+			$this->visits->refuse(id: $id);
 		}
 
 		return $claimed;
-	}//end claimFiring()
+	}//end claim()
 
 	/**
 	 * Release claims without firing (an oversight refusal, a run-level end).
@@ -387,9 +395,10 @@ class FlowStreamWalk {
 		$id = $firing->streamId;
 		$stream = $this->entries->ref(entries: $this->streams, id: $id);
 		$placed = $firing->withConsumedStreamIds(consumedStreamIds: $this->streamsOn(places: $firing->froms, except: $id))
+			->withTokensTaken(tokensTaken: $this->tokensOn(places: $firing->froms))
 			->withStreamPath(path: $stream->path, parent: $stream->parent);
 
-		$result = $this->parts->commit->commitFiring(run: $this->run, firing: new FlowPassFiring(firing: $placed, owner: $this->limits->owner));
+		$result = $this->parts->commit->commitFiring(run: $this->run, firing: $this->limits->passFiring(firing: $placed));
 		$this->fired++;
 
 		// The commit is the authority on lineage, and a sibling pass may have
@@ -470,7 +479,7 @@ class FlowStreamWalk {
 	public function finalize(bool $enabled, ?string $forcedTerminal = null): string {
 		return $this->parts->commit->end(
 			run: $this->run,
-			ending: new FlowRunEnding(owner: $this->limits->owner, enabled: $enabled, forcedTerminal: $forcedTerminal, endedAt: new DateTime())
+			ending: $this->limits->ending(enabled: $enabled, forcedTerminal: $forcedTerminal)
 		);
 	}//end finalize()
 

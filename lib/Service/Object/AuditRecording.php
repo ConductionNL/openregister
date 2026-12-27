@@ -23,6 +23,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Service\Object;
 
 use OCA\OpenRegister\Db\AuditTrailMapperInterface;
+use OCA\OpenRegister\Db\ObjectEntity;
 use Psr\Log\LoggerInterface;
 
 /**
@@ -47,4 +48,27 @@ final class AuditRecording {
 		public readonly LoggerInterface $logger,
 	) {
 	}//end __construct()
+
+	/**
+	 * Record the audit row of an external delete, best effort: a failure is logged, never thrown.
+	 *
+	 * @param ObjectEntity|null $old  The row as it was, or null when the pre-read found none.
+	 * @param string            $uuid The id deleted.
+	 *
+	 * @return void
+	 */
+	public function externalDelete(?ObjectEntity $old, string $uuid): void {
+		if ($old === null) {
+			return;
+		}
+
+		try {
+			$this->trail->createAuditTrail(old: $old, new: null, action: 'delete');
+		} catch (\Throwable $e) {
+			$this->logger->warning(
+				'[DeleteObject] audit trail for external delete on uuid ' . $uuid . ' could not be recorded: ' . $e->getMessage(),
+				['file' => __FILE__, 'line' => __LINE__]
+			);
+		}
+	}//end externalDelete()
 }//end class

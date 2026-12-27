@@ -46,7 +46,7 @@
  *   php scripts/check-migration-version-bump.php [--base=<ref>] [--repo=<path>]
  *
  * Base ref resolution: --base, else $MIGRATION_VERSION_BASE_REF, else
- * $HYDRA_GATE_BASE_REF, else origin/development.
+ * $HYDRA_GATE_BASE_REF, else origin/main.
  *
  * Exit codes: 0 clean, 1 a migration was added without a bump, 2 the check
  * could not be run (no repo, unresolvable base, unparseable info.xml). It exits
@@ -133,7 +133,7 @@ if ($base === false || $base === '') {
 }
 
 if ($base === false || $base === '') {
-    $base = 'origin/development';
+    $base = 'origin/main';
 }
 
 foreach (array_slice($argv, 1) as $arg) {

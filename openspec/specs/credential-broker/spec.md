@@ -6,6 +6,12 @@ status: in-progress
 
 ## OpenSpec changes
 
+- `credential-broker-webhook-verification` (in-progress): adds the internal
+  `CredentialBrokerService::verifyHmac(HmacCheck)`, which checks an inbound HMAC
+  against an inject-only credential's secret without the secret leaving the broker,
+  acting as a flow's credential identity. It REMOVES the sessionless
+  `SystemOperationCredentials` / `SystemCredentialAccess` facade, its named
+  `github`/`jira`/`tempo` webhook schemes and `resolveForSystemOperation`.
 - `github-provider-shop-rules` (in-progress) — widens the runtime-immutable
   provider catalogue's `github` allow-rules for OpenBuild's redesigned app shop:
   adds `GET /search/repositories`, `GET /user`, `POST /user/repos`, and
@@ -223,6 +229,7 @@ values (nil UUID for `owner`); no secret is seeded for them.
 - **WHEN** the register import completes
 - **THEN** at least two `credential` objects exist, each referencing a seeded provider
 - **AND** each seeded credential contains no secret value and uses the nil-UUID `owner` placeholder
+- @e2e exclude covered by tests/Unit/Settings/CredentialBrokerRegisterTest.php::testTheSeededExampleCredentialsAreSecretLessAndNameACatalogueProvider (phpunit; the shipped register file the import reads)
 
 ### Requirement: App manifest declares provider usage
 
@@ -746,11 +753,13 @@ bypassed.
 - **WHEN** the `anthropic-cli` entry is reviewed
 - **THEN** its `$comment` states that the credential is personal-scope only and must be rejected at organisation scope
 - **AND** it names the Anthropic Terms of Service as the reason
+- @e2e exclude covered by tests/Unit/Settings/CredentialBrokerRegisterTest.php::testTheSubscriptionEntryRecordsItsPersonalScopeConstraint (phpunit)
 
 #### Scenario: the API-key proxy provider is preferred where it works
 
 - **WHEN** an operator needs pay-per-token Anthropic API access rather than a subscription
 - **THEN** the host-locked `anthropic` provider is the correct choice, because it is zero-knowledge and strictly stronger
+- @e2e exclude covered by tests/Unit/Settings/CredentialBrokerRegisterTest.php::testTheHostLockedApiKeyEntryIsThePreferredAnthropicProvider (phpunit)
 
 ### Requirement: GitHub code search allow-rule
 
@@ -999,6 +1008,7 @@ provider.
 #### Scenario: The host-lock applies to a declared baseUrl
 
 - **WHEN** a caller supplies a path that would resolve to a host other than the
+- @e2e exclude covered by tests/Unit/Service/Credential/CredentialBrokerDeclaredProviderTest.php::testTheHostLockAppliesToADeclaredBaseUrl and tests/Unit/Service/Credential/CredentialBrokerDeclaredProviderTest.php::testAPathThatWouldLeaveTheDeclaredHostIsRefused (phpunit; a path that would leave the host is refused by the path rule before the host-lock)
   declared `baseUrl` host
 - **THEN** the host-lock guard denies with HTTP 403
 
@@ -1349,49 +1359,51 @@ change no other property of the credential.
 - **AND** a later resolve as `alice` returns the new secret
 - @e2e exclude broker behaviour with no screen of its own (service, API or catalogue file only); asserted by CredentialBrokerServiceTest
 
-### Requirement: A system operation resolves an inject-only credential as its owner
+### Requirement: An allowed app updates fields of a JSON-document credential atomically
 
-The credential broker SHALL offer, through `SystemCredentialAccess`, exactly two sessionless
-credential uses, each only inside a running system operation (`SystemOperationContextInterface`)
-and only with no user session: verifying a webhook signature, and resolving an inject-only
-secret for a background job of an app the credential allows. In both the credential's owner
-(personal scope) or organisation (organisation scope) SHALL be the recorded acting identity and
-the broker's own guards SHALL run unchanged on it. Every use SHALL be audited with the
-credential id, purpose, calling app and result, and never the secret. Neither use is
-HTTP-routed, and no other sessionless read exists.
+The credential broker SHALL let a trusted in-process caller set and unset top-level fields of the
+JSON object stored under an existing inject-only credential, admitted by the same access and
+allowed-app guards as rewriting it. The broker SHALL read and write the document under the
+per-credential lock that a rewrite uses, SHALL refuse with a retryable conflict when another
+write holds the lock or when the caller's expected version no longer matches, SHALL keep every
+untouched field as it was, and SHALL refuse a stored value that is not a JSON object. A proxy
+credential, an OAuth2 token set, a client secret and an outside-vault credential SHALL be
+refused. Every update SHALL write one audit line naming the credential, the app, the acting
+user, the fields set and unset and the result, and SHALL NOT log any value.
 
-#### Scenario: A signed webhook delivery is verified without the secret leaving the broker
+#### Scenario: A provider-issued secret completes an existing credential
 
-- **GIVEN** an inject-only credential owned by `alice`, allowed for `integriq`, that `integriq` bound to its webhook
-- **WHEN** `integriq`'s public receiver, inside a system operation, asks to verify a delivery signed with that secret (GitHub, Jira or Tempo scheme)
-- **THEN** the answer is true
-- **AND** the secret appears in no return value and no log line
-- @e2e exclude broker behaviour with no screen of its own (service, API or catalogue file only); asserted by SystemCredentialAccessTest
+- **GIVEN** an inject-only credential whose allowedApps include `integriq` and whose secret is a JSON object with `appId`
+- **WHEN** `integriq` sets `installationId` and `webhookSecret` and unsets `pending`
+- **THEN** the stored object holds `appId`, `installationId` and `webhookSecret`, and no `pending`
+- **AND** the update answers the sha256 of the new document as its version
+- @e2e exclude broker behaviour with no screen of its own; asserted by CredentialBrokerFieldUpdateTest
 
-#### Scenario: A wrong signature or another credential is refused
+#### Scenario: Concurrent field updates lose nothing
 
-- **GIVEN** the same receiver
-- **WHEN** the signature is wrong, or the credential named is not allowed for `integriq`, or is a proxy credential
-- **THEN** the answer is false
-- @e2e exclude broker behaviour with no screen of its own (service, API or catalogue file only); asserted by SystemCredentialAccessTest
+- **GIVEN** writer A holds the credential's lock between its read and its write
+- **WHEN** writer B updates another field of the same credential
+- **THEN** B is refused with a conflict and nothing of B is written
+- **AND** after A finishes, B retries and the document holds both fields
+- @e2e exclude broker behaviour with no screen of its own; asserted by CredentialBrokerFieldUpdateTest
 
-#### Scenario: A background job of the allowed app resolves the secret as the owner
+#### Scenario: A stale version is refused
 
-- **GIVEN** an inject-only credential owned by `alice`, allowed for `integriq`
-- **WHEN** an `integriq` background job, inside a system operation and with no session, resolves it
-- **THEN** it receives the secret, `alice` is the acting identity, and an audit line records the use
-- @e2e exclude broker behaviour with no screen of its own (service, API or catalogue file only); asserted by SystemCredentialAccessTest
+- **GIVEN** a caller that read version V of the document
+- **WHEN** another writer changed the document and the caller updates with expected version V
+- **THEN** the broker refuses with a conflict and the document is unchanged
+- @e2e exclude broker behaviour with no screen of its own; asserted by CredentialBrokerFieldUpdateTest
 
-#### Scenario: Another app, a session, or no system operation is refused
+#### Scenario: An app not on the allowed list cannot update fields
 
-- **GIVEN** the same credential
-- **WHEN** another app resolves it, or the call runs outside a system operation, or a user session is present
-- **THEN** the resolve is refused with an access-denied error and nothing is looked up outside a system operation
-- @e2e exclude broker behaviour with no screen of its own (service, API or catalogue file only); asserted by SystemCredentialAccessTest
+- **GIVEN** an inject-only credential whose allowedApps do not include `pipelinq`
+- **WHEN** `pipelinq` asks to set a field
+- **THEN** the broker refuses with an access-denied error and the stored document is unchanged
+- @e2e exclude broker behaviour with no screen of its own; asserted by CredentialBrokerFieldUpdateTest
 
-#### Scenario: A GitHub App connection document is checked against its webhook secret
+#### Scenario: The audit line names fields, never values
 
-- **GIVEN** an inject-only credential whose stored value is a JSON document with a `webhookSecret` member (a GitHub App connection)
-- **WHEN** a delivery signed with that member is verified, through `SystemCredentialAccess` or the scalar entry point `SystemOperationCredentials` (`github`, `jira` or `tempo`)
-- **THEN** the answer is true, and neither the member nor the rest of the document appears in a log line
-- @e2e exclude broker behaviour with no screen of its own (service, API or catalogue file only); asserted by SystemCredentialAccessTest
+- **WHEN** a field update succeeds or is refused
+- **THEN** one audit line records the credential, the app, the acting user, the field names and the result
+- **AND** no log line contains a field's value
+- @e2e exclude broker behaviour with no screen of its own; asserted by CredentialBrokerFieldUpdateTest

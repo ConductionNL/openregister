@@ -310,6 +310,51 @@ class AnnotationNotifierTest extends TestCase {
 		$this->notifier->prepare($notification, 'en');
 	}
 	/**
+	 * A Dutch object_created notification loads the nl catalogue, reads the
+	 * Dutch created sentence and carries a primary Bekijken (WEB) to the
+	 * object view, with the app icon from imagePath().
+	 *
+	 * @spec openspec/specs/notificatie-engine/spec.md#scenario-annotationnotifier-renders-object-created-with-nl-i18n-and-action-link
+	 *
+	 * @return void
+	 */
+	public function testRendersObjectCreatedInDutchWithABekijkenToTheObjectView(): void {
+		$this->factory->expects($this->atLeastOnce())->method('get')->with('openregister', 'nl')->willReturn($this->catalogueL10n('nl'));
+		$this->urlGenerator->expects($this->once())->method('imagePath')->with('openregister', 'app.svg')->willReturn('/apps/openregister/img/app.svg');
+		$this->urlGenerator->method('getAbsoluteURL')->willReturnCallback(static fn (string $url): string => 'https://example.com' . $url);
+		$this->urlGenerator->method('linkToRouteAbsolute')->with('openregister.dashboard.page')->willReturn('https://example.com/apps/openregister/');
+
+		$action = $this->createMock(IAction::class);
+		$action->method('setLabel')->willReturnSelf();
+		$action->expects($this->once())->method('setParsedLabel')->with('Bekijken')->willReturnSelf();
+		$action->expects($this->once())->method('setPrimary')->with(true)->willReturnSelf();
+		$action->expects($this->once())->method('setLink')
+			->with('https://example.com/apps/openregister/objects/r/s/melding-5', IAction::TYPE_WEB)
+			->willReturnSelf();
+
+		$notification = $this->createMock(INotification::class);
+		$notification->method('getApp')->willReturn('openregister');
+		$notification->method('getSubject')->willReturn('object_created');
+		$notification->method('getSubjectParameters')->willReturn([
+			'objectTitle' => 'Melding overlast',
+			'registerName' => 'Zaakregistratie',
+			'registerId' => 'r',
+			'schemaId' => 's',
+			'objectUuid' => 'melding-5',
+		]);
+		$notification->method('createAction')->willReturn($action);
+		$notification->expects($this->once())->method('setIcon')->with('https://example.com/apps/openregister/img/app.svg')->willReturnSelf();
+		$notification->method('setLink')->willReturnSelf();
+		$notification->expects($this->once())->method('addParsedAction')->with($action)->willReturnSelf();
+		$notification->expects($this->once())
+			->method('setParsedSubject')
+			->with('Object "Melding overlast" aangemaakt in register "Zaakregistratie"')
+			->willReturnSelf();
+
+		$this->notifier->prepare($notification, 'nl');
+	}//end testRendersObjectCreatedInDutchWithABekijkenToTheObjectView()
+
+	/**
 	 * An English object_updated notification reads the updated sentence and carries a primary View to the object.
 	 *
 	 * @spec openspec/specs/notificatie-engine/spec.md#scenario-annotationnotifier-renders-object-updated-with-en-i18n

@@ -120,6 +120,7 @@ class IntegrationRegistrarTest extends TestCase {
 				['event' => 'OCA\Mail\Events\BeforeMessageDeletedEvent', 'listener' => 'OCA\OpenRegister\Listener\MailMessageLinksListener'],
 				['event' => 'OCA\Mail\Events\MessageDeletedEvent', 'listener' => 'OCA\OpenRegister\Listener\MailMessageLinksListener'],
 				['event' => 'OCA\Mail\Events\SynchronizationEvent', 'listener' => 'OCA\OpenRegister\Listener\MailMessageLinksListener'],
+				['event' => 'OCA\OpenRegister\Service\RegisterMappingFunctionsEvent', 'listener' => 'OCA\OpenRegister\Listener\MappingUserFunctionsListener'],
 			],
 			$context->listeners
 		);

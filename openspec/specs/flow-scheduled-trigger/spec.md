@@ -169,6 +169,7 @@ disabled every trigger.)
 - **GIVEN** an enabled flow in the store wired to an event
 - **WHEN** flows for that event are listed
 - **THEN** the flow is returned
+- @e2e exclude event-to-flow resolution is an internal lookup with no screen; covered by FlowLocatorTriggerCutoverTest::testAConvertedFlowFiresFromTheIndex (phpunit)
 
 scheduled flow, tick the worker via occ, assert a schedule run) and
 FlowScheduleServiceTest; the resolver fix is live-verified (scheduled + event

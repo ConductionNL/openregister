@@ -139,6 +139,7 @@ Enabling AI systems and LLMs to access register data.
 Human-to-human and human-to-system interaction on objects.
 
 - [Object Interactions](object-interactions.md) — Notes, tasks (CalDAV), file attachments, tags
+- [Synced notes](synced-notes.md) — Comments from another system kept as notes, with their source, author and time
 
 ### Platform
 Infrastructure for multi-tenancy and app interoperability.
