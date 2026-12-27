@@ -1098,3 +1098,13 @@ pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=prese
 pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-27T20:09:50Z rc-7 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-27T20:16:16Z rc-8 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-27T20:21:01Z rc-6 end ConductionNL/shillinq#4469 PR #4750 built (FORECAST_RISK_DROP alert)
+- 2026-12-27T20:21:01Z rc-6 end ConductionNL/shillinq#4557 PR #4752 built (SMS provider errors fail one reminder, retries)
+- 2026-12-27T20:21:01Z rc-6 end ConductionNL/filinq#3309 PR #3320 built (skip-relation consent check)
+- 2026-12-27T20:21:01Z rc-6 end ConductionNL/shillinq#4645 PR #4764 built (BBV input-VAT posting role)
+- 2026-12-27T20:21:01Z rc-6 review ConductionNL/openregister#16935 approved; portaliq#5499 claimed then released unreviewed (the review post was refused)
+- 2026-12-27T20:21:01Z rc-6 run-end 27m reason:other: auto mode refused a review post, ended after four stories built stories:ConductionNL/shillinq#4469,ConductionNL/shillinq#4557,ConductionNL/filinq#3309,ConductionNL/shillinq#4645
+2026-12-27T20:20:00Z rc-3 end ConductionNL/shillinq#4223 five coverage slices (PRs 4744 4745 4747 4749 4756) and 12 reviews (11 approved, 1 fixed)
+- 2026-12-27T20:23:00Z rc-3 run-end 41m reason:other: reviews and coverage slices kept the whole run, no stop condition hit stories:ConductionNL/shillinq#4223
+- 2026-12-27T20:23:03Z rc-4 end ConductionNL/buildiq#2605 nine coverage slices (PRs #2728 to #2737 into feature/test-coverage) and fifteen reviews approved (launchpad #4947 #4948 #4949 #4950 #4954, versioniq #1298, keepiq #2675, openregister #19178 #19180 #19188 #19189 #19190 #19195 #19196, dossiq #10679 #10681, stackiq #3364, learniq #3767)
+- 2026-12-27T20:23:03Z rc-4 run-end 38m reason:other: review queue emptied and nine coverage slices opened; the last queued PR (openregister#17546, 5,700 lines) was too big to read whole in the time left and went back to the queue stories:ConductionNL/buildiq#2605
