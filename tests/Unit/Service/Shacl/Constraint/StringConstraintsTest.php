@@ -1,7 +1,7 @@
 <?php
 
 /**
- * The node kind and string-based constraint components, through the evaluator.
+ * The node kind, value range and string-based constraint components, through the evaluator.
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -29,6 +29,7 @@ use OCA\OpenRegister\Service\Shacl\Constraint\NodeKindConstraint;
 use OCA\OpenRegister\Service\Shacl\Constraint\PatternConstraint;
 use OCA\OpenRegister\Service\Shacl\Constraint\TermText;
 use OCA\OpenRegister\Service\Shacl\Constraint\UniqueLangConstraint;
+use OCA\OpenRegister\Service\Shacl\Constraint\ValueRangeConstraint;
 use OCA\OpenRegister\Service\Shacl\ShaclResult;
 use OCA\OpenRegister\Service\Shacl\ShapeCompiler;
 use OCA\OpenRegister\Service\Shacl\ShapeEvaluator;
@@ -46,6 +47,7 @@ use PHPUnit\Framework\TestCase;
 #[CoversClass(NodeKindConstraint::class)]
 #[CoversClass(PatternConstraint::class)]
 #[CoversClass(UniqueLangConstraint::class)]
+#[CoversClass(ValueRangeConstraint::class)]
 #[CoversClass(TermText::class)]
 final class StringConstraintsTest extends TestCase {
 
@@ -68,6 +70,10 @@ final class StringConstraintsTest extends TestCase {
 			'nodeKind IRIOrLiteral'     => ['ex:i , "lit" , [ ex:q 1 ]', 'sh:nodeKind sh:IRIOrLiteral', ['bnode']],
 			'nodeKind BlankNode'        => ['ex:i , [ ex:q 1 ]', 'sh:nodeKind sh:BlankNode', ['http://example.org/i']],
 			'uniqueLang'                => ['"a"@nl , "b"@NL , "c"@en , "d"', 'sh:uniqueLang true', [null]],
+			'minInclusive on numbers'   => ['1 , 2 , 2.5 , "x"', 'sh:minInclusive 2', ['1', 'x']],
+			'minExclusive on numbers'   => ['2 , 3', 'sh:minExclusive 2', ['2']],
+			'maxExclusive on dates'     => ['"2026-01-01"^^<http://www.w3.org/2001/XMLSchema#date> , "2027-01-01"^^<http://www.w3.org/2001/XMLSchema#date> , 5', 'sh:maxExclusive "2026-12-31"^^<http://www.w3.org/2001/XMLSchema#date>', ['2027-01-01', '5']],
+			'maxInclusive refuses IRIs' => ['ex:i , 10', 'sh:maxInclusive 10', ['http://example.org/i']],
 			'uniqueLang false'          => ['"a"@nl , "b"@nl', 'sh:uniqueLang false', []],
 		];
 	}//end cases()

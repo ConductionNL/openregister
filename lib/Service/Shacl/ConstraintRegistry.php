@@ -36,6 +36,7 @@ use OCA\OpenRegister\Service\Shacl\Constraint\MinLengthConstraint;
 use OCA\OpenRegister\Service\Shacl\Constraint\NodeKindConstraint;
 use OCA\OpenRegister\Service\Shacl\Constraint\PatternConstraint;
 use OCA\OpenRegister\Service\Shacl\Constraint\UniqueLangConstraint;
+use OCA\OpenRegister\Service\Shacl\Constraint\ValueRangeConstraint;
 
 /**
  * The table of constraint components: component IRI, parameter IRIs, class.
@@ -78,6 +79,10 @@ final class ConstraintRegistry {
 			new MaxCountConstraint(),
 			new ClassConstraint(),
 			new NodeKindConstraint(),
+			new ValueRangeConstraint(parameter: 'minExclusive'),
+			new ValueRangeConstraint(parameter: 'minInclusive'),
+			new ValueRangeConstraint(parameter: 'maxExclusive'),
+			new ValueRangeConstraint(parameter: 'maxInclusive'),
 			new MinLengthConstraint(),
 			new MaxLengthConstraint(),
 			new PatternConstraint(),
