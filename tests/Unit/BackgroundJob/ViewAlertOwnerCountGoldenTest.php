@@ -28,6 +28,7 @@ use OCA\OpenRegister\Search\Db\View;
 use OCA\OpenRegister\Search\Db\ViewMapper;
 use OCA\OpenRegister\Service\ObjectService;
 use OCA\OpenRegister\Service\View\ViewObjectQuery;
+use OCA\OpenRegister\Service\View\ViewAlertDeclarations;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventDispatcher;
@@ -137,7 +138,7 @@ class ViewAlertOwnerCountGoldenTest extends TestCase {
 
 		$job = new ViewAlertSweepJob(
 			$this->createMock(ITimeFactory::class),
-			new ViewAlertSweepSources($views, $this->objects(count: $count), new ViewObjectQuery()),
+			new ViewAlertSweepSources($views, $this->objects(count: $count), new ViewObjectQuery(), new ViewAlertDeclarations()),
 			new ViewAlertSweepPlatform($this->users(), $this->dispatcher(), $this->logger())
 		);
 

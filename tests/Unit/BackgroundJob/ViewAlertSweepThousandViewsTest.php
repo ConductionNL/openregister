@@ -30,6 +30,7 @@ use OCA\OpenRegister\Search\Db\View;
 use OCA\OpenRegister\Search\Db\ViewMapper;
 use OCA\OpenRegister\Service\ObjectService;
 use OCA\OpenRegister\Service\View\ViewObjectQuery;
+use OCA\OpenRegister\Service\View\ViewAlertDeclarations;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\EventDispatcher\IEventDispatcher;
 use OCP\IUser;
@@ -108,7 +109,7 @@ class ViewAlertSweepThousandViewsTest extends TestCase {
 
 		return new ViewAlertSweepJob(
 			$this->createMock(ITimeFactory::class),
-			new ViewAlertSweepSources($views, $objects, new ViewObjectQuery()),
+			new ViewAlertSweepSources($views, $objects, new ViewObjectQuery(), new ViewAlertDeclarations()),
 			new ViewAlertSweepPlatform($users, $this->createMock(IEventDispatcher::class), new NullLogger())
 		);
 	}//end job()
