@@ -24,9 +24,8 @@ namespace OCA\OpenRegister\Tests\Unit\Service\BulkJob;
 
 use InvalidArgumentException;
 use OCA\OpenRegister\Db\BulkJob;
-use OCA\OpenRegister\Service\BulkJob\BulkJobService;
+use OCA\OpenRegister\Service\BulkJob\BulkJobRules;
 use PHPUnit\Framework\TestCase;
-use ReflectionClass;
 
 /**
  * Pins selectionTypeOf(): ids, query, both, neither, and a key that is present
@@ -35,17 +34,14 @@ use ReflectionClass;
 class BulkJobSelectionTypeTest extends TestCase {
 
 	/**
-	 * Call the private selectionTypeOf() on an instance built without its collaborators.
+	 * Ask the rules which selection the criteria hold.
 	 *
 	 * @param array<string, mixed> $selection The selection.
 	 *
 	 * @return string The selection type.
 	 */
 	private function selectionTypeOf(array $selection): string {
-		$class = new ReflectionClass(BulkJobService::class);
-		$method = $class->getMethod('selectionTypeOf');
-
-		return $method->invoke($class->newInstanceWithoutConstructor(), $selection);
+		return (new BulkJobRules())->selectionTypeOf(selection: $selection);
 	}
 
 	public function testAnIdsListIsAnIdsSelection(): void {
@@ -60,13 +56,13 @@ class BulkJobSelectionTypeTest extends TestCase {
 		$this->expectException(InvalidArgumentException::class);
 		$this->expectExceptionMessage('A selection is either a list of ids or a query, never both. Send one of the two.');
 
-		$this->selectionTypeOf(['ids' => [], 'query' => ['q' => 1]]);
+		$this->selectionTypeOf(selection: ['ids' => [], 'query' => ['q' => 1]]);
 	}
 
 	public function testNeitherIsRefused(): void {
 		$this->expectException(InvalidArgumentException::class);
 		$this->expectExceptionMessage('A selection needs either an ids array or a query object, so the job can say which of the two it holds.');
 
-		$this->selectionTypeOf(['ids' => 'a,b', 'query' => 7]);
+		$this->selectionTypeOf(selection: ['ids' => 'a,b', 'query' => 7]);
 	}
 }//end class
