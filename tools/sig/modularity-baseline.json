@@ -1150,7 +1150,6 @@
   "lib/Service/Integration/IntegrationRegistrar.php",
   "lib/Service/Integration/LeafRegistryInterface.php",
   "lib/Service/Interaction/AddressedObject.php",
-  "lib/Service/Interaction/ReadStateService.php",
   "lib/Service/Interaction/ReadStateServiceInterface.php",
   "lib/Service/LanguageServiceInterface.php",
   "lib/Service/Lifecycle/StateFieldLists.php",
@@ -1322,7 +1321,7 @@
  "exposed_loc": {
   "Compliance": 638,
   "Configuration": 121,
-  "Core": 17075,
+  "Core": 16909,
   "Files": 264,
   "Integrations": 2031,
   "Kernel": 14159,
