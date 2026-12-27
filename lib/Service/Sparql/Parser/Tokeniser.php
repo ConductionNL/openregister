@@ -63,7 +63,7 @@ final class Tokeniser {
 		[TokenType::DECIMAL, '(\d*\.\d+)'],
 		[TokenType::INTEGER, '(\d+)'],
 		[TokenType::PNAME, '('.self::PN_PREFIX.':'.self::PN_LOCAL.')'],
-		[TokenType::KEYWORD, '([A-Za-z][A-Za-z_]*)'],
+		[TokenType::KEYWORD, '([A-Za-z][A-Za-z0-9_]*)'],
 		[TokenType::PUNCT, '(\^\^|&&|\|\||!=|<=|>=|[{}()\[\];,.*+\-\/!=<>?|^])'],
 	];
 
