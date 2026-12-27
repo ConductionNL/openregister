@@ -13,6 +13,7 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Flow\Nodes;
 
 use OCA\OpenRegister\Service\Flow\Nodes\McpStepConfig;
 use OCP\IL10N;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use UnexpectedValueException;
 
@@ -113,9 +114,8 @@ final class McpStepConfigTest extends TestCase {
 	 * @param mixed $arguments The configured arguments.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider refusedArguments
 	 */
+	#[DataProvider('refusedArguments')]
 	public function testArgumentsThatAreNoObjectAreRefused(mixed $arguments): void {
 		$this->expectException(UnexpectedValueException::class);
 		$this->expectExceptionMessage('The arguments of an MCP tool step must be a JSON object.');

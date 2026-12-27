@@ -31,6 +31,11 @@ namespace OCA\OpenRegister\Db {
 	}
 }
 
+namespace OCA\OpenRegister\Kernel\Contracts\Core {
+	interface JobRunRecordingInterface extends \OCA\OpenRegister\Kernel\Contracts\JobRunRecordingInterface {
+	}
+}
+
 namespace OCA\OpenRegister\Service\File\Pdf\Fallback {
 	interface NcOfficeConverterInterface extends \OCA\OpenRegister\Files\Service\File\Pdf\Fallback\NcOfficeConverterInterface {
 	}
@@ -356,6 +361,8 @@ namespace {
 	class_alias('OCA\\OpenRegister\\Notifications\\Service\\Notification\\TaskPoolRecipientResolver', 'OCA\\OpenRegister\\Service\\Notification\\TaskPoolRecipientResolver');
 	class_alias('OCA\\OpenRegister\\Notifications\\Service\\Notification\\TokenBucket', 'OCA\\OpenRegister\\Service\\Notification\\TokenBucket');
 	class_alias('OCA\\OpenRegister\\Notifications\\Service\\Notification\\UnsubscribeHeaders', 'OCA\\OpenRegister\\Service\\Notification\\UnsubscribeHeaders');
+	class_alias('OCA\\OpenRegister\\Kernel\\Contracts\\JobRunContext', 'OCA\\OpenRegister\\Service\\Operations\\JobRunContext');
+	class_alias('OCA\\OpenRegister\\Kernel\\Contracts\\JobRunStart', 'OCA\\OpenRegister\\Service\\Operations\\JobRunStart');
 	class_alias('OCA\\OpenRegister\\Notifications\\Service\\Party\\PartyNotificationService', 'OCA\\OpenRegister\\Service\\Party\\PartyNotificationService');
 	class_alias('OCA\\OpenRegister\\Files\\Service\\PendingExtractionWalk', 'OCA\\OpenRegister\\Service\\PendingExtractionWalk');
 	class_alias('OCA\\OpenRegister\\Notifications\\Service\\PresenceService', 'OCA\\OpenRegister\\Service\\PresenceService');

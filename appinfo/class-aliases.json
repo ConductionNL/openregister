@@ -1860,6 +1860,16 @@
 			"class": "OCA\\OpenRegister\\Files\\Controller\\Support\\FileTextPlatform",
 			"eager": false,
 			"service": true
+		},
+		"OCA\\OpenRegister\\Service\\Operations\\JobRunStart": {
+			"class": "OCA\\OpenRegister\\Kernel\\Contracts\\JobRunStart",
+			"eager": false,
+			"service": true
+		},
+		"OCA\\OpenRegister\\Service\\Operations\\JobRunContext": {
+			"class": "OCA\\OpenRegister\\Kernel\\Contracts\\JobRunContext",
+			"eager": false,
+			"service": true
 		}
 	}
 }

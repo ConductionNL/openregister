@@ -5737,8 +5737,6 @@ Command/Support/PurgeSwitches.php,,Command,,,,,Core
 Command/Support/RematerialiseEvaluation.php,,Command,,,,,Processes
 Command/Support/RematerialiseStorage.php,,Command,,,,,Processes
 Db/Flow/FlowJson.php,,Db,,,,,Processes
-Service/Operations/JobRunStart.php,,Service,,,,,Kernel
-Service/Operations/JobRunContext.php,,Service,,,,,Kernel
 Db/MagicMapper/MagicColumnDrift.php,,Db,,,,,Kernel
 Service/Export/Odt/OfficeHtmlPdfConverter.php,,Service,,,,,Configuration
 BackgroundJob/Support/ViewAlertCheck.php,,BackgroundJob,,,,,Search
