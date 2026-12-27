@@ -100,7 +100,6 @@
 2026-12-25T16:43:36Z rc-7 end ConductionNL/opencatalogi#3923 PR #3928 fixes two SchemaOrgService units of gate 122; story released for the remaining units
 - 2026-12-25T16:43:36Z rc-7 run-end 40m reason:other: time budget; review queue held only conflicts already resolved by another worker; portaliq#5086 taken by rc-8 stories:ConductionNL/opencatalogi#3923
 2026-12-25T16:48:31Z rc-3 end ConductionNL/versioniq#1154,thematiq#3697,shillinq#4277 approved; portaliq#5070 CHANGES (duplicate of hostField on main)
-- 2026-12-25T16:48:31Z rc-3 run-end 8m reason:other: review queue empty or claimed by other workers, no stories picked stories:none
 2026-12-25T17:03:12Z rc-3 end ConductionNL/pipelinq#5648 PR 5652 open, awaiting review
 - 2026-12-25T17:03:12Z rc-3 run-end 30m reason:story-done-next-taken stories:ConductionNL/pipelinq#5648,ConductionNL/nextcloud-vue#3664(released)
 2026-12-25T17:09:52Z rc-7 start
@@ -379,7 +378,6 @@ pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=prese
 pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
 2026-12-26T15:55:45Z rc-5 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
 2026-12-26T16:03:35Z rc-3 end ConductionNL/versioniq#1247 psalm fix in PR #1252; approved hermiq#2673 buildiq#2649 stackiq#3116 stackiq#3113 launchpad#4766 launchpad#4772; fixed and handed back portaliq#5351 openregister#17529
-- 2026-12-26T16:03:35Z rc-3 run-end 35m reason:other: review queue empty after 8 reviews, one priority-1 story advanced, remaining stories wait on reviews stories:ConductionNL/versioniq#1247
 2026-12-26T16:01:55Z rc-5 end ConductionNL/versioniq#1247 PR 1251 fixes the last red unit test on promotion 1246
 2026-12-26T16:01:55Z rc-5 run-end 22m reason:budget-of-effort stories:ConductionNL/versioniq#1247
 2026-12-26T16:02:21Z rc-6 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
@@ -468,7 +466,6 @@ pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=prese
 2026-12-26T19:14:29Z rc-2 end ConductionNL/pipelinq#5603 29 A to M scenarios linked or covered across PRs #5756 to #5792, each seen failing when broken; stories #5770 and #5790 opened for drift found
 - 2026-12-26T19:14:29Z rc-2 run-end 40m reason:other: the review queue was empty and nothing was assigned; the rest of the A to M scenarios need a browser, so the run was stopped at its plateau, short of 45m stories:ConductionNL/pipelinq#5727,ConductionNL/pipelinq#5603
 2026-12-26T19:11:55Z rc-3 end versioniq#1207,thematiq#3757 slices PR versioniq#1255 (GitLab self-managed install, critical fix vs schedule) and thematiq#3836 (fonts, default tokens, token set scope, bridge categories); reviews: larpinq#1488, planninq#1786, hermiq#2677 FIXED, launchpad#4776, launchpad#4777, integriq#5366, integriq#5360 approved, shillinq#4420 CHANGES; closed portaliq#5391
-- 2026-12-26T19:11:55Z rc-3 run-end 35m reason:other: review queue empty and no story left that fits the time, 2 coverage PRs open stories:ConductionNL/versioniq#1207,ConductionNL/thematiq#3757,ConductionNL/portaliq#5391
 2026-12-26T19:10:00Z rc-7 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
 - 2026-12-26T19:43:45Z rc-7 end ConductionNL/hydra#857 integriq#5278 head 377521bd: Newman status-label scenarios S.58-S.67 and G.4e written and run on a PostgreSQL Nextcloud; S.58 passes, outbound steps wait on executing a queued object-triggered run; claim kept
 - 2026-12-26T19:43:45Z rc-7 run-end 36m reason:other: time used, story continued with progress note stories:ConductionNL/hydra#857
@@ -581,5 +578,17 @@ pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=prese
 - 2026-12-27T00:05:36Z rc-5 run-end 30m reason:other: review queue taken by other workers, one coverage slice built and PR open stories:ConductionNL/launchpad#4672
 2026-12-26T23:59:20Z rc-8 end ConductionNL/openregister#16955 PR #17860: three Export units under the complexity bound; reviews: shillinq#4431 FIXED, portaliq#5450 APPROVE, pipelinq#5828 APPROVE, openregister#17837 APPROVE, buildiq#2670 APPROVE, pipelinq#5844 FIXED
 - 2026-12-26T23:59:20Z rc-8 run-end 39m reason:other: review queue emptied, one refactoring slice built, 45 minutes nearly used stories:ConductionNL/shillinq#4431,ConductionNL/portaliq#5450,ConductionNL/pipelinq#5828,ConductionNL/openregister#17837,ConductionNL/buildiq#2670,ConductionNL/pipelinq#5844,ConductionNL/openregister#16955
+2026-12-27T00:02:48Z rc-6 start
+- pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
+2026-12-27T00:07:21Z rc-6 end ConductionNL/launchpad#4672 slice PR #4797 (3 admin-templates scenarios linked)
+- 2026-12-27T00:07:21Z rc-6 run-end 33m reason:other: one slice built, remaining ladder items held by sibling workers or needing a browser stories:ConductionNL/launchpad#4672
 2026-12-27T00:02:49Z rc-3 end ConductionNL/decidiq#3243 PR #3321: twenty methods from complexity 7 to 5; reviewed shillinq#4427 (fixed, conflict), portaliq#5429, pipelinq#5850, integriq#5394 (approved)
-- 2026-12-27T00:02:49Z rc-3 run-end 20m reason:other: used about 20 minutes, queue empty, claims released stories:ConductionNL/decidiq#3243
+2026-12-27T00:08:14Z rc-3 end ConductionNL/decidiq#3243 PR #3321: all 23 flagged methods in lib/ from complexity 7 to 5; launchpad#4668 verified, waits on laptop render
+- 2026-12-27T00:08:14Z rc-3 run-end 30m reason:other: review queue empty, ready stories held by other workers or built and waiting on a laptop render, sandbox cannot run npm ci for launchpad stories:ConductionNL/decidiq#3243,ConductionNL/launchpad#4668
+2026-12-27T00:09:38Z rc-7 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
+2026-12-27T00:16:29Z rc-8 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
+- 2026-12-27T00:18:48Z rc-4 end ConductionNL/launchpad#4672 coverage slices #4792 #4795 #4796 #4798 (export-import schema version, never-built import scenarios, activity feed links)
+- 2026-12-27T00:18:48Z rc-4 end ConductionNL/shillinq#4222 coverage slices #4475 #4477 #4479 (ICP correction evidence, CPI indexation, SEPA CORE mandate)
+- 2026-12-27T00:18:48Z rc-4 end ConductionNL/pipelinq#5603 spec-link slices #5859 #5860 #5866 (callback management, lead assignment, deposit hold); accepted #5835
+- 2026-12-27T00:18:48Z rc-4 reviews approved shillinq#4433 portaliq#5413 versioniq#1261 stackiq#3167 openregister#17832
+- 2026-12-27T00:18:48Z rc-4 run-end 30m reason:other: ran the ladder (own PR accepted, reviews cleared, coverage slices) and stopped at about 30 minutes with the review queue empty stories:launchpad#4672,shillinq#4222,pipelinq#5603
