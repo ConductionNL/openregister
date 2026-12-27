@@ -165,7 +165,7 @@ class EmailLinkReconciler {
 	 *
 	 * @return 'kept'|'repointed'|'removed' What happened.
 	 */
-	private function settle(EmailLink $link, ?array $copy, array &$taken, int $expungedId): string {
+	private function settle(EmailLink $link, array|null $copy, array &$taken, int $expungedId): string {
 		if ($copy !== null && isset($taken[$this->keyOf(link: $link, copy: $copy)]) === false) {
 			$taken[$this->keyOf(link: $link, copy: $copy)] = true;
 			$this->accountLinks->repointToMessage(linkId: (int) $link->getId(), mailMessageId: $copy['id'], mailMessageUid: $copy['uid']);
@@ -173,7 +173,7 @@ class EmailLinkReconciler {
 			return 'repointed';
 		}
 
-		if ($copy === null && ($expungedId === 0 || (int) $link->getMailMessageId() !== $expungedId)) {
+		if ($copy === null && self::staysWithoutCopy(link: $link, expungedId: $expungedId) === true) {
 			return 'kept';
 		}
 
@@ -181,6 +181,18 @@ class EmailLinkReconciler {
 		$this->moveObjectRelation(link: $link, toMessageId: null);
 		return 'removed';
 	}//end settle()
+
+	/**
+	 * Whether a link with no stored copy stays: nothing is leaving, or another message is.
+	 *
+	 * @param EmailLink $link       The link.
+	 * @param int       $expungedId The Mail message id leaving the account, or 0.
+	 *
+	 * @return bool
+	 */
+	private static function staysWithoutCopy(EmailLink $link, int $expungedId): bool {
+		return $expungedId === 0 || (int) $link->getMailMessageId() !== $expungedId;
+	}//end staysWithoutCopy()
 
 	/**
 	 * Move the object's `_mail` relation of a link to another message, or drop it.
