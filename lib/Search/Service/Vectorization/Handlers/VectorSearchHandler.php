@@ -27,9 +27,6 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Search\Service\Vectorization\Handlers;
 
 use Exception;
-use InvalidArgumentException;
-use OCA\OpenRegister\Search\Service\Vectorization\EmbeddingCodec;
-use OCA\OpenRegister\Search\Service\Vectorization\HybridSearchRequest;
 use OCP\DB\QueryBuilder\IQueryBuilder;
 use OCP\IDBConnection;
 use Psr\Log\LoggerInterface;
@@ -299,7 +296,7 @@ class VectorSearchHandler {
 	 *
 	 * @return float|null The similarity, or null when the row holds no usable embedding.
 	 *
-	 * @throws InvalidArgumentException When the dimensions differ.
+	 * @throws \Exception When the dimensions differ (an InvalidArgumentException).
 	 */
 	private function similarityTo(array $queryEmbedding, array $vector): ?float {
 		$storedEmbedding = $this->storedEmbedding(vector: $vector);
@@ -380,7 +377,7 @@ class VectorSearchHandler {
 	 * @return array|null The embedding, or null.
 	 */
 	private function storedEmbedding(array $vector): ?array {
-		return EmbeddingCodec::decode(stored: $vector['embedding']);
+		return (new VectorSimilarity())->decode(stored: $vector['embedding']);
 	}//end storedEmbedding()
 
 	/**
@@ -612,151 +609,8 @@ class VectorSearchHandler {
 	 * @spec openspec/specs/vector-embeddings/spec.md
 	 */
 	public function hybridSearch(VectorQuery $query, KeywordFusion $keyword): array {
-		$startTime = microtime(true);
-
-		try {
-			$weight = $this->normalisedWeights(keyword: $keyword);
-
-			// Return top N results.
-			$finalResults = array_slice($this->fusedResults(query: $query, keyword: $keyword), 0, $query->limit);
-
-			$response = $this->hybridResponse(results: $finalResults, weights: $weight);
-			$response['search_time_ms'] = round((microtime(true) - $startTime) * 1000.0, 2);
-
-			return $response;
-		} catch (Exception $e) {
-			$this->failHybridSearch(error: $e, startTime: $startTime);
-		}//end try
+		return (new HybridVectorFusion(vectors: $this, logger: $this->logger))->search(query: $query, keyword: $keyword);
 	}//end hybridSearch()
-
-	/**
-	 * The hybrid search response for the final results; the caller stamps `search_time_ms`.
-	 *
-	 * @param array<int, array<string, mixed>>     $results The fused, limited results.
-	 * @param array{keyword: float, vector: float} $weights The normalised weights.
-	 *
-	 * @return array{results: array<int, array<string, mixed>>, total: int<0, max>,
-	 *     search_time_ms: float, source_breakdown: array{vector_only: int<0, max>,
-	 *     keyword_only: int<0, max>, both: int<0, max>},
-	 *     weights: array{keyword: float, vector: float}} The response.
-	 */
-	private function hybridResponse(array $results, array $weights): array {
-		return [
-			'results' => $results,
-			'total' => count($results),
-			'search_time_ms' => 0.0,
-			'source_breakdown' => (new ReciprocalRankFusion())->sourceBreakdown(results: $results),
-			'weights' => $weights,
-		];
-	}//end hybridResponse()
-
-	/**
-	 * The vector and keyword results fused with Reciprocal Rank Fusion, best first.
-	 *
-	 * The weights are the same normalised weights the response reports.
-	 *
-	 * @param VectorQuery   $query   Query embedding vector and the maximum number of results.
-	 * @param KeywordFusion $keyword Keyword results and the requested weights.
-	 *
-	 * @return array<int, array<string, mixed>> Every fused result.
-	 */
-	private function fusedResults(VectorQuery $query, KeywordFusion $keyword): array {
-		$weight = $this->normalisedWeights(keyword: $keyword);
-
-		// Combine results using Reciprocal Rank Fusion (RRF).
-		return (new ReciprocalRankFusion())->fuse(
-			vector: $this->vectorSide(query: $query, weight: $weight['vector']),
-			keyword: new RankedResults(results: $keyword->results, weight: $weight['keyword'])
-		);
-	}//end fusedResults()
-
-	/**
-	 * The vector side of a hybrid search, ranked with its weight; none when its weight is zero.
-	 *
-	 * @param VectorQuery $query  Query embedding vector and the hybrid limit.
-	 * @param mixed       $weight The normalised vector weight.
-	 *
-	 * @return RankedResults The vector results and their weight.
-	 */
-	private function vectorSide(VectorQuery $query, mixed $weight): RankedResults {
-		// No vector side when its weight is zero.
-		$vectorResults = [];
-		if ($weight > 0) {
-			$vectorResults = $this->hybridVectorResults(query: $query);
-		}
-
-		return new RankedResults(results: $vectorResults, weight: $weight);
-	}//end vectorSide()
-
-	/**
-	 * Log a failed hybrid search and rethrow it wrapped.
-	 *
-	 * @param Exception $error     Why the search failed.
-	 * @param float     $startTime When the search started (microtime).
-	 *
-	 * @return never
-	 *
-	 * @throws \Exception Always: "Hybrid search failed: <reason>".
-	 */
-	private function failHybridSearch(Exception $error, float $startTime): never {
-		$this->logger->error(
-			message: '[VectorSearchHandler] Hybrid search failed',
-			context: $this->failureContext(error: $error, startTime: $startTime)
-		);
-		throw new Exception('Hybrid search failed: ' . $error->getMessage());
-	}//end failHybridSearch()
-
-	/**
-	 * The keyword and vector weights, scaled to sum to one when positive;
-	 * a missing weight is 0.5.
-	 *
-	 * @param KeywordFusion $keyword The keyword side carrying the requested weights.
-	 *
-	 * @return array{keyword: mixed, vector: mixed} The weights.
-	 */
-	private function normalisedWeights(KeywordFusion $keyword): array {
-		$weights       = $keyword->weights;
-		$keywordWeight = $weights['keyword'] ?? 0.5;
-		$vectorWeight  = $weights['vector'] ?? 0.5;
-
-		$totalWeight = $keywordWeight + $vectorWeight;
-		if ($totalWeight > 0) {
-			$keywordWeight = $keywordWeight / $totalWeight;
-			$vectorWeight  = $vectorWeight / $totalWeight;
-		}
-
-		return ['keyword' => $keywordWeight, 'vector' => $vectorWeight];
-	}//end normalisedWeights()
-
-	/**
-	 * The vector side of a hybrid search: the limit times HybridSearchRequest::CANDIDATE_FACTOR
-	 * (the same widening the keyword half gets), and none (logged) when the search fails.
-	 *
-	 * @param VectorQuery $query Query embedding vector and the hybrid limit.
-	 *
-	 * @return array<int, array<string, mixed>> The vector results.
-	 */
-	private function hybridVectorResults(VectorQuery $query): array {
-		try {
-			return $this->semanticSearch(
-				query: new VectorQuery(
-					embedding: $query->embedding,
-					limit: $query->limit * HybridSearchRequest::CANDIDATE_FACTOR,
-					filters: $query->filters
-				)
-			);
-		} catch (Exception $e) {
-			$this->logger->warning(
-				message: '[VectorSearchHandler] Vector search failed in hybrid search',
-				context: [
-					'file' => __FILE__,
-					'line' => __LINE__,
-					'error' => $e->getMessage(),
-				]
-			);
-			return [];
-		}
-	}//end hybridVectorResults()
 
 	/**
 	 * Fetch vectors from database with optional filters
@@ -850,39 +704,6 @@ class VectorSearchHandler {
 	 * @return float Similarity score (0-1, where 1 is identical)
 	 */
 	private function cosineSimilarity(array $vector1, array $vector2): float {
-		if (count($vector1) !== count($vector2)) {
-			throw new InvalidArgumentException('Vectors must have same dimensions');
-		}
-
-		[$dotProduct, $magnitude1, $magnitude2] = $this->dotAndMagnitudes(vector1: $vector1, vector2: $vector2);
-
-		if ($magnitude1 === 0.0 || $magnitude2 === 0.0) {
-			return 0.0;
-		}
-
-		return $dotProduct / ($magnitude1 * $magnitude2);
+		return (new VectorSimilarity())->cosine(vector1: $vector1, vector2: $vector2);
 	}//end cosineSimilarity()
-
-	/**
-	 * The dot product of two equal-length vectors and the magnitude of each.
-	 *
-	 * @param array<float> $vector1 First vector
-	 * @param array<float> $vector2 Second vector
-	 *
-	 * @return array{0: float, 1: float, 2: float} The dot product, the first magnitude and the second.
-	 */
-	private function dotAndMagnitudes(array $vector1, array $vector2): array {
-		$dotProduct = 0.0;
-		$magnitude1 = 0.0;
-		$magnitude2 = 0.0;
-		$vectorLength = count($vector1);
-
-		for ($i = 0; $i < $vectorLength; $i++) {
-			$dotProduct += $vector1[$i] * $vector2[$i];
-			$magnitude1 += $vector1[$i] ** 2;
-			$magnitude2 += $vector2[$i] ** 2;
-		}
-
-		return [$dotProduct, sqrt($magnitude1), sqrt($magnitude2)];
-	}//end dotAndMagnitudes()
 }//end class
