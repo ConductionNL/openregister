@@ -718,5 +718,6 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 2026-12-27T06:56:49Z bb-3 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
 2026-12-27T07:04:08Z bb-4 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
 - 2026-12-27T07:10:33Z bb-4 run-end 20m reason:other: context budget, 6 reviews approved (keepiq#2616,#2609, openregister#18276, shillinq#4548,#4546, pipelinq#6011) stories:none
+2026-12-27T07:18:01Z bb-6 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
 2026-12-27T07:19:41Z bb-3 end ConductionNL/pipelinq#5957 slice QuoteExpiryJob test, PR #6038; keepiq#2601 approved; keepiq#2512 progress
 - 2026-12-27T07:19:41Z bb-3 run-end 22m reason:other: review queue fully claimed by siblings; one review, one coverage slice stories:ConductionNL/keepiq#2512,ConductionNL/pipelinq#5957
