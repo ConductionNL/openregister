@@ -11,3 +11,7 @@
 - 2026-12-27T02:03:44Z cx-2 run-end 33m reason:other: time used; measure run for thematiq#3859 still going, read it next run stories:ConductionNL/openregister#17840,ConductionNL/hydra#946
 2026-12-27T02:17:25Z cx-2 note hydra#946 thematiq#3859 measured: toggle 44px fixed on both boards, grid wash tint still off (use --color-primary-element-light next run)
 2026-12-27T03:32:59Z cx-2 start pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
+2026-12-27T04:20:28Z cx-2 end ConductionNL/openregister#17875 merged #17981 into it (ecd84173c) so main's unit-suite fixes and the referential-integrity fix go green on Newman together; needs one more review
+2026-12-27T04:20:28Z cx-2 end ConductionNL/openregister#16986 #18270 into feature/refactoring: declaration checks on the Kernel port's name, baseline 366 to 361 edges; claim kept
+2026-12-27T04:20:28Z cx-2 end ConductionNL/hydra#946 thematiq#3859 grid toggle on primary-element-light, merged main; measure still flags it (live 209,233,255 vs 239,248,255); claim kept
+- 2026-12-27T04:20:28Z cx-2 run-end 48m reason:other: time used stories:ConductionNL/openregister#17875,ConductionNL/openregister#16986,ConductionNL/hydra#946
