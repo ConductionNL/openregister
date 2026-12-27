@@ -145,23 +145,47 @@ class LockHandler {
 			return $this->stores->advisory->claim(request: $request, ownerId: $ownerId);
 		}
 
+		return $this->claimStoredObject(context: [...$context, 'ownerId' => $ownerId], request: $request);
+	}//end claim()
+
+	/**
+	 * Claim the lock of a stored object, and record the claim when it is taken.
+	 *
+	 * @param array       $context The resolved object with its register and schema, and `ownerId`.
+	 * @param LockRequest $request The process, duration and the flow run step taking the lock.
+	 *
+	 * @return bool True when the caller now holds the lock; false when another holder has it.
+	 */
+	private function claimStoredObject(array $context, LockRequest $request): bool {
 		$before  = clone $context['object'];
 		$claimed = $this->stores->magicMapper->claimObjectEntity(
 			entity: $context['object'],
 			table: new RegisterSchema(register: $context['register'], schema: $context['schema']),
-			ownerId: $ownerId,
+			ownerId: $context['ownerId'],
 			terms: new LockTerms(process: $request->process, duration: $request->duration, runUuid: $request->runUuid)
 		);
 		if ($claimed === false) {
 			return false;
 		}
 
-		$this->stores->runLocks?->record(object: $context['object'], step: new LockRunStep(runUuid: $request->runUuid, nodeId: $request->nodeId));
-		$this->stores->auditTrailMapper->createAuditTrail(old: $before, new: $context['object'], action: 'lock');
-		$this->logLocked(after: $context['object'], request: $request);
+		$this->recordClaim(change: ['before' => $before, 'after' => $context['object']], request: $request);
 
 		return true;
-	}//end claim()
+	}//end claimStoredObject()
+
+	/**
+	 * Record a claimed lock: the run's bookkeeping, the audit trail and the log.
+	 *
+	 * @param array{before: ObjectEntity, after: ObjectEntity} $change  The object before and after the claim.
+	 * @param LockRequest                                      $request The flow run step that took the lock.
+	 *
+	 * @return void
+	 */
+	private function recordClaim(array $change, LockRequest $request): void {
+		$this->stores->runLocks?->record(object: $change['after'], step: new LockRunStep(runUuid: $request->runUuid, nodeId: $request->nodeId));
+		$this->stores->auditTrailMapper->createAuditTrail(old: $change['before'], new: $change['after'], action: 'lock');
+		$this->logLocked(after: $change['after'], request: $request);
+	}//end recordClaim()
 
 	/**
 	 * Lock an object
@@ -209,12 +233,7 @@ class LockHandler {
 	 * @spec openspec/specs/organisation-tenancy-scope/spec.md#requirement-req-ots-004-reads-admit-the-default-organisations-shipped-configuration
 	 */
 	private function lockStoredObject(array $context, PublishedLockRequest $request): array {
-		$this->authorization->assertMayLock(context: $context);
-		// The read filter admits the Default Organisation's shipped configuration
-		// from any organisation; locking it stays with that organisation.
-		if ($this->stores->magicMapper->readsOnlyAsShippedConfiguration(row: $context['object']) === true) {
-			throw new NotAuthorizedException(message: 'You may not lock this object.');
-		}
+		$this->assertMayLockStored(context: $context);
 
 		// Use MagicMapper for lock operation.
 		$objectAfter = $this->stores->magicMapper->lockIn(
@@ -232,6 +251,24 @@ class LockHandler {
 		// the write did not throw, so an already-expired lock is not reported as held.
 		return ['uuid' => $objectAfter->getUuid(), 'locked' => $objectAfter->getLocked(), 'held' => $objectAfter->isLocked()];
 	}//end lockStoredObject()
+
+	/**
+	 * Refuse a lock the caller may not take on a stored object.
+	 *
+	 * @param array $context The resolved object with its register and schema.
+	 *
+	 * @return void
+	 *
+	 * @throws NotAuthorizedException If the caller may not update the object, or it is read only as shipped configuration.
+	 */
+	private function assertMayLockStored(array $context): void {
+		$this->authorization->assertMayLock(context: $context);
+		// The read filter admits the Default Organisation's shipped configuration
+		// from any organisation; locking it stays with that organisation.
+		if ($this->stores->magicMapper->readsOnlyAsShippedConfiguration(row: $context['object']) === true) {
+			throw new NotAuthorizedException(message: 'You may not lock this object.');
+		}
+	}//end assertMayLockStored()
 
 	/**
 	 * Unlock an object
@@ -301,12 +338,24 @@ class LockHandler {
 			unlock: new MagicObjectUnlock(entity: $objectBefore, runUuid: $request->runUuid, break: $request->break)
 		);
 		$this->forgetDisplacedRun(displaced: $displaced, after: $objectAfter);
-		if ($request->break === true) {
-			$this->stores->auditTrailMapper->writeObjectEvent(entry: new ObjectAuditEntry(object: $objectAfter, action: 'lock.broken', context: $displaced));
-		}
+		$this->recordBreak(isBreak: $request->break, entry: new ObjectAuditEntry(object: $objectAfter, action: 'lock.broken', context: $displaced));
 
 		$this->recordUnlock(before: $objectBefore, after: $objectAfter);
 	}//end releaseStoredLock()
+
+	/**
+	 * Write the `lock.broken` event when the release was a break.
+	 *
+	 * @param bool             $isBreak Whether an administrator broke the lock.
+	 * @param ObjectAuditEntry $entry   The event, naming the holder it displaced.
+	 *
+	 * @return void
+	 */
+	private function recordBreak(bool $isBreak, ObjectAuditEntry $entry): void {
+		if ($isBreak === true) {
+			$this->stores->auditTrailMapper->writeObjectEvent(entry: $entry);
+		}
+	}//end recordBreak()
 
 	/**
 	 * Break a lock as an administrator, and record the displacement.
