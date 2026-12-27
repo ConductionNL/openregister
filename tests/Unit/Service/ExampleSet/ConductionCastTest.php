@@ -97,6 +97,13 @@ use OCA\OpenRegister\Service\ExampleSet\ExampleSetValues;
 class ConductionCastTest extends ExampleSetTestCase {
 
 	/**
+	 * Role groups an app creates at install: a set only adds members to them.
+	 *
+	 * @var array<int, string>
+	 */
+	private const APP_ROLE_GROUPS = ['sales', 'shillinq_auditor'];
+
+	/**
 	 * The gathered conduction set.
 	 *
 	 * @return array<string, mixed>
@@ -120,7 +127,7 @@ class ConductionCastTest extends ExampleSetTestCase {
 
 		$this->assertSame('Conduction (demo)', $plan['title']);
 		$this->assertSame([], $plan['requires']);
-		$this->assertSame(['conduction-medewerkers', 'conduction-dienstverlening'], array_values(array_column($plan['cast']['groups'], 'gid')));
+		$this->assertSame(['conduction-medewerkers', 'conduction-dienstverlening', 'sales', 'shillinq_auditor'], array_values(array_column($plan['cast']['groups'], 'gid')));
 		$this->assertSame(
 			['noor' => 'noor', 'jules' => 'jules', 'sam' => 'sam', 'fenna' => 'fenna', 'joris' => 'joris', 'fatima' => 'fatima.elidrissi', 'bramkoster' => 'bram.koster', 'sanne' => 'sanne.devries.nw'],
 			array_map(static fn (array $p): string => $p['uid'], array_filter($people, static fn (array $p): bool => isset($p['uid']) === true))
@@ -143,7 +150,8 @@ class ConductionCastTest extends ExampleSetTestCase {
 	}//end testTheCastGathers()
 
 	/**
-	 * Each staff member is in the staff group and Team Dienstverlening, with a short job title as role.
+	 * Each staff member is in the staff group and Team Dienstverlening, and reads the leads and invoices
+	 * Commercieel shows (pipelinq's sales group, shillinq's read-only auditor group), with a short job title as role.
 	 *
 	 * @return void
 	 */
@@ -154,7 +162,7 @@ class ConductionCastTest extends ExampleSetTestCase {
 				continue;
 			}
 
-			$this->assertSame(['medewerkers', 'dienstverlening'], $person['groups'], $key);
+			$this->assertSame(['medewerkers', 'dienstverlening', 'verkoop', 'facturenlezen'], $person['groups'], $key);
 			$this->assertCount(1, $person['roles'], $key);
 			$this->assertLessThanOrEqual(20, mb_strlen($person['roles'][0]), $key);
 		}
@@ -185,13 +193,15 @@ class ConductionCastTest extends ExampleSetTestCase {
 
 	/**
 	 * No account id or group id is one another shipped set also uses, so the sets can share an instance.
+	 * The apps' own role groups are the exception: pipelinq and shillinq create them at install, so no set
+	 * creates or removes them.
 	 *
 	 * @return void
 	 */
 	public function testNoAccountOrGroupClashesWithTheOtherSets(): void {
 		$plan = $this->plan();
 		$ids  = array_filter(array_column($plan['cast']['people'], 'uid'));
-		$gids = array_column($plan['cast']['groups'], 'gid');
+		$gids = array_values(array_diff(array_column($plan['cast']['groups'], 'gid'), self::APP_ROLE_GROUPS));
 		foreach (['frankendesk', 'kvk', 'voorbeeldzaken', 'zuiddrecht', 'zuidwaard'] as $other) {
 			$cast   = json_decode((string) file_get_contents(dirname(__DIR__, 4).'/lib/Settings/example-sets/'.$other.'.json'), true);
 			$theirs = array_filter(array_column($cast['cast']['people'], 'uid'));
