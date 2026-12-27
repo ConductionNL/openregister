@@ -1638,3 +1638,7 @@ pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present
 2026-12-27T18:14:07Z dd-1 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-27T18:15:15Z dd-4 end ConductionNL/openregister#16963 ten unit-complexity PRs (#19013 #19020 #19025 #19030 #19042 #19045 #19052 #19058 #19060 #19061; #19039 closed as duplicate); reviews: APPROVE #19006 #19012
 - 2026-12-27T18:15:15Z dd-4 run-end 41m reason:other: 45 minutes nearly used, slices of #16963 in review stories:ConductionNL/openregister#16963
+2026-12-27T18:21:05Z dd-2 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-27T18:25:22Z dd-6 end ConductionNL/openregister#16963 six complexity slices as PRs 19033 19040 19048 19054 19062 19068; reviewed 19035 19050 19063 19066 (approve)
+- 2026-12-27T18:25:22Z dd-6 run-end 37m reason:other: 45-minute budget nearly used, story slices done and next slices listed on the story stories:ConductionNL/openregister#16963
+2026-12-27T18:28:04Z dd-3 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
