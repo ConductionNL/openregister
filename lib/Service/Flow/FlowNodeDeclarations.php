@@ -198,19 +198,8 @@ final class FlowNodeDeclarations {
 	 * @spec openspec/changes/flow-error-branch-and-step-retry/specs/flow-engine/spec.md
 	 */
 	private static function assertErrorBranchLeadsSomewhere(array $flow, array $node, string $id): void {
-		if (FlowErrorPolicy::branches(step: $node) === false) {
+		if (FlowErrorPolicy::branches(step: $node) === false || self::hasErrorEdgeFrom(flow: $flow, id: $id) === true) {
 			return;
-		}
-
-		foreach (($flow['edges'] ?? []) as $edge) {
-			if (is_array($edge) === false || trim((string)($edge['fromExit'] ?? '')) !== FlowErrorPolicy::ERROR_EXIT) {
-				continue;
-			}
-
-			$from = array_map(static fn (mixed $end): string => trim((string)$end), (array)($edge['from'] ?? []));
-			if (in_array($id, $from, true) === true) {
-				return;
-			}
 		}
 
 		throw new InvalidArgumentException(
@@ -223,6 +212,40 @@ final class FlowNodeDeclarations {
 			)
 		);
 	}//end assertErrorBranchLeadsSomewhere()
+
+	/**
+	 * Whether an edge leaves the node's "error" output.
+	 *
+	 * @param array  $flow The flow definition.
+	 * @param string $id   The node id.
+	 *
+	 * @return bool
+	 */
+	private static function hasErrorEdgeFrom(array $flow, string $id): bool {
+		foreach (($flow['edges'] ?? []) as $edge) {
+			if (self::isErrorEdge(edge: $edge) === false) {
+				continue;
+			}
+
+			$from = array_map(static fn (mixed $end): string => trim((string)$end), (array)($edge['from'] ?? []));
+			if (in_array($id, $from, true) === true) {
+				return true;
+			}
+		}
+
+		return false;
+	}//end hasErrorEdgeFrom()
+
+	/**
+	 * Whether an edge starts at an "error" output.
+	 *
+	 * @param mixed $edge One entry of the flow's edges.
+	 *
+	 * @return bool
+	 */
+	private static function isErrorEdge(mixed $edge): bool {
+		return is_array($edge) === true && trim((string)($edge['fromExit'] ?? '')) === FlowErrorPolicy::ERROR_EXIT;
+	}//end isErrorEdge()
 
 	/**
 	 * The refusal of a node whose exits are all conditional.

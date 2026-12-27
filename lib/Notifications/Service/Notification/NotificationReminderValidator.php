@@ -238,18 +238,31 @@ final class NotificationReminderValidator {
 		}
 
 		$errors = $this->amountErrors(rule: $rule, field: 'reminder.repeat.interval', amount: ($repeat['interval'] ?? null), positive: true);
-		$max    = ($repeat['max'] ?? null);
-		if (is_int($max) === false || $max < 1) {
-			$errors[] = $this->error(
+		return array_merge($errors, $this->repeatMaxErrors(rule: $rule, max: ($repeat['max'] ?? null)));
+	}//end repeatErrors()
+
+	/**
+	 * A repeat's maximum is a whole number of at least one, so a repeating reminder can end.
+	 *
+	 * @param NotificationRuleContext $rule The rule.
+	 * @param mixed                   $max  The declared maximum.
+	 *
+	 * @return array<int, array<string, mixed>>
+	 */
+	private function repeatMaxErrors(NotificationRuleContext $rule, mixed $max): array {
+		if (is_int($max) === true && $max >= 1) {
+			return [];
+		}
+
+		return [
+			$this->error(
 				rule: $rule,
 				field: 'reminder.repeat.max',
 				value: $max,
 				message: 'reminder.repeat needs a max of at least 1: a repeating reminder must be able to end'
-			);
-		}
-
-		return $errors;
-	}//end repeatErrors()
+			),
+		];
+	}//end repeatMaxErrors()
 
 	/**
 	 * A stop condition is a filter in the scheduled trigger's grammar.

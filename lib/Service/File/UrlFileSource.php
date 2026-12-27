@@ -26,7 +26,7 @@ namespace OCA\OpenRegister\Service\File;
 
 use DateTimeInterface;
 use DateTimeZone;
-use OCA\OpenRegister\Service\ApiVersion\ApiCapabilitiesService;
+use OCA\OpenRegister\Kernel\Contracts\UploadCeilingInterface;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\FilesMetadata\IFilesMetadataManager;
 use Psr\Log\LoggerInterface;
@@ -69,11 +69,12 @@ class UrlFileSource {
 	/**
 	 * Constructor.
 	 *
-	 * @param UrlFileFetcher        $fetcher         The shared fetch behind the address guard.
-	 * @param FileValidationHandler $validator       The upload checks every file passes.
-	 * @param IFilesMetadataManager $metadataManager Where the provenance is kept.
-	 * @param ITimeFactory          $timeFactory     The clock.
-	 * @param LoggerInterface       $logger          The logger.
+	 * @param UrlFileFetcher         $fetcher         The shared fetch behind the address guard.
+	 * @param FileValidationHandler  $validator       The upload checks every file passes.
+	 * @param IFilesMetadataManager  $metadataManager Where the provenance is kept.
+	 * @param ITimeFactory           $timeFactory     The clock.
+	 * @param LoggerInterface        $logger          The logger.
+	 * @param UploadCeilingInterface $uploadCeiling   The instance's upload ceiling.
 	 */
 	public function __construct(
 		private readonly UrlFileFetcher $fetcher,
@@ -81,6 +82,7 @@ class UrlFileSource {
 		private readonly IFilesMetadataManager $metadataManager,
 		private readonly ITimeFactory $timeFactory,
 		private readonly LoggerInterface $logger,
+		private readonly UploadCeilingInterface $uploadCeiling,
 	) {
 	}//end __construct()
 
@@ -98,7 +100,7 @@ class UrlFileSource {
 	 * @spec openspec/specs/file-actions/spec.md
 	 */
 	public function fetch(string $url, string $fileName): FetchedFile {
-		$bytes = $this->fetcher->fetch(url: $url, maxBytes: self::ceilingBytes());
+		$bytes = $this->fetcher->fetch(url: $url, maxBytes: $this->ceilingBytes());
 
 		// The same checks as an uploaded file, on every byte rather than a prefix.
 		$this->validator->blockExecutableFile(fileName: $fileName, fileContent: $bytes);
@@ -159,22 +161,8 @@ class UrlFileSource {
 	 * @return int The ceiling.
 	 *
 	 * @spec openspec/specs/file-actions/spec.md
-	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess) The size shorthand parser is shared with the capabilities report.
 	 */
-	public static function ceilingBytes(): int {
-		$candidates = [];
-		foreach (['upload_max_filesize', 'post_max_size'] as $directive) {
-			$bytes = ApiCapabilitiesService::toBytes(value: (string)ini_get($directive));
-			if ($bytes !== null && $bytes > 0) {
-				$candidates[] = $bytes;
-			}
-		}
-
-		if ($candidates === []) {
-			return self::DEFAULT_CEILING_BYTES;
-		}
-
-		return min($candidates);
+	public function ceilingBytes(): int {
+		return ($this->uploadCeiling->uploadCeilingBytes() ?? self::DEFAULT_CEILING_BYTES);
 	}//end ceilingBytes()
 }//end class

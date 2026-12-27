@@ -103,19 +103,31 @@ class ArchivalRetentionOverview {
 
 		$rows = [];
 		foreach ($scan['objects'] as $object) {
-			$hold = (($object->getRetention() ?? [])['legalHold'] ?? []);
-			$placedBy = ($hold['placedBy'] ?? null);
-			$rows[] = [
-				'uuid' => $object->getUuid(),
-				'title' => ($object->getName() ?? $object->getUuid()),
-				'reason' => ($hold['reason'] ?? null),
-				'placedBy' => $placedBy,
-				'placedByName' => $this->names->displayName(userId: $placedBy),
-				'placedDate' => ($hold['placedDate'] ?? null),
-				'holdCount' => count(($hold['holds'] ?? [])),
-			];
+			$rows[] = $this->holdRow(object: $object);
 		}
 
 		return ['rows' => $rows, 'truncated' => ($scan['truncated'] === true)];
 	}//end legalHolds()
+
+	/**
+	 * One legal-hold row for an object.
+	 *
+	 * @param ObjectEntity $object The held object.
+	 *
+	 * @return array<string, mixed> The row.
+	 */
+	private function holdRow(ObjectEntity $object): array {
+		$hold     = (($object->getRetention() ?? [])['legalHold'] ?? []);
+		$placedBy = ($hold['placedBy'] ?? null);
+
+		return [
+			'uuid' => $object->getUuid(),
+			'title' => ($object->getName() ?? $object->getUuid()),
+			'reason' => ($hold['reason'] ?? null),
+			'placedBy' => $placedBy,
+			'placedByName' => $this->names->displayName(userId: $placedBy),
+			'placedDate' => ($hold['placedDate'] ?? null),
+			'holdCount' => count(($hold['holds'] ?? [])),
+		];
+	}//end holdRow()
 }//end class
