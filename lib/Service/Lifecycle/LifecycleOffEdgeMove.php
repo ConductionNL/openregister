@@ -53,22 +53,51 @@ final class LifecycleOffEdgeMove implements LifecycleOffEdgeMoveInterface {
 	private readonly LifecycleOffEdgeSubject $subject;
 
 	/**
+	 * The object service and the schema catalog.
+	 *
+	 * @var TransitionSubjects
+	 */
+	private readonly TransitionSubjects $subjects;
+
+	/**
+	 * The write boundary (system mark) and the edges resolver.
+	 *
+	 * @var TransitionDispatch
+	 */
+	private readonly TransitionDispatch $dispatch;
+
+	/**
+	 * The session (acting user) and the logger.
+	 *
+	 * @var TransitionPlatform
+	 */
+	private readonly TransitionPlatform $platform;
+
+	/**
+	 * Puts string-typed JSON values back as text before the save; null leaves them decoded.
+	 *
+	 * @var StringTypedValuesRestorerInterface|null
+	 */
+	private readonly ?StringTypedValuesRestorerInterface $stringTypes;
+
+	/**
 	 * Constructor.
 	 *
-	 * @param TransitionSubjects                      $subjects    The object service and the schema catalog.
-	 * @param TransitionDispatch                      $dispatch    The write boundary (system mark) and the edges resolver.
-	 * @param TransitionPlatform                      $platform    The session (acting user) and the logger.
-	 * @param LifecycleOffEdgeMarks                   $marks       The moves off the transitions in flight; the container shares one.
-	 * @param StringTypedValuesRestorerInterface|null $stringTypes Puts string-typed JSON values back as text before the save.
+	 * Takes the transition engine's own service bundle. Its access guard is not
+	 * used: a move off the transitions runs no guard (see the class comment).
+	 *
+	 * @param TransitionEngineServices $services The subjects, the dispatch, the platform and the string-type restorer.
+	 * @param LifecycleOffEdgeMarks    $marks    The moves off the transitions in flight; the container shares one.
 	 */
 	public function __construct(
-		private readonly TransitionSubjects $subjects,
-		private readonly TransitionDispatch $dispatch,
-		private readonly TransitionPlatform $platform,
+		TransitionEngineServices $services,
 		private readonly LifecycleOffEdgeMarks $marks,
-		private readonly ?StringTypedValuesRestorerInterface $stringTypes=null,
 	) {
-		$this->subject = new LifecycleOffEdgeSubject(subjects: $subjects, edgeResolver: $dispatch->edgeResolver);
+		$this->subjects    = $services->subjects;
+		$this->dispatch    = $services->dispatch;
+		$this->platform    = $services->platform;
+		$this->stringTypes = $services->stringTypes;
+		$this->subject     = new LifecycleOffEdgeSubject(subjects: $this->subjects, edgeResolver: $this->dispatch->edgeResolver);
 	}//end __construct()
 
 	/**
