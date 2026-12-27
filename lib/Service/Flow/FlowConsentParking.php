@@ -60,8 +60,8 @@ use DateTimeImmutable;
 use OCA\OpenRegister\Db\FlowRun;
 use OCA\OpenRegister\Db\FlowRunMapperInterface;
 use OCA\OpenRegister\Service\Delegation\DelegationRequest;
-use OCA\OpenRegister\Service\Delegation\DelegationService;
-use OCA\OpenRegister\Service\Delegation\DelegationVerdict;
+use OCA\OpenRegister\Kernel\Contracts\Core\DelegationVerdictsInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\DelegationOutcome;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use Throwable;
@@ -96,12 +96,12 @@ class FlowConsentParking implements FlowConsentSweepInterface {
 	 * Constructor.
 	 *
 	 * @param FlowRunMapperInterface     $runs       Reads and writes runs.
-	 * @param DelegationService $delegation Re-resolves the grant.
+	 * @param DelegationVerdictsInterface $delegation Re-resolves the grant.
 	 * @param LoggerInterface   $logger     Records releases and failures.
 	 */
 	public function __construct(
 		private readonly FlowRunMapperInterface $runs,
-		private readonly DelegationService $delegation,
+		private readonly DelegationVerdictsInterface $delegation,
 		private readonly LoggerInterface $logger,
 	) {
 	}//end __construct()
@@ -110,10 +110,10 @@ class FlowConsentParking implements FlowConsentSweepInterface {
 	 * A parking that resolves the delegation service from the container.
 	 *
 	 * Lets a caller outside the delegation area build a parking without naming
-	 * DelegationService itself.
+	 * the delegation service itself.
 	 *
 	 * @param FlowRunMapperInterface $runs      Reads and writes runs.
-	 * @param ContainerInterface     $container Resolves DelegationService.
+	 * @param ContainerInterface     $container Resolves the delegation verdicts port.
 	 * @param LoggerInterface        $logger    Records releases and failures.
 	 *
 	 * @return self
@@ -121,7 +121,7 @@ class FlowConsentParking implements FlowConsentSweepInterface {
 	 * @spec openspec/specs/delegation-grants/spec.md
 	 */
 	public static function resolved(FlowRunMapperInterface $runs, ContainerInterface $container, LoggerInterface $logger): self {
-		return new self(runs: $runs, delegation: $container->get(DelegationService::class), logger: $logger);
+		return new self(runs: $runs, delegation: $container->get(DelegationVerdictsInterface::class), logger: $logger);
 	}//end resolved()
 
 	/**
@@ -224,7 +224,7 @@ class FlowConsentParking implements FlowConsentSweepInterface {
 			return $this->release(run: $run);
 		}
 
-		if ($verdict->reason === DelegationVerdict::REASON_PENDING) {
+		if ($verdict->reason === DelegationOutcome::REASON_PENDING) {
 			return $this->expireIfOverdue(run: $run, wait: $wait);
 		}
 
@@ -286,11 +286,11 @@ class FlowConsentParking implements FlowConsentSweepInterface {
 	 * @param FlowRun           $run     The parked run.
 	 * @param DelegationRequest $request The question.
 	 *
-	 * @return DelegationVerdict|null The answer, or null to leave the run parked.
+	 * @return DelegationOutcome|null The answer, or null to leave the run parked.
 	 */
-	private function readVerdict(FlowRun $run, DelegationRequest $request): ?DelegationVerdict {
+	private function readVerdict(FlowRun $run, DelegationRequest $request): ?DelegationOutcome {
 		try {
-			return $this->delegation->verdictFor(request: $request);
+			return $this->delegation->outcomeFor(request: $request);
 		} catch (Throwable $e) {
 			// Leave it PARKED. An unreadable store is not an answer, and failing
 			// on it would destroy work over an infrastructure blip — the opposite
@@ -311,11 +311,11 @@ class FlowConsentParking implements FlowConsentSweepInterface {
 	 * The failure message for a delegation that answered no.
 	 *
 	 * @param DelegationRequest $request The question asked.
-	 * @param DelegationVerdict $verdict The refusal.
+	 * @param DelegationOutcome $verdict The refusal.
 	 *
 	 * @return string The message.
 	 */
-	private function refusal(DelegationRequest $request, DelegationVerdict $verdict): string {
+	private function refusal(DelegationRequest $request, DelegationOutcome $verdict): string {
 		return sprintf(
 			'Refused: "%s" may not act as "%s" (%s). %s',
 			$request->principal,

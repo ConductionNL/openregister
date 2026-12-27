@@ -22,6 +22,8 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Service\Flow;
 
+use OCA\OpenRegister\Kernel\Contracts\Core\DelegationVerdictsInterface;
+use OCA\OpenRegister\Service\Delegation\DelegationVerdicts;
 use OCA\OpenRegister\Service\Delegation\DelegationRefused;
 use OCA\OpenRegister\Service\Delegation\DelegationRequest;
 use OCA\OpenRegister\Service\Delegation\DelegationService;
@@ -65,8 +67,8 @@ class DelegatedIdentityCalleeDeclarationTest extends TestCase {
 		$container = $this->createMock(ContainerInterface::class);
 		$container->method('get')->willReturnCallback(
 			static function (string $id) use ($delegation): object {
-				if ($id === DelegationService::class) {
-					return $delegation;
+				if ($id === DelegationVerdictsInterface::class) {
+					return new DelegationVerdicts(delegation: $delegation);
 				}
 
 				throw new RuntimeException('not available: ' . $id);

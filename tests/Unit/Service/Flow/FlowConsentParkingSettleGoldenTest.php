@@ -26,6 +26,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Service\Flow;
 
+use OCA\OpenRegister\Service\Delegation\DelegationVerdicts;
 use DateTime;
 use OCA\OpenRegister\Db\DelegationGrant;
 use OCA\OpenRegister\Db\FlowRun;
@@ -127,7 +128,7 @@ class FlowConsentParkingSettleGoldenTest extends TestCase {
 			}
 		};
 
-		return (new FlowConsentParking($mapper, $delegation, $logger))->sweep(now: $this->now, waitHours: 72);
+		return (new FlowConsentParking($mapper, new DelegationVerdicts(delegation: $delegation), $logger))->sweep(now: $this->now, waitHours: 72);
 	}//end sweep()
 
 	/**

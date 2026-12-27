@@ -24,6 +24,8 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Service\Flow;
 
+use OCA\OpenRegister\Kernel\Contracts\Core\DelegationVerdictsInterface;
+use OCA\OpenRegister\Service\Delegation\DelegationVerdicts;
 use OCA\OpenRegister\Service\Delegation\DelegationRefused;
 use OCA\OpenRegister\Service\Delegation\DelegationService;
 use OCA\OpenRegister\Service\Delegation\DelegationVerdict;
@@ -98,7 +100,7 @@ class FlowDelegationCheckFailClosedTest extends TestCase {
 	public function testAnEntryThatIsNotTheServiceRefusesAsUnreadable(): void {
 		$this->container->expects($this->once())
 			->method('get')
-			->with(DelegationService::class)
+			->with(DelegationVerdictsInterface::class)
 			->willReturn(new stdClass());
 		$this->logger->expects($this->never())->method('error');
 
@@ -138,8 +140,8 @@ class FlowDelegationCheckFailClosedTest extends TestCase {
 
 		$this->container->method('get')->willReturnCallback(
 			static function (string $id) use ($service): object {
-				if ($id === DelegationService::class) {
-					return $service;
+				if ($id === DelegationVerdictsInterface::class) {
+					return new DelegationVerdicts(delegation: $service);
 				}
 
 				throw new RuntimeException('mapper gone');

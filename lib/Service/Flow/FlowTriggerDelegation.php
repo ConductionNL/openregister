@@ -29,8 +29,8 @@ namespace OCA\OpenRegister\Service\Flow;
 use DateTime;
 use InvalidArgumentException;
 use OCA\OpenRegister\Service\Delegation\DelegationRequest;
-use OCA\OpenRegister\Service\Delegation\DelegationService;
-use OCA\OpenRegister\Service\Delegation\DelegationVerdict;
+use OCA\OpenRegister\Kernel\Contracts\Core\DelegationVerdictsInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\DelegationOutcome;
 use OCP\IUserSession;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
@@ -154,9 +154,9 @@ final class FlowTriggerDelegation {
 	 *
 	 * @param DelegationRequest $request The saver acting as the trigger's identity, now.
 	 *
-	 * @return DelegationVerdict The verdict.
+	 * @return DelegationOutcome The verdict.
 	 */
-	private function delegationVerdict(DelegationRequest $request): DelegationVerdict {
+	private function delegationVerdict(DelegationRequest $request): DelegationOutcome {
 		// Only NOW does the delegation service become load-bearing, and only now
 		// does a resolution failure have to fail closed. Refusing every flow save
 		// because a container could not build a service most saves never touch
@@ -164,18 +164,18 @@ final class FlowTriggerDelegation {
 		// reasoning that makes registry() return null rather than throw.
 		$delegation = $this->delegationService(savedBy: $request->principal, runAs: $request->actingAs);
 
-		return $delegation->verdictFor(request: $request);
+		return $delegation->outcomeFor(request: $request);
 	}//end delegationVerdict()
 
 	/**
 	 * The refusal of a schedule trigger whose saver may not act as its identity.
 	 *
 	 * @param DelegationRequest $request The refused delegation.
-	 * @param DelegationVerdict $verdict Why it was refused.
+	 * @param DelegationOutcome $verdict Why it was refused.
 	 *
 	 * @return InvalidArgumentException The refusal.
 	 */
-	private function delegationRefusal(DelegationRequest $request, DelegationVerdict $verdict): InvalidArgumentException {
+	private function delegationRefusal(DelegationRequest $request, DelegationOutcome $verdict): InvalidArgumentException {
 		// The reason is in the message because the four refusals send the author
 		// to four different places — ask, wait, give up, or find an
 		// administrator. "Not allowed" sends them to all four.
@@ -212,15 +212,15 @@ final class FlowTriggerDelegation {
 	 * @param string $savedBy The saving user.
 	 * @param string $runAs   The identity the trigger names.
 	 *
-	 * @return DelegationService The service.
+	 * @return DelegationVerdictsInterface The service.
 	 *
 	 * @throws InvalidArgumentException When the service cannot be resolved.
 	 *
 	 * @spec openspec/specs/delegation-grants/spec.md
 	 */
-	private function delegationService(string $savedBy, string $runAs): DelegationService {
+	private function delegationService(string $savedBy, string $runAs): DelegationVerdictsInterface {
 		try {
-			return $this->container->get(DelegationService::class);
+			return $this->container->get(DelegationVerdictsInterface::class);
 		} catch (Throwable $e) {
 			$this->logger->error(
 				message: '[FlowTriggerValidator] Could not resolve the delegation service; refusing the delegation: '

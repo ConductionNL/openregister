@@ -36,6 +36,8 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Service\Flow;
 
+use OCA\OpenRegister\Kernel\Contracts\Core\DelegationVerdictsInterface;
+use OCA\OpenRegister\Service\Delegation\DelegationVerdicts;
 use DateTime;
 use OCA\OpenRegister\Db\DelegationGrant;
 use OCA\OpenRegister\Db\FlowRun;
@@ -102,7 +104,7 @@ class FlowConsentParkingTest extends TestCase {
 		}
 
 		$container = $this->createMock(originalClassName: ContainerInterface::class);
-		$container->expects($this->once())->method('get')->with(DelegationService::class)->willReturn($delegation);
+		$container->expects($this->once())->method('get')->with(DelegationVerdictsInterface::class)->willReturn(new DelegationVerdicts(delegation: $delegation));
 
 		return FlowConsentParking::resolved(runs: $mapper, container: $container, logger: new NullLogger());
 	}

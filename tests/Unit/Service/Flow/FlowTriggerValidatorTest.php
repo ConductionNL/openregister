@@ -33,6 +33,8 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Service\Flow;
 
+use OCA\OpenRegister\Kernel\Contracts\Core\DelegationVerdictsInterface;
+use OCA\OpenRegister\Service\Delegation\DelegationVerdicts;
 use InvalidArgumentException;
 use OCA\OpenRegister\Db\DelegationGrant;
 use OCA\OpenRegister\Db\Flow;
@@ -130,12 +132,12 @@ class FlowTriggerValidatorTest extends TestCase {
 					return $session;
 				}
 
-				if ($id === DelegationService::class) {
+				if ($id === DelegationVerdictsInterface::class) {
 					if ($delegationBreaks === true) {
 						throw new RuntimeException('delegation store unavailable');
 					}
 
-					return $delegation;
+					return new DelegationVerdicts(delegation: $delegation);
 				}
 
 				if ($registryResolves === false) {

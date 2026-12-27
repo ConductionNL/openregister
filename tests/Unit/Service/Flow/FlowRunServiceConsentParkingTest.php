@@ -25,6 +25,8 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Service\Flow;
 
+use OCA\OpenRegister\Kernel\Contracts\Core\DelegationVerdictsInterface;
+use OCA\OpenRegister\Service\Delegation\DelegationVerdicts;
 use OCA\OpenRegister\Db\FlowRun;
 use OCA\OpenRegister\Db\FlowRunMapperInterface;
 use OCA\OpenRegister\Service\Delegation\DelegationService;
@@ -82,8 +84,8 @@ class FlowRunServiceConsentParkingTest extends TestCase {
 			}))
 			->willReturn($stored);
 		$container = $this->createMock(ContainerInterface::class);
-		$container->expects($this->once())->method('get')->with(DelegationService::class)
-			->willReturn($this->createMock(DelegationService::class));
+		$container->expects($this->once())->method('get')->with(DelegationVerdictsInterface::class)
+			->willReturn(new DelegationVerdicts(delegation: $this->createMock(originalClassName: DelegationService::class)));
 
 		$run = new FlowRun();
 		$run->setStatus(FlowRun::STATUS_QUEUED);

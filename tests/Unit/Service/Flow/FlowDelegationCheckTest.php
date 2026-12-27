@@ -27,6 +27,8 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Service\Flow;
 
+use OCA\OpenRegister\Kernel\Contracts\Core\DelegationVerdictsInterface;
+use OCA\OpenRegister\Service\Delegation\DelegationVerdicts;
 use OCA\OpenRegister\Db\DelegationGrant;
 use OCA\OpenRegister\Db\Flow;
 use OCA\OpenRegister\Service\Delegation\DelegationRefused;
@@ -117,8 +119,8 @@ class FlowDelegationCheckTest extends TestCase {
 					return $mapper;
 				}
 
-				if ($id === DelegationService::class && $delegation !== null) {
-					return $delegation;
+				if ($id === DelegationVerdictsInterface::class && $delegation !== null) {
+					return new DelegationVerdicts(delegation: $delegation);
 				}
 
 				throw new RuntimeException('not available: ' . $id);

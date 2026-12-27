@@ -23,6 +23,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Service\Flow;
 
 
+use OCA\OpenRegister\Service\Delegation\DelegationVerdicts;
 use InvalidArgumentException;
 use OCA\OpenRegister\Db\DelegationGrant;
 use OCA\OpenRegister\Service\Delegation\DelegationService;
@@ -75,7 +76,7 @@ final class FlowTriggerDelegationTest extends TestCase {
 					throw new RuntimeException('not buildable');
 				}
 
-				return $service;
+				return new DelegationVerdicts(delegation: $service);
 			}
 		);
 
