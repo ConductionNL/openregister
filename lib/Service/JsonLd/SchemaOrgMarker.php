@@ -69,16 +69,12 @@ final class SchemaOrgMarker {
 	 * @return string|null The absolute IRI, or null when the entry is dropped.
 	 */
 	private static function expandEntry(mixed $entry): ?string {
-		if (is_string($entry) === false || $entry === '') {
-			return null;
-		}
-
 		// Compact schema.org CURIE, e.g. `schema:Organization`.
-		if (str_starts_with($entry, 'schema:') === true) {
+		if (is_string($entry) === true && str_starts_with($entry, 'schema:') === true) {
 			return self::schemaOrgIri(term: substr($entry, strlen('schema:')));
 		}
 
-		// Already an absolute IRI — accept as-is.
+		// Already an absolute IRI — accept as-is. A non-string or empty entry never matches.
 		if (AbsoluteIri::matches(value: $entry) === true) {
 			return $entry;
 		}

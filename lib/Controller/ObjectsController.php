@@ -29,6 +29,7 @@ namespace OCA\OpenRegister\Controller;
 
 use OCA\OpenRegister\Controller\Support\CrossTableTargets;
 use OCA\OpenRegister\Controller\Support\RawRequestBody;
+use OCA\OpenRegister\Db\MagicMapper\MagicIdentifierFind;
 use OCA\OpenRegister\Service\Rbac\TokenGrantSource;
 use OCA\OpenRegister\Service\Object\DraftAccess;
 use OCA\OpenRegister\Service\Object\DraftService;
@@ -440,12 +441,10 @@ class ObjectsController extends Controller implements
 	private function trashedContext(ObjectShow $show, ObjectReadOptions $read): array {
 		try {
 			$magicMapper = $this->container->get(\OCA\OpenRegister\Db\MagicMapperInterface::class);
-			return $magicMapper->findAcrossAllSources(
-				identifier: $show->id,
-				includeDeleted: true,
+			return $magicMapper->findAcross(
+				find: new MagicIdentifierFind(identifier: $show->id, includeDeleted: true, registerIdScope: self::numericRegisterScope(show: $show)),
 				_rbac: $read->scoped,
-				_multitenancy: $read->scoped,
-				registerIdScope: self::numericRegisterScope(show: $show)
+				_multitenancy: $read->scoped
 			);
 		} catch (\Throwable $e) {
 			return [];

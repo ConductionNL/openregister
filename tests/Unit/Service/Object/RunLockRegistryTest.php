@@ -24,6 +24,7 @@ use DateInterval;
 use DateTime;
 use OCA\OpenRegister\Db\AuditTrailMapper;
 use OCA\OpenRegister\Db\MagicMapper;
+use OCA\OpenRegister\Db\MagicMapper\MagicIdentifierFind;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\RunObjectLock;
@@ -116,7 +117,7 @@ final class RunLockRegistryTest extends TestCase {
 	 * @return void
 	 */
 	private function resolvesTo(ObjectEntity $object): void {
-		$this->magic->method('findAcrossAllSources')->willReturn(
+		$this->magic->method('findAcross')->willReturn(
 			[
 				'object' => $object,
 				'register' => new Register(),
@@ -199,7 +200,7 @@ final class RunLockRegistryTest extends TestCase {
 	 * @return void
 	 */
 	public function testAFailedReleaseIsSwallowed(): void {
-		$this->magic->method('findAcrossAllSources')->willThrowException(new RuntimeException('gone'));
+		$this->magic->method('findAcross')->willThrowException(new RuntimeException('gone'));
 		$this->rows->method('findByRun')->willReturn([$this->row(self::RUN_A)]);
 
 		$this->assertSame(0, $this->registry()->releaseRunLocks(runUuid: self::RUN_A));
@@ -258,10 +259,10 @@ final class RunLockRegistryTest extends TestCase {
 	 */
 	public function testTheReleaseReadAppliesNoScoping(): void {
 		$seen = [];
-		$this->magic->method('findAcrossAllSources')->willReturnCallback(
-			function (...$args) use (&$seen) {
-				// Positional order: identifier, includeDeleted, _rbac, _multitenancy.
-				$seen = $args;
+		$this->magic->method('findAcross')->willReturnCallback(
+			function (MagicIdentifierFind $find, bool $_rbac=true, bool $_multitenancy=true) use (&$seen) {
+				// The old positional order: identifier, includeDeleted, _rbac, _multitenancy.
+				$seen = [$find->identifier, $find->includeDeleted, $_rbac, $_multitenancy];
 				return [
 					'object' => $this->lockedObject(self::RUN_A),
 					'register' => new Register(),
