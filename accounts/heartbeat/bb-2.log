@@ -11,6 +11,7 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 - 2026-12-26T16:15:41Z bb-2 run-end 25m reason:other: 25m lost to a hung shallow-clone fetch of the state branch; reviewed portaliq#5346 and pipelinq#5722 (both approved); no build story finished stories:portaliq#5225
 - 2026-12-26T16:21:43Z bb-2 end ConductionNL/shillinq#4360 PR #4396 built (option a), waits for review; also reviewed portaliq#5346, pipelinq#5722, pipelinq#5686 (approved)
 - 2026-12-26T16:21:43Z bb-2 run-end 36m reason:other: first 25m lost to a hung shallow-clone fetch of the state branch; then 3 reviews and shillinq#4360 built; time used stories:shillinq#4360,portaliq#5225
+- 2026-12-27T02:35:53Z bb-2 end ConductionNL/shillinq#4396 merged (story #4360), follow-ups noted on the story
 2026-12-26T22:49:31Z bb-2 start
 pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
 - 2026-12-26T22:57:24Z bb-2 end ConductionNL/buildiq#2605 slice PR #2667 (icon fallback tests) into feature/test-coverage
@@ -18,3 +19,6 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 2026-12-26T23:51:05Z bb-2 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
 - 2026-12-27T00:23:47Z bb-2 end ConductionNL/pipelinq#5604,ConductionNL/buildiq#2605 sixteen coverage slices as PRs into feature/test-coverage (pipelinq #5856-#5882, buildiq #2695)
 - 2026-12-27T00:23:47Z bb-2 run-end 32m reason:other: coverage slices kept going, no ready story needed; the review queue was empty or lost to faster reviewers each time stories:pipelinq#5604,buildiq#2605
+2026-12-27T02:50:34Z bb-2 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
+- 2026-12-27T02:53:54Z bb-2 end ConductionNL/stackiq#3027 no new PR: review queue lost to faster reviewers, stackiq slices found already covered, slice released with notes
+- 2026-12-27T02:53:54Z bb-2 run-end 14m reason:other: three reviews and two stories were already taken by siblings, stackiq coverage slices found already tested; stories:stackiq#3027

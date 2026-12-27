@@ -583,3 +583,6 @@ pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present s
 - 2026-12-27T00:42:15Z ag-3 run-end 22m reason:other: stopped after two slices, context heavy stories:integriq#5160,launchpad#4669
 2026-12-27T00:44:04Z ag-4 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
 - 2026-12-27T01:19:36Z ag-4 run-end 36m reason:other: queue empty, ladder reached the coverage stream, stopped at the time limit stories:ConductionNL/hermiq#2604
+2026-12-27T02:42:56Z ag-4 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
+2026-12-27T02:47:03Z ag-4 end ConductionNL/launchpad#4666 verified stored nl/en hero texts, PR #4814
+- 2026-12-27T02:47:03Z ag-4 run-end 25m reason:other: sandbox cannot render pipelinq counts, one story taken to PR stories:ConductionNL/launchpad#4666

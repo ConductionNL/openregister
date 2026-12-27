@@ -135,3 +135,5 @@
 2026-12-26T21:48:28Z rn-3 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
 2026-12-26T22:00:38Z rn-3 end reviews only: approved decidiq#3288,#3289, filinq#3207, keepiq#2519, larpinq#1490
 - 2026-12-26T22:00:38Z rn-3 run-end 25m reason:other: review-queue tooling slow (list timed out); five PRs reviewed and approved, no build slice started stories:none
+2026-12-27T02:47:31Z rn-3 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
+- 2026-12-27T02:50:14Z rn-3 run-end 20m reason:other: auto mode blocked posting a review (I had not read ObjectFolderTree in full); review given back, closed duplicate-loop PR openregister#17699 reopened stories:none
