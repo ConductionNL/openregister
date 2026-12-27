@@ -70,7 +70,23 @@ final class W3cSyntaxSuiteTest extends TestCase {
 	}//end testANegativeTestIsRefused()
 
 	/**
-	 * Every listed test exists in a manifest, and the pass list covers at least 109 positive tests.
+	 * A negative test listed as still accepted is in fact accepted, so the list cannot hold a test
+	 * the parser already refuses and can only shrink.
+	 *
+	 * @param string $file   The test file, relative to the fixtures.
+	 * @param bool   $update Whether it is an update.
+	 *
+	 * @return void
+	 */
+	#[DataProvider('acceptedNegativeTests')]
+	public function testAListedNegativeTestIsStillAccepted(string $file, bool $update): void {
+		$parsed = self::parse(file: $file, update: $update);
+
+		$this->assertArrayHasKey(key: 'form', array: $parsed, message: $file.' is refused now: remove it from negative-accepted.txt');
+	}//end testAListedNegativeTestIsStillAccepted()
+
+	/**
+	 * Every listed test exists in a manifest, the pass list covers at least 109 positive tests and the accepted negatives at most 18.
 	 *
 	 * @return void
 	 */
@@ -84,6 +100,7 @@ final class W3cSyntaxSuiteTest extends TestCase {
 			expected: [],
 			actual: array_values(array_diff(self::listed(name: 'negative-accepted.txt'), array_column(self::manifestTests(kind: 'Negative'), 0)))
 		);
+		$this->assertLessThanOrEqual(expected: 18, actual: count(self::listed(name: 'negative-accepted.txt')));
 	}//end testTheListsNameRealTests()
 
 	/**
@@ -109,6 +126,19 @@ final class W3cSyntaxSuiteTest extends TestCase {
 
 		return self::keyed(tests: array_filter(self::manifestTests(kind: 'Negative'), $refused));
 	}//end negativeTests()
+
+	/**
+	 * The negative tests listed as still accepted.
+	 *
+	 * @return array<string,array{0: string, 1: bool}>
+	 */
+	public static function acceptedNegativeTests(): array {
+		$accepted = self::listed(name: 'negative-accepted.txt');
+
+		$listed = fn (array $test): bool => in_array($test[0], $accepted, true) === true;
+
+		return self::keyed(tests: array_filter(self::manifestTests(kind: 'Negative'), $listed));
+	}//end acceptedNegativeTests()
 
 	/**
 	 * The syntax tests of one kind from the four manifests.
