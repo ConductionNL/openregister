@@ -1235,6 +1235,7 @@ A file property MAY declare the file types it accepts and a largest size. The sy
 - **WHEN** a user saves an object with a PNG image in `bijlage`
 - **THEN** the save is refused with a message that names `bijlage`, the type `image/png` and the accepted type `application/pdf`
 - **AND** no file is stored
+- @e2e exclude behaviour asserted in unit tests, no screen of its own; asserted by phpunit:Service\Object\SaveObject\FileUploadGuardTest::testAPngOnAPdfOnlyPropertyIsRefusedByType
 
 #### Scenario: A file above the size limit is refused
 - **GIVEN** the same property with a largest size of 5 MB
