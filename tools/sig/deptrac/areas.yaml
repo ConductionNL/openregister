@@ -2340,6 +2340,8 @@ deptrac:
         - type: directory
           value: 'lib/Service/Object/MoveAddress[.]php$'
         - type: directory
+          value: 'lib/Service/Object/MoveFitVerdicts[.]php$'
+        - type: directory
           value: 'lib/Service/Object/MoveObject[.]php$'
         - type: directory
           value: 'lib/Service/Object/MoveObjectInterface[.]php$'
