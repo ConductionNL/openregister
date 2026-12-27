@@ -5369,6 +5369,7 @@ Db/SchemaMapper/SchemaDeclarationChecksEvent.php,14,Db,,,0,,Core
 Db/SchemaMapper/SchemaDeclarationOrder.php,43,Db,,,0,,Kernel
 Service/Configuration/SeedReferenceResolver.php,,Service,,,,,Configuration
 Service/Configuration/AppSchemaBySlug.php,,Service,,,,,Configuration
+Service/Configuration/StoredAppConfiguration.php,,Service,,,,,Configuration
 Service/Configuration/SeedSlugs.php,,Service,,,,,Configuration
 Service/Configuration/ListedObjectsPass.php,,Service,,,,,Configuration
 Service/Configuration/SeedReferenceTargets.php,,Service,,,,,Configuration
@@ -6848,3 +6849,9 @@ Service/ObjectSource/SourceListShape.php,,Service,,,,,Integrations
 Service/SearchAnswerRows.php,,Service,,,,,Core
 Listener/GeneratedIdentifierIssuer.php,,Listener,,,,,Core
 Db/Schema/SchemaDocumentMemo.php,,Db,,,,,Kernel
+Notifications/Service/Notification/NoteReach.php,,Notifications,,,,,Notifications
+Service/File/FilePublicShares.php,,Service,,,,,Files
+Service/File/FilePublicationGuard.php,,Service,,,,,Files
+Service/File/FilePublishingParts.php,,Service,,,,,Files
+Service/File/RedactedCopyCustody.php,,Service,,,,,Files
+Db/Schema/JsonColumnValue.php,,Db,,,,,Kernel
