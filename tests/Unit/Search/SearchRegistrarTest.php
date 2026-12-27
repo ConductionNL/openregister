@@ -20,7 +20,7 @@ use OCA\OpenRegister\Kernel\Contracts\Core\ViewFinderInterface;
 use OCA\OpenRegister\Search\Db\ViewMapper;
 use OCA\OpenRegister\Kernel\Contracts\ViewNamingDocumentsInterface;
 use OCA\OpenRegister\Search\Service\ViewNamingDocuments;
-use OCA\OpenRegister\Db\SchemaMapper\SchemaDeclarationChecksEvent;
+use OCA\OpenRegister\Kernel\Contracts\Core\SchemaDeclarationChecksInterface;
 use OCA\OpenRegister\Listener\UniqueHintDeclarationCheckListener;
 use OCA\OpenRegister\Search\Listener\AggregationDeclarationCheckListener;
 use OCA\OpenRegister\Kernel\Contracts\Core\FilterPlaceholdersInterface;
@@ -114,8 +114,8 @@ final class SearchRegistrarTest extends TestCase {
 
 		$this->assertSame(
 			[
-				['event' => SchemaDeclarationChecksEvent::class, 'listener' => AggregationDeclarationCheckListener::class],
-				['event' => SchemaDeclarationChecksEvent::class, 'listener' => UniqueHintDeclarationCheckListener::class],
+				['event' => SchemaDeclarationChecksInterface::class, 'listener' => AggregationDeclarationCheckListener::class],
+				['event' => SchemaDeclarationChecksInterface::class, 'listener' => UniqueHintDeclarationCheckListener::class],
 			],
 			array_map(static fn (array $r): array => ['event' => $r['event'], 'listener' => $r['listener']], $context->listeners)
 		);

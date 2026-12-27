@@ -11,7 +11,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Listener;
 
-use OCA\OpenRegister\Db\SchemaMapper\SchemaDeclarationChecksEvent;
+use OCA\OpenRegister\Kernel\Contracts\Core\SchemaDeclarationChecksInterface;
 use OCA\OpenRegister\Event\DraftDeletedEvent;
 use OCA\OpenRegister\Event\DraftUpdatedEvent;
 use OCA\OpenRegister\Event\ObjectCreatedEvent;
@@ -84,7 +84,7 @@ final class CoreListenerRegistrarTest extends TestCase {
 			'personalTokenGrantRevoked' => ['personalTokenGrantRevoked', [[\OCP\Authentication\Events\TokenInvalidatedEvent::class, \OCA\OpenRegister\Listener\PersonalTokenGrantRevokedListener::class]]],
 			'slotOccupants' => ['slotOccupants', [[\OCA\OpenRegister\Event\PersonLinkedEvent::class, \OCA\OpenRegister\Listener\SlotOccupantAuditListener::class], [\OCA\OpenRegister\Event\PersonLinkUpdatedEvent::class, \OCA\OpenRegister\Listener\SlotOccupantAuditListener::class], [\OCA\OpenRegister\Event\PersonUnlinkedEvent::class, \OCA\OpenRegister\Listener\SlotOccupantAuditListener::class]]],
 			'searchIndex' => ['searchIndex', [[ObjectCreatedEvent::class, \OCA\OpenRegister\Listener\SearchIndexListener::class], [ObjectUpdatedEvent::class, \OCA\OpenRegister\Listener\SearchIndexListener::class], [ObjectDeletedEvent::class, \OCA\OpenRegister\Listener\SearchIndexListener::class]]],
-			'teamResources' => ['teamResources', [[SchemaDeclarationChecksEvent::class, TeamResourcesDeclarationCheckListener::class]]],
+			'teamResources' => ['teamResources', [[SchemaDeclarationChecksInterface::class, TeamResourcesDeclarationCheckListener::class]]],
 		];
 	}//end slots()
 
@@ -143,7 +143,7 @@ final class CoreListenerRegistrarTest extends TestCase {
 	public function testTheTeamResourcesSlotRegistersTheProvider(): void {
 		$context = $this->createMock(IRegistrationContext::class);
 		$context->expects($this->once())->method('registerTeamResourceProvider')->with(ObjectTeamResourceProvider::class);
-		$context->expects($this->once())->method('registerEventListener')->with(SchemaDeclarationChecksEvent::class, TeamResourcesDeclarationCheckListener::class);
+		$context->expects($this->once())->method('registerEventListener')->with(SchemaDeclarationChecksInterface::class, TeamResourcesDeclarationCheckListener::class);
 
 		CoreListenerRegistrar::teamResources(context: $context);
 	}//end testTheTeamResourcesSlotRegistersTheProvider()
