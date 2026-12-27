@@ -92,6 +92,7 @@ use RuntimeException;
  * @uses \OCA\OpenRegister\Service\Rbac\BreakGlassDeclaration
  * @uses \OCA\OpenRegister\Db\Schema\PropertySourceConfigShape
  * @uses \OCA\OpenRegister\Controller\Support\LazyObjectTransfer
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 class ObjectsControllerShowGoldenTest extends TestCase {
 	use AdminFollowsGroups;
