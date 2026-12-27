@@ -389,9 +389,7 @@ class ExampleSetAdminService implements ExampleSetAdminServiceInterface {
 		$plan  = $this->catalogue->gather(set: (string) $run['set']);
 		$hooks = ($this->seeds?->refusals(plan: $plan) ?? []);
 		if ($run['action'] === 'check') {
-			$result = $this->installer->check(input: new ExampleSetInstallInput(plan: $plan, adopt: (array) ($run['adopt'] ?? [])));
-			$result['refusals'] = array_merge($result['refusals'], $hooks);
-			return $this->runRecord->finished(run: $run, result: $result, ok: ($result['refusals'] === []));
+			return $this->performCheck(run: $run, check: ['plan' => $plan, 'hooks' => $hooks]);
 		}
 
 		if ($hooks !== []) {
@@ -400,6 +398,21 @@ class ExampleSetAdminService implements ExampleSetAdminServiceInterface {
 
 		return $this->performInstall(run: $run, install: ['plan' => $plan, 'password' => $password]);
 	}//end perform()
+
+	/**
+	 * Check whether the set can be installed, adding what the seed hooks refuse.
+	 *
+	 * @param array<string, mixed> $run   The running record.
+	 * @param array<string, mixed> $check The gathered `plan` and the seed hooks' `hooks` refusals.
+	 *
+	 * @return array<string, mixed> The finished record.
+	 */
+	private function performCheck(array $run, array $check): array {
+		$input  = new ExampleSetInstallInput(plan: $check['plan'], adopt: (array) ($run['adopt'] ?? []));
+		$result = $this->installer->check(input: $input);
+		$result['refusals'] = array_merge($result['refusals'], $check['hooks']);
+		return $this->runRecord->finished(run: $run, result: $result, ok: ($result['refusals'] === []));
+	}//end performCheck()
 
 	/**
 	 * Remove the set and undo its hardening, registration and seed hooks.
