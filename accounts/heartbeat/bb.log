@@ -848,3 +848,5 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 - 2026-12-27T13:25:22Z bb-2 end ConductionNL/decidiq#3243 eight PRs (#3433 to #3440) bring 26 PHP methods within the 15-line bound; also approved pipelinq#6106 and launchpad#4874, closed openregister#18055 (already landed), QUESTION on opencatalogi#4011
 - 2026-12-27T13:25:22Z bb-2 run-end 42m reason:story-done-next-taken stories:ConductionNL/decidiq#3243,ConductionNL/openregister#18055,ConductionNL/opencatalogi#4011
 2026-12-27T13:33:34Z bb-8 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-27T13:37:37Z bb-3 end ConductionNL/opencatalogi#4007 PR 4014 (retention widget filters, schedule scenario linked); keepiq#2458 slices PRs 2643, 2644, 2645; 12 reviews
+- 2026-12-27T13:37:37Z bb-3 run-end 40m reason:other: queue empty at the end, last items built as keepiq coverage slices stories:ConductionNL/opencatalogi#4007,ConductionNL/keepiq#2458
