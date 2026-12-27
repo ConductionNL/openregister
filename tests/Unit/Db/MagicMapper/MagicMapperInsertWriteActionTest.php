@@ -57,10 +57,10 @@ class MagicMapperInsertWriteActionTest extends TestCase {
 		$mapper = $this->mapper(events: $events);
 		$action = new ReflectionProperty(MagicMapper::class, 'lastWriteAction');
 
-		$mapper->method('insertObjectEntity')->willReturnCallback(
-			function (ObjectEntity $entity) use ($mapper, $action): ObjectEntity {
+		$mapper->method('insertObjectIn')->willReturnCallback(
+			function (RegisterSchema $table, MagicObjectInsert $insert) use ($mapper, $action): ObjectEntity {
 				$action->setValue($mapper, 'create');
-				return $entity;
+				return $insert->entity;
 			}
 		);
 
@@ -84,10 +84,10 @@ class MagicMapperInsertWriteActionTest extends TestCase {
 		$mapper = $this->mapper(events: $events);
 		$action = new ReflectionProperty(MagicMapper::class, 'lastWriteAction');
 
-		$mapper->method('insertObjectEntity')->willReturnCallback(
-			function (ObjectEntity $entity) use ($mapper, $action): ObjectEntity {
+		$mapper->method('insertObjectIn')->willReturnCallback(
+			function (RegisterSchema $table, MagicObjectInsert $insert) use ($mapper, $action): ObjectEntity {
 				$action->setValue($mapper, 'update');
-				return $entity;
+				return $insert->entity;
 			}
 		);
 
@@ -118,7 +118,7 @@ class MagicMapperInsertWriteActionTest extends TestCase {
 					),
 				]
 			)
-			->onlyMethods(['insertObjectEntity'])
+			->onlyMethods(['insertObjectIn'])
 			->getMock();
 	}//end mapper()
 

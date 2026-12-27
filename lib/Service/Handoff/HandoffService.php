@@ -287,11 +287,9 @@ class HandoffService implements HandoffServiceInterface {
 	 * drain it), so `whenUnavailable: queue` answers provider-unavailable here.
 	 * Both audit rows carry the actor `app:<appId>`.
 	 *
-	 * @param string $appId     The declaring app's id.
-	 * @param string $register  The source register slug or id.
-	 * @param string $schema    The source schema slug or id.
-	 * @param string $id        The source object id/uuid.
-	 * @param string $handoffId The declared handoff entry id.
+	 * @param string           $appId     The declaring app's id.
+	 * @param HandoffSourceRef $source    The source object: its register, schema and id.
+	 * @param string           $handoffId The declared handoff entry id.
 	 *
 	 * @return array<string, mixed> `{status: executed, target: {...}, correlationId}`.
 	 *
@@ -304,7 +302,7 @@ class HandoffService implements HandoffServiceInterface {
 	 * @spec openspec/specs/semantic-object-handoff/spec.md#requirement-an-unattended-handoff-runs-as-the-app-that-declared-it
 	 */
 	#[\Override]
-	public function executeAsApp(string $appId, string $register, string $schema, string $id, string $handoffId): array {
+	public function executeAsApp(string $appId, HandoffSourceRef $source, string $handoffId): array {
 		if (AppPrincipalContext::current() !== $appId || (new OrganisationContext())->current() === null) {
 			throw new NotAuthorizedException(
 				message: sprintf('An unattended handoff must run inside ObjectService::runForOrganisationAsApp() as app "%s".', $appId)
@@ -312,7 +310,7 @@ class HandoffService implements HandoffServiceInterface {
 		}
 
 		$request = new HandoffRequest(
-			source: new HandoffSourceRef(register: $register, schema: $schema, id: $id),
+			source: $source,
 			handoffId: $handoffId,
 			deferred: false,
 			correlationId: Uuid::v4()->toRfc4122(),
