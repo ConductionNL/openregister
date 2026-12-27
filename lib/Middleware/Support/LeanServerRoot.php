@@ -128,8 +128,7 @@ final class LeanServerRoot {
 	 * @return int|null The index of its `$SERVERROOT` token, or null when none starts here.
 	 */
 	private static function serverRootEnd(array $tokens, int $start): ?int {
-		$name = $tokens[$start]->text;
-		if (($tokens[$start]->is([T_STRING, T_NAME_FULLY_QUALIFIED]) === false) || ltrim($name, '\\') !== 'OC') {
+		if (self::isOcClass(token: $tokens[$start]) === false) {
 			return null;
 		}
 
@@ -139,12 +138,36 @@ final class LeanServerRoot {
 		}
 
 		$variable = self::nextSignificant(tokens: $tokens, from: ($next + 1));
-		if ($variable === null || $tokens[$variable]->is(T_VARIABLE) === false || $tokens[$variable]->text !== '$SERVERROOT') {
-			return null;
+
+		if (self::isServerRootAt(tokens: $tokens, index: $variable) === true) {
+			return $variable;
 		}
 
-		return $variable;
+		return null;
 	}//end serverRootEnd()
+
+	/**
+	 * Whether a token names the `OC` class, with or without a leading backslash.
+	 *
+	 * @param \PhpToken $token The token.
+	 *
+	 * @return bool
+	 */
+	private static function isOcClass(\PhpToken $token): bool {
+		return $token->is([T_STRING, T_NAME_FULLY_QUALIFIED]) === true && ltrim($token->text, '\\') === 'OC';
+	}//end isOcClass()
+
+	/**
+	 * Whether the token at an index is the `$SERVERROOT` variable.
+	 *
+	 * @param list<\PhpToken> $tokens The tokens.
+	 * @param int|null        $index  The token to look at, if there is one.
+	 *
+	 * @return bool
+	 */
+	private static function isServerRootAt(array $tokens, ?int $index): bool {
+		return $index !== null && $tokens[$index]->is(T_VARIABLE) === true && $tokens[$index]->text === '$SERVERROOT';
+	}//end isServerRootAt()
 
 	/**
 	 * The next token that is not whitespace or a comment.
