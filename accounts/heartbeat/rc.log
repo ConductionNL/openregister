@@ -1031,3 +1031,9 @@ pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=prese
 2026-12-27T18:17:07Z rc-8 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-27T18:22:44Z rc-7 end ConductionNL/portaliq#5380 log block unblocked: keepiq#2666 makes credentialLog a row action, #5632 hides the logged action from row buttons; render still open (portal password)
 - 2026-12-27T18:22:44Z rc-7 run-end 12m reason:other: render needs a portal sign-in, claim kept stories:ConductionNL/portaliq#5380,ConductionNL/keepiq#2665
+2026-12-27T18:25:38Z rc-8 end ConductionNL/keepiq#2456 reveal-once browser test on portaliq branch feature/2456/handover-reveal-e2e, not yet green (stack dev-login 404)
+- 2026-12-27T18:25:38Z rc-8 run-end 42m reason:other: time used, story continues on its branch stories:ConductionNL/keepiq#2456
+2026-12-27T18:22:44Z rc-7 end ConductionNL/portaliq#5380 log block unblocked: keepiq#2666 makes credentialLog a row action, #5632 hides the logged action from row buttons; render still open (portal password)
+- 2026-12-27T18:22:44Z rc-7 run-end 12m reason:other: render needs a portal sign-in, claim kept stories:ConductionNL/portaliq#5380,ConductionNL/keepiq#2665
+- 2026-12-27T18:35:09Z rc-2 start
+pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
