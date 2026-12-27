@@ -1088,3 +1088,4 @@ pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=prese
 2026-12-27T19:35:51Z rc-6 end ConductionNL/hermiq#2605 nine slice PRs #2829-#2838 into feature/refactoring; ConductionNL/portaliq#5505 reviewed (APPROVE)
 - 2026-12-27T19:35:51Z rc-6 run-end 39m reason:other: ladder worked to the end of the time budget; story-done-next-taken for nextcloud-vue#3716 (PR #3723) and ten hermiq refactor slices stories:ConductionNL/nextcloud-vue#3716,ConductionNL/hermiq#2605,ConductionNL/workspace-demo#392,ConductionNL/pipelinq#6075,ConductionNL/openregister#18775
 - 2026-12-27T19:44:06Z rc-2 run-end 10m reason:other: the 4224 seed command and two 4223 coverage slices are in PRs (shillinq#4741, #4742, #4743); the session clock showed only 10 of 45 minutes, so this line may understate the run stories:ConductionNL/shillinq#4224,ConductionNL/shillinq#4223
+2026-12-27T19:42:30Z rc-3 start pat-check rc as=Rubenclaude-conduction verdict=NO-GRAPHQL
