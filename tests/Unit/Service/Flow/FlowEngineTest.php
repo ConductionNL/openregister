@@ -327,6 +327,9 @@ class FlowEngineTest extends TestCase {
 		$this->assertNotContains('done', $dispatcher->dispatched, 'A starved join must never fire.');
 	}//end testAJoinNeverFiresWhenOnlyOneBranchCanArrive()
 
+	/**
+	 * @spec openspec/specs/flow-rule-parity/spec.md#scenario-an-unperformable-step-fails-rather-than-passes
+	 */
 	public function testOnErrorStopHaltsTheRunAndRecordsTheFailure(): void {
 		$dispatcher = new RecordingDispatcher(failOn: 'first');
 		$flow = $this->linearFlow();
