@@ -211,6 +211,8 @@ final class AggregationBatch {
 	 * @param array<string, mixed> $read One entry of the list.
 	 *
 	 * @return bool
+	 *
+	 * @spec openspec/specs/aggregation-api/spec.md#requirement-aggregation-reads-can-be-asked-in-one-request
 	 */
 	private static function namesRegisterAndSchema(array $read): bool {
 		return self::isReference(value: ($read['register'] ?? null)) === true

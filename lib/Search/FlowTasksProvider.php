@@ -267,6 +267,8 @@ class FlowTasksProvider implements IFilteringProvider {
 	 * @param array<string, mixed> $row An inbox row.
 	 *
 	 * @return string|null The link, or null when there is none.
+	 *
+	 * @spec openspec/specs/unified-search-provider/spec.md#requirement-nextcloud-search-finds-the-flow-tasks-a-user-may-see
 	 */
 	private function deepLink(array $row): ?string {
 		if ($this->deepLinks === null || self::namesNumericIds(row: $row) === false) {
@@ -286,6 +288,8 @@ class FlowTasksProvider implements IFilteringProvider {
 	 * @param array<string, mixed> $row An inbox row.
 	 *
 	 * @return bool
+	 *
+	 * @spec openspec/specs/unified-search-provider/spec.md#requirement-nextcloud-search-finds-the-flow-tasks-a-user-may-see
 	 */
 	private static function namesNumericIds(array $row): bool {
 		return is_numeric($row['registerId'] ?? null) === true && is_numeric($row['schemaId'] ?? null) === true;

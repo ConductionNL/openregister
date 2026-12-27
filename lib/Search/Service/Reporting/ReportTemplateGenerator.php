@@ -237,6 +237,8 @@ class ReportTemplateGenerator {
 	 * @param mixed $section The section.
 	 *
 	 * @return string The type.
+	 *
+	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-configurable-report-templates
 	 */
 	private static function sectionType(mixed $section): string {
 		if (is_array($section) === false) {
