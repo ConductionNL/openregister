@@ -1353,3 +1353,6 @@ pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present
 2026-12-27T07:02:53Z dd-8 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
 2026-12-27T07:14:08Z dd-4 end ConductionNL/openregister#16984 two complexity slices opened (#18551, #18554); reviews: approved #18047 #18049 #18050 #18057 #18062 #18064, changes #18054, fixed #18069; draft story #18557 opened
 - 2026-12-27T07:14:08Z dd-4 run-end 38m reason:other: review queue fully claimed by others, two cleanup slices done stories:ConductionNL/openregister#16984,ConductionNL/openregister#18557
+2026-12-27T07:20:58Z dd-2 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
+2026-12-27T07:08:07Z dd-3 end ConductionNL/openregister#16984 ExpiryDeclaration slice in PR #18563; IterateNode left to dd-7 (#18531)
+- 2026-12-27T07:08:07Z dd-3 run-end 45m reason:other: time used, slice PR opened stories:ConductionNL/openregister#16984
