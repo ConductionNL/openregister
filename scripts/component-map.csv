@@ -2448,6 +2448,7 @@ Service/Credential/CredentialUpstreamException.php,6,Service,Integrations,Integr
 Service/Credential/DoriathApplicationRegistrar.php,111,Service,Platform,Platform/Service/Credential/DoriathApplicationRegistrar.php,2,,Integrations
 Service/Credential/DoriathCredentialStore.php,156,Service,Integrations,Integrations/Service/Credential/DoriathCredentialStore.php,0,,Integrations
 Service/Credential/GitHubAppInstallationTokens.php,367,Service,Integrations,Integrations/Service/Credential/GitHubAppInstallationTokens.php,0,,Integrations
+Service/Credential/HmacSecretMatch.php,,Service,,,,,Integrations
 Service/Credential/NextcloudVaultCredentialStore.php,47,Service,Integrations,Integrations/Service/Credential/NextcloudVaultCredentialStore.php,0,,Integrations
 Service/Credential/VaultBacklogMigrator.php,110,Service,Integrations,Integrations/Service/Credential/VaultBacklogMigrator.php,0,,Integrations
 Service/Credential/OAuth2AccountIdentity.php,68,Service,Integrations,Integrations/Service/Credential/OAuth2AccountIdentity.php,0,,Integrations
@@ -2534,12 +2535,12 @@ Service/Deletion/DestructionScopeReader.php,38,Service,Service,Service/Deletion/
 Service/Deletion/DestructionScopeService.php,175,Service,Service,Service/Deletion/DestructionScopeService.php,1,141,Core
 Service/Deletion/RetentionClockService.php,140,Service,Compliance,Compliance/Service/Deletion/RetentionClockService.php,0,199,Core
 Service/DemoDataService.php,116,Service,Configuration,Configuration/Service/DemoDataService.php,0,,Configuration
-Service/Dmn/DecisionEvaluationException.php,18,Service,Flows,Flows/Service/Dmn/DecisionEvaluationException.php,8,,Kernel
+Service/Dmn/DecisionEvaluationException.php,18,Service,Flows,Flows/Service/Dmn/DecisionEvaluationException.php,8,,Processes
 Service/Dmn/DecisionTableBulkGuard.php,81,Service,Flows,Flows/Service/Dmn/DecisionTableBulkGuard.php,0,305,Processes
-Service/Dmn/DecisionTableEvaluator.php,184,Service,Flows,Flows/Service/Dmn/DecisionTableEvaluator.php,36,,Kernel
+Service/Dmn/DecisionTableEvaluator.php,184,Service,Flows,Flows/Service/Dmn/DecisionTableEvaluator.php,36,,Processes
 Service/Dmn/DecisionTableStore.php,89,Service,Flows,Flows/Service/Dmn/DecisionTableStore.php,15,,Processes
 Service/Dmn/DecisionTableValidator.php,138,Service,Flows,Flows/Service/Dmn/DecisionTableValidator.php,0,,Processes
-Service/Dmn/UnaryTestEvaluator.php,177,Service,Flows,Flows/Service/Dmn/UnaryTestEvaluator.php,2,,Kernel
+Service/Dmn/UnaryTestEvaluator.php,177,Service,Flows,Flows/Service/Dmn/UnaryTestEvaluator.php,2,,Processes
 Service/DsarErasureRun.php,33,Service,Compliance,Compliance/Service/DsarErasureRun.php,0,,Compliance
 Service/DsarErasureStep.php,,Service,Compliance,Compliance/Service/DsarErasureStep.php,0,,Compliance
 Service/DsarService.php,284,Service,Compliance,Compliance/Service/DsarService.php,1,,Compliance
@@ -2681,7 +2682,7 @@ Service/File/FilePropertyRules.php,44,Service,Service,Service/File/FilePropertyR
 Service/File/FilePublishingHandler.php,251,Service,Work,Work/Service/File/FilePublishingHandler.php,0,45,Files
 Service/File/FileTarget.php,,Service,,,,,Kernel
 Service/File/FileUpload.php,,Service,,,,,Kernel
-Service/File/FileValidationHandler.php,183,Service,Service,Service/File/FileValidationHandler.php,0,138,Files
+Service/File/FileValidationHandler.php,183,Service,Service,Service/File/FileValidationHandler.php,0,138,Core
 Service/File/FileVersioningHandler.php,139,Service,Service,Service/File/FileVersioningHandler.php,0,201,Files
 Service/File/FolderManagementHandler.php,636,Service,Service,Service/File/FolderManagementHandler.php,0,31,Core
 Service/File/FolderBindActor.php,,Service,,,,,Core
@@ -4602,7 +4603,7 @@ Db/Translation/LanguageCoverageCheck.php,,Db,,,,,Core
 Db/Translation/TranslationCoverageInterface.php,,Db,,,,,Core
 Db/Translation/TranslationRowsInterface.php,,Db,,,,,Core
 Db/TranslationBackfillScope.php,,Db,,,,,Core
-Db/TranslationEdit.php,,Db,,,,,Core
+Kernel/Contracts/Core/TranslationEdit.php,,Kernel,,,,,Core
 Db/TranslationFilter.php,,Db,,,,,Core
 Db/TranslationMapperInterface.php,,Db,,,,,Core
 Db/TranslationSlot.php,,Db,,,,,Kernel
@@ -4734,7 +4735,7 @@ Service/AvgRetentionPassInterface.php,,Service,,,,,Compliance
 Service/BookmarkLinkServiceInterface.php,,Service,,,,,Integrations
 Service/BookmarkSearch.php,,Service,,,,,Integrations
 Service/BulkActionRegistryInterface.php,,Service,,,,,Processes
-Service/BulkTranslationServiceInterface.php,,Service,,,,,Core
+Kernel/Contracts/Core/BulkTranslationServiceInterface.php,,Kernel,,,,,Core
 Service/CalculationRun.php,,Service,,,,,Configuration
 Service/CalendarEventKey.php,,Service,,,,,Integrations
 Service/CalendarLinkServiceInterface.php,,Service,,,,,Integrations
@@ -4830,7 +4831,7 @@ Service/MappingServiceInterface.php,,Service,,,,,Integrations
 Service/MappingTwigSandbox.php,,Service,,,,,Integrations
 Service/McpCatalogSummaries.php,,Service,,,,,Configuration
 Service/MdiIconSvg.php,,Service,,,,,Core
-Service/MdiIconSvgInterface.php,,Service,,,,,Core
+Kernel/Contracts/Core/MdiIconSvgInterface.php,,Kernel,,,,,Core
 Service/MigrationPackServiceInterface.php,,Service,,,,,Configuration
 Service/MigrationServiceInterface.php,,Service,,,,,Configuration
 Service/BlobStorageMigrationInterface.php,,Service,,,,,Configuration
@@ -5374,6 +5375,9 @@ Db/SchemaMapper/ReferenceLoopCheck.php,29,Db,,,0,,Processes
 Db/SchemaMapper/SchemaDeclarationChecksEvent.php,14,Db,,,0,,Core
 Db/SchemaMapper/SchemaDeclarationOrder.php,43,Db,,,0,,Kernel
 Service/Configuration/SeedReferenceResolver.php,,Service,,,,,Configuration
+Service/Configuration/AppImportJobRun.php,,Service,,,,,Configuration
+Service/Configuration/SeedImportLog.php,,Service,,,,,Configuration
+Service/Configuration/ListedObjectLookup.php,,Service,,,,,Configuration
 Service/Configuration/ExternalSeedTarget.php,,Service,,,,,Configuration
 Service/Configuration/AppSchemaBySlug.php,,Service,,,,,Configuration
 Service/Configuration/StoredAppConfiguration.php,,Service,,,,,Configuration
@@ -5939,9 +5943,9 @@ Kernel/Contracts/StoredFlowWriterInterface.php,,Kernel,,,,,Kernel
 Service/Sync/SourceHarvester.php,,Service,,,,,Integrations
 Service/Flow/ScheduleIdentityCheck.php,,Service,,,,,Processes
 Service/Flow/StoredFlowWriter.php,,Service,,,,,Processes
-Service/Dmn/UnaryTestValue.php,,Service,,,,,Kernel
-Service/Dmn/ResolvedInputs.php,,Service,,,,,Kernel
-Service/Dmn/RuleMatch.php,,Service,,,,,Kernel
+Service/Dmn/UnaryTestValue.php,,Service,,,,,Processes
+Service/Dmn/ResolvedInputs.php,,Service,,,,,Processes
+Service/Dmn/RuleMatch.php,,Service,,,,,Processes
 Service/Dmn/Interchange/DmnExport.php,,Service,,,,,Processes
 Service/Dmn/Interchange/DmnImport.php,,Service,,,,,Processes
 Service/Dmn/Interchange/DmnImportColumns.php,,Service,,,,,Processes
@@ -6858,6 +6862,7 @@ Service/ObjectSource/SourceListShape.php,,Service,,,,,Integrations
 Service/SearchAnswerRows.php,,Service,,,,,Core
 Listener/GeneratedIdentifierIssuer.php,,Listener,,,,,Core
 Db/Schema/SchemaDocumentMemo.php,,Db,,,,,Kernel
+Controller/Support/RecordPdfRefusals.php,,Controller,,,,,Configuration
 Notifications/Service/Notification/NoteReach.php,,Notifications,,,,,Notifications
 Service/File/FilePublicShares.php,,Service,,,,,Files
 Service/File/FilePublicationGuard.php,,Service,,,,,Files
@@ -6869,4 +6874,8 @@ Db/Schema/EnabledAnnotation.php,,Db,,,,,Kernel
 Controller/Support/DsarCaseResponses.php,,Controller,,,,,Compliance
 Controller/Support/DsarCaseSeams.php,,Controller,,,,,Compliance
 Controller/Support/DsarNewCasePayload.php,,Controller,,,,,Compliance
+Service/Credential/CredentialMinting.php,,Service,,,,,Integrations
 Db/Schema/EnabledAnnotation.php,,Db,,,,,Kernel
+Controller/Support/FederatedConfigInstall.php,,Controller,,,,,Configuration
+Controller/Support/FederatedConfigPublish.php,,Controller,,,,,Configuration
+Controller/Support/FederatedTrustUpdate.php,,Controller,,,,,Configuration

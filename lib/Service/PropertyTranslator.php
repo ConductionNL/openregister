@@ -28,7 +28,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Service;
 
 use OCA\OpenRegister\Db\Translation;
-use OCA\OpenRegister\Db\TranslationEdit;
+use OCA\OpenRegister\Kernel\Contracts\Core\TranslationEdit;
 use OCA\OpenRegister\Service\Translation\DetailedTranslationProviderInterface;
 use OCA\OpenRegister\Service\Translation\TranslationOutcome;
 use OCA\OpenRegister\Service\Translation\TranslationProviderInterface;

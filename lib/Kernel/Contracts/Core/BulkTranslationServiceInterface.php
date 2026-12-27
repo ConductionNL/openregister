@@ -7,7 +7,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  *
  * @category Service
- * @package  OCA\OpenRegister\Service
+ * @package  OCA\OpenRegister\Kernel\Contracts\Core
  *
  * @author    Conduction Development Team <dev@conduction.nl>
  * @copyright 2026 Conduction B.V.
@@ -20,10 +20,15 @@
 
 declare(strict_types=1);
 
-namespace OCA\OpenRegister\Service;
+namespace OCA\OpenRegister\Kernel\Contracts\Core;
+
+use OCA\OpenRegister\Service\ObjectTranslationRequest;
 
 /**
  * The methods of BulkTranslationService that callers outside the Service component use.
+ *
+ * A Kernel contract, so the translation controller and the bindings depend on no
+ * other component to reach the bulk translation.
  */
 interface BulkTranslationServiceInterface {
 

@@ -17,6 +17,7 @@ namespace OCA\OpenRegister\Tests\Unit\Controller;
 
 use DateTime;
 use OCA\OpenRegister\Controller\ObjectsSharedWithMeController;
+use OCA\OpenRegister\Controller\Support\SharedWithMeRows;
 use OCA\OpenRegister\Db\MagicMapperInterface;
 use OCA\OpenRegister\Db\MagicMapper\MagicIdentifierFind;
 use OCA\OpenRegister\Db\ObjectEntity;
@@ -130,7 +131,7 @@ final class ObjectsSharedWithMeControllerTest extends TestCase {
 			request: $request,
 			session: $session,
 			grants: $grants,
-			objects: $objects,
+			rows: new SharedWithMeRows(objects: $objects),
 			logger: $this->createMock(LoggerInterface::class)
 		);
 	}//end controller()
@@ -239,7 +240,7 @@ final class ObjectsSharedWithMeControllerTest extends TestCase {
 			request: $this->createMock(IRequest::class),
 			session: $session,
 			grants: $grants,
-			objects: $objects,
+			rows: new SharedWithMeRows(objects: $objects),
 			logger: $this->createMock(LoggerInterface::class)
 		))->index();
 
