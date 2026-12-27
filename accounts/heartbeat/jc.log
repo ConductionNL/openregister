@@ -812,6 +812,8 @@ pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present
 - 2026-12-27T06:32:18Z jc-1 end ConductionNL/opencatalogi#3895 slices adopt-apphost (#3993), entity-typescript-models (#3994), public-and-community-surface (#3995)
 - 2026-12-27T06:32:53Z jc-1 run-end 30m reason:other: sandbox clock stalled, four coverage slices pushed stories:ConductionNL/opencatalogi#3895
 2026-12-27T06:31:30Z jc-2 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
+2026-12-27T06:54:21Z jc-2 end ConductionNL/openregister#16962 slice PR #18544: 35 units to McCabe 5 or less
+- 2026-12-27T06:54:21Z jc-2 run-end 24m reason:other: PR is already 35 units large and stays reviewable; further slices left free stories:ConductionNL/openregister#16962
 2026-12-27T06:45:19Z jc-7 end ConductionNL/opencatalogi#3888 reviewed #3976, live run on NC 35 + OR 2.2.0-beta.11, two defects fixed in #3992; claim kept
 2026-12-27T06:45:19Z jc-7 end ConductionNL/openregister#16981 ReferencedAddressNotifier slice duplicated dd-8's #18310, closed mine (#18534) and approved #18310
 2026-12-27T06:45:19Z jc-7 reviews approved openregister#18310,#18524,#18525,#18526,#18527,#18528,#18529,#18530,#18533 and opencatalogi#3976
@@ -821,3 +823,5 @@ pat-check jc3 as=juanclaude-conduction expected=none pat=present source=PAT type
 - 2026-12-27T06:45:16Z jc-3 end ConductionNL/pipelinq#5957 three unit-test slices (#6029, #6030, #6031); .github#1269 measurement PR openregister#18542 queued
 - 2026-12-27T06:45:16Z jc-3 run-end 15m reason:other: CI backlog, work pushed as draft/progress notes stories:ConductionNL/pipelinq#5957,ConductionNL/.github#1269
 2026-12-27T06:46:05Z jc-4 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
+2026-12-27T06:55:31Z jc-8 end ConductionNL/.github#1271 PR .github#1273 (serve.sh front-controller router, pretty URLs answer like index.php); thematiq#3754 PR thematiq#3879 (set panel "Builds on" was empty live: entry lacked extends; e2e + axe on stack); openregister#16981 PRs #18545 FormatFactory 16->12, #18552 DestructionServices 15->10; reviews: thematiq#3876 FIXED, thematiq#3869 FIXED, filinq#3274/#3272/#3269 conflicts FIXED, integriq#5497 APPROVE, integriq#5491 APPROVE
+- 2026-12-27T06:55:31Z jc-8 run-end 43m reason:other: 45-minute budget used stories:ConductionNL/.github#1271,ConductionNL/thematiq#3754,ConductionNL/openregister#16981
