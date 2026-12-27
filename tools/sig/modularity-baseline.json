@@ -771,7 +771,6 @@
   "lib/Kernel/Contracts/Notifications/NotificationStatisticsInterface.php",
   "lib/Kernel/Contracts/Notifications/ObjectFollowsInterface.php",
   "lib/Kernel/Contracts/Notifications/ObjectTimelineInterface.php",
-  "lib/Kernel/Contracts/Notifications/ObjectWatchersInterface.php",
   "lib/Kernel/Contracts/Notifications/OverdueTaskSourceInterface.php",
   "lib/Kernel/Contracts/Notifications/PartyRecipientsInterface.php",
   "lib/Kernel/Contracts/Notifications/ScheduledMessageDeliveryInterface.php",
@@ -1153,7 +1152,6 @@
   "lib/Service/Interaction/AddressedObject.php",
   "lib/Service/Interaction/ReadStateService.php",
   "lib/Service/Interaction/ReadStateServiceInterface.php",
-  "lib/Service/Interaction/WatcherService.php",
   "lib/Service/LanguageServiceInterface.php",
   "lib/Service/Lifecycle/StateFieldLists.php",
   "lib/Service/Lifecycle/StateFieldRules.php",
@@ -1285,7 +1283,7 @@
   "lib/Service/SecurityService.php",
   "lib/Service/ServiceBootstrap.php",
   "lib/Service/SettingsServiceInterface.php",
-  "lib/Service/SharedMasterDataService.php",
+  "lib/Service/SharedMasterDataServiceInterface.php",
   "lib/Service/Sharing/AccessLinkMintGuard.php",
   "lib/Service/Sharing/AccessLinkService.php",
   "lib/Service/Sharing/AccessLinkTerms.php",
@@ -1324,11 +1322,11 @@
  "exposed_loc": {
   "Compliance": 638,
   "Configuration": 121,
-  "Core": 17326,
+  "Core": 17075,
   "Files": 264,
-  "Integrations": 2056,
-  "Kernel": 14147,
-  "Notifications": 894,
+  "Integrations": 2031,
+  "Kernel": 14159,
+  "Notifications": 578,
   "Platform": 0,
   "Processes": 615,
   "Search": 346
@@ -2134,7 +2132,7 @@
   "lib/Support/RouteUrlTemplate.php",
   "lib/Support/UnknownFilterKeys.php"
  ],
- "kernel_loc": 16992,
- "total_loc": 599445,
+ "kernel_loc": 17004,
+ "total_loc": 602077,
  "violation_degree": 0.0018
 }
