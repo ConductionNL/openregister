@@ -16,3 +16,5 @@
 - 2026-12-27T05:24:03Z bb-6 run-end 14m reason:other: one coverage slice pushed; session stopped early stories:ConductionNL/pipelinq#5604
 2026-12-27T06:18:26Z bb-6 start
 - pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
+2026-12-27T06:40:58Z bb-6 end ConductionNL/portaliq#5104 cost per month widget and billing address on PR #5514, shillinq#4558; zip of a year still open
+- 2026-12-27T06:40:58Z bb-6 run-end 28m reason:other: zip of a year needs a shell blob-download API and a shillinq file endpoint, too big to start safely in the time left; progress pushed, claim kept stories:ConductionNL/portaliq#5104

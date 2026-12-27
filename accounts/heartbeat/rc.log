@@ -736,3 +736,19 @@ pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=prese
 - 2026-12-27T06:23:13Z rc-8 run-end 6m reason:other: 45-minute window used, story continues on its draft PR stories:ConductionNL/stackiq#3250,ConductionNL/stackiq#3021
 2026-12-27T06:26:37Z rc-6 end ConductionNL/launchpad#4672 seven unit-test slices (#4849-#4855); planninq#1812 fixed by #4 PR 1814 (gates 66 and 122 green locally), claim kept
 - 2026-12-27T06:26:37Z rc-6 run-end 24m reason:other: no reviewable PR left and no further buildable gap found with the tools at hand stories:ConductionNL/planninq#1812,ConductionNL/launchpad#4672
+2026-12-27T06:47:44Z rc-7 end ConductionNL/hydra#872 16 sources in 6 template sets plus demo sources via DemoDataService on integriq#5463 (draft, claim kept)
+- 2026-12-27T06:47:44Z rc-7 run-end 37m reason:other: time used, story continues next run stories:ConductionNL/hydra#872
+2026-12-27T06:42:36Z rc-3 start
+pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
+- 2026-12-27T06:57:54Z rc-3 run-end 46m reason:other: stack built and collection diagnosed, fix next run stories:ConductionNL/integriq#5177
+2026-12-27T06:57:54Z rc-3 end ConductionNL/integriq#5177 diagnosed sub-flow outcome roll-up
+2026-12-27T06:50:00Z rc-4 start
+pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
+2026-12-27T06:52:55Z rc-8 note the earlier rc-8 run-end at 6m was written by mistake mid-run; this run continued, the lines below are its real end
+2026-12-27T06:52:55Z rc-8 end ConductionNL/stackiq#3250 ready as stackiq#3255 (agreement ticket, tests, OpenSpec change, psalm stub, ratchet clean); approver name split to pipelinq#6013
+2026-12-27T06:52:55Z rc-8 end ConductionNL/learniq#3730 ready as learniq#3746 (criterion weight counts in the mark; gate 122 clean locally); took over rc-2's stale claim
+2026-12-27T06:52:55Z rc-8 end reviews: openregister#17246 CHANGES (Revoke dialog gets no row id; library story nextcloud-vue#3708); pipelinq#5589 promotion unclaimed (no checks on head); stackiq#3018 relabelled in-review; stackiq#3021 ready label dropped (needs-ruben); pipelinq#5728 N-Z list confirmed
+- 2026-12-27T06:52:55Z rc-8 run-end 36m reason:other: 45-minute window nearly used, both stories handed to review stories:ConductionNL/stackiq#3250,ConductionNL/learniq#3730,ConductionNL/openregister#17246
+2026-12-27T06:54:18Z rc-8 note after run-end: also reviewed keepiq#2600 APPROVE (refactor slice, behaviour preserved)
+2026-12-27T06:55:13Z rc-5 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
+2026-12-27T06:55:18Z rc-8 note after run-end: also reviewed planninq#1808 APPROVE (creation dialog test slice); run ends at 39m
