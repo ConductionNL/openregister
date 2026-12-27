@@ -22,9 +22,8 @@ namespace OCA\OpenRegister\Listener;
 use Closure;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapper\ArchivalDeclarationRefusals;
-use OCA\OpenRegister\Db\SchemaMapper\PositionedDeclarationCheck;
-use OCA\OpenRegister\Db\SchemaMapper\SchemaDeclarationChecksEvent;
 use OCA\OpenRegister\Db\SchemaMapper\SchemaDeclarationOrder;
+use OCA\OpenRegister\Kernel\Contracts\Core\SchemaDeclarationChecksInterface;
 use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventListener;
 use Psr\Log\LoggerInterface;
@@ -35,7 +34,7 @@ use Psr\Log\LoggerInterface;
  * Each runs in its slot of SchemaDeclarationOrder, so the schema save keeps
  * the order it had when the mapper ran these checks itself.
  *
- * @template-implements IEventListener<SchemaDeclarationChecksEvent>
+ * @template-implements IEventListener<Event>
  *
  * @spec openspec/specs/archival-annotation-vocabulary/spec.md
  */
@@ -62,12 +61,12 @@ final class ArchivalDeclarationChecksListener implements IEventListener {
 	 */
 	#[\Override]
 	public function handle(Event $event): void {
-		if (($event instanceof SchemaDeclarationChecksEvent) === false) {
+		if (($event instanceof SchemaDeclarationChecksInterface) === false) {
 			return;
 		}
 
 		foreach ($this->checks() as $position => $check) {
-			$event->add(check: new PositionedDeclarationCheck(position: $position, check: $check));
+			$event->addAt(position: $position, check: $check);
 		}
 	}//end handle()
 
