@@ -1076,3 +1076,4 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 - 2026-12-27T20:18:02Z bb-5 run-end 14m reason:other: auto mode blocked posting a review I had not read in full; claim released, no story built stories:openregister#17546
 2026-12-27T20:18:41Z bb-6 start
 pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-27T20:25:42Z bb-6 run-end 27m reason:other: hermiq#2657 slice pushed, continue blocked on openregister#19185 stories:ConductionNL/hermiq#2657
