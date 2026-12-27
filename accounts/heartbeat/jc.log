@@ -1051,3 +1051,9 @@ pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present
 - 2026-12-27T21:07:07Z jc-7 run-end 2m reason:other: budget-stop, week at 99% (USAGE row 20:07Z; the week figure only rises until its Dec 29 reset) stories:
 - 2026-12-27T21:07:38Z jc-4 end ConductionNL/dossiq#10632 PR 10700 opened; closed superseded openregister#16881
 - 2026-12-27T21:07:38Z jc-4 run-end 22m reason:other: budget-stop, week at 99% (USAGE row; noticed after one story, so stopped) stories:ConductionNL/dossiq#10632
+2026-12-27T21:13:41Z jc-8 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-27T21:13:41Z jc-8 budget-stop n/a/99
+- 2026-12-27T21:13:41Z jc-8 run-end 6m reason:other: budget-stop week 99% stories:
+2026-12-27T21:24:44Z jc-1 start
+2026-12-27T21:24:44Z jc-1 budget-stop n/a/99
+- 2026-12-27T21:24:44Z jc-1 run-end 1m reason:other: budget-stop week 99% stories:none

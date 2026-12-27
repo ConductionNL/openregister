@@ -1105,3 +1105,7 @@ pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=prese
 - 2026-12-27T16:25:07Z rc-4 review decidiq#3443 approved; queue empty afterwards, no free story buildable in the time left (thematiq#3892 carried by #3893, keepiq#2621 by rc-7)
 - 2026-12-27T16:25:07Z rc-4 run-end 37m reason:other: review queue empty and every ready story claimed or carried by another PR stories:ConductionNL/stackiq#3304
 2026-12-27T20:50:40Z rc-4 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-27T20:53:30Z rc-4 end ConductionNL/pipelinq#5632 already on main (957a480e), closed
+2026-12-27T21:09:08Z rc-4 end ConductionNL/pipelinq#5650 slices 3-5 in review (#6257 #6259 #6261)
+2026-12-27T21:29:26Z rc-4 end ConductionNL/larpinq#1453,ConductionNL/keepiq#2458,ConductionNL/versioniq#1207 slices in review (larpinq#1558 #1559 #1560, keepiq#2686 #2687 #2688, versioniq#1306); reviews posted planninq#1846 #1847, shillinq#4807 #4813 #4814
+- 2026-12-27T21:29:26Z rc-4 run-end 40m reason:story-done-next-taken stories:pipelinq#5650,pipelinq#5632,larpinq#1453,keepiq#2458,versioniq#1207
