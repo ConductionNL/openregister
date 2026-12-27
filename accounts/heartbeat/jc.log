@@ -820,3 +820,4 @@ pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present
 pat-check jc3 as=juanclaude-conduction expected=none pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=MISMATCH
 - 2026-12-27T06:45:16Z jc-3 end ConductionNL/pipelinq#5957 three unit-test slices (#6029, #6030, #6031); .github#1269 measurement PR openregister#18542 queued
 - 2026-12-27T06:45:16Z jc-3 run-end 15m reason:other: CI backlog, work pushed as draft/progress notes stories:ConductionNL/pipelinq#5957,ConductionNL/.github#1269
+2026-12-27T06:46:05Z jc-4 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
