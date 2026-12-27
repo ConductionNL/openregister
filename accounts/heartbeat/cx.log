@@ -1154,3 +1154,11 @@ pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PA
 - 2026-12-27T16:34:21Z cx-6 run-end 41m reason:other: 45-minute budget used stories:ConductionNL/openregister#16986
 2026-12-27T16:40:31Z cx-3 start
   pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-27T16:47:39Z cx-4 start pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-27T16:51:11Z cx-7 end ConductionNL/openregister#16986 map slice #18953 ready for review (RegisterDescriptorImport, MagicFacetQueryInterface, EnabledAnnotation; also fixes the stale components yaml on feature/refactoring)
+2026-12-27T16:51:11Z cx-7 end reviews: approved #18942; fixed conflicts and handed back #17957 #17932 #18441 #18451 #18297 #18281 #18438 #18903 #18906; changes requested #18952; own #17909 still waits on ConductionNL/.github#1164
+- 2026-12-27T16:51:11Z cx-7 run-end 41m reason:other: review queue drained, slice PR opened, time used stories:ConductionNL/openregister#16986
+2026-12-27T16:53:10Z cx-6 start
+pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-27T17:06:38Z cx-1 end ConductionNL/openregister#16986 slice #18964 (seventeen single-user modules get their component row, EnabledAnnotation back in Kernel; exposed 23,537 to 23,283, after dd-4's merge 23,027 to 22,731), FIXED and accepted; reviews: FIXED #18898 #18442 #18087 (conflicts), APPROVE #18967 #18971
+- 2026-12-27T17:06:38Z cx-1 run-end 41m reason:other: review queue empty, own red PRs 17405 17444 17909 still wait on .github#1164 stories:ConductionNL/openregister#16986
