@@ -91,19 +91,30 @@ class ExampleSetListCommand extends Command {
 		}
 
 		foreach ($sets as $set => $apps) {
-			$state = 'installed';
-			if ($this->record->isEmpty(record: $this->record->read(set: $set)) === true) {
-				$state = 'not installed';
-			}
-
-			$run = $this->admin?->activeRun(set: (string) $set);
-			if ($run !== null) {
-				$state .= ', '.($run['action'] ?? 'run').' '.($run['state'] ?? 'queued').' from the web';
-			}
-
-			$output->writeln($set.' ('.$state.'): '.implode(', ', $apps));
+			$output->writeln($set.' ('.$this->stateOf(set: $set).'): '.implode(', ', $apps));
 		}
 
 		return self::SUCCESS;
 	}//end execute()
+
+	/**
+	 * Whether a set is installed, and the run the web started on it, if any.
+	 *
+	 * @param int|string $set The set.
+	 *
+	 * @return string The state, for the listing.
+	 */
+	private function stateOf(int|string $set): string {
+		$state = 'installed';
+		if ($this->record->isEmpty(record: $this->record->read(set: $set)) === true) {
+			$state = 'not installed';
+		}
+
+		$run = $this->admin?->activeRun(set: (string) $set);
+		if ($run !== null) {
+			$state .= ', '.($run['action'] ?? 'run').' '.($run['state'] ?? 'queued').' from the web';
+		}
+
+		return $state;
+	}//end stateOf()
 }//end class
