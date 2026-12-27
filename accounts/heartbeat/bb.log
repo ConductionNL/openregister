@@ -1156,4 +1156,6 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 - 2026-12-27T23:06:16Z bb-7 run-end 39m reason:other: review queue empty and refinement done; the one open item (stackiq#3245 conflict) needs a full run stories:ConductionNL/decidiq#831,ConductionNL/decidiq#3465,ConductionNL/openregister#19391,ConductionNL/openregister#19394,ConductionNL/decidiq#3458
 2026-12-27T23:03:58Z bb-4 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-27T23:12:47Z bb-5 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-27T23:18:24Z bb-2 end ConductionNL/keepiq#2535 PR #2708 opened (spec points at existing audit event, payload test added); also ConductionNL/openregister#19382 marked Depends on #17768
+2026-12-27T23:23:06Z bb-2 run-end 40m reason:other: next items need a running stack or are held by sibling accounts stories:ConductionNL/keepiq#2535,ConductionNL/nextcloud-vue#3696,ConductionNL/openregister#19382
 2026-12-27T23:18:25Z bb-6 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
