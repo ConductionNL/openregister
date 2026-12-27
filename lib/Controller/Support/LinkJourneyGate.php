@@ -87,6 +87,28 @@ class LinkJourneyGate {
 			return $this->rejected(request: $request);
 		}
 
+		$refusal = $this->refusal(link: $link, request: $request);
+		if ($refusal !== null) {
+			return $refusal;
+		}
+
+		$object = StoredEntity::object(object: $this->reader->subjectObject(link: $link));
+		if ($object === null) {
+			return $this->rejected(request: $request);
+		}
+
+		return new LinkAct(link: $link, object: $object);
+	}//end admit()
+
+	/**
+	 * The answer refusing a link whose password is missing or wrong, or that does not allow editing; null when it passes.
+	 *
+	 * @param AccessLink $link    The resolved link.
+	 * @param IRequest   $request The request, with the password if any.
+	 *
+	 * @return JSONResponse|null
+	 */
+	private function refusal(AccessLink $link, IRequest $request): ?JSONResponse {
 		if ($this->links->passwordAccepted(link: $link, password: self::password(request: $request)) === false) {
 			$this->rejections->countRejected(address: $request->getRemoteAddress());
 
@@ -100,13 +122,8 @@ class LinkJourneyGate {
 			);
 		}
 
-		$object = StoredEntity::object(object: $this->reader->subjectObject(link: $link));
-		if ($object === null) {
-			return $this->rejected(request: $request);
-		}
-
-		return new LinkAct(link: $link, object: $object);
-	}//end admit()
+		return null;
+	}//end refusal()
 
 	/**
 	 * Count a rejected request and answer the uniform 404.

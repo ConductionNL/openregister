@@ -71,30 +71,30 @@ final class TagStepConfig {
 			throw new UnexpectedValueException($this->l10n->t('A tag step\'s action must be "add" or "remove".'));
 		}
 
-		$this->assertTagAndObject(config: $config);
-		$this->colour(config: $config);
-	}//end validate()
-
-	/**
-	 * Refuse a step without a tag name, or with an object that is not text.
-	 *
-	 * @param array<string, mixed> $config The step's configuration.
-	 *
-	 * @throws UnexpectedValueException When the tag or the object is malformed.
-	 *
-	 * @return void
-	 */
-	private function assertTagAndObject(array $config): void {
 		$tag = ($config['tag'] ?? null);
 		if (is_string($tag) === false || trim($tag) === '') {
 			throw new UnexpectedValueException($this->l10n->t('A tag step needs the name of a tag.'));
 		}
 
+		$this->assertObjectIsText(config: $config);
+		$this->colour(config: $config);
+	}//end validate()
+
+	/**
+	 * Refuse an object reference that is set but not text.
+	 *
+	 * @param array $config The step's config.
+	 *
+	 * @return void
+	 *
+	 * @throws UnexpectedValueException When the uuid is set and not a string.
+	 */
+	private function assertObjectIsText(array $config): void {
 		$uuid = ($config['uuid'] ?? null);
 		if ($uuid !== null && is_string($uuid) === false) {
 			throw new UnexpectedValueException($this->l10n->t('A tag step\'s object must be text.'));
 		}
-	}//end assertTagAndObject()
+	}//end assertObjectIsText()
 
 	/**
 	 * The configured colour as six lower-case hex digits without `#`, or null.

@@ -162,7 +162,7 @@ final class ReportSectionQueryDirectTest extends TestCase {
 		);
 		$runner = $this->createMock(AggregationRunnerInterface::class);
 		$runner->expects($this->never())->method('runAdhocByRef');
-		$query = new ReportSectionQuery(new AggregationControllerServices($runner, $this->createMock(TimeseriesRequestValidator::class)), new \OCA\OpenRegister\Search\Service\Reporting\ReportObjectMetrics($dates, $this->createMock(\OCA\OpenRegister\Search\Service\Reporting\ReportFieldProduct::class)));
+		$query = new ReportSectionQuery(new AggregationControllerServices($runner, $this->createMock(TimeseriesRequestValidator::class)), new \OCA\OpenRegister\Search\Service\Reporting\ReportComputedSections(new \OCA\OpenRegister\Search\Service\Reporting\ReportObjectMetrics($dates, $this->createMock(\OCA\OpenRegister\Search\Service\Reporting\ReportFieldProduct::class))));
 
 		$section = ['type' => 'metric', 'key' => 'doorlooptijd_dagen', 'expression' => "DATEDIFF(@self.updated, @self.created, 'days')", 'filters' => ['status' => 'afgehandeld']];
 		$data = $query->data(self::source($section), $section, self::period());
@@ -197,7 +197,7 @@ final class ReportSectionQueryDirectTest extends TestCase {
 		);
 		$runner = $this->createMock(AggregationRunnerInterface::class);
 		$runner->expects($this->once())->method('runAdhocByRef')->willReturn(['value' => 40]);
-		$query = new ReportSectionQuery(new AggregationControllerServices($runner, $this->createMock(TimeseriesRequestValidator::class)), new \OCA\OpenRegister\Search\Service\Reporting\ReportObjectMetrics($this->createMock(\OCA\OpenRegister\Search\Service\Reporting\ReportDateDifference::class), $products));
+		$query = new ReportSectionQuery(new AggregationControllerServices($runner, $this->createMock(TimeseriesRequestValidator::class)), new \OCA\OpenRegister\Search\Service\Reporting\ReportComputedSections(new \OCA\OpenRegister\Search\Service\Reporting\ReportObjectMetrics($this->createMock(\OCA\OpenRegister\Search\Service\Reporting\ReportDateDifference::class), $products)));
 
 		$section = ['type' => 'metric', 'key' => 'positie', 'expression' => 'SUMPRODUCT(position, impressions) / SUM(impressions)', 'filters' => ['query' => 'nextcloud']];
 		$data = $query->data(self::source($section), $section, self::period());

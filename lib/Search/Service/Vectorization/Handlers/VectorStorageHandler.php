@@ -126,13 +126,37 @@ class VectorStorageHandler implements VectorStorageHandlerInterface {
 	 * @return array<string, mixed> The column values.
 	 */
 	private function rowValues(IQueryBuilder $qb, StoredVector $vector): array {
-		$chunkText = $this->sanitizedChunkText(vector: $vector);
+		return $this->chunkValues(qb: $qb, vector: $vector) + $this->embeddingValues(qb: $qb, vector: $vector);
+	}//end rowValues()
+
+	/**
+	 * The bound columns that say which chunk of which entity the row holds.
+	 *
+	 * @param IQueryBuilder $qb     The insert being built.
+	 * @param StoredVector  $vector The vector to insert.
+	 *
+	 * @return array<string, mixed> entity_type, entity_id, chunk_index, total_chunks and chunk_text.
+	 */
+	private function chunkValues(IQueryBuilder $qb, StoredVector $vector): array {
 		return [
 			'entity_type' => $qb->createNamedParameter($vector->entityType),
 			'entity_id' => $qb->createNamedParameter($vector->entityId),
 			'chunk_index' => $qb->createNamedParameter($vector->chunkIndex, \PDO::PARAM_INT),
 			'total_chunks' => $qb->createNamedParameter($vector->totalChunks, \PDO::PARAM_INT),
-			'chunk_text' => $qb->createNamedParameter($chunkText),
+			'chunk_text' => $qb->createNamedParameter($this->sanitizedChunkText(vector: $vector)),
+		];
+	}//end chunkValues()
+
+	/**
+	 * The bound columns of the embedding itself, its metadata and the row's timestamps.
+	 *
+	 * @param IQueryBuilder $qb     The insert being built.
+	 * @param StoredVector  $vector The vector to insert.
+	 *
+	 * @return array<string, mixed> embedding, embedding_model, embedding_dimensions, metadata, created_at and updated_at.
+	 */
+	private function embeddingValues(IQueryBuilder $qb, StoredVector $vector): array {
+		return [
 			'embedding' => $qb->createNamedParameter(EmbeddingCodec::encode(embedding: $vector->embedding), \PDO::PARAM_LOB),
 			'embedding_model' => $qb->createNamedParameter($vector->model),
 			'embedding_dimensions' => $qb->createNamedParameter($vector->dimensions, \PDO::PARAM_INT),
@@ -140,7 +164,7 @@ class VectorStorageHandler implements VectorStorageHandlerInterface {
 			'created_at' => $qb->createNamedParameter(date('Y-m-d H:i:s')),
 			'updated_at' => $qb->createNamedParameter(date('Y-m-d H:i:s')),
 		];
-	}//end rowValues()
+	}//end embeddingValues()
 
 	/**
 	 * The metadata as JSON, or null when there is none.

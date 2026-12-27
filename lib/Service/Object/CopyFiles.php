@@ -85,32 +85,8 @@ class CopyFiles implements ObjectFileCopierInterface {
 			return [];
 		}
 
-		try {
-			$nodes = $this->files->getFiles(object: $source);
-		} catch (Throwable $e) {
-			// An object that never had a file has no folder to list.
-			$this->logger->info(
-				message: '[CopyFiles] The source has no files to copy',
-				context: ['file' => __FILE__, 'line' => __LINE__, 'source' => $source->getUuid(), 'exception' => $e->getMessage()]
-			);
-			return [];
-		}
-
-		return $this->copyEach(source: $source, copy: $copy, nodes: $nodes);
-	}//end copy()
-
-	/**
-	 * Copy every file among the source's nodes; a folder or other node is passed over.
-	 *
-	 * @param ObjectEntity    $source The object copied from.
-	 * @param ObjectEntity    $copy   The new object.
-	 * @param iterable<mixed> $nodes  The source's nodes.
-	 *
-	 * @return array<int, array<string, mixed>> One outcome per file.
-	 */
-	private function copyEach(ObjectEntity $source, ObjectEntity $copy, iterable $nodes): array {
 		$outcomes = [];
-		foreach ($nodes as $node) {
+		foreach ($this->sourceFiles(source: $source) as $node) {
 			if ($node instanceof File === false) {
 				continue;
 			}
@@ -119,7 +95,27 @@ class CopyFiles implements ObjectFileCopierInterface {
 		}
 
 		return $outcomes;
-	}//end copyEach()
+	}//end copy()
+
+	/**
+	 * The nodes in the source's folder, or none when it never had a folder.
+	 *
+	 * @param ObjectEntity $source The object copied.
+	 *
+	 * @return array<int, mixed> The nodes, files and others.
+	 */
+	private function sourceFiles(ObjectEntity $source): array {
+		try {
+			return $this->files->getFiles(object: $source);
+		} catch (Throwable $e) {
+			// An object that never had a file has no folder to list.
+			$this->logger->info(
+				message: '[CopyFiles] The source has no files to copy',
+				context: ['file' => __FILE__, 'line' => __LINE__, 'source' => $source->getUuid(), 'exception' => $e->getMessage()]
+			);
+			return [];
+		}
+	}//end sourceFiles()
 
 	/**
 	 * Copy one file and report how it went.
