@@ -75,18 +75,30 @@ final class FolderAccessDeniedAuditListener implements IEventListener {
 			$this->auditTrailMapper->insert(entity: self::auditEntry(denial: $event));
 		} catch (Exception $e) {
 			// Audit is best-effort: log a warning and let the denial proceed.
-			$this->logger->warning(
-				message: '[FolderManagementHandler] Failed to write folder_access_denied audit entry: '.$e->getMessage(),
-				context: [
-					'file'   => __FILE__,
-					'line'   => __LINE__,
-					'folder' => $event->folderId,
-					'actor'  => $event->actorUid,
-					'reason' => $event->reason,
-				]
-			);
+			$this->warnUnaudited(denial: $event, error: $e);
 		}
 	}//end handle()
+
+	/**
+	 * Log a denial whose audit row could not be written.
+	 *
+	 * @param FolderAccessDeniedEvent $denial The denial.
+	 * @param Exception               $error  Why the write failed.
+	 *
+	 * @return void
+	 */
+	private function warnUnaudited(FolderAccessDeniedEvent $denial, Exception $error): void {
+		$this->logger->warning(
+			message: '[FolderManagementHandler] Failed to write folder_access_denied audit entry: '.$error->getMessage(),
+			context: [
+				'file'   => __FILE__,
+				'line'   => __LINE__,
+				'folder' => $denial->folderId,
+				'actor'  => $denial->actorUid,
+				'reason' => $denial->reason,
+			]
+		);
+	}//end warnUnaudited()
 
 	/**
 	 * The `folder_access_denied` audit entry for a denial.
@@ -113,12 +125,21 @@ final class FolderAccessDeniedAuditListener implements IEventListener {
 		$auditTrail->setUserName($denial->actorUid);
 		$auditTrail->setSession('');
 		$auditTrail->setCreated(new DateTime());
-		$auditTrail->setChanged(
-			[
-				'folder' => $denial->folderId,
-				'reason' => $denial->reason,
-			]
-		);
+		$auditTrail->setChanged(['folder' => $denial->folderId, 'reason' => $denial->reason]);
+		self::scopeTo(auditTrail: $auditTrail, denial: $denial);
+
+		return $auditTrail;
+	}//end auditEntry()
+
+	/**
+	 * Name the object, register and schema the denial concerns, where it names them.
+	 *
+	 * @param AuditTrail              $auditTrail The entry being built.
+	 * @param FolderAccessDeniedEvent $denial     The denial.
+	 *
+	 * @return void
+	 */
+	private static function scopeTo(AuditTrail $auditTrail, FolderAccessDeniedEvent $denial): void {
 		if ($denial->objectUuid !== null) {
 			$auditTrail->setObjectUuid($denial->objectUuid);
 		}
@@ -130,7 +151,5 @@ final class FolderAccessDeniedAuditListener implements IEventListener {
 		if ($denial->schema !== null) {
 			$auditTrail->setSchema($denial->schema);
 		}
-
-		return $auditTrail;
-	}//end auditEntry()
+	}//end scopeTo()
 }//end class
