@@ -20,7 +20,7 @@ use OCA\OpenRegister\Db\ConfigurationMapper;
 use OCA\OpenRegister\Db\FlowMapper;
 use OCA\OpenRegister\Db\MagicMapper;
 use OCA\OpenRegister\Db\Mapping;
-use OCA\OpenRegister\Db\MappingMapper;
+use OCA\OpenRegister\Kernel\Contracts\Integrations\MappingLookupInterface;
 use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\RegisterMapper;
 use OCA\OpenRegister\Db\RegisterSchema;
@@ -54,8 +54,8 @@ class ExportHandlerTest extends TestCase {
 	/** @var ConfigurationMapper&MockObject */
 	private ConfigurationMapper $configurationMapper;
 
-	/** @var MappingMapper&MockObject */
-	private MappingMapper $mappingMapper;
+	/** @var MappingLookupInterface&MockObject */
+	private MappingLookupInterface $mappingMapper;
 
 	/** @var FlowMapper&MockObject */
 	private FlowMapper $flowMapper;
@@ -70,7 +70,7 @@ class ExportHandlerTest extends TestCase {
 		$this->registerMapper = $this->createMock(RegisterMapper::class);
 		$this->objectEntityMapper = $this->createMock(MagicMapper::class);
 		$this->configurationMapper = $this->createMock(ConfigurationMapper::class);
-		$this->mappingMapper = $this->createMock(MappingMapper::class);
+		$this->mappingMapper = $this->createMock(MappingLookupInterface::class);
 		$this->flowMapper = $this->createMock(FlowMapper::class);
 		$this->logger = $this->createMock(LoggerInterface::class);
 
@@ -342,6 +342,28 @@ class ExportHandlerTest extends TestCase {
 			->willThrowException(new Exception('Mapping not found'));
 
 		// Should log warning but not throw
+		$this->logger->expects($this->once())
+			->method('warning');
+
+		$result = $this->handler->exportConfig($config);
+
+		$this->assertEmpty($result['components']['mappings']);
+	}
+
+	#[Test]
+	public function testExportConfigSkipsAMappingThatDoesNotSerialise(): void {
+		$config = new Configuration();
+		$config->setTitle('Config');
+		$config->setDescription('Desc');
+		$config->setVersion('1.0.0');
+		$config->setRegisters([]);
+		$config->setMappings([7]);
+
+		$this->mappingMapper->method('find')
+			->with(7)
+			->willReturn(new \stdClass());
+
+		// The lookup answered with something that is not a mapping: logged and left out.
 		$this->logger->expects($this->once())
 			->method('warning');
 
