@@ -90,7 +90,7 @@ final class ReportSectionQueryDirectTest extends TestCase {
 	}//end testAGroupedSectionGroupsOnItsFieldAndKeepsListedRows()
 
 	/**
-	 * @spec openspec/changes/report-distinct-count/specs/rapportage-bi-export/spec.md#requirement-a-report-section-may-count-distinct-values
+	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-a-report-section-may-count-distinct-values
 	 */
 	public function testAGroupedSectionMayCountDistinctValuesPerGroup(): void {
 		$data = $this->query(['groups' => [['key' => 'u1', 'value' => 1], ['key' => 'u2', 'value' => 3]]])->data(
