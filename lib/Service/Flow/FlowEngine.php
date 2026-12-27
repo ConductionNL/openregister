@@ -867,12 +867,24 @@ class FlowEngine {
 			$hop->pass->items = FlowItems::normalise(value: $failure->items);
 		}
 
-		if ($failure->outcome === FlowStepFailure::BRANCHED || $policy === self::ON_ERROR_CONTINUE) {
+		if (self::walksOnAfter(failure: $failure, policy: $policy) === true) {
 			return $this->fireAndWalkOn(hop: $hop, entry: $failure->entry);
 		}
 
 		return $hop->ended(entry: $failure->entry);
 	}//end failOnStream()
+
+	/**
+	 * Whether the walk goes on after a failed step: it branched, or its policy is to continue.
+	 *
+	 * @param FlowStepFailure $failure The failure.
+	 * @param string          $policy  The step's on-error policy.
+	 *
+	 * @return bool
+	 */
+	private static function walksOnAfter(FlowStepFailure $failure, string $policy): bool {
+		return $failure->outcome === FlowStepFailure::BRANCHED || $policy === self::ON_ERROR_CONTINUE;
+	}//end walksOnAfter()
 
 	/**
 	 * Advance the marking for one firing and commit it on its stream.
