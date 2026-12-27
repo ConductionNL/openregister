@@ -8,7 +8,7 @@ Decided by Ruben on 26 Dec 2026 (option b): such a flow is stored as an unpublis
 
 ## What changes
 
-- New `ImportedDelegationHold` lists the triggers of an imported flow that name a `runAs` other than the importing user and carry no `runAsDeclaredBy` stamp. Without a session there is no importing user, so every trigger naming a user is listed.
+- New `ImportedTriggerGuard` lists the triggers of an imported flow that name a `runAs` other than the importing user and carry no `runAsDeclaredBy` stamp. Without a session there is no importing user, so every trigger naming a user is listed.
 - `ConfigurationFlowTransfer` asks it before publishing. A flow with a held trigger is written as a draft and not published; a warning names each held trigger (node id and user). The other components of the import are untouched.
 
 ## Out of scope

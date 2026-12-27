@@ -14,4 +14,4 @@ names a user MUST NOT go live until someone with a grant publishes it.
 - **AND** its bundle holds a schedule trigger with `runAs: "bob"`
 - **WHEN** the import runs
 - **THEN** the flow is stored as an unpublished draft with `runAs` kept, the other components are still imported, and the log names the trigger
-- @e2e exclude {no screen: a sessionless import runs in a background job; asserted by ConfigurationFlowTransferTest::testASessionlessImportOfADelegatingTriggerStaysADraft and ImportedDelegationHoldTest}
+- @e2e exclude {no screen: a sessionless import runs in a background job; asserted by ConfigurationFlowTransferTest::testASessionlessImportOfADelegatingTriggerStaysADraft and ImportedTriggerGuardTest}
