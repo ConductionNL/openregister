@@ -88,3 +88,4 @@ pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=pre
 - 2026-12-27T22:06:56Z cb-4 run-end 25m reason:other: no scenario slice found that fits without the coverage tool or a Playwright run; review queue empty stories:ConductionNL/portaliq#5242,ConductionNL/shillinq#4246
 2026-12-27T22:12:23Z cb-6 start
 2026-12-27T22:12:23Z cb-6 pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-27T22:17:37Z cb-1 run-end 41m reason:time-used stories:ConductionNL/nextcloud-vue#3697,ConductionNL/shillinq#4374 (reviews approved: pipelinq#6269, openregister#19277,#19283,#19284, filinq#3328,#3329, shillinq#4833, learniq#3792)
