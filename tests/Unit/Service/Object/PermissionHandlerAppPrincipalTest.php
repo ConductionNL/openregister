@@ -45,6 +45,9 @@ use Psr\Log\LoggerInterface;
 class PermissionHandlerAppPrincipalTest extends TestCase {
 	private PermissionHandler $handler;
 
+	/** @var array<int, array{message: string, context: array}> Info lines the handler logged. */
+	private array $infoLines = [];
+
 	protected function setUp(): void {
 		(new AuthorizationRuleEvaluator())->forgetRecordedRefusals();
 
@@ -75,6 +78,14 @@ class PermissionHandlerAppPrincipalTest extends TestCase {
 			}
 		);
 
+		$this->infoLines = [];
+		$logger          = $this->createMock(LoggerInterface::class);
+		$logger->method('info')->willReturnCallback(
+			function (string|\Stringable $message, array $context = []): void {
+				$this->infoLines[] = ['message' => (string) $message, 'context' => $context];
+			}
+		);
+
 		$this->handler = PermissionHandlerFactory::create(
 			$userSession,
 			$this->createMock(IUserManager::class),
@@ -83,7 +94,7 @@ class PermissionHandlerAppPrincipalTest extends TestCase {
 			$this->createMock(MagicMapper::class),
 			$this->createMock(ConditionMatcher::class),
 			$appConfig,
-			$this->createMock(LoggerInterface::class),
+			$logger,
 			$container
 		);
 	}
@@ -185,5 +196,37 @@ class PermissionHandlerAppPrincipalTest extends TestCase {
 		$schema = $this->schema(7, ['create' => ['public']]);
 
 		$this->assertTrue(AppPrincipalContext::run('portaliq', fn (): bool => $this->may($schema, 'create')));
+	}
+
+	/**
+	 * The admitted app is logged with its principal and the schema; nothing is logged for an app that is refused.
+	 *
+	 * @return void
+	 */
+	public function testAnAdmissionIsLoggedWithThePrincipalAndTheSchema(): void {
+		$schema = $this->schema(7, ['create' => ['app:portaliq']]);
+
+		$this->assertFalse(AppPrincipalContext::run('learniq', fn (): bool => $this->may($schema, 'create')));
+		$this->assertSame([], $this->admissions());
+
+		$this->assertTrue(AppPrincipalContext::run('portaliq', fn (): bool => $this->may($schema, 'create')));
+		$admissions = $this->admissions();
+		$this->assertCount(1, $admissions);
+		$this->assertSame('app:portaliq', $admissions[0]['principal']);
+		$this->assertSame(7, $admissions[0]['schemaId']);
+		$this->assertArrayHasKey('organisation', $admissions[0]);
+	}
+
+	/**
+	 * The contexts of the admission lines logged so far.
+	 *
+	 * @return array<int, array<string, mixed>>
+	 */
+	private function admissions(): array {
+		$lines = array_filter(
+			$this->infoLines,
+			static fn (array $line): bool => str_contains($line['message'], 'An app principal acting for an organisation was admitted')
+		);
+		return array_values(array_map(static fn (array $line): array => $line['context'], $lines));
 	}
 }

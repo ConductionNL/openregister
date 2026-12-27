@@ -1505,28 +1505,53 @@ class PermissionHandler implements PermissionHandlerInterface, ObjectAccessInter
 			return false;
 		}
 
-		$granted = $this->hasGroupPermission(
-			request: (new GroupRuleRequest(authorization: $check->authorization, action: $check->action))
-				->forGroup(groupId: $principal, userGroup: null)
-				->forUser(userId: null, objectOwner: $check->objectOwner)
-				->onObject(data: $check->objectData, organisation: $check->objectOrganisation)
-		);
-
+		$granted = $this->hasGroupPermission(request: self::appPrincipalRequest(check: $check, principal: $principal));
 		if ($granted === true) {
-			$this->data->logger->info(
-				message: '[PermissionHandler] An app principal acting for an organisation was admitted',
-				context: [
-					'file' => __FILE__,
-					'line' => __LINE__,
-					'schemaId' => $check->schema->getId(),
-					'principal' => $principal,
-					'organisation' => (new OrganisationContext())->current(),
-				]
-			);
+			$this->logAppPrincipalAdmitted(check: $check, principal: $principal);
 		}
 
 		return $granted;
 	}//end appPrincipalGrantsCreate()
+
+	/**
+	 * The group rule request that asks for the acting app's principal as if it were a group.
+	 *
+	 * @param PermissionCheck $check     The check.
+	 * @param string          $principal The principal, `app:<appId>`.
+	 *
+	 * @return GroupRuleRequest The request.
+	 *
+	 * @spec openspec/specs/rbac-scopes/spec.md
+	 */
+	private static function appPrincipalRequest(PermissionCheck $check, string $principal): GroupRuleRequest {
+		return (new GroupRuleRequest(authorization: $check->authorization, action: $check->action))
+			->forGroup(groupId: $principal, userGroup: null)
+			->forUser(userId: null, objectOwner: $check->objectOwner)
+			->onObject(data: $check->objectData, organisation: $check->objectOrganisation);
+	}//end appPrincipalRequest()
+
+	/**
+	 * Log that an app principal acting for an organisation was admitted.
+	 *
+	 * @param PermissionCheck $check     The check.
+	 * @param string          $principal The principal, `app:<appId>`.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/rbac-scopes/spec.md
+	 */
+	private function logAppPrincipalAdmitted(PermissionCheck $check, string $principal): void {
+		$this->data->logger->info(
+			message: '[PermissionHandler] An app principal acting for an organisation was admitted',
+			context: [
+				'file' => __FILE__,
+				'line' => __LINE__,
+				'schemaId' => $check->schema->getId(),
+				'principal' => $principal,
+				'organisation' => (new OrganisationContext())->current(),
+			]
+		);
+	}//end logAppPrincipalAdmitted()
 
 	/**
 	 * Whether the block has a rule naming the verb and does not open the schema with `public: true`.
