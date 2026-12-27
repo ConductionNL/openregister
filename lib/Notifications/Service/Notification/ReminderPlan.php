@@ -183,15 +183,33 @@ final class ReminderPlan {
 
 		$progress = self::progressFor(stored: $stored, fingerprint: sha1(trim((string)$anchorValue)));
 		$rearmed  = self::rearmed(stored: $stored, progress: $progress);
-		$settled  = $this->settled(progress: $progress, rearmed: $rearmed);
-		if ($settled !== null) {
-			return $settled;
-		}
 
-		$dueAt = $this->moment(anchor: $anchor, sequence: $progress->sent, calendar: $calendar);
-
-		return new ReminderDecision(kind: self::kindAt(now: $now, dueAt: $dueAt), progress: $progress, rearmed: $rearmed, dueAt: $dueAt);
+		return $this->settled(progress: $progress, rearmed: $rearmed)
+			?? $this->dueDecision(progress: $progress, rearmed: $rearmed, anchor: $anchor, clock: new ReminderClock(now: $now, calendar: $calendar));
 	}//end decide()
+
+	/**
+	 * The decision for a reminder that is neither stopped nor finished: due now or still waiting.
+	 *
+	 * @param ReminderProgress  $progress The progress the decision starts from.
+	 * @param bool              $rearmed  Whether a changed anchor value re-armed it.
+	 * @param DateTimeImmutable $anchor   The anchor moment.
+	 * @param ReminderClock     $clock    The sweep's moment and calendar.
+	 *
+	 * @return ReminderDecision The decision.
+	 *
+	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) The re-arm flag is carried into the decision, not branched on.
+	 */
+	private function dueDecision(
+		ReminderProgress $progress,
+		bool $rearmed,
+		DateTimeImmutable $anchor,
+		ReminderClock $clock
+	): ReminderDecision {
+		$dueAt = $this->moment(anchor: $anchor, sequence: $progress->sent, calendar: $clock->calendar);
+
+		return new ReminderDecision(kind: self::kindAt(now: $clock->now, dueAt: $dueAt), progress: $progress, rearmed: $rearmed, dueAt: $dueAt);
+	}//end dueDecision()
 
 	/**
 	 * The progress a decision starts from: the stored one, or a fresh one armed from this anchor value.

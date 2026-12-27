@@ -205,11 +205,7 @@ class TimelineVisibilityService implements TimelineVisibilityServiceInterface {
 	 */
 	private function schemaOf(ObjectEntity $object, string $action): ?Schema {
 		try {
-			return $this->platform->schemaMapper->find(
-				id: (string)$object->getSchema(),
-				_rbac: false,
-				_multitenancy: false
-			);
+			return $this->platform->schemaMapper->find(id: (string)$object->getSchema(), _rbac: false, _multitenancy: false);
 		} catch (Throwable $e) {
 			$this->platform->logger->warning(
 				'[TimelineVisibilityService] Schema for object ' . (string)$object->getUuid()
@@ -355,11 +351,23 @@ class TimelineVisibilityService implements TimelineVisibilityServiceInterface {
 			return false;
 		}
 
+		return $this->writeMoveAudit(object: $object, context: $context);
+	}//end auditNoteMove()
+
+	/**
+	 * Write a note's visibility move to the object's audit trail; a failed write is logged and answers false.
+	 *
+	 * @param ObjectEntity                                  $object  The object the note is on.
+	 * @param array{noteId: mixed, from: string, to: string} $context The note and its old and new visibility.
+	 *
+	 * @return bool True when the audit entry was written.
+	 */
+	private function writeMoveAudit(ObjectEntity $object, array $context): bool {
 		try {
 			$this->auditTrailMapper->writeObjectEvent(entry: new ObjectAuditEntry(object: $object, action: self::AUDIT_ACTION, context: $context));
 		} catch (Throwable $e) {
 			$this->platform->logger->error(
-				'[TimelineVisibilityService] Visibility of note ' . $move->noteId . ' moved from ' . $context['from']
+				'[TimelineVisibilityService] Visibility of note ' . $context['noteId'] . ' moved from ' . $context['from']
 					. ' to ' . $context['to'] . ' but the audit entry could not be written',
 				['exception' => $e]
 			);
@@ -367,7 +375,7 @@ class TimelineVisibilityService implements TimelineVisibilityServiceInterface {
 		}
 
 		return true;
-	}//end auditNoteMove()
+	}//end writeMoveAudit()
 
 	/**
 	 * Record another timeline event (e.g. an entry's withdrawal) on the object's audit trail.

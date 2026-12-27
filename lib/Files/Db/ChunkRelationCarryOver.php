@@ -32,6 +32,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Files\Db;
 
+use OCP\DB\QueryBuilder\ICompositeExpression;
 use OCP\DB\QueryBuilder\IQueryBuilder;
 use OCP\IDBConnection;
 
@@ -176,16 +177,26 @@ final class ChunkRelationCarryOver {
 			->andWhere($expr->eq('skip_anonymization', $qb->createNamedParameter(false, IQueryBuilder::PARAM_BOOL)))
 			->andWhere($expr->isNull('decision_uuid'))
 			->andWhere($expr->isNull('capacity_confirmed_by'))
-			->andWhere(
-				$expr->orX(
-					$expr->isNull('bases'),
-					// Compared as text: `bases` is a json column, and PostgreSQL has no
-					// equality operator for json, so a bare IN failed every re-extraction.
-					$expr->in($expr->castColumn('bases', IQueryBuilder::PARAM_STR), $qb->createNamedParameter(['', '[]'], IQueryBuilder::PARAM_STR_ARRAY))
-				)
-			)
+			->andWhere(self::withoutBases(qb: $qb))
 			->andWhere($expr->neq('detection_method', $qb->createNamedParameter(DetectionMethod::MANUAL)));
 
 		return (int) $qb->executeStatement();
 	}//end dropUndecided()
+
+	/**
+	 * The condition that a relation has no bases: null, empty or an empty list.
+	 *
+	 * @param IQueryBuilder $qb The delete query the condition is for.
+	 *
+	 * @return ICompositeExpression The condition.
+	 */
+	private static function withoutBases(IQueryBuilder $qb): ICompositeExpression {
+		$expr = $qb->expr();
+		return $expr->orX(
+			$expr->isNull('bases'),
+			// Compared as text: `bases` is a json column, and PostgreSQL has no
+			// equality operator for json, so a bare IN failed every re-extraction.
+			$expr->in($expr->castColumn('bases', IQueryBuilder::PARAM_STR), $qb->createNamedParameter(['', '[]'], IQueryBuilder::PARAM_STR_ARRAY))
+		);
+	}//end withoutBases()
 }//end class

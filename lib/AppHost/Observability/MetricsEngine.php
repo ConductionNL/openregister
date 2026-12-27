@@ -83,11 +83,7 @@ class MetricsEngine {
 	public function render(ObservabilityManifest $manifest): string {
 		$samples = $this->implicitMetrics(appId: $manifest->appId, upValue: $this->upValue(manifest: $manifest));
 
-		$rendered = [];
-		foreach ($samples as $sample) {
-			$rendered[$sample->name] = true;
-		}
-
+		$rendered = array_fill_keys(keys: array_column(array: $samples, column_key: 'name'), value: true);
 		foreach ($manifest->metrics as $descriptor) {
 			foreach ($this->collectDescriptor(appId: $manifest->appId, descriptor: $descriptor) as $sample) {
 				// A second HELP/TYPE for one family makes the exposition invalid (#2308): the first one stands.
