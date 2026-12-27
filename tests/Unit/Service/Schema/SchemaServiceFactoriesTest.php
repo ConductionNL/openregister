@@ -38,7 +38,7 @@ final class SchemaServiceFactoriesTest extends TestCase {
 	 */
 	public function testItRegistersTheFiveSchemaServices(): void {
 		$context = new RecordingRegistrationContext();
-		SchemaServiceFactories::register(context: $context);
+		(new SchemaServiceFactories())->register(context: $context);
 
 		$ids = $context->services;
 		sort($ids);
@@ -60,7 +60,7 @@ final class SchemaServiceFactoriesTest extends TestCase {
 	 */
 	public function testEachFactoryBuildsItsService(): void {
 		$context = new RecordingRegistrationContext();
-		SchemaServiceFactories::register(context: $context);
+		(new SchemaServiceFactories())->register(context: $context);
 
 		$container = $this->createMock(ContainerInterface::class);
 		$container->method('get')->willReturnCallback(

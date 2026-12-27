@@ -74,6 +74,7 @@ use OCA\OpenRegister\Service\Export\SheetTitle;
 use OCA\OpenRegister\Service\Export\SpreadsheetCell;
 use PhpOffice\PhpSpreadsheet\Writer\Csv;
 use PhpOffice\PhpSpreadsheet\Writer\Xlsx;
+use RuntimeException;
 
 /**
  * Service for exporting data to various formats
@@ -532,11 +533,11 @@ class ExportService implements ObjectExporterInterface, TablePdfRendererInterfac
 	 *
 	 * @return RevealInterface The rules.
 	 *
-	 * @throws \RuntimeException When no rules are available.
+	 * @throws RuntimeException When no rules are available.
 	 */
 	private function reveal(): RevealInterface {
 		if ($this->reveal === null) {
-			throw new \RuntimeException('An export needs the explicit-reveal rules, and none are configured.');
+			throw new RuntimeException('An export needs the explicit-reveal rules, and none are configured.');
 		}
 
 		return $this->reveal;
@@ -551,12 +552,12 @@ class ExportService implements ObjectExporterInterface, TablePdfRendererInterfac
 	 *
 	 * @return array<int, array<string, mixed>> The redacted rows.
 	 *
-	 * @throws \RuntimeException When no redaction is available.
+	 * @throws RuntimeException When no redaction is available.
 	 */
 	private function anonymousRows(array $rows): array {
 		$envelope = $this->redaction;
 		if ($envelope === null) {
-			throw new \RuntimeException('A public export needs the anonymous redaction, and none is configured.');
+			throw new RuntimeException('A public export needs the anonymous redaction, and none is configured.');
 		}
 
 		return array_map(

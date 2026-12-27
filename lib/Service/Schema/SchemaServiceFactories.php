@@ -46,7 +46,7 @@ final class SchemaServiceFactories {
 	 *
 	 * @spec openspec/specs/schema-migration/spec.md
 	 */
-	public static function register(IRegistrationContext $context): void {
+	public function register(IRegistrationContext $context): void {
 		$context->registerService(SchemaDiffService::class, static fn (): SchemaDiffService => new SchemaDiffService());
 		$context->registerService(SchemaMigrationPlanner::class, static fn (): SchemaMigrationPlanner => new SchemaMigrationPlanner());
 		$context->registerService(

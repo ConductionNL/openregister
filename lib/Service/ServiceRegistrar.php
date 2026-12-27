@@ -76,7 +76,7 @@ final class ServiceRegistrar {
 	public static function register(IRegistrationContext $context): void {
 		// Core binds its own interfaces here; each other area binds its own in its own map.
 		DbRegistrar::bind(context: $context, bindings: CoreServiceBindings::BINDINGS);
-		SchemaServiceFactories::register(context: $context);
+		(new SchemaServiceFactories())->register(context: $context);
 		self::registerRequestScoped(context: $context);
 		self::registerSeams(context: $context);
 		self::registerUserAndOrganisation(context: $context);
