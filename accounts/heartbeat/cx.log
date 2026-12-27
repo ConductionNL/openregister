@@ -1247,3 +1247,4 @@ pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PA
 - 2026-12-27T20:20:53Z cx-3 run-end 43m reason:story-done-next-taken stories:ConductionNL/openregister#16986
 2026-12-27T20:26:06Z cx-1 start pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-27T20:32:30Z cx-5 note #19200 merged before its RelationFlowEvents test was pushed; the test follows in #19210
+2026-12-27T20:33:02Z cx-2 start pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
