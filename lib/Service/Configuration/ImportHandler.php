@@ -66,6 +66,7 @@ use OCA\OpenRegister\Service\Schema\SchemaChangeSet;
 use OCA\OpenRegister\Kernel\Contracts\Compliance\SelectionListSeedingInterface;
 use OCA\OpenRegister\Service\Schema\SchemaVersioningService;
 use OCA\OpenRegister\Service\SystemOperationContext;
+use JsonSerializable;
 use OCP\AppFramework\Db\Entity;
 use OCP\IAppConfig;
 use OCP\IGroupManager;
@@ -1389,13 +1390,13 @@ class ImportHandler {
 	 * @param ImportRun $run  The import: its slug-to-ID map, configuration, version and force flag.
 	 * @param array     $data The mapping data from the JSON config.
 	 *
-	 * @return Entity|null The imported mapping entity or null if skipped.
+	 * @return (Entity&JsonSerializable)|null The imported mapping entity or null if skipped.
 	 *
 	 * @throws Exception If import fails.
 	 *
 	 * @spec openspec/specs/data-import-export/spec.md
 	 */
-	private function importMapping(ImportRun $run, array $data): ?Entity {
+	private function importMapping(ImportRun $run, array $data): (Entity&JsonSerializable)|null {
 		$slug = $this->importedMappingSlug(data: $data);
 		if ($slug === null) {
 			return null;
@@ -1415,14 +1416,14 @@ class ImportHandler {
 	 * An existing mapping, updated from the import unless it is current and the import is not forced.
 	 *
 	 * @param ImportRun $run      The import, for its force flag.
-	 * @param Entity    $existing The stored mapping.
+	 * @param Entity&JsonSerializable $existing The stored mapping.
 	 * @param array     $data     The mapping data with the run's defaults.
 	 *
-	 * @return Entity
+	 * @return Entity&JsonSerializable
 	 *
 	 * @spec openspec/specs/data-import-export/spec.md
 	 */
-	private function updatedMapping(ImportRun $run, Entity $existing, array $data): Entity {
+	private function updatedMapping(ImportRun $run, Entity&JsonSerializable $existing, array $data): Entity&JsonSerializable {
 		// Version check: only update if imported version is higher.
 		if ($run->force === false && $this->mappingIsCurrent(existing: $existing, data: $data) === true) {
 			return $existing;
@@ -1475,9 +1476,9 @@ class ImportHandler {
 	 * @param ImportRun $run  The import: its slug-to-ID map.
 	 * @param string    $slug The mapping's slug (or name).
 	 *
-	 * @return Entity|null
+	 * @return (Entity&JsonSerializable)|null
 	 */
-	private function existingMappingFor(ImportRun $run, string $slug): ?Entity {
+	private function existingMappingFor(ImportRun $run, string $slug): (Entity&JsonSerializable)|null {
 		if (isset($run->slugsAndIdsMap[$slug]) === false) {
 			return null;
 		}
@@ -1501,15 +1502,15 @@ class ImportHandler {
 	/**
 	 * Whether the stored mapping is at least as new as the imported one (then the import skips it).
 	 *
-	 * @param Entity $existing The stored mapping.
+	 * @param Entity&JsonSerializable $existing The stored mapping.
 	 * @param array   $data     The imported mapping data, its version settled.
 	 *
 	 * @return bool
 	 */
-	private function mappingIsCurrent(Entity $existing, array $data): bool {
+	private function mappingIsCurrent(Entity&JsonSerializable $existing, array $data): bool {
 		$slug            = $data['slug'] ?? $data['name'];
 		$importedVersion = $data['version'];
-		$existingVersion = $existing->getVersion() ?? '0.0.0';
+		$existingVersion = ($existing->jsonSerialize()['version'] ?? null) ?? '0.0.0';
 
 		if (version_compare($importedVersion, $existingVersion, '<=') === false) {
 			return false;

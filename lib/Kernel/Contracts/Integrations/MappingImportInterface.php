@@ -20,6 +20,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Kernel\Contracts\Integrations;
 
+use JsonSerializable;
 use OCP\AppFramework\Db\Entity;
 
 /**
@@ -39,22 +40,22 @@ interface MappingImportInterface {
 	 * @param int|string $id             The mapping id, uuid or slug.
 	 * @param bool       $includeNullOrg Whether a mapping without an organisation counts.
 	 *
-	 * @return Entity The mapping entity.
+	 * @return Entity&JsonSerializable The mapping entity.
 	 *
 	 * @spec openspec/specs/data-import-export/spec.md
 	 */
-	public function find(int|string $id, bool $includeNullOrg = true): Entity;
+	public function find(int|string $id, bool $includeNullOrg = true): Entity&JsonSerializable;
 
 	/**
 	 * Create a mapping from its array form.
 	 *
 	 * @param array<string, mixed> $data The mapping.
 	 *
-	 * @return Entity The created mapping entity.
+	 * @return Entity&JsonSerializable The created mapping entity.
 	 *
 	 * @spec openspec/specs/data-import-export/spec.md
 	 */
-	public function createFromArray(array $data): Entity;
+	public function createFromArray(array $data): Entity&JsonSerializable;
 
 	/**
 	 * Update a mapping from its array form.
@@ -62,11 +63,11 @@ interface MappingImportInterface {
 	 * @param int                  $id   The mapping id.
 	 * @param array<string, mixed> $data The new values.
 	 *
-	 * @return Entity The updated mapping entity.
+	 * @return Entity&JsonSerializable The updated mapping entity.
 	 *
 	 * @spec openspec/specs/data-import-export/spec.md
 	 */
-	public function updateFromArray(int $id, array $data): Entity;
+	public function updateFromArray(int $id, array $data): Entity&JsonSerializable;
 
 	/**
 	 * Every mapping slug with its id.
