@@ -139,3 +139,6 @@ pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=prese
 pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 - 2026-12-27T11:36:31Z rn-4 end ConductionNL/.github#1277 PR #1278 stack disables firstrunwizard; versioniq#1279 audit e2e; pipelinq#6092 vcard tests; .github#1173 measure 2026-12-27; 11 reviews approved
 - 2026-12-27T11:36:31Z rn-4 run-end 46m reason:other: review queue empty and no free slice found after 11 reviews and 4 builds stories:ConductionNL/pipelinq#5957,ConductionNL/versioniq#1207,ConductionNL/.github#1277,ConductionNL/.github#1173
+2026-12-27T12:54:40Z rn-4 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-27T13:07:18Z rn-4 end ConductionNL/openregister#16960 three slice PRs (#18793, #18794, #18797); reviewed pipelinq#6127, #6129, #6110 (approved); closed openregister#18619
+- 2026-12-27T13:07:18Z rn-4 run-end 20m reason:other: a push and PR for a dossiq slice was stopped by the session safety check; branch feature/10354/link-task-and-transition-scenarios committed locally only stories:ConductionNL/openregister#16960,ConductionNL/dossiq#10354
