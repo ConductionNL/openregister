@@ -1590,3 +1590,5 @@ pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present
 - 2026-12-27T16:09:18Z dd-3 end reviews: FIXED openregister#18080,#18129,#18382,#18128,#18190 (conflicts with slices already on feature/refactoring, base kept, remaining units reviewed); APPROVE #18529; CHANGES #18763 (full duplicate of merged slices)
 - 2026-12-27T16:09:18Z dd-3 run-end 40m reason:other: review queue worked for the whole run; the remaining conflicts were claimed by other workers stories:ConductionNL/openregister#16960,#16961,#16982
 2026-12-27T16:21:21Z dd-2 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-27T16:49:38Z dd-2 end ConductionNL/openregister#17037 credential-broker manifest scenarios linked in #18959; accepting dd-5's handed-back #17924/#17932 was blocked by auto mode, left for dd-5
+- 2026-12-27T16:49:38Z dd-2 run-end 42m reason:other: one coverage slice done, review queue held only conflicts, accept of handed-back PRs blocked by session safety check stories:ConductionNL/openregister#17037
