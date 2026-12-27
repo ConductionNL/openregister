@@ -208,15 +208,18 @@ class EntityRecognitionHandler implements TextEntityDetectorInterface, EntityVoc
 		$this->analyzeMapping = new AnalyzeEntityMapping();
 		$this->regexDetector  = new RegexEntityDetector();
 		$this->marker         = new DetectionMarker(logger: $this->logger);
-		$this->relations      = new RelationWriter(
-			stores: $this->stores,
-			source: new RelationSource(container: $this->backends->container)
-		);
-		$this->people         = new PersonDetectionLookups(
-			fileSettings: $this->fileSettings,
-			people: $people,
-			logger: $this->logger
-		);
+		$this->people         = new PersonDetectionLookups(fileSettings: $this->fileSettings, people: $people, logger: $this->logger);
+		$this->relations      = new RelationWriter(stores: $this->stores, source: new RelationSource(container: $this->backends->container));
+		$this->entityStore    = new DetectedEntityStore(stores: $this->stores);
+		$this->wireDetectionServices();
+	}//end wireAnalyzeCollaborators()
+
+	/**
+	 * Build the clients of the external detection services, on the shared analyze client, mapping and regex detector.
+	 *
+	 * @return void
+	 */
+	private function wireDetectionServices(): void {
 		$this->presidio       = new PresidioDetector(
 			backends: $this->backends,
 			logger: $this->logger,
@@ -224,14 +227,13 @@ class EntityRecognitionHandler implements TextEntityDetectorInterface, EntityVoc
 			mapping: $this->analyzeMapping,
 			regex: $this->regexDetector
 		);
-		$this->entityStore    = new DetectedEntityStore(stores: $this->stores);
 		$this->openAnonymiser = new OpenAnonymiserClient(
 			backends: $this->backends,
 			logger: $this->logger,
 			client: $this->analyzeClient,
 			mapping: $this->analyzeMapping
 		);
-	}//end wireAnalyzeCollaborators()
+	}//end wireDetectionServices()
 
 	/**
 	 * The minimum confidence a detection needs: the caller's, else the organisation's setting.
