@@ -796,35 +796,32 @@ class ChunkMapper extends QBMapper implements ChunkMapperInterface, ChunkIndexOv
 			$metadata['member'] = $member;
 		}
 
-		$hit = [
+		return [
 			'entity_type' => (string)($row['source_type'] ?? 'file'),
 			'entity_id' => (string)$row['source_id'],
 			'score' => $score,
 			'chunk_text' => $row['text_content'],
 			'chunk_index' => (int)$row['chunk_index'],
 			'metadata' => $metadata,
-		];
-
-		return self::withEntityUuid(hit: $hit, uuid: ($row['source_uuid'] ?? null));
+		] + self::entityUuid(uuid: ($row['source_uuid'] ?? null));
 	}//end keywordHit()
 
 	/**
-	 * A hit with its object's uuid added when the chunk carries one: the numeric id may name another table's object.
+	 * A hit's `entity_uuid` when the chunk carries its object's uuid: the numeric id may name another table's object.
 	 *
-	 * @param array $hit  The keyword hit.
 	 * @param mixed $uuid The chunk's `source_uuid` column.
 	 *
-	 * @return array The hit, with `entity_uuid` when the chunk names one.
+	 * @return array{entity_uuid?: string} The key, or nothing when the chunk names no uuid.
 	 *
 	 * @spec openspec/changes/text-extraction-object-chunk-key/specs/text-extraction/spec.md
 	 */
-	private static function withEntityUuid(array $hit, mixed $uuid): array {
+	private static function entityUuid(mixed $uuid): array {
 		if (is_string($uuid) === true && $uuid !== '') {
-			$hit['entity_uuid'] = $uuid;
+			return ['entity_uuid' => $uuid];
 		}
 
-		return $hit;
-	}//end withEntityUuid()
+		return [];
+	}//end entityUuid()
 
 	/**
 	 * The archive member path a chunk's stored position reference names, or null.

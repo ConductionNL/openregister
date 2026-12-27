@@ -91,6 +91,8 @@ final class ChunkSource {
 	 * The object's uuid, or null for a file source and an object source without one.
 	 *
 	 * @return string|null The uuid.
+	 *
+	 * @spec openspec/changes/text-extraction-object-chunk-key/specs/text-extraction/spec.md
 	 */
 	public function objectUuid(): ?string {
 		return $this->objectUuid;
