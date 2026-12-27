@@ -782,3 +782,4 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 2026-12-27T12:07:35Z bb-7 note: correction to the end line, 18 reviews in all: 14 approved, 4 FIXED
 2026-12-27T12:09:32Z bb-4 start
 pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-27T12:13:27Z bb-3 end ConductionNL/integriq#5523 PR integriq#5526 opened
