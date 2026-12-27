@@ -6839,3 +6839,6 @@ Service/UserMigration/PersonalStateRestore.php,,Service,,,,,Platform
 Service/Webhook/OwnedWebhookFieldRules.php,,Service,,,,,Integrations
 Service/Retention/ExpiryDeclarationFaults.php,,Service,,,,,Kernel
 Service/ObjectSource/SourceListShape.php,,Service,,,,,Integrations
+Service/SearchAnswerRows.php,,Service,,,,,Core
+Listener/GeneratedIdentifierIssuer.php,,Listener,,,,,Core
+Db/Schema/SchemaDocumentMemo.php,,Db,,,,,Kernel
