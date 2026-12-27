@@ -211,3 +211,10 @@ pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present s
 - 2026-12-26T23:58:19Z ag-2 run-end 28m reason:other: a tool call was refused by the session safety check mid-run stories:ConductionNL/portaliq#5266,ConductionNL/integriq#5160,ConductionNL/learniq#3655
 2026-12-27T00:04:05Z ag-7 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
 2026-12-27T00:12:31Z ag-8 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
+- 2026-12-27T00:37:18Z ag-3 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
+2026-12-27T00:40:23Z ag-7 end ConductionNL/portaliq#5109 closed: code and archive on main via #5312, reinstall verified on a sandbox Nextcloud 35
+2026-12-27T00:40:23Z ag-7 end ConductionNL/pipelinq#5617 all 40 flagged units in review: #5879 #5883 #5885 #5886 (last Closes)
+2026-12-27T00:40:23Z ag-7 end ConductionNL/pipelinq#5683 in review: #5694 red only on diff-scoped phpstan false positives (gate fix .github#1244), commented
+2026-12-27T00:40:23Z ag-7 end ConductionNL/pipelinq#5682 last three traits in #5888 (Closes)
+2026-12-27T00:40:23Z ag-7 end ConductionNL/pipelinq#5671 slice: 40 classes and traits in #5895; only TicketFollowerNamesListener left (waits for #5879)
+- 2026-12-27T00:40:23Z ag-7 run-end 37m reason:other: budget of the run nearly used, next item would not fit before 45m stories:ConductionNL/portaliq#5109,ConductionNL/pipelinq#5617,ConductionNL/pipelinq#5683,ConductionNL/pipelinq#5682,ConductionNL/pipelinq#5671
