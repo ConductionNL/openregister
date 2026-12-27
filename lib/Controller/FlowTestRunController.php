@@ -24,6 +24,7 @@ namespace OCA\OpenRegister\Controller;
 
 use OCA\OpenRegister\Controller\Support\FlowLifecycleRefusalTrait;
 use OCA\OpenRegister\Controller\Support\FlowTestRunControllerServices;
+use OCA\OpenRegister\Db\FlowRun;
 use OCA\OpenRegister\Kernel\Contracts\AppIdentity;
 use OCA\OpenRegister\Service\Flow\FlowDeadEndInterface;
 use OCA\OpenRegister\Service\Flow\FlowLifecycleRefusedInterface;
@@ -184,34 +185,42 @@ class FlowTestRunController extends Controller {
 	 * @return JSONResponse The finished run.
 	 */
 	private function executeTestRun(string $flowId, array $flow): JSONResponse {
-		$pins = (array)$this->request->getParam('pins', []);
-
-		// Attribute the test run to the caller. Without this the run is
-		// ownerless, so `context['triggeredBy']` is null and every
-		// attribution-requiring node refuses — ObjectWriteNode returns "this
-		// flow run has no owner". An interactive test run has a session by
-		// definition, so there is no reason for it to be the one dispatch path
-		// that discards its actor. Same defect class as or#2158 in
-		// FlowMcpToolProvider::runFlow().
 		$origin = new FlowRunOrigin(items: $this->seedItemsParam(), startAt: $this->startAtParam());
-		$run    = $this->services->runner->queueRun(
+		$run    = $this->services->runner->executePass(
+			pass: new FlowRunPass(run: $this->queueTestRun(flowId: $flowId), flow: $flow, subject: new stdClass()),
+			origin: $origin
+		);
+
+		return new JSONResponse($run->jsonSerialize());
+	}//end executeTestRun()
+
+	/**
+	 * Queue the test run with the request's pins, held by this request and attributed to the caller.
+	 *
+	 * Attribute the test run to the caller. Without this the run is
+	 * ownerless, so `context['triggeredBy']` is null and every
+	 * attribution-requiring node refuses — ObjectWriteNode returns "this
+	 * flow run has no owner". An interactive test run has a session by
+	 * definition, so there is no reason for it to be the one dispatch path
+	 * that discards its actor. Same defect class as or#2158 in
+	 * FlowMcpToolProvider::runFlow().
+	 *
+	 * @param string $flowId The flow id.
+	 *
+	 * @return FlowRun The queued run.
+	 */
+	private function queueTestRun(string $flowId): FlowRun {
+		return $this->services->runner->queueRun(
 			flowId: $flowId,
 			options: new FlowRunQueueOptions(
 				subject: [],
 				trigger: 'test',
 				// This request walks the run itself, so the flow worker must not take it up beside it.
-				context: ['pins' => $pins, FlowRunQueueOptions::HELD_BY_CALLER => true] + $this->modeContext(),
+				context: ['pins' => (array)$this->request->getParam('pins', []), FlowRunQueueOptions::HELD_BY_CALLER => true] + $this->modeContext(),
 				user: $this->services->userSession->getUser()?->getUID()
 			)
 		);
-
-		$run = $this->services->runner->executePass(
-			pass: new FlowRunPass(run: $run, flow: $flow, subject: new stdClass()),
-			origin: $origin
-		);
-
-		return new JSONResponse($run->jsonSerialize());
-	}//end runTest()
+	}//end queueTestRun()
 
 	/**
 	 * The run context a `dryRun: true` request adds: `mode` set to `dry-run`; nothing for a plain test run.
