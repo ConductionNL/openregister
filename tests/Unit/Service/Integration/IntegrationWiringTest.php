@@ -40,8 +40,7 @@ use OCA\OpenRegister\Service\Integration\PropertySemanticReferenceValidator;
 use OCA\OpenRegister\Service\Integration\Providers\TimeProvider;
 use OCA\OpenRegister\Kernel\Contracts\Core\AbsoluteIriCheckInterface;
 use OCA\OpenRegister\Service\JsonLd\JsonLdContextService;
-use OCA\OpenRegister\Service\ObjectSource\ObjectSourceProvider;
-use OCA\OpenRegister\Service\ObjectSource\ObjectSourceRegistry;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectSourceProviderLoaderInterface;
 use OCA\OpenRegister\Service\ObjectSource\OpenConnectorHttpProvider;
 use OCA\OpenRegister\Listener\CalendarObjectChangedListener;
 use OCA\OpenRegister\Listener\MailMessageLinksListener;
@@ -277,67 +276,22 @@ class IntegrationWiringTest extends TestCase {
 		$loader();
 	}//end testAFailingProviderIsDroppedSilentlyWithoutALogger()
 
-	public function testBootObjectSourcesAddsTheExternalRegisterProvider(): void {
-		$provider = $this->createMock(ObjectSourceProvider::class);
-		$registry = $this->createMock(ObjectSourceRegistry::class);
-		$registry->expects($this->once())->method('addProvider')->with($provider)->willReturn(true);
+	public function testBootObjectSourcesHandsTheExternalRegisterProviderToTheLoader(): void {
+		$loader = $this->createMock(ObjectSourceProviderLoaderInterface::class);
+		$loader->expects($this->once())->method('addProviders')->with([OpenConnectorHttpProvider::class]);
 		$server = $this->createMock(ContainerInterface::class);
-		$asked  = [];
-		$server->method('get')->willReturnCallback(
-			static function (string $id) use (&$asked, $registry, $provider): mixed {
-				$asked[] = $id;
-				return match ($id) {
-					ObjectSourceRegistry::class => $registry,
-					default => $provider,
-				};
-			}
-		);
-		$loader = null;
-		$registry->expects($this->once())->method('addLoader')->willReturnCallback(
-			static function (callable $given) use (&$loader): void {
-				$loader = $given;
-			}
-		);
+		$server->expects($this->once())->method('get')->with(ObjectSourceProviderLoaderInterface::class)->willReturn($loader);
 
 		IntegrationWiring::bootObjectSources($server);
-		$this->assertSame([ObjectSourceRegistry::class], $asked, 'bootObjectSources() resolves no provider.');
+	}//end testBootObjectSourcesHandsTheExternalRegisterProviderToTheLoader()
 
-		$loader($registry);
-		$this->assertSame([ObjectSourceRegistry::class, OpenConnectorHttpProvider::class], $asked);
-	}//end testBootObjectSourcesAddsTheExternalRegisterProvider()
-
-	public function testBootObjectSourcesLogsAProviderThatCannotBeResolved(): void {
-		$registry = $this->createMock(ObjectSourceRegistry::class);
-		$registry->expects($this->never())->method('addProvider');
-		$logger = $this->createMock(LoggerInterface::class);
-		$logger->expects($this->once())->method('warning')
-			->with('[ObjectSource] could not register '.OpenConnectorHttpProvider::class.': openconnector missing');
+	public function testBootObjectSourcesSkipsQuietlyWithoutALoader(): void {
 		$server = $this->createMock(ContainerInterface::class);
-		$server->method('get')->willReturnCallback(
-			static function (string $id) use ($registry, $logger): mixed {
-				return match ($id) {
-					ObjectSourceRegistry::class => $registry,
-					LoggerInterface::class => $logger,
-					default => throw new RuntimeException('openconnector missing'),
-				};
-			}
-		);
-		$registry->method('addLoader')->willReturnCallback(
-			static function (callable $loader) use ($registry): void {
-				$loader($registry);
-			}
-		);
-
-		IntegrationWiring::bootObjectSources($server);
-	}//end testBootObjectSourcesLogsAProviderThatCannotBeResolved()
-
-	public function testBootObjectSourcesSkipsQuietlyWithoutARegistry(): void {
-		$server = $this->createMock(ContainerInterface::class);
-		$server->expects($this->once())->method('get')->with(ObjectSourceRegistry::class)
+		$server->expects($this->once())->method('get')->with(ObjectSourceProviderLoaderInterface::class)
 			->willThrowException(new RuntimeException('not bound'));
 
 		IntegrationWiring::bootObjectSources($server);
-	}//end testBootObjectSourcesSkipsQuietlyWithoutARegistry()
+	}//end testBootObjectSourcesSkipsQuietlyWithoutALoader()
 
 	public function testTheLeafLoaderReadsTheLeafCatalogueWhenCalled(): void {
 		$loader   = null;

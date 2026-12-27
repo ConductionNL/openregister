@@ -11,7 +11,9 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Service\ObjectSource;
 
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectSourceProviderLoaderInterface;
 use OCA\OpenRegister\Service\ObjectSource\ObjectSourceProvider;
+use OCA\OpenRegister\Service\ObjectSource\ObjectSourceProviderLoader;
 use OCA\OpenRegister\Service\ObjectSource\ObjectSourceRegistrar;
 use OCA\OpenRegister\Service\ObjectSource\ObjectSourceRegistry;
 use PHPUnit\Framework\TestCase;
@@ -19,47 +21,42 @@ use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 
 /**
- * @covers \OCA\OpenRegister\Service\ObjectSource\ObjectSourceRegistrar::bootProviders
- * @covers \OCA\OpenRegister\Service\ObjectSource\ObjectSourceWiring::bootProviders
+ * @covers \OCA\OpenRegister\Service\ObjectSource\ObjectSourceProviderLoader
  */
 final class ObjectSourceBootProvidersTest extends TestCase {
 
 	/**
-	 * Without a registry binding nothing is installed and nothing throws.
+	 * The contract is bound to the loader in the object source registrar.
 	 *
 	 * @return void
 	 */
-	public function testWithoutARegistryNothingHappens(): void {
-		$server = $this->createMock(ContainerInterface::class);
-		$server->method('get')->willThrowException(new \RuntimeException('no registry'));
-
-		ObjectSourceRegistrar::bootProviders(server: $server, providerClasses: ['A']);
-
-		$this->addToAssertionCount(1);
-	}//end testWithoutARegistryNothingHappens()
+	public function testTheContractIsBoundToTheLoader(): void {
+		$this->assertSame(
+			ObjectSourceProviderLoader::class,
+			ObjectSourceRegistrar::BINDINGS[ObjectSourceProviderLoaderInterface::class]
+		);
+	}//end testTheContractIsBoundToTheLoader()
 
 	/**
-	 * The providers are resolved only when the loader runs, and a failing one is logged and skipped.
+	 * The providers are resolved only when the registry runs the loader, and a failing one is logged and skipped.
 	 *
 	 * @return void
 	 */
 	public function testAFailingProviderIsLoggedAndTheNextOneStillJoins(): void {
-		$good     = $this->createMock(ObjectSourceProvider::class);
-		$registry = $this->createMock(ObjectSourceRegistry::class);
-		$logger   = $this->createMock(LoggerInterface::class);
+		$good      = $this->createMock(ObjectSourceProvider::class);
+		$registry  = $this->createMock(ObjectSourceRegistry::class);
+		$logger    = $this->createMock(LoggerInterface::class);
+		$container = $this->createMock(ContainerInterface::class);
 
 		$registry->expects($this->once())->method('addProvider')->with($good)->willReturn(true);
 		$logger->expects($this->once())->method('warning')->with($this->stringContains('could not register Broken: boom'));
+		$container->method('get')->willReturnCallback(
+			static function (string $id) use ($good) {
+				if ($id === 'Good') {
+					return $good;
+				}
 
-		$server = $this->createMock(ContainerInterface::class);
-		$server->method('get')->willReturnCallback(
-			static function (string $id) use ($registry, $logger, $good) {
-				return match ($id) {
-					ObjectSourceRegistry::class => $registry,
-					LoggerInterface::class      => $logger,
-					'Good'                      => $good,
-					default                     => throw new \RuntimeException('boom'),
-				};
+				throw new \RuntimeException('boom');
 			}
 		);
 
@@ -70,9 +67,9 @@ final class ObjectSourceBootProvidersTest extends TestCase {
 			}
 		);
 
-		ObjectSourceRegistrar::bootProviders(server: $server, providerClasses: ['Broken', 'Good']);
+		(new ObjectSourceProviderLoader(registry: $registry, container: $container, logger: $logger))->addProviders(providerClasses: ['Broken', 'Good']);
 
-		// Nothing is built at boot: the loader has only been stored.
+		// Nothing is resolved while booting: the loader has only been stored.
 		$this->assertIsCallable($loader);
 		$loader($registry);
 	}//end testAFailingProviderIsLoggedAndTheNextOneStillJoins()

@@ -31,6 +31,7 @@ use OCA\OpenRegister\Event\ObjectWriteRequestEvent;
 use OCA\OpenRegister\Kernel\Contracts\Compliance\AccountConsumerInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\AppDeepLinksInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\ConnectedSourcesInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectSourceProviderLoaderInterface;
 use OCA\OpenRegister\Db\ConnectedSources;
 use OCA\OpenRegister\Kernel\Contracts\Notifications\ScheduledMessageDeliveryInterface;
 use OCA\OpenRegister\Kernel\Contracts\Search\PageWidgetDeclarationInterface;
@@ -83,7 +84,6 @@ use OCA\OpenRegister\Service\Integration\Providers\TalkProvider;
 use OCA\OpenRegister\Service\Integration\Providers\XwikiProvider;
 use OCA\OpenRegister\Kernel\Contracts\Core\ObjectTimelineLinksInterface;
 use OCA\OpenRegister\Service\ObjectRelationCleanupService;
-use OCA\OpenRegister\Service\ObjectSource\ObjectSourceRegistrar;
 use OCA\OpenRegister\Service\ObjectSource\OpenConnectorHttpProvider;
 use OCA\OpenRegister\Service\Sync\RegisterSourceFetchersEvent;
 use OCA\OpenRegister\Service\Sync\SourceFetcherRegistry;
@@ -772,7 +772,13 @@ final class IntegrationWiring {
 	 * @spec openspec/changes/external-register-view-leaf/specs/object-source-providers/spec.md
 	 */
 	public static function bootObjectSources($server): void {
-		ObjectSourceRegistrar::bootProviders(server: $server, providerClasses: self::OBJECT_SOURCE_PROVIDERS);
+		try {
+			$loader = $server->get(ObjectSourceProviderLoaderInterface::class);
+		} catch (\Throwable $e) {
+			return;
+		}
+
+		$loader->addProviders(providerClasses: self::OBJECT_SOURCE_PROVIDERS);
 	}//end bootObjectSources()
 
 	/**

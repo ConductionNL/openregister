@@ -252,31 +252,37 @@ class IntegrationRegistrarTest extends TestCase {
 	}//end testBootLeafRegistryInstallsALazyLoader()
 
 	/**
-	 * bootObjectSources() adds the external-register provider to the object source registry.
+	 * bootObjectSources() hands the external-register provider to the object source provider loader.
 	 *
 	 * @return void
 	 */
 	public function testBootObjectSourcesAddsTheExternalRegisterProvider(): void {
-		$provider = $this->createMock(\OCA\OpenRegister\Service\ObjectSource\ObjectSourceProvider::class);
-		$registry = $this->createMock(\OCA\OpenRegister\Service\ObjectSource\ObjectSourceRegistry::class);
-		$registry->expects($this->once())->method('addProvider')->with($provider)->willReturn(true);
+		$loader = $this->createMock(\OCA\OpenRegister\Kernel\Contracts\Core\ObjectSourceProviderLoaderInterface::class);
+		$loader->expects($this->once())->method('addProviders')->with([\OCA\OpenRegister\Service\ObjectSource\OpenConnectorHttpProvider::class]);
 
 		$server = $this->createMock(ContainerInterface::class);
 		$server->method('get')->willReturnMap(
 			[
-				[\OCA\OpenRegister\Service\ObjectSource\ObjectSourceRegistry::class, $registry],
-				[\OCA\OpenRegister\Service\ObjectSource\OpenConnectorHttpProvider::class, $provider],
+				[\OCA\OpenRegister\Kernel\Contracts\Core\ObjectSourceProviderLoaderInterface::class, $loader],
 			]
-		);
-		// The provider is added by the loader bootObjectSources() installs, on the registry's first read.
-		$registry->expects($this->once())->method('addLoader')->willReturnCallback(
-			static function (callable $loader) use ($registry): void {
-				$loader($registry);
-			}
 		);
 
 		IntegrationRegistrar::bootObjectSources(server: $server);
 	}//end testBootObjectSourcesAddsTheExternalRegisterProvider()
+
+	/**
+	 * bootObjectSources() adds nothing and does not throw when the loader is not bound.
+	 *
+	 * @return void
+	 */
+	public function testBootObjectSourcesIsQuietWithoutALoader(): void {
+		$server = $this->createMock(ContainerInterface::class);
+		$server->method('get')->willThrowException(new \RuntimeException('not bound'));
+
+		IntegrationRegistrar::bootObjectSources(server: $server);
+
+		$this->addToAssertionCount(1);
+	}//end testBootObjectSourcesIsQuietWithoutALoader()
 
 	/**
 	 * A test double for a service, or, for a final class, a real instance.

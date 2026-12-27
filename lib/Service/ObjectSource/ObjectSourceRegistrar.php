@@ -58,20 +58,6 @@ final class ObjectSourceRegistrar {
 	}//end register()
 
 	/**
-	 * Add another component's providers to the registry, after the built-in ones.
-	 *
-	 * @param mixed        $server          Server container (passed in from boot()).
-	 * @param list<string> $providerClasses The provider classes, in order.
-	 *
-	 * @return void
-	 *
-	 * @spec openspec/changes/external-register-view-leaf/specs/object-source-providers/spec.md
-	 */
-	public static function bootProviders($server, array $providerClasses): void {
-		ObjectSourceWiring::bootProviders(server: $server, providerClasses: $providerClasses);
-	}//end bootProviders()
-
-	/**
 	 * Register the built-in object-source providers with the shared
 	 * ObjectSourceRegistry.
 	 *
