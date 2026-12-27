@@ -487,18 +487,40 @@ class TriggerObjectNode extends TriggerNodeBase implements TriggerObjectNodeInte
 	 * @throws InvalidArgumentException When the list is not a non-empty list of names.
 	 */
 	private function assertNameList(mixed $names, string $key): void {
-		if (is_array($names) === false || $names === [] || array_is_list($names) === false) {
+		if (self::isNonEmptyList(value: $names) === false) {
 			throw new InvalidArgumentException(
 				sprintf('"%s" must be a non-empty list of names. Leave it out to match every value.', $key)
 			);
 		}
 
 		foreach ($names as $name) {
-			if (is_string($name) === false || trim($name) === '') {
+			if (self::isFilledName(name: $name) === false) {
 				throw new InvalidArgumentException(sprintf('"%s" holds only non-blank names.', $key));
 			}
 		}
 	}//end assertNameList()
+
+	/**
+	 * Whether a name is a non-blank string.
+	 *
+	 * @param mixed $name The name.
+	 *
+	 * @return bool True for a usable name.
+	 */
+	private static function isFilledName(mixed $name): bool {
+		return is_string($name) === true && trim($name) !== '';
+	}//end isFilledName()
+
+	/**
+	 * Whether a value is a list with at least one entry.
+	 *
+	 * @param mixed $value The value.
+	 *
+	 * @return bool True for a non-empty list.
+	 */
+	private static function isNonEmptyList(mixed $value): bool {
+		return is_array($value) === true && $value !== [] && array_is_list($value) === true;
+	}//end isNonEmptyList()
 
 	/**
 	 * Refuse a missing event, or one the engine never fires.

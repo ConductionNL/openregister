@@ -39,7 +39,7 @@ use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Exception\HookStoppedException;
 use OCA\OpenRegister\Exception\InvalidTransitionInputException;
 use OCA\OpenRegister\Exception\NotAuthorizedException;
-use OCA\OpenRegister\Service\Lifecycle\TransitionEngine;
+use OCA\OpenRegister\Service\Lifecycle\TransitionEngineInterface;
 use OCP\IUser;
 use RuntimeException;
 
@@ -56,11 +56,11 @@ class TransitionAction implements TransitionActionInterface {
 	/**
 	 * Constructor.
 	 *
-	 * @param TransitionEngine $engine The single-move path.
+	 * @param TransitionEngineInterface $engine The single-move path.
 	 * @param BulkObjectAccess $access Reads a member's schema, and runs the preview as the job's actor.
 	 */
 	public function __construct(
-		private readonly TransitionEngine $engine,
+		private readonly TransitionEngineInterface $engine,
 		private readonly BulkObjectAccess $access,
 	) {
 	}//end __construct()
@@ -142,11 +142,23 @@ class TransitionAction implements TransitionActionInterface {
 			throw new InvalidArgumentException('The action '.self::ID.' needs the lifecycle action in "action".');
 		}
 
-		$data = ($parameters['data'] ?? []);
+		self::requireInputObject(data: ($parameters['data'] ?? []));
+	}//end validateParameters()
+
+	/**
+	 * Refuse input values that are not an object (an empty array counts as an empty object).
+	 *
+	 * @param mixed $data The "data" parameter.
+	 *
+	 * @return void
+	 *
+	 * @throws InvalidArgumentException When the data is not an object of input values.
+	 */
+	private static function requireInputObject(mixed $data): void {
 		if (is_array($data) === false || ($data !== [] && array_is_list($data) === true)) {
 			throw new InvalidArgumentException('The action '.self::ID.' needs "data" as an object of input values.');
 		}
-	}//end validateParameters()
+	}//end requireInputObject()
 
 	/**
 	 * Rehearse or make the move on one member.

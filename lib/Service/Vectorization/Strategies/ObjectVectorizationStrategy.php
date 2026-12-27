@@ -42,6 +42,11 @@ use Psr\Log\LoggerInterface;
 class ObjectVectorizationStrategy implements ObjectVectorizationStrategyInterface {
 
 	/**
+	 * Fields that never hold a title, in lower case.
+	 */
+	private const NON_TITLE_FIELDS = ['id', 'uuid', 'description', 'beschrijving', 'content', 'text'];
+
+	/**
 	 * Constructor
 	 *
 	 * @param ObjectOperationsInterface $objectService Object service
@@ -432,25 +437,46 @@ class ObjectVectorizationStrategy implements ObjectVectorizationStrategyInterfac
 		// Skip metadata fields (prefixed with _ or @).
 		// Look for short, meaningful strings (< 100 chars).
 		foreach ($objectData as $key => $value) {
-			// Skip metadata and system fields.
-			if (str_starts_with($key, '_') === true || str_starts_with($key, '@') === true) {
-				continue;
-			}
-
-			// Skip known non-title fields.
-			$skipFields = ['id', 'uuid', 'description', 'Beschrijving', 'beschrijving', 'content', 'text'];
-			if (in_array(strtolower($key), array_map('strtolower', $skipFields), true) === true) {
-				continue;
-			}
-
-			// Check if it's a short string (likely a title/identifier).
-			if (is_string($value) === true && strlen($value) > 0 && strlen($value) < 100) {
+			if ($this->isTitleCandidate(key: $key, value: $value) === true) {
 				return $value;
 			}
 		}
 
 		return null;
 	}//end extractFirstStringField()
+
+	/**
+	 * Whether a field is a short string that is likely a title or identifier.
+	 *
+	 * Metadata fields (prefixed with _ or @) and known non-title fields never are.
+	 *
+	 * @param string $key   The field name.
+	 * @param mixed  $value The field value.
+	 *
+	 * @return bool
+	 *
+	 * @spec openspec/specs/vector-embeddings/spec.md
+	 */
+	private function isTitleCandidate(string $key, mixed $value): bool {
+		if ($this->isSkippedField(key: $key) === true) {
+			return false;
+		}
+
+		return is_string($value) === true && strlen($value) > 0 && strlen($value) < 100;
+	}//end isTitleCandidate()
+
+	/**
+	 * Whether a field is metadata (prefixed with _ or @) or a known non-title field.
+	 *
+	 * @param string $key The field name.
+	 *
+	 * @return bool
+	 */
+	private function isSkippedField(string $key): bool {
+		return str_starts_with($key, '_') === true
+			|| str_starts_with($key, '@') === true
+			|| in_array(strtolower($key), self::NON_TITLE_FIELDS, true) === true;
+	}//end isSkippedField()
 
 	/**
 	 * Get object ID as identifier

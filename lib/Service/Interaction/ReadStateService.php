@@ -255,52 +255,62 @@ class ReadStateService implements ReadStateServiceInterface, ObjectUnreadMarkerI
 	#[\Override]
 	public function primeUnreadMarkers(array $objectUuids): void {
 		$uid    = $this->callerUid();
-		$wanted = $this->unprimed(objectUuids: $objectUuids);
+		$wanted = $this->unprimedUuids(objectUuids: $objectUuids);
 		if ($uid === null || $uid === '' || $wanted === []) {
 			return;
 		}
 
-		$unread = $this->unreadAmong(uid: $uid, wanted: $wanted);
-		if ($unread === null) {
-			return;
+		$unread = $this->unreadSet(uid: $uid, wanted: $wanted);
+		if ($unread !== null) {
+			$this->primeSeen(wanted: $wanted, unread: $unread);
 		}
-
-		foreach ($wanted as $uuid) {
-			$this->primedSeen[$uuid] = (isset($unread[$uuid]) === false);
-		}
-
 	}//end primeUnreadMarkers()
 
 	/**
-	 * The distinct, non-empty uuids this request has not primed yet.
+	 * Prime the read state of each wanted uuid: seen unless it is among the unread ones.
 	 *
-	 * @param list<string> $objectUuids The objects' uuids.
+	 * @param array $wanted The uuids looked up.
+	 * @param array $unread The unread uuids as keys.
 	 *
-	 * @return list<string> The uuids still to ask about.
+	 * @return void
 	 *
 	 * @spec openspec/specs/object-read-state/spec.md#requirement-unread-is-a-filter-and-a-badge-resolved-in-the-query-req-ors-002
 	 */
-	private function unprimed(array $objectUuids): array {
+	private function primeSeen(array $wanted, array $unread): void {
+		foreach ($wanted as $uuid) {
+			$this->primedSeen[$uuid] = (isset($unread[$uuid]) === false);
+		}
+	}//end primeSeen()
+
+	/**
+	 * The distinct, non-empty uuids whose read state is not primed yet.
+	 *
+	 * @param array $objectUuids The uuids of a page.
+	 *
+	 * @return array The uuids to look up, re-indexed.
+	 *
+	 * @spec openspec/specs/object-read-state/spec.md#requirement-unread-is-a-filter-and-a-badge-resolved-in-the-query-req-ors-002
+	 */
+	private function unprimedUuids(array $objectUuids): array {
 		return array_values(
 			array_filter(
 				array_unique($objectUuids),
 				fn (string $uuid): bool => $uuid !== '' && array_key_exists($uuid, $this->primedSeen) === false
 			)
 		);
-
-	}//end unprimed()
+	}//end unprimedUuids()
 
 	/**
-	 * Which of the wanted uuids the caller has not seen, in one indexed query per 1000 uuids.
+	 * The uuids among the wanted ones that the user has not read, looked up a thousand at a time.
 	 *
-	 * @param string       $uid    The caller.
-	 * @param list<string> $wanted The uuids to ask about.
+	 * @param string $uid    The user id.
+	 * @param array  $wanted The uuids to look up.
 	 *
-	 * @return array<string, true>|null The unread uuids as keys, or null when the lookup failed (logged).
+	 * @return array|null The unread uuids as keys, or null (logged) when the lookup failed.
 	 *
 	 * @spec openspec/specs/object-read-state/spec.md#requirement-unread-is-a-filter-and-a-badge-resolved-in-the-query-req-ors-002
 	 */
-	private function unreadAmong(string $uid, array $wanted): ?array {
+	private function unreadSet(string $uid, array $wanted): ?array {
 		try {
 			$unread = [];
 			foreach (array_chunk($wanted, 1000) as $chunk) {
@@ -312,8 +322,7 @@ class ReadStateService implements ReadStateServiceInterface, ObjectUnreadMarkerI
 			$this->logger->warning(sprintf('[ReadStateService] read state for a page failed for "%s": %s', $uid, $e->getMessage()));
 			return null;
 		}
-
-	}//end unreadAmong()
+	}//end unreadSet()
 
 	/**
 	 * How many entries of each sub-resource are unread for the calling user.

@@ -688,7 +688,7 @@ class RelatedRowQueryApplier {
 	 *
 	 * @spec openspec/specs/zoeken-filteren/spec.md
 	 */
-	private function referenceFiltersIn(array $query, ?Schema $schema, ?Register $register = null): array {
+	private function referenceFiltersIn(array $query, Schema|null $schema, Register|null $register = null): array {
 		if (array_key_exists(ReferenceFilterParser::KEY, $query) === false) {
 			return [];
 		}
@@ -862,7 +862,7 @@ class RelatedRowQueryApplier {
 	 *
 	 * @spec openspec/specs/schema-slug-resolution/spec.md
 	 */
-	private function findSchema(string $name, ?Register $register = null): ?Schema {
+	private function findSchema(string $name, Register|null $register = null): Schema|null {
 		$scoped = (new SchemaRefInRegister(schemas: $this->lookups->schemaMapper))->findInRegister(schemaRef: $name, register: $register);
 		if ($scoped !== null) {
 			return $scoped;
