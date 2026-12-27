@@ -174,7 +174,7 @@ class ExportKeysController extends Controller {
 	 *
 	 * @return JSONResponse The action's answer, or 401/403/404/409/500.
 	 */
-	private function guarded(callable $action, ?string $keyId=null): JSONResponse {
+	private function guarded(callable $action, string|null $keyId=null): JSONResponse {
 		$caller = $this->callerOrRefusal();
 		if ($caller instanceof JSONResponse) {
 			return $caller;
@@ -183,7 +183,7 @@ class ExportKeysController extends Controller {
 		[$uid, $organisation] = $caller;
 
 		try {
-			if ($keyId !== null && $this->isOwnKey(keyId: $keyId, organisation: $organisation) === false) {
+			if ($this->isForeignKey(keyId: $keyId, organisation: $organisation) === true) {
 				return $this->noSuchKey();
 			}
 
@@ -196,6 +196,18 @@ class ExportKeysController extends Controller {
 			return new JSONResponse(['message' => 'The export key action failed.'], Http::STATUS_INTERNAL_SERVER_ERROR);
 		}
 	}//end guarded()
+
+	/**
+	 * Whether a named key is not the organisation's own; no key named is never foreign.
+	 *
+	 * @param string|null $keyId        The key the action works on.
+	 * @param string      $organisation The organisation UUID.
+	 *
+	 * @return bool
+	 */
+	private function isForeignKey(string|null $keyId, string $organisation): bool {
+		return $keyId !== null && $this->isOwnKey(keyId: $keyId, organisation: $organisation) === false;
+	}//end isForeignKey()
 
 	/**
 	 * The signed-in admin's user id and active organisation, or the refusal.

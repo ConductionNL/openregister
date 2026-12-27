@@ -474,18 +474,28 @@ class CaseController extends Controller {
 			return new JSONResponse($action(), $status);
 		} catch (DoesNotExistException) {
 			return new JSONResponse(['error' => 'Not found'], Http::STATUS_NOT_FOUND);
-		} catch (CaseAccessDeniedException $denied) {
-			return new JSONResponse(['error' => $denied->getMessage()], Http::STATUS_FORBIDDEN);
-		} catch (CaseValidationException $refused) {
-			return new JSONResponse(['error' => $refused->getMessage()], Http::STATUS_BAD_REQUEST);
-		} catch (CaseTransitionException $conflict) {
-			return new JSONResponse(['error' => $conflict->getMessage()], Http::STATUS_CONFLICT);
-		} catch (CaseCascadeBoundException $bound) {
-			return new JSONResponse(['error' => $bound->getMessage()], Http::STATUS_UNPROCESSABLE_ENTITY);
+		} catch (CaseAccessDeniedException | CaseValidationException | CaseTransitionException | CaseCascadeBoundException $refusal) {
+			return new JSONResponse(['error' => $refusal->getMessage()], self::refusalStatus(refusal: $refusal));
 		} catch (Throwable $failure) {
 			$this->logger?->error('[CaseController] ' . $failure->getMessage(), ['exception' => $failure]);
 
 			return new JSONResponse(['error' => 'Internal error'], Http::STATUS_INTERNAL_SERVER_ERROR);
 		}
 	}//end guard()
+
+	/**
+	 * The status a case refusal answers: 403 denied, 409 transition, 422 cascade bound, else 400.
+	 *
+	 * @param Throwable $refusal The refusal.
+	 *
+	 * @return int The HTTP status.
+	 */
+	private static function refusalStatus(Throwable $refusal): int {
+		return match (true) {
+			$refusal instanceof CaseAccessDeniedException => Http::STATUS_FORBIDDEN,
+			$refusal instanceof CaseTransitionException => Http::STATUS_CONFLICT,
+			$refusal instanceof CaseCascadeBoundException => Http::STATUS_UNPROCESSABLE_ENTITY,
+			default => Http::STATUS_BAD_REQUEST,
+		};
+	}//end refusalStatus()
 }//end class

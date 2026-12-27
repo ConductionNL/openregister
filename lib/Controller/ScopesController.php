@@ -37,6 +37,7 @@ use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IRequest;
+use OCP\IUser;
 use OCP\IUserManager;
 use OCA\OpenRegister\Kernel\Contracts\AppIdentity;
 use OCA\OpenRegister\Controller\Support\ScopesControllerServices;
@@ -182,11 +183,7 @@ class ScopesController extends Controller {
 			return new JSONResponse(['error' => 'Only an administrator can preview a rights matrix'], Http::STATUS_FORBIDDEN);
 		}
 
-		$target = null;
-		if (trim($user) !== '') {
-			$target = $this->userManager?->get(trim($user));
-		}
-
+		$target = $this->previewTarget(user: $user);
 		if ($target === null) {
 			return new JSONResponse(['error' => 'User not found'], Http::STATUS_NOT_FOUND);
 		}
@@ -200,4 +197,19 @@ class ScopesController extends Controller {
 
 		return new JSONResponse(['schema' => $schema->getId(), 'user' => $target->getUID()] + $preview);
 	}//end matrixPreview()
+
+	/**
+	 * The user a matrix preview is for, or null when none is named or found.
+	 *
+	 * @param string $user The requested user id.
+	 *
+	 * @return IUser|null
+	 */
+	private function previewTarget(string $user): IUser|null {
+		if (trim($user) === '') {
+			return null;
+		}
+
+		return $this->userManager?->get(trim($user));
+	}//end previewTarget()
 }//end class

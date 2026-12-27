@@ -248,12 +248,9 @@ class DsarController extends Controller {
 
 		$objectId = (int)($this->request->getParam(key: 'objectId') ?? 0);
 		$changes = $this->request->getParam(key: 'changes', default: []);
-		if ($objectId === 0) {
-			return $this->unprocessable(error: '`objectId` is required');
-		}
-
-		if (is_array($changes) === false || $changes === []) {
-			return $this->unprocessable(error: '`changes` must be a non-empty object');
+		$refusal = $this->rectificationRefusal(objectId: $objectId, changes: $changes);
+		if ($refusal !== null) {
+			return $refusal;
 		}
 
 		$updated = $this->dsarService->rectifyObjectForSubject(
@@ -270,6 +267,26 @@ class DsarController extends Controller {
 
 		return new JSONResponse(data: $updated);
 	}//end rectification()
+
+	/**
+	 * The 422 for a rectification without an object id or without changes, or null when both are given.
+	 *
+	 * @param int   $objectId The object id, 0 when missing.
+	 * @param mixed $changes  The requested changes.
+	 *
+	 * @return JSONResponse|null
+	 */
+	private function rectificationRefusal(int $objectId, mixed $changes): JSONResponse|null {
+		if ($objectId === 0) {
+			return $this->unprocessable(error: '`objectId` is required');
+		}
+
+		if (is_array($changes) === false || $changes === []) {
+			return $this->unprocessable(error: '`changes` must be a non-empty object');
+		}
+
+		return null;
+	}//end rectificationRefusal()
 
 	/**
 	 * The subject a subject-rights request names, once the caller is known to be an admin.
