@@ -37,7 +37,6 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Service\Config;
 
 use OCP\Http\Client\IClientService;
-use OCP\IAppConfig;
 use OCP\IUserSession;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
@@ -48,35 +47,6 @@ use UnexpectedValueException;
  * Bundles, publishes and installs shareable configuration.
  */
 class FederatedConfigService implements FederatedConfigServiceInterface {
-
-	/**
-	 * The app its config lives under.
-	 */
-	private const APP_ID = 'openregister';
-
-	/**
-	 * App-config key holding the org's comma-separated source allowlist.
-	 */
-	private const ALLOWLIST_KEY = 'federated_config_source_allowlist';
-
-	/**
-	 * App-config key: `true` lets a bundle in that no trusted key vouches for,
-	 * while the trusted-keys list is empty. Only an administrator can set it.
-	 */
-	private const ALLOW_UNVERIFIED_KEY = 'federated_config_allow_unverified_bundles';
-
-	/**
-	 * Trust-configuration fields → their app-config keys (for the governance API).
-	 *
-	 * @var array<string, string>
-	 */
-	private const TRUST_KEYS = [
-		'sourceAllowlist' => 'federated_config_source_allowlist',
-		'trustedKeys' => 'federated_config_trusted_keys',
-		'publishGroups' => 'federated_config_publish_groups',
-		'installGroups' => 'federated_config_install_groups',
-		'allowUnverifiedBundles' => self::ALLOW_UNVERIFIED_KEY,
-	];
 
 	/**
 	 * Outcome of discoverOutcome(): GitHub answered the search.
@@ -114,11 +84,11 @@ class FederatedConfigService implements FederatedConfigServiceInterface {
 	public const MAX_PACKAGE_FILES = 4096;
 
 	/**
-	 * The org settings store, read for the allowlist and trust settings.
+	 * The organisation's trust settings.
 	 *
-	 * @var IAppConfig
+	 * @var FederatedTrustSettings
 	 */
-	private readonly IAppConfig $appConfig;
+	private readonly FederatedTrustSettings $trust;
 
 	/**
 	 * The logger.
@@ -169,7 +139,7 @@ class FederatedConfigService implements FederatedConfigServiceInterface {
 		FederatedConfigRuntime $runtime,
 		?FederatedConfigRepoTools $repoTools = null,
 	) {
-		$this->appConfig     = $runtime->appConfig;
+		$this->trust         = new FederatedTrustSettings(appConfig: $runtime->appConfig);
 		$this->logger        = $runtime->logger;
 		$this->userSession   = $runtime->userSession;
 		$this->publisher     = new FederatedConfigPublisher(
@@ -374,7 +344,7 @@ class FederatedConfigService implements FederatedConfigServiceInterface {
 	 */
 	private function assertVerifiableOrAllowed(): void {
 		if ($this->transport->signer->enforced() === false
-			&& $this->appConfig->getValueString(self::APP_ID, self::ALLOW_UNVERIFIED_KEY, '') !== 'true'
+			&& $this->trust->allowsUnverified() === false
 		) {
 			throw new RuntimeException(
 				'This organisation has no trusted publisher keys, so this bundle cannot be verified. '
@@ -598,12 +568,7 @@ class FederatedConfigService implements FederatedConfigServiceInterface {
 	 */
 	#[\Override]
 	public function getTrustConfig(): array {
-		$out = [];
-		foreach (self::TRUST_KEYS as $field => $key) {
-			$out[$field] = $this->appConfig->getValueString(self::APP_ID, $key, '');
-		}
-
-		return $out;
+		return $this->trust->config();
 	}//end getTrustConfig()
 
 	/**
@@ -620,36 +585,8 @@ class FederatedConfigService implements FederatedConfigServiceInterface {
 	 */
 	#[\Override]
 	public function setTrustValue(string $field, string $value): void {
-		if (isset(self::TRUST_KEYS[$field]) === false) {
-			throw new UnexpectedValueException(sprintf('Unknown trust setting "%s".', $field));
-		}
-
-		$value = trim($value);
-		if ($field === 'allowUnverifiedBundles') {
-			$value = $this->allowanceValue(value: $value);
-		}
-
-		$this->appConfig->setValueString(self::APP_ID, self::TRUST_KEYS[$field], $value);
-
+		$this->trust->set(field: $field, value: $value);
 	}//end setTrustValue()
-
-	/**
-	 * The stored form of the unverified-bundle allowance: 'true' or ''.
-	 *
-	 * A JSON `true` arrives as "1" after the controller's string cast, so
-	 * "1" and "true" (any case) both turn it on and anything else turns it off.
-	 *
-	 * @param string $value The value as sent.
-	 *
-	 * @return string 'true' when the allowance is on, '' otherwise.
-	 */
-	private function allowanceValue(string $value): string {
-		if (in_array(strtolower($value), ['1', 'true'], true) === true) {
-			return 'true';
-		}
-
-		return '';
-	}//end allowanceValue()
 
 	/**
 	 * Add a base64 public key to the trusted-keys allowlist (a convenience over
@@ -663,18 +600,7 @@ class FederatedConfigService implements FederatedConfigServiceInterface {
 	 */
 	#[\Override]
 	public function trustPublisherKey(string $publicKey): void {
-		$publicKey = trim($publicKey);
-		if ($publicKey === '') {
-			return;
-		}
-
-		$current = array_filter(array_map('trim', explode(',', $this->appConfig->getValueString(self::APP_ID, self::TRUST_KEYS['trustedKeys'], ''))));
-		if (in_array($publicKey, $current, true) === false) {
-			$current[] = $publicKey;
-		}
-
-		$this->appConfig->setValueString(self::APP_ID, self::TRUST_KEYS['trustedKeys'], implode(',', $current));
-
+		$this->trust->trustKey(publicKey: $publicKey);
 	}//end trustPublisherKey()
 
 	/**
@@ -691,33 +617,8 @@ class FederatedConfigService implements FederatedConfigServiceInterface {
 	 */
 	#[\Override]
 	public function isSourceAllowed(string $source): bool {
-		$raw = trim($this->appConfig->getValueString(self::APP_ID, self::ALLOWLIST_KEY, ''));
-		if ($raw === '' || $source === '') {
-			return false;
-		}
-
-		$allow = array_filter(array_map('trim', explode(',', $raw)));
-		foreach ($allow as $entry) {
-			if (self::entryCovers(entry: $entry, source: $source) === true) {
-				return true;
-			}
-		}
-
-		return false;
+		return $this->trust->allowsSource(source: $source);
 	}//end isSourceAllowed()
-
-	/**
-	 * Whether an allowlist entry covers a source: an exact match, or a prefix match so an org
-	 * entry covers its repos (e.g. `ConductionNL` allows `ConductionNL/anything`).
-	 *
-	 * @param string $entry  The allowlist entry.
-	 * @param string $source The source asked for.
-	 *
-	 * @return bool True when the entry allows the source.
-	 */
-	private static function entryCovers(string $entry, string $source): bool {
-		return $source === $entry || str_starts_with($source, $entry . '/') === true;
-	}//end entryCovers()
 
 	/**
 	 * Resolve a type or fail loudly.
