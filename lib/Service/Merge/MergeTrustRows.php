@@ -1,9 +1,9 @@
 <?php
 
 /**
- * OpenRegister MergeGoldenRecord
+ * OpenRegister MergeTrustRows
  *
- * Computes the survivor's golden record over both objects' source records and the trust configuration.
+ * Reads the trust configuration rows for an entity type, as plain data for the survivorship trust lookup.
  *
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
