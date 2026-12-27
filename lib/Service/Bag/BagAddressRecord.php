@@ -56,6 +56,11 @@ final class BagAddressRecord {
 	public const WITHDRAWN = 'Naamgeving ingetrokken';
 
 	/**
+	 * The status of an address in use.
+	 */
+	public const ISSUED = 'Naamgeving uitgegeven';
+
+	/**
 	 * The namespace the uuid of a new address is derived in, so a repeated load finds the same object.
 	 */
 	private const UUID_NAMESPACE = '6ba7b811-9dad-11d1-80b4-00c04fd430c8';
@@ -162,4 +167,104 @@ final class BagAddressRecord {
 	public static function uuidFor(string $identificatie): string {
 		return Uuid::v5(Uuid::fromString(self::UUID_NAMESPACE), 'openregister:bag:nummeraanduiding:' . $identificatie)->toRfc4122();
 	}//end uuidFor()
+
+	/**
+	 * A row as the register stores it, or null when it is no address.
+	 *
+	 * @param array<string, mixed> $row The row.
+	 *
+	 * @return array<string, mixed>|null The normalised address.
+	 *
+	 * @spec openspec/specs/bag-address-lookup/spec.md#requirement-the-bag-register-holds-the-national-address-set-req-bag-001
+	 */
+	public static function normalise(array $row): ?array {
+		$address = self::numbering(row: $row);
+		if ($address === null) {
+			return null;
+		}
+
+		$address['status'] = (self::text(value: ($row['status'] ?? null)) ?? self::ISSUED);
+		foreach (['typeAdresseerbaarObject', 'openbareRuimteNaam', 'woonplaatsNaam', 'adresseerbaarObject'] as $property) {
+			$address[$property] = self::text(value: ($row[$property] ?? null));
+		}
+
+		return array_filter($address, static fn (mixed $value): bool => $value !== null);
+	}//end normalise()
+
+	/**
+	 * The identificatie, number, letter, addition and postcode of a row, or null when one is invalid.
+	 *
+	 * @param array<string, mixed> $row The row.
+	 *
+	 * @return array<string, int|string|null>|null The normalised parts, the identificatie first.
+	 */
+	private static function numbering(array $row): ?array {
+		$identificatie = self::identificatie(row: $row);
+		if ($identificatie === null) {
+			return null;
+		}
+
+		$parts = self::numberParts(row: $row);
+		if ($parts === null) {
+			return null;
+		}
+
+		return ['identificatie' => $identificatie] + $parts;
+	}//end numbering()
+
+	/**
+	 * The nummeraanduiding id of a row, or null when it is not sixteen digits.
+	 *
+	 * @param array<string, mixed> $row The row.
+	 *
+	 * @return string|null The identificatie.
+	 */
+	private static function identificatie(array $row): ?string {
+		$identificatie = trim((string) ($row['identificatie'] ?? ''));
+		if (preg_match('/^[0-9]{16}$/', $identificatie) !== 1) {
+			return null;
+		}
+
+		return $identificatie;
+	}//end identificatie()
+
+	/**
+	 * The number, letter, addition and postcode of a row, or null when one is invalid.
+	 *
+	 * @param array<string, mixed> $row The row.
+	 *
+	 * @return array<string, int|string|null>|null The normalised parts.
+	 */
+	private static function numberParts(array $row): ?array {
+		try {
+			return [
+				'huisnummer' => self::normaliseNumber(number: (string) ($row['huisnummer'] ?? '')),
+				'huisletter' => self::normaliseLetter(letter: self::text(value: ($row['huisletter'] ?? null))),
+				'huisnummertoevoeging' => self::normaliseAddition(addition: self::text(value: ($row['huisnummertoevoeging'] ?? null))),
+				'postcode' => self::normalisePostcode(postcode: (string) ($row['postcode'] ?? '')),
+			];
+		} catch (InvalidArgumentException $e) {
+			return null;
+		}
+	}//end numberParts()
+
+	/**
+	 * A scalar as trimmed text, or null when empty.
+	 *
+	 * @param mixed $value The value.
+	 *
+	 * @return string|null The text.
+	 */
+	public static function text(mixed $value): ?string {
+		if (is_scalar($value) === false) {
+			return null;
+		}
+
+		$value = trim((string) $value);
+		if ($value === '') {
+			return null;
+		}
+
+		return $value;
+	}//end text()
 }//end class

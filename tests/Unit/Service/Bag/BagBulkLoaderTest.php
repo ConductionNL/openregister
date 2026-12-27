@@ -25,6 +25,7 @@ use OCA\OpenRegister\Contract\RegisterSchemaSlugs;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\BulkSaveOptions;
 use OCA\OpenRegister\Service\Bag\BagAddressLookup;
+use OCA\OpenRegister\Service\Bag\BagAddressRecord;
 use OCA\OpenRegister\Service\Bag\BagBulkLoader;
 use OCA\OpenRegister\Service\Bag\BagExtractReader;
 use OCA\OpenRegister\Service\Bag\BagExtractSource;
@@ -51,7 +52,7 @@ use Psr\Log\LoggerInterface;
 #[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
 #[UsesClass(AuditEntryWriter::class)]
 #[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Core\AuditEntry::class)]
-#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Bag\BagAddressRecord::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(BagAddressRecord::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Contract\BulkBatchDefaults::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Contract\BulkSaveOptions::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Kernel\Contracts\Core\AuditActor::class)]
@@ -153,7 +154,7 @@ final class BagBulkLoaderTest extends TestCase {
 	}
 
 	private function store(string $id, array $fields = []): void {
-		$this->stored[$id] = ['@self' => ['id' => 'uuid-' . $id]] + BagBulkLoader::normalise(self::row($id, $fields));
+		$this->stored[$id] = ['@self' => ['id' => 'uuid-' . $id]] + BagAddressRecord::normalise(self::row($id, $fields));
 	}
 
 	public function testAFirstLoadOfTheSampleCreatesEveryAddressInChunksAndAuditsOnce(): void {
@@ -168,7 +169,7 @@ final class BagBulkLoaderTest extends TestCase {
 		$this->assertSame('1000AA', $first['objects'][0]['postcode']);
 		$this->assertSame('A', $first['objects'][0]['huisletter']);
 		$this->assertSame(1, $first['objects'][0]['huisnummer']);
-		$this->assertSame(['id' => \OCA\OpenRegister\Service\Bag\BagAddressRecord::uuidFor(identificatie: '0599200000000000'), 'slug' => '0599200000000000'], $first['objects'][0]['@self']);
+		$this->assertSame(['id' => BagAddressRecord::uuidFor(identificatie: '0599200000000000'), 'slug' => '0599200000000000'], $first['objects'][0]['@self']);
 
 		$this->assertCount(1, $this->audited);
 		$this->assertSame('bag.load', $this->audited[0]->getAction());
@@ -268,10 +269,10 @@ final class BagBulkLoaderTest extends TestCase {
 				'huisletter' => 'B',
 				'huisnummertoevoeging' => 'BIS',
 				'postcode' => '2611AB',
-				'status' => BagBulkLoader::ISSUED,
+				'status' => BagAddressRecord::ISSUED,
 				'openbareRuimteNaam' => 'Lindelaan',
 			],
-			BagBulkLoader::normalise(['identificatie' => ' 0599200000000001 ', 'huisnummer' => ' 7', 'huisletter' => 'b', 'huisnummertoevoeging' => 'bis', 'postcode' => '2611 ab', 'openbareRuimteNaam' => ' Lindelaan ', 'woonplaatsNaam' => ''])
+			BagAddressRecord::normalise(['identificatie' => ' 0599200000000001 ', 'huisnummer' => ' 7', 'huisletter' => 'b', 'huisnummertoevoeging' => 'bis', 'postcode' => '2611 ab', 'openbareRuimteNaam' => ' Lindelaan ', 'woonplaatsNaam' => ''])
 		);
 	}
 
@@ -303,9 +304,9 @@ final class BagBulkLoaderTest extends TestCase {
 	public function testStoredRowsAreReadAsEntitiesOrByTheirRowIdAndRowsWithoutAnIdAreNew(): void {
 		$entity = new \OCA\OpenRegister\Db\ObjectEntity();
 		$entity->setUuid('entity-uuid');
-		$entity->setObject(BagBulkLoader::normalise(self::row('0599200000000001')));
+		$entity->setObject(BagAddressRecord::normalise(self::row('0599200000000001')));
 		$this->stored['0599200000000001'] = $entity;
-		$this->stored['0599200000000002'] = ['@self' => 'broken', 'id' => 'row-uuid'] + BagBulkLoader::normalise(self::row('0599200000000002'));
+		$this->stored['0599200000000002'] = ['@self' => 'broken', 'id' => 'row-uuid'] + BagAddressRecord::normalise(self::row('0599200000000002'));
 		$this->stored['0599200000000003'] = 'not a row';
 
 		$counts = $this->loader()->load(
