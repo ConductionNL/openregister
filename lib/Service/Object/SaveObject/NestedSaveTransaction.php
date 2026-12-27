@@ -93,11 +93,16 @@ final class NestedSaveTransaction {
 			return $save();
 		}
 
-		if ($this->isOpen() === false && $this->db->inTransaction() === false) {
+		$outermost = ($this->isOpen() === false && $this->db->inTransaction() === false);
+		if ($outermost === true) {
 			$heal();
 		}
 
 		$this->db->beginTransaction();
+		if ($outermost === true) {
+			$this->reserveWriteLock();
+		}
+
 		(new AfterCommitQueue())->open();
 		$this->depth++;
 		try {
@@ -115,4 +120,27 @@ final class NestedSaveTransaction {
 		(new AfterCommitQueue())->commit();
 		return $result;
 	}//end run()
+
+	/**
+	 * Take SQLite's write lock as the outermost transaction opens.
+	 *
+	 * SQLite opens a transaction without a lock. A save reads first, which takes
+	 * the shared lock, and then writes, which needs the write lock. When another
+	 * request writes in between, SQLite cannot wait (each side holds what the
+	 * other needs) and the write fails at once with "database is locked". A
+	 * write that touches no row takes the write lock up front, before the save
+	 * reads anything, so a second save waits its turn at this point instead.
+	 * Other databases lock per row and need nothing here.
+	 *
+	 * @return void
+	 *
+	 * @spec exclude Private lock helper of a defect fix (#18966); behaviour covered through run().
+	 */
+	private function reserveWriteLock(): void {
+		if ($this->db === null || $this->db->getDatabaseProvider() !== IDBConnection::PLATFORM_SQLITE) {
+			return;
+		}
+
+		$this->db->executeStatement('DELETE FROM *PREFIX*appconfig WHERE 1 = 0');
+	}//end reserveWriteLock()
 }//end class
