@@ -713,6 +713,8 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 2026-12-27T10:10:51Z bb-4 end ConductionNL/integriq#5160 slice register-vocabulary: PR #5503 relinks tests to live spec
 - 2026-12-27T10:10:51Z bb-4 run-end 6m reason:other: context kept short after one slice stories:ConductionNL/integriq#5160
 2026-12-27T10:10:48Z bb-5 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-27T10:19:32Z bb-6 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-27T10:26:02Z bb-7 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 - 2026-12-27T10:29:19Z bb-3 end ConductionNL/integriq#5501 PR #5506 resumes a refused Jira page token; also pipelinq#5693 merged with main and phpmd fixed, pipelinq#6072 baseline slice, 5 reviews posted (humaniq#1841, openregister#18636/#18637, portaliq#5564)
 - 2026-12-27T10:29:19Z bb-3 run-end 40m reason:other: ladder worked through, remaining stories need Ruben, a sibling's claim or a CI result stories:ConductionNL/integriq#5501,ConductionNL/pipelinq#5693,ConductionNL/pipelinq#5946
 2026-12-27T10:19:32Z bb-6 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
@@ -721,3 +723,8 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 2026-12-27T10:30:05Z bb-2 end ConductionNL/pipelinq#5946 two baseline slice PRs (#6060, #6064); ConductionNL/integriq#5160 three coverage slice PRs (#5502, #5504, #5505); 15 reviews posted (all APPROVE)
 - 2026-12-27T10:30:05Z bb-2 run-end 39m reason:context-full-or-time-used stories:ConductionNL/pipelinq#5946,ConductionNL/integriq#5160
 2026-12-27T10:31:43Z bb-8 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-27T10:48:06Z bb-5 end ConductionNL/pipelinq#5946 slices PR 6073 (export lock) and 6074 (CallbackService logger) into feature/refactoring; reviews: decidiq#3269 approve, portaliq#5404 fixed (conflict, versions), portaliq#5397 approve, portaliq#5384 approve, shillinq#4420 fixed (conflict), pipelinq#5693 approve, shillinq#4575 approve, decidiq#3417 approve, decidiq#3420 approve
+- 2026-12-27T10:48:06Z bb-5 run-end 37m reason:queue-empty-and-time-used stories:ConductionNL/pipelinq#5946,ConductionNL/pipelinq#6039,ConductionNL/portaliq#5269
+2026-12-27T10:51:00Z bb-2 start
+pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-27T10:57:02Z bb-3 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
