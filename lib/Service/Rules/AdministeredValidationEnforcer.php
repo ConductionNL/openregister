@@ -43,6 +43,13 @@ use Throwable;
 class AdministeredValidationEnforcer implements AdministeredValidationEnforcerInterface {
 
 	/**
+	 * Evaluates the declared validations over a write.
+	 *
+	 * @var AdministeredValidationEvaluation
+	 */
+	private readonly AdministeredValidationEvaluation $evaluation;
+
+	/**
 	 * Constructor.
 	 *
 	 * @param SchemaMapperInterface $schemaMapper The schema lookup.
@@ -53,11 +60,12 @@ class AdministeredValidationEnforcer implements AdministeredValidationEnforcerIn
 	 */
 	public function __construct(
 		private readonly SchemaMapperInterface $schemaMapper,
-		private readonly AdministeredValidationChecks $checks,
+		AdministeredValidationChecks $checks,
 		private readonly AdministeredValidationRunLog $runLog,
 		private readonly LoggerInterface $logger,
 		private readonly ?SaveWarningsInterface $saveWarnings=null,
 	) {
+		$this->evaluation = new AdministeredValidationEvaluation(checks: $checks);
 	}//end __construct()
 
 	/**
@@ -78,7 +86,7 @@ class AdministeredValidationEnforcer implements AdministeredValidationEnforcerIn
 	#[\Override]
 	public function refusalFor(ObjectEntity $newObject, ?ObjectEntity $oldObject): ?array {
 		$schema = $this->schemaOf(object: $newObject);
-		$declared = $this->declaredOn(schema: $schema);
+		$declared = $this->evaluation->declaredOn(schema: $schema);
 		if ($schema === null || $declared === null) {
 			// No validations declared: every schema saved before this change
 			// takes this exit, and pays one array lookup for it.
@@ -98,7 +106,7 @@ class AdministeredValidationEnforcer implements AdministeredValidationEnforcerIn
 	 * @return array<string, mixed>|null The refusal to put on the event, or null when the write may proceed.
 	 */
 	private function refusalOfWrite(ValidatedWrite $write, array $document): ?array {
-		$outcome = $this->evaluate(write: $write, document: $document);
+		$outcome = $this->evaluation->evaluate(write: $write, document: $document);
 		$this->recordOutcome(write: $write, outcome: $outcome, document: $document);
 		if ($outcome['refusals'] === []) {
 			// The write proceeds: its warnings travel to the response beside
@@ -113,22 +121,6 @@ class AdministeredValidationEnforcer implements AdministeredValidationEnforcerIn
 
 		return $this->refusal(outcome: $outcome);
 	}//end refusalOfWrite()
-
-	/**
-	 * The validations a schema declares, or null when it declares none.
-	 *
-	 * @param Schema|null $schema The schema, or null when it could not be resolved.
-	 *
-	 * @return array<string, mixed>|null The declared validations; null when absent, empty or not a map.
-	 */
-	private function declaredOn(?Schema $schema): ?array {
-		$declared = (($schema?->getConfiguration() ?? [])[AdministeredValidations::ANNOTATION] ?? null);
-		if (is_array($declared) === false || $declared === []) {
-			return null;
-		}
-
-		return $declared;
-	}//end declaredOn()
 
 	/**
 	 * The document a validation reads: BOTH sides of the write.
@@ -150,26 +142,6 @@ class AdministeredValidationEnforcer implements AdministeredValidationEnforcerIn
 
 		return (new TransitionDocument())->build(after: $newObject->getObject(), before: $before);
 	}//end documentOf()
-
-	/**
-	 * Evaluate the declared validations over the document, in the caller's language.
-	 *
-	 * @param ValidatedWrite       $write    The write, whose schema declares the validations and the condition library they may use.
-	 * @param array<string, mixed> $document The document to evaluate.
-	 *
-	 * @return array{refusals: array<int, array<string, mixed>>, warnings: array<int, array<string, mixed>>} The outcome.
-	 */
-	private function evaluate(ValidatedWrite $write, array $document): array {
-		$library = $this->checks->conditions->libraryFrom(annotation: ($write->configuration()[NamedConditionLibrary::ANNOTATION] ?? null));
-		$input   = new ValidationInput(
-			document: $document,
-			library: $library,
-			language: $this->checks->l10n->getLanguageCode(),
-			organisation: $write->object->getOrganisation()
-		);
-
-		return $this->checks->validations->evaluate(annotation: $this->declaredOn(schema: $write->schema), input: $input);
-	}//end evaluate()
 
 	/**
 	 * Put every warning and the first refusal on the run log.
@@ -212,7 +184,7 @@ class AdministeredValidationEnforcer implements AdministeredValidationEnforcerIn
 			return null;
 		}
 
-		$declared  = ($this->declaredOn(schema: $write->schema) ?? []);
+		$declared  = ($this->evaluation->declaredOn(schema: $write->schema) ?? []);
 		$condition = ($declared[(string)($entry['validation'] ?? '')]['condition'] ?? null);
 
 		return (new TransitionDocument())->decidedBy(node: $condition, document: $document);

@@ -66,7 +66,7 @@ final class ExceptionParentsTest extends TestCase {
 			'ExampleSetException'                         => [\OCA\OpenRegister\Service\ExampleSet\ExampleSetException::class, \RuntimeException::class],
 			'IdempotencyConflictException'                => [\OCA\OpenRegister\Service\Integration\IdempotencyConflictException::class, \RuntimeException::class],
 			'ReindexRefusedException'                     => [\OCA\OpenRegister\Service\Operations\ReindexRefusedException::class, \InvalidArgumentException::class],
-			'MatchLookupFailedException'                  => [\OCA\OpenRegister\Service\Import\MatchLookupFailedException::class, \RuntimeException::class],
+			'MatchLookupFailedException'                  => [\OCA\OpenRegister\Kernel\Contracts\Core\Import\MatchLookupFailedException::class, \RuntimeException::class],
 			'ImportPreviewRefusedException'               => [\OCA\OpenRegister\Service\Import\ImportPreviewRefusedException::class, \RuntimeException::class],
 			'ImportCancelledException'                    => [\OCA\OpenRegister\Service\Import\ImportCancelledException::class, \RuntimeException::class],
 			'MaintenanceModeHeldException'                => [\OCA\OpenRegister\Middleware\MaintenanceModeHeldException::class, \Exception::class],

@@ -167,6 +167,7 @@ use OCA\OpenRegister\Service\Object\SaveObject\ObjectSaveGuards;
  * @uses \OCA\OpenRegister\Service\Rbac\AdminGate
  * @uses \OCA\OpenRegister\Service\Rbac\ClassificationLimits
  * @uses \OCA\OpenRegister\Service\Rbac\ClassificationScale
+ * @uses \OCA\OpenRegister\Service\Rbac\ClassificationClearances
  * @uses \OCA\OpenRegister\Service\Rbac\ExplicitReveal
  * @uses \OCA\OpenRegister\Service\Rbac\ExplicitRevealRules
  * @uses \OCA\OpenRegister\Service\Retention\ExpiryDeclaration

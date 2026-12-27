@@ -33,7 +33,7 @@ use OCP\AppFramework\Http\JSONResponse;
 /**
  * Reads webhook delivery logs and their statistics, for an admin or for the owner of the webhook.
  *
- * @spec openspec/specs/webhook-management/spec.md
+ * @spec openspec/specs/webhook-payload-mapping/spec.md
  */
 final class WebhookLogViews {
 	use WebhookRepliesTrait;

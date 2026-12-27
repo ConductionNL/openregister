@@ -247,7 +247,7 @@ class HarvestPipelineService implements HarvestPipelineServiceInterface {
 		}
 
 		$pass = new HarvestTombstonePass(
-			records: $this->syncRecordMapper,
+			records: $this->syncRecordMapper->tombstones(),
 			objects: $this->importServices->objectService,
 			logger: $this->logger
 		);

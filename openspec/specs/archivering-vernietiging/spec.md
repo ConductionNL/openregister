@@ -67,6 +67,7 @@ Objects that have reached their archiefactiedatum with archiefnominatie `verniet
 - THEN the system MUST permanently delete all 15 objects
 - AND an audit trail entry MUST be created for each deletion with action `archival.destroyed`
 - AND the destruction list itself MUST be retained as an archival record
+- @e2e exclude covered by tests/Unit/BackgroundJob/DestructionListRunBehaviourTest.php::testDestroyedObjectIsMarkedAuditedThenDeletedInsideTheDestructionFrame (phpunit) (each object of an approved list is audited `archival.destroyed` and permanently deleted) and tests/Unit/BackgroundJob/DestructionListRunBehaviourTest.php::testFinalListCarriesEveryCounterAndTheDoneLine (phpunit) (the list is kept, status executed, with its counters); the approve click itself is the archival-destruction-workflow UI
 
 #### Scenario: Partially reject destruction list
 @e2e exclude no screen exists yet for excluding individual objects from a destruction list; the Archival page approves or rejects a list only as a whole

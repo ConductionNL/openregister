@@ -92,10 +92,8 @@ class SchemaVersioningOtherPathsTest extends TestCase {
 	 */
 	private function versioning(?LoggerInterface $logger = null): SchemaVersioningService {
 		return new SchemaVersioningService(
-			changelogMapper: $this->changelogMapper,
+			changelog: new \OCA\OpenRegister\Service\Schema\SchemaChangelogRecorder($this->changelogMapper, $this->userSession, ($logger ?? $this->createMock(LoggerInterface::class))),
 			runs: new SchemaPopulationRuns($this->createMock(SchemaRunMapper::class), $this->createMock(SchemaRunEntryMapper::class), $this->createMock(\OCA\OpenRegister\Db\SchemaMapperInterface::class), $this->createMock(\OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface::class)),
-			userSession: $this->userSession,
-			logger: ($logger ?? $this->createMock(LoggerInterface::class))
 		);
 	}//end versioning()
 

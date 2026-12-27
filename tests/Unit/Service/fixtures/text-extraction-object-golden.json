@@ -68,19 +68,11 @@
             42
         ],
         [
-            "object.find",
-            42
-        ],
-        [
             "log.info",
             "[ObjectHandler] Extracting text from object",
             {
                 "objectId": 42
             }
-        ],
-        [
-            "object.find",
-            42
         ],
         [
             "log.debug",
@@ -200,19 +192,11 @@
             42
         ],
         [
-            "object.find",
-            42
-        ],
-        [
             "log.info",
             "[ObjectHandler] Extracting text from object",
             {
                 "objectId": 42
             }
-        ],
-        [
-            "object.find",
-            42
         ],
         [
             "log.debug",
@@ -337,19 +321,11 @@
             42
         ],
         [
-            "object.find",
-            42
-        ],
-        [
             "log.info",
             "[ObjectHandler] Extracting text from object",
             {
                 "objectId": 42
             }
-        ],
-        [
-            "object.find",
-            42
         ],
         [
             "log.debug",
@@ -474,19 +450,11 @@
             42
         ],
         [
-            "object.find",
-            42
-        ],
-        [
             "log.info",
             "[ObjectHandler] Extracting text from object",
             {
                 "objectId": 42
             }
-        ],
-        [
-            "object.find",
-            42
         ],
         [
             "log.debug",
@@ -610,19 +578,11 @@
             42
         ],
         [
-            "object.find",
-            42
-        ],
-        [
             "log.info",
             "[ObjectHandler] Extracting text from object",
             {
                 "objectId": 42
             }
-        ],
-        [
-            "object.find",
-            42
         ],
         [
             "log.debug",

@@ -48,7 +48,7 @@ final class FlowRunOutcomeSummary {
 			}
 		}
 
-		return $summary;
+		return $this->withCounts(summary: $summary, log: $log);
 	}//end summarize()
 
 	/**
@@ -71,6 +71,30 @@ final class FlowRunOutcomeSummary {
 
 		return $summary;
 	}//end withStep()
+
+	/**
+	 * The summary with the named counts its steps reported, added up; no `counts` key when none did.
+	 *
+	 * @param array $summary The summary so far.
+	 * @param array $log     The run log.
+	 *
+	 * @return array The summary.
+	 *
+	 * @spec openspec/changes/flow-iteration-slices/specs/flow-run-outcome-summary/spec.md
+	 */
+	private function withCounts(array $summary, array $log): array {
+		$counts = new FlowStepCounts();
+		$total = [];
+		foreach ($log as $entry) {
+			$total = $counts->sum(left: $total, right: (array)(((array)(((array)$entry)['report'] ?? []))[FlowStepCounts::REPORT_KEY] ?? []));
+		}
+
+		if ($total !== []) {
+			$summary[FlowStepCounts::REPORT_KEY] = $total;
+		}
+
+		return $summary;
+	}//end withCounts()
 
 	/**
 	 * The mode and summary a payload dry run answers with, its simulated steps' outcomes read from their previews.

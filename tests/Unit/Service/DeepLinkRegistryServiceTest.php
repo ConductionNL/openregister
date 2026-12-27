@@ -315,7 +315,7 @@ class DeepLinkRegistryServiceTest extends TestCase {
 		$this->assertSame('my-icon', $result);
 	}
 
-	// --- resolveDisplayName ---
+	// --- resolve()->label() ---
 
 	private function wireCasesRegistration(): void {
 		$register = new Register();
@@ -340,7 +340,7 @@ class DeepLinkRegistryServiceTest extends TestCase {
 		$this->service->add(new DeepLinkRegistration('pipelinq', 'cases', 'case-schema', '/url/{uuid}', '', 'Pipelinq'));
 		$this->wireCasesRegistration();
 
-		$this->assertSame('Pipelinq', $this->service->resolveDisplayName(1, 10));
+		$this->assertSame('Pipelinq', $this->service->resolve(1, 10)?->label());
 	}
 
 	/**
@@ -351,7 +351,7 @@ class DeepLinkRegistryServiceTest extends TestCase {
 		$this->service->add(new DeepLinkRegistration('procest', 'cases', 'case-schema', '/url/{uuid}'));
 		$this->wireCasesRegistration();
 
-		$this->assertSame('procest', $this->service->resolveDisplayName(1, 10));
+		$this->assertSame('procest', $this->service->resolve(1, 10)?->label());
 	}
 
 	public function testResolveDisplayNameReturnsNullForUnclaimedPair(): void {
@@ -359,7 +359,7 @@ class DeepLinkRegistryServiceTest extends TestCase {
 		$this->registerMapper->method('getIdToSlugMap')->willReturn(self::slugMap([]));
 		$this->schemaMapper->method('getIdToSlugMap')->willReturn(self::slugMap([]));
 
-		$this->assertNull($this->service->resolveDisplayName(999, 999));
+		$this->assertNull($this->service->resolve(999, 999)?->label());
 	}
 
 	public function testRegisterRemainsSourceCompatibleWithoutDisplayName(): void {
@@ -476,9 +476,9 @@ class DeepLinkRegistryServiceTest extends TestCase {
 
 		$this->schemaMapper->method('getIdToSlugMap')->willReturn(self::slugMap($schemas));
 
-		$this->assertSame('dossiq', $this->service->resolveAppId(3, 7));
-		$this->assertNull($this->service->resolveAppId(3, 8));
-		$this->assertNull($this->service->resolveAppId(99, 7));
+		$this->assertSame('dossiq', $this->service->resolve(3, 7)?->appId);
+		$this->assertNull($this->service->resolve(3, 8)?->appId);
+		$this->assertNull($this->service->resolve(99, 7)?->appId);
 	}
 
 	/**
