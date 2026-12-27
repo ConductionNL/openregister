@@ -121,7 +121,7 @@ final class HmacBrokerFixture {
 			self::BOBS      => ['name' => self::PLAIN_NAME, 'provider' => 'generic-apikey', 'owner' => 'bob', 'allowedApps' => ['openregister']],
 		];
 
-		$objects = $test->getMockBuilder(ObjectService::class)->disableOriginalConstructor()->getMock();
+		$objects = (new \PHPUnit\Framework\MockObject\MockBuilder($test, ObjectService::class))->disableOriginalConstructor()->getMock();
 		$objects->method('find')->willReturnCallback(
 			static function (...$args) use ($credentials): ObjectEntity {
 				$id = (string)($args['id'] ?? $args[0]);
@@ -153,7 +153,7 @@ final class HmacBrokerFixture {
 			}
 		);
 
-		$store = $test->getMockBuilder(CredentialStore::class)->disableOriginalConstructor()->getMock();
+		$store = (new \PHPUnit\Framework\MockObject\MockBuilder($test, CredentialStore::class))->disableOriginalConstructor()->getMock();
 		$store->method('get')->willReturnCallback(
 			static fn (string $id): string => match ($id) {
 				self::SEVERAL => (string)json_encode(self::SEVERAL_SECRETS),
@@ -164,14 +164,14 @@ final class HmacBrokerFixture {
 
 		$user = null;
 		if ($sessionUid !== null) {
-			$user = $test->getMockBuilder(IUser::class)->disableOriginalConstructor()->getMock();
+			$user = (new \PHPUnit\Framework\MockObject\MockBuilder($test, IUser::class))->disableOriginalConstructor()->getMock();
 			$user->method('getUID')->willReturn($sessionUid);
 		}
 
-		$session = $test->getMockBuilder(IUserSession::class)->disableOriginalConstructor()->getMock();
+		$session = (new \PHPUnit\Framework\MockObject\MockBuilder($test, IUserSession::class))->disableOriginalConstructor()->getMock();
 		$session->method('getUser')->willReturn($user);
 
-		$appManager = $test->getMockBuilder(IAppManager::class)->disableOriginalConstructor()->getMock();
+		$appManager = (new \PHPUnit\Framework\MockObject\MockBuilder($test, IAppManager::class))->disableOriginalConstructor()->getMock();
 		$appManager->method('getAppPath')->willReturn(dirname(__DIR__, 4));
 
 		return new CredentialBrokerService(
@@ -182,10 +182,10 @@ final class HmacBrokerFixture {
 			),
 			principals: new CredentialPrincipals(
 				userSession: $session,
-				organisationService: $test->getMockBuilder(OrganisationService::class)->disableOriginalConstructor()->getMock()
+				organisationService: (new \PHPUnit\Framework\MockObject\MockBuilder($test, OrganisationService::class))->disableOriginalConstructor()->getMock()
 			),
 			outbound: new CredentialOutbound(
-				clientService: $test->getMockBuilder(IClientService::class)->disableOriginalConstructor()->getMock(),
+				clientService: (new \PHPUnit\Framework\MockObject\MockBuilder($test, IClientService::class))->disableOriginalConstructor()->getMock(),
 				logger: $logger
 			)
 		);

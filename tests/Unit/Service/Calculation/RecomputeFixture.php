@@ -114,13 +114,13 @@ final class RecomputeFixture {
 	 * @return array{0: RematerialiseStorage, 1: RematerialiseEvaluation, 2: SchemaTypeConverter}
 	 */
 	public function wiring(TestCase $test): array {
-		$registers = $test->getMockBuilder(RegisterMapper::class)->disableOriginalConstructor()->getMock();
+		$registers = (new \PHPUnit\Framework\MockObject\MockBuilder($test, RegisterMapper::class))->disableOriginalConstructor()->getMock();
 		$registers->method('find')->willReturn($this->register);
-		$schemas = $test->getMockBuilder(SchemaMapper::class)->disableOriginalConstructor()->getMock();
+		$schemas = (new \PHPUnit\Framework\MockObject\MockBuilder($test, SchemaMapper::class))->disableOriginalConstructor()->getMock();
 		$schemas->method('find')->willReturn($this->schema);
 		$schemas->method('findAll')->willReturn([$this->schema]);
 
-		$magic = $test->getMockBuilder(MagicMapper::class)->disableOriginalConstructor()->getMock();
+		$magic = (new \PHPUnit\Framework\MockObject\MockBuilder($test, MagicMapper::class))->disableOriginalConstructor()->getMock();
 		$magic->method('findAllInRegisterSchemaTable')->willReturnCallback(
 			fn ($table, ListQuery $listing): array => $this->list(listing: $listing)
 		);
@@ -128,13 +128,13 @@ final class RecomputeFixture {
 			fn (string $identifier): ObjectEntity => $this->entity(uuid: $identifier)
 		);
 
-		$evaluator = $test->getMockBuilder(CalculationEvaluator::class)->disableOriginalConstructor()->getMock();
+		$evaluator = (new \PHPUnit\Framework\MockObject\MockBuilder($test, CalculationEvaluator::class))->disableOriginalConstructor()->getMock();
 		$evaluator->method('expressionUsesSequence')->willReturn(false);
 		$evaluator->method('evaluate')->willReturnCallback(
 			static fn (array $payload, $expression) => strtoupper((string) ($payload['title'] ?? ''))
 		);
 
-		$objects = $test->getMockBuilder(ObjectService::class)->disableOriginalConstructor()->getMock();
+		$objects = (new \PHPUnit\Framework\MockObject\MockBuilder($test, ObjectService::class))->disableOriginalConstructor()->getMock();
 		$objects->method('saveObject')->willReturnCallback(
 			function (array|ObjectEntity $object, ObjectSaveOptions $options=new ObjectSaveOptions()): ObjectEntity {
 				$uuid               = (string) $options->uuid;
@@ -149,8 +149,8 @@ final class RecomputeFixture {
 			new RematerialiseStorage($registers, $schemas, $magic, $objects),
 			new RematerialiseEvaluation(
 				$evaluator,
-				$test->getMockBuilder(ReferenceResolver::class)->disableOriginalConstructor()->getMock(),
-				$test->getMockBuilder(AggregateReferenceResolver::class)->disableOriginalConstructor()->getMock()
+				(new \PHPUnit\Framework\MockObject\MockBuilder($test, ReferenceResolver::class))->disableOriginalConstructor()->getMock(),
+				(new \PHPUnit\Framework\MockObject\MockBuilder($test, AggregateReferenceResolver::class))->disableOriginalConstructor()->getMock()
 			),
 			new SchemaTypeConverter(),
 		];
