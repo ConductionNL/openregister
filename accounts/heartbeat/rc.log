@@ -1005,3 +1005,5 @@ pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=prese
 - 2026-12-27T17:30:15Z rc-4 run-end 41m reason:other: review queue empty or claimed by other workers, 45 minutes used on refactoring slices stories:ConductionNL/stackiq#3028
 2026-12-27T17:35:26Z rc-2 start
 pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-27T17:39:04Z rc-2 end ConductionNL/portaliq#5641 PR #5643 opened (inMonthOf/inYearOf via toDate, per-zone test)
+- 2026-12-27T17:39:04Z rc-2 run-end 8m reason:other: one story built and PR opened, review queue empty, assigned PRs all approved; remaining ready stories are large cleanup slices stories:ConductionNL/portaliq#5641
