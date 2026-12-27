@@ -268,3 +268,4 @@
 2026-12-25T21:25:42Z cb-8 start
 2026-12-25T21:25:42Z cb-8 budget-stop n/a/99
 - 2026-12-25T21:25:42Z cb-8 run-end 1m reason:other: budget-stop, week at 99% (USAGE.md 21:16Z, resets Dec 27 8pm) stories:
+2026-12-27T20:18:40Z cb-8 end ConductionNL/openregister#17002 closed: openregister#17143 merged (0aaa1731), integriq#5194 merged; #17005 #16998 #16997 closed by openregister#17018

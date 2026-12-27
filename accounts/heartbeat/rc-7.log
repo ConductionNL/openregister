@@ -135,3 +135,6 @@
 - 2026-12-25T22:10:13Z rc-7 run-end 2m reason:other: pat-check MISMATCH, token is bobdebouwer-conduction (account bb), no GitHub writes allowed stories:none
 2026-12-26T05:09:37Z rc-7 start pat-check rc as=bobdebouwer-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=MISMATCH
 - 2026-12-26T05:09:37Z rc-7 run-end 2m reason:other: pat-check MISMATCH, the PAT in the environment is bobdebouwer-conduction (account bb), no GitHub writes allowed stories:none
+2026-12-27T02:10:01Z rc-7 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
+2026-12-27T02:32:51Z rc-7 end ConductionNL/launchpad#4668 render done, due-today 01:00 fix in draft PR 4809, card clipping next
+- 2026-12-27T02:32:51Z rc-7 run-end 45m reason:other: 45 minutes used, story continues in draft PR stories:ConductionNL/launchpad#4668

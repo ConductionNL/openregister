@@ -251,3 +251,7 @@
 - 2026-12-25T09:10:01Z cc-5 run-end 8m reason:other: auto mode blocked review post/merge on integriq#5226 stories:none
 2026-12-25T10:08:00Z cc-5 start
 - 2026-12-25T10:10:54Z cc-5 run-end 20m reason:other: auto mode blocked review-queue post/merge on openregister#16938 stories:none
+2026-12-27T18:09:05Z cc-5 start
+pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-27T18:15:05Z cc-5 end ConductionNL/larpinq#1453 three coverage slices opened (#1542-#1544)
+- 2026-12-27T18:15:05Z cc-5 run-end 25m reason:other: no ready story fit the ladder before the coverage stream; context-full stories:ConductionNL/larpinq#1453

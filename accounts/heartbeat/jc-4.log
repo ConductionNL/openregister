@@ -456,3 +456,32 @@
 2026-12-26T11:45:42Z jc-4 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
 2026-12-26T12:20:34Z jc-4 end ConductionNL/openregister#16981 PR 17496 PdfDocumentSanitizer coupling 13 to 12
 - 2026-12-26T12:20:34Z jc-4 run-end 50m reason:other: time used, story 16981 slice 17496 opened stories:ConductionNL/openregister#16981
+2026-12-26T20:46:00Z jc-4 start
+pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
+2026-12-26T20:59:48Z jc-4 end ConductionNL/stackiq#3027 two coverage slices (PRs 3159, 3160); portaliq#5269 checked, render still open
+- 2026-12-26T20:59:48Z jc-4 run-end 37m reason:other: render stack not seeded for portaliq#5269; review queue empty; two coverage slices opened stories:ConductionNL/stackiq#3027,ConductionNL/portaliq#5269
+- 2026-12-26T22:46:40Z jc-4 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
+- 2026-12-26T23:28:01Z jc-4 end reviews: approved keepiq#2521,#2524,#2526; hermiq#2681,#2689,#2690,#2691,#2683; pipelinq#5812,#5822,#5827,#5829,#5836,#5837,#5838,#5839,#5840; planninq#1792,#1795,#1797,#1798,#1799,#1800; humaniq#1809,#1814; buildiq#2653,#2654,#2656,#2657,#2659,#2661,#2662,#2666; decidiq#3290,#3291,#3292,#3293,#3294,#3297,#3304,#3305
+- 2026-12-26T23:28:01Z jc-4 run-end 42m reason:other: review queue worked for the whole run (41 PRs approved, no build story taken; ladder step 2 never emptied) stories:none
+2026-12-27T00:46:03Z jc-4 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
+- 2026-12-27T01:11:44Z jc-4 end reviews: approved buildiq#2676,#2678; shillinq#4478,#4482,#4483,#4484; filinq#3230,#3232; decidiq#3321; integriq#5408,#5420; builds: dossiq#10508,#10509,#10510 (coverage slices, story #10354)
+- 2026-12-27T01:11:44Z jc-4 run-end 28m reason:other: review queue emptied after 10 reviews, three coverage slices built; the remaining uncovered N to Z scenarios checked were spec drift or need a rendering library, and the session stopped early on a blocked step that was redone with a real mutation check stories:ConductionNL/dossiq#10354
+- 2026-12-27T04:45:39Z jc-4 start
+pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
+- 2026-12-27T05:24:28Z jc-4 end reviews: approved hermiq#2755,#2756,#2758,#2766; launchpad#4832,#4838; keepiq#2551,#2575,#2585; learniq#3714,#3716,#3719,#3722; humaniq#1837,#1839; filinq#3258,#3270; fixed filinq#3243 (merge conflict); accepted openregister#16878; builds: integriq#5477,#5481,#5482,#5483,#5484,#5485,#5486 (coverage slices, story #5160)
+- 2026-12-27T05:24:28Z jc-4 run-end 38m reason:other: review queue emptied repeatedly, 7 coverage slices built on integriq#5160, remaining ladder items were waiting on main fixes or other accounts stories:ConductionNL/integriq#5160
+2026-12-27T08:46:50Z jc-4 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-27T09:24:11Z jc-4 end reviews 11 approvals (launchpad#4857, stackiq#3208,#3219, shillinq#4502, keepiq#2627, openregister#18584,#18153,#18171,#17285,#17304,#18240,#18586,#18569, larpinq#1510, pipelinq#5972) no builds
+- 2026-12-27T09:24:11Z jc-4 run-end 38m reason:review-queue-worked stories:none
+2026-12-27T09:45:43Z jc-4 start
+pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-27T10:18:57Z jc-4 end ConductionNL/shillinq#4222 slice leaves-library-card PR #4575; reviewed decidiq#3403,#3404 shillinq#4572 openregister#17400 pipelinq#6055-6058,#6062 dossiq#10587 (all approved)
+- 2026-12-27T10:18:57Z jc-4 run-end 36m reason:other: review queue emptied, one coverage slice opened; no further free item found stories:ConductionNL/shillinq#4222
+2026-12-27T15:45:32Z jc-4 start
+pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-27T15:49:21Z jc-4 accepted shillinq#4624
+2026-12-27T15:53:39Z jc-4 end ConductionNL/shillinq#4222 three coverage slices (PRs 4642, 4643, 4644); accepted shillinq#4624
+- 2026-12-27T15:53:39Z jc-4 run-end 25m reason:other: sandbox session ended after three coverage slices; review queue empty stories:ConductionNL/shillinq#4222
+- 2026-12-27T16:47:15Z jc-4 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-27T17:28:49Z jc-4 end ConductionNL/dossiq#10354 eleven coverage slice PRs (#10633-10637, 10639-10644), reviews of 12 PRs approved, pipelinq#5693 gate 16 fixed, shillinq#4613 net total added
+- 2026-12-27T17:28:49Z jc-4 run-end 42m reason:other: used the time on reviews and coverage slices; the queue is empty stories:ConductionNL/dossiq#10354,ConductionNL/dossiq#10632,ConductionNL/shillinq#4612

@@ -18,7 +18,7 @@ if os.environ.get("PAT"):
     os.environ["GH_TOKEN"] = os.environ["PAT"]
 ORG = "ConductionNL"
 DRY = bool(os.environ.get("DRY"))
-NAMES = re.compile(r"\b(?:close[sd]?|fix(?:e[sd])?|resolve[sd]?)\s*:?\s+(?:https://github\.com/)?(?:ConductionNL/([\w.-]+))?(?:/issues/|#)(\d+)", re.I)
+NAMES = re.compile(r"\b(?:close[sd]?|fix(?:e[sd])?|resolve[sd]?|deliver(?:s|ed)?)\s*:?\s+(?:https://github\.com/)?(?:ConductionNL/([\w.-]+))?(?:/issues/|#)(\d+)", re.I)
 REF = re.compile(r"(?:https://github\.com/)?(?:ConductionNL/|ConductionNL/)?([\w.-]+)?(?:/issues/|/pull/|#)(\d+)")
 
 
@@ -69,7 +69,7 @@ def is_open(repo, num):
 
 
 def open_pr_names(issue):
-    """True when an open pull request's body names this story with Closes/Fixes/Resolves/Refs.
+    """True when an open pull request's body names this story with Closes/Fixes/Resolves/Delivers/Refs.
 
     GitHub's `linked:pr` only sees closing keywords in the PR's own repository. A PR that must say `Refs` (the story was
     opened by another account) or that lives in another repo never links, and the story was bounced back to ready
@@ -77,7 +77,7 @@ def open_pr_names(issue):
     """
     repo = "/".join(issue["repository_url"].rsplit("/", 2)[-2:])
     n = issue["number"]
-    name = re.compile(rf"\b(?:close[sd]?|fix(?:e[sd])?|resolve[sd]?|refs?)\s*:?\s+(?:https://github\.com/)?(?:{re.escape(repo)}(?:#|/issues/)|#){n}\b", re.I)
+    name = re.compile(rf"\b(?:close[sd]?|fix(?:e[sd])?|resolve[sd]?|deliver(?:s|ed)?|refs?)\s*:?\s+(?:https://github\.com/)?(?:{re.escape(repo)}(?:#|/issues/)|#){n}\b", re.I)
     try:
         events = gh(f"repos/{repo}/issues/{n}/timeline?per_page=100")
     except RuntimeError:
@@ -134,7 +134,8 @@ def main():
         relabel(i, "status:in-review", "status:ready")
         inreview += 1
     # The same for a ready story that an open PR names without linking it (a PR into a workstream branch or another
-    # repo; only a closing keyword, since a Refs line may be one slice of it): found from the open PRs' bodies, a few searches instead of one call per story.
+    # repo; only a closing keyword or `Delivers`, since a Refs line may be one slice of it, while `Delivers owner/repo#n`
+    # marks a PR that builds the whole story but must say Refs): found from the open PRs' bodies, a few searches instead of one call per story.
     named = set()
     for p in search(f"org:{ORG} is:pr is:open"):
         own = p["repository_url"].rsplit("/", 1)[-1]

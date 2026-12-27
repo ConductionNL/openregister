@@ -26,7 +26,10 @@ update-branch merge); any other push makes it stale. `list` never calls update-b
 NNR_READONLY=1.
 """
 import argparse
+import hashlib
+import itertools
 import json
+import time
 import os
 import re
 import subprocess
@@ -334,8 +337,47 @@ def candidates(repos):
                 yield r, pr
 
 
-def queue_file(repos):
-    """accounts/review-queue.tsv as a lazy sequence of (repo, pr) when the merge round wrote it in the last two hours,
+def searched(repos, seed=""):
+    """Open, non-draft PRs with no review at all, from GitHub's search (a few calls for the whole fleet), fetched one by
+    one only when reached. The merge round's queue file misses whole repos when its API budget runs out partway (27 Dec
+    2026: 758 stream PRs had no review while the file listed none of them), so this fills the gap."""
+    trusted = authors()
+    items = []
+    # One search per base: an org-wide search returns the oldest PRs of repos outside the fleet first.
+    for base in ("feature/test-coverage", "feature/refactoring", "feature/performance", "main"):
+        for page in (1, 2):
+            try:
+                res = gh(f"search/issues?q=org:{ORG}+is:pr+is:open+draft:false+review:none+base:{base}"
+                         f"&sort=created&order=asc&per_page=100&page={page}")
+            except RuntimeError:
+                break
+            items += res.get("items", [])
+            if len(res.get("items", [])) < 100:
+                break
+    rows = []
+    for i in items:
+        r = i["repository_url"].rsplit("/", 1)[-1]
+        if r in NEVER or r not in (repos or REPOS) or i["user"]["login"] not in trusted:
+            continue
+        if any(l["name"] in ("hold", "status:needs-ruben") for l in i.get("labels", [])):
+            continue
+        rows.append((r, i["number"]))
+    if seed and rows:
+        k = int(hashlib.sha1(seed.encode()).hexdigest(), 16) % len(rows)
+        rows = rows[k:] + rows[:k]
+    for r, n in rows:
+        try:
+            pr = gh(f"repos/{ORG}/{r}/pulls/{n}")
+        except RuntimeError:
+            continue
+        b, h = pr["base"]["ref"], pr["head"]["ref"]
+        live = "development" if r == "nextcloud-vue" else "main"
+        if pr["state"] == "open" and not pr["draft"] and ((b == live and INTO_MAIN.match(h)) or STREAMS.match(b)):
+            yield r, pr
+
+
+def queue_file(repos, seed=""):
+    """accounts/review-queue.tsv as a lazy sequence of (repo, pr) when the merge round wrote it in the last six hours,
     else None. Rows are read from the file in order (reviews first, then conflicts, each oldest first) and each PR is
     fetched only when the caller reaches it, so a worker asking for three PRs does not fetch fifty."""
     try:
@@ -343,7 +385,9 @@ def queue_file(repos):
         at = ts(re.search(r"at (\S+Z):", rows[0]).group(1))
     except (OSError, IndexError, AttributeError):
         return None
-    if datetime.now(timezone.utc) - at > timedelta(hours=2):
+    # Each PR is re-read before it is offered, so an older file is still safe; the live listing it replaces took 5 to
+    # 12 minutes when the merge round missed three hours (26 Dec 2026).
+    if datetime.now(timezone.utc) - at > timedelta(hours=6):
         return None
     parsed = []
     for row in rows[1:]:
@@ -355,6 +399,12 @@ def queue_file(repos):
             continue
         parsed.append((f[6] if len(f) > 6 else "review", f[4] if len(f) > 4 else "", o, r, n, f[1]))
     parsed.sort(key=lambda x: (x[0] == "conflict", x[1]))
+    # Every worker started at the oldest PR and lost the claim to another (26 Dec 2026); each worker starts the reviews
+    # at its own point in the list instead, and wraps around.
+    reviews = [p for p in parsed if p[0] != "conflict"]
+    if seed and reviews:
+        k = int(hashlib.sha1(seed.encode()).hexdigest(), 16) % len(reviews)
+        parsed = reviews[k:] + reviews[:k] + [p for p in parsed if p[0] == "conflict"]
 
     def gen():
         for kind, _, o, r, n, head in parsed:
@@ -373,11 +423,20 @@ def queue_file(repos):
 
 def cmd_list(a):
     """The merge round's queue file when fresh (its checks are already read), else every candidate PR checked live."""
-    found, fast = 0, None if a.live else queue_file(a.repos)
-    allc = fast if fast is not None else sorted(candidates(a.repos or REPOS), key=lambda x: x[1]["created_at"])
+    found, fast = 0, None if a.live else queue_file(a.repos, f"{a.worker or a.login or ''}{time.time() // 120:.0f}")
+    seed = f"{a.worker or a.login or ''}{time.time() // 120:.0f}"
+    if fast is not None:
+        # Alternate the two sources, so a run of claimed or reviewed file rows cannot use up the scan.
+        allc = (x for pair in itertools.zip_longest(fast, searched(a.repos, seed)) for x in pair if x is not None)
+    else:
+        allc = sorted(candidates(a.repos or REPOS), key=lambda x: x[1]["created_at"])
+    scanned = 0
     for r, pr in allc:
         if found >= a.limit:
             break
+        scanned += 1
+        if fast is not None and scanned > 40:
+            break  # a listing answers within about a minute; the next call starts elsewhere (26 Dec 2026: lists hung 5-12 min)
         if exempt(pr) or taken(pr, a.login, a.worker):
             continue  # cheap checks first: a claimed PR costs no review lookups
         author = author_worker(ORG, r, pr)

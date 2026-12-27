@@ -203,3 +203,27 @@ pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=prese
 - 2026-12-26T14:00:51Z rn-4 run-end 11m reason:other: review queue empty, most ready stories already in review, built one story to a draft PR stories:ConductionNL/portaliq#5372,ConductionNL/pipelinq#5608
 - 2026-12-26T14:02:10Z rn-5 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
 - 2026-12-26T14:04:40Z rn-5 run-end 25m reason:other: every ready story I opened (hermiq#2668, portaliq#5261, portaliq#5088) was already built or merged by another worker, own PRs approved, review queue empty; claims released stories:none
+2026-12-27T04:01:49Z rn-5 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
+2026-12-27T04:41:39Z rn-5 end ConductionNL/filinq#3084 coverage slices: prometheus-metrics, document-comparison, document-versions, metadata-enrichment x2, admin-settings x4, folder-batch-analysis, entity-publication-policies x2, consent-management, document-signing, batch-anonymization x2 (PRs 3258-3276); reviewed hermiq#2745, decidiq#3359, decidiq#3334 (approved); opened filinq#3264 and #3273
+- 2026-12-27T04:41:39Z rn-5 run-end 40m reason:45-minute-run-used stories:ConductionNL/filinq#3084
+2026-12-27T08:01:33Z rn-5 start
+pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
+2026-12-27T08:40:09Z rn-5 end review-queue 16 approvals (shillinq#4505,#4507,#4561; stackiq#3214,#3190; pipelinq#6024,#5932,#5989; portaliq#5554; hermiq#2771; opencatalogi#3994; openregister#18483,#18479,#18480,#18102,#18103,#18188,#18190,#16924,#18227), no findings blocking
+- 2026-12-27T08:40:09Z rn-5 run-end 44m reason:time-used stories:none (review work only; note: PAT expires 2026-12-27)
+- 2026-12-27T09:01:40Z rn-5 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-27T09:05:45Z rn-5 end ConductionNL/pipelinq#6041, ConductionNL/openregister#18149 reviewed (approved); #18270 review post blocked by auto mode, unclaimed
+- 2026-12-27T09:05:45Z rn-5 run-end 20m reason:other: auto mode blocked a review post stories:ConductionNL/pipelinq#6041,ConductionNL/openregister#18149
+2026-12-27T15:03:45Z rn-5 start
+pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-27T15:40:32Z rn-5 end ConductionNL/portaliq#5084 three coverage slices (#5625, #5626, #5631); reviewed shillinq#4535/4628/4630, portaliq#5403 (fixed), openregister#18319 (conflict fixed), #17464, #18067 (changes), integriq#5536/5537 (fixed), opencatalogi#4020, pipelinq#6201
+- 2026-12-27T15:40:32Z rn-5 run-end 38m reason:other: review queue emptied repeatedly, then coverage slices; no free story left that fits the time stories:ConductionNL/portaliq#5084
+2026-12-27T16:01:38Z rn-5 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-27T16:34:53Z rn-5 end ConductionNL/nextcloud-vue#3662 swept filinq, integriq, hermiq clean; 3 PR reviews approved (stackiq#3251, thematiq#3903, keepiq#2649)
+- 2026-12-27T16:34:53Z rn-5 run-end 43m reason:other: ladder worked, reviews done and sweep continued stories:ConductionNL/nextcloud-vue#3662
+- 2026-12-27T22:01:28Z rn-5 start pat-check rn as=reinecluade-conduction verdict=NO-GRAPHQL
+- 2026-12-27T22:38:56Z rn-5 end ConductionNL/filinq#3183 PR filinq#3327 (gate accepts entityId, expander redacts every occurrence)
+- 2026-12-27T22:38:56Z rn-5 end ConductionNL/hermiq#2734 PR hermiq#2853 (failing case shows output and reason)
+- 2026-12-27T22:38:56Z rn-5 end ConductionNL/nextcloud-vue#3698 PRs nextcloud-vue#3728 (captionFormat) and launchpad#4962 (commercieel tile), claim kept until both merge
+- 2026-12-27T22:38:56Z rn-5 end ConductionNL/shillinq#4520 PR shillinq#4838 (recurring journal needs cadence)
+- 2026-12-27T22:38:56Z rn-5 end reviews: filinq#3330, shillinq#4832, shillinq#4827, shillinq#4828, openregister#19351, pipelinq#6254 approved; opened shillinq#4835 (draft)
+- 2026-12-27T22:38:56Z rn-5 run-end 39m reason:other: four stories built to PR and six reviews approved; the review queue was empty at the end except one PR another worker held stories:ConductionNL/filinq#3183,ConductionNL/hermiq#2734,ConductionNL/nextcloud-vue#3698,ConductionNL/shillinq#4520
