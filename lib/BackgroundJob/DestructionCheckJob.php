@@ -252,10 +252,7 @@ class DestructionCheckJob extends TimedJob {
 	 *
 	 * @spec openspec/specs/retention-management/spec.md#requirement-the-system-must-send-pre-destruction-notifications
 	 */
-	private function sendPreDestructionNotifications(
-		array $settings,
-		LoggerInterface $logger,
-	): void {
+	private function sendPreDestructionNotifications(array $settings, LoggerInterface $logger): void {
 		$accept = self::approachingWithin(leadDays: (int)($settings['notificationLeadDays'] ?? 30));
 
 		try {
@@ -271,18 +268,31 @@ class DestructionCheckJob extends TimedJob {
 			// both stores, pages them, and caps one run.
 			$scan = $retentionService->scanObjectsWithRetention(accept: $accept);
 
-			// An object a declared ancestor keeps is not going to be destroyed,
-			// so nobody is warned that it will be.
-			$approaching = array_filter(
-				$scan['objects'],
-				static fn (ObjectEntity $object): bool => $retentionService->heldBackByAncestor(object: $object) === null
-			);
+			$approaching = self::notHeldBack(retention: $retentionService, objects: $scan['objects']);
 			$this->notifyEach(objects: $approaching, pass: $pass);
 			$pass->save(truncated: ($scan['truncated'] === true));
 		} catch (Exception $e) {
 			$logger->warning('[DestructionCheckJob] Notification error: ' . $e->getMessage());
 		}//end try
 	}//end sendPreDestructionNotifications()
+
+	/**
+	 * The objects no declared ancestor keeps.
+	 *
+	 * An object a declared ancestor keeps is not going to be destroyed, so
+	 * nobody is warned that it will be.
+	 *
+	 * @param RetentionServiceInterface $retention The retention service.
+	 * @param ObjectEntity[]            $objects   The approaching objects the scan found.
+	 *
+	 * @return ObjectEntity[]
+	 */
+	private static function notHeldBack(RetentionServiceInterface $retention, array $objects): array {
+		return array_filter(
+			$objects,
+			static fn (ObjectEntity $object): bool => $retention->heldBackByAncestor(object: $object) === null
+		);
+	}//end notHeldBack()
 
 	/**
 	 * The scan filter: live objects whose action date falls after today and within the lead days.
