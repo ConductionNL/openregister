@@ -86,7 +86,7 @@ class FlowCalendarIndex {
 		$triggers = [];
 		foreach ($this->flows->findWithNodeType(nodeType: self::NODE_TYPE) as $flow) {
 			foreach (($flow->getNodes() ?? []) as $node) {
-				if (is_array($node) === true && ($node['type'] ?? null) === self::NODE_TYPE && trim((string)($node['id'] ?? '')) !== '') {
+				if (self::isTriggerNode(node: $node) === true) {
 					$triggers[] = ['flow' => $flow, 'node' => $node];
 				}
 			}
@@ -96,6 +96,19 @@ class FlowCalendarIndex {
 
 		return $triggers;
 	}//end triggers()
+
+	/**
+	 * Whether a node is a calendar trigger with an id.
+	 *
+	 * @param mixed $node One node of a flow.
+	 *
+	 * @return bool
+	 *
+	 * @psalm-assert-if-true array $node
+	 */
+	private static function isTriggerNode(mixed $node): bool {
+		return is_array($node) === true && ($node['type'] ?? null) === self::NODE_TYPE && trim((string)($node['id'] ?? '')) !== '';
+	}//end isTriggerNode()
 
 	/**
 	 * Place a saved record's moment on every calendar trigger of its schema.
