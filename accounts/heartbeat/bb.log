@@ -898,3 +898,5 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-27T15:04:07Z bb-4 start
 pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-27T15:03:21Z bb-2 end ConductionNL/openregister#18092 already merged (PR 18105), closed; launchpad#4670 progress comment, claim released
+- 2026-12-27T15:03:21Z bb-2 run-end 24m reason:other: review queue fully claimed by siblings, coverage name-scans of stackiq, larpinq, hermiq, buildiq, opencatalogi and pipelinq showed no untested class, claim lock races cost minutes stories:ConductionNL/openregister#18092,ConductionNL/launchpad#4670
