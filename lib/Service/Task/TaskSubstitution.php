@@ -123,6 +123,17 @@ class TaskSubstitution {
 		$task->setAssignee($absence['replacement']);
 		$task->setMandateEvidence(self::keptEvidence(evidence: $evidence));
 
+		return self::substituted(absence: $absence);
+	}//end routeIfAbsent()
+
+	/**
+	 * The act that records a substitution: who is absent, when, and who stands in.
+	 *
+	 * @param array{absent: string, id: string, start: string, end: string, replacement: string} $absence The absence.
+	 *
+	 * @return TaskAct
+	 */
+	private static function substituted(array $absence): TaskAct {
 		return new TaskAct(
 			verb: self::ACTION_SUBSTITUTE,
 			actor: self::ACTOR_PREFIX . $absence['id'],
@@ -134,7 +145,7 @@ class TaskSubstitution {
 				$absence['replacement']
 			)
 		);
-	}//end routeIfAbsent()
+	}//end substituted()
 
 	/**
 	 * The absence of a user task's assignee that names a usable stand-in, with the assignee as `absent`.

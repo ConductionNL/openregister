@@ -65,11 +65,7 @@ final class RecordPdfRows {
 	 * @spec openspec/specs/export-pdf-format/spec.md#requirement-a-single-record-exports-as-a-pdf
 	 */
 	public function table(string $title, ?string $uuid, array $properties, callable $readable, callable $value): RowsTable {
-		$rows = [];
-		if ($uuid !== null && $uuid !== '') {
-			$rows[] = ['field' => 'ID', 'value' => $uuid];
-		}
-
+		$rows = self::idRows(uuid: $uuid);
 		foreach ($properties as $name => $property) {
 			$name = (string) $name;
 			if ($this->isShown(name: $name, property: $property) === false || $readable($name) !== true) {
@@ -81,6 +77,21 @@ final class RecordPdfRows {
 
 		return new RowsTable(title: $title, columns: self::COLUMNS, rows: $rows);
 	}//end table()
+
+	/**
+	 * The ID row the table opens with, when the record has a UUID.
+	 *
+	 * @param string|null $uuid The record's UUID, or null.
+	 *
+	 * @return array<int, array{field: string, value: string}> One ID row, or none.
+	 */
+	private static function idRows(?string $uuid): array {
+		if ($uuid === null || $uuid === '') {
+			return [];
+		}
+
+		return [['field' => 'ID', 'value' => $uuid]];
+	}//end idRows()
 
 	/**
 	 * Whether a property is a field the record page shows.

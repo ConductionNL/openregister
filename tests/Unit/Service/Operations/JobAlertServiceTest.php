@@ -351,4 +351,39 @@ final class JobAlertServiceTest extends TestCase {
 		$this->assertSame(1, $alert['threshold']);
 		$this->assertSame((self::NOW - (10 * 60)), (int)$this->askedSince?->getTimestamp());
 	}
+	/**
+	 * A breach carries every field the console renders, and an administered
+	 * value below one is held at one.
+	 *
+	 * @spec openspec/specs/operations-console/spec.md#requirement-a-recurring-jobs-schedule-is-administered-and-failures-raise-an-alert-req-aoc-003
+	 *
+	 * @return void
+	 */
+	public function testABreachCarriesEveryFieldAndSettingsNeverDropBelowOne(): void {
+		$service = $this->service();
+		$service->administer(0, -5);
+
+		$this->assertSame(['threshold' => 1, 'periodMinutes' => 1], $service->settings());
+
+		$service->administer(1, 60);
+		$this->failed(40, 'first');
+		$this->failed(10);
+
+		$alert = $service->observeFailure('Acme\\NightlyJob');
+
+		$this->assertNotNull($alert);
+		$this->assertEqualsCanonicalizing(
+			['job', 'name', 'failures', 'threshold', 'periodMinutes', 'since', 'firstFailure', 'firstFailureAt', 'firstFailureMessage'],
+			array_keys($alert)
+		);
+		$this->assertSame(60, $alert['periodMinutes']);
+		$this->assertSame(
+			(new \DateTime())->setTimestamp(self::NOW - 3600)->format(\DateTime::ATOM),
+			$alert['since']
+		);
+		$this->assertSame(
+			(new \DateTime())->setTimestamp(self::NOW - 2400)->format(\DateTime::ATOM),
+			$alert['firstFailureAt']
+		);
+	}
 }

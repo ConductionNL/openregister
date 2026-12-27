@@ -29,7 +29,7 @@ use OCA\OpenRegister\Exception\NotAuthorizedException;
 use OCA\OpenRegister\Exception\TaskAccessDeniedException;
 use OCA\OpenRegister\Exception\TaskSubjectWriteRefusedException;
 use OCA\OpenRegister\Exception\ValidationException;
-use OCA\OpenRegister\Service\Lifecycle\TransitionEngine;
+use OCA\OpenRegister\Service\Lifecycle\TransitionEngineInterface;
 use RuntimeException;
 
 /**
@@ -42,7 +42,7 @@ final class TaskSubjectTransitionRun {
 	/**
 	 * The transition path: allowlist, merge and lifecycle flip in one save.
 	 *
-	 * @param TransitionEngine $engine The one allowlist, and the transition write.
+	 * @param TransitionEngineInterface $engine The one allowlist, and the transition write.
 	 * @param TaskSubjectTransition $target The subject object and the lifecycle action.
 	 * @param array<string, mixed> $data The submitted values.
 	 *
@@ -54,7 +54,7 @@ final class TaskSubjectTransitionRun {
 	 *
 	 * @spec openspec/specs/flow-task-forms/spec.md#requirement-a-completion-payload-is-validated-by-the-lifecycle-input-allowlist-and-by-nothing-else
 	 */
-	public static function run(TransitionEngine $engine, TaskSubjectTransition $target, array $data): void {
+	public static function run(TransitionEngineInterface $engine, TaskSubjectTransition $target, array $data): void {
 		try {
 			$engine->transition(objectId: $target->objectUuid, action: $target->action, data: $data);
 		} catch (NotAuthorizedException $denied) {
