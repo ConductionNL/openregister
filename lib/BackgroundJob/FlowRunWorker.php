@@ -109,7 +109,7 @@ class FlowRunWorker extends TimedJob {
 	/**
 	 * The instance-wide runtime ceiling this reaper must not undercut.
 	 *
-	 * Kept in step with FlowRunService::DEFAULT_MAX_RUNTIME_MINUTES: the reaper
+	 * Kept in step with FlowRunGuardFactory::DEFAULT_MAX_RUNTIME_MINUTES: the reaper
 	 * reads the same setting so its patience is derived from what runs are
 	 * actually allowed, rather than being a second, contradictory number.
 	 *
