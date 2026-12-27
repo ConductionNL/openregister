@@ -1126,3 +1126,4 @@ pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PA
 2026-12-27T15:12:06Z cx-3 end ConductionNL/openregister#18902 draft #18913 built and verified on SQLite; buildiq spreadsheet e2e blocked by a fresh-instance support dialog
 - 2026-12-27T15:12:06Z cx-3 run-end 33m reason:other: reviews done (approved #18891 #18895 #18907, fixed conflict and reviewed #17896), story continued in draft stories:ConductionNL/openregister#18902
 2026-12-27T15:15:12Z cx-8 start pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-27T15:26:15Z cx-1 start pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
