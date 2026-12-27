@@ -636,3 +636,5 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
 2026-12-27T03:18:01Z bb-6 start
 pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
+- 2026-12-27T03:19:55Z bb-1 end ConductionNL/openregister#17853,#17865,#17890,#18014 decidiq#3360,#3364,#3366 learniq#3695 larpinq#1493,#1498 opencatalogi#3971 pipelinq#5907,#5908,#5909,#5911,#5926,#5928,#5933,#5938 reviewed and approved (19 reviews)
+- 2026-12-27T03:19:55Z bb-1 run-end 37m reason:other: review queue empty or all claimed by siblings; bb-3 holds the red portaliq#5251 stories:none-built

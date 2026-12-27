@@ -311,3 +311,4 @@ pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present
 - 2026-12-27T03:07:52Z jc-5 end ConductionNL/thematiq#3853 PR #3870 opened non-draft
 - 2026-12-27T03:10:03Z jc-5 end ConductionNL/.github#1267 PR #1268 opened
 - 2026-12-27T03:13:34Z jc-5 end hermiq#2596,2598,2599,2600,2602 built on main; QUESTION posted, status:needs-ruben
+- 2026-12-27T03:19:18Z jc-5 end ConductionNL/portaliq#5084 slices PR 5532,5533,5534
