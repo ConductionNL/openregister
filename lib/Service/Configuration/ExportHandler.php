@@ -30,7 +30,7 @@ use OCA\OpenRegister\Db\Configuration;
 use OCA\OpenRegister\Kernel\Contracts\ConfigurationFlowTransferInterface;
 use OCA\OpenRegister\Kernel\Contracts\ListQuery;
 use OCA\OpenRegister\Db\Mapping;
-use OCA\OpenRegister\Db\MappingMapperInterface;
+use OCA\OpenRegister\Db\MappingMapper;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\RegisterSchema;
@@ -83,14 +83,14 @@ class ExportHandler {
 	 * Constructor for ExportHandler.
 	 *
 	 * @param ExportHandlerMappers       $mappers         The schema, register, object and configuration stores.
-	 * @param MappingMapperInterface     $mappingMapper   The mapping mapper.
+	 * @param MappingMapper              $mappingMapper   The mapping mapper.
 	 * @param ConfigurationFlowTransferInterface $flowTransfer Exports a configuration's flows.
 	 * @param LoggerInterface            $logger          The logger interface.
 	 * @param ReadableExportObjects|null $readableObjects Projects exported objects to what the caller may read.
 	 */
 	public function __construct(
 		private readonly ExportHandlerMappers $mappers,
-		private readonly MappingMapperInterface $mappingMapper,
+		private readonly MappingMapper $mappingMapper,
 		private readonly ConfigurationFlowTransferInterface $flowTransfer,
 		private readonly LoggerInterface $logger,
 		private readonly ?ReadableExportObjects $readableObjects = null,
