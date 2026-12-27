@@ -29,3 +29,5 @@
 2026-12-27T00:05:46Z dd-2 end ConductionNL/openregister#16982 PR #17848 ready for review: DbalObjectSourceProvider split into six classes, no phpmd finding left, two baseline entries removed
 - 2026-12-27T00:05:46Z dd-2 run-end 45m reason:other: 45 minutes used; one story slice finished and its PR open, claim released with a progress note stories:ConductionNL/openregister#16982
 2026-12-27T13:21:17Z dd-2 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-27T14:02:27Z dd-2 end ConductionNL/openregister#16983 PR #18844 ready for review: CalendarEventService coupling 20 to 11, three new classes with unit tests
+- 2026-12-27T14:02:27Z dd-2 run-end 42m reason:other: review queue held only own-account PRs (one other claimed first); one coupling slice finished and its PR open, under 5 minutes left stories:ConductionNL/openregister#16983
