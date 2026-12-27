@@ -30,6 +30,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Controller;
 
+use OCA\OpenRegister\Controller\Support\FlowWebhookCall;
 use OCA\OpenRegister\Controller\Support\FlowWebhookControllerServices;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
@@ -101,10 +102,7 @@ class FlowWebhookController extends Controller {
 
 		return $this->services->queueing->accept(
 			target: $admitted,
-			token: $token,
-			path: $path,
-			input: $input,
-			headers: $this->services->admission->headers()
+			received: new FlowWebhookCall(token: $token, path: $path, input: $input, headers: $this->services->admission->headers())
 		);
 	}//end receive()
 
