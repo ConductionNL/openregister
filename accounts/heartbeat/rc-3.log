@@ -886,3 +886,4 @@ pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=prese
 pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-27T10:13:28Z rc-3 end ConductionNL/integriq#5498 reproduced on PostgreSQL, cause is humaniq's userId stamp; fix already pushed by another worker (403cd53d), collection passes 80/80
 - 2026-12-27T10:13:28Z rc-3 run-end 31m reason:other: stories blocked or already built, no further slice started stories:ConductionNL/integriq#5498,ConductionNL/integriq#5177
+- 2026-12-27T12:41:49Z rc-3 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL

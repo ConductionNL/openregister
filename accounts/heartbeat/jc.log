@@ -838,3 +838,6 @@ pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present
 - 2026-12-27T12:17:17Z jc-3 run-end 40m reason:other: ladder worked down to cleanup stream; used the time on reviews and humaniq refactoring slices stories:ConductionNL/humaniq#1749
 2026-12-27T12:31:52Z jc-2 start
 pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-27T12:25:00Z jc-1 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-27T12:39:21Z jc-3 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-27T12:46:00Z jc-3 run-end 12m reason:other: auto mode blocked posting the shillinq#4427 review; 3 portaliq reviews posted stories:none
