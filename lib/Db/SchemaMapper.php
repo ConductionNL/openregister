@@ -308,6 +308,22 @@ class SchemaMapper extends QBMapper implements SchemaMapperInterface {
 		$this->organisationMapper = $tenancy->organisationMapper;
 		$this->userSession        = $tenancy->userSession;
 		$this->groupManager       = $tenancy->groupManager;
+		$this->assignServices(services: $services);
+
+		// Assign appConfig to trait's protected property.
+		$this->appConfig = $appConfig;
+		$this->findCache = new RequestIdentityMap();
+		$this->memo      = new SchemaRequestMemo();
+	}//end __construct()
+
+	/**
+	 * Take the event dispatcher, validator and logger, and build the checks and caches they feed.
+	 *
+	 * @param SchemaMapperServices $services The event dispatcher, property validator and logger.
+	 *
+	 * @return void
+	 */
+	private function assignServices(SchemaMapperServices $services): void {
 		$this->eventDispatcher    = $services->eventDispatcher;
 		$this->validator          = $services->validator;
 		$this->logger             = $services->logger;
@@ -315,12 +331,7 @@ class SchemaMapper extends QBMapper implements SchemaMapperInterface {
 		$this->rowCache           = new SchemaRowCache(cacheFactory: $services->cacheFactory);
 		$this->cacheFactory       = $services->cacheFactory;
 		$this->listAnswers        = new SchemaListAnswerCache(cacheFactory: $services->cacheFactory);
-
-		// Assign appConfig to trait's protected property.
-		$this->appConfig = $appConfig;
-		$this->findCache = new RequestIdentityMap();
-		$this->memo      = new SchemaRequestMemo();
-	}//end __construct()
+	}//end assignServices()
 
 	/**
 	 * The attribution of schema reads.
