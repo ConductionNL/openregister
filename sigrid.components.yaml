@@ -2608,6 +2608,7 @@ components:
       - ".*/lib/Service/Lifecycle/LifecycleRuleCheck[.]php"
       - ".*/lib/Service/Lifecycle/LifecycleStateValidator[.]php"
       - ".*/lib/Service/Lifecycle/LifecycleStatesKeeper[.]php"
+      - ".*/lib/Service/Lifecycle/LifecycleStaticMode[.]php"
       - ".*/lib/Service/Lifecycle/LifecycleTransientInputs[.]php"
       - ".*/lib/Service/Lifecycle/LifecycleTransitionOptionsValidator[.]php"
       - ".*/lib/Service/Lifecycle/LifecycleTransitionResolver[.]php"

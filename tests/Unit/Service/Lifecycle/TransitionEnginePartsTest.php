@@ -55,6 +55,9 @@ final class TransitionEnginePartsTest extends TestCase {
 		self::assertSame($parts->inputs, (new ReflectionProperty($parts->providerMode, 'inputs'))->getValue($parts->providerMode));
 		self::assertSame($parts->inputs, (new ReflectionProperty($parts->graphMode, 'inputs'))->getValue($parts->graphMode));
 		self::assertSame($parts->save, (new ReflectionProperty($parts->graphMode, 'save'))->getValue($parts->graphMode));
+		self::assertSame($parts->inputs, (new ReflectionProperty($parts->staticMode, 'inputs'))->getValue($parts->staticMode));
+		self::assertSame($parts->save, (new ReflectionProperty($parts->staticMode, 'save'))->getValue($parts->staticMode));
+		self::assertSame($parts->words, (new ReflectionProperty($parts->staticMode, 'words'))->getValue($parts->staticMode));
 	}
 
 	public function testTheSubjectLookupReadsThroughTheEnginesObjectService(): void {

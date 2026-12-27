@@ -3115,6 +3115,7 @@ Service/Lifecycle/LifecycleFinalStateResolver.php,89,Service,Compliance,Complian
 Service/Lifecycle/LifecycleGraphCandidates.php,0,Service,Flows,Flows/Service/Lifecycle/LifecycleGraphCandidates.php,0,,Processes
 Service/Lifecycle/LifecycleEdgeMode.php,0,Service,Flows,Flows/Service/Lifecycle/LifecycleEdgeMode.php,0,,Processes
 Service/Lifecycle/LifecycleGraphMode.php,0,Service,Flows,Flows/Service/Lifecycle/LifecycleGraphMode.php,0,,Processes
+Service/Lifecycle/LifecycleStaticMode.php,0,Service,Flows,Flows/Service/Lifecycle/LifecycleStaticMode.php,0,,Processes
 Service/Lifecycle/LifecycleProviderMode.php,0,Service,Flows,Flows/Service/Lifecycle/LifecycleProviderMode.php,0,,Processes
 Service/Lifecycle/LifecycleGraphValidator.php,63,Service,Flows,Flows/Service/Lifecycle/LifecycleGraphValidator.php,0,,Processes
 Service/Lifecycle/LifecycleGuardRegistry.php,51,Service,Flows,Flows/Service/Lifecycle/LifecycleGuardRegistry.php,0,,Processes
