@@ -657,3 +657,5 @@ pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present
 - 2026-12-27T02:25:29Z jc-6 run-end 24m reason:other: ladder worked to the cleanup streams, remaining stories need long builds; context kept for next run stories:ConductionNL/openregister#17993,ConductionNL/openregister#17989,ConductionNL/dossiq#10354
 2026-12-27T02:24:47Z jc-1 start
 pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
+2026-12-27T02:38:43Z jc-1 end ConductionNL/portaliq#5264 added white Mappen card to PR #5410, finding on invoice scope, render still open
+- 2026-12-27T02:38:43Z jc-1 run-end 25m reason:other: sandbox render needs a linked portal account, story continues stories:ConductionNL/portaliq#5264
