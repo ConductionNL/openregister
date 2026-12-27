@@ -29,7 +29,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Command;
 
-use OCA\OpenRegister\Service\OrganisationService;
+use OCA\OpenRegister\Kernel\Contracts\SystemUserId;
 use OCP\IDBConnection;
 use Symfony\Component\Console\Command\Command;
 
@@ -84,7 +84,7 @@ class BackfillSystemOwnerCommand extends MagicTableCommand {
 		$run->output->writeln(
 			sprintf(
 				'<info>Backfilling _owner=\'%s\' on rows with _owner=\'\'%s</info>',
-				OrganisationService::SYSTEM_USER_ID_DEFAULT,
+				SystemUserId::DEFAULT_ID,
 				$run->dryRunNote(words: ' (dry run)')
 			)
 		);
@@ -171,7 +171,7 @@ class BackfillSystemOwnerCommand extends MagicTableCommand {
 	private function setSystemOwner(string $tableName): int {
 		$update = $this->db->getQueryBuilder();
 		$update->update($tableName)
-			->set('_owner', $update->createNamedParameter(OrganisationService::SYSTEM_USER_ID_DEFAULT))
+			->set('_owner', $update->createNamedParameter(SystemUserId::DEFAULT_ID))
 			->where($update->expr()->eq('_owner', $update->createNamedParameter('')));
 
 		return (int)$update->executeStatement();
