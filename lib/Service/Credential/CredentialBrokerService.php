@@ -977,23 +977,53 @@ class CredentialBrokerService implements CredentialBrokerInterface, CredentialBr
 
 		// Both guards ran in resolveInjectableFor() before this point, so an app
 		// they refuse never makes the broker contact an outside vault.
+		$secret = $this->requiredSecret(data: $data, credentialId: $credentialId);
+
+		// The stored App key document stays in custody; the caller gets a one-hour installation token.
+		if ($this->kindOf(provider: $provider) === self::KIND_GITHUB_APP) {
+			return $this->installationToken(document: $secret, credentialId: $credentialId);
+		}
+
+		return $secret;
+	}//end injectableSecret()
+
+	/**
+	 * The stored secret of an inject-only credential.
+	 *
+	 * @param array<string, mixed> $data         The admitted credential's data.
+	 * @param string               $credentialId The `credential` object UUID.
+	 *
+	 * @return string The secret.
+	 *
+	 * @throws CredentialAccessDeniedException When no secret is stored.
+	 */
+	private function requiredSecret(array $data, string $credentialId): string {
 		$secret = $this->storedSecret(data: $data, credentialId: $credentialId);
 		if ($secret === null) {
 			$this->deny(reason: 'no secret stored for inject-only credential', credentialId: $credentialId);
 		}
 
-		// The stored App key document stays in custody; the caller gets a one-hour installation token.
-		if ($this->kindOf(provider: $provider) === self::KIND_GITHUB_APP) {
-			$minter = $this->outbound->tokens->githubAppTokens;
-			if ($minter === null) {
-				$this->deny(reason: 'GitHub App token minting is unavailable', credentialId: $credentialId);
-			}
+		return (string)$secret;
+	}//end requiredSecret()
 
-			return $minter->tokenFor(document: (string)$secret, credentialId: $credentialId);
+	/**
+	 * A one-hour installation token minted from a stored GitHub App key document.
+	 *
+	 * @param string $document     The stored App key document.
+	 * @param string $credentialId The `credential` object UUID.
+	 *
+	 * @return string The installation token.
+	 *
+	 * @throws CredentialAccessDeniedException When token minting is unavailable.
+	 */
+	private function installationToken(string $document, string $credentialId): string {
+		$minter = $this->outbound->tokens->githubAppTokens;
+		if ($minter === null) {
+			$this->deny(reason: 'GitHub App token minting is unavailable', credentialId: $credentialId);
 		}
 
-		return (string)$secret;
-	}//end injectableSecret()
+		return $minter->tokenFor(document: $document, credentialId: $credentialId);
+	}//end installationToken()
 
 	/**
 	 * The stored secret of an admitted credential.
@@ -1891,14 +1921,10 @@ class CredentialBrokerService implements CredentialBrokerInterface, CredentialBr
 		// Sessionless (in-process by construction — request input never reaches
 		// actingOrganisationId). Admit when the trusted caller asserts THIS
 		// credential's organisation; matching decouples resolution from any one user.
-		if ($ask->actingOrganisationId !== null && $ask->actingOrganisationId === $organisation) {
-			return;
-		}
-
-		// Sessionless, acting for a named person: admitted only when that person is an
-		// enabled member of the organisation, so the assertion never reaches a credential
-		// its user could not use in a session of their own.
-		if ($this->actingUserIsMember(organisation: $organisation, actingUserId: $ask->actingUserId) === true) {
+		// Or, acting for a named person: admitted only when that person is an enabled
+		// member of the organisation, so the assertion never reaches a credential its
+		// user could not use in a session of their own.
+		if ($this->sessionlessAdmitted(organisation: $organisation, ask: $ask) === true) {
 			return;
 		}
 
@@ -1907,6 +1933,22 @@ class CredentialBrokerService implements CredentialBrokerInterface, CredentialBr
 			credentialId: $ask->credentialId
 		);
 	}//end assertOrganisationMember()
+
+	/**
+	 * Whether a sessionless caller asserts the credential's organisation or acts as an enabled member of it.
+	 *
+	 * @param string                     $organisation The credential's organisation.
+	 * @param CredentialAdmissionRequest $ask          The admission request.
+	 *
+	 * @return bool
+	 */
+	private function sessionlessAdmitted(string $organisation, CredentialAdmissionRequest $ask): bool {
+		if ($ask->actingOrganisationId !== null && $ask->actingOrganisationId === $organisation) {
+			return true;
+		}
+
+		return $this->actingUserIsMember(organisation: $organisation, actingUserId: $ask->actingUserId) === true;
+	}//end sessionlessAdmitted()
 
 	/**
 	 * Whether a sessionless caller's asserted user may use an organisation credential.
@@ -2115,6 +2157,21 @@ class CredentialBrokerService implements CredentialBrokerInterface, CredentialBr
 			return (string)$secret;
 		}
 
+		return $this->oauth2Secret(run: $run);
+	}//end injectionSecret()
+
+	/**
+	 * The access token of an OAuth2 token set, refreshed when it is due.
+	 *
+	 * @param BrokerCallRun $run The admitted call of an oauth2-token-set credential.
+	 *
+	 * @return string The access token.
+	 *
+	 * @throws CredentialAccessDeniedException When the provider has no oauth2 block or the refresh service is unavailable.
+	 * @throws CredentialRelinkRequiredException When the credential's grant is gone.
+	 * @throws CredentialUpstreamException When a required refresh could not be completed.
+	 */
+	private function oauth2Secret(BrokerCallRun $run): string {
 		if (is_array(($run->provider['oauth2'] ?? null)) === false) {
 			$this->deny(reason: 'provider declares the oauth2-token-set kind but carries no oauth2 block', credentialId: $run->credentialId);
 		}
@@ -2132,7 +2189,7 @@ class CredentialBrokerService implements CredentialBrokerInterface, CredentialBr
 		return $this->outbound->tokens->oauth2Refresh->accessTokenFor(
 			target: new OAuth2RefreshTarget(credential: $run->data, provider: $run->provider, address: $address, actingUserId: $run->actingUserId)
 		);
-	}//end injectionSecret()
+	}//end oauth2Secret()
 
 	/**
 	 * Read a provider entry's credential kind, defaulting to the pre-existing one.
@@ -2233,13 +2290,7 @@ class CredentialBrokerService implements CredentialBrokerInterface, CredentialBr
 		$rules = ($run->provider['allowRules'] ?? []);
 		if (is_array($rules) === true) {
 			foreach ($rules as $rule) {
-				if (is_array($rule) === false) {
-					continue;
-				}
-
-				$ruleMethod = strtoupper((string)($rule['method'] ?? ''));
-				$rulePattern = (string)($rule['pathPattern'] ?? '');
-				if ($ruleMethod === $method && $rulePattern !== '' && fnmatch($rulePattern, $matchPath) === true) {
+				if ($this->ruleAllows(rule: $rule, method: $method, matchPath: $matchPath) === true) {
 					return;
 				}
 			}
@@ -2247,6 +2298,24 @@ class CredentialBrokerService implements CredentialBrokerInterface, CredentialBr
 
 		$this->deny(reason: 'no allow-rule matches ' . $method . ' ' . $matchPath, credentialId: $run->credentialId);
 	}//end assertRuleAllowed()
+
+	/**
+	 * Whether one allow-rule names the method and a path pattern that matches the path.
+	 *
+	 * @param mixed  $rule      The allow-rule from the provider entry.
+	 * @param string $method    The upper-cased HTTP method.
+	 * @param string $matchPath The normalised path, query stripped.
+	 *
+	 * @return bool
+	 */
+	private function ruleAllows(mixed $rule, string $method, string $matchPath): bool {
+		if (is_array($rule) === false) {
+			return false;
+		}
+
+		$rulePattern = (string)($rule['pathPattern'] ?? '');
+		return strtoupper((string)($rule['method'] ?? '')) === $method && $rulePattern !== '' && fnmatch($rulePattern, $matchPath) === true;
+	}//end ruleAllows()
 
 	/**
 	 * Guard 4 — build the resolved URL and verify its host equals the provider host.
