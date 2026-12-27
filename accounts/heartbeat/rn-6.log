@@ -122,3 +122,5 @@ pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=prese
 - 2026-12-27T03:43:16Z rn-6 run-end 34m reason:work-done-queue-empty stories:ConductionNL/launchpad#4672,ConductionNL/launchpad#4670,ConductionNL/openregister#18193
 2026-12-27T03:45:22Z rn-6 end ConductionNL/launchpad#4672 three more coverage slice PRs (#4830, #4834, #4835); eight in total this run
 - 2026-12-27T03:45:22Z rn-6 run-end 38m reason:work-done-queue-empty stories:ConductionNL/launchpad#4672
+2026-12-27T04:09:21Z rn-6 start
+pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
