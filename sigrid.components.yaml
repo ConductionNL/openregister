@@ -2110,7 +2110,7 @@ components:
       - ".*/lib/BackgroundJob/Support/FlowRunRetentionServices[.]php"
       - ".*/lib/BackgroundJob/Support/FlowRunRetentionStores[.]php"
       - ".*/lib/BulkAction/(AbstractPropertyWriteAction|ApplyRuleAction|ApplyRuleActionInterface|AssignAction|AssignActionInterface|BulkActionInvoker|BulkActionRegistrar|BulkActionWiring|BulkObjectAccess|LegacyBulkActionInterface|RestorePriorValuesAction|RestorePriorValuesActionInterface|ReversibleBulkActionInterface|RunActionAction|RunActionActionInterface|SetPropertiesAction|SetPropertiesActionInterface|TransitionAction|TransitionActionInterface)[.]php"
-      - ".*/lib/Command/(RematerialiseCalculationsCommand|RematerialiseRun|RollbackApprovalMigrationCommand)[.]php"
+      - ".*/lib/Command/(FlowsToObjectsCommand|RematerialiseCalculationsCommand|RematerialiseRun|RollbackApprovalMigrationCommand)[.]php"
       - ".*/lib/Command/Support/ApprovalRollbackRun[.]php"
       - ".*/lib/Command/Support/RematerialiseEvaluation[.]php"
       - ".*/lib/Command/Support/RematerialiseStorage[.]php"
