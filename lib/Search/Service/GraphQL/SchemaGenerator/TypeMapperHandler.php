@@ -241,20 +241,13 @@ class TypeMapperHandler {
 	 * @return Type The GraphQL input type
 	 *
 	 * @spec openspec/specs/graphql-api/spec.md
-	 *
-	 * @SuppressWarnings(PHPMD.CyclomaticComplexity)
 	 */
 	public function mapPropertyToInputType(array $property): Type {
 		$type = ($property['type'] ?? 'string');
 
-		// Object references accept IDs.
-		if ($type === 'object' && isset($property['$ref']) === true) {
-			return Type::id();
-		}
-
-		// Arrays of references accept lists of IDs.
-		if ($type === 'array' && isset($property['items']['$ref']) === true) {
-			return Type::listOf(Type::id());
+		$reference = self::referenceInputType(type: $type, property: $property);
+		if ($reference !== null) {
+			return $reference;
 		}
 
 		// Other arrays and objects accept free-form JSON.
@@ -265,6 +258,40 @@ class TypeMapperHandler {
 		return $this->primitiveType(property: $property, formats: self::INPUT_FORMATS);
 
 	}//end mapPropertyToInputType()
+
+	/**
+	 * The input type of a reference: an object reference accepts an ID, an array of
+	 * references a list of IDs. Null when the property is not a reference.
+	 *
+	 * @param mixed                $type     The property's JSON Schema type.
+	 * @param array<string, mixed> $property The property definition.
+	 *
+	 * @return Type|null The GraphQL input type, or null.
+	 */
+	private static function referenceInputType(mixed $type, array $property): ?Type {
+		if ($type === 'object' && isset($property['$ref']) === true) {
+			return Type::id();
+		}
+
+		return self::referenceListInputType(type: $type, property: $property);
+	}//end referenceInputType()
+
+	/**
+	 * The input type of an array of references, a list of IDs. Null when the
+	 * property is not such an array.
+	 *
+	 * @param mixed                $type     The property's JSON Schema type.
+	 * @param array<string, mixed> $property The property definition.
+	 *
+	 * @return Type|null The GraphQL input type, or null.
+	 */
+	private static function referenceListInputType(mixed $type, array $property): ?Type {
+		if ($type === 'array' && isset($property['items']['$ref']) === true) {
+			return Type::listOf(Type::id());
+		}
+
+		return null;
+	}//end referenceListInputType()
 
 	/**
 	 * The GraphQL type of a scalar JSON Schema type: a string whose format

@@ -145,8 +145,8 @@ final class RelationshipGrantDeclaration {
 
 		return new self(
 			types: self::typesOf(types: $block['types']),
-			actsAs: self::names(value: $block['actsAs']),
-			recordRoles: self::names(value: ($block['recordRoles'] ?? [])),
+			actsAs: (new DeclarationNames())->names(value: $block['actsAs']),
+			recordRoles: (new DeclarationNames())->names(value: ($block['recordRoles'] ?? [])),
 			fields: self::fieldsOf(fields: ($block['fields'] ?? []))
 		);
 	}//end fromBlock()
@@ -161,7 +161,7 @@ final class RelationshipGrantDeclaration {
 	private static function typesOf(array $types): array {
 		$read = [];
 		foreach ($types as $type => $verbs) {
-			$read[trim((string)$type)] = self::names(value: $verbs);
+			$read[trim((string)$type)] = (new DeclarationNames())->names(value: $verbs);
 		}
 
 		return $read;
@@ -213,11 +213,11 @@ final class RelationshipGrantDeclaration {
 	 */
 	private static function roleErrors(array $block): array {
 		$errors = [];
-		if (self::isNonEmptyNameList(value: ($block['actsAs'] ?? null)) === false) {
+		if ((new DeclarationNames())->isNonEmptyNameList(value: ($block['actsAs'] ?? null)) === false) {
 			$errors[] = '`actsAs` must be a non-empty list of the party roles through which a user acts for a party';
 		}
 
-		if (array_key_exists('recordRoles', $block) === true && self::isNameList(value: $block['recordRoles']) === false) {
+		if (array_key_exists('recordRoles', $block) === true && (new DeclarationNames())->isNameList(value: $block['recordRoles']) === false) {
 			$errors[] = '`recordRoles` must be a list of party roles';
 		}
 
@@ -265,7 +265,7 @@ final class RelationshipGrantDeclaration {
 	 * @return array<int, string> The faults.
 	 */
 	private static function typeErrors(mixed $value): array {
-		if (self::isNonEmptyMap(value: $value) === false) {
+		if ((new DeclarationNames())->isNonEmptyMap(value: $value) === false) {
 			return ['`types` must map each relationship type to the verbs it grants'];
 		}
 
@@ -286,11 +286,11 @@ final class RelationshipGrantDeclaration {
 	 * @return array<int, string> The faults.
 	 */
 	private static function typeEntryErrors(string $type, mixed $verbs): array {
-		if (trim($type) === '' || self::isNonEmptyNameList(value: $verbs) === false) {
+		if (trim($type) === '' || (new DeclarationNames())->isNonEmptyNameList(value: $verbs) === false) {
 			return ['`types.' . $type . '` must be a non-empty list of verbs'];
 		}
 
-		$refused = array_values(array_intersect(self::names(value: $verbs), self::REFUSED_VERBS));
+		$refused = array_values(array_intersect((new DeclarationNames())->names(value: $verbs), self::REFUSED_VERBS));
 		if ($refused === []) {
 			return [];
 		}
@@ -306,7 +306,7 @@ final class RelationshipGrantDeclaration {
 	 * @return array<int, string> The faults.
 	 */
 	private static function fieldErrors(mixed $value): array {
-		if ($value !== [] && self::isNonEmptyMap(value: $value) === false) {
+		if ($value !== [] && (new DeclarationNames())->isNonEmptyMap(value: $value) === false) {
 			return ['`fields` must map from, to, type, start and end to property names'];
 		}
 
@@ -331,86 +331,10 @@ final class RelationshipGrantDeclaration {
 			return ['`fields.' . $end . '` is not one of from, to, type, start, end'];
 		}
 
-		if (self::isName(value: $property) === false) {
+		if ((new DeclarationNames())->isName(value: $property) === false) {
 			return ['`fields.' . $end . '` must name a property'];
 		}
 
 		return [];
 	}//end fieldEntryErrors()
-
-	/**
-	 * Whether the value is a non-empty map (an array that is not a list).
-	 *
-	 * @param mixed $value The value.
-	 *
-	 * @return bool True for a non-empty map.
-	 */
-	private static function isNonEmptyMap(mixed $value): bool {
-		return is_array($value) === true && $value !== [] && array_is_list($value) === false;
-	}//end isNonEmptyMap()
-
-	/**
-	 * Whether the value is a non-empty list of non-blank strings.
-	 *
-	 * @param mixed $value The value.
-	 *
-	 * @return bool True for a non-empty name list.
-	 */
-	private static function isNonEmptyNameList(mixed $value): bool {
-		return $value !== [] && self::isNameList(value: $value) === true;
-	}//end isNonEmptyNameList()
-
-	/**
-	 * Whether the value is a list of non-blank strings.
-	 *
-	 * @param mixed $value The value.
-	 *
-	 * @return bool True for a list whose every item is a non-blank string.
-	 */
-	private static function isNameList(mixed $value): bool {
-		if (is_array($value) === false || array_is_list($value) === false) {
-			return false;
-		}
-
-		foreach ($value as $item) {
-			if (self::isName(value: $item) === false) {
-				return false;
-			}
-		}
-
-		return true;
-	}//end isNameList()
-
-	/**
-	 * Whether the value is a non-blank string.
-	 *
-	 * @param mixed $value The value.
-	 *
-	 * @return bool True for a non-blank string.
-	 */
-	private static function isName(mixed $value): bool {
-		return is_string($value) === true && trim($value) !== '';
-	}//end isName()
-
-	/**
-	 * The trimmed, distinct names of a list.
-	 *
-	 * @param mixed $value The list.
-	 *
-	 * @return array<int, string> The names.
-	 */
-	private static function names(mixed $value): array {
-		if (is_array($value) === false) {
-			return [];
-		}
-
-		$names = [];
-		foreach ($value as $item) {
-			if (self::isName(value: $item) === true) {
-				$names[] = trim($item);
-			}
-		}
-
-		return array_values(array_unique($names));
-	}//end names()
 }//end class
