@@ -275,6 +275,9 @@ class ExtendInputNodeTest extends TestCase {
 		$this->assertSame($json, $out[0][FlowItems::JSON]);
 	}
 
+	/**
+	 * @spec openspec/specs/flow-rule-parity/spec.md#scenario-an-unperformable-step-fails-rather-than-passes
+	 */
 	public function testAReferenceThatDoesNotResolveFailsTheStep(): void {
 		$this->knownObjects();
 

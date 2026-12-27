@@ -168,6 +168,7 @@ system identity, and the sequence SHALL NOT auto-advance past it.
 - **THEN** its task MUST carry performer type `group` with candidate group `finance-clerks`
 - **AND** it MUST have no assignee
 - **AND** it MUST appear in the unclaimed inbox of every member of that group
+- @e2e exclude provisioning with no screen of its own; asserted by phpunit:Service\Task\TaskSequenceServiceTest::testARolePositionIsAGroupTaskWithNoAssignee and, for the unclaimed inbox, phpunit:Db\TaskMapperQueriesTest::testAGroupMembersUnclaimedInboxAsksForNoAssigneeAndTheirGroup
 
 #### Scenario: Group membership is evaluated at decision time
 
