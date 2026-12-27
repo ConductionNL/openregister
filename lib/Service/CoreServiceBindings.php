@@ -699,7 +699,6 @@ final class CoreServiceBindings {
 		AccessLinkActsInterface::class => AccessLinkActs::class,
 		AccessLinkMintGuardInterface::class => AccessLinkMintGuard::class,
 		AccessLinkServiceInterface::class => AccessLinkService::class,
-		LinkServiceRuntimeInterface::class => LinkServiceRuntime::class,
 		ObjectAccessLinksInterface::class => ObjectAccessLinks::class,
 		AccessLinkSubjectInterface::class => AccessLinkSubject::class,
 		SharePrincipalDeriverInterface::class => SharePrincipalDeriver::class,

@@ -155,6 +155,7 @@ final class IntegrationWiring {
 	 */
 	public const BINDINGS = [
 		\OCA\OpenRegister\Kernel\Contracts\IntegrationPromotionRowsInterface::class => PromotionIntegrationRows::class,
+		\OCA\OpenRegister\Service\LinkServiceRuntimeInterface::class => \OCA\OpenRegister\Service\LinkServiceRuntime::class,
 		AccountConsumerInterface::class => AccountConsumerLookup::class,
 		ConnectedSourcesInterface::class => ConnectedSources::class,
 		\OCA\OpenRegister\Service\AuthenticationTokenFetcherInterface::class => \OCA\OpenRegister\Service\AuthenticationService::class,
