@@ -67,27 +67,13 @@ class TaskAbsenceListener implements IEventListener {
 	 */
 	#[\Override]
 	public function handle(Event $event): void {
-		if ($event instanceof OutOfOfficeStartedEvent) {
-			$this->queue(mode: TaskSubstitutionJob::MODE_START, data: $event->getData());
+		$absence = self::absenceOf(event: $event);
+		if ($absence === null) {
 			return;
 		}
 
-		if ($event instanceof OutOfOfficeEndedEvent) {
-			$this->queue(mode: TaskSubstitutionJob::MODE_END, data: $event->getData());
-		}
-	}//end handle()
-
-	/**
-	 * Queue the substitution job; a failure is logged, because the absence itself is saved.
-	 *
-	 * @param string           $mode The job mode.
-	 * @param IOutOfOfficeData $data The absence.
-	 *
-	 * @return void
-	 */
-	private function queue(string $mode, IOutOfOfficeData $data): void {
 		try {
-			$this->jobs->add(TaskSubstitutionJob::class, $this->arguments(mode: $mode, data: $data));
+			$this->jobs->add(TaskSubstitutionJob::class, $this->arguments(mode: $absence['mode'], data: $absence['data']));
 		} catch (Throwable $failure) {
 			// The absence itself is saved either way; only the rerouting is lost.
 			$this->logger->warning(
@@ -95,7 +81,28 @@ class TaskAbsenceListener implements IEventListener {
 				['exception' => $failure]
 			);
 		}
-	}//end queue()
+	}//end handle()
+
+	/**
+	 * Whether the event starts or ends an absence, with the absence's data; null for any other event.
+	 *
+	 * @param Event $event The dispatched event.
+	 *
+	 * @return array{mode: string, data: IOutOfOfficeData}|null
+	 *
+	 * @spec openspec/changes/archive/2026-12-05-tasks-delegation-and-substitution/specs/flow-tasks/spec.md#requirement-a-task-goes-to-the-stand-in-of-an-absent-assignee
+	 */
+	private static function absenceOf(Event $event): ?array {
+		if ($event instanceof OutOfOfficeStartedEvent) {
+			return ['mode' => TaskSubstitutionJob::MODE_START, 'data' => $event->getData()];
+		}
+
+		if ($event instanceof OutOfOfficeEndedEvent) {
+			return ['mode' => TaskSubstitutionJob::MODE_END, 'data' => $event->getData()];
+		}
+
+		return null;
+	}//end absenceOf()
 
 	/**
 	 * The job arguments for one absence; never its message.

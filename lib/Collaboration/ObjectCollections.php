@@ -70,7 +70,7 @@ class ObjectCollections {
 	 */
 	public function forObject(ObjectEntity $object, IUser $reader): array {
 		$resourceId = self::resourceId(object: $object);
-		if ($resourceId === null || $this->provider->mayJoin(schemaId: (int)$object->getSchema()) === false) {
+		if ($this->isJoinable(resourceId: $resourceId, object: $object) === false) {
 			return [];
 		}
 
@@ -80,6 +80,18 @@ class ObjectCollections {
 			return [];
 		}
 
+		return $this->accessibleCollections(resource: $resource, reader: $reader);
+	}//end forObject()
+
+	/**
+	 * The resource's collections the reader may access, each with its other readable members.
+	 *
+	 * @param IResource $resource The object's own resource.
+	 * @param IUser     $reader   The reader.
+	 *
+	 * @return list<array{id: int, name: string, members: list<array<string, mixed>>}> The collections.
+	 */
+	private function accessibleCollections(IResource $resource, IUser $reader): array {
 		$collections = [];
 		foreach ($resource->getCollections() as $collection) {
 			if ($collection->canAccess($reader) === false) {
@@ -94,7 +106,21 @@ class ObjectCollections {
 		}
 
 		return $collections;
-	}//end forObject()
+	}//end accessibleCollections()
+
+	/**
+	 * Whether the object has a resource id and its schema lets objects join collections.
+	 *
+	 * @param string|null  $resourceId The object's resource id.
+	 * @param ObjectEntity $object     The object.
+	 *
+	 * @return bool
+	 *
+	 * @psalm-assert-if-true string $resourceId
+	 */
+	private function isJoinable(string|null $resourceId, ObjectEntity $object): bool {
+		return $resourceId !== null && $this->provider->mayJoin(schemaId: (int)$object->getSchema()) === true;
+	}//end isJoinable()
 
 	/**
 	 * The object's resource id, `<registerId>/<schemaId>/<uuid>`, or null when it lacks one.
