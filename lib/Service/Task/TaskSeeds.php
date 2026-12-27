@@ -21,10 +21,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Task;
 
-use DateTime;
 use DateTimeInterface;
-use OCA\OpenRegister\Db\Task;
-use OCA\OpenRegister\Db\TaskAudit;
 use OCA\OpenRegister\Db\TaskAuditMapperInterface;
 use OCA\OpenRegister\Db\TaskMapper;
 use OCA\OpenRegister\Kernel\Contracts\Processes\TaskSeedInterface;
@@ -32,18 +29,24 @@ use OCA\OpenRegister\Kernel\Contracts\TaskCalendarCopyRemoverInterface;
 use OCA\OpenRegister\Kernel\Contracts\TaskInterface;
 use OCA\OpenRegister\Service\Flow\FlowRunSeeds;
 use OCP\Notification\IManager as INotificationManager;
-use Throwable;
 
 /**
  * Writes, reads, claims and removes seeded tasks for the areas above Processes.
  *
- * Composes the engine's import (TaskServiceInterface::importTask), the task and
- * task-audit tables, the calendar copy remover and the run slot a waiting run
- * holds, in the order the example-set task writer uses them.
+ * Composes the engine's import (TaskServiceInterface::importTask), the task rows
+ * (TaskSeedRows) and the run slot a waiting run holds, in the order the example-set
+ * task writer uses them.
  *
  * @spec openspec/specs/example-sets/spec.md#requirement-a-fragment-may-put-tasks-on-its-objects
  */
 class TaskSeeds implements TaskSeedInterface {
+
+	/**
+	 * The task rows: completion, claim audit, lookups and removal.
+	 *
+	 * @var TaskSeedRows
+	 */
+	private readonly TaskSeedRows $rows;
 
 	/**
 	 * Constructor.
@@ -59,12 +62,13 @@ class TaskSeeds implements TaskSeedInterface {
 	 */
 	public function __construct(
 		private readonly TaskServiceInterface $tasks,
-		private readonly TaskMapper $mapper,
-		private readonly TaskAuditMapperInterface $audit,
-		private readonly TaskCalendarCopyRemoverInterface $calendar,
+		TaskMapper $mapper,
+		TaskAuditMapperInterface $audit,
+		TaskCalendarCopyRemoverInterface $calendar,
 		private readonly FlowRunSeeds $runs,
-		private readonly ?INotificationManager $bell=null,
+		?INotificationManager $bell=null,
 	) {
+		$this->rows = new TaskSeedRows(mapper: $mapper, audit: $audit, calendar: $calendar, bell: $bell);
 	}//end __construct()
 
 	/**
@@ -82,34 +86,15 @@ class TaskSeeds implements TaskSeedInterface {
 			import: new TaskImport(
 				data: (array) ($row['fields'] ?? []),
 				actor: (string) ($row['actor'] ?? ''),
-				createdAt: self::moment(value: ($row['createdAt'] ?? null))
+				createdAt: $this->rows->moment(value: ($row['createdAt'] ?? null))
 			)
 		);
-		$this->complete(task: $task, row: $row);
+		$this->rows->complete(task: $task, row: $row);
 		$slot = ['run' => (string) ($row['runUuid'] ?? ''), 'node' => (string) ($row['nodeId'] ?? ''), 'task' => (string) $task->getUuid()];
 		$this->runs->holdTask(slot: $slot);
 
 		return $task;
 	}//end seed()
-
-	/**
-	 * Mark an imported terminal task completed when and by whom the row says.
-	 *
-	 * @param Task                 $task The imported task.
-	 * @param array<string, mixed> $row  The task row.
-	 *
-	 * @return void
-	 */
-	private function complete(Task $task, array $row): void {
-		$moment = self::moment(value: ($row['completedAt'] ?? null));
-		if ($task->getIsTerminal() !== true || $moment === null) {
-			return;
-		}
-
-		$task->setCompletedAt($moment);
-		$task->setCompletedBy((string) ($row['completedBy'] ?? ''));
-		$this->mapper->update($task);
-	}//end complete()
 
 	/**
 	 * The task with this uuid, null when it is not there or cannot be read.
@@ -122,11 +107,7 @@ class TaskSeeds implements TaskSeedInterface {
 	 */
 	#[\Override]
 	public function find(string $uuid): ?TaskInterface {
-		try {
-			return $this->mapper->findByUuid($uuid);
-		} catch (Throwable) {
-			return null;
-		}
+		return $this->rows->find(uuid: $uuid);
 	}//end find()
 
 	/**
@@ -142,22 +123,11 @@ class TaskSeeds implements TaskSeedInterface {
 	 */
 	#[\Override]
 	public function recordClaim(string $taskUuid, string $actor, ?DateTimeInterface $claimedAt = null): void {
-		$task  = $this->mapper->findByUuid($taskUuid);
-		$entry = new TaskAudit();
-		$entry->setTaskId((int) $task->getId());
-		$entry->setAction('claim');
-		$entry->setStateAfter($task->getState());
-		$entry->setActor($actor);
-		$entry->setPerformerType($task->getPerformerType());
-		$entry->setAuthorized(true);
-		$entry->setCreated((self::moment(value: $claimedAt) ?? new DateTime()));
-		$this->audit->insert($entry);
+		$this->rows->recordClaim(taskUuid: $taskUuid, actor: $actor, claimedAt: $claimedAt);
 	}//end recordClaim()
 
 	/**
-	 * Delete a task: its calendar copy first, so a later seed does not put a second copy next to it, and then the
-	 * notifications about it, so a set's daily refresh does not leave a second 'Aan jou toegewezen' in the bell
-	 * whose buttons point at a task that is gone.
+	 * Delete a task: its calendar copy first, then the notifications about it.
 	 *
 	 * @param string $uuid The task uuid.
 	 *
@@ -167,47 +137,8 @@ class TaskSeeds implements TaskSeedInterface {
 	 */
 	#[\Override]
 	public function unseed(string $uuid): bool {
-		try {
-			$task = $this->mapper->findByUuid($uuid);
-		} catch (Throwable) {
-			return true;
-		}
-
-		try {
-			$this->calendar->remove(taskUuid: (string) $task->getUuid());
-			$this->mapper->delete($task);
-		} catch (Throwable) {
-			return false;
-		}
-
-		$this->withdraw(uuid: (string) $task->getUuid());
-
-		return true;
+		return $this->rows->unseed(uuid: $uuid);
 	}//end unseed()
-
-	/**
-	 * Withdraw every notification about a removed task, for every recipient: the call the task notification
-	 * listener makes when a task stops being actionable. A failure leaves the task removed.
-	 *
-	 * @param string $uuid The removed task's uuid.
-	 *
-	 * @return void
-	 *
-	 * @spec openspec/specs/example-sets/spec.md#requirement-remove-deletes-the-tasks-a-set-wrote
-	 */
-	private function withdraw(string $uuid): void {
-		if ($this->bell === null || $uuid === '') {
-			return;
-		}
-
-		try {
-			$notification = $this->bell->createNotification();
-			$notification->setApp('openregister')->setObject('object', $uuid);
-			$this->bell->markProcessed($notification);
-		} catch (Throwable) {
-			return;
-		}
-	}//end withdraw()
 
 	/**
 	 * The uuid of the first task that holds this engine key, null when none does or the read fails.
@@ -220,17 +151,7 @@ class TaskSeeds implements TaskSeedInterface {
 	 */
 	#[\Override]
 	public function keyHolder(string $key): ?string {
-		try {
-			$held = $this->mapper->findByKey($key);
-		} catch (Throwable) {
-			return null;
-		}
-
-		if ($held === []) {
-			return null;
-		}
-
-		return (string) $held[0]->getUuid();
+		return $this->rows->keyHolder(key: $key);
 	}//end keyHolder()
 
 	/**
@@ -244,27 +165,6 @@ class TaskSeeds implements TaskSeedInterface {
 	 */
 	#[\Override]
 	public function stateRefusal(string $state): string {
-		try {
-			TaskState::normalise(value: $state);
-		} catch (Throwable $e) {
-			return $e->getMessage();
-		}
-
-		return '';
+		return $this->rows->stateRefusal(state: $state);
 	}//end stateRefusal()
-
-	/**
-	 * A mutable copy of a moment, or null.
-	 *
-	 * @param mixed $value A DateTimeInterface, or anything else for none.
-	 *
-	 * @return DateTime|null
-	 */
-	private static function moment(mixed $value): ?DateTime {
-		if ($value instanceof DateTimeInterface) {
-			return DateTime::createFromInterface($value);
-		}
-
-		return null;
-	}//end moment()
 }//end class

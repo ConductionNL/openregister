@@ -48,6 +48,9 @@ use Psr\Log\LoggerInterface;
  * Only the owner or an administrator may change a flow; a share grants read or run, never edit.
  *
  * @covers \OCA\OpenRegister\Service\Flow\FlowService
+ * @uses \OCA\OpenRegister\Service\Flow\FlowAdoption
+ * @uses \OCA\OpenRegister\Service\Flow\FlowSave
+ * @uses \OCA\OpenRegister\Service\Flow\FlowSaveTarget
  * @uses   \OCA\OpenRegister\Db\Flow
  * @uses   \OCA\OpenRegister\Db\Flow\FlowViewer
  * @uses   \OCA\OpenRegister\Exception\FlowEditRefused

@@ -143,7 +143,7 @@ class SchemaDeletionRegisterDeleteTest extends TestCase {
 			}
 		);
 
-		$this->service = new SchemaDeletionService(
+		$this->service = \OCA\OpenRegister\Tests\Unit\Service\Support\SchemaDeletionServices::make(
 			$this->db,
 			new SchemaDeletionStores(tables: $this->magicMapper, reader: $this->magicMapper, access: new \OCA\OpenRegister\Tests\Unit\Service\Support\FileGuardOnlyAccess(), registerMapper: $this->createMock(RegisterMapper::class), schemaMapper: $this->schemaMapper, auditTrailMapper: $this->auditTrailMapper),
 			$this->createMock(LoggerInterface::class)

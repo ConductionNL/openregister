@@ -76,7 +76,10 @@
 			<table v-if="table !== null" class="queryConsoleTable">
 				<thead>
 					<tr>
-						<th v-for="column in table.columns" :key="column">
+						<th
+							v-for="column in table.columns"
+							:key="column"
+							scope="col">
 							{{ column }}
 						</th>
 					</tr>

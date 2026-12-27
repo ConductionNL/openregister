@@ -56,6 +56,7 @@
                 <referencedClass name="OC\DB\Connection"/>
                 <referencedClass name="OC\DB\MigrationService"/>
                 <referencedClass name="OC\DB\SchemaWrapper"/>
+                <referencedClass name="OC\DB\ConnectionAdapter"/>
                 <!-- Nextcloud server classes the lean request boot (LeanBoot) and the
                      object-store migration use: not in nextcloud/ocp, present in every
                      supported Nextcloud; LeanBoot replays OC::init() with them. -->

@@ -28,6 +28,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\TitleClaim;
  * and the summarisation trigger without reaching a real LLM endpoint.
  *
  * @covers \OCA\OpenRegister\Mcp\Service\Chat\ConversationManagementHandler
+ * @uses \OCA\OpenRegister\Mcp\Service\Chat\ChatProviderConfigs
  * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  * @uses \OCA\OpenRegister\Kernel\Contracts\ListQuery
  * @uses \OCA\OpenRegister\Kernel\Contracts\Value\TitleClaim

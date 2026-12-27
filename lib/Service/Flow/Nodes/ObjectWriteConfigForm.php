@@ -49,6 +49,15 @@ final class ObjectWriteConfigForm {
 	 * @spec openspec/specs/flow-object-write-bulk/spec.md
 	 */
 	public function fields(): array {
+		return array_merge($this->shapeFields(), $this->policyFields());
+	}//end fields()
+
+	/**
+	 * The fields that say where and what the step writes: target, operation, payload and output.
+	 *
+	 * @return array<int, array<string, mixed>> The field descriptions.
+	 */
+	private function shapeFields(): array {
 		return array_merge(
 			$this->registerFields(),
 			$this->operationFields(),
@@ -56,13 +65,24 @@ final class ObjectWriteConfigForm {
 			$this->bulkFields(),
 			$this->skipWhenFields(),
 			$this->replaceFields(),
-			$this->outputFields(),
+			$this->outputFields()
+		);
+	}//end shapeFields()
+
+	/**
+	 * The fields that say how the step treats what it writes: subject, cap, owner and the policies.
+	 *
+	 * @return array<int, array<string, mixed>> The field descriptions.
+	 */
+	private function policyFields(): array {
+		return array_merge(
 			$this->subjectRoleFields(),
+			$this->ownerFields(),
 			$this->onMissingFields(),
 			$this->onNoMatchFields(),
 			$this->permanentFields()
 		);
-	}//end fields()
+	}//end policyFields()
 
 	/**
 	 * The form fields for `register`, `schema`.
@@ -186,6 +206,26 @@ final class ObjectWriteConfigForm {
 			],
 		];
 	}//end outputFields()
+
+	/**
+	 * The form field for `owner`.
+	 *
+	 * @return array<int, array<string, mixed>> The field descriptions.
+	 *
+	 * @spec openspec/changes/flow-write-owner/specs/flow-object-write-node/spec.md
+	 */
+	private function ownerFields(): array {
+		return [
+			[
+				'key' => 'owner', 'label' => $this->l10n->t('Owner of the written object'), 'type' => 'text',
+				'help' => $this->l10n->t(
+					'A uid or a template such as "{{case.behandelaar}}". A new object gets this owner and an existing one moves to it. '
+					. 'A name that is no account leaves the owner as it is. The account the flow runs as must be allowed to assign '
+					. 'records in this schema. Leave it empty to keep that account as the owner.'
+				),
+			],
+		];
+	}//end ownerFields()
 
 	/**
 	 * The form fields for `subjectRole`, `maxWrites`.

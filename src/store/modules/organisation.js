@@ -598,17 +598,14 @@ export const useOrganisationStore = defineStore('organisation', {
 			const cleanedData = this.cleanOrganisationForSave(organisationData)
 
 			try {
-				const { response, data } = await putOrganisation(
-					organisationId,
-					cleanedData,
-				)
-				const savedOrganisation = data.organisation || data
+				const saved = await putOrganisation(organisationId, cleanedData)
+				const savedOrganisation = saved.data.organisation || saved.data
 				applySavedOrganisation(this, { organisationId, savedOrganisation })
 
 				// Refresh the full list to get updated stats
 				await this.refreshOrganisationList()
 
-				return { response, data: savedOrganisation }
+				return { response: saved.response, data: savedOrganisation }
 			} catch (error) {
 				throw failureOf('updateOrganisation', error)
 			}

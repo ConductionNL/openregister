@@ -119,7 +119,7 @@ class RelationsControllerPrivatePathsTest extends TestCase {
 	 * @return void
 	 */
 	public function testATypeWithoutResultsAddsNothingToTheTimeline(): void {
-		$timeline = RelationTimeline::build(
+		$timeline = (new RelationTimeline())->build(
 			['notes' => ['error' => 'down'], 'emails' => ['results' => [['id' => 1, 'date' => '2026-01-02']]]]
 		);
 

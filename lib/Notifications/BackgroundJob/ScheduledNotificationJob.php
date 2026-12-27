@@ -41,7 +41,6 @@ use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Notifications\Db\DedupeSighting;
 use OCA\OpenRegister\Notifications\Db\NotificationDedupeKey;
 use OCA\OpenRegister\Notifications\Db\NotificationDedupeStateMapper;
-use OCA\OpenRegister\Notifications\Service\Notification\ScheduledFilterGrammar;
 use OCA\OpenRegister\Notifications\Service\Notification\ScheduledFilterTarget;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\BackgroundJob\TimedJob;
@@ -87,12 +86,20 @@ final class ScheduledNotificationJob extends TimedJob {
 	private ?ICache $stateCache = null;
 
 	/**
+	 * Resolves the watched fields of a rule and fingerprints an object on them.
+	 *
+	 * @var ScheduledFireFingerprint
+	 */
+	private ScheduledFireFingerprint $fingerprints;
+
+	/**
 	 * Wire collaborators and configure the timed-job interval.
 	 *
 	 * @param ITimeFactory                  $time         Nextcloud time factory.
 	 * @param ScheduledObjectSources        $sources      Schemas, objects and the filter evaluator.
 	 * @param ScheduledNotificationDelivery $delivery     Dispatcher, dedup state, app config and logger.
 	 * @param ICacheFactory                 $cacheFactory Distributed cache factory.
+	 * @param ScheduledFireFingerprint|null $fingerprints Watched fields and fingerprints of a fire.
 	 *
 	 * @return void
 	 */
@@ -101,7 +108,9 @@ final class ScheduledNotificationJob extends TimedJob {
 		private readonly ScheduledObjectSources $sources,
 		private readonly ScheduledNotificationDelivery $delivery,
 		ICacheFactory $cacheFactory,
+		?ScheduledFireFingerprint $fingerprints=null,
 	) {
+		$this->fingerprints = ($fingerprints ?? new ScheduledFireFingerprint());
 		parent::__construct(time: $time);
 		$this->setInterval(seconds: 60);
 
@@ -373,7 +382,7 @@ final class ScheduledNotificationJob extends TimedJob {
 		}
 
 		$objects = $this->window(fire: $fire, objects: $objects);
-		$fire->watchedFields = $this->resolveWatchedFields(trigger: $fire->trigger);
+		$fire->watchedFields = $this->fingerprints->watchedFields(trigger: $fire->trigger);
 		foreach ($objects as $object) {
 			$this->fireOn(fire: $fire, object: $object);
 		}
@@ -520,7 +529,7 @@ final class ScheduledNotificationJob extends TimedJob {
 			return;
 		}
 
-		$fire->fingerprint = $this->computeFingerprint(objectData: $objectData, watchedFields: $fire->watchedFields);
+		$fire->fingerprint = $this->fingerprints->fingerprint(objectData: $objectData, watchedFields: $fire->watchedFields);
 		$this->dispatchUnlessUnchanged(fire: $fire, object: $object);
 	}//end fireOnMatch()
 
@@ -590,125 +599,4 @@ final class ScheduledNotificationJob extends TimedJob {
 			sighting: new DedupeSighting(fingerprint: $fire->fingerprint, now: $fire->seenAt, dispatched: $dispatched)
 		);
 	}//end upsertState()
-
-	/**
-	 * Resolve the ordered list of object fields to fingerprint for dedup.
-	 *
-	 * Precedence:
-	 *  1. Explicit `trigger.dedupeFields` (array of strings) — used verbatim.
-	 *  2. Otherwise the set of `field` keys in `trigger.filter` whose value is
-	 *     an operator object using a date operator (`withinNext`, `olderThan`)
-	 *     — i.e. the values whose change should re-arm the notification.
-	 *  3. Otherwise empty — produces a constant fingerprint so a triggered
-	 *     rule fires exactly once per object until pruned (fire-once).
-	 *
-	 * @param array<string, mixed> $trigger Trigger configuration block.
-	 *
-	 * @return array<int, string> Sorted, distinct field names.
-	 */
-	private function resolveWatchedFields(array $trigger): array {
-		$explicit = $this->sortedUnique(fields: $this->explicitDedupeFields(trigger: $trigger));
-		if ($explicit !== []) {
-			return $explicit;
-		}
-
-		return $this->sortedUnique(fields: $this->windowFilterFields(trigger: $trigger));
-	}//end resolveWatchedFields()
-
-	/**
-	 * The non-empty string entries of the trigger's `dedupeFields`.
-	 *
-	 * @param array<string, mixed> $trigger Scheduled trigger
-	 *
-	 * @return string[]
-	 */
-	private function explicitDedupeFields(array $trigger): array {
-		$explicit = ($trigger['dedupeFields'] ?? null);
-		if (is_array($explicit) === false) {
-			return [];
-		}
-
-		return array_values(array_filter($explicit, static fn ($field): bool => is_string($field) === true && $field !== ''));
-	}//end explicitDedupeFields()
-
-	/**
-	 * The filter fields that use a time-window operator (`withinNext`, `olderThan`).
-	 *
-	 * The operator set is `ScheduledFilterGrammar::DURATION_OPERATORS`, so the
-	 * grammar stays enumerated in one place.
-	 *
-	 * @param array<string, mixed> $trigger Scheduled trigger
-	 *
-	 * @return string[]
-	 */
-	private function windowFilterFields(array $trigger): array {
-		$fields = [];
-		foreach ((array)($trigger['filter'] ?? []) as $field => $spec) {
-			if ($this->isWindowFilter(field: $field, spec: $spec) === true) {
-				$fields[] = $field;
-			}
-		}
-
-		return $fields;
-	}//end windowFilterFields()
-
-	/**
-	 * Whether one filter entry names a field and uses a time-window operator.
-	 *
-	 * @param int|string $field The filter's key.
-	 * @param mixed      $spec  The filter's condition.
-	 *
-	 * @return bool True when it does.
-	 */
-	private function isWindowFilter(int|string $field, mixed $spec): bool {
-		return is_string($field) === true && $field !== '' && is_array($spec) === true
-			&& in_array((string)($spec['operator'] ?? ''), ScheduledFilterGrammar::DURATION_OPERATORS, true) === true;
-	}//end isWindowFilter()
-
-	/**
-	 * The fields, deduplicated and sorted.
-	 *
-	 * @param string[] $fields Field names
-	 *
-	 * @return string[]
-	 */
-	private function sortedUnique(array $fields): array {
-		$fields = array_values(array_unique($fields));
-		sort($fields);
-		return $fields;
-	}//end sortedUnique()
-
-	/**
-	 * SHA-1 fingerprint of the watched field values on this object.
-	 *
-	 * Empty watched-field list yields a stable constant fingerprint so a
-	 * triggered rule fires exactly once per object until state is pruned.
-	 * Missing fields are encoded as `null` so adding a value re-arms the
-	 * rule.
-	 *
-	 * @param array<string, mixed> $objectData Decoded object payload.
-	 * @param array<int, string> $watchedFields Sorted field names.
-	 *
-	 * @return string Hex SHA-1 string.
-	 */
-	private function computeFingerprint(array $objectData, array $watchedFields): string {
-		if ($watchedFields === []) {
-			// NOSEMGREP: php.lang.security.weak-crypto.weak-crypto -- The hash only fingerprints content to detect a change, not a security value.
-			return sha1('constant');
-		}
-
-		$payload = [];
-		foreach ($watchedFields as $field) {
-			$payload[$field] = ($objectData[$field] ?? null);
-		}
-
-		$encoded = json_encode($payload, (JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE));
-		if ($encoded === false) {
-			// JSON encode failure (resource etc.) — fall back to var_export.
-			$encoded = var_export($payload, true);
-		}
-
-		// NOSEMGREP: php.lang.security.weak-crypto.weak-crypto -- The hash only fingerprints content to detect a change, not a security value.
-		return sha1($encoded);
-	}//end computeFingerprint()
 }//end class

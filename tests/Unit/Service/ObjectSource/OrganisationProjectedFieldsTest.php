@@ -28,6 +28,7 @@ use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\RegisterSchema;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Service\ObjectSource\OrganisationActingUser;
+use OCA\OpenRegister\Service\ObjectSource\OrganisationListing;
 use OCA\OpenRegister\Service\ObjectSource\OrganisationObjectSourceProvider;
 use OCA\OpenRegister\Service\ObjectSource\SourcedTable;
 use OCA\OpenRegister\Service\OrganisationService;
@@ -135,11 +136,11 @@ class OrganisationProjectedFieldsTest extends TestCase {
 
 		$this->assertSame(
 			[0 => $byName, 1 => $byOin, 3 => $byRsin, 4 => $byKvk],
-			OrganisationObjectSourceProvider::matching($all, 'UTR')
+			OrganisationListing::matching($all, 'UTR')
 		);
 		$this->assertSame(
 			[0 => $byName, 1 => $byOin, 3 => $byRsin, 4 => $byKvk, 5 => $none],
-			OrganisationObjectSourceProvider::matching($all, '')
+			OrganisationListing::matching($all, '')
 		);
 	}
 }

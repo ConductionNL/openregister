@@ -238,4 +238,26 @@ final class ExampleSetAccountsTest extends TestCase {
 		$this->assertTrue($accounts->removeSubAdmin('team', 'ann'));
 		$this->assertFalse($accounts->removeSubAdmin('team', 'ann'));
 	}
+
+	/**
+	 * @spec openspec/changes/example-sets-from-config/specs/example-sets/spec.md#requirement-a-run-password-is-given-to-the-sets-own-accounts-and-never-recorded
+	 */
+	public function testSetPasswordGivesAnExistingAccountTheRunPassword(): void {
+		$user = $this->createMock(IUser::class);
+		$user->expects($this->once())->method('setPassword')->with('Demo-2026!')->willReturn(true);
+		$this->users->method('get')->willReturnMap([['pieter', $user], ['gone', null]]);
+
+		$this->assertTrue($this->accounts()->setPassword(uid: 'pieter', password: 'Demo-2026!'));
+		$this->assertFalse($this->accounts()->setPassword(uid: 'gone', password: 'Demo-2026!'));
+	}
+
+	public function testARefusedPasswordIsLoggedWithoutThePassword(): void {
+		$user = $this->createMock(IUser::class);
+		$user->method('setPassword')->willThrowException(new \RuntimeException('policy: Demo-2026! too weak'));
+		$this->users->method('get')->willReturn($user);
+		$this->logger->expects($this->once())->method('warning')
+			->with($this->logicalNot($this->stringContains('Demo-2026!')), ['uid' => 'pieter']);
+
+		$this->assertFalse($this->accounts()->setPassword(uid: 'pieter', password: 'Demo-2026!'));
+	}
 }

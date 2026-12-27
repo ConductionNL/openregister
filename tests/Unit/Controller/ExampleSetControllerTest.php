@@ -92,4 +92,21 @@ class ExampleSetControllerTest extends TestCase {
 
 		$this->assertSame(Http::STATUS_NOT_FOUND, $this->controller->remove(set: 'nope')->getStatus());
 	}
+
+	/**
+	 * @spec openspec/changes/example-sets-from-config/specs/example-sets/spec.md#requirement-the-wizard-and-the-config-line-run-one-code-path
+	 */
+	public function testInstallPassesThePasswordAndDailyMarkAsRunOptions(): void {
+		$this->request->method('getParam')->willReturnMap([
+			['refresh', false, false],
+			['adopt', [], []],
+			['password', '', 'Demo-2026!'],
+			['daily', false, '1'],
+		]);
+		$this->sets->expects($this->once())->method('start')
+			->with('install', 'zuiddrecht', [], $this->callback(static fn (\OCA\OpenRegister\Service\ExampleSet\ExampleSetRunOptions $options): bool => $options->password === 'Demo-2026!' && $options->daily === true))
+			->willReturn(['outcome' => 'queued', 'message' => 'queued', 'run' => ['state' => 'queued']]);
+
+		$this->assertSame(Http::STATUS_ACCEPTED, $this->controller->install(set: 'zuiddrecht')->getStatus());
+	}
 }

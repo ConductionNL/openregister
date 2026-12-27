@@ -15,7 +15,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/flow-calendar-and-webhook-triggers/tasks.md#2-incoming-webhook-trigger
+ * @spec openspec/changes/archive/2026-12-05-flow-calendar-and-webhook-triggers/tasks.md#2-incoming-webhook-trigger
  */
 
 declare(strict_types=1);
@@ -25,9 +25,23 @@ namespace OCA\OpenRegister\Controller\Support;
 /**
  * Bundles the call readers, the delivery-id stores, the trigger lookup and the run starters.
  *
- * @spec openspec/changes/flow-calendar-and-webhook-triggers/tasks.md#2-incoming-webhook-trigger
+ * @spec openspec/changes/archive/2026-12-05-flow-calendar-and-webhook-triggers/tasks.md#2-incoming-webhook-trigger
  */
 final class FlowWebhookControllerServices {
+
+	/**
+	 * Decides whether a call may start a run.
+	 *
+	 * @var FlowWebhookAdmission
+	 */
+	public readonly FlowWebhookAdmission $admission;
+
+	/**
+	 * Queues the run of an admitted call and answers the caller.
+	 *
+	 * @var FlowWebhookQueueing
+	 */
+	public readonly FlowWebhookQueueing $queueing;
 
 	/**
 	 * Constructor.
@@ -43,5 +57,12 @@ final class FlowWebhookControllerServices {
 		public readonly FlowWebhookTargets $targets,
 		public readonly FlowWebhookRunning $running,
 	) {
+		$this->admission = new FlowWebhookAdmission(targets: $targets, call: $call);
+		$this->queueing  = new FlowWebhookQueueing(
+			deliveries: $deliveries,
+			running: $running,
+			call: $call,
+			answers: new FlowWebhookAnswers(running: $running)
+		);
 	}//end __construct()
 }//end class

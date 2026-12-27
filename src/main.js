@@ -19,7 +19,10 @@ import bundledManifest from './manifest.json'
 import menuLayout from './menu-layout.json'
 import pinia from './pinia.js'
 import registry from './registry.js'
-import { registerLibraryTranslations } from './services/libraryTranslations.js'
+import {
+	registerLibraryTranslations,
+	whenLibraryTranslated,
+} from './services/libraryTranslations.js'
 
 import './services/axiosDefaults.js'
 // The library's stylesheet is not imported here: the build copies it to
@@ -37,7 +40,7 @@ import 'gridstack/dist/gridstack.min.css'
 // of "Archivering"). First, so no library label resolves before it lands.
 // Every other entry makes the same call; src/tests/entry-translations.spec.js
 // holds them to it.
-registerLibraryTranslations()
+const libraryTranslationsReady = registerLibraryTranslations()
 
 // Navigation icons — registered by name so CnAppNav (manifest-driven
 // MainMenu) can resolve each menu item's `icon` against ICON_MAP.
@@ -407,4 +410,4 @@ app.use(router)
 // mounting `#content` would nest the whole app inside core's wrapper and leave
 // the template's own container empty. Naming the app's element sidesteps the
 // question of which div wins entirely.
-app.mount('#openregister')
+whenLibraryTranslated(libraryTranslationsReady, () => app.mount('#openregister'))

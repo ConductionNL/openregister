@@ -46,10 +46,10 @@ final class TablesControllerFactory {
 				magicMapper: $magicMapper,
 				registerMapper: $registerMapper,
 				schemaMapper: $schemaMapper,
+				userSession: $userSession,
+				groupManager: $groupManager,
 			),
 			$logger,
-			$userSession,
-			$groupManager,
 		];
 	}
 

@@ -117,7 +117,7 @@ class CommentsCollectionCatalog {
 			return true;
 		}
 
-		return $this->deepLinks->resolveAppId(registerId: $registerId, schemaId: $schemaId) === $collection;
+		return $this->deepLinks->resolve(registerId: $registerId, schemaId: $schemaId)?->appId === $collection;
 
 	}//end accepts()
 

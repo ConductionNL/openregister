@@ -36,20 +36,15 @@ namespace OCA\OpenRegister\Service\Task;
 
 use OCA\OpenRegister\Db\Task;
 use OCA\OpenRegister\Db\TaskSequence;
-use OCA\OpenRegister\Event\TaskSequenceCompletedEvent;
-use OCA\OpenRegister\Event\TaskSequenceRejectedEvent;
-use OCA\OpenRegister\Event\TaskSequenceUndecidedEvent;
 use Psr\Log\LoggerInterface;
-use Symfony\Component\Uid\Uuid;
-use Throwable;
 
 /**
  * Provisions and progresses ordered task sequences.
  *
  * @spec openspec/specs/flow-approval-consolidation/spec.md#requirement-an-approval-is-an-ordered-task-sequence-with-one-position-enabled-at-a-time
  *
- * @SuppressWarnings(PHPMD.StaticAccess) Uuid::v4() is the codebase's uuid
- * idiom and TaskState is the published, stateless state vocabulary.
+ * @SuppressWarnings(PHPMD.StaticAccess) TaskState is the published, stateless
+ * state vocabulary.
  */
 class TaskSequenceService implements TaskSequenceServiceInterface {
 
@@ -61,6 +56,13 @@ class TaskSequenceService implements TaskSequenceServiceInterface {
 	public const ACTOR_PREFIX = 'task-sequence:';
 
 	/**
+	 * Progresses a sequence when one of its tasks ends.
+	 *
+	 * @var TaskSequenceProgress
+	 */
+	private readonly TaskSequenceProgress $progress;
+
+	/**
 	 * Constructor.
 	 *
 	 * @param TaskSequenceServices $services The sequence rows, the read-only
@@ -70,9 +72,9 @@ class TaskSequenceService implements TaskSequenceServiceInterface {
 	 */
 	public function __construct(
 		private readonly TaskSequenceServices $services,
-		private readonly LoggerInterface $logger,
+		LoggerInterface $logger,
 	) {
-
+		$this->progress = new TaskSequenceProgress(services: $services, logger: $logger);
 	}//end __construct()
 
 	/**
@@ -94,9 +96,7 @@ class TaskSequenceService implements TaskSequenceServiceInterface {
 	 */
 	#[\Override]
 	public function provision(ResolvedChain $chain, SequenceAnchor $anchor): TaskSequence {
-		$sequence = self::newSequence(chain: $chain);
-		self::anchor(sequence: $sequence, anchor: $anchor);
-		self::open(sequence: $sequence, provenance: $anchor->provenance);
+		$sequence = (new TaskSequenceRows())->open(chain: $chain, anchor: $anchor);
 
 		return $this->insertWithPositions(sequence: $sequence, chain: $chain);
 	}//end provision()
@@ -137,75 +137,6 @@ class TaskSequenceService implements TaskSequenceServiceInterface {
 	}//end anchorOf()
 
 	/**
-	 * A new sequence row carrying the frozen template and, when given, the resolved tier.
-	 *
-	 * @param ResolvedChain $chain The compiled template, its positions and the resolved tier, or null.
-	 *
-	 * @return TaskSequence The unsaved row.
-	 */
-	private static function newSequence(ResolvedChain $chain): TaskSequence {
-		$template = $chain->template;
-		$sequence = new TaskSequence();
-		$sequence->setUuid(Uuid::v4()->toRfc4122());
-		$sequence->setTemplateId((string)($template['templateId'] ?? ''));
-		$sequence->setTemplateVersion((int)($template['templateVersion'] ?? 1));
-		$sequence->setTemplateSnapshot($template);
-		$sequence->setSchemaId(self::schemaIdOf(template: $template));
-		$sequence->setChainKey((string)($template['name'] ?? ''));
-		if ($chain->tierPositions !== null) {
-			$sequence->setResolvedTier(['positions' => $chain->tierPositions]);
-		}
-
-		$sequence->setPositionCursor((int)(($chain->positions()[0]['order'] ?? 1)));
-
-		return $sequence;
-	}//end newSequence()
-
-	/**
-	 * The schema id a template declares, as an int, or null.
-	 *
-	 * @param array<string, mixed> $template The compiled template.
-	 *
-	 * @return int|null The schema id.
-	 */
-	private static function schemaIdOf(array $template): ?int {
-		$schemaId = ($template['schemaId'] ?? null);
-		if ($schemaId === null) {
-			return null;
-		}
-
-		return (int)$schemaId;
-	}//end schemaIdOf()
-
-	/**
-	 * Record what the approval is about and who asked for it.
-	 *
-	 * @param TaskSequence   $sequence The unsaved row.
-	 * @param SequenceAnchor $anchor   The object the approval is about, who asked, and its register.
-	 *
-	 * @return void
-	 */
-	private static function anchor(TaskSequence $sequence, SequenceAnchor $anchor): void {
-		$sequence->setAnchorObjectUuid($anchor->objectUuid);
-		$sequence->setRegisterId($anchor->registerId);
-		$sequence->setRequesterId($anchor->requesterId);
-	}//end anchor()
-
-	/**
-	 * Record the flow provenance and open the sequence now.
-	 *
-	 * @param TaskSequence            $sequence   The unsaved row.
-	 * @param SequenceProvenance|null $provenance Optional flow-run and node provenance.
-	 *
-	 * @return void
-	 */
-	private static function open(TaskSequence $sequence, ?SequenceProvenance $provenance): void {
-		$sequence->setRunUuid($provenance?->runUuid);
-		$sequence->setNodeId($provenance?->nodeId);
-		$sequence->openNow();
-	}//end open()
-
-	/**
 	 * Insert the sequence, then import one task per position, the first enabled.
 	 *
 	 * @param TaskSequence  $sequence The unsaved row.
@@ -218,127 +149,18 @@ class TaskSequenceService implements TaskSequenceServiceInterface {
 		$sequence = $this->services->sequences->insert($sequence);
 		$creator = ($sequence->getRequesterId() ?? self::ACTOR_PREFIX . (string)$sequence->getUuid());
 		$index = 0;
+		$taskData = new PositionTaskData();
 		foreach ($positions as $position) {
 			$index++;
 			$snapshot = $this->positionSnapshot(position: $position, template: $chain->template);
 			$this->services->tasks->import(
-				data: self::positionTaskData(sequence: $sequence, position: new ChainPosition(snapshot: $snapshot, index: $index, count: count($positions))),
+				data: $taskData->of(sequence: $sequence, position: new ChainPosition(snapshot: $snapshot, index: $index, count: count($positions))),
 				actor: $creator
 			);
 		}
 
 		return $sequence;
 	}//end insertWithPositions()
-
-	/**
-	 * The task one position is provisioned as.
-	 *
-	 * @param TaskSequence  $sequence The inserted sequence.
-	 * @param ChainPosition $position The position as frozen onto its task, its 1-based place and the chain's length.
-	 *
-	 * @return array<string, mixed> The task data.
-	 */
-	private static function positionTaskData(TaskSequence $sequence, ChainPosition $position): array {
-		return self::stepText(sequence: $sequence, position: $position)
-			+ self::routing(position: $position)
-			+ self::anchorFields(sequence: $sequence)
-			+ self::formOf(position: $position)
-			+ [
-				'templateSnapshot' => $position->snapshot,
-				'sequenceUuid' => $sequence->getUuid(),
-				'sequencePosition' => $position->order(),
-				'runUuid' => $sequence->getRunUuid(),
-				'nodeId' => $sequence->getNodeId(),
-			];
-	}//end positionTaskData()
-
-	/**
-	 * The form a position task presents, when its position declares one.
-	 *
-	 * The compiled position already carries the form in record shape
-	 * ({@see ApprovalPositionForm}); the task gets it under `metadata.form`,
-	 * where `TaskService::import()` refuses one that cannot be rendered and
-	 * the completion path reads it. Copied, not referenced: an open task keeps
-	 * the form it was opened with when the chain changes later.
-	 *
-	 * @param ChainPosition $position The position as frozen onto its task.
-	 *
-	 * @return array<string, mixed> `['metadata' => ['form' => ...]]`, or nothing.
-	 *
-	 * @spec openspec/specs/flow-approval-consolidation/spec.md#requirement-an-approval-position-may-declare-the-form-its-task-presents
-	 */
-	private static function formOf(ChainPosition $position): array {
-		$form = ($position->snapshot['form'] ?? null);
-		if (is_array($form) === false || $form === []) {
-			return [];
-		}
-
-		return ['metadata' => ['form' => $form]];
-	}//end formOf()
-
-	/**
-	 * A position task's title and description.
-	 *
-	 * @param TaskSequence  $sequence The sequence.
-	 * @param ChainPosition $position The position: its ordinal and how many positions the sequence has.
-	 *
-	 * @return array{title: string, description: string} The text.
-	 */
-	private static function stepText(TaskSequence $sequence, ChainPosition $position): array {
-		$chainKey = (string)$sequence->getChainKey();
-		$order = $position->order();
-		$count = $position->count;
-
-		return [
-			'title' => sprintf('Approve %s (step %d of %d)', $chainKey, $order, $count),
-			'description' => sprintf(
-				'Approval step %d of %d for %s on object %s.',
-				$order,
-				$count,
-				$chainKey,
-				(string)$sequence->getAnchorObjectUuid()
-			),
-		];
-	}//end stepText()
-
-	/**
-	 * Who a position task is offered to, and whether it starts enabled.
-	 *
-	 * @param ChainPosition $position The position and its 1-based place in the list.
-	 *
-	 * @return array<string, mixed> The state and routing fields.
-	 */
-	private static function routing(ChainPosition $position): array {
-		$state = Task::STATE_AVAILABLE;
-		if ($position->index === 1) {
-			$state = Task::STATE_ENABLED;
-		}
-
-		return [
-			'state' => $state,
-			'performerType' => Task::PERFORMER_GROUP,
-			'candidateGroups' => [trim((string)($position->snapshot['role'] ?? ''))],
-			'routingStrategy' => 'single-role',
-		];
-	}//end routing()
-
-	/**
-	 * The requester, anchor and template identity every position task carries.
-	 *
-	 * @param TaskSequence $sequence The sequence.
-	 *
-	 * @return array<string, mixed> The fields.
-	 */
-	private static function anchorFields(TaskSequence $sequence): array {
-		return [
-			'requester' => $sequence->getRequesterId(),
-			'objectUuid' => $sequence->getAnchorObjectUuid(),
-			'registerId' => $sequence->getRegisterId(),
-			'schemaId' => $sequence->getSchemaId(),
-			'templateId' => $sequence->getTemplateId(),
-			'templateVersion' => $sequence->getTemplateVersion(),
-		];
-	}//end anchorFields()
 
 	/**
 	 * A position as frozen onto its task, carrying the chain's declared
@@ -393,368 +215,7 @@ class TaskSequenceService implements TaskSequenceServiceInterface {
 	 */
 	#[\Override]
 	public function onTaskTerminal(Task $task): void {
-		$sequence = $this->runningSequenceOf(task: $task);
-		if ($sequence === null) {
-			return;
-		}
-
-		if ((string)$task->getState() !== Task::STATE_COMPLETED) {
-			$this->closeTerminated(sequence: $sequence, task: $task);
-
-			return;
-		}
-
-		$this->decide(sequence: $sequence, task: $task);
+		$this->progress->onTaskTerminal(task: $task);
 	}//end onTaskTerminal()
 
-	/**
-	 * The still-running sequence a task belongs to, or null.
-	 *
-	 * @param Task $task The task.
-	 *
-	 * @return TaskSequence|null The sequence; null outside any sequence,
-	 *                           for a dangling reference, or once terminal.
-	 */
-	private function runningSequenceOf(Task $task): ?TaskSequence {
-		$sequenceUuid = trim((string)$task->getSequenceUuid());
-		if ($sequenceUuid === '') {
-			return null;
-		}
-
-		$sequence = $this->findSequence(task: $task, sequenceUuid: $sequenceUuid);
-		if ($sequence === null || $sequence->isTerminal() === true) {
-			return null;
-		}
-
-		return $sequence;
-	}//end runningSequenceOf()
-
-	/**
-	 * The sequence a task names, or null (logged) when it does not resolve.
-	 *
-	 * @param Task $task The task naming it.
-	 * @param string $sequenceUuid The sequence uuid.
-	 *
-	 * @return TaskSequence|null The sequence.
-	 */
-	private function findSequence(Task $task, string $sequenceUuid): ?TaskSequence {
-		try {
-			return $this->services->sequences->findByUuid(uuid: $sequenceUuid);
-		} catch (Throwable $missing) {
-			$this->logger->warning(
-				'[TaskSequenceService] Task ' . (string)$task->getUuid() . ' names sequence '
-				. $sequenceUuid . ', which does not resolve: ' . $missing->getMessage()
-			);
-
-			return null;
-		}
-	}//end findSequence()
-
-	/**
-	 * Act on a completed position: reject, advance, or close as undecided.
-	 *
-	 * @param TaskSequence $sequence The running sequence.
-	 * @param Task $task The completed position.
-	 *
-	 * @return void
-	 */
-	private function decide(TaskSequence $sequence, Task $task): void {
-		if (TaskState::isRejectingOutcome(outcome: $task->getOutcome()) === true) {
-			$this->closeRejected(sequence: $sequence, task: $task);
-
-			return;
-		}
-
-		if (TaskState::isApprovingOutcome(outcome: $task->getOutcome(), approving: $this->approvingOutcomes(sequence: $sequence)) === true) {
-			$this->advance(sequence: $sequence, completed: $task);
-
-			return;
-		}
-
-		$this->closeUndecided(sequence: $sequence, task: $task);
-	}//end decide()
-
-	/**
-	 * Close a sequence whose position ended without a decision.
-	 *
-	 * @param TaskSequence $sequence The running sequence.
-	 * @param Task $task The position that ended cancelled, terminated or disabled.
-	 *
-	 * @return void
-	 */
-	private function closeTerminated(TaskSequence $sequence, Task $task): void {
-		$this->close(closure: new SequenceClosure(
-			sequence: $sequence,
-			status: TaskSequence::STATUS_TERMINATED,
-			outcome: 'terminated',
-			reason: sprintf(
-				"Position %d ended as '%s' without a decision.",
-				(int)$task->getSequencePosition(),
-				(string)$task->getState()
-			)
-		));
-	}//end closeTerminated()
-
-	/**
-	 * Close a sequence whose position rejected.
-	 *
-	 * @param TaskSequence $sequence The running sequence.
-	 * @param Task $task The rejecting position.
-	 *
-	 * @return void
-	 */
-	private function closeRejected(TaskSequence $sequence, Task $task): void {
-		$this->close(closure: new SequenceClosure(
-			sequence: $sequence,
-			status: TaskSequence::STATUS_REJECTED,
-			outcome: $this->statusOnReject(sequence: $sequence, position: (int)$task->getSequencePosition()),
-			reason: sprintf(
-				'Rejected at position %d by %s.',
-				(int)$task->getSequencePosition(),
-				(string)($task->getCompletedBy() ?? 'an unnamed decider')
-			)
-		));
-
-		// Announced after the close, like the undecided end: what waited on the
-		// approval (a held change) is discarded by its own listener.
-		$this->services->dispatcher->dispatchTyped(new TaskSequenceRejectedEvent(sequence: $sequence, task: $task));
-	}//end closeRejected()
-
-	/**
-	 * Enable the next position, or complete the sequence.
-	 *
-	 * @param TaskSequence $sequence The running sequence.
-	 * @param Task $completed The position that just completed approvingly.
-	 *
-	 * @return void
-	 *
-	 * @spec openspec/specs/flow-approval-consolidation/spec.md#requirement-an-approval-is-an-ordered-task-sequence-with-one-position-enabled-at-a-time
-	 */
-	private function advance(TaskSequence $sequence, Task $completed): void {
-		$next = $this->nextPosition(sequence: $sequence, completed: $completed);
-		if ($next !== null) {
-			$this->enableNext(sequence: $sequence, advance: new PositionAdvance(completed: $completed, next: $next));
-
-			return;
-		}
-
-		$this->completeSequence(sequence: $sequence, completed: $completed);
-	}//end advance()
-
-	/**
-	 * The first later position that is not terminal yet, or null.
-	 *
-	 * @param TaskSequence $sequence The running sequence.
-	 * @param Task $completed The position that just completed.
-	 *
-	 * @return Task|null The next position.
-	 */
-	private function nextPosition(TaskSequence $sequence, Task $completed): ?Task {
-		foreach ($this->services->taskReader->findBySequence(sequenceUuid: (string)$sequence->getUuid()) as $candidate) {
-			$later = ((int)$candidate->getSequencePosition() > (int)$completed->getSequencePosition());
-			if ($later === true && $candidate->isInTerminalState() === false) {
-				return $candidate;
-			}
-		}
-
-		return null;
-	}//end nextPosition()
-
-	/**
-	 * Enable the next position and move the cursor onto it.
-	 *
-	 * @param TaskSequence $sequence The running sequence.
-	 * @param PositionAdvance $advance The completed position and the next one.
-	 *
-	 * @return void
-	 */
-	private function enableNext(TaskSequence $sequence, PositionAdvance $advance): void {
-		$source = self::ACTOR_PREFIX . (string)$sequence->getUuid();
-		$this->services->tasks->enable(uuid: (string)$advance->next->getUuid(), trigger: new TaskTrigger(source: $source, reason: $advance->reason()));
-		$sequence->setPositionCursor((int)$advance->next->getSequencePosition());
-		$this->services->sequences->update($sequence);
-	}//end enableNext()
-
-	/**
-	 * Complete the sequence after its last position approved, and announce it.
-	 *
-	 * @param TaskSequence $sequence The running sequence.
-	 * @param Task $completed The final position.
-	 *
-	 * @return void
-	 */
-	private function completeSequence(TaskSequence $sequence, Task $completed): void {
-		$statusOnApprove = $this->statusOnApprove(sequence: $sequence, position: (int)$completed->getSequencePosition());
-		$sequence->closeAs(status: TaskSequence::STATUS_COMPLETED, outcome: $statusOnApprove);
-		$persisted = $this->services->sequences->update($sequence);
-
-		$this->services->dispatcher->dispatchTyped(
-			new TaskSequenceCompletedEvent(
-				sequence: $persisted,
-				finalTask: $completed,
-				decider: $completed->getCompletedBy(),
-				statusOnApprove: $statusOnApprove
-			)
-		);
-	}//end completeSequence()
-
-	/**
-	 * Close a sequence whose position completed without a decision.
-	 *
-	 * @param TaskSequence $sequence The running sequence.
-	 * @param Task $task The position that completed with an outcome that
-	 *                   neither approves nor rejects.
-	 *
-	 * @return void
-	 *
-	 * @spec openspec/specs/flow-approval-consolidation/spec.md#requirement-a-completion-that-neither-approves-nor-rejects-ends-the-sequence-as-undecided
-	 */
-	private function closeUndecided(TaskSequence $sequence, Task $task): void {
-		$this->close(closure: new SequenceClosure(
-			sequence: $sequence,
-			status: TaskSequence::STATUS_UNDECIDED,
-			outcome: TaskSequence::STATUS_UNDECIDED,
-			reason: sprintf(
-				"Position %d completed with outcome '%s', which neither approves nor rejects.",
-				(int)$task->getSequencePosition(),
-				(string)$task->getOutcome()
-			)
-		));
-
-		$this->services->dispatcher->dispatchTyped(new TaskSequenceUndecidedEvent(sequence: $sequence, task: $task));
-	}//end closeUndecided()
-
-	/**
-	 * The approving set frozen onto a sequence.
-	 *
-	 * @param TaskSequence $sequence The sequence whose snapshot to read.
-	 *
-	 * @return array<int, string> The declared set, or the default set when none is usable.
-	 *
-	 * @spec openspec/specs/flow-approval-consolidation/spec.md#requirement-an-approval-is-an-ordered-task-sequence-with-one-position-enabled-at-a-time
-	 */
-	private function approvingOutcomes(TaskSequence $sequence): array {
-		return TaskState::approvingSetOrDefault(declared: (($sequence->getTemplateSnapshot() ?? [])['approvingOutcomes'] ?? null));
-	}//end approvingOutcomes()
-
-	/**
-	 * Close a sequence and terminate every task it still owns.
-	 *
-	 * The sequence row is closed FIRST, so the terminality events the
-	 * remainder-termination raises find a terminal sequence and no-op. The
-	 * closed sequence, its tasks, its decisions and its audit remain
-	 * readable indefinitely: nothing here deletes (design D-5).
-	 *
-	 * @param SequenceClosure $closure The sequence to close, its terminal status, the recorded outcome,
-	 *                                 and why (written onto every terminated task's audit).
-	 *
-	 * @return void
-	 *
-	 * @spec openspec/specs/flow-approval-consolidation/spec.md#requirement-a-rejection-terminates-the-sequence-and-every-task-it-still-owns
-	 */
-	private function close(SequenceClosure $closure): void {
-		$sequence = $closure->sequence;
-		$sequence->closeAs(status: $closure->status, outcome: $closure->outcome);
-		$this->services->sequences->update($sequence);
-
-		foreach ($this->services->taskReader->findBySequence(sequenceUuid: (string)$sequence->getUuid()) as $sibling) {
-			if ($sibling->isInTerminalState() === false) {
-				$this->terminateMoot(closure: $closure, sibling: $sibling);
-			}
-		}
-	}//end close()
-
-	/**
-	 * Terminate one remaining task of a closed sequence.
-	 *
-	 * Terminating the remainder must not fail the decision that closed the
-	 * sequence; a missed task is logged and left to the terminal sweep.
-	 *
-	 * @param SequenceClosure $closure The closed sequence, and why (written onto the task's audit).
-	 * @param Task            $sibling The task it still owns.
-	 *
-	 * @return void
-	 */
-	private function terminateMoot(SequenceClosure $closure, Task $sibling): void {
-		$sequence = $closure->sequence;
-		try {
-			$this->services->tasks->terminateAsMoot(
-				uuid: (string)$sibling->getUuid(),
-				trigger: new TaskTrigger(source: self::ACTOR_PREFIX . (string)$sequence->getUuid(), reason: $closure->reason)
-			);
-		} catch (Throwable $failure) {
-			$this->logger->error(
-				'[TaskSequenceService] Could not terminate task ' . (string)$sibling->getUuid()
-				. ' of closed sequence ' . (string)$sequence->getUuid() . ': ' . $failure->getMessage(),
-				['exception' => $failure]
-			);
-		}
-	}//end terminateMoot()
-
-	/**
-	 * The `statusOnApprove` the frozen declaration resolves for a position.
-	 *
-	 * @param TaskSequence $sequence The sequence.
-	 * @param int $position The final position's ordinal.
-	 *
-	 * @return string The resolved status; `approved` when undeclared.
-	 *
-	 * @spec openspec/specs/approval-workflow/spec.md#req-010
-	 */
-	private function statusOnApprove(TaskSequence $sequence, int $position): string {
-		return (self::firstDeclared(entries: self::declaredAt(sequence: $sequence, position: $position), key: 'statusOnApprove') ?? 'approved');
-	}//end statusOnApprove()
-
-	/**
-	 * The `statusOnReject` the frozen declaration resolves for a position.
-	 *
-	 * @param TaskSequence $sequence The sequence.
-	 * @param int $position The rejecting position's ordinal.
-	 *
-	 * @return string The resolved status; `rejected` when undeclared.
-	 *
-	 * @spec openspec/specs/approval-workflow/spec.md#req-007
-	 */
-	private function statusOnReject(TaskSequence $sequence, int $position): string {
-		return (self::firstDeclared(entries: self::declaredAt(sequence: $sequence, position: $position), key: 'statusOnReject') ?? 'rejected');
-	}//end statusOnReject()
-
-	/**
-	 * The declared entries of one position: the resolved tier's, else the template snapshot's.
-	 *
-	 * @param TaskSequence $sequence The sequence whose snapshot to read.
-	 * @param int          $position The position's ordinal.
-	 *
-	 * @return array<int, array<string, mixed>> The entries declaring that ordinal, in declared order.
-	 */
-	private static function declaredAt(TaskSequence $sequence, int $position): array {
-		$snapshot = ($sequence->getTemplateSnapshot() ?? []);
-		$declared = ($sequence->getResolvedTier()['positions'] ?? ($snapshot['positions'] ?? []));
-
-		return array_values(
-			array_filter(
-				(array)$declared,
-				static fn (mixed $entry): bool => is_array($entry) === true && (int)($entry['order'] ?? 0) === $position
-			)
-		);
-	}//end declaredAt()
-
-	/**
-	 * The first non-empty value an entry declares under a key.
-	 *
-	 * @param array<int, array<string, mixed>> $entries The position's declared entries.
-	 * @param string                           $key     `statusOnApprove` or `statusOnReject`.
-	 *
-	 * @return string|null The value, or null when none declares one (the vocabulary default then applies).
-	 */
-	private static function firstDeclared(array $entries, string $key): ?string {
-		foreach ($entries as $entry) {
-			$value = trim((string)($entry[$key] ?? ''));
-			if ($value !== '') {
-				return $value;
-			}
-		}
-
-		return null;
-	}//end firstDeclared()
 }//end class

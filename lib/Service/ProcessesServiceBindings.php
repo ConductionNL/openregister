@@ -104,6 +104,8 @@ use OCA\OpenRegister\Service\Flow\FlowAccess;
 use OCA\OpenRegister\Service\Flow\FlowAccessInterface;
 use OCA\OpenRegister\Service\Flow\FlowAuthoringInterface;
 use OCA\OpenRegister\Service\Flow\FlowCatalogueInterface;
+use OCA\OpenRegister\Service\Flow\FlowOrganisationLookup;
+use OCA\OpenRegister\Service\Flow\FlowOrganisationLookupInterface;
 use OCA\OpenRegister\Service\Flow\FlowDefinitionPin;
 use OCA\OpenRegister\Service\Flow\FlowDefinitionPinInterface;
 use OCA\OpenRegister\Service\Flow\FlowDefinitions;
@@ -463,6 +465,7 @@ final class ProcessesServiceBindings {
 		FlowScheduleServiceInterface::class              => FlowScheduleService::class,
 		FlowServiceInterface::class                      => FlowService::class,
 		FlowCatalogueInterface::class                    => FlowService::class,
+		FlowOrganisationLookupInterface::class           => FlowOrganisationLookup::class,
 		FlowAuthoringInterface::class                    => FlowService::class,
 		FlowSharingInterface::class                      => FlowService::class,
 		FlowExecutionInterface::class                    => FlowService::class,

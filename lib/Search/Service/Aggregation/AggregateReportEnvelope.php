@@ -191,7 +191,7 @@ final class AggregateReportEnvelope {
 	 * @throws InvalidArgumentException When the filter is malformed.
 	 */
 	public static function parseHaving(mixed $raw, array $columns): array {
-		return AggregateHaving::parse(raw: $raw, columns: $columns);
+		return (new AggregateHaving())->parse(raw: $raw, columns: $columns);
 	}//end parseHaving()
 
 	/**
@@ -203,7 +203,7 @@ final class AggregateReportEnvelope {
 	 * @return array<int, array<string, mixed>> The kept rows.
 	 */
 	public static function applyHaving(array $rows, array $having): array {
-		return AggregateHaving::apply(rows: $rows, having: $having);
+		return (new AggregateHaving())->apply(rows: $rows, having: $having);
 	}//end applyHaving()
 
 	/**

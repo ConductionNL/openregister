@@ -274,7 +274,7 @@ class ObjectsProviderTest extends TestCase {
 		]);
 		$this->deepLinkRegistry->method('resolveUrl')->willReturn(null);
 		$this->deepLinkRegistry->method('resolveIcon')->willReturn(null);
-		$this->deepLinkRegistry->method('resolveDisplayName')->willReturn(null);
+		$this->deepLinkRegistry->method('resolve')->willReturn(null);
 		$this->urlGenerator->method('linkToRoute')->willReturn('/objects/c1');
 
 		$result = $this->provider->search($user, $query);
@@ -454,7 +454,7 @@ class ObjectsProviderTest extends TestCase {
 		]);
 		$this->deepLinkRegistry->method('resolveUrl')->willReturn('/apps/pipelinq/#/clients/u1');
 		$this->deepLinkRegistry->method('resolveIcon')->willReturn('icon-pipelinq');
-		$this->deepLinkRegistry->method('resolveDisplayName')->willReturn('Pipelinq');
+		$this->deepLinkRegistry->method('resolve')->willReturn(new \OCA\OpenRegister\Dto\DeepLinkRegistration(appId: 'pipelinq', registerSlug: 'r', schemaSlug: 's', urlTemplate: '', displayName: 'Pipelinq'));
 
 		$result = $this->provider->search($user, $query);
 		$entries = $result->jsonSerialize()['entries'];
@@ -479,7 +479,7 @@ class ObjectsProviderTest extends TestCase {
 		$this->deepLinkRegistry->method('resolveUrl')->willReturn('/apps/procest/#/cases/u2');
 		$this->deepLinkRegistry->method('resolveIcon')->willReturn('icon-procest');
 		// No displayName set → service returns appId.
-		$this->deepLinkRegistry->method('resolveDisplayName')->willReturn('procest');
+		$this->deepLinkRegistry->method('resolve')->willReturn(new \OCA\OpenRegister\Dto\DeepLinkRegistration(appId: 'procest', registerSlug: 'r', schemaSlug: 's', urlTemplate: '', displayName: 'procest'));
 
 		$result = $this->provider->search($user, $query);
 		$entries = $result->jsonSerialize()['entries'];
@@ -488,6 +488,8 @@ class ObjectsProviderTest extends TestCase {
 
 	/**
 	 * @spec openspec/specs/unified-search-provider/spec.md#scenario-unclaimed-result-keeps-the-openregister-label
+	 *
+	 * @spec openspec/specs/unified-search-provider/spec.md#scenario-standalone-install-keeps-working
 	 */
 	public function testUnclaimedResultKeepsOpenRegisterLabel(): void {
 		$user = $this->createMock(IUser::class);
@@ -501,7 +503,7 @@ class ObjectsProviderTest extends TestCase {
 		]);
 		$this->deepLinkRegistry->method('resolveUrl')->willReturn(null);
 		$this->deepLinkRegistry->method('resolveIcon')->willReturn(null);
-		$this->deepLinkRegistry->method('resolveDisplayName')->willReturn(null);
+		$this->deepLinkRegistry->method('resolve')->willReturn(null);
 		$this->urlGenerator->method('linkToRoute')->willReturn('/objects/u3');
 
 		$result = $this->provider->search($user, $query);
@@ -527,7 +529,7 @@ class ObjectsProviderTest extends TestCase {
 		]);
 		$this->deepLinkRegistry->method('resolveUrl')->willReturn(null);
 		$this->deepLinkRegistry->method('resolveIcon')->willReturn(null);
-		$this->deepLinkRegistry->method('resolveDisplayName')->willReturn(null);
+		$this->deepLinkRegistry->method('resolve')->willReturn(null);
 		$this->urlGenerator->expects($this->once())
 			->method('linkToRoute')
 			->with('openregister.ui.objectDetail', $this->anything())
@@ -556,12 +558,12 @@ class ObjectsProviderTest extends TestCase {
 		$this->deepLinkRegistry->method('resolveIcon')->willReturnCallback(function (int $r, int $s) {
 			return $s === 5 ? null : 'icon-app';
 		});
-		$this->deepLinkRegistry->method('resolveDisplayName')->willReturnCallback(function (int $r, int $s) {
+		$this->deepLinkRegistry->method('resolve')->willReturnCallback(function (int $r, int $s) {
 			if ($s === 2) {
-				return 'Pipelinq';
+				return new \OCA\OpenRegister\Dto\DeepLinkRegistration(appId: 'pipelinq', registerSlug: 'r', schemaSlug: 's', urlTemplate: '', displayName: 'Pipelinq');
 			}
 			if ($s === 4) {
-				return 'procest';
+				return new \OCA\OpenRegister\Dto\DeepLinkRegistration(appId: 'procest', registerSlug: 'r', schemaSlug: 's', urlTemplate: '');
 			}
 			return null;
 		});
@@ -595,7 +597,7 @@ class ObjectsProviderTest extends TestCase {
 		]);
 		$this->deepLinkRegistry->method('resolveUrl')->willReturn(null);
 		$this->deepLinkRegistry->method('resolveIcon')->willReturn(null);
-		$this->deepLinkRegistry->method('resolveDisplayName')->willReturn(null);
+		$this->deepLinkRegistry->method('resolve')->willReturn(null);
 		$this->urlGenerator->method('linkToRoute')->willReturn('/objects/e1');
 
 		$subline = $this->provider->search($user, $query)->jsonSerialize()['entries'][0]->jsonSerialize()['subline'];
@@ -622,7 +624,7 @@ class ObjectsProviderTest extends TestCase {
 		]);
 		$this->deepLinkRegistry->method('resolveUrl')->willReturn(null);
 		$this->deepLinkRegistry->method('resolveIcon')->willReturn(null);
-		$this->deepLinkRegistry->method('resolveDisplayName')->willReturn(null);
+		$this->deepLinkRegistry->method('resolve')->willReturn(null);
 		$this->urlGenerator->method('linkToRoute')->willReturn('/objects/e2');
 
 		$subline = $this->provider->search($user, $query)->jsonSerialize()['entries'][0]->jsonSerialize()['subline'];
@@ -645,7 +647,7 @@ class ObjectsProviderTest extends TestCase {
 		]);
 		$this->deepLinkRegistry->method('resolveUrl')->willReturn(null);
 		$this->deepLinkRegistry->method('resolveIcon')->willReturn(null);
-		$this->deepLinkRegistry->method('resolveDisplayName')->willReturn(null);
+		$this->deepLinkRegistry->method('resolve')->willReturn(null);
 		$this->urlGenerator->method('linkToRoute')->willReturn('/objects/e3');
 
 		$subline = $this->provider->search($user, $query)->jsonSerialize()['entries'][0]->jsonSerialize()['subline'];
@@ -670,7 +672,7 @@ class ObjectsProviderTest extends TestCase {
 		$this->objectService->method('searchObjectsPaginated')->willReturn(['results' => $results, 'total' => 60]);
 		$this->deepLinkRegistry->method('resolveUrl')->willReturn(null);
 		$this->deepLinkRegistry->method('resolveIcon')->willReturn(null);
-		$this->deepLinkRegistry->method('resolveDisplayName')->willReturn(null);
+		$this->deepLinkRegistry->method('resolve')->willReturn(null);
 		$this->urlGenerator->method('linkToRoute')->willReturn('/objects/p');
 
 		$serialised = $this->provider->search($user, $query)->jsonSerialize();
@@ -714,7 +716,7 @@ class ObjectsProviderTest extends TestCase {
 		$this->objectService->method('searchObjectsPaginated')->willReturn(['results' => $results, 'total' => 1]);
 		$this->deepLinkRegistry->method('resolveUrl')->willReturn(null);
 		$this->deepLinkRegistry->method('resolveIcon')->willReturn(null);
-		$this->deepLinkRegistry->method('resolveDisplayName')->willReturn(null);
+		$this->deepLinkRegistry->method('resolve')->willReturn(null);
 		$this->urlGenerator->method('linkToRoute')->willReturn('/objects/s1');
 
 		$serialised = $this->provider->search($user, $query)->jsonSerialize();
@@ -738,7 +740,7 @@ class ObjectsProviderTest extends TestCase {
 
 		$this->deepLinkRegistry->method('resolveUrl')->willReturn(null);
 		$this->deepLinkRegistry->method('resolveIcon')->willReturn(null);
-		$this->deepLinkRegistry->method('resolveDisplayName')->willReturn(null);
+		$this->deepLinkRegistry->method('resolve')->willReturn(null);
 		$this->urlGenerator->method('linkToRoute')->willReturn('/openregister/objects/uuid-456');
 
 		$result = $this->provider->search($user, $query);
@@ -759,7 +761,7 @@ class ObjectsProviderTest extends TestCase {
 
 		$this->deepLinkRegistry->method('resolveUrl')->willReturn(null);
 		$this->deepLinkRegistry->method('resolveIcon')->willReturn(null);
-		$this->deepLinkRegistry->method('resolveDisplayName')->willReturn(null);
+		$this->deepLinkRegistry->method('resolve')->willReturn(null);
 		$this->urlGenerator->method('linkToRoute')->willReturn('/objects/uuid-789');
 
 		$result = $this->provider->search($user, $query);
@@ -779,7 +781,7 @@ class ObjectsProviderTest extends TestCase {
 
 		$this->deepLinkRegistry->method('resolveUrl')->willReturn(null);
 		$this->deepLinkRegistry->method('resolveIcon')->willReturn(null);
-		$this->deepLinkRegistry->method('resolveDisplayName')->willReturn(null);
+		$this->deepLinkRegistry->method('resolve')->willReturn(null);
 		$this->urlGenerator->method('linkToRoute')->willReturn('/objects/uuid-fallback');
 
 		$result = $this->provider->search($user, $query);
@@ -872,6 +874,91 @@ class ObjectsProviderTest extends TestCase {
 		$this->assertSame([], $result->jsonSerialize()['entries']);
 	}
 
+	// --- Access rules live in the pipeline: the provider only switches them on ---
+
+	/**
+	 * Build a provider whose pipeline double applies the access rules to a fixed
+	 * corpus ONLY when it is called with RBAC and multitenancy on, as the real
+	 * pipeline does. Flip either flag in the provider and the double returns
+	 * the whole corpus, which the tests below then see.
+	 *
+	 * @param array<int, array<string, mixed>> $corpus Rows with a `visible` key naming who may see them.
+	 * @param callable $visible fn(array $row): bool, the pipeline's access decision.
+	 *
+	 * @return ObjectsProvider
+	 */
+	private function buildAccessProvider(array $corpus, callable $visible): ObjectsProvider {
+		[$provider] = $this->buildManySchemaProvider(
+			2,
+			function (array $q, bool $rbac, bool $mt) use ($corpus, $visible) {
+				$rows = [];
+				foreach ($corpus as $row) {
+					if (($rbac === true && $mt === true) === false || $visible($row) === true) {
+						$rows[] = $row;
+					}
+				}
+
+				return ['results' => $rows, 'total' => count($rows)];
+			}
+		);
+
+		return $provider;
+	}
+
+	/**
+	 * @spec openspec/specs/unified-search-provider/spec.md#scenario-user-only-sees-objects-they-may-read
+	 * @spec openspec/specs/unified-search-provider/spec.md#scenario-published-objects-are-findable-without-an-explicit-grant
+	 * @spec openspec/specs/unified-search-provider/spec.md#scenario-unpublished-and-depublished-objects-are-hidden-from-ungranted-users
+	 *
+	 * @return void
+	 */
+	public function testTheProviderListsOnlyWhatThePipelineAuthorisesForTheReader(): void {
+		$corpus = [
+			['title' => 'Client Jansen', 'granted' => true, '@self' => ['id' => 'c1', 'register' => 1, 'schema' => 1]],
+			['title' => 'Salary Jansen', 'granted' => false, '@self' => ['id' => 's1', 'register' => 1, 'schema' => 2]],
+			['title' => 'Subsidieregeling', 'granted' => false, '@self' => ['id' => 'p1', 'register' => 1, 'schema' => 2, 'published' => '2020-01-01', 'depublished' => null]],
+			['title' => 'Draft subsidieregeling', 'granted' => false, '@self' => ['id' => 'p2', 'register' => 1, 'schema' => 2, 'published' => null, 'depublished' => null]],
+			['title' => 'Withdrawn subsidieregeling', 'granted' => false, '@self' => ['id' => 'p3', 'register' => 1, 'schema' => 2, 'published' => '2019-01-01', 'depublished' => '2020-01-01']],
+		];
+		$provider = $this->buildAccessProvider(
+			$corpus,
+			fn (array $row): bool => $row['granted'] === true
+				|| (
+					($row['@self']['published'] ?? null) !== null
+					&& ($row['@self']['depublished'] ?? null) === null
+				)
+		);
+
+		$titles = $this->titlesOf($provider->search($this->createMock(IUser::class), $this->mockQuery(['term' => 'Jansen'])));
+
+		$this->assertSame(['Client Jansen', 'Subsidieregeling'], $titles, 'granted and published rows are listed');
+		$this->assertNotContains('Salary Jansen', $titles, 'an ungranted schema stays out');
+		$this->assertNotContains('Draft subsidieregeling', $titles, 'an unpublished row stays out');
+		$this->assertNotContains('Withdrawn subsidieregeling', $titles, 'a depublished row stays out');
+	}
+
+	/**
+	 * @spec openspec/specs/unified-search-provider/spec.md#scenario-tenant-isolation-in-search-results
+	 * @spec openspec/specs/unified-search-provider/spec.md#scenario-soft-deleted-objects-never-appear
+	 *
+	 * @return void
+	 */
+	public function testTheProviderNeverWidensToAnotherOrganisationOrToDeletedRows(): void {
+		$corpus = [
+			['title' => 'Kerkstraat A', 'org' => 'gemeente-a', 'deleted' => false, '@self' => ['id' => 'a1', 'register' => 1, 'schema' => 1]],
+			['title' => 'Kerkstraat B', 'org' => 'gemeente-b', 'deleted' => false, '@self' => ['id' => 'b1', 'register' => 1, 'schema' => 1]],
+			['title' => 'Kerkstraat A gone', 'org' => 'gemeente-a', 'deleted' => true, '@self' => ['id' => 'a2', 'register' => 1, 'schema' => 1]],
+		];
+		$provider = $this->buildAccessProvider(
+			$corpus,
+			fn (array $row): bool => $row['org'] === 'gemeente-a' && $row['deleted'] === false
+		);
+
+		$titles = $this->titlesOf($provider->search($this->createMock(IUser::class), $this->mockQuery(['term' => 'kerkstraat'])));
+
+		$this->assertSame(['Kerkstraat A'], $titles, 'only the active organisation, and only live rows');
+	}
+
 	// --- Many-schema instances: bounded chunks -----------------------------
 
 	/**
@@ -895,7 +982,7 @@ class ObjectsProviderTest extends TestCase {
 
 		$this->deepLinkRegistry->method('resolveUrl')->willReturn(null);
 		$this->deepLinkRegistry->method('resolveIcon')->willReturn(null);
-		$this->deepLinkRegistry->method('resolveDisplayName')->willReturn(null);
+		$this->deepLinkRegistry->method('resolve')->willReturn(null);
 		$this->urlGenerator->method('linkToRoute')->willReturn('/objects/x');
 
 		return [$this->buildProvider($schemaMapper, $this->registerMapper, $objectService), $objectService];
@@ -1098,7 +1185,7 @@ class ObjectsProviderTest extends TestCase {
 		);
 		$this->deepLinkRegistry->method('resolveUrl')->willReturn(null);
 		$this->deepLinkRegistry->method('resolveIcon')->willReturn(null);
-		$this->deepLinkRegistry->method('resolveDisplayName')->willReturn(null);
+		$this->deepLinkRegistry->method('resolve')->willReturn(null);
 		$this->urlGenerator->method('linkToRoute')->willReturn('/objects/x');
 
 		$preview = new ObjectPreviewFormatter(
@@ -1174,7 +1261,7 @@ class ObjectsProviderTest extends TestCase {
 		);
 		$this->deepLinkRegistry->method('resolveUrl')->willReturn(null);
 		$this->deepLinkRegistry->method('resolveIcon')->willReturn(null);
-		$this->deepLinkRegistry->method('resolveDisplayName')->willReturn(null);
+		$this->deepLinkRegistry->method('resolve')->willReturn(null);
 		$this->urlGenerator->method('linkToRoute')->willReturn('/objects/x');
 
 		$preview = new ObjectPreviewFormatter(
@@ -1531,7 +1618,7 @@ class ObjectsProviderTest extends TestCase {
 			);
 		$this->deepLinkRegistry->method('resolveUrl')->willReturn(null);
 		$this->deepLinkRegistry->method('resolveIcon')->willReturn(null);
-		$this->deepLinkRegistry->method('resolveDisplayName')->willReturn(null);
+		$this->deepLinkRegistry->method('resolve')->willReturn(null);
 		$this->urlGenerator->method('linkToRoute')->willReturn('/apps/openregister/objects/m1');
 
 		$entries = $this->provider->search($user, $query)->jsonSerialize()['entries'];
@@ -1559,7 +1646,7 @@ class ObjectsProviderTest extends TestCase {
 		);
 		$this->deepLinkRegistry->method('resolveUrl')->willReturn('/apps/opencatalogi/#/publications/p1');
 		$this->deepLinkRegistry->method('resolveIcon')->willReturn('icon-opencatalogi');
-		$this->deepLinkRegistry->method('resolveDisplayName')->willReturn('OpenCatalogi');
+		$this->deepLinkRegistry->method('resolve')->willReturn(new \OCA\OpenRegister\Dto\DeepLinkRegistration(appId: 'opencatalogi', registerSlug: 'r', schemaSlug: 's', urlTemplate: '', displayName: 'OpenCatalogi'));
 		$this->urlGenerator->method('linkToRoute')->willReturn('/apps/openregister/objects/p1');
 
 		$entry = $this->provider->search($user, $query)->jsonSerialize()['entries'][0]->jsonSerialize();

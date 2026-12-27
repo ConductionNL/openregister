@@ -172,6 +172,25 @@ class ExampleSetAccounts {
 	}//end deleteUser()
 
 	/**
+	 * Give an existing account a new password; the password is never logged.
+	 *
+	 * @param string $uid      The account id.
+	 * @param string $password The password.
+	 *
+	 * @return bool Whether the account took it (false when it is gone or a policy refused it).
+	 *
+	 * @spec openspec/changes/example-sets-from-config/specs/example-sets/spec.md#requirement-a-run-password-is-given-to-the-sets-own-accounts-and-never-recorded
+	 */
+	public function setPassword(string $uid, string $password): bool {
+		try {
+			return $this->directory->users->get($uid)?->setPassword($password) === true;
+		} catch (Throwable $e) {
+			$this->logger->warning('[ExampleSetAccounts] An example-set account kept its password: '.get_class($e), ['uid' => $uid]);
+			return false;
+		}
+	}//end setPassword()
+
+	/**
 	 * Whether a group exists.
 	 *
 	 * @param string $gid The group id.

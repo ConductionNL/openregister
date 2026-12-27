@@ -37,6 +37,7 @@ use PHPUnit\Framework\Attributes\DataProvider;
  * @covers \OCA\OpenRegister\Service\ExampleSet\ExampleSetOwnFilesAccount
  * @covers \OCA\OpenRegister\Service\ExampleSet\ExampleSetAppConfig
  * @covers \OCA\OpenRegister\Service\ExampleSet\ExampleSetInstance
+ * @covers \OCA\OpenRegister\Service\ExampleSet\ExampleSetOrganisationCreator
  * @covers \OCA\OpenRegister\Service\ExampleSet\ExampleSetChanges
  * @covers \OCA\OpenRegister\Service\ExampleSet\ExampleSetCatalogue
  * @uses \OCA\OpenRegister\Db\Organisation

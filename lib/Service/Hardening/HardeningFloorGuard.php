@@ -47,6 +47,13 @@ namespace OCA\OpenRegister\Service\Hardening;
 class HardeningFloorGuard {
 
 	/**
+	 * The declared controls' baselines and comparators.
+	 *
+	 * @var HardeningControlCatalogue
+	 */
+	private readonly HardeningControlCatalogue $catalogue;
+
+	/**
 	 * Constructor.
 	 *
 	 * @param HardeningPolicy $policy Reads the floors in force.
@@ -56,6 +63,7 @@ class HardeningFloorGuard {
 	public function __construct(
 		private readonly HardeningPolicy $policy,
 	) {
+		$this->catalogue = new HardeningControlCatalogue();
 
 	}//end __construct()
 
@@ -77,7 +85,7 @@ class HardeningFloorGuard {
 	 */
 	public function assertValue(string $control, int $proposed): void {
 		$floor = $this->policy->floor(control: $control);
-		$comparator = HardeningPolicy::comparator(control: $control);
+		$comparator = $this->catalogue->comparator(control: $control);
 
 		if ((new FloorRule(comparator: $comparator, floor: $floor))->admits(value: $proposed) === true) {
 			return;
@@ -105,8 +113,8 @@ class HardeningFloorGuard {
 	 * to every caller and change nothing about what the lookup can answer.
 	 */
 	public function assertFloor(string $control, int $proposed): void {
-		$baseline = HardeningPolicy::baseline(control: $control);
-		$comparator = HardeningPolicy::comparator(control: $control);
+		$baseline = $this->catalogue->baseline(control: $control);
+		$comparator = $this->catalogue->comparator(control: $control);
 
 		if ((new FloorRule(comparator: $comparator, floor: $baseline))->admits(value: $proposed) === true) {
 			return;

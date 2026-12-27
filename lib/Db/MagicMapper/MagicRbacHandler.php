@@ -2500,35 +2500,6 @@ class MagicRbacHandler implements RelatedRowRbacInterface, MagicRbacQueryInterfa
 	}//end anyCondition()
 
 	/**
-	 * The access predicate for a raw query over one magic table, unaliased.
-	 *
-	 * The single-table sibling of {@see buildRbacPredicateForAlias()}, for a
-	 * caller that writes its own `SELECT ... FROM <magic table> WHERE ...`
-	 * (the aggregation fast path) and must count exactly the rows a list read
-	 * returns. Delegates to {@see buildRbacConditionsSql()} like its sibling,
-	 * so there is one evaluator of the rule grammar, not two.
-	 *
-	 * @param RbacAccessCall $call The schema of the table being read, the action the rows are filtered for and
-	 *                             the bare magic table being read (a `_status` column it lacks is left out of
-	 *                             the draft predicate).
-	 *
-	 * @return string|null Null when no row restriction applies (an admin); otherwise
-	 *                     a non-empty predicate safe to AND into a WHERE, `1 = 0`
-	 *                     for deny-all (never an empty string, which would admit
-	 *                     everything).
-	 *
-	 * @spec openspec/specs/rbac-scopes/spec.md
-	 */
-	public function buildRbacRowPredicateSql(RbacAccessCall $call): ?string {
-		$result = $this->buildRbacConditionsSql(call: $call);
-		if (($result['bypass'] ?? false) === true) {
-			return null;
-		}
-
-		return $this->anyCondition(conditions: ($result['conditions'] ?? []), none: '1 = 0');
-	}//end buildRbacRowPredicateSql()
-
-	/**
 	 * Build RBAC conditions as raw SQL for use in UNION queries.
 	 *
 	 * This is the raw SQL equivalent of applyRbacFilters() for use in UNION-based
@@ -3156,7 +3127,7 @@ class MagicRbacHandler implements RelatedRowRbacInterface, MagicRbacQueryInterfa
 	 *
 	 * @spec openspec/specs/object-ownership/spec.md
 	 */
-	public function quotedCallerGroups(): array {
+	private function quotedCallerGroups(): array {
 		$quoted = [];
 		foreach ($this->getCurrentUserGroups() as $groupId) {
 			if (is_string($groupId) === false || $groupId === '') {

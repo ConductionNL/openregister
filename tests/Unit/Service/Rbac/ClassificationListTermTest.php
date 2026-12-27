@@ -21,6 +21,7 @@ use Psr\Log\NullLogger;
  * The list path admits only the labels a caller may see, as an `IN` block.
  *
  * @covers \OCA\OpenRegister\Service\Rbac\ClassificationListTerm
+ * @uses \OCA\OpenRegister\Service\Rbac\ClassificationClearances
  * @uses   \OCA\OpenRegister\Service\Rbac\ClassificationCaller
  * @uses   \OCA\OpenRegister\Service\Rbac\ClassificationScale
  * @uses   \OCA\OpenRegister\Service\Rbac\ClassificationLimits

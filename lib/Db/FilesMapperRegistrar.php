@@ -55,7 +55,7 @@ final class FilesMapperRegistrar {
 	 *
 	 * @spec exclude Container wiring; no behaviour of its own.
 	 */
-	public static function register(IRegistrationContext $context): void {
+	public function register(IRegistrationContext $context): void {
 		$context->registerService(EntityRelationMapper::class, self::entityRelationMapper(...));
 		ServiceAliases::bind(context: $context, bindings: FilesMapperBindings::BINDINGS);
 	}//end register()

@@ -82,7 +82,7 @@ class SyncDataJob extends TimedJob {
 		$this->logger->info(message: '[SyncDataJob] Starting data sync job');
 
 		try {
-			$sources = $this->jobSources(sources: $this->services->sourceMapper->findBySyncEnabled());
+			$sources = $this->jobSources(sources: $this->services->sources->enabled->findBySyncEnabled());
 			$now = new DateTime();
 			$due = $this->services->scheduleService->selectDueSources(sources: $sources, now: $now);
 
@@ -150,7 +150,7 @@ class SyncDataJob extends TimedJob {
 
 		// Overlap protection marker.
 		$source->setLastSyncStatus('running');
-		$this->services->sourceMapper->update($source);
+		$this->services->sources->store->update($source);
 
 		try {
 			$summary = $this->harvest(source: $source, fetcher: $fetcher);
@@ -226,7 +226,7 @@ class SyncDataJob extends TimedJob {
 	private function recordSynced(Source $source, string $status): void {
 		$source->setLastSyncStatus($status);
 		$source->setLastSyncDate(new DateTime());
-		$this->services->sourceMapper->update($source);
+		$this->services->sources->store->update($source);
 
 		$this->logger->info(
 			message: sprintf('[SyncDataJob] Synced source %s: %s', $source->getUuid(), $status)
@@ -244,7 +244,7 @@ class SyncDataJob extends TimedJob {
 	private function recordFailed(Source $source, Throwable $error): void {
 		$source->setLastSyncStatus('failed');
 		$source->setLastSyncDate(new DateTime());
-		$this->services->sourceMapper->update($source);
+		$this->services->sources->store->update($source);
 		$this->logger->error(
 			message: sprintf('[SyncDataJob] Source %s sync failed: %s', $source->getUuid(), $error->getMessage())
 		);

@@ -74,21 +74,6 @@ interface SourceMapperInterface {
 	public function find(int $id): SourceInterface;
 
 	/**
-	 * Finds all sources
-	 *
-	 * @param int|null   $limit   The limit of the results, null for all.
-	 * @param int|null   $offset  The offset of the results
-	 * @param array|null $filters The filters to apply
-	 *
-	 * @return TSource[]
-	 *
-	 * @throws \Exception If user doesn't have read permission
-	 *
-	 * @psalm-return list<TSource>
-	 */
-	public function findAll(?int $limit=null, ?int $offset=null, ?array $filters=[]): array;
-
-	/**
 	 * Finds the sources one list query asks for.
 	 *
 	 * @param ListQuery $query The limit (unbounded for all), offset and column filters.
@@ -100,23 +85,6 @@ interface SourceMapperInterface {
 	 * @psalm-return list<TSource>
 	 */
 	public function findList(ListQuery $query): array;
-
-	/**
-	 * Find all sources that have scheduled sync enabled.
-	 *
-	 * Intended for the SyncDataJob background context which runs as the
-	 * system actor across all organisations; therefore RBAC and the
-	 * organisation filter are intentionally NOT applied here. Each
-	 * returned source still carries its `organisation` field so the
-	 * harvest pipeline can scope the objects it creates.
-	 *
-	 * @return TSource[] Sources with sync_enabled = true
-	 *
-	 * @psalm-return list<TSource>
-	 *
-	 * @spec openspec/specs/data-sync-harvesting/spec.md
-	 */
-	public function findBySyncEnabled(): array;
 
 	/**
 	 * Load a Source by id or uuid for a trusted, code-initiated system lookup —
@@ -138,7 +106,7 @@ interface SourceMapperInterface {
 	 * null and every downstream find/count on the schema silently emptied,
 	 * logged only as a warning).
 	 *
-	 * Mirrors the same rationale as {@see findBySyncEnabled()} (system-actor
+	 * Mirrors the same rationale as {@see SyncEnabledSourcesInterface::findBySyncEnabled()} (system-actor
 	 * lookup, no tenant scoping) rather than the SystemOperationContext RBAC
 	 * bypass: this method skips the ORGANISATION FILTER on the Source row
 	 * itself, a query-builder concern `SystemOperationContext` does not touch.

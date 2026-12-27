@@ -116,6 +116,13 @@ class HardeningReportService implements HardeningReportServiceInterface {
 	];
 
 	/**
+	 * The declared controls' baselines and comparators.
+	 *
+	 * @var HardeningControlCatalogue
+	 */
+	private readonly HardeningControlCatalogue $catalogue;
+
+	/**
 	 * Constructor.
 	 *
 	 * @param HardeningPosture       $posture      The declared policy and floors, and the platform's own posture.
@@ -127,6 +134,7 @@ class HardeningReportService implements HardeningReportServiceInterface {
 		private readonly HardeningPosture $posture,
 		private readonly ApiCapabilitiesService $capabilities,
 	) {
+		$this->catalogue = new HardeningControlCatalogue();
 
 	}//end __construct()
 
@@ -358,7 +366,7 @@ class HardeningReportService implements HardeningReportServiceInterface {
 			reading: new HardeningReading(
 				value: $value,
 				floor: $this->posture->policy->floor(control: $id),
-				comparator: HardeningPolicy::comparator(control: $id),
+				comparator: $this->catalogue->comparator(control: $id),
 				unit: $unit,
 			),
 			note: $note,

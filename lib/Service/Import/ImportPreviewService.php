@@ -41,24 +41,16 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Import;
 
-use DateTime;
 use InvalidArgumentException;
 use OCA\OpenRegister\Db\ImportPreview;
 use OCA\OpenRegister\Db\ImportPreviewRow;
 use OCA\OpenRegister\Kernel\Contracts\ListQuery;
-use OCA\OpenRegister\Db\RegisterSchema;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Service\CauseFrame;
 use OCA\OpenRegister\Service\WriteCause;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\IUser;
 use Throwable;
-use OCA\OpenRegister\Kernel\Contracts\Value\BulkSaveOptions;
-use OCA\OpenRegister\Kernel\Contracts\Value\BulkBatchDefaults;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
-use OCA\OpenRegister\Kernel\Contracts\Value\SavePolicy;
-use OCA\OpenRegister\Kernel\Contracts\Value\SaveActor;
 
 /**
  * Previews an import, then commits the preview.
@@ -104,6 +96,20 @@ class ImportPreviewService implements ImportPreviewServiceInterface {
 	private readonly ImportPreviewLookup $lookup;
 
 	/**
+	 * Decides one row without writing.
+	 *
+	 * @var ImportRowDecider
+	 */
+	private readonly ImportRowDecider $decider;
+
+	/**
+	 * Writes the decided rows.
+	 *
+	 * @var ImportBatchWriter
+	 */
+	private readonly ImportBatchWriter $writer;
+
+	/**
 	 * Constructor.
 	 *
 	 * @param ImportPreviewStore $store The preview and row persistence, the file reader and the logger.
@@ -116,6 +122,9 @@ class ImportPreviewService implements ImportPreviewServiceInterface {
 		private readonly ImportPreviewTargets $targets,
 	) {
 		$this->lookup = new ImportPreviewLookup(targets: $targets, matching: $matching);
+		$this->decider = new ImportRowDecider(matching: $matching, targets: $targets);
+		$sinks = new ImportWriteSinks(objects: $targets->objectService, provenance: $matching->provenance);
+		$this->writer = new ImportBatchWriter(store: $store, sinks: $sinks);
 	}//end __construct()
 
 	/**
@@ -538,7 +547,7 @@ class ImportPreviewService implements ImportPreviewServiceInterface {
 				return;
 			}
 
-			$this->writeBatch(run: $run, batch: $batch);
+			$this->writer->writeBatch(run: $run, batch: $batch);
 
 			$this->flushProgress(preview: $preview);
 		}
@@ -579,395 +588,6 @@ class ImportPreviewService implements ImportPreviewServiceInterface {
 	}//end assertCommittable()
 
 	/**
-	 * Write one batch of decided rows.
-	 *
-	 * @param ImportRun $run The preview being committed, its destination and actor.
-	 * @param array<int, ImportPreviewRow> $batch The rows to write.
-	 *
-	 * @return void
-	 */
-	private function writeBatch(ImportRun $run, array $batch): void {
-		if ($this->writeBulk(run: $run, batch: $batch) === true) {
-			return;
-		}
-
-		foreach ($batch as $row) {
-			$this->writeRow(run: $run, row: $row);
-		}
-	}//end writeBatch()
-
-	/**
-	 * Write a batch in one bulk save, and stamp each row's outcome.
-	 *
-	 * @param ImportRun $run The preview being committed, its destination and actor.
-	 * @param array<int, ImportPreviewRow> $batch The rows to write.
-	 *
-	 * @return bool True when every row got its outcome; false when the batch
-	 *              must be walked row by row instead.
-	 */
-	private function writeBulk(ImportRun $run, array $batch): bool {
-		try {
-			return $this->saveBatch(run: $run, batch: $batch);
-		} catch (Throwable $exception) {
-			// A batch that threw says nothing about which row was at fault, and
-			// a per-row outcome is the whole point of a previewed import. Walk
-			// the batch one row at a time so every row gets its own verdict.
-			$this->store->logger->warning(
-				message: '[ImportPreviewService] Batch write failed, isolating rows: '.$exception->getMessage(),
-				context: ['previewId' => $run->preview->getId()]
-			);
-		}
-
-		return false;
-	}//end writeBulk()
-
-	/**
-	 * Save a batch in one call and stamp its rows when the result names the refused ones.
-	 *
-	 * @param ImportRun                    $run   The run.
-	 * @param array<int, ImportPreviewRow> $batch The rows to write.
-	 *
-	 * @return bool True when every row got its outcome, false when the batch must be walked row by row.
-	 */
-	private function saveBatch(ImportRun $run, array $batch): bool {
-		$result = $this->bulkSave(run: $run, batch: $batch);
-
-		$refused = $this->refusalsIn(batch: $batch, invalid: ($result['invalid'] ?? []));
-		if ($refused === null) {
-			return false;
-		}
-
-		$this->stampRefusedRows(preview: $run->preview, rows: $this->withRefusalReasons(batch: $batch, refused: $refused));
-		$this->stampApplied(preview: $run->preview, rows: array_diff_key($batch, $refused));
-
-		return true;
-	}//end saveBatch()
-
-	/**
-	 * Save a batch's payloads in one call, without validation or events.
-	 *
-	 * @param ImportRun                    $run   The run, for its destination.
-	 * @param array<int, ImportPreviewRow> $batch The rows to write.
-	 *
-	 * @return array The bulk save result.
-	 */
-	private function bulkSave(ImportRun $run, array $batch): array {
-		$destination = $run->destination;
-		return $this->targets->objectService->saveObjects(
-			objects: ImportRowPayload::payloadsOf(batch: $batch),
-			options: new BulkSaveOptions(
-				defaults: new BulkBatchDefaults(register: $destination->register, schema: $destination->schema),
-				validation: false,
-				events: false
-			)
-		);
-	}//end bulkSave()
-
-	/**
-	 * The refused rows of a bulk save, each carrying the reason it was refused.
-	 *
-	 * @param array<int, ImportPreviewRow> $batch The rows sent.
-	 * @param array<int, string> $refused The reason per refused row, keyed like the batch.
-	 *
-	 * @return array<int, ImportPreviewRow> The refused rows, in refusal order.
-	 */
-	private function withRefusalReasons(array $batch, array $refused): array {
-		$rows = [];
-		foreach ($refused as $key => $reason) {
-			$batch[$key]->setReason('The write failed: '.$reason);
-			$rows[] = $batch[$key];
-		}
-
-		return $rows;
-	}//end withRefusalReasons()
-
-	/**
-	 * Stamp the refused rows of a bulk save as failed.
-	 *
-	 * @param ImportPreview $preview The preview being committed.
-	 * @param array<int, ImportPreviewRow> $rows The refused rows, reasons set.
-	 *
-	 * @return void
-	 */
-	private function stampRefusedRows(ImportPreview $preview, array $rows): void {
-		foreach ($rows as $row) {
-			$this->stampFailed(preview: $preview, row: $row);
-		}
-	}//end stampRefusedRows()
-
-	/**
-	 * Write one decided row, and record its own outcome.
-	 *
-	 * @param ImportRun $run The preview being committed, its destination and actor.
-	 * @param ImportPreviewRow $row The row.
-	 *
-	 * @return void
-	 */
-	private function writeRow(ImportRun $run, ImportPreviewRow $row): void {
-		try {
-			$this->targets->objectService->saveObject(object: ($row->getPayload() ?? []), options: $this->rowSaveOptions(run: $run));
-			$this->stampApplied(preview: $run->preview, rows: [$row]);
-		} catch (Throwable $exception) {
-			$row->setReason('The write failed: '.$exception->getMessage());
-			$this->stampFailed(preview: $run->preview, row: $row);
-		}
-	}//end writeRow()
-
-	/**
-	 * The save options for one row of a run: its destination, no validation, its actor.
-	 *
-	 * @param ImportRun $run The run.
-	 *
-	 * @return ObjectSaveOptions The options.
-	 */
-	private function rowSaveOptions(ImportRun $run): ObjectSaveOptions {
-		return new ObjectSaveOptions(
-			target: new ObjectFindTarget(register: $run->destination->register, schema: $run->destination->schema),
-			policy: new SavePolicy(validation: false),
-			actor: new SaveActor(currentUser: $run->currentUser)
-		);
-	}//end rowSaveOptions()
-
-	/**
-	 * The reason per batch row that the bulk save refused.
-	 *
-	 * @param array<int, ImportPreviewRow> $batch   The rows sent.
-	 * @param array<int, mixed>            $invalid The refused items of the save result.
-	 *
-	 * @return array<int, string>|null The reasons, keyed like the batch, or null when a
-	 *                                 refusal matches no row, so no row can be stamped as written.
-	 */
-	private function refusalsIn(array $batch, array $invalid): ?array {
-		$refused = [];
-		foreach ($invalid as $item) {
-			$key = ImportRowPayload::batchKeyOf(batch: $batch, object: ($item['object'] ?? $item));
-			if ($key === null) {
-				$this->store->logger->warning(message: '[ImportPreviewService] A refused row matches no row of its batch');
-				return null;
-			}
-
-			$refused[$key] = (string)($item['error'] ?? 'Validation failed');
-		}
-
-		return $refused;
-	}//end refusalsIn()
-
-	/**
-	 * Stamp a row that was not written, with the reason it already carries.
-	 *
-	 * @param ImportPreview    $preview The preview being committed.
-	 * @param ImportPreviewRow $row     The row.
-	 *
-	 * @return void
-	 */
-	private function stampFailed(ImportPreview $preview, ImportPreviewRow $row): void {
-		$row->setAppliedAt(new DateTime());
-		$row->setOutcome(ImportPreviewRow::OUTCOME_FAILED);
-		$this->store->rowMapper->persist(row: $row);
-		$preview->setFailed(($preview->getFailed() + 1));
-	}//end stampFailed()
-
-	/**
-	 * Stamp rows as written, which is what a retry reads.
-	 *
-	 * @param ImportPreview $preview The preview being committed.
-	 * @param array<int, ImportPreviewRow> $rows The rows that were written.
-	 *
-	 * @return void
-	 */
-	private function stampApplied(ImportPreview $preview, array $rows): void {
-		$now = new DateTime();
-
-		foreach ($rows as $row) {
-			$row->setAppliedAt($now);
-			$row->setOutcome(ImportPreviewRow::OUTCOME_WRITTEN);
-			if ($row->getTargetUuid() === null) {
-				// A create row's uuid was fixed at preview time on its payload;
-				// naming it on the row makes the created object reachable from it.
-				$row->setTargetUuid(ImportRowPayload::idOf(object: ($row->getPayload() ?? [])));
-			}
-
-			$this->matching->provenance?->remember(preview: $preview, row: $row);
-			$this->store->rowMapper->persist(row: $row);
-		}
-
-		$preview->setApplied(($preview->getApplied() + count($rows)));
-	}//end stampApplied()
-
-	/**
-	 * Decide one row: map it, transform it, validate it, match it, and apply
-	 * the policy. Nothing here writes.
-	 *
-	 * @param array{row: int, data: array<string, mixed>} $row The source row.
-	 * @param ImportRun $run The preview, its destination and saved mapping, if any.
-	 *
-	 * @return array{decision: string, reason: string|null, targetUuid: string|null,
-	 *               candidates: array<int, string>, payload: array<string, mixed>} The decision.
-	 *
-	 */
-	private function decideRow(array $row, ImportRun $run): array {
-		[$data, $provenance] = Provenance::split(data: $row['data']);
-		$pack = $run->pack;
-
-		if ($pack !== null) {
-			$mapped = $this->matching->mappingEngine->mapRow(pack: $pack, sourceRow: $data, rowNumber: $row['row']);
-
-			if (($mapped['errors'] ?? []) !== []) {
-				return ImportRowPayload::refusal(reason: ImportRowPayload::mappingRefusal(errors: $mapped['errors']));
-			}
-
-			$data = $mapped['data'];
-		}
-
-		return $this->decideMappedRow(data: $data, run: $run, provenance: $provenance);
-	}//end decideRow()
-
-	/**
-	 * Decide a row after its column mapping: transform it and validate it.
-	 *
-	 * @param array<string, mixed> $data The (mapped) source row data.
-	 * @param ImportRun $run The preview and its destination.
-	 * @param Provenance|null $provenance The migration record's provenance, if the row is one.
-	 *
-	 * @return array{decision: string, reason: string|null, targetUuid: string|null,
-	 *               candidates: array<int, string>, payload: array<string, mixed>} The decision.
-	 */
-	private function decideMappedRow(array $data, ImportRun $run, ?Provenance $provenance=null): array {
-		$destination = $run->destination;
-		try {
-			$object = $this->matching->importService->transformCsvRow(
-				rowData: $data,
-				target: new RowImportTarget(table: new RegisterSchema(register: $destination->register, schema: $destination->schema))
-			);
-		} catch (Throwable $exception) {
-			return ImportRowPayload::refusal(reason: 'The row could not be mapped onto the schema: '.$exception->getMessage());
-		}
-
-		return ($this->validationRefusal(object: $object, schema: $destination->schema)
-			?? $this->decideValidObject(object: $object, run: $run, provenance: $provenance));
-	}//end decideMappedRow()
-
-	/**
-	 * The refusal for a mapped object that does not validate, or null when it does.
-	 *
-	 * @param array<string, mixed> $object The mapped object.
-	 * @param Schema               $schema The destination schema.
-	 *
-	 * @return array<string, mixed>|null The refusal decision.
-	 */
-	private function validationRefusal(array $object, Schema $schema): ?array {
-		$validation = $this->targets->validateObject->validate(object: $object, schema: $schema);
-		if ($validation->isValid() === true) {
-			return null;
-		}
-
-		return ImportRowPayload::refusal(
-			reason: 'The row does not validate against the schema: '
-				.$this->targets->validateObject->generateErrorMessage(result: $validation),
-			payload: $object
-		);
-	}//end validationRefusal()
-
-	/**
-	 * Decide a valid object: match it, and apply the policy.
-	 *
-	 * @param array<string, mixed> $object The transformed, valid object.
-	 * @param ImportRun $run The preview and its destination.
-	 * @param Provenance|null $provenance The migration record's provenance, if the row is one.
-	 *
-	 * @return array{decision: string, reason: string|null, targetUuid: string|null,
-	 *               candidates: array<int, string>, payload: array<string, mixed>} The decision.
-	 */
-	private function decideValidObject(array $object, ImportRun $run, ?Provenance $provenance=null): array {
-		try {
-			$candidates = $this->candidatesOf(object: $object, run: $run, provenance: $provenance);
-		} catch (MatchLookupFailedException $exception) {
-			return ImportRowPayload::refusal(reason: $exception->getMessage(), payload: $object);
-		}
-
-		$decision = ConflictPolicy::decide(policy: (string)$run->preview->getPolicy(), candidates: $candidates);
-
-		return [
-			'decision' => $decision['decision'],
-			'reason' => $decision['reason'],
-			'targetUuid' => $decision['targetUuid'],
-			'candidates' => $candidates,
-			'payload' => ImportRowPayload::withTargetId(object: $object, decision: $decision),
-		];
-	}//end decideValidObject()
-
-	/**
-	 * The objects a row matches: on its provenance under the reserved key, else on the declared key.
-	 *
-	 * A migration record of a kind without a stable key (`matchable: false`)
-	 * matches nothing, so it is only ever created (#4167).
-	 *
-	 * @param array<string, mixed> $object     The transformed, valid object.
-	 * @param ImportRun            $run        The preview and its destination.
-	 * @param Provenance|null      $provenance The migration record's provenance, if the row is one.
-	 *
-	 * @return array<int, string> The matching uuids.
-	 *
-	 * @throws MatchLookupFailedException When the lookup cannot run, or a provenance match has no provenance.
-	 *
-	 * @spec openspec/specs/data-import-export/spec.md#requirement-a-migration-record-is-matched-on-its-provenance
-	 */
-	private function candidatesOf(array $object, ImportRun $run, ?Provenance $provenance): array {
-		if ($provenance !== null && $provenance->matchable === false) {
-			return [];
-		}
-
-		if (($run->preview->getMatchKey() ?? []) === [Provenance::MATCH_KEY]) {
-			return $this->provenanceCandidates(run: $run, provenance: $provenance);
-		}
-
-		return $this->keyCandidates(object: $object, run: $run);
-	}//end candidatesOf()
-
-	/**
-	 * The objects a row matches on the preview's declared match key, in the destination table.
-	 *
-	 * @param array<string, mixed> $object The transformed, valid object.
-	 * @param ImportRun            $run    The preview and its destination.
-	 *
-	 * @return array<int, string> The matching uuids.
-	 *
-	 * @throws MatchLookupFailedException When the lookup cannot run.
-	 */
-	private function keyCandidates(array $object, ImportRun $run): array {
-		return $this->matching->matchResolver->matchesOf(
-			query: new MatchQuery(
-				object: $object,
-				matchKey: ($run->preview->getMatchKey() ?? []),
-				table: new RegisterSchema(register: $run->destination->register, schema: $run->destination->schema)
-			)
-		);
-	}//end keyCandidates()
-
-	/**
-	 * The candidates the provenance ledger names for a row matched on @provenance.
-	 *
-	 * @param ImportRun       $run        The run.
-	 * @param Provenance|null $provenance The row's migration record.
-	 *
-	 * @return array<int, string> The candidate uuids.
-	 *
-	 * @throws MatchLookupFailedException When the ledger is missing or the record cannot be matched.
-	 */
-	private function provenanceCandidates(ImportRun $run, ?Provenance $provenance): array {
-		if ($this->matching->provenance === null) {
-			throw new MatchLookupFailedException('The provenance ledger is not available.');
-		}
-
-		$candidates = $this->matching->provenance->candidatesFor(preview: $run->preview, provenance: $provenance);
-		if ($candidates === null) {
-			throw new MatchLookupFailedException('The match key @provenance needs a migration record with a provider and a source identifier.');
-		}
-
-		return $candidates;
-	}//end provenanceCandidates()
-
-	/**
 	 * Decide one row, persist the decision and move the preview's counts.
 	 *
 	 * @param ImportRun $run The preview, its destination and saved mapping, if any.
@@ -976,7 +596,7 @@ class ImportPreviewService implements ImportPreviewServiceInterface {
 	 * @return void
 	 */
 	private function persistDecision(ImportRun $run, array $row): void {
-		$decision = $this->decideRow(row: $row, run: $run);
+		$decision = $this->decider->decide(row: $row, run: $run);
 		$preview = $run->preview;
 
 		$entity = new ImportPreviewRow();

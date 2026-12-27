@@ -70,8 +70,9 @@ class SchemaTypeConverter implements SchemaTypeConverterInterface, StringTypedVa
 	 *   'integer'           | (int) when is_numeric, else pass through
 	 *   'boolean'           | true for {true, '1', 1, 'true', 'yes'} (case-insensitive
 	 *                       | for strings), false for everything else; passes native bools
-	 *   default (string + ??) | pass strings through; cast int/float to (string);
-	 *                          | only decode when value starts with '[' or '{' AND parses
+	 *   'string'            | pass strings through unchanged; cast int/float to (string)
+	 *   default (DECODED_STRING, ??) | as 'string', but decode when the value starts
+	 *                          | with '[' or '{' AND parses
 	 *
 	 * `null` always returns `null` regardless of `$schemaType`.
 	 *
@@ -100,6 +101,8 @@ class SchemaTypeConverter implements SchemaTypeConverterInterface, StringTypedVa
 			// (RenderObject), not here, since it is a sibling virtual field on the
 			// parent object rather than a transform of the value itself.
 			'color', 'recurrence' => $this->convertString(value: $value),
+			// A declared string reads back exactly as stored, JSON-looking text included.
+			'string' => $this->stringAsStored(value: $value),
 			// A calendar range is stored and returned as its `{ start, end }`
 			// object. An image is always read in its object form: a bare URL
 			// stored before the save path normalised it reads as `{ url }`.
@@ -133,13 +136,28 @@ class SchemaTypeConverter implements SchemaTypeConverterInterface, StringTypedVa
 			return $this->decodedJsonContainer(value: $value);
 		}
 
-		// Schema expects string but database returned numeric - cast to string.
+		return $this->stringAsStored(value: $value);
+	}//end convertString()
+
+	/**
+	 * A declared `string` value exactly as stored; a numeric scalar cast to its string.
+	 *
+	 * JSON-looking text is not decoded: a reader gets the string the schema promises,
+	 * and a compare of the same write twice sees no change.
+	 *
+	 * @param mixed $value The value to convert.
+	 *
+	 * @return mixed The value.
+	 *
+	 * @spec openspec/specs/schema-driven-read-coercion/spec.md
+	 */
+	private function stringAsStored(mixed $value): mixed {
 		if (is_int($value) === true || is_float($value) === true) {
 			return (string)$value;
 		}
 
 		return $value;
-	}//end convertString()
+	}//end stringAsStored()
 
 	/**
 	 * The array a JSON array or object string decodes to, else the string itself.

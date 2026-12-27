@@ -112,7 +112,7 @@ final class ConfigurationCheck implements SchemaConfigurationCheckInterface {
 	 * @spec openspec/changes/functional-areas-depend-in-one-direction/tasks.md
 	 */
 	private function settleAuthorization(Schema $schema): void {
-		if ($schema->authorizationUnchecked() === false) {
+		if ($schema->getAuthorizationCheck()->isPending() === false) {
 			return;
 		}
 
@@ -120,7 +120,7 @@ final class ConfigurationCheck implements SchemaConfigurationCheckInterface {
 			authorization: $schema->getAuthorization(),
 			properties: $schema->getProperties()
 		);
-		$schema->acceptCheckedAuthorization();
+		$schema->getAuthorizationCheck()->accept();
 	}//end settleAuthorization()
 
 	/**

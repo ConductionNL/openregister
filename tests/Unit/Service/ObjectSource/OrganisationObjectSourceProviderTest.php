@@ -23,6 +23,7 @@ use OCA\OpenRegister\Db\RegisterSchema;
 use OCA\OpenRegister\Service\ObjectSource\SourcedTable;
 use OCA\OpenRegister\Db\Organisation;
 use OCA\OpenRegister\Service\ObjectSource\OrganisationActingUser;
+use OCA\OpenRegister\Service\ObjectSource\OrganisationListing;
 use OCA\OpenRegister\Service\ObjectSource\OrganisationObjectSourceProvider;
 use PHPUnit\Framework\TestCase;
 
@@ -138,7 +139,7 @@ class OrganisationObjectSourceProviderTest extends TestCase {
 	 * @return void
 	 */
 	public function testAMergedAwayOrganisationIsNotListed(): void {
-		$matches = OrganisationObjectSourceProvider::matching(
+		$matches = OrganisationListing::matching(
 			organisations: [
 				$this->organisation(uuid: 'live', name: 'Gemeente Utrecht'),
 				$this->organisation(uuid: 'dead', name: 'Gemeente Utrecht', oin: null, mergedInto: 'live'),
@@ -161,10 +162,10 @@ class OrganisationObjectSourceProviderTest extends TestCase {
 			$this->organisation(uuid: 'b', name: 'Provincie Zuid-Holland', oin: '99999999999999999999'),
 		];
 
-		$byName = OrganisationObjectSourceProvider::matching(organisations: $organisations, search: 'utrecht');
+		$byName = OrganisationListing::matching(organisations: $organisations, search: 'utrecht');
 		$this->assertSame(['a'], array_values(array_map(static fn ($o) => $o->getUuid(), $byName)));
 
-		$byOin = OrganisationObjectSourceProvider::matching(organisations: $organisations, search: '9999999999');
+		$byOin = OrganisationListing::matching(organisations: $organisations, search: '9999999999');
 		$this->assertSame(['b'], array_values(array_map(static fn ($o) => $o->getUuid(), $byOin)));
 
 	}//end testSearchMatchesNameAndLegalIdentifiers()
@@ -175,7 +176,7 @@ class OrganisationObjectSourceProviderTest extends TestCase {
 	 * @return void
 	 */
 	public function testSearchIsCaseInsensitive(): void {
-		$matches = OrganisationObjectSourceProvider::matching(
+		$matches = OrganisationListing::matching(
 			organisations: [$this->organisation(uuid: 'a', name: 'Gemeente Utrecht')],
 			search: 'GEMEENTE'
 		);
@@ -193,7 +194,7 @@ class OrganisationObjectSourceProviderTest extends TestCase {
 	public function testANonMatchingSearchReturnsNothing(): void {
 		$this->assertSame(
 			[],
-			OrganisationObjectSourceProvider::matching(
+			OrganisationListing::matching(
 				organisations: [$this->organisation(uuid: 'a', name: 'Gemeente Utrecht')],
 				search: 'nothing-matches-this'
 			)

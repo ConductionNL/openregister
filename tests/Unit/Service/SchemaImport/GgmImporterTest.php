@@ -21,6 +21,8 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Service\SchemaImport;
 
+use OCA\OpenRegister\Service\SchemaImport\Provider\SchemaProviderPresets;
+use OCA\OpenRegister\Service\SchemaImport\SourceReference;
 use OCA\OpenRegister\Exception\SchemaImportException;
 use OCA\OpenRegister\Service\SchemaImport\GgmImporter;
 use OCA\OpenRegister\Service\SchemaImport\GgmSnapshot;
@@ -38,7 +40,7 @@ class GgmImporterTest extends TestCase {
 	}
 
 	public function testImportPreservesDutchMetadata(): void {
-		$result = $this->importer->import('ZAAK', new ImportOptions());
+		$result = $this->importer->import(new SourceReference((new SchemaProviderPresets())->get('ggm'), 'ZAAK'), new ImportOptions([]));
 
 		$this->assertSame('Zaak', $result->title);
 		$this->assertStringContainsString('samenhangende hoeveelheid werk', $result->description);
@@ -46,7 +48,7 @@ class GgmImporterTest extends TestCase {
 	}
 
 	public function testAttributeTypeMappingTable(): void {
-		$result = $this->importer->import('ZAAK', new ImportOptions());
+		$result = $this->importer->import(new SourceReference((new SchemaProviderPresets())->get('ggm'), 'ZAAK'), new ImportOptions([]));
 		$props = $result->properties;
 
 		$this->assertSame('string', $props['identificatie']['type']);
@@ -65,7 +67,7 @@ class GgmImporterTest extends TestCase {
 	 * @spec openspec/specs/schema-import/spec.md#scenario-referentielijst-becomes-an-enum
 	 */
 	public function testReferentielijstBecomesEnum(): void {
-		$result = $this->importer->import('ZAAK', new ImportOptions());
+		$result = $this->importer->import(new SourceReference((new SchemaProviderPresets())->get('ggm'), 'ZAAK'), new ImportOptions([]));
 		$this->assertSame(
 			['openbaar', 'intern', 'vertrouwelijk', 'zeer_geheim'],
 			$result->properties['vertrouwelijkheidaanduiding']['enum']
@@ -73,7 +75,7 @@ class GgmImporterTest extends TestCase {
 	}
 
 	public function testRelationBecomesReferenceNotRecursive(): void {
-		$result = $this->importer->import('ZAAK', new ImportOptions());
+		$result = $this->importer->import(new SourceReference((new SchemaProviderPresets())->get('ggm'), 'ZAAK'), new ImportOptions([]));
 		$rel = $result->properties['heeftBetrekkingOp'];
 
 		$this->assertSame('string', $rel['type']);
@@ -88,7 +90,7 @@ class GgmImporterTest extends TestCase {
 	}
 
 	public function testProvenanceRecordsReleaseVersion(): void {
-		$result = $this->importer->import('ZAAK', new ImportOptions());
+		$result = $this->importer->import(new SourceReference((new SchemaProviderPresets())->get('ggm'), 'ZAAK'), new ImportOptions([]));
 		$this->assertSame('ggm', $result->importSource['dialect']);
 		$this->assertSame('ZAAK', $result->importSource['reference']);
 		$this->assertSame('ggm-2.2.0', $result->importSource['snapshotVersion']);
@@ -98,7 +100,7 @@ class GgmImporterTest extends TestCase {
 	public function testUnknownObjecttypeThrows404(): void {
 		$this->expectException(SchemaImportException::class);
 		try {
-			$this->importer->import('NIET_BESTAAND', new ImportOptions());
+			$this->importer->import(new SourceReference((new SchemaProviderPresets())->get('ggm'), 'NIET_BESTAAND'), new ImportOptions([]));
 		} catch (SchemaImportException $e) {
 			$this->assertSame(404, $e->getHttpStatus());
 			throw $e;
@@ -109,15 +111,15 @@ class GgmImporterTest extends TestCase {
 		$normalised = json_decode((string)file_get_contents($this->snapshotFile), true);
 
 		$uploadImporter = new GgmImporter(GgmSnapshot::fromNormalised($normalised), 'upload');
-		$uploadResult = $uploadImporter->import('ZAAK', new ImportOptions());
-		$snapshotResult = $this->importer->import('ZAAK', new ImportOptions());
+		$uploadResult = $uploadImporter->import(new SourceReference((new SchemaProviderPresets())->get('ggm'), 'ZAAK'), new ImportOptions([]));
+		$snapshotResult = $this->importer->import(new SourceReference((new SchemaProviderPresets())->get('ggm'), 'ZAAK'), new ImportOptions([]));
 
 		$this->assertSame($snapshotResult->properties, $uploadResult->properties);
 		$this->assertSame('upload', $uploadResult->importSource['source']);
 	}
 
 	public function testImportByDutchName(): void {
-		$result = $this->importer->import('Ingeschreven persoon', new ImportOptions());
+		$result = $this->importer->import(new SourceReference((new SchemaProviderPresets())->get('ggm'), 'Ingeschreven persoon'), new ImportOptions([]));
 		$this->assertSame('INGESCHREVEN_PERSOON', $result->importSource['reference']);
 	}
 

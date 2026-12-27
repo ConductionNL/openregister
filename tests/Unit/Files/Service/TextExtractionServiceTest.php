@@ -105,9 +105,14 @@ class TextExtractionServiceTest extends TestCase {
 	 * @return mixed
 	 */
 	private function invokePrivate(string $methodName, array $args = []): mixed {
-		$ref = new ReflectionMethod(TextExtractionService::class, $methodName);
+		$target = $this->service;
+		if (method_exists(\OCA\OpenRegister\Files\Service\DocumentChunker::class, $methodName) === true) {
+			$target = $this->service->chunker;
+		}
+
+		$ref = new ReflectionMethod($target, $methodName);
 		$ref->setAccessible(true);
-		return $ref->invokeArgs($this->service, $args);
+		return $ref->invokeArgs($target, $args);
 	}
 
 	/**
@@ -115,6 +120,10 @@ class TextExtractionServiceTest extends TestCase {
 	 */
 	private function getConstant(string $name): mixed {
 		$ref = new ReflectionClass(TextExtractionService::class);
+		if ($ref->hasConstant($name) === false) {
+			$ref = new ReflectionClass(\OCA\OpenRegister\Files\Service\DocumentChunker::class);
+		}
+
 		return $ref->getConstant($name);
 	}
 
@@ -124,21 +133,21 @@ class TextExtractionServiceTest extends TestCase {
 
 	public function testChunkDocumentReturnsChunksForText(): void {
 		$text = str_repeat('Hello world. This is a test sentence. ', 100);
-		$chunks = $this->service->chunkDocument($text);
+		$chunks = $this->service->chunker->chunkDocument($text);
 
 		$this->assertIsArray($chunks);
 		$this->assertNotEmpty($chunks);
 	}
 
 	public function testChunkDocumentReturnsEmptyArrayForEmptyText(): void {
-		$this->assertSame([], $this->service->chunkDocument(''));
-		$this->assertSame([], $this->service->chunkDocument(" \n\t "));
-		$this->assertSame([], $this->service->chunkDocument('', ['strategy' => 'FIXED_SIZE']));
+		$this->assertSame([], $this->service->chunker->chunkDocument(''));
+		$this->assertSame([], $this->service->chunker->chunkDocument(" \n\t "));
+		$this->assertSame([], $this->service->chunker->chunkDocument('', ['strategy' => 'FIXED_SIZE']));
 	}
 
 	public function testChunkDocumentRespectsChunkSizeOption(): void {
 		$text = str_repeat('Word ', 1000);
-		$chunks = $this->service->chunkDocument($text, ['chunk_size' => 100, 'chunk_overlap' => 0]);
+		$chunks = $this->service->chunker->chunkDocument($text, ['chunk_size' => 100, 'chunk_overlap' => 0]);
 
 		$this->assertIsArray($chunks);
 		foreach ($chunks as $chunk) {
@@ -148,7 +157,7 @@ class TextExtractionServiceTest extends TestCase {
 
 	public function testChunkDocumentWithFixedSizeStrategy(): void {
 		$text = str_repeat('Word ', 500);
-		$chunks = $this->service->chunkDocument($text, [
+		$chunks = $this->service->chunker->chunkDocument($text, [
 			'strategy' => 'FIXED_SIZE',
 			'chunk_size' => 200,
 			'chunk_overlap' => 0,
@@ -160,7 +169,7 @@ class TextExtractionServiceTest extends TestCase {
 
 	public function testChunkDocumentWithRecursiveStrategy(): void {
 		$text = str_repeat('Hello world. This is a test sentence. ', 100);
-		$chunks = $this->service->chunkDocument($text, [
+		$chunks = $this->service->chunker->chunkDocument($text, [
 			'strategy' => 'RECURSIVE_CHARACTER',
 			'chunk_size' => 500,
 			'chunk_overlap' => 50,
@@ -177,7 +186,7 @@ class TextExtractionServiceTest extends TestCase {
 
 	public function testChunkDocumentWithUnknownStrategyFallsBackToRecursive(): void {
 		$text = str_repeat('Hello world. This is a test sentence. ', 100);
-		$chunks = $this->service->chunkDocument($text, [
+		$chunks = $this->service->chunker->chunkDocument($text, [
 			'strategy' => 'UNKNOWN_STRATEGY',
 			'chunk_size' => 500,
 			'chunk_overlap' => 0,
@@ -191,7 +200,7 @@ class TextExtractionServiceTest extends TestCase {
 		// Use FIXED_SIZE strategy to avoid slow recursive splitting.
 		// Each chunk is ~110 chars, so 200000 chars / 110 = ~1800 chunks > 1000 max.
 		$text = str_repeat('A sentence that is about a hundred characters long and provides some text. ', 3000);
-		$chunks = $this->service->chunkDocument($text, [
+		$chunks = $this->service->chunker->chunkDocument($text, [
 			'strategy' => 'FIXED_SIZE',
 			'chunk_size' => 110,
 			'chunk_overlap' => 0,
@@ -203,7 +212,7 @@ class TextExtractionServiceTest extends TestCase {
 	public function testChunkDocumentShortTextReturnsSingleChunk(): void {
 		$text = 'This is a short text that fits in one chunk easily.';
 		// With default chunk_size of 1000, this is much smaller.
-		$chunks = $this->service->chunkDocument($text);
+		$chunks = $this->service->chunker->chunkDocument($text);
 
 		$this->assertIsArray($chunks);
 		$this->assertSame([['text' => 'This is a short text that fits in one chunk easily.', 'start_offset' => 0, 'end_offset' => 51]], $chunks);
@@ -215,7 +224,7 @@ class TextExtractionServiceTest extends TestCase {
 	public function testChunkDocumentSmallTextBelowMinChunkSizeReturnsOneChunk(): void {
 		// Text that is <= default chunk_size (1000) but >= MIN_CHUNK_SIZE (100)
 		$text = str_repeat('Hello world. ', 10); // ~130 chars
-		$chunks = $this->service->chunkDocument($text);
+		$chunks = $this->service->chunker->chunkDocument($text);
 
 		$this->assertIsArray($chunks);
 		$this->assertCount(1, $chunks);
@@ -1285,7 +1294,7 @@ class TextExtractionServiceTest extends TestCase {
 
 	public function testChunkDocumentNormalizesTextBeforeChunking(): void {
 		$text = "Hello\r\n\r\nWorld\r\n\r\n\r\n\r\nFoo";
-		$chunks = $this->service->chunkDocument($text);
+		$chunks = $this->service->chunker->chunkDocument($text);
 
 		// After cleanText: "Hello\n\nWorld\n\nFoo" — short text, single chunk.
 		$this->assertIsArray($chunks);
@@ -1295,7 +1304,7 @@ class TextExtractionServiceTest extends TestCase {
 
 	public function testChunkDocumentWithZeroOverlap(): void {
 		$text = str_repeat('A very long sentence with multiple words. ', 50);
-		$chunks = $this->service->chunkDocument($text, [
+		$chunks = $this->service->chunker->chunkDocument($text, [
 			'chunk_size' => 200,
 			'chunk_overlap' => 0,
 		]);
@@ -1307,7 +1316,7 @@ class TextExtractionServiceTest extends TestCase {
 	public function testChunkDocumentDefaultOptions(): void {
 		// Use default options (no explicit options passed).
 		$text = str_repeat('Default chunking test sentence. ', 80);
-		$chunks = $this->service->chunkDocument($text);
+		$chunks = $this->service->chunker->chunkDocument($text);
 
 		$this->assertIsArray($chunks);
 		$this->assertNotEmpty($chunks);
@@ -3142,7 +3151,7 @@ class TextExtractionServiceTest extends TestCase {
 	public function testChunkDocumentWithOnlyNullBytes(): void {
 		$text = "\0\0\0\0\0";
 		// After cleanText strips null bytes nothing is left to chunk.
-		$this->assertSame([], $this->service->chunkDocument($text));
+		$this->assertSame([], $this->service->chunker->chunkDocument($text));
 	}
 
 	// ────────────────────────────────────────────────────────

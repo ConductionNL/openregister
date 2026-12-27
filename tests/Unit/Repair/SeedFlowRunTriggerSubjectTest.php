@@ -75,6 +75,13 @@ final class SeedFlowRunTriggerSubjectTest extends TestCase {
 	private array $pages = [];
 
 	/**
+	 * The column lists the mapper was asked to select, one per page.
+	 *
+	 * @var array<int, array<int, string>>
+	 */
+	private array $columns = [];
+
+	/**
 	 * How many runs had been stored when each page was read.
 	 *
 	 * @var array<int, int>
@@ -128,6 +135,7 @@ final class SeedFlowRunTriggerSubjectTest extends TestCase {
 					$limit = $listing->limit;
 					$offset = $listing->offset;
 					$this->pages[] = [$limit, $offset];
+					$this->columns[] = $listing->columns;
 					$this->storedBeforePage[] = count($this->stored);
 					$index = 0;
 					if ($limit > 0) {
@@ -137,13 +145,15 @@ final class SeedFlowRunTriggerSubjectTest extends TestCase {
 					return ($pages[$index] ?? []);
 				}
 			);
-			$mapper->method('update')->willReturnCallback(
-				function (FlowRun $run): FlowRun {
+			$mapper->method('writeSubjects')->willReturnCallback(
+				function (FlowRun $run): bool {
 					$this->stored[] = $run;
 
-					return $run;
+					return true;
 				}
 			);
+			// 🔴 NEVER update(): it re-fires a finished run's terminal event.
+			$mapper->expects($this->never())->method('update');
 
 			$container->method('get')->willReturn($mapper);
 		}
@@ -287,15 +297,15 @@ final class SeedFlowRunTriggerSubjectTest extends TestCase {
 
 		$mapperThrows = $this->createMock(FlowRunMapper::class);
 		$mapperThrows->method('findAllRuns')->willReturn([$bad, $this->aRun('run-ok', 'obj-ok')]);
-		$mapperThrows->method('update')->willReturnCallback(
-			function (FlowRun $run): FlowRun {
+		$mapperThrows->method('writeSubjects')->willReturnCallback(
+			function (FlowRun $run): bool {
 				if ((string)$run->getUuid() === 'run-bad') {
 					throw new RuntimeException('row is locked');
 				}
 
 				$this->stored[] = $run;
 
-				return $run;
+				return true;
 			}
 		);
 
@@ -333,4 +343,56 @@ final class SeedFlowRunTriggerSubjectTest extends TestCase {
 
 		$this->assertStringContainsString('1 run(s)', implode(' ', $this->said));
 	}//end testItReportsHowManyItSeeded()
+
+	/**
+	 * Every page selects exactly the columns the step reads or writes.
+	 *
+	 * An exact list, so neither `*` nor a large JSON column (`log`, `context`, `items`, ...) can be added without this test going red.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/flow-run-subjects/spec.md
+	 */
+	public function testPagesSelectExactlyTheColumnsTheStepNeeds(): void {
+		$first = [];
+		for ($i = 0; $i < 500; $i++) {
+			$first[] = $this->aRun('run-' . $i, 'obj-' . $i);
+		}
+
+		$this->step([$first, []])->run($this->upgradeOutput());
+
+		$this->assertCount(2, $this->columns, 'every page is read with an explicit column list');
+		foreach ($this->columns as $columns) {
+			$this->assertEqualsCanonicalizing(
+				['id', 'uuid', 'subjects', 'subject_uuid', 'subject_register', 'subject_schema'],
+				$columns
+			);
+		}
+	}//end testPagesSelectExactlyTheColumnsTheStepNeeds()
+
+	/**
+	 * A run hydrated from those columns alone is written in `subjects` only.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/flow-run-subjects/spec.md
+	 */
+	public function testAPartialRunIsUpdatedInSubjectsOnly(): void {
+		$run = FlowRun::fromRow(
+			[
+				'id' => 7,
+				'uuid' => 'run-7',
+				'subjects' => null,
+				'subject_uuid' => 'obj-7',
+				'subject_register' => '3',
+				'subject_schema' => '9',
+			]
+		);
+
+		$this->step([[$run]])->run($this->upgradeOutput());
+
+		$this->assertCount(1, $this->stored);
+		$this->assertSame(['subjects'], array_keys($this->stored[0]->getUpdatedFields()));
+		$this->assertSame('obj-7', $this->stored[0]->getSubjects()['trigger']['uuid']);
+	}//end testAPartialRunIsUpdatedInSubjectsOnly()
 }//end class

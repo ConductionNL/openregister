@@ -120,6 +120,69 @@ final class WebhookVerificationProfile {
 	}//end fromConfig()
 
 	/**
+	 * The profile, then one profile per declared alternative credential, in order.
+	 *
+	 * `alternatives` is a list of objects that each replace only `credentialRef` and
+	 * `secretSelector`: the same receiver can accept deliveries signed with either of
+	 * two connections' secrets, such as an app's credential member and a plain secret.
+	 *
+	 * @param array<string, mixed> $config The trigger node's config.
+	 *
+	 * @return list<self>
+	 *
+	 * @throws InvalidArgumentException When the profile or an alternative is malformed.
+	 *
+	 * @spec openspec/changes/webhook-verification-alternatives/specs/flow-webhook-delivery/spec.md#requirement-a-webhook-trigger-may-verify-with-alternative-credentials
+	 */
+	public static function allFromConfig(array $config): array {
+		$profiles = [self::fromConfig(config: $config)];
+		$profile  = (array) WebhookTriggerOptions::objectOf(config: $config, key: self::KEY);
+		foreach (self::alternativesOf(profile: $profile) as $alternative) {
+			$profiles[] = self::fromConfig(config: [self::KEY => $alternative]);
+		}
+
+		return $profiles;
+	}//end allFromConfig()
+
+	/**
+	 * The declared alternatives, each merged over the profile.
+	 *
+	 * @param array<string, mixed> $profile The profile.
+	 *
+	 * @return list<array<string, mixed>>
+	 *
+	 * @throws InvalidArgumentException When `alternatives` is not a list of objects.
+	 */
+	private static function alternativesOf(array $profile): array {
+		$alternatives = ($profile['alternatives'] ?? []);
+		if (is_array($alternatives) === false || array_is_list($alternatives) === false) {
+			throw new InvalidArgumentException('The webhook verification profile\'s "alternatives" must be a list of objects.');
+		}
+
+		unset($profile['alternatives']);
+
+		return array_map(static fn (mixed $alternative): array => self::alternativeOf(profile: $profile, alternative: $alternative), $alternatives);
+	}//end alternativesOf()
+
+	/**
+	 * One alternative over the profile: only its credential and secret selector replace.
+	 *
+	 * @param array<string, mixed> $profile     The profile without its alternatives.
+	 * @param mixed                $alternative The declared alternative.
+	 *
+	 * @return array<string, mixed>
+	 *
+	 * @throws InvalidArgumentException When the alternative is not an object.
+	 */
+	private static function alternativeOf(array $profile, mixed $alternative): array {
+		if (is_array($alternative) === false || array_is_list($alternative) === true) {
+			throw new InvalidArgumentException('Each webhook verification alternative must be an object with a "credentialRef".');
+		}
+
+		return array_replace($profile, array_intersect_key($alternative, array_flip(['credentialRef', 'secretSelector'])));
+	}//end alternativeOf()
+
+	/**
 	 * The scheme, header and prefix a profile declares.
 	 *
 	 * @param array<string, mixed> $profile The profile.

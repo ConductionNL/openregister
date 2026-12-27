@@ -56,4 +56,20 @@ final class FlowReapRun {
 	public function cutoff(): DateTime {
 		return (clone $this->now)->modify('-' . $this->minutes . ' minutes');
 	}//end cutoff()
+
+	/**
+	 * The error a run reaped from `running` is failed with.
+	 *
+	 * @return string The reason, naming the stale window.
+	 *
+	 * @spec openspec/specs/flow-stale-runs/spec.md
+	 */
+	public function staleRunError(): string {
+		return sprintf(
+			'Abandoned: no worker pass has touched this run for over %d minutes, '
+			. 'so the pass that started it did not finish (a fatal, a timeout or a restart). '
+			. 'Retry it to run it again from the start.',
+			$this->minutes
+		);
+	}//end staleRunError()
 }//end class
