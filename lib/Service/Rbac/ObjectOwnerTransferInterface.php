@@ -43,10 +43,11 @@ interface ObjectOwnerTransferInterface extends ObjectOwnershipInterface {
 	 *
 	 * @throws \OCA\OpenRegister\Exception\NotAuthorizedException When nobody is signed in, or the rules refuse this caller the edit.
 	 *
-	 * @return array The outcome, as {@see transfer()} describes it.
+	 * @return array<string, mixed> The outcome, as {@see transfer()} describes it.
 	 *
 	 * @spec openspec/specs/object-ownership/spec.md
 	 */
+	#[\Override]
 	public function claim(OwnedRecord $record, ClaimReach $reach = ClaimReach::Record): array;
 
 	/**
@@ -119,5 +120,6 @@ interface ObjectOwnerTransferInterface extends ObjectOwnershipInterface {
 	 *
 	 * @spec openspec/specs/object-ownership/spec.md
 	 */
+	#[\Override]
 	public function reassign(array $identifiers, OwnershipReassignment $reassignment): array;
 }//end interface

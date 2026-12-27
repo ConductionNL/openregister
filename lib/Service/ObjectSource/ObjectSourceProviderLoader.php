@@ -50,6 +50,7 @@ final class ObjectSourceProviderLoader implements ObjectSourceProviderLoaderInte
 	 *
 	 * @return void
 	 */
+	#[\Override]
 	public function addProviders(array $providerClasses): void {
 		$this->registry->addLoader(
 			function (ObjectSourceRegistry $registry) use ($providerClasses): void {
