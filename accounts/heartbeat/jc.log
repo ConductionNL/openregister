@@ -926,5 +926,6 @@ pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present
 2026-12-27T16:01:09Z jc-6 start
 - pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-27T16:07:41Z jc-7 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-27T16:13:05Z jc-3 run-end 36m reason:other: last slice planninq#1741 (PR 1828) done after the earlier run-end line; no further buildable item stories:ConductionNL/planninq#1741
 - 2026-12-27T16:12:23Z jc-6 end ConductionNL/filinq#3303 PR #3307 approved and green, claim released, status in-review; reviews: launchpad#4896 approve, openregister#16943 approve, openregister#16881 changes (3 untested classes)
 - 2026-12-27T16:12:23Z jc-6 run-end 32m reason:other: no ready story fit (stackiq#3305 waits on #3255; dossiq coverage hunt found no scenario with a testable code path) stories:ConductionNL/filinq#3303
