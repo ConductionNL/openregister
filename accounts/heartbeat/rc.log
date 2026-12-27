@@ -738,3 +738,5 @@ pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=prese
 - 2026-12-27T06:26:37Z rc-6 run-end 24m reason:other: no reviewable PR left and no further buildable gap found with the tools at hand stories:ConductionNL/planninq#1812,ConductionNL/launchpad#4672
 2026-12-27T06:42:36Z rc-3 start
 pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
+- 2026-12-27T06:57:54Z rc-3 run-end 46m reason:other: stack built and collection diagnosed, fix next run stories:ConductionNL/integriq#5177
+2026-12-27T06:57:54Z rc-3 end ConductionNL/integriq#5177 diagnosed sub-flow outcome roll-up
