@@ -14,9 +14,9 @@ The system SHALL ship a `CalendarProvider` implementing `IntegrationProvider`. T
 
 #### Scenario: Provider not enabled when Calendar app is missing
 
-@e2e exclude registry and discovery contract with no screen of its own; asserted by phpunit:Service\Integration\IntegrationRegistryTest::testGetEnabledFiltersDisabledProviders and Capabilities\IntegrationsCapabilityTest::testAvailableReflectsInstalledApp
+@e2e exclude registry and discovery contract with no screen of its own; asserted by phpunit:Service\Integration\IntegrationRegistryTest::testGetEnabledFiltersDisabledProviders and Capabilities\IntegrationsCapabilityTest::testAvailableReflectsInstalledApp and Controller\IntegrationsControllerDescriptorGoldenTest::testShowAnswersOneDescriptorPerRoleOr404 (a registered provider that is not enabled answers its descriptor with enabled false; only an unregistered id is a 404)
 - **GIVEN** the NC Calendar app is not installed
 - **WHEN** `IntegrationRegistry::getEnabled()` is called
 - **THEN** the result MUST NOT include the calendar provider
-- **AND** `GET /api/integrations/calendar` MUST answer HTTP 200 with `enabled: false` and `available: false`
+- **AND** `GET /api/integrations/calendar` MUST answer HTTP 200 with the provider's descriptor carrying `enabled: false`
 - **AND** the OCS capabilities `integrations` block MUST list `calendar` with `enabled: false` and `available: false`, so a client can tell the integration exists but does not offer it

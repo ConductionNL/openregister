@@ -6,6 +6,6 @@ The scenario "Provider hidden when Calendar app is missing" says `GET /api/integ
 
 ## What changes
 
-MODIFIED `integration-calendar`: the scenario states the code's contract. `getEnabled()` leaves the provider out, and the endpoint and the capabilities report it with `enabled: false` and `available: false`. The scenario links to the unit tests that assert it. No code changes.
+MODIFIED `integration-calendar`: the scenario states the code's contract. `getEnabled()` leaves the provider out, and the endpoint answers its descriptor with `enabled: false`, and the capabilities list it with `enabled: false` and `available: false`. The scenario links to the unit tests that assert it. No code changes.
 
 Tracking story: ConductionNL/openregister#17807.
