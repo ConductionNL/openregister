@@ -681,6 +681,8 @@ pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present
 - 2026-12-27T03:23:55Z jc-4 run-end 39m reason:other: ran the ladder (handback accepted, 7 reviews posted, review queue empty at the end) and cleanup coverage slices until the 45 minute mark; no ready build story was free for a Sonnet worker stories:ConductionNL/decidiq#3237,ConductionNL/decidiq#3238,ConductionNL/thematiq#3757,ConductionNL/decidiq#3389
 2026-12-27T03:31:04Z jc-2 start
 pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
+- 2026-12-27T03:35:14Z jc-2 end ConductionNL/pipelinq#5728 PRs #5949 and #5950 (value-carrier tests); #17230, #16887, #16888 wait on main fixes #17875/#17444
+- 2026-12-27T03:35:14Z jc-2 run-end 15m reason:other: tool refusals on Bash twice, stopped after two slices stories:ConductionNL/pipelinq#5728
 2026-12-27T03:24:32Z jc-1 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
 - 2026-12-27T03:45:06Z jc-1 end ConductionNL/stackiq#3227 built (PR 3237); keepiq#2458 slices PRs 2560, 2562, 2563, 2566-2571, 2573, 2574, 2576-2582; opened keepiq#2564
 - 2026-12-27T03:45:06Z jc-1 run-end 22m reason:other: ladder run (no review waiting, no free build story for Sonnet, own red PRs wait on main fixes); built stackiq#3227 and 17 coverage slices on keepiq#2458 stories:ConductionNL/stackiq#3227,ConductionNL/keepiq#2458,ConductionNL/keepiq#2564
@@ -706,6 +708,8 @@ pat-check jc as=juanclaude-conduction verdict=NO-GRAPHQL write=WRITE
 - 2026-12-27T04:04:59Z jc-3 end ConductionNL/pipelinq#5957 PRs #5956 #5958 #5959 #5960 #5961 #5965 (unit tests for QuoteExpiryJob, ClientVcardController, EventCancellation, LeadBackfillSave, HandoverNodeShell, BearerJsonPost); buildiq#2700 (app-composition-bindings scenario); reviewed approve: pipelinq#5912 #5913 #5914, keepiq#2555, opencatalogi#3974, integriq#5423, larpinq#1499
 - 2026-12-27T04:04:59Z jc-3 run-end 35m reason:other: review queue empty, remaining untested pipelinq A-M files are value carriers; own red PRs openregister#16887/16888/17230 wait on main fixes #17875/#17444 stories:ConductionNL/pipelinq#5957,ConductionNL/pipelinq#5728,ConductionNL/buildiq#2605
 2026-12-27T04:06:49Z jc-7 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
+2026-12-27T04:35:00Z jc-6 end ConductionNL/openregister#18245 PR 18268 built; coverage slices larpinq#1508, filinq#3267, filinq#3268; 6 reviews posted (keepiq#2554, larpinq#1491, larpinq#1492, launchpad#4817, #4818, #4813, filinq#3252)
+- 2026-12-27T04:35:00Z jc-6 run-end 36m reason:other: review queue empty, three slices done, session wound down stories:ConductionNL/openregister#18245,ConductionNL/larpinq#1453,ConductionNL/filinq#3084
 2026-12-25T11:47:50Z jc-4 start
 - 2026-12-25T11:51:41Z jc-4 run-end 8m reason:other: auto mode blocked posting an APPROVE review and merge on larpinq#1297; claim released, no story built stories:none
 2026-12-25T22:45:20Z jc-4 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=default type=? graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-PAT
@@ -768,3 +772,6 @@ pat-check jc as=juanclaude-conduction verdict=NO-GRAPHQL write=WRITE
 - 2026-12-27T04:09:30Z jc-4 end ConductionNL/openregister#17037 slice PR #18238 (reply traits, 7 tests)
 - 2026-12-27T04:09:30Z jc-4 run-end 25m reason:other: review queue fully claimed by siblings, untested-class lists saturated; one coverage slice built stories:ConductionNL/openregister#17037
 2026-12-27T04:13:20Z jc-8 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
+2026-12-27T04:24:53Z jc-1 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
+2026-12-27T04:28:11Z jc-1 end ConductionNL/pipelinq#5728 slice PR #5980 (six value carriers)
+2026-12-27T04:28:11Z jc-1 run-end 20m reason:tool-limits(no phpunit) stories:ConductionNL/pipelinq#5728
