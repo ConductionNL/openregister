@@ -65,6 +65,8 @@ class OriginalRetentionJob extends TimedJob {
 	 * Service\Archival\self::RETAIN_PERMANENTLY_ALIASES, restated
 	 * so this Files job does not reach into the Compliance area.
 	 */
+	private const RETAIN_PERMANENTLY_ALIASES = ['retain_permanently', 'bewaren', 'blijvend_bewaren'];
+
 	/**
 	 * The status a row closes with per outcome; a failed delete keeps it scheduled.
 	 */
@@ -72,8 +74,6 @@ class OriginalRetentionJob extends TimedJob {
 		'gone'    => OriginalCustody::STATUS_GONE,
 		'deleted' => OriginalCustody::STATUS_DELETED,
 	];
-
-	private const RETAIN_PERMANENTLY_ALIASES = ['retain_permanently', 'bewaren', 'blijvend_bewaren'];
 
 	/**
 	 * Constructor.
