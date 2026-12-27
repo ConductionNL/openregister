@@ -53,7 +53,7 @@ class EmailLinkMessageIdBackfill {
 	 * Constructor.
 	 *
 	 * @param EmailLinkMessageIdsInterface $links The email links.
-	 * @param IDBConnection            $db    The database, for the Mail app's tables.
+	 * @param IDBConnection                $db    The database, for the Mail app's tables.
 	 */
 	public function __construct(
 		private readonly EmailLinkMessageIdsInterface $links,

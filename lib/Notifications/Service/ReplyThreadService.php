@@ -42,9 +42,9 @@ class ReplyThreadService implements ReplyThreadResolutionInterface {
 	/**
 	 * Constructor.
 	 *
-	 * @param EmailLinkMessageIdsInterface           $links    The recorded links.
-	 * @param ObjectOperationsInterface $objects  Reads an object under the caller's rights.
-	 * @param ReplyThreadResolver       $resolver The header rules.
+	 * @param EmailLinkMessageIdsInterface $links    The recorded links.
+	 * @param ObjectOperationsInterface    $objects  Reads an object under the caller's rights.
+	 * @param ReplyThreadResolver          $resolver The header rules.
 	 */
 	public function __construct(
 		private readonly EmailLinkMessageIdsInterface $links,

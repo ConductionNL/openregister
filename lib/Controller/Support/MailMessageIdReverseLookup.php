@@ -47,9 +47,9 @@ final class MailMessageIdReverseLookup {
 	/**
 	 * Constructor.
 	 *
-	 * @param EmailLinkMessageIdsInterface  $links   The email links, by `rfc_message_id`.
-	 * @param ObjectOperationsInterface $objects Reads an object under RBAC and tenancy.
-	 * @param LoggerInterface           $logger  Logger.
+	 * @param EmailLinkMessageIdsInterface $links   The email links, by `rfc_message_id`.
+	 * @param ObjectOperationsInterface    $objects Reads an object under RBAC and tenancy.
+	 * @param LoggerInterface              $logger  Logger.
 	 */
 	public function __construct(
 		private readonly EmailLinkMessageIdsInterface $links,
