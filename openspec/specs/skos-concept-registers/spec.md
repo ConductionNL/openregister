@@ -289,6 +289,7 @@ can never be filled correctly.
 - **THEN** the save fails with 422 naming the property
 
 #### Scenario: a scheme is a valid source
+@e2e exclude a validation rule with no screen of its own; asserted by phpunit:Service\Schemas\PropertyValidatorHandlerTest::testAConceptSchemeWithoutAnEnumIsAValidSource (a property naming a scheme in `x-openregister-concepts` with no `enum` passes the save-time property check)
 
 - **GIVEN** the same property with `x-openregister-concepts` naming a scheme and no `enum`
 - **WHEN** the schema is saved
