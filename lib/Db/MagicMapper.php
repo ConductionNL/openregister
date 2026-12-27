@@ -10779,35 +10779,9 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	}//end assertDeletable()
 
 	/**
-	 * Delete ObjectEntity from register+schema table.
+	 * Delete an object from its register+schema table.
 	 *
 	 * Supports both soft delete (sets _deleted field) and hard delete (removes from table).
-	 *
-	 * @param ObjectEntity $entity The object entity to delete.
-	 * @param Register $register The register context.
-	 * @param Schema $schema The schema context.
-	 * @param bool $hardDelete Whether to perform hard delete (false: soft delete).
-	 * @param bool $dispatchEvents Whether to dispatch events.
-	 *
-	 * @throws Exception If deletion fails.
-	 *
-	 * @return ObjectEntity The deleted object entity.
-	 */
-	#[\Override]
-	public function deleteObjectEntity(
-		ObjectEntity $entity,
-		Register $register,
-		Schema $schema,
-		bool $hardDelete,
-		bool $dispatchEvents,
-	): ObjectEntity {
-		$table = new RegisterSchema(register: $register, schema: $schema);
-		$delete = new MagicObjectDelete(entity: $entity, hardDelete: $hardDelete, dispatchEvents: $dispatchEvents);
-		return $this->deleteObjectIn(table: $table, delete: $delete);
-	}//end deleteObjectEntity()
-
-	/**
-	 * Delete an object from its register+schema table (see deleteObjectEntity()).
 	 *
 	 * @param RegisterSchema    $table  The register and schema whose table holds the object.
 	 * @param MagicObjectDelete $delete The object, hard or soft, and whether the delete is announced.
@@ -10816,6 +10790,7 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	 * @throws Exception If the delete fails or is refused.
 	 * @spec openspec/specs/object-lifecycle/spec.md
 	 */
+	#[\Override]
 	public function deleteObjectIn(RegisterSchema $table, MagicObjectDelete $delete): ObjectEntity {
 		if ($delete->dispatchEvents === true) {
 			$this->assertDeletable(entity: $delete->entity);
@@ -14904,12 +14879,9 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	private function timedDelete(Entity $entity, RegisterSchema $table): ObjectEntity {
 		return $this->timedQuery(
 			operation: 'delete',
-			run: fn () => $this->deleteObjectEntity(
-				entity: $entity,
-				register: $table->register,
-				schema: $table->schema,
-				hardDelete: true,
-				dispatchEvents: true
+			run: fn () => $this->deleteObjectIn(
+				table: $table,
+				delete: new MagicObjectDelete(entity: $entity, hardDelete: true, dispatchEvents: true)
 			),
 			table: fn (): string => $this->timedTableName(table: $table)
 		);
@@ -16534,21 +16506,38 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	 * @return array<int, array{registerId: int|string, schemaId: int|string}> The pairs.
 	 */
 	private function pairsInScope(?Register $register, ?Schema $schema): array {
-		$pairs = [];
-		foreach ($this->getAllRegisterSchemaPairs() as $pair) {
-			if ($register !== null && (int)$pair['registerId'] !== $register->getId()) {
-				continue;
-			}
-
-			if ($schema !== null && (int)$pair['schemaId'] !== $schema->getId()) {
-				continue;
-			}
-
-			$pairs[] = $pair;
-		}
-
-		return $pairs;
+		return array_values(
+			array_filter(
+				$this->getAllRegisterSchemaPairs(),
+				static fn (array $pair): bool => self::pairInRegister(pair: $pair, register: $register)
+					&& self::pairInSchema(pair: $pair, schema: $schema)
+			)
+		);
 	}//end pairsInScope()
+
+	/**
+	 * Whether a register+schema pair belongs to the register, or any register when none is given.
+	 *
+	 * @param array{registerId: int|string, schemaId: int|string} $pair     The pair.
+	 * @param Register|null                                       $register Register filter.
+	 *
+	 * @return bool
+	 */
+	private static function pairInRegister(array $pair, ?Register $register): bool {
+		return $register === null || (int)$pair['registerId'] === $register->getId();
+	}//end pairInRegister()
+
+	/**
+	 * Whether a register+schema pair belongs to the schema, or any schema when none is given.
+	 *
+	 * @param array{registerId: int|string, schemaId: int|string} $pair   The pair.
+	 * @param Schema|null                                         $schema Schema filter.
+	 *
+	 * @return bool
+	 */
+	private static function pairInSchema(array $pair, ?Schema $schema): bool {
+		return $schema === null || (int)$pair['schemaId'] === $schema->getId();
+	}//end pairInSchema()
 
 	/**
 	 * The sum of the counts in each pair's table; a table that cannot be counted is skipped.

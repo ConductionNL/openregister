@@ -121,17 +121,24 @@ final class SourceJson {
 	 * @spec openspec/changes/app-harvest-fetchers-and-flow-node/specs/data-sync-harvesting/spec.md
 	 */
 	private function harvest(array $fields): array {
-		return [
-			'application' => ($fields['application'] ?? null),
-			'config' => ($fields['config'] ?? null),
-			'runAs' => ($fields['runAs'] ?? null),
-			'schedule' => ($fields['schedule'] ?? null),
-			'flowId' => ($fields['flowId'] ?? null),
-			'identityProperty' => ($fields['identityProperty'] ?? null),
-			'protectedFields' => ($fields['protectedFields'] ?? null),
-			'provenance' => ($fields['provenance'] ?? null),
-			'conflictRules' => ($fields['conflictRules'] ?? null),
-			'maxItemsPerRun' => ($fields['maxItemsPerRun'] ?? null),
+		$keys = [
+			'application',
+			'config',
+			'runAs',
+			'schedule',
+			'flowId',
+			'identityProperty',
+			'protectedFields',
+			'provenance',
+			'conflictRules',
+			'maxItemsPerRun',
 		];
+
+		$harvest = [];
+		foreach ($keys as $key) {
+			$harvest[$key] = ($fields[$key] ?? null);
+		}
+
+		return $harvest;
 	}//end harvest()
 }//end class

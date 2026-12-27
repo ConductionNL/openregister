@@ -3829,6 +3829,7 @@ Service/Search/SearchDictionary.php,104,Service,Service,Service/Search/SearchDic
 Service/Search/SearchDictionaryProvider.php,188,Service,Service,Service/Search/SearchDictionaryProvider.php,0,,Core
 Service/Search/SearchTermNode.php,86,Service,Service,Service/Search/SearchTermNode.php,0,,Core
 Service/Search/SearchTermParser.php,251,Service,Service,Service/Search/SearchTermParser.php,0,,Core
+Service/Search/SearchTermTokenizer.php,,Service,,,,,Core
 Service/Search/SearchTermSqlCompiler.php,22,Service,Service,Service/Search/SearchTermSqlCompiler.php,0,,Core
 Service/Search/SnippetBuilder.php,107,Service,Service,Service/Search/SnippetBuilder.php,0,,Core
 Service/Search/VectorResultFilter.php,135,Service,Service,Service/Search/VectorResultFilter.php,0,,Search
@@ -4800,6 +4801,7 @@ Service/FlowJsonColumn.php,,Service,,,,,Integrations
 Service/FlowLinkPlatform.php,,Service,,,,,Integrations
 Service/FlowLinkServiceInterface.php,,Service,,,,,Integrations
 Service/FormLinkScope.php,,Service,,,,,Integrations
+Service/FormLinkNesting.php,,Service,,,,,Integrations
 Service/FormLinkServiceInterface.php,,Service,,,,,Integrations
 Service/FormsAppRows.php,,Service,,,,,Integrations
 Service/HoldOrder.php,,Service,,,,,Compliance
@@ -5368,6 +5370,7 @@ Db/SchemaMapper/ReferenceLoopCheck.php,29,Db,,,0,,Processes
 Db/SchemaMapper/SchemaDeclarationChecksEvent.php,14,Db,,,0,,Core
 Db/SchemaMapper/SchemaDeclarationOrder.php,43,Db,,,0,,Kernel
 Service/Configuration/SeedReferenceResolver.php,,Service,,,,,Configuration
+Service/Configuration/AppSchemaBySlug.php,,Service,,,,,Configuration
 Service/Configuration/StoredAppConfiguration.php,,Service,,,,,Configuration
 Service/Configuration/SeedSlugs.php,,Service,,,,,Configuration
 Service/Configuration/ListedObjectsPass.php,,Service,,,,,Configuration
@@ -6856,4 +6859,7 @@ Service/File/FilePublicationGuard.php,,Service,,,,,Files
 Service/File/FilePublishingParts.php,,Service,,,,,Files
 Service/File/RedactedCopyCustody.php,,Service,,,,,Files
 Db/Schema/JsonColumnValue.php,,Db,,,,,Kernel
+Controller/Support/DsarCaseResponses.php,,Controller,,,,,Compliance
+Controller/Support/DsarCaseSeams.php,,Controller,,,,,Compliance
+Controller/Support/DsarNewCasePayload.php,,Controller,,,,,Compliance
 Db/Schema/EnabledAnnotation.php,,Db,,,,,Kernel

@@ -120,24 +120,52 @@ class ObjectResourceProvider implements IProvider {
 			return [];
 		}
 
+		$card = $this->cardOf(ref: $ref);
+		if ($card === []) {
+			return [];
+		}
+
+		return self::richObject(resourceId: $resource->getId(), card: $card);
+	}//end getResourceRichObject()
+
+	/**
+	 * The collection entry for a card: type, id, name, link and icon.
+	 *
+	 * @param string               $resourceId The resource id.
+	 * @param array<string, mixed> $card       The reference card.
+	 *
+	 * @return array<string, string>
+	 */
+	private static function richObject(string $resourceId, array $card): array {
+		return [
+			'type' => self::TYPE,
+			'id' => $resourceId,
+			'name' => (string)($card['title'] ?? ''),
+			'link' => (string)($card['url'] ?? ''),
+			'iconUrl' => (string)($card['icon_url'] ?? ''),
+		];
+	}//end richObject()
+
+	/**
+	 * The rich object card the reference formatter builds for the object's API URL, or [] when it has none.
+	 *
+	 * @param array{register: int, schema: int, uuid: string} $ref The parsed resource id.
+	 *
+	 * @return array<string, mixed> The card.
+	 */
+	private function cardOf(array $ref): array {
 		$reference = $this->formatter->buildReference(
 			referenceText: $this->urls->getAbsoluteURL(
 				'/apps/openregister/api/v1/objects/' . $ref['register'] . '/' . $ref['schema'] . '/' . $ref['uuid']
 			)
 		);
 		$card = $reference?->getRichObject();
-		if (is_array($card) === false || $card === []) {
+		if (is_array($card) === false) {
 			return [];
 		}
 
-		return [
-			'type' => self::TYPE,
-			'id' => $resource->getId(),
-			'name' => (string)($card['title'] ?? ''),
-			'link' => (string)($card['url'] ?? ''),
-			'iconUrl' => (string)($card['icon_url'] ?? ''),
-		];
-	}//end getResourceRichObject()
+		return $card;
+	}//end cardOf()
 
 	/**
 	 * Whether a user may see the object in a collection: the read path's answer.
@@ -160,6 +188,17 @@ class ObjectResourceProvider implements IProvider {
 			return false;
 		}
 
+		return $this->isReadable(ref: $ref);
+	}//end canAccessResource()
+
+	/**
+	 * Whether the read path returns the referenced object to the signed-in user.
+	 *
+	 * @param array{register: int, schema: int, uuid: string} $ref The parsed resource id.
+	 *
+	 * @return bool
+	 */
+	private function isReadable(array $ref): bool {
 		try {
 			$object = $this->objects->find(
 				id: $ref['uuid'],
@@ -172,7 +211,7 @@ class ObjectResourceProvider implements IProvider {
 		}
 
 		return $object !== null;
-	}//end canAccessResource()
+	}//end isReadable()
 
 	/**
 	 * Whether a user is given and is the one signed in.
