@@ -984,3 +984,15 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 2026-12-27T17:50:53Z bb-7 end ConductionNL/buildiq#2604 first-paint spec fixed (4d1f8112), 10 more specs green, offline-app and nc-dashboard-widgets next
 - 2026-12-27T17:50:53Z bb-7 run-end 44m reason:other: time used, story continues stories:ConductionNL/buildiq#2604
 2026-12-27T17:45:00Z bb-1 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-27T17:56:52Z bb-3 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-27T17:51:39Z bb-2 start
+pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-27T18:00:15Z bb-2 progress dossiq#10404 nextcloud-vue#3720 dossiq#10645
+2026-12-27T18:10:26Z bb-2 progress shillinq#4222 slices 4694 4695 4701 4702 4703 4707
+2026-12-27T18:09:34Z bb-1 end ConductionNL/opencatalogi#4011 PR #4023 (failed-import notification opens the publication); review: launchpad#4914,4915,4917,4918,4919,4921,4922,4923,4924, keepiq#2663,2664, openregister#18779 approved; shillinq#4222 slice PR #4704
+- 2026-12-27T18:09:34Z bb-1 run-end 24m reason:other: reviews and stories done, 45 minutes used stories:opencatalogi#4011,shillinq#4222
+2026-12-27T18:10:54Z bb-8 end ConductionNL/.github#1176 nextcloud/tables#3427 on ConductionNL/tables#125 (head ada2c90b): links, quick links, tile and menu widgets, one link item shape read by all five server paths, scheme links by uuid; checked live; claim kept
+- 2026-12-27T18:10:54Z bb-8 run-end 40m reason:story-done-next-taken stories:ConductionNL/.github#1176 reviews:keepiq#2509,launchpad#4755,buildiq#2718,stackiq#3342,buildiq#2721,launchpad#4930,launchpad#4932,dossiq#10647,shillinq#4693,dossiq#10646,shillinq#4692(fixed)
+2026-12-27T18:12:17Z bb-5 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-27T18:18:43Z bb-6 start
+pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
