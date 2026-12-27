@@ -934,7 +934,7 @@ class TextExtractionService implements TextExtractionServiceInterface {
 	private function dueObjectStamp(ExtractionTarget $target, bool $forceReExtract): ?SourceStamp {
 		$sourceTimestamp = $target->object->getUpdated()?->getTimestamp() ?? time();
 		$stamp           = new SourceStamp(sourceType: 'object', sourceId: $target->objectId(), timestamp: $sourceTimestamp);
-		if ($this->isObjectUpToDate(stamp: $stamp, forceReExtract: $forceReExtract) === true) {
+		if ($this->isObjectUpToDate(target: $target, stamp: $stamp, forceReExtract: $forceReExtract) === true) {
 			return null;
 		}
 
@@ -944,16 +944,17 @@ class TextExtractionService implements TextExtractionServiceInterface {
 	/**
 	 * Whether the object's chunks are up to date, so extraction is skipped; never when forced.
 	 *
-	 * @param SourceStamp $stamp          The object and the time it was last updated.
-	 * @param bool        $forceReExtract Whether re-extraction is forced.
+	 * @param ExtractionTarget $target         The object to extract.
+	 * @param SourceStamp      $stamp          The object and the time it was last updated.
+	 * @param bool             $forceReExtract Whether re-extraction is forced.
 	 *
 	 * @return bool True when the object is skipped.
 	 *
 	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) Boolean flag needed for force re-extraction behavior
 	 */
-	private function isObjectUpToDate(SourceStamp $stamp, bool $forceReExtract): bool {
-		$isUpToDate = $this->isSourceUpToDate(stamp: $stamp, forceReExtract: $forceReExtract);
-		if ($forceReExtract === true || $isUpToDate === false) {
+	private function isObjectUpToDate(ExtractionTarget $target, SourceStamp $stamp, bool $forceReExtract): bool {
+		// A forced re-extraction ignores the stored chunks, so they are not read.
+		if ($forceReExtract === true || $this->objectChunksCurrent(target: $target, timestamp: $stamp->timestamp) === false) {
 			return false;
 		}
 
@@ -963,6 +964,29 @@ class TextExtractionService implements TextExtractionServiceInterface {
 		);
 		return true;
 	}//end isObjectUpToDate()
+
+	/**
+	 * Whether an object's chunks are at least as new as the object, read by its uuid.
+	 *
+	 * An object without a uuid falls back to its numeric id, which is all it has.
+	 *
+	 * @param ExtractionTarget $target    The object to extract.
+	 * @param int              $timestamp The object's modification timestamp.
+	 *
+	 * @return bool True when its newest chunk is not older than the object.
+	 *
+	 * @spec openspec/changes/text-extraction-object-chunk-key/specs/text-extraction/spec.md
+	 */
+	private function objectChunksCurrent(ExtractionTarget $target, int $timestamp): bool {
+		$objectUuid = (string) ($target->object->getUuid() ?? '');
+		if ($objectUuid === '') {
+			$latest = $this->chunkMapper->getLatestUpdatedTimestamp(sourceType: 'object', sourceId: $target->objectId());
+			return $latest !== null && $latest >= $timestamp;
+		}
+
+		$latest = $this->chunkMapper->objectChunks()->latestUpdate(objectUuid: $objectUuid);
+		return $latest !== null && $latest >= $timestamp;
+	}//end objectChunksCurrent()
 
 	/**
 	 * Load the object to extract, or null when it was deleted after the job was queued.

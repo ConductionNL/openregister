@@ -122,6 +122,10 @@ class TextExtractionServiceExtractObjectGoldenTest extends TestCase {
 		$objectChunks->method('delete')->willReturnCallback(function (string $objectUuid): void {
 			$this->calls[] = ['chunk.delete', 'object', $objectUuid];
 		});
+		$objectChunks->method('latestUpdate')->willReturnCallback(function (string $objectUuid) use ($s) {
+			$this->calls[] = ['chunk.latest', 'object', $objectUuid];
+			return $s['latest'];
+		});
 		$chunkMapper->method('objectChunks')->willReturn($objectChunks);
 		$chunkMapper->method('insert')->willReturnCallback(function (Chunk $chunk) {
 			$row = $chunk->jsonSerialize();
