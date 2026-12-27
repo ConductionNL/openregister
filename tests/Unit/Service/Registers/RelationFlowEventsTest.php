@@ -42,9 +42,9 @@ final class RelationFlowEventsTest extends TestCase {
 	 * @return RelationFlowEvents
 	 */
 	private function events(): RelationFlowEvents {
-		$dispatcher = $this->createMock(IEventDispatcher::class);
+		$dispatcher = $this->createMock(originalClassName: IEventDispatcher::class);
 		$dispatcher->method('dispatchTyped')->willReturnCallback(
-			function (Event $event): void {
+			callback: function (Event $event): void {
 				$this->dispatched[] = $event;
 			}
 		);
@@ -59,20 +59,20 @@ final class RelationFlowEventsTest extends TestCase {
 	 */
 	public function testADecisionUpdateCarriesTheRelationItsChangesAndTheActor(): void {
 		$relation = new EntityRelation();
-		$actor    = $this->createMock(IUser::class);
+		$actor    = $this->createMock(originalClassName: IUser::class);
 		$changes  = ['skipAnonymization' => ['previous' => false, 'new' => true]];
 
 		$this->events()->entityRelationDecisionUpdated(
 			update: new RelationDecisionUpdate(relation: $relation, changedFields: $changes, actingUser: $actor)
 		);
 
-		$this->assertCount(1, $this->dispatched);
+		$this->assertCount(expectedCount: 1, haystack: $this->dispatched);
 		$event = $this->dispatched[0];
-		$this->assertInstanceOf(EntityRelationDecisionUpdatedEvent::class, $event);
-		$this->assertSame($relation, $event->getRelation());
-		$this->assertSame($changes, $event->getChangedFields());
-		$this->assertSame($actor, $event->getActingUser());
-		$this->assertTrue($event->isSkipAnonymizationActivated());
+		$this->assertInstanceOf(expected: EntityRelationDecisionUpdatedEvent::class, actual: $event);
+		$this->assertSame(expected: $relation, actual: $event->getRelation());
+		$this->assertSame(expected: $changes, actual: $event->getChangedFields());
+		$this->assertSame(expected: $actor, actual: $event->getActingUser());
+		$this->assertTrue(condition: $event->isSkipAnonymizationActivated());
 	}//end testADecisionUpdateCarriesTheRelationItsChangesAndTheActor()
 
 	/**
@@ -87,12 +87,12 @@ final class RelationFlowEventsTest extends TestCase {
 			$events->entityRelationDecisionUpdated(
 				update: new RelationDecisionUpdate(relation: new Register(), changedFields: [], actingUser: null)
 			);
-			$this->fail('A register was accepted as an entity relation.');
+			$this->fail(message: 'A register was accepted as an entity relation.');
 		} catch (InvalidArgumentException $error) {
-			$this->assertStringContainsString('EntityRelationInterface', $error->getMessage());
+			$this->assertStringContainsString(needle: 'EntityRelationInterface', haystack: $error->getMessage());
 		}
 
-		$this->assertSame([], $this->dispatched);
+		$this->assertSame(expected: [], actual: $this->dispatched);
 	}//end testAnEntityThatIsNotARelationIsRefused()
 
 	/**
@@ -105,11 +105,11 @@ final class RelationFlowEventsTest extends TestCase {
 			ending: (new FlowRunEnding(runUuid: 'run-1', status: 'failed'))->withFailedWrites(count: 3)
 		);
 
-		$this->assertCount(1, $this->dispatched);
+		$this->assertCount(expectedCount: 1, haystack: $this->dispatched);
 		$event = $this->dispatched[0];
-		$this->assertInstanceOf(FlowRunTerminalEvent::class, $event);
-		$this->assertSame('run-1', $event->getRunUuid());
-		$this->assertSame('failed', $event->getStatus());
-		$this->assertSame(3, $event->getFailedWrites());
+		$this->assertInstanceOf(expected: FlowRunTerminalEvent::class, actual: $event);
+		$this->assertSame(expected: 'run-1', actual: $event->getRunUuid());
+		$this->assertSame(expected: 'failed', actual: $event->getStatus());
+		$this->assertSame(expected: 3, actual: $event->getFailedWrites());
 	}//end testATerminalRunCarriesItsStatusAndFailedWrites()
 }//end class
