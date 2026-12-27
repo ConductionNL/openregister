@@ -297,26 +297,25 @@ class DsarDpiaDetectionJob extends TimedJob {
 	 * @return array{groupsTriggered: int, flagged: int, errors: int} The partition's outcome.
 	 */
 	private function detectPartition(array $cases, DateTimeImmutable $now): array {
-		$outcome = ['groupsTriggered' => 0, 'flagged' => 0, 'errors' => 0];
 		$config = $this->detectionConfigFor(case: $cases[0]);
 		if ($config === null) {
-			return $outcome;
+			return ['groupsTriggered' => 0, 'flagged' => 0, 'errors' => 0];
 		}
 
 		$groups = $this->detectionService->detect(request: new DpiaDetectionRequest(cases: $cases, config: $config, now: $now));
-		return $this->flagGroups(groups: $groups, config: $config, outcome: $outcome);
+		return $this->flagGroups(groups: $groups, config: $config);
 	}//end detectPartition()
 
 	/**
-	 * Flag every triggering group and add the counts to the partition's outcome.
+	 * Flag every triggering group and count the outcome.
 	 *
-	 * @param array<int, array<string, mixed>>                       $groups  The triggering groups.
-	 * @param array<string, mixed>                                   $config  The pack's detection block.
-	 * @param array{groupsTriggered: int, flagged: int, errors: int} $outcome The outcome so far.
+	 * @param array<int, array<string, mixed>> $groups The triggering groups.
+	 * @param array<string, mixed>             $config The pack's detection block.
 	 *
 	 * @return array{groupsTriggered: int, flagged: int, errors: int} The partition's outcome.
 	 */
-	private function flagGroups(array $groups, array $config, array $outcome): array {
+	private function flagGroups(array $groups, array $config): array {
+		$outcome = ['groupsTriggered' => 0, 'flagged' => 0, 'errors' => 0];
 		foreach ($groups as $group) {
 			$outcome['groupsTriggered']++;
 			$flagged = $this->flagGroup(group: $group, config: $config);
