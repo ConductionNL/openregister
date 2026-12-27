@@ -2322,6 +2322,7 @@ Service/ConditionMatcher.php,222,Service,Access,Access/Service/ConditionMatcher.
 Service/Confidentiality/ConfidentialityAnnotationValidator.php,182,Service,Access,Access/Service/Confidentiality/ConfidentialityAnnotationValidator.php,0,,Core
 Service/Confidentiality/ConfidentialityReadGate.php,188,Service,Access,Access/Service/Confidentiality/ConfidentialityReadGate.php,0,,Core
 Service/Confidentiality/ConfidentialityRule.php,369,Service,Access,Access/Service/Confidentiality/ConfidentialityRule.php,0,,Core
+Service/Confidentiality/ReleaseMoment.php,59,Service,,,,,Core
 Service/Config/BrokerIdentity.php,22,Service,Integrations,Integrations/Service/Config/BrokerIdentity.php,0,,Configuration
 Service/Config/BundleCrossingGuard.php,36,Service,Configuration,Configuration/Service/Config/BundleCrossingGuard.php,0,,Configuration
 Service/Config/BundleSigner.php,94,Service,Integrations,Integrations/Service/Config/BundleSigner.php,0,,Configuration
@@ -4312,7 +4313,6 @@ Service/SchemaImport/UpstreamVersion.php,23,Service,Service,Service/Service/Sche
 Service/SchemaImport/SnapshotProvenanceMigration.php,46,Service,Service,Service/Service/SchemaImport/SnapshotProvenanceMigration.php,0,,Core
 Service/Schemas/,,Service,,,,,Core
 Service/Schemas/PropertyValidatorHandlerInterface.php,,Service,,,,,Kernel
-Service/Schemas/PropertyDeleteAndLanguageRules.php,,Service,,,,,Core
 Service/Schemas/RetentionAnnotationValidator.php,,Service,,,,,Core
 Service/Search/,,Service,,,,,Core
 Service/Security/,,Service,,,,,Core
@@ -4457,7 +4457,6 @@ Db/FlowLinkMapperInterface.php,,Db,,,,,Integrations
 Db/FlowMapperInterface.php,,Db,,,,,Processes
 Db/FlowRun/FlowRunFieldTypes.php,,Db,,,,,Processes
 Db/FlowRun/FlowRunMapperSupport.php,,Db,,,,,Processes
-Db/FlowRun/FlowRunTerminalItems.php,,Db,,,,,Processes
 Db/FlowRunFilter.php,,Db,,,,,Processes
 Db/FlowRunListing.php,,Db,,,,,Processes
 Db/FlowRunQueueExpiry.php,,Db,,,,,Processes
@@ -4847,7 +4846,6 @@ Service/PropertyRbacCaller.php,,Service,,,,,Core
 Service/PropertyRbacHandlerInterface.php,,Service,,,,,Core
 Service/PropertyRbacRules.php,,Service,,,,,Core
 Service/PropertyTranslation.php,,Service,,,,,Configuration
-Service/PropertyTranslator.php,,Service,,,,,Configuration
 Service/PropertyWriteCheck.php,,Service,,,,,Core
 Service/ProtectedCarryForward.php,,Service,,,,,Core
 Service/ProtectedPropertyRead.php,,Service,,,,,Core
@@ -4975,6 +4973,7 @@ Exception/DatabaseErrorChain.php,,Exception,,,,,Kernel
 Repair/ReportReferenceLoopSchemas.php,,Repair,,,,,Processes
 Repair/WithholdRevealValuesFromRelations.php,,Repair,,,,,Platform
 Service/Retention/ExpiryDeclaration.php,,Service,,,,,Kernel
+Service/Retention/ExpiryDeclarationFaults.php,148,Service,,,,,Kernel
 Service/Retention/ExpiredObjectSources.php,,Service,,,,,Core
 Service/Retention/ExpiredObjectReader.php,,Service,,,,,Core
 Service/Retention/ExpiredObjectStore.php,,Service,,,,,Core
@@ -5411,6 +5410,7 @@ Controller/Support/WebhookRepliesTrait.php,,Controller,,,,,Integrations
 Controller/Support/WebhookRetries.php,,Controller,,,,,Integrations
 Controller/Support/WebhookTestDelivery.php,,Controller,,,,,Integrations
 Service/Webhook/OwnedWebhookValidator.php,,Service,,,,,Integrations
+Service/Webhook/OwnedWebhookFieldRules.php,170,Service,,,,,Integrations
 Service/Webhook/OwnedObjectReader.php,,Service,,,,,Integrations
 Service/Webhook/WebhookMappingRunner.php,,Service,,,,,Integrations
 Service/Webhook/WebhookPayloadBuilder.php,,Service,,,,,Integrations
@@ -5470,6 +5470,7 @@ Service/Observability/RequestMetricsStore.php,,Service,,,,,Integrations
 Service/Observability/MetricLabels.php,,Service,,,,,Integrations
 Service/Observability/MetricTally.php,,Service,,,,,Integrations
 Service/Observability/RequestMetricsRecorder.php,,Service,,,,,Integrations
+Service/Observability/RequestMetricKeyPart.php,72,Service,,,,,Integrations
 Service/Observability/MetricCounter.php,,Service,,,,,Integrations
 Service/Observability/RequestMetricsProvider.php,,Service,,,,,Integrations
 Service/Observability/RouteTemplates.php,,Service,,,,,Integrations
@@ -6741,7 +6742,6 @@ Listener/DeclaredFlowParts.php,,Listener,,,,,Processes
 Listener/DeclaredFlowRights.php,,Listener,,,,,Processes
 Controller/Support/SchemaImportPersister.php,,Controller,,,,,Core
 Controller/Support/SchemaImportSource.php,,Controller,,,,,Core
-Controller/Support/ObjectShareLinkThrottle.php,,Controller,,,,,Kernel
 Controller/Support/RegisterDescriptorControllerServices.php,,Controller,,,,,Configuration
 Controller/Support/PreferencesControllerServices.php,,Controller,,,,,Configuration
 Controller/Support/PreferencesUserValues.php,,Controller,,,,,Kernel
@@ -6756,8 +6756,6 @@ Service/Configuration/DescriptorConfigIdsInterface.php,,Service,,,,,Kernel
 Controller/Support/AdministratorOnlyGate.php,,Controller,,,,,Kernel
 Controller/Support/ConfigurationWriteData.php,,Controller,,,,,Configuration
 Controller/Support/ObjectActionSelectionAnswers.php,,Controller,,,,,Processes
-Controller/Support/PreferencesControllerServices.php,,Controller,,,,,Configuration
-Controller/Support/RegisterDescriptorControllerServices.php,,Controller,,,,,Configuration
 Controller/Support/SetupControllerServices.php,,Controller,,,,,Configuration
 Listener/Support/NotifyPushPlatform.php,,Listener,,,,,Platform
 Listener/Support/PushSlugResolver.php,,Listener,,,,,Platform
@@ -6780,11 +6778,9 @@ Controller/Support/RequestIntParam.php,,Controller,,,,,Core
 Controller/Support/SchemaConversionPreview.php,,Controller,,,,,Core
 Db/MagicMapper/ArchivedLens.php,,Db,,,,,Core
 Db/MagicMapper/OrganisationBoundaryRules.php,,Db,,,,,Core
-Db/TaskMapperInterface.php,,Db,,,,,Processes
 Files/Service/TextExtraction/EntityVocabulary.php,,Files,,,,,Files
 Search/ObjectsSchemaTarget.php,,Search,,,,,Search
 Search/SearchableSchemaIds.php,,Search,,,,,Search
-Service/ConditionMatcherInterface.php,,Service,,,,,Core
 Service/Import/NocoDbApiReader.php,,Service,,,,,Configuration
 Service/Rbac/LinkShareRecords.php,,Service,,,,,Core
 Service/Rbac/ObjectFolderShares.php,,Service,,,,,Core
