@@ -60,8 +60,8 @@ ObjectEntity-compatible methods added to MagicMapper for UnifiedObjectMapper int
 - 'insertObjectEntity()' - Insert ObjectEntity into magic table
 - 'updateObjectEntity()' - Update ObjectEntity in magic table
 - 'deleteObjectEntity()' - Soft/hard delete support
-- 'lockObjectEntity()' - Lock object in magic table
-- 'unlockObjectEntity()' - Unlock object in magic table
+- 'lockIn()' - Lock object in magic table
+- 'unlockIn()' - Unlock object in magic table
 
 ### 2. Configuration System
 

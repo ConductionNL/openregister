@@ -13,6 +13,7 @@
 
 namespace OCA\OpenRegister\Tests\Db;
 
+use OCA\OpenRegister\Db\MagicMapper\MagicObjectLock;
 use OCA\OpenRegister\Db\MagicMapper\MagicIdentifierFind;
 use OCA\OpenRegister\Kernel\Contracts\ListQuery;
 use OCA\OpenRegister\Db\MagicMapper;
@@ -2042,7 +2043,7 @@ class MagicMapperIntegrationTest extends TestCase {
 
 		// Lock requires a logged-in user - exercises the code path up to the exception
 		$this->expectException(\Exception::class);
-		$this->mapper->lockObjectEntity($inserted, $register, $schema, 3600);
+		$this->mapper->lockIn(new RegisterSchema($register, $schema), new MagicObjectLock($inserted, 3600));
 	}
 
 	// =========================================================================
