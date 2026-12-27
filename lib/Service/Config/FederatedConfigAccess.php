@@ -100,7 +100,7 @@ class FederatedConfigAccess implements FederatedConfigAccessInterface {
 	 *
 	 * @return boolean Whether allowed.
 	 */
-	private function isAllowed(?IUser $user, string $key): bool {
+	private function isAllowed(IUser|null $user, string $key): bool {
 		if ($user === null) {
 			return false;
 		}
@@ -116,7 +116,18 @@ class FederatedConfigAccess implements FederatedConfigAccessInterface {
 			return false;
 		}
 
-		$allowed = array_filter(array_map('trim', explode(',', $raw)));
+		return $this->inAnyGroup(user: $user, allowed: array_filter(array_map('trim', explode(',', $raw))));
+	}//end isAllowed()
+
+	/**
+	 * Whether the user is in one of the nominated groups.
+	 *
+	 * @param IUser              $user    The user.
+	 * @param array<int, string> $allowed The nominated group ids.
+	 *
+	 * @return bool
+	 */
+	private function inAnyGroup(IUser $user, array $allowed): bool {
 		foreach ($this->groupManager->getUserGroupIds($user) as $groupId) {
 			if (in_array($groupId, $allowed, true) === true) {
 				return true;
@@ -124,5 +135,5 @@ class FederatedConfigAccess implements FederatedConfigAccessInterface {
 		}
 
 		return false;
-	}//end isAllowed()
+	}//end inAnyGroup()
 }//end class
