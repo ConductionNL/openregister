@@ -432,12 +432,36 @@ pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=prese
 2026-12-27T11:15:25Z rn-7 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-27T11:24:13Z rn-8 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-27T11:23:56Z rn-5 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-27T12:15:11Z rn-5 end ConductionNL/shillinq#4559 reviewed pipelinq#6097 (approved); verified gate 122 green on shillinq#4574 head 2c13abbd after parallel sibling fixes
+- 2026-12-27T12:15:11Z rn-5 run-end 52m reason:other: review queue emptied by siblings, shillinq#4559 maintainability fix landed by a parallel run first stories:ConductionNL/shillinq#4559,ConductionNL/pipelinq#6097
 2026-12-27T11:30:09Z rn-3 end ConductionNL/thematiq#3892 draft PR #3893 (fix pushed, dark core-apps screenshot still to do: Calendar is not in the sandbox stack)
 2026-12-27T11:30:09Z rn-3 end ConductionNL/stackiq#3027 slices #3264 #3265 #3268 #3269 #3270 #3271 #3272 #3273 #3274 into feature/test-coverage
 - 2026-12-27T11:30:09Z rn-3 run-end 43m reason:other: 45 minutes used, review queue empty at the end stories:ConductionNL/thematiq#3892,ConductionNL/stackiq#3027
+2026-12-27T11:34:11Z rn-1 start
+pat-check rn as=reinecluade-conduction verdict=NO-GRAPHQL
+2026-12-27T11:41:14Z rn-2 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-27T12:27:52Z rn-2 end ConductionNL/shillinq#4559 gate 122 green on PR 4574 head 2c13abbd (shared work with a sibling run)
+- 2026-12-27T12:27:52Z rn-2 run-end 55m reason:other: 45 minutes used, review queue empty, no own PR needed work stories:ConductionNL/shillinq#4559
+2026-12-27T12:00:41Z rn-7 end ConductionNL/nextcloud-vue#3662 planninq and decidiq swept with data, opencatalogi without; listbox name fix in planninq#1816
+- 2026-12-27T12:00:41Z rn-7 run-end 46m reason:other: 45-minute budget used stories:ConductionNL/nextcloud-vue#3662
 2026-12-27T11:34:11Z rn-1 start
 pat-check rn as=reinecluade-conduction verdict=NO-GRAPHQL
 2026-12-27T11:56:12Z rn-1 end ConductionNL/pipelinq#5957 slices AvgRequestMapping (#6098), BrpClientStamping (#6099) into feature/test-coverage
 2026-12-27T11:56:12Z rn-1 end ConductionNL/portaliq#5083 slices #5578 #5580 #5581 #5582 into feature/test-coverage; reviews learniq#3748 and filinq#3285 approved
 - 2026-12-27T11:56:12Z rn-1 run-end 45m reason:other: review queue empty, coverage slices pushed, stale scenario found and noted on the story stories:ConductionNL/pipelinq#5957,ConductionNL/portaliq#5083
 2026-12-27T11:55:12Z rn-4 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-27T12:04:49Z rn-8 end ConductionNL/shillinq#4559 PR #4574 at 2c13abbd: gate 122 from 33 findings to 0 locally, sibling commits merged; reviews portaliq#5573 approved, pipelinq#6094 fixed, humaniq#1854 approved
+- 2026-12-27T12:04:49Z rn-8 run-end 41m reason:other: ladder worked to an empty review queue, own story pushed and CI green so far stories:ConductionNL/shillinq#4559,ConductionNL/portaliq#5573,ConductionNL/pipelinq#6094,ConductionNL/humaniq#1854
+2026-12-27T12:09:37Z rn-5 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-27T12:09:27Z rn-6 start
+pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-27T12:12:46Z rn-6 end ConductionNL/integriq#5160 PR #5525 pdok-adapter links
+- 2026-12-27T12:12:46Z rn-6 run-end 15m reason:other: short run, one coverage slice pushed; stack for the env sweep story missing stories:ConductionNL/integriq#5160
+2026-12-27T12:15:12Z rn-5 end ConductionNL/pipelinq#5603 slice callback-management PR 6101; reviewed portaliq#5320 (approved)
+- 2026-12-27T12:15:12Z rn-5 run-end 30m reason:other: ladder reached cleanup streams, pipelinq A-M coverage story found complete, one spec slice PR stories:ConductionNL/pipelinq#5957,ConductionNL/pipelinq#5603
+2026-12-27T12:16:10Z rn-7 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-27T12:23:32Z rn-4 end ConductionNL/filinq#3084 six scenario-link slices as PRs #3294 to #3299; also reviewed integriq#5512, launchpad#4867/4868/4870/4871, hermiq#2803, pipelinq#6100, humaniq#1856/1857, larpinq#1518, openregister#18755; fixed the conflict on launchpad#4856; accepted openregister#18735
+- 2026-12-27T12:26:05Z rn-4 run-end 32m reason:other: review queue empty or claimed by others at the end, no untaken ladder item left that fits the time stories:ConductionNL/filinq#3084
+2026-12-27T12:23:06Z rn-8 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-27T12:34:12Z rn-1 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-27T12:41:12Z rn-2 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
