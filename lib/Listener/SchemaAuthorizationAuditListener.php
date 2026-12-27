@@ -102,13 +102,7 @@ class SchemaAuthorizationAuditListener implements IEventListener {
 	 * @return AuditTrail The row.
 	 */
 	private function row(Schema $schema, array $before, array $after): AuditTrail {
-		$user = $this->userSession->getUser();
-
-		$row = new AuditTrail();
-		$row->setUuid(Uuid::v4()->toRfc4122());
-		$row->setAction(self::ACTION);
-		$row->setUser($user?->getUID() ?? 'system');
-		$row->setUserName($user?->getDisplayName() ?? 'System');
+		$row = $this->actorRow();
 		$row->setSchema($schema->getId());
 		$row->setSchemaUuid($schema->getUuid());
 		$row->setChanged(
@@ -117,10 +111,29 @@ class SchemaAuthorizationAuditListener implements IEventListener {
 				'authorization' => ['old' => $before, 'new' => $after],
 			]
 		);
-		$row->setCreated(new DateTime());
 
 		return $row;
 	}//end row()
+
+	/**
+	 * A new audit row with its id, action, actor and moment: the session user, or the system.
+	 *
+	 * @return AuditTrail The row, without the schema and the change.
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) Uuid::v4() is the library's named constructor.
+	 */
+	private function actorRow(): AuditTrail {
+		$user = $this->userSession->getUser();
+
+		$row = new AuditTrail();
+		$row->setUuid(Uuid::v4()->toRfc4122());
+		$row->setAction(self::ACTION);
+		$row->setUser($user?->getUID() ?? 'system');
+		$row->setUserName($user?->getDisplayName() ?? 'System');
+		$row->setCreated(new DateTime());
+
+		return $row;
+	}//end actorRow()
 
 	/**
 	 * A key-order-independent form of a rules block, so a re-ordered save is not a change.
