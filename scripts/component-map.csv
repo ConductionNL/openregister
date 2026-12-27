@@ -4559,7 +4559,7 @@ Db/Translation/LanguageCoverageCheck.php,,Db,,,,,Core
 Db/Translation/TranslationCoverageInterface.php,,Db,,,,,Core
 Db/Translation/TranslationRowsInterface.php,,Db,,,,,Core
 Db/TranslationBackfillScope.php,,Db,,,,,Core
-Db/TranslationEdit.php,,Db,,,,,Core
+Kernel/Contracts/Core/TranslationEdit.php,,Kernel,,,,,Core
 Db/TranslationFilter.php,,Db,,,,,Core
 Db/TranslationMapperInterface.php,,Db,,,,,Core
 Db/TranslationSlot.php,,Db,,,,,Kernel
@@ -4786,7 +4786,7 @@ Service/MappingServiceInterface.php,,Service,,,,,Integrations
 Service/MappingTwigSandbox.php,,Service,,,,,Integrations
 Service/McpCatalogSummaries.php,,Service,,,,,Configuration
 Service/MdiIconSvg.php,,Service,,,,,Core
-Service/MdiIconSvgInterface.php,,Service,,,,,Core
+Kernel/Contracts/Core/MdiIconSvgInterface.php,,Kernel,,,,,Core
 Service/MigrationPackServiceInterface.php,,Service,,,,,Configuration
 Service/MigrationServiceInterface.php,,Service,,,,,Configuration
 Service/BlobStorageMigrationInterface.php,,Service,,,,,Configuration

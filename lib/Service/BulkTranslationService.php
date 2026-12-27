@@ -35,7 +35,7 @@ namespace OCA\OpenRegister\Service;
 
 use OCA\OpenRegister\Db\TranslationSlot;
 use OCA\OpenRegister\Kernel\Contracts\Core\BulkTranslationServiceInterface;
-use OCA\OpenRegister\Db\TranslationEdit;
+use OCA\OpenRegister\Kernel\Contracts\Core\TranslationEdit;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapperInterface;
