@@ -3,7 +3,7 @@
 /**
  * OpenRegister Example Set Admin Parts
  *
- * The required stores and the optional helpers of the admin service in one value.
+ * The required ports and the optional helpers of the admin service in one value.
  *
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
@@ -29,7 +29,7 @@ namespace OCA\OpenRegister\Service\ExampleSet;
 
 
 /**
- * The required stores and the optional helpers of the admin service in one value.
+ * The required ports and the optional helpers of the admin service in one value.
  *
  * @spec openspec/changes/example-set-admin-http/specs/example-sets/spec.md#requirement-an-administrator-can-run-an-example-set-over-http
  */
@@ -37,13 +37,13 @@ final class ExampleSetAdminParts {
 	/**
 	 * Constructor.
 	 *
-	 * @param ExampleSetAdminStores $stores The catalogue, record, installer and remover.
+	 * @param ExampleSetAdminPorts $ports The catalogue, record, installer and remover.
 	 * @param ExampleSetAdminExtras $extras The optional daily marks, hardening, sign-up and seed hooks.
 	 *
 	 * @return void
 	 */
 	public function __construct(
-		public readonly ExampleSetAdminStores $stores,
+		public readonly ExampleSetAdminPorts $ports,
 		public readonly ExampleSetAdminExtras $extras,
 	) {
 	}//end __construct()

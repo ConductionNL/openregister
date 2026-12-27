@@ -3,7 +3,8 @@
 /**
  * OpenRegister Example Set Admin Extras
  *
- * The optional helpers of the admin service (daily marks, hardening, sign-up, seed hooks), bundled so its constructor stays short.
+ * The optional collaborators of ExampleSetAdminService, bundled so its
+ * constructor stays short. Each one that is absent is skipped.
  *
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
@@ -26,10 +27,8 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\ExampleSet;
 
-
-
 /**
- * The optional helpers of the admin service (daily marks, hardening, sign-up, seed hooks), bundled so its constructor stays short.
+ * The daily marks, hardening, sign-up routing and seed hooks of the admin service; each may be absent.
  *
  * @spec openspec/changes/example-set-admin-http/specs/example-sets/spec.md#requirement-an-administrator-can-run-an-example-set-over-http
  */
@@ -37,10 +36,10 @@ final class ExampleSetAdminExtras {
 	/**
 	 * Constructor.
 	 *
-	 * @param ExampleSetDailyMarksInterface|null $daily     Marks a set for the daily refresh when a run asks for it.
-	 * @param ExampleSetHardening|null           $hardening Records the platform administrators and keeps group admin to them.
-	 * @param ExampleSetRegistration|null        $signUp    Routes self-registered accounts to the group the set names.
-	 * @param ExampleSetSeedHooks|null           $seeds     Applies and reverts the apps' seed hooks the fragments name.
+	 * @param ?ExampleSetDailyMarksInterface       $daily     Marks a set for the daily refresh when a run asks for it.
+	 * @param ?ExampleSetHardening                 $hardening Records the platform administrators and keeps group admin to them.
+	 * @param ?ExampleSetRegistration              $signUp    Routes self-registered accounts to the group the set names.
+	 * @param ?ExampleSetSeedHooks                 $seeds     Applies and reverts the apps' seed hooks the fragments name.
 	 *
 	 * @return void
 	 */

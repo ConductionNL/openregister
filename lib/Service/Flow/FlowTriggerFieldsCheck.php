@@ -65,33 +65,63 @@ class FlowTriggerFieldsCheck {
 	 */
 	public function refuseUnknownChangedFields(string $flowId, array $graph): void {
 		foreach ((array)($graph['nodes'] ?? []) as $node) {
-			$config = $this->watchingConfig(node: $node);
-			if ($config === null) {
-				continue;
-			}
-
-			$schema = $this->schemaOf(register: (string)$config['register'], slug: (string)$config['schema']);
-			if ($schema === null) {
-				continue;
-			}
-
-			$properties = array_map('strval', array_keys($schema->getProperties()));
-			$unknown = array_values(array_diff(array_map('strval', (array)$config['changedFields']), $properties));
+			$unknown = $this->unknownFieldsOf(node: $node);
 			if ($unknown !== []) {
 				throw new FlowLifecycleRefused(
 					reason: FlowLifecycleRefused::REASON_UNKNOWN_CHANGED_FIELD,
 					flowId: $flowId,
 					state: null,
-					detail: sprintf(
-						'Step "%s" watches %s, which schema "%s" does not have.',
-						(string)($node['id'] ?? ''),
-						implode(', ', array_map(static fn (string $field): string => '"' . $field . '"', $unknown)),
-						(string)$config['schema']
-					)
+					detail: self::refusalDetail(node: $node, unknown: $unknown)
 				);
 			}
 		}
 	}//end refuseUnknownChangedFields()
+
+	/**
+	 * The fields a watching trigger node names that its schema does not have; none for any other node.
+	 *
+	 * A node that does not watch fields, or whose register or schema does not
+	 * resolve, has none: the run is left to deal with it.
+	 *
+	 * @param mixed $node A graph node.
+	 *
+	 * @return list<string>
+	 *
+	 * @spec openspec/specs/flow-engine/spec.md#requirement-an-update-trigger-can-watch-named-fields
+	 */
+	private function unknownFieldsOf(mixed $node): array {
+		$config = $this->watchingConfig(node: $node);
+		if ($config === null) {
+			return [];
+		}
+
+		$schema = $this->schemaOf(register: (string)$config['register'], slug: (string)$config['schema']);
+		if ($schema === null) {
+			return [];
+		}
+
+		$properties = array_map('strval', array_keys($schema->getProperties()));
+		return array_values(array_diff(array_map('strval', (array)$config['changedFields']), $properties));
+	}//end unknownFieldsOf()
+
+	/**
+	 * The refusal's detail: the step, the fields it watches that do not exist, and its schema.
+	 *
+	 * @param mixed        $node    The refused trigger node.
+	 * @param list<string> $unknown The fields its schema does not have.
+	 *
+	 * @return string
+	 */
+	private static function refusalDetail(mixed $node, array $unknown): string {
+		$node = (array)$node;
+
+		return sprintf(
+			'Step "%s" watches %s, which schema "%s" does not have.',
+			(string)($node['id'] ?? ''),
+			implode(', ', array_map(static fn (string $field): string => '"' . $field . '"', $unknown)),
+			(string)(((array)($node['config'] ?? []))['schema'] ?? '')
+		);
+	}//end refusalDetail()
 
 	/**
 	 * The config of an object trigger that watches fields, or null.

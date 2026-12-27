@@ -87,8 +87,9 @@ final class ConfigurationSeedServiceTest extends TestCase {
 	 */
 	private function store(array $alreadySet = []): ConfigurationValueStore&MockObject {
 		$store = $this->createMock(ConfigurationValueStore::class);
-		$store->method('read')->willReturnCallback(
-			static function (string $layer, ?string $ref, string $key) use ($alreadySet): ConfigurationSnapshot {
+		$store->method('readAt')->willReturnCallback(
+			static function (ConfigurationAddress $address) use ($alreadySet): ConfigurationSnapshot {
+				[$layer, $ref, $key] = [$address->layer, $address->layerRef, $address->configKey];
 				if (in_array($key, $alreadySet, true) === false) {
 					return ConfigurationSnapshot::absent(address: new ConfigurationAddress(layer: $layer, layerRef: $ref, configKey: $key));
 				}
