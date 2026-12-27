@@ -21,9 +21,13 @@ readers that only display it, but nothing matches on it for objects any more.
 ## D-3 Migration
 
 1. Add the column and index.
-2. For every chunk with `source_type = 'object'`, copy the uuid from its metadata into `source_uuid`, in batches.
-3. A chunk with no uuid in its metadata is deleted, and its object id goes to the extraction queue, so the next
-   extraction writes it under the new key. The migration logs how many it dropped.
+2. For every object source id with chunks still without `source_uuid`, read the uuid from that id's metadata
+   chunk. A chunk row has no metadata column of its own: every extraction writes one metadata chunk
+   (`chunk_index = -1`) whose text is a JSON summary with the object's uuid in `file_metadata.uuid`. When the id's
+   metadata chunks name exactly one uuid, every chunk of that id gets it (`ObjectChunkUuidPlan`).
+3. An id whose metadata chunks name no uuid, or more than one (two objects in different tables sharing the id),
+   cannot be told apart: its chunks are deleted, and the id goes to the extraction queue, so the next extraction
+   writes them under the new key. The migration logs how many it dropped.
 
 The migration is idempotent: a chunk that already has `source_uuid` is skipped.
 
