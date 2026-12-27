@@ -20,6 +20,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Notifications\Listener;
 
+use Closure;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapper\NotificationAnnotationCheck;
 use OCA\OpenRegister\Db\SchemaMapper\SchemaDeclarationOrder;
@@ -64,20 +65,18 @@ final class NotificationDeclarationCheckListener implements IEventListener {
 			return;
 		}
 
-		$event->addAt(position: SchemaDeclarationOrder::NOTIFICATIONS, check: $this->checkFor(event: $event));
+		$event->addAt(position: SchemaDeclarationOrder::NOTIFICATIONS, check: self::checkFor(logger: $this->logger, event: $event));
 	}//end handle()
 
 	/**
-	 * The notification declaration check for one save: it warns instead of refusing when the event asks for that.
+	 * The check for one schema: it warns about unlinkable notification actions when the event asks, else refuses them.
 	 *
-	 * @param SchemaDeclarationChecksInterface $event The schema declaration checks being collected.
+	 * @param LoggerInterface                  $logger The logger the check reports to.
+	 * @param SchemaDeclarationChecksInterface $event  The collection event.
 	 *
-	 * @return \Closure(Schema): void The check.
-	 *
-	 * @spec openspec/specs/notificatie-engine/spec.md
+	 * @return Closure(Schema): void
 	 */
-	private function checkFor(SchemaDeclarationChecksInterface $event): \Closure {
-		$logger = $this->logger;
+	private static function checkFor(LoggerInterface $logger, SchemaDeclarationChecksInterface $event): Closure {
 		return static function (Schema $schema) use ($logger, $event): void {
 			$check = new NotificationAnnotationCheck(logger: $logger);
 			if ($event->warnsOnUnlinkableNotificationActions() === true) {
