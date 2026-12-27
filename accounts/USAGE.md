@@ -1,14 +1,14 @@
-# Account usage (2026-12-27T07:08Z, from /usage on the laptop, hourly)
+# Account usage (2026-12-27T08:12Z, from /usage on the laptop, hourly)
 
 | short | 5h window % | 5h resets | week % | week resets |
 |---|---|---|---|---|
-| ag | n/a |  | 99 | Dec 29, 5am  |
-| bb | n/a |  | 26 | Dec 30, 6am  |
+| ag | n/a |  | 100 | Dec 29, 5am  |
+| bb | n/a |  | 27 | Dec 30, 6am  |
 | cb | n/a |  | 100 | Dec 27, 8pm  |
 | cc | n/a |  | 100 | Dec 27, 3pm  |
-| cx | n/a |  | 40 | Jan 2, 2027, 4am  |
-| dd | n/a |  | 15 | Jan 2, 2027, 7pm  |
+| cx | n/a |  | 42 | Jan 2, 2027, 4am  |
+| dd | n/a |  | 16 | Jan 2, 2027, 7pm  |
 | gm | n/a |  | 69 | Dec 28, 5am  |
 | jc | n/a |  | 85 | Dec 29, 12pm  |
-| rc | n/a |  | 28 | Dec 31, 10pm  |
-| rn | n/a |  | 21 | Jan 2, 2027, 10am  |
+| rc | n/a |  | 29 | Dec 31, 10pm  |
+| rn | n/a |  | 22 | Jan 2, 2027, 10am  |
