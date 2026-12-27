@@ -4107,6 +4107,7 @@ Db/Schema/SchemaFieldTypes.php,,Db,,,,,Kernel
 Db/Schema/SchemaHydrateInput.php,,Db,,,,,Kernel
 Db/Schema/SchemaPropertyDocument.php,,Db,,,,,Kernel
 Db/Schema/TopLevelAnnotationFold.php,,Db,,,,,Kernel
+Db/Schema/SchemaPropertyFlags.php,,Db,,,,,Kernel
 Db/SchemaMapper/,,Db,,,,,Core
 Db/SchemaMapper/CalculationAnnotationCheck.php,63,Db,,,0,,Processes
 Db/SchemaMapper/DeclaredActionCheck.php,51,Db,,,0,,Processes
