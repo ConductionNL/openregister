@@ -393,3 +393,5 @@ pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=prese
 2026-12-27T09:40:49Z rn-1 end ConductionNL/openregister#16602 reviewed, APPROVE posted; keepiq#2448 relabelled needs-ruben (code on main, two manual tasks left)
 - 2026-12-27T09:40:49Z rn-1 run-end 12m reason:other: no slice found in dossiq#10353 (searched A-M specs; candidates already covered by @e2e exclude or declarative) and pipelinq#5957 slices all taken; stopped short, no PR opened stories:ConductionNL/keepiq#2448,ConductionNL/openregister#16602
 2026-12-27T09:48:16Z rn-3 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-27T09:56:38Z rn-3 end ConductionNL/openregister#18619 PR 18624 split ObjectFileMigration, phpmd clean; ConductionNL/pipelinq#5957 PR 6055 two carrier tests
+- 2026-12-27T09:56:38Z rn-3 run-end 20m reason:other: two PRs opened (openregister#18624, pipelinq#6055); review queue empty stories:ConductionNL/openregister#18619,ConductionNL/pipelinq#5957
