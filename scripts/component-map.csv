@@ -6876,3 +6876,6 @@ Controller/Support/DsarCaseSeams.php,,Controller,,,,,Compliance
 Controller/Support/DsarNewCasePayload.php,,Controller,,,,,Compliance
 Service/Credential/CredentialMinting.php,,Service,,,,,Integrations
 Db/Schema/EnabledAnnotation.php,,Db,,,,,Kernel
+Controller/Support/FederatedConfigInstall.php,,Controller,,,,,Configuration
+Controller/Support/FederatedConfigPublish.php,,Controller,,,,,Configuration
+Controller/Support/FederatedTrustUpdate.php,,Controller,,,,,Configuration
