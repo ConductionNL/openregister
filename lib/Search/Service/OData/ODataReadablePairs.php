@@ -1,0 +1,169 @@
+<?php
+
+/**
+ * ODataReadablePairs — the register/schema pairs an OData caller may read.
+ *
+ * A pair is readable when the schema belongs to the register, the caller may read
+ * the schema, and the read-purpose guard (when one is configured) lets it through.
+ * Split out of ODataService, which serves the documents and the entity sets.
+ *
+ * SPDX-License-Identifier: EUPL-1.2
+ * SPDX-FileCopyrightText: 2026 Conduction B.V.
+ *
+ * @category Service
+ * @package  OCA\OpenRegister\Search\Service\OData
+ *
+ * @author    Conduction Development Team <dev@conduction.nl>
+ * @copyright 2026 Conduction B.V.
+ * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
+ *
+ * @link https://www.OpenRegister.app
+ *
+ * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-provide-an-odata-v4-endpoint-for-external-bi-tool-integration
+ */
+
+declare(strict_types=1);
+
+namespace OCA\OpenRegister\Search\Service\OData;
+
+use OCA\OpenRegister\Db\Register;
+use OCA\OpenRegister\Db\RegisterMapperInterface;
+use OCA\OpenRegister\Db\Schema;
+use OCA\OpenRegister\Db\SchemaMapperInterface;
+use OCA\OpenRegister\Kernel\Contracts\ReadPurposeRefusalReaderInterface;
+use OCA\OpenRegister\Service\Schemas\SchemaRefInRegister;
+use Throwable;
+
+/**
+ * Resolves and lists the register/schema pairs the caller may read over OData.
+ *
+ * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-provide-an-odata-v4-endpoint-for-external-bi-tool-integration
+ */
+class ODataReadablePairs {
+
+	/**
+	 * Constructor.
+	 *
+	 * @param RegisterMapperInterface $registers Finds and lists registers, with the caller's rights.
+	 * @param SchemaMapperInterface   $schemas   Finds schemas, with the caller's rights.
+	 * @param ODataReadRules          $rules     The schema read rule and the purpose guard.
+	 */
+	public function __construct(
+		private readonly RegisterMapperInterface $registers,
+		private readonly SchemaMapperInterface $schemas,
+		private readonly ODataReadRules $rules,
+	) {
+	}//end __construct()
+
+	/**
+	 * Resolve a pair the caller may read.
+	 *
+	 * @param string $registerRef The register's slug or id.
+	 * @param string $schemaRef   The schema's slug or id.
+	 *
+	 * @return array{0: Register, 1: Schema}
+	 *
+	 * @throws ODataRefusal 404 when either is unknown or not readable; the purpose guard's own refusal.
+	 *
+	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-provide-an-odata-v4-endpoint-for-external-bi-tool-integration
+	 */
+	public function readablePair(string $registerRef, string $schemaRef): array {
+		try {
+			$register = $this->registers->find($registerRef);
+			$schema = (new SchemaRefInRegister(schemas: $this->schemas, registers: $this->registers))
+				->find(schemaRef: $schemaRef, register: $register);
+		} catch (Throwable $e) {
+			throw ODataRefusal::notFound();
+		}
+
+		if (in_array($schema->getId(), array_map('intval', $register->getSchemas()), true) === false
+			|| $this->mayRead(schema: $schema) === false
+		) {
+			throw ODataRefusal::notFound();
+		}
+
+		if ($this->rules->purposeGuard !== null) {
+			try {
+				$this->rules->purposeGuard->enforce(register: $register, schema: $schema);
+			} catch (ReadPurposeRefusalReaderInterface $refusal) {
+				throw ODataRefusal::purpose(refusal: $refusal);
+			}
+		}
+
+		return [$register, $schema];
+	}//end readablePair()
+
+	/**
+	 * Every register/schema pair the caller may read and needs no refused purpose for.
+	 *
+	 * The schemas are preloaded in one query (with the caller's organisation filter, as find()
+	 * reads them), so each find() below is answered from the request's find cache.
+	 *
+	 * @return list<array{0: Register, 1: Schema}>
+	 *
+	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-odata-service-and-metadata-documents-read-the-schemas-in-one-query
+	 */
+	public function readablePairs(): array {
+		$pairs     = [];
+		$registers = $this->registers->findAll();
+		$this->schemas->preloadFiltered(ids: self::schemaIdsOf(registers: $registers));
+		foreach ($registers as $register) {
+			foreach (($register->getSchemas() ?? []) as $schemaId) {
+				try {
+					$schema = $this->schemas->find((int)$schemaId);
+				} catch (Throwable $e) {
+					continue;
+				}
+
+				if ($this->mayRead(schema: $schema) === false
+					|| ($this->rules->purposeGuard !== null && $this->rules->purposeGuard->allows(register: $register, schema: $schema) === false)
+				) {
+					continue;
+				}
+
+				$pairs[] = [$register, $schema];
+			}
+		}
+
+		return $pairs;
+	}//end readablePairs()
+
+	/**
+	 * The schema ids the registers name, each once.
+	 *
+	 * @param array<int, Register> $registers The registers.
+	 *
+	 * @return array<int, int> The ids.
+	 *
+	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-odata-service-and-metadata-documents-read-the-schemas-in-one-query
+	 */
+	private static function schemaIdsOf(array $registers): array {
+		$ids = [];
+		foreach ($registers as $register) {
+			foreach (($register->getSchemas() ?? []) as $schemaId) {
+				if (is_numeric($schemaId) === true) {
+					$ids[(int)$schemaId] = (int)$schemaId;
+				}
+			}
+		}
+
+		return array_values($ids);
+	}//end schemaIdsOf()
+
+	/**
+	 * Whether the caller may read the schema's objects.
+	 *
+	 * @param Schema $schema The schema.
+	 *
+	 * @return bool
+	 */
+	private function mayRead(Schema $schema): bool {
+		try {
+			$this->rules->permissions->checkPermission($schema, 'read');
+		} catch (Throwable $e) {
+			return false;
+		}
+
+		return true;
+	}//end mayRead()
+}//end class

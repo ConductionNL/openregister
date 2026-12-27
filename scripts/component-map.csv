@@ -6761,3 +6761,5 @@ Service/Import/NocoDbApiReader.php,,Service,,,,,Configuration
 Service/Rbac/LinkShareRecords.php,,Service,,,,,Core
 Service/Rbac/ObjectFolderShares.php,,Service,,,,,Core
 Service/Rbac/ShareGrantPages.php,,Service,,,,,Core
+Search/Service/OData/ODataReadablePairs.php,,Search,,,,,Search
+Search/Service/OData/ODataEntityShaper.php,,Search,,,,,Search

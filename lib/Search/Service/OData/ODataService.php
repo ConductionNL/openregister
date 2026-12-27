@@ -32,18 +32,11 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Search\Service\OData;
 
-use DateTimeInterface;
 use InvalidArgumentException;
-use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Register;
-use OCA\OpenRegister\Db\RegisterMapperInterface;
 use OCA\OpenRegister\Db\Schema;
-use OCA\OpenRegister\Db\SchemaMapperInterface;
 use OCA\OpenRegister\Exception\EncryptedFieldFilterException;
-use OCA\OpenRegister\Kernel\Contracts\ReadPurposeRefusalReaderInterface;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
-use OCA\OpenRegister\Service\Schemas\SchemaRefInRegister;
-use Throwable;
 
 /**
  * Serves OData v4 documents and entity set pages.
@@ -80,18 +73,16 @@ class ODataService {
 	/**
 	 * Constructor.
 	 *
-	 * @param RegisterMapperInterface   $registers Finds and lists registers, with the caller's rights.
-	 * @param SchemaMapperInterface     $schemas   Finds schemas, with the caller's rights.
-	 * @param ObjectOperationsInterface $objects   Runs the search.
-	 * @param ODataReadRules            $rules     The schema and property read rules, the mask and the purpose guard.
+	 * @param ObjectOperationsInterface $objects Runs the search.
+	 * @param ODataReadablePairs        $pairs   The register/schema pairs the caller may read.
+	 * @param ODataEntityShaper         $shaper  Turns a search result row into an OData entity.
 	 *
 	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-provide-an-odata-v4-endpoint-for-external-bi-tool-integration
 	 */
 	public function __construct(
-		private readonly RegisterMapperInterface $registers,
-		private readonly SchemaMapperInterface $schemas,
 		private readonly ObjectOperationsInterface $objects,
-		private readonly ODataReadRules $rules,
+		private readonly ODataReadablePairs $pairs,
+		private readonly ODataEntityShaper $shaper,
 	) {
 	}//end __construct()
 
@@ -106,7 +97,7 @@ class ODataService {
 	 */
 	public function serviceDocument(string $serviceRoot): array {
 		$value = [];
-		foreach ($this->readablePairs() as [$register, $schema]) {
+		foreach ($this->pairs->readablePairs() as [$register, $schema]) {
 			$value[] = [
 				'name' => self::entitySetName(register: $register, schema: $schema),
 				'kind' => 'EntitySet',
@@ -131,7 +122,7 @@ class ODataService {
 	public function metadata(): string {
 		$types = '';
 		$sets = '';
-		foreach ($this->readablePairs() as [$register, $schema]) {
+		foreach ($this->pairs->readablePairs() as [$register, $schema]) {
 			$name = self::entitySetName(register: $register, schema: $schema);
 			$types .= self::entityType(name: $name, schema: $schema);
 			$sets .= '<EntitySet Name="'.$name.'" EntityType="'.self::NAMESPACE.'.'.$name.'"/>';
@@ -161,7 +152,7 @@ class ODataService {
 	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-provide-an-odata-v4-endpoint-for-external-bi-tool-integration
 	 */
 	public function entitySet(string $registerRef, string $schemaRef, array $params, string $serviceRoot): array {
-		[$register, $schema] = $this->readablePair(registerRef: $registerRef, schemaRef: $schemaRef);
+		[$register, $schema] = $this->pairs->readablePair(registerRef: $registerRef, schemaRef: $schemaRef);
 
 		$properties = array_values(array_map('strval', array_keys(($schema->getProperties() ?? []))));
 		$translator = new ODataQueryTranslator(properties: $properties);
@@ -170,7 +161,7 @@ class ODataService {
 
 		$rows = [];
 		foreach (($result['results'] ?? []) as $item) {
-			$rows[] = $this->entity(schema: $schema, item: $item, translator: $translator, select: $options['select']);
+			$rows[] = $this->shaper->entity(schema: $schema, item: $item, translator: $translator, select: $options['select']);
 		}
 
 		$context = $serviceRoot.'$metadata#'.self::entitySetName(register: $register, schema: $schema)
@@ -412,235 +403,6 @@ class ODataService {
 
 		return (self::EDM_TYPES[$type] ?? null);
 	}//end edmType()
-
-	/**
-	 * One row as an OData entity, after the read rules, with `$select` applied.
-	 *
-	 * @param Schema                    $schema     The schema.
-	 * @param mixed                     $item       The search result row.
-	 * @param ODataQueryTranslator      $translator Knows which names are metadata.
-	 * @param list<string>|null         $select     The selected names, null for all.
-	 *
-	 * @return array<string, mixed>
-	 */
-	private function entity(Schema $schema, mixed $item, ODataQueryTranslator $translator, ?array $select): array {
-		$readable = fn (array $probe): array => $this->rules->propertyRbac->filterReadableProperties($schema, $probe);
-		[$data, $meta] = $this->recordAndMeta(item: $item, readable: $readable);
-
-		$data = $this->rules->masks->masked(schema: $schema, object: $data);
-
-		$entity = ['id' => (string)($meta['id'] ?? '')];
-		foreach ($data as $key => $value) {
-			if ($key !== 'id') {
-				$entity[(string)$key] = $value;
-			}
-		}
-
-		$entity = array_replace($entity, self::metadataOf(meta: $meta, translator: $translator));
-
-		return self::selected(entity: $entity, select: $select);
-	}//end entity()
-
-	/**
-	 * The metadata columns of a row that OData exposes, dates as ISO 8601; `id` is the entity key, not metadata.
-	 *
-	 * @param array<string, mixed> $meta       The row's metadata.
-	 * @param ODataQueryTranslator $translator Knows which names are metadata.
-	 *
-	 * @return array<string, mixed>
-	 */
-	private static function metadataOf(array $meta, ODataQueryTranslator $translator): array {
-		$columns = [];
-		foreach ($meta as $key => $value) {
-			if ($key === 'id' || $translator->isMetadata(name: $key) === false) {
-				continue;
-			}
-
-			if ($value instanceof DateTimeInterface) {
-				$value = $value->format(DateTimeInterface::ATOM);
-			}
-
-			$columns[$key] = $value;
-		}
-
-		return $columns;
-	}//end metadataOf()
-
-	/**
-	 * The entity with only its id and the `$select`ed names it has; the whole entity without a `$select`.
-	 *
-	 * @param array<string, mixed> $entity The entity.
-	 * @param list<string>|null    $select The selected names, null for all.
-	 *
-	 * @return array<string, mixed>
-	 */
-	private static function selected(array $entity, ?array $select): array {
-		if ($select === null) {
-			return $entity;
-		}
-
-		$picked = ['id' => $entity['id']];
-		foreach ($select as $name) {
-			if (array_key_exists($name, $entity) === true) {
-				$picked[$name] = $entity[$name];
-			}
-		}
-
-		return $picked;
-	}//end selected()
-
-	/**
-	 * The readable record and the metadata of one search result row.
-	 *
-	 * @param mixed    $item     An ObjectEntity, or a row array with an `@self` block.
-	 * @param callable $readable Filters a record to the properties the caller may read.
-	 *
-	 * @return array{0: array<string, mixed>, 1: array<string, mixed>} The record and its metadata.
-	 */
-	private function recordAndMeta(mixed $item, callable $readable): array {
-		if ($item instanceof ObjectEntity === true) {
-			$data = $item->filterAsRecord(data: $item->getObject(), filter: $readable);
-			$meta = [
-				'id' => $item->getUuid(),
-				'created' => $item->getCreated(),
-				'updated' => $item->getUpdated(),
-				'owner' => $item->getOwner(),
-				'organisation' => $item->getOrganisation(),
-			];
-			return [$data, $meta];
-		}
-
-		$row = [];
-		if (is_array($item) === true) {
-			$row = $item;
-		}
-
-		$self = [];
-		if (is_array(($row['@self'] ?? null)) === true) {
-			$self = $row['@self'];
-		}
-
-		$data = $readable($row);
-		unset($data['@self']);
-		$meta = [
-			'id' => ($self['id'] ?? $self['uuid'] ?? $row['id'] ?? null),
-			'created' => ($self['created'] ?? null),
-			'updated' => ($self['updated'] ?? null),
-			'owner' => ($self['owner'] ?? null),
-			'organisation' => ($self['organisation'] ?? null),
-		];
-		return [$data, $meta];
-	}//end recordAndMeta()
-
-	/**
-	 * Resolve a pair the caller may read.
-	 *
-	 * @param string $registerRef The register's slug or id.
-	 * @param string $schemaRef   The schema's slug or id.
-	 *
-	 * @return array{0: Register, 1: Schema}
-	 *
-	 * @throws ODataRefusal 404 when either is unknown or not readable; the purpose guard's own refusal.
-	 */
-	private function readablePair(string $registerRef, string $schemaRef): array {
-		try {
-			$register = $this->registers->find($registerRef);
-			$schema = (new SchemaRefInRegister(schemas: $this->schemas, registers: $this->registers))
-				->find(schemaRef: $schemaRef, register: $register);
-		} catch (Throwable $e) {
-			throw ODataRefusal::notFound();
-		}
-
-		if (in_array($schema->getId(), array_map('intval', $register->getSchemas()), true) === false
-			|| $this->mayRead(schema: $schema) === false
-		) {
-			throw ODataRefusal::notFound();
-		}
-
-		if ($this->rules->purposeGuard !== null) {
-			try {
-				$this->rules->purposeGuard->enforce(register: $register, schema: $schema);
-			} catch (ReadPurposeRefusalReaderInterface $refusal) {
-				throw ODataRefusal::purpose(refusal: $refusal);
-			}
-		}
-
-		return [$register, $schema];
-	}//end readablePair()
-
-	/**
-	 * Every register/schema pair the caller may read and needs no refused purpose for.
-	 *
-	 * The schemas are preloaded in one query (with the caller's organisation filter, as find()
-	 * reads them), so each find() below is answered from the request's find cache.
-	 *
-	 * @return list<array{0: Register, 1: Schema}>
-	 *
-	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-odata-service-and-metadata-documents-read-the-schemas-in-one-query
-	 */
-	private function readablePairs(): array {
-		$pairs     = [];
-		$registers = $this->registers->findAll();
-		$this->schemas->preloadFiltered(ids: self::schemaIdsOf(registers: $registers));
-		foreach ($registers as $register) {
-			foreach (($register->getSchemas() ?? []) as $schemaId) {
-				try {
-					$schema = $this->schemas->find((int)$schemaId);
-				} catch (Throwable $e) {
-					continue;
-				}
-
-				if ($this->mayRead(schema: $schema) === false
-					|| ($this->rules->purposeGuard !== null && $this->rules->purposeGuard->allows(register: $register, schema: $schema) === false)
-				) {
-					continue;
-				}
-
-				$pairs[] = [$register, $schema];
-			}
-		}
-
-		return $pairs;
-	}//end readablePairs()
-
-	/**
-	 * The schema ids the registers name, each once.
-	 *
-	 * @param array<int, Register> $registers The registers.
-	 *
-	 * @return array<int, int> The ids.
-	 *
-	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-odata-service-and-metadata-documents-read-the-schemas-in-one-query
-	 */
-	private static function schemaIdsOf(array $registers): array {
-		$ids = [];
-		foreach ($registers as $register) {
-			foreach (($register->getSchemas() ?? []) as $schemaId) {
-				if (is_numeric($schemaId) === true) {
-					$ids[(int)$schemaId] = (int)$schemaId;
-				}
-			}
-		}
-
-		return array_values($ids);
-	}//end schemaIdsOf()
-
-	/**
-	 * Whether the caller may read the schema's objects.
-	 *
-	 * @param Schema $schema The schema.
-	 *
-	 * @return bool
-	 */
-	private function mayRead(Schema $schema): bool {
-		try {
-			$this->rules->permissions->checkPermission($schema, 'read');
-		} catch (Throwable $e) {
-			return false;
-		}
-
-		return true;
-	}//end mayRead()
 
 	/**
 	 * A register's reference in a URL: its slug, else its id.
