@@ -402,29 +402,32 @@ class ExampleSetAdminService implements ExampleSetAdminServiceInterface {
 		}
 
 		$password = $this->takePassword(run: $run);
-		unset($run['password']);
-		$run['state']     = 'running';
-		$run['startedAt'] = $this->runtime->time->getTime();
+		$run      = $this->runRecord->running(run: $run, now: $this->runtime->time->getTime());
 		$this->writeRun(run: $run);
 
+		$run = $this->performOrFail(run: $run, password: $password);
+		$this->writeRun(run: $this->runRecord->closed(run: $run, now: $this->runtime->time->getTime()));
+	}//end runQueued()
+
+	/**
+	 * Run the check, install or removal, and record a failure on the run instead of throwing.
+	 *
+	 * @param array<string, mixed> $run      The running record.
+	 * @param string               $password The run password, '' for one per new account.
+	 *
+	 * @return array<string, mixed> The finished or failed record.
+	 */
+	private function performOrFail(array $run, string $password): array {
 		try {
-			$run = $this->perform(run: $run, password: $password);
+			return $this->perform(run: $run, password: $password);
 		} catch (Throwable $e) {
 			$this->runtime->logger->error(
 				'[ExampleSetAdminService] The '.$run['action'].' of an example set failed',
-				['app' => AppIdentity::APP_ID, 'set' => $set, 'exception' => $e->getMessage()]
+				['app' => AppIdentity::APP_ID, 'set' => (string) $run['set'], 'exception' => $e->getMessage()]
 			);
-			$run['state']   = 'failed';
-			$run['ok']      = false;
-			$run['message'] = $e->getMessage();
+			return $this->runRecord->failed(run: $run, message: $e->getMessage());
 		}
-
-		$run['finishedAt'] = $this->runtime->time->getTime();
-		// What the run cost, so an operator can compare it with the cron memory_limit.
-		$run['peakMemory']  = memory_get_peak_usage(true);
-		$run['memoryLimit'] = (string) ini_get('memory_limit');
-		$this->writeRun(run: $run);
-	}//end runQueued()
+	}//end performOrFail()
 
 	/**
 	 * Run the check, install or removal and fold its result into the run.
@@ -486,7 +489,7 @@ class ExampleSetAdminService implements ExampleSetAdminServiceInterface {
 		$result          = $this->installer->install(input: new ExampleSetInstallInput(plan: $plan, adopt: $adopt, password: $password));
 		$passwords       = (array) ($result['passwords'] ?? []);
 		unset($result['passwords']);
-		$run = $this->runRecord->finished(run: $run, result: $result, ok: ($result['refusals'] === [] && ($result['ok'] ?? false) === true));
+		$run = $this->runRecord->installed(run: $run, result: $result);
 		if ($result['refusals'] === []) {
 			$run = $this->afterInstall(run: $run, plan: $plan, password: $password);
 		}
@@ -606,17 +609,9 @@ class ExampleSetAdminService implements ExampleSetAdminServiceInterface {
 	 * @return array<string, mixed>|null
 	 */
 	private function readRun(string $set): ?array {
-		$raw = $this->runtime->appConfig->getValueString(AppIdentity::APP_ID, self::RUN_KEY_PREFIX.$set, '');
-		if ($raw === '') {
-			return null;
-		}
-
-		$run = json_decode($raw, true);
-		if (is_array($run) === false) {
-			return null;
-		}
-
-		return $run;
+		return $this->runRecord->parsed(
+			raw: $this->runtime->appConfig->getValueString(AppIdentity::APP_ID, self::RUN_KEY_PREFIX.$set, '')
+		);
 	}//end readRun()
 
 	/**

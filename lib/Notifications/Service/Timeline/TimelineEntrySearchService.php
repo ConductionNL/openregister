@@ -207,19 +207,16 @@ class TimelineEntrySearchService {
 			return null;
 		}
 
-		if (array_key_exists($objectUuid, $this->resolved) === true) {
-			$known = $this->resolved[$objectUuid];
-			if ($known === false) {
-				return null;
-			}
-
-			return $known;
+		if (array_key_exists($objectUuid, $this->resolved) === false) {
+			$this->resolved[$objectUuid] = ($this->readAsCaller(objectUuid: $objectUuid) ?? false);
 		}
 
-		$object = $this->readAsCaller(objectUuid: $objectUuid);
-		$this->resolved[$objectUuid] = ($object ?? false);
+		$known = $this->resolved[$objectUuid];
+		if ($known === false) {
+			return null;
+		}
 
-		return $object;
+		return $known;
 	}//end objectFor()
 
 	/**

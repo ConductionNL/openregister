@@ -439,15 +439,10 @@ class ObjectsController extends Controller implements
 	 * @return array<string, mixed> The lookup context, or an empty array when it cannot be read.
 	 */
 	private function trashedContext(ObjectShow $show, ObjectReadOptions $read): array {
-		$registerIdScope = null;
-		if (is_numeric($show->resolved['register']) === true) {
-			$registerIdScope = (int)$show->resolved['register'];
-		}
-
 		try {
 			$magicMapper = $this->container->get(\OCA\OpenRegister\Db\MagicMapperInterface::class);
 			return $magicMapper->findAcross(
-				find: new MagicIdentifierFind(identifier: $show->id, includeDeleted: true, registerIdScope: $registerIdScope),
+				find: new MagicIdentifierFind(identifier: $show->id, includeDeleted: true, registerIdScope: self::numericRegisterScope(show: $show)),
 				_rbac: $read->scoped,
 				_multitenancy: $read->scoped
 			);
@@ -455,6 +450,21 @@ class ObjectsController extends Controller implements
 			return [];
 		}
 	}//end trashedContext()
+
+	/**
+	 * The register named in the URL as an id scope, or null when it is not numeric.
+	 *
+	 * @param ObjectShow $show The identifier and the register named in the URL.
+	 *
+	 * @return int|null The register id.
+	 */
+	private static function numericRegisterScope(ObjectShow $show): ?int {
+		if (is_numeric($show->resolved['register']) === true) {
+			return (int)$show->resolved['register'];
+		}
+
+		return null;
+	}//end numericRegisterScope()
 
 	/**
 	 * Check if the current user is in the admin group.
@@ -1822,20 +1832,36 @@ class ObjectsController extends Controller implements
 		do {
 			$size = $scan->pageSize(written: $written);
 			$response = $this->listingPage(listing: $scan->page(cursor: $cursor, size: $size), objectService: $objectService);
-			$data = $response->getData();
-			if ($response->getStatus() !== 200 || is_array(($data['results'] ?? null)) === false) {
-				yield json_encode(['error' => ($data['error'] ?? $data['message'] ?? 'listing failed')])."\n";
+			$results = yield from self::pageLines(response: $response);
+			if ($results === null) {
 				return;
 			}
 
-			foreach ($data['results'] as $row) {
-				yield json_encode($row, (JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE))."\n";
-			}
-
-			$written += count($data['results']);
-			$cursor = (string)ListingSyncParams::nextCursor(results: $data['results'], limit: $size);
+			$written += count($results);
+			$cursor = (string)ListingSyncParams::nextCursor(results: $results, limit: $size);
 		} while ($scan->continues(cursor: $cursor, written: $written) === true);
 	}//end jsonLines()
+
+	/**
+	 * The lines of one listing page: one per object, or one `{"error": ...}` line when the page did not answer 200.
+	 *
+	 * @param JSONResponse $response The listing page.
+	 *
+	 * @return \Generator<int, string, mixed, array|null> The page's results, or null after an error line
+	 */
+	private static function pageLines(JSONResponse $response): \Generator {
+		$data = $response->getData();
+		if ($response->getStatus() !== 200 || is_array(($data['results'] ?? null)) === false) {
+			yield json_encode(['error' => ($data['error'] ?? $data['message'] ?? 'listing failed')])."\n";
+			return null;
+		}
+
+		foreach ($data['results'] as $row) {
+			yield json_encode($row, (JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE))."\n";
+		}
+
+		return $data['results'];
+	}//end pageLines()
 
 	/**
 	 * Collect what both listing paths need to know about the request.
@@ -2681,12 +2707,15 @@ class ObjectsController extends Controller implements
 			return null;
 		}
 
-		$find = new ObjectFindOptions(register: $registerEntity, schema: $schemaEntity, render: false, audit: false);
+		// Each find is a lookup that writes no audit row, not a person opening the object.
 		return new DraftKeysOnList(
 			drafts: $this->container->get(DraftService::class),
 			schema: $schemaEntity,
 			caller: $this->userSession->getUser()?->getUID(),
-			load: fn (string $uuid): mixed => $objectService->find(id: $uuid, options: $find)
+			load: fn (string $uuid): mixed => $objectService->find(
+				id: $uuid,
+				options: new ObjectFindOptions(register: $registerEntity, schema: $schemaEntity, render: false, audit: false)
+			)
 		);
 	}//end draftKeysAnnotation()
 
@@ -3931,32 +3960,57 @@ class ObjectsController extends Controller implements
 	 * @return JSONResponse
 	 *
 	 * @spec openspec/changes/archive/2026-11-30-records-draft-versions/design.md
-	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess) DraftVersionRead is a stateless helper over its arguments; there is nothing to inject.
 	 */
 	private function draftShow(ObjectShow $show, ObjectReadOptions $read, ObjectEntity $object, string $version): JSONResponse {
-		$schema = ($show->resolved['schemaEntity'] ?? null);
-		$draft  = null;
-		if ($schema instanceof Schema) {
-			$draft = DraftVersionRead::of(
-				drafts: $this->container->get(DraftService::class),
-				access: new DraftAccess(object: $object, schema: $schema, caller: $this->userSession->getUser()?->getUID()),
-				key: $version
-			);
-		}
-
+		$draft = $this->draftOf(live: new ShownEntity(show: $show, entity: $object, extend: $read->extend), version: $version);
 		if ($draft === null) {
 			return new JSONResponse(data: ['error' => 'Not Found'], statusCode: 404);
 		}
 
-		$response = $this->renderedShow(shown: new ShownEntity(show: $show, entity: $draft->entity, extend: $read->extend), read: $read);
-		$data     = $response->getData();
+		$shown = new ShownEntity(show: $show, entity: $draft->entity, extend: $read->extend);
+		return self::stampedDraft(response: $this->renderedShow(shown: $shown, read: $read), draft: $draft);
+	}//end draftShow()
+
+	/**
+	 * The draft at a version key, read as the current user, or null when the schema did not resolve
+	 * or the draft does not exist or is hidden.
+	 *
+	 * @param ShownEntity $live    The live object and the show request whose schema it has.
+	 * @param string      $version The draft key.
+	 *
+	 * @return DraftVersionRead|null The draft read.
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) DraftVersionRead is a stateless helper over its arguments; there is nothing to inject.
+	 */
+	private function draftOf(ShownEntity $live, string $version): ?DraftVersionRead {
+		$schema = ($live->show->resolved['schemaEntity'] ?? null);
+		if ($schema instanceof Schema === false) {
+			return null;
+		}
+
+		return DraftVersionRead::of(
+			drafts: $this->container->get(DraftService::class),
+			access: new DraftAccess(object: $live->entity, schema: $schema, caller: $this->userSession->getUser()?->getUID()),
+			key: $version
+		);
+	}//end draftOf()
+
+	/**
+	 * A rendered show with the draft's version stamped on its body, when the body is an array.
+	 *
+	 * @param JSONResponse     $response The rendered show of the draft.
+	 * @param DraftVersionRead $draft    The draft that was rendered.
+	 *
+	 * @return JSONResponse The same response.
+	 */
+	private static function stampedDraft(JSONResponse $response, DraftVersionRead $draft): JSONResponse {
+		$data = $response->getData();
 		if (is_array($data) === true) {
 			$response->setData($draft->stamped(rendered: $data));
 		}
 
 		return $response;
-	}//end draftShow()
+	}//end stampedDraft()
 
 	/**
 	 * Find the object without rendering it.
@@ -5128,6 +5182,24 @@ class ObjectsController extends Controller implements
 				data: ['error' => $e->getMessage(), 'properties' => $e->getProperties()],
 				statusCode: PropertyWriteNotAuthorizedException::HTTP_STATUS
 			),
+			default => $this->stoppedWriteRefusal(exception: $e),
+		};
+	}//end writeRefusal()
+
+	/**
+	 * The write refusals that come after the body checks: a stopping hook, an
+	 * organisation property, a lock, a folder or a sourced object that is gone; or null.
+	 *
+	 * @param \Exception $exception The failure.
+	 *
+	 * @return JSONResponse|null The refusal.
+	 *
+	 * @spec openspec/specs/objects-crud/spec.md
+	 */
+	private function stoppedWriteRefusal(\Exception $exception): ?JSONResponse {
+		$e = $exception;
+
+		return match (true) {
 			$e instanceof HookStoppedException && self::heldChangeAnswer(exception: $e) !== null => self::heldChangeAnswer(exception: $e),
 			$e instanceof HookStoppedException => self::hookWriteRefusal(exception: $e),
 			$e instanceof OrganisationFromPropertyException => new JSONResponse(data: $e->getBody(), statusCode: $e->getStatusCode()),
@@ -5136,7 +5208,7 @@ class ObjectsController extends Controller implements
 			$e instanceof SourcedObjectNotFoundException => new JSONResponse(data: ['error' => $e->getMessage()], statusCode: Http::STATUS_NOT_FOUND),
 			default => null,
 		};
-	}//end writeRefusal()
+	}//end stoppedWriteRefusal()
 
 	/**
 	 * The answer to a create or update a hook stopped: 422, or the client-error status the hook names.
@@ -7103,13 +7175,7 @@ class ObjectsController extends Controller implements
 	 * @throws \RuntimeException When the copy cannot be read back.
 	 */
 	private function createdCopy(JSONResponse $created, ObjectCreate $create): ObjectEntity {
-		$data = (array) $created->getData();
-		$self = [];
-		if (is_array($data['@self'] ?? null) === true) {
-			$self = $data['@self'];
-		}
-
-		$uuid = (string) ($self['id'] ?? ($data['id'] ?? ''));
+		$uuid = self::createdUuid(created: $created);
 		$copy = $create->objectService->find(
 			id: $uuid,
 			options: new ObjectFindOptions(register: $create->resolved['registerEntity']->getId(), schema: $create->resolved['schemaEntity']->getId()),
@@ -7122,6 +7188,23 @@ class ObjectsController extends Controller implements
 
 		return $copy;
 	}//end createdCopy()
+
+	/**
+	 * The uuid a create answered with: its @self id, else its top-level id, else ''.
+	 *
+	 * @param JSONResponse $created The create's answer.
+	 *
+	 * @return string
+	 */
+	private static function createdUuid(JSONResponse $created): string {
+		$data = (array) $created->getData();
+		$self = [];
+		if (is_array($data['@self'] ?? null) === true) {
+			$self = $data['@self'];
+		}
+
+		return (string) ($self['id'] ?? ($data['id'] ?? ''));
+	}//end createdUuid()
 
 	/**
 	 * The copy's answer: the create's refusal, or 201 with the object and every link's outcome.
@@ -7655,12 +7738,8 @@ class ObjectsController extends Controller implements
 			return $object;
 		}
 
-		return new JSONResponse(
-			data: [
-				'present' => $this->container->get(ObjectPresenceInterface::class)
-					->present(objectUuid: $id, exceptUser: $caller),
-			]
-		);
+		$present = $this->container->get(ObjectPresenceInterface::class)->present(objectUuid: $id, exceptUser: $caller);
+		return new JSONResponse(data: ['present' => $present]);
 	}//end presenceList()
 
 	/**
@@ -7987,22 +8066,31 @@ class ObjectsController extends Controller implements
 	 */
 	public function vectorizeBatch(): JSONResponse {
 		try {
-			$data = $this->request->getParams();
-			$views = $this->vectorizationViews(views: $data['views'] ?? null);
-			$batchSize = (int)($data['batchSize'] ?? 25);
-			$offset = (int)($data['offset'] ?? 0);
-
-			$result = $this->container->get(ObjectVectorizerInterface::class)->vectorizeObjects(
-				views: $views,
-				batchSize: $batchSize,
-				offset: $offset
-			);
-
+			$result = $this->vectorizedBatch(data: $this->request->getParams());
 			return new JSONResponse(data: ['success' => true, 'data' => $result]);
 		} catch (\Throwable $e) {
 			return $this->vectorizationFailureResponse(failure: $e);
 		}
 	}//end vectorizeBatch()
+
+	/**
+	 * Vectorize one batch of objects as the request asks: its views, batch size (25) and offset (0).
+	 *
+	 * @param array<string, mixed> $data The request parameters.
+	 *
+	 * @return mixed The vectorizer's result.
+	 */
+	private function vectorizedBatch(array $data): mixed {
+		$views     = $this->vectorizationViews(views: $data['views'] ?? null);
+		$batchSize = (int)($data['batchSize'] ?? 25);
+		$offset    = (int)($data['offset'] ?? 0);
+
+		return $this->container->get(ObjectVectorizerInterface::class)->vectorizeObjects(
+			views: $views,
+			batchSize: $batchSize,
+			offset: $offset
+		);
+	}//end vectorizedBatch()
 
 	/**
 	 * Get object vectorization statistics
@@ -8209,12 +8297,7 @@ class ObjectsController extends Controller implements
 		$this->rethrowExternalSourceFailure(failure: $failure);
 		$this->logger->error(
 			message: '[ObjectsController] Bulk validation failed',
-			context: [
-				'file' => __FILE__,
-				'line' => __LINE__,
-				'error' => $failure->getMessage(),
-				'trace' => $failure->getTraceAsString(),
-			]
+			context: ['file' => __FILE__, 'line' => __LINE__, 'error' => $failure->getMessage(), 'trace' => $failure->getTraceAsString()]
 		);
 
 		return new JSONResponse(
@@ -8714,12 +8797,9 @@ class ObjectsController extends Controller implements
 	 */
 	private function readableObject(ObjectRef $ref, ObjectOperationsInterface $objectService, bool $rbac): ObjectEntity|JSONResponse {
 		try {
-			$objectEntity = (new WriteCause())->asLookup(fn () => $objectService->find(
-				id: $ref->id,
-				options: new ObjectFindOptions(register: $ref->register, schema: $ref->schema, render: false),
-				_rbac: $rbac,
-				_multitenancy: $rbac
-			));
+			$objectEntity = (new WriteCause())->asLookup(
+				fn () => $objectService->find(id: $ref->id, options: self::unrenderedFindOptions(ref: $ref), _rbac: $rbac, _multitenancy: $rbac)
+			);
 		} catch (MultipleObjectsReturnedException $e) {
 			return $this->ambiguousIdentifierResponse(id: $ref->id);
 		} catch (\Exception $e) {
@@ -8731,6 +8811,17 @@ class ObjectsController extends Controller implements
 			statusCode: Http::STATUS_NOT_FOUND
 		);
 	}//end readableObject()
+
+	/**
+	 * The find options for reading the object a reference names: its register and schema, unrendered.
+	 *
+	 * @param ObjectRef $ref The register, schema and id.
+	 *
+	 * @return ObjectFindOptions
+	 */
+	private static function unrenderedFindOptions(ObjectRef $ref): ObjectFindOptions {
+		return new ObjectFindOptions(register: $ref->register, schema: $ref->schema, render: false);
+	}//end unrenderedFindOptions()
 
 	/**
 	 * Put any soft-uniqueness warnings this write produced onto the response.
