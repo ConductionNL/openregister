@@ -289,6 +289,8 @@ class DsarDpiaDetectionJob extends TimedJob {
 	/**
 	 * Detect and flag the triggering groups of one jurisdiction partition.
 	 *
+	 * Fail-safe: a partition whose pack has no `dpiaDetection` block flags nothing.
+	 *
 	 * @param list<array<string, mixed>> $cases The partition's cases.
 	 * @param DateTimeImmutable          $now   The sweep's reference time.
 	 *
@@ -298,11 +300,23 @@ class DsarDpiaDetectionJob extends TimedJob {
 		$outcome = ['groupsTriggered' => 0, 'flagged' => 0, 'errors' => 0];
 		$config = $this->detectionConfigFor(case: $cases[0]);
 		if ($config === null) {
-			// Fail-safe: no pack / no dpiaDetection block ⇒ no flagging.
 			return $outcome;
 		}
 
 		$groups = $this->detectionService->detect(request: new DpiaDetectionRequest(cases: $cases, config: $config, now: $now));
+		return $this->flagGroups(groups: $groups, config: $config, outcome: $outcome);
+	}//end detectPartition()
+
+	/**
+	 * Flag every triggering group and add the counts to the partition's outcome.
+	 *
+	 * @param array<int, array<string, mixed>>                       $groups  The triggering groups.
+	 * @param array<string, mixed>                                   $config  The pack's detection block.
+	 * @param array{groupsTriggered: int, flagged: int, errors: int} $outcome The outcome so far.
+	 *
+	 * @return array{groupsTriggered: int, flagged: int, errors: int} The partition's outcome.
+	 */
+	private function flagGroups(array $groups, array $config, array $outcome): array {
 		foreach ($groups as $group) {
 			$outcome['groupsTriggered']++;
 			$flagged = $this->flagGroup(group: $group, config: $config);
@@ -311,7 +325,7 @@ class DsarDpiaDetectionJob extends TimedJob {
 		}
 
 		return $outcome;
-	}//end detectPartition()
+	}//end flagGroups()
 
 	/**
 	 * The active pack's non-empty `dpiaDetection` block for a case, or null.
@@ -399,6 +413,8 @@ class DsarDpiaDetectionJob extends TimedJob {
 	/**
 	 * Set `dpiaRequired` on one case and audit it, unless it is gone or already flagged.
 	 *
+	 * A case that is gone or raced with a manual flag is never re-written.
+	 *
 	 * @param string               $uuid         The case uuid.
 	 * @param array<string, mixed> $auditContext The audit row context.
 	 *
@@ -407,16 +423,13 @@ class DsarDpiaDetectionJob extends TimedJob {
 	private function flagCase(string $uuid, array $auditContext): bool {
 		$entity = $this->findCase(uuid: $uuid);
 		$data = ($entity?->getObject() ?? []);
-		// Gone, or raced with a manual flag — idempotency: never re-write.
 		if ($entity === null || ($data['dpiaRequired'] ?? false) === true) {
 			return false;
 		}
 
 		$data['dpiaRequired'] = true;
 		$saved = $this->saveCase(data: $data, uuid: (string) $entity->getUuid());
-		$this->auditRecorder->writeObjectEvent(
-			new ObjectAuditEntry(object: $saved, action: self::AUDIT_ACTION, context: $auditContext)
-		);
+		$this->auditRecorder->writeObjectEvent(new ObjectAuditEntry(object: $saved, action: self::AUDIT_ACTION, context: $auditContext));
 
 		return true;
 	}//end flagCase()
@@ -511,11 +524,7 @@ class DsarDpiaDetectionJob extends TimedJob {
 	 * @return array<string, mixed>|null The case payload.
 	 */
 	private function toCasePayload(mixed $row): ?array {
-		// FindAll() hands back ObjectEntity rows; the case is their data and uuid.
-		if ($row instanceof ObjectEntity) {
-			$row = [...$row->getObject(), '@self' => ['uuid' => (string)$row->getUuid()]];
-		}
-
+		$row = self::rowOf(row: $row);
 		if (is_array($row) === false) {
 			return null;
 		}
@@ -528,4 +537,20 @@ class DsarDpiaDetectionJob extends TimedJob {
 		$row['@uuid'] = $uuid;
 		return $row;
 	}//end toCasePayload()
+
+	/**
+	 * A case row as an array: findAll() hands back ObjectEntity rows, whose case
+	 * is their data and uuid. Any other row is returned as it is.
+	 *
+	 * @param mixed $row An ObjectEntity or a case array.
+	 *
+	 * @return mixed The row.
+	 */
+	private static function rowOf(mixed $row): mixed {
+		if ($row instanceof ObjectEntity) {
+			return [...$row->getObject(), '@self' => ['uuid' => (string)$row->getUuid()]];
+		}
+
+		return $row;
+	}//end rowOf()
 }//end class
