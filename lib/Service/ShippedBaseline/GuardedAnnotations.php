@@ -21,6 +21,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Service\ShippedBaseline;
 
 use OCA\OpenRegister\Db\Schema\AnnotationVocabulary;
+use OCA\OpenRegister\Db\Schema\ShaclConfigurationRule;
 
 /**
  * Reads and writes the guarded annotations as one `configuration` part.
@@ -29,6 +30,10 @@ use OCA\OpenRegister\Db\Schema\AnnotationVocabulary;
  * `x-openregister-*` key, so an unknown key guarded here would read as removed
  * on every import and conflict with itself forever. The vocabulary is exactly
  * the set of keys that survive a save, which is why it is the filter.
+ *
+ * The `shacl` block is guarded too, and as ONE part: `wholeParts()` names it,
+ * so `DescriptorParts` keeps it a single leaf and an app's shipped shapes and a
+ * local attachment never merge key by key (shacl-validation, design 3.3).
  *
  * ONLY ANNOTATIONS. The stored configuration also holds keys OpenRegister
  * maintains itself (`objectNameField`, ...); those are neither read into the
@@ -175,6 +180,18 @@ final class GuardedAnnotations {
 	 * @return bool
 	 */
 	private static function isGuarded(int|string $key): bool {
-		return is_string($key) === true && in_array($key, AnnotationVocabulary::KEYS, true) === true;
+		return is_string($key) === true
+			&& (in_array($key, AnnotationVocabulary::KEYS, true) === true || $key === ShaclConfigurationRule::KEY);
 	}//end isGuarded()
+
+	/**
+	 * The guarded paths that are compared and merged whole, never per key.
+	 *
+	 * @return list<string> Dotted descriptor paths.
+	 *
+	 * @spec openspec/changes/shacl-validation/specs/shacl-validation/spec.md
+	 */
+	public static function wholeParts(): array {
+		return [self::PART . DescriptorParts::SEPARATOR . ShaclConfigurationRule::KEY];
+	}//end wholeParts()
 }//end class

@@ -21,6 +21,9 @@
  * is compared as it stands, because its order may well carry meaning and this
  * class cannot know.
  *
+ * A schema's `configuration.shacl` block is one leaf as well
+ * (`GuardedAnnotations::wholeParts()`): its shapes are one document.
+ *
  * @category Service
  * @package  OCA\OpenRegister\Service\ShippedBaseline
  *
@@ -94,7 +97,9 @@ class DescriptorParts {
 				$path = (string)$key;
 			}
 
-			if ($this->descends(value: $value, depth: $at->depth) === true) {
+			if ($this->descends(value: $value, depth: $at->depth) === true
+				&& in_array($path, GuardedAnnotations::wholeParts(), true) === false
+			) {
 				$parts += $this->flattenAt(descriptor: $value, at: new DescriptorPath(prefix: $path, depth: ($at->depth + 1)));
 				continue;
 			}
