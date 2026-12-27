@@ -927,3 +927,4 @@ pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=prese
 - 2026-12-27T14:26:30Z rc-4 run-end 34m reason:other: review queue empty and no buildable story left for the time; the nextcloud-vue#3713 approval post was refused by auto mode stories:ConductionNL/portaliq#5540,ConductionNL/portaliq#5084
 2026-12-27T14:28:45Z rc-1 start
 pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-27T14:32:49Z rc-1 run-end 8m reason:other: auto mode blocked a git fetch in the pipelinq clone (story 5643 merge of main into feature/refactoring) stories:ConductionNL/pipelinq#5643
