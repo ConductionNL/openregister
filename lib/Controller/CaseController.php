@@ -474,18 +474,30 @@ class CaseController extends Controller {
 			return new JSONResponse($action(), $status);
 		} catch (DoesNotExistException) {
 			return new JSONResponse(['error' => 'Not found'], Http::STATUS_NOT_FOUND);
-		} catch (CaseAccessDeniedException $denied) {
-			return new JSONResponse(['error' => $denied->getMessage()], Http::STATUS_FORBIDDEN);
-		} catch (CaseValidationException $refused) {
-			return new JSONResponse(['error' => $refused->getMessage()], Http::STATUS_BAD_REQUEST);
-		} catch (CaseTransitionException $conflict) {
-			return new JSONResponse(['error' => $conflict->getMessage()], Http::STATUS_CONFLICT);
-		} catch (CaseCascadeBoundException $bound) {
-			return new JSONResponse(['error' => $bound->getMessage()], Http::STATUS_UNPROCESSABLE_ENTITY);
+		} catch (CaseAccessDeniedException | CaseValidationException | CaseTransitionException | CaseCascadeBoundException $refused) {
+			return new JSONResponse(['error' => $refused->getMessage()], self::refusalStatus(refused: $refused));
 		} catch (Throwable $failure) {
 			$this->logger?->error('[CaseController] ' . $failure->getMessage(), ['exception' => $failure]);
 
 			return new JSONResponse(['error' => 'Internal error'], Http::STATUS_INTERNAL_SERVER_ERROR);
 		}
 	}//end guard()
+
+	/**
+	 * The HTTP status of a refusal the case service threw: 403 denied, 400 refused value, 409 conflict, 422 cascade bound.
+	 *
+	 * @param CaseAccessDeniedException|CaseValidationException|CaseTransitionException|CaseCascadeBoundException $refused The refusal.
+	 *
+	 * @return int
+	 */
+	private static function refusalStatus(
+		CaseAccessDeniedException|CaseValidationException|CaseTransitionException|CaseCascadeBoundException $refused
+	): int {
+		return match (true) {
+			$refused instanceof CaseAccessDeniedException => Http::STATUS_FORBIDDEN,
+			$refused instanceof CaseValidationException => Http::STATUS_BAD_REQUEST,
+			$refused instanceof CaseTransitionException => Http::STATUS_CONFLICT,
+			default => Http::STATUS_UNPROCESSABLE_ENTITY,
+		};
+	}//end refusalStatus()
 }//end class
