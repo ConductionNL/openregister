@@ -19,6 +19,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Files\Controller\Support;
 
+use OCA\OpenRegister\Db\MagicMapper\MagicIdentifierFind;
 use OCA\OpenRegister\Db\MagicMapper\MagicObjectFinderInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Files\Controller\Support\FileObjectOwner;
@@ -75,9 +76,9 @@ class FileObjectOwnerTest extends TestCase {
 		$object->setUuid('obj-1');
 		$object->setFolder('7');
 		$finder = $this->createMock(originalClassName: MagicObjectFinderInterface::class);
-		$finder->method('findAcrossAllSources')->willReturnCallback(
-			static function (string|int $identifier) use ($object): array {
-				if ($identifier === 'obj-1') {
+		$finder->method('findAcross')->willReturnCallback(
+			static function (MagicIdentifierFind $find) use ($object): array {
+				if ($find->identifier === 'obj-1') {
 					return ['object' => $object];
 				}
 

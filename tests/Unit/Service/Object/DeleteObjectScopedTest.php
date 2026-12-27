@@ -248,7 +248,7 @@ class DeleteObjectScopedTest extends TestCase {
 		// findAcrossAllSources MUST NOT be called when scoped=true.
 		$this->objectMapper
 			->expects($this->never())
-			->method('findAcrossAllSources');
+			->method('findAcross');
 
 		// No mutating call must happen.
 		$this->objectMapper
@@ -300,7 +300,7 @@ class DeleteObjectScopedTest extends TestCase {
 		// path proceeds. The PUBLIC scoped contract is enforced by the
 		// outer ::find() call above (#1638).
 		$this->objectMapper
-			->method('findAcrossAllSources')
+			->method('findAcross')
 			->willReturn(
 				[
 					'object' => $entity,
@@ -343,7 +343,7 @@ class DeleteObjectScopedTest extends TestCase {
 		$entity = $this->makeEntity('abc-123', '1', '10');
 
 		$this->objectMapper->expects($this->never())->method('find');
-		$this->objectMapper->method('findAcrossAllSources')->willReturn(['object' => $entity, 'register' => $register, 'schema' => $schema]);
+		$this->objectMapper->method('findAcross')->willReturn(['object' => $entity, 'register' => $register, 'schema' => $schema]);
 		$this->integrityService->method('hasIncomingOnDeleteReferences')->willReturn(false);
 		$this->objectMapper->expects($this->once())->method('update')->willReturn($entity);
 		$this->userSession->method('getUser')->willReturn(null);
@@ -369,7 +369,7 @@ class DeleteObjectScopedTest extends TestCase {
 		$entity = $this->makeEntity('abc-123', '1', '10');
 		$refusal = new HookStoppedException('Closed cases cannot be deleted');
 
-		$this->objectMapper->method('findAcrossAllSources')->willReturn(['object' => $entity, 'register' => $register, 'schema' => $schema]);
+		$this->objectMapper->method('findAcross')->willReturn(['object' => $entity, 'register' => $register, 'schema' => $schema]);
 		$this->integrityService->method('hasIncomingOnDeleteReferences')->willReturn(false);
 		$this->objectMapper->method('update')->willThrowException($refusal);
 		$this->userSession->method('getUser')->willReturn(null);
@@ -428,7 +428,7 @@ class DeleteObjectScopedTest extends TestCase {
 		// PUBLIC contract (scoped find at the outer boundary) is what we
 		// assert. The (A, X) row is never seen by the handler.
 		$this->objectMapper
-			->method('findAcrossAllSources')
+			->method('findAcross')
 			->willReturn(
 				[
 					'object' => $entityInB,
@@ -493,7 +493,7 @@ class DeleteObjectScopedTest extends TestCase {
 		// same context.
 		$this->objectMapper
 			->expects($this->atLeastOnce())
-			->method('findAcrossAllSources')
+			->method('findAcross')
 			->willReturn(
 				[
 					'object' => $entity,

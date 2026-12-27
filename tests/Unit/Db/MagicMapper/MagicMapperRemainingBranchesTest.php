@@ -525,27 +525,6 @@ class MagicMapperRemainingBranchesTest extends TestCase {
 	}//end testCreateTableForRegisterSchemaRunsTheDdlAndFillsTheCaches()
 
 	/**
-	 * findAcrossAllSources hands its arguments to findAcross as one identifier find.
-	 *
-	 * @return void
-	 */
-	public function testFindAcrossAllSourcesBuildsTheIdentifierFind(): void {
-		$mapper = $this->mapper($this->db(new MariaDBPlatform()), ['findAcross']);
-		$answer = ['object' => new ObjectEntity(), 'register' => null, 'schema' => null];
-		$mapper->expects($this->once())->method('findAcross')->with(
-			$this->callback(
-				static fn (MagicIdentifierFind $find): bool => $find->identifier === 'abc'
-					&& $find->includeDeleted === true
-					&& $find->registerIdScope === 4
-			),
-			false,
-			true
-		)->willReturn($answer);
-
-		$this->assertSame($answer, $mapper->findAcrossAllSources('abc', true, false, true, 4));
-	}//end testFindAcrossAllSourcesBuildsTheIdentifierFind()
-
-	/**
 	 * An unreadable index catalogue drops nothing and warns.
 	 *
 	 * @return void
