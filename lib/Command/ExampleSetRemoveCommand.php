@@ -103,18 +103,6 @@ class ExampleSetRemoveCommand extends Command {
 			return self::SUCCESS;
 		}
 
-		return $this->printReport(report: $report, output: $output);
-	}//end execute()
-
-	/**
-	 * Print what a removal removed and left, and answer failure when anything failed.
-	 *
-	 * @param array<string, mixed> $report The remover's report of an installed set.
-	 * @param OutputInterface $output The console output.
-	 *
-	 * @return int The exit code.
-	 */
-	private function printReport(array $report, OutputInterface $output): int {
 		foreach ($report['removed'] as $kind => $count) {
 			$output->writeln('Removed '.$kind.': '.$count);
 		}
@@ -122,7 +110,7 @@ class ExampleSetRemoveCommand extends Command {
 		$this->printLeft(left: $report['left'], output: $output);
 
 		return $this->reportFailed(failed: $report['failed'], output: $output);
-	}//end printReport()
+	}//end execute()
 
 	/**
 	 * Print what was left in place: a note of its own, or an account the set adopted.

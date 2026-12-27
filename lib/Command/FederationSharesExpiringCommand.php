@@ -93,7 +93,12 @@ class FederationSharesExpiringCommand extends Command {
 	protected function execute(InputInterface $input, OutputInterface $output): int {
 		$days   = max(0, (int)$input->getOption('days'));
 		$shares = $this->shareMapper->findLiveOutgoingAcrossOrganisations();
-		$rows   = $this->expiringRows(shares: $shares, days: $days);
+		$rows   = [];
+		foreach ($shares as $share) {
+			if ($this->lifetime->expiresWithin(share: $share, days: $days) === true) {
+				$rows[] = self::row(share: $share);
+			}
+		}
 
 		if ($rows !== []) {
 			(new Table(output: $output))
@@ -106,25 +111,6 @@ class FederationSharesExpiringCommand extends Command {
 
 		return Command::SUCCESS;
 	}//end execute()
-
-	/**
-	 * The table rows of the shares that expire within a number of days.
-	 *
-	 * @param list<FederatedShare> $shares The live outgoing shares.
-	 * @param int $days The horizon in days.
-	 *
-	 * @return array<int, array<int, int|string|null>>
-	 */
-	private function expiringRows(array $shares, int $days): array {
-		$rows = [];
-		foreach ($shares as $share) {
-			if ($this->lifetime->expiresWithin(share: $share, days: $days) === true) {
-				$rows[] = self::row(share: $share);
-			}
-		}
-
-		return $rows;
-	}//end expiringRows()
 
 	/**
 	 * One table row.
