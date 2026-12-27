@@ -74,8 +74,13 @@ final class RouteUrlTemplate {
 			$placeholders[] = self::PLACEHOLDER_STEM.sprintf('%02d', ($index + 1));
 		}
 
-		$template = self::template(urls: $urls, route: $route, params: $params, placeholders: $placeholders);
-		if ($template === null) {
+		try {
+			$template = $urls->linkToRoute($route, array_combine(array_keys($params), $placeholders));
+		} catch (Throwable) {
+			return $urls->linkToRoute($route, $params);
+		}
+
+		if (self::eachOccursOnce(template: $template, placeholders: $placeholders) === false) {
 			return $urls->linkToRoute($route, $params);
 		}
 
@@ -84,33 +89,22 @@ final class RouteUrlTemplate {
 	}//end link()
 
 	/**
-	 * The route's URL with a placeholder for each parameter, or null when it cannot be used.
+	 * Whether every placeholder appears exactly once in the template.
 	 *
-	 * It cannot be used when the router refuses the placeholders, or when a placeholder does not
-	 * appear exactly once in the URL.
+	 * @param string            $template     The route's URL built with the placeholders.
+	 * @param array<int,string> $placeholders One placeholder per parameter.
 	 *
-	 * @param IURLGenerator     $urls         The URL generator.
-	 * @param string            $route        The route name.
-	 * @param array             $params       The route parameters.
-	 * @param array<int,string> $placeholders One placeholder per parameter, in order.
-	 *
-	 * @return string|null
+	 * @return bool
 	 */
-	private static function template(IURLGenerator $urls, string $route, array $params, array $placeholders): ?string {
-		try {
-			$template = $urls->linkToRoute($route, array_combine(array_keys($params), $placeholders));
-		} catch (Throwable) {
-			return null;
-		}
-
+	private static function eachOccursOnce(string $template, array $placeholders): bool {
 		foreach ($placeholders as $placeholder) {
 			if (substr_count($template, $placeholder) !== 1) {
-				return null;
+				return false;
 			}
 		}
 
-		return $template;
-	}//end template()
+		return true;
+	}//end eachOccursOnce()
 
 	/**
 	 * The values as strings, in order, or null when one is not copied into a
