@@ -568,6 +568,7 @@ components:
       - ".*/lib/Db/MagicMapper/MagicMapperLookups[.]php"
       - ".*/lib/Db/MagicMapper/MagicMapperRuntime[.]php"
       - ".*/lib/Db/MagicMapper/MagicMetadataColumn[.]php"
+      - ".*/lib/Db/MagicMapper/MagicMetadataColumnCache[.]php"
       - ".*/lib/Db/MagicMapper/MagicMetadataColumnHealer[.]php"
       - ".*/lib/Db/MagicMapper/MagicMetadataColumnRepairInterface[.]php"
       - ".*/lib/Db/MagicMapper/MagicMetadataColumns[.]php"
