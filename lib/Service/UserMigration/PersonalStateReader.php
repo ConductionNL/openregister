@@ -28,7 +28,6 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Service\UserMigration;
 
 use DateTime;
-use OCA\OpenRegister\Search\Db\View;
 use OCA\OpenRegister\Kernel\Contracts\RecentLensInterface;
 use OCP\DB\QueryBuilder\IQueryBuilder;
 use OCP\IConfig;
@@ -190,22 +189,17 @@ class PersonalStateReader {
 	}//end isPreferenceKey()
 
 	/**
-	 * The views this user owns, oldest first.
+	 * The stored rows of the views this user owns, oldest first.
 	 *
 	 * @param string $userId The user.
 	 *
-	 * @return list<View>
+	 * @return list<array<string, mixed>>
 	 *
 	 * @spec openspec/specs/platform-user-migration/spec.md#requirement-a-users-personal-state-is-exported-and-imported-req-pum-001
 	 */
-	public function ownedViews(string $userId): array {
-		$views = [];
-		foreach ($this->rowsOf(table: self::VIEWS_TABLE, column: 'owner', userId: $userId) as $row) {
-			$views[] = (new View())->withRow(row: $row);
-		}
-
-		return $views;
-	}//end ownedViews()
+	public function ownedViewRows(string $userId): array {
+		return array_values($this->rowsOf(table: self::VIEWS_TABLE, column: 'owner', userId: $userId));
+	}//end ownedViewRows()
 
 	/**
 	 * The calendar feed tokens the user created, revoked ones included: their details, never their value.

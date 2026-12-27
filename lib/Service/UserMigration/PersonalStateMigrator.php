@@ -33,8 +33,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\UserMigration;
 
-use OCA\OpenRegister\Search\Db\View;
-use OCA\OpenRegister\Search\Db\ViewMapperInterface;
+use OCA\OpenRegister\Kernel\Contracts\Search\PortableViewsInterface;
 use OCP\IConfig;
 use OCP\IL10N;
 use OCP\IUser;
@@ -193,13 +192,13 @@ class PersonalStateMigrator implements IMigrator {
 	 * Constructor.
 	 *
 	 * @param PersonalStateStores $stores The readers of the personal state and the watch store.
-	 * @param ViewMapperInterface $views  Stores a restored view.
+	 * @param PortableViewsInterface $views Reads and restores the views.
 	 * @param IL10N               $l10n   The display name and description.
 	 * @param IConfig|null        $config Stores a restored notification preference.
 	 */
 	public function __construct(
 		private readonly PersonalStateStores $stores,
-		private readonly ViewMapperInterface $views,
+		private readonly PortableViewsInterface $views,
 		private readonly IL10N $l10n,
 		private readonly ?IConfig $config = null,
 	) {
@@ -222,8 +221,8 @@ class PersonalStateMigrator implements IMigrator {
 	#[\Override]
 	public function export(IUser $user, IExportDestination $exportDestination, OutputInterface $output): void {
 		$output->writeln(self::EXPORT_NOTICE);
-		$views = $this->stores->reader->ownedViews(userId: $user->getUID());
-		$items = ['views' => array_map(fn (View $view): array => $this->portableView(view: $view), $views)]
+		$views = $this->stores->reader->ownedViewRows(userId: $user->getUID());
+		$items = ['views' => array_map(fn (array $row): array => $this->portableView(fields: $this->views->fields(row: $row)), $views)]
 			+ (new PersonalStateExport(stores: $this->stores))->collect(uid: $user->getUID());
 
 		try {
@@ -413,18 +412,13 @@ class PersonalStateMigrator implements IMigrator {
 	/**
 	 * A view as the export holds it.
 	 *
-	 * @param View $view The view.
+	 * @param array<string, mixed> $fields The view's name, description, isDefault, query and presentation.
 	 *
 	 * @return array<string, mixed>
 	 */
-	private function portableView(View $view): array {
-		return [
-			'name' => $view->getName(),
-			'description' => $view->getDescription(),
-			'isDefault' => $view->getIsDefault(),
-			'query' => $this->portableQuery(query: ($view->getQuery() ?? [])),
-			'presentation' => $view->getPresentation(),
-		];
+	private function portableView(array $fields): array {
+		$fields['query'] = $this->portableQuery(query: (self::arrayOrNull(value: ($fields['query'] ?? null)) ?? []));
+		return $fields;
 	}//end portableView()
 	/**
 	 * A view's query with its register and schema references as portable slugs.
@@ -462,19 +456,19 @@ class PersonalStateMigrator implements IMigrator {
 			return;
 		}
 
-		$view = self::newView(data: (['query' => $query] + $data), owner: $target->userId);
-		$target->store(what: $what, store: fn (): ?string => $this->insertView(view: $view));
+		$target->store(what: $what, store: fn (): ?string => $this->insertView(fields: (['query' => $query] + $data), owner: $target->userId));
 	}//end restoreView()
 
 	/**
-	 * Store a restored view.
+	 * Store a restored view as a private view of the user.
 	 *
-	 * @param View $view The view.
+	 * @param array<string, mixed> $fields The view from the export, its query already resolved here.
+	 * @param string               $owner  The user on this instance.
 	 *
 	 * @return null Stored; a failure throws.
 	 */
-	private function insertView(View $view): null {
-		$this->views->insert($view);
+	private function insertView(array $fields, string $owner): null {
+		$this->views->restorePrivate(fields: $fields, owner: $owner);
 		return null;
 	}//end insertView()
 
@@ -520,26 +514,6 @@ class PersonalStateMigrator implements IMigrator {
 
 		return [$local, $missing];
 	}//end localReferences()
-
-	/**
-	 * A private view for the user, built from the export's view.
-	 *
-	 * @param array<string, mixed> $data  The view from the export, its query already resolved here.
-	 * @param string               $owner The user on this instance.
-	 *
-	 * @return View
-	 */
-	private static function newView(array $data, string $owner): View {
-		$view = new View();
-		$view->setName((string)($data['name'] ?? ''));
-		$view->setDescription(self::stringOrNull(value: ($data['description'] ?? null)));
-		$view->setOwner($owner);
-		$view->setIsPublic(false);
-		$view->setIsDefault(($data['isDefault'] ?? false) === true);
-		$view->setQuery($data['query']);
-		$view->setPresentation(self::arrayOrNull(value: ($data['presentation'] ?? null)));
-		return $view;
-	}//end newView()
 
 	/**
 	 * The list a JSON file of the export holds; an absent or unreadable file holds none.

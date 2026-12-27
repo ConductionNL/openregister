@@ -1030,8 +1030,6 @@
   "lib/Repair/RegisterDescriptorImport.php",
   "lib/Repair/SchemaListing.php",
   "lib/Repair/Support/RepairPlatform.php",
-  "lib/Search/Db/View.php",
-  "lib/Search/Db/ViewMapperInterface.php",
   "lib/Search/Listener/Registrar/SearchListenerRegistrar.php",
   "lib/Search/SearchRegistrar.php",
   "lib/Search/Service/Aggregation/AggregationLayout.php",
@@ -1324,14 +1322,14 @@
  "exposed_loc": {
   "Compliance": 638,
   "Configuration": 121,
-  "Core": 17326,
+  "Core": 17228,
   "Files": 264,
-  "Integrations": 2056,
-  "Kernel": 14147,
+  "Integrations": 2031,
+  "Kernel": 14161,
   "Notifications": 894,
   "Platform": 0,
   "Processes": 615,
-  "Search": 346
+  "Search": 174
  },
  "kernel_files": [
   "lib/AppHost/Observability/MetricSample.php",
@@ -2134,7 +2132,7 @@
   "lib/Support/RouteUrlTemplate.php",
   "lib/Support/UnknownFilterKeys.php"
  ],
- "kernel_loc": 16992,
- "total_loc": 599445,
+ "kernel_loc": 17006,
+ "total_loc": 603551,
  "violation_degree": 0.0018
 }
