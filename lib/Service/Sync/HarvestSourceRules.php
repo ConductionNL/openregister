@@ -65,6 +65,19 @@ final class HarvestSourceRules {
 			unset($payload[$field]);
 		}
 
+		return self::withProvenance(source: $source, payload: $payload, externalId: $externalId);
+	}//end guarded()
+
+	/**
+	 * Stamp the external id and the source's uuid on the properties its provenance names.
+	 *
+	 * @param Source               $source     The source harvested from.
+	 * @param array<string, mixed> $payload    The payload, protected fields already removed.
+	 * @param string               $externalId The record's id at the source.
+	 *
+	 * @return array<string, mixed> The stamped payload.
+	 */
+	private static function withProvenance(Source $source, array $payload, string $externalId): array {
 		$provenance = ($source->getProvenance() ?? []);
 		$idProperty = ($provenance['externalIdProperty'] ?? null);
 		if (is_string($idProperty) === true && $idProperty !== '') {
@@ -77,7 +90,7 @@ final class HarvestSourceRules {
 		}
 
 		return $payload;
-	}//end guarded()
+	}//end withProvenance()
 
 	/**
 	 * The property names a harvest never writes: protectedFields plus the provenance properties.

@@ -96,6 +96,19 @@ class CopyFiles implements ObjectFileCopierInterface {
 			return [];
 		}
 
+		return $this->copyEach(source: $source, copy: $copy, nodes: $nodes);
+	}//end copy()
+
+	/**
+	 * Copy every file among the source's nodes; a folder or other node is passed over.
+	 *
+	 * @param ObjectEntity    $source The object copied from.
+	 * @param ObjectEntity    $copy   The new object.
+	 * @param iterable<mixed> $nodes  The source's nodes.
+	 *
+	 * @return array<int, array<string, mixed>> One outcome per file.
+	 */
+	private function copyEach(ObjectEntity $source, ObjectEntity $copy, iterable $nodes): array {
 		$outcomes = [];
 		foreach ($nodes as $node) {
 			if ($node instanceof File === false) {
@@ -106,7 +119,7 @@ class CopyFiles implements ObjectFileCopierInterface {
 		}
 
 		return $outcomes;
-	}//end copy()
+	}//end copyEach()
 
 	/**
 	 * Copy one file and report how it went.

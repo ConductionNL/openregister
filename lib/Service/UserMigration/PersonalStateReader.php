@@ -161,20 +161,35 @@ class PersonalStateReader {
 
 		$preferences = [];
 		foreach ($this->config->getUserKeys($userId, self::PREFERENCES_APP) as $key) {
-			if (self::isPreferenceKey(key: (string)$key) === false) {
-				continue;
+			$preference = $this->preferenceOf(userId: $userId, key: (string)$key);
+			if ($preference !== []) {
+				$preferences[] = $preference;
 			}
-
-			$value = json_decode($this->config->getUserValue($userId, self::PREFERENCES_APP, (string)$key, ''), true);
-			if (is_array($value) === false) {
-				continue;
-			}
-
-			$preferences[] = ['key' => (string)$key, 'value' => $value];
 		}
 
 		return $preferences;
 	}//end notificationPreferences()
+
+	/**
+	 * One stored notification preference; empty for another key or a value that is not a JSON object.
+	 *
+	 * @param string $userId The user.
+	 * @param string $key    The preference key.
+	 *
+	 * @return array<string, mixed> The key and its decoded value, or empty.
+	 */
+	private function preferenceOf(string $userId, string $key): array {
+		if (self::isPreferenceKey(key: $key) === false) {
+			return [];
+		}
+
+		$value = json_decode($this->config->getUserValue($userId, self::PREFERENCES_APP, $key, ''), true);
+		if (is_array($value) === false) {
+			return [];
+		}
+
+		return ['key' => $key, 'value' => $value];
+	}//end preferenceOf()
 
 	/**
 	 * Whether a user-value key is one of a user's own notification preferences.

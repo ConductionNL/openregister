@@ -208,16 +208,28 @@ class BrokeredKeys {
 			throw new ExportKeyException();
 		}
 
-		try {
-			$key = sodium_base642bin($secret, SODIUM_BASE64_VARIANT_URLSAFE_NO_PADDING);
-		} catch (SodiumException $e) {
-			throw new ExportKeyException();
-		}
-
+		$key = self::fromBase64(secret: $secret);
 		if (strlen($key) !== SODIUM_CRYPTO_SECRETSTREAM_XCHACHA20POLY1305_KEYBYTES) {
 			throw new ExportKeyException();
 		}
 
 		return $key;
 	}//end decode()
+
+	/**
+	 * The raw bytes of a URL-safe, unpadded base64 secret.
+	 *
+	 * @param string $secret The encoded secret.
+	 *
+	 * @throws ExportKeyException When it is not valid base64.
+	 *
+	 * @return string
+	 */
+	private static function fromBase64(#[\SensitiveParameter] string $secret): string {
+		try {
+			return sodium_base642bin($secret, SODIUM_BASE64_VARIANT_URLSAFE_NO_PADDING);
+		} catch (SodiumException $e) {
+			throw new ExportKeyException();
+		}
+	}//end fromBase64()
 }//end class
