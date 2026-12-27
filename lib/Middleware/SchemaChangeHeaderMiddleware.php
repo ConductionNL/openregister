@@ -111,6 +111,22 @@ class SchemaChangeHeaderMiddleware extends Middleware {
 			return $response;
 		}
 
+		$this->announce(response: $response, entry: $entry);
+
+		return $response;
+	}//end afterController()
+
+	/**
+	 * Name the breaking change on the response: its version and time, and a link to the changelog.
+	 *
+	 * @param Response        $response The response.
+	 * @param SchemaChangelog $entry    The latest breaking changelog entry.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/schema-breaking-change-notice/specs/schema-migration/spec.md#requirement-clients-see-a-breaking-change-on-the-schemas-responses
+	 */
+	private function announce(Response $response, SchemaChangelog $entry): void {
 		$response->addHeader(
 			self::HEADER,
 			sprintf('version="%s", at="%s", breaking', (string)$entry->getVersion(), $entry->getCreated()?->format(DATE_ATOM) ?? '')
@@ -119,9 +135,7 @@ class SchemaChangeHeaderMiddleware extends Middleware {
 			'Link',
 			sprintf('</index.php/apps/openregister/api/schemas/%d/changelog>; rel="describedby"', (int)$entry->getSchemaId())
 		);
-
-		return $response;
-	}//end afterController()
+	}//end announce()
 
 	/**
 	 * The schema's breaking entry of the last 30 days, memoised for the request.
