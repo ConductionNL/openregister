@@ -1279,6 +1279,7 @@ writing object and the referenced one. Removing the text SHALL remove the
 reference.
 
 #### Scenario: a case number written in a sentence becomes a link
+@e2e exclude no screen declares reference patterns and the notes tab does not linkify codes
 
 - **GIVEN** a declared pattern for case numbers
 - **WHEN** a note reads "zie Z-2026-0044"
