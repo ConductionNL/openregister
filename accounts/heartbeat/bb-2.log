@@ -28,3 +28,7 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 - 2026-12-27T04:23:36Z bb-2 note: the run-end line above says 36m; the clock shows about 33m used (03:50 to 04:23).
 - 2026-12-27T07:27:16Z bb-2 end ConductionNL/shillinq#4508,portaliq#5532,hermiq#2782,stackiq#3247,keepiq#2603,keepiq#2604,hermiq#2778,openregister#18202,planninq#1809,pipelinq#5974,shillinq#4503,openregister#18090,openregister#18175 13 reviews posted, all APPROVE
 - 2026-12-27T07:27:16Z bb-2 run-end 38m reason:other: review queue shrinking and last claims lost to sibling workers; 13 reviews approved, no build started stories:none
+2026-12-27T07:51:01Z bb-2 start
+pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
+- 2026-12-27T08:11:23Z bb-2 end ConductionNL/keepiq#2512 approved promotion #2509 (promo-check green)
+- 2026-12-27T08:11:23Z bb-2 run-end 12m reason:other: every review claimed by siblings, stopped early without starting a story stories:ConductionNL/keepiq#2512
