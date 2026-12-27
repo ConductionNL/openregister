@@ -1024,3 +1024,5 @@ pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present
 - 2026-12-27T19:43:12Z jc-7 run-end 36m reason:other: time used, review queue worked and story continued stories:ConductionNL/.github#1179,ConductionNL/dossiq#10353
 2026-12-27T19:43:21Z jc-7 note: corrected count for this run is 18 reviews posted, 17 approved and 1 fixed and handed back (planninq#1841)
 2026-12-27T19:46:05Z jc-4 budget-stop n/a/99
+2026-12-27T19:55:52Z jc-5 start
+pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
