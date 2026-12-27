@@ -871,3 +871,5 @@ pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present
 - 2026-12-27T13:15:54Z jc-7 run-end 46m reason:other: 45 minutes used stories:ConductionNL/portaliq#5104,ConductionNL/filinq#3303,ConductionNL/humaniq#1842
 2026-12-27T13:24:38Z jc-1 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-27T13:32:30Z jc-2 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-27T13:54:02Z jc-8 end ConductionNL/pipelinq#6156 PR #6173 ready (retention from request closure); reviews: planninq#1769 FIXED (phpstan red), pipelinq#6143 APPROVE, #6147 FIXED, #6148 APPROVE; pipelinq#6162 for #6158; closed openregister#18411 and #17993 (merged into feature/refactoring)
+- 2026-12-27T13:54:02Z jc-8 run-end 46m reason:story-done-next-taken stories:ConductionNL/pipelinq#6156,ConductionNL/pipelinq#6158,ConductionNL/openregister#18411,ConductionNL/openregister#17993
