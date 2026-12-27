@@ -193,13 +193,37 @@ final class OutsideCustody {
 		}
 
 		$connectionData = $connection->jsonSerialize();
-		$provider = $this->sources->catalogue->get((string)($connectionData['provider'] ?? ''));
-		if ($provider === null || ($provider['kind'] ?? null) !== self::KIND) {
+		if ($this->isVaultConnection(connectionData: $connectionData) === false || $this->sameHolder(data: $data, connectionData: $connectionData) === false) {
 			return null;
 		}
 
+		return $connectionData;
+	}//end usableConnection()
+
+	/**
+	 * Whether the connection's provider is a vault connection.
+	 *
+	 * @param array<string, mixed> $connectionData The connection's data.
+	 *
+	 * @return bool
+	 */
+	private function isVaultConnection(array $connectionData): bool {
+		$provider = $this->sources->catalogue->get((string)($connectionData['provider'] ?? ''));
+
+		return $provider !== null && ($provider['kind'] ?? null) === self::KIND;
+	}//end isVaultConnection()
+
+	/**
+	 * Whether the connection has the same scope and the same holder (owner, or organisation) as the credential.
+	 *
+	 * @param array<string, mixed> $data           The outside credential's data.
+	 * @param array<string, mixed> $connectionData The connection's data.
+	 *
+	 * @return bool
+	 */
+	private function sameHolder(array $data, array $connectionData): bool {
 		if (self::scopeOf(data: $data) !== self::scopeOf(data: $connectionData)) {
-			return null;
+			return false;
 		}
 
 		$holder = 'owner';
@@ -208,12 +232,9 @@ final class OutsideCustody {
 		}
 
 		$expected = trim((string)($data[$holder] ?? ''));
-		if ($expected === '' || $expected !== trim((string)($connectionData[$holder] ?? ''))) {
-			return null;
-		}
 
-		return $connectionData;
-	}//end usableConnection()
+		return $expected !== '' && $expected === trim((string)($connectionData[$holder] ?? ''));
+	}//end sameHolder()
 
 	/**
 	 * How to reach the vault: the connection's address, login and mount, with its login secret from custody.

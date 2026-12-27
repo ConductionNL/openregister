@@ -230,7 +230,7 @@ final class NotificationTriggerMatcher {
 			return false;
 		}
 
-		return self::fieldChangeConditionMatches(condition: $condition, change: $change);
+		return (new FieldChangeCondition())->matches(condition: $condition, change: $change);
 	}//end updatedTriggerMatches()
 
 	/**
@@ -307,39 +307,37 @@ final class NotificationTriggerMatcher {
 			return false;
 		}
 
+		$operator = (string) ($filter['operator'] ?? 'equals');
 		$compare = new FilterValueComparison();
-		$type    = ($types[$field] ?? $compare->typeOf(value: ($filter['value'] ?? ($filter['values'][0] ?? null))));
-		$actual  = ($data[$field] ?? null);
-		$same    = static fn (mixed $value): bool => $compare->same(actual: $actual, expected: $value, type: $type);
-		$listed  = self::listFilterMatches(filter: $filter, same: $same);
-		if ($listed !== null) {
-			return $listed;
+		$type = ($types[$field] ?? $compare->typeOf(value: ($filter['value'] ?? ($filter['values'][0] ?? null))));
+		$actual = ($data[$field] ?? null);
+		if ($operator === 'in' || $operator === 'notIn') {
+			return self::membershipMatches(values: ($filter['values'] ?? []), within: ($operator === 'in'), actual: $actual, type: $type);
 		}
 
-		return $same($filter['value'] ?? '');
+		return $compare->same(actual: $actual, expected: ($filter['value'] ?? ''), type: $type);
 	}//end createdFilterMatches()
 
 	/**
-	 * Whether an `in` or `notIn` filter matches; null for any other operator.
+	 * Whether a value is in (or, for notIn, absent from) a filter's values.
 	 *
-	 * @param array<string, mixed>  $filter The filter.
-	 * @param callable(mixed): bool $same   Whether one listed value matches the object's value.
+	 * @param mixed  $values The filter's values; anything but a list never matches.
+	 * @param bool   $within True for the in operator, false for notIn.
+	 * @param mixed  $actual The value the object holds.
+	 * @param string $type   The comparison type.
 	 *
-	 * @return bool|null
+	 * @return bool
 	 */
-	private static function listFilterMatches(array $filter, callable $same): ?bool {
-		$operator = (string) ($filter['operator'] ?? 'equals');
-		if ($operator !== 'in' && $operator !== 'notIn') {
-			return null;
-		}
-
-		$values = ($filter['values'] ?? []);
+	private static function membershipMatches(mixed $values, bool $within, mixed $actual, string $type): bool {
 		if (is_array($values) === false) {
 			return false;
 		}
 
-		return self::anySame(values: $values, same: $same) === ($operator === 'in');
-	}//end listFilterMatches()
+		$compare = new FilterValueComparison();
+		$present = self::anySame(values: $values, same: static fn (mixed $value): bool => $compare->same(actual: $actual, expected: $value, type: $type));
+
+		return $present === $within;
+	}//end membershipMatches()
 
 	/**
 	 * Whether any of the values matches, stopping at the first that does.
@@ -358,69 +356,4 @@ final class NotificationTriggerMatcher {
 
 		return false;
 	}//end anySame()
-
-
-	/**
-	 * Evaluate a non-numeric field-change condition for an `updated` trigger.
-	 *
-	 * Compares one field's value between the old and new object data:
-	 *   - `changed`: matches when old != new.
-	 *   - `equals` (+ `value`): matches when new == value; when optional `from`
-	 *     is present, also requires old == from (a specific `from` -> `value`
-	 *     transition).
-	 *
-	 * Comparison is string-normalised, consistent with `eq`/`ne`. An
-	 * empty/missing `field` returns false.
-	 *
-	 * @param array<string, mixed>          $condition The `condition` sub-document (`field`, `operator`, `value`, `from`).
-	 * @param array{old: array, new: array} $change    The object's data before and after the update.
-	 *
-	 * @return bool True when the declared change occurred.
-	 */
-	private static function fieldChangeConditionMatches(array $condition, array $change): bool {
-		$field = (string) ($condition['field'] ?? '');
-		if ($field === '') {
-			return false;
-		}
-
-		$oldText = self::scalarText(value: ($change['old'][$field] ?? null));
-		$newText = self::scalarText(value: ($change['new'][$field] ?? null));
-
-		return match ((string) ($condition['operator'] ?? 'changed')) {
-			'changed' => $oldText !== $newText,
-			'equals' => self::equalsConditionMatches(condition: $condition, change: ['old' => $oldText, 'new' => $newText]),
-			default => false,
-		};
-	}//end fieldChangeConditionMatches()
-
-	/**
-	 * Evaluate the `equals` operator of a field-change condition.
-	 *
-	 * @param array<string, mixed>            $condition The condition.
-	 * @param array{old: string, new: string} $change    The old and new field value as text.
-	 *
-	 * @return bool
-	 */
-	private static function equalsConditionMatches(array $condition, array $change): bool {
-		if ($change['new'] !== (string) ($condition['value'] ?? '')) {
-			return false;
-		}
-
-		return isset($condition['from']) === false || $change['old'] === (string) $condition['from'];
-	}//end equalsConditionMatches()
-
-	/**
-	 * A scalar as text; anything else as the empty string.
-	 *
-	 * @param mixed $value The value.
-	 *
-	 * @return string
-	 */
-	private static function scalarText(mixed $value): string {
-		if (is_scalar($value) === true) {
-			return (string) $value;
-		}
-
-		return '';
-	}//end scalarText()
 }//end class
