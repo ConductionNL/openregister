@@ -72,28 +72,28 @@ class AutoTransitionJob extends ActorForwardedJob {
 	 *
 	 * @var IUserManager
 	 */
-	private readonly IUserManager $userManager;
+	private IUserManager $userManager;
 
 	/**
 	 * Stale-safe entry re-fetch.
 	 *
 	 * @var DeferredEntryObjectResolverInterface
 	 */
-	private readonly DeferredEntryObjectResolverInterface $resolver;
+	private DeferredEntryObjectResolverInterface $resolver;
 
 	/**
 	 * The one path every automatic move goes through.
 	 *
 	 * @var TransitionEngineInterface
 	 */
-	private readonly TransitionEngineInterface $engine;
+	private TransitionEngineInterface $engine;
 
 	/**
 	 * The pass, resumed with the entry's carried lineage.
 	 *
 	 * @var AutoTransitionPassInterface
 	 */
-	private readonly AutoTransitionPassInterface $pass;
+	private AutoTransitionPassInterface $pass;
 
 	/**
 	 * Wire the application collaborators on top of the actor plumbing.
