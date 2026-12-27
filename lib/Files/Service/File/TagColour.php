@@ -67,13 +67,7 @@ final class TagColour {
 		}
 
 		try {
-			$this->systemTagManager->updateTag(
-				tagId: $tag->getId(),
-				newName: $tag->getName(),
-				userVisible: $tag->isUserVisible(),
-				userAssignable: $tag->isUserAssignable(),
-				color: $color
-			);
+			$this->colour(tag: $tag, color: $color);
 		} catch (Exception $e) {
 			$this->logger->warning(
 				message: '[TaggingHandler] Could not colour tag ' . $tag->getName() . ': ' . $e->getMessage(),
@@ -81,4 +75,24 @@ final class TagColour {
 			);
 		}
 	}//end applyIfUncoloured()
+
+	/**
+	 * Store the tag with this colour, keeping its name and visibility.
+	 *
+	 * @param ISystemTag $tag   The tag.
+	 * @param string     $color Six hex digits.
+	 *
+	 * @return void
+	 *
+	 * @throws Exception When the tag manager cannot update the tag.
+	 */
+	private function colour(ISystemTag $tag, string $color): void {
+		$this->systemTagManager->updateTag(
+			tagId: $tag->getId(),
+			newName: $tag->getName(),
+			userVisible: $tag->isUserVisible(),
+			userAssignable: $tag->isUserAssignable(),
+			color: $color
+		);
+	}//end colour()
 }//end class
