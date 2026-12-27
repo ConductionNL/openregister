@@ -130,16 +130,7 @@ class ConceptDeleteGuardListener implements IEventListener {
 	 * @spec openspec/specs/skos-concept-registers/spec.md
 	 */
 	private function guardFailingOpen(ObjectDeletingEvent $event): void {
-		try {
-			$concept = $this->conceptOf(object: $event->getObject());
-		} catch (Throwable $failure) {
-			$this->logger->warning(
-				message: '[ConceptDeleteGuardListener] The guard itself failed, allowing the delete: ' . $failure->getMessage(),
-				context: ['file' => __FILE__, 'line' => __LINE__, 'exception' => get_class($failure)]
-			);
-			return;
-		}//end try
-
+		$concept = $this->conceptOrNull(event: $event);
 		if ($concept === null) {
 			return;
 		}
@@ -151,6 +142,27 @@ class ConceptDeleteGuardListener implements IEventListener {
 		}//end try
 
 	}//end guardFailingOpen()
+
+	/**
+	 * The concept the deleted object is, or null when it is none or the read failed.
+	 *
+	 * A failed read lets the delete through and names the failure in the log.
+	 *
+	 * @param ObjectDeletingEvent $event The delete event.
+	 *
+	 * @return array<string, mixed>|null The concept's data, or null.
+	 */
+	private function conceptOrNull(ObjectDeletingEvent $event): ?array {
+		try {
+			return $this->conceptOf(object: $event->getObject());
+		} catch (Throwable $failure) {
+			$this->logger->warning(
+				message: '[ConceptDeleteGuardListener] The guard itself failed, allowing the delete: ' . $failure->getMessage(),
+				context: ['file' => __FILE__, 'line' => __LINE__, 'exception' => get_class($failure)]
+			);
+			return null;
+		}//end try
+	}//end conceptOrNull()
 
 	/**
 	 * Refuse the delete of a concept the guard could not check, and name why in the log.
