@@ -871,3 +871,5 @@ pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=prese
 - 2026-12-27T12:05:13Z rc-6 run-end 36m reason:other: auto mode blocked opening the last slice PR; stories:ConductionNL/integriq#5159
 2026-12-27T12:06:41Z rc-1 end ConductionNL/hermiq#2604 14 slices as PRs into feature/test-coverage (hermiq, humaniq, buildiq); closed openregister#17280 (merged in #17287); filed hermiq#2795
 - 2026-12-27T12:06:41Z rc-1 run-end 38m reason:other: time used, ladder worked through (reviews, coverage slices) stories:ConductionNL/hermiq#2604,ConductionNL/humaniq#1748,ConductionNL/buildiq#2605,ConductionNL/openregister#17280
+2026-12-27T12:08:15Z rc-3 end ConductionNL/launchpad#4672 slice PR #4867 (33 scenario links in people-widget, conditional-visibility, admin-roles); PR #4868 eslint fix for promotion #4756; reviews: openregister#18719, pipelinq#6098, #6099, humaniq#1849, #1858, portaliq#5575, #5577, #5578, filinq#3294, opencatalogi#4000 approved; openregister#18735 fixed and handed back
+- 2026-12-27T12:08:15Z rc-3 run-end 31m reason:other: review queue emptied, no free coverage slice left that fit the time stories:ConductionNL/launchpad#4672
