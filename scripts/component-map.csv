@@ -6846,3 +6846,6 @@ Service/ObjectSource/SourceListShape.php,,Service,,,,,Integrations
 Service/SearchAnswerRows.php,,Service,,,,,Core
 Listener/GeneratedIdentifierIssuer.php,,Listener,,,,,Core
 Db/Schema/SchemaDocumentMemo.php,,Db,,,,,Kernel
+Controller/Support/DsarCaseResponses.php,,Controller,,,,,Compliance
+Controller/Support/DsarCaseSeams.php,,Controller,,,,,Compliance
+Controller/Support/DsarNewCasePayload.php,,Controller,,,,,Compliance
