@@ -56,7 +56,6 @@ use OCA\OpenRegister\Service\Flow\IFlowNodeTaxonomy;
 use OCA\OpenRegister\Service\Flow\IFlowStepContainer;
 use Psr\Container\ContainerInterface;
 use RuntimeException;
-use UnexpectedValueException;
 
 /**
  * A declared loop region: a source, a body, and a bound.
@@ -247,20 +246,18 @@ class IterateNode extends LogicNodeBase implements IFlowNode, IterateNodeInterfa
 	 * Validated at SAVE time on purpose. A loop that cannot terminate is the one
 	 * authoring mistake whose cost is paid in side effects — by the time a
 	 * transition ceiling notices, the body has already written whatever it
-	 * writes, however many times it managed.
+	 * writes, however many times it managed. IterationShapeConfig does the checks
+	 * and throws an UnexpectedValueException naming the first one that fails.
 	 *
 	 * @param array $config The step configuration.
 	 *
 	 * @return void
-	 *
-	 * @throws UnexpectedValueException When the loop is unusable.
 	 *
 	 * @spec openspec/specs/flow-iteration/spec.md
 	 */
 	#[\Override]
 	public function validateConfig(array $config): void {
 		(new IterationShapeConfig(l10n: $this->l10n))->assert(config: $config);
-		$this->assertBounds(config: $config);
 
 	}//end validateConfig()
 
@@ -319,67 +316,6 @@ class IterateNode extends LogicNodeBase implements IFlowNode, IterateNodeInterfa
 		);
 
 	}//end seedFor()
-
-	/**
-	 * The limit must be positive, and the overrun behaviour must be one we have.
-	 *
-	 * @param array $config The step configuration.
-	 *
-	 * @return void
-	 *
-	 * @throws UnexpectedValueException When the bound is unusable.
-	 *
-	 * @spec openspec/specs/flow-iteration/spec.md
-	 */
-	private function assertBounds(array $config): void {
-		$max = ($config['maxIterations'] ?? self::DEFAULT_MAX_ITERATIONS);
-		if (is_numeric($max) === false || (int)$max < 1) {
-			throw new UnexpectedValueException(
-				$this->l10n->t('A repeat step needs a positive iteration limit.')
-			);
-		}
-
-		$this->assertOnLimit(onLimit: (string)($config['onLimit'] ?? self::ON_LIMIT_FAIL));
-		$this->assertPaging(paging: (string)($config['paging'] ?? self::PAGING_INDEX));
-		(new IterationSliceConfig(l10n: $this->l10n))->assert(config: $config);
-
-	}//end assertBounds()
-
-	/**
-	 * The overrun behaviour must be one we have.
-	 *
-	 * @param string $onLimit The declared behaviour.
-	 *
-	 * @return void
-	 *
-	 * @throws UnexpectedValueException When it is neither fail nor stop.
-	 */
-	private function assertOnLimit(string $onLimit): void {
-		if (in_array($onLimit, [self::ON_LIMIT_FAIL, self::ON_LIMIT_STOP], true) === false) {
-			throw new UnexpectedValueException(
-				$this->l10n->t('A repeat step must either fail or stop when it hits its limit.')
-			);
-		}
-
-	}//end assertOnLimit()
-
-	/**
-	 * The paging must be one we have.
-	 *
-	 * @param string $paging The declared paging.
-	 *
-	 * @return void
-	 *
-	 * @throws UnexpectedValueException When it is neither index nor cursor.
-	 */
-	private function assertPaging(string $paging): void {
-		if (in_array($paging, [self::PAGING_INDEX, self::PAGING_CURSOR], true) === false) {
-			throw new UnexpectedValueException(
-				$this->l10n->t('A repeat step pages by "index" or by "cursor".')
-			);
-		}
-
-	}//end assertPaging()
 
 	/**
 	 * Run the body once per batch, until the source runs dry.

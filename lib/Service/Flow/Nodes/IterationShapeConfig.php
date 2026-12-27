@@ -1,7 +1,7 @@
 <?php
 
 /**
- * The shape checks of a repeat step: a typed source and a non-empty body of typed steps.
+ * The save-time checks of a repeat step: a typed source, a non-empty body of typed steps, and usable bounds.
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -27,8 +27,9 @@ use UnexpectedValueException;
 
 /**
  * Refuses a repeat step without a source that produces each batch, without a
- * step to repeat, or with a repeated step that has no type. IterateNode's
- * validateConfig() runs it before its bounds checks.
+ * step to repeat, with a repeated step that has no type, or with a limit, an
+ * overrun behaviour, a paging mode or slices it cannot run. IterateNode's
+ * validateConfig() runs it.
  *
  * @spec openspec/specs/flow-iteration/spec.md
  */
@@ -49,13 +50,14 @@ final class IterationShapeConfig {
 	 *
 	 * @return void
 	 *
-	 * @throws UnexpectedValueException When the source or the body is unusable.
+	 * @throws UnexpectedValueException When the source, the body or a bound is unusable.
 	 *
 	 * @spec openspec/specs/flow-iteration/spec.md
 	 */
 	public function assert(array $config): void {
 		$this->assertSource(source: ($config['source'] ?? null));
 		$this->assertBody(body: ($config['body'] ?? null));
+		$this->assertBounds(config: $config);
 	}//end assert()
 
 	/**
@@ -75,7 +77,6 @@ final class IterationShapeConfig {
 				$this->l10n->t('A repeat step needs a source that produces each batch.')
 			);
 		}
-
 	}//end assertSource()
 
 	/**
@@ -119,4 +120,66 @@ final class IterationShapeConfig {
 			}
 		}
 	}//end assertStepsTyped()
+
+	/**
+	 * The limit must be positive, and the overrun behaviour, paging and slices must be ones we have.
+	 *
+	 * @param array $config The step configuration.
+	 *
+	 * @return void
+	 *
+	 * @throws UnexpectedValueException When a bound is unusable.
+	 *
+	 * @spec openspec/specs/flow-iteration/spec.md
+	 */
+	private function assertBounds(array $config): void {
+		$max = ($config['maxIterations'] ?? IterateNode::DEFAULT_MAX_ITERATIONS);
+		if (is_numeric($max) === false || (int)$max < 1) {
+			throw new UnexpectedValueException(
+				$this->l10n->t('A repeat step needs a positive iteration limit.')
+			);
+		}
+
+		$this->assertOnLimit(onLimit: (string)($config['onLimit'] ?? IterateNode::ON_LIMIT_FAIL));
+		$this->assertPaging(paging: (string)($config['paging'] ?? IterateNode::PAGING_INDEX));
+		(new IterationSliceConfig(l10n: $this->l10n))->assert(config: $config);
+	}//end assertBounds()
+
+	/**
+	 * The overrun behaviour must be one we have.
+	 *
+	 * @param string $onLimit The declared behaviour.
+	 *
+	 * @return void
+	 *
+	 * @throws UnexpectedValueException When it is neither fail nor stop.
+	 *
+	 * @spec openspec/specs/flow-iteration/spec.md
+	 */
+	private function assertOnLimit(string $onLimit): void {
+		if (in_array($onLimit, [IterateNode::ON_LIMIT_FAIL, IterateNode::ON_LIMIT_STOP], true) === false) {
+			throw new UnexpectedValueException(
+				$this->l10n->t('A repeat step must either fail or stop when it hits its limit.')
+			);
+		}
+	}//end assertOnLimit()
+
+	/**
+	 * The paging must be one we have.
+	 *
+	 * @param string $paging The declared paging.
+	 *
+	 * @return void
+	 *
+	 * @throws UnexpectedValueException When it is neither index nor cursor.
+	 *
+	 * @spec openspec/specs/flow-iteration/spec.md
+	 */
+	private function assertPaging(string $paging): void {
+		if (in_array($paging, [IterateNode::PAGING_INDEX, IterateNode::PAGING_CURSOR], true) === false) {
+			throw new UnexpectedValueException(
+				$this->l10n->t('A repeat step pages by "index" or by "cursor".')
+			);
+		}
+	}//end assertPaging()
 }//end class
