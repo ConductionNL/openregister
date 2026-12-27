@@ -401,16 +401,7 @@ class NamesController extends Controller {
 		$names = $this->objectCacheService->getMultipleObjectNames($requestedIds);
 		$executionTime = round((microtime(true) - $startTime) * 1000.0, 2);
 
-		$this->logger->debug(
-			message: '[NamesController] 📦 BULK NAME POST REQUEST',
-			context: [
-				'file' => __FILE__,
-				'line' => __LINE__,
-				'requested_count' => count($requestedIds),
-				'found_count' => count($names),
-				'execution_time' => (string) $executionTime . 'ms',
-			]
-		);
+		$this->logPostedLookup(requested: count($requestedIds), found: count($names), executionTime: $executionTime);
 
 		return new JSONResponse(
 			data: [
@@ -423,6 +414,28 @@ class NamesController extends Controller {
 			]
 		);
 	}//end postedNamesResponse()
+
+	/**
+	 * Log a bulk name POST lookup with its counts and timing.
+	 *
+	 * @param int   $requested     How many ids were asked for
+	 * @param int   $found         How many names came back
+	 * @param float $executionTime Milliseconds the lookup took
+	 *
+	 * @return void
+	 */
+	private function logPostedLookup(int $requested, int $found, float $executionTime): void {
+		$this->logger->debug(
+			message: '[NamesController] 📦 BULK NAME POST REQUEST',
+			context: [
+				'file' => __FILE__,
+				'line' => __LINE__,
+				'requested_count' => $requested,
+				'found_count' => $found,
+				'execution_time' => (string) $executionTime . 'ms',
+			]
+		);
+	}//end logPostedLookup()
 
 	/**
 	 * Log a failed name lookup and answer 500 with its message.

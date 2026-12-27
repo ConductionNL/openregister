@@ -211,6 +211,19 @@ class RotateFieldEncryptionKeyCommand extends MagicTableCommand {
 			return;
 		}
 
+		$this->storeRewrap(row: $row, pass: $pass, value: $value);
+	}//end rewrapRow()
+
+	/**
+	 * Write the re-wrapped envelope back, counting the row as done or failed.
+	 *
+	 * @param array<string, mixed> $row   The row.
+	 * @param FieldEncryptionPass  $pass  The column pass.
+	 * @param string               $value The envelope currently stored.
+	 *
+	 * @return void
+	 */
+	private function storeRewrap(array $row, FieldEncryptionPass $pass, string $value): void {
 		try {
 			$update = $this->db->getQueryBuilder();
 			$update->update($pass->target->tableName)
@@ -223,5 +236,5 @@ class RotateFieldEncryptionKeyCommand extends MagicTableCommand {
 			$pass->failed++;
 			$pass->run->output->writeln(sprintf('  <error>row id=%s: could not re-wrap: %s</error>', (string) ($row['_id'] ?? '?'), $e->getMessage()));
 		}
-	}//end rewrapRow()
+	}//end storeRewrap()
 }//end class
