@@ -901,16 +901,26 @@ class FilesController extends Controller {
 	/**
 	 * Write the download's audit row. Best-effort: a failure never blocks the download.
 	 *
+	 * The row names the file and states its size and type, so the trail says
+	 * which document was seen.
+	 *
 	 * @param File         $file   The file.
 	 * @param ObjectEntity $object The object.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/file-actions/spec.md#requirement-download-with-access-logging
 	 */
 	private function auditDownload(File $file, ObjectEntity $object): void {
 		$fileId = (int)$file->getId();
-		$row = ['fileId' => $fileId, 'fileName' => (string)$file->getName()];
 
 		try {
+			$row = [
+				'fileId' => $fileId,
+				'fileName' => (string)$file->getName(),
+				'fileSize' => (int)$file->getSize(),
+				'mimeType' => (string)$file->getMimeType(),
+			];
 			$this->guards->access->fileAuditHandler?->logFileAction(object: $object, fileId: $fileId, action: 'file.downloaded', data: $row);
 		} catch (\Throwable) {
 			// Same best-effort policy as the counter.
