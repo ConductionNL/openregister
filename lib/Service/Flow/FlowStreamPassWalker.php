@@ -39,20 +39,12 @@ class FlowStreamPassWalker {
 	/**
 	 * Constructor.
 	 *
-	 * @param FlowEngineServices   $services The engine's services; the placement answers pinned items.
-	 * @param FlowHopRouting       $routing  Plans each hop and moves its token and items.
-	 * @param FlowHopGuards        $guards   The failure log and the transition ceiling.
-	 * @param FlowTransitionChoice $choice   Picks which enabled transition fires next.
-	 * @param FlowHopDispatch      $steps    Frames, checks and dispatches a hop's step.
+	 * @param FlowWalkParts $parts The services, routing, guards, transition choice and step dispatch the walks share.
 	 *
 	 * @spec openspec/specs/flow-engine/spec.md
 	 */
 	public function __construct(
-		private readonly FlowEngineServices $services,
-		private readonly FlowHopRouting $routing,
-		private readonly FlowHopGuards $guards,
-		private readonly FlowTransitionChoice $choice,
-		private readonly FlowHopDispatch $steps,
+		private readonly FlowWalkParts $parts,
 	) {
 	}//end __construct()
 
@@ -128,7 +120,7 @@ class FlowStreamPassWalker {
 	 * @spec openspec/specs/flow-parallel-streams/spec.md#requirement-independent-branches-of-one-run-must-advance-independently
 	 */
 	private function streamCeilingReached(FlowStreamPass $pass): array {
-		$error = $this->guards->ceilingReached(pass: $pass);
+		$error = $this->parts->guards->ceilingReached(pass: $pass);
 		$pass->streams->finalize(enabled: false, forcedTerminal: FlowEngine::STATUS_FAILED);
 
 		return $pass->result(status: FlowEngine::STATUS_FAILED) + ['error' => $error];
@@ -151,7 +143,7 @@ class FlowStreamPassWalker {
 	private function claimStreamHop(FlowStreamPass $pass, string $streamId): ?FlowStreamHop {
 		// This stream's candidates, narrowed by edge conditions exactly as
 		// the single-stream walk narrows them.
-		$transition = $this->choice->selectTransition(enabled: $pass->candidatesFor(streamId: $streamId), pass: $pass);
+		$transition = $this->parts->choice->selectTransition(enabled: $pass->candidatesFor(streamId: $streamId), pass: $pass);
 		if ($transition === null) {
 			$pass->streams->exhaust(id: $streamId);
 			return null;
@@ -163,7 +155,9 @@ class FlowStreamPassWalker {
 			return null;
 		}
 
-		return new FlowStreamHop(pass: $pass, plan: $this->routing->plan(transition: $transition, pass: $pass), streamId: $streamId, claimed: $claimed);
+		$plan = $this->parts->routing->plan(transition: $transition, pass: $pass);
+
+		return new FlowStreamHop(pass: $pass, plan: $plan, streamId: $streamId, claimed: $claimed);
 	}//end claimStreamHop()
 
 	/**
@@ -179,7 +173,7 @@ class FlowStreamPassWalker {
 		$pass = $hop->pass;
 		$pass->items = $hop->itemsIn;
 
-		$pinned = $this->services->placement->pinnedItems(pass: $pass, transitionName: $hop->name());
+		$pinned = $this->parts->services->placement->pinnedItems(pass: $pass, transitionName: $hop->name());
 		if ($pinned === null) {
 			return $this->dispatchOnStream(hop: $hop);
 		}
@@ -206,10 +200,10 @@ class FlowStreamPassWalker {
 	 * @SuppressWarnings(PHPMD.StaticAccess) FlowItems is a stateless helper over its arguments; there is nothing to inject.
 	 */
 	private function dispatchOnStream(FlowStreamHop $hop): ?array {
-		$this->steps->enterHop(hop: $hop);
+		$this->parts->steps->enterHop(hop: $hop);
 
 		try {
-			$entry = $this->steps->dispatchStep(hop: $hop);
+			$entry = $this->parts->steps->dispatchStep(hop: $hop);
 		} catch (FlowStop $stop) {
 			return $hop->stopped(stop: $stop);
 		} catch (FlowSuspension $suspension) {
@@ -217,7 +211,7 @@ class FlowStreamPassWalker {
 		} catch (Throwable $e) {
 			return $this->failOnStream(hop: $hop, error: $e);
 		} finally {
-			$this->steps->leaveHop();
+			$this->parts->steps->leaveHop();
 		}//end try
 
 		return $this->fireAndWalkOn(hop: $hop, entry: $entry);
@@ -275,7 +269,7 @@ class FlowStreamPassWalker {
 			return $this->parkOnStream(hop: $hop, suspension: $failure->suspension);
 		}
 
-		$policy = $this->guards->logStepFailure(hop: $hop, error: $error);
+		$policy = $this->parts->guards->logStepFailure(hop: $hop, error: $error);
 		if ($failure->outcome === FlowStepFailure::BRANCHED) {
 			$hop->pass->items = FlowItems::normalise(value: $failure->items);
 		}
@@ -318,7 +312,7 @@ class FlowStreamPassWalker {
 	 */
 	private function fireOnStream(FlowStreamHop $hop, array $entry): void {
 		$pass = $hop->pass;
-		$advance = $this->routing->advance(hop: $hop);
+		$advance = $this->parts->routing->advance(hop: $hop);
 		$takenTos = $hop->takenInOrder(taken: $advance->taken);
 		// The places this firing TAKES, handed over so the answer describes
 		// the marking AFTER the commit rather than the one the walk still

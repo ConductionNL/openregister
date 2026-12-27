@@ -39,19 +39,15 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Service\Flow;
 
 use InvalidArgumentException;
-use OCA\OpenRegister\Db\FlowRun;
 use Psr\Log\LoggerInterface;
 use Symfony\Component\Workflow\Workflow;
-use Throwable;
 
 /**
  * Runs a stored flow document to completion, or until it can go no further.
  *
- * @SuppressWarnings(PHPMD.ExcessiveClassLength) Two walks live here on purpose: the single
- * in-memory stream every unit test and the flow tester use, and the persisted stream walk a
- * worker pass uses. Sharing the hop body between them would make the first depend on the second.
- * @SuppressWarnings(PHPMD.ExcessiveClassComplexity) One labelled branch per way a hop can end,
- * in each walk; PHPMD sums them into the class total.
+ * It builds the workflow of a run and hands it to one of two walks: FlowSingleWalker for the
+ * single in-memory stream every unit test and the flow tester use, and FlowStreamPassWalker
+ * for the persisted streams a worker pass walks.
  *
  * @spec openspec/changes/or-flow-engine/specs/flow-engine/spec.md
  */
@@ -117,42 +113,18 @@ class FlowEngine {
 	public const MAX_TRANSITIONS = 1000;
 
 	/**
-	 * Plans each hop and moves its token and items.
-	 *
-	 * @var FlowHopRouting
-	 */
-	private readonly FlowHopRouting $routing;
-
-	/**
-	 * The oversight check, the failure log and the transition ceiling of a hop.
-	 *
-	 * @var FlowHopGuards
-	 */
-	private readonly FlowHopGuards $guards;
-
-	/**
-	 * Picks which enabled transition fires next.
-	 *
-	 * @var FlowTransitionChoice
-	 */
-	private readonly FlowTransitionChoice $choice;
-
-	/**
-	 * Frames, checks and dispatches a hop's step.
-	 *
-	 * @var FlowHopDispatch
-	 */
-	private readonly FlowHopDispatch $steps;
-
-	/**
 	 * The stream walk a worker pass uses.
 	 *
 	 * @var FlowStreamPassWalker
 	 */
 	private readonly FlowStreamPassWalker $streamWalk;
 
-
-
+	/**
+	 * The single in-memory walk.
+	 *
+	 * @var FlowSingleWalker
+	 */
+	private readonly FlowSingleWalker $singleWalk;
 
 	/**
 	 * Constructor.
@@ -176,17 +148,9 @@ class FlowEngine {
 		private readonly ?FlowOversightRegistry $oversight = null,
 		private readonly FlowEngineServices $services=new FlowEngineServices(),
 	) {
-		$this->routing = new FlowHopRouting(services: $services);
-		$this->guards  = new FlowHopGuards(logger: $logger, oversight: $oversight);
-		$this->choice  = new FlowTransitionChoice(services: $services);
-		$this->steps   = new FlowHopDispatch(services: $services, guards: $this->guards);
-		$this->streamWalk = new FlowStreamPassWalker(
-			services: $services,
-			routing: $this->routing,
-			guards: $this->guards,
-			choice: $this->choice,
-			steps: $this->steps
-		);
+		$parts = new FlowWalkParts(services: $services, logger: $logger, oversight: $oversight);
+		$this->streamWalk = new FlowStreamPassWalker(parts: $parts);
+		$this->singleWalk = new FlowSingleWalker(parts: $parts);
 	}//end __construct()
 
 	/**
@@ -255,7 +219,7 @@ class FlowEngine {
 			return $this->streamWalk->walkStreams(pass: $start->streamPass(workflow: $workflow, streams: $start->streams));
 		}
 
-		return $this->walkSingle(pass: $start->walkPass(workflow: $workflow));
+		return $this->singleWalk->walkSingle(pass: $start->walkPass(workflow: $workflow));
 	}//end startRun()
 
 	/**
@@ -278,258 +242,5 @@ class FlowEngine {
 
 		return $start->refused(error: $error->getMessage());
 	}//end refuseMalformedFlow()
-
-	/**
-	 * Walk a single in-memory stream: fire enabled transitions until none
-	 * remains or a hop ends the run.
-	 *
-	 * @param FlowWalkPass $pass The pass.
-	 *
-	 * @return array The run result.
-	 *
-	 * @spec openspec/changes/or-flow-engine/specs/flow-engine/spec.md
-	 */
-	private function walkSingle(FlowWalkPass $pass): array {
-		while (true) {
-			$hop = $this->nextSingleHop(pass: $pass);
-			if (is_array($hop) === true) {
-				return $hop;
-			}
-
-			$result = $this->runSingleHop(hop: $hop);
-			if ($result !== null) {
-				return $result;
-			}
-		}
-	}//end walkSingle()
-
-	/**
-	 * Pick the next transition to fire, or end the run.
-	 *
-	 * With no enabled transition the run reached a final marking, or a join
-	 * waits on a branch that never arrives: both complete the run. Where
-	 * several are enabled the first whose edge condition holds wins, and an
-	 * edge with no condition only wins when no conditioned sibling matches.
-	 * When none can fire (a Switch with no matching case and no default) the
-	 * run completes rather than spinning until the ceiling.
-	 *
-	 * @param FlowWalkPass $pass The pass.
-	 *
-	 * @return FlowWalkHop|array The hop to fire, or the run result.
-	 *
-	 * @spec openspec/changes/or-flow-engine/specs/flow-engine/spec.md
-	 */
-	private function nextSingleHop(FlowWalkPass $pass): FlowWalkHop|array {
-		$enabled = $pass->workflow->getEnabledTransitions(subject: $pass->subject);
-		if (empty($enabled) === true) {
-			return $pass->result(status: self::STATUS_COMPLETED);
-		}
-
-		$pass->fired++;
-		if ($pass->fired > self::MAX_TRANSITIONS) {
-			return $pass->result(status: self::STATUS_FAILED) + ['error' => $this->guards->ceilingReached(pass: $pass)];
-		}
-
-		$transition = $this->choice->selectTransition(enabled: $enabled, pass: $pass);
-		if ($transition === null) {
-			return $pass->result(status: self::STATUS_COMPLETED);
-		}
-
-		return $this->singleHop(pass: $pass, transition: $transition);
-	}//end nextSingleHop()
-
-	/**
-	 * The hop of a chosen transition; a join reads every branch's items, in the froms' declared order.
-	 *
-	 * @param FlowWalkPass $pass       The pass.
-	 * @param object       $transition The chosen transition.
-	 *
-	 * @return FlowWalkHop The hop to fire.
-	 *
-	 * @spec openspec/changes/or-flow-engine/specs/flow-engine/spec.md
-	 */
-	private function singleHop(FlowWalkPass $pass, object $transition): FlowWalkHop {
-		$plan = $this->routing->plan(transition: $transition, pass: $pass);
-		$pass->items = $plan->itemsIn;
-
-		return new FlowWalkHop(pass: $pass, plan: $plan);
-	}//end singleHop()
-
-	/**
-	 * Fire one hop of the single-stream walk.
-	 *
-	 * A pinned step's stored output is used verbatim and the step is not
-	 * dispatched, so it can neither stop, suspend nor fail. Otherwise the hop
-	 * is attributed to this run and node, oversight may veto it as a stop, and
-	 * the step is dispatched. The attribution frame is popped in `finally`
-	 * because every other exit from the hop is a return: a frame left standing
-	 * would file a later run's writes under this one.
-	 *
-	 * @param FlowWalkHop $hop The hop.
-	 *
-	 * @return array|null The run result when the hop ends the run, null to walk on.
-	 *
-	 * @spec openspec/changes/or-flow-engine/specs/flow-engine/spec.md
-	 */
-	private function runSingleHop(FlowWalkHop $hop): array|null {
-		if ($this->usePinned(hop: $hop) === false) {
-			$outcome = $this->dispatchSingleHop(hop: $hop);
-			if ($outcome !== null) {
-				return $outcome;
-			}
-		}
-
-		$this->advanceSingle(hop: $hop);
-		return null;
-	}//end runSingleHop()
-
-	/**
-	 * Take a pinned step's stored output as the hop's items, when the step is pinned.
-	 *
-	 * @param FlowWalkHop $hop The hop.
-	 *
-	 * @return bool True when the step was pinned and its output used; it is then not dispatched.
-	 */
-	private function usePinned(FlowWalkHop $hop): bool {
-		$pinned = $this->services->placement->pinnedItems(pass: $hop->pass, transitionName: $hop->name());
-		if ($pinned === null) {
-			return false;
-		}
-
-		$hop->pass->items = $pinned;
-		$hop->pass->log[] = $hop->pinnedEntry();
-		return true;
-	}//end usePinned()
-
-	/**
-	 * Attribute, check oversight for and dispatch one unpinned hop.
-	 *
-	 * @param FlowWalkHop $hop The hop.
-	 *
-	 * @return array|null The run result when the hop ends the run, null when the walk advances.
-	 *
-	 * @spec openspec/changes/or-flow-engine/specs/flow-engine/spec.md
-	 */
-	private function dispatchSingleHop(FlowWalkHop $hop): array|null {
-		$this->steps->enterHop(hop: $hop);
-
-		try {
-			$hop->pass->log[] = $this->steps->dispatchStep(hop: $hop);
-		} catch (FlowStop $stop) {
-			return $hop->stopped(stop: $stop);
-		} catch (FlowSuspension $suspension) {
-			return $hop->suspended(suspension: $suspension);
-		} catch (Throwable $e) {
-			return $this->failedSingleHop(hop: $hop, error: $e);
-		} finally {
-			$this->steps->leaveHop();
-		}//end try
-
-		return null;
-	}//end dispatchSingleHop()
-
-	/**
-	 * A failed step on the single-stream walk: retry it later, branch its items, or apply its policy.
-	 *
-	 * A retry suspends the run on this transition, so the walk resumes on the
-	 * same step with the same items once the delay has passed. A branch hands
-	 * the failed items to the `error` output and returns null, so the caller
-	 * advances the token as for a completed step.
-	 *
-	 * @param FlowWalkHop $hop   The failed hop.
-	 * @param Throwable   $error The failure.
-	 *
-	 * @return array|null The run result when the hop ends or suspends the run, null to walk on.
-	 *
-	 * @spec openspec/changes/flow-error-branch-and-step-retry/specs/flow-engine/spec.md
-	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess) FlowItems is a stateless helper over its arguments; there is nothing to inject. FlowStepFailure
-	 * is a stateless helper over its arguments; there is nothing to inject.
-	 */
-	private function failedSingleHop(FlowWalkHop $hop, Throwable $error): array|null {
-		$pass = $hop->pass;
-		$failure = FlowStepFailure::of(hop: $hop, error: $error, state: FlowHopAttempts::attemptState(hop: $hop));
-		$pass->log[] = $failure->entry;
-		if ($failure->outcome === FlowStepFailure::RETRYING && $failure->suspension !== null) {
-			return $hop->suspended(suspension: $failure->suspension);
-		}
-
-		if ($failure->outcome === FlowStepFailure::BRANCHED) {
-			$this->guards->logStepFailure(hop: $hop, error: $error);
-			$pass->items = FlowItems::normalise(value: $failure->items);
-			return null;
-		}
-
-		return $this->outcomeForFailedStep(hop: $hop, error: $error);
-	}//end failedSingleHop()
-
-	/**
-	 * Move the token and the items past a fired hop.
-	 *
-	 * Exit-id tags resolve to their places first, so the exit choice and the
-	 * per-place delivery read the same name. The marking advances even after a
-	 * failed `continue` step, and the tokens Symfony deposited on exits the
-	 * choice did not take are withdrawn.
-	 *
-	 * @param FlowWalkHop $hop The fired hop.
-	 *
-	 * @return void
-	 *
-	 * @spec openspec/changes/or-flow-engine/specs/flow-engine/spec.md
-	 */
-	private function advanceSingle(FlowWalkHop $hop): void {
-		$advance = $this->routing->advance(hop: $hop);
-		$hop->pass->items = $advance->items;
-		$hop->pass->placeItems = $advance->placeItems;
-	}//end advanceSingle()
-
-	/**
-	 * Decide what a failed step does, per its `onError` policy.
-	 *
-	 * Returns the terminal run result when the policy ends the run
-	 * (`dead_letter`, or `stop` — the default, which also catches an unknown
-	 * policy so a typo fails safe), or null when the policy is `continue` and
-	 * the walk should go on. The failure is logged either way.
-	 *
-	 * 🔴 THE POLICY SAYS WHETHER TO END THE RUN; IT DOES NOT SAY THE RUN ENDED
-	 * WELL. `onError: stop` used to return `stopped` with no `error`, which is
-	 * byte-for-byte what a deliberate Stop node returns — so a run killed by a
-	 * broken step and a run an author ended on purpose were the same row. The
-	 * only trace of the difference was the last entry of the JSON `log`, which
-	 * no query reaches: `SELECT ... WHERE status = 'stopped'` cannot tell a
-	 * healthy guard branch from a wreck. Measured on dossiq's shipped `Case
-	 * behandeling` flow, where nine runs died on `status_not_found_on_case_type`
-	 * and every one of them read as a clean end.
-	 *
-	 * So a step failure ends the run as `failed`, with the step's message on the
-	 * `error` column. Both were already in the vocabulary and used elsewhere
-	 * ({@see FlowRun::STATUS_FAILED}, ranked most-severe in
-	 * {@see FlowRunCommit::SEVERITY}); this path simply was not reaching for
-	 * them. `stopped` goes back to meaning what {@see SubFlowNode::itemsFrom()}
-	 * already documents it to mean — a deliberate, successful end — which also
-	 * stops a sub-flow whose step failed from handing its stale items to its
-	 * parent as though it had finished.
-	 *
-	 * @param FlowWalkHop $hop   The failed hop; its pass already logs the failure.
-	 * @param Throwable   $error The failure.
-	 *
-	 * @return array|null The terminal result, or null to continue the walk.
-	 *
-	 * @spec openspec/changes/or-flow-engine/specs/flow-engine/spec.md
-	 */
-	private function outcomeForFailedStep(FlowWalkHop $hop, Throwable $error): ?array {
-		$policy = $this->guards->logStepFailure(hop: $hop, error: $error);
-
-		if ($policy === self::ON_ERROR_CONTINUE) {
-			return null;
-		}
-
-		$status = self::STATUS_FAILED;
-		if ($policy === self::ON_ERROR_DEAD_LETTER) {
-			$status = self::STATUS_DEAD_LETTER;
-		}
-
-		return $hop->pass->result(status: $status) + ['error' => $error->getMessage()];
-	}//end outcomeForFailedStep()
 
 }//end class
