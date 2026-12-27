@@ -361,3 +361,5 @@ pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=prese
 - 2026-12-27T05:03:27Z rn-8 run-end 42m reason:story-done-next-taken stories:ConductionNL/design-system#1596,ConductionNL/keepiq#2459
 2026-12-27T05:08:55Z rn-6 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
 2026-12-27T05:16:01Z rn-7 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
+2026-12-27T05:17:31Z rn-6 end ConductionNL/shillinq#4223 six coverage slices (#4524 #4526 #4530 #4532 #4535 #4537); #17699 duplicate objection answered; launchpad#4670 waits on #4819
+- 2026-12-27T05:17:31Z rn-6 run-end 10m reason:other: session clock showed 10 minutes used and the context is heavy; stopped after six slices stories:ConductionNL/shillinq#4223,ConductionNL/launchpad#4670
