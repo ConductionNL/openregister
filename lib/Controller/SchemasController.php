@@ -3435,20 +3435,12 @@ class SchemasController extends Controller implements EnvelopedDefinitionControl
 	 *
 	 * @return Schema|JSONResponse The schema, the 404 for an unknown id, or the 403 of {@see uploadPermissionError()}.
 	 *
-	 * @throws DoesNotExistException When an update names a schema id that does not exist.
-	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess)  Uuid::v4 is a named constructor.
 	 * @SuppressWarnings(PHPMD.ShortVariable) $id matches the {id} URL route parameter.
 	 */
 	private function authorizedUploadTarget(?int $id): Schema|JSONResponse {
-		$schema = new Schema();
-		$schema->setUuid(Uuid::v4()->toRfc4122());
-		if ($id !== null) {
-			try {
-				$schema = $this->schemaMapper->find($id);
-			} catch (DoesNotExistException $e) {
-				return new JSONResponse(data: ['error' => 'Schema not found'], statusCode: Http::STATUS_NOT_FOUND);
-			}
+		$schema = $this->uploadTargetOrNotFound(id: $id);
+		if ($schema instanceof JSONResponse) {
+			return $schema;
 		}
 
 		$denied = $this->uploadPermissionError(schema: $schema, id: $id);
@@ -3458,6 +3450,30 @@ class SchemasController extends Controller implements EnvelopedDefinitionControl
 
 		return $schema;
 	}//end authorizedUploadTarget()
+
+	/**
+	 * The schema an upload writes: a new one without an id, the stored one with an id, or the 404 for an unknown id.
+	 *
+	 * @param int|null $id The ID of the schema to update, or null for a new schema.
+	 *
+	 * @return Schema|JSONResponse The schema, or the 404 of an unknown id.
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess)  Uuid::v4 is a named constructor.
+	 * @SuppressWarnings(PHPMD.ShortVariable) $id matches the {id} URL route parameter.
+	 */
+	private function uploadTargetOrNotFound(?int $id): Schema|JSONResponse {
+		if ($id === null) {
+			$schema = new Schema();
+			$schema->setUuid(Uuid::v4()->toRfc4122());
+			return $schema;
+		}
+
+		try {
+			return $this->schemaMapper->find($id);
+		} catch (DoesNotExistException $e) {
+			return new JSONResponse(data: ['error' => 'Schema not found'], statusCode: Http::STATUS_NOT_FOUND);
+		}
+	}//end uploadTargetOrNotFound()
 
 	/**
 	 * The uploaded document, mapped from its dialect and with authorization as stored, unless it is refused.
