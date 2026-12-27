@@ -335,17 +335,27 @@ class EmailLinksController extends Controller {
 				return new JSONResponse(['error' => 'mailbox query parameter is required'], 400);
 			}
 
-			$cursorStr = $this->requestedCursor();
-			$limit     = (int)$this->request->getParam('limit', 50);
-
-			$page   = (new MailboxPage(accountId: (int)$accountId, mailbox: $mailbox))->startingAfter(afterCursor: $cursorStr, limit: $limit);
-			$result = $this->emailLinkService->getMessagesForMailbox(page: $page);
-
-			return new JSONResponse($result);
+			$page = $this->requestedPage(accountId: $accountId, mailbox: $mailbox);
+			return new JSONResponse($this->emailLinkService->getMessagesForMailbox(page: $page));
 		} catch (Exception $e) {
 			return $this->mapException(exception: $e);
 		}//end try
 	}//end messages()
+
+	/**
+	 * The page of a mailbox the request asks for: after its cursor, at most `limit` (default 50) messages.
+	 *
+	 * @param string $accountId The mail account id.
+	 * @param string $mailbox The mailbox.
+	 *
+	 * @return MailboxPage
+	 */
+	private function requestedPage(string $accountId, string $mailbox): MailboxPage {
+		$cursorStr = $this->requestedCursor();
+		$limit     = (int)$this->request->getParam('limit', 50);
+
+		return (new MailboxPage(accountId: (int)$accountId, mailbox: $mailbox))->startingAfter(afterCursor: $cursorStr, limit: $limit);
+	}//end requestedPage()
 
 	/**
 	 * The paging cursor of the request, null when absent.

@@ -181,6 +181,17 @@ class ConfigurationsController extends Controller {
 			return $missing;
 		}
 
+		return $this->created(data: $data);
+	}//end create()
+
+	/**
+	 * Store a new configuration and answer it with 201, or the write failure.
+	 *
+	 * @param array<string, mixed> $data The new configuration.
+	 *
+	 * @return JSONResponse
+	 */
+	private function created(array $data): JSONResponse {
 		try {
 			return new JSONResponse(
 				data: $this->configurationMapper->createFromArray($data),
@@ -189,7 +200,7 @@ class ConfigurationsController extends Controller {
 		} catch (Exception $e) {
 			return $this->writeFailed(error: $e, noun: 'Configuration', verb: 'create');
 		}
-	}//end create()
+	}//end created()
 
 	/**
 	 * Update an existing configuration

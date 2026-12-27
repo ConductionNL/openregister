@@ -100,16 +100,8 @@ class RegistryUpdatesController extends Controller {
 	#[NoAdminRequired]
 	public function update(string $registry): JSONResponse {
 		try {
-			$data = $this->request->getParams();
-			$result = $this->subscriptions->applyInboundUpdate(
-				update: new InboundUpdate(
-					identity: new RegistryIdentity(registry: $registry, identityValue: $this->requiredIdentity(data: $data)),
-					properties: $this->requiredProperties(data: $data),
-					eventReference: (string)($data['eventReference'] ?? ''),
-					subscriptionState: self::subscriptionStateOf(data: $data),
-					error: (string)($data['error'] ?? '')
-				)
-			);
+			$update = $this->inboundUpdate(registry: $registry, data: $this->request->getParams());
+			$result = $this->subscriptions->applyInboundUpdate(update: $update);
 			$this->assertNotAllRejected(result: $result);
 
 			return $this->respondToResult(registry: $registry, result: $result);
@@ -117,6 +109,24 @@ class RegistryUpdatesController extends Controller {
 			return $this->handleApiException(e: $e, context: 'registry-inbound-update');
 		}
 	}//end update()
+
+	/**
+	 * The inbound update a registry's request carries.
+	 *
+	 * @param string $registry The registry the update comes from.
+	 * @param array<string, mixed> $data The request parameters.
+	 *
+	 * @return InboundUpdate
+	 */
+	private function inboundUpdate(string $registry, array $data): InboundUpdate {
+		return new InboundUpdate(
+			identity: new RegistryIdentity(registry: $registry, identityValue: $this->requiredIdentity(data: $data)),
+			properties: $this->requiredProperties(data: $data),
+			eventReference: (string)($data['eventReference'] ?? ''),
+			subscriptionState: self::subscriptionStateOf(data: $data),
+			error: (string)($data['error'] ?? '')
+		);
+	}//end inboundUpdate()
 
 	/**
 	 * The pushed identity value, which must not be empty.
