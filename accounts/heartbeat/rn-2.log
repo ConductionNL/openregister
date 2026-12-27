@@ -167,3 +167,5 @@ pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=prese
 - 2026-12-27T15:46:06Z rn-2 run-end 8m reason:other: auto mode blocked posting the review verdict stories:ConductionNL/launchpad#4755
 2026-12-27T16:43:22Z rn-2 start
 pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-27T16:47:04Z rn-2 end ConductionNL/pipelinq#5604 slice pos-barcode-scan drift, PR #6235
+- 2026-12-27T16:47:04Z rn-2 run-end 25m reason:other: accept refused on rn-8's PR, one coverage slice done stories:ConductionNL/pipelinq#5604
