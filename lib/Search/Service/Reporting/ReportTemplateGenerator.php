@@ -144,10 +144,11 @@ class ReportTemplateGenerator {
 		$byPosition = [];
 		foreach ($within->computingOrder(sections: $sections) as $position) {
 			$section = $sections[$position];
-			$current = $this->resolvedSection(template: $template, section: $section, period: $period, sets: $memory->sets());
+			$placed  = ['template' => $template, 'section' => $section];
+			$current = $this->resolvedSection(placed: $placed, period: $period, sets: $memory->sets());
 			$current = $memory->limit(section: $section, current: $current);
 			$memory->record(section: $section, current: $current);
-			$byPosition[$position] = $this->periodBlocks(template: $template, section: $section, period: $period, current: $current);
+			$byPosition[$position] = $this->periodBlocks(placed: $placed, period: $period, current: $current);
 		}
 
 		ksort($byPosition);
@@ -306,15 +307,15 @@ class ReportTemplateGenerator {
 	/**
 	 * One section as a widget and its data over a period.
 	 *
-	 * @param array<string, mixed> $template The template.
-	 * @param array<string, mixed> $section  The section.
-	 * @param ReportPeriod         $period   The period.
-	 * @param array<string, array{within: int, groups: int}> $sets The sections rendered so far, by key.
+	 * @param array{template: array<string, mixed>, section: array<string, mixed>} $placed The section and the template it sits in.
+	 * @param ReportPeriod                                                          $period The period.
+	 * @param array<string, array{within: int, groups: int}>                        $sets   The sections rendered so far, by key.
 	 *
 	 * @return array{widget: array<string, mixed>, data: array<string, mixed>}
 	 */
-	private function resolvedSection(array $template, array $section, ReportPeriod $period, array $sets=[]): array {
-		$source = new ReportSectionSource(template: $template, section: $section);
+	private function resolvedSection(array $placed, ReportPeriod $period, array $sets=[]): array {
+		$section = $placed['section'];
+		$source  = new ReportSectionSource(template: $placed['template'], section: $section);
 		$data = $this->sectionQuery->data(source: $source, section: $section, period: $period, sets: $sets);
 		if ($this->vocabulary !== null) {
 			$data = $this->vocabulary->apply(source: $source, section: $section, data: $data);
@@ -354,22 +355,21 @@ class ReportTemplateGenerator {
 	/**
 	 * A section's blocks in order: the earlier years, the requested period, then the compared periods.
 	 *
-	 * @param array<string, mixed>                                        $template The template.
-	 * @param array<string, mixed>                                        $section  The section.
-	 * @param ReportPeriod                                                $period   The requested period.
-	 * @param array{widget: array<string, mixed>, data: array<string, mixed>} $current  The section over the requested period.
+	 * @param array{template: array<string, mixed>, section: array<string, mixed>} $placed  The section and the template it sits in.
+	 * @param ReportPeriod                                                          $period  The requested period.
+	 * @param array{widget: array<string, mixed>, data: array<string, mixed>}       $current The section over the requested period.
 	 *
 	 * @return array<int, array{widget: array<string, mixed>, data: array<string, mixed>}>
 	 */
-	private function periodBlocks(array $template, array $section, ReportPeriod $period, array $current): array {
+	private function periodBlocks(array $placed, ReportPeriod $period, array $current): array {
 		$blocks = [];
-		foreach ($this->earlierPeriods(section: $section, period: $period) as $earlier) {
-			$blocks[] = $this->resolvedSection(template: $template, section: $section, period: $earlier);
+		foreach ($this->earlierPeriods(section: $placed['section'], period: $period) as $earlier) {
+			$blocks[] = $this->resolvedSection(placed: $placed, period: $earlier);
 		}
 
 		$blocks[] = $current;
-		foreach ($this->comparedPeriods(section: $section, period: $period) as $compared) {
-			$blocks[] = $this->resolvedSection(template: $template, section: $section, period: $compared);
+		foreach ($this->comparedPeriods(section: $placed['section'], period: $period) as $compared) {
+			$blocks[] = $this->resolvedSection(placed: $placed, period: $compared);
 		}
 
 		return $blocks;
