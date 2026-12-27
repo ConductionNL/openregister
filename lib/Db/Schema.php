@@ -24,7 +24,6 @@
 namespace OCA\OpenRegister\Db;
 
 use DateTime;
-use Exception;
 use InvalidArgumentException;
 use OCA\OpenRegister\Db\Schema\AuthorizationCheckState;
 use OCA\OpenRegister\Db\Schema\InversedByNormaliser;
@@ -40,6 +39,7 @@ use OCA\OpenRegister\Kernel\Contracts\SchemaInterface;
 use OCP\AppFramework\Db\Entity;
 use OCP\DB\Types;
 use OCA\OpenRegister\Db\Schema\NotSuppliedReasons;
+use OCA\OpenRegister\Db\Schema\JsonColumnValue;
 use OCA\OpenRegister\Db\Schema\ObjectSourceDeclaration;
 use OCA\OpenRegister\Db\Schema\PresentationAnnotations;
 use OCA\OpenRegister\Db\Schema\FacetBlockStamp;
@@ -525,18 +525,8 @@ class Schema extends Entity implements JsonSerializable, SchemaInterface {
 	public function setRequired(array|string|null $required): void {
 		// **DATABASE COMPATIBILITY**: Handle JSON string from database.
 		if (is_string($required) === true) {
-			try {
-				$decoded = json_decode($required, true);
-				// Invalid JSON, set to empty array.
-				$this->required = [];
-				if (json_last_error() === JSON_ERROR_NONE && is_array($decoded) === true) {
-					$this->required = $decoded;
-				}
-			} catch (Exception $e) {
-				// If decoding fails, set to empty array.
-				$this->required = [];
-			}
-
+			// Invalid JSON, or JSON that is not a list, leaves no required fields.
+			$this->required = (new JsonColumnValue())->arrayOrEmpty(json: $required);
 			$this->markFieldUpdated(attribute: 'required');
 			return;
 		}
@@ -1989,14 +1979,9 @@ class Schema extends Entity implements JsonSerializable, SchemaInterface {
 			return null;
 		}
 
-		// If it's a JSON string, decode it.
+		// If it's a JSON string, decode it; invalid JSON reads as no facets.
 		if (is_string($this->facets) === true) {
-			$decoded = json_decode($this->facets, true);
-			if (json_last_error() === JSON_ERROR_NONE) {
-				return $decoded;
-			}
-
-			return null;
+			return (new JsonColumnValue())->decodedOrNull(json: $this->facets);
 		}
 
 		// Otherwise, it's already an array.
@@ -2021,11 +2006,8 @@ class Schema extends Entity implements JsonSerializable, SchemaInterface {
 	public function setFacets(array|string|null $facets): void {
 		// **DATABASE COMPATIBILITY**: Handle JSON string from database.
 		if (is_string($facets) === true) {
-			// Without JSON_THROW_ON_ERROR json_decode does not throw; invalid JSON leaves null.
-			$this->facets = json_decode($facets, true);
-			if (json_last_error() !== JSON_ERROR_NONE) {
-				$this->facets = null;
-			}
+			// Invalid JSON leaves null.
+			$this->facets = (new JsonColumnValue())->decodedOrNull(json: $facets);
 
 			$this->markFieldUpdated(attribute: 'facets');
 
