@@ -620,14 +620,12 @@ class FlowRunWorker extends TimedJob {
 	 */
 	private function expireStaleQueued(DateTime $now): void {
 		$hours = $this->intSetting(key: 'flow_run_queued_ttl_hours', default: self::DEFAULT_QUEUED_TTL_HOURS);
-
 		if ($hours <= 0) {
 			return;
 		}
 
 		try {
-			$expirer = new FlowRunQueueExpirer(runs: $this->mapper);
-			$expired = $expirer->expire(expiry: $this->queuedExpiry(now: $now, hours: $hours));
+			$expired = (new FlowRunQueueExpirer(runs: $this->mapper))->expire(expiry: $this->queuedExpiry(now: $now, hours: $hours));
 			$this->logExpiredQueued(expired: $expired, hours: $hours);
 		} catch (Throwable $e) {
 			// Expiry is housekeeping; it must never cost the pass its ability
@@ -797,12 +795,7 @@ class FlowRunWorker extends TimedJob {
 		}
 
 		try {
-			$released = $this->locks->sweepOrphanedRunLocks(now: $now, limit: self::BATCH);
-			if ($released > 0) {
-				$this->logger->info(
-					sprintf('[FlowRunWorker] Swept %d orphaned object lock(s).', $released)
-				);
-			}
+			$this->logSweptLocks(released: $this->locks->sweepOrphanedRunLocks(now: $now, limit: self::BATCH));
 		} catch (\Throwable $e) {
 			$this->logger->warning(
 				'[FlowRunWorker] Orphaned-lock sweep failed: ' . $e->getMessage(),
@@ -810,4 +803,17 @@ class FlowRunWorker extends TimedJob {
 			);
 		}//end try
 	}//end sweepOrphanedLocks()
+
+	/**
+	 * Log how many orphaned locks a sweep released, when it released any.
+	 *
+	 * @param int $released The locks released.
+	 *
+	 * @return void
+	 */
+	private function logSweptLocks(int $released): void {
+		if ($released > 0) {
+			$this->logger->info(sprintf('[FlowRunWorker] Swept %d orphaned object lock(s).', $released));
+		}
+	}//end logSweptLocks()
 }//end class
