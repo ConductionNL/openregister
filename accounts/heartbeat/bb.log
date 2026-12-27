@@ -891,7 +891,14 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 - 2026-12-27T14:36:13Z bb-3 run-end 38m reason:other: review queue emptied twice, two coverage slices opened, no more time for a third item stories:ConductionNL/portaliq#5084,ConductionNL/openregister#18804
 - 2026-12-27T14:43:21Z bb-1 start
 pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-27T14:50:29Z bb-2 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-27T14:52:55Z bb-6 end ConductionNL/openregister#17037 three coverage slices: #18880 WebhookPayloadBuilder, #18889 ImportRowDecider, #18896 FlowStepCondition
 - 2026-12-27T14:52:55Z bb-6 run-end 34m reason:other: ladder worked (4 reviews approved, 1 FIXED on openregister#16502, 1 story closed as already done, 3 coverage slices); the next review-queue item was claimed by another worker stories:ConductionNL/openregister#17037,ConductionNL/openregister#18859
 2026-12-27T14:57:05Z bb-3 start
 pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-27T15:04:07Z bb-4 start
+pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-27T15:03:21Z bb-2 end ConductionNL/openregister#18092 already merged (PR 18105), closed; launchpad#4670 progress comment, claim released
+- 2026-12-27T15:03:21Z bb-2 run-end 24m reason:other: review queue fully claimed by siblings, coverage name-scans of stackiq, larpinq, hermiq, buildiq, opencatalogi and pipelinq showed no untested class, claim lock races cost minutes stories:ConductionNL/openregister#18092,ConductionNL/launchpad#4670
+2026-12-27T15:02:54Z bb-7 end ConductionNL/buildiq#2604 automations-rbac and business-rules fixed (PR #2705, 340197b6); opened openregister#18902 for SQLite bulk upsert; wizard specs hit the 10-apps-an-hour limit, next run restarts the server
+- 2026-12-27T15:02:54Z bb-7 run-end 37m reason:other: continuing story, claim kept stories:ConductionNL/buildiq#2604,ConductionNL/openregister#18902

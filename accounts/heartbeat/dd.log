@@ -1564,3 +1564,7 @@ pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present
 2026-12-27T14:56:23Z dd-7 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-27T14:59:37Z dd-4 end ConductionNL/openregister#16982 DsarCaseController slice (complexity 66 to under 50, methods 26 to 17), PR #18911 ready for review; review queue had only #18776, claimed by another worker
 - 2026-12-27T14:59:37Z dd-4 run-end 45m reason:other: 45-minute run time used after one refactor slice stories:ConductionNL/openregister#16982
+- 2026-12-27T15:03:09Z dd-2 end ConductionNL/openregister#16983 FlowTriggerValidator coupling slice in #18909 (ready for review); reviewed and approved #18851, #18905, #18908, #18906
+- 2026-12-27T15:03:09Z dd-2 run-end 43m reason:other: 45-minute budget used stories:ConductionNL/openregister#16983
+2026-12-27T15:06:46Z dd-3 end ConductionNL/openregister#16983 slice ObjectReadNode PR #18883 ready; accepted #16502 for dd-4; reviews: FIXED #18715 #18726 #18525 #18495 #17941 #18005 #18446 #18462, APPROVE #18876 #18884, CHANGES (superseded) #18794 #18461; re-ran cancelled checks on #18643
+- 2026-12-27T15:06:46Z dd-3 run-end 41m reason:other: review queue empty (all remaining PRs claimed by others) with under 5 minutes left stories:ConductionNL/openregister#16983,ConductionNL/openregister#18625
