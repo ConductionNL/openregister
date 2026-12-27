@@ -119,11 +119,11 @@ class RelationRowReader implements ObjectRelationReaderInterface {
 		$rows = [];
 
 		foreach ($this->stores->mapper->findBySource(sourceUuid: $objectUuid) as $row) {
-			$rows[] = $this->render(row: $row, direction: RelationTypeResolver::DIRECTION_OUTGOING, language: $language);
+			$rows[] = $this->render(row: $row, direction: RelationTypeResolverInterface::DIRECTION_OUTGOING, language: $language);
 		}
 
 		foreach ($this->stores->mapper->findByTarget(targetUuid: $objectUuid) as $row) {
-			$rows[] = $this->render(row: $row, direction: RelationTypeResolver::DIRECTION_INCOMING, language: $language);
+			$rows[] = $this->render(row: $row, direction: RelationTypeResolverInterface::DIRECTION_INCOMING, language: $language);
 		}
 
 		return $rows;
@@ -138,7 +138,7 @@ class RelationRowReader implements ObjectRelationReaderInterface {
 	 * after the rename.
 	 *
 	 * @param ObjectRelation $row The stored row.
-	 * @param string $direction One of RelationTypeResolver::DIRECTION_*.
+	 * @param string $direction One of RelationTypeResolverInterface::DIRECTION_*.
 	 * @param string $language The BCP-47 tag.
 	 *
 	 * @return array<string, mixed> The rendered row.
@@ -247,7 +247,7 @@ class RelationRowReader implements ObjectRelationReaderInterface {
 			'property' => null,
 			'type' => $row->getRelationType(),
 			'label' => $label,
-			'inverseLabel' => ($row->getInverseLabel() ?? RelationTypeResolver::FALLBACK_INVERSE_LABEL),
+			'inverseLabel' => ($row->getInverseLabel() ?? RelationTypeResolverInterface::FALLBACK_INVERSE_LABEL),
 			'symmetric' => (bool)$row->getSymmetric(),
 			'inherits' => [],
 		];
