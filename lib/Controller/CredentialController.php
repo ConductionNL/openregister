@@ -454,6 +454,11 @@ class CredentialController extends Controller {
 		$appId = trim((string)$this->request->getParam('appId', ''));
 		$calls = $this->brokerCalls();
 		if ($appId === '' || $calls->appNonceAdmits(appId: $appId) === false) {
+			// The audit line names the credential, the app asked for and the user; never the nonce.
+			$this->services->session->logger->warning(
+				'[CredentialBroker] session request refused: the per-app nonce does not admit the app',
+				['credential' => $id, 'app' => $appId, 'user' => $this->currentUid()]
+			);
 			return new JSONResponse(['message' => 'Request not permitted'], Http::STATUS_FORBIDDEN);
 		}
 
