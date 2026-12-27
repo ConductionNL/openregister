@@ -1038,3 +1038,5 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 2026-12-27T19:01:20Z bb-3 end ConductionNL/.github#1193 PR #1282 opened (phpstan diff scope)
 2026-12-27T19:06:16Z bb-3 end ConductionNL/versioniq#1207 slice PR #1295 (clear-cache command test)
 - 2026-12-27T19:06:16Z bb-3 run-end 22m reason:other: stopped early, ready coverage work found was already covered on feature/test-coverage; built .github#1193 (PR 1282) and versioniq#1207 slice (PR 1295) stories:ConductionNL/.github#1193,ConductionNL/versioniq#1207
+2026-12-27T19:04:07Z bb-4 start
+pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
