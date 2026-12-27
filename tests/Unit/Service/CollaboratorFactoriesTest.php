@@ -32,6 +32,7 @@ use OCA\OpenRegister\Db\SchemaMapperInterface;
 use OCA\OpenRegister\Kernel\Contracts\Compliance\ElevationAttributionInterface;
 use OCA\OpenRegister\Kernel\Contracts\Compliance\TransitionInFlightInterface;
 use OCA\OpenRegister\Service\Audit\AuditTrailCollaborators;
+use OCA\OpenRegister\Service\Audit\AuditTrailSharedServices;
 use OCA\OpenRegister\Service\Audit\OrganisationContextAttribution;
 use OCA\OpenRegister\Service\Audit\PurposeAttribution;
 use OCA\OpenRegister\Service\Audit\TokenAttribution;
@@ -56,10 +57,11 @@ use RuntimeException;
 use stdClass;
 
 /**
- * RbacCollaborators, AuditTrailCollaborators, TenancyCollaborators and PropertyAccessCollaborators::fieldEncryptionFrom.
+ * RbacCollaborators, AuditTrailCollaborators, AuditTrailSharedServices, TenancyCollaborators and PropertyAccessCollaborators::fieldEncryptionFrom.
  *
  * @covers \OCA\OpenRegister\Service\Rbac\RbacCollaborators
  * @covers \OCA\OpenRegister\Service\Audit\AuditTrailCollaborators
+ * @covers \OCA\OpenRegister\Service\Audit\AuditTrailSharedServices
  * @covers \OCA\OpenRegister\Service\TenancyCollaborators
  * @covers \OCA\OpenRegister\Service\PropertyAccessCollaborators
  * @uses   \OCA\OpenRegister\Service\Rbac\McpScope
@@ -97,8 +99,8 @@ class CollaboratorFactoriesTest extends TestCase {
 		$container = $this->container($asked);
 
 		$this->assertSame(ObjectGrantResolver::class, RbacCollaborators::objectGrantsFrom($container)->for);
-		$this->assertSame(AuditRetentionResolver::class, AuditTrailCollaborators::retentionResolverFrom($container)->for);
-		$this->assertSame(TransitionInFlightInterface::class, AuditTrailCollaborators::lifecycleActionContextFrom($container)->for);
+		$this->assertSame(AuditRetentionResolver::class, AuditTrailSharedServices::retentionResolverFrom($container)->for);
+		$this->assertSame(TransitionInFlightInterface::class, AuditTrailSharedServices::lifecycleActionContextFrom($container)->for);
 		$this->assertSame(SharedMasterDataService::class, TenancyCollaborators::sharedMasterDataFrom($container)->for);
 		$this->assertSame(FieldEncryptionHandler::class, PropertyAccessCollaborators::fieldEncryptionFrom($container)->for);
 		$this->assertCount(5, $asked);
