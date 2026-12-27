@@ -552,3 +552,4 @@ pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=prese
 pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-27T16:55:43Z rn-7 end ConductionNL/portaliq#5264 PR #5636 (white surface head band on the documents pages, checked at 1440 px); blank signed-in page traced to single-threaded php -S (noted on .github#1277); accepted shillinq#4574 for rn-8; reviews larpinq#1539 stackiq#3314 dossiq#10621 shillinq#4648 approved
 - 2026-12-27T16:55:43Z rn-7 run-end 39m reason:other: run time used; head search on #5264 is next stories:ConductionNL/portaliq#5264
+2026-12-27T16:58:13Z rn-4 run-end 8m reason:error: auto mode blocked posting a review (review-queue.py post); claim released stories:none
