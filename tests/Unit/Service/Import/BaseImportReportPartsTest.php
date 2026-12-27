@@ -26,12 +26,16 @@ use OCA\OpenRegister\Service\Import\BaseImportViews;
 use OCA\OpenRegister\Service\Import\BaseSet;
 use OCA\OpenRegister\Service\Import\BaseStagedImport;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * @spec openspec/specs/data-import-export/spec.md#requirement-the-whole-base-import-screen-follows-its-board-req-wbb-001
  */
 #[CoversClass(BaseImportReportParts::class)]
+#[UsesClass(BaseImportPass::class)]
+#[UsesClass(BaseSet::class)]
+#[UsesClass(BaseStagedImport::class)]
 final class BaseImportReportPartsTest extends TestCase {
 	private function pass(): BaseImportPass {
 		return new BaseImportPass(set: new BaseSet(name: 'Base', source: 'baserow', tables: []), proposal: [], registerId: 3, schemaIds: ['a' => 4], policy: 'upsert', user: null);

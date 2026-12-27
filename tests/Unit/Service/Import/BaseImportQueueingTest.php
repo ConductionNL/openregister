@@ -29,12 +29,15 @@ use OCA\OpenRegister\Service\Import\BaseImportRun;
 use OCA\OpenRegister\Service\Import\BaseImportUpload;
 use OCP\BackgroundJob\IJobList;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * @spec openspec/specs/data-import-export/spec.md#requirement-the-whole-base-import-screen-follows-its-board-req-wbb-001
  */
 #[CoversClass(BaseImportQueueing::class)]
+#[UsesClass(BaseImportOptions::class)]
+#[UsesClass(BaseImportUpload::class)]
 final class BaseImportQueueingTest extends TestCase {
 	public function testATrialCountsAtMostTheTrialRowsPerTableAndQueuesTheJob(): void {
 		$upload = (string) tempnam(sys_get_temp_dir(), 'upload');

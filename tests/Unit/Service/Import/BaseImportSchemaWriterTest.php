@@ -32,12 +32,17 @@ use OCA\OpenRegister\Service\Import\BaseImportSchemaWriter;
 use OCA\OpenRegister\Service\Import\BaseImportWriters;
 use OCA\OpenRegister\Service\Import\ImportPreviewServiceInterface;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * @spec openspec/specs/data-import-export/spec.md#requirement-the-whole-base-import-screen-follows-its-board-req-wbb-001
  */
 #[CoversClass(BaseImportSchemaWriter::class)]
+#[UsesClass(Configuration::class)]
+#[UsesClass(Register::class)]
+#[UsesClass(Schema::class)]
+#[UsesClass(BaseImportWriters::class)]
 final class BaseImportSchemaWriterTest extends TestCase {
 	/**
 	 * @return array<string, mixed>
