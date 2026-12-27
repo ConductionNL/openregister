@@ -47,9 +47,6 @@ use OCA\OpenRegister\Service\Object\PermissionAsk;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 use Throwable;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
-use OCA\OpenRegister\Kernel\Contracts\Value\SaveActor;
 use OCA\OpenRegister\Kernel\Contracts\Core\ObjectAccessInterface;
 use OCA\OpenRegister\Kernel\Contracts\StringTypedValuesRestorerInterface;
 
@@ -163,6 +160,13 @@ class TransitionEngine implements TransitionEngineInterface {
 	private readonly LifecycleProviderMove $providerMove;
 
 	/**
+	 * Saves a transitioned object's data inside the write boundary.
+	 *
+	 * @var TransitionSave
+	 */
+	private readonly TransitionSave $transitionSave;
+
+	/**
 	 * The graph-mode forms, side moves and reopen.
 	 *
 	 * @var GraphMoveCatalogue
@@ -219,6 +223,11 @@ class TransitionEngine implements TransitionEngineInterface {
 		$this->inputPaths = new TransitionInputPaths();
 		$this->writeBoundary = $dispatch->writeBoundary;
 		$this->providerRegistry = $dispatch->providerRegistry;
+		$this->transitionSave = new TransitionSave(
+			writeBoundary: $dispatch->writeBoundary,
+			objectService: $subjects->objectService,
+			userSession: $platform->userSession
+		);
 		$this->providerMove = new LifecycleProviderMove(
 			registry: $dispatch->providerRegistry,
 			objectService: $subjects->objectService,
@@ -698,7 +707,7 @@ class TransitionEngine implements TransitionEngineInterface {
 		$move = self::staticMove(run: $run, spec: $spec);
 
 		$objectData = $this->staticMoveData(run: $run, spec: $spec);
-		$saved      = $this->saveTransitionedData(request: $run->request, objectData: $objectData);
+		$saved      = $this->transitionSave->save(request: $run->request, objectData: $objectData);
 
 		$this->dispatchTransitioned(object: $saved, move: $move);
 
@@ -819,52 +828,6 @@ class TransitionEngine implements TransitionEngineInterface {
 			)
 		);
 	}//end assertLeavesCurrentState()
-
-	/**
-	 * Save the transitioned object data as the session user, naming the action for the listeners.
-	 *
-	 * @param TransitionRequest    $request    The transition asked for (object, action, system path).
-	 * @param array<string, mixed> $objectData The object data with the lifecycle field flipped.
-	 *
-	 * @return ObjectEntity The saved object.
-	 */
-	private function saveTransitionedData(TransitionRequest $request, array $objectData): ObjectEntity {
-		// Snapshot the session user at the transition boundary and forward it
-		// explicitly to the save path, so the @self.folder check uses the SAME
-		// identity that authorised this transition. Note this does NOT rescue
-		// the null-session case: with no session user $actingUser is null and
-		// the downstream check default-denies — as intended (PR #1431 4th-pass).
-		$actingUser = $this->userSession->getUser();
-
-		// Name the transition for the listeners. They see only object data and
-		// would otherwise pick the first transition with this from/to pair,
-		// judging and acting on a twin rather than the action asked for.
-		return $this->writeBoundary->declaringAction(
-			request: $request,
-			write: fn (): ObjectEntity => $this->objectService->saveObject(
-				object: $objectData,
-				options: self::saveOptions(request: $request, actingUser: $actingUser),
-				_rbac: ($request->asSystem === false),
-				_multitenancy: ($request->asSystem === false)
-			)
-		);
-	}//end saveTransitionedData()
-
-	/**
-	 * The save options for a transitioned object: its own register, schema and uuid, saved as the acting user.
-	 *
-	 * @param TransitionRequest $request    The requested action and the object.
-	 * @param IUser|null        $actingUser The session user snapshotted at the transition boundary.
-	 *
-	 * @return ObjectSaveOptions The save options.
-	 */
-	private static function saveOptions(TransitionRequest $request, ?IUser $actingUser): ObjectSaveOptions {
-		return new ObjectSaveOptions(
-			target: new ObjectFindTarget(register: $request->object->getRegister(), schema: $request->object->getSchema()),
-			uuid: $request->object->getUuid(),
-			actor: new SaveActor(currentUser: $actingUser)
-		);
-	}//end saveOptions()
 
 	/**
 	 * Apply the transition through a delegating mode, when the annotation declares one.
@@ -2540,7 +2503,7 @@ class TransitionEngine implements TransitionEngineInterface {
 	 * @spec openspec/specs/object-lifecycle/spec.md
 	 */
 	private function saveGraphMove(TransitionRequest $request, array $objectData): ObjectEntity {
-		return $this->saveTransitionedData(request: $request, objectData: $objectData);
+		return $this->transitionSave->save(request: $request, objectData: $objectData);
 	}//end saveGraphMove()
 
 	/**
