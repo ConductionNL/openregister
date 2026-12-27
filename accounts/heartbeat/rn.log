@@ -647,3 +647,13 @@ pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=prese
 2026-12-27T20:22:49Z rn-8 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-27T20:34:10Z rn-1 start
 - pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-27T20:47:49Z rn-3 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-27T20:40:55Z rn-2 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-27T20:47:20Z rn-6 end ConductionNL/dossiq#10425 PR 10688 phpunit attributes; dossiq#10471 PR 10690; stackiq#3172 PR 3377; openregister#18984 PR 19217; reviewed 10 PRs
+- 2026-12-27T20:47:20Z rn-6 run-end 39m reason:other: review queue empty and next stories claimed by others stories:ConductionNL/dossiq#10425,ConductionNL/dossiq#10471,ConductionNL/stackiq#3172,ConductionNL/openregister#18984
+2026-12-27T20:54:33Z rn-4 start
+pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-27T20:55:31Z rn-7 end ConductionNL/portaliq#5264 search icon, Mappen eyebrow/icons/note, 390px overflow fixed, search beside heading on branch feature/5264/documents-search-icon-mappen; 13 reviews posted (all APPROVE)
+- 2026-12-27T20:55:31Z rn-7 run-end 39m reason:other: 45-minute budget used stories:ConductionNL/portaliq#5264,ConductionNL/shillinq#4768
+2026-12-27T20:56:51Z rn-3 end ConductionNL/shillinq#4366 PR #4782 opened; stackiq#3133 closed as already done
+- 2026-12-27T20:56:51Z rn-3 run-end 25m reason:other: harness refused several Bash calls, stopped after two stories stories:ConductionNL/shillinq#4366,ConductionNL/stackiq#3133
