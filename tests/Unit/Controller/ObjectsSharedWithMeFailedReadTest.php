@@ -23,6 +23,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Controller;
 
 use OCA\OpenRegister\Controller\ObjectsSharedWithMeController;
+use OCA\OpenRegister\Controller\Support\SharedWithMeRows;
 use OCA\OpenRegister\Db\MagicMapperInterface;
 use OCA\OpenRegister\Service\Rbac\ObjectGrantResolverInterface;
 use OCP\AppFramework\Http;
@@ -71,7 +72,7 @@ final class ObjectsSharedWithMeFailedReadTest extends TestCase {
 			$this->createMock(IRequest::class),
 			$session,
 			$grants,
-			$objects,
+			new SharedWithMeRows(objects: $objects),
 			$logger
 		);
 
