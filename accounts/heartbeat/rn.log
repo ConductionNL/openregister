@@ -610,3 +610,5 @@ pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=prese
 2026-12-27T19:01:29Z rn-5 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-27T19:09:35Z rn-6 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 - 2026-12-27T19:16:22Z rn-7 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-27T19:41:36Z rn-7 end ConductionNL/portaliq#5264 compared with PtDocuments and PtDocumentsPhone, Mappen spans both cards (268a08ef on PR #5636), 390 px no overflow
+- 2026-12-27T19:41:36Z rn-7 run-end 47m reason:other: time used, story continued and claim kept stories:ConductionNL/portaliq#5264
