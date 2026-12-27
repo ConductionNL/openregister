@@ -89,8 +89,11 @@ class ListenerRegistrationOrderGoldenTest extends TestCase {
 	 * registration (synced-notes: the `object.noteEdited` and `object.noteDeleted` triggers; 297 -> 298).
 	 * Then one CredentialSecretPurgeListenerInterface registration on ObjectDeletedEvent, right after
 	 * webhook delivery (credential-delete-purges-secret, 298 -> 299).
+	 * Then the schema declaration check listeners register on the Kernel port's name
+	 * (SchemaDeclarationChecksInterface) instead of Core's SchemaDeclarationChecksEvent;
+	 * the same listeners, in the same order (count unchanged).
 	 */
-	private const SEQUENCE_SHA256 = 'c5c891fdf7c2162523e85629db194517bf5e69af113f2fe6c8e6d2ae6989fba8';
+	private const SEQUENCE_SHA256 = '7221898ee3a3b0bc3fef58b7e2a6a5755a820b63793ef2e8aaa66a81967cf598';
 
 	/**
 	 * The registration calls, in call order, with every argument.

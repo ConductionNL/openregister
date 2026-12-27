@@ -46,6 +46,7 @@ use OCA\OpenRegister\Db\SchemaMapper\RelationDeclarationCheck;
 use OCA\OpenRegister\Db\SchemaMapper\SchemaAnnotation;
 use OCA\OpenRegister\Db\SchemaMapper\SchemaComposition;
 use OCA\OpenRegister\Db\SchemaMapper\SchemaDeclarationChecksEvent;
+use OCA\OpenRegister\Kernel\Contracts\Core\SchemaDeclarationChecksInterface;
 use OCA\OpenRegister\Db\SchemaMapper\SchemaDeclarationOrder;
 use OCA\OpenRegister\Db\SchemaMapper\SchemaDefaults;
 use OCA\OpenRegister\Db\SchemaMapper\SchemaLookup;
@@ -2650,7 +2651,7 @@ class SchemaMapper extends QBMapper implements SchemaMapperInterface {
 				warnsOnUnlinkable: fn (): bool => $this->warnUnlinkable,
 				storedSchema: fn (): ?Schema => $this->storedForChecks
 			);
-			$this->eventDispatcher->dispatchTyped($event);
+			$this->eventDispatcher->dispatch(SchemaDeclarationChecksInterface::class, $event);
 			self::assertKnownSlots(checks: $event->checks());
 			$this->declarationChecks = $event->checks();
 		}
