@@ -1488,3 +1488,5 @@ pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present
 2026-12-27T19:29:47Z cc-8 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-27T19:40:41Z cc-1 start
 pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-27T19:45:34Z cc-1 end ConductionNL/launchpad#4672 two migration-test slice PRs (#4944 and builder migrations)
+- 2026-12-27T19:45:34Z cc-1 run-end 50m reason:story-done-next-taken stories:ConductionNL/launchpad#4672
