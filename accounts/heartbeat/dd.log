@@ -1758,3 +1758,5 @@ pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present
 - 2026-12-27T21:30:51Z dd-6 run-end 42m reason:other: review queue empty and 45-minute budget nearly used after two story PRs and seven reviews stories:ConductionNL/openregister#18558,ConductionNL/openregister#17037,ConductionNL/openregister#17577,ConductionNL/.github#1272
 2026-12-27T21:27:49Z dd-3 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-27T21:35:03Z dd-4 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-27T21:37:04Z dd-7 end ConductionNL/openregister#16958 nine unit-size slice PRs into feature/refactoring (#19248 #19252 #19255 #19261 #19265 #19269 #19271 #19275 #19277); reviews: FIXED #17546 (generated blank node collided with written _:b1, fixed 11481022), APPROVE #19276 #19274 #19272
+- 2026-12-27T21:37:04Z dd-7 run-end 41m reason:story-done-next-taken stories:ConductionNL/openregister#16958,ConductionNL/openregister#17524
