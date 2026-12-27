@@ -1024,6 +1024,10 @@ import { ensureRegisterAndSchemaLists } from '../../composables/registerSchemaLi
 import { fetchGroupIds, groupOptions } from '../../services/nextcloudGroups.js'
 import { fetchSchemaIndexes } from '../../services/schemaIndexes.js'
 import {
+	CALCULATION_EVALUATE_URL,
+	parseCalculationTrial,
+} from './calculationTrial.js'
+import {
 	codedConfigFrom,
 	conceptsAnnotation,
 	conceptTreeParams,
@@ -1719,46 +1723,74 @@ export default {
 		 * @spec openspec/specs/computed-fields/spec.md
 		 */
 		async tryCalculation() {
-			this.calculationTrying = true
 			this.calculationTrialValue = null
-			this.calculationTrialError = ''
-
-			let expression
-			let sample
+			const trial = this.startCalculationTrial()
+			if (trial === null) return
 			try {
-				expression = JSON.parse(this.calculationExpression || 'null')
-				sample = JSON.parse(this.calculationSample || '{}')
-			} catch {
-				this.calculationTrialError = t(
-					'openregister',
-					'The expression or the sample is not valid JSON.',
-				)
-				this.calculationTrying = false
-				return
-			}
-
-			try {
-				const response = await axios.post(
-					generateUrl(
-						'/apps/openregister/api/v1/schemas/calculation-evaluate',
-					),
-					{
-						calculation: { type: this.calculationType, expression },
-						object: sample,
-					},
-				)
-				this.calculationTrialValue = String(response.data?.value ?? '')
-				this.calculationDependencies = response.data?.dependencies || []
+				await this.evaluateCalculation(trial)
 			} catch (error) {
-				const body = error?.response?.data
-				this.calculationTrialError =
-					body?.error?.message
-					|| body?.error
-					|| t('openregister', 'The expression could not be evaluated.')
-				this.calculationDependencies = body?.dependencies || []
+				this.showCalculationError(error?.response?.data)
 			} finally {
 				this.calculationTrying = false
 			}
+		},
+
+		/**
+		 * Clear the last trial and parse the form's expression and sample.
+		 *
+		 * @return {{expression: object|null, sample: object}|null} The trial, or null when the JSON is not valid.
+		 * @spec exclude Calculation trial plumbing; the trial itself is covered by EditSchemaProperty.calculation.dom.spec.js.
+		 */
+		startCalculationTrial() {
+			const trial = parseCalculationTrial(
+				this.calculationExpression,
+				this.calculationSample,
+			)
+			this.calculationTrying = trial !== null
+			this.calculationTrialError =
+				trial === null
+					? t(
+							'openregister',
+							'The expression or the sample is not valid JSON.',
+						)
+					: ''
+			return trial
+		},
+
+		/**
+		 * Evaluate the trial on the server and show its value and dependencies.
+		 *
+		 * @param {{expression: object|null, sample: object}} trial The parsed trial.
+		 * @return {Promise<void>}
+		 * @spec exclude Calculation trial plumbing; the trial itself is covered by EditSchemaProperty.calculation.dom.spec.js.
+		 */
+		async evaluateCalculation(trial) {
+			const response = await axios.post(
+				generateUrl(CALCULATION_EVALUATE_URL),
+				{
+					calculation: {
+						type: this.calculationType,
+						expression: trial.expression,
+					},
+					object: trial.sample,
+				},
+			)
+			this.calculationTrialValue = String(response.data?.value ?? '')
+			this.calculationDependencies = response.data?.dependencies || []
+		},
+
+		/**
+		 * Show why the server could not evaluate the trial.
+		 *
+		 * @param {object|undefined} body The error response body.
+		 * @spec exclude Calculation trial plumbing; the trial itself is covered by EditSchemaProperty.calculation.dom.spec.js.
+		 */
+		showCalculationError(body) {
+			this.calculationTrialError =
+				body?.error?.message
+				|| body?.error
+				|| t('openregister', 'The expression could not be evaluated.')
+			this.calculationDependencies = body?.dependencies || []
 		},
 
 		/**
