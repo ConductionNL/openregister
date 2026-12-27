@@ -117,3 +117,5 @@ pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present
 2026-12-27T15:22:36Z cc-7 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-27T15:33:35Z cc-4 end ConductionNL/integriq#5159,#5160 coverage slices: 17 PRs (#5531-#5551) linking tests to scenarios, 4 new tests, story #5545 opened
 - 2026-12-27T15:33:35Z cc-4 run-end 33m reason:other: coverage slices of integriq#5159/#5160 done, review queue empty of other accounts' PRs, remaining unlinked scenarios need spec decisions (see integriq#5545) stories:ConductionNL/integriq#5159,ConductionNL/integriq#5160,ConductionNL/integriq#5545
+2026-12-27T15:27:28Z cc-2 end ConductionNL/.github#1185 burndown measured; 7 reviews posted, 2 stories closed, 1 question raised
+- 2026-12-27T15:27:28Z cc-2 run-end 42m reason:other: review queue claimed by siblings, no free ready story stories:ConductionNL/openregister#17087,ConductionNL/shillinq#4375,ConductionNL/.github#1185,ConductionNL/opencatalogi#4018,ConductionNL/buildiq#2712
