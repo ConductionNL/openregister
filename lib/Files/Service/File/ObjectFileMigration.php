@@ -442,8 +442,7 @@ class ObjectFileMigration {
 	private function moveFile(Node $file, Folder $target): void {
 		try {
 			if ($this->movedCopy->isMovedCopy(file: $file, target: $target) === true) {
-				$file->delete();
-				$this->tally['alreadyMoved']++;
+				$this->removeMovedCopy(file: $file, target: $target);
 				return;
 			}
 
@@ -456,6 +455,25 @@ class ObjectFileMigration {
 			$this->leave(node: $file, error: $e);
 		}
 	}//end moveFile()
+
+	/**
+	 * Remove a source file whose exact copy an earlier run already moved, and count it.
+	 *
+	 * The interrupted run copied the file without finishing its bookkeeping, so the
+	 * copy's new file id is logged and counted here, as a move under a new id is.
+	 *
+	 * @param Node   $file   The source file.
+	 * @param Folder $target The folder that holds its copy.
+	 *
+	 * @return void
+	 */
+	private function removeMovedCopy(Node $file, Folder $target): void {
+		$copy   = $target->get($file->getName());
+		$fileId = (int)$file->getId();
+		$file->delete();
+		$this->tally['alreadyMoved']++;
+		$this->afterFileMove(moved: $copy, fileId: $fileId);
+	}//end removeMovedCopy()
 
 	/**
 	 * Re-own the shares of a moved file, or record that the storage gave it a new id.

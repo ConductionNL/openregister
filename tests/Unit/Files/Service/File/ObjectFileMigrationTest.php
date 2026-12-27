@@ -551,6 +551,7 @@ class ObjectFileMigrationTest extends TestCase {
 		$this->assertSame(1, $tally['alreadyMoved']);
 		$this->assertSame(0, $tally['filesMoved']);
 		$this->assertSame(0, $tally['foldersLeft']);
+		$this->assertSame(1, $tally['idsChanged'], 'the copy the interrupted run made has a new id, which is counted and logged');
 	}//end testAFileAnEarlierRunAlreadyMovedIsNotCopiedAgain()
 
 	public function testADifferentFileWithTheSameNameIsMovedUnderASuffix(): void {
