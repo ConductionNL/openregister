@@ -684,3 +684,15 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 2026-12-27T05:16:01Z bb-5 end ConductionNL/pipelinq#5604 slice notifications-activity default settings, PR #5992
 - 2026-12-27T05:16:01Z bb-5 run-end 10m reason:other: one coverage slice done, stopped early by choice of the run (not budget or context) stories:ConductionNL/pipelinq#5604
 2026-12-27T05:25:25Z bb-7 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
+2026-12-27T05:32:23Z bb-8 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
+2026-12-27T05:49:52Z bb-2 start
+pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
+2026-12-27T05:52:13Z bb-7 end ConductionNL/portaliq#5229 PtTeam rendered signed in as client administrator (nl/en, 1440/390, no overflow); found and fixed sign-in wiping clientOrganisation on portaliq#5020 (FIXED, handed back); opened .github#1272 (serve.sh workers)
+- 2026-12-27T05:52:13Z bb-7 run-end 43m reason:other: 45 minutes used stories:ConductionNL/portaliq#5229,ConductionNL/portaliq#5020,ConductionNL/.github#1272
+2026-12-27T05:57:26Z bb-3 start
+pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
+2026-12-27T06:04:34Z bb-4 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
+2026-12-27T06:09:39Z bb-8 end ConductionNL/.github#1174 tables#3423 paths 1, 4 and 2 as drafts ConductionNL/tables#132, #133, #134, 10 tests green live, claim kept
+- 2026-12-27T06:09:39Z bb-8 run-end 38m reason:other: story progressed, three of seven paths built, claim kept for next run stories:ConductionNL/.github#1174
+2026-12-27T06:08:07Z bb-2 start (logged late)
+- 2026-12-27T06:08:07Z bb-2 run-end 100m reason:context-full stories:ConductionNL/openregister#17011
