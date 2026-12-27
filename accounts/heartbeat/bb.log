@@ -993,3 +993,5 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 2026-12-27T18:10:54Z bb-8 end ConductionNL/.github#1176 nextcloud/tables#3427 on ConductionNL/tables#125 (head ada2c90b): links, quick links, tile and menu widgets, one link item shape read by all five server paths, scheme links by uuid; checked live; claim kept
 - 2026-12-27T18:10:54Z bb-8 run-end 40m reason:story-done-next-taken stories:ConductionNL/.github#1176 reviews:keepiq#2509,launchpad#4755,buildiq#2718,stackiq#3342,buildiq#2721,launchpad#4930,launchpad#4932,dossiq#10647,shillinq#4693,dossiq#10646,shillinq#4692(fixed)
 2026-12-27T18:12:17Z bb-5 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-27T18:18:43Z bb-6 start
+pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
