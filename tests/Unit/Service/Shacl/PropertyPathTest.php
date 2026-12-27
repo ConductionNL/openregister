@@ -42,7 +42,8 @@ use PHPUnit\Framework\TestCase;
 #[CoversClass(PathLimitExceededException::class)]
 final class PropertyPathTest extends TestCase {
 
-	private const PREFIXES = "@prefix sh: <http://www.w3.org/ns/shacl#> .\n@prefix ex: <http://example.org/> .\n";
+	private const PREFIXES = "@prefix sh: <http://www.w3.org/ns/shacl#> .\n@prefix ex: <http://example.org/> .\n"
+		."@prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .\n";
 
 	/**
 	 * A small family: a has child b, b has children c and d, c has name "C".
@@ -107,6 +108,7 @@ TTL;
 			'zero or one'                 => ['[ sh:zeroOrOnePath ex:child ]', 'a', ['a', 'b']],
 			'the inverse of a sequence'   => ['[ sh:inversePath ( ex:child ex:child ) ]', 'd', ['a']],
 			'inverse one or more'         => ['[ sh:oneOrMorePath [ sh:inversePath ex:child ] ]', 'd', ['b', 'a']],
+			'a list wins over a path key'  => ['[ rdf:first ex:child ; rdf:rest ( ex:child ) ; sh:inversePath ex:child ]', 'a', ['c', 'd']],
 			'nothing from a leaf'         => ['ex:child', 'd', []],
 		];
 	}//end paths()

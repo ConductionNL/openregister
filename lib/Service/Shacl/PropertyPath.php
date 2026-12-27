@@ -104,6 +104,12 @@ final class PropertyPath {
 			return ['predicate' => $node->getUri()];
 		}
 
+		// A node that is a list is a sequence, even when it also carries a
+		// path predicate, as the W3C suite's path-strange tests expect.
+		if ($shapes->get($node, '<'.self::RDF.'first>') !== null) {
+			return ['sequence' => $this->compileList(shapes: $shapes, head: $node, depth: $depth + 1)];
+		}
+
 		foreach (self::UNARY as $kind => $predicate) {
 			$inner = $shapes->get($node, '<'.self::SH.$predicate.'>');
 			if ($inner instanceof Resource) {
