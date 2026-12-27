@@ -74,10 +74,9 @@ final class SchemaConversionPreview {
 			return new JSONResponse(['error' => 'Property conversion is not configured'], 501);
 		}
 
-		try {
-			$schema = $this->schemaMapper->find($id);
-		} catch (DoesNotExistException $e) {
-			return new JSONResponse(['error' => 'Schema not found'], 404);
+		$schema = $this->schemaOrNotFound(id: $id);
+		if ($schema instanceof JSONResponse) {
+			return $schema;
 		}
 
 		$change = $this->requestedConversion(schema: $schema, schemaId: $id);
@@ -87,6 +86,21 @@ final class SchemaConversionPreview {
 
 		return $this->conversionPreview(conversions: $conversions, change: $change);
 	}//end preview()
+
+	/**
+	 * The schema, or the 404 when there is none with that id.
+	 *
+	 * @param int $id The schema id.
+	 *
+	 * @return Schema|JSONResponse
+	 */
+	private function schemaOrNotFound(int $id): Schema|JSONResponse {
+		try {
+			return $this->schemaMapper->find($id);
+		} catch (DoesNotExistException $e) {
+			return new JSONResponse(['error' => 'Schema not found'], 404);
+		}
+	}//end schemaOrNotFound()
 
 	/**
 	 * The conversion the request asks for, or the refusal.
