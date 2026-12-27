@@ -1,0 +1,3 @@
+2026-12-27T09:47:16Z cx-4 start pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-27T10:06:12Z cx-4 end ConductionNL/openregister#17576 FederationController half done, ready PR #18628 replaces draft #17592; #16960 slice tests added, ready PR #18631 replaces draft #18375
+2026-12-27T10:09:45Z cx-4 end ConductionNL/openregister#17576 FederationController half done, conflict resolved, ready PR #18628 replaces draft #17592
