@@ -123,22 +123,10 @@ class ReportTemplateGenerator {
 		}
 
 		$sections = $this->sections(template: $template);
+		$run        = ['template' => $template, 'period' => $period, 'state' => new ReportRenderState()];
 		$byPosition = [];
-		$keys       = [];
-		$sets       = [];
-		foreach (($within = new ReportSectionWithin())->computingOrder(sections: $sections) as $position) {
-			$section = $sections[$position];
-			$current = $this->resolvedSection(template: $template, section: $section, period: $period, sets: $sets);
-			if (is_string($section['within'] ?? null) === true) {
-				$current['data'] = $within->limited(data: $current['data'], keys: ($keys[$section['within']] ?? []));
-			}
-
-			if (is_string($section['key'] ?? null) === true) {
-				$keys[$section['key']] = $within->keysOf(data: $current['data']);
-				$sets[$section['key']] = ['within' => count($keys[$section['key']]), 'groups' => count((array)($current['data']['groups'] ?? []))];
-			}
-
-			$byPosition[$position] = $this->periodBlocks(template: $template, section: $section, period: $period, current: $current);
+		foreach ($run['state']->order(sections: $sections) as $position) {
+			$byPosition[$position] = $this->renderedSection(section: $sections[$position], run: $run);
 		}
 
 		ksort($byPosition);
@@ -173,6 +161,22 @@ class ReportTemplateGenerator {
 
 		$this->audience->assertAllowed(template: $template);
 	}//end assertAudience()
+
+	/**
+	 * One section as its resolved widgets: its period blocks around the requested period.
+	 *
+	 * @param array<string, mixed> $section The section.
+	 * @param array{template: array<string, mixed>, period: ReportPeriod, state: ReportRenderState} $run The render's template, period and state.
+	 *
+	 * @return array<int, array{widget: array<string, mixed>, data: array<string, mixed>}>
+	 *
+	 * @spec openspec/changes/report-section-keep-groups/specs/rapportage-bi-export/spec.md#requirement-a-grouped-report-section-keeps-only-the-groups-that-reach-a-figure
+	 */
+	private function renderedSection(array $section, array $run): array {
+		$current = $this->resolvedSection(template: $run['template'], section: $section, period: $run['period'], sets: $run['state']->sets());
+		$current['data'] = $run['state']->settle(section: $section, data: $current['data']);
+		return $this->periodBlocks(template: $run['template'], section: $section, period: $run['period'], current: $current);
+	}//end renderedSection()
 
 	/**
 	 * The template's sections, each checked before anything is read.

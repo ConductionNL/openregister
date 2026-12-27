@@ -16,7 +16,7 @@ return array (
     'log' => 
     array (
       0 => 'error: [PermissionHandler] Failed to get register for schema; denying access (fail-closed) {"schemaId":41,"error":"database gone"}',
-      1 => 'error: [PermissionHandler] Authorization unresolvable; denying action (fail-closed) {"schemaId":41,"action":"read","userId":"ana","error":"Unable to resolve register for schema 41"}',
+      1 => 'error: [PermissionHandler] Authorization unresolvable; denying action (fail-closed) {"schemaId":41,"action":"read","userId":"ana","object":null,"error":"Unable to resolve register for schema 41"}',
     ),
   ),
   'unresolvable rules anonymous' => 
@@ -25,7 +25,7 @@ return array (
     'log' => 
     array (
       0 => 'error: [PermissionHandler] Failed to get register for schema; denying access (fail-closed) {"schemaId":41,"error":"database gone"}',
-      1 => 'error: [PermissionHandler] Authorization unresolvable; denying action (fail-closed) {"schemaId":41,"action":"read","userId":null,"error":"Unable to resolve register for schema 41"}',
+      1 => 'error: [PermissionHandler] Authorization unresolvable; denying action (fail-closed) {"schemaId":41,"action":"read","userId":null,"object":null,"error":"Unable to resolve register for schema 41"}',
     ),
   ),
   'schema rules skip the register' => 

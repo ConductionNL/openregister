@@ -263,6 +263,41 @@ class ReportTemplateGeneratorTest extends TestCase {
 		$this->assertEquals(50.0, $report['widgets'][0]['data']['groups'][0]['value']);
 	}//end testASectionLimitedToAnotherSectionAndAShareOfItsSet()
 
+	/**
+	 * @spec openspec/changes/report-section-keep-groups/specs/rapportage-bi-export/spec.md#requirement-a-grouped-report-section-keeps-only-the-groups-that-reach-a-figure
+	 */
+	public function testAGroupedSectionKeepsTheGroupsThatReachAFixedFigureOrATotal(): void {
+		$template = $this->template();
+		$template['sections'] = [
+			['key' => 'done', 'type' => 'metric', 'expression' => 'GROUPS(everyone)'],
+			['key' => 'everyone', 'type' => 'grouped', 'groupBy' => 'userId', 'keep' => ['atLeast' => 'lessons']],
+			['key' => 'fixed', 'type' => 'grouped', 'groupBy' => 'userId', 'keep' => ['atLeast' => 5]],
+			['key' => 'lessons', 'type' => 'total'],
+		];
+		$groups = static fn (AggregationQuery $query): array => [['key' => 'anna', 'value' => 5], ['key' => 'bram', 'value' => 3]];
+
+		$rendered = $this->generator($groups)->generate($template, new ReportPeriod('2026-01-01', '2026-12-31'), 'pdf');
+		$report   = json_decode($rendered['bytes'], true);
+
+		$this->assertSame([['key' => 'anna', 'value' => 5]], $report['widgets'][1]['data']['groups']);
+		$this->assertSame([['key' => 'anna', 'value' => 5]], $report['widgets'][2]['data']['groups']);
+		$this->assertEquals(1, $report['widgets'][0]['data']['groups'][0]['value'], 'GROUPS counts the kept groups');
+	}//end testAGroupedSectionKeepsTheGroupsThatReachAFixedFigureOrATotal()
+
+	/**
+	 * @spec openspec/changes/report-section-keep-groups/specs/rapportage-bi-export/spec.md#requirement-a-grouped-report-section-keeps-only-the-groups-that-reach-a-figure
+	 */
+	public function testAKeepThatNamesNoTotalIsRefusedBeforeReading(): void {
+		$template = $this->template();
+		$template['sections'] = [
+			['key' => 'a', 'type' => 'grouped', 'groupBy' => 'userId', 'keep' => ['atLeast' => 'nowhere']],
+		];
+
+		$this->expectException(InvalidArgumentException::class);
+		$this->expectExceptionMessage('`keep`');
+		$this->generator()->generate($template, new ReportPeriod('2026-01-01', '2026-12-31'), 'pdf');
+	}//end testAKeepThatNamesNoTotalIsRefusedBeforeReading()
+
 	public function testASectionNamesItsOwnSourceAndFilters(): void {
 		$template = $this->template();
 		$template['sections'] = [
