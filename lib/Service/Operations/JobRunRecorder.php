@@ -24,6 +24,8 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Operations;
 
+use OCA\OpenRegister\Kernel\Contracts\JobRunStart;
+use OCA\OpenRegister\Kernel\Contracts\JobRunContext;
 use DateTime;
 use OCA\OpenRegister\Db\JobRun;
 use OCA\OpenRegister\Db\JobRunMapperInterface;

@@ -45,6 +45,9 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Notifications\Service\Notification;
 
 use DateTimeImmutable;
+use DateTimeZone;
+use InvalidArgumentException;
+use Throwable;
 
 /**
  * The rules a scheduled-message sweep obeys.
@@ -317,4 +320,32 @@ class ScheduledMessagePolicy {
 
 		return strtotime($text);
 	}//end momentOf()
+
+	/**
+	 * A requested send moment that parses and lies after now, in UTC.
+	 *
+	 * @param string            $value The requested moment.
+	 * @param DateTimeImmutable $now   Now.
+	 *
+	 * @return DateTimeImmutable The moment, in UTC.
+	 *
+	 * @throws InvalidArgumentException When it does not parse or is not in the future.
+	 */
+	public function futureSendAt(string $value, DateTimeImmutable $now): DateTimeImmutable {
+		if (trim($value) === '') {
+			throw new InvalidArgumentException('sendAt must be a date and time, such as 2026-11-16T08:00:00+01:00');
+		}
+
+		try {
+			$moment = new DateTimeImmutable($value);
+		} catch (Throwable) {
+			throw new InvalidArgumentException('sendAt must be a date and time, such as 2026-11-16T08:00:00+01:00');
+		}
+
+		if ($moment <= $now) {
+			throw new InvalidArgumentException('sendAt must be in the future');
+		}
+
+		return $moment->setTimezone(new DateTimeZone('UTC'));
+	}//end futureSendAt()
 }//end class

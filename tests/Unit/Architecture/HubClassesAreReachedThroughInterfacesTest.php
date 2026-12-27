@@ -102,6 +102,7 @@ final class HubClassesAreReachedThroughInterfacesTest extends TestCase {
 		FileMapper::class => FileMapperInterface::class,
 		FlowRunMapper::class => FlowRunMapperInterface::class,
 		FlowService::class => FlowServiceInterface::class,
+		\OCA\OpenRegister\Service\Relation\RelationTypeResolver::class => \OCA\OpenRegister\Service\Relation\RelationTypeResolverInterface::class,
 		\OCA\OpenRegister\Service\File\FolderManagementHandler::class => \OCA\OpenRegister\Kernel\Contracts\Core\ManagedFoldersInterface::class,
 		FlowRunService::class => FlowRunServiceInterface::class,
 		\OCA\OpenRegister\Db\MagicMapper::class => \OCA\OpenRegister\Db\MagicMapperInterface::class,
@@ -118,6 +119,7 @@ final class HubClassesAreReachedThroughInterfacesTest extends TestCase {
 		SettingsService::class => SettingsServiceInterface::class,
 		TaskMapper::class => TaskMapperInterface::class,
 		TaskService::class => TaskServiceInterface::class,
+		\OCA\OpenRegister\Service\Flow\Timer\WorkingCalendarService::class => \OCA\OpenRegister\Service\Flow\Timer\WorkingCalendarServiceInterface::class,
 	];
 
 	/**

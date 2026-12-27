@@ -97,14 +97,7 @@ class SubjectExportMapper extends QBMapper implements SubjectExportMapperInterfa
 	public function createFromArray(array $data): SubjectExport {
 		$export = new SubjectExport();
 		$export->hydrate($data);
-
-		if ($export->getUuid() === null) {
-			$export->setUuid(Uuid::v4()->toRfc4122());
-		}
-
-		if ($export->getStatus() === null) {
-			$export->setStatus(SubjectExport::STATUS_PENDING);
-		}
+		self::defaultIdentity(export: $export);
 
 		$now = new DateTime();
 		if ($export->getCreated() === null) {
@@ -115,6 +108,23 @@ class SubjectExportMapper extends QBMapper implements SubjectExportMapperInterfa
 
 		return $this->insert(entity: $export);
 	}//end createFromArray()
+
+	/**
+	 * Give a new export a uuid and the pending status when the data named neither.
+	 *
+	 * @param SubjectExport $export The hydrated export.
+	 *
+	 * @return void
+	 */
+	private static function defaultIdentity(SubjectExport $export): void {
+		if ($export->getUuid() === null) {
+			$export->setUuid(Uuid::v4()->toRfc4122());
+		}
+
+		if ($export->getStatus() === null) {
+			$export->setStatus(SubjectExport::STATUS_PENDING);
+		}
+	}//end defaultIdentity()
 
 	/**
 	 * Persist an export, refreshing the updated timestamp.

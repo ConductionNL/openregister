@@ -127,12 +127,12 @@ class JourneyValidationListener implements IEventListener {
 	 */
 	protected function validate(ObjectCreatingEvent|ObjectUpdatingEvent $event, ObjectEntity $object): void {
 		$schema = $this->schemaSlug(object: $object);
-		if ($schema !== null && $schema !== self::SCHEMA) {
+		if (self::isOtherSchema(schema: $schema) === true) {
 			return;
 		}
 
 		$register = $this->registerSlug(object: $object);
-		if ($schema !== null && $register !== null && $register !== self::REGISTER) {
+		if (self::isOtherRegister(schema: $schema, register: $register) === true) {
 			return;
 		}
 
@@ -147,6 +147,29 @@ class JourneyValidationListener implements IEventListener {
 
 		$this->judge(event: $event, object: $object);
 	}//end validate()
+
+	/**
+	 * Whether the object's schema is known and is not the journey schema.
+	 *
+	 * @param string|null $schema The schema slug, null when it could not be read.
+	 *
+	 * @return bool
+	 */
+	private static function isOtherSchema(string|null $schema): bool {
+		return $schema !== null && $schema !== self::SCHEMA;
+	}//end isOtherSchema()
+
+	/**
+	 * Whether, with both slugs known, the object's register is not the journey register.
+	 *
+	 * @param string|null $schema   The schema slug, null when it could not be read.
+	 * @param string|null $register The register slug, null when it could not be read.
+	 *
+	 * @return bool
+	 */
+	private static function isOtherRegister(string|null $schema, string|null $register): bool {
+		return $schema !== null && $register !== null && $register !== self::REGISTER;
+	}//end isOtherRegister()
 
 	/**
 	 * The slug of the written object's schema: '' when absent or unknown, null when it cannot be read.

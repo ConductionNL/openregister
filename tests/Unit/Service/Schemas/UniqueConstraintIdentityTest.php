@@ -83,7 +83,10 @@ final class UniqueConstraintIdentityTest extends TestCase {
 		$refusals = $evaluator->identityRefusals(configuration: $config);
 		$this->assertCount(1, $refusals);
 		$this->assertSame('identity-on-report', $refusals[0]['code']);
-		$this->assertStringContainsString('"mail"', $refusals[0]['message']);
+		$this->assertSame(
+			'The constraint "mail" cannot be the identity: its action is "report", and only a "refuse" constraint keeps a key unique.',
+			$refusals[0]['message']
+		);
 	}//end testAReportConstraintIsNeverTheIdentity()
 
 	public function testASecondIdentityIsRefusedByName(): void {
@@ -98,8 +101,10 @@ final class UniqueConstraintIdentityTest extends TestCase {
 
 		$this->assertCount(1, $refusals);
 		$this->assertSame('identity-declared-twice', $refusals[0]['code']);
-		$this->assertStringContainsString('"second"', $refusals[0]['message']);
-		$this->assertStringContainsString('"first"', $refusals[0]['message']);
+		$this->assertSame(
+			'The constraint "second" cannot be the identity: "first" already is, and a schema has at most one.',
+			$refusals[0]['message']
+		);
 	}//end testASecondIdentityIsRefusedByName()
 
 	public function testOneIdentityOnARefuseConstraintIsAccepted(): void {

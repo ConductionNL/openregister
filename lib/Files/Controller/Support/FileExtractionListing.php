@@ -204,6 +204,56 @@ final class FileExtractionListing {
 	}//end sortRows()
 
 	/**
+	 * The listing's rows in the shape it asked for: filtered by risk level,
+	 * then sorted and paged in PHP where the database could not.
+	 *
+	 * @param array{success: true, data: array, count: int} $result The response body.
+	 *
+	 * @return array{success: true, data: array, count: int} The shaped response body.
+	 *
+	 * @spec openspec/specs/text-extraction/spec.md
+	 */
+	public function shaped(array $result): array {
+		return $this->sortedAndCut(result: $this->filteredByRiskLevel(result: $result));
+	}//end shaped()
+
+	/**
+	 * Keep only the rows of one risk level, recounting them; all rows without a risk level filter.
+	 *
+	 * @param array{success: true, data: array, count: int} $result The response body.
+	 *
+	 * @return array{success: true, data: array, count: int} The filtered response body.
+	 */
+	private function filteredByRiskLevel(array $result): array {
+		if (in_array($this->riskLevel, [null, ''], true) === false) {
+			$result['data']  = array_values(array_filter($result['data'], fn ($f) => $f['riskLevel'] === $this->riskLevel));
+			$result['count'] = count($result['data']);
+		}
+
+		return $result;
+	}//end filteredByRiskLevel()
+
+	/**
+	 * Sort and page the rows in PHP when the listing asks for it.
+	 *
+	 * @param array{success: true, data: array, count: int} $result The response body.
+	 *
+	 * @return array{success: true, data: array, count: int} The sorted and paged response body.
+	 */
+	private function sortedAndCut(array $result): array {
+		if ($this->sortsInPhp() === true) {
+			$result['data'] = $this->sortRows(rows: $result['data']);
+		}
+
+		if ($this->cutsInPhp() === true) {
+			$result['count'] = count($result['data']);
+			$result['data']  = array_slice($result['data'], $this->offset, $this->limit);
+		}
+
+		return $result;
+	}//end sortedAndCut()
+
+	/**
 	 * Compare two rows on the sort column (risk levels by their rank, a missing value as 0),
 	 * reversed unless the order is ASC.
 	 *

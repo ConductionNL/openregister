@@ -128,23 +128,22 @@ final class SeedReport implements SeedOutcomeInterface {
 	 * @return array<int, array<string, string>> The failure entries.
 	 */
 	private static function failuresFromResult(string $file, array $result): array {
-		$failures = self::schemaFailures(file: $file, result: $result);
-		foreach (($result['failed']['objects'] ?? []) as $object) {
-			$failures[] = self::failure(file: $file, entity: 'object', slug: (string)($object['slug'] ?? ''), reason: (string)($object['error'] ?? ''));
-		}
-
-		return array_merge($failures, self::registerFailures(file: $file, result: $result));
+		return array_merge(
+			self::failedSchemas(file: $file, result: $result),
+			self::failedObjects(file: $file, result: $result),
+			self::skippedRegisters(file: $file, result: $result)
+		);
 	}//end failuresFromResult()
 
 	/**
-	 * One failure entry per schema the import rejected.
+	 * The failures of the schemas an import rejected.
 	 *
-	 * @param string               $file   The file name.
-	 * @param array<string, mixed> $result What the import returned.
+	 * @param string               $file   The seed file.
+	 * @param array<string, mixed> $result The import result.
 	 *
-	 * @return array<int, array<string, string>> The failure entries.
+	 * @return array<int, array<string, string>> The failures.
 	 */
-	private static function schemaFailures(string $file, array $result): array {
+	private static function failedSchemas(string $file, array $result): array {
 		$failures = [];
 		foreach (($result['failed']['schemas'] ?? []) as $schema) {
 			// A schema rejected for lacking a slug is named by its key in the file.
@@ -157,17 +156,34 @@ final class SeedReport implements SeedOutcomeInterface {
 		}
 
 		return $failures;
-	}//end schemaFailures()
+	}//end failedSchemas()
 
 	/**
-	 * One failure entry for the registers the import skipped, or none when it skipped none.
+	 * The failures of the objects an import rejected.
 	 *
-	 * @param string               $file   The file name.
-	 * @param array<string, mixed> $result What the import returned.
+	 * @param string               $file   The seed file.
+	 * @param array<string, mixed> $result The import result.
 	 *
-	 * @return array<int, array<string, string>> The failure entry, or nothing.
+	 * @return array<int, array<string, string>> The failures.
 	 */
-	private static function registerFailures(string $file, array $result): array {
+	private static function failedObjects(string $file, array $result): array {
+		$failures = [];
+		foreach (($result['failed']['objects'] ?? []) as $object) {
+			$failures[] = self::failure(file: $file, entity: 'object', slug: (string)($object['slug'] ?? ''), reason: (string)($object['error'] ?? ''));
+		}
+
+		return $failures;
+	}//end failedObjects()
+
+	/**
+	 * The one failure naming the registers an import skipped, or none.
+	 *
+	 * @param string               $file   The seed file.
+	 * @param array<string, mixed> $result The import result.
+	 *
+	 * @return array<int, array<string, string>> The failures.
+	 */
+	private static function skippedRegisters(string $file, array $result): array {
 		$failedRegisters = (int)($result['skipped']['registers'] ?? 0);
 		if ($failedRegisters <= 0) {
 			return [];
@@ -181,7 +197,7 @@ final class SeedReport implements SeedOutcomeInterface {
 				reason: $failedRegisters . ' register(s) could not be imported; the log names them'
 			),
 		];
-	}//end registerFailures()
+	}//end skippedRegisters()
 
 	/**
 	 * The imported, skipped and failed counts per entity of an import result.
