@@ -596,3 +596,7 @@ pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=prese
 - 2026-12-27T00:24:58Z rc-4 reviews approved decidiq#3303 decidiq#3302 decidiq#3306 (after the earlier five)
 - 2026-12-27T00:24:58Z rc-4 run-end 36m reason:context-full stories:launchpad#4672,shillinq#4222,pipelinq#5603,learniq#3615
 2026-12-27T00:27:49Z rc-1 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
+2026-12-27T00:35:10Z rc-1 end thematiq#3745 proof PR #3851 opened; pipelinq#5603 four spec-link slices #5889 #5890 #5891 #5892; accepted shillinq#4459 #4463
+- 2026-12-27T00:35:10Z rc-1 run-end 30m reason:other: sandbox clock ran slow and the session safety check refused several chained calls; stopped after four slices and the proof PR stories:thematiq#3745,pipelinq#5603
+2026-12-27T00:41:37Z rc-3 start
+- pat-check rc as=Rubenclaude-conduction verdict=NO-GRAPHQL

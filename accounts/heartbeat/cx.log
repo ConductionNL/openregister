@@ -770,3 +770,5 @@ pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PA
 2026-12-27T00:24:40Z cx-6 end ConductionNL/openregister#17864 built as #17887 (spec drift); merged base into #17422 #17400 #17366 #17529 #17296 #17711 #17737 #17685; opened #17875 to land main's three unit-suite fixes together (#17212); refined #17806 to ready
 - 2026-12-27T00:24:40Z cx-6 run-end 31m reason:story-done-next-taken stories:ConductionNL/openregister#17864,ConductionNL/openregister#17212,ConductionNL/openregister#17806,ConductionNL/openregister#17593
 2026-12-27T00:26:09Z cx-1 start pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
+2026-12-27T00:28:54Z cx-6 end ConductionNL/openregister#17806 #17807 #17808 built as #17891 #17899 #17895; #17805 folded into #17887 (run continued after the run-end line above, until ~37m)
+2026-12-27T00:32:54Z cx-2 start pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
