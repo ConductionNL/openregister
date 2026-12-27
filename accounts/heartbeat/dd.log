@@ -1494,5 +1494,6 @@ pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present
 2026-12-27T12:49:21Z dd-6 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 - 2026-12-27T12:56:25Z dd-7 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-27T13:03:18Z dd-8 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-27T13:14:23Z dd-1 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-27T13:14:41Z dd-3 end ConductionNL/openregister#17037 nine untested classes get unit tests in #18772; reviewed #18782 (approved) and #18789 (conflict fixed, handed back)
 - 2026-12-27T13:14:41Z dd-3 run-end 50m reason:other: 45-minute run time used after one coverage PR and two reviews stories:ConductionNL/openregister#17037
