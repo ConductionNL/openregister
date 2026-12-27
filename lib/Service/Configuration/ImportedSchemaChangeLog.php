@@ -79,13 +79,25 @@ final class ImportedSchemaChangeLog
 				incoming: new IncomingDefinition(definition: $this->definition(existing: $existing, data: $data))
 			);
 		} catch (\Throwable $e) {
-			$this->logger->warning(
-				message: ImportLogTag::PREFIX.'Could not classify an imported schema change: ' . $e->getMessage(),
-				context: ['file' => __FILE__, 'line' => __LINE__, 'schema_id' => $existing->getId()]
-			);
+			$this->logUnclassified(existing: $existing, failure: $e);
 			return null;
 		}
 	}//end classify()
+
+	/**
+	 * Log that an imported schema change could not be classified.
+	 *
+	 * @param Schema     $existing The stored schema.
+	 * @param \Throwable $failure  Why classifying failed.
+	 *
+	 * @return void
+	 */
+	private function logUnclassified(Schema $existing, \Throwable $failure): void {
+		$this->logger->warning(
+			message: ImportLogTag::PREFIX.'Could not classify an imported schema change: ' . $failure->getMessage(),
+			context: ['file' => __FILE__, 'line' => __LINE__, 'schema_id' => $existing->getId()]
+		);
+	}//end logUnclassified()
 
 	/**
 	 * Write the changelog entry for an imported schema change.
