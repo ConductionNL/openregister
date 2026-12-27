@@ -367,12 +367,7 @@ class FederatedStoreCatalog {
 		$source = (string)($ref['source'] ?? '');
 
 		if ($this->catalogue->isSourceAllowed(source: $source) === false) {
-			// Refused before the federated install runs, so it is logged here.
-			$this->logger->warning(
-				'[FederatedStore] Refused a bundle install: source is not on the allowlist',
-				['type' => (string)($ref['typeId'] ?? ''), 'source' => $source]
-			);
-			return $this->refusedReport(ref: $ref, source: $source);
+			return $this->refuseSource(ref: $ref, source: $source);
 		}
 
 		try {
@@ -383,6 +378,23 @@ class FederatedStoreCatalog {
 
 		return ['success' => true, 'components' => $this->installedComponents(result: $result, typeId: (string)$ref['typeId'])];
 	}//end install()
+
+	/**
+	 * Log and report an install refused because its source is not on the allowlist.
+	 * It is refused before the federated install runs, so it is logged here.
+	 *
+	 * @param array<string, mixed> $ref    The bundle reference.
+	 * @param string               $source The bundle's source.
+	 *
+	 * @return array<string, mixed> The refused report.
+	 */
+	private function refuseSource(array $ref, string $source): array {
+		$this->logger->warning(
+			'[FederatedStore] Refused a bundle install: source is not on the allowlist',
+			['type' => (string)($ref['typeId'] ?? ''), 'source' => $source]
+		);
+		return $this->refusedReport(ref: $ref, source: $source);
+	}//end refuseSource()
 
 	/**
 	 * The report of a bundle refused because its source is not trusted.
@@ -474,23 +486,36 @@ class FederatedStoreCatalog {
 			];
 		}
 
-		// A type that lists an empty `installed` wrote nothing: say so rather than
-		// report the type itself as installed (integriq-a5, 10 Dec). A result
-		// without a readable list keeps naming the type, as its shape tells nothing.
-		if ($components === [] && ($result['installed'] ?? null) === []) {
-			$components[] = [
+		if ($components === []) {
+			return [self::typeComponent(result: $result, typeId: $typeId)];
+		}
+
+		return $components;
+	}//end installedComponents()
+
+	/**
+	 * The one component reported when the result names no installed entry.
+	 *
+	 * A type that lists an empty `installed` wrote nothing: say so rather than
+	 * report the type itself as installed (integriq-a5, 10 Dec). A result
+	 * without a readable list keeps naming the type, as its shape tells nothing.
+	 *
+	 * @param array<string, mixed> $result The type's install result.
+	 * @param string               $typeId The shareable type.
+	 *
+	 * @return array{schema: string, status: string, message: string}
+	 */
+	private static function typeComponent(array $result, string $typeId): array {
+		if (($result['installed'] ?? null) === []) {
+			return [
 				'schema' => $typeId,
 				'status' => self::STATUS_NOTHING_INSTALLED,
 				'message' => 'The install ran, but the bundle wrote nothing.',
 			];
 		}
 
-		if ($components === []) {
-			$components[] = ['schema' => $typeId, 'status' => 'installed', 'message' => ''];
-		}
-
-		return $components;
-	}//end installedComponents()
+		return ['schema' => $typeId, 'status' => 'installed', 'message' => ''];
+	}//end typeComponent()
 
 	/**
 	 * The entries a type's install result lists as installed, none when it lists nothing readable.
@@ -581,9 +606,24 @@ class FederatedStoreCatalog {
 	 */
 	private function toCard(DeclaredShareableType $declared, array $entry): array {
 		$repo = (string)($entry['repo'] ?? '');
-		$owner = explode('/', $repo)[0];
-		$typeId = $declared->typeId;
 
+		return array_merge(
+			self::cardIdentity(declared: $declared, entry: $entry, repo: $repo),
+			self::cardOrigin(entry: $entry, repo: $repo)
+		);
+	}//end toCard()
+
+	/**
+	 * What the card shows of the entry: slug, title, description and type.
+	 *
+	 * @param DeclaredShareableType $declared The shareable type.
+	 * @param array<string, mixed>  $entry    The catalogue entry.
+	 * @param string                $repo     The entry's repository.
+	 *
+	 * @return array<string, string>
+	 */
+	private static function cardIdentity(DeclaredShareableType $declared, array $entry, string $repo): array {
+		$typeId = $declared->typeId;
 		return [
 			'slug' => self::slugFor(typeId: $typeId, repo: $repo),
 			'title' => (string)($entry['name'] ?? $repo),
@@ -593,13 +633,26 @@ class FederatedStoreCatalog {
 			'kind' => $typeId,
 			'type' => $typeId,
 			'typeName' => $declared->typeName,
-			'publisher' => $owner,
+		];
+	}//end cardIdentity()
+
+	/**
+	 * Where the entry comes from: publisher, source and last update.
+	 *
+	 * @param array<string, mixed> $entry The catalogue entry.
+	 * @param string               $repo  The entry's repository.
+	 *
+	 * @return array<string, string>
+	 */
+	private static function cardOrigin(array $entry, string $repo): array {
+		return [
+			'publisher' => explode('/', $repo)[0],
 			'source' => (string)($entry['url'] ?? ''),
 			'updated' => (string)($entry['updated'] ?? ''),
 			'category' => '',
 			'version' => '',
 		];
-	}//end toCard()
+	}//end cardOrigin()
 
 	/**
 	 * Whether a card survives the free-text filter.
