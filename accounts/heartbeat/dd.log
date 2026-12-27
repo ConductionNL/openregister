@@ -1314,3 +1314,5 @@ pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present
 - 2026-12-27T05:26:19Z dd-6 end ConductionNL/openregister#16983 five coupling slices in review: #18390 ArchivalNomination, #18398 RegistrySubscription, #18406 OData, #18418 RegisterDescriptor, #18426 Reports
 - 2026-12-27T05:26:19Z dd-6 run-end 39m reason:other: review queue empty and the next cleanup class needs more than the minutes left stories:ConductionNL/openregister#16502,ConductionNL/openregister#18343,ConductionNL/openregister#16983
 - 2026-12-27T05:28:17Z dd-3 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
+- 2026-12-27T06:11:40Z dd-3 end ConductionNL/openregister#16983 #18501 into feature/refactoring: RegisterService coupling slice, counting moved to RegisterSchemaObjectCounter
+- 2026-12-27T06:11:40Z dd-3 run-end 45m reason:other: time used; review queue empty, own story #17996 in review (#17998 re-running checks), one coupling slice done stories:ConductionNL/openregister#17996,ConductionNL/openregister#16983
