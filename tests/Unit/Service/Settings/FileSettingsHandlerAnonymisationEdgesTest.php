@@ -32,6 +32,8 @@ use PHPUnit\Framework\TestCase;
  * @uses   \OCA\OpenRegister\Service\File\ArchiveBounds
  * @uses   \OCA\OpenRegister\Files\Service\TextExtraction\PatternSet\JurisdictionPatternSets
  * @uses \OCA\OpenRegister\Files\Service\FileSettingRules
+ * @uses \OCA\OpenRegister\Service\Settings\FileSettingsStore
+ * @uses \OCA\OpenRegister\Service\Settings\FileSettingsParts
  */
 final class FileSettingsHandlerAnonymisationEdgesTest extends TestCase {
 
@@ -57,7 +59,9 @@ final class FileSettingsHandlerAnonymisationEdgesTest extends TestCase {
 		$appConfig = $this->createMock(IAppConfig::class);
 		$appConfig->method('getValueString')->willReturn(json_encode([EntityPatternSetSetting::SETTINGS_KEY => ['nl']]));
 
-		$this->assertSame(['nl'], $this->call(new FileSettingsHandler($appConfig, rules: new FileSettingRules()), 'submittedPatternSets', [[]]));
+		$config = $this->call(new FileSettingsHandler($appConfig, rules: new FileSettingRules()), 'submittedFileSettings', [[]]);
+
+		$this->assertSame(['nl'], $config[EntityPatternSetSetting::SETTINGS_KEY]);
 	}//end testAStoredPatternSetListIsKept()
 
 	/**
