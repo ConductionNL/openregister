@@ -107,7 +107,7 @@ class ObjectFileMigration {
 	private readonly ObjectFileMovePlanner $planner;
 
 	/**
-	 * Picks a free name when two homes hold a file of the same name.
+	 * Picks a free name when two homes hold a file of the same name. It holds no state, so the migration builds it itself.
 	 *
 	 * @var ObjectFileNameClash
 	 */
@@ -135,7 +135,6 @@ class ObjectFileMigration {
 	 * @param LoggerInterface             $logger   Records every folder left behind.
 	 * @param ObjectFileMovePlanner       $planner  Finds the managed trees and answers the dry run.
 	 * @param ObjectFileMoveAccountPreparer $accountPreparer Sets the quota of the openregister account and notes encryption.
-	 * @param ObjectFileNameClash         $nameClash Picks a free name when two homes hold a file of the same name.
 	 */
 	public function __construct(
 		ObjectFileMigrationFiles $files,
@@ -143,9 +142,8 @@ class ObjectFileMigration {
 		LoggerInterface $logger,
 		ObjectFileMovePlanner $planner,
 		ObjectFileMoveAccountPreparer $accountPreparer,
-		ObjectFileNameClash $nameClash,
 	) {
-		$this->nameClash = $nameClash;
+		$this->nameClash = new ObjectFileNameClash();
 		$this->accountPreparer = $accountPreparer;
 		$this->planner = $planner;
 		$this->files = $files;

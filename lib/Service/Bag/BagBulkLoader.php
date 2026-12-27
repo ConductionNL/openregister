@@ -94,10 +94,16 @@ class BagBulkLoader {
 	private readonly BagRegisterStore $store;
 
 	/**
+	 * Reads an extract file. It holds no state, so the loader builds it.
+	 *
+	 * @var BagExtractReader
+	 */
+	private readonly BagExtractReader $reader;
+
+	/**
 	 * Constructor.
 	 *
 	 * @param ObjectOperationsInterface $objects The bag register.
-	 * @param BagExtractReader          $reader  Reads an extract file.
 	 * @param BagExtractSource          $source  Turns a source into a local file.
 	 * @param SystemAuditLineInterface  $audit   Records the load.
 	 * @param LoggerInterface           $logger  Records rows that could not be saved.
@@ -106,12 +112,12 @@ class BagBulkLoader {
 	 */
 	public function __construct(
 		private readonly ObjectOperationsInterface $objects,
-		private readonly BagExtractReader $reader,
 		private readonly BagExtractSource $source,
 		private readonly SystemAuditLineInterface $audit,
 		private readonly LoggerInterface $logger,
 	) {
-		$this->store = new BagRegisterStore(objects: $objects);
+		$this->store  = new BagRegisterStore(objects: $objects);
+		$this->reader = new BagExtractReader();
 	}//end __construct()
 
 	/**

@@ -301,16 +301,30 @@ class ShippedConfigurationGuard {
 			return $definition;
 		}
 
-		foreach ($definition['properties'] as $name => $property) {
+		$definition['properties'] = $this->propertiesKeepingLiveAuthorization(properties: $definition['properties'], liveProperties: $liveProperties);
+
+		return $definition;
+	}//end keepingLiveAuthorization()
+
+	/**
+	 * Incoming properties with each one the instance already holds carrying the instance's authorization block.
+	 *
+	 * @param array<string, mixed> $properties     The incoming properties.
+	 * @param array<string, mixed> $liveProperties The properties the instance runs.
+	 *
+	 * @return array<string, mixed> The properties to write.
+	 */
+	private function propertiesKeepingLiveAuthorization(array $properties, array $liveProperties): array {
+		foreach ($properties as $name => $property) {
 			if (is_array($property) === false || is_array($liveProperties[$name] ?? null) === false) {
 				continue;
 			}
 
-			$definition['properties'][$name] = $this->withAuthorizationOf(target: $property, live: $liveProperties[$name]);
+			$properties[$name] = $this->withAuthorizationOf(target: $property, live: $liveProperties[$name]);
 		}
 
-		return $definition;
-	}//end keepingLiveAuthorization()
+		return $properties;
+	}//end propertiesKeepingLiveAuthorization()
 
 	/**
 	 * A definition part carrying the `authorization` block of the instance's own part, or none when the instance has none.

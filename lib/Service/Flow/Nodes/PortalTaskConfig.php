@@ -45,14 +45,6 @@ use UnexpectedValueException;
  * @SuppressWarnings(PHPMD.StaticAccess) FlowValueTemplate and FlowAdvanceBudget
  * are stateless helpers over values; a factory to call them would add a
  * dependency to say the same thing.
- * @SuppressWarnings(PHPMD.ExcessiveClassComplexity) The sum of many small
- * readers, each a default-or-refuse over one key; the same shape and the same
- * justification as UserTaskConfig, which sits just under the threshold only
- * because it has no upload vocabulary.
- * @SuppressWarnings(PHPMD.TooManyPublicMethods) One reader per config key
- * family the node consumes (role, upload, reason, outcome, heartbeat, slot);
- * folding them into fewer readers would put the vocabulary back into the
- * node, which is the split this class exists to keep.
  */
 final class PortalTaskConfig {
 	use TaskConfigReadingsTrait;

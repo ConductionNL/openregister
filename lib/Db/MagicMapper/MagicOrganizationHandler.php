@@ -270,30 +270,27 @@ class MagicOrganizationHandler implements OrganisationScopeResolverInterface {
 		}
 
 		$this->defaultOrgRead = true;
-		$this->defaultOrgUuid = $this->readDefaultOrganisation();
+		$this->readDefaultOrganisation();
 
 		return $this->defaultOrgUuid;
 	}//end defaultOrganisation()
 
 	/**
-	 * Read the default organisation's UUID, logging and answering null when it cannot be read.
+	 * Read the configured Default Organisation's UUID into the memo; a failure is logged and leaves it as it was.
 	 *
-	 * @return string|null The UUID, or null when none is set or it is unreadable.
+	 * @return void
 	 */
-	private function readDefaultOrganisation(): ?string {
+	private function readDefaultOrganisation(): void {
 		try {
 			$organisations = $this->container->get(OrganisationMapperInterface::class);
-			if (($organisations instanceof OrganisationMapperInterface) === false) {
-				return null;
+			if (($organisations instanceof OrganisationMapperInterface) === true) {
+				$this->defaultOrgUuid = self::nonEmptyString(value: $organisations->getDefaultOrganisationFromConfig()) ?? $this->defaultOrgUuid;
 			}
-
-			return self::nonEmptyString(value: $organisations->getDefaultOrganisationFromConfig());
 		} catch (\Throwable $e) {
 			$this->logger->warning(
 				message: '[MagicOrganizationHandler] Default Organisation unreadable; shipped configuration not admitted',
 				context: ['file' => __FILE__, 'line' => __LINE__, 'error' => $e->getMessage()]
 			);
-			return null;
 		}
 	}//end readDefaultOrganisation()
 

@@ -267,7 +267,18 @@ final class EmlFlattener {
 			subject: $stripped
 		) ?? $stripped;
 
-		$text = strip_tags(string: $withBreaks);
+		return self::plainText(markup: $withBreaks);
+	}//end htmlToText()
+
+	/**
+	 * The text of markup without tags: entities decoded, whitespace runs collapsed, trimmed.
+	 *
+	 * @param string $markup The markup, with its breaks already turned into newlines.
+	 *
+	 * @return string The plain text.
+	 */
+	private static function plainText(string $markup): string {
+		$text = strip_tags(string: $markup);
 		$text = html_entity_decode(string: $text, flags: (ENT_QUOTES | ENT_HTML5), encoding: 'UTF-8');
 
 		// Collapse whitespace runs.
@@ -275,5 +286,5 @@ final class EmlFlattener {
 		$text = preg_replace(pattern: "/\n{3,}/", replacement: "\n\n", subject: $text) ?? $text;
 
 		return trim(string: $text);
-	}//end htmlToText()
+	}//end plainText()
 }//end class

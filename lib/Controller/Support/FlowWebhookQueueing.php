@@ -25,7 +25,6 @@ namespace OCA\OpenRegister\Controller\Support;
 use OCA\OpenRegister\Db\FlowRun;
 use OCA\OpenRegister\Service\Flow\FlowRunQueueOptions;
 use OCA\OpenRegister\Service\Flow\FlowWebhookRequest;
-use OCA\OpenRegister\Service\Flow\Nodes\WebhookTriggerOptions;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\JSONResponse;
 use Throwable;
@@ -77,23 +76,24 @@ final class FlowWebhookQueueing {
 	/**
 	 * Queue the run of an admitted call and answer the caller.
 	 *
-	 * @param array  $target  The admitted trigger and node.
-	 * @param string $token   The address token.
-	 * @param string $path    What follows the token in the address.
-	 * @param mixed  $input   The parsed body.
-	 * @param array  $headers The call's headers.
+	 * @param array           $target   The admitted trigger and node.
+	 * @param FlowWebhookCall $received The address token, the path after it, the parsed body and the headers.
 	 *
 	 * @return JSONResponse
 	 *
 	 * @spec openspec/changes/archive/2026-12-05-flow-calendar-and-webhook-triggers/tasks.md#2-incoming-webhook-trigger
 	 */
-	public function accept(array $target, string $token, string $path, mixed $input, array $headers): JSONResponse {
+	public function accept(array $target, FlowWebhookCall $received): JSONResponse {
 		$config = (array)($target['node']['config'] ?? []);
-		$call   = [
-			'request' => FlowWebhookRequest::bind(parts: $this->call->incoming(), path: $path, body: $input),
-			'delivery' => WebhookTriggerOptions::deliveryIdOf(config: $config, call: ['headers' => $headers, 'body' => $input]),
-		];
-		$queued = $this->queue(trigger: $target['trigger'], token: $token, input: $input, call: $call);
+		$queued = $this->queue(
+			trigger: $target['trigger'],
+			token: $received->token,
+			input: $received->input,
+			call: [
+				'request' => FlowWebhookRequest::bind(parts: $this->call->incoming(), path: $received->path, body: $received->input),
+				'delivery' => $received->deliveryId(config: $config),
+			]
+		);
 		if (($queued instanceof FlowRun) === false) {
 			return $queued;
 		}

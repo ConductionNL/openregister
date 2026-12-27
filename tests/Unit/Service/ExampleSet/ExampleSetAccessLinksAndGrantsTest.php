@@ -25,6 +25,8 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Service\ExampleSet;
 
+use OCA\OpenRegister\Kernel\Contracts\Core\HeldAccessLinksInterface;
+use OCA\OpenRegister\Service\Sharing\HeldAccessLinks;
 use ArrayObject;
 use DateTime;
 use DateTimeImmutable;
@@ -170,6 +172,7 @@ class ExampleSetAccessLinksAndGrantsTest extends ExampleSetTestCase {
 			ExampleSetActingAs::class   => new ExampleSetActingAs(userSession: $this->session, userManager: $this->users, cli: true),
 			AccessLinkMapperInterface::class => $mapper,
 			AccessLinkServiceInterface::class    => $linkService,
+			HeldAccessLinksInterface::class => new HeldAccessLinks(mapper: $mapper, links: $linkService),
 			DeclaredObjectLinkMintInterface::class => new DeclaredObjectLinkMint(guard: $this->mintGuard(), links: $linkService),
 			ObjectGrantsInterface::class => $this->grantsPort(sharing: $this->sharingService(session: $this->session)),
 			IManager::class             => $this->shareManager(),

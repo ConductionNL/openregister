@@ -36,7 +36,6 @@ use OCP\IRequest;
  *
  * @spec openspec/changes/object-list-reads-in-one-request/specs/objects-crud/spec.md#requirement-a-batched-read-answers-what-its-get-answers
  *
- * @SuppressWarnings(PHPMD.TooManyPublicMethods) IRequest's own surface.
  * @SuppressWarnings(PHPMD.ExcessivePublicCount) IRequest's own surface.
  */
 final class ObjectReadRequest implements IRequest {

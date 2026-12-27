@@ -106,18 +106,7 @@ class Version1Date20260829160000 extends SimpleMigrationStep {
 			return $schema;
 		}
 
-		$table = $schema->getTable('openregister_verwerkingsactiviteiten');
-		$dropped = 0;
-
-		foreach (self::OLD_DUTCH_COLUMNS as $columnName) {
-			if ($table->hasColumn($columnName) === false) {
-				continue;
-			}
-
-			$table->dropColumn($columnName);
-			$dropped++;
-		}
-
+		$dropped = $this->dropOldColumns(table: $schema->getTable('openregister_verwerkingsactiviteiten'));
 		if ($dropped === 0) {
 			// The upgrade path already dropped them in 20260818230000's postSchemaChange.
 			return $schema;
@@ -133,4 +122,23 @@ class Version1Date20260829160000 extends SimpleMigrationStep {
 
 		return $schema;
 	}//end changeSchema()
+
+	/**
+	 * Drop each old Dutch column the table still has.
+	 *
+	 * @param mixed $table The processing activities table.
+	 *
+	 * @return int How many columns were dropped.
+	 */
+	private function dropOldColumns(mixed $table): int {
+		$dropped = 0;
+		foreach (self::OLD_DUTCH_COLUMNS as $columnName) {
+			if ($table->hasColumn($columnName) === true) {
+				$table->dropColumn($columnName);
+				$dropped++;
+			}
+		}
+
+		return $dropped;
+	}//end dropOldColumns()
 }//end class

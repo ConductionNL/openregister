@@ -15,6 +15,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Service\Archival;
 
+use OCA\OpenRegister\Db\MagicMapper\MagicIdentifierFind;
 use OCA\OpenRegister\Db\MagicMapper\MagicObjectFinderInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Service\Archival\DestructionDryRun;
@@ -51,7 +52,7 @@ final class DestructionDryRunTailTest extends TestCase {
 		);
 		$retention->method('destructionRefusalIn')->willReturn('inherited_permanent_appraisal:subject-1');
 		$finder = $this->createMock(MagicObjectFinderInterface::class);
-		$finder->expects($this->once())->method('findAcrossAllSources')->willReturn(['object' => null, 'register' => null, 'schema' => null]);
+		$finder->expects($this->once())->method('findAcross')->willReturn(['object' => null, 'register' => null, 'schema' => null]);
 
 		$result = (new DestructionDryRun($retention, $finder, $this->createMock(LoggerInterface::class)))->run();
 
