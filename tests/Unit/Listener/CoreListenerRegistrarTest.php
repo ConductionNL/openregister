@@ -42,6 +42,7 @@ use OCA\OpenRegister\Listener\StateHistoryProjectionListener;
 use OCA\OpenRegister\Listener\SurvivorshipRecomputeListener;
 use OCA\OpenRegister\Listener\TeamResourcesDeclarationCheckListener;
 use OCA\OpenRegister\Listener\UniqueConstraintListener;
+use OCA\OpenRegister\Listener\UniqueConstraintListenerInterface;
 use OCA\OpenRegister\Reference\ObjectTeamResourceProvider;
 use OCA\OpenRegister\Tests\Unit\AppHost\RecordingRegistrationContext;
 use OCP\AppFramework\Bootstrap\IRegistrationContext;
@@ -102,6 +103,21 @@ final class CoreListenerRegistrarTest extends TestCase {
 
 		$this->assertSame($expected, $this->pairs(context: $context));
 	}//end testTheSlotRegistersItsLines()
+
+	/**
+	 * The unique-constraints slot binds the listener's interface, so no registrar outside Core names the class.
+	 *
+	 * @return void
+	 */
+	public function testTheUniqueConstraintsSlotBindsTheListenerInterface(): void {
+		$context = new RecordingRegistrationContext();
+		CoreListenerRegistrar::uniqueConstraints(context: $context);
+
+		$binding = ['alias' => UniqueConstraintListenerInterface::class, 'target' => UniqueConstraintListener::class];
+
+		$this->assertSame(expected: [$binding], actual: $context->aliases);
+		$this->assertSame(expected: [UniqueConstraintListenerInterface::class => UniqueConstraintListener::class], actual: CoreListenerRegistrar::BINDINGS);
+	}//end testTheUniqueConstraintsSlotBindsTheListenerInterface()
 
 	/**
 	 * The draft slots register on the draft event their caller names, and on nothing else.

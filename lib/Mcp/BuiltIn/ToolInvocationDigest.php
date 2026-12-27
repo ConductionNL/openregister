@@ -152,9 +152,9 @@ final class ToolInvocationDigest {
 	}//end wrappedId()
 
 	/**
-	 * Whether a value is an object (an associative array) with a string id.
+	 * Whether a value of an answer is an object (a map, not a list) with a string id.
 	 *
-	 * @param mixed $value One value of the answer.
+	 * @param mixed $value The value.
 	 *
 	 * @return bool
 	 */

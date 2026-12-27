@@ -161,24 +161,36 @@ class OperationsConsoleController extends Controller implements MaintenanceReach
 	 */
 	#[NoCSRFRequired]
 	public function runs(): JSONResponse {
-		// No window is "all of history", so a malformed one stays null rather
-		// than falling back to a default.
-		$windowHours = $this->acting->nullableIntParam(name: 'hours');
-
-		return new JSONResponse(
-			data: $this->services->jobsService->runs(
-				filter: new JobRunFilter(
-					jobClass: $this->acting->stringParam(name: 'job'),
-					outcome: $this->acting->stringParam(name: 'outcome'),
-					windowHours: $windowHours
-				),
-				page: new ListQuery(
-					limit: $this->acting->intParam(name: 'limit', fallback: 50),
-					offset: $this->acting->intParam(name: 'offset', fallback: 0)
-				)
-			)
-		);
+		return new JSONResponse(data: $this->services->jobsService->runs(filter: $this->runFilter(), page: $this->runPage()));
 	}//end runs()
+
+	/**
+	 * The run filter the request asks for: job class, outcome and window.
+	 *
+	 * No window is "all of history", so a malformed one stays null rather than
+	 * falling back to a default.
+	 *
+	 * @return JobRunFilter The filter.
+	 */
+	private function runFilter(): JobRunFilter {
+		return new JobRunFilter(
+			jobClass: $this->acting->stringParam(name: 'job'),
+			outcome: $this->acting->stringParam(name: 'outcome'),
+			windowHours: $this->acting->nullableIntParam(name: 'hours')
+		);
+	}//end runFilter()
+
+	/**
+	 * The page of runs the request asks for, 50 from the start by default.
+	 *
+	 * @return ListQuery The page.
+	 */
+	private function runPage(): ListQuery {
+		return new ListQuery(
+			limit: $this->acting->intParam(name: 'limit', fallback: 50),
+			offset: $this->acting->intParam(name: 'offset', fallback: 0)
+		);
+	}//end runPage()
 
 	/**
 	 * Start a job by hand, once.
@@ -273,23 +285,27 @@ class OperationsConsoleController extends Controller implements MaintenanceReach
 	 * @return array The schedule now in force.
 	 */
 	private function administerSchedule(string $jobClass): array {
-		$enabled = $this->request->getParam('enabled');
+		return $this->services->jobsService->administerSchedule(jobClass: $jobClass, change: $this->scheduleChange());
+	}//end administerSchedule()
 
-		$wantedEnabled = null;
-		if (is_bool($enabled) === true) {
-			$wantedEnabled = $enabled;
+	/**
+	 * The schedule change the request asks for; `enabled` counts only as a real boolean.
+	 *
+	 * @return JobScheduleChange The change.
+	 */
+	private function scheduleChange(): JobScheduleChange {
+		$enabled = $this->request->getParam('enabled');
+		if (is_bool($enabled) === false) {
+			$enabled = null;
 		}
 
-		return $this->services->jobsService->administerSchedule(
-			jobClass: $jobClass,
-			change: new JobScheduleChange(
-				enabled: $wantedEnabled,
-				intervalSeconds: $this->acting->nullableIntParam(name: 'intervalSeconds'),
-				windowStartHour: $this->acting->nullableIntParam(name: 'windowStartHour'),
-				windowEndHour: $this->acting->nullableIntParam(name: 'windowEndHour')
-			)
+		return new JobScheduleChange(
+			enabled: $enabled,
+			intervalSeconds: $this->acting->nullableIntParam(name: 'intervalSeconds'),
+			windowStartHour: $this->acting->nullableIntParam(name: 'windowStartHour'),
+			windowEndHour: $this->acting->nullableIntParam(name: 'windowEndHour')
 		);
-	}//end administerSchedule()
+	}//end scheduleChange()
 
 	/**
 	 * The failure alerts, and the threshold in force.

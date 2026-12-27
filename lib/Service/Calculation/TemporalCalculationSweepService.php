@@ -74,22 +74,27 @@ class TemporalCalculationSweepService implements TemporalCalculationSweepService
 	public const PAGES_PER_RUN = 50;
 
 	/**
+	 * Materialised and `now`-dependent calculation detection; stateless, so the sweep builds its own.
+	 *
+	 * @var TemporalCalculations
+	 */
+	private readonly TemporalCalculations $calculations;
+
+	/**
 	 * Constructor.
 	 *
 	 * @param TemporalSchemaScan $scan Schema and register enumeration (system scope).
-	 * @param TemporalCalculations $calculations Materialised and `now`-dependent calculation detection.
 	 * @param TemporalSchemaSweeper $sweeper Sweeps the objects of one temporal schema.
 	 * @param MagicTableRowReaderInterface $objectMapper Raw per-table object enumeration.
 	 * @param TemporalSweepCursor $cursor Where a sweep that ran out of pages stopped.
 	 */
 	public function __construct(
 		private readonly TemporalSchemaScan $scan,
-		private readonly TemporalCalculations $calculations,
 		private readonly TemporalSchemaSweeper $sweeper,
 		private readonly MagicTableRowReaderInterface $objectMapper,
 		private readonly TemporalSweepCursor $cursor,
 	) {
-
+		$this->calculations = new TemporalCalculations();
 	}//end __construct()
 
 	/**

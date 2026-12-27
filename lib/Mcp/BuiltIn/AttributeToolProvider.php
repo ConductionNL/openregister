@@ -159,7 +159,6 @@ class AttributeToolProvider implements IMcpToolProvider {
 	#[\Override]
 	public function getTools(): array {
 		$tools = [];
-
 		foreach ($this->entries as $entry) {
 			$tools[] = ($this->descriptorOf(entry: $entry) + $this->titleOf(entry: $entry));
 		}
@@ -168,11 +167,11 @@ class AttributeToolProvider implements IMcpToolProvider {
 	}//end getTools()
 
 	/**
-	 * The catalog descriptor of one scanned entry, without its title.
+	 * One entry's tool descriptor: the four required keys, then the optional ones it carries.
 	 *
 	 * @param array<string, mixed> $entry The scanned entry.
 	 *
-	 * @return array<string, mixed> The descriptor.
+	 * @return array<string, mixed>
 	 */
 	private function descriptorOf(array $entry): array {
 		$descriptor = [
@@ -182,40 +181,40 @@ class AttributeToolProvider implements IMcpToolProvider {
 			'inputSchema' => $entry['inputSchema'],
 		];
 
-		if (isset($entry['outputSchema']) === true) {
-			$descriptor['outputSchema'] = $entry['outputSchema'];
-		}
-
-		// 🔴 This REBUILDS the descriptor from a fixed key list rather than
-		// forwarding the entry, so any key not named here is silently
-		// dropped. That is why `subject`/`action` declared on `#[McpTool]`
-		// reached the scanner and then vanished before the grant matrix: the
-		// attribute, the scanner and the bridge all carried them, and this
-		// one copy step did not. `annotations` (REQ-ATTR-007) rides the same
-		// list for the same reason.
-		$copied = array_merge(McpAnnotationValidator::HINT_KEYS, ['scope', 'subject', 'action', 'reach', 'annotations']);
-
-		return $descriptor + self::presentKeys(entry: $entry, keys: $copied);
+		return ($descriptor + $this->optionalOf(entry: $entry));
 	}//end descriptorOf()
 
 	/**
-	 * The entry's values for the keys it has, in the order of the key list.
+	 * The optional keys one entry carries, in descriptor order.
+	 *
+	 * `outputSchema` when set; then each hint, `scope`, `subject`, `action`,
+	 * `reach` and `annotations` when the entry has the key.
+	 *
+	 * 🔴 The descriptor is REBUILT from this fixed key list rather than
+	 * forwarding the entry, so any key not named here is silently dropped.
+	 * That is why `subject`/`action` declared on `#[McpTool]` reached the
+	 * scanner and then vanished before the grant matrix: the attribute, the
+	 * scanner and the bridge all carried them, and this one copy step did not.
+	 * `annotations` (REQ-ATTR-007) rides the same list for the same reason.
 	 *
 	 * @param array<string, mixed> $entry The scanned entry.
-	 * @param string[]             $keys  The keys to copy.
 	 *
-	 * @return array<string, mixed> The copied values.
+	 * @return array<string, mixed>
 	 */
-	private static function presentKeys(array $entry, array $keys): array {
-		$copied = [];
-		foreach ($keys as $key) {
+	private function optionalOf(array $entry): array {
+		$optional = [];
+		if (isset($entry['outputSchema']) === true) {
+			$optional['outputSchema'] = $entry['outputSchema'];
+		}
+
+		foreach ([...McpAnnotationValidator::HINT_KEYS, 'scope', 'subject', 'action', 'reach', 'annotations'] as $key) {
 			if (array_key_exists($key, $entry) === true) {
-				$copied[$key] = $entry[$key];
+				$optional[$key] = $entry[$key];
 			}
 		}
 
-		return $copied;
-	}//end presentKeys()
+		return $optional;
+	}//end optionalOf()
 
 	/**
 	 * The entry's declared title in the caller's language, as `['title' => ...]`, or an empty array.

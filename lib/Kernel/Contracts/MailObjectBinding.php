@@ -56,8 +56,7 @@ final class MailObjectBinding {
 	 */
 	public static function fromObjectJson(array $json, string $linkedBy): ?self {
 		$self = self::selfBlock(json: $json);
-
-		$uuid = ($json['uuid'] ?? ($self['id'] ?? ($json['id'] ?? null)));
+		$uuid = self::uuidOf(json: $json, self: $self);
 		$register = self::positiveId(value: ($self['register'] ?? null));
 		if (self::isNonEmptyString(value: $uuid) === false || $register === null || $linkedBy === '') {
 			return null;
@@ -67,9 +66,21 @@ final class MailObjectBinding {
 	}//end fromObjectJson()
 
 	/**
-	 * The `@self` block of a serialised object, [] when it has none.
+	 * The object's uuid: its `uuid`, else the `@self` id, else its `id`; null when none is set.
 	 *
-	 * @param array<string, mixed> $json The object as serialised.
+	 * @param array<string, mixed> $json The object as JSON.
+	 * @param array<string, mixed> $self The object's `@self` block.
+	 *
+	 * @return mixed The uuid as stored; the caller accepts only a non-empty string.
+	 */
+	private static function uuidOf(array $json, array $self): mixed {
+		return ($json['uuid'] ?? ($self['id'] ?? ($json['id'] ?? null)));
+	}//end uuidOf()
+
+	/**
+	 * The `@self` block of an object's JSON, or an empty one when it is missing or not an array.
+	 *
+	 * @param array<string, mixed> $json The object as JSON.
 	 *
 	 * @return array<string, mixed> The block.
 	 */

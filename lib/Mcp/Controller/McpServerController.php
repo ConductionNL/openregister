@@ -338,42 +338,47 @@ class McpServerController extends Controller {
 	 * @return JSONResponse HTTP 401 with a JSON-RPC error
 	 */
 	private function unauthorized(mixed $request): JSONResponse {
-		$id = self::requestId(request: $request);
-
 		$response = (new JsonRpcError(
 			code: self::ERR_UNAUTHORIZED,
 			message: 'Authentication required: send Nextcloud credentials (an app password over basic auth, or a bearer token)'
-		))->responseFor(id: $id);
+		))->responseFor(id: self::rpcIdOf(request: $request));
 		$response->setStatus(Http::STATUS_UNAUTHORIZED);
+		$response->addHeader('WWW-Authenticate', $this->challenge());
+
+		return $response;
+	}//end unauthorized()
+
+	/**
+	 * The JSON-RPC id of the request, when it carries a string or integer one.
+	 *
+	 * @param mixed $request The decoded request body, or null when it did not parse
+	 *
+	 * @return string|int|null The id, or null
+	 */
+	private static function rpcIdOf(mixed $request): string|int|null {
+		if (is_array($request) === true && isset($request['id']) === true
+			&& (is_string($request['id']) === true || is_int($request['id']) === true)
+		) {
+			return $request['id'];
+		}
+
+		return null;
+	}//end rpcIdOf()
+
+	/**
+	 * The WWW-Authenticate challenge: basic auth, preceded by the bearer challenge when one is configured.
+	 *
+	 * @return string The challenge
+	 */
+	private function challenge(): string {
 		$challenge = 'Basic realm="Nextcloud", charset="UTF-8"';
 		$bearer    = $this->protectedResource?->bearerChallenge();
 		if ($bearer !== null) {
 			$challenge = $bearer . ', ' . $challenge;
 		}
 
-		$response->addHeader('WWW-Authenticate', $challenge);
-
-		return $response;
-	}//end unauthorized()
-
-	/**
-	 * The JSON-RPC id of a decoded request, when it carries a string or integer one.
-	 *
-	 * @param mixed $request The decoded request body, or null when it did not parse
-	 *
-	 * @return string|int|null The id
-	 */
-	private static function requestId(mixed $request): string|int|null {
-		if (is_array($request) === false || isset($request['id']) === false) {
-			return null;
-		}
-
-		if (is_string($request['id']) === true || is_int($request['id']) === true) {
-			return $request['id'];
-		}
-
-		return null;
-	}//end requestId()
+		return $challenge;
+	}//end challenge()
 
 	/**
 	 * RFC 9728 protected-resource metadata for the MCP endpoint

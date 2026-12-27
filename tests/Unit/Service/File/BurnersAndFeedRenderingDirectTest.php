@@ -31,7 +31,6 @@ use OCA\OpenRegister\Service\File\ImageRedactionService;
 use OCA\OpenRegister\Service\File\ImageRedactionTools;
 use OCA\OpenRegister\Service\File\ImageRegionDetectorRegistry;
 use OCA\OpenRegister\Service\File\ImageRegionNotBurnableException;
-use OCA\OpenRegister\Service\File\OcrWordLocator;
 use OCA\OpenRegister\Service\File\OfficeMediaBurner;
 use OCP\IDateTimeZone;
 use PHPUnit\Framework\TestCase;
@@ -137,7 +136,6 @@ final class BurnersAndFeedRenderingDirectTest extends TestCase {
 			),
 			tools: new ImageRedactionTools(
 				detectors: $this->createMock(ImageRegionDetectorRegistry::class),
-				locator: $this->createMock(OcrWordLocator::class),
 				burner: new ImageBurner(),
 				media: $media
 			)
