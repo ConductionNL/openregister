@@ -666,7 +666,8 @@ class ContentSearchHandler {
 	 * @return array<int, ObjectEntity> The candidate owners.
 	 */
 	private function freshCandidates(ContentSearchWidening $widening, ContentSearchGuards $guards): array {
-		$search    = new KeywordChunkSearch(query: (string)$widening->searchTerm(), limit: self::CHUNK_CANDIDATE_LIMIT, unrankedFallback: true, termGroups: $widening->termGroups);
+		$term      = (string)$widening->searchTerm();
+		$search    = new KeywordChunkSearch(query: $term, limit: self::CHUNK_CANDIDATE_LIMIT, unrankedFallback: true, termGroups: $widening->termGroups);
 		$chunkHits = $this->chunkMapper->searchByKeyword(search: $search);
 
 		$owners = [];
