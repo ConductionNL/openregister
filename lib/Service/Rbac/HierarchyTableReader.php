@@ -26,6 +26,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Service\Rbac;
 
 use OCA\OpenRegister\Db\CatalogueScope;
+use OCA\OpenRegister\Db\SqliteCatalogueReader;
 use OCA\OpenRegister\Db\MagicMapperInterface;
 use OCP\DB\QueryBuilder\IQueryBuilder;
 use OCP\IDBConnection;
@@ -304,9 +305,28 @@ class HierarchyTableReader {
 	 * @throws Throwable When the catalogue cannot be read.
 	 */
 	private function readTables(): array {
-		$sql = 'SELECT table_name, column_name FROM information_schema.columns WHERE table_name LIKE ? AND '
+		$pattern = '%' . MagicMapperInterface::TABLE_PREFIX . '%';
+		$sqlite  = new SqliteCatalogueReader(db: $this->db);
+		if ($sqlite->applies() === true) {
+			return $sqlite->columnNamesByTable(pattern: $pattern);
+		}
+
+		return $this->readInformationSchema(pattern: $pattern);
+	}//end readTables()
+
+	/**
+	 * The tables matching a LIKE pattern with their lower-cased column names, from information_schema.
+	 *
+	 * @param string $pattern The LIKE pattern.
+	 *
+	 * @return array<string, string[]> Table name => lower-cased column names.
+	 *
+	 * @throws Throwable When the catalogue cannot be read.
+	 */
+	private function readInformationSchema(string $pattern): array {
+		$sql  = 'SELECT table_name, column_name FROM information_schema.columns WHERE table_name LIKE ? AND '
 			. (new CatalogueScope(db: $this->db))->condition();
-		$rows = $this->db->prepare($sql)->execute(['%' . MagicMapperInterface::TABLE_PREFIX . '%'])->fetchAll();
+		$rows = $this->db->prepare($sql)->execute([$pattern])->fetchAll();
 
 		$tables = [];
 		foreach ($rows as $row) {
@@ -318,5 +338,5 @@ class HierarchyTableReader {
 		}
 
 		return $tables;
-	}//end readTables()
+	}//end readInformationSchema()
 }//end class

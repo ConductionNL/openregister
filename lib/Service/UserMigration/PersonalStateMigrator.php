@@ -33,7 +33,6 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\UserMigration;
 
-use DateTimeInterface;
 use OCA\OpenRegister\Search\Db\View;
 use OCA\OpenRegister\Search\Db\ViewMapperInterface;
 use OCP\IConfig;
@@ -223,7 +222,9 @@ class PersonalStateMigrator implements IMigrator {
 	#[\Override]
 	public function export(IUser $user, IExportDestination $exportDestination, OutputInterface $output): void {
 		$output->writeln(self::EXPORT_NOTICE);
-		$items = $this->collect(uid: $user->getUID());
+		$views = $this->stores->reader->ownedViews(userId: $user->getUID());
+		$items = ['views' => array_map(fn (View $view): array => $this->portableView(view: $view), $views)]
+			+ (new PersonalStateExport(stores: $this->stores))->collect(uid: $user->getUID());
 
 		try {
 			foreach (self::FILES as $kind => $path) {
@@ -236,26 +237,6 @@ class PersonalStateMigrator implements IMigrator {
 			throw new UserMigrationException('Could not export the OpenRegister personal state', 0, $e);
 		}
 	}//end export()
-
-	/**
-	 * The user's items as the export holds them, keyed as the manifest counts them.
-	 *
-	 * @param string $uid The user.
-	 *
-	 * @return array<string, list<mixed>>
-	 */
-	private function collect(string $uid): array {
-		$reader = $this->stores->reader;
-		return [
-			'views' => array_map(fn (View $view): array => $this->portableView(view: $view), $reader->ownedViews(userId: $uid)),
-			'watches' => array_map(fn (array $watch): array => $this->portableWatch(watch: $watch), $this->stores->follows->followsOf(userId: $uid)),
-			'feedTokens' => array_map(fn (array $token): array => $this->portableFeedToken(token: $token), $reader->feedTokens(userId: $uid)),
-			'notes' => $reader->notes(userId: $uid),
-			'timelineEntries' => array_map(fn (array $entry): array => $this->archivedEntry(entry: $entry), $reader->timelineEntries(userId: $uid)),
-			'recents' => $reader->recents(userId: $uid),
-			'notificationPreferences' => $reader->notificationPreferences(userId: $uid),
-		];
-	}//end collect()
 
 	/**
 	 * Restore what the target can hold and report the rest.
@@ -300,11 +281,11 @@ class PersonalStateMigrator implements IMigrator {
 		}
 
 		foreach (self::listIn(source: $source, path: self::WATCHES) as $watch) {
-			$this->restoreWatch(data: $watch, target: $target);
+			(new PersonalStateWatchImport(stores: $this->stores))->restoreWatch(data: $watch, target: $target);
 		}
 
 		foreach (self::listIn(source: $source, path: self::NOTIFICATION_PREFERENCES) as $preference) {
-			$this->restorePreference(data: $preference, target: $target);
+			(new PersonalStatePreferenceImport(config: $this->config))->restorePreference(data: $preference, target: $target);
 		}
 	}//end restoreAll()
 
@@ -445,7 +426,6 @@ class PersonalStateMigrator implements IMigrator {
 			'presentation' => $view->getPresentation(),
 		];
 	}//end portableView()
-
 	/**
 	 * A view's query with its register and schema references as portable slugs.
 	 *
@@ -465,119 +445,6 @@ class PersonalStateMigrator implements IMigrator {
 
 		return $query;
 	}//end portableQuery()
-
-	/**
-	 * A watch as the export holds it: the object's uuid and where it lives, never the object.
-	 *
-	 * @param array{objectUuid: string, register: string|null, schema: string|null, notify: bool|null} $watch The watch, as the follows port gives it.
-	 *
-	 * @return array<string, mixed>
-	 */
-	private function portableWatch(array $watch): array {
-		return [
-			'objectUuid' => $watch['objectUuid'],
-			'register' => $this->stores->references->portable(kind: RegisterReferences::REGISTER, reference: (string)$watch['register']),
-			'schema' => $this->stores->references->portable(kind: RegisterReferences::SCHEMA, reference: (string)$watch['schema']),
-			'notify' => $watch['notify'],
-		];
-	}//end portableWatch()
-
-	/**
-	 * A calendar feed token's details, without its value (D-4): what it was
-	 * called, what it showed and when it was made, used, expires or was revoked.
-	 *
-	 * @param array $token The token's details, as the reader gives them.
-	 *
-	 * @psalm-param array{
-	 *     label: string|null,
-	 *     scopeType: string|null,
-	 *     scopeId: string|null,
-	 *     createdAt: DateTimeInterface|null,
-	 *     expiresAt: DateTimeInterface|null,
-	 *     revokedAt: DateTimeInterface|null,
-	 *     lastReadAt: DateTimeInterface|null
-	 * } $token
-	 * @phpstan-param array{
-	 *     label: string|null,
-	 *     scopeType: string|null,
-	 *     scopeId: string|null,
-	 *     createdAt: DateTimeInterface|null,
-	 *     expiresAt: DateTimeInterface|null,
-	 *     revokedAt: DateTimeInterface|null,
-	 *     lastReadAt: DateTimeInterface|null
-	 * } $token
-	 *
-	 * @return array<string, string|null>
-	 *
-	 * @spec openspec/changes/archive/2026-12-05-platform-user-migrator/tasks.md#task-1.3
-	 */
-	private function portableFeedToken(array $token): array {
-		$scopeId = $token['scopeId'];
-		if ($token['scopeType'] === self::FEED_SCOPE_SCHEMA && $scopeId !== null) {
-			$scopeId = $this->stores->references->portable(kind: RegisterReferences::SCHEMA, reference: $scopeId);
-		}
-
-		return [
-			'label' => $token['label'],
-			'scopeType' => $token['scopeType'],
-			'scopeId' => $scopeId,
-			'createdAt' => self::moment(value: $token['createdAt']),
-			'expiresAt' => self::moment(value: $token['expiresAt']),
-			'revokedAt' => self::moment(value: $token['revokedAt']),
-			'lastReadAt' => self::moment(value: $token['lastReadAt']),
-		];
-	}//end portableFeedToken()
-
-	/**
-	 * A timeline entry the user wrote, as an archive line: what, where and when.
-	 *
-	 * @param array $entry The entry, as the reader gives it.
-	 *
-	 * @psalm-param array{
-	 *     objectUuid: string|null,
-	 *     register: string|null,
-	 *     schema: string|null,
-	 *     kind: string|null,
-	 *     visibility: string,
-	 *     message: string|null,
-	 *     created: DateTimeInterface|null
-	 * } $entry
-	 * @phpstan-param array{
-	 *     objectUuid: string|null,
-	 *     register: string|null,
-	 *     schema: string|null,
-	 *     kind: string|null,
-	 *     visibility: string,
-	 *     message: string|null,
-	 *     created: DateTimeInterface|null
-	 * } $entry
-	 *
-	 * @return array<string, string|null>
-	 *
-	 * @spec openspec/changes/archive/2026-12-05-platform-user-migrator/tasks.md#task-1.4
-	 */
-	private function archivedEntry(array $entry): array {
-		return [
-			'objectUuid' => $entry['objectUuid'],
-			'register' => $this->stores->references->portable(kind: RegisterReferences::REGISTER, reference: (string)$entry['register']),
-			'schema' => $this->stores->references->portable(kind: RegisterReferences::SCHEMA, reference: (string)$entry['schema']),
-			'kind' => $entry['kind'],
-			'visibility' => $entry['visibility'],
-			'message' => $entry['message'],
-			'createdAt' => self::moment(value: $entry['created']),
-		];
-	}//end archivedEntry()
-
-	/**
-	 * A moment as an ISO 8601 string, or null.
-	 *
-	 * @param DateTimeInterface|null $value The moment.
-	 *
-	 * @return string|null
-	 */
-	private static function moment(?DateTimeInterface $value): ?string {
-		return $value?->format(DateTimeInterface::ATOM);
-	}//end moment()
 
 	/**
 	 * Restore one view, or report why not.
@@ -673,139 +540,6 @@ class PersonalStateMigrator implements IMigrator {
 		$view->setPresentation(self::arrayOrNull(value: ($data['presentation'] ?? null)));
 		return $view;
 	}//end newView()
-
-	/**
-	 * Restore one watch, or report why not.
-	 *
-	 * @param array<string, mixed> $data   The watch from the export.
-	 * @param ImportTarget         $target The user on this instance and the report.
-	 *
-	 * @return void
-	 */
-	private function restoreWatch(array $data, ImportTarget $target): void {
-		$what = 'watch on object ' . (string)($data['objectUuid'] ?? '');
-		$watch = $this->localWatch(data: $data);
-		if ($watch === null) {
-			$where = 'register "' . ($data['register'] ?? '') . '" with schema "' . ($data['schema'] ?? '') . '"';
-			$target->report->skipped(what: $what, reason: 'this instance has no ' . $where);
-			return;
-		}
-
-		$target->store(what: $what, store: fn (): ?string => $this->restoreFollow(userId: $target->userId, watch: $watch));
-	}//end restoreWatch()
-
-	/**
-	 * Store a restored watch.
-	 *
-	 * @param string                                                                 $userId The user on this instance.
-	 * @param array{objectUuid: string, register: string, schema: string, notify: bool} $watch  The watch, resolved here.
-	 *
-	 * @return null Stored; a failure throws.
-	 */
-	private function restoreFollow(string $userId, array $watch): null {
-		$this->stores->follows->restoreFollow(userId: $userId, follow: $watch);
-		return null;
-	}//end restoreFollow()
-
-	/**
-	 * A watch from the export with its register and schema resolved on this instance, or null when it cannot be.
-	 *
-	 * @param array<string, mixed> $data The watch from the export.
-	 *
-	 * @return array{objectUuid: string, register: string, schema: string, notify: bool}|null
-	 */
-	private function localWatch(array $data): ?array {
-		$objectUuid = (string)($data['objectUuid'] ?? '');
-		$register = $this->stores->references->local(kind: RegisterReferences::REGISTER, reference: (string)($data['register'] ?? ''));
-		$schema = $this->stores->references->local(kind: RegisterReferences::SCHEMA, reference: (string)($data['schema'] ?? ''));
-		if ($objectUuid === '' || $register === null || $schema === null) {
-			return null;
-		}
-
-		return [
-			'objectUuid' => $objectUuid,
-			'register' => $register,
-			'schema' => $schema,
-			'notify' => (($data['notify'] ?? true) !== false),
-		];
-	}//end localWatch()
-
-	/**
-	 * Restore one of the user's own notification preferences, or report why not.
-	 *
-	 * Only a key of a user's own preference is written, and never over a value
-	 * this account already holds: a setting made here is the user's newer choice.
-	 *
-	 * @param array<string, mixed> $data   The preference from the export.
-	 * @param ImportTarget         $target The user on this instance and the report.
-	 *
-	 * @return void
-	 *
-	 * @spec openspec/changes/archive/2026-12-05-platform-user-migrator/tasks.md#task-1.2
-	 */
-	private function restorePreference(array $data, ImportTarget $target): void {
-		[$key, $value] = self::preferenceIn(data: $data);
-		$what = 'notification preference "' . $key . '"';
-		if (PreferenceKey::matches(key: $key) === false || $value === null) {
-			$target->report->skipped(what: $what, reason: 'it is not a notification preference this instance reads');
-			return;
-		}
-
-		$target->store(what: $what, store: fn (): ?string => $this->storePreference(userId: $target->userId, data: $data));
-	}//end restorePreference()
-
-	/**
-	 * Store one of the user's own notification preferences unless this account already set it.
-	 *
-	 * @param string               $userId The user on this instance.
-	 * @param array<string, mixed> $data   The preference from the export, its key and value already checked.
-	 *
-	 * @return string|null Null when stored, or why it was not.
-	 */
-	private function storePreference(string $userId, array $data): ?string {
-		$config = $this->config;
-		if ($config === null) {
-			return 'preferences cannot be stored on this instance';
-		}
-
-		[$key, $value] = self::preferenceIn(data: $data);
-		if ($config->getUserValue($userId, PersonalStateReader::PREFERENCES_APP, $key, '') !== '') {
-			return 'this account already has its own setting for it, which is kept';
-		}
-
-		$stored = json_encode(self::cleanPreference(value: ($value ?? [])), JSON_THROW_ON_ERROR);
-		$config->setUserValue($userId, PersonalStateReader::PREFERENCES_APP, $key, $stored);
-		return null;
-	}//end storePreference()
-
-	/**
-	 * The key and value of a preference from the export.
-	 *
-	 * @param array<string, mixed> $data The preference from the export.
-	 *
-	 * @return array{0: string, 1: array<mixed>|null}
-	 */
-	private static function preferenceIn(array $data): array {
-		return [self::reference(value: ($data['key'] ?? '')), self::arrayOrNull(value: ($data['value'] ?? null))];
-	}//end preferenceIn()
-
-	/**
-	 * A preference as the notification engine stores it: on or off, and the channels named.
-	 *
-	 * @param array<mixed> $value The preference from the export.
-	 *
-	 * @return array{enabled: bool, channels?: list<string>}
-	 */
-	private static function cleanPreference(array $value): array {
-		$clean = ['enabled' => (bool)($value['enabled'] ?? true)];
-		if (is_array($value['channels'] ?? null) === true) {
-			$clean['channels'] = array_values(
-				array_filter($value['channels'], static fn (mixed $channel): bool => is_string($channel) === true && $channel !== '')
-			);
-		}
-
-		return $clean;
-	}//end cleanPreference()
 
 	/**
 	 * The list a JSON file of the export holds; an absent or unreadable file holds none.

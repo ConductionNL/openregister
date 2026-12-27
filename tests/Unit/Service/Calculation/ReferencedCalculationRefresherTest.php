@@ -23,7 +23,10 @@ use OCA\OpenRegister\Db\RegisterMapper;
 use OCA\OpenRegister\Db\RegisterSchema;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapper;
+use OCA\OpenRegister\Search\Service\Search\PlaceholderResolver;
+use OCA\OpenRegister\Service\Calculation\CalculationEvaluator;
 use OCA\OpenRegister\Service\Calculation\ReferencedCalculationRefresher;
+use OCP\IUserSession;
 use OCA\OpenRegister\Service\ObjectService;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
@@ -189,6 +192,8 @@ class ReferencedCalculationRefresherTest extends TestCase {
 	/**
 	 * The case type starts listing flows: its case is re-saved.
 	 *
+	 * @e2e computed-fields::a-case-type-starts-listing-flows
+	 *
 	 * @return void
 	 */
 	public function testAChangedReadFieldReSavesTheReferringObjects(): void {
@@ -204,6 +209,25 @@ class ReferencedCalculationRefresherTest extends TestCase {
 
 		$this->assertSame(1, $saved);
 	}//end testAChangedReadFieldReSavesTheReferringObjects()
+
+	/**
+	 * The re-saved case's own expression turns true once its case type lists a flow.
+	 *
+	 * @e2e computed-fields::a-case-type-starts-listing-flows
+	 *
+	 * @return void
+	 */
+	public function testTheCaseExpressionIsTrueOnceTheCaseTypeListsFlows(): void {
+		$expression = self::caseSchema()->getConfiguration()['x-openregister-calculations']['hasStartableFlows']['expression'];
+		$session    = $this->createMock(IUserSession::class);
+		$evaluator  = new CalculationEvaluator(new PlaceholderResolver($session));
+
+		$before = $evaluator->evaluate(['@ref' => ['caseType' => ['title' => 'Woo']]], $expression);
+		$after  = $evaluator->evaluate(['@ref' => ['caseType' => ['title' => 'Woo', 'startableFlows' => ['flow-1']]]], $expression);
+
+		$this->assertFalse($before);
+		$this->assertTrue($after);
+	}//end testTheCaseExpressionIsTrueOnceTheCaseTypeListsFlows()
 
 	/**
 	 * The re-save hands a decoded string-typed value back as the stored JSON string.

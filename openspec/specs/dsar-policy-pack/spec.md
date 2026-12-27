@@ -20,6 +20,7 @@ the existing immutable hash-chained audit trail (`AuditTrailMapper`).
 - **WHEN** a jurisdiction pack is created on the `dsar-policy-packs` register
 - **THEN** it MUST be a plain OpenRegister object served by the existing object APIs
 - **AND** no bespoke PHP policy service or hard-coded threshold constant MUST be introduced to hold its values
+- @e2e exclude covered by tests/Unit/Settings/DsarRegisterJsonTest.php::testAPackIsAPlainRegisterObject (phpunit, the shipped register JSON and the resolver)
 
 #### Scenario: Every pack property is human-labelled
 - **WHEN** the `dsarPolicyPack` schema is imported
@@ -107,10 +108,12 @@ not OR core.
 - **WHEN** OpenRegister is installed and seeded
 - **THEN** a jurisdiction-neutral default pack MUST exist with resolvable deadline/escalation/denial/retention values
 - **AND** its two seam selectors MUST point at the OR safe-default fail-closed provider
+- @e2e exclude covered by tests/Unit/Settings/DsarRegisterJsonTest.php::testTheSeedShipsAWorkingFailClosedDefaultPack (phpunit, the shipped seed data)
 
 #### Scenario: Seed packs use only safe placeholders
 - **WHEN** the seed packs are inspected
 - **THEN** every id, token, role, and provider reference MUST be an obvious placeholder (nil UUID, `YOUR_TOKEN_HERE`, `<role-id>`, `<provider-id>`)
 - **AND** no realistic-looking secret or authoritative jurisdiction citation MUST be present
+- @e2e exclude covered by tests/Unit/Settings/DsarRegisterJsonTest.php::testSeedPacksUseOnlySafePlaceholders (phpunit, the shipped seed data)
 
 @e2e On a fresh seeded install an administrator sees a default policy pack listed with a fail-closed configuration and an illustrative NL example pack.
