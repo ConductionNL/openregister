@@ -1091,3 +1091,4 @@ pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=prese
 - 2026-12-27T19:44:54Z rc-8 run-end 31m reason:other: story slice done, PRs open, claim kept for the next run stories:ConductionNL/portaliq#5310
 - 2026-12-27T19:44:06Z rc-2 run-end 10m reason:other: the 4224 seed command and two 4223 coverage slices are in PRs (shillinq#4741, #4742, #4743); the session clock showed only 10 of 45 minutes, so this line may understate the run stories:ConductionNL/shillinq#4224,ConductionNL/shillinq#4223
 2026-12-27T19:42:30Z rc-3 start pat-check rc as=Rubenclaude-conduction verdict=NO-GRAPHQL
+- 2026-12-27T19:50:14Z rc-4 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
