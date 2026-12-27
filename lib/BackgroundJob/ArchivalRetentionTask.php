@@ -184,13 +184,32 @@ class ArchivalRetentionTask extends TimedJob {
 		$this->schemaMapper = $sources->schemaMapper;
 		$this->tables = $sources->tables;
 		$this->objectReader = $sources->objects;
+		$this->takePlatform(platform: $platform);
+		$this->scheduleHourly();
+	}//end __construct()
+
+	/**
+	 * Keep the delete path, legal-hold answer, notification container and logger, and the row expiry that logs to it.
+	 *
+	 * @param ArchivalRetentionPlatform $platform The platform services.
+	 *
+	 * @return void
+	 */
+	private function takePlatform(ArchivalRetentionPlatform $platform): void {
 		$this->objectService = $platform->objectService;
 		$this->retentionService = $platform->retentionService;
 		$this->container = $platform->container;
 		$this->logger = $platform->logger;
 
 		$this->rowExpiry = new ArchivalRowExpiry(logger: $platform->logger);
+	}//end takePlatform()
 
+	/**
+	 * Run hourly, at low-load time, one instance at a time.
+	 *
+	 * @return void
+	 */
+	private function scheduleHourly(): void {
 		// Run every hour (3600 seconds).
 		$this->setInterval(seconds: 3600);
 
@@ -199,8 +218,7 @@ class ArchivalRetentionTask extends TimedJob {
 
 		// Only run one instance of this job at a time.
 		$this->setAllowParallelRuns(allow: false);
-
-	}//end __construct()
+	}//end scheduleHourly()
 
 	/**
 	 * Execute the retention sweep across every archival-annotated schema.
@@ -454,16 +472,7 @@ class ArchivalRetentionTask extends TimedJob {
 	 */
 	private function deleteExpired(ArchivalSweep $sweep, string $uuid): void {
 		try {
-			$this->objectService->setRegister(register: $sweep->register);
-			$this->objectService->setSchema(schema: $sweep->schema);
-
-			$deleteOk = $this->objectService->deleteObject(
-				deletion: new ObjectDeletion(uuid: $uuid),
-				_rbac: false,
-				_multitenancy: false,
-				_retentionSweep: true
-			);
-			if ($deleteOk === true) {
+			if ($this->deleteInSweep(sweep: $sweep, uuid: $uuid) === true) {
 				$sweep->deleted++;
 			}
 		} catch (Exception $error) {
@@ -472,6 +481,28 @@ class ArchivalRetentionTask extends TimedJob {
 			);
 		}
 	}//end deleteExpired()
+
+	/**
+	 * Delete one row at the swept register and schema, past the immutability gate.
+	 *
+	 * @param ArchivalSweep $sweep The schema being swept.
+	 * @param string        $uuid  Row uuid.
+	 *
+	 * @return bool Whether the row was deleted.
+	 *
+	 * @throws Exception When the delete fails.
+	 */
+	private function deleteInSweep(ArchivalSweep $sweep, string $uuid): bool {
+		$this->objectService->setRegister(register: $sweep->register);
+		$this->objectService->setSchema(schema: $sweep->schema);
+
+		return $this->objectService->deleteObject(
+			deletion: new ObjectDeletion(uuid: $uuid),
+			_rbac: false,
+			_multitenancy: false,
+			_retentionSweep: true
+		) === true;
+	}//end deleteInSweep()
 
 	/**
 	 * Log the per-schema counters.
