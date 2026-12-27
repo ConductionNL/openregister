@@ -134,7 +134,8 @@ class RequiredWhenListenerTest extends TestCase {
 			lookup: new EventSchemaLookup(
 				new SchemaCatalog($this->createMock(RegisterMapperInterface::class), $mapper, $this->createMock(MagicMapperInterface::class)),
 				$this->logger
-			)
+			),
+			refusals: new \OCA\OpenRegister\Service\Schemas\RequiredWhenRefusals()
 		);
 	}//end listener()
 
@@ -274,7 +275,8 @@ class RequiredWhenListenerTest extends TestCase {
 			lookup: new EventSchemaLookup(
 				new SchemaCatalog($this->createMock(RegisterMapperInterface::class), $mapper, $this->createMock(MagicMapperInterface::class)),
 				$this->createMock(LoggerInterface::class)
-			)
+			),
+			refusals: new \OCA\OpenRegister\Service\Schemas\RequiredWhenRefusals()
 		);
 		$event = new ObjectCreatingEvent($this->entity(['requestType' => 'Klacht']));
 

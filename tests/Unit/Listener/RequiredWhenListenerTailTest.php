@@ -61,7 +61,8 @@ final class RequiredWhenListenerTailTest extends TestCase {
 			lookup: new EventSchemaLookup(
 				new SchemaCatalog($this->createMock(RegisterMapperInterface::class), $mapper, $this->createMock(MagicMapperInterface::class)),
 				$this->createMock(LoggerInterface::class)
-			)
+			),
+			refusals: new \OCA\OpenRegister\Service\Schemas\RequiredWhenRefusals()
 		);
 
 		$object = new ObjectEntity();

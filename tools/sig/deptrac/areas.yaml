@@ -3982,6 +3982,8 @@ deptrac:
         - type: directory
           value: 'lib/Service/Schemas/RequiredWhenDeclaration[.]php$'
         - type: directory
+          value: 'lib/Service/Schemas/RequiredWhenRefusals[.]php$'
+        - type: directory
           value: 'lib/Service/Schemas/RetentionAnnotationValidator[.]php$'
         - type: directory
           value: 'lib/Service/Schemas/RowSchemaRefsInRegister[.]php$'

@@ -493,6 +493,7 @@ final class CoreServiceBindings {
 		ShareGrantorInterface::class => ShareGrantor::class,
 		// What the sweep job and the user-removal listener ask of the sharer views.
 		\OCA\OpenRegister\Kernel\Contracts\Core\SharerViewsEndingInterface::class => \OCA\OpenRegister\Service\Rbac\SharerFolderAccess::class,
+		\OCA\OpenRegister\Kernel\Contracts\Core\RequiredWhenRefusalsInterface::class => \OCA\OpenRegister\Service\Schemas\RequiredWhenRefusals::class,
 		// What federation (FederationShareService) asks of the share checks (Y52).
 		\OCA\OpenRegister\Kernel\Contracts\Core\FederationShareGrantorInterface::class => ShareGrantor::class,
 		\OCA\OpenRegister\Kernel\Contracts\Core\FederationShareCreatorCheckInterface::class
