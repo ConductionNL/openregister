@@ -33,6 +33,8 @@ use OCA\OpenRegister\Service\ExampleSet\HeldTalkCall;
 use OCP\App\IAppManager;
 use OCP\IUser;
 use OCP\IUserManager;
+use PHPUnit\Framework\Attributes\PreserveGlobalState;
+use PHPUnit\Framework\Attributes\RunInSeparateProcess;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use RuntimeException;
@@ -190,20 +192,17 @@ class ExampleSetTalkStoreBehaviourTest extends TestCase {
 	/**
 	 * Own process: TalkLinkServiceRefactorGoldenTest aliases Talk's classes when
 	 * its file loads, so in a whole-suite run they exist in this process.
-	 *
-	 * @runInSeparateProcess
-	 * @preserveGlobalState disabled
 	 */
+	#[RunInSeparateProcess]
+	#[PreserveGlobalState(false)]
 	public function testTalkIsUnavailableWhenItsServicesDoNotLoad(): void {
 		$this->assertFalse(class_exists('OCA\Talk\Service\RoomService'), 'this test needs an instance without Talk classes');
 
 		$this->assertFalse($this->store(installed: true)->available());
 	}
 
-	/**
-	 * @runInSeparateProcess
-	 * @preserveGlobalState disabled
-	 */
+	#[RunInSeparateProcess]
+	#[PreserveGlobalState(false)]
 	public function testTalkIsAvailableWhenInstalledAndItsServicesLoad(): void {
 		eval('namespace OCA\Talk\Service; class RoomService {}');
 		eval('namespace OCA\Talk\Chat; class ChatManager {}');
@@ -212,10 +211,8 @@ class ExampleSetTalkStoreBehaviourTest extends TestCase {
 		$this->assertFalse($this->store(installed: false)->available());
 	}
 
-	/**
-	 * @runInSeparateProcess
-	 * @preserveGlobalState disabled
-	 */
+	#[RunInSeparateProcess]
+	#[PreserveGlobalState(false)]
 	public function testTalkIsUnavailableWithoutItsChatManager(): void {
 		eval('namespace OCA\Talk\Service; class RoomService {}');
 

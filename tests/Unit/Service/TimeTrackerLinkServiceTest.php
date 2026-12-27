@@ -44,6 +44,8 @@ use OCP\DB\QueryBuilder\IQueryBuilder;
 use OCP\IDBConnection;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
@@ -53,10 +55,9 @@ use Psr\Log\LoggerInterface;
  * TimeTrackerLinkServiceTest.
  *
  * @SuppressWarnings(PHPMD.TooManyPublicMethods)
- *
- * @group requires-app-timemanager
- * @uses \OCA\OpenRegister\Service\LinkTarget
  */
+#[Group('requires-app-timemanager')]
+#[UsesClass(\OCA\OpenRegister\Service\LinkTarget::class)]
 class TimeTrackerLinkServiceTest extends TestCase {
 
 	private TimeTrackerLinkMapper&MockObject $mapper;
