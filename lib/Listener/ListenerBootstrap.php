@@ -29,9 +29,9 @@ use OCA\OpenRegister\Kernel\Compat\DirectServiceAliases;
  * Registers the event listeners of OpenRegister, in their fixed order.
  *
  * Application::register() calls register() once. The ordered list itself is
- * ListenerRegistrar, which stays inside the Listener component and binds the
- * interfaces of its own listeners. This class is the application's entry into
- * that list and binds only the Platform listener classes outside callers type
+ * ListenerRegistrar, which stays inside the Processes component and binds the
+ * interfaces of its own listeners; it is reached through OrderedListeners, the
+ * component's one entry. This class is the application's entry into that list and binds only the Platform listener classes outside callers type
  * against (the presence push and the notify_push batch entry the import path
  * drives). The aliases are registered before the listeners and do not change
  * their order.
@@ -68,6 +68,6 @@ final class ListenerBootstrap {
 	public static function register(IRegistrationContext $context): void {
 		(new DirectServiceAliases())->aliasAll(context: $context, bindings: self::BINDINGS);
 
-		ListenerRegistrar::register(context: $context);
+		OrderedListeners::register(context: $context);
 	}//end register()
 }//end class
