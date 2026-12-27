@@ -185,17 +185,16 @@ final class ReminderPlan {
 		$rearmed  = self::rearmed(stored: $stored, progress: $progress);
 
 		return $this->settled(progress: $progress, rearmed: $rearmed)
-			?? $this->dueDecision(progress: $progress, rearmed: $rearmed, anchor: $anchor, now: $now, calendar: $calendar);
+			?? $this->dueDecision(progress: $progress, rearmed: $rearmed, anchor: $anchor, clock: new ReminderClock(now: $now, calendar: $calendar));
 	}//end decide()
 
 	/**
 	 * The decision for a reminder that is neither stopped nor finished: due now or still waiting.
 	 *
-	 * @param ReminderProgress               $progress The progress the decision starts from.
-	 * @param bool                           $rearmed  Whether a changed anchor value re-armed it.
-	 * @param DateTimeImmutable              $anchor   The anchor moment.
-	 * @param DateTimeImmutable              $now      The sweep's moment.
-	 * @param BusinessCalendarInterface|null $calendar The calendar business units are counted on.
+	 * @param ReminderProgress  $progress The progress the decision starts from.
+	 * @param bool              $rearmed  Whether a changed anchor value re-armed it.
+	 * @param DateTimeImmutable $anchor   The anchor moment.
+	 * @param ReminderClock     $clock    The sweep's moment and calendar.
 	 *
 	 * @return ReminderDecision The decision.
 	 *
@@ -205,12 +204,11 @@ final class ReminderPlan {
 		ReminderProgress $progress,
 		bool $rearmed,
 		DateTimeImmutable $anchor,
-		DateTimeImmutable $now,
-		?BusinessCalendarInterface $calendar
+		ReminderClock $clock
 	): ReminderDecision {
-		$dueAt = $this->moment(anchor: $anchor, sequence: $progress->sent, calendar: $calendar);
+		$dueAt = $this->moment(anchor: $anchor, sequence: $progress->sent, calendar: $clock->calendar);
 
-		return new ReminderDecision(kind: self::kindAt(now: $now, dueAt: $dueAt), progress: $progress, rearmed: $rearmed, dueAt: $dueAt);
+		return new ReminderDecision(kind: self::kindAt(now: $clock->now, dueAt: $dueAt), progress: $progress, rearmed: $rearmed, dueAt: $dueAt);
 	}//end dueDecision()
 
 	/**
