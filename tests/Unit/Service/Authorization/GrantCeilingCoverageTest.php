@@ -70,6 +70,15 @@ class GrantCeilingCoverageTest extends TestCase {
 	];
 
 	/**
+	 * Objects a write builds and hands the request to, as the construction it makes => [class, method it calls].
+	 * The walk continues into that method, so the ceiling must still be reached there.
+	 */
+	private const CEILING_HANDOFFS = [
+		'new PersonalTokenGrantUpdateRun(' => ['OCA\\OpenRegister\\Controller\\Support\\PersonalTokenGrantUpdateRun', 'answer'],
+		'new PersonalTokenGrantRefusals(' => ['OCA\\OpenRegister\\Controller\\Support\\PersonalTokenGrantRefusals', 'forGrant'],
+	];
+
+	/**
 	 * Write routes that match the name filter but grant no register or schema right, each with why.
 	 */
 	private const NOT_A_RIGHTS_GRANT = [
@@ -176,6 +185,12 @@ class GrantCeilingCoverageTest extends TestCase {
 
 		foreach (self::CEILING_CHECKS as $call => $checkClass) {
 			if (str_contains($body, $call) === true && $this->reachesTheCeiling(class: $checkClass, method: 'refusal', seen: []) === true) {
+				return true;
+			}
+		}
+
+		foreach (self::CEILING_HANDOFFS as $construction => [$handoffClass, $handoffMethod]) {
+			if (str_contains($body, $construction) === true && $this->reachesTheCeiling(class: $handoffClass, method: $handoffMethod, seen: []) === true) {
 				return true;
 			}
 		}
