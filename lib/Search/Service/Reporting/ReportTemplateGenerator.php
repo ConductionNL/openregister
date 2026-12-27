@@ -215,13 +215,8 @@ class ReportTemplateGenerator {
 			);
 		}
 
-		if ($type === 'grouped' && is_string($section['groupBy'] ?? null) === false) {
-			throw new InvalidArgumentException(sprintf('Grouped section %s MUST name `groupBy`', (string)$index));
-		}
-
 		if ($type === 'grouped') {
-			// Checked before anything is read, so a malformed metric list is a 400 rather than half a report.
-			$this->sectionQuery->assertGrouped(section: $section);
+			$this->assertGroupedSection(section: (array) $section, index: $index);
 		}
 
 		if ($type === 'metric') {
@@ -230,6 +225,28 @@ class ReportTemplateGenerator {
 			ReportMetricLevel::thresholds(thresholds: ($section['thresholds'] ?? []));
 		}
 	}//end assertSection()
+
+	/**
+	 * Refuse a grouped section without `groupBy` or with a malformed metric list.
+	 *
+	 * Checked before anything is read, so a malformed metric list is a 400 rather than half a report.
+	 *
+	 * @param array<string, mixed> $section The grouped section.
+	 * @param int|string           $index   Its position, for the message.
+	 *
+	 * @return void
+	 *
+	 * @throws InvalidArgumentException When the section is malformed.
+	 *
+	 * @spec openspec/changes/report-pivot-sections/specs/rapportage-bi-export/spec.md#requirement-a-grouped-report-section-must-support-several-metrics
+	 */
+	private function assertGroupedSection(array $section, int|string $index): void {
+		if (is_string($section['groupBy'] ?? null) === false) {
+			throw new InvalidArgumentException(sprintf('Grouped section %s MUST name `groupBy`', (string)$index));
+		}
+
+		$this->sectionQuery->assertGrouped(section: $section);
+	}//end assertGroupedSection()
 
 	/**
 	 * Refuse a `years` that is not a whole number from 1 to `MAX_YEARS`.

@@ -46,7 +46,7 @@ final class ReportGroupedSection {
 	}//end __construct()
 
 	/**
-	 * Whether the section lists metrics and so needs a table.
+	 * Whether the section is a grouped one that lists metrics and so needs a table.
 	 *
 	 * @param array<string, mixed> $section The section.
 	 *
@@ -55,7 +55,7 @@ final class ReportGroupedSection {
 	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-configurable-report-templates
 	 */
 	public function applies(array $section): bool {
-		return ReportGroupedTable::applies(section: $section);
+		return ($section['type'] ?? 'grouped') === 'grouped' && ReportGroupedTable::applies(section: $section);
 	}//end applies()
 
 	/**
@@ -87,7 +87,29 @@ final class ReportGroupedSection {
 	 */
 	public function data(array $section, array $filter): array {
 		$metrics = ReportGroupedTable::metrics(section: $section);
+		$query   = AggregationQuery::create(
+			metric: $metrics[0]['metric'],
+			field: $metrics[0]['field'],
+			filter: $filter,
+			layout: self::layout(section: $section, metrics: $metrics)
+		);
+		$groups  = (($this->run)($query)['groups'] ?? []);
 
+		return [
+			'groups' => $this->firstValueGroups(groups: $groups, metric: $metrics[0]),
+			'table'  => ReportGroupedTable::metricsTable(section: $section, groups: $groups),
+		];
+	}//end data()
+
+	/**
+	 * The query layout: grouped by the section's field, with every metric when there is more than one.
+	 *
+	 * @param array<string, mixed>             $section The section.
+	 * @param array<int, array<string, mixed>> $metrics The checked metrics.
+	 *
+	 * @return AggregationLayout
+	 */
+	private static function layout(array $section, array $metrics): AggregationLayout {
 		$entries = null;
 		if (count($metrics) > 1) {
 			$entries = array_map(
@@ -96,19 +118,8 @@ final class ReportGroupedSection {
 			);
 		}
 
-		$query  = AggregationQuery::create(
-			metric: $metrics[0]['metric'],
-			field: $metrics[0]['field'],
-			filter: $filter,
-			layout: new AggregationLayout(groupBy: ['field' => (string)($section['groupBy'] ?? '')], metrics: $entries)
-		);
-		$groups = (($this->run)($query)['groups'] ?? []);
-
-		return [
-			'groups' => $this->firstValueGroups(groups: $groups, metric: $metrics[0]),
-			'table'  => ReportGroupedTable::metricsTable(section: $section, metrics: $metrics, groups: $groups),
-		];
-	}//end data()
+		return new AggregationLayout(groupBy: ['field' => (string)($section['groupBy'] ?? '')], metrics: $entries);
+	}//end layout()
 
 	/**
 	 * The groups as `{key, value}` of the first metric, for the writers that read groups.

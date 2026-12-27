@@ -14,6 +14,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Search\Service\Reporting;
 
 use InvalidArgumentException;
+use OCA\OpenRegister\Search\Service\Reporting\ReportGroupedSection;
 use OCA\OpenRegister\Search\Service\Reporting\ReportGroupedTable;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
@@ -36,6 +37,8 @@ final class ReportGroupedTableTest extends TestCase {
 			'unknown metric'        => [['groupBy' => 'a', 'metrics' => [['metric' => 'median']]], 'MUST be one of'],
 			'sum without field'     => [['groupBy' => 'a', 'metrics' => [['metric' => 'sum']]], 'MUST name its `field`'],
 			'empty metric list'     => [['groupBy' => 'a', 'metrics' => []], 'non-empty list'],
+			'entry is not a map'    => [['groupBy' => 'a', 'metrics' => ['count']], 'MUST be one of'],
+			'avg with empty field'  => [['groupBy' => 'a', 'metrics' => [['metric' => 'avg', 'field' => '']]], 'MUST name its `field`'],
 		];
 	}
 
@@ -63,14 +66,28 @@ final class ReportGroupedTableTest extends TestCase {
 	}
 
 	public function testSeveralMetricsPerGroupAreOneRowWithOneColumnPerMetric(): void {
-		$section = ['groupBy' => 'channel', 'rowLabel' => 'Channel'];
-		$metrics = ReportGroupedTable::metrics(section: $section + ['metrics' => [['metric' => 'count'], ['metric' => 'avg', 'field' => 'duration']]]);
-		$table = ReportGroupedTable::metricsTable(section: $section, metrics: $metrics, groups: [
+		$section = ['groupBy' => 'channel', 'rowLabel' => 'Channel', 'metrics' => [['metric' => 'count'], ['metric' => 'avg', 'field' => 'duration']]];
+		$table = ReportGroupedTable::metricsTable(section: $section, groups: [
 			['key' => 'mail', 'values' => ['count' => 4, 'avg_duration' => 2.5]],
 			['key' => 'web', 'values' => ['count' => 1]],
 		]);
 
 		$this->assertSame(['Channel', 'count', 'avg_duration'], $table['columns']);
 		$this->assertSame([['mail', 4, 2.5], ['web', 1, null]], $table['rows']);
+	}
+
+	public function testACountReadsNoFieldEvenWhenOneIsNamed(): void {
+		$metrics = ReportGroupedTable::metrics(section: ['groupBy' => 'a', 'metrics' => [['metric' => 'count', 'field' => 'amount']]]);
+
+		$this->assertSame([['metric' => 'count', 'field' => null, 'as' => 'count', 'label' => 'count']], $metrics);
+	}
+
+	public function testOnlyAGroupedSectionWithMetricsIsAMetricsSection(): void {
+		$grouped = new ReportGroupedSection(run: static fn (): array => []);
+
+		$this->assertTrue($grouped->applies(section: ['groupBy' => 'a', 'metrics' => [['metric' => 'count']]]));
+		$this->assertTrue($grouped->applies(section: ['type' => 'grouped', 'groupBy' => 'a', 'metrics' => [['metric' => 'count']]]));
+		$this->assertFalse($grouped->applies(section: ['type' => 'metric', 'metrics' => [['metric' => 'count']]]));
+		$this->assertFalse($grouped->applies(section: ['groupBy' => 'a']));
 	}
 }

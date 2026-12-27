@@ -89,42 +89,71 @@ final class ReportGroupedTable {
 	 * @throws InvalidArgumentException When the entry is malformed.
 	 */
 	private static function metric(mixed $entry): array {
+		$metric = self::metricName(entry: $entry);
+		$entry  = (array) $entry;
+		$field  = self::metricField(entry: $entry, metric: $metric);
+		$alias  = (string)($entry['as'] ?? trim($metric . '_' . (string)$field, '_'));
+
+		return ['metric' => $metric, 'field' => $field, 'as' => $alias, 'label' => (string)($entry['label'] ?? $alias)];
+	}//end metric()
+
+	/**
+	 * The entry's metric, one the engine knows.
+	 *
+	 * @param mixed $entry The listed entry.
+	 *
+	 * @return string
+	 *
+	 * @throws InvalidArgumentException When the entry names no known metric.
+	 */
+	private static function metricName(mixed $entry): string {
 		$metric = '';
-		$field  = null;
 		if (is_array($entry) === true) {
 			$metric = (string)($entry['metric'] ?? '');
-			$field  = ($entry['field'] ?? null);
 		}
 
 		if (in_array(needle: $metric, haystack: self::METRICS, strict: true) === false) {
 			throw new InvalidArgumentException(sprintf('A metric MUST be one of: %s', implode(', ', self::METRICS)));
 		}
 
-		if ($metric !== 'count' && (is_string($field) === false || $field === '')) {
+		return $metric;
+	}//end metricName()
+
+	/**
+	 * The field a metric reads: none for a count, a named field for every other metric.
+	 *
+	 * @param array<string, mixed> $entry  The listed entry.
+	 * @param string               $metric Its metric.
+	 *
+	 * @return string|null
+	 *
+	 * @throws InvalidArgumentException When a metric other than count names no field.
+	 */
+	private static function metricField(array $entry, string $metric): ?string {
+		if ($metric === 'count') {
+			return null;
+		}
+
+		$field = ($entry['field'] ?? null);
+		if (is_string($field) === false || $field === '') {
 			throw new InvalidArgumentException(sprintf('The `%s` metric MUST name its `field`.', $metric));
 		}
 
-		if ($metric === 'count') {
-			$field = null;
-		}
-
-		$alias = (string)($entry['as'] ?? trim($metric . '_' . (string)$field, '_'));
-
-		return ['metric' => $metric, 'field' => $field, 'as' => $alias, 'label' => (string)($entry['label'] ?? $alias)];
+		return $field;
 	}//end metric()
 
 	/**
 	 * The table of several metrics per group: a row per group, a column per metric.
 	 *
-	 * @param array<string, mixed>             $section The section.
-	 * @param array<int, array<string, mixed>> $metrics The metrics, each `metric`, `field`, `as` and `label`.
+	 * @param array<string, mixed>             $section The section, with its `metrics`.
 	 * @param array<int, array<string, mixed>> $groups  The runner's groups, each with `key` and `values` or `value`.
 	 *
 	 * @return array{columns: array<int, string>, rows: array<int, array<int, mixed>>}
 	 *
 	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-configurable-report-templates
 	 */
-	public static function metricsTable(array $section, array $metrics, array $groups): array {
+	public static function metricsTable(array $section, array $groups): array {
+		$metrics = self::metrics(section: $section);
 		$columns = [self::rowHeading(section: $section)];
 		foreach ($metrics as $metric) {
 			$columns[] = $metric['label'];

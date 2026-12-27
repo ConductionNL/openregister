@@ -101,7 +101,7 @@ class ReportSectionQuery {
 		}
 
 		$grouped = new ReportGroupedSection(run: fn (AggregationQuery $query): array => $this->run(source: $source, query: $query));
-		if ($type === 'grouped' && $grouped->applies(section: $section) === true) {
+		if ($grouped->applies(section: $section) === true) {
 			return $grouped->data(section: $section, filter: $filter);
 		}
 
