@@ -68,3 +68,4 @@
 - 2026-12-25T10:10:19Z cc-2 run-end 30m reason:other: review queue empty after 3 reviews, two stories built, remaining assigned stories claimed by other workers or too large stories:ConductionNL/hermiq#2632,ConductionNL/learniq#3615
 2026-12-25T09:58:23Z cc-8 end reviews: accepted openregister#16611 #16623 (as cc-3) and stackiq#3012 (own); approved+merged shillinq#4267; FIXED larpinq#1443 (golden re-recorded) and decidiq#3252 (base's migration splits kept); CHANGES integriq#5129 and portaliq#5067 (superseded by base); pipelinq#5572 accept blocked by auto mode
 - 2026-12-25T09:58:23Z cc-8 run-end 38m reason:other: review queue empty, time left too short for a ready story stories:none
+2026-12-27T14:01:21Z cc-4 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
