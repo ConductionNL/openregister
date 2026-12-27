@@ -1282,7 +1282,7 @@
   "lib/Service/SecurityService.php",
   "lib/Service/ServiceBootstrap.php",
   "lib/Service/SettingsServiceInterface.php",
-  "lib/Service/SharedMasterDataServiceInterface.php",
+  "lib/Service/SharedMasterDataService.php",
   "lib/Service/Sharing/AccessLinkMintGuard.php",
   "lib/Service/Sharing/AccessLinkService.php",
   "lib/Service/Sharing/AccessLinkTerms.php",
@@ -1321,7 +1321,7 @@
  "exposed_loc": {
   "Compliance": 638,
   "Configuration": 121,
-  "Core": 16909,
+  "Core": 17062,
   "Files": 264,
   "Integrations": 2031,
   "Kernel": 14159,

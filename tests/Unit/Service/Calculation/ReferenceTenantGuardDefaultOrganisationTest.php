@@ -25,7 +25,7 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Calculation;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\OrganisationMapperInterface;
 use OCA\OpenRegister\Service\Calculation\ReferenceTenantGuard;
-use OCA\OpenRegister\Service\SharedMasterDataServiceInterface;
+use OCA\OpenRegister\Service\SharedMasterDataService;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
@@ -75,7 +75,7 @@ final class ReferenceTenantGuardDefaultOrganisationTest extends TestCase {
 			}
 		);
 
-		$shared = $this->createMock(SharedMasterDataServiceInterface::class);
+		$shared = $this->createMock(SharedMasterDataService::class);
 		$shared->method('holdersForResource')->willReturnCallback(
 			function (): array {
 				$this->calls[] = ['holders'];
