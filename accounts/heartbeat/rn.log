@@ -556,3 +556,4 @@ pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=prese
 - 2026-12-27T16:55:43Z rn-7 run-end 39m reason:other: run time used; head search on #5264 is next stories:ConductionNL/portaliq#5264
 2026-12-27T16:58:13Z rn-4 run-end 8m reason:error: auto mode blocked posting a review (review-queue.py post); claim released stories:none
 2026-12-27T17:02:47Z rn-5 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-27T17:08:57Z rn-6 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
