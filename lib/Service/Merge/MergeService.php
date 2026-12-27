@@ -240,19 +240,33 @@ class MergeService implements ObjectMergerInterface {
 			throw new RuntimeException('Cannot merge an object into itself.');
 		}
 
-		$fromObject = $this->loadReadable(uuid: $from);
-		$intoObject = $this->loadReadable(uuid: $into);
-		$schema     = $this->parts->schemaConfig->loadSchema(object: $intoObject);
-		$pair       = new MergePair(
-			fromObject: $fromObject,
-			intoObject: $intoObject,
-			schema: $schema,
-			config: $this->parts->schemaConfig->getMergeConfig(schema: $schema)
+		$pair = $this->buildPair(
+			fromObject: $this->loadReadable(uuid: $from),
+			intoObject: $this->loadReadable(uuid: $into)
 		);
 		$this->readability->guardFullyReadable(pair: $pair);
 
 		return $pair;
 	}//end pairOf()
+
+	/**
+	 * Build the pair from two loaded objects, with the survivor's schema and merge config.
+	 *
+	 * @param ObjectEntity $fromObject The object that would be merged away.
+	 * @param ObjectEntity $intoObject The object that would survive.
+	 *
+	 * @return MergePair The pair.
+	 */
+	private function buildPair(ObjectEntity $fromObject, ObjectEntity $intoObject): MergePair {
+		$schema = $this->parts->schemaConfig->loadSchema(object: $intoObject);
+
+		return new MergePair(
+			fromObject: $fromObject,
+			intoObject: $intoObject,
+			schema: $schema,
+			config: $this->parts->schemaConfig->getMergeConfig(schema: $schema)
+		);
+	}//end buildPair()
 
 
 	/**

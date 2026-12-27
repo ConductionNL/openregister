@@ -77,13 +77,9 @@ class MergeObjectWrites {
 	 * @spec openspec/changes/mdm-merge-engine/tasks.md#4.1
 	 */
 	public function saveInPlace(ObjectEntity $object): ObjectEntity {
-		return $this->objectService->saveObject(
-			object: $object,
-			options: new ObjectSaveOptions(
-				target: new ObjectFindTarget(register: $object->getRegister(), schema: $object->getSchema()),
-				uuid: $object->getUuid()
-			)
-		);
+		$target  = new ObjectFindTarget(register: $object->getRegister(), schema: $object->getSchema());
+		$options = new ObjectSaveOptions(target: $target, uuid: $object->getUuid());
 
+		return $this->objectService->saveObject(object: $object, options: $options);
 	}//end saveInPlace()
 }//end class
