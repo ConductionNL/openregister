@@ -28,6 +28,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\ExampleSet;
 
+use OCA\OpenRegister\Kernel\Contracts\Core\ExampleOrganisationsInterface;
 use Closure;
 
 /**
@@ -41,12 +42,12 @@ final class ExampleSetPeopleRemoval {
 	 * Constructor.
 	 *
 	 * @param ExampleSetAccounts $accounts Accounts and groups.
-	 * @param ExampleSetInstance $instance Deletes an organisation the set created.
+	 * @param ExampleOrganisationsInterface $instance Deletes an organisation the set created.
 	 * @param ExampleSetRecord   $record   What the install made; written after each step.
 	 */
 	public function __construct(
 		private readonly ExampleSetAccounts $accounts,
-		private readonly ExampleSetInstance $instance,
+		private readonly ExampleOrganisationsInterface $instance,
 		private readonly ExampleSetRecord $record,
 	) {
 	}//end __construct()
@@ -100,17 +101,17 @@ final class ExampleSetPeopleRemoval {
 	 */
 	private function keepsOrganisation(ExampleSetRemovalRun $run, string $uuid): bool {
 		$outcome = $this->instance->delete(uuid: $uuid, ignorable: $this->ignorable(accounts: $run->accounts));
-		if ($outcome === ExampleSetInstance::FAILED) {
+		if ($outcome === ExampleOrganisationsInterface::FAILED) {
 			$run->report['failed'][] = 'OpenRegister organisation '.$uuid;
 			return true;
 		}
 
-		if ($outcome === ExampleSetInstance::LEFT) {
+		if ($outcome === ExampleOrganisationsInterface::LEFT) {
 			$run->report['left'][] = 'OpenRegister organisation '.$uuid.', which has members the set did not add';
 			return true;
 		}
 
-		if ($outcome === ExampleSetInstance::IN_USE) {
+		if ($outcome === ExampleOrganisationsInterface::IN_USE) {
 			$run->report['left'][] = 'OpenRegister organisation '.$uuid.', which objects the set did not remove still belong to';
 			return true;
 		}

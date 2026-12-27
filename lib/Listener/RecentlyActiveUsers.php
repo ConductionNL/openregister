@@ -79,14 +79,7 @@ class RecentlyActiveUsers {
 	 */
 	public function userIds(): array {
 		try {
-			$result = $this->recentTokenQuery()->executeQuery();
-			$ids    = [];
-			while (($row = $result->fetch()) !== false) {
-				$ids[] = (string) $row['uid'];
-			}
-
-			$result->closeCursor();
-			return $ids;
+			return $this->readUserIds();
 		} catch (\Throwable $e) {
 			$this->logger->debug(
 				message: '[RecentlyActiveUsers] Could not read the live sessions; no hint audience',
@@ -97,11 +90,27 @@ class RecentlyActiveUsers {
 	}//end userIds()
 
 	/**
-	 * The users whose session token was used within the window, most recent first, at most MAX_USERS.
+	 * The users with a session token used within the window, most recent first, at most MAX_USERS.
 	 *
-	 * @return IQueryBuilder
+	 * @return list<string> The user ids.
 	 */
-	private function recentTokenQuery(): IQueryBuilder {
+	private function readUserIds(): array {
+		$result = $this->recentSessionsQuery()->executeQuery();
+		$ids    = [];
+		while (($row = $result->fetch()) !== false) {
+			$ids[] = (string) $row['uid'];
+		}
+
+		$result->closeCursor();
+		return $ids;
+	}//end readUserIds()
+
+	/**
+	 * The query for the users with a session token used within the window, most recent first.
+	 *
+	 * @return IQueryBuilder The query.
+	 */
+	private function recentSessionsQuery(): IQueryBuilder {
 		$query = $this->db->getQueryBuilder();
 		$query->select('uid')
 			->selectAlias($query->func()->max('last_activity'), 'seen')
@@ -110,6 +119,7 @@ class RecentlyActiveUsers {
 			->groupBy('uid')
 			->orderBy('seen', 'DESC')
 			->setMaxResults(self::MAX_USERS);
+
 		return $query;
-	}//end recentTokenQuery()
+	}//end recentSessionsQuery()
 }//end class

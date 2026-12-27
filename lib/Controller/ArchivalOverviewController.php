@@ -102,26 +102,21 @@ class ArchivalOverviewController extends Controller {
 			return $refusal;
 		}
 
-		try {
-			$created = $this->overview->drawUpList();
-		} catch (InvalidArgumentException $e) {
-			return new JSONResponse(
-				data: ['error' => $e->getMessage(), 'configured' => false],
-				statusCode: Http::STATUS_CONFLICT
-			);
-		}
-
-		return $this->answerForDrawnUp(created: $created);
+		return $this->drawnUp();
 	}//end drawUp()
 
 	/**
-	 * The answer for a draw-up: 201 with the new list, or 422 when nothing was eligible.
+	 * Draw up the list for a caller who may: 409 without a list register, 422 when nothing is eligible.
 	 *
-	 * @param array{list: array<string, mixed>|null, refused: mixed} $created What the overview service drew up.
-	 *
-	 * @return JSONResponse
+	 * @return JSONResponse 201 with the list, or the 409 or 422 refusal.
 	 */
-	private function answerForDrawnUp(array $created): JSONResponse {
+	private function drawnUp(): JSONResponse {
+		try {
+			$created = $this->overview->drawUpList();
+		} catch (InvalidArgumentException $e) {
+			return new JSONResponse(data: ['error' => $e->getMessage(), 'configured' => false], statusCode: Http::STATUS_CONFLICT);
+		}
+
 		if ($created['list'] === null) {
 			return new JSONResponse(
 				data: ['error' => 'Nothing may be destroyed now, so no list was drawn up.', 'refused' => $created['refused']],
@@ -129,6 +124,17 @@ class ArchivalOverviewController extends Controller {
 			);
 		}
 
+		return $this->listDrawnUp(created: $created);
+	}//end drawnUp()
+
+	/**
+	 * The 201 answer for a list that was drawn up.
+	 *
+	 * @param array{list: array<string, mixed>, refused: array<int, array<string, string>>} $created The drawn-up list and the records refused from it.
+	 *
+	 * @return JSONResponse
+	 */
+	private function listDrawnUp(array $created): JSONResponse {
 		return new JSONResponse(
 			data: [
 				'uuid' => ($created['list']['uuid'] ?? null),
@@ -138,7 +144,7 @@ class ArchivalOverviewController extends Controller {
 			],
 			statusCode: Http::STATUS_CREATED
 		);
-	}//end answerForDrawnUp()
+	}//end listDrawnUp()
 
 	/**
 	 * Refuse anybody who is not an archivist or an admin.
@@ -148,22 +154,24 @@ class ArchivalOverviewController extends Controller {
 	private function refuseNonArchivist(): ?JSONResponse {
 		$user = $this->userSession->getUser();
 		if ($user === null) {
-			return new JSONResponse(
-				data: ['error' => 'Not authenticated'],
-				statusCode: Http::STATUS_UNAUTHORIZED
-			);
+			return new JSONResponse(data: ['error' => 'Not authenticated'], statusCode: Http::STATUS_UNAUTHORIZED);
 		}
 
-		$uid = $user->getUID();
-		if ($this->groupManager->isInGroup($uid, self::ARCHIVIST_GROUP) === false
-			&& $this->groupManager->isAdmin($uid) === false
-		) {
-			return new JSONResponse(
-				data: ['error' => 'Insufficient rights: the archivist role is required'],
-				statusCode: Http::STATUS_FORBIDDEN
-			);
+		if ($this->mayArchive(uid: $user->getUID()) === false) {
+			return new JSONResponse(data: ['error' => 'Insufficient rights: the archivist role is required'], statusCode: Http::STATUS_FORBIDDEN);
 		}
 
 		return null;
 	}//end refuseNonArchivist()
+
+	/**
+	 * Whether the user is an archivist or an admin.
+	 *
+	 * @param string $uid The user id.
+	 *
+	 * @return boolean
+	 */
+	private function mayArchive(string $uid): bool {
+		return $this->groupManager->isInGroup($uid, self::ARCHIVIST_GROUP) === true || $this->groupManager->isAdmin($uid) === true;
+	}//end mayArchive()
 }//end class

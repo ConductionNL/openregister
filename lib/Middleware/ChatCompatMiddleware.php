@@ -163,9 +163,7 @@ class ChatCompatMiddleware extends Middleware {
 
 		$response = $this->attemptProxy(controller: $controller, hermiqPath: $hermiqPath);
 		if ($response === null) {
-			// Unreachable / transport failure — fall back to local serving.
-			// Do NOT throw; returning normally lets the real controller
-			// method run exactly as it would with the proxy off.
+			// Unreachable: returning lets the controller run as with the proxy off.
 			return;
 		}
 

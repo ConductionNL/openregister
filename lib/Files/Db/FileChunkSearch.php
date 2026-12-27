@@ -75,11 +75,35 @@ class FileChunkSearch {
 			return [];
 		}
 
+		$limit = max(1, $limit);
+		$rows  = $this->guardedRows(
+			ranked: fn (): array => $this->rankedRows(words: $words, ids: $ids, limit: $limit),
+			unranked: fn (): array => $this->unrankedRows(words: $words, ids: $ids, limit: $limit)
+		);
+
+		return array_map(static fn (array $row): array => self::hit(row: $row), $rows);
+	}//end searchFileChunks()
+
+	/**
+	 * The rows of the query this database supports, or none when it fails.
+	 *
+	 * PostgreSQL runs the ranked full-text query, every other database the
+	 * unranked substring match. A failure is logged and answers no rows.
+	 *
+	 * @param \Closure $ranked   Runs the ranked query.
+	 * @param \Closure $unranked Runs the substring query.
+	 *
+	 * @return array<int, array<string, mixed>> The rows.
+	 *
+	 * @spec openspec/specs/scoped-file-content-search/spec.md#requirement-an-app-can-search-the-content-of-the-files-one-user-may-read-req-sfcs-001
+	 */
+	private function guardedRows(\Closure $ranked, \Closure $unranked): array {
 		try {
-			$rows = $this->unrankedRows(words: $words, ids: $ids, limit: max(1, $limit));
 			if ($this->isPostgres() === true) {
-				$rows = $this->rankedRows(words: $words, ids: $ids, limit: max(1, $limit));
+				return $ranked();
 			}
+
+			return $unranked();
 		} catch (\Exception $e) {
 			$this->logger->warning(
 				message: '[FileChunkSearch] Scoped file content search failed; returning empty result',
@@ -87,16 +111,24 @@ class FileChunkSearch {
 			);
 			return [];
 		}
+	}//end guardedRows()
 
-		return array_map(
-			static fn (array $row): array => [
-				'fileId' => (int)$row['source_id'],
-				'rank' => (float)($row['score'] ?? 0.0),
-				'text' => (string)($row['text_content'] ?? ''),
-			],
-			$rows
-		);
-	}//end searchFileChunks()
+	/**
+	 * One chunk row as a hit.
+	 *
+	 * @param array<string, mixed> $row The row, with `source_id`, `text_content` and on PostgreSQL `score`.
+	 *
+	 * @return array{fileId: int, rank: float, text: string} The hit.
+	 *
+	 * @spec openspec/specs/scoped-file-content-search/spec.md#requirement-an-app-can-search-the-content-of-the-files-one-user-may-read-req-sfcs-001
+	 */
+	private static function hit(array $row): array {
+		return [
+			'fileId' => (int)$row['source_id'],
+			'rank' => (float)($row['score'] ?? 0.0),
+			'text' => (string)($row['text_content'] ?? ''),
+		];
+	}//end hit()
 
 	/**
 	 * Which of the given files have extracted text (at least one chunk).
@@ -196,10 +228,6 @@ class FileChunkSearch {
 	 * @return array<int, array<string, mixed>> The rows.
 	 */
 	private function unrankedRows(string $words, array $ids, int $limit): array {
-		if ($this->isPostgres() === true) {
-			return [];
-		}
-
 		$qb = $this->db->getQueryBuilder();
 		$qb->select('source_id', 'text_content')
 			->from(self::TABLE)
