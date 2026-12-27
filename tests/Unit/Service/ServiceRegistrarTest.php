@@ -61,6 +61,11 @@ class ServiceRegistrarTest extends TestCase {
 
 		$this->assertSame(
 			[
+				'OCA\OpenRegister\Service\Schema\SchemaDiffService',
+				'OCA\OpenRegister\Service\Schema\SchemaMigrationPlanner',
+				'OCA\OpenRegister\Service\Schema\SchemaVersioningService',
+				'OCA\OpenRegister\Service\Schema\SchemaRevalidationService',
+				'OCA\OpenRegister\Service\Schema\SchemaMigrationService',
 				'OCA\OpenRegister\Service\LanguageService',
 				'OCA\OpenRegister\Service\RegisterSlugResolver',
 				'OCA\OpenRegister\Contract\RegisterSlugResolverInterface',
