@@ -411,5 +411,9 @@ pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=prese
 - 2026-12-27T10:03:49Z rn-3 run-end 16m reason:other: harness clock limits; openregister#18624 and pipelinq#6055-6058 opened, design-system#1599 approved; remaining baseline entries need constructor changes stories:ConductionNL/openregister#18619,ConductionNL/pipelinq#5957,ConductionNL/pipelinq#5946
 2026-12-27T10:01:56Z rn-5 start
 pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-27T10:00:10Z rn-7 end ConductionNL/nextcloud-vue#3662 portaliq swept (fixes in nextcloud-vue#3712, portaliq#5559), dossiq 390 clean, shillinq 390 half done; portaliq#5229 and hydra#861 labels put right
+- 2026-12-27T10:00:10Z rn-7 run-end 44m reason:other: 45-minute budget used stories:ConductionNL/nextcloud-vue#3662,ConductionNL/portaliq#5229,ConductionNL/hydra#861
 2026-12-27T10:05:56Z rn-5 end ConductionNL/pipelinq#5957 slices #6061 and #6062 opened; openregister#18619 relabelled in-review
 - 2026-12-27T10:05:56Z rn-5 run-end 5m reason:other: clock showed only 5 minutes used, ended after two slices; session tooling slow stories:ConductionNL/pipelinq#5957,ConductionNL/openregister#18619
+2026-12-27T10:08:39Z rn-6 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-27T10:16:06Z rn-7 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL

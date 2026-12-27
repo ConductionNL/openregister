@@ -23,3 +23,5 @@
 2026-12-27T09:18:16Z dd-4 end reviews: APPROVE ConductionNL/openregister#18128 #18155 #18163 #18290 #18299 #18367 (each with its unit tests run locally); own PR #17984 approved and accepted, waiting for the merge round
 - 2026-12-27T09:18:16Z dd-4 run-end 44m reason:other: run time used on the review queue (six reviews; claims on about 25 other PRs were lost to sibling reviewers) stories:none
 - 2026-12-27T09:35:13Z dd-4 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-27T10:11:46Z dd-4 end reviews: APPROVE ConductionNL/openregister#18606 #18620 #18631 (each with its tests run locally); #16982 WebhookMapper slice named, plan left in a progress comment, no code
+- 2026-12-27T10:11:46Z dd-4 run-end 45m reason:other: run time used on three reviews and on measuring phpmd size findings on feature/refactoring (phpmd stops there until #18363 merges) stories:ConductionNL/openregister#16982
