@@ -23,6 +23,7 @@
 namespace OCA\OpenRegister\Service\Object;
 
 use OCA\OpenRegister\Db\AuditTrail\RevertOptions;
+use OCA\OpenRegister\Db\MagicMapper\MagicIdentifierFind;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\Schema;
@@ -103,7 +104,7 @@ class RevertHandler implements RevertHandlerInterface {
 	 */
 	private function revertAt(ObjectRef $ref, RevertPoint $point): ObjectEntity {
 		// Get the object with RBAC and multitenancy enforced (tenant-scoped find).
-		$context = $this->stores->objectEntityMapper->findAcrossAllSources(identifier: $ref->id, includeDeleted: false);
+		$context = $this->stores->objectEntityMapper->findAcross(find: new MagicIdentifierFind(identifier: $ref->id));
 		$this->assertAddressed(ref: $ref, context: $context);
 		$this->assertMayRevert(context: $context);
 

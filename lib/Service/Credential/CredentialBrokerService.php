@@ -510,7 +510,7 @@ class CredentialBrokerService implements CredentialBrokerInterface, CredentialBr
 	 * @throws CredentialAccessDeniedException When no client secret is stored.
 	 */
 	private function clientSecretOf(BrokerCallRun $run): string {
-		$secret = $this->secretOf(credentialId: $run->credentialId, scope: $run->scope, data: $run->data);
+		$secret = $this->secretOf(credentialId: $run->credentialId, data: $run->data);
 		if ($secret === null || $secret === '') {
 			$this->deny(reason: 'no client secret stored for credential', credentialId: $run->credentialId);
 		}
@@ -531,7 +531,7 @@ class CredentialBrokerService implements CredentialBrokerInterface, CredentialBr
 		$clientId = trim((string)($run->data['clientId'] ?? ''));
 		$store    = $this->sources->credentialStore;
 		if ($clientId === '' && $store instanceof CredentialFieldReader) {
-			$fields   = ($this->fieldsOf(credentialId: $run->credentialId, scope: $run->scope, data: $run->data) ?? []);
+			$fields   = ($this->fieldsOf(credentialId: $run->credentialId, data: $run->data) ?? []);
 			$clientId = trim((string)($fields[CredentialFieldReader::FIELD_LOGIN]['value'] ?? ''));
 		}
 
@@ -672,6 +672,7 @@ class CredentialBrokerService implements CredentialBrokerInterface, CredentialBr
 	 * @spec openspec/specs/credential-broker/spec.md
 	 * @spec openspec/specs/credential-broker/spec.md#requirement-a-token-set-is-never-resolved-app-side
 	 */
+	#[\Override]
 	public function resolveInjectableFor(InjectableSecretRequest $request): ?string {
 		$request = $this->byUuid(request: $request);
 		// Guard 1 — access (per-object IDOR): scope-dispatched owner/membership check.
@@ -812,7 +813,7 @@ class CredentialBrokerService implements CredentialBrokerInterface, CredentialBr
 		return $writer->updateFields(
 			slot: new CredentialSlot(uuid: $uuid, scope: $scope, owner: (string)($data['owner'] ?? ($data['@self']['owner'] ?? ''))),
 			changes: $changes,
-			read: fn (): ?string => $this->secretOf(credentialId: $uuid, scope: $scope, data: $data)
+			read: fn (): ?string => $this->secretOf(credentialId: $uuid, data: $data)
 		);
 	}//end applyFieldChanges()
 
@@ -918,7 +919,7 @@ class CredentialBrokerService implements CredentialBrokerInterface, CredentialBr
 		}
 
 		// AnswersOneField() answered false, so the store reads fields.
-		$fields = $this->fieldsOf(credentialId: $credentialId, scope: $this->scopeOf(data: $data), data: $data);
+		$fields = $this->fieldsOf(credentialId: $credentialId, data: $data);
 		if ($fields === null || $fields === []) {
 			$this->deny(reason: 'no secret stored for inject-only credential', credentialId: $credentialId);
 		}
@@ -1134,12 +1135,12 @@ class CredentialBrokerService implements CredentialBrokerInterface, CredentialBr
 	 * keyed by credential alone answers the plain read. Only called after admission.
 	 *
 	 * @param string               $credentialId The credential uuid.
-	 * @param string               $scope        The credential scope.
-	 * @param array<string, mixed> $data         The admitted credential's data.
+	 * @param array<string, mixed> $data         The admitted credential's data; its scope is read from it.
 	 *
 	 * @return string|null The secret, or null when nothing is stored.
 	 */
-	private function secretOf(string $credentialId, string $scope, array $data): ?string {
+	private function secretOf(string $credentialId, array $data): ?string {
+		$scope = $this->scopeOf(data: $data);
 		$store = $this->sources->credentialStore;
 		$owner = (string)($data['owner'] ?? ($data['@self']['owner'] ?? ''));
 		if ($scope !== self::SCOPE_ORGANISATION && $owner !== '' && $store instanceof OwnerVaultSecretReader) {
@@ -1154,12 +1155,12 @@ class CredentialBrokerService implements CredentialBrokerInterface, CredentialBr
 	 * credential's from its owner's vault where the store keys by user.
 	 *
 	 * @param string               $credentialId The credential uuid.
-	 * @param string               $scope        The credential scope.
-	 * @param array<string, mixed> $data         The admitted credential's data.
+	 * @param array<string, mixed> $data         The admitted credential's data; its scope is read from it.
 	 *
 	 * @return array<string, array{value: string, secret: bool}>|null The fields, or null when nothing is stored.
 	 */
-	private function fieldsOf(string $credentialId, string $scope, array $data): ?array {
+	private function fieldsOf(string $credentialId, array $data): ?array {
+		$scope = $this->scopeOf(data: $data);
 		$store = $this->sources->credentialStore;
 		$owner = (string)($data['owner'] ?? ($data['@self']['owner'] ?? ''));
 		if ($scope !== self::SCOPE_ORGANISATION && $owner !== '' && $store instanceof OwnerVaultSecretReader) {
@@ -1186,7 +1187,7 @@ class CredentialBrokerService implements CredentialBrokerInterface, CredentialBr
 			return $this->outsideSecret(data: $data, credentialId: $credentialId);
 		}
 
-		$secret = $this->secretOf(credentialId: $credentialId, scope: $this->scopeOf(data: $data), data: $data);
+		$secret = $this->secretOf(credentialId: $credentialId, data: $data);
 		if ($secret === null) {
 			return null;
 		}
@@ -2225,7 +2226,7 @@ class CredentialBrokerService implements CredentialBrokerInterface, CredentialBr
 	 * @throws CredentialAccessDeniedException When no secret is stored.
 	 */
 	private function storedInjectionSecret(BrokerCallRun $run): string {
-		$secret = $this->secretOf(credentialId: $run->credentialId, scope: $run->scope, data: $run->data);
+		$secret = $this->secretOf(credentialId: $run->credentialId, data: $run->data);
 		if ($secret === null) {
 			$this->deny(reason: 'no secret stored for credential', credentialId: $run->credentialId);
 		}
@@ -2363,13 +2364,7 @@ class CredentialBrokerService implements CredentialBrokerInterface, CredentialBr
 		$rules = ($run->provider['allowRules'] ?? []);
 		if (is_array($rules) === true) {
 			foreach ($rules as $rule) {
-				if (is_array($rule) === false) {
-					continue;
-				}
-
-				$ruleMethod = strtoupper((string)($rule['method'] ?? ''));
-				$rulePattern = (string)($rule['pathPattern'] ?? '');
-				if ($ruleMethod === $method && $rulePattern !== '' && fnmatch($rulePattern, $matchPath) === true) {
+				if ($this->ruleAllows(rule: $rule, method: $method, matchPath: $matchPath) === true) {
 					return;
 				}
 			}
@@ -2377,6 +2372,24 @@ class CredentialBrokerService implements CredentialBrokerInterface, CredentialBr
 
 		$this->deny(reason: 'no allow-rule matches ' . $method . ' ' . $matchPath, credentialId: $run->credentialId);
 	}//end assertRuleAllowed()
+
+	/**
+	 * Whether one allow-rule names the method and a path pattern that matches the path.
+	 *
+	 * @param mixed  $rule      The allow-rule from the provider entry.
+	 * @param string $method    The upper-cased HTTP method.
+	 * @param string $matchPath The normalised path, query stripped.
+	 *
+	 * @return bool
+	 */
+	private function ruleAllows(mixed $rule, string $method, string $matchPath): bool {
+		if (is_array($rule) === false) {
+			return false;
+		}
+
+		$rulePattern = (string)($rule['pathPattern'] ?? '');
+		return strtoupper((string)($rule['method'] ?? '')) === $method && $rulePattern !== '' && fnmatch($rulePattern, $matchPath) === true;
+	}//end ruleAllows()
 
 	/**
 	 * Guard 4 — build the resolved URL and verify its host equals the provider host.

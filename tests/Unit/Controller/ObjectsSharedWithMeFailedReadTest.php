@@ -56,7 +56,7 @@ final class ObjectsSharedWithMeFailedReadTest extends TestCase {
 		$objects->expects($this->once())->method('findMultipleAcrossAllMagicTables')
 			->with(['u-1'])
 			->willThrowException(new RuntimeException('secret table detail'));
-		$objects->expects($this->never())->method('findAcrossAllSources');
+		$objects->expects($this->never())->method('findAcross');
 
 		$logger = $this->createMock(LoggerInterface::class);
 		$logger->expects($this->once())->method('error')->with(

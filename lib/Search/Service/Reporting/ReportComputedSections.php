@@ -45,9 +45,8 @@ class ReportComputedSections {
 	/**
 	 * A section over a status history: transitions and the time spent before each.
 	 *
-	 * @param ReportSectionSource  $source  Where the section counts, with its status field.
 	 * @param array<string, mixed> $section The section.
-	 * @param ReportPeriod         $period  The period, which narrows the objects on the date field.
+	 * @param ReportSectionSpan    $span    Where the section counts, with its status field, and the period that narrows the objects on the date field.
 	 *
 	 * @return array<int, array<string, mixed>> The groups.
 	 *
@@ -55,12 +54,12 @@ class ReportComputedSections {
 	 *
 	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-configurable-report-templates
 	 */
-	public function statusHistoryGroups(ReportSectionSource $source, array $section, ReportPeriod $period): array {
+	public function statusHistoryGroups(array $section, ReportSectionSpan $span): array {
 		if ($this->history === null) {
 			throw new InvalidArgumentException('A status history section is not available here');
 		}
 
-		return $this->history->groups(source: $source, section: $section, filter: $period->narrow(filter: $source->filter, field: $source->dateField));
+		return $this->history->groups(source: $span->source, section: $section, filter: $span->narrowedFilter());
 	}//end statusHistoryGroups()
 
 	/**

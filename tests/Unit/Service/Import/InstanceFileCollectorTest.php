@@ -120,7 +120,7 @@ final class InstanceFileCollectorTest extends TestCase {
 		$appConfig->method('getAllValues')->willReturn([]);
 		$filter = new InstanceSecretFilter();
 
-		$set = (new InstanceSetSerialiser($mapper, $handler, new InstanceAppConfigReader($appConfig, $filter), $filter, $this->collector()))->serialise();
+		$set = (new InstanceSetSerialiser($mapper, $handler, new InstanceAppConfigReader($appConfig, $filter), $this->collector()))->serialise();
 
 		$this->assertSame(['school'], array_keys($set['files']));
 		$this->assertSame('rapport.pdf', $set['files']['school']['u-1'][0]['name']);

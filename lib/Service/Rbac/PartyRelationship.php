@@ -73,21 +73,21 @@ final class PartyRelationship {
 	 *
 	 * @spec openspec/changes/grants-that-follow-a-slot-a-relation-or-a-reason/specs/rbac-scopes/spec.md#requirement-a-party-relationship-may-grant-dated-access-to-the-other-partys-records-req-gsr-002
 	 */
-	public static function fromData(string $uuid, array $data, RelationshipGrantDeclaration $declaration): ?self {
-		$fields = $declaration->fields;
-		$from = self::reference(value: ($data[$fields['from']] ?? null));
-		$to = self::reference(value: ($data[$fields['to']] ?? null));
-		$type = ($data[$fields['type']] ?? null);
-		if ($from === null || $to === null || is_string($type) === false || trim($type) === '') {
+	public static function fromData(string $uuid, array $data, RelationshipGrantDeclaration $declaration): self|null {
+		$fields  = $declaration->fields;
+		$parties = self::parties(data: $data, fields: $fields);
+		if ($parties === null) {
 			return null;
 		}
+
+		[$from, $to, $type] = $parties;
 
 		$days = self::days(data: $data, fields: $fields);
 		if ($days === null) {
 			return null;
 		}
 
-		return new self(uuid: $uuid, from: $from, to: $to, type: trim($type), start: $days[0], end: $days[1]);
+		return new self(uuid: $uuid, from: $from, to: $to, type: $type, start: $days[0], end: $days[1]);
 	}//end fromData()
 
 	/**
@@ -107,6 +107,40 @@ final class PartyRelationship {
 
 		return [$start, $end];
 	}//end days()
+
+	/**
+	 * The two parties and the type a record names, or null when one of them is missing.
+	 *
+	 * @param array<string, mixed> $data   The record's data.
+	 * @param array<string, mixed> $fields Where the record keeps its fields.
+	 *
+	 * @return array{0: mixed, 1: mixed, 2: string}|null The from party, the to party and the trimmed type.
+	 */
+	private static function parties(array $data, array $fields): array|null {
+		$from = self::reference(value: ($data[$fields['from']] ?? null));
+		$to   = self::reference(value: ($data[$fields['to']] ?? null));
+		$type = self::typeOf(value: ($data[$fields['type']] ?? null));
+		if ($from === null || $to === null || $type === null) {
+			return null;
+		}
+
+		return [$from, $to, $type];
+	}//end parties()
+
+	/**
+	 * The relationship type, trimmed, or null when it is not a non-empty string.
+	 *
+	 * @param mixed $value The type as the record holds it.
+	 *
+	 * @return string|null The type, or null.
+	 */
+	private static function typeOf(mixed $value): string|null {
+		if (is_string($value) === false || trim($value) === '') {
+			return null;
+		}
+
+		return trim($value);
+	}//end typeOf()
 
 	/**
 	 * Whether the relationship runs on this day.

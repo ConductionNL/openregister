@@ -28,7 +28,7 @@ use OCA\OpenRegister\Db\AuditTrail;
 use OCA\OpenRegister\Db\AuditTrail\AuditTrailMapperServices;
 use OCA\OpenRegister\Db\AuditTrailMapper;
 use OCA\OpenRegister\Db\ObjectEntity;
-use OCA\OpenRegister\Service\Object\IntegrityAuditEntry;
+use OCA\OpenRegister\Kernel\Contracts\Core\Audit\IntegrityAuditEntry;
 use OCP\IDBConnection;
 use OCP\IRequest;
 use OCP\IUser;
@@ -43,7 +43,7 @@ use Psr\Log\LoggerInterface;
  * @covers \OCA\OpenRegister\Db\AuditTrailMapper::integrityRow
  * @uses   \OCA\OpenRegister\Db\AuditTrail
  * @uses   \OCA\OpenRegister\Db\ObjectEntity
- * @uses   \OCA\OpenRegister\Service\Object\IntegrityAuditEntry
+ * @uses   \OCA\OpenRegister\Kernel\Contracts\Core\Audit\IntegrityAuditEntry
  * @uses   \OCA\OpenRegister\Db\AuditTrailMapper
  * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */

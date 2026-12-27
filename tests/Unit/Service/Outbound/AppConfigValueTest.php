@@ -8,7 +8,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  *
  * @category Test
- * @package  OCA\OpenRegister\Tests\Unit\Support
+ * @package  OCA\OpenRegister\Tests\Unit\Service\Outbound
  *
  * @author    Conduction Development Team <dev@conduction.nl>
  * @copyright 2026 Conduction B.V.
@@ -19,11 +19,11 @@
 
 declare(strict_types=1);
 
-namespace OCA\OpenRegister\Tests\Unit\Support;
+namespace OCA\OpenRegister\Tests\Unit\Service\Outbound;
 
 // phpcs:disable PEAR.Commenting.FunctionComment.Missing -- arrange/act/assert PHPUnit conventions.
 
-use OCA\OpenRegister\Support\AppConfigValue;
+use OCA\OpenRegister\Service\Outbound\AppConfigValue;
 use OCP\IAppConfig;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
@@ -31,7 +31,7 @@ use RuntimeException;
 /**
  * AppConfigValue.
  *
- * @covers \OCA\OpenRegister\Support\AppConfigValue
+ * @covers \OCA\OpenRegister\Service\Outbound\AppConfigValue
  */
 class AppConfigValueTest extends TestCase {
 

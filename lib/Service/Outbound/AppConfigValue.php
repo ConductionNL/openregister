@@ -9,7 +9,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  *
  * @category Support
- * @package  OCA\OpenRegister\Support
+ * @package  OCA\OpenRegister\Service\Outbound
  *
  * @author    Conduction Development Team <info@conduction.nl>
  * @copyright 2026 Conduction B.V.
@@ -20,7 +20,7 @@
 
 declare(strict_types=1);
 
-namespace OCA\OpenRegister\Support;
+namespace OCA\OpenRegister\Service\Outbound;
 
 use OCP\IAppConfig;
 use Throwable;

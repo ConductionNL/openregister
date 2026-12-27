@@ -12,7 +12,7 @@
  * reached twice before sapp ever sees the bytes.
  *
  * @category  Service
- * @package   OCA\OpenRegister\Support\Pdf
+ * @package   OCA\OpenRegister\Files\Service\File\Pdf
  * @author    Conduction Development Team <info@conduction.nl>
  * @copyright 2026 Conduction B.V.
  * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
@@ -24,7 +24,7 @@
 
 declare(strict_types=1);
 
-namespace OCA\OpenRegister\Support\Pdf;
+namespace OCA\OpenRegister\Files\Service\File\Pdf;
 
 use ddn\sapp\PDFDoc;
 use ddn\sapp\PDFUtilFnc;

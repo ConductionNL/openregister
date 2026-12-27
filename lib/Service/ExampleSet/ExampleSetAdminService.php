@@ -123,26 +123,23 @@ class ExampleSetAdminService implements ExampleSetAdminServiceInterface {
 	/**
 	 * Constructor.
 	 *
-	 * @param ExampleSetAdminPorts       $ports   The catalogue, run record, installer and remover.
-	 * @param ExampleSetAdminRuntime     $runtime App config, job list, lock, crypto, clock and logger.
-	 * @param ExampleSetAdminExtras|null $extras  The optional daily marks, hardening, sign-up routing and seed hooks.
+	 * @param ExampleSetAdminParts   $parts   The catalogue, run record, installer and remover, and the optional helpers.
+	 * @param ExampleSetAdminRuntime $runtime App config, job list, lock, crypto, clock and logger.
 	 *
 	 * @return void
 	 */
 	public function __construct(
-		ExampleSetAdminPorts $ports,
+		ExampleSetAdminParts $parts,
 		private readonly ExampleSetAdminRuntime $runtime,
-		?ExampleSetAdminExtras $extras=null,
 	) {
-		$this->catalogue = $ports->catalogue;
-		$this->record    = $ports->record;
-		$this->installer = $ports->installer;
-		$this->remover   = $ports->remover;
-		$extras        ??= new ExampleSetAdminExtras();
-		$this->daily     = $extras->daily;
-		$this->hardening = $extras->hardening;
-		$this->signUp    = $extras->signUp;
-		$this->seeds     = $extras->seeds;
+		$this->catalogue = $parts->ports->catalogue;
+		$this->record    = $parts->ports->record;
+		$this->installer = $parts->ports->installer;
+		$this->remover   = $parts->ports->remover;
+		$this->daily     = $parts->extras->daily;
+		$this->hardening = $parts->extras->hardening;
+		$this->signUp    = $parts->extras->signUp;
+		$this->seeds     = $parts->extras->seeds;
 		$this->runRecord = new ExampleSetRunRecord();
 	}//end __construct()
 
