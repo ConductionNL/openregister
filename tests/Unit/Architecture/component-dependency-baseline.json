@@ -197,7 +197,6 @@
   "lib/Controller/ExportRunsController.php -> lib/Controller/Support/ExportRunFilters.php",
   "lib/Controller/FlowNodeRunController.php -> lib/Service/Delegation/DelegationRefused.php",
   "lib/Controller/IconController.php -> lib/Service/MdiIconSvgInterface.php",
-  "lib/Controller/ObjectFavouriteController.php -> lib/Controller/Support/ObjectSharingEndpoint.php",
   "lib/Controller/ProcessingLogController.php -> lib/Controller/Support/ProcessingLogAccess.php",
   "lib/Controller/ProcessingLogController.php -> lib/Controller/Support/ProcessingLogPolicy.php",
   "lib/Controller/ProcessingPurposeController.php -> lib/Controller/Support/GdprRegisterAccess.php",

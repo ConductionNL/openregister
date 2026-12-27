@@ -360,6 +360,7 @@ components:
       - ".*/lib/Controller/Support/ObjectRequestParams[.]php"
       - ".*/lib/Controller/Support/ObjectSharingControllerServices[.]php"
       - ".*/lib/Controller/Support/ObjectSharingEndpoint[.]php"
+      - ".*/lib/Controller/Support/ObjectSharingEndpoints[.]php"
       - ".*/lib/Controller/Support/ObjectSharingRequestParams[.]php"
       - ".*/lib/Controller/Support/ObjectShow[.]php"
       - ".*/lib/Controller/Support/ObjectStateControllerServices[.]php"
