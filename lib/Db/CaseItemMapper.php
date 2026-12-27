@@ -49,9 +49,6 @@ use Symfony\Component\Uid\Uuid;
 /**
  * Reads and writes plan items.
  *
- * @SuppressWarnings(PHPMD.TooManyPublicMethods) A mapper's public methods
- * are its query vocabulary, one per distinct question the case layer asks of
- * the table (same reasoning as TaskMapper and FlowRunMapper).
  *
  * @template-extends QBMapper<CaseItem>
  *

@@ -217,12 +217,7 @@ class NotificationDedupeStateMapper extends QBMapper {
 		$sighting = new DedupeSighting(fingerprint: $progress->fingerprint, now: $now, dispatched: $dispatched);
 		$existing = $this->findByKey(key: $key);
 		$entity   = ($existing ?? $this->newState(key: $key, sighting: $sighting));
-		$entity->setFingerprint($progress->fingerprint);
-		$entity->setSeenAt($now);
-		if ($dispatched === true) {
-			$entity->setDispatchedAt($now);
-		}
-
+		self::applySighting(entity: $entity, sighting: $sighting);
 		$entity->setReminderSent($progress->sent);
 		$entity->setReminderStopped($progress->stopped);
 		if ($existing === null) {
@@ -231,6 +226,24 @@ class NotificationDedupeStateMapper extends QBMapper {
 
 		return $this->update(entity: $entity);
 	}//end recordReminder()
+
+	/**
+	 * Note a sighting on a dedup row: its fingerprint, when it was seen and, when it sent, when it dispatched.
+	 *
+	 * @param NotificationDedupeState $entity   The row to update.
+	 * @param DedupeSighting          $sighting The fingerprint, the moment and whether it dispatched.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/notificatie-engine/spec.md
+	 */
+	private static function applySighting(NotificationDedupeState $entity, DedupeSighting $sighting): void {
+		$entity->setFingerprint($sighting->fingerprint);
+		$entity->setSeenAt($sighting->now);
+		if ($sighting->dispatched === true) {
+			$entity->setDispatchedAt($sighting->now);
+		}
+	}//end applySighting()
 
 	/**
 	 * Drop every dedup row tied to an object (used on object purge).

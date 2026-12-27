@@ -123,11 +123,11 @@ class RegisterFilesShareCommand extends Command {
 	}//end requestedConfiguration()
 
 	/**
-	 * The share's permission: `edit` with `--edit`, else `read`.
+	 * The share permission the options ask for: edit with --edit, read otherwise.
 	 *
-	 * @param InputInterface $input The input.
+	 * @param InputInterface $input The command input.
 	 *
-	 * @return string The permission.
+	 * @return string 'edit' or 'read'.
 	 */
 	private static function permissionOf(InputInterface $input): string {
 		if ($input->getOption('edit') === true) {

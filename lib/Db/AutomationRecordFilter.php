@@ -142,19 +142,9 @@ final class AutomationRecordFilter {
 	 * @spec openspec/changes/automation-run-records/specs/notificatie-engine/spec.md
 	 */
 	public static function fromParams(array $params): self {
-		$kind = self::text(value: ($params['kind'] ?? ''));
-		if (in_array($kind, AutomationRecord::KINDS, true) === false) {
-			$kind = '';
-		}
-
-		$limit = (int)($params['limit'] ?? self::DEFAULT_LIMIT);
-		if ($limit <= 0) {
-			$limit = self::DEFAULT_LIMIT;
-		}
-
 		return new self(
 			scope: new AutomationRecordScope(
-				kind: $kind,
+				kind: self::kindOf(params: $params),
 				keyPrefix: self::text(value: ($params['key'] ?? '')),
 				schema: self::text(value: ($params['schema'] ?? '')),
 				object: self::text(value: ($params['object'] ?? ''))
@@ -163,9 +153,41 @@ final class AutomationRecordFilter {
 				since: self::moment(value: ($params['since'] ?? null)),
 				until: self::moment(value: ($params['until'] ?? null))
 			),
-			page: new AutomationRecordPage(limit: min($limit, self::MAX_LIMIT), offset: max(0, (int)($params['offset'] ?? 0)))
+			page: self::pageOf(params: $params)
 		);
 	}//end fromParams()
+
+	/**
+	 * The record kind asked for; an unknown kind reads as none.
+	 *
+	 * @param array<string, mixed> $params The query parameters.
+	 *
+	 * @return string The kind, or '' for every kind.
+	 */
+	private static function kindOf(array $params): string {
+		$kind = self::text(value: ($params['kind'] ?? ''));
+		if (in_array($kind, AutomationRecord::KINDS, true) === false) {
+			return '';
+		}
+
+		return $kind;
+	}//end kindOf()
+
+	/**
+	 * The page asked for: a limit of zero or less is the default, a larger one is capped, a negative offset is zero.
+	 *
+	 * @param array<string, mixed> $params The query parameters.
+	 *
+	 * @return AutomationRecordPage The page.
+	 */
+	private static function pageOf(array $params): AutomationRecordPage {
+		$limit = (int)($params['limit'] ?? self::DEFAULT_LIMIT);
+		if ($limit <= 0) {
+			$limit = self::DEFAULT_LIMIT;
+		}
+
+		return new AutomationRecordPage(limit: min($limit, self::MAX_LIMIT), offset: max(0, (int)($params['offset'] ?? 0)));
+	}//end pageOf()
 
 	/**
 	 * A filter from the outcome route's parameters: `keyPrefix` names the key

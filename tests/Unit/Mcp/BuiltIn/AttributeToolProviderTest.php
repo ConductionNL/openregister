@@ -344,6 +344,37 @@ class AttributeToolProviderTest extends TestCase {
 
 	}//end testGetToolsForwardsDeclaredReachAndOmitsAnUndeclaredOne()
 
+	// ── getTools: descriptor shape ───────────────────────────────────
+
+	public function testTheDescriptorKeepsItsKeyOrderAndDropsANullOutputSchema(): void {
+		$entry = [
+			'annotations' => ['citizenIntake' => true],
+			'subject' => 'lead',
+			'scope' => 'read',
+			'readOnlyHint' => true,
+			'outputSchema' => null,
+			'inputSchema' => ['type' => 'object'],
+			'description' => 'Reads a lead.',
+			'name' => 'readLead',
+			'id' => 'pipelinq.readLead',
+			'title' => 'Read a lead',
+			'instance' => new \stdClass(),
+			'method' => 'readLead',
+		];
+
+		$tools = $this->provider([$entry])->getTools();
+
+		$this->assertSame(
+			['id', 'name', 'description', 'inputSchema', 'readOnlyHint', 'scope', 'subject', 'annotations', 'title'],
+			array_keys($tools[0])
+		);
+
+		$entry['outputSchema'] = ['type' => 'object'];
+		$tools = $this->provider([$entry])->getTools();
+		$this->assertSame('outputSchema', array_keys($tools[0])[4], 'a set output schema follows the input schema');
+
+	}//end testTheDescriptorKeepsItsKeyOrderAndDropsANullOutputSchema()
+
 	// ── getTools: declared annotations (REQ-ATTR-007) ────────────────
 
 	public function testGetToolsForwardsDeclaredAnnotationsAndOmitsAnEmptyMap(): void {
