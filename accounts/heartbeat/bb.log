@@ -1117,3 +1117,5 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 - 2026-12-27T21:36:36Z bb-3 end ConductionNL/pipelinq#5945 six coupling slices (PRs 6262-6264, 6265-6269 minus none), hermiq#2657 template and version bump pushed, 7 reviews approved
 - 2026-12-27T21:36:36Z bb-3 run-end 39m reason:other: review queue empty and every remaining ready story needs a live stack or is another worker's claim stories:ConductionNL/pipelinq#5945,ConductionNL/hermiq#2657
 2026-12-27T21:43:15Z bb-1 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-27T22:04:21Z bb-1 end ConductionNL/shillinq#4474 PR 4825 opened
+- 2026-12-27T22:04:21Z bb-1 run-end 35m reason:other: story built and PR opened, run ended after this one story stories:ConductionNL/shillinq#4474
