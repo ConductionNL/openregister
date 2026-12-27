@@ -577,3 +577,7 @@ pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=prese
 2026-12-26T23:50:37Z rc-4 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
 2026-12-26T23:59:20Z rc-8 end ConductionNL/openregister#16955 PR #17860: three Export units under the complexity bound; reviews: shillinq#4431 FIXED, portaliq#5450 APPROVE, pipelinq#5828 APPROVE, openregister#17837 APPROVE, buildiq#2670 APPROVE, pipelinq#5844 FIXED
 - 2026-12-26T23:59:20Z rc-8 run-end 39m reason:other: review queue emptied, one refactoring slice built, 45 minutes nearly used stories:ConductionNL/shillinq#4431,ConductionNL/portaliq#5450,ConductionNL/pipelinq#5828,ConductionNL/openregister#17837,ConductionNL/buildiq#2670,ConductionNL/pipelinq#5844,ConductionNL/openregister#16955
+2026-12-27T00:02:48Z rc-6 start
+- pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
+2026-12-27T00:07:21Z rc-6 end ConductionNL/launchpad#4672 slice PR #4797 (3 admin-templates scenarios linked)
+- 2026-12-27T00:07:21Z rc-6 run-end 33m reason:other: one slice built, remaining ladder items held by sibling workers or needing a browser stories:ConductionNL/launchpad#4672
