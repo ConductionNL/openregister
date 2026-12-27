@@ -48,6 +48,8 @@ use OCA\OpenRegister\Db\QueryPage;
  * @SuppressWarnings(PHPMD.TooManyPublicMethods) Data-mapper surface: each method is one
  *   query over openregister_chunks (counts, source lookups, work queues, keyword search);
  *   splitting the mapper would scatter the table's query surface without reducing complexity.
+ * @SuppressWarnings(PHPMD.TooManyMethods)           Interim: on main before #17398 touched this class; #17019 works it off.
+ * @SuppressWarnings(PHPMD.ExcessiveClassComplexity) Interim: on main before #17398 touched this class; #17019 works it off.
  */
 class ChunkMapper extends QBMapper implements ChunkMapperInterface, ChunkIndexOverviewInterface, ChunkStoreInterface {
 

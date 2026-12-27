@@ -68,6 +68,7 @@ use OCA\OpenRegister\Kernel\Contracts\TextEntityDetectorInterface;
  *
  * @SuppressWarnings(PHPMD.CouplingBetweenObjects)   Entity recognition integrates multiple extraction strategies
  * @SuppressWarnings(PHPMD.ExcessiveClassComplexity) Multiple detection strategies require per-strategy methods
+ * @SuppressWarnings(PHPMD.TooManyMethods)           Interim: on main before #17398 touched this class; #17019 works it off.
  *
  * @spec openspec/specs/text-extraction/spec.md#requirement-file-and-object-chunk-extraction-lifecycle
  */
@@ -375,16 +376,29 @@ class EntityRecognitionHandler implements TextEntityDetectorInterface {
 	 * @return Chunk[]
 	 */
 	private function contentChunks(EntityExtractionRequest $request): array {
-		// An object's chunks are keyed by its uuid: its numeric id may name another table's object too.
-		$chunks = $request->objectUuid !== null
-			? $this->stores->chunkMapper->findByObjectUuid(objectUuid: $request->objectUuid)
-			: $this->stores->chunkMapper->findBySource(sourceType: $request->sourceType, sourceId: $request->sourceId);
+		$chunks = $this->sourceChunks(request: $request);
 
 		return array_filter(
 			$chunks,
 			fn ($chunk) => $chunk->getChunkIndex() !== -1
 		);
 	}//end contentChunks()
+
+	/**
+	 * Every chunk of the request's source: an object's by its uuid when the request names it, since its numeric id
+	 * may name another table's object too; otherwise by source type and id.
+	 *
+	 * @param EntityExtractionRequest $request The source.
+	 *
+	 * @return Chunk[]
+	 */
+	private function sourceChunks(EntityExtractionRequest $request): array {
+		if ($request->objectUuid !== null) {
+			return $this->stores->chunkMapper->findByObjectUuid(objectUuid: $request->objectUuid);
+		}
+
+		return $this->stores->chunkMapper->findBySource(sourceType: $request->sourceType, sourceId: $request->sourceId);
+	}//end sourceChunks()
 
 	/**
 	 * Extract the run's current chunk and add its results to the totals; a failure is logged and skipped.
