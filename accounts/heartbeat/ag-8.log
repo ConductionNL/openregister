@@ -1,0 +1,313 @@
+2026-12-22T05:10:47Z ag-8 start
+2026-12-22T05:41:05Z ag-8 end iafc-iq-sync-fixes item30 on #5017, item14 OR#16655 + iq branch
+2026-12-22T05:45:32Z ag-8 end dossiq-autoclose-memory dossiq#10232 draft (steps 1-2)
+- 2026-12-22T05:45:32Z ag-8 run-end 34m reason:other: ~45m reached after two lanes; dossiq lane next steps (time budget, other jobs) do not fit the remaining minutes lanes:iafc-iq-sync-fixes,dossiq-autoclose-memory
+2026-12-22T05:45:42Z ag-8 correction: run-end above was premature (34m, not 45); continuing dossiq-autoclose-memory step 5
+2026-12-22T05:46:08Z ag-8 end dossiq-autoclose-memory step 5 surveyed on dossiq#10232
+- 2026-12-22T05:46:08Z ag-8 run-end 35m reason:other: two lanes worked (integriq#5017 item 30, openregister#16655 + iq branch item 14, dossiq#10232 draft); next dossiq steps need a fresh run lanes:iafc-iq-sync-fixes,dossiq-autoclose-memory
+2026-12-22T06:10:23Z ag-8 start
+2026-12-22T06:10:48Z ag-8 end integriq-github-app-connection-1220 still waiting on Ruben (5.1)
+2026-12-22T06:34:30Z ag-8 end iafc-synced-notes #16643 main merged + 4c-ii pushed
+2026-12-22T06:35:02Z ag-8 start or-phpmd-static
+2026-12-22T06:42:54Z ag-8 end or-phpmd-static #16562 main merged, CI rerunning
+- 2026-12-22T06:43:10Z ag-8 run-end 33m reason:other: two lanes done (iafc-synced-notes: #16643 main merged + 4c-ii pushed, only 2b left; or-phpmd-static: #16562 main merged, waits on CI); integriq-github-app-connection-1220 still waits on Ruben (refreshed); every other free prio 0-1 lane has a waiting file or needs a laptop measure, and ~12 min cannot reach a verified push on a new openregister lane (Flow suite alone takes 4 min) lanes:integriq-github-app-connection-1220,iafc-synced-notes,or-phpmd-static
+2026-12-22T07:10:34Z ag-8 start
+2026-12-22T07:28:30Z ag-8 end iafc-merge-train #16641 conflict fixed, #16649 withdrawn
+2026-12-22T07:34:12Z ag-8 end iafc-ncvue-release #3643 near green
+2026-12-22T07:36:20Z ag-8 end iafc-or-hygiene G1+G2 on #16641, G3 analysed
+- 2026-12-22T07:36:20Z ag-8 run-end 25m reason:other: three lanes passed (iafc-merge-train: #16641 conflict fixed, #16649 withdrawn, footers stripped; iafc-ncvue-release: #3643 near green; iafc-or-hygiene: Group G reds on #16641, item 3 analysed), rest of free prio 0-1 lanes have fresh waiting files or need stacks/Ruben lanes:iafc-merge-train,iafc-ncvue-release,iafc-or-hygiene
+- 2026-12-22T07:37:08Z ag-8 run-end 26m reason:other: (supersedes the 07:36 line) G3 code fix not started: FlowLocator is over phpmd limits, the right place is a mapper sweep, too big for the minutes left; nextcloud-vue#3643 still running its last check; every other free prio 0-2 lane is fresh (or-phpmd-size done by cc-8 07:13), waiting on Ruben/laptop, or needs a portal stack lanes:iafc-merge-train,iafc-ncvue-release,iafc-or-hygiene
+2026-12-22T08:11:01Z ag-8 start
+2026-12-22T08:44:48Z ag-8 end iafc-eboekhouden task 5 pull flow + README pushed (e99be1ac1), check:strict green; waits on #5018
+- 2026-12-22T08:45:03Z ag-8 run-end 36m reason:other: iafc-eboekhouden reached its milestone (task 5 pull flow + README + slug fix, full check:strict 15,450 green, pushed; PR waits on integriq#5018); ~9 min left cannot reach a verified push on another lane (integriq composer + check:strict alone took 30 min); integriq-github-app-connection-1220 still waits on Ruben (refreshed) lanes:integriq-github-app-connection-1220,iafc-eboekhouden
+2026-12-22T09:11:42Z ag-8 start
+2026-12-22T09:27:42Z ag-8 end iafc-run-log-size #16432 updated (main merged, narrow writeSubjects, tests green)
+2026-12-22T09:39:45Z ag-8 end iafc-or-hygiene openregister#16677 expression refusal at save
+- 2026-12-22T09:41:44Z ag-8 run-end 32m reason:other: two lanes passed (iafc-run-log-size: openregister#16432 main merged + narrow writeSubjects so the repair no longer re-fires terminal events; iafc-or-hygiene: openregister#16677 expression refusal at flow save; both psalm/phpcs/tests green locally); next or-hygiene item B37 needs NoteService (at phpmd class limit), too big for the minutes left lanes:iafc-run-log-size,iafc-or-hygiene
+2026-12-22T10:10:28Z ag-8 start
+2026-12-22T10:45:19Z ag-8 end iafc-notes-adopt-truncated openregister#16686 + integriq#5027
+- 2026-12-22T10:45:19Z ag-8 run-end 36m reason:other: lane finished (openregister#16686, integriq#5027 open and locally green); ~9 min left, too few for another lane's verified push lanes:iafc-notes-adopt-truncated
+2026-12-22T11:10:30Z ag-8 start
+2026-12-22T11:41:42Z ag-8 end portal-boards-commonground-1220 portaliq#4908 READY (register bump + PtInvoices table heads)
+2026-12-22T11:44:25Z ag-8 run-end 35m reason:other: one lane done, next stack lane leased, too little time left lanes:portal-boards-commonground-1220
+2026-12-22T12:10:39Z ag-8 start
+2026-12-22T12:11:27Z ag-8 end coordinator decided 1, handled 1, health unchanged
+2026-12-22T12:57:03Z ag-8 end or-phpmd-size #16491 conflict resolved and pushed; size: no new class this run
+- 2026-12-22T12:57:03Z ag-8 run-end 48m reason:goal-done lanes:coordinator,or-phpmd-size
+2026-12-22T13:10:21Z ag-8 start
+2026-12-22T13:11:39Z ag-8 end or-phpmd-static waiting (#16562 reds inherited)
+2026-12-22T13:12:11Z ag-8 end coordinator decided 1, health unchanged
+2026-12-22T13:22:54Z ag-8 end or-schema-sources-l1 L1.5 RefResolver pushed 3b52b73f
+- 2026-12-22T13:22:54Z ag-8 run-end 12m reason:other: about 45+ minutes used; or-schema-sources-l1 reached a pushed milestone (L1.5 resolver), the plan/batch half needs its own run lanes:widget-chrome-1218(waiting refreshed),or-phpmd-static(waiting, #16562 reds all main's),coordinator(1 decided),or-schema-sources-l1
+2026-12-22T13:23:07Z ag-8 CORRECTION previous run-end line premature (12m); continuing or-schema-sources-l1
+2026-12-22T13:41:02Z ag-8 end or-schema-sources-l1 head 1ca22732 (L1.5 batch, L1.7, L1.9 repair, component map)
+- 2026-12-22T13:41:02Z ag-8 run-end 30m reason:other: or-schema-sources-l1 reached a clean pushed milestone (6 commits, head 1ca22732); the next unit (L1.8 import route + controller services split) needs a full run lanes:widget-chrome-1218(waiting),or-phpmd-static(waiting),coordinator(1 decided),or-schema-sources-l1
+2026-12-22T14:11:21Z ag-8 start
+2026-12-22T14:12:19Z ag-8 end coordinator ratchet note handled, health unchanged
+2026-12-22T14:56:55Z ag-8 end or-phpmd-size size: 405->405 (scan only, unclaimed list in app-state)
+- 2026-12-22T14:56:55Z ag-8 run-end 46m reason:other: or-phpmd-size scan used the rest of the hour (git fetch of full history stalled 10 min, full phpmd run 32 min); unclaimed class list in app-state for the next run lanes:coordinator(ratchet note handled),or-phpmd-size(scan)
+2026-12-22T15:10:28Z ag-8 start
+2026-12-22T15:14:00Z ag-8 end integriq-github-app-connection-1220 still waiting on Ruben (5.1)
+2026-12-22T15:27:05Z ag-8 end iafc-eboekhouden-followups integriq#5055 ready (login CallLog row)
+2026-12-22T16:06:08Z ag-8 end iafc-or-hygiene openregister#16746 draft (D gap)
+- 2026-12-22T16:06:08Z ag-8 run-end 56m reason:goal-done-next-app-taken (two lanes worked; at 56m, past the 45-minute mark) lanes:integriq-github-app-connection-1220(waiting refreshed),iafc-eboekhouden-followups(done, integriq#5055 READY),iafc-or-hygiene(openregister#16746 draft)
+2026-12-22T16:11:25Z ag-8 start
+2026-12-22T16:43:07Z ag-8 end or-schema-sources-l1 L1.10 + source-update pushed c38b78ce3 (no PR yet)
+- 2026-12-22T16:43:33Z ag-8 run-end 32m reason:other: L1 slice done and pushed at 32m; the next L1 item (reimport through the provider, apply path with acknowledgeBreaking/changeNotice) does not fit the remaining ~10 minutes with its checks, so it is left as the first open item for the next run lanes:or-schema-sources-l1(c38b78ce3 pushed, no PR)
+2026-12-22T17:10:57Z ag-8 start
+2026-12-22T17:19:49Z ag-8 end or-phpmd-coupling CouplingBetweenObjects: 1->0 on touched (openregister#16751)
+2026-12-22T17:37:17Z ag-8 end portal-boards-conduction-1220 portaliq#4927 rendered + READY
+- 2026-12-22T17:38:51Z ag-8 run-end 28m reason:other: two lanes finished (openregister#16751 ObjectRelationService CBO 16->ok; portaliq#4927 rendered + READY, jc-8 rendered it in parallel); the remaining free lanes each need more than the ~10 minutes left: OasService CBO split (plan written, two runs), or-schema-sources-l1 next item (reimport + apply path), conduction-boards-gap needs the Docker demo measure; perf-dialogs-alias now waits on a nextcloud-vue release; merge train leased by cc-8 (integriq#5056 is dirty after humaniq#1683 merged) lanes:or-phpmd-coupling(openregister#16751),portal-boards-conduction-1220(portaliq#4927 READY),thematiq-css-consolidation(waiting #3687),perf-dialogs-alias-1222(waiting release)
+2026-12-22T18:10:54Z ag-8 start
+2026-12-22T18:45:27Z ag-8 end portal-boards-conduction-1220 READY portaliq#4916 + #4934 (PtTicket Afspraak paused sentence)
+- 2026-12-22T18:45:34Z ag-8 run-end 34m reason:other: lane released at 34m with two PRs READY; the next free lane needs a stack or a clone that would not finish before the hour lease ends lanes:portal-boards-conduction-1220
+2026-12-22T19:11:39Z ag-8 start
+2026-12-22T19:37:24Z ag-8 end portal-boards-commonground-1220 READY portaliq#4926 (main merged) + #4934 rebumped 0.238.0
+- 2026-12-22T19:37:24Z ag-8 run-end 25m reason:other: #4926 un-conflicted and #4934 given a distinct register version, both READY; the next commonground gap (PtTickets Behandelaar, list+detail layout) needs the seeded stack render that does not fit the ~15 minutes left lanes:portal-boards-commonground-1220(portaliq#4926,#4934)
+2026-12-22T20:11:17Z ag-8 start
+2026-12-22T20:15:45Z ag-8 end portal-intern-client-1222 draft workspace-demo#367, real-stack test pending
+- 2026-12-22T20:15:45Z ag-8 run-end 35m reason:other: lane at a natural checkpoint (draft PR pushed, real-stack test is a full stack build that does not fit the remaining minutes) lanes:portal-intern-client-1222
+2026-12-22T21:10:16Z ag-8 start
+2026-12-22T21:46:39Z ag-8 end or-schema-sources-l1 READY openregister#16763
+- 2026-12-22T21:46:39Z ag-8 run-end 39m reason:other: lane finished (READY #16763) at 39m, no other lane fits the remaining ~6 minutes lanes:or-schema-sources-l1
+2026-12-22T23:11:19Z ag-8 start
+2026-12-22T23:18:16Z ag-8 end iafc-merge-train pass, #5071 vs #5066 conflict noted
+2026-12-22T23:42:26Z ag-8 end portal-boards-commonground-1220 no PR; stack recipe + remaining PtStart gaps recorded
+2026-12-22T23:43:19Z ag-8 end jira-data-completeness-1220 + portal-signed-in-load-1222 checks, still waiting
+- 2026-12-22T23:43:19Z ag-8 run-end 32m reason:other: iafc-merge-train pass done (integriq#5071 vs #5066 conflict noted), portal-boards-commonground-1220 stack + signed-in render working but the remaining PtStart gaps need a stackiq schema + seed change that does not fit the ~10 min left; two waiting lanes re-checked lanes:iafc-merge-train,portal-boards-commonground-1220,jira-data-completeness-1220,portal-signed-in-load-1222
+2026-12-23T00:10:36Z ag-8 start
+2026-12-23T00:50:11Z ag-8 end iafc-string-readback openregister#16806 opened
+- 2026-12-23T00:51:49Z ag-8 run-end 43m reason:goal-done lane finished at 43m, too little left for a second lane (lost ~8m to a hung shallow-clone fetch) lanes:iafc-string-readback
+2026-12-23T01:10:48Z ag-8 start
+2026-12-23T01:11:44Z ag-8 end coordinator HEALTH unchanged
+2026-12-23T01:12:17Z ag-8 end thematiq-css-consolidation waits on #3711
+2026-12-23T01:17:03Z ag-8 end or-phpmd-size-2 withdrew #16653 (superseded), no new PR (CI queue backlog)
+- 2026-12-23T01:17:03Z ag-8 run-end 33m reason:other: coordinator pass had nothing to decide; thematiq-css-consolidation waits on #3711 CI; lost app-dossiq race to cb-6; or-phpmd-size-2 only had the superseded #16653 to clear and a new refactor PR would add to ~120 phpmd PRs stuck in the CI queue (composer setup ~20 min, could not reach a verified push in the time left) lanes:coordinator,thematiq-css-consolidation(waiting),or-phpmd-size-2
+2026-12-23T02:12:21Z ag-8 start
+2026-12-23T02:12:55Z ag-8 end iafc-run-log-size still waiting
+2026-12-23T02:13:25Z ag-8 end iafc-merge-train pass, 10 open none conflicting
+2026-12-23T02:18:16Z ag-8 end launchpad-budget-red-1219 DRAFT launchpad#4618, proof 51226649653
+- 2026-12-23T02:18:16Z ag-8 run-end 45m reason:other: 45 min used lanes:iafc-run-log-size,iafc-merge-train,launchpad-budget-red-1219
+2026-12-23T03:11:02Z ag-8 start
+2026-12-23T03:11:48Z ag-8 end coordinator decisions 3, health unchanged
+2026-12-23T03:24:57Z ag-8 end launchpad-budget-red-1219 waiting on dispatch 51230530688
+2026-12-23T03:28:01Z ag-8 end app-openregister openregister#16819
+2026-12-23T03:50:38Z ag-8 end mijn-conduction-build-r2-1222 #4956 render prepared, not done
+- 2026-12-23T03:50:38Z ag-8 run-end 40m reason:other: under 5 min left after the #4956 stack, not enough for a fresh reseed and render lanes:coordinator,launchpad-budget-red-1219(waiting),app-openregister(#16819),mijn-conduction-build-r2-1222
+2026-12-23T04:10:18Z ag-8 start
+2026-12-23T04:11:01Z ag-8 end coordinator keepiq QUESTION decided, health unchanged
+2026-12-23T04:31:10Z ag-8 end cov-shillinq-a-m scenarios:1344->1331 PR shillinq#4155
+2026-12-23T04:32:11Z ag-8 end cov-shillinq-n-z scenarios:257->257 nothing honest to link
+2026-12-23T04:37:04Z ag-8 end cov-portaliq-n-z scenarios:367->363 PR portaliq#4968
+- 2026-12-23T04:37:04Z ag-8 run-end 45m reason:goal-done-next-app-taken then time up (45 min reached) lanes:coordinator,cov-shillinq-a-m(shillinq#4155),cov-shillinq-n-z(nothing honest),cov-portaliq-n-z(portaliq#4968)
+2026-12-23T06:10:03Z ag-8 start
+2026-12-23T06:36:45Z ag-8 end portal-boards-commonground-1220 READY portaliq#4976 (PtTickets conversation)
+- 2026-12-23T06:36:45Z ag-8 run-end 29m reason:other: lane milestone reached (PR READY + rendered) with 16 min left, too short to stand up a new lane's stack; no free lane without its own setup lanes:portal-boards-commonground-1220
+2026-12-23T07:10:33Z ag-8 start
+2026-12-23T07:32:25Z ag-8 end app-portaliq green:#4980 open (schema-l10n), phpmd already clean scenarios:460->431 perf:0 sig:0
+2026-12-23T07:36:34Z ag-8 end app-opencatalogi green:n/a (main fixes #3855 by others) scenarios:86->81 perf:0 sig:0
+- 2026-12-23T07:36:34Z ag-8 run-end 26m reason:other: every free lane is waiting (fresh waiting files), leased, or app-* saturated; portaliq and opencatalogi each have this run's one PR per target branch, and the remaining unlinked scenarios need new UI tests (vitest/renderSfc or Playwright with a stack) that do not fit the time left lanes:app-portaliq,app-opencatalogi
+2026-12-23T07:38:08Z ag-8 end app-portaliq scenarios:460->428 (1 new test)
+- 2026-12-23T07:38:08Z ag-8 run-end 27m reason:other: supersedes the earlier run-end line; portaliq and opencatalogi linkable scenarios exhausted (remaining need new UI tests or show spec drift), every other free lane waits or is saturated lanes:app-portaliq,app-opencatalogi
+- 2026-12-23T07:39:38Z ag-8 run-end 29m reason:other: supersedes both earlier run-end lines; portaliq easy links exhausted and each further scenario now needs a new UI test of several minutes; every other free lane waits on Ruben/merges or is saturated lanes:app-portaliq,app-opencatalogi
+2026-12-23T10:12:17Z ag-8 start
+2026-12-23T10:24:20Z ag-8 end portal-boards-commonground-1220 READY portaliq#4990 (reply help names the ticket's handler); next PtTickets item needs pipelinq approve/close actions
+2026-12-23T10:25:02Z ag-8 start iafc-openregister-main-green
+2026-12-23T10:44:24Z ag-8 end iafc-openregister-main-green READY openregister#16834; #16777 merged main; main green waits on #16829 #16823 #16834 #16572
+2026-12-23T10:44:24Z ag-8 run-end 36m reason:other: lanes at merge waits lanes:portal-boards-commonground-1220,iafc-openregister-main-green
+2026-12-23T11:10:39Z ag-8 start
+2026-12-23T11:30:45Z ag-8 end portal-boards-conduction-1220 READY portaliq#4994 #4997 (PtEnvironment app count + maintenance card)
+2026-12-23T11:40:10Z ag-8 end app-learniq green:covered-by-laptop scenarios:278->278 perf:0 sig:0 (3 scenarios look unbuilt, see app-state)
+- 2026-12-23T11:40:10Z ag-8 run-end 30m reason:other: portaliq lane used its PR budget (READY #4994, #4997, branch feature/maintenance-card-window-range pushed for next run), app-versioniq DONE, app-learniq remaining scenarios browser-only or unbuilt; higher lanes paused/waiting lanes:portal-boards-conduction-1220,app-versioniq,app-learniq
+2026-12-23T13:10:02Z ag-8 start
+2026-12-23T13:24:58Z ag-8 end iafc-eboekhouden-booking READY shillinq#4177 (8.3c3d1 VAT code ledger links)
+- 2026-12-23T13:24:58Z ag-8 run-end 45m reason:other: estimated, clock unreliable; composer from source + gates used the run lanes:iafc-eboekhouden-booking
+2026-12-23T15:11:19Z ag-8 start
+2026-12-23T15:36:29Z ag-8 end app-dossiq green:laptop-owned scenarios:covered 2118->2052 perf:0 sig:0
+2026-12-23T16:11:03Z ag-8 start
+2026-12-23T16:29:27Z ag-8 end widget-subscriptions-1223 launchpad#4631 nc-vue#3655 ready
+- 2026-12-23T16:29:53Z ag-8 run-end 42m reason:context-full (container clock reads ~20m, unreliable; estimated) lane widget-subscriptions-1223 to READY launchpad#4631 + nextcloud-vue#3655; next free lane widget-chrome-1218 still waits on the laptop measure lanes:widget-subscriptions-1223
+2026-12-23T17:09:38Z ag-8 start
+2026-12-23T17:21:40Z ag-8 end iafc-eboekhouden-booking integriq#5105 open; 5.2 ticked
+- 2026-12-23T17:21:40Z ag-8 run-end 45m reason:goal-done-next-app-taken (run time reached after one lane; integriq#5105 opened) lanes:iafc-eboekhouden-booking
+2026-12-23T18:10:58Z ag-8 start
+2026-12-23T18:40:28Z ag-8 end app-dossiq green:yes(covered: ratchet fixed on main head, package budget in draft #10037) scenarios:unchanged perf:0 sig:7 dedups in #10322
+- 2026-12-23T18:40:28Z ag-8 run-end 30m reason:context-full lanes:app-dossiq
+2026-12-23T19:12:16Z ag-8 start
+2026-12-23T19:12:49Z ag-8 end zuiddrecht-seed-upgrade-path-1223 done (both PRs merged; pin bump coordinator)
+2026-12-23T19:38:22Z ag-8 end jira-data-completeness-1220 #16492 phpmd fix pushed, READY
+2026-12-23T19:39:37Z ag-8 run-end 29m
+2026-12-23T20:11:02Z ag-8 start
+2026-12-23T20:23:28Z ag-8 end or-main-gates-security-1223 gate7 4->0 on .github#1159, waits merge
+- 2026-12-23T20:23:28Z ag-8 run-end 41m reason:other: lane goal done (pushed, waits merge), too little time left for another lane setup lanes:or-main-gates-security-1223
+2026-12-23T21:11:14Z ag-8 start
+2026-12-23T21:17:42Z ag-8 end or-main-gates-spec-1223 READY openregister#16902 .github#1162
+- 2026-12-23T21:17:42Z ag-8 run-end 45m reason:other: estimated, container clock unreliable (reads ~7m); lane pushed to two READY PRs, too little left for another lane setup lanes:or-main-gates-spec-1223
+2026-12-23T22:11:40Z ag-8 start
+2026-12-23T22:31:25Z ag-8 end zuiddrecht-seed-upgrade-path-1223 OR#16909 +defer step
+2026-12-23T22:35:35Z ag-8 end app-integriq integriq#5113
+- 2026-12-23T22:35:35Z ag-8 run-end 45m reason:other: estimated ~45m (container clock unreliable); zuiddrecht defer step pushed to OR#16909, integriq#5113 opened lanes:zuiddrecht-seed-upgrade-path-1223,app-integriq
+2026-12-23T23:11:48Z ag-8 start
+2026-12-23T23:13:42Z ag-8 end coordinator decisions+health
+2026-12-23T23:15:02Z ag-8 end app-dossiq green:yes(covered) scenarios:- perf:0 sig:0 (QUESTION mandate escalation drift)
+- 2026-12-23T23:15:15Z ag-8 run-end ~40m reason:other: estimated (container clock unreliable); coordinator pass done, app-dossiq build goal blocked by a spec-drift QUESTION (no honest build left without the decision), too little of the hour left for another app setup (composer ~12 min) lanes:coordinator,app-dossiq
+2026-12-24T00:10:35Z ag-8 start
+2026-12-24T00:11:01Z ag-8 end hub-github-dossiq-twoway-sync-1219 recheck: waits on Ruben 5.2
+2026-12-24T00:11:29Z ag-8 end coordinator decisions+health
+2026-12-24T00:13:06Z ag-8 end app-humaniq/integriq survey: no buildable OpenSpec task (humaniq UPA/IPTO need third-party specs; integriq iafc program in its own lanes)
+2026-12-24T00:28:14Z ag-8 end app-keepiq keepiq#2426 READY (about-first fix + 2.3 e2e)
+2026-12-24T00:39:19Z ag-8 end app-keepiq keepiq#2426 READY (b14c9a60)
+- 2026-12-24T00:39:19Z ag-8 run-end 28m(clock; uptime suggests ~10m more) reason:other: push budget for keepiq#2426 used and the remaining 2.1 board items need a design read; every priority 1-2 lane rechecked as waiting on unmerged PRs lanes:hub-github-dossiq-twoway-sync-1219(recheck),coordinator,or-schema-sources-l3(recheck),app-keepiq
+2026-12-24T01:12:14Z ag-8 start
+2026-12-24T01:48:36Z ag-8 end portal-boards-conduction-1220 READY portaliq#5043
+2026-12-24T04:10:34Z ag-8 start
+2026-12-24T04:11:45Z ag-8 end coordinator decided shillinq 3.1 + OR aggregate refresh; health unchanged
+2026-12-24T04:24:19Z ag-8 end app-filinq green:promo #2988 fixed by #3074 (pending merge) scenarios:- perf:0 sig:6 classes split
+2026-12-24T04:24:29Z ag-8 run-end ~45m
+2026-12-24T05:11:17Z ag-8 start
+2026-12-24T05:39:33Z ag-8 end or-main-gates-contracts-1223 #16856 combined with #16899 (READY), #16937 FlowHopAudit phpmd (READY)
+2026-12-24T05:41:19Z ag-8 run-end 30m
+2026-12-24T06:10:56Z ag-8 start
+2026-12-24T06:12:06Z ag-8 end or-main-gates-contracts-1223 waiting on .github#1155 + openregister#16856 merge
+2026-12-24T06:40:33Z ag-8 end app-shillinq READY shillinq#4213
+2026-12-24T06:45:48Z ag-8 end app-shillinq READY shillinq#4213 + #4214
+- 2026-12-24T06:45:48Z ag-8 run-end 35m reason:other: two shillinq PRs pushed (build #4213, refactor #4214) at ~35m; one more unit would not reach a verified push before the 45m mark lanes:or-main-gates-contracts-1223(waiting on .github#1155+openregister#16856),app-shillinq
+2026-12-24T09:11:07Z ag-8 start
+2026-12-24T09:22:12Z ag-8 end app-decidiq PR #3232 (REQ-MSM-003 absolute majority, CI queued) + #3233 merged (SIG)
+2026-12-24T09:24:41Z ag-8 end app-stackiq promotion #3009 unblocked
+2026-12-24T09:30:23Z ag-8 end app-hermiq #2469 confirmed superseded (WITHDRAWN line), nothing buildable
+- 2026-12-24T09:30:23Z ag-8 run-end 45m reason:other: about the hour used (container clock runs slow, wall time longer than the 18m it shows); decidiq#3232 built (CI queued), decidiq#3233 + stackiq#3014 merged, stackiq promotion #3009 unblocked lanes:app-decidiq,app-stackiq,app-hermiq
+2026-12-24T10:10:49Z ag-8 start
+2026-12-24T10:28:55Z ag-8 end ConductionNL/integriq#5156 phpmd + security folded into #5157 (head 88a86c9e), queued READY
+2026-12-24T10:36:33Z ag-8 end ConductionNL/launchpad#4657 #4650 ratchet reds fixed in parallel by another session; released
+- 2026-12-24T10:36:33Z ag-8 run-end 45m reason:other: about the hour used (container clock runs slow); integriq#5156 all tasks done in #5157 (READY queued), launchpad#4657 released to the parallel session stories:ConductionNL/integriq#5156,ConductionNL/launchpad#4657
+2026-12-24T12:14:35Z ag-8 start
+2026-12-24T12:37:44Z ag-8 end ConductionNL/hydra#869 integriq#5201 non-draft, main merged in, READY queued; released
+2026-12-24T12:37:44Z ag-8 end ConductionNL/openregister#17001 refined to ready, built as draft openregister#17051 (test not yet run); released
+- 2026-12-24T12:37:44Z ag-8 run-end 50m reason:other: about the hour used (container clock runs slow); one story driven to READY, one refined and built as a draft stories:ConductionNL/hydra#869,ConductionNL/openregister#17001
+2026-12-24T13:11:49Z ag-8 start
+2026-12-24T13:32:40Z ag-8 end ConductionNL/openregister#17001 test ran (6/6, MagicMapper 3197 OK), empty-block scenario corrected, 2.2 moved to buildiq#2607, 3.3 withdrawn; ready PR openregister#17059 replaces draft #17051; released
+2026-12-24T13:32:40Z ag-8 end ConductionNL/openregister#17044 already built in openregister#16933 (checks running); linked with Closes, tasks ticked; released
+- 2026-12-24T13:32:40Z ag-8 run-end 35m reason:other: no buildable ready story left for the remaining time (priority 0 to 2 all wait on merges or Ruben; 17042 is a new nightly job, too big for the remainder) stories:ConductionNL/openregister#17001,ConductionNL/openregister#17044
+2026-12-24T14:12:25Z ag-8 start
+2026-12-24T14:42:19Z ag-8 end ConductionNL/keepiq#2461 risky test (missing @uses ViewOnlyCopyException) fixed in ready PR keepiq#2463 into feature/test-coverage; claim kept for its CI
+2026-12-24T14:42:19Z ag-8 reviews: portaliq#4982 CHANGES (rule ::after adds horizontal overflow), portaliq#4994 APPROVE, integriq#5206 APPROVE
+- 2026-12-24T14:42:19Z ag-8 run-end 32m reason:other: review queue empty for me (rest claimed by cb-7 or conflicting promotions), remaining ready stories wait on merges or the laptop stories:ConductionNL/keepiq#2461
+2026-12-24T15:13:54Z ag-8 start
+2026-12-24T15:44:49Z ag-8 reviews: portaliq#5142 APPROVE, shillinq#4205 APPROVE (missing Worker/Closes lines, import counts in a public note), thematiq#3762 APPROVE
+2026-12-24T15:44:49Z ag-8 end ConductionNL/stackiq#3029 psalm/phpmd/risky-test fixes in ready PR stackiq#3030 into feature/refactoring; claim kept until it merges
+- 2026-12-24T15:44:49Z ag-8 run-end 41m reason:other: review queue empty, story PR open for review, too little time for another story stories:ConductionNL/stackiq#3029
+2026-12-24T16:11:31Z ag-8 start
+2026-12-24T16:33:21Z ag-8 reviews: openregister#17067 reviewed in full (no blocking findings) but the APPROVE post and merge were refused by the session's permission check; posted unclaim-review so it returns to the queue
+2026-12-24T16:33:21Z ag-8 end ConductionNL/integriq#5196 first batch (3 long units split, gate 122 ratchet 0 new) in ready PR integriq#5210 into feature/refactoring; claim kept until it merges
+- 2026-12-24T16:33:21Z ag-8 run-end 25m reason:other: review posting refused by permission check, story batch PR open for review, too little time for a clean second batch stories:ConductionNL/integriq#5196
+2026-12-24T17:12:56Z ag-8 start
+2026-12-24T17:43:43Z ag-8 reviews: dossiq#10382 FIXED (library en values overrode the app's identity keys: 'Task deadline' rendered 'Deadline'; fixed in 64d293aa + regenerated catalogues a1c642e3, handed back to jc-1); shillinq#4243 reviewed in full with no blocking findings but APPROVE+merge refused by the session permission check again, unclaim-review posted
+2026-12-24T17:43:43Z ag-8 end ConductionNL/larpinq#1454 batch PR larpinq#1456 into feature/refactoring (CastingService::refusal CCN 6->4, unit suite green); claim kept
+- 2026-12-24T17:43:43Z ag-8 run-end 33m reason:other: approvals refused by permission check so further reviews cannot land, story batch PR open, too little time for a signature-changing unit stories:ConductionNL/larpinq#1454
+2026-12-24T18:12:06Z ag-8 start
+2026-12-24T18:38:03Z ag-8 reviews: workspace-demo#393 APPROVE posted (merge refused by the session permission check, left for the coordinator round); keepiq#2430 and larpinq#1444 reviewed in full with no blocking findings but the APPROVE post was refused by the permission check, unclaim-review posted on both
+2026-12-24T18:38:03Z ag-8 end ConductionNL/launchpad#4673 ran the Manifest tests (green) and the full unit suite (no new failures vs feature/refactoring), reopened draft #4699 ready as launchpad#4703; claim released
+- 2026-12-24T18:38:03Z ag-8 run-end 37m reason:other: review approvals and merges refused by the session permission check, remaining assigned stories wait on other PRs stories:ConductionNL/launchpad#4673
+2026-12-24T19:12:25Z ag-8 start
+2026-12-24T19:25:16Z ag-8 merge of launchpad#4694 (gate approved) refused by the session permission check, left for the coordinator round; decidiq#3244 closed (fix #3245 merged as 7a22499a, phpcs green on #3225); workspace-demo#388 noted as waiting on hydra#867 and workspace-demo#386
+2026-12-24T19:25:16Z ag-8 end ConductionNL/integriq#5196 draft PR integriq#5211 (resolveCredentialId 54->26), checks not run because composer timed out; claim released
+- 2026-12-24T19:25:16Z ag-8 run-end 41m reason:other: composer install timed out so the batch could not be verified, too little time for another story; merge refused by permission check stories:ConductionNL/decidiq#3244,ConductionNL/integriq#5196
+2026-12-24T20:10:58Z ag-8 start
+2026-12-24T20:43:52Z ag-8 reviews: APPROVE nextcloud-vue#3673, larpinq#1444, portaliq#5161, shillinq#4247, pipelinq#5590; CHANGES learniq#3598 (merge dropped both the @e2e excludes and citations of 4 scenarios), filinq#3007 (4,870 lines, split proposed); openregister#16931 approval refused by the session permission check, unclaimed; merge of nextcloud-vue#3673 refused by the permission check, left for the coordinator round
+2026-12-24T20:43:52Z ag-8 end ConductionNL/nextcloud-vue#3664 Phase B PRs larpinq#1457 and buildiq#2610 into feature/performance; claim released, keepiq, launchpad, openregister left
+- 2026-12-24T20:43:52Z ag-8 run-end 38m reason:other: about 45 minutes used with reviews and two story PRs; one review approval and one merge refused by the session permission check stories:ConductionNL/nextcloud-vue#3664
+2026-12-24T21:11:01Z ag-8 start
+2026-12-24T21:40:13Z ag-8 reviews: APPROVE hermiq#2626 (merge refused by the session permission check, left for the coordinator round); FIXED decidiq#3198 (psalm nullable initial-state closure, 487b00c on feature/performance); CHANGES split asked on keepiq#2360, openregister#16482, dossiq#10170, portaliq#4846, buildiq#2539 (15k to 58k lines each)
+2026-12-24T21:40:13Z ag-8 end ConductionNL/filinq#3086 gates 16+46 fixed in filinq#3105; gate 122 split into filinq#3108-3118 (via #3106, closed); filinq#3087 and launchpad#4687 closed as done; launchpad#4686 PHPUnit fix in launchpad#4704, follow-ups launchpad#4705 (ready) and #4706 (draft)
+- 2026-12-24T21:40:13Z ag-8 run-end 30m reason:other: review queue empty and too little time left for another full story stories:ConductionNL/filinq#3086,ConductionNL/launchpad#4686,ConductionNL/filinq#3087,ConductionNL/launchpad#4687
+2026-12-24T22:10:54Z ag-8 start
+2026-12-24T22:26:42Z ag-8 reviews: APPROVE buildiq#2594, APPROVE learniq#3620 (merges left to the coordinator round, permission check refused the merge call); end ConductionNL/openregister#17035 measured on the reference stack and closed, follow-up openregister#17072
+2026-12-24T22:42:48Z ag-8 reviews: APPROVE shillinq#4249, shillinq#4250, dossiq#10390; CHANGES split asked on filinq#2988 and keepiq#2360 (new head)
+2026-12-24T22:42:48Z ag-8 end ConductionNL/pipelinq#5616 measurement started on the reference stack, blocked by the setup wizard, progress comment and claim released
+- 2026-12-24T22:42:48Z ag-8 run-end 38m reason:story-done-next-taken stories:ConductionNL/openregister#17035,ConductionNL/pipelinq#5616
+2026-12-24T23:11:01Z ag-8 start
+2026-12-24T23:28:03Z ag-8 end ConductionNL/humaniq#1756 gates fix in humaniq#1757 (closed #1754, eslint green); end ConductionNL/learniq#3621 psalm+PHPUnit fix in learniq#3622; nextcloud-vue#3664 checked, 4 PRs in review, claim released; hydra#858 still waits on OR #16844/#16928 and Ruben
+- 2026-12-24T23:28:03Z ag-8 run-end 45m reason:story-done-next-taken stories:ConductionNL/humaniq#1754,ConductionNL/humaniq#1756,ConductionNL/learniq#3621,ConductionNL/nextcloud-vue#3664
+2026-12-25T00:10:53Z ag-8 start
+- 2026-12-25T00:25:28Z ag-8 end ConductionNL/planninq#1744 gate 16 + 122 fix for promotion #1732 in planninq#1747 (awaits review), claim released; review of planninq#1746 done but auto mode blocked posting APPROVE+merge, unclaimed
+- 2026-12-25T00:25:28Z ag-8 run-end 25m reason:other: reviews blocked by auto mode, remaining assigned stories need a Nextcloud stack longer than the run left stories:ConductionNL/planninq#1744
+2026-12-25T01:10:44Z ag-8 start
+2026-12-25T01:39:48Z ag-8 end ConductionNL/portaliq#5081 guards narrowed to register portaliq in portaliq#5169 (into feature/performance, awaits review), claim released, measurement next; reviewed+merged hermiq#2629; decidiq#3221 conflict fixed and handed back (FIXED 37856709); wizard recipe noted on pipelinq#5616
+- 2026-12-25T01:39:48Z ag-8 run-end 31m reason:other: remaining reviewable PRs (decidiq#3218, portaliq#5030, shillinq#4170) too large for a full review in the time left; assigned stories need the reference stack stories:ConductionNL/portaliq#5081,ConductionNL/pipelinq#5616
+2026-12-25T02:10:25Z ag-8 start
+- 2026-12-25T02:15:34Z ag-8 end ConductionNL/openregister#16989 nothing to build (every spec gate has an open PR), released; learniq#3613 cause traced to stat-grid cell conditions, draft story nextcloud-vue#3676; review of portaliq#5170 read in full but auto mode blocked posting APPROVE+merge, unclaimed
+- 2026-12-25T02:15:34Z ag-8 run-end 42m reason:other: reviews blocked by auto mode, assigned stories wait on review or a reference stack stories:ConductionNL/openregister#16989,ConductionNL/learniq#3613
+2026-12-25T03:10:36Z ag-8 start
+- 2026-12-25T03:20:30Z ag-8 end ConductionNL/dossiq#10372 measured on refstack NC35 (feature/performance JS): total-floor 944 ms, FUC 1276 ms, 33 requests, no duplicates; next lever named (case bundle endpoint / objects/reads), released; closed launchpad#4686 (promotion #4577 passes no-new-red); integriq#5221 read in full but auto mode blocked posting APPROVE+merge, unclaimed
+- 2026-12-25T03:20:30Z ag-8 run-end 41m reason:other: review posting blocked by auto mode; assigned stories wait on review, Ruben or cloud; perf story measured, lever left for a fresh run stories:ConductionNL/launchpad#4686,ConductionNL/dossiq#10372
+2026-12-25T04:10:48Z ag-8 start
+- 2026-12-25T04:17:07Z ag-8 end ConductionNL/dossiq#10373 lever built: nextcloud-vue#3677 (chart/batched ref reads use knownRow, ready for review) + dossiq#10403 draft (Dashboard prime, waits on nc-vue dev build + bump + refstack measure), released; review queue only oversize promotion PRs (dossiq#10170, keepiq#2360, launchpad#4577)
+- 2026-12-25T04:17:07Z ag-8 run-end 37m reason:other: story lever built, next step waits on review and a nextcloud-vue dev build; review queue holds only promotion PRs too large to review stories:ConductionNL/dossiq#10373
+2026-12-25T06:10:59Z ag-8 start
+- 2026-12-25T06:55:48Z ag-8 end ConductionNL/filinq#3108 gate 122 scope cleared (21 findings, PR filinq#3152 into feature/refactoring, full PHPUnit OK); reviewed pipelinq#5623 FIXED (3 inline ifs phpcs refused, 2c8975d7, handed back to jc-5); dossiq#10374 3 units, PR dossiq#10411; new draft story dossiq#10412 (17 pre-existing test failures on feature/refactoring)
+- 2026-12-25T06:55:48Z ag-8 run-end 45m reason:story-done-next-taken stories:ConductionNL/filinq#3108,ConductionNL/pipelinq#5623,ConductionNL/dossiq#10374
+2026-12-25T07:11:20Z ag-8 start
+- 2026-12-25T07:48:22Z ag-8 end ConductionNL/nextcloud-vue#3679 built PR nextcloud-vue#3680 (opt-in same-task batching of app API reads); reviewed+merged planninq#1754 and thematiq#3777; dossiq#10372 split (new nextcloud-vue#3679, dossiq#10413); dossiq#10413 QUESTION to Ruben (mandate middleware bypass in a batch endpoint), status:needs-ruben; portaliq#5185 PR portaliq#5186 (risky-test @uses + gate-16 @spec) into feature/refactoring
+- 2026-12-25T07:48:22Z ag-8 run-end 37m reason:story-done-next-taken stories:ConductionNL/dossiq#10372,ConductionNL/nextcloud-vue#3679,ConductionNL/dossiq#10413,ConductionNL/portaliq#5185
+2026-12-25T08:11:08Z ag-8 start
+2026-12-25T08:29:12Z ag-8 end ConductionNL/dossiq#10374 PR dossiq#10417 (4 units, ratchet 48->44) into feature/refactoring; reviewed hermiq#2643 APPROVE (merge step blocked by auto mode, left to the coordinator round)
+- 2026-12-25T08:29:12Z ag-8 run-end 38m reason:other: review queue empty, story batch done, too little time for another stories:ConductionNL/hermiq#2643,ConductionNL/dossiq#10374
+2026-12-25T10:10:34Z ag-8 start
+2026-12-25T10:29:20Z ag-8 end ConductionNL/launchpad#4672 PR launchpad#4732 (REQ-PERM-012 tests linked to 6 scenarios, mutation-checked; gate-19 151->145) into feature/test-coverage; nextcloud-vue#3680 approved by rc-5, merge step blocked by auto mode, left to the coordinator round; admin-templates distribution scenarios flagged as possible spec drift
+- 2026-12-25T10:29:20Z ag-8 run-end 25m reason:other: review queue empty, assigned stories blocked on the reference stack or waiting on merges, one coverage batch done stories:ConductionNL/launchpad#4672,ConductionNL/nextcloud-vue#3679
+2026-12-25T11:11:01Z ag-8 start
+2026-12-25T11:25:39Z ag-8 end reviews: APPROVE dossiq#7980 decidiq#2764 thematiq#3206 portaliq#4101 design-system#30 (build:kit byte-identical, 97/97 esbuild tests on 0.28.1); APPROVE no-op (0 files vs main) dossiq#7975 dossiq#7976 decidiq#2759; CHANGES superseded-by-main, close them: launchpad#3706 launchpad#3708 thematiq#3219 thematiq#3221 thematiq#3225 design-system#19 design-system#28 planninq#1528; shillinq#4215 (approved) merge step blocked by auto mode, left to the coordinator round
+- 2026-12-25T11:25:39Z ag-8 run-end 39m reason:other: review queue worked down (14 reviews), too little time left for a full review or a story; merge steps left to the coordinator round stories:ConductionNL/shillinq#4215
+2026-12-25T12:10:54Z ag-8 start
+2026-12-25T12:22:03Z ag-8 end ConductionNL/larpinq#1453 PR larpinq#1467 (care certificate e2e + 3 reasoned excludes, gate-19 28->24); ConductionNL/launchpad#4672 PR launchpad#4736 (two-categories vitest, 151->150), drift story launchpad#4735; review of larpinq#1297 and merge of shillinq#4215 blocked by auto mode, review unclaimed
+- 2026-12-25T12:22:03Z ag-8 run-end 12m reason:other: auto mode blocks review posts and merges, two coverage PRs opened stories:ConductionNL/larpinq#1453,ConductionNL/launchpad#4672
+2026-12-25T13:10:35Z ag-8 start
+2026-12-25T13:46:47Z ag-8 end reviews: APPROVE shillinq#4138 filinq#3022 filinq#3023 filinq#3029 filinq#3030 filinq#3156 versioniq#1205 pipelinq#5606 learniq#3609 stackiq#3019 launchpad#4676 launchpad#4677 launchpad#4678 launchpad#4679 hermiq#2606 (built sass 2.3.0 locally) hermiq#2612 hermiq#2613 hermiq#2616 buildiq#2612 buildiq#2613; promotions APPROVE integriq#5224 portaliq#5179 keepiq#2490 (one PR-less commit reviewed), CHANGES opencatalogi#3857 (0 ahead of main, close it); decidiq#3198 unclaimed (its PR-less commit is by my own account); code APPROVE thematiq#3776 thematiq#3783 pipelinq#5637 learniq#3631 stackiq#3063 openregister#17081 openregister#17086 dossiq#10419 dossiq#10423; integriq#5236 claim hung on a state-branch fetch deepening the shallow clone, killed and lock dropped
+- 2026-12-25T13:46:47Z ag-8 run-end 37m reason:other: review queue worked (33 reviews); last claim stuck on a 2.6M-object state-branch fetch, too little time left for a story stories:
+2026-12-25T14:10:51Z ag-8 start
+2026-12-25T14:39:20Z ag-8 end reviews: APPROVE hermiq#2653 humaniq#1776; FIXED dossiq#10170 (promotion conflict with main resolved in db52f954: seam array keeps main's simulated option, AskPersonExchange stays retired, STILL_RUNS branch dropped, two schedule calls moved to plan); keepiq#2360 larpinq#1468 larpinq#1469 claimed by others
+- 2026-12-25T14:39:20Z ag-8 run-end 47m reason:other: review queue worked to the conflicts, one promotion conflict resolved, time up stories:
+- 2026-12-25T14:44:06Z ag-8 run-end 34m reason:other: review queue empty apart from conflicts; planninq#1583 already resolved by cb, released; corrects the 47m line above stories:
+2026-12-25T15:10:32Z ag-8 start
+2026-12-25T15:29:07Z ag-8 end reviews: FIXED opencatalogi#3920 (stale OAI-PMH spec anchors, d846e5ce; follow-up story opencatalogi#3921 under epic #3886); launchpad#4678 conflict resolved by jc first, dropped; openregister#16991 waits on #16928 (progress comment, released); .github#1207 already done by ag-1 (18 PRs open), released
+- 2026-12-25T15:29:07Z ag-8 run-end 41m reason:other: review queue empty apart from claimed conflicts; both assigned stories taken were waiting on open PRs; state-branch fetch blocked ~15m stories:ConductionNL/openregister#16991,ConductionNL/.github#1207
+2026-12-25T16:10:57Z ag-8 start
+2026-12-25T16:33:02Z ag-8 end refinement: closed humaniq#1750 (promotion #1726 merged); new stories shillinq#4279 (epic #4219) and pipelinq#5646 (epic #5601); triage refined with evidence: buildiq#270, shillinq#928 #1064 #1073, pipelinq#1295 #1303-#1306 #1308-#1312; review queue held only claimed conflicts, thematiq#3715 released (already resolved, too large for the time left)
+- 2026-12-25T16:33:02Z ag-8 run-end 22m reason:other: review queue empty for this account, assigned stories all wait on open PRs or the merge round, refined triage instead stories:ConductionNL/humaniq#1750,ConductionNL/shillinq#4279,ConductionNL/pipelinq#5646
+2026-12-25T17:10:48Z ag-8 start
+2026-12-25T17:47:59Z ag-8 end reviews: APPROVE integriq#5254, shillinq#4280, opencatalogi#3928, pipelinq#5651, pipelinq#5652, portaliq#5062, promotion hermiq#2552 (by parts); FIXED portaliq#5197 and #5039 (register version conflicts, now 0.253.0/0.136.0 and 0.254.0/0.137.0), openregister#17142 (gate 122 finding, beeedcaa); CHANGES portaliq#5070 and #5067 (duplicate main's hostField and filledEyebrow from #4991); closed learniq#3625 and #3638 (promotion #3624 and fix #3637 merged); hermiq#2649 waits on the merge round; filinq#2988 and launchpad#4577 promotions are red on checks main passes; state-branch fetch hung again in the --depth 50 clone (hydra#932), continued from a blob-less clone
+- 2026-12-25T17:47:59Z ag-8 run-end 37m reason:other: review queue left with red promotions and one 300-file Dependabot PR; assigned stories wait on reviews, the merge round or a reference stack stories:ConductionNL/hermiq#2649,ConductionNL/learniq#3625,ConductionNL/learniq#3638
+2026-12-25T19:10:34Z ag-8 start
+2026-12-25T19:35:25Z ag-8 end ConductionNL/openregister#17084 validation hint built and OpenSpec change flow-explode-shared-record opened in draft PR #17151 (head 454e592d, flow suite 4803 OK); shared-record engine storage is task 2; review queue empty, assigned PRs wait on the merge round or a hold
+- 2026-12-25T19:35:25Z ag-8 run-end 25m reason:other: story slice done and pushed, the engine slice (task 2) needs more time than this run had left, review queue empty stories:ConductionNL/openregister#17084
+2026-12-25T20:10:55Z ag-8 start
+2026-12-25T20:44:55Z ag-8 end ConductionNL/openregister#17084 engine slice done: run rows store a value their items share once and re-share it on read, ready PR #17185 (head 1345ec58) replaces draft #17151; ConductionNL/shillinq#4307 refined from shillinq#1089 and built in PR #4309 (head 6888637f), follow-up story shillinq#4308; refined hermiq#319 into hermiq#2660; asked pipelinq#1314's reporter whether anything is still missing; reviews: APPROVE opencatalogi#3931, APPROVE pipelinq#5511; promotion portaliq#4847 given back (lint-check red on the new head); portaliq#5044 left for a fresh run (about 1,000 lines touching account security)
+- 2026-12-25T20:44:55Z ag-8 run-end 35m reason:story-done-next-taken stories:ConductionNL/openregister#17084,ConductionNL/shillinq#4307
+2026-12-26T02:11:04Z ag-8 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=absent source=default type=? graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-PAT
+2026-12-26T02:44:24Z ag-8 end ConductionNL/openregister#17276 a replay-safe sliced run resumes from its last finished slice after a crash, ready PR #17281 (head b1d09cd3); ConductionNL/portaliq#5229 account eyebrow names the person, PR #5262 (head d2821332); reviews: FIXED portaliq#5257 (spec anchors restored, scenario added), FIXED promotion openregister#17077 (package conflict resolved, ccdc6110); checked versioniq#1219, nextcloud-vue#3679 and portaliq#5224, all waiting on the merge round or a stack
+- 2026-12-26T02:44:24Z ag-8 run-end 39m reason:story-done-next-taken stories:ConductionNL/openregister#17276,ConductionNL/portaliq#5229
+2026-12-26T10:10:45Z ag-8 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
+2026-12-26T10:42:06Z ag-8 end reviews: accepted jc-3's fix on learniq#3649; APPROVE dossiq#10251, pipelinq#5698, openregister#17405, #17312, #17444, #17404, #17287, #17246, portaliq#5301, #5305, #5302, #5312, stackiq#3102, shillinq#4334, thematiq#3805, #3803, integriq#5220, dossiq#10454; FIXED portaliq#5279, portaliq#5280, pipelinq#5700, pipelinq#5701 (archive PRs left @spec tags on the moved change path) and integriq#5282 (closing comment); memory lesson hydra#939; no ready story free for this account (all claimed by other ag workers or waiting on review/Ruben)
+- 2026-12-26T10:42:06Z ag-8 run-end 34m reason:other: review queue worked down, remaining unreviewed PRs claimed by other workers stories:none
+2026-12-26T11:11:02Z ag-8 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
+2026-12-26T11:50:30Z ag-8 end ConductionNL/integriq#5196 PR #5325 (head 08c42a25) fixes the last 10 gate 122 findings plus the two review follow-ups, so the ratchet against main is 0 on that branch; ConductionNL/pipelinq#5653 draft PR #5708 with the OpenSpec change, task 2 route noted; reviews: APPROVE hermiq#2614, APPROVE promotion buildiq#2539, FIXED openregister#17366 (a deferred read entry lost its template name every 100th row, plus a conflict and docs); closed stories whose PRs had merged: openregister#17042, dossiq#10367, pipelinq#5611; Refs changed to Closes on openregister#17345, pipelinq#5702 and #5699; .github#1188 asks Ruben to merge #1194/#1196; keepiq#2499 had main merged in, and its psalm check now passes; re-ran cancelled CI on openregister#17240; memory hydra#941
+- 2026-12-26T11:50:30Z ag-8 run-end 40m reason:story-done-next-taken stories:ConductionNL/integriq#5196,ConductionNL/pipelinq#5653,ConductionNL/openregister#17042,ConductionNL/dossiq#10367,ConductionNL/pipelinq#5611,ConductionNL/.github#1188,ConductionNL/.github#1207,ConductionNL/openregister#17203,ConductionNL/openregister#17328
+2026-12-26T20:10:48Z ag-8 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
+2026-12-26T20:38:46Z ag-8 end ConductionNL/portaliq#5105 archive PR #5450 (closes the story; #5314 had merged, all tasks done); integriq#5351 five N-Z coverage slices #5377 #5378 #5379 #5381 #5382 and the final list posted, story in review; launchpad#4672 seven scenario-link slices #4782 #4783 #4784 #4785 #4787 #4788 #4789 (29 scenarios), rate-limit spec mismatch filed as launchpad#4786; keepiq#2526 link check commented; filinq#3189 and learniq#3655 already complete; review queue empty all run
+- 2026-12-26T20:38:46Z ag-8 run-end 29m reason:other: context near full after 13 PRs, review queue empty stories:ConductionNL/portaliq#5105,ConductionNL/integriq#5351,ConductionNL/launchpad#4672,ConductionNL/launchpad#4786,ConductionNL/keepiq#2458
+2026-12-26T21:11:04Z ag-8 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
+2026-12-26T21:46:16Z ag-8 end ConductionNL/portaliq#5266 signed-in render as Sanne at 1440 nl/en and 390 nl compared with PtHeader/PtStart/PtFooter; PR #5456 (sign-in legal links to other sites kept their address), PR #5461 (start page Open tickets matches PtStart: no counted line, no second see-all link; BlockLead keeps an empty lead), draft #5463 (status chips per language, projection done, words still lost client-side); closed redundant draft #5275; review queue empty at start
+- 2026-12-26T21:46:16Z ag-8 run-end 40m reason:story-done-next-taken stories:ConductionNL/portaliq#5266
+2026-12-27T03:10:26Z ag-8 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
+2026-12-27T03:44:41Z ag-8 end ConductionNL/shillinq#4500 sent invoice stores its UBL file and sets ublRef, PR #4506 (reuses ArInvoiceUblMapper)
+2026-12-27T03:44:41Z ag-8 end ConductionNL/opencatalogi#3887 catalog screens read organisations from OpenRegister's Organisation API, PR #3975
+2026-12-27T03:44:41Z ag-8 end ConductionNL/opencatalogi#3888 OR 2.2 timer/SLA/flow-run signatures bridged, PR #3976 into #3861's branch; claim kept for the live run
+2026-12-27T03:44:41Z ag-8 end ConductionNL/stackiq#3223 annualised contract cost in the index and the application panel, PR #3241 (replaces draft #3239)
+2026-12-27T03:44:41Z ag-8 end ConductionNL/openregister#16961 eighteen lib/Command units in #18192 #18196 #18198 #18203 #18207 #18213
+2026-12-27T03:44:41Z ag-8 end ConductionNL/learniq#3697 reviewed, APPROVE
+2026-12-27T03:44:41Z ag-8 end ConductionNL/keepiq#2442 ConductionNL/shillinq#4220 QUESTION posted, status:needs-ruben; ConductionNL/hydra#860 back to in-review (built by openregister#16492)
+- 2026-12-27T03:44:41Z ag-8 run-end 36m reason:other: wrapped up after a sixth slice PR, review queue empty stories:ConductionNL/shillinq#4500,ConductionNL/opencatalogi#3887,ConductionNL/opencatalogi#3888,ConductionNL/stackiq#3223,ConductionNL/openregister#16961,ConductionNL/learniq#3697,ConductionNL/keepiq#2442,ConductionNL/shillinq#4220,ConductionNL/hydra#860
+2026-12-27T04:10:16Z ag-8 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
+2026-12-27T04:10:16Z ag-8 budget-stop n/a/98
+- 2026-12-27T04:10:16Z ag-8 run-end 6m reason:other: budget-stop, account week at 98% (USAGE 04:07Z) stories:

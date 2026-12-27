@@ -22,3 +22,9 @@
 2026-12-21T10:20:56Z dd-2 start
 2026-12-21T10:56:47Z dd-2 end portal-boards-commonground-1220 shillinq#4099 workspace-demo#364 portaliq#4873 READY (contract lines, tinted billing address, zonder btw)
 - 2026-12-21T10:56:47Z dd-2 run-end 36m reason:other: lane step done and PR at its push limit for this run (3 pushes on portaliq#4873); next PtInvoices items need a new board gap each lanes:portal-boards-commonground-1220(shillinq#4099,workspace-demo#364,portaliq#4873)
+2026-12-26T20:21:23Z dd-2 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
+2026-12-26T20:55:26Z dd-2 end ConductionNL/openregister#16982 three slices ready for review: #17753 ConversationController, #17757 PermissionsAuditController, #17762 ObjectIntegrationsController; follow-up story #17754
+- 2026-12-26T20:55:26Z dd-2 run-end 37m reason:other: three slices done and PRs open, the next class (EntityRelationsController, authorization code) does not fit the remaining minutes safely; claim released with a progress note. PAT expires 2026-12-26 stories:ConductionNL/openregister#16982,ConductionNL/openregister#17754
+2026-12-26T23:21:10Z dd-2 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
+2026-12-27T00:05:46Z dd-2 end ConductionNL/openregister#16982 PR #17848 ready for review: DbalObjectSourceProvider split into six classes, no phpmd finding left, two baseline entries removed
+- 2026-12-27T00:05:46Z dd-2 run-end 45m reason:other: 45 minutes used; one story slice finished and its PR open, claim released with a progress note stories:ConductionNL/openregister#16982

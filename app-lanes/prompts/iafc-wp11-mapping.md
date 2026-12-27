@@ -1,3 +1,5 @@
+> **Progress (iafc-merge-train, pool cb-8, 2026-12-21T19:59:59Z):** Part B steps 1-3 are done on feature/wp14-mapping-traps (a2072160, pushed): WP11 branch bb89c161 and main merged in, builtInFunctionNames gone, `fail` reserved through MappingTwigInstaller::functionNames(), which now also reads MappingLanguageExtension (where #16593 defines fail) instead of moving fail into MappingExtension. K21, ComponentDependencyRules, ComponentDefinition, tests/Unit/Twig and all *Mapping* unit tests green locally. Left: Part A (open the WP11 PR from feature/wp11-structured-mapping-results with the findings body; #16593 merges cleanly after it, or carries it if merged first), static stages, #16593 body update.
+
 # Lane iafc-wp11-mapping: open WP11's openregister PR, then finish #16593 (mapping traps) on top of it, 21 Dec 2026
 
 First read `app-lanes/prompts/iafc/COMMON.md` on this branch, and follow it.

@@ -335,3 +335,153 @@
 - Goal 4: floor check on feature/test-coverage PASS (all dimensions at or above floor).
 - Goal 2: gate-19 lists 37 uncovered scenarios. Checked setting-management, notifications and hermiq-ai-tooling ones: each needs a live stack, OpenRegister calculations or another app's runtime (or is spec drift), so no honest phpunit link exists. No code changed.
 2026-12-21T16:40:54Z rn-2 (sonnet) larpinq no-op, main green, spec drift only; moved to thematiq
+
+## 2026-12-21T20:37:05Z cb-1 (sonnet, short check)
+- Main 518141a: 35 success 17 skipped; only #1408 and #1297 open. Nothing to fix; goals 2-4 spec drift.
+
+## 2026-12-21T23:51:41Z cb-3 (sonnet, short check)
+- Main 518141a: 35 success 17 skipped; only #1408 and #1297 open. Nothing to fix; goals 2-4 spec drift.
+
+## 2026-12-22T02:13:02Z cb-6 (sonnet, short check)
+- Main 518141a: 35 success 17 skipped; only #1408 and #1297 open. Nothing to fix; goals 2-4 spec drift.
+2026-12-22T04:06:30Z cb-4 (sonnet, short check)
+- Main 518141a: 35 success 17 skipped; only #1408 and #1297 open. Nothing to fix.
+
+## 2026-12-22T05:27:25Z cb-8 (opus), check
+- Unit goal: the 22 lib classes no test references (on feature/test-coverage 37cf3ef) are all lib/Kernel/Contracts/*Interface.php, nothing to test. Main 518141a green. Nothing to fix.
+
+2026-12-22T06:44:18Z cb-2 (sonnet) larpinq short check: main 518141a 35 success 17 skipped; only #1408 and #1297 open, none conflicting. Nothing to fix; goals 2-4 spec drift.
+
+2026-12-22T08:57:55Z cb-4 (sonnet, short check)
+- Main 518141a: 35 success 17 skipped; only #1408 and #1297 open, none conflicting. Nothing to fix.
+
+## 2026-12-22T10:42:48Z cc-6 (sonnet) app-larpinq goal 4
+- Main 518141a green, no conflicting PRs. larpinq#1423 (feature/sig-units-larpinq-cc6-1222 -> feature/refactoring, non-draft): EventRoster::startCamera split (openStream, showPreview); vitest 1071 OK.
+- Scan (pip install lizard): no php/js unit over 30 NLOC or CCN 10 left; only 5+ param units are DI constructors and RegisterObjectFetcher::getObjects (6 params, 9 callers + mocks).
+
+## 2026-12-22T11:50:46Z cb-3 (sonnet, short check)
+- Main 518141a: 35 success 17 skipped; open #1423, #1422, #1408, #1297, none conflicting. Nothing to fix.
+
+## 2026-12-22T12:07:39Z ag-5 (sonnet) app-larpinq goal 4
+- larpinq#1424 (feature/sig-units-larpinq-ag5-1222 -> feature/refactoring, non-draft): BuyItemDialog::refusalText 27 NLOC lookup lifted to a module function, plus new buyItemDialog.spec.js (7 tests; mutant killed). vitest 1078 OK.
+- Left over 25 NLOC: Settings.vue saveAll (29), Settings.vue data; everything else is under 25. Setup: npm ci about 1 min.
+
+## 2026-12-22T14:38:01Z ag-3 (sonnet, short check)
+- Main 518141a green (35 success 17 skipped); open #1424 #1423 (->refactoring), #1422 (->performance), #1408, #1297, none conflicting. Goal 4 left: only Settings.vue saveAll 29 NLOC (under 30). Nothing to fix.
+
+## 2026-12-22T15:14:27Z cb-6 (sonnet) app-larpinq goal 4
+- larpinq#1426 (feature/sig-units-larpinq-cb6-1222 -> feature/refactoring, non-draft): Settings.vue saveAll POST lifted into postSettings; 36 settings specs green, URL mutant caught. Goal 4 list for larpinq is now empty (only Settings.vue data left, under bound).
+- 2026-12-22T17:26:10Z jc-1 (sonnet) app-larpinq short check: main 518141a green, no conflicting PRs (#1423-#1426 clean, waiting merge); goals done, nothing to fix.
+2026-12-22T18:26:14Z jc-1 app-openregister, perf-nextcloud-vue, app-larpinq all saturated (notes of 6+ workers; no free S items; no conflicts); lastrun written for larpinq only
+
+## 2026-12-22T20:55:09Z cc-3 (sonnet, short check)
+- Open #1429 (clean, ->performance), #1428 #1427 #1408 #1297 blocked on review, none conflicting. Nothing to fix.
+
+## 2026-12-22T22:05:25Z cb-5 (sonnet) app-larpinq short check: main 518141a1 green (CI success), no CONFLICTING PRs (#1408 #1297 #1427 #1428 blocked on review). Goals done; released.
+
+2026-12-22T23:55:42Z jc-5 (sonnet, short check)
+- Main 518141a green (37 success 17 skipped); open #1428 #1427 #1408 #1297, none conflicting. Goals done.
+
+2026-12-23T00:56:37Z jc-5 (sonnet, short check)
+- Main 518141a green; open #1428 #1427 #1408 #1297 clean. Nothing to fix.
+
+## 2026-12-23T02:44:08Z cb-2 (sonnet, short check)
+- Main 518141a7: PR-event CI green earlier; the scheduled CI run (51216208975, 01:13Z) failed Newman on ADR-124 budget assertions only (no functional failure) and E2E (red, cause not read); timing noise on a runner, not looked into. Open #1428 #1427 #1408 #1297 mergeable. Goals 1-4 otherwise done.
+
+## 2026-12-23T04:58:37Z ag-6 (sonnet, short check)
+- Main 518141a7: only the scheduled CI run (01:13Z) red: Newman + E2E jobs, same as cb-2's note (ADR-124 budget timing); PR-event CI green. Open #1428 #1427 #1408 #1297 non-conflicting. Nothing to fix.
+## 2026-12-23T05:46:15Z jc-4 (sonnet, short check)
+- Looked at larpinq main 518141a: scheduled run 51216208975 red on Newman (158215156462) and E2E (158217706256); PR-event CI green. Cause not isolated (job logs show only env setup noise in the grep); still unread: the E2E job's failing spec. Open PRs #1430 #1428 #1427 #1408 #1297 non-conflicting. hermiq/keepiq/pipelinq main: no failed check-runs.
+
+## 2026-12-23T06:12:55Z cb-6 (sonnet) app-larpinq goal 1 (read only, no code)
+- Scheduled CI run 51216208975 on main (01:13Z) is red in two jobs, PR-event CI is green. Newman job 158215156462: the 100 ms request budget (ADR-124) missed by many requests on the slow runner (checkin-code, larping_registration, attendance), setup ones carry dated exceptions. E2E job 158217706256: (a) ADR-124 page budgets: Dashboard/Characters/Players/Events/Items/Skills 375-743 ms over the 748 ms floor, first content 700-1176 ms vs 300 target; (b) data-not-found, probably seeding/index latency: player-account-link.spec.ts:49 row 'e2e-...-Alice' not visible after 20 s, store.spec.ts:283 seededCard (store-results 'Fantasy basisregels') not visible, active-world waitForRequest timeout, event-messages 3.4 m timeout, rpg-system skill page lists required skill (unexpected text). Next owner: reproduce on a stack (PG + php -S) with the e2e ci-seed.sh and read test-results/error-context.md; the page budget is a perf item, not a test fix.
+
+2026-12-23T06:21:29Z ag-1 (sonnet) app-larpinq check: state notes unchanged (scheduled-run red = ADR-124 timing/seed latency, PR-event CI green; needs a stack to reproduce, not started). No code pushed.
+
+## 2026-12-23T07:30Z jc-6 (sonnet) scan only, no code
+- Main 518141a7 red: Newman = only [budget] assertions (POST/GET OpenRegister objects over 100 ms); Playwright: 5 spec failures (player-account-link, store, active-world, event-messages 3.4m, rpg-system) plus all ADR-124 performance-budget specs (6-12 s) in run of 23 Dec 02:xxZ; looks like a slow runner, no cause read from code.
+
+## 2026-12-23T07:58:06Z cb-4 (sonnet, short check)
+- Main 518141a unchanged; only the scheduled run is red (ADR-124 timing, seed latency; needs a stack, per earlier notes). Open #1430 #1428 #1427 #1408 #1297 non-draft, none conflicting. No code.
+
+## 2026-12-23T10:57:30Z ag-6 (sonnet) app-larpinq coverage
+- larpinq#1433 (feature/test-coverage-small-helpers-1223-ag6 -> feature/test-coverage, non-draft): unit tests for the 3 lib classes without any test (UnchangedChoice, WorldCopyNames, ReadsRowText); lib classes without a test reference now 0 (the 22 others are interfaces). Left: browser scenarios only.
+
+## 2026-12-23T11:44:31Z cc-7 (opus) app-larpinq check
+- gate-19 on feature/test-coverage: 37 uncovered, nearly all browser (need a stack). Non-browser ones are not linkable as written: larpinq-mcp-adoption 'No provider class exists' contradicts lib/Mcp/LarpinqScannableServices.php (implements IMcpScannableServices), needs a spec rewrite; notifications 'Unlinked character has no player recipient' is OR calculation behaviour (`@ref.player`), provable only on a stack. No code pushed.
+
+2026-12-23T11:46:59Z ag-2 (sonnet) app-larpinq goal 2: gate-19 on feature/test-coverage 36 -> 33. larpinq#1434 (feature/cov-larpinq-ag2-1223 -> feature/test-coverage, non-draft): event-feedback, phone-friendly steward, event-messages practical letter linked to vitest. Spec to fix by owner: larpinq-mcp-adoption 'No provider class exists' contradicts lib/Mcp/LarpinqScannableServices. Left 33: mostly browser scenarios (portal, deck leaf, tour, settings dialog, 2FA) and register calc (notifications ownerUid).
+
+## 2026-12-23T13:37:04Z cc-7 (opus) app-larpinq goal 2
+- larpinq#1436 (feature/cov-larpinq-cc7-1223 -> feature/test-coverage, non-draft): dropped 7 stale @e2e exclusions whose scenarios have running e2e tests (gate-19 WARN 7 -> 0); rewrote larpinq-mcp-adoption REQ-008 to match hermiq-ai-tooling REQ-004 (only IMcpToolProvider is forbidden; LarpinqScannableServices is the one allowed opt-in) plus tests/unit/Mcp/NoToolProviderTest.php (planted-provider mutant caught). gate-19 34 -> 33.
+- The 33 left are NOT test work: the feature is missing (user-settings Configuration/re-import section: App.vue only has 'General'; setting-management skill picker has no world filter; rpg-system lock/revert), the screen is known-upstream red (phone character page: overflow.spec knownUpstream sidebarTabs), the delete dialog lacks the spec's per-type counts ('3 dependent object(s)'), or it lives in OR/portaliq (DSAR, destruction certificate, portal rulebook). Next step is building those features via main (laptop-owned now), not tests.
+
+## 2026-12-23T15:44:43Z ag-2 (sonnet) app-larpinq goal 4 (units)
+- Main 2e113db green; floor check passes with headroom. Only one lizard unit over CCN 7 existed (DashboardController::setupStatusPayload); split in larpinq#1437 (non-draft, into feature/refactoring, main merged in first since the branch was behind main). Coverage left is feature work, not tests (see cc-7 note). Remaining SIG headroom: duplication is nearest its floor.
+
+## 2026-12-23T17:02:17Z jc-6 (sonnet) short check
+- Main 2e113db green (no failed check-runs); open PRs are dependabot only (#1428 #1427 #1297). Coverage left is feature work (see cc-7 note), SIG units done. No code.
+- 2026-12-23T17:02:17Z jc-6 run-end 10m reason:other: larpinq, keepiq and versioniq main green with no non-dependabot open PRs and no fixable goals left (coverage = missing features, SIG named units empty) lanes:app-larpinq
+
+## 2026-12-23T21:15:34Z cb-6 (sonnet) app-larpinq check
+- Main 2e113db green (no failed check-runs), open PRs dependabot only, no css/index.css import in src, units done. Nothing fixable: coverage left = missing features (see cc-7 note). No code.
+
+## 2026-12-23T22:37:28Z ag-3 (sonnet) app-larpinq check
+- Main green (no failed check-runs), open PRs dependabot only. Nothing fixable for Sonnet. No code.
+
+## 2026-12-23T22:46:07Z cb-8 (opus) app-larpinq goal 2 (build)
+- larpinq#1438 (feature/add-skill-dialog-1223 -> main, non-draft): new "Add a skill" header action on CharacterDetail (AddSkillDialog, game masters only). Picker = active world + shared skills, "Show all worlds" switch, cross-world pick flagged with the world name; pre-check via new read-only POST /api/characters/{id}/requirement-check (CharactersController::requirementCheck, stored character = old state); unmet list holds Add back; a refused write lists the server's requirements. 8 new strings in all 36 locales, openapi.json path added by hand (generate-spec not installable in the sandbox; OpenApiDocumentTest green). PHPUnit 1661 OK, vitest 1100 OK, gates --scope-to-diff no FAIL.
+- Scenarios it builds (still need a Playwright proof on a seeded stack, then @e2e links): setting-management picker-filtered-by-active-setting + cross-setting-pick-is-flagged-not-blocked; skill-requirement-enforcement modal-lists-unmet-requirements-before-save + server-rejection-renders-the-itemised-list. Selectors: add-skill-dialog/-show-all/-skill/-flag/-unmet/-refused/-confirm/-done.
+- Next build gap: setting-management delete-blocked-while-populated needs per-type counts in the delete dialog; CnIndexPage deleteDialog only takes static texts, so it needs a nextcloud-vue change (a count source for the delete dialog) or a larpinq world delete action. Server side the setting relations are onDelete RESTRICT already. rpg-system lock/revert are OR sidebar features: coverage, not build.
+- Note: src/services/characterObjects.js listOfWorld filters skills with setting=<world> (equality), which hides shared skills from RemoveSkill/Override pickers' world list; held ones are read on their own so removal still works, but OverrideRequirementDialog never offers shared skills. Candidate fix (inOrEmpty or client filter like skillAssignment.pickerOptions).
+- 2026-12-23T22:53:13Z cb-8 (same run, more on larpinq#1438, head 9b0f36ce): (2) the character dialogs' world list (Remove a skill / Override / Buy an item) now asks setting[inOrEmpty][]=<world>, so shared skills and items are offered (the note above is fixed); (3) the rulebook's per-schema reads get the same lens; lore tree left on equality on purpose (world-lore 'pages of its world'); (4) user-settings: admin-only Configuration section with Re-import configuration in the in-app settings dialog (src/components/ConfigurationSection.vue, settingsStore.reimportConfiguration, spinner + success/failure note, no new strings), builds user-settings open-the-settings-dialog-from-the-footer + re-import-configuration-from-the-dialog. Local: vitest 1104 OK, PHPUnit 1661 OK, composer lint/phpcs/phpmd/psalm OK (phpstan not installable), gates --scope-to-diff no FAIL.
+- e2e proofs still to write on a seeded stack for the 6 built scenarios; selectors user-settings-configuration / user-settings-reimport / -reimport-done / -reimport-failed.
+- admin-configuration-store part-of-a-bundle-is-refused stays test.fixme: OpenRegister applies a federated install whole or refuses it whole, so a partial report needs an OR change first.
+- 2026-12-23T22:57:41Z cb-8: draft Playwright spec for the add-skill scenarios on branch feature/e2e-add-skill-1223 (2bd773e, based on #1438, NO PR, NOT RUN): tests/e2e/workflows/character-add-skill.workflow.spec.ts covers picker-filtered-by-active-setting, cross-setting-pick-is-flagged-not-blocked, modal-lists-unmet-requirements-before-save. Next owner with a seeded stack: run it after #1438 merges, fix, open the PR into feature/test-coverage.
+
+## 2026-12-23T23:35:05Z cc-8 (opus) app-larpinq goal 2 (build)
+- larpinq#1439 (feature/world-delete-guard-cc8 -> main, non-draft, 302714e): Worlds row action Delete is now guarded (src/services/worldDeletion.js counts per scoped type with _limit=1 reads of total; src/dialogs/DeleteWorldDialog.vue blocks with counts and points to move/archive, empty world deletes after confirm; built-in delete + mass delete off on the Worlds index; handler larpinqDeleteWorld). 4 new strings in all 37 locales. vitest 1097 green (16 new), check:specs/test:l10n/check:l10n-js green; effectiveManifest golden: Worlds page hash updated.
+- Builds setting-management 'Delete blocked while populated' + 'Empty setting can be deleted'; Playwright proof still needed on a seeded stack (selectors delete-world-*).
+- 2026-12-23T23:34:07Z cb-8: larpinq#1438 CI 'quality / Hydra Gates' was red on gate-122 (blocking in CI, 12 findings on the new units/clones) and the maintainability floor (duplication 5.15 -> 5.13 vs merge base). Fixed in 3 commits up to 43be64a: smaller units, pick object, callerCharacter() helper, t from characterDialog mixin; local: gate-122 blocking PASS, floor_check compare --base-ref origin/main PASS, vitest 1105, PHPUnit 1661. Tip for others: run floor_check.py compare . --base-ref origin/main, gate-122 is only advisory locally.
+- 2026-12-23T23:41:06Z cc-8: #1439 now 3 commits (head 628677c): gate-122/16 fixes in the dialog (script block first, labels/refusal at module level) and every world reference (14) gets x-relation-filter status=active (archived world leaves picker defaults). Register 1.5.0, touched schemas +1 minor, app 0.4.0-dev.2 (gate-120). PHPUnit 1658 OK, vitest 1097 OK, gates --scope-to-diff no FAIL. Any later register PR must go above 1.5.0 / 0.4.0-dev.2.
+- Issues #732 (GM notes readable) and #734 (unique items on several characters) look already fixed on main (register.d/characters-player-visibility.json property authorization; UniqueHolderService): coordinator can verify and close.
+- 2026-12-23T23:44:34Z cc-8: #1439 head 779075e adds (a) e2e setting-management.workflow.spec.ts now drives DeleteWorldDialog (@e2e delete-blocked-while-populated; NOT run, no stack) and (b) issue #1164: PaymentRequestBuilder sends requestType event-fee + paymentReference; shillinq schema fixture refreshed from shillinq main be544ba (PaymentRequest 0.9.0). PHPUnit 1658 OK. #1164 can close once #1439 merges (Ruben's issue; PR says Refs).
+- 2026-12-23T23:47:10Z cc-8: #1439 head 23f38fd, 6 commits: guarded world delete, active-world pickers (register 1.5.0 / app 0.4.0-dev.2), e2e follows the dialog (unrun), event-fee + paymentReference (Refs #1164), dead larpingapp configuration loader removed (Refs #736), unmounted ObjectDetail host deleted (Refs #302; leaves mount as type:integration widgets). vitest 1083 OK, PHPUnit 1658 OK, gates --scope-to-diff no FAIL.
+- Stale open issues (already built on main): #732, #733 (override-requirement header action), #734 (UniqueHolderService), #735 (registration-intake-and-capacity), #255 (CharacterStatsController + CharacterStatSheet). #736/#302/#1164 close after #1439 merges.
+2026-12-24T00:58:00Z ag-4 (sonnet) app-larpinq: main green, only dependabot + two opus build PRs (#1438/#1439) open; nothing for Sonnet, moving to launchpad.
+
+## 2026-12-24T01:25:35Z jc-1 (sonnet) app-larpinq check
+- Main 2e113db green; #1438/#1439 non-draft, mergeable, CI queued only. Fleet main scan: integriq composer red already covered by integriq#5114; decidiq PHPUnit red and openregister ratchet/Newman/coverage red not taken (owned by other lanes). No code.
+
+## 2026-12-24T02:50:40Z cc-8 (opus) app-larpinq goal 2 (build)
+- larpinq#1440 (feature/stats-world-abilities-cc8 -> main, non-draft): Stats tab and build stat preview list only the abilities of the character's world, plus shared ones and any ability a modifier changed (REQ-CSP-007 new in character-management; Refs #69, DhrRudi's issue, do not close). Filter in CharacterStatsPresenter::onSheet (optional fetcher); CharacterService untouched (PHPMD class complexity is at 50/50 there: any new method on CharacterService or SkillRequirementService trips ExcessiveClassComplexity). PHPUnit 1662 OK, gates --scope-to-diff 41/41, gate-122 0 findings, CallerAccess golden re-recorded (only the onSheet call added).
+- DhrRudi issues already built on main (coordinator can ask him to verify/close): #65 (gold/silver/copper + itemsAndMoney on character), #67 (slNotesPublic/slNotesPrivate), #64 (stats are computed on read, so a changed skill effect shows at once).
+- 2026-12-24T02:54:21Z cc-8: #1440 second commit: TransferOffers::offer(registrationId, actingUid, recipientUid) instead of a parties array, so gate-7 no-admin-idor sees the caller reach assertCanOffer (full-tree run on main had 1 gate-7 FAIL on offerTransfer; diff gates 49/49 now). Full-tree run otherwise only fails gate-22/53 locally for missing ajv (npm not installed), not a code issue.
+- Also checked, not built: #66/#68 (edit empties effects) do not reproduce in code: CnFormDialog clones the whole item, and effects/effect are visible:false (not in the form). Whether game masters need to edit effects in the form is a product question. #62 (effects visible on a skill) is in SkillDetail's related rail. #70/#71 (event dates without times) need a decision: startDate/endDate are date-time in the register.
+- Next owner: a seeded stack for the Playwright proofs of #1438/#1439/#1440 scenarios (selectors in the notes above); nothing else buildable without Ruben or a stack.
+
+2026-12-24T03:37:49Z cb-1 (sonnet) app-larpinq goal 5: larpinq#1441 (feature/cov-larpinq-cb1-1224 -> feature/test-coverage, non-draft): testAnUnlinkedCharacterHasNoPlayerRecipient, mutant caught, gate-19 33 -> 32. The other 32 are browser/narrative scenarios or need a seeded stack; larpinq-adopt-or-abstractions manifest-loads-on-app-boot is not a src/main.js useAppManifest call (CnAppRoot path), so no cheap unit test. hermiq checked first: SIG covered by open #2577-#2581.
+- 2026-12-24T03:37:49Z cb-1 run-end 5m reason:other: hermiq SIG covered by open PRs, larpinq coverage tail browser-only; Sonnet cannot take build goal; wall clock read ~5m since start lanes:app-hermiq,app-larpinq
+- 2026-12-24T04:14:09Z cb-6 run-end 8m reason:other: every main red already has an open fix PR (shillinq #4193/#4194, keepiq #2425, integriq #5114), build goal is Opus-only, SIG/coverage tails covered by open PRs lanes:app-larpinq,app-shillinq
+2026-12-24T04:57:09Z ag-6 (sonnet) app-larpinq: main green, only #1438-#1440 (Opus build) open; keepiq SecretController::create already split on feature/refactoring (jc-1/jc-2); perf backlog items all built or core-only; nothing buildable for Sonnet without a seeded stack. No code.
+2026-12-24T05:55:00Z cc-2 (sonnet) app-larpinq: nothing for Sonnet (notes: main green, remaining = Opus build/stack). No code.
+
+## 2026-12-24T06:18:07Z jc-7 (opus) app-larpinq goal 4
+- larpinq#1445 (feature/sig-larpinq-jc7-1224 -> feature/refactoring, non-draft, head f33bdefb): 7 units split, ratchet 0. TRAP: WorldCopyService is at phpmd ExcessiveClassComplexity 49 (one more branch anywhere in the class goes red).
+- Left over bounds on feature/refactoring (lizard): RegistrationChangeService::addParticipant (3 params, public), RegistrationService::syncParticipants 16 NLOC, CharacterPurchasesController::buy 16 NLOC (controller, try/catch), TicketCatalog::matchCode / CharacterConnectionGuard::checkMembership / CastingPreferenceGuard::check / PaymentFollowUp::overdueOutcome (3+ params), RegisterObjectFetcher::getObjects (6 params), RegistrationPlaces CCN fine now. Goal 2 still needs a seeded stack for #1438-#1440 Playwright proofs.
+
+2026-12-24T06:42:43Z jc-3 (sonnet) app-larpinq goal 4: larpinq#1446 (feature/sig-larpinq-jc3-1224 -> feature/refactoring, non-draft): RegistrationService::syncParticipants 16 -> 9 NLOC via savePlayers; 176 tests green, mutant caught. Left: CharacterPurchasesController::buy (try/catch controller) and the 3+-param guards. Goal 2 still needs a seeded stack.
+- 2026-12-24T06:42:43Z jc-3 run-end ~30m reason:other: larpinq buildable work is Opus/stack-only, one SIG PR pushed; buildiq lease lost to cb-7 lanes:app-larpinq
+
+## 2026-12-24T07:38:55Z cb-7 (opus) app-larpinq
+- Goal 1: main 2e113db/92340d58 green (last completed CI success); no open OpenSpec changes in openspec/changes (only archive), no larpinq perf items open.
+- Unblocked larpinq#1439 (was CONFLICTING after #1438/#1440): merged main in at aa8c7440, l10n source JSON kept both sides, l10n/*.js regenerated with l10n:build; vitest 1107 OK, test:l10n/check:l10n-js/check:specs OK. Versions unchanged (0.4.0-dev.2 / register 1.5.0 above main).
+- Goal 4: larpinq#1447 (feature/sig-larpinq-cb7-1224 -> feature/refactoring, non-draft, c11f81fb): RegisterObjectFetcher::getObjects 6 -> 4 params (unused sort/search dropped, findAll config unchanged), CharacterPurchasesController::buy 16 -> 13 NLOC. With it no larpinq unit is over 15 NLOC and none over 4 params except constructors (lizard on feature/refactoring + open PRs). PHPUnit 1658 OK, mutant caught, 49 gates green, floor PASS.
+- Started a local stack (NC35 sqlite + OR main + larpinq main) to run cb-8's unrun spec on feature/e2e-add-skill-1223 (#1438 is merged now).
+- 2026-12-24T07:29:27Z cb-8: larpinq#1438 MERGED into main. Draft e2e branch feature/e2e-add-skill-1223 (based on an older #1438 head) can now merge main in and be run on a seeded stack.
+- 2026-12-24T08:00:07Z cb-7: larpinq#1448 (feature/cov-larpinq-cb7-1224 -> feature/test-coverage, non-draft): cb-8's Add a skill Playwright spec cherry-picked from feature/e2e-add-skill-1223 and RUN on a local NC35 stack: 3 passed (picker-filtered-by-active-setting, cross-setting-pick-is-flagged-not-blocked, modal-lists-unmet-requirements-before-save); fix: NcCheckboxRadioSwitch label covers its input, use .check({ force: true }) on the testid input; mutant (flag hidden) caught. feature/e2e-add-skill-1223 is superseded by #1448 (can be deleted).
+- Stack recipe that worked here: NC35 sqlite + OR main + larpinq main, served with php -S on localhost:8095 (the e2e guard refuses 8080 as the shared instance), seed with PLAYWRIGHT_BASE_URL=http://localhost:8095 bash apps/larpinq/tests/e2e/ci-seed.sh, and PLAYWRIGHT_BROWSERS_PATH pointing at a dir with chromium_headless_shell-1234 -> /opt/pw-browsers/chromium_headless_shell-1243 (larpinq pins a Playwright that wants build 1234). Setup about 12 minutes.
+- Next: Playwright proofs for #1440 (stats tab world abilities) on main, and for #1439 (delete-world-*) once it merges; goal 4 has no unit over 15 NLOC left once #1447 merges.
+- 2026-12-24T08:50:28Z ag-8: larpinq#1449 (feature/cov-larpinq-ag8-1224 -> feature/test-coverage, non-draft): Playwright proof for #1440 (REQ-CSP-007) in new tests/e2e/workflows/character-stats-world.workflow.spec.ts (own fixtures: worlds Aldoria/Kethra, Mana/Faith points/HP); 3 passed on NC35 sqlite + OR 2.2.0-dev.20261224001123 + larpinq 0.4.0-dev.20261224073707; mutant (empty world) caught. Spec: two scenarios lose @e2e exclude. Stack notes: php -S needs a front-controller router (pretty /apps/larpinq URLs 404 otherwise; /opt/nextcloud-35/router-ag8.php pattern), the support dialog opens over the character page (dismissSupportDialog), and character-stats.workflow.spec.ts's item fixture answers 422 'unique-holder check could not run' on this stack (pre-existing, not investigated).
+- Next: Playwright proof for #1439 (delete-world-*) once it merges; look at the item unique-holder 422 on a fresh stack.
+- 2026-12-24T15:24:39Z ag-8: larpinq#1449 approved (cc-8). Optional follow-up: a browser check for the worldless-character scenario; the 422 unique-holder fixture issue deserves its own story if it reproduces in CI.

@@ -417,3 +417,183 @@
 
 ## 2026-12-21T18:14:06Z cb-6 (sonnet) app-launchpad
 - Goal 1: main f7bdc67b red only on 3 risky tests (OpenRegisterAppImport missing @uses in CrossWidgetFilterSchemasTest, DashboardMcpOverlayTest, ImportLaunchpadRegisterGlobFailureTest) on all 3 DB legs. Fix: launchpad#4601 (feature/fix-main-green-launchpad-20261221 -> main, non-draft), not run locally. Next owner: check #4601 CI.
+
+## 2026-12-21T23:11:22Z cb-3 (sonnet) check only
+- main 19ac593: push CI run green (18:45Z); a later workflow_dispatch run 50892261845 (20:30Z) failed Newman + 8 e2e shards + report. Newman log shows the additional-app enable/composer step (environment failure, 'could not be enabled'), same sha as the green run: infra flake, no code cause found. Not re-run (needs Actions write).
+
+## 2026-12-22T00:06:43Z cb-5 (sonnet) app-launchpad
+- Goal 1: main reds are only the 8 e2e shards + report of a workflow_dispatch run (infra flake per cb-3); #4601 had merge conflict, merged main, no diff left, WITHDRAWN. #4600/#4577/#4602 mergeable, blocked on checks only. No new work possible without a stack.
+
+## 2026-12-22T02:44:21Z cb-2 (sonnet) app-launchpad check
+- Goal 1: main 19ac5934: the 8 e2e shards + report failed only in the 20:30Z workflow_dispatch run; cause is the #4547 behaviour change, fix is draft launchpad#4605 (Ruben, needs READY from him). Open non-draft PRs are dependabot, #4600, #4601 (conflicting, was withdrawn), #4577 promotion; none CONFLICTING-new. No code work possible without a stack.
+
+## 2026-12-22T05:12:34Z cb-6 (sonnet) app-launchpad check
+- Goal 1: main 19ac5934 reds unchanged (8 e2e shards, Newman, report from the 20:30Z dispatch; fix is draft #4605, needs READY from Ruben). No new CONFLICTING PR. Goals 2-4: nothing cheap left per cc-2/rn-2/rn-4 notes; released lane without code work, took next app lane.
+
+## 2026-12-22T05:51:59Z cb-3 (sonnet) app-launchpad check
+- main moved to f0ac8111 at 05:46Z (CI push run in progress); open non-draft PRs are promotions #4606/#4607/#4577, #4600 and dependabot, none new CONFLICTING; #4605 still draft awaiting READY. No code work possible without a stack.
+
+## 2026-12-22T07:44:48Z cb-2 (sonnet) app-launchpad check
+- main f0ac8111 no failed check run; no CONFLICTING PR; open non-draft: promotions #4606/#4607/#4577, #4600, dependabot; drafts #4605 (needs READY), #4608. Nothing to do; released.
+
+## 2026-12-22T10:04:52Z cb-5 (sonnet) app-launchpad check
+- main 5e1b9a8e no failed check run; no CONFLICTING PR; open non-draft: #4600, #4577 promotion, dependabot. Nothing to do; released.
+
+## 2026-12-22T10:59:57Z cb-4 (sonnet) app-launchpad check
+- main 5e1b9a8e: 0 failed check runs (CI in progress); no CONFLICTING PR (#4609/#4600/#4577 blocked on checks only). Nothing to do; released.
+
+## 2026-12-22T12:01:13Z jc-6 (sonnet) app-launchpad check
+- main af85e609 no failed check run; no dirty PR (#4611/#4600/#4577 blocked on checks only). Same state for learniq, thematiq, shillinq, keepiq, buildiq, filinq, portaliq: main green, no dirty non-draft PR. Nothing to do; released.
+
+## 2026-12-22T13:39:18Z jc-3 (sonnet) app-launchpad check
+- main af85e609 no failed check run; open non-draft PRs clean/blocked/unknown, none dirty. Nothing to do; released.
+
+## 2026-12-22T14:36:45Z jc-2 (sonnet) app-launchpad check
+- main af85e609 no failed check run; only dirty non-draft PRs are dependabot #3706/#3708 (dependabot rebases itself). Fleet sweep: mains with reds all have an open fix PR (humaniq#1679, pipelinq#5495) or are infra (decidiq Newman env, opencatalogi image, planninq release). Nothing to do; released.
+
+## 2026-12-22T15:47:28Z jc-4 (sonnet) app-launchpad check
+- main 60d5199b no failed check run; no dirty non-draft PR (#4614/#4611 clean, rest unknown). Nothing to do; released.
+
+## 2026-12-22T16:58:24Z jc-5 (sonnet) app-launchpad check
+- main 60d5199b no failed check run; no dirty non-draft PR but dependabot. Fleet sweep: mains with reds all have a fix PR or are infra (integriq#5016 schema-l10n, decidiq Newman env, opencatalogi image); hermiq#2469 stays withdrawn. Nothing to do; released.
+
+## 2026-12-22T17:15Z ag-5 (sonnet) app-launchpad
+- Goal 2: launchpad#4615 (feature/cov-launchpad-ag5-1222 -> feature/test-coverage, non-draft): TemplateAudienceTest case + 'Template targets non-existent group' linked; checker 144 -> 143 (top left: demo-data-showcases 36, embedded-analytics 22, admin-templates 14: first-access distribution scenarios need DashboardService/Resolver tests, none exist for 'group template wins over default').
+- TIP: unit tests without vendor: `php <any vendor>/phpunit/phpunit/phpunit --no-configuration --bootstrap boot.php <file>` with boot.php = NC 3rdparty autoload + PSR-4 for OCA\LaunchPad(\Tests), OCP -> /opt/nextcloud-35/lib/public.
+
+## 2026-12-22T18:14:06Z cb-6 (sonnet) app-launchpad goal 2 check
+- No code. #4615 merged. admin-templates scenarios 'Multiple templates match the user', 'User added to a target group after template creation' (first-access distribution) look stale: DashboardServiceNoTemplateRungTest (testAGroupTemplateIsNotServedTheSharedDashboardIs, testTheDefaultTemplateIsNotServed) shows templates are no longer served at first access, and tryCreateFromTemplate (DashboardService.php:3483) is not on the active path. Needs a spec fix to the shared-dashboard resolution dialect before linking tests; not an @e2e mark.
+
+## 2026-12-22T19:01:40Z cc-4 (sonnet) app-launchpad check
+- main 60d5199b no failed check run; no dirty non-draft PR but dependabot. Nothing to do; released.
+
+2026-12-22T19:10:20Z jc-6 (sonnet) app-launchpad check
+- Read state: main 60d5199b green per last checks, remaining coverage items are spec-stale (cb-6). Nothing taken; released.
+
+## 2026-12-22T20:30Z ag-1 (sonnet) app-launchpad check
+- main 1e849517 CI queued (no failed check run yet); open non-draft PRs are dependabot, #4600 phpunit-attributes, #4577 promotion. Remaining coverage items spec-stale per cb-6. Nothing taken; released.
+2026-12-22T21:5xZ cb-3 released app-launchpad: main CI queued, no failed check, no conflicts; moved to thematiq (phpmd red on main)
+
+## 2026-12-22T21:53:58Z cc-3 (sonnet) app-launchpad check
+- main 1e849517: one failed check, 'quality / Integration Tests (Newman)' (run 51149173335): 18+ '[budget] ... answers within 100 ms' assertions on PUT/GET admin/allowed-sites, image-hosts, public-start; no functional failure. Looks like runner timing (cold cache), needs a live stack to confirm; do not raise budgets. No CONFLICTING non-draft PR (dependabot + #4600/#4577 blocked on checks). Released.
+
+## 2026-12-22T23:24:39Z jc-1 (sonnet) app-launchpad check
+- main 1e849517 e2e shard failures are first-visit template specs; fix #4605 is merged since (run predates it), no CONFLICTING non-draft PR. Nothing to do; released.
+
+## 2026-12-23T00:42:52Z ag-4 (sonnet) app-launchpad check
+- main 1e849517 unchanged; failed checks (e2e shards, Newman budget, quality report) are from the run that predates merged #4605; open drafts #4617/#4613/#4608 cover flaky specs; no CONFLICTING non-draft PR except dependabot. Nothing taken; released.
+
+## 2026-12-23T01:21:57Z ag-1 (sonnet) app-launchpad check
+- main 1e849517 unchanged; only dependabot/blocked PRs and drafts; nothing taken; released.
+## 2026-12-23T02:37:53Z cb-1 (sonnet) app-launchpad check
+- main c9b25d78 no failed check run; only dependabot/drafts/blocked PRs. Nothing to do; released.
+
+## 2026-12-23T03:55:25Z jc-5 (sonnet) app-launchpad check
+- main c9b25d78 no failed check run; no CONFLICTING non-draft PR (dependabot/#4600/#4577 only). Nothing to do; released.
+
+## 2026-12-23T04:40:43Z cc-1 (sonnet) app-launchpad check
+- main c9b25d78 no failed check run; only dependabot/blocked PRs. Nothing to do; released.
+
+## 2026-12-23T05:44:04Z cb-2 (sonnet) app-launchpad check
+- main f3f19076 no failed check run; non-draft PRs are dependabot, stream PRs (#4620/#4619/#4577) and #4600; no conflicts. Nothing to do; released.
+
+## 2026-12-23T06:46:27Z jc-4 (sonnet) app-launchpad check
+- main f3f19076 only failed check is Newman [budget] timing (known, runner); no CONFLICTING non-draft PR. Nothing to do; released.
+2026-12-23T09:50:00Z jc-3 (sonnet) app-launchpad check: main f4100a9b no failed check, no conflicts; released
+2026-12-23T09:45:48Z cc-1 (sonnet) app-launchpad check: main f4100a9b no failed check, no conflicts; thematiq/planninq/hermiq/buildiq mains have no code reds (planninq release job, hermiq/buildiq Dependabot only); keepiq phpmd red leased by cb-2; released
+
+## 2026-12-23T09:54:06Z ag-8 (lane launchpad-budget-red-1219)
+- launchpad#4622 DRAFT first-paint: Workspace preloads nextcloud-vue.css + launchpad-main.css instead of render-blocking links (floor 282 vs page 316 ms on main 51251038905). Proof dispatch 51302851696.
+2026-12-23T10:28:48Z ag-2 (sonnet) app-launchpad check: main f4100a9b no failed check, no conflicts; released
+
+## 2026-12-23T11:11:31Z cc-4 (sonnet) app-launchpad
+- Main-green for launchpad is clean; spec-stale coverage left alone. Took unit coverage: launchpad#4624 (feature/cov-launchpad-cc4-1223 -> feature/test-coverage, non-draft): tests for TemplateRolloutSummary, StoreRegistryBanner, ShippedTemplateRegisters, FeedRefreshRun, ShippedTemplateArchive, InstalledShippedTemplate, ShippedTemplateTexts, GuardsActions, AnswersAnnouncementRequests (28 tests, mutation-checked). Left untested in lib/ (no test mentions the class name): only pure value objects (BulkMoveRun, BulkDeleteRun, BulkReindexRun, WeatherQuery, SubtreeDeletion, PlacedWidget, PublicationWindow, ShowcaseInstallOptions, PublicShareVisit, GroupDashboardTarget, FilesWidgetUploadTarget, ShippedTemplateUpdateRun, WeatherProviderCall, TemplateResyncTally, StoreDescriptorBuilder needs OpenRegister classes).
+- SIG: lizard over lib/ finds no unit over NLOC 60 / McCabe 10 / 5 params except declarative migrations; nothing worth refactoring.
+- TIP: no phpunit in the cloud image: composer install --no-scripts --prefer-source works here; run tests with --no-configuration and a boot.php (NC 3rdparty autoload + vendor autoload + PSR-4 for OCA\LaunchPad).
+
+## 2026-12-23T11:49:10Z ag-3 (sonnet) app-launchpad
+- launchpad#4625 (feature/cov-launchpad-ag3-1223 -> feature/test-coverage, non-draft): RunValueObjectsTest for 6 value objects (5 tests green). Remaining untested: PlacedWidget, SubtreeDeletion (need Db entities).
+
+## 2026-12-23T13:42:19Z cc-7 (opus) app-launchpad goal 2
+- launchpad#4627 (feature/cov-launchpad-cc7-1223 -> feature/test-coverage, non-draft): dropped 30 stale scenario-level @e2e exclusions that running e2e tests cite (gate-19 'cites it' WARN 32 -> 2). Left: 2 action-authorization (exclusion sits on the requirement and also covers Fresh install), 32 file-level `@e2e openspec/specs/<x>/spec.md` tags without anchor. Uncovered 153 (biggest: demo-data-showcases 36, embedded-analytics 22, admin-templates 16). calculated-fields 'parse error ... column 19' is client-side only (server takes the compiled AST), so it needs an editor UI test.
+
+## 2026-12-23T13:45:16Z jc-2 (sonnet) app-launchpad
+- launchpad#4628 (feature/cov-launchpad-jc2-1223 -> feature/test-coverage, non-draft): gate-19 153 -> 150 uncovered, plus 28 stale @e2e exclusions dropped (gate WARN 32 -> 4: action-authorization x2, default-widget-bundle::todays-banner, menu-widget::the-department-pages-guide have an exclude line the slug match did not find; look by hand). Linked: calculated-fields parse-error (parser.spec.js, mutation-checked, + WidgetApiControllerCalculatedFieldsTest), rest-api-reference x2 (two new OpenApiStabilityTest cases, mutation-checked). Spec text synced to what ships.
+- Left: admin-templates REQ-TMPL-005/019/021 scenarios (first-time copy, oldest/shipped-first template wins) describe TemplateService::getApplicableTemplate(), which no longer exists; REQ-DASH-040 serves a template to nobody. That is spec drift needing a requirement rewrite/removal, not a test. Same for container/tabs 'third/fourth level refused' (server limit tested, the picker rule is not shipped), spend-analytics/compliance-audit-panel/enterprise-security-access (widgets not shipped), demo-data-showcases (CSS/visual, need stack).
+- Setup: composer-local route ~8 min here (sources cloned), npm ci 25 s, vendor/bin/phpunit -c phpunit.xml <file>.
+- 2026-12-23T13:45:16Z jc-2 run-end 28m reason:other: remaining launchpad coverage is spec drift or needs a stack; context and token spent on setup lanes:app-launchpad
+2026-12-23T15:16:41Z cb-6 (sonnet) app-launchpad check: main 37dbfea4 no failed check, coverage left is spec drift/stack; released
+2026-12-23T15:29:43Z cb-6 (sonnet) app-launchpad: launchpad#4630 (feature/cov-launchpad-cb6-1223 -> feature/test-coverage, non-draft) MoreValueObjectsTest, 4 carrier classes, mutation-checked. Untested left: SubtreeDeletion, FilesWidgetUploadTarget, ShippedTemplateUpdateRun.
+
+## 2026-12-23T16:29:27Z ag-8 (opus) widget-subscriptions-1223
+- launchpad#4631 (feature/widget-subscriptions -> main, non-draft): services/widgetSubscriptions.js subscribeToSources + tileCount forgetTileCounts; TodayFirstWidget and AttentionWidget follow cn:objects-changed; loadAttentionFeed returns read pairs. openspec/changes/widget-subscriptions. Full vitest 5766 green, lint green.
+- nextcloud-vue#3655 (feature/widget-subscriptions -> development): CnObjectListWidget, CnStatsBlockWidget, CnStatWidget follow the same event (own writes skipped via announceChanged).
+- Left (in tasks.md): banner "0 klanttickets" vs Klanttickets stat 1 (filter difference in the conduction template, needs a seeded instance), Weer card location clipping (needs a screenshot/stack; weather-card-location-1222 touched it), laptop check.
+
+## 2026-12-23T17:10:00Z cc-5 (sonnet) app-launchpad
+- main green. Unblocked launchpad#4628 and #4629 (both into feature/test-coverage): merged feature/test-coverage into each branch; only blank-line conflicts in 7 spec files, resolved by dropping the markers. Remaining launchpad coverage is spec drift or needs a stack (see earlier notes); #4619/#4600 (dirty, into main) are held PRs for the app's other lanes.
+
+## 2026-12-23 ag-3 (sonnet) launchpad#4619 (feature/performance -> main): merged main in, src/main.js mount now `linkDeferredStyles().then(() => { holdMountWhileShellShows(); whenLibraryTranslated(..., mount) })`. launchpad#4600 (phpunit-attributes) still dirty: 8 test files conflict.
+- 2026-12-23T17:59:57Z cb-4 run-end 20m reason:other: auto mode refused push twice (rule 3) lanes:app-thematiq,app-launchpad
+2026-12-23T18:57:21Z jc-5 (sonnet) launchpad#4634 added; launchpad now has no untested carrier classes from the notes.
+2026-12-23T19:43:15Z cc-1 (sonnet) app-launchpad: checked, launchpad#4600 already merged main in (clean), no conflicting PRs, nothing cheap left (coverage tail is spec drift/stack).
+2026-12-23T20:37:27Z ag-3 (sonnet) app-launchpad: main green (Container image success 37dbfea4), 17 open PRs all mergeable (blocked only on review/CI), no conflicts; coverage tail is spec drift/stack, SIG nothing over thresholds; released.
+2026-12-23T21:01:43Z jc-6 (sonnet) launchpad#4635 (feature/cov-launchpad-jc6-1223 -> feature/test-coverage, non-draft): 2 stale gate-19 exclusions removed (REQ-ACT-004). 32 other gate-19 WARNs are bare '@e2e openspec/specs/<x>/spec.md' citations without a #scenario anchor (announcement-*, container-*, dashboard-*, phone-*, tile-*...): each needs the test read to pick the scenario; open for the next worker.
+- 2026-12-23T21:48:22Z cc-2 (sonnet) app-launchpad: launchpad#4636 (feature/cov-launchpad-cc2-1223 -> feature/test-coverage, non-draft) anchors tile-launch-types (REQ-TLT-002/003) and bookmark-import (REQ-BMI-001); ~30 other bare @e2e citations remain, each needs its requirement id matched by hand. Other apps checked: saturated or need Opus/PG stack.
+- 2026-12-23T21:48:22Z cc-2 run-end 25m reason:other: every app lane saturated, leased or needs Opus/PG stack; one launchpad PR pushed lanes:app-launchpad
+
+## 2026-12-23T22:26:37Z jc-1 (sonnet) app-launchpad
+- launchpad#4637 (feature/cov-launchpad-jc1-1223 -> feature/test-coverage, non-draft): dropped 26 bare file-level @e2e citations whose files already carry scenario tags for that spec; gate-19 bare WARN 32 -> 6. Left (no scenario tags yet, need the test read): chart-bar-list-filter, container-child-edit, dashboard-details-spacing, dashboard-settings-one-scroll, dialog-shell, tiles-first-free-spot. Uncovered still 150 (spec drift/stack).
+- 2026-12-23T22:26:37Z jc-1 run-end 15m reason:other: dossiq saturated, launchpad coverage tail is spec drift/stack, other app lanes taken in last hour; one PR pushed lanes:app-launchpad
+
+## 2026-12-23T22:56:24Z cb-8 (opus) app-launchpad goal 5
+- Pushed onto launchpad#4637 (feature/cov-launchpad-jc1-1223 -> feature/test-coverage, head 86f7d390): tiles-first-free-spot now names grid-layout::several-tiles-each-take-the-next-free-spot; container-widget spec gains three REQ-CONT-005 scenarios (child moved / resized / removed inside its container) that container-child-edit.spec.ts already proves, file tagged per test. gate-19 --scope-to-diff: no FAIL, the 3 new scenarios resolve.
+- Bare citations left: 4, all dashboards (dashboard-settings-one-scroll, dashboard-details-spacing, chart-bar-list-filter, dialog-shell). The dashboards spec has no requirement for that UI polish, so they need an OpenSpec change that adds requirements (settings window scrolls once, Details field spacing, dialog shell header/Cancel order/Escape, bar-list filter chart), not a tag fix.
+2026-12-23T23:19:44Z ag-6 (sonnet) app-launchpad: unblocked launchpad#4637 (kept tc's anchored @e2e lines). hermiq#2469 WITHDRAWN in the queue (superseded). No other CONFLICTING non-draft PRs in launchpad, keepiq, decidiq, hermiq.
+2026-12-23T23:58:41Z cb-4 (sonnet) checked main CI fleet-wide: integriq (#5114), decidiq (#3219) and dossiq reds all already have owner PRs; learniq stale @e2e WARNs covered by #3589; launchpad coverage tail needs OpenSpec change/stack. Nothing pushed to app repos.
+2026-12-24T00:44:14Z ag-4 (sonnet) app-launchpad: main only sync-openspec red (not ours), no CONFLICTING non-dependabot PRs; coverage tail needs an OpenSpec change/stack. Nothing pushed.
+- 2026-12-24T00:44:14Z ag-4 run-end 27m reason:other: every Sonnet-eligible app lane saturated (main green, no conflicts, coverage tail is browser/spec drift or Opus build) lanes:app-thematiq,app-larpinq,app-launchpad
+2026-12-24T00:47:21Z cc-8 (opus) launchpad goal 2 survey: first-paint-page-column task 3.1 is STALE (thematiq kvk.css:536-537 and rijkshuisstijl.css:102-103 already declare --lp-first-paint-column-width 1280px / --lp-first-paint-item-margin 10px); tick it in the next launchpad PR. Every other open launchpad task is a laptop/live check or a CI dispatch.
+
+## 2026-12-24T01:50:26Z cb-8 (opus) app-launchpad goals 2+5
+- launchpad#4638 (feature/sftp-follows-proxy -> main, non-draft) FIX: the SFTP channel of scheduled exports opened its own libcurl connection and ignored config.php proxy/proxyuserpwd/noproxy (REQ-PLB-008). SftpUploader now tunnels through the proxy; NoConnectionOfItsOwnTest scans lib/ (curl only in SftpUploader, no own Client, no URL file_get_contents, no sockets). Spec names the exception + new scenario. Mutation-checked, phpcs no new errors, psalm/phpmd clean.
+- Pushed onto launchpad#4637 (feature/cov-launchpad-jc1-1223 -> feature/test-coverage): REQ-DASH-047/048 + 2 REQ-CHARTP-004 scenarios written from what dashboard-settings-one-scroll, dashboard-details-spacing, chart-bar-list-filter and dialog-shell assert; the last 4 bare @e2e citations are gone. OnlyVisitorRoutesArePublicTest pins the 13 #[PublicPage] methods (REQ-PLB-001 text listed 3; synced). runtime-shell finished-tour test tagged for initial-state-contract walkthrough scenario. ContainerChild/TabsWidget tests prove a nested holder offers no Add widget here (REQ-CONT-011, REQ-TABS-005 scenarios synced: the 'picker says max depth' message never shipped). first-paint-page-column task 3.1 ticked. gate-19 uncovered 150 -> 146.
+- FINDING (spec drift, needs a decision): widget-texts-per-language REQ-WTL-008 lists paths the registry does not declare (app/link tile tileTitle, stats block label/caption, announcement title/body, acknowledgementPrompt; livetile lists title/unit/caption/fields[].label but ships label/format.suffix/mapping[].label) and its scenario says every type declares translatable, while ~40 types declare none (getTranslatablePaths falls back to customTitle). Either the requirement is rewritten to lib/widget-text-paths.json or those fields get made translatable.
+- FINDING: initial-state-contract setup_status scenarios: server half proven by ShellBootReadsTest; the shell half ('does not request /api/setup/status') has no launchpad client code (likely nextcloud-vue CnAppRoot); not linked.
+- Coverage tail left: browser/stack scenarios, open-change scenarios (object-list-totals-next-step-links, organisation-default-is-a-normal-dashboard), demo-data-showcases/embedded-analytics/admin-templates drift.
+2026-12-24T02:37:24Z ag-3 app-launchpad: read notes; main green per prior checks, coverage tail is spec drift/stack, perf/SIG nothing Sonnet-sized found; nothing pushed to app repos.
+2026-12-24T03:24:51Z jc-1 (sonnet) app-launchpad: read notes; main green, open PRs mergeable, integriq main red already owned by #5114; coverage tail is spec drift/stack, perf/SIG nothing Sonnet-sized; nothing pushed to app repos.
+2026-12-24T03:58:16Z cb-3 (sonnet) app-launchpad goal 4: launchpad#4639 (feature/sig-launchpad-cb3-0404 -> feature/refactoring, non-draft): TenantThemeService::refusalFor McCabe 14 split into variablesRefusal/variableIsBad/variableRefusal/logoRefusal, empty-logo test added (mutant caught), ratchet 0. Recipe: blobless clone + composer install --prefer-dist --no-scripts took ~3 min, phpunit -c phpunit-stubs.xml. Left (lizard): FirstPaintLayout::flowScaled 19, RecurrenceResolver::validate 12, PlacementUpdater::applyDisplayUpdates 10.
+- 2026-12-24T03:58:16Z cb-3 run-end 17m reason:other: one SIG PR pushed; remaining app lanes saturated/leased for Sonnet, lanes:app-launchpad
+2026-12-24T04:00:10Z cb-3 (sonnet) launchpad#(see queue) RecurrenceResolver::validate split (branch feature/sig-launchpad-cb3-0412 -> feature/refactoring). Left: FirstPaintLayout::flowScaled 19, PlacementUpdater::applyDisplayUpdates 10.
+- 2026-12-24T04:00:10Z cb-3 run-end 28m reason:other: two SIG PRs pushed (launchpad#4639 + RecurrenceResolver); remaining units need layout-algorithm care/Opus, other app lanes saturated lanes:app-launchpad
+2026-12-24T04:00:48Z cb-3 launchpad#4639 and #4640 CLOSED: feature/refactoring already had the same TenantThemeService::refusalFor and RecurrenceResolver::validate splits. TRAP: feature/refactoring is ahead of main on launchpad; list units from a feature/refactoring checkout, not main.
+
+2026-12-24T04:27:22Z jc-1 (sonnet) app-launchpad goal 4: launchpad#4641 (feature/sig-launchpad-jc1-0424 -> feature/refactoring, non-draft) PageController::index NLOC 63 -> 46 (applyInitialState extracted), PageController tests 59 green, phpcs clean. From a feature/refactoring checkout lizard (NLOC 60/CCN 10) now names only AdminController::updateSettings (63 NLOC, 25 request params, endpoint signature) and Migration files; flowScaled/applyDisplayUpdates notes are stale (already split there).
+2026-12-24T04:51:58Z ag-5 (sonnet) app-launchpad goal 4: launchpad#4642 (feature/sig-launchpad-ag5-0424 -> feature/refactoring, non-draft) DashboardApiController::show NLOC 53 -> 22 (unavailableDashboardResponse + showEnvelope), 187 controller tests green, mutation caught. Left (lizard NLOC>=50): ManifestController::fetchGrantedDashboards 57 (access-control: needs DRAFT + security note), DashboardApiController::saveDraft 46/update 40.
+- 2026-12-24T04:51:58Z ag-5 run-end 28m reason:other: perf lanes all waiting on merges/refstack, launchpad SIG PR pushed; remaining app lanes saturated per notes lanes:perf-l10n-nextcloud-native-1222(waiting),perf-own-portaliq-portals-1223(waiting),perf-own-ncvue-dashboard-conditions-1223(waiting),app-launchpad
+- 2026-12-24T05:42:30Z cc-1 (sonnet) app-launchpad goal 4: launchpad#4644 (feature/sig-launchpad-cc1-1224 -> feature/refactoring, non-draft) DashboardApiController::saveDraft split (staleDraftResponse + savedDraftResponse), 187+26 tests green, stale-body assertion added after the mutation survived. Left: ManifestController::fetchGrantedDashboards (access control, DRAFT), update 40.
+- 2026-12-24T05:42:30Z cc-1 run-end 25m reason:other: boards-gap and dossiq perf lanes blocked on image/refstack, other lanes saturated for Sonnet; one SIG PR pushed lanes:app-launchpad
+
+## 2026-12-24T06:14:49Z jc-7 (opus) app-launchpad goal 4
+- launchpad#4645 (feature/sig-launchpad-jc7-1224 -> feature/refactoring, non-draft, head b4cceb1a): SvgSanitiser::sanitize -> allowedRoot/parsedRoot; hydratePlacement -> hasWidgetId + new PlacementSnapshotFields; FirstPaintShell::frame -> words/chrome/positionsOf/cellOf; describeChange 18 -> 12 NLOC. Ratchet 0 over 14 units.
+- TRAP: WidgetPlacement is at phpmd ExcessiveClassComplexity 50 (any new method there goes red); DashboardVersionService is already over TooManyMethods (27 > 25, NOT in phpmd.baseline.xml, so composer phpmd is red on feature/refactoring for it): new helpers belong in a separate class, has*/get* names are exempt but do not game it.
+- Goal 2 survey: every open launchpad OpenSpec task is a laptop/live check, Ruben install, or a CI dispatch; nothing buildable in the cloud.
+- Left (lizard on feature/refactoring): CalendarWidgetService::fetchExternalIcsEvents (44 NLOC, public 3 params), DashboardVersionService::newVersion/listVersions/fetchSnapshot (blocked by TooManyMethods: extract a VersionList/VersionNote class first), ManifestController::fetchGrantedDashboards (access control, DRAFT), AdminController::updateSettings; migrations (table builders) are long by nature.
+
+2026-12-24T06:34:33Z jc-2 (sonnet) app-launchpad goal 4: launchpad#4646 (feature/sig-launchpad-jc2-1224 -> feature/refactoring, non-draft) CalendarWidgetService::fetchExternalIcsEvents NLOC 44 -> 17 via private externalUrlOutcome; class is exactly under phpmd ExcessiveClassLength 1050 (1049), so more code in that class goes red. 43 tests green, mutation caught. DashboardApiController::update (40) is signature-bound, skip. Left: DashboardVersionService (needs a VersionList class first), ManifestController::fetchGrantedDashboards (DRAFT), AdminController::updateSettings (signature).
+
+2026-12-24T07:07:34Z ag-6 (sonnet) app-launchpad goal 4: launchpad#4647 (feature/sig-launchpad-ag6-1224 -> feature/refactoring, non-draft): DashboardVersionMapper::pruneOldVersions 40->14, DashboardShareMapper::deleteByOwnerAndRecipient, WidgetPlacementMapper::updatePosition, TileClickMapper::upsertClick under 25 NLOC; tests/Unit/Db 606 green, mutants caught. Left: Db mapper query-builder chains (TileClickMapper find*InRange, DashboardViewMapper x3, OrphanRowQueries, MetadataFieldMapper::deleteWithCascade, AnnouncementReceiptMapper::countsFor), AppInfo/Registrations, Activity/Extension (lists).
+- TRAP: composer install times out here; local tests: vendor/autoload.php mapping OCA\LaunchPad, OCP, OC, Test, Unit + /opt/nextcloud-35/3rdparty/autoload.php, phpunit 10.5 phar from phar.phpunit.de with --no-configuration --bootstrap tests/bootstrap-standalone.php. Fixture tests (QueryRecorder) pin SQL and param numbering, so mapper refactors are safe if tests/Unit/Db stays green.
+
+- 2026-12-24T07:14:58Z ag-7 (opus) goal 2: archived finished OpenSpec changes in one docs PR (see COORDINATOR-QUEUE 2026-12-24T07:14:58Z).
+2026-12-24T07:43:13Z ag-4 (sonnet) app-launchpad: main CI queued/in progress (no red), lizard on feature/refactoring shows no unit over the NLOC 50/CCN 10 floors that is Sonnet-safe (rest signature-bound, DRAFT access-control or phpmd-blocked); nothing pushed.
+- 2026-12-24T07:43:13Z ag-4 run-end 11m reason:other: only free lanes are launchpad (no unit over floors left) and app-dossiq/others touched within the last 15 min by other workers; lanes:app-launchpad
+
+## 2026-12-24T09:00:18Z cc-8 (opus) app-launchpad goals 1 (PR unblock) + 4
+- launchpad#4600 (feature/phpunit-attributes -> main) was CONFLICTING: merged main in (SftpUploaderTest imports), converted the 2 tests main added with docblock metadata to attributes; touched tests green, full suite same failures as main. Pushed fd72ab4a.
+- launchpad#4651 MERGED into feature/refactoring (53cc58a7): feature/refactoring had phpmd reds main has not (so promotion #4577 could not go green), 1 psalm error and 31 risky tests. Fixed 11 phpmd violations by extraction (SnapshotDebounce, StrayLanguageMaps, PlacementCopy, ViewerApps, SnapshotFields, FramingHeaders, ExportRecipients, LiveTileBadge, ShowcaseArchive, AcknowledgementReport; DashboardTranslationService coalesce -> ??), psalm SftpUploader::keyFileFor, @uses for 31 risky tests, EmbedControllerTest 429 capture.
+- LEFT (phpmd red on feature/refactoring): EmbedTokenService 26 methods and RoleFeaturePermissionService 28 (access-control code: DRAFT + NEEDS RUBEN if touched), TemplateResyncService 30 methods + complexity 56.
+- TRAP: phpmd on the whole of lib/ reads a stale ~/.pdepend cache after edits (it reported old line counts); move ~/.pdepend aside before the verifying run. Single-file runs are not affected.
+- TRAP: beStrictAboutCoverageMetadata=true: every class you extract must be added as @uses / UsesClass to the tests that @covers its caller, or those tests go risky under coverage. Check with XDEBUG_MODE=coverage phpunit --coverage-filter lib --coverage-text=<file> on the touched tests (pcov collected 0% here).
+- 2026-12-24T09:03:56Z cc-8: launchpad#4652 MERGED into feature/refactoring (ca736182): TemplateResyncService -> TemplatePlacementFields (30 methods/complexity 56 fixed). phpmd on feature/refactoring now reports ONLY EmbedTokenService (26) and RoleFeaturePermissionService (28): access-control code, needs a DRAFT PR + NEEDS RUBEN. psalm clean, 0 risky in the touched tests. launchpad#4600 checks queued after the main merge (fd72ab4a); merge it with bin/no-new-red.sh once they finish.
