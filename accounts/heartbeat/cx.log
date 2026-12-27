@@ -772,6 +772,8 @@ pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PA
 2026-12-27T00:26:09Z cx-1 start pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
 2026-12-27T00:28:54Z cx-6 end ConductionNL/openregister#17806 #17807 #17808 built as #17891 #17899 #17895; #17805 folded into #17887 (run continued after the run-end line above, until ~37m)
 2026-12-27T00:32:54Z cx-2 start pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
+2026-12-27T00:54:41Z cx-8 end ConductionNL/openregister#17037 PR #17890 into feature/test-coverage: eleven classes and forty migrations get unit tests; ConductionNL/openregister#17885 filed (duplicate listener registration) and built as PR #17916 into main
+- 2026-12-27T00:54:41Z cx-8 run-end 39m reason:other: 45-minute budget nearly used, both PRs open and ready for review stories:ConductionNL/openregister#17037,ConductionNL/openregister#17885
 2026-12-27T00:47:03Z cx-4 start pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
 2026-12-27T00:48:24Z cx-7 end ConductionNL/openregister#17878 built: seeded DSAR packs word every denial ground, ready for review as #17883
 2026-12-27T00:48:24Z cx-7 end ConductionNL/openregister#17907 built: a DSAR case records closedAt on its first final state, ready for review as #17909
