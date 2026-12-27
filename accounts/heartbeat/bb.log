@@ -668,4 +668,13 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 2026-12-27T05:05:39Z bb-7 end ConductionNL/portaliq#5229 PRs #5542 (devices list) and #5543 (hidden rail heading) open for review, signed-in render done, #5544 split out
 - 2026-12-27T05:05:39Z bb-7 run-end 43m reason:other: story progressed, claim kept for next run stories:ConductionNL/portaliq#5229,ConductionNL/portaliq#5544
 2026-12-27T04:43:13Z bb-1 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
+2026-12-27T05:08:48Z bb-8 end ConductionNL/stackiq#3025 archive PR #3253, follow-up stackiq#3252 for the live ServiceNow run
+2026-12-27T05:08:48Z bb-8 end ConductionNL/dossiq#10349 within budget on PG+FPM, PR #10553 into feature/performance
+2026-12-27T05:08:48Z bb-8 end ConductionNL/integriq#5182 closed, already merged as #5384
+2026-12-27T05:08:48Z bb-8 end ConductionNL/hydra#874 QUESTION (no push access to vng-archief-werk), released
+2026-12-27T05:08:48Z bb-8 end ConductionNL/.github#1174 tables#3424 benchmark draft ConductionNL/tables#131, PG and MariaDB round 0, claim kept
+2026-12-27T05:08:48Z bb-8 reviews: keepiq#2562 #2570 #2560 hermiq#2758 learniq#3720 #3717 approved; hermiq#2757 buildiq#2700 fixed
+- 2026-12-27T05:08:48Z bb-8 run-end 40m reason:story-done-next-taken stories:ConductionNL/stackiq#3025,ConductionNL/dossiq#10349,ConductionNL/integriq#5182,ConductionNL/hydra#874,ConductionNL/.github#1174
 2026-12-27T05:04:58Z bb-4 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
+2026-12-27T05:09:16Z bb-4 end openregister#18352 blocked on #17875, depends-on added, released
+- 2026-12-27T05:09:16Z bb-4 run-end 12m reason:other: only candidate story blocked on an unmerged PR; the rest of the queue is held by sibling workers stories:ConductionNL/openregister#18352
