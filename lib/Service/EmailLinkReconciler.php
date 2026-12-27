@@ -131,29 +131,41 @@ class EmailLinkReconciler {
 	 */
 	private function reconcile(int $mailAccountId, int $expungedId): array {
 		$links = $this->accountLinks->findByMailAccount(mailAccountId: $mailAccountId);
-		$stored = $this->storedMessageIds(links: $links);
-		unset($stored[$expungedId]);
-		$gone = array_values(
-			array_filter(
-				$links,
-				static fn (EmailLink $link): bool => isset($stored[(int) $link->getMailMessageId()]) === false
-			)
-		);
+		$gone  = $this->goneLinks(links: $links, expungedId: $expungedId);
 		$tally = ['kept' => (count($links) - count($gone)), 'repointed' => 0, 'removed' => 0];
 		if ($gone === []) {
 			return $tally;
 		}
 
 		$copies = $this->storedCopies(mailAccountId: $mailAccountId, links: $gone, exceptId: $expungedId);
-		$taken = array_fill_keys(array_map(fn (EmailLink $link): string => $this->linkKey(link: $link), $links), true);
+		$taken  = array_fill_keys(array_map(fn (EmailLink $link): string => $this->linkKey(link: $link), $links), true);
 		foreach ($gone as $link) {
 			$copy = ($copies[(string) $link->getRfcMessageId()] ?? null);
-			$outcome = $this->settle(link: $link, copy: $copy, taken: $taken, expungedId: $expungedId);
-			$tally[$outcome]++;
+			$tally[$this->settle(link: $link, copy: $copy, taken: $taken, expungedId: $expungedId)]++;
 		}
 
 		return $tally;
 	}//end reconcile()
+
+	/**
+	 * The links whose Mail message row is gone, counting the expunged message as gone.
+	 *
+	 * @param array<int, EmailLink> $links      The account's links.
+	 * @param int                   $expungedId The Mail message id leaving the account, or 0.
+	 *
+	 * @return list<EmailLink> The links without a stored message row, in their order.
+	 */
+	private function goneLinks(array $links, int $expungedId): array {
+		$stored = $this->storedMessageIds(links: $links);
+		unset($stored[$expungedId]);
+
+		return array_values(
+			array_filter(
+				$links,
+				static fn (EmailLink $link): bool => isset($stored[(int) $link->getMailMessageId()]) === false
+			)
+		);
+	}//end goneLinks()
 
 	/**
 	 * Repoint, keep or remove one link whose message row is gone.
