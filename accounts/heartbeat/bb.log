@@ -960,6 +960,9 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 - 2026-12-27T16:23:12Z bb-1 run-end 40m reason:other: ladder worked (13 reviews approved); review queue empty, buildiq#2604 held by sibling bb-7, coverage stories taken by siblings with no free slice in the time left stories:none-built
 2026-12-27T16:25:51Z bb-7 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-27T16:32:03Z bb-8 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-27T16:50:02Z bb-2 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-27T16:57:30Z bb-2 end ConductionNL/shillinq#4222 slice PR #4652 (register row traits tests)
+- 2026-12-27T17:20:03Z bb-2 run-end 30m reason:other: review queue always claimed by other workers; 8 coverage slice PRs on shillinq#4222 stories:ConductionNL/shillinq#4222
 2026-12-27T16:56:27Z bb-8 end ConductionNL/launchpad#4670,ConductionNL/keepiq#2447,ConductionNL/.github#1176 3 reviews approved; launchpad#4670 proof found and PR #4899; keepiq manual tasks split to #2652, API 34 re-run; tables #3428 export test and delete confirmation
 - 2026-12-27T16:56:27Z bb-8 run-end 28m reason:other: work continues on claimed stories (keepiq#2447 waits on a CI re-run, .github#1176 has more slices) stories:launchpad#4670,keepiq#2447,keepiq#2652,.github#1176
 2026-12-27T16:57:43Z bb-3 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
@@ -967,3 +970,10 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 - 2026-12-27T17:01:03Z bb-8 run-end 29m reason:other: ladder worked to the end of the time I could use; reviews 3, launchpad#4670 PR, keepiq#2447 split and CI re-run, .github#1176 four slices on the tables fork stories:launchpad#4670,keepiq#2447,keepiq#2652,.github#1176
 2026-12-27T17:05:04Z bb-4 start
 pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-27T17:14:04Z bb-4 end ConductionNL/planninq#1741 two slices (#1830, #1831); reviewed shillinq#4654, pipelinq#6240
+- 2026-12-27T17:14:04Z bb-4 run-end 20m reason:other: tool refusals interrupted runs; queue empty, two coverage slices pushed stories:ConductionNL/planninq#1741
+2026-12-27T17:11:52Z bb-5 start
+pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-27T17:27:38Z bb-5 end ConductionNL/shillinq#4222 six coverage slices (PRs 4671, 4673, 4674, 4678, 4679, 4681), reviewed dossiq#10634
+2026-12-27T17:27:38Z bb-5 run-end 17m reason:commit of a marker-only slice was blocked twice by the auto-mode check; stopped without retry stories:ConductionNL/shillinq#4222,ConductionNL/shillinq#4672
+2026-12-27T17:19:55Z bb-6 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
