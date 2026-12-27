@@ -161,45 +161,61 @@ class AttributeToolProvider implements IMcpToolProvider {
 		$tools = [];
 
 		foreach ($this->entries as $entry) {
-			$descriptor = [
-				'id' => $entry['id'],
-				'name' => $entry['name'],
-				'description' => $entry['description'],
-				'inputSchema' => $entry['inputSchema'],
-			];
-
-			if (isset($entry['outputSchema']) === true) {
-				$descriptor['outputSchema'] = $entry['outputSchema'];
-			}
-
-			foreach (McpAnnotationValidator::HINT_KEYS as $hintKey) {
-				if (array_key_exists($hintKey, $entry) === true) {
-					$descriptor[$hintKey] = $entry[$hintKey];
-				}
-			}
-
-			if (array_key_exists('scope', $entry) === true) {
-				$descriptor['scope'] = $entry['scope'];
-			}
-
-			// 🔴 This method REBUILDS the descriptor from a fixed key list
-			// rather than forwarding the entry, so any key not named here is
-			// silently dropped. That is why `subject`/`action` declared on
-			// `#[McpTool]` reached the scanner and then vanished before the
-			// grant matrix: the attribute, the scanner and the bridge all
-			// carried them, and this one copy step did not.
-			// `annotations` (REQ-ATTR-007) rides the same list for the same reason.
-			foreach (['subject', 'action', 'reach', 'annotations'] as $taxonomyKey) {
-				if (array_key_exists($taxonomyKey, $entry) === true) {
-					$descriptor[$taxonomyKey] = $entry[$taxonomyKey];
-				}
-			}
-
-			$tools[] = ($descriptor + $this->titleOf(entry: $entry));
-		}//end foreach
+			$tools[] = ($this->descriptorOf(entry: $entry) + $this->titleOf(entry: $entry));
+		}
 
 		return $tools;
 	}//end getTools()
+
+	/**
+	 * The catalog descriptor of one scanned entry, without its title.
+	 *
+	 * @param array<string, mixed> $entry The scanned entry.
+	 *
+	 * @return array<string, mixed> The descriptor.
+	 */
+	private function descriptorOf(array $entry): array {
+		$descriptor = [
+			'id' => $entry['id'],
+			'name' => $entry['name'],
+			'description' => $entry['description'],
+			'inputSchema' => $entry['inputSchema'],
+		];
+
+		if (isset($entry['outputSchema']) === true) {
+			$descriptor['outputSchema'] = $entry['outputSchema'];
+		}
+
+		// 🔴 This REBUILDS the descriptor from a fixed key list rather than
+		// forwarding the entry, so any key not named here is silently
+		// dropped. That is why `subject`/`action` declared on `#[McpTool]`
+		// reached the scanner and then vanished before the grant matrix: the
+		// attribute, the scanner and the bridge all carried them, and this
+		// one copy step did not. `annotations` (REQ-ATTR-007) rides the same
+		// list for the same reason.
+		$copied = array_merge(McpAnnotationValidator::HINT_KEYS, ['scope', 'subject', 'action', 'reach', 'annotations']);
+
+		return $descriptor + self::presentKeys(entry: $entry, keys: $copied);
+	}//end descriptorOf()
+
+	/**
+	 * The entry's values for the keys it has, in the order of the key list.
+	 *
+	 * @param array<string, mixed> $entry The scanned entry.
+	 * @param string[]             $keys  The keys to copy.
+	 *
+	 * @return array<string, mixed> The copied values.
+	 */
+	private static function presentKeys(array $entry, array $keys): array {
+		$copied = [];
+		foreach ($keys as $key) {
+			if (array_key_exists($key, $entry) === true) {
+				$copied[$key] = $entry[$key];
+			}
+		}
+
+		return $copied;
+	}//end presentKeys()
 
 	/**
 	 * The entry's declared title in the caller's language, as `['title' => ...]`, or an empty array.

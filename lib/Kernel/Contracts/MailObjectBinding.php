@@ -55,19 +55,43 @@ final class MailObjectBinding {
 	 * @spec openspec/specs/integration-email/spec.md
 	 */
 	public static function fromObjectJson(array $json, string $linkedBy): ?self {
-		$self = ($json['@self'] ?? []);
-		if (is_array($self) === false) {
-			$self = [];
-		}
+		$self = self::selfBlock(json: $json);
 
 		$uuid = ($json['uuid'] ?? ($self['id'] ?? ($json['id'] ?? null)));
 		$register = self::positiveId(value: ($self['register'] ?? null));
-		if (is_string($uuid) === false || $uuid === '' || $register === null || $linkedBy === '') {
+		if (self::isNonEmptyString(value: $uuid) === false || $register === null || $linkedBy === '') {
 			return null;
 		}
 
 		return new self(objectUuid: $uuid, registerId: $register, schemaId: self::positiveId(value: ($self['schema'] ?? null)), linkedBy: $linkedBy);
 	}//end fromObjectJson()
+
+	/**
+	 * The `@self` block of a serialised object, [] when it has none.
+	 *
+	 * @param array<string, mixed> $json The object as serialised.
+	 *
+	 * @return array<string, mixed> The block.
+	 */
+	private static function selfBlock(array $json): array {
+		$self = ($json['@self'] ?? []);
+		if (is_array($self) === false) {
+			return [];
+		}
+
+		return $self;
+	}//end selfBlock()
+
+	/**
+	 * Whether a value is a non-empty string.
+	 *
+	 * @param mixed $value The value.
+	 *
+	 * @return bool
+	 */
+	private static function isNonEmptyString(mixed $value): bool {
+		return is_string($value) === true && $value !== '';
+	}//end isNonEmptyString()
 
 	/**
 	 * A positive integer id from an int or a digit string, else null.

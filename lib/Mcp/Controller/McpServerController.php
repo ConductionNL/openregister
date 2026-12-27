@@ -338,12 +338,7 @@ class McpServerController extends Controller {
 	 * @return JSONResponse HTTP 401 with a JSON-RPC error
 	 */
 	private function unauthorized(mixed $request): JSONResponse {
-		$id = null;
-		if (is_array($request) === true && isset($request['id']) === true
-			&& (is_string($request['id']) === true || is_int($request['id']) === true)
-		) {
-			$id = $request['id'];
-		}
+		$id = self::requestId(request: $request);
 
 		$response = (new JsonRpcError(
 			code: self::ERR_UNAUTHORIZED,
@@ -360,6 +355,25 @@ class McpServerController extends Controller {
 
 		return $response;
 	}//end unauthorized()
+
+	/**
+	 * The JSON-RPC id of a decoded request, when it carries a string or integer one.
+	 *
+	 * @param mixed $request The decoded request body, or null when it did not parse
+	 *
+	 * @return string|int|null The id
+	 */
+	private static function requestId(mixed $request): string|int|null {
+		if (is_array($request) === false || isset($request['id']) === false) {
+			return null;
+		}
+
+		if (is_string($request['id']) === true || is_int($request['id']) === true) {
+			return $request['id'];
+		}
+
+		return null;
+	}//end requestId()
 
 	/**
 	 * RFC 9728 protected-resource metadata for the MCP endpoint

@@ -79,11 +79,25 @@ final class ConnectionHealthOptions {
 			throw new InvalidArgumentException('options.onlyWhenAttention must be true or false.');
 		}
 
-		$lookback = ($options['lookbackHours'] ?? self::DEFAULT_LOOKBACK_HOURS);
-		if (is_int($lookback) === false || $lookback < 1 || $lookback > 168) {
-			throw new InvalidArgumentException('options.lookbackHours must be a whole number from 1 to 168.');
-		}
+		$lookback = self::lookbackHours(value: ($options['lookbackHours'] ?? self::DEFAULT_LOOKBACK_HOURS));
 
 		return ['onlyWhenAttention' => $quietDays, 'lookbackHours' => $lookback];
 	}//end normalise()
+
+	/**
+	 * Validate the look-back window in hours: a whole number from 1 to 168.
+	 *
+	 * @param mixed $value The submitted value.
+	 *
+	 * @return int The window.
+	 *
+	 * @throws InvalidArgumentException When it is not a whole number in range.
+	 */
+	private static function lookbackHours(mixed $value): int {
+		if (is_int($value) === false || $value < 1 || $value > 168) {
+			throw new InvalidArgumentException('options.lookbackHours must be a whole number from 1 to 168.');
+		}
+
+		return $value;
+	}//end lookbackHours()
 }//end class
