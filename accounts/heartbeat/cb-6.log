@@ -274,3 +274,7 @@
 2026-12-25T21:11:39Z cb-6 start
 2026-12-25T21:11:39Z cb-6 budget-stop n/a/99
 - 2026-12-25T21:11:39Z cb-6 run-end 0m reason:other: budget-stop, week 99% >= 98% stories:none
+2026-12-27T19:12:17Z cb-6 start
+pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-27T19:18:37Z cb-6 end planninq#1840,decidiq#3453 approved; openregister#16570 conflict fixed and pushed (5136de1dae), FIXED review post refused by auto mode
+- 2026-12-27T19:18:37Z cb-6 run-end 15m reason:other: FIXED review post refused by auto-mode classifier stories:ConductionNL/planninq#1840,ConductionNL/decidiq#3453,ConductionNL/openregister#16570
