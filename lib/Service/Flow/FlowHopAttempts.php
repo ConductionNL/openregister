@@ -56,9 +56,10 @@ final class FlowHopAttempts {
 			return $state;
 		}
 
-		if ($this->mayKeepAttempts(hop: $hop) === true) {
+		$walk = $this->walkKeepingAttempts(hop: $hop);
+		if ($walk !== null) {
 			$state = FlowResumeState::fromArray(stored: $state);
-			$pass->context[FlowResumeState::CONTEXT_KEY] = $state;
+			$walk->context[FlowResumeState::CONTEXT_KEY] = $state;
 			return $state;
 		}
 
@@ -66,19 +67,23 @@ final class FlowHopAttempts {
 	}//end state()
 
 	/**
-	 * Whether a hop without resume state gets one: a single-stream walk whose step declares `retry`.
+	 * The single-stream pass that starts a resume state for this hop, because its step declares `retry`.
 	 *
 	 * @param FlowWalkHop|FlowStreamHop $hop The failed hop.
 	 *
-	 * @return boolean True when a state is started for the hop.
+	 * @return FlowWalkPass|null The pass, or null when the hop keeps no attempts.
 	 *
 	 * @spec openspec/changes/flow-error-branch-and-step-retry/specs/flow-engine/spec.md
 	 *
 	 * @SuppressWarnings(PHPMD.StaticAccess) FlowStepRetry is a stateless helper over its arguments; there is nothing to inject.
 	 */
-	private function mayKeepAttempts(FlowWalkHop|FlowStreamHop $hop): bool {
-		return $hop->pass instanceof FlowWalkPass && FlowStepRetry::for(step: $hop->step) !== null;
-	}//end mayKeepAttempts()
+	private function walkKeepingAttempts(FlowWalkHop|FlowStreamHop $hop): ?FlowWalkPass {
+		if ($hop->pass instanceof FlowWalkPass && FlowStepRetry::for(step: $hop->step) !== null) {
+			return $hop->pass;
+		}
+
+		return null;
+	}//end walkKeepingAttempts()
 
 	/**
 	 * Forget a step's failed attempts once it has completed.
