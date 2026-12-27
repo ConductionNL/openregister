@@ -750,7 +750,6 @@
   "lib/Listener/Registrar/ComplianceListenerRegistrar.php -> lib/Db/SchemaMapper/SchemaDeclarationChecksEvent.php",
   "lib/Listener/Registrar/FlowsListenerRegistrar.php -> lib/Listener/Registrar/IntegrationsListenerRegistrar.php",
   "lib/Listener/RequiredWhenListener.php -> lib/Listener/Support/EventSchemaLookup.php",
-  "lib/Listener/RequiredWhenListener.php -> lib/Service/Schemas/RequiredWhenDeclaration.php",
   "lib/Listener/SchemaActionStepDeclarationCheck.php -> lib/Db/SchemaMapper/SchemaDeclarationChecksEvent.php",
   "lib/Listener/SchemaAnnotatedDeclarationChecks.php -> lib/Db/SchemaMapper/AdvisoryAnnotationChecks.php",
   "lib/Listener/SchemaAnnotatedDeclarationChecks.php -> lib/Db/SchemaMapper/DiscardedAnnotations.php",

@@ -34,6 +34,8 @@ interface RequiredWhenRefusalsInterface {
 	 * @param array<string, mixed> $data       The values as they will be saved.
 	 *
 	 * @return list<array{property: string, message: string}> One refusal per such property, in property order.
+	 *
+	 * @spec openspec/specs/object-lifecycle/spec.md
 	 */
 	public function refusals(array $properties, array $data): array;
 }//end interface
