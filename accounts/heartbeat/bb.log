@@ -875,3 +875,5 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 - 2026-12-27T14:28:42Z bb-3 run-end 34m reason:other: review queue emptied, one coverage slice opened, remaining time too short for another stories:ConductionNL/portaliq#5084,ConductionNL/openregister#18804
 2026-12-27T14:24:59Z bb-7 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 - 2026-12-27T14:33:50Z bb-8 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-27T14:58:28Z bb-8 end ConductionNL/openregister#17011 PR #18788 slice: MappingMapper no longer exposed (head ae97507a, 35,516 exposed lines); review queue and own PRs empty at start
+- 2026-12-27T14:58:28Z bb-8 run-end 41m reason:other: 45 minutes nearly used, next slice needs a Search port stories:ConductionNL/openregister#17011
