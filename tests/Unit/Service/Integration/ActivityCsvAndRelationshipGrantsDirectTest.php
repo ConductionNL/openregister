@@ -26,7 +26,6 @@ use OCA\OpenRegister\Db\SchemaMapperInterface;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use OCA\OpenRegister\Kernel\Contracts\PartyRelationshipRecordsInterface;
 use OCA\OpenRegister\Kernel\Contracts\Notifications\ObjectTimelineInterface;
-use OCA\OpenRegister\Service\Integration\ActivityFeedCriteria;
 use OCA\OpenRegister\Service\Integration\ActivityFeedExport;
 use OCA\OpenRegister\Service\Integration\ActivityFeedObject;
 use OCA\OpenRegister\Service\Integration\ActivityFeedReader;
@@ -38,7 +37,6 @@ use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\AppFramework\Utility\ITimeFactory;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
-use ReflectionClass;
 use RuntimeException;
 
 class ActivityCsvAndRelationshipGrantsDirectTest extends TestCase
@@ -56,7 +54,6 @@ class ActivityCsvAndRelationshipGrantsDirectTest extends TestCase
         return new ActivityFeedReader(
             $this->createMock(ActivityFeedService::class),
             $export,
-            (new ReflectionClass(ActivityFeedCriteria::class))->newInstanceWithoutConstructor(),
             $objects,
             $this->createMock(ObjectTimelineInterface::class)
         );
