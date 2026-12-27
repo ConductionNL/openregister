@@ -1040,3 +1040,5 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 - 2026-12-27T19:06:16Z bb-3 run-end 22m reason:other: stopped early, ready coverage work found was already covered on feature/test-coverage; built .github#1193 (PR 1282) and versioniq#1207 slice (PR 1295) stories:ConductionNL/.github#1193,ConductionNL/versioniq#1207
 2026-12-27T19:04:07Z bb-4 start
 pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-27T19:08:08Z bb-1 end ConductionNL/shillinq#4222 slices bookkeeping-iv3-reporting (PR 4730, 4731) and bookkeeping-multi-currency (PR 4732); reviews approved: keepiq 2667, 2668, pipelinq 6242, shillinq 4723, 4725, 4726, openregister 19107, 19120, stackiq 3351
+- 2026-12-27T19:08:08Z bb-1 run-end 27m reason:other: review queue empty after the last claim was taken by another worker; context heavy stories:ConductionNL/shillinq#4222
