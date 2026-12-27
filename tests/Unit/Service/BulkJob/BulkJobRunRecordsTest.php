@@ -67,6 +67,10 @@ final class BulkJobRunRecordsTest extends TestCase {
 		$saved = $records->save(5, ['processed' => 40, 'report' => ['rows' => []], 'state' => RunRecordsInterface::STATE_COMPLETED]);
 
 		$this->assertSame(5, $opened['id']);
+		$this->assertSame(
+			['id', 'uuid', 'action', 'parameters', 'selectionType', 'selection', 'registerId', 'schemaId', 'state', 'total', 'processed', 'applied', 'skipped', 'refused', 'failed', 'report', 'startedBy'],
+			array_keys($opened)
+		);
 		$this->assertSame('import.preview', $opened['action']);
 		$this->assertSame(40, $saved['processed']);
 		$this->assertSame(['rows' => []], $records->find(5)['report']);

@@ -85,11 +85,22 @@ final class UnenforcedRbacDeclarations {
 			$places[] = 'the schema';
 		}
 
-		$properties = $data['properties'] ?? [];
+		return array_merge($places, self::propertyPlaces(properties: ($data['properties'] ?? [])));
+	}//end places()
+
+	/**
+	 * The properties that declare the keyword, by human name; none when properties is not a map.
+	 *
+	 * @param mixed $properties The schema's `properties`.
+	 *
+	 * @return list<string> Human names of the places.
+	 */
+	private static function propertyPlaces(mixed $properties): array {
 		if (is_array($properties) === false) {
-			return $places;
+			return [];
 		}
 
+		$places = [];
 		foreach ($properties as $name => $property) {
 			if (is_array($property) === true && array_key_exists(self::KEYWORD, $property) === true) {
 				$places[] = "property '$name'";
@@ -97,5 +108,5 @@ final class UnenforcedRbacDeclarations {
 		}
 
 		return $places;
-	}//end places()
+	}//end propertyPlaces()
 }//end class

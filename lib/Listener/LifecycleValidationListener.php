@@ -191,6 +191,17 @@ class LifecycleValidationListener implements IEventListener {
 			return $this->invalidValue(edit: $edit);
 		}
 
+		return $this->refusalOfAMove(edit: $edit);
+	}//end refusal()
+
+	/**
+	 * What refuses a move to a text state, or null when it may go ahead.
+	 *
+	 * @param LifecycleEdit $edit The edit, writing a text state.
+	 *
+	 * @return array<string, mixed>|null
+	 */
+	private function refusalOfAMove(LifecycleEdit $edit): ?array {
 		// A move off the transitions an app asked for: the app checked its
 		// caller and LifecycleOffEdgeMove checked the target is a known state.
 		if ($this->access->edits->movesOffTheEdges(edit: $edit) === true) {
@@ -206,7 +217,7 @@ class LifecycleValidationListener implements IEventListener {
 		}
 
 		return $this->transitionRefusal(edit: $edit);
-	}//end refusal()
+	}//end refusalOfAMove()
 
 	/**
 	 * Whether this is a seed or example-set refresh writing the state its declaration names.
@@ -514,6 +525,18 @@ class LifecycleValidationListener implements IEventListener {
 			);
 		}
 
+		return $this->checks->conditionTracer->trace(judgement: $this->conditionJudgement(attempt: $attempt, refusal: $refusal));
+	}//end conditionTrace()
+
+	/**
+	 * The judgement of an evaluated condition: fired when it let the write through, refused when it held.
+	 *
+	 * @param LifecycleAttempt          $attempt The matched transition.
+	 * @param array<string, mixed>|null $refusal The refusal the evaluator produced, or null.
+	 *
+	 * @return ConditionJudgement
+	 */
+	private function conditionJudgement(LifecycleAttempt $attempt, ?array $refusal): ConditionJudgement {
 		$verdict = RuleVocabulary::VERDICT_FIRED;
 		$message = null;
 		if ($refusal !== null) {
@@ -521,15 +544,13 @@ class LifecycleValidationListener implements IEventListener {
 			$message = (string)($refusal['message'] ?? '');
 		}
 
-		return $this->checks->conditionTracer->trace(
-			judgement: new ConditionJudgement(
-				condition: $attempt->spec['condition'],
-				document: $this->conditionDocument(attempt: $attempt),
-				verdict: $verdict,
-				message: $message
-			)
+		return new ConditionJudgement(
+			condition: $attempt->spec['condition'],
+			document: $this->conditionDocument(attempt: $attempt),
+			verdict: $verdict,
+			message: $message
 		);
-	}//end conditionTrace()
+	}//end conditionJudgement()
 
 	/**
 	 * The document a transition's condition is evaluated against.

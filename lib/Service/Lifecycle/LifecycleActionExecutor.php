@@ -120,29 +120,51 @@ class LifecycleActionExecutor implements LifecycleActionExecutorInterface {
 	private function runAction(mixed $envelope, TransitionPayload $payload): TransitionPayload {
 		$actionName = $this->actionNameOf(envelope: $envelope, transition: $payload->transition);
 		if ($this->conditionHolds(envelope: $envelope, payload: $payload) === false) {
-			$this->recorder?->reached(
-				payload: $payload,
-				envelope: $envelope,
-				outcome: LifecycleActionRecorder::OUTCOME_SKIPPED,
-				message: 'condition is false'
-			);
+			$this->recordSkipped(envelope: $envelope, payload: $payload);
 			return $payload;
 		}
 
-		$objectData = (new LifecycleActionInvoker())->execute(
-			action: $this->registry->resolve($actionName),
-			context: new LifecycleActionContext(
-				objectData: $payload->objectData,
-				previousData: $payload->previousData,
-				parameters: $this->parametersOf(envelope: $envelope),
-				actionName: $actionName
-			)
-		);
+		$action     = $this->registry->resolve($actionName);
+		$objectData = (new LifecycleActionInvoker())->execute(action: $action, context: $this->contextFor(envelope: $envelope, payload: $payload));
 
 		$this->logger->debug(sprintf('[LifecycleActionExecutor] ran action "%s" on transition "%s".', $actionName, $payload->transition));
 		$this->recorder?->reached(payload: $payload, envelope: $envelope, outcome: LifecycleActionRecorder::OUTCOME_SUCCEEDED);
 		return $payload->withObjectData(objectData: $objectData);
 	}//end runAction()
+
+	/**
+	 * Record an action its condition skipped.
+	 *
+	 * @param mixed             $envelope The declared action.
+	 * @param TransitionPayload $payload  The payloads so far.
+	 *
+	 * @return void
+	 */
+	private function recordSkipped(mixed $envelope, TransitionPayload $payload): void {
+		$this->recorder?->reached(
+			payload: $payload,
+			envelope: $envelope,
+			outcome: LifecycleActionRecorder::OUTCOME_SKIPPED,
+			message: 'condition is false'
+		);
+	}//end recordSkipped()
+
+	/**
+	 * What an action runs with: the new and old payloads, its parameters and its name.
+	 *
+	 * @param mixed             $envelope The declared action, already checked to name an action.
+	 * @param TransitionPayload $payload  The payloads so far.
+	 *
+	 * @return LifecycleActionContext
+	 */
+	private function contextFor(mixed $envelope, TransitionPayload $payload): LifecycleActionContext {
+		return new LifecycleActionContext(
+			objectData: $payload->objectData,
+			previousData: $payload->previousData,
+			parameters: $this->parametersOf(envelope: $envelope),
+			actionName: $this->actionNameOf(envelope: $envelope, transition: $payload->transition)
+		);
+	}//end contextFor()
 
 	/**
 	 * The action name an envelope declares, refusing a malformed one.
