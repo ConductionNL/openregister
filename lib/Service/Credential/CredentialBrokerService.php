@@ -996,7 +996,7 @@ class CredentialBrokerService implements CredentialBrokerInterface, CredentialBr
 		}
 
 		$stored = $this->storedSecret(data: $data, credentialId: $credentialId);
-		if ($stored !== null && $check->signature->matches(stored: $stored) === true) {
+		if ($stored !== null && (new HmacSecretMatch())->matches(signature: $check->signature, stored: $stored) === true) {
 			return 'valid';
 		}
 
