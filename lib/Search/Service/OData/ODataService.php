@@ -499,17 +499,41 @@ class ODataService {
 	 */
 	private function recordAndMeta(mixed $item, callable $readable): array {
 		if ($item instanceof ObjectEntity === true) {
-			$data = $item->filterAsRecord(data: $item->getObject(), filter: $readable);
-			$meta = [
-				'id' => $item->getUuid(),
-				'created' => $item->getCreated(),
-				'updated' => $item->getUpdated(),
-				'owner' => $item->getOwner(),
-				'organisation' => $item->getOrganisation(),
-			];
-			return [$data, $meta];
+			return $this->entityRecordAndMeta(item: $item, readable: $readable);
 		}
 
+		return $this->rowRecordAndMeta(item: $item, readable: $readable);
+	}//end recordAndMeta()
+
+	/**
+	 * The readable record and the metadata of an object entity.
+	 *
+	 * @param ObjectEntity $item     The object.
+	 * @param callable     $readable Keeps only the properties the caller may read.
+	 *
+	 * @return array{0: array<string, mixed>, 1: array<string, mixed>} The record and its metadata.
+	 */
+	private function entityRecordAndMeta(ObjectEntity $item, callable $readable): array {
+		$data = $item->filterAsRecord(data: $item->getObject(), filter: $readable);
+		$meta = [
+			'id' => $item->getUuid(),
+			'created' => $item->getCreated(),
+			'updated' => $item->getUpdated(),
+			'owner' => $item->getOwner(),
+			'organisation' => $item->getOrganisation(),
+		];
+		return [$data, $meta];
+	}//end entityRecordAndMeta()
+
+	/**
+	 * The readable record and the metadata of a row array, read from its `@self` block.
+	 *
+	 * @param mixed    $item     The row; anything but an array reads as an empty row.
+	 * @param callable $readable Keeps only the properties the caller may read.
+	 *
+	 * @return array{0: array<string, mixed>, 1: array<string, mixed>} The record and its metadata.
+	 */
+	private function rowRecordAndMeta(mixed $item, callable $readable): array {
 		$row = [];
 		if (is_array($item) === true) {
 			$row = $item;
@@ -530,7 +554,7 @@ class ODataService {
 			'organisation' => ($self['organisation'] ?? null),
 		];
 		return [$data, $meta];
-	}//end recordAndMeta()
+	}//end rowRecordAndMeta()
 
 	/**
 	 * Resolve a pair the caller may read.
@@ -557,16 +581,32 @@ class ODataService {
 			throw ODataRefusal::notFound();
 		}
 
-		if ($this->rules->purposeGuard !== null) {
-			try {
-				$this->rules->purposeGuard->enforce(register: $register, schema: $schema);
-			} catch (ReadPurposeRefusalReaderInterface $refusal) {
-				throw ODataRefusal::purpose(refusal: $refusal);
-			}
-		}
+		$this->enforcePurpose(register: $register, schema: $schema);
 
 		return [$register, $schema];
 	}//end readablePair()
+
+	/**
+	 * Refuse a pair whose read purpose the purpose guard refuses; without a guard every pair passes.
+	 *
+	 * @param Register $register The register.
+	 * @param Schema   $schema   The schema.
+	 *
+	 * @return void
+	 *
+	 * @throws ODataRefusal The purpose guard's own refusal.
+	 */
+	private function enforcePurpose(Register $register, Schema $schema): void {
+		if ($this->rules->purposeGuard === null) {
+			return;
+		}
+
+		try {
+			$this->rules->purposeGuard->enforce(register: $register, schema: $schema);
+		} catch (ReadPurposeRefusalReaderInterface $refusal) {
+			throw ODataRefusal::purpose(refusal: $refusal);
+		}
+	}//end enforcePurpose()
 
 	/**
 	 * Every register/schema pair the caller may read and needs no refused purpose for.
@@ -584,24 +624,43 @@ class ODataService {
 		$this->schemas->preloadFiltered(ids: self::schemaIdsOf(registers: $registers));
 		foreach ($registers as $register) {
 			foreach (($register->getSchemas() ?? []) as $schemaId) {
-				try {
-					$schema = $this->schemas->find((int)$schemaId);
-				} catch (Throwable $e) {
-					continue;
+				$schema = $this->readableSchema(register: $register, schemaId: $schemaId);
+				if ($schema !== null) {
+					$pairs[] = [$register, $schema];
 				}
-
-				if ($this->mayRead(schema: $schema) === false
-					|| ($this->rules->purposeGuard !== null && $this->rules->purposeGuard->allows(register: $register, schema: $schema) === false)
-				) {
-					continue;
-				}
-
-				$pairs[] = [$register, $schema];
 			}
 		}
 
 		return $pairs;
 	}//end readablePairs()
+
+	/**
+	 * A register's listed schema, when it loads, the caller may read it and no purpose refuses it.
+	 *
+	 * @param Register $register The register that lists the schema.
+	 * @param mixed    $schemaId The listed schema id.
+	 *
+	 * @return Schema|null The schema, or null when it is skipped.
+	 *
+	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-odata-service-and-metadata-documents-read-the-schemas-in-one-query
+	 */
+	private function readableSchema(Register $register, mixed $schemaId): Schema|null {
+		try {
+			$schema = $this->schemas->find((int)$schemaId);
+		} catch (Throwable $e) {
+			return null;
+		}
+
+		if ($this->mayRead(schema: $schema) === false) {
+			return null;
+		}
+
+		if ($this->rules->purposeGuard !== null && $this->rules->purposeGuard->allows(register: $register, schema: $schema) === false) {
+			return null;
+		}
+
+		return $schema;
+	}//end readableSchema()
 
 	/**
 	 * The schema ids the registers name, each once.

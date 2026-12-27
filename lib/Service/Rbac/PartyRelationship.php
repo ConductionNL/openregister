@@ -82,14 +82,31 @@ final class PartyRelationship {
 			return null;
 		}
 
+		$days = self::days(data: $data, fields: $fields);
+		if ($days === null) {
+			return null;
+		}
+
+		return new self(uuid: $uuid, from: $from, to: $to, type: trim($type), start: $days[0], end: $days[1]);
+	}//end fromData()
+
+	/**
+	 * The start and end day of a relationship, or null when either is malformed.
+	 *
+	 * @param array<string, mixed>  $data   The relationship object's data.
+	 * @param array<string, string> $fields The declared field names.
+	 *
+	 * @return array{0: string|null, 1: string|null}|null The start and the end, each a day or null when unset.
+	 */
+	private static function days(array $data, array $fields): ?array {
 		$start = self::day(value: ($data[$fields['start']] ?? null));
-		$end = self::day(value: ($data[$fields['end']] ?? null));
+		$end   = self::day(value: ($data[$fields['end']] ?? null));
 		if ($start === false || $end === false) {
 			return null;
 		}
 
-		return new self(uuid: $uuid, from: $from, to: $to, type: trim($type), start: $start, end: $end);
-	}//end fromData()
+		return [$start, $end];
+	}//end days()
 
 	/**
 	 * Whether the relationship runs on this day.
