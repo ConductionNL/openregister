@@ -274,14 +274,8 @@ class PredicateMapBuilder {
 			$value = $definition;
 		}
 
-		$colon = strpos($value, ':');
-		if ($colon !== false) {
-			$prefix = ($context[substr($value, 0, $colon)] ?? null);
-			if (is_string($prefix) === true && str_starts_with(substr($value, $colon + 1), '//') === false) {
-				return $prefix . substr($value, $colon + 1);
-			}
-
-			return $value;
+		if (str_contains($value, ':') === true) {
+			return $this->expandCompact(value: $value, context: $context);
 		}
 
 		$vocab = ($context['@vocab'] ?? null);
@@ -291,4 +285,23 @@ class PredicateMapBuilder {
 
 		return $value;
 	}//end expand()
+
+	/**
+	 * Expand a compact IRI (`prefix:local`) whose prefix the context defines;
+	 * an absolute IRI (`scheme://...`) or an unknown prefix is returned as it is.
+	 *
+	 * @param string               $value   A value that contains a colon.
+	 * @param array<string, mixed> $context The context.
+	 *
+	 * @return string The expanded IRI.
+	 */
+	private function expandCompact(string $value, array $context): string {
+		[$prefix, $local] = explode(':', $value, 2);
+		$namespace = ($context[$prefix] ?? null);
+		if (is_string($namespace) === true && str_starts_with($local, '//') === false) {
+			return $namespace . $local;
+		}
+
+		return $value;
+	}//end expandCompact()
 }//end class
