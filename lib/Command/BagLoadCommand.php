@@ -101,31 +101,53 @@ class BagLoadCommand extends Command {
 	 */
 	#[\Override]
 	protected function execute(InputInterface $input, OutputInterface $output): int {
-		$source = trim((string) ($input->getOption('source') ?? ''));
-		if ($source === '') {
-			$source = $this->appConfig->getValueString('openregister', self::CONFIG_URL, '');
-		}
-
 		try {
-			$counts = $this->container->get(BagBulkLoader::class)->loadFrom(source: $source);
+			$counts = $this->container->get(BagBulkLoader::class)->loadFrom(source: $this->sourceOf(input: $input));
 		} catch (InvalidArgumentException $e) {
 			$output->writeln('<error>' . $e->getMessage() . '</error>');
 
 			return 1;
 		}
 
-		$output->writeln(
-			sprintf(
-				'Created %d, updated %d, withdrawn %d, unchanged %d, invalid %d, failed %d.',
-				$counts['created'],
-				$counts['updated'],
-				$counts['withdrawn'],
-				$counts['unchanged'],
-				$counts['invalid'],
-				$counts['failed']
-			)
-		);
+		$output->writeln(self::summary(counts: $counts));
 
 		return 0;
 	}//end execute()
+
+	/**
+	 * The source to load: the `--source` option, else the configured URL.
+	 *
+	 * @param InputInterface $input Input.
+	 *
+	 * @return string The source, '' when neither names one.
+	 *
+	 * @spec openspec/specs/bag-address-lookup/spec.md#requirement-the-bag-register-holds-the-national-address-set-req-bag-001
+	 */
+	private function sourceOf(InputInterface $input): string {
+		$source = trim((string) ($input->getOption('source') ?? ''));
+		if ($source !== '') {
+			return $source;
+		}
+
+		return $this->appConfig->getValueString('openregister', self::CONFIG_URL, '');
+	}//end sourceOf()
+
+	/**
+	 * The one-line summary of a load.
+	 *
+	 * @param array<string, int> $counts The loader's counts.
+	 *
+	 * @return string The summary.
+	 */
+	private static function summary(array $counts): string {
+		return sprintf(
+			'Created %d, updated %d, withdrawn %d, unchanged %d, invalid %d, failed %d.',
+			$counts['created'],
+			$counts['updated'],
+			$counts['withdrawn'],
+			$counts['unchanged'],
+			$counts['invalid'],
+			$counts['failed']
+		);
+	}//end summary()
 }//end class
