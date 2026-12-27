@@ -715,6 +715,8 @@ pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=prese
 - 2026-12-27T06:08:32Z rc-1 end ConductionNL/openregister#18411 PR #18497 architecture suite green
 - 2026-12-27T06:08:32Z rc-1 run-end 47m reason:story-done-next-taken stories:ConductionNL/openregister#18411
 2026-12-27T05:41:49Z rc-3 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
+2026-12-27T06:13:45Z rc-3 end ConductionNL/portaliq#5083 slice PR #5548: portal-in-place-editing and site-mijn-omgeving scenario links with tests seen red; thematiq#3754 progress comment; openregister#17196 closed as built
+- 2026-12-27T06:13:45Z rc-3 run-end 36m reason:other: review queue empty, my own work waits on reviews and merges, the shared coverage story worked in slices stories:ConductionNL/portaliq#5083,ConductionNL/thematiq#3754,ConductionNL/openregister#17196
 2026-12-27T05:47:30Z rc-7 end ConductionNL/pipelinq#5824 #5994 fixes the last five gate-122 findings (0 with all open slices); reviewed pipelinq#5899 #5921 #5948 #5949 #5950 #5951 #5952, shillinq#4411 #4409, portaliq#5365 #5411, fixed conflict on portaliq#5403; opened portaliq#5546
 - 2026-12-27T05:47:30Z rc-7 run-end 38m reason:story-done-next-taken stories:ConductionNL/pipelinq#5824,ConductionNL/portaliq#5546
 2026-12-27T05:50:06Z rc-4 start
@@ -726,3 +728,6 @@ pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=prese
 - 2026-12-27T05:55:20Z rc-8 run-end 38m reason:other: 45-minute window nearly used, last slice pushed stories:ConductionNL/pipelinq#5616,ConductionNL/pipelinq#5603
 2026-12-27T06:03:40Z rc-6 start
 pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
+2026-12-27T06:12:04Z rc-6 end ConductionNL/planninq#1812 gate 66 fixed in PR #1814, gate 122 remains
+- 2026-12-27T06:12:04Z rc-6 run-end 20m reason:other: ended early, queue empty and story continues next run stories:ConductionNL/planninq#1812
+2026-12-27T06:10:16Z rc-7 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
