@@ -6761,3 +6761,5 @@ Service/Import/NocoDbApiReader.php,,Service,,,,,Configuration
 Service/Rbac/LinkShareRecords.php,,Service,,,,,Core
 Service/Rbac/ObjectFolderShares.php,,Service,,,,,Core
 Service/Rbac/ShareGrantPages.php,,Service,,,,,Core
+Files/Db/FilePublicShares.php,,Files,,,,,Files
+Files/Db/FilecacheReads.php,,Files,,,,,Files
