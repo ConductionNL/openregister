@@ -180,6 +180,18 @@ class TransitionAction implements TransitionActionInterface {
 			return $this->preview(step: $step, action: $action, current: $state['current']);
 		}
 
+		return $this->commit(step: $step, action: $action);
+	}//end apply()
+
+	/**
+	 * Make the move on one member.
+	 *
+	 * @param BulkStep $step   The member, the action's data and the actor.
+	 * @param string   $action The lifecycle action.
+	 *
+	 * @return BulkActionResult Applied, or failed with the engine's refusal.
+	 */
+	private function commit(BulkStep $step, string $action): BulkActionResult {
 		try {
 			$this->engine->transition(
 				objectId: $this->idOf(object: $step->object),
@@ -193,7 +205,7 @@ class TransitionAction implements TransitionActionInterface {
 		}
 
 		return BulkActionResult::applied();
-	}//end apply()
+	}//end commit()
 
 	/**
 	 * Whether the action is available to the actor on the member; nothing changes.
@@ -214,14 +226,30 @@ class TransitionAction implements TransitionActionInterface {
 			return BulkActionResult::failed(message: $exception->getMessage());
 		}
 
-		foreach ($available as $entry) {
-			if (($entry['action'] ?? null) === $action && ($entry['blocked'] ?? false) !== true) {
-				return BulkActionResult::applied();
-			}
+		if (self::isAvailable(available: $available, action: $action) === true) {
+			return BulkActionResult::applied();
 		}
 
 		return BulkActionResult::failed(message: sprintf('"%s" is not available in state "%s"', $action, $current));
 	}//end preview()
+
+	/**
+	 * Whether the action is among the available ones and not blocked.
+	 *
+	 * @param array<int, array<string, mixed>> $available The available actions.
+	 * @param string                           $action    The lifecycle action.
+	 *
+	 * @return bool
+	 */
+	private static function isAvailable(array $available, string $action): bool {
+		foreach ($available as $entry) {
+			if (($entry['action'] ?? null) === $action && ($entry['blocked'] ?? false) !== true) {
+				return true;
+			}
+		}
+
+		return false;
+	}//end isAvailable()
 
 	/**
 	 * Run a call as the job's actor, or as the session user when the job has none.
