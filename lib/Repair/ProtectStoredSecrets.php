@@ -201,13 +201,24 @@ class ProtectStoredSecrets implements IRepairStep {
 			return null;
 		}
 
-		$values = ['token' => hash('sha256', $token)];
-		if ($row['expires_at'] === null && $expiry !== null) {
-			$values['expires_at'] = $expiry;
+		return ['token' => hash('sha256', $token)] + self::defaultedExpiry(current: $row['expires_at'], expiry: $expiry);
+	}//end hashedFeedValues()
+
+	/**
+	 * The expiry to set on a feed: the default when the feed never expires, otherwise nothing.
+	 *
+	 * @param mixed       $current The feed's stored expiry, null when it never expires.
+	 * @param string|null $expiry  The default expiry, or null for none.
+	 *
+	 * @return array<string, string> The `expires_at` value to write, or an empty array.
+	 */
+	private static function defaultedExpiry(mixed $current, ?string $expiry): array {
+		if ($current === null && $expiry !== null) {
+			return ['expires_at' => $expiry];
 		}
 
-		return $values;
-	}//end hashedFeedValues()
+		return [];
+	}//end defaultedExpiry()
 
 	/**
 	 * Whether a stored feed token is already a SHA-256 hex digest (a minted token is 43 characters).
