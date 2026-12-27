@@ -29,7 +29,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Config;
 
-use OCA\OpenRegister\Db\SchemaCatalogInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\RegisterSchemaCatalogInterface;
 use OCA\OpenRegister\Service\Config\Types\GenericObjectShareableConfigType;
 use OCA\OpenRegister\Service\Config\Types\ShareableTypeIdentity;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
@@ -43,12 +43,12 @@ class SchemaShareableConfigScanner implements SchemaShareableConfigScannerInterf
 	/**
 	 * Constructor.
 	 *
-	 * @param SchemaCatalogInterface $catalog Enumerates schemas and their markers, and the registers a schema belongs to.
+	 * @param RegisterSchemaCatalogInterface $catalog Enumerates schemas and their markers, and the registers a schema belongs to.
 	 * @param ObjectOperationsInterface $objectService Handed to each generated type.
 	 * @param LoggerInterface $logger The logger.
 	 */
 	public function __construct(
-		private readonly SchemaCatalogInterface $catalog,
+		private readonly RegisterSchemaCatalogInterface $catalog,
 		private readonly ObjectOperationsInterface $objectService,
 		private readonly LoggerInterface $logger,
 	) {
