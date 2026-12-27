@@ -5,7 +5,7 @@
   "or a file naming OCA\\OpenRegister\\AppInfo\\ that is not listed here. Entries that no longer occur are",
   "allowed; a cleanup PR regenerates the file to shrink it. Never add an entry to get a green build."
  ],
- "generated_on": "663ae9865688",
+ "generated_on": "a486859e460d",
  "components": "sigrid.components.yaml",
  "scope_excludes": [
   ".*/[.]cache/.*",
@@ -201,7 +201,6 @@
   "lib/Controller/ExportRunsController.php -> lib/Controller/Support/ExportRunFilters.php",
   "lib/Controller/FlowNodeRunController.php -> lib/Service/Delegation/DelegationRefused.php",
   "lib/Controller/IconController.php -> lib/Service/MdiIconSvgInterface.php",
-  "lib/Controller/ObjectFavouriteController.php -> lib/Controller/Support/ObjectSharingEndpoint.php",
   "lib/Controller/ProcessingLogController.php -> lib/Controller/Support/ProcessingLogAccess.php",
   "lib/Controller/ProcessingLogController.php -> lib/Controller/Support/ProcessingLogPolicy.php",
   "lib/Controller/ProcessingPurposeController.php -> lib/Controller/Support/GdprRegisterAccess.php",

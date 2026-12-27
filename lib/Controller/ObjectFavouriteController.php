@@ -39,8 +39,8 @@ namespace OCA\OpenRegister\Controller;
 
 use OCA\OpenRegister\Controller\Support\ObjectFavouriteControllerServices;
 use OCA\OpenRegister\Controller\Support\ObjectLinkRoute;
-use OCA\OpenRegister\Controller\Support\ObjectSharingEndpoint;
 use OCA\OpenRegister\Kernel\Contracts\AppIdentity;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectSharingEndpointInterface;
 use OCA\OpenRegister\Kernel\Contracts\ObjectRef;
 use OCA\OpenRegister\Notifications\Db\Watcher;
 use OCA\OpenRegister\Service\Interaction\AddressedObject;
@@ -61,9 +61,9 @@ class ObjectFavouriteController extends Controller {
 	 * An object the caller cannot READ is refused with 404 rather than 403, so
 	 * these endpoints cannot be used to probe which object ids exist.
 	 *
-	 * @var ObjectSharingEndpoint
+	 * @var ObjectSharingEndpointInterface
 	 */
-	private readonly ObjectSharingEndpoint $endpoint;
+	private readonly ObjectSharingEndpointInterface $endpoint;
 
 	/**
 	 * The controller's collaborators.
@@ -85,7 +85,7 @@ class ObjectFavouriteController extends Controller {
 		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
 		$this->services = $services;
 		$failure = 'Could not complete the favourite request';
-		$this->endpoint = new ObjectSharingEndpoint(objectService: $services->objectService, logger: $services->logger, file: __FILE__, failure: $failure);
+		$this->endpoint = $services->endpoints->endpoint(file: __FILE__, failure: $failure);
 	}//end __construct()
 
 	/**
