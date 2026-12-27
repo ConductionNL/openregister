@@ -694,3 +694,5 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 2026-12-27T06:04:34Z bb-4 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
 2026-12-27T06:09:39Z bb-8 end ConductionNL/.github#1174 tables#3423 paths 1, 4 and 2 as drafts ConductionNL/tables#132, #133, #134, 10 tests green live, claim kept
 - 2026-12-27T06:09:39Z bb-8 run-end 38m reason:other: story progressed, three of seven paths built, claim kept for next run stories:ConductionNL/.github#1174
+2026-12-27T06:08:07Z bb-2 start (logged late)
+- 2026-12-27T06:08:07Z bb-2 run-end 100m reason:context-full stories:ConductionNL/openregister#17011
