@@ -1136,3 +1136,5 @@ pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=prese
 - 2026-12-27T21:52:05Z rc-4 run-end 40m reason:other: only one cleanup slice fit, spec-only; no stack for shillinq#4224 stories:ConductionNL/shillinq#4223
 2026-12-27T21:51:10Z rc-7 end review hermiq#2848 FIXED (start-node scenario follows the role rule)
 - 2026-12-27T21:51:10Z rc-7 run-end 41m reason:other: 45-minute budget used stories:ConductionNL/openregister#17024,ConductionNL/shillinq#4343,ConductionNL/shillinq#4819
+2026-12-27T21:55:04Z rc-8 end ConductionNL/dossiq#10472 PR #10703 built; keepiq#2689 (handover rowWhen); shillinq#4220 lifecycle and fragment on branch, waits on #4428; keepiq#2458 slices #2691 to #2696; reviews: shillinq#4809 approve, #4810 fixed, #4811 approve, planninq#1848 approve, openregister#19292 approve
+- 2026-12-27T21:55:04Z rc-8 run-end 39m reason:story-done-next-taken stories:ConductionNL/dossiq#10472,ConductionNL/keepiq#2456,ConductionNL/shillinq#4220,ConductionNL/keepiq#2458,ConductionNL/integriq#5575,ConductionNL/shillinq#4545
