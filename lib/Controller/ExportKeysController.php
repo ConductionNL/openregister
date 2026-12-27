@@ -191,11 +191,22 @@ class ExportKeysController extends Controller {
 		} catch (ExportKeyException $e) {
 			return $this->noSuchKey();
 		} catch (Throwable $e) {
-			$this->services->logger->error('[ExportKeysController] an export key action failed', ['reason' => $e::class]);
-
-			return new JSONResponse(['message' => 'The export key action failed.'], Http::STATUS_INTERNAL_SERVER_ERROR);
+			return $this->failed(failure: $e);
 		}
 	}//end guarded()
+
+	/**
+	 * Log a failed export key action by its class only, and answer 500 without the detail.
+	 *
+	 * @param Throwable $failure What the action threw.
+	 *
+	 * @return JSONResponse
+	 */
+	private function failed(Throwable $failure): JSONResponse {
+		$this->services->logger->error('[ExportKeysController] an export key action failed', ['reason' => $failure::class]);
+
+		return new JSONResponse(['message' => 'The export key action failed.'], Http::STATUS_INTERNAL_SERVER_ERROR);
+	}//end failed()
 
 	/**
 	 * The signed-in admin's user id and active organisation, or the refusal.
