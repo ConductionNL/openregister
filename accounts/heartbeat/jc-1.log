@@ -326,3 +326,7 @@ pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present
 2026-12-27T10:26:45Z jc-1 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 - 2026-12-27T10:53:42Z jc-1 end ConductionNL/dossiq#10594 PR #10597 removes the retired supplier scenarios; 7 coverage slice PRs (pipelinq #6076 #6077 #6091, integriq #5507 #5508 #5510, portaliq #5573); 6 reviews approved (portaliq #5571 #5572, shillinq #4576 #4577)
 - 2026-12-27T10:53:42Z jc-1 run-end 40m reason:context-full-or-time (cleanup slices left: carrier classes mostly covered; review queue empty) stories:ConductionNL/dossiq#10594,ConductionNL/pipelinq#5603,ConductionNL/integriq#5159,ConductionNL/portaliq#5083
+2026-12-27T11:26:17Z jc-1 start
+pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-27T11:29:41Z jc-1 end ConductionNL/stackiq#3268,#3269 reviewed (fixed doubled comment close on 3268, approved 3269)
+- 2026-12-27T11:29:41Z jc-1 run-end 15m reason:context-full stories:ConductionNL/stackiq#3268,ConductionNL/stackiq#3269

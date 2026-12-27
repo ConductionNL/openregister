@@ -1416,3 +1416,8 @@ pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present
 2026-12-27T11:20:23Z dd-5 end ConductionNL/openregister#16983 reviewed and approved 19 PRs (18653 18655 18657 18658 18661 18660 18659 18667 18666 18670 18671 18672 18675 18680 18681 18683 18685 18684 18689); started FileSettingsHandler coupling slice, plan posted, no code pushed
 - 2026-12-27T11:20:23Z dd-5 run-end 39m reason:other: 45-minute budget used; review queue emptied, slice started stories:ConductionNL/openregister#16983
 2026-12-27T11:14:04Z dd-1 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-27T11:21:12Z dd-2 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-27T11:28:14Z dd-3 start
+  pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-27T11:28:50Z dd-6 end ConductionNL/openregister#16984 four complexity slices ready for review (#18696 ConceptRepository, #18698 NocoDbBaseReader, #18700 SourceRecordResolver, #18704 GitHubRepoReader); reviewed #18699 APPROVE, #18701 APPROVE, #18703 APPROVE, #18702 CHANGES (duplicate of #18699)
+- 2026-12-27T11:28:50Z dd-6 run-end 40m reason:other: review queue empty for this account and the next slice would not finish in the 5 minutes left stories:ConductionNL/openregister#16984
