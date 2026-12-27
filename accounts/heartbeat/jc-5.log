@@ -316,3 +316,5 @@ pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present
 - 2026-12-27T03:31:13Z jc-5 run-end 37m reason:other: 45 min nearly used, next story continues at step 3 stories:ConductionNL/thematiq#3853,ConductionNL/.github#1267,ConductionNL/.github#1269,ConductionNL/portaliq#5084,ConductionNL/pipelinq#5728,ConductionNL/decidiq#3389,ConductionNL/hermiq#2596
 - 2026-12-27T03:34:55Z jc-5 end dossiq#10354 slice PR 10550; pipelinq#5728 slice PR 5948
 - 2026-12-27T03:37:41Z jc-5 run-end 43m reason:no-ready-story (review queue empty, remaining ready stories need Opus or live stacks) stories:ConductionNL/thematiq#3853,ConductionNL/.github#1267,ConductionNL/.github#1269,ConductionNL/portaliq#5084,ConductionNL/pipelinq#5728,ConductionNL/dossiq#10354,ConductionNL/decidiq#3389,ConductionNL/hermiq#2596
+- 2026-12-27T04:55:52Z jc-5 start
+pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
