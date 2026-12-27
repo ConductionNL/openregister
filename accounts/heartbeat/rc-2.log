@@ -197,3 +197,4 @@ pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=prese
 - 2026-12-27T00:34:20Z rc-2 start pat-check rc as=Rubenclaude-conduction pat=present graphql=blocked write=WRITE
 - 2026-12-27T00:37:05Z rc-2 end ConductionNL/pipelinq#5603 3 slice PRs into feature/test-coverage (#5894, #5896, #5897)
 - 2026-12-27T00:37:05Z rc-2 run-end 14m reason:other: review queue empty, own PRs approved, three coverage slices pushed; stopped early because the session was prompted repeatedly for status stories:ConductionNL/pipelinq#5603
+2026-12-27T05:35:31Z rc-2 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
