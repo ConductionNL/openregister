@@ -16506,21 +16506,38 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	 * @return array<int, array{registerId: int|string, schemaId: int|string}> The pairs.
 	 */
 	private function pairsInScope(?Register $register, ?Schema $schema): array {
-		$pairs = [];
-		foreach ($this->getAllRegisterSchemaPairs() as $pair) {
-			if ($register !== null && (int)$pair['registerId'] !== $register->getId()) {
-				continue;
-			}
-
-			if ($schema !== null && (int)$pair['schemaId'] !== $schema->getId()) {
-				continue;
-			}
-
-			$pairs[] = $pair;
-		}
-
-		return $pairs;
+		return array_values(
+			array_filter(
+				$this->getAllRegisterSchemaPairs(),
+				static fn (array $pair): bool => self::pairInRegister(pair: $pair, register: $register)
+					&& self::pairInSchema(pair: $pair, schema: $schema)
+			)
+		);
 	}//end pairsInScope()
+
+	/**
+	 * Whether a register+schema pair belongs to the register, or any register when none is given.
+	 *
+	 * @param array{registerId: int|string, schemaId: int|string} $pair     The pair.
+	 * @param Register|null                                       $register Register filter.
+	 *
+	 * @return bool
+	 */
+	private static function pairInRegister(array $pair, ?Register $register): bool {
+		return $register === null || (int)$pair['registerId'] === $register->getId();
+	}//end pairInRegister()
+
+	/**
+	 * Whether a register+schema pair belongs to the schema, or any schema when none is given.
+	 *
+	 * @param array{registerId: int|string, schemaId: int|string} $pair   The pair.
+	 * @param Schema|null                                         $schema Schema filter.
+	 *
+	 * @return bool
+	 */
+	private static function pairInSchema(array $pair, ?Schema $schema): bool {
+		return $schema === null || (int)$pair['schemaId'] === $schema->getId();
+	}//end pairInSchema()
 
 	/**
 	 * The sum of the counts in each pair's table; a table that cannot be counted is skipped.
