@@ -209,6 +209,16 @@ class TranslationMapperGoldenTest extends TestCase {
 		return ['sql' => $this->sqlLog, 'result' => self::normalise($result)];
 	}//end run()
 
+	/**
+	 * Each recorded mapper case still issues the same SQL and returns the same result.
+	 *
+	 * @param array<string, mixed> $case The recorded case.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/register-i18n/spec.md#scenario-new-translation-starts-as-draft
+	 * @spec openspec/specs/register-i18n/spec.md#scenario-source-text-change-marks-translations-as-outdated
+	 */
 	#[DataProvider('cases')]
 	public function testMatchesGolden(array $case): void {
 		$actual = $this->runCase($case);

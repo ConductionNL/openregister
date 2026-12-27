@@ -77,6 +77,13 @@ class TranslationProviderResolverTest extends TestCase {
 		return new TranslationProviderResolver($config, $this->container, $this->logger);
 	}
 
+	/**
+	 * With the stored defaults the identity provider is bound and no AI provider is built, so nothing leaves the instance.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/register-i18n/spec.md#scenario-nothing-is-sent-while-the-setting-is-off
+	 */
 	public function testWithTheDefaultsTheIdentityProviderIsBoundAndNothingIsBuilt(): void {
 		$this->container->expects($this->never())->method('get');
 
