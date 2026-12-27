@@ -115,7 +115,7 @@ class ManagedFileOwnerLookupTest extends TestCase {
 	 */
 	public function testTheObjectWhoseFolderItIsIsFound(): void {
 		$object = $this->objectWithFolder(7);
-		$this->objects->method('findAcrossAllSources')->willReturn(['object' => $object]);
+		$this->objects->method('findAcross')->willReturn(['object' => $object]);
 
 		$this->assertSame($object, $this->lookup->find(file: $this->fileIn('some-uuid', 7)));
 		$this->assertSame($object, $this->handler->getObjectForFile(file: $this->fileIn('some-uuid', 7)));
@@ -127,7 +127,7 @@ class ManagedFileOwnerLookupTest extends TestCase {
 	 * @return void
 	 */
 	public function testAFileWithoutAnOwnerIsNullNotAnError(): void {
-		$this->objects->method('findAcrossAllSources')->willReturnOnConsecutiveCalls(
+		$this->objects->method('findAcross')->willReturnOnConsecutiveCalls(
 			['object' => $this->objectWithFolder(9)],
 			['object' => null],
 		);
@@ -135,7 +135,7 @@ class ManagedFileOwnerLookupTest extends TestCase {
 		$this->assertNull($this->lookup->find(file: $this->fileIn('some-uuid', 7)), 'no object came back');
 
 		$missing = $this->createMock(MagicMapper::class);
-		$missing->method('findAcrossAllSources')->willThrowException(new DoesNotExistException('no such object'));
+		$missing->method('findAcross')->willThrowException(new DoesNotExistException('no such object'));
 		$this->assertNull((new ManagedFileOwnerLookup($missing))->find(file: $this->fileIn('some-uuid', 7)));
 	}//end testAFileWithoutAnOwnerIsNullNotAnError()
 
@@ -145,7 +145,7 @@ class ManagedFileOwnerLookupTest extends TestCase {
 	 * @return void
 	 */
 	public function testAFailedLookupThrowsFromTheStrictReadAndIsSwallowedByTheLenientOne(): void {
-		$this->objects->method('findAcrossAllSources')->willThrowException(new RuntimeException('database is gone'));
+		$this->objects->method('findAcross')->willThrowException(new RuntimeException('database is gone'));
 
 		$this->assertNull($this->handler->getObjectForFile(file: $this->fileIn('some-uuid', 7)));
 
