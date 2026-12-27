@@ -130,10 +130,10 @@ class FlowTriggerNodeCheck {
 	 */
 	public function configOf(array $node): array {
 		$config = ($node['config'] ?? []);
-		if (is_array($config) === false) {
-			return [];
+		if (is_array($config) === true) {
+			return $config;
 		}
 
-		return $config;
+		return [];
 	}//end configOf()
 }//end class
