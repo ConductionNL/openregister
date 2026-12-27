@@ -166,16 +166,29 @@ class ApiCallerMiddleware extends Middleware {
 			return;
 		}
 
-		$this->services->recorder->recordCall(
-			call: new ApiCallObservation(
-				path: $path,
-				method: $this->request->getMethod(),
-				apiVersion: $this->servedVersion,
-				client: ApiClientName::fromUserAgent(userAgent: (string)$this->request->getHeader('User-Agent')),
-			)
-		);
+		$this->services->recorder->recordCall(call: $this->observation(path: $path, apiVersion: $this->servedVersion));
 
 	}//end recordServedCall()
+
+	/**
+	 * The caller record of this request: its path, method, the API version served and the client's name.
+	 *
+	 * @param string $path       The request path.
+	 * @param string $apiVersion The API version that served it.
+	 *
+	 * @return ApiCallObservation The record to write.
+	 *
+	 * @spec openspec/specs/api-surface-governance/spec.md#requirement-every-api-call-records-its-caller-and-a-caller-carries-a-limit-and-an-address-binding-req-avs-003
+	 */
+	private function observation(string $path, string $apiVersion): ApiCallObservation {
+		return new ApiCallObservation(
+			path: $path,
+			method: $this->request->getMethod(),
+			apiVersion: $apiVersion,
+			client: ApiClientName::fromUserAgent(userAgent: (string)$this->request->getHeader('User-Agent')),
+		);
+
+	}//end observation()
 
 	/**
 	 * Turn a refusal into its response; re-throw anything else.
@@ -258,17 +271,30 @@ class ApiCallerMiddleware extends Middleware {
 			return;
 		}
 
-		$ceiling = $this->policy->limitFor(principal: $principal);
 		throw CallerRefusedException::overCeiling(
 			breach: new CeilingBreach(
 				limit: $outcome['limit'],
-				windowSeconds: (int)($ceiling['windowSeconds'] ?? 60),
+				windowSeconds: $this->windowSeconds(principal: $principal),
 				resetAt: $outcome['resetAt'],
 				now: $now,
 			)
 		);
 
 	}//end refuseOverLimit()
+
+	/**
+	 * The window of the caller's administered ceiling, in seconds; 60 when the ceiling names none.
+	 *
+	 * @param string $principal The caller.
+	 *
+	 * @return int The window.
+	 *
+	 * @spec openspec/specs/api-surface-governance/spec.md#requirement-every-api-call-records-its-caller-and-a-caller-carries-a-limit-and-an-address-binding-req-avs-003
+	 */
+	private function windowSeconds(string $principal): int {
+		return (int)($this->policy->limitFor(principal: $principal)['windowSeconds'] ?? 60);
+
+	}//end windowSeconds()
 
 	/**
 	 * Whether the current request is part of the API surface.
