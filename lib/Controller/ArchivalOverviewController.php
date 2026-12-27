@@ -111,6 +111,17 @@ class ArchivalOverviewController extends Controller {
 			);
 		}
 
+		return $this->answerForDrawnUp(created: $created);
+	}//end drawUp()
+
+	/**
+	 * The answer for a draw-up: 201 with the new list, or 422 when nothing was eligible.
+	 *
+	 * @param array{list: array<string, mixed>|null, refused: mixed} $created What the overview service drew up.
+	 *
+	 * @return JSONResponse
+	 */
+	private function answerForDrawnUp(array $created): JSONResponse {
 		if ($created['list'] === null) {
 			return new JSONResponse(
 				data: ['error' => 'Nothing may be destroyed now, so no list was drawn up.', 'refused' => $created['refused']],
@@ -127,7 +138,7 @@ class ArchivalOverviewController extends Controller {
 			],
 			statusCode: Http::STATUS_CREATED
 		);
-	}//end drawUp()
+	}//end answerForDrawnUp()
 
 	/**
 	 * Refuse anybody who is not an archivist or an admin.

@@ -123,18 +123,9 @@ class CredentialProviderApprovalController extends Controller {
 	 * @return JSONResponse
 	 */
 	private function decide(string $identifier, string $decision): JSONResponse {
-		$user = $this->userSession->getUser();
-		if ($user === null) {
-			return new JSONResponse(data: ['error' => 'Authentication required'], statusCode: 401);
-		}
-
-		if ($this->groups->isAdmin($user->getUID()) === false) {
-			return new JSONResponse(data: ['error' => self::ADMIN_ONLY], statusCode: 403);
-		}
-
-		$note = $this->request->getParam('note', '');
-		if (is_string($note) === false) {
-			$note = '';
+		$refusal = $this->refusalOfCaller();
+		if ($refusal !== null) {
+			return $refusal;
 		}
 
 		try {
@@ -142,7 +133,7 @@ class CredentialProviderApprovalController extends Controller {
 				identifier: $identifier,
 				decision: $decision,
 				decidedBy: (string)$this->userSession->getUser()?->getUID(),
-				note: $note
+				note: $this->noteOfRequest()
 			);
 		} catch (DeclaredProviderDecisionRefused $e) {
 			return new JSONResponse(data: ['error' => $e->getMessage()], statusCode: $e->getStatus());
@@ -156,4 +147,36 @@ class CredentialProviderApprovalController extends Controller {
 			]
 		);
 	}//end decide()
+
+	/**
+	 * The refusal for a caller who is not signed in (401) or not an administrator (403), else null.
+	 *
+	 * @return JSONResponse|null
+	 */
+	private function refusalOfCaller(): ?JSONResponse {
+		$user = $this->userSession->getUser();
+		if ($user === null) {
+			return new JSONResponse(data: ['error' => 'Authentication required'], statusCode: 401);
+		}
+
+		if ($this->groups->isAdmin($user->getUID()) === false) {
+			return new JSONResponse(data: ['error' => self::ADMIN_ONLY], statusCode: 403);
+		}
+
+		return null;
+	}//end refusalOfCaller()
+
+	/**
+	 * The request's `note`, or '' when it is absent or not a string.
+	 *
+	 * @return string
+	 */
+	private function noteOfRequest(): string {
+		$note = $this->request->getParam('note', '');
+		if (is_string($note) === false) {
+			return '';
+		}
+
+		return $note;
+	}//end noteOfRequest()
 }//end class
