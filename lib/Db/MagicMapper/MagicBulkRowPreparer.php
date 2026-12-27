@@ -261,16 +261,16 @@ class MagicBulkRowPreparer {
 		$selfData = self::selfDataOf(object: $object);
 
 		$columns = [];
-		$columns['_name'] = MagicRowMetadata::displayName(value: self::metadataValue(selfData: $selfData, object: $object, key: 'name'));
+		$columns['_name'] = MagicRowMetadata::displayName(value: self::metadataValue(sources: [$selfData, $object], key: 'name'));
 		foreach (['description', 'summary', 'image'] as $key) {
-			$columns['_'.$key] = self::metadataValue(selfData: $selfData, object: $object, key: $key);
+			$columns['_'.$key] = self::metadataValue(sources: [$selfData, $object], key: $key);
 		}
 
 		$columns['_slug'] = match ($managedSlug) {
 			true => MagicBulkUpsertSql::managedRowSlug(selfData: $selfData, object: $object),
 			false => MagicBulkUpsertSql::rowSlug(selfData: $selfData, object: $object),
 		};
-		$columns['_uri'] = self::metadataValue(selfData: $selfData, object: $object, key: 'uri');
+		$columns['_uri'] = self::metadataValue(sources: [$selfData, $object], key: 'uri');
 
 		return $columns;
 	}//end displayColumns()
@@ -278,14 +278,19 @@ class MagicBulkRowPreparer {
 	/**
 	 * One metadata value: from the metadata block first, the raw payload second.
 	 *
-	 * @param mixed                $selfData The metadata block (`@self`, or the object itself).
-	 * @param array<string, mixed> $object   The raw object payload.
-	 * @param string               $key      The metadata key.
+	 * @param array<int, mixed> $sources The metadata block (`@self`, or the object itself), then the raw payload.
+	 * @param string            $key     The metadata key.
 	 *
-	 * @return mixed The value, or null when neither has it.
+	 * @return mixed The first non-null value, or null when no source has it.
 	 */
-	private static function metadataValue(mixed $selfData, array $object, string $key): mixed {
-		return $selfData[$key] ?? $object[$key] ?? null;
+	private static function metadataValue(array $sources, string $key): mixed {
+		foreach ($sources as $source) {
+			if (isset($source[$key]) === true) {
+				return $source[$key];
+			}
+		}
+
+		return null;
 	}//end metadataValue()
 
 	/**
