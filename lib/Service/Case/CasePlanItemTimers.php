@@ -201,10 +201,8 @@ class CasePlanItemTimers implements CasePlanItemTimersInterface {
 	public function onTerminal(CaseItem $item): int {
 		$reason = sprintf("Plan item '%s' is %s.", (string)$item->getItemKey(), (string)$item->getState());
 		try {
-			$uuid = (string)$item->getUuid();
-
 			return $this->timers->cancelForSubject(
-				subject: new TimerSubjectRef(type: self::SUBJECT_TYPE, uuid: $uuid),
+				subject: new TimerSubjectRef(type: self::SUBJECT_TYPE, uuid: (string)$item->getUuid()),
 				change: new TimerChange(reason: $reason, actor: self::ACTOR)
 			);
 		} catch (Throwable $failure) {
