@@ -531,3 +531,5 @@ pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=prese
 - 2026-12-27T16:09:34Z rn-6 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 - 2026-12-27T16:16:53Z rn-7 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 - 2026-12-27T16:23:44Z rn-8 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-27T17:10:31Z rn-8 end ConductionNL/thematiq#3754 dark runs of esdoornveen, officeeu, proxyservices, vaartveld, warmtepompacademie recorded on draft #3891 (7 of 10 sets); stock-header button clip split out as thematiq#3910 (also in light); opened .github#1280 (serve.sh restart) from bb-7's findings on .github#1277; review queue empty
+- 2026-12-27T17:10:31Z rn-8 run-end 49m reason:other: run time used, story continues next run stories:ConductionNL/thematiq#3754
