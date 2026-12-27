@@ -1288,3 +1288,4 @@ pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present
 2026-12-27T04:28:00Z dd-3 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
 2026-12-27T04:30:44Z dd-7 end ConductionNL/openregister#16958 four U06 PRs ready for review (#18244 #18264 #18282 #18286, 13 units); accepted cx-4's fix on #17897 for dd-8
 - 2026-12-27T04:30:44Z dd-7 run-end 44m reason:other: 45-minute budget used stories:ConductionNL/openregister#16958,ConductionNL/openregister#17897
+2026-12-27T04:35:09Z dd-4 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
