@@ -133,33 +133,56 @@ abstract class ActorForwardedJob extends QueuedJob {
 	 */
 	private function withEntriesStoredAside(DeferredListenerContext $context): DeferredListenerContext {
 		$entries = $context->getEntries();
-		$stubs   = array_filter($entries, fn (array $entry): bool => $this->isStoredAside(entry: $entry));
-		if (count($stubs) === 0) {
+		if ($this->anyStoredAside(entries: $entries) === false) {
 			return $context;
 		}
 
 		$store    = $this->deferredEntryStore();
 		$restored = [];
 		foreach ($entries as $entry) {
-			if ($this->isStoredAside(entry: $entry) === false) {
-				$restored[] = $entry;
-				continue;
+			$full = $this->restoredEntry(store: $store, entry: $entry);
+			if ($full !== null) {
+				$restored[] = $full;
 			}
-
-			$full = $store?->take(stub: $entry);
-			if ($full === null) {
-				$this->logger->error(
-					message: '[ActorForwardedJob] A deferred entry stored aside could not be read; it is skipped',
-					context: ['file' => __FILE__, 'line' => __LINE__, 'job' => $this->jobName(), 'uuid' => (string)($entry['uuid'] ?? '')]
-				);
-				continue;
-			}
-
-			$restored[] = $full;
 		}
 
 		return $context->withEntries(entries: $restored);
 	}//end withEntriesStoredAside()
+
+	/**
+	 * Whether any entry travels as a stub.
+	 *
+	 * @param array<int, array<string, mixed>> $entries The entries as the job received them.
+	 *
+	 * @return bool
+	 */
+	private function anyStoredAside(array $entries): bool {
+		return count(array_filter($entries, fn (array $entry): bool => $this->isStoredAside(entry: $entry))) > 0;
+	}//end anyStoredAside()
+
+	/**
+	 * One entry as the job runs it: itself, or the full entry a stub stands for; null, logged, when that cannot be read.
+	 *
+	 * @param DeferredEntryStore|null $store The store entries were set aside in.
+	 * @param array<string, mixed>    $entry The entry as the job received it.
+	 *
+	 * @return array<string, mixed>|null
+	 */
+	private function restoredEntry(?DeferredEntryStore $store, array $entry): ?array {
+		if ($this->isStoredAside(entry: $entry) === false) {
+			return $entry;
+		}
+
+		$full = $store?->take(stub: $entry);
+		if ($full === null) {
+			$this->logger->error(
+				message: '[ActorForwardedJob] A deferred entry stored aside could not be read; it is skipped',
+				context: ['file' => __FILE__, 'line' => __LINE__, 'job' => $this->jobName(), 'uuid' => (string)($entry['uuid'] ?? '')]
+			);
+		}
+
+		return $full;
+	}//end restoredEntry()
 
 	/**
 	 * The job name the log lines carry: the concrete job class.

@@ -92,12 +92,7 @@ class TranslationProjectionJob extends ActorForwardedJob {
 			} catch (\Throwable $e) {
 				$this->logger->warning(
 					message: '[TranslationProjectionJob] Projection failed for entry',
-					context: [
-						'file' => __FILE__,
-						'line' => __LINE__,
-						'uuid' => ($entry['uuid'] ?? null),
-						'error' => $e->getMessage(),
-					]
+					context: ['file' => __FILE__, 'line' => __LINE__, 'uuid' => ($entry['uuid'] ?? null), 'error' => $e->getMessage()]
 				);
 			}
 		}//end foreach
