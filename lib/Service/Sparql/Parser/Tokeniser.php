@@ -57,7 +57,7 @@ final class Tokeniser {
 		[TokenType::STRING, "'((?:[^'\\\\\\n\\r]|\\\\.)*)'"],
 		[TokenType::STRING, '"((?:[^"\\\\\n\r]|\\\\.)*)"'],
 		[TokenType::LANGTAG, '@([a-zA-Z]+(?:-[a-zA-Z0-9]+)*)'],
-		[TokenType::VARIABLE, '[?$]([\p{L}\p{N}_\x{00B7}\x{0300}-\x{036F}\x{203F}-\x{2040}]+)(?!:)'],
+		[TokenType::VARIABLE, '[?$]([\p{L}\p{N}_\x{00B7}\x{0300}-\x{036F}\x{203F}-\x{2040}]++)(?!:)'],
 		[TokenType::BNODE, '_:([\p{L}\p{N}_](?:[\p{L}\p{N}_.\-]*[\p{L}\p{N}_\-])?)'],
 		[TokenType::DOUBLE, '(\d+\.\d*[eE][+-]?\d+|\.\d+[eE][+-]?\d+|\d+[eE][+-]?\d+)'],
 		[TokenType::DECIMAL, '(\d*\.\d+)'],
