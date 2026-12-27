@@ -89,7 +89,6 @@ final class AddedColumnMigrationsTest extends TestCase {
 	 * @param string $which The step.
 	 * @param string $name  Its table.
 	 * @param array<string, array{0: string, 1: array<string, mixed>}> $columns The columns it adds, in order.
-	 *
 	 * @param callable(string): bool $has Whether the table has a column.
 	 *
 	 * @return array<string, array{0: string, 1: array<string, mixed>}> What was added.
