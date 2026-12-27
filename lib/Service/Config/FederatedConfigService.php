@@ -36,11 +36,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Config;
 
-use OCP\Http\Client\IClientService;
-use OCP\IUserSession;
-use Psr\Log\LoggerInterface;
 use RuntimeException;
-use Throwable;
 use UnexpectedValueException;
 
 /**
@@ -84,25 +80,18 @@ class FederatedConfigService implements FederatedConfigServiceInterface {
 	public const MAX_PACKAGE_FILES = 4096;
 
 	/**
+	 * Vouches for a bundle and installs it, logging who installed what.
+	 *
+	 * @var FederatedConfigInstaller
+	 */
+	private readonly FederatedConfigInstaller $installer;
+
+	/**
 	 * The organisation's trust settings.
 	 *
 	 * @var FederatedTrustSettings
 	 */
 	private readonly FederatedTrustSettings $trust;
-
-	/**
-	 * The logger.
-	 *
-	 * @var LoggerInterface
-	 */
-	private readonly LoggerInterface $logger;
-
-	/**
-	 * Names who installed a bundle in the log; null logs no actor.
-	 *
-	 * @var IUserSession|null
-	 */
-	private readonly ?IUserSession $userSession;
 
 	/**
 	 * Fetches published bundles and repository packages.
@@ -140,8 +129,7 @@ class FederatedConfigService implements FederatedConfigServiceInterface {
 		?FederatedConfigRepoTools $repoTools = null,
 	) {
 		$this->trust         = new FederatedTrustSettings(appConfig: $runtime->appConfig);
-		$this->logger        = $runtime->logger;
-		$this->userSession   = $runtime->userSession;
+		$this->installer     = new FederatedConfigInstaller(transport: $transport, trust: $this->trust, runtime: $runtime);
 		$this->publisher     = new FederatedConfigPublisher(
 			transport: $transport,
 			logger: $runtime->logger,
@@ -213,145 +201,14 @@ class FederatedConfigService implements FederatedConfigServiceInterface {
 	 */
 	#[\Override]
 	public function install(string $typeId, array $bundle, string $source = '', ?callable $prepare = null): array {
-		// An install writes registers, schemas, objects or flows as the system,
-		// so who installed what, from where, is logged whether it lands or not.
-		$context = $this->installContext(typeId: $typeId, source: $source);
-		try {
-			$prepared = self::prepared(bundle: $this->vouchedBundle(bundle: $bundle, source: $source), prepare: $prepare);
-			$result   = $this->typeOrFail(typeId: $typeId)->deserialise(bundle: $prepared);
-		} catch (Throwable $e) {
-			$this->logger->warning(message: '[FederatedConfig] Refused a bundle install: ' . $e->getMessage(), context: $context);
-			throw $e;
-		}
-
-		$this->logger->info(message: '[FederatedConfig] Installed a shared bundle', context: $context);
-
-		return $result;
+		return $this->installer->install(
+			typeId: $typeId,
+			bundle: $bundle,
+			source: $source,
+			prepare: $prepare,
+			resolve: fn (string $id): IShareableConfigType => $this->typeOrFail(typeId: $id)
+		);
 	}//end install()
-
-	/**
-	 * The log context of an install: who installed which type from where.
-	 *
-	 * @param string $typeId The shareable type id.
-	 * @param string $source Where the bundle came from.
-	 *
-	 * @return array{actor: string, type: string, source: string}
-	 */
-	private function installContext(string $typeId, string $source): array {
-		return [
-			'actor' => ($this->userSession?->getUser()?->getUID() ?? '(no user)'),
-			'type' => $typeId,
-			'source' => $source,
-		];
-	}//end installContext()
-
-	/**
-	 * The bundle, once its source is allowlisted and its signature and publisher are vouched for.
-	 *
-	 * @param array  $bundle The bundle.
-	 * @param string $source Where the bundle came from.
-	 *
-	 * @return array The same bundle.
-	 *
-	 * @throws RuntimeException When the source, signature or trust refuses the bundle.
-	 */
-	private function vouchedBundle(array $bundle, string $source): array {
-		$this->assertSourceAllowed(source: $source);
-		$this->assertBundleVouchedFor(bundle: $bundle);
-
-		return $bundle;
-	}//end vouchedBundle()
-
-	/**
-	 * The vouched-for bundle after the caller's preparation, if any.
-	 *
-	 * Preparation runs AFTER the signature check: the publisher signed
-	 * what it published, and where it lands is this organisation's choice.
-	 *
-	 * @param array                         $bundle  The vouched-for bundle.
-	 * @param (callable(array): array)|null $prepare Runs on the bundle before it is imported.
-	 *
-	 * @return array The bundle to import.
-	 */
-	private static function prepared(array $bundle, ?callable $prepare): array {
-		if ($prepare === null) {
-			return $bundle;
-		}
-
-		return $prepare($bundle);
-	}//end prepared()
-
-	/**
-	 * Refuse a bundle from a source outside the org's allowlist.
-	 *
-	 * @param string $source Where the bundle came from (a repo/source id).
-	 *
-	 * @return void
-	 *
-	 * @throws RuntimeException When the source is not allowlisted.
-	 */
-	private function assertSourceAllowed(string $source): void {
-		if ($this->isSourceAllowed(source: $source) === false) {
-			throw new RuntimeException(sprintf('Source "%s" is not on this organisation\'s allowlist.', $source));
-		}
-	}//end assertSourceAllowed()
-
-	/**
-	 * Refuse a bundle whose provenance does not hold.
-	 *
-	 * Provenance: a tampered signature is always refused. Anyone can sign with
-	 * a key of their own, so a bundle counts as verified only against a
-	 * non-empty trusted-keys allowlist; without one, an administrator has to
-	 * allow unverified bundles explicitly.
-	 *
-	 * @param array $bundle The bundle to install.
-	 *
-	 * @return void
-	 *
-	 * @throws RuntimeException When the bundle is tampered, untrusted or unverifiable.
-	 */
-	private function assertBundleVouchedFor(array $bundle): void {
-		$this->assertSignatureAccepted(verdict: $this->transport->signer->verify(bundle: $bundle));
-		$this->assertVerifiableOrAllowed();
-	}//end assertBundleVouchedFor()
-
-	/**
-	 * Refuse a tampered signature, then a publisher key nothing trusts.
-	 *
-	 * @param array<string, mixed> $verdict The signer's verdict on the bundle.
-	 *
-	 * @return void
-	 *
-	 * @throws RuntimeException When the bundle is tampered or its publisher untrusted.
-	 */
-	private function assertSignatureAccepted(array $verdict): void {
-		if ($verdict['signed'] === true && $verdict['valid'] === false) {
-			throw new RuntimeException('Bundle signature is invalid — refusing to install a tampered bundle.');
-		}
-
-		if ($verdict['trusted'] === false) {
-			throw new RuntimeException('Bundle publisher key is not trusted by this organisation.');
-		}
-	}//end assertSignatureAccepted()
-
-	/**
-	 * Refuse when no trusted-keys allowlist can verify the bundle and an
-	 * administrator has not allowed unverified bundles.
-	 *
-	 * @return void
-	 *
-	 * @throws RuntimeException When the bundle cannot be verified and that is not allowed.
-	 */
-	private function assertVerifiableOrAllowed(): void {
-		if ($this->transport->signer->enforced() === false
-			&& $this->trust->allowsUnverified() === false
-		) {
-			throw new RuntimeException(
-				'This organisation has no trusted publisher keys, so this bundle cannot be verified. '
-				.'An administrator can add a trusted key or allow unverified bundles.'
-			);
-		}
-	}//end assertVerifiableOrAllowed()
 
 	/**
 	 * Publish a bundle to a GitHub repository, with the token supplied by the
