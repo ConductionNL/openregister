@@ -118,6 +118,14 @@ class IndexReconciliationProbes {
 			'table' => self::CHUNKS,
 			'query' => 'orphanedChunksQuery',
 		],
+		'index-object-chunk-orphaned' => [
+			'title' => 'Chunks of an object that is gone',
+			'description' => 'A chunk whose source object no longer exists.',
+			'repair' => 'Delete the chunks.',
+			'repairKind' => self::REPAIR_DELETE,
+			'table' => self::CHUNKS,
+			'query' => 'orphanedObjectChunksQuery',
+		],
 		'index-chunk-stale' => [
 			'title' => 'Chunks older than their file',
 			'description' => 'A chunk written before its source file last changed.',
@@ -255,6 +263,28 @@ class IndexReconciliationProbes {
 			->andWhere($qb->expr()->isNull('fc.fileid'))
 			->orderBy('ch.id', 'ASC');
 	}//end orphanedChunksQuery()
+
+	/**
+	 * Object chunks whose object is no longer in the object table.
+	 *
+	 * Matched by the object's uuid, the key the chunks are written under.
+	 *
+	 * @param IQueryBuilder $qb The query builder.
+	 *
+	 * @return IQueryBuilder The query.
+	 *
+	 * @spec openspec/specs/text-extraction/spec.md
+	 */
+	public static function orphanedObjectChunksQuery(IQueryBuilder $qb): IQueryBuilder {
+		$sub = $qb->getConnection()->getQueryBuilder();
+		$sub->select('uuid')->from('openregister_objects');
+
+		return $qb->select('ch.id', 'ch.source_uuid', 'ch.chunk_index')
+			->from(self::CHUNKS, 'ch')
+			->where($qb->expr()->eq('ch.source_type', $qb->createNamedParameter('object')))
+			->andWhere($qb->expr()->isNotNull('ch.source_uuid'))
+			->andWhere($qb->expr()->notIn('ch.source_uuid', $qb->createFunction($sub->getSQL())));
+	}//end orphanedObjectChunksQuery()
 
 	/**
 	 * File chunks written before their file last changed.

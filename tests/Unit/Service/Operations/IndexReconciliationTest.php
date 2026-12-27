@@ -100,7 +100,7 @@ final class IndexReconciliationTest extends TestCase {
 		$str = static fn (array $args): string => implode(',', array_map('strval', array_filter($args, static fn ($a) => $a !== null)));
 
 		$expr = $this->createMock(IExpressionBuilder::class);
-		foreach (['eq', 'neq', 'lt', 'gt', 'gte', 'isNull', 'like', 'notLike', 'in'] as $op) {
+		foreach (['eq', 'neq', 'lt', 'gt', 'gte', 'isNull', 'isNotNull', 'like', 'notLike', 'in', 'notIn'] as $op) {
 			$expr->method($op)->willReturnCallback(static fn (...$args): string => $op . '(' . $str($args) . ')');
 		}
 		$expr->method('andX')->willReturnCallback(static function (...$parts) use ($str): ICompositeExpression {
@@ -215,7 +215,7 @@ final class IndexReconciliationTest extends TestCase {
 
 	public function testTheIndexProbesJoinTheShippedOnesUnderStableSlugs(): void {
 		$this->assertSame(
-			['orphan-relations', 'orphan-follows', 'runs-never-closed', 'index-file-missing', 'index-chunk-orphaned', 'index-chunk-stale', 'index-embedding-missing', 'index-embedding-orphaned'],
+			['orphan-relations', 'orphan-follows', 'runs-never-closed', 'index-file-missing', 'index-chunk-orphaned', 'index-object-chunk-orphaned', 'index-chunk-stale', 'index-embedding-missing', 'index-embedding-orphaned'],
 			$this->check()->slugs()
 		);
 		$this->assertSame(
@@ -254,6 +254,24 @@ final class IndexReconciliationTest extends TestCase {
 			['select ch.id,ch.source_id,ch.chunk_index', 'from openregister_chunks,ch', 'leftJoin ch,filecache,fc,eq(fc.fileid,ch.source_id)', 'where eq(ch.source_type,:p0)', 'andWhere isNull(fc.fileid)', 'orderBy ch.id,ASC'],
 			$this->calls[0]
 		);
+	}
+
+	/**
+	 * Chunks left by earlier deletions are found: object chunks whose uuid is not in the object table.
+	 *
+	 * @spec openspec/changes/object-delete-drops-chunks/specs/text-extraction/spec.md#scenario-chunks-left-by-earlier-deletions-are-found
+	 */
+	public function testAnOrphanedObjectChunkIsReported(): void {
+		$this->tables = ['openregister_chunks' => [['id' => 21, 'source_uuid' => 'gone-uuid', 'chunk_index' => 0]]];
+
+		$finding = $this->check()->checkOne('index-object-chunk-orphaned');
+
+		$this->assertSame(1, $finding['count']);
+		$this->assertContains('select ch.id,ch.source_uuid,ch.chunk_index', $this->calls[0]);
+		$this->assertContains('where eq(ch.source_type,:p0)', $this->calls[0]);
+		$this->assertSame('object', $this->params[0], 'file chunks are not looked up in the object table');
+		$this->assertContains('andWhere isNotNull(ch.source_uuid)', $this->calls[0]);
+		$this->assertContains('andWhere notIn(ch.source_uuid,SELECT * FROM openregister_objects)', $this->calls[0]);
 	}
 
 	public function testAStaleChunkIsReported(): void {
@@ -319,7 +337,7 @@ final class IndexReconciliationTest extends TestCase {
 	public function testEveryIndexProbeIsARead(): void {
 		$report = $this->check()->check();
 
-		$this->assertSame(8, $report['checked']);
+		$this->assertSame(9, $report['checked']);
 		$this->assertSame([], $this->writes, 'the check writes nothing');
 
 		$writing = new ConsistencyCheckService(

@@ -22,7 +22,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/object-delete-drops-chunks/specs/text-extraction/spec.md
+ * @spec openspec/specs/text-extraction/spec.md
  */
 
 declare(strict_types=1);
@@ -64,7 +64,7 @@ final class ObjectChunksPruneListener implements IEventListener {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/object-delete-drops-chunks/specs/text-extraction/spec.md
+	 * @spec openspec/specs/text-extraction/spec.md
 	 *
 	 * @SuppressWarnings(PHPMD.UnusedPrivateMethod) Called by the HandlesObjectDeletion trait.
 	 * @SuppressWarnings(PHPMD.UnusedFormalParameter) HandlesObjectDeletion calls this hook with the object and its uuid; pruning needs the uuid only.
@@ -81,7 +81,7 @@ final class ObjectChunksPruneListener implements IEventListener {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/object-delete-drops-chunks/specs/text-extraction/spec.md
+	 * @spec openspec/specs/text-extraction/spec.md
 	 *
 	 * @SuppressWarnings(PHPMD.UnusedPrivateMethod) Called by the HandlesObjectDeletion trait.
 	 */

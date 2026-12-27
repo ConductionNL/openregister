@@ -4,7 +4,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * The exact shape of IndexReconciliationProbes::probes(): the five slugs in
+ * The exact shape of IndexReconciliationProbes::probes(): the six slugs in
  * order, every key of every probe in order with its value, the skip reason of
  * the embedding probe with vectorisation off and on, and that each `query` is
  * a closure over the named query builder of that probe.
@@ -67,6 +67,14 @@ class IndexReconciliationProbesShapeTest extends TestCase
                 'repairKind' => 'delete',
                 'table' => 'openregister_chunks',
                 'query' => 'orphanedChunksQuery',
+            ],
+            'index-object-chunk-orphaned' => [
+                'title' => 'Chunks of an object that is gone',
+                'description' => 'A chunk whose source object no longer exists.',
+                'repair' => 'Delete the chunks.',
+                'repairKind' => 'delete',
+                'table' => 'openregister_chunks',
+                'query' => 'orphanedObjectChunksQuery',
             ],
             'index-chunk-stale' => [
                 'title' => 'Chunks older than their file',

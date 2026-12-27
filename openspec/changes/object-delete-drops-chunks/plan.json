@@ -8,7 +8,7 @@
   "created": "2026-12-27",
   "tasks": [
     {"id": 1, "title": "1. An object-deleted listener calls deleteByObjectUuid()", "status": "done"},
-    {"id": 2, "title": "2. IndexReconciliationProbes reports object chunks whose object is gone", "status": "todo"},
+    {"id": 2, "title": "2. IndexReconciliationProbes reports object chunks whose object is gone", "status": "done"},
     {"id": 3, "title": "3. Tests for the delete scenarios", "status": "done"}
   ]
 }
