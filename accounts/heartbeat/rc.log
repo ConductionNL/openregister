@@ -1181,3 +1181,4 @@ pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=prese
 2026-12-27T23:41:29Z rc-3 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 - 2026-12-27T23:45:09Z rc-3 end ConductionNL/openregister#19451 not built (37-locale parity needs several runs), claim released, progress comment posted
 - 2026-12-27T23:45:09Z rc-3 run-end 28m reason:other: review queue empty, own PRs approved and waiting for merge, remaining stories in review or multi-run; coverage slices already taken stories:openregister#19451
+2026-12-27T23:50:36Z rc-4 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
