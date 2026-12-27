@@ -47,10 +47,7 @@ namespace OCA\OpenRegister\Service;
 
 use OCA\OpenRegister\Kernel\Contracts\Core\PropertyAccessInterface;
 use OCA\OpenRegister\Db\Schema;
-use OCA\OpenRegister\Service\Rbac\RbacRuleChecks;
 use OCA\OpenRegister\Service\Rbac\RevealCollector;
-use OCP\IGroupManager;
-use OCP\IUserSession;
 use Psr\Log\LoggerInterface;
 
 /**
@@ -564,12 +561,12 @@ class PropertyRbacHandler implements PropertyRbacHandlerInterface, PropertyAcces
 	 *
 	 * @return bool Whether the summary may be shown.
 	 *
-	 * Answered by the same AggregateVisibility a caller built over this handler before (RbacRuleChecks::aggregateVisibility()).
+	 * Answered by the same AggregateVisibility a caller built over this handler before (through PropertyRbacCaller::aggregateVisibility()).
 	 *
 	 * @spec openspec/specs/rbac-scopes/spec.md
 	 */
 	#[\Override]
 	public function maySummariseValues(?Schema $schema, string $property): bool {
-		return RbacRuleChecks::aggregateVisibility(rbac: $this, logger: $this->logger)->maySummariseValues(schema: $schema, property: $property);
+		return $this->caller->aggregateVisibility(rbac: $this, logger: $this->logger)->maySummariseValues(schema: $schema, property: $property);
 	}//end maySummariseValues()
 }//end class
