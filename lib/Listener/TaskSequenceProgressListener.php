@@ -84,6 +84,18 @@ class TaskSequenceProgressListener implements IEventListener {
 			return;
 		}
 
+		$this->progress(event: $event, task: $task);
+	}//end handle()
+
+	/**
+	 * Move the task's sequence on; a failure is logged, never thrown.
+	 *
+	 * @param TaskTerminalEvent $event The terminal event, naming the task in the log.
+	 * @param Task              $task  The task row.
+	 *
+	 * @return void
+	 */
+	private function progress(TaskTerminalEvent $event, Task $task): void {
 		try {
 			$this->sequences->onTaskTerminal(task: $task);
 		} catch (Throwable $failure) {
@@ -93,5 +105,5 @@ class TaskSequenceProgressListener implements IEventListener {
 				['exception' => $failure]
 			);
 		}
-	}//end handle()
+	}//end progress()
 }//end class
