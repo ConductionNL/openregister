@@ -33,6 +33,8 @@ pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=pre
 - 2026-12-27T21:05:50Z cb-1 end reviews: shillinq#4772, openregister#16630, #17056, #16556 (all approved)
 - 2026-12-27T21:05:50Z cb-1 run-end 36m reason:other: review queue empty (remaining PRs claimed by siblings); coverage candidates already covered indirectly stories:ConductionNL/shillinq#4374
 - 2026-12-27T20:55:42Z cb-3 run-end 22m reason:other: story built, PR open; continuing ladder was cut short stories:ConductionNL/dossiq#10565
+- 2026-12-27T21:29:31Z cb-2 end filinq#3264,openregister#17432,stackiq#3262 PRs filinq#3323 openregister#19240 stackiq#3378 plus versioniq slice #1305
+- 2026-12-27T21:29:31Z cb-2 run-end 44m reason:other: ladder worked, no free review or ready story left to claim stories:ConductionNL/filinq#3264,ConductionNL/openregister#17432,ConductionNL/stackiq#3262,ConductionNL/versioniq#1207
 2026-12-27T21:06:08Z cb-5 start
 pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-27T21:05:27Z cb-7 note: count correction for the end line above, 15 reviews posted: 14 approved and 1 fixed (integriq#5567)
