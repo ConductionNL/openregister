@@ -6357,6 +6357,8 @@ Controller/Support/CredentialDataWrites.php,,Controller,,,,,Integrations
 Controller/Support/CredentialDeletion.php,,Controller,,,,,Integrations
 Controller/Support/CredentialListing.php,,Controller,,,,,Integrations
 Controller/Support/CredentialMints.php,,Controller,,,,,Integrations
+Controller/Support/CredentialRequestParts.php,,Controller,,,,,Integrations
+Controller/Support/CredentialServiceParts.php,,Controller,,,,,Integrations
 Controller/Support/CredentialOrganisationGate.php,,Controller,,,,,Integrations
 Controller/Support/CredentialProviderAdmission.php,,Controller,,,,,Integrations
 Controller/Support/CredentialProviderListings.php,,Controller,,,,,Integrations
