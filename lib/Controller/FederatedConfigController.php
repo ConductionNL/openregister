@@ -239,11 +239,7 @@ class FederatedConfigController extends Controller {
 	 */
 	public function setTrust(): JSONResponse {
 		if ($this->isAdmin() === false) {
-			$this->services->session->logger->warning(
-				'[FederatedConfig] Refused a trust-configuration change: not an administrator',
-				['actor' => $this->actor()]
-			);
-			return new JSONResponse(['error' => 'Only an administrator may change the trust configuration.'], Http::STATUS_FORBIDDEN);
+			return $this->trustChangeRefused();
 		}
 
 		$update = new FederatedTrustUpdate(services: $this->services, request: $this->request);
@@ -255,6 +251,20 @@ class FederatedConfigController extends Controller {
 
 		return new JSONResponse($update->record(before: $before, actor: $this->actor()));
 	}//end setTrust()
+
+	/**
+	 * Refuse a trust-configuration change by someone who is not an administrator, and log who tried.
+	 *
+	 * @return JSONResponse 403 with the reason.
+	 */
+	private function trustChangeRefused(): JSONResponse {
+		$this->services->session->logger->warning(
+			'[FederatedConfig] Refused a trust-configuration change: not an administrator',
+			['actor' => $this->actor()]
+		);
+
+		return new JSONResponse(['error' => 'Only an administrator may change the trust configuration.'], Http::STATUS_FORBIDDEN);
+	}//end trustChangeRefused()
 
 	/**
 	 * The signed-in user's id for a log line.
