@@ -1835,3 +1835,9 @@
 2026-12-27T16:33:02Z launchpad feature/refactoring #4755 held: new red: PHP Quality (phpcs) PHP Quality (phpmd) PHP Quality (psalm);
 2026-12-27T16:33:05Z launchpad feature/refactoring #4755 red told on launchpad#4654 (story #4758)
 2026-12-27T16:33:30Z larpinq feature/refactoring #1474 held: needs a bypass (ruleset blocks a normal merge)
+2026-12-27T17:29:26Z dossiq feature/refactoring #10170 held: new red: Frontend Tests (unit);
+2026-12-27T17:30:21Z integriq feature/refactoring #5224 held: needs a bypass (ruleset blocks a normal merge)
+2026-12-27T17:30:51Z learniq feature/performance #3559 held: needs a bypass (ruleset blocks a normal merge)
+2026-12-27T17:31:30Z decidiq feature/refactoring #3269 held: new red: PHP Quality (phpstan);
+2026-12-27T17:32:15Z opencatalogi feature/refactoring #3942 held: new red: PHP Quality (phpstan);
+2026-12-27T17:33:06Z larpinq feature/refactoring #1474 held: needs a bypass (ruleset blocks a normal merge)
