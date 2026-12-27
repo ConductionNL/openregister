@@ -146,21 +146,10 @@ class ConfigurationValueMapper extends QBMapper {
 			->from($this->getTableName())
 			->where($qb->expr()->eq('layer', $qb->createNamedParameter($layer)))
 			->orderBy('config_key', 'ASC');
-
-		$layerRefMatch = $qb->expr()->isNull('layer_ref');
-		if ($layerRef !== null) {
-			$layerRefMatch = $qb->expr()->eq('layer_ref', $qb->createNamedParameter($layerRef));
-		}
-
-		$qb->andWhere($layerRefMatch);
+		$qb->andWhere($this->layerRefMatch(qb: $qb, layerRef: $layerRef));
 
 		if ($prefix !== null && $prefix !== '') {
-			$qb->andWhere(
-				$qb->expr()->like(
-					'config_key',
-					$qb->createNamedParameter($this->db->escapeLikeParameter($prefix).'%')
-				)
-			);
+			$qb->andWhere($qb->expr()->like('config_key', $qb->createNamedParameter($this->db->escapeLikeParameter($prefix).'%')));
 		}
 
 		return $this->findEntities(query: $qb);
