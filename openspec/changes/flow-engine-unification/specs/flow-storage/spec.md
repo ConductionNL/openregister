@@ -121,3 +121,4 @@ list, and the service that executed that dialect SHALL be removed.
 #### Scenario: The old dialect is gone
 - **WHEN** a schema declares the legacy `{ name, trigger, actions[] }` shape
 - **THEN** no action-list engine executes it, because no such engine exists.
+- @e2e exclude {the absence of an engine, no screen of its own; asserted by phpunit:Architecture\LegacyFlowActionEngineIsGoneTest::testTheActionListEngineClassesDoNotExist and Architecture\LegacyFlowActionEngineIsGoneTest::testNoFileDeclaresOrWiresTheEngine}
