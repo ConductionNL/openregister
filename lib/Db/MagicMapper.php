@@ -15081,7 +15081,7 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	 */
 	#[\Override]
 	public function lockObject(string $uuid, ?int $lockDuration = null): array {
-		$result = $this->findAcrossAllSources(identifier: $uuid, _multitenancy: false, _rbac: false);
+		$result = $this->findAcross(find: new MagicIdentifierFind(identifier: $uuid), _rbac: false, _multitenancy: false);
 		$locked = $this->lockObjectEntity(
 			entity: $result['object'],
 			register: $result['register'],
@@ -15101,11 +15101,7 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	 */
 	#[\Override]
 	public function unlockObject(string $uuid): bool {
-		$result = $this->findAcrossAllSources(
-			identifier: $uuid,
-			_multitenancy: false,
-			_rbac: false
-		);
+		$result = $this->findAcross(find: new MagicIdentifierFind(identifier: $uuid), _rbac: false, _multitenancy: false);
 		$entity = $result['object'];
 		$register = $result['register'];
 		$schema = $result['schema'];
@@ -15161,7 +15157,7 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	 * @spec openspec/specs/incremental-sync/spec.md
 	 */
 	private function resolveRestoreTarget(string $uuid): array {
-		$result   = $this->findAcrossAllSources(identifier: $uuid, includeDeleted: true, _rbac: false, _multitenancy: false);
+		$result   = $this->findAcross(find: new MagicIdentifierFind(identifier: $uuid, includeDeleted: true), _rbac: false, _multitenancy: false);
 		$register = $result['register'];
 		$schema   = $result['schema'];
 
@@ -15681,7 +15677,7 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	 */
 	private function deletableObjectOrNull(string $uuid): ?array {
 		try {
-			$result = $this->findAcrossAllSources(identifier: $uuid, _multitenancy: false, _rbac: false);
+			$result = $this->findAcross(find: new MagicIdentifierFind(identifier: $uuid), _rbac: false, _multitenancy: false);
 		} catch (\Exception $e) {
 			// Skip UUIDs that can't be found.
 			return null;
