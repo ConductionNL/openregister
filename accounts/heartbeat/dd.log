@@ -1262,9 +1262,16 @@ pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present
 - 2026-12-27T03:12:27Z dd-6 run-end 23m reason:other: 45-minute budget used stories:ConductionNL/openregister#16983,ConductionNL/openregister#17212
 2026-12-27T03:14:00Z dd-1 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
 2026-12-27T03:21:14Z dd-2 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
+2026-12-27T03:58:07Z dd-2 end ConductionNL/integriq#5385 public and internal note scenarios built and passing on a fresh PostgreSQL stack (draft #5389, head 60a0f2c0); no-echo waits on integriq#5461 (webhook runAs, QUESTION to Ruben)
+2026-12-27T03:58:07Z dd-2 end ConductionNL/keepiq#2452 only the archive is left; Depends on keepiq#2447 added, now blocked, claim released
+- 2026-12-27T03:58:07Z dd-2 run-end 37m reason:story-done-next-taken stories:ConductionNL/keepiq#2452,ConductionNL/integriq#5385,ConductionNL/integriq#5461,ConductionNL/openregister#17996
 - 2026-12-27T03:27:54Z dd-3 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
 2026-12-27T03:35:13Z dd-4 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
 2026-12-27T03:35:09Z dd-7 end ConductionNL/openregister#16958 two unit-size slices up for review (#18178, #18182); merged main into #16511 for its stale Newman red
 - 2026-12-27T03:35:09Z dd-7 run-end 40m reason:story-done-next-taken stories:ConductionNL/openregister#16511,ConductionNL/openregister#16958
 2026-12-27T03:42:06Z dd-5 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
 2026-12-27T03:48:59Z dd-6 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
+2026-12-27T03:56:08Z dd-7 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
+2026-12-27T03:54:54Z dd-1 end ConductionNL/openregister#16958 nine U06 slices ready for review (#18159 #18168 #18176 #18185 #18202 #18210 #18216 #18229 #18233); #16979 Schema document memo ready (#18151)
+- 2026-12-27T03:54:54Z dd-1 run-end 42m reason:other: 45-minute budget nearly used stories:ConductionNL/openregister#16979,ConductionNL/openregister#16958
+2026-12-27T04:03:01Z dd-8 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
