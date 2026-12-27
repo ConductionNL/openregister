@@ -168,3 +168,5 @@ pat-check rc-6 as=bobdebouwer-conduction expected=none pat=present source=PAT ty
 2026-12-26T21:02:17Z rc-6 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
 - 2026-12-26T21:06:38Z rc-6 end ConductionNL/openregister#17740 draft PR 17777, fix + unit tests, newman test next
 - 2026-12-26T21:06:38Z rc-6 run-end 20m reason:other: sandbox could not run phpunit (no vendor); one story slice pushed stories:ConductionNL/openregister#17740
+2026-12-27T02:04:00Z rc-6 start
+pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL

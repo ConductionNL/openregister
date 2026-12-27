@@ -644,3 +644,6 @@ pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present
 - 2026-12-27T01:50:29Z jc-4 run-end 20m reason:other: 3 reviews done, remaining queue/stories left for next run stories:none
 2026-12-27T01:50:44Z jc-8 end ConductionNL/openregister#16981 four coupling slices into feature/refactoring (#17950 AuditTrailNode, #17960 JourneyRunService, #17963 ReindexSelectionService, #17987 TranslationProjectionService); review: integriq#5413 APPROVE; openregister#17230 and #16888 still wait on #17875 (main-side Newman)
 - 2026-12-27T01:50:44Z jc-8 run-end 38m reason:other: about 45 minutes reached, review queue empty, coupling slices done stories:ConductionNL/openregister#16981,ConductionNL/integriq#5413
+2026-12-27T01:56:14Z jc-5 start
+pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
+2026-12-27T02:01:13Z jc-6 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
