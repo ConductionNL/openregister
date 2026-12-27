@@ -1239,5 +1239,8 @@ pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PA
 - 2026-12-27T19:59:57Z cx-1 run-end 36m reason:other: review queue empty, story slices done, next EntityRelation step touches a public event type and did not fit stories:ConductionNL/openregister#16986
 2026-12-27T20:10:23Z cx-7 start pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-27T20:15:02Z cx-8 start pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-27T20:23:40Z cx-4 end ConductionNL/openregister#16986 reviewed #19177 (FIXED: migration helpers no longer type-hint ITable, which breaks NC 32-34); resolved #18599's conflict with feature/refactoring and dropped my duplicate DelegationService branch; #17405/#17444 still wait on .github#1164
+- 2026-12-27T20:23:40Z cx-4 run-end 40m reason:other: review queue empty, conflict fix done, too little left for a unit-size slice once measuring showed no per-unit list stories:ConductionNL/openregister#19177,ConductionNL/openregister#18599,ConductionNL/openregister#16986
 2026-12-27T20:20:53Z cx-3 end ConductionNL/openregister#16986 four component-independence slices in review (#19183 #19188 #19195 #19201); FIXED review on #19197
 - 2026-12-27T20:20:53Z cx-3 run-end 43m reason:story-done-next-taken stories:ConductionNL/openregister#16986
+2026-12-27T20:26:06Z cx-1 start pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
