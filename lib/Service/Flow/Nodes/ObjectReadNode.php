@@ -73,7 +73,6 @@ use OCA\OpenRegister\Db\SchemaMapperInterface;
 use OCA\OpenRegister\Service\Flow\FlowItemOptions;
 use OCA\OpenRegister\Service\Flow\FlowItems;
 use OCA\OpenRegister\Service\Flow\FlowNodeCall;
-use OCA\OpenRegister\Service\Flow\FlowRunServiceInterface;
 use OCA\OpenRegister\Service\Flow\FlowValueTemplate;
 use OCA\OpenRegister\Service\Flow\IFlowNode;
 use OCA\OpenRegister\Service\Flow\IFlowNodeConfigForm;
@@ -82,7 +81,6 @@ use OCA\OpenRegister\Service\Flow\IFlowNodeTaxonomy;
 use OCA\OpenRegister\Service\Flow\IFlowReadOnly;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use OCP\IUser;
-use OCP\IUserManager;
 use RuntimeException;
 use Throwable;
 use UnexpectedValueException;
@@ -132,12 +130,12 @@ class ObjectReadNode extends ObjectNodeBase implements IFlowNode, ObjectReadNode
 	 * Constructor.
 	 *
 	 * @param ObjectNodeSources    $sources      Object reads (RBAC-enforcing) and the register and schema mappers.
-	 * @param IUserManager         $userManager  Resolves the run owner.
+	 * @param ObjectReadOwner      $owner        Resolves the run's acting user.
 	 * @param FlowNodePresentation $presentation Translations and the palette icon.
 	 */
 	public function __construct(
 		private readonly ObjectNodeSources $sources,
-		private readonly IUserManager $userManager,
+		private readonly ObjectReadOwner $owner,
 		private readonly FlowNodePresentation $presentation,
 	) {
 	}//end __construct()
@@ -317,7 +315,7 @@ class ObjectReadNode extends ObjectNodeBase implements IFlowNode, ObjectReadNode
 	 * @throws UnexpectedValueException When the register or schema does not resolve.
 	 */
 	private function readRun(NodeInvocation $step): ObjectReadRun {
-		$owner    = $this->resolveOwner(context: $step->context);
+		$owner    = $this->owner->resolve(context: $step->context);
 		$targets  = new ObjectReadTargets(sources: $this->sources, presentation: $this->presentation);
 		$register = $targets->resolveRegister(config: $step->config);
 		return new ObjectReadRun(
@@ -603,83 +601,4 @@ class ObjectReadNode extends ObjectNodeBase implements IFlowNode, ObjectReadNode
 		return min($limit, self::MAX_LIMIT);
 	}//end limitFrom()
 
-	/**
-	 * The run's owner, whose RBAC bounds the read.
-	 *
-	 * @param array $context Run-level metadata.
-	 *
-	 * @return IUser The run owner.
-	 *
-	 * @throws RuntimeException When the run carries no resolvable owner.
-	 */
-	private function resolveOwner(array $context): IUser {
-		$uid  = $this->ownerUid(context: $context);
-		$user = $this->userManager->get($uid);
-		if ($user === null) {
-			throw new RuntimeException(
-				$this->presentation->l10n->t(
-					'This flow run\'s acting identity "%s" (runAs) is not a user account; an object read must be attributable.',
-					[$uid]
-				)
-			);
-		}
-
-		$this->assertEnabled(user: $user, uid: $uid);
-		return $user;
-	}//end resolveOwner()
-
-	/**
-	 * The run's acting identity, trimmed.
-	 *
-	 * @param array $context Run-level metadata.
-	 *
-	 * @return string The uid.
-	 *
-	 * @throws RuntimeException When the run carries no acting identity.
-	 */
-	private function ownerUid(array $context): string {
-		// `runAs`, not `triggeredBy`. The two answer different questions and
-		// this one is the ACCESS decision: `triggeredBy` records who caused the
-		// run and is provenance, while `runAs` names whose rights its steps use.
-		// For a scheduled run they differ — the cause is a schedule, the acting
-		// identity is the user the trigger declares — and reading provenance here
-		// is what made a scheduled read execute as whoever authored the flow.
-		$uid = ($context[FlowRunServiceInterface::RUN_AS_CONTEXT_KEY] ?? null);
-		if (is_string($uid) === false || trim($uid) === '') {
-			throw new RuntimeException(
-				$this->presentation->l10n->t('This flow run has no acting identity (runAs); an object read must be attributable.')
-			);
-		}
-
-		return trim($uid);
-	}//end ownerUid()
-
-	/**
-	 * Refuse a disabled acting account.
-	 *
-	 * A DISABLED account is not an identity work may proceed under, and
-	 * `IUserManager::get()` still returns one. Rights are re-resolved at the
-	 * moment work runs precisely so that a departure takes effect: a run
-	 * parked for three weeks must not resume with the rights of somebody who
-	 * has since been offboarded. Checking only for existence would let the
-	 * most common revocation there is — disabling the account — pass
-	 * unnoticed for as long as the run lives.
-	 *
-	 * @param IUser  $user The acting account.
-	 * @param string $uid  Its uid, as the run named it.
-	 *
-	 * @return void
-	 *
-	 * @throws RuntimeException When the account is disabled.
-	 */
-	private function assertEnabled(IUser $user, string $uid): void {
-		if ($user->isEnabled() === false) {
-			throw new RuntimeException(
-				$this->presentation->l10n->t(
-					'This flow run\'s acting identity "%s" (runAs) is a disabled account; an object read is refused rather than performed on their behalf.',
-					[$uid]
-				)
-			);
-		}
-	}//end assertEnabled()
 }//end class
