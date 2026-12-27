@@ -148,7 +148,7 @@ class RuleTrialReferencesTest extends TestCase {
 		);
 
 		$tables = $this->createMock(MagicMapperInterface::class);
-		$tables->method('findInRegisterSchemaTable')->willReturnCallback(
+		$tables->method('findInTable')->willReturnCallback(
 			static function (): ObjectEntity {
 				$object = new ObjectEntity();
 				$object->setUuid('case-1');
@@ -246,7 +246,7 @@ class RuleTrialReferencesTest extends TestCase {
 	 */
 	private function conditionTrials(ReferenceResolver $references, RuleDescriptor $rule): RuleTrialService {
 		$tables = $this->createMock(MagicMapperInterface::class);
-		$tables->method('findInRegisterSchemaTable')->willReturnCallback(
+		$tables->method('findInTable')->willReturnCallback(
 			static function (): ObjectEntity {
 				$object = new ObjectEntity();
 				$object->setUuid('case-1');

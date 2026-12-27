@@ -288,20 +288,18 @@ class ConfigurationDraftService implements ConfigurationDraftsInterface {
 	 */
 	private function createDraft(DraftStageRun $run): ConfigurationDraft {
 		$address = $run->change->address;
-
-		return $this->drafts->createFromArray(
-			[
-				'setUuid' => $run->setUuid,
-				'layer' => $address->layer,
-				'layerRef' => $address->layerRef,
-				'configKey' => $address->configKey,
-				'baseValue' => ['value' => $run->live->value],
-				'basePresent' => $run->live->present,
-				'draftValue' => ['value' => $run->change->value],
-				'removes' => $run->change->removes,
-				'createdBy' => $this->actor(),
-			]
-		);
+		$draft   = [
+			'setUuid' => $run->setUuid,
+			'layer' => $address->layer,
+			'layerRef' => $address->layerRef,
+			'configKey' => $address->configKey,
+			'baseValue' => ['value' => $run->live->value],
+			'basePresent' => $run->live->present,
+			'draftValue' => ['value' => $run->change->value],
+			'removes' => $run->change->removes,
+			'createdBy' => $this->actor(),
+		];
+		return $this->drafts->createFromArray($draft);
 
 	}//end createDraft()
 
