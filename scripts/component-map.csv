@@ -6901,3 +6901,5 @@ Controller/Support/FederatedConfigPublish.php,,Controller,,,,,Configuration
 Controller/Support/FederatedTrustUpdate.php,,Controller,,,,,Configuration
 Files/Service/NoteEditAdmission.php,,Files,,,,,Files
 Service/Import/MatchKey.php,,Service,,,,,Configuration
+Kernel/Contracts/Core/FolderAccessCheck.php,,Kernel,,,,,Core
+Kernel/Contracts/Integrations/DeclaredShareableType.php,,Kernel,,,,,Integrations

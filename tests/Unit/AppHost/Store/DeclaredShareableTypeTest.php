@@ -14,11 +14,11 @@ namespace OCA\OpenRegister\Tests\Unit\AppHost\Store;
 // phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit positional assertions.
 
 use Error;
-use OCA\OpenRegister\AppHost\Store\DeclaredShareableType;
+use OCA\OpenRegister\Kernel\Contracts\Integrations\DeclaredShareableType;
 use PHPUnit\Framework\TestCase;
 
 /**
- * @covers \OCA\OpenRegister\AppHost\Store\DeclaredShareableType
+ * @covers \OCA\OpenRegister\Kernel\Contracts\Integrations\DeclaredShareableType
  */
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 final class DeclaredShareableTypeTest extends TestCase {

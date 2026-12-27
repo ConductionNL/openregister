@@ -9,7 +9,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  *
  * @category Store
- * @package  OCA\OpenRegister\AppHost\Store
+ * @package  OCA\OpenRegister\Kernel\Contracts\Integrations
  *
  * @author    Conduction Development Team <info@conduction.nl>
  * @copyright 2026 Conduction B.V.
@@ -22,7 +22,7 @@
 
 declare(strict_types=1);
 
-namespace OCA\OpenRegister\AppHost\Store;
+namespace OCA\OpenRegister\Kernel\Contracts\Integrations;
 
 /**
  * A store's declared type id and what the store reads of the shareable type registered under it.
