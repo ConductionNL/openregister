@@ -67,6 +67,8 @@ class ChunkMapper extends QBMapper implements ChunkMapperInterface, ChunkIndexOv
 	 * @param LoggerInterface|null         $logger     PSR-3 logger (nullable for BC with existing constructions).
 	 * @param TextSearchConfiguration|null $textSearch The configuration ranked keyword search also stems with
 	 *                                                 on PostgreSQL; none keeps the `simple` match alone.
+	 *
+	 * @spec openspec/changes/text-extraction-object-chunk-key/specs/text-extraction/spec.md
 	 */
 	public function __construct(
 		IDBConnection $db,
@@ -803,14 +805,26 @@ class ChunkMapper extends QBMapper implements ChunkMapperInterface, ChunkIndexOv
 			'metadata' => $metadata,
 		];
 
-		// An object's chunk names its owner by uuid too: the numeric id may name another table's object.
-		$uuid = ($row['source_uuid'] ?? null);
+		return self::withEntityUuid(hit: $hit, uuid: ($row['source_uuid'] ?? null));
+	}//end keywordHit()
+
+	/**
+	 * A hit with its object's uuid added when the chunk carries one: the numeric id may name another table's object.
+	 *
+	 * @param array $hit  The keyword hit.
+	 * @param mixed $uuid The chunk's `source_uuid` column.
+	 *
+	 * @return array The hit, with `entity_uuid` when the chunk names one.
+	 *
+	 * @spec openspec/changes/text-extraction-object-chunk-key/specs/text-extraction/spec.md
+	 */
+	private static function withEntityUuid(array $hit, mixed $uuid): array {
 		if (is_string($uuid) === true && $uuid !== '') {
 			$hit['entity_uuid'] = $uuid;
 		}
 
 		return $hit;
-	}//end keywordHit()
+	}//end withEntityUuid()
 
 	/**
 	 * The archive member path a chunk's stored position reference names, or null.

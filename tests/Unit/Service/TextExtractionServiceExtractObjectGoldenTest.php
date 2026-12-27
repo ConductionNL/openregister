@@ -7,6 +7,7 @@
 
 namespace OCA\OpenRegister\Tests\Unit\Service;
 
+use OCA\OpenRegister\Files\Service\TextExtraction\EntityExtractionRequest;
 use OCA\OpenRegister\Tests\Unit\Service\Support\TextExtractionServiceFactory;
 use DateTime;
 use Exception;
@@ -137,8 +138,8 @@ class TextExtractionServiceExtractObjectGoldenTest extends TestCase {
 		});
 
 		$entityHandler = $this->createMock(EntityRecognitionHandler::class);
-		$entityHandler->method('processSourceChunks')->willReturnCallback(function ($sourceType, $sourceId, $options) use ($s) {
-			$this->calls[] = ['entities', $sourceType, $sourceId, $options];
+		$entityHandler->method('extractEntities')->willReturnCallback(function (EntityExtractionRequest $request) use ($s) {
+			$this->calls[] = ['entities', $request->sourceType, $request->sourceId, $request->options];
 			if ($s['entityFail'] === true) {
 				throw new Exception('entity recognition unavailable');
 			}

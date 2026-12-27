@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Service\TextExtraction;
 
+use OCA\OpenRegister\Files\Service\TextExtraction\EntityExtractionRequest;
 use OCA\OpenRegister\Files\Db\Chunk;
 use OCA\OpenRegister\Files\Db\ChunkMapper;
 use OCA\OpenRegister\Db\EntityRelation;
@@ -178,7 +179,7 @@ class EntityRecognitionHandlerBranchTest extends TestCase {
 		$this->chunkMapper->expects($this->once())->method('findByObjectUuid')->with('uuid-of-a')->willReturn([$metadata, $content]);
 		$this->chunkMapper->expects($this->never())->method('findBySource');
 
-		$result = $this->handler->processSourceChunks('object', 42, ['method' => 'regex'], 'uuid-of-a');
+		$result = $this->handler->extractEntities(new EntityExtractionRequest(sourceType: 'object', sourceId: 42, options: ['method' => 'regex'], objectUuid: 'uuid-of-a'));
 
 		$this->assertSame(1, $result['chunks_processed'], 'the object\'s one content chunk, found by its uuid, is processed');
 	}

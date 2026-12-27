@@ -2023,13 +2023,13 @@ class TextExtractionServiceTest extends TestCase {
 	 * @return void
 	 */
 	private function entityPassSucceeds(): void {
-		$this->entityHandler->method('processSourceChunks')->willReturn(
-			[
-				'chunks_processed' => 0,
-				'entities_found' => 0,
-				'relations_created' => 0,
-			]
-		);
+		$totals = [
+			'chunks_processed' => 0,
+			'entities_found' => 0,
+			'relations_created' => 0,
+		];
+		$this->entityHandler->method('processSourceChunks')->willReturn($totals);
+		$this->entityHandler->method('extractEntities')->willReturn($totals);
 	}
 
 	public function testExtractObjectWithNullUpdatedTimestamp(): void {
@@ -3039,7 +3039,7 @@ class TextExtractionServiceTest extends TestCase {
 		$this->objectMapper->method('find')->willReturn($object);
 		$this->chunkMapper->method('getLatestUpdatedTimestamp')->willReturn(null);
 
-		$this->entityHandler->method('processSourceChunks')->willReturn(['entities_found' => 0, 'relations_created' => 0]);
+		$this->entityHandler->method('extractEntities')->willReturn(['entities_found' => 0, 'relations_created' => 0]);
 		$objectChunks = $this->createMock(\OCA\OpenRegister\Files\Db\ObjectChunks::class);
 		$objectChunks->expects($this->once())->method('find')->with('u-object-7')->willReturn([]);
 		$objectChunks->expects($this->once())->method('delete')->with('u-object-7');
@@ -3080,7 +3080,7 @@ class TextExtractionServiceTest extends TestCase {
 		$this->objectMapper->method('find')->willReturn($object);
 		$this->chunkMapper->method('getLatestUpdatedTimestamp')->willReturn(null);
 
-		$this->entityHandler->method('processSourceChunks')
+		$this->entityHandler->method('extractEntities')
 			->willThrowException(new Exception('entity recognition unavailable'));
 
 		$logged = [];

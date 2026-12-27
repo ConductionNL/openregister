@@ -306,7 +306,6 @@ class EntityRecognitionHandler implements TextEntityDetectorInterface {
 	 *                       - entity_types: array of entity types to detect (default: all).
 	 *                       - confidence_threshold: minimum confidence (default: the anonymisation.confidenceThreshold file setting).
 	 *                       - context_window: characters around entity (default: 50).
-	 * @param string|null $objectUuid The object's uuid, which an object's chunks are keyed on; null for a file.
 	 *
 	 * @return int[]
 	 *
@@ -316,10 +315,8 @@ class EntityRecognitionHandler implements TextEntityDetectorInterface {
 	 *
 	 * @spec openspec/changes/retrofit-2026-05-25-bw-svc-mid2/tasks.md#task-14
 	 */
-	public function processSourceChunks(string $sourceType, int $sourceId, array $options = [], ?string $objectUuid = null): array {
-		return $this->extractEntities(
-			request: new EntityExtractionRequest(sourceType: $sourceType, sourceId: $sourceId, options: $options, objectUuid: $objectUuid)
-		);
+	public function processSourceChunks(string $sourceType, int $sourceId, array $options = []): array {
+		return $this->extractEntities(request: new EntityExtractionRequest(sourceType: $sourceType, sourceId: $sourceId, options: $options));
 	}//end processSourceChunks()
 
 	/**

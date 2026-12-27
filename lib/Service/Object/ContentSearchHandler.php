@@ -840,17 +840,31 @@ class ContentSearchHandler {
 		}
 
 		if (($hit['entity_type'] ?? 'file') === 'object') {
-			// The uuid names one object; the numeric id may name an object in another register/schema table too.
-			$uuid = ($hit['entity_uuid'] ?? null);
-			if (is_string($uuid) === true && $uuid !== '') {
-				return $uuid;
-			}
-
-			return (int)$entityId;
+			return self::objectIdentifier(hit: $hit, entityId: $entityId);
 		}
 
 		return $this->fileMapper->findOwningObjectUuid(fileId: (int)$entityId);
 	}//end ownerIdentifier()
+
+	/**
+	 * The identifier an object's chunk hit names its object by: the uuid, since the numeric id may name an object in
+	 * another register/schema table too; the id for a chunk stamped before the uuid key.
+	 *
+	 * @param array      $hit      One row from {@see ChunkMapper::searchByKeyword()}.
+	 * @param int|string $entityId The hit's numeric id.
+	 *
+	 * @return int|string The identifier.
+	 *
+	 * @spec openspec/changes/text-extraction-object-chunk-key/specs/text-extraction/spec.md
+	 */
+	private static function objectIdentifier(array $hit, int|string $entityId): int|string {
+		$uuid = ($hit['entity_uuid'] ?? null);
+		if (is_string($uuid) === true && $uuid !== '') {
+			return $uuid;
+		}
+
+		return (int)$entityId;
+	}//end objectIdentifier()
 
 	/**
 	 * Log, at DEBUG, a chunk hit whose owner could not be resolved.
