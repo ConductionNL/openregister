@@ -17,6 +17,7 @@ use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\RegisterMapperInterface;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapperInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\RegisterSchemaCatalogInterface;
 use OCA\OpenRegister\Service\Configuration\ImportComponent;
 use OCA\OpenRegister\Service\Configuration\ImportHandler;
 use OCA\OpenRegister\Service\Configuration\ImportRun;
@@ -83,6 +84,12 @@ final class ImportHandlerLookupFallbacksDirectTest extends TestCase {
 		$this->class->getProperty('schemaMapper')->setValue($this->handler, $this->schemas);
 		$this->class->getProperty('schemasMap')->setValue($this->handler, []);
 		$this->class->getProperty('objectEntityMapper')->setValue($this->handler, $this->createMock(\OCA\OpenRegister\Db\MagicMapperInterface::class));
+		// The catalog hands out whichever mappers the test has set on the handler.
+		$catalog = $this->createMock(RegisterSchemaCatalogInterface::class);
+		$catalog->method('schemas')->willReturnCallback(fn () => $this->class->getProperty('schemaMapper')->getValue($this->handler));
+		$catalog->method('registers')->willReturnCallback(fn () => $this->class->getProperty('registerMapper')->getValue($this->handler));
+		$catalog->method('tables')->willReturnCallback(fn () => $this->class->getProperty('objectEntityMapper')->getValue($this->handler));
+		$this->class->getProperty('catalog')->setValue($this->handler, $catalog);
 		$logger = $this->createMock(LoggerInterface::class);
 		foreach (['debug', 'info', 'warning', 'error'] as $level) {
 			$logger->method($level)->willReturnCallback(function (string|\Stringable $message) use ($level): void {
