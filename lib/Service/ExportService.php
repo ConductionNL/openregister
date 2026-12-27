@@ -1739,7 +1739,7 @@ class ExportService implements ObjectExporterInterface, TablePdfRendererInterfac
 		$col     = 'A';
 		foreach ($names as $name) {
 			$headers[$col] = $name;
-			$col++;
+			$col = str_increment($col);
 		}
 
 		return $headers;
