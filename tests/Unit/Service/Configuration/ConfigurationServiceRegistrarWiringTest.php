@@ -160,7 +160,8 @@ class ConfigurationServiceRegistrarWiringTest extends TestCase {
 				'OCP\\IUserSession',
 				'OCP\\IGroupManager',
 				'OCP\\IUserManager',
-				'OCA\\OpenRegister\\Service\\Authorization\\GroupProvisioner',
+				'OCA\\OpenRegister\\Kernel\\Contracts\\Core\\DeclaredGroupProvisionerInterface',
+				'OCA\\OpenRegister\\Kernel\\Contracts\\Core\\DeclaredGroupCollectorInterface',
 				'OCA\\OpenRegister\\Kernel\\Contracts\\DeclaredGroupsReconcileInterface',
 				'OCA\\OpenRegister\\Kernel\\Contracts\\DeclaredGroupRightsInterface',
 				'OCA\\OpenRegister\\Service\\Schema\\SchemaVersioningService',
@@ -178,6 +179,7 @@ class ConfigurationServiceRegistrarWiringTest extends TestCase {
 				'OCA\\OpenRegister\\Kernel\\Contracts\\ConfigurationFlowTransferInterface',
 				'Psr\\Log\\LoggerInterface',
 				'OCA\\OpenRegister\\Service\\Configuration\\ReadableExportObjects',
+				'OCA\\OpenRegister\\Kernel\\Contracts\\Core\\DeclaredGroupCollectorInterface',
 			],
 			'OCA\\OpenRegister\\Service\\ConfigurationService' => [
 				'OCA\\OpenRegister\\Db\\ConfigurationMapper',
