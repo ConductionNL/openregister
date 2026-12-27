@@ -736,6 +736,10 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 - 2026-12-27T08:24:52Z bb-1 run-end 42m reason:other: review queue and cleanup slices mostly held by sibling workers; claim calls slow stories:ConductionNL/versioniq#1207
 2026-12-27T08:25:02Z bb-7 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
 2026-12-27T08:32:40Z bb-8 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
+- 2026-12-27T08:52:43Z bb-5 end reviews: openregister#18358, shillinq#4552, pipelinq#6031 approved
+- 2026-12-27T08:52:43Z bb-5 run-end 47m reason:other: review queue contended, most claims lost to other workers; 3 reviews posted stories:none
+2026-12-27T08:56:00Z bb-3 start
+pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-27T08:56:00Z bb-3 start
 pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-27T09:00:11Z bb-7 end reviews: 26 posted (22 APPROVE, 2 FIXED: openregister#18322 spec tag, planninq#1813 broken saveImported caller; 2 CHANGES: versioniq#986 peer conflict, shillinq#4535 test file missing)
