@@ -648,6 +648,7 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 2026-12-27T03:42:11Z bb-1 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
 2026-12-27T03:45:16Z bb-1 end ConductionNL/portaliq#5538 PR #5539 opened, config-only English strings
 - 2026-12-27T03:45:16Z bb-1 run-end 15m reason:other: stopped after one story; integriq#5177 needs a PostgreSQL stack I could not start as root stories:ConductionNL/portaliq#5538
+2026-12-27T03:58:30Z bb-3 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
 2026-12-27T04:02:55Z bb-7 end ConductionNL/keepiq#2447 PR #2565 fixes the one-view Send open (server now burns at serve) and the second fingerprint enrolment; API 28 now green except BiometricEnrolmentTest, API 34 pending; claim kept
 2026-12-27T04:02:55Z bb-7 end ConductionNL/keepiq#2446 already built (safari job on macos-26 green on main); PR #2572 archives the change, needs-ruben question withdrawn
 2026-12-27T04:02:55Z bb-7 end ConductionNL/keepiq#2458 slice admin-scoped-roles PR #2575; reviewed keepiq #2574 #2576 #2577 #2579 #2580 #2581 #2582 #2583 #2584 (approve) and #2578 (fixed)
