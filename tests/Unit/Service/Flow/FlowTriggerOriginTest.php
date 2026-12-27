@@ -208,10 +208,9 @@ final class FlowTriggerOriginTest extends TestCase {
 	 * @param string            $visibility     The note's visibility.
 	 * @param array<int,string> $audienceGroups The groups the note is limited to.
 	 *
-	 * @dataProvider restrictedNotes
-	 *
 	 * @spec openspec/changes/flow-engine-sync-readiness/specs/flow-object-trigger-origin/spec.md#requirement-an-object-trigger-can-start-a-flow-when-a-note-is-added-g-or9
 	 */
+	#[DataProvider('restrictedNotes')]
 	public function testARestrictedNotesTextStaysOutOfTheRunContext(string $visibility, array $audienceGroups): void {
 		$fired = [];
 
