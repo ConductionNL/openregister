@@ -1162,3 +1162,4 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 2026-12-27T23:25:16Z bb-7 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-27T23:30:44Z bb-3 end ConductionNL/larpinq#1453 slices: skill-requirement and event-registration exclusions (PRs larpinq#1564, #1566); keepiq#2458 slices (PRs keepiq#2710, #2712)
 2026-12-27T23:30:44Z bb-3 run-end 38m reason:other: ladder worked, review queue empty, three cleanup slices opened stories:ConductionNL/larpinq#1453,ConductionNL/keepiq#2458
+- 2026-12-27T23:32:40Z bb-8 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
