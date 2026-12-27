@@ -175,13 +175,26 @@ final class HmacSignature {
 			return [];
 		}
 
-		$candidates = [];
-		if ($this->scheme->secretSelector === self::SELECT_ANY_JSON_VALUE) {
-			$candidates = array_values($document);
-		} elseif (self::isKnownSelector(selector: $this->scheme->secretSelector) === true) {
-			$candidates = [($document[trim(substr($this->scheme->secretSelector, strlen(self::SELECT_JSON_MEMBER)))] ?? null)];
-		}
-
+		$candidates = $this->candidatesIn(document: $document);
 		return array_values(array_filter($candidates, static fn (mixed $key): bool => is_string($key) === true && $key !== ''));
 	}//end keysOf()
+
+	/**
+	 * The values the selector picks out of a JSON secret: every value, the one named member, or none.
+	 *
+	 * @param array<array-key, mixed> $document The decoded secret.
+	 *
+	 * @return list<mixed>
+	 */
+	private function candidatesIn(#[SensitiveParameter] array $document): array {
+		if ($this->scheme->secretSelector === self::SELECT_ANY_JSON_VALUE) {
+			return array_values($document);
+		}
+
+		if (self::isKnownSelector(selector: $this->scheme->secretSelector) === true) {
+			return [($document[trim(substr($this->scheme->secretSelector, strlen(self::SELECT_JSON_MEMBER)))] ?? null)];
+		}
+
+		return [];
+	}//end candidatesIn()
 }//end class
