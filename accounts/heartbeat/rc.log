@@ -1011,3 +1011,5 @@ pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=prese
 pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-27T17:47:00Z rc-7 end ConductionNL/hydra#946 re-measured (FilesGrid 2, FilesList 1 flagged, only the recorded gaps), in-review on thematiq#3841; openregister#16954 U02 slices PR #18997 #19008 #19011 #19016; keepiq#2634 android red explained (fixed by #2565); reviews shillinq#4673 (approve, story shillinq#4675), shillinq#4674 (changes), keepiq#2659 #2651 launchpad#4899 (approve); shillinq#4225 openregister#17004 #17614 released (wait on Ruben / not due)
 - 2026-12-27T17:47:00Z rc-7 run-end 39m reason:story-done-next-taken stories:ConductionNL/hydra#946,ConductionNL/openregister#16954,ConductionNL/keepiq#2621,ConductionNL/shillinq#4225,ConductionNL/openregister#17004,ConductionNL/openregister#17614
+2026-12-27T17:49:59Z rc-4 start
+pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
