@@ -792,3 +792,5 @@ pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PA
 2026-12-27T01:13:21Z cx-2 reviews APPROVE openregister#17874 #17900 #17903 #17901; #16482 promo unclaimed (its one PR-less commit is my account's own)
 - 2026-12-27T01:13:21Z cx-2 run-end 42m reason:story-done-next-taken stories:ConductionNL/openregister#17893,ConductionNL/openregister#17581
 2026-12-27T01:15:38Z cx-8 start pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
+2026-12-27T01:36:34Z cx-7 end ConductionNL/openregister#17037 PR #17946 links 41 spec scenarios to tests seen red, adds two tests; three stale specs and the partly asserted ones named on the story
+- 2026-12-27T01:36:34Z cx-7 run-end 27m reason:other: slice pushed and reported; stopped with margin for the state push after a 15-minute hung pull stories:ConductionNL/openregister#17037
