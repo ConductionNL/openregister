@@ -617,3 +617,5 @@ pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present
 2026-12-27T00:38:33Z jc-3 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
 2026-12-27T00:39:22Z jc-2 end ConductionNL/dossiq#10354 four coverage slices (PRs 10503-10506), claim released
 - 2026-12-27T00:39:22Z jc-2 run-end 9m reason:other: ladder worked to the tool budget of this session, no failing tool; red PRs #16887 and #17230 wait on main's Newman fix in #17875 stories:ConductionNL/dossiq#10354
+2026-12-27T00:41:26Z jc-7 end ConductionNL/openregister#16960 eleven U08 slices (PRs 17873 17877 17881 17888 17901 17902 17904 17906 17908 17910 17912), 33 ObjectsController units under the size threshold; reviewed decidiq#3299 (APPROVE); openregister#17230 still waits on #17211/#17212
+- 2026-12-27T00:41:26Z jc-7 run-end 34m reason:other: claim released with progress note, run time nearly used stories:ConductionNL/openregister#16960
