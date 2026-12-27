@@ -34,6 +34,7 @@ use OCA\OpenRegister\Files\Service\File\DossierFiles;
 use OCA\OpenRegister\Files\Service\File\DocumentProcessingPlatform;
 use OCA\OpenRegister\Files\Service\File\DocumentRedactionServices;
 use OCA\OpenRegister\Files\Service\File\DocumentReplacement;
+use OCA\OpenRegister\Files\Service\File\OfficeContainerReplacement;
 use OCA\OpenRegister\Files\Service\File\OfficeDocumentSanitizer;
 use OCA\OpenRegister\Files\Service\File\Pdf\PdfTextReplacer;
 use OCA\OpenRegister\Files\Service\File\PlaceholderIdTranslator;
@@ -93,6 +94,18 @@ class DocumentProcessingHandlerUnrunBranchesTest extends TestCase {
 	/**
 	 * Call one private method of the handler.
 	 */
+	/**
+	 * The Office container replacement over a no-op output clearer.
+	 */
+	private function containers(): OfficeContainerReplacement {
+		return new OfficeContainerReplacement(removeExistingOutput: static function (DocumentReplacement $job): void {
+			$folder = $job->node->getParent();
+			if ($folder->nodeExists($job->outputName) === true) {
+				$folder->get($job->outputName)->delete();
+			}
+		}, logger: new \Psr\Log\NullLogger());
+	}//end containers()
+
 	private function call(string $name, array $args): mixed {
 		return (new ReflectionMethod(DocumentProcessingHandler::class, $name))->invokeArgs($this->handler, $args);
 	}//end call()
@@ -367,7 +380,7 @@ class DocumentProcessingHandlerUnrunBranchesTest extends TestCase {
 		);
 
 		try {
-			$this->call('replaceWordsInOfficeContainer', [$job]);
+			$this->containers()->replace(job: $job);
 			$this->fail('An unreadable container must not be written.');
 		} catch (Exception $e) {
 			$this->assertSame('Failed to read sanitised Office container', $e->getMessage());
@@ -394,7 +407,7 @@ class DocumentProcessingHandlerUnrunBranchesTest extends TestCase {
 
 		try {
 			$zip->open($path);
-			$this->call('replaceInContainerParts', [$zip, ['Jan' => '[PERSON: 1]']]);
+			(new \ReflectionMethod(OfficeContainerReplacement::class, 'replaceInContainerParts'))->invoke($this->containers(), $zip, ['Jan' => '[PERSON: 1]']);
 			$zip->close();
 
 			$zip->open($path, ZipArchive::RDONLY);
