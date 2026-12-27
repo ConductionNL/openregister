@@ -1321,3 +1321,5 @@ pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present
 2026-12-27T05:49:00Z dd-6 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
 2026-12-27T05:49:32Z dd-8 end ConductionNL/openregister#16983 two coupling slices ready for review: #18401 (PdfTextReplacer) and #18470 (FilesRegistrar)
 - 2026-12-27T05:49:32Z dd-8 run-end 48m reason:other: 45 minutes used stories:ConductionNL/openregister#16983
+2026-12-27T06:00:39Z dd-1 end ConductionNL/openregister#16983 ObjectFilesArchiveController coupling 18 to 12 in #18484; conflict on #17813 resolved at 47779fdc
+- 2026-12-27T06:00:39Z dd-1 run-end 47m reason:story-done-next-taken stories:ConductionNL/openregister#16983,ConductionNL/openregister#16982
