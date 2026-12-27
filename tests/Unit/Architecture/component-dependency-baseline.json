@@ -514,7 +514,6 @@
   "lib/Db/ConfigurationMapper.php -> lib/Db/OrganisationMapperInterface.php",
   "lib/Db/ConfigurationMapper.php -> lib/Db/Tenancy/TenancyServices.php",
   "lib/Db/ConfigurationMapper.php -> lib/Service/OrganisationServiceInterface.php",
-  "lib/Db/ConfigurationMapperBindings.php -> lib/Db/TranslationMapper.php",
   "lib/Db/ConfigurationMapperRegistrar.php -> lib/Db/DbRegistrar.php",
   "lib/Db/ConfigurationValue.php -> lib/Db/HydrateBySettersTrait.php",
   "lib/Db/ContentReportMapper.php -> lib/Db/LinkColumn.php",
