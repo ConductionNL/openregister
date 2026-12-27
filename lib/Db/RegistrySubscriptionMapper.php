@@ -38,6 +38,11 @@ use OCP\IDBConnection;
 class RegistrySubscriptionMapper extends QBMapper implements RegistrySubscriptionMapperInterface {
 
 	/**
+	 * The states of a subscription that is still live: requested or active.
+	 */
+	private const LIVE_STATES = [RegistrySubscription::STATE_REQUESTED, RegistrySubscription::STATE_ACTIVE];
+
+	/**
 	 * Constructor.
 	 *
 	 * @param IDBConnection $db The database connection.
@@ -140,15 +145,7 @@ class RegistrySubscriptionMapper extends QBMapper implements RegistrySubscriptio
 			->from($this->getTableName())
 			->where($qb->expr()->eq('registry', $qb->createNamedParameter($registry)))
 			->andWhere($qb->expr()->eq('identity_value', $qb->createNamedParameter($identityValue)))
-			->andWhere(
-				$qb->expr()->in(
-					'state',
-					$qb->createNamedParameter(
-						[RegistrySubscription::STATE_REQUESTED, RegistrySubscription::STATE_ACTIVE],
-						IQueryBuilder::PARAM_STR_ARRAY
-					)
-				)
-			);
+			->andWhere($qb->expr()->in('state', $qb->createNamedParameter(self::LIVE_STATES, IQueryBuilder::PARAM_STR_ARRAY)));
 
 		return $this->findEntities(query: $qb);
 	}//end findLiveByIdentity()

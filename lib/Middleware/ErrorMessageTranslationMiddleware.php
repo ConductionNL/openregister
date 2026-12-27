@@ -753,20 +753,35 @@ class ErrorMessageTranslationMiddleware extends Middleware {
 			return $message;
 		}
 
-		try {
-			if (str_contains($message, '%') === false) {
-				$translated = (string)$this->l10n->t($message);
-				if ($translated !== $message) {
-					return $translated;
-				}
-			}
+		return ($this->catalogueTranslation(message: $message) ?? $this->fromTemplateSafely(message: $message));
+	}//end translated()
 
-			return $this->fromTemplate(message: $message);
+	/**
+	 * A message without placeholders as the catalogue translates it; null when it holds a placeholder
+	 * or the catalogue has no other wording for it, so the templates are tried next.
+	 *
+	 * @param string $message The message as thrown.
+	 *
+	 * @return string|null The translation, the message itself when the translator failed, or null.
+	 */
+	private function catalogueTranslation(string $message): ?string {
+		if (str_contains($message, '%') === true) {
+			return null;
+		}
+
+		try {
+			$translated = (string)$this->l10n->t($message);
 		} catch (Throwable) {
 			// A translator failure never turns a refusal into a server error.
 			return $message;
 		}
-	}//end translated()
+
+		if ($translated === $message) {
+			return null;
+		}
+
+		return $translated;
+	}//end catalogueTranslation()
 
 	/**
 	 * A message built from one of TEMPLATES, translated with the values it carries; else the message itself.

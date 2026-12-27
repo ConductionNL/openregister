@@ -306,22 +306,35 @@ class AgentMapper extends QBMapper implements AgentMapperInterface {
 		array|null $order = [],
 		int|null $limit = null,
 	): array {
-		if (is_int($query) === true) {
-			$limit = $query;
-			$query = null;
-		}
-
-		$query ??= new ListQuery(
-			limit: ($limit ?? ListQuery::UNBOUNDED),
-			offset: $offset,
-			filters: ($filters ?? []),
-			sort: ($order ?? [])
-		);
+		$query = self::listQueryOf(query: $query, positional: ['offset' => $offset, 'filters' => $filters, 'order' => $order, 'limit' => $limit]);
 		$this->tenancy->verifyRbacPermission(action: 'read', entityType: 'agent');
 		$qb = $this->filteredQuery(filters: $query->filters, order: $query->sort);
 		(new QueryPage(limit: $query->limitOrNull(), offset: $query->offset))->applyTo(qb: $qb);
 		return $this->findInOrganisation(qb: $qb);
 	}//end findAll()
+
+	/**
+	 * The ListQuery findAll() reads: the one given, else one from the release's
+	 * positional arguments. An int in the first slot is the positional `$limit`
+	 * and wins over a `$limit` passed by name.
+	 *
+	 * @param ListQuery|int|null   $query      The ListQuery, the positional limit, or null.
+	 * @param array<string, mixed> $positional The offset, filters, order and limit arguments.
+	 *
+	 * @return ListQuery The query.
+	 */
+	private static function listQueryOf(ListQuery|int|null $query, array $positional): ListQuery {
+		if ($query instanceof ListQuery) {
+			return $query;
+		}
+
+		return new ListQuery(
+			limit: ($query ?? $positional['limit'] ?? ListQuery::UNBOUNDED),
+			offset: $positional['offset'],
+			filters: ($positional['filters'] ?? []),
+			sort: ($positional['order'] ?? [])
+		);
+	}//end listQueryOf()
 
 	/**
 	 * An agent query with the filters and order applied.

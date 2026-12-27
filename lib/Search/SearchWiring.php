@@ -26,9 +26,7 @@ use OCA\OpenRegister\Db\SchemaMapper\SchemaDeclarationChecksEvent;
 use OCA\OpenRegister\Listener\UniqueHintDeclarationCheckListener;
 use OCA\OpenRegister\Search\Db\ViewMapper;
 use OCA\OpenRegister\Kernel\Contracts\Core\ViewFinderInterface;
-use OCA\OpenRegister\Kernel\Contracts\PersonalViewRestoreInterface;
 use OCA\OpenRegister\Kernel\Contracts\PrivateViewCreatorInterface;
-use OCA\OpenRegister\Search\Service\PersonalViewRestorer;
 use OCA\OpenRegister\Search\Service\PrivateViewCreator;
 use OCA\OpenRegister\Search\Listener\AggregationDeclarationCheckListener;
 use OCA\OpenRegister\Kernel\Contracts\EmbeddingGeneratorInterface;
@@ -84,6 +82,8 @@ use OCA\OpenRegister\Kernel\Contracts\Search\SearchScopesInterface;
 use OCA\OpenRegister\Kernel\Contracts\Search\VectorIndexInterface;
 use OCA\OpenRegister\Kernel\Contracts\Search\VectorSearchInterface;
 use OCA\OpenRegister\Search\Service\SavedViews;
+use OCA\OpenRegister\Kernel\Contracts\Search\PersonalViewsInterface;
+use OCA\OpenRegister\Search\Service\PersonalViews;
 use OCA\OpenRegister\Kernel\Contracts\Search\ViewSeedInterface;
 use OCA\OpenRegister\Search\Service\ViewSeeding;
 use OCA\OpenRegister\Search\Service\Vectorization\ChunkVectorIndex;
@@ -131,12 +131,12 @@ final class SearchWiring {
 		ViewMapperInterface::class => ViewMapper::class,
 		ViewFinderInterface::class => ViewMapper::class,
 		PrivateViewCreatorInterface::class => PrivateViewCreator::class,
-		PersonalViewRestoreInterface::class => PersonalViewRestorer::class,
 		ChunkVectorFactoryInterface::class => ChunkVectorFactory::class,
 		StoredViewQueriesInterface::class => StoredViewQueries::class,
 		PersonalStateSectionInterface::class => ViewPersonalState::class,
 		ViewNamingDocumentsInterface::class => ViewNamingDocuments::class,
 		SavedViewsInterface::class => SavedViews::class,
+		PersonalViewsInterface::class => PersonalViews::class,
 		ViewSeedInterface::class => ViewSeeding::class,
 		VectorSearchInterface::class => VectorEmbeddings::class,
 		EmbeddingAdministrationInterface::class => VectorEmbeddings::class,

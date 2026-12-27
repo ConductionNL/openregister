@@ -74,22 +74,27 @@ class SettingsDraftGate {
 	public const TARGET_SET_KEY = 'configuration_draft_set';
 
 	/**
+	 * Which keys a domain writes; a fixed table, so the gate builds its own.
+	 *
+	 * @var SettingsDomainMap
+	 */
+	private readonly SettingsDomainMap $domains;
+
+	/**
 	 * Constructor.
 	 *
 	 * @param ConfigurationDraftsInterface $drafts    The draft half of the lifecycle.
 	 * @param ConfigurationValueStore   $store     The live values.
-	 * @param SettingsDomainMap         $domains   Which keys a domain writes.
 	 * @param IAppConfig                $appConfig Nextcloud's app configuration.
 	 * @param string                    $appName   The app the instance keys live under.
 	 */
 	public function __construct(
 		private readonly ConfigurationDraftsInterface $drafts,
 		private readonly ConfigurationValueStore $store,
-		private readonly SettingsDomainMap $domains,
 		private readonly IAppConfig $appConfig,
 		private readonly string $appName = 'openregister'
 	) {
-
+		$this->domains = new SettingsDomainMap();
 	}//end __construct()
 
 	/**

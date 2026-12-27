@@ -22,7 +22,6 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\UserMigration;
 
-use OCA\OpenRegister\Kernel\Contracts\PersonalViewRestoreInterface;
 use OCP\IConfig;
 use OCP\UserMigration\IImportSource;
 
@@ -38,13 +37,11 @@ final class PersonalStateRestore {
 	/**
 	 * Constructor.
 	 *
-	 * @param PersonalStateStores          $stores The register references and the watch store.
-	 * @param PersonalViewRestoreInterface $views  Stores a restored view.
-	 * @param IConfig|null                 $config Stores a restored notification preference.
+	 * @param PersonalStateStores $stores The register references, the watch store and the view store.
+	 * @param IConfig|null        $config Stores a restored notification preference.
 	 */
 	public function __construct(
 		private readonly PersonalStateStores $stores,
-		private readonly PersonalViewRestoreInterface $views,
 		private readonly ?IConfig $config = null,
 	) {
 	}//end __construct()
@@ -91,27 +88,20 @@ final class PersonalStateRestore {
 			return;
 		}
 
-		$data = (['query' => $query] + $data);
-		$target->store(what: $what, store: fn (): ?string => $this->insertView(data: $data, owner: $target->userId));
+		$view = ['query' => $query] + $data;
+		$target->store(what: $what, store: fn (): ?string => $this->insertView(view: $view, owner: $target->userId));
 	}//end restoreView()
 
 	/**
-	 * Store a restored view as a private view of the user.
+	 * Store a restored view, private to its owner.
 	 *
-	 * @param array<string, mixed> $data  The view from the export, its query already resolved here.
+	 * @param array<string, mixed> $view  The view from the export, its query already resolved here.
 	 * @param string               $owner The user on this instance.
 	 *
 	 * @return null Stored; a failure throws.
 	 */
-	private function insertView(array $data, string $owner): null {
-		$this->views->restoreView(
-			name: (string)($data['name'] ?? ''),
-			description: self::stringOrNull(value: ($data['description'] ?? null)),
-			isDefault: (($data['isDefault'] ?? false) === true),
-			query: $data['query'],
-			presentation: self::arrayOrNull(value: ($data['presentation'] ?? null)),
-			owner: $owner
-		);
+	private function insertView(array $view, string $owner): null {
+		$this->stores->views->storePrivate(owner: $owner, view: $view);
 		return null;
 	}//end insertView()
 
@@ -305,20 +295,5 @@ final class PersonalStateRestore {
 
 		return null;
 	}//end arrayOrNull()
-
-	/**
-	 * A string, or null for anything else.
-	 *
-	 * @param mixed $value The value.
-	 *
-	 * @return string|null
-	 */
-	private static function stringOrNull(mixed $value): ?string {
-		if (is_string($value) === true) {
-			return $value;
-		}
-
-		return null;
-	}//end stringOrNull()
 
 }//end class

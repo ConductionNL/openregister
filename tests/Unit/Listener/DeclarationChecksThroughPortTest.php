@@ -111,6 +111,10 @@ final class DeclarationChecksThroughPortTest extends TestCase {
 				$this->positions[] = $position;
 			}//end addAt()
 
+			public function addContributedAt(int $position, \OCA\OpenRegister\Db\SchemaMapper\AdvisoryAnnotationRule $rule, \Psr\Log\LoggerInterface $logger): void {
+				$this->positions[] = $position;
+			}//end addContributedAt()
+
 			/**
 			 * No stored schema: the listeners here do not read it.
 			 *

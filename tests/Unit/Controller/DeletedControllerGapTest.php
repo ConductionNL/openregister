@@ -339,7 +339,7 @@ class DeletedControllerGapTest extends TestCase {
 			static fn (...$args): ObjectEntity => ['uuid-1' => $deletedObject, 'uuid-2' => $notDeletedObject][$args[0]]
 		);
 
-		$result = $this->controller->destroyMultiple();
+		$result = DeletedControllerFactory::destructionOf($this->controller)->destroyMultiple();
 
 		$this->assertEquals(200, $result->getStatus());
 		$data = $result->getData();
@@ -399,7 +399,7 @@ class DeletedControllerGapTest extends TestCase {
 		$this->objectMapper->method('delete')
 			->willThrowException(new \Exception('DB error'));
 
-		$result = $this->controller->destroyMultiple();
+		$result = DeletedControllerFactory::destructionOf($this->controller)->destroyMultiple();
 
 		$this->assertEquals(200, $result->getStatus());
 		$data = $result->getData();
@@ -468,7 +468,7 @@ class DeletedControllerGapTest extends TestCase {
 		$this->objectMapper->method('findMultipleAcrossAllMagicTables')
 			->willReturn([$deletedObject]);
 
-		$result = $this->controller->destroyMultiple();
+		$result = DeletedControllerFactory::destructionOf($this->controller)->destroyMultiple();
 
 		$this->assertEquals(200, $result->getStatus());
 		$data = $result->getData();
@@ -504,7 +504,7 @@ class DeletedControllerGapTest extends TestCase {
 		$this->objectMapper->method('find')->willThrowException(new \OCP\AppFramework\Db\DoesNotExistException('gone'));
 		$this->objectMapper->expects($this->never())->method('delete');
 
-		$data = $this->controller->destroyMultiple()->getData();
+		$data = DeletedControllerFactory::destructionOf($this->controller)->destroyMultiple()->getData();
 
 		$this->assertSame([0, 1, 0], [$data['deleted'], $data['failed'], $data['notFound']]);
 	}

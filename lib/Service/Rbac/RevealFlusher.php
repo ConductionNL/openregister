@@ -66,16 +66,6 @@ use Symfony\Component\Uid\Uuid;
 class RevealFlusher implements RevealFlusherInterface {
 
 	/**
-	 * How many rows go into one insert.
-	 *
-	 * The mapper chunks and seals per chunk, so this is the size of one sealed
-	 * window rather than an arbitrary batch: a list read of forty is one.
-	 *
-	 * @var integer
-	 */
-	public const CHUNK = 100;
-
-	/**
 	 * Constructor.
 	 *
 	 * @param RevealRecording           $recording What the read path collected, and the logger.

@@ -28,15 +28,13 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\BackgroundJob;
 
 use DateTimeInterface;
-use OCA\OpenRegister\BackgroundJob\Support\ActorForwardingServices;
 use OCA\OpenRegister\BackgroundJob\Support\AutoTransitionServices;
 use OCA\OpenRegister\Db\ObjectEntity;
-use OCA\OpenRegister\Service\Deferral\DeferredEntryObjectResolverInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\ActorForwardedRunInterface;
 use OCA\OpenRegister\Service\Deferral\DeferredListenerContext;
-use OCA\OpenRegister\Service\Lifecycle\AutoTransitionPassInterface;
 use OCA\OpenRegister\Service\Lifecycle\CarriedLineage;
-use OCA\OpenRegister\Service\Lifecycle\TransitionEngineInterface;
 use OCP\AppFramework\Utility\ITimeFactory;
+use OCP\BackgroundJob\QueuedJob;
 use OCP\IUserManager;
 use Psr\Log\LoggerInterface;
 use Throwable;
@@ -59,87 +57,74 @@ use Throwable;
  * a loop cannot escape the cap by crossing into a background job — which is
  * exactly what a request-scoped counter, reset in every worker, would allow.
  *
- * IDENTITY. `ActorForwardedJob` restores the captured user and refuses one that
+ * IDENTITY. The forwarded run (Core's `ActorForwardedRunInterface` port, the
+ * `ActorForwardedJob` plumbing) restores the captured user and refuses one that
  * no longer resolves. This job adds the disabled-account check locally, as
  * `FlowRunAsScope` does: an automatic move must never run as an account someone
  * has deliberately switched off. Moving the base class onto ADR-099's
  * `setVolatileActiveUser()` touches five other jobs and is a follow-up.
+ *
+ * @spec openspec/specs/object-lifecycle/spec.md
  */
-class AutoTransitionJob extends ActorForwardedJob {
+class AutoTransitionJob extends QueuedJob {
 
 	/**
-	 * Resolver for the captured user id, and the disabled check.
+	 * Wire the application collaborators.
 	 *
-	 * @var IUserManager
-	 */
-	private readonly IUserManager $userManager;
-
-	/**
-	 * Stale-safe entry re-fetch.
-	 *
-	 * @var DeferredEntryObjectResolverInterface
-	 */
-	private readonly DeferredEntryObjectResolverInterface $resolver;
-
-	/**
-	 * The one path every automatic move goes through.
-	 *
-	 * @var TransitionEngineInterface
-	 */
-	private readonly TransitionEngineInterface $engine;
-
-	/**
-	 * The pass, resumed with the entry's carried lineage.
-	 *
-	 * @var AutoTransitionPassInterface
-	 */
-	private readonly AutoTransitionPassInterface $pass;
-
-	/**
-	 * Wire the application collaborators on top of the actor plumbing.
-	 *
-	 * @param ITimeFactory            $time  Time factory for the parent job class.
-	 * @param ActorForwardingServices $actor Session, user manager (also the disabled check), organisation and logger.
-	 * @param AutoTransitionServices  $moves Entry re-fetch, the transition engine and the pass.
+	 * @param ITimeFactory               $time        Time factory for the parent job class.
+	 * @param ActorForwardedRunInterface $forwarded   Runs the work as the actor captured with the entries.
+	 * @param IUserManager               $userManager Resolver for the captured user id, for the disabled check.
+	 * @param LoggerInterface            $logger      Logs a skipped actor and a refused move.
+	 * @param AutoTransitionServices     $moves       Entry re-fetch, the transition engine and the pass.
 	 *
 	 * @spec openspec/specs/object-lifecycle/spec.md
 	 */
 	public function __construct(
 		ITimeFactory $time,
-		ActorForwardingServices $actor,
-		AutoTransitionServices $moves,
+		private readonly ActorForwardedRunInterface $forwarded,
+		private readonly IUserManager $userManager,
+		private readonly LoggerInterface $logger,
+		private readonly AutoTransitionServices $moves,
 	) {
-		parent::__construct(
-			time: $time,
-			userSession: $actor->userSession,
-			userManager: $actor->userManager,
-			organisation: $actor->organisation,
-			logger: $actor->logger,
-			entryStore: $actor->entryStore
-		);
-		$this->userManager = $actor->userManager;
-		$this->resolver = $moves->resolver;
-		$this->engine = $moves->engine;
-		$this->pass = $moves->pass;
+		parent::__construct(time: $time);
 	}//end __construct()
 
 	/**
-	 * Apply every entry whose object is unchanged since the decision.
+	 * Run the job's entries as the actor captured with them.
 	 *
-	 * @param DeferredListenerContext $context The captured dispatch-time context.
+	 * @param mixed $argument The job argument ListenerDeferralService wrote.
 	 *
 	 * @return void
 	 *
 	 * @spec openspec/specs/object-lifecycle/spec.md
 	 */
 	#[\Override]
-	protected function runDeferred(DeferredListenerContext $context): void {
-		if ($this->actorIsUsable(userId: $context->getUserId()) === false) {
+	protected function run($argument): void {
+		$userId = DeferredListenerContext::fromJobArguments($argument)->getUserId();
+		$this->forwarded->runForwarded(
+			argument: $argument,
+			job: self::class,
+			work: fn (array $entries) => $this->runDeferred(entries: $entries, userId: $userId)
+		);
+	}//end run()
+
+	/**
+	 * Apply every entry whose object is unchanged since the decision.
+	 *
+	 * @param list<array<string, mixed>> $entries The restored deferred entries.
+	 * @param string|null                $userId  The captured acting user id.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/object-lifecycle/spec.md
+	 */
+	private function runDeferred(array $entries, ?string $userId): void {
+		if ($this->actorIsUsable(userId: $userId) === false) {
 			return;
 		}
 
-		foreach ($context->getEntries() as $entry) {
-			$object = $this->resolver->resolve(entry: $entry);
+		foreach ($entries as $entry) {
+			$object = $this->moves->resolver->resolve(entry: $entry);
 			if ($object === null || $this->isUnchanged(object: $object, entry: $entry) === false) {
 				continue;
 			}
@@ -151,7 +136,7 @@ class AutoTransitionJob extends ActorForwardedJob {
 	/**
 	 * Whether the captured actor may still act.
 	 *
-	 * A uid of null is a session-less origin, which `ActorForwardedJob` already
+	 * A uid of null is a session-less origin, which the forwarded run already
 	 * runs without impersonation; there is no account to check. A uid that
 	 * resolves to a DISABLED account is refused here: the base class does not
 	 * check, and an automatic move must not run as an account someone switched
@@ -236,7 +221,7 @@ class AutoTransitionJob extends ActorForwardedJob {
 			return;
 		}
 
-		$this->pass->resumeLineage(uuid: $uuid, lineage: self::lineageOf(entry: $entry));
+		$this->moves->pass->resumeLineage(uuid: $uuid, lineage: self::lineageOf(entry: $entry));
 		$this->attemptTransition(uuid: $uuid, action: $action);
 	}//end applyEntry()
 
@@ -267,7 +252,7 @@ class AutoTransitionJob extends ActorForwardedJob {
 	 */
 	private function attemptTransition(string $uuid, string $action): void {
 		try {
-			$this->engine->transition(objectId: $uuid, action: $action);
+			$this->moves->engine->transition(objectId: $uuid, action: $action);
 		} catch (Throwable $e) {
 			$this->logger->warning(
 				message: '[AutoTransitionJob] A queued automatic transition was refused',

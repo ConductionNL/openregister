@@ -67,25 +67,49 @@ final class ObjectLocking {
 	 */
 	public function heldAgainst(array $lock, ?string $userId, ?string $runUuid): bool {
 		if ($this->isRunLock(lock: $lock) === true) {
-			$holder = ($lock['runUuid'] ?? null);
-			if (is_string($holder) === false || trim($holder) === '') {
-				// Malformed run lock: admit nobody.
-				return true;
-			}
-
-			return ($runUuid === null || trim($runUuid) !== trim($holder));
+			return $this->runLockHeldAgainst(lock: $lock, runUuid: $runUuid);
 		}
 
 		// A USER lock and a caller acting for a run: different holders, so the
 		// lock is held against it. The kinds are compared BEFORE the user id,
 		// because a run under `alice` matching a lock alice took is exactly the
 		// confusion that let a flow take over a person's lock.
-		if ($runUuid !== null && trim($runUuid) !== '') {
+		if ($this->isRunCaller(runUuid: $runUuid) === true) {
 			return true;
 		}
 
 		return (($lock['user'] ?? null) !== $userId);
 	}//end heldAgainst()
+
+	/**
+	 * Whether a RUN lock is held against the caller: only its recorded run is admitted.
+	 *
+	 * A run lock without a run uuid is malformed and admits nobody.
+	 *
+	 * @param array<string, mixed> $lock    The live RUN lock payload.
+	 * @param string|null          $runUuid The caller's flow-run uuid, when the caller is a run.
+	 *
+	 * @return bool True when the caller must be refused.
+	 */
+	private function runLockHeldAgainst(array $lock, ?string $runUuid): bool {
+		$holder = ($lock['runUuid'] ?? null);
+		if (is_string($holder) === false || trim($holder) === '') {
+			return true;
+		}
+
+		return ($runUuid === null || trim($runUuid) !== trim($holder));
+	}//end runLockHeldAgainst()
+
+	/**
+	 * Whether the caller acts for a flow run (a non-blank run uuid).
+	 *
+	 * @param string|null $runUuid The caller's flow-run uuid, when the caller is a run.
+	 *
+	 * @return bool
+	 */
+	private function isRunCaller(?string $runUuid): bool {
+		return ($runUuid !== null && trim($runUuid) !== '');
+	}//end isRunCaller()
 
 	/**
 	 * Whether a lock payload is a RUN lock; a payload without a kind is a user lock.

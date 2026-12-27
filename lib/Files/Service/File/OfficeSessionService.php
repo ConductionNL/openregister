@@ -71,6 +71,17 @@ class OfficeSessionService {
 	private const OWNER = 'openregister';
 
 	/**
+	 * The richdocuments services this class uses, each with a method it calls on it.
+	 *
+	 * @var array<string, array{0: string, 1: string}>
+	 */
+	private const RICHDOCUMENTS_SERVICES = [
+		'tokenManager' => ['OCA\\Richdocuments\\TokenManager', 'getUrlSrcForMimeType'],
+		'permissionManager' => ['OCA\\Richdocuments\\PermissionManager', 'userCanEdit'],
+		'wopiMapper' => ['OCA\\Richdocuments\\Db\\WopiMapper', 'generateFileToken'],
+	];
+
+	/**
 	 * Whether Office opens a MIME type, asked once per type and request.
 	 *
 	 * @var array<string, bool>
@@ -234,38 +245,53 @@ class OfficeSessionService {
 	 * @throws OfficeOpenRefusedException 409 when Office or one of its services is missing.
 	 */
 	private function richdocuments(): array {
-		$unavailable = new OfficeOpenRefusedException(
-			httpStatus: OfficeOpenRefusedException::UNAVAILABLE,
-			message: 'Nextcloud Office is not available on this instance.'
-		);
-
 		if ($this->isAvailable() === false) {
-			throw $unavailable;
+			throw self::officeUnavailable();
 		}
 
-		$wanted = [
-			'tokenManager' => ['OCA\\Richdocuments\\TokenManager', 'getUrlSrcForMimeType'],
-			'permissionManager' => ['OCA\\Richdocuments\\PermissionManager', 'userCanEdit'],
-			'wopiMapper' => ['OCA\\Richdocuments\\Db\\WopiMapper', 'generateFileToken'],
-		];
-
 		$services = [];
-		foreach ($wanted as $key => [$class, $method]) {
-			try {
-				$service = $this->container->get($class);
-			} catch (Throwable $e) {
-				throw $unavailable;
-			}
-
-			if (is_object($service) === false || method_exists($service, $method) === false) {
-				throw $unavailable;
-			}
-
-			$services[$key] = $service;
+		foreach (self::RICHDOCUMENTS_SERVICES as $key => [$class, $method]) {
+			$services[$key] = $this->richdocumentsService(class: $class, method: $method);
 		}
 
 		return $services;
 	}//end richdocuments()
+
+	/**
+	 * One richdocuments service from the container, or a 409 refusal.
+	 *
+	 * @param string $class  The service's class name.
+	 * @param string $method A method this class calls on it.
+	 *
+	 * @return object The service.
+	 *
+	 * @throws OfficeOpenRefusedException 409 when the service is missing or lacks the method.
+	 */
+	private function richdocumentsService(string $class, string $method): object {
+		try {
+			$service = $this->container->get($class);
+		} catch (Throwable $e) {
+			throw self::officeUnavailable();
+		}
+
+		if (is_object($service) === false || method_exists($service, $method) === false) {
+			throw self::officeUnavailable();
+		}
+
+		return $service;
+	}//end richdocumentsService()
+
+	/**
+	 * The 409 refusal for an instance without (a usable) Nextcloud Office.
+	 *
+	 * @return OfficeOpenRefusedException
+	 */
+	private static function officeUnavailable(): OfficeOpenRefusedException {
+		return new OfficeOpenRefusedException(
+			httpStatus: OfficeOpenRefusedException::UNAVAILABLE,
+			message: 'Nextcloud Office is not available on this instance.'
+		);
+	}//end officeUnavailable()
 
 	/**
 	 * The page that opens a file of an object in Nextcloud Office, or null when
