@@ -87,6 +87,7 @@ version, and SHALL NOT affect any run.
 - **THEN** version 4 MUST remain `published`
 - **AND** runs queued by that trigger while version 5 is still a draft MUST
   be pinned to version 4
+- @e2e exclude a version change with no screen of its own; asserted by phpunit:Service\Flow\FlowVersionPublishGoldenTest::testCreatingADraftLeavesThePublishedVersionServing (the draft is a new row, the published row is never rewritten and its triggers are not reindexed, and the run pin still resolves the published version) and phpunit:OCA\OpenRegister\Tests\Unit\Service\Flow\FlowRunVersionPinGoldenTest::testDispatchMatchesTheRecording (a dispatch is pinned to the published version)
 
 ### Requirement: A run is pinned to a definition version when it is queued
 

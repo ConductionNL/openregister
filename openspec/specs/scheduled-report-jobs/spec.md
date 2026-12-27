@@ -284,6 +284,7 @@ A scheduled report SHALL carry a `kind`, `export` by default, which keeps today'
 - **WHEN** the report runs
 - **THEN** the run is recorded as failed with "integriq is not installed, so there are no connection rows to report on"
 - **AND** no mail is sent
+- @e2e exclude {a background run with no screen of its own, and CI cannot remove integriq from a running instance; asserted by phpunit:Service\ScheduledReportConnectionHealthRunTest::testNoIntegriqFailsWithoutAMail (status failed with that sentence, the mailer never sends; mutation: recording the caught failure as a success turns it red)}
 
 ### Requirement: The report says what needs attention and what each source delivered
 
@@ -307,6 +308,7 @@ With the option `onlyWhenAttention`, a connection report run with nothing needin
 - **GIVEN** a connection report with "Only when something needs attention" on, and a day where every connection is configured and every run succeeded
 - **WHEN** the report runs
 - **THEN** no mail is sent and the run record says nothing needed attention
+- @e2e exclude {a background run with no screen of its own; asserted by phpunit:Service\ScheduledReportConnectionHealthRunTest::testAQuietDaySendsNothing (status success with "Nothing needed attention; no mail sent", the mailer never sends; mutation: ignoring the quiet flag turns it red)}
 
 ### Requirement: A report can go to all administrators
 
@@ -317,3 +319,4 @@ A scheduled report's recipients SHALL accept the token `@admins`, which SHALL ex
 - **GIVEN** a connection report addressed to `@admins`, and an administrator added to the `admin` group yesterday
 - **WHEN** the report runs today
 - **THEN** that administrator receives the mail
+- @e2e exclude {a background run that sends mail, with no screen of its own; asserted by phpunit:Service\ScheduledReportConnectionHealthRunTest::testAdminsAreMailedAndSkippedOnesNamed (the admin group is read when the report runs and its member with an address is the message's recipient; mutation: sending to a stale list instead of the expanded one turns it red)}

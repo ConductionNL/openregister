@@ -99,6 +99,7 @@ a later change.
 - **GIVEN** a completed reversal with skipped members
 - **WHEN** the reversal job is read
 - **THEN** each skipped member is listed with its reason
+- @e2e exclude a reversal with skipped members needs a later edit between the original job and its undo, both run by the background worker, so an HTTP assertion would be a timing race; covered by tests/Unit/BulkAction/RestorePriorValuesActionTest.php::testALaterEditIsReportedByNameAndNeverOverwritten (the undo skips an edited member with a reason naming the property), tests/Unit/Service/BulkJob/BulkJobExecutorTest.php::testThePreviewMemberRowsArePinnedKeyForKey (a skipped member is stored with its reason) and tests/Unit/Controller/BulkJobsControllerTest.php::testACompletedReversalListsEachSkippedMemberWithItsReason (reading the completed reversal's members lists each skipped one with its reason) (phpunit)
 
 ### Requirement: A bulk action is one job with an actor, a selection and a reason (REQ-BAJ-001)
 
