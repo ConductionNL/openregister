@@ -634,3 +634,4 @@ pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction write=WRI
 pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
 2026-12-27T02:02:26Z rc-7 end ConductionNL/thematiq#3754 dark core-apps run for 11 sets recorded in draft #3857, 5 defects open
 - 2026-12-27T02:02:26Z rc-7 run-end 52m reason:other: 45 minutes used stories:ConductionNL/thematiq#3754
+2026-12-27T02:16:53Z rc-8 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
