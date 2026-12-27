@@ -31,6 +31,8 @@ use OCA\OpenRegister\Listener\FlowNodes\ObjectLookupFlowNodes;
 use OCA\OpenRegister\Listener\FlowNodes\ObjectChangeFlowNodes;
 use OCA\OpenRegister\Listener\FlowNodes\ItemLoopFlowNodes;
 use OCA\OpenRegister\Listener\FlowNodes\ItemListFlowNodes;
+use OCA\OpenRegister\Listener\FlowNodes\ItemCombineFlowNodes;
+use OCA\OpenRegister\Listener\FlowNodes\JoinFlowNodes;
 use OCA\OpenRegister\Listener\FlowNodes\ItemHandlingFlowNodes;
 use OCA\OpenRegister\Listener\FlowNodes\HandOffFlowNodes;
 use OCA\OpenRegister\Listener\FlowNodes\FieldFlowNodes;
@@ -123,7 +125,7 @@ class CoreFlowNodeBundleOrderTest extends TestCase {
 	private function dataShaping(): DataShapingFlowNodes {
 		return new DataShapingFlowNodes(
 			new FieldFlowNodes($this->node('setFields', SetFieldsNodeInterface::class), $this->node('actionInputs', ActionInputsNodeInterface::class)),
-			new ItemListFlowNodes($this->node('explode', ExplodeNodeInterface::class), $this->node('filter', FilterNodeInterface::class), $this->node('aggregate', \OCA\OpenRegister\Service\Flow\Nodes\AggregateNodeInterface::class), $this->node('antiJoin', \OCA\OpenRegister\Service\Flow\Nodes\AntiJoinNodeInterface::class), $this->node('join', \OCA\OpenRegister\Service\Flow\Nodes\JoinNodeInterface::class), $this->node('collect', \OCA\OpenRegister\Service\Flow\Nodes\CollectNodeInterface::class)),
+			new ItemListFlowNodes($this->node('explode', ExplodeNodeInterface::class), $this->node('filter', FilterNodeInterface::class), new ItemCombineFlowNodes($this->node('aggregate', \OCA\OpenRegister\Service\Flow\Nodes\AggregateNodeInterface::class), new JoinFlowNodes($this->node('antiJoin', \OCA\OpenRegister\Service\Flow\Nodes\AntiJoinNodeInterface::class), $this->node('join', \OCA\OpenRegister\Service\Flow\Nodes\JoinNodeInterface::class))), $this->node('collect', \OCA\OpenRegister\Service\Flow\Nodes\CollectNodeInterface::class)),
 		);
 	}
 
