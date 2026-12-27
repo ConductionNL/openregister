@@ -142,11 +142,23 @@ class TransitionAction implements TransitionActionInterface {
 			throw new InvalidArgumentException('The action '.self::ID.' needs the lifecycle action in "action".');
 		}
 
-		$data = ($parameters['data'] ?? []);
+		self::requireInputObject(data: ($parameters['data'] ?? []));
+	}//end validateParameters()
+
+	/**
+	 * Refuse input values that are not an object (an empty array counts as an empty object).
+	 *
+	 * @param mixed $data The "data" parameter.
+	 *
+	 * @return void
+	 *
+	 * @throws InvalidArgumentException When the data is not an object of input values.
+	 */
+	private static function requireInputObject(mixed $data): void {
 		if (is_array($data) === false || ($data !== [] && array_is_list($data) === true)) {
 			throw new InvalidArgumentException('The action '.self::ID.' needs "data" as an object of input values.');
 		}
-	}//end validateParameters()
+	}//end requireInputObject()
 
 	/**
 	 * Rehearse or make the move on one member.

@@ -84,7 +84,7 @@ final class ObjectActionElevation {
 	 *
 	 * @return string|null The refusal.
 	 */
-	private static function shapeRefusal(ObjectActionEntry $action): ?string {
+	private static function shapeRefusal(ObjectActionEntry $action): string|null {
 		$elevate = $action->definition['elevate'];
 		if (is_array($elevate) === false || array_is_list($elevate) === false || $elevate === []) {
 			return sprintf('Action "%s": "elevate" must be a non-empty list of {register, schema, verbs}.', $action->key);

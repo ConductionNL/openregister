@@ -286,9 +286,7 @@ class MappingService implements MappingServiceInterface, MappingRunnerInterface 
 			return [self::REJECTED => ['reason' => $rejected->reason, 'mapping' => $this->mappingLabel(mapping: $mapping)]];
 		}
 
-		foreach ($values as $key => $value) {
-			$dotArray->set($key, $value);
-		}
+		self::setValues(dotArray: $dotArray, values: $values);
 
 		$this->applyUnsets(mapping: $mapping, dotArray: $dotArray);
 		$this->applyCasts(mapping: $mapping, dotArray: $dotArray);
@@ -297,6 +295,20 @@ class MappingService implements MappingServiceInterface, MappingRunnerInterface 
 
 		return $this->unwrapRootValue(output: $output);
 	}//end executeMapping()
+
+	/**
+	 * Write the mapped values into the output, each under its (dotted) output key.
+	 *
+	 * @param Dot                      $dotArray The output being built.
+	 * @param array<int|string, mixed> $values   Output key => value.
+	 *
+	 * @return void
+	 */
+	private static function setValues(Dot $dotArray, array $values): void {
+		foreach ($values as $key => $value) {
+			$dotArray->set($key, $value);
+		}
+	}//end setValues()
 
 	/**
 	 * Map (transform) one input array with a mapping a caller outside Integrations holds.
@@ -501,16 +513,7 @@ class MappingService implements MappingServiceInterface, MappingRunnerInterface 
 	private function renderRule(MappingRun $run, int|string $key): mixed {
 		$template = (string)$run->mapping->getMapping()[$key];
 		try {
-			$expression = $this->nativeValue->expressionOf(twig: $this->twig(), template: $template);
-			if ($expression !== null) {
-				return $this->nativeValue->evaluate(
-					template: $this->getCachedTemplate(templateString: $this->nativeValue->capturingTemplate(expression: $expression)),
-					context: $run->input,
-					keepScalars: $this->nativeValue->isExplicit(expression: $expression)
-				);
-			}
-
-			return $this->getCachedTemplate(templateString: $template)->render($run->input);
+			return $this->renderTemplate(run: $run, template: $template);
 		} catch (Throwable $e) {
 			$rejected = MappingRejected::foundIn(error: $e);
 			if ($rejected !== null) {
@@ -523,6 +526,29 @@ class MappingService implements MappingServiceInterface, MappingRunnerInterface 
 			);
 		}
 	}//end renderRule()
+
+	/**
+	 * Render one template against the run's input: a single expression keeps its native type, anything else is text.
+	 *
+	 * @param MappingRun $run      The input rendered against.
+	 * @param string     $template The rule's template.
+	 *
+	 * @return mixed The value, or the rendered text.
+	 *
+	 * @throws Throwable When the template fails to compile or render.
+	 */
+	private function renderTemplate(MappingRun $run, string $template): mixed {
+		$expression = $this->nativeValue->expressionOf(twig: $this->twig(), template: $template);
+		if ($expression === null) {
+			return $this->getCachedTemplate(templateString: $template)->render($run->input);
+		}
+
+		return $this->nativeValue->evaluate(
+			template: $this->getCachedTemplate(templateString: $this->nativeValue->capturingTemplate(expression: $expression)),
+			context: $run->input,
+			keepScalars: $this->nativeValue->isExplicit(expression: $expression)
+		);
+	}//end renderTemplate()
 
 	/**
 	 * Remove the mapping's unset keys from the output.

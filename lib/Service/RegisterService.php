@@ -162,12 +162,12 @@ class RegisterService implements RegisterServiceInterface {
 	 */
 	#[\Override]
 	public function findAll(
-		?int $limit = null,
-		?int $offset = null,
-		?array $filters = [],
-		?array $searchConditions = [],
-		?array $searchParams = [],
-		?array $_extend = [],
+		int|null $limit = null,
+		int|null $offset = null,
+		array|null $filters = [],
+		array|null $searchConditions = [],
+		array|null $searchParams = [],
+		array|null $_extend = [],
 		bool $_multitenancy = true,
 	): array {
 		$query = new ListQuery(limit: ($limit ?? ListQuery::UNBOUNDED), offset: $offset, filters: ($filters ?? []));

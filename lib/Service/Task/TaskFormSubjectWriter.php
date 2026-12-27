@@ -77,7 +77,7 @@ final class TaskFormSubjectWriter {
 	 * @spec openspec/specs/flow-task-forms/spec.md#requirement-a-completion-payload-is-validated-by-the-lifecycle-input-allowlist-and-by-nothing-else
 	 * @spec openspec/changes/archive/2026-12-07-task-form-answers-not-subject-fields/specs/flow-task-forms/spec.md
 	 */
-	public function write(TaskFormSubmission $submission, ?array $form): array {
+	public function write(TaskFormSubmission $submission, array|null $form): array {
 		if (self::isFieldForm(form: $form) === false) {
 			// No form, or an external one: no field values are accepted at
 			// all. An empty payload skips the allowlist entirely, so a

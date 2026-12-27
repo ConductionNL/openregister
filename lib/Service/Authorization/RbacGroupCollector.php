@@ -301,7 +301,7 @@ class RbacGroupCollector {
 	 *
 	 * @spec openspec/specs/oas-generation/spec.md
 	 */
-	public function groupFromRule($rule): ?string {
+	public function groupFromRule($rule): string|null {
 		if (is_string($rule) === true) {
 			return $rule;
 		}
