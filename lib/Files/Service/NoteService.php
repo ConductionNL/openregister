@@ -589,7 +589,6 @@ class NoteService implements NoteServiceInterface {
 			comment: $comment,
 			edit: $edit,
 			userId: $userId,
-			noteId: $noteId,
 			audience: $this->readAudience(comment: $comment)
 		);
 
