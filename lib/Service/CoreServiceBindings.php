@@ -472,6 +472,7 @@ final class CoreServiceBindings {
 		AggregationRunnerInterface::class => AggregationRunner::class,
 		WidgetAnnotationValidatorInterface::class => WidgetAnnotationValidator::class,
 		ApiCapabilitiesServiceInterface::class => ApiCapabilitiesService::class,
+		\OCA\OpenRegister\Kernel\Contracts\UploadCeilingInterface::class => ApiCapabilitiesService::class,
 		ApiContractServiceInterface::class => ApiContractService::class,
 		ApiVersionCatalogueInterface::class => ApiVersionCatalogue::class,
 		ApiVersionNegotiatorInterface::class => ApiVersionNegotiator::class,
