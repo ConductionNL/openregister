@@ -33,7 +33,7 @@ use OCA\OpenRegister\Db\Schema\InlineComposition;
 use JsonSerializable;
 use OCA\OpenRegister\Db\Schema\AnnotationVocabulary;
 use OCA\OpenRegister\Kernel\Contracts\PropertyAuthorization;
-use OCA\OpenRegister\Db\Schema\PropertySourceConfigShape;
+use OCA\OpenRegister\Db\Schema\SchemaJson;
 use OCA\OpenRegister\Service\Schemas\PropertyValidatorHandlerInterface;
 use OCA\OpenRegister\Kernel\Contracts\SchemaInterface;
 use OCP\AppFramework\Db\Entity;
@@ -1263,185 +1263,14 @@ class Schema extends Entity implements JsonSerializable, SchemaInterface {
 	}//end hydrateBySetter()
 
 	/**
-	 * Serializes the schema to an array
+	 * Prepares the schema for JSON serialisation; see SchemaJson.
 	 *
-	 * Converts entity data to a JSON serializable array
-	 *
-	 * @return ((mixed|string[])[]|bool|int|null|string)[] The serialized schema data
-	 *
-	 * @psalm-return array{id: int, uuid: null|string, uri: null|string,
-	 *     slug: null|string, title: null|string, description: null|string,
-	 *     version: null|string, summary: null|string, icon: null|string,
-	 *     required: array, properties: array, archive: array|null,
-	 *     source: null|string, hardValidation: bool, immutable: bool, appendOnly: bool,
-	 *     searchable: bool, smartPickerEnabled: bool, updated: null|string, created: null|string,
-	 *     maxDepth: int, owner: null|string, application: null|string,
-	 *     organisation: null|string,
-	 *     groups: array<string, list<string>>|null, authorization: array|null,
-	 *     deleted: null|string, configuration: array|null|string,
-	 *     allOf: array|null, oneOf: array|null, anyOf: array|null}
+	 * @return array<string, mixed> The serialised schema data
 	 */
 	#[\Override]
 	public function jsonSerialize(): array {
-		return array_merge(
-			$this->serialisedIdentity(),
-			$this->serialisedContent(),
-			$this->serialisedOwnership(),
-			$this->serialisedComposition(),
-			$this->serialisedLinks(),
-			$this->serialisedCatalogue()
-		);
+		return (new SchemaJson())->serialise(fields: get_object_vars($this));
 	}//end jsonSerialize()
-
-	/**
-	 * The classification and catalogue block, only when set, so a schema
-	 * without them serialises exactly as before.
-	 *
-	 * @return array<string, mixed> The set fields.
-	 *
-	 * @spec openspec/specs/schema-catalogue-metadata/spec.md#requirement-a-schema-carries-catalogue-metadata
-	 */
-	private function serialisedCatalogue(): array {
-		$fields = [];
-		if ($this->classification !== null) {
-			$fields['classification'] = $this->classification;
-		}
-
-		if ($this->catalogue !== null) {
-			$fields['catalogue'] = $this->catalogue;
-		}
-
-		return $fields;
-	}//end serialisedCatalogue()
-
-	/**
-	 * The identity fields of the serialised schema.
-	 *
-	 * @return array<string, mixed>
-	 */
-	private function serialisedIdentity(): array {
-		return [
-			'id' => $this->id,
-			'uuid' => $this->uuid,
-			'uri' => $this->uri,
-			'slug' => $this->slug,
-			'title' => $this->title,
-			'description' => $this->description,
-			'version' => $this->version,
-			'summary' => $this->summary,
-			'icon' => $this->icon,
-		];
-	}//end serialisedIdentity()
-
-	/**
-	 * The content and behaviour fields of the serialised schema.
-	 *
-	 * @return array<string, mixed>
-	 */
-	private function serialisedContent(): array {
-		return [
-			'required' => $this->requiredWithFlaggedProperties(),
-			'properties' => (new PropertySourceConfigShape())->forOutput(properties: ($this->properties ?? [])),
-			'archive' => $this->archive,
-			'source' => $this->source,
-			'hardValidation' => $this->hardValidation,
-			'immutable' => $this->immutable,
-			'appendOnly' => $this->appendOnly,
-			'searchable' => $this->searchable,
-			'smartPickerEnabled' => $this->smartPickerEnabled,
-		];
-	}//end serialisedContent()
-
-	/**
-	 * The `required` list plus every property flagged `required: true`.
-	 *
-	 * @return array<int, string>
-	 */
-	private function requiredWithFlaggedProperties(): array {
-		$required = ($this->required ?? []);
-		foreach (($this->properties ?? []) as $propertyKey => $property) {
-			if (($property['required'] ?? null) === true && in_array($propertyKey, $required) === false) {
-				$required[] = $propertyKey;
-			}
-		}
-
-		return $required;
-	}//end requiredWithFlaggedProperties()
-
-	/**
-	 * The dates and ownership fields of the serialised schema.
-	 *
-	 * @return array<string, mixed>
-	 */
-	private function serialisedOwnership(): array {
-		return [
-			// @todo: should be refactored to strict.
-			'updated' => $this->updated?->format('c'),
-			'created' => $this->created?->format('c'),
-			'maxDepth' => $this->maxDepth,
-			'owner' => $this->owner,
-			'application' => $this->application,
-			'organisation' => $this->organisation,
-			'groups' => $this->groups,
-			'authorization' => $this->authorization,
-			'sharedWith' => ($this->sharedWith ?? []),
-			'deleted' => $this->deleted?->format('c'),
-		];
-	}//end serialisedOwnership()
-
-	/**
-	 * The configuration and composition fields of the serialised schema.
-	 *
-	 * @return array<string, mixed>
-	 */
-	private function serialisedComposition(): array {
-		return [
-			'configuration' => $this->configuration,
-			// Mirror of `configuration.exportable`, the one place the flag is
-			// stored, served at the top level too because that is where the
-			// index page's Export menu reads it (or#4103).
-			'exportable' => (($this->configuration['exportable'] ?? false) === true),
-			'allOf' => $this->allOf,
-			'oneOf' => $this->oneOf,
-			'anyOf' => $this->anyOf,
-			'facets' => $this->facets,
-			'hooks' => $this->hooks,
-		];
-	}//end serialisedComposition()
-
-	/**
-	 * The linked-entity blocks and the draft of the serialised schema.
-	 *
-	 * @return array<string, mixed>
-	 */
-	private function serialisedLinks(): array {
-		return [
-			'_mail' => $this->mail,
-			'_contacts' => $this->contacts,
-			'_notes' => $this->notes,
-			'_todos' => $this->todos,
-			'_calendar' => $this->calendar,
-			'_talk' => $this->talk,
-			'_deck' => $this->deck,
-			'draft' => $this->draft,
-		] + $this->serialisedFormerSlugs();
-	}//end serialisedLinks()
-
-	/**
-	 * The former slugs, only on a schema that was renamed, so every other
-	 * schema serialises as before.
-	 *
-	 * @return array<string, array<int, string>>
-	 *
-	 * @spec openspec/specs/schema-migration/spec.md#requirement-a-record-type-can-be-renamed-without-breaking-its-links
-	 */
-	private function serialisedFormerSlugs(): array {
-		if ($this->formerSlugs === null || $this->formerSlugs === []) {
-			return [];
-		}
-
-		return ['formerSlugs' => $this->formerSlugs];
-	}//end serialisedFormerSlugs()
 
 	/**
 	 * Converts schema to an object representation
