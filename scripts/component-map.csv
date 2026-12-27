@@ -3205,6 +3205,7 @@ Service/Oas/OasValidationReport.php,81,Service,Service,Service/Oas/OasValidation
 Service/Oas/ProblemDetailsBuilder.php,64,Service,Platform,Platform/Service/Oas/ProblemDetailsBuilder.php,0,,Core
 Service/OasService.php,1190,Service,Service,Service/OasService.php,0,,Core
 Service/Object/AdvisoryLockStore.php,68,Service,Service,Service/Object/AdvisoryLockStore.php,0,,Core
+Service/Object/AdvisoryLockWrite.php,20,Service,Service,Service/Object/AdvisoryLockWrite.php,0,,Core
 Service/Object/ArchiveHandler.php,212,Service,Service,Service/Object/ArchiveHandler.php,3,,Core
 Service/Object/AuditHandler.php,66,Service,Service,Service/Object/AuditHandler.php,3,,Core
 Service/Object/BatchOperationStatus.php,107,Service,Service,Service/Object/BatchOperationStatus.php,0,295,Core
