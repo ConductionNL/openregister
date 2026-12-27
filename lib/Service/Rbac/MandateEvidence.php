@@ -28,6 +28,7 @@ use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaCatalogInterface;
 use OCA\OpenRegister\Kernel\Contracts\MandateEvidenceInterface;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
+use OCA\OpenRegister\Kernel\Contracts\Value\MandateQuestion;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\OpenRegister\Service\Object\PermissionAsk;
 use OCA\OpenRegister\Service\Object\PermissionHandlerInterface;
@@ -88,19 +89,18 @@ class MandateEvidence implements MandateEvidenceInterface {
 	/**
 	 * The evidence of the grant, or null when the person does not hold it.
 	 *
-	 * @param string      $verb       The verb asked.
-	 * @param string      $uid        The person.
-	 * @param string|null $objectUuid The subject object, if any.
-	 * @param int|null    $registerId The subject's register, if known.
-	 * @param int|null    $schemaId   The schema when there is no subject.
+	 * @param MandateQuestion $question   The verb asked and the person.
+	 * @param string|null     $objectUuid The subject object, if any.
+	 * @param int|null        $registerId The subject's register, if known.
+	 * @param int|null        $schemaId   The schema when there is no subject.
 	 *
 	 * @return array{verb: string, source: string, rule: mixed, until: string|null, app?: string}|null The evidence, or null.
 	 *
 	 * @spec openspec/changes/archive/2026-12-05-tasks-delegation-and-substitution/specs/flow-tasks/spec.md#requirement-a-delegate-must-hold-the-tasks-mandate
 	 */
 	#[\Override]
-	public function evidence(string $verb, string $uid, string|null $objectUuid, int|null $registerId, int|null $schemaId): array|null {
-		if ($this->isAnswerable(verb: $verb) === false) {
+	public function evidence(MandateQuestion $question, string|null $objectUuid, int|null $registerId, int|null $schemaId): array|null {
+		if ($this->isAnswerable(verb: $question->verb) === false) {
 			return null;
 		}
 
@@ -110,8 +110,8 @@ class MandateEvidence implements MandateEvidenceInterface {
 			return null;
 		}
 
-		$ask = (new PermissionAsk(schema: $schema, action: $verb))
-			->askedBy(userId: $uid, objectOwner: null)
+		$ask = (new PermissionAsk(schema: $schema, action: $question->verb))
+			->askedBy(userId: $question->uid, objectOwner: null)
 			->about(object: $object, register: $this->registerOf(object: $object, registerId: $registerId));
 
 		return $this->evidenceFor(ask: $ask);

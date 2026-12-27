@@ -25,6 +25,7 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Rbac;
 
 use OCA\OpenRegister\Db\SchemaCatalogInterface;
 use OCA\OpenRegister\Kernel\Contracts\MandateEvidenceInterface;
+use OCA\OpenRegister\Kernel\Contracts\Value\MandateQuestion;
 use OCA\OpenRegister\Service\CoreServiceBindings;
 use OCA\OpenRegister\Service\Object\PermissionHandlerInterface;
 use OCA\OpenRegister\Service\Rbac\MandateEvidence;
@@ -77,10 +78,10 @@ class MandateEvidenceTest extends TestCase {
 		$catalogue->method('isGrantable')->willReturn(false);
 		$catalog = $this->createMock(SchemaCatalogInterface::class);
 
-		$this->assertNull((new MandateEvidence(permissions: $permissions))->evidence(verb: 'decide', uid: 'chris', objectUuid: null, registerId: null, schemaId: 7));
+		$this->assertNull((new MandateEvidence(permissions: $permissions))->evidence(question: new MandateQuestion(verb: 'decide', uid: 'chris'), objectUuid: null, registerId: null, schemaId: 7));
 		$this->assertNull(
 			(new MandateEvidence(permissions: $permissions, catalog: $catalog, catalogue: $catalogue))
-				->evidence(verb: 'decide', uid: 'chris', objectUuid: null, registerId: null, schemaId: 7)
+				->evidence(question: new MandateQuestion(verb: 'decide', uid: 'chris'), objectUuid: null, registerId: null, schemaId: 7)
 		);
 	}//end testMissingCollaboratorsOrAnUnknownVerbAnswerNotHeld()
 

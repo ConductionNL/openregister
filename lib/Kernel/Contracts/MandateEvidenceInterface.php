@@ -22,6 +22,8 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Kernel\Contracts;
 
+use OCA\OpenRegister\Kernel\Contracts\Value\MandateQuestion;
+
 /**
  * The mandate question a task asks of the permission layer.
  *
@@ -51,11 +53,10 @@ interface MandateEvidenceInterface {
 	 * and register), else against the named schema; null when neither names a
 	 * schema or the verb is not grantable.
 	 *
-	 * @param string      $verb       The verb asked.
-	 * @param string      $uid        The person asked about.
-	 * @param string|null $objectUuid The subject object, if any.
-	 * @param int|null    $registerId The register the subject lives in, if known.
-	 * @param int|null    $schemaId   The schema to check against when there is no subject.
+	 * @param MandateQuestion $question   The verb asked and the person asked about.
+	 * @param string|null     $objectUuid The subject object, if any.
+	 * @param int|null        $registerId The register the subject lives in, if known.
+	 * @param int|null        $schemaId   The schema to check against when there is no subject.
 	 *
 	 * @return array{verb: string, source: string, rule: mixed, until: string|null, app?: string}|null The evidence, or null.
 	 *
@@ -63,5 +64,5 @@ interface MandateEvidenceInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-12-05-tasks-delegation-and-substitution/specs/flow-tasks/spec.md#requirement-a-delegate-must-hold-the-tasks-mandate
 	 */
-	public function evidence(string $verb, string $uid, ?string $objectUuid, ?int $registerId, ?int $schemaId): ?array;
+	public function evidence(MandateQuestion $question, ?string $objectUuid, ?int $registerId, ?int $schemaId): ?array;
 }//end interface
