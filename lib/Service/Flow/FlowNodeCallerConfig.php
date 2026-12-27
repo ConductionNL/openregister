@@ -118,7 +118,7 @@ final class FlowNodeCallerConfig {
 		$declared = $this->declaredConfigKeys(node: $node);
 		if ($declared === null) {
 			$this->logger->warning(
-				message: '[FlowNodeCallerConfig] A direct-invoke caller sent config to a node that declares no config keys; it was ignored.',
+				message: '[FlowRunService] A direct-invoke caller sent config to a node that declares no config keys; it was ignored.',
 				context: ['file' => __FILE__, 'line' => __LINE__, 'type' => $stepType, 'keys' => array_keys($config)]
 			);
 

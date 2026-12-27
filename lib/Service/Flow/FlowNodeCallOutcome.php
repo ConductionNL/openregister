@@ -167,7 +167,7 @@ final class FlowNodeCallOutcome {
 	 */
 	private function warnNodeFailed(FlowNodeCallRun $call, Throwable $error): void {
 		$this->logger->warning(
-			message: '[FlowNodeCallOutcome] Direct-invoked node failed',
+			message: '[FlowRunService] Direct-invoked node failed',
 			context: [
 				'file' => __FILE__,
 				'line' => __LINE__,

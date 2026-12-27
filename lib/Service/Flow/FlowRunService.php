@@ -34,12 +34,10 @@ namespace OCA\OpenRegister\Service\Flow;
 
 use DateTime;
 use OCA\OpenRegister\Db\Flow;
-use OCA\OpenRegister\Db\FlowMapperInterface;
 use OCA\OpenRegister\Db\FlowRun;
 use OCA\OpenRegister\Db\FlowRunStep;
 use OCA\OpenRegister\Exception\FlowRunExpired;
 use OCA\OpenRegister\Service\Delegation\DelegationRefused;
-use OCA\OpenRegister\Service\Delegation\DelegationService;
 use OCA\OpenRegister\Service\ObjectAction\ObjectActionSecrets;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
@@ -379,23 +377,6 @@ class FlowRunService implements FlowRunServiceInterface {
 	}//end startFor()
 
 	/**
-	 * Make an unattributed refusal visible on the flow, and stop a dead schedule.
-	 *
-	 * See {@see FlowUnattributedRecorder::record()} for why a schedule is also
-	 * switched off and its owner told. Best-effort: the caller still throws the
-	 * refusal, which is the part that actually prevents the run.
-	 *
-	 * @param FlowUnattributed $refusal The refusal.
-	 *
-	 * @return void
-	 *
-	 * @spec openspec/specs/delegated-identity/spec.md
-	 */
-	private function recordUnattributed(FlowUnattributed $refusal): void {
-		(new FlowUnattributedRecorder(container: $this->container, logger: $this->logger))->record(refusal: $refusal);
-	}//end recordUnattributed()
-
-	/**
 	 * The acting-identity scope for the dispatchers this service builds.
 	 *
 	 * Resolved from the container rather than the constructor so adding it
@@ -453,169 +434,10 @@ class FlowRunService implements FlowRunServiceInterface {
 	 */
 	#[\Override]
 	public function queueRun(string $flowId, FlowRunQueueOptions $options): FlowRun {
-		$trigger = $options->trigger;
-		// Every dispatch path arrives here — manual, trigger, schedule, MCP,
-		// the workflow-engine operation and a sub-flow call — so this is the
-		// one place a refusal covers all of them. Guarding `FlowService::run()`
-		// instead would leave cron-fired flows unguarded, and those are most of
-		// them.
-		// 🔴 WHICH GRAPH WILL THIS RUN, AND IS IT SOUND — both answered here,
-		// before anything else is decided. A run that cannot name the graph it
-		// will execute must not exist, and the soundness check must judge THAT
-		// graph rather than the flow's editable head. Both refusals cover all
-		// six dispatch paths because all six funnel through this method.
-		$version = (new FlowRunVersionPin($this->container, $this->logger))
-			->requirePublishedAndSound(flowId: $flowId, trigger: $trigger);
+		$queuer = new FlowRunQueuer(runs: $this->stores->mapper, container: $this->container, logger: $this->logger);
 
-		$attribution = $this->requireAttribution(flowId: $flowId, options: $options);
-
-		// 🔴 RE-RESOLVE, never trust the definition. The save-time check answered
-		// "may this be saved", against the grants that existed then. A grant can
-		// be revoked, expire, or be denied after a schedule is saved and before
-		// it ever fires — and the whole point of a revocation is that the next
-		// firing stops. Treating a stored trigger as standing authorization would
-		// make revocation cosmetic for exactly the runs nobody is watching.
-		$park = (new FlowDelegationCheck($this->container, $this->logger))->verify(
-			run: new DelegatedRun(flowId: $flowId, trigger: $trigger, declaredBy: $attribution['declaredBy'], runAs: $attribution['user'])
-		);
-
-		$flow     = $this->flowFor(flowId: $flowId);
-		$identity = FlowCredentialIdentity::resolve(flow: $flow, runAs: $attribution['user']);
-		$row = new FlowRunRow(attribution: $attribution, version: $version?->getVersion(), credentialIdentity: $identity);
-		$run = $row->build(flowId: $flowId, options: (new FlowRunDebugItems())->options(options: $options, flow: $flow));
-
-		return $this->parkIfAwaiting(run: $this->stores->mapper->insert($run), park: $park);
+		return $queuer->queue(flowId: $flowId, options: $options);
 	}//end queueRun()
-
-	/**
-	 * Who a run executes as and which tenant it belongs to, refusing a run that names nobody.
-	 *
-	 * @param string              $flowId  The flow id.
-	 * @param FlowRunQueueOptions $options The dispatch options: trigger and requested user.
-	 *
-	 * @return array<string, mixed> The resolved attribution; its `user` is never null.
-	 *
-	 * @throws FlowUnattributed When nobody is named to run as.
-	 */
-	private function requireAttribution(string $flowId, FlowRunQueueOptions $options): array {
-		// A run is only runnable if it names WHOSE RIGHTS it executes with, and
-		// only listable if it names WHICH tenant it belongs to.
-		//
-		// This is the general form of a defect this codebase has now patched
-		// five times one call site at a time (or#2158: FlowMcpToolProvider,
-		// FlowRunService::executePass(), FlowRunController::test(), and
-		// FlowScheduleService::fire(), which spells out that an ownerless run
-		// makes every attribution-requiring node refuse — ObjectWriteNode
-		// answers "this flow run has no owner"). Fixing it HERE covers all six
-		// dispatch paths for the same reason the dead-end refusal lives here,
-		// so the next path added inherits it instead of becoming the sixth.
-		$attribution = (new FlowRunAttribution($this->container, $this->logger))
-			->resolve(flowId: $flowId, user: $options->user, trigger: $options->trigger);
-
-		// REFUSE, rather than record a run every node will reject one at a time.
-		//
-		// The old behaviour wrote the row and let each attribution-requiring
-		// node fail separately, which surfaced as a per-node PERMISSION error
-		// ("User 'Anonymous' does not have permission to…") for what is actually
-		// a DISPATCH problem. That reads as "this user may not do this" when the
-		// truth is "nobody was named", and the two want opposite fixes — one
-		// sends you to the RBAC config, the other to the trigger.
-		//
-		// Refusing here also means a half-executed run cannot exist: without
-		// this guard the nodes BEFORE the first object write still ran, so a
-		// flow could send mail and then fail to record why.
-		if ($attribution['user'] === null) {
-			$this->refuseUnattributed(refusal: new FlowUnattributed(flowId: $flowId, trigger: $options->trigger, reason: ($attribution['refusal'] ?? null)));
-		}
-
-		return $attribution;
-	}//end requireAttribution()
-
-	/**
-	 * The flow a run is queued for, or null when it cannot be read.
-	 *
-	 * Null falls back to the `runner` identity, which is today's behaviour.
-	 *
-	 * @param string $flowId The flow uuid.
-	 *
-	 * @return Flow|null
-	 */
-	private function flowFor(string $flowId): ?Flow {
-		try {
-			$flow = $this->container->get(FlowMapperInterface::class)->findByUuid($flowId);
-		} catch (Throwable $e) {
-			return null;
-		}
-
-		if ($flow instanceof Flow) {
-			return $flow;
-		}
-
-		return null;
-	}//end flowFor()
-
-	/**
-	 * Log, record on the flow, and throw the refusal of a run nothing attributes.
-	 *
-	 * @param FlowUnattributed $refusal The refusal, naming the flow and the trigger.
-	 *
-	 * @return never
-	 *
-	 * @throws FlowUnattributed Always: the refusal itself.
-	 *
-	 * @spec openspec/specs/delegated-identity/spec.md
-	 */
-	private function refuseUnattributed(FlowUnattributed $refusal): never {
-		$this->logger->warning(
-			message: '[FlowRunService] Refused to queue an unattributed run',
-			context: [
-				'file' => __FILE__,
-				'line' => __LINE__,
-				'flow' => $refusal->getFlowId(),
-				'trigger' => $refusal->getTrigger(),
-			]
-		);
-
-		$this->recordUnattributed(refusal: $refusal);
-
-		throw $refusal;
-	}//end refuseUnattributed()
-
-	/**
-	 * Park a freshly-inserted run whose delegation is still unanswered.
-	 *
-	 * Inserted FIRST, then parked. The row has to exist before it can carry a
-	 * state, and it holding `queued` for the instant between the two is harmless:
-	 * the worker reads in a separate process on a cron tick, not inside this
-	 * call.
-	 *
-	 * Resolved through the container, like every other collaborator on this path.
-	 * Not a new fail-open —
-	 * {@see FlowDelegationCheck} already resolved the same service to get here.
-	 *
-	 * @param FlowRun    $run  The inserted run.
-	 * @param array|null $park Park instructions, or null when the run may proceed.
-	 *
-	 * @return FlowRun The run, parked or untouched.
-	 *
-	 * @spec openspec/specs/delegation-grants/spec.md
-	 */
-	private function parkIfAwaiting(FlowRun $run, ?array $park): FlowRun {
-		if ($park === null) {
-			return $run;
-		}
-
-		$parking = new FlowConsentParking(
-			runs: $this->stores->mapper,
-			delegation: $this->container->get(DelegationService::class),
-			logger: $this->logger
-		);
-
-		return $parking->parkFor(
-			run: $run,
-			ask: new ConsentAsk(declaredBy: $park['principal'], runAs: $park['actingAs'], reason: $park['reason'])
-		);
-	}//end parkIfAwaiting()
 
 	/**
 	 * Whether a flow already has a run that has not finished.

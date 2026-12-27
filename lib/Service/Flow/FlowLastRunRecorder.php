@@ -92,7 +92,7 @@ final class FlowLastRunRecorder {
 			$this->writeLastRun(run: $run, status: $status);
 		} catch (Throwable $e) {
 			$this->logger->debug(
-				message: '[FlowLastRunRecorder] Could not record the last run on its flow: ' . $e->getMessage(),
+				message: '[FlowRunService] Could not record the last run on its flow: ' . $e->getMessage(),
 				context: ['file' => __FILE__, 'line' => __LINE__, 'flow' => $flowId]
 			);
 		}//end try
