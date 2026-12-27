@@ -10147,33 +10147,7 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	}//end numericIdOrNull()
 
 	/**
-	 * Insert ObjectEntity into register+schema table.
-	 *
-	 * @param ObjectEntity $entity The object entity to insert.
-	 * @param Register $register The register context.
-	 * @param Schema $schema The schema context.
-	 * @param bool $dispatchEvents Whether to dispatch events.
-	 * @param bool $failIfExists Insert-only: refuse instead of updating when the identifier is taken.
-	 *
-	 * @throws Exception If insertion fails.
-	 *
-	 * @return ObjectEntity The inserted object entity.
-	 */
-	#[\Override]
-	public function insertObjectEntity(
-		ObjectEntity $entity,
-		Register $register,
-		Schema $schema,
-		bool $dispatchEvents,
-		bool $failIfExists,
-	): ObjectEntity {
-		$table = new RegisterSchema(register: $register, schema: $schema);
-		$insert = new MagicObjectInsert(entity: $entity, dispatchEvents: $dispatchEvents, failIfExists: $failIfExists);
-		return $this->insertObjectIn(table: $table, insert: $insert);
-	}//end insertObjectEntity()
-
-	/**
-	 * Insert an object into its register+schema table (see insertObjectEntity()).
+	 * Insert an object into its register+schema table.
 	 *
 	 * @param RegisterSchema    $table  The register and schema whose table holds the object.
 	 * @param MagicObjectInsert $insert The object, whether hooks run and whether a taken identifier is refused.
@@ -10182,6 +10156,7 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	 * @throws Exception If the insert fails or is refused.
 	 * @spec openspec/specs/object-lifecycle/spec.md
 	 */
+	#[\Override]
 	public function insertObjectIn(RegisterSchema $table, MagicObjectInsert $insert): ObjectEntity {
 		$entity = $insert->entity;
 		$write  = $this->insertPlan(table: $table, insert: $insert);
@@ -12306,38 +12281,11 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	}//end getTableName()
 
 	/**
-	 * Batch find objects in a specific schema that reference ANY of the given UUIDs.
+	 * Find the objects of one register+schema table whose relation fields hold any of the given uuids.
 	 *
-	 * This is a CRITICAL performance optimization for inverse relationship preloading.
-	 * Instead of N queries (one per entity), we do ONE query per target schema to find
-	 * ALL objects that reference ANY of our entities.
-	 *
-	 * Uses the _relations GIN index for efficient containment queries.
-	 *
-	 * @param array $uuids Array of UUIDs to search for in _relations.
-	 * @param int $schemaId The target schema ID to search in.
-	 * @param int $registerId The register ID for the magic table.
-	 * @param string $fieldName The field name to check (for logging/debugging).
-	 * @param array $additionalFieldNames Additional field names to check.
-	 *
-	 * @return ObjectEntity[] Array of objects that have ANY of the UUIDs in _relations
-	 *
-	 * @psalm-return list<ObjectEntity>
-	 */
-	#[\Override]
-	public function findByRelationBatchInSchema(
-		array $uuids,
-		int $schemaId,
-		int $registerId,
-		string $fieldName,
-		array $additionalFieldNames = [],
-	): array {
-		$lookup = new RelationBatchLookup(uuids: $uuids, fieldName: $fieldName, additionalFieldNames: $additionalFieldNames);
-		return $this->findByRelationBatchIn(ref: new RegisterSchemaRef(register: $registerId, schema: $schemaId), lookup: $lookup);
-	}//end findByRelationBatchInSchema()
-
-	/**
-	 * Find the objects of one register+schema table whose relation fields hold any of the given uuids (see findByRelationBatchInSchema()).
+	 * This is a CRITICAL performance optimization for inverse relationship preloading:
+	 * one query per target schema finds ALL objects that reference ANY of the entities,
+	 * through the _relations GIN index.
 	 *
 	 * @param RegisterSchemaRef   $ref    The register and schema ids of the table.
 	 * @param RelationBatchLookup $lookup The uuids and the relation fields to match in.
@@ -13841,24 +13789,15 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	/**
 	 * Record that a user saw an object, at $seenAt or now; an existing read state is refreshed.
 	 *
-	 * @param string        $userId     The user.
-	 * @param string        $objectUuid The object.
-	 * @param string|null   $register   The object's register, when known.
-	 * @param string|null   $schema     The object's schema, when known.
-	 * @param DateTime|null $seenAt     When it was seen, or null for now.
+	 * @param ObjectReadState $sighting The user and object, the object's register and schema when known, and when it was
+	 *                                  seen (its last-seen moment, or null for now).
 	 *
 	 * @return void
 	 *
 	 * @spec openspec/changes/functional-areas-depend-in-one-direction/specs/backend-modularity/spec.md#requirement-a-contract-is-called-and-implemented-by-the-right-ranks
 	 */
 	#[\Override]
-	public function markSeen(string $userId, string $objectUuid, ?string $register=null, ?string $schema=null, ?DateTime $seenAt=null): void {
-		$sighting = new ObjectReadState();
-		$sighting->setUserId($userId);
-		$sighting->setObjectUuid($objectUuid);
-		$sighting->setRegister($register);
-		$sighting->setSchema($schema);
-		$sighting->setLastSeenAt($seenAt);
+	public function markSeen(ObjectReadState $sighting): void {
 		$this->container->get(ObjectReadStateMapperInterface::class)->markSeen(sighting: $sighting);
 	}//end markSeen()
 
@@ -14205,12 +14144,9 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 		$target = $this->insertTargetOf(insert: $insert, table: $table);
 
 		\OCA\OpenRegister\Service\WritePhase::mark('mm:pre');
-		$insertedEntity = $this->insertObjectEntity(
-			entity: $insert->entity,
-			register: $target->register,
-			schema: $target->schema,
-			dispatchEvents: true,
-			failIfExists: $insert->failIfExists
+		$insertedEntity = $this->insertObjectIn(
+			table: $target,
+			insert: new MagicObjectInsert(entity: $insert->entity, dispatchEvents: true, failIfExists: $insert->failIfExists)
 		);
 		\OCA\OpenRegister\Service\WritePhase::mark('mm:DB-INSERT');
 
