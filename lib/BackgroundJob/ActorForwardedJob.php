@@ -42,6 +42,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\BackgroundJob;
 
 use Generator;
+use OCA\OpenRegister\BackgroundJob\Support\ActorForwardingServices;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Service\Deferral\DeferredEntryObjectResolverInterface;
 use OCA\OpenRegister\Service\Deferral\DeferredEntryStore;
@@ -62,26 +63,56 @@ use Psr\Log\LoggerInterface;
  */
 abstract class ActorForwardedJob extends QueuedJob {
 	/**
+	 * Session to impersonate on / restore.
+	 *
+	 * @var IUserSession
+	 */
+	private readonly IUserSession $userSession;
+
+	/**
+	 * Resolver for the captured user id.
+	 *
+	 * @var IUserManager
+	 */
+	private readonly IUserManager $userManager;
+
+	/**
+	 * Active-organisation resolver (drift detection).
+	 *
+	 * @var OrganisationServiceInterface
+	 */
+	private readonly OrganisationServiceInterface $organisation;
+
+	/**
+	 * PSR logger (shared with subclasses).
+	 *
+	 * @var LoggerInterface
+	 */
+	protected readonly LoggerInterface $logger;
+
+	/**
+	 * Store of entries too large for a job's arguments (openregister#4707).
+	 *
+	 * @var DeferredEntryStore|null
+	 */
+	private readonly ?DeferredEntryStore $entryStore;
+
+	/**
 	 * Wire the identity plumbing shared by all actor-forwarded jobs.
 	 *
-	 * @param ITimeFactory $time Time factory for the parent job class.
-	 * @param IUserSession $userSession Session to impersonate on / restore.
-	 * @param IUserManager $userManager Resolver for the captured user id.
-	 * @param OrganisationServiceInterface $organisation Active-organisation resolver (drift detection).
-	 * @param LoggerInterface $logger PSR logger (shared with subclasses).
-	 * @param DeferredEntryStore|null $entryStore Store of entries too large for a job's arguments (openregister#4707).
+	 * @param ITimeFactory            $time  Time factory for the parent job class.
+	 * @param ActorForwardingServices $actor The session, user manager, organisation resolver,
+	 *                                       logger and entry store the work runs with.
 	 *
 	 * @return void
 	 */
-	public function __construct(
-		ITimeFactory $time,
-		private readonly IUserSession $userSession,
-		private readonly IUserManager $userManager,
-		private readonly OrganisationServiceInterface $organisation,
-		protected readonly LoggerInterface $logger,
-		private readonly ?DeferredEntryStore $entryStore = null,
-	) {
+	public function __construct(ITimeFactory $time, ActorForwardingServices $actor) {
 		parent::__construct(time: $time);
+		$this->userSession  = $actor->userSession;
+		$this->userManager  = $actor->userManager;
+		$this->organisation = $actor->organisation;
+		$this->logger       = $actor->logger;
+		$this->entryStore   = $actor->entryStore;
 	}//end __construct()
 
 	/**
