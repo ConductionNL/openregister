@@ -14,7 +14,7 @@
  * @version GIT: <git_id>
  * @link https://www.OpenRegister.nl
  *
- * @spec openspec/changes/per-record-category-write/specs/archival-destruction-workflow/spec.md
+ * @spec openspec/specs/archival-destruction-workflow/spec.md
  */
 
 declare(strict_types=1);
@@ -38,7 +38,7 @@ use Throwable;
  * rights on the register, and with the act recorded. The write itself is
  * `RecordCategoryWrite`, which goes through the same method every save uses.
  *
- * @spec openspec/changes/per-record-category-write/specs/archival-destruction-workflow/spec.md
+ * @spec openspec/specs/archival-destruction-workflow/spec.md
  */
 class ArchivalClassificationController extends Controller {
 	/**
@@ -76,7 +76,7 @@ class ArchivalClassificationController extends Controller {
 	 *
 	 * @return JSONResponse The record's category and retention block after the write.
 	 *
-	 * @spec openspec/changes/per-record-category-write/specs/archival-destruction-workflow/spec.md
+	 * @spec openspec/specs/archival-destruction-workflow/spec.md
 	 */
 	#[NoAdminRequired]
 	public function update(string $id): JSONResponse {
