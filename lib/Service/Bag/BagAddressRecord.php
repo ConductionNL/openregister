@@ -258,15 +258,10 @@ final class BagAddressRecord {
 	 * @spec openspec/specs/bag-address-lookup/spec.md#requirement-the-bag-register-holds-the-national-address-set-req-bag-001
 	 */
 	public static function text(mixed $value): ?string {
-		if (is_scalar($value) === false) {
+		if (is_scalar($value) === false || trim((string) $value) === '') {
 			return null;
 		}
 
-		$value = trim((string) $value);
-		if ($value === '') {
-			return null;
-		}
-
-		return $value;
+		return trim((string) $value);
 	}//end text()
 }//end class
