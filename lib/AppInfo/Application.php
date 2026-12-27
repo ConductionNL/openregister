@@ -102,10 +102,6 @@ use Psr\Container\ContainerInterface;
  * @SuppressWarnings(PHPMD.UnusedFormalParameter)  IBootstrap::boot(IBootContext) signature
  *   is fixed by the NC framework contract; the $context parameter may not be used in
  *   every version of the boot method.
- * @SuppressWarnings(PHPMD.TooManyMethods)         Bootstrap class groups its register/boot
- *   wire-up into per-concern helper methods (services, listeners, middleware, capabilities);
- *   inlining them to satisfy the method-count threshold would recreate one unreadable
- *   mega-method that the ExcessiveMethodLength suppression already guards against.
  */
 class Application extends App implements IBootstrap {
 	/**

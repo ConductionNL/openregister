@@ -78,29 +78,26 @@ class WhoamiController extends Controller {
 			return new JSONResponse(data: ['error' => 'not-logged-in'], statusCode: Http::STATUS_UNAUTHORIZED);
 		}
 
-		$grant = $this->grants->current();
-		return new JSONResponse(
-			data: [
-				'user' => $user->getUID(),
-				'actorVia' => self::actorVia(grant: $grant),
-				'grant' => $grant?->toArray(),
-				'expired' => ($grant !== null && $grant->isExpired(now: new DateTimeImmutable()) === true),
-			]
-		);
+		return new JSONResponse(data: ['user' => $user->getUID()] + self::grantFacts(grant: $this->grants->current()));
 	}//end show()
 
 	/**
-	 * The token the caller acts through, or null when there is no grant or it names no token.
+	 * What the answer says about the token grant this request runs under.
 	 *
-	 * @param TokenGrant|null $grant The effective grant.
+	 * @param TokenGrant|null $grant The grant, or null for a request without a token.
 	 *
-	 * @return string|null
+	 * @return array{actorVia: string|null, grant: array<string, mixed>|null, expired: bool} The token id, the grant and whether it has expired.
 	 */
-	private static function actorVia(?TokenGrant $grant): ?string {
+	private static function grantFacts(?TokenGrant $grant): array {
+		$actorVia = null;
 		if ($grant !== null && $grant->tokenId !== '') {
-			return $grant->tokenId;
+			$actorVia = $grant->tokenId;
 		}
 
-		return null;
-	}//end actorVia()
+		return [
+			'actorVia' => $actorVia,
+			'grant' => $grant?->toArray(),
+			'expired' => ($grant !== null && $grant->isExpired(now: new DateTimeImmutable()) === true),
+		];
+	}//end grantFacts()
 }//end class

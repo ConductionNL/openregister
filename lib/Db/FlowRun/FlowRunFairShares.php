@@ -69,6 +69,18 @@ final class FlowRunFairShares {
 			return [];
 		}
 
+		return $this->claim(flowIds: $flowIds, limit: $limit);
+	}//end take()
+
+	/**
+	 * Take each waiting flow's share of the limit, flow by flow, until the limit is reached.
+	 *
+	 * @param array<int, mixed> $flowIds The waiting flows.
+	 * @param int               $limit   Maximum runs to take in total.
+	 *
+	 * @return array<int, FlowRun> The queued runs, flow by flow.
+	 */
+	private function claim(array $flowIds, int $limit): array {
 		// Ceil, not floor: with more waiting flows than batch slots a floor
 		// would be zero and the pass would claim nothing at all.
 		$share = (int)ceil($limit / count($flowIds));
@@ -86,5 +98,5 @@ final class FlowRunFairShares {
 		}
 
 		return $runs;
-	}//end take()
+	}//end claim()
 }//end class
