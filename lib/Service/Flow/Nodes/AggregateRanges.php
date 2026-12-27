@@ -52,10 +52,10 @@ final class AggregateRanges {
 	 * @spec openspec/changes/flow-engine-sync-readiness/specs/flow-item-aggregation/spec.md
 	 */
 	public function ranges(array $records, array $reducer): array {
-		$valueField = trim((string)($reducer['valueField'] ?? ''));
+		$valueField = self::valueField(reducer: $reducer);
 		$gapDays    = (int)($reducer['gapDays'] ?? 0);
 		$ranges     = [];
-		foreach (self::dated(records: $records, dateField: (string)$reducer['dateField'], valueField: $valueField) as [$day, $value]) {
+		foreach (self::dated(records: $records, reducer: $reducer) as [$day, $value]) {
 			$last = array_key_last($ranges);
 			if ($last !== null && self::daysBetween(from: $ranges[$last]['end'], to: $day) <= $gapDays) {
 				$ranges[$last]['end'] = max($ranges[$last]['end'], $day);
@@ -76,32 +76,58 @@ final class AggregateRanges {
 	/**
 	 * The records as [day, value] pairs, sorted by day then value.
 	 *
-	 * @param list<array> $records    The records.
-	 * @param string      $dateField  The date path.
-	 * @param string      $valueField The value path, or empty.
+	 * @param list<array>          $records The records.
+	 * @param array<string, mixed> $reducer The reducer: `dateField` and optional `valueField`.
 	 *
 	 * @return list<array{0: string, 1: float}> The pairs.
 	 */
-	private static function dated(array $records, string $dateField, string $valueField): array {
+	private static function dated(array $records, array $reducer): array {
 		$pairs = [];
 		foreach ($records as $record) {
-			$day = self::day(value: FlowFieldPath::read(json: $record, path: $dateField));
-			if ($day === null) {
-				continue;
+			$pair = self::pair(record: $record, reducer: $reducer);
+			if ($pair !== null) {
+				$pairs[] = $pair;
 			}
-
-			$value = 0.0;
-			if ($valueField !== '' && is_numeric(FlowFieldPath::read(json: $record, path: $valueField)) === true) {
-				$value = (float)FlowFieldPath::read(json: $record, path: $valueField);
-			}
-
-			$pairs[] = [$day, $value];
 		}
 
 		sort($pairs);
 
 		return $pairs;
 	}//end dated()
+
+	/**
+	 * One record as a [day, value] pair; null when it has no date.
+	 *
+	 * @param array                $record  The record.
+	 * @param array<string, mixed> $reducer The reducer: `dateField` and optional `valueField`.
+	 *
+	 * @return array{0: string, 1: float}|null The pair.
+	 */
+	private static function pair(array $record, array $reducer): ?array {
+		$day = self::day(value: FlowFieldPath::read(json: $record, path: (string)$reducer['dateField']));
+		if ($day === null) {
+			return null;
+		}
+
+		$valueField = self::valueField(reducer: $reducer);
+		$value      = 0.0;
+		if ($valueField !== '' && is_numeric(FlowFieldPath::read(json: $record, path: $valueField)) === true) {
+			$value = (float)FlowFieldPath::read(json: $record, path: $valueField);
+		}
+
+		return [$day, $value];
+	}//end pair()
+
+	/**
+	 * The reducer's value path, trimmed; empty when it sums nothing.
+	 *
+	 * @param array<string, mixed> $reducer The reducer.
+	 *
+	 * @return string The value path, or empty.
+	 */
+	private static function valueField(array $reducer): string {
+		return trim((string)($reducer['valueField'] ?? ''));
+	}//end valueField()
 
 	/**
 	 * The day (Y-m-d) of a date value, or null when it is none.

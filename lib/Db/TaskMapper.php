@@ -75,7 +75,7 @@ use OCP\IDBConnection;
  *
  * @spec openspec/specs/flow-tasks/spec.md#requirement-the-inbox-answers-what-is-waiting-for-me-in-one-query
  */
-class TaskMapper extends QBMapper {
+class TaskMapper extends QBMapper implements TaskMapperInterface {
 	use StoredMomentTrait;
 
 	/**

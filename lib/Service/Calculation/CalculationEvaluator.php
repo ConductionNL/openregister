@@ -1409,7 +1409,7 @@ class CalculationEvaluator implements CalculationEvaluatorInterface {
 	 *
 	 * @return DateInterval|null The interval, or null when the amount/unit is unusable.
 	 */
-	private function intervalFromAmountUnit(mixed $amount, string $unit): ?DateInterval {
+	private function intervalFromAmountUnit(mixed $amount, string $unit): DateInterval|null {
 		if (is_numeric($amount) === false) {
 			return null;
 		}

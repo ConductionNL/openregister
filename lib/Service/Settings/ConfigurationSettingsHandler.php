@@ -514,7 +514,7 @@ class ConfigurationSettingsHandler {
 	 *
 	 * @SuppressWarnings(PHPMD.StaticAccess) AdministrativeRetentionPeriod is a stateless helper over its arguments; there is nothing to inject.
 	 */
-	private function submittedAdministrativeRetention($audit): ?string {
+	private function submittedAdministrativeRetention($audit): string|null {
 		if (is_array($audit) === false || array_key_exists('administrativeRetention', $audit) === false || $audit['administrativeRetention'] === null) {
 			return null;
 		}

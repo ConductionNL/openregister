@@ -124,20 +124,31 @@ class ExampleSetFiles {
 	 *
 	 * @spec openspec/specs/example-sets/spec.md#requirement-an-object-of-a-set-may-carry-files-from-its-fragment-req-exs-013
 	 */
-	private function tagsOf(array $file): ?array {
+	private function tagsOf(array $file): array|null {
 		$tags = ($file['tags'] ?? []);
 		if (is_array($tags) === false || array_is_list($tags) === false) {
 			return null;
 		}
 
 		foreach ($tags as $tag) {
-			if (is_string($tag) === false || trim($tag) === '') {
+			if (self::isFilledTag(tag: $tag) === false) {
 				return null;
 			}
 		}
 
 		return array_values(array_unique($tags));
 	}//end tagsOf()
+
+	/**
+	 * Whether a tag is a non-blank string.
+	 *
+	 * @param mixed $tag The tag.
+	 *
+	 * @return bool True for a usable tag.
+	 */
+	private static function isFilledTag(mixed $tag): bool {
+		return is_string($tag) === true && trim($tag) !== '';
+	}//end isFilledTag()
 
 	/**
 	 * Attach the files of an object to the written object.

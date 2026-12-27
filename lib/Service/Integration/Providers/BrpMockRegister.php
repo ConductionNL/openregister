@@ -165,7 +165,7 @@ class BrpMockRegister {
 	 *
 	 * @return array<string,mixed>|null
 	 */
-	private function objectFor(string $bsn): ?array {
+	private function objectFor(string $bsn): array|null {
 		if (trim($bsn) === '') {
 			return null;
 		}

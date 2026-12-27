@@ -43,11 +43,11 @@ final readonly class CredentialTokenSources {
 	 * @param InjectableSecretWriter|null      $secretWriter      Rewrites an inject-only secret in place; absent, a rewrite denies.
 	 */
 	public function __construct(
-		public ?OAuth2RefreshService $oauth2Refresh = null,
-		public ?OutsideCustody $outsideCustody = null,
-		public ?GitHubAppInstallationTokens $githubAppTokens = null,
-		public ?ClientCredentialsExchange $clientCredentials = null,
-		public ?InjectableSecretWriter $secretWriter = null,
+		public OAuth2RefreshService|null $oauth2Refresh = null,
+		public OutsideCustody|null $outsideCustody = null,
+		public GitHubAppInstallationTokens|null $githubAppTokens = null,
+		public ClientCredentialsExchange|null $clientCredentials = null,
+		public InjectableSecretWriter|null $secretWriter = null,
 	) {
 	}//end __construct()
 }//end class
