@@ -275,6 +275,9 @@ pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=prese
 - 2026-12-27T01:13:03Z rn-6 run-end 33m reason:other: ladder reached cleanup slice; most ready stories claimed or waiting stories:ConductionNL/thematiq#3758,ConductionNL/openregister#17699
 - 2026-12-27T01:11:12Z rn-5 end ConductionNL/filinq#3084 PRs #3239 #3240-ish slices linking signer-identity-rails scenarios; approved launchpad#4796
 - 2026-12-27T01:11:12Z rn-5 run-end 16m reason:other: context and time spent on two small slices; no other buildable story free stories:ConductionNL/filinq#3084
+- 2026-12-27T01:23:15Z rn-3 end ConductionNL/launchpad#4670 claimed, CI proof dispatched (run 52036119294 queued); ConductionNL/versioniq#1207 slices PRs #1269-#1274; reviewed openregister#17874,#17879,#17880 pipelinq#5878,#5881 learniq#3675,#3689 nextcloud-vue#3704 launchpad#4793,#4797 (all approved)
+- 2026-12-27T01:23:15Z rn-3 run-end 37m reason:other: review queue empty and runners busy, used the rest on coverage slices; stories:ConductionNL/launchpad#4670,ConductionNL/versioniq#1207
 2026-12-27T01:17:27Z rn-4 end ConductionNL/decidiq#3314 PR 3341 (spec rewrite, short-query test)
 2026-12-27T01:16:11Z rn-7 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
 - 2026-12-27T01:18:06Z rn-4 run-end 25m reason:other: reviews done to an empty queue; no stack in this sandbox (/opt/stack missing) for the thematiq header fix; remaining ready stories need a reference stack or are large stories:ConductionNL/pipelinq#5643,ConductionNL/pipelinq#5604,ConductionNL/decidiq#3314
+2026-12-27T01:22:57Z rn-8 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
