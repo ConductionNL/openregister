@@ -48,9 +48,25 @@ final class SchemaPartWriter {
 	 */
 	public function into(mixed $tree, LeafReset $leaf): mixed {
 		if ($leaf->segments === []) {
-			return self::atLeaf(leaf: $leaf);
+			if ($leaf->removes() === true) {
+				return [];
+			}
+
+			return $leaf->to;
 		}
 
+		return $this->intoBranch(tree: $tree, leaf: $leaf);
+	}//end into()
+
+	/**
+	 * Replace or remove a leaf at least one segment below the tree; a tree that is no array starts empty.
+	 *
+	 * @param mixed     $tree The tree.
+	 * @param LeafReset $leaf The leaf, with at least one segment.
+	 *
+	 * @return array<mixed> The tree with the leaf replaced or removed.
+	 */
+	private function intoBranch(mixed $tree, LeafReset $leaf): array {
 		if (is_array($tree) === false) {
 			$tree = [];
 		}
@@ -63,22 +79,7 @@ final class SchemaPartWriter {
 
 		$tree[$key] = $this->into(tree: ($tree[$key] ?? []), leaf: $leaf->below());
 		return $tree;
-	}//end into()
-
-	/**
-	 * The value at the leaf itself: empty when the reset removes it, else the reset's value.
-	 *
-	 * @param LeafReset $leaf The reset.
-	 *
-	 * @return mixed
-	 */
-	private static function atLeaf(LeafReset $leaf): mixed {
-		if ($leaf->removes() === true) {
-			return [];
-		}
-
-		return $leaf->to;
-	}//end atLeaf()
+	}//end intoBranch()
 
 	/**
 	 * Set the top-level part a leaf falls in on the schema, with the leaf replaced.

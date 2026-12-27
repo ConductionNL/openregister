@@ -245,13 +245,27 @@ class DivergenceComparator {
 	 * @return string The state.
 	 */
 	private function stateOf(PartRevisions $part): string {
-		$localMoved = ($this->identical(a: $part->live, b: $part->baseline) === false);
 		$upstreamMoved = ($this->identical(a: $part->incoming, b: $part->baseline) === false);
-
-		if ($localMoved === false) {
-			return self::stateWithoutLocalChange(upstreamMoved: $upstreamMoved);
+		if ($this->identical(a: $part->live, b: $part->baseline) === false) {
+			return $this->stateWhenLocalMoved(part: $part, upstreamMoved: $upstreamMoved);
 		}
 
+		if ($upstreamMoved === true) {
+			return self::UPSTREAM;
+		}
+
+		return self::UNCHANGED;
+	}//end stateOf()
+
+	/**
+	 * The state of a part whose live value moved away from the baseline.
+	 *
+	 * @param PartRevisions $part          The part.
+	 * @param bool          $upstreamMoved Whether the incoming value moved away from the baseline too.
+	 *
+	 * @return string LOCAL, CONVERGED or BOTH.
+	 */
+	private function stateWhenLocalMoved(PartRevisions $part, bool $upstreamMoved): string {
 		if ($upstreamMoved === false) {
 			return self::LOCAL;
 		}
@@ -261,22 +275,7 @@ class DivergenceComparator {
 		}
 
 		return self::BOTH;
-	}//end stateOf()
-
-	/**
-	 * The state of a part nobody changed locally: unchanged, or moved upstream.
-	 *
-	 * @param bool $upstreamMoved Whether the incoming revision differs from the baseline.
-	 *
-	 * @return string
-	 */
-	private static function stateWithoutLocalChange(bool $upstreamMoved): string {
-		if ($upstreamMoved === false) {
-			return self::UNCHANGED;
-		}
-
-		return self::UPSTREAM;
-	}//end stateWithoutLocalChange()
+	}//end stateWhenLocalMoved()
 
 	/**
 	 * What one path holds in each flattened revision, or {@see self::ABSENT}.
