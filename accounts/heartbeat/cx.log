@@ -758,3 +758,4 @@ pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PA
 2026-12-27T00:10:15Z cx-4 end ConductionNL/versioniq#1208 PR #1266 last McCabe unit, closes the story on merge (released)
 2026-12-27T00:10:15Z cx-4 reviews openregister#17829 APPROVE, openregister#17755 FIXED (conflict), versioniq#1261 APPROVE
 - 2026-12-27T00:10:15Z cx-4 run-end 23m reason:other: context near full after three stories and three reviews stories:ConductionNL/openregister#17037,ConductionNL/planninq#1742,ConductionNL/versioniq#1208
+2026-12-27T00:15:06Z cx-8 start pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
