@@ -131,12 +131,23 @@ final class NotificationRunTally {
 	public function outcome(): string {
 		$sent   = $this->total(field: 'sent');
 		$failed = $this->total(field: 'failed');
-		$held   = array_sum($this->held);
-
 		if ($this->skipReason !== '' || ($sent === 0 && $failed === 0)) {
 			return self::SKIPPED;
 		}
 
+		return $this->settledOutcome(sent: $sent, failed: $failed);
+	}//end outcome()
+
+	/**
+	 * The outcome of a run that was not skipped: sent, failed or partial.
+	 *
+	 * @param int $sent   How many notifications went out.
+	 * @param int $failed How many failed.
+	 *
+	 * @return string SENT, FAILED or PARTIAL.
+	 */
+	private function settledOutcome(int $sent, int $failed): string {
+		$held = array_sum($this->held);
 		if ($failed === 0 && $held === 0) {
 			return self::SENT;
 		}
@@ -146,7 +157,7 @@ final class NotificationRunTally {
 		}
 
 		return self::PARTIAL;
-	}//end outcome()
+	}//end settledOutcome()
 
 	/**
 	 * Why a skipped run was skipped: its own reason, else the gate that held most recipients.
