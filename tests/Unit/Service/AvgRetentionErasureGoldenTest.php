@@ -21,6 +21,7 @@ namespace OCA\OpenRegister\Tests\Unit\Service;
 use DateTime;
 use OCA\OpenRegister\Kernel\Contracts\Core\ObjectReaderInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\ObjectWriterInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\RetentionClockRefusalInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Verwerkingsactiviteit;
 use OCA\OpenRegister\Db\VerwerkingsactiviteitMapper;
@@ -29,7 +30,6 @@ use OCA\OpenRegister\Service\AvgRetentionObjects;
 use OCA\OpenRegister\Service\AvgRetentionService;
 use OCA\OpenRegister\Service\AvgRetentionSources;
 use OCA\OpenRegister\Service\Deletion\DestructionRefusedException;
-use OCA\OpenRegister\Service\Deletion\RetentionClockService;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\DB\IResult;
 use OCP\DB\QueryBuilder\IExpressionBuilder;
@@ -178,7 +178,7 @@ class AvgRetentionErasureGoldenTest extends TestCase {
 
 		$clocks = null;
 		if (($case['clocks'] ?? false) === true) {
-			$clocks = $this->createMock(RetentionClockService::class);
+			$clocks = $this->createMock(RetentionClockRefusalInterface::class);
 			$clocks->method('refusalFor')->willReturnCallback(
 				function (ObjectEntity $object) {
 					if ($object->getUuid() !== 'clocks') {

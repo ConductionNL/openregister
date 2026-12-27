@@ -31,6 +31,8 @@ use DateTimeImmutable;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Verwerkingsactiviteit;
 use OCA\OpenRegister\Db\VerwerkingsactiviteitMapper;
+use OCA\OpenRegister\Kernel\Contracts\Core\RetentionClockRefusalInterface;
+use OCA\OpenRegister\Service\Deletion\DestructionRefusedException;
 use OCA\OpenRegister\Service\Deletion\RetentionClockService;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
@@ -175,4 +177,29 @@ final class RetentionClockServiceTest extends TestCase {
 
 		self::assertNull($refusal);
 	}//end testOneClockAloneIsNeverAConflict()
+
+	/**
+	 * A retention pass outside Core reaches the refusal through the Kernel port, and gets the same answer.
+	 *
+	 * @spec openspec/specs/deletion-audit-trail/spec.md#requirement-the-avg-clock-and-the-archiefwet-clock-stay-apart-req-dwd-004
+	 */
+	public function testThePortGivesTheSameRefusalAsTheService(): void {
+		$port = $this->service('P1Y');
+		self::assertInstanceOf(RetentionClockRefusalInterface::class, $port);
+
+		$now = new DateTimeImmutable('2028-01-01T00:00:00+00:00');
+		$disagreeing = $this->object(['archiefactiedatum' => '2032-01-01T00:00:00+00:00']);
+		self::assertSame('retention-clocks-disagree', self::refusalThroughPort($port, $disagreeing, $now)?->getRule());
+
+		// The AVG clock alone, with no archive date, refuses nothing.
+		self::assertNull(self::refusalThroughPort($port, $this->object([]), $now));
+	}//end testThePortGivesTheSameRefusalAsTheService()
+
+	private static function refusalThroughPort(
+		RetentionClockRefusalInterface $port,
+		ObjectEntity $object,
+		DateTimeImmutable $now
+	): ?DestructionRefusedException {
+		return $port->refusalFor($object, $now);
+	}//end refusalThroughPort()
 }//end class

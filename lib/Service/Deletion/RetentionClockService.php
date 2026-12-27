@@ -44,6 +44,7 @@ use DateInterval;
 use DateTimeImmutable;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Kernel\Contracts\Core\RetainingActivityInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\RetentionClockRefusalInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\RetainingActivityResolverInterface;
 use Psr\Log\LoggerInterface;
 use Throwable;
@@ -57,7 +58,7 @@ use Throwable;
  *
  * @spec openspec/specs/deletion-audit-trail/spec.md
  */
-class RetentionClockService {
+class RetentionClockService implements RetentionClockRefusalInterface {
 	/**
 	 * The rule reported when no processing activity gives an AVG date.
 	 *
@@ -177,6 +178,7 @@ class RetentionClockService {
 	 *
 	 * @spec openspec/specs/deletion-audit-trail/spec.md
 	 */
+	#[\Override]
 	public function refusalFor(ObjectEntity $object, ?DateTimeImmutable $now = null): ?DestructionRefusedException {
 		$clocks = $this->clocksFor(object: $object, now: $now);
 
