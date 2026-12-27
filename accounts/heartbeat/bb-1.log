@@ -19,3 +19,6 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-27T11:49:33Z bb-1 end accepted pipelinq#6094 and #6096; approved integriq#5515; portaliq#5575 review released (fix push blocked by auto mode)
 - 2026-12-27T11:49:33Z bb-1 run-end 20m reason:other: tool-limit (auto mode blocked a push to portaliq#5575) stories:none
+2026-12-27T16:44:28Z bb-1 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-27T16:52:51Z bb-1 end ConductionNL/shillinq#4223 four coverage slices as PRs #4647 #4648 #4649 #4650 into feature/test-coverage
+- 2026-12-27T16:52:51Z bb-1 run-end 15m reason:other: tool-limit (auto mode refused several first Bash attempts; repeated verbatim as instructed, session kept being interrupted) stories:ConductionNL/shillinq#4223

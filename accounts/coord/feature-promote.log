@@ -1816,3 +1816,14 @@
 2026-12-27T14:33:58Z launchpad feature/refactoring #4755 held: new red: PHP Quality (phpcs) PHP Quality (psalm);
 2026-12-27T14:34:01Z launchpad feature/refactoring #4755 red told on launchpad#4654 (story #4758)
 2026-12-27T14:34:30Z larpinq feature/refactoring #1474 held: needs a bypass (ruleset blocks a normal merge)
+2026-12-27T15:29:24Z dossiq feature/refactoring #10170 held: new red: Frontend Tests (unit);
+2026-12-27T15:29:27Z dossiq feature/refactoring #10170 red told on dossiq#10348 (story #10376)
+2026-12-27T15:30:36Z learniq feature/performance #3559 held: needs a bypass (ruleset blocks a normal merge)
+2026-12-27T15:31:12Z thematiq feature/refactoring #3773 held: new red: PHPUnit (PHP 8.4, NC stable35, sqlite);
+2026-12-27T15:31:17Z thematiq feature/refactoring #3773 red told on thematiq#3740 (story #3897)
+2026-12-27T15:31:42Z decidiq feature/refactoring #3269 held: new red: PHP Quality (phpstan);
+2026-12-27T15:32:16Z keepiq feature/refactoring #2509 held: needs a bypass (ruleset blocks a normal merge)
+2026-12-27T15:33:09Z stackiq feature/refactoring #3094 held: new red: PHP Quality (phpcs) PHP Quality (psalm) PHPUnit (PHP 8.4, NC stable35, sqlite);
+2026-12-27T15:33:13Z stackiq feature/refactoring #3094 red told on stackiq#3016 (story #3284)
+2026-12-27T15:33:34Z launchpad feature/refactoring #4755 held: new red: PHP Quality (phpcs) PHP Quality (psalm);
+2026-12-27T15:33:37Z launchpad feature/refactoring #4755 red told on launchpad#4654 (story #4758)
