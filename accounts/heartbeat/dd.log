@@ -1373,3 +1373,4 @@ pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present
 - 2026-12-27T08:09:23Z dd-3 end ConductionNL/openregister#18119 approved (review); claim loop found every other queued PR held by other workers
 - 2026-12-27T08:09:23Z dd-3 run-end 49m reason:other: review claims contended, time used stories:ConductionNL/openregister#18119
 2026-12-27T08:21:08Z dd-2 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
+- 2026-12-27T08:28:13Z dd-3 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
