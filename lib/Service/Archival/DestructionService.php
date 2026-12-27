@@ -221,18 +221,29 @@ class DestructionService implements DestructionServiceInterface {
 
 		$entries = [];
 		foreach ($history as $decision) {
-			if (is_array($decision) === false || ($decision['answer'] ?? null) !== 'destroy') {
-				continue;
-			}
-
-			$overridden = ($decision['overriddenConflicts'] ?? []);
-			if (is_array($overridden) === true && $overridden !== []) {
+			if (self::overridesConflict(decision: $decision) === true) {
 				$entries[(string) ($decision['entry'] ?? '')] = true;
 			}
 		}
 
 		return count($entries);
 	}//end destroyedOverConflict()
+
+	/**
+	 * Whether a decision destroys an entry over at least one overridden conflict.
+	 *
+	 * @param mixed $decision One entry of the decision history.
+	 *
+	 * @return bool
+	 */
+	private static function overridesConflict(mixed $decision): bool {
+		if (is_array($decision) === false || ($decision['answer'] ?? null) !== 'destroy') {
+			return false;
+		}
+
+		$overridden = ($decision['overriddenConflicts'] ?? []);
+		return is_array($overridden) === true && $overridden !== [];
+	}//end overridesConflict()
 
 	/**
 	 * The choice an archivist makes when approving a list.

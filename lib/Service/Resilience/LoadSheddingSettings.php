@@ -119,23 +119,8 @@ class LoadSheddingSettings {
 	 * @spec openspec/specs/load-shedding/spec.md
 	 */
 	public function write(array $input): array {
-		$numbers = [];
-		foreach (self::FIELDS as $name => $field) {
-			if (array_key_exists($name, $input) === false) {
-				continue;
-			}
-
-			$numbers[$field['key']] = $this->wholeNumber(name: $name, value: $input[$name], field: $field);
-		}
-
-		$switch = null;
-		if (array_key_exists('pressureEnabled', $input) === true) {
-			if (is_bool($input['pressureEnabled']) === false) {
-				throw new InvalidArgumentException('pressureEnabled must be true or false.');
-			}
-
-			$switch = $input['pressureEnabled'];
-		}
+		$numbers = $this->numbersFrom(input: $input);
+		$switch  = $this->switchFrom(input: $input);
 
 		foreach ($numbers as $key => $value) {
 			$this->appConfig->setValueInt(self::APP_ID, $key, $value);
@@ -147,6 +132,47 @@ class LoadSheddingSettings {
 
 		return $this->read();
 	}//end write()
+
+	/**
+	 * The whole numbers given, by their config key, each checked against its bounds.
+	 *
+	 * @param array<string, mixed> $input The form values by field name.
+	 *
+	 * @return array<string, int>
+	 *
+	 * @throws InvalidArgumentException When a field is not a whole number within its bounds.
+	 */
+	private function numbersFrom(array $input): array {
+		$numbers = [];
+		foreach (self::FIELDS as $name => $field) {
+			if (array_key_exists($name, $input) === true) {
+				$numbers[$field['key']] = $this->wholeNumber(name: $name, value: $input[$name], field: $field);
+			}
+		}
+
+		return $numbers;
+	}//end numbersFrom()
+
+	/**
+	 * The pressure switch when given, or null when the form does not name it.
+	 *
+	 * @param array<string, mixed> $input The form values by field name.
+	 *
+	 * @return bool|null
+	 *
+	 * @throws InvalidArgumentException When the switch is not a boolean.
+	 */
+	private function switchFrom(array $input): ?bool {
+		if (array_key_exists('pressureEnabled', $input) === false) {
+			return null;
+		}
+
+		if (is_bool($input['pressureEnabled']) === false) {
+			throw new InvalidArgumentException('pressureEnabled must be true or false.');
+		}
+
+		return $input['pressureEnabled'];
+	}//end switchFrom()
 
 	/**
 	 * A form value as a whole number within its field's bounds.

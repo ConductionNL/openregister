@@ -359,12 +359,10 @@ class SettingsController extends Controller {
 	 *   AuthorizedAdminSetting attribute, so the security middleware refuses every non-administrator (403).
 	 */
 	public function updateSearchBackend(): JSONResponse {
-		$value = $this->request->getParam(key: 'accentInsensitive');
-		if (is_bool($value) === false && in_array($value, ['true', 'false', '1', '0'], true) === false) {
+		$enabled = $this->flagOf(value: $this->request->getParam(key: 'accentInsensitive'));
+		if ($enabled === null) {
 			return new JSONResponse(data: ['error' => 'accentInsensitive must be true or false.'], statusCode: 400);
 		}
-
-		$enabled = ($value === true || $value === 'true' || $value === '1');
 
 		try {
 			$handler = $this->container->get(SearchBackendSettingsInterface::class);
@@ -377,6 +375,21 @@ class SettingsController extends Controller {
 			return new JSONResponse(data: ['error' => 'The search settings could not be stored.'], statusCode: 500);
 		}
 	}//end updateSearchBackend()
+
+	/**
+	 * A request flag as a boolean, or null when it is neither a boolean nor "true", "false", "1" or "0".
+	 *
+	 * @param mixed $value The request parameter.
+	 *
+	 * @return bool|null
+	 */
+	private function flagOf(mixed $value): ?bool {
+		if (is_bool($value) === false && in_array($value, ['true', 'false', '1', '0'], true) === false) {
+			return null;
+		}
+
+		return ($value === true || $value === 'true' || $value === '1');
+	}//end flagOf()
 
 	/**
 	 * Read the state of the indexes behind object search.
