@@ -1735,6 +1735,7 @@ pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present
 2026-12-27T20:49:07Z dd-6 start
 pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 - 2026-12-27T20:56:28Z dd-7 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-27T21:03:08Z dd-8 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-27T21:02:39Z dd-2 end ConductionNL/openregister#19201 reviewed: APPROVE
 2026-12-27T21:02:39Z dd-2 end ConductionNL/openregister#19221 reviewed: APPROVE
 2026-12-27T21:02:39Z dd-2 end ConductionNL/.github#1263 PR #1283, the PHPUnit leg reads its selected tests from a file (2,101-path test, red on main)
