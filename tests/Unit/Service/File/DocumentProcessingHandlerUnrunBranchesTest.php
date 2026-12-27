@@ -335,7 +335,12 @@ class DocumentProcessingHandlerUnrunBranchesTest extends TestCase {
 			nestedEml: null
 		);
 
-		$this->assertNull($this->call('redactAttachmentBytes', [$message, $attachment, ['Jan' => '[PERSON: 1]'], 0]));
+		$redactions = new \OCA\OpenRegister\Files\Service\File\EmlAttachmentRedactions(
+			replaceDocument: fn ($job) => $this->handler->replaceDocument(job: $job),
+			logger: new \Psr\Log\NullLogger()
+		);
+
+		$this->assertNull($redactions->redactBytes(message: $message, attachment: $attachment, replacements: ['Jan' => '[PERSON: 1]'], index: 0));
 	}//end testARedactedAttachmentWithoutReadableOutputYieldsNothing()
 
 	/**
