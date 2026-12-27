@@ -49,19 +49,12 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Mcp\Listener;
 
-use OCA\OpenRegister\BackgroundJob\IntegrationsJobHandlesInterface;
 use OCA\OpenRegister\ContextChat\Listener\ContextChatSubmissionListenerInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapperInterface;
-use OCA\OpenRegister\Event\ObjectCreatedEvent;
-use OCA\OpenRegister\Event\ObjectDeletedEvent;
-use OCA\OpenRegister\Event\ObjectUpdatedEvent;
 use OCA\OpenRegister\Kernel\Contracts\Integrations\ContextChatObjectListenerInterface;
-use OCA\OpenRegister\Kernel\Contracts\Core\ListenerDeferralInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\ObjectAccessInterface;
-use OCA\OpenRegister\Service\Deferral\DeferralOptions;
-use OCA\OpenRegister\Kernel\Contracts\Core\DeferredEntry;
 use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventListener;
 use Psr\Log\LoggerInterface;
@@ -103,11 +96,11 @@ class ContextChatSubmissionListener implements IEventListener, ContextChatSubmis
 	private readonly LoggerInterface $logger;
 
 	/**
-	 * Moves the event work to a ContextChatSubmissionJob; null runs it inline.
+	 * Reads the object an event carries and defers the work when deferral is on.
 	 *
-	 * @var ListenerDeferralInterface|null
+	 * @var ContextChatEvents
 	 */
-	private readonly ?ListenerDeferralInterface $deferral;
+	private readonly ContextChatEvents $events;
 
 	/**
 	 * Wire collaborators.
@@ -147,7 +140,7 @@ class ContextChatSubmissionListener implements IEventListener, ContextChatSubmis
 		$this->content = new ContextChatContentWriter(container: $services->container, logger: $services->logger);
 		$this->schemaMapper = $services->schemaMapper;
 		$this->logger = $services->logger;
-		$this->deferral = $services->deferral;
+		$this->events = new ContextChatEvents(deferral: $services->deferral);
 		$this->audience = new ContextChatAudience(
 			permissionHandler: $permissionHandler,
 			userManager: $services->userManager,
@@ -167,7 +160,7 @@ class ContextChatSubmissionListener implements IEventListener, ContextChatSubmis
 	#[\Override]
 	public function handle(Event $event): void {
 		try {
-			if ($this->deferral !== null && $this->deferral->isDeferralEnabled() === true) {
+			if ($this->events->defers() === true) {
 				$this->deferEvent(event: $event);
 				return;
 			}
@@ -203,7 +196,7 @@ class ContextChatSubmissionListener implements IEventListener, ContextChatSubmis
 	 * @spec openspec/specs/event-driven-architecture/spec.md#requirement-post-event-object-listeners-must-defer-heavy-work-through-the-existing-deferral-contract
 	 */
 	private function deferEvent(Event $event): void {
-		$object = self::objectOf(event: $event);
+		$object = $this->events->objectOf(event: $event);
 		if ($object === null) {
 			return;
 		}
@@ -214,13 +207,7 @@ class ContextChatSubmissionListener implements IEventListener, ContextChatSubmis
 			return;
 		}
 
-		$this->deferral?->deferEntry(
-			deferred: new DeferredEntry(
-				jobClass: IntegrationsJobHandlesInterface::CONTEXT_CHAT_SUBMISSION,
-				entry: ['uuid' => $uuid, 'schemaId' => (string)$object->getSchema()]
-			),
-			options: new DeferralOptions(dedupeKey: $uuid)
-		);
+		$this->events->defer(uuid: $uuid, schemaId: (string)$object->getSchema());
 	}//end deferEvent()
 
 	/**
@@ -236,39 +223,18 @@ class ContextChatSubmissionListener implements IEventListener, ContextChatSubmis
 	 * @spec openspec/specs/context-chat-provider/spec.md
 	 */
 	private function processNow(Event $event): void {
-		$object = self::objectOf(event: $event);
+		$object = $this->events->objectOf(event: $event);
 		if ($object === null) {
 			return;
 		}
 
-		if ($event instanceof ObjectDeletedEvent) {
+		if ($this->events->isDeletion(event: $event) === true) {
 			$this->remove(object: $object);
 			return;
 		}
 
 		$this->submitIfEligible(object: $object);
 	}//end processNow()
-
-	/**
-	 * The object a lifecycle event is about: the new state for an update.
-	 *
-	 * @param Event $event Inbound dispatcher event.
-	 *
-	 * @return ObjectEntity|null The object, or null for an event that is no object lifecycle event.
-	 *
-	 * @spec openspec/specs/context-chat-provider/spec.md
-	 */
-	private static function objectOf(Event $event): ?ObjectEntity {
-		if ($event instanceof ObjectUpdatedEvent) {
-			return $event->getNewObject();
-		}
-
-		if ($event instanceof ObjectCreatedEvent || $event instanceof ObjectDeletedEvent) {
-			return $event->getObject();
-		}
-
-		return null;
-	}//end objectOf()
 
 	/**
 	 * Submit an object's content when its schema is opted in AND it
