@@ -685,3 +685,7 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 - 2026-12-27T05:16:01Z bb-5 run-end 10m reason:other: one coverage slice done, stopped early by choice of the run (not budget or context) stories:ConductionNL/pipelinq#5604
 2026-12-27T05:25:25Z bb-7 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
 2026-12-27T05:32:23Z bb-8 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
+2026-12-27T05:43:16Z bb-1 start
+pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
+- 2026-12-27T06:17:14Z bb-1 end ConductionNL/openregister#17011 slices 7-9 of task 5.1 on PR #18085: exposed code 33,541 to 33,213 lines
+- 2026-12-27T06:17:14Z bb-1 run-end 34m reason:other: ran the 45-minute plan down to the harness limit with the story continued stories:ConductionNL/openregister#17011
