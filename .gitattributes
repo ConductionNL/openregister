@@ -13,3 +13,5 @@ queue/work-done.tsv merge=union
 queue/fleet-merged.tsv merge=union
 queue/fleet-verdicts.tsv merge=union
 queue/fleet-reviews.tsv merge=union
+# The merge log is append-only: two rounds never conflict on it.
+accounts/coord/merges.log merge=union

@@ -1,0 +1,1 @@
+2026-12-22T06:23:34Z finished: #16633 merged; DI validator autowire + shared transient-input carrier verified in a real NC35 (main 3a93ed63); G-OR15 contract path needs a live repro from the Jira run

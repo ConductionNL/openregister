@@ -101,3 +101,245 @@
 2026-12-18T16:25:14Z jc-1 idle: only coverage (50-band) lanes free besides red-pr-c (done this run, no holds) and main-green-portaliq (re-measured 16:23Z by rc-6); stack lane not started, no cover work pushed
 2026-12-18T17:24:45Z jc-1 start
 2026-12-18T17:27:49Z jc-1 end red-pr-a fixed 1, closed 0, withdrawn 1
+2026-12-22T12:24:16Z jc-1 start
+2026-12-22T12:29:53Z jc-1 end app-openregister openregister#16706 CBO RecomputeTimersForCalendarJob + BackfillObjectSlugsCommand
+2026-12-22T14:24:21Z jc-1 start
+2026-12-22T14:31:31Z jc-1 end app-decidiq green:yes scenarios:- perf:0 sig:9 units (decidiq#3183)
+- 2026-12-22T14:31:31Z jc-1 run-end 8m reason:other: low-effort run, one batch of 9 units pushed and verified; no further app lane taken lanes:app-decidiq
+2026-12-22T15:24:12Z jc-1 start
+2026-12-22T15:35:51Z jc-1 end app-integriq green:yes scenarios:- perf:0 sig:3 units (integriq#5057)
+- 2026-12-22T15:35:51Z jc-1 run-end 36m reason:other: openregister lane saturated by ~60 phpmd PRs so skipped; integriq setup took 12m, 3 units shipped lanes:app-openregister,app-integriq
+2026-12-22T16:25:21Z jc-1 start
+2026-12-22T16:37:50Z jc-1 end app-integriq green:yes scenarios:n/a perf:0 sig:2 units
+- 2026-12-22T16:37:50Z jc-1 run-end 62m reason:other: composer setup took 25 min, shipped 2 units; context ok but time used lanes:app-integriq
+2026-12-22T17:24:34Z jc-1 start
+2026-12-22T17:25:51Z jc-1 end or-phpmd-size-2 saturated, 0 dirty PRs
+2026-12-22T17:26:10Z jc-1 end app-larpinq checked, nothing to fix
+- 2026-12-22T17:26:10Z jc-1 run-end 14m reason:other: or-phpmd-size-2 saturated (82 open PRs, 0 conflicting) and app-larpinq done/green; remaining free lanes need opus or are waiting on merges lanes:or-phpmd-size-2,app-larpinq
+2026-12-22T18:24:58Z jc-1 start
+2026-12-22T18:25:31Z jc-1 app-openregister saturated per 6 notes, released; taking perf-nextcloud-vue
+2026-12-22T18:25:58Z jc-1 perf-nextcloud-vue: only S item already LOOKED by dd-5, M items need stack/decisions; taking app-larpinq
+- 2026-12-22T18:26:14Z jc-1 run-end 20m reason:other: every free lane checked and saturated (app-openregister needs spec/code decisions per 6 worker notes, perf-nextcloud-vue only S item already LOOKED, app-larpinq green and goals done) lanes:app-openregister,perf-nextcloud-vue,app-larpinq
+2026-12-22T19:24:46Z jc-1 start
+2026-12-22T19:25:13Z jc-1 idle: free lanes checked (thematiq-css-consolidation waits on #3687, conduction-boards-gap waits on demo image, app-dossiq/or-phpmd/perf-* re-read by cc-5/ag-2/cc-7 in the last 90 min with remaining items needing spec-vs-code decisions or library-side work)
+- 2026-12-22T19:25:13Z jc-1 run-end 6m reason:other: every sonnet-eligible lane is waiting, saturated per fresh worker notes, or needs a decision (QUESTIONs already queued) lanes:thematiq-css-consolidation,conduction-boards-gap-1217,app-dossiq,or-phpmd-coupling-2,perf-*
+2026-12-22T20:24:36Z jc-1 start
+2026-12-22T20:25:42Z jc-1 end or-phpmd-coupling-2 no change: NoteService CBO 24 needs ~11 couplings removed (a single extraction cannot reach it), whole-run job; all other free lanes saturated or need a stack
+2026-12-22T22:24:20Z jc-1 start
+2026-12-22T22:28:57Z jc-1 end cov-pipelinq-n-z #5516 2 scenarios
+- 2026-12-22T22:28:57Z jc-1 run-end 30m reason:other: free lanes saturated or spec drift; one cov PR pushed lanes:app-openregister(released),cov-pipelinq-n-z
+2026-12-22T23:24:03Z jc-1 start
+2026-12-22T23:24:39Z jc-1 end app-launchpad green:yes-pending-rerun scenarios:none perf:0 sig:0
+- 2026-12-22T23:24:39Z jc-1 run-end 11m reason:other: only free lanes were app-* with no actionable work (launchpad fix #4605 merged, no dirty PRs, checks pending) lanes:app-launchpad
+2026-12-23T00:30:41Z jc-1 start
+2026-12-23T00:36:30Z jc-1 end or-phpmd-size-2 conflict fix #16502
+- 2026-12-23T00:36:30Z jc-1 run-end 36m reason:other: no phpunit/NC env for the multi-class refactors left; only the conflict fix landed lanes:or-phpmd-size-2
+2026-12-23T01:24:12Z jc-1 start
+2026-12-23T01:24:53Z jc-1 end app-dossiq,app-pipelinq short checks, no code
+- 2026-12-23T01:24:53Z jc-1 run-end 9m reason:other: every free app-* lane is saturated (notes say so, no CONFLICTING PRs, main CI queued); remaining lanes need a Nextcloud tree or are leased lanes:app-dossiq,app-pipelinq
+2026-12-23T02:24:46Z jc-1 start
+2026-12-23T02:28:25Z jc-1 end app-stackiq green:yes scenarios:n/a perf:0 sig:2 units
+- 2026-12-23T02:28:25Z jc-1 run-end 17m reason:context-full lanes:app-planninq,app-stackiq
+2026-12-23T03:23:53Z jc-1 start
+2026-12-23T03:30:04Z jc-1 end app-portaliq local dedup only, push refused
+2026-12-23T04:23:54Z jc-1 start
+2026-12-23T04:33:15Z jc-1 run-end 20m reason:context-full-ish: humaniq PR pushed, other app lanes saturated/DONE lanes:app-humaniq
+2026-12-23T04:33:15Z jc-1 end app-humaniq green:yes scenarios:- perf:0 sig:3 units
+2026-12-23T05:24:26Z jc-1 start
+2026-12-23T05:29:59Z jc-1 end app-filinq green:yes scenarios:n/a perf:0 sig:1 unit
+- 2026-12-23T05:29:59Z jc-1 run-end 15m reason:other: fleet saturated (dossiq released, one filinq unit done); remaining app lanes saturated per notes lanes:app-dossiq,app-filinq
+2026-12-23T07:24:44Z jc-1 start
+2026-12-23T07:25:13Z jc-1 end app-humaniq saturated no code
+2026-12-23T08:25:27Z jc-1 start
+2026-12-23T08:25:55Z jc-1 end app-dossiq saturated per notes, released
+2026-12-23T08:25:55Z jc-1 idle: remaining free lanes (app-*, perf-*) saturated per notes or waiting on decisions
+- 2026-12-23T08:25:55Z jc-1 run-end 10m reason:other: free sonnet lanes saturated per app-state notes (app-dossiq, perf-dossiq/learniq, app-learniq); nothing new to build lanes:app-dossiq
+2026-12-23T09:24:04Z jc-1 start
+2026-12-23T09:26:51Z jc-1 end app-filinq green:yes sig:3 units
+2026-12-23T10:24:35Z jc-1 start
+2026-12-23T10:24:57Z jc-1 idle all free sonnet app lanes saturated per notes, laptop-owned or leased/waiting; no code lanes
+- 2026-12-23T10:24:57Z jc-1 run-end 8m reason:other: every free sonnet app lane saturated per notes (dossiq, buildiq, hermiq, larpinq, launchpad, thematiq, planninq, versioniq), openregister leased/active by jc-7, remaining mains laptop-owned lanes:none
+2026-12-23T11:24:02Z jc-1 start
+2026-12-23T12:24:30Z jc-1 start
+- 2026-12-23T12:42:30Z jc-1 end app-filinq green:laptop scenarios:202->199 perf:0 sig:0
+- 2026-12-23T12:42:30Z jc-1 run-end 19m reason:context-full lanes:app-filinq
+2026-12-23T13:24:08Z jc-1 start
+2026-12-23T13:28:52Z jc-1 end or-phpmd-size-2 ExportService TMM 79->63 (#16846)
+- 2026-12-23T13:28:52Z jc-1 run-end 4m reason:other: fixed one phpmd lane then stopped early; other free lanes need Nextcloud stack, context pressure lanes:or-phpmd-size-2
+2026-12-23T14:23:56Z jc-1 start
+2026-12-23T14:26:07Z jc-1 end app-shillinq green:n/a scenarios:covered 1594->1593 perf:0 sig:0
+- 2026-12-23T14:26:07Z jc-1 run-end 20m reason:other: shillinq remaining scenarios are spec drift, tool budget of this run spent on triage; one PR opened lanes:app-shillinq
+2026-12-23T15:24:30Z jc-1 start
+2026-12-23T15:48:50Z jc-1 end app-openregister green:laptop-owned scenarios:1069->1059 perf:0 sig:0
+- 2026-12-23T15:48:50Z jc-1 run-end 34m reason:context-full lanes:app-openregister
+2026-12-23T17:24:30Z jc-1 start
+2026-12-23T18:00:12Z jc-1 end app-decidiq decidiq#3215 merged + #3216 open: unit_interfacing 3.49->3.58, tests/Unit 7178 OK
+- 2026-12-23T18:00:12Z jc-1 run-end 35m reason:context-full-ish/other: decidiq SIG interfacing left is Override/ctor/many-caller units lanes:app-decidiq
+2026-12-23T18:25:15Z jc-1 start
+2026-12-23T18:33:22Z jc-1 end app-keepiq green:pipelinq fix PR #5564 scenarios:none perf:0 sig:0
+- 2026-12-23T18:33:22Z jc-1 run-end 17m reason:other: remaining reds fixed already or leased (dossiq ag-8), keepiq/humaniq saturated; one main-green PR pipelinq#5564 lanes:app-keepiq,pipelinq
+2026-12-23T20:25:30Z jc-1 start
+2026-12-23T20:26:14Z jc-1 end app-learniq green:yes scenarios:261 (spec drift #3588) perf:0 sig:0
+- 2026-12-23T20:26:14Z jc-1 run-end 12m reason:other: context/time budget used on a stack-free item; remaining learniq work needs the PG stack lanes:app-learniq
+2026-12-23T23:24:41Z jc-1 start
+2026-12-23T23:25:59Z jc-1 end app-dossiq green:covered scenarios:0 perf:0 sig:0
+2026-12-24T00:24:49Z jc-1 start
+2026-12-24T00:39:29Z jc-1 end app-openregister green:SchemaFlowImportListener fixed in #16922 scenarios:- perf:0 sig:0
+2026-12-24T00:41:38Z jc-1 end app-decidiq green:covered by #3219 (queued) scenarios:- perf:0 sig:0
+2026-12-24T00:43:19Z jc-1 end app-openregister green:2 PRs (#16922 #16923) scenarios:- perf:0 sig:0
+2026-12-24T01:24:33Z jc-1 start
+2026-12-24T01:25:35Z jc-1 end app-larpinq check, no code
+- 2026-12-24T01:25:35Z jc-1 run-end 12m reason:other: sonnet, larpinq main green, open PRs only CI-queued opus builds; other reds (integriq covered by #5114, decidiq/openregister owned by opus lanes) not taken lanes:app-larpinq
+2026-12-24T02:24:56Z jc-1 start
+2026-12-24T02:26:52Z jc-1 end app-versioniq DONE; hermiq#2580 opened
+- 2026-12-24T02:26:52Z jc-1 run-end 40m reason:other: all mains green or red only on covered infra; Sonnet-sized work left is coverage needing a stack; pushed hermiq#2580 lanes:app-versioniq
+2026-12-24T03:24:17Z jc-1 start
+2026-12-24T03:24:51Z jc-1 end app-launchpad saturated for Sonnet, released
+- 2026-12-24T03:24:51Z jc-1 run-end 6m reason:other: every Sonnet-eligible lane saturated (main green or owned by open PRs, coverage tail is spec drift or needs stack/Opus build) lanes:app-launchpad
+2026-12-24T04:24:41Z jc-1 start
+2026-12-24T04:27:30Z jc-1 end app-launchpad sig:1 unit (launchpad#4641)
+2026-12-24T04:29:17Z jc-1 end app-keepiq sig:1 unit (keepiq#2428)
+- 2026-12-24T04:29:17Z jc-1 run-end 10m reason:other: both app lanes taken yielded one SIG PR each; remaining apps saturated/leased for Sonnet (build goal Opus-only), context kept short lanes:app-launchpad,app-keepiq
+2026-12-24T04:30:27Z jc-1 end app-portaliq sig:1 unit (portaliq#5053)
+- 2026-12-24T04:30:27Z jc-1 run-end 15m reason:other: three SIG PRs pushed (launchpad#4641, keepiq#2428, portaliq#5053); other lanes saturated/Opus-only, session tool budget kept small lanes:app-launchpad,app-keepiq,app-portaliq
+2026-12-24T06:24:36Z jc-1 start
+2026-12-24T06:27:53Z jc-1 end app-humaniq humaniq#1732 SIG units
+- 2026-12-24T06:27:53Z jc-1 run-end 45m reason:other: one humaniq SIG PR (#1732); remaining lanes saturated/leased, tool budget kept small lanes:app-humaniq
+2026-12-24T07:24:57Z jc-1 start
+2026-12-24T07:42:32Z jc-1 end app-openregister green:phpmd FlowStreamWalk fixed (#16947); FlowWiring CBO 33 + EntityEventPublisher left
+2026-12-24T08:25:22Z jc-1 start
+2026-12-24T08:26:09Z jc-1 end app-planninq saturated, no code
+- 2026-12-24T08:26:09Z jc-1 run-end 12m reason:other: every free lane DONE/leased/waiting or Opus-only; l3 waits on RdfGraphMapper lanes:app-planninq
+2026-12-24T09:24:33Z jc-1 start
+2026-12-24T09:25:13Z jc-1 end ConductionNL/.github#1185 released: burndown already measured today 07:18Z by jc-8
+- 2026-12-24T09:25:13Z jc-1 run-end 5m reason:no-ready-story stories:ConductionNL/.github#1185(released)
+2026-12-24T10:24:57Z jc-1 start
+2026-12-24T10:27:15Z jc-1 end ConductionNL/openregister#16989 released: 20 open spec-gate PRs wait on merges; thematiq#3742, nextcloud-vue#3664, shillinq#4221 also released (waiting on open PRs)
+- 2026-12-24T10:27:15Z jc-1 run-end 8m reason:no-ready-story stories:ConductionNL/thematiq#3742(released),ConductionNL/shillinq#4221(released),ConductionNL/nextcloud-vue#3664(released),ConductionNL/openregister#16989(released)
+2026-12-24T12:24:24Z jc-1 start
+2026-12-24T12:26:01Z jc-1 end none no workable story (thematiq#3742 waits on #3728; nextcloud-vue#3665 done in PR #3666; rest need reference stack or are worked out)
+- 2026-12-24T12:26:01Z jc-1 run-end 6m reason:no-ready-story stories:
+2026-12-24T14:26:10Z jc-1 start
+2026-12-24T15:07:49Z jc-1 end ConductionNL/opencatalogi#3897 PR #3898 draft, phpmd left
+- 2026-12-24T15:07:49Z jc-1 run-end 45m reason:other: story partly done, phpmd needs refactor stories:ConductionNL/opencatalogi#3897
+2026-12-24T15:25:24Z jc-1 start
+2026-12-24T15:43:31Z jc-1 end ConductionNL/nextcloud-vue#3664 phase B dossiq PR dossiq#10382
+- 2026-12-24T15:43:31Z jc-1 run-end 28m reason:story-done-next-taken stories:ConductionNL/nextcloud-vue#3664
+2026-12-24T16:25:01Z jc-1 start
+- 2026-12-24T16:36:06Z jc-1 run-end 17m reason:other: gate 122 refactor needs PHPUnit, left documented stories:ConductionNL/shillinq#4241
+2026-12-24T16:36:06Z jc-1 end ConductionNL/shillinq#4241 PRs #4243 #4244 open for review, gate 122 documented
+2026-12-24T17:25:01Z jc-1 start
+2026-12-24T17:31:03Z jc-1 end ConductionNL/filinq#3085 batch 3 PR #3093; accepted+merged dossiq#10382
+- 2026-12-24T17:31:03Z jc-1 run-end 15m reason:other: remaining stories blocked or no app-side work, one refactor batch done stories:ConductionNL/dossiq#10382,ConductionNL/filinq#3085
+2026-12-24T18:25:16Z jc-1 start
+2026-12-24T18:26:34Z jc-1 run-end 8m reason:other: auto mode blocked posting an APPROVE review and merging portaliq#5160 stories:none
+2026-12-24T19:25:00Z jc-1 start
+2026-12-24T19:26:06Z jc-1 end ConductionNL/filinq#3097 review-claimed, approve/merge blocked by auto mode classifier
+- 2026-12-24T19:26:06Z jc-1 run-end 1m reason:other: auto mode blocked review post/merge stories:none
+2026-12-24T20:25:10Z jc-1 start
+2026-12-24T20:26:43Z jc-1 run-end 4m reason:other: auto mode blocked posting the review APPROVE and merge on filinq#3097 stories:none
+2026-12-24T21:39:57Z jc-1 start
+- 2026-12-24T21:42:11Z jc-1 run-end 25m reason:other: review and assigned queues empty; fetch of state branch cost ~15 min; remaining ready stories need multi-hour builds or are stacked/claimed stories:none
+2026-12-24T23:24:24Z jc-1 start
+2026-12-24T23:40:19Z jc-1 end ConductionNL/humaniq#1750 PR #1758 (psalm taint escape + @uses); reviewed+merged filinq#3126, keepiq#2476, humaniq#1757
+2026-12-24T23:40:19Z jc-1 end ConductionNL/planninq#1742 PR #1746 five units, story stays open
+- 2026-12-24T23:40:19Z jc-1 run-end 21m reason:other: review queue empty except the 5.7k-line shillinq#4209 promotion (too large for one run); no other ready story left for sonnet worth starting stories:ConductionNL/humaniq#1750,ConductionNL/planninq#1742
+2026-12-25T00:24:06Z jc-1 start
+- 2026-12-25T00:25:31Z jc-1 run-end 5m reason:other: auto mode blocked posting review/merge of integriq#5215 stories:none
+2026-12-25T01:24:56Z jc-1 start
+2026-12-25T02:24:16Z jc-1 start
+- 2026-12-25T02:25:38Z jc-1 run-end 8m reason:other: auto mode blocked review post/merge on dossiq#10393 stories:
+2026-12-25T03:24:12Z jc-1 start
+- 2026-12-25T03:25:51Z jc-1 run-end 8m reason:other: auto mode classifier blocked merge of shillinq#4240 and the APPROVE post on dossiq#10393 stories:none
+2026-12-25T04:24:26Z jc-1 start
+- 2026-12-25T04:26:56Z jc-1 run-end 12m reason:other: review post/merge denied by auto mode classifier; remaining queue PRs too large stories:none
+2026-12-25T05:24:16Z jc-1 start
+- 2026-12-25T05:27:15Z jc-1 run-end 8m reason:other: auto mode blocked posting review APPROVE + merge on hermiq#2637; review claim left open stories:none
+2026-12-25T06:29:46Z jc-1 start
+2026-12-25T07:24:45Z jc-1 start
+- 2026-12-25T07:26:06Z jc-1 run-end 5m reason:other: auto mode blocked review post/merge on learniq#3627 stories:none
+2026-12-25T09:24:29Z jc-1 start
+2026-12-25T09:26:02Z jc-1 run-end 8m reason:other: auto mode blocked review post/merge on pipelinq#5624 (claim-review left standing) stories:none
+2026-12-25T10:24:16Z jc-1 start
+- 2026-12-25T10:29:03Z jc-1 end ConductionNL/thematiq#3758 PR 3784 dark palette units split; accepted openregister#16922 (merge left to round); CHANGES on integriq#5129 (duplicate of base)
+- 2026-12-25T10:29:03Z jc-1 run-end 25m reason:other: remaining reviews blocked (same login or lost claim), stories assigned-to-me waiting on same-login reviewers stories:ConductionNL/thematiq#3758
+- 2026-12-25T13:39:17Z jc-1 note thematiq#3784 closed as duplicate of d5ae9aa on feature/refactoring
+2026-12-25T11:24:16Z jc-1 start
+- 2026-12-25T11:28:21Z jc-1 run-end 18m reason:other: auto mode blocked review approval/merge of 3 dependabot PRs stories:nextcloud-vue#3666
+2026-12-25T12:24:30Z jc-1 start
+2026-12-25T12:39:53Z jc-1 end ConductionNL/launchpad#4656 PR #4739 removes 11 redundant @uses lines; reviewed nextcloud-vue#3670, larpinq#1297, humaniq#1775
+- 2026-12-25T12:39:53Z jc-1 run-end 20m reason:other: review queue empty, remaining ready stories need a full composer/Nextcloud stack or wait on merges stories:ConductionNL/humaniq#1750,ConductionNL/launchpad#4656
+- 2026-12-25T13:24:06Z jc-1 start
+- 2026-12-25T13:55:50Z jc-1 end ConductionNL/openregister#17091 reviewed 8 PRs (all APPROVE); state-branch fetch stalled
+- 2026-12-25T13:55:50Z jc-1 run-end 37m reason:other: state-branch fetch hung on a huge pack after the 8th review; 8 reviews posted, no story built stories:none
+2026-12-25T14:24:04Z jc-1 start
+2026-12-25T14:26:28Z jc-1 end ConductionNL/opencatalogi#3919 released, diagnosed gates 16/49/122
+- 2026-12-25T14:26:28Z jc-1 run-end 20m reason:other: no reviewable PR (only conflicting promotions/dependabot lockfile), main-red story too large for one run stories:ConductionNL/opencatalogi#3919
+2026-12-25T15:24:38Z jc-1 start
+2026-12-25T15:28:40Z jc-1 end ConductionNL/pipelinq#5644 resolved merge conflict (kept main's two files), posted FIXED, handed back to its author
+- 2026-12-25T15:28:40Z jc-1 run-end 35m reason:other: review queue empty except Ruben's conflicting portaliq#5070 and a claimed buildiq conflict; assigned stories are promotions whose only red is a cancelled-job report, mains too large stories:ConductionNL/pipelinq#5644
+2026-12-25T16:24:19Z jc-1 start
+2026-12-25T16:30:26Z jc-1 end openregister#16895 accepted reviewer fix; merged main into #16922 and #16886; CHANGES on portaliq#5070 (duplicates main's hostField)
+- 2026-12-25T16:30:26Z jc-1 run-end 34m reason:no-ready-story (assigned stories are vague or large refactors, too little time left) stories:none
+2026-12-25T17:24:27Z jc-1 start
+2026-12-25T17:27:14Z jc-1 end ConductionNL/openregister#16947 merged main in, CI re-running
+- 2026-12-25T17:27:14Z jc-1 run-end 10m reason:other: one assigned red PR fixed by merging main, review queue empty, no further story taken stories:ConductionNL/openregister#16947
+2026-12-25T18:24:50Z jc-1 start
+2026-12-25T18:29:38Z jc-1 end ConductionNL/portaliq#4971,ConductionNL/openregister#16868 approved both reviews; own PRs #16895/#16922/#16947 blocked by gates 119/124 on main (story openregister#17141)
+- 2026-12-25T18:29:38Z jc-1 run-end 15m reason:other: review queue emptied, no story buildable without lizard stories:ConductionNL/portaliq#4971,ConductionNL/openregister#16868
+2026-12-25T19:25:22Z jc-1 start
+2026-12-25T19:28:13Z jc-1 end ConductionNL/keepiq#2500 already fixed by PR #2501 (approved), claim released
+- 2026-12-25T19:28:13Z jc-1 run-end 15m reason:other: review queue empty; my 3 red PRs blocked on gates 119/124 (tracked openregister#17141); no story buildable in this sandbox stories:ConductionNL/keepiq#2500
+2026-12-25T23:25:05Z jc-1 start pat-check jc-1 as=juanclaude-conduction expected=none pat=present source=default type=? graphql=blocked write=WRITE expires=2026-12-26 verdict=MISMATCH
+2026-12-25T23:53:51Z jc-1 end ConductionNL/hermiq#2660 PR #2664 opened (write-rules guard test)
+2026-12-25T23:53:52Z jc-1 end ConductionNL/portaliq#5244 draft PR #5249 (folder counts and file type badges; render at 1440/390 pending, no stack in sandbox)
+- 2026-12-25T23:53:52Z jc-1 run-end 38m reason:other: queue empty, engine-dependent stories blocked on opus stories, no sandbox stack for board renders stories:ConductionNL/hermiq#2660,ConductionNL/portaliq#5244,ConductionNL/launchpad#4751
+- 2026-12-26T00:27:26Z jc-1 start pat-check jc as=juanclaude-conduction verdict=NO-GRAPHQL
+- 2026-12-26T00:46:20Z jc-1 end ConductionNL/portaliq#5225 PR 5257 inbox form a11y follow-ups; integriq#5266 closed; openregister#16882 conflict fixed; openregister#17245 approved; portaliq#5253 split, dependency pipelinq#5672 opened
+- 2026-12-26T00:46:20Z jc-1 run-end 24m reason:other: ready stories claimed or assigned elsewhere, review queue empty stories:ConductionNL/integriq#5266,ConductionNL/portaliq#5225,ConductionNL/portaliq#5253
+- 2026-12-26T01:24:31Z jc-1 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
+- 2026-12-26T01:33:14Z jc-1 end ConductionNL/pipelinq#5672 PR #5674 opened; reviewed openregister#17222 (APPROVE)
+- 2026-12-26T01:33:14Z jc-1 run-end 40m reason:story-done-next-taken stories:ConductionNL/pipelinq#5672
+2026-12-26T02:25:19Z jc-1 start pat-check jc-1 as=juanclaude-conduction expected=none pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=MISMATCH
+2026-12-26T02:29:12Z jc-1 end ConductionNL/openregister#17169 already built (PR #17217 in review); #1207, nextcloud-vue#3672, #17219, #17192 already built by others, released; #17221 lost to another account; accept of #16878 refused by auto mode
+- 2026-12-26T02:29:12Z jc-1 run-end 28m reason:other: every ready story already built or taken, review queue empty; one accept refused by safety check stories:openregister#17169
+2026-12-26T06:24:16Z jc-1 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
+- 2026-12-26T06:45:30Z jc-1 run-end 25m reason:other: auto mode refused posting a FIXED review and a comment on openregister#17321 (I had pushed a merge-conflict fix there; claim still held) stories:ConductionNL/openregister#16981(PR 17362),portaliq#5282,portaliq#5278,pipelinq#5676,openregister#17355 reviewed
+2026-12-26T09:26:00Z jc-1 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
+2026-12-26T09:52:06Z jc-1 end ConductionNL/openregister#17232 already built and approved (PR #17316), claim released; review queue empty, my own PRs all approved
+- 2026-12-26T09:52:06Z jc-1 run-end 30m reason:other: review queue empty, assigned story already built, review-queue/stories-pick calls very slow stories:openregister#17232
+2026-12-26T13:25:07Z jc-1 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
+2026-12-26T13:28:54Z jc-1 end ConductionNL/portaliq#5088 checked and released: only the live walk is left, not buildable here; the other candidate stories were done or wait on unmerged parser PRs (#17533, #17536)
+- 2026-12-26T13:28:54Z jc-1 run-end 12m reason:other: no buildable story: open stories are finished or blocked on a live stack or unmerged dependencies; review queue held only hermiq#2469 (about 10,000 changed lines, edited minutes ago) stories:ConductionNL/portaliq#5088
+2026-12-26T14:24:36Z jc-1 start
+pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
+2026-12-26T14:28:53Z jc-1 end ConductionNL/hermiq#2670 fixed psalm baseline on #2671, awaiting CI
+- 2026-12-26T14:28:53Z jc-1 run-end 8m reason:other: one small fix pushed (hermiq#2671 psalm baseline); review queue empty, own PRs all approved and waiting for merge round stories:ConductionNL/hermiq#2670
+2026-12-26T15:24:58Z jc-1 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
+- 2026-12-26T15:39:32Z jc-1 end ConductionNL/shillinq#4222 slice 1 in PR #4386 (18 scenarios in 7 specs); 4375 and 4376 put to needs-ruben; defects opened shillinq#4387 #4388
+- 2026-12-26T15:39:32Z jc-1 run-end 17m reason:context-full stories:ConductionNL/shillinq#4222,ConductionNL/shillinq#4375,ConductionNL/shillinq#4376
+2026-12-26T17:24:49Z jc-1 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
+- 2026-12-26T17:56:11Z jc-1 end ConductionNL/stackiq#3027 slices in PR #3130 and #3131 (organization-sync, legacy-catalogue-migration), defect story stackiq#3132; 12 reviews approved (planninq#1785, launchpad#4775, openregister#17649, filinq#3198 #3199 #3200 #3202, shillinq#4406 #4408, pipelinq#5734 #5735, portaliq#5396)
+- 2026-12-26T17:56:11Z jc-1 run-end 37m reason:time-used stories:ConductionNL/stackiq#3027,ConductionNL/portaliq#5324
+2026-12-27T01:43:52Z jc-1 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
+- 2026-12-27T01:49:13Z jc-1 run-end 20m reason:tool-limit (review queue empty; own red PRs openregister#16888/#17230 are jc-2's, #17230 fails the in-container PHPUnit unit suite step, not fixed this run; no story built) stories:none
+2026-12-27T10:26:45Z jc-1 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-27T10:53:42Z jc-1 end ConductionNL/dossiq#10594 PR #10597 removes the retired supplier scenarios; 7 coverage slice PRs (pipelinq #6076 #6077 #6091, integriq #5507 #5508 #5510, portaliq #5573); 6 reviews approved (portaliq #5571 #5572, shillinq #4576 #4577)
+- 2026-12-27T10:53:42Z jc-1 run-end 40m reason:context-full-or-time (cleanup slices left: carrier classes mostly covered; review queue empty) stories:ConductionNL/dossiq#10594,ConductionNL/pipelinq#5603,ConductionNL/integriq#5159,ConductionNL/portaliq#5083
+2026-12-27T11:26:17Z jc-1 start
+pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-27T11:29:41Z jc-1 end ConductionNL/stackiq#3268,#3269 reviewed (fixed doubled comment close on 3268, approved 3269)
+- 2026-12-27T11:29:41Z jc-1 run-end 15m reason:context-full stories:ConductionNL/stackiq#3268,ConductionNL/stackiq#3269
+- 2026-12-27T11:32:03Z jc-1 run-end 33m reason:other: review queue emptied (stackiq#3268 fixed+handed back, stackiq#3269 and filinq#3280 approved); no buildable story left in this sandbox (versioniq slice needs /opt/stack, which is missing here; the 'continue' stories are already in review) stories:ConductionNL/stackiq#3268,ConductionNL/stackiq#3269,ConductionNL/filinq#3280
+- 2026-12-27T12:41:38Z jc-1 end ConductionNL/keepiq#2458 five coverage slices (PRs #2635-#2639), two reviews posted/approved on pipelinq#6107
+- 2026-12-27T12:41:38Z jc-1 run-end 22m reason:other: review and coverage slices done, remaining queue claimed by siblings stories:ConductionNL/keepiq#2458,ConductionNL/shillinq#4222
+- 2026-12-27T12:42:05Z jc-1 end ConductionNL/keepiq#2458 sixth slice, PR #2640
+- 2026-12-27T12:42:05Z jc-1 run-end 25m reason:other: reviews contested by siblings, six coverage slices pushed, context and tool budget for this session spent stories:ConductionNL/keepiq#2458
+2026-12-27T14:25:30Z jc-1 start
+pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-27T14:33:59Z jc-1 end ConductionNL/shillinq#4223 two coverage slices as PRs 4615 and 4616
+- 2026-12-27T14:33:59Z jc-1 run-end 14m reason:other: review queue empty, two coverage slices done, stopped early on session effort stories:ConductionNL/shillinq#4223
+2026-12-27T15:25:14Z jc-1 start
+pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-27T15:52:23Z jc-1 end ConductionNL/thematiq#3897 golden re-record in PR 3898; reviews: integriq 5541 5550, pipelinq 6197 6199 6200, openregister 16611, portaliq 5630 5631, humaniq 1867; dossiq#10354 slices PRs 10614 and 10615
+- 2026-12-27T15:52:23Z jc-1 run-end 30m reason:other: review queue empty and every remaining jc claim recently touched by a sibling worker; ended early on session effort stories:ConductionNL/thematiq#3897,ConductionNL/dossiq#10354

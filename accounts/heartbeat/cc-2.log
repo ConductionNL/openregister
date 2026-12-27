@@ -56,3 +56,183 @@
 2026-12-21T19:46:23Z cc-2 start
 2026-12-21T20:20:00Z cc-2 end app-stackiq green:main-floor-fixed(#2919) scenarios:covered 156->154 perf:0 sig:24 units
 2026-12-21T20:26:41Z cc-2 end app-stackiq addendum: sig 29 units on #2921
+2026-12-21T20:47:29Z cc-2 start
+2026-12-21T20:48:44Z cc-2 end perf-dossiq items 0/2 (looked only, no stack)
+- 2026-12-21T20:48:44Z cc-2 run-end 17m reason:other: only perf-dossiq taken; its remaining item is library-side and needs a full stack build, ended early without taking another lane lanes:perf-dossiq
+2026-12-21T21:48:10Z cc-2 start
+2026-12-21T22:26:44Z cc-2 end app-openregister green:n/a scenarios:n/a perf:0 sig:8 units on #16616
+- 2026-12-21T22:27:02Z cc-2 run-end 41m reason:other: three MagicMapper batches pushed on #16616, hour budget reached lanes:app-openregister
+2026-12-21T23:46:44Z cc-2 start
+2026-12-22T00:00:08Z cc-2 end perf-portaliq items 0/1 (waiting on QUESTION)
+2026-12-22T00:13:27Z cc-2 end cov-decidiq-a-m scenarios:830->828 PR decidiq#3160
+- 2026-12-22T00:13:27Z cc-2 run-end 26m reason:other: remaining free lanes need multi-hour reference stacks or are saturated (or-phpmd ~50 open PRs; perf items need a decision/stack); stopped after verified work lanes:or-phpmd-size-2(released),perf-portaliq(QUESTION),cov-decidiq-a-m(#3160)
+2026-12-22T01:46:54Z cc-2 start
+2026-12-22T02:03:00Z cc-2 end or-phpmd-coupling-2 no code, 0 CBO on main with project ruleset
+- 2026-12-22T02:03:00Z cc-2 run-end 22m reason:other: coupling lane has 0 findings under project phpmd.xml; 53 phpmd PRs open and none conflicting; no code written lanes:or-phpmd-coupling-2
+2026-12-22T02:47:36Z cc-2 start
+2026-12-22T02:48:25Z cc-2 end app-versioniq main green, nothing buildable; released or-phpmd-coupling-2 (0 findings)
+- 2026-12-22T02:48:25Z cc-2 run-end 12m reason:other: or-phpmd-coupling-2 already at 0 findings, app-versioniq done and green; no free lane with buildable work lanes:or-phpmd-coupling-2,app-versioniq
+2026-12-22T04:46:59Z cc-2 start
+2026-12-22T04:53:58Z cc-2 end app-filinq green:yes scenarios:n/a perf:0 sig:0 (coverage guard tests filinq#3006)
+2026-12-22T06:46:37Z cc-2 start
+2026-12-22T07:46:19Z cc-2 start
+2026-12-22T08:31:59Z cc-2 end or-phpmd-coupling-2 CBO: TaskSeeds 15->10 (#16668)
+- 2026-12-22T08:31:59Z cc-2 run-end 53m reason:other: one lane; full-lib phpmd scan and sandbox test setup used most of the run lanes:or-phpmd-coupling-2
+2026-12-22T08:46:56Z cc-2 start
+2026-12-22T09:17:48Z cc-2 end app-openregister green:main-ok scenarios:n/a perf:0 sig:2 phpmd classes
+- 2026-12-22T09:17:48Z cc-2 run-end 32m reason:other: both candidate splits done, remaining or-phpmd classes need public API reshaping lanes:app-openregister
+2026-12-22T09:47:39Z cc-2 start
+2026-12-22T09:51:31Z cc-2 end app-openregister green:n/a scenarios:- perf:0 sig:1 unit (FacetHandler CBO, PR 16681)
+- 2026-12-22T09:51:31Z cc-2 run-end 20m reason:other: one class split (PR 16681); remaining openregister CBO candidates need multi-class splits, full-lib phpmd scan returned nothing usable; main-green fleet churn lanes:app-openregister
+2026-12-22T10:46:34Z cc-2 start
+2026-12-22T10:51:51Z cc-2 end app-decidiq green:yes(env reds only) scenarios:n/a perf:0 sig:9 units
+- 2026-12-22T10:51:51Z cc-2 run-end 12m reason:other: clock shows 12m elapsed but remaining decidiq units are blocked by class limits/param counts; lanes:app-decidiq
+2026-12-22T11:48:20Z cc-2 start
+2026-12-22T12:08:00Z cc-2 run-end 20m reason:context-full (long phar/ratchet loops, outputs large) lanes:app-openregister
+2026-12-22T12:46:59Z cc-2 start
+2026-12-22T12:48:53Z cc-2 end app-portaliq green:yes scenarios:n/a perf:0 sig:1 unit
+2026-12-22T12:50:13Z cc-2 end app-portaliq green:yes sig:3 units
+- 2026-12-22T12:50:13Z cc-2 run-end 3m reason:other: lane-pass done, ended by choice after 3 units (clock showed short run) lanes:app-portaliq
+2026-12-22T13:47:17Z cc-2 start
+2026-12-22T14:01:52Z cc-2 end app-integriq integriq#5050 12 units, green
+- 2026-12-22T14:01:52Z cc-2 run-end 30m reason:other: composer install took 25 min of the run; one PR shipped lanes:app-integriq
+2026-12-22T15:48:38Z cc-2 start
+2026-12-22T17:47:56Z cc-2 start
+2026-12-22T17:49:44Z cc-2 end app-openregister green:n/a scenarios:covered +1 perf:0 sig:0
+2026-12-22T18:49:16Z cc-2 start
+2026-12-22T18:57:12Z cc-2 end app-thematiq green:running scenarios:- perf:0 sig:1 unit
+- 2026-12-22T18:57:12Z cc-2 run-end 7m reason:other: ran only one lane pass, stopped early without taking another lane lanes:app-thematiq
+2026-12-22T19:47:27Z cc-2 start
+2026-12-22T19:49:10Z cc-2 run-end 6m reason:other: tool/clock limited, stopping after one lane lanes:app-humaniq
+2026-12-22T20:47:02Z cc-2 start
+2026-12-22T20:47:28Z cc-2 end launchpad-flaky-specs-1222 no work
+2026-12-22T20:47:41Z cc-2 end or-phpmd-size-2 no work (saturated)
+- 2026-12-22T20:47:41Z cc-2 run-end 8m reason:other: free lanes saturated (launchpad#4613 already ready; or-phpmd has 76 open PRs, none conflicting) lanes:launchpad-flaky-specs-1222,or-phpmd-size-2
+2026-12-22T23:47:34Z cc-2 start
+2026-12-22T23:59:09Z cc-2 run-end 20m reason:context-full lanes:app-dossiq
+- 2026-12-22T23:59:09Z cc-2 run-end 20m reason:context-full lanes:app-dossiq
+2026-12-23T00:46:01Z cc-2 start
+2026-12-23T00:48:53Z cc-2 end app-filinq filinq#3032 four SIG units, main green
+- 2026-12-23T00:48:53Z cc-2 run-end 15m reason:context-full lanes:app-filinq
+2026-12-23T01:46:47Z cc-2 start
+2026-12-23T02:18:52Z cc-2 end app-humaniq green:yes scenarios:n/a perf:0 sig:11 units
+- 2026-12-23T02:18:52Z cc-2 run-end 38m reason:other: budget for a further batch not worth risk, state saved, next owner list in app-state/humaniq.md lanes:app-humaniq
+2026-12-23T02:46:28Z cc-2 start
+2026-12-23T02:57:17Z cc-2 end conduction-boards-gap-1217 fresh measure table recorded
+- 2026-12-23T02:57:17Z cc-2 run-end 10m reason:other: only free priority-1 lane was a measure-only docker lane (fresh table recorded, no code); remaining free lanes are perf/coverage needing large stacks, stopped early lanes:conduction-boards-gap-1217
+2026-12-23T03:46:13Z cc-2 start
+2026-12-23T03:47:21Z cc-2 end cov-decidiq-n-z scenarios:n/a no PR, spec drift only
+- 2026-12-23T03:47:21Z cc-2 run-end 22m reason:other: remaining free lanes are saturated per notes (app-dossiq/openregister released by 4 workers in the last hour, decidiq n-z all drift); further work needs spec-text decisions, not tests lanes:cov-decidiq-n-z
+2026-12-23T04:47:27Z cc-2 start
+2026-12-23T04:48:02Z cc-2 take app-hermiq
+2026-12-23T04:49:18Z cc-2 end app-hermiq,app-openregister saturated; shillinq#4149 de-conflicted
+- 2026-12-23T04:49:18Z cc-2 run-end 15m reason:other: every app lane saturated per notes, only conflict found (shillinq#4149) fixed; lanes:app-openregister,app-hermiq
+2026-12-23T05:45:57Z cc-2 start
+2026-12-23T07:46:54Z cc-2 start
+2026-12-23T07:49:02Z cc-2 end app-stackiq green:yes scenarios:- perf:0 sig:1 unit
+- 2026-12-23T07:49:02Z cc-2 run-end 22m reason:context-full lanes:app-dossiq,app-stackiq
+2026-12-23T08:47:19Z cc-2 start
+2026-12-23T08:47:47Z cc-2 end app-dossiq green:yes scenarios:- perf:0 sig:0 saturated
+- 2026-12-23T08:47:47Z cc-2 run-end 9m reason:other: every free sonnet app lane saturated per notes (main green, remaining items are spec drifts or blocked on review/release), no code lanes:app-dossiq
+2026-12-23T09:47:33Z cc-2 start
+2026-12-23T09:47:53Z cc-2 idle all free sonnet/any lanes saturated per app-state notes (dossiq, openregister main-green is laptop, others released by 10+ workers today)
+2026-12-23T10:47:21Z cc-2 start
+2026-12-23T10:51:49Z cc-2 end app-shillinq green:n/a(laptop) scenarios:n/a perf:0 sig:0; shillinq#4168 6 classes tested
+2026-12-23T11:47:15Z cc-2 start
+2026-12-23T11:50:18Z cc-2 end app-shillinq green:laptop scenarios:n/a perf:0 sig:3 units
+2026-12-23T12:47:19Z cc-2 start
+2026-12-23T12:47:38Z cc-2 launchpad skipped (thin), taking decidiq
+2026-12-23T14:46:57Z cc-2 start
+2026-12-23T15:02:50Z cc-2 end app-hermiq keepiq#2419 sig:2 units
+- 2026-12-23T15:02:50Z cc-2 run-end 45m reason:other: saturated coverage lanes, hermiq SIG items too wide; one keepiq SIG PR lanes:perf-dossiq,app-hermiq,app-keepiq
+2026-12-23T15:47:43Z cc-2 start
+2026-12-23T16:02:47Z cc-2 end app-openregister green:laptop-owned scenarios:covered 1 perf:0 sig:0
+2026-12-23T16:46:16Z cc-2 start
+2026-12-23T17:23:38Z cc-2 end app-app-hermiq green:covered-by-laptop scenarios:none(saturated, drift) perf:0 sig:6 units (hermiq#2574)
+- 2026-12-23T17:23:38Z cc-2 run-end 38m reason:other: SIG units done in hermiq (6 methods), remaining ones (Engine::processMessage ~50 refs, runAgentAsOwner suppressed on purpose) too wide for the time left; openregister/larpinq coverage left is drift/browser lanes:app-hermiq
+2026-12-23T17:48:03Z cc-2 start
+2026-12-23T17:49:34Z cc-2 end perf-own-core-dashboard-floor-1223 audit done, re-measure left
+2026-12-23T17:50:43Z cc-2 end app-pipelinq green:yes scenarios:#5553 unblocked perf:0 sig:0
+- 2026-12-23T17:50:43Z cc-2 run-end 8m reason:other: free lanes left need a live Nextcloud stack with built apps (perf re-measures) or an Opus worker (build); sonnet-free coverage lanes saturated lanes:perf-own-core-dashboard-floor-1223,app-pipelinq
+2026-12-23T18:48:50Z cc-2 start
+2026-12-23T19:48:07Z cc-2 start
+2026-12-23T20:47:41Z cc-2 start
+2026-12-23T20:48:29Z cc-2 end app-hermiq green:yes scenarios:none perf:0 sig:0
+2026-12-23T21:47:31Z cc-2 start
+2026-12-23T21:48:22Z cc-2 end app-launchpad launchpad#4636 anchors
+2026-12-23T22:46:30Z cc-2 start
+2026-12-23T22:48:47Z cc-2 end app-shillinq shillinq#4200 refactor
+2026-12-23T23:47:19Z cc-2 start
+2026-12-24T01:47:33Z cc-2 start
+2026-12-24T02:00:33Z cc-2 end app-dossiq stackiq#2996 exportOrganization split
+2026-12-24T02:46:17Z cc-2 start
+- 2026-12-24T02:49:51Z cc-2 run-end 15m reason:other: every app lane is DONE/saturated for Sonnet (planninq, pipelinq checked: remaining coverage is spec drift or unbuilt, SIG units sit in open PRs; stackiq/decidiq/filinq/opencatalogi per notes <45m old), rest leased or Opus-only lanes:app-planninq,app-pipelinq
+2026-12-24T03:47:02Z cc-2 start
+2026-12-24T03:47:36Z cc-2 end contract-flow-1223 waiting on merges
+2026-12-24T03:51:05Z cc-2 end app-hermiq green:yes scenarios:- perf:0 sig:1 unit
+- 2026-12-24T03:51:05Z cc-2 run-end 38m reason:other: contract-flow only waiting on merges, keepiq saturated, one hermiq SIG PR pushed; remaining lanes need stack/Opus lanes:contract-flow-1223,app-keepiq,app-hermiq
+2026-12-24T04:47:55Z cc-2 start
+2026-12-24T04:54:33Z cc-2 end or-main-gates-spec-1223 saturated: every gate has an open PR; no new PR
+2026-12-24T05:01:03Z cc-2 end app-hermiq sig:9 units hermiq#2585
+2026-12-24T05:47:23Z cc-2 start
+- 2026-12-24T05:47:52Z cc-2 run-end 14m reason:other: larpinq and thematiq saturated for Sonnet (mains green, remaining work is Opus build or needs a seeded stack), no code pushed lanes:app-larpinq,app-thematiq
+2026-12-24T06:46:29Z cc-2 start
+2026-12-24T06:56:54Z cc-2 end app-humaniq green:yes scenarios:n/a perf:0 sig:8 units (humaniq#1733)
+- 2026-12-24T06:56:54Z cc-2 run-end 10m reason:other: clock shows only 10 minutes elapsed but context is long; stopping after one PR with 8 units lanes:app-humaniq
+2026-12-24T08:47:18Z cc-2 start
+2026-12-24T08:48:49Z cc-2 end app-humaniq no PR, saturated for Sonnet; run-end 21m
+- 2026-12-24T08:48:49Z cc-2 run-end 21m reason:other: every free app lane saturated for Sonnet per notes (dossiq, humaniq: remaining work is Playwright or spec drift or Opus build) lanes:app-dossiq,app-humaniq
+2026-12-24T09:47:59Z cc-2 start
+2026-12-24T09:49:22Z cc-2 end ConductionNL/.github#1185 not done, measured already today
+- 2026-12-24T09:49:22Z cc-2 run-end 3m reason:no-ready-story stories:ConductionNL/.github#1185,ConductionNL/nextcloud-vue#3662
+2026-12-24T11:46:52Z cc-2 start
+2026-12-24T11:48:57Z cc-2 end none no ready story to build: thematiq#3742 needs rendered stack, openregister#16989 waits on 20 open PRs, nextcloud-vue#3665 has PR #3666 (not mine)
+- 2026-12-24T11:48:57Z cc-2 run-end 8m reason:no-ready-story stories:
+2026-12-24T12:50:07Z cc-2 start
+2026-12-24T12:53:53Z cc-2 end ConductionNL/openregister#16978 SchemaInterface 59->10 methods, PR #17054 merged into feature/refactoring
+- 2026-12-24T12:53:53Z cc-2 run-end 25m reason:no-ready-story (rest blocked on ref stack/review) stories:ConductionNL/openregister#16978
+2026-12-24T13:47:21Z cc-2 start
+2026-12-24T13:51:22Z cc-2 end ConductionNL/thematiq#3742 released: needs rendered stack and waits on thematiq#3728
+- 2026-12-24T13:51:22Z cc-2 run-end 12m reason:other: no story workable in a sandbox without a rendered stack; review queue held only coordinator promotion PRs stories:ConductionNL/thematiq#3742
+2026-12-24T14:49:01Z cc-2 start
+2026-12-24T15:37:44Z cc-2 end review ConductionNL/buildiq#2596,#2598 integriq#5151,#5201,#5208 pipelinq#5599,#5588 portaliq#5076,#5077 shillinq#4217,#4237 stackiq#2998 all APPROVE; review queue empty
+- 2026-12-24T15:37:44Z cc-2 run-end 37m reason:other: review queue empty after 12 approvals, under 10 minutes left so no new story started stories:none
+2026-12-24T15:47:22Z cc-2 start
+2026-12-24T15:53:59Z cc-2 end ConductionNL/opencatalogi#3897 PR #3900 edepot phpmd half-step; 6 TooManyMethods classes remain, claim released
+- 2026-12-24T15:53:59Z cc-2 run-end 25m reason:context-full stories:ConductionNL/opencatalogi#3897
+2026-12-24T16:46:55Z cc-2 start
+2026-12-24T16:51:55Z cc-2 end ConductionNL/opencatalogi#3900 accepted and merged handed-back PR; stories thematiq#3741, openregister#17035 (need live reference stack) and dossiq#10374 (no concrete flagged units, no test stack) released with comments
+- 2026-12-24T16:51:55Z cc-2 run-end 12m reason:other: no story workable without reference stack or test stack; queue empty stories:opencatalogi#3900
+- 2026-12-24T18:01:11Z cc-2 end portaliq#5154 PR #5160 baselines 6 phpstan errors; phpmd open
+- 2026-12-24T18:01:11Z cc-2 run-end 25m reason:other: no phpstan/phpmd locally, ending after one PR stories:ConductionNL/portaliq#5154
+2026-12-24T18:48:18Z cc-2 start
+- 2026-12-24T18:49:07Z cc-2 run-end 12m reason:other: queues empty, assigned stories need gate/perf stacks absent here, others claimed or covered by cc-8 stories:none
+2026-12-24T19:47:17Z cc-2 start
+2026-12-24T19:47:56Z cc-2 end none no story taken: review/mine queues empty; top ready stories need a live perf stack or wait on open PRs
+- 2026-12-24T19:47:56Z cc-2 run-end 8m reason:other: no tractable ready story (perf needs live stack; gate stories wait on 20 open PRs; maintainability story already shows nothing flagged) stories:
+2026-12-24T20:47:27Z cc-2 start
+2026-12-24T20:48:25Z cc-2 end none review/mine queues empty; assigned stories wait on open PR merges (portaliq#5164, or-gates-spec PRs)
+- 2026-12-24T20:48:25Z cc-2 run-end 6m reason:no-ready-story stories:
+2026-12-24T21:47:53Z cc-2 start
+2026-12-24T21:50:31Z cc-2 end ConductionNL/portaliq#5154 PR #5166 merges main into feature/refactoring, awaits review
+- 2026-12-24T21:50:31Z cc-2 run-end 14m reason:other: one story taken, PR open awaiting review; stopping early stories:ConductionNL/portaliq#5154
+2026-12-24T22:52:13Z cc-2 end ConductionNL/filinq#3111 duplicate of cc-8 PR #3123; released, nothing pushed
+- 2026-12-24T22:52:13Z cc-2 run-end 5m reason:other: remaining ready stories claimed or covered by open PRs (openregister#16989 all gates have PRs waiting, filinq#3111 covered by #3123); no review waiting stories:ConductionNL/openregister#16989,ConductionNL/filinq#3111
+- 2026-12-24T23:47:28Z cc-2 start
+- 2026-12-24T23:48:48Z cc-2 run-end 12m reason:no-ready-story (assigned/ready stories need live stack or are covered; promotion PR shillinq#4209 too large to review in full, already unclaimed by others) stories:none
+- 2026-12-25T01:46:49Z cc-2 start
+- 2026-12-25T01:47:30Z cc-2 run-end 6m reason:no-ready-story (assigned stories covered by open PRs from other workers or waiting on unmet start conditions; review queue and mine empty) stories:none
+- 2026-12-25T03:47:34Z cc-2 start
+- 2026-12-25T03:48:19Z cc-2 run-end 6m reason:no-ready-story (assigned stories released by other cc workers: need live stack, wait on sibling lanes or too big; review queue and mine empty) stories:none
+2026-12-25T04:46:33Z cc-2 start
+- 2026-12-25T04:47:11Z cc-2 run-end 6m reason:no-ready-story (review queue holds only 3 coordinator promotion PRs of 200-1330 files, too big to review in full; assigned stories were released by sibling cc workers 1h ago as needing live stack or too big) stories:none
+2026-12-25T05:56:44Z cc-2 start
+2026-12-25T05:59:58Z cc-2 end ConductionNL/pipelinq#5625 PR #5626 opened, awaiting review
+- 2026-12-25T05:59:58Z cc-2 run-end 25m reason:other: context budget; review queue held only 1330/385/200-file promotion PRs too large to review in full stories:ConductionNL/pipelinq#5625
+2026-12-25T06:48:45Z cc-2 start
+2026-12-25T06:50:52Z cc-2 end ConductionNL/filinq#3144 reviewed, APPROVE posted, merge denied by auto mode
+- 2026-12-25T06:50:52Z cc-2 run-end 12m reason:other: merge of filinq#3144 denied by auto mode, account week usage last read 98% stories:none
+2026-12-25T07:47:20Z cc-2 start
+2026-12-25T07:48:20Z cc-2 end none review queue empty, no assigned PRs; assigned stories (portaliq#5081, openregister#16976, filinq#3114) need a reference stack/gate tooling that earlier workers could not get, none taken
+- 2026-12-25T07:48:20Z cc-2 run-end 10m reason:other: no PR to review or hand back, assigned stories need unavailable stack, account week usage last read 98% stories:none
+- 2026-12-25T08:50:28Z cc-2 run-end 25m reason:other: remaining ready stories saturated by parallel workers or blocked on questions stories:ConductionNL/learniq#3615

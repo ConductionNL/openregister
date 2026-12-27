@@ -140,3 +140,26 @@
 2026-12-21T17:36:49Z rn-1 end app-hermiq green:yes scenarios:n/a perf:0 sig:7 units
 - 2026-12-21T17:36:49Z rn-1 run-end 3m reason:context-full lanes:app-hermiq
 2026-12-21T18:33:39Z rn-1 budget-stop ?/99
+- 2026-12-26T19:33:40Z rn-1 start
+pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
+- 2026-12-26T19:37:41Z rn-1 end ConductionNL/hermiq#2604 PR #2681, twelve scenarios linked
+- 2026-12-26T19:37:41Z rn-1 run-end 38m reason:other: own PRs waiting on review, review queue empty, took one coverage slice stories:ConductionNL/hermiq#2604
+- 2026-12-26T22:33:00Z rn-1 start
+pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
+- 2026-12-26T22:50:16Z rn-1 end ConductionNL/filinq#3084 PR #3218, licence scenarios tested
+- 2026-12-26T22:50:16Z rn-1 run-end 45m reason:other: review-queue listing hung (killed), took one coverage slice stories:ConductionNL/filinq#3084
+2026-12-26T23:34:22Z rn-1 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
+2026-12-26T23:59:56Z rn-1 end ConductionNL/shillinq#4223 slice PR #4476 (close-without-import link); reviewed 11 PRs (approved: workspace-demo#406, portaliq#5388, pipelinq#5797 #5833 #5819 #5828, thematiq#3842, filinq#3217, buildiq#2667 #2668, decidiq#3308)
+- 2026-12-27T00:03:25Z rn-1 run-end 38m reason:other: review queue empty after 11 approvals; one coverage slice opened (shillinq#4476); launchpad#4658 live check blocked by npm lock mismatch, noted on the story stories:ConductionNL/shillinq#4223,ConductionNL/integriq#5159,ConductionNL/launchpad#4658
+2026-12-27T04:33:44Z rn-1 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
+2026-12-27T04:37:38Z rn-1 end ConductionNL/learniq#3734 PR #3738 role-visibility scenarios rewritten and tested; closed duplicate-handling mistake on openregister#17699 (reopened)
+- 2026-12-27T04:37:38Z rn-1 run-end 20m reason:other: ladder exhausted for sonnet quickly, one story built stories:ConductionNL/learniq#3734
+2026-12-27T05:09:39Z rn-1 end ConductionNL/keepiq#2459 PRs #2589 #2592 #2595 (three refactor slices); ConductionNL/learniq#3734 PR #3738; reviewed 17 PRs (approved: dossiq#10549 #10550, larpinq#1508, learniq#3702 #3708 #3725 #3726 #3728, hermiq#2760 #2762 #2765, keepiq#2563, opencatalogi#3942 promotion; fixed conflict on filinq#3215)
+- 2026-12-27T05:09:39Z rn-1 run-end 40m reason:other: review queue empty and no free buildable story left for sonnet after three keepiq slices; the earlier run-end line at 20m was written by mistake stories:ConductionNL/learniq#3734,ConductionNL/keepiq#2459
+2026-12-27T05:34:01Z rn-1 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
+- 2026-12-27T05:38:53Z rn-1 run-end 25m reason:slice-pr-and-triage stories:ConductionNL/integriq#5159,ConductionNL/portaliq#5264
+2026-12-27T08:05:46Z rn-1 end ConductionNL/hermiq#2604 slice agent-schedule: PR #2783 links the weekday digest scenario
+- 2026-12-27T08:05:46Z rn-1 run-end 40m reason:other: every open PR review was claimed by another worker first, coverage stories mostly saturated; reviewed stackiq#3211, openregister#18424, #18425, #18431; stories:ConductionNL/pipelinq#5728,ConductionNL/hermiq#2604
+2026-12-27T15:34:09Z rn-1 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-27T15:41:11Z rn-1 end ConductionNL/integriq#5551,pipelinq#6201,pipelinq#6202 approved 3 test-only PRs
+2026-12-27T15:41:11Z rn-1 run-end 15m reason:other: stopped early after three reviews, a promotion PR and a story were left untouched stories:none

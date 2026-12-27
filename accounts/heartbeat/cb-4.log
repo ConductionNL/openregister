@@ -61,3 +61,223 @@
 2026-12-21T18:58:21Z cb-4 end app-planninq main green except central release workflow, nothing to do
 2026-12-21T19:03:09Z cb-4 end app-portaliq green:yes (main no failed checks) scenarios:508->507 perf:0 sig:0
 - 2026-12-21T19:03:09Z cb-4 run-end 8m reason:context-full (big package.json/PERF-HANDOFF outputs); remaining portaliq work needs a Playwright stack or a design choice lanes:app-planninq,app-portaliq
+2026-12-21T20:57:25Z cb-4 start
+2026-12-21T20:57:56Z cb-4 end thematiq-css-consolidation waiting on thematiq#3681
+2026-12-21T21:16:44Z cb-4 end app-openregister green:n/a scenarios:n/a perf:0 sig:4 units
+- 2026-12-21T21:16:44Z cb-4 run-end 19m reason:other: first lane waiting on thematiq#3681, one openregister refactor batch pushed (#16616) lanes:thematiq-css-consolidation,app-openregister
+2026-12-21T21:40:43Z cb-4 end app-openregister green:n/a scenarios:n/a perf:0 sig:8 units
+- 2026-12-21T21:40:43Z cb-4 run-end 43m reason:other: thematiq lane waiting, 3 openregister MagicMapper batches pushed lanes:thematiq-css-consolidation,app-openregister
+2026-12-21T21:59:01Z cb-4 start
+2026-12-21T21:59:29Z cb-4 end app-planninq green:yes nothing
+2026-12-21T22:05:27Z cb-4 end app-filinq green:yes scenarios:n/a perf:0 sig:3 units
+- 2026-12-21T22:05:27Z cb-4 run-end 31m reason:other: free lanes taken were small (planninq done, filinq remaining units hard); PR opened lanes:app-planninq,app-filinq
+2026-12-21T22:59:51Z cb-4 start
+2026-12-21T23:32:53Z cb-4 end app-stackiq green:unknown(main CI queued) scenarios:none perf:0 sig:34 units
+2026-12-22T01:58:06Z cb-4 start
+2026-12-22T02:42:32Z cb-4 end or-phpmd-size-2 openregister#16642 ObjectRelationsController TMM 36->ok
+- 2026-12-22T02:42:32Z cb-4 run-end 48m reason:context-full-ish(composer 25m, one class per run) lanes:or-phpmd-size-2
+2026-12-22T04:03:14Z cb-4 start
+2026-12-22T04:05:52Z cb-4 end widget-title-lines-1221 duplicate of #3639, no new work
+2026-12-22T04:09:31Z cb-4 end app-integriq integriq#5016 shipped
+- 2026-12-22T04:09:51Z cb-4 run-end 16m reason:other: remaining free lanes (perf-*, or-phpmd) need a full Nextcloud/composer stack of 12+ min and notes show other workers already on them; integriq#5016 shipped lanes:widget-title-lines-1221,app-larpinq,app-versioniq,app-integriq
+2026-12-22T04:58:16Z cb-4 start
+2026-12-22T05:17:09Z cb-4 end app-decidiq decidiq#3174 22 units CCN<=5, tests 7087 green
+- 2026-12-22T05:17:09Z cb-4 run-end 26m reason:other: ended early to avoid stalling on a long unattended session; context moderate lanes:app-decidiq
+2026-12-22T05:58:39Z cb-4 start
+2026-12-22T06:14:18Z cb-4 end app-hermiq green:yes scenarios:n/a perf:0 sig:0
+- 2026-12-22T06:14:37Z cb-4 run-end 16m reason:other: hermiq main green and its lib classes all tested, only browser coverage and perf/SIG work left (need a stack/opus); other apps' main CI green or just cancelled lanes:app-hermiq
+2026-12-22T06:57:55Z cb-4 start
+2026-12-22T07:17:57Z cb-4 end launchpad-flaky-specs-1222 draft launchpad#4608, flaky not reproducible in cloud
+- 2026-12-22T07:17:57Z cb-4 run-end 55m reason:tool-limit (full-suite load run exceeded 15 min, lane unverifiable in cloud) lanes:launchpad-flaky-specs-1222
+2026-12-22T08:57:06Z cb-4 start
+2026-12-22T08:57:55Z cb-4 end app-larpinq green:yes scenarios:none perf:0 sig:0
+2026-12-22T08:58:26Z cb-4 end app-planninq green:yes scenarios:none perf:0 sig:0
+- 2026-12-22T08:58:26Z cb-4 run-end 14m reason:other: remaining app lanes are DONE-with-nothing-buildable (perf lanes waiting on nextcloud-vue/OR), leased, or recently checked; stopped to save budget lanes:app-larpinq,app-planninq
+2026-12-22T10:59:16Z cb-4 start
+2026-12-22T10:59:57Z cb-4 end app-launchpad green:yes nothing to do
+2026-12-22T11:00:23Z cb-4 end app-thematiq green:yes nothing to do
+- 2026-12-22T11:00:23Z cb-4 run-end 14m reason:other: launchpad and thematiq both green with no conflicting PRs and no stack in this env for coverage work; stopped early lanes:app-launchpad,app-thematiq
+2026-12-22T11:57:51Z cb-4 start
+2026-12-22T12:17:34Z cb-4 end app-stackiq green:yes scenarios:0 perf:0 sig:about 40 units (stackiq#2941)
+- 2026-12-22T12:17:34Z cb-4 run-end 26m reason:context-full lanes:app-stackiq
+2026-12-22T12:59:00Z cb-4 start
+2026-12-22T13:30:00Z cb-4 end app-opencatalogi opencatalogi#3839 sig:~70 units split
+- 2026-12-22T13:29:24Z cb-4 run-end 33m reason:context-full lanes:app-opencatalogi
+2026-12-22T14:58:30Z cb-4 start
+2026-12-22T14:59:07Z cb-4 end app-dossiq green:main blocked on #10168 scenarios:none perf:0 sig:0
+2026-12-22T15:58:14Z cb-4 start
+2026-12-22T16:00:18Z cb-4 end app-keepiq green:yes scenarios:n/a perf:0 sig:1 unit
+2026-12-22T16:58:30Z cb-4 start
+2026-12-22T17:02:24Z cb-4 end app-shillinq green:yes scenarios:n/a perf:0 sig:8 units
+- 2026-12-22T17:02:24Z cb-4 run-end 20m reason:context-full lanes:app-shillinq
+2026-12-22T17:58:37Z cb-4 start
+2026-12-22T18:00:00Z cb-4 end app-openregister no code, saturated
+2026-12-22T18:34:23Z cb-4 end app-decidiq green:not-checked scenarios:n/a perf:0 sig:28 units (decidiq#3187)
+- 2026-12-22T18:34:31Z cb-4 run-end 37m reason:other: app-openregister saturated (no free decision-free work), app-decidiq goal 4 pushed in 8 batches, no further app lane started with under 10 minutes left lanes:app-openregister,app-decidiq
+2026-12-22T19:58:33Z cb-4 start
+2026-12-22T19:59:39Z cb-4 end app-integriq green:n/a scenarios:0 perf:0 sig:0 (#4975 unblocked)
+- 2026-12-22T19:59:39Z cb-4 run-end 10m reason:other: only unblock work done, run stopped early lanes:app-integriq
+2026-12-22T20:57:55Z cb-4 start
+2026-12-22T21:02:34Z cb-4 end app-keepiq green:yes scenarios:0 perf:0 sig:1
+2026-12-22T21:57:22Z cb-4 start
+2026-12-22T21:57:47Z cb-4 end perf-portaliq nothing to build
+2026-12-22T21:57:57Z cb-4 app-hermiq saturated per notes, took app-humaniq
+2026-12-22T23:58:27Z cb-4 start
+2026-12-22T23:59:46Z cb-4 end app-learniq short check, no code, main green, 285 uncovered need stack
+- 2026-12-22T23:59:46Z cb-4 run-end 17m reason:other: only app-learniq was free, its remaining coverage needs a 12-minute stack plus UI tests; stopped without code rather than mark scenarios as excluded without proof lanes:app-learniq
+2026-12-23T00:59:12Z cb-4 start
+2026-12-23T01:00:08Z cb-4 end app-keepiq green:yes scenarios:n/a perf:0 sig:0
+- 2026-12-23T01:00:08Z cb-4 run-end 0m reason:other: all app lanes checked, saturated/leased or just run by others, nothing free to change lanes:app-keepiq
+2026-12-23T01:57:17Z cb-4 start
+2026-12-23T02:57:02Z cb-4 start
+2026-12-23T02:59:44Z cb-4 end app-thematiq patch saved, push refused
+2026-12-23T03:00:56Z cb-4 end app-thematiq thematiq#3714
+2026-12-23T03:57:02Z cb-4 start
+2026-12-23T04:58:01Z cb-4 start
+2026-12-23T05:09:13Z cb-4 end app-shillinq shillinq#4158 recovered orphaned commits, 88->69 lizard
+2026-12-23T05:09:57Z cb-4 run-end
+2026-12-23T05:58:04Z cb-4 start
+2026-12-23T05:58:39Z cb-4 end conduction-boards-gap-1217 waiting on Image dispatch
+- 2026-12-23T05:58:39Z cb-4 run-end 8m reason:other: only free sonnet lanes were app-/perf-/cov- stack lanes and the one taken is blocked on an Image dispatch; context kept small, no code changed lanes:conduction-boards-gap-1217
+2026-12-23T06:58:23Z cb-4 start
+2026-12-23T07:03:46Z cb-4 end app-shillinq #4161 12 CCN units refactored, 68->58
+2026-12-23T07:57:27Z cb-4 start
+2026-12-23T07:58:06Z cb-4 end app-larpinq green:scheduled-run-only-red scenarios:- perf:0 sig:0
+- 2026-12-23T07:58:06Z cb-4 run-end 8m reason:other: all free app lanes saturated per notes (larpinq checked, rest taken or saturated within the last hours), no free actionable work lanes:app-larpinq
+2026-12-23T08:58:28Z cb-4 start
+2026-12-23T08:58:52Z cb-4 idle: every free sonnet app/perf lane saturated per notes or on the six main-green repos (rule 0)
+- 2026-12-23T08:58:52Z cb-4 run-end 4m reason:other: all free sonnet lanes saturated per app-state notes (10+ workers released them today), remaining items are spec drifts or need harness; nothing coded lanes:none
+2026-12-23T09:58:20Z cb-4 start
+2026-12-23T09:58:27Z cb-4 idle: free lanes are openregister/dossiq/integriq/portaliq (rule 0, laptop owns main-green) or saturated per notes (thematiq-css examined 09:12Z, no change)
+- 2026-12-23T09:58:27Z cb-4 run-end 2m reason:other: all remaining free lanes are on rule-0 mains or saturated per app-state notes lanes:none
+2026-12-23T11:59:01Z cb-4 start
+2026-12-23T12:04:32Z cb-4 end app-keepiq green:n/a scenarios:covered 141->138 perf:0 sig:0
+- 2026-12-23T12:04:32Z cb-4 run-end 20m reason:other: remaining keepiq gate-19 items are browser/extension/spec-drift, sandbox clock unreliable lanes:app-thematiq(released),app-keepiq(#2412)
+2026-12-23T12:58:12Z cb-4 start
+2026-12-23T13:20:09Z cb-4 end app-portaliq portaliq#5006 gate-19 425->423
+2026-12-23T13:58:23Z cb-4 start
+2026-12-23T14:00:20Z cb-4 end app-shillinq green:laptop scenarios:1607->1594 perf:0 sig:0
+- 2026-12-23T14:00:20Z cb-4 run-end 25m reason:context-full lanes:app-shillinq
+2026-12-23T14:58:23Z cb-4 start
+2026-12-23T15:02:27Z cb-4 end app-keepiq keepiq#2418 sig 2 units
+2026-12-23T15:58:08Z cb-4 start
+2026-12-23T16:18:35Z cb-4 end app-pipelinq green:n/a scenarios:covered 1938->1916 perf:0 sig:0
+2026-12-23T17:00:26Z cb-4 start
+2026-12-23T17:31:40Z cb-4 end app-pipelinq green:laptop-owned scenarios:covered 1911->1897 perf:0 sig:0
+2026-12-23T17:57:59Z cb-4 start
+2026-12-23T17:59:57Z cb-4 end app-launchpad refused push
+2026-12-23T19:57:41Z cb-4 start
+2026-12-23T19:59:48Z cb-4 end app-stackiq green:yes scenarios:n/a perf:0 sig:1 unit
+- 2026-12-23T19:59:48Z cb-4 run-end ~25m reason:other: context budget nearly spent by the very large instruction context; one SIG PR pushed lanes:app-stackiq
+- 2026-12-23T20:00:49Z cb-4 run-end ~9m reason:context-full (very large instruction context) lanes:app-stackiq
+2026-12-23T22:59:01Z cb-4 start
+2026-12-23T22:59:53Z cb-4 sonnet run-end 8m reason:other: free app lanes reduced to stack-only Playwright, spec drift or Opus-only build; no honest sonnet-sized candidate lanes:app-humaniq
+2026-12-23T23:57:30Z cb-4 start
+2026-12-23T23:58:41Z cb-4 end app-launchpad nothing free: all reds have owner PRs
+2026-12-24T00:58:35Z cb-4 start
+2026-12-24T01:06:59Z cb-4 end app-hermiq green:covered scenarios:n/a perf:0 sig:~17 units (hermiq#2579)
+2026-12-24T01:57:32Z cb-4 start
+2026-12-24T02:59:05Z cb-4 start
+2026-12-24T02:59:45Z cb-4 end app-openregister green:covered scenarios:n/a perf:0 sig:0 (4 stale PRs WITHDRAWN)
+2026-12-24T03:57:31Z cb-4 start
+2026-12-24T04:58:31Z cb-4 start
+2026-12-24T04:58:53Z cb-4 end app-hermiq saturated, no code
+2026-12-24T05:58:35Z cb-4 start
+2026-12-24T05:59:07Z cb-4 end app-learniq saturated, switching
+2026-12-24T06:58:47Z cb-4 start
+2026-12-24T07:57:55Z cb-4 start
+2026-12-24T08:00:24Z cb-4 end app-pipelinq pipelinq#5596 3 SIG units
+2026-12-24T08:58:16Z cb-4 start
+2026-12-24T09:51:53Z cb-4 end or-schema-sources-l7 check:strict timed out at 30m, nothing pushed; next run: run phpcs/phpmd/psalm/phpstan separately
+- 2026-12-24T09:51:53Z cb-4 run-end 55m reason:other: composer check:strict exceeded the 30m background limit on or-schema-sources-l7; split the gates next run lanes:or-schema-sources-l7
+2026-12-24T09:57:28Z cb-4 start
+2026-12-24T09:59:02Z cb-4 end ConductionNL/.github#1184,#1185,nextcloud-vue#3662 no code: all released (already measured / needs live demo sweep)
+- 2026-12-24T09:59:02Z cb-4 run-end 3m reason:no-ready-story stories:ConductionNL/.github#1184,ConductionNL/.github#1185,ConductionNL/nextcloud-vue#3662
+2026-12-24T10:58:51Z cb-4 start
+2026-12-24T10:59:43Z cb-4 end ConductionNL/thematiq#3742 released: predecessor PR #3728 open, needs rendered stack
+- 2026-12-24T10:59:43Z cb-4 run-end 8m reason:no-ready-story stories:ConductionNL/thematiq#3742
+2026-12-24T11:58:23Z cb-4 start
+- 2026-12-24T12:18:14Z cb-4 end ConductionNL/dossiq#10351 specs fixed, pushed @6638592c, released
+- 2026-12-24T12:18:14Z cb-4 run-end 40m reason:other: remaining ready stories blocked or already worked stories:ConductionNL/dossiq#10351
+2026-12-24T14:58:16Z cb-4 start
+- 2026-12-24T15:08:22Z cb-4 end reviews ConductionNL/decidiq#3245 APPROVE, ConductionNL/openregister#17065 APPROVE; no buildable ready story (perf/promotion stories blocked, rest claimed or measured today)
+- 2026-12-24T15:08:22Z cb-4 run-end 30m reason:no-ready-story stories:none
+2026-12-24T15:58:31Z cb-4 start
+2026-12-24T16:58:40Z cb-4 start
+2026-12-24T17:20:00Z cb-4 end ConductionNL/filinq#3091 reviewed+merged; integriq#5202 review post/merge blocked by auto mode
+- 2026-12-24T17:20:00Z cb-4 run-end 22m reason:other: auto mode blocked review post+merge of integriq#5202 stories:none
+2026-12-24T17:58:39Z cb-4 start
+2026-12-24T18:03:37Z cb-4 end ConductionNL/filinq#3093,#3094,#3092 reviewed+merged; integriq#5202 approved, merge blocked by auto mode (left for merge round); openregister#16570 left for merge round (checks running)
+- 2026-12-24T18:03:37Z cb-4 run-end 19m reason:other: auto mode blocked review-queue merge of integriq#5202; no stories built stories:none
+2026-12-24T18:58:21Z cb-4 start
+2026-12-24T18:59:36Z cb-4 end none openregister#16570 approved, merge blocked by auto mode (left for merge round); no stories built
+- 2026-12-24T18:59:36Z cb-4 run-end 6m reason:other: auto mode blocked review-queue merge of openregister#16570; assigned stories need a live Nextcloud stack, none built stories:none
+2026-12-24T19:59:07Z cb-4 start
+2026-12-24T20:01:57Z cb-4 end ConductionNL/stackiq#3042 reviewed APPROVE (merge refused: needs-review, left for round)
+- 2026-12-24T20:01:57Z cb-4 run-end 12m reason:other: remaining review-queue PRs too large (>1500 lines) to review in full; own PR openregister#16570 merge left for round (exit 5) stories:none
+2026-12-24T20:58:12Z cb-4 start
+2026-12-24T21:03:21Z cb-4 end ConductionNL/keepiq#2472,dossiq#10388 reviewed APPROVE and merged; openregister#17069 review post+merge blocked by auto mode classifier (left unposted); stackiq#3041 nothing to build, released
+- 2026-12-24T21:03:21Z cb-4 run-end 13m reason:other: auto mode blocked the openregister#17069 approve+merge; remaining queue PRs >1500 lines or promotions stories:stackiq#3041
+2026-12-24T21:58:37Z cb-4 start
+- 2026-12-24T21:59:47Z cb-4 run-end 6m reason:other: auto mode classifier denied review-queue.py merge for openregister#16570; no merges possible stories:none
+2026-12-24T22:58:19Z cb-4 start
+- 2026-12-24T22:59:07Z cb-4 run-end 6m reason:other: auto mode classifier denied review-queue.py merge for openregister#16570 (accepted, approved); no merges possible stories:none
+2026-12-24T23:58:41Z cb-4 start
+2026-12-25T00:01:13Z cb-4 end review humaniq#1758, filinq#3129 approved; merges left to coordinator round (merge action denied by auto mode)
+- 2026-12-25T00:01:13Z cb-4 run-end 8m reason:other: auto mode denied review-queue merge; reviews posted stories:none
+2026-12-25T00:58:02Z cb-4 start
+2026-12-25T01:00:09Z cb-4 end review integriq#5217 approved; openregister#16570 accepted but merge denied by auto mode, left to coordinator round
+- 2026-12-25T01:00:09Z cb-4 run-end 12m reason:other: auto mode denied review-queue merge; review posted stories:none
+2026-12-25T01:58:07Z cb-4 start
+2026-12-25T01:59:44Z cb-4 end ConductionNL/integriq#5219 reviewed APPROVE, merge not run (auto mode denied review-queue merge)
+- 2026-12-25T01:59:44Z cb-4 run-end 12m reason:other: auto mode denied review-queue merge; stopped after one review stories:none
+2026-12-25T02:58:20Z cb-4 start
+2026-12-25T02:59:11Z cb-4 end ConductionNL/openregister#16570 approved+accepted, merge not run (auto mode denied review-queue merge)
+- 2026-12-25T02:59:11Z cb-4 run-end 8m reason:other: auto mode denied review-queue merge again; stopped stories:none
+2026-12-25T03:59:11Z cb-4 start
+2026-12-25T04:05:42Z cb-4 end ConductionNL/filinq#3109 partial: takeBatch refactored, PR #3141; reviewed+merged thematiq#3769 portaliq#5176 integriq#5222, CHANGES on shillinq#4166
+- 2026-12-25T04:05:42Z cb-4 run-end 18m reason:other: remaining review queue is three 200-1300 file promotion PRs, too large for a full review; story filinq#3109 partly done, released stories:ConductionNL/filinq#3109
+2026-12-25T04:58:39Z cb-4 start
+2026-12-25T05:01:00Z cb-4 end none no story built: 3672/3674 already have PRs (own account), 10349 needs memcache stack, 3113 covered by cb-7
+- 2026-12-25T05:01:00Z cb-4 run-end 17m reason:other: review queue holds only oversize promotion PRs and PRs by own account; ready stories already have PRs or need a bench stack stories:none
+- 2026-12-25T06:04:39Z cb-4 end ConductionNL/nextcloud-vue#3674 duplicate of #3675, released; merge of openregister#16570 denied by auto mode
+- 2026-12-25T06:04:39Z cb-4 run-end 12m reason:other: merge denied by auto mode, story already had a PR stories:ConductionNL/nextcloud-vue#3674
+2026-12-25T06:59:06Z cb-4 start
+- 2026-12-25T07:01:12Z cb-4 run-end 12m reason:other: review post/merge of decidiq#3250 denied by auto-mode classifier; claim-review left open stories:ConductionNL/decidiq#3250
+2026-12-25T07:58:14Z cb-4 start
+2026-12-25T08:04:18Z cb-4 end ConductionNL/dossiq#10409 review not posted (action blocked by safety check); reviewed+merged dossiq#10414, launchpad#4720
+- 2026-12-25T08:04:18Z cb-4 run-end 12m reason:other: auto mode blocked review post/merge on dossiq#10409 stories:none
+2026-12-25T08:58:48Z cb-4 start
+2026-12-25T09:02:29Z cb-4 end ConductionNL/dossiq#10409, keepiq#2491 approved; merge blocked by auto mode, left to merge round
+- 2026-12-25T09:02:29Z cb-4 run-end 8m reason:other: auto mode blocked 'review-queue.py merge' (approved PRs left for merge round) stories:none
+2026-12-25T09:58:15Z cb-4 start
+- 2026-12-25T10:00:20Z cb-4 run-end 3m reason:other: auto mode blocked 'review-queue.py merge' on openregister#16570 (approved+accepted, left to merge round) stories:none
+2026-12-25T10:58:15Z cb-4 start
+- 2026-12-25T11:02:28Z cb-4 run-end 14m reason:other: auto mode blocked 'review-queue.py merge' (openregister#16630) and 'post' (design-system#30 approve, build verified); review unclaimed stories:none
+2026-12-25T11:57:30Z cb-4 start
+2026-12-25T12:01:45Z cb-4 end none duplicate of cb-8 PR shillinq#4275 dropped; workspace-demo#388 start condition unmet; merges blocked by auto mode
+- 2026-12-25T12:01:45Z cb-4 run-end 15m reason:other: auto mode blocked 'review-queue.py merge' (openregister#16570); no buildable story (workspace-demo#388 waits on siblings, shillinq#4274 already built as #4275) stories:none
+2026-12-25T12:57:25Z cb-4 start
+2026-12-25T13:06:18Z cb-4 end none review of learniq#3311 not posted: auto mode blocked review-queue.py post
+- 2026-12-25T13:06:18Z cb-4 run-end 12m reason:other: auto mode blocked 'review-queue.py post' APPROVE on learniq#3311; claim released stories:none
+2026-12-25T13:58:33Z cb-4 start
+2026-12-25T14:02:20Z cb-4 end none review post blocked by auto mode on hermiq#2607; claim released
+- 2026-12-25T14:02:20Z cb-4 run-end 5m reason:other: auto mode blocked review-queue.py post APPROVE (second run in a row) stories:none
+2026-12-25T14:58:21Z cb-4 start
+2026-12-25T15:02:00Z cb-4 end ConductionNL/integriq#5129,ConductionNL/portaliq#5070 reviewed both (superseded by main, CHANGES posted)
+- 2026-12-25T15:02:00Z cb-4 run-end 20m reason:other: reviewed the two conflicting PRs (both superseded); remaining assigned stories already have PRs; week budget at 97% stories:none
+2026-12-25T15:58:33Z cb-4 start
+2026-12-25T16:14:05Z cb-4 end ConductionNL/integriq#5238 PR #5255 fixes three PHPUnit tests on the test-coverage promotion; ConductionNL/shillinq#4272 PR #4278 fixes the sig-maintainability gate finding
+- 2026-12-25T16:14:05Z cb-4 run-end 20m reason:other: state-branch git fetch and claim commands hung, stopped early stories:ConductionNL/integriq#5238,ConductionNL/shillinq#4272
+2026-12-25T16:58:31Z cb-4 budget-stop n/a/99
+2026-12-25T17:57:56Z cb-4 start
+2026-12-25T18:00:56Z cb-4 end ConductionNL/portaliq#5069 resolved version conflicts with main, accepted openregister#17018
+- 2026-12-25T18:00:56Z cb-4 run-end 8m reason:other: budget row stale, week at 99% so stopped after assigned PRs stories:ConductionNL/portaliq#5069,ConductionNL/openregister#17018
+2026-12-25T18:57:35Z cb-4 start
+2026-12-25T19:00:09Z cb-4 end - no buildable story: assigned PRs red on Hydra Gates (main skips it, QUESTION open), review queue empty, ready stories need the reference stack
+- 2026-12-25T19:00:09Z cb-4 run-end 9m reason:other: no buildable story stories:none
+2026-12-25T19:57:52Z cb-4 start
+2026-12-25T19:57:52Z cb-4 budget-stop n/a/99
+- 2026-12-25T19:57:52Z cb-4 run-end 0m reason:budget-stop week 99% stories:
+2026-12-25T20:58:36Z cb-4 start
+- 2026-12-25T21:00:40Z cb-4 run-end 6m reason:other: account week usage 99% (USAGE row 51 min old, so ignorable by the letter, but the account is almost out); assigned PRs checked, their reds are inherited from main and tracked in #17141/#17088; review queue empty stories:

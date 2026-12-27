@@ -1,84 +1,465 @@
-# PRs the pool merge held at 2026-12-21T18:26:01Z: <repo>#<n> <reason>. Rewritten every run; red-pr lanes fix these.
-buildiq#2539 new red: PHP Quality (phpcs) PHP Quality (phpstan) PHP Quality (psalm) PHPUnit (PHP 8.4, NC stable35, pgsql);
-decidiq#3138 new red: Frontend Tests (unit) PHP Quality (phpstan);
-dossiq#10150 new red: PHP Quality (phpcs);
-dossiq#10170 new red: Frontend Check (format) Frontend Tests (unit) Install packages on a clean instance PHP Quality (phpcs);
-filinq#2988 new red: PHP Quality (phpcs) PHP Quality (phpstan) PHPUnit (PHP 8.4, NC stable35, pgsql);
-filinq#2992 new red: Hydra Gates;
-hermiq#2516 new red: PHPUnit (PHP 8.4, NC stable35, pgsql);
-hermiq#2521 new red: PHP Quality (phpcs) PHP Quality (phpstan) PHP Quality (psalm) Security (composer) Vue Quality (eslint) lint-check;
+# PRs the pool merge held at 2026-12-27T15:47:56Z: <repo>#<n> <reason>. Rewritten every run; red-PR stories fix these.
+buildiq#2366 new red: E2E Tests (Playwright) Frontend Check (format) Integration Tests (Newman) PHPUnit (PHP 8.3, NC stable32, pgsql) PHPUnit (PHP 8.3, NC stable33, pgsql) PHPUnit (PHP 8.3, NC stable34, pgsql) PHPUnit (PHP 8.3, NC stable35, pgsql) PHPUnit (PHP 8.4, NC stable32, pgsql) PHPUnit (PHP 8.4, NC stable33, pgsql) PHPUnit (PHP 8.4, NC stable34, pgsql) PHPUnit (PHP 8.4, NC stable35, pgsql);
+decidiq#3068 new red: E2E Tests (Playwright) Integration Tests (Newman) Vue Quality (eslint) lint-check;
+decidiq#3218 not mergeable (CONFLICTING)
+decidiq#3269 new red: PHP Quality (phpstan);
+decidiq#3323 not mergeable (CONFLICTING)
+decidiq#3324 not mergeable (CONFLICTING)
+dossiq#10170 new red: Frontend Tests (unit);
+dossiq#10418 new red: Frontend Tests (unit);
+dossiq#10506 not mergeable (CONFLICTING)
+dossiq#10530 not mergeable (CONFLICTING)
+dossiq#10556 not mergeable (CONFLICTING)
+dossiq#10557 not mergeable (CONFLICTING)
+dossiq#10569 not mergeable (CONFLICTING)
+dossiq#10572 not mergeable (CONFLICTING)
+dossiq#10603 not mergeable (CONFLICTING)
+filinq#3265 not mergeable (CONFLICTING)
+filinq#3267 not mergeable (CONFLICTING)
+filinq#3268 not mergeable (CONFLICTING)
+filinq#3276 not mergeable (CONFLICTING)
+hermiq#2331 new red: E2E Tests (Playwright) Hydra Gates Integration Tests (Newman) PHP Quality (phpstan) PHP Quality (psalm) PHPUnit (PHP 8.4, NC stable35, pgsql) REUSE compliance Security (composer);
+hermiq#2335 new red: E2E Tests (Playwright) Hydra Gates Integration Tests (Newman) PHP Quality (phpstan) PHP Quality (psalm) PHPUnit (PHP 8.4, NC stable35, pgsql) Security (composer);
+hermiq#2336 new red: E2E Tests (Playwright) Hydra Gates Integration Tests (Newman) PHP Quality (phpstan) PHP Quality (psalm) PHPUnit (PHP 8.4, NC stable35, pgsql) Security (composer);
 hermiq#2525 new red: PHPUnit (PHP 8.4, NC stable35, pgsql);
-hermiq#2527 new red: Hydra Gates PHPUnit (PHP 8.4, NC stable35, pgsql) Security (composer);
-humaniq#1649 new red: PHP Quality (phpstan) PHPUnit (PHP 8.4, NC stable35, pgsql);
-humaniq#1651 new red: Hydra Gates PHPUnit (PHP 8.4, NC stable35, pgsql);
-humaniq#1655 new red: Hydra Gates Security (composer);
-humaniq#1658 new red: Hydra Gates Security (composer);
-integriq#4971 new red: PHP Quality (phpcs) PHP Quality (phpstan);
-integriq#4972 new red: Frontend Check (check:l10n-js);
-integriq#4975 new red: Security (composer);
-integriq#4978 new red: Security (composer);
-integriq#4995 new red: PHP Quality (phpstan);
-keepiq#2360 new red: PHP Quality (phpstan) PHPUnit (PHP 8.4, NC stable35, mysql) PHPUnit (PHP 8.4, NC stable35, pgsql) PHPUnit (PHP 8.4, NC stable35, sqlite);
-keepiq#2361 new red: Security (composer);
-larpinq#1408 new red: Frontend Check (format) PHPUnit (PHP 8.4, NC stable35, pgsql);
-launchpad#4577 new red: PHP Quality (phpmd) PHP Quality (phpstan) PHP Quality (psalm);
-learniq#3521 new red: PHP Quality (phpstan) PHPUnit (PHP 8.4, NC stable35, pgsql);
-opencatalogi#3818 new red: PHP Quality (phpcs) PHP Quality (phpmd) PHP Quality (phpstan) PHP Quality (psalm) PHPUnit (PHP 8.4, NC stable35, pgsql);
-openregister#16482 new red: PHPUnit (PHP 8.4, NC stable35, mysql, shard 1 of 4) PHPUnit (PHP 8.4, NC stable35, mysql, shard 2 of 4) PHPUnit (PHP 8.4, NC stable35, mysql, shard 4 of 4) PHPUnit (PHP 8.4, NC stable35, pgsql, shard 1 of 4) PHPUnit (PHP 8.4, NC stable35, pgsql, shard 2 of 4) PHPUnit (PHP 8.4, NC stable35, pgsql, shard 4 of 4) PHPUnit (PHP 8.4, NC stable35, sqlite, shard 1 of 4) PHPUnit (PHP 8.4, NC stable35, sqlite, shard 2 of 4) PHPUnit (PHP 8.4, NC stable35, sqlite, shard 4 of 4);
-openregister#16493 new red: PHPUnit (PHP 8.4, NC stable35, mysql, shard 1 of 4) PHPUnit (PHP 8.4, NC stable35, mysql, shard 4 of 4) PHPUnit (PHP 8.4, NC stable35, pgsql, shard 1 of 4) PHPUnit (PHP 8.4, NC stable35, pgsql, shard 4 of 4) PHPUnit (PHP 8.4, NC stable35, sqlite, shard 1 of 4) PHPUnit (PHP 8.4, NC stable35, sqlite, shard 4 of 4);
-openregister#16501 new red: PHPUnit (PHP 8.4, NC stable35, mysql, shard 1 of 4) PHPUnit (PHP 8.4, NC stable35, mysql, shard 2 of 4) PHPUnit (PHP 8.4, NC stable35, mysql, shard 4 of 4) PHPUnit (PHP 8.4, NC stable35, pgsql, shard 1 of 4) PHPUnit (PHP 8.4, NC stable35, pgsql, shard 2 of 4) PHPUnit (PHP 8.4, NC stable35, pgsql, shard 4 of 4) PHPUnit (PHP 8.4, NC stable35, sqlite, shard 1 of 4) PHPUnit (PHP 8.4, NC stable35, sqlite, shard 2 of 4) PHPUnit (PHP 8.4, NC stable35, sqlite, shard 4 of 4);
-openregister#16502 new red: PHPUnit (PHP 8.4, NC stable35, mysql, shard 1 of 4) PHPUnit (PHP 8.4, NC stable35, mysql, shard 2 of 4) PHPUnit (PHP 8.4, NC stable35, mysql, shard 4 of 4) PHPUnit (PHP 8.4, NC stable35, pgsql, shard 1 of 4) PHPUnit (PHP 8.4, NC stable35, pgsql, shard 2 of 4) PHPUnit (PHP 8.4, NC stable35, pgsql, shard 4 of 4) PHPUnit (PHP 8.4, NC stable35, sqlite, shard 1 of 4) PHPUnit (PHP 8.4, NC stable35, sqlite, shard 2 of 4) PHPUnit (PHP 8.4, NC stable35, sqlite, shard 4 of 4);
-openregister#16506 new red: PHPUnit (PHP 8.4, NC stable35, mysql, shard 1 of 4) PHPUnit (PHP 8.4, NC stable35, mysql, shard 4 of 4) PHPUnit (PHP 8.4, NC stable35, pgsql, shard 1 of 4) PHPUnit (PHP 8.4, NC stable35, pgsql, shard 4 of 4) PHPUnit (PHP 8.4, NC stable35, sqlite, shard 1 of 4) PHPUnit (PHP 8.4, NC stable35, sqlite, shard 4 of 4);
-openregister#16507 new red: PHPUnit (PHP 8.4, NC stable35, mysql, shard 1 of 4) PHPUnit (PHP 8.4, NC stable35, mysql, shard 4 of 4) PHPUnit (PHP 8.4, NC stable35, pgsql, shard 1 of 4) PHPUnit (PHP 8.4, NC stable35, pgsql, shard 4 of 4) PHPUnit (PHP 8.4, NC stable35, sqlite, shard 1 of 4) PHPUnit (PHP 8.4, NC stable35, sqlite, shard 4 of 4);
-openregister#16508 new red: PHPUnit (PHP 8.4, NC stable35, mysql, shard 1 of 4) PHPUnit (PHP 8.4, NC stable35, mysql, shard 2 of 4) PHPUnit (PHP 8.4, NC stable35, pgsql, shard 1 of 4) PHPUnit (PHP 8.4, NC stable35, pgsql, shard 2 of 4) PHPUnit (PHP 8.4, NC stable35, sqlite, shard 1 of 4) PHPUnit (PHP 8.4, NC stable35, sqlite, shard 2 of 4);
-openregister#16511 new red: PHPUnit (PHP 8.4, NC stable35, mysql, shard 1 of 4) PHPUnit (PHP 8.4, NC stable35, mysql, shard 2 of 4) PHPUnit (PHP 8.4, NC stable35, mysql, shard 4 of 4) PHPUnit (PHP 8.4, NC stable35, pgsql, shard 1 of 4) PHPUnit (PHP 8.4, NC stable35, pgsql, shard 2 of 4) PHPUnit (PHP 8.4, NC stable35, pgsql, shard 4 of 4) PHPUnit (PHP 8.4, NC stable35, sqlite, shard 1 of 4) PHPUnit (PHP 8.4, NC stable35, sqlite, shard 2 of 4) PHPUnit (PHP 8.4, NC stable35, sqlite, shard 4 of 4);
-openregister#16517 new red: PHPUnit (PHP 8.4, NC stable35, mysql, shard 1 of 4) PHPUnit (PHP 8.4, NC stable35, pgsql, shard 1 of 4) PHPUnit (PHP 8.4, NC stable35, sqlite, shard 1 of 4);
-openregister#16519 new red: PHPUnit (PHP 8.4, NC stable35, mysql, shard 1 of 4) PHPUnit (PHP 8.4, NC stable35, pgsql, shard 1 of 4) PHPUnit (PHP 8.4, NC stable35, sqlite, shard 1 of 4);
-openregister#16521 new red: PHPUnit (PHP 8.4, NC stable35, mysql, shard 1 of 4) PHPUnit (PHP 8.4, NC stable35, mysql, shard 2 of 4) PHPUnit (PHP 8.4, NC stable35, mysql, shard 4 of 4) PHPUnit (PHP 8.4, NC stable35, pgsql, shard 1 of 4) PHPUnit (PHP 8.4, NC stable35, pgsql, shard 2 of 4) PHPUnit (PHP 8.4, NC stable35, pgsql, shard 4 of 4) PHPUnit (PHP 8.4, NC stable35, sqlite, shard 1 of 4) PHPUnit (PHP 8.4, NC stable35, sqlite, shard 2 of 4) PHPUnit (PHP 8.4, NC stable35, sqlite, shard 4 of 4);
-openregister#16524 new red: Frontend Coverage PHPUnit (PHP 8.4, NC stable35, mysql, shard 1 of 4) PHPUnit (PHP 8.4, NC stable35, pgsql, shard 1 of 4) PHPUnit (PHP 8.4, NC stable35, sqlite, shard 1 of 4);
-openregister#16531 new red: PHPUnit (PHP 8.4, NC stable35, mysql, shard 1 of 4) PHPUnit (PHP 8.4, NC stable35, mysql, shard 4 of 4) PHPUnit (PHP 8.4, NC stable35, pgsql, shard 1 of 4) PHPUnit (PHP 8.4, NC stable35, pgsql, shard 4 of 4) PHPUnit (PHP 8.4, NC stable35, sqlite, shard 1 of 4) PHPUnit (PHP 8.4, NC stable35, sqlite, shard 4 of 4);
-openregister#16534 new red: PHPUnit (PHP 8.4, NC stable35, mysql, shard 1 of 4) PHPUnit (PHP 8.4, NC stable35, pgsql, shard 1 of 4) PHPUnit (PHP 8.4, NC stable35, sqlite, shard 1 of 4);
-openregister#16545 new red: PHPUnit (PHP 8.4, NC stable35, mysql, shard 2 of 4) PHPUnit (PHP 8.4, NC stable35, mysql, shard 4 of 4) PHPUnit (PHP 8.4, NC stable35, pgsql, shard 2 of 4) PHPUnit (PHP 8.4, NC stable35, pgsql, shard 4 of 4) PHPUnit (PHP 8.4, NC stable35, sqlite, shard 2 of 4) PHPUnit (PHP 8.4, NC stable35, sqlite, shard 4 of 4);
-openregister#16549 new red: PHPUnit (PHP 8.4, NC stable35, mysql, shard 1 of 4) PHPUnit (PHP 8.4, NC stable35, mysql, shard 2 of 4) PHPUnit (PHP 8.4, NC stable35, mysql, shard 4 of 4) PHPUnit (PHP 8.4, NC stable35, pgsql, shard 1 of 4) PHPUnit (PHP 8.4, NC stable35, pgsql, shard 2 of 4) PHPUnit (PHP 8.4, NC stable35, pgsql, shard 4 of 4) PHPUnit (PHP 8.4, NC stable35, sqlite, shard 1 of 4) PHPUnit (PHP 8.4, NC stable35, sqlite, shard 2 of 4) PHPUnit (PHP 8.4, NC stable35, sqlite, shard 4 of 4);
-openregister#16552 new red: PHPUnit (PHP 8.4, NC stable35, mysql, shard 1 of 4) PHPUnit (PHP 8.4, NC stable35, mysql, shard 2 of 4) PHPUnit (PHP 8.4, NC stable35, mysql, shard 4 of 4) PHPUnit (PHP 8.4, NC stable35, pgsql, shard 1 of 4) PHPUnit (PHP 8.4, NC stable35, pgsql, shard 2 of 4) PHPUnit (PHP 8.4, NC stable35, pgsql, shard 4 of 4) PHPUnit (PHP 8.4, NC stable35, sqlite, shard 1 of 4) PHPUnit (PHP 8.4, NC stable35, sqlite, shard 2 of 4) PHPUnit (PHP 8.4, NC stable35, sqlite, shard 4 of 4);
-openregister#16553 new red: PHPUnit (PHP 8.4, NC stable35, mysql, shard 1 of 4) PHPUnit (PHP 8.4, NC stable35, mysql, shard 2 of 4) PHPUnit (PHP 8.4, NC stable35, mysql, shard 4 of 4) PHPUnit (PHP 8.4, NC stable35, pgsql, shard 1 of 4) PHPUnit (PHP 8.4, NC stable35, pgsql, shard 2 of 4) PHPUnit (PHP 8.4, NC stable35, pgsql, shard 4 of 4) PHPUnit (PHP 8.4, NC stable35, sqlite, shard 1 of 4) PHPUnit (PHP 8.4, NC stable35, sqlite, shard 2 of 4) PHPUnit (PHP 8.4, NC stable35, sqlite, shard 4 of 4);
-openregister#16555 new red: PHPUnit (PHP 8.4, NC stable35, mysql, shard 1 of 4) PHPUnit (PHP 8.4, NC stable35, mysql, shard 2 of 4) PHPUnit (PHP 8.4, NC stable35, mysql, shard 4 of 4) PHPUnit (PHP 8.4, NC stable35, pgsql, shard 1 of 4) PHPUnit (PHP 8.4, NC stable35, pgsql, shard 2 of 4) PHPUnit (PHP 8.4, NC stable35, pgsql, shard 4 of 4) PHPUnit (PHP 8.4, NC stable35, sqlite, shard 1 of 4) PHPUnit (PHP 8.4, NC stable35, sqlite, shard 2 of 4) PHPUnit (PHP 8.4, NC stable35, sqlite, shard 4 of 4);
-openregister#16556 new red: PHPUnit (PHP 8.4, NC stable35, mysql, shard 1 of 4) PHPUnit (PHP 8.4, NC stable35, mysql, shard 2 of 4) PHPUnit (PHP 8.4, NC stable35, mysql, shard 4 of 4) PHPUnit (PHP 8.4, NC stable35, pgsql, shard 1 of 4) PHPUnit (PHP 8.4, NC stable35, pgsql, shard 2 of 4) PHPUnit (PHP 8.4, NC stable35, pgsql, shard 4 of 4) PHPUnit (PHP 8.4, NC stable35, sqlite, shard 1 of 4) PHPUnit (PHP 8.4, NC stable35, sqlite, shard 2 of 4) PHPUnit (PHP 8.4, NC stable35, sqlite, shard 4 of 4);
-openregister#16560 new red: PHPUnit (PHP 8.4, NC stable35, mysql, shard 1 of 4) PHPUnit (PHP 8.4, NC stable35, mysql, shard 2 of 4) PHPUnit (PHP 8.4, NC stable35, mysql, shard 4 of 4) PHPUnit (PHP 8.4, NC stable35, pgsql, shard 1 of 4) PHPUnit (PHP 8.4, NC stable35, pgsql, shard 2 of 4) PHPUnit (PHP 8.4, NC stable35, pgsql, shard 4 of 4) PHPUnit (PHP 8.4, NC stable35, sqlite, shard 1 of 4) PHPUnit (PHP 8.4, NC stable35, sqlite, shard 2 of 4) PHPUnit (PHP 8.4, NC stable35, sqlite, shard 4 of 4);
-openregister#16562 new red: PHPUnit (PHP 8.4, NC stable35, mysql, shard 1 of 4) PHPUnit (PHP 8.4, NC stable35, mysql, shard 2 of 4) PHPUnit (PHP 8.4, NC stable35, mysql, shard 4 of 4) PHPUnit (PHP 8.4, NC stable35, pgsql, shard 1 of 4) PHPUnit (PHP 8.4, NC stable35, pgsql, shard 2 of 4) PHPUnit (PHP 8.4, NC stable35, pgsql, shard 4 of 4) PHPUnit (PHP 8.4, NC stable35, sqlite, shard 1 of 4) PHPUnit (PHP 8.4, NC stable35, sqlite, shard 2 of 4) PHPUnit (PHP 8.4, NC stable35, sqlite, shard 4 of 4);
-openregister#16563 new red: PHPUnit (PHP 8.4, NC stable35, mysql, shard 1 of 4) PHPUnit (PHP 8.4, NC stable35, mysql, shard 2 of 4) PHPUnit (PHP 8.4, NC stable35, mysql, shard 4 of 4) PHPUnit (PHP 8.4, NC stable35, pgsql, shard 1 of 4) PHPUnit (PHP 8.4, NC stable35, pgsql, shard 2 of 4) PHPUnit (PHP 8.4, NC stable35, pgsql, shard 4 of 4) PHPUnit (PHP 8.4, NC stable35, sqlite, shard 1 of 4) PHPUnit (PHP 8.4, NC stable35, sqlite, shard 2 of 4) PHPUnit (PHP 8.4, NC stable35, sqlite, shard 4 of 4);
-openregister#16564 new red: PHPUnit (PHP 8.4, NC stable35, mysql, shard 1 of 4) PHPUnit (PHP 8.4, NC stable35, mysql, shard 2 of 4) PHPUnit (PHP 8.4, NC stable35, mysql, shard 4 of 4) PHPUnit (PHP 8.4, NC stable35, pgsql, shard 1 of 4) PHPUnit (PHP 8.4, NC stable35, pgsql, shard 2 of 4) PHPUnit (PHP 8.4, NC stable35, pgsql, shard 4 of 4) PHPUnit (PHP 8.4, NC stable35, sqlite, shard 1 of 4) PHPUnit (PHP 8.4, NC stable35, sqlite, shard 2 of 4) PHPUnit (PHP 8.4, NC stable35, sqlite, shard 4 of 4);
-openregister#16566 new red: PHPUnit (PHP 8.4, NC stable35, mysql, shard 1 of 4) PHPUnit (PHP 8.4, NC stable35, mysql, shard 2 of 4) PHPUnit (PHP 8.4, NC stable35, mysql, shard 4 of 4) PHPUnit (PHP 8.4, NC stable35, pgsql, shard 1 of 4) PHPUnit (PHP 8.4, NC stable35, pgsql, shard 2 of 4) PHPUnit (PHP 8.4, NC stable35, pgsql, shard 4 of 4) PHPUnit (PHP 8.4, NC stable35, sqlite, shard 1 of 4) PHPUnit (PHP 8.4, NC stable35, sqlite, shard 2 of 4) PHPUnit (PHP 8.4, NC stable35, sqlite, shard 4 of 4);
-openregister#16568 new red: PHPUnit (PHP 8.4, NC stable35, mysql, shard 1 of 4) PHPUnit (PHP 8.4, NC stable35, mysql, shard 2 of 4) PHPUnit (PHP 8.4, NC stable35, mysql, shard 4 of 4) PHPUnit (PHP 8.4, NC stable35, pgsql, shard 1 of 4) PHPUnit (PHP 8.4, NC stable35, pgsql, shard 2 of 4) PHPUnit (PHP 8.4, NC stable35, pgsql, shard 4 of 4) PHPUnit (PHP 8.4, NC stable35, sqlite, shard 1 of 4) PHPUnit (PHP 8.4, NC stable35, sqlite, shard 2 of 4) PHPUnit (PHP 8.4, NC stable35, sqlite, shard 4 of 4);
-openregister#16570 new red: PHPUnit (PHP 8.4, NC stable35, mysql, shard 1 of 4) PHPUnit (PHP 8.4, NC stable35, mysql, shard 2 of 4) PHPUnit (PHP 8.4, NC stable35, mysql, shard 4 of 4) PHPUnit (PHP 8.4, NC stable35, pgsql, shard 1 of 4) PHPUnit (PHP 8.4, NC stable35, pgsql, shard 2 of 4) PHPUnit (PHP 8.4, NC stable35, pgsql, shard 4 of 4) PHPUnit (PHP 8.4, NC stable35, sqlite, shard 1 of 4) PHPUnit (PHP 8.4, NC stable35, sqlite, shard 2 of 4) PHPUnit (PHP 8.4, NC stable35, sqlite, shard 4 of 4);
-openregister#16572 new red: PHPUnit (PHP 8.4, NC stable35, mysql, shard 1 of 4) PHPUnit (PHP 8.4, NC stable35, mysql, shard 2 of 4) PHPUnit (PHP 8.4, NC stable35, mysql, shard 4 of 4) PHPUnit (PHP 8.4, NC stable35, pgsql, shard 1 of 4) PHPUnit (PHP 8.4, NC stable35, pgsql, shard 2 of 4) PHPUnit (PHP 8.4, NC stable35, pgsql, shard 4 of 4) PHPUnit (PHP 8.4, NC stable35, sqlite, shard 1 of 4) PHPUnit (PHP 8.4, NC stable35, sqlite, shard 2 of 4) PHPUnit (PHP 8.4, NC stable35, sqlite, shard 4 of 4);
-openregister#16574 new red: PHPUnit (PHP 8.4, NC stable35, mysql, shard 1 of 4) PHPUnit (PHP 8.4, NC stable35, mysql, shard 2 of 4) PHPUnit (PHP 8.4, NC stable35, mysql, shard 4 of 4) PHPUnit (PHP 8.4, NC stable35, pgsql, shard 1 of 4) PHPUnit (PHP 8.4, NC stable35, pgsql, shard 2 of 4) PHPUnit (PHP 8.4, NC stable35, pgsql, shard 4 of 4) PHPUnit (PHP 8.4, NC stable35, sqlite, shard 1 of 4) PHPUnit (PHP 8.4, NC stable35, sqlite, shard 2 of 4) PHPUnit (PHP 8.4, NC stable35, sqlite, shard 4 of 4);
-openregister#16578 new red: PHPUnit (PHP 8.4, NC stable35, mysql, shard 1 of 4) PHPUnit (PHP 8.4, NC stable35, mysql, shard 2 of 4) PHPUnit (PHP 8.4, NC stable35, mysql, shard 4 of 4) PHPUnit (PHP 8.4, NC stable35, pgsql, shard 1 of 4) PHPUnit (PHP 8.4, NC stable35, pgsql, shard 2 of 4) PHPUnit (PHP 8.4, NC stable35, pgsql, shard 4 of 4) PHPUnit (PHP 8.4, NC stable35, sqlite, shard 1 of 4) PHPUnit (PHP 8.4, NC stable35, sqlite, shard 2 of 4) PHPUnit (PHP 8.4, NC stable35, sqlite, shard 4 of 4);
-openregister#16586 new red: PHPUnit (PHP 8.4, NC stable35, mysql, shard 1 of 4) PHPUnit (PHP 8.4, NC stable35, mysql, shard 2 of 4) PHPUnit (PHP 8.4, NC stable35, mysql, shard 4 of 4) PHPUnit (PHP 8.4, NC stable35, pgsql, shard 1 of 4) PHPUnit (PHP 8.4, NC stable35, pgsql, shard 2 of 4) PHPUnit (PHP 8.4, NC stable35, pgsql, shard 4 of 4) PHPUnit (PHP 8.4, NC stable35, sqlite, shard 1 of 4) PHPUnit (PHP 8.4, NC stable35, sqlite, shard 2 of 4) PHPUnit (PHP 8.4, NC stable35, sqlite, shard 4 of 4);
-openregister#16592 new red: PHPUnit (PHP 8.4, NC stable35, mysql, shard 1 of 4) PHPUnit (PHP 8.4, NC stable35, mysql, shard 2 of 4) PHPUnit (PHP 8.4, NC stable35, mysql, shard 4 of 4) PHPUnit (PHP 8.4, NC stable35, pgsql, shard 1 of 4) PHPUnit (PHP 8.4, NC stable35, pgsql, shard 2 of 4) PHPUnit (PHP 8.4, NC stable35, pgsql, shard 4 of 4) PHPUnit (PHP 8.4, NC stable35, sqlite, shard 1 of 4) PHPUnit (PHP 8.4, NC stable35, sqlite, shard 2 of 4) PHPUnit (PHP 8.4, NC stable35, sqlite, shard 4 of 4);
-openregister#16593 new red: PHPUnit (PHP 8.4, NC stable35, mysql, shard 1 of 4) PHPUnit (PHP 8.4, NC stable35, mysql, shard 2 of 4) PHPUnit (PHP 8.4, NC stable35, mysql, shard 4 of 4) PHPUnit (PHP 8.4, NC stable35, pgsql, shard 1 of 4) PHPUnit (PHP 8.4, NC stable35, pgsql, shard 2 of 4) PHPUnit (PHP 8.4, NC stable35, pgsql, shard 4 of 4) PHPUnit (PHP 8.4, NC stable35, sqlite, shard 1 of 4) PHPUnit (PHP 8.4, NC stable35, sqlite, shard 2 of 4) PHPUnit (PHP 8.4, NC stable35, sqlite, shard 4 of 4);
-openregister#16594 new red: PHPUnit (PHP 8.4, NC stable35, mysql, shard 1 of 4) PHPUnit (PHP 8.4, NC stable35, mysql, shard 2 of 4) PHPUnit (PHP 8.4, NC stable35, mysql, shard 4 of 4) PHPUnit (PHP 8.4, NC stable35, pgsql, shard 1 of 4) PHPUnit (PHP 8.4, NC stable35, pgsql, shard 2 of 4) PHPUnit (PHP 8.4, NC stable35, pgsql, shard 4 of 4) PHPUnit (PHP 8.4, NC stable35, sqlite, shard 1 of 4) PHPUnit (PHP 8.4, NC stable35, sqlite, shard 2 of 4) PHPUnit (PHP 8.4, NC stable35, sqlite, shard 4 of 4);
-openregister#16595 new red: PHPUnit (PHP 8.4, NC stable35, mysql, shard 1 of 4) PHPUnit (PHP 8.4, NC stable35, mysql, shard 2 of 4) PHPUnit (PHP 8.4, NC stable35, mysql, shard 4 of 4) PHPUnit (PHP 8.4, NC stable35, pgsql, shard 1 of 4) PHPUnit (PHP 8.4, NC stable35, pgsql, shard 2 of 4) PHPUnit (PHP 8.4, NC stable35, pgsql, shard 4 of 4) PHPUnit (PHP 8.4, NC stable35, sqlite, shard 1 of 4) PHPUnit (PHP 8.4, NC stable35, sqlite, shard 2 of 4) PHPUnit (PHP 8.4, NC stable35, sqlite, shard 4 of 4);
-pipelinq#5450 merge refused (blocked): gh: Pull Request has merge conflicts (HTTP 405) 
-pipelinq#5452 new red: PHP Quality (psalm) Vue Quality (eslint);
-pipelinq#5461 new red: Security (composer);
-portaliq#4800 not mergeable (CONFLICTING)
-portaliq#4829 new red: Security (composer);
-portaliq#4830 not mergeable (CONFLICTING)
-portaliq#4832 not mergeable (CONFLICTING)
-portaliq#4837 not mergeable (CONFLICTING)
-portaliq#4842 not mergeable (CONFLICTING)
-portaliq#4843 not mergeable (CONFLICTING)
-portaliq#4845 not mergeable (CONFLICTING)
-portaliq#4846 not mergeable (CONFLICTING)
-portaliq#4847 not mergeable (CONFLICTING)
-portaliq#4849 not mergeable (CONFLICTING)
-portaliq#4857 new red: Security (composer);
-portaliq#4877 not mergeable (CONFLICTING)
-portaliq#4883 not mergeable (CONFLICTING)
-portaliq#4886 not mergeable (CONFLICTING)
-shillinq#4085 new red: PHP Quality (phpcs) PHP Quality (phpstan) PHPUnit (PHP 8.4, NC stable35, pgsql);
-shillinq#4086 new red: PHPUnit (PHP 8.4, NC stable35, pgsql);
-stackiq#2911 new red: Hydra Gates Security (composer);
-thematiq#3667 new red: PHP Quality (phpmd);
-thematiq#3681 merge refused (blocked): gh: Pull Request has merge conflicts (HTTP 405) 
+hermiq#2553 new red: Hydra Gates PHPUnit (PHP 8.4, NC stable35, pgsql) Security (composer);
+hermiq#2617 new red: Hydra Gates PHPUnit (PHP 8.4, NC stable35, sqlite) Security (composer);
+hermiq#2733 not mergeable (CONFLICTING)
+hermiq#2759 not mergeable (CONFLICTING)
+hermiq#2776 not mergeable (CONFLICTING)
+hermiq#2814 not mergeable (CONFLICTING)
+humaniq#1702 new red: Quality Report Vue Quality (eslint);
+humaniq#1850 not mergeable (CONFLICTING)
+integriq#4808 new red: E2E Tests (Playwright, shard 1 of 2) E2E Tests (Playwright, shard 2 of 2) Hydra Gates (axe) Integration Tests (Newman) PHP Quality (phpmd) PHPUnit (PHP 8.4, NC stable35, mariadb, install only) PHPUnit (PHP 8.4, NC stable35, pgsql);
+integriq#5031 new red: PHPUnit (PHP 8.4, NC stable35, sqlite);
+integriq#5037 new red: PHPUnit (PHP 8.4, NC stable35, sqlite);
+integriq#5048 new red: PHP Quality (phpcs) PHP Quality (phpmd);
+integriq#5472 not mergeable (CONFLICTING)
+integriq#5512 not mergeable (CONFLICTING)
+integriq#5517 not mergeable (CONFLICTING)
+integriq#5521 not mergeable (CONFLICTING)
+integriq#5522 not mergeable (CONFLICTING)
+keepiq#2607 not mergeable (CONFLICTING)
+keepiq#2619 not mergeable (CONFLICTING)
+keepiq#2623 not mergeable (CONFLICTING)
+keepiq#2624 not mergeable (CONFLICTING)
+keepiq#2625 not mergeable (CONFLICTING)
+keepiq#2626 not mergeable (CONFLICTING)
+keepiq#2627 not mergeable (CONFLICTING)
+keepiq#2629 not mergeable (CONFLICTING)
+keepiq#2630 not mergeable (CONFLICTING)
+keepiq#2632 not mergeable (CONFLICTING)
+larpinq#1513 not mergeable (CONFLICTING)
+larpinq#1528 not mergeable (CONFLICTING)
+launchpad#4839 not mergeable (CONFLICTING)
+launchpad#4849 not mergeable (CONFLICTING)
+launchpad#4850 not mergeable (CONFLICTING)
+launchpad#4851 not mergeable (CONFLICTING)
+launchpad#4852 not mergeable (CONFLICTING)
+launchpad#4854 not mergeable (CONFLICTING)
+launchpad#4856 not mergeable (CONFLICTING)
+launchpad#4857 not mergeable (CONFLICTING)
+launchpad#4859 not mergeable (CONFLICTING)
+launchpad#4866 not mergeable (CONFLICTING)
+launchpad#4869 not mergeable (CONFLICTING)
+launchpad#4873 not mergeable (CONFLICTING)
+launchpad#4874 not mergeable (CONFLICTING)
+launchpad#4878 not mergeable (CONFLICTING)
+launchpad#4881 not mergeable (CONFLICTING)
+launchpad#4883 not mergeable (CONFLICTING)
+launchpad#4884 not mergeable (CONFLICTING)
+learniq#3527 new red: Security (composer);
+learniq#3528 new red: Security (composer);
+learniq#3529 new red: Security (composer);
+learniq#3531 new red: Security (composer);
+learniq#3532 new red: Security (composer);
+learniq#3534 new red: Security (composer);
+learniq#3535 new red: Security (composer);
+learniq#3719 not mergeable (CONFLICTING)
+learniq#3732 not mergeable (CONFLICTING)
+learniq#3745 not mergeable (CONFLICTING)
+learniq#3748 not mergeable (CONFLICTING)
+opencatalogi#4009 not mergeable (CONFLICTING)
+opencatalogi#4017 not mergeable (CONFLICTING)
+openregister#16482 not mergeable (CONFLICTING)
+openregister#16492 not mergeable (CONFLICTING)
+openregister#16499 not mergeable (CONFLICTING)
+openregister#16505 not mergeable (CONFLICTING)
+openregister#16556 new red: Frontend Coverage Newman API Test Suite PHP Quality (phpcs) PHPUnit (PHP 8.4, NC stable35, mysql, shard 1 of 4) PHPUnit (PHP 8.4, NC stable35, mysql, shard 2 of 4) PHPUnit (PHP 8.4, NC stable35, mysql, shard 4 of 4) PHPUnit (PHP 8.4, NC stable35, pgsql, shard 1 of 4) PHPUnit (PHP 8.4, NC stable35, pgsql, shard 2 of 4) PHPUnit (PHP 8.4, NC stable35, pgsql, shard 4 of 4) PHPUnit (PHP 8.4, NC stable35, sqlite, shard 1 of 4) PHPUnit (PHP 8.4, NC stable35, sqlite, shard 2 of 4) PHPUnit (PHP 8.4, NC stable35, sqlite, shard 4 of 4) ratchet;
+openregister#16570 not mergeable (CONFLICTING)
+openregister#16595 not mergeable (CONFLICTING)
+openregister#16601 not mergeable (CONFLICTING)
+openregister#16603 not mergeable (CONFLICTING)
+openregister#16617 new red: Frontend Coverage Newman API Test Suite PHP Quality (phpcs) PHPUnit (PHP 8.4, NC stable35, mysql, shard 1 of 4) PHPUnit (PHP 8.4, NC stable35, mysql, shard 2 of 4) PHPUnit (PHP 8.4, NC stable35, mysql, shard 4 of 4) PHPUnit (PHP 8.4, NC stable35, pgsql, shard 1 of 4) PHPUnit (PHP 8.4, NC stable35, pgsql, shard 2 of 4) PHPUnit (PHP 8.4, NC stable35, pgsql, shard 4 of 4) PHPUnit (PHP 8.4, NC stable35, sqlite, shard 1 of 4) PHPUnit (PHP 8.4, NC stable35, sqlite, shard 2 of 4) PHPUnit (PHP 8.4, NC stable35, sqlite, shard 4 of 4) ratchet;
+openregister#16624 new red: Frontend Coverage Newman API Test Suite PHP Quality (phpcs) PHPUnit (PHP 8.4, NC stable35, mysql, shard 1 of 4) PHPUnit (PHP 8.4, NC stable35, mysql, shard 2 of 4) PHPUnit (PHP 8.4, NC stable35, mysql, shard 4 of 4) PHPUnit (PHP 8.4, NC stable35, pgsql, shard 1 of 4) PHPUnit (PHP 8.4, NC stable35, pgsql, shard 2 of 4) PHPUnit (PHP 8.4, NC stable35, pgsql, shard 4 of 4) PHPUnit (PHP 8.4, NC stable35, sqlite, shard 1 of 4) PHPUnit (PHP 8.4, NC stable35, sqlite, shard 2 of 4) PHPUnit (PHP 8.4, NC stable35, sqlite, shard 4 of 4) ratchet;
+openregister#16628 not mergeable (CONFLICTING)
+openregister#16649 not mergeable (CONFLICTING)
+openregister#16842 new red: Frontend Coverage Hydra Gates Newman API Test Suite;
+openregister#16870 new red: Frontend Coverage Newman API Test Suite ratchet;
+openregister#16871 new red: Frontend Coverage Newman API Test Suite ratchet;
+openregister#16874 not mergeable (CONFLICTING)
+openregister#16875 not mergeable (CONFLICTING)
+openregister#16881 not mergeable (CONFLICTING)
+openregister#16890 not mergeable (CONFLICTING)
+openregister#16894 new red: Newman API Test Suite;
+openregister#16905 new red: Hydra Gates Newman API Test Suite;
+openregister#16930 new red: Frontend Coverage Newman API Test Suite ratchet;
+openregister#16937 new red: Frontend Coverage Newman API Test Suite ratchet;
+openregister#17055 new red: Newman API Test Suite;
+openregister#17073 new red: Newman API Test Suite PHPUnit (PHP 8.4, NC stable35, mysql, shard 1 of 4) PHPUnit (PHP 8.4, NC stable35, mysql, shard 2 of 4) PHPUnit (PHP 8.4, NC stable35, mysql, shard 4 of 4) PHPUnit (PHP 8.4, NC stable35, pgsql, shard 1 of 4) PHPUnit (PHP 8.4, NC stable35, pgsql, shard 2 of 4) PHPUnit (PHP 8.4, NC stable35, pgsql, shard 4 of 4) PHPUnit (PHP 8.4, NC stable35, sqlite, shard 1 of 4) PHPUnit (PHP 8.4, NC stable35, sqlite, shard 2 of 4) PHPUnit (PHP 8.4, NC stable35, sqlite, shard 4 of 4);
+openregister#17081 not mergeable (CONFLICTING)
+openregister#17143 new red: Frontend Coverage Hydra Gates Newman API Test Suite;
+openregister#17218 not mergeable (CONFLICTING)
+openregister#17222 not mergeable (CONFLICTING)
+openregister#17285 new red: Hydra Gates Newman API Test Suite;
+openregister#17321 not mergeable (CONFLICTING)
+openregister#17345 not mergeable (CONFLICTING)
+openregister#17366 not mergeable (CONFLICTING)
+openregister#17371 not mergeable (CONFLICTING)
+openregister#17382 not mergeable (CONFLICTING)
+openregister#17400 not mergeable (CONFLICTING)
+openregister#17405 new red: Hydra Gates;
+openregister#17414 not mergeable (CONFLICTING)
+openregister#17444 new red: Hydra Gates;
+openregister#17486 not mergeable (CONFLICTING)
+openregister#17493 not mergeable (CONFLICTING)
+openregister#17529 not mergeable (CONFLICTING)
+openregister#17537 not mergeable (CONFLICTING)
+openregister#17591 not mergeable (CONFLICTING)
+openregister#17602 not mergeable (CONFLICTING)
+openregister#17610 not mergeable (CONFLICTING)
+openregister#17611 not mergeable (CONFLICTING)
+openregister#17786 not mergeable (CONFLICTING)
+openregister#17813 not mergeable (CONFLICTING)
+openregister#17817 not mergeable (CONFLICTING)
+openregister#17831 not mergeable (CONFLICTING)
+openregister#17847 not mergeable (CONFLICTING)
+openregister#17859 not mergeable (CONFLICTING)
+openregister#17866 not mergeable (CONFLICTING)
+openregister#17909 new red: Hydra Gates;
+openregister#17924 not mergeable (CONFLICTING)
+openregister#17925 not mergeable (CONFLICTING)
+openregister#17932 not mergeable (CONFLICTING)
+openregister#17937 not mergeable (CONFLICTING)
+openregister#17942 not mergeable (CONFLICTING)
+openregister#17953 not mergeable (CONFLICTING)
+openregister#17955 not mergeable (CONFLICTING)
+openregister#17957 not mergeable (CONFLICTING)
+openregister#17963 not mergeable (CONFLICTING)
+openregister#17964 not mergeable (CONFLICTING)
+openregister#17968 not mergeable (CONFLICTING)
+openregister#17969 not mergeable (CONFLICTING)
+openregister#17977 not mergeable (CONFLICTING)
+openregister#17984 not mergeable (CONFLICTING)
+openregister#17987 not mergeable (CONFLICTING)
+openregister#17988 not mergeable (CONFLICTING)
+openregister#17990 not mergeable (CONFLICTING)
+openregister#18009 not mergeable (CONFLICTING)
+openregister#18034 not mergeable (CONFLICTING)
+openregister#18067 not mergeable (CONFLICTING)
+openregister#18071 not mergeable (CONFLICTING)
+openregister#18074 not mergeable (CONFLICTING)
+openregister#18078 not mergeable (CONFLICTING)
+openregister#18085 not mergeable (CONFLICTING)
+openregister#18087 not mergeable (CONFLICTING)
+openregister#18106 not mergeable (CONFLICTING)
+openregister#18107 not mergeable (CONFLICTING)
+openregister#18123 not mergeable (CONFLICTING)
+openregister#18128 not mergeable (CONFLICTING)
+openregister#18133 not mergeable (CONFLICTING)
+openregister#18154 not mergeable (CONFLICTING)
+openregister#18161 not mergeable (CONFLICTING)
+openregister#18165 not mergeable (CONFLICTING)
+openregister#18167 not mergeable (CONFLICTING)
+openregister#18190 not mergeable (CONFLICTING)
+openregister#18191 not mergeable (CONFLICTING)
+openregister#18192 not mergeable (CONFLICTING)
+openregister#18195 not mergeable (CONFLICTING)
+openregister#18196 not mergeable (CONFLICTING)
+openregister#18200 not mergeable (CONFLICTING)
+openregister#18213 not mergeable (CONFLICTING)
+openregister#18220 not mergeable (CONFLICTING)
+openregister#18226 not mergeable (CONFLICTING)
+openregister#18237 not mergeable (CONFLICTING)
+openregister#18242 not mergeable (CONFLICTING)
+openregister#18249 not mergeable (CONFLICTING)
+openregister#18250 not mergeable (CONFLICTING)
+openregister#18251 not mergeable (CONFLICTING)
+openregister#18254 not mergeable (CONFLICTING)
+openregister#18262 not mergeable (CONFLICTING)
+openregister#18265 not mergeable (CONFLICTING)
+openregister#18266 not mergeable (CONFLICTING)
+openregister#18270 not mergeable (CONFLICTING)
+openregister#18273 not mergeable (CONFLICTING)
+openregister#18276 not mergeable (CONFLICTING)
+openregister#18279 not mergeable (CONFLICTING)
+openregister#18281 not mergeable (CONFLICTING)
+openregister#18287 not mergeable (CONFLICTING)
+openregister#18297 not mergeable (CONFLICTING)
+openregister#18300 not mergeable (CONFLICTING)
+openregister#18323 not mergeable (CONFLICTING)
+openregister#18327 not mergeable (CONFLICTING)
+openregister#18334 not mergeable (CONFLICTING)
+openregister#18353 not mergeable (CONFLICTING)
+openregister#18361 not mergeable (CONFLICTING)
+openregister#18377 not mergeable (CONFLICTING)
+openregister#18382 not mergeable (CONFLICTING)
+openregister#18383 not mergeable (CONFLICTING)
+openregister#18388 not mergeable (CONFLICTING)
+openregister#18390 not mergeable (CONFLICTING)
+openregister#18391 not mergeable (CONFLICTING)
+openregister#18423 not mergeable (CONFLICTING)
+openregister#18426 not mergeable (CONFLICTING)
+openregister#18429 not mergeable (CONFLICTING)
+openregister#18432 not mergeable (CONFLICTING)
+openregister#18436 not mergeable (CONFLICTING)
+openregister#18438 not mergeable (CONFLICTING)
+openregister#18439 not mergeable (CONFLICTING)
+openregister#18441 not mergeable (CONFLICTING)
+openregister#18442 not mergeable (CONFLICTING)
+openregister#18443 not mergeable (CONFLICTING)
+openregister#18444 not mergeable (CONFLICTING)
+openregister#18445 not mergeable (CONFLICTING)
+openregister#18451 not mergeable (CONFLICTING)
+openregister#18456 not mergeable (CONFLICTING)
+openregister#18487 not mergeable (CONFLICTING)
+openregister#18496 not mergeable (CONFLICTING)
+openregister#18501 not mergeable (CONFLICTING)
+openregister#18532 not mergeable (CONFLICTING)
+openregister#18535 not mergeable (CONFLICTING)
+openregister#18537 not mergeable (CONFLICTING)
+openregister#18540 not mergeable (CONFLICTING)
+openregister#18544 not mergeable (CONFLICTING)
+openregister#18546 not mergeable (CONFLICTING)
+openregister#18548 not mergeable (CONFLICTING)
+openregister#18556 not mergeable (CONFLICTING)
+openregister#18565 not mergeable (CONFLICTING)
+openregister#18569 not mergeable (CONFLICTING)
+openregister#18571 not mergeable (CONFLICTING)
+openregister#18584 not mergeable (CONFLICTING)
+openregister#18594 not mergeable (CONFLICTING)
+openregister#18596 not mergeable (CONFLICTING)
+openregister#18599 not mergeable (CONFLICTING)
+openregister#18601 not mergeable (CONFLICTING)
+openregister#18602 not mergeable (CONFLICTING)
+openregister#18604 not mergeable (CONFLICTING)
+openregister#18605 not mergeable (CONFLICTING)
+openregister#18611 not mergeable (CONFLICTING)
+openregister#18626 not mergeable (CONFLICTING)
+openregister#18629 not mergeable (CONFLICTING)
+openregister#18641 not mergeable (CONFLICTING)
+openregister#18644 not mergeable (CONFLICTING)
+openregister#18645 not mergeable (CONFLICTING)
+openregister#18646 not mergeable (CONFLICTING)
+openregister#18650 not mergeable (CONFLICTING)
+openregister#18666 not mergeable (CONFLICTING)
+openregister#18669 not mergeable (CONFLICTING)
+openregister#18672 not mergeable (CONFLICTING)
+openregister#18674 not mergeable (CONFLICTING)
+openregister#18676 not mergeable (CONFLICTING)
+openregister#18677 not mergeable (CONFLICTING)
+openregister#18694 not mergeable (CONFLICTING)
+openregister#18695 not mergeable (CONFLICTING)
+openregister#18699 not mergeable (CONFLICTING)
+openregister#18706 not mergeable (CONFLICTING)
+openregister#18709 not mergeable (CONFLICTING)
+openregister#18711 not mergeable (CONFLICTING)
+openregister#18714 not mergeable (CONFLICTING)
+openregister#18722 not mergeable (CONFLICTING)
+openregister#18724 not mergeable (CONFLICTING)
+openregister#18725 not mergeable (CONFLICTING)
+openregister#18736 not mergeable (CONFLICTING)
+openregister#18742 not mergeable (CONFLICTING)
+openregister#18750 not mergeable (CONFLICTING)
+openregister#18754 not mergeable (CONFLICTING)
+openregister#18755 not mergeable (CONFLICTING)
+openregister#18759 not mergeable (CONFLICTING)
+openregister#18761 not mergeable (CONFLICTING)
+openregister#18763 not mergeable (CONFLICTING)
+openregister#18770 not mergeable (CONFLICTING)
+openregister#18771 not mergeable (CONFLICTING)
+openregister#18773 not mergeable (CONFLICTING)
+openregister#18777 not mergeable (CONFLICTING)
+openregister#18795 not mergeable (CONFLICTING)
+openregister#18797 not mergeable (CONFLICTING)
+openregister#18799 not mergeable (CONFLICTING)
+openregister#18801 not mergeable (CONFLICTING)
+openregister#18802 not mergeable (CONFLICTING)
+openregister#18808 not mergeable (CONFLICTING)
+openregister#18810 not mergeable (CONFLICTING)
+openregister#18813 not mergeable (CONFLICTING)
+openregister#18820 not mergeable (CONFLICTING)
+openregister#18823 not mergeable (CONFLICTING)
+openregister#18828 not mergeable (CONFLICTING)
+openregister#18838 not mergeable (CONFLICTING)
+openregister#18871 not mergeable (CONFLICTING)
+openregister#18875 not mergeable (CONFLICTING)
+openregister#18876 not mergeable (CONFLICTING)
+openregister#18881 not mergeable (CONFLICTING)
+openregister#18894 not mergeable (CONFLICTING)
+openregister#18898 not mergeable (CONFLICTING)
+openregister#18901 not mergeable (CONFLICTING)
+pipelinq#5506 new red: PHPUnit (PHP 8.4, NC stable35, pgsql);
+pipelinq#5509 new red: Frontend Check (check:schema-l10n) Hydra Gates PHPUnit (PHP 8.4, NC stable35, pgsql);
+pipelinq#5513 new red: PHPUnit (PHP 8.4, NC stable35, pgsql);
+pipelinq#5589 not mergeable (CONFLICTING)
+pipelinq#5694 new red: PHP Quality (phpstan);
+pipelinq#5815 not mergeable (CONFLICTING)
+pipelinq#5826 not mergeable (CONFLICTING)
+pipelinq#5895 not mergeable (CONFLICTING)
+pipelinq#5905 not mergeable (CONFLICTING)
+pipelinq#5921 not mergeable (CONFLICTING)
+pipelinq#5942 not mergeable (CONFLICTING)
+pipelinq#5943 not mergeable (CONFLICTING)
+pipelinq#5944 not mergeable (CONFLICTING)
+pipelinq#5956 not mergeable (CONFLICTING)
+pipelinq#5958 not mergeable (CONFLICTING)
+pipelinq#5964 not mergeable (CONFLICTING)
+pipelinq#5965 not mergeable (CONFLICTING)
+pipelinq#5970 not mergeable (CONFLICTING)
+pipelinq#5976 not mergeable (CONFLICTING)
+pipelinq#5981 not mergeable (CONFLICTING)
+pipelinq#5982 not mergeable (CONFLICTING)
+pipelinq#5985 not mergeable (CONFLICTING)
+pipelinq#5987 not mergeable (CONFLICTING)
+pipelinq#5989 not mergeable (CONFLICTING)
+pipelinq#6000 not mergeable (CONFLICTING)
+pipelinq#6002 not mergeable (CONFLICTING)
+pipelinq#6006 not mergeable (CONFLICTING)
+pipelinq#6007 not mergeable (CONFLICTING)
+pipelinq#6009 not mergeable (CONFLICTING)
+pipelinq#6010 not mergeable (CONFLICTING)
+pipelinq#6011 not mergeable (CONFLICTING)
+pipelinq#6014 not mergeable (CONFLICTING)
+pipelinq#6015 not mergeable (CONFLICTING)
+pipelinq#6016 not mergeable (CONFLICTING)
+pipelinq#6025 not mergeable (CONFLICTING)
+pipelinq#6027 not mergeable (CONFLICTING)
+pipelinq#6028 not mergeable (CONFLICTING)
+pipelinq#6029 not mergeable (CONFLICTING)
+pipelinq#6031 not mergeable (CONFLICTING)
+pipelinq#6032 not mergeable (CONFLICTING)
+pipelinq#6035 not mergeable (CONFLICTING)
+pipelinq#6037 not mergeable (CONFLICTING)
+pipelinq#6038 not mergeable (CONFLICTING)
+pipelinq#6045 not mergeable (CONFLICTING)
+pipelinq#6047 not mergeable (CONFLICTING)
+pipelinq#6052 not mergeable (CONFLICTING)
+pipelinq#6053 not mergeable (CONFLICTING)
+pipelinq#6055 not mergeable (CONFLICTING)
+pipelinq#6060 not mergeable (CONFLICTING)
+pipelinq#6061 not mergeable (CONFLICTING)
+pipelinq#6072 not mergeable (CONFLICTING)
+pipelinq#6074 not mergeable (CONFLICTING)
+pipelinq#6092 not mergeable (CONFLICTING)
+pipelinq#6093 not mergeable (CONFLICTING)
+pipelinq#6097 not mergeable (CONFLICTING)
+pipelinq#6098 not mergeable (CONFLICTING)
+pipelinq#6099 not mergeable (CONFLICTING)
+pipelinq#6103 not mergeable (CONFLICTING)
+pipelinq#6104 not mergeable (CONFLICTING)
+pipelinq#6106 not mergeable (CONFLICTING)
+pipelinq#6108 not mergeable (CONFLICTING)
+pipelinq#6110 not mergeable (CONFLICTING)
+pipelinq#6113 not mergeable (CONFLICTING)
+pipelinq#6122 not mergeable (CONFLICTING)
+pipelinq#6127 not mergeable (CONFLICTING)
+pipelinq#6150 not mergeable (CONFLICTING)
+planninq#1660 new red: Frontend Tests (unit) Quality Report;
+planninq#1757 new red: Frontend Tests (unit) Quality Report;
+planninq#1803 not mergeable (CONFLICTING)
+planninq#1814 not mergeable (CONFLICTING)
+portaliq#4829 not mergeable (CONFLICTING)
+portaliq#4972 not mergeable (CONFLICTING)
+portaliq#4985 not mergeable (CONFLICTING)
+portaliq#4998 not mergeable (CONFLICTING)
+portaliq#5005 not mergeable (CONFLICTING)
+portaliq#5013 not mergeable (CONFLICTING)
+portaliq#5020 not mergeable (CONFLICTING)
+portaliq#5021 not mergeable (CONFLICTING)
+portaliq#5030 not mergeable (CONFLICTING)
+portaliq#5039 not mergeable (CONFLICTING)
+portaliq#5046 not mergeable (CONFLICTING)
+portaliq#5050 not mergeable (CONFLICTING)
+portaliq#5147 not mergeable (CONFLICTING)
+portaliq#5148 not mergeable (CONFLICTING)
+portaliq#5149 new red: Hydra Gates;
+portaliq#5279 not mergeable (CONFLICTING)
+portaliq#5296 not mergeable (CONFLICTING)
+portaliq#5308 not mergeable (CONFLICTING)
+portaliq#5340 not mergeable (CONFLICTING)
+portaliq#5351 not mergeable (CONFLICTING)
+portaliq#5373 not mergeable (CONFLICTING)
+portaliq#5375 not mergeable (CONFLICTING)
+portaliq#5384 not mergeable (CONFLICTING)
+portaliq#5424 not mergeable (CONFLICTING)
+portaliq#5430 not mergeable (CONFLICTING)
+portaliq#5435 not mergeable (CONFLICTING)
+portaliq#5436 not mergeable (CONFLICTING)
+portaliq#5437 not mergeable (CONFLICTING)
+portaliq#5438 not mergeable (CONFLICTING)
+portaliq#5443 not mergeable (CONFLICTING)
+portaliq#5451 not mergeable (CONFLICTING)
+portaliq#5452 not mergeable (CONFLICTING)
+portaliq#5453 not mergeable (CONFLICTING)
+portaliq#5458 not mergeable (CONFLICTING)
+portaliq#5476 not mergeable (CONFLICTING)
+portaliq#5491 not mergeable (CONFLICTING)
+portaliq#5494 not mergeable (CONFLICTING)
+portaliq#5501 not mergeable (CONFLICTING)
+portaliq#5505 not mergeable (CONFLICTING)
+portaliq#5514 not mergeable (CONFLICTING)
+portaliq#5543 not mergeable (CONFLICTING)
+portaliq#5548 not mergeable (CONFLICTING)
+portaliq#5551 not mergeable (CONFLICTING)
+portaliq#5554 not mergeable (CONFLICTING)
+portaliq#5576 not mergeable (CONFLICTING)
+portaliq#5578 not mergeable (CONFLICTING)
+portaliq#5584 not mergeable (CONFLICTING)
+portaliq#5587 not mergeable (CONFLICTING)
+portaliq#5588 not mergeable (CONFLICTING)
+portaliq#5606 not mergeable (CONFLICTING)
+portaliq#5607 not mergeable (CONFLICTING)
+portaliq#5608 not mergeable (CONFLICTING)
+portaliq#5609 not mergeable (CONFLICTING)
+portaliq#5610 not mergeable (CONFLICTING)
+portaliq#5613 not mergeable (CONFLICTING)
+portaliq#5614 not mergeable (CONFLICTING)
+portaliq#5617 not mergeable (CONFLICTING)
+shillinq#3827 new red: Frontend Check (check:l10n-js) Frontend Check (check:schema-l10n) Frontend Tests (unit) Vue Quality (eslint) lint-check;
+shillinq#3966 new red: Frontend Check (check:l10n-js) Frontend Check (check:schema-l10n) Frontend Tests (unit) Vue Quality (eslint) lint-check;
+shillinq#4185 new red: Hydra Gates;
+shillinq#4269 new red: Frontend Tests (unit);
+shillinq#4427 not mergeable (CONFLICTING)
+shillinq#4435 not mergeable (CONFLICTING)
+shillinq#4473 not mergeable (CONFLICTING)
+shillinq#4485 not mergeable (CONFLICTING)
+shillinq#4513 not mergeable (CONFLICTING)
+shillinq#4522 not mergeable (CONFLICTING)
+shillinq#4561 not mergeable (CONFLICTING)
+shillinq#4566 not mergeable (CONFLICTING)
+shillinq#4576 not mergeable (CONFLICTING)
+shillinq#4582 not mergeable (CONFLICTING)
+shillinq#4621 not mergeable (CONFLICTING)
+shillinq#4625 not mergeable (CONFLICTING)
+stackiq#3155 not mergeable (CONFLICTING)
+stackiq#3192 not mergeable (CONFLICTING)
+stackiq#3199 not mergeable (CONFLICTING)
+stackiq#3210 not mergeable (CONFLICTING)
+stackiq#3211 not mergeable (CONFLICTING)
+stackiq#3222 not mergeable (CONFLICTING)
+stackiq#3231 not mergeable (CONFLICTING)
+stackiq#3245 not mergeable (CONFLICTING)
+stackiq#3264 not mergeable (CONFLICTING)
+stackiq#3268 not mergeable (CONFLICTING)
+thematiq#3697 new red: PHPUnit (PHP 8.4, NC stable35, sqlite);
+thematiq#3738 not mergeable (CONFLICTING)
+thematiq#3773 new red: PHPUnit (PHP 8.4, NC stable35, sqlite);
+thematiq#3825 not mergeable (CONFLICTING)
+thematiq#3830 not mergeable (CONFLICTING)
+thematiq#3880 not mergeable (CONFLICTING)
+thematiq#3886 not mergeable (CONFLICTING)
+thematiq#3889 not mergeable (CONFLICTING)
+thematiq#3894 not mergeable (CONFLICTING)
+versioniq#1282 not mergeable (CONFLICTING)
+versioniq#1284 not mergeable (CONFLICTING)

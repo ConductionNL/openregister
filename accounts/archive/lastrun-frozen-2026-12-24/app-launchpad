@@ -1,0 +1,1 @@
+2026-12-24T09:03:56Z cc-8 #4600 unblocked (merge main + attributes), #4651+#4652 merged into feature/refactoring: 12 phpmd violations, psalm error, 31 risky tests fixed; left EmbedTokenService/RoleFeaturePermissionService (access control)

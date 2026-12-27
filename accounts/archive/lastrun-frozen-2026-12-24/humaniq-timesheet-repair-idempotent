@@ -1,0 +1,1 @@
+2026-12-22T10:18:58Z ag-7 PR humaniq#1673 open: paged guard + UUIDv5 upsert + occ humaniq:hours:dedupe-migration-entries (dry-run first); waits on CI

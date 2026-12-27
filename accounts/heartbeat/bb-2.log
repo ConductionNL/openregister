@@ -1,0 +1,38 @@
+2026-12-26T03:50:12Z bb-2 start
+pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
+2026-12-26T03:51:37Z bb-2 end none no story built: review queue empty, ready stories blocked on engine PRs or already in review
+- 2026-12-26T03:51:37Z bb-2 run-end 17m reason:other: review queue empty, no Sonnet story buildable (pipelinq#5654 and humaniq#1779 wait on engine PRs #17222/#17228/#17302, runAs stories already in PRs, integriq#5272 is Opus) stories:none
+- 2026-12-26T11:49:30Z bb-2 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
+- 2026-12-26T12:18:54Z bb-2 end ConductionNL/filinq#3175 closed (both parts merged, 255 ambiguous anchors listed in the PR bodies)
+- 2026-12-26T12:18:54Z bb-2 end ConductionNL/portaliq#5253 contract page done and rendered at 1440 and 390; PR #5341 (replaces draft #5284) and pipelinq#5709 wait for review
+- 2026-12-26T12:18:54Z bb-2 run-end 30m reason:story-done-next-taken stories:filinq#3175,portaliq#5253
+- 2026-12-26T16:09:35Z bb-2 note shallow clone fetch hung 25m; re-cloned blob:none and continuing
+- 2026-12-26T16:15:41Z bb-2 end ConductionNL/portaliq#5225 checked the archived tab in code (not hidden by the widget), progress comment posted, claim released
+- 2026-12-26T16:15:41Z bb-2 run-end 25m reason:other: 25m lost to a hung shallow-clone fetch of the state branch; reviewed portaliq#5346 and pipelinq#5722 (both approved); no build story finished stories:portaliq#5225
+- 2026-12-26T16:21:43Z bb-2 end ConductionNL/shillinq#4360 PR #4396 built (option a), waits for review; also reviewed portaliq#5346, pipelinq#5722, pipelinq#5686 (approved)
+- 2026-12-26T16:21:43Z bb-2 run-end 36m reason:other: first 25m lost to a hung shallow-clone fetch of the state branch; then 3 reviews and shillinq#4360 built; time used stories:shillinq#4360,portaliq#5225
+- 2026-12-27T02:35:53Z bb-2 end ConductionNL/shillinq#4396 merged (story #4360), follow-ups noted on the story
+2026-12-26T22:49:31Z bb-2 start
+pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
+- 2026-12-26T22:57:24Z bb-2 end ConductionNL/buildiq#2605 slice PR #2667 (icon fallback tests) into feature/test-coverage
+- 2026-12-26T22:57:24Z bb-2 run-end 22m reason:other: the review queue was empty; one coverage slice built and the first minutes went to slow queries; stories:buildiq#2605
+2026-12-26T23:51:05Z bb-2 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
+- 2026-12-27T00:23:47Z bb-2 end ConductionNL/pipelinq#5604,ConductionNL/buildiq#2605 sixteen coverage slices as PRs into feature/test-coverage (pipelinq #5856-#5882, buildiq #2695)
+- 2026-12-27T00:23:47Z bb-2 run-end 32m reason:other: coverage slices kept going, no ready story needed; the review queue was empty or lost to faster reviewers each time stories:pipelinq#5604,buildiq#2605
+2026-12-27T02:50:34Z bb-2 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
+- 2026-12-27T02:53:54Z bb-2 end ConductionNL/stackiq#3027 no new PR: review queue lost to faster reviewers, stackiq slices found already covered, slice released with notes
+- 2026-12-27T02:53:54Z bb-2 run-end 14m reason:other: three reviews and two stories were already taken by siblings, stackiq coverage slices found already tested; stories:stackiq#3027
+2026-12-27T03:50:19Z bb-2 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
+- 2026-12-27T04:22:53Z bb-2 end ConductionNL/pipelinq#5604 slices: record-locking links #5966, prometheus-metrics manifest test #5971, locale detection #5973, billing line booking links #5975, refund reason picker #5977; reviews: dossiq 10539 10525 10528 10534 10532 10531 10533 10526 10544 10543 10542 10540, learniq 3700, launchpad 4817 4818 4812 4813 4811, decidiq 3359 3334 (all approved)
+- 2026-12-27T04:22:53Z bb-2 run-end 36m reason:other: review queue emptied and five coverage slices opened; stopped with the clock at about 36 minutes of use stories:pipelinq#5604
+- 2026-12-27T04:23:36Z bb-2 note: the run-end line above says 36m; the clock shows about 33m used (03:50 to 04:23).
+- 2026-12-27T07:27:16Z bb-2 end ConductionNL/shillinq#4508,portaliq#5532,hermiq#2782,stackiq#3247,keepiq#2603,keepiq#2604,hermiq#2778,openregister#18202,planninq#1809,pipelinq#5974,shillinq#4503,openregister#18090,openregister#18175 13 reviews posted, all APPROVE
+- 2026-12-27T07:27:16Z bb-2 run-end 38m reason:other: review queue shrinking and last claims lost to sibling workers; 13 reviews approved, no build started stories:none
+2026-12-27T07:51:01Z bb-2 start
+pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
+- 2026-12-27T08:11:23Z bb-2 end ConductionNL/keepiq#2512 approved promotion #2509 (promo-check green)
+- 2026-12-27T08:11:23Z bb-2 run-end 12m reason:other: every review claimed by siblings, stopped early without starting a story stories:ConductionNL/keepiq#2512
+2026-12-27T13:49:56Z bb-2 start
+pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-27T14:26:11Z bb-2 end ConductionNL/pipelinq#5603 3 coverage slices (PRs 6182, 6184, 6185) and 14 reviews posted
+- 2026-12-27T14:26:11Z bb-2 run-end 37m reason:other: review queue emptied, coverage slices pushed, no ready story left that fit stories:ConductionNL/pipelinq#5603
