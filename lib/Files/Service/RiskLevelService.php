@@ -145,25 +145,46 @@ class RiskLevelService implements RiskLevelServiceInterface, RiskLevelMetadataIn
 		}
 
 		$highestRisk = self::RISK_NONE;
-
 		foreach ($entities as $entity) {
-			$entityType = $entity['entity_type'] ?? '';
-			$entityRisk = self::ENTITY_RISK_MAP[$entityType] ?? self::RISK_LOW;
-
-			if (self::RISK_ORDER[$entityRisk] > self::RISK_ORDER[$highestRisk]) {
-				$highestRisk = $entityRisk;
-			}
+			$entityRisk  = (self::ENTITY_RISK_MAP[$entity['entity_type'] ?? ''] ?? self::RISK_LOW);
+			$highestRisk = self::higher(current: $highestRisk, candidate: $entityRisk);
 		}
 
-		// Escalate if entity count exceeds threshold.
-		if (count($entities) > self::ESCALATION_THRESHOLD && $highestRisk !== self::RISK_VERY_HIGH) {
-			$currentOrder = self::RISK_ORDER[$highestRisk];
-			$riskLevels = array_flip(self::RISK_ORDER);
-			$highestRisk = $riskLevels[$currentOrder + 1] ?? self::RISK_VERY_HIGH;
-		}
-
-		return $highestRisk;
+		return self::escalated(level: $highestRisk, entityCount: count($entities));
 	}//end computeRiskLevel()
+
+	/**
+	 * The higher of two risk tiers; the current one on a tie.
+	 *
+	 * @param string $current   The highest tier so far.
+	 * @param string $candidate The tier of the next entity.
+	 *
+	 * @return string The higher tier.
+	 */
+	private static function higher(string $current, string $candidate): string {
+		if (self::RISK_ORDER[$candidate] > self::RISK_ORDER[$current]) {
+			return $candidate;
+		}
+
+		return $current;
+	}//end higher()
+
+	/**
+	 * Bump a tier up by one when the file holds more entities than ESCALATION_THRESHOLD.
+	 *
+	 * @param string $level       The highest tier found.
+	 * @param int    $entityCount The number of entities in the file.
+	 *
+	 * @return string The tier, escalated where the count calls for it.
+	 */
+	private static function escalated(string $level, int $entityCount): string {
+		if ($entityCount <= self::ESCALATION_THRESHOLD || $level === self::RISK_VERY_HIGH) {
+			return $level;
+		}
+
+		$riskLevels = array_flip(self::RISK_ORDER);
+		return ($riskLevels[self::RISK_ORDER[$level] + 1] ?? self::RISK_VERY_HIGH);
+	}//end escalated()
 
 	/**
 	 * Compute and persist the risk level to Nextcloud file metadata.
@@ -184,11 +205,7 @@ class RiskLevelService implements RiskLevelServiceInterface, RiskLevelMetadataIn
 		} catch (\Exception $e) {
 			$this->logger->warning(
 				'[RiskLevelService] Failed to save risk level metadata',
-				[
-					'fileId' => $fileId,
-					'riskLevel' => $riskLevel,
-					'error' => $e->getMessage(),
-				]
+				['fileId' => $fileId, 'riskLevel' => $riskLevel, 'error' => $e->getMessage()]
 			);
 		}
 
@@ -215,10 +232,7 @@ class RiskLevelService implements RiskLevelServiceInterface, RiskLevelMetadataIn
 		} catch (\Exception $e) {
 			$this->logger->debug(
 				'[RiskLevelService] Could not read risk level metadata',
-				[
-					'fileId' => $fileId,
-					'error' => $e->getMessage(),
-				]
+				['fileId' => $fileId, 'error' => $e->getMessage()]
 			);
 		}
 
