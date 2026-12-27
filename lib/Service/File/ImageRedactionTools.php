@@ -22,7 +22,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\File;
 
-use OCA\OpenRegister\Kernel\Contracts\Core\ImageBurnerInterface;
+use OCA\OpenRegister\Kernel\Contracts\Files\ImageBurnerInterface;
 use OCA\OpenRegister\Kernel\Contracts\PdfPageImagesInterface;
 
 /**
