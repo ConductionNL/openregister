@@ -20,7 +20,9 @@ namespace OCA\OpenRegister\Tests\Unit\Files\Controller;
 
 use Exception;
 use OCA\OpenRegister\Files\Controller\ObjectFilesArchiveController;
+use OCA\OpenRegister\Files\Controller\Support\ObjectFilesArchiveDownload;
 use OCA\OpenRegister\Kernel\Contracts\Core\ObjectFilesArchiveInterface;
+use OCA\OpenRegister\Service\LinkSessionRuntime;
 use OCA\OpenRegister\Service\ObjectService;
 use OCP\AppFramework\Db\MultipleObjectsReturnedException;
 use OCP\AppFramework\Http\JSONResponse;
@@ -68,9 +70,10 @@ class ObjectFilesArchiveControllerTest extends TestCase {
 
 		return new ObjectFilesArchiveController(
 			$this->request,
-			($this->archive ?? $this->createMock(ObjectFilesArchiveInterface::class)),
-			$this->createMock(LoggerInterface::class),
-			$session,
+			new ObjectFilesArchiveDownload(
+				($this->archive ?? $this->createMock(ObjectFilesArchiveInterface::class)),
+				new LinkSessionRuntime($session, $this->createMock(LoggerInterface::class))
+			),
 			$this->purposeGuard
 		);
 	}//end controller()

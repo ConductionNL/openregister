@@ -15,7 +15,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/flow-run-substeps-and-paging/specs/flow-iteration/spec.md#requirement-every-pass-is-a-sub-step-req-frsp-005
+ * @spec openspec/specs/flow-iteration/spec.md#requirement-every-pass-is-a-sub-step-req-frsp-005
  */
 
 declare(strict_types=1);
@@ -53,7 +53,7 @@ final class IterationPassTrace {
 	 *
 	 * @param IterationPass $pass The pass to record.
 	 *
-	 * @spec openspec/changes/flow-run-substeps-and-paging/specs/flow-iteration/spec.md#requirement-every-pass-is-a-sub-step-req-frsp-005
+	 * @spec openspec/specs/flow-iteration/spec.md#requirement-every-pass-is-a-sub-step-req-frsp-005
 	 */
 	public function __construct(private readonly IterationPass $pass) {
 		$report = ($pass->context[FlowStepReport::CONTEXT_KEY] ?? null);
@@ -68,7 +68,7 @@ final class IterationPassTrace {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/flow-run-substeps-and-paging/specs/flow-iteration/spec.md#requirement-every-pass-is-a-sub-step-req-frsp-005
+	 * @spec openspec/specs/flow-iteration/spec.md#requirement-every-pass-is-a-sub-step-req-frsp-005
 	 */
 	private function open(): void {
 		if ($this->report === null) {
@@ -97,7 +97,7 @@ final class IterationPassTrace {
 	 *
 	 * @throws Throwable What the pass threw.
 	 *
-	 * @spec openspec/changes/flow-run-substeps-and-paging/specs/flow-iteration/spec.md#requirement-every-pass-is-a-sub-step-req-frsp-005
+	 * @spec openspec/specs/flow-iteration/spec.md#requirement-every-pass-is-a-sub-step-req-frsp-005
 	 */
 	public function record(Closure $run): ?array {
 		$this->open();
@@ -117,7 +117,7 @@ final class IterationPassTrace {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/flow-run-substeps-and-paging/specs/flow-iteration/spec.md#requirement-every-pass-is-a-sub-step-req-frsp-005
+	 * @spec openspec/specs/flow-iteration/spec.md#requirement-every-pass-is-a-sub-step-req-frsp-005
 	 */
 	public function close(int $sourced, ?int $returned): void {
 		if ($this->step === null) {
@@ -145,7 +145,7 @@ final class IterationPassTrace {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/flow-run-substeps-and-paging/specs/flow-iteration/spec.md#requirement-every-pass-is-a-sub-step-req-frsp-005
+	 * @spec openspec/specs/flow-iteration/spec.md#requirement-every-pass-is-a-sub-step-req-frsp-005
 	 */
 	private function abort(Throwable $error): void {
 		if ($this->step === null) {
