@@ -218,10 +218,8 @@ class BlobMigrationJob extends TimedJob {
 			return;
 		}
 
-		[$register, $schema] = $pair;
-		$run->magicMapper->ensureTableForRegisterSchema(register: $register, schema: $schema);
+		$table   = $this->ensuredTable(run: $run, pair: $pair);
 		$objects = array_map(fn (array $row): array => $this->blobRowToObjectArray(row: $row), $group->rows);
-		$table   = new RegisterSchema(register: $register, schema: $schema);
 		$saved   = count($run->magicMapper->saveObjectsToRegisterSchemaTable(table: $table, objects: $objects));
 
 		$context = ['file' => __FILE__, 'line' => __LINE__] + $group->ids() + ['count' => $saved];
@@ -229,6 +227,21 @@ class BlobMigrationJob extends TimedJob {
 		$this->deleteBlobRows(db: $run->db, rows: $group->rows);
 		$run->migrated += $saved;
 	}//end migrateGroup()
+
+	/**
+	 * The magic table of a group's register and schema, created when it does not exist yet.
+	 *
+	 * @param BlobMigrationRun              $run  The running batch
+	 * @param array{0: Register, 1: Schema} $pair The group's register and schema
+	 *
+	 * @return RegisterSchema The table to save the group's rows to.
+	 */
+	private function ensuredTable(BlobMigrationRun $run, array $pair): RegisterSchema {
+		[$register, $schema] = $pair;
+		$run->magicMapper->ensureTableForRegisterSchema(register: $register, schema: $schema);
+
+		return new RegisterSchema(register: $register, schema: $schema);
+	}//end ensuredTable()
 
 	/**
 	 * The register and schema of a group, or null (with a warning) when either cannot be loaded.

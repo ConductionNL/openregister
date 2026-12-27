@@ -179,16 +179,27 @@ final class DatabaseServerProfile {
 			$profile['version'] = $this->semanticVersion(version: $version);
 		} catch (Exception $e) {
 			// Reported as MySQL/MariaDB of unknown version.
-			$this->logger->debug(
-				message: '[DatabaseServerProfile] Could not read the MySQL server version',
-				context: [
-					'exception' => $e->getMessage(),
-				]
-			);
+			$this->logUnreadMysqlVersion(error: $e);
 		}
 
 		return $profile;
 	}//end mysql()
+
+	/**
+	 * Note that the MySQL or MariaDB server version could not be read.
+	 *
+	 * @param Exception $error The failure.
+	 *
+	 * @return void
+	 */
+	private function logUnreadMysqlVersion(Exception $error): void {
+		$this->logger->debug(
+			message: '[DatabaseServerProfile] Could not read the MySQL server version',
+			context: [
+				'exception' => $error->getMessage(),
+			]
+		);
+	}//end logUnreadMysqlVersion()
 
 	/**
 	 * Which of MySQL and MariaDB a server version string names.
