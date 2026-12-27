@@ -896,3 +896,5 @@ pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=prese
 pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 - 2026-12-27T13:37:38Z rc-1 end ConductionNL/opencatalogi#4016 PR 4017 opened (phpstan scoped-run fix into feature/refactoring)
 - 2026-12-27T13:37:38Z rc-1 run-end 30m reason:other: context-wrap after one fix story, PR opened; later steps not reached stories:ConductionNL/opencatalogi#4016
+2026-12-27T13:35:27Z rc-2 start
+pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
