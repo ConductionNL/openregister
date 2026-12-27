@@ -1093,3 +1093,5 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-27T20:58:27Z bb-3 start
 pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-27T21:09:21Z bb-7 end ConductionNL/openregister#17011 FilesRegistrar slice in PR #19247 (Files exposed 264 -> 79); reviewed integriq#5554 pipelinq#6250 portaliq#5653
+- 2026-12-27T21:09:21Z bb-7 run-end 44m reason:other: time used, slice done, claim kept stories:ConductionNL/openregister#17011
