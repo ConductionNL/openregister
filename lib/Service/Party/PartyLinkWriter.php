@@ -78,31 +78,57 @@ class PartyLinkWriter {
 	 * @spec openspec/changes/example-set-install-agrees-with-the-store/specs/example-sets/spec.md
 	 */
 	public function write(PartyLinkRequest $request): ContactLink {
-		$partyUuid = $request->partyUuid;
-		$signedIn = $this->session->getUser();
-		$party    = $this->readParty(partyUuid: $partyUuid, trusted: ($signedIn === null && $request->namesLinker() === true));
-		$definition = $this->definitionOf(party: $party, partyUuid: $partyUuid);
-
+		$signedIn   = $this->session->getUser();
+		$party      = $this->readParty(partyUuid: $request->partyUuid, trusted: ($signedIn === null && $request->namesLinker() === true));
+		$definition = $this->definitionOf(party: $party, partyUuid: $request->partyUuid);
 		$linker     = $this->linkerOf(signedIn: $signedIn, linkedBy: $request->linkedBy);
 
-		$target     = $request->target;
-		$contactUid = ContactLink::partyUid(partyUuid: $partyUuid);
-		$linkRef    = new PersonLinkRef(objectUuid: $target->objectUuid, contactUid: $contactUid, role: $request->role);
-		$existing   = $this->links->findByObjectContactAndRole(ref: $linkRef);
-		$link       = ($existing ?? $this->newLink(objectUuid: $target->objectUuid, contactUid: $contactUid));
-
-		$link->setRegisterId($target->registerId);
-		$link->setSchemaId($target->schemaId);
-		$link->setPartyUuid($partyUuid);
+		[$link, $isNew] = $this->linkFor(request: $request);
+		$this->placeLink(link: $link, request: $request);
 		$link->setPartyKind($definition->kind());
 		$link->setDisplayName($this->displayNameOf(party: $party, definition: $definition));
 		$link->setEmail($this->primaryEmailOf(party: $party, definition: $definition));
-		$link->setRole($request->role);
 		$link->setLinkedBy($linker);
-		$link->setLinkedAt(new DateTime());
 
-		return $this->store(link: $link, isNew: ($existing === null));
+		return $this->store(link: $link, isNew: $isNew);
 	}//end write()
+
+	/**
+	 * The link the party already holds on the object in this role, or a fresh one.
+	 *
+	 * @param PartyLinkRequest $request The object, party and role.
+	 *
+	 * @return array{0: ContactLink, 1: bool} The link, and whether it is new.
+	 *
+	 * @spec openspec/specs/party-model/spec.md#requirement-a-party-holds-a-typed-role-on-an-object-for-a-period-req-prm-001
+	 */
+	private function linkFor(PartyLinkRequest $request): array {
+		$objectUuid = $request->target->objectUuid;
+		$contactUid = ContactLink::partyUid(partyUuid: $request->partyUuid);
+		$existing   = $this->links->findByObjectContactAndRole(
+			ref: new PersonLinkRef(objectUuid: $objectUuid, contactUid: $contactUid, role: $request->role)
+		);
+
+		return [($existing ?? $this->newLink(objectUuid: $objectUuid, contactUid: $contactUid)), ($existing === null)];
+	}//end linkFor()
+
+	/**
+	 * Put the link on the request's register, schema, party and role, linked now.
+	 *
+	 * @param ContactLink      $link    The link to fill.
+	 * @param PartyLinkRequest $request The object, party and role.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/party-model/spec.md#requirement-a-party-holds-a-typed-role-on-an-object-for-a-period-req-prm-001
+	 */
+	private function placeLink(ContactLink $link, PartyLinkRequest $request): void {
+		$link->setRegisterId($request->target->registerId);
+		$link->setSchemaId($request->target->schemaId);
+		$link->setPartyUuid($request->partyUuid);
+		$link->setRole($request->role);
+		$link->setLinkedAt(new DateTime());
+	}//end placeLink()
 
 	/**
 	 * The party to link: a trusted import reads it without RBAC, anyone else
