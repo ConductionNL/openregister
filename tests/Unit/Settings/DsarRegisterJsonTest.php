@@ -290,6 +290,7 @@ class DsarRegisterJsonTest extends TestCase {
 	 * through that guard, and that drafting leaves the case in `denial-drafted`.
 	 *
 	 * @spec openspec/specs/dsar-case-lifecycle/spec.md#scenario-finalise-denial-succeeds-once-the-reference-is-recorded
+	 * @spec openspec/specs/dsar-case-api/spec.md#scenario-transition-endpoint-drives-the-declared-lifecycle
 	 *
 	 * @return void
 	 */
