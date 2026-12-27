@@ -24,6 +24,7 @@ namespace OCA\OpenRegister\Service\ObjectSource;
 
 use Doctrine\DBAL\Exception as DbalException;
 use Doctrine\DBAL\Query\QueryBuilder;
+use Doctrine\DBAL\Result;
 use OCA\OpenRegister\Service\Dbal\ReadOnlyReadScope;
 use Psr\Log\LoggerInterface;
 
@@ -78,8 +79,7 @@ final class DbalRowReader {
 		return $this->counted(
 			target: $target,
 			operation: 'find',
-			statement: fn (): QueryBuilder => $this->selects->findStatement(target: $target),
-			fetch: static fn (QueryBuilder $qb): array|false => $qb->executeQuery()->fetchAssociative()
+			statement: fn (): QueryBuilder => $this->selects->findStatement(target: $target)
 		);
 	}//end findRow()
 
@@ -99,8 +99,7 @@ final class DbalRowReader {
 		return $this->counted(
 			target: $target,
 			operation: 'findAll',
-			statement: fn (): QueryBuilder => $this->selects->listStatement(target: $target, query: $query),
-			fetch: static fn (QueryBuilder $qb): array => $qb->executeQuery()->fetchAllAssociative()
+			statement: fn (): QueryBuilder => $this->selects->listStatement(target: $target, query: $query)
 		);
 	}//end listRows()
 
@@ -120,8 +119,7 @@ final class DbalRowReader {
 		return (int)$this->counted(
 			target: $target,
 			operation: 'count',
-			statement: fn (): QueryBuilder => $this->selects->countStatement(target: $target, query: $query),
-			fetch: static fn (QueryBuilder $qb): mixed => $qb->executeQuery()->fetchOne()
+			statement: fn (): QueryBuilder => $this->selects->countStatement(target: $target, query: $query)
 		);
 	}//end countRows()
 
@@ -147,19 +145,21 @@ final class DbalRowReader {
 	/**
 	 * Build and run a statement, count its outcome on the breaker, and turn a driver error into a 502.
 	 *
+	 * The statement is built before the read starts, so a query the guard
+	 * refuses never opens a read-only scope.
+	 *
 	 * @param DbalTarget $target    The opened table.
-	 * @param string     $operation The operation named in the log line.
+	 * @param string     $operation The operation named in the log line: `find`, `findAll` or `count`.
 	 * @param callable   $statement Builds the statement.
-	 * @param callable   $fetch     Runs the statement and fetches its result.
 	 *
 	 * @return mixed What the fetch returned.
 	 *
 	 * @throws DbalObjectSourceException When the query fails (502).
 	 */
-	private function counted(DbalTarget $target, string $operation, callable $statement, callable $fetch): mixed {
+	private function counted(DbalTarget $target, string $operation, callable $statement): mixed {
 		try {
 			$qb     = $statement();
-			$result = $this->readThrough(target: $target, read: static fn (): mixed => $fetch($qb));
+			$result = $this->readThrough(target: $target, read: static fn (): mixed => self::fetched(result: $qb->executeQuery(), operation: $operation));
 		} catch (DbalException $e) {
 			$this->connector->countOutcome(connection: $target->connection, failed: true);
 			$this->logger->warning('[ObjectSource:dbal-source] query failed for ' . $operation . ': ' . $e->getMessage());
@@ -169,4 +169,20 @@ final class DbalRowReader {
 		$this->connector->countOutcome(connection: $target->connection, failed: false);
 		return $result;
 	}//end counted()
+
+	/**
+	 * What an operation fetches from its result: one row for `find`, one value for `count`, every row otherwise.
+	 *
+	 * @param Result $result    The executed statement's result.
+	 * @param string $operation The operation.
+	 *
+	 * @return mixed The row (or false), the value, or the rows.
+	 */
+	private static function fetched(Result $result, string $operation): mixed {
+		return match ($operation) {
+			'find' => $result->fetchAssociative(),
+			'count' => $result->fetchOne(),
+			default => $result->fetchAllAssociative(),
+		};
+	}//end fetched()
 }//end class
