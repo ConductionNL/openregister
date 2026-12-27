@@ -8,8 +8,8 @@
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  *
- * @category Kernel
- * @package  OCA\OpenRegister\Kernel\Contracts\Core\Import
+ * @category Service
+ * @package  OCA\OpenRegister\Service\Import
  *
  * @author    Conduction Development Team <info@conduction.nl>
  * @copyright 2026 Conduction B.V.
@@ -24,14 +24,15 @@
 
 declare(strict_types=1);
 
-namespace OCA\OpenRegister\Kernel\Contracts\Core\Import;
+namespace OCA\OpenRegister\Service\Import;
 
 /**
  * Turns a declared match key into a list of property names.
  *
  * The preview reads the key before it asks MatchLookupInterface for matches.
- * It is a pure function of the declared value, so it lives in the Kernel next
- * to MatchQuery and the preview needs no reference to Core's MatchResolver.
+ * It is a pure function of the declared value that only the import preview
+ * reads, so it lives beside the preview in Configuration, and the preview
+ * needs no reference to Core's MatchResolver.
  *
  * @spec openspec/changes/import-preview-and-conflict-policy/specs/data-import-export/spec.md
  */

@@ -37,9 +37,9 @@ use RuntimeException;
 /**
  * @covers \OCA\OpenRegister\Middleware\LoadSheddingMiddleware
  * @covers \OCA\OpenRegister\Service\Resilience\DependencyUnavailableException
- * @uses   \OCA\OpenRegister\Service\Oas\ProblemDescription
+ * @uses   \OCA\OpenRegister\Kernel\Contracts\Core\ProblemDescription
  * @uses   \OCA\OpenRegister\Service\Oas\ProblemDetailsBuilder
- * @uses   \OCA\OpenRegister\Service\Oas\ProblemStatement
+ * @uses   \OCA\OpenRegister\Kernel\Contracts\Core\ProblemStatement
  * @uses \OCA\OpenRegister\Service\Resilience\BreakerKeys
  */
 class LoadSheddingMiddlewareTest extends TestCase {
