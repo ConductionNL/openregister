@@ -125,7 +125,7 @@ final class ApprovalPositionForm {
 
 		$entries = [];
 		foreach (array_values($declared) as $entry) {
-			$entries[] = ['entry' => self::recordSpelling(entry: $entry), 'order' => self::orderOf(entry: $entry)];
+			$entries[] = ['entry' => self::withFieldKey(entry: $entry), 'order' => self::orderOf(entry: $entry)];
 		}
 
 		// PHP's sort is stable: equal orders keep the declared sequence.
@@ -135,19 +135,19 @@ final class ApprovalPositionForm {
 	}//end fields()
 
 	/**
-	 * One declared entry in record spelling: a `name` without a `field` becomes `field`, and its `order` is dropped.
+	 * An entry that names its field under "name" rewritten to "field", without its "order"; any other entry as it is.
 	 *
-	 * @param mixed $entry The declared entry.
+	 * @param mixed $entry One declared field entry.
 	 *
-	 * @return mixed The entry, renamed when it used `name`.
+	 * @return mixed
 	 */
-	private static function recordSpelling(mixed $entry): mixed {
+	private static function withFieldKey(mixed $entry): mixed {
 		if (is_array($entry) === true && array_key_exists('field', $entry) === false && array_key_exists('name', $entry) === true) {
 			return ['field' => $entry['name']] + array_diff_key($entry, ['name' => true, 'order' => true]);
 		}
 
 		return $entry;
-	}//end recordSpelling()
+	}//end withFieldKey()
 
 	/**
 	 * Where an entry sorts: its declared `order`, else after every ordered entry.

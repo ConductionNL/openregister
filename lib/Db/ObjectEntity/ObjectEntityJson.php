@@ -23,6 +23,8 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Db\ObjectEntity;
 
 use DateTimeInterface;
+use OCA\OpenRegister\Db\EmptyJsonHydration;
+use OCA\OpenRegister\Db\ObjectEntity;
 
 /**
  * The `@self` form of an object, in its fixed key order: identity, ownership,
@@ -31,6 +33,7 @@ use DateTimeInterface;
  * It reads the entity's field values by name, so the entity hands over
  * `get_object_vars($this)` and keeps no serialisation code of its own. The
  * collection fields read as `[]` when unset, as the entity's getters return them.
+ * The other way round, it fills an entity from such an array (`hydrate()`).
  *
  * @spec exclude object plumbing moved out of the entity, not a capability of its own
  */
@@ -55,6 +58,52 @@ final class ObjectEntityJson {
 		'retention',
 		'tmlo',
 	];
+
+	/**
+	 * The transient `@self` keys and the entity field each is read from: first what the read
+	 * path rendered onto the object, then what it is for this reader (`favourite` mirrors `watching`).
+	 *
+	 * @var array<string, string>
+	 */
+	private const TRANSIENT_FIELDS = [
+		'relevance'               => 'relevance',
+		'urn'                     => 'urn',
+		'translationCompleteness' => 'translationCompleteness',
+		'_retention'              => 'archivalRetention',
+		'_clocks'                 => 'retentionClocks',
+		'registry'                => 'registryState',
+		'fieldRules'              => 'fieldRules',
+		'key'                     => 'identityKey',
+		'confidentiality'         => 'confidentiality',
+		'matchedFile'             => 'matchedFile',
+		'matchedFileId'           => 'matchedFileId',
+		'matchedMember'           => 'matchedMember',
+		'droppedProperties'       => 'droppedProperties',
+		'watching'                => 'watching',
+		'watcherCount'            => 'watcherCount',
+		'unread'                  => 'unread',
+		'watchNotify'             => 'watchNotify',
+		'favourite'               => 'watching',
+		'viewedAt'                => 'viewedAt',
+		'childCount'              => 'childCount',
+		'parentHidden'            => 'parentHidden',
+		'can'                     => 'can',
+		'readOnlyProperties'      => 'readOnlyProperties',
+	];
+
+	/**
+	 * Fill an entity from an array of field values through its setters (see EmptyJsonHydration).
+	 *
+	 * @param ObjectEntity         $entity The entity to fill.
+	 * @param array<string, mixed> $object The field values by name.
+	 *
+	 * @return void
+	 *
+	 * @spec exclude object plumbing moved out of the entity, not a capability of its own
+	 */
+	public function hydrate(ObjectEntity $entity, array $object): void {
+		(new EmptyJsonHydration())->hydrate(entity: $entity, object: $object);
+	}//end hydrate()
 
 	/**
 	 * The persisted part of `@self`: identity, ownership and lifecycle.
@@ -91,36 +140,8 @@ final class ObjectEntityJson {
 	 * @spec exclude object plumbing moved out of the entity, not a capability of its own
 	 */
 	public function transient(array $fields): array {
-		$rendered = [
-			'relevance'               => 'relevance',
-			'urn'                     => 'urn',
-			'translationCompleteness' => 'translationCompleteness',
-			'_retention'              => 'archivalRetention',
-			'_clocks'                 => 'retentionClocks',
-			'registry'                => 'registryState',
-			'fieldRules'              => 'fieldRules',
-			'key'                     => 'identityKey',
-			'confidentiality'         => 'confidentiality',
-			'matchedFile'             => 'matchedFile',
-			'matchedFileId'           => 'matchedFileId',
-			'matchedMember'           => 'matchedMember',
-			'droppedProperties'       => 'droppedProperties',
-		];
-		$reader   = [
-			'watching'           => 'watching',
-			'watcherCount'       => 'watcherCount',
-			'unread'             => 'unread',
-			'watchNotify'        => 'watchNotify',
-			'favourite'          => 'watching',
-			'viewedAt'           => 'viewedAt',
-			'childCount'         => 'childCount',
-			'parentHidden'       => 'parentHidden',
-			'can'                => 'can',
-			'readOnlyProperties' => 'readOnlyProperties',
-		];
-
 		$transient = [];
-		foreach (array_merge($rendered, $reader) as $key => $name) {
+		foreach (self::TRANSIENT_FIELDS as $key => $name) {
 			$transient[$key] = ($fields[$name] ?? null);
 		}
 

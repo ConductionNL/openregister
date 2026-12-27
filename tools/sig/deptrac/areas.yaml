@@ -2276,8 +2276,6 @@ deptrac:
         - type: directory
           value: 'lib/Service/Object/InheritFromPublicSetting[.]php$'
         - type: directory
-          value: 'lib/Service/Object/IntegrityAuditEntry[.]php$'
-        - type: directory
           value: 'lib/Service/Object/IntegrityCascadeControls[.]php$'
         - type: directory
           value: 'lib/Service/Object/IntegrityRelationIndex[.]php$'
@@ -4258,7 +4256,7 @@ deptrac:
         - type: directory
           value: 'lib/Command/Support/RematerialiseStorage[.]php$'
         - type: directory
-          value: 'lib/Controller/(AutomationRecordsController|BulkJobsController|CalculationsController|CalendarEventsController|CalendarFeedController|CaseCmmnController|CaseController|DecisionTableInterchangeController|EntityRelationsController|FileEntityRelationsController|FlowCodeTestController|FlowController|FlowDryRunController|FlowNodeRunController|FlowPinController|FlowPrincipalController|FlowProgressController|FlowRunCancelController|FlowRunController|FlowRunMigrationController|FlowShareController|FlowTestRunController|FlowTimerDiagnosticController|FlowTransferController|FlowWebhookController|FormsController|GdprEntitiesController|JourneyRunController|NamesController|ObjectActionsController|OrganisationHaltController|PartyController|PersonLookupController|PortalTaskController|PublicFormPageController|RecomputeController|RulesController|SurveyAnswerController|SurveyResultsController|TaskController|TaskEventsController|TaskListsController|TaskNotesController|TasksController|TransitionController|WorkingCalendarController)[.]php$'
+          value: 'lib/Controller/(AutomationRecordsController|BulkJobsController|CalculationsController|CalendarEventsController|CalendarFeedController|CaseCmmnController|CaseController|DecisionTableInterchangeController|EntityRelationsController|FileEntityRelationsController|FlowCodeTestController|FlowController|FlowDryRunController|FlowNodeRunController|FlowPinController|FlowPrincipalController|FlowProgressController|FlowRedeclareController|FlowRunCancelController|FlowRunController|FlowRunMigrationController|FlowShareController|FlowTestRunController|FlowTimerDiagnosticController|FlowTransferController|FlowWebhookController|FormsController|GdprEntitiesController|JourneyRunController|NamesController|ObjectActionsController|OrganisationHaltController|PartyController|PersonLookupController|PortalTaskController|PublicFormPageController|RecomputeController|RulesController|SurveyAnswerController|SurveyResultsController|TaskController|TaskEventsController|TaskListsController|TaskNotesController|TasksController|TransitionController|WorkingCalendarController)[.]php$'
         - type: directory
           value: 'lib/Controller/Support/ActionParameters[.]php$'
         - type: directory
@@ -6801,6 +6799,10 @@ deptrac:
           value: 'lib/Controller/Support/CredentialManagementGuard[.]php$'
         - type: directory
           value: 'lib/Controller/Support/CredentialMints[.]php$'
+        - type: directory
+          value: 'lib/Controller/Support/CredentialRequestParts[.]php$'
+        - type: directory
+          value: 'lib/Controller/Support/CredentialServiceParts[.]php$'
         - type: directory
           value: 'lib/Controller/Support/CredentialOauth2ControllerServices[.]php$'
         - type: directory

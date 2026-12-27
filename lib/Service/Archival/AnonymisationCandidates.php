@@ -105,7 +105,7 @@ final class AnonymisationCandidates {
 		}
 
 		$actionDate = ($retention['archiefactiedatum'] ?? null);
-		if (is_string($actionDate) === false || $actionDate === '' || substr($actionDate, 0, 10) > $today) {
+		if ($this->isDue(actionDate: $actionDate, today: $today) === false) {
 			return self::REFUSAL_NOT_DUE;
 		}
 
@@ -115,6 +115,22 @@ final class AnonymisationCandidates {
 
 		return null;
 	}//end refusalOf()
+
+	/**
+	 * Whether an action date is set and not after today.
+	 *
+	 * @param mixed  $actionDate The `archiefactiedatum`.
+	 * @param string $today      Today, as Y-m-d.
+	 *
+	 * @return bool
+	 */
+	private function isDue(mixed $actionDate, string $today): bool {
+		if (is_string($actionDate) === false || $actionDate === '') {
+			return false;
+		}
+
+		return substr($actionDate, 0, 10) <= $today;
+	}//end isDue()
 
 	/**
 	 * The record as the anonymisation sweep reads a candidate, or null when it is not one.
@@ -138,19 +154,28 @@ final class AnonymisationCandidates {
 		}
 
 		$retention = ($object->getRetention() ?? []);
-		$hold      = self::arrayAt(source: $retention, key: 'legalHold');
-		$marker    = self::arrayAt(source: $retention, key: self::MARKER_KEY);
-
 		return [
-			'uuid'         => (string)$object->getUuid(),
-			'payload'      => ($object->getObject()),
-			'annotation'   => $this->profileBlock(schema: $schema),
-			'profileName'  => (string)($schema->getSlug() ?? $schema->getTitle() ?? ''),
-			'marker'       => $marker,
+			'uuid'        => (string)$object->getUuid(),
+			'payload'     => ($object->getObject()),
+			'annotation'  => $this->profileBlock(schema: $schema),
+			'profileName' => (string)($schema->getSlug() ?? $schema->getTitle() ?? ''),
+			'marker'      => self::arrayAt(source: $retention, key: self::MARKER_KEY),
+		] + self::holdFields(hold: self::arrayAt(source: $retention, key: 'legalHold'));
+	}//end candidateOf()
+
+	/**
+	 * Whether a candidate is under an active legal hold, and why.
+	 *
+	 * @param array<mixed> $hold The record's legal hold block.
+	 *
+	 * @return array{hasLegalHold: bool, holdReason: string}
+	 */
+	private static function holdFields(array $hold): array {
+		return [
 			'hasLegalHold' => (($hold['active'] ?? false) === true),
 			'holdReason'   => (string)($hold['reason'] ?? ''),
 		];
-	}//end candidateOf()
+	}//end holdFields()
 
 	/**
 	 * The array stored under a key, or an empty array when it is missing or not an array.
