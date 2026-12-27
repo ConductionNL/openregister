@@ -996,3 +996,5 @@ pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=prese
 - 2026-12-27T17:03:31Z rc-1 run-end 41m reason:other: ladder worked to the 45 minute mark, reviews queue still has entries stories:ConductionNL/openregister#18775
 2026-12-27T17:10:36Z rc-7 start
 pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-27T17:12:43Z rc-2 end ConductionNL/pipelinq#5604 + ConductionNL/shillinq#4222 slices PR pipelinq 6233, shillinq 4651 4653 4654 4657 4658 4660; reviews: stackiq 3329 3331, pipelinq 6227 (FIXED), openregister 18951, dossiq 10618 10620, launchpad 4903 (FIXED) 4905, learniq 3759, thematiq 3907
+- 2026-12-27T17:12:43Z rc-2 run-end 38m reason:other: ladder worked to the end, review queue empty and coverage slices handed on stories:ConductionNL/pipelinq#5604,ConductionNL/shillinq#4222
