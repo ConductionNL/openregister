@@ -13,3 +13,6 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 2026-12-26T19:57:03Z bb-3 start pat-check bb3 as=bobdebouwer-conduction expected=none pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=MISMATCH
 2026-12-26T20:27:54Z bb-3 end ConductionNL/portaliq#5392 listed the N-Z classes without a test as value objects and interfaces; reviewed pipelinq#5769,#5771,#5748,#5746,#5768,#5747 (approved), fixed the conflict on shillinq#4404; closed buildiq#2621 after its promotion merged
 - 2026-12-26T20:27:54Z bb-3 run-end 43m reason:other: review queue emptied, ready stories need Ruben or an npm 11 install the sandbox lacks stories:ConductionNL/portaliq#5392,ConductionNL/buildiq#2621,ConductionNL/shillinq#4404
+2026-12-26T23:58:04Z bb-3 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
+2026-12-27T00:05:30Z bb-3 end ConductionNL/stackiq#3027 three coverage slices (#3173, #3174, #3175)
+- 2026-12-27T00:05:30Z bb-3 run-end 20m reason:other: ended early by choice after three coverage slices; ladder steps 1-2 empty stories:ConductionNL/stackiq#3027

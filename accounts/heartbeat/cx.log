@@ -742,3 +742,11 @@ pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PA
 - 2026-12-26T23:49:28Z cx-8 run-end 36m reason:other: reviews done (17789 17799 17812 17810 approved, 17686 accepted), queue empty, two stories advanced stories:ConductionNL/openregister#17840,ConductionNL/openregister#17740
 2026-12-26T23:47:10Z cx-4 start pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
 2026-12-26T23:52:53Z cx-6 start pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
+2026-12-26T23:54:06Z cx-5 start pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
+2026-12-27T00:05:06Z cx-2 end ConductionNL/openregister#17037 PR #17853 into feature/test-coverage links eight scenarios (flow-portal-task, flow-rule-parity, flow-approval-consolidation, geo-metadata-kaart); new stories #17854 #17856; claim released
+2026-12-27T00:05:06Z cx-2 end ConductionNL/openregister#17734 merged feature/refactoring in (five units already on the base), reviewed in full, FIXED posted
+2026-12-27T00:05:06Z cx-2 end ConductionNL/openregister#17773 superseded by #17725's commits on feature/refactoring, CHANGES posted
+2026-12-27T00:05:06Z cx-2 end ConductionNL/openregister#16899 superseded by #17236 (DECIDED on #17212), CHANGES posted
+2026-12-27T00:05:06Z cx-2 end ConductionNL/openregister#17850 approved; #17847 new phpmd finding fixed on the branch, FIXED posted
+2026-12-27T00:05:06Z cx-2 end ConductionNL/openregister#17856 draft PR #17867: 422 for a malformed geo filter done, distance computed and tested, wiring next; claim kept
+- 2026-12-27T00:05:06Z cx-2 run-end 33m reason:other: wiring the distance into the listing needs interface changes that do not fit the time left; progress noted on #17856, claim kept stories:ConductionNL/openregister#17037,ConductionNL/openregister#17734,ConductionNL/openregister#17773,ConductionNL/openregister#16899,ConductionNL/openregister#17850,ConductionNL/openregister#17847,ConductionNL/openregister#17856
