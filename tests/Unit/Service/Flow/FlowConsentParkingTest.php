@@ -45,6 +45,7 @@ use OCA\OpenRegister\Service\Delegation\DelegationVerdict;
 use OCA\OpenRegister\Service\Flow\ConsentAsk;
 use OCA\OpenRegister\Service\Flow\FlowConsentParking;
 use PHPUnit\Framework\TestCase;
+use Psr\Container\ContainerInterface;
 use Psr\Log\NullLogger;
 use RuntimeException;
 
@@ -100,7 +101,10 @@ class FlowConsentParkingTest extends TestCase {
 			$delegation->method('verdictFor')->willReturn($verdict);
 		}
 
-		return new FlowConsentParking($mapper, $delegation, new NullLogger());
+		$container = $this->createMock(originalClassName: ContainerInterface::class);
+		$container->expects($this->once())->method('get')->with(DelegationService::class)->willReturn($delegation);
+
+		return FlowConsentParking::resolved(runs: $mapper, container: $container, logger: new NullLogger());
 	}
 
 	/**
