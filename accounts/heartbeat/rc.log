@@ -679,3 +679,5 @@ pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=prese
 2026-12-27T03:55:23Z rc-8 end ConductionNL/learniq#3614 PR learniq#3702 links or writes tests for eight specs; drafts learniq#3703-3706 for gaps; portaliq#5458 conflict resolved; PtHome compared on portaliq#5223
 - 2026-12-27T03:55:23Z rc-8 run-end 36m reason:other: wrapped up the slice with full notes; next slices listed on learniq#3614 stories:ConductionNL/portaliq#5223,ConductionNL/learniq#3614
 2026-12-27T04:09:46Z rc-7 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
+- 04:12:45 rc-6 correction: the run-end line above was written too early; real work ended here. PRs: launchpad#4838, thematiq#3875 (draft=false), dossiq#10512 approved
+- 04:12:45 rc-6 run-end 15m reason:other: stopped early by my own judgement, not a budget stop; more coverage slices were available stories:ConductionNL/launchpad#4672,ConductionNL/thematiq#3757,ConductionNL/dossiq#10512
