@@ -1492,3 +1492,4 @@ pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present
 - 2026-12-27T19:46:14Z cc-5 run-end 38m reason:other: review queue and ladder worked down, nothing buildable left that fits the time stories:ConductionNL/openregister#18065
 2026-12-27T19:45:34Z cc-1 end ConductionNL/launchpad#4672 two migration-test slice PRs (#4944 and builder migrations)
 - 2026-12-27T19:45:34Z cc-1 run-end 50m reason:story-done-next-taken stories:ConductionNL/launchpad#4672
+2026-12-27T19:47:01Z cc-2 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
