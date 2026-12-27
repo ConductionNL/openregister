@@ -65,7 +65,7 @@ final class ApplicationMapperCountAllAndArrayWritesTest extends TestCase {
 				new TenancyServices($this->createMock(OrganisationMapper::class), $this->createMock(IUserSession::class), $this->createMock(IGroupManager::class)),
 				$this->createMock(EntityEventsInterface::class),
 			])
-			->onlyMethods(['verifyRbacPermission', 'applyOrganisationFilter', 'insert', 'update', 'find'])
+			->onlyMethods(['verifyRbacPermission', 'applyOrganisationScope', 'insert', 'update', 'find'])
 			->getMock();
 		$mapper->method('verifyRbacPermission')->willReturnCallback(
 			function (string $action, string $entityType) use ($refuse): void {
@@ -75,7 +75,7 @@ final class ApplicationMapperCountAllAndArrayWritesTest extends TestCase {
 				}
 			}
 		);
-		$mapper->method('applyOrganisationFilter')->willReturnCallback(
+		$mapper->method('applyOrganisationScope')->willReturnCallback(
 			function (): void {
 				$this->steps[] = 'organisation filter';
 			}

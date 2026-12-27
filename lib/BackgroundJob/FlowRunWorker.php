@@ -109,7 +109,7 @@ class FlowRunWorker extends TimedJob {
 	/**
 	 * The instance-wide runtime ceiling this reaper must not undercut.
 	 *
-	 * Kept in step with FlowRunService::DEFAULT_MAX_RUNTIME_MINUTES: the reaper
+	 * Kept in step with FlowRunGuardFactory::DEFAULT_MAX_RUNTIME_MINUTES: the reaper
 	 * reads the same setting so its patience is derived from what runs are
 	 * actually allowed, rather than being a second, contradictory number.
 	 *
@@ -636,8 +636,7 @@ class FlowRunWorker extends TimedJob {
 		}
 
 		try {
-			$expirer = new FlowRunQueueExpirer(runs: $this->mapper);
-			$expired = $expirer->expire(expiry: $this->queuedExpiry(now: $now, hours: $hours));
+			$expired = (new FlowRunQueueExpirer(runs: $this->mapper))->expire(expiry: $this->queuedExpiry(now: $now, hours: $hours));
 			$this->logExpiredQueued(expired: $expired, hours: $hours);
 		} catch (Throwable $e) {
 			$context = ['file' => __FILE__, 'line' => __LINE__, 'error' => $e->getMessage()];
@@ -799,12 +798,22 @@ class FlowRunWorker extends TimedJob {
 		}
 
 		try {
-			$released = $this->locks->sweepOrphanedRunLocks(now: $now, limit: self::BATCH);
-			if ($released > 0) {
-				$this->logger->info(sprintf('[FlowRunWorker] Swept %d orphaned object lock(s).', $released));
-			}
+			$this->logSweptLocks(released: $this->locks->sweepOrphanedRunLocks(now: $now, limit: self::BATCH));
 		} catch (\Throwable $e) {
 			$this->logger->warning('[FlowRunWorker] Orphaned-lock sweep failed: ' . $e->getMessage(), ['exception' => $e]);
 		}
 	}//end sweepOrphanedLocks()
+
+	/**
+	 * Log how many orphaned locks a sweep released, when it released any.
+	 *
+	 * @param int $released The locks released.
+	 *
+	 * @return void
+	 */
+	private function logSweptLocks(int $released): void {
+		if ($released > 0) {
+			$this->logger->info(sprintf('[FlowRunWorker] Swept %d orphaned object lock(s).', $released));
+		}
+	}//end logSweptLocks()
 }//end class

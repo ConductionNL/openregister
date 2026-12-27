@@ -290,11 +290,7 @@ class FileChangeListener implements IEventListener {
 		$extractionMode = self::$cachedExtractionMode ?? 'background';
 
 		if (isset(self::QUEUE_MESSAGES[$extractionMode]) === true) {
-			$this->logger->debug(
-				message: self::QUEUE_MESSAGES[$extractionMode]['start'],
-				context: self::context(line: __LINE__, fields: ['file_id' => $fileId, 'file_name' => $fileName])
-			);
-			$this->queueExtractionJob(fileId: $fileId, messages: self::QUEUE_MESSAGES[$extractionMode]);
+			$this->queueLogged(file: ['file_id' => $fileId, 'file_name' => $fileName], messages: self::QUEUE_MESSAGES[$extractionMode]);
 			return;
 		}
 
@@ -305,6 +301,19 @@ class FileChangeListener implements IEventListener {
 
 		$this->queueForUnknownMode(fileId: $fileId, mode: $extractionMode);
 	}//end dispatchByMode()
+
+	/**
+	 * Log that a mode queues the file's extraction, then queue it.
+	 *
+	 * @param array{file_id: int|null, file_name: string} $file     The file's id and name.
+	 * @param array<string, string>                       $messages The mode's log messages.
+	 *
+	 * @return void
+	 */
+	private function queueLogged(array $file, array $messages): void {
+		$this->logger->debug(message: $messages['start'], context: self::context(line: __LINE__, fields: $file));
+		$this->queueExtractionJob(fileId: $file['file_id'], messages: $messages);
+	}//end queueLogged()
 
 	/**
 	 * Queue the extraction job for one file, logging the outcome with the mode's messages.

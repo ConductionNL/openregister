@@ -278,7 +278,7 @@ final class ConfigurationEntryRules {
 			return $this->draftLifetimeEntry(value: $value);
 		}
 
-		if ($key === 'linkRoles' || $key === 'partyKinds') {
+		if (in_array($key, ['linkRoles', 'partyKinds'], true) === true) {
 			return [$this->validateVocabularyValue(key: $key, value: $value)];
 		}
 
