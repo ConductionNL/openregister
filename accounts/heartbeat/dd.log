@@ -1528,3 +1528,6 @@ pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present
 - 2026-12-27T14:08:53Z dd-3 run-end 42m reason:other: review queue taken by siblings, 45-minute budget nearly used stories:ConductionNL/openregister#16983
 2026-12-27T14:14:15Z dd-1 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 - 2026-12-27T14:21:12Z dd-2 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-27T14:28:10Z dd-3 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-27T14:32:12Z dd-6 end ConductionNL/openregister#16983 CredentialBrokerService slice 1 (coupling 46 to 44), PR #18853 ready for review; reviewed #16515 APPROVE; left #16502 for another account (its last pushes are this account's); reviews #18851 #18857 #18858 waiting for the next run
+- 2026-12-27T14:32:12Z dd-6 run-end 45m reason:other: 45-minute run time used after one review and one refactor slice stories:ConductionNL/openregister#16983
