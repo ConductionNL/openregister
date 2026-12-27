@@ -1385,3 +1385,5 @@ pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present
 2026-12-27T10:14:28Z dd-1 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 - 2026-12-27T10:31:43Z dd-8 end ConductionNL/openregister#16983 TransitionEngine coupling 44->38 in draft #18648; reviewed #17704 (FIXED, conflict) and #18639 (APPROVE)
 - 2026-12-27T10:31:43Z dd-8 run-end 45m reason:other: run time used, slice continues in draft #18648 stories:ConductionNL/openregister#16983
+2026-12-27T10:21:24Z dd-2 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-27T10:28:11Z dd-3 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
