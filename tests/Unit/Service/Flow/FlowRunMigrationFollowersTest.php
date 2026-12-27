@@ -18,7 +18,6 @@ use OCA\OpenRegister\Db\TaskMapperInterface;
 use OCA\OpenRegister\Kernel\Contracts\TimerChange;
 use OCA\OpenRegister\Service\Flow\FlowRunMigration;
 use OCA\OpenRegister\Service\Flow\FlowRunMigrationFollowers;
-use OCA\OpenRegister\Service\Flow\FlowRunMigrationService;
 use OCA\OpenRegister\Service\Flow\FlowRunMigrationTimers;
 use OCA\OpenRegister\Service\Flow\Timer\FlowTimerService;
 use PHPUnit\Framework\TestCase;
@@ -69,7 +68,7 @@ class FlowRunMigrationFollowersTest extends TestCase {
 		$service = $this->createMock(FlowTimerService::class);
 		$service->expects(self::once())->method('supersede')->with(
 			self::callback(static fn ($move): bool => $move->uuid === 'tm-1'),
-			self::callback(static fn (TimerChange $change): bool => $change->reason === FlowRunMigrationService::LOG_ENTRY && $change->actor === 'anna')
+			self::callback(static fn (TimerChange $change): bool => $change->reason === FlowRunMigrationFollowers::LOG_ENTRY && $change->actor === 'anna')
 		);
 
 		$followers = new FlowRunMigrationFollowers(timers: new FlowRunMigrationTimers(timers: $timers, timerService: $service), logger: new NullLogger());
@@ -157,9 +156,14 @@ class FlowRunMigrationFollowersTest extends TestCase {
 	}//end testATaskThatCannotBeSavedIsLoggedAndNotCounted()
 
 	public function testRekeyedMovesTheNodeAndKeepsTheJoinSuffix(): void {
+		$followers = new FlowRunMigrationFollowers(
+			timers: new FlowRunMigrationTimers(timers: $this->createMock(FlowTimerMapperInterface::class), timerService: $this->createMock(FlowTimerService::class)),
+			logger: new NullLogger()
+		);
+
 		self::assertSame(
 			['assess' => 1, 'assess#e3' => 2, 'intake' => 3],
-			FlowRunMigrationFollowers::rekeyed(byPlace: ['review' => 1, 'review#e3' => 2, 'intake' => 3], mapping: ['review' => 'assess'])
+			$followers->rekeyed(byPlace: ['review' => 1, 'review#e3' => 2, 'intake' => 3], mapping: ['review' => 'assess'])
 		);
 	}//end testRekeyedMovesTheNodeAndKeepsTheJoinSuffix()
 }//end class

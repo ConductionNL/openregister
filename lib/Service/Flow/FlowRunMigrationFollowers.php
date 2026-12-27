@@ -42,9 +42,24 @@ use Throwable;
 /**
  * Supersedes the timers, re-points the tasks and moves the streams of a migrated run.
  *
+ * @SuppressWarnings(PHPMD.CouplingBetweenObjects) Split off FlowRunMigrationService,
+ *  which carries the same suppression: following a run spans its timers,
+ *  tasks and streams and the entities and contracts of each. Splitting the three
+ *  apart would scatter the one place that says what follows a migrated run.
+ *
  * @spec openspec/specs/flow-definition-versioning/spec.md
  */
 class FlowRunMigrationFollowers {
+
+	/**
+	 * What a migration is called on a superseded timer and in the run log.
+	 *
+	 * ONE literal, used by both, because a reader correlating a timer with the
+	 * log entry that caused it has to be able to match on something.
+	 *
+	 * @var string
+	 */
+	public const LOG_ENTRY = 'migrated';
 
 	/**
 	 * Constructor.
@@ -114,7 +129,7 @@ class FlowRunMigrationFollowers {
 	 *
 	 * @spec openspec/specs/flow-definition-versioning/spec.md
 	 */
-	public static function rekeyed(array $byPlace, array $mapping): array {
+	public function rekeyed(array $byPlace, array $mapping): array {
 		$moved = [];
 		foreach ($byPlace as $place => $value) {
 			[$nodeId, $suffix] = self::splitPlace(place: (string)$place);
@@ -169,7 +184,7 @@ class FlowRunMigrationFollowers {
 		try {
 			$this->timers->timerService->supersede(
 				move: new TimerAnchorMove(uuid: $uuid, anchorEventAt: new DateTime()),
-				change: new TimerChange(reason: FlowRunMigrationService::LOG_ENTRY, actor: $migration->actor)
+				change: new TimerChange(reason: self::LOG_ENTRY, actor: $migration->actor)
 			);
 		} catch (Throwable $e) {
 			return $this->notSuperseded(message: 'run ' . $migration->runUuid . ' migrated, but timer ' . $uuid, error: $e);
@@ -300,7 +315,7 @@ class FlowRunMigrationFollowers {
 	 */
 	private function moveStream(FlowRunMigration $migration, FlowStream $stream): int {
 		$place  = (string)$stream->getPlace();
-		$target = self::streamTarget(stream: $stream, mapping: $migration->mapping());
+		$target = $this->streamTarget(stream: $stream, mapping: $migration->mapping());
 		if ($this->streams === null || $target === null) {
 			return 0;
 		}
@@ -321,13 +336,13 @@ class FlowRunMigrationFollowers {
 	 *
 	 * @return string|null The new place, or null when the stream stays.
 	 */
-	private static function streamTarget(FlowStream $stream, array $mapping): ?string {
+	private function streamTarget(FlowStream $stream, array $mapping): ?string {
 		$place = (string)$stream->getPlace();
 		if ($stream->isTerminal() === true || $place === '') {
 			return null;
 		}
 
-		$target = (string)array_key_first(self::rekeyed(byPlace: [$place => true], mapping: $mapping));
+		$target = (string)array_key_first($this->rekeyed(byPlace: [$place => true], mapping: $mapping));
 		if ($target === $place) {
 			return null;
 		}

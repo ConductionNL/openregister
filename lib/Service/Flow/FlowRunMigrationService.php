@@ -74,7 +74,7 @@ class FlowRunMigrationService implements FlowRunMigrationServiceInterface {
 	 *
 	 * @var string
 	 */
-	public const LOG_ENTRY = 'migrated';
+	public const LOG_ENTRY = FlowRunMigrationFollowers::LOG_ENTRY;
 
 	/**
 	 * Constructor.
@@ -605,12 +605,12 @@ class FlowRunMigrationService implements FlowRunMigrationServiceInterface {
 
 		$placeItems = $run->getPlaceItems();
 		if (is_array($placeItems) === true) {
-			$run->setPlaceItems(FlowRunMigrationFollowers::rekeyed(byPlace: $placeItems, mapping: $mapping));
+			$run->setPlaceItems($this->followers->rekeyed(byPlace: $placeItems, mapping: $mapping));
 		}
 
 		$context = $run->getContext();
 		if (is_array($context) === true && is_array($context['resumeState'] ?? null) === true) {
-			$context['resumeState'] = FlowRunMigrationFollowers::rekeyed(byPlace: $context['resumeState'], mapping: $mapping);
+			$context['resumeState'] = $this->followers->rekeyed(byPlace: $context['resumeState'], mapping: $mapping);
 			$run->setContext($context);
 		}
 	}//end moveWaitingState()
