@@ -89,22 +89,8 @@ class MdtoContainment {
 	 */
 	public function wholesOf(ObjectEntity $object): array {
 		$uuid = (string) $object->getUuid();
-		if ($uuid === '') {
-			return [];
-		}
-
-		try {
-			$referencing = $this->objects->findByRelationUsingRelationsColumn(uuid: $uuid);
-		} catch (Throwable $e) {
-			$this->logger->warning(
-				'[MdtoContainment] Could not look up the records that contain {uuid}: {error}',
-				['uuid' => $uuid, 'error' => $e->getMessage()]
-			);
-			return [];
-		}
-
 		$wholes = [];
-		foreach ($referencing as $candidate) {
+		foreach ($this->referencing(uuid: $uuid) as $candidate) {
 			$candidateUuid = (string) $candidate->getUuid();
 			if ($candidateUuid === '' || $candidateUuid === $uuid || isset($wholes[$candidateUuid]) === true) {
 				continue;
@@ -117,6 +103,29 @@ class MdtoContainment {
 
 		return array_values($wholes);
 	}//end wholesOf()
+
+	/**
+	 * The records whose relations name a uuid; none for an empty uuid or a failed lookup, which is logged.
+	 *
+	 * @param string $uuid The part's uuid.
+	 *
+	 * @return array<int, ObjectEntity> The referencing records.
+	 */
+	private function referencing(string $uuid): array {
+		if ($uuid === '') {
+			return [];
+		}
+
+		try {
+			return $this->objects->findByRelationUsingRelationsColumn(uuid: $uuid);
+		} catch (Throwable $e) {
+			$this->logger->warning(
+				'[MdtoContainment] Could not look up the records that contain {uuid}: {error}',
+				['uuid' => $uuid, 'error' => $e->getMessage()]
+			);
+			return [];
+		}
+	}//end referencing()
 
 	/**
 	 * The name of the record with this id, or the id when it cannot be read.

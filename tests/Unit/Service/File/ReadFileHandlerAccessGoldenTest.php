@@ -29,7 +29,7 @@ use OCA\OpenRegister\Kernel\Contracts\Core\ObjectFileRecordsInterface;
 use OCA\OpenRegister\Files\Service\File\FileOwnershipHandler;
 use OCA\OpenRegister\Service\File\FileListOptions;
 use OCA\OpenRegister\Service\File\FileValidationHandler;
-use OCA\OpenRegister\Service\File\FolderManagementHandler;
+use OCA\OpenRegister\Kernel\Contracts\Core\ManagedFoldersInterface;
 use OCA\OpenRegister\Service\File\ReadFileHandler;
 use OCA\OpenRegister\Service\FileService;
 use OCP\Files\File;
@@ -55,7 +55,7 @@ class ReadFileHandlerAccessGoldenTest extends TestCase {
 	/** @var IRootFolder&MockObject */
 	private $rootFolder;
 
-	/** @var FolderManagementHandler&MockObject */
+	/** @var ManagedFoldersInterface&MockObject */
 	private $folders;
 
 	/** @var FileValidationHandler&MockObject */
@@ -73,7 +73,7 @@ class ReadFileHandlerAccessGoldenTest extends TestCase {
 	protected function setUp(): void {
 		parent::setUp();
 		$this->rootFolder = $this->createMock(IRootFolder::class);
-		$this->folders = $this->createMock(FolderManagementHandler::class);
+		$this->folders = $this->createMock(ManagedFoldersInterface::class);
 		$this->validation = $this->createMock(FileValidationHandler::class);
 		$this->objects = $this->createMock(MagicObjectFinderInterface::class);
 		$this->fileMapper = $this->createMock(ObjectFileRecordsInterface::class);
@@ -93,7 +93,7 @@ class ReadFileHandlerAccessGoldenTest extends TestCase {
 	private function handler(bool $withFileMapper = true): ReadFileHandler {
 		$byType = [
 			IRootFolder::class                => $this->rootFolder,
-			FolderManagementHandler::class    => $this->folders,
+			ManagedFoldersInterface::class    => $this->folders,
 			FileValidationHandler::class      => $this->validation,
 			FileOwnershipHandler::class       => $this->createMock(FileOwnershipHandler::class),
 			MagicObjectFinderInterface::class => $this->objects,

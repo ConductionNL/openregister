@@ -327,7 +327,7 @@ class MdtoXmlGenerator {
 	private function addTemporalCoverage(InformatieobjectRun $run): void {
 		foreach ($this->sources->sourceReader->temporalCoverage(object: $run->object) as $entry) {
 			$coverage = $this->writer->element(parent: $run->root, name: 'dekkingInTijd');
-			$this->writer->begrip(parent: $coverage, name: 'dekkingInTijdType', begrip: new MdtoBegrip(label: $entry['type'], list: 'DekkingInTijdType'));
+			$this->writer->fillBegrip(element: $this->writer->element(parent: $coverage, name: 'dekkingInTijdType'), begrip: new MdtoBegrip(label: $entry['type'], list: 'DekkingInTijdType'));
 			$this->writer->text(parent: $coverage, name: 'dekkingInTijdBegindatum', content: $entry['start']);
 
 			$this->writer->textsIfPresent(parent: $coverage, texts: ['dekkingInTijdEinddatum' => $entry['end']]);
@@ -393,7 +393,7 @@ class MdtoXmlGenerator {
 	 */
 	private function addEvent(DOMElement $parent, array $event): void {
 		$element = $this->writer->element(parent: $parent, name: 'event');
-		$this->writer->begrip(parent: $element, name: 'eventType', begrip: new MdtoBegrip(label: $event['type'], list: MdtoEventMapper::EVENT_TYPE_LIST));
+		$this->writer->fillBegrip(element: $this->writer->element(parent: $element, name: 'eventType'), begrip: new MdtoBegrip(label: $event['type'], list: MdtoEventMapper::EVENT_TYPE_LIST));
 		$this->writer->textsIfPresent(parent: $element, texts: ['eventTijd' => $event['time']]);
 		if ($event['actorName'] !== null) {
 			$this->addEventActor(element: $element, event: $event);
@@ -409,9 +409,8 @@ class MdtoXmlGenerator {
 	 * @return void
 	 */
 	private function addEventActor(DOMElement $element, array $event): void {
-		$this->writer->verwijzing(
-			parent: $element,
-			name: 'eventVerantwoordelijkeActor',
+		$this->writer->fillVerwijzing(
+			element: $this->writer->element(parent: $element, name: 'eventVerantwoordelijkeActor'),
 			verwijzing: new MdtoVerwijzing(
 				naam: $event['actorName'],
 				kenmerk: $event['actorId'],
@@ -432,7 +431,7 @@ class MdtoXmlGenerator {
 	private function addRating(InformatieobjectRun $run): void {
 		[$code, $label] = self::APPRAISAL_MAP[(string)$run->facts['appraisal']];
 
-		$this->writer->begrip(parent: $run->root, name: 'waardering', begrip: new MdtoBegrip(label: $label, list: self::APPRAISAL_LIST, code: $code));
+		$this->writer->fillBegrip(element: $this->writer->element(parent: $run->root, name: 'waardering'), begrip: new MdtoBegrip(label: $label, list: self::APPRAISAL_LIST, code: $code));
 	}//end addRating()
 
 	/**
@@ -519,7 +518,7 @@ class MdtoXmlGenerator {
 	private function addOptionalBegrip(DOMElement $parent, array $terms): void {
 		foreach ($terms as $name => $begrip) {
 			if ($begrip !== null) {
-				$this->writer->begrip(parent: $parent, name: (string)$name, begrip: $begrip);
+				$this->writer->fillBegrip(element: $this->writer->element(parent: $parent, name: (string)$name), begrip: $begrip);
 			}
 		}
 	}//end addOptionalBegrip()
@@ -540,9 +539,8 @@ class MdtoXmlGenerator {
 	private function addRepresentations(DOMElement $parent, array $files): void {
 		foreach ($files as $file) {
 			$identification = $this->bestandGenerator->identification(file: $file);
-			$this->writer->verwijzing(
-				parent: $parent,
-				name: 'heeftRepresentatie',
+			$this->writer->fillVerwijzing(
+				element: $this->writer->element(parent: $parent, name: 'heeftRepresentatie'),
 				verwijzing: new MdtoVerwijzing(
 					naam: (string)$file['name'],
 					kenmerk: $identification['kenmerk'],
@@ -562,9 +560,8 @@ class MdtoXmlGenerator {
 	 * @spec openspec/specs/edepot-transfer/spec.md#requirement-the-system-must-generate-mdto-compliant-xml-metadata-per-object
 	 */
 	private function addArchiefvormer(DOMElement $parent): void {
-		$this->writer->verwijzing(
-			parent: $parent,
-			name: 'archiefvormer',
+		$this->writer->fillVerwijzing(
+			element: $this->writer->element(parent: $parent, name: 'archiefvormer'),
 			verwijzing: new MdtoVerwijzing(
 				naam: $this->sources->appConfig->getValueString('openregister', 'organisation_name', 'OpenRegister'),
 				kenmerk: $this->organisationIdentifier(),
@@ -594,17 +591,15 @@ class MdtoXmlGenerator {
 		}
 
 		foreach ($this->containment->wholesOf(object: $run->object) as $whole) {
-			$this->writer->verwijzing(
-				parent: $run->root,
-				name: 'isOnderdeelVan',
+			$this->writer->fillVerwijzing(
+				element: $this->writer->element(parent: $run->root, name: 'isOnderdeelVan'),
 				verwijzing: new MdtoVerwijzing(naam: $whole['name'], kenmerk: $whole['id'], bron: 'OpenRegister')
 			);
 		}
 
 		foreach ($this->containment->partsOf(object: $run->object) as $part) {
-			$this->writer->verwijzing(
-				parent: $run->root,
-				name: 'bevatOnderdeel',
+			$this->writer->fillVerwijzing(
+				element: $this->writer->element(parent: $run->root, name: 'bevatOnderdeel'),
 				verwijzing: new MdtoVerwijzing(naam: $part['name'], kenmerk: $part['id'], bron: 'OpenRegister')
 			);
 		}
@@ -632,14 +627,12 @@ class MdtoXmlGenerator {
 			}
 
 			$element = $this->writer->element(parent: $run->root, name: 'betrokkene');
-			$this->writer->begrip(
-				parent: $element,
-				name: 'betrokkeneTypeRelatie',
+			$this->writer->fillBegrip(
+				element: $this->writer->element(parent: $element, name: 'betrokkeneTypeRelatie'),
 				begrip: new MdtoBegrip(label: $role, list: self::PARTY_RELATION_LIST)
 			);
-			$this->writer->verwijzing(
-				parent: $element,
-				name: 'betrokkeneActor',
+			$this->writer->fillVerwijzing(
+				element: $this->writer->element(parent: $element, name: 'betrokkeneActor'),
 				verwijzing: new MdtoVerwijzing(naam: $party['name'], kenmerk: $party['id'], bron: 'OpenRegister')
 			);
 		}
@@ -663,9 +656,8 @@ class MdtoXmlGenerator {
 		$restriction = $this->useRestrictionOf(run: $run);
 
 		$element = $this->writer->element(parent: $run->root, name: 'beperkingGebruik');
-		$this->writer->begrip(
-			parent: $element,
-			name: 'beperkingGebruikType',
+		$this->writer->fillBegrip(
+			element: $this->writer->element(parent: $element, name: 'beperkingGebruikType'),
 			begrip: new MdtoBegrip(label: $restriction['type'], list: self::USE_RESTRICTION_LIST)
 		);
 		$this->writer->textsIfPresent(parent: $element, texts: ['beperkingGebruikNadereBeschrijving' => $restriction['description']]);

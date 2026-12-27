@@ -56,6 +56,7 @@ use OCA\OpenRegister\Service\Rbac\ShareTimeWriter;
 use OCA\OpenRegister\Service\Sharing\AccessLinkMintGuard;
 use OCA\OpenRegister\Service\Sharing\AccessLinkSecrets;
 use OCA\OpenRegister\Service\Sharing\AccessLinkService;
+use OCA\OpenRegister\Service\Sharing\AccessLinkServiceInterface;
 use OCA\OpenRegister\Service\Sharing\AccessLinkTerms;
 use OCA\OpenRegister\Service\Sharing\LinkMintRequest;
 use OCA\OpenRegister\Service\Audit\AccessLinkUseRecorder;
@@ -165,7 +166,7 @@ class ExampleSetAccessLinksAndGrantsTest extends ExampleSetTestCase {
 		$this->services = [
 			ExampleSetActingAs::class   => new ExampleSetActingAs(userSession: $this->session, userManager: $this->users, cli: true),
 			AccessLinkMapperInterface::class => $mapper,
-			AccessLinkService::class    => $this->linkService(mapper: $mapper),
+			AccessLinkServiceInterface::class    => $this->linkService(mapper: $mapper),
 			AccessLinkMintGuard::class  => $this->mintGuard(),
 			ObjectGrantsInterface::class => $this->grantsPort(sharing: $this->sharingService(session: $this->session)),
 			IManager::class             => $this->shareManager(),
@@ -263,7 +264,7 @@ class ExampleSetAccessLinksAndGrantsTest extends ExampleSetTestCase {
 	public function testRemoveDeletesExactlyTheHeldLinks(): void {
 		$this->caseWith(links: [$this->sanneLink()]);
 		$this->installer->install(input: new ExampleSetInstallInput(plan: $this->catalogue->gather(set: 'demo'), today: $this->today()));
-		$outside = $this->services[AccessLinkService::class]->mint(
+		$outside = $this->services[AccessLinkServiceInterface::class]->mint(
 			new LinkMintRequest(
 				minter: 'esra.demir',
 				subjectType: 'object',

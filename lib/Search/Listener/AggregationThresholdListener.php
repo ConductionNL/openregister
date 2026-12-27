@@ -173,22 +173,29 @@ class AggregationThresholdListener implements IEventListener {
 			return $event->getObject();
 		}
 
-		if (method_exists($event, 'getObject') === true) {
-			$obj = $event->getObject();
-			if ($obj instanceof ObjectEntity) {
-				return $obj;
-			}
+		return (self::objectFrom(event: $event, getter: 'getObject') ?? self::objectFrom(event: $event, getter: 'getNewObject'));
+	}//end extractObject()
+
+	/**
+	 * The object an event's getter answers, when the event has that getter and it answers an object entity.
+	 *
+	 * @param Event  $event  The event.
+	 * @param string $getter The getter's name.
+	 *
+	 * @return ObjectEntity|null
+	 */
+	private static function objectFrom(Event $event, string $getter): ObjectEntity|null {
+		if (method_exists($event, $getter) === false) {
+			return null;
 		}
 
-		if (method_exists($event, 'getNewObject') === true) {
-			$obj = $event->getNewObject();
-			if ($obj instanceof ObjectEntity) {
-				return $obj;
-			}
+		$obj = $event->$getter();
+		if ($obj instanceof ObjectEntity) {
+			return $obj;
 		}
 
 		return null;
-	}//end extractObject()
+	}//end objectFrom()
 
 	/**
 	 * Look up the schema referenced by an object instance.

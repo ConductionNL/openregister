@@ -202,7 +202,7 @@ class UnreadCountCalculator implements UnreadCountsInterface {
 			// A folder lookup must never take out an object read. An absent
 			// count reads as nought, which under-badges rather than failing.
 			$this->logger->debug(
-				sprintf('[ReadStateService] file count skipped for %s: %s', (string)$object->getUuid(), $e->getMessage())
+				sprintf('[UnreadCountCalculator] file count skipped for %s: %s', (string)$object->getUuid(), $e->getMessage())
 			);
 			return null;
 		}

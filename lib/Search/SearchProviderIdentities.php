@@ -191,14 +191,41 @@ class SearchProviderIdentities {
 	private static function claimsFrom(array $registrations): array {
 		$claims = [];
 		foreach ($registrations as $registration) {
-			$appId = strtolower(trim($registration->appId));
-			if ($appId === '' || $appId === SearchProviderIdentity::OPENREGISTER) {
+			$appId = self::claimant(registration: $registration);
+			if ($appId === null) {
 				continue;
 			}
 
 			$claims[$appId] = self::withRegistration(claim: ($claims[$appId] ?? ['name' => '', 'pairs' => []]), registration: $registration);
 		}
 
+		return self::namedAfterTheirApp(claims: $claims);
+	}//end claimsFrom()
+
+	/**
+	 * The app a registration claims for: its trimmed, lower-cased app id, or null when that is empty or OpenRegister.
+	 *
+	 * @param object $registration The registration, with its `appId`.
+	 *
+	 * @return string|null
+	 */
+	private static function claimant(object $registration): ?string {
+		$appId = strtolower(trim($registration->appId));
+		if ($appId === '' || $appId === SearchProviderIdentity::OPENREGISTER) {
+			return null;
+		}
+
+		return $appId;
+	}//end claimant()
+
+	/**
+	 * Give every claim without a name its app id as name.
+	 *
+	 * @param array<string, array{name: string, pairs: array}> $claims The claims, by app id.
+	 *
+	 * @return array<string, array{name: string, pairs: array}>
+	 */
+	private static function namedAfterTheirApp(array $claims): array {
 		foreach ($claims as $appId => $claim) {
 			if ($claim['name'] === '') {
 				$claims[$appId]['name'] = $appId;
@@ -206,7 +233,7 @@ class SearchProviderIdentities {
 		}
 
 		return $claims;
-	}//end claimsFrom()
+	}//end namedAfterTheirApp()
 
 	/**
 	 * One app's claim with a registration folded in: the first display name wins, each pair once.

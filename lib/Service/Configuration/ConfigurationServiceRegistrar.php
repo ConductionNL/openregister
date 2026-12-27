@@ -20,11 +20,13 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Configuration;
 
+use OCA\OpenRegister\Db\ConfigurationMapperRegistrar;
 use OCA\OpenRegister\Db\SchemaMapper\SchemaDeclarationChecksEvent;
 use OCA\OpenRegister\Kernel\Compat\DirectServiceAliases;
 use OCA\OpenRegister\Kernel\Contracts\Search\SearchBackendSettingsInterface;
 use OCA\OpenRegister\Listener\ReferenceCardDeclarationCheckListener;
 use OCA\OpenRegister\Listener\Registrar\ConfigurationListenerRegistrar;
+use OCA\OpenRegister\Service\ContractBindingsRegistrar;
 use OCA\OpenRegister\Service\Settings\SearchBackendHandler;
 use OCP\AppFramework\Bootstrap\IRegistrationContext;
 
@@ -34,11 +36,44 @@ use OCP\AppFramework\Bootstrap\IRegistrationContext;
  * services and the deployment services. Their factories live in
  * ConfigurationServiceFactories.
  *
- * Application::register() calls register() once.
+ * It is also the Configuration area's one entry for the app bootstrap (ADR-013: lib/AppInfo
+ * references one registrar per component). Application::register() calls contracts(), mappers()
+ * and register() at the three points where it used to call ContractBindingsRegistrar,
+ * ConfigurationMapperRegistrar and this registrar, so the registration order does not change.
  *
  * @spec openspec/specs/configuration-deployment/spec.md
  */
 final class ConfigurationServiceRegistrar {
+
+	/**
+	 * Bind the contracts other components type-hint to their services.
+	 *
+	 * @param IRegistrationContext $context The registration context
+	 *
+	 * @return void
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) The area registrars are static: nothing to inject at registration.
+	 *
+	 * @spec openspec/specs/configuration-deployment/spec.md
+	 */
+	public static function contracts(IRegistrationContext $context): void {
+		ContractBindingsRegistrar::register(context: $context);
+	}//end contracts()
+
+	/**
+	 * Register the Configuration area's mappers and bind them to their interfaces.
+	 *
+	 * @param IRegistrationContext $context The registration context
+	 *
+	 * @return void
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) The area registrars are static: nothing to inject at registration.
+	 *
+	 * @spec openspec/specs/configuration-deployment/spec.md
+	 */
+	public static function mappers(IRegistrationContext $context): void {
+		ConfigurationMapperRegistrar::register(context: $context);
+	}//end mappers()
 
 	/**
 	 * Register configuration-related services, and the Configuration area's own listeners.

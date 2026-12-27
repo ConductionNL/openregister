@@ -48,6 +48,7 @@ use ReflectionProperty;
 use stdClass;
 use OCA\OpenRegister\Db\Schema\SchemaFieldTypes;
 use OCA\OpenRegister\Db\Schema\TopLevelAnnotationFold;
+use OCA\OpenRegister\Db\Schema\SchemaHydrateInput;
 
 /**
  * Class Schema
@@ -1150,12 +1151,12 @@ class Schema extends Entity implements JsonSerializable, SchemaInterface {
 		$object = $this->withExactKeysOnly(
 			object: $this->foldTopLevelVocabularies(
 				object: $this->foldTopLevelExportable(
-					object: $this->foldTopLevelAnnotations(object: self::withHydrateDefaults(object: $object))
+					object: $this->foldTopLevelAnnotations(object: (new SchemaHydrateInput())->withHydrateDefaults(object: $object))
 				)
 			)
 		);
 
-		foreach (self::configurationLast(object: $object) as $key => $value) {
+		foreach ((new SchemaHydrateInput())->configurationLast(object: $object) as $key => $value) {
 			$this->hydrateField(field: $key, value: $value);
 		}
 
@@ -1163,36 +1164,6 @@ class Schema extends Entity implements JsonSerializable, SchemaInterface {
 
 		return $this;
 	}//end hydrate()
-
-	/**
-	 * The input with `configuration` moved to the end, so it is hydrated last.
-	 *
-	 * The configuration is validated against the schema's properties (a
-	 * write-only path must be rooted at one). Hydrated in input order, a body
-	 * that listed `configuration` before `properties` was checked against the
-	 * properties stored before this write: a write-only path to a property the
-	 * same body adds was refused, and the whole configuration became null.
-	 * Last, it is checked against the properties this write leaves, whatever
-	 * order the keys arrive in.
-	 *
-	 * @param array<string, mixed> $object The hydrate input.
-	 *
-	 * @return array<string, mixed> The same entries, `configuration` last.
-	 *
-	 * @spec openspec/specs/row-field-level-security/spec.md
-	 * @spec openspec/changes/functional-areas-depend-in-one-direction/tasks.md
-	 */
-	private static function configurationLast(array $object): array {
-		if (array_key_exists('configuration', $object) === false) {
-			return $object;
-		}
-
-		$configuration = $object['configuration'];
-		unset($object['configuration']);
-		$object['configuration'] = $configuration;
-
-		return $object;
-	}//end configurationLast()
 
 	/**
 	 * Validate the properties and the authorization block the input declared.
@@ -1216,29 +1187,6 @@ class Schema extends Entity implements JsonSerializable, SchemaInterface {
 	}//end validateHydrated()
 
 	/**
-	 * The input with `draft` dropped and the fields every schema hydrates.
-	 *
-	 * A draft is written by the draft routes only: an import, a PUT body or a
-	 * re-imported export carrying `draft` would otherwise set a pending edit
-	 * nobody asked for (modelling-schema-draft). `required` always exists so
-	 * validation works, and `hardValidation` defaults to true so schemas
-	 * validate unless explicitly disabled.
-	 *
-	 * @param array<string, mixed> $object The input.
-	 *
-	 * @return array<string, mixed>
-	 */
-	private static function withHydrateDefaults(array $object): array {
-		unset($object['draft'], $object['formerSlugs']);
-
-		$object['metadata'] = ($object['metadata'] ?? []);
-		$object['required'] = ($object['required'] ?? []);
-		$object['hardValidation'] = ($object['hardValidation'] ?? true);
-
-		return $object;
-	}//end withHydrateDefaults()
-
-	/**
 	 * Hydrate one field; `required` must always be an array, never NULL.
 	 *
 	 * @param string $field The field name.
@@ -1259,7 +1207,7 @@ class Schema extends Entity implements JsonSerializable, SchemaInterface {
 		match ($field) {
 			'hardValidation' => $this->hydrateHardValidation(value: $value),
 			'configuration' => $this->hydrateConfiguration(value: $value),
-			'created', 'updated', 'deleted' => $this->hydrateBySetter(field: $field, value: self::dateOrNull(value: $value)),
+			'created', 'updated', 'deleted' => $this->hydrateBySetter(field: $field, value: (new SchemaHydrateInput())->dateOrNull(value: $value)),
 			default => $this->hydrateBySetter(field: $field, value: $value),
 		};
 	}//end hydrateField()
@@ -1293,62 +1241,8 @@ class Schema extends Entity implements JsonSerializable, SchemaInterface {
 	 * @spec openspec/changes/functional-areas-depend-in-one-direction/tasks.md
 	 */
 	private function hydrateConfiguration(mixed $value): void {
-		$this->holdConfiguration(configuration: self::decodedConfiguration(value: $value), check: self::CONFIGURATION_CHECK_LENIENT);
+		$this->holdConfiguration(configuration: (new SchemaHydrateInput())->decodedConfiguration(value: $value), check: self::CONFIGURATION_CHECK_LENIENT);
 	}//end hydrateConfiguration()
-
-	/**
-	 * A configuration given as JSON text decoded, null when the text is invalid.
-	 *
-	 * @param mixed $value The configuration.
-	 *
-	 * @return mixed
-	 */
-	private static function decodedConfiguration(mixed $value): mixed {
-		if (is_string($value) === false) {
-			return $value;
-		}
-
-		$decoded = json_decode($value, true);
-		if (json_last_error() === JSON_ERROR_NONE) {
-			return $decoded;
-		}
-
-		return null;
-	}//end decodedConfiguration()
-
-	/**
-	 * A datetime field's value as a DateTime; anything unusable becomes null.
-	 *
-	 * @param mixed $value The value.
-	 *
-	 * @return DateTime|null
-	 */
-	private static function dateOrNull(mixed $value): ?DateTime {
-		if ($value instanceof DateTime) {
-			return $value;
-		}
-
-		if (is_string($value) === false || $value === '') {
-			return null;
-		}
-
-		return self::parsedDate(value: $value);
-	}//end dateOrNull()
-
-	/**
-	 * A date string parsed, or null when it is not a date.
-	 *
-	 * @param string $value The date string.
-	 *
-	 * @return DateTime|null
-	 */
-	private static function parsedDate(string $value): ?DateTime {
-		try {
-			return new DateTime($value);
-		} catch (Exception $e) {
-			return null;
-		}
-	}//end parsedDate()
 
 	/**
 	 * Hydrate a field through its setter, ignoring what the setter refuses.
@@ -1994,7 +1888,7 @@ class Schema extends Entity implements JsonSerializable, SchemaInterface {
 			return null;
 		}
 
-		return self::decodedConfiguration(value: $configuration);
+		return (new SchemaHydrateInput())->decodedConfiguration(value: $configuration);
 	}//end parseConfigurationInput()
 
 	/**

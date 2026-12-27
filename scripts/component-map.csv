@@ -776,6 +776,7 @@ Db/EndpointMapper.php,78,Db,Integrations,Integrations/Db/EndpointMapper.php,0,,I
 Db/EntityChangeDetector.php,37,Db,Service,Service/Db/EntityChangeDetector.php,0,,Core
 Db/EntityRelation.php,75,Db,Service,Service/Db/EntityRelation.php,15,318,Core
 Db/EntityRelationMapper.php,475,Db,Service,Service/Db/EntityRelationMapper.php,97,18,Files
+Db/EntityRelationDecisionRules.php,,Db,,,,,Files
 Db/ErasurePreview.php,67,Db,Compliance,Compliance/Db/ErasurePreview.php,0,,Compliance
 Db/ErasurePreviewMapper.php,63,Db,Compliance,Compliance/Db/ErasurePreviewMapper.php,0,,Compliance
 Db/ExportProfile.php,90,Db,Configuration,Configuration/Db/ExportProfile.php,0,,Configuration
@@ -1275,6 +1276,7 @@ Files/Controller/Settings/FileSettingsController.php,248,Files,Files,Files/Contr
 Files/Controller/Support/FileEditing.php,12,Files,Files,Files/Controller/Support/FileEditing.php,0,,Files
 Files/Controller/Support/FileGuards.php,16,Files,Files,Files/Controller/Support/FileGuards.php,0,,Files
 Files/Controller/Support/FilePlatform.php,16,Files,Files,Files/Controller/Support/FilePlatform.php,0,,Files
+Files/Controller/Support/ProvidedTextReader.php,,Files,Files,Files/Controller/Support/ProvidedTextReader.php,0,,Files
 Files/Controller/Support/FileStore.php,16,Files,Files,Files/Controller/Support/FileStore.php,0,,Files
 Files/Controller/Support/FileTransfer.php,47,Files,Files,Files/Controller/Support/FileTransfer.php,0,,Files
 Files/Controller/Support/FilesControllerServices.php,12,Files,Files,Files/Controller/Support/FilesControllerServices.php,0,,Files
@@ -1827,6 +1829,8 @@ Notifications/Service/ObjectTimeline.php,31,Notifications,Notifications,Notifica
 Repair/AdoptTransitionEventSlugContract.php,,Repair,,,,,Processes
 Search/Service/ObjectVectorizer.php,,Search,,,,,Search
 Service/Configuration/ExportHandlerMappers.php,15,Service,Configuration,Configuration/Service/Configuration/ExportHandlerMappers.php,0,,Configuration
+Service/Configuration/ImportActingUser.php,183,Service,Configuration,Configuration/Service/Configuration/ImportActingUser.php,0,,Configuration
+Service/Configuration/RegisterScopedSchemaIds.php,224,Service,Configuration,Configuration/Service/Configuration/RegisterScopedSchemaIds.php,0,,Configuration
 Service/FieldEncryptionKeyRing.php,,Service,,,,,Core
 Service/Object/ExpiredDraftLister.php,267,Service,Service,Service/Object/ExpiredDraftLister.php,0,,Core
 Service/Object/FacetBucketSum.php,113,Service,Service,Service/Object/FacetBucketSum.php,0,,Core
@@ -1966,6 +1970,7 @@ Search/Controller/Support/ReportGenerationFailures.php,30,Search,Search,Search/C
 Search/Controller/SearchController.php,90,Search,Search,Search/Controller/SearchController.php,0,,Search
 Search/Controller/Support/ViewEdits.php,53,Search,Search,Search/Controller/Support/ViewEdits.php,0,,Search
 Search/Controller/Support/ViewPaging.php,30,Search,Search,Search/Controller/Support/ViewPaging.php,0,,Search
+Search/Controller/Support/ViewWrites.php,,Search,Search,Search/Controller/Support/ViewWrites.php,0,,Search
 Search/Controller/Support/ViewPatch.php,49,Search,Search,Search/Controller/Support/ViewPatch.php,0,,Search
 Search/Controller/Support/ViewResponses.php,69,Search,Search,Search/Controller/Support/ViewResponses.php,0,,Search
 Search/Controller/Support/ViewWriteChecks.php,67,Search,Search,Search/Controller/Support/ViewWriteChecks.php,0,,Search
@@ -3409,6 +3414,15 @@ Service/ObjectSource/DbalAggregationShape.php,10,Service,Service,Service/ObjectS
 Service/ObjectSource/DbalIdShape.php,68,Service,Service,Service/ObjectSource/DbalIdShape.php,0,,Core
 Service/ObjectSource/DbalObjectSourceException.php,15,Service,Service,Service/ObjectSource/DbalObjectSourceException.php,0,482,Core
 Service/ObjectSource/DbalObjectSourceProvider.php,760,Service,Service,Service/ObjectSource/DbalObjectSourceProvider.php,0,,Core
+Service/ObjectSource/DbalSourceConfig.php,,Service,,,,,Core
+Service/ObjectSource/DbalWritePayload.php,,Service,,,,,Core
+Service/ObjectSource/DbalInserter.php,,Service,,,,,Core
+Service/ObjectSource/DbalRowWriter.php,,Service,,,,,Core
+Service/ObjectSource/DbalSourceConnector.php,,Service,,,,,Core
+Service/ObjectSource/DbalSelectStatements.php,,Service,,,,,Core
+Service/ObjectSource/DbalRowReader.php,,Service,,,,,Core
+Service/ObjectSource/DbalSourceResolver.php,,Service,,,,,Core
+Service/ObjectSource/DbalWriteOpener.php,,Service,,,,,Core
 Service/ObjectSource/DbalStatement.php,20,Service,Service,Service/ObjectSource/DbalStatement.php,0,,Core
 Service/ObjectSource/DbalWriteException.php,32,Service,Service,Service/ObjectSource/DbalWriteException.php,0,437,Core
 Service/ObjectSource/DeckObjectSourceProvider.php,126,Service,Service,Service/ObjectSource/DeckObjectSourceProvider.php,0,,Core
@@ -4054,6 +4068,7 @@ Db/Schema/PresentationAnnotations.php,,Db,,,,,Kernel
 Db/Schema/PropertyFacetBlock.php,,Db,,,,,Kernel
 Db/Schema/PropertySourceConfigShape.php,,Db,,,,,Kernel
 Db/Schema/SchemaFieldTypes.php,,Db,,,,,Kernel
+Db/Schema/SchemaHydrateInput.php,,Db,,,,,Kernel
 Db/Schema/SchemaPropertyDocument.php,,Db,,,,,Kernel
 Db/Schema/TopLevelAnnotationFold.php,,Db,,,,,Kernel
 Db/SchemaMapper/,,Db,,,,,Core
@@ -6602,6 +6617,7 @@ Db/FlowRun/FlowRunSampledJson.php,,Db,,,,,Processes
 Db/FlowRun/FlowRunTerminalPlaceItems.php,,Db,,,,,Processes
 Db/FlowRun/FlowRunQueueExpirer.php,,Db,,,,,Processes
 Db/FlowRun/FlowRunActivitySummary.php,,Db,,,,,Processes
+Db/FlowRun/FlowRunConditions.php,,Db,,,,,Processes
 Db/FlowRun/FlowRunSharedValues.php,,Db,,,,,Processes
 Repair/MigrateImportSourceSnapshots.php,,Repair,,,,,Core
 Event/ObjectNoteChangedEvent.php,,Event,,,,,Kernel
@@ -6727,6 +6743,21 @@ Kernel/Contracts/Core/OwnerHandoff.php,,Kernel,,,,,Core
 Service/SchemaImport/Rdf/,,Service,,,,,Core
 Kernel/Contracts/Core/ObjectOwnerAssignInterface.php,,Kernel,,,,,Kernel
 AppHost/Observability/MetricSourceShape.php,,AppHost,Platform,Platform/AppHost/Observability/MetricSourceShape.php,0,,Integrations
+Controller/Support/ConversationListing.php,,Controller,,,,,Platform
 Controller/Support/CredentialManagementGuard.php,,Controller,,,,,Integrations
+Controller/Support/DenyRuleEntries.php,,Controller,,,,,Core
+Controller/Support/IntegrationDispatch.php,,Controller,,,,,Integrations
+Controller/Support/NewConversationRequest.php,,Controller,,,,,Platform
+Controller/Support/RequestIntParam.php,,Controller,,,,,Core
+Controller/Support/SchemaConversionPreview.php,,Controller,,,,,Core
+Db/MagicMapper/ArchivedLens.php,,Db,,,,,Core
+Db/MagicMapper/OrganisationBoundaryRules.php,,Db,,,,,Core
+Db/TaskMapperInterface.php,,Db,,,,,Processes
+Files/Service/TextExtraction/EntityVocabulary.php,,Files,,,,,Files
 Search/ObjectsSchemaTarget.php,,Search,,,,,Search
 Search/SearchableSchemaIds.php,,Search,,,,,Search
+Service/ConditionMatcherInterface.php,,Service,,,,,Core
+Service/Import/NocoDbApiReader.php,,Service,,,,,Configuration
+Service/Rbac/LinkShareRecords.php,,Service,,,,,Core
+Service/Rbac/ObjectFolderShares.php,,Service,,,,,Core
+Service/Rbac/ShareGrantPages.php,,Service,,,,,Core

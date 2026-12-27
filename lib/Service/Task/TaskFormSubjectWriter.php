@@ -27,7 +27,7 @@ use OCA\OpenRegister\Exception\InvalidTransitionInputException;
 use OCA\OpenRegister\Exception\TaskAccessDeniedException;
 use OCA\OpenRegister\Exception\TaskFormRefusedException;
 use OCA\OpenRegister\Exception\TaskSubjectWriteRefusedException;
-use OCA\OpenRegister\Service\Lifecycle\TransitionEngine;
+use OCA\OpenRegister\Service\Lifecycle\TransitionEngineInterface;
 
 /**
  * The lifecycle input allowlist, the transition path and the inline path.
@@ -46,11 +46,11 @@ final class TaskFormSubjectWriter {
 	/**
 	 * Constructor.
 	 *
-	 * @param TransitionEngine $engine The one allowlist, and the transition write.
+	 * @param TransitionEngineInterface $engine The one allowlist, and the transition write.
 	 * @param TaskFormInlineSave $inline The ordinary object write, for an inline field list.
 	 */
 	public function __construct(
-		private readonly TransitionEngine $engine,
+		private readonly TransitionEngineInterface $engine,
 		private readonly TaskFormInlineSave $inline,
 	) {
 

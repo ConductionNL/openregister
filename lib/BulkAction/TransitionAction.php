@@ -39,7 +39,7 @@ use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Exception\HookStoppedException;
 use OCA\OpenRegister\Exception\InvalidTransitionInputException;
 use OCA\OpenRegister\Exception\NotAuthorizedException;
-use OCA\OpenRegister\Service\Lifecycle\TransitionEngine;
+use OCA\OpenRegister\Service\Lifecycle\TransitionEngineInterface;
 use OCP\IUser;
 use RuntimeException;
 
@@ -56,11 +56,11 @@ class TransitionAction implements TransitionActionInterface {
 	/**
 	 * Constructor.
 	 *
-	 * @param TransitionEngine $engine The single-move path.
+	 * @param TransitionEngineInterface $engine The single-move path.
 	 * @param BulkObjectAccess $access Reads a member's schema, and runs the preview as the job's actor.
 	 */
 	public function __construct(
-		private readonly TransitionEngine $engine,
+		private readonly TransitionEngineInterface $engine,
 		private readonly BulkObjectAccess $access,
 	) {
 	}//end __construct()

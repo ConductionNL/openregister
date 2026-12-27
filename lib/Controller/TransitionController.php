@@ -32,7 +32,7 @@ use OCA\OpenRegister\Exception\InvalidTransitionInputException;
 use OCA\OpenRegister\Exception\LifecycleProviderException;
 use OCA\OpenRegister\Exception\LifecycleSubjectNotFoundException;
 use OCA\OpenRegister\Exception\NotAuthorizedException;
-use OCA\OpenRegister\Service\Lifecycle\TransitionEngine;
+use OCA\OpenRegister\Service\Lifecycle\TransitionEngineInterface;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\JSONResponse;
@@ -84,11 +84,11 @@ class TransitionController extends Controller {
 	 * Constructor.
 	 *
 	 * @param IRequest $request The current request.
-	 * @param TransitionEngine $engine The transition engine.
+	 * @param TransitionEngineInterface $engine The transition engine.
 	 */
 	public function __construct(
 		IRequest $request,
-		private readonly TransitionEngine $engine,
+		private readonly TransitionEngineInterface $engine,
 	) {
 		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
 	}//end __construct()

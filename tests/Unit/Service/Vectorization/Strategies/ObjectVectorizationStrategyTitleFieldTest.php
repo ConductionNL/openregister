@@ -27,6 +27,7 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Vectorization\Strategies;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use OCA\OpenRegister\Service\SettingsServiceInterface;
 use OCA\OpenRegister\Service\Vectorization\Strategies\ObjectVectorizationStrategy;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 use ReflectionMethod;
@@ -36,44 +37,49 @@ use ReflectionMethod;
  */
 class ObjectVectorizationStrategyTitleFieldTest extends TestCase {
 
-	private function firstString(array $data): ?string {
+	/**
+	 * The title the strategy takes from some object data.
+	 *
+	 * @param array<string, mixed> $data The object data.
+	 *
+	 * @return string|null
+	 */
+	private function titleOf(array $data): ?string {
 		$strategy = new ObjectVectorizationStrategy(
 			$this->createMock(ObjectOperationsInterface::class),
 			$this->createMock(SettingsServiceInterface::class),
 			new NullLogger()
 		);
-		$method = new ReflectionMethod($strategy, 'extractFirstStringField');
+		$method   = new ReflectionMethod($strategy, 'extractFirstStringField');
 
 		return $method->invoke($strategy, $data);
 	}
 
-	public function testSkipsMetadataAndKnownNonTitleFieldsCaseInsensitively(): void {
-		$data = [
-			'_internal'   => 'hidden',
-			'@self'       => 'hidden',
-			'id'          => 'skip-id',
-			'UUID'        => 'skip-uuid',
-			'Description' => 'skip-description',
-			'content'     => 'skip-content',
-			'name'        => 'Zaak 12',
+	/**
+	 * @return array<string, array{0: array<string, mixed>, 1: string|null}>
+	 */
+	public static function titles(): array {
+		return [
+			'first short string'                  => [['code' => 'A-1', 'name' => 'Second'], 'A-1'],
+			'metadata with _ is skipped'          => [['_name' => 'x', 'title' => 'Real'], 'Real'],
+			'metadata with @ is skipped'          => [['@self' => 'x', 'title' => 'Real'], 'Real'],
+			'id is skipped'                       => [['id' => 'abc', 'title' => 'Real'], 'Real'],
+			'uuid is skipped'                     => [['uuid' => 'abc', 'title' => 'Real'], 'Real'],
+			'description is skipped'              => [['description' => 'long text', 'title' => 'Real'], 'Real'],
+			'Dutch description is skipped'        => [['beschrijving' => 'tekst', 'title' => 'Real'], 'Real'],
+			'capitalised Dutch description'       => [['Beschrijving' => 'tekst', 'title' => 'Real'], 'Real'],
+			'content is skipped'                  => [['content' => 'body', 'title' => 'Real'], 'Real'],
+			'text is skipped'                     => [['TEXT' => 'body', 'title' => 'Real'], 'Real'],
+			'an empty string is skipped'          => [['name' => '', 'title' => 'Real'], 'Real'],
+			'a long string is skipped'            => [['name' => str_repeat('a', 100), 'title' => 'Real'], 'Real'],
+			'a 99 character string is taken'      => [['name' => str_repeat('a', 99)], str_repeat('a', 99)],
+			'a number is skipped'                 => [['count' => 5, 'title' => 'Real'], 'Real'],
+			'nothing usable'                      => [['id' => 'abc', 'count' => 5], null],
 		];
-
-		$this->assertSame('Zaak 12', $this->firstString($data));
 	}
 
-	public function testTakesTheFirstShortStringAndNotNumbersOrLongTexts(): void {
-		$data = [
-			'count' => 5,
-			'empty' => '',
-			'long'  => str_repeat('a', 100),
-			'first' => 'Eerste',
-			'next'  => 'Tweede',
-		];
-
-		$this->assertSame('Eerste', $this->firstString($data));
-	}
-
-	public function testAnswersNullWhenNothingQualifies(): void {
-		$this->assertNull($this->firstString(['id' => 'x', 'text' => 'y', 'n' => 3]));
+	#[DataProvider('titles')]
+	public function testTheFirstUsableStringIsTheTitle(array $data, ?string $expected): void {
+		self::assertSame($expected, $this->titleOf($data));
 	}
 }

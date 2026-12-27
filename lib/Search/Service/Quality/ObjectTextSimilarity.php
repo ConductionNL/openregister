@@ -133,10 +133,7 @@ final class ObjectTextSimilarity {
 		}
 
 		$fileIdsByObject = $this->files->fileIdsOfObjects(uuids: $uuids);
-		$allFileIds      = [];
-		foreach ($fileIdsByObject as $fileIds) {
-			array_push($allFileIds, ...array_map('intval', $fileIds));
-		}
+		$allFileIds      = self::allFileIds(fileIdsByObject: $fileIdsByObject);
 
 		$rows = [];
 		if ($allFileIds !== []) {
@@ -145,17 +142,47 @@ final class ObjectTextSimilarity {
 
 		$signatures = [];
 		foreach ($uuids as $uuid) {
-			$signatures[$uuid] = [];
-			foreach (($fileIdsByObject[$uuid] ?? []) as $fileId) {
-				$values = ($rows[(int) $fileId] ?? null)?->getSignatureValues();
-				if ($values !== null) {
-					$signatures[$uuid][] = $values;
-				}
-			}
+			$signatures[$uuid] = self::signatureValues(fileIds: ($fileIdsByObject[$uuid] ?? []), rows: $rows);
 		}
 
 		return $signatures;
 	}//end signaturesOf()
+
+	/**
+	 * Every file id of every object, as integers, in order.
+	 *
+	 * @param array<string, array<int, int|string>> $fileIdsByObject The file ids per object uuid.
+	 *
+	 * @return list<int>
+	 */
+	private static function allFileIds(array $fileIdsByObject): array {
+		$allFileIds = [];
+		foreach ($fileIdsByObject as $fileIds) {
+			array_push($allFileIds, ...array_map('intval', $fileIds));
+		}
+
+		return $allFileIds;
+	}//end allFileIds()
+
+	/**
+	 * The signature values of one object's files, in order, leaving out a file without a signature row.
+	 *
+	 * @param array<int, int|string>                          $fileIds The object's file ids.
+	 * @param array<int, \OCA\OpenRegister\Db\TextSignature> $rows    The signature rows, by file id.
+	 *
+	 * @return list<array<mixed>>
+	 */
+	private static function signatureValues(array $fileIds, array $rows): array {
+		$values = [];
+		foreach ($fileIds as $fileId) {
+			$signature = ($rows[(int) $fileId] ?? null)?->getSignatureValues();
+			if ($signature !== null) {
+				$values[] = $signature;
+			}
+		}
+
+		return $values;
+	}//end signatureValues()
 
 	/**
 	 * The highest estimated similarity between any file of one object and any file of the other.

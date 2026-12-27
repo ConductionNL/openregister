@@ -57,19 +57,33 @@ final class OcrWords {
 
 		$out = [];
 		foreach (array_values($words) as $index => $word) {
-			if (is_array($word) === false || is_string($word['text'] ?? null) === false) {
-				throw new InvalidArgumentException(sprintf('words[%d] needs a text.', $index));
-			}
-
-			$out[] = [
-				'text' => $word['text'],
-				'page' => self::page(value: ($word['page'] ?? null), index: $index),
-				'box' => self::box(value: ($word['box'] ?? null), label: sprintf('words[%d].box', $index)),
-			];
+			$out[] = self::word(word: $word, index: $index);
 		}
 
 		return $out;
 	}//end normalise()
+
+	/**
+	 * Normalise one word: its text, page and box.
+	 *
+	 * @param mixed $word  The word as given.
+	 * @param int   $index Its position, for the error message.
+	 *
+	 * @return array<string, mixed> The word.
+	 *
+	 * @throws InvalidArgumentException When the word has no text, or a bad page or box.
+	 */
+	private static function word(mixed $word, int $index): array {
+		if (is_array($word) === false || is_string($word['text'] ?? null) === false) {
+			throw new InvalidArgumentException(sprintf('words[%d] needs a text.', $index));
+		}
+
+		return [
+			'text' => $word['text'],
+			'page' => self::page(value: ($word['page'] ?? null), index: $index),
+			'box' => self::box(value: ($word['box'] ?? null), label: sprintf('words[%d].box', $index)),
+		];
+	}//end word()
 
 	/**
 	 * Validate a box: x, y, w and h between 0 and 1, inside the image.

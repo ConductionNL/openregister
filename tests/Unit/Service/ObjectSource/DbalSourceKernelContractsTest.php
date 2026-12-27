@@ -30,6 +30,8 @@ use OCA\OpenRegister\Service\Credential\CredentialStore;
 use OCA\OpenRegister\Service\Dbal\DbalConnectionFactory;
 use OCA\OpenRegister\Service\Integration\IntegrationWiring;
 use OCA\OpenRegister\Service\ObjectSource\DbalObjectSourceProvider;
+use OCA\OpenRegister\Service\ObjectSource\DbalSourceConnector;
+use OCA\OpenRegister\Service\ObjectSource\DbalSourceResolver;
 use OCA\OpenRegister\Service\ObjectSource\ObjectSourceWiring;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
@@ -56,7 +58,12 @@ final class DbalSourceKernelContractsTest extends TestCase {
 
 	public function testEverySourceParameterIsTheKernelContract(): void {
 		$checked = 0;
-		foreach ((new ReflectionClass(DbalObjectSourceProvider::class))->getMethods() as $method) {
+		$methods = array_merge(
+			(new ReflectionClass(DbalObjectSourceProvider::class))->getMethods(),
+			(new ReflectionClass(DbalSourceConnector::class))->getMethods(),
+			(new ReflectionClass(DbalSourceResolver::class))->getMethods()
+		);
+		foreach ($methods as $method) {
 			foreach ($method->getParameters() as $parameter) {
 				$type = $parameter->getType();
 				if ($type instanceof ReflectionNamedType === false) {
@@ -74,7 +81,7 @@ final class DbalSourceKernelContractsTest extends TestCase {
 	}
 
 	public function testOnlyADatabaseSourceIsAccepted(): void {
-		$check = new ReflectionMethod(DbalObjectSourceProvider::class, 'isDatabaseSource');
+		$check = new ReflectionMethod(DbalSourceResolver::class, 'isDatabaseSource');
 
 		$database = new Source();
 		$database->setType('database');
@@ -87,7 +94,7 @@ final class DbalSourceKernelContractsTest extends TestCase {
 	}
 
 	public function testAnyKernelSourceOfTypeDatabaseIsAccepted(): void {
-		$check  = new ReflectionMethod(DbalObjectSourceProvider::class, 'isDatabaseSource');
+		$check  = new ReflectionMethod(DbalSourceResolver::class, 'isDatabaseSource');
 		$source = new class implements SourceInterface {
 
 			public function getType(): string {
