@@ -69,12 +69,24 @@ final class NoteServiceFactory
                 userManager: $container->get('OCP\IUserManager')
             ),
             versions: $container->get(NoteVersionService::class),
-            timeline: new NoteTimeline(
-                visibility: $container->get(ObjectTimelineInterface::class),
-                events: $container->get('OCP\EventDispatcher\IEventDispatcher'),
-                closures: $container->get(EntryClosureCheckInterface::class),
-                audience: $container->get(AudienceGroupCheckInterface::class)
-            )
+            timeline: self::timeline(container: $container)
         );
     }//end build()
+
+    /**
+     * The timeline the note service writes to, over the visibility, events, closures and audience checks.
+     *
+     * @param ContainerInterface $container The app container.
+     *
+     * @return NoteTimeline The timeline.
+     */
+    private static function timeline(ContainerInterface $container): NoteTimeline
+    {
+        return new NoteTimeline(
+            visibility: $container->get(ObjectTimelineInterface::class),
+            events: $container->get('OCP\EventDispatcher\IEventDispatcher'),
+            closures: $container->get(EntryClosureCheckInterface::class),
+            audience: $container->get(AudienceGroupCheckInterface::class)
+        );
+    }//end timeline()
 }//end class
