@@ -102,6 +102,13 @@ class TransitionEngine implements TransitionEngineInterface {
 	private readonly LoggerInterface $logger;
 
 	/**
+	 * The edges mode: transitions read off the object's definition, and their verdicts.
+	 *
+	 * @var LifecycleEdgeMode
+	 */
+	private readonly LifecycleEdgeMode $edges;
+
+	/**
 	 * The parts the engine hands its jobs to.
 	 *
 	 * @var TransitionEngineParts
@@ -114,20 +121,6 @@ class TransitionEngine implements TransitionEngineInterface {
 	 * @var LifecycleWriteBoundary
 	 */
 	private readonly LifecycleWriteBoundary $writeBoundary;
-
-	/**
-	 * Reads an edges-mode lifecycle's transitions off the object's definition.
-	 *
-	 * @var LifecycleEdgeResolver|null
-	 */
-	private readonly ?LifecycleEdgeResolver $edgeResolver;
-
-	/**
-	 * Marks an edges-mode move its guard refuses the reader as blocked.
-	 *
-	 * @var LifecycleEdgeVerdicts|null
-	 */
-	private readonly ?LifecycleEdgeVerdicts $edgeVerdicts;
 
 	/**
 	 * Puts decoded string-typed values back as text before the save.
@@ -154,9 +147,13 @@ class TransitionEngine implements TransitionEngineInterface {
 		$this->userSession = $platform->userSession;
 		$this->logger = $platform->logger;
 		$this->writeBoundary = $dispatch->writeBoundary;
-		$this->edgeResolver = $dispatch->edgeResolver;
-		$this->edgeVerdicts = $dispatch->edgeVerdicts;
 		$this->parts = new TransitionEngineParts(services: $services, loadSchema: $this->loadSchema(...));
+		$this->edges = new LifecycleEdgeMode(
+			resolver: $dispatch->edgeResolver,
+			verdicts: $dispatch->edgeVerdicts,
+			userSession: $platform->userSession,
+			inputs: $this->parts->inputs
+		);
 	}//end __construct()
 
 	/**
@@ -780,7 +777,7 @@ class TransitionEngine implements TransitionEngineInterface {
 		$data = $object->getObject();
 		$available = $this->staticActions(transitions: $transitions, currentValue: (string)($data[$field] ?? ''));
 
-		return $this->withEdgeVerdicts(annotation: $annotation, available: $available, object: $data);
+		return $this->edges->withVerdicts(annotation: $annotation, available: $available, object: $data);
 	}//end actionsFromAnnotation()
 
 	/**
@@ -919,48 +916,6 @@ class TransitionEngine implements TransitionEngineInterface {
 	}//end declaredRequires()
 
 	/**
-	 * In edges mode, each listed move its guard refuses the reader comes back blocked with the guard's message.
-	 *
-	 * Edges mode stands in for provider mode, where the app published a refused
-	 * move as blocked itself, so a list reader sees the refusal before the click.
-	 *
-	 * @param array<string, mixed>       $annotation The lifecycle annotation as it applies to the object.
-	 * @param list<array<string, mixed>> $available  The moves as listed.
-	 * @param array<string, mixed>       $object     The object payload; the reader is the session user.
-	 *
-	 * @return list<array<string, mixed>>
-	 *
-	 * @spec openspec/specs/object-lifecycle/spec.md
-	 */
-	private function withEdgeVerdicts(array $annotation, array $available, array $object): array {
-		if (isset($annotation['edges']) === false || $this->edgeVerdicts === null) {
-			return $available;
-		}
-
-		$declared = $this->declaredInputsByEdge(annotation: $annotation);
-		$userId   = (string)$this->userSession->getUser()?->getUID();
-		$question = (new LifecycleEdgeQuestion(object: $object, userId: $userId))->withDeclared(declared: $declared);
-
-		return $this->edgeVerdicts->mark(available: $available, question: $question);
-	}//end withEdgeVerdicts()
-
-	/**
-	 * The input fields each transition of the annotation declares, by edge id.
-	 *
-	 * @param array<string, mixed> $annotation The lifecycle annotation.
-	 *
-	 * @return array<string, list<string>>
-	 */
-	private function declaredInputsByEdge(array $annotation): array {
-		$declared = [];
-		foreach ((array)($annotation['transitions'] ?? []) as $action => $spec) {
-			$declared[(string)$action] = array_map('strval', array_keys($this->parts->inputs->normalise(inputs: (array)($spec['inputs'] ?? []))));
-		}
-
-		return $declared;
-	}//end declaredInputsByEdge()
-
-	/**
 	 * A transition's declared `inputs`, normalised to the contract's shape.
 	 *
 	 * Null when the schema declares no lifecycle annotation or no static
@@ -1091,18 +1046,7 @@ class TransitionEngine implements TransitionEngineInterface {
 	 * @spec openspec/specs/object-lifecycle/spec.md
 	 */
 	private function lifecycleAnnotationFor(Schema $schema, ObjectEntity $object): ?array {
-		$annotation = $this->getLifecycleAnnotation(schema: $schema);
-		$edges = ($annotation['edges'] ?? null);
-		if (is_array($edges) === false || $edges === []) {
-			return $annotation;
-		}
-
-		$annotation['transitions'] = [];
-		if ($this->edgeResolver !== null) {
-			$annotation['transitions'] = $this->edgeResolver->transitionsFor(object: $object, edges: $edges)['transitions'];
-		}
-
-		return $annotation;
+		return $this->edges->annotationFor(annotation: $this->getLifecycleAnnotation(schema: $schema), object: $object);
 	}//end lifecycleAnnotationFor()
 
 	/**

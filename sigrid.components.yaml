@@ -2578,6 +2578,7 @@ components:
       - ".*/lib/Service/Lifecycle/LifecycleConditionReporting[.]php"
       - ".*/lib/Service/Lifecycle/LifecycleDeclarationForms[.]php"
       - ".*/lib/Service/Lifecycle/LifecycleEdgeList[.]php"
+      - ".*/lib/Service/Lifecycle/LifecycleEdgeMode[.]php"
       - ".*/lib/Service/Lifecycle/LifecycleEdgeQuestion[.]php"
       - ".*/lib/Service/Lifecycle/LifecycleEdgeResolver[.]php"
       - ".*/lib/Service/Lifecycle/LifecycleEdgeVerdicts[.]php"

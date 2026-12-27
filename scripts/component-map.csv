@@ -3113,6 +3113,7 @@ Service/Lifecycle/LifecycleErrorBuilding.php,8,Service,Flows,Flows/Service/Lifec
 Service/Lifecycle/LifecycleFieldCheck.php,17,Service,Flows,Flows/Service/Lifecycle/LifecycleFieldCheck.php,0,,Processes
 Service/Lifecycle/LifecycleFinalStateResolver.php,89,Service,Compliance,Compliance/Service/Lifecycle/LifecycleFinalStateResolver.php,0,,Processes
 Service/Lifecycle/LifecycleGraphCandidates.php,0,Service,Flows,Flows/Service/Lifecycle/LifecycleGraphCandidates.php,0,,Processes
+Service/Lifecycle/LifecycleEdgeMode.php,0,Service,Flows,Flows/Service/Lifecycle/LifecycleEdgeMode.php,0,,Processes
 Service/Lifecycle/LifecycleGraphMode.php,0,Service,Flows,Flows/Service/Lifecycle/LifecycleGraphMode.php,0,,Processes
 Service/Lifecycle/LifecycleProviderMode.php,0,Service,Flows,Flows/Service/Lifecycle/LifecycleProviderMode.php,0,,Processes
 Service/Lifecycle/LifecycleGraphValidator.php,63,Service,Flows,Flows/Service/Lifecycle/LifecycleGraphValidator.php,0,,Processes
