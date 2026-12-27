@@ -23,6 +23,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Service\Shacl\Constraint;
 
 use EasyRdf\Graph;
+use OCA\OpenRegister\Service\Shacl\Constraint\LanguageInConstraint;
 use OCA\OpenRegister\Service\Shacl\Constraint\MaxLengthConstraint;
 use OCA\OpenRegister\Service\Shacl\Constraint\MinLengthConstraint;
 use OCA\OpenRegister\Service\Shacl\Constraint\NodeKindConstraint;
@@ -42,6 +43,7 @@ use PHPUnit\Framework\TestCase;
  *
  * @spec openspec/changes/shacl-validation/tasks.md#task-2.4
  */
+#[CoversClass(LanguageInConstraint::class)]
 #[CoversClass(MinLengthConstraint::class)]
 #[CoversClass(MaxLengthConstraint::class)]
 #[CoversClass(NodeKindConstraint::class)]
@@ -74,6 +76,8 @@ final class StringConstraintsTest extends TestCase {
 			'minExclusive on numbers'   => ['2 , 3', 'sh:minExclusive 2', ['2']],
 			'maxExclusive on dates'     => ['"2026-01-01"^^<http://www.w3.org/2001/XMLSchema#date> , "2027-01-01"^^<http://www.w3.org/2001/XMLSchema#date> , 5', 'sh:maxExclusive "2026-12-31"^^<http://www.w3.org/2001/XMLSchema#date>', ['2027-01-01', '5']],
 			'maxInclusive refuses IRIs' => ['ex:i , 10', 'sh:maxInclusive 10', ['http://example.org/i']],
+			'languageIn from a list'    => ['"a"@nl , "b"@nl-BE , "c"@en , "d" , "e"@NL', 'sh:languageIn ( "nl" "fr" )', ['c', 'd']],
+			'languageIn with a wildcard' => ['"a"@de , "b"', 'sh:languageIn ( "*" )', ['b']],
 			'uniqueLang false'          => ['"a"@nl , "b"@nl', 'sh:uniqueLang false', []],
 		];
 	}//end cases()

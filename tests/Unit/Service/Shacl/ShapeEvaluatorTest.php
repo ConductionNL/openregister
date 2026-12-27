@@ -171,6 +171,7 @@ TTL;
 				'http://www.w3.org/ns/shacl#MinLengthConstraintComponent'  => ['http://www.w3.org/ns/shacl#minLength'],
 				'http://www.w3.org/ns/shacl#MaxLengthConstraintComponent'  => ['http://www.w3.org/ns/shacl#maxLength'],
 				'http://www.w3.org/ns/shacl#PatternConstraintComponent'    => ['http://www.w3.org/ns/shacl#pattern', 'http://www.w3.org/ns/shacl#flags'],
+				'http://www.w3.org/ns/shacl#LanguageInConstraintComponent' => ['http://www.w3.org/ns/shacl#languageIn'],
 				'http://www.w3.org/ns/shacl#UniqueLangConstraintComponent' => ['http://www.w3.org/ns/shacl#uniqueLang'],
 			],
 			$registry->table()

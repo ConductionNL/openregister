@@ -30,6 +30,7 @@ use InvalidArgumentException;
 use OCA\OpenRegister\Service\Shacl\Constraint\ClassConstraint;
 use OCA\OpenRegister\Service\Shacl\Constraint\ConstraintComponent;
 use OCA\OpenRegister\Service\Shacl\Constraint\DatatypeConstraint;
+use OCA\OpenRegister\Service\Shacl\Constraint\LanguageInConstraint;
 use OCA\OpenRegister\Service\Shacl\Constraint\MaxCountConstraint;
 use OCA\OpenRegister\Service\Shacl\Constraint\MaxLengthConstraint;
 use OCA\OpenRegister\Service\Shacl\Constraint\MinCountConstraint;
@@ -50,6 +51,8 @@ use OCA\OpenRegister\Service\Shacl\Constraint\ValueRangeConstraint;
  * @spec openspec/changes/shacl-validation/tasks.md#task-2.1
  */
 final class ConstraintRegistry {
+
+	private const RDF = 'http://www.w3.org/1999/02/22-rdf-syntax-ns#';
 
 	/**
 	 * The components by IRI.
@@ -88,6 +91,7 @@ final class ConstraintRegistry {
 			new MinLengthConstraint(),
 			new MaxLengthConstraint(),
 			new PatternConstraint(),
+			new LanguageInConstraint(),
 			new UniqueLangConstraint(),
 		];
 	}//end shipped()
@@ -131,10 +135,7 @@ final class ConstraintRegistry {
 		foreach ($this->components as $iri => $component) {
 			$parameters = [];
 			foreach ($component->parameters() as $parameter) {
-				$parameters[$parameter] = array_map(
-					static fn (Resource|Literal $value): array => $value->toRdfPhp(),
-					$shapes->all($shape, '<'.$parameter.'>')
-				);
+				$parameters[$parameter] = $this->terms(shapes: $shapes, values: $shapes->all($shape, '<'.$parameter.'>'));
 			}
 
 			if ($parameters[$component->parameters()[0]] !== []) {
@@ -144,4 +145,55 @@ final class ConstraintRegistry {
 
 		return $uses;
 	}//end declaredBy()
+
+	/**
+	 * Parameter values as RDF/PHP terms; an RDF list (sh:in, sh:languageIn)
+	 * gives its members.
+	 *
+	 * @param Graph                        $shapes The shapes graph.
+	 * @param array<int, Resource|Literal> $values The parameter's objects.
+	 *
+	 * @return array<int, array<string, string>>
+	 */
+	private function terms(Graph $shapes, array $values): array {
+		$terms = [];
+		foreach ($values as $value) {
+			$first = null;
+			if ($value instanceof Resource) {
+				$first = $shapes->get($value, '<'.self::RDF.'first>');
+			}
+
+			if ($first === null) {
+				$terms[] = $value->toRdfPhp();
+				continue;
+			}
+
+			$terms = array_merge($terms, $this->listMembers(shapes: $shapes, head: $value));
+		}
+
+		return $terms;
+	}//end terms()
+
+	/**
+	 * The members of an RDF list, at most 1,000.
+	 *
+	 * @param Graph    $shapes The shapes graph.
+	 * @param Resource $head   The first cell.
+	 *
+	 * @return array<int, array<string, string>>
+	 */
+	private function listMembers(Graph $shapes, Resource $head): array {
+		$members = [];
+		$cell    = $head;
+		while ($cell instanceof Resource && $cell->getUri() !== self::RDF.'nil' && count($members) < 1000) {
+			$first = $shapes->get($cell, '<'.self::RDF.'first>');
+			if ($first !== null) {
+				$members[] = $first->toRdfPhp();
+			}
+
+			$cell = $shapes->get($cell, '<'.self::RDF.'rest>');
+		}
+
+		return $members;
+	}//end listMembers()
 }//end class
