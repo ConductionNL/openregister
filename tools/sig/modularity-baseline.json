@@ -554,6 +554,7 @@
   "lib/Kernel/Contracts/Core/ObjectWatchMarkersInterface.php",
   "lib/Kernel/Contracts/Core/ObjectWriteValidationInterface.php",
   "lib/Kernel/Contracts/Core/ObjectWriterInterface.php",
+  "lib/Kernel/Contracts/Core/OrganisationSystemUserInterface.php",
   "lib/Kernel/Contracts/Core/OwnerHandoff.php",
   "lib/Kernel/Contracts/Core/OwnerTarget.php",
   "lib/Kernel/Contracts/Core/PartyParentInterface.php",
@@ -576,6 +577,7 @@
   "lib/Kernel/Contracts/Core/ReadableFileHitsInterface.php",
   "lib/Kernel/Contracts/Core/ReadableObjectHistoryInterface.php",
   "lib/Kernel/Contracts/Core/RecordArchivalReadingInterface.php",
+  "lib/Kernel/Contracts/Core/RecordNotFoundError.php",
   "lib/Kernel/Contracts/Core/RecordOwnerAssignmentInterface.php",
   "lib/Kernel/Contracts/Core/RecordRetentionStampsInterface.php",
   "lib/Kernel/Contracts/Core/RegisterAccessChangeLogInterface.php",
@@ -1138,7 +1140,6 @@
   "lib/Service/Form/FormPayloadFindings.php",
   "lib/Service/Form/JourneyDefinition.php",
   "lib/Service/Form/LocalConditionEvaluator.php",
-  "lib/Service/GraphQL/RecordNotFoundError.php",
   "lib/Service/Hardening/AllowedOriginsInterface.php",
   "lib/Service/Import/MatchResolver.php",
   "lib/Service/Integration/IntegrationAdminView.php",
@@ -1205,7 +1206,6 @@
   "lib/Service/Operations/MaintenanceModeHoldInterface.php",
   "lib/Service/OrganisationContext.php",
   "lib/Service/OrganisationServiceInterface.php",
-  "lib/Service/OrganisationSystemUserInterface.php",
   "lib/Service/PersonLinkRef.php",
   "lib/Service/ProcessingRead.php",
   "lib/Service/PropertyAccessRequest.php",
@@ -1308,7 +1308,7 @@
  "exposed_loc": {
   "Compliance": 638,
   "Configuration": 121,
-  "Core": 13799,
+  "Core": 13800,
   "Files": 264,
   "Integrations": 2031,
   "Kernel": 14159,
@@ -2119,6 +2119,6 @@
   "lib/Support/UnknownFilterKeys.php"
  ],
  "kernel_loc": 17004,
- "total_loc": 602087,
+ "total_loc": 602765,
  "violation_degree": 0.0018
 }
