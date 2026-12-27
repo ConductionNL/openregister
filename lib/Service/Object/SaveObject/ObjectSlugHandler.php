@@ -29,6 +29,7 @@ use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\RegisterSchema;
 use OCA\OpenRegister\Db\Schema;
+use OCA\OpenRegister\Kernel\Contracts\Core\SeedSlugPolicyInterface;
 
 /**
  * Decides object slugs for single save, bulk save and the slug backfill.
@@ -46,7 +47,7 @@ use OCA\OpenRegister\Db\Schema;
  * @SuppressWarnings(PHPMD.TooManyPublicMethods) Design D1: this is the one owner of every slug
  *   write (save, bulk, restore, move, seed, backfill), so each writer has its entry point here.
  */
-class ObjectSlugHandler implements ObjectSlugTargetInterface {
+class ObjectSlugHandler implements ObjectSlugTargetInterface, SeedSlugPolicyInterface {
 
 	/**
 	 * The `objectSlugField` value that builds the slug from the schema name and the

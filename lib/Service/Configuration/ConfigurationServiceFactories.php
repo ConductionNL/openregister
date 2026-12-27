@@ -149,7 +149,7 @@ final class ConfigurationServiceFactories {
 		// Decides the slug of a seed object, so a seed cannot take a slug another
 		// live object holds (#4037); without it a seed slug is set as before.
 		'setSlugHandler' => [
-			\OCA\OpenRegister\Service\Object\SaveObject\ObjectSlugHandler::class,
+			\OCA\OpenRegister\Kernel\Contracts\Core\SeedSlugPolicyInterface::class,
 			'ObjectSlugHandler',
 		],
 		// Imports `components.flows` through the flow engine's port; without it

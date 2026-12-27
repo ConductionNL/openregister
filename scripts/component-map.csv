@@ -6875,3 +6875,4 @@ Controller/Support/DsarCaseSeams.php,,Controller,,,,,Compliance
 Controller/Support/DsarNewCasePayload.php,,Controller,,,,,Compliance
 Service/Credential/CredentialMinting.php,,Service,,,,,Integrations
 Db/Schema/EnabledAnnotation.php,,Db,,,,,Kernel
+Service/Object/SaveObject/SlugRequest.php,,Service,,,,,Kernel

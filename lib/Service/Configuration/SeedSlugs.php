@@ -27,7 +27,7 @@ use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\RegisterSchema;
 use OCA\OpenRegister\Db\Schema;
-use OCA\OpenRegister\Service\Object\SaveObject\ObjectSlugHandler;
+use OCA\OpenRegister\Kernel\Contracts\Core\SeedSlugPolicyInterface;
 use OCA\OpenRegister\Service\Object\SaveObject\SlugRequest;
 use OCP\AppFramework\Db\DoesNotExistException;
 
@@ -51,11 +51,11 @@ final class SeedSlugs
 	/**
 	 * Constructor.
 	 *
-	 * @param ObjectSlugHandler|null    $slugHandler   The slug handler, or null when slugs are not managed.
+	 * @param SeedSlugPolicyInterface|null $slugHandler   The slug handler, or null when slugs are not managed.
 	 * @param MagicMapperInterface|null $routingMapper The object mapper that finds stored seeds, or null when not set.
 	 */
 	public function __construct(
-		private readonly ?ObjectSlugHandler $slugHandler,
+		private readonly ?SeedSlugPolicyInterface $slugHandler,
 		private readonly ?MagicMapperInterface $routingMapper
 	) {
 	}//end __construct()
