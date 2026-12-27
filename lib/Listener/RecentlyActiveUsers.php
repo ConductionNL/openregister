@@ -23,6 +23,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Listener;
 
 use OCP\AppFramework\Utility\ITimeFactory;
+use OCP\DB\QueryBuilder\IQueryBuilder;
 use OCP\IDBConnection;
 use Psr\Log\LoggerInterface;
 
@@ -78,15 +79,7 @@ class RecentlyActiveUsers {
 	 */
 	public function userIds(): array {
 		try {
-			$query = $this->db->getQueryBuilder();
-			$query->select('uid')
-				->selectAlias($query->func()->max('last_activity'), 'seen')
-				->from('authtoken')
-				->where($query->expr()->gte('last_activity', $query->createNamedParameter($this->time->getTime() - self::WINDOW_SECONDS)))
-				->groupBy('uid')
-				->orderBy('seen', 'DESC')
-				->setMaxResults(self::MAX_USERS);
-			$result = $query->executeQuery();
+			$result = $this->recentTokenQuery()->executeQuery();
 			$ids    = [];
 			while (($row = $result->fetch()) !== false) {
 				$ids[] = (string) $row['uid'];
@@ -102,4 +95,21 @@ class RecentlyActiveUsers {
 			return [];
 		}
 	}//end userIds()
+
+	/**
+	 * The users whose session token was used within the window, most recent first, at most MAX_USERS.
+	 *
+	 * @return IQueryBuilder
+	 */
+	private function recentTokenQuery(): IQueryBuilder {
+		$query = $this->db->getQueryBuilder();
+		$query->select('uid')
+			->selectAlias($query->func()->max('last_activity'), 'seen')
+			->from('authtoken')
+			->where($query->expr()->gte('last_activity', $query->createNamedParameter($this->time->getTime() - self::WINDOW_SECONDS)))
+			->groupBy('uid')
+			->orderBy('seen', 'DESC')
+			->setMaxResults(self::MAX_USERS);
+		return $query;
+	}//end recentTokenQuery()
 }//end class
