@@ -894,3 +894,9 @@ pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=prese
 2026-12-27T13:17:54Z rc-8 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-27T13:29:00Z rc-1 start
 pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-27T13:37:38Z rc-1 end ConductionNL/opencatalogi#4016 PR 4017 opened (phpstan scoped-run fix into feature/refactoring)
+- 2026-12-27T13:37:38Z rc-1 run-end 30m reason:other: context-wrap after one fix story, PR opened; later steps not reached stories:ConductionNL/opencatalogi#4016
+2026-12-27T13:35:27Z rc-2 start
+pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-27T13:40:57Z rc-2 end ConductionNL/shillinq#4223 three coverage slices: PRs #4601, #4602, #4603 into feature/test-coverage
+- 2026-12-27T13:40:57Z rc-2 run-end 12m reason:other: wall clock showed 12 minutes since start; wrapped after three slices with the context large, next run takes the next slice stories:ConductionNL/shillinq#4223
