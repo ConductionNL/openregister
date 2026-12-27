@@ -31,6 +31,7 @@ use PHPUnit\Framework\TestCase;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectExportRequest;
 
 #[CoversClass(ExportService::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\ExplicitReveal::class)]
 #[UsesClass(StoredEntity::class)]
 #[UsesClass(Schema::class)]
 #[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\ObjectExportRequest::class)]

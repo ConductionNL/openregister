@@ -43,6 +43,7 @@ use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
 #[CoversClass(ExportService::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\ExplicitReveal::class)]
 #[UsesClass(ExportRequest::class)]
 #[UsesClass(ExportPage::class)]
 #[UsesClass(AnonymousEnvelope::class)]

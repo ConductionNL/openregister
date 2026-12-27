@@ -54,6 +54,7 @@ use PHPUnit\Framework\TestCase;
 
 #[CoversClass(ExportService::class)]
 #[CoversClass(XmlObjectWriter::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\ExplicitReveal::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Export\ExportRequest::class)]
 #[UsesClass(\OCA\OpenRegister\Contract\ObjectSelection::class)]
 #[UsesClass(\OCA\OpenRegister\Contract\SearchOptions::class)]
