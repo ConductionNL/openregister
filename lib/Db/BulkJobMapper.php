@@ -96,11 +96,23 @@ class BulkJobMapper extends QBMapper implements BulkJobMapperInterface {
 			->groupBy('state');
 
 		$result = $qb->executeQuery();
+		$rows   = $result->fetchAll();
+		$result->closeCursor();
+
+		return self::countsOf(rows: $rows);
+	}//end countByState()
+
+	/**
+	 * The job count per state from the grouped rows, skipping rows without a state.
+	 *
+	 * @param array<int, array<string, mixed>> $rows The rows, each with a state and a job_count.
+	 *
+	 * @return array<string, int> Map of state to count.
+	 */
+	private static function countsOf(array $rows): array {
 		$counts = [];
-
-		foreach ($result->fetchAll() as $row) {
+		foreach ($rows as $row) {
 			$state = ($row['state'] ?? null);
-
 			if ($state === null || $state === '') {
 				continue;
 			}
@@ -108,10 +120,8 @@ class BulkJobMapper extends QBMapper implements BulkJobMapperInterface {
 			$counts[(string)$state] = (int)($row['job_count'] ?? 0);
 		}
 
-		$result->closeCursor();
-
 		return $counts;
-	}//end countByState()
+	}//end countsOf()
 
 	/**
 	 * List the jobs of one actor, newest first.

@@ -18,6 +18,8 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Service;
 
+use OCA\OpenRegister\Db\MagicMapper\MagicObjectInsert;
+use OCA\OpenRegister\Db\RegisterSchema;
 use OCA\OpenRegister\Kernel\Contracts\Value\NoteDraft;
 use OCA\OpenRegister\Db\MagicMapper;
 use OCA\OpenRegister\Service\File\FileUpload;
@@ -236,6 +238,6 @@ class ObjectInteractionsIntegrationTest extends TestCase {
 		$entity->setRegister((string)$this->testRegister->getId());
 		$entity->setSchema((string)$this->testSchema->getId());
 		$entity->setObject(['title' => 'Interactions test object']);
-		$this->testObject = $this->objectMapper->insertObjectEntity($entity, $this->testRegister, $this->testSchema, false, false);
+		$this->testObject = $this->objectMapper->insertObjectIn(new RegisterSchema(register: $this->testRegister, schema: $this->testSchema), new MagicObjectInsert(entity: $entity, dispatchEvents: false, failIfExists: false));
 	}
 }

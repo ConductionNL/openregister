@@ -146,15 +146,8 @@ class OdtWriter implements OdtWriterInterface {
 			'meta.xml' => $this->metaPart(title: $title),
 			'META-INF/manifest.xml' => $this->manifestPart(houseStyle: $houseStyle),
 		];
-		if ($houseStyle?->logo !== null) {
-			$parts[$houseStyle->logo->packagePath()] = $houseStyle->logo->bytes;
-		}
 
-		foreach (($houseStyle?->fonts() ?? []) as $font) {
-			$parts[$font->packagePath()] = $font->bytes;
-		}
-
-		return $this->package(parts: $parts);
+		return $this->package(parts: $parts + ($houseStyle?->packageParts() ?? []));
 	}//end fromHtml()
 
 	/**
@@ -298,30 +291,67 @@ class OdtWriter implements OdtWriterInterface {
 	 */
 	private function styles(bool $landscape, ?OdtHouseStyle $houseStyle): string {
 		$footerLines = $this->footerLinesXml(houseStyle: $houseStyle);
-		$size = $this->pageSize(landscape: $landscape);
 		$logo = $houseStyle?->logo;
 
 		return '<?xml version="1.0" encoding="UTF-8"?><office:document-styles ' . $this->namespaces(houseStyle: $houseStyle, logo: ($logo !== null)) . '>'
-			. $this->fontFaces(houseStyle: $houseStyle) . '<office:styles>'
+			. $this->fontFaces(houseStyle: $houseStyle)
+			. $this->officeStyles(houseStyle: $houseStyle, footerLines: ($footerLines !== ''))
+			. $this->pageLayoutStyles(landscape: $landscape, logo: $logo)
+			. $this->masterStyles(footerLines: $footerLines, logo: $logo)
+			. '</office:document-styles>';
+	}//end styles()
+
+	/**
+	 * The office:styles element: default font, the standard paragraph and the footer styles.
+	 *
+	 * @param OdtHouseStyle|null $houseStyle  The house style, or null.
+	 * @param bool               $footerLines Whether the house style prints footer lines.
+	 *
+	 * @return string
+	 */
+	private function officeStyles(?OdtHouseStyle $houseStyle, bool $footerLines): string {
+		return '<office:styles>'
 			. '<style:default-style style:family="paragraph">'
 			. '<style:text-properties style:font-name="' . $this->fontName(houseStyle: $houseStyle, role: OdtFont::ROLE_BODY)
 			. '" fo:font-size="9pt" fo:color="#1a1a1a"/></style:default-style>'
 			. '<style:style style:name="Standard" style:family="paragraph"/>'
 			. '<style:style style:name="OR_Footer" style:family="paragraph"><style:paragraph-properties fo:text-align="end"/>'
 			. '<style:text-properties fo:font-size="8pt" fo:color="#4d4d4d"/></style:style>'
-			. $this->footerLineStyle(used: ($footerLines !== ''))
-			. '</office:styles>'
-			. '<office:automatic-styles><style:page-layout style:name="OR_Page"><style:page-layout-properties ' . $size
+			. $this->footerLineStyle(used: $footerLines)
+			. '</office:styles>';
+	}//end officeStyles()
+
+	/**
+	 * The office:automatic-styles element: the A4 page layout with its header and footer.
+	 *
+	 * @param bool         $landscape Landscape or portrait.
+	 * @param OdtLogo|null $logo      The house style's logo, or null.
+	 *
+	 * @return string
+	 */
+	private function pageLayoutStyles(bool $landscape, ?OdtLogo $logo): string {
+		return '<office:automatic-styles><style:page-layout style:name="OR_Page"><style:page-layout-properties ' . $this->pageSize(landscape: $landscape)
 			. ' fo:margin-top="1.2cm" fo:margin-bottom="0.8cm" fo:margin-left="1.2cm" fo:margin-right="1.2cm"/>'
 			. $this->headerStyle(logo: $logo)
 			. '<style:footer-style><style:header-footer-properties fo:min-height="0.4cm" fo:margin-top="0.2cm"/></style:footer-style>'
-			. '</style:page-layout></office:automatic-styles>'
-			. '<office:master-styles><style:master-page style:name="Standard" style:page-layout-name="OR_Page">'
+			. '</style:page-layout></office:automatic-styles>';
+	}//end pageLayoutStyles()
+
+	/**
+	 * The office:master-styles element: the page header and the footer with the page number.
+	 *
+	 * @param string       $footerLines The house style's footer lines as paragraphs, or ''.
+	 * @param OdtLogo|null $logo        The house style's logo, or null.
+	 *
+	 * @return string
+	 */
+	private function masterStyles(string $footerLines, ?OdtLogo $logo): string {
+		return '<office:master-styles><style:master-page style:name="Standard" style:page-layout-name="OR_Page">'
 			. $this->header(logo: $logo)
 			. '<style:footer>' . $footerLines . '<text:p text:style-name="OR_Footer">'
 			. 'Page <text:page-number text:select-page="current"/> / <text:page-count/></text:p></style:footer>'
-			. '</style:master-page></office:master-styles></office:document-styles>';
-	}//end styles()
+			. '</style:master-page></office:master-styles>';
+	}//end masterStyles()
 
 	/**
 	 * The house style's footer lines as paragraphs, empty without any.
@@ -525,6 +555,23 @@ class OdtWriter implements OdtWriterInterface {
 			throw new RuntimeException('Could not create the ODT package');
 		}
 
+		$this->writeParts(zip: $zip, parts: $parts);
+		$bytes = (string) file_get_contents($path);
+		// NOSEMGREP: php.lang.security.unlink-use.unlink-use -- The path is the tempnam() file this method created.
+		unlink($path);
+
+		return $bytes;
+	}//end package()
+
+	/**
+	 * Write the uncompressed `mimetype` entry first, then every part, and close the archive.
+	 *
+	 * @param ZipArchive            $zip   The open archive.
+	 * @param array<string, string> $parts Part name => XML.
+	 *
+	 * @return void
+	 */
+	private function writeParts(ZipArchive $zip, array $parts): void {
 		$zip->addFromString('mimetype', 'application/vnd.oasis.opendocument.text');
 		$zip->setCompressionName('mimetype', ZipArchive::CM_STORE);
 		foreach ($parts as $name => $xml) {
@@ -532,10 +579,5 @@ class OdtWriter implements OdtWriterInterface {
 		}
 
 		$zip->close();
-		$bytes = (string) file_get_contents($path);
-		// NOSEMGREP: php.lang.security.unlink-use.unlink-use -- The path is the tempnam() file this method created.
-		unlink($path);
-
-		return $bytes;
-	}//end package()
+	}//end writeParts()
 }//end class

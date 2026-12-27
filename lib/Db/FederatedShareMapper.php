@@ -79,7 +79,7 @@ class FederatedShareMapper extends QBMapper implements FederatedShareMapperInter
 			->from('openregister_federated_shares')
 			->where($qb->expr()->eq('id', $qb->createNamedParameter($id, IQueryBuilder::PARAM_INT)));
 
-		$this->tenancy->applyOrganisationFilter(qb: $qb);
+		$this->tenancy->applyOrganisationScope(qb: $qb);
 
 		return $this->findEntity(query: $qb);
 	}//end find()
@@ -161,7 +161,7 @@ class FederatedShareMapper extends QBMapper implements FederatedShareMapperInter
 			$qb->andWhere($qb->expr()->eq($column, $qb->createNamedParameter($value)));
 		}
 
-		$this->tenancy->applyOrganisationFilter(qb: $qb);
+		$this->tenancy->applyOrganisationScope(qb: $qb);
 
 		return $this->findEntities(query: $qb);
 	}//end findAll()
