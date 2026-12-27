@@ -4199,6 +4199,7 @@ components:
       - ".*/lib/Search/Service/Vectorization/Handlers/VectorSubject[.]php"
       - ".*/lib/Service/GraphQL/AdminQueryRunner[.]php"
       - ".*/lib/Service/Search/VectorResultFilter[.]php"
+      - ".*/lib/Service/Search/VectorSearchAvailability[.]php"
       - ".*/lib/Service/Search/VectorSearchFacade[.]php"
   - name: Notifications
     include:
