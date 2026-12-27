@@ -4944,21 +4944,22 @@ class ObjectsController extends Controller implements
 	}//end routeRef()
 
 	/**
-	 * The resolved register and schema of a route, or a 404 naming the one that is missing.
+	 * The resolved register and schema of a route, or the message naming the one that is missing.
+	 *
+	 * Each route words its own 404 around the message: update under `message`, patch under `error`.
 	 *
 	 * @param RegisterSchemaRef         $ref           The register and schema asked for.
 	 * @param ObjectOperationsInterface $objectService The object service.
-	 * @param string                    $key           The body key of the 404's message.
 	 *
-	 * @return array<string, mixed>|JSONResponse The resolved route, or the 404.
+	 * @return array<string, mixed>|string The resolved route, or the not-found message.
 	 */
-	private function resolvedOrNotFound(RegisterSchemaRef $ref, ObjectOperationsInterface $objectService, string $key='error'): array|JSONResponse {
+	private function resolvedOrMissing(RegisterSchemaRef $ref, ObjectOperationsInterface $objectService): array|string {
 		try {
 			return $this->resolveRegisterSchemaRef(ref: $ref, objectService: $objectService);
 		} catch (RegisterNotFoundException|SchemaNotFoundException $e) {
-			return new JSONResponse(data: [$key => $e->getMessage()], statusCode: 404);
+			return $e->getMessage();
 		}
-	}//end resolvedOrNotFound()
+	}//end resolvedOrMissing()
 
 	/**
 	 * The refusal of an upsert that cannot run, or null.
@@ -5372,9 +5373,9 @@ class ObjectsController extends Controller implements
 	public function update(string $register, string $schema, string $id, ObjectOperationsInterface $objectService): JSONResponse {
 		\OCA\OpenRegister\Service\WritePhase::stamp('ctrl.update.in');
 		$ref      = $this->routeRef(register: $register, schema: $schema);
-		$resolved = $this->resolvedOrNotFound(ref: $ref, objectService: $objectService, key: 'message');
-		if ($resolved instanceof JSONResponse) {
-			return $resolved;
+		$resolved = $this->resolvedOrMissing(ref: $ref, objectService: $objectService);
+		if (is_string($resolved) === true) {
+			return new JSONResponse(data: ['message' => $resolved], statusCode: 404);
 		}
 
 		$update = $this->updateOf(target: new ObjectTarget(id: $id, resolved: $resolved, objectService: $objectService));
@@ -5615,9 +5616,9 @@ class ObjectsController extends Controller implements
 	#[UserRateLimit(limit: 300, period: 60)]
 	#[AnonRateLimit(limit: 30, period: 60)]
 	public function patch(string $register, string $schema, string $id, ObjectOperationsInterface $objectService): JSONResponse {
-		$resolved = $this->resolvedOrNotFound(ref: $this->routeRef(register: $register, schema: $schema), objectService: $objectService);
-		if ($resolved instanceof JSONResponse) {
-			return $resolved;
+		$resolved = $this->resolvedOrMissing(ref: $this->routeRef(register: $register, schema: $schema), objectService: $objectService);
+		if (is_string($resolved) === true) {
+			return new JSONResponse(data: ['error' => $resolved], statusCode: 404);
 		}
 
 		$target = new ObjectTarget(id: $id, resolved: $resolved, objectService: $objectService);
@@ -5793,9 +5794,9 @@ class ObjectsController extends Controller implements
 	#[UserRateLimit(limit: 300, period: 60)]
 	#[AnonRateLimit(limit: 30, period: 60)]
 	public function postPatch(string $register, string $schema, string $id, ObjectOperationsInterface $objectService): JSONResponse {
-		$resolved = $this->resolvedOrNotFound(ref: $this->routeRef(register: $register, schema: $schema), objectService: $objectService);
-		if ($resolved instanceof JSONResponse) {
-			return $resolved;
+		$resolved = $this->resolvedOrMissing(ref: $this->routeRef(register: $register, schema: $schema), objectService: $objectService);
+		if (is_string($resolved) === true) {
+			return new JSONResponse(data: ['error' => $resolved], statusCode: 404);
 		}
 
 		$target = new ObjectTarget(id: $id, resolved: $resolved, objectService: $objectService);
