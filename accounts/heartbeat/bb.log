@@ -786,3 +786,5 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 - 2026-12-27T12:12:37Z bb-8 run-end 40m reason:other: run time used, claim kept on .github#1174 stories:ConductionNL/.github#1174
 2026-12-27T12:13:43Z bb-4 end ConductionNL/hermiq#2804 approved its test-coverage slice; no other buildable story taken (integriq#5523 held by bb-3, pipelinq#5946 remaining entries not fixable by slice)
 - 2026-12-27T12:13:43Z bb-4 run-end 30m reason:other: review queue empty, remaining ready stories held by siblings or not sliceable stories:ConductionNL/hermiq#2804
+2026-12-27T12:14:54Z bb-4 end ConductionNL/versioniq#1207 slice DismissedAdvisories spec PR opened; approved hermiq#2804
+- 2026-12-27T12:14:54Z bb-4 run-end 17m reason:other: slice PR opened, next specs left for the next run stories:ConductionNL/versioniq#1207,ConductionNL/hermiq#2804
