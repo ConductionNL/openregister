@@ -330,3 +330,4 @@ pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present
 pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-27T11:29:41Z jc-1 end ConductionNL/stackiq#3268,#3269 reviewed (fixed doubled comment close on 3268, approved 3269)
 - 2026-12-27T11:29:41Z jc-1 run-end 15m reason:context-full stories:ConductionNL/stackiq#3268,ConductionNL/stackiq#3269
+- 2026-12-27T11:32:03Z jc-1 run-end 33m reason:other: review queue emptied (stackiq#3268 fixed+handed back, stackiq#3269 and filinq#3280 approved); no buildable story left in this sandbox (versioniq slice needs /opt/stack, which is missing here; the 'continue' stories are already in review) stories:ConductionNL/stackiq#3268,ConductionNL/stackiq#3269,ConductionNL/filinq#3280
