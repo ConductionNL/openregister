@@ -170,3 +170,5 @@ pat-check rc-6 as=bobdebouwer-conduction expected=none pat=present source=PAT ty
 - 2026-12-26T21:06:38Z rc-6 run-end 20m reason:other: sandbox could not run phpunit (no vendor); one story slice pushed stories:ConductionNL/openregister#17740
 2026-12-27T02:04:00Z rc-6 start
 pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
+- 2026-12-27T02:18:25Z rc-6 end ConductionNL/pipelinq#5603 five reviews approved (integriq 5415/5424/5426, filinq 3238/3243); four coverage slice PRs 5926/5929/5933/5936
+- 2026-12-27T02:18:25Z rc-6 run-end 16m reason:other: ladder worked to its end for this run, queue empty, four coverage slices opened stories:ConductionNL/pipelinq#5603
