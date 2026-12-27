@@ -142,12 +142,8 @@ class DecisionTableValidator implements DecisionTableValidatorInterface {
 
 		$columns = [];
 		foreach (array_values($raw) as $position => $column) {
-			$problem = $this->columnProblem(column: $column, where: sprintf('%s entry %d', $side, $position));
-			$name = trim((string)($column['name'] ?? ''));
-			if ($problem === null && in_array($name, array_column($columns, 'name'), true) === true) {
-				$problem = sprintf('%s name "%s" is declared twice; results are keyed by name, so the columns would collapse', $side, $name);
-			}
-
+			$name    = trim((string)($column['name'] ?? ''));
+			$problem = $this->entryProblem(column: $column, name: $name, columns: $columns, where: [$side, $position]);
 			if ($problem !== null) {
 				$run->problems[] = $problem;
 				continue;
@@ -161,6 +157,26 @@ class DecisionTableValidator implements DecisionTableValidatorInterface {
 
 		return $columns;
 	}//end validateColumns()
+
+	/**
+	 * Why one column entry is dropped: malformed, or a name the side already declares; null when it is kept.
+	 *
+	 * @param mixed                                         $column  The column entry.
+	 * @param string                                        $name    Its trimmed name.
+	 * @param array<int, array{name: string, type: string}> $columns The columns kept so far on this side.
+	 * @param array{0: string, 1: int}                      $where   The side and the entry's position.
+	 *
+	 * @return string|null
+	 */
+	private function entryProblem(mixed $column, string $name, array $columns, array $where): string|null {
+		[$side, $position] = $where;
+		$problem = $this->columnProblem(column: $column, where: sprintf('%s entry %d', $side, $position));
+		if ($problem === null && in_array($name, array_column($columns, 'name'), true) === true) {
+			$problem = sprintf('%s name "%s" is declared twice; results are keyed by name, so the columns would collapse', $side, $name);
+		}
+
+		return $problem;
+	}//end entryProblem()
 
 	/**
 	 * Why one column entry is dropped (not an object, or unnamed), or null

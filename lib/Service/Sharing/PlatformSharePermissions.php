@@ -90,15 +90,28 @@ final class PlatformSharePermissions {
 				continue;
 			}
 
-			if (isset(self::MAPPED[$bit]) === false) {
-				throw new InvalidArgumentException($this->refusal(bit: $bit));
-			}
-
-			$verbs[] = self::MAPPED[$bit];
+			$verbs[] = $this->verbOf(bit: $bit);
 		}
 
 		return $verbs;
 	}//end verbsFor()
+
+	/**
+	 * The object verb one permission bit maps to.
+	 *
+	 * @param int $bit The bit.
+	 *
+	 * @throws InvalidArgumentException When the bit maps to no object verb (naming it).
+	 *
+	 * @return string
+	 */
+	private function verbOf(int $bit): string {
+		if (isset(self::MAPPED[$bit]) === false) {
+			throw new InvalidArgumentException($this->refusal(bit: $bit));
+		}
+
+		return self::MAPPED[$bit];
+	}//end verbOf()
 
 	/**
 	 * The refusal message for one bit, naming it.

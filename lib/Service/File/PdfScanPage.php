@@ -109,13 +109,26 @@ class PdfScanPage {
 			return false;
 		}
 
-		[$scaleX, $skewA, $skewB, $scaleY, $left, $bottom] = array_map('floatval', $parts);
+		$matrix = array_map('floatval', $parts);
+
+		return abs($matrix[1]) < 1e-6 && abs($matrix[2]) < 1e-6 && self::fillsBox(matrix: $matrix, size: $size);
+	}//end coversPage()
+
+	/**
+	 * Whether an unskewed `cm` scales and places its image onto the MediaBox, within the tolerance.
+	 *
+	 * @param array<int, float>                             $matrix The six operands of the `cm`, as numbers.
+	 * @param array{0: float, 1: float, 2: float, 3: float} $size   Left, bottom, width and height of the MediaBox.
+	 *
+	 * @return bool
+	 */
+	private static function fillsBox(array $matrix, array $size): bool {
+		[$scaleX, , , $scaleY, $left, $bottom] = $matrix;
 		[$pageLeft, $pageBottom, $width, $height] = $size;
 
-		return abs($skewA) < 1e-6 && abs($skewB) < 1e-6
-			&& abs($scaleX - $width) <= (self::COVER_TOLERANCE * $width)
+		return abs($scaleX - $width) <= (self::COVER_TOLERANCE * $width)
 			&& abs($scaleY - $height) <= (self::COVER_TOLERANCE * $height)
 			&& abs($left - $pageLeft) <= (self::COVER_TOLERANCE * $width)
 			&& abs($bottom - $pageBottom) <= (self::COVER_TOLERANCE * $height);
-	}//end coversPage()
+	}//end fillsBox()
 }//end class

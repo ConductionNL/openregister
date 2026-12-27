@@ -76,10 +76,7 @@ final class ImageRegion {
 			throw new InvalidArgumentException('A region must be an object.');
 		}
 
-		$page = ($region['page'] ?? null);
-		if ($page !== null && (is_int($page) === false || $page < 1)) {
-			throw new InvalidArgumentException('A region page must be null or a whole number from 1.');
-		}
+		$page = self::pageOf(value: ($region['page'] ?? null));
 
 		$type = ($region['entityType'] ?? null);
 		if (is_string($type) === false || trim($type) === '') {
@@ -94,6 +91,23 @@ final class ImageRegion {
 			source: $source
 		);
 	}//end fromDetector()
+
+	/**
+	 * A detector's page, checked: null, or a whole number from 1.
+	 *
+	 * @param mixed $value The page as the detector gave it.
+	 *
+	 * @return int|null
+	 *
+	 * @throws InvalidArgumentException When the page is neither.
+	 */
+	private static function pageOf(mixed $value): int|null {
+		if ($value !== null && (is_int($value) === false || $value < 1)) {
+			throw new InvalidArgumentException('A region page must be null or a whole number from 1.');
+		}
+
+		return $value;
+	}//end pageOf()
 
 	/**
 	 * A detector's confidence, checked: a number from 0 to 1.

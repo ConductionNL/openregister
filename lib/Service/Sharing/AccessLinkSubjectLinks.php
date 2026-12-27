@@ -102,10 +102,7 @@ class AccessLinkSubjectLinks {
 		}
 
 		$link = $this->mapper->findById(id: $id);
-		if ($link === null
-			|| $link->getSubjectType() !== $subjectType
-			|| $link->getSubjectId() !== $subjectId
-		) {
+		if (self::isLinkOn(link: $link, subjectType: $subjectType, subjectId: $subjectId) === false) {
 			return false;
 		}
 
@@ -116,6 +113,21 @@ class AccessLinkSubjectLinks {
 
 		return true;
 	}//end revokeOn()
+
+	/**
+	 * Whether a link exists and is on the named subject.
+	 *
+	 * @param AccessLink|null $link        The link, or null when there is none.
+	 * @param string          $subjectType The subject type.
+	 * @param string          $subjectId   The subject identifier.
+	 *
+	 * @return bool
+	 *
+	 * @psalm-assert-if-true AccessLink $link
+	 */
+	private static function isLinkOn(AccessLink|null $link, string $subjectType, string $subjectId): bool {
+		return $link !== null && $link->getSubjectType() === $subjectType && $link->getSubjectId() === $subjectId;
+	}//end isLinkOn()
 
 	/**
 	 * One link for this caller: their own with its anchor and URLs, anybody else's without.
