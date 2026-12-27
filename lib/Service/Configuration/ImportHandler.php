@@ -485,6 +485,13 @@ class ImportHandler {
 	private readonly FirstPassWrites $firstPass;
 
 	/**
+	 * The log lines of the seed data import.
+	 *
+	 * @var SeedImportLog
+	 */
+	private readonly SeedImportLog $seedImportLog;
+
+	/**
 	 * Constructor for ImportHandler.
 	 *
 	 * @param RegisterSchemaCatalogInterface $catalog  The register, schema and magic-table mappers.
@@ -515,6 +522,7 @@ class ImportHandler {
 		$this->appConfigurations = new AppConfigurationRecord(configurationMapper: $this->configurationMapper, logger: $logger);
 		$this->schemaShape = new ImportedSchemaShape(validator: $schemaSteps->shapeValidator, logger: $logger);
 		$this->rejectedSchemas = new RejectedSchemaReport(logger: $logger);
+		$this->seedImportLog = new SeedImportLog(logger: $logger);
 		$this->firstPass = new FirstPassWrites();
 	}//end __construct()
 
@@ -6437,7 +6445,7 @@ class ImportHandler {
 		$this->startSeedImport(seed: $seed);
 		$this->resolveSeedTargetRegister(seed: $seed, configuration: $configuration);
 
-		$this->logSeedDataImportStart(seed: $seed, seedData: $seedData);
+		$this->seedImportLog->logSeedDataImportStart(seed: $seed, seedData: $seedData);
 
 		foreach ($seedData['objects'] as $schemaSlug => $objects) {
 			$seed->schemaSlug = $schemaSlug;
@@ -6445,56 +6453,8 @@ class ImportHandler {
 			$this->importSeedSchemaObjects(seed: $seed);
 		}
 
-		$this->logSeedImportComplete(seed: $seed);
+		$this->seedImportLog->logSeedImportComplete(seed: $seed);
 	}//end importSeedDataObjects()
-
-	/**
-	 * Log, at debug level, the start of a seed data import.
-	 *
-	 * @param SeedImport $seed     The seed import, with its target register resolved.
-	 * @param array      $seedData The `seedData` section of the configuration.
-	 *
-	 * @return void
-	 *
-	 * @spec openspec/specs/object-lifecycle/spec.md
-	 */
-	private function logSeedDataImportStart(SeedImport $seed, array $seedData): void {
-		$this->logger->debug(
-			message: '[ImportHandler] Importing seed data objects',
-			context: [
-				'file' => __FILE__,
-				'line' => __LINE__,
-				'config_title' => $seed->configData['info']['title'] ?? 'unknown',
-				'description' => $seedData['description'] ?? 'no description',
-				'object_types' => array_keys($seedData['objects']),
-				'target_register' => $seed->targetRegisterId,
-			]
-		);
-	}//end logSeedDataImportStart()
-
-	/**
-	 * Log the summary line of a seed import, carrying its counts.
-	 *
-	 * @param SeedImport $seed The finished seed import.
-	 *
-	 * @return void
-	 */
-	private function logSeedImportComplete(SeedImport $seed): void {
-		// Info: the summary line, carrying counts. One per import, and the
-		// thing you actually want when asking what an import did.
-		$this->logger->info(
-			message: '[ImportHandler] Seed data import complete',
-			context: [
-				'file' => __FILE__,
-				'line' => __LINE__,
-				'config_title' => $seed->configData['info']['title'] ?? 'unknown',
-				'imported' => count($seed->result['objects']),
-				'related_files' => $seed->result['relatedFiles'] ?? 0,
-				'related_notes' => $seed->result['relatedNotes'] ?? 0,
-				'related_tasks' => $seed->result['relatedTasks'] ?? 0,
-			]
-		);
-	}//end logSeedImportComplete()
 
 	/**
 	 * Note whether a user is logged in and make sure the result's seed counters exist.
@@ -6553,53 +6513,8 @@ class ImportHandler {
 			$seed->targetRegister = $this->registerMapper->find($registerIds[0], _multitenancy: false, _rbac: false);
 		}
 
-		$this->logSeedTargetRegister(seed: $seed);
+		$this->seedImportLog->logSeedTargetRegister(seed: $seed);
 	}//end resolveSeedTargetRegister()
-
-	/**
-	 * Record the target register's id and log which register seed objects go to.
-	 *
-	 * @param SeedImport $seed The seed pass.
-	 *
-	 * @return void
-	 *
-	 * @spec openspec/specs/object-lifecycle/spec.md
-	 */
-	private function logSeedTargetRegister(SeedImport $seed): void {
-		$seed->targetRegisterId = 0;
-		if ($seed->targetRegister === null) {
-			$this->logger->warning(
-				message: '[ImportHandler] No register found for seedData - using register 0',
-				context: ['file' => __FILE__, 'line' => __LINE__, 'appId' => $seed->appId, 'config_title' => $seed->configData['info']['title'] ?? 'unknown']
-			);
-			return;
-		}
-
-		$seed->targetRegisterId = $seed->targetRegister->getId();
-		$this->logSeedTarget(seed: $seed);
-	}//end logSeedTargetRegister()
-
-	/**
-	 * Log, at debug level, the register seed data will be imported into.
-	 *
-	 * @param SeedImport $seed The seed import, with its target register set.
-	 *
-	 * @return void
-	 *
-	 * @spec openspec/specs/object-lifecycle/spec.md
-	 */
-	private function logSeedTarget(SeedImport $seed): void {
-		$this->logger->debug(
-			message: '[ImportHandler] SeedData will be imported into register',
-			context: [
-				'file' => __FILE__,
-				'line' => __LINE__,
-				'register_id' => $seed->targetRegisterId,
-				'register_slug' => $seed->targetRegister->getSlug(),
-				'register_title' => $seed->targetRegister->getTitle(),
-			]
-		);
-	}//end logSeedTarget()
 
 	/**
 	 * Import the seed objects of one schema.
@@ -6687,33 +6602,10 @@ class ImportHandler {
 		try {
 			return $this->storedSeedSchema(seed: $seed);
 		} catch (\Throwable $e) {
-			$this->warnUnresolvableSeedSchema(seed: $seed, error: $e);
+			$this->seedImportLog->warnUnresolvableSeedSchema(seed: $seed, error: $e, availableSchemas: array_keys($this->schemasMap));
 			return null;
 		}
 	}//end resolveSeedSchema()
-
-	/**
-	 * Warn that a seed schema cannot be resolved, so its seed objects are skipped.
-	 *
-	 * @param SeedImport $seed  The seed pass, positioned on the schema.
-	 * @param \Throwable $error Why the stored lookup failed.
-	 *
-	 * @return void
-	 *
-	 * @spec openspec/specs/object-lifecycle/spec.md
-	 */
-	private function warnUnresolvableSeedSchema(SeedImport $seed, \Throwable $error): void {
-		$this->logger->warning(
-			message: "[ImportHandler] Skipping seed data for schema '{$seed->schemaSlug}' - schema not resolvable: " . $error->getMessage(),
-			context: [
-				'file' => __FILE__,
-				'line' => __LINE__,
-				'appId' => $seed->appId,
-				'error' => $error->getMessage(),
-				'availableSchemasInMap' => array_keys($this->schemasMap),
-			]
-		);
-	}//end warnUnresolvableSeedSchema()
 
 	/**
 	 * The stored schema a seed slug names in the target register, ignoring RBAC.
@@ -6752,55 +6644,12 @@ class ImportHandler {
 		}
 
 		try {
-			$this->logSeedTablePrecreate(seed: $seed);
+			$this->seedImportLog->logSeedTablePrecreate(seed: $seed);
 			$this->magicMapper->ensureTableForRegisterSchema(register: $seed->targetRegister, schema: $seed->schema);
 		} catch (\Exception $e) {
-			$this->logSeedTableFailure(seed: $seed, error: $e);
+			$this->seedImportLog->logSeedTableFailure(seed: $seed, error: $e);
 		}
 	}//end ensureSeedObjectTable()
-
-	/**
-	 * Log that the magic mapper table of a seed's schema is pre-created
-	 * before its objects are imported.
-	 *
-	 * @param SeedImport $seed The seed import.
-	 *
-	 * @return void
-	 */
-	private function logSeedTablePrecreate(SeedImport $seed): void {
-		$this->logger->debug(
-			message: '[ImportHandler] Pre-creating magic mapper table for schema before importing seed objects',
-			context: [
-				'file' => __FILE__,
-				'line' => __LINE__,
-				'schema_id' => $seed->schema->getId(),
-				'schema_slug' => $seed->schemaSlug,
-				'register_id' => $seed->targetRegisterId,
-			]
-		);
-	}//end logSeedTablePrecreate()
-
-	/**
-	 * Log that the magic mapper table of a seed's schema could not be
-	 * pre-created; the import goes on without it.
-	 *
-	 * @param SeedImport $seed  The seed import.
-	 * @param \Exception $error What went wrong.
-	 *
-	 * @return void
-	 */
-	private function logSeedTableFailure(SeedImport $seed, \Exception $error): void {
-		$this->logger->warning(
-			message: '[ImportHandler] Failed to pre-create magic mapper table',
-			context: [
-				'file' => __FILE__,
-				'line' => __LINE__,
-				'schema_slug' => $seed->schemaSlug,
-				'register_id' => $seed->targetRegisterId,
-				'error' => $error->getMessage(),
-			]
-		);
-	}//end logSeedTableFailure()
 
 	/**
 	 * Import one seed object, skipping it with a warning when it fails.
