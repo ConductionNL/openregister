@@ -159,33 +159,40 @@ class FlowShareableConfigType implements IShareableConfigType, FlowShareableConf
 				continue;
 			}
 
-			$portable = $this->portable(data: $incoming);
-
 			// An imported flow lands DISABLED, whatever the bundle said, so a bundle can never arrive and start
 			// executing against the receiving tenant's data before a local person switches it on. It is owned by the
 			// installer and their active organisation, never by nobody (FlowMapper scopes every read by organisation,
 			// so an ownerless row could never be seen again), and a step that needs a right (send-email) is installed
 			// only by someone who holds it: FlowDefinitionsInterface::install with `byCaller` does all three.
-			$installed[] = $this->definitions->install(
-				definition: [
-					'uuid'            => $this->newUuid(),
-					'name'            => (string)($portable['name'] ?? 'Imported flow'),
-					'description'     => ($portable['description'] ?? null),
-					'trigger'         => ($portable['trigger'] ?? null),
-					'triggerRegister' => ($portable['triggerRegister'] ?? null),
-					'triggerSchema'   => ($portable['triggerSchema'] ?? null),
-					'cron'            => ($portable['cron'] ?? null),
-					'nodes'           => (array)($portable['nodes'] ?? []),
-					'edges'           => (array)($portable['edges'] ?? []),
-					'limits'          => (array)($portable['limits'] ?? []),
-					'byCaller'        => true,
-				],
-				owner: 'openregister'
-			);
-		}//end foreach
+			$definition  = $this->importedDefinition(portable: $this->portable(data: $incoming));
+			$installed[] = $this->definitions->install(definition: $definition, owner: 'openregister');
+		}
 
 		return ['installed' => $installed];
 	}//end deserialise()
+
+	/**
+	 * The definition an incoming flow is installed as: a fresh uuid, its portable parts, installed by the caller.
+	 *
+	 * @param array<string, mixed> $portable The flow's portable parts.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function importedDefinition(array $portable): array {
+		return [
+			'uuid'            => $this->newUuid(),
+			'name'            => (string)($portable['name'] ?? 'Imported flow'),
+			'description'     => ($portable['description'] ?? null),
+			'trigger'         => ($portable['trigger'] ?? null),
+			'triggerRegister' => ($portable['triggerRegister'] ?? null),
+			'triggerSchema'   => ($portable['triggerSchema'] ?? null),
+			'cron'            => ($portable['cron'] ?? null),
+			'nodes'           => (array)($portable['nodes'] ?? []),
+			'edges'           => (array)($portable['edges'] ?? []),
+			'limits'          => (array)($portable['limits'] ?? []),
+			'byCaller'        => true,
+		];
+	}//end importedDefinition()
 
 	/**
 	 * Mint a v4 uuid for an imported flow.
