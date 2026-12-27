@@ -1435,3 +1435,5 @@ pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present
 2026-12-27T11:38:57Z dd-8 review ConductionNL/openregister#18707 APPROVE (head 7e39d4e2); #18709 taken by another worker, #18714 (about 1,800 lines) left for a fresh run
 - 2026-12-27T11:38:57Z dd-8 run-end 37m reason:other: run budget used after the refactor steps and one review; the run-end line above was written early and this one replaces it stories:ConductionNL/openregister#16983
 2026-12-27T11:42:16Z dd-5 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-27T11:45:57Z dd-1 ConductionNL/.github#1179 tables#3454 open page actions on application import (253754c); tables#118 head 253754c
+- 2026-12-27T11:45:57Z dd-1 run-end 32m reason:other: run budget used; replaces the run-end line above, which was written before the import slice stories:ConductionNL/.github#1179
