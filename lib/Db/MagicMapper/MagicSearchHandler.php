@@ -3874,6 +3874,22 @@ class MagicSearchHandler {
 		}
 
 		[$metadataFilters, $paths] = $this->nestedPaths->split(filters: $metadataFilters, properties: self::METADATA_PATH_ROOTS);
+
+		return array_merge(
+			$this->metadataPathsConditionsSql(run: $run, paths: $paths),
+			$this->metadataFieldsConditionsSql(run: $run, filters: $metadataFilters)
+		);
+	}//end buildMetadataFilterConditionsSql()
+
+	/**
+	 * The conditions of the `@self` keys that name a field inside a metadata column (`archive.nominatie`).
+	 *
+	 * @param ConditionSqlRun          $run   The condition pass: query, table, connection and platform.
+	 * @param array<int, array<mixed>> $paths The nested paths the filters named.
+	 *
+	 * @return string[] The SQL conditions.
+	 */
+	private function metadataPathsConditionsSql(ConditionSqlRun $run, array $paths): array {
 		$connection = $run->connection;
 		$quote      = static fn (string $text): string => (string)$connection->quote($text);
 		$conditions = [];
@@ -3883,13 +3899,28 @@ class MagicSearchHandler {
 			$conditions = array_merge($conditions, $this->metadataPathConditions(path: $path, root: $target));
 		}
 
-		foreach ($metadataFilters as $field => $value) {
+		return $conditions;
+	}//end metadataPathsConditionsSql()
+
+	/**
+	 * The conditions of the `@self` keys that name a metadata column.
+	 *
+	 * @param ConditionSqlRun      $run     The condition pass: query, table, connection and platform.
+	 * @param array<string, mixed> $filters The `@self` key => value or operator bag.
+	 *
+	 * @return string[] The SQL conditions.
+	 *
+	 * @throws UnknownMetadataFieldException When a key names no metadata column.
+	 */
+	private function metadataFieldsConditionsSql(ConditionSqlRun $run, array $filters): array {
+		$conditions = [];
+		foreach ($filters as $field => $value) {
 			$column     = $this->quotedMetadataColumn(run: $run, field: $field);
 			$conditions = array_merge($conditions, $this->metadataValueConditionsSql(column: $column, value: $value));
 		}
 
 		return $conditions;
-	}//end buildMetadataFilterConditionsSql()
+	}//end metadataFieldsConditionsSql()
 
 	/**
 	 * The quoted metadata column a `@self` key names, with the connection that quotes its values
@@ -3967,17 +3998,11 @@ class MagicSearchHandler {
 	 * @spec openspec/specs/zoeken-filteren/spec.md#requirement-a-like-filter-matches-a-substring-ignoring-case
 	 */
 	private function metadataBagConditionsSql(QuotedSqlColumn $column, array $value): array {
-		$likeConditions = [];
-		if (array_key_exists(LikeOperator::KEY, $value) === true) {
-			$likeCondition = $this->likeConditionSql(column: $column, value: $value[LikeOperator::KEY]);
-			if ($likeCondition !== null) {
-				$likeConditions[] = $likeCondition;
-			}
-
-			unset($value[LikeOperator::KEY]);
-			if ($value === []) {
-				return $likeConditions;
-			}
+		$hasLike        = array_key_exists(LikeOperator::KEY, $value);
+		$likeConditions = $this->metadataLikeConditionsSql(column: $column, value: $value);
+		unset($value[LikeOperator::KEY]);
+		if ($hasLike === true && $value === []) {
+			return $likeConditions;
 		}
 
 		// No operator key at all: a bare list keeps its historical IN(...) meaning.
@@ -3985,17 +4010,50 @@ class MagicSearchHandler {
 			return [$this->metadataInConditionSql(column: $column, values: $value)];
 		}
 
-		// Three families, in the order they have always been emitted. They were
-		// one method until phpmd counted 486 paths through it; each family is
-		// independent of the others, so splitting them changes nothing but the
-		// number of ways to read the code.
+		return array_merge($likeConditions, $this->metadataOperatorFamiliesSql(column: $column, value: $value));
+	}//end metadataBagConditionsSql()
+
+	/**
+	 * The `like` condition of a metadata operator bag; none without a `like` key or for an empty pattern.
+	 *
+	 * @param QuotedSqlColumn      $column The column and the connection that quotes values.
+	 * @param array<string, mixed> $value  The operator bag.
+	 *
+	 * @return string[] The like condition, or none.
+	 */
+	private function metadataLikeConditionsSql(QuotedSqlColumn $column, array $value): array {
+		if (array_key_exists(LikeOperator::KEY, $value) === false) {
+			return [];
+		}
+
+		$likeCondition = $this->likeConditionSql(column: $column, value: $value[LikeOperator::KEY]);
+		if ($likeCondition === null) {
+			return [];
+		}
+
+		return [$likeCondition];
+	}//end metadataLikeConditionsSql()
+
+	/**
+	 * The comparison, list and null conditions of a metadata operator bag.
+	 *
+	 * Three families, in the order they have always been emitted. They were
+	 * one method until phpmd counted 486 paths through it; each family is
+	 * independent of the others, so splitting them changes nothing but the
+	 * number of ways to read the code.
+	 *
+	 * @param QuotedSqlColumn      $column The column and the connection that quotes values.
+	 * @param array<string, mixed> $value  The operator bag, without its `like` key.
+	 *
+	 * @return string[] The SQL conditions.
+	 */
+	private function metadataOperatorFamiliesSql(QuotedSqlColumn $column, array $value): array {
 		return array_merge(
-			$likeConditions,
 			$this->metadataComparisonConditionsSql(column: $column, value: $value),
 			$this->metadataListConditionsSql(column: $column, value: $value),
 			$this->metadataNullConditionsSql(column: $column->name, value: $value)
 		);
-	}//end metadataBagConditionsSql()
+	}//end metadataOperatorFamiliesSql()
 
 	/**
 	 * Quote every value in a bag, accepting a bare scalar as a one-item list
