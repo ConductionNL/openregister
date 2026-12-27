@@ -177,3 +177,5 @@ pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present
 - 2026-12-27T17:48:16Z cc-5 end ConductionNL/thematiq#3757 slices #3912 #3913 (token-sets links) into feature/test-coverage
 - 2026-12-27T17:48:16Z cc-5 end ConductionNL/stackiq#3027 slices #3344 #3345 (catalog-ratings, module-overlay links) into feature/test-coverage
 - 2026-12-27T17:48:16Z cc-5 run-end 37m reason:other: review post for portaliq#5628 blocked by auto mode, review given back stories:thematiq#3757,stackiq#3027
+2026-12-27T17:54:53Z cc-3 start
+- pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
