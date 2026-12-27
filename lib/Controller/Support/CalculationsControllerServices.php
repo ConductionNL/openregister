@@ -23,7 +23,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Controller\Support;
 
 use OCA\OpenRegister\Db\MagicMapper\MagicTableRowReaderInterface;
-use OCA\OpenRegister\Db\SchemaCatalogInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\RegisterSchemaCatalogInterface;
 use OCA\OpenRegister\Service\Calculation\CalculationTrialServiceInterface;
 use OCA\OpenRegister\Service\Calculation\OperatorCatalogueInterface;
 
@@ -38,7 +38,7 @@ final class CalculationsControllerServices {
 	 *
 	 * @param OperatorCatalogueInterface       $catalogue     The published operator catalogue.
 	 * @param CalculationTrialServiceInterface $trials        Dry-run evaluation of an unsaved declaration.
-	 * @param SchemaCatalogInterface           $schemaCatalog Register and schema lookups, scoped to the caller.
+	 * @param RegisterSchemaCatalogInterface           $schemaCatalog Register and schema lookups, scoped to the caller.
 	 * @param MagicTableRowReaderInterface     $objectMapper  Object lookup, scoped to the caller by RBAC and tenancy.
 	 *
 	 * @spec openspec/specs/computed-fields/spec.md
@@ -46,7 +46,7 @@ final class CalculationsControllerServices {
 	public function __construct(
 		public readonly OperatorCatalogueInterface $catalogue,
 		public readonly CalculationTrialServiceInterface $trials,
-		public readonly SchemaCatalogInterface $schemaCatalog,
+		public readonly RegisterSchemaCatalogInterface $schemaCatalog,
 		public readonly MagicTableRowReaderInterface $objectMapper,
 	) {
 	}//end __construct()
