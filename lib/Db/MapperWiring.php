@@ -63,29 +63,39 @@ final class MapperWiring {
 	 */
 	private static function schemaMapper(ContainerInterface $container): SchemaMapper {
 		// Resolved in constructor order: the registrar test pins the order the container is asked.
-		$db              = $container->get('OCP\IDBConnection');
-		$eventDispatcher = $container->get('OCP\EventDispatcher\IEventDispatcher');
-		$validator       = $container->get(PropertyValidatorHandlerInterface::class);
-		$tenancy         = new TenancyServices(
-			organisationMapper: $container->get(OrganisationMapperInterface::class),
-			userSession: $container->get('OCP\IUserSession'),
-			groupManager: $container->get('OCP\IGroupManager')
-		);
-		$appConfig       = $container->get('OCP\IAppConfig');
+		$db    = $container->get('OCP\IDBConnection');
+		$early = [
+			'eventDispatcher' => $container->get('OCP\EventDispatcher\IEventDispatcher'),
+			'validator'       => $container->get(PropertyValidatorHandlerInterface::class),
+		];
+		$tenancy   = self::tenancy(container: $container);
+		$appConfig = $container->get('OCP\IAppConfig');
 
 		return new SchemaMapper(
 			db: $db,
 			tenancy: $tenancy,
 			appConfig: $appConfig,
-			services: new SchemaMapperServices(
-				eventDispatcher: $eventDispatcher,
-				validator: $validator,
-				logger: $container->get('Psr\Log\LoggerInterface'),
-				cacheFactory: $container->get('OCP\ICacheFactory'),
-				calendarDates: $container->get(CalendarDateDeclarationCheckInterface::class)
-			)
+			services: self::schemaMapperServices(container: $container, early: $early)
 		);
 	}//end schemaMapper()
+
+	/**
+	 * The SchemaMapper's collaborators, the ones resolved before the tenancy first.
+	 *
+	 * @param ContainerInterface  $container The container.
+	 * @param array<string,mixed> $early     The event dispatcher and the property validator, already resolved.
+	 *
+	 * @return SchemaMapperServices The collaborators.
+	 */
+	private static function schemaMapperServices(ContainerInterface $container, array $early): SchemaMapperServices {
+		return new SchemaMapperServices(
+			eventDispatcher: $early['eventDispatcher'],
+			validator: $early['validator'],
+			logger: $container->get('Psr\Log\LoggerInterface'),
+			cacheFactory: $container->get('OCP\ICacheFactory'),
+			calendarDates: $container->get(CalendarDateDeclarationCheckInterface::class)
+		);
+	}//end schemaMapperServices()
 
 	/**
 	 * Build the RegisterMapper.
@@ -96,30 +106,55 @@ final class MapperWiring {
 	 */
 	private static function registerMapper(ContainerInterface $container): RegisterMapper {
 		// Resolved in constructor order: the registrar test pins the order the container is asked.
-		$db              = $container->get('OCP\IDBConnection');
-		$schemaMapper    = $container->get(SchemaMapperInterface::class);
-		$eventDispatcher = $container->get('OCP\EventDispatcher\IEventDispatcher');
-		$tenancy         = new TenancyServices(
-			organisationMapper: $container->get(OrganisationMapperInterface::class),
-			userSession: $container->get('OCP\IUserSession'),
-			groupManager: $container->get('OCP\IGroupManager')
-		);
-		$appConfig       = $container->get('OCP\IAppConfig');
+		$db    = $container->get('OCP\IDBConnection');
+		$early = [
+			'schemaMapper'    => $container->get(SchemaMapperInterface::class),
+			'eventDispatcher' => $container->get('OCP\EventDispatcher\IEventDispatcher'),
+		];
+		$tenancy   = self::tenancy(container: $container);
+		$appConfig = $container->get('OCP\IAppConfig');
 
 		return new RegisterMapper(
 			db: $db,
 			tenancy: $tenancy,
 			appConfig: $appConfig,
-			services: new RegisterMapperServices(
-				schemaMapper: $schemaMapper,
-				container: $container,
-				eventDispatcher: $eventDispatcher,
-				// Explicitly wired: this factory overrides autowiring, so an
-				// argument omitted here is never supplied at all. That is how
-				// RegisterMapper ran with four dead logging branches
-				// (openregister#2820).
-				logger: $container->get('Psr\Log\LoggerInterface')
-			)
+			services: self::registerMapperServices(container: $container, early: $early)
 		);
 	}//end registerMapper()
+
+	/**
+	 * The RegisterMapper's collaborators, the ones resolved before the tenancy first.
+	 *
+	 * @param ContainerInterface  $container The container.
+	 * @param array<string,mixed> $early     The schema mapper and the event dispatcher, already resolved.
+	 *
+	 * @return RegisterMapperServices The collaborators.
+	 */
+	private static function registerMapperServices(ContainerInterface $container, array $early): RegisterMapperServices {
+		return new RegisterMapperServices(
+			schemaMapper: $early['schemaMapper'],
+			container: $container,
+			eventDispatcher: $early['eventDispatcher'],
+			// Explicitly wired: this factory overrides autowiring, so an
+			// argument omitted here is never supplied at all. That is how
+			// RegisterMapper ran with four dead logging branches
+			// (openregister#2820).
+			logger: $container->get('Psr\Log\LoggerInterface')
+		);
+	}//end registerMapperServices()
+
+	/**
+	 * The tenancy collaborators both mappers take: the organisation mapper, the user session and the group manager.
+	 *
+	 * @param ContainerInterface $container The container.
+	 *
+	 * @return TenancyServices The tenancy collaborators.
+	 */
+	private static function tenancy(ContainerInterface $container): TenancyServices {
+		return new TenancyServices(
+			organisationMapper: $container->get(OrganisationMapperInterface::class),
+			userSession: $container->get('OCP\IUserSession'),
+			groupManager: $container->get('OCP\IGroupManager')
+		);
+	}//end tenancy()
 }//end class

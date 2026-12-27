@@ -236,9 +236,31 @@ class DocumentStyleMap {
 	 * @return ParagraphKind
 	 */
 	private function listOrText(DOMElement|null $properties, string $styleId): array {
+		$numbering = $this->numbering(properties: $properties, styleId: $styleId);
+		$numId     = $numbering['numId'];
+
+		// Numbering id 0 removes numbering that a style would otherwise apply.
+		if ($numId === '' || $numId === '0') {
+			return ['kind' => 'text', 'level' => 0, 'numId' => '', 'ordered' => false];
+		}
+
+		$level = ($numbering['level'] ?? 0);
+
+		return ['kind' => 'list', 'level' => ($level + 1), 'numId' => $numId, 'ordered' => $this->isOrdered(numId: $numId, level: $level)];
+	}//end listOrText()
+
+	/**
+	 * The paragraph's numbering id and level, each taken from its style chain where the paragraph sets none.
+	 *
+	 * @param DOMElement|null $properties The paragraph's `w:pPr`, or null.
+	 * @param string          $styleId    The paragraph style id.
+	 *
+	 * @return array{numId: string, level: int|null} The numbering id ('' for none) and the 0-based level, or null.
+	 */
+	private function numbering(DOMElement|null $properties, string $styleId): array {
 		$numbering = $this->elements->child(parent: $properties, localName: 'numPr');
-		$numId = $this->elements->childValue(parent: $numbering, localName: 'numId');
-		$level = $this->elements->integer(value: $this->elements->childValue(parent: $numbering, localName: 'ilvl'));
+		$numId     = $this->elements->childValue(parent: $numbering, localName: 'numId');
+		$level     = $this->elements->integer(value: $this->elements->childValue(parent: $numbering, localName: 'ilvl'));
 
 		foreach ($this->styleChain(styleId: $styleId) as $style) {
 			if ($numId === '') {
@@ -248,15 +270,8 @@ class DocumentStyleMap {
 			$level = ($level ?? $style['ilvl']);
 		}
 
-		// Numbering id 0 removes numbering that a style would otherwise apply.
-		if ($numId === '' || $numId === '0') {
-			return ['kind' => 'text', 'level' => 0, 'numId' => '', 'ordered' => false];
-		}
-
-		$level = ($level ?? 0);
-
-		return ['kind' => 'list', 'level' => ($level + 1), 'numId' => $numId, 'ordered' => $this->isOrdered(numId: $numId, level: $level)];
-	}//end listOrText()
+		return ['numId' => $numId, 'level' => $level];
+	}//end numbering()
 
 	/**
 	 * Whether a list level is numbered: any number format except bullet and none.
@@ -305,18 +320,29 @@ class DocumentStyleMap {
 				continue;
 			}
 
-			$properties = $this->elements->child(parent: $style, localName: 'pPr');
-			$numbering = $this->elements->child(parent: $properties, localName: 'numPr');
-
-			$this->styles[$this->elements->attribute(element: $style, localName: 'styleId')] = [
-				'name' => strtolower(trim($this->elements->childValue(parent: $style, localName: 'name'))),
-				'basedOn' => $this->elements->childValue(parent: $style, localName: 'basedOn'),
-				'outline' => $this->elements->integer(value: $this->elements->childValue(parent: $properties, localName: 'outlineLvl')),
-				'numId' => $this->elements->childValue(parent: $numbering, localName: 'numId'),
-				'ilvl' => $this->elements->integer(value: $this->elements->childValue(parent: $numbering, localName: 'ilvl')),
-			];
+			$this->styles[$this->elements->attribute(element: $style, localName: 'styleId')] = $this->styleEntry(style: $style);
 		}
 	}//end loadStyles()
+
+	/**
+	 * One paragraph style: its name, parent, outline level and numbering.
+	 *
+	 * @param DOMElement $style The `w:style` element.
+	 *
+	 * @return StyleEntry
+	 */
+	private function styleEntry(DOMElement $style): array {
+		$properties = $this->elements->child(parent: $style, localName: 'pPr');
+		$numbering  = $this->elements->child(parent: $properties, localName: 'numPr');
+
+		return [
+			'name' => strtolower(trim($this->elements->childValue(parent: $style, localName: 'name'))),
+			'basedOn' => $this->elements->childValue(parent: $style, localName: 'basedOn'),
+			'outline' => $this->elements->integer(value: $this->elements->childValue(parent: $properties, localName: 'outlineLvl')),
+			'numId' => $this->elements->childValue(parent: $numbering, localName: 'numId'),
+			'ilvl' => $this->elements->integer(value: $this->elements->childValue(parent: $numbering, localName: 'ilvl')),
+		];
+	}//end styleEntry()
 
 	/**
 	 * Read the numbering instances and the number format of every abstract level.

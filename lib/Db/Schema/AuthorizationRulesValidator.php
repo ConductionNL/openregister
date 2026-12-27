@@ -140,13 +140,7 @@ final class AuthorizationRulesValidator {
 	 * @return void
 	 */
 	private function validateActionRules(AuthorizationEntry $entry): void {
-		if (in_array($entry->key, $this->validActions) === false
-			&& in_array($entry->key, (new AppDeclaredVerbs())->names(), true) === false
-		) {
-			$validList = implode(', ', $this->validActions);
-			$msg = "Invalid authorization action '{$entry->key}' in {$entry->context}. Must be one of: {$validList}";
-			throw new InvalidAuthorizationRuleException(message: $msg);
-		}
+		$this->assertKnownAction(entry: $entry);
 
 		// Validate rules is an array.
 		if (is_array($entry->value) === false) {
@@ -160,6 +154,25 @@ final class AuthorizationRulesValidator {
 			$this->validateAuthorizationRule(rule: $rule, where: $entry->where());
 		}
 	}//end validateActionRules()
+
+	/**
+	 * Refuse an action that is neither a built-in action nor a verb an app declared.
+	 *
+	 * @param AuthorizationEntry $entry The action and its rules.
+	 *
+	 * @return void
+	 *
+	 * @throws InvalidAuthorizationRuleException When the action is unknown.
+	 */
+	private function assertKnownAction(AuthorizationEntry $entry): void {
+		if (in_array($entry->key, $this->validActions) === false
+			&& in_array($entry->key, (new AppDeclaredVerbs())->names(), true) === false
+		) {
+			$validList = implode(', ', $this->validActions);
+			$msg = "Invalid authorization action '{$entry->key}' in {$entry->context}. Must be one of: {$validList}";
+			throw new InvalidAuthorizationRuleException(message: $msg);
+		}
+	}//end assertKnownAction()
 
 	/**
 	 * Validate every property-level authorization block.

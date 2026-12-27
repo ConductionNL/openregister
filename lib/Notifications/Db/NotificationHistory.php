@@ -301,6 +301,16 @@ class NotificationHistory extends Entity implements JsonSerializable {
 	 */
 	#[\Override]
 	public function jsonSerialize(): array {
+		return $this->deliveryFields() + $this->stateFields();
+
+	}//end jsonSerialize()
+
+	/**
+	 * The fields that say what was sent, to whom and why: the rule, the object, the channel and the outcome.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function deliveryFields(): array {
 		return [
 			'id' => $this->id,
 			'ruleId' => $this->ruleId,
@@ -313,6 +323,16 @@ class NotificationHistory extends Entity implements JsonSerializable {
 			'status' => $this->status,
 			'errorMessage' => $this->errorMessage,
 			'locale' => $this->locale,
+		];
+	}//end deliveryFields()
+
+	/**
+	 * The fields that say where the notification stands for its reader: read, snoozed, archived, still listed.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function stateFields(): array {
+		return [
 			'dispatchedAt' => $this->dispatchedAt?->format(DateTime::ATOM),
 			'readAt' => $this->readAt?->format(DateTime::ATOM),
 			'read' => ($this->readAt !== null),
@@ -326,6 +346,5 @@ class NotificationHistory extends Entity implements JsonSerializable {
 			// re-derive the three rules for itself and get one of them wrong.
 			'inUnreadList' => $this->isInUnreadListAt(),
 		];
-
-	}//end jsonSerialize()
+	}//end stateFields()
 }//end class

@@ -87,7 +87,7 @@ class LinkJourneyGate {
 			return $this->rejected(request: $request);
 		}
 
-		$refusal = $this->editRefusal(link: $link, request: $request);
+		$refusal = $this->refusal(link: $link, request: $request);
 		if ($refusal !== null) {
 			return $refusal;
 		}
@@ -101,14 +101,14 @@ class LinkJourneyGate {
 	}//end admit()
 
 	/**
-	 * The refusal of a link whose password is wrong (counted) or that does not allow edit, or null.
+	 * The answer refusing a link whose password is missing or wrong, or that does not allow editing; null when it passes.
 	 *
 	 * @param AccessLink $link    The resolved link.
-	 * @param IRequest   $request The request: the password and the address.
+	 * @param IRequest   $request The request, with the password if any.
 	 *
-	 * @return JSONResponse|null The 401 or 403, or null when the link admits an edit.
+	 * @return JSONResponse|null
 	 */
-	private function editRefusal(AccessLink $link, IRequest $request): ?JSONResponse {
+	private function refusal(AccessLink $link, IRequest $request): ?JSONResponse {
 		if ($this->links->passwordAccepted(link: $link, password: self::password(request: $request)) === false) {
 			$this->rejections->countRejected(address: $request->getRemoteAddress());
 
@@ -123,7 +123,7 @@ class LinkJourneyGate {
 		}
 
 		return null;
-	}//end editRefusal()
+	}//end refusal()
 
 	/**
 	 * Count a rejected request and answer the uniform 404.

@@ -89,11 +89,11 @@ final class TaskInboxRequest {
 	}//end fromParams()
 
 	/**
-	 * The inbox filters, each the string parameter of its name or null.
+	 * The inbox filters the request names, each null when absent.
 	 *
 	 * @param ActionParameters $read The request parameters.
 	 *
-	 * @return array<string, string|null> The filters.
+	 * @return array<string, string|null> The filters, by key.
 	 *
 	 * @throws ActionParameterTypeException When a filter is not a string.
 	 */
@@ -107,13 +107,13 @@ final class TaskInboxRequest {
 	}//end filtersOf()
 
 	/**
-	 * The sort: the `sort` field (due date by default), descending when it starts with a minus.
+	 * The requested sort: a field, descending when it starts with `-`; by due date when none is given.
 	 *
 	 * @param ActionParameters $read The request parameters.
 	 *
 	 * @return array<string, string> The field and its direction.
 	 *
-	 * @throws ActionParameterTypeException When `sort` is not a string.
+	 * @throws ActionParameterTypeException When the sort is not a string.
 	 */
 	private static function sortOf(ActionParameters $read): array {
 		$sort      = (string)$read->string(key: 'sort', default: TaskInboxCriteria::SORT_DUE);

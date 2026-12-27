@@ -274,9 +274,7 @@ class DeletionWindowService {
 	public function refusalBody(ObjectEntity $object, ?Schema $schema = null): array {
 		$window = $this->windowOf(query: new DeletionWindowQuery(object: $object, schema: $schema));
 		if ($window === null) {
-			return [
-				'error' => 'Object with id ' . (string)$object->getUuid() . ' not found',
-			];
+			return ['error' => 'Object with id ' . (string)$object->getUuid() . ' not found'];
 		}
 
 		return [
