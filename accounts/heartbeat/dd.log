@@ -1219,3 +1219,9 @@ pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present
 2026-12-27T02:15:09Z dd-4 end ConductionNL/openregister#17970 PR #17981: a second DELETE of a soft-deleted object restored it; fixed, RI Newman collection 80/80 on the sandbox
 2026-12-27T02:15:09Z dd-4 end ConductionNL/openregister#16979 PR #18016 Organisation JSON into OrganisationJson (1171 to 1017 lines); reviewed and approved #17946
 - 2026-12-27T02:15:09Z dd-4 run-end 41m reason:other: 45 minutes used stories:ConductionNL/openregister#17970,ConductionNL/openregister#16979
+2026-12-27T01:57:38Z dd-8 end ConductionNL/openregister#16979 five hub classes through interfaces: #17949 WorkingCalendarService, #17953 TimelineVisibilityService, #17964 NamedConditionLibrary, #17969 ObjectFileAccess, #17988 LinkServiceRuntime; claim released
+- 2026-12-27T01:57:38Z dd-8 run-end 56m reason:story-done-next-taken stories:ConductionNL/openregister#16979
+2026-12-27T01:56:03Z dd-7 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
+2026-12-27T01:58:08Z dd-2 end ConductionNL/openregister#16983 four slices ready for review (#17958 describer tests, #17977 RegisterResolverService CBO 17 to under 13, #17990 ContextChatSubmissionListener CBO 25 to under 13, #17991 two stale baseline lines); reviewed #17931 (APPROVE)
+- 2026-12-27T01:58:08Z dd-2 run-end 39m reason:other: four slices and one review done, the next review (#17946, 54 files) does not fit the time left and went back to the queue whole stories:ConductionNL/openregister#16983
+2026-12-27T02:02:58Z dd-8 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
