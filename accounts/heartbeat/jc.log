@@ -930,3 +930,8 @@ pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present
 - 2026-12-27T16:12:23Z jc-6 end ConductionNL/filinq#3303 PR #3307 approved and green, claim released, status in-review; reviews: launchpad#4896 approve, openregister#16943 approve, openregister#16881 changes (3 untested classes)
 - 2026-12-27T16:12:23Z jc-6 run-end 32m reason:other: no ready story fit (stackiq#3305 waits on #3255; dossiq coverage hunt found no scenario with a testable code path) stories:ConductionNL/filinq#3303
 2026-12-27T16:14:00Z jc-8 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-27T16:18:30Z jc-5 end ConductionNL/stackiq#3305 retry fix built on the #3255 branch, draft PR stackiq#3311 (waits for #3255 to merge); claim kept
+2026-12-27T16:18:30Z jc-5 end ConductionNL/dossiq#10354 slice of three N to Z scenarios, PR dossiq#10616; claim not taken (shared slice story)
+2026-12-27T16:18:30Z jc-5 end own PRs: accepted stackiq#3299; fixed pipelinq#5693 (phpcs line length, spec tag on loadNewestObjects); reviews: queue held by other workers
+- 2026-12-27T16:18:30Z jc-5 run-end 32m reason:other: state-branch fetch hung 10 min, ladder worked until the clock allowed stories:ConductionNL/stackiq#3305,ConductionNL/dossiq#10354
+- 2026-12-27T16:20:54Z jc-5 run-end 38m reason:other: ended before 45m, remaining items were unverifiable tenant-* scenarios and held review claims; correction of the earlier run-end line stories:ConductionNL/stackiq#3305,ConductionNL/dossiq#10354
