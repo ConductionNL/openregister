@@ -24,7 +24,7 @@ use OCA\OpenRegister\Service\CoreServiceBindings;
 use OCA\OpenRegister\Service\CountedRegisterImport;
 use OCA\OpenRegister\Service\MigrationService;
 use OCA\OpenRegister\Service\Oas\OasRequestValidatorInterface;
-use OCA\OpenRegister\Service\ShippedBaseline\ShippedConfigurationGuard;
+use OCA\OpenRegister\Service\ShippedBaseline\ShippedAuditTrail;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use ReflectionMethod;
@@ -80,7 +80,7 @@ class Y15ConfigurationCorePortsTest extends TestCase {
 		return [
 			'counted import catalog' => [CountedRegisterImport::class, 'catalog', RegisterSchemaCatalogInterface::class],
 			'migration catalog' => [MigrationService::class, 'catalog', RegisterSchemaCatalogInterface::class],
-			'shipped guard audit' => [ShippedConfigurationGuard::class, 'audit', RowStoreInterface::class],
+			'shipped guard audit' => [ShippedAuditTrail::class, 'audit', RowStoreInterface::class],
 			'import steps shape validator' => [SchemaImportSteps::class, 'shapeValidator', OasRequestValidatorInterface::class],
 			'imported schema shape validator' => [ImportedSchemaShape::class, 'validator', OasRequestValidatorInterface::class],
 		];

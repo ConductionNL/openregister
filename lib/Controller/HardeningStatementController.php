@@ -148,6 +148,17 @@ class HardeningStatementController extends Controller {
 			return $this->accountRequired(error: 'An acceptance is recorded against an account.');
 		}
 
+		return $this->accepted(uid: $uid);
+	}//end acceptStatement()
+
+	/**
+	 * Record the account's acceptance of the version the request names.
+	 *
+	 * @param string $uid The signed-in account.
+	 *
+	 * @return JSONResponse The acceptance, or 400 when the version is not the one in force.
+	 */
+	private function accepted(string $uid): JSONResponse {
 		try {
 			// The account is the session's and the version is checked against
 			// the one in force, so a client cannot accept on behalf of somebody
@@ -162,7 +173,7 @@ class HardeningStatementController extends Controller {
 			return new JSONResponse(data: ['error' => $invalid->getMessage()], statusCode: Http::STATUS_BAD_REQUEST);
 		}
 
-	}//end acceptStatement()
+	}//end accepted()
 
 	/**
 	 * Publish a statement, or a new version of one.
