@@ -275,11 +275,23 @@ class DeclaredDateCalendars {
 			return false;
 		}
 
+		return $this->overlaps(span: $span, timerange: $timerange);
+	}//end withinTimerange()
+
+	/**
+	 * Whether a span overlaps a timerange; a missing or unreadable bound is open.
+	 *
+	 * @param array{start: DateTimeImmutable, end: DateTimeImmutable} $span      The event span.
+	 * @param array<string, mixed>                                    $timerange The timerange with its start and end.
+	 *
+	 * @return bool True when they overlap.
+	 */
+	private function overlaps(array $span, array $timerange): bool {
 		$from  = $this->bound(value: ($timerange['start'] ?? null));
 		$until = $this->bound(value: ($timerange['end'] ?? null));
 
 		return ($from === null || $span['end'] >= $from) && ($until === null || $span['start'] <= $until);
-	}//end withinTimerange()
+	}//end overlaps()
 
 	/**
 	 * A timerange bound as an instant, or null when absent or unreadable.

@@ -110,8 +110,8 @@ class FileTextFacade {
 		}
 
 		try {
-			$node = $this->rootFolder->getUserFolder($userId)->getFirstNodeById($fileId);
-			if ($node instanceof File === false || $node->isReadable() === false) {
+			$node = $this->readableFile(fileId: $fileId, userId: $userId);
+			if ($node === null) {
 				return null;
 			}
 
@@ -124,12 +124,40 @@ class FileTextFacade {
 			return null;
 		}
 
+		return $this->sanitiseOrNull(text: $text);
+	}//end extractText()
+
+	/**
+	 * The file in the person's folder, or null when it is no readable file.
+	 *
+	 * @param int    $fileId The Nextcloud file id.
+	 * @param string $userId The uid whose folder the file is read from.
+	 *
+	 * @return File|null
+	 */
+	private function readableFile(int $fileId, string $userId): ?File {
+		$node = $this->rootFolder->getUserFolder($userId)->getFirstNodeById($fileId);
+		if ($node instanceof File === false || $node->isReadable() === false) {
+			return null;
+		}
+
+		return $node;
+	}//end readableFile()
+
+	/**
+	 * The sanitised text, or null when there is no text.
+	 *
+	 * @param string|null $text The raw text.
+	 *
+	 * @return string|null
+	 */
+	private function sanitiseOrNull(?string $text): ?string {
 		if ($text === null) {
 			return null;
 		}
 
 		return $this->sanitise(text: $text);
-	}//end extractText()
+	}//end sanitiseOrNull()
 
 	/**
 	 * The raw text of a file, read the way its mime type asks.

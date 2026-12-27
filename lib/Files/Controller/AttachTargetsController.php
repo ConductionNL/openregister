@@ -103,22 +103,29 @@ class AttachTargetsController extends Controller {
 			return null;
 		}
 
-		$declared = [];
-		foreach ($raw as $slug) {
-			if (is_scalar($slug) === false) {
-				continue;
-			}
-
-			$slug = trim((string)$slug);
-			if ($slug !== '') {
-				$declared[] = $slug;
-			}
-		}
-
+		$declared = self::slugs(raw: $raw);
 		if ($declared === []) {
 			return null;
 		}
 
 		return $declared;
 	}//end declared()
+
+	/**
+	 * The non-empty scalar entries of a list, trimmed.
+	 *
+	 * @param array<mixed> $raw The raw entries.
+	 *
+	 * @return array<int,string>
+	 */
+	private static function slugs(array $raw): array {
+		$slugs = [];
+		foreach ($raw as $slug) {
+			if (is_scalar($slug) === true && trim((string)$slug) !== '') {
+				$slugs[] = trim((string)$slug);
+			}
+		}
+
+		return $slugs;
+	}//end slugs()
 }//end class

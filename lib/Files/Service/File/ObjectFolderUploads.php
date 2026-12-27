@@ -87,23 +87,33 @@ class ObjectFolderUploads {
 		foreach ($uploads as $upload) {
 			try {
 				$stored[] = $this->uploadOne(folder: $folder, upload: $upload);
-			} catch (ObjectFolderConflictException $e) {
-				$rejected[] = ['name' => $upload['name'], 'error' => $e->getMessage(), 'conflict' => true];
-			} catch (InvalidArgumentException $e) {
-				if ($e->getCode() === ObjectFolderBrowser::BAD_PATH) {
-					throw $e;
-				}
-
-				$rejected[] = ['name' => $upload['name'], 'error' => $e->getMessage(), 'conflict' => false];
 			} catch (NotFoundException $e) {
 				throw $e;
 			} catch (Exception $e) {
-				$rejected[] = ['name' => $upload['name'], 'error' => $e->getMessage(), 'conflict' => false];
+				$rejected[] = $this->rejection(upload: $upload, e: $e);
 			}//end try
 		}//end foreach
 
 		return ['stored' => $stored, 'rejected' => $rejected];
 	}//end uploadAll()
+
+	/**
+	 * The rejected entry for an upload that failed; a path wrong for the whole batch is thrown.
+	 *
+	 * @param array{name: string, tmp_name: string, error: int} $upload The upload.
+	 * @param Exception                                         $e      Why it failed.
+	 *
+	 * @return array{name: string, error: string, conflict: bool}
+	 *
+	 * @throws InvalidArgumentException When the path could leave the object folder.
+	 */
+	private function rejection(array $upload, Exception $e): array {
+		if ($e instanceof InvalidArgumentException === true && $e->getCode() === ObjectFolderBrowser::BAD_PATH) {
+			throw $e;
+		}
+
+		return ['name' => $upload['name'], 'error' => $e->getMessage(), 'conflict' => ($e instanceof ObjectFolderConflictException)];
+	}//end rejection()
 
 	/**
 	 * Store one uploaded file, streamed, so its bytes are stored as sent: the

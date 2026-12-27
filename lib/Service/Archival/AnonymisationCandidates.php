@@ -105,7 +105,7 @@ final class AnonymisationCandidates {
 		}
 
 		$actionDate = ($retention['archiefactiedatum'] ?? null);
-		if (is_string($actionDate) === false || $actionDate === '' || substr($actionDate, 0, 10) > $today) {
+		if ($this->isDue(actionDate: $actionDate, today: $today) === false) {
 			return self::REFUSAL_NOT_DUE;
 		}
 
@@ -115,6 +115,22 @@ final class AnonymisationCandidates {
 
 		return null;
 	}//end refusalOf()
+
+	/**
+	 * Whether an action date is set and not after today.
+	 *
+	 * @param mixed  $actionDate The `archiefactiedatum`.
+	 * @param string $today      Today, as Y-m-d.
+	 *
+	 * @return bool
+	 */
+	private function isDue(mixed $actionDate, string $today): bool {
+		if (is_string($actionDate) === false || $actionDate === '') {
+			return false;
+		}
+
+		return substr($actionDate, 0, 10) <= $today;
+	}//end isDue()
 
 	/**
 	 * The record as the anonymisation sweep reads a candidate, or null when it is not one.

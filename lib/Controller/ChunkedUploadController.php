@@ -215,24 +215,9 @@ class ChunkedUploadController extends Controller {
 	 * @return JSONResponse
 	 */
 	private function failed(Exception $e): JSONResponse {
-		if ($e instanceof ObjectFileAccessDeniedException === true) {
-			if ($e->getHttpStatus() === ObjectFileAccessDeniedException::NOT_READABLE) {
-				return new JSONResponse(data: ['error' => 'Object not found'], statusCode: 404);
-			}
-
-			return new JSONResponse(data: ['error' => 'You do not have access to this object'], statusCode: 403);
-		}
-
-		if ($e instanceof NotAuthorizedException === true) {
-			return new JSONResponse(data: ['error' => $e->getMessage()], statusCode: 401);
-		}
-
-		if ($e instanceof ObjectStateWriteException === true) {
-			return new JSONResponse(data: $e->toResponseBody(), statusCode: ObjectStateWriteException::HTTP_STATUS);
-		}
-
-		if ($e instanceof FileActionRefusal === true) {
-			return new JSONResponse(data: ['error' => $e->getMessage()], statusCode: $e->getCode());
+		$known = $this->knownFailure(e: $e);
+		if ($known !== null) {
+			return $known;
 		}
 
 		if ($e instanceof UploadRefusalInterface === true) {
@@ -248,4 +233,46 @@ class ChunkedUploadController extends Controller {
 
 		return new JSONResponse(data: ['error' => $e->getMessage()], statusCode: 400);
 	}//end failed()
+
+	/**
+	 * The answer for a failure with its own status, or null for any other.
+	 *
+	 * @param Exception $e What stopped the action.
+	 *
+	 * @return JSONResponse|null
+	 */
+	private function knownFailure(Exception $e): ?JSONResponse {
+		if ($e instanceof ObjectFileAccessDeniedException === true) {
+			return $this->accessDenied(e: $e);
+		}
+
+		if ($e instanceof NotAuthorizedException === true) {
+			return new JSONResponse(data: ['error' => $e->getMessage()], statusCode: 401);
+		}
+
+		if ($e instanceof ObjectStateWriteException === true) {
+			return new JSONResponse(data: $e->toResponseBody(), statusCode: ObjectStateWriteException::HTTP_STATUS);
+		}
+
+		if ($e instanceof FileActionRefusal === true) {
+			return new JSONResponse(data: ['error' => $e->getMessage()], statusCode: $e->getCode());
+		}
+
+		return null;
+	}//end knownFailure()
+
+	/**
+	 * The answer for a refused object access: 404 when the object is not readable, else 403.
+	 *
+	 * @param ObjectFileAccessDeniedException $e The refusal.
+	 *
+	 * @return JSONResponse
+	 */
+	private function accessDenied(ObjectFileAccessDeniedException $e): JSONResponse {
+		if ($e->getHttpStatus() === ObjectFileAccessDeniedException::NOT_READABLE) {
+			return new JSONResponse(data: ['error' => 'Object not found'], statusCode: 404);
+		}
+
+		return new JSONResponse(data: ['error' => 'You do not have access to this object'], statusCode: 403);
+	}//end accessDenied()
 }//end class
