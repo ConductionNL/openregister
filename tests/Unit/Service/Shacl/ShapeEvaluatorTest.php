@@ -159,8 +159,13 @@ TTL;
 
 		$this->assertSame(
 			[
-				'http://www.w3.org/ns/shacl#MinCountConstraintComponent' => ['http://www.w3.org/ns/shacl#minCount'],
-				'http://www.w3.org/ns/shacl#MaxCountConstraintComponent' => ['http://www.w3.org/ns/shacl#maxCount'],
+				'http://www.w3.org/ns/shacl#MinCountConstraintComponent'   => ['http://www.w3.org/ns/shacl#minCount'],
+				'http://www.w3.org/ns/shacl#MaxCountConstraintComponent'   => ['http://www.w3.org/ns/shacl#maxCount'],
+				'http://www.w3.org/ns/shacl#NodeKindConstraintComponent'   => ['http://www.w3.org/ns/shacl#nodeKind'],
+				'http://www.w3.org/ns/shacl#MinLengthConstraintComponent'  => ['http://www.w3.org/ns/shacl#minLength'],
+				'http://www.w3.org/ns/shacl#MaxLengthConstraintComponent'  => ['http://www.w3.org/ns/shacl#maxLength'],
+				'http://www.w3.org/ns/shacl#PatternConstraintComponent'    => ['http://www.w3.org/ns/shacl#pattern', 'http://www.w3.org/ns/shacl#flags'],
+				'http://www.w3.org/ns/shacl#UniqueLangConstraintComponent' => ['http://www.w3.org/ns/shacl#uniqueLang'],
 			],
 			$registry->table()
 		);

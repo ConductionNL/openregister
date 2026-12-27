@@ -29,7 +29,12 @@ use EasyRdf\Resource;
 use InvalidArgumentException;
 use OCA\OpenRegister\Service\Shacl\Constraint\ConstraintComponent;
 use OCA\OpenRegister\Service\Shacl\Constraint\MaxCountConstraint;
+use OCA\OpenRegister\Service\Shacl\Constraint\MaxLengthConstraint;
 use OCA\OpenRegister\Service\Shacl\Constraint\MinCountConstraint;
+use OCA\OpenRegister\Service\Shacl\Constraint\MinLengthConstraint;
+use OCA\OpenRegister\Service\Shacl\Constraint\NodeKindConstraint;
+use OCA\OpenRegister\Service\Shacl\Constraint\PatternConstraint;
+use OCA\OpenRegister\Service\Shacl\Constraint\UniqueLangConstraint;
 
 /**
  * The table of constraint components: component IRI, parameter IRIs, class.
@@ -56,10 +61,27 @@ final class ConstraintRegistry {
 	 * @param array<int, ConstraintComponent>|null $components The components; null for the shipped set.
 	 */
 	public function __construct(?array $components=null) {
-		foreach ($components ?? [new MinCountConstraint(), new MaxCountConstraint()] as $component) {
+		foreach ($components ?? self::shipped() as $component) {
 			$this->components[$component->iri()] = $component;
 		}
 	}//end __construct()
+
+	/**
+	 * The components the engine ships.
+	 *
+	 * @return array<int, ConstraintComponent>
+	 */
+	private static function shipped(): array {
+		return [
+			new MinCountConstraint(),
+			new MaxCountConstraint(),
+			new NodeKindConstraint(),
+			new MinLengthConstraint(),
+			new MaxLengthConstraint(),
+			new PatternConstraint(),
+			new UniqueLangConstraint(),
+		];
+	}//end shipped()
 
 	/**
 	 * The component IRIs with their parameter IRIs.
