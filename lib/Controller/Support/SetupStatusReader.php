@@ -90,15 +90,28 @@ final class SetupStatusReader {
 			// with their last run, for the wizard's example-set step. Same
 			// source as SetupController::status(), so page and endpoint agree.
 			'exampleSets' => $this->exampleSetRows(),
-			'steps'     => [
-				'welcome'      => ['done' => true],
-				'demo-data'    => ['done' => ($demoDecided === true || $picked !== '')],
-				// Optional: answered by loading or skipping a set, like the dataset step.
-				'example-sets' => ['done' => ($demoDecided === true || $picked !== '')],
-				'done'         => ['done' => true],
-			],
+			'steps'     => self::steps(answered: ($demoDecided === true || $picked !== '')),
 		];
 	}//end read()
+
+	/**
+	 * The wizard's steps and whether each is done.
+	 *
+	 * @param bool $answered Whether the demo-data choice was made, by picking a dataset or skipping.
+	 *
+	 * @return array<string, array{done: bool}> The steps.
+	 *
+	 * @spec openspec/specs/first-time-setup/spec.md
+	 */
+	private static function steps(bool $answered): array {
+		return [
+			'welcome'      => ['done' => true],
+			'demo-data'    => ['done' => $answered],
+			// Optional: answered by loading or skipping a set, like the dataset step.
+			'example-sets' => ['done' => $answered],
+			'done'         => ['done' => true],
+		];
+	}//end steps()
 
 	/**
 	 * The example sets, each with the `name` the wizard step shows, as SetupController::exampleSetRows() names them.
