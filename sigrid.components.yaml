@@ -2910,6 +2910,7 @@ components:
       - ".*/lib/Service/Configuration/ImportedSchemaLookup[.]php"
       - ".*/lib/Service/Configuration/ImportedSchemaShape[.]php"
       - ".*/lib/Service/Configuration/ImportedSchemaUpdate[.]php"
+      - ".*/lib/Service/Configuration/ListedObjectsPass[.]php"
       - ".*/lib/Service/Configuration/ListedSeed[.]php"
       - ".*/lib/Service/Configuration/LocalConfigurationFile[.]php"
       - ".*/lib/Service/Configuration/MockImportTarget[.]php"
