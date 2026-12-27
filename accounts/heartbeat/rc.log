@@ -660,3 +660,14 @@ pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=prese
 - 2026-12-27T03:06:32Z rc-6 run-end 12m reason:time-budget-limited-session stories:ConductionNL/openregister#17958,ConductionNL/openregister#17987
 2026-12-27T03:10:21Z rc-7 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
 - 2026-12-27T03:11:39Z rc-6 run-end 30m reason:review-queue-fully-claimed-by-siblings stories:ConductionNL/openregister#17958,ConductionNL/openregister#17987,ConductionNL/filinq#3254 (3 approvals)
+2026-12-27T03:17:30Z rc-8 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
+2026-12-27T03:23:01Z rc-4 end ConductionNL/shillinq#4222 ten coverage slices (PRs 4501-4505, 4507-4511) and 24 reviews approved
+- 2026-12-27T03:23:01Z rc-4 run-end 33m reason:other: reviewed 24 PRs, then ten coverage slices on shillinq#4222 (PRs 4501-4505, 4507-4511); stopped when the slice ideas ran thin stories:ConductionNL/shillinq#4222
+2026-12-27T03:20:50Z rc-3 end ConductionNL/thematiq#3754 two Talk dark contrast fixes in PR 3869, commonground avatar found and noted; reviewed integriq#5439 (approve)
+- 2026-12-27T03:20:50Z rc-3 run-end 48m reason:other: PAT expires today, stack setup took most of the run stories:ConductionNL/thematiq#3754,ConductionNL/integriq#5439
+2026-12-27T03:27:13Z rc-1 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
+2026-12-27T03:29:01Z rc-1 end ConductionNL/launchpad#4672 two coverage slices, PRs 4817 and 4818 into feature/test-coverage
+- 2026-12-27T03:29:01Z rc-1 run-end 20m reason:other: PAT expires today and the session was interrupted for status; two slices done stories:ConductionNL/launchpad#4672
+2026-12-27T03:43:42Z rc-7 end ConductionNL/portaliq#5223 PtHome pass: PRs portaliq#5536 (head-link tokens, rule colour) and #5537 (head-link arrow) opened, story portaliq#5538 for English strings; reviewed decidiq#3365 and #3353 (approved)
+- 2026-12-27T03:43:42Z rc-7 run-end 38m reason:other: ladder worked to step 3, review queue empty, PtHome slice pushed with progress note stories:ConductionNL/portaliq#5223,ConductionNL/portaliq#5538
+2026-12-27T03:34:52Z rc-2 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
