@@ -88,62 +88,53 @@ class OcrWordLocator {
 		$wanted = $tokens;
 		$index = $start;
 		while ($wanted !== []) {
-			if ($this->leavesPage(words: $words, index: $index, start: $start) === true) {
+			if (self::stopsAt(index: $index, start: $start, normalised: $normalised, words: $words) === true) {
 				return null;
 			}
 
-			// A word that is only punctuation sits between tokens without breaking the match.
-			if ($this->isBetween(word: $normalised[$index], index: $index, start: $start) === true) {
-				$index++;
-				continue;
-			}
-
-			$wanted = $this->afterWord(wanted: $wanted, word: $normalised[$index]);
+			$wanted = self::afterWord(wanted: $wanted, word: $normalised[$index]);
 			if ($wanted === null) {
 				return null;
 			}
 
 			$index++;
-		}//end while
+		}
 
 		return ($index - 1);
 	}//end matchAt()
 
 	/**
-	 * Whether a word index is past the last word or on another page than the match start.
+	 * Whether a match from $start cannot go on at $index: past the last word, on another page, or
+	 * starting on a word that is only punctuation.
 	 *
-	 * @param list<array{page: int|null}> $words The words, for their page.
-	 * @param int                         $index The word's index.
-	 * @param int                         $start Where the match started.
+	 * @param int                         $index      The word to read next.
+	 * @param int                         $start      Where the match started.
+	 * @param list<string>                $normalised The words, normalised.
+	 * @param list<array{page: int|null}> $words      The words, for their page.
 	 *
-	 * @return bool
+	 * @return bool True when the match stops.
 	 */
-	private function leavesPage(array $words, int $index, int $start): bool {
-		return $index >= count($words) || $words[$index]['page'] !== $words[$start]['page'];
-	}//end leavesPage()
+	private static function stopsAt(int $index, int $start, array $normalised, array $words): bool {
+		return $index >= count($normalised)
+			|| $words[$index]['page'] !== $words[$start]['page']
+			|| ($normalised[$index] === '' && $index === $start);
+	}//end stopsAt()
 
 	/**
-	 * Whether a word is only punctuation and sits inside a match, not at its start.
+	 * The tokens still wanted after one word, or null when the word does not continue them.
 	 *
-	 * @param string $word  The normalised word.
-	 * @param int    $index The word's index.
-	 * @param int    $start Where the match started.
-	 *
-	 * @return bool
-	 */
-	private function isBetween(string $word, int $index, int $start): bool {
-		return $word === '' && $index !== $start;
-	}//end isBetween()
-
-	/**
-	 * The tokens still wanted after a word, or null when the word does not continue them.
+	 * A word that is only punctuation sits between tokens without breaking the match.
 	 *
 	 * @param list<string> $wanted The tokens still wanted.
 	 * @param string       $word   The normalised word.
 	 *
 	 * @return list<string>|null The tokens left, or null.
 	 */
-	private function afterWord(array $wanted, string $word): ?array {
+	private static function afterWord(array $wanted, string $word): ?array {
+		if ($word === '') {
+			return $wanted;
+		}
+
 		$wordTokens = explode(' ', $word);
 		if (array_slice($wanted, 0, count($wordTokens)) !== $wordTokens) {
 			return null;

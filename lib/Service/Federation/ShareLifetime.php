@@ -44,13 +44,6 @@ use OCP\AppFramework\Utility\ITimeFactory;
 final class ShareLifetime implements FederationShareLifetimeInterface, ShareExpiryInterface {
 
 	/**
-	 * The days a share is served from its creation or renewal.
-	 *
-	 * @var int
-	 */
-	public const DAYS = 90;
-
-	/**
 	 * Constructor.
 	 *
 	 * @param ITimeFactory $time The clock.

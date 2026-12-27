@@ -121,26 +121,18 @@ class TaskSubstitutionJob extends QueuedJob {
 		}
 
 		$page = $this->tasks->findOpenAssignedTo(uid: $holder, afterId: $args['after'], limit: self::BATCH);
-		foreach ($page as $task) {
-			$this->one(task: $task, args: $args);
-		}
-
-		if (count($page) === self::BATCH) {
-			$last = end($page);
-			$this->jobs->add(self::class, array_merge($args, ['after' => (int)$last->getId()]));
-		}
+		$this->handlePage(page: $page, args: $args);
 
 		return count($page);
 	}//end process()
 
 	/**
-	 * Whose tasks are read: the absent person's on start, the stand-in's on end.
-	 *
-	 * The stand-in's tasks keep those handled for the absent person.
+	 * Whose open tasks a run reads: on start the absent person's; on end the
+	 * stand-in's, keeping those handled for the absent person.
 	 *
 	 * @param array{mode: string, uid: string, absenceId: string, standIn: string, after: int} $args The job arguments.
 	 *
-	 * @return string The user id, or '' when there is none.
+	 * @return string The holder's uid; empty when there is none.
 	 */
 	private function holderOf(array $args): string {
 		if ($args['mode'] === self::MODE_END) {
@@ -149,6 +141,26 @@ class TaskSubstitutionJob extends QueuedJob {
 
 		return $args['uid'];
 	}//end holderOf()
+
+	/**
+	 * Substitute or return every task of the page, then queue the next run
+	 * from the last id when the page was full.
+	 *
+	 * @param array<int, Task>                                                              $page The tasks this run read.
+	 * @param array{mode: string, uid: string, absenceId: string, standIn: string, after: int} $args The job arguments.
+	 *
+	 * @return void
+	 */
+	private function handlePage(array $page, array $args): void {
+		foreach ($page as $task) {
+			$this->one(task: $task, args: $args);
+		}
+
+		if (count($page) === self::BATCH) {
+			$last = end($page);
+			$this->jobs->add(self::class, array_merge($args, ['after' => (int)$last->getId()]));
+		}
+	}//end handlePage()
 
 	/**
 	 * Substitute or return one task; a failure is logged and the rest go on.
@@ -160,14 +172,7 @@ class TaskSubstitutionJob extends QueuedJob {
 	 */
 	private function one(Task $task, array $args): void {
 		try {
-			if ($args['mode'] === self::MODE_START) {
-				$this->tasker->substituteForAbsence(uuid: (string)$task->getUuid());
-				return;
-			}
-
-			if ($task->getOnBehalfOf() === $args['uid']) {
-				$this->tasker->returnFromStandIn(uuid: (string)$task->getUuid(), absenceId: $args['absenceId']);
-			}
+			$this->substituteOrReturn(task: $task, args: $args);
 		} catch (Throwable $failure) {
 			$this->logger->warning(
 				'[TaskSubstitutionJob] A task could not be substituted or returned: ' . $failure->getMessage(),
@@ -175,6 +180,25 @@ class TaskSubstitutionJob extends QueuedJob {
 			);
 		}
 	}//end one()
+
+	/**
+	 * On start, hand the task to the stand-in; on end, return it when it was handled for the absent person.
+	 *
+	 * @param Task                                                                         $task The task.
+	 * @param array{mode: string, uid: string, absenceId: string, standIn: string, after: int} $args The job arguments.
+	 *
+	 * @return void
+	 */
+	private function substituteOrReturn(Task $task, array $args): void {
+		if ($args['mode'] === self::MODE_START) {
+			$this->tasker->substituteForAbsence(uuid: (string)$task->getUuid());
+			return;
+		}
+
+		if ($task->getOnBehalfOf() === $args['uid']) {
+			$this->tasker->returnFromStandIn(uuid: (string)$task->getUuid(), absenceId: $args['absenceId']);
+		}
+	}//end substituteOrReturn()
 
 	/**
 	 * The arguments, or null when they do not describe an absence.
@@ -188,18 +212,28 @@ class TaskSubstitutionJob extends QueuedJob {
 			return null;
 		}
 
-		$mode = (string)($argument['mode'] ?? '');
-		$uid = trim((string)($argument['uid'] ?? ''));
-		if (in_array($mode, [self::MODE_START, self::MODE_END], true) === false || $uid === '') {
+		$args = $this->normalised(argument: $argument);
+		if (in_array($args['mode'], [self::MODE_START, self::MODE_END], true) === false || $args['uid'] === '') {
 			return null;
 		}
 
+		return $args;
+	}//end arguments()
+
+	/**
+	 * The raw arguments read as text and numbers, trimmed where a uid is expected.
+	 *
+	 * @param array<mixed> $argument The raw arguments.
+	 *
+	 * @return array{mode: string, uid: string, absenceId: string, standIn: string, after: int} The arguments.
+	 */
+	private function normalised(array $argument): array {
 		return [
-			'mode' => $mode,
-			'uid' => $uid,
+			'mode' => (string)($argument['mode'] ?? ''),
+			'uid' => trim((string)($argument['uid'] ?? '')),
 			'absenceId' => (string)($argument['absenceId'] ?? ''),
 			'standIn' => trim((string)($argument['standIn'] ?? '')),
 			'after' => (int)($argument['after'] ?? 0),
 		];
-	}//end arguments()
+	}//end normalised()
 }//end class

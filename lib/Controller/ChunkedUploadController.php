@@ -215,14 +215,9 @@ class ChunkedUploadController extends Controller {
 	 * @return JSONResponse
 	 */
 	private function failed(Exception $e): JSONResponse {
-		$known = $this->knownFailure(e: $e);
-		if ($known !== null) {
-			return $known;
-		}
-
-		if ($e instanceof UploadRefusalInterface === true) {
-			// REQ-UMS-001: infected (422) or no scan could be made (503); no file was created and the parts are kept.
-			return new JSONResponse(data: $e->body(), statusCode: $e->status());
+		$refusal = (self::accessRefusal(e: $e) ?? self::writeRefusal(e: $e));
+		if ($refusal !== null) {
+			return $refusal;
 		}
 
 		// A refused upload check or a failed write: no file was created and the parts are kept.
@@ -235,21 +230,42 @@ class ChunkedUploadController extends Controller {
 	}//end failed()
 
 	/**
-	 * The answer for a failure with its own status, or null for any other.
+	 * The answer to an upload refused for access: 404 for an object the user may not read,
+	 * 403 for one they may not change, 401 when they are not signed in; null for any other failure.
 	 *
-	 * @param Exception $e What stopped the action.
+	 * @param Exception $e The failure.
 	 *
 	 * @return JSONResponse|null
+	 *
+	 * @spec openspec/changes/archive/2026-12-05-large-file-handling/tasks.md#task-3-1
 	 */
-	private function knownFailure(Exception $e): ?JSONResponse {
+	private static function accessRefusal(Exception $e): ?JSONResponse {
 		if ($e instanceof ObjectFileAccessDeniedException === true) {
-			return $this->accessDenied(e: $e);
+			if ($e->getHttpStatus() === ObjectFileAccessDeniedException::NOT_READABLE) {
+				return new JSONResponse(data: ['error' => 'Object not found'], statusCode: 404);
+			}
+
+			return new JSONResponse(data: ['error' => 'You do not have access to this object'], statusCode: 403);
 		}
 
 		if ($e instanceof NotAuthorizedException === true) {
 			return new JSONResponse(data: ['error' => $e->getMessage()], statusCode: 401);
 		}
 
+		return null;
+	}//end accessRefusal()
+
+	/**
+	 * The answer to an upload refused by the object's state, a file action or the upload scan,
+	 * each with its own body and status; null for any other failure.
+	 *
+	 * @param Exception $e The failure.
+	 *
+	 * @return JSONResponse|null
+	 *
+	 * @spec openspec/changes/archive/2026-12-05-large-file-handling/tasks.md#task-3-1
+	 */
+	private static function writeRefusal(Exception $e): ?JSONResponse {
 		if ($e instanceof ObjectStateWriteException === true) {
 			return new JSONResponse(data: $e->toResponseBody(), statusCode: ObjectStateWriteException::HTTP_STATUS);
 		}
@@ -258,21 +274,11 @@ class ChunkedUploadController extends Controller {
 			return new JSONResponse(data: ['error' => $e->getMessage()], statusCode: $e->getCode());
 		}
 
-		return null;
-	}//end knownFailure()
-
-	/**
-	 * The answer for a refused object access: 404 when the object is not readable, else 403.
-	 *
-	 * @param ObjectFileAccessDeniedException $e The refusal.
-	 *
-	 * @return JSONResponse
-	 */
-	private function accessDenied(ObjectFileAccessDeniedException $e): JSONResponse {
-		if ($e->getHttpStatus() === ObjectFileAccessDeniedException::NOT_READABLE) {
-			return new JSONResponse(data: ['error' => 'Object not found'], statusCode: 404);
+		if ($e instanceof UploadRefusalInterface === true) {
+			// REQ-UMS-001: infected (422) or no scan could be made (503); no file was created and the parts are kept.
+			return new JSONResponse(data: $e->body(), statusCode: $e->status());
 		}
 
-		return new JSONResponse(data: ['error' => 'You do not have access to this object'], statusCode: 403);
-	}//end accessDenied()
+		return null;
+	}//end writeRefusal()
 }//end class

@@ -136,52 +136,37 @@ class VeventComponents {
 		}
 
 		foreach ($props as $propName => $entry) {
-			$this->addEntry(document: $document, component: $component, propName: (string)$propName, entry: $entry);
+			foreach ($this->additionsOf(document: $document, named: [(string)$propName => $entry]) as $addition) {
+				$component->add(...$addition);
+			}
 		}
 
 		return $component;
 	}//end toComponent()
 
 	/**
-	 * Add one property entry to a component, as nested components or as properties.
+	 * What one property map entry adds to its component, in order: a nested
+	 * component per child for a component list, else one property per value pair.
+	 * An empty or non-array entry adds nothing.
 	 *
-	 * @param VCalendar $document  The document the component belongs to.
-	 * @param Component $component The component being built.
-	 * @param string    $propName  The property or nested component name.
-	 * @param mixed     $entry     The entry from the property map.
+	 * @param VCalendar            $document The document the component belongs to.
+	 * @param array<string, mixed> $named    The entry, keyed by its property or component name.
 	 *
-	 * @return void
+	 * @return array<int, array<int, mixed>> The argument lists for Component::add().
 	 */
-	private function addEntry(VCalendar $document, Component $component, string $propName, mixed $entry): void {
+	private function additionsOf(VCalendar $document, array $named): array {
+		$name  = (string)array_key_first($named);
+		$entry = $named[$name];
 		if (is_array($entry) === false || $entry === []) {
-			return;
+			return [];
 		}
 
 		if ($this->isComponentList(entry: $entry) === true) {
-			$this->addChildren(document: $document, component: $component, name: $propName, children: $entry);
-			return;
+			return array_map(fn (array $child): array => [$this->toComponent(document: $document, name: $name, props: $child)], array_values($entry));
 		}
 
-		foreach ($this->pairsOf(entry: $entry) as $pair) {
-			$component->add($propName, $pair[0], (array)($pair[1] ?? []));
-		}
-	}//end addEntry()
-
-	/**
-	 * Add each nested component of a list to a component.
-	 *
-	 * @param VCalendar $document  The document the component belongs to.
-	 * @param Component $component The component being built.
-	 * @param string    $name      The nested component name.
-	 * @param array     $children  The property maps of the nested components.
-	 *
-	 * @return void
-	 */
-	private function addChildren(VCalendar $document, Component $component, string $name, array $children): void {
-		foreach ($children as $child) {
-			$component->add($this->toComponent(document: $document, name: $name, props: $child));
-		}
-	}//end addChildren()
+		return array_map(fn (array $pair): array => [$name, $pair[0], (array)($pair[1] ?? [])], array_values($this->pairsOf(entry: $entry)));
+	}//end additionsOf()
 
 	/**
 	 * A property entry as a list of value pairs.
@@ -210,43 +195,7 @@ class VeventComponents {
 	 * @return VEvent The empty event.
 	 */
 	private function newEvent(VCalendar $document): VEvent {
-		return new class($document, 'VEVENT', [], false) extends VEvent {
-			/**
-			 * Whether a property (by name) or a child (by index) exists.
-			 *
-			 * @param mixed $offset The property name or index.
-			 *
-			 * @return bool True when it exists.
-			 *
-			 * @spec openspec/specs/calendar-provider/spec.md#requirement-declared-object-dates-appear-as-platform-calendars-req-pcb-001
-			 */
-			#[\Override]
-			public function offsetExists($offset): bool {
-				if (is_string($offset) === true) {
-					return $this->__isset(name: $offset);
-				}
-
-				return parent::offsetExists(offset: $offset);
-			}//end offsetExists()
-
-			/**
-			 * The first property with that name, or the child at that index.
-			 *
-			 * @param mixed $offset The property name or index.
-			 *
-			 * @return mixed The property or child.
-			 *
-			 * @spec openspec/specs/calendar-provider/spec.md#requirement-declared-object-dates-appear-as-platform-calendars-req-pcb-001
-			 */
-			#[\Override]
-			public function offsetGet($offset): mixed {
-				if (is_string($offset) === true) {
-					return $this->__get(name: $offset);
-				}
-
-				return parent::offsetGet(offset: $offset);
-			}//end offsetGet()
-		};
+		return new KeyedVEvent($document, 'VEVENT', [], false);
 	}//end newEvent()
 
 	/**

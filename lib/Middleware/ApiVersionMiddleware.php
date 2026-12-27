@@ -233,17 +233,12 @@ class ApiVersionMiddleware extends Middleware {
 	 * @spec openspec/specs/openapi-generation/spec.md
 	 */
 	private function withVersionHeaders(Response $response): Response {
-		if ($this->isApiRequest() === false) {
-			return $response;
-		}
-
-		$version = $this->negotiator->negotiate(request: $this->request)->answeringVersion();
+		$version = $this->answeringVersion();
 		if ($version === null) {
 			return $response;
 		}
 
 		$response->addHeader(ApiVersionsInterface::RESPONSE_HEADER, $version->identifier());
-
 		if ($version->isDeprecated() === false) {
 			return $response;
 		}
@@ -251,6 +246,20 @@ class ApiVersionMiddleware extends Middleware {
 		return $this->addDeprecationHeaders(response: $response, version: $version);
 
 	}//end withVersionHeaders()
+
+	/**
+	 * The version that answers this request, or null outside the API or when none does.
+	 *
+	 * @return ApiVersionInterface|null The answering version.
+	 */
+	private function answeringVersion(): ?ApiVersionInterface {
+		if ($this->isApiRequest() === false) {
+			return null;
+		}
+
+		return $this->negotiator->negotiate(request: $this->request)->answeringVersion();
+
+	}//end answeringVersion()
 
 	/**
 	 * Add the RFC 8594 deprecation headers for a deprecated version.
@@ -267,22 +276,46 @@ class ApiVersionMiddleware extends Middleware {
 		$deprecatedOn = $version->deprecationHttpDate();
 		$response->addHeader('Deprecation', ($deprecatedOn ?? 'true'));
 
+		$this->addSunsetAndSuccessor(response: $response, version: $version);
+
+		return $response;
+
+	}//end addDeprecationHeaders()
+
+	/**
+	 * Announce the sunset date and the successor version's contract, when the version names them.
+	 *
+	 * @param Response            $response The response to decorate.
+	 * @param ApiVersionInterface $version  The deprecated version that answered.
+	 *
+	 * @return void
+	 */
+	private function addSunsetAndSuccessor(Response $response, ApiVersionInterface $version): void {
 		$sunset = $version->sunsetHttpDate();
 		if ($sunset !== null) {
 			$response->addHeader('Sunset', $sunset);
 		}
 
-		$successor = $version->successorIdentifier();
+		$this->addSuccessorLink(response: $response, successor: $version->successorIdentifier());
+
+	}//end addSunsetAndSuccessor()
+
+	/**
+	 * Add the RFC 8594 successor-version link, when the deprecated version names a successor.
+	 *
+	 * @param Response    $response  The response to decorate.
+	 * @param string|null $successor The successor version's identifier, or null when there is none.
+	 *
+	 * @return Response The decorated response.
+	 */
+	private function addSuccessorLink(Response $response, ?string $successor): Response {
 		if ($successor !== null) {
-			$response->addHeader(
-				'Link',
-				'<' . self::CONTRACT_PATH . $successor . '/oas>; rel="successor-version"'
-			);
+			$response->addHeader('Link', '<' . self::CONTRACT_PATH . $successor . '/oas>; rel="successor-version"');
 		}
 
 		return $response;
 
-	}//end addDeprecationHeaders()
+	}//end addSuccessorLink()
 
 	/**
 	 * Whether the current request is part of the API surface.

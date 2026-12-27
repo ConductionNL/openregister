@@ -28,6 +28,7 @@ use OCA\OpenRegister\Service\Rbac\TokenGrant;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\BackgroundJob\TimedJob;
 use OCP\Notification\IManager as INotificationManager;
+use OCP\Notification\INotification;
 use Psr\Log\LoggerInterface;
 use Throwable;
 
@@ -158,23 +159,6 @@ class TokenGrantLapseJob extends TimedJob {
 	}//end warnForPersonal()
 
 	/**
-	 * Whether a grant lapses within the warning window and its holder is an existing user.
-	 *
-	 * @param TokenGrant        $grant  The grant.
-	 * @param string            $holder The user to warn.
-	 * @param DateTimeInterface $now    The sweep's moment.
-	 *
-	 * @return bool
-	 */
-	private function isWarnable(TokenGrant $grant, string $holder, DateTimeInterface $now): bool {
-		if ($grant->expiresAt === null || $this->sources->validator->lapsesSoon(grant: $grant, now: $now) === false) {
-			return false;
-		}
-
-		return $holder !== '' && $this->sources->users->get($holder)?->getUID() === $holder;
-	}//end isWarnable()
-
-	/**
 	 * Notify the holder when the grant lapses within the warning window.
 	 *
 	 * The notification's object is the grant's token id, so a new warning
@@ -188,25 +172,65 @@ class TokenGrantLapseJob extends TimedJob {
 	 * @return int 1 when the holder was warned, else 0.
 	 */
 	private function notifyIfLapsing(?TokenGrant $grant, string $holder, string $name, DateTimeInterface $now): int {
-		if ($grant === null || $this->isWarnable(grant: $grant, holder: $holder, now: $now) === false) {
+		if ($grant === null || $grant->expiresAt === null || $this->sources->validator->lapsesSoon(grant: $grant, now: $now) === false) {
 			return 0;
 		}
 
-		$notification = $this->notifications->createNotification()
-			->setApp('openregister')
-			->setUser($holder)
-			->setObject(self::OBJECT_TYPE, $grant->tokenId)
-			->setSubject(
+		if ($this->isUser(uid: $holder) === false) {
+			return 0;
+		}
+
+		$this->deliver(
+			notification: $this->notificationFor(holder: $holder, tokenId: $grant->tokenId)->setSubject(
 				self::SUBJECT,
-				[
-					'token' => $name,
-					'endsAt' => $grant->expiresAt->format('Y-m-d'),
-					'daysLeft' => (int)$grant->daysLeft(now: $now),
-				]
-			);
-		$this->notifications->markProcessed($notification);
-		$this->notifications->notify($notification->setDateTime(new DateTime()));
+				['token' => $name, 'endsAt' => $grant->expiresAt->format('Y-m-d'), 'daysLeft' => (int)$grant->daysLeft(now: $now)]
+			)
+		);
 
 		return 1;
 	}//end notifyIfLapsing()
+
+	/**
+	 * Whether the uid names an existing user, with exactly that uid.
+	 *
+	 * @param string $uid The uid.
+	 *
+	 * @return bool
+	 *
+	 * @spec openspec/specs/auth-system/spec.md#requirement-a-token-carries-a-required-end-date-and-is-warned-before-it-lapses-req-sat-003
+	 */
+	private function isUser(string $uid): bool {
+		return $uid !== '' && $this->sources->users->get($uid)?->getUID() === $uid;
+	}//end isUser()
+
+	/**
+	 * A lapse warning to the holder about the token, without its subject yet.
+	 *
+	 * @param string $holder  The user to warn.
+	 * @param string $tokenId The token.
+	 *
+	 * @return INotification
+	 *
+	 * @spec openspec/specs/auth-system/spec.md#requirement-a-token-carries-a-required-end-date-and-is-warned-before-it-lapses-req-sat-003
+	 */
+	private function notificationFor(string $holder, string $tokenId): INotification {
+		return $this->notifications->createNotification()
+			->setApp('openregister')
+			->setUser($holder)
+			->setObject(self::OBJECT_TYPE, $tokenId);
+	}//end notificationFor()
+
+	/**
+	 * Replace any earlier warning about the same token, then send this one, dated now.
+	 *
+	 * @param INotification $notification The warning.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/auth-system/spec.md#requirement-a-token-carries-a-required-end-date-and-is-warned-before-it-lapses-req-sat-003
+	 */
+	private function deliver(INotification $notification): void {
+		$this->notifications->markProcessed($notification);
+		$this->notifications->notify($notification->setDateTime(new DateTime()));
+	}//end deliver()
 }//end class

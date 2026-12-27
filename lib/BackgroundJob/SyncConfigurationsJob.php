@@ -313,25 +313,23 @@ class SyncConfigurationsJob extends TimedJob {
 		}
 
 		foreach ($schemas as $slug => $schema) {
-			$schemaConfiguration = self::configurationOf(schema: $schema);
-			if ($schemaConfiguration === null) {
-				continue;
+			$schemaConfiguration = self::importedConfiguration(schema: $schema);
+			if ($schemaConfiguration !== null) {
+				self::refuseElevatedActions(slug: (string)$slug, declared: ($schemaConfiguration[self::ACTION_BLOCK] ?? null));
 			}
-
-			self::refuseElevatedActions(slug: (string)$slug, declared: ($schemaConfiguration[self::ACTION_BLOCK] ?? null));
 		}
 	}//end refuseElevation()
 
 	/**
-	 * A schema's configuration the way Schema::hydrate() will store it, or null when it has none readable.
+	 * A schema's configuration the way Schema::hydrate() will store it: a JSON
+	 * string decoded, and top-level `x-openregister-*` blocks folded into
+	 * `configuration` as on import.
 	 *
-	 * Top-level `x-openregister-*` blocks fold into `configuration` on import.
+	 * @param mixed $schema The schema as the configuration declares it.
 	 *
-	 * @param mixed $schema The schema from the document.
-	 *
-	 * @return array<mixed>|null
+	 * @return array<string, mixed>|null The configuration, null when there is none to read.
 	 */
-	private static function configurationOf(mixed $schema): ?array {
+	private static function importedConfiguration(mixed $schema): ?array {
 		if (is_array($schema) === false) {
 			return null;
 		}
@@ -340,14 +338,13 @@ class SyncConfigurationsJob extends TimedJob {
 			$schema['configuration'] = json_decode($schema['configuration'], true);
 		}
 
-		$folded = (new TopLevelAnnotationFold())->folded(object: $schema);
-		$schemaConfiguration = ($folded['configuration'] ?? []);
-		if (is_array($schemaConfiguration) === false) {
+		$configuration = ((new TopLevelAnnotationFold())->folded(object: $schema)['configuration'] ?? []);
+		if (is_array($configuration) === false) {
 			return null;
 		}
 
-		return $schemaConfiguration;
-	}//end configurationOf()
+		return $configuration;
+	}//end importedConfiguration()
 
 	/**
 	 * Refuse a schema's declared actions when one declares `elevate`.

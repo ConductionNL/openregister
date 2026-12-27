@@ -82,37 +82,37 @@ class ObjectFolderUploads {
 	 * @spec openspec/specs/file-actions/spec.md
 	 */
 	public function uploadAll(ObjectFolderPath $folder, array $uploads): array {
-		$stored = [];
-		$rejected = [];
+		$outcome = ['stored' => [], 'rejected' => []];
 		foreach ($uploads as $upload) {
 			try {
-				$stored[] = $this->uploadOne(folder: $folder, upload: $upload);
-			} catch (NotFoundException $e) {
-				throw $e;
+				$outcome['stored'][] = $this->uploadOne(folder: $folder, upload: $upload);
 			} catch (Exception $e) {
-				$rejected[] = $this->rejection(upload: $upload, e: $e);
-			}//end try
-		}//end foreach
+				$outcome['rejected'][] = $this->rejection(upload: $upload, e: $e);
+			}
+		}
 
-		return ['stored' => $stored, 'rejected' => $rejected];
+		return $outcome;
 	}//end uploadAll()
 
 	/**
-	 * The rejected entry for an upload that failed; a path wrong for the whole batch is thrown.
+	 * The rejection of one upload that failed; a failure that is wrong for the whole batch is thrown again.
 	 *
 	 * @param array{name: string, tmp_name: string, error: int} $upload The upload.
 	 * @param Exception                                         $e      Why it failed.
 	 *
-	 * @return array{name: string, error: string, conflict: bool}
+	 * @return array{name: string, error: string, conflict: bool} The rejection.
 	 *
 	 * @throws InvalidArgumentException When the path could leave the object folder.
+	 * @throws NotFoundException        When the path is not a folder of the object.
 	 */
 	private function rejection(array $upload, Exception $e): array {
-		if ($e instanceof InvalidArgumentException === true && $e->getCode() === ObjectFolderBrowser::BAD_PATH) {
+		if ($e instanceof NotFoundException
+			|| ($e instanceof InvalidArgumentException && $e->getCode() === ObjectFolderBrowser::BAD_PATH)
+		) {
 			throw $e;
 		}
 
-		return ['name' => $upload['name'], 'error' => $e->getMessage(), 'conflict' => ($e instanceof ObjectFolderConflictException)];
+		return ['name' => $upload['name'], 'error' => $e->getMessage(), 'conflict' => $e instanceof ObjectFolderConflictException];
 	}//end rejection()
 
 	/**
@@ -128,14 +128,7 @@ class ObjectFolderUploads {
 	 * @throws Exception When the upload failed or the pipeline refused it.
 	 */
 	private function uploadOne(ObjectFolderPath $folder, array $upload): array {
-		if ($upload['error'] !== UPLOAD_ERR_OK || is_readable($upload['tmp_name']) === false) {
-			throw new Exception('The upload failed');
-		}
-
-		$stream = fopen($upload['tmp_name'], 'r');
-		if ($stream === false) {
-			throw new Exception('The upload failed');
-		}
+		$stream = $this->opened(upload: $upload);
 
 		try {
 			return $this->browser->upload(upload: new FolderUpload(folder: $folder, name: $upload['name'], content: $stream));
@@ -145,4 +138,26 @@ class ObjectFolderUploads {
 			}
 		}
 	}//end uploadOne()
+
+	/**
+	 * The uploaded file, opened for reading.
+	 *
+	 * @param array{name: string, tmp_name: string, error: int} $upload The upload.
+	 *
+	 * @return resource The stream.
+	 *
+	 * @throws Exception When the upload failed or cannot be read.
+	 */
+	private function opened(array $upload) {
+		if ($upload['error'] !== UPLOAD_ERR_OK || is_readable($upload['tmp_name']) === false) {
+			throw new Exception('The upload failed');
+		}
+
+		$stream = fopen($upload['tmp_name'], 'r');
+		if ($stream === false) {
+			throw new Exception('The upload failed');
+		}
+
+		return $stream;
+	}//end opened()
 }//end class

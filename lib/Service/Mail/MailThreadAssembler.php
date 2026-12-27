@@ -122,46 +122,7 @@ class MailThreadAssembler {
 	 * @return array<int, array<int, string>> The component members (keys), by component.
 	 */
 	private function group(array $byId, array $parents): array {
-		$components = [];
-		foreach ($this->rootsOf(byId: $byId, parents: $parents) as $key => $root) {
-			$components[$root][] = (string)$key;
-		}
-
-		return array_values($components);
-	}//end group()
-
-	/**
-	 * The root message key of each message, after joining every message to its parent.
-	 *
-	 * @param array<string, array<string, mixed>> $byId    The messages by key.
-	 * @param array<string, string>               $parents The parent id per key.
-	 *
-	 * @return array<string, string> The root key per message key, in message order.
-	 */
-	private function rootsOf(array $byId, array $parents): array {
-		$find = $this->joined(byId: $byId, parents: $parents);
-
-		$roots = [];
-		foreach (array_keys($byId) as $key) {
-			$roots[$key] = $this->rootOf(find: $find, key: (string)$key);
-		}
-
-		return $roots;
-	}//end rootsOf()
-
-	/**
-	 * The union-find parent of each message key once every message is joined to its parent.
-	 *
-	 * @param array<string, array<string, mixed>> $byId    The messages by key.
-	 * @param array<string, string>               $parents The parent id per key.
-	 *
-	 * @return array<string, string> The find array.
-	 */
-	private function joined(array $byId, array $parents): array {
-		$find = [];
-		foreach (array_keys($byId) as $key) {
-			$find[$key] = $key;
-		}
+		$find = array_combine(array_keys($byId), array_keys($byId));
 
 		foreach ($parents as $key => $parentId) {
 			if ($parentId !== '' && array_key_exists($parentId, $byId) === true) {
@@ -169,16 +130,21 @@ class MailThreadAssembler {
 			}
 		}
 
-		return $find;
-	}//end joined()
+		$components = [];
+		foreach (array_keys($byId) as $key) {
+			$components[$this->rootOf(find: $find, key: $key)][] = $key;
+		}
+
+		return array_values($components);
+	}//end group()
 
 	/**
-	 * The root of a key in a union-find array, compressing the path on the way.
+	 * The root of a key's component, halving the path on the way up.
 	 *
-	 * @param array<string, string> $find The find array, updated by path compression.
+	 * @param array<string, string> $find The parent of each key in the union-find forest; compressed in place.
 	 * @param string                $key  The key.
 	 *
-	 * @return string The root key.
+	 * @return string The key at the root of its component.
 	 */
 	private function rootOf(array &$find, string $key): string {
 		while ($find[$key] !== $key) {

@@ -69,15 +69,40 @@ final class RemoteReferenceHold {
 			return ['html' => '', 'held' => 0];
 		}
 
+		$document = self::parsed(html: $html);
+		$xpath    = new DOMXPath($document);
+		$this->dropElements(xpath: $xpath);
+		$held = $this->cleanAll(xpath: $xpath, allowRemote: $allowRemote);
+
+		return ['html' => $this->bodyMarkup(document: $document), 'held' => $held];
+	}//end apply()
+
+	/**
+	 * The HTML parsed as UTF-8, without network access and without reporting its errors.
+	 *
+	 * @param string $html The message's `text/html` part.
+	 *
+	 * @return DOMDocument
+	 */
+	private static function parsed(string $html): DOMDocument {
 		$document = new DOMDocument();
 		$previous = libxml_use_internal_errors(true);
 		$document->loadHTML('<?xml encoding="UTF-8"?>' . $html, LIBXML_NONET | LIBXML_NOERROR | LIBXML_NOWARNING);
 		libxml_clear_errors();
 		libxml_use_internal_errors($previous);
 
-		$xpath = new DOMXPath($document);
-		$this->dropElements(xpath: $xpath);
+		return $document;
+	}//end parsed()
 
+	/**
+	 * Clean every element left after the drop, and count the references held.
+	 *
+	 * @param DOMXPath $xpath       The document's xpath.
+	 * @param bool     $allowRemote Whether remote references stay.
+	 *
+	 * @return int The references held in the document.
+	 */
+	private function cleanAll(DOMXPath $xpath, bool $allowRemote): int {
 		$held = 0;
 		foreach ($this->nodes(xpath: $xpath, query: '//*') as $element) {
 			if ($element instanceof DOMElement) {
@@ -85,8 +110,8 @@ final class RemoteReferenceHold {
 			}
 		}
 
-		return ['html' => $this->bodyMarkup(document: $document), 'held' => $held];
-	}//end apply()
+		return $held;
+	}//end cleanAll()
 
 	/**
 	 * Whether a reference leaves the message.
@@ -153,19 +178,41 @@ final class RemoteReferenceHold {
 			}
 		}
 
-		if (strtolower($element->nodeName) === 'a' && $element->hasAttribute('href') === true) {
-			$element->setAttribute('target', '_blank');
-			$element->setAttribute('rel', 'noopener noreferrer');
-		}
-
+		self::openLinkApart(element: $element);
 		if ($allowRemote === false && strtolower($element->nodeName) === 'style') {
-			[$css, $count] = $this->holdCssUrls(css: (string) $element->textContent);
-			$element->textContent = (preg_replace('/@import[^;]*;?/i', '', $css) ?? '');
-			$held += $count;
+			$held += $this->holdStyleElement(element: $element);
 		}
 
 		return $held;
 	}//end cleanElement()
+
+	/**
+	 * Make a link open in a new tab that cannot reach back to the viewer.
+	 *
+	 * @param DOMElement $element The element; only an `<a>` with an `href` is changed.
+	 *
+	 * @return void
+	 */
+	private static function openLinkApart(DOMElement $element): void {
+		if (strtolower($element->nodeName) === 'a' && $element->hasAttribute('href') === true) {
+			$element->setAttribute('target', '_blank');
+			$element->setAttribute('rel', 'noopener noreferrer');
+		}
+	}//end openLinkApart()
+
+	/**
+	 * Hold the remote CSS urls of a `<style>` element and drop its `@import` rules.
+	 *
+	 * @param DOMElement $element The `<style>` element.
+	 *
+	 * @return int The urls held.
+	 */
+	private function holdStyleElement(DOMElement $element): int {
+		[$css, $count] = $this->holdCssUrls(css: (string) $element->textContent);
+		$element->textContent = (preg_replace('/@import[^;]*;?/i', '', $css) ?? '');
+
+		return $count;
+	}//end holdStyleElement()
 
 	/**
 	 * Strip an active attribute; hold a remote one unless allowed.
@@ -179,7 +226,7 @@ final class RemoteReferenceHold {
 	private function cleanAttribute(DOMElement $element, DOMAttr $attribute, bool $allowRemote): int {
 		$name  = strtolower($attribute->nodeName);
 		$value = (string) $attribute->value;
-		if ($this->isActive(name: $name, value: $value) === true) {
+		if (str_starts_with($name, 'on') === true || $name === 'ping' || $this->isScriptLink(name: $name, value: $value) === true) {
 			$element->removeAttribute($attribute->nodeName);
 			return 0;
 		}
@@ -188,30 +235,18 @@ final class RemoteReferenceHold {
 			return 0;
 		}
 
-		return $this->holdAttribute(element: $element, attribute: $attribute);
+		return $this->holdRemote(element: $element, attribute: $attribute);
 	}//end cleanAttribute()
 
 	/**
-	 * Whether an attribute runs script: an event handler, a ping or a script link.
-	 *
-	 * @param string $name  The attribute name, lower case.
-	 * @param string $value Its value.
-	 *
-	 * @return bool
-	 */
-	private function isActive(string $name, string $value): bool {
-		return str_starts_with($name, 'on') === true || $name === 'ping' || $this->isScriptLink(name: $name, value: $value) === true;
-	}//end isActive()
-
-	/**
-	 * Hold a remote reference of an attribute: remove a remote fetch, rewrite the URLs of a style.
+	 * Hold an attribute that fetches a remote reference, or the remote urls of a `style` attribute.
 	 *
 	 * @param DOMElement $element   The element.
-	 * @param DOMAttr    $attribute One of its attributes.
+	 * @param DOMAttr    $attribute One of its attributes, not an active one.
 	 *
 	 * @return int The references held by this attribute.
 	 */
-	private function holdAttribute(DOMElement $element, DOMAttr $attribute): int {
+	private function holdRemote(DOMElement $element, DOMAttr $attribute): int {
 		$name  = strtolower($attribute->nodeName);
 		$value = (string) $attribute->value;
 		if ($this->isFetching(element: $element, name: $name) === true && $this->fetchesRemote(name: $name, value: $value) === true) {
@@ -226,7 +261,7 @@ final class RemoteReferenceHold {
 		[$style, $count] = $this->holdCssUrls(css: $value);
 		$element->setAttribute('style', $style);
 		return $count;
-	}//end holdAttribute()
+	}//end holdRemote()
 
 	/**
 	 * Whether an attribute makes the element fetch what it names.
@@ -318,14 +353,8 @@ final class RemoteReferenceHold {
 	 * @return string
 	 */
 	private function bodyMarkup(DOMDocument $document): string {
-		$markup = '';
-		foreach ($document->getElementsByTagName('style') as $style) {
-			if ($style->parentNode !== null && strtolower($style->parentNode->nodeName) === 'head') {
-				$markup .= $document->saveHTML($style);
-			}
-		}
-
-		$body = $document->getElementsByTagName('body')->item(0);
+		$markup = self::headStyles(document: $document);
+		$body   = $document->getElementsByTagName('body')->item(0);
 		if ($body === null) {
 			return $markup;
 		}
@@ -336,4 +365,22 @@ final class RemoteReferenceHold {
 
 		return $markup;
 	}//end bodyMarkup()
+
+	/**
+	 * The markup of the `<style>` elements in `<head>`, in document order.
+	 *
+	 * @param DOMDocument $document The cleaned document.
+	 *
+	 * @return string
+	 */
+	private static function headStyles(DOMDocument $document): string {
+		$markup = '';
+		foreach ($document->getElementsByTagName('style') as $style) {
+			if ($style->parentNode !== null && strtolower($style->parentNode->nodeName) === 'head') {
+				$markup .= $document->saveHTML($style);
+			}
+		}
+
+		return $markup;
+	}//end headStyles()
 }//end class

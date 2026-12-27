@@ -115,7 +115,7 @@ final class DraftLiveData {
 		$delta = [];
 		foreach ($changes as $field => $value) {
 			$field = (string) $field;
-			if ($field === '' || $field[0] === '@' || in_array($field, ['id', 'uuid'], true) === true) {
+			if (self::isExcludedField(field: $field) === true) {
 				continue;
 			}
 
@@ -128,6 +128,18 @@ final class DraftLiveData {
 
 		return $delta;
 	}//end delta()
+
+	/**
+	 * Whether a field never enters a delta: empty, metadata (`@...`), `id` or `uuid`.
+	 *
+	 * @param string $field The field name.
+	 *
+	 * @return bool
+	 */
+	private static function isExcludedField(string $field): bool
+	{
+		return $field === '' || $field[0] === '@' || in_array($field, ['id', 'uuid'], true) === true;
+	}//end isExcludedField()
 
 	/**
 	 * The live data with a draft's delta laid over it.

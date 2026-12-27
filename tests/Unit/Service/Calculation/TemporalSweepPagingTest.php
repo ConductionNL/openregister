@@ -27,6 +27,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Service\Calculation;
 
+use OCA\OpenRegister\Db\MagicMapper\MagicIdentifierFind;
 use OCA\OpenRegister\Db\MagicMapper\MagicTableRowReaderInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Register;
@@ -247,7 +248,7 @@ final class TemporalSweepPagingTest extends TestCase {
 			public function __construct(private readonly int $total) {
 			}
 
-			public function findInRegisterSchemaTable(string|int $identifier, Register $register, Schema $schema, bool $_rbac = true, bool $_multitenancy = true, bool $includeDeleted = false): ObjectEntity {
+			public function findInTable(RegisterSchema $table, MagicIdentifierFind $find, bool $_rbac = true, bool $_multitenancy = true): ObjectEntity {
 				throw new \RuntimeException('not used');
 			}
 

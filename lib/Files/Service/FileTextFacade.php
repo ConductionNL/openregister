@@ -109,13 +109,32 @@ class FileTextFacade {
 			return null;
 		}
 
+		$text = $this->rawText(fileId: $fileId, userId: $userId);
+		if ($text === null) {
+			return null;
+		}
+
+		return $this->sanitise(text: $text);
+	}//end extractText()
+
+	/**
+	 * The file's text before sanitising; null, logged, when the file gives none.
+	 *
+	 * @param int    $fileId The Nextcloud file id.
+	 * @param string $userId The user whose folder the file is read through.
+	 *
+	 * @return string|null
+	 *
+	 * @spec openspec/specs/text-extraction/spec.md
+	 */
+	private function rawText(int $fileId, string $userId): ?string {
 		try {
-			$node = $this->readableFile(fileId: $fileId, userId: $userId);
-			if ($node === null) {
+			$file = $this->readableFile(fileId: $fileId, userId: $userId);
+			if ($file === null) {
 				return null;
 			}
 
-			$text = $this->textOf(file: $node, mimeType: strtolower((string)$node->getMimeType()));
+			return $this->textOf(file: $file, mimeType: strtolower((string)$file->getMimeType()));
 		} catch (Throwable $e) {
 			$this->logger->info(
 				message: '[FileTextFacade] the file gave no text',
@@ -123,17 +142,17 @@ class FileTextFacade {
 			);
 			return null;
 		}
-
-		return $this->sanitiseOrNull(text: $text);
-	}//end extractText()
+	}//end rawText()
 
 	/**
-	 * The file in the person's folder, or null when it is no readable file.
+	 * The file, when it is a file the user can read; null otherwise.
 	 *
 	 * @param int    $fileId The Nextcloud file id.
-	 * @param string $userId The uid whose folder the file is read from.
+	 * @param string $userId The user whose folder the file is read through.
 	 *
 	 * @return File|null
+	 *
+	 * @spec openspec/specs/text-extraction/spec.md
 	 */
 	private function readableFile(int $fileId, string $userId): ?File {
 		$node = $this->rootFolder->getUserFolder($userId)->getFirstNodeById($fileId);
@@ -143,21 +162,6 @@ class FileTextFacade {
 
 		return $node;
 	}//end readableFile()
-
-	/**
-	 * The sanitised text, or null when there is no text.
-	 *
-	 * @param string|null $text The raw text.
-	 *
-	 * @return string|null
-	 */
-	private function sanitiseOrNull(?string $text): ?string {
-		if ($text === null) {
-			return null;
-		}
-
-		return $this->sanitise(text: $text);
-	}//end sanitiseOrNull()
 
 	/**
 	 * The raw text of a file, read the way its mime type asks.

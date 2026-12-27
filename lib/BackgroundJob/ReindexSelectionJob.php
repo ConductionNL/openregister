@@ -69,13 +69,7 @@ class ReindexSelectionJob extends RecordedQueuedJob {
 	 */
 	#[\Override]
 	protected function runRecorded(mixed $argument): void {
-		$named = $this->runAndActor(argument: $argument);
-		if ($named === null) {
-			throw new InvalidArgumentException('A reindex run names its run key and the administrator who started it.');
-		}
-
-		[$runKey, $actor] = $named;
-
+		[$runKey, $actor] = self::runOf(argument: $argument);
 		$this->reindex->run(
 			runKey: $runKey,
 			actor: $actor,
@@ -87,36 +81,41 @@ class ReindexSelectionJob extends RecordedQueuedJob {
 	}//end runRecorded()
 
 	/**
-	 * The run key and the administrator an argument names, or null when it names either badly.
+	 * The run key and the administrator a reindex job names.
 	 *
-	 * @param mixed $argument The job arguments.
+	 * @param mixed $argument The job argument.
 	 *
-	 * @return array{0: string, 1: string}|null
+	 * @return array{0: string, 1: string} The run key and the actor.
+	 *
+	 * @throws InvalidArgumentException When either is missing.
 	 */
-	private function runAndActor(mixed $argument): ?array {
-		if (is_array($argument) === false) {
-			return null;
+	private static function runOf(mixed $argument): array {
+		$runKey = null;
+		$actor  = null;
+		if (is_array($argument) === true) {
+			$runKey = ($argument['run'] ?? null);
+			$actor  = ($argument['actor'] ?? null);
 		}
 
-		$runKey = ($argument['run'] ?? null);
-		$actor  = ($argument['actor'] ?? null);
-		if ($this->isFilled(value: $runKey) === false || $this->isFilled(value: $actor) === false) {
-			return null;
+		if (self::isName(value: $runKey) === false || self::isName(value: $actor) === false) {
+			throw new InvalidArgumentException('A reindex run names its run key and the administrator who started it.');
 		}
 
 		return [$runKey, $actor];
-	}//end runAndActor()
+	}//end runOf()
 
 	/**
 	 * Whether a value is a non-empty string.
 	 *
 	 * @param mixed $value The value.
 	 *
-	 * @return bool
+	 * @return bool True for a non-empty string.
+	 *
+	 * @psalm-assert-if-true non-empty-string $value
 	 */
-	private function isFilled(mixed $value): bool {
+	private static function isName(mixed $value): bool {
 		return is_string($value) === true && $value !== '';
-	}//end isFilled()
+	}//end isName()
 
 	/**
 	 * Write the progress onto this run's row, when the recorder can.

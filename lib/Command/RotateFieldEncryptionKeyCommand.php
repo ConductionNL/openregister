@@ -188,30 +188,6 @@ class RotateFieldEncryptionKeyCommand extends MagicTableCommand {
 	}//end rewrapColumn()
 
 	/**
-	 * Store the re-wrapped envelope of one row, counting it or reporting why it failed.
-	 *
-	 * @param array<string, mixed> $row   The row.
-	 * @param FieldEncryptionPass  $pass  The column pass.
-	 * @param string               $value The row's current envelope.
-	 *
-	 * @return void
-	 */
-	private function writeRewrap(array $row, FieldEncryptionPass $pass, string $value): void {
-		try {
-			$update = $this->db->getQueryBuilder();
-			$update->update($pass->target->tableName)
-				->set($pass->column, $update->createNamedParameter($this->encryption->rewrap(envelope: $value)))
-				->where($update->expr()->eq('_id', $update->createNamedParameter($row['_id'], IQueryBuilder::PARAM_INT)))
-				->andWhere($update->expr()->eq($pass->column, $update->createNamedParameter($value)));
-			$update->executeStatement();
-			$pass->encrypted++;
-		} catch (\Throwable $e) {
-			$pass->failed++;
-			$pass->run->output->writeln(sprintf('  <error>row id=%s: could not re-wrap: %s</error>', (string) ($row['_id'] ?? '?'), $e->getMessage()));
-		}
-	}//end writeRewrap()
-
-	/**
 	 * Re-wrap one row's value when it is an envelope under another key.
 	 *
 	 * @param array<string, mixed> $row  The row.
@@ -235,6 +211,32 @@ class RotateFieldEncryptionKeyCommand extends MagicTableCommand {
 			return;
 		}
 
-		$this->writeRewrap(row: $row, pass: $pass, value: $value);
+		$this->writeRewrapped(row: $row, pass: $pass);
 	}//end rewrapRow()
+
+	/**
+	 * Write one row's value re-wrapped under the active key, only while the
+	 * row still holds the envelope that was read; a failure is counted and
+	 * reported, and the run goes on.
+	 *
+	 * @param array<string, mixed> $row  The row, its column holding an envelope.
+	 * @param FieldEncryptionPass  $pass The column pass.
+	 *
+	 * @return void
+	 */
+	private function writeRewrapped(array $row, FieldEncryptionPass $pass): void {
+		$value = (string) $row[$pass->column];
+		try {
+			$update = $this->db->getQueryBuilder();
+			$update->update($pass->target->tableName)
+				->set($pass->column, $update->createNamedParameter($this->encryption->rewrap(envelope: $value)))
+				->where($update->expr()->eq('_id', $update->createNamedParameter($row['_id'], IQueryBuilder::PARAM_INT)))
+				->andWhere($update->expr()->eq($pass->column, $update->createNamedParameter($value)));
+			$update->executeStatement();
+			$pass->encrypted++;
+		} catch (\Throwable $e) {
+			$pass->failed++;
+			$pass->run->output->writeln(sprintf('  <error>row id=%s: could not re-wrap: %s</error>', (string) ($row['_id'] ?? '?'), $e->getMessage()));
+		}
+	}//end writeRewrapped()
 }//end class

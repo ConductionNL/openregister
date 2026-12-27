@@ -296,18 +296,7 @@ class WaitNode extends LogicNodeBase implements IFlowNode, WaitNodeInterface, IF
 	 * @spec openspec/specs/flow-expressions/spec.md
 	 */
 	private function rendered(array $config, array $items): array {
-		$json = [];
-		foreach ($items as $item) {
-			if (is_array($item) === true) {
-				$payload = ($item[FlowItems::JSON] ?? $item);
-				if (is_array($payload) === true) {
-					$json = $payload;
-				}
-
-				break;
-			}
-		}
-
+		$json = self::representativeJson(items: $items);
 		foreach (['until', 'for'] as $key) {
 			if (is_string($config[$key] ?? null) === true && str_contains($config[$key], '{{') === true) {
 				$config[$key] = (string)FlowValueTemplate::render(value: $config[$key], json: $json);
@@ -316,6 +305,28 @@ class WaitNode extends LogicNodeBase implements IFlowNode, WaitNodeInterface, IF
 
 		return $config;
 	}//end rendered()
+
+	/**
+	 * The JSON of the first item that is an array, or [] when there is none.
+	 *
+	 * @param array $items The items this firing carries.
+	 *
+	 * @return array The item's JSON payload, the item itself when it has none, or [].
+	 */
+	private static function representativeJson(array $items): array {
+		foreach ($items as $item) {
+			if (is_array($item) === true) {
+				$payload = ($item[FlowItems::JSON] ?? $item);
+				if (is_array($payload) === true) {
+					return $payload;
+				}
+
+				return [];
+			}
+		}
+
+		return [];
+	}//end representativeJson()
 
 	/**
 	 * Work out when this wait ends.

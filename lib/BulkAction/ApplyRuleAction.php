@@ -270,24 +270,12 @@ class ApplyRuleAction implements ApplyRuleActionInterface {
 	 * @spec openspec/specs/flow-engine/spec.md
 	 */
 	private function write(BulkStep $step, array $patch): BulkActionResult {
-		$object = $step->object;
 		try {
-			$this->access->objects->patchObject(
-				patch: new ObjectPatch(
-					objectId: (string)$object->getUuid(),
-					data: $patch,
-					target: new ObjectFindTarget(register: $object->getRegister(), schema: $object->getSchema()),
-					currentUser: $step->actor
-				)
-			);
+			$this->access->objects->patchObject(patch: self::objectPatch(step: $step, patch: $patch));
 		} catch (Throwable $failure) {
 			$this->access->logger->warning(
 				message: '[ApplyRuleAction] Write failed for object',
-				context: [
-					'action' => self::ID,
-					'object' => $object->getUuid(),
-					'error' => $failure->getMessage(),
-				]
+				context: ['action' => self::ID, 'object' => $step->object->getUuid(), 'error' => $failure->getMessage()]
 			);
 
 			return BulkActionResult::failed(message: $failure->getMessage());
@@ -295,6 +283,27 @@ class ApplyRuleAction implements ApplyRuleActionInterface {
 
 		return BulkActionResult::applied();
 	}//end write()
+
+	/**
+	 * The patch that writes the derived value onto the member, as the job's user.
+	 *
+	 * @param BulkStep             $step  The member and the user the job runs as.
+	 * @param array<string, mixed> $patch The merge patch.
+	 *
+	 * @return ObjectPatch The patch.
+	 *
+	 * @spec openspec/specs/flow-engine/spec.md
+	 */
+	private static function objectPatch(BulkStep $step, array $patch): ObjectPatch {
+		$object = $step->object;
+
+		return new ObjectPatch(
+			objectId: (string)$object->getUuid(),
+			data: $patch,
+			target: new ObjectFindTarget(register: $object->getRegister(), schema: $object->getSchema()),
+			currentUser: $step->actor
+		);
+	}//end objectPatch()
 
 	/**
 	 * The rule the job's parameters name, or null when they name none.

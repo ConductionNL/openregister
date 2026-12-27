@@ -119,8 +119,9 @@ class LoadSheddingSettings {
 	 * @spec openspec/specs/load-shedding/spec.md
 	 */
 	public function write(array $input): array {
+		// Both are checked before anything is stored, so a refusal stores nothing.
 		$numbers = $this->numbersFrom(input: $input);
-		$switch  = $this->switchFrom(input: $input);
+		$switch  = self::switchFrom(input: $input);
 
 		foreach ($numbers as $key => $value) {
 			$this->appConfig->setValueInt(self::APP_ID, $key, $value);
@@ -134,11 +135,11 @@ class LoadSheddingSettings {
 	}//end write()
 
 	/**
-	 * The whole numbers given, by their config key, each checked against its bounds.
+	 * The numeric fields given, checked, by their config key.
 	 *
 	 * @param array<string, mixed> $input The form values by field name.
 	 *
-	 * @return array<string, int>
+	 * @return array<string, int> The whole numbers to store, by config key.
 	 *
 	 * @throws InvalidArgumentException When a field is not a whole number within its bounds.
 	 */
@@ -154,15 +155,15 @@ class LoadSheddingSettings {
 	}//end numbersFrom()
 
 	/**
-	 * The pressure switch when given, or null when the form does not name it.
+	 * The pressure switch given, or null when the form leaves it as it is.
 	 *
 	 * @param array<string, mixed> $input The form values by field name.
 	 *
-	 * @return bool|null
+	 * @return bool|null The switch to store, or null.
 	 *
-	 * @throws InvalidArgumentException When the switch is not a boolean.
+	 * @throws InvalidArgumentException When the switch is given and is not a boolean.
 	 */
-	private function switchFrom(array $input): ?bool {
+	private static function switchFrom(array $input): ?bool {
 		if (array_key_exists('pressureEnabled', $input) === false) {
 			return null;
 		}
