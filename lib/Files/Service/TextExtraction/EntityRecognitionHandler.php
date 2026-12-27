@@ -23,7 +23,6 @@
 namespace OCA\OpenRegister\Files\Service\TextExtraction;
 
 use OCA\OpenRegister\Kernel\Contracts\EntityOrganisationResolverInterface;
-use OCA\OpenRegister\Files\Db\EntityMention;
 use OCA\OpenRegister\Kernel\Contracts\Files\RedactionSettingsInterface;
 use DateTime;
 use Exception;
@@ -31,7 +30,6 @@ use OCA\OpenRegister\Files\Db\Chunk;
 use OCA\OpenRegister\Files\Db\ChunkSourceReaderInterface;
 use OCA\OpenRegister\Db\EntityRelation;
 use OCA\OpenRegister\Files\Db\EntityRelationMapperInterface;
-use OCA\OpenRegister\Db\GdprEntity;
 use OCA\OpenRegister\Db\GdprEntityMapperInterface;
 use OCA\OpenRegister\Exception\AnalyzeRequestRejectedException;
 use OCA\OpenRegister\Exception\TextDisclosureNotRecordedException;
@@ -157,11 +155,11 @@ class EntityRecognitionHandler implements TextEntityDetectorInterface, EntityVoc
 	private DetectionMarker $marker;
 
 	/**
-	 * Sets where a relation's chunk came from: the file or object and the archive member.
+	 * Builds and stores the relations of detected entities.
 	 *
-	 * @var RelationSource
+	 * @var RelationWriter
 	 */
-	private RelationSource $source;
+	private RelationWriter $relations;
 
 	/**
 	 * The person register and capacity lookups for detected persons.
@@ -210,7 +208,10 @@ class EntityRecognitionHandler implements TextEntityDetectorInterface, EntityVoc
 		$this->analyzeMapping = new AnalyzeEntityMapping();
 		$this->regexDetector  = new RegexEntityDetector();
 		$this->marker         = new DetectionMarker(logger: $this->logger);
-		$this->source         = new RelationSource(container: $this->backends->container);
+		$this->relations      = new RelationWriter(
+			stores: $this->stores,
+			source: new RelationSource(container: $this->backends->container)
+		);
 		$this->people         = new PersonDetectionLookups(
 			fileSettings: $this->fileSettings,
 			people: $people,
@@ -637,130 +638,18 @@ class EntityRecognitionHandler implements TextEntityDetectorInterface, EntityVoc
 		$entity = $this->entityStore->findOrCreate(detected: $detected, organisation: $this->entityOrganisation(chunk: $chunk));
 
 		// Create entity relation.
-		$relation = self::relationAt(entity: $entity, detected: $detected);
+		$relation = $this->relations->build(entity: $entity, detected: $detected);
 		$relation->setChunkId($chunk->getId());
-		$relation->setDetectionMethod(self::detectionMethodOf(detected: $detected, method: $scan->method));
+		$relation->setDetectionMethod(RelationWriter::methodOf(detected: $detected, method: $scan->method));
 		$context = $this->extractContext(detected: $detected, scan: $scan);
 		$relation->setContext($this->entityStore->scrubUtf8(value: $context));
 		$relation->setCreatedAt(new DateTime());
 		$this->people->suggestCapacity(relation: $relation, detected: $detected, context: $context, capacity: $capacity);
 		$this->marker->mark(relation: $relation, detected: $detected);
-		$this->storeRelation(relation: $relation, chunk: $chunk);
+		$this->relations->store(relation: $relation, chunk: $chunk);
 
-		return self::storedEntitySummary(detected: $detected);
+		return RelationWriter::summaryOf(detected: $detected);
 	}//end storeDetectedEntity()
-
-	/**
-	 * What the result names of a stored detection: its type, value and confidence.
-	 *
-	 * @param array $detected The detection.
-	 *
-	 * @return array{type: mixed, value: mixed, confidence: mixed} The summary.
-	 */
-	private static function storedEntitySummary(array $detected): array {
-		return [
-			'type' => $detected['type'],
-			'value' => $detected['value'],
-			'confidence' => $detected['confidence'],
-		];
-	}//end storedEntitySummary()
-
-	/**
-	 * Store a relation with the source and archive member of the chunk it was found in.
-	 *
-	 * @param EntityRelation $relation The relation being built.
-	 * @param Chunk          $chunk    The chunk.
-	 *
-	 * @return void
-	 *
-	 * @throws Exception When the relation cannot be stored.
-	 */
-	private function storeRelation(EntityRelation $relation, Chunk $chunk): void {
-		$this->source->mark(relation: $relation, chunk: $chunk);
-		$this->insertUnlessStored(relation: $relation);
-	}//end storeRelation()
-
-	/**
-	 * A new relation to an entity at the place, and with the confidence, of a detection.
-	 *
-	 * @param GdprEntity $entity   The entity found.
-	 * @param array      $detected The detection: its position and confidence.
-	 *
-	 * @return EntityRelation The relation, not yet linked to a chunk.
-	 */
-	private static function relationAt(GdprEntity $entity, array $detected): EntityRelation {
-		$relation = new EntityRelation();
-		$relation->setEntityId($entity->getId());
-		$relation->setPositionStart($detected['position_start']);
-		$relation->setPositionEnd($detected['position_end']);
-		$relation->setConfidence($detected['confidence']);
-
-		return $relation;
-	}//end relationAt()
-
-	/**
-	 * Insert a relation unless the same finding is already stored at the same place.
-	 *
-	 * A re-extract carries the existing relations onto the new chunks
-	 * (ChunkRelationCarryOver): the same finding at the same place is not
-	 * stored a second time.
-	 *
-	 * @param EntityRelation $relation The relation.
-	 *
-	 * @return void
-	 *
-	 * @throws Exception When the relation cannot be stored.
-	 */
-	private function insertUnlessStored(EntityRelation $relation): void {
-		if ($this->alreadyStored(relation: $relation) === false) {
-			$this->stores->entityRelationMapper->insert($relation);
-		}
-	}//end insertUnlessStored()
-
-	/**
-	 * The method a relation records: a pattern's own `pattern:<slug>`, else the run's method.
-	 *
-	 * @param array<string, mixed> $detected The detection.
-	 * @param string               $method   The run's detection method.
-	 *
-	 * @return string
-	 *
-	 * @spec openspec/changes/archive/2026-12-05-redaction-policy-as-data/specs/redaction-policy/spec.md#requirement-an-officers-own-pattern-runs-beside-the-model-req-rpd-004
-	 */
-	private static function detectionMethodOf(array $detected, string $method): string {
-		$own = ($detected['detectionMethod'] ?? null);
-		if (is_string($own) === true && $own !== '') {
-			return $own;
-		}
-
-		return $method;
-	}//end detectionMethodOf()
-
-	/**
-	 * Whether this finding is already stored on the file at this chunk and position.
-	 *
-	 * @param EntityRelation $relation The relation about to be stored.
-	 *
-	 * @return bool
-	 *
-	 * @spec openspec/specs/text-extraction/spec.md
-	 */
-	private function alreadyStored(EntityRelation $relation): bool {
-		$fileId = $relation->getFileId();
-		if ($fileId === null) {
-			return false;
-		}
-
-		return $this->stores->entityRelationMapper->existsForFileAtPosition(
-			fileId: (int) $fileId,
-			mention: new EntityMention(
-				entityId: (int) $relation->getEntityId(),
-				chunkId: (int) $relation->getChunkId(),
-				positionStart: (int) $relation->getPositionStart(),
-				positionEnd: (int) $relation->getPositionEnd()
-			)
-		);
-	}//end alreadyStored()
 
 	/**
 	 * Detect entities in a text with one backend method, at the organisation's
