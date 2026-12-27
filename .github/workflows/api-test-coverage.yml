@@ -408,6 +408,15 @@ jobs:
         run: |
           docker exec nextcloud su -s /bin/bash www-data -c "php /var/www/html/occ config:system:set openregister.seed_directory --value=/var/www/html/custom_apps/openregister/tests/fixtures/seed"
           docker exec nextcloud su -s /bin/bash www-data -c "php /var/www/html/occ maintenance:repair"
+          # A first, unbudgeted pass. The repair step leaves every cache cold,
+          # so the first read of each route took 500 to 900 ms on CI, while the
+          # budget is meant for a warm instance, as every other collection sees
+          # it after the orchestrator. The collection only reads (three GETs),
+          # so running it twice changes no state.
+          newman run tests/integration/openregister-seed-directory.postman_collection.json \
+            --env-var base_url=http://localhost:8080 \
+            --env-var admin_user=admin \
+            --env-var admin_password=admin
           # The copy carries the ADR-124 request budget (gate 124), the same
           # test the shared workflow adds to every collection it runs.
           BUDGETED="$RUNNER_TEMP/seed-directory.postman_collection.json"
