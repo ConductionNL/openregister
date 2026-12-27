@@ -1,7 +1,7 @@
 <?php
 
 /**
- * StateFieldRulesInterface: the resolved state-field rules as the state-field rule listener reads them.
+ * StateFieldRulesInterface: the resolved state-field rules as their readers outside the resolver see them.
  *
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
@@ -22,13 +22,35 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Lifecycle;
 
+use JsonSerializable;
+
 /**
  * The hidden, read-only and required fields of one lifecycle state, typed for
- * the listener that refuses writes against them.
+ * the listener that refuses writes against them and for the property access
+ * handler that strips and publishes them. It serialises to the published
+ * `@self.fieldRules` shape.
  *
  * A value, not a service: the resolver returns it and nothing is bound.
  */
-interface StateFieldRulesInterface {
+interface StateFieldRulesInterface extends JsonSerializable {
+
+	/**
+	 * The state these rules belong to.
+	 *
+	 * @return string|null The state, or null when the schema declares no lifecycle.
+	 *
+	 * @spec openspec/specs/row-field-level-security/spec.md
+	 */
+	public function getState(): ?string;
+
+	/**
+	 * Whether any rule at all applies.
+	 *
+	 * @return bool True when the hidden, read-only and required lists are all empty.
+	 *
+	 * @spec openspec/specs/row-field-level-security/spec.md
+	 */
+	public function isEmpty(): bool;
 
 	/**
 	 * Properties kept out of the rendered object.

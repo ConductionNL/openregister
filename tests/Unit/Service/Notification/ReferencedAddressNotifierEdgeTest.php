@@ -29,6 +29,7 @@ use OCA\OpenRegister\Kernel\Contracts\Notifications\MailOptOutInterface;
 use OCA\OpenRegister\Kernel\Contracts\Notifications\MessageChannelsInterface;
 use OCA\OpenRegister\Service\Notification\AddressDeliveryServices;
 use OCA\OpenRegister\Service\Notification\ReferencedAddressNotifier;
+use OCA\OpenRegister\Service\Notification\ReferencedAddressResolver;
 use OCA\OpenRegister\Service\Notification\ReferenceLookupServices;
 use OCA\OpenRegister\Service\Notification\ReferenceOrigin;
 use OCA\OpenRegister\Kernel\Contracts\Core\SchemaReferenceResolverInterface;
@@ -40,6 +41,7 @@ use RuntimeException;
  * Edge tests for ReferencedAddressNotifier::resolveAddress.
  *
  * @covers \OCA\OpenRegister\Service\Notification\ReferencedAddressNotifier
+ * @uses   \OCA\OpenRegister\Service\Notification\ReferencedAddressResolver
  * @uses   \OCA\OpenRegister\Service\Notification\ReferenceLookupServices
  * @uses   \OCA\OpenRegister\Service\Notification\AddressDeliveryServices
  * @uses   \OCA\OpenRegister\Service\Notification\ReferenceOrigin
@@ -69,12 +71,14 @@ class ReferencedAddressNotifierEdgeTest extends TestCase {
 		);
 
 		return new ReferencedAddressNotifier(
-			lookups: new ReferenceLookupServices(objects: $objects, schemas: $schemas, refs: $refs),
+			addresses: new ReferencedAddressResolver(
+				lookups: new ReferenceLookupServices(objects: $objects, schemas: $schemas, refs: $refs),
+				logger: ($logger ?? $this->createMock(LoggerInterface::class))
+			),
 			delivery: new AddressDeliveryServices(
 				email: $this->createMock(MessageChannelsInterface::class),
 				optOut: $this->createMock(MailOptOutInterface::class)
-			),
-			logger: ($logger ?? $this->createMock(LoggerInterface::class))
+			)
 		);
 	}//end notifier()
 
