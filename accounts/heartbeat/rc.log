@@ -1020,3 +1020,4 @@ pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=prese
 2026-12-27T17:57:06Z rc-8 end reviews approved: thematiq#3915 portaliq#5637 portaliq#5638 shillinq#4678 launchpad#4910 portaliq#5642 larpinq#1541 keepiq#2658 portaliq#5647 portaliq#5648 integriq#5553; new draft stories portaliq#5640 shillinq#4686
 - 2026-12-27T17:57:06Z rc-8 run-end 41m reason:other: time used, review queue empty at the end stories:ConductionNL/openregister#16954,ConductionNL/hydra#946,ConductionNL/keepiq#2621,ConductionNL/shillinq#4225,ConductionNL/openregister#17004
 - 2026-12-27T17:57:51Z rc-4 run-end 55m reason:story-done-next-taken stories:integriq#5270,openregister#17232,shillinq#4223
+2026-12-27T18:02:56Z rc-6 start pat-check rc as=Rubenclaude-conduction verdict=NO-GRAPHQL
