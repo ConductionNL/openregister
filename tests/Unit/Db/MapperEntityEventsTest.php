@@ -100,7 +100,7 @@ final class MapperEntityEventsTest extends TestCase {
 	}//end setUp()
 
 	public function testApplicationMapperAnnouncesInsertUpdateAndDelete(): void {
-		$mapper = new ApplicationMapper($this->connection(), $this->tenancy(), $this->entityEvents());
+		$mapper = new ApplicationMapper($this->connection(), $this->mapperTenancy(), $this->entityEvents());
 
 		$mapper->insert($this->given(new Application(), ['uuid' => 'a-1', 'organisation' => 'org-1']));
 		$this->queuedRows = [[['id' => 5, 'uuid' => 'a-1', 'organisation' => 'org-1', 'name' => 'Old']]];
@@ -118,7 +118,7 @@ final class MapperEntityEventsTest extends TestCase {
 	}
 
 	public function testAnApplicationOrSourceInsertedWithoutAUuidGetsOneAndOneWithAUuidKeepsIt(): void {
-		$applications = new ApplicationMapper($this->connection(), $this->tenancy(), $this->entityEvents());
+		$applications = new ApplicationMapper($this->connection(), $this->mapperTenancy(), $this->entityEvents());
 		$sources = new SourceMapper($this->connection(), $this->mapperTenancy(), $this->entityEvents(), $this->createMock(IAppConfig::class));
 		$v4 = '/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/';
 
@@ -137,7 +137,7 @@ final class MapperEntityEventsTest extends TestCase {
 	}
 
 	public function testConfigurationMapperAnnouncesInsertUpdateAndDelete(): void {
-		$mapper = new ConfigurationMapper($this->connection(), $this->tenancy(), $this->entityEvents());
+		$mapper = new ConfigurationMapper($this->connection(), $this->mapperTenancy(), $this->caller()[0], $this->entityEvents());
 
 		$mapper->insert($this->given(new Configuration(), ['uuid' => 'c-1', 'organisation' => 'org-1']));
 		$this->queuedRows = [[['id' => 6, 'uuid' => 'c-1', 'organisation' => 'org-1', 'title' => 'Old']]];

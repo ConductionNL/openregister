@@ -27,8 +27,8 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service;
 
-use OCA\OpenRegister\Db\Translation;
-use OCA\OpenRegister\Db\TranslationEdit;
+use OCA\OpenRegister\Kernel\Contracts\Core\TranslationEdit;
+use OCA\OpenRegister\Kernel\Contracts\Value\TranslationStatus;
 use OCA\OpenRegister\Service\Translation\DetailedTranslationProviderInterface;
 use OCA\OpenRegister\Service\Translation\TranslationOutcome;
 use OCA\OpenRegister\Service\Translation\TranslationProviderInterface;
@@ -78,9 +78,9 @@ final class PropertyTranslator {
 			return ['translated' => false, 'text' => 'provider-returned-empty'];
 		}
 
-		$status = Translation::STATUS_MACHINE_TRANSLATED;
+		$status = TranslationStatus::MACHINE_TRANSLATED;
 		if ($outcome->keptTheGlossary() === false) {
-			$status = Translation::STATUS_DRAFT;
+			$status = TranslationStatus::DRAFT;
 		}
 
 		$this->mirrorTranslation(translation: $translation, value: $outcome->text, status: $status);
@@ -145,7 +145,7 @@ final class PropertyTranslator {
 	 *
 	 * @return void
 	 */
-	private function mirrorTranslation(PropertyTranslation $translation, string $value, string $status=Translation::STATUS_MACHINE_TRANSLATED): void {
+	private function mirrorTranslation(PropertyTranslation $translation, string $value, string $status=TranslationStatus::MACHINE_TRANSLATED): void {
 		try {
 			$this->stores->translationMapper->upsert(
 				slot: $translation->targetSlot(),

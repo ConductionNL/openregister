@@ -148,12 +148,27 @@ final class LogExportFormatter implements AuditExportFormatterInterface {
 
 		$action  = ($logData['action'] ?? null);
 		$changed = ($logData['changed'] ?? null);
-		if (is_string($action) === false || str_starts_with($action, 'settings.') === false || is_array($changed) === false) {
+		if (self::isSettingsChange(action: $action, changed: $changed) === false) {
 			return null;
 		}
 
 		return $changed;
 	}//end settingChange()
+
+	/**
+	 * Whether an entry records a settings change: a `settings.` action with its changes.
+	 *
+	 * @param mixed $action  The entry's action.
+	 * @param mixed $changed The entry's changes.
+	 *
+	 * @return bool
+	 *
+	 * @psalm-assert-if-true string $action
+	 * @psalm-assert-if-true array $changed
+	 */
+	private static function isSettingsChange(mixed $action, mixed $changed): bool {
+		return is_string($action) === true && str_starts_with($action, 'settings.') === true && is_array($changed) === true;
+	}//end isSettingsChange()
 
 	/**
 	 * A settings value as text: a string as it is, null as `(not set)`, anything else as JSON.

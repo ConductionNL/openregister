@@ -1723,18 +1723,57 @@ class GitHubHandler implements GitHubClientInterface {
 	 * @spec openspec/changes/add-features-roadmap-menu/tasks.md#task-10
 	 */
 	private function stripIssueFields(array $issue): array {
+		$text = self::textFields(source: $issue, names: ['title', 'body', 'html_url', 'created_at', 'updated_at']);
+
 		return [
 			'number' => (int)($issue['number'] ?? 0),
-			'title' => (string)($issue['title'] ?? ''),
-			'body' => (string)($issue['body'] ?? ''),
-			'html_url' => (string)($issue['html_url'] ?? ''),
-			'user' => ['login' => (string)($issue['user']['login'] ?? ''), 'avatar_url' => (string)($issue['user']['avatar_url'] ?? '')],
-			'reactions' => ['total_count' => (int)($issue['reactions']['total_count'] ?? 0), '+1' => (int)($issue['reactions']['+1'] ?? 0)],
-			'created_at' => (string)($issue['created_at'] ?? ''),
-			'updated_at' => (string)($issue['updated_at'] ?? ''),
+			'title' => $text['title'],
+			'body' => $text['body'],
+			'html_url' => $text['html_url'],
+			'user' => self::textFields(source: ($issue['user'] ?? []), names: ['login', 'avatar_url']),
+			'reactions' => self::reactionCounts(reactions: ($issue['reactions'] ?? [])),
+			'created_at' => $text['created_at'],
+			'updated_at' => $text['updated_at'],
 			'labels' => self::issueLabels(labels: ($issue['labels'] ?? [])),
 		];
 	}//end stripIssueFields()
+
+	/**
+	 * Named fields of a GitHub payload as text; a missing field, or a payload
+	 * that is not an array, reads as ''.
+	 *
+	 * @param mixed              $source The payload.
+	 * @param array<int, string> $names  The fields to read.
+	 *
+	 * @return array<string, string>
+	 */
+	private static function textFields(mixed $source, array $names): array {
+		if (is_array($source) === false) {
+			$source = [];
+		}
+
+		$text = [];
+		foreach ($names as $name) {
+			$text[$name] = (string)($source[$name] ?? '');
+		}
+
+		return $text;
+	}//end textFields()
+
+	/**
+	 * An issue's reaction counts: the total and the thumbs up.
+	 *
+	 * @param mixed $reactions The raw reactions block.
+	 *
+	 * @return array{total_count: int, '+1': int}
+	 */
+	private static function reactionCounts(mixed $reactions): array {
+		if (is_array($reactions) === false) {
+			$reactions = [];
+		}
+
+		return ['total_count' => (int)($reactions['total_count'] ?? 0), '+1' => (int)($reactions['+1'] ?? 0)];
+	}//end reactionCounts()
 
 	/**
 	 * An issue's labels, reduced to their name and color; anything that is not a label is dropped.

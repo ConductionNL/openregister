@@ -28,7 +28,7 @@ class ListenerRegistrationOrderGoldenTest extends TestCase {
 	/**
 	 * The number of event listener registrations.
 	 */
-	private const LISTENER_COUNT = 299;
+	private const LISTENER_COUNT = 297;
 
 	/**
 	 * The sha256 of every registration call, one `method|arg|arg...` line each, in order.
@@ -89,11 +89,14 @@ class ListenerRegistrationOrderGoldenTest extends TestCase {
 	 * registration (synced-notes: the `object.noteEdited` and `object.noteDeleted` triggers; 297 -> 298).
 	 * Then one CredentialSecretPurgeListenerInterface registration on ObjectDeletedEvent, right after
 	 * webhook delivery (credential-delete-purges-secret, 298 -> 299).
+	 * Then the second FlowTimerSubjectTerminalListener registrations on TaskTerminalEvent and
+	 * FlowRunTerminalEvent were removed: they duplicated the first pair, so the listener ran twice
+	 * per event (#17885; 299 -> 297). Every other registration is unchanged and in the same order.
 	 * Then the UniqueConstraintListenerInterface alias moved from ListenerRegistrar's bindings into
 	 * CoreListenerRegistrar's unique-constraints slot, right before that listener's two registrations
 	 * (#16986: only Core names the listener class; count unchanged).
 	 */
-	private const SEQUENCE_SHA256 = 'b919f819590ad20364508bdd3ac9cc376574e258c4792e161990c0e4d604faa1';
+	private const SEQUENCE_SHA256 = '2c5d96647bea078470ab7d0bdcbe5eaab9ff8942452432ff4e9939cff1dacb3b';
 
 	/**
 	 * The registration calls, in call order, with every argument.

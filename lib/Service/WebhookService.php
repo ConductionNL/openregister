@@ -39,10 +39,11 @@ use OCA\OpenRegister\Db\WebhookLogMapperInterface;
 use OCA\OpenRegister\Db\WebhookMapperInterface;
 use OCA\OpenRegister\Kernel\Contracts\DependencyBreakerInterface;
 use OCA\OpenRegister\Kernel\Contracts\DependencyRefusalInterface;
-use OCA\OpenRegister\Service\Security\OutboundAddressGuard;
+use OCA\OpenRegister\Kernel\Contracts\OutboundAddressesInterface;
 use OCA\OpenRegister\Service\Webhook\WebhookMappingRunner;
 use OCA\OpenRegister\Service\Webhook\WebhookPayloadBuilder;
 use OCA\OpenRegister\Service\Http\OutboundUrlGuard;
+use OCA\OpenRegister\Service\Security\SafeFetchUrl;
 use OCA\OpenRegister\Notifications\Service\Webhook\CloudEventFormatterInterface;
 use OCA\OpenRegister\Notifications\Service\Webhook\WebhookInterceptionCacheInterface;
 use OCP\BackgroundJob\IJobList;
@@ -76,9 +77,9 @@ class WebhookService {
 	/**
 	 * Resolves and classifies webhook target addresses.
 	 *
-	 * @var OutboundAddressGuard|null
+	 * @var OutboundAddressesInterface|null
 	 */
-	private ?OutboundAddressGuard $addressGuard = null;
+	private ?OutboundAddressesInterface $addressGuard = null;
 
 	/**
 	 * Records delivery outcomes; built on first use from this service's collaborators.
@@ -264,10 +265,12 @@ class WebhookService {
 	/**
 	 * The shared outbound address guard, created on first use.
 	 *
-	 * @return OutboundAddressGuard The guard.
+	 * @return OutboundAddressesInterface The guard.
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) SafeFetchUrl hands out the Kernel address guard, so this class names only its contract.
 	 */
-	private function addressGuard(): OutboundAddressGuard {
-		$this->addressGuard ??= new OutboundAddressGuard();
+	private function addressGuard(): OutboundAddressesInterface {
+		$this->addressGuard ??= SafeFetchUrl::addressGuard();
 		return $this->addressGuard;
 	}//end addressGuard()
 

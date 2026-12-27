@@ -147,7 +147,7 @@ class ConfigurationServiceRegistrarWiringTest extends TestCase {
 				'OCA\\OpenRegister\\Db\\RegisterMapperInterface',
 				'OCA\\OpenRegister\\Db\\MagicMapperInterface',
 				'OCA\\OpenRegister\\Db\\ConfigurationMapper',
-				'OCA\\OpenRegister\\Db\\MappingMapperInterface',
+				'OCA\\OpenRegister\\Kernel\\Contracts\\Integrations\\MappingImportStoreInterface',
 				'OCP\\IAppConfig',
 				'OCA\\OpenRegister\\Service\\Oas\\OasRequestValidatorInterface',
 				'OCA\\OpenRegister\\Kernel\\Contracts\\SchemaConfigurationCheckInterface',
@@ -224,6 +224,7 @@ class ConfigurationServiceRegistrarWiringTest extends TestCase {
 				'OCA\\OpenRegister\\Service\\ShippedBaseline\\ShippedAuthorizationDecision',
 				'OCA\\OpenRegister\\Kernel\\Contracts\\Core\\Audit\\RowStoreInterface',
 				'OCP\\IUserSession',
+				'Psr\\Log\\LoggerInterface',
 				'Psr\\Log\\LoggerInterface',
 			],
 			'OCA\\OpenRegister\\Service\\ConfigurationDeployment\\ConfigurationValueStore' => [

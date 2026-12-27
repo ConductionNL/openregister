@@ -13,6 +13,7 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Object;
 
 use Exception;
 use OCA\OpenRegister\Db\MagicMapper;
+use OCA\OpenRegister\Db\MagicMapper\MagicIdentifierFind;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Organisation;
 use OCA\OpenRegister\Db\OrganisationMapper;
@@ -302,8 +303,10 @@ class CacheHandlerSingleNameGoldenTest extends TestCase {
 		);
 
 		$objectMapper = $this->createMock(MagicMapper::class);
-		$objectMapper->method('findAcrossAllSources')->willReturnCallback(
-			function (...$args) use ($objects, $objectsThrow): array {
+		$objectMapper->method('findAcross')->willReturnCallback(
+			function (MagicIdentifierFind $find, bool $rbac, bool $multitenancy) use ($objects, $objectsThrow): array {
+				// Recorded in the shape of the old five-argument call, so the fixture keeps its recording.
+				$args = [$find->identifier, $find->includeDeleted, $rbac, $multitenancy, $find->registerIdScope];
 				$this->calls[] = ['objects.findAcrossAllSources' => $args];
 				if ($objectsThrow === true) {
 					throw new Exception('magic tables down');

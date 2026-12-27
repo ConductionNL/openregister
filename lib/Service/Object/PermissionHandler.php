@@ -1324,6 +1324,7 @@ class PermissionHandler implements PermissionHandlerInterface, ObjectAccessInter
 				'schemaId' => $check->schema->getId(),
 				'action' => $check->action,
 				'userId' => $check->userId,
+				'object' => $check->object?->getUuid(),
 				'error' => $error->getMessage(),
 			]
 		);
@@ -2238,7 +2239,6 @@ class PermissionHandler implements PermissionHandlerInterface, ObjectAccessInter
 
 		// `staging` records the denial and returns null (see stagedUnlessEnforced()).
 		return $this->stagedUnlessEnforced(
-			mode: $mode,
 			denial: $this->denialFor(question: $question, userId: $userId),
 			staging: ['action' => $question->action, 'userId' => $userId, 'context' => $context]
 		);
@@ -2652,7 +2652,6 @@ class PermissionHandler implements PermissionHandlerInterface, ObjectAccessInter
 		}
 
 		return $this->stagedUnlessEnforced(
-			mode: $mode,
 			denial: $this->denialAnswer(question: $question),
 			staging: ['action' => $question->action] + $staging
 		);
@@ -2661,7 +2660,8 @@ class PermissionHandler implements PermissionHandlerInterface, ObjectAccessInter
 	/**
 	 * The denial when the switch enforces; under `staging` it is recorded and null returned.
 	 *
-	 * @param DenyEnforcementMode  $mode    The deny enforcement switch.
+	 * The switch is read here again; it holds no state between the reads.
+	 *
 	 * @param array|null           $denial  The resolved denial, null for none.
 	 * @param array<string, mixed> $staging The `action`, `userId` (null: the session caller, read only when staging) and `context` to record.
 	 *
@@ -2669,7 +2669,8 @@ class PermissionHandler implements PermissionHandlerInterface, ObjectAccessInter
 	 *
 	 * @spec openspec/specs/rbac-scopes/spec.md
 	 */
-	private function stagedUnlessEnforced(DenyEnforcementMode $mode, ?array $denial, array $staging): ?array {
+	private function stagedUnlessEnforced(?array $denial, array $staging): ?array {
+		$mode = $this->denyEnforcementMode();
 		if ($denial === null || $mode->enforces() === true) {
 			return $denial;
 		}
@@ -4312,24 +4313,25 @@ class PermissionHandler implements PermissionHandlerInterface, ObjectAccessInter
 	private function compiledMatrixRules(DepartmentMatrixCompiler $compiler, array $matrix): array {
 		$userId = $this->callerId(userId: null);
 
-		return $compiler->compile(matrix: $matrix, ownValues: $this->matrixOwnValues(compiler: $compiler, matrix: $matrix, userId: $userId));
+		return $compiler->compile(matrix: $matrix, ownValues: $this->matrixOwnValues(matrix: $matrix, userId: $userId));
 	}//end compiledMatrixRules()
 
 	/**
 	 * A user's own values for a matrix: the union of both declared sources.
 	 *
-	 * @param DepartmentMatrixCompiler $compiler The compiler.
-	 * @param array<string, mixed>     $matrix   The matrix declaration.
-	 * @param string|null              $userId   The user, or null for none.
+	 * The group values do not depend on the schema's declared actions, so a plain compiler reads them.
+	 *
+	 * @param array<string, mixed> $matrix The matrix declaration.
+	 * @param string|null          $userId The user, or null for none.
 	 *
 	 * @return list<string>
 	 */
-	private function matrixOwnValues(DepartmentMatrixCompiler $compiler, array $matrix, ?string $userId): array {
+	private function matrixOwnValues(array $matrix, ?string $userId): array {
 		$source = self::matrixUserSource(matrix: $matrix);
 
 		// Both sources may be declared; the caller's own values are the
 		// union. The person source is read only when it is declared.
-		$ownValues = $compiler->valuesFromGroups(source: $source, userGroups: $this->groupsOf(userId: $userId));
+		$ownValues = (new DepartmentMatrixCompiler())->valuesFromGroups(source: $source, userGroups: $this->groupsOf(userId: $userId));
 		if (trim((string)($source['schema'] ?? '')) !== '') {
 			$ownValues = array_values(
 				array_unique(array_merge($ownValues, $this->personValues()->valuesFor(source: $source, userId: $userId)))
@@ -4363,7 +4365,7 @@ class PermissionHandler implements PermissionHandlerInterface, ObjectAccessInter
 
 		$compiler = new DepartmentMatrixCompiler(declaredActions: (new DeclaredActions())->names(configuration: $schema->getConfiguration()));
 		$matrix = $this->matrixRowsFromApps()->withAppRows(schema: $schema, matrix: $matrix);
-		$values = $this->matrixOwnValues(compiler: $compiler, matrix: $matrix, userId: $user->getUID());
+		$values = $this->matrixOwnValues(matrix: $matrix, userId: $user->getUID());
 
 		return ['values' => $values, 'scopes' => $compiler->compile(matrix: $matrix, ownValues: $values)];
 	}//end previewDepartmentMatrix()

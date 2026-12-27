@@ -139,17 +139,31 @@ final class ReferrersRecipientValidator {
 
 		$errors = [];
 		foreach ($recipients as $index => $recipient) {
-			if ($this->isReferrersBlock(recipient: $recipient) === true) {
-				$detail   = sprintf('kind=referrers recipients[%s] may not be another referrers block.', (string)$index);
-				$errors[] = $entry->error(code: 'notification-recipient-referrers-nested', detail: $detail);
-				continue;
-			}
-
-			$errors = array_merge($errors, $nested(new RecipientEntry(rule: $entry->rule, index: $index, recipient: $recipient)));
+			$errors = array_merge($errors, $this->recipientErrors(entry: $entry, nested: $nested, index: $index, recipient: $recipient));
 		}
 
 		return $errors;
 	}//end nestedErrors()
+
+	/**
+	 * The errors of one recipient inside a referrers block: a nested referrers block is refused, any other is validated by $nested.
+	 *
+	 * @param RecipientEntry $entry     The referrers entry the recipient sits in.
+	 * @param Closure        $nested    Validates one nested recipient entry.
+	 * @param int|string     $index     The recipient's index in the block's recipients list.
+	 * @param mixed          $recipient The recipient.
+	 *
+	 * @return array<int, array<string, mixed>>
+	 */
+	private function recipientErrors(RecipientEntry $entry, Closure $nested, int|string $index, mixed $recipient): array {
+		if ($this->isReferrersBlock(recipient: $recipient) === true) {
+			$detail = sprintf('kind=referrers recipients[%s] may not be another referrers block.', (string)$index);
+
+			return [$entry->error(code: 'notification-recipient-referrers-nested', detail: $detail)];
+		}
+
+		return $nested(new RecipientEntry(rule: $entry->rule, index: $index, recipient: $recipient));
+	}//end recipientErrors()
 
 	/**
 	 * Whether a nested recipient is itself a referrers block.

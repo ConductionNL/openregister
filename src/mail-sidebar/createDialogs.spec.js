@@ -49,4 +49,20 @@ describe('createDialogFor', () => {
 		expect(offeredCreateDialogs()).toEqual([])
 		expect(createDialogFor({ slug: 'dossiq' }, { slug: 'case' })).toBeNull()
 	})
+
+	it('matches by uuid, and never on an entry or a panel value that is missing', () => {
+		window.OCA = {
+			OpenRegister: {
+				mailCreateDialogs: [
+					{ register: null, schema: 'case', open },
+					{ schema: 'case', open },
+					{ register: 'r-uuid', schema: 'case', open },
+				],
+			},
+		}
+		const schema = { slug: 'case' }
+		expect(createDialogFor({ slug: null, id: undefined }, schema)).toBeNull()
+		expect(createDialogFor({ uuid: 'r-uuid' }, schema).register).toBe('r-uuid')
+		expect(createDialogFor(null, schema)).toBeNull()
+	})
 })

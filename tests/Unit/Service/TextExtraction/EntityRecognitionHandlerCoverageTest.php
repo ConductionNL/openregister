@@ -1069,7 +1069,7 @@ class EntityRecognitionHandlerCoverageTest extends TestCase {
 	 * @return void
 	 */
 	public function testGetRegexPatternsReturnsThreePatterns(): void {
-		$patterns = $this->invokePrivate('getRegexPatterns', []);
+		$patterns = (new \OCA\OpenRegister\Files\Service\TextExtraction\RegexEntityDetector())->patterns();
 
 		$this->assertCount(3, $patterns);
 

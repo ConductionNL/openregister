@@ -45,6 +45,7 @@ use DateTimeImmutable;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Kernel\Contracts\Core\RetainingActivityInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\RetainingActivityResolverInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\RetentionClockRefusalInterface;
 use Psr\Log\LoggerInterface;
 use Throwable;
 
@@ -57,7 +58,7 @@ use Throwable;
  *
  * @spec openspec/specs/deletion-audit-trail/spec.md
  */
-class RetentionClockService {
+class RetentionClockService implements RetentionClockRefusalInterface {
 	/**
 	 * The rule reported when no processing activity gives an AVG date.
 	 *
@@ -195,6 +196,20 @@ class RetentionClockService {
 
 		return null;
 	}//end refusalFor()
+
+	/**
+	 * The refusal body when a legal hold or disagreeing clocks stop the object's destruction.
+	 *
+	 * @param ObjectEntity $object The object being swept.
+	 *
+	 * @return array<string, mixed>|null The body of {@see refusalFor()}, or null when nothing refuses.
+	 *
+	 * @spec openspec/specs/deletion-audit-trail/spec.md
+	 */
+	#[\Override]
+	public function refusalBodyFor(ObjectEntity $object): ?array {
+		return $this->refusalFor(object: $object)?->toResponseBody();
+	}//end refusalBodyFor()
 
 	/**
 	 * The refusal of an object under an active legal hold.

@@ -27,6 +27,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Migration;
 
 use Closure;
+use Doctrine\DBAL\Schema\Table;
 use OCP\DB\ISchemaWrapper;
 use OCP\DB\Types;
 use OCP\IDBConnection;
@@ -146,8 +147,23 @@ class Version1Date20260818230000 extends SimpleMigrationStep {
 			return;
 		}
 
-		$table = $schema->getTable('openregister_verwerkingsactiviteiten');
+		$this->copyIntoEnglishColumns(
+			table: $schema->getTable('openregister_verwerkingsactiviteiten'),
+			output: $output
+		);
+		$this->dropDutchColumns(schemaClosure: $schemaClosure);
+	}//end postSchemaChange()
 
+	/**
+	 * Copy each Dutch column into its English counterpart, remapping `rechtsgrond`.
+	 * A pair is skipped unless both columns exist, so a rerun is harmless.
+	 *
+	 * @param Table|\OCP\DB\Schema\ITable $table  The processing-activities table: Doctrine's Table on NC 32-34, ITable on NC 35.
+	 * @param IOutput                     $output Migration output sink.
+	 *
+	 * @return void
+	 */
+	private function copyIntoEnglishColumns($table, IOutput $output): void {
 		foreach (self::COLUMN_MAP as $oldColumn => $newColumn) {
 			if ($table->hasColumn($oldColumn) === false
 				|| $table->hasColumn($newColumn) === false
@@ -168,7 +184,16 @@ class Version1Date20260818230000 extends SimpleMigrationStep {
 				)
 			);
 		}//end foreach
+	}//end copyIntoEnglishColumns()
 
+	/**
+	 * Drop the Dutch columns that still exist, through raw SQL.
+	 *
+	 * @param Closure $schemaClosure Closure returning the ISchemaWrapper.
+	 *
+	 * @return void
+	 */
+	private function dropDutchColumns(Closure $schemaClosure): void {
 		// Drop via raw SQL, not $table->dropColumn(): mutating the Doctrine Table object
 		// fetched here is never applied by the migration framework — postSchemaChange has no
 		// return value for it to diff against, unlike changeSchema's returned ISchemaWrapper.
@@ -185,8 +210,8 @@ class Version1Date20260818230000 extends SimpleMigrationStep {
 					)
 				);
 			}
-		}
-	}//end postSchemaChange()
+		}//end foreach
+	}//end dropDutchColumns()
 
 	/**
 	 * Remap `rechtsgrond` (Dutch legal-basis term) into `legal_basis` (GDPR Art. 6(1)(a)-(f)

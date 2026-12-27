@@ -37,6 +37,7 @@ use OCP\IRequest;
 use OCP\IUserSession;
 use OCA\OpenRegister\Db\SearchTrail\SearchTrailFiller;
 use OCA\OpenRegister\Db\SearchTrail\SearchTrailFilterRun;
+use OCA\OpenRegister\Db\SearchTrail\SearchTrailFilterConditions;
 use OCA\OpenRegister\Db\SearchTrail\SearchTrailPage;
 use OCA\OpenRegister\Db\SearchTrail\CreatedRange;
 use OCA\OpenRegister\Db\SearchTrail\SearchTrailStatistics;
@@ -65,7 +66,6 @@ use Symfony\Component\Uid\Uuid;
  *          shapes, each a method here. Adding clearAllLogs() for the admin
  *          endpoint (which called a method that never existed) took the class
  *          from just under phpmd's 1000-line threshold to just over it.
- * @SuppressWarnings(PHPMD.ExcessiveClassComplexity)
  * @SuppressWarnings(PHPMD.CouplingBetweenObjects)   Search trail tracking requires integration with many components
  */
 class SearchTrailMapper extends QBMapper implements SearchTrailMapperInterface, SearchTrailCleanupInterface {
@@ -554,95 +554,9 @@ class SearchTrailMapper extends QBMapper implements SearchTrailMapperInterface, 
 				continue;
 			}
 
-			$this->applyFilter(run: new SearchTrailFilterRun(qb: $qb, field: $field), value: $value);
+			(new SearchTrailFilterConditions())->apply(run: new SearchTrailFilterRun(qb: $qb, field: $field), value: $value);
 		}
 	}//end applyFilters()
-
-	/**
-	 * Apply one column filter.
-	 *
-	 * An array matches any of its values. A string holding commas matches any
-	 * of its trimmed parts. The markers `IS NULL` and `IS NOT NULL` add their
-	 * null check and nothing else.
-	 *
-	 * @param SearchTrailFilterRun $run   The query and the column.
-	 * @param mixed                $value The filter value.
-	 *
-	 * @return void
-	 */
-	private function applyFilter(SearchTrailFilterRun $run, mixed $value): void {
-		if (is_array($value) === true) {
-			$this->applyAnyOfFilter(run: $run, values: $value);
-			return;
-		}
-
-		if ($value === 'IS NOT NULL' || $value === 'IS NULL') {
-			$run->qb->andWhere($this->nullCondition(run: $run, marker: $value));
-			return;
-		}
-
-		$run->qb->andWhere($this->valueCondition(run: $run, value: $value));
-	}//end applyFilter()
-
-	/**
-	 * Equality on a value, or membership of its trimmed parts when it is a string holding commas.
-	 *
-	 * @param SearchTrailFilterRun $run   The query and the column.
-	 * @param mixed                $value The filter value.
-	 *
-	 * @return string
-	 */
-	private function valueCondition(SearchTrailFilterRun $run, mixed $value): string {
-		$qb = $run->qb;
-		if (is_string($value) === true && strpos($value, ',') !== false) {
-			$values = array_map('trim', explode(',', $value));
-			return $qb->expr()->in($run->field, $qb->createNamedParameter($values, IQueryBuilder::PARAM_STR_ARRAY));
-		}
-
-		return $qb->expr()->eq($run->field, $qb->createNamedParameter($value));
-	}//end valueCondition()
-
-	/**
-	 * Match any of the values (each may be a null marker); no values adds nothing.
-	 *
-	 * @param SearchTrailFilterRun $run    The query and the column.
-	 * @param array                $values The values, like ['IS NULL', ''].
-	 *
-	 * @return void
-	 */
-	private function applyAnyOfFilter(SearchTrailFilterRun $run, array $values): void {
-		$qb = $run->qb;
-		$conditions = [];
-		foreach ($values as $val) {
-			if ($val === 'IS NULL' || $val === 'IS NOT NULL') {
-				$conditions[] = $this->nullCondition(run: $run, marker: $val);
-				continue;
-			}
-
-			$conditions[] = $qb->expr()->eq($run->field, $qb->createNamedParameter($val));
-		}
-
-		if (empty($conditions) === false) {
-			$qb->andWhere($qb->expr()->orX(...$conditions));
-		}
-	}//end applyAnyOfFilter()
-
-	/**
-	 * The null check a marker stands for.
-	 *
-	 * @param SearchTrailFilterRun $run    The query and the column.
-	 * @param string               $marker `IS NULL` or `IS NOT NULL`.
-	 *
-	 * @return string
-	 */
-	private function nullCondition(SearchTrailFilterRun $run, string $marker): string {
-		if ($marker === 'IS NULL') {
-			return $run->qb->expr()->isNull($run->field);
-		}
-
-		return $run->qb->expr()->isNotNull($run->field);
-	}//end nullCondition()
-
 
 	/**
 	 * Normalise a caller-supplied sort direction to 'ASC' or 'DESC'.
