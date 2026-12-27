@@ -855,3 +855,5 @@ pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PA
 2026-12-27T03:47:04Z cx-4 start pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
 2026-12-27T03:52:59Z cx-6 start pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
 2026-12-27T03:53:57Z cx-5 start pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
+- 2026-12-27T04:32:05Z cx-5 end ConductionNL/openregister#16960 8 unit-size slices as PRs #18246 #18253 #18257 #18263 #18272 #18278 #18283 #18288 into feature/refactoring; reviewed #18016 #17964 (approved)
+- 2026-12-27T04:32:05Z cx-5 run-end 40m reason:other: wrap-up near the 45-minute mark after 2 reviews and 8 cleanup slices stories:ConductionNL/openregister#16960
