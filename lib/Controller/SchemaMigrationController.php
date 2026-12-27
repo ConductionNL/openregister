@@ -36,16 +36,15 @@ use OCA\OpenRegister\Controller\Support\RetentionPlatform;
 use OCA\OpenRegister\Controller\Support\SchemaConversionPreview;
 use OCA\OpenRegister\Controller\Support\SchemaMigrationControllerServices;
 use OCA\OpenRegister\Controller\Support\SchemaMigrationDomain;
+use OCA\OpenRegister\Controller\Support\SchemaMigrationLookup;
 use OCA\OpenRegister\Controller\Support\SchemaMigrationMappers;
 use OCA\OpenRegister\Kernel\Contracts\AppIdentity;
-use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaRun;
 use OCA\OpenRegister\Exception\SchemaRunConcurrencyException;
 use OCA\OpenRegister\Service\Schema\MigrationRequest;
 use OCA\OpenRegister\Service\Schema\RevalidationRequest;
 use OCA\OpenRegister\Service\Schema\SchemaMigrationServiceInterface;
 use OCP\AppFramework\Controller;
-use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IRequest;
 
@@ -162,7 +161,7 @@ class SchemaMigrationController extends Controller {
 	 *   AuthorizedAdminSetting attribute, so the security middleware refuses every non-administrator (403).
 	 */
 	public function revalidate(int $id): JSONResponse {
-		$registerId = $this->registerIdFor(id: $id);
+		$registerId = $this->lookup()->registerIdFor(id: $id);
 		if ($registerId instanceof JSONResponse) {
 			return $registerId;
 		}
@@ -223,7 +222,7 @@ class SchemaMigrationController extends Controller {
 	 * @spec openspec/specs/schema-migration/spec.md
 	 */
 	public function run(int $id, int $run): JSONResponse {
-		$entity = $this->runOfSchema(id: $id, run: $run);
+		$entity = $this->lookup()->runOfSchema(id: $id, run: $run);
 		if ($entity instanceof JSONResponse) {
 			return $entity;
 		}
@@ -259,7 +258,7 @@ class SchemaMigrationController extends Controller {
 			return new JSONResponse(['error' => 'Invalid migration plan', 'problems' => $problems], 422);
 		}
 
-		$registerId = $this->registerIdOf(id: $id);
+		$registerId = $this->lookup()->registerIdOf(id: $id);
 		if ($registerId instanceof JSONResponse) {
 			return $registerId;
 		}
@@ -311,7 +310,7 @@ class SchemaMigrationController extends Controller {
 			return $plan;
 		}
 
-		$registerId = $this->registerIdOf(id: $id);
+		$registerId = $this->lookup()->registerIdOf(id: $id);
 		if ($registerId instanceof JSONResponse) {
 			return $registerId;
 		}
@@ -378,7 +377,7 @@ class SchemaMigrationController extends Controller {
 	 *   AuthorizedAdminSetting attribute, so the security middleware refuses every non-administrator (403).
 	 */
 	public function rollback(int $id, int $run): JSONResponse {
-		$entity = $this->runOfSchema(id: $id, run: $run);
+		$entity = $this->lookup()->runOfSchema(id: $id, run: $run);
 		if ($entity instanceof JSONResponse) {
 			return $entity;
 		}
@@ -393,6 +392,15 @@ class SchemaMigrationController extends Controller {
 
 		return new JSONResponse($result->jsonSerialize());
 	}//end rollback()
+
+	/**
+	 * The schema, register and run lookups of this controller.
+	 *
+	 * @return SchemaMigrationLookup
+	 */
+	private function lookup(): SchemaMigrationLookup {
+		return new SchemaMigrationLookup(mappers: $this->mappers, domain: $this->domain);
+	}//end lookup()
 
 	/**
 	 * The paging and outcome filter of this request.
@@ -413,53 +421,6 @@ class SchemaMigrationController extends Controller {
 	}//end conversionPreview()
 
 	/**
-	 * The schema, or the 404 when it does not exist.
-	 *
-	 * @param int $id The schema id.
-	 *
-	 * @return Schema|JSONResponse The schema, or the refusal.
-	 */
-	private function findSchema(int $id): Schema|JSONResponse {
-		try {
-			return $this->mappers->schemaMapper->find($id);
-		} catch (DoesNotExistException $e) {
-			return new JSONResponse(['error' => 'Schema not found'], 404);
-		}
-	}//end findSchema()
-
-	/**
-	 * The register an existing schema's objects live in, or the refusal.
-	 *
-	 * @param int $id The schema id.
-	 *
-	 * @return int|JSONResponse The register id, or a 404/422 refusal.
-	 */
-	private function registerIdFor(int $id): int|JSONResponse {
-		$schema = $this->findSchema(id: $id);
-		if ($schema instanceof JSONResponse) {
-			return $schema;
-		}
-
-		return $this->registerIdOf(id: $id);
-	}//end registerIdFor()
-
-	/**
-	 * The register containing a schema, or the 422 when none does.
-	 *
-	 * @param int $id The schema id.
-	 *
-	 * @return int|JSONResponse The register id, or the refusal.
-	 */
-	private function registerIdOf(int $id): int|JSONResponse {
-		$registerId = $this->domain->objectReader->resolveRegisterId(schemaId: $id);
-		if ($registerId === null) {
-			return new JSONResponse(['error' => 'No register contains this schema'], 422);
-		}
-
-		return $registerId;
-	}//end registerIdOf()
-
-	/**
 	 * The migration plan the caller sent for an existing schema, or the refusal.
 	 *
 	 * @param int $id The schema id.
@@ -467,7 +428,7 @@ class SchemaMigrationController extends Controller {
 	 * @return array<int|string, mixed>|JSONResponse The plan, or a 404/422 refusal.
 	 */
 	private function requestedPlan(int $id): array|JSONResponse {
-		$schema = $this->findSchema(id: $id);
+		$schema = $this->lookup()->schema(id: $id);
 		if ($schema instanceof JSONResponse) {
 			return $schema;
 		}
@@ -479,28 +440,6 @@ class SchemaMigrationController extends Controller {
 
 		return $plan;
 	}//end requestedPlan()
-
-	/**
-	 * A run that belongs to the schema, or the 404.
-	 *
-	 * @param int $id The schema id.
-	 * @param int $run The run id.
-	 *
-	 * @return SchemaRun|JSONResponse The run, or the refusal.
-	 */
-	private function runOfSchema(int $id, int $run): SchemaRun|JSONResponse {
-		try {
-			$entity = $this->mappers->runMapper->find($run);
-		} catch (DoesNotExistException $e) {
-			return new JSONResponse(['error' => 'Run not found'], 404);
-		}
-
-		if ($entity->getSchemaId() !== $id) {
-			return new JSONResponse(['error' => 'Run does not belong to this schema'], 404);
-		}
-
-		return $entity;
-	}//end runOfSchema()
 
 	/**
 	 * Enqueue a created run for background processing and answer it as created.
