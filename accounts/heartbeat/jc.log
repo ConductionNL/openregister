@@ -791,6 +791,8 @@ pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present
 - 2026-12-27T05:11:59Z jc-6 run-end 14m reason:other: review queue empty, four coverage slices pushed; stopped by own judgement before 45m stories:ConductionNL/integriq#5159
 2026-12-27T05:06:37Z jc-7 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
 2026-12-27T05:13:05Z jc-8 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
+2026-12-27T05:39:42Z jc-8 end ConductionNL/openregister#16981 NotificationPreferenceService coupling 15 to 12 in #18444; #16962 two units McCabe 8 to 4 (#18450) and 6 to 4 (#18452)
+- 2026-12-27T05:39:42Z jc-8 run-end 29m reason:other: every remaining CBO and complexity unit found in the touched dirs already has an open PR, review queue empty stories:ConductionNL/openregister#16981,ConductionNL/openregister#16962
 - 2026-12-27T05:24:18Z jc-1 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
 2026-12-27T05:31:16Z jc-2 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
 2026-12-27T05:35:23Z jc-2 end openregister#16887,#16888,#17230 reds were main drift (Newman fix waits on #17875); updated branches
