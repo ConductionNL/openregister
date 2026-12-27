@@ -22,6 +22,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Notifications\Service\Notification;
 
+use OCP\DB\IResult;
 use OCP\DB\QueryBuilder\IQueryBuilder;
 use OCP\IDBConnection;
 
@@ -85,8 +86,18 @@ class ScheduledMessageStore implements ScheduledMessageStoreInterface {
 			->orderBy('id', 'ASC')
 			->setMaxResults(max(1, $limit));
 
-		$result = $qb->executeQuery();
-		$rows   = [];
+		return self::openRows(result: $qb->executeQuery());
+	}//end open()
+
+	/**
+	 * The open rows of an executed query, in the policy's shape plus their channel and bound object.
+	 *
+	 * @param IResult $result The executed query; its cursor is closed here.
+	 *
+	 * @return array<int, array<string, mixed>> The rows.
+	 */
+	private static function openRows(IResult $result): array {
+		$rows = [];
 		while (($row = $result->fetch()) !== false) {
 			$rows[] = self::rowOf(row: $row) + [
 				'channel' => (string)($row['channel'] ?? ''),
@@ -97,7 +108,7 @@ class ScheduledMessageStore implements ScheduledMessageStoreInterface {
 		$result->closeCursor();
 
 		return $rows;
-	}//end open()
+	}//end openRows()
 
 	/**
 	 * Write the claim only when id, state and attempts still match.
