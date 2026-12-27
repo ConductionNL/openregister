@@ -161,27 +161,44 @@ trait SchemaScopedProvider {
 	 */
 	private function resolveSchemaId(): int|false {
 		if ($this->schemaId === null) {
-			try {
-				// Inside the provider's own register first: the slug is unique
-				// there, not across the instance. An unreadable register leaves
-				// the global lookup, as before.
-				$register = $this->resolveRegister();
-				if ($register === false) {
-					$register = null;
-				}
-
-				$this->schemaId = (int)(new SchemaRefInRegister(schemas: $this->schemaMapper))
-					->find(schemaRef: $this->getSchemaSlug(), register: $register, _rbac: false, _multitenancy: false)
-					->getId();
-			} catch (\Exception $e) {
-				$this->logger->debug(
-					'[' . self::LOG_NAME . '] Failed to resolve schema slug "{slug}": {error}',
-					['slug' => $this->getSchemaSlug(), 'error' => $e->getMessage()]
-				);
-				$this->schemaId = false;
-			}
+			$this->schemaId = $this->lookupSchemaId();
 		}
 
 		return $this->schemaId;
 	}//end resolveSchemaId()
+
+	/**
+	 * Look the schema slug up, inside the provider's own register first: the slug
+	 * is unique there, not across the instance.
+	 *
+	 * @return int|false The schema id, or false when the slug does not resolve.
+	 */
+	private function lookupSchemaId(): int|false {
+		try {
+			return (int)(new SchemaRefInRegister(schemas: $this->schemaMapper))
+				->find(schemaRef: $this->getSchemaSlug(), register: $this->registerOrNull(), _rbac: false, _multitenancy: false)
+				->getId();
+		} catch (\Exception $e) {
+			$this->logger->debug(
+				'[' . self::LOG_NAME . '] Failed to resolve schema slug "{slug}": {error}',
+				['slug' => $this->getSchemaSlug(), 'error' => $e->getMessage()]
+			);
+			return false;
+		}
+	}//end lookupSchemaId()
+
+	/**
+	 * The provider's register, or null when it cannot be read, which leaves the
+	 * global lookup, as before.
+	 *
+	 * @return Register|null
+	 */
+	private function registerOrNull(): ?Register {
+		$register = $this->resolveRegister();
+		if ($register === false) {
+			return null;
+		}
+
+		return $register;
+	}//end registerOrNull()
 }//end trait

@@ -121,17 +121,33 @@ class GenericActionAuthService {
 			return;
 		}
 
+		$this->requireGroupGrant(user: $user, action: $action, allowedGroups: $allowedGroups);
+	}//end requireAction()
+
+	/**
+	 * Require that the user is in one of the action's non-admin groups. An action
+	 * granted to no group, or to admin alone, needs admin rights.
+	 *
+	 * @param IUser         $user          The user.
+	 * @param string        $action        The action.
+	 * @param array<string> $allowedGroups The groups the action is granted to.
+	 *
+	 * @return void
+	 *
+	 * @throws OCSForbiddenException When the user is in none of those groups.
+	 */
+	private function requireGroupGrant(IUser $user, string $action, array $allowedGroups): void {
 		if (count($allowedGroups) === 0 || $allowedGroups === ['admin']) {
 			throw new OCSForbiddenException("Action '{$action}' requires admin rights");
 		}
 
-		$userGroups = $this->groupManager->getUserGroupIds($user);
+		$userGroups      = $this->groupManager->getUserGroupIds($user);
 		$nonAdminAllowed = array_values(array_diff($allowedGroups, ['admin']));
 
 		if (count(array_intersect($userGroups, $nonAdminAllowed)) === 0) {
 			throw new OCSForbiddenException("Action '{$action}' not allowed for your groups");
 		}
-	}//end requireAction()
+	}//end requireGroupGrant()
 
 	/**
 	 * Check whether the user may perform the named action (non-throwing).
