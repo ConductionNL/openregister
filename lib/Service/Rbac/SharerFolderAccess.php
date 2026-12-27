@@ -214,6 +214,7 @@ class SharerFolderAccess implements SharerViewsInterface {
 	 *
 	 * @spec openspec/specs/object-level-sharing/spec.md
 	 */
+	#[\Override]
 	public function allViews(string $owner): array {
 		return array_values(
 			array_filter(
@@ -233,6 +234,7 @@ class SharerFolderAccess implements SharerViewsInterface {
 	 *
 	 * @spec openspec/specs/object-level-sharing/spec.md
 	 */
+	#[\Override]
 	public function endStaleViews(?ObjectEntity $object, array $views): int {
 		$ended = 0;
 		foreach ($views as $view) {
@@ -280,6 +282,7 @@ class SharerFolderAccess implements SharerViewsInterface {
 	 *
 	 * @spec openspec/specs/object-level-sharing/spec.md
 	 */
+	#[\Override]
 	public function endAllViewsOf(string $uid): int {
 		$views = array_values(
 			array_filter(
