@@ -630,7 +630,21 @@ pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present
 2026-12-27T01:14:05Z jc-8 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
 2026-12-27T01:16:45Z jc-3 end ConductionNL/decidiq#3237 seven coverage slices (PRs 3323, 3324, 3326, 3327, 3328, 3333, 3336); reviewed 25 PRs approved
 - 2026-12-27T01:16:45Z jc-3 run-end 40m reason:other: review queue emptied and the story slices used up; coverage slices continue next run stories:ConductionNL/decidiq#3237
+2026-12-27T01:38:34Z jc-3 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
 2026-12-27T01:31:50Z jc-2 start
 pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
 2026-12-27T01:38:23Z jc-2 end ConductionNL/decidiq#3309 projector page and copy-link on draft PR 3363; QUESTION posted on the visibility gate
 - 2026-12-27T01:38:23Z jc-2 run-end 17m reason:other: session budget for this firing; story continues next run (copy-link e2e, gate question) stories:ConductionNL/decidiq#3309
+- 2026-12-27T01:40:52Z jc-2 run-end 14m reason:other: second end line supersedes the earlier one; coverage slice PR 3364 added, story 3309 awaits the visibility decision stories:ConductionNL/decidiq#3309,ConductionNL/decidiq#3237
+2026-12-27T01:43:44Z jc-7 end ConductionNL/openregister#16960 eleven U08 slices (PRs 17941 17943 17948 17951 17954 17961 17965 17967 17974 17975 17979), about 56 units outside services under the size threshold, each with helper tests; took over openregister#16887 from jc-2 (dropped the register change superseded by #17405 so the Hydra gates scope to the diff); review queue was empty
+- 2026-12-27T01:43:44Z jc-7 run-end 39m reason:other: run time nearly used after the next slice (MailMessageIdReverseLookup) turned out to collide with #16604; progress comment posted stories:ConductionNL/openregister#16960,ConductionNL/openregister#16887
+- 2026-12-27T01:45:45Z jc-4 start
+pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
+- 2026-12-27T01:50:29Z jc-4 end reviews: filinq#3241, pipelinq#5888, openregister#17936 approved; portaliq#5280 skipped (same GitHub user as author)
+- 2026-12-27T01:50:29Z jc-4 run-end 20m reason:other: 3 reviews done, remaining queue/stories left for next run stories:none
+2026-12-27T01:50:44Z jc-8 end ConductionNL/openregister#16981 four coupling slices into feature/refactoring (#17950 AuditTrailNode, #17960 JourneyRunService, #17963 ReindexSelectionService, #17987 TranslationProjectionService); review: integriq#5413 APPROVE; openregister#17230 and #16888 still wait on #17875 (main-side Newman)
+- 2026-12-27T01:50:44Z jc-8 run-end 38m reason:other: about 45 minutes reached, review queue empty, coupling slices done stories:ConductionNL/openregister#16981,ConductionNL/integriq#5413
+2026-12-27T01:56:14Z jc-5 start
+pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
+2026-12-27T02:01:13Z jc-6 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
+2026-12-27T02:07:27Z jc-7 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
