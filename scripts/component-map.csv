@@ -3862,6 +3862,7 @@ Service/ShippedBaseline/ShippedConflictServiceInterface.php,5,Service,Configurat
 Service/ShippedBaseline/ShippedConfigurationGuard.php,329,Service,Configuration,Configuration/Service/ShippedBaseline/ShippedConfigurationGuard.php,0,,Configuration
 Service/ShippedBaseline/ShippedAuditRow.php,,Service,,,,,Configuration
 Service/ShippedBaseline/ShippedAuditTrail.php,,Service,,,,,Configuration
+Service/ShippedBaseline/ShippedPartReset.php,,Service,,,,,Configuration
 Service/Survey/SurveyExportShaper.php,57,Service,Work,Work/Service/Survey/SurveyExportShaper.php,0,,Processes
 Service/Survey/SurveyPlace.php,51,Service,Work,Work/Service/Survey/SurveyPlace.php,0,,Processes
 Service/Survey/SurveyRecords.php,90,Service,Work,Work/Service/Survey/SurveyRecords.php,0,,Processes

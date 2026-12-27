@@ -174,13 +174,7 @@ class ShippedConflictServiceTest extends TestCase {
 
 		$parts = new DescriptorParts();
 		$comparator = new DivergenceComparator(parts: $parts);
-		$guard = new ShippedConfigurationGuard(
-			baselines: $store,
-			merge: new GuardedDescriptorMerge(parts: $parts, comparator: $comparator),
-			comparator: $comparator,
-			trail: new ShippedAuditTrail(audit: $audit, session: $session, logger: $this->createMock(LoggerInterface::class)),
-			logger: $this->createMock(LoggerInterface::class)
-		);
+		$trail = new ShippedAuditTrail(audit: $audit, session: $session, logger: $this->createMock(LoggerInterface::class));
 
 		$schemas = $this->createMock(SchemaMapper::class);
 		$schemas->method('find')->willReturnCallback(
@@ -199,7 +193,7 @@ class ShippedConflictServiceTest extends TestCase {
 			}
 		);
 
-		return new ShippedConflictService(schemas: $schemas, baselines: $store, guard: $guard, session: $session);
+		return new ShippedConflictService(schemas: $schemas, baselines: $store, trail: $trail, session: $session);
 	}//end service()
 
 	/**
