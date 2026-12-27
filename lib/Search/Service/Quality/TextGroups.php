@@ -138,6 +138,22 @@ final class TextGroups {
 		$this->checkedThreshold(threshold: $threshold);
 		$this->comparisons = 0;
 
+		$clusters = self::clustersOf(parents: $this->linkedParents(files: $files, threshold: $threshold));
+		$groups   = array_map(fn (array $members): array => $this->describe(files: $files, members: $members), $clusters);
+		usort($groups, static fn (array $left, array $right): int => $left['representative'] <=> $right['representative']);
+
+		return $groups;
+	}//end group()
+
+	/**
+	 * Compare every candidate pair and link the ones at least the threshold alike, counting the comparisons.
+	 *
+	 * @param array<int, array{signature: list<int>, textSha256: string, created: DateTimeInterface|null}> $files     The signed files, keyed by file id.
+	 * @param float                                                                                         $threshold The threshold.
+	 *
+	 * @return array<int, int> The union-find parents of every linked file.
+	 */
+	private function linkedParents(array $files, float $threshold): array {
 		$parents = [];
 		foreach ($this->candidatePairs(files: $files) as [$first, $second]) {
 			$this->comparisons++;
@@ -146,16 +162,24 @@ final class TextGroups {
 			}
 		}
 
+		return $parents;
+	}//end linkedParents()
+
+	/**
+	 * The linked files, gathered per root.
+	 *
+	 * @param array<int, int> $parents The union-find parents.
+	 *
+	 * @return list<list<int>> The file ids of each cluster.
+	 */
+	private static function clustersOf(array $parents): array {
 		$clusters = [];
 		foreach (array_keys($parents) as $fileId) {
 			$clusters[self::find(parents: $parents, fileId: $fileId)][] = $fileId;
 		}
 
-		$groups = array_map(fn (array $members): array => $this->describe(files: $files, members: $members), array_values($clusters));
-		usort($groups, static fn (array $left, array $right): int => $left['representative'] <=> $right['representative']);
-
-		return $groups;
-	}//end group()
+		return array_values($clusters);
+	}//end clustersOf()
 
 	/**
 	 * How many pairs the last group() call compared.
