@@ -833,3 +833,4 @@ pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=prese
 pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-27T10:05:48Z rc-6 end ConductionNL/hydra#872 gate-123 fix pushed (0b0e43bc) on integriq#5499
 - 2026-12-27T10:05:48Z rc-6 run-end 25m reason:other: context kept short, one story advanced stories:ConductionNL/hydra#872
+2026-12-27T10:10:22Z rc-7 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
