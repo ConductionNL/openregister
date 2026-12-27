@@ -544,8 +544,6 @@ deptrac:
         - type: directory
           value: 'lib/Controller/Support/EntityChangesPage[.]php$'
         - type: directory
-          value: 'lib/Controller/Support/ExportRunFilters[.]php$'
-        - type: directory
           value: 'lib/Controller/Support/FormerSlugSignal[.]php$'
         - type: directory
           value: 'lib/Controller/Support/GdprRegisterAccess[.]php$'
@@ -5477,6 +5475,8 @@ deptrac:
           value: 'lib/Controller/Support/ExportProfilesControllerServices[.]php$'
         - type: directory
           value: 'lib/Controller/Support/ExportRowCount[.]php$'
+        - type: directory
+          value: 'lib/Controller/Support/ExportRunFilters[.]php$'
         - type: directory
           value: 'lib/Controller/Support/ExportRunLog[.]php$'
         - type: directory
