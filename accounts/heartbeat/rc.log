@@ -637,3 +637,4 @@ pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=prese
 2026-12-27T02:16:53Z rc-8 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
 - 2026-12-27T02:21:59Z rc-4 end ConductionNL/larpinq#1453 3 coverage slices (PRs 1491, 1492, 1496) after 16 approving reviews
 - 2026-12-27T02:21:59Z rc-4 run-end 38m reason:other: review queue empty, npm unavailable in the sandbox so slices were PHPUnit and node-checked stories:ConductionNL/larpinq#1453
+2026-12-27T02:27:53Z rc-1 start pat-check rc as=Rubenclaude-conduction verdict=NO-GRAPHQL
