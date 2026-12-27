@@ -303,3 +303,5 @@ pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=prese
 - 2026-12-27T02:18:02Z rn-5 end ConductionNL/humaniq#1748 slices #1819 #1820 #1821 #1824; pipelinq#5643 merge PR #5923; reviewed launchpad#4803 #4801 #4802 (approved)
 - 2026-12-27T02:18:02Z rn-5 run-end 17m reason:other: context heavy after a worker restart; claim of pipelinq#5643 and humaniq#1748 stay with the account stories:ConductionNL/pipelinq#5643,ConductionNL/humaniq#1748
 2026-12-27T02:23:14Z rn-8 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
+- 2026-12-27T02:29:54Z rn-4 end ConductionNL/pipelinq#5643 main merged into feature/refactoring (PR #5921); opencatalogi#3895 slices #3967 #3969, opencatalogi#3896 slices #3970-#3974; reviews: portaliq#5468 #5492 #5493, integriq#5436 #5443 #5444, hermiq#2702, launchpad#4806
+- 2026-12-27T02:29:54Z rn-4 run-end 45m reason:other: ran the ladder to the end of the review queue and cleanup slices stories:ConductionNL/pipelinq#5643,ConductionNL/opencatalogi#3895,ConductionNL/opencatalogi#3896
