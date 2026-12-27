@@ -48,7 +48,6 @@ use OCA\OpenRegister\Service\ConfigurationDeployment\DeploymentRecords;
 use OCA\OpenRegister\Service\ConfigurationDeployment\DeploymentService;
 use OCA\OpenRegister\Service\ConfigurationDeployment\DeploymentValues;
 use OCA\OpenRegister\Service\ConfigurationDeployment\SeedActionProviderRegistry;
-use OCA\OpenRegister\Service\ConfigurationDeployment\SettingsDomainMap;
 use OCA\OpenRegister\Service\ConfigurationDeployment\SettingsDraftGate;
 use OCA\OpenRegister\Service\ConfigurationService;
 use OCA\OpenRegister\Service\Configuration\CacheHandler as ConfigurationCacheHandler;
@@ -842,7 +841,6 @@ final class ConfigurationServiceFactories {
 		return new SettingsDraftGate(
 			drafts: $container->get(ConfigurationDraftService::class),
 			store: $container->get(ConfigurationValueStore::class),
-			domains: new SettingsDomainMap(),
 			appConfig: $container->get('OCP\IAppConfig'),
 			appName: 'openregister'
 		);
