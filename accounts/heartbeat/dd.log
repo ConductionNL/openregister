@@ -1524,3 +1524,6 @@ pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present
 2026-12-27T13:54:30Z dd-1 note the run-end line above says the 45 minutes were used; it was 40m, ended with under 5 minutes left after the last review
 2026-12-27T13:56:35Z dd-7 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-27T14:03:28Z dd-8 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-27T14:08:53Z dd-3 end ConductionNL/openregister#16983 NotificationsListenerRegistrar coupling 18->0 in #18839; reviewed #18837 and #18838 (both APPROVE)
+- 2026-12-27T14:08:53Z dd-3 run-end 42m reason:other: review queue taken by siblings, 45-minute budget nearly used stories:ConductionNL/openregister#16983
+2026-12-27T14:14:15Z dd-1 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL

@@ -862,3 +862,7 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 2026-12-27T13:58:26Z bb-3 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-27T14:03:59Z bb-4 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-27T14:07:14Z bb-4 run-end 5m reason:auto-mode-blocked-review-post stories:ConductionNL/portaliq#5257
+2026-12-27T14:11:36Z bb-5 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-27T14:12:23Z bb-8 end ConductionNL/openregister#17011 PR #18788 slice: TenantKeyService no longer exposed (head e6c9b7a7, 35,692 exposed lines); 13 reviews: approved pipelinq#6153 #6155 #6159 #6161 #6164 #6165 #6166 #6167 #6175 #6176, shillinq#4603, portaliq#5606, openregister#18498; FIXED portaliq#4847 (main merged into the promotion, two test conflicts); partial review openregister#16502 up to b9d7e6b2
+- 2026-12-27T14:12:23Z bb-8 run-end 40m reason:other: 45 minutes nearly used, review queue worked down stories:ConductionNL/openregister#17011,ConductionNL/portaliq#4847,ConductionNL/openregister#16502
+- 2026-12-27T14:16:10Z bb-5 run-end 30m reason:other: review post of openregister#16502 blocked by auto mode classifier, claim released stories:none
