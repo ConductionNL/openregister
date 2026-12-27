@@ -30,6 +30,7 @@ use OCA\OpenRegister\Kernel\Contracts\AppIdentity;
 use OCP\Files\AppData\IAppDataFactory;
 use OCP\Files\IAppData;
 use OCP\Files\NotFoundException;
+use OCP\Files\SimpleFS\ISimpleFile;
 use OCP\Files\SimpleFS\ISimpleFolder;
 
 /**
@@ -130,6 +131,17 @@ class DeferredEntryStore {
 			return null;
 		}
 
+		return self::consume(file: $file);
+	}//end take()
+
+	/**
+	 * Read an entry file and delete it, so an entry is taken once.
+	 *
+	 * @param ISimpleFile $file The entry file.
+	 *
+	 * @return array<string, mixed>|null The entry, or null when the file held no entry.
+	 */
+	private static function consume(ISimpleFile $file): ?array {
 		$entry = json_decode($file->getContent(), true);
 		$file->delete();
 
@@ -138,7 +150,7 @@ class DeferredEntryStore {
 		}
 
 		return $entry;
-	}//end take()
+	}//end consume()
 
 	/**
 	 * The folder the entries are kept in, created when absent.
