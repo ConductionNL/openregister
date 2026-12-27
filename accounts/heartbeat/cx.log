@@ -990,3 +990,4 @@ pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PA
 - 2026-12-27T09:53:06Z cx-8 run-end 39m reason:other: ladder worked through, review queue empty, next free slices too entangled with open PRs to start safely stories:ConductionNL/openregister#16986
 2026-12-27T10:04:40Z cx-1 end ConductionNL/openregister#16986 four slices: #18618 #18622 #18626 #18629; reviewed #18603 #18604 #18624
 - 2026-12-27T10:04:40Z cx-1 run-end 40m reason:story-done-next-taken stories:ConductionNL/openregister#16986
+2026-12-27T10:10:23Z cx-7 start pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
