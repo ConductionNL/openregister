@@ -1023,3 +1023,13 @@ pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=prese
 2026-12-27T18:02:56Z rc-6 start pat-check rc as=Rubenclaude-conduction verdict=NO-GRAPHQL
 2026-12-27T18:02:38Z rc-1 end ConductionNL/thematiq#3757 eleven coverage slice PRs (#3917, #3919-#3922, #3924-#3930), keepiq#2664 phpstan fix for promotion #2509; reviews approved: buildiq#2719, openregister#19003 #19013 #18508 #18524 #18500, dossiq#10641 #10642 #10644, launchpad#4911, portaliq#5645 #5646 #5497; accepted launchpad#4856
 - 2026-12-27T18:02:38Z rc-1 run-end 45m reason:other: review queue empty and remaining thematiq scenarios need browser tests stories:ConductionNL/thematiq#3757,ConductionNL/keepiq#2512
+2026-12-27T18:06:21Z rc-6 end ConductionNL/versioniq#1207 slice api-contract PR #1292; openregister#17232 set needs-ruben
+- 2026-12-27T18:06:21Z rc-6 run-end 33m reason:other: 5 min short of 45; slice done, no further buildable item picked stories:ConductionNL/versioniq#1207
+2026-12-27T18:10:01Z rc-7 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-27T18:19:29Z rc-3 end ConductionNL/shillinq#4223 slices: usage-metered-billing #4688, rate-card-management #4689, recurring-invoicing #4692 (accepted), payment-run-four-eyes #4693, delegate-signing #4698 and #4700, payment-control-guards #4706, purchase-requisition #4710, sms-reminders #4712, invoice-quick-draft #4715; story shillinq#4696 opened; reviews: shillinq#4574, openregister#16894 and #18487, larpinq#1541, portaliq#5628, keepiq#2658 and #2509 (FIXED), dossiq#10652 and #10653, planninq#1835
+- 2026-12-27T18:19:29Z rc-3 run-end 38m reason:other: used the time; review queue empty at the end, no ready story left that fits stories:ConductionNL/shillinq#4223,ConductionNL/shillinq#4696
+2026-12-27T18:17:07Z rc-8 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-27T18:25:38Z rc-8 end ConductionNL/keepiq#2456 reveal-once browser test on portaliq branch feature/2456/handover-reveal-e2e, not yet green (stack dev-login 404)
+- 2026-12-27T18:25:38Z rc-8 run-end 42m reason:other: time used, story continues on its branch stories:ConductionNL/keepiq#2456
+2026-12-27T18:22:44Z rc-7 end ConductionNL/portaliq#5380 log block unblocked: keepiq#2666 makes credentialLog a row action, #5632 hides the logged action from row buttons; render still open (portal password)
+- 2026-12-27T18:22:44Z rc-7 run-end 12m reason:other: render needs a portal sign-in, claim kept stories:ConductionNL/portaliq#5380,ConductionNL/keepiq#2665
