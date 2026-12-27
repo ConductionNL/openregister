@@ -9,6 +9,7 @@
 import {
 	codedConfigFrom,
 	conceptsAnnotation,
+	conceptTreeParams,
 	helpAnnotation,
 	helpTextsFrom,
 } from './codeListAnnotations.js'
@@ -113,5 +114,32 @@ describe('codeListAnnotations', () => {
 		expect(helpAnnotation(' Hulp ', '')).toEqual({ nl: 'Hulp' })
 		expect(helpAnnotation('', ' Help ')).toEqual({ en: 'Help' })
 		expect(helpAnnotation('  ', undefined)).toBeUndefined()
+	})
+
+	it('builds the tree query with only the options that are set', () => {
+		expect(
+			conceptTreeParams({
+				scheme: ' https://example.org/scheme ',
+				store: 'notation',
+				branch: ' b1 ',
+				maxDepth: 0,
+				leafOnly: true,
+				allowDeprecated: false,
+			}).toString(),
+		).toBe(
+			'scheme=https%3A%2F%2Fexample.org%2Fscheme&tree=1&branch=b1&store=notation&maxDepth=0&leafOnly=true',
+		)
+		expect(
+			conceptTreeParams({
+				scheme: 's',
+				store: '',
+				maxDepth: '',
+				allowDeprecated: true,
+			}).toString(),
+		).toBe('scheme=s&tree=1&allowDeprecated=true')
+	})
+
+	it('builds no tree query without a scheme', () => {
+		expect(conceptTreeParams({ scheme: ' ' })).toBeNull()
 	})
 })

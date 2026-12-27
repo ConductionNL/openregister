@@ -1026,6 +1026,7 @@ import { fetchSchemaIndexes } from '../../services/schemaIndexes.js'
 import {
 	codedConfigFrom,
 	conceptsAnnotation,
+	conceptTreeParams,
 	helpAnnotation,
 	helpTextsFrom,
 } from './codeListAnnotations.js'
@@ -2082,42 +2083,13 @@ export default {
 		 * @spec openspec/specs/skos-concept-registers/spec.md
 		 */
 		async loadConceptTree() {
-			const scheme = (this.codedConfig.scheme || '').trim()
-			if (!scheme) return
+			const params = conceptTreeParams(this.codedConfig)
+			if (!params) return
 
 			this.treeLoading = true
 			this.treeError = ''
-
-			const params = new URLSearchParams({ scheme, tree: '1' })
-			if (this.codedConfig.branch)
-				params.set('branch', this.codedConfig.branch.trim())
-			if (this.codedConfig.store) params.set('store', this.codedConfig.store)
-			if (
-				this.codedConfig.maxDepth !== ''
-				&& this.codedConfig.maxDepth !== null
-				&& this.codedConfig.maxDepth !== undefined
-			) {
-				params.set('maxDepth', String(this.codedConfig.maxDepth))
-			}
-			if (this.codedConfig.leafOnly) params.set('leafOnly', 'true')
-			if (this.codedConfig.allowDeprecated)
-				params.set('allowDeprecated', 'true')
-
 			try {
-				const response = await fetch(
-					`/index.php/apps/openregister/api/v1/vocabulary/options?${params.toString()}`,
-					{ headers: { Accept: 'application/json' } },
-				)
-				if (!response.ok) {
-					this.conceptTree = []
-					this.treeError = t(
-						'openregister',
-						'That concept scheme could not be read. Check the URI.',
-					)
-					return
-				}
-				const body = await response.json()
-				this.conceptTree = body.tree || []
+				await this.readConceptTree(params)
 			} catch (err) {
 				this.conceptTree = []
 				this.treeError = String(err)
@@ -2125,6 +2097,29 @@ export default {
 				this.treeLoading = false
 				this.treeLoaded = true
 			}
+		},
+
+		/**
+		 * Read the scheme's hierarchy through the options endpoint into the form.
+		 *
+		 * @param {URLSearchParams} params The tree query.
+		 * @return {Promise<void>}
+		 * @spec openspec/specs/skos-concept-registers/spec.md
+		 */
+		async readConceptTree(params) {
+			const response = await fetch(
+				`/index.php/apps/openregister/api/v1/vocabulary/options?${params.toString()}`,
+				{ headers: { Accept: 'application/json' } },
+			)
+			if (!response.ok) {
+				this.conceptTree = []
+				this.treeError = t(
+					'openregister',
+					'That concept scheme could not be read. Check the URI.',
+				)
+				return
+			}
+			this.conceptTree = (await response.json()).tree || []
 		},
 
 		/**

@@ -158,3 +158,49 @@ export function helpAnnotation(nl, en) {
 	assignIf(help, 'en', trimmed(en) || undefined)
 	return Object.keys(help).length ? help : undefined
 }
+
+/**
+ * The maximum depth as a query value, or undefined when it is empty.
+ *
+ * @param {string|number|null|undefined} depth The form value.
+ * @return {string|undefined}
+ */
+function depthParam(depth) {
+	const value = depthText(depth)
+	return value === '' ? undefined : value
+}
+
+/**
+ * The tree read's optional query values, in the order they are sent.
+ *
+ * @param {object} config The form's code-list configuration.
+ * @return {object}
+ */
+function treeOptions(config) {
+	const options = {}
+	assignIf(options, 'branch', trimmedIfSet(config.branch))
+	assignIf(options, 'store', config.store || undefined)
+	assignIf(options, 'maxDepth', depthParam(config.maxDepth))
+	assignIf(options, 'leafOnly', config.leafOnly ? 'true' : undefined)
+	assignIf(options, 'allowDeprecated', config.allowDeprecated ? 'true' : undefined)
+	return options
+}
+
+/**
+ * The query for reading the scheme's hierarchy with the declaration as written
+ * in the form, or null without a scheme.
+ *
+ * @param {object} config The form's code-list configuration.
+ * @return {URLSearchParams|null}
+ */
+export function conceptTreeParams(config) {
+	const scheme = trimmed(config.scheme)
+	if (!scheme) {
+		return null
+	}
+	const params = new URLSearchParams({ scheme, tree: '1' })
+	for (const [key, value] of Object.entries(treeOptions(config))) {
+		params.set(key, value)
+	}
+	return params
+}
