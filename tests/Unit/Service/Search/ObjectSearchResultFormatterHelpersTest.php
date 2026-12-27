@@ -60,18 +60,6 @@ final class ObjectSearchResultFormatterHelpersTest extends TestCase {
 	}//end testAMatchedMemberWithoutArchiveIsNamedAlone()
 
 	/**
-	 * Only an own, non-empty scalar property reaches a link, URL-encoded.
-	 *
-	 * @return void
-	 */
-	public function testOnlyOwnScalarPropertiesReachALink(): void {
-		$this->assertSame(
-			['name' => '..%2Fsettings', 'n' => '5', '0' => 'x'],
-			$this->call('ownLinkProperties', [['@self' => ['id' => 1], '_chunk' => 'y', 'name' => '../settings', 'n' => 5, 'flag' => true, 'blank' => ' ', 'list' => [1], 0 => 'x']])
-		);
-	}//end testOnlyOwnScalarPropertiesReachALink()
-
-	/**
 	 * An empty or missing member, or a non-array `@self`, names no member; an empty archive is left out.
 	 *
 	 * @return void

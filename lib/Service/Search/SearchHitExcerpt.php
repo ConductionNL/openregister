@@ -194,6 +194,8 @@ final class SearchHitExcerpt {
 	 * @param string $key The property name.
 	 *
 	 * @return bool
+	 *
+	 * @spec openspec/specs/unified-search-provider/spec.md
 	 */
 	public function isOwnKey(string $key): bool {
 		return $key !== '@self' && str_starts_with($key, '_') === false;
