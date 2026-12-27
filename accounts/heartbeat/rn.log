@@ -431,3 +431,5 @@ pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=prese
 - 2026-12-27T08:38:55Z rn-6 run-end 34m reason:other: review claims slow and contested at the end, remaining queue taken by siblings stories:ConductionNL/.github#1274
 2026-12-27T08:40:11Z rn-2 start
 pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
+2026-12-27T08:57:37Z rn-8 end ConductionNL/shillinq#4559 InvoiceBatch site fixed on draft #4562 (16/30); reviews: approved openregister#18321, pipelinq#5988, shillinq#4516, pipelinq#5990, openregister#16941; changes on phpunit-13 bumps stackiq#2929, shillinq#4137, pipelinq#5507, openregister#16799
+- 2026-12-27T08:57:37Z rn-8 run-end 39m reason:other: 45-minute budget used stories:ConductionNL/shillinq#4559
