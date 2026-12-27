@@ -11,7 +11,7 @@ Usage: annot2attr.py FILE...   (rewrites in place, prints what it did)
 import re
 import sys
 
-BEHAVIOUR = {'test', 'dataProvider', 'testWith', 'depends', 'group', 'runInSeparateProcess', 'preserveGlobalState'}
+BEHAVIOUR = {'test', 'dataProvider', 'testWith', 'depends', 'group', 'runInSeparateProcess', 'runTestsInSeparateProcesses', 'preserveGlobalState'}
 ALL = BEHAVIOUR | {'covers', 'coversDefaultClass', 'coversNothing', 'uses'}
 TAG = re.compile(r'^(\s*)\*\s*@(' + '|'.join(sorted(ALL, key=len, reverse=True)) + r')\b[ \t]*(.*)$')
 DECL = re.compile(r'^(\s*)(?:#\[.*\]\s*$|(?:(?:final|abstract|readonly|public|protected|private|static)\s+)*(class|function)\s+(\w+))')
@@ -64,6 +64,8 @@ def convert(path):
                 if rest:
                     block[n] = f"{m.group(1)}* {rest}"
                     drop.discard(n)
+            elif name == 'runTestsInSeparateProcesses':
+                attrs.append(("RunTestsInSeparateProcesses", "#[RunTestsInSeparateProcesses]"))
             elif name == 'runInSeparateProcess':
                 attrs.append(("RunInSeparateProcess", "#[RunInSeparateProcess]"))
             elif name == 'preserveGlobalState':
