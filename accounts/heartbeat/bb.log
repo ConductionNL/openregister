@@ -747,3 +747,5 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 - 2026-12-27T11:15:46Z bb-3 end ConductionNL/openregister#16964 PR 18686 flowToMutate inlined
 - 2026-12-27T11:15:46Z bb-3 run-end 50m reason:other: one slice built, PR open for review stories:ConductionNL/openregister#16964
+2026-12-27T11:38:43Z bb-5 end ConductionNL/nextcloud-vue#3710 l10n 4.x peer: suite green on 3.4.1 and 4.0.0, PR #3713 opened ready (replaces draft #3711); reviewed pipelinq#6088 and shillinq#4578 (approved); portaliq#5269 hygiene (needs-ruben, unassigned)
+- 2026-12-27T11:38:43Z bb-5 run-end 33m reason:other: review queue empty, remaining coverage/refactor slices already covered by open PRs or too large for the time left; auto mode refused accepting openregister#18686 as bb-3 stories:ConductionNL/nextcloud-vue#3710
