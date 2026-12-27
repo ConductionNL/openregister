@@ -96,19 +96,42 @@ class BrpMockRegister {
 	public static function haalCentraalShape(array $person): array {
 		$shaped = [
 			'burgerservicenummer' => (string)($person['burgerservicenummer'] ?? ''),
-			'naam' => array_filter(
-				[
-					'voornamen' => ($person['voornamen'] ?? null),
-					'voorvoegsel' => ($person['voorvoegsel'] ?? null),
-					'geslachtsnaam' => ($person['geslachtsnaam'] ?? null),
-				],
-				static fn ($value): bool => is_string($value) === true && $value !== ''
-			),
+			'naam' => self::naamShape(person: $person),
 			'verblijfplaats' => self::placeShape(place: ($person['verblijfplaats'] ?? [])),
 			'partners' => array_values(array_filter((array)($person['partners'] ?? []), 'is_array')),
 			'kinderen' => array_values(array_filter((array)($person['kinderen'] ?? []), 'is_array')),
 		];
 
+		return self::withBirthAndDeath(shaped: $shaped, person: $person);
+	}//end haalCentraalShape()
+
+	/**
+	 * A person's name parts that are set, in the Haal Centraal `naam` shape.
+	 *
+	 * @param array<string,mixed> $person The flat mock person.
+	 *
+	 * @return array<string,string>
+	 */
+	private static function naamShape(array $person): array {
+		return array_filter(
+			[
+				'voornamen' => ($person['voornamen'] ?? null),
+				'voorvoegsel' => ($person['voorvoegsel'] ?? null),
+				'geslachtsnaam' => ($person['geslachtsnaam'] ?? null),
+			],
+			static fn ($value): bool => is_string($value) === true && $value !== ''
+		);
+	}//end naamShape()
+
+	/**
+	 * The shaped person with its birth date and death, when the mock person has them.
+	 *
+	 * @param array<string,mixed> $shaped The shaped person so far.
+	 * @param array<string,mixed> $person The flat mock person.
+	 *
+	 * @return array<string,mixed>
+	 */
+	private static function withBirthAndDeath(array $shaped, array $person): array {
 		$birth = ($person['geboortedatum'] ?? null);
 		if (is_string($birth) === true && $birth !== '') {
 			$shaped['geboorte'] = ['datum' => ['datum' => $birth]];
@@ -119,7 +142,7 @@ class BrpMockRegister {
 		}
 
 		return $shaped;
-	}//end haalCentraalShape()
+	}//end withBirthAndDeath()
 
 	/**
 	 * A flat mock address with the HaalCentraal `verblijfadres` beside it.
@@ -142,7 +165,20 @@ class BrpMockRegister {
 			return $place;
 		}
 
-		$place['verblijfadres'] = array_filter(
+		$place['verblijfadres'] = self::verblijfadresOf(place: $place);
+
+		return $place;
+	}//end placeShape()
+
+	/**
+	 * The set address parts of a flat place, in the Haal Centraal `verblijfadres` shape.
+	 *
+	 * @param array<string,mixed> $place The flat place, with a street.
+	 *
+	 * @return array<string,mixed>
+	 */
+	private static function verblijfadresOf(array $place): array {
+		return array_filter(
 			[
 				'officieleStraatnaam' => $place['straat'],
 				'korteStraatnaam' => $place['straat'],
@@ -154,9 +190,7 @@ class BrpMockRegister {
 			],
 			static fn ($value): bool => $value !== null && $value !== ''
 		);
-
-		return $place;
-	}//end placeShape()
+	}//end verblijfadresOf()
 
 	/**
 	 * The mock object of one BSN, or null.
@@ -179,7 +213,19 @@ class BrpMockRegister {
 			_multitenancy: false
 		);
 
-		foreach (($found['results'] ?? $found) as $entity) {
+		return self::matching(found: ($found['results'] ?? $found), bsn: $bsn);
+	}//end objectFor()
+
+	/**
+	 * The data of the first found object whose BSN is the one asked for, or null.
+	 *
+	 * @param iterable<mixed> $found The found objects.
+	 * @param string          $bsn   The BSN.
+	 *
+	 * @return array<string,mixed>|null
+	 */
+	private static function matching(iterable $found, string $bsn): array|null {
+		foreach ($found as $entity) {
 			if ($entity instanceof ObjectEntity === true) {
 				$data = $entity->getObject();
 				if ((string)($data['burgerservicenummer'] ?? '') === $bsn) {
@@ -189,5 +235,5 @@ class BrpMockRegister {
 		}
 
 		return null;
-	}//end objectFor()
+	}//end matching()
 }//end class
