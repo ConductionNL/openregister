@@ -1204,46 +1204,85 @@ class CredentialBrokerService implements CredentialBrokerInterface, CredentialBr
 		// to '', which the empty-secret branch below already treats as
 		// "metadata only, no vault write".
 		$secret = $this->trimmedSecret(secret: $options->secret());
+		$this->assertOutsideMintable(data: $data, secret: $secret);
 
-		// An outside credential holds no secret here, and must name a vault connection
-		// of its own organisation or owner (credential-outside-vault-reference 1.2).
-		if (OutsideCustody::isOutside(data: $data) === true) {
-			if ($this->outbound->tokens->outsideCustody === null) {
-				throw new InvalidArgumentException(message: 'Outside vault credentials are not available on this instance');
-			}
-
-			$this->outbound->tokens->outsideCustody->assertMintable(data: $data, secret: $secret);
+		$saved = $this->savedCredential(data: $data);
+		if ($secret === null || $secret === '') {
+			return $saved;
 		}
 
-		// Persist the credential-metadata object in system context. Mint is a trusted,
-		// caller-authorized operation ("authorization is the caller's" — the controller
-		// runs the provider-catalogue + organisation-admin gate; a repair-step migration
-		// is itself system-trusted), so the write MUST NOT be re-gated by RBAC here.
-		// Without `_rbac: false` a SESSIONLESS caller (an occ/repair migration folding an
-		// inline source secret into the broker) fails the create with NotAuthorizedException
-		// — the write ran as the anonymous principal. This mirrors the rollback delete
-		// below, which already bypasses RBAC for exactly this reason.
-		$saved = $this->sources->objectService->saveObject(
+		$this->storeMintedSecret(uuid: (string)$saved->getUuid(), options: $options);
+
+		return $saved;
+	}//end mintCredential()
+
+	/**
+	 * Refuses to mint an outside credential this instance cannot hold or that names a vault connection it may not use.
+	 *
+	 * An outside credential holds no secret here, and must name a vault connection
+	 * of its own organisation or owner (credential-outside-vault-reference 1.2).
+	 *
+	 * @param array<string, mixed> $data   The credential's metadata.
+	 * @param string|null          $secret The trimmed secret, if any.
+	 *
+	 * @return void
+	 *
+	 * @throws InvalidArgumentException When outside vault credentials are unavailable or the reference is not mintable.
+	 */
+	private function assertOutsideMintable(array $data, #[\SensitiveParameter] ?string $secret): void {
+		if (OutsideCustody::isOutside(data: $data) === false) {
+			return;
+		}
+
+		if ($this->outbound->tokens->outsideCustody === null) {
+			throw new InvalidArgumentException(message: 'Outside vault credentials are not available on this instance');
+		}
+
+		$this->outbound->tokens->outsideCustody->assertMintable(data: $data, secret: $secret);
+	}//end assertOutsideMintable()
+
+	/**
+	 * Persists the credential-metadata object in system context.
+	 *
+	 * Mint is a trusted, caller-authorized operation ("authorization is the caller's" — the
+	 * controller runs the provider-catalogue + organisation-admin gate; a repair-step migration
+	 * is itself system-trusted), so the write MUST NOT be re-gated by RBAC here. Without
+	 * `_rbac: false` a SESSIONLESS caller (an occ/repair migration folding an inline source
+	 * secret into the broker) fails the create with NotAuthorizedException — the write ran as
+	 * the anonymous principal. This mirrors the rollback delete in discardOrphanedCredential,
+	 * which bypasses RBAC for exactly this reason.
+	 *
+	 * @param array<string, mixed> $data The credential's metadata.
+	 *
+	 * @return ObjectEntity The saved credential object.
+	 */
+	private function savedCredential(array $data): ObjectEntity {
+		return $this->sources->objectService->saveObject(
 			object: $data,
 			options: new ObjectSaveOptions(target: new ObjectFindTarget(register: self::REGISTER, schema: self::SCHEMA)),
 			_rbac: false,
 			_multitenancy: false
 		);
+	}//end savedCredential()
 
-		$uuid = (string)$saved->getUuid();
-		if ($secret === null || $secret === '') {
-			return $saved;
-		}
-
+	/**
+	 * Writes a minted credential's secret to the vault, discarding the credential object when that fails.
+	 *
+	 * @param string                $uuid    The saved credential's UUID.
+	 * @param CredentialMintOptions $options The mint options, carrying the secret and the scope.
+	 *
+	 * @return void
+	 *
+	 * @throws Throwable The vault's failure, after the orphaned credential object is removed.
+	 */
+	private function storeMintedSecret(string $uuid, #[\SensitiveParameter] CredentialMintOptions $options): void {
 		try {
-			$this->sources->credentialStore->put($uuid, $secret, self::mintScope(options: $options));
+			$this->sources->credentialStore->put($uuid, (string)$this->trimmedSecret(secret: $options->secret()), self::mintScope(options: $options));
 		} catch (Throwable $e) {
 			$this->discardOrphanedCredential(uuid: $uuid);
 			throw $e;
 		}
-
-		return $saved;
-	}//end mintCredential()
+	}//end storeMintedSecret()
 
 	/**
 	 * The credential object a mint persists, validated.
