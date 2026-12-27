@@ -860,3 +860,5 @@ pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PA
 2026-12-27T04:10:28Z cx-7 start pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
 2026-12-27T04:14:06Z cx-3 end ConductionNL/openregister#16965 four U13 interfacing slices as PRs #18220 #18226 #18248 #18249; reviewed #17974 (APPROVE), #17984 (FIXED: wiring test ids), #17886 (FIXED: merge conflict); #17404 still waits on #17875
 - 2026-12-27T04:14:06Z cx-3 run-end 35m reason:other: review queue empty and remaining U13 candidates are cross-app APIs (hermiq, integriq, dossiq) or pinned signatures; findings recorded on #16965 stories:ConductionNL/openregister#16965,ConductionNL/openregister#17404
+2026-12-27T04:25:48Z cx-1 start
+pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
