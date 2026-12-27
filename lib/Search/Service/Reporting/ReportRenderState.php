@@ -52,17 +52,29 @@ final class ReportRenderState {
 	private array $totals = [];
 
 	/**
+	 * Orders sections and limits them to the keys of another.
+	 *
+	 * @var ReportSectionWithin
+	 */
+	private readonly ReportSectionWithin $within;
+
+	/**
+	 * Constructor.
+	 */
+	public function __construct() {
+		$this->within = new ReportSectionWithin();
+	}//end __construct()
+
+	/**
 	 * The positions of the sections in the order they are computed.
 	 *
 	 * @param array<int, array<string, mixed>> $sections The template's sections.
 	 *
 	 * @return list<int> The positions.
-	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess) ReportSectionWithin is a stateless function class.
 	 * @throws \InvalidArgumentException When a `within`, expression or `keep` cannot be met.
 	 */
 	public function order(array $sections): array {
-		return ReportSectionWithin::computingOrder(sections: $sections);
+		return $this->within->computingOrder(sections: $sections);
 	}//end order()
 
 	/**
@@ -81,14 +93,12 @@ final class ReportRenderState {
 	 * @param array<string, mixed> $data    Its data.
 	 *
 	 * @return array<string, mixed> The data.
-	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess) ReportSectionWithin is a stateless function class.
 	 * @throws \InvalidArgumentException When a `keep` bound is not a computed total.
 	 */
 	public function settle(array $section, array $data): array {
 		$within = ($section['within'] ?? null);
 		if (is_string($within) === true) {
-			$data = ReportSectionWithin::limited(data: $data, keys: ($this->keys[$within] ?? []));
+			$data = $this->within->limited(data: $data, keys: ($this->keys[$within] ?? []));
 		}
 
 		$data = (new ReportSectionKeep(totals: $this->totals))->apply(section: $section, data: $data);
@@ -104,8 +114,6 @@ final class ReportRenderState {
 	 * @param array<string, mixed> $data    Its data.
 	 *
 	 * @return void
-	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess) ReportSectionWithin is a stateless function class.
 	 */
 	private function remember(array $section, array $data): void {
 		$key = ($section['key'] ?? null);
@@ -117,7 +125,7 @@ final class ReportRenderState {
 			$this->totals[$key] = ($data['groups'][0]['value'] ?? 0);
 		}
 
-		$this->keys[$key] = ReportSectionWithin::keysOf(data: $data);
+		$this->keys[$key] = $this->within->keysOf(data: $data);
 		$this->sets[$key] = ['within' => count($this->keys[$key]), 'groups' => count((array)($data['groups'] ?? []))];
 	}//end remember()
 }//end class
