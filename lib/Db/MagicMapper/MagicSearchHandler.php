@@ -1406,6 +1406,8 @@ class MagicSearchHandler implements MagicFacetQueryInterface {
 	 *                              which is how the facet paths carry it.
 	 *
 	 * @return IQueryBuilder QueryBuilder with all filters applied.
+	 *
+	 * @spec openspec/specs/zoeken-filteren/spec.md
 	 */
 	#[\Override]
 	public function buildFilteredQuery(array $query, MagicReadTable $table): IQueryBuilder {
@@ -1417,22 +1419,32 @@ class MagicSearchHandler implements MagicFacetQueryInterface {
 		$queryBuilder = $this->core->db->getQueryBuilder();
 		$queryBuilder->from((string) $table->tableName, 't');
 
-		// The register falls back to the query's reserved `register` key, for
-		// the access-control filter and the related-row filter alike.
-		$run = new TableFilterRun(
-			qb: $queryBuilder,
-			query: $query,
-			table: new MagicReadTable(
-				schema: $schema,
-				registerId: ($table->registerId ?? $this->registerIdFromQuery(query: $query)),
-				tableName: $table->tableName
-			)
-		);
-
+		$run = new TableFilterRun(qb: $queryBuilder, query: $query, table: $this->withQueryRegister(table: $table, query: $query));
 		$this->applyAllFilters(run: $run, posture: $this->readPostureOf(query: $query, schema: $schema));
 
 		return $queryBuilder;
 	}//end buildFilteredQuery()
+
+	/**
+	 * The table with its register filled in from the query when it has none.
+	 *
+	 * The register falls back to the query's reserved `register` key, for the
+	 * access-control filter and the related-row filter alike.
+	 *
+	 * @param MagicReadTable $table The table to query, possibly without a register.
+	 * @param array          $query The search parameters.
+	 *
+	 * @return MagicReadTable The same table, with the query's register when it had none.
+	 *
+	 * @spec openspec/specs/zoeken-filteren/spec.md
+	 */
+	private function withQueryRegister(MagicReadTable $table, array $query): MagicReadTable {
+		return new MagicReadTable(
+			schema: $table->schema,
+			registerId: ($table->registerId ?? $this->registerIdFromQuery(query: $query)),
+			tableName: $table->tableName
+		);
+	}//end withQueryRegister()
 
 	/**
 	 * Refuse a query that filters or sorts on a value the caller may not read in the clear.
