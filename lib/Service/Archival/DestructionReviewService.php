@@ -284,7 +284,7 @@ class DestructionReviewService implements DestructionReviewServiceInterface, Des
 		}
 
 		$found = $this->conflicts->forEntry(entryUuid: $entryUuid);
-		if ($found['conflicts'] === [] && $found['truncated'] === false) {
+		if (self::hasConflicts(found: $found) === false) {
 			return [];
 		}
 
@@ -294,6 +294,17 @@ class DestructionReviewService implements DestructionReviewServiceInterface, Des
 
 		return $found['conflicts'];
 	}//end assertConflictsAcknowledged()
+
+	/**
+	 * Whether a conflict lookup found any conflict, or more than it listed.
+	 *
+	 * @param array{conflicts: array, truncated: bool} $found The lookup result.
+	 *
+	 * @return bool
+	 */
+	private static function hasConflicts(array $found): bool {
+		return $found['conflicts'] !== [] || $found['truncated'] !== false;
+	}//end hasConflicts()
 
 	/**
 	 * Record one decided entry in the list's one decision history.
