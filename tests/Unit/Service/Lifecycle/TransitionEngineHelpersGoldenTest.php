@@ -194,7 +194,7 @@ final class TransitionEngineHelpersGoldenTest extends TestCase {
 		$object->setRegister('17');
 		$object->setSchema('116');
 
-		$announcer = (new ReflectionProperty(TransitionEngine::class, 'announcer'))->getValue($this->engine());
+		$announcer = (new ReflectionProperty(TransitionEngine::class, 'parts'))->getValue($this->engine())->announcer;
 		$scope = (new ReflectionProperty(TransitionAnnouncer::class, 'scope'))->getValue($announcer)->of($object);
 
 		$this->assertSame(['register' => '17', 'schema' => '116'], ['register' => $scope->register, 'schema' => $scope->schema]);

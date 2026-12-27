@@ -88,25 +88,11 @@ class TransitionEngine implements TransitionEngineInterface {
 	private readonly SchemaMapperInterface $schemaMapper;
 
 	/**
-	 * Dispatches ObjectTransitionedEvent for a committed move.
-	 *
-	 * @var TransitionAnnouncer
-	 */
-	private readonly TransitionAnnouncer $announcer;
-
-	/**
 	 * Resolves the acting user.
 	 *
 	 * @var IUserSession
 	 */
 	private readonly IUserSession $userSession;
-
-	/**
-	 * Whether the caller holds an action on an object.
-	 *
-	 * @var LifecycleCallerPermission
-	 */
-	private readonly LifecycleCallerPermission $permission;
 
 	/**
 	 * Logger for post-commit listener failures.
@@ -116,18 +102,11 @@ class TransitionEngine implements TransitionEngineInterface {
 	private readonly LoggerInterface $logger;
 
 	/**
-	 * The schema's own words for a declared action, in the reader's language.
+	 * The parts the engine hands its jobs to.
 	 *
-	 * @var LifecycleActionWords
+	 * @var TransitionEngineParts
 	 */
-	private readonly LifecycleActionWords $actionWords;
-
-	/**
-	 * A transition's declared `inputs`: published, and enforced on a move.
-	 *
-	 * @var TransitionInputs
-	 */
-	private readonly TransitionInputs $inputs;
+	private readonly TransitionEngineParts $parts;
 
 	/**
 	 * Names the transition for the listeners and wraps the automatic-transition pass.
@@ -135,13 +114,6 @@ class TransitionEngine implements TransitionEngineInterface {
 	 * @var LifecycleWriteBoundary
 	 */
 	private readonly LifecycleWriteBoundary $writeBoundary;
-
-	/**
-	 * The provider mode: the actions a provider offers and the move it runs.
-	 *
-	 * @var LifecycleProviderMode
-	 */
-	private readonly LifecycleProviderMode $providerMode;
 
 	/**
 	 * Reads an edges-mode lifecycle's transitions off the object's definition.
@@ -176,96 +148,16 @@ class TransitionEngine implements TransitionEngineInterface {
 		$subjects = $services->subjects;
 		$dispatch = $services->dispatch;
 		$platform = $services->platform;
-		$this->permission = new LifecycleCallerPermission(permissionHandler: $services->permissionHandler, userSession: $services->platform->userSession);
 		$this->stringTypes = $services->stringTypes;
 		$this->objectService = $subjects->objectService;
 		$this->schemaMapper = $subjects->catalog->schemas();
 		$this->userSession = $platform->userSession;
 		$this->logger = $platform->logger;
-		$this->actionWords = new LifecycleActionWords(l10nFactory: $platform->l10nFactory);
-		$this->inputs = new TransitionInputs();
 		$this->writeBoundary = $dispatch->writeBoundary;
-		$this->providerMode = new LifecycleProviderMode(
-			move: new LifecycleProviderMove(
-				registry: $dispatch->providerRegistry,
-				objectService: $subjects->objectService,
-				userSession: $platform->userSession,
-				logger: $platform->logger
-			),
-			inputs: $this->inputs,
-			announce: $this->dispatchTransitioned(...)
-		);
 		$this->edgeResolver = $dispatch->edgeResolver;
 		$this->edgeVerdicts = $dispatch->edgeVerdicts;
-		$this->announcer = $this->announcerFor(services: $services);
+		$this->parts = new TransitionEngineParts(services: $services, loadSchema: $this->loadSchema(...));
 	}//end __construct()
-
-	/**
-	 * The lookup of the object a lifecycle call acts on.
-	 *
-	 * @return TransitionSubjectLookup
-	 *
-	 * @spec openspec/specs/object-lifecycle/spec.md
-	 */
-	private function subjectLookup(): TransitionSubjectLookup {
-		return new TransitionSubjectLookup(objectService: $this->objectService);
-	}//end subjectLookup()
-
-	/**
-	 * The graph mode: its action listing and its apply path.
-	 *
-	 * @return LifecycleGraphMode
-	 *
-	 * @spec openspec/specs/object-lifecycle/spec.md
-	 */
-	private function graphMode(): LifecycleGraphMode {
-		return new LifecycleGraphMode(
-			candidates: new LifecycleGraphCandidates(
-				objectService: $this->objectService,
-				permission: $this->permission,
-				loadSchema: $this->loadSchema(...)
-			),
-			inputs: $this->inputs,
-			save: $this->transitionSave(),
-			announce: $this->dispatchTransitioned(...)
-		);
-	}//end graphMode()
-
-	/**
-	 * The save of a transitioned object's data, inside the write boundary.
-	 *
-	 * @return TransitionSave
-	 *
-	 * @spec openspec/specs/object-lifecycle/spec.md
-	 */
-	private function transitionSave(): TransitionSave {
-		return new TransitionSave(writeBoundary: $this->writeBoundary, objectService: $this->objectService, userSession: $this->userSession);
-	}//end transitionSave()
-
-	/**
-	 * The announcer that dispatches `ObjectTransitionedEvent` after a committed move.
-	 *
-	 * @param TransitionEngineServices $services The subjects, the dispatch and the platform.
-	 *
-	 * @return TransitionAnnouncer
-	 *
-	 * @spec openspec/specs/object-lifecycle/spec.md
-	 */
-	private function announcerFor(TransitionEngineServices $services): TransitionAnnouncer {
-		$platform = $services->platform;
-		return new TransitionAnnouncer(
-			eventDispatcher: $services->dispatch->eventDispatcher,
-			userSession: $platform->userSession,
-			writeBoundary: $services->dispatch->writeBoundary,
-			scope: new TransitionEventScope(
-				registerMapper: $services->subjects->catalog->registers(),
-				schemaMapper: $this->schemaMapper,
-				appConfig: $platform->appConfig,
-				logger: $platform->logger
-			),
-			logger: $platform->logger
-		);
-	}//end announcerFor()
 
 	/**
 	 * Dispatch `ObjectTransitionedEvent` without letting a listener undo the write.
@@ -282,7 +174,7 @@ class TransitionEngine implements TransitionEngineInterface {
 	 * @spec openspec/specs/object-lifecycle/spec.md
 	 */
 	private function dispatchTransitioned(ObjectEntity $object, TransitionMove $move): void {
-		$this->announcer->announce(object: $object, move: $move);
+		$this->parts->announcer->announce(object: $object, move: $move);
 	}//end dispatchTransitioned()
 
 	/**
@@ -434,7 +326,7 @@ class TransitionEngine implements TransitionEngineInterface {
 	 * only transitionAsSystem() sets; two copies of this method would drift.
 	 */
 	private function resolveTransitionSubject(string $objectId, bool $asSystem = false): array {
-		$object = $this->subjectLookup()->find(objectId: $objectId, asSystem: $asSystem);
+		$object = $this->parts->subjects->find(objectId: $objectId, asSystem: $asSystem);
 		$schema = $this->requireSchema(object: $object);
 
 		// Per-object RBAC: a transition mutates the lifecycle field, so the
@@ -484,7 +376,7 @@ class TransitionEngine implements TransitionEngineInterface {
 	 * @return bool True when the caller may update it.
 	 */
 	private function callerMayUpdate(ObjectEntity $object, Schema $schema): bool {
-		return $this->permission->may(schema: $schema, object: $object, action: 'update');
+		return $this->parts->permission->may(schema: $schema, object: $object, action: 'update');
 	}//end callerMayUpdate()
 
 	/**
@@ -649,7 +541,7 @@ class TransitionEngine implements TransitionEngineInterface {
 		$move = self::staticMove(run: $run, spec: $spec);
 
 		$objectData = $this->staticMoveData(run: $run, spec: $spec);
-		$saved      = $this->transitionSave()->save(request: $run->request, objectData: $objectData);
+		$saved      = $this->parts->save->save(request: $run->request, objectData: $objectData);
 
 		$this->dispatchTransitioned(object: $saved, move: $move);
 
@@ -796,12 +688,12 @@ class TransitionEngine implements TransitionEngineInterface {
 	private function applyDelegatedTransition(TransitionRun $run): ?ObjectEntity {
 		$provider = trim((string)($run->annotation['provider'] ?? ''));
 		if ($provider !== '') {
-			return $this->providerMode->apply(run: $run, tag: $provider);
+			return $this->parts->providerMode->apply(run: $run, tag: $provider);
 		}
 
 		$graph = (array)($run->annotation['graph'] ?? []);
 		if ($graph !== []) {
-			return $this->graphMode()->apply(request: $run->request, graph: $graph, field: $run->field());
+			return $this->parts->graphMode->apply(request: $run->request, graph: $graph, field: $run->field());
 		}
 
 		return null;
@@ -838,7 +730,7 @@ class TransitionEngine implements TransitionEngineInterface {
 	 */
 	#[\Override]
 	public function availableActions(string $objectId): array {
-		$object = $this->subjectLookup()->find(objectId: $objectId);
+		$object = $this->parts->subjects->find(objectId: $objectId);
 
 		$schema = $this->loadSchema(object: $object);
 		if ($schema === null) {
@@ -931,7 +823,7 @@ class TransitionEngine implements TransitionEngineInterface {
 	 * @spec openspec/specs/object-lifecycle/spec.md
 	 */
 	private function staticActions(array $transitions, string $currentValue): array {
-		$language  = $this->actionWords->language();
+		$language  = $this->parts->words->language();
 		$available = [];
 		foreach ($transitions as $action => $spec) {
 			if (is_array($spec) === false) {
@@ -958,7 +850,7 @@ class TransitionEngine implements TransitionEngineInterface {
 	 * @return bool
 	 */
 	private function mayReadActions(Schema $schema, ObjectEntity $object): bool {
-		return $this->permission->may(schema: $schema, object: $object, action: 'read');
+		return $this->parts->permission->may(schema: $schema, object: $object, action: 'read');
 	}//end mayReadActions()
 
 	/**
@@ -973,13 +865,13 @@ class TransitionEngine implements TransitionEngineInterface {
 	private function delegatedActions(array $annotation, ObjectEntity $object): ?array {
 		$provider = trim((string)($annotation['provider'] ?? ''));
 		if ($provider !== '') {
-			return $this->providerMode->actions(object: $object, tag: $provider);
+			return $this->parts->providerMode->actions(object: $object, tag: $provider);
 		}
 
 		$graph = (array)($annotation['graph'] ?? []);
 		if ($graph !== []) {
 			$field = (string)($annotation['field'] ?? ($annotation['property'] ?? ''));
-			return $this->graphMode()->actions(object: $object, graph: $graph, field: $field);
+			return $this->parts->graphMode->actions(object: $object, graph: $graph, field: $field);
 		}
 
 		return null;
@@ -997,13 +889,13 @@ class TransitionEngine implements TransitionEngineInterface {
 		$item = [
 			'to' => (string)($spec['to'] ?? ''),
 			'requires' => self::declaredRequires(spec: $spec),
-			'description' => $this->actionWords->description(spec: $spec, language: $language),
-			'inputs' => $this->inputs->publish(inputs: (array)($spec['inputs'] ?? [])),
+			'description' => $this->parts->words->description(spec: $spec, language: $language),
+			'inputs' => $this->parts->inputs->publish(inputs: (array)($spec['inputs'] ?? [])),
 		];
 
 		// The schema's own words for the action ("Take up", "Close"): the
 		// menu shows this, never the action key.
-		$label = $this->actionWords->label(spec: $spec, language: $language);
+		$label = $this->parts->words->label(spec: $spec, language: $language);
 		if ($label !== '') {
 			$item['label'] = $label;
 		}
@@ -1062,7 +954,7 @@ class TransitionEngine implements TransitionEngineInterface {
 	private function declaredInputsByEdge(array $annotation): array {
 		$declared = [];
 		foreach ((array)($annotation['transitions'] ?? []) as $action => $spec) {
-			$declared[(string)$action] = array_map('strval', array_keys($this->inputs->normalise(inputs: (array)($spec['inputs'] ?? []))));
+			$declared[(string)$action] = array_map('strval', array_keys($this->parts->inputs->normalise(inputs: (array)($spec['inputs'] ?? []))));
 		}
 
 		return $declared;
@@ -1101,7 +993,7 @@ class TransitionEngine implements TransitionEngineInterface {
 			return null;
 		}
 
-		return $this->inputs->publish(inputs: (array)($spec['inputs'] ?? []));
+		return $this->parts->inputs->publish(inputs: (array)($spec['inputs'] ?? []));
 	}//end declaredInputs()
 
 	/**
@@ -1136,7 +1028,7 @@ class TransitionEngine implements TransitionEngineInterface {
 	 * @spec openspec/specs/object-lifecycle/spec.md#requirement-a-transition-may-declare-inputs-bounding-the-payload-it-accepts
 	 */
 	public function resolveTransitionInputs(array $inputs, array $data, string $action): array {
-		return $this->inputs->accept(inputs: $inputs, submission: new TransitionSubmission(action: $action, data: $data));
+		return $this->parts->inputs->accept(inputs: $inputs, submission: new TransitionSubmission(action: $action, data: $data));
 	}//end resolveTransitionInputs()
 
 	/**
@@ -1155,7 +1047,7 @@ class TransitionEngine implements TransitionEngineInterface {
 	private function withAcceptedInputs(TransitionRun $run, array $spec): array {
 		$request = $run->request;
 
-		return $this->inputs->mergeInto(
+		return $this->parts->inputs->mergeInto(
 			objectData: $request->object->getObject(),
 			inputs: (array)($spec['inputs'] ?? []),
 			submission: new TransitionSubmission(action: $request->action, data: $request->data)
