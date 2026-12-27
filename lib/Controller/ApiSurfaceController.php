@@ -241,7 +241,7 @@ class ApiSurfaceController extends Controller {
 	 *
 	 * @return JSONResponse
 	 */
-	private function contractOf(ApiVersion $declared): JSONResponse {
+	private function contractOf($declared): JSONResponse {
 		try {
 			$document = $this->contracts->documentFor(
 				version: $declared,
