@@ -1458,3 +1458,5 @@ pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present
 2026-12-27T12:18:19Z dd-5 end ConductionNL/openregister#16983 IntegrationsListenerRegistrar coupling 19->11 ready in #18751; ShippedConfigurationGuard 20->18 started in draft #18757; review queue had only dd's own PRs
 - 2026-12-27T12:18:19Z dd-5 run-end 39m reason:other: run time used after two slices, the second continues in draft #18757 stories:ConductionNL/openregister#16983
 - 2026-12-27T12:14:01Z dd-1 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-27T12:21:25Z dd-2 start
+pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
