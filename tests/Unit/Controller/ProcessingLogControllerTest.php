@@ -151,6 +151,8 @@ class ProcessingLogControllerTest extends TestCase {
 	/**
 	 * Anonymous access is rejected with 401 and no data.
 	 *
+	 * @spec openspec/specs/avg-verwerkingsregister/spec.md#unauthenticated-access-is-rejected
+	 *
 	 * @return void
 	 */
 	public function testAnonymousIsUnauthorized(): void {
@@ -159,6 +161,8 @@ class ProcessingLogControllerTest extends TestCase {
 
 		$response = $this->controller->index();
 		$this->assertSame(Http::STATUS_UNAUTHORIZED, $response->getStatus());
+		// Only the refusal travels back: no count, no results, no log content.
+		$this->assertSame(['error' => 'Authentication required'], $response->getData());
 
 	}//end testAnonymousIsUnauthorized()
 
