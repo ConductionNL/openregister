@@ -80,8 +80,18 @@ final class ThresholdTrigger {
 			return false;
 		}
 
-		$rhs = (float)$this->threshold;
-		$lhs = (float)$actual;
+		return $this->compare(lhs: (float)$actual, rhs: (float)$this->threshold);
+	}//end isMetBy()
+
+	/**
+	 * Compare an actual value to the threshold with this trigger's operator.
+	 *
+	 * @param float $lhs The actual value.
+	 * @param float $rhs The threshold.
+	 *
+	 * @return bool False for an unknown operator.
+	 */
+	private function compare(float $lhs, float $rhs): bool {
 		return match ($this->op) {
 			'gt' => $lhs > $rhs,
 			'gte' => $lhs >= $rhs,
@@ -91,5 +101,5 @@ final class ThresholdTrigger {
 			'ne' => $lhs !== $rhs,
 			default => false,
 		};
-	}//end isMetBy()
+	}//end compare()
 }//end class

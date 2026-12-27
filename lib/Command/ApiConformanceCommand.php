@@ -80,17 +80,8 @@ class ApiConformanceCommand extends Command {
 	 */
 	#[\Override]
 	protected function execute(InputInterface $input, OutputInterface $output): int {
-		$register = (string) $input->getArgument('register');
-		try {
-			$report = match ($input->getOption('probe') === true) {
-				true => $this->conformance->probe(registerId: $register),
-				false => $this->conformance->report(registerId: $register),
-			};
-		} catch (DoesNotExistException $e) {
-			$output->writeln(messages: sprintf('<error>Register "%s" not found.</error>', $register));
-			return Command::FAILURE;
-		} catch (\Throwable $e) {
-			$output->writeln(messages: sprintf('<error>The report cannot be made: %s</error>', $e->getMessage()));
+		$report = $this->reportOrError(input: $input, output: $output);
+		if ($report === null) {
 			return Command::FAILURE;
 		}
 
@@ -103,6 +94,42 @@ class ApiConformanceCommand extends Command {
 
 		return Command::SUCCESS;
 	}//end execute()
+
+	/**
+	 * The register's conformance report, or null after writing why it cannot be made.
+	 *
+	 * @param InputInterface  $input  Console input, with the register and the probe option.
+	 * @param OutputInterface $output Console output, for the error.
+	 *
+	 * @return array|null The report.
+	 */
+	private function reportOrError(InputInterface $input, OutputInterface $output): ?array {
+		$register = (string) $input->getArgument('register');
+		try {
+			return $this->report(input: $input);
+		} catch (DoesNotExistException $e) {
+			$output->writeln(messages: sprintf('<error>Register "%s" not found.</error>', $register));
+			return null;
+		} catch (\Throwable $e) {
+			$output->writeln(messages: sprintf('<error>The report cannot be made: %s</error>', $e->getMessage()));
+			return null;
+		}
+	}//end reportOrError()
+
+	/**
+	 * The register's conformance report, probed live when the probe option is set.
+	 *
+	 * @param InputInterface $input Console input, with the register and the probe option.
+	 *
+	 * @return array The report.
+	 */
+	private function report(InputInterface $input): array {
+		$register = (string) $input->getArgument('register');
+		return match ($input->getOption('probe') === true) {
+			true => $this->conformance->probe(registerId: $register),
+			false => $this->conformance->report(registerId: $register),
+		};
+	}//end report()
 
 	/**
 	 * Print one row per rule and a line of counts.

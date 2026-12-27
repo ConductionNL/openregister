@@ -29,6 +29,7 @@ use OCA\OpenRegister\Service\Config\FederatedConfigTransport;
 use OCA\OpenRegister\Service\Config\GitHubApiBase;
 use OCA\OpenRegister\Service\Config\GitHubArchiveExtractor;
 use OCA\OpenRegister\Service\Config\GitHubRepoRead;
+use OCA\OpenRegister\Service\Config\GitHubRepoPaths;
 use OCA\OpenRegister\Service\Config\GitHubRepoReader;
 use OCA\OpenRegister\Service\Config\ShareableConfigTypeRegistry;
 use OCA\OpenRegister\Service\Credential\CredentialBrokerService;
@@ -45,6 +46,7 @@ use Psr\Log\LoggerInterface;
 use RuntimeException;
 
 #[CoversClass(GitHubRepoReader::class)]
+#[UsesClass(GitHubRepoPaths::class)]
 #[CoversClass(GitHubRepoRead::class)]
 #[CoversClass(GitHubArchiveExtractor::class)]
 #[CoversClass(FederatedConfigService::class)]

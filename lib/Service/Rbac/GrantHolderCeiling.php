@@ -101,11 +101,7 @@ final class GrantHolderCeiling {
 	 */
 	public function held(ObjectEntity $object, string $uid): int {
 		$schema = $this->schemaOf(object: $object);
-		if ($schema === null) {
-			return 0;
-		}
-
-		if ($this->gives(schema: $schema, uid: $uid, action: 'read') === false) {
+		if ($schema === null || $this->gives(schema: $schema, uid: $uid, action: 'read') === false) {
 			return 0;
 		}
 
@@ -122,15 +118,13 @@ final class GrantHolderCeiling {
 	}//end held()
 
 	/**
-	 * The record's schema, or null when the record names none or it cannot be loaded.
+	 * The schema of a record, past RBAC and multitenancy, or null when it names none or it cannot be loaded.
 	 *
 	 * @param ObjectEntity $object The record.
 	 *
-	 * @return Schema|null The schema, or null so the caller holds nothing.
-	 *
-	 * @spec openspec/specs/object-ownership/spec.md
+	 * @return Schema|null The schema, or null (the caller then holds nothing).
 	 */
-	private function schemaOf(ObjectEntity $object): Schema|null {
+	private function schemaOf(ObjectEntity $object): ?Schema {
 		$schemaId = $object->getSchema();
 		if ($schemaId === null || $schemaId === '') {
 			return null;

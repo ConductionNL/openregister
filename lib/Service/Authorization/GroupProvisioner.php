@@ -39,6 +39,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Authorization;
 
+use OCA\OpenRegister\Kernel\Contracts\Core\DeclaredGroupProvisionerInterface;
 use OCP\IGroup;
 use OCP\IGroupManager;
 use Psr\Log\LoggerInterface;
@@ -49,7 +50,7 @@ use Throwable;
  *
  * @spec openspec/specs/rbac-scopes/spec.md
  */
-class GroupProvisioner {
+class GroupProvisioner implements DeclaredGroupProvisionerInterface {
 	/**
 	 * Constructor.
 	 *
@@ -78,6 +79,7 @@ class GroupProvisioner {
 	 *
 	 * @spec openspec/specs/rbac-scopes/spec.md
 	 */
+	#[\Override]
 	public function provision(array $groups, string $declaredBy): array {
 		$run = new GroupProvisionRun();
 		$run->declaredBy = $declaredBy;
