@@ -44,6 +44,7 @@ use Psr\Log\LoggerInterface;
  * @covers \OCA\OpenRegister\Service\Settings\FileSettingsHandler
  * @uses   \OCA\OpenRegister\Service\Settings\AnonymisationSettingValues
  * @uses   \OCA\OpenRegister\Service\Settings\FileSettingsUpdateRefusal
+ * @uses   \OCA\OpenRegister\Service\Settings\FileReviewDefault
  * @uses \OCA\OpenRegister\Files\Controller\Support\FileSettingsControllerServices
  * @uses \OCA\OpenRegister\Files\Service\TextExtraction\ExtractionCeiling
  * @uses \OCA\OpenRegister\Kernel\Contracts\CapacityPolicy

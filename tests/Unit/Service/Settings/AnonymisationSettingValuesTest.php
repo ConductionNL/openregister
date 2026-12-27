@@ -12,6 +12,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Service\Settings;
 
 use OCA\OpenRegister\Exception\ConfidenceThresholdOutOfRangeException;
+use OCA\OpenRegister\Files\Service\FileSettingRules;
 use OCA\OpenRegister\Kernel\Contracts\BackendStatement;
 use OCA\OpenRegister\Kernel\Contracts\CapacityPolicy;
 use OCA\OpenRegister\Kernel\Contracts\Files\RedactionSettingsInterface;
@@ -28,6 +29,7 @@ use PHPUnit\Framework\TestCase;
  * @uses   \OCA\OpenRegister\Service\Anonymisation\OfficialsSource
  * @uses   \OCA\OpenRegister\Service\Anonymisation\PersonRegisterSource
  * @uses   \OCA\OpenRegister\Service\Settings\AnonymisationSettingsNormaliser
+ * @uses   \OCA\OpenRegister\Files\Service\FileSettingRules
  */
 final class AnonymisationSettingValuesTest extends TestCase {
 
@@ -206,4 +208,23 @@ final class AnonymisationSettingValuesTest extends TestCase {
 		$this->assertSame(PersonRegisterSource::DEFAULT_BOOST, $values->personRegisterBoost(stored: ['personRegisterBoost' => 3]));
 		$this->assertSame(0.7, $values->personRegisterBoost(stored: ['personRegisterBoost' => 0.7]));
 	}//end testReadersFallBack()
+
+	/**
+	 * Stored mask forms read normalised; none stored, or one that no longer validates, masks nothing.
+	 *
+	 * @return void
+	 */
+	public function testStoredMaskForms(): void {
+		$values = new AnonymisationSettingValues();
+		$rules  = new FileSettingRules();
+
+		$this->assertSame(
+			['IBAN' => ['form' => 'last', 'n' => 4]],
+			$values->storedMaskForms(rules: $rules, stored: [AnonymisationSettingValues::MASK_FORMS_KEY => ['IBAN' => ['form' => 'last', 'n' => '4']]])
+		);
+		$this->assertSame([], $values->storedMaskForms(rules: $rules, stored: [AnonymisationSettingValues::MASK_FORMS_KEY => ['IBAN' => ['form' => 'middle']]]));
+		$this->assertSame([], $values->storedMaskForms(rules: $rules, stored: [AnonymisationSettingValues::MASK_FORMS_KEY => 'not a list']));
+		$this->assertSame([], $values->storedMaskForms(rules: $rules, stored: null));
+		$this->assertSame('maskForms', FileSettingsHandler::MASK_FORMS_KEY);
+	}//end testStoredMaskForms()
 }//end class

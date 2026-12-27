@@ -40,6 +40,7 @@ use ReflectionNamedType;
  * @covers \OCA\OpenRegister\Service\Settings\FileSettingsHandler
  * @uses   \OCA\OpenRegister\Service\Settings\AnonymisationSettingValues
  * @uses   \OCA\OpenRegister\Service\Settings\FileSettingsUpdateRefusal
+ * @uses   \OCA\OpenRegister\Service\Settings\FileReviewDefault
  * @uses   \OCA\OpenRegister\Kernel\Contracts\CapacityPolicy
  */
 final class CapacityPolicyReaderPortTest extends TestCase {

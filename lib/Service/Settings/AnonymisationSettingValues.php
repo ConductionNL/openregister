@@ -31,6 +31,8 @@ namespace OCA\OpenRegister\Service\Settings;
 use OCA\OpenRegister\Exception\ConfidenceThresholdOutOfRangeException;
 use OCA\OpenRegister\Kernel\Contracts\BackendStatement;
 use OCA\OpenRegister\Kernel\Contracts\CapacityPolicy;
+use OCA\OpenRegister\Exception\UnknownMaskFormException;
+use OCA\OpenRegister\Kernel\Contracts\Files\FileSettingRulesInterface;
 use OCA\OpenRegister\Kernel\Contracts\Files\RedactionSettingsInterface as RedactionSettings;
 use OCA\OpenRegister\Service\Anonymisation\OfficialsSource;
 use OCA\OpenRegister\Service\Anonymisation\PersonRegisterSource;
@@ -52,6 +54,13 @@ final class AnonymisationSettingValues {
 	 * @var string
 	 */
 	public const REQUIRE_REVIEW_KEY = 'requireReview';
+
+	/**
+	 * The anonymisation settings key holding the mask form per entity type.
+	 *
+	 * @var string
+	 */
+	public const MASK_FORMS_KEY = 'maskForms';
 
 	/**
 	 * The anonymisation settings a save that does not name them keeps from the stored ones (REQ-DKP-001).
@@ -192,6 +201,36 @@ final class AnonymisationSettingValues {
 	public function placeRegister(array $stored): ?array {
 		return PersonRegisterSource::placeRegister(value: ($stored['placeRegister'] ?? null));
 	}//end placeRegister()
+
+	/**
+	 * The stored mask form per entity type, as Files' rules read them.
+	 *
+	 * A stored value that no longer validates masks nothing: the placeholder is
+	 * the form that reveals least.
+	 *
+	 * @param FileSettingRulesInterface $rules  Files' rules for the mask forms.
+	 * @param mixed                     $stored The stored anonymisation settings.
+	 *
+	 * @return array<string, array{form: string, n?: int}> Entity type to form; empty when none is set.
+	 *
+	 * @spec openspec/specs/entity-relation-grondslagen/spec.md#requirement-a-detection-may-be-masked-in-part-with-the-form-set-per-entity-type-req-pis-010
+	 */
+	public function storedMaskForms(FileSettingRulesInterface $rules, mixed $stored): array {
+		$maskForms = null;
+		if (is_array($stored) === true) {
+			$maskForms = ($stored[self::MASK_FORMS_KEY] ?? null);
+		}
+
+		if (is_array($maskForms) === false) {
+			return [];
+		}
+
+		try {
+			return $rules->normaliseMaskForms(maskForms: $maskForms);
+		} catch (UnknownMaskFormException) {
+			return [];
+		}
+	}//end storedMaskForms()
 
 	/**
 	 * Whether a value is a number between 0 and 1, bounds included.

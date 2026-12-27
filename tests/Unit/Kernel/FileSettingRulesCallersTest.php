@@ -42,6 +42,7 @@ use RuntimeException;
  * @covers \OCA\OpenRegister\Service\Settings\FileSettingsHandler
  * @uses   \OCA\OpenRegister\Service\Settings\AnonymisationSettingValues
  * @uses   \OCA\OpenRegister\Service\Settings\FileSettingsUpdateRefusal
+ * @uses   \OCA\OpenRegister\Service\Settings\FileReviewDefault
  * @covers \OCA\OpenRegister\Service\Settings\EntityPatternSetSetting
  * @uses \OCA\OpenRegister\Files\Service\TextExtraction\ExtractionCeiling
  * @uses \OCA\OpenRegister\Kernel\Contracts\CapacityPolicy

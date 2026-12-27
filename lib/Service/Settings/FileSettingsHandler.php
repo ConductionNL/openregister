@@ -23,10 +23,8 @@
 namespace OCA\OpenRegister\Service\Settings;
 
 use Exception;
-use InvalidArgumentException;
 use LogicException;
 use OCA\OpenRegister\Kernel\Contracts\CapacityPolicy;
-use OCA\OpenRegister\Exception\UnknownMaskFormException;
 use OCA\OpenRegister\Files\Service\TextExtraction\ExtractionCeiling;
 use OCA\OpenRegister\Kernel\Contracts\AppIdentity;
 use OCA\OpenRegister\Kernel\Contracts\CapacityPolicyReaderInterface;
@@ -34,7 +32,6 @@ use OCA\OpenRegister\Kernel\Contracts\Core\FileSettingsReaderInterface;
 use OCA\OpenRegister\Kernel\Contracts\Files\FileSettingRulesInterface;
 use OCA\OpenRegister\Kernel\Contracts\Files\RedactionSettingsInterface;
 use OCA\OpenRegister\Kernel\Contracts\Processes\ProcessSettingKeysInterface;
-use OCA\OpenRegister\Kernel\Contracts\Processes\ReviewPolicySettingsInterface;
 use OCA\OpenRegister\Kernel\Contracts\UploadSettingsReaderInterface;
 use OCP\IAppConfig;
 use Psr\Container\ContainerInterface;
@@ -98,7 +95,7 @@ class FileSettingsHandler implements
 	 *
 	 * @var string
 	 */
-	public const MASK_FORMS_KEY = 'maskForms';
+	public const MASK_FORMS_KEY = AnonymisationSettingValues::MASK_FORMS_KEY;
 
 	/**
 	 * The file settings key holding the bounds archives are opened under; the
@@ -678,7 +675,7 @@ class FileSettingsHandler implements
 	 *
 	 * @return array<string, mixed>
 	 *
-	 * @throws UnknownMaskFormException When a mask form is unknown or its n is below 1.
+	 * Refuses a mask form that is unknown or whose n is below 1 (FileSettingRulesInterface::normaliseMaskForms()).
 	 */
 	private function anonymisationSubmission(array $fileData): array {
 		$submitted = ($fileData[self::ANONYMISATION_KEY] ?? null);
@@ -708,16 +705,12 @@ class FileSettingsHandler implements
 	#[\Override]
 	public function maskForms(): array {
 		$settings = json_decode($this->appConfig->getValueString(AppIdentity::APP_ID, 'fileManagement', ''), true);
-		$stored = ($settings[self::ANONYMISATION_KEY][self::MASK_FORMS_KEY] ?? null);
-		if (is_array($stored) === false) {
-			return [];
+		$stored   = null;
+		if (is_array($settings) === true && is_array($settings[self::ANONYMISATION_KEY] ?? null) === true) {
+			$stored = $settings[self::ANONYMISATION_KEY];
 		}
 
-		try {
-			return $this->rules()->normaliseMaskForms(maskForms: $stored);
-		} catch (UnknownMaskFormException) {
-			return [];
-		}
+		return (new AnonymisationSettingValues())->storedMaskForms(rules: $this->rules(), stored: $stored);
 	}//end maskForms()
 
 	/**
@@ -779,7 +772,7 @@ class FileSettingsHandler implements
 	 *
 	 * @return array<string, mixed>|null The declaration to store, or null when there is none.
 	 *
-	 * @throws InvalidArgumentException When the declaration names an ownership nobody can honour.
+	 * Refuses a declaration that names an ownership nobody can honour (FileReviewDefault::submitted()).
 	 *
 	 * @spec openspec/specs/entity-relation-grondslagen/spec.md
 	 */
@@ -788,18 +781,9 @@ class FileSettingsHandler implements
 			return $this->storedReviewDefault();
 		}
 
-		$declaration = $fileData[ProcessSettingKeysInterface::REVIEW_POLICY_SETTINGS_KEY];
-		if ($declaration === null) {
-			return null;
-		}
+		$reviewDefault = new FileReviewDefault(container: $this->container);
 
-		if ($this->container === null) {
-			throw new InvalidArgumentException('A review default cannot be checked without the review policy.');
-		}
-
-		$reviewPolicy = $this->container->get(ReviewPolicySettingsInterface::class);
-
-		return $reviewPolicy->normalise(declaration: $declaration);
+		return $reviewDefault->submitted(declaration: $fileData[ProcessSettingKeysInterface::REVIEW_POLICY_SETTINGS_KEY]);
 	}//end reviewDefault()
 
 	/**
