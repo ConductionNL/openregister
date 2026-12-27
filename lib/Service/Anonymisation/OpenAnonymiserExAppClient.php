@@ -58,6 +58,8 @@ class OpenAnonymiserExAppClient {
 	 *
 	 * @param IAppManager     $appManager App manager used for ExApp detection.
 	 * @param LoggerInterface $logger     Logger.
+	 *
+	 * @spec openspec/specs/app-connections/spec.md
 	 */
 	public function __construct(
 		private readonly IAppManager $appManager,
@@ -72,6 +74,8 @@ class OpenAnonymiserExAppClient {
 	 * Returns null when AppAPI is absent or no variant is enabled.
 	 *
 	 * @return string|null The ExApp app id, or null.
+	 *
+	 * @spec openspec/specs/app-connections/spec.md
 	 */
 	public function activeId(): ?string {
 		if ($this->appManager->isEnabledForUser(self::APP_API) === false) {
@@ -100,6 +104,8 @@ class OpenAnonymiserExAppClient {
 	 *
 	 * @SuppressWarnings(PHPMD.StaticAccess) AppAPI's PublicFunctions is an optional app's class, resolved at call time
 	 * only after class_exists(); constructor injection would fail on every instance without AppAPI.
+	 *
+	 * @spec openspec/specs/app-connections/spec.md
 	 */
 	public function request(AnonymiserCall $call): ?array {
 		$appId = $this->reachableId();
@@ -199,18 +205,32 @@ class OpenAnonymiserExAppClient {
 		$this->refuseRequestError(response: $response);
 
 		$status = $response->getStatusCode();
-		if ($status < 200 || $status >= 300) {
-			$this->logger->error('[AnonymisationBackendService] ExApp ' . $appId . ' returned HTTP ' . $status);
-			return null;
+		if ($status >= 200 && $status < 300) {
+			return $this->jsonArray(response: $response);
 		}
 
-		$decoded = json_decode((string)$response->getBody(), true);
-		if (is_array($decoded) === true) {
-			return $decoded;
-		}
+		$this->logger->error('[AnonymisationBackendService] ExApp ' . $appId . ' returned HTTP ' . $status);
 
 		return null;
 	}//end decodeExAppResponse()
+
+	/**
+	 * The response body as a JSON array, or null when it is not one.
+	 *
+	 * @param IResponse $response The ExApp response.
+	 *
+	 * @return array<string, mixed>|null The decoded body, or null.
+	 *
+	 * @spec openspec/specs/app-connections/spec.md
+	 */
+	private function jsonArray(IResponse $response): ?array {
+		$decoded = json_decode((string)$response->getBody(), true);
+		if (is_array($decoded) === false) {
+			return null;
+		}
+
+		return $decoded;
+	}//end jsonArray()
 
 	/**
 	 * Throw when the ExApp answered 4xx: it was reached and refused the request.

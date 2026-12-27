@@ -380,6 +380,8 @@ class AnonymisationBackendService implements AnonymisationBackendServiceInterfac
 	 * Returns null when AppAPI is absent or no variant is enabled.
 	 *
 	 * @return string|null The ExApp app id, or null.
+	 *
+	 * @spec openspec/specs/app-connections/spec.md
 	 */
 	public function resolveActiveExAppId(): ?string {
 		return $this->exAppClient->activeId();

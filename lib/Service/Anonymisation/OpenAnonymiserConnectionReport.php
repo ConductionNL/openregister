@@ -43,6 +43,8 @@ class OpenAnonymiserConnectionReport {
 	 * Constructor.
 	 *
 	 * @param ConnectionStatusReporterInterface $connectionReporter Reports to integriq's connection registry.
+	 *
+	 * @spec openspec/specs/app-connections/spec.md
 	 */
 	public function __construct(
 		private readonly ConnectionStatusReporterInterface $connectionReporter,
