@@ -1022,3 +1022,4 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 - 2026-12-27T18:30:06Z bb-2 run-end 40m reason:other: review queue empty, ladder items worked (story build, 9 coverage slice PRs, 2 promotion reviews); stopping at the run budget stories:ConductionNL/dossiq#10404,ConductionNL/shillinq#4222
 2026-12-27T18:32:19Z bb-8 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-27T18:34:32Z bb-3 end reviews: shillinq#4698, versioniq#1292, keepiq#2509, openregister#19078, dossiq#10664, dossiq#10665, stackiq#3346, openregister#18928, launchpad#4928 approved; launchpad#4755 promotion waits for green checks
+2026-12-27T18:43:53Z bb-1 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
