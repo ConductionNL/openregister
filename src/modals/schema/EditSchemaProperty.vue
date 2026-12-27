@@ -1029,6 +1029,12 @@ import {
 	helpAnnotation,
 	helpTextsFrom,
 } from './codeListAnnotations.js'
+import {
+	assignOrRemove,
+	messageRowsFrom,
+	messagesFromRows,
+	titlesFromRows,
+} from './languageRows.js'
 import { mergePropertyDefinition, typeChangeResets } from './propertyDefinition.js'
 import {
 	codedStoreOptions as codedStoreChoices,
@@ -1877,33 +1883,7 @@ export default {
 		 * @spec openspec/specs/schema-validation-messages/spec.md#requirement-a-property-may-declare-its-own-validation-messages
 		 */
 		hydrateMessageRows(messages) {
-			this.messageRows = []
-			if (
-				!messages
-				|| typeof messages !== 'object'
-				|| Array.isArray(messages)
-			) {
-				return
-			}
-			for (const [keyword, message] of Object.entries(messages)) {
-				if (typeof message === 'string') {
-					this.messageRows.push({ keyword, language: '', message })
-					continue
-				}
-				if (
-					message
-					&& typeof message === 'object'
-					&& !Array.isArray(message)
-				) {
-					for (const [language, text] of Object.entries(message)) {
-						this.messageRows.push({
-							keyword,
-							language,
-							message: typeof text === 'string' ? text : '',
-						})
-					}
-				}
-			}
+			this.messageRows = messageRowsFrom(messages)
 		},
 
 		/**
@@ -1939,33 +1919,11 @@ export default {
 		 * @spec openspec/specs/schema-validation-messages/spec.md#requirement-a-property-may-declare-its-own-validation-messages
 		 */
 		applyMessageRows() {
-			const byKeyword = {}
-			for (const row of this.messageRows) {
-				const keyword = typeof row.keyword === 'string' ? row.keyword : ''
-				const message = (row.message || '').trim()
-				if (keyword === '' || message === '') {
-					continue
-				}
-				byKeyword[keyword] ??= { languages: {}, plain: null }
-				const language = (row.language || '').trim()
-				if (language === '') {
-					byKeyword[keyword].plain = message
-				} else {
-					byKeyword[keyword].languages[language] = message
-				}
-			}
-			const messages = {}
-			for (const [keyword, { languages, plain }] of Object.entries(
-				byKeyword,
-			)) {
-				messages[keyword] =
-					Object.keys(languages).length > 0 ? languages : plain
-			}
-			if (Object.keys(messages).length === 0) {
-				delete this.properties['x-error-messages']
-				return
-			}
-			this.properties['x-error-messages'] = messages
+			assignOrRemove(
+				this.properties,
+				'x-error-messages',
+				messagesFromRows(this.messageRows),
+			)
 		},
 
 		/**
@@ -2012,19 +1970,7 @@ export default {
 		 * @spec openspec/specs/schema-property-exploration/spec.md#requirement-a-property-can-carry-its-name-in-several-languages
 		 */
 		applyTitleRows() {
-			const titles = {}
-			for (const row of this.titleRows) {
-				const language = (row.language || '').trim()
-				const name = (row.name || '').trim()
-				if (language !== '' && name !== '') {
-					titles[language] = name
-				}
-			}
-			if (Object.keys(titles).length === 0) {
-				delete this.properties.titles
-				return
-			}
-			this.properties.titles = titles
+			assignOrRemove(this.properties, 'titles', titlesFromRows(this.titleRows))
 		},
 
 		/**
