@@ -763,3 +763,5 @@ pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present
 2026-12-27T09:13:39Z jc-8 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 - 2026-12-27T09:39:00Z jc-3 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-27T09:24:32Z jc-1 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-27T09:52:48Z jc-8 end ConductionNL/pipelinq#6048 PR #6050 ready for review; reviewed openregister#18599 18610(FIXED) 18612, pipelinq#5687 5691 5694 6044, shillinq#4566 4569 4570, portaliq#5560, promotions launchpad#4755 planninq#1769; coverage slices of pipelinq#5957 in #6051 #6052 #6053 #6054
+- 2026-12-27T09:52:48Z jc-8 run-end 45m reason:other: 45 minutes used stories:ConductionNL/pipelinq#6048,ConductionNL/pipelinq#5957
