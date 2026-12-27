@@ -27,12 +27,8 @@ namespace OCA\OpenRegister\Search\Service;
 
 use Exception;
 use InvalidArgumentException;
-use OCA\OpenRegister\Db\RegisterMapperInterface;
-use OCA\OpenRegister\Db\SchemaMapperInterface;
 use OCA\OpenRegister\Search\Db\View;
 use OCA\OpenRegister\Search\Db\ViewMapperInterface;
-use OCA\OpenRegister\Kernel\Contracts\Core\ObjectAccessInterface;
-use OCA\OpenRegister\Kernel\Contracts\Core\ViewAlertsInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\ViewerReach;
 use OCP\AppFramework\Db\DoesNotExistException;
 use Psr\Log\LoggerInterface;
@@ -55,15 +51,10 @@ use Psr\Log\LoggerInterface;
  * @version GIT: <git_id>
  *
  * @link https://www.OpenRegister.app
+ *
+ * @spec openspec/specs/saved-search-views/spec.md
  */
 class ViewService {
-
-	/**
-	 * Checks that a presentation config can render on the view's schema.
-	 *
-	 * @var ViewPresentationRules
-	 */
-	private readonly ViewPresentationRules $presentationRules;
 
 	/**
 	 * Constructor
@@ -71,28 +62,16 @@ class ViewService {
 	 * Initializes service with view mapper and logger for view operations.
 	 *
 	 * @param ViewMapperInterface $viewMapper View mapper for database operations
-	 * @param LoggerInterface $logger Logger for error tracking
-	 * @param SchemaMapperInterface $schemaMapper Schema mapper for presentation field validation
-	 * @param ObjectAccessInterface $objectAccess Reads the hierarchy a tree view's schema declares (Core port)
-	 * @param ViewAlertsInterface $viewAlerts Reads a declared count alert into its stored form (Core port)
-	 * @param RegisterMapperInterface|null $registerMapper Reads the view's register, so its schema slug resolves
-	 *                                     inside it; last and nullable so no construction site shifts
+	 * @param LoggerInterface     $logger     Logger for error tracking
+	 * @param ViewEditApplier     $edits      Checks an edit (presentation, count alert) and writes it onto the view entity
 	 *
 	 * @return void
 	 */
 	public function __construct(
 		private readonly ViewMapperInterface $viewMapper,
 		private readonly LoggerInterface $logger,
-		SchemaMapperInterface $schemaMapper,
-		ObjectAccessInterface $objectAccess,
-		private readonly ViewAlertsInterface $viewAlerts,
-		?RegisterMapperInterface $registerMapper = null,
+		private readonly ViewEditApplier $edits,
 	) {
-		$this->presentationRules = new ViewPresentationRules(
-			schemaMapper: $schemaMapper,
-			objectAccess: $objectAccess,
-			registerMapper: $registerMapper
-		);
 	}//end __construct()
 
 	/**
@@ -223,39 +202,10 @@ class ViewService {
 	 */
 	private function newViewFor(ViewEdit $edit): View {
 		// Reject a presentation config that cannot render before touching the DB.
-		$this->presentationRules->validatePresentationConfig(presentation: $edit->definition->presentation, query: $edit->definition->query);
+		$this->edits->check(edit: $edit);
 
-		// Only one default view per user is allowed.
-		if ($edit->audience->isDefault === true) {
-			$this->clearDefaultForUser(owner: $edit->audience->owner);
-		}
-
-		$view = $this->newView(definition: $edit->definition, audience: $edit->audience);
-		$this->applyAlert(view: $view, alert: $edit->alert);
-		return $view;
+		return $this->edits->fresh(edit: $edit);
 	}//end newViewFor()
-
-	/**
-	 * A new, unsaved view entity carrying a definition and an audience; nobody favours it yet.
-	 *
-	 * @param ViewDefinition $definition The name, description, query and presentation.
-	 * @param ViewAudience   $audience   The owner, public and default flags and the group shares.
-	 *
-	 * @return View
-	 */
-	private function newView(ViewDefinition $definition, ViewAudience $audience): View {
-		$view = new View();
-		$view->setName($definition->name);
-		$view->setDescription($definition->description);
-		$view->setOwner($audience->owner);
-		$view->setIsPublic($audience->isPublic);
-		$view->setIsDefault($audience->isDefault);
-		$view->setQuery($definition->query);
-		$view->setPresentation($definition->presentation);
-		$view->setFavoredBy([]);
-		$view->setSharedWith(array_values($audience->sharedWith ?? []));
-		return $view;
-	}//end newView()
 
 	/**
 	 * Apply one edit to an existing view the edit's owner may read.
@@ -299,61 +249,10 @@ class ViewService {
 	 */
 	private function revised(int|string $id, ViewEdit $edit): View {
 		// Reject a presentation config that cannot render before touching the DB.
-		$this->presentationRules->validatePresentationConfig(presentation: $edit->definition->presentation, query: $edit->definition->query);
+		$this->edits->check(edit: $edit);
 
-		$view = $this->find(id: $id, owner: $edit->audience->owner);
-
-		// If this is set as default, unset any existing default for this user.
-		if ($edit->audience->isDefault === true && $view->getIsDefault() === false) {
-			$this->clearDefaultForUser(owner: $edit->audience->owner);
-		}
-
-		$this->reviseDefinition(view: $view, definition: $edit->definition);
-		$this->reviseAudience(view: $view, edit: $edit);
-		$this->applyAlert(view: $view, alert: $edit->alert);
-		return $view;
+		return $this->edits->revise(view: $this->find(id: $id, owner: $edit->audience->owner), edit: $edit);
 	}//end revised()
-
-	/**
-	 * Write a definition onto a stored view; a null presentation leaves the stored one.
-	 *
-	 * @param View           $view       The stored view.
-	 * @param ViewDefinition $definition The new definition.
-	 *
-	 * @return void
-	 */
-	private function reviseDefinition(View $view, ViewDefinition $definition): void {
-		$view->setName($definition->name);
-		$view->setDescription($definition->description);
-		$view->setQuery($definition->query);
-		if ($definition->presentation !== null) {
-			$view->setPresentation($definition->presentation);
-		}
-	}//end reviseDefinition()
-
-	/**
-	 * Write the flags, group shares and favourites of an edit onto a stored view.
-	 *
-	 * The owner is not written: it only selects the view. A null sharedWith or favoredBy
-	 * leaves the stored value; the group shares are validated by the caller.
-	 *
-	 * @param View     $view The stored view.
-	 * @param ViewEdit $edit The edit.
-	 *
-	 * @return void
-	 */
-	private function reviseAudience(View $view, ViewEdit $edit): void {
-		$view->setIsPublic($edit->audience->isPublic);
-		$view->setIsDefault($edit->audience->isDefault);
-		if ($edit->audience->sharedWith !== null) {
-			$view->setSharedWith(array_values($edit->audience->sharedWith));
-		}
-
-		if ($edit->favoredBy !== null) {
-			$view->setFavoredBy($edit->favoredBy);
-		}
-	}//end reviseAudience()
-
 
 	/**
 	 * Delete a view by ID.
@@ -390,60 +289,6 @@ class ViewService {
 	}//end delete()
 
 	/**
-	 * Store a declared count alert on a view, in its canonical form.
-	 *
-	 * Null leaves the alert as it was, so a save that does not mention it
-	 * cannot drop it. An empty array clears it. A declaration is read through
-	 * ViewAlertsInterface::canonical(), which refuses a malformed one naming its field.
-	 *
-	 * The alert's state restarts only when the declaration CHANGES. The edit
-	 * screen sends the whole view on every save; re-arming a fired alert each
-	 * time would page its recipients again about a backlog they already heard
-	 * of. A changed line is a different alert, and the old state belongs to
-	 * the old one.
-	 *
-	 * @param View $view The view being saved.
-	 * @param array|null $alert The declared alert, `[]` to clear, or null to leave it.
-	 *
-	 * @return void
-	 *
-	 * @throws InvalidArgumentException When the declared alert does not read.
-	 *
-	 * @spec openspec/specs/saved-search-views/spec.md#requirement-a-view-may-declare-a-count-alert
-	 */
-	private function applyAlert(View $view, ?array $alert): void {
-		if ($alert === null) {
-			return;
-		}
-
-		$canonical = $this->viewAlerts->canonical(raw: $alert);
-		if ($canonical === $view->getAlert()) {
-			return;
-		}
-
-		$view->setAlert($canonical);
-		$view->setAlertState(null);
-		$view->setAlertEvaluatedAt(null);
-	}//end applyAlert()
-
-	/**
-	 * Clear default flag for all views of a user.
-	 *
-	 * @param string $owner The owner user ID
-	 *
-	 * @return void
-	 */
-	private function clearDefaultForUser(string $owner): void {
-		$views = $this->viewMapper->findAll($owner);
-		foreach ($views as $view) {
-			if ($view->getOwner() === $owner && $view->getIsDefault() === true) {
-				$view->setIsDefault(false);
-				$this->viewMapper->update($view);
-			}
-		}
-	}//end clearDefaultForUser()
-
-	/**
 	 * The view as a reader sees it with a presentation of this page only.
 	 *
 	 * A reader may switch the open view to another presentation without
@@ -462,11 +307,6 @@ class ViewService {
 	 * @spec openspec/specs/saved-search-views/spec.md#requirement-the-tables-page-switches-the-open-views-presentation-req-view-pres-07
 	 */
 	public function withSessionPresentation(View $view, array $presentation): View {
-		$this->presentationRules->validatePresentationConfig(presentation: $presentation, query: ($view->getQuery() ?? []));
-
-		$session = clone $view;
-		$session->setPresentation($presentation);
-
-		return $session;
+		return $this->edits->sessionCopy(view: $view, presentation: $presentation);
 	}//end withSessionPresentation()
 }//end class
