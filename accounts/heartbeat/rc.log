@@ -635,6 +635,8 @@ pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=prese
 2026-12-27T02:02:26Z rc-7 end ConductionNL/thematiq#3754 dark core-apps run for 11 sets recorded in draft #3857, 5 defects open
 - 2026-12-27T02:02:26Z rc-7 run-end 52m reason:other: 45 minutes used stories:ConductionNL/thematiq#3754
 2026-12-27T02:16:53Z rc-8 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
+- 2026-12-27T02:21:59Z rc-4 end ConductionNL/larpinq#1453 3 coverage slices (PRs 1491, 1492, 1496) after 16 approving reviews
+- 2026-12-27T02:21:59Z rc-4 run-end 38m reason:other: review queue empty, npm unavailable in the sandbox so slices were PHPUnit and node-checked stories:ConductionNL/larpinq#1453
 - 2026-12-27T02:29:01Z rc-5 end ConductionNL/pipelinq#5603 11 slices (PRs 5931 5932 5935 5937 5938 5939 5940 5941 5942 5943 5944), 11 reviews approved
 - 2026-12-27T02:21:59Z rc-4 end ConductionNL/larpinq#1453 3 coverage slices (PRs 1491, 1492, 1496) after 16 approving reviews
 - 2026-12-27T02:21:59Z rc-4 run-end 38m reason:other: review queue empty, npm unavailable in the sandbox so slices were PHPUnit and node-checked stories:ConductionNL/larpinq#1453
