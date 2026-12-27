@@ -6434,7 +6434,7 @@ Search/Service/Aggregation/AggregationLayout.php,,Search,,,,,Kernel
 Search/Service/Aggregation/AggregationSlot.php,,Search,,,,,Kernel
 Db/AuditTrail/AuditTrailSealedForm.php,,Db,,,,,Kernel
 Db/AuditTrail/AuditTrailFieldTypes.php,,Db,,,,,Kernel
-Kernel/Contracts/Core/PersonalStateSectionInterface.php,,Kernel,,,,,Core
+Kernel/Contracts/Search/PersonalStateSectionInterface.php,,Kernel,,,,,Search
 Search/Service/ViewPersonalState.php,,Search,,,,,Search
 Service/File/FileOverwrite.php,,Service,,,,,Kernel
 Kernel/Contracts/Core/DocumentStoreInterface.php,,Kernel,,,,,Core

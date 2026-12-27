@@ -24,7 +24,7 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Lifecycle;
 // phpcs:disable PEAR.Commenting.FunctionComment.Missing -- arrange/act/assert PHPUnit conventions.
 
 use OCA\OpenRegister\Kernel\Contracts\Core\LifecycleStatesKeeperInterface;
-use OCA\OpenRegister\Kernel\Contracts\Core\LifecycleStatesQueryInterface;
+use OCA\OpenRegister\Kernel\Contracts\Processes\LifecycleStatesQueryInterface;
 use OCA\OpenRegister\Service\Flow\FlowWiring;
 use OCA\OpenRegister\Service\Lifecycle\KeepLifecycleStatesScope;
 use OCA\OpenRegister\Service\Lifecycle\LifecycleStatesKeeper;
