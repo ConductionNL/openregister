@@ -118,46 +118,69 @@ class FlowTriggerValidator implements FlowTriggerValidatorInterface {
 	 */
 	#[\Override]
 	public function validate(Flow $flow): void {
-		// `getNodes()` is declared `array|null`, so the null-coalesce already
-		// guarantees an array — an is_array() guard here is dead by construction
-		// and PHPStan says so.
-		$nodes = ($flow->getNodes() ?? []);
-
 		// A webhook that answers its caller needs the run to finish inside the call.
 		FlowWebhookResponse::refuseOnAsync(flow: $flow);
 
+		$run = $this->runFor(flow: $flow);
+		if ($run !== null) {
+			$this->stampNodes(flow: $flow, run: $run);
+		}
+	}//end validate()
+
+	/**
+	 * The validation run for this save, or null when no node registry is available.
+	 *
+	 * Resolved ONCE for the whole flow. The identity performing the save is a
+	 * property of the request, not of a node, and reading it per node would
+	 * invite the impression that different nodes could be saved by different
+	 * people. A disabled flow never fires, so a schedule or webhook trigger on it
+	 * may leave `runAs` empty until an administrator names the account; switching
+	 * the flow on is a save like any other and validates in full.
+	 *
+	 * @param Flow $flow The flow being saved.
+	 *
+	 * @return FlowTriggerValidationRun|null The run, or null when there is nothing to validate against.
+	 */
+	private function runFor(Flow $flow): ?FlowTriggerValidationRun {
 		$registry = $this->registry();
 		if ($registry === null) {
-			return;
+			return null;
 		}
 
-		// Resolved ONCE for the whole flow. The identity performing the save is a
-		// property of the request, not of a node, and reading it per node would
-		// invite the impression that different nodes could be saved by different
-		// people.
-		// A disabled flow never fires, so a schedule or webhook trigger on it may leave
-		// `runAs` empty until an administrator names the account; switching
-		// the flow on is a save like any other and validates in full.
-		$run = new FlowTriggerValidationRun(
+		return new FlowTriggerValidationRun(
 			registry: $registry,
 			savedBy: $this->savingUid(),
 			enabled: ($flow->getEnabled() === true)
 		);
+	}//end runFor()
 
+	/**
+	 * Validates every node and writes the nodes back when a trigger node was stamped.
+	 *
+	 * @param Flow                     $flow The flow being saved.
+	 * @param FlowTriggerValidationRun $run  The validation run for this save.
+	 *
+	 * @return void
+	 *
+	 * @throws InvalidArgumentException When a trigger node's configuration is refused.
+	 */
+	private function stampNodes(Flow $flow, FlowTriggerValidationRun $run): void {
+		// `getNodes()` is declared `array|null`, so the null-coalesce already
+		// guarantees an array: an is_array() guard here is dead by construction.
+		$nodes   = ($flow->getNodes() ?? []);
 		$stamped = false;
 		foreach ($nodes as $index => $node) {
 			$result = $this->validateNode(run: $run, node: $node);
 			if ($result !== null) {
 				$nodes[$index] = $result;
-				$stamped = true;
+				$stamped       = true;
 			}
 		}
 
 		if ($stamped === true) {
 			$flow->setNodes($nodes);
 		}
-
-	}//end validate()
+	}//end stampNodes()
 
 	/**
 	 * The uid performing this save, or null when nothing is.
