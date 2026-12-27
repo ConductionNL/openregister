@@ -706,6 +706,7 @@ final class CoreServiceBindings {
 		RegisterSerializerInterface::class => RegisterSerializer::class,
 		SharedMasterDataServiceInterface::class => SharedMasterDataService::class,
 		AccessLinkActsInterface::class => AccessLinkActs::class,
+		\OCA\OpenRegister\Kernel\Contracts\Core\HeldAccessLinksInterface::class => \OCA\OpenRegister\Service\Sharing\HeldAccessLinks::class,
 		AccessLinkMintGuardInterface::class => AccessLinkMintGuard::class,
 		AccessLinkServiceInterface::class => AccessLinkService::class,
 		ObjectAccessLinksInterface::class => ObjectAccessLinks::class,

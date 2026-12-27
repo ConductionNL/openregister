@@ -252,13 +252,7 @@ class ConfigurationMapper extends QBMapper implements ConfigurationMapperInterfa
 		// Verify RBAC permission to read.
 		// TEMPORARILY DISABLED FOR TESTING - TODO: Re-enable after fixing CLI/import context.
 		// Disabled: $this->tenancy->verifyRbacPermission(action: 'read', entityType: 'configuration').
-		$qb = $this->db->getQueryBuilder();
-
-		$qb->select('*')
-			->from($this->tableName)
-			->where($qb->expr()->eq('source_url', $qb->createNamedParameter($sourceUrl, IQueryBuilder::PARAM_STR)))
-			->orderBy('created', 'DESC')
-			->setMaxResults(1);
+		$qb = $this->latestBySourceUrlQuery(sourceUrl: $sourceUrl);
 
 		// Apply organisation filter unless this is a system lookup — see the
 		// note on findByApp(): the app configuration is a global record, and
@@ -277,6 +271,24 @@ class ConfigurationMapper extends QBMapper implements ConfigurationMapperInterfa
 			return null;
 		}
 	}//end findBySourceUrl()
+
+	/**
+	 * The query for the newest configuration imported from a source URL, before any organisation scope.
+	 *
+	 * @param string $sourceUrl The source URL.
+	 *
+	 * @return IQueryBuilder The query, at most one row.
+	 */
+	private function latestBySourceUrlQuery(string $sourceUrl): IQueryBuilder {
+		$qb = $this->db->getQueryBuilder();
+		$qb->select('*')
+			->from($this->tableName)
+			->where($qb->expr()->eq('source_url', $qb->createNamedParameter($sourceUrl, IQueryBuilder::PARAM_STR)))
+			->orderBy('created', 'DESC')
+			->setMaxResults(1);
+
+		return $qb;
+	}//end latestBySourceUrlQuery()
 
 	/**
 	 * Find configurations that have sync enabled

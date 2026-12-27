@@ -37,6 +37,23 @@ use OCP\Migration\SimpleMigrationStep;
  * - Update purpose: views are reusable query filters, not full UI state
  */
 class Version1Date20251102150000 extends SimpleMigrationStep {
+
+	/**
+	 * The JSON columns added to views when missing, in order, with their options.
+	 *
+	 * @var array<string, array<string, mixed>>
+	 */
+	private const VIEW_COLUMNS = [
+		'query'      => [
+			'notnull' => true,
+			'comment' => 'Query parameters: registers, schemas, search terms, and facet filters',
+		],
+		'favored_by' => [
+			'notnull' => false,
+			'default' => null,
+			'comment' => 'Array of user IDs who favorited this view',
+		],
+	];
 	/**
 	 * Update views table structure
 	 *
@@ -56,54 +73,42 @@ class Version1Date20251102150000 extends SimpleMigrationStep {
 
 		$output->info(message: '🔧 Updating views table structure...');
 
-		if ($schema->hasTable('openregister_views') === true) {
-			$table = $schema->getTable('openregister_views');
-
-			// Check if we still have old 'configuration' column.
-			if ($table->hasColumn('configuration') === true) {
-				// Drop old configuration column.
-				$table->dropColumn('configuration');
-				$output->info(message: '   ✓ Dropped old configuration column');
-			}
-
-			// Add query column if it doesn't exist.
-			if ($table->hasColumn('query') === false) {
-				$table->addColumn(
-					'query',
-					Types::JSON,
-					[
-						'notnull' => true,
-						'comment' => 'Query parameters: registers, schemas, search terms, and facet filters',
-					]
-				);
-				$output->info(message: '   ✓ Added query column');
-			}
-
-			// Add favored_by column if it doesn't exist.
-			if ($table->hasColumn('favored_by') === false) {
-				$table->addColumn(
-					'favored_by',
-					Types::JSON,
-					[
-						'notnull' => false,
-						'default' => null,
-						'comment' => 'Array of user IDs who favorited this view',
-					]
-				);
-				$output->info(message: '   ✓ Added favored_by column');
-			}
-
-			$output->info(message: '✅ Views table updated successfully');
-			$output->info('🎯 Views now focus on:');
-			$output->info(message: '   • Query parameters (not full UI state)');
-			$output->info(message: '   • Reusable filters for API endpoints');
-			$output->info(message: '   • Favorite functionality');
-
+		if ($schema->hasTable('openregister_views') === false) {
+			$output->info(message: '⚠️  Views table not found!');
 			return $schema;
-		}//end if
+		}
 
-		$output->info(message: '⚠️  Views table not found!');
+		$this->reshapeViews(table: $schema->getTable('openregister_views'), output: $output);
 
 		return $schema;
 	}//end changeSchema()
+
+	/**
+	 * Drop the old configuration column, add the query and favored_by columns the table lacks, and report.
+	 *
+	 * @param mixed   $table  The views table.
+	 * @param IOutput $output Migration output.
+	 *
+	 * @return void
+	 */
+	private function reshapeViews(mixed $table, IOutput $output): void {
+		// Check if we still have old 'configuration' column.
+		if ($table->hasColumn('configuration') === true) {
+			$table->dropColumn('configuration');
+			$output->info(message: '   ✓ Dropped old configuration column');
+		}
+
+		foreach (self::VIEW_COLUMNS as $name => $columnOptions) {
+			if ($table->hasColumn($name) === false) {
+				$table->addColumn($name, Types::JSON, $columnOptions);
+				$output->info(message: '   ✓ Added ' . $name . ' column');
+			}
+		}
+
+		$output->info(message: '✅ Views table updated successfully');
+		$output->info('🎯 Views now focus on:');
+		$output->info(message: '   • Query parameters (not full UI state)');
+		$output->info(message: '   • Reusable filters for API endpoints');
+		$output->info(message: '   • Favorite functionality');
+	}//end reshapeViews()
 }//end class
