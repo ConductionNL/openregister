@@ -1548,6 +1548,8 @@ pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present
 - 2026-12-27T21:10:27Z cc-8 run-end 42m reason:other: 45-minute budget reached stories:ConductionNL/integriq#5209,ConductionNL/dossiq#10695
 - 2026-12-27T21:20:18Z cc-2 end thematiq#3742 PR #3940; learniq#3694 PR #3771; integriq#5397 PR #5572; integriq#5159 slices #5573 #5574; 8 reviews approved
 - 2026-12-27T21:20:18Z cc-2 run-end 38m reason:other: review queue empty and every ready story already claimed by a sibling stories:ConductionNL/thematiq#3742,ConductionNL/learniq#3694,ConductionNL/integriq#5397,ConductionNL/integriq#5159
+2026-12-27T21:45:24Z cc-5 end ConductionNL/learniq#3614 slices: standalone provider + example-sets links (PRs 3772-3779); hermiq main-green PR 2843; reviewed openregister#19262
+- 2026-12-27T21:45:24Z cc-5 run-end 37m reason:other: CI queue for hermiq#2843 still running, nothing left I could finish in the time stories:ConductionNL/learniq#3614,ConductionNL/hermiq main-green
 2026-12-27T21:22:35Z cc-7 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-27T21:29:32Z cc-8 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-27T21:40:03Z cc-1 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
