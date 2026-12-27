@@ -67,6 +67,7 @@ class PdfInputProbe {
 	 * @throws PdfAnonymisationException When the PDF is encrypted, unparsable or has no text layer.
 	 *
 	 * @return void
+	 * @spec openspec/specs/pdf-anonymisation/spec.md
 	 */
 	public function assertTextLayer(string $content): void {
 		$this->assertNotEncrypted(content: $content);
@@ -111,6 +112,7 @@ class PdfInputProbe {
 	 * @throws PdfAnonymisationException When the parser fails.
 	 *
 	 * @return string The extracted text.
+	 * @spec openspec/specs/pdf-anonymisation/spec.md
 	 */
 	public function extractText(string $content): string {
 		try {
