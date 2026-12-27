@@ -17,7 +17,6 @@
  * @version   GIT: <git_id>
  * @link      https://www.OpenRegister.app
  *
- * @spec openspec/specs/actions/spec.md
  * @spec openspec/specs/deprecate-published-metadata/spec.md
  * @spec openspec/changes/retrofit-2026-05-24-annotate-openregister/tasks.md#task-14
  * @spec openspec/specs/mock-registers/spec.md#requirement-schema-compliance-with-adr-006
@@ -788,7 +787,6 @@ class OasService implements OasServiceInterface {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/specs/actions/spec.md
 	 * @spec openspec/specs/oas-validation/spec.md#requirement-validation-error-reporting
 	 */
 	private function logValidationIssues(): void {
