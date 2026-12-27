@@ -30,7 +30,6 @@ namespace OCA\OpenRegister\Service\Lifecycle;
 
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Schema;
-use OCA\OpenRegister\Db\SchemaMapperInterface;
 use OCA\OpenRegister\Exception\HookStoppedException;
 use OCA\OpenRegister\Exception\InvalidTransitionInputException;
 use OCA\OpenRegister\Exception\NotAuthorizedException;
@@ -78,18 +77,11 @@ class TransitionEngine implements TransitionEngineInterface {
 	private readonly ObjectOperationsInterface $objectService;
 
 	/**
-	 * Resolves the object's schema and its lifecycle.
+	 * Lists the actions a lifecycle offers, and reads an object's schema and lifecycle.
 	 *
-	 * @var SchemaMapperInterface
+	 * @var LifecycleActionListing
 	 */
-	private readonly SchemaMapperInterface $schemaMapper;
-
-	/**
-	 * The edges mode: transitions read off the object's definition, and their verdicts.
-	 *
-	 * @var LifecycleEdgeMode
-	 */
-	private readonly LifecycleEdgeMode $edges;
+	private readonly LifecycleActionListing $listing;
 
 	/**
 	 * Applies a named transition once the engine has opened the write boundary.
@@ -121,24 +113,19 @@ class TransitionEngine implements TransitionEngineInterface {
 	 * @spec openspec/specs/object-lifecycle/spec.md
 	 */
 	public function __construct(TransitionEngineServices $services) {
-		$subjects = $services->subjects;
-		$dispatch = $services->dispatch;
-		$platform = $services->platform;
-		$this->objectService = $subjects->objectService;
-		$this->schemaMapper = $subjects->catalog->schemas();
-		$this->writeBoundary = $dispatch->writeBoundary;
-		$this->parts = new TransitionEngineParts(services: $services, loadSchema: $this->loadSchema(...));
-		$this->edges = new LifecycleEdgeMode(
-			resolver: $dispatch->edgeResolver,
-			verdicts: $dispatch->edgeVerdicts,
-			userSession: $platform->userSession,
-			inputs: $this->parts->inputs
+		$this->objectService = $services->subjects->objectService;
+		$this->writeBoundary = $services->dispatch->writeBoundary;
+		// The parts read the schema through the listing, which needs the parts' inputs: a closure breaks the cycle.
+		$this->parts   = new TransitionEngineParts(
+			services: $services,
+			loadSchema: fn (ObjectEntity $object): ?Schema => $this->listing->schemaOf(object: $object)
 		);
+		$this->listing = new LifecycleActionListing(services: $services, parts: $this->parts);
 		$this->applier = new TransitionApplier(
 			services: $services,
 			parts: $this->parts,
-			loadSchema: $this->loadSchema(...),
-			annotationFor: $this->lifecycleAnnotationFor(...)
+			loadSchema: $this->listing->schemaOf(...),
+			annotationFor: $this->listing->annotationFor(...)
 		);
 	}//end __construct()
 
@@ -321,122 +308,11 @@ class TransitionEngine implements TransitionEngineInterface {
 	 */
 	#[\Override]
 	public function availableActions(string $objectId): array {
-		$object = $this->parts->subjects->find(objectId: $objectId);
-
-		$schema = $this->loadSchema(object: $object);
-		if ($schema === null) {
-			return [];
-		}
-
-		// Only callers with `read` permission on the object can enumerate
-		// available actions — the response would otherwise leak the
-		// object's current lifecycle state to anyone who could guess the id.
-		$this->assertMayReadActions(schema: $schema, object: $object, objectId: $objectId);
-
-		$annotation = $this->lifecycleAnnotationFor(schema: $schema, object: $object);
-		if ($annotation === null) {
-			return [];
-		}
-
-		return $this->actionsFromAnnotation(annotation: $annotation, object: $object);
+		return $this->listing->actions(objectId: $objectId);
 	}//end availableActions()
 
-	/**
-	 * The actions a lifecycle annotation offers on an object the caller may read.
-	 *
-	 * @param array<string, mixed> $annotation The schema's lifecycle annotation.
-	 * @param ObjectEntity         $object     The object the actions are asked for.
-	 *
-	 * @return list<array<string, mixed>> The actions, in the shape availableActions() returns.
-	 *
-	 * @spec openspec/specs/object-lifecycle/spec.md
-	 */
-	private function actionsFromAnnotation(array $annotation, ObjectEntity $object): array {
-		$field = (string)($annotation['field'] ?? ($annotation['property'] ?? ''));
-		$transitions = (array)($annotation['transitions'] ?? []);
-
-		// Static transitions take precedence. When no non-empty static map is
-		// declared, fall through to the delegating modes in declaration order:
-		// `provider` (the app answers) before `graph` (FK-scoped siblings at
-		// runtime). Mode selection & precedence: a schema that declares a
-		// static map keeps it, whatever else it says, so an annotation that
-		// grows a second mode never silently loses the transitions it had.
-		if ($transitions === []) {
-			$delegated = $this->delegatedActions(annotation: $annotation, object: $object);
-			if ($delegated !== null) {
-				return $delegated;
-			}
-		}
-
-		$data = $object->getObject();
-		$available = $this->parts->staticMode->actions(transitions: $transitions, current: (string)($data[$field] ?? ''));
-
-		return $this->edges->withVerdicts(annotation: $annotation, available: $available, object: $data);
-	}//end actionsFromAnnotation()
-
-	/**
-	 * Refuse a caller without `read` permission on the object.
-	 *
-	 * The actions response would otherwise leak the object's current
-	 * lifecycle state to anyone who could guess the id.
-	 *
-	 * @param Schema       $schema   The object's schema.
-	 * @param ObjectEntity $object   The object.
-	 * @param string       $objectId The id the caller asked for, as named in the refusal.
-	 *
-	 * @return void
-	 *
-	 * @throws NotAuthorizedException When the session user may not read the object.
-	 *
-	 * @spec openspec/specs/object-lifecycle/spec.md
-	 */
-	private function assertMayReadActions(Schema $schema, ObjectEntity $object, string $objectId): void {
-		if ($this->mayReadActions(schema: $schema, object: $object) === false) {
-			throw new NotAuthorizedException(
-				message: sprintf(
-					'You do not have permission to read object "%s".',
-					$objectId
-				)
-			);
-		}
-	}//end assertMayReadActions()
 
 
-	/**
-	 * Whether the session user may read the object (RBAC), and so enumerate its actions.
-	 *
-	 * @param Schema       $schema The object's schema.
-	 * @param ObjectEntity $object The object whose actions are listed.
-	 *
-	 * @return bool
-	 */
-	private function mayReadActions(Schema $schema, ObjectEntity $object): bool {
-		return $this->parts->permission->may(schema: $schema, object: $object, action: 'read');
-	}//end mayReadActions()
-
-	/**
-	 * The actions of a delegating mode: `provider` (the app answers) before
-	 * `graph` (FK-scoped siblings at runtime). Null when neither is declared.
-	 *
-	 * @param array<string, mixed> $annotation The lifecycle annotation.
-	 * @param ObjectEntity         $object     The object whose actions are listed.
-	 *
-	 * @return list<array<string, mixed>>|null
-	 */
-	private function delegatedActions(array $annotation, ObjectEntity $object): ?array {
-		$provider = trim((string)($annotation['provider'] ?? ''));
-		if ($provider !== '') {
-			return $this->parts->providerMode->actions(object: $object, tag: $provider);
-		}
-
-		$graph = (array)($annotation['graph'] ?? []);
-		if ($graph !== []) {
-			$field = (string)($annotation['field'] ?? ($annotation['property'] ?? ''));
-			return $this->parts->graphMode->actions(object: $object, graph: $graph, field: $field);
-		}
-
-		return null;
-	}//end delegatedActions()
 
 
 
@@ -462,7 +338,7 @@ class TransitionEngine implements TransitionEngineInterface {
 	 * @spec openspec/specs/object-lifecycle/spec.md#requirement-a-transition-may-declare-inputs-bounding-the-payload-it-accepts
 	 */
 	public function declaredInputs(Schema $schema, string $action): ?array {
-		$annotation = $this->getLifecycleAnnotation(schema: $schema);
+		$annotation = $this->listing->declared(schema: $schema);
 		if ($annotation === null) {
 			return null;
 		}
@@ -506,60 +382,6 @@ class TransitionEngine implements TransitionEngineInterface {
 	}//end resolveTransitionInputs()
 
 
-	/**
-	 * Load the schema referenced by an object, returning null on failure.
-	 *
-	 * @param ObjectEntity $object The object whose schema should be resolved.
-	 *
-	 * @return Schema|null The resolved schema, or null when missing/unresolvable.
-	 */
-	private function loadSchema(ObjectEntity $object): ?Schema {
-		$schemaRef = $object->getSchema();
-		if ($schemaRef === null || $schemaRef === '') {
-			return null;
-		}
 
-		try {
-			return $this->schemaMapper->find($schemaRef, _multitenancy: false);
-		} catch (\Throwable $e) {
-			return null;
-		}
-	}//end loadSchema()
 
-	/**
-	 * The lifecycle annotation as it applies to one object.
-	 *
-	 * In edges mode the object's definition's edges stand in for `transitions`,
-	 * so the named move and the available actions are the static path's own
-	 * code. No definition, two, or no resolver leave `transitions` empty: no
-	 * action is offered and a named move is "not declared". The listeners on
-	 * the save path refuse the write with the specific code.
-	 *
-	 * @param Schema       $schema The object's schema.
-	 * @param ObjectEntity $object The object.
-	 *
-	 * @return array<string, mixed>|null The annotation, or null when absent.
-	 *
-	 * @spec openspec/specs/object-lifecycle/spec.md
-	 */
-	private function lifecycleAnnotationFor(Schema $schema, ObjectEntity $object): ?array {
-		return $this->edges->annotationFor(annotation: $this->getLifecycleAnnotation(schema: $schema), object: $object);
-	}//end lifecycleAnnotationFor()
-
-	/**
-	 * Pull the `x-openregister-lifecycle` annotation off a schema.
-	 *
-	 * @param Schema $schema The schema to inspect.
-	 *
-	 * @return array<string, mixed>|null The decoded annotation, or null when absent.
-	 */
-	private function getLifecycleAnnotation(Schema $schema): ?array {
-		$config = ($schema->getConfiguration() ?? []);
-		$annotation = ($config['x-openregister-lifecycle'] ?? null);
-		if (is_array($annotation) === true) {
-			return $annotation;
-		}
-
-		return null;
-	}//end getLifecycleAnnotation()
 }//end class

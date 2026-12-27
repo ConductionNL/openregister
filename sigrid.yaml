@@ -2576,6 +2576,7 @@ components:
       - ".*/lib/Service/Lifecycle/LifecycleActionContextInterface[.]php"
       - ".*/lib/Service/Lifecycle/LifecycleActionExecutor[.]php"
       - ".*/lib/Service/Lifecycle/LifecycleActionExecutorInterface[.]php"
+      - ".*/lib/Service/Lifecycle/LifecycleActionListing[.]php"
       - ".*/lib/Service/Lifecycle/LifecycleActionProviderRegistry[.]php"
       - ".*/lib/Service/Lifecycle/LifecycleActionRecorder[.]php"
       - ".*/lib/Service/Lifecycle/LifecycleActionRegistry[.]php"
