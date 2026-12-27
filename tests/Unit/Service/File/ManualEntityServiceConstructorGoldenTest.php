@@ -23,6 +23,8 @@ use ReflectionMethod;
  *
  * Every dependency is a double named after its constructor parameter; a final class
  * among the parameters (a dependency bundle) is built for real from doubles in turn.
+ * The service hands its bundles to collaborators, so the walk follows the app's own
+ * objects a few levels down and names each place by its property path.
  */
 class ManualEntityServiceConstructorGoldenTest extends TestCase {
 	private const FIXTURE = __DIR__ . '/fixtures/manual-entity-service-constructor-properties-golden.json';
@@ -33,17 +35,7 @@ class ManualEntityServiceConstructorGoldenTest extends TestCase {
 	public function testEveryDependencyLandsInTheSameProperty(): void {
 		$service = new ManualEntityService(...$this->argumentsFor(ManualEntityService::class));
 
-		$landed = [];
-		foreach ((new ReflectionClass(ManualEntityService::class))->getProperties() as $property) {
-			if ($property->isStatic() === true || $property->isInitialized($service) === false) {
-				continue;
-			}
-
-			$source = array_search($property->getValue($service), $this->doubles, true);
-			if ($source !== false) {
-				$landed[$property->getName()] = $source;
-			}
-		}
+		$landed = $this->landed(object: $service, prefix: '', depth: 3);
 
 		ksort($landed);
 		if (getenv('UPDATE_GOLDEN') === '1') {
@@ -54,6 +46,38 @@ class ManualEntityServiceConstructorGoldenTest extends TestCase {
 
 		$this->assertSame(json_decode((string)file_get_contents(self::FIXTURE), true), $landed);
 	}//end testEveryDependencyLandsInTheSameProperty()
+
+	/**
+	 * Where each double sits in an object, by property path, following the app's own objects.
+	 *
+	 * @param object $object The object to walk.
+	 * @param string $prefix The path so far.
+	 * @param int    $depth  How many more levels to follow.
+	 *
+	 * @return array<string, string> Property path to the double's parameter name.
+	 */
+	private function landed(object $object, string $prefix, int $depth): array {
+		$landed = [];
+		foreach ((new ReflectionClass($object))->getProperties() as $property) {
+			if ($property->isStatic() === true || $property->isInitialized($object) === false) {
+				continue;
+			}
+
+			$value  = $property->getValue($object);
+			$path   = $prefix . $property->getName();
+			$source = array_search($value, $this->doubles, true);
+			if ($source !== false) {
+				$landed[$path] = $source;
+				continue;
+			}
+
+			if ($depth > 0 && is_object($value) === true && str_starts_with($value::class, 'OCA\\OpenRegister\\') === true) {
+				$landed += $this->landed(object: $value, prefix: $path . '.', depth: $depth - 1);
+			}
+		}
+
+		return $landed;
+	}//end landed()
 
 	/**
 	 * The constructor arguments of a class, bundles built for real and the rest doubled.

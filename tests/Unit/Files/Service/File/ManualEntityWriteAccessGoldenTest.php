@@ -34,6 +34,7 @@ use OCA\OpenRegister\Files\Service\File\ManualEntityCatalogue;
 use OCA\OpenRegister\Files\Service\File\ManualEntityContext;
 use OCA\OpenRegister\Files\Service\File\ManualEntityRecording;
 use OCA\OpenRegister\Files\Service\File\ManualEntityRequest;
+use OCA\OpenRegister\Files\Service\File\ManualEntityFileGuard;
 use OCA\OpenRegister\Files\Service\File\ManualEntityService;
 use OCP\Files\File as NcFile;
 use OCP\Files\Folder;
@@ -139,12 +140,12 @@ final class ManualEntityWriteAccessGoldenTest extends TestCase {
 	}//end refusal()
 
 	/**
-	 * The source file of the service, as its log context names it.
+	 * The source file of the write-access gate, as its log context names it.
 	 *
 	 * @return string
 	 */
 	private function file(): string {
-		return (string)(new \ReflectionClass(ManualEntityService::class))->getFileName();
+		return (string)(new \ReflectionClass(ManualEntityFileGuard::class))->getFileName();
 	}//end file()
 
 	/**

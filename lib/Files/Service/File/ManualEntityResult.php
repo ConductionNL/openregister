@@ -62,4 +62,20 @@ final class ManualEntityResult {
 		$this->matchCount = (count($relations) + $matchesSkipped);
 
 	}//end __construct()
+
+	/**
+	 * The ids of the relation rows this call inserted, in insert order.
+	 *
+	 * @return list<int> The ids.
+	 *
+	 * @spec openspec/specs/entity-relation-grondslagen/spec.md
+	 */
+	public function relationIds(): array {
+		return array_values(
+			array_map(
+				static fn (EntityRelation $relation): int => (int)$relation->getId(),
+				$this->relations
+			)
+		);
+	}//end relationIds()
 }//end class
