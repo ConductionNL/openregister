@@ -1326,3 +1326,5 @@ pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PA
 pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-27T23:15:02Z cx-8 start pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-27T23:25:59Z cx-1 start pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-27T23:28:16Z cx-6 end ConductionNL/openregister#16965 13 parameter-list slices as PRs into feature/refactoring (#19390 #19393 #19395 #19401 #19404 #19409 #19416 #19419 #19421 #19425 #19430 #19434 #19441); reviewed and approved #17859 and #19420; claim released with progress comment
+- 2026-12-27T23:28:16Z cx-6 run-end 35m reason:other: slices done and claim released; review queue empty, remaining candidates need a parameter bag stories:ConductionNL/openregister#16965,ConductionNL/openregister#17859,ConductionNL/openregister#19420
