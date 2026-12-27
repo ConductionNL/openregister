@@ -4656,6 +4656,7 @@ Exception/ObjectLookupFailedException.php,,Exception,,,,,Core
 Exception/ObjectStateMarker.php,,Exception,,,,,Kernel
 Exception/ReferenceCycle.php,,Exception,,,,,Core
 Exception/RuleRefusedException.php,,Exception,,,,,Kernel
+Calendar/CalendarDateValues.php,,Calendar,,,,,Integrations
 Listener/ChainGateRun.php,,Listener,,,,,Processes
 Listener/ConsentApplyRun.php,,Listener,,,,,Processes
 Listener/DecisionTableValidationListenerInterface.php,,Listener,,,,,Processes
