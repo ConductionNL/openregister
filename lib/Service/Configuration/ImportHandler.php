@@ -393,25 +393,18 @@ class ImportHandler {
 	private ?ProcessingCatalogueSeederInterface $catalogueSeeder = null;
 
 	/**
-	 * The shipped version of each seed object, built on first use from the app config.
-	 *
-	 * @var SeedVersionLedger|null
-	 */
-	private ?SeedVersionLedger $seedVersions = null;
-
-	/**
-	 * The hash of the content each seed object was last shipped with, loaded on first use.
-	 *
-	 * @var SeedVersionLedger|null
-	 */
-	private ?SeedVersionLedger $seedHashes = null;
-
-	/**
 	 * Decides what a re-import writes to a stored seed whose version did not move.
 	 *
 	 * @var ShippedSeedContent
 	 */
 	private ShippedSeedContent $shippedContent;
+
+	/**
+	 * The versions and content hashes the seed objects were last shipped with.
+	 *
+	 * @var ShippedSeedMemory
+	 */
+	private readonly ShippedSeedMemory $shippedMemory;
 
 	/**
 	 * Keeps the administrator's fields of a seed object as stored (integriq#2459).
@@ -507,6 +500,7 @@ class ImportHandler {
 		$this->appDataPath = $services->appDataPath;
 		$this->objectService = $services->objectService;
 		$this->shippedContent = new ShippedSeedContent();
+		$this->shippedMemory = new ShippedSeedMemory(appConfig: $this->appConfig, shippedContent: $this->shippedContent, logger: $logger);
 		$this->administratorOwned = new AdministratorOwnedFields();
 		$this->relatedItems = new SeedRelatedItems(logger: $logger);
 		$this->duplicates = new ImportDuplicates(registerMapper: $this->registerMapper, schemaMapper: $this->schemaMapper, logger: $logger);
@@ -3816,8 +3810,7 @@ class ImportHandler {
 	 */
 	private function finishImport(ImportRun $run): void {
 		// The shipped versions the seeds recorded are written once, not once per seed.
-		$this->seedVersions()->flush();
-		$this->seedHashes()->flush();
+		$this->shippedMemory->flush();
 		$this->importConnectorConfiguration(run: $run);
 		// Deliberately AFTER OpenConnector: a flow's nodes reference
 		// synchronization/source/mapping/rule slugs that only resolve once
@@ -4317,8 +4310,8 @@ class ImportHandler {
 		$objectData = $listed['data'];
 		$object = $this->saveListedObject(seed: $seed, save: $listed);
 
-		$this->rememberShippedContent(seed: $seed, shipped: $objectData);
-		$this->rememberShippedVersion(
+		$this->shippedMemory->rememberContent(seed: $seed, shipped: $objectData);
+		$this->shippedMemory->rememberVersion(
 			seed: $seed,
 			version: (string)($objectData['@self']['version'] ?? $objectData['version'] ?? '1.0.0')
 		);
@@ -4349,11 +4342,7 @@ class ImportHandler {
 		$listed['existingVersion'] = $existing['@self']['version'] ?? $existing['version'] ?? '1.0.0';
 		$listed['uuid'] = $existing['@self']['id'] ?? $existing['id'] ?? null;
 
-		$seedKey = $seed->seedKey();
-		$listed['shipped'] = null;
-		if ($seedKey !== null) {
-			$listed['shipped'] = $this->seedVersions()->shipped(appId: (string)$seed->appId, seed: $seedKey);
-		}
+		$listed['shipped'] = $this->shippedMemory->shippedVersion(seed: $seed);
 
 		if (version_compare($listed['importedVersion'], ($listed['shipped'] ?? $listed['existingVersion']), '>') === false) {
 			return $this->followShippedContent(seed: $seed, listed: $listed);
@@ -4362,8 +4351,8 @@ class ImportHandler {
 		// The administrator's fields keep their stored values (integriq#2459).
 		$listed['data'] = $this->keepAdministratorOwned(seed: $seed, shipped: $objectData, stored: $existing);
 		$object = $this->saveListedObject(seed: $seed, save: $listed);
-		$this->rememberShippedVersion(seed: $seed, version: (string)$listed['importedVersion']);
-		$this->rememberShippedContent(seed: $seed, shipped: $objectData);
+		$this->shippedMemory->rememberVersion(seed: $seed, version: (string)$listed['importedVersion']);
+		$this->shippedMemory->rememberContent(seed: $seed, shipped: $objectData);
 		return $object;
 	}//end updateListedObject()
 
@@ -4384,79 +4373,18 @@ class ImportHandler {
 	 * @spec openspec/specs/data-import-export/spec.md
 	 */
 	private function followShippedContent(ListedSeed $seed, array $listed): ?ObjectEntity {
-		$shipped = new ShippedSeed(content: $listed['data'], remembered: $this->rememberedShipped(seed: $seed));
+		$shipped = new ShippedSeed(content: $listed['data'], remembered: $this->shippedMemory->remembered(seed: $seed));
 		$follow  = $this->shippedContent->updateFrom(stored: $listed['existing'], shipped: $shipped);
 		if ($follow !== null) {
 			$follow = $this->keepAdministratorOwned(seed: $seed, shipped: $follow, stored: $listed['existing']);
 			$object = $this->saveListedObject(seed: $seed, save: ['data' => $follow, 'uuid' => $listed['uuid']]);
-			$this->rememberShippedContent(seed: $seed, shipped: $listed['data']);
+			$this->shippedMemory->rememberContent(seed: $seed, shipped: $listed['data']);
 			return $object;
 		}
 
-		$this->skipShippedContent(seed: $seed, listed: $listed);
+		$this->shippedMemory->skip(seed: $seed, listed: $listed);
 		return null;
 	}//end followShippedContent()
-
-	/**
-	 * The shipped content remembered for a listed seed, or null when it has no seed key or none is remembered.
-	 *
-	 * @param ListedSeed $seed The listed seed.
-	 *
-	 * @return string|null The remembered shipped content hash.
-	 *
-	 * @spec openspec/specs/data-import-export/spec.md
-	 */
-	private function rememberedShipped(ListedSeed $seed): ?string {
-		$seedKey = $seed->seedKey();
-		if ($seedKey === null) {
-			return null;
-		}
-
-		return $this->seedHashes()->shipped(appId: (string)$seed->appId, seed: $seedKey);
-	}//end rememberedShipped()
-
-	/**
-	 * Remember the shipped content of a listed object whose update was skipped, and log the skip.
-	 *
-	 * @param ListedSeed           $seed   The listed seed.
-	 * @param array<string, mixed> $listed The listed object's data, existing object and versions.
-	 *
-	 * @return void
-	 */
-	private function skipShippedContent(ListedSeed $seed, array $listed): void {
-		$this->rememberShippedContent(seed: $seed, shipped: $listed['data']);
-		if ($listed['shipped'] === null) {
-			$this->rememberShippedVersion(seed: $seed, version: (string)$listed['importedVersion']);
-		}
-
-		$this->logSkippedUpdate(seed: $seed, listed: $listed);
-	}//end skipShippedContent()
-
-	/**
-	 * Log, at debug level, a listed object whose update was skipped because its version is not higher.
-	 *
-	 * @param ListedSeed $seed   The listed seed.
-	 * @param array      $listed The listed object: imported, existing and shipped versions.
-	 *
-	 * @return void
-	 *
-	 * @spec openspec/specs/data-import-export/spec.md
-	 */
-	private function logSkippedUpdate(ListedSeed $seed, array $listed): void {
-		$this->logger->debug(
-			message: '[ImportHandler] Skipped object update: imported version not higher',
-			context: [
-				'file' => __FILE__,
-				'line' => __LINE__,
-				'slug' => $seed->slug,
-				'register' => $seed->register->getId(),
-				'schema' => $seed->schema->getId(),
-				'importedVersion' => $listed['importedVersion'],
-				'existingVersion' => $listed['existingVersion'],
-				'shippedVersion' => $listed['shipped'],
-			]
-		);
-	}//end logSkippedUpdate()
 
 	/**
 	 * The object to write over a stored seed, with the administrator's fields as stored.
@@ -4476,68 +4404,6 @@ class ImportHandler {
 			properties: $seed->schema->getProperties()
 		);
 	}//end keepAdministratorOwned()
-
-	/**
-	 * The ledger of the versions the seed objects were last shipped at.
-	 *
-	 * @return SeedVersionLedger
-	 */
-	private function seedVersions(): SeedVersionLedger {
-		if ($this->seedVersions === null) {
-			$this->seedVersions = new SeedVersionLedger(appConfig: $this->appConfig);
-		}
-
-		return $this->seedVersions;
-	}//end seedVersions()
-
-	/**
-	 * The ledger of the hashes of the content the seed objects were last shipped with.
-	 *
-	 * @return SeedVersionLedger
-	 */
-	private function seedHashes(): SeedVersionLedger {
-		if ($this->seedHashes === null) {
-			$this->seedHashes = new SeedVersionLedger(appConfig: $this->appConfig, prefix: 'imported_seed_hashes_');
-		}
-
-		return $this->seedHashes;
-	}//end seedHashes()
-
-	/**
-	 * Remember the hash of the content a seed object was shipped with, when the import knows its app.
-	 *
-	 * @param ListedSeed           $seed    The listed object's target; it has no key without an app.
-	 * @param array<string, mixed> $shipped The seed as listed.
-	 *
-	 * @return void
-	 *
-	 * @spec openspec/specs/data-import-export/spec.md
-	 */
-	private function rememberShippedContent(ListedSeed $seed, array $shipped): void {
-		$seedKey = $seed->seedKey();
-		if ($seedKey === null) {
-			return;
-		}
-
-		$this->seedHashes()->recordVersions(appId: (string)$seed->appId, versions: [$seedKey => $this->shippedContent->hash(shipped: $shipped)]);
-	}//end rememberShippedContent()
-
-	/**
-	 * Remember the version a seed object was shipped at, when the import knows its app.
-	 *
-	 * @param ListedSeed $seed    The listed object's target; it has no key without an app.
-	 * @param string     $version The shipped version.
-	 *
-	 * @return void
-	 */
-	private function rememberShippedVersion(ListedSeed $seed, string $version): void {
-		$seedKey = $seed->seedKey();
-		if ($seedKey === null) {
-			return;
-		}
-
-		$this->seedVersions()->recordVersions(appId: (string)$seed->appId, versions: [$seedKey => $version]);
-	}//end rememberShippedVersion()
 
 	/**
 	 * Record a listed object that failed twice: counted, named and logged.

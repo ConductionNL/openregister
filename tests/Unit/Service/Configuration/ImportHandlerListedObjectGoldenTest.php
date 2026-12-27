@@ -339,9 +339,7 @@ class ImportHandlerListedObjectGoldenTest extends TestCase {
 		$closure($run, $objectData);
 		$result = $run->result;
 
-		foreach (['seedVersions', 'seedHashes'] as $ledger) {
-			(new \ReflectionMethod(ImportHandler::class, $ledger))->invoke($handler)->flush();
-		}
+		(new \ReflectionProperty(ImportHandler::class, 'shippedMemory'))->getValue($handler)->flush();
 
 		$saved = [];
 		foreach ($result['objects'] as $object) {
