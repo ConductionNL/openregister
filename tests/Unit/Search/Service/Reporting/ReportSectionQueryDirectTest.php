@@ -299,8 +299,8 @@ final class ReportSectionQueryDirectTest extends TestCase {
 		$asked = [];
 		$nested = $this->createMock(\OCA\OpenRegister\Search\Service\Reporting\ReportNestedSums::class);
 		$nested->method('groups')->willReturnCallback(
-			static function (ReportSectionSource $source, array $section, array $filter) use (&$asked): array {
-				$asked[] = $filter;
+			static function (ReportSectionSource $source, array $call) use (&$asked): array {
+				$asked[] = $call['filter'];
 				return [['key' => '/a', 'value' => 10], ['key' => '/b', 'value' => 3]];
 			}
 		);

@@ -187,6 +187,9 @@ class ReportTemplateGenerator {
 	 * @return array<int, array<string, mixed>>
 	 *
 	 * @throws InvalidArgumentException When the template has no sections or one is malformed.
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) ReportNestedSums::assertSection() is a pure shape check, run
+	 *   before anything is read, and needs no reader instance.
 	 */
 	private function sections(array $template): array {
 		$sections = ($template['sections'] ?? null);
@@ -198,6 +201,7 @@ class ReportTemplateGenerator {
 			$this->assertSection(section: $section, index: $index);
 			$this->assertColumnBy(section: $section, index: $index);
 			$this->assertYears(section: $section, index: $index);
+			ReportNestedSums::assertSection(section: $section, index: $index);
 		}
 
 		return array_values($sections);
@@ -214,8 +218,6 @@ class ReportTemplateGenerator {
 	 * @throws InvalidArgumentException When the section is malformed.
 	 *
 	 * @SuppressWarnings(PHPMD.StaticAccess) ReportMetricLevel::thresholds() is a stateless validator over its argument; there is nothing to inject.
-	 * @SuppressWarnings(PHPMD.StaticAccess) ReportNestedSums::assertSection() is a pure shape check, run
-	 *   before anything is read, and needs no reader instance.
 	 */
 	private function assertSection(mixed $section, int|string $index): void {
 		$type = '';
@@ -232,8 +234,6 @@ class ReportTemplateGenerator {
 		if ($type === 'grouped') {
 			$this->sectionQuery->assertGrouped(section: $section, index: $index);
 		}
-
-		ReportNestedSums::assertSection(section: $section, index: $index);
 
 		if ($type === 'metric') {
 			// Parsed before anything is read, so a typo is a 400 rather than half a report.

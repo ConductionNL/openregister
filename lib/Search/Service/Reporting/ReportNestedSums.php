@@ -89,51 +89,83 @@ class ReportNestedSums {
 			return;
 		}
 
-		$prefix = sprintf('Section %s: ', (string)$index);
-		if ((string)($section['type'] ?? 'grouped') !== 'grouped' || is_string($section['columnBy'] ?? null) === true) {
-			throw new InvalidArgumentException($prefix.'`items` and `entries` MUST be on a grouped section without `columnBy`');
+		$reason = (self::shapeRefusal(section: $section) ?? self::namedRefusal(section: $section));
+		if ($reason !== null) {
+			throw new InvalidArgumentException(sprintf('Section %s: %s', (string)$index, $reason));
 		}
-
-		if (count(array_intersect_key($section, self::KEYS)) > 1) {
-			throw new InvalidArgumentException($prefix.'name either `items` or `entries`, not both');
-		}
-
-		if ((string)($section['metric'] ?? 'sum') !== 'sum') {
-			throw new InvalidArgumentException($prefix.'`items` and `entries` MUST use `metric: "sum"`');
-		}
-
-		self::assertNamed(section: $section, prefix: $prefix);
 	}//end assertSection()
 
 	/**
-	 * Refuse a nested section that misses a field it reads.
+	 * Why a nested section's shape cannot be answered, or null when it can.
 	 *
 	 * @param array<string, mixed> $section The section.
-	 * @param string               $prefix  The start of the message.
 	 *
-	 * @return void
-	 *
-	 * @throws InvalidArgumentException When `items`, `groupBy`, `field` or `entries` is missing or empty.
+	 * @return string|null
 	 */
-	private static function assertNamed(array $section, string $prefix): void {
+	private static function shapeRefusal(array $section): ?string {
+		$refusals = [
+			'`items` and `entries` MUST be on a grouped section without `columnBy`' => self::outsideGrouped(section: $section),
+			'name either `items` or `entries`, not both' => count(array_intersect_key($section, self::KEYS)) > 1,
+			'`items` and `entries` MUST use `metric: "sum"`' => (string)($section['metric'] ?? 'sum') !== 'sum',
+		];
+
+		$reason = array_search(true, $refusals, true);
+		if (is_string($reason) === false) {
+			return null;
+		}
+
+		return $reason;
+	}//end shapeRefusal()
+
+	/**
+	 * Whether a section is not a plain grouped section: another type, or a cross table.
+	 *
+	 * @param array<string, mixed> $section The section.
+	 *
+	 * @return bool
+	 */
+	private static function outsideGrouped(array $section): bool {
+		return (string)($section['type'] ?? 'grouped') !== 'grouped' || is_string($section['columnBy'] ?? null) === true;
+	}//end outsideGrouped()
+
+	/**
+	 * Which field a nested section misses, as a refusal, or null when it names them all.
+	 *
+	 * @param array<string, mixed> $section The section.
+	 *
+	 * @return string|null
+	 */
+	private static function namedRefusal(array $section): ?string {
 		$required = ['entries'];
 		if (array_key_exists('items', $section) === true) {
 			$required = ['items', 'groupBy', 'field'];
 		}
 
 		foreach ($required as $name) {
-			if (is_string($section[$name] ?? null) === false || $section[$name] === '') {
-				throw new InvalidArgumentException($prefix.'`'.$name.'` MUST name a field');
+			if (self::namesAField(value: ($section[$name] ?? null)) === false) {
+				return '`'.$name.'` MUST name a field';
 			}
 		}
-	}//end assertNamed()
+
+		return null;
+	}//end namedRefusal()
+
+	/**
+	 * Whether a section option names a field: a non-empty string.
+	 *
+	 * @param mixed $value The option's value.
+	 *
+	 * @return bool
+	 */
+	private static function namesAField(mixed $value): bool {
+		return is_string($value) === true && $value !== '';
+	}//end namesAField()
 
 	/**
 	 * The summed groups of a nested section over the period-narrowed filter, as `[{key, value}]`.
 	 *
-	 * @param ReportSectionSource  $source  Where the section counts.
-	 * @param array<string, mixed> $section The section.
-	 * @param array<string, mixed> $filter  The source filter, narrowed to the period.
+	 * @param ReportSectionSource  $source Where the section counts.
+	 * @param array<string, mixed> $call   `{section, filter}`: the section and the source filter, narrowed to the period.
 	 *
 	 * @return array<int, array{key: string, value: int|float}>
 	 *
@@ -142,12 +174,13 @@ class ReportNestedSums {
 	 *
 	 * @spec openspec/changes/report-grouped-item-sums/specs/rapportage-bi-export/spec.md#requirement-a-grouped-section-must-be-able-to-sum-the-counts-that-nested-items-carry
 	 */
-	public function groups(ReportSectionSource $source, array $section, array $filter): array {
+	public function groups(ReportSectionSource $source, array $call): array {
+		$section = $call['section'];
 		self::assertSection(section: $section, index: (string)($section['key'] ?? $section['title'] ?? '?'));
 		[$register, $schema] = $this->reader->pair(registerRef: $source->register, schemaRef: $source->schema);
-		$property = (string)($section['items'] ?? $section['entries']);
+		$fields = [(string)($section['items'] ?? $section['entries'])];
 
-		return self::sum(rows: $this->reader->rows(register: $register, schema: $schema, filter: $filter, fields: [$property]), section: $section);
+		return self::sum(rows: $this->reader->rows(register: $register, schema: $schema, filter: $call['filter'], fields: $fields), section: $section);
 	}//end groups()
 
 	/**
@@ -189,7 +222,17 @@ class ReportNestedSums {
 			return self::itemPairs(list: ReportRowFields::valueOf(row: $row, field: (string)$section['items']), section: $section);
 		}
 
-		$map = ReportRowFields::valueOf(row: $row, field: (string)$section['entries']);
+		return self::entryPairs(map: ReportRowFields::valueOf(row: $row, field: (string)$section['entries']));
+	}//end pairs()
+
+	/**
+	 * The `[key, number]` pairs of a map of counts; an entry that is not a number adds none.
+	 *
+	 * @param mixed $map The property's value.
+	 *
+	 * @return list<array{0: string, 1: int|float}>
+	 */
+	private static function entryPairs(mixed $map): array {
 		if (is_array($map) === false) {
 			return [];
 		}
@@ -202,7 +245,7 @@ class ReportNestedSums {
 		}
 
 		return $pairs;
-	}//end pairs()
+	}//end entryPairs()
 
 	/**
 	 * The `[key, number]` pairs of a list of items; an item without a key or a number adds none.
@@ -219,19 +262,36 @@ class ReportNestedSums {
 
 		$pairs = [];
 		foreach ($list as $item) {
-			if (is_array($item) === false) {
-				continue;
-			}
-
-			$key = ($item[(string)$section['groupBy']] ?? null);
-			$number = ($item[(string)$section['field']] ?? null);
-			if (is_scalar($key) === true && is_numeric($number) === true) {
-				$pairs[] = [(string)$key, self::number(value: $number)];
+			$pair = self::itemPair(item: $item, section: $section);
+			if ($pair !== null) {
+				$pairs[] = $pair;
 			}
 		}
 
 		return $pairs;
 	}//end itemPairs()
+
+	/**
+	 * The `[key, number]` pair of one item, or null when it is not an object or misses either.
+	 *
+	 * @param mixed                $item    One item of the list.
+	 * @param array<string, mixed> $section The section, for `groupBy` and `field`.
+	 *
+	 * @return array{0: string, 1: int|float}|null
+	 */
+	private static function itemPair(mixed $item, array $section): ?array {
+		if (is_array($item) === false) {
+			return null;
+		}
+
+		$key = ($item[(string)$section['groupBy']] ?? null);
+		$number = ($item[(string)$section['field']] ?? null);
+		if (is_scalar($key) === false || is_numeric($number) === false) {
+			return null;
+		}
+
+		return [(string)$key, self::number(value: $number)];
+	}//end itemPair()
 
 	/**
 	 * The sum of two numbers: an int while both are ints, else a float.

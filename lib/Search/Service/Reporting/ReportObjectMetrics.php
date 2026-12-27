@@ -79,31 +79,29 @@ class ReportObjectMetrics {
 	/**
 	 * The summed groups of a grouped section over nested `items` or `entries`, as `[{key, value}]`.
 	 *
-	 * @param ReportSectionSource  $source  Where the section counts.
-	 * @param array<string, mixed> $section The section.
-	 * @param array<string, mixed> $filter  The source filter, narrowed to the period.
+	 * @param ReportSectionSource  $source Where the section counts.
+	 * @param array<string, mixed> $call   `{section, filter}`: the section and the source filter, narrowed to the period.
 	 *
 	 * @return array<int, array{key: string, value: int|float}>
 	 *
-	 * @throws \InvalidArgumentException When no nested reader is wired or the section cannot be answered.
+	 * @throws InvalidArgumentException When no nested reader is wired or the section cannot be answered.
 	 * @throws \OCA\OpenRegister\Exception\NotAuthorizedException When the caller may not read the schema or the property.
 	 *
 	 * @spec openspec/changes/report-grouped-item-sums/specs/rapportage-bi-export/spec.md#requirement-a-grouped-section-must-be-able-to-sum-the-counts-that-nested-items-carry
 	 */
-	public function nestedGroups(ReportSectionSource $source, array $section, array $filter): array {
+	public function nestedGroups(ReportSectionSource $source, array $call): array {
 		if ($this->nested === null) {
 			throw new InvalidArgumentException('A section over `items` or `entries` is not available here');
 		}
 
-		return $this->nested->groups(source: $source, section: $section, filter: $filter);
+		return $this->nested->groups(source: $source, call: $call);
 	}//end nestedGroups()
 
 	/**
 	 * The groups of a section over a status history: transitions and the time spent before each.
 	 *
-	 * @param ReportSectionSource  $source  Where the section counts, with its status field.
-	 * @param array<string, mixed> $section The section.
-	 * @param array<string, mixed> $filter  The source filter, narrowed to the period.
+	 * @param ReportSectionSource  $source Where the section counts, with its status field.
+	 * @param array<string, mixed> $call   `{section, filter}`: the section and the source filter, narrowed to the period.
 	 *
 	 * @return array<int, array<string, mixed>>
 	 *
@@ -112,11 +110,11 @@ class ReportObjectMetrics {
 	 *
 	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-configurable-report-templates
 	 */
-	public function statusHistoryGroups(ReportSectionSource $source, array $section, array $filter): array {
+	public function statusHistoryGroups(ReportSectionSource $source, array $call): array {
 		if ($this->history === null) {
 			throw new InvalidArgumentException('A status history section is not available here');
 		}
 
-		return $this->history->groups(source: $source, section: $section, filter: $filter);
+		return $this->history->groups(source: $source, section: $call['section'], filter: $call['filter']);
 	}//end statusHistoryGroups()
 }//end class

@@ -103,8 +103,10 @@ final class ReportNestedSumsTest extends TestCase {
 
 		$groups = $this->service()->groups(
 			source: self::source(),
-			section: ['type' => 'grouped', 'items' => 'pages', 'groupBy' => 'path', 'metric' => 'sum', 'field' => 'count'],
-			filter: ['query' => 'site']
+			call: [
+				'section' => ['type' => 'grouped', 'items' => 'pages', 'groupBy' => 'path', 'metric' => 'sum', 'field' => 'count'],
+				'filter' => ['query' => 'site'],
+			]
 		);
 
 		// An item without a count or without a path, and a non-object item, add nothing.
@@ -122,7 +124,7 @@ final class ReportNestedSumsTest extends TestCase {
 			],
 		]);
 
-		$groups = $this->service()->groups(source: self::source(), section: ['type' => 'grouped', 'entries' => 'devices', 'metric' => 'sum'], filter: []);
+		$groups = $this->service()->groups(source: self::source(), call: ['section' => ['type' => 'grouped', 'entries' => 'devices', 'metric' => 'sum'], 'filter' => []]);
 
 		$this->assertSame([['key' => 'desktop', 'value' => 15], ['key' => 'mobile', 'value' => 7], ['key' => 'tablet', 'value' => 1.5]], $groups);
 	}
@@ -131,7 +133,7 @@ final class ReportNestedSumsTest extends TestCase {
 		$this->objects->expects($this->never())->method('searchObjectsPaginated');
 		$this->expectException(NotAuthorizedException::class);
 
-		$this->service()->groups(source: self::source(), section: ['entries' => 'geheim'], filter: []);
+		$this->service()->groups(source: self::source(), call: ['section' => ['entries' => 'geheim'], 'filter' => []]);
 	}
 
 	public function testOnlyASectionNamingItemsOrEntriesApplies(): void {
