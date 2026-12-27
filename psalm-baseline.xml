@@ -54,11 +54,6 @@
       <code><![CDATA[setAccessible]]></code>
     </UnusedMethodCall>
   </file>
-  <file src="lib/Service/ExportService.php">
-    <StringIncrement>
-      <code><![CDATA[$col]]></code>
-    </StringIncrement>
-  </file>
   <file src="lib/Service/GraphQL/GraphQLResolver.php">
     <InvalidPropertyAssignmentValue>
       <code><![CDATA[$this->relationCache]]></code>
@@ -69,10 +64,5 @@
       <code><![CDATA[public function __construct(Entity $entity, string $systemSlug) {]]></code>
       <code><![CDATA[public function __construct(Entity $entity, string $systemSlug) {]]></code>
     </ConstructorSignatureMismatch>
-  </file>
-  <file src="lib/Files/Service/TextExtraction/SpreadsheetExtractor.php">
-    <StringIncrement>
-      <code><![CDATA[$col]]></code>
-    </StringIncrement>
   </file>
 </files>

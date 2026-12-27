@@ -127,15 +127,29 @@ final class HarvestTombstonePass {
 			return ['tombstoned' => $tombstoned, 'deleted' => 0];
 		}
 
-		$deleted = 0;
+		return ['tombstoned' => $tombstoned, 'deleted' => $this->deleteTombstoned(source: $source, moment: $moment)];
+	}//end apply()
+
+	/**
+	 * Delete the objects of the records tombstoned at this moment: permanently under the hard-delete
+	 * strategy, softly otherwise.
+	 *
+	 * @param Source          $source The harvest source.
+	 * @param TombstoneMoment $moment The tombstoning moment of this pass.
+	 *
+	 * @return int The number of objects deleted.
+	 */
+	private function deleteTombstoned(Source $source, TombstoneMoment $moment): int {
+		$permanent = (self::strategyOf(source: $source) === self::STRATEGY_HARD_DELETE);
+		$deleted   = 0;
 		foreach ($this->records->objectUuidsTombstonedAt(moment: $moment) as $uuid) {
-			if ($this->deleteObject(source: $source, uuid: $uuid, permanent: $strategy === self::STRATEGY_HARD_DELETE) === true) {
+			if ($this->deleteObject(source: $source, uuid: $uuid, permanent: $permanent) === true) {
 				$deleted++;
 			}
 		}
 
-		return ['tombstoned' => $tombstoned, 'deleted' => $deleted];
-	}//end apply()
+		return $deleted;
+	}//end deleteTombstoned()
 
 	/**
 	 * Delete one tombstoned object; a failure is logged and the pass goes on.

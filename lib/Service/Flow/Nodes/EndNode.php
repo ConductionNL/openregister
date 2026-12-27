@@ -113,29 +113,52 @@ class EndNode extends LogicNodeBase implements IFlowNode, EndNodeInterface,
 	 */
 	#[\Override]
 	public function configForm(): array {
-		return [
-			[
-				'key' => 'error',
-				'label' => $this->l10n->t('End the run as failed'),
-				'type' => 'boolean',
-				'help' => $this->l10n->t('Failing is an outcome, not the absence of one: leave this off for an ending the flow expects.'),
-			],
-			[
-				'key' => 'message',
-				'label' => $this->l10n->t('Message'),
-				'type' => 'text',
-				'help' => $this->l10n->t('Written to the run log as the reason the run ended here.'),
-			],
-			[
-				'key' => 'next',
-				'label' => $this->l10n->t('Afterwards, go to'),
-				'type' => 'text',
-				'help' => $this->l10n->t(
-					'Overrides the manual trigger\'s choice for a run that ends here: "stay", "next" or "list". Empty keeps the trigger\'s choice.'
-				),
-			],
-		];
+		return [$this->errorField(), $this->messageField(), $this->nextField()];
 	}//end configForm()
+
+	/**
+	 * The field that ends the run as failed.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function errorField(): array {
+		return [
+			'key' => 'error',
+			'label' => $this->l10n->t('End the run as failed'),
+			'type' => 'boolean',
+			'help' => $this->l10n->t('Failing is an outcome, not the absence of one: leave this off for an ending the flow expects.'),
+		];
+	}//end errorField()
+
+	/**
+	 * The field for the message written to the run log.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function messageField(): array {
+		return [
+			'key' => 'message',
+			'label' => $this->l10n->t('Message'),
+			'type' => 'text',
+			'help' => $this->l10n->t('Written to the run log as the reason the run ended here.'),
+		];
+	}//end messageField()
+
+	/**
+	 * The field for where the person goes after a run that ends here.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function nextField(): array {
+		return [
+			'key' => 'next',
+			'label' => $this->l10n->t('Afterwards, go to'),
+			'type' => 'text',
+			'help' => $this->l10n->t(
+				'Overrides the manual trigger\'s choice for a run that ends here: "stay", "next" or "list". Empty keeps the trigger\'s choice.'
+			),
+		];
+	}//end nextField()
 
 	/**
 	 * Nothing to REQUIRE — a stop with no message is a fine clean stop.
