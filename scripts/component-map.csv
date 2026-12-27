@@ -6761,3 +6761,9 @@ Service/Import/NocoDbApiReader.php,,Service,,,,,Configuration
 Service/Rbac/LinkShareRecords.php,,Service,,,,,Core
 Service/Rbac/ObjectFolderShares.php,,Service,,,,,Core
 Service/Rbac/ShareGrantPages.php,,Service,,,,,Core
+Controller/Support/ProcessingLogAccess.php,,Controller,,,,,Compliance
+Controller/Support/ProcessingLogPolicy.php,,Controller,,,,,Compliance
+Controller/Support/GdprRegisterReplies.php,,Controller,,,,,Compliance
+Controller/Support/GdprRegisterAccess.php,,Controller,,,,,Compliance
+Controller/Support/ExportRunFilters.php,,Controller,,,,,Configuration
+Controller/Support/RecordPdfRefusals.php,,Controller,,,,,Configuration
