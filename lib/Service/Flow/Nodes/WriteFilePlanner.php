@@ -187,9 +187,10 @@ final class WriteFilePlanner {
 			return $own;
 		}
 
-		$envelope = ($json['@self'] ?? null);
-		if (is_array($envelope) === true && is_scalar($envelope['id'] ?? null) === true) {
-			return trim((string)$envelope['id']);
+		$id = ($json['@self']['id'] ?? null);
+
+		if (is_scalar($id) === true) {
+			return trim((string)$id);
 		}
 
 		return '';

@@ -61,14 +61,24 @@ final class WriteFileRights {
 	 * @spec openspec/specs/flow-rule-parity/spec.md#requirement-a-node-that-cannot-run-says-so
 	 */
 	public function assertMayWrite(string $uuid, IUser $actor): void {
-		try {
-			$mayWrite = $this->rights->mayUpdateObject(uuid: $uuid, userId: $actor->getUID());
-		} catch (Throwable $e) {
-			$mayWrite = false;
-		}
-
-		if ($mayWrite === false) {
+		if ($this->mayUpdate(uuid: $uuid, actor: $actor) === false) {
 			throw new RuntimeException($this->l10n->t('This flow run may not change object %s, so it cannot write a file on it.', [$uuid]));
 		}
 	}//end assertMayWrite()
+
+	/**
+	 * Whether the acting user may change the object; a failing rights check counts as no right.
+	 *
+	 * @param string $uuid  The object's uuid.
+	 * @param IUser  $actor The acting user.
+	 *
+	 * @return bool
+	 */
+	private function mayUpdate(string $uuid, IUser $actor): bool {
+		try {
+			return $this->rights->mayUpdateObject(uuid: $uuid, userId: $actor->getUID()) !== false;
+		} catch (Throwable $e) {
+			return false;
+		}
+	}//end mayUpdate()
 }//end class

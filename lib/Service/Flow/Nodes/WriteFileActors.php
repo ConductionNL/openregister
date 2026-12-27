@@ -81,13 +81,8 @@ final class WriteFileActors {
 	 * @return string The uid, or '' when the run acts as nobody.
 	 */
 	private static function actingUid(array $context): string {
-		foreach (['runAs', 'triggeredBy'] as $key) {
-			$uid = trim((string)($context[$key] ?? ''));
-			if ($uid !== '') {
-				return $uid;
-			}
-		}
+		$uids = array_map(static fn (string $key): string => trim((string)($context[$key] ?? '')), ['runAs', 'triggeredBy']);
 
-		return '';
+		return (array_values(array_filter($uids, static fn (string $uid): bool => $uid !== ''))[0] ?? '');
 	}//end actingUid()
 }//end class
