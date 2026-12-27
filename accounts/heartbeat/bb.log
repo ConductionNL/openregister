@@ -981,3 +981,5 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 - 2026-12-27T17:31:08Z bb-3 run-end 33m reason:other: review queue empty after 6 approvals, 4 PRs opened and handed to reviewers; remaining claims held by sibling workers stories:ConductionNL/.github#1280,ConductionNL/thematiq#3757
 2026-12-27T17:31:57Z bb-7 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-27T17:32:05Z bb-8 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-27T17:50:53Z bb-7 end ConductionNL/buildiq#2604 first-paint spec fixed (4d1f8112), 10 more specs green, offline-app and nc-dashboard-widgets next
+- 2026-12-27T17:50:53Z bb-7 run-end 44m reason:other: time used, story continues stories:ConductionNL/buildiq#2604
