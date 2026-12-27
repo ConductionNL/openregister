@@ -28,7 +28,6 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Lifecycle;
 
-use OCA\OpenRegister\Lifecycle\LifecycleActionProviderInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapperInterface;
@@ -157,6 +156,13 @@ class TransitionEngine implements TransitionEngineInterface {
 	private readonly LifecycleActionProviderRegistry $providerRegistry;
 
 	/**
+	 * Runs a provider-owned action and reads the object back.
+	 *
+	 * @var LifecycleProviderMove
+	 */
+	private readonly LifecycleProviderMove $providerMove;
+
+	/**
 	 * The graph-mode forms, side moves and reopen.
 	 *
 	 * @var GraphMoveCatalogue
@@ -213,6 +219,12 @@ class TransitionEngine implements TransitionEngineInterface {
 		$this->inputPaths = new TransitionInputPaths();
 		$this->writeBoundary = $dispatch->writeBoundary;
 		$this->providerRegistry = $dispatch->providerRegistry;
+		$this->providerMove = new LifecycleProviderMove(
+			registry: $dispatch->providerRegistry,
+			objectService: $subjects->objectService,
+			userSession: $platform->userSession,
+			logger: $platform->logger
+		);
 		$this->edgeResolver = $dispatch->edgeResolver;
 		$this->edgeVerdicts = $dispatch->edgeVerdicts;
 		$this->graphMoves = new GraphMoveCatalogue();
@@ -952,8 +964,8 @@ class TransitionEngine implements TransitionEngineInterface {
 	private function applyProviderTransition(TransitionRun $run, string $tag): ObjectEntity {
 		$request = $run->request;
 		$from = $run->currentState();
-		$report = $this->executeProvider(tag: $tag, request: $request);
-		$saved = $this->reReadAfterProvider(tag: $tag, request: $request);
+		$report = $this->providerMove->execute(tag: $tag, request: $request);
+		$saved = $this->providerMove->reRead(tag: $tag, request: $request);
 
 		$this->dispatchTransitioned(
 			object: $saved,
@@ -966,137 +978,6 @@ class TransitionEngine implements TransitionEngineInterface {
 
 		return $saved;
 	}//end applyProviderTransition()
-
-	/**
-	 * Let the provider tagged on the annotation perform the move as the session user.
-	 *
-	 * @param string            $tag     The `provider` DI tag off the annotation.
-	 * @param TransitionRequest $request The object, the action and the payload.
-	 *
-	 * @return array<string, mixed> The provider's report.
-	 *
-	 * @throws RuntimeException When the provider refuses the move.
-	 * @throws LifecycleProviderException When the provider fails unexpectedly.
-	 */
-	private function executeProvider(string $tag, TransitionRequest $request): array {
-		$provider = $this->providerRegistry->resolve(tag: $tag);
-
-		try {
-			return $this->runProvider(provider: $provider, request: $request);
-		} catch (RuntimeException $e) {
-			// THE APP SPEAKING, in the vocabulary the interface documents, so
-			// nothing is wrapped and nothing is reclassified. An ordinary
-			// RuntimeException is a refusal and reaches the caller as 422 with
-			// the provider's own sentence; a LifecycleProviderException is a
-			// declared breakage and reaches it as 502. Both are already the
-			// type the controller maps, and rewriting either would turn "the
-			// deadline has passed" into "the upstream is down" or the reverse.
-			throw $e;
-		} catch (Throwable $e) {
-			// ANYTHING ELSE IS NOT A REFUSAL. A TypeError or an Error means
-			// the provider failed in a way it never planned for, and reporting
-			// that as 422 would tell a handler the move was considered and
-			// declined when it was never considered at all.
-			$this->logProviderFailure(call: ['tag' => $tag, 'request' => $request], failure: $e);
-			throw new LifecycleProviderException(
-				message: sprintf('Lifecycle provider "%s" could not apply action "%s".', $tag, $request->action),
-				code: 0,
-				previous: $e
-			);
-		}//end try
-	}//end executeProvider()
-
-	/**
-	 * Run the provider as the session user.
-	 *
-	 * @param LifecycleActionProviderInterface $provider The provider tagged on the annotation.
-	 * @param TransitionRequest  $request  The object, the action and the payload.
-	 *
-	 * @return array<string, mixed> The provider's report.
-	 */
-	private function runProvider(LifecycleActionProviderInterface $provider, TransitionRequest $request): array {
-		$actingUser = $this->userSession->getUser();
-
-		return $provider->execute(
-			object: $request->object->getObject(),
-			userId: (string)($actingUser?->getUID() ?? ''),
-			action: $request->action,
-			data: $request->data
-		);
-	}//end runProvider()
-
-	/**
-	 * Log a provider that failed in a way it never planned for.
-	 *
-	 * @param array{tag: string, request: TransitionRequest} $call    The provider's tag and the request it was given.
-	 * @param Throwable                                      $failure What it threw.
-	 *
-	 * @return void
-	 */
-	private function logProviderFailure(array $call, Throwable $failure): void {
-		$this->logger->error(
-			sprintf(
-				'Lifecycle provider "%s" failed to apply action "%s" to object "%s": %s',
-				$call['tag'],
-				$call['request']->action,
-				(string)$call['request']->object->getUuid(),
-				$failure->getMessage()
-			),
-			['exception' => $failure]
-		);
-	}//end logProviderFailure()
-
-	/**
-	 * The object re-read after the provider's write, on the request's path.
-	 *
-	 * @param string            $tag     The `provider` DI tag off the annotation.
-	 * @param TransitionRequest $request The object, the action and the path.
-	 *
-	 * @return ObjectEntity The stored object.
-	 *
-	 * @throws LifecycleProviderException When the object cannot be read back.
-	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess) (new WriteCause())->asLookup() is the ambient audit-cause frame; there is no instance to inject.
-	 */
-	private function reReadAfterProvider(string $tag, TransitionRequest $request): ObjectEntity {
-		$objectId = (string)$request->object->getUuid();
-
-		// Re-read rather than trust the report: what the client is answered
-		// with is the stored object, including whatever the provider's own
-		// side effects stamped onto it.
-		$saved = (new WriteCause())->asLookup(fn () => $this->objectService->find(
-			id: $objectId,
-			_rbac: ($request->asSystem === false),
-			_multitenancy: ($request->asSystem === false)
-		));
-		if ($saved === null) {
-			throw $this->unreadableAfterProvider(tag: $tag, request: $request);
-		}
-
-		return $saved;
-	}//end reReadAfterProvider()
-
-	/**
-	 * Logs that the object could not be re-read after the provider's write, and the exception to throw for it.
-	 *
-	 * @param string            $tag     The `provider` DI tag off the annotation.
-	 * @param TransitionRequest $request The object and the action.
-	 *
-	 * @return LifecycleProviderException The refusal the caller throws.
-	 */
-	private function unreadableAfterProvider(string $tag, TransitionRequest $request): LifecycleProviderException {
-		$this->logger->error(
-			sprintf(
-				'Lifecycle provider "%s" applied action "%s" but object "%s" could not be re-read.',
-				$tag,
-				$request->action,
-				(string)$request->object->getUuid()
-			)
-		);
-		return new LifecycleProviderException(
-			message: sprintf('Lifecycle provider "%s" applied action "%s" but the object could not be read back.', $tag, $request->action)
-		);
-	}//end unreadableAfterProvider()
 
 	/**
 	 * The state a provider moved the object into, for the transitioned event.
