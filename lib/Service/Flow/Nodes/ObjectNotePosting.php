@@ -438,16 +438,28 @@ final class ObjectNotePosting {
 	 */
 	private function recorded(array $present, array $existing): array {
 		$message = (string)($existing['message'] ?? '');
+		$noteId  = $this->noteIdOf(existing: $existing);
 		$present['messages'][$message] = (($present['messages'][$message] ?? 0) + 1);
-		$present['texts'][(int) ($existing['id'] ?? 0)] = $message;
+		$present['texts'][$noteId]     = $message;
 		if (is_string($existing['externalId'] ?? null) === true) {
-			$present['ids'][$existing['externalId']] = (int)($existing['id'] ?? 0);
+			$present['ids'][$existing['externalId']] = $noteId;
 			$this->retirement->remember(existing: $existing);
 			return $present;
 		}
 
-		$present['unlinked'][(int) ($existing['id'] ?? 0)] = $message;
+		$present['unlinked'][$noteId] = $message;
 
 		return $present;
 	}//end recorded()
+
+	/**
+	 * The id of an existing note, or 0 when it has none.
+	 *
+	 * @param array<string, mixed> $existing The existing note.
+	 *
+	 * @return int
+	 */
+	private function noteIdOf(array $existing): int {
+		return (int)($existing['id'] ?? 0);
+	}//end noteIdOf()
 }//end class
