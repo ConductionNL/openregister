@@ -133,3 +133,7 @@ pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=prese
 - 2026-12-26T16:59:26Z rn-4 end ConductionNL/launchpad#4758 gate 122 units not listed in log or artifacts; progress comment posted
 - 2026-12-26T16:59:26Z rn-4 run-end 35m reason:other: review queue empty, assigned PRs waiting on other workers; no time left to reproduce gate 122 locally stories:ConductionNL/launchpad#4758
 2026-12-27T09:54:44Z rn-4 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-27T10:36:30Z rn-4 end ConductionNL/openregister#16963 reviewed 25 PRs (1 left unclaimed: shillinq#4575 is a 313-file main sync, not a single test file); slice PRs openregister#18634 #18636 #18637 and portaliq#5564-5572 (Refs #16963, #5143); opened decidiq#3418 (draft)
+- 2026-12-27T10:36:30Z rn-4 run-end 42m reason:other: 45-minute budget used reviewing and building cleanup slices; review queue empty at the end stories:ConductionNL/openregister#16963,ConductionNL/portaliq#5143
+- 2026-12-27T10:55:03Z rn-4 start
+pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL

@@ -1,0 +1,115 @@
+#!/usr/bin/env python3
+"""The merge worker (Ruben, 27 Dec 2026): run as mergingmary-conduction from a scheduled workflow in ConductionNL/hydra,
+so merging no longer needs the laptop or Ruben's API budget.
+
+  bin/auto-merge-worker.py [--max N]       # DRY=1 prints what it would do and changes nothing
+
+For every open, non-draft PR with an approving review, into main from a feature/hotfix/dependabot/release branch or
+into a workstream branch (feature/test-coverage, feature/performance, feature/refactoring), in the fleet repos:
+  - it applies the pool's review gate (bin/review-queue.py: another worker approved the current head, no later change
+    request), the hold and needs-ruben labels, the trusted authors and the never-land list;
+  - a PR GitHub can merge now is merged with a merge commit, pinned to its head;
+  - any other PR gets GitHub's auto-merge, so GitHub merges it by the ruleset once its required checks pass;
+  - cancelled CI runs on its head run again, because a cancelled required check would hold it forever.
+It never merges past the ruleset and never touches a conflicting PR (the review queue hands those to a worker).
+Ruben decided on 27 Dec 2026 that auto-merge without "tested against the latest main" is enough.
+"""
+import argparse
+import importlib.util
+import json
+import os
+import subprocess
+import sys
+import time
+
+if os.environ.get("PAT"):
+    os.environ["GH_TOKEN"] = os.environ["PAT"]
+HERE = os.path.dirname(os.path.abspath(__file__))
+spec = importlib.util.spec_from_file_location("rq", os.path.join(HERE, "review-queue.py"))
+rq = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(rq)
+DRY = bool(os.environ.get("DRY"))
+NEVER_LAND = {("openregister", n) for n in (9880, 10464, 10466, 10280, 10281, 11622)}
+BASES = ("feature/test-coverage", "feature/refactoring", "feature/performance", "main", "development")
+
+
+def helper(cmd, ref):
+    r = subprocess.run([sys.executable, os.path.join(HERE, "merge-help.py"), cmd, ref], capture_output=True, text=True)
+    return (r.stdout or r.stderr).strip().splitlines()[-1:] or [""]
+
+
+def approved_prs():
+    """(repo, number) of open, non-draft PRs with an approving review, per base; a few search calls in all."""
+    seen = []
+    for base in BASES:
+        for page in range(1, 11):
+            try:
+                res = rq.gh(f"search/issues?q=org:{rq.ORG}+is:pr+is:open+draft:false+review:approved+base:{base}"
+                            f"&sort=created&order=asc&per_page=100&page={page}")
+            except RuntimeError:
+                break
+            for i in res.get("items", []):
+                r = i["repository_url"].rsplit("/", 1)[-1]
+                if r in rq.REPOS and r not in rq.NEVER and (r, i["number"]) not in NEVER_LAND:
+                    seen.append((r, i["number"]))
+            if len(res.get("items", [])) < 100:
+                break
+            time.sleep(2)
+    return seen
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--max", type=int, default=300)
+    a = ap.parse_args()
+    trusted = rq.authors()
+    counts = {"merged": 0, "auto": 0, "kicked": 0, "skipped": 0}
+    for r, n in approved_prs()[: a.max]:
+        ref = f"{rq.ORG}/{r}#{n}"
+        try:
+            pr = rq.gh(f"repos/{rq.ORG}/{r}/pulls/{n}")
+        except RuntimeError:
+            continue
+        b, h = pr["base"]["ref"], pr["head"]["ref"]
+        live = "development" if r == "nextcloud-vue" else "main"
+        if pr["state"] != "open" or pr["draft"] or pr["user"]["login"] not in trusted \
+                or any(l["name"] in ("hold", "status:needs-ruben") for l in pr["labels"]) \
+                or not ((b == live and rq.INTO_MAIN.match(h)) or rq.STREAMS.match(b)):
+            counts["skipped"] += 1
+            continue
+        state, why, _ = rq.verdict(rq.ORG, r, pr)
+        if state not in ("approved", "exempt"):
+            counts["skipped"] += 1
+            continue
+        mg = pr.get("mergeable_state")
+        for _ in range(3):
+            if mg not in (None, "unknown"):
+                break
+            time.sleep(3)
+            mg = rq.gh(f"repos/{rq.ORG}/{r}/pulls/{n}").get("mergeable_state")
+        if mg == "dirty":
+            counts["skipped"] += 1
+            continue
+        if DRY:
+            print(f"{ref}: {'merge' if mg in ('clean', 'unstable', 'has_hooks') else 'auto-merge'} ({mg}; {why})")
+            continue
+        if mg in ("clean", "unstable", "has_hooks"):
+            try:
+                res = rq.gh(f"repos/{rq.ORG}/{r}/pulls/{n}/merge", "-X", "PUT",
+                            data={"merge_method": "merge", "sha": pr["head"]["sha"]})
+                print(f"{ref}: merged {res.get('sha', '')[:8]}")
+                counts["merged"] += 1
+                continue
+            except RuntimeError as e:
+                print(f"{ref}: merge refused ({str(e)[:120]}), switching on auto-merge")
+        if not pr.get("auto_merge"):
+            print(f"{ref}: {helper('auto', ref)[0]}")
+            counts["auto"] += 1
+        out = helper("kick", ref)[0]
+        if "re-ran 0" not in out:
+            counts["kicked"] += 1
+    print("auto-merge-worker: " + json.dumps(counts))
+
+
+if __name__ == "__main__":
+    main()
