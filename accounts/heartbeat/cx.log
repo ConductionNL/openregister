@@ -840,3 +840,5 @@ pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PA
 - 2026-12-27T03:13:46Z cx-2 run-end 44m reason:other: time used, next slice continues in draft #18124 stories:ConductionNL/openregister#16960,ConductionNL/openregister#17840
 2026-12-27T03:15:10Z cx-8 start
 pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
+2026-12-27T04:00:50Z cx-8 end ConductionNL/openregister#16960 seven unit-size slices into feature/refactoring: #18157 #18177 #18190 #18214 #18223 #18228 #18232
+- 2026-12-27T04:00:50Z cx-8 run-end 44m reason:other: 45-minute budget used, seven slices of #16960 open for review stories:ConductionNL/openregister#16960
