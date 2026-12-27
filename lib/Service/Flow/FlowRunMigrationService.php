@@ -54,7 +54,7 @@ use OCA\OpenRegister\Db\FlowStreamMapperInterface;
 use OCA\OpenRegister\Db\FlowTimer;
 use OCA\OpenRegister\Db\FlowTimerMapperInterface;
 use OCA\OpenRegister\Db\Task;
-use OCA\OpenRegister\Db\TaskMapper;
+use OCA\OpenRegister\Db\TaskMapperInterface;
 use OCA\OpenRegister\Kernel\Contracts\TimerAnchorMove;
 use OCA\OpenRegister\Kernel\Contracts\TimerChange;
 use OCA\OpenRegister\Service\Flow\Timer\FlowTimerService;
@@ -92,7 +92,7 @@ class FlowRunMigrationService implements FlowRunMigrationServiceInterface {
 	 * @param FlowRunMigrationValidator $validator Whether a run fits the target version.
 	 * @param FlowRunMigrationTimers    $timers    Open timers of a run, and their supersession.
 	 * @param LoggerInterface           $logger    The logger.
-	 * @param TaskMapper|null           $tasks     The open tasks a run raised, re-pointed at the node they moved to.
+	 * @param TaskMapperInterface|null  $tasks     The open tasks a run raised, re-pointed at the node they moved to.
 	 * @param FlowStreamMapperInterface|null $streams The run's streams, moved to the place their node moved to.
 	 */
 	public function __construct(
@@ -100,7 +100,7 @@ class FlowRunMigrationService implements FlowRunMigrationServiceInterface {
 		private readonly FlowRunMigrationValidator $validator,
 		private readonly FlowRunMigrationTimers $timers,
 		private readonly LoggerInterface $logger,
-		private readonly ?TaskMapper $tasks = null,
+		private readonly ?TaskMapperInterface $tasks = null,
 		private readonly ?FlowStreamMapperInterface $streams = null,
 	) {
 	}//end __construct()
@@ -219,10 +219,7 @@ class FlowRunMigrationService implements FlowRunMigrationServiceInterface {
 	private function actOnVerdict(FlowRunMigrationRun $move, array $verdict): array {
 		$migration = $move->migration;
 		if ($verdict['ok'] === false) {
-			return $this->answer(
-				migration: $migration,
-				fields: ['from' => $move->from, 'dryRun' => $migration->isDryRun(), 'unmapped' => $verdict['unmapped'], 'reason' => $verdict['reason']]
-			);
+			return $this->refusedAnswer(move: $move, verdict: $verdict);
 		}
 
 		// 🔑 THE DRY RUN RETURNS BEFORE THE FIRST WRITE, not after a rollback.
@@ -239,6 +236,22 @@ class FlowRunMigrationService implements FlowRunMigrationServiceInterface {
 			fields: ['from' => $move->from, 'migrated' => true, 'marking' => $verdict['marking'], 'reason' => $migration->reason]
 		);
 	}//end actOnVerdict()
+
+	/**
+	 * The answer to a migration that validate() refused: the version it came
+	 * from, whether it was a dry run, the unmapped nodes and why.
+	 *
+	 * @param FlowRunMigrationRun  $move    The migration and the version it comes from.
+	 * @param array<string, mixed> $verdict What validate() decided.
+	 *
+	 * @return array<string, mixed> The answer.
+	 */
+	private function refusedAnswer(FlowRunMigrationRun $move, array $verdict): array {
+		return $this->answer(
+			migration: $move->migration,
+			fields: ['from' => $move->from, 'dryRun' => $move->migration->isDryRun(), 'unmapped' => $verdict['unmapped'], 'reason' => $verdict['reason']]
+		);
+	}//end refusedAnswer()
 
 	/**
 	 * Write the migration: the run's version, marking and log, then its timers.
@@ -264,25 +277,36 @@ class FlowRunMigrationService implements FlowRunMigrationServiceInterface {
 		$retargeted = $this->retargetTasks(migration: $migration);
 		$retargeted += $this->moveStreams(migration: $migration);
 
-		$this->logApplied(move: $move, timersSuperseded: $moved, retargeted: $retargeted);
+		$this->logApplied(move: $move, timersSuperseded: $moved);
+		$this->logRetargeted(migration: $migration, retargeted: $retargeted);
 	}//end apply()
 
 	/**
-	 * Log an applied migration, and how many open tasks and streams moved with it.
+	 * Log an applied migration and how many timers it superseded.
 	 *
 	 * @param FlowRunMigrationRun $move             The run and the migration applied.
 	 * @param int                 $timersSuperseded How many timers were superseded.
-	 * @param int                 $retargeted       How many open tasks and streams moved to a renamed node.
 	 *
 	 * @return void
 	 */
-	private function logApplied(FlowRunMigrationRun $move, int $timersSuperseded, int $retargeted): void {
+	private function logApplied(FlowRunMigrationRun $move, int $timersSuperseded): void {
 		$migration = $move->migration;
 		$this->logger->info(
 			message: '[FlowRunMigrationService] run ' . $migration->runUuid . ' migrated from version '
 				. (string)$move->from . ' to ' . $migration->targetVersion . ' by ' . $migration->actor,
 			context: ['file' => __FILE__, 'line' => __LINE__, 'timersSuperseded' => $timersSuperseded]
 		);
+	}//end logApplied()
+
+	/**
+	 * Log how many open tasks and streams moved with an applied migration, when any did.
+	 *
+	 * @param FlowRunMigration $migration  The migration applied.
+	 * @param int              $retargeted How many open tasks and streams moved to a renamed node.
+	 *
+	 * @return void
+	 */
+	private function logRetargeted(FlowRunMigration $migration, int $retargeted): void {
 		if ($retargeted > 0) {
 			$this->logger->info(
 				message: '[FlowRunMigrationService] run ' . $migration->runUuid . ': ' . $retargeted
@@ -290,7 +314,7 @@ class FlowRunMigrationService implements FlowRunMigrationServiceInterface {
 				context: ['file' => __FILE__, 'line' => __LINE__]
 			);
 		}
-	}//end logApplied()
+	}//end logRetargeted()
 
 	/**
 	 * One migration answer: the defaults of a migration that did not happen, overridden by `$fields`.
@@ -710,17 +734,32 @@ class FlowRunMigrationService implements FlowRunMigrationServiceInterface {
 			return 0;
 		}
 
+		return $this->movedOrNot(
+			write: function () use ($stream, $target): void {
+				$stream->setPlace($target);
+				$this->streams->update($stream);
+			},
+			message: 'a stream of migrated run ' . $migration->runUuid . ' still stands on ' . $place
+		);
+	}//end moveStream()
+
+	/**
+	 * Run the write that moves a stream or task: 1 when it succeeds, else
+	 * the failure logged and 0.
+	 *
+	 * @param callable(): void $write   The write that moves it.
+	 * @param string           $message What stays behind, and where, should the write fail.
+	 *
+	 * @return int 1 when moved, else 0.
+	 */
+	private function movedOrNot(callable $write, string $message): int {
 		try {
-			$stream->setPlace($target);
-			$this->streams->update($stream);
+			$write();
 			return 1;
 		} catch (Throwable $e) {
-			return $this->notMoved(
-				message: 'a stream of migrated run ' . $migration->runUuid . ' still stands on ' . $place,
-				error: $e
-			);
+			return $this->notMoved(message: $message, error: $e);
 		}
-	}//end moveStream()
+	}//end movedOrNot()
 
 	/**
 	 * Log a stream or task that could not follow its node, and count it as not moved.
@@ -806,16 +845,13 @@ class FlowRunMigrationService implements FlowRunMigrationServiceInterface {
 			return 0;
 		}
 
-		try {
-			$task->setNodeId($target);
-			$this->tasks->update($task);
-			return 1;
-		} catch (Throwable $e) {
-			return $this->notMoved(
-				message: 'task ' . (string)$task->getUuid() . ' of migrated run ' . $migration->runUuid . ' still names its old step',
-				error: $e
-			);
-		}
+		return $this->movedOrNot(
+			write: function () use ($task, $target): void {
+				$task->setNodeId($target);
+				$this->tasks->update($task);
+			},
+			message: 'task ' . (string)$task->getUuid() . ' of migrated run ' . $migration->runUuid . ' still names its old step'
+		);
 	}//end retargetTask()
 
 	/**
@@ -873,16 +909,28 @@ class FlowRunMigrationService implements FlowRunMigrationServiceInterface {
 				change: new TimerChange(reason: self::LOG_ENTRY, actor: $migration->actor)
 			);
 		} catch (Throwable $e) {
-			$this->logger->error(
-				message: '[FlowRunMigrationService] run ' . $migration->runUuid . ' migrated, but timer '
-					. $uuid . ' could not be superseded: ' . $e->getMessage(),
-				context: ['file' => __FILE__, 'line' => __LINE__]
-			);
-			return false;
+			return $this->notSuperseded(message: 'run ' . $migration->runUuid . ' migrated, but timer ' . $uuid, error: $e);
 		}
 
 		return true;
 	}//end supersede()
+
+	/**
+	 * Log a timer that could not be superseded, and count it as not
+	 * superseded. Logged, not fatal: the run has already moved.
+	 *
+	 * @param string    $message Which run and which timer.
+	 * @param Throwable $error   Why it could not be superseded.
+	 *
+	 * @return boolean Always false.
+	 */
+	private function notSuperseded(string $message, Throwable $error): bool {
+		$this->logger->error(
+			message: '[FlowRunMigrationService] ' . $message . ' could not be superseded: ' . $error->getMessage(),
+			context: ['file' => __FILE__, 'line' => __LINE__]
+		);
+		return false;
+	}//end notSuperseded()
 
 	/**
 	 * A refusal shaped like every other answer.

@@ -95,7 +95,7 @@ final class TagStepConfig {
 	 *
 	 * @spec openspec/specs/flow-engine/spec.md
 	 */
-	public function colour(array $config): ?string {
+	public function colour(array $config): string|null {
 		$color = ($config['color'] ?? null);
 		if ($color === null || $color === '') {
 			return null;

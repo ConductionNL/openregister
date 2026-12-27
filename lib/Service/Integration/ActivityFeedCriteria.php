@@ -77,7 +77,7 @@ final class ActivityFeedCriteria {
 	 *
 	 * @spec openspec/specs/integration-activity/spec.md#requirement-the-feed-filters-by-kind-and-period-and-exports
 	 */
-	public function moment(mixed $value): ?int {
+	public function moment(mixed $value): int|null {
 		if (is_int($value) === true) {
 			return $value;
 		}

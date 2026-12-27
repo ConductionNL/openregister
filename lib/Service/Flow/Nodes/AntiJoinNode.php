@@ -139,14 +139,15 @@ class AntiJoinNode extends LogicNodeBase implements IFlowNode, AntiJoinNodeInter
 		return [
 			$this->textField(
 				key: 'sideField',
-				label: $this->l10n->t('Side field'),
-				help: $this->l10n->t('Optional. The field that says which side an item is on, like "side". Empty: the branch it came from.')
-			),
+				label: $this->l10n->t('Side field')
+			) + ['help' => $this->l10n->t('Optional. The field that says which side an item is on, like "side". Empty: the branch it came from.')],
 			$this->textField(
 				key: 'rightValue',
-				label: $this->l10n->t('Right side value'),
-				help: $this->l10n->t('Items whose side field (or branch) holds this value form the right side. Every other item is on the left side.')
-			) + ['required' => true],
+				label: $this->l10n->t('Right side value')
+			) + [
+				'help'     => $this->l10n->t('Items whose side field (or branch) holds this value form the right side. Every other item is on the left side.'),
+				'required' => true,
+			],
 		];
 	}//end sideFields()
 
@@ -159,14 +160,12 @@ class AntiJoinNode extends LogicNodeBase implements IFlowNode, AntiJoinNodeInter
 		return [
 			$this->textField(
 				key: 'leftKey',
-				label: $this->l10n->t('Left key'),
-				help: $this->l10n->t('The field of a left item to match on, like "externalId".')
-			) + ['required' => true],
+				label: $this->l10n->t('Left key')
+			) + ['help' => $this->l10n->t('The field of a left item to match on, like "externalId".'), 'required' => true],
 			$this->textField(
 				key: 'rightKey',
-				label: $this->l10n->t('Right key'),
-				help: $this->l10n->t('The field of a right item to match on. Defaults to the left key.')
-			),
+				label: $this->l10n->t('Right key')
+			) + ['help' => $this->l10n->t('The field of a right item to match on. Defaults to the left key.')],
 		];
 	}//end keyFields()
 
@@ -178,9 +177,8 @@ class AntiJoinNode extends LogicNodeBase implements IFlowNode, AntiJoinNodeInter
 	private function matchedField(): array {
 		return $this->textField(
 			key: 'matchedField',
-			label: $this->l10n->t('Match field'),
-			help: $this->l10n->t('With "all": the field that is set to true or false on each item. Defaults to "matched".')
-		);
+			label: $this->l10n->t('Match field')
+		) + ['help' => $this->l10n->t('With "all": the field that is set to true or false on each item. Defaults to "matched".')];
 	}//end matchedField()
 
 	/**
@@ -200,16 +198,15 @@ class AntiJoinNode extends LogicNodeBase implements IFlowNode, AntiJoinNodeInter
 	}//end refuseEmptyRightField()
 
 	/**
-	 * A text field of the form.
+	 * A text field of the form; the caller adds its help text.
 	 *
 	 * @param string $key   The config key.
 	 * @param string $label The label.
-	 * @param string $help  The help text.
 	 *
 	 * @return array<string, mixed> The field.
 	 */
-	private function textField(string $key, string $label, string $help): array {
-		return ['key' => $key, 'label' => $label, 'type' => 'text', 'help' => $help];
+	private function textField(string $key, string $label): array {
+		return ['key' => $key, 'label' => $label, 'type' => 'text'];
 	}//end textField()
 
 	/**

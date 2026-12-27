@@ -248,10 +248,23 @@ class ObjectFollowNode implements
 			throw new UnexpectedValueException($this->l10n->t('A follow step needs the user who follows.'));
 		}
 
+		$this->assertNotify(config: $config);
+	}//end validateConfig()
+
+	/**
+	 * Refuse a "notify" that is neither a boolean, null nor left out.
+	 *
+	 * @param array<string, mixed> $config The step config.
+	 *
+	 * @return void
+	 *
+	 * @throws UnexpectedValueException When "notify" has another value.
+	 */
+	private function assertNotify(array $config): void {
 		if (array_key_exists('notify', $config) === true && $config['notify'] !== null && is_bool($config['notify']) === false) {
 			throw new UnexpectedValueException($this->l10n->t('"notify" is true, false or left out.'));
 		}
-	}//end validateConfig()
+	}//end assertNotify()
 
 	/**
 	 * Make each item's user follow its object; every item leaves with `_follow`.

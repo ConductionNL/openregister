@@ -96,7 +96,7 @@ class CapacitySuggester {
 	 *
 	 * @return array{0: string, 1: string}|null
 	 */
-	private static function fromOfficials(string $name, array $officials): ?array {
+	private static function fromOfficials(string $name, array $officials): array|null {
 		$wanted = self::normalised(text: $name);
 		if ($wanted === '') {
 			return null;

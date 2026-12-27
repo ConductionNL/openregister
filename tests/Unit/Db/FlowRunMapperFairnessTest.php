@@ -32,6 +32,8 @@ namespace OCA\OpenRegister\Tests\Unit\Db;
 use DateTime;
 use OCA\OpenRegister\Db\FlowRun;
 use OCA\OpenRegister\Db\FlowRunMapper;
+use OCA\OpenRegister\Db\FlowRun\FlowRunQueueExpirer;
+use OCA\OpenRegister\Db\FlowRunMapperInterface;
 use OCA\OpenRegister\Db\FlowRunQueueExpiry;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
@@ -207,15 +209,11 @@ class FlowRunMapperFairnessTest extends TestCase {
 		// A worker pass claimed it after the expiry query read it.
 		$raced->setStatus(FlowRun::STATUS_RUNNING);
 
-		$mapper = $this->getMockBuilder(FlowRunMapper::class)
-			->disableOriginalConstructor()
-			->onlyMethods(['queuedBefore', 'update'])
-			->getMock();
-
+		$mapper = $this->createMock(FlowRunMapperInterface::class);
 		$mapper->method('queuedBefore')->willReturn([$stale, $raced]);
 		$mapper->method('update')->willReturnArgument(0);
 
-		$expired = $mapper->expireQueuedBefore(
+		$expired = (new FlowRunQueueExpirer(runs: $mapper))->expire(
 			expiry: new FlowRunQueueExpiry(before: new DateTime('-1 day'), reason: 'Expired: waited too long.', limit: 500)
 		);
 

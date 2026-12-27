@@ -45,11 +45,11 @@ final class DestructionCompanions {
 	 *                                                       service answers if it can look folders up.
 	 */
 	public function __construct(
-		public readonly ?NoteCleanupInterface $noteService = null,
-		public readonly ?ObjectFilesInterface $fileService = null,
-		public readonly ?ObjectCalendarTasksInterface $taskService = null,
-		public readonly ?ObjectTimelineLinksInterface $relationCleanup = null,
-		private readonly ?ObjectFolderLookupInterface $objectFolders = null,
+		public readonly NoteCleanupInterface|null $noteService = null,
+		public readonly ObjectFilesInterface|null $fileService = null,
+		public readonly ObjectCalendarTasksInterface|null $taskService = null,
+		public readonly ObjectTimelineLinksInterface|null $relationCleanup = null,
+		private readonly ObjectFolderLookupInterface|null $objectFolders = null,
 	) {
 	}//end __construct()
 

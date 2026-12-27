@@ -34,7 +34,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\BackgroundJob;
 
-use OCA\OpenRegister\Service\Credential\CredentialBrokerService;
+use OCA\OpenRegister\Kernel\Contracts\Integrations\CredentialBrokerStoreInterface;
 use OCA\OpenRegister\Service\Credential\CredentialRelinkRequiredException;
 use OCA\OpenRegister\Service\Credential\OAuth2CredentialSweepInterface;
 use OCA\OpenRegister\Service\Credential\ProviderCatalogueInterface;
@@ -243,8 +243,8 @@ class OAuth2TokenRefreshJob extends TimedJob {
 	 */
 	private function activeTokenSetCredentials(): array {
 		$objects = $this->objectService
-			->setRegister(CredentialBrokerService::REGISTER)
-			->setSchema(CredentialBrokerService::SCHEMA)
+			->setRegister(CredentialBrokerStoreInterface::REGISTER)
+			->setSchema(CredentialBrokerStoreInterface::SCHEMA)
 			->findAll(config: [], _rbac: false, _multitenancy: false);
 
 		$candidates = [];
