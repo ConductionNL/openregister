@@ -44,8 +44,7 @@ class FlowWebhookQueueingHelpersTest extends TestCase {
 		$context = (new ReflectionMethod(FlowWebhookQueueing::class, 'runContext'))->invoke(
 			null,
 			['flow' => 'flow-1', 'node' => 'node-1'],
-			['title' => 'Hello'],
-			['request' => ['path' => '/x'], 'delivery' => 'evt-1']
+			['payload' => ['title' => 'Hello'], 'request' => ['path' => '/x'], 'delivery' => 'evt-1']
 		);
 
 		$this->assertSame(

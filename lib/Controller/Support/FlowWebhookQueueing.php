@@ -118,30 +118,29 @@ final class FlowWebhookQueueing {
 			return $repeat;
 		}
 
-		$run = $this->startRun(flowId: $trigger['flow'], context: self::runContext(trigger: $trigger, input: $input, call: $call));
+		$run = $this->startRun(flowId: $trigger['flow'], context: self::runContext(trigger: $trigger, call: ['payload' => $input] + $call));
 		if ($run === null) {
 			return new JSONResponse(['error' => 'Not found'], Http::STATUS_NOT_FOUND);
 		}
 
-		$this->rememberRun(token: $token, delivery: $delivery, run: $run);
+		$this->rememberRun(delivery: ['token' => $token, 'id' => $delivery], run: $run);
 		return $run;
 	}//end queue()
 
 	/**
 	 * Remember the run a delivery id started, so a repeat answers 202 with it; a call without one is not remembered.
 	 *
-	 * @param string  $token    The address token.
-	 * @param string  $delivery The delivery id, '' when the call carries none.
-	 * @param FlowRun $run      The queued run.
+	 * @param array{token: string, id: string} $delivery The address token and the delivery id, '' when the call carries none.
+	 * @param FlowRun                          $run      The queued run.
 	 *
 	 * @return void
 	 */
-	private function rememberRun(string $token, string $delivery, FlowRun $run): void {
-		if ($delivery === '') {
+	private function rememberRun(array $delivery, FlowRun $run): void {
+		if ($delivery['id'] === '') {
 			return;
 		}
 
-		$key = ['token' => $token, 'key' => self::deliveryKey(token: $token, delivery: $delivery)];
+		$key = ['token' => $delivery['token'], 'key' => self::deliveryKey(token: $delivery['token'], delivery: $delivery['id'])];
 		$this->rememberDelivery(delivery: $key, runId: (string)$run->getUuid());
 	}//end rememberRun()
 
@@ -182,14 +181,13 @@ final class FlowWebhookQueueing {
 	 * The context of a webhook run: the body, the bound request and the node and delivery it came through.
 	 *
 	 * @param array $trigger The stored trigger.
-	 * @param mixed $input   The parsed body.
-	 * @param array $call    The bound request and the delivery id.
+	 * @param array $call    The parsed body under `payload`, the bound request and the delivery id.
 	 *
 	 * @return array<string, mixed>
 	 */
-	private static function runContext(array $trigger, mixed $input, array $call): array {
+	private static function runContext(array $trigger, array $call): array {
 		return [
-			'payload' => $input,
+			'payload' => $call['payload'],
 			FlowWebhookRequest::KEY => $call['request'],
 			'webhook' => ['nodeId' => $trigger['node'], 'deliveryId' => $call['delivery']],
 		];
