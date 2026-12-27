@@ -280,6 +280,48 @@ class SourceReimportTest extends TestCase {
 	}//end testAnUnknownConflictIsRefused()
 
 	/**
+	 * A name both taken from the source and kept local is refused with 422 conflicting_decision and nothing is written.
+	 *
+	 * @spec openspec/changes/schema-import-external-sources/specs/schema-import/spec.md#REQ-SIE-011
+	 *
+	 * @return void
+	 */
+	public function testANameBothTakenAndKeptIsRefused(): void {
+		$schema = $this->schema();
+		$schema->setProperties(['name' => ['type' => 'string', 'maxLength' => 10]]);
+
+		$refused = $this->reimport(['name' => ['type' => 'string', 'maxLength' => 50]])->answer(
+			$schema,
+			['apply' => true, 'resolvedConflicts' => ['name'], 'keptConflicts' => ['name']]
+		);
+
+		$this->assertSame(422, $refused['status']);
+		$this->assertSame('conflicting_decision', $refused['body']['error']);
+		$this->assertSame(['name'], $refused['body']['detail']['conflicting']);
+		$this->assertSame([], $this->saved);
+	}//end testANameBothTakenAndKeptIsRefused()
+
+	/**
+	 * A preview that names a property in both lists is not refused: nothing is applied.
+	 *
+	 * @spec openspec/changes/schema-import-external-sources/specs/schema-import/spec.md#REQ-SIE-011
+	 *
+	 * @return void
+	 */
+	public function testAPreviewWithANameInBothListsIsAnswered(): void {
+		$schema = $this->schema();
+		$schema->setProperties(['name' => ['type' => 'string', 'maxLength' => 10]]);
+
+		$preview = $this->reimport(['name' => ['type' => 'string', 'maxLength' => 50]])->answer(
+			$schema,
+			['resolvedConflicts' => ['name'], 'keptConflicts' => ['name']]
+		);
+
+		$this->assertSame(200, $preview['status']);
+		$this->assertSame([], $this->saved);
+	}//end testAPreviewWithANameInBothListsIsAnswered()
+
+	/**
 	 * A relink binds the schema to another reference: every current property stays, reference and baseline follow the new one.
 	 *
 	 * @return void
