@@ -251,9 +251,9 @@ class MagicMapperFindCountAndUpdateBranchesTest extends TestCase {
 		);
 
 		$written = [];
-		$mapper  = $this->updatingMapper($written, $dispatcher, ['findInRegisterSchemaTable']);
-		$mapper->expects($this->once())->method('findInRegisterSchemaTable')
-			->with('u-1', $table->register, $table->schema, false, false)
+		$mapper  = $this->updatingMapper($written, $dispatcher, ['findInTable']);
+		$mapper->expects($this->once())->method('findInTable')
+			->with(new RegisterSchema(register: $table->register, schema: $table->schema), new MagicIdentifierFind(identifier: 'u-1'), false, false)
 			->willReturn($old);
 
 		$this->assertSame($entity, $mapper->updateObjectIn($table, new MagicObjectChange(entity: $entity)));
