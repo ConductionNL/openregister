@@ -1915,10 +1915,7 @@ class ObjectsController extends Controller implements
 			filter: FILTER_VALIDATE_BOOLEAN
 		);
 		if ($includeEmpty === false) {
-			$responseData['results'] = $this->stripEmptyFromResults(
-				results: $responseData['results'],
-				schemaEntity: ($listing['resolved']['schemaEntity'] ?? null)
-			);
+			$responseData['results'] = $this->stripEmptyFromResults(results: $responseData['results'], schemaEntity: $listing['resolved']['schemaEntity']);
 		}
 
 		// Spatial post-filter, as on the non-magic-mapped path.
@@ -2449,6 +2446,8 @@ class ObjectsController extends Controller implements
 	 *
 	 * @return EmptyValueStripper
 	 *
+	 * @spec openspec/specs/object-interactions/spec.md
+	 *
 	 * @SuppressWarnings(PHPMD.StaticAccess) arrayPropertyNames() is a pure helper over the schema properties; nothing to inject.
 	 */
 	private function emptyValueStripper(mixed $schemaEntity): EmptyValueStripper {
@@ -2514,6 +2513,8 @@ class ObjectsController extends Controller implements
 	 * @param array<string, mixed> $listing The listing: its parameters, and the resolved schema whose empty arrays stay.
 	 *
 	 * @return array<string, mixed>
+	 *
+	 * @spec openspec/specs/object-interactions/spec.md
 	 */
 	private function withEmptyStrippedUnlessAsked(array $result, array $listing): array {
 		$includeEmpty = filter_var(

@@ -54,6 +54,8 @@ final class EmptyValueStripper {
 	 * @param array<string, mixed> $properties The schema's properties.
 	 *
 	 * @return array<int, string> The names of the array properties.
+	 *
+	 * @spec openspec/specs/object-interactions/spec.md
 	 */
 	public static function arrayPropertyNames(array $properties): array {
 		$names = [];
@@ -83,15 +85,33 @@ final class EmptyValueStripper {
 				$kept = self::withEmptyFiles(block: $value, kept: $kept);
 			}
 
-			if (in_array($kept, [null, '', []], true) === false
-				|| ($kept === [] && $value === [] && in_array((string) $key, $this->keepEmptyArrays, true) === true)
-			) {
+			if ($this->keeps(key: $key, value: $value, kept: $kept) === true) {
 				$result[$key] = $kept;
 			}
 		}
 
 		return $result;
 	}//end stripped()
+
+	/**
+	 * Whether a stripped value stays: anything but null, '' and [], and an empty array of a property the schema
+	 * declares as an array (#17740).
+	 *
+	 * @param int|string $key   The key at this level.
+	 * @param mixed      $value The value as given.
+	 * @param mixed      $kept  The value after stripping.
+	 *
+	 * @return bool
+	 *
+	 * @spec openspec/specs/object-interactions/spec.md
+	 */
+	private function keeps(int|string $key, mixed $value, mixed $kept): bool {
+		if (in_array($kept, [null, '', []], true) === false) {
+			return true;
+		}
+
+		return $kept === [] && $value === [] && in_array((string) $key, $this->keepEmptyArrays, true) === true;
+	}//end keeps()
 
 	/**
 	 * A stripped `@self` that keeps `files` as `[]` when the object has no files.
