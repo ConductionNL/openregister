@@ -227,7 +227,7 @@ final class ReportSectionQueryDirectTest extends TestCase {
 		$objects = new \OCA\OpenRegister\Search\Service\Reporting\ReportObjectMetrics(
 			$this->createMock(\OCA\OpenRegister\Search\Service\Reporting\ReportDateDifference::class),
 			$this->createMock(\OCA\OpenRegister\Search\Service\Reporting\ReportFieldProduct::class),
-			$sums
+			expressions: $sums
 		);
 		$query = new ReportSectionQuery(new AggregationControllerServices($runner, $this->createMock(TimeseriesRequestValidator::class)), $objects);
 
@@ -254,7 +254,7 @@ final class ReportSectionQueryDirectTest extends TestCase {
 		$objects = new \OCA\OpenRegister\Search\Service\Reporting\ReportObjectMetrics(
 			$this->createMock(\OCA\OpenRegister\Search\Service\Reporting\ReportDateDifference::class),
 			$this->createMock(\OCA\OpenRegister\Search\Service\Reporting\ReportFieldProduct::class),
-			$sums
+			expressions: $sums
 		);
 		$query = new ReportSectionQuery(new AggregationControllerServices($runner, $this->createMock(TimeseriesRequestValidator::class)), $objects);
 
