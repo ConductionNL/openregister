@@ -66,7 +66,9 @@ class ExportServiceCoverageTest extends TestCase {
 			),
 			new ExportServiceAccess(
 				$this->groupManager,
-				$this->propertyRbacHandler
+				$this->propertyRbacHandler,
+				null,
+				new \OCA\OpenRegister\Service\Rbac\ExplicitReveal()
 			)
 		);
 	}

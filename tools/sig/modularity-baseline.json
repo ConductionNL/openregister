@@ -1215,7 +1215,6 @@
   "lib/Service/Quality/UniqueHintAnnotationValidatorInterface.php",
   "lib/Service/Rbac/AppDeclaredVerbs.php",
   "lib/Service/Rbac/CrossOrganisationMarkerChange.php",
-  "lib/Service/Rbac/ExplicitReveal.php",
   "lib/Service/Rbac/GrantLookup.php",
   "lib/Service/Rbac/GrantRequest.php",
   "lib/Service/Rbac/GrantTerms.php",
@@ -1306,7 +1305,7 @@
  "exposed_loc": {
   "Compliance": 638,
   "Configuration": 121,
-  "Core": 13809,
+  "Core": 13712,
   "Files": 264,
   "Integrations": 2056,
   "Kernel": 14151,
@@ -2117,6 +2116,6 @@
   "lib/Support/UnknownFilterKeys.php"
  ],
  "kernel_loc": 16996,
- "total_loc": 600213,
+ "total_loc": 600224,
  "violation_degree": 0.0018
 }

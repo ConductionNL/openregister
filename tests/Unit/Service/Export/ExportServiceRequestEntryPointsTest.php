@@ -86,7 +86,9 @@ final class ExportServiceRequestEntryPointsTest extends TestCase {
 			),
 			new ExportServiceAccess(
 				$this->createMock(IGroupManager::class),
-				$rbac
+				$rbac,
+				null,
+				new \OCA\OpenRegister\Service\Rbac\ExplicitReveal()
 			)
 		);
 	}//end setUp()

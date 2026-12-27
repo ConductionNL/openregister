@@ -69,7 +69,9 @@ class ExportServiceSelectedIdsTest extends TestCase {
 			),
 			new ExportServiceAccess(
 				$this->createMock(IGroupManager::class),
-				$this->createMock(PropertyRbacHandler::class)
+				$this->createMock(PropertyRbacHandler::class),
+				null,
+				new \OCA\OpenRegister\Service\Rbac\ExplicitReveal()
 			)
 		);
 
@@ -139,7 +141,9 @@ class ExportServiceSelectedIdsTest extends TestCase {
 			),
 			new ExportServiceAccess(
 				$this->createMock(IGroupManager::class),
-				$this->createMock(PropertyRbacHandler::class)
+				$this->createMock(PropertyRbacHandler::class),
+				null,
+				new \OCA\OpenRegister\Service\Rbac\ExplicitReveal()
 			),
 			new ExportServiceOutput(
 				null,

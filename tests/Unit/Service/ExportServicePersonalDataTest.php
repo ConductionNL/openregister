@@ -85,7 +85,9 @@ class ExportServicePersonalDataTest extends TestCase {
 			),
 			new ExportServiceAccess(
 				$this->createMock(IGroupManager::class),
-				$rbac
+				$rbac,
+				null,
+				new \OCA\OpenRegister\Service\Rbac\ExplicitReveal()
 			)
 		);
 	}//end setUp()
@@ -197,7 +199,9 @@ class ExportServicePersonalDataTest extends TestCase {
 			),
 			new ExportServiceAccess(
 				$this->createMock(IGroupManager::class),
-				$this->createMock(PropertyRbacHandler::class)
+				$this->createMock(PropertyRbacHandler::class),
+				null,
+				new \OCA\OpenRegister\Service\Rbac\ExplicitReveal()
 			)
 		);
 

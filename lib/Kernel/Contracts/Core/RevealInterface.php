@@ -57,6 +57,17 @@ interface RevealInterface {
 	public static function explicitProperties(?Schema $schema): array;
 
 	/**
+	 * The mask of one explicit-reveal value.
+	 *
+	 * @param mixed $value The value.
+	 *
+	 * @return string The mask, '' for an empty value.
+	 *
+	 * @spec openspec/changes/functional-areas-depend-in-one-direction/specs/backend-modularity/spec.md#requirement-a-contract-is-called-and-implemented-by-the-right-ranks
+	 */
+	public static function mask(mixed $value): string;
+
+	/**
 	 * A history entry's change set with every explicit-reveal value masked.
 	 *
 	 * @param ?Schema $schema  The object's schema.

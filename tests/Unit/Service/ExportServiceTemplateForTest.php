@@ -52,7 +52,8 @@ final class ExportServiceTemplateForTest extends TestCase {
 			),
 			new ExportServiceAccess(
 				groupManager: $this->createMock(IGroupManager::class),
-				propertyRbacHandler: $rbac
+				propertyRbacHandler: $rbac,
+				reveal: new \OCA\OpenRegister\Service\Rbac\ExplicitReveal()
 			)
 		);
 	}

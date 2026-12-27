@@ -191,7 +191,7 @@ class ExplicitRevealRoutesTest extends TestCase {
 	public function testAnExportWritesItMasked(): void {
 		$rbac = $this->createMock(PropertyRbacHandler::class);
 		$rbac->method('canReadProperty')->willReturn(true);
-		$export = $this->bare(ExportService::class, ['propertyRbacHandler' => $rbac]);
+		$export = $this->bare(ExportService::class, ['propertyRbacHandler' => $rbac, 'reveal' => new ExplicitReveal()]);
 		$object = new ObjectEntity();
 		$object->setObject(['displayName' => 'Sanne', 'citizenServiceNumber' => self::BSN]);
 

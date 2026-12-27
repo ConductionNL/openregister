@@ -37,7 +37,6 @@ use OCA\OpenRegister\Kernel\Contracts\RegisterInterface;
 use OCA\OpenRegister\Kernel\Contracts\SchemaInterface;
 use OCA\OpenRegister\Contract\SearchOptions;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectExportRequest;
-use OCA\OpenRegister\Service\Rbac\ExplicitReveal;
 use OCA\OpenRegister\Service\Export\ExportRequest;
 use OCA\OpenRegister\Service\Export\ExportTable;
 use OCA\OpenRegister\Service\Export\RecordPdfRows;
@@ -56,6 +55,7 @@ use OCA\OpenRegister\Exception\OfficeServerRequiredException;
 use OCA\OpenRegister\Service\Export\DocumentStyleReader;
 use OCA\OpenRegister\Kernel\Contracts\Core\AnonymousRedactionInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\PropertyAccessInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\RevealInterface;
 use OCA\OpenRegister\Service\Export\ExportServiceAccess;
 use OCA\OpenRegister\Service\Export\ExportServiceOutput;
 use OCA\OpenRegister\Service\Export\ExportServiceReaders;
@@ -215,6 +215,13 @@ class ExportService implements ObjectExporterInterface, TablePdfRendererInterfac
 	private readonly ?AnonymousRedactionInterface $redaction;
 
 	/**
+	 * The explicit-reveal rules that mask columns.
+	 *
+	 * @var RevealInterface|null
+	 */
+	private readonly ?RevealInterface $reveal;
+
+	/**
 	 * Reads the organisation's house style for PDF output, when thematiq offers one.
 	 *
 	 * @var DocumentStyleReader|null
@@ -240,6 +247,7 @@ class ExportService implements ObjectExporterInterface, TablePdfRendererInterfac
 		$this->groupManager        = $access->groupManager;
 		$this->propertyRbacHandler = $access->propertyRbacHandler;
 		$this->redaction           = $access->redaction;
+		$this->reveal              = $access->reveal;
 		$this->officeConverter     = $output->officeConverter;
 		$this->processAudit        = $output->processAudit;
 		$this->documentStyle       = $output->documentStyle;
@@ -509,6 +517,21 @@ class ExportService implements ObjectExporterInterface, TablePdfRendererInterfac
 	}//end documentRows()
 
 	/**
+	 * The explicit-reveal rules, refused when none are configured rather than exporting unmasked.
+	 *
+	 * @return RevealInterface The rules.
+	 *
+	 * @throws \RuntimeException When no rules are available.
+	 */
+	private function reveal(): RevealInterface {
+		if ($this->reveal === null) {
+			throw new \RuntimeException('An export needs the explicit-reveal rules, and none are configured.');
+		}
+
+		return $this->reveal;
+	}//end reveal()
+
+	/**
 	 * Rows for a public document: without `@self` and with personal data redacted.
 	 *
 	 * Without a redaction the export is refused rather than written unredacted.
@@ -641,12 +664,12 @@ class ExportService implements ObjectExporterInterface, TablePdfRendererInterfac
 	 *
 	 * @spec openspec/specs/export-pdf-format/spec.md#requirement-a-single-record-exports-as-a-pdf
 	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess) ExplicitReveal's rules are pure functions.
+	 * @SuppressWarnings(PHPMD.StaticAccess) The explicit-reveal rules are pure functions.
 	 */
 	public function recordToPdf(ObjectEntity $object, Schema $schema, ?IUser $currentUser): string {
 		$this->assertPdfAvailable();
 
-		$this->maskedColumns = array_fill_keys(ExplicitReveal::explicitProperties(schema: $schema), true);
+		$this->maskedColumns = array_fill_keys($this->reveal()::explicitProperties(schema: $schema), true);
 		$table = (new RecordPdfRows())->table(
 			title: (string) ($object->getName() ?? $object->getUuid() ?? 'Record'),
 			uuid: $object->getUuid(),
@@ -1672,12 +1695,12 @@ class ExportService implements ObjectExporterInterface, TablePdfRendererInterfac
 	 *
 	 * @spec openspec/specs/data-import-export/spec.md
 	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess) ExplicitReveal's rules are pure functions.
+	 * @SuppressWarnings(PHPMD.StaticAccess) The explicit-reveal rules are pure functions.
 	 */
 	private function getHeaders(ExportRequest $request, array $leftOut = []): array {
 		$schema = $request->schema;
 		// The export's explicit-reveal columns read masked, as on every other route.
-		$this->maskedColumns = array_fill_keys(ExplicitReveal::explicitProperties(schema: $schema), true);
+		$this->maskedColumns = array_fill_keys($this->reveal()::explicitProperties(schema: $schema), true);
 
 		// The id column comes first and contains the uuid.
 		$names = ['id'];
@@ -1830,7 +1853,7 @@ class ExportService implements ObjectExporterInterface, TablePdfRendererInterfac
 	 * @SuppressWarnings(PHPMD.NPathComplexity)       Value extraction requires many conditional type checks
 	 * @SuppressWarnings(PHPMD.CyclomaticComplexity)  Multiple header prefix and value type conditions
 	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess) ExplicitReveal's rules are pure functions.
+	 * @SuppressWarnings(PHPMD.StaticAccess) The explicit-reveal rules are pure functions.
 	 */
 	private function getObjectValue(ObjectEntity $object, string $header): ?string {
 		// Metadata headers: `@self.<field>`, and the legacy `_<field>`.
@@ -1896,7 +1919,7 @@ class ExportService implements ObjectExporterInterface, TablePdfRendererInterfac
 	 *
 	 * @return string|null
 	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess) ExplicitReveal's rules are pure functions.
+	 * @SuppressWarnings(PHPMD.StaticAccess) The explicit-reveal rules are pure functions.
 	 */
 	private function propertyValue(ObjectEntity $object, string $header): ?string {
 		$objectData = $object->getObject();
@@ -1907,7 +1930,7 @@ class ExportService implements ObjectExporterInterface, TablePdfRendererInterfac
 
 		$value = $objectData[$header] ?? null;
 		if ($this->isMaskedValue(header: $header, value: $value) === true) {
-			return ExplicitReveal::mask(value: $value);
+			return $this->reveal()::mask(value: $value);
 		}
 
 		return $this->convertValueToString(value: $value);

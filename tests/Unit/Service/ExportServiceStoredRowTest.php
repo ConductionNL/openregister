@@ -67,7 +67,8 @@ class ExportServiceStoredRowTest extends TestCase {
 			),
 			new ExportServiceAccess(
 				groupManager: $this->createMock(IGroupManager::class),
-				propertyRbacHandler: $this->createMock(PropertyRbacHandler::class)
+				propertyRbacHandler: $this->createMock(PropertyRbacHandler::class),
+				reveal: new \OCA\OpenRegister\Service\Rbac\ExplicitReveal()
 			)
 		);
 	}//end setUp()

@@ -148,7 +148,9 @@ class ExportServicePdfTest extends TestCase {
 			),
 			new ExportServiceAccess(
 				$this->groupManager,
-				$this->propertyRbacHandler
+				$this->propertyRbacHandler,
+				null,
+				new \OCA\OpenRegister\Service\Rbac\ExplicitReveal()
 			),
 			new ExportServiceOutput(
 				$converter
@@ -643,7 +645,9 @@ class ExportServicePdfTest extends TestCase {
 			),
 			new ExportServiceAccess(
 				$this->groupManager,
-				$this->propertyRbacHandler
+				$this->propertyRbacHandler,
+				null,
+				new \OCA\OpenRegister\Service\Rbac\ExplicitReveal()
 			),
 			new ExportServiceOutput(
 				$this->converter,
@@ -696,7 +700,9 @@ class ExportServicePdfTest extends TestCase {
 			),
 			new ExportServiceAccess(
 				$this->groupManager,
-				$this->propertyRbacHandler
+				$this->propertyRbacHandler,
+				null,
+				new \OCA\OpenRegister\Service\Rbac\ExplicitReveal()
 			),
 			new ExportServiceOutput(
 				$this->converter,
@@ -761,7 +767,9 @@ class ExportServicePdfTest extends TestCase {
 			),
 			new ExportServiceAccess(
 				$this->groupManager,
-				$this->propertyRbacHandler
+				$this->propertyRbacHandler,
+				null,
+				new \OCA\OpenRegister\Service\Rbac\ExplicitReveal()
 			),
 			new ExportServiceOutput(
 				$this->converter,

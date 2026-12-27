@@ -81,7 +81,8 @@ final class ExportServiceAnonymousPagingTest extends TestCase {
 			new ExportServiceAccess(
 				$this->createMock(IGroupManager::class),
 				$this->createMock(PropertyRbacHandler::class),
-				new AnonymousEnvelope()
+				new AnonymousEnvelope(),
+				new \OCA\OpenRegister\Service\Rbac\ExplicitReveal()
 			)
 		);
 	}//end service()
@@ -216,7 +217,9 @@ final class ExportServiceAnonymousPagingTest extends TestCase {
 			),
 			new ExportServiceAccess(
 				$this->createMock(IGroupManager::class),
-				$this->createMock(PropertyRbacHandler::class)
+				$this->createMock(PropertyRbacHandler::class),
+				null,
+				new \OCA\OpenRegister\Service\Rbac\ExplicitReveal()
 			)
 		);
 
@@ -239,7 +242,9 @@ final class ExportServiceAnonymousPagingTest extends TestCase {
 			),
 			new ExportServiceAccess(
 				$this->createMock(IGroupManager::class),
-				$this->createMock(PropertyRbacHandler::class)
+				$this->createMock(PropertyRbacHandler::class),
+				null,
+				new \OCA\OpenRegister\Service\Rbac\ExplicitReveal()
 			)
 		);
 
@@ -247,6 +252,30 @@ final class ExportServiceAnonymousPagingTest extends TestCase {
 
 		$this->assertSame('Besluit milieu', $rows[0]['titel']);
 	}//end testAnInternalExportNeedsNoRedaction()
+
+	/**
+	 * Without the explicit-reveal rules a spreadsheet export is refused, never written unmasked.
+	 *
+	 * @return void
+	 */
+	public function testAnExportWithoutTheRevealRulesIsRefused(): void {
+		$this->objects->method('searchObjects')->willReturn([$this->decision()]);
+		$service = new ExportService(
+			new ExportServiceReaders(
+				$this->createMock(RegisterMapper::class),
+				$this->objects,
+				$this->createMock(CacheHandler::class)
+			),
+			new ExportServiceAccess(
+				$this->createMock(IGroupManager::class),
+				$this->createMock(PropertyRbacHandler::class),
+				new AnonymousEnvelope()
+			)
+		);
+
+		$this->expectException(\RuntimeException::class);
+		$service->csvFor(request: $this->request(page: new ExportPage()));
+	}//end testAnExportWithoutTheRevealRulesIsRefused()
 
 	/**
 	 * A public XML export leaves out the owner too, and keeps the record id.
