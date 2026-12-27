@@ -576,14 +576,6 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 - 2026-12-27T00:15:32Z bb-5 run-end 20m reason:other: stopped early after one coverage slice, tool-limit on session safety check stories:ConductionNL/buildiq#2605,ConductionNL/integriq#5177
 2026-12-27T00:26:04Z bb-7 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
 2026-12-27T00:33:01Z bb-8 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
-2026-12-27T00:50:54Z bb-2 start
-pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
-2026-12-27T00:57:22Z bb-3 start
-pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
-2026-12-27T01:03:37Z bb-4 start
-pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
-- 2026-12-27T01:03:02Z bb-7 end launchpad#4667 rendered and archive PR #4799; launchpad#4665 live check, spec delta aligned with the shipped Sales board, PR #4802; launchpad#4662 checked with Talk and archive PR #4803; launchpad#4673 slice PR #4805 into feature/refactoring (fetchInternalEvents 45 to 15 lines) plus the gate-122 unit list; reviews opencatalogi#3963 APPROVE, shillinq#4434 APPROVE; filed openregister#17921 (Talk room types untranslated)
-- 2026-12-27T01:03:02Z bb-7 run-end 40m reason:other: review queue empty and every remaining review and the next free story were claimed by other workers; next launchpad#4673 slice needs a PageController split first stories:ConductionNL/launchpad#4667,ConductionNL/launchpad#4665,ConductionNL/launchpad#4662,ConductionNL/launchpad#4673
-2026-12-27T01:09:40Z bb-2 end versioniq#1207 slices changelog-visibility (#1267) and security-advisory-correlation (#1268); 6 reviews approved (pipelinq#5859,#5860, portaliq#5462, dossiq#10491,#10492)
-- 2026-12-27T01:09:40Z bb-2 run-end 28m reason:other: a batch shell command for two more coverage slices was refused by the safety check and not retried stories:ConductionNL/versioniq#1207
-- 2026-12-27T01:08:40Z bb-3 run-end 20m reason:other: reviewed dossiq#10490, dossiq#10494, launchpad#4795 (all approved); remaining queue claimed by siblings stories:none
+2026-12-27T00:43:31Z bb-1 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
+- 2026-12-27T01:07:51Z bb-1 end ConductionNL/buildiq#2605 three linking slices (#2696 #2697 #2698); reviewed learniq#3673 #3680 #3684 and keepiq#2539 #2540
+- 2026-12-27T01:07:51Z bb-1 run-end 29m reason:other: review claims lost to sibling workers, coverage slices done, stopped early on the clock budget stories:ConductionNL/buildiq#2605
