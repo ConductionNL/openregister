@@ -32,7 +32,6 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Flow;
 
-use DateTime;
 use OCA\OpenRegister\Db\Flow;
 use OCA\OpenRegister\Db\FlowRun;
 use OCA\OpenRegister\Db\FlowRunStep;
@@ -116,6 +115,24 @@ class FlowRunService implements FlowRunServiceInterface {
 		private readonly ContainerInterface $container,
 	) {
 	}//end __construct()
+
+	/**
+	 * The dispatchers and the walk's start, with this service's acting-identity scope.
+	 *
+	 * @return FlowRunStartBuilder The builder.
+	 */
+	private function starts(): FlowRunStartBuilder {
+		return new FlowRunStartBuilder(registry: $this->walk->registry, scope: $this->identityScope());
+	}//end starts()
+
+	/**
+	 * The run's status writes.
+	 *
+	 * @return FlowRunRowWriter The writer.
+	 */
+	private function rows(): FlowRunRowWriter {
+		return new FlowRunRowWriter(mapper: $this->stores->mapper);
+	}//end rows()
 
 	/**
 	 * The flow's own state table, bound to the run context.
@@ -241,7 +258,7 @@ class FlowRunService implements FlowRunServiceInterface {
 	#[\Override]
 	public function advanceBranch(FlowRunPass $pass, FlowStreamAdvance $advance): FlowRun {
 		if ($advance->firings() === 0) {
-			return $this->requeue(run: $pass->run);
+			return $this->rows()->requeue(run: $pass->run);
 		}
 
 		// 🔴 THE RUN'S PIN OUTRANKS THE CALLER'S DOCUMENT, here as in execute():
@@ -250,13 +267,13 @@ class FlowRunService implements FlowRunServiceInterface {
 		// edited. An unpinned (draft test) run passes its document through.
 		$pinned = $this->pinned(pass: $pass);
 		if ($pinned === null) {
-			return $this->failUnresolvableVersion(run: $pass->run);
+			return $this->rows()->failUnresolvableVersion(run: $pass->run);
 		}
 
 		// Resume-after-human-answer must see the subject as it stands: the
 		// answer the task asked for landed on the OBJECT, and the stored items
 		// still hold the trigger-time snapshot of it.
-		$this->refreshSubjectItems(run: $pass->run, subject: $pass->subject);
+		(new FlowRunSubjectRefresh())->refresh(run: $pass->run, subject: $pass->subject);
 
 		return $this->advancePinnedBranch(pinned: $pinned, advance: $advance);
 	}//end advanceBranch()
@@ -275,7 +292,7 @@ class FlowRunService implements FlowRunServiceInterface {
 		if ($walk === null) {
 			// Without the stream layer there is no branch to scope to; the
 			// queue advances the whole run on its next pass.
-			return $this->requeue(run: $pinned->run);
+			return $this->rows()->requeue(run: $pinned->run);
 		}
 
 		return $this->advanceWalk(pinned: $pinned, walk: $walk);
@@ -291,7 +308,7 @@ class FlowRunService implements FlowRunServiceInterface {
 	 */
 	private function advanceWalk(FlowRunPass $pinned, FlowStreamWalk $walk): FlowRun {
 		$run = $pinned->run;
-		$this->setRunning(run: $run);
+		$this->rows()->setRunning(run: $run);
 
 		$start = $this->contextualStart(pass: $pinned, resuming: true);
 		$result = $this->walk->engine->run(
@@ -315,22 +332,8 @@ class FlowRunService implements FlowRunServiceInterface {
 		$context = $this->nodeContext()->forNode(run: $pass->run, guard: $guard);
 		$context['resuming'] = $resuming;
 
-		return $this->startFor(pass: $pass, guard: $guard)->withContext(context: $context);
+		return $this->starts()->startFor(pass: $pass, guard: $guard)->withContext(context: $context);
 	}//end contextualStart()
-
-	/**
-	 * Leave a run queued, so the worker advances it on its next pass.
-	 *
-	 * @param FlowRun $run The run.
-	 *
-	 * @return FlowRun The updated run.
-	 */
-	private function requeue(FlowRun $run): FlowRun {
-		$run->setStatus(FlowRun::STATUS_QUEUED);
-		$run->setUpdated(new DateTime());
-
-		return $this->stores->mapper->update($run);
-	}//end requeue()
 
 	/**
 	 * The pass over the graph the run is pinned to, or null when that version cannot be resolved.
@@ -349,32 +352,6 @@ class FlowRunService implements FlowRunServiceInterface {
 
 		return $pass->withFlow(flow: $flow);
 	}//end pinned()
-
-	/**
-	 * The engine's starting point for a pass, dispatching through the run's guard.
-	 *
-	 * A run queued in dry-run mode dispatches through {@see PreviewStepDispatcher},
-	 * which performs the reading steps through the same guarded dispatcher and
-	 * simulates the writers.
-	 *
-	 * @param FlowRunPass  $pass  The run, its pinned flow document and subject.
-	 * @param FlowRunGuard $guard The run's liveness handle.
-	 *
-	 * @return FlowRunStart The start, before its context and streams are attached.
-	 */
-	private function startFor(FlowRunPass $pass, FlowRunGuard $guard): FlowRunStart {
-		$dispatcher = new RegistryStepDispatcher(registry: $this->walk->registry, guard: $guard, scope: $this->identityScope());
-		if ((new FlowRunMode())->of(context: $pass->run->getContext()) === FlowRunMode::DRY_RUN) {
-			$dispatcher = new PreviewStepDispatcher(registry: $this->walk->registry, performer: $dispatcher);
-		}
-
-		return new FlowRunStart(
-			flow: $pass->flow,
-			store: new FlowRunMarkingStore(run: $pass->run),
-			subject: $pass->subject,
-			dispatcher: $dispatcher
-		);
-	}//end startFor()
 
 	/**
 	 * The acting-identity scope for the dispatchers this service builds.
@@ -535,47 +512,13 @@ class FlowRunService implements FlowRunServiceInterface {
 	/**
 	 * Deliver the external signal a suspended run is waiting for.
 	 *
-	 * The missing half of {@see FlowSuspension}. That exception has always
-	 * documented `resumeAt: null` as "waits for an external signal (a child run,
-	 * a webhook)", and the engine has always suspended correctly on it — but
-	 * nothing could ever wake such a run, because no query reads it and no
-	 * endpoint existed to say the signal had arrived. The documented case was
-	 * unreachable, and any run that used it stranded its flow.
+	 * 🔴 The unguarded primitive, for trusted engine-internal delivery only; see
+	 * {@see FlowRunSignalInbox::deliver()} for the merge and conflict rules, and
+	 * {@see FlowRunSignalService::signalAs()} for the guarded seam everything
+	 * outside the engine uses.
 	 *
-	 * The run is PARKED, not advanced inline: a signal arrives on an HTTP
-	 * request, and that request has to return. Setting `resume_at` to now makes
-	 * the run due, so the next worker pass picks it up through the ordinary
-	 * `findDue()` path rather than through a second execution route that would
-	 * have to re-implement guards, fairness and error handling. The cost is
-	 * latency — up to one worker pass, and the stock system cron is every five
-	 * minutes — which is the right trade for an approval and the wrong one for a
-	 * tight machine-to-machine handshake. Worth knowing before using it for the
-	 * latter.
-	 *
-	 * The payload lands at `$context['signal']` and is consumed by the next
-	 * walk ({@see FlowRunResultWriter::persist()}), so a node reads the answer to ITS
-	 * question rather than one left behind by an earlier suspension.
-	 *
-	 * 🔴 THIS IS THE UNGUARDED PRIMITIVE, for trusted engine-internal delivery
-	 * only: it checks the run's STATUS and nothing about the CALLER, so calling
-	 * it directly is asserting "whoever I am acting for has already been
-	 * allowed to answer this". Everything outside the engine goes through
-	 * {@see FlowRunSignalService::signalAs()}, which applies the
-	 * recorded-assignee guard (group resolution included) and audits a refusal
-	 * — the HTTP resume endpoints use that same seam, so there is exactly one
-	 * guard. A consumer that calls this method instead has re-opened the gap
-	 * the seam exists to close, silently: the wrong person's answer arrives
-	 * correctly formatted.
-	 *
-	 * Signals that arrive before the run wakes are merged, not replaced: a later
-	 * signal adds the keys the waiting one lacks. A key both carry with different
-	 * values is a conflict between two signallers: the answer already waiting
-	 * stands, the later value is refused and logged, so one signaller can never
-	 * overwrite what another delivered (and the two answers are never mixed
-	 * under one key).
-	 *
-	 * @param FlowRun $run The suspended run to wake.
-	 * @param array $payload What the signaller wants the run to know.
+	 * @param FlowRun $run     The suspended run to wake.
+	 * @param array   $payload What the signaller wants the run to know.
 	 *
 	 * @return FlowRun|null The updated run, or null when it was not suspended.
 	 *
@@ -583,90 +526,8 @@ class FlowRunService implements FlowRunServiceInterface {
 	 */
 	#[\Override]
 	public function signal(FlowRun $run, array $payload = []): ?FlowRun {
-		if ($run->getStatus() !== FlowRun::STATUS_SUSPENDED) {
-			// A queued or running run has not asked for anything yet, and a
-			// terminal one is past asking. Signalling either would either be
-			// lost or would resurrect a finished run.
-			return null;
-		}
-
-		$context = ($run->getContext() ?? []);
-		$context[self::SIGNAL_CONTEXT_KEY] = $this->withWaitingSignal(run: $run, payload: $payload);
-
-		$run->setContext($context);
-		$run->setResumeAt(new DateTime());
-		$run->setUpdated(new DateTime());
-
-		return $this->stores->mapper->update($run);
+		return (new FlowRunSignalInbox(mapper: $this->stores->mapper, logger: $this->logger))->deliver(run: $run, payload: $payload);
 	}//end signal()
-
-	/**
-	 * Two listeners on one event may each signal the same suspended run.
-	 * The signal still waiting is kept and the new payload adds the keys it
-	 * lacks. A key both set to different values is refused for the later
-	 * signal (the waiting answer stands, and the conflict is logged), so the
-	 * stored answer never mixes two signallers' values under one key; a
-	 * consumed signal is removed by FlowRunResultWriter::persist(), so nothing left over
-	 * from an earlier question can reach here.
-	 *
-	 * @param FlowRun              $run     The suspended run.
-	 * @param array<string, mixed> $payload What the new signaller wants the run to know.
-	 *
-	 * @return array<string, mixed> The signal to store.
-	 */
-	private function withWaitingSignal(FlowRun $run, array $payload): array {
-		$waiting = (($run->getContext() ?? [])[self::SIGNAL_CONTEXT_KEY] ?? null);
-		if (is_array($waiting) === false) {
-			return $payload;
-		}
-
-		$this->warnOnConflicts(run: $run, keys: $this->conflictingKeys(waiting: $waiting, payload: $payload));
-
-		return ($waiting + $payload);
-	}//end withWaitingSignal()
-
-	/**
-	 * Log a second signal that answered an already-answered key differently; the first answer stands.
-	 *
-	 * @param FlowRun                $run  The run, for the conflict log.
-	 * @param array<int, int|string> $keys The conflicting keys.
-	 *
-	 * @return void
-	 *
-	 * @spec openspec/specs/flow-runs/spec.md
-	 */
-	private function warnOnConflicts(FlowRun $run, array $keys): void {
-		if ($keys === []) {
-			return;
-		}
-
-		$this->logger->warning(
-			message: '[FlowRunService] A second signal on run ' . (string)$run->getUuid()
-				. ' carried a different value for a key already answered; the first answer stands.',
-			context: ['file' => __FILE__, 'line' => __LINE__, 'run' => $run->getUuid(), 'keys' => $keys]
-		);
-	}//end warnOnConflicts()
-
-	/**
-	 * The keys a new signal answers differently from the answer already waiting.
-	 *
-	 * @param array<string, mixed> $waiting The answer already waiting.
-	 * @param array<string, mixed> $payload The new signal.
-	 *
-	 * @return array<int, int|string> The conflicting keys, in payload order.
-	 *
-	 * @spec openspec/specs/flow-runs/spec.md
-	 */
-	private function conflictingKeys(array $waiting, array $payload): array {
-		$conflicts = [];
-		foreach ($payload as $key => $value) {
-			if (array_key_exists($key, $waiting) === true && $waiting[$key] !== $value) {
-				$conflicts[] = $key;
-			}
-		}
-
-		return $conflicts;
-	}//end conflictingKeys()
 
 	/**
 	 * Execute (or continue) a run to its next stopping point.
@@ -701,7 +562,7 @@ class FlowRunService implements FlowRunServiceInterface {
 		// fifth exception.
 		$pinned = $this->pinned(pass: $pass);
 		if ($pinned === null) {
-			return $this->failUnresolvableVersion(run: $pass->run);
+			return $this->rows()->failUnresolvableVersion(run: $pass->run);
 		}
 
 		return $this->walk(pass: $pinned, origin: $origin);
@@ -764,7 +625,7 @@ class FlowRunService implements FlowRunServiceInterface {
 			// say so or every timed-out import reads as a broken flow.
 			$this->logExpired(run: $run, error: $error);
 
-			return $this->failRun(run: $run, error: $error);
+			return $this->rows()->failWith(run: $run, error: $error);
 		}
 
 		// The engine itself failing (rather than a step) is not something
@@ -775,7 +636,7 @@ class FlowRunService implements FlowRunServiceInterface {
 			context: ['file' => __FILE__, 'line' => __LINE__, 'run' => $run->getUuid(), 'error' => $error->getMessage()]
 		);
 
-		return $this->failRun(run: $run, error: $error);
+		return $this->rows()->failWith(run: $run, error: $error);
 	}//end failWalk()
 
 	/**
@@ -813,29 +674,13 @@ class FlowRunService implements FlowRunServiceInterface {
 	private function markRunning(FlowRun $run, object $subject): bool {
 		$resuming = ($run->getStatus() === FlowRun::STATUS_SUSPENDED);
 		if ($resuming === true) {
-			$this->refreshSubjectItems(run: $run, subject: $subject);
+			(new FlowRunSubjectRefresh())->refresh(run: $run, subject: $subject);
 		}
 
-		$this->setRunning(run: $run);
+		$this->rows()->setRunning(run: $run);
 
 		return $resuming;
 	}//end markRunning()
-
-	/**
-	 * Record a run as failed with the error's message.
-	 *
-	 * @param FlowRun $run The run.
-	 * @param Throwable $error What stopped it.
-	 *
-	 * @return FlowRun The updated run.
-	 */
-	private function failRun(FlowRun $run, Throwable $error): FlowRun {
-		$run->setStatus(FlowRun::STATUS_FAILED);
-		$run->setError($error->getMessage());
-		$run->setUpdated(new DateTime());
-
-		return $this->stores->mapper->update($run);
-	}//end failRun()
 
 	/**
 	 * Run exactly ONE named node of a queued run's published graph, and stop.
@@ -886,7 +731,7 @@ class FlowRunService implements FlowRunServiceInterface {
 
 		$pinned = $this->pinned(pass: $pass);
 		if ($pinned === null) {
-			return $this->failUnresolvableVersion(run: $run);
+			return $this->rows()->failUnresolvableVersion(run: $run);
 		}
 
 		return $this->runPinnedNode(pinned: $pinned, config: $config);
@@ -905,13 +750,13 @@ class FlowRunService implements FlowRunServiceInterface {
 		$nodeId = $this->nodeIdOf(run: $run);
 		$step = $this->callerConfig()->stepById(pinned: $pinned->flow, nodeId: $nodeId);
 		if ($step === null) {
-			return $this->failMissingNode(run: $run, nodeId: $nodeId);
+			return $this->rows()->failMissingNode(run: $run, nodeId: $nodeId);
 		}
 
-		$this->setRunning(run: $run);
+		$this->rows()->setRunning(run: $run);
 		$this->invokeNode(pinned: $pinned, step: $this->callerConfig()->withCallerConfig(step: $step, config: $config));
 
-		return $this->saveTouched(run: $run);
+		return $this->rows()->save(run: $run);
 	}//end runPinnedNode()
 
 	/**
@@ -932,158 +777,14 @@ class FlowRunService implements FlowRunServiceInterface {
 	 * @param array       $step   The node, with the caller's config applied.
 	 *
 	 * @return void
-	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess) FlowItems::fromSubject/normalise are stateless value normalisers.
 	 */
 	private function invokeNode(FlowRunPass $pinned, array $step): void {
 		$run = $pinned->run;
-		$items = FlowItems::fromSubject(subject: $pinned->subject);
 		$guard = $this->guards()->guardFor(run: $run, flow: $pinned->flow);
+		$invoker = new FlowDirectNodeCall(dispatchers: $this->starts(), history: $this->stepHistory(), logger: $this->logger);
 		$context = $this->nodeContext()->forNode(run: $run, guard: $guard);
-		$dispatcher = new RegistryStepDispatcher(registry: $this->walk->registry, guard: $guard, scope: $this->identityScope());
-		$hop = new FlowNodeHop(nodeId: $this->nodeIdOf(run: $run), stepType: (string)($step['type'] ?? ''), startedAt: microtime(true));
-		$call = new FlowNodeCallRun(run: $run, hop: $hop, context: $context, itemsIn: count($items));
-		$outcome = new FlowNodeCallOutcome(history: $this->stepHistory(), logger: $this->logger);
-
-		try {
-			$output = FlowItems::normalise(value: $dispatcher->dispatch(step: $step, items: $items, context: $context));
-			$outcome->complete(call: $call, output: $output);
-		} catch (Throwable $e) {
-			$outcome->fail(call: $call, error: $e);
-		}
+		$invoker->invoke(run: $run, subject: $pinned->subject, step: $step, guard: $guard, context: $context);
 	}//end invokeNode()
-
-	/**
-	 * Mark a run running and save it.
-	 *
-	 * @param FlowRun $run The run.
-	 *
-	 * @return void
-	 */
-	private function setRunning(FlowRun $run): void {
-		$run->setStatus(FlowRun::STATUS_RUNNING);
-		$run->setUpdated(new DateTime());
-		$this->stores->mapper->update($run);
-	}//end setRunning()
-
-	/**
-	 * Stamp a run as updated now and save it.
-	 *
-	 * @param FlowRun $run The run.
-	 *
-	 * @return FlowRun The saved run.
-	 */
-	private function saveTouched(FlowRun $run): FlowRun {
-		$run->setUpdated(new DateTime());
-
-		return $this->stores->mapper->update($run);
-	}//end saveTouched()
-
-	/**
-	 * Fail a run whose named node is not part of the graph it is pinned to.
-	 *
-	 * The node existed when the caller resolved it (moments ago, in the
-	 * controller) but not in the PUBLISHED graph this run is pinned to — a
-	 * race with a republish, or a caller naming a node id that lives only on
-	 * the draft. Either way this is the run's problem to report, not a 500:
-	 * the request was well-formed, the graph just moved.
-	 *
-	 * @param FlowRun $run The run to fail.
-	 * @param string $nodeId The node id that could not be found.
-	 *
-	 * @return FlowRun The failed run.
-	 *
-	 * @spec openspec/specs/flow-run-node/spec.md
-	 */
-	private function failMissingNode(FlowRun $run, string $nodeId): FlowRun {
-		$run->setStatus(FlowRun::STATUS_FAILED);
-		$run->setError(sprintf(
-			'Node "%s" is not part of the published graph this run is pinned to.',
-			$nodeId
-		));
-		$run->setUpdated(new DateTime());
-
-		return $this->stores->mapper->update($run);
-	}//end failMissingNode()
-
-	/**
-	 * Refresh the subject's fields on a resumed run's stored items, in place.
-	 *
-	 * Both stores are refreshed because both are read on resume: the flat
-	 * `items` list feeds a legacy walk, and the per-place buffers are what
-	 * {@see FlowItemPlacement::seedPlaceItems()} prefers — the check node that
-	 * re-enters after a human answered reads ITS input place's buffer, and a
-	 * refresh that missed it would leave the stale snapshot exactly where the
-	 * branch decision is made.
-	 *
-	 * In place and before the walk's first persist, so the commit path — which
-	 * re-reads the run row under its lock — sees the refreshed buffers too.
-	 *
-	 * A subjectless run, or one whose stored items never carried the subject,
-	 * is untouched: {@see FlowSubjectItems::refreshSubjectProjection()} matches by
-	 * identity and only ever touches the item that IS the subject.
-	 *
-	 * @param FlowRun $run The resumed run, mutated in place.
-	 * @param object $subject The live subject, as the advancer just resolved it.
-	 *
-	 * @return void
-	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess) FlowSubjectItems::refreshSubjectProjection
-	 * is a pure function on value shapes; a factory to call it would add a
-	 * dependency to say the same thing.
-	 *
-	 * @spec openspec/specs/flow-runs/spec.md
-	 */
-	private function refreshSubjectItems(FlowRun $run, object $subject): void {
-		$subjectUuid = trim((string)$run->getSubjectUuid());
-		if ($subjectUuid === '') {
-			return;
-		}
-
-		$live = new LiveSubject(subject: $subject, uuid: $subjectUuid);
-		$run->setItems(FlowSubjectItems::refreshSubjectProjection(items: ($run->getItems() ?? []), subject: $live));
-
-		$stored = $run->getPlaceItems();
-		if (is_array($stored) === true && $stored !== []) {
-			foreach ($stored as $place => $bucket) {
-				$stored[$place] = FlowSubjectItems::refreshSubjectProjection(items: (array)$bucket, subject: $live);
-			}
-
-			$run->setPlaceItems($stored);
-		}
-	}//end refreshSubjectItems()
-
-	/**
-	 * Fail a run whose pinned version cannot be resolved.
-	 *
-	 * 🔴 FAIL, NEVER SUBSTITUTE. The version is gone — the flow was deleted,
-	 * its app removed, or the row is absent. Promoting the run onto the newest
-	 * published version would silently change what it does halfway through:
-	 * its marking, its taken decisions and its log all belong to the version it
-	 * started on. The message names the VERSION, which is what distinguishes it
-	 * from "no app provides this flow" — the two want different fixes, and an
-	 * operator has to be able to tell them apart.
-	 *
-	 * @param FlowRun $run The run to fail.
-	 *
-	 * @return FlowRun The failed run.
-	 *
-	 * @spec openspec/specs/flow-definition-versioning/spec.md
-	 */
-	private function failUnresolvableVersion(FlowRun $run): FlowRun {
-		$run->setStatus(FlowRun::STATUS_FAILED);
-		$run->setError(sprintf(
-			'Version %s of flow "%s" could not be resolved, so this run cannot continue. '
-			. 'It has NOT been moved to another version.',
-			(string)($run->getFlowVersion() ?? 'unknown'),
-			(string)$run->getFlowId()
-		));
-
-		$this->stores->mapper->update($run);
-
-		return $run;
-
-	}//end failUnresolvableVersion()
 
 	/**
 	 * The items a run starts from, read from a seed exactly as a caller sent it.
