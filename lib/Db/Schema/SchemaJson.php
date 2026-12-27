@@ -34,6 +34,19 @@ namespace OCA\OpenRegister\Db\Schema;
 final class SchemaJson {
 
 	/**
+	 * The behaviour fields that follow `required` and `properties` in the output, in order; null when unset.
+	 */
+	private const BEHAVIOUR_FIELDS = [
+		'archive',
+		'source',
+		'hardValidation',
+		'immutable',
+		'appendOnly',
+		'searchable',
+		'smartPickerEnabled',
+	];
+
+	/**
 	 * The linked Nextcloud items, serialised under an underscore prefix.
 	 *
 	 * @var string[]
@@ -91,20 +104,18 @@ final class SchemaJson {
 	private function content(array $fields): array {
 		$properties = ($fields['properties'] ?? []);
 
-		return [
+		$content = [
 			'required' => $this->requiredWithFlaggedProperties(
 				required: ($fields['required'] ?? []),
 				properties: $properties
 			),
 			'properties' => (new PropertySourceConfigShape())->forOutput(properties: $properties),
-			'archive' => ($fields['archive'] ?? null),
-			'source' => ($fields['source'] ?? null),
-			'hardValidation' => ($fields['hardValidation'] ?? null),
-			'immutable' => ($fields['immutable'] ?? null),
-			'appendOnly' => ($fields['appendOnly'] ?? null),
-			'searchable' => ($fields['searchable'] ?? null),
-			'smartPickerEnabled' => ($fields['smartPickerEnabled'] ?? null),
 		];
+		foreach (self::BEHAVIOUR_FIELDS as $name) {
+			$content[$name] = ($fields[$name] ?? null);
+		}
+
+		return $content;
 	}//end content()
 
 	/**

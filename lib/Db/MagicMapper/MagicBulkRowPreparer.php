@@ -260,39 +260,38 @@ class MagicBulkRowPreparer {
 	private function displayColumns(array $object, bool $managedSlug=false): array {
 		$selfData = self::selfDataOf(object: $object);
 
-		$values   = self::metadataValues(object: $object, keys: ['name', 'description', 'summary', 'image', 'uri']);
-
-		$columns = ['_name' => MagicRowMetadata::displayName(value: $values['name'])];
+		$columns = [];
+		$columns['_name'] = MagicRowMetadata::displayName(value: self::metadataValue(sources: [$selfData, $object], key: 'name'));
 		foreach (['description', 'summary', 'image'] as $key) {
-			$columns['_'.$key] = $values[$key];
+			$columns['_'.$key] = self::metadataValue(sources: [$selfData, $object], key: $key);
 		}
 
 		$columns['_slug'] = match ($managedSlug) {
 			true => MagicBulkUpsertSql::managedRowSlug(selfData: $selfData, object: $object),
 			false => MagicBulkUpsertSql::rowSlug(selfData: $selfData, object: $object),
 		};
-		$columns['_uri']  = $values['uri'];
+		$columns['_uri'] = self::metadataValue(sources: [$selfData, $object], key: 'uri');
 
 		return $columns;
 	}//end displayColumns()
 
 	/**
-	 * Display values by name: each from the metadata block, else from the object, else null.
+	 * One metadata value: from the metadata block first, the raw payload second.
 	 *
-	 * @param array<string, mixed> $object The raw object payload.
-	 * @param array<int, string>   $keys   The values' names.
+	 * @param array<int, mixed> $sources The metadata block (`@self`, or the object itself), then the raw payload.
+	 * @param string            $key     The metadata key.
 	 *
-	 * @return array<string, mixed> The values by name.
+	 * @return mixed The first non-null value, or null when no source has it.
 	 */
-	private static function metadataValues(array $object, array $keys): array {
-		$selfData = self::selfDataOf(object: $object);
-		$values   = [];
-		foreach ($keys as $key) {
-			$values[$key] = ($selfData[$key] ?? $object[$key] ?? null);
+	private static function metadataValue(array $sources, string $key): mixed {
+		foreach ($sources as $source) {
+			if (isset($source[$key]) === true) {
+				return $source[$key];
+			}
 		}
 
-		return $values;
-	}//end metadataValues()
+		return null;
+	}//end metadataValue()
 
 	/**
 	 * The metadata block of an object: its non-null `@self`, or the object itself.

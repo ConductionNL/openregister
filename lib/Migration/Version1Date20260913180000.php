@@ -118,13 +118,11 @@ class Version1Date20260913180000 extends TargetedMigrationStep {
 			return $schema;
 		}
 
+		// All three run every time, in this order; the schema is returned whether or not they changed it.
 		$table = $schema->getTable(self::TABLE);
-		$changed = $this->addColumns(table: $table);
-		$changed = $this->relaxColumns(table: $table) || $changed;
-		$changed = $this->moveIndexes(table: $table) || $changed;
-		if ($changed === false) {
-			return $schema;
-		}
+		$this->addColumns(table: $table);
+		$this->relaxColumns(table: $table);
+		$this->moveIndexes(table: $table);
 
 		return $schema;
 	}//end changeTargetedSchema()

@@ -322,16 +322,29 @@ final class ApplicationRegisterImport {
 		try {
 			$magicMapper->ensureTableForRegisterSchema(register: $register, schema: $schema);
 		} catch (\Exception $e) {
-			$this->logger->warning(
-				message: '[ImportHandler] Failed to pre-create magic mapper table for schema during register auto-create',
-				context: [
-					'file' => __FILE__,
-					'line' => __LINE__,
-					'schema_id' => (int)$schema->getId(),
-					'schema_slug' => $schema->getSlug(),
-					'register_id' => $register->getId(),
-				] + ['error' => $e->getMessage()]
-			);
+			$this->logMagicTableFailure(register: $register, schema: $schema, error: $e);
 		}
 	}//end ensureApplicationMagicTable()
+
+	/**
+	 * Log that the magic table of an auto-created register's schema could not be pre-created.
+	 *
+	 * @param Register   $register The auto-created register.
+	 * @param Schema     $schema   The schema.
+	 * @param \Exception $error    Why it failed.
+	 *
+	 * @return void
+	 */
+	private function logMagicTableFailure(Register $register, Schema $schema, \Exception $error): void {
+		$this->logger->warning(
+			message: '[ImportHandler] Failed to pre-create magic mapper table for schema during register auto-create',
+			context: [
+				'file' => __FILE__,
+				'line' => __LINE__,
+				'schema_id' => (int)$schema->getId(),
+				'schema_slug' => $schema->getSlug(),
+				'register_id' => $register->getId(),
+			] + ['error' => $error->getMessage()]
+		);
+	}//end logMagicTableFailure()
 }//end class

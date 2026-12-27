@@ -29,6 +29,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Controller;
 
 use InvalidArgumentException;
+use JsonSerializable;
 use OCA\OpenRegister\Controller\Support\BulkTranslation;
 use OCA\OpenRegister\Controller\Support\TranslationControllerServices;
 use OCA\OpenRegister\Controller\Support\TranslationFilter;
@@ -41,12 +42,11 @@ use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\RegisterMapperInterface;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapperInterface;
-use OCA\OpenRegister\Db\Translation;
 use OCA\OpenRegister\Db\TranslationFilter as RowFilter;
 use OCA\OpenRegister\Db\TranslationMapperInterface;
 use OCA\OpenRegister\Db\TranslationSlot as RowSlot;
 use OCA\OpenRegister\Kernel\Contracts\AppIdentity;
-use OCA\OpenRegister\Service\BulkTranslationServiceInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\BulkTranslationServiceInterface;
 use OCA\OpenRegister\Service\Schemas\SchemaRefInRegister;
 use OCA\OpenRegister\Service\TranslationSearch;
 use OCA\OpenRegister\Service\TranslationStatusServiceInterface;
@@ -236,7 +236,7 @@ class TranslationController extends Controller {
 	 */
 	public function showByObject(string $uuid, ?string $schema = null): JSONResponse {
 		$rows = $this->translationMapper->findByObject($uuid);
-		$serialised = array_map(fn (Translation $t) => $t->jsonSerialize(), $rows);
+		$serialised = array_map(fn (JsonSerializable $t) => $t->jsonSerialize(), $rows);
 
 		return new JSONResponse(
 			[

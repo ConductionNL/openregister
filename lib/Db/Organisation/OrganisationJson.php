@@ -31,6 +31,24 @@ namespace OCA\OpenRegister\Db\Organisation;
 final class OrganisationJson {
 
 	/**
+	 * The registry fields of the serialised organisation, in output order: quality and legal identifiers.
+	 */
+	private const REGISTRY_FIELDS = [
+		'qualityScore',
+		'qualityStatus',
+		'summary',
+		'oin',
+		'tooi',
+		'rsin',
+		'kvk',
+		'legalName',
+		'pki',
+		'image',
+		'registrationStatus',
+		'mergedInto',
+	];
+
+	/**
 	 * The serialised organisation, in its fixed key order.
 	 *
 	 * The fields are the entity's own values, plus the derived ones it computes:
@@ -157,20 +175,12 @@ final class OrganisationJson {
 	 * @spec openspec/specs/saas-multi-tenant/spec.md
 	 */
 	private function registry(array $fields): array {
-		return [
-			'qualityScore' => $fields['qualityScore'],
-			'qualityStatus' => $fields['qualityStatus'],
-			'summary' => $fields['summary'],
-			'oin' => $fields['oin'],
-			'tooi' => $fields['tooi'],
-			'rsin' => $fields['rsin'],
-			'kvk' => $fields['kvk'],
-			'legalName' => $fields['legalName'],
-			'pki' => $fields['pki'],
-			'image' => $fields['image'],
-			'registrationStatus' => $fields['registrationStatus'],
-			'mergedInto' => $fields['mergedInto'],
-		];
+		$registry = [];
+		foreach (self::REGISTRY_FIELDS as $name) {
+			$registry[$name] = $fields[$name];
+		}
+
+		return $registry;
 	}//end registry()
 
 	/**

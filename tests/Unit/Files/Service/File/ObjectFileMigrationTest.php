@@ -237,7 +237,7 @@ class ObjectFileMigrationTest extends TestCase {
 		$config = $this->createMock(IConfig::class);
 		$config->method('getUserValue')->willReturnCallback(fn (): string => $this->quota);
 
-		return new ObjectFileMigration(new ObjectFileMigrationFiles($root, $userManager, $ownership, $reowner), new ObjectFileMigrationSettings($appConfig, $encryption, $config, new DocumentStore($appConfig, $root)), new NullLogger(), new ObjectFileMovePlanner($root, $userManager, $ownership, $encryption), new ObjectFileMoveAccountPreparer($config, $encryption, new NullLogger()), new ObjectFileNameClash());
+		return new ObjectFileMigration(new ObjectFileMigrationFiles($root, $userManager, $ownership, $reowner), new ObjectFileMigrationSettings($appConfig, $encryption, $config, new DocumentStore($appConfig, $root)), new NullLogger(), new ObjectFileMovePlanner($root, $userManager, $ownership, $encryption), new ObjectFileMoveAccountPreparer($config, $encryption, new NullLogger()));
 	}//end migration()
 
 	public function testAnIntakesAttachmentsMoveWithTheirIds(): void {

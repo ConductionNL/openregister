@@ -461,12 +461,23 @@ class MigrateApprovalChainsToTasks implements IRepairStep {
 			return [TaskSequence::STATUS_COMPLETED, 'approved'];
 		}
 
-		if (in_array('pending', $statuses, true) === false && in_array('waiting', $statuses, true) === false) {
+		if (self::hasOpenStep(statuses: $statuses) === false) {
 			return [TaskSequence::STATUS_TERMINATED, 'terminated'];
 		}
 
 		return [TaskSequence::STATUS_RUNNING, null];
 	}//end sequenceOutcome()
+
+	/**
+	 * Whether any step of a set is still open: pending or waiting.
+	 *
+	 * @param string[] $statuses The step statuses.
+	 *
+	 * @return bool
+	 */
+	private static function hasOpenStep(array $statuses): bool {
+		return in_array('pending', $statuses, true) === true || in_array('waiting', $statuses, true) === true;
+	}//end hasOpenStep()
 
 	/**
 	 * The first recorded requester in a step set, or null.

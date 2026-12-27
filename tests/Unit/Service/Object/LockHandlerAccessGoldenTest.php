@@ -240,7 +240,7 @@ final class LockHandlerAccessGoldenTest extends TestCase {
 	 */
 	private function handler(?string $caller, array|string $auth, ?array $groups, ObjectEntity $object): LockHandler {
 		$magic = $this->createMock(MagicMapper::class);
-		$magic->method('findAcrossAllSources')->willReturn(
+		$magic->method('findAcross')->willReturn(
 			['object' => $object, 'register' => new Register(), 'schema' => new Schema()]
 		);
 		$magic->method('unlockIn')->willReturn($object);
