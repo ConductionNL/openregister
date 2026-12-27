@@ -77,3 +77,5 @@ pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present
 2026-12-27T14:21:40Z cc-7 start
 pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-27T14:31:03Z cc-8 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-27T14:42:01Z cc-6 end ConductionNL/openregister#17037 PR #18870 seven Flow classes get unit tests; also versioniq#1285, reviews of decidiq#3269, pipelinq#6187, dossiq#10604-10606, closed superseded dossiq#10251 and openregister#16913, test added to openregister#16932
+- 2026-12-27T14:42:01Z cc-6 run-end 26m reason:other: continued past 25 minutes only with small slices; stories:ConductionNL/openregister#17037,ConductionNL/versioniq#1207
