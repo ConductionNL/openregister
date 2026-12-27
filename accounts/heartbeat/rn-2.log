@@ -171,3 +171,4 @@ pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=prese
 - 2026-12-27T16:47:04Z rn-2 run-end 25m reason:other: accept refused on rn-8's PR, one coverage slice done stories:ConductionNL/pipelinq#5604
 2026-12-27T18:40:33Z rn-2 start
 pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-27T18:51:18Z rn-2 stackiq#3284 merged main into feature/refactoring (7026f4fd), promotion conflict resolved
