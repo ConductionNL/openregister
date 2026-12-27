@@ -211,6 +211,21 @@ class RotateFieldEncryptionKeyCommand extends MagicTableCommand {
 			return;
 		}
 
+		$this->writeRewrapped(row: $row, pass: $pass);
+	}//end rewrapRow()
+
+	/**
+	 * Write one row's value re-wrapped under the active key, only while the
+	 * row still holds the envelope that was read; a failure is counted and
+	 * reported, and the run goes on.
+	 *
+	 * @param array<string, mixed> $row  The row, its column holding an envelope.
+	 * @param FieldEncryptionPass  $pass The column pass.
+	 *
+	 * @return void
+	 */
+	private function writeRewrapped(array $row, FieldEncryptionPass $pass): void {
+		$value = (string) $row[$pass->column];
 		try {
 			$update = $this->db->getQueryBuilder();
 			$update->update($pass->target->tableName)
@@ -223,5 +238,5 @@ class RotateFieldEncryptionKeyCommand extends MagicTableCommand {
 			$pass->failed++;
 			$pass->run->output->writeln(sprintf('  <error>row id=%s: could not re-wrap: %s</error>', (string) ($row['_id'] ?? '?'), $e->getMessage()));
 		}
-	}//end rewrapRow()
+	}//end writeRewrapped()
 }//end class

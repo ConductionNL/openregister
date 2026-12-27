@@ -80,14 +80,7 @@ class FlowTimerSubjectTerminalListener implements IEventListener {
 	#[\Override]
 	public function handle(Event $event): void {
 		try {
-			if ($event instanceof TaskTerminalEvent === true) {
-				$this->cancelForTask(event: $event);
-				return;
-			}
-
-			if ($event instanceof FlowRunTerminalEvent === true) {
-				$this->cancelForRun(event: $event);
-			}
+			$this->cancelFor(event: $event);
 		} catch (Throwable $failure) {
 			$this->logger->error(
 				'[FlowTimerSubjectTerminalListener] Timer cancellation failed: ' . $failure->getMessage(),
@@ -95,6 +88,24 @@ class FlowTimerSubjectTerminalListener implements IEventListener {
 			);
 		}//end try
 	}//end handle()
+
+	/**
+	 * Cancel the timers of the task or flow run the event says has ended.
+	 *
+	 * @param Event $event A task or flow run terminal event; any other event is ignored.
+	 *
+	 * @return void
+	 */
+	private function cancelFor(Event $event): void {
+		if ($event instanceof TaskTerminalEvent === true) {
+			$this->cancelForTask(event: $event);
+			return;
+		}
+
+		if ($event instanceof FlowRunTerminalEvent === true) {
+			$this->cancelForRun(event: $event);
+		}
+	}//end cancelFor()
 
 	/**
 	 * Cancel the open timers bound to a task that reached a terminal state.

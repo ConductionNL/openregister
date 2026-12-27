@@ -67,17 +67,28 @@ final class HarvestSourceRules {
 
 		$provenance = ($source->getProvenance() ?? []);
 		$idProperty = ($provenance['externalIdProperty'] ?? null);
-		if (is_string($idProperty) === true && $idProperty !== '') {
+		if (self::isPropertyName(name: $idProperty) === true) {
 			$payload[$idProperty] = $externalId;
 		}
 
 		$sourceProperty = ($provenance['sourceProperty'] ?? null);
-		if (is_string($sourceProperty) === true && $sourceProperty !== '') {
+		if (self::isPropertyName(name: $sourceProperty) === true) {
 			$payload[$sourceProperty] = (string)$source->getUuid();
 		}
 
 		return $payload;
 	}//end guarded()
+
+	/**
+	 * Whether a provenance setting names a property: a non-empty string.
+	 *
+	 * @param mixed $name The setting.
+	 *
+	 * @return bool
+	 */
+	private static function isPropertyName(mixed $name): bool {
+		return is_string($name) === true && $name !== '';
+	}//end isPropertyName()
 
 	/**
 	 * The property names a harvest never writes: protectedFields plus the provenance properties.
