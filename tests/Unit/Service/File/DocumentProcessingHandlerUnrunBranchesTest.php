@@ -51,6 +51,7 @@ use OCP\IUserSession;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
+use Psr\Log\NullLogger;
 use ReflectionMethod;
 use ReflectionProperty;
 use RuntimeException;
@@ -92,9 +93,6 @@ class DocumentProcessingHandlerUnrunBranchesTest extends TestCase {
 	}//end dossierFiles()
 
 	/**
-	 * Call one private method of the handler.
-	 */
-	/**
 	 * The Word replacement over a clearer that deletes an existing output.
 	 */
 	private function words(): WordDocumentReplacement {
@@ -103,9 +101,12 @@ class DocumentProcessingHandlerUnrunBranchesTest extends TestCase {
 			if ($folder->nodeExists($job->outputName) === true) {
 				$folder->get($job->outputName)->delete();
 			}
-		}, logger: new \Psr\Log\NullLogger());
+		}, logger: new NullLogger());
 	}//end words()
 
+	/**
+	 * Call one private method of the handler.
+	 */
 	private function call(string $name, array $args): mixed {
 		return (new ReflectionMethod(DocumentProcessingHandler::class, $name))->invokeArgs($this->handler, $args);
 	}//end call()
@@ -234,7 +235,7 @@ class DocumentProcessingHandlerUnrunBranchesTest extends TestCase {
 		$target = tempnam(sys_get_temp_dir(), 'or_copy_');
 
 		try {
-			(new \ReflectionMethod(WordDocumentReplacement::class, 'copyNodeTo'))->invoke($this->words(), $node, $target);
+			(new ReflectionMethod(WordDocumentReplacement::class, 'copyNodeTo'))->invoke($this->words(), $node, $target);
 			$this->fail('An unopenable document must not be copied.');
 		} catch (Exception $e) {
 			$this->assertSame('Failed to open the document for processing', $e->getMessage());
