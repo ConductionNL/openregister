@@ -872,30 +872,43 @@ class ImportHandler {
 		}
 
 		$this->groupProvisioner->provision(groups: $declared, declaredBy: ($appId ?? 'unknown'));
-		$this->recordDeclaredGroups(declared: $declared, appId: $appId, data: $data);
+		if ($appId === null) {
+			return;
+		}
+
+		$this->recordDeclaredGroups(appId: $appId, declared: $declared);
+		$this->recordDeclaredGroupRights(appId: $appId, data: $data);
 	}//end provisionGroupsOf()
 
 	/**
-	 * Persist an app's declared groups and the rights it gives them, so the reconciler can restore both later.
+	 * Persist an app's declared groups, so the reconciler can restore them later.
 	 *
-	 * @param string[]             $declared The declared group ids.
-	 * @param string|null          $appId    The declaring app id; nothing is recorded without one.
-	 * @param array<string, mixed> $data     The decoded configuration document.
+	 * @param string   $appId    The declaring app id.
+	 * @param string[] $declared The declared group ids.
 	 *
 	 * @return void
 	 *
 	 * @spec openspec/specs/rbac-scopes/spec.md#requirement-a-product-owned-groups-rights-are-restored-to-what-the-product-declares-req-rah-003
 	 */
-	private function recordDeclaredGroups(array $declared, ?string $appId, array $data): void {
-		if ($appId === null) {
-			return;
-		}
-
+	private function recordDeclaredGroups(string $appId, array $declared): void {
 		$this->appConfig->setValueString(
 			'openregister',
 			"declared_groups_{$appId}",
 			json_encode(array_values($declared))
 		);
+	}//end recordDeclaredGroups()
+
+	/**
+	 * Persist the rights an app's configuration gives its declared groups, when rights are tracked.
+	 *
+	 * @param string               $appId The declaring app id.
+	 * @param array<string, mixed> $data  The decoded configuration document.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/rbac-scopes/spec.md#requirement-a-product-owned-groups-rights-are-restored-to-what-the-product-declares-req-rah-003
+	 */
+	private function recordDeclaredGroupRights(string $appId, array $data): void {
 		if ($this->declaredGroupRights === null) {
 			return;
 		}
@@ -905,7 +918,7 @@ class ImportHandler {
 			DeclaredGroupRightsInterface::PREFIX . $appId,
 			json_encode($this->declaredGroupRights->fromDocument(document: $data))
 		);
-	}//end recordDeclaredGroups()
+	}//end recordDeclaredGroupRights()
 
 	/**
 	 * Resolve the acting user for import-time object/folder operations.
