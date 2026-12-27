@@ -116,15 +116,17 @@ class EmailLinkMessageIdBackfill {
 	}//end recordPage()
 
 	/**
-	 * The storable RFC message id of each mail message the links point at, keyed by message id.
+	 * The storable RFC Message-ID of each mail message the page's links point at, by message id.
 	 *
 	 * @param EmailLink[] $page The links.
 	 *
-	 * @return array<int, string|null> The ids; null when the mail row has none to store.
+	 * @return array<int, string|null>
+	 *
+	 * @spec openspec/specs/integration-email/spec.md
 	 */
 	private function rfcMessageIdsOf(array $page): array {
 		$messageIds = array_map(static fn (EmailLink $link): int => (int) $link->getMailMessageId(), $page);
-		$found      = [];
+		$found = [];
 		foreach ($this->mail->rowsOf(qb: $this->mail->rfcMessageIdsQuery(messageIds: array_unique($messageIds))) as $row) {
 			$messageId = ($row['message_id'] ?? null);
 			if (is_string($messageId) === false) {

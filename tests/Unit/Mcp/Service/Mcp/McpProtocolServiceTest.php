@@ -92,6 +92,31 @@ class McpProtocolServiceTest extends TestCase {
 	}
 
 	/**
+	 * The whole initialize answer, keys in order: the capabilities and the instructions verbatim.
+	 */
+	public function testInitializeAnswersTheWholeDescription(): void {
+		$this->secureRandom->method('generate')
+			->willReturn('session-id');
+
+		$this->assertSame(
+			[
+				'result' => [
+					'protocolVersion' => '2025-03-26',
+					'capabilities' => [
+						'tools' => ['listChanged' => false],
+						'resources' => ['subscribe' => false, 'listChanged' => false],
+					],
+					'serverInfo' => ['name' => 'OpenRegister', 'version' => '1.0.0'],
+					'instructions' => 'OpenRegister is a flexible data register platform for Nextcloud. '
+						.'Use tools to manage registers, schemas, and objects. Use resources to browse available data.',
+				],
+				'sessionId' => 'session-id',
+			],
+			$this->service->initialize([], 'admin')
+		);
+	}
+
+	/**
 	 * Test ping returns empty result
 	 */
 	public function testPingReturnsEmptyArray(): void {

@@ -43,6 +43,8 @@ use OCA\OpenRegister\Db\MagicMapperInterface;
 
 /**
  * @covers \OCA\OpenRegister\Service\ProcessingLogService
+ * @covers \OCA\OpenRegister\Service\ProcessingConfigResolver
+ * @covers \OCA\OpenRegister\Service\ProcessingAttribution
  * @uses \OCA\OpenRegister\Db\ObjectEntity
  * @uses \OCA\OpenRegister\Db\ProcessingLogEntry
  * @uses \OCA\OpenRegister\Db\SchemaCatalog

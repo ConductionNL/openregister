@@ -307,14 +307,25 @@ final class ObjectsChunkSearch {
 			return [0.0, ''];
 		}
 
+		return $this->rowOrderKey(row: $row);
+	}//end orderKey()
+
+	/**
+	 * The order key of a row array: its relevance and id, read from `@self` first.
+	 *
+	 * @param array<string, mixed> $row The row.
+	 *
+	 * @return array{0: float, 1: string} The relevance and the id.
+	 */
+	private function rowOrderKey(array $row): array {
 		$self = $row['@self'] ?? [];
 		if (is_array($self) === false) {
 			$self = [];
 		}
 
 		$score = $self['relevance'] ?? $row['relevance'] ?? 0;
-		$uuid = $self['id'] ?? $row['id'] ?? $self['uuid'] ?? '';
+		$uuid  = $self['id'] ?? $row['id'] ?? $self['uuid'] ?? '';
 
 		return [(float)$score, (string)$uuid];
-	}//end orderKey()
+	}//end rowOrderKey()
 }//end class

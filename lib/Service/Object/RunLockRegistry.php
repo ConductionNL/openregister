@@ -50,6 +50,8 @@ use OCA\OpenRegister\Db\RunObjectLock;
 use OCA\OpenRegister\Db\RunObjectLockMapperInterface;
 use Throwable;
 use OCA\OpenRegister\Kernel\Contracts\Value\LockRunStep;
+use OCA\OpenRegister\Db\MagicMapper\MagicObjectUnlock;
+use OCA\OpenRegister\Db\RegisterSchema;
 
 /**
  * Records and releases the object locks a flow run holds.
@@ -340,12 +342,9 @@ class RunLockRegistry implements RunLockReleaseInterface {
 	 * @return void
 	 */
 	private function breakLock(array $context): void {
-		$objectAfter = $this->recording->objects->unlockObjectEntity(
-			entity: $context['object'],
-			register: $context['register'],
-			schema: $context['schema'],
-			runUuid: null,
-			break: true
+		$objectAfter = $this->recording->objects->unlockIn(
+			table: new RegisterSchema(register: $context['register'], schema: $context['schema']),
+			unlock: new MagicObjectUnlock(entity: $context['object'], runUuid: null, break: true)
 		);
 
 		$this->recording->auditTrail->recordChange(change: new AuditedChange(old: $context['object'], new: $objectAfter, action: 'unlock'));

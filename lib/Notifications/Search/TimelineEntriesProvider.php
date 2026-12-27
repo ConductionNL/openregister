@@ -249,12 +249,12 @@ class TimelineEntriesProvider implements IFilteringProvider {
 	}//end search()
 
 	/**
-	 * A search filter's value when it is non-blank text.
+	 * The value of a text filter as given, or null when it is absent, not a string or blank.
 	 *
 	 * @param ISearchQuery $query The search query.
-	 * @param string       $name  The filter.
+	 * @param string       $name  The filter name.
 	 *
-	 * @return string|null The value as given, or null when it is absent or blank.
+	 * @return string|null
 	 */
 	private static function filterText(ISearchQuery $query, string $name): ?string {
 		$value = $query->getFilter($name)?->get();
