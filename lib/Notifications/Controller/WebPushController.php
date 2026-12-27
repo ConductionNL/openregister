@@ -151,20 +151,21 @@ class WebPushController extends Controller {
 			return new JSONResponse(['error' => 'endpoint, keys.p256dh and keys.auth are required'], Http::STATUS_BAD_REQUEST);
 		}
 
-		$subscription = $this->storeSubscription(userId: $user->getUID(), fields: ['endpoint' => $endpoint, 'p256dh' => $p256dh, 'auth' => $auth]);
+		$subscription = $this->newSubscription(userId: $user->getUID(), fields: ['endpoint' => $endpoint, 'p256dh' => $p256dh, 'auth' => $auth]);
+		$subscription = $this->subscriptionMapper->store(subscription: $subscription);
 
 		return new JSONResponse($subscription->jsonSerialize(), Http::STATUS_CREATED);
 	}//end subscribe()
 
 	/**
-	 * Store the user's push subscription, with the browser's user agent.
+	 * A subscription for this user from the browser's push fields and this request's user agent.
 	 *
-	 * @param string                                              $userId The subscribing user.
+	 * @param string                                             $userId The subscribing user.
 	 * @param array{endpoint: string, p256dh: string, auth: string} $fields The push endpoint and its keys.
 	 *
-	 * @return PushSubscription The stored subscription.
+	 * @return PushSubscription The subscription, not yet stored.
 	 */
-	private function storeSubscription(string $userId, array $fields): PushSubscription {
+	private function newSubscription(string $userId, array $fields): PushSubscription {
 		$subscription = new PushSubscription();
 		$subscription->setUserId($userId);
 		$subscription->setEndpoint($fields['endpoint']);
@@ -172,8 +173,8 @@ class WebPushController extends Controller {
 		$subscription->setAuth($fields['auth']);
 		$subscription->setUserAgent($this->request->getHeader('User-Agent'));
 
-		return $this->subscriptionMapper->store(subscription: $subscription);
-	}//end storeSubscription()
+		return $subscription;
+	}//end newSubscription()
 
 	/**
 	 * Delete the CURRENT user's subscription for the given endpoint.

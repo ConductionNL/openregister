@@ -286,11 +286,7 @@ class PlatformSecurityReader {
 	private function systemFlag(string $key): ?int {
 		try {
 			$raw = $this->platform->config->getSystemValue($key, 'false');
-			if ($raw === true || $raw === 'true' || $raw === 1 || $raw === '1') {
-				return 1;
-			}
-
-			return 0;
+			return (int) in_array($raw, [true, 'true', 1, '1'], true);
 		} catch (Throwable) {
 			return null;
 		}
