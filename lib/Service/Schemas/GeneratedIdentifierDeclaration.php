@@ -176,20 +176,51 @@ final class GeneratedIdentifierDeclaration implements GeneratedIdentifierDeclara
 	private static function fromAnnotation(array $raw, string $path): self {
 		$sequence = (self::required(raw: $raw, key: 'sequence') ?? throw self::missing(key: 'sequence', path: $path));
 		$format = (self::required(raw: $raw, key: 'format') ?? throw self::missing(key: 'format', path: $path));
+		$declaration = new self(
+			sequence: $sequence,
+			format: $format,
+			resetOn: self::resetOf(raw: $raw, path: $path),
+			reserved: self::reservedOf(raw: $raw, path: $path),
+			random: self::randomOf(raw: $raw, path: $path)
+		);
+		$declaration->partitionBy = self::partitionOf(raw: $raw, path: $path);
+		self::assertRenderable(declaration: $declaration, path: $path);
+		return $declaration;
+	}//end fromAnnotation()
+
+	/**
+	 * The declared counter reset, `never` when none is declared.
+	 *
+	 * @param array<string, mixed> $raw  The annotation as declared.
+	 * @param string               $path The property's path.
+	 *
+	 * @return string
+	 *
+	 * @throws GeneratedIdentifierException When the reset is not one this declaration knows.
+	 */
+	private static function resetOf(array $raw, string $path): string {
 		$resetOn = (string)($raw['resetOn'] ?? self::RESET_NEVER);
 		if (in_array($resetOn, [self::RESET_NEVER, self::RESET_YEAR], true) === false) {
 			throw self::unknownReset(resetOn: $resetOn, path: $path);
 		}
 
-		$declaration = new self(
-			sequence: $sequence,
-			format: $format,
-			resetOn: $resetOn,
-			reserved: self::reservedOf(raw: $raw, path: $path),
-			random: self::randomOf(raw: $raw, path: $path)
-		);
-		// Only a plain property name splits the counter: a path or an expression would
-		// make the counter depend on how a nested value happens to be shaped.
+		return $resetOn;
+	}//end resetOf()
+
+	/**
+	 * The property that splits the counter, or null when none is declared.
+	 *
+	 * Only a plain property name splits the counter: a path or an expression would
+	 * make the counter depend on how a nested value happens to be shaped.
+	 *
+	 * @param array<string, mixed> $raw  The annotation as declared.
+	 * @param string               $path The property's path.
+	 *
+	 * @return string|null
+	 *
+	 * @throws GeneratedIdentifierException When partitionBy is not one property name.
+	 */
+	private static function partitionOf(array $raw, string $path): ?string {
 		$partitionBy = ($raw['partitionBy'] ?? null);
 		if (array_key_exists('partitionBy', $raw) === true
 			&& (is_string($partitionBy) === false || preg_match(self::PARTITION_PROPERTY, $partitionBy) !== 1)
@@ -198,10 +229,8 @@ final class GeneratedIdentifierDeclaration implements GeneratedIdentifierDeclara
 			throw self::refusal(message: sprintf($message, self::ANNOTATION, $path), path: $path);
 		}
 
-		$declaration->partitionBy = $partitionBy;
-		self::assertRenderable(declaration: $declaration, path: $path);
-		return $declaration;
-	}//end fromAnnotation()
+		return $partitionBy;
+	}//end partitionOf()
 
 	/**
 	 * The code shape of a random sequence, or null for a counter.
