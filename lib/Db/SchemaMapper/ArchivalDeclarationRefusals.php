@@ -21,13 +21,13 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Db\SchemaMapper;
 
 use OCA\OpenRegister\Db\Schema;
+use OCA\OpenRegister\Kernel\Contracts\Core\RetentionDeclarationCheckInterface;
 use OCA\OpenRegister\Service\Archival\AnonymisationPlanner;
 use OCA\OpenRegister\Service\Archival\AnonymisationProfile;
 use OCA\OpenRegister\Service\Archival\ElementMappingValidatorInterface;
 use OCA\OpenRegister\Service\Archival\InheritedAppraisal;
 use OCA\OpenRegister\Service\Retention\ExpiryDeclaration;
 use OCA\OpenRegister\Service\Schemas\ArchivalDeclarationValidators;
-use OCA\OpenRegister\Service\Schemas\RetentionAnnotationValidator;
 use Psr\Log\LoggerInterface;
 
 /**
@@ -44,10 +44,12 @@ final class ArchivalDeclarationRefusals {
 	/**
 	 * Constructor.
 	 *
-	 * @param LoggerInterface $logger Receives the notice about unknown keys.
+	 * @param LoggerInterface                    $logger    Receives the notice about unknown keys.
+	 * @param RetentionDeclarationCheckInterface $retention Core's check of the `x-openregister-retention` declaration.
 	 */
 	public function __construct(
 		private readonly LoggerInterface $logger,
+		private readonly RetentionDeclarationCheckInterface $retention,
 	) {
 	}//end __construct()
 
@@ -161,7 +163,7 @@ final class ArchivalDeclarationRefusals {
 		$annotation = new SchemaAnnotation(schema: $schema, key: InheritedAppraisal::ANNOTATION);
 		if ($annotation->isWritten() === true) {
 			$annotation->faults()->refuseWith(
-				messages: (new RetentionAnnotationValidator())->validate(annotation: $annotation->value(), properties: $schema->getProperties())
+				messages: $this->retention->validate(annotation: $annotation->value(), properties: $schema->getProperties())
 			);
 		}
 	}//end checkRetention()

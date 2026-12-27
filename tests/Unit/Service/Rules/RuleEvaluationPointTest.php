@@ -51,10 +51,10 @@ class RuleEvaluationPointTest extends TestCase {
 	 * @var array<string, string>
 	 */
 	private const WRITE_PATHS = [
-		'API create' => 'insertObjectEntity',
+		'API create' => 'insertObjectIn',
 		'API update' => 'updateObjectEntity',
 		'API patch' => 'updateObjectEntity',
-		'import' => 'insertObjectEntity',
+		'import' => 'insertObjectIn',
 		'flow node write' => 'updateObjectEntity',
 		'bulk job write' => 'updateObjectEntity',
 	];
@@ -139,7 +139,7 @@ class RuleEvaluationPointTest extends TestCase {
 	/**
 	 * No caller in lib/ asks the write methods to skip the dispatch.
 	 *
-	 * `insertObjectEntity` takes a `dispatchEvents` flag. Passing it false is
+	 * `MagicObjectInsert` carries a `dispatchEvents` flag. Passing it false is
 	 * exactly the shape of "a path that can skip the rules", so it is refused
 	 * here rather than discovered when a rule stops firing on an import.
 	 *

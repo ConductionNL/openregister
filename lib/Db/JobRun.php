@@ -27,7 +27,7 @@ namespace OCA\OpenRegister\Db;
 use DateTime;
 use JsonSerializable;
 use OCA\OpenRegister\Db\JobRun\JobRunFieldTypes;
-use OCA\OpenRegister\Service\Operations\JobRunContext;
+use OCA\OpenRegister\Kernel\Contracts\JobRunContext;
 use OCP\AppFramework\Db\Entity;
 
 /**

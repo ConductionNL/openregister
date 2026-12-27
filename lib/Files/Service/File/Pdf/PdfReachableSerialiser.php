@@ -58,38 +58,58 @@ class PdfReachableSerialiser {
 	 */
 	public function serialise(PDFDoc $doc): string {
 		$trailer = $this->trailerOf(doc: $doc);
-		$rootRef = $this->firstReference(value: $trailer['Root'] ?? null);
-		if ($trailer === null || $rootRef === null) {
+		$refs    = [
+			'root' => $this->firstReference(value: $trailer['Root'] ?? null),
+			'info' => $this->firstReference(value: $trailer['Info'] ?? null),
+		];
+		if ($trailer === null || $refs['root'] === null) {
 			throw new RuntimeException(message: 'The PDF has no catalog to serialise from');
 		}
 
-		$infoRef = $this->firstReference(value: $trailer['Info'] ?? null);
-		$reachable = $this->reachable(doc: $doc, start: array_values(array_filter([$rootRef, $infoRef])));
+		$body    = $this->body(doc: $doc, ids: $this->reachable(doc: $doc, start: array_values(array_filter($refs))));
+		$refs   += ['size' => max(array_keys($body['offsets'])) + 1];
+		$entries = array_merge(self::trailerEntries(refs: $refs, offsets: $body['offsets']), self::idEntry(trailer: $trailer));
 
-		$out = '%' . self::versionOf(doc: $doc) . "\n%\xE2\xE3\xCF\xD3\n";
-		$offsets = [];
-		foreach ($reachable as $oid) {
-			$object = $doc->get_object($oid);
-			$offsets[$oid] = strlen($out);
-			$out .= $object->to_pdf_entry();
-		}
-
-		$size = max(array_keys($offsets)) + 1;
-		$xref = strlen($out);
-		$out .= self::xrefTable(offsets: $offsets, size: $size);
-
-		$entries = ['/Size ' . $size, '/Root ' . $rootRef . ' 0 R'];
-		if (self::isWritten(oid: $infoRef, offsets: $offsets) === true) {
-			$entries[] = '/Info ' . (string) $infoRef . ' 0 R';
-		}
-
-		$entries = array_merge($entries, self::idEntry(trailer: $trailer));
-
-		$out .= "trailer\n<< " . implode(' ', $entries) . " >>\nstartxref\n" . $xref . "\n%%EOF\n";
-
-		return $out;
+		return $body['bytes'] . self::xrefTable(offsets: $body['offsets'], size: $refs['size'])
+			. "trailer\n<< " . implode(' ', $entries) . " >>\nstartxref\n" . strlen($body['bytes']) . "\n%%EOF\n";
 
 	}//end serialise()
+
+	/**
+	 * The header and every given object, each at the byte offset recorded for it.
+	 *
+	 * @param PDFDoc    $doc The document.
+	 * @param list<int> $ids The object ids to write, in order.
+	 *
+	 * @return array{bytes: string, offsets: array<int, int>} The bytes and each object's offset, by id.
+	 */
+	private function body(PDFDoc $doc, array $ids): array {
+		$out     = '%' . self::versionOf(doc: $doc) . "\n%\xE2\xE3\xCF\xD3\n";
+		$offsets = [];
+		foreach ($ids as $oid) {
+			$offsets[$oid] = strlen($out);
+			$out          .= $doc->get_object($oid)->to_pdf_entry();
+		}
+
+		return ['bytes' => $out, 'offsets' => $offsets];
+	}//end body()
+
+	/**
+	 * The trailer's /Size and /Root entries, and /Info when the info object was written.
+	 *
+	 * @param array{root: int, info: int|null, size: int} $refs    The catalog and info ids and the xref size.
+	 * @param array<int, int>                            $offsets The byte offset of each written object, by id.
+	 *
+	 * @return list<string>
+	 */
+	private static function trailerEntries(array $refs, array $offsets): array {
+		$entries = ['/Size ' . $refs['size'], '/Root ' . $refs['root'] . ' 0 R'];
+		if (self::isWritten(oid: $refs['info'], offsets: $offsets) === true) {
+			$entries[] = '/Info ' . (string) $refs['info'] . ' 0 R';
+		}
+
+		return $entries;
+	}//end trailerEntries()
 
 	/**
 	 * Whether an object id was written to the output.
@@ -168,18 +188,12 @@ class PdfReachableSerialiser {
 		$seen = [];
 		$queue = $start;
 		while ($queue !== []) {
-			$oid = array_shift($queue);
-			if (isset($seen[$oid]) === true) {
-				continue;
+			$oid    = array_shift($queue);
+			$object = self::unseenObject(doc: $doc, oid: $oid, seen: $seen);
+			if ($object !== null) {
+				$seen[$oid] = true;
+				$queue       = array_merge($queue, self::referencedIds(object: $object));
 			}
-
-			$object = $doc->get_object($oid);
-			if ($object === false) {
-				continue;
-			}
-
-			$seen[$oid] = true;
-			$queue       = array_merge($queue, self::referencedIds(object: $object));
 		}
 
 		$ids = array_keys($seen);
@@ -188,6 +202,25 @@ class PdfReachableSerialiser {
 		return $ids;
 
 	}//end reachable()
+
+	/**
+	 * The object with this id when it is not seen yet and the document holds it, else null.
+	 *
+	 * @param PDFDoc           $doc  The document.
+	 * @param int              $oid  The object id.
+	 * @param array<int, true>  $seen The ids already visited.
+	 *
+	 * @return object|null The object.
+	 */
+	private static function unseenObject(PDFDoc $doc, int $oid, array $seen): ?object {
+		if (isset($seen[$oid]) === true) {
+			return null;
+		}
+
+		$object = $doc->get_object($oid);
+
+		return ($object === false) ? null : $object;
+	}//end unseenObject()
 
 	/**
 	 * The ids of the objects an object refers to, in the order it names them.

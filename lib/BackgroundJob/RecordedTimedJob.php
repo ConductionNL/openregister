@@ -26,8 +26,8 @@ namespace OCA\OpenRegister\BackgroundJob;
 
 use DateTime;
 use OCA\OpenRegister\Kernel\Contracts\JobRunRecordingInterface;
-use OCA\OpenRegister\Service\Operations\JobRunStart;
-use OCA\OpenRegister\Service\Operations\JobRunContext;
+use OCA\OpenRegister\Kernel\Contracts\JobRunStart;
+use OCA\OpenRegister\Kernel\Contracts\JobRunContext;
 use OCA\OpenRegister\Service\Operations\JobScheduleServiceInterface;
 use OCP\BackgroundJob\TimedJob;
 

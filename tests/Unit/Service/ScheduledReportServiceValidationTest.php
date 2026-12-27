@@ -28,6 +28,7 @@ namespace OCA\OpenRegister\Tests\Unit\Service;
 use InvalidArgumentException;
 use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\RegisterMapper;
+use OCA\OpenRegister\Notifications\Db\ScheduledReport;
 use OCA\OpenRegister\Notifications\Db\ScheduledReportMapper;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapper;
@@ -68,6 +69,7 @@ class ScheduledReportServiceValidationTest extends TestCase {
 		$this->schemaMapper->method('find')->willReturn(new Schema());
 
 		$this->mapper->method('insert')->willReturnArgument(0);
+		$this->mapper->method('newReport')->willReturnCallback(static fn (): ScheduledReport => new ScheduledReport());
 
 		$this->service = new ScheduledReportService(
 			new ScheduledReportStores($this->mapper, new \OCA\OpenRegister\Db\SchemaCatalog(registers: $this->registerMapper, schemas: $this->schemaMapper, tables: $this->createMock(\OCA\OpenRegister\Db\MagicMapperInterface::class))),

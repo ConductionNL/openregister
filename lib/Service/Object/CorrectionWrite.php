@@ -86,19 +86,31 @@ final class CorrectionWrite {
 		$target    = $correction->target;
 		$existing  = $this->storedRecord(target: $target);
 		$before    = $existing->getObject();
-		$merged    = array_merge($before, $correction->values);
-		$corrected = $this->objectService->saveObject(
-			object: $merged,
+		$corrected = $this->saveOver(existing: $existing, target: $target, values: array_merge($before, $correction->values));
+
+		$fields  = self::fieldChanges(before: $before, values: $correction->values);
+		$context = ['correction' => ['reason' => $correction->reason, 'right' => CorrectionService::RIGHT, 'actor' => $actor, 'fields' => $fields]];
+		return ['object' => $corrected, 'context' => $context];
+	}//end save()
+
+	/**
+	 * Save the merged values over the stored record, through the normal save path.
+	 *
+	 * @param ObjectEntity     $existing The stored record.
+	 * @param CorrectionTarget $target   The register, schema and object id.
+	 * @param array            $values   The stored values with the corrections merged in.
+	 *
+	 * @return ObjectEntity The corrected record.
+	 */
+	private function saveOver(ObjectEntity $existing, CorrectionTarget $target, array $values): ObjectEntity {
+		return $this->objectService->saveObject(
+			object: $values,
 			options: new ObjectSaveOptions(
 				target: new ObjectFindTarget(register: $target->register, schema: $target->schema),
 				uuid: $existing->getUuid()
 			)
 		);
-
-		$fields  = self::fieldChanges(before: $before, values: $correction->values);
-		$context = ['correction' => ['reason' => $correction->reason, 'right' => CorrectionService::RIGHT, 'actor' => $actor, 'fields' => $fields]];
-		return ['object' => $corrected, 'context' => $context];
-	}//end applyCorrection()
+	}//end saveOver()
 
 	/**
 	 * The record as stored, read without RBAC: the right was checked on the caller.

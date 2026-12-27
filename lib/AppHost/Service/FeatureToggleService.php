@@ -358,6 +358,23 @@ class FeatureToggleService implements FeatureTogglesInterface {
 
 		$before = $this->merged(app: $app, declarations: $toggles->declarations);
 
+		$this->storeOverrides(app: $app, overrides: $overrides);
+
+		$after = $this->merged(app: $app, declarations: $toggles->declarations);
+		$this->audit(app: $app, change: new ToggleChange(before: $before, after: $after));
+
+		return $after;
+	}//end updateToggles()
+
+	/**
+	 * Fold overrides into the app's stored ones, as booleans, and forget the memoised map.
+	 *
+	 * @param string $app The app id.
+	 * @param array<array-key, mixed> $overrides The declared keys to set.
+	 *
+	 * @return void
+	 */
+	private function storeOverrides(string $app, array $overrides): void {
 		$stored = ($this->storedOverrides(app: $app) ?? []);
 		foreach ($overrides as $key => $value) {
 			$stored[(string)$key] = $this->asBool(value: $value);
@@ -368,12 +385,7 @@ class FeatureToggleService implements FeatureTogglesInterface {
 		// The memo is this request's answer and it is now stale. Dropping it
 		// here rather than recomputing keeps one place where the map is built.
 		unset($this->memo[$app]);
-
-		$after = $this->merged(app: $app, declarations: $toggles->declarations);
-		$this->audit(app: $app, change: new ToggleChange(before: $before, after: $after));
-
-		return $after;
-	}//end updateToggles()
+	}//end storeOverrides()
 
 	/**
 	 * The stored overrides, or null when they cannot be read.

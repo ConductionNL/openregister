@@ -89,12 +89,7 @@ final class ConflictPolicy implements ConflictPolicyNames {
 
 		// D-3: ambiguity is never resolved by guessing, under any policy.
 		if ($matchCount > 1) {
-			return [
-				'decision' => ImportPreviewRow::DECISION_REFUSE,
-				'reason' => 'The match key hits more than one object: '.implode(', ', $candidates)
-					.'. Narrow the key or correct the data; nothing was written for this row.',
-				'targetUuid' => null,
-			];
+			return self::refuseAmbiguous(candidates: $candidates);
 		}
 
 		if ($matchCount === 0) {
@@ -103,6 +98,22 @@ final class ConflictPolicy implements ConflictPolicyNames {
 
 		return self::decideMatched(policy: $policy, candidate: $candidates[0]);
 	}//end decide()
+
+	/**
+	 * The refusal for a row whose match key hits more than one object.
+	 *
+	 * @param array<int, string> $candidates The UUIDs the key matched.
+	 *
+	 * @return array{decision: string, reason: string, targetUuid: null}
+	 */
+	private static function refuseAmbiguous(array $candidates): array {
+		return [
+			'decision' => ImportPreviewRow::DECISION_REFUSE,
+			'reason' => 'The match key hits more than one object: '.implode(', ', $candidates)
+				.'. Narrow the key or correct the data; nothing was written for this row.',
+			'targetUuid' => null,
+		];
+	}//end refuseAmbiguous()
 
 	/**
 	 * The decision for a row whose match key hit nothing.

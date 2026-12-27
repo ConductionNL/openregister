@@ -217,8 +217,6 @@ class Version1Date20250829120000 extends SimpleMigrationStep {
 	 * @param array $options Migration options
 	 *
 	 * @return ISchemaWrapper
-	 *
-	 * @SuppressWarnings(PHPMD.CyclomaticComplexity) Database migration requires checking many column/index conditions
 	 */
 	#[\Override]
 	public function changeSchema(IOutput $output, Closure $schemaClosure, array $options): ?ISchemaWrapper {
@@ -229,48 +227,67 @@ class Version1Date20250829120000 extends SimpleMigrationStep {
 		$schema = $schemaClosure();
 
 		// 1. Add image column to openregister_objects table.
-		if ($schema->hasTable('openregister_objects') === true) {
-			$table = $schema->getTable('openregister_objects');
+		$this->addObjectImageColumn(schema: $schema, output: $output);
 
-			if ($table->hasColumn('image') === false) {
-				$table->addColumn(
-					'image',
-					Types::TEXT,
-					[
-						'notnull' => false,
-						'comment' => 'Image data or reference representing the object (e.g. logo)',
-					]
-				);
-				$output->info(message: 'Added image column to openregister_objects table');
-			}
-		}
-
-		// 2. Add unique constraint for (organisation, slug) on registers table.
-		if ($schema->hasTable('openregister_registers') === true) {
-			$table = $schema->getTable('openregister_registers');
-
-			// Check if both columns exist before adding constraint.
-			if ($table->hasColumn('organisation') === false || $table->hasColumn('slug') === false) {
-				$output->warning('Cannot add unique constraint: organisation or slug column missing in registers table');
-			} elseif ($table->hasIndex('registers_organisation_slug_unique') === false) {
-				$table->addUniqueIndex(['organisation', 'slug'], 'registers_organisation_slug_unique');
-				$output->info(message: 'Added unique constraint on (organisation, slug) for registers table');
-			}
-		}
-
-		// 3. Add unique constraint for (organisation, slug) on schemas table.
-		if ($schema->hasTable('openregister_schemas') === true) {
-			$table = $schema->getTable('openregister_schemas');
-
-			// Check if both columns exist before adding constraint.
-			if ($table->hasColumn('organisation') === false || $table->hasColumn('slug') === false) {
-				$output->warning('Cannot add unique constraint: organisation or slug column missing in schemas table');
-			} elseif ($table->hasIndex('schemas_organisation_slug_unique') === false) {
-				$table->addUniqueIndex(['organisation', 'slug'], 'schemas_organisation_slug_unique');
-				$output->info(message: 'Added unique constraint on (organisation, slug) for schemas table');
-			}
-		}
+		// 2 and 3. Add the unique (organisation, slug) constraint on registers and schemas.
+		$this->addOrganisationSlugUnique(schema: $schema, output: $output, table: 'registers');
+		$this->addOrganisationSlugUnique(schema: $schema, output: $output, table: 'schemas');
 
 		return $schema;
 	}//end changeSchema()
+
+	/**
+	 * Add the nullable `image` column to openregister_objects when it is missing.
+	 *
+	 * @param ISchemaWrapper $schema The schema.
+	 * @param IOutput        $output Output interface for logging.
+	 *
+	 * @return void
+	 */
+	private function addObjectImageColumn(ISchemaWrapper $schema, IOutput $output): void {
+		if ($schema->hasTable('openregister_objects') === false) {
+			return;
+		}
+
+		$table = $schema->getTable('openregister_objects');
+		if ($table->hasColumn('image') === true) {
+			return;
+		}
+
+		$table->addColumn(
+			'image',
+			Types::TEXT,
+			[
+				'notnull' => false,
+				'comment' => 'Image data or reference representing the object (e.g. logo)',
+			]
+		);
+		$output->info(message: 'Added image column to openregister_objects table');
+	}//end addObjectImageColumn()
+
+	/**
+	 * Add the unique (organisation, slug) index to openregister_{table} when both columns exist and it is missing.
+	 *
+	 * @param ISchemaWrapper $schema The schema.
+	 * @param IOutput        $output Output interface for logging.
+	 * @param string         $table  `registers` or `schemas`.
+	 *
+	 * @return void
+	 */
+	private function addOrganisationSlugUnique(ISchemaWrapper $schema, IOutput $output, string $table): void {
+		if ($schema->hasTable("openregister_{$table}") === false) {
+			return;
+		}
+
+		$schemaTable = $schema->getTable("openregister_{$table}");
+		if ($schemaTable->hasColumn('organisation') === false || $schemaTable->hasColumn('slug') === false) {
+			$output->warning("Cannot add unique constraint: organisation or slug column missing in {$table} table");
+			return;
+		}
+
+		if ($schemaTable->hasIndex("{$table}_organisation_slug_unique") === false) {
+			$schemaTable->addUniqueIndex(['organisation', 'slug'], "{$table}_organisation_slug_unique");
+			$output->info(message: "Added unique constraint on (organisation, slug) for {$table} table");
+		}
+	}//end addOrganisationSlugUnique()
 }//end class

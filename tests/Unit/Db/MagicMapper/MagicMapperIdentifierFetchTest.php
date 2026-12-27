@@ -19,6 +19,8 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Db\MagicMapper;
 
+use OCA\OpenRegister\Db\RegisterSchema;
+use OCA\OpenRegister\Db\MagicMapper\MagicIdentifierFind;
 use OCA\OpenRegister\Db\MagicMapper;
 use OCA\OpenRegister\Db\MagicMapper\MagicMapperIdentity;
 use OCA\OpenRegister\Db\MagicMapper\MagicMapperLookups;
@@ -230,10 +232,9 @@ class MagicMapperIdentifierFetchTest extends TestCase {
 		$schema = new Schema();
 		$schema->setId(2);
 
-		return $this->makeMapper()->findInRegisterSchemaTable(
-			identifier: $identifier,
-			register: $register,
-			schema: $schema,
+		return $this->makeMapper()->findInTable(
+			new RegisterSchema(register: $register, schema: $schema),
+			new MagicIdentifierFind(identifier: $identifier),
 			_rbac: false,
 			_multitenancy: false
 		);

@@ -32,12 +32,14 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Authorization;
 
+use OCA\OpenRegister\Kernel\Contracts\Core\DeclaredGroupCollectorInterface;
+
 /**
  * Collects declared RBAC group ids from OAS-shaped configuration documents.
  *
  * @spec openspec/specs/rbac-scopes/spec.md
  */
-class RbacGroupCollector {
+class RbacGroupCollector implements DeclaredGroupCollectorInterface {
 
 	/**
 	 * Principals that are never provisionable as Nextcloud groups.
@@ -88,6 +90,7 @@ class RbacGroupCollector {
 	 *
 	 * @spec openspec/specs/rbac-scopes/spec.md
 	 */
+	#[\Override]
 	public function fromDocument(array $document): array {
 		$groups = array_merge(
 			$this->fromAuthorizationOwners(owners: ($document['components']['registers'] ?? [])),
@@ -128,6 +131,7 @@ class RbacGroupCollector {
 	 *
 	 * @spec openspec/specs/rbac-scopes/spec.md
 	 */
+	#[\Override]
 	public function fromSchemaDefinitions($schemas): array {
 		if (is_array($schemas) === false) {
 			return [];
@@ -174,6 +178,7 @@ class RbacGroupCollector {
 	 *
 	 * @spec openspec/specs/rbac-scopes/spec.md
 	 */
+	#[\Override]
 	public function fromAuthorizationOwners($owners): array {
 		if (is_array($owners) === false) {
 			return [];
@@ -332,6 +337,7 @@ class RbacGroupCollector {
 	 *
 	 * @spec openspec/specs/rbac-scopes/spec.md
 	 */
+	#[\Override]
 	public function provisionable(array $groups): array {
 		$provisionable = [];
 		foreach ($groups as $group) {

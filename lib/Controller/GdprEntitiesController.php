@@ -66,8 +66,18 @@ use OCP\AppFramework\Db\DoesNotExistException;
  * @SuppressWarnings(PHPMD.ExcessiveClassComplexity)
  * @SuppressWarnings(PHPMD.CouplingBetweenObjects)
  * @SuppressWarnings(PHPMD.ExcessiveParameterList) Nextcloud DI: the tenth is the REQ-ROD-002 decision filter.
+ * @SuppressWarnings(PHPMD.TooManyMethods) Each unit stays within 15 lines, so the endpoints' queries are many small steps.
+ *
+ * @spec openspec/specs/avg-verwerkingsregister/spec.md
  */
 class GdprEntitiesController extends Controller {
+	/**
+	 * The entity columns the list answers, before its relation count.
+	 *
+	 * @var array<int, string>
+	 */
+	private const LIST_COLUMNS = ['e.id', 'e.uuid', 'e.type', 'e.value', 'e.category', 'e.detected_at', 'e.updated_at'];
+
 	/**
 	 * GDPR entity mapper
 	 *
@@ -188,12 +198,7 @@ class GdprEntitiesController extends Controller {
 	 */
 	public function show(int $id): JSONResponse {
 		try {
-			$user = $this->userSession->getUser();
-			if ($user === null) {
-				return $this->unauthorized();
-			}
-
-			return $this->showVisibleEntity(id: $id, user: $user);
+			return $this->showForCaller(id: $id);
 		} catch (\OCP\AppFramework\Db\DoesNotExistException $e) {
 			return $this->entityNotFound();
 		} catch (\Exception $e) {
@@ -303,12 +308,7 @@ class GdprEntitiesController extends Controller {
 	 */
 	public function destroy(int $id): JSONResponse {
 		try {
-			$user = $this->userSession->getUser();
-			if ($user === null) {
-				return $this->unauthorized();
-			}
-
-			return $this->destroyVisibleEntity(id: $id, user: $user);
+			return $this->destroyForCaller(id: $id);
 		} catch (\OCP\AppFramework\Db\DoesNotExistException $e) {
 			return $this->entityNotFound();
 		} catch (\Exception $e) {
@@ -395,6 +395,42 @@ class GdprEntitiesController extends Controller {
 			->setMaxResults($filters['limit'])
 			->setFirstResult($filters['offset']);
 	}//end orderAndPage()
+
+	/**
+	 * Answer one entity for the signed-in caller; 401 without one.
+	 *
+	 * @param int $id The entity id
+	 *
+	 * @return JSONResponse The entity and its relations, or the 401
+	 *
+	 * @throws \OCP\AppFramework\Db\DoesNotExistException When the entity is missing or outside the caller's organisations
+	 */
+	private function showForCaller(int $id): JSONResponse {
+		$user = $this->userSession->getUser();
+		if ($user === null) {
+			return $this->unauthorized();
+		}
+
+		return $this->showVisibleEntity(id: $id, user: $user);
+	}//end showForCaller()
+
+	/**
+	 * Delete one entity for the signed-in caller; 401 without one.
+	 *
+	 * @param int $id The entity id
+	 *
+	 * @return JSONResponse The deletion confirmation, or the 401
+	 *
+	 * @throws \OCP\AppFramework\Db\DoesNotExistException When the entity is missing or outside the caller's organisations
+	 */
+	private function destroyForCaller(int $id): JSONResponse {
+		$user = $this->userSession->getUser();
+		if ($user === null) {
+			return $this->unauthorized();
+		}
+
+		return $this->destroyVisibleEntity(id: $id, user: $user);
+	}//end destroyForCaller()
 
 	/**
 	 * Answer one entity with its relations, when the caller may see it.
@@ -738,15 +774,7 @@ class GdprEntitiesController extends Controller {
 		$qb    = $this->db->getQueryBuilder();
 		$subQb = $this->relationCountQuery();
 
-		$qb->select(
-			'e.id',
-			'e.uuid',
-			'e.type',
-			'e.value',
-			'e.category',
-			'e.detected_at',
-			'e.updated_at'
-		)
+		$qb->select(...self::LIST_COLUMNS)
 			->selectAlias($qb->createFunction('(' . $subQb->getSQL() . ')'), 'relation_count')
 			->from('openregister_entities', 'e');
 
@@ -801,22 +829,33 @@ class GdprEntitiesController extends Controller {
 		$entities = [];
 
 		while (($row = $result->fetch()) !== false) {
-			$entities[] = [
-				'id' => (int)$row['id'],
-				'uuid' => $row['uuid'],
-				'type' => $row['type'],
-				'value' => $row['value'],
-				'category' => $row['category'],
-				'detectedAt' => $row['detected_at'],
-				'updatedAt' => $row['updated_at'],
-				'relationCount' => (int)$row['relation_count'],
-			];
+			$entities[] = $this->entityRow(row: $row);
 		}
 
 		$result->closeCursor();
 
 		return $entities;
 	}//end fetchEntityRows()
+
+	/**
+	 * Map one list row to the response shape.
+	 *
+	 * @param array<string, mixed> $row The database row.
+	 *
+	 * @return array<string, mixed> The entity as the list answers it.
+	 */
+	private function entityRow(array $row): array {
+		return [
+			'id' => (int)$row['id'],
+			'uuid' => $row['uuid'],
+			'type' => $row['type'],
+			'value' => $row['value'],
+			'category' => $row['category'],
+			'detectedAt' => $row['detected_at'],
+			'updatedAt' => $row['updated_at'],
+			'relationCount' => (int)$row['relation_count'],
+		];
+	}//end entityRow()
 
 	/**
 	 * Count all entities in the organisation scope.
@@ -843,15 +882,7 @@ class GdprEntitiesController extends Controller {
 	 * @return array<string, int> Counts keyed by column value.
 	 */
 	private function countEntitiesBy(string $column, ?array $orgUuids): array {
-		$qb = $this->db->getQueryBuilder();
-		$qb->select($column)
-			->selectAlias($qb->func()->count('*'), 'count')
-			->from('openregister_entities')
-			->groupBy($column)
-			->orderBy('count', 'DESC');
-		(new OrganisationScopeFilter(uuids: $orgUuids))->narrow(qb: $qb, column: 'organisation');
-
-		$result = $qb->executeQuery();
+		$result = $this->groupedCountQuery(column: $column, orgUuids: $orgUuids)->executeQuery();
 		$counts = [];
 
 		while (($row = $result->fetch()) !== false) {
@@ -862,6 +893,26 @@ class GdprEntitiesController extends Controller {
 
 		return $counts;
 	}//end countEntitiesBy()
+
+	/**
+	 * The query counting the scoped entities per value of a column, largest first.
+	 *
+	 * @param string                  $column   The column to group by (`type` or `category`).
+	 * @param array<int, string>|null $orgUuids Organisation scope, null for admins.
+	 *
+	 * @return IQueryBuilder The grouped count query.
+	 */
+	private function groupedCountQuery(string $column, ?array $orgUuids): IQueryBuilder {
+		$qb = $this->db->getQueryBuilder();
+		$qb->select($column)
+			->selectAlias($qb->func()->count('*'), 'count')
+			->from('openregister_entities')
+			->groupBy($column)
+			->orderBy('count', 'DESC');
+		(new OrganisationScopeFilter(uuids: $orgUuids))->narrow(qb: $qb, column: 'organisation');
+
+		return $qb;
+	}//end groupedCountQuery()
 
 	/**
 	 * Count the entity relations whose entity is in the organisation scope.
@@ -875,19 +926,26 @@ class GdprEntitiesController extends Controller {
 		$relQb->select($relQb->func()->count('*', 'total'))
 			->from('openregister_entity_relations', 'r');
 		if ($orgUuids !== null) {
-			$relQb->innerJoin(
-				'r',
-				'openregister_entities',
-				'e',
-				$relQb->expr()->eq('r.entity_id', 'e.id')
-			)
-				->andWhere(
-					$relQb->expr()->in('e.organisation', $relQb->createNamedParameter($orgUuids, IQueryBuilder::PARAM_STR_ARRAY))
-				);
+			$this->narrowRelationsToOrganisations(qb: $relQb, orgUuids: $orgUuids);
 		}
 
 		return $this->fetchCount(qb: $relQb);
 	}//end countRelations()
+
+	/**
+	 * Keep only the relations whose entity belongs to one of the organisations.
+	 *
+	 * @param IQueryBuilder      $qb       The relation count query (`r` is the relation).
+	 * @param array<int, string> $orgUuids The organisation scope.
+	 *
+	 * @return void
+	 */
+	private function narrowRelationsToOrganisations(IQueryBuilder $qb, array $orgUuids): void {
+		$qb->innerJoin('r', 'openregister_entities', 'e', $qb->expr()->eq('r.entity_id', 'e.id'))
+			->andWhere(
+				$qb->expr()->in('e.organisation', $qb->createNamedParameter($orgUuids, IQueryBuilder::PARAM_STR_ARRAY))
+			);
+	}//end narrowRelationsToOrganisations()
 
 	/**
 	 * Run a single-value count query.
@@ -922,16 +980,10 @@ class GdprEntitiesController extends Controller {
 			);
 		}
 
-		if ($filters['type'] !== '') {
-			$qb->andWhere(
-				$qb->expr()->eq('e.type', $qb->createNamedParameter($filters['type']))
-			);
-		}
-
-		if ($filters['category'] !== '') {
-			$qb->andWhere(
-				$qb->expr()->eq('e.category', $qb->createNamedParameter($filters['category']))
-			);
+		foreach (['type', 'category'] as $key) {
+			if ($filters[$key] !== '') {
+				$qb->andWhere($qb->expr()->eq('e.'.$key, $qb->createNamedParameter($filters[$key])));
+			}
 		}
 	}//end applySearchFilters()
 

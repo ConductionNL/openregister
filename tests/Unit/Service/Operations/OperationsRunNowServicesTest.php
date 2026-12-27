@@ -24,7 +24,7 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Operations;
 use OCA\OpenRegister\Db\JobRun;
 use OCA\OpenRegister\Exception\JobRunRefusedException;
 use OCA\OpenRegister\Service\Operations\JobRunRecorder;
-use OCA\OpenRegister\Service\Operations\JobRunStart;
+use OCA\OpenRegister\Kernel\Contracts\JobRunStart;
 use OCA\OpenRegister\Service\Operations\OperationsRunNowServices;
 use OCP\BackgroundJob\IJob;
 use OCP\BackgroundJob\IJobList;

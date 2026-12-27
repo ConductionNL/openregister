@@ -79,7 +79,7 @@ final class ViewMapperListQueriesGoldenTest extends TestCase {
 				),
 				$this->createMock(IEventDispatcher::class),
 			])
-			->onlyMethods(['verifyRbacPermission', 'applyOrganisationFilter'])
+			->onlyMethods(['verifyRbacPermission', 'applyOrganisationScope'])
 			->getMock();
 		$mapper->method('verifyRbacPermission')->willReturnCallback(
 			function (string $action, string $entityType) use ($rbacAllows): void {
@@ -89,7 +89,7 @@ final class ViewMapperListQueriesGoldenTest extends TestCase {
 				}
 			}
 		);
-		$mapper->method('applyOrganisationFilter')->willReturnCallback(
+		$mapper->method('applyOrganisationScope')->willReturnCallback(
 			function (IQueryBuilder $qb): void {
 				$this->steps[] = 'organisation filter after: ' . implode(' ', end($this->queries));
 			}

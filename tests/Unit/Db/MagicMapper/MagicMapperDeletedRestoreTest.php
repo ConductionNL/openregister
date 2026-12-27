@@ -54,7 +54,7 @@ use Psr\Log\LoggerInterface;
 /**
  * Locks two Phase-0 fixes:
  *
- *  - findDeletedAcrossAllMagicTables() scans EVERY magic table for `_deleted`
+ *  - findDeletedAcross() scans EVERY magic table for `_deleted`
  *    rows and merges them newest-first by the RAW `_updated` value, then
  *    paginates — replacing the broken register/schema-less search path that
  *    always returned an empty list.
@@ -181,7 +181,7 @@ class MagicMapperDeletedRestoreTest extends TestCase {
 	}//end resultReturning()
 
 	// -------------------------------------------------------------------------
-	// findDeletedAcrossAllMagicTables()
+	// findDeletedAcross()
 	// -------------------------------------------------------------------------
 
 	public function testFindDeletedMergesAllTablesNewestFirst(): void {
@@ -217,7 +217,7 @@ class MagicMapperDeletedRestoreTest extends TestCase {
 			->willThrowException(new \OCP\AppFramework\Db\DoesNotExistException('no schema'));
 
 		// Unscoped (an admin or system caller): this test is about the merge.
-		$found = $mapper->findDeletedAcrossAllMagicTables(_rbac: false, _multitenancy: false);
+		$found = $mapper->findDeletedAcross(page: new ListQuery(limit: ListQuery::UNBOUNDED), _rbac: false, _multitenancy: false);
 
 		$this->assertCount(2, $found);
 		$this->assertContainsOnlyInstancesOf(ObjectEntity::class, $found);
@@ -263,7 +263,7 @@ class MagicMapperDeletedRestoreTest extends TestCase {
 		$this->schemaMapper->method('find')
 			->willThrowException(new \OCP\AppFramework\Db\DoesNotExistException('no schema'));
 
-		$found = $mapper->findDeletedAcrossAllMagicTables(_rbac: false, _multitenancy: false);
+		$found = $mapper->findDeletedAcross(page: new ListQuery(limit: ListQuery::UNBOUNDED), _rbac: false, _multitenancy: false);
 
 		$this->assertCount(1, $found);
 		$this->assertSame('survivor', $found[0]->getUuid());
@@ -290,7 +290,7 @@ class MagicMapperDeletedRestoreTest extends TestCase {
 			->willThrowException(new \OCP\AppFramework\Db\DoesNotExistException('no schema'));
 
 		// offset 1, limit 1 over the newest-first set [a, b, c] -> [b].
-		$found = $mapper->findDeletedAcrossAllMagicTables(limit: 1, offset: 1, _rbac: false, _multitenancy: false);
+		$found = $mapper->findDeletedAcross(page: new ListQuery(limit: 1, offset: 1), _rbac: false, _multitenancy: false);
 
 		$this->assertCount(1, $found);
 		$this->assertSame('b', $found[0]->getUuid());
@@ -410,7 +410,7 @@ class MagicMapperDeletedRestoreTest extends TestCase {
 		$this->schemaMapper->method('find')
 			->willThrowException(new \OCP\AppFramework\Db\DoesNotExistException('no schema'));
 
-		$this->assertSame([], $mapper->findDeletedAcrossAllMagicTables(_rbac: true, _multitenancy: true));
+		$this->assertSame([], $mapper->findDeletedAcross(page: new ListQuery(limit: ListQuery::UNBOUNDED), _rbac: true, _multitenancy: true));
 	}//end testScopedScanSkipsATableWhoseSchemaCannotBeResolved()
 
 	/**
@@ -437,7 +437,7 @@ class MagicMapperDeletedRestoreTest extends TestCase {
 		$this->userSession->method('getUser')->willReturn($user);
 		$this->groupManager->method('getUserGroupIds')->willReturn([]);
 
-		$mapper->findDeletedAcrossAllMagicTables(_rbac: true, _multitenancy: false);
+		$mapper->findDeletedAcross(page: new ListQuery(limit: ListQuery::UNBOUNDED), _rbac: true, _multitenancy: false);
 	}//end testScopedScanNarrowsTheQueryWithTheListAccessControl()
 
 	/**
@@ -518,7 +518,8 @@ class MagicMapperDeletedRestoreTest extends TestCase {
 		$this->schemaMapper->method('find')
 			->willThrowException(new \OCP\AppFramework\Db\DoesNotExistException('no schema'));
 
-		$found = $mapper->findDeletedAcrossAllMagicTables(
+		$found = $mapper->findDeletedAcross(
+			page: new ListQuery(limit: ListQuery::UNBOUNDED),
 			_rbac: false,
 			_multitenancy: false,
 			filter: new \OCA\OpenRegister\Db\MagicMapper\DeletedFilter(schemaId: 7, deletedSince: new \DateTimeImmutable('2026-10-05T00:00:00+00:00'))
@@ -700,7 +701,7 @@ class MagicMapperDeletedRestoreTest extends TestCase {
 		$read = [];
 		$this->lessonTableWithoutRows($read);
 
-		$this->assertSame([], $mapper->findDeletedAcrossAllMagicTables(_rbac: false, _multitenancy: false));
+		$this->assertSame([], $mapper->findDeletedAcross(page: new ListQuery(limit: ListQuery::UNBOUNDED), _rbac: false, _multitenancy: false));
 		$this->assertSame(['openregister_table_3_8'], $read);
 	}//end testTheDeletedListingPassesByATableWithoutRows()
 
@@ -732,17 +733,17 @@ class MagicMapperDeletedRestoreTest extends TestCase {
 	// -------------------------------------------------------------------------
 
 	public function testRestoreObjectThrowsWhenRegisterOrSchemaUnresolvable(): void {
-		// Partial mock: stub the public findAcrossAllSources to return an object
+		// Partial mock: stub the public findAcross to return an object
 		// with NO resolvable register/schema context.
 		$mapper = $this->getMockBuilder(MagicMapper::class)
 			->disableOriginalConstructor()
-			->onlyMethods(['findAcrossAllSources'])
+			->onlyMethods(['findAcross'])
 			->getMock();
 
 		$entity = new ObjectEntity();
 		$entity->setUuid('orphan-uuid');
 
-		$mapper->method('findAcrossAllSources')->willReturn(
+		$mapper->method('findAcross')->willReturn(
 			[
 				'object' => $entity,
 				'register' => null,
@@ -758,7 +759,7 @@ class MagicMapperDeletedRestoreTest extends TestCase {
 	public function testRestoreObjectClearsDeleteMarkerWhenContextResolvable(): void {
 		$mapper = $this->getMockBuilder(MagicMapper::class)
 			->setConstructorArgs($this->constructorArgs())
-			->onlyMethods(['findAcrossAllSources', 'getTableNameForRegisterSchema'])
+			->onlyMethods(['findAcross', 'getTableNameForRegisterSchema'])
 			->getMock();
 
 		$entity = new ObjectEntity();
@@ -770,7 +771,7 @@ class MagicMapperDeletedRestoreTest extends TestCase {
 		$schema = new Schema();
 		$schema->setId(2);
 
-		$mapper->method('findAcrossAllSources')->willReturn(
+		$mapper->method('findAcross')->willReturn(
 			[
 				'object' => $entity,
 				'register' => $register,
@@ -814,7 +815,7 @@ class MagicMapperDeletedRestoreTest extends TestCase {
 	private function restoreWithSlug(array $configuration, array $holders, array &$setColumns, array &$params): ObjectEntity {
 		$mapper = $this->getMockBuilder(MagicMapper::class)
 			->setConstructorArgs($this->constructorArgs())
-			->onlyMethods(['findAcrossAllSources', 'getTableNameForRegisterSchema', 'findSlugHolders'])
+			->onlyMethods(['findAcross', 'getTableNameForRegisterSchema', 'findSlugHolders'])
 			->getMock();
 		$this->slugHandler = $this->buildSlugHandler(
 			magicMapper: $mapper,
@@ -836,7 +837,7 @@ class MagicMapperDeletedRestoreTest extends TestCase {
 		$schema->setId(2);
 		$schema->setConfiguration($configuration);
 
-		$mapper->method('findAcrossAllSources')->willReturn(['object' => $entity, 'register' => $register, 'schema' => $schema]);
+		$mapper->method('findAcross')->willReturn(['object' => $entity, 'register' => $register, 'schema' => $schema]);
 		$mapper->method('getTableNameForRegisterSchema')->willReturn('openregister_table_1_2');
 		// Only the original slug is taken; its suffixed variant is free.
 		$mapper->method('findSlugHolders')->willReturnCallback(
@@ -998,7 +999,7 @@ class MagicMapperDeletedRestoreTest extends TestCase {
 	public function testARestoreMarksTheIndexRowLiveAgainUnderItsSlug(): void {
 		$mapper = $this->getMockBuilder(MagicMapper::class)
 			->setConstructorArgs($this->constructorArgs())
-			->onlyMethods(['findAcrossAllSources', 'getTableNameForRegisterSchema'])
+			->onlyMethods(['findAcross', 'getTableNameForRegisterSchema'])
 			->getMock();
 
 		$entity = new ObjectEntity();
@@ -1009,7 +1010,7 @@ class MagicMapperDeletedRestoreTest extends TestCase {
 		$register->setId(1);
 		$schema = new Schema();
 		$schema->setId(2);
-		$mapper->method('findAcrossAllSources')->willReturn(['object' => $entity, 'register' => $register, 'schema' => $schema]);
+		$mapper->method('findAcross')->willReturn(['object' => $entity, 'register' => $register, 'schema' => $schema]);
 		$mapper->method('getTableNameForRegisterSchema')->willReturn('openregister_table_1_2');
 
 		$qb = $this->createMock(IQueryBuilder::class);

@@ -26,7 +26,7 @@ use DateTimeImmutable;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\Schema;
-use OCA\OpenRegister\Service\Object\IntegrityAuditEntry;
+use OCA\OpenRegister\Kernel\Contracts\Core\Audit\IntegrityAuditEntry;
 use OCA\OpenRegister\Service\Object\RelationLookup;
 use OCA\OpenRegister\Service\Object\SaveObject\ComputedExpression;
 use OCA\OpenRegister\Service\Object\SaveObject\ObjectSlugScope;
@@ -39,7 +39,7 @@ use PHPUnit\Framework\TestCase;
  * @covers \OCA\OpenRegister\Service\Object\SaveObject\RelationPropertyShape
  * @covers \OCA\OpenRegister\Service\Object\SaveObject\ComputedExpression
  * @covers \OCA\OpenRegister\Service\Object\WriteConstraintCheck
- * @covers \OCA\OpenRegister\Service\Object\IntegrityAuditEntry
+ * @covers \OCA\OpenRegister\Kernel\Contracts\Core\Audit\IntegrityAuditEntry
  * @covers \OCA\OpenRegister\Service\Object\RelationLookup
  * @uses \OCA\OpenRegister\Db\ObjectEntity
  * @uses \OCA\OpenRegister\Db\Schema

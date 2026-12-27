@@ -57,6 +57,11 @@ use OCA\OpenRegister\Command\Support\PurgeSwitches;
 class PurgeObjectCommand extends Command {
 
 	/**
+	 * Why an archival record is not purged without --force; %s is the schema's label.
+	 */
+	private const ARCHIVAL_REFUSAL = 'schema "%s" declares x-openregister-archival. Pass --force to purge a legally retained record.';
+
+	/**
 	 * The options, in declaration order: name => [mode, description]. None has a shortcut.
 	 */
 	private const OPTIONS = [
@@ -377,11 +382,7 @@ class PurgeObjectCommand extends Command {
 		}
 
 		if ($candidate->isArchival() === true) {
-			return sprintf(
-				'schema "%s" declares x-openregister-archival. '
-				. 'Pass --force to purge a legally retained record.',
-				$candidate->label()
-			);
+			return sprintf(self::ARCHIVAL_REFUSAL, $candidate->label());
 		}
 
 		if ($candidate->object->isSoftDeleted() === false) {

@@ -156,22 +156,36 @@ class TranslationSettingsController extends Controller {
 	private function providers(): array {
 		$providers = [];
 		foreach (self::TASK_TYPES as $taskType) {
-			try {
-				$provider = $this->taskProcessing->getPreferredProvider($taskType);
-			} catch (Throwable $missing) {
-				continue;
+			$row = $this->providerRow(taskType: $taskType);
+			if ($row !== null) {
+				$providers[] = $row;
 			}
-
-			$id          = $provider->getId();
-			$app         = explode(':', $id, 2)[0];
-			$providers[] = [
-				'taskType' => $taskType,
-				'id'       => $id,
-				'name'     => $provider->getName(),
-				'local'    => in_array($app, self::LOCAL_PROVIDER_APPS, true),
-			];
 		}
 
 		return $providers;
 	}//end providers()
+
+	/**
+	 * The preferred provider of one task type, or null when the type has none.
+	 *
+	 * @param string $taskType The task type.
+	 *
+	 * @return array{taskType: string, id: string, name: string, local: bool}|null The provider.
+	 */
+	private function providerRow(string $taskType): ?array {
+		try {
+			$provider = $this->taskProcessing->getPreferredProvider($taskType);
+		} catch (Throwable $missing) {
+			return null;
+		}
+
+		$id  = $provider->getId();
+		$app = explode(':', $id, 2)[0];
+		return [
+			'taskType' => $taskType,
+			'id'       => $id,
+			'name'     => $provider->getName(),
+			'local'    => in_array($app, self::LOCAL_PROVIDER_APPS, true),
+		];
+	}//end providerRow()
 }//end class

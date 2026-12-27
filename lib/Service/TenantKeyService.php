@@ -285,8 +285,21 @@ class TenantKeyService implements TenantKeyRotationInterface {
 	 */
 	private function insertKey(string $tenantId, string $createdAt): string {
 		$rawKey = $this->generateKey();
-		$encrypted = $this->crypto->encrypt($rawKey);
+		$this->insertActiveRow(tenantId: $tenantId, encrypted: $this->crypto->encrypt($rawKey), createdAt: $createdAt);
 
+		return $rawKey;
+	}//end insertKey()
+
+	/**
+	 * Insert an encrypted key as the tenant's active key row.
+	 *
+	 * @param string $tenantId  Tenant identifier
+	 * @param string $encrypted The encrypted key
+	 * @param string $createdAt ISO-8601 timestamp
+	 *
+	 * @return void
+	 */
+	private function insertActiveRow(string $tenantId, string $encrypted, string $createdAt): void {
 		$qb = $this->db->getQueryBuilder();
 		$qb->insert(self::TABLE)
 			->values(
@@ -298,9 +311,7 @@ class TenantKeyService implements TenantKeyRotationInterface {
 				]
 			)
 			->executeStatement();
-
-		return $rawKey;
-	}//end insertKey()
+	}//end insertActiveRow()
 
 	/**
 	 * Mark a key row as retired.

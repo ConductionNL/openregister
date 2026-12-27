@@ -189,7 +189,7 @@ class PublishedDigestMismatchFlagTest extends TestCase {
 		$root->method('getFirstNodeById')->willReturnCallback(static fn (int $id) => ($files[$id] ?? null));
 
 		$objects = $this->createMock(MagicObjectFinderInterface::class);
-		$objects->method('findAcrossAllSources')->willReturnCallback(
+		$objects->method('findAcross')->willReturnCallback(
 			static fn (): array => ['object' => ($objectFound === true ? new ObjectEntity() : null), 'register' => null, 'schema' => null]
 		);
 

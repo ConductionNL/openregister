@@ -138,6 +138,29 @@ class FlowNodeTaxonomyResolver {
 	}//end isTrigger()
 
 	/**
+	 * The node's role, kind and category, as one palette entry part.
+	 *
+	 * All three are ALWAYS present. The role is one of trigger/step/end: an
+	 * editor that had to infer it matched the id against a naming convention,
+	 * which mis-labels every node another app contributes. Kind and category
+	 * are defaulted rather than required on the interface, because most step
+	 * types come from other repositories on their own release cycles; an
+	 * honest `other` in the palette is visible and gets fixed, a guessed
+	 * `serviceTask` in a BPMN export is not.
+	 *
+	 * @param IFlowNode $node The node.
+	 *
+	 * @return array{role: string, kind: string, category: string}
+	 */
+	public function entryOf(IFlowNode $node): array {
+		return [
+			'role' => $this->roleOf(node: $node),
+			'kind' => $this->kindOf(node: $node),
+			'category' => $this->categoryOf(node: $node),
+		];
+	}//end entryOf()
+
+	/**
 	 * What an editor calls the node: `trigger`, `end` or `step`.
 	 *
 	 * ALWAYS answered, so an editor never has to infer it. One that had to
