@@ -17,3 +17,5 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 - 2026-12-26T14:51:31Z bb-1 run-end 10m reason:other: tool-limit (auto mode blocked repeated bash calls); stories:ConductionNL/planninq#1741
 2026-12-27T11:43:26Z bb-1 start
 pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-27T11:49:33Z bb-1 end accepted pipelinq#6094 and #6096; approved integriq#5515; portaliq#5575 review released (fix push blocked by auto mode)
+- 2026-12-27T11:49:33Z bb-1 run-end 20m reason:other: tool-limit (auto mode blocked a push to portaliq#5575) stories:none
