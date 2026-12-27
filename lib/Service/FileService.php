@@ -78,7 +78,7 @@ use OCA\OpenRegister\Service\File\FileOverwrite;
 use OCA\OpenRegister\Service\File\FileContentHandlers;
 use OCA\OpenRegister\Service\File\FileFormattingHandler;
 use OCA\OpenRegister\Service\File\FolderAccessCheck;
-use OCA\OpenRegister\Service\File\ObjectFolderOptions;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectFolderOptions;
 use OCA\OpenRegister\Service\File\FileListOptions;
 use OCA\OpenRegister\Service\File\FileMetadataChange;
 use OCA\OpenRegister\Service\File\FileLifecycleHandlers;

@@ -22,7 +22,6 @@ namespace OCA\OpenRegister\Kernel\Contracts\Core;
 
 use OCA\OpenRegister\Service\Rbac\ClaimReach;
 use OCA\OpenRegister\Service\Rbac\OwnedRecord;
-use OCA\OpenRegister\Service\Rbac\OwnershipReassignment;
 
 /**
  * Claim an object for its owner and reassign ownership of objects.

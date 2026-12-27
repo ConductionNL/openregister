@@ -39,7 +39,7 @@ use OCP\IUserSession;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
-use OCA\OpenRegister\Service\File\ObjectFolderOptions;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectFolderOptions;
 use OCA\OpenRegister\Tests\Unit\Support\FolderDenialAuditDispatcher;
 
 /**

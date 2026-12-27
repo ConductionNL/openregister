@@ -64,7 +64,7 @@ use OCA\OpenRegister\Kernel\Contracts\Core\RegisterFolderRecordsInterface;
 use OCA\OpenRegister\Service\File\FolderAccessCheck;
 use OCA\OpenRegister\Service\File\FolderManagementHandler;
 use OCA\OpenRegister\Service\File\FolderManagementHandlerServices;
-use OCA\OpenRegister\Service\File\ObjectFolderOptions;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectFolderOptions;
 use OCA\OpenRegister\Service\File\ReadFileHandler;
 use OCA\OpenRegister\Service\File\ShareLinkRequest;
 use OCA\OpenRegister\Service\File\UpdateFileHandler;
@@ -101,7 +101,7 @@ use RuntimeException;
  * @uses \OCA\OpenRegister\Service\File\FileMetadataChange
  * @uses \OCA\OpenRegister\Service\File\FileTarget
  * @uses \OCA\OpenRegister\Service\File\FileUpload
- * @uses \OCA\OpenRegister\Service\File\ObjectFolderOptions
+ * @uses \OCA\OpenRegister\Kernel\Contracts\Core\ObjectFolderOptions
  * @uses \OCA\OpenRegister\Service\File\ShareLinkRequest
  * @uses \OCA\OpenRegister\Files\Service\File\ContentDisposition
  * @uses \OCA\OpenRegister\Exception\FolderAccessDeniedException

@@ -34,7 +34,7 @@ use OCA\OpenRegister\Service\Object\ObjectDeleteRequest;
 use OCA\OpenRegister\Service\Object\RenderContext;
 use OCA\OpenRegister\Service\Object\RenderPath;
 use OCA\OpenRegister\Service\Object\RenderPreloads;
-use OCA\OpenRegister\Service\Rbac\OwnershipReassignment;
+use OCA\OpenRegister\Kernel\Contracts\Core\OwnershipReassignment;
 use OCA\OpenRegister\Service\Rules\RuleReplaySelection;
 use OCA\OpenRegister\Service\ScheduledReportRun;
 use OCA\OpenRegister\Service\SchemaSplitRun;
@@ -42,7 +42,7 @@ use OCP\IUser;
 use PHPUnit\Framework\TestCase;
 
 /**
- * @covers \OCA\OpenRegister\Service\Rbac\OwnershipReassignment
+ * @covers \OCA\OpenRegister\Kernel\Contracts\Core\OwnershipReassignment
  * @covers \OCA\OpenRegister\Service\SchemaSplitRun
  * @covers \OCA\OpenRegister\Db\MagicMapper\MagicObjectLookup
  * @covers \OCA\OpenRegister\Service\Rules\RuleReplaySelection

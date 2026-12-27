@@ -60,7 +60,7 @@ use ReflectionProperty;
  * @uses \OCA\OpenRegister\Exception\FolderAccessDeniedException
  * @uses \OCA\OpenRegister\Service\File\FolderAccessDenial
  * @uses \OCA\OpenRegister\Service\File\FolderBindRun
- * @uses \OCA\OpenRegister\Service\File\ObjectFolderOptions
+ * @uses \OCA\OpenRegister\Kernel\Contracts\Core\ObjectFolderOptions
  * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 final class FolderManagementHandlerSoftPathsDirectTest extends TestCase {

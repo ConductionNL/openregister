@@ -28,7 +28,7 @@ use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Service\Lifecycle\LifecycleActionContext;
 use OCA\OpenRegister\Kernel\Contracts\Core\ObjectGrantsInterface;
-use OCA\OpenRegister\Service\Rbac\OwnershipReassignment;
+use OCA\OpenRegister\Kernel\Contracts\Core\OwnershipReassignment;
 use OCA\OpenRegister\Service\SystemOperationContext;
 use OCA\OpenRegister\Service\ExampleSet\ExampleSetStore;
 use OCA\OpenRegister\Service\Object\ObjectValidatorInterface;
@@ -63,7 +63,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectDeletion;
  * @uses \OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions
  * @uses \OCA\OpenRegister\Kernel\Contracts\Value\SaveActor
  * @uses \OCA\OpenRegister\Kernel\Contracts\Value\SavePolicy
- * @uses \OCA\OpenRegister\Service\Rbac\OwnershipReassignment
+ * @uses \OCA\OpenRegister\Kernel\Contracts\Core\OwnershipReassignment
  * @covers \OCA\OpenRegister\Service\ExampleSet\ExampleSetDraft
  * @covers \OCA\OpenRegister\Service\ExampleSet\ExampleSetWrite
  * @uses \OCA\OpenRegister\Service\Object\DraftOwner

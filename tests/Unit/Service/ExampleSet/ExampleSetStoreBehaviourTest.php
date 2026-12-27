@@ -52,7 +52,7 @@ use Throwable;
  * @uses \OCA\OpenRegister\Service\ExampleSet\ObjectCheck
  * @uses \OCA\OpenRegister\Service\Object\DraftOwner
  * @uses \OCA\OpenRegister\Service\Object\PlannedAccountsCheck
- * @uses \OCA\OpenRegister\Service\Rbac\OwnershipReassignment
+ * @uses \OCA\OpenRegister\Kernel\Contracts\Core\OwnershipReassignment
  * @uses \OCA\OpenRegister\Service\Lifecycle\LifecycleActionContext
  * @uses \OCA\OpenRegister\Kernel\Contracts\ObjectRef
  * @uses \OCA\OpenRegister\Kernel\Contracts\RegisterSchemaRef

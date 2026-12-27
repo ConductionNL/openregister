@@ -32,7 +32,7 @@ use OCA\OpenRegister\Db\RegisterMapper;
 use OCA\OpenRegister\Kernel\Contracts\Core\RegisterFolderRecordsInterface;
 use OCA\OpenRegister\Service\File\FolderManagementHandler;
 use OCA\OpenRegister\Service\File\FolderManagementHandlerServices;
-use OCA\OpenRegister\Service\File\ObjectFolderOptions;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectFolderOptions;
 use OCA\OpenRegister\Tests\Unit\Support\FolderDenialAuditDispatcher;
 use OCP\Files\Config\IUserMountCache;
 use OCP\Files\File;
@@ -54,10 +54,10 @@ use Stringable;
  * @covers \OCA\OpenRegister\Service\File\FolderManagementHandler
  * @uses \OCA\OpenRegister\Db\Register
  * @uses \OCA\OpenRegister\Db\ObjectEntity
- * @uses \OCA\OpenRegister\Service\File\ObjectFolderOptions
+ * @uses \OCA\OpenRegister\Kernel\Contracts\Core\ObjectFolderOptions
  * @uses   \OCA\OpenRegister\Db\Register
  * @uses   \OCA\OpenRegister\Db\ObjectEntity
- * @uses   \OCA\OpenRegister\Service\File\ObjectFolderOptions
+ * @uses   \OCA\OpenRegister\Kernel\Contracts\Core\ObjectFolderOptions
  * @uses \OCA\OpenRegister\Listener\FolderAccessDeniedAuditListener
  */
 final class FolderManagementHandlerFolderLookupGoldenTest extends TestCase {
