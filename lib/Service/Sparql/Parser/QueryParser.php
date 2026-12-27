@@ -122,7 +122,21 @@ final class QueryParser {
 		$this->tokens   = new TokenStream(tokens: (new Tokeniser())->tokenise(text: $text));
 		$this->prefixes = [];
 		$this->fresh    = 0;
-		$operations     = [];
+		$operations     = $this->updateOperations();
+		if ($this->tokens->peek()->type !== TokenType::EOF) {
+			throw $this->tokens->error(expected: "';' or end of update");
+		}
+
+		return ['form' => 'UPDATE', 'operations' => $operations];
+	}//end parseUpdate()
+
+	/**
+	 * The operations of an update request, separated by `;`, each after its own prologue.
+	 *
+	 * @return list<array<string,mixed>>
+	 */
+	private function updateOperations(): array {
+		$operations = [];
 		do {
 			$this->prologue();
 			if ($this->tokens->peek()->type === TokenType::EOF) {
@@ -132,12 +146,8 @@ final class QueryParser {
 			$operations[] = $this->updateOperation();
 		} while ($this->tokens->accept(value: ';') === true);
 
-		if ($this->tokens->peek()->type !== TokenType::EOF) {
-			throw $this->tokens->error(expected: "';' or end of update");
-		}
-
-		return ['form' => 'UPDATE', 'operations' => $operations];
-	}//end parseUpdate()
+		return $operations;
+	}//end updateOperations()
 
 	/**
 	 * One update operation.
@@ -264,7 +274,7 @@ final class QueryParser {
 	 * @return array<string,mixed>
 	 */
 	private function modify(): array {
-		$modify = ['op' => 'modify', 'with' => null, 'delete' => [], 'insert' => [], 'using' => []];
+		$modify = ['op' => 'modify', 'with' => null, 'delete' => [], 'insert' => []];
 		if ($this->tokens->accept(value: 'WITH') === true) {
 			$modify['with'] = $this->iri()['value'];
 		}
@@ -275,15 +285,26 @@ final class QueryParser {
 			}
 		}
 
-		while ($this->tokens->accept(value: 'USING') === true) {
-			$named = $this->tokens->accept(value: 'NAMED');
-			$modify['using'][] = ['iri' => $this->iri()['value'], 'named' => $named];
-		}
-
+		$modify['using'] = $this->usingClauses();
 		$this->tokens->expect(value: 'WHERE');
 		$modify['pattern'] = $this->groupGraphPattern();
 		return $modify;
 	}//end modify()
+
+	/**
+	 * `USING NAMED? <iri>` clauses.
+	 *
+	 * @return list<array{iri: string, named: bool}>
+	 */
+	private function usingClauses(): array {
+		$using = [];
+		while ($this->tokens->accept(value: 'USING') === true) {
+			$named   = $this->tokens->accept(value: 'NAMED');
+			$using[] = ['iri' => $this->iri()['value'], 'named' => $named];
+		}
+
+		return $using;
+	}//end usingClauses()
 
 	/**
 	 * `{ triples (GRAPH g { triples })* }` as quads; a quad's graph is null in the default graph.
