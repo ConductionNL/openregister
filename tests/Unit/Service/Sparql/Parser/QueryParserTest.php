@@ -74,6 +74,31 @@ final class QueryParserTest extends TestCase {
 	}//end testAMissingObjectIsNamedAtItsSpot()
 
 	/**
+	 * A subject needs a predicate; only `[ p o ]` may stand alone.
+	 *
+	 * @return void
+	 */
+	public function testATripleWithoutAPredicateIsNamedAtItsSpot(): void {
+		$cases = [
+			'SELECT * { ?s }'    => [1, 15],
+			'SELECT * { ?s . }'  => [1, 15],
+			'SELECT * { [] }'    => [1, 15],
+			'SELECT * { [ ; ] }' => [1, 14],
+		];
+		foreach ($cases as $query => [$line, $column]) {
+			try {
+				(new QueryParser())->parse(text: $query);
+				$this->fail(message: 'The parser accepted a triple without a predicate: '.$query);
+			} catch (SparqlSyntaxException $e) {
+				$this->assertSame(expected: [$line, $column, 'predicate'], actual: [$e->sparqlLine, $e->sparqlColumn, $e->expected], message: $query);
+			}
+		}
+
+		$parsed = (new QueryParser())->parse(text: 'SELECT * { [ <http://p> 1 ] }');
+		$this->assertCount(expectedCount: 1, haystack: $parsed['algebra']['pattern']['triples']);
+	}//end testATripleWithoutAPredicateIsNamedAtItsSpot()
+
+	/**
 	 * Grouping, having, select expressions, VALUES, MINUS, GRAPH and the filter of a group nest in spec order.
 	 *
 	 * @return void

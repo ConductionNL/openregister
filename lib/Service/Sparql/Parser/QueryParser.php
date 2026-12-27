@@ -820,7 +820,7 @@ final class QueryParser {
 	}//end triplesSameSubject()
 
 	/**
-	 * `verb objects (; verb objects)*` for one subject.
+	 * `verb objects (; verb objects?)*` for one subject; the first verb is required.
 	 *
 	 * @param array<string,mixed> $subject The subject term.
 	 *
@@ -828,12 +828,14 @@ final class QueryParser {
 	 */
 	private function propertyList(array $subject): array {
 		$triples = [];
+		$first   = true;
 		do {
-			if ($this->endsPropertyList() === true) {
+			if ($first === false && $this->endsPropertyList() === true) {
 				continue;
 			}
 
-			$verb = $this->verb();
+			$first = false;
+			$verb  = $this->verb();
 			do {
 				$object    = $this->node(triples: $triples, role: 'object');
 				$triples[] = [self::plain(term: $subject), $verb, self::plain(term: $object)];
@@ -910,11 +912,15 @@ final class QueryParser {
 			return $this->term();
 		}
 
-		$node = ['type' => 'bnode', 'value' => 'b'.(++$this->fresh), 'anonymous' => true];
-		if ($this->tokens->accept(value: ']') === false) {
-			$triples = array_merge($triples, $this->propertyList(subject: $node));
-			$this->tokens->expect(value: ']');
+		$node = ['type' => 'bnode', 'value' => 'b'.(++$this->fresh)];
+		if ($this->tokens->accept(value: ']') === true) {
+			// `[]` is a plain blank node: as a subject it still needs a predicate.
+			return $node;
 		}
+
+		$triples = array_merge($triples, $this->propertyList(subject: $node));
+		$this->tokens->expect(value: ']');
+		$node['anonymous'] = true;
 
 		return $node;
 	}//end node()
