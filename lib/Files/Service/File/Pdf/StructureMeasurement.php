@@ -113,12 +113,7 @@ final class StructureMeasurement {
 			);
 		}
 
-		$lossReasons = [];
-		if ($this->tagCountAfter !== $this->tagCountBefore || $this->structureIntactAfter === false) {
-			$lossReasons[] = StructurePreservation::LOSS_REASON_STRUCTTREEROOT_DROPPED;
-		} elseif ($streamsModified > 0) {
-			$lossReasons[] = StructurePreservation::LOSS_REASON_MARKED_CONTENT_BROKEN;
-		}
+		$lossReasons = $this->taggedLossReasons(streamsModified: $streamsModified);
 
 		return new StructurePreservation(
 			requested: true,
@@ -129,6 +124,28 @@ final class StructureMeasurement {
 		);
 
 	}//end attest()
+
+	/**
+	 * Why a tagged input lost its structure: the tree changed, or, with the tree intact, a content
+	 * stream was modified, which breaks the marked-content correspondence.
+	 *
+	 * @param int $streamsModified Count of content streams the replacement touched.
+	 *
+	 * @return list<string> The loss reasons, none when the structure is preserved.
+	 *
+	 * @spec openspec/specs/tag-preserving-redaction/spec.md
+	 */
+	private function taggedLossReasons(int $streamsModified): array {
+		if ($this->tagCountAfter !== $this->tagCountBefore || $this->structureIntactAfter === false) {
+			return [StructurePreservation::LOSS_REASON_STRUCTTREEROOT_DROPPED];
+		}
+
+		if ($streamsModified > 0) {
+			return [StructurePreservation::LOSS_REASON_MARKED_CONTENT_BROKEN];
+		}
+
+		return [];
+	}//end taggedLossReasons()
 
 	/**
 	 * A not-preserved result block with these counts.
