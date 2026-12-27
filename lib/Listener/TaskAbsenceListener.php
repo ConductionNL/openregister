@@ -67,20 +67,25 @@ class TaskAbsenceListener implements IEventListener {
 	 */
 	#[\Override]
 	public function handle(Event $event): void {
-		$mode = null;
-		$data = null;
 		if ($event instanceof OutOfOfficeStartedEvent) {
-			$mode = TaskSubstitutionJob::MODE_START;
-			$data = $event->getData();
-		} else if ($event instanceof OutOfOfficeEndedEvent) {
-			$mode = TaskSubstitutionJob::MODE_END;
-			$data = $event->getData();
-		}
-
-		if ($mode === null || $data === null) {
+			$this->queue(mode: TaskSubstitutionJob::MODE_START, data: $event->getData());
 			return;
 		}
 
+		if ($event instanceof OutOfOfficeEndedEvent) {
+			$this->queue(mode: TaskSubstitutionJob::MODE_END, data: $event->getData());
+		}
+	}//end handle()
+
+	/**
+	 * Queue the substitution job; a failure is logged, because the absence itself is saved.
+	 *
+	 * @param string           $mode The job mode.
+	 * @param IOutOfOfficeData $data The absence.
+	 *
+	 * @return void
+	 */
+	private function queue(string $mode, IOutOfOfficeData $data): void {
 		try {
 			$this->jobs->add(TaskSubstitutionJob::class, $this->arguments(mode: $mode, data: $data));
 		} catch (Throwable $failure) {
@@ -90,7 +95,7 @@ class TaskAbsenceListener implements IEventListener {
 				['exception' => $failure]
 			);
 		}
-	}//end handle()
+	}//end queue()
 
 	/**
 	 * The job arguments for one absence; never its message.
