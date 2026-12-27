@@ -105,6 +105,8 @@ final class FederatedConfigPublisher {
 	 * @return array `{published: true, repo, path, topic, status}`.
 	 *
 	 * @throws RuntimeException When the push fails.
+	 *
+	 * @spec openspec/specs/federated-config-sharing/spec.md
 	 */
 	public function publishBundle(IShareableConfigType $type, ConfigPublishRequest $request): array {
 

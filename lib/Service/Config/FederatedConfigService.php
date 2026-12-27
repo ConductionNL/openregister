@@ -135,11 +135,11 @@ class FederatedConfigService implements FederatedConfigServiceInterface {
 	private readonly ?IUserSession $userSession;
 
 	/**
-	 * Reads packages out of repositories; built from the transport when null.
+	 * Fetches published bundles and repository packages.
 	 *
-	 * @var GitHubRepoReader|null
+	 * @var FederatedConfigFetcher
 	 */
-	private readonly ?GitHubRepoReader $repoReader;
+	private readonly FederatedConfigFetcher $fetcher;
 
 	/**
 	 * Publishes bundles and file sets through the credential broker.
@@ -172,13 +172,18 @@ class FederatedConfigService implements FederatedConfigServiceInterface {
 		$this->appConfig     = $runtime->appConfig;
 		$this->logger        = $runtime->logger;
 		$this->userSession   = $runtime->userSession;
-		$this->repoReader    = $repoTools?->repoReader;
 		$this->publisher     = new FederatedConfigPublisher(
 			transport: $transport,
 			logger: $runtime->logger,
 			treeCommitter: $repoTools?->treeCommitter
 		);
 		$this->discovery     = new GitHubDiscovery(transport: $transport, runtime: $runtime);
+		$this->fetcher       = new FederatedConfigFetcher(
+			transport: $transport,
+			discovery: $this->discovery,
+			runtime: $runtime,
+			repoReader: $repoTools?->repoReader
+		);
 	}//end __construct()
 
 	/**
@@ -528,13 +533,11 @@ class FederatedConfigService implements FederatedConfigServiceInterface {
 		?string $appId = null,
 		?string $actingUserId = null
 	): array {
-		return $this->fetchPublishedBundle(
-			request: new BundleFetchRequest(
-				repo: trim($repo),
-				path: ltrim(trim($path), '/'),
-				credentialId: $credentialId,
-				brokerIdentity: BrokerIdentity::of(appId: $appId, actingUserId: $actingUserId)
-			)
+		return $this->fetcher->bundle(
+			repo: $repo,
+			path: $path,
+			credentialId: $credentialId,
+			identity: BrokerIdentity::of(appId: $appId, actingUserId: $actingUserId)
 		);
 	}//end fetchBundle()
 
@@ -571,82 +574,8 @@ class FederatedConfigService implements FederatedConfigServiceInterface {
 		?string $credentialId = null,
 		?BrokerIdentity $identity = null
 	): array {
-		return $this->repoReader()->files(
-			read: GitHubRepoRead::of(repo: $repo, ref: $ref, credentialId: $credentialId, identity: $identity),
-			paths: $paths,
-			maxBytes: self::MAX_PACKAGE_BYTES,
-			maxFiles: self::MAX_PACKAGE_FILES
-		);
+		return $this->fetcher->package(repo: $repo, ref: $ref, paths: $paths, credentialId: $credentialId, identity: $identity);
 	}//end fetchPackage()
-
-	/**
-	 * The package reader: the injected one, else one over this service's transport.
-	 *
-	 * @return GitHubRepoReader
-	 *
-	 * @spec openspec/changes/federated-store-api-base/specs/federated-config-sharing/spec.md
-	 */
-	private function repoReader(): GitHubRepoReader {
-		return ($this->repoReader ?? new GitHubRepoReader(
-			transport: $this->transport,
-			extractor: new GitHubArchiveExtractor(),
-			logger: $this->logger,
-			appConfig: $this->appConfig
-		));
-	}//end repoReader()
-
-	/**
-	 * Read and decode the bundle file a fetch request names.
-	 *
-	 * @param BundleFetchRequest $request The repo, the file path and the optional credential.
-	 *
-	 * @return array The decoded bundle.
-	 *
-	 * @throws RuntimeException When the file cannot be fetched or decoded.
-	 */
-	private function fetchPublishedBundle(BundleFetchRequest $request): array {
-		if ($request->repo === '' || $request->path === '') {
-			throw new RuntimeException('Fetching a bundle needs a repo and a path.');
-		}
-
-		$access = new GitHubReadAccess(credentialId: $request->credentialId, identity: $request->identity());
-		try {
-			$body = $this->discovery->get(path: $request->contentsPath(), access: $access);
-		} catch (Throwable $e) {
-			throw new RuntimeException(sprintf('Could not fetch %s from %s: %s', $request->path, $request->repo, $e->getMessage()));
-		}
-
-		return $this->decodeBundle(body: $body, where: $request->where());
-	}//end fetchPublishedBundle()
-
-	/**
-	 * Decode a contents-API response body into the bundle it carries.
-	 *
-	 * @param string $body  The response body.
-	 * @param string $where The file path and repo, as `<path> in <repo>` (for messages).
-	 *
-	 * @return array<string, mixed>
-	 *
-	 * @throws RuntimeException When there is no content, or it is not base64 JSON.
-	 */
-	private function decodeBundle(string $body, string $where): array {
-		$meta = json_decode($body, true);
-		if (is_array($meta) === false || isset($meta['content']) === false) {
-			throw new RuntimeException(sprintf('No bundle at %s.', $where));
-		}
-
-		$decoded = base64_decode((string)$meta['content'], true);
-		if ($decoded === false) {
-			throw new RuntimeException(sprintf('Bundle at %s is not valid base64.', $where));
-		}
-
-		$bundle = json_decode($decoded, true);
-		if (is_array($bundle) === false) {
-			throw new RuntimeException(sprintf('Bundle at %s is not valid JSON.', $where));
-		}
-
-		return $bundle;
-	}//end decodeBundle()
 
 	/**
 	 * This instance's signing public key (base64) for others to trust.
