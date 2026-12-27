@@ -177,7 +177,7 @@ class IntegrationsCapability implements ICapability {
 	}//end remember()
 
 	/**
-	 * The registry rows cached under the key, or null when there is no key or no well-formed cached entry.
+	 * The rows cached under the key, or null when there is no key or no usable cached entry.
 	 *
 	 * @param string|null $key The cache key, or null when the rows are not cached.
 	 *
@@ -189,15 +189,25 @@ class IntegrationsCapability implements ICapability {
 		}
 
 		$cached = $this->services->cache?->get($key);
-		if (is_array($cached) === true
-			&& is_array($cached['registered'] ?? null) === true
-			&& is_array($cached['providers'] ?? null) === true
-		) {
-			return ['registered' => $cached['registered'], 'providers' => $cached['providers']];
+		if (self::isRowsEntry(cached: $cached) === false) {
+			return null;
 		}
 
-		return null;
+		return ['registered' => $cached['registered'], 'providers' => $cached['providers']];
 	}//end cachedRows()
+
+	/**
+	 * Whether a cached value has the shape of the rows: a registered list and a providers list.
+	 *
+	 * @param mixed $cached The value read from the cache.
+	 *
+	 * @return bool
+	 */
+	private static function isRowsEntry(mixed $cached): bool {
+		return is_array($cached) === true
+			&& is_array($cached['registered'] ?? null) === true
+			&& is_array($cached['providers'] ?? null) === true;
+	}//end isRowsEntry()
 
 	/**
 	 * The cache key for this reader, or null when nothing is cached.
