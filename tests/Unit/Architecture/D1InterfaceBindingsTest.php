@@ -70,17 +70,12 @@ final class D1InterfaceBindingsTest extends TestCase {
 	/**
 	 * Class => the outside callers deliberately left naming it, relative to lib/.
 	 *
-	 * ExportHandler is rewritten by the open flow export/import PR (#5968);
-	 * it and the registrar that builds the import and export handlers keep
-	 * the concrete MappingMapper until that lands.
+	 * None is left: the configuration import and export reach the mappings
+	 * through the Integrations ports since package Y27.
 	 *
 	 * @var array<class-string, list<string>>
 	 */
-	private const LEFT = [
-		MappingMapper::class => [
-			'Service/Configuration/ConfigurationServiceFactories.php',
-		],
-	];
+	private const LEFT = [];
 
 	/**
 	 * One row per hidden class.
