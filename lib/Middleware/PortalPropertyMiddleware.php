@@ -338,24 +338,35 @@ class PortalPropertyMiddleware extends Middleware {
 			return null;
 		}
 
-		try {
-			$objects = $this->objects();
-			$objects->setRegister((string)$this->request->getParam('register'));
-			$objects->setSchema((string)$this->request->getParam('schema'));
-			$objects->setObject($id);
-			$object = $objects->getObject();
-		} catch (Throwable $e) {
-			// Nothing stored the caller may read: the write is judged as a
-			// create, the stricter reading. The controller answers the miss.
-			return null;
-		}
-
+		$object = $this->storedObject(id: $id);
 		if (($object instanceof ObjectEntity) === false) {
 			return null;
 		}
 
 		return (array)$object->getObject();
 	}//end stored()
+
+	/**
+	 * The stored object the request addresses, or null when the caller may not read it.
+	 *
+	 * Nothing stored the caller may read: the write is judged as a create, the
+	 * stricter reading. The controller answers the miss.
+	 *
+	 * @param string $id The addressed object id.
+	 *
+	 * @return mixed The object as the object service returns it, or null.
+	 */
+	private function storedObject(string $id): mixed {
+		try {
+			$objects = $this->objects();
+			$objects->setRegister((string)$this->request->getParam('register'));
+			$objects->setSchema((string)$this->request->getParam('schema'));
+			$objects->setObject($id);
+			return $objects->getObject();
+		} catch (Throwable $e) {
+			return null;
+		}
+	}//end storedObject()
 
 	/**
 	 * The id of the object a write changes; null for a create or a request without a usable id.
