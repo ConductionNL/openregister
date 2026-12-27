@@ -946,54 +946,97 @@ class CredentialBrokerService implements CredentialBrokerInterface, CredentialBr
 		// Only inject-only credentials may be resolved app-side; a proxy credential's secret
 		// stays inside OR — signal that with null so the caller routes to request() instead.
 		$provider = $this->resolveProvider(data: $data, credentialId: $credentialId);
-
-		// An OAuth2 token set is NEVER offered here, and the check is deliberately ABOVE
-		// the inject-only one rather than resting on it. A token set's whole point is that
-		// the refresh token — a long-lived credential the owner cannot revoke piecemeal —
-		// stays in custody, and ADR-064 decision #8 says so; handing the stored document
-		// to an app would give it exactly that, plus a JSON blob where it expected a
-		// bearer token. Resting on `inject_only` being false would make the guarantee an
-		// accident of how a catalogue entry happens to be written, so a future entry that
-		// set both flags would silently start leaking. Both paths then refuse such an
-		// entry, which is the right answer for a catalogue that contradicts itself.
-		// A client secret is the same kind of long-lived custody secret: only the token
-		// it is exchanged for ever leaves the broker, and only inside a proxied call.
-		$kind = $this->kindOf(provider: $provider);
-		if ($this->secretStaysInside(kind: $kind) === true) {
-			$this->outbound->logger->warning(
-				'[CredentialBroker] resolveInjectable refused for the ' . $kind . ' kind: ' . $credentialId
-			);
-
-			return null;
-		}
-
-		if ($this->kindOf(provider: $provider) === self::KIND_OUTSIDE_VAULT) {
-			$this->deny(reason: 'an outside-vault connection is never resolved app-side', credentialId: $credentialId);
-		}
-
-		if ($this->isInjectOnly(provider: $provider) === false) {
+		$kind     = $this->kindOf(provider: $provider);
+		if ($this->staysInCustody(kind: $kind, credentialId: $credentialId) === true
+			|| $this->isInjectOnly(provider: $provider) === false
+		) {
 			return null;
 		}
 
 		// Both guards ran in resolveInjectableFor() before this point, so an app
 		// they refuse never makes the broker contact an outside vault.
+		$secret = $this->requiredStoredSecret(data: $data, credentialId: $credentialId);
+		if ($kind === self::KIND_GITHUB_APP) {
+			return $this->installationToken(document: $secret, credentialId: $credentialId);
+		}
+
+		return $secret;
+	}//end injectableSecret()
+
+	/**
+	 * The stored secret of an inject-only credential, which must have one.
+	 *
+	 * @param array<string, mixed> $data         The admitted credential's data.
+	 * @param string               $credentialId The `credential` object UUID.
+	 *
+	 * @return string The stored secret.
+	 *
+	 * @throws CredentialAccessDeniedException When no secret is stored.
+	 */
+	private function requiredStoredSecret(array $data, string $credentialId): string {
 		$secret = $this->storedSecret(data: $data, credentialId: $credentialId);
 		if ($secret === null) {
 			$this->deny(reason: 'no secret stored for inject-only credential', credentialId: $credentialId);
 		}
 
-		// The stored App key document stays in custody; the caller gets a one-hour installation token.
-		if ($this->kindOf(provider: $provider) === self::KIND_GITHUB_APP) {
-			$minter = $this->outbound->tokens->githubAppTokens;
-			if ($minter === null) {
-				$this->deny(reason: 'GitHub App token minting is unavailable', credentialId: $credentialId);
-			}
+		return (string)$secret;
+	}//end requiredStoredSecret()
 
-			return $minter->tokenFor(document: (string)$secret, credentialId: $credentialId);
+	/**
+	 * Whether a credential of this kind keeps its secret in the broker's custody, refusing an outside-vault one.
+	 *
+	 * An OAuth2 token set is NEVER offered app-side, and the check deliberately runs BEFORE
+	 * the inject-only one rather than resting on it. A token set's whole point is that the
+	 * refresh token — a long-lived credential the owner cannot revoke piecemeal — stays in
+	 * custody, and ADR-064 decision #8 says so; handing the stored document to an app would
+	 * give it exactly that, plus a JSON blob where it expected a bearer token. Resting on
+	 * `inject_only` being false would make the guarantee an accident of how a catalogue entry
+	 * happens to be written, so a future entry that set both flags would silently start
+	 * leaking. Both paths then refuse such an entry, which is the right answer for a catalogue
+	 * that contradicts itself. A client secret is the same kind of long-lived custody secret:
+	 * only the token it is exchanged for ever leaves the broker, and only inside a proxied call.
+	 *
+	 * @param string $kind         The provider's credential kind.
+	 * @param string $credentialId The `credential` object UUID.
+	 *
+	 * @return bool True when the secret stays inside OpenRegister (the caller answers null).
+	 *
+	 * @throws CredentialAccessDeniedException When the kind is an outside-vault connection.
+	 */
+	private function staysInCustody(string $kind, string $credentialId): bool {
+		if ($this->secretStaysInside(kind: $kind) === true) {
+			$this->outbound->logger->warning(
+				'[CredentialBroker] resolveInjectable refused for the ' . $kind . ' kind: ' . $credentialId
+			);
+
+			return true;
 		}
 
-		return (string)$secret;
-	}//end injectableSecret()
+		if ($kind === self::KIND_OUTSIDE_VAULT) {
+			$this->deny(reason: 'an outside-vault connection is never resolved app-side', credentialId: $credentialId);
+		}
+
+		return false;
+	}//end staysInCustody()
+
+	/**
+	 * A one-hour installation token for a stored GitHub App key document, which itself stays in custody.
+	 *
+	 * @param string $document     The stored App key document.
+	 * @param string $credentialId The `credential` object UUID.
+	 *
+	 * @return string The installation token.
+	 *
+	 * @throws CredentialAccessDeniedException When GitHub App token minting is unavailable.
+	 */
+	private function installationToken(#[\SensitiveParameter] string $document, string $credentialId): string {
+		$minter = $this->outbound->tokens->githubAppTokens;
+		if ($minter === null) {
+			$this->deny(reason: 'GitHub App token minting is unavailable', credentialId: $credentialId);
+		}
+
+		return $minter->tokenFor(document: $document, credentialId: $credentialId);
+	}//end installationToken()
 
 	/**
 	 * The stored secret of an admitted credential.
