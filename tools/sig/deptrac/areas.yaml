@@ -2018,6 +2018,8 @@ deptrac:
         - type: directory
           value: 'lib/Service/Object/CascadeChildren[.]php$'
         - type: directory
+          value: 'lib/Service/Object/CascadeCreator[.]php$'
+        - type: directory
           value: 'lib/Service/Object/CascadeDeleteOrigin[.]php$'
         - type: directory
           value: 'lib/Service/Object/CascadeProperty[.]php$'
@@ -2129,6 +2131,8 @@ deptrac:
           value: 'lib/Service/Object/DraftPromoter[.]php$'
         - type: directory
           value: 'lib/Service/Object/DraftPromotion[.]php$'
+        - type: directory
+          value: 'lib/Service/Object/DraftPromotionStore[.]php$'
         - type: directory
           value: 'lib/Service/Object/DraftPromotionWrites[.]php$'
         - type: directory
