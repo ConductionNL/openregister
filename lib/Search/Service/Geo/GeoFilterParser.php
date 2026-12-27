@@ -96,16 +96,31 @@ class GeoFilterParser implements GeoFilterParserInterface {
 			return null;
 		}
 
-		$coords = array_map('trim', explode(',', (string)$params['geo.near']));
-		if (count($coords) !== 2) {
-			throw new InvalidArgumentException('geo.near MUST be `lon,lat` — exactly two values');
-		}
+		$coords = self::nearCoords(near: (string)$params['geo.near']);
 
 		return GeoFilter::fromNearAndRadius(
 			circle: ['lon' => $coords[0], 'lat' => $coords[1], 'radius' => (string)$params['geo.radius']],
 			property: $property
 		);
 	}//end nearFilter()
+
+	/**
+	 * The two trimmed values of geo.near, longitude first.
+	 *
+	 * @param string $near The geo.near parameter.
+	 *
+	 * @return array{0: string, 1: string} The longitude and latitude as given.
+	 *
+	 * @throws InvalidArgumentException When geo.near is not exactly two values.
+	 */
+	private static function nearCoords(string $near): array {
+		$coords = array_map('trim', explode(',', $near));
+		if (count($coords) !== 2) {
+			throw new InvalidArgumentException('geo.near MUST be `lon,lat` — exactly two values');
+		}
+
+		return $coords;
+	}//end nearCoords()
 
 	/**
 	 * Whether a parameter is given: set and not an empty string.
