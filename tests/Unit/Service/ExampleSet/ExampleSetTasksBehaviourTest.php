@@ -295,6 +295,55 @@ class ExampleSetTasksBehaviourTest extends TestCase {
 	}
 
 	/**
+	 * A finished task may carry its template, answers, evidence, outcome and metadata, and they reach the import.
+	 *
+	 * @return void
+	 */
+	public function testAFinishedTaskMayCarryItsAnswers(): void {
+		$answers = [
+			'kind'             => 'inspection',
+			'templateId'       => 'tpl-1',
+			'templateVersion'  => 2,
+			'templateSnapshot' => ['sections' => []],
+			'responses'        => [['itemId' => 'a', 'value' => 'ja']],
+			'evidence'         => [12],
+			'outcome'          => 'conform',
+			'metadata'         => ['location' => 'Molenweg 4'],
+		];
+		$row = ['title' => 't', 'objectUuid' => 'o', 'assignee' => 'alice', 'completedAt' => '2020-01-02'] + $answers;
+		$this->assertSame(expected: '', actual: $this->tasks->refusal(data: $row, users: ['alice']));
+
+		$this->mapper->method('findByKey')->willReturn([]);
+		$this->service->expects($this->once())->method('importTask')
+			->with($this->callback(callback: static fn (TaskImport $i) => array_intersect_key($i->data, $answers) === $answers))
+			->willReturn($this->task(uuid: 'u'));
+
+		$this->tasks->write(new ExampleSetRow(app: 'app', key: 'k', data: $row));
+	}
+
+	/**
+	 * An external task's upload rules join the metadata the set gives it, rather than replacing it.
+	 *
+	 * @return void
+	 */
+	public function testUploadRulesJoinTheSetMetadata(): void {
+		$this->mapper->method('findByKey')->willReturn([]);
+		$this->service->expects($this->once())->method('importTask')
+			->with($this->callback(callback: static fn (TaskImport $i) => $i->data['metadata'] === ['location' => 'x', 'upload' => ['required' => true]]))
+			->willReturn($this->task(uuid: 'u'));
+
+		$row = [
+			'title'         => 't',
+			'objectUuid'    => 'o',
+			'performerType' => 'external',
+			'assignee'      => 'party:x',
+			'metadata'      => ['location' => 'x'],
+			'uploadRules'   => ['required' => true],
+		];
+		$this->tasks->write(new ExampleSetRow(app: 'app', key: 'k', data: $row));
+	}
+
+	/**
 	 * An import failure is reported as the row's error, with no entry.
 	 *
 	 * @return void

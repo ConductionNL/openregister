@@ -87,14 +87,14 @@ final class ReportMetricExpression {
 	/**
 	 * The metric name of a WITHIN call: the size of a named section's key set.
 	 *
-	 * @spec openspec/changes/report-section-within/specs/rapportage-bi-export/spec.md#requirement-a-report-section-may-be-limited-to-the-members-of-another-section
+	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-a-report-section-may-be-limited-to-the-members-of-another-section
 	 */
 	public const WITHIN = 'within';
 
 	/**
 	 * The metric name of a GROUPS call: the number of groups a named section kept.
 	 *
-	 * @spec openspec/changes/report-section-within/specs/rapportage-bi-export/spec.md#requirement-a-report-section-may-be-limited-to-the-members-of-another-section
+	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-a-report-section-may-be-limited-to-the-members-of-another-section
 	 */
 	public const GROUPS = 'groups';
 
@@ -405,7 +405,7 @@ final class ReportMetricExpression {
 	 *
 	 * @throws InvalidArgumentException When the key is missing.
 	 *
-	 * @spec openspec/changes/report-section-within/specs/rapportage-bi-export/spec.md#requirement-a-report-section-may-be-limited-to-the-members-of-another-section
+	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-a-report-section-may-be-limited-to-the-members-of-another-section
 	 */
 	private function parseSectionCall(string $name): array {
 		$this->expect(operator: '(');
