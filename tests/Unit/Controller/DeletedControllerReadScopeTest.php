@@ -83,7 +83,7 @@ class DeletedControllerReadScopeTest extends TestCase {
 		// list and count stubs answer, so their expectations still describe the one walk.
 		$this->objectMapper->method('findDeletedPageAcrossAllMagicTables')->willReturnCallback(
 			fn (ListQuery $page, array $access = [], $filter = null): array => [
-				'objects' => $this->objectMapper->findDeletedAcrossAllMagicTables($page->limit, $page->offset, ($access['rbac'] ?? true), ($access['multitenancy'] ?? true), $filter),
+				'objects' => $this->objectMapper->findDeletedAcross($page, ($access['rbac'] ?? true), ($access['multitenancy'] ?? true), $filter),
 				'total'   => $this->objectMapper->countDeletedAcrossAllMagicTables(($access['rbac'] ?? true), ($access['multitenancy'] ?? true), $filter),
 			]
 		);
@@ -177,7 +177,7 @@ class DeletedControllerReadScopeTest extends TestCase {
 		$object->setUuid('trashed-1');
 		$object->setObject(['name' => 'visible', 'apiKey' => 'secret']);
 
-		$this->objectMapper->method('findDeletedAcrossAllMagicTables')->willReturn([$object]);
+		$this->objectMapper->method('findDeletedAcross')->willReturn([$object]);
 		$this->objectMapper->method('countDeletedAcrossAllMagicTables')->willReturn(1);
 
 		$this->renderObject->expects($this->once())
@@ -291,9 +291,9 @@ class DeletedControllerReadScopeTest extends TestCase {
 		$countArgs->args = null;
 		$countArgs->calls = [];
 
-		$this->objectMapper->method('findDeletedAcrossAllMagicTables')->willReturnCallback(
-			static function (...$args) use ($listArgs): array {
-				$listArgs->args = $args;
+		$this->objectMapper->method('findDeletedAcross')->willReturnCallback(
+			static function (ListQuery $page, ...$scope) use ($listArgs): array {
+				$listArgs->args = [$page->limit, $page->offset, ...$scope];
 				return [];
 			}
 		);
