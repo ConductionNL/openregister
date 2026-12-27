@@ -18,6 +18,7 @@ use OCA\OpenRegister\Db\StoredEntity;
 use OCA\OpenRegister\Kernel\Contracts\RegisterInterface;
 use OCA\OpenRegister\Kernel\Contracts\SchemaInterface;
 use OCA\OpenRegister\Service\ExportService;
+use OCA\OpenRegister\Service\Rbac\ExplicitReveal;
 use OCA\OpenRegister\Service\Export\ExportServiceAccess;
 use OCA\OpenRegister\Service\Export\ExportServiceReaders;
 use OCA\OpenRegister\Service\Object\CacheHandler;
@@ -67,7 +68,8 @@ class ExportServiceStoredRowTest extends TestCase {
 			),
 			new ExportServiceAccess(
 				groupManager: $this->createMock(IGroupManager::class),
-				propertyRbacHandler: $this->createMock(PropertyRbacHandler::class)
+				propertyRbacHandler: $this->createMock(PropertyRbacHandler::class),
+				reveal: new ExplicitReveal()
 			)
 		);
 	}//end setUp()

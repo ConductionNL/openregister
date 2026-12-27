@@ -28,6 +28,7 @@ use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectExportRequest;
 use OCA\OpenRegister\Service\Export\ExportRequest;
 use OCA\OpenRegister\Service\ExportService;
+use OCA\OpenRegister\Service\Rbac\ExplicitReveal;
 use OCA\OpenRegister\Service\Export\ExportServiceAccess;
 use OCA\OpenRegister\Service\Export\ExportServiceReaders;
 use OCA\OpenRegister\Service\Object\CacheHandler;
@@ -85,7 +86,8 @@ class ExportServicePersonalDataTest extends TestCase {
 			),
 			new ExportServiceAccess(
 				$this->createMock(IGroupManager::class),
-				$rbac
+				$rbac,
+				new ExplicitReveal()
 			)
 		);
 	}//end setUp()
@@ -197,7 +199,8 @@ class ExportServicePersonalDataTest extends TestCase {
 			),
 			new ExportServiceAccess(
 				$this->createMock(IGroupManager::class),
-				$this->createMock(PropertyRbacHandler::class)
+				$this->createMock(PropertyRbacHandler::class),
+				new ExplicitReveal()
 			)
 		);
 

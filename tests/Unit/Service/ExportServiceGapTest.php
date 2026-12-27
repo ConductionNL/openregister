@@ -11,6 +11,7 @@ use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\RegisterMapper;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Service\ExportService;
+use OCA\OpenRegister\Service\Rbac\ExplicitReveal;
 use OCA\OpenRegister\Service\Export\ExportServiceAccess;
 use OCA\OpenRegister\Service\Export\ExportServiceReaders;
 use OCA\OpenRegister\Service\Object\CacheHandler;
@@ -56,7 +57,8 @@ class ExportServiceGapTest extends TestCase {
 			),
 			new ExportServiceAccess(
 				$this->groupManager,
-				$this->propertyRbacHandler
+				$this->propertyRbacHandler,
+				new ExplicitReveal()
 			)
 		);
 	}

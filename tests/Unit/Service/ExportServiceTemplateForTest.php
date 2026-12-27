@@ -26,6 +26,7 @@ use OCA\OpenRegister\Db\RegisterMapper;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Service\Export\ExportRequest;
 use OCA\OpenRegister\Service\ExportService;
+use OCA\OpenRegister\Service\Rbac\ExplicitReveal;
 use OCA\OpenRegister\Service\Export\ExportServiceAccess;
 use OCA\OpenRegister\Service\Export\ExportServiceReaders;
 use OCA\OpenRegister\Service\Object\CacheHandler;
@@ -52,7 +53,8 @@ final class ExportServiceTemplateForTest extends TestCase {
 			),
 			new ExportServiceAccess(
 				groupManager: $this->createMock(IGroupManager::class),
-				propertyRbacHandler: $rbac
+				propertyRbacHandler: $rbac,
+				reveal: new ExplicitReveal()
 			)
 		);
 	}

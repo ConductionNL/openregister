@@ -23,10 +23,11 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Service\Export;
 
 use OCA\OpenRegister\Kernel\Contracts\Core\PropertyAccessInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\RevealInterface;
 use OCP\IGroupManager;
 
 /**
- * The admin-group lookup and the property RBAC handler of an export.
+ * The admin-group lookup, the property RBAC handler and the explicit-reveal masks of an export.
  *
  * @spec openspec/specs/data-import-export/spec.md
  */
@@ -37,10 +38,12 @@ final class ExportServiceAccess {
 	 *
 	 * @param IGroupManager           $groupManager        The group manager.
 	 * @param PropertyAccessInterface $propertyRbacHandler The property read rules.
+	 * @param RevealInterface         $reveal              The explicit-reveal masks.
 	 */
 	public function __construct(
 		public readonly IGroupManager $groupManager,
 		public readonly PropertyAccessInterface $propertyRbacHandler,
+		public readonly RevealInterface $reveal,
 	) {
 	}//end __construct()
 }//end class

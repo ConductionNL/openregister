@@ -30,6 +30,7 @@ use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Service\Export\ExportPage;
 use OCA\OpenRegister\Service\Export\ExportRequest;
 use OCA\OpenRegister\Service\ExportService;
+use OCA\OpenRegister\Service\Rbac\ExplicitReveal;
 use OCA\OpenRegister\Service\Export\ExportServiceAccess;
 use OCA\OpenRegister\Service\Export\ExportServiceReaders;
 use OCA\OpenRegister\Service\Rbac\AnonymousEnvelope;
@@ -80,7 +81,8 @@ final class ExportServiceAnonymousPagingTest extends TestCase {
 			),
 			new ExportServiceAccess(
 				$this->createMock(IGroupManager::class),
-				$this->createMock(PropertyRbacHandler::class)
+				$this->createMock(PropertyRbacHandler::class),
+				new ExplicitReveal()
 			)
 		);
 	}//end service()

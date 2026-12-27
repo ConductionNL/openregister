@@ -221,6 +221,7 @@ class ExplicitReveal implements ExplicitRevealInterface, RevealInterface {
 	 *
 	 * @spec openspec/specs/row-field-level-security/spec.md
 	 */
+	#[\Override]
 	public static function mask(mixed $value): string {
 		return ExplicitRevealRules::mask(value: $value);
 	}//end mask()

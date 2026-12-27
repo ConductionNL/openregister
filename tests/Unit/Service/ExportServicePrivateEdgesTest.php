@@ -51,7 +51,10 @@ class ExportServicePrivateEdgesTest extends TestCase {
 	 * @return ExportService
 	 */
 	private function service(): ExportService {
-		return (new ReflectionClass(ExportService::class))->newInstanceWithoutConstructor();
+		$service = (new ReflectionClass(ExportService::class))->newInstanceWithoutConstructor();
+		(new \ReflectionProperty(ExportService::class, 'reveal'))->setValue($service, new \OCA\OpenRegister\Service\Rbac\ExplicitReveal());
+
+		return $service;
 	}//end service()
 
 	/**

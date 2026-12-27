@@ -40,6 +40,7 @@ use OCA\OpenRegister\Service\Export\DocumentStyleReader;
 use OCA\OpenRegister\Service\Export\ExportRequest;
 use OCA\OpenRegister\Service\Export\RowsTable;
 use OCA\OpenRegister\Service\ExportService;
+use OCA\OpenRegister\Service\Rbac\ExplicitReveal;
 use OCA\OpenRegister\Service\Export\ExportServiceAccess;
 use OCA\OpenRegister\Service\Export\ExportServiceOutput;
 use OCA\OpenRegister\Service\Export\ExportServiceReaders;
@@ -148,7 +149,8 @@ class ExportServicePdfTest extends TestCase {
 			),
 			new ExportServiceAccess(
 				$this->groupManager,
-				$this->propertyRbacHandler
+				$this->propertyRbacHandler,
+				new ExplicitReveal()
 			),
 			new ExportServiceOutput(
 				$converter
@@ -643,7 +645,8 @@ class ExportServicePdfTest extends TestCase {
 			),
 			new ExportServiceAccess(
 				$this->groupManager,
-				$this->propertyRbacHandler
+				$this->propertyRbacHandler,
+				new ExplicitReveal()
 			),
 			new ExportServiceOutput(
 				$this->converter,
@@ -696,7 +699,8 @@ class ExportServicePdfTest extends TestCase {
 			),
 			new ExportServiceAccess(
 				$this->groupManager,
-				$this->propertyRbacHandler
+				$this->propertyRbacHandler,
+				new ExplicitReveal()
 			),
 			new ExportServiceOutput(
 				$this->converter,
@@ -761,7 +765,8 @@ class ExportServicePdfTest extends TestCase {
 			),
 			new ExportServiceAccess(
 				$this->groupManager,
-				$this->propertyRbacHandler
+				$this->propertyRbacHandler,
+				new ExplicitReveal()
 			),
 			new ExportServiceOutput(
 				$this->converter,

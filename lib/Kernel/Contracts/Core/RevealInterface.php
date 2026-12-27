@@ -57,6 +57,17 @@ interface RevealInterface {
 	public static function explicitProperties(?Schema $schema): array;
 
 	/**
+	 * The mask an explicit-reveal value is written as when it is not revealed.
+	 *
+	 * @param mixed $value The value.
+	 *
+	 * @return string The mask, '' for an empty value.
+	 *
+	 * @spec openspec/specs/row-field-level-security/spec.md
+	 */
+	public static function mask(mixed $value): string;
+
+	/**
 	 * A history entry's change set with every explicit-reveal value masked.
 	 *
 	 * @param ?Schema $schema  The object's schema.

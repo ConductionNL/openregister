@@ -164,6 +164,10 @@ class ExportHandlerReadableObjectsTest extends TestCase {
 				return ExplicitRevealRules::maskChanges(schema: $schema, changed: $changed);
 			}
 
+			public static function mask(mixed $value): string {
+				return ExplicitRevealRules::mask(value: $value);
+			}
+
 			public function isGranted(array $objectIds, string $property): bool {
 				return false;
 			}
