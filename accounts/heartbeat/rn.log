@@ -510,3 +510,5 @@ pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=prese
 2026-12-27T14:40:13Z rn-2 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-27T14:48:13Z rn-3 start
 pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-27T14:52:54Z rn-3 end ConductionNL/stackiq#3284 PR #3292 fixes phpcs+psalm on the promotion; pipelinq#5957 measured done and released
+- 2026-12-27T14:52:54Z rn-3 run-end 17m reason:other: ladder had no review or own-PR work, coverage stories saturated stories:ConductionNL/stackiq#3284
