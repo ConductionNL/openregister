@@ -187,3 +187,7 @@ pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present
 2026-12-27T18:08:03Z cc-3 end ConductionNL/planninq#1741 five coverage slices opened (#1832-#1837); #16900 ratchet fix pushed; two reviews posted
 - 2026-12-27T18:08:03Z cc-3 run-end 20m reason:other: pool queue handled, context budget; stories:ConductionNL/planninq#1741,ConductionNL/openregister#16900
 - 2026-12-27T18:08:47Z cc-3 extra: planninq#1741 slice PR #1838 opened
+2026-12-27T18:09:38Z cc-8 end ConductionNL/nextcloud-vue#3718 built as nextcloud-vue#3719 (description reads through the shared endpoint cache), lever for pipelinq#5616
+2026-12-27T18:09:38Z cc-8 end ConductionNL/launchpad#4810 nine slice PRs into feature/refactoring (#4915 #4918 #4920 #4922 #4925 #4926 #4927 #4930 #4931 #4932); four of them clear the stream's PHPUnit, phpmd, psalm and phpcs reds
+2026-12-27T18:09:38Z cc-8 reviews approved stackiq#3313 portaliq#5649 portaliq#5650 shillinq#4692 dossiq#10646 dossiq#10648
+- 2026-12-27T18:09:38Z cc-8 run-end 40m reason:other: about 45 minutes used, next queue items taken by other workers stories:ConductionNL/nextcloud-vue#3718,ConductionNL/pipelinq#5616,ConductionNL/launchpad#4810
