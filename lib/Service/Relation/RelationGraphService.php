@@ -410,7 +410,7 @@ class RelationGraphService implements RelationGraphServiceInterface {
 	 * @spec openspec/specs/referential-integrity/spec.md
 	 */
 	private static function otherEnd(array $edge): string {
-		if ($edge['direction'] === RelationTypeResolver::DIRECTION_INCOMING) {
+		if ($edge['direction'] === RelationTypeResolverInterface::DIRECTION_INCOMING) {
 			return $edge['from'];
 		}
 
@@ -576,7 +576,11 @@ class RelationGraphService implements RelationGraphServiceInterface {
 		$edges  = [];
 		foreach ($this->linksOf(relations: ($object->getRelations() ?? []), uuid: $uuid) as [$path, $target]) {
 			$descriptor = $this->sources->relationTypes->descriptorFor(schema: $schema, property: $path, language: $language);
-			$row        = $this->sources->relationTypes->row(descriptor: $descriptor, direction: RelationTypeResolver::DIRECTION_OUTGOING, path: $path);
+			$row        = $this->sources->relationTypes->row(
+				descriptor: $descriptor,
+				direction: RelationTypeResolverInterface::DIRECTION_OUTGOING,
+				path: $path
+			);
 			$edges[]    = ['from' => $uuid, 'to' => $target] + $this->shapes->outgoingDetails(row: $row);
 		}
 
