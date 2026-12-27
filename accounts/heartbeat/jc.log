@@ -801,6 +801,12 @@ pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present
 - 2026-12-27T11:17:56Z jc-4 run-end 37m reason:story-done-next-taken stories:ConductionNL/keepiq#2458,ConductionNL/buildiq#2605,ConductionNL/hermiq#2604
 2026-12-27T11:13:58Z jc-8 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-27T11:25:19Z jc-7 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-27T11:17:56Z jc-4 end ConductionNL/keepiq#2458 four coverage PRs (#2631 #2632 #2633) plus buildiq#2605 (#2706 #2709), hermiq#2604 (#2787); reviewed larpinq#1514 and #1515 (approved)
+- 2026-12-27T11:17:56Z jc-4 run-end 37m reason:story-done-next-taken stories:ConductionNL/keepiq#2458,ConductionNL/buildiq#2605,ConductionNL/hermiq#2604
+2026-12-27T11:13:58Z jc-8 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-27T11:25:19Z jc-7 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-27T11:32:32Z jc-2 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-27T11:38:57Z jc-3 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-27T11:32:32Z jc-2 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-27T12:10:21Z jc-2 end ConductionNL/portaliq#5084 five coverage slices (#5575 #5577 #5583 #5584 #5585) into feature/test-coverage
 - 2026-12-27T12:10:21Z jc-2 run-end 40m reason:other: ran out of buildable ready work at the coverage step; slices left for the next run stories:ConductionNL/portaliq#5084
@@ -824,5 +830,9 @@ pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present
 - 2026-12-27T12:11:13Z jc-6 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-27T12:10:37Z jc-7 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 - 2026-12-27T12:13:42Z jc-8 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-27T12:18:37Z jc-4 end ConductionNL/shillinq#4328 two more detail templates (24 pages) pushed to #4571
+2026-12-27T12:18:37Z jc-4 end ConductionNL/openregister#18752 built in #18756
+2026-12-27T12:18:37Z jc-4 end ConductionNL/pipelinq#5603 slice entity-notes in #6100; reviewed 10 PRs (portaliq#5580, integriq#5520/5516/5517, hermiq#2797/2788/2789/2790/2803, launchpad#4868/4869)
+- 2026-12-27T12:18:37Z jc-4 run-end 33m reason:other: review queue empty and the stories left were built, claimed by siblings or not as described; stories:ConductionNL/shillinq#4328,ConductionNL/openregister#18752,ConductionNL/pipelinq#5603
 - 2026-12-27T12:17:17Z jc-3 end ConductionNL/humaniq#1749 13 refactoring PRs (#1851-#1863) into feature/refactoring; 7 reviews posted (filinq#3293, humaniq#1848, integriq#5511, buildiq#2710, hermiq#2792, hermiq#2793, openregister#18746)
 - 2026-12-27T12:17:17Z jc-3 run-end 40m reason:other: ladder worked down to cleanup stream; used the time on reviews and humaniq refactoring slices stories:ConductionNL/humaniq#1749
