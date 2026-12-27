@@ -161,6 +161,7 @@ TTL;
 			[
 				'http://www.w3.org/ns/shacl#MinCountConstraintComponent'   => ['http://www.w3.org/ns/shacl#minCount'],
 				'http://www.w3.org/ns/shacl#MaxCountConstraintComponent'   => ['http://www.w3.org/ns/shacl#maxCount'],
+				'http://www.w3.org/ns/shacl#ClassConstraintComponent'      => ['http://www.w3.org/ns/shacl#class'],
 				'http://www.w3.org/ns/shacl#NodeKindConstraintComponent'   => ['http://www.w3.org/ns/shacl#nodeKind'],
 				'http://www.w3.org/ns/shacl#MinLengthConstraintComponent'  => ['http://www.w3.org/ns/shacl#minLength'],
 				'http://www.w3.org/ns/shacl#MaxLengthConstraintComponent'  => ['http://www.w3.org/ns/shacl#maxLength'],
@@ -170,6 +171,6 @@ TTL;
 			$registry->table()
 		);
 		$this->expectException(InvalidArgumentException::class);
-		$registry->component('http://www.w3.org/ns/shacl#ClassConstraintComponent');
+		$registry->component('http://www.w3.org/ns/shacl#SparqlConstraintComponent');
 	}//end testTheRegistryTable()
 }//end class
