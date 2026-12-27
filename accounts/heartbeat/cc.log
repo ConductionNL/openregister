@@ -1584,3 +1584,6 @@ pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present
 - 2026-12-27T22:54:54Z cc-1 run-end 13m reason:other: tool refusals on shell calls slowed the run; two coverage slices opened stories:ConductionNL/learniq#3614
 2026-12-27T22:55:05Z cc-3 start
 pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-27T23:00:24Z cc-4 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-27T23:00:42Z cc-3 end review-only: approved humaniq#1894, openregister#19383; portaliq#5453 review post blocked by auto mode, unclaimed
+- 2026-12-27T23:00:42Z cc-3 run-end 20m reason:other: review post denied by auto mode classifier stories:ConductionNL/humaniq#1894,ConductionNL/openregister#19383,ConductionNL/portaliq#5453
