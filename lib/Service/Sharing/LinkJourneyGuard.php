@@ -143,7 +143,18 @@ class LinkJourneyGuard {
 			return 'The journey this link names does not change an existing record: its mode is not update.';
 		}
 
-		$writes = self::allWrites(journey: $journey);
+		return $this->writesRefusal(object: $object, writes: self::allWrites(journey: $journey));
+	}//end fitRefusal()
+
+	/**
+	 * Why the journey's writes do not fit the object: it writes nothing, or a write targets another schema.
+	 *
+	 * @param ObjectEntity               $object The object.
+	 * @param list<array<string, mixed>> $writes Every write the journey's steps declare.
+	 *
+	 * @return string|null The refusal, or null.
+	 */
+	private function writesRefusal(ObjectEntity $object, array $writes): ?string {
 		if ($writes === []) {
 			return 'The journey this link names writes nothing.';
 		}
@@ -155,7 +166,7 @@ class LinkJourneyGuard {
 		}
 
 		return null;
-	}//end fitRefusal()
+	}//end writesRefusal()
 
 	/**
 	 * Every write the journey's steps declare, in step order.
