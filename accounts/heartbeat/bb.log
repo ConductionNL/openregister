@@ -1108,3 +1108,5 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 2026-12-27T21:18:58Z bb-2 end ConductionNL/shillinq#4581 PRs open for 4581, 4470, 4472, 4222 slice; keepiq#2544, integriq#5461, design-system#1597, buildiq#2645 (with nextcloud-vue#3724)
 - 2026-12-27T21:18:58Z bb-2 run-end 32m reason:other: stopped at 32 of 45 minutes, session context was long; next stories not started stories:integriq#5461,design-system#1597,shillinq#4222,shillinq#4470,shillinq#4472,shillinq#4581,keepiq#2544,buildiq#2645
 2026-12-27T21:24:47Z bb-7 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-27T22:03:24Z bb-7 end ConductionNL/openregister#17011 DbRegistrar slice in PR #19310 (exposed 36314 -> 36181); review queue empty
+- 2026-12-27T22:03:24Z bb-7 run-end 40m reason:other: time used, slice done, claim kept stories:ConductionNL/openregister#17011
