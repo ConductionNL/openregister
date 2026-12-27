@@ -55,20 +55,32 @@ final class PathExpansion {
 			return $node;
 		}
 
+		$terms   = $this->chainTerms(node: $node, count: count($steps));
 		$triples = [];
-		$from    = $node['subject'];
 		foreach ($steps as $index => $step) {
-			$to = $node['object'];
-			if ($index < (count($steps) - 1)) {
-				$to = ['type' => 'var', 'value' => '_path'.(++$this->fresh)];
-			}
-
-			$triples[] = self::step(from: $from, step: $step, to: $to);
-			$from      = $to;
+			$triples[] = self::step(step: $step, ends: [$terms[$index], $terms[($index + 1)]]);
 		}
 
 		return ['op' => 'bgp', 'triples' => $triples];
 	}//end expand()
+
+	/**
+	 * The terms a chain of steps passes through: the subject, a fresh variable between each two steps, the object.
+	 *
+	 * @param array<string,mixed> $node  The path node.
+	 * @param int                 $count The number of steps.
+	 *
+	 * @return list<array<string,mixed>>
+	 */
+	private function chainTerms(array $node, int $count): array {
+		$terms = [$node['subject']];
+		for ($index = 1; $index < $count; $index++) {
+			$terms[] = ['type' => 'var', 'value' => '_path'.(++$this->fresh)];
+		}
+
+		$terms[] = $node['object'];
+		return $terms;
+	}//end chainTerms()
 
 	/**
 	 * The steps of a path made only of IRIs, inverses and sequences, or null for any other path.
@@ -118,18 +130,17 @@ final class PathExpansion {
 	/**
 	 * One step of a path as a triple pattern, subject and object swapped for an inverse.
 	 *
-	 * @param array<string,mixed>                $from The term the step starts at.
-	 * @param array{iri: string, inverse: bool} $step The step.
-	 * @param array<string,mixed>                $to   The term the step ends at.
+	 * @param array{iri: string, inverse: bool}                    $step The step.
+	 * @param array{0: array<string,mixed>, 1: array<string,mixed>} $ends The terms the step starts and ends at.
 	 *
 	 * @return array{0: array<string,mixed>, 1: array<string,mixed>, 2: array<string,mixed>}
 	 */
-	private static function step(array $from, array $step, array $to): array {
+	private static function step(array $step, array $ends): array {
 		$predicate = ['type' => 'iri', 'value' => $step['iri']];
 		if ($step['inverse'] === true) {
-			return [$to, $predicate, $from];
+			return [$ends[1], $predicate, $ends[0]];
 		}
 
-		return [$from, $predicate, $to];
+		return [$ends[0], $predicate, $ends[1]];
 	}//end step()
 }//end class

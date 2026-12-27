@@ -34,6 +34,22 @@ namespace OCA\OpenRegister\Service\Sparql\Parser;
 final class ScopeRules {
 
 	/**
+	 * Collects variable names.
+	 *
+	 * @var VariableNames
+	 */
+	private readonly VariableNames $names;
+
+	/**
+	 * Build the rules.
+	 *
+	 * @spec openspec/changes/sparql-endpoint/tasks.md#task-A.4
+	 */
+	public function __construct() {
+		$this->names = new VariableNames();
+	}//end __construct()
+
+	/**
 	 * The variables in scope after a node.
 	 *
 	 * @param array<string,mixed> $node An algebra node.
@@ -44,8 +60,8 @@ final class ScopeRules {
 	 */
 	public function inScope(array $node): array {
 		$names = match ($node['op']) {
-			'bgp' => $this->termVariables(value: $node['triples']),
-			'path' => $this->termVariables(value: [$node['subject'], $node['object']]),
+			'bgp' => $this->names->in(value: $node['triples']),
+			'path' => $this->names->in(value: [$node['subject'], $node['object']]),
 			'values' => $node['vars'],
 			default => $this->compositeScope(node: $node),
 		};
@@ -79,98 +95,94 @@ final class ScopeRules {
 	private function wrapperScope(array $node): array {
 		return match ($node['op']) {
 			'extend' => array_merge($this->inScope(node: $node['pattern']), [$node['var']]),
-			'graph', 'service' => array_merge($this->termVariables(value: [($node['name'] ?? $node['endpoint'])]), $this->inScope(node: $node['pattern'])),
+			'graph', 'service' => array_merge($this->names->in(value: [($node['name'] ?? $node['endpoint'])]), $this->inScope(node: $node['pattern'])),
 			'project' => ($node['vars'] ?? $this->inScope(node: $node['pattern'])),
 			default => $this->inScope(node: $node['pattern']),
 		};
 	}//end wrapperScope()
 
 	/**
-	 * Refuse SELECT * over a grouped query, a projected variable that is not a grouping key,
-	 * and a SELECT expression that rebinds a variable in scope.
+	 * What is wrong with a projection: SELECT * over a grouped query, a projected variable that is
+	 * not a grouping key, or a SELECT expression that rebinds a variable in scope; null when nothing is.
 	 *
 	 * @param list<array<string,mixed>>|null $projection The projection, null for `*`.
 	 * @param array<string,mixed>            $scope      `where` (the WHERE pattern), `algebra` (the query), `supplied` (trailing VALUES).
-	 * @param Token                          $at         Where to report an error.
 	 *
-	 * @return void
-	 *
-	 * @throws SparqlSyntaxException On the first broken rule.
+	 * @return string|null
 	 *
 	 * @spec openspec/changes/sparql-endpoint/tasks.md#task-A.4
 	 */
-	public function checkProjection(?array $projection, array $scope, Token $at): void {
+	public function checkProjection(?array $projection, array $scope): ?string {
 		$group = $this->find(node: $scope['algebra'], op: 'group');
 		if ($group !== null) {
-			$keys = array_merge($this->groupKeys(group: $group), ($scope['supplied'] ?? []));
-			$this->checkGrouped(projection: $projection, keys: $keys, at: $at);
+			$problem = $this->checkGrouped(projection: $projection, keys: array_merge($this->groupKeys(group: $group), ($scope['supplied'] ?? [])));
+			if ($problem !== null) {
+				return $problem;
+			}
 		}
 
-		$this->checkRebinds(projection: ($projection ?? []), bound: $this->inScope(node: $scope['where']), at: $at);
+		return $this->checkRebinds(projection: ($projection ?? []), bound: $this->inScope(node: $scope['where']));
 	}//end checkProjection()
 
 	/**
-	 * A grouped query projects no `*` and no variable outside its keys.
+	 * A grouped query projects no `*` and no variable outside its keys; the problem, or null.
 	 *
 	 * @param list<array<string,mixed>>|null $projection The projection, null for `*`.
 	 * @param list<string>                   $keys       The grouping keys and trailing VALUES variables.
-	 * @param Token                          $at         Where to report an error.
 	 *
-	 * @return void
-	 *
-	 * @throws SparqlSyntaxException On the first broken rule.
+	 * @return string|null
 	 */
-	private function checkGrouped(?array $projection, array $keys, Token $at): void {
+	private function checkGrouped(?array $projection, array $keys): ?string {
 		if ($projection === null) {
-			throw $this->error(problem: 'SELECT * is not allowed with GROUP BY or an aggregate', at: $at);
+			return 'SELECT * is not allowed with GROUP BY or an aggregate';
 		}
 
 		foreach ($projection as $item) {
 			if ($item['expr'] === null && in_array($item['var'], $keys, true) === false) {
-				throw $this->error(problem: sprintf('?%s is projected but is not a GROUP BY key', $item['var']), at: $at);
+				return sprintf('?%s is projected but is not a GROUP BY key', $item['var']);
 			}
 		}
+
+		return null;
 	}//end checkGrouped()
 
 	/**
-	 * A SELECT expression binds no variable that is already in scope or projected before it.
+	 * A SELECT expression binds no variable already in scope or projected before it; the problem, or null.
 	 *
 	 * @param list<array<string,mixed>> $projection The projection.
 	 * @param list<string>              $bound      The variables in scope in the WHERE clause.
-	 * @param Token                     $at         Where to report an error.
 	 *
-	 * @return void
-	 *
-	 * @throws SparqlSyntaxException On the first rebinding.
+	 * @return string|null
 	 */
-	private function checkRebinds(array $projection, array $bound, Token $at): void {
+	private function checkRebinds(array $projection, array $bound): ?string {
 		foreach ($projection as $item) {
 			if ($item['expr'] !== null && in_array($item['var'], $bound, true) === true) {
-				throw $this->error(problem: sprintf('(... AS ?%s) rebinds a variable that is already in scope', $item['var']), at: $at);
+				return sprintf('(... AS ?%s) rebinds a variable that is already in scope', $item['var']);
 			}
 
 			$bound[] = $item['var'];
 		}
+
+		return null;
 	}//end checkRebinds()
 
 	/**
-	 * Refuse a trailing VALUES that names a variable a SELECT expression binds.
+	 * A trailing VALUES may not name a variable a SELECT expression binds; the problem, or null.
 	 *
 	 * @param array<string,mixed> $algebra The query's algebra.
 	 * @param array<string,mixed> $values  The VALUES node.
-	 * @param Token               $at      Where to report an error.
 	 *
-	 * @return void
-	 *
-	 * @throws SparqlSyntaxException When the VALUES names such a variable.
+	 * @return string|null
 	 *
 	 * @spec openspec/changes/sparql-endpoint/tasks.md#task-A.4
 	 */
-	public function checkTrailingValues(array $algebra, array $values, Token $at): void {
+	public function checkTrailingValues(array $algebra, array $values): ?string {
 		$clash = array_intersect($values['vars'], $this->selectedVariables(algebra: $algebra));
-		if ($clash !== []) {
-			throw $this->error(problem: sprintf('VALUES names ?%s, which a SELECT expression binds', reset($clash)), at: $at);
+		if ($clash === []) {
+			return null;
 		}
+
+		return sprintf('VALUES names ?%s, which a SELECT expression binds', reset($clash));
 	}//end checkTrailingValues()
 
 	/**
@@ -233,39 +245,4 @@ final class ScopeRules {
 		return $node;
 	}//end find()
 
-	/**
-	 * The variable names among terms, nested to any depth.
-	 *
-	 * @param mixed $value Terms or lists of terms.
-	 *
-	 * @return list<string>
-	 */
-	private function termVariables(mixed $value): array {
-		if (is_array($value) === false) {
-			return [];
-		}
-
-		if (($value['type'] ?? '') === 'var') {
-			return [$value['value']];
-		}
-
-		$names = [];
-		foreach ($value as $child) {
-			$names = array_merge($names, $this->termVariables(value: $child));
-		}
-
-		return $names;
-	}//end termVariables()
-
-	/**
-	 * A syntax error at a token.
-	 *
-	 * @param string $problem What is wrong.
-	 * @param Token  $at      The token.
-	 *
-	 * @return SparqlSyntaxException
-	 */
-	private function error(string $problem, Token $at): SparqlSyntaxException {
-		return new SparqlSyntaxException(problem: $problem, sparqlLine: $at->line, sparqlColumn: $at->column);
-	}//end error()
 }//end class

@@ -34,6 +34,22 @@ namespace OCA\OpenRegister\Service\Sparql\Parser;
 final class FilterPlacement {
 
 	/**
+	 * Collects variable names.
+	 *
+	 * @var VariableNames
+	 */
+	private readonly VariableNames $names;
+
+	/**
+	 * Build the placement.
+	 *
+	 * @spec openspec/changes/sparql-endpoint/tasks.md#task-A.4
+	 */
+	public function __construct() {
+		$this->names = new VariableNames();
+	}//end __construct()
+
+	/**
 	 * A filter over a join: each `&&` part moves onto the first BGP of the join that binds all its variables.
 	 *
 	 * @param array<string,mixed> $node The filter node.
@@ -47,13 +63,7 @@ final class FilterPlacement {
 			return $node;
 		}
 
-		$kept = [];
-		foreach (self::conjuncts(expression: $node['expr']) as $part) {
-			if ($this->placed(join: $node['pattern'], part: $part) === false) {
-				$kept[] = $part;
-			}
-		}
-
+		$kept = $this->unplaced(join: $node['pattern'], expression: $node['expr']);
 		if ($kept === []) {
 			return $node['pattern'];
 		}
@@ -61,6 +71,25 @@ final class FilterPlacement {
 		$node['expr'] = self::conjunctionOf(parts: $kept);
 		return $node;
 	}//end place()
+
+	/**
+	 * Place each `&&` part of an expression on the join where it can go; the rest is returned.
+	 *
+	 * @param array<string,mixed> $join       The join, changed in place.
+	 * @param array<string,mixed> $expression The filter expression.
+	 *
+	 * @return list<array<string,mixed>> The parts that stay on the filter.
+	 */
+	private function unplaced(array &$join, array $expression): array {
+		$kept = [];
+		foreach (self::conjuncts(expression: $expression) as $part) {
+			if ($this->placed(join: $join, part: $part) === false) {
+				$kept[] = $part;
+			}
+		}
+
+		return $kept;
+	}//end unplaced()
 
 	/**
 	 * Place a filter part on the join when it may move and a BGP binds it.
@@ -71,7 +100,7 @@ final class FilterPlacement {
 	 * @return bool Whether it was placed.
 	 */
 	private function placed(array &$join, array $part): bool {
-		return (self::placeable(expression: $part) === true && $this->pushInto(join: $join, part: $part) === true);
+		return ($this->placeable(expression: $part) === true && $this->pushInto(join: $join, part: $part) === true);
 	}//end placed()
 
 	/**
@@ -99,14 +128,14 @@ final class FilterPlacement {
 	 * @return bool Whether it was placed.
 	 */
 	private function pushInto(array &$join, array $part): bool {
-		$needed = self::variables(value: $part);
+		$needed = $this->names->in(value: $part);
 		foreach ($join['args'] as $index => $operand) {
 			$bgp = $operand;
 			if ($operand['op'] === 'filter') {
 				$bgp = $operand['pattern'];
 			}
 
-			if ($bgp['op'] === 'bgp' && array_diff($needed, self::variables(value: $bgp['triples'])) === []) {
+			if ($bgp['op'] === 'bgp' && array_diff($needed, $this->names->in(value: $bgp['triples'])) === []) {
 				$join['args'][$index] = ['op' => 'filter', 'expr' => $part, 'pattern' => $operand];
 				return true;
 			}
@@ -137,37 +166,14 @@ final class FilterPlacement {
 	 *
 	 * @return bool
 	 */
-	private static function placeable(array $expression): bool {
+	private function placeable(array $expression): bool {
 		$encoded = json_encode($expression);
 
-		if (self::variables(value: $expression) === []) {
+		if ($this->names->in(value: $expression) === []) {
 			return false;
 		}
 
 		return (str_contains((string) $encoded, '"exists"') === false && str_contains((string) $encoded, '"notexists"') === false);
 	}//end placeable()
 
-	/**
-	 * Every variable name under a value.
-	 *
-	 * @param mixed $value An expression, a triple list or any nested array.
-	 *
-	 * @return list<string>
-	 */
-	private static function variables(mixed $value): array {
-		if (is_array($value) === false) {
-			return [];
-		}
-
-		if (($value['type'] ?? '') === 'var') {
-			return [$value['value']];
-		}
-
-		$names = [];
-		foreach ($value as $child) {
-			$names = array_merge($names, self::variables(value: $child));
-		}
-
-		return array_values(array_unique($names));
-	}//end variables()
 }//end class

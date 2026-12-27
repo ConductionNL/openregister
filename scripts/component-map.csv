@@ -6693,3 +6693,4 @@ Service/Sparql/Parser/UnsupportedFeatureException.php,40,Service,Service,Service
 Service/Sparql/Parser/ScopeRules.php,183,Service,Service,Service/Sparql/Parser/ScopeRules.php,0,,Core
 Service/Sparql/Parser/PathExpansion.php,117,Service,Service,Service/Sparql/Parser/PathExpansion.php,0,,Core
 Service/Sparql/Parser/FilterPlacement.php,150,Service,Service,Service/Sparql/Parser/FilterPlacement.php,0,,Core
+Service/Sparql/Parser/VariableNames.php,52,Service,Service,Service/Sparql/Parser/VariableNames.php,0,,Core

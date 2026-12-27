@@ -131,25 +131,52 @@ final class QueryParser {
 		$this->prefixes   = [];
 		$this->fresh      = 0;
 		$this->aggregated = false;
-		$this->prologue();
 		$this->pendingProjection = null;
-		$query  = $this->queryForm();
-		$values = [];
-		if ($this->tokens->accept(value: 'VALUES') === true) {
-			$block = $this->dataBlock();
-			$this->scopeRules->checkTrailingValues(algebra: $query['algebra'], values: $block, at: $this->tokens->peek());
-			$query['algebra'] = ['op' => 'join', 'args' => [$query['algebra'], $block]];
-			$values = $block['vars'];
-		}
-
-		$this->checkPendingProjection(supplied: $values);
-
+		$this->prologue();
+		$query = $this->queryForm();
+		$query['algebra'] = $this->trailingValues(algebra: $query['algebra']);
 		if ($this->tokens->peek()->type !== TokenType::EOF) {
 			throw $this->tokens->error(expected: 'end of query');
 		}
 
 		return $query;
 	}//end parse()
+
+	/**
+	 * A trailing VALUES joined onto the query, then the projection checked with the variables it supplies.
+	 *
+	 * @param array<string,mixed> $algebra The query's algebra.
+	 *
+	 * @return array<string,mixed>
+	 */
+	private function trailingValues(array $algebra): array {
+		$supplied = [];
+		if ($this->tokens->accept(value: 'VALUES') === true) {
+			$block = $this->dataBlock();
+			$this->refuse(problem: $this->scopeRules->checkTrailingValues(algebra: $algebra, values: $block), at: $this->tokens->peek());
+			$algebra  = ['op' => 'join', 'args' => [$algebra, $block]];
+			$supplied = $block['vars'];
+		}
+
+		$this->checkPendingProjection(supplied: $supplied);
+		return $algebra;
+	}//end trailingValues()
+
+	/**
+	 * Throw a scope problem as a syntax error at a token; nothing for null.
+	 *
+	 * @param string|null $problem The problem, or null.
+	 * @param Token       $at      Where to report it.
+	 *
+	 * @return void
+	 *
+	 * @throws SparqlSyntaxException When there is a problem.
+	 */
+	private function refuse(?string $problem, Token $at): void {
+		if ($problem !== null) {
+			throw new SparqlSyntaxException(problem: $problem, sparqlLine: $at->line, sparqlColumn: $at->column);
+		}
+	}//end refuse()
 
 	/**
 	 * Parse update text into its operations, in order (REQ-SPU-001).
@@ -167,7 +194,21 @@ final class QueryParser {
 		$this->prefixes = [];
 		$this->fresh    = 0;
 		$this->labels   = [];
-		$operations     = [];
+		$operations     = $this->updateOperations();
+		if ($this->tokens->peek()->type !== TokenType::EOF) {
+			throw $this->tokens->error(expected: "';' or end of update");
+		}
+
+		return ['form' => 'UPDATE', 'operations' => $operations];
+	}//end parseUpdate()
+
+	/**
+	 * The operations of an update request, separated by `;`, each after its own prologue.
+	 *
+	 * @return list<array<string,mixed>>
+	 */
+	private function updateOperations(): array {
+		$operations = [];
 		do {
 			$this->prologue();
 			if ($this->tokens->peek()->type === TokenType::EOF) {
@@ -178,12 +219,8 @@ final class QueryParser {
 			$this->checkLabelsUnshared(operation: end($operations));
 		} while ($this->tokens->accept(value: ';') === true);
 
-		if ($this->tokens->peek()->type !== TokenType::EOF) {
-			throw $this->tokens->error(expected: "';' or end of update");
-		}
-
-		return ['form' => 'UPDATE', 'operations' => $operations];
-	}//end parseUpdate()
+		return $operations;
+	}//end updateOperations()
 
 	/**
 	 * One update operation.
@@ -405,27 +442,51 @@ final class QueryParser {
 	 * @return array<string,mixed>
 	 */
 	private function modify(): array {
-		$modify = ['op' => 'modify', 'with' => null, 'delete' => [], 'insert' => [], 'using' => []];
+		$modify = ['op' => 'modify', 'with' => null, 'delete' => [], 'insert' => []];
 		if ($this->tokens->accept(value: 'WITH') === true) {
 			$modify['with'] = $this->iri()['value'];
 		}
 
 		foreach (['DELETE' => 'delete', 'INSERT' => 'insert'] as $keyword => $key) {
 			if ($this->tokens->accept(value: $keyword) === true) {
-				$modify[$key] = $this->quadPattern();
-				$this->checkQuads(quads: $modify[$key], allowed: ['var' => true, 'bnode' => ($keyword === 'INSERT')]);
+				$modify[$key] = $this->checkedTemplate(keyword: $keyword);
 			}
 		}
 
-		while ($this->tokens->accept(value: 'USING') === true) {
-			$named = $this->tokens->accept(value: 'NAMED');
-			$modify['using'][] = ['iri' => $this->iri()['value'], 'named' => $named];
-		}
-
+		$modify['using'] = $this->usingClauses();
 		$this->tokens->expect(value: 'WHERE');
 		$modify['pattern'] = $this->groupGraphPattern();
 		return $modify;
 	}//end modify()
+
+	/**
+	 * A DELETE or INSERT template, checked: blank nodes only in an INSERT.
+	 *
+	 * @param string $keyword `DELETE` or `INSERT`, already taken.
+	 *
+	 * @return list<array{graph: array<string,mixed>|null, triple: list<array<string,mixed>>}>
+	 */
+	private function checkedTemplate(string $keyword): array {
+		$quads = $this->quadPattern();
+		$this->checkQuads(quads: $quads, allowed: ['var' => true, 'bnode' => ($keyword === 'INSERT')]);
+
+		return $quads;
+	}//end checkedTemplate()
+
+	/**
+	 * `USING NAMED? <iri>` clauses.
+	 *
+	 * @return list<array{iri: string, named: bool}>
+	 */
+	private function usingClauses(): array {
+		$using = [];
+		while ($this->tokens->accept(value: 'USING') === true) {
+			$named   = $this->tokens->accept(value: 'NAMED');
+			$using[] = ['iri' => $this->iri()['value'], 'named' => $named];
+		}
+
+		return $using;
+	}//end usingClauses()
 
 	/**
 	 * `{ triples (GRAPH g { triples })* }` as quads; a quad's graph is null in the default graph.
@@ -505,7 +566,8 @@ final class QueryParser {
 
 		$check = $this->pendingProjection;
 		$this->pendingProjection = null;
-		$this->scopeRules->checkProjection(projection: $check['projection'], scope: $check['scope'] + ['supplied' => $supplied], at: $check['at']);
+		$problem = $this->scopeRules->checkProjection(projection: $check['projection'], scope: $check['scope'] + ['supplied' => $supplied]);
+		$this->refuse(problem: $problem, at: $check['at']);
 	}//end checkPendingProjection()
 
 	/**
@@ -936,15 +998,7 @@ final class QueryParser {
 	private function groupGraphPattern(): array {
 		$this->tokens->expect(value: '{');
 		if ($this->tokens->accept(value: 'SELECT') === true) {
-			$aggregated = $this->aggregated;
-			$this->aggregated = false;
-			$outer = $this->pendingProjection;
-			$query = $this->select();
-			$this->checkPendingProjection(supplied: []);
-			$this->pendingProjection = $outer;
-			$this->aggregated = $aggregated;
-			$this->tokens->expect(value: '}');
-			return $query['algebra'];
+			return $this->subquery();
 		}
 
 		$algebra = ['op' => 'bgp', 'triples' => []];
@@ -959,6 +1013,24 @@ final class QueryParser {
 
 		return $algebra;
 	}//end groupGraphPattern()
+
+	/**
+	 * A subquery's algebra, its SELECT already taken; aggregates inside it do not group the outer query.
+	 *
+	 * @return array<string,mixed>
+	 */
+	private function subquery(): array {
+		$aggregated = $this->aggregated;
+		$outer      = $this->pendingProjection;
+		$this->aggregated = false;
+		$query = $this->select();
+		$this->checkPendingProjection(supplied: []);
+		$this->pendingProjection = $outer;
+		$this->aggregated        = $aggregated;
+		$this->tokens->expect(value: '}');
+
+		return $query['algebra'];
+	}//end subquery()
 
 	/**
 	 * One element of a group: triples, OPTIONAL, MINUS, GRAPH, SERVICE, FILTER, BIND, VALUES or a union.
@@ -1101,20 +1173,41 @@ final class QueryParser {
 			return ['op' => 'values', 'vars' => [$variable], 'rows' => $rows];
 		}
 
+		$variables = $this->variableList();
+		return ['op' => 'values', 'vars' => $variables, 'rows' => $this->dataRows(width: count($variables))];
+	}//end dataBlock()
+
+	/**
+	 * `( ?a ?b ... )`.
+	 *
+	 * @return list<string>
+	 */
+	private function variableList(): array {
 		$this->tokens->expect(value: '(');
 		$variables = [];
 		while ($this->tokens->accept(value: ')') === false) {
 			$variables[] = $this->variableName();
 		}
 
+		return $variables;
+	}//end variableList()
+
+	/**
+	 * `{ ( value ... ) ... }`, each row as wide as the variable list.
+	 *
+	 * @param int $width The number of variables.
+	 *
+	 * @return list<list<array<string,mixed>|null>>
+	 */
+	private function dataRows(int $width): array {
 		$this->tokens->expect(value: '{');
 		$rows = [];
 		while ($this->tokens->accept(value: '}') === false) {
-			$rows[] = $this->dataRow(width: count($variables));
+			$rows[] = $this->dataRow(width: $width);
 		}
 
-		return ['op' => 'values', 'vars' => $variables, 'rows' => $rows];
-	}//end dataBlock()
+		return $rows;
+	}//end dataRows()
 
 	/**
 	 * One `( value ... )` row of a VALUES block.
@@ -1507,6 +1600,15 @@ final class QueryParser {
 			}
 		}
 
+		return $this->membershipOperator();
+	}//end relationalOperator()
+
+	/**
+	 * Take IN or NOT IN.
+	 *
+	 * @return string|null `in`, `notin`, or null.
+	 */
+	private function membershipOperator(): ?string {
 		if ($this->tokens->accept(value: 'IN') === true) {
 			return 'in';
 		}
@@ -1518,7 +1620,7 @@ final class QueryParser {
 		}
 
 		return null;
-	}//end relationalOperator()
+	}//end membershipOperator()
 
 	/**
 	 * `+` and `-` over multiplicative expressions.
@@ -1658,14 +1760,24 @@ final class QueryParser {
 
 		$aggregate = ['op' => 'aggregate', 'name' => $name, 'distinct' => $distinct, 'args' => $arguments];
 		if ($this->tokens->accept(value: ';') === true) {
-			$this->tokens->expect(value: 'SEPARATOR');
-			$this->tokens->expect(value: '=');
-			$aggregate['separator'] = $this->term()['value'];
+			$aggregate['separator'] = $this->separator();
 		}
 
 		$this->tokens->expect(value: ')');
 		return $aggregate;
 	}//end aggregate()
+
+	/**
+	 * `SEPARATOR = "x"` of a GROUP_CONCAT, its `;` already taken.
+	 *
+	 * @return string
+	 */
+	private function separator(): string {
+		$this->tokens->expect(value: 'SEPARATOR');
+		$this->tokens->expect(value: '=');
+
+		return $this->term()['value'];
+	}//end separator()
 
 	/**
 	 * `( expression, ... )`, possibly empty.
@@ -1773,15 +1885,25 @@ final class QueryParser {
 			throw $this->tokens->error(expected: 'IRI');
 		}
 
-		$prefix = substr($token->value, 0, (int) strpos($token->value, ':') + 1);
+		return ['type' => 'iri', 'value' => $this->expandedName(name: $token->value)];
+	}//end iri()
+
+	/**
+	 * A prefixed name as the IRI its declared prefix stands for; the name's token is taken.
+	 *
+	 * @param string $name The prefixed name.
+	 *
+	 * @return string
+	 */
+	private function expandedName(string $name): string {
+		$prefix = substr($name, 0, (int) strpos($name, ':') + 1);
 		if (isset($this->prefixes[$prefix]) === false) {
 			throw $this->tokens->error(expected: sprintf("a declared prefix ('%s' is not declared)", $prefix));
 		}
 
 		$this->tokens->next();
-		$local = stripslashes(substr($token->value, strlen($prefix)));
-		return ['type' => 'iri', 'value' => $this->prefixes[$prefix].$local];
-	}//end iri()
+		return $this->prefixes[$prefix].stripslashes(substr($name, strlen($prefix)));
+	}//end expandedName()
 
 	/**
 	 * The value of an IRI token.

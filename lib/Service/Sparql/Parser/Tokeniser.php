@@ -42,38 +42,30 @@ final class Tokeniser {
 	private const PN_PREFIX     = '(?:\p{L}(?:[\p{L}\p{N}_.\-]*[\p{L}\p{N}_\-])?)?';
 	private const PN_LOCAL      = '(?:'.self::PN_LOCAL_CHAR.'(?:'.self::PN_LOCAL_MID.'*'.self::PN_LOCAL_CHAR.')?)?';
 
+
 	/**
 	 * Terminal patterns in the order they are tried; a null type is skipped text.
 	 *
 	 * @var list<array{0: TokenType|null, 1: string}>
 	 */
-	private readonly array $terminals;
-
-	/**
-	 * Build the terminal table.
-	 *
-	 * @spec openspec/changes/sparql-endpoint/tasks.md#task-A.1
-	 */
-	public function __construct() {
-		$this->terminals = [
-			[null, '\s+'],
-			[null, '#[^\n\r]*'],
-			[TokenType::IRI, '<([^<>"{}|^`\\\\\x00-\x20]*)>'],
-			[TokenType::STRING, "'''((?:(?:'|'')?(?:[^'\\\\]|\\\\.))*)'''"],
-			[TokenType::STRING, '"""((?:(?:"|"")?(?:[^"\\\\]|\\\\.))*)"""'],
-			[TokenType::STRING, "'((?:[^'\\\\\\n\\r]|\\\\.)*)'"],
-			[TokenType::STRING, '"((?:[^"\\\\\n\r]|\\\\.)*)"'],
-			[TokenType::LANGTAG, '@([a-zA-Z]+(?:-[a-zA-Z0-9]+)*)'],
-			[TokenType::VARIABLE, '[?$]([\p{L}\p{N}_\x{00B7}\x{0300}-\x{036F}\x{203F}-\x{2040}]+)(?!:)'],
-			[TokenType::BNODE, '_:([\p{L}\p{N}_](?:[\p{L}\p{N}_.\-]*[\p{L}\p{N}_\-])?)'],
-			[TokenType::DOUBLE, '(\d+\.\d*[eE][+-]?\d+|\.\d+[eE][+-]?\d+|\d+[eE][+-]?\d+)'],
-			[TokenType::DECIMAL, '(\d*\.\d+)'],
-			[TokenType::INTEGER, '(\d+)'],
-			[TokenType::PNAME, '('.self::PN_PREFIX.':'.self::PN_LOCAL.')'],
-			[TokenType::KEYWORD, '([A-Za-z][A-Za-z_]*)'],
-			[TokenType::PUNCT, '(\^\^|&&|\|\||!=|<=|>=|[{}()\[\];,.*+\-\/!=<>?|^])'],
-		];
-	}//end __construct()
+	private const TERMINALS = [
+		[null, '\s+'],
+		[null, '#[^\n\r]*'],
+		[TokenType::IRI, '<([^<>"{}|^`\\\\\x00-\x20]*)>'],
+		[TokenType::STRING, "'''((?:(?:'|'')?(?:[^'\\\\]|\\\\.))*)'''"],
+		[TokenType::STRING, '"""((?:(?:"|"")?(?:[^"\\\\]|\\\\.))*)"""'],
+		[TokenType::STRING, "'((?:[^'\\\\\\n\\r]|\\\\.)*)'"],
+		[TokenType::STRING, '"((?:[^"\\\\\n\r]|\\\\.)*)"'],
+		[TokenType::LANGTAG, '@([a-zA-Z]+(?:-[a-zA-Z0-9]+)*)'],
+		[TokenType::VARIABLE, '[?$]([\p{L}\p{N}_\x{00B7}\x{0300}-\x{036F}\x{203F}-\x{2040}]+)(?!:)'],
+		[TokenType::BNODE, '_:([\p{L}\p{N}_](?:[\p{L}\p{N}_.\-]*[\p{L}\p{N}_\-])?)'],
+		[TokenType::DOUBLE, '(\d+\.\d*[eE][+-]?\d+|\.\d+[eE][+-]?\d+|\d+[eE][+-]?\d+)'],
+		[TokenType::DECIMAL, '(\d*\.\d+)'],
+		[TokenType::INTEGER, '(\d+)'],
+		[TokenType::PNAME, '('.self::PN_PREFIX.':'.self::PN_LOCAL.')'],
+		[TokenType::KEYWORD, '([A-Za-z][A-Za-z_]*)'],
+		[TokenType::PUNCT, '(\^\^|&&|\|\||!=|<=|>=|[{}()\[\];,.*+\-\/!=<>?|^])'],
+	];
 
 	/**
 	 * The tokens of the text, ending with one EOF token.
@@ -114,7 +106,7 @@ final class Tokeniser {
 	 * @throws SparqlSyntaxException When no terminal matches.
 	 */
 	private function match(string $text, array $position): array {
-		foreach ($this->terminals as [$type, $pattern]) {
+		foreach (self::TERMINALS as [$type, $pattern]) {
 			if (preg_match('/\G'.$pattern.'/u', $text, $found, 0, $position['offset']) === 1) {
 				return [$type, $found[0], ($found[1] ?? $found[0])];
 			}
