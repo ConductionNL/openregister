@@ -1356,3 +1356,5 @@ pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present
 - 2026-12-27T07:22:05Z dd-7 end none reviewed ConductionNL/openregister#18186 (APPROVE); every other review claim lost: claim-lock pushes kept losing the race on the state branch, local stray locks discarded unpushed
 - 2026-12-27T07:22:05Z dd-7 run-end 40m reason:other: review claims all lost to state-branch push races; dd PAT expires 2026-12-27 stories:ConductionNL/openregister#18186
 2026-12-27T07:20:58Z dd-2 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
+2026-12-27T07:08:07Z dd-3 end ConductionNL/openregister#16984 ExpiryDeclaration slice in PR #18563; IterateNode left to dd-7 (#18531)
+- 2026-12-27T07:08:07Z dd-3 run-end 45m reason:other: time used, slice PR opened stories:ConductionNL/openregister#16984
