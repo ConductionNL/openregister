@@ -1359,6 +1359,9 @@ Files/Service/File/Sanitizer/OoxmlPackage.php,179,Files,Files,Files/Service/File
 Files/Service/File/Sanitizer/PptxSanitizer.php,123,Files,Files,Files/Service/File/Sanitizer/PptxSanitizer.php,0,,Files
 Files/Service/File/Sanitizer/SanitizerInterface.php,9,Files,Files,Files/Service/File/Sanitizer/SanitizerInterface.php,0,,Files
 Files/Service/File/Sanitizer/XlsxSanitizer.php,261,Files,Files,Files/Service/File/Sanitizer/XlsxSanitizer.php,0,,Files
+Files/Service/File/Sanitizer/XlsxHiddenSheets.php,,Files,,,,,Files
+Files/Service/File/Sanitizer/XlsxHiddenCells.php,,Files,,,,,Files
+Files/Service/File/Sanitizer/XlsxSharedStrings.php,,Files,,,,,Files
 Files/Service/File/ShareUrlBuilder.php,28,Files,Files,Files/Service/File/ShareUrlBuilder.php,0,455,Files
 Files/Service/File/TagCaller.php,147,Files,Files,Files/Service/File/TagCaller.php,0,,Files
 Files/Service/File/TagColour.php,29,Files,Files,Files/Service/File/TagColour.php,0,,Files
