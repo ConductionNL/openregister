@@ -224,7 +224,7 @@ class StateHistoryRebuildJob extends TimedJob {
 	 *
 	 * @return array{property: string, register: string, schema: string}|null The context.
 	 */
-	private function contextFor(string $objectUuid): ?array {
+	private function contextFor(string $objectUuid): array|null {
 		$row = $this->audit->findObjectActions(objectUuid: $objectUuid, options: new ActionLookupOptions(limit: 1));
 		$entry = ($row[0] ?? null);
 		if ($entry === null) {

@@ -50,11 +50,11 @@ final readonly class RuleAudience {
 	public function __construct(
 		public SchemaMapperInterface $schemaMapper,
 		public NotificationRecipientResolver $recipientResolver,
-		public ?RegisterMapperInterface $registerMapper = null,
-		public ?IConfig $config = null,
-		public ?NoteTriggerContext $notes = null,
-		public ?ReadableRecipients $readable = null,
-		public ?IUserSession $userSession = null,
+		public RegisterMapperInterface|null $registerMapper = null,
+		public IConfig|null $config = null,
+		public NoteTriggerContext|null $notes = null,
+		public ReadableRecipients|null $readable = null,
+		public IUserSession|null $userSession = null,
 	) {
 	}//end __construct()
 }//end class

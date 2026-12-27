@@ -684,29 +684,36 @@ class TransitionEngine implements LifecycleTransitionInterface, LifecycleActions
 	 * @spec openspec/specs/object-lifecycle/spec.md
 	 */
 	private function applyStaticTransition(TransitionRun $run): ObjectEntity {
-		$request = $run->request;
-		$field = $run->field();
-
-		$objectData = $request->object->getObject();
-		$currentValue = (string)($objectData[$field] ?? '');
 		$spec = $this->declaredStaticTransition(run: $run);
-		$targetState = (string)($spec['to'] ?? '');
+		$move = self::staticMove(run: $run, spec: $spec);
 
 		$objectData = $this->staticMoveData(run: $run, spec: $spec);
+		$saved      = $this->saveTransitionedData(request: $run->request, objectData: $objectData);
 
-		$saved = $this->saveTransitionedData(request: $request, objectData: $objectData);
-
-		$this->dispatchTransitioned(
-			object: $saved,
-			move: new TransitionMove(
-				action: $request->action,
-				from: $currentValue,
-				to: $targetState
-			)
-		);
+		$this->dispatchTransitioned(object: $saved, move: $move);
 
 		return $saved;
 	}//end applyStaticTransition()
+
+	/**
+	 * The move a static transition makes: the action, the state it leaves, and the declared target state.
+	 *
+	 * Read before the save, so `from` is the object's state as the caller saw it.
+	 *
+	 * @param TransitionRun        $run  The object, the requested action and the lifecycle annotation.
+	 * @param array<string, mixed> $spec The declared static transition.
+	 *
+	 * @return TransitionMove The move to announce once the object is saved.
+	 *
+	 * @spec openspec/specs/object-lifecycle/spec.md
+	 */
+	private static function staticMove(TransitionRun $run, array $spec): TransitionMove {
+		return new TransitionMove(
+			action: $run->request->action,
+			from: $run->currentState(),
+			to: (string)($spec['to'] ?? '')
+		);
+	}//end staticMove()
 
 	/**
 	 * The object data a static move saves: accepted inputs, then the lifecycle field.
@@ -750,9 +757,24 @@ class TransitionEngine implements LifecycleTransitionInterface, LifecycleActions
 	 * @throws RuntimeException When the action is undeclared or not allowed from the current state.
 	 */
 	private function declaredStaticTransition(TransitionRun $run): array {
-		$transitions  = (array)($run->annotation['transitions'] ?? []);
-		$action       = $run->request->action;
-		$currentValue = $run->currentState();
+		$spec = self::declaredTransitionSpec(run: $run);
+		self::assertLeavesCurrentState(run: $run, spec: $spec);
+
+		return $spec;
+	}//end declaredStaticTransition()
+
+	/**
+	 * The schema's declaration of the requested action in its static transition map.
+	 *
+	 * @param TransitionRun $run The requested action and the lifecycle annotation.
+	 *
+	 * @return array<string, mixed> The transition's declaration.
+	 *
+	 * @throws RuntimeException When the schema does not declare the action as a transition.
+	 */
+	private static function declaredTransitionSpec(TransitionRun $run): array {
+		$transitions = (array)($run->annotation['transitions'] ?? []);
+		$action      = $run->request->action;
 
 		if (isset($transitions[$action]) === false || is_array($transitions[$action]) === false) {
 			throw new RuntimeException(
@@ -760,20 +782,33 @@ class TransitionEngine implements LifecycleTransitionInterface, LifecycleActions
 			);
 		}
 
-		$spec = $transitions[$action];
-		$from = (array)($spec['from'] ?? []);
-		if (in_array($currentValue, $from, true) === false) {
-			throw new RuntimeException(
-				sprintf(
-					'Transition "%s" is not allowed from current state "%s".',
-					$action,
-					$currentValue
-				)
-			);
+		return $transitions[$action];
+	}//end declaredTransitionSpec()
+
+	/**
+	 * Refuse a declared transition that does not leave from the object's current state.
+	 *
+	 * @param TransitionRun        $run  The object and the requested action.
+	 * @param array<string, mixed> $spec The declared static transition.
+	 *
+	 * @return void
+	 *
+	 * @throws RuntimeException When the current state is not one of the transition's `from` states.
+	 */
+	private static function assertLeavesCurrentState(TransitionRun $run, array $spec): void {
+		$currentValue = $run->currentState();
+		if (in_array($currentValue, (array)($spec['from'] ?? []), true) === true) {
+			return;
 		}
 
-		return $spec;
-	}//end declaredStaticTransition()
+		throw new RuntimeException(
+			sprintf(
+				'Transition "%s" is not allowed from current state "%s".',
+				$run->request->action,
+				$currentValue
+			)
+		);
+	}//end assertLeavesCurrentState()
 
 	/**
 	 * Save the transitioned object data as the session user, naming the action for the listeners.
@@ -1284,20 +1319,10 @@ class TransitionEngine implements LifecycleTransitionInterface, LifecycleActions
 	 * @return array<string, mixed>
 	 */
 	private function staticActionItem(array $spec, string $language): array {
-		$requires = null;
-		$description = null;
-		if (isset($spec['requires']) === true) {
-			$requires = (string)$spec['requires'];
-		}
-
-		if (isset($spec['description']) === true) {
-			$description = $this->labelText->resolve(value: $spec['description'], language: $language);
-		}
-
 		$item = [
 			'to' => (string)($spec['to'] ?? ''),
-			'requires' => $requires,
-			'description' => $description,
+			'requires' => self::declaredRequires(spec: $spec),
+			'description' => $this->declaredDescription(spec: $spec, language: $language),
 			'inputs' => $this->publishedInputs(inputs: (array)($spec['inputs'] ?? [])),
 		];
 
@@ -1310,6 +1335,37 @@ class TransitionEngine implements LifecycleTransitionInterface, LifecycleActions
 
 		return $item;
 	}//end staticActionItem()
+
+	/**
+	 * The action a static transition requires of its caller, null when it declares none.
+	 *
+	 * @param array<string, mixed> $spec The transition's declaration.
+	 *
+	 * @return string|null
+	 */
+	private static function declaredRequires(array $spec): ?string {
+		if (isset($spec['requires']) === false) {
+			return null;
+		}
+
+		return (string)$spec['requires'];
+	}//end declaredRequires()
+
+	/**
+	 * A static transition's description in the reader's language, null when it declares none.
+	 *
+	 * @param array<string, mixed> $spec     The transition's declaration.
+	 * @param string               $language The reader's language.
+	 *
+	 * @return string|null
+	 */
+	private function declaredDescription(array $spec, string $language): ?string {
+		if (isset($spec['description']) === false) {
+			return null;
+		}
+
+		return $this->labelText->resolve(value: $spec['description'], language: $language);
+	}//end declaredDescription()
 
 	/**
 	 * In edges mode, each listed move its guard refuses the reader comes back blocked with the guard's message.
@@ -1921,26 +1977,38 @@ class TransitionEngine implements LifecycleTransitionInterface, LifecycleActions
 	 * @spec openspec/specs/object-lifecycle/spec.md
 	 */
 	private static function siblingQuery(array $graph, ObjectEntity $object): array|null {
-		$schemaSlug = (string)($graph['schema'] ?? '');
-		$parentField = (string)($graph['parentField'] ?? '');
-		if ($schemaSlug === '' || $parentField === '') {
+		if ((string)($graph['schema'] ?? '') === '' || (string)($graph['parentField'] ?? '') === '') {
 			return null;
 		}
 
+		return [
+			'filters' => self::siblingFilters(graph: $graph, object: $object),
+			'sort' => [(string)($graph['orderField'] ?? '') => 'ASC'],
+		];
+	}//end siblingQuery()
+
+	/**
+	 * The filters of the sibling read: the object's register when it has one, the graph's schema and the parent.
+	 *
+	 * @param array<string, mixed> $graph  The `graph` block off the annotation, with its schema and parent field set.
+	 * @param ObjectEntity         $object The transitioning object.
+	 *
+	 * @return array<string, mixed> The findAll filters.
+	 *
+	 * @spec openspec/specs/object-lifecycle/spec.md
+	 */
+	private static function siblingFilters(array $graph, ObjectEntity $object): array {
 		$filters = [
-			'schema' => $schemaSlug,
-			$parentField => self::parentValueOf(graph: $graph, object: $object),
+			'schema' => (string)$graph['schema'],
+			(string)$graph['parentField'] => self::parentValueOf(graph: $graph, object: $object),
 		];
 		$register = (string)$object->getRegister();
 		if ($register !== '') {
 			$filters = ['register' => $register] + $filters;
 		}
 
-		return [
-			'filters' => $filters,
-			'sort' => [(string)($graph['orderField'] ?? '') => 'ASC'],
-		];
-	}//end siblingQuery()
+		return $filters;
+	}//end siblingFilters()
 
 	/**
 	 * Keep only ObjectEntity results and re-index.
@@ -2095,13 +2163,8 @@ class TransitionEngine implements LifecycleTransitionInterface, LifecycleActions
 	 */
 	private function publishedInputs(array $inputs): array {
 		$asked     = $this->inputPresentation(inputs: $inputs);
-		$unoffered = $this->unofferedInputs(inputs: $inputs);
 		$published = [];
-		foreach ($this->normaliseDeclaredInputs(inputs: $inputs) as $field => $required) {
-			if (isset($unoffered[(string)$field]) === true) {
-				continue;
-			}
-
+		foreach ($this->offeredInputs(inputs: $inputs) as $field => $required) {
 			$published[] = array_merge(
 				[
 					'field' => (string)$field,
@@ -2113,6 +2176,27 @@ class TransitionEngine implements LifecycleTransitionInterface, LifecycleActions
 
 		return $published;
 	}//end publishedInputs()
+
+	/**
+	 * The declared inputs the available-actions response offers, with whether each is required.
+	 *
+	 * @param array<int, mixed> $inputs The transition's declared `inputs` list.
+	 *
+	 * @return array<string, bool> Field name to required, in declaration order, without the unoffered ones.
+	 *
+	 * @spec openspec/specs/object-lifecycle/spec.md
+	 */
+	private function offeredInputs(array $inputs): array {
+		$unoffered = $this->unofferedInputs(inputs: $inputs);
+		$offered   = [];
+		foreach ($this->normaliseDeclaredInputs(inputs: $inputs) as $field => $required) {
+			if (isset($unoffered[(string)$field]) === false) {
+				$offered[$field] = $required;
+			}
+		}
+
+		return $offered;
+	}//end offeredInputs()
 
 	/**
 	 * The declared inputs a move accepts but the available actions do not ask for (`offer: false`).

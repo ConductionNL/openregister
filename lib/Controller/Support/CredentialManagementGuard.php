@@ -24,8 +24,8 @@ namespace OCA\OpenRegister\Controller\Support;
 
 use OCA\OpenRegister\Controller\CredentialController;
 use OCA\OpenRegister\Db\ObjectEntity;
+use OCA\OpenRegister\Kernel\Contracts\Integrations\CredentialBrokerStoreInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
-use OCA\OpenRegister\Service\Credential\CredentialBrokerService;
 use OCA\OpenRegister\Service\WriteCause;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\JSONResponse;
@@ -100,7 +100,7 @@ final class CredentialManagementGuard {
 		try {
 			return (new WriteCause())->asLookup(fn () => $this->services->vault->objectService->find(
 				id: $id,
-				options: new ObjectFindOptions(register: CredentialBrokerService::REGISTER, schema: CredentialBrokerService::SCHEMA),
+				options: new ObjectFindOptions(register: CredentialBrokerStoreInterface::REGISTER, schema: CredentialBrokerStoreInterface::SCHEMA),
 				_rbac: false
 			));
 		} catch (Throwable $e) {

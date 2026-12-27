@@ -178,20 +178,43 @@ class LinkUpdateRun {
 	private function linkJourney(AccessLink $link, ObjectEntity $object): JourneyDefinition {
 		$journeyId = $link->journeyId();
 		$journey   = null;
-		if ($journeyId !== null
-			&& $link->allows(capability: AccessLink::CAP_EDIT) === true
-			&& $link->getSubjectType() === AccessLink::SUBJECT_OBJECT
-			&& $link->getSubjectId() === $object->getUuid()
-		) {
+		if ($journeyId !== null && self::editsObject(link: $link, object: $object) === true) {
 			$journey = $this->guard->journeyFor(object: $object, journeyId: $journeyId);
 		}
 
-		if ($journey === null || $journey->isPublished() === false || $journey->stepIds() === []) {
+		if (self::isLive(journey: $journey) === false) {
 			throw new FormSubmitRefusedException(message: $this->l10n->t('This journey does not exist.'), status: 404);
 		}
 
 		return $journey;
 	}//end linkJourney()
+
+	/**
+	 * Whether the link may edit exactly this object.
+	 *
+	 * @param AccessLink   $link   The access link.
+	 * @param ObjectEntity $object The object the link is used on.
+	 *
+	 * @return bool
+	 */
+	private static function editsObject(AccessLink $link, ObjectEntity $object): bool {
+		return $link->allows(capability: AccessLink::CAP_EDIT) === true
+			&& $link->getSubjectType() === AccessLink::SUBJECT_OBJECT
+			&& $link->getSubjectId() === $object->getUuid();
+	}//end editsObject()
+
+	/**
+	 * Whether a journey exists, is published and has steps.
+	 *
+	 * @param JourneyDefinition|null $journey The journey, or null.
+	 *
+	 * @return bool
+	 *
+	 * @psalm-assert-if-true JourneyDefinition $journey
+	 */
+	private static function isLive(?JourneyDefinition $journey): bool {
+		return $journey !== null && $journey->isPublished() === true && $journey->stepIds() !== [];
+	}//end isLive()
 
 	/**
 	 * Every field name the journey declares, over all its steps.

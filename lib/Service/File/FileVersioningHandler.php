@@ -369,7 +369,7 @@ class FileVersioningHandler {
 	 *
 	 * @return array{manager: object, versions: iterable<object>}|null
 	 */
-	private function backendVersions(File $file): ?array {
+	private function backendVersions(File $file): array|null {
 		// IVersionManager is an interface: class_exists() alone is always false for it.
 		if (interface_exists('OCA\Files_Versions\Versions\IVersionManager') === false
 			&& class_exists('OCA\Files_Versions\Versions\IVersionManager') === false

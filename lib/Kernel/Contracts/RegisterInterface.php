@@ -83,61 +83,11 @@ use JsonSerializable;
  * @method array|null getDeck()
  * @method void setDeck(?array $deck)
  */
-interface RegisterInterface extends JsonSerializable, RegisterMagicMappingInterface {
-
-	/**
-	 * Get the schemas data
-	 *
-	 * @return array The schemas data or empty array if null
-	 */
-	public function getSchemas(): array;
-
-	/**
-	 * Set the schemas data
-	 *
-	 * @param array|string $schemas Array of schema IDs or JSON string
-	 *
-	 * @return static Returns self for method chaining
-	 */
-	public function setSchemas($schemas): static;
-
-	/**
-	 * Record that a schema belongs to this register.
-	 *
-	 * The `schemas` list is a BOUNDARY since register-scoped slug resolution
-	 * landed: a slug it does not carry is refused with
-	 * {@see \OCA\OpenRegister\Exception\SchemaNotInRegisterException}. A boundary
-	 * that nothing maintains is worse than none — a write addressed by numeric id
-	 * lands while the matching slug read 404s.
-	 *
-	 * Additive and idempotent. Existing entries are preserved VERBATIM: a
-	 * normalising rewrite would silently drop a non-numeric legacy entry, and that
-	 * is data loss rather than cleanup. Repair of an existing list belongs to
-	 * `occ openregister:registers:relink-schemas`.
-	 *
-	 * Mutates the entity only; the caller persists it, so the register's own RBAC
-	 * and cross-tenant checks stay on the mapper where they already are.
-	 *
-	 * @param int $schemaId The schema id to record.
-	 *
-	 * @return bool True when the list gained the id, false when it already had it.
-	 *
-	 * @spec openspec/specs/register-scoped-slug-resolution/spec.md
-	 */
-	public function addSchemaId(int $schemaId): bool;
-
-	/**
-	 * Whether the register's `schemas` list holds the schema id.
-	 *
-	 * Only the list's values are ids; its positions are not matched.
-	 *
-	 * @param int $schemaId The schema id.
-	 *
-	 * @return bool True when the list holds the id.
-	 *
-	 * @spec openspec/specs/magic-table-reads/spec.md
-	 */
-	public function listsSchema(int $schemaId): bool;
+interface RegisterInterface extends
+	JsonSerializable,
+	RegisterMagicMappingInterface,
+	RegisterSchemaListInterface,
+	RegisterLanguagesInterface {
 
 	/**
 	 * Get JSON fields from the entity
@@ -197,25 +147,6 @@ interface RegisterInterface extends JsonSerializable, RegisterMagicMappingInterf
 	 * @psalm-param   array<Configuration> $configurations
 	 */
 	public function isManagedByConfiguration(array $configurations): bool;
-
-	/**
-	 * Get the default language for this register.
-	 *
-	 * The default language is the first element in the languages array.
-	 * Falls back to 'nl' if no languages are configured.
-	 *
-	 * @return string The default language code (BCP 47)
-	 */
-	public function getDefaultLanguage(): string;
-
-	/**
-	 * Check if a language is available for this register.
-	 *
-	 * @param string $language The language code to check
-	 *
-	 * @return bool True if the language is available
-	 */
-	public function hasLanguage(string $language): bool;
 
 	/**
 	 * Get configuration settings.

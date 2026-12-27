@@ -29,6 +29,7 @@ use OCA\OpenRegister\Event\RegisterUpdatedEvent;
 use OCA\OpenRegister\Event\SchemaCreatedEvent;
 use OCA\OpenRegister\Event\SchemaDeletedEvent;
 use OCA\OpenRegister\Event\SchemaUpdatedEvent;
+use OCA\OpenRegister\Listener\NotificationsAnnotationInstallListener;
 use OCA\OpenRegister\Notifications\Listener\ActivityEventListener;
 use OCA\OpenRegister\Notifications\Listener\GraphQLSubscriptionListener;
 use OCA\OpenRegister\Notifications\Listener\NotificationDedupeAnnotationSyncListener;
@@ -168,4 +169,18 @@ final class NotificationsListenerRegistrar {
 		$context->registerEventListener(SchemaUpdatedEvent::class, ActivityEventListener::class);
 		$context->registerEventListener(SchemaDeletedEvent::class, ActivityEventListener::class);
 	}//end activity()
+
+	/**
+	 * The webhook installer for `x-openregister-notifications` entries with `webhook.persistent: true`, on schema save.
+	 *
+	 * @param IRegistrationContext $context The registration context.
+	 *
+	 * @return void
+	 *
+	 * @spec exclude Container wiring; the listener carries its own spec.
+	 */
+	public static function annotationInstall(IRegistrationContext $context): void {
+		$context->registerEventListener(SchemaCreatedEvent::class, NotificationsAnnotationInstallListener::class);
+		$context->registerEventListener(SchemaUpdatedEvent::class, NotificationsAnnotationInstallListener::class);
+	}//end annotationInstall()
 }//end class
