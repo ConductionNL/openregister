@@ -63,6 +63,8 @@ class DraftPromotionStore {
 	 * @return ObjectEntity The saved object.
 	 *
 	 * @throws Throwable What the save refuses with (validation, hooks).
+	 *
+	 * @spec openspec/specs/content-versioning/spec.md#requirement-drafts-must-be-promotable-to-published-version
 	 */
 	public function save(DraftAccess $access, array $merged): ObjectEntity {
 		$object = $access->object;
@@ -82,6 +84,8 @@ class DraftPromotionStore {
 	 * @param array<string, mixed> $context What the promotion entry records.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/content-versioning/spec.md#requirement-drafts-must-be-promotable-to-published-version
 	 */
 	public function recordPromotion(ObjectEntity $saved, array $context): void {
 		$this->writes->auditTrails->recordObjectEvent(
@@ -95,6 +99,8 @@ class DraftPromotionStore {
 	 * @param DraftVersion $draft The draft.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/content-versioning/spec.md#requirement-drafts-must-be-promotable-to-published-version
 	 */
 	public function deleteDraft(DraftVersion $draft): void {
 		$this->writes->draftVersions->delete(entity: $draft);
@@ -112,6 +118,8 @@ class DraftPromotionStore {
 	 * @return ObjectEntity The saved object.
 	 *
 	 * @throws Throwable What the writes refuse with.
+	 *
+	 * @spec openspec/specs/content-versioning/spec.md#requirement-drafts-must-be-promotable-to-published-version
 	 */
 	public function inTransaction(callable $work): ObjectEntity {
 		$this->writes->db->beginTransaction();
@@ -136,6 +144,8 @@ class DraftPromotionStore {
 	 * @param string       $version The version.
 	 *
 	 * @return ObjectEntity|null
+	 *
+	 * @spec openspec/specs/content-versioning/spec.md#requirement-drafts-must-be-promotable-to-published-version
 	 */
 	public function objectAtVersion(ObjectEntity $object, string $version): ?ObjectEntity {
 		try {

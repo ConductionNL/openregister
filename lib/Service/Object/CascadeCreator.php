@@ -64,6 +64,8 @@ class CascadeCreator {
 	 *
 	 * @throws NotAuthorizedException When the caller may not create objects in the target schema.
 	 * @throws Exception When the save fails.
+	 *
+	 * @spec openspec/specs/linked-entity-types/spec.md
 	 */
 	public function create(array $objectData, CascadeTarget $target): ?string {
 		$schema = $this->cascadeSchema(definition: $target->definition());
