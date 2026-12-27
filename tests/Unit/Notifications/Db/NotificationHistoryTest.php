@@ -85,4 +85,14 @@ class NotificationHistoryTest extends TestCase {
 		$serialized = $entity->jsonSerialize();
 		$this->assertNull($serialized['dispatchedAt']);
 	}
+
+	public function testJsonSerializeKeepsItsKeysInTheirDocumentedOrder(): void {
+		$this->assertSame(
+			[
+				'id', 'ruleId', 'schemaId', 'registerId', 'objectUuid', 'channel', 'recipient', 'subject', 'status', 'errorMessage', 'locale',
+				'dispatchedAt', 'readAt', 'read', 'subjectType', 'subjectId', 'snoozedUntil', 'archivedAt', 'eventId', 'inUnreadList',
+			],
+			array_keys(array: (new NotificationHistory())->jsonSerialize())
+		);
+	}
 }

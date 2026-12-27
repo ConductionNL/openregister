@@ -26,6 +26,8 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Controller;
 
+use OCA\OpenRegister\Db\RegisterSchema;
+use OCA\OpenRegister\Db\MagicMapper\MagicIdentifierFind;
 use OCA\OpenRegister\Controller\Support\CalculationsControllerServices;
 use OCA\OpenRegister\Db\MagicMapper\MagicTableRowReaderInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
@@ -274,10 +276,9 @@ class CalculationsController extends Controller {
 	private function readableObject(array $target): array {
 		$register = $this->schemaCatalog->registers()->find($target['register'], _rbac: true, _multitenancy: true);
 		$schema = $this->schemaCatalog->schemas()->find($target['schema'], _rbac: true, _multitenancy: true);
-		$object = $this->objectMapper->findInRegisterSchemaTable(
-			identifier: $target['objectId'],
-			register: $register,
-			schema: $schema,
+		$object = $this->objectMapper->findInTable(
+			table: new RegisterSchema(register: $register, schema: $schema),
+			find: new MagicIdentifierFind(identifier: $target['objectId']),
 			_rbac: true,
 			_multitenancy: true
 		);

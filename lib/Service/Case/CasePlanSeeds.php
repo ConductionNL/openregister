@@ -84,7 +84,19 @@ class CasePlanSeeds implements CasePlanSeedInterface {
 			app: $app
 		);
 
-		$created = array_fill_keys(array_map('strval', $result['created']), '');
+		return $this->realisingTasks(caseUuid: $caseUuid, createdKeys: $result['created']);
+	}//end realise()
+
+	/**
+	 * The task realising each created item, '' for an item not realised by a task.
+	 *
+	 * @param string            $caseUuid    The object.
+	 * @param array<int, mixed> $createdKeys The keys of the items just created.
+	 *
+	 * @return array<string, string> Created item key => realising task uuid, '' when none.
+	 */
+	private function realisingTasks(string $caseUuid, array $createdKeys): array {
+		$created = array_fill_keys(array_map('strval', $createdKeys), '');
 		foreach ($this->items->findByObject(objectUuid: $caseUuid) as $item) {
 			$key = (string) $item->getItemKey();
 			if (array_key_exists($key, $created) === true && $item->getRealisationKind() === CaseItem::REALISATION_TASK) {
@@ -93,7 +105,7 @@ class CasePlanSeeds implements CasePlanSeedInterface {
 		}
 
 		return $created;
-	}//end realise()
+	}//end realisingTasks()
 
 	/**
 	 * Which of these item keys still have their item on the case.

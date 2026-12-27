@@ -72,15 +72,29 @@ final class TransparencyReportFields {
 				$name = $defaults->$field;
 			}
 
-			if (preg_match('/^(@self\.)?[A-Za-z_][A-Za-z0-9_]*$/', $name) !== 1) {
-				throw new InvalidArgumentException('`'.$param.'` must be a property name or @self.<column>');
-			}
-
-			$names[$field] = $name;
+			$names[$field] = self::checkedName(param: $param, name: $name);
 		}
 
 		return new self(category: $names['category'], published: $names['published'], deadline: $names['deadline'], title: $names['title']);
 	}//end fromParams()
+
+	/**
+	 * A field name, refused unless it is a property name or `@self.<column>`.
+	 *
+	 * @param string $param The parameter it came from, for the refusal.
+	 * @param string $name  The name.
+	 *
+	 * @return string The name.
+	 *
+	 * @throws InvalidArgumentException When the name is neither.
+	 */
+	private static function checkedName(string $param, string $name): string {
+		if (preg_match('/^(@self\.)?[A-Za-z_][A-Za-z0-9_]*$/', $name) !== 1) {
+			throw new InvalidArgumentException('`'.$param.'` must be a property name or @self.<column>');
+		}
+
+		return $name;
+	}//end checkedName()
 
 	/**
 	 * The fields the report reads.
