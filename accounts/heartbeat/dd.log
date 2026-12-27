@@ -1375,3 +1375,6 @@ pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present
 - 2026-12-27T09:49:29Z dd-1 run-end 35m reason:other: reviews and coverage slices done, wrap-up stories:ConductionNL/decidiq#3238,ConductionNL/decidiq#3269
 2026-12-27T09:49:17Z dd-6 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 - 2026-12-27T09:56:18Z dd-7 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-27T10:01:18Z dd-2 end ConductionNL/openregister#17024 check:strict run on main: all clean except phpmd (390 inherited, FlowMapper CBO 14); archive as draft #18627; QUESTION posted, needs-ruben, released. Reviews: #17345 FIXED (main merge reverted features.json), #18598 APPROVE
+- 2026-12-27T10:01:18Z dd-2 run-end 41m reason:other: story waits on Ruben's answer, next review too large for the time left stories:ConductionNL/openregister#17024,ConductionNL/openregister#17345,ConductionNL/openregister#18598
+- 2026-12-27T10:03:08Z dd-8 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
