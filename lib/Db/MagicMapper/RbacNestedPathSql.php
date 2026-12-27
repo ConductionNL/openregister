@@ -64,21 +64,33 @@ final class RbacNestedPathSql {
 		}
 
 		$column = $columnPrefix . $this->dialect->quotedColumn(columnName: (new RuleColumns())->columnOf(key: $path->root));
+		return $this->predicate(at: new NestedColumnRef(path: $path, column: $column), value: $value);
+	}//end condition()
+
+	/**
+	 * The predicate of a supported condition: absent for null, equal for a string, else every operator.
+	 *
+	 * @param NestedColumnRef $at    The path and its column.
+	 * @param mixed           $value The condition as written in the rule.
+	 *
+	 * @return string The predicate.
+	 */
+	private function predicate(NestedColumnRef $at, mixed $value): string {
 		if ($value === null) {
-			return 'NOT '.$this->present(path: $path, column: $column);
+			return 'NOT '.$this->present(path: $at->path, column: $at->column);
 		}
 
 		if (is_string($value) === true) {
-			return $this->equality(at: new NestedColumnRef(path: $path, column: $column), term: new RbacOperatorTerm(operator: '$eq', operand: $value));
+			return $this->equality(at: $at, term: new RbacOperatorTerm(operator: '$eq', operand: $value));
 		}
 
 		$terms = [];
 		foreach ($value as $operator => $operand) {
-			$terms[] = $this->operator(at: new NestedColumnRef(path: $path, column: $column), term: new RbacOperatorTerm(operator: $operator, operand: $operand));
+			$terms[] = $this->operator(at: $at, term: new RbacOperatorTerm(operator: $operator, operand: $operand));
 		}
 
 		return (string)RbacMatchSql::joined(terms: $terms, glue: ' AND ');
-	}//end condition()
+	}//end predicate()
 
 	/**
 	 * One supported operator, mirroring {@see \OCA\OpenRegister\Service\OperatorEvaluator} on find.
