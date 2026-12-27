@@ -75,18 +75,42 @@ final class ObjectTransientFields {
 	 * @return array<string, mixed> The array with every set transient field merged in.
 	 */
 	public function merge(array $objectArray, array $fields, ?array $unreadCounts): array {
+		return $this->withUnreadCounts(objectArray: $this->withFields(objectArray: $objectArray, fields: $fields), unreadCounts: $unreadCounts);
+	}//end merge()
+
+	/**
+	 * The array with every transient field that is set.
+	 *
+	 * @param array<string, mixed> $objectArray The array built so far.
+	 * @param array<string, mixed> $fields      Transient field values, null when not rendered.
+	 *
+	 * @return array<string, mixed> The array with the set fields merged in.
+	 */
+	private function withFields(array $objectArray, array $fields): array {
 		foreach ($fields as $key => $value) {
 			if ($value !== null) {
 				$objectArray[$key] = $value;
 			}
 		}
 
-		// The tab badges, as one map. Omitted when there is nothing to badge,
-		// because an empty map and "no badges here" are the same claim.
+		return $objectArray;
+	}//end withFields()
+
+	/**
+	 * The array with the tab badges as one map, omitted when there is nothing to badge.
+	 *
+	 * An empty map and "no badges here" are the same claim.
+	 *
+	 * @param array<string, mixed>    $objectArray  The array built so far.
+	 * @param array<string, int>|null $unreadCounts The tab badge counts.
+	 *
+	 * @return array<string, mixed> The array, with `unreadCounts` when there is something to show.
+	 */
+	private function withUnreadCounts(array $objectArray, ?array $unreadCounts): array {
 		if ($unreadCounts !== null && $unreadCounts !== []) {
 			$objectArray['unreadCounts'] = $unreadCounts;
 		}
 
 		return $objectArray;
-	}//end merge()
+	}//end withUnreadCounts()
 }//end class

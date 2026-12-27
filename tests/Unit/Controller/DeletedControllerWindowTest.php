@@ -279,7 +279,7 @@ final class DeletedControllerWindowTest extends TestCase {
 		);
 		$this->recorder->method('recordDestruction')->willReturn([]);
 
-		$response = $this->controller->destroy('zaak-100');
+		$response = DeletedControllerFactory::destructionOf($this->controller)->destroy('zaak-100');
 		$body = $response->getData();
 
 		self::assertSame(409, $response->getStatus());
@@ -324,7 +324,7 @@ final class DeletedControllerWindowTest extends TestCase {
 				}
 			);
 
-		$response = $this->controller->destroy('zaak-100');
+		$response = DeletedControllerFactory::destructionOf($this->controller)->destroy('zaak-100');
 
 		self::assertSame(200, $response->getStatus());
 		self::assertSame(4, $response->getData()['destruction']['destroyedTotal']);
@@ -355,7 +355,7 @@ final class DeletedControllerWindowTest extends TestCase {
 		// object it describes no longer resolves.
 		$this->objectMapper->expects(self::never())->method('find');
 
-		$response = $this->controller->destructionRecord('zaak-100');
+		$response = DeletedControllerFactory::destructionOf($this->controller)->destructionRecord('zaak-100');
 
 		self::assertSame(200, $response->getStatus());
 		self::assertSame(1, $response->getData()['total']);
@@ -404,7 +404,7 @@ final class DeletedControllerWindowTest extends TestCase {
 			}
 		);
 
-		$response = $this->controller->destructionPreview('zaak-100');
+		$response = DeletedControllerFactory::destructionOf($this->controller)->destructionPreview('zaak-100');
 		$body = $response->getData();
 
 		self::assertSame(200, $response->getStatus());

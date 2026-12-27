@@ -530,22 +530,6 @@ class View extends Entity implements JsonSerializable, ViewInterface {
 	}//end getManagedByConfigurationFormatted()
 
 	/**
-	 * The fields hydrate() sets, each with the value it takes when the input leaves it out.
-	 */
-	private const HYDRATE_DEFAULTS = [
-		'uuid'         => null,
-		'name'         => null,
-		'description'  => null,
-		'owner'        => null,
-		'isPublic'     => false,
-		'isDefault'    => false,
-		'query'        => [],
-		'presentation' => null,
-		'sharedWith'   => [],
-		'favoredBy'    => [],
-	];
-
-	/**
 	 * Hydrate the entity from an array
 	 *
 	 * Populates entity properties from an array

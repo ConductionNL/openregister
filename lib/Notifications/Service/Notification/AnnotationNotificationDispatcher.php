@@ -669,7 +669,7 @@ class AnnotationNotificationDispatcher implements NotificationRuleDispatcherInte
 	private function narrowToNoteReaders(RuleFiring $firing): void {
 		$uids     = $this->noteContext()->withoutAuthor(uids: $firing->recipients, context: $firing->context);
 		$uids     = $this->noteContext()->withinAudience(uids: $uids, context: $firing->context);
-		$readable = $this->audience->readable;
+		$readable = $this->audience->noteReach->readable;
 		if ($readable === null) {
 			$this->logger->warning(sprintf('[AnnotationNotificationDispatcher] rule="%s" noteAdded without a read check reaches nobody', $firing->ruleId));
 			$firing->recipients = [];
@@ -685,7 +685,7 @@ class AnnotationNotificationDispatcher implements NotificationRuleDispatcherInte
 	 * @return NoteTriggerContext
 	 */
 	private function noteContext(): NoteTriggerContext {
-		return ($this->audience->notes ?? new NoteTriggerContext(logger: $this->logger));
+		return ($this->audience->noteReach->notes ?? new NoteTriggerContext(logger: $this->logger));
 	}//end noteContext()
 
 	/**
@@ -816,7 +816,7 @@ class AnnotationNotificationDispatcher implements NotificationRuleDispatcherInte
 	 * @spec openspec/specs/notificatie-engine/spec.md#requirement-a-recipient-entry-may-leave-out-the-user-who-caused-the-event
 	 */
 	private function actorUid(): ?string {
-		return $this->audience->userSession?->getUser()?->getUID();
+		return $this->audience->context->userSession?->getUser()?->getUID();
 	}//end actorUid()
 
 	/**
@@ -2608,12 +2608,12 @@ class AnnotationNotificationDispatcher implements NotificationRuleDispatcherInte
 	 * @spec openspec/specs/notificatie-engine/spec.md
 	 */
 	private function resolveUserLocale(string $uid): ?string {
-		if ($this->audience->config === null) {
+		if ($this->audience->context->config === null) {
 			return null;
 		}
 
 		try {
-			$raw = self::storedLanguage(config: $this->audience->config, uid: $uid);
+			$raw = self::storedLanguage(config: $this->audience->context->config, uid: $uid);
 		} catch (\Throwable $e) {
 			return null;
 		}
@@ -2697,11 +2697,11 @@ class AnnotationNotificationDispatcher implements NotificationRuleDispatcherInte
 	 */
 	private function objectRegister(ObjectEntity $object): ?Register {
 		$registerId = $object->getRegister();
-		if ($this->audience->registerMapper === null || $registerId === null || (string)$registerId === '') {
+		if ($this->audience->context->registerMapper === null || $registerId === null || (string)$registerId === '') {
 			return null;
 		}
 
-		return $this->audience->registerMapper->find($registerId, _rbac: false, _multitenancy: false);
+		return $this->audience->context->registerMapper->find($registerId, _rbac: false, _multitenancy: false);
 	}//end objectRegister()
 
 	/**
