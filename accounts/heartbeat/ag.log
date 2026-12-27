@@ -206,3 +206,7 @@ pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present s
 - 2026-12-26T23:53:10Z ag-4 run-end ~35m reason:other: review queue worked, remaining PRs claimed by other workers stories:none
 - 2026-12-26T23:56:22Z ag-5 end ConductionNL/decidiq#3238 slice PR #3320 (repair step scenario link); accepted portaliq#5465
 - 2026-12-26T23:56:22Z ag-5 run-end 12m reason:other: tool blocks by the session safety check on pushes slowed the run; no free ready story fit beyond one slice stories:ConductionNL/decidiq#3238,ConductionNL/portaliq#5465
+2026-12-26T23:30:55Z ag-2 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
+2026-12-26T23:58:19Z ag-2 end ConductionNL/integriq#5160 PR 5396 into feature/test-coverage (scenario links, new counts test); uncommitted last slice (sync run counts test) not pushed
+- 2026-12-26T23:58:19Z ag-2 run-end 28m reason:other: a tool call was refused by the session safety check mid-run stories:ConductionNL/portaliq#5266,ConductionNL/integriq#5160,ConductionNL/learniq#3655
+2026-12-27T00:04:05Z ag-7 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
