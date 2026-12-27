@@ -1025,3 +1025,4 @@ pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=prese
 - 2026-12-27T18:02:38Z rc-1 run-end 45m reason:other: review queue empty and remaining thematiq scenarios need browser tests stories:ConductionNL/thematiq#3757,ConductionNL/keepiq#2512
 2026-12-27T18:06:21Z rc-6 end ConductionNL/versioniq#1207 slice api-contract PR #1292; openregister#17232 set needs-ruben
 - 2026-12-27T18:06:21Z rc-6 run-end 33m reason:other: 5 min short of 45; slice done, no further buildable item picked stories:ConductionNL/versioniq#1207
+2026-12-27T18:10:01Z rc-7 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
