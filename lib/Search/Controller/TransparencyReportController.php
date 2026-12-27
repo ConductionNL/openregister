@@ -32,15 +32,13 @@ namespace OCA\OpenRegister\Search\Controller;
 
 use OCA\OpenRegister\Kernel\Contracts\AppIdentity;
 use OCA\OpenRegister\Search\Controller\Support\ReportGenerationFailures;
-use OCA\OpenRegister\Search\Service\Reporting\ReportRenderService;
-use OCA\OpenRegister\Search\Service\Reporting\TransparencyComplianceReport;
+use OCA\OpenRegister\Search\Controller\Support\TransparencyReportAnswers;
 use OCA\OpenRegister\Search\Service\Reporting\TransparencyReportFields;
 use OCA\OpenRegister\Search\Service\Reporting\TransparencyReportRequest;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http\DataDownloadResponse;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IRequest;
-use OCP\IURLGenerator;
 use Psr\Log\LoggerInterface;
 
 /**
@@ -66,17 +64,13 @@ class TransparencyReportController extends Controller {
 	/**
 	 * Constructor.
 	 *
-	 * @param IRequest            $request The current request.
-	 * @param TransparencyComplianceReport $report  Judges the documents and builds the answers.
-	 * @param ReportRenderService $render  Writes the annual report.
-	 * @param IURLGenerator       $urls    Builds each document's reference.
-	 * @param LoggerInterface     $logger  Logs an unexpected failure.
+	 * @param IRequest                  $request The current request.
+	 * @param TransparencyReportAnswers $answers Builds the answer in the asked format.
+	 * @param LoggerInterface           $logger  Logs an unexpected failure.
 	 */
 	public function __construct(
 		IRequest $request,
-		private readonly TransparencyComplianceReport $report,
-		private readonly ReportRenderService $render,
-		private readonly IURLGenerator $urls,
+		private readonly TransparencyReportAnswers $answers,
 		LoggerInterface $logger,
 	) {
 		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
@@ -143,52 +137,6 @@ class TransparencyReportController extends Controller {
 			return $this->failures->badRequest(message: '`format` must be one of json, plooi, '.implode(', ', self::REPORT_FORMATS));
 		}
 
-		return $this->answer(request: $request, format: $format);
+		return $this->answers->answer(request: $request, format: $format);
 	}//end checkedAnswer()
-
-	/**
-	 * The answer in the asked format, already checked to be a known one.
-	 *
-	 * @param TransparencyReportRequest $request The register, schema, year, field names and today.
-	 * @param string                    $format  The format.
-	 *
-	 * @return JSONResponse|DataDownloadResponse
-	 */
-	private function answer(TransparencyReportRequest $request, string $format): JSONResponse|DataDownloadResponse {
-		if ($format === 'json') {
-			return new JSONResponse($this->report->compliance(request: $request));
-		}
-
-		if ($format === 'plooi') {
-			return $this->plooiDownload(request: $request);
-		}
-
-		$content = $this->report->annualContent(request: $request);
-		$rendered = $this->render->renderContent(content: $content, format: $format);
-
-		return new DataDownloadResponse(data: $rendered['bytes'], filename: $rendered['filename'], contentType: $rendered['mime']);
-	}//end answer()
-
-	/**
-	 * The publication package as a JSON download, each document referenced by its object URL.
-	 *
-	 * @param TransparencyReportRequest $request The register, schema, year, field names and today.
-	 *
-	 * @return DataDownloadResponse
-	 */
-	private function plooiDownload(TransparencyReportRequest $request): DataDownloadResponse {
-		$package = $this->report->publicationPackage(
-			request: $request,
-			reference: fn (string $reg, string $sch, string $id): string => $this->urls->linkToRouteAbsolute(
-				AppIdentity::APP_ID.'.objects.show',
-				['register' => $reg, 'schema' => $sch, 'id' => $id]
-			)
-		);
-
-		return new DataDownloadResponse(
-			data: (string)json_encode($package, (JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE)),
-			filename: sprintf('woo-publicatie_%s_%d.json', $package['register'], $request->year),
-			contentType: 'application/json'
-		);
-	}//end plooiDownload()
 }//end class

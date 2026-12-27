@@ -72,6 +72,19 @@ final class NocoDbCellValue
             return null;
         }
 
+        return $this->typed(raw: $raw, type: $type);
+    }//end of()
+
+    /**
+     * One non-empty cell as a neutral value, by its column type.
+     *
+     * @param mixed  $raw  The cell, neither null nor an empty string.
+     * @param string $type The column type.
+     *
+     * @return mixed
+     */
+    private function typed(mixed $raw, string $type): mixed
+    {
         if (in_array($type, self::LINKS, true) === true) {
             return $this->linkIds(raw: $raw);
         }
@@ -90,7 +103,7 @@ final class NocoDbCellValue
             'Checkbox' => (bool) $raw,
             default => $raw,
         };
-    }//end of()
+    }//end typed()
 
     /**
      * The linked row ids of a link cell: one record object or a list of them; a bare count is no link.

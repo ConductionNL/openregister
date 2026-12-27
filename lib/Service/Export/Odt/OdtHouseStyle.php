@@ -80,6 +80,26 @@ final class OdtHouseStyle {
 	}//end fonts()
 
 	/**
+	 * The logo and font files this style embeds, as ODT package parts.
+	 *
+	 * @return array<string, string> Part path => bytes; empty when the style embeds nothing.
+	 *
+	 * @spec openspec/specs/export-pdf-format/spec.md#requirement-a-pdf-export-carries-the-organisations-house-style
+	 */
+	public function packageParts(): array {
+		$parts = [];
+		if ($this->logo !== null) {
+			$parts[$this->logo->packagePath()] = $this->logo->bytes;
+		}
+
+		foreach ($this->fonts() as $font) {
+			$parts[$font->packagePath()] = $font->bytes;
+		}
+
+		return $parts;
+	}//end packageParts()
+
+	/**
 	 * A style with the fonts added per role, or the style unchanged when there are none.
 	 *
 	 * A font goes to the role it was read for; a role without a font keeps the

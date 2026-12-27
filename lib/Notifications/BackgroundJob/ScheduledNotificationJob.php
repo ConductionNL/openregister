@@ -59,7 +59,6 @@ final class ScheduledNotificationJob extends TimedJob {
 	 * @param ScheduledObjectSources        $sources      Schemas, objects and the filter evaluator.
 	 * @param ScheduledNotificationDelivery $delivery     Dispatcher, dedup state, app config and logger.
 	 * @param ICacheFactory                 $cacheFactory Distributed cache factory.
-	 * @param ScheduledFireFingerprint|null $fingerprints Watched fields and fingerprints of a fire.
 	 *
 	 * @return void
 	 */
@@ -68,7 +67,6 @@ final class ScheduledNotificationJob extends TimedJob {
 		ScheduledObjectSources $sources,
 		ScheduledNotificationDelivery $delivery,
 		ICacheFactory $cacheFactory,
-		?ScheduledFireFingerprint $fingerprints=null,
 	) {
 		parent::__construct(time: $time);
 		$this->setInterval(seconds: 60);
@@ -83,7 +81,7 @@ final class ScheduledNotificationJob extends TimedJob {
 		$ruleRun        = new ScheduledRuleRun(
 			sources: $sources,
 			delivery: $delivery,
-			fingerprints: ($fingerprints ?? new ScheduledFireFingerprint()),
+			fingerprints: new ScheduledFireFingerprint(),
 			dispatch: new ScheduledDedupedDispatch(delivery: $delivery)
 		);
 		$this->scanPass = new ScheduledScanPass(

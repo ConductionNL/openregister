@@ -22,7 +22,7 @@ namespace OCA\OpenRegister\Tests\Unit\Service\UserMigration;
 
 use DateTimeImmutable;
 use OCA\OpenRegister\Kernel\Contracts\Notifications\ObjectFollowsInterface;
-use OCA\OpenRegister\Search\Db\View;
+use OCA\OpenRegister\Kernel\Contracts\Search\PersonalViewsInterface;
 use OCA\OpenRegister\Service\UserMigration\PersonalStateExport;
 use OCA\OpenRegister\Service\UserMigration\PersonalStateReader;
 use OCA\OpenRegister\Service\UserMigration\PersonalStateStores;
@@ -41,10 +41,11 @@ final class PersonalStateExportTest extends TestCase {
 	 *
 	 * @param PersonalStateReader $reader The reader to export from.
 	 * @param array               $follows The user's watches.
+	 * @param array               $views   The user's views, as the view store reads them.
 	 *
 	 * @return PersonalStateExport
 	 */
-	private function export(PersonalStateReader $reader, array $follows=[]): PersonalStateExport {
+	private function export(PersonalStateReader $reader, array $follows=[], array $views=[]): PersonalStateExport {
 		$slugs = [RegisterReferences::REGISTER => ['3' => 'zaken'], RegisterReferences::SCHEMA => ['9' => 'zaak']];
 		$references = $this->createMock(RegisterReferences::class);
 		$references->method('portable')->willReturnCallback(
@@ -53,7 +54,10 @@ final class PersonalStateExportTest extends TestCase {
 		$watchers = $this->createMock(ObjectFollowsInterface::class);
 		$watchers->method('followsOf')->with('alice')->willReturn($follows);
 
-		return new PersonalStateExport(stores: new PersonalStateStores(reader: $reader, references: $references, follows: $watchers));
+		$owned = $this->createMock(PersonalViewsInterface::class);
+		$owned->method('ownedBy')->with('alice')->willReturn($views);
+
+		return new PersonalStateExport(stores: new PersonalStateStores(reader: $reader, references: $references, follows: $watchers, views: $owned));
 	}//end export()
 
 	/**
@@ -62,11 +66,8 @@ final class PersonalStateExportTest extends TestCase {
 	 * @return void
 	 */
 	public function testRegistersAndSchemasAreWrittenBySlug(): void {
-		$view = new View();
-		$view->setName('Open zaken');
-		$view->setQuery(['registers' => [3], 'schemas' => ['9', 'unknown'], 'term' => 'x']);
+		$view = ['name' => 'Open zaken', 'description' => null, 'isDefault' => false, 'query' => ['registers' => [3], 'schemas' => ['9', 'unknown'], 'term' => 'x'], 'presentation' => null];
 		$reader = $this->createMock(PersonalStateReader::class);
-		$reader->method('ownedViews')->willReturn([$view]);
 		$reader->method('feedTokens')->willReturn([]);
 		$reader->method('timelineEntries')->willReturn(
 			[['objectUuid' => 'o-1', 'register' => 3, 'schema' => 9, 'kind' => 'note', 'visibility' => 'private', 'message' => 'm', 'created' => new DateTimeImmutable('2026-12-01T10:00:00+00:00')]]
@@ -75,7 +76,7 @@ final class PersonalStateExportTest extends TestCase {
 		$reader->method('recents')->willReturn([]);
 		$reader->method('notificationPreferences')->willReturn([]);
 
-		$items = $this->export(reader: $reader, follows: [['objectUuid' => 'o-2', 'register' => 3, 'schema' => 9, 'notify' => false]])->collect(uid: 'alice');
+		$items = $this->export(reader: $reader, follows: [['objectUuid' => 'o-2', 'register' => 3, 'schema' => 9, 'notify' => false]], views: [$view])->collect(uid: 'alice');
 
 		$this->assertSame(['registers' => ['zaken'], 'schemas' => ['zaak', 'unknown'], 'term' => 'x'], $items['views'][0]['query']);
 		$this->assertSame(['objectUuid' => 'o-2', 'register' => 'zaken', 'schema' => 'zaak', 'notify' => false], $items['watches'][0]);
@@ -90,7 +91,6 @@ final class PersonalStateExportTest extends TestCase {
 	 */
 	public function testASchemaFeedTokenIsScopedBySlug(): void {
 		$reader = $this->createMock(PersonalStateReader::class);
-		$reader->method('ownedViews')->willReturn([]);
 		$reader->method('feedTokens')->willReturn(
 			[['label' => 'Agenda', 'scopeType' => 'schema', 'scopeId' => '9', 'createdAt' => new DateTimeImmutable('2026-12-02T08:00:00+00:00'), 'expiresAt' => null, 'revokedAt' => null, 'lastReadAt' => null]]
 		);

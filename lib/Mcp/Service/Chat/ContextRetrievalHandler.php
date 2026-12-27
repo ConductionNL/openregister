@@ -49,7 +49,6 @@ use OCA\OpenRegister\Search\Service\Vectorization\SemanticSearchRequest;
  * @copyright 2024 Conduction B.V.
  * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
  *
- * @SuppressWarnings(PHPMD.ExcessiveClassComplexity) Complex RAG context retrieval with multiple search strategies
  */
 class ContextRetrievalHandler {
 

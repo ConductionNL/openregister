@@ -23,7 +23,6 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Service\UserMigration;
 
 use DateTimeInterface;
-use OCA\OpenRegister\Search\Db\View;
 
 /**
  * Reads the user's views, watches, feed tokens, notes, timeline entries, recents and
@@ -56,7 +55,7 @@ final class PersonalStateExport {
 	public function collect(string $uid): array {
 		$reader = $this->stores->reader;
 		return [
-			'views' => array_map(fn (View $view): array => $this->portableView(view: $view), $reader->ownedViews(userId: $uid)),
+			'views' => array_map(fn (array $view): array => $this->portableView(view: $view), $this->stores->views->ownedBy(userId: $uid)),
 			'watches' => array_map(fn (array $watch): array => $this->portableWatch(watch: $watch), $this->stores->follows->followsOf(userId: $uid)),
 			'feedTokens' => array_map(fn (array $token): array => $this->portableFeedToken(token: $token), $reader->feedTokens(userId: $uid)),
 			'notes' => $reader->notes(userId: $uid),
@@ -69,17 +68,17 @@ final class PersonalStateExport {
 	/**
 	 * A view as the export holds it.
 	 *
-	 * @param View $view The view.
+	 * @param array<string, mixed> $view The view's name, description, default flag, query and presentation.
 	 *
 	 * @return array<string, mixed>
 	 */
-	private function portableView(View $view): array {
+	private function portableView(array $view): array {
 		return [
-			'name' => $view->getName(),
-			'description' => $view->getDescription(),
-			'isDefault' => $view->getIsDefault(),
-			'query' => $this->portableQuery(query: ($view->getQuery() ?? [])),
-			'presentation' => $view->getPresentation(),
+			'name' => $view['name'],
+			'description' => $view['description'],
+			'isDefault' => $view['isDefault'],
+			'query' => $this->portableQuery(query: ($view['query'] ?? [])),
+			'presentation' => $view['presentation'],
 		];
 	}//end portableView()
 

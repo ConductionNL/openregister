@@ -12,6 +12,7 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Flow;
 use OCA\OpenRegister\Db\FlowRun;
 use OCA\OpenRegister\Service\Flow\FlowDirectNodeCall;
 use OCA\OpenRegister\Service\Flow\FlowRunGuard;
+use OCA\OpenRegister\Service\Flow\FlowRunPass;
 use OCA\OpenRegister\Service\Flow\FlowRunStartBuilder;
 use OCA\OpenRegister\Service\Flow\FlowStepHistory;
 use OCA\OpenRegister\Service\Flow\RegistryStepDispatcher;
@@ -49,7 +50,7 @@ class FlowDirectNodeCallTest extends TestCase {
 			->willReturn([['json' => ['done' => true]]]);
 		$run = $this->aRun();
 
-		$this->call($dispatcher)->invoke(run: $run, subject: $subject, step: ['type' => 'noop'], guard: $this->createMock(FlowRunGuard::class), context: ['k' => 'v']);
+		$this->call($dispatcher)->invoke(pinned: new FlowRunPass(run: $run, flow: [], subject: $subject), step: ['type' => 'noop'], guard: $this->createMock(FlowRunGuard::class), context: ['k' => 'v']);
 
 		$this->assertSame(FlowRun::STATUS_COMPLETED, $run->getStatus());
 		$this->assertSame(['done' => true], $run->getItems()[0]['json']);
@@ -62,7 +63,7 @@ class FlowDirectNodeCallTest extends TestCase {
 		$dispatcher->method('dispatch')->willThrowException(new RuntimeException('step broke'));
 		$run = $this->aRun();
 
-		$this->call($dispatcher)->invoke(run: $run, subject: new stdClass(), step: ['type' => 'noop'], guard: $this->createMock(FlowRunGuard::class), context: []);
+		$this->call($dispatcher)->invoke(pinned: new FlowRunPass(run: $run, flow: [], subject: new stdClass()), step: ['type' => 'noop'], guard: $this->createMock(FlowRunGuard::class), context: []);
 
 		$this->assertSame(FlowRun::STATUS_FAILED, $run->getStatus());
 		$this->assertStringContainsString('step broke', (string)$run->getError());

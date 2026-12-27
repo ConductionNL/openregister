@@ -113,7 +113,6 @@ final class SettingsStraightThroughTest extends TestCase {
 		return new SettingsDraftGate(
 			$drafts,
 			$this->createMock(ConfigurationValueStore::class),
-			new SettingsDomainMap(),
 			$appConfig,
 			'openregister'
 		);
@@ -224,7 +223,6 @@ final class SettingsStraightThroughTest extends TestCase {
 		return new SettingsDraftGate(
 			$drafts,
 			$store,
-			new SettingsDomainMap(),
 			$appConfig,
 			'openregister'
 		);
