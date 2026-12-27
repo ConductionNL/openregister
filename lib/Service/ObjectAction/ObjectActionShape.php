@@ -65,12 +65,19 @@ final class ObjectActionShape {
 	 * @spec openspec/changes/archive/2026-12-06-object-actions-declared-and-run/specs/declared-actions/spec.md#requirement-a-declared-action-may-carry-inputs-a-precondition-surfaces-and-one-body
 	 */
 	public static function refusalsIn(array $declarations, SchemaRules $rules): array {
-		$refusals = [];
-		foreach ($declarations as $key => $definition) {
-			$refusals[$key] = self::refusals(action: new ObjectActionEntry(key: $key, definition: $definition), rules: $rules);
-		}
+		$keys = array_keys($declarations);
 
-		return $refusals;
+		return array_combine(
+			$keys,
+			array_map(
+				static fn (string $key, array $definition): array => self::refusals(
+					action: new ObjectActionEntry(key: $key, definition: $definition),
+					rules: $rules
+				),
+				$keys,
+				$declarations
+			)
+		);
 	}//end refusalsIn()
 
 	/**
