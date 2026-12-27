@@ -130,6 +130,20 @@ class ObjectReadNode extends ObjectNodeBase implements IFlowNode, ObjectReadNode
 	private const MAX_LIMIT = 1000;
 
 	/**
+	 * Resolves the run's acting identity, whose RBAC bounds the read.
+	 *
+	 * @var ObjectReadOwner
+	 */
+	private readonly ObjectReadOwner $owners;
+
+	/**
+	 * Resolves the configured register and schema.
+	 *
+	 * @var ObjectReadTarget
+	 */
+	private readonly ObjectReadTarget $targets;
+
+	/**
 	 * Constructor.
 	 *
 	 * @param ObjectNodeSources    $sources      Object reads (RBAC-enforcing) and the register and schema mappers.
@@ -141,6 +155,8 @@ class ObjectReadNode extends ObjectNodeBase implements IFlowNode, ObjectReadNode
 		private readonly IUserManager $userManager,
 		private readonly FlowNodePresentation $presentation,
 	) {
+		$this->owners  = new ObjectReadOwner(userManager: $this->userManager, presentation: $this->presentation);
+		$this->targets = new ObjectReadTarget(sources: $this->sources, presentation: $this->presentation);
 	}//end __construct()
 
 	/**
@@ -318,13 +334,13 @@ class ObjectReadNode extends ObjectNodeBase implements IFlowNode, ObjectReadNode
 	 * @throws UnexpectedValueException When the register or schema does not resolve.
 	 */
 	private function readRun(NodeInvocation $step): ObjectReadRun {
-		$owner    = $this->resolveOwner(context: $step->context);
-		$register = $this->resolveRegister(config: $step->config);
+		$owner    = $this->owners->resolve(context: $step->context);
+		$register = $this->targets->register(config: $step->config);
 		return new ObjectReadRun(
 			step: $step,
 			owner: $owner,
 			register: $register,
-			schema: $this->resolveSchema(config: $step->config, register: $register)
+			schema: $this->targets->schema(config: $step->config, register: $register)
 		);
 	}//end readRun()
 
@@ -602,187 +618,4 @@ class ObjectReadNode extends ObjectNodeBase implements IFlowNode, ObjectReadNode
 
 		return min($limit, self::MAX_LIMIT);
 	}//end limitFrom()
-
-	/**
-	 * The run's owner, whose RBAC bounds the read.
-	 *
-	 * @param array $context Run-level metadata.
-	 *
-	 * @return IUser The run owner.
-	 *
-	 * @throws RuntimeException When the run carries no resolvable owner.
-	 */
-	private function resolveOwner(array $context): IUser {
-		$uid  = $this->ownerUid(context: $context);
-		$user = $this->userManager->get($uid);
-		if ($user === null) {
-			throw new RuntimeException(
-				$this->presentation->l10n->t(
-					'This flow run\'s acting identity "%s" (runAs) is not a user account; an object read must be attributable.',
-					[$uid]
-				)
-			);
-		}
-
-		$this->assertEnabled(user: $user, uid: $uid);
-		return $user;
-	}//end resolveOwner()
-
-	/**
-	 * The run's acting identity, trimmed.
-	 *
-	 * @param array $context Run-level metadata.
-	 *
-	 * @return string The uid.
-	 *
-	 * @throws RuntimeException When the run carries no acting identity.
-	 */
-	private function ownerUid(array $context): string {
-		// `runAs`, not `triggeredBy`. The two answer different questions and
-		// this one is the ACCESS decision: `triggeredBy` records who caused the
-		// run and is provenance, while `runAs` names whose rights its steps use.
-		// For a scheduled run they differ — the cause is a schedule, the acting
-		// identity is the user the trigger declares — and reading provenance here
-		// is what made a scheduled read execute as whoever authored the flow.
-		$uid = ($context[FlowRunServiceInterface::RUN_AS_CONTEXT_KEY] ?? null);
-		if (is_string($uid) === false || trim($uid) === '') {
-			throw new RuntimeException(
-				$this->presentation->l10n->t('This flow run has no acting identity (runAs); an object read must be attributable.')
-			);
-		}
-
-		return trim($uid);
-	}//end ownerUid()
-
-	/**
-	 * Refuse a disabled acting account.
-	 *
-	 * A DISABLED account is not an identity work may proceed under, and
-	 * `IUserManager::get()` still returns one. Rights are re-resolved at the
-	 * moment work runs precisely so that a departure takes effect: a run
-	 * parked for three weeks must not resume with the rights of somebody who
-	 * has since been offboarded. Checking only for existence would let the
-	 * most common revocation there is — disabling the account — pass
-	 * unnoticed for as long as the run lives.
-	 *
-	 * @param IUser  $user The acting account.
-	 * @param string $uid  Its uid, as the run named it.
-	 *
-	 * @return void
-	 *
-	 * @throws RuntimeException When the account is disabled.
-	 */
-	private function assertEnabled(IUser $user, string $uid): void {
-		if ($user->isEnabled() === false) {
-			throw new RuntimeException(
-				$this->presentation->l10n->t(
-					'This flow run\'s acting identity "%s" (runAs) is a disabled account; an object read is refused rather than performed on their behalf.',
-					[$uid]
-				)
-			);
-		}
-	}//end assertEnabled()
-
-	/**
-	 * Resolve the configured register from a slug, uuid or id.
-	 *
-	 * @param array $config The step configuration.
-	 *
-	 * @return Register The resolved register.
-	 *
-	 * @throws UnexpectedValueException When it does not resolve.
-	 */
-	private function resolveRegister(array $config): Register {
-		$identifier = trim((string)($config['register'] ?? ''));
-
-		try {
-			return $this->sources->registers->find(id: $identifier, _rbac: false, _multitenancy: false);
-		} catch (Throwable $e) {
-			throw new UnexpectedValueException(
-				$this->presentation->l10n->t('The register "%s" could not be resolved.', [$identifier]),
-				0,
-				$e
-			);
-		}
-
-	}//end resolveRegister()
-
-	/**
-	 * Resolve the configured schema, preferring the register's own schemas.
-	 *
-	 * A bare slug is only unique WITHIN a register. Resolving it globally lets
-	 * a generic slug (`order`, `task`, `lock`) land on another app's schema
-	 * that happens to share it — the same reasoning as `ObjectWriteNode`.
-	 *
-	 * @param array $config The step configuration.
-	 * @param Register $register The already-resolved register.
-	 *
-	 * @return Schema The resolved schema.
-	 *
-	 * @throws UnexpectedValueException When it does not resolve.
-	 */
-	private function resolveSchema(array $config, Register $register): Schema {
-		$identifier = trim((string)($config['schema'] ?? ''));
-
-		// Refusing beats resolving globally on the READ side too, and for a reason
-		// that is easy to miss: a global match here does not usually return foreign
-		// data, it returns NOTHING — the wrongly-resolved schema has no table under
-		// this register. An empty result set is indistinguishable from "this
-		// register holds no objects", so the flow would report success over a
-		// silently unreachable dataset.
-		if (is_numeric($identifier) === false) {
-			return $this->schemaInRegister(identifier: $identifier, register: $register);
-		}
-
-		return $this->schemaById(identifier: $identifier);
-
-	}//end resolveSchema()
-
-	/**
-	 * Resolve a schema slug among the register's own schemas only.
-	 *
-	 * @param string   $identifier The schema slug.
-	 * @param Register $register   The resolved register.
-	 *
-	 * @return Schema
-	 *
-	 * @throws SchemaNotInRegisterException When the register holds no schema with that slug.
-	 */
-	private function schemaInRegister(string $identifier, Register $register): Schema {
-		$registerSchemaIds = (array)($register->getSchemas());
-		$scoped            = $this->sources->schemas->findBySlugInIds(slug: $identifier, schemaIds: $registerSchemaIds);
-		if ($scoped !== null) {
-			return $scoped;
-		}
-
-		throw new SchemaNotInRegisterException(
-			schemaSlug: $identifier,
-			registerId: $register->getId(),
-			registerSlug: $register->getSlug(),
-			candidatesElsewhere: $this->sources->schemas->countBySlug(slug: $identifier),
-			registerSchemaCount: count($registerSchemaIds)
-		);
-	}//end schemaInRegister()
-
-	/**
-	 * Resolve a schema by its numeric id.
-	 *
-	 * @param string $identifier The schema id.
-	 *
-	 * @return Schema
-	 *
-	 * @throws UnexpectedValueException When it does not resolve.
-	 */
-	private function schemaById(string $identifier): Schema {
-		try {
-			return $this->sources->schemas->find(id: $identifier, _rbac: false, _multitenancy: false);
-		} catch (Throwable $e) {
-			throw new UnexpectedValueException(
-				$this->presentation->l10n->t('The schema "%s" could not be resolved.', [$identifier]),
-				0,
-				$e
-			);
-		}
-
-	}//end schemaById()
 }//end class
