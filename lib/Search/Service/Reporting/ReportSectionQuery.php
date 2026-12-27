@@ -136,6 +136,8 @@ class ReportSectionQuery {
 	 * @param array<string, mixed> $filter  The source filter, narrowed to the period.
 	 *
 	 * @return array<int, array<string, mixed>> The groups.
+	 *
+	 @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-configurable-report-templates
 	 */
 	private function aggregateGroups(ReportSectionSource $source, array $section, array $filter): array {
 		$metric = (string)($section['metric'] ?? AggregationQuery::METRIC_COUNT);

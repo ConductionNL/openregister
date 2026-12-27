@@ -48,19 +48,52 @@ final class ReportGroupSuppression {
 			return 0;
 		}
 
-		$size = $section['minGroupSize'];
-		if (is_int($size) === false || $size < 1) {
-			throw new InvalidArgumentException('`minGroupSize` MUST be a whole number of 1 or more.');
-		}
-
-		if ($statusField !== null || $this->countsGroups(section: $section) === false) {
-			throw new InvalidArgumentException(
-				'`minGroupSize` is only valid on a plain grouped section that counts, not on a pivot, a status history, a series, a total or a metric.'
-			);
-		}
+		$size = $this->wholeNumber(value: $section['minGroupSize']);
+		$this->assertCounts(section: $section, statusField: $statusField);
 
 		return $size;
 	}//end threshold()
+
+	/**
+	 * The option as a whole number of 1 or more.
+	 *
+	 * @param mixed $value The option's value.
+	 *
+	 * @return int The size.
+	 *
+	 * @throws InvalidArgumentException When it is not a whole number of 1 or more.
+	 *
+	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-configurable-report-templates
+	 */
+	private function wholeNumber(mixed $value): int {
+		if (is_int($value) === false || $value < 1) {
+			throw new InvalidArgumentException('`minGroupSize` MUST be a whole number of 1 or more.');
+		}
+
+		return $value;
+	}//end wholeNumber()
+
+	/**
+	 * Refuse the option on a section kind that has no group size to hide.
+	 *
+	 * @param array<string, mixed> $section     The section.
+	 * @param string|null          $statusField The status-history field when the section reads one.
+	 *
+	 * @return void
+	 *
+	 * @throws InvalidArgumentException When the section cannot honour the option.
+	 *
+	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-configurable-report-templates
+	 */
+	private function assertCounts(array $section, ?string $statusField): void {
+		if ($statusField === null && $this->countsGroups(section: $section) === true) {
+			return;
+		}
+
+		throw new InvalidArgumentException(
+			'`minGroupSize` is only valid on a plain grouped section that counts, not on a pivot, a status history, a series, a total or a metric.'
+		);
+	}//end assertCounts()
 
 	/**
 	 * The groups with the figures of small groups hidden.
@@ -96,6 +129,8 @@ final class ReportGroupSuppression {
 	 * @param array<string, mixed> $section The section.
 	 *
 	 * @return bool
+	 *
+	 @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-configurable-report-templates
 	 */
 	private function countsGroups(array $section): bool {
 		$grouped = (string)($section['type'] ?? 'grouped') === 'grouped';
@@ -111,6 +146,8 @@ final class ReportGroupSuppression {
 	 * @param int                              $min    The threshold.
 	 *
 	 * @return array<int, int>
+	 *
+	 @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-configurable-report-templates
 	 */
 	private function belowThreshold(array $groups, int $min): array {
 		$hidden = [];
@@ -131,19 +168,12 @@ final class ReportGroupSuppression {
 	 * @param int                              $hidden The hidden group's position.
 	 *
 	 * @return int|null Its position, null when no other group has a count.
+	 *
+	 @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-configurable-report-templates
 	 */
 	private function smallestOther(array $groups, int $hidden): ?int {
-		$counts = [];
-		foreach ($groups as $index => $group) {
-			if ($index !== $hidden && $this->count(group: $group) > 0) {
-				$counts[$index] = $this->count(group: $group);
-			}
-		}
-
-		if ($counts === []) {
-			return null;
-		}
-
+		$counts = array_filter(array_map(fn (array $group): float => $this->count(group: $group), $groups), static fn (float $count): bool => $count > 0);
+		unset($counts[$hidden]);
 		asort($counts);
 
 		return array_key_first($counts);
@@ -155,6 +185,8 @@ final class ReportGroupSuppression {
 	 * @param array<string, mixed> $group The group.
 	 *
 	 * @return float
+	 *
+	 @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-configurable-report-templates
 	 */
 	private function count(array $group): float {
 		$value = ($group['value'] ?? 0);
