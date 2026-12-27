@@ -647,3 +647,5 @@ pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present
 2026-12-27T01:56:14Z jc-5 start
 pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
 2026-12-27T02:01:13Z jc-6 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
+2026-12-27T02:19:16Z jc-5 end ConductionNL/decidiq#3237 slice agenda-item-crud in PR 3365; opened stories decidiq#3367 and #3368; 8 reviews approved
+2026-12-27T02:19:16Z jc-5 run-end 30m reason:other: review queue empty and no free buildable story left this run; ladder reached coverage slice stories:ConductionNL/decidiq#3237
