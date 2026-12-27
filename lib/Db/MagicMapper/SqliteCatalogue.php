@@ -176,11 +176,6 @@ final class SqliteCatalogue {
 
 		[$length, $precision, $scale] = self::sizes(type: $type, declared: $declared);
 
-		$nullable = 'YES';
-		if ((int)($row['required'] ?? 0) === 1) {
-			$nullable = 'NO';
-		}
-
 		return [
 			'column_name' => (string)$row['name'],
 			'data_type' => $type,
@@ -188,10 +183,25 @@ final class SqliteCatalogue {
 			'character_maximum_length' => $length,
 			'numeric_precision' => $precision,
 			'numeric_scale' => $scale,
-			'is_nullable' => $nullable,
+			'is_nullable' => self::nullability(row: $row),
 			'column_default' => ($row['dflt_value'] ?? null),
 		];
 	}//end column()
+
+	/**
+	 * Whether a pragma row's column takes NULL, in the information-schema form.
+	 *
+	 * @param array<string, mixed> $row The pragma row.
+	 *
+	 * @return string `YES` or `NO`.
+	 */
+	private static function nullability(array $row): string {
+		if ((int)($row['required'] ?? 0) === 1) {
+			return 'NO';
+		}
+
+		return 'YES';
+	}//end nullability()
 
 	/**
 	 * The length, or the precision and scale, a declared column type carries in parentheses.
