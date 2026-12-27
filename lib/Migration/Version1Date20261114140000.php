@@ -84,17 +84,12 @@ class Version1Date20261114140000 extends TargetedMigrationStep {
 		 */
 		$schema = $schemaClosure();
 
-		foreach (self::COLUMNS as $tableName => $columns) {
+		foreach (array_keys(self::COLUMNS) as $tableName) {
 			if ($schema->hasTable($tableName) === false) {
 				continue;
 			}
 
-			$table = $schema->getTable($tableName);
-			foreach ($columns as [$columnName, $columnType, $columnOptions]) {
-				if ($table->hasColumn($columnName) === false) {
-					$table->addColumn($columnName, $columnType, $columnOptions);
-				}
-			}
+			$this->addMissingColumns(schema: $schema, tableName: $tableName);
 
 			$output->info('Harvest-for-apps columns present on ' . $tableName);
 		}
@@ -103,6 +98,23 @@ class Version1Date20261114140000 extends TargetedMigrationStep {
 
 		return $schema;
 	}//end changeTargetedSchema()
+
+	/**
+	 * Add the columns of one table that it lacks, in order.
+	 *
+	 * @param ISchemaWrapper $schema    The schema, with the table.
+	 * @param string         $tableName The table, a key of COLUMNS.
+	 *
+	 * @return void
+	 */
+	private function addMissingColumns(ISchemaWrapper $schema, string $tableName): void {
+		$table = $schema->getTable($tableName);
+		foreach (self::COLUMNS[$tableName] as [$columnName, $columnType, $columnOptions]) {
+			if ($table->hasColumn($columnName) === false) {
+				$table->addColumn($columnName, $columnType, $columnOptions);
+			}
+		}
+	}//end addMissingColumns()
 
 	/**
 	 * Index the flow id (the job skips sources that have one) and the tombstone flag.
