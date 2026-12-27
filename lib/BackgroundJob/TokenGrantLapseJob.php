@@ -171,29 +171,61 @@ class TokenGrantLapseJob extends TimedJob {
 	 * @return int 1 when the holder was warned, else 0.
 	 */
 	private function notifyIfLapsing(?TokenGrant $grant, string $holder, string $name, DateTimeInterface $now): int {
-		if ($grant === null || $grant->expiresAt === null || $this->sources->validator->lapsesSoon(grant: $grant, now: $now) === false) {
+		if ($this->lapsesSoon(grant: $grant, now: $now) === false || $this->isUser(holder: $holder) === false) {
 			return 0;
 		}
 
-		if ($holder === '' || $this->sources->users->get($holder)?->getUID() !== $holder) {
-			return 0;
-		}
+		$this->sendNotice(grant: $grant, holder: $holder, name: $name, now: $now);
 
+		return 1;
+	}//end notifyIfLapsing()
+
+	/**
+	 * Tell the holder that the token's grant ends soon.
+	 *
+	 * @param TokenGrant        $grant  The grant, with an end date.
+	 * @param string            $holder The user to tell.
+	 * @param string            $name   The token's name.
+	 * @param DateTimeInterface $now    The moment of this run.
+	 *
+	 * @return void
+	 */
+	private function sendNotice(TokenGrant $grant, string $holder, string $name, DateTimeInterface $now): void {
 		$notification = $this->notifications->createNotification()
 			->setApp('openregister')
 			->setUser($holder)
 			->setObject(self::OBJECT_TYPE, $grant->tokenId)
 			->setSubject(
 				self::SUBJECT,
-				[
-					'token' => $name,
-					'endsAt' => $grant->expiresAt->format('Y-m-d'),
-					'daysLeft' => (int)$grant->daysLeft(now: $now),
-				]
+				['token' => $name, 'endsAt' => $grant->expiresAt->format('Y-m-d'), 'daysLeft' => (int)$grant->daysLeft(now: $now)]
 			);
 		$this->notifications->markProcessed($notification);
 		$this->notifications->notify($notification->setDateTime(new DateTime()));
 
-		return 1;
-	}//end notifyIfLapsing()
+	}//end sendNotice()
+
+	/**
+	 * Whether a grant has an end date that falls within the warning window.
+	 *
+	 * @param TokenGrant|null   $grant The grant, null when the token has none.
+	 * @param DateTimeInterface $now   The moment of this run.
+	 *
+	 * @return bool True when its holder should be told.
+	 *
+	 * @psalm-assert-if-true TokenGrant $grant
+	 */
+	private function lapsesSoon(?TokenGrant $grant, DateTimeInterface $now): bool {
+		return $grant !== null && $grant->expiresAt !== null && $this->sources->validator->lapsesSoon(grant: $grant, now: $now) === true;
+	}//end lapsesSoon()
+
+	/**
+	 * Whether the holder names an existing user.
+	 *
+	 * @param string $holder The user id the token belongs to.
+	 *
+	 * @return bool True for an existing user.
+	 */
+	private function isUser(string $holder): bool {
+		return $holder !== '' && $this->sources->users->get($holder)?->getUID() === $holder;
+	}//end isUser()
 }//end class

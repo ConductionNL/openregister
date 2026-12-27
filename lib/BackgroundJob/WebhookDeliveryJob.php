@@ -207,26 +207,38 @@ class WebhookDeliveryJob extends QueuedJob {
 	private function targetOf(array $argument, Webhook $webhook): ?Webhook {
 		$target = $argument['target_url'] ?? null;
 		$hasTarget = is_string($target) === true && $target !== '';
-		if ($hasTarget === false && $webhook->deliversPerTarget() === false) {
-			return $webhook;
+		if ($hasTarget !== $webhook->deliversPerTarget()) {
+			$this->logDroppedTarget(argument: $argument, webhook: $webhook);
+			return null;
 		}
 
-		if ($hasTarget === true && $webhook->deliversPerTarget() === true) {
+		if ($hasTarget === true) {
 			return $webhook->forTarget(url: $target);
 		}
 
+		return $webhook;
+	}//end targetOf()
+
+	/**
+	 * Log a delivery dropped because its target does not match the webhook.
+	 *
+	 * @param array<string, mixed> $argument Validated job arguments
+	 * @param Webhook              $webhook  The stored webhook
+	 *
+	 * @return void
+	 */
+	private function logDroppedTarget(array $argument, Webhook $webhook): void {
 		$this->logger->warning(
 			message: '[WebhookDeliveryJob] Dropped a delivery whose target does not match the webhook',
 			context: [
-				'file' => __FILE__,
-				'line' => __LINE__,
+				'file'       => __FILE__,
+				'line'       => __LINE__,
 				'webhook_id' => $argument['webhook_id'],
-				'event' => $argument['event_name'],
+				'event'      => $argument['event_name'],
 				'per_target' => $webhook->deliversPerTarget(),
 			]
 		);
-		return null;
-	}//end targetOf()
+	}//end logDroppedTarget()
 
 	/**
 	 * Build the delivery for the job's event and attempt.
