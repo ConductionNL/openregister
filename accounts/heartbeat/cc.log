@@ -172,3 +172,4 @@ pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present
 - 2026-12-27T17:35:16Z cc-3 run-end 40m reason:other: nothing left in the review queue and the remaining stories were claimed or too large for the minutes left stories:ConductionNL/launchpad#4810,ConductionNL/launchpad#4672
 2026-12-27T17:39:58Z cc-1 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-27T17:43:06Z cc-1 end ConductionNL/.github#1185 burndown measured 18/20 green, 284 open changes (coverage carried forward)
+- 2026-12-27T17:47:39Z cc-1 run-end 14m reason:other: review queue empty, ladder items were already in review; measured burndown and opened two integriq coverage slices stories:ConductionNL/.github#1185,ConductionNL/integriq#5159
