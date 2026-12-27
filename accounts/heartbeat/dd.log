@@ -1351,3 +1351,4 @@ pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present
 2026-12-27T06:55:02Z dd-1 end ConductionNL/openregister#16983 CascadeRestoreService coupling 21 to under 13 in #18515, ManualEntityService 33 to under 13 in #18556
 - 2026-12-27T06:55:02Z dd-1 run-end 43m reason:story-done-next-taken stories:ConductionNL/openregister#16983
 2026-12-27T07:02:53Z dd-8 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
+- 2026-12-27T07:14:03Z dd-1 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
