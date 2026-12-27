@@ -162,6 +162,7 @@ TTL;
 				'http://www.w3.org/ns/shacl#MinCountConstraintComponent'   => ['http://www.w3.org/ns/shacl#minCount'],
 				'http://www.w3.org/ns/shacl#MaxCountConstraintComponent'   => ['http://www.w3.org/ns/shacl#maxCount'],
 				'http://www.w3.org/ns/shacl#ClassConstraintComponent'      => ['http://www.w3.org/ns/shacl#class'],
+				'http://www.w3.org/ns/shacl#DatatypeConstraintComponent'   => ['http://www.w3.org/ns/shacl#datatype'],
 				'http://www.w3.org/ns/shacl#NodeKindConstraintComponent'   => ['http://www.w3.org/ns/shacl#nodeKind'],
 				'http://www.w3.org/ns/shacl#MinExclusiveConstraintComponent' => ['http://www.w3.org/ns/shacl#minExclusive'],
 				'http://www.w3.org/ns/shacl#MinInclusiveConstraintComponent' => ['http://www.w3.org/ns/shacl#minInclusive'],

@@ -29,6 +29,7 @@ use EasyRdf\Resource;
 use InvalidArgumentException;
 use OCA\OpenRegister\Service\Shacl\Constraint\ClassConstraint;
 use OCA\OpenRegister\Service\Shacl\Constraint\ConstraintComponent;
+use OCA\OpenRegister\Service\Shacl\Constraint\DatatypeConstraint;
 use OCA\OpenRegister\Service\Shacl\Constraint\MaxCountConstraint;
 use OCA\OpenRegister\Service\Shacl\Constraint\MaxLengthConstraint;
 use OCA\OpenRegister\Service\Shacl\Constraint\MinCountConstraint;
@@ -78,6 +79,7 @@ final class ConstraintRegistry {
 			new MinCountConstraint(),
 			new MaxCountConstraint(),
 			new ClassConstraint(),
+			new DatatypeConstraint(),
 			new NodeKindConstraint(),
 			new ValueRangeConstraint(parameter: 'minExclusive'),
 			new ValueRangeConstraint(parameter: 'minInclusive'),
