@@ -75,15 +75,8 @@ class SeedFromDirectory implements IRepairStep {
 	 */
 	#[\Override]
 	public function run(IOutput $output): void {
-		try {
-			$report = $this->importer->import();
-		} catch (Throwable $e) {
-			$output->warning('Seed directory import failed: ' . $e->getMessage());
-			return;
-		}
-
+		$report = $this->importedReport(output: $output);
 		if ($report === null) {
-			$output->info('No seed directory configured (' . SeedDirectoryInterface::CONFIG_KEY . ')');
 			return;
 		}
 
@@ -97,4 +90,26 @@ class SeedFromDirectory implements IRepairStep {
 			$output->warning('  ' . $failure['reason']);
 		}
 	}//end run()
+
+	/**
+	 * Import the seed directory, or null after saying why nothing was imported.
+	 *
+	 * @param IOutput $output The repair output.
+	 *
+	 * @return SeedOutcomeInterface|null The import's report; null when it failed or no directory is configured.
+	 */
+	private function importedReport(IOutput $output): ?SeedOutcomeInterface {
+		try {
+			$report = $this->importer->import();
+		} catch (Throwable $e) {
+			$output->warning('Seed directory import failed: ' . $e->getMessage());
+			return null;
+		}
+
+		if ($report === null) {
+			$output->info('No seed directory configured (' . SeedDirectoryInterface::CONFIG_KEY . ')');
+		}
+
+		return $report;
+	}//end importedReport()
 }//end class
