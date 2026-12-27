@@ -218,3 +218,5 @@ pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present s
 2026-12-27T00:40:23Z ag-7 end ConductionNL/pipelinq#5682 last three traits in #5888 (Closes)
 2026-12-27T00:40:23Z ag-7 end ConductionNL/pipelinq#5671 slice: 40 classes and traits in #5895; only TicketFollowerNamesListener left (waits for #5879)
 - 2026-12-27T00:40:23Z ag-7 run-end 37m reason:other: budget of the run nearly used, next item would not fit before 45m stories:ConductionNL/portaliq#5109,ConductionNL/pipelinq#5617,ConductionNL/pipelinq#5683,ConductionNL/pipelinq#5682,ConductionNL/pipelinq#5671
+- 2026-12-27T00:42:15Z ag-3 end ConductionNL/integriq#5160 two coverage-slice PRs (#5425, pdok links)
+- 2026-12-27T00:42:15Z ag-3 run-end 22m reason:other: stopped after two slices, context heavy stories:integriq#5160,launchpad#4669
