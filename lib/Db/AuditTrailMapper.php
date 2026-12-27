@@ -1208,10 +1208,7 @@ class AuditTrailMapper extends QBMapper implements AuditTrailMapperInterface, Au
 			}
 		} catch (\Throwable $e) {
 			$this->rollBackOwnRead(own: $own);
-			$this->logger->error(
-				message: '[AuditTrailMapper] Could not write the read rows of this request',
-				context: ['rows' => count($rows), 'exception' => $e]
-			);
+			$this->logUnwrittenReads(count: count($rows), error: $e);
 			return false;
 		}
 
@@ -1304,6 +1301,21 @@ class AuditTrailMapper extends QBMapper implements AuditTrailMapperInterface, Au
 			$this->db->rollBack();
 		}
 	}//end rollBackOwnRead()
+
+	/**
+	 * Log a read-row write that failed.
+	 *
+	 * @param int        $count The read rows that were not written.
+	 * @param \Throwable $error The failure.
+	 *
+	 * @return void
+	 */
+	private function logUnwrittenReads(int $count, \Throwable $error): void {
+		$this->logger->error(
+			message: '[AuditTrailMapper] Could not write the read rows of this request',
+			context: ['rows' => $count, 'exception' => $error]
+		);
+	}//end logUnwrittenReads()
 
 	/**
 	 * Fold an edit into the entry already written, when a window says to.
