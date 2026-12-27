@@ -137,6 +137,20 @@ final class NotificationRunTally {
 			return self::SKIPPED;
 		}
 
+		return self::deliveredOutcome(sent: $sent, failed: $failed, held: $held);
+	}//end outcome()
+
+	/**
+	 * The outcome of a run that was not skipped: sent when nothing failed or was held,
+	 * failed when nothing was sent or held, partial otherwise.
+	 *
+	 * @param int $sent   Recipients sent to.
+	 * @param int $failed Recipients whose delivery failed.
+	 * @param int $held   Recipients a gate held.
+	 *
+	 * @return string sent, partial or failed.
+	 */
+	private static function deliveredOutcome(int $sent, int $failed, int $held): string {
 		if ($failed === 0 && $held === 0) {
 			return self::SENT;
 		}
@@ -146,7 +160,7 @@ final class NotificationRunTally {
 		}
 
 		return self::PARTIAL;
-	}//end outcome()
+	}//end deliveredOutcome()
 
 	/**
 	 * Why a skipped run was skipped: its own reason, else the gate that held most recipients.
