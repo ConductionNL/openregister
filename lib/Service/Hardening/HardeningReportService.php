@@ -43,17 +43,15 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Hardening;
 
-use DateTimeImmutable;
 use OCA\OpenRegister\Kernel\Contracts\AddressAllowlistsInterface;
-use OCA\OpenRegister\Kernel\Contracts\Core\UploadCeilingInterface;
+use DateTimeImmutable;
+use OCA\OpenRegister\Kernel\Contracts\UploadCeilingInterface;
 
 /**
  * Builds the hardening report.
  *
  * @category Service
  * @package  OCA\OpenRegister\Service\Hardening
- *
- * @spec openspec/specs/instance-hardening/spec.md
  */
 class HardeningReportService implements HardeningReportServiceInterface {
 

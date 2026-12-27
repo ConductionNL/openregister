@@ -105,6 +105,25 @@ final class EmlRedactor {
 			html: $this->text(text: $structure->body->html)
 		);
 
+		[$attachments, $inlineImages] = $this->redactedAttachments(structure: $structure, depth: $depth);
+
+		return new AnonymisedEmlStructure(
+			headers: $this->headers(headers: $structure->headers),
+			body: $body,
+			attachments: $attachments,
+			inlineImages: $inlineImages
+		);
+	}//end redact()
+
+	/**
+	 * Every attachment redacted in order, and the redacted inline images by content id.
+	 *
+	 * @param EmlStructure $structure The parsed message.
+	 * @param int          $depth     The message's nesting depth.
+	 *
+	 * @return array{0: list<AnonymisedEmlAttachment>, 1: array<string, string>} The attachments, then the inline images.
+	 */
+	private function redactedAttachments(EmlStructure $structure, int $depth): array {
 		$attachments  = [];
 		$inlineImages = [];
 		foreach (array_values($structure->attachments) as $index => $attachment) {
@@ -115,13 +134,8 @@ final class EmlRedactor {
 			}
 		}
 
-		return new AnonymisedEmlStructure(
-			headers: $this->headers(headers: $structure->headers),
-			body: $body,
-			attachments: $attachments,
-			inlineImages: $inlineImages
-		);
-	}//end redact()
+		return [$attachments, $inlineImages];
+	}//end redactedAttachments()
 
 	/**
 	 * Apply the map to a decoded text, case-insensitively; null stays null.
@@ -169,13 +183,7 @@ final class EmlRedactor {
 	 * @return array{from: string, to: list<string>, cc: list<string>, replyTo: string, subject: string, date: string}
 	 */
 	private function headers(array $headers): array {
-		$date = ($headers['date'] ?? null);
-		$dateText = '';
-		if ($date instanceof DateTimeInterface) {
-			$dateText = $date->format('c');
-		} else if (is_string($date) === true) {
-			$dateText = $date;
-		}
+		$dateText = self::dateText(date: ($headers['date'] ?? null));
 
 		return [
 			'from' => (string)$this->text(text: (string)($headers['from'] ?? '')),
@@ -186,6 +194,25 @@ final class EmlRedactor {
 			'date' => (string)$this->text(text: $dateText),
 		];
 	}//end headers()
+
+	/**
+	 * The Date header as text: ISO 8601 for a parsed date, the raw string otherwise, empty when absent.
+	 *
+	 * @param mixed $date The parsed Date header.
+	 *
+	 * @return string
+	 */
+	private static function dateText(mixed $date): string {
+		if ($date instanceof DateTimeInterface) {
+			return $date->format('c');
+		}
+
+		if (is_string($date) === true) {
+			return $date;
+		}
+
+		return '';
+	}//end dateText()
 
 	/**
 	 * A list of header values, each redacted.
@@ -214,17 +241,8 @@ final class EmlRedactor {
 		$extension = strtolower(pathinfo($attachment->filename, PATHINFO_EXTENSION));
 
 		if (self::isMessage(mimeType: $mimeType, extension: $extension) === true) {
-			if ($attachment->nestedEml === null) {
-				return $this->unsupported(attachment: $attachment, depth: $depth, index: $index, reason: 'nested message beyond the depth cap');
-			}
-
-			return new AnonymisedEmlAttachment(
-				filename: (string)$this->text(text: $attachment->filename),
-				mimeType: $attachment->mimeType,
-				redactedContent: null,
-				unsupported: false,
-				nestedEml: $this->redact(structure: $attachment->nestedEml, depth: $depth + 1)
-			);
+			$nested = $this->nestedMessage(attachment: $attachment, depth: $depth);
+			return ($nested ?? $this->unsupported(attachment: $attachment, depth: $depth, index: $index, reason: 'nested message beyond the depth cap'));
 		}
 
 		if (self::isText(mimeType: $mimeType, extension: $extension) === true) {
@@ -237,6 +255,28 @@ final class EmlRedactor {
 
 		return $this->unsupported(attachment: $attachment, depth: $depth, index: $index, reason: 'no redactor for this format');
 	}//end attachment()
+
+	/**
+	 * An attached message, redacted one level deeper; null when the parser stopped at the depth cap and kept no message.
+	 *
+	 * @param EmlAttachment $attachment The attached message.
+	 * @param int           $depth      The depth of the message that carries it.
+	 *
+	 * @return AnonymisedEmlAttachment|null
+	 */
+	private function nestedMessage(EmlAttachment $attachment, int $depth): ?AnonymisedEmlAttachment {
+		if ($attachment->nestedEml === null) {
+			return null;
+		}
+
+		return new AnonymisedEmlAttachment(
+			filename: (string)$this->text(text: $attachment->filename),
+			mimeType: $attachment->mimeType,
+			redactedContent: null,
+			unsupported: false,
+			nestedEml: $this->redact(structure: $attachment->nestedEml, depth: $depth + 1)
+		);
+	}//end nestedMessage()
 
 	/**
 	 * Whether an attachment is a nested message.

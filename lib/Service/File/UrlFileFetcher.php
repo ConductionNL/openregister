@@ -70,7 +70,7 @@ class UrlFileFetcher implements UrlFileFetchInterface {
 	 *
 	 * @spec openspec/specs/file-actions/spec.md
 	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess) The address guard is SafeFetchUrl's static check, shared by every fetch.
+	 * @SuppressWarnings(PHPMD.StaticAccess) SafeFetchUrl::assert is the app's one shared outbound URL guard.
 	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) $strict keeps the property path's long-standing lenient contract on the same fetch.
 	 */
 	#[\Override]
@@ -109,7 +109,7 @@ class UrlFileFetcher implements UrlFileFetchInterface {
 	 *
 	 * @throws UrlFetchRefused With REFUSED_ADDRESS and the guard's reason.
 	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess) The address guard is SafeFetchUrl's static check, shared by every fetch.
+	 * @SuppressWarnings(PHPMD.StaticAccess) SafeFetchUrl::assert is the app's one shared outbound URL guard.
 	 */
 	private static function assertSafeAddress(string $url): void {
 		try {

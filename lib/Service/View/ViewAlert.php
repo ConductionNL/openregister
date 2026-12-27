@@ -212,7 +212,7 @@ final class ViewAlert implements JsonSerializable, ViewAlertInterface {
 		}
 
 		$raw = $body['alert'];
-		if ($raw === null || $raw === '' || $raw === []) {
+		if (in_array($raw, [null, '', []], true) === true) {
 			return [];
 		}
 

@@ -54,6 +54,13 @@ class RegisterReferences {
 	public const SCHEMA = 'schema';
 
 	/**
+	 * The keys of a view query that hold register and schema references, by kind.
+	 *
+	 * @var array<string, string>
+	 */
+	public const QUERY_KEYS = [self::REGISTER => 'registers', self::SCHEMA => 'schemas'];
+
+	/**
 	 * Constructor.
 	 *
 	 * @param RegisterMapperInterface $registers The registers of this instance.

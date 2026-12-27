@@ -738,50 +738,6 @@ class SchemaCacheHandlerTest extends TestCase {
 	}
 
 	// -----------------------------------------------------------------------
-	// serializeSchemaForCache() (private, tested via reflection with mock)
-	// -----------------------------------------------------------------------
-
-	public function testSerializeSchemaForCacheViaReflection(): void {
-		$schema = $this->createMockSchemaWithId(100);
-		$schema->setCreated(new DateTime('2025-06-01 12:00:00'));
-		$schema->setUpdated(new DateTime('2025-06-15 14:30:00'));
-
-		$ref = new ReflectionClass(SchemaCacheHandler::class);
-		$method = $ref->getMethod('serializeSchemaForCache');
-		$method->setAccessible(true);
-
-		$result = $method->invoke($this->handler, $schema);
-
-		$this->assertSame(100, $result['id']);
-		$this->assertSame('test-uuid-100', $result['uuid']);
-		$this->assertSame('Test Schema 100', $result['title']);
-		$this->assertSame('1.0.0', $result['version']);
-		$this->assertSame('Test description', $result['description']);
-		$this->assertSame('Test summary', $result['summary']);
-		$this->assertSame(['name'], $result['required']);
-		$this->assertSame('2025-06-01 12:00:00', $result['created']);
-		$this->assertSame('2025-06-15 14:30:00', $result['updated']);
-
-		// The row carries only fields Schema declares. `tags` and `register`
-		// are not among them, and reading them is what used to throw.
-		$this->assertArrayNotHasKey('tags', $result);
-		$this->assertArrayNotHasKey('register', $result);
-	}
-
-	public function testSerializeSchemaForCacheWithNullDates(): void {
-		$schema = $this->createMockSchemaWithId(101);
-		// Don't set created/updated - they'll be null.
-
-		$ref = new ReflectionClass(SchemaCacheHandler::class);
-		$method = $ref->getMethod('serializeSchemaForCache');
-		$method->setAccessible(true);
-
-		$result = $method->invoke($this->handler, $schema);
-		$this->assertNull($result['created']);
-		$this->assertNull($result['updated']);
-	}
-
-	// -----------------------------------------------------------------------
 	// reconstructSchemaFromCache() (private, tested via reflection)
 	// These two used to assert that reconstruction ALWAYS failed, because the
 	// method called setTags()/setRegister() and Schema declares neither

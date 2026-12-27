@@ -181,9 +181,13 @@ final class FlowTaskListenerRegistrar {
 
 		// Business-timer cancellation propagation (flow-business-timers, design
 		// D-9): a terminal task (TaskMapper, both write paths) or a terminal run
-		// (FlowRunMapper) cancels its open timers INSIDE the write that made the
-		// subject terminal, so no escalation goes out about finished work. The
-		// listener is idempotent and never deletes.
+		// (FlowRunMapper) cancels its open timers, so no escalation goes out about
+		// finished work. TaskTerminalEvent fires inside the terminal write
+		// (TaskMapper) and again right after it commits (TaskService::transactional),
+		// FlowRunTerminalEvent inside the run's own write. Registered once per
+		// event: Nextcloud calls a listener once per registration. The listener
+		// is idempotent and never deletes, and the invariant repair step counts
+		// anything a crash window leaves behind.
 		$context->registerEventListener(TaskTerminalEvent::class, FlowTimerSubjectTerminalListener::class);
 		$context->registerEventListener(FlowRunTerminalEvent::class, FlowTimerSubjectTerminalListener::class);
 
@@ -244,7 +248,7 @@ final class FlowTaskListenerRegistrar {
 	}//end registerTaskProjectionAndCaseListeners()
 
 	/**
-	 * Case item triggers and timers, and the second subscription of business-timer cancellation.
+	 * Case item triggers and timers, and the due-soon reminder.
 	 *
 	 * @param IRegistrationContext $context The registration context
 	 *
@@ -270,16 +274,6 @@ final class FlowTaskListenerRegistrar {
 		// `due-soon` action, once per deadline value, which the `taskDueSoon`
 		// notification rule delivers.
 		$context->registerEventListener(FlowTimerFiredEvent::class, TaskDueSoonListener::class);
-
-		// Business-timer cancellation propagation (flow-business-timers, design
-		// D-9): the SAME terminal event, and the run-terminal one, also cancel
-		// the subject's open business timers. TaskTerminalEvent fires right
-		// after the terminal write commits (see TaskService::transactional),
-		// FlowRunTerminalEvent inside the run's own write; the listener is
-		// idempotent and never deletes, and the invariant repair step counts
-		// anything a crash window leaves behind.
-		$context->registerEventListener(TaskTerminalEvent::class, FlowTimerSubjectTerminalListener::class);
-		$context->registerEventListener(FlowRunTerminalEvent::class, FlowTimerSubjectTerminalListener::class);
 	}//end registerCaseItemAndTimerListeners()
 
 	/**

@@ -48,8 +48,8 @@ final class RequiredWhenRefusals implements RequiredWhenRefusalsInterface {
 				continue;
 			}
 
-			$declaration = RequiredWhenDeclaration::fromProperty(property: $property, path: '/' . $name);
-			if ($declaration === null || $declaration->holds(data: $data) === false) {
+			$declaration = self::holdingDeclaration(property: $property, name: (string)$name, data: $data);
+			if ($declaration === null) {
 				continue;
 			}
 
@@ -60,4 +60,24 @@ final class RequiredWhenRefusals implements RequiredWhenRefusalsInterface {
 
 		return $refusals;
 	}//end refusalsFor()
+
+	/**
+	 * The property's required-when declaration when its condition holds for the data, else null.
+	 *
+	 * @param array<string, mixed> $property The property definition.
+	 * @param string               $name     The property name.
+	 * @param array<string, mixed> $data     The object's data.
+	 *
+	 * @return RequiredWhenDeclaration|null
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) `fromProperty()` is the value object's named constructor.
+	 */
+	private static function holdingDeclaration(array $property, string $name, array $data): RequiredWhenDeclaration|null {
+		$declaration = RequiredWhenDeclaration::fromProperty(property: $property, path: '/' . $name);
+		if ($declaration === null || $declaration->holds(data: $data) === false) {
+			return null;
+		}
+
+		return $declaration;
+	}//end holdingDeclaration()
 }//end class

@@ -147,7 +147,6 @@ class RequiredWhenListener implements IEventListener {
 	 * @param array<string, mixed> $data   Its values as they will be saved.
 	 *
 	 * @return array<int, array{property: string, message: string}> The refusals.
-	 *
 	 */
 	private function refusalsOf(ObjectEntity $object, array $data): array {
 		return $this->rules->refusalsFor(properties: $this->propertiesOf(object: $object), data: $data);
