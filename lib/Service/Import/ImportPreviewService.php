@@ -60,8 +60,6 @@ use Throwable;
  * the reader, the mapping, the validator, the match lookup and the write path
  * meet. Splitting it would put the decision in one class and the reason for
  * the decision in another.
- * @SuppressWarnings(PHPMD.ExcessiveClassComplexity) Same reason, counted a
- * second way. Two lifecycles over one record, each with its own refusals.
  * @SuppressWarnings(PHPMD.ExcessiveParameterList) Every dependency is one the
  * preview must share with the write path, which is the point: a preview that
  * resolved its own mapping or its own validator would describe an import

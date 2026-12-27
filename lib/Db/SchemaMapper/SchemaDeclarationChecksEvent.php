@@ -25,6 +25,7 @@ use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Kernel\Contracts\Core\SchemaDeclarationCheckInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\SchemaDeclarationChecksInterface;
 use OCP\EventDispatcher\Event;
+use Psr\Log\LoggerInterface;
 
 /**
  * Dispatched once by the schema mapper; each listener adds the checks of its area.
@@ -122,6 +123,28 @@ final class SchemaDeclarationChecksEvent extends Event implements SchemaDeclarat
 	public function addAt(int $position, Closure $check): void {
 		$this->add(check: new PositionedDeclarationCheck(position: $position, check: $check));
 	}//end addAt()
+
+	/**
+	 * Contribute the advisory check of an annotation another area owns, in a slot of SchemaDeclarationOrder.
+	 *
+	 * @param int                    $position The slot.
+	 * @param AdvisoryAnnotationRule $rule     The annotation key, its validation and what an ignored block means.
+	 * @param LoggerInterface        $logger   Receives the warning for an invalid block.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/runtime-schema-api/spec.md
+	 */
+	#[\Override]
+	public function addContributedAt(int $position, AdvisoryAnnotationRule $rule, LoggerInterface $logger): void {
+		$this->addAt(
+			position: $position,
+			check: static fn (Schema $schema, DiscardedAnnotations $discarded) => (new AdvisoryAnnotationChecks(
+				logger: $logger,
+				discarded: $discarded
+			))->checkContributed(schema: $schema, rule: $rule)
+		);
+	}//end addContributedAt()
 
 	/**
 	 * The contributed checks.

@@ -106,24 +106,42 @@ final class CapacityPolicy {
 		}
 
 		foreach (self::CAPACITIES as $capacity) {
-			$rule = $stored[$capacity] ?? null;
-			if (is_array($rule) === false || in_array(($rule['decision'] ?? null), ['release', 'withhold'], true) === false) {
-				continue;
-			}
-
-			$ground = trim((string) ($rule['ground'] ?? ''));
-			if ($rule['decision'] === 'withhold' && $ground === '') {
-				$ground = (string) self::DEFAULT[$capacity]['ground'];
-			}
-
-			$rules[$capacity] = ['decision' => $rule['decision'], 'ground' => null];
-			if ($ground !== '') {
-				$rules[$capacity]['ground'] = $ground;
+			$rule = self::storedRule(rule: ($stored[$capacity] ?? null), capacity: $capacity);
+			if ($rule !== null) {
+				$rules[$capacity] = $rule;
 			}
 		}
 
 		return new self(rules: $rules);
 	}//end fromStored()
+
+	/**
+	 * One capacity's stored rule, normalised, or null when it is not a valid decision.
+	 *
+	 * A withhold without a ground takes the default ground for the capacity.
+	 *
+	 * @param mixed  $rule     The stored rule.
+	 * @param string $capacity The capacity it is for.
+	 *
+	 * @return array{decision: string, ground: string|null}|null
+	 */
+	private static function storedRule(mixed $rule, string $capacity): ?array {
+		if (is_array($rule) === false || in_array(($rule['decision'] ?? null), ['release', 'withhold'], true) === false) {
+			return null;
+		}
+
+		$ground = trim((string) ($rule['ground'] ?? ''));
+		if ($rule['decision'] === 'withhold' && $ground === '') {
+			$ground = (string) self::DEFAULT[$capacity]['ground'];
+		}
+
+		$normal = ['decision' => $rule['decision'], 'ground' => null];
+		if ($ground !== '') {
+			$normal['ground'] = $ground;
+		}
+
+		return $normal;
+	}//end storedRule()
 
 	/**
 	 * Every capacity's decision and ground, as stored and read back.

@@ -24,9 +24,7 @@ namespace OCA\OpenRegister\Service\Form;
 
 use OCA\OpenRegister\Exception\FormSubmitRefusedException;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCP\IL10N;
-use Throwable;
 
 /**
  * A run of a journey with no run object of its own (decisions 179 and 180).
@@ -62,11 +60,11 @@ class JourneyRunService {
 	private const TOKEN_BYTES = 32;
 
 	/**
-	 * Commits a step whose writes repeat per list item.
+	 * Reads the journey and commits what its steps write.
 	 *
-	 * @var JourneyRepeatingCommit
+	 * @var JourneyRunStore
 	 */
-	private readonly JourneyRepeatingCommit $repeating;
+	private readonly JourneyRunStore $store;
 
 	/**
 	 * Wire the run.
@@ -82,7 +80,7 @@ class JourneyRunService {
 		private readonly LocalConditionEvaluator $conditions,
 		private readonly IL10N $l10n,
 	) {
-		$this->repeating = new JourneyRepeatingCommit(submits: $submits, objects: $objects, l10n: $l10n);
+		$this->store = new JourneyRunStore(objects: $objects, submits: $submits, l10n: $l10n);
 	}//end __construct()
 
 	/**
@@ -104,36 +102,8 @@ class JourneyRunService {
 	 * @spec openspec/changes/or-form-and-journey-registry/specs/form-and-journey-registry/spec.md#requirement-a-journey-must-declare-steps-branching-writes-and-access
 	 */
 	public function resolve(string $journeyId, FormSubmitter $submitter): JourneyDefinition {
-		$journey = new JourneyDefinition(id: $journeyId, body: $this->bodyOf(journeyId: $journeyId));
-		$access  = $journey->access();
-		if ($journey->isPublished() === false || $journey->stepIds() === [] || $access === null) {
-			throw new FormSubmitRefusedException(message: $this->l10n->t('This journey does not exist.'), status: 404);
-		}
-
-		$this->assertAccess(access: $access, submitter: $submitter);
-
-		return $journey;
+		return $this->store->resolve(journeyId: $journeyId, signedIn: self::signedIn(submitter: $submitter));
 	}//end resolve()
-
-	/**
-	 * Refuse a submitter the journey's access level does not let in.
-	 *
-	 * @param string        $access    The journey's access level.
-	 * @param FormSubmitter $submitter Who runs it.
-	 *
-	 * @return void
-	 *
-	 * @throws FormSubmitRefusedException 401 sign in first, 403 not allowed.
-	 */
-	private function assertAccess(string $access, FormSubmitter $submitter): void {
-		if ($access === 'authenticated' && self::signedIn(submitter: $submitter) === false) {
-			throw new FormSubmitRefusedException(message: $this->l10n->t('Sign in to continue this journey.'), status: 401);
-		}
-
-		if ($access === 'minTrust') {
-			throw new FormSubmitRefusedException(message: $this->l10n->t('This journey requires a verified identity.'), status: 403);
-		}
-	}//end assertAccess()
 
 	/**
 	 * Start a run: the first step and the fields it asks for.
@@ -212,7 +182,7 @@ class JourneyRunService {
 	 * @throws FormSubmitRefusedException Any refusal of the submit.
 	 */
 	private function commitStep(array $writes, JourneyStepInput $input, FormSubmitter $submitter): ?array {
-		if ($this->repeating->anyRepeats(writes: $writes) === true) {
+		if ($this->store->anyRepeats(writes: $writes) === true) {
 			return $this->commitRepeating(writes: $writes, input: $input, submitter: $submitter);
 		}
 
@@ -220,10 +190,12 @@ class JourneyRunService {
 			return null;
 		}
 
-		$scoped     = $this->scoped(journeyId: $input->journeyId, submitter: $submitter);
-		$submission = new FormSubmission(writes: $writes, payload: $input->answers, submitter: $scoped);
-
-		return $this->submits->submit(submission: $submission, idempotencyKey: $input->reference);
+		return $this->store->commit(
+			writes: $writes,
+			answers: $input->answers,
+			submitter: $this->scoped(journeyId: $input->journeyId, submitter: $submitter),
+			idempotencyKey: $input->reference
+		);
 	}//end commitStep()
 
 	/**
@@ -236,15 +208,11 @@ class JourneyRunService {
 	 * @return array<string, mixed> The bundle's and each item's outcome.
 	 */
 	private function commitRepeating(array $writes, JourneyStepInput $input, FormSubmitter $submitter): array {
-		return $this->repeating->commit(
-			step: new JourneyStepCommit(
-				journeyId: $input->journeyId,
-				stepId: $input->stepId,
-				writes: $writes,
-				answers: $input->answers,
-				submitter: $submitter->rescoped(scope: $input->journeyId, draftId: null),
-				reference: $this->presentedToken(token: ($submitter->draftId ?? $input->reference))
-			)
+		return $this->store->commitRepeating(
+			input: $input,
+			writes: $writes,
+			submitter: $submitter->rescoped(scope: $input->journeyId, draftId: null),
+			reference: $this->presentedToken(token: ($submitter->draftId ?? $input->reference))
 		);
 	}//end commitRepeating()
 
@@ -275,7 +243,7 @@ class JourneyRunService {
 		[$owner, $minted] = $this->draftOwner(submitter: $submitter, reference: $input->reference);
 
 		$scoped = $this->scoped(journeyId: $input->journeyId, submitter: $submitter, owner: $owner);
-		$draft  = $this->submits->saveDraft(submission: new FormSubmission(writes: [$destination], payload: $input->answers, submitter: $scoped));
+		$draft  = $this->store->saveDraft(destination: $destination, answers: $input->answers, submitter: $scoped);
 		if ($minted !== null) {
 			$draft['token'] = $minted;
 		}
@@ -733,24 +701,4 @@ class JourneyRunService {
 		);
 	}//end scoped()
 
-	/**
-	 * The journey object's body; empty when it cannot be read.
-	 *
-	 * @param string $journeyId The journey object's uuid.
-	 *
-	 * @return array<string, mixed> The body.
-	 */
-	private function bodyOf(string $journeyId): array {
-		try {
-			$entity = $this->objects->find(id: $journeyId, options: new ObjectFindOptions(audit: false), _rbac: false, _multitenancy: false);
-		} catch (Throwable) {
-			return [];
-		}
-
-		if ($entity === null) {
-			return [];
-		}
-
-		return $entity->getObject();
-	}//end bodyOf()
 }//end class

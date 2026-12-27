@@ -259,7 +259,8 @@ class PurgePhantomMigratedFlows implements IRepairStep {
 		$offset = 0;
 
 		while (true) {
-			$page = $this->pageAt(offset: $offset);
+			$page = $this->migratedPage(offset: $offset);
+
 			if (empty($page) === true) {
 				return;
 			}
@@ -275,18 +276,18 @@ class PurgePhantomMigratedFlows implements IRepairStep {
 	}//end migratedFlows()
 
 	/**
-	 * One page of the flows this migration could have written.
+	 * One page of the flows the migration wrote.
 	 *
 	 * @param int $offset Where the page starts.
 	 *
-	 * @return array<int, Flow> The page.
+	 * @return array The flows of that page; fewer than a page at the end.
 	 */
-	private function pageAt(int $offset): array {
+	private function migratedPage(int $offset): array {
 		return $this->flowMapper->findAllFlows(
 			selection: new FlowSelection(app: self::MIGRATED_APP),
 			query: new ListQuery(limit: self::PAGE, offset: $offset)
 		);
-	}//end pageAt()
+	}//end migratedPage()
 
 	/**
 	 * Whether this row has nothing to walk and nothing that could start it.

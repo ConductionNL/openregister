@@ -85,11 +85,11 @@ final class ConnectionHealthOptions {
 	/**
 	 * The look-back window in hours: the default when absent, else a whole number from 1 to 168.
 	 *
-	 * @param array<array-key, mixed> $options The submitted options.
+	 * @param array<mixed> $options The submitted options.
 	 *
-	 * @return int
+	 * @return int The hours.
 	 *
-	 * @throws InvalidArgumentException When it is not a whole number from 1 to 168.
+	 * @throws InvalidArgumentException When the value is not a whole number from 1 to 168.
 	 */
 	private static function lookbackHours(array $options): int {
 		$lookback = ($options['lookbackHours'] ?? self::DEFAULT_LOOKBACK_HOURS);
