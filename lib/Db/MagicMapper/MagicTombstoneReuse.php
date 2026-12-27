@@ -59,6 +59,23 @@ final class MagicTombstoneReuse {
 			return $row;
 		}
 
+		$row = self::withLeftoversCleared(stored: $stored, row: $row);
+		$row[self::METADATA_PREFIX . 'deleted'] = null;
+
+		return $row;
+	}//end rowOver()
+
+	/**
+	 * The new row with every data column the deleted row had and the new one lacks set to null.
+	 *
+	 * @param array<string, mixed> $stored The deleted stored row.
+	 * @param array<string, mixed> $row    The prepared row of the new object.
+	 *
+	 * @return array<string, mixed> The row, so no value of the deleted object survives.
+	 *
+	 * @spec openspec/changes/flow-engine-sync-readiness/specs/object-identifier-reuse/spec.md#requirement-a-soft-deleted-object-does-not-block-re-creating-its-identifier-req-fesr-030
+	 */
+	private static function withLeftoversCleared(array $stored, array $row): array {
 		$leftovers = array_diff(array_map('strval', array_keys($stored)), array_map('strval', array_keys($row)));
 		foreach ($leftovers as $column) {
 			if (str_starts_with($column, self::METADATA_PREFIX) === false) {
@@ -66,10 +83,8 @@ final class MagicTombstoneReuse {
 			}
 		}
 
-		$row[self::METADATA_PREFIX . 'deleted'] = null;
-
 		return $row;
-	}//end rowOver()
+	}//end withLeftoversCleared()
 
 	/**
 	 * Whether a stored row is soft-deleted.
