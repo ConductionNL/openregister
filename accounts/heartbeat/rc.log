@@ -622,3 +622,5 @@ pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=prese
 - 2026-12-27T01:32:57Z rc-6 run-end 32m reason:other: context kept short, review queue empty, ten coverage slices done stories:ConductionNL/portaliq#5254,ConductionNL/pipelinq#5603,ConductionNL/integriq#5398
 2026-12-27T01:34:09Z rc-2 start
 pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
+2026-12-27T01:43:00Z rc-2 end ConductionNL/learniq#3614 two coverage slices (#3693, #3695), story #3694 opened
+- 2026-12-27T01:43:00Z rc-2 run-end 15m reason:stopped-early-unreliable-clock stories:ConductionNL/learniq#3614
