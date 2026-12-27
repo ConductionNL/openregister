@@ -129,9 +129,32 @@ final class PptxSanitizer implements MetadataMaskingSanitizerInterface {
 	public function sanitizeMasked(string $sourcePath, string $destPath, MetadataMask $mask): SanitizationReport {
 		$package = $this->reader->read(path: $sourcePath);
 
-		$hiddenSlides = $this->removeHiddenSlides(package: $package);
-		$notes        = 0;
-		$comments     = 0;
+		$slides    = $this->stripSlides(package: $package);
+		$customXml = $this->common->removeCustomXml(package: $package);
+		$metadata  = $this->common->scrubMetadata(package: $package, mask: $mask);
+
+		$package->write(path: $destPath);
+
+		return new SanitizationReport(
+			revisions: new SanitizationRevisionCounts(commentsRemoved: $slides['comments']),
+			structure: new SanitizationStructureCounts(metadataFieldsScrubbed: $metadata, customXmlPartsDropped: $customXml),
+			sentinelApplied: $this->sentinel,
+			hidden: new SanitizationHiddenCounts(hiddenSlidesRemoved: $slides['hidden'], speakerNotesRemoved: $slides['notes']),
+			unmaskableFields: $mask->reported()
+		);
+	}//end sanitizeMasked()
+
+	/**
+	 * Remove the hidden slides, then every remaining slide's speaker notes and comments, then the comment authors.
+	 *
+	 * @param OoxmlPackage $package The package, changed in place.
+	 *
+	 * @return array{hidden: int, notes: int, comments: int} What was removed.
+	 */
+	private function stripSlides(OoxmlPackage $package): array {
+		$hidden   = $this->removeHiddenSlides(package: $package);
+		$notes    = 0;
+		$comments = 0;
 		foreach ($this->slideParts(package: $package) as $slide) {
 			$notes    += $this->removeSlideParts(package: $package, slide: $slide, types: ['notesSlide']);
 			$comments += $this->countComments(package: $package, slide: $slide);
@@ -139,19 +162,8 @@ final class PptxSanitizer implements MetadataMaskingSanitizerInterface {
 		}
 
 		$this->removePresentationParts(package: $package, types: ['commentAuthors', 'authors']);
-		$customXml = $this->common->removeCustomXml(package: $package);
-		$metadata  = $this->common->scrubMetadata(package: $package, mask: $mask);
-
-		$package->write(path: $destPath);
-
-		return new SanitizationReport(
-			revisions: new SanitizationRevisionCounts(commentsRemoved: $comments),
-			structure: new SanitizationStructureCounts(metadataFieldsScrubbed: $metadata, customXmlPartsDropped: $customXml),
-			sentinelApplied: $this->sentinel,
-			hidden: new SanitizationHiddenCounts(hiddenSlidesRemoved: $hiddenSlides, speakerNotesRemoved: $notes),
-			unmaskableFields: $mask->reported()
-		);
-	}//end sanitizeMasked()
+		return ['hidden' => $hidden, 'notes' => $notes, 'comments' => $comments];
+	}//end stripSlides()
 
 	/**
 	 * Remove every slide marked `show="0"`, with the parts only it used.
@@ -199,24 +211,38 @@ final class PptxSanitizer implements MetadataMaskingSanitizerInterface {
 	 * @return int The number of slides removed.
 	 */
 	private function removeHiddenEntries(OoxmlPackage $package, DOMDocument $presentation): int {
+		$hidden = $this->hiddenEntries(package: $package, presentation: $presentation);
+		foreach ($hidden as [$entry, $id, $slide]) {
+			$entry->parentNode?->removeChild($entry);
+			$package->removeRelationships(part: self::PRESENTATION, ids: [$id]);
+			$package->removeTree(name: $slide);
+		}
+
+		return count($hidden);
+	}//end removeHiddenEntries()
+
+	/**
+	 * The presentation's list entries whose slide is hidden, each with its relationship id and slide part.
+	 *
+	 * @param OoxmlPackage $package      The package.
+	 * @param DOMDocument  $presentation The presentation part.
+	 *
+	 * @return list<array{0: DOMElement, 1: string, 2: string}> Entry, relationship id and slide part.
+	 */
+	private function hiddenEntries(OoxmlPackage $package, DOMDocument $presentation): array {
 		$targets = $this->presentationTargets(package: $package);
-		$removed = 0;
+		$hidden  = [];
 		foreach (iterator_to_array($presentation->getElementsByTagNameNS(self::NS_P, 'sldId')) as $entry) {
 			assert($entry instanceof DOMElement);
 			$id    = $entry->getAttributeNS(OoxmlPackage::NS_R, 'id');
 			$slide = ($targets[$id] ?? null);
-			if ($slide === null || $this->isHidden(package: $package, slide: $slide) === false) {
-				continue;
+			if ($slide !== null && $this->isHidden(package: $package, slide: $slide) === true) {
+				$hidden[] = [$entry, $id, $slide];
 			}
-
-			$entry->parentNode?->removeChild($entry);
-			$package->removeRelationships(part: self::PRESENTATION, ids: [$id]);
-			$package->removeTree(name: $slide);
-			$removed++;
 		}
 
-		return $removed;
-	}//end removeHiddenEntries()
+		return $hidden;
+	}//end hiddenEntries()
 
 	/**
 	 * Whether a slide is hidden from the show.

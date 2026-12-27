@@ -211,48 +211,38 @@ class TableMetricSource implements MetricSourceInterface {
 
 		try {
 			return $this->counts->samples(descriptor: $descriptor, groupBy: $groupBy);
-		} catch (DbException $e) {
-			$this->onDbFailure(appId: $appId, descriptor: $descriptor, error: $e);
-			return [];
 		} catch (Throwable $e) {
-			$this->warnFailed(appId: $appId, descriptor: $descriptor, error: $e);
+			if ($this->forgetDroppedTable(failure: $e, descriptor: $descriptor) === false) {
+				$this->logger->warning(
+					message: sprintf('[AppHost\\Metrics] tableCount "%s" (app %s) failed: %s', $descriptor->name, $appId, $e->getMessage()),
+					context: ['file' => __FILE__, 'line' => __LINE__]
+				);
+			}
+
 			return [];
 		}
 	}//end countedSamples()
 
 	/**
-	 * A table dropped since a recent request saw it gets the same zero emission as a
-	 * missing table; any other database failure is logged.
+	 * Whether the count failed because its table was dropped since a recent request saw it; if so,
+	 * the table is forgotten, so the next scrape emits the same zero as for a missing table.
 	 *
-	 * @param string           $appId      The app the metric belongs to.
+	 * @param Throwable        $failure    The count's failure.
 	 * @param MetricDescriptor $descriptor The metric.
-	 * @param DbException      $error      The failure.
 	 *
-	 * @return void
+	 * @return bool
+	 *
+	 * @spec openspec/specs/apphost-observability/spec.md#requirement-declarative-metrics-execution
 	 */
-	private function onDbFailure(string $appId, MetricDescriptor $descriptor, DbException $error): void {
-		if ($error->getReason() === DbException::REASON_DATABASE_OBJECT_NOT_FOUND) {
-			$this->forgetTable(table: (string)($descriptor->source['table'] ?? ''));
-			return;
+	private function forgetDroppedTable(Throwable $failure, MetricDescriptor $descriptor): bool {
+		if (($failure instanceof DbException) === false
+			|| $failure->getReason() !== DbException::REASON_DATABASE_OBJECT_NOT_FOUND
+		) {
+			return false;
 		}
 
-		$this->warnFailed(appId: $appId, descriptor: $descriptor, error: $error);
-	}//end onDbFailure()
-
-	/**
-	 * Log a count that failed; the metric then emits nothing.
-	 *
-	 * @param string           $appId      The app the metric belongs to.
-	 * @param MetricDescriptor $descriptor The metric.
-	 * @param Throwable        $error      The failure.
-	 *
-	 * @return void
-	 */
-	private function warnFailed(string $appId, MetricDescriptor $descriptor, Throwable $error): void {
-		$this->logger->warning(
-			message: sprintf('[AppHost\\Metrics] tableCount "%s" (app %s) failed: %s', $descriptor->name, $appId, $error->getMessage()),
-			context: ['file' => __FILE__, 'line' => __LINE__]
-		);
-	}//end warnFailed()
+		$this->forgetTable(table: (string)($descriptor->source['table'] ?? ''));
+		return true;
+	}//end forgetDroppedTable()
 
 }//end class

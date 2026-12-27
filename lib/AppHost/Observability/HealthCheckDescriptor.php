@@ -148,7 +148,7 @@ final class HealthCheckDescriptor {
 		);
 
 		return new self(
-			id: self::idOf(raw: $raw, type: $type, index: $index),
+			id: self::idOf(id: $raw['id'] ?? $type . '_' . $index),
 			type: $type,
 			severity: $severity,
 			target: self::targetOf(type: $type, raw: $raw)
@@ -156,18 +156,15 @@ final class HealthCheckDescriptor {
 	}//end fromArray()
 
 	/**
-	 * The check's id: the declared one, else the type and the check's position.
+	 * A health check id, checked to be a non-empty string.
 	 *
-	 * @param array<string, mixed> $raw   The declared check.
-	 * @param string               $type  The check type.
-	 * @param int                  $index The check's position in the manifest.
+	 * @param mixed $id The declared id, or the generated default.
 	 *
 	 * @return string
 	 *
-	 * @throws ObservabilityValidationException When the declared id is not a non-empty string.
+	 * @throws ObservabilityValidationException When it is not a non-empty string.
 	 */
-	private static function idOf(array $raw, string $type, int $index): string {
-		$id = $raw['id'] ?? $type . '_' . $index;
+	private static function idOf(mixed $id): string {
 		if (is_string($id) === false || $id === '') {
 			throw new ObservabilityValidationException('Health check id must be a non-empty string.');
 		}

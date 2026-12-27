@@ -90,69 +90,59 @@ class MetricsAccessGuard {
 			return Http::STATUS_OK;
 		}
 
-		$token = self::bearerToken(header: (string)$request->getHeader('Authorization'));
-		if ($token !== null) {
-			return $this->decideByToken(appId: $appId, token: $token);
+		$credential = $this->credentialStatus(appId: $appId, request: $request);
+		if ($credential !== null) {
+			return $credential;
 		}
 
-		$ranges = $this->allowedRanges(appId: $appId);
-		if ($ranges !== []) {
-			return $this->decideByAddress(request: $request, ranges: $ranges);
-		}
-
-		return $this->decideWithoutCredentials();
-	}//end decide()
-
-	/**
-	 * The answer for a request that presents a bearer token: 200 when it matches, else 403.
-	 *
-	 * @param string $appId The app the metrics belong to.
-	 * @param string $token The presented token.
-	 *
-	 * @return int
-	 *
-	 * @spec openspec/specs/production-observability/spec.md#requirement-prometheus-metrics-endpoint
-	 */
-	private function decideByToken(string $appId, string $token): int {
-		if ($this->tokenMatches(appId: $appId, token: $token) === true) {
-			return Http::STATUS_OK;
-		}
-
-		return Http::STATUS_FORBIDDEN;
-	}//end decideByToken()
-
-	/**
-	 * The answer when the app allows address ranges: 200 from an allowed address, else 403.
-	 *
-	 * @param IRequest                    $request The request.
-	 * @param \OCP\Security\Ip\IRange[] $ranges  The allowed ranges.
-	 *
-	 * @return int
-	 *
-	 * @spec openspec/specs/production-observability/spec.md#requirement-prometheus-metrics-endpoint
-	 */
-	private function decideByAddress(IRequest $request, array $ranges): int {
-		if ($this->addressAllowed(address: (string)$request->getRemoteAddress(), ranges: $ranges) === true) {
-			return Http::STATUS_OK;
-		}
-
-		return Http::STATUS_FORBIDDEN;
-	}//end decideByAddress()
-
-	/**
-	 * The answer without admin session, token or allowed range: 403 for a signed-in user, else 401.
-	 *
-	 * @return int
-	 *
-	 * @spec openspec/specs/production-observability/spec.md#requirement-prometheus-metrics-endpoint
-	 */
-	private function decideWithoutCredentials(): int {
 		if ($this->userSession->getUser() !== null) {
 			return Http::STATUS_FORBIDDEN;
 		}
 
 		return Http::STATUS_UNAUTHORIZED;
-	}//end decideWithoutCredentials()
+	}//end decide()
+
+	/**
+	 * The answer for a request that presents a token, or comes from where the app takes scrapers;
+	 * null when it does neither.
+	 *
+	 * A presented token decides alone: a wrong token is refused even from an allowed address.
+	 *
+	 * @param string   $appId   The app whose metrics are asked for.
+	 * @param IRequest $request The request.
+	 *
+	 * @return int|null 200, 403, or null when neither a token nor an address range applies.
+	 *
+	 * @spec openspec/specs/production-observability/spec.md#requirement-prometheus-metrics-endpoint
+	 */
+	private function credentialStatus(string $appId, IRequest $request): ?int {
+		$token = self::bearerToken(header: (string)$request->getHeader('Authorization'));
+		if ($token !== null) {
+			return self::statusFor(allowed: $this->tokenMatches(appId: $appId, token: $token));
+		}
+
+		$ranges = $this->allowedRanges(appId: $appId);
+		if ($ranges !== []) {
+			return self::statusFor(allowed: $this->addressAllowed(address: (string)$request->getRemoteAddress(), ranges: $ranges));
+		}
+
+		return null;
+	}//end credentialStatus()
+
+	/**
+	 * 200 for an allowed request, 403 for a refused one.
+	 *
+	 * @param bool $allowed Whether the credential was accepted.
+	 *
+	 * @return int
+	 */
+	private static function statusFor(bool $allowed): int {
+		if ($allowed === true) {
+			return Http::STATUS_OK;
+		}
+
+		return Http::STATUS_FORBIDDEN;
+	}//end statusFor()
 
 	/**
 	 * Whether the request carries a bearer token (right or wrong).

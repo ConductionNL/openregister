@@ -211,7 +211,7 @@ class DeploymentService implements DeploymentServiceInterface {
 			return null;
 		}
 
-		$live = $this->values->store->read(layer: $layer, layerRef: $layerRef, configKey: $configKey);
+		$live = $this->values->store->readAt(address: new ConfigurationAddress(layer: $layer, layerRef: $layerRef, configKey: $configKey));
 		$restoresToNothing = (($change['previousPresent'] ?? false) === false);
 		$value = match ($restoresToNothing) { true => null, false => ($change['previous'] ?? null) };
 
@@ -353,7 +353,7 @@ class DeploymentService implements DeploymentServiceInterface {
 		$configKey = (string)($change['key'] ?? '');
 
 		if (($change['removes'] ?? false) === true) {
-			return $this->values->store->remove(layer: $layer, layerRef: $layerRef, configKey: $configKey);
+			return $this->values->store->removeAt(address: new ConfigurationAddress(layer: $layer, layerRef: $layerRef, configKey: $configKey));
 		}
 
 		$value = ($change['value'] ?? null);

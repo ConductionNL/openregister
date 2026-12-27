@@ -30,6 +30,8 @@ namespace OCA\OpenRegister\AppHost\Observability;
  * Validated observability configuration for a single host app.
  *
  * @spec openspec/changes/apphost-observability-engine/tasks.md#task-1.2
+ *
+ * @psalm-type ParsedHealth = array{statusCodePolicy: string, cors: bool, upFollowsHealth: bool, checks: HealthCheckDescriptor[], valid: bool}
  */
 final class ObservabilityManifest {
 	/**
@@ -145,46 +147,52 @@ final class ObservabilityManifest {
 		}
 
 		$diagnostics = [];
-		$health      = self::parseHealth(health: ($block['health'] ?? null), diagnostics: $diagnostics);
-		$probes      = new ObservabilityProbes(
-			checks: self::healthChecksOf(health: $health, manifest: $manifest),
-			metrics: self::parseMetrics(rawMetrics: ($block['metrics'] ?? []), diagnostics: $diagnostics)
-		);
+		$health = self::parseHealth(health: ($block['health'] ?? null), diagnostics: $diagnostics);
+		$metrics = self::parseMetrics(rawMetrics: ($block['metrics'] ?? []), diagnostics: $diagnostics);
 
-		return new self(appId: $appId, probes: $probes, response: self::responsePolicyOf(health: $health), diagnostics: $diagnostics);
+		return new self(
+			appId: $appId,
+			probes: new ObservabilityProbes(checks: self::checksOf(health: $health, manifest: $manifest), metrics: $metrics),
+			response: self::responsePolicy(health: $health),
+			diagnostics: $diagnostics
+		);
 	}//end fromManifest()
 
 	/**
-	 * The parsed checks, or the default ones when the health block was malformed
-	 * enough to lose checks.
+	 * The declared health checks, or the default ones when the health block was malformed
+	 * enough to lose its checks.
 	 *
-	 * @param array<string, mixed> $health   The parsed health block.
+	 * @param ParsedHealth         $health   The parsed health block.
 	 * @param array<string, mixed> $manifest The app manifest.
 	 *
-	 * @return array<mixed>
+	 * @return HealthCheckDescriptor[]
+	 *
+	 * @spec openspec/specs/production-observability/spec.md#requirement-prometheus-metrics-endpoint
 	 */
-	private static function healthChecksOf(array $health, array $manifest): array {
+	private static function checksOf(array $health, array $manifest): array {
 		if ($health['valid'] === false || $health['checks'] === []) {
 			return self::defaultChecks(manifest: $manifest);
 		}
 
 		return $health['checks'];
-	}//end healthChecksOf()
+	}//end checksOf()
 
 	/**
-	 * The response policy of the parsed health block.
+	 * How the health answer is shaped: its status code policy, CORS and whether `up` follows health.
 	 *
-	 * @param array<string, mixed> $health The parsed health block.
+	 * @param ParsedHealth $health The parsed health block.
 	 *
 	 * @return HealthResponsePolicy
+	 *
+	 * @spec openspec/specs/production-observability/spec.md#requirement-prometheus-metrics-endpoint
 	 */
-	private static function responsePolicyOf(array $health): HealthResponsePolicy {
+	private static function responsePolicy(array $health): HealthResponsePolicy {
 		return new HealthResponsePolicy(
 			statusCodePolicy: $health['statusCodePolicy'],
 			cors: $health['cors'],
 			upFollowsHealth: $health['upFollowsHealth']
 		);
-	}//end responsePolicyOf()
+	}//end responsePolicy()
 
 	/**
 	 * Read the health section: status code policy, CORS flag and checks.
@@ -326,6 +334,8 @@ final class ObservabilityManifest {
 	 * @param array<string> $diagnostics Collected diagnostics (by reference).
 	 *
 	 * @return MetricDescriptor|null
+	 *
+	 * @spec openspec/specs/production-observability/spec.md#requirement-prometheus-metrics-endpoint
 	 */
 	private static function parseMetric(int $index, mixed $rawMetric, array &$diagnostics): ?MetricDescriptor {
 		if (is_array($rawMetric) === false) {

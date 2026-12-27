@@ -70,13 +70,15 @@ class PrometheusRenderer {
 	 */
 	private function familyLines(string $metricName, MetricSample $sample): array {
 		$metricType = self::metricTypeOf(sample: $sample);
-
 		$lines   = [];
 		$lines[] = '# HELP ' . $metricName . ' ' . $this->escapeHelp(text: $sample->help);
 		$lines[] = '# TYPE ' . $metricName . ' ' . $metricType;
 
 		foreach ($sample->samples as $point) {
-			$lines[] = $this->pointLine(metricName: $metricName, metricType: $metricType, point: $point);
+			$labels  = $point['labels'];
+			$value   = $point['value'];
+			$suffix  = $this->pointSuffix(metricType: $metricType, point: $point);
+			$lines[] = $metricName . $suffix . $this->renderLabels(labels: $labels) . ' ' . $this->renderValue(value: $value);
 		}
 
 		$lines[] = '';
@@ -84,9 +86,9 @@ class PrometheusRenderer {
 	}//end familyLines()
 
 	/**
-	 * The exposition type of a sample: counter and histogram as declared, anything else a gauge.
+	 * The Prometheus type of a sample: counter and histogram as declared, anything else a gauge.
 	 *
-	 * @param MetricSample $sample The sample family.
+	 * @param MetricSample $sample The sample.
 	 *
 	 * @return string
 	 */
@@ -97,20 +99,6 @@ class PrometheusRenderer {
 
 		return 'gauge';
 	}//end metricTypeOf()
-
-	/**
-	 * One sample line: name, suffix, labels and value.
-	 *
-	 * @param string               $metricName The family name.
-	 * @param string               $metricType The exposition type.
-	 * @param array<string, mixed> $point      The sample point, with labels and value.
-	 *
-	 * @return string
-	 */
-	private function pointLine(string $metricName, string $metricType, array $point): string {
-		$suffix = $this->pointSuffix(metricType: $metricType, point: $point);
-		return $metricName . $suffix . $this->renderLabels(labels: $point['labels']) . ' ' . $this->renderValue(value: $point['value']);
-	}//end pointLine()
 
 	/**
 	 * The series suffix of one point of a family.

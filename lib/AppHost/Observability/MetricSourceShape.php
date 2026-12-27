@@ -78,24 +78,23 @@ final class MetricSourceShape {
 			throw new ObservabilityValidationException(sprintf('Metric "%s" zeroLabels needs a groupBy.', $name));
 		}
 
-		self::validateZeroLabelSets(name: $name, sets: $sets, error: $error);
+		self::validateZeroLabelSets(name: $name, sets: $sets);
 	}//end validateZeroLabels()
 
 	/**
-	 * Every zeroLabels entry must be a non-empty column map.
+	 * Validate each zero-label set: a non-empty column map.
 	 *
-	 * @param string       $name  The metric name.
-	 * @param array<mixed> $sets  The zeroLabels entries.
-	 * @param string       $error The message for an entry that is not a label object.
+	 * @param string           $name The metric name.
+	 * @param array<int, mixed> $sets The zero-label sets, a list.
 	 *
 	 * @return void
 	 *
-	 * @throws ObservabilityValidationException When an entry is not a label object.
+	 * @throws ObservabilityValidationException When a set is not a non-empty column map.
 	 */
-	private static function validateZeroLabelSets(string $name, array $sets, string $error): void {
+	private static function validateZeroLabelSets(string $name, array $sets): void {
 		foreach ($sets as $set) {
 			if (is_array($set) === false || $set === []) {
-				throw new ObservabilityValidationException($error);
+				throw new ObservabilityValidationException(sprintf('Metric "%s" zeroLabels must be a list of label objects.', $name));
 			}
 
 			self::validateColumnMap(label: sprintf('Metric "%s" zeroLabels', $name), map: $set);
