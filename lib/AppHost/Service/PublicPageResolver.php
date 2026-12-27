@@ -303,13 +303,8 @@ class PublicPageResolver {
 	 * @return array<string, mixed> The decoded manifest.
 	 */
 	private function loadManifest(string $appId): array {
-		$file = $this->manifestFile(appId: $appId);
-		if ($file === null) {
-			return [];
-		}
-
-		$raw = file_get_contents($file);
-		if ($raw === false) {
+		$raw = $this->manifestSource(appId: $appId);
+		if ($raw === null) {
 			return [];
 		}
 
@@ -321,6 +316,27 @@ class PublicPageResolver {
 
 		return $decoded;
 	}//end loadManifest()
+
+	/**
+	 * The text of the app's bundled manifest; null when there is none or it cannot be read.
+	 *
+	 * @param string $appId The leaf app id.
+	 *
+	 * @return string|null
+	 */
+	private function manifestSource(string $appId): ?string {
+		$file = $this->manifestFile(appId: $appId);
+		if ($file === null) {
+			return null;
+		}
+
+		$raw = file_get_contents($file);
+		if ($raw === false) {
+			return null;
+		}
+
+		return $raw;
+	}//end manifestSource()
 
 	/**
 	 * The path of the app's readable bundled manifest; null when there is none.
