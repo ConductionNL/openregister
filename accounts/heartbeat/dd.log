@@ -1389,3 +1389,5 @@ pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present
 2026-12-27T10:28:11Z dd-3 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-27T10:31:52Z dd-1 ConductionNL/.github#1179 tables#3454 cleanup slice pushed (748c0a6)
 2026-12-27T10:35:28Z dd-4 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-27T10:36:58Z dd-7 end ConductionNL/openregister#16982 reviewed 5 PRs (4 approved, #18628 fixed with tests); 4 WMC slices ready (#18641 #18644 #18646 #18650), #18651 draft
+- 2026-12-27T10:36:58Z dd-7 run-end 44m reason:other: 45-minute budget used stories:ConductionNL/openregister#16982
