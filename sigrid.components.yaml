@@ -2590,6 +2590,7 @@ components:
       - ".*/lib/Service/Lifecycle/LifecycleGraphBlock[.]php"
       - ".*/lib/Service/Lifecycle/LifecycleGraphCandidates[.]php"
       - ".*/lib/Service/Lifecycle/LifecycleGraphCheck[.]php"
+      - ".*/lib/Service/Lifecycle/LifecycleGraphMode[.]php"
       - ".*/lib/Service/Lifecycle/LifecycleGraphMovesCheck[.]php"
       - ".*/lib/Service/Lifecycle/LifecycleGraphMovesValidator[.]php"
       - ".*/lib/Service/Lifecycle/LifecycleGraphValidator[.]php"

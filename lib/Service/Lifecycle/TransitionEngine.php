@@ -208,19 +208,24 @@ class TransitionEngine implements TransitionEngineInterface {
 	}//end subjectLookup()
 
 	/**
-	 * The candidate moves of a graph-mode lifecycle.
+	 * The graph mode: its action listing and its apply path.
 	 *
-	 * @return LifecycleGraphCandidates
+	 * @return LifecycleGraphMode
 	 *
 	 * @spec openspec/specs/object-lifecycle/spec.md
 	 */
-	private function graphCandidates(): LifecycleGraphCandidates {
-		return new LifecycleGraphCandidates(
-			objectService: $this->objectService,
-			permission: $this->permission,
-			loadSchema: $this->loadSchema(...)
+	private function graphMode(): LifecycleGraphMode {
+		return new LifecycleGraphMode(
+			candidates: new LifecycleGraphCandidates(
+				objectService: $this->objectService,
+				permission: $this->permission,
+				loadSchema: $this->loadSchema(...)
+			),
+			inputs: $this->inputs,
+			save: $this->transitionSave(),
+			announce: $this->dispatchTransitioned(...)
 		);
-	}//end graphCandidates()
+	}//end graphMode()
 
 	/**
 	 * The save of a transitioned object's data, inside the write boundary.
@@ -792,7 +797,7 @@ class TransitionEngine implements TransitionEngineInterface {
 
 		$graph = (array)($run->annotation['graph'] ?? []);
 		if ($graph !== []) {
-			return $this->applyGraphTransition(run: $run, graph: new LifecycleGraphBlock(block: $graph, field: $run->field()));
+			return $this->graphMode()->apply(request: $run->request, graph: $graph, field: $run->field());
 		}
 
 		return null;
@@ -1073,7 +1078,7 @@ class TransitionEngine implements TransitionEngineInterface {
 		$graph = (array)($annotation['graph'] ?? []);
 		if ($graph !== []) {
 			$field = (string)($annotation['field'] ?? ($annotation['property'] ?? ''));
-			return $this->graphCandidates()->actions(object: $object, graph: new LifecycleGraphBlock(block: $graph, field: $field));
+			return $this->graphMode()->actions(object: $object, graph: $graph, field: $field);
 		}
 
 		return null;
@@ -1388,122 +1393,6 @@ class TransitionEngine implements TransitionEngineInterface {
 			submission: new TransitionSubmission(action: $request->action, data: $request->data)
 		);
 	}//end withAcceptedInputs()
-
-	/**
-	 * Apply a graph-mode transition.
-	 *
-	 * Re-runs the SAME derivation as `availableActions()`, accepts the posted
-	 * action only when it is a current candidate, mutates the lifecycle field
-	 * to the target UUID, saves through the unchanged ObjectService path, and
-	 * dispatches `ObjectTransitionedEvent`. Rejection never mutates the object.
-	 *
-	 * @param TransitionRun $run The object, the requested action (`move-to-<uuid>`, a side
-	 *                           move or `reopen`), the payload (only the action's declared
-	 *                           `form` properties are accepted) and the path: on the system
-	 *                           path the save skips RBAC and the organisation filter.
-	 * @param LifecycleGraphBlock $graph The `graph` block off the annotation and the lifecycle field it drives.
-	 *
-	 * @return ObjectEntity The saved object after the transition.
-	 *
-	 * @throws RuntimeException When the action is not a current candidate, or a required form value is missing.
-	 * @throws InvalidTransitionInputException When `$data` holds a key the action's form does not name.
-	 *
-	 * @spec openspec/specs/object-lifecycle/spec.md
-	 * @spec openspec/specs/object-lifecycle/spec.md
-	 */
-	private function applyGraphTransition(TransitionRun $run, LifecycleGraphBlock $graph): ObjectEntity {
-		$request = $run->request;
-		$field = $graph->field;
-
-		// A graph that declares no form accepts no payload at all, refused
-		// before any sibling is read, exactly as before forms existed.
-		if ($this->graphCandidates()->moves()->declaresForms(graph: $graph->block) === false) {
-			$this->inputs->accept(inputs: [], submission: new TransitionSubmission(action: $request->action, data: $request->data));
-		}
-
-		$match = $this->offeredGraphCandidate(request: $request, graph: $graph);
-
-		return $this->saveGraphMatch(request: $request, match: ['field' => $field] + $match);
-	}//end applyGraphTransition()
-
-	/**
-	 * Save the offered graph move with the form's values and announce it.
-	 *
-	 * The form's values and the move are written in ONE save; the move's own
-	 * write comes last so it always wins.
-	 *
-	 * @param TransitionRequest    $request The object, the action and the payload.
-	 * @param array<string, mixed> $match   The offered candidate (`form`, `write`) plus the state `field`.
-	 *
-	 * @return ObjectEntity The saved object.
-	 */
-	private function saveGraphMatch(TransitionRequest $request, array $match): ObjectEntity {
-		$field      = $match['field'];
-		$accepted   = $this->graphCandidates()->moves()->acceptedValues(form: $match['form'], data: $request->data, action: $request->action);
-		$objectData = $request->object->getObject();
-		$from       = (string)($objectData[$field] ?? '');
-		$objectData = array_merge($objectData, $accepted, $match['write']);
-
-		$saved = $this->saveGraphMove(request: $request, objectData: $objectData);
-
-		$this->dispatchTransitioned(
-			object: $saved,
-			move: new TransitionMove(action: $request->action, from: $from, to: (string)($objectData[$field] ?? ''))
-		);
-
-		return $saved;
-	}//end saveGraphMatch()
-
-	/**
-	 * The current graph candidate whose published action is the requested one.
-	 *
-	 * Re-runs the SAME derivation as `availableActions()`. An action that is
-	 * not offered takes no payload either: an undeclared key is answered as
-	 * before, ahead of the refusal.
-	 *
-	 * @param TransitionRequest   $request The requested action, its payload and the object.
-	 * @param LifecycleGraphBlock $graph   The `graph` block and the lifecycle field it drives.
-	 *
-	 * @return array<string, mixed> The matching candidate (`published`, `form`, `write`).
-	 *
-	 * @throws RuntimeException When the action is not a current candidate.
-	 * @throws InvalidTransitionInputException When `$data` holds a key no form names.
-	 *
-	 * @spec openspec/specs/object-lifecycle/spec.md
-	 */
-	private function offeredGraphCandidate(TransitionRequest $request, LifecycleGraphBlock $graph): array {
-		$candidates = $this->graphCandidates()->candidates(object: $request->object, graph: $graph);
-		foreach ($candidates as $candidate) {
-			if ($candidate['published']['action'] === $request->action) {
-				return $candidate;
-			}
-		}
-
-		$this->resolveTransitionInputs(inputs: [], data: $request->data, action: $request->action);
-		throw new RuntimeException(
-			sprintf('Transition "%s" is not allowed from the current state.', $request->action)
-		);
-	}//end offeredGraphCandidate()
-
-	/**
-	 * Save a graph move through the unchanged ObjectService path.
-	 *
-	 * Snapshots the session user at the transition boundary and forwards it
-	 * explicitly to the save path, mirroring the static-mode contract, and
-	 * names the move for the listeners and the audit trail, so a reopen is
-	 * recorded as a reopen rather than as an anonymous status change. On the
-	 * system path the save skips RBAC and the organisation filter.
-	 *
-	 * @param TransitionRequest    $request    The requested action and the object.
-	 * @param array<string, mixed> $objectData The object data with the move written.
-	 *
-	 * @return ObjectEntity The saved object.
-	 *
-	 * @spec openspec/specs/object-lifecycle/spec.md
-	 */
-	private function saveGraphMove(TransitionRequest $request, array $objectData): ObjectEntity {
-		return $this->transitionSave()->save(request: $request, objectData: $objectData);
-	}//end saveGraphMove()
 
 	/**
 	 * Load the schema referenced by an object, returning null on failure.
