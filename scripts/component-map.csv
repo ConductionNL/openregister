@@ -5375,6 +5375,7 @@ Db/SchemaMapper/SchemaDeclarationChecksEvent.php,14,Db,,,0,,Core
 Db/SchemaMapper/SchemaDeclarationOrder.php,43,Db,,,0,,Kernel
 Service/Configuration/SeedReferenceResolver.php,,Service,,,,,Configuration
 Service/Configuration/ShippedSeedMemory.php,,Service,,,,,Configuration
+Service/Configuration/ListedObjectLookup.php,,Service,,,,,Configuration
 Service/Configuration/ExternalSeedTarget.php,,Service,,,,,Configuration
 Service/Configuration/AppSchemaBySlug.php,,Service,,,,,Configuration
 Service/Configuration/StoredAppConfiguration.php,,Service,,,,,Configuration
@@ -6870,3 +6871,4 @@ Db/Schema/EnabledAnnotation.php,,Db,,,,,Kernel
 Controller/Support/DsarCaseResponses.php,,Controller,,,,,Compliance
 Controller/Support/DsarCaseSeams.php,,Controller,,,,,Compliance
 Controller/Support/DsarNewCasePayload.php,,Controller,,,,,Compliance
+Db/Schema/EnabledAnnotation.php,,Db,,,,,Kernel

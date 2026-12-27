@@ -130,6 +130,21 @@ final class TenantScopedEntityFinder {
 			return null;
 		}
 
+		return $this->admittedSchema(lookup: $lookup, scoped: $scoped);
+	}//end schemaInRegister()
+
+	/**
+	 * The register's schema as the caller may see it: refused when the explicit organisation
+	 * does not own it, else re-read through the mapper so the caller-tenant scoping applies.
+	 *
+	 * @param ConfigLookup $lookup The lookup: app, config key and explicit tenant.
+	 * @param Schema       $scoped The schema the register admits under the reference.
+	 *
+	 * @return Schema|null The admitted schema, or null when the caller may not see it.
+	 *
+	 * @spec openspec/specs/register-resolver-service/spec.md
+	 */
+	private function admittedSchema(ConfigLookup $lookup, Schema $scoped): ?Schema {
 		if ($lookup->organisationUuid !== null) {
 			if ($this->ownedElsewhere(owner: $scoped->getOrganisation(), organisationUuid: $lookup->organisationUuid) === true) {
 				return null;
@@ -143,7 +158,7 @@ final class TenantScopedEntityFinder {
 		} catch (DoesNotExistException|MultipleObjectsReturnedException $e) {
 			return null;
 		}
-	}//end schemaInRegister()
+	}//end admittedSchema()
 
 	/**
 	 * Whether an entity carries an organisation other than the explicitly requested one.
