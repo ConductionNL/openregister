@@ -984,6 +984,7 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 2026-12-27T17:50:53Z bb-7 end ConductionNL/buildiq#2604 first-paint spec fixed (4d1f8112), 10 more specs green, offline-app and nc-dashboard-widgets next
 - 2026-12-27T17:50:53Z bb-7 run-end 44m reason:other: time used, story continues stories:ConductionNL/buildiq#2604
 2026-12-27T17:45:00Z bb-1 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-27T17:56:52Z bb-3 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-27T17:51:39Z bb-2 start
 pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-27T18:00:15Z bb-2 progress dossiq#10404 nextcloud-vue#3720 dossiq#10645
