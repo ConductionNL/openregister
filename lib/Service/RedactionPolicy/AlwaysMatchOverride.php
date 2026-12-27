@@ -25,6 +25,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Service\RedactionPolicy;
 
 use OCA\OpenRegister\Kernel\Contracts\AlwaysMatchOverrideInterface;
+use OCA\OpenRegister\Kernel\Contracts\ReleaseDecider;
 use OCA\OpenRegister\Kernel\Contracts\ReviewPolicyInterface;
 use OCP\IGroupManager;
 
@@ -62,24 +63,23 @@ class AlwaysMatchOverride implements AlwaysMatchOverrideInterface {
 	/**
 	 * The refusal for this change, or null when it may go ahead.
 	 *
-	 * @param string|null           $policyMatch The uuid of the rule that pre-set the relation, null when none did.
-	 * @param array<string, mixed>  $fields      The decision fields of the body (`decision`, `skipAnonymization`, ...).
-	 * @param string|null           $note        The decider's note, trimmed; null when none.
-	 * @param string                $actorId     The deciding user.
-	 * @param ReviewPolicyInterface $policy      The review policy of the relation's subject (its supervisor groups).
+	 * @param string|null          $policyMatch The uuid of the rule that pre-set the relation, null when none did.
+	 * @param array<string, mixed> $fields      The decision fields of the body (`decision`, `skipAnonymization`, ...).
+	 * @param string|null          $note        The decider's note, trimmed; null when none.
+	 * @param ReleaseDecider       $decider     The deciding user and the review policy of the relation's subject.
 	 *
 	 * @return array<string, mixed>|null
 	 *
 	 * @spec openspec/changes/archive/2026-12-05-redaction-policy-as-data/specs/redaction-policy/spec.md#REQ-RPD-001
 	 */
 	#[\Override]
-	public function refusal(?string $policyMatch, array $fields, ?string $note, string $actorId, ReviewPolicyInterface $policy): ?array {
+	public function refusal(?string $policyMatch, array $fields, ?string $note, ReleaseDecider $decider): ?array {
 		$rule = $this->releasedAlwaysRule(ruleUuid: (string) $policyMatch, fields: $fields);
 		if ($rule === null) {
 			return null;
 		}
 
-		$needs = self::needs(mayOverride: $this->mayOverride(actorId: $actorId, policy: $policy), note: (string) $note);
+		$needs = self::needs(mayOverride: $this->mayOverride(actorId: $decider->actorId, policy: $decider->policy), note: (string) $note);
 
 		return self::refusalOf(rule: $rule, needs: $needs);
 	}//end refusal()

@@ -35,6 +35,7 @@ use OCA\OpenRegister\Exception\DecisionConflictException;
 use OCA\OpenRegister\Kernel\Contracts\CapacityPolicyReaderInterface;
 use OCA\OpenRegister\Kernel\Contracts\CapacityPolicy;
 use OCA\OpenRegister\Kernel\Contracts\AlwaysMatchOverrideInterface;
+use OCA\OpenRegister\Kernel\Contracts\ReleaseDecider;
 use OCP\IUser;
 use Throwable;
 
@@ -324,8 +325,10 @@ class RelationDecisionService implements RelationDecisionServiceInterface {
 			policyMatch: $run->relation->getPolicyMatch(),
 			fields: $given->fields,
 			note: $given->note,
-			actorId: $run->actor->getUID(),
-			policy: $this->policies->forRelation(relation: $run->relation)['policy']
+			decider: new ReleaseDecider(
+				actorId: $run->actor->getUID(),
+				policy: $this->policies->forRelation(relation: $run->relation)['policy']
+			)
 		);
 		if ($refusal !== null) {
 			throw new DecisionOwnedException(refusal: $refusal);
