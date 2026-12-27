@@ -207,13 +207,27 @@ class MagicBulkUpsertSql {
 			return "({$stored})::text IS DISTINCT FROM ({$incoming})::text";
 		}
 
+		return self::mysqlColumnChanged(column: $column, frozen: $frozen);
+	}//end columnChanged()
+
+	/**
+	 * Whether one column's stored value would change, on MySQL/MariaDB.
+	 *
+	 * @param string $column The column name.
+	 * @param bool   $frozen Whether the column is a `_slug` that keeps its stored value.
+	 *
+	 * @return string The condition.
+	 *
+	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) Whether the slug is frozen is the one fact the condition varies on.
+	 */
+	private static function mysqlColumnChanged(string $column, bool $frozen): string {
 		$incoming = "VALUES(`{$column}`)";
 		if ($frozen === true) {
 			$incoming = "COALESCE(NULLIF(`_slug`, ''), VALUES(`_slug`))";
 		}
 
 		return "NOT (`{$column}` <=> {$incoming})";
-	}//end columnChanged()
+	}//end mysqlColumnChanged()
 
 	/**
 	 * The `_slug` assignment that keeps a stored slug and only fills an empty one.
