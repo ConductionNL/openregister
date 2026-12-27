@@ -554,7 +554,7 @@ class FlowService implements FlowServiceInterface {
 	 *
 	 * @return array<string, array{address: string, secret: string}>
 	 *
-	 * @spec openspec/changes/flow-calendar-and-webhook-triggers/specs/flow-engine/spec.md#scenario-the-secret-is-shown-once-and-can-be-rotated
+	 * @spec openspec/changes/archive/2026-12-05-flow-calendar-and-webhook-triggers/specs/flow-engine/spec.md#scenario-the-secret-is-shown-once-and-can-be-rotated
 	 */
 	#[\Override]
 	public function issuedWebhookSecrets(): array {

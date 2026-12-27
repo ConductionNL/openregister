@@ -224,6 +224,75 @@ class LifecycleOffEdgeMoveTest extends TestCase {
 		$this->assertSame(['status' => 'closed', 'code' => '12', 'template' => 'tpl-1', 'id' => self::UUID], $saved);
 	}//end testAnEdgeStateIsKnownAndStringTypedValuesAreRestoredExceptTheField()
 
+	/**
+	 * Reproduces the refused Jira import (24 Dec): a stored case of type A, imported as a case of
+	 * type B in B's first state. Judged by the stored type, B's state is unknown and the move is
+	 * refused; moved with the new case type, B's edges know it, and the case type and the state are
+	 * saved together.
+	 *
+	 * @return void
+	 */
+	public function testAStateIsJudgedByTheCaseTypeItMovesWith(): void {
+		$object = new ObjectEntity();
+		$object->setUuid(self::UUID);
+		$object->setRegister('5');
+		$object->setSchema('7');
+		$object->setObject(['status' => 'a-first', 'caseType' => 'type-a']);
+		$this->objects->method('find')->willReturn($object);
+
+		$schema = new Schema();
+		$schema->setConfiguration([
+			'x-openregister-lifecycle' => [
+				'field' => 'status',
+				'edges' => ['schema' => 'tpl', 'match' => ['caseType' => 'caseType'], 'list' => 'transitions'],
+			],
+		]);
+		$this->schemas->method('find')->willReturn($schema);
+
+		$templateA = new ObjectEntity();
+		$templateA->setUuid('tpl-a');
+		$templateA->setObject(['caseType' => 'type-a', 'transitions' => json_encode([['id' => 'a1', 'from' => 'a-first', 'to' => 'a-second']])]);
+		$templateB = new ObjectEntity();
+		$templateB->setUuid('tpl-b');
+		$templateB->setObject(['caseType' => 'type-b', 'transitions' => json_encode([['id' => 'b1', 'from' => 'b-first', 'to' => 'b-second']])]);
+		$store = $this->createMock(ObjectOperationsInterface::class);
+		$store->method('findAll')->willReturn([$templateA, $templateB]);
+		$container = $this->createMock(ContainerInterface::class);
+		$container->method('get')->willReturn($store);
+
+		$saved = [];
+		$this->objects->method('saveObject')->willReturnCallback(
+			static function (array $data) use (&$saved): ObjectEntity {
+				$saved = $data;
+				return new ObjectEntity();
+			}
+		);
+
+		$move = new LifecycleOffEdgeMove(
+			subjects: new TransitionSubjects($this->objects, new SchemaCatalog($this->createMock(RegisterMapper::class), $this->schemas, $this->createMock(MagicMapperInterface::class))),
+			dispatch: new TransitionDispatch(
+				$this->createMock(IEventDispatcher::class),
+				new LifecycleWriteBoundary($this->actions),
+				$this->createMock(LifecycleActionProviderRegistry::class),
+				new LifecycleEdgeResolver(container: $container, list: new LifecycleEdgeList(), logger: $this->createMock(LoggerInterface::class))
+			),
+			platform: new TransitionPlatform($this->createMock(IUserSession::class), $this->createMock(IAppConfig::class), $this->createMock(LoggerInterface::class)),
+			marks: $this->marks
+		);
+
+		try {
+			$move->moveOffTheEdges(objectId: self::UUID, toState: 'b-first', app: 'openregister', reason: 'import');
+			$this->fail('judged by the stored case type, the new type\'s state is unknown');
+		} catch (LifecycleOffEdgeRefusedException $refused) {
+			$this->assertStringContainsString('"b-first" is not a state this lifecycle knows', $refused->getMessage());
+		}
+
+		$move->moveOffTheEdgesWith(objectId: self::UUID, move: ['toState' => 'b-first', 'app' => 'openregister', 'reason' => 'import', 'with' => ['caseType' => 'type-b']]);
+
+		$this->assertSame('b-first', $saved['status']);
+		$this->assertSame('type-b', $saved['caseType'], 'the case type is saved with the state');
+	}//end testAStateIsJudgedByTheCaseTypeItMovesWith()
+
 	public function testTheInitialStateAndAStatesBlockAreKnown(): void {
 		$annotation           = self::lifecycle();
 		$annotation['states'] = ['archived' => ['label' => 'Archived']];

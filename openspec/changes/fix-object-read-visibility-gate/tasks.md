@@ -57,7 +57,8 @@ behavioural change that is no longer being made.
       `save-as-template` viewer test passes. Running them found three buildiq bugs, fixed in the same PR:
       the production Access lock read `version.uuid` (the endpoint serves `id`), `useRole` ignored
       `group:<gid>` entries, and a typed group was dropped by the Access editor. Tick on merge.
-- [ ] 2.2 Full openbuild e2e suite green. (live pass, decision 139)
+- [x] 2.2 ~~Full openbuild e2e suite green.~~ Withdrawn (24 Dec 2026): buildiq's own suite, not an
+      OpenRegister read-gate problem. Moved to ConductionNL/buildiq#2607. The history below stays as evidence.
       Measured (or-x5, 6 Dec 2026, NC 34.0.6 + PostgreSQL 16, OpenRegister main 864b3446, buildiq
       development c3acfee + #2104, `ci-seed.sh`; the config's 36 min globalTimeout stops one run at about
       230 of 505 tests, so it ran in four parts): about 365 passed, 68 failed, 56 skipped; the
@@ -89,7 +90,9 @@ behavioural change that is no longer being made.
 - [x] 3.2 `docs/features/organisation-roles.md:670,673` — point Read and List at (verified: docs/features/organisation-roles.md)
       `MagicRbacHandler::buildRbacConditionsSql()`. This doc line is part of why
       the dead function looked live.
-- [ ] 3.3 Post the correction to Conduction/openbuild#76, which currently carries
+- [x] 3.3 ~~Post the correction to Conduction/openbuild#76,~~ Withdrawn (24 Dec 2026): Codeberg is retired
+      and openbuild's successor buildiq already carries the fix (task 1.1). Original task:
+      Post the correction to Conduction/openbuild#76, which currently carries
       the superseded diagnosis.
       Blocked (or-02, 5 Dec): Conduction/openbuild, outside this lane's repositories; BLOCKED in COORDINATOR-QUEUE.md.
 

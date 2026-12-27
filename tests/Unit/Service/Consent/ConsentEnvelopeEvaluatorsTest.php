@@ -61,12 +61,14 @@ final class ConsentEnvelopeEvaluatorsTest extends TestCase {
 	}//end testItAnswersAsTheEvaluatorDoes()
 
 	/**
-	 * The consent on-save listener does not name the evaluator class.
+	 * The consent on-save listener and its property evaluation do not name the evaluator class.
 	 *
 	 * @return void
 	 */
 	public function testTheListenerDoesNotNameTheEvaluatorClass(): void {
-		$source = (string) file_get_contents(__DIR__ . '/../../../../lib/Listener/ConsentEnvelopeOnSaveListener.php');
-		$this->assertDoesNotMatchRegularExpression('/\bConsentEnvelopeEvaluator\b(?!Interface|s\b)/', $source);
+		foreach (['ConsentEnvelopeOnSaveListener', 'ConsentPropertyEvaluation'] as $file) {
+			$source = (string) file_get_contents(__DIR__ . '/../../../../lib/Listener/' . $file . '.php');
+			$this->assertDoesNotMatchRegularExpression('/\bConsentEnvelopeEvaluator\b(?!Interface|s\b)/', $source);
+		}
 	}//end testTheListenerDoesNotNameTheEvaluatorClass()
 }//end class

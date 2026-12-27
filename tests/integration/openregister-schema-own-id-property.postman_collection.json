@@ -1,0 +1,420 @@
+{
+  "info": {
+    "_postman_id": "openregister-schema-own-id-property",
+    "name": "OpenRegister - Schema with its own id property",
+    "description": "schema-id-property-create: a schema that defines an integer `id` property accepts a new object. The posted integer comes back in `id`, the object's UUID stays in `@self.id`, an object without `id` is created too, and a create that cannot be stored is not answered as 403 and shows no SQL. Seeds its own register and schema; everything is removed in `99 teardown`.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "auth": {
+    "type": "basic",
+    "basic": [
+      {
+        "key": "username",
+        "value": "{{username}}",
+        "type": "string"
+      },
+      {
+        "key": "password",
+        "value": "{{password}}",
+        "type": "string"
+      }
+    ]
+  },
+  "event": [
+    {
+      "listen": "prerequest",
+      "script": {
+        "type": "text/javascript",
+        "exec": [
+          "pm.request.headers.upsert({ key: 'OCS-APIRequest', value: 'true' });",
+          "// The quality workflow passes base_url, admin_user and admin_password; take",
+          "// them for this collection's own names when those are not given.",
+          "[['baseUrl', 'base_url'], ['username', 'admin_user'], ['password', 'admin_password'], ['adminUser', 'admin_user'], ['adminPassword', 'admin_password']].forEach(function (pair) {",
+          "    var given = pm.environment.get(pair[1]);",
+          "    if (given !== undefined && pm.environment.get(pair[0]) === undefined) {",
+          "        pm.collectionVariables.set(pair[0], given);",
+          "    }",
+          "});"
+        ]
+      }
+    }
+  ],
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8080"
+    },
+    {
+      "key": "username",
+      "value": "admin"
+    },
+    {
+      "key": "password",
+      "value": "admin"
+    },
+    {
+      "key": "stamp",
+      "value": ""
+    },
+    {
+      "key": "registerId",
+      "value": ""
+    },
+    {
+      "key": "schemaId",
+      "value": ""
+    },
+    {
+      "key": "objWith",
+      "value": ""
+    },
+    {
+      "key": "objWithout",
+      "value": ""
+    },
+    {
+      "key": "objBad",
+      "value": ""
+    }
+  ],
+  "item": [
+    {
+      "name": "00 setup",
+      "item": [
+        {
+          "name": "create the register",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "OCS-APIREQUEST",
+                "value": "true"
+              }
+            ],
+            "url": "{{baseUrl}}/index.php/apps/openregister/api/registers",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"slug\": \"oid-register-{{stamp}}\", \"title\": \"Own id {{stamp}}\"}"
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.collectionVariables.set('stamp', String(Date.now()));"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('register created', () => pm.expect(pm.response.code, pm.response.text()).to.eql(201));",
+                  "pm.collectionVariables.set('registerId', pm.response.json().id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "create a schema with an integer id property",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "OCS-APIREQUEST",
+                "value": "true"
+              }
+            ],
+            "url": "{{baseUrl}}/index.php/apps/openregister/api/schemas",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"slug\": \"oid-item-{{stamp}}\", \"title\": \"Own id item {{stamp}}\", \"properties\": {\"id\": {\"type\": \"integer\"}, \"title\": {\"type\": \"string\"}}}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('schema created', () => pm.expect(pm.response.code, pm.response.text()).to.eql(201));",
+                  "pm.collectionVariables.set('schemaId', pm.response.json().id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "attach the schema",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "OCS-APIREQUEST",
+                "value": "true"
+              }
+            ],
+            "url": "{{baseUrl}}/index.php/apps/openregister/api/registers/{{registerId}}",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"schemas\": [{{schemaId}}]}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('schema attached', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Create with an own id property",
+      "item": [
+        {
+          "name": "a posted id is data, the UUID stays in @self.id",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "OCS-APIREQUEST",
+                "value": "true"
+              }
+            ],
+            "url": "{{baseUrl}}/index.php/apps/openregister/api/objects/{{registerId}}/{{schemaId}}",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"id\": 4711, \"title\": \"with id\"}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('created', () => pm.expect(pm.response.code, pm.response.text()).to.be.oneOf([200, 201]));",
+                  "const b = pm.response.json();",
+                  "pm.test('the posted integer is returned in id', () => pm.expect(b.id).to.eql(4711));",
+                  "pm.test('the UUID is in @self.id', () => pm.expect(b['@self'].id).to.match(/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i));",
+                  "pm.collectionVariables.set('objWith', b['@self'].id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "an object without id is created too",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "OCS-APIREQUEST",
+                "value": "true"
+              }
+            ],
+            "url": "{{baseUrl}}/index.php/apps/openregister/api/objects/{{registerId}}/{{schemaId}}",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"title\": \"without id\"}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('created', () => pm.expect(pm.response.code, pm.response.text()).to.be.oneOf([200, 201]));",
+                  "pm.test('the UUID is in @self.id', () => pm.expect(pm.response.json()['@self'].id).to.match(/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i));",
+                  "pm.collectionVariables.set('objWithout', pm.response.json()['@self'].id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "a create that cannot be stored is not a 403 and shows no SQL",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "OCS-APIREQUEST",
+                "value": "true"
+              }
+            ],
+            "url": "{{baseUrl}}/index.php/apps/openregister/api/objects/{{registerId}}/{{schemaId}}",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"id\": \"not-an-integer\", \"title\": \"bad id\"}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('not answered as 403', () => pm.expect(pm.response.code).to.not.eql(403));",
+                  "pm.test('no SQL in the body', () => pm.expect(pm.response.text()).to.not.match(/SQLSTATE|INSERT INTO|invalid input syntax/i));",
+                  "try { const x = pm.response.json(); if (x['@self'] && x['@self'].id) { pm.collectionVariables.set('objBad', x['@self'].id); } } catch (e) {}"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "99 teardown",
+      "item": [
+        {
+          "name": "remove the object with an id",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "OCS-APIREQUEST",
+                "value": "true"
+              }
+            ],
+            "url": "{{baseUrl}}/index.php/apps/openregister/api/objects/{{registerId}}/{{schemaId}}/{{objWith}}"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('removed', () => pm.expect(pm.response.code).to.be.oneOf([200, 204]));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "remove the object without an id",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "OCS-APIREQUEST",
+                "value": "true"
+              }
+            ],
+            "url": "{{baseUrl}}/index.php/apps/openregister/api/objects/{{registerId}}/{{schemaId}}/{{objWithout}}"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('removed', () => pm.expect(pm.response.code).to.be.oneOf([200, 204]));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "remove the schema",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "OCS-APIREQUEST",
+                "value": "true"
+              }
+            ],
+            "url": "{{baseUrl}}/index.php/apps/openregister/api/schemas/{{schemaId}}"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('removed', () => pm.expect(pm.response.code).to.be.oneOf([200, 204]));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "remove the register",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "OCS-APIREQUEST",
+                "value": "true"
+              }
+            ],
+            "url": "{{baseUrl}}/index.php/apps/openregister/api/registers/{{registerId}}"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('removed', () => pm.expect(pm.response.code).to.be.oneOf([200, 204]));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
