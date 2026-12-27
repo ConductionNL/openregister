@@ -84,6 +84,18 @@ class AdoptTransitionEventSlugContract implements IRepairStep {
 		}
 
 		$this->appConfig->setValueString('openregister', $key, TransitionEventScope::SLUG_CONTRACT_DEFAULT);
+		self::announce(output: $output, key: $key);
+	}//end run()
+
+	/**
+	 * Tell the administrator the event now carries slugs, and how to keep the ids.
+	 *
+	 * @param IOutput $output The repair output.
+	 * @param string  $key    The app config key of the slug contract.
+	 *
+	 * @return void
+	 */
+	private static function announce(IOutput $output, string $key): void {
 		$output->info(
 			sprintf(
 				'ObjectTransitionedEvent now carries register and schema slugs (%s=yes). '
@@ -92,5 +104,5 @@ class AdoptTransitionEventSlugContract implements IRepairStep {
 				$key
 			)
 		);
-	}//end run()
+	}//end announce()
 }//end class

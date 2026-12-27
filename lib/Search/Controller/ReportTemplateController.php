@@ -95,19 +95,44 @@ class ReportTemplateController extends Controller {
 
 		$format = strtolower((string)$this->request->getParam(key: 'format', default: 'pdf'));
 		try {
-			$template = $this->boundTemplate(identifier: $templateId);
-			$period = $this->period(template: $template);
-			$rendered = $this->generator->generate(template: $template, period: $period, format: $format);
-			if ($format === 'json') {
-				// A screen or a widget reads the figures straight from the body.
-				return new JSONResponse(data: json_decode($rendered['bytes'], true, 512, JSON_THROW_ON_ERROR));
-			}
+			return $this->renderedResponse(rendered: $this->rendered(templateId: $templateId, format: $format), format: $format);
 		} catch (\Throwable $e) {
 			return $this->failures->response(templateId: $templateId, error: $e);
 		}
+	}//end generate()
+
+	/**
+	 * The rendered report as a response: its figures as JSON, or the file as a download.
+	 *
+	 * @param array{bytes: string, filename: string, mime: string} $rendered The rendered report.
+	 * @param string                                               $format   The output format.
+	 *
+	 * @return JSONResponse|DataDownloadResponse
+	 *
+	 * @throws \JsonException When a JSON report does not decode.
+	 */
+	private function renderedResponse(array $rendered, string $format): JSONResponse|DataDownloadResponse {
+		if ($format === 'json') {
+			// A screen or a widget reads the figures straight from the body.
+			return new JSONResponse(data: json_decode($rendered['bytes'], true, 512, JSON_THROW_ON_ERROR));
+		}
 
 		return new DataDownloadResponse(data: $rendered['bytes'], filename: $rendered['filename'], contentType: $rendered['mime']);
-	}//end generate()
+	}//end renderedResponse()
+
+	/**
+	 * Render a template, with the sent parameter values and period, in a format.
+	 *
+	 * @param string $templateId Numeric id, uuid or slug.
+	 * @param string $format     The output format.
+	 *
+	 * @return array{bytes: string, filename: string, mime: string} The rendered report.
+	 */
+	private function rendered(string $templateId, string $format): array {
+		$template = $this->boundTemplate(identifier: $templateId);
+
+		return $this->generator->generate(template: $template, period: $this->period(template: $template), format: $format);
+	}//end rendered()
 
 	/**
 	 * The template with the sent parameter values bound into its filters.

@@ -93,22 +93,35 @@ abstract class AbstractRegisterImportStep implements IRepairStep {
 	#[\Override]
 	public function run(\OCP\Migration\IOutput $output): void {
 		try {
-			$data = $this->readDescriptor(output: $output);
-			if ($data !== null) {
-				$this->import->configurationService->importApp(import: new AppImport(
-					appId: static::CONFIG_APP_ID,
-					data: $data,
-					version: DescriptorVersion::of(data: $data, fallback: static::REGISTER_VERSION),
-					force: false
-				));
-				$output->info(static::IMPORTED);
-			}
+			$this->importDescriptor(output: $output);
 		} catch (Throwable $e) {
 			$step = substr((string)strrchr(static::class, '\\'), 1);
 			$this->import->logger->warning('[' . $step . '] import failed: ' . $e->getMessage());
 			$output->warning(static::LABEL . ' register import skipped: ' . $e->getMessage());
 		}//end try
 	}//end run()
+
+	/**
+	 * Import the register descriptor, when it can be read.
+	 *
+	 * @param \OCP\Migration\IOutput $output Output interface for status messages.
+	 *
+	 * @return void
+	 */
+	private function importDescriptor(\OCP\Migration\IOutput $output): void {
+		$data = $this->readDescriptor(output: $output);
+		if ($data === null) {
+			return;
+		}
+
+		$this->import->configurationService->importApp(import: new AppImport(
+			appId: static::CONFIG_APP_ID,
+			data: $data,
+			version: DescriptorVersion::of(data: $data, fallback: static::REGISTER_VERSION),
+			force: false
+		));
+		$output->info(static::IMPORTED);
+	}//end importDescriptor()
 
 	/**
 	 * The decoded descriptor, or null after reporting why it cannot be read.
