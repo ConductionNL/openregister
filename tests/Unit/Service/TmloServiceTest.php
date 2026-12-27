@@ -93,6 +93,8 @@ class TmloServiceTest extends TestCase {
 	 * Test isTmloEnabled returns true when register has tmloEnabled=true.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/tmlo-register-toggle/spec.md#requirement-register-level-tmlo-toggle
 	 */
 	public function testIsTmloEnabledTrue(): void {
 		$register = new Register();
@@ -117,6 +119,8 @@ class TmloServiceTest extends TestCase {
 	 * Test isTmloEnabled returns false when tmloEnabled is explicitly false.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/tmlo-register-toggle/spec.md#requirement-register-level-tmlo-toggle
 	 */
 	public function testIsTmloEnabledExplicitlyFalse(): void {
 		$register = new Register();
@@ -129,6 +133,9 @@ class TmloServiceTest extends TestCase {
 	 * Test populateDefaults sets archiefstatus to actief by default.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/tmlo-register-toggle/spec.md#requirement-register-level-tmlo-toggle
+	 * @spec openspec/specs/tmlo-register-toggle/spec.md#requirement-schema-level-tmlo-defaults
 	 */
 	public function testPopulateDefaultsSetsArchiefstatusActief(): void {
 		$register = new Register();
@@ -153,6 +160,8 @@ class TmloServiceTest extends TestCase {
 	 * Test populateDefaults merges schema defaults.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/tmlo-register-toggle/spec.md#requirement-schema-level-tmlo-defaults
 	 */
 	public function testPopulateDefaultsMergesSchemaDefaults(): void {
 		$register = new Register();
@@ -209,6 +218,8 @@ class TmloServiceTest extends TestCase {
 	 * Test populateDefaults does nothing when TMLO is disabled.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/tmlo-register-toggle/spec.md#requirement-register-level-tmlo-toggle
 	 */
 	public function testPopulateDefaultsSkipsWhenDisabled(): void {
 		$register = new Register();
