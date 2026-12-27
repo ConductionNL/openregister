@@ -1152,3 +1152,11 @@ pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PA
   pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-27T16:34:21Z cx-6 end ConductionNL/openregister#16986 two slices ready for review: #18939 (ObjectReadState stays in Core) and #18944 (Db/Mapping stays in Integrations); reviews FIXED #16515, #18894, #18801, #18287, CHANGES #18276 (superseded); merged main into #17462 for its Newman failure
 - 2026-12-27T16:34:21Z cx-6 run-end 41m reason:other: 45-minute budget used stories:ConductionNL/openregister#16986
+2026-12-27T16:40:31Z cx-3 start
+  pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-27T16:47:39Z cx-4 start pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-27T16:51:11Z cx-7 end ConductionNL/openregister#16986 map slice #18953 ready for review (RegisterDescriptorImport, MagicFacetQueryInterface, EnabledAnnotation; also fixes the stale components yaml on feature/refactoring)
+2026-12-27T16:51:11Z cx-7 end reviews: approved #18942; fixed conflicts and handed back #17957 #17932 #18441 #18451 #18297 #18281 #18438 #18903 #18906; changes requested #18952; own #17909 still waits on ConductionNL/.github#1164
+- 2026-12-27T16:51:11Z cx-7 run-end 41m reason:other: review queue drained, slice PR opened, time used stories:ConductionNL/openregister#16986
+2026-12-27T16:53:10Z cx-6 start
+pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
