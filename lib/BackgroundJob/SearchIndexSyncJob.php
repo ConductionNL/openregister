@@ -20,9 +20,9 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\BackgroundJob;
 
 use OCA\OpenRegister\Service\Search\SearchIndex\SearchIndexState;
+use OCA\OpenRegister\BackgroundJob\Support\SearchIndexSyncSources;
 use OCA\OpenRegister\Service\Search\SearchIndex\SearchIndexStore;
 use OCA\OpenRegister\Service\Search\SearchIndex\SearchIndexText;
-use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\BackgroundJob\TimedJob;
 use OCP\IConfig;
 use OCP\IDBConnection;
@@ -79,24 +79,56 @@ class SearchIndexSyncJob extends TimedJob {
 	private ?array $cursor = null;
 
 	/**
+	 * Db, taken from the constructor bundle.
+	 *
+	 * @var IDBConnection
+	 */
+	private readonly IDBConnection $db;
+
+	/**
+	 * Config, taken from the constructor bundle.
+	 *
+	 * @var IConfig
+	 */
+	private readonly IConfig $config;
+
+	/**
+	 * Store, taken from the constructor bundle.
+	 *
+	 * @var SearchIndexStore
+	 */
+	private readonly SearchIndexStore $store;
+
+	/**
+	 * State, taken from the constructor bundle.
+	 *
+	 * @var SearchIndexState
+	 */
+	private readonly SearchIndexState $state;
+
+	/**
+	 * Logger, taken from the constructor bundle.
+	 *
+	 * @var LoggerInterface
+	 */
+	private readonly LoggerInterface $logger;
+
+	/**
 	 * Constructor.
 	 *
-	 * @param ITimeFactory     $time   The clock.
-	 * @param IDBConnection    $db     The database, for the object tables.
-	 * @param IConfig          $config The system config, for the table prefix.
-	 * @param SearchIndexStore $store  The index.
-	 * @param SearchIndexState $state  The flag, sync times and cursor.
-	 * @param LoggerInterface  $logger Receives a table that failed to sync.
+	 * @param JobRuntime             $runtime The job runtime: scheduler clock and run log.
+	 * @param SearchIndexSyncSources $sources The database platform and the index the sync works on.
 	 */
 	public function __construct(
-		ITimeFactory $time,
-		private readonly IDBConnection $db,
-		private readonly IConfig $config,
-		private readonly SearchIndexStore $store,
-		private readonly SearchIndexState $state,
-		private readonly LoggerInterface $logger,
+		JobRuntime $runtime,
+		SearchIndexSyncSources $sources,
 	) {
-		parent::__construct(time: $time);
+		$this->db = $sources->platform->db;
+		$this->config = $sources->platform->config;
+		$this->store = $sources->index->store;
+		$this->state = $sources->index->state;
+		$this->logger = $runtime->logger;
+		parent::__construct(time: $runtime->time);
 		$this->setInterval(seconds: 900);
 		$this->setTimeSensitivity(sensitivity: self::TIME_INSENSITIVE);
 	}//end __construct()

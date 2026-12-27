@@ -71,11 +71,17 @@ class TaskSubstitutionJobTest extends TestCase {
 	 */
 	private function job(): TaskSubstitutionJob {
 		return new TaskSubstitutionJob(
-			time: $this->createMock(ITimeFactory::class),
-			tasks: $this->tasks,
-			tasker: $this->tasker,
-			jobs: $this->jobs,
-			logger: $this->logger
+			runtime: new \OCA\OpenRegister\BackgroundJob\JobRuntime(
+				time: $this->createMock(ITimeFactory::class),
+				logger: $this->logger
+			),
+			sources: new \OCA\OpenRegister\BackgroundJob\Support\TaskSubstitutionSources(
+				tasks: new \OCA\OpenRegister\BackgroundJob\Support\TaskSubstitutionTasks(
+					tasks: $this->tasks,
+					tasker: $this->tasker
+				),
+				jobs: $this->jobs
+			)
 		);
 	}//end job()
 

@@ -23,8 +23,8 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\BackgroundJob;
 
 use OCA\OpenRegister\Service\Form\FormIdempotencyStoreInterface;
+use OCA\OpenRegister\BackgroundJob\Support\FormUploadStores;
 use OCA\OpenRegister\Service\Form\FormUploadStoreInterface;
-use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\BackgroundJob\TimedJob;
 use Psr\Log\LoggerInterface;
 use Throwable;
@@ -41,20 +41,40 @@ use Throwable;
 class FormUploadPurgeJob extends TimedJob {
 
 	/**
+	 * Uploads, taken from the constructor bundle.
+	 *
+	 * @var FormUploadStoreInterface
+	 */
+	private readonly FormUploadStoreInterface $uploads;
+
+	/**
+	 * Keys, taken from the constructor bundle.
+	 *
+	 * @var FormIdempotencyStoreInterface
+	 */
+	private readonly FormIdempotencyStoreInterface $keys;
+
+	/**
+	 * Logger, taken from the constructor bundle.
+	 *
+	 * @var LoggerInterface
+	 */
+	private readonly LoggerInterface $logger;
+
+	/**
 	 * Constructor.
 	 *
-	 * @param ITimeFactory                  $time    The clock.
-	 * @param FormUploadStoreInterface      $uploads The upload tokens.
-	 * @param FormIdempotencyStoreInterface $keys    The remembered submit answers.
-	 * @param LoggerInterface               $logger  Where the counts go.
+	 * @param JobRuntime       $runtime  The job runtime: scheduler clock and run log.
+	 * @param FormUploadStores $services The upload tokens and remembered submit answers a form upload purge clears.
 	 */
 	public function __construct(
-		ITimeFactory $time,
-		private readonly FormUploadStoreInterface $uploads,
-		private readonly FormIdempotencyStoreInterface $keys,
-		private readonly LoggerInterface $logger,
+		JobRuntime $runtime,
+		FormUploadStores $services,
 	) {
-		parent::__construct(time: $time);
+		$this->uploads = $services->uploads;
+		$this->keys = $services->keys;
+		$this->logger = $runtime->logger;
+		parent::__construct(time: $runtime->time);
 		$this->setInterval(seconds: 3600);
 	}//end __construct()
 

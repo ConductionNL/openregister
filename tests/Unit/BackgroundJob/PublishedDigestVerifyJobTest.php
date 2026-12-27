@@ -150,7 +150,22 @@ class PublishedDigestVerifyJobTest extends TestCase {
 			}
 		);
 
-		$job = new PublishedDigestVerifyJob($this->createMock(ITimeFactory::class), $digests, $service, $root, $objects, $logger);
+		$job = new PublishedDigestVerifyJob(
+			runtime: new \OCA\OpenRegister\BackgroundJob\JobRuntime(
+				time: $this->createMock(ITimeFactory::class),
+				logger: $logger
+			),
+			sources: new \OCA\OpenRegister\BackgroundJob\Support\PublishedDigestSources(
+				records: new \OCA\OpenRegister\BackgroundJob\Support\PublishedDigestRecords(
+					digests: $digests,
+					service: $service
+				),
+				targets: new \OCA\OpenRegister\BackgroundJob\Support\PublishedDigestTargets(
+					root: $root,
+					objects: $objects
+				)
+			)
+		);
 		(new \ReflectionMethod($job, 'run'))->invoke($job, null);
 	}
 
@@ -192,12 +207,20 @@ class PublishedDigestVerifyJobTest extends TestCase {
 
 	public function testItRunsDaily(): void {
 		$job = new PublishedDigestVerifyJob(
-			$this->createMock(ITimeFactory::class),
-			$this->createMock(FileDigestMapper::class),
-			$this->createMock(PublishedDigestService::class),
-			$this->createMock(IRootFolder::class),
-			$this->createMock(MagicObjectFinderInterface::class),
-			$this->createMock(LoggerInterface::class)
+			runtime: new \OCA\OpenRegister\BackgroundJob\JobRuntime(
+				time: $this->createMock(ITimeFactory::class),
+				logger: $this->createMock(LoggerInterface::class)
+			),
+			sources: new \OCA\OpenRegister\BackgroundJob\Support\PublishedDigestSources(
+				records: new \OCA\OpenRegister\BackgroundJob\Support\PublishedDigestRecords(
+					digests: $this->createMock(FileDigestMapper::class),
+					service: $this->createMock(PublishedDigestService::class)
+				),
+				targets: new \OCA\OpenRegister\BackgroundJob\Support\PublishedDigestTargets(
+					root: $this->createMock(IRootFolder::class),
+					objects: $this->createMock(MagicObjectFinderInterface::class)
+				)
+			)
 		);
 
 		$this->assertSame(86400, (new \ReflectionProperty(\OCP\BackgroundJob\TimedJob::class, 'interval'))->getValue($job));

@@ -34,10 +34,14 @@ class WebhookRetryJobTest extends TestCase {
 		$this->logger = $this->createMock(LoggerInterface::class);
 
 		$this->job = new WebhookRetryJob(
-			$timeFactory,
-			new WebhookDeliveryStores($this->webhookMapper, $this->webhookLogMapper),
-			$this->webhookService,
-			$this->logger,
+			runtime: new \OCA\OpenRegister\BackgroundJob\JobRuntime(
+				time: $timeFactory,
+				logger: $this->logger
+			),
+			services: new \OCA\OpenRegister\BackgroundJob\Support\WebhookRetryServices(
+				stores: new WebhookDeliveryStores($this->webhookMapper, $this->webhookLogMapper),
+				webhookService: $this->webhookService
+			)
 		);
 	}
 

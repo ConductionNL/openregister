@@ -23,12 +23,12 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\BackgroundJob;
 
 use OCA\OpenRegister\Db\FileDigest;
+use OCA\OpenRegister\BackgroundJob\Support\PublishedDigestSources;
 use OCA\OpenRegister\Db\FileDigestMapper;
 use OCA\OpenRegister\Db\MagicMapper\MagicIdentifierFind;
 use OCA\OpenRegister\Db\MagicMapper\MagicObjectFinderInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Service\File\PublishedDigestService;
-use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\BackgroundJob\TimedJob;
 use OCP\Files\File;
 use OCP\Files\IRootFolder;
@@ -61,24 +61,56 @@ class PublishedDigestVerifyJob extends TimedJob {
 	private const PAGE_SIZE = 200;
 
 	/**
+	 * Digests, taken from the constructor bundle.
+	 *
+	 * @var FileDigestMapper
+	 */
+	private readonly FileDigestMapper $digests;
+
+	/**
+	 * Service, taken from the constructor bundle.
+	 *
+	 * @var PublishedDigestService
+	 */
+	private readonly PublishedDigestService $service;
+
+	/**
+	 * Root, taken from the constructor bundle.
+	 *
+	 * @var IRootFolder
+	 */
+	private readonly IRootFolder $root;
+
+	/**
+	 * Objects, taken from the constructor bundle.
+	 *
+	 * @var MagicObjectFinderInterface
+	 */
+	private readonly MagicObjectFinderInterface $objects;
+
+	/**
+	 * Logger, taken from the constructor bundle.
+	 *
+	 * @var LoggerInterface
+	 */
+	private readonly LoggerInterface $logger;
+
+	/**
 	 * Constructor.
 	 *
-	 * @param ITimeFactory               $time    The clock.
-	 * @param FileDigestMapper           $digests The digest records.
-	 * @param PublishedDigestService     $service Verifies a file and records a mismatch.
-	 * @param IRootFolder                $root    Finds a file by id.
-	 * @param MagicObjectFinderInterface $objects Finds the object a file belongs to, as the system.
-	 * @param LoggerInterface            $logger  Raises the mismatch for operations.
+	 * @param JobRuntime             $runtime The job runtime: scheduler clock and run log.
+	 * @param PublishedDigestSources $sources The recorded digests and the files and objects they cover.
 	 */
 	public function __construct(
-		ITimeFactory $time,
-		private readonly FileDigestMapper $digests,
-		private readonly PublishedDigestService $service,
-		private readonly IRootFolder $root,
-		private readonly MagicObjectFinderInterface $objects,
-		private readonly LoggerInterface $logger,
+		JobRuntime $runtime,
+		PublishedDigestSources $sources,
 	) {
-		parent::__construct(time: $time);
+		$this->digests = $sources->records->digests;
+		$this->service = $sources->records->service;
+		$this->root = $sources->targets->root;
+		$this->objects = $sources->targets->objects;
+		$this->logger = $runtime->logger;
+		parent::__construct(time: $runtime->time);
 		$this->setInterval(seconds: self::INTERVAL_SECONDS);
 	}//end __construct()
 

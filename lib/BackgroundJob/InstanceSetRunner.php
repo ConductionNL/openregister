@@ -25,7 +25,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\BackgroundJob;
 
 use OCA\OpenRegister\Service\Import\InstanceSetJobs;
-use OCP\AppFramework\Utility\ITimeFactory;
+use OCA\OpenRegister\BackgroundJob\Support\InstanceSetRun;
 use OCP\BackgroundJob\QueuedJob;
 use OCP\IUser;
 use OCP\IUserManager;
@@ -41,22 +41,48 @@ use Psr\Log\LoggerInterface;
 class InstanceSetRunner extends QueuedJob {
 
 	/**
+	 * Jobs, taken from the constructor bundle.
+	 *
+	 * @var InstanceSetJobs
+	 */
+	private readonly InstanceSetJobs $jobs;
+
+	/**
+	 * UserManager, taken from the constructor bundle.
+	 *
+	 * @var IUserManager
+	 */
+	private readonly IUserManager $userManager;
+
+	/**
+	 * UserSession, taken from the constructor bundle.
+	 *
+	 * @var IUserSession
+	 */
+	private readonly IUserSession $userSession;
+
+	/**
+	 * Logger, taken from the constructor bundle.
+	 *
+	 * @var LoggerInterface
+	 */
+	private readonly LoggerInterface $logger;
+
+	/**
 	 * Constructor.
 	 *
-	 * @param ITimeFactory           $time        Time factory.
-	 * @param InstanceSetJobs        $jobs        Runs the job.
-	 * @param IUserManager           $userManager Finds the starting administrator.
-	 * @param IUserSession           $userSession The session the job acts in.
-	 * @param LoggerInterface        $logger      Logger.
+	 * @param JobRuntime     $runtime The job runtime: scheduler clock and run log.
+	 * @param InstanceSetRun $run     The instance set jobs and the actor the run restores.
 	 */
 	public function __construct(
-		ITimeFactory $time,
-		private readonly InstanceSetJobs $jobs,
-		private readonly IUserManager $userManager,
-		private readonly IUserSession $userSession,
-		private readonly LoggerInterface $logger,
+		JobRuntime $runtime,
+		InstanceSetRun $run,
 	) {
-		parent::__construct(time: $time);
+		$this->jobs = $run->jobs;
+		$this->userManager = $run->actor->userManager;
+		$this->userSession = $run->actor->userSession;
+		$this->logger = $runtime->logger;
+		parent::__construct(time: $runtime->time);
 
 	}//end __construct()
 

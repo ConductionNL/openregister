@@ -173,7 +173,19 @@ final class SharerAccessSweepJobTest extends TestCase {
 	}
 
 	private function job(): SharerAccessSweepJob {
-		return new SharerAccessSweepJob($this->createMock(ITimeFactory::class), $this->sharerAccess, $this->folders, $this->objects, $this->logger);
+		return new SharerAccessSweepJob(
+			runtime: new \OCA\OpenRegister\BackgroundJob\JobRuntime(
+				time: $this->createMock(ITimeFactory::class),
+				logger: $this->logger
+			),
+			sources: new \OCA\OpenRegister\BackgroundJob\Support\SharerAccessSweepSources(
+				sharerAccess: $this->sharerAccess,
+				reads: new \OCA\OpenRegister\BackgroundJob\Support\SharerAccessSweepReads(
+					folders: $this->folders,
+					objects: $this->objects
+				)
+			)
+		);
 	}
 
 	private function runJob(SharerAccessSweepJob $job): void {

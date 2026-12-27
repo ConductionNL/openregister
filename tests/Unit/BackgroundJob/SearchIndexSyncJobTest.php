@@ -302,12 +302,20 @@ class SearchIndexSyncJobTest extends TestCase {
 		$config->method('getSystemValueString')->willReturn('oc_');
 
 		return new SearchIndexSyncJob(
-			time: $this->createMock(ITimeFactory::class),
-			db: $db,
-			config: $config,
-			store: $this->store,
-			state: $this->state,
-			logger: $this->logger
+			runtime: new \OCA\OpenRegister\BackgroundJob\JobRuntime(
+				time: $this->createMock(ITimeFactory::class),
+				logger: $this->logger
+			),
+			sources: new \OCA\OpenRegister\BackgroundJob\Support\SearchIndexSyncSources(
+				platform: new \OCA\OpenRegister\BackgroundJob\Support\SearchIndexSyncPlatform(
+					db: $db,
+					config: $config
+				),
+				index: new \OCA\OpenRegister\BackgroundJob\Support\SearchIndexSyncIndex(
+					store: $this->store,
+					state: $this->state
+				)
+			)
 		);
 	}//end job()
 

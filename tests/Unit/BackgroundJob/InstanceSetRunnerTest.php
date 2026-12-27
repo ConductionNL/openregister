@@ -87,11 +87,17 @@ class InstanceSetRunnerTest extends TestCase {
 		$this->session = $this->createMock(IUserSession::class);
 		$this->logger  = $this->createMock(LoggerInterface::class);
 		$this->runner  = new InstanceSetRunner(
-			time: $this->createMock(ITimeFactory::class),
-			jobs: $this->jobs,
-			userManager: $this->users,
-			userSession: $this->session,
-			logger: $this->logger
+			runtime: new \OCA\OpenRegister\BackgroundJob\JobRuntime(
+				time: $this->createMock(ITimeFactory::class),
+				logger: $this->logger
+			),
+			run: new \OCA\OpenRegister\BackgroundJob\Support\InstanceSetRun(
+				jobs: $this->jobs,
+				actor: new \OCA\OpenRegister\BackgroundJob\Support\InstanceSetActor(
+					userManager: $this->users,
+					userSession: $this->session
+				)
+			)
 		);
 	}//end setUp()
 

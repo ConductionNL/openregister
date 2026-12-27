@@ -73,11 +73,17 @@ class AutoTransitionJobTest extends TestCase {
 		$this->logger = $this->createMock(LoggerInterface::class);
 
 		$this->job = new AutoTransitionJob(
-			$this->createMock(ITimeFactory::class),
-			$this->forwardedPort(),
-			$this->userManager,
-			$this->logger,
-			new AutoTransitionServices($this->resolver, $this->engine, $this->pass)
+			runtime: new \OCA\OpenRegister\BackgroundJob\JobRuntime(
+				time: $this->createMock(ITimeFactory::class),
+				logger: $this->logger
+			),
+			run: new \OCA\OpenRegister\BackgroundJob\Support\AutoTransitionRun(
+				actor: new \OCA\OpenRegister\BackgroundJob\Support\AutoTransitionActor(
+					forwarded: $this->forwardedPort(),
+					userManager: $this->userManager
+				),
+				moves: new AutoTransitionServices($this->resolver, $this->engine, $this->pass)
+			)
 		);
 	}//end setUp()
 

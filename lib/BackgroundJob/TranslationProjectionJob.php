@@ -39,7 +39,6 @@ use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Kernel\Contracts\Core\ActorForwardedRunInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\TranslationProjectionInterface;
 use OCA\OpenRegister\Service\Deferral\DeferredEntryObjectResolverInterface;
-use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\BackgroundJob\QueuedJob;
 use Psr\Log\LoggerInterface;
 
@@ -54,26 +53,44 @@ use Psr\Log\LoggerInterface;
  */
 class TranslationProjectionJob extends QueuedJob {
 	/**
+	 * Forwarded, taken from the constructor bundle.
+	 *
+	 * @var ActorForwardedRunInterface
+	 */
+	private readonly ActorForwardedRunInterface $forwarded;
+
+	/**
+	 * Logger, taken from the constructor bundle.
+	 *
+	 * @var LoggerInterface
+	 */
+	private readonly LoggerInterface $logger;
+
+	/**
+	 * Resolver, taken from the constructor bundle.
+	 *
+	 * @var DeferredEntryObjectResolverInterface
+	 */
+	private readonly DeferredEntryObjectResolverInterface $resolver;
+
+	/**
 	 * Wire the projection collaborators.
 	 *
-	 * @param ITimeFactory                         $time       Time factory for the parent job class.
-	 * @param ActorForwardedRunInterface           $forwarded  Runs the work as the actor captured with the entries.
-	 * @param LoggerInterface                      $logger     Logs an entry whose projection failed.
-	 * @param DeferredEntryObjectResolverInterface $resolver   Stale-safe entry re-fetch.
-	 * @param TranslationProjectionInterface       $projection The Core projection port (Kernel contract), bound by Core.
+	 * @param DeferredEntryJobServices       $services   The job runtime and the actor-forwarded entry replay.
+	 * @param TranslationProjectionInterface $projection The Core projection port (Kernel contract), bound by Core.
 	 *
 	 * @return void
 	 *
 	 * @spec openspec/specs/event-driven-architecture/spec.md
 	 */
 	public function __construct(
-		ITimeFactory $time,
-		private readonly ActorForwardedRunInterface $forwarded,
-		private readonly LoggerInterface $logger,
-		private readonly DeferredEntryObjectResolverInterface $resolver,
+		DeferredEntryJobServices $services,
 		private readonly TranslationProjectionInterface $projection,
 	) {
-		parent::__construct(time: $time);
+		$this->forwarded = $services->entries->forwarded;
+		$this->logger = $services->runtime->logger;
+		$this->resolver = $services->entries->resolver;
+		parent::__construct(time: $services->runtime->time);
 	}//end __construct()
 
 	/**

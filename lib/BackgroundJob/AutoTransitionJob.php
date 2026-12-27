@@ -28,12 +28,12 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\BackgroundJob;
 
 use DateTimeInterface;
+use OCA\OpenRegister\BackgroundJob\Support\AutoTransitionRun;
 use OCA\OpenRegister\BackgroundJob\Support\AutoTransitionServices;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Kernel\Contracts\Core\ActorForwardedRunInterface;
 use OCA\OpenRegister\Service\Deferral\DeferredListenerContext;
 use OCA\OpenRegister\Service\Lifecycle\CarriedLineage;
-use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\BackgroundJob\QueuedJob;
 use OCP\IUserManager;
 use Psr\Log\LoggerInterface;
@@ -69,24 +69,50 @@ use Throwable;
 class AutoTransitionJob extends QueuedJob {
 
 	/**
+	 * Forwarded, taken from the constructor bundle.
+	 *
+	 * @var ActorForwardedRunInterface
+	 */
+	private readonly ActorForwardedRunInterface $forwarded;
+
+	/**
+	 * UserManager, taken from the constructor bundle.
+	 *
+	 * @var IUserManager
+	 */
+	private readonly IUserManager $userManager;
+
+	/**
+	 * Logger, taken from the constructor bundle.
+	 *
+	 * @var LoggerInterface
+	 */
+	private readonly LoggerInterface $logger;
+
+	/**
+	 * Moves, taken from the constructor bundle.
+	 *
+	 * @var AutoTransitionServices
+	 */
+	private readonly AutoTransitionServices $moves;
+
+	/**
 	 * Wire the application collaborators.
 	 *
-	 * @param ITimeFactory               $time        Time factory for the parent job class.
-	 * @param ActorForwardedRunInterface $forwarded   Runs the work as the actor captured with the entries.
-	 * @param IUserManager               $userManager Resolver for the captured user id, for the disabled check.
-	 * @param LoggerInterface            $logger      Logs a skipped actor and a refused move.
-	 * @param AutoTransitionServices     $moves       Entry re-fetch, the transition engine and the pass.
+	 * @param JobRuntime        $runtime The job runtime: scheduler clock and run log.
+	 * @param AutoTransitionRun $run     The actor the transition runs as and the transition services.
 	 *
 	 * @spec openspec/specs/object-lifecycle/spec.md
 	 */
 	public function __construct(
-		ITimeFactory $time,
-		private readonly ActorForwardedRunInterface $forwarded,
-		private readonly IUserManager $userManager,
-		private readonly LoggerInterface $logger,
-		private readonly AutoTransitionServices $moves,
+		JobRuntime $runtime,
+		AutoTransitionRun $run,
 	) {
-		parent::__construct(time: $time);
+		$this->forwarded = $run->actor->forwarded;
+		$this->userManager = $run->actor->userManager;
+		$this->logger = $runtime->logger;
+		$this->moves = $run->moves;
+		parent::__construct(time: $runtime->time);
 	}//end __construct()
 
 	/**

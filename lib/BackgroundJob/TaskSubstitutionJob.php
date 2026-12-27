@@ -24,9 +24,9 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\BackgroundJob;
 
 use OCA\OpenRegister\Db\Task;
+use OCA\OpenRegister\BackgroundJob\Support\TaskSubstitutionSources;
 use OCA\OpenRegister\Db\TaskMapperInterface;
 use OCA\OpenRegister\Service\Task\TaskService;
-use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\BackgroundJob\IJobList;
 use OCP\BackgroundJob\QueuedJob;
 use Psr\Log\LoggerInterface;
@@ -66,24 +66,50 @@ class TaskSubstitutionJob extends QueuedJob {
 	public const MODE_END = 'end';
 
 	/**
+	 * Tasks, taken from the constructor bundle.
+	 *
+	 * @var TaskMapperInterface
+	 */
+	private readonly TaskMapperInterface $tasks;
+
+	/**
+	 * Tasker, taken from the constructor bundle.
+	 *
+	 * @var TaskService
+	 */
+	private readonly TaskService $tasker;
+
+	/**
+	 * Jobs, taken from the constructor bundle.
+	 *
+	 * @var IJobList
+	 */
+	private readonly IJobList $jobs;
+
+	/**
+	 * Logger, taken from the constructor bundle.
+	 *
+	 * @var LoggerInterface
+	 */
+	private readonly LoggerInterface $logger;
+
+	/**
 	 * Constructor.
 	 *
-	 * @param ITimeFactory    $time   The clock the job list schedules by.
-	 * @param TaskMapperInterface $tasks  Pages through a person's open tasks.
-	 * @param TaskService     $tasker Substitutes and returns, audited.
-	 * @param IJobList        $jobs   Requeues the job with its watermark.
-	 * @param LoggerInterface $logger Where a task that failed is recorded.
+	 * @param JobRuntime              $runtime The job runtime: scheduler clock and run log.
+	 * @param TaskSubstitutionSources $sources The tasks and the job list the follow-up is queued on.
 	 *
 	 * @spec openspec/changes/archive/2026-12-05-tasks-delegation-and-substitution/specs/flow-tasks/spec.md#requirement-a-task-goes-to-the-stand-in-of-an-absent-assignee
 	 */
 	public function __construct(
-		ITimeFactory $time,
-		private readonly TaskMapperInterface $tasks,
-		private readonly TaskService $tasker,
-		private readonly IJobList $jobs,
-		private readonly LoggerInterface $logger,
+		JobRuntime $runtime,
+		TaskSubstitutionSources $sources,
 	) {
-		parent::__construct(time: $time);
+		$this->tasks = $sources->tasks->tasks;
+		$this->tasker = $sources->tasks->tasker;
+		$this->jobs = $sources->jobs;
+		$this->logger = $runtime->logger;
+		parent::__construct(time: $runtime->time);
 	}//end __construct()
 
 	/**

@@ -52,8 +52,13 @@ class AnnotationNotificationDispatchJobTest extends TestCase {
 		);
 
 		$this->job = new AnnotationNotificationDispatchJob(
-			time: $this->createMock(ITimeFactory::class),
-			forwarded: new ForwardedJobRunner(
+			services: new \OCA\OpenRegister\BackgroundJob\DeferredEntryJobServices(
+				runtime: new \OCA\OpenRegister\BackgroundJob\JobRuntime(
+					time: $this->createMock(ITimeFactory::class),
+					logger: $this->createMock(LoggerInterface::class)
+				),
+				entries: new \OCA\OpenRegister\BackgroundJob\DeferredEntryForwarding(
+					forwarded: new ForwardedJobRunner(
 				time: $this->createMock(ITimeFactory::class),
 				actor: new ActorForwardingServices(
 					userSession: $this->createMock(IUserSession::class),
@@ -62,9 +67,10 @@ class AnnotationNotificationDispatchJobTest extends TestCase {
 					logger: $this->createMock(LoggerInterface::class),
 				)
 			),
-			logger: $this->createMock(LoggerInterface::class),
-			resolver: $this->resolver,
-			dispatcher: $this->dispatcher,
+					resolver: $this->resolver
+				)
+			),
+			dispatcher: $this->dispatcher
 		);
 	}
 
@@ -282,8 +288,13 @@ class AnnotationNotificationDispatchJobTest extends TestCase {
 			fn (array $entry): ObjectEntity => $this->liveObject((string) $entry['uuid'])
 		);
 		$this->job = new AnnotationNotificationDispatchJob(
-			time: $this->createMock(ITimeFactory::class),
-			forwarded: new ForwardedJobRunner(
+			services: new \OCA\OpenRegister\BackgroundJob\DeferredEntryJobServices(
+				runtime: new \OCA\OpenRegister\BackgroundJob\JobRuntime(
+					time: $this->createMock(ITimeFactory::class),
+					logger: $logger
+				),
+				entries: new \OCA\OpenRegister\BackgroundJob\DeferredEntryForwarding(
+					forwarded: new ForwardedJobRunner(
 				time: $this->createMock(ITimeFactory::class),
 				actor: new ActorForwardingServices(
 					userSession: $this->createMock(IUserSession::class),
@@ -292,9 +303,10 @@ class AnnotationNotificationDispatchJobTest extends TestCase {
 					logger: $logger,
 				)
 			),
-			logger: $logger,
-			resolver: $this->resolver,
-			dispatcher: $dispatcher,
+					resolver: $this->resolver
+				)
+			),
+			dispatcher: $dispatcher
 		);
 
 		$this->runJob([

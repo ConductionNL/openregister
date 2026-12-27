@@ -193,7 +193,22 @@ class PublishedDigestMismatchFlagTest extends TestCase {
 			static fn (): array => ['object' => ($objectFound === true ? new ObjectEntity() : null), 'register' => null, 'schema' => null]
 		);
 
-		$job = new PublishedDigestVerifyJob($this->createMock(ITimeFactory::class), $digests, $this->service(digests: $digests), $root, $objects, $this->logger());
+		$job = new PublishedDigestVerifyJob(
+			runtime: new \OCA\OpenRegister\BackgroundJob\JobRuntime(
+				time: $this->createMock(ITimeFactory::class),
+				logger: $this->logger()
+			),
+			sources: new \OCA\OpenRegister\BackgroundJob\Support\PublishedDigestSources(
+				records: new \OCA\OpenRegister\BackgroundJob\Support\PublishedDigestRecords(
+					digests: $digests,
+					service: $this->service(digests: $digests)
+				),
+				targets: new \OCA\OpenRegister\BackgroundJob\Support\PublishedDigestTargets(
+					root: $root,
+					objects: $objects
+				)
+			)
+		);
 		(new \ReflectionMethod($job, 'run'))->invoke($job, null);
 	}
 

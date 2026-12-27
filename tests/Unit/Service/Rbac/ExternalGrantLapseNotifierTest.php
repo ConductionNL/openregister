@@ -291,10 +291,14 @@ class ExternalGrantLapseNotifierTest extends TestCase {
 		);
 
 		$job = new ExternalGrantLapseJob(
-			time: $this->createMock(ITimeFactory::class),
-			schemas: $schemas,
-			notifier: $this->notifier(),
-			logger: $this->createMock(LoggerInterface::class)
+			runtime: new \OCA\OpenRegister\BackgroundJob\JobRuntime(
+				time: $this->createMock(ITimeFactory::class),
+				logger: $this->createMock(LoggerInterface::class)
+			),
+			services: new \OCA\OpenRegister\BackgroundJob\Support\ExternalGrantLapseSources(
+				schemas: $schemas,
+				notifier: $this->notifier()
+			)
 		);
 		(new ReflectionMethod(ExternalGrantLapseJob::class, 'run'))->invoke($job, null);
 
@@ -313,10 +317,14 @@ class ExternalGrantLapseNotifierTest extends TestCase {
 		$logger->expects($this->once())->method('warning');
 
 		$job = new ExternalGrantLapseJob(
-			time: $this->createMock(ITimeFactory::class),
-			schemas: $schemas,
-			notifier: $this->notifier(),
-			logger: $logger
+			runtime: new \OCA\OpenRegister\BackgroundJob\JobRuntime(
+				time: $this->createMock(ITimeFactory::class),
+				logger: $logger
+			),
+			services: new \OCA\OpenRegister\BackgroundJob\Support\ExternalGrantLapseSources(
+				schemas: $schemas,
+				notifier: $this->notifier()
+			)
 		);
 		(new ReflectionMethod(ExternalGrantLapseJob::class, 'run'))->invoke($job, null);
 	}//end testAFailingSweepDoesNotThrow()

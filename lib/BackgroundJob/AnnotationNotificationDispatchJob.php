@@ -48,7 +48,6 @@ use OCA\OpenRegister\Kernel\Contracts\Core\ActorForwardedRunInterface;
 use OCA\OpenRegister\Kernel\Contracts\Notifications\NotificationRulesInterface;
 use OCA\OpenRegister\Service\Deferral\DeferredEntryObjectResolverInterface;
 use OCA\OpenRegister\Service\Notification\UpdatedDataChanges;
-use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\BackgroundJob\QueuedJob;
 use Psr\Log\LoggerInterface;
 
@@ -63,26 +62,44 @@ use Psr\Log\LoggerInterface;
  */
 class AnnotationNotificationDispatchJob extends QueuedJob {
 	/**
+	 * Forwarded, taken from the constructor bundle.
+	 *
+	 * @var ActorForwardedRunInterface
+	 */
+	private readonly ActorForwardedRunInterface $forwarded;
+
+	/**
+	 * Logger, taken from the constructor bundle.
+	 *
+	 * @var LoggerInterface
+	 */
+	private readonly LoggerInterface $logger;
+
+	/**
+	 * Resolver, taken from the constructor bundle.
+	 *
+	 * @var DeferredEntryObjectResolverInterface
+	 */
+	private readonly DeferredEntryObjectResolverInterface $resolver;
+
+	/**
 	 * Wire the dispatcher.
 	 *
-	 * @param ITimeFactory                         $time       Time factory for the parent job class.
-	 * @param ActorForwardedRunInterface           $forwarded  Runs the work as the actor captured with the entries.
-	 * @param LoggerInterface                      $logger     Logs an entry whose dispatch failed.
-	 * @param DeferredEntryObjectResolverInterface $resolver   Stale-safe entry re-fetch.
-	 * @param NotificationRulesInterface           $dispatcher Notification dispatcher doing the real work.
+	 * @param DeferredEntryJobServices   $services   The job runtime and the actor-forwarded entry replay.
+	 * @param NotificationRulesInterface $dispatcher Notification dispatcher doing the real work.
 	 *
 	 * @return void
 	 *
 	 * @spec openspec/specs/event-driven-architecture/spec.md
 	 */
 	public function __construct(
-		ITimeFactory $time,
-		private readonly ActorForwardedRunInterface $forwarded,
-		private readonly LoggerInterface $logger,
-		private readonly DeferredEntryObjectResolverInterface $resolver,
+		DeferredEntryJobServices $services,
 		private readonly NotificationRulesInterface $dispatcher,
 	) {
-		parent::__construct(time: $time);
+		$this->forwarded = $services->entries->forwarded;
+		$this->logger = $services->runtime->logger;
+		$this->resolver = $services->entries->resolver;
+		parent::__construct(time: $services->runtime->time);
 	}//end __construct()
 
 	/**

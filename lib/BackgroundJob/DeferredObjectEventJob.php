@@ -40,6 +40,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\BackgroundJob;
 
 use OCA\OpenRegister\BackgroundJob\Support\DeferredObjectEventActor;
+use OCA\OpenRegister\BackgroundJob\Support\DeferredObjectEventServices;
 use OCA\OpenRegister\BackgroundJob\Support\DeferredObjectEventLookup;
 use OCA\OpenRegister\BackgroundJob\Support\DeferredObjectEventPlatform;
 use OCA\OpenRegister\Db\MagicMapper\DeferredEventSnapshots;
@@ -57,23 +58,49 @@ use Throwable;
  */
 class DeferredObjectEventJob extends QueuedJob {
 	/**
+	 * Lookup, taken from the constructor bundle.
+	 *
+	 * @var DeferredObjectEventLookup
+	 */
+	private readonly DeferredObjectEventLookup $lookup;
+
+	/**
+	 * Actor, taken from the constructor bundle.
+	 *
+	 * @var DeferredObjectEventActor
+	 */
+	private readonly DeferredObjectEventActor $actor;
+
+	/**
+	 * Platform, taken from the constructor bundle.
+	 *
+	 * @var DeferredObjectEventPlatform
+	 */
+	private readonly DeferredObjectEventPlatform $platform;
+
+	/**
+	 * Snapshots, taken from the constructor bundle.
+	 *
+	 * @var DeferredEventSnapshots
+	 */
+	private readonly DeferredEventSnapshots $snapshots;
+
+	/**
 	 * Constructor.
 	 *
 	 * @param ITimeFactory                $time     Clock for the job base class.
-	 * @param DeferredObjectEventLookup   $lookup   Object, register and schema mappers for the scoped re-read.
-	 * @param DeferredObjectEventActor    $actor    Session and user manager that restore the acting user.
-	 * @param DeferredObjectEventPlatform $platform Event dispatcher and logger.
-	 * @param DeferredEventSnapshots      $snapshots The state from before an update or delete.
+	 * @param DeferredObjectEventServices $services The object lookup and actor, and the event platform and snapshots.
 	 *
 	 * @spec openspec/changes/object-write-sub-500ms/specs/object-write-performance/spec.md
 	 */
 	public function __construct(
 		ITimeFactory $time,
-		private readonly DeferredObjectEventLookup $lookup,
-		private readonly DeferredObjectEventActor $actor,
-		private readonly DeferredObjectEventPlatform $platform,
-		private readonly DeferredEventSnapshots $snapshots,
+		DeferredObjectEventServices $services,
 	) {
+		$this->lookup = $services->inputs->lookup;
+		$this->actor = $services->inputs->actor;
+		$this->platform = $services->outputs->platform;
+		$this->snapshots = $services->outputs->snapshots;
 		parent::__construct(time: $time);
 	}//end __construct()
 

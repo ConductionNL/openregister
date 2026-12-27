@@ -27,13 +27,13 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\BackgroundJob;
 
 use OCA\OpenRegister\BackgroundJob\Support\RelatedRetentionLookup;
+use OCA\OpenRegister\BackgroundJob\Support\RelatedRetentionWork;
 use OCA\OpenRegister\BackgroundJob\Support\RelatedRetentionRules;
 use OCA\OpenRegister\BackgroundJob\Support\RetentionDependantPlace;
 use OCA\OpenRegister\Db\MagicMapper\RelationBatchLookup;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use OCA\OpenRegister\Kernel\Contracts\RegisterSchemaRef;
-use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\BackgroundJob\QueuedJob;
 use Psr\Log\LoggerInterface;
 use Throwable;
@@ -53,24 +53,50 @@ class RelatedRetentionRecalculationJob extends QueuedJob {
 	public const BATCH = 500;
 
 	/**
+	 * Lookup, taken from the constructor bundle.
+	 *
+	 * @var RelatedRetentionLookup
+	 */
+	private readonly RelatedRetentionLookup $lookup;
+
+	/**
+	 * Rules, taken from the constructor bundle.
+	 *
+	 * @var RelatedRetentionRules
+	 */
+	private readonly RelatedRetentionRules $rules;
+
+	/**
+	 * Logger, taken from the constructor bundle.
+	 *
+	 * @var LoggerInterface
+	 */
+	private readonly LoggerInterface $logger;
+
+	/**
+	 * Objects, taken from the constructor bundle.
+	 *
+	 * @var ObjectOperationsInterface
+	 */
+	private readonly ObjectOperationsInterface $objects;
+
+	/**
 	 * Constructor.
 	 *
-	 * @param ITimeFactory              $time    The clock
-	 * @param RelatedRetentionLookup    $lookup  Object, schema and register mappers
-	 * @param RelatedRetentionRules     $rules   Dependant index, reference calculator and retention service
-	 * @param LoggerInterface           $logger  The logger
-	 * @param ObjectOperationsInterface $objects The object port, whose system scope the recalculation runs in
+	 * @param JobRuntime           $runtime The job runtime: scheduler clock and run log.
+	 * @param RelatedRetentionWork $work    The dependant lookup, retention rules and the object operations.
 	 *
 	 * @spec openspec/specs/retention-management/spec.md#requirement-the-destruction-date-follows-its-source-date-under-every-method
 	 */
 	public function __construct(
-		ITimeFactory $time,
-		private readonly RelatedRetentionLookup $lookup,
-		private readonly RelatedRetentionRules $rules,
-		private readonly LoggerInterface $logger,
-		private readonly ObjectOperationsInterface $objects,
+		JobRuntime $runtime,
+		RelatedRetentionWork $work,
 	) {
-		parent::__construct(time: $time);
+		$this->lookup = $work->inputs->lookup;
+		$this->rules = $work->inputs->rules;
+		$this->logger = $runtime->logger;
+		$this->objects = $work->objects;
+		parent::__construct(time: $runtime->time);
 	}//end __construct()
 
 	/**

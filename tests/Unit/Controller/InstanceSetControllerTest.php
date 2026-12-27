@@ -211,7 +211,19 @@ final class InstanceSetControllerTest extends TestCase {
 	}
 
 	private function runJob(IUserManager $users, IUserSession $session, array $argument): void {
-		$runner = new InstanceSetRunner($this->createMock(ITimeFactory::class), $this->jobs, $users, $session, $this->createMock(LoggerInterface::class));
+		$runner = new InstanceSetRunner(
+			runtime: new \OCA\OpenRegister\BackgroundJob\JobRuntime(
+				time: $this->createMock(ITimeFactory::class),
+				logger: $this->createMock(LoggerInterface::class)
+			),
+			run: new \OCA\OpenRegister\BackgroundJob\Support\InstanceSetRun(
+				jobs: $this->jobs,
+				actor: new \OCA\OpenRegister\BackgroundJob\Support\InstanceSetActor(
+					userManager: $users,
+					userSession: $session
+				)
+			)
+		);
 		(new ReflectionMethod(InstanceSetRunner::class, 'run'))->invoke($runner, $argument);
 	}
 }

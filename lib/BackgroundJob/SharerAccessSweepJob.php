@@ -23,11 +23,11 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\BackgroundJob;
 
 use OCA\OpenRegister\Db\ObjectEntity;
+use OCA\OpenRegister\BackgroundJob\Support\SharerAccessSweepSources;
 use OCA\OpenRegister\Kernel\Contracts\Core\ManagedFolderRootInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\ObjectReaderInterface;
 use OCA\OpenRegister\Service\Rbac\SharerFolderAccess;
 use OCP\AppFramework\Db\DoesNotExistException;
-use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\BackgroundJob\TimedJob;
 use OCP\Files\NotFoundException;
 use OCP\Share\IShare;
@@ -54,22 +54,48 @@ class SharerAccessSweepJob extends TimedJob {
 	private const INTERVAL_SECONDS = 3600;
 
 	/**
+	 * SharerAccess, taken from the constructor bundle.
+	 *
+	 * @var SharerFolderAccess
+	 */
+	private readonly SharerFolderAccess $sharerAccess;
+
+	/**
+	 * Folders, taken from the constructor bundle.
+	 *
+	 * @var ManagedFolderRootInterface
+	 */
+	private readonly ManagedFolderRootInterface $folders;
+
+	/**
+	 * Objects, taken from the constructor bundle.
+	 *
+	 * @var ObjectReaderInterface
+	 */
+	private readonly ObjectReaderInterface $objects;
+
+	/**
+	 * Logger, taken from the constructor bundle.
+	 *
+	 * @var LoggerInterface
+	 */
+	private readonly LoggerInterface $logger;
+
+	/**
 	 * Constructor.
 	 *
-	 * @param ITimeFactory            $time         Time factory for TimedJob.
-	 * @param SharerFolderAccess      $sharerAccess Reads and ends the sharer views.
-	 * @param ManagedFolderRootInterface $folders      The openregister account, which gives the views.
-	 * @param ObjectReaderInterface   $objects      Finds the object a view's folder belongs to.
-	 * @param LoggerInterface         $logger       Diagnostics.
+	 * @param JobRuntime               $runtime The job runtime: scheduler clock and run log.
+	 * @param SharerAccessSweepSources $sources The sharer folder access and the folders and objects it walks.
 	 */
 	public function __construct(
-		ITimeFactory $time,
-		private readonly SharerFolderAccess $sharerAccess,
-		private readonly ManagedFolderRootInterface $folders,
-		private readonly ObjectReaderInterface $objects,
-		private readonly LoggerInterface $logger,
+		JobRuntime $runtime,
+		SharerAccessSweepSources $sources,
 	) {
-		parent::__construct(time: $time);
+		$this->sharerAccess = $sources->sharerAccess;
+		$this->folders = $sources->reads->folders;
+		$this->objects = $sources->reads->objects;
+		$this->logger = $runtime->logger;
+		parent::__construct(time: $runtime->time);
 		$this->setInterval(seconds: self::INTERVAL_SECONDS);
 		$this->setTimeSensitivity(sensitivity: self::TIME_SENSITIVE);
 	}//end __construct()
