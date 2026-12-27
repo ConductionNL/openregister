@@ -71,8 +71,19 @@ class OwnedWebhooksEndWithOwnerListener implements IEventListener {
 			return;
 		}
 
+		$this->disableWebhooksOf(uid: $user->getUID());
+	}//end handle()
+
+	/**
+	 * Disable the webhooks the user owns, logging the count or the failure.
+	 *
+	 * @param string $uid The departing owner.
+	 *
+	 * @return void
+	 */
+	private function disableWebhooksOf(string $uid): void {
 		try {
-			$disabled = $this->webhooks->disableOwnedBy(uid: $user->getUID());
+			$disabled = $this->webhooks->disableOwnedBy(uid: $uid);
 		} catch (Throwable $e) {
 			$this->logger->warning(
 				message: '[OwnedWebhooksEndWithOwnerListener] Could not disable the webhooks of a departing owner',
@@ -81,13 +92,24 @@ class OwnedWebhooksEndWithOwnerListener implements IEventListener {
 			return;
 		}
 
-		if ($disabled > 0) {
+		$this->reportDisabled(count: $disabled);
+	}//end disableWebhooksOf()
+
+	/**
+	 * Log how many webhooks were disabled, when there were any.
+	 *
+	 * @param int $count The number of webhooks disabled.
+	 *
+	 * @return void
+	 */
+	private function reportDisabled(int $count): void {
+		if ($count > 0) {
 			$this->logger->info(
 				message: '[OwnedWebhooksEndWithOwnerListener] Disabled the webhooks of a departing owner',
-				context: ['count' => $disabled]
+				context: ['count' => $count]
 			);
 		}
-	}//end handle()
+	}//end reportDisabled()
 
 	/**
 	 * The user who is being removed or disabled, or null for any other event.
