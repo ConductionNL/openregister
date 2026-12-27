@@ -1797,4 +1797,5 @@ pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present
 - 2026-12-27T22:29:42Z dd-6 run-end 41m reason:other: 45-minute budget nearly used after sixteen slice PRs and fourteen reviews stories:ConductionNL/learniq#3615
 - 2026-12-27T22:31:31Z dd-7 end ConductionNL/openregister#16983 three coupling slices into feature/refactoring: #19330 (BaseImportRun 35 to 25), #19343 (BaseImportRun under the limit, after #19330), #19333 (ExampleSetStore under the limit); coverage slice #19346 (OwnUnlinkedSchemas test, #17037); reviews: APPROVE #19297 #19300 #19301 #19334 #19345 #19339
 - 2026-12-27T22:31:31Z dd-7 run-end 35m reason:story-done-next-taken stories:ConductionNL/openregister#16983,ConductionNL/openregister#17037
+- 2026-12-27T22:34:28Z dd-7 note: after the run-end line, also reviewed and approved #18270 #19247 #19349; #19344 (about 600 lines) left in the queue for a fresh run
 2026-12-27T22:34:58Z dd-4 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
