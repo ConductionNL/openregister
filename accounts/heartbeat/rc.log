@@ -843,5 +843,5 @@ pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=prese
 - 2026-12-27T10:11:35Z rc-4 run-end 25m reason:other: fix for integriq#5498 done and verified on the PostgreSQL stack (PR #5500 ready); review queue empty; the next cleanup items overlapped with sibling workers' claims (#5499 engine split built twice, rc-6 landed first) stories:ConductionNL/integriq#5498,ConductionNL/integriq#5177
 2026-12-27T10:10:22Z rc-7 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-27T10:17:59Z rc-8 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
-2026-12-27T11:07:27Z rc-2 end ConductionNL/shillinq#4222 6 coverage slices (PRs 4576-4579, 4584-4586, 4578) into feature/test-coverage; 17 reviews posted (16 approve, 1 changes)
-2026-12-27T11:07:27Z rc-2 run-end 42m reason:other: review queue emptied repeatedly, then coverage slices until the time was used stories:ConductionNL/shillinq#4222
+2026-12-27T11:07:27Z rc-2 end ConductionNL/shillinq#4222 7 coverage slices (PRs 4576-4579, 4584-4586) into feature/test-coverage; 23 reviews posted (22 approve, 1 changes)
+2026-12-27T11:07:27Z rc-2 run-end 40m reason:other: review queue emptied repeatedly, then coverage slices until the time was used stories:ConductionNL/shillinq#4222
