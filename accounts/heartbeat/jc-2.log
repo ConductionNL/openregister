@@ -361,3 +361,5 @@ pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present
 pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
 - 2026-12-26T19:35:42Z jc-2 end openregister#16964 slice PR 17713 (background broker call value objects)
 - 2026-12-26T19:35:42Z jc-2 run-end 25m reason:other: one slice built, tools slow, no PHPUnit vendor stories:ConductionNL/openregister#16964,ConductionNL/portaliq#5295
+2026-12-27T04:31:21Z jc-2 start
+pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL

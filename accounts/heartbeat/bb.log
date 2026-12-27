@@ -664,3 +664,5 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 2026-12-27T04:16:53Z bb-3 end ConductionNL/pipelinq#5957 PRs #5970 and #5972 (carrier tests) into feature/test-coverage; reviewed decidiq#3388, #3372 (fixed), #3325, launchpad#4812, #4811; closed superseded portaliq#5251
 - 2026-12-27T04:16:53Z bb-3 run-end 25m reason:other: review queue empty, remaining coverage slices all claimed by siblings and the fleet's specs already marked stories:ConductionNL/pipelinq#5957
 2026-12-27T04:24:18Z bb-7 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
+2026-12-27T04:31:14Z bb-8 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
+2026-12-27T04:43:13Z bb-1 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
