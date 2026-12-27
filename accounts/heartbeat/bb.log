@@ -605,9 +605,6 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 2026-12-27T01:50:34Z bb-2 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
 2026-12-27T01:58:07Z bb-3 start
 pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
-<<<<<<< HEAD
 2026-12-27T02:05:23Z bb-3 end ConductionNL/stackiq#3027 five coverage slices (#3190-#3194)
 - 2026-12-27T02:06:48Z bb-3 run-end 10m reason:other: review queue empty and the story queue handled; seven coverage slices on stackiq#3027 (PRs #3190-#3194, #3196, #3197) stories:ConductionNL/stackiq#3027
-=======
 2026-12-27T02:04:10Z bb-4 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
->>>>>>> 2aa7f46c7e98461cd0c595d7a387dec150bcc84a
