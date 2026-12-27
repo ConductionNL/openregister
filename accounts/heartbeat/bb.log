@@ -1089,3 +1089,5 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 2026-12-27T20:43:26Z bb-4 run-end 39m reason:other: review claims and story claims were contested by sibling workers; no free story left to take in the last minutes stories:shillinq#4610,pipelinq#5818,pipelinq#5854,dossiq#10517
 2026-12-27T20:50:39Z bb-2 start
 pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-27T20:58:27Z bb-3 start
+pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
