@@ -86,37 +86,16 @@ class ReviewReminderJob extends TimedJob {
 	 * @return int The interval.
 	 */
 	private function intervalSeconds(): int {
-		try {
-			$handler = $this->container->get(ArchivalSettingsInterface::class);
-			$settings = $handler->getArchivalSettingsOnly();
-			$frequency = (string)($settings['reviewReminderFrequency'] ?? self::DEFAULT_FREQUENCY);
-			$seconds = self::secondsIn(frequency: $frequency);
-
-			if ($seconds <= 0) {
-				return self::DEFAULT_INTERVAL;
-			}
-
-			return $seconds;
-		} catch (Exception $e) {
-			return self::DEFAULT_INTERVAL;
-		}//end try
-	}//end intervalSeconds()
-
-	/**
-	 * The length of an ISO-8601 duration, in seconds, counted from the epoch.
-	 *
-	 * @param string $frequency The duration, such as P1M.
-	 *
-	 * @return int The seconds; zero or less for an empty or negative duration.
-	 *
-	 * @throws Exception When the duration cannot be parsed.
-	 */
-	private static function secondsIn(string $frequency): int {
+		// An unreadable setting already falls back to the default in
+		// frequency(), so DateInterval cannot throw here.
 		$now = new DateTimeImmutable('@0');
-		$then = $now->add(new DateInterval($frequency));
+		$seconds = ($now->add(new DateInterval($this->frequency()))->getTimestamp() - $now->getTimestamp());
+		if ($seconds <= 0) {
+			return self::DEFAULT_INTERVAL;
+		}
 
-		return ($then->getTimestamp() - $now->getTimestamp());
-	}//end secondsIn()
+		return $seconds;
+	}//end intervalSeconds()
 
 	/**
 	 * Remind every reviewer holding work that has waited long enough.
@@ -134,27 +113,39 @@ class ReviewReminderJob extends TimedJob {
 		$logger = $this->container->get(LoggerInterface::class);
 
 		try {
-			$lists = $this->container->get(DestructionListRepositoryInterface::class);
-			$reviews = $this->container->get(DestructionReviewReminderInterface::class);
-
-			if ($lists->isConfigured() === false) {
-				$logger->debug('[ReviewReminderJob] No destruction list register configured, skipping');
-				return;
+			$counts = $this->waitingCounts(logger: $logger);
+			if ($counts !== []) {
+				$this->remindAll(counts: $counts, logger: $logger);
+				$logger->info('[ReviewReminderJob] Reminded ' . count($counts) . ' reviewers');
 			}
-
-			$counts = $reviews->countByReviewer(entries: $this->pendingEntries(lists: $lists, reviews: $reviews));
-			if ($counts === []) {
-				$logger->debug('[ReviewReminderJob] No review entries are waiting');
-				return;
-			}
-
-			$this->remindAll(counts: $counts, logger: $logger);
-
-			$logger->info('[ReviewReminderJob] Reminded ' . count($counts) . ' reviewers');
 		} catch (Exception $e) {
 			$logger->error('[ReviewReminderJob] Error: ' . $e->getMessage(), ['exception' => $e]);
-		}//end try
+		}
 	}//end run()
+
+	/**
+	 * Pending entries per reviewer, or none when no destruction list register
+	 * is configured or nothing is waiting.
+	 *
+	 * @param LoggerInterface $logger Logger.
+	 *
+	 * @return array<string, int> Pending entries per reviewer user id.
+	 */
+	private function waitingCounts(LoggerInterface $logger): array {
+		$lists = $this->container->get(DestructionListRepositoryInterface::class);
+		$reviews = $this->container->get(DestructionReviewReminderInterface::class);
+		if ($lists->isConfigured() === false) {
+			$logger->debug('[ReviewReminderJob] No destruction list register configured, skipping');
+			return [];
+		}
+
+		$counts = $reviews->countByReviewer(entries: $this->pendingEntries(lists: $lists, reviews: $reviews));
+		if ($counts === []) {
+			$logger->debug('[ReviewReminderJob] No review entries are waiting');
+		}
+
+		return $counts;
+	}//end waitingCounts()
 
 	/**
 	 * Every entry on an open list that has waited at least one reminder period.
@@ -169,13 +160,8 @@ class ReviewReminderJob extends TimedJob {
 
 		$pending = [];
 		foreach ($lists->findLists(statuses: DestructionListRepositoryInterface::OPEN_STATUSES) as $list) {
-			$pending = array_merge(
-				$pending,
-				$reviews->pendingEntries(
-					listData: ($list->getObject() ?? []),
-					query: new PendingReviewQuery(listUuid: (string)$list->getUuid(), reviewer: null, waitingSince: $cutoff)
-				)
-			);
+			$query = new PendingReviewQuery(listUuid: (string)$list->getUuid(), reviewer: null, waitingSince: $cutoff);
+			$pending = array_merge($pending, $reviews->pendingEntries(listData: ($list->getObject() ?? []), query: $query));
 		}
 
 		return $pending;

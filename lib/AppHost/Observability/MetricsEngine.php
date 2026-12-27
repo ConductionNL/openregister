@@ -44,11 +44,18 @@ class MetricsEngine {
 	 * @var MetricSampleCache
 	 */
 	private readonly MetricSampleCache $sampleCache;
+
+	/**
+	 * Renders the samples as Prometheus text; stateless, so the engine builds its own.
+	 *
+	 * @var PrometheusRenderer
+	 */
+	private readonly PrometheusRenderer $renderer;
+
 	/**
 	 * Constructor.
 	 *
 	 * @param MetricSources      $sources  One source per declarative metric kind.
-	 * @param PrometheusRenderer $renderer Text renderer.
 	 * @param MetricsRuntime     $runtime  App versions, cache and NC version.
 	 * @param LoggerInterface    $logger   PSR logger.
 	 * @param HealthCheckExecutor|null $health Runs the health checks for an app whose
@@ -56,12 +63,12 @@ class MetricsEngine {
 	 */
 	public function __construct(
 		private readonly MetricSources $sources,
-		private readonly PrometheusRenderer $renderer,
 		private readonly MetricsRuntime $runtime,
 		private readonly LoggerInterface $logger,
 		private readonly ?HealthCheckExecutor $health = null,
 	) {
 		$this->sampleCache = new MetricSampleCache();
+		$this->renderer    = new PrometheusRenderer();
 	}//end __construct()
 
 	/**
