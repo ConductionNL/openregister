@@ -129,8 +129,27 @@ class AdoptOrganisationlessRowsCommand extends MagicTableCommand {
 			return;
 		}
 
+		[$organisation, $updated] = $this->adopted(target: $target, run: $run);
+		$run->scanned += $scanned;
+		$run->changed += $updated;
+		$run->output->writeln(
+			sprintf('  %s: without organisation=%d organisation=%s updated=%d', $target->label(), $scanned, ($organisation ?? 'none'), $updated)
+		);
+	}//end workOn()
+
+	/**
+	 * Give a table's organisation-less rows their organisation, unless this is a dry run.
+	 *
+	 * A table whose organisation cannot be told is counted as unassigned.
+	 *
+	 * @param MagicTableTarget $target The table.
+	 * @param MagicTableRun    $run    The run.
+	 *
+	 * @return array{0: string|null, 1: int} The organisation, null when none, and how many rows were updated.
+	 */
+	private function adopted(MagicTableTarget $target, MagicTableRun $run): array {
 		$organisation = $this->adoption->organisationFor(target: $target);
-		$updated = 0;
+		$updated      = 0;
 		if ($organisation !== null && $run->isDryRun() === false) {
 			$updated = $this->adoption->adopt(tableName: $target->tableName, organisation: $organisation);
 		}
@@ -139,12 +158,8 @@ class AdoptOrganisationlessRowsCommand extends MagicTableCommand {
 			$this->unassigned += 1;
 		}
 
-		$run->scanned += $scanned;
-		$run->changed += $updated;
-		$run->output->writeln(
-			sprintf('  %s: without organisation=%d organisation=%s updated=%d', $target->label(), $scanned, ($organisation ?? 'none'), $updated)
-		);
-	}//end workOn()
+		return [$organisation, $updated];
+	}//end adopted()
 
 	/**
 	 * Summarise the run.

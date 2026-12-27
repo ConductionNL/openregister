@@ -178,16 +178,10 @@ class ArchivalHeldBackController extends Controller {
 	private function refuseNonArchivist(): ?JSONResponse {
 		$user = $this->userSession->getUser();
 		if ($user === null) {
-			return new JSONResponse(
-				data: ['error' => 'Not authenticated'],
-				statusCode: Http::STATUS_UNAUTHORIZED
-			);
+			return new JSONResponse(data: ['error' => 'Not authenticated'], statusCode: Http::STATUS_UNAUTHORIZED);
 		}
 
-		$uid = $user->getUID();
-		if ($this->groupManager->isInGroup($uid, self::ARCHIVIST_GROUP) === false
-			&& $this->groupManager->isAdmin($uid) === false
-		) {
+		if ($this->isArchivistOrAdmin(uid: $user->getUID()) === false) {
 			return new JSONResponse(
 				data: ['error' => 'Insufficient rights: the archivist role is required'],
 				statusCode: Http::STATUS_FORBIDDEN
@@ -196,4 +190,16 @@ class ArchivalHeldBackController extends Controller {
 
 		return null;
 	}//end refuseNonArchivist()
+
+	/**
+	 * Whether a user is in the archivist group or is an admin.
+	 *
+	 * @param string $uid The user.
+	 *
+	 * @return bool
+	 */
+	private function isArchivistOrAdmin(string $uid): bool {
+		return $this->groupManager->isInGroup($uid, self::ARCHIVIST_GROUP) === true
+			|| $this->groupManager->isAdmin($uid) === true;
+	}//end isArchivistOrAdmin()
 }//end class
