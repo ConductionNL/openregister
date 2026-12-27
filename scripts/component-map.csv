@@ -6839,3 +6839,10 @@ Service/UserMigration/PersonalStateRestore.php,,Service,,,,,Platform
 Service/Webhook/OwnedWebhookFieldRules.php,,Service,,,,,Integrations
 Service/Retention/ExpiryDeclarationFaults.php,,Service,,,,,Kernel
 Service/ObjectSource/SourceListShape.php,,Service,,,,,Integrations
+Notifications/Service/Notification/AudienceContext.php,,Notifications,,,,,Notifications
+Notifications/Service/Notification/EmailRecipientValidator.php,,Notifications,,,,,Notifications
+Notifications/Service/Notification/FieldChangeCondition.php,,Notifications,,,,,Notifications
+Notifications/Service/Notification/LocaleTemplateMap.php,,Notifications,,,,,Notifications
+Notifications/Service/Notification/NoteReach.php,,Notifications,,,,,Notifications
+Listener/GeneratedIdentifierIssuer.php,,Listener,,,,,Core
+Service/SearchAnswerRows.php,,Service,,,,,Core
