@@ -464,7 +464,26 @@ class OasService implements OasServiceInterface {
 	private function generateOas(?string $registerId, bool $strict): array {
 		$this->report = new OasValidationReport();
 		$this->oas    = $this->getBaseOas();
+		$this->addRegisters(registerId: $registerId);
 
+		$this->assertOasValid(strict: $strict);
+		$this->oas['x-nl-api-design-rules'] = $this->integrityValidator->conformanceMarker(report: $this->report);
+
+		return $this->oas;
+	}//end generateOas()
+
+	/**
+	 * Add the registers to describe, their schemas as components and their paths to the document.
+	 *
+	 * @param string|null $registerId The register to describe, or null for all registers.
+	 *
+	 * @return void
+	 *
+	 * @throws \Exception When a register cannot be read.
+	 *
+	 * @spec openspec/specs/oas-validation/spec.md
+	 */
+	private function addRegisters(?string $registerId): void {
 		$registers = $this->registersFor(registerId: $registerId);
 		$schemas   = $this->schemasOfRegisters(registers: $registers);
 		$this->anchorServerUrls();
@@ -477,12 +496,7 @@ class OasService implements OasServiceInterface {
 		// register title, so two registers sharing a schema stay unique.
 		$prefixed = ($registerId === null && count($registers) > 1);
 		$this->addAllRegisterPaths(registers: $registers, context: ['schemas' => $schemas, 'prefixed' => $prefixed]);
-
-		$this->assertOasValid(strict: $strict);
-		$this->oas['x-nl-api-design-rules'] = $this->integrityValidator->conformanceMarker(report: $this->report);
-
-		return $this->oas;
-	}//end generateOas()
+	}//end addRegisters()
 
 	/**
 	 * Declare the RBAC scopes, then add the paths of every register.
@@ -802,15 +816,28 @@ class OasService implements OasServiceInterface {
 		}
 
 		foreach ($this->report->getIssues() as $issue) {
-			$context = ['path' => $issue['path'], 'code' => $issue['code']];
-			if ($issue['severity'] === OasValidationReport::SEVERITY_ERROR) {
-				$this->sources->logger->error('OAS validation: ' . $issue['message'], $context);
-				continue;
-			}
-
-			$this->sources->logger->warning('OAS validation: ' . $issue['message'], $context);
+			$this->logIssue(issue: $issue);
 		}
 	}//end logValidationIssues()
+
+	/**
+	 * Log one validation issue: an error as an error, anything else as a warning.
+	 *
+	 * @param array<string, mixed> $issue The issue, with its message, path, code and severity.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/oas-validation/spec.md#requirement-validation-error-reporting
+	 */
+	private function logIssue(array $issue): void {
+		$context = ['path' => $issue['path'], 'code' => $issue['code']];
+		if ($issue['severity'] === OasValidationReport::SEVERITY_ERROR) {
+			$this->sources->logger->error('OAS validation: ' . $issue['message'], $context);
+			return;
+		}
+
+		$this->sources->logger->warning('OAS validation: ' . $issue['message'], $context);
+	}//end logIssue()
 
 	/**
 	 * Get the base OAS file as array
@@ -973,12 +1000,7 @@ class OasService implements OasServiceInterface {
 			'get' => $this->finishOperation(operation: $this->createGetCollectionOperation(schema: $schema), groupsKey: 'readGroups'),
 			'post' => $this->finishOperation(operation: $this->createPostOperation(schema: $schema), groupsKey: 'createGroups'),
 		];
-		$this->oas['paths'][$basePath . '/{id}'] = [
-			'get' => $this->finishOperation(operation: $this->createGetOperation(schema: $schema), groupsKey: 'readGroups'),
-			'put' => $this->finishOperation(operation: $this->createPutOperation(schema: $schema), groupsKey: 'updateGroups'),
-			'patch' => $this->finishOperation(operation: $this->createPatchOperation(schema: $schema), groupsKey: 'updateGroups'),
-			'delete' => $this->finishOperation(operation: $this->createDeleteOperation(schema: $schema), groupsKey: 'deleteGroups'),
-		];
+		$this->oas['paths'][$basePath . '/{id}'] = $this->itemOperations(schema: $schema);
 
 		// A schema with an identity is also addressed by its key (modelling-composite-identity 4.1).
 		$byKey = OasByKeyPaths::pathItem(schema: $schema, itemPath: $this->oas['paths'][$basePath . '/{id}']);
@@ -986,6 +1008,24 @@ class OasService implements OasServiceInterface {
 			$this->oas['paths'][$basePath . '/by-key'] = $byKey;
 		}
 	}//end addCrudPaths()
+
+	/**
+	 * The operations on one object of a schema: read, replace, update and delete.
+	 *
+	 * @param object $schema The schema.
+	 *
+	 * @return array<string, array<string, mixed>> The path item, by HTTP method.
+	 *
+	 * @spec openspec/specs/oas-validation/spec.md
+	 */
+	private function itemOperations(object $schema): array {
+		return [
+			'get' => $this->finishOperation(operation: $this->createGetOperation(schema: $schema), groupsKey: 'readGroups'),
+			'put' => $this->finishOperation(operation: $this->createPutOperation(schema: $schema), groupsKey: 'updateGroups'),
+			'patch' => $this->finishOperation(operation: $this->createPatchOperation(schema: $schema), groupsKey: 'updateGroups'),
+			'delete' => $this->finishOperation(operation: $this->createDeleteOperation(schema: $schema), groupsKey: 'deleteGroups'),
+		];
+	}//end itemOperations()
 
 	/**
 	 * The operation with the register's operationId prefix and the schema's groups under the given key applied.
@@ -1080,15 +1120,7 @@ class OasService implements OasServiceInterface {
 	 * @spec openspec/specs/json-ld-output/spec.md
 	 */
 	private function contextOperation(string $registerSlug, ?string $schemaSlug): array {
-		$names       = $this->propertySanitizer->names;
-		$operationId = 'getContext' . $names->pascalCase(string: $registerSlug);
-		$subject     = 'register ' . $registerSlug;
-		$scope       = 'register-wide';
-		if ($schemaSlug !== null) {
-			$operationId .= $names->pascalCase(string: $schemaSlug);
-			$subject      = $schemaSlug;
-			$scope        = 'per-schema';
-		}
+		[$operationId, $subject, $scope] = $this->contextNaming(registerSlug: $registerSlug, schemaSlug: $schemaSlug);
 
 		return [
 			'summary' => 'JSON-LD context for ' . $subject,
@@ -1098,6 +1130,26 @@ class OasService implements OasServiceInterface {
 			'responses' => ['200' => self::CONTEXT_DOCUMENT_RESPONSE, '404' => $this->errorResponse(description: 'Register or schema not found')],
 		];
 	}//end contextOperation()
+
+	/**
+	 * The operationId, the summary subject and the scope word of one JSON-LD context document.
+	 *
+	 * @param string      $registerSlug The register's slug.
+	 * @param string|null $schemaSlug   The schema's slug, or null for the register-wide document.
+	 *
+	 * @return array{0: string, 1: string, 2: string} The operationId, subject and scope.
+	 *
+	 * @spec openspec/specs/json-ld-output/spec.md
+	 */
+	private function contextNaming(string $registerSlug, ?string $schemaSlug): array {
+		$names       = $this->propertySanitizer->names;
+		$operationId = 'getContext' . $names->pascalCase(string: $registerSlug);
+		if ($schemaSlug === null) {
+			return [$operationId, 'register ' . $registerSlug, 'register-wide'];
+		}
+
+		return [$operationId . $names->pascalCase(string: $schemaSlug), $schemaSlug, 'per-schema'];
+	}//end contextNaming()
 
 	/**
 	 * Add extended paths for a schema using whitelist approach

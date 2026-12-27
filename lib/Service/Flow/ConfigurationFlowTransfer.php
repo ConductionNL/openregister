@@ -167,7 +167,7 @@ class ConfigurationFlowTransfer implements ConfigurationFlowTransferInterface {
 	 */
 	#[\Override]
 	public function importFlow(array $data, ?string $owner = null, ?string $organisation = null): ?Flow {
-		return $this->importFlowEntry(data: $data, owner: $owner, organisation: $organisation, force: false);
+		return $this->importFlowEntry(data: $data, request: FlowImportRequest::import(owner: $owner, organisation: $organisation));
 	}//end importFlow()
 
 	/**
@@ -183,31 +183,29 @@ class ConfigurationFlowTransfer implements ConfigurationFlowTransferInterface {
 	 */
 	#[\Override]
 	public function reimportFlow(array $data, ?string $owner = null, ?string $organisation = null): ?Flow {
-		return $this->importFlowEntry(data: $data, owner: $owner, organisation: $organisation, force: true);
+		return $this->importFlowEntry(data: $data, request: FlowImportRequest::reimport(owner: $owner, organisation: $organisation));
 	}//end reimportFlow()
 
 	/**
 	 * Import one flow; an unchanged graph is left alone unless forced.
 	 *
-	 * @param array       $data         The flow data from the JSON config.
-	 * @param string|null $owner        The owner stamped on a newly created flow.
-	 * @param string|null $organisation The organisation stamped on a newly created flow.
-	 * @param bool        $force        Re-publish even when the graph is unchanged.
+	 * @param array             $data    The flow data from the JSON config.
+	 * @param FlowImportRequest $request Who a new flow belongs to, and whether the import is forced.
 	 *
 	 * @return Flow|null The imported flow entity, or null if skipped.
 	 */
-	private function importFlowEntry(array $data, ?string $owner, ?string $organisation, bool $force): ?Flow {
+	private function importFlowEntry(array $data, FlowImportRequest $request): ?Flow {
 		$uuid = $this->importedUuid(data: $data);
 		if ($uuid === null) {
 			return null;
 		}
 
 		$existingFlow = $this->findFlowByUuid(uuid: $uuid);
-		if ($force === false && $this->flowGraphUnchanged(existing: $existingFlow, data: $data) === true) {
+		if ($request->force === false && $this->flowGraphUnchanged(existing: $existingFlow, data: $data) === true) {
 			return $existingFlow;
 		}
 
-		$flow = $this->flowToMutate(existingFlow: $existingFlow, uuid: $uuid, owner: $owner, organisation: $organisation);
+		$flow = $this->flowToMutate(existingFlow: $existingFlow, uuid: $uuid, request: $request);
 		$this->applyImportedFlowFields(flow: $flow, data: $data);
 		$flow->setUpdated(new DateTime());
 
@@ -241,23 +239,17 @@ class ConfigurationFlowTransfer implements ConfigurationFlowTransferInterface {
 	 * if/else, the same shape {@see \OCA\OpenRegister\Service\Flow\FlowService::persistFlow()}
 	 * uses and for the same reason: the `ElseExpression` rule is on in phpmd.xml.
 	 *
-	 * @param Flow|null $existingFlow The flow already stored under this uuid, or null to create.
-	 * @param string $uuid The uuid a new flow is stamped with; ignored for an existing flow.
-	 * @param string|null $owner The owner stamped on a newly created flow.
-	 * @param string|null $organisation The organisation stamped on a newly created flow.
+	 * @param Flow|null         $existingFlow The flow already stored under this uuid, or null to create.
+	 * @param string            $uuid         The uuid a new flow is stamped with; ignored for an existing flow.
+	 * @param FlowImportRequest $request      The owner and organisation a new flow is stamped with.
 	 *
 	 * @return Flow The flow to apply imported fields to.
 	 *
 	 * @spec openspec/specs/data-import-export/spec.md
 	 */
-	private function flowToMutate(?Flow $existingFlow, string $uuid, ?string $owner, ?string $organisation): Flow {
+	private function flowToMutate(?Flow $existingFlow, string $uuid, FlowImportRequest $request): Flow {
 		if ($existingFlow === null) {
-			$flow = new Flow();
-			$flow->setUuid($uuid);
-			$flow->setOwner($owner);
-			$flow->setOrganisation($organisation);
-			$flow->setCreated(new DateTime());
-			return $flow;
+			return $request->newFlow(uuid: $uuid);
 		}
 
 		return $this->ensureFlowIsDraft(flow: $existingFlow);

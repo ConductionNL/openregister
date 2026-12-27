@@ -140,7 +140,7 @@ class ProcessingPurposeMapper extends QBMapper implements ProcessingPurposeMappe
 	 * @spec openspec/specs/verwerkingsregister-api/spec.md
 	 */
 	#[\Override]
-	public function findAll(?string $status = null, ?string $organisationId = null): array {
+	public function findAll(string|null $status = null, string|null $organisationId = null): array {
 		$qb = $this->db->getQueryBuilder();
 		$qb->select('*')
 			->from($this->getTableName())

@@ -110,7 +110,7 @@ class BreakerRegistry {
 	 *
 	 * @spec openspec/specs/load-shedding/spec.md
 	 */
-	public static function connectionOf(string $key): ?string {
+	public static function connectionOf(string $key): string|null {
 		$name = $key;
 		if (str_starts_with($key, 'outbound:') === true) {
 			$name = substr($key, strlen('outbound:'));

@@ -119,16 +119,7 @@ class GraphQLResolver implements GraphQLObjectResolverInterface {
 		$this->checkSchemaPermission(schema: $schema, action: 'read');
 
 		try {
-			$register = $this->findRegisterForSchema(schema: $schema);
-
-			// Set register/schema context on ObjectService (required for query routing).
-			$this->objects->objectService->setRegister($register);
-			$this->objects->objectService->setSchema($schema);
-
-			$object = $this->objects->getObject->find(
-				request: new ObjectFindRequest(id: $id, extend: [], files: false, rbac: true, multitenancy: true, audit: true),
-				scope: new ReadScope(register: $register, schema: $schema)
-			);
+			$object = $this->findForRead(schema: $schema, id: $id);
 
 			// Apply property-level RBAC filtering.
 			return $this->filterProperties(schema: $schema, item: $object);
@@ -137,6 +128,31 @@ class GraphQLResolver implements GraphQLObjectResolverInterface {
 		}//end try
 
 	}//end resolveSingle()
+
+	/**
+	 * Find one object of a schema for a single query, with RBAC, multitenancy and audit.
+	 *
+	 * @param Schema $schema The register schema
+	 * @param string $id     The object id
+	 *
+	 * @return ObjectEntity The object
+	 *
+	 * @throws \OCP\AppFramework\Db\DoesNotExistException When there is no such object
+	 *
+	 * @spec openspec/specs/graphql-api/spec.md#requirement-graphql-must-enforce-schema-level-rbac-via-permissionhandler
+	 */
+	private function findForRead(Schema $schema, string $id): ObjectEntity {
+		$register = $this->findRegisterForSchema(schema: $schema);
+
+		// Set register/schema context on ObjectService (required for query routing).
+		$this->objects->objectService->setRegister($register);
+		$this->objects->objectService->setSchema($schema);
+
+		return $this->objects->getObject->find(
+			request: new ObjectFindRequest(id: $id, extend: [], files: false, rbac: true, multitenancy: true, audit: true),
+			scope: new ReadScope(register: $register, schema: $schema)
+		);
+	}//end findForRead()
 
 	/**
 	 * Resolve a list query with pagination, filtering, and facets.
@@ -237,12 +253,7 @@ class GraphQLResolver implements GraphQLObjectResolverInterface {
 		$this->checkSchemaPermission(schema: $schema, action: 'create');
 
 		$input = $args['input'];
-		$this->refuseForbiddenFields(
-			fields: $this->rights->propertyRbac->unauthorizedWrites(
-				$schema,
-				new PropertyWrite(stored: [], isCreate: true, incoming: $input)
-			)
-		);
+		$this->refuseForbiddenCreate(schema: $schema, input: $input);
 
 		$register = $this->findRegisterForSchema(schema: $schema);
 
@@ -256,6 +267,27 @@ class GraphQLResolver implements GraphQLObjectResolverInterface {
 		}
 
 	}//end resolveCreate()
+
+	/**
+	 * Refuse a create that writes a property the caller may not write.
+	 *
+	 * @param Schema $schema The register schema
+	 * @param array  $input  The create input
+	 *
+	 * @return void
+	 *
+	 * @throws Error When the input writes a forbidden property
+	 *
+	 * @spec openspec/specs/graphql-api/spec.md#requirement-graphql-must-log-operations-to-the-audit-trail
+	 */
+	private function refuseForbiddenCreate(Schema $schema, array $input): void {
+		$this->refuseForbiddenFields(
+			fields: $this->rights->propertyRbac->unauthorizedWrites(
+				$schema,
+				new PropertyWrite(stored: [], isCreate: true, incoming: $input)
+			)
+		);
+	}//end refuseForbiddenCreate()
 
 	/**
 	 * Resolve an update mutation.
@@ -617,15 +649,7 @@ class GraphQLResolver implements GraphQLObjectResolverInterface {
 	 */
 	private function findRegisterForSchema(Schema $schema): ?Register {
 		try {
-			// Schemas have a register property, but it may be null.
-			// Try to find a register that contains this schema.
-			$registers = $this->objects->registerMapper->findAll();
-			foreach ($registers as $register) {
-				$schemaIds = $register->getSchemas() ?? [];
-				if (in_array(needle: $schema->getId(), haystack: $schemaIds) === true) {
-					return $register;
-				}
-			}
+			return $this->registerHolding(schema: $schema);
 		} catch (\Exception $e) {
 			$this->logger->warning(
 				'Could not find register for schema ' . $schema->getId() . ': ' . $e->getMessage()
@@ -634,6 +658,29 @@ class GraphQLResolver implements GraphQLObjectResolverInterface {
 
 		return null;
 	}//end findRegisterForSchema()
+
+	/**
+	 * The first register that lists the schema.
+	 *
+	 * Schemas have a register property, but it may be null, so the registers are searched.
+	 *
+	 * @param Schema $schema The schema
+	 *
+	 * @return Register|null The register, or null when none lists it
+	 *
+	 * @spec openspec/specs/graphql-api/spec.md#requirement-cross-register-schema-stitching-must-provide-a-unified-graph
+	 */
+	private function registerHolding(Schema $schema): ?Register {
+		$registers = $this->objects->registerMapper->findAll();
+		foreach ($registers as $register) {
+			$schemaIds = $register->getSchemas() ?? [];
+			if (in_array(needle: $schema->getId(), haystack: $schemaIds) === true) {
+				return $register;
+			}
+		}
+
+		return null;
+	}//end registerHolding()
 
 	/**
 	 * Get collected partial errors.

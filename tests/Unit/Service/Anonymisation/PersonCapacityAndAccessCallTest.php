@@ -30,7 +30,7 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Anonymisation;
 use OCA\OpenRegister\Db\MagicMapper\RbacAccessCall;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Kernel\Contracts\CapacityPolicy;
-use OCA\OpenRegister\Kernel\Contracts\Files\RedactionSettingsInterface;
+use OCA\OpenRegister\Kernel\Contracts\Files\PersonDetectionSourcesInterface;
 use OCA\OpenRegister\Service\Anonymisation\OfficialsDirectory;
 use OCA\OpenRegister\Service\Anonymisation\PersonCapacity;
 use PHPUnit\Framework\TestCase;
@@ -58,7 +58,7 @@ class PersonCapacityAndAccessCallTest extends TestCase {
 
 	public function testTheOfficialsFromTheConfiguredSourceDecideFirst(): void {
 		$source   = ['register' => 'medewerkers', 'schema' => 'functionaris'];
-		$settings = $this->createMock(RedactionSettingsInterface::class);
+		$settings = $this->createMock(PersonDetectionSourcesInterface::class);
 		$settings->method('capacityPolicy')->willReturn(CapacityPolicy::fromStored(stored: null));
 		$settings->method('officialsSource')->willReturn($source);
 		$officials = $this->createMock(OfficialsDirectory::class);

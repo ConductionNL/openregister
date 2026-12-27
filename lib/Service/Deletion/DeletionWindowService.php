@@ -244,7 +244,7 @@ class DeletionWindowService {
 	 *
 	 * @return DeletionRetention The retention the window is computed from.
 	 */
-	private function recordedRetention(array $metadata, ?Schema $schema): DeletionRetention {
+	private function recordedRetention(array $metadata, Schema|null $schema): DeletionRetention {
 		$days = null;
 		if (is_numeric($metadata['retentionPeriod'] ?? null) === true && (int)$metadata['retentionPeriod'] > 0) {
 			$days = (int)$metadata['retentionPeriod'];
