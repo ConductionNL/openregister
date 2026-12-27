@@ -262,6 +262,7 @@ JSON type.
 - **GIVEN** a stored copy of the module pack, whose `Applicatiesoort` lookup to `cloudDienstverleningsmodel` has `"default": null`
 - **WHEN** an administrator saves it from the editor
 - **THEN** that transform still has a `default` key whose value is `null`, not an empty string and not absent
+- @e2e exclude {the save payload has no screen of its own; asserted by jest:src/views/migrationPack/packDraft.spec.js 'reads default: null as "leave empty" and writes null back, never an empty string' (the transform keeps a default key whose value is null)}
 
 #### Scenario: A key the editor does not know is kept
 
@@ -275,6 +276,7 @@ JSON type.
 - **GIVEN** a stored copy of the module pack, where `Applicatiesoort` maps to `applicationType` and, in a later row, to `cloudDienstverleningsmodel`
 - **WHEN** an administrator saves it from the editor
 - **THEN** both rows are saved, in that order
+- @e2e exclude {the save payload has no screen of its own; asserted by jest:src/views/migrationPack/packDraft.spec.js 'keeps both rows of a column that feeds two targets' (the stored topdesk-module fixture: both Applicatiesoort rows saved, applicationType then cloudDienstverleningsmodel)}
 
 ### Requirement: Pack changes MUST be limited to administrators and logged
 

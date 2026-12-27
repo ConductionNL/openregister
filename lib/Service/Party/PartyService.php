@@ -55,7 +55,7 @@ class PartyService implements TrustedPartyReaderInterface, PartySchemaCatalogueI
 	 *
 	 * @var array<int, string>
 	 */
-	public const EFFECTS = ['warn', 'refuse-publication', 'refuse-send'];
+	public const EFFECTS = PartyEntries::EFFECTS;
 
 	/**
 	 * Party declarations by schema id, for the life of the request.
@@ -72,6 +72,13 @@ class PartyService implements TrustedPartyReaderInterface, PartySchemaCatalogueI
 	private ?array $partyTables = null;
 
 	/**
+	 * Normalises the stored address and indicator lists.
+	 *
+	 * @var PartyEntries
+	 */
+	private readonly PartyEntries $entries;
+
+	/**
 	 * Constructor.
 	 *
 	 * @param ObjectOperationsInterface $objects The object layer a party record lives in.
@@ -82,6 +89,7 @@ class PartyService implements TrustedPartyReaderInterface, PartySchemaCatalogueI
 		private readonly ObjectOperationsInterface $objects,
 		private readonly SchemaCatalogInterface $catalog,
 	) {
+		$this->entries = new PartyEntries();
 	}//end __construct()
 
 	/**
@@ -315,10 +323,7 @@ class PartyService implements TrustedPartyReaderInterface, PartySchemaCatalogueI
 			return [];
 		}
 
-		return self::normaliseEach(
-			raw: ($party->getObject()[$definition->addressesProperty()] ?? null),
-			normalise: self::normaliseAddress(...)
-		);
+		return $this->entries->addresses(raw: ($party->getObject()[$definition->addressesProperty()] ?? null));
 	}//end addresses()
 
 	/**
@@ -364,36 +369,8 @@ class PartyService implements TrustedPartyReaderInterface, PartySchemaCatalogueI
 			return [];
 		}
 
-		return self::normaliseEach(
-			raw: ($party->getObject()[$definition->indicatorsProperty()] ?? null),
-			normalise: self::normaliseIndicator(...)
-		);
+		return $this->entries->indicators(raw: ($party->getObject()[$definition->indicatorsProperty()] ?? null));
 	}//end indicators()
-
-	/**
-	 * Normalise every entry of a stored list, dropping the malformed ones; a
-	 * value that is not a list holds none.
-	 *
-	 * @param mixed $raw The stored value.
-	 * @param callable(mixed): (array<string, mixed>|null) $normalise The entry normaliser.
-	 *
-	 * @return array<int, array<string, mixed>> The normalised entries.
-	 */
-	private static function normaliseEach(mixed $raw, callable $normalise): array {
-		if (is_array($raw) === false) {
-			return [];
-		}
-
-		$entries = [];
-		foreach ($raw as $entry) {
-			$normalised = $normalise($entry);
-			if ($normalised !== null) {
-				$entries[] = $normalised;
-			}
-		}
-
-		return $entries;
-	}//end normaliseEach()
 
 	/**
 	 * The party holding that address, null when no party does.
@@ -411,7 +388,7 @@ class PartyService implements TrustedPartyReaderInterface, PartySchemaCatalogueI
 	 */
 	#[\Override]
 	public function resolveByAddress(string $address): ?ObjectEntity {
-		$needle = self::normaliseValue(value: $address);
+		$needle = $this->entries->value(value: $address);
 		if ($needle === '') {
 			return null;
 		}
@@ -437,7 +414,7 @@ class PartyService implements TrustedPartyReaderInterface, PartySchemaCatalogueI
 	private function holderIn(array $party, string $address): ?ObjectEntity {
 		return $this->firstHolder(
 			candidates: $this->addressCandidates(tables: $party['tables'], address: $address),
-			lookup: new PartyAddressLookup(needle: self::normaliseValue(value: $address), definition: $party['definition'])
+			lookup: new PartyAddressLookup(needle: $this->entries->value(value: $address), definition: $party['definition'])
 		);
 	}//end holderIn()
 
@@ -574,7 +551,7 @@ class PartyService implements TrustedPartyReaderInterface, PartySchemaCatalogueI
 
 		self::assertWithinDepth(chain: $chain, definition: $definition);
 
-		return self::text(value: ($ancestor->getObject()[$definition->parentProperty()] ?? null));
+		return $this->entries->text(value: ($ancestor->getObject()[$definition->parentProperty()] ?? null));
 	}//end parentOf()
 
 	/**
@@ -623,141 +600,11 @@ class PartyService implements TrustedPartyReaderInterface, PartySchemaCatalogueI
 	 */
 	private function holdsAddress(ObjectEntity $party, PartyAddressLookup $lookup): bool {
 		foreach ($this->addresses(party: $party, definition: $lookup->definition) as $address) {
-			if (self::normaliseValue(value: $address['value']) === $lookup->needle) {
+			if ($this->entries->value(value: $address['value']) === $lookup->needle) {
 				return true;
 			}
 		}
 
 		return false;
 	}//end holdsAddress()
-
-	/**
-	 * One address entry, normalised, or null when it carries no value.
-	 *
-	 * @param mixed $entry A string or an array.
-	 *
-	 * @return array{kind: string, type: string, value: string, label: string|null}|null The address.
-	 */
-	private static function normaliseAddress(mixed $entry): ?array {
-		if (is_string($entry) === true) {
-			$entry = ['value' => $entry];
-		}
-
-		if (is_array($entry) === false) {
-			return null;
-		}
-
-		$value = self::text(value: ($entry['value'] ?? ($entry['email'] ?? ($entry['address'] ?? null))));
-		if ($value === null) {
-			return null;
-		}
-
-		return self::addressOf(entry: $entry, value: $value);
-	}//end normaliseAddress()
-
-	/**
-	 * An address entry with its value, its kind and type defaulted.
-	 *
-	 * @param array<string, mixed> $entry The entry.
-	 * @param string               $value Its value.
-	 *
-	 * @return array{kind: string, type: string, value: string, label: string|null} The address.
-	 */
-	private static function addressOf(array $entry, string $value): array {
-		return [
-			'kind' => (self::text(value: ($entry['kind'] ?? null)) ?? 'correspondence'),
-			'type' => (self::text(value: ($entry['type'] ?? null)) ?? 'email'),
-			'value' => $value,
-			'label' => self::text(value: ($entry['label'] ?? null)),
-		];
-	}//end addressOf()
-
-	/**
-	 * One indicator entry, normalised, or null when it names nothing.
-	 *
-	 * @param mixed $entry A string or an array.
-	 *
-	 * @return array{key: string, label: string, effect: string, note: string|null}|null The indicator.
-	 */
-	private static function normaliseIndicator(mixed $entry): ?array {
-		if (is_string($entry) === true) {
-			$entry = ['key' => $entry];
-		}
-
-		if (is_array($entry) === false) {
-			return null;
-		}
-
-		$key = self::text(value: ($entry['key'] ?? null));
-		if ($key === null) {
-			return null;
-		}
-
-		return self::indicatorOf(entry: $entry, key: $key);
-	}//end normaliseIndicator()
-
-	/**
-	 * An indicator entry with its key, its label defaulted to the key.
-	 *
-	 * @param array<string, mixed> $entry The entry.
-	 * @param string               $key   Its key.
-	 *
-	 * @return array{key: string, label: string, effect: string, note: string|null} The indicator.
-	 */
-	private static function indicatorOf(array $entry, string $key): array {
-		return [
-			'key' => $key,
-			'label' => (self::text(value: ($entry['label'] ?? null)) ?? $key),
-			'effect' => self::effectOf(entry: $entry),
-			'note' => self::text(value: ($entry['note'] ?? null)),
-		];
-	}//end indicatorOf()
-
-	/**
-	 * An indicator's declared effect; one naming none, or one this version
-	 * does not know, warns.
-	 *
-	 * @param array<mixed> $entry The stored indicator.
-	 *
-	 * @return string The effect.
-	 */
-	private static function effectOf(array $entry): string {
-		$effect = (self::text(value: ($entry['effect'] ?? null)) ?? 'warn');
-		if (in_array($effect, self::EFFECTS, true) === false) {
-			return 'warn';
-		}
-
-		return $effect;
-	}//end effectOf()
-
-	/**
-	 * An address value reduced to what a comparison should care about.
-	 *
-	 * @param string $value The raw value.
-	 *
-	 * @return string The normalised value.
-	 */
-	private static function normaliseValue(string $value): string {
-		return mb_strtolower(trim($value));
-	}//end normaliseValue()
-
-	/**
-	 * A trimmed non-empty string, or null.
-	 *
-	 * @param mixed $value The raw value.
-	 *
-	 * @return string|null The text.
-	 */
-	private static function text(mixed $value): ?string {
-		if (is_scalar($value) === false) {
-			return null;
-		}
-
-		$text = trim((string)$value);
-		if ($text === '') {
-			return null;
-		}
-
-		return $text;
-	}//end text()
 }//end class
