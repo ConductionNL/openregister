@@ -105,6 +105,7 @@ final class HubClassesAreReachedThroughInterfacesTest extends TestCase {
 		FlowRunService::class => FlowRunServiceInterface::class,
 		\OCA\OpenRegister\Db\MagicMapper::class => \OCA\OpenRegister\Db\MagicMapperInterface::class,
 		\OCA\OpenRegister\Service\Object\CacheHandler::class => \OCA\OpenRegister\Service\Object\CacheHandlerInterface::class,
+		\OCA\OpenRegister\Service\Object\RenderObject::class => \OCA\OpenRegister\Service\Object\RenderObjectInterface::class,
 		\OCA\OpenRegister\Service\Object\SaveObject::class => \OCA\OpenRegister\Service\Object\SaveObjectInterface::class,
 		\OCA\OpenRegister\Service\Object\ValidateObject::class => \OCA\OpenRegister\Service\Object\ValidateObjectInterface::class,
 		ObjectService::class => ObjectOperationsInterface::class,
