@@ -21,6 +21,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Service;
 
 use OCA\OpenRegister\AppInfo\Application;
+use OCA\OpenRegister\Kernel\Contracts\Core\AccessLinkMinterInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\FilterPlaceholdersInterface;
 use OCA\OpenRegister\Kernel\Contracts\PropertySearchProfileInterface;
 use OCA\OpenRegister\Kernel\Contracts\SemanticProvidersInterface;
@@ -31,6 +32,7 @@ use OCA\OpenRegister\Service\ContractBindings;
 use OCA\OpenRegister\Service\CoreServiceBindings;
 use OCA\OpenRegister\Service\SemanticProviderCatalogue;
 use OCA\OpenRegister\Service\ServiceRegistrar;
+use OCA\OpenRegister\Service\Sharing\AccessLinkService;
 use OCA\OpenRegister\Tests\Unit\AppHost\RecordingRegistrationContext;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
@@ -73,6 +75,15 @@ final class CoreServiceBindingsTest extends TestCase {
 			$this->assertTrue((new ReflectionClass($class))->implementsInterface($interface), $class . ' implements ' . $interface);
 		}
 	}//end testEveryInterfaceIsImplementedByItsClass()
+
+	/**
+	 * The access link minting contract, which the example sets call, resolves to the access link service.
+	 *
+	 * @return void
+	 */
+	public function testTheMintingContractResolvesToTheAccessLinkService(): void {
+		$this->assertSame(AccessLinkService::class, CoreServiceBindings::BINDINGS[AccessLinkMinterInterface::class]);
+	}//end testTheMintingContractResolvesToTheAccessLinkService()
 
 	/**
 	 * The app registers each Core id exactly once, as an alias of its class, so it resolves to that class's shared instance.

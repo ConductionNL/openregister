@@ -1115,7 +1115,7 @@
   "lib/Service/ExampleSet/ExampleSetAccessLinks.php -> lib/Db/AccessLink.php",
   "lib/Service/ExampleSet/ExampleSetAccessLinks.php -> lib/Db/AccessLinkMapperInterface.php",
   "lib/Service/ExampleSet/ExampleSetAccessLinks.php -> lib/Service/Sharing/AccessLinkMintGuard.php",
-  "lib/Service/ExampleSet/ExampleSetAccessLinks.php -> lib/Service/Sharing/AccessLinkService.php",
+  "lib/Service/ExampleSet/ExampleSetAccessLinks.php -> lib/Kernel/Contracts/Core/AccessLinkMinterInterface.php",
   "lib/Service/ExampleSet/ExampleSetAccessLinks.php -> lib/Service/Sharing/AccessLinkTerms.php",
   "lib/Service/ExampleSet/ExampleSetAccessLinks.php -> lib/Service/Sharing/LinkMintRequest.php",
   "lib/Service/ExampleSet/ExampleSetAuditEntries.php -> lib/Db/AuditTrail/ActionLookupOptions.php",

@@ -350,6 +350,7 @@ use OCA\OpenRegister\Service\Sharing\AccessLinkActs;
 use OCA\OpenRegister\Service\Sharing\AccessLinkActsInterface;
 use OCA\OpenRegister\Service\Sharing\AccessLinkMintGuard;
 use OCA\OpenRegister\Service\Sharing\AccessLinkMintGuardInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\AccessLinkMinterInterface;
 use OCA\OpenRegister\Service\Sharing\AccessLinkService;
 use OCA\OpenRegister\Service\Sharing\AccessLinkServiceInterface;
 use OCA\OpenRegister\Kernel\Contracts\ObjectAccessLinksInterface;
@@ -689,6 +690,7 @@ final class CoreServiceBindings {
 		AccessLinkActsInterface::class => AccessLinkActs::class,
 		AccessLinkMintGuardInterface::class => AccessLinkMintGuard::class,
 		AccessLinkServiceInterface::class => AccessLinkService::class,
+		AccessLinkMinterInterface::class => AccessLinkService::class,
 		ObjectAccessLinksInterface::class => ObjectAccessLinks::class,
 		AccessLinkSubjectInterface::class => AccessLinkSubject::class,
 		SharePrincipalDeriverInterface::class => SharePrincipalDeriver::class,

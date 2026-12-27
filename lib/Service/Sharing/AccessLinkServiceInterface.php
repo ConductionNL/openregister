@@ -22,6 +22,8 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Sharing;
 
+use OCA\OpenRegister\Kernel\Contracts\Core\AccessLinkMinterInterface;
+
 /**
  * The access link operations the access link endpoints call.
  *
@@ -31,6 +33,7 @@ namespace OCA\OpenRegister\Service\Sharing;
  * The methods live in three role interfaces; a caller that needs one role can depend on that role alone.
  */
 interface AccessLinkServiceInterface extends
+	AccessLinkMinterInterface,
 	AccessLinkReaderInterface,
 	AccessLinkManagementInterface,
 	AccessLinkUsageInterface {

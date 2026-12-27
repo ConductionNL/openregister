@@ -4,7 +4,7 @@
  * OpenRegister Example Set Access Links
  *
  * The access links an example set mints over its objects: checked, minted
- * through AccessLinkService as the declared account after the mint guard
+ * through AccessLinkMinterInterface as the declared account after the mint guard
  * admits it, proved and deleted. The record holds a link's id and uuid,
  * never its anchor.
  *
@@ -31,8 +31,8 @@ namespace OCA\OpenRegister\Service\ExampleSet;
 
 use OCA\OpenRegister\Db\AccessLink;
 use OCA\OpenRegister\Db\AccessLinkMapperInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\AccessLinkMinterInterface;
 use OCA\OpenRegister\Service\Sharing\AccessLinkMintGuard;
-use OCA\OpenRegister\Service\Sharing\AccessLinkService;
 use OCA\OpenRegister\Service\Sharing\AccessLinkTerms;
 use OCA\OpenRegister\Service\Sharing\LinkMintRequest;
 use Psr\Container\ContainerInterface;
@@ -390,10 +390,10 @@ class ExampleSetAccessLinks extends ExampleSetEngineRows {
 	/**
 	 * The link service.
 	 *
-	 * @return AccessLinkService
+	 * @return AccessLinkMinterInterface
 	 */
-	private function links(): AccessLinkService {
-		return $this->container->get(AccessLinkService::class);
+	private function links(): AccessLinkMinterInterface {
+		return $this->container->get(AccessLinkMinterInterface::class);
 	}//end links()
 
 	/**
