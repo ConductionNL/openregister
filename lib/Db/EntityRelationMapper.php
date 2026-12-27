@@ -762,7 +762,7 @@ class EntityRelationMapper extends QBMapper implements EntityRelationMapperInter
 	private function applyDecisionEdit(DecisionMetadataEdit $edit): EntityRelation {
 		$actingUser    = ($edit->actingUser ?? $this->userSession->getUser());
 		$changedFields = $this->decisionFields->applyDecisionChanges(relation: $edit->relation, fields: $edit->fields);
-		$changedFields += $this->decisionFields->applyCapacityConfirmation(relation: $edit->relation, fields: $edit->fields, actingUser: $actingUser);
+		$changedFields += $this->decisionFields->applyCapacityConfirmation(edit: $edit, actingUser: $actingUser);
 		if (count($changedFields) === 0) {
 			return $edit->relation;
 		}
