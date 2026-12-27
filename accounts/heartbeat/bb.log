@@ -708,6 +708,8 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 2026-12-27T10:00:24Z bb-7 end ConductionNL/dossiq#10354 three signalering-widgets scenarios linked to vitest cases, PR dossiq#10587 into feature/test-coverage
 - 2026-12-27T10:00:24Z bb-7 run-end 37m reason:story-done-next-taken stories:ConductionNL/.github#1174,ConductionNL/dossiq#10354,ConductionNL/opencatalogi#3895
 2026-12-27T10:04:48Z bb-4 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-27T10:11:55Z bb-8 end ConductionNL/portaliq#5083 four coverage slices (#5560 marketing-articles, #5561 guardian-direct-messaging, #5562 citizen-case-documents, #5563 dashboard-page); openregister#17011 slice 14 reverted as accounting-only, deptrac areas regenerated on #18085 (claim kept); 3 reviews posted (shillinq#4572, thematiq#3887, thematiq#3888: all APPROVE); portaliq#5269 released (needs-ruben)
+- 2026-12-27T10:11:55Z bb-8 run-end 40m reason:other: review queue empty, worked cleanup slices and continued openregister#17011 stories:ConductionNL/portaliq#5083,ConductionNL/openregister#17011,ConductionNL/shillinq#4572,ConductionNL/thematiq#3887,ConductionNL/thematiq#3888,ConductionNL/portaliq#5269
 2026-12-27T10:10:51Z bb-4 end ConductionNL/integriq#5160 slice register-vocabulary: PR #5503 relinks tests to live spec
 - 2026-12-27T10:10:51Z bb-4 run-end 6m reason:other: context kept short after one slice stories:ConductionNL/integriq#5160
 2026-12-27T10:10:48Z bb-5 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
