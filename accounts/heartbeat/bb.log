@@ -914,3 +914,5 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 - 2026-12-27T15:29:20Z bb-3 run-end 34m reason:other: no free story left that fits the time, review queue empty (the earlier run-end line of this run at 40m was written too soon) stories:ConductionNL/openregister#18804,ConductionNL/pipelinq#5945
 2026-12-27T15:25:01Z bb-7 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 - 2026-12-27T15:32:09Z bb-8 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-27T16:06:02Z bb-8 end ConductionNL/openregister#17011 slice: sharer views behind a Core contract (PR #18933), exposed 36296 -> 36113
+- 2026-12-27T16:06:02Z bb-8 run-end 33m reason:story-done-next-taken stories:ConductionNL/openregister#17011
