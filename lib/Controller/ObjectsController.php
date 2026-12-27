@@ -4543,19 +4543,21 @@ class ObjectsController extends Controller implements
 		$ref = new ObjectRef(register: $register, schema: $schema, id: (string)$id);
 		$refusal = $this->sampleRefusal(ref: $ref, schemaEntity: $resolved['schemaEntity'], update: $id !== null);
 
-		return $refusal ?? $this->sampleVerdict(resolved: $resolved, id: $id, objectService: $objectService);
+		return $refusal ?? $this->sampleVerdict(resolved: $resolved, objectService: $objectService);
 	}//end validateSample()
 
 	/**
 	 * Validate the request body against the resolved schema, without saving it.
 	 *
+	 * The sample updates the object named by the `id` parameter, or is a new object without one.
+	 *
 	 * @param array                     $resolved      The resolved register and schema.
-	 * @param string|null               $id            The object the sample would update, or null for a new one.
 	 * @param ObjectOperationsInterface $objectService The object service.
 	 *
 	 * @return JSONResponse The verdict, or 500 when validation is not available.
 	 */
-	private function sampleVerdict(array $resolved, ?string $id, ObjectOperationsInterface $objectService): JSONResponse {
+	private function sampleVerdict(array $resolved, ObjectOperationsInterface $objectService): JSONResponse {
+		$id = $this->sampleIdParam();
 		$sample = $this->submittableBody(object: $this->request->getParams(), schema: $resolved['schemaEntity'] ?? null);
 		unset($sample['id']);
 		if ($objectService instanceof ObjectServiceInterface === false) {
