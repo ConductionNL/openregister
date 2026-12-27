@@ -15,7 +15,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/specs/openspec/specs/flow-run-migration/spec.md
+ * @spec openspec/specs/flow-definition-versioning/spec.md#requirement-a-run-can-be-migrated-to-another-version-explicitly-and-validated
  */
 
 declare(strict_types=1);
@@ -31,7 +31,7 @@ use OCA\OpenRegister\Db\FlowTimer;
 /**
  * Pure helpers that map a run's places, steps, streams and timers onto the target definition.
  *
- * @spec openspec/specs/flow-run-migration/spec.md
+ * @spec openspec/specs/flow-definition-versioning/spec.md#requirement-a-run-can-be-migrated-to-another-version-explicitly-and-validated
  */
 class FlowRunMigrationMapping {
 
@@ -42,6 +42,8 @@ class FlowRunMigrationMapping {
 	 * @param array<string, string> $mapping Old node id to new node id.
 	 *
 	 * @return array<string, mixed> The same values under their new places.
+	 *
+	 * @spec openspec/specs/flow-definition-versioning/spec.md#requirement-a-run-can-be-migrated-to-another-version-explicitly-and-validated
 	 */
 	public function rekeyed(array $byPlace, array $mapping): array {
 		$moved = [];
@@ -60,6 +62,8 @@ class FlowRunMigrationMapping {
 	 * @param string $place The place.
 	 *
 	 * @return array{0: string, 1: string} [nodeId, suffix]
+	 *
+	 * @spec openspec/specs/flow-definition-versioning/spec.md#requirement-a-run-can-be-migrated-to-another-version-explicitly-and-validated
 	 */
 	public function splitPlace(string $place): array {
 		$joinAt = strpos($place, FlowGraph::PLACE_JOIN);
@@ -77,6 +81,8 @@ class FlowRunMigrationMapping {
 	 * @param array<string, string> $mapping Old node id to new node id.
 	 *
 	 * @return string The new step, or '' when the mapping leaves the node where it is.
+	 *
+	 * @spec openspec/specs/flow-definition-versioning/spec.md#requirement-a-run-can-be-migrated-to-another-version-explicitly-and-validated
 	 */
 	public function mappedStep(string $nodeId, array $mapping): string {
 		if ($nodeId === '' || array_key_exists($nodeId, $mapping) === false) {
@@ -98,6 +104,8 @@ class FlowRunMigrationMapping {
 	 * @param array<string, string> $mapping Old node id to new node id.
 	 *
 	 * @return boolean True when the timer's node is mapped.
+	 *
+	 * @spec openspec/specs/flow-definition-versioning/spec.md#requirement-a-run-can-be-migrated-to-another-version-explicitly-and-validated
 	 */
 	public function nodeMoved(FlowTimer $timer, array $mapping): bool {
 		$nodeId = trim((string)$timer->getNodeId());
@@ -112,6 +120,8 @@ class FlowRunMigrationMapping {
 	 * @param array<string, string> $mapping Old node id to new node id.
 	 *
 	 * @return string|null The new place, or null when the stream stays.
+	 *
+	 * @spec openspec/specs/flow-definition-versioning/spec.md#requirement-a-run-can-be-migrated-to-another-version-explicitly-and-validated
 	 */
 	public function streamTarget(FlowStream $stream, array $mapping): ?string {
 		$place = (string)$stream->getPlace();
@@ -134,6 +144,8 @@ class FlowRunMigrationMapping {
 	 * @param int   $version The version the runs must be on.
 	 *
 	 * @return bool
+	 *
+	 * @spec openspec/specs/flow-definition-versioning/spec.md#requirement-a-run-can-be-migrated-to-another-version-explicitly-and-validated
 	 */
 	public function migratableOn(mixed $run, int $version): bool {
 		return $run instanceof FlowRun
@@ -148,6 +160,8 @@ class FlowRunMigrationMapping {
 	 * @param FlowRunMigration $migration The version it joins, mapping, reason and actor.
 	 *
 	 * @return array<string, mixed> The entry.
+	 *
+	 * @spec openspec/specs/flow-definition-versioning/spec.md#requirement-a-run-can-be-migrated-to-another-version-explicitly-and-validated
 	 */
 	public function logEntry(FlowRun $run, FlowRunMigration $migration): array {
 		return [

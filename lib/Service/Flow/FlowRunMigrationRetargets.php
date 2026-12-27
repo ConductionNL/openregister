@@ -15,7 +15,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/specs/openspec/specs/flow-run-migration/spec.md
+ * @spec openspec/specs/flow-definition-versioning/spec.md#requirement-a-run-can-be-migrated-to-another-version-explicitly-and-validated
  */
 
 declare(strict_types=1);
@@ -32,7 +32,7 @@ use Throwable;
 /**
  * Re-points a migrated run's open tasks and streams at the nodes they moved to.
  *
- * @spec openspec/specs/flow-run-migration/spec.md
+ * @spec openspec/specs/flow-definition-versioning/spec.md#requirement-a-run-can-be-migrated-to-another-version-explicitly-and-validated
  */
 class FlowRunMigrationRetargets {
 
@@ -63,7 +63,7 @@ class FlowRunMigrationRetargets {
 	 * @param LoggerInterface          $logger The logger.
 	 * @param FlowRunMigrationStores   $stores The task and stream stores.
 	 *
-	 * @spec openspec/specs/flow-run-migration/spec.md
+	 * @spec openspec/specs/flow-definition-versioning/spec.md#requirement-a-run-can-be-migrated-to-another-version-explicitly-and-validated
 	 */
 	public function __construct(
 		private readonly LoggerInterface $logger,
@@ -108,6 +108,8 @@ class FlowRunMigrationRetargets {
 	 * @param FlowStream       $stream    One of the run's streams.
 	 *
 	 * @return int 1 when the stream was moved, else 0.
+	 *
+	 * @spec openspec/specs/flow-definition-versioning/spec.md#requirement-a-run-can-be-migrated-to-another-version-explicitly-and-validated
 	 */
 	private function moveStream(FlowRunMigration $migration, FlowStream $stream): int {
 		$place  = (string)$stream->getPlace();
@@ -134,6 +136,8 @@ class FlowRunMigrationRetargets {
 	 * @param Throwable $error   Why it could not be moved.
 	 *
 	 * @return int Always 0: nothing was moved.
+	 *
+	 * @spec openspec/specs/flow-definition-versioning/spec.md#requirement-a-run-can-be-migrated-to-another-version-explicitly-and-validated
 	 */
 	private function notMoved(string $message, Throwable $error): int {
 		$this->logger->error(
@@ -180,6 +184,8 @@ class FlowRunMigrationRetargets {
 	 * @param Task             $task      One of the run's open tasks.
 	 *
 	 * @return int 1 when the task was re-pointed, else 0.
+	 *
+	 * @spec openspec/specs/flow-definition-versioning/spec.md#requirement-a-run-can-be-migrated-to-another-version-explicitly-and-validated
 	 */
 	private function retargetTask(FlowRunMigration $migration, Task $task): int {
 		$target = $this->mapping->mappedStep(nodeId: trim((string)$task->getNodeId()), mapping: $migration->mapping());

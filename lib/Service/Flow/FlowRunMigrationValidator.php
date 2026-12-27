@@ -201,7 +201,7 @@ class FlowRunMigrationValidator {
 	 * @return string|null The target place.
 	 */
 	private function targetPlace(string $place, FlowRunMarkingRemap $remap): ?string {
-		[$nodeId, $suffix] = $this->splitPlace(place: $place);
+		[$nodeId, $suffix] = (new FlowRunMigrationMapping())->splitPlace(place: $place);
 		$targetId = ($remap->mapping[$nodeId] ?? $nodeId);
 		if (array_key_exists($targetId, $remap->nodes) === false) {
 			return null;
@@ -340,28 +340,6 @@ class FlowRunMigrationValidator {
 	private function markingOf(FlowRun $run): array {
 		return FlowRunValues::normaliseMarking(places: ($run->getMarking() ?? []));
 	}//end markingOf()
-
-	/**
-	 * Split a place into its node id and its join suffix.
-	 *
-	 * A declared join holds one place per incoming edge, named
-	 * `<nodeId>#<edgeId>`. The suffix travels with the token: a join that is
-	 * still a join in the target is still waiting on the same edges, and
-	 * dropping the suffix would collapse a half-arrived join into one place and
-	 * fire it early.
-	 *
-	 * @param string $place The place.
-	 *
-	 * @return array{0: string, 1: string} The node id and the suffix.
-	 */
-	private function splitPlace(string $place): array {
-		$joinAt = strpos($place, FlowGraph::PLACE_JOIN);
-		if ($joinAt === false) {
-			return [$place, ''];
-		}
-
-		return [substr($place, 0, $joinAt), substr($place, $joinAt)];
-	}//end splitPlace()
 
 	/**
 	 * The kind of a node, or '' when it declares none.

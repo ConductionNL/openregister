@@ -15,7 +15,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/specs/openspec/specs/flow-run-migration/spec.md
+ * @spec openspec/specs/flow-definition-versioning/spec.md#requirement-a-run-can-be-migrated-to-another-version-explicitly-and-validated
  */
 
 declare(strict_types=1);
@@ -28,7 +28,7 @@ use OCA\OpenRegister\Db\FlowRun;
 /**
  * What a subject-wide flow run migration answers: refusals and the outcome.
  *
- * @spec openspec/specs/flow-run-migration/spec.md
+ * @spec openspec/specs/flow-definition-versioning/spec.md#requirement-a-run-can-be-migrated-to-another-version-explicitly-and-validated
  */
 class FlowRunMigrationSubjects {
 
@@ -39,6 +39,8 @@ class FlowRunMigrationSubjects {
 	 * @param string                   $targetDefinitionRef The target version, as a number, or a flow uuid.
 	 *
 	 * @return array{migrated: bool, reason: string, runs: array<int, array<string, mixed>>}|null The answer.
+	 *
+	 * @spec openspec/specs/flow-definition-versioning/spec.md#requirement-a-run-can-be-migrated-to-another-version-explicitly-and-validated
 	 */
 	public function subjectRefusal(?array $live, string $targetDefinitionRef): ?array {
 		if ($live === null) {
@@ -81,6 +83,8 @@ class FlowRunMigrationSubjects {
 	 * @param int $count How many runs are in progress.
 	 *
 	 * @return string The reason.
+	 *
+	 * @spec openspec/specs/flow-definition-versioning/spec.md#requirement-a-run-can-be-migrated-to-another-version-explicitly-and-validated
 	 */
 	public function otherFlowReason(int $count): string {
 		$livePlural = 's';
@@ -101,6 +105,8 @@ class FlowRunMigrationSubjects {
 	 * @param string                           $targetDefinitionRef The target version, as given.
 	 *
 	 * @return array{migrated: bool, reason: string, runs: array<int, array<string, mixed>>} The answer.
+	 *
+	 * @spec openspec/specs/flow-definition-versioning/spec.md#requirement-a-run-can-be-migrated-to-another-version-explicitly-and-validated
 	 */
 	public function subjectOutcome(array $outcomes, string $targetDefinitionRef): array {
 		$allMoved = (in_array(false, array_column($outcomes, 'migrated'), true) === false);

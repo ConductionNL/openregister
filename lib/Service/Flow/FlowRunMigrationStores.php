@@ -15,7 +15,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/specs/openspec/specs/flow-run-migration/spec.md
+ * @spec openspec/specs/flow-definition-versioning/spec.md#requirement-a-run-can-be-migrated-to-another-version-explicitly-and-validated
  */
 
 declare(strict_types=1);
@@ -28,7 +28,7 @@ use OCA\OpenRegister\Db\TaskMapper;
 /**
  * The task and stream stores a migration re-points; either may be absent.
  *
- * @spec openspec/specs/flow-run-migration/spec.md
+ * @spec openspec/specs/flow-definition-versioning/spec.md#requirement-a-run-can-be-migrated-to-another-version-explicitly-and-validated
  */
 final class FlowRunMigrationStores {
 
@@ -38,7 +38,7 @@ final class FlowRunMigrationStores {
 	 * @param TaskMapper|null                $tasks   The open tasks a run raised.
 	 * @param FlowStreamMapperInterface|null $streams The run's streams.
 	 *
-	 * @spec openspec/specs/flow-run-migration/spec.md
+	 * @spec openspec/specs/flow-definition-versioning/spec.md#requirement-a-run-can-be-migrated-to-another-version-explicitly-and-validated
 	 */
 	public function __construct(
 		public readonly ?TaskMapper $tasks=null,
