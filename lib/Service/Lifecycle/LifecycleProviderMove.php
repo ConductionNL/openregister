@@ -38,7 +38,7 @@ use RuntimeException;
 use Throwable;
 
 /**
- * Runs a provider-owned action and reads the object back.
+ * Runs a provider-owned action, reads the object back, and lists the actions a provider offers.
  *
  * @spec openspec/specs/object-lifecycle/spec.md
  */
@@ -131,6 +131,32 @@ final class LifecycleProviderMove {
 	}//end reRead()
 
 	/**
+	 * The raw entries a provider offers on an object, for the engine to publish.
+	 *
+	 * @param ObjectEntity $object The object.
+	 * @param string       $tag    The provider tag.
+	 *
+	 * @return array<int|string, mixed> The provider's entries, unpublished.
+	 *
+	 * @throws LifecycleProviderException When the provider fails to list them.
+	 *
+	 * @spec openspec/specs/object-lifecycle/spec.md
+	 */
+	public function listActions(ObjectEntity $object, string $tag): array {
+		$provider = $this->registry->resolve(tag: $tag);
+		$userId = (string)($this->userSession->getUser()?->getUID() ?? '');
+
+		try {
+			return $provider->availableActions(
+				object: $object->getObject(),
+				userId: $userId
+			);
+		} catch (Throwable $e) {
+			throw $this->listingFailure(call: ['tag' => $tag, 'object' => $object], failure: $e);
+		}
+	}//end listActions()
+
+	/**
 	 * Hand the action to the provider as the acting user.
 	 *
 	 * @param LifecycleActionProviderInterface $provider The provider.
@@ -191,4 +217,29 @@ final class LifecycleProviderMove {
 			message: sprintf('Lifecycle provider "%s" applied action "%s" but the object could not be read back.', $tag, $request->action)
 		);
 	}//end unreadable()
+
+	/**
+	 * Log a provider that failed to list the actions it offers on an object, and wrap what it threw.
+	 *
+	 * @param array{tag: string, object: ObjectEntity} $call    The provider's tag and the object it was asked about.
+	 * @param Throwable                                $failure What it threw.
+	 *
+	 * @return LifecycleProviderException The exception to throw, with the failure as its previous.
+	 */
+	private function listingFailure(array $call, Throwable $failure): LifecycleProviderException {
+		$this->logger->error(
+			sprintf(
+				'Lifecycle provider "%s" failed to list actions for object "%s": %s',
+				$call['tag'],
+				(string)$call['object']->getUuid(),
+				$failure->getMessage()
+			),
+			['exception' => $failure]
+		);
+
+		return new LifecycleProviderException(
+			message: sprintf('Lifecycle provider "%s" could not list available actions.', $call['tag']),
+			previous: $failure
+		);
+	}//end listingFailure()
 }//end class

@@ -112,4 +112,25 @@ final class LifecycleProviderMoveTest extends TestCase {
 		$this->expectExceptionMessage('Lifecycle provider "zaak" applied action "close" but the object could not be read back.');
 		$move->reRead(tag: 'zaak', request: $this->request(asSystem: true));
 	}
+
+	public function testTheProvidersOfferedActionsAreListedForTheActingUser(): void {
+		$provider = $this->createMock(LifecycleActionProviderInterface::class);
+		$provider->expects($this->once())->method('availableActions')
+			->with(self::callback(static fn (array $object): bool => ($object['status'] ?? null) === 'open'), 'anna')
+			->willReturn([['action' => 'close']]);
+
+		self::assertSame([['action' => 'close']], $this->move(provider: $provider)->listActions(object: $this->request()->object, tag: 'zaak'));
+	}
+
+	public function testAProviderThatCannotListIsLoggedAndBecomesAProviderException(): void {
+		$provider = $this->createMock(LifecycleActionProviderInterface::class);
+		$provider->method('availableActions')->willThrowException(new RuntimeException('down'));
+		$logger = $this->createMock(LoggerInterface::class);
+		$logger->expects($this->once())->method('error')
+			->with('Lifecycle provider "zaak" failed to list actions for object "u-1": down');
+
+		$this->expectException(LifecycleProviderException::class);
+		$this->expectExceptionMessage('Lifecycle provider "zaak" could not list available actions.');
+		$this->move(provider: $provider, logger: $logger)->listActions(object: $this->request()->object, tag: 'zaak');
+	}
 }

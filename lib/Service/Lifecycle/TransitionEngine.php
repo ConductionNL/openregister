@@ -33,7 +33,6 @@ use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapperInterface;
 use OCA\OpenRegister\Exception\HookStoppedException;
 use OCA\OpenRegister\Exception\InvalidTransitionInputException;
-use OCA\OpenRegister\Exception\LifecycleProviderException;
 use OCA\OpenRegister\Exception\NotAuthorizedException;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use OCP\IUser;
@@ -43,7 +42,6 @@ use InvalidArgumentException;
 use OCA\OpenRegister\Service\Object\PermissionAsk;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
-use Throwable;
 use OCA\OpenRegister\Kernel\Contracts\Core\ObjectAccessInterface;
 use OCA\OpenRegister\Kernel\Contracts\StringTypedValuesRestorerInterface;
 
@@ -143,32 +141,11 @@ class TransitionEngine implements TransitionEngineInterface {
 	private readonly LifecycleWriteBoundary $writeBoundary;
 
 	/**
-	 * Resolves a provider-mode annotation's provider tag.
-	 *
-	 * @var LifecycleActionProviderRegistry
-	 */
-	private readonly LifecycleActionProviderRegistry $providerRegistry;
-
-	/**
 	 * Runs a provider-owned action and reads the object back.
 	 *
 	 * @var LifecycleProviderMove
 	 */
 	private readonly LifecycleProviderMove $providerMove;
-
-	/**
-	 * Saves a transitioned object's data inside the write boundary.
-	 *
-	 * @var TransitionSave
-	 */
-	private readonly TransitionSave $transitionSave;
-
-	/**
-	 * Finds a transition subject the caller can see.
-	 *
-	 * @var TransitionSubjectLookup
-	 */
-	private readonly TransitionSubjectLookup $subjectLookup;
 
 	/**
 	 * The graph-mode forms, side moves and reopen.
@@ -226,13 +203,6 @@ class TransitionEngine implements TransitionEngineInterface {
 		$this->l10nFactory = $platform->l10nFactory;
 		$this->inputPaths = new TransitionInputPaths();
 		$this->writeBoundary = $dispatch->writeBoundary;
-		$this->providerRegistry = $dispatch->providerRegistry;
-		$this->subjectLookup = new TransitionSubjectLookup(objectService: $subjects->objectService);
-		$this->transitionSave = new TransitionSave(
-			writeBoundary: $dispatch->writeBoundary,
-			objectService: $subjects->objectService,
-			userSession: $platform->userSession
-		);
 		$this->providerMove = new LifecycleProviderMove(
 			registry: $dispatch->providerRegistry,
 			objectService: $subjects->objectService,
@@ -245,6 +215,28 @@ class TransitionEngine implements TransitionEngineInterface {
 		$this->labelText = new LifecycleLabelText();
 		$this->announcer = $this->announcerFor(services: $services);
 	}//end __construct()
+
+	/**
+	 * The lookup of the object a lifecycle call acts on.
+	 *
+	 * @return TransitionSubjectLookup
+	 *
+	 * @spec openspec/specs/object-lifecycle/spec.md
+	 */
+	private function subjectLookup(): TransitionSubjectLookup {
+		return new TransitionSubjectLookup(objectService: $this->objectService);
+	}//end subjectLookup()
+
+	/**
+	 * The save of a transitioned object's data, inside the write boundary.
+	 *
+	 * @return TransitionSave
+	 *
+	 * @spec openspec/specs/object-lifecycle/spec.md
+	 */
+	private function transitionSave(): TransitionSave {
+		return new TransitionSave(writeBoundary: $this->writeBoundary, objectService: $this->objectService, userSession: $this->userSession);
+	}//end transitionSave()
 
 	/**
 	 * The announcer that dispatches `ObjectTransitionedEvent` after a committed move.
@@ -438,7 +430,7 @@ class TransitionEngine implements TransitionEngineInterface {
 	 * only transitionAsSystem() sets; two copies of this method would drift.
 	 */
 	private function resolveTransitionSubject(string $objectId, bool $asSystem = false): array {
-		$object = $this->subjectLookup->find(objectId: $objectId, asSystem: $asSystem);
+		$object = $this->subjectLookup()->find(objectId: $objectId, asSystem: $asSystem);
 		$schema = $this->requireSchema(object: $object);
 
 		// Per-object RBAC: a transition mutates the lifecycle field, so the
@@ -657,7 +649,7 @@ class TransitionEngine implements TransitionEngineInterface {
 		$move = self::staticMove(run: $run, spec: $spec);
 
 		$objectData = $this->staticMoveData(run: $run, spec: $spec);
-		$saved      = $this->transitionSave->save(request: $run->request, objectData: $objectData);
+		$saved      = $this->transitionSave()->save(request: $run->request, objectData: $objectData);
 
 		$this->dispatchTransitioned(object: $saved, move: $move);
 
@@ -949,7 +941,7 @@ class TransitionEngine implements TransitionEngineInterface {
 	 */
 	#[\Override]
 	public function availableActions(string $objectId): array {
-		$object = $this->subjectLookup->find(objectId: $objectId);
+		$object = $this->subjectLookup()->find(objectId: $objectId);
 
 		$schema = $this->loadSchema(object: $object);
 		if ($schema === null) {
@@ -1229,45 +1221,10 @@ class TransitionEngine implements TransitionEngineInterface {
 	 * @spec openspec/specs/object-lifecycle/spec.md
 	 */
 	private function deriveProviderActions(ObjectEntity $object, string $tag): array {
-		$provider = $this->providerRegistry->resolve(tag: $tag);
-		$userId = (string)($this->userSession->getUser()?->getUID() ?? '');
-
-		try {
-			$entries = $provider->availableActions(
-				object: $object->getObject(),
-				userId: $userId
-			);
-		} catch (Throwable $e) {
-			throw $this->listingFailure(call: ['tag' => $tag, 'object' => $object], failure: $e);
-		}
+		$entries = $this->providerMove->listActions(object: $object, tag: $tag);
 
 		return $this->publishProviderActions(entries: $entries);
 	}//end deriveProviderActions()
-
-	/**
-	 * Log a provider that failed to list the actions it offers on an object, and wrap what it threw.
-	 *
-	 * @param array{tag: string, object: ObjectEntity} $call    The provider's tag and the object it was asked about.
-	 * @param Throwable                                $failure What it threw.
-	 *
-	 * @return LifecycleProviderException The exception to throw, with the failure as its previous.
-	 */
-	private function listingFailure(array $call, Throwable $failure): LifecycleProviderException {
-		$this->logger->error(
-			sprintf(
-				'Lifecycle provider "%s" failed to list actions for object "%s": %s',
-				$call['tag'],
-				(string)$call['object']->getUuid(),
-				$failure->getMessage()
-			),
-			['exception' => $failure]
-		);
-
-		return new LifecycleProviderException(
-			message: sprintf('Lifecycle provider "%s" could not list available actions.', $call['tag']),
-			previous: $failure
-		);
-	}//end listingFailure()
 
 	/**
 	 * Normalise a provider's answer onto the published action contract.
@@ -2453,7 +2410,7 @@ class TransitionEngine implements TransitionEngineInterface {
 	 * @spec openspec/specs/object-lifecycle/spec.md
 	 */
 	private function saveGraphMove(TransitionRequest $request, array $objectData): ObjectEntity {
-		return $this->transitionSave->save(request: $request, objectData: $objectData);
+		return $this->transitionSave()->save(request: $request, objectData: $objectData);
 	}//end saveGraphMove()
 
 	/**
