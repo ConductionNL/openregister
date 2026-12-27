@@ -237,3 +237,6 @@
 - 2026-12-25T07:48:20Z cc-2 run-end 10m reason:other: no PR to review or hand back, assigned stories need unavailable stack, account week usage last read 98% stories:none
 - 2026-12-25T08:50:28Z cc-2 run-end 25m reason:other: remaining ready stories saturated by parallel workers or blocked on questions stories:ConductionNL/learniq#3615
 2026-12-27T22:48:31Z cc-2 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-27T23:31:09Z cc-2 end ConductionNL/opencatalogi#4003 PR 4034 opened, admin-settings inventory complete for literal keys
+2026-12-27T23:31:09Z cc-2 end ConductionNL/shillinq#4675 PR 4852 opened, failure reason and queued rate-limit
+- 2026-12-27T23:31:09Z cc-2 run-end 42m reason:story-done-next-taken stories:ConductionNL/opencatalogi#4003,ConductionNL/shillinq#4675
