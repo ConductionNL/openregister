@@ -16,3 +16,6 @@
 2026-12-27T04:52:35Z cx-8 end ConductionNL/openregister#16982 three phpmd size slices ready for review into feature/refactoring, each class to no finding: #18304 SchemaCacheHandler, #18312 ObjectSearchResultFormatter, #18329 HarvestPipelineService (replaces draft #18318); also removed a duplicate trait use in FlowRunMapperSupport that stopped phpmd on all of lib
 - 2026-12-27T04:52:35Z cx-8 run-end 40m reason:other: review queue empty, own red PRs wait on main fix #17875 (driven by cx-2), three refactor slices done; next candidate class already in #18132 stories:ConductionNL/openregister#16982
 2026-12-27T08:15:13Z cx-8 start pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
+2026-12-27T08:15:13Z cx-8 start pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
+2026-12-27T08:53:11Z cx-8 end ConductionNL/openregister#16982 14 reviews posted (queue emptied); ChunkMapper slice ready as #18592; FileMapper slice started as draft #18593 (public shares moved, 43 to 34 methods)
+- 2026-12-27T08:53:11Z cx-8 run-end 45m reason:other: review queue emptied, one refactor slice ready and the next in draft stories:ConductionNL/openregister#16982
