@@ -1697,9 +1697,20 @@ pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present
 2026-12-27T20:06:03Z dd-3 end ConductionNL/openregister#17037 four coverage slices ready for review (#19182 AgentsControllerServices, #19184 DeckLinksControllerServices, #19186 ActivityLinksControllerServices, #19187 FlowRunMigrationControllerServices); #16983 every over-limit coupling class already has an open PR, mapped in a comment
 - 2026-12-27T20:06:03Z dd-3 run-end 37m reason:other: review queue empty, no free coupling slice, untested Controller/Support classes done stories:ConductionNL/openregister#16983,ConductionNL/openregister#17037
 2026-12-27T19:56:15Z dd-7 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-27T20:18:42Z dd-5 end ConductionNL/portaliq#5124 render check passes; PR portaliq#5672 closes the story
+- 2026-12-27T20:18:42Z dd-5 run-end 41m reason:story-done-next-taken stories:ConductionNL/portaliq#5124,ConductionNL/openregister#16983,ConductionNL/openregister#16963
+2026-12-27T20:06:03Z dd-3 end ConductionNL/openregister#17037 four coverage slices ready for review (#19182 AgentsControllerServices, #19184 DeckLinksControllerServices, #19186 ActivityLinksControllerServices, #19187 FlowRunMigrationControllerServices); #16983 every over-limit coupling class already has an open PR, mapped in a comment
+- 2026-12-27T20:06:03Z dd-3 run-end 37m reason:other: review queue empty, no free coupling slice, untested Controller/Support classes done stories:ConductionNL/openregister#16983,ConductionNL/openregister#17037
+2026-12-27T19:56:15Z dd-7 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-27T20:03:17Z dd-8 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-27T20:02:37Z dd-2 end ConductionNL/thematiq#3897 closed: promotion #3773 merged as cca62449
 2026-12-27T20:02:37Z dd-2 end ConductionNL/openregister#16963 PR #19177 into feature/refactoring, thirteen units under McCabe 5 (cx-4 fixed a hint, last commit needs a fresh look)
 2026-12-27T20:02:37Z dd-2 end ConductionNL/keepiq#2652 put right: human work per DECIDED, status:blocked, unassigned
 2026-12-27T20:02:37Z dd-2 end ConductionNL/keepiq#2675 reviewed: APPROVE
 - 2026-12-27T20:02:37Z dd-2 run-end 42m reason:other: next review (openregister#17541, 2362 lines) too large for the minutes left stories:ConductionNL/thematiq#3897,ConductionNL/openregister#16963,ConductionNL/keepiq#2652,ConductionNL/keepiq#2675
+2026-12-27T20:14:15Z dd-4 end ConductionNL/openregister#16983 ViewService coupling 20 to 11 as PR #19181 (continued dd-6's branch); reviewed and approved #19161, #19162, #19163, #19165; versioniq#1207 vitest proof green, Playwright blocked by the sandbox (no mock on :9099)
+- 2026-12-27T20:14:15Z dd-4 run-end 40m reason:other: 45-minute budget nearly used, ViewService slice done, review queue taken by others stories:ConductionNL/openregister#16983,ConductionNL/versioniq#1207
+2026-12-27T20:14:23Z dd-1 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-27T20:21:08Z dd-2 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-27T20:28:09Z dd-3 start
+pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
