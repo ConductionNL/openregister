@@ -1421,6 +1421,8 @@ pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present
 2026-12-27T11:21:12Z dd-2 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 - 2026-12-27T11:28:14Z dd-3 start
   pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-27T11:28:50Z dd-6 end ConductionNL/openregister#16984 four complexity slices ready for review (#18696 ConceptRepository, #18698 NocoDbBaseReader, #18700 SourceRecordResolver, #18704 GitHubRepoReader); reviewed #18699 APPROVE, #18701 APPROVE, #18703 APPROVE, #18702 CHANGES (duplicate of #18699)
+- 2026-12-27T11:28:50Z dd-6 run-end 40m reason:other: review queue empty for this account and the next slice would not finish in the 5 minutes left stories:ConductionNL/openregister#16984
 2026-12-27T11:36:26Z dd-8 end ConductionNL/openregister#16983 TransitionEngine coupling 37->22, complexity 143->70 in draft #18648 (99a40782); review queue was fully claimed by other workers
 - 2026-12-27T11:36:26Z dd-8 run-end 34m reason:other: run budget nearly used after five refactor steps, slice continues in draft #18648 stories:ConductionNL/openregister#16983
 2026-12-27T11:09:12Z dd-3 end ConductionNL/openregister#16982 two slices ready for review: #18663 WebhookMapper (29 methods/54 complexity to clean), #18679 MagicStatisticsHandler (33 to under 25 methods); reviews: #18647 FIXED (phpmd StaticAccess), #18676 APPROVE, #18684 APPROVE, #18685 APPROVE, #18683 FIXED (missing carrier test)
@@ -1447,3 +1449,6 @@ pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present
 - 2026-12-27T11:57:37Z dd-3 end ConductionNL/openregister#17037 four scenarios linked (tag-preserving-redaction x3, anonymisation-disclosure x1) in #18731; draft story #18740 for the download audit gap; partial review of #17536 (tokeniser part) posted and unclaimed
 - 2026-12-27T11:57:37Z dd-3 run-end 41m reason:other: 45-minute budget nearly used; review queue held only own-account PRs and large parts, slices done stories:ConductionNL/openregister#16983,ConductionNL/openregister#17037
 2026-12-27T11:56:36Z dd-7 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-27T11:59:47Z dd-2 end ConductionNL/openregister#17037 reviewed and approved 7 PRs (#18695 #18697 #18699 #18701 #18703 #17572 #17589), opened #18718 (PropertyRbacPortMethods and reply-trait tests) and follow-up story #18723
+- 2026-12-27T11:59:47Z dd-2 run-end 38m reason:other: under 7 minutes left and the remaining queue PRs (#18736 and larger) need a full review, left for a fresh run stories:ConductionNL/openregister#17037,ConductionNL/openregister#18723
+2026-12-27T12:03:10Z dd-8 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
