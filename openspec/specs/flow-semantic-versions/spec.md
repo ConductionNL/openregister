@@ -31,6 +31,7 @@ version, not a replacement for its identity.
 - **WHEN** it is published
 - **THEN** its semantic version MUST be `1.0.0`
 - **AND** its ordinal MUST be unchanged by the derivation
+- @e2e exclude a version derivation with no screen of its own; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Service\Flow\FlowSemanticVersionTest::testTheFirstPublishIsOneZeroZeroWhateverTheDiffSaid (seen red with another first version)
 
 #### Scenario: A run still pins the ordinal
 
@@ -116,6 +117,7 @@ number.
 - **WHEN** the author asks what publishing would do
 - **THEN** the answer MUST say the publish is major
 - **AND** it MUST name the removed step and the removed edge
+- @e2e exclude a publish preview with no screen of its own yet; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Service\Flow\FlowSemanticVersionTest::testThePreviewNamesTheRemovedStepAndTheRemovedEdge (major, 2.0.0, the removed step and edge named; seen red with the removed edges left out of the preview)
 
 ---
 

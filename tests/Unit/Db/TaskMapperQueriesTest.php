@@ -186,6 +186,8 @@ class TaskMapperQueriesTest extends TestCase {
 	 * bounded by a floored batch limit.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/task-expiry-and-outcomes/spec.md#scenario-a-task-without-a-declared-behaviour-is-left-alone
 	 */
 	public function testFindDueTimeoutsScansOpenDeclaredRowsBoundedAndOrdered(): void {
 		$mapper = new TaskMapper(db: $this->connectionWith(rows: [$this->row()]));

@@ -351,6 +351,8 @@ final class LockObjectNodeTest extends TestCase {
 	/**
 	 * A wait budget that is not a positive number is refused at authoring time.
 	 *
+	 * @spec openspec/specs/run-scoped-object-locking/spec.md#scenario-configuration-is-validated-before-the-flow-is-published
+	 *
 	 * @return void
 	 */
 	public function testANonPositiveWaitBudgetIsRefused(): void {
