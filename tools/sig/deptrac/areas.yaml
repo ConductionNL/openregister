@@ -7500,6 +7500,8 @@ deptrac:
         - type: directory
           value: 'lib/Files/Service/TextExtraction/PatternSet/[^/]*$'
         - type: directory
+          value: 'lib/Listener/(ObjectChunksPruneListener)[.]php$'
+        - type: directory
           value: 'lib/Repair/(CreateMissingRegisterFolders|RegisterRiskLevelMetadata)[.]php$'
         - type: directory
           value: 'lib/Service/(FileAnonymizationInterface|FileAttachmentChangesInterface|FileContentInterface|FileFolderServiceInterface|FileHandlerAccessInterface|FileHandlerContextInterface|FileHandlerPublicationInterface|FileHandlerSupportInterface|FileReaderInterface|FileService|FileServiceInterface|FileShareLinksInterface|FileTaggingInterface|FileWriterInterface|FilesServiceBindings)[.]php$'
