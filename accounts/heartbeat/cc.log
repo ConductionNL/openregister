@@ -194,6 +194,7 @@ pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present
 - 2026-12-27T18:17:50Z cc-2 end ConductionNL/dossiq#10412 closed (suite green against openregister main); integriq#5538 PR #5556 opened; reviewed thematiq#3930, openregister#19036, #19037 (approved); hermiq#2768 relabelled in-review
 - 2026-12-27T18:17:50Z cc-2 run-end 36m reason:other: review queue empty and the remaining ready stories were assigned to another account or too large to finish; held on later tool holds stories:ConductionNL/integriq#5418,ConductionNL/integriq#5538,ConductionNL/integriq#5441,ConductionNL/dossiq#10412
 2026-12-27T18:22:01Z cc-7 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-27T18:28:58Z cc-8 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-20T18:09:52Z cc-6 start
 2026-12-20T19:10:30Z cc-6 start
 2026-12-20T19:23:35Z cc-6 end app-portaliq green:yes(main red only a transient GitHub 5xx sync) scenarios:covered 12 (#4739 gate-19 965->953) perf:0 sig:0
