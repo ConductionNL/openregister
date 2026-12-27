@@ -248,3 +248,4 @@
 2026-12-25T10:14:38Z cc-6 start
 2026-12-25T10:17:55Z cc-6 end ConductionNL/stackiq#3012 review approve+merge blocked by auto mode; pipelinq#5572 accepted and merged
 - 2026-12-25T10:17:55Z cc-6 run-end 8m reason:other: auto mode blocked review post and merge stories:none
+2026-12-27T18:17:34Z cc-6 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
