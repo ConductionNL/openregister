@@ -121,7 +121,7 @@ class DeleteObjectCascadeChildChecksTest extends TestCase {
 
 		$this->parent = $this->entity(uuid: 'parent-uuid', schema: '10', object: ['kid' => 'child-uuid']);
 
-		$this->objectMapper->method('findAcrossAllSources')->willReturn(
+		$this->objectMapper->method('findAcross')->willReturn(
 			['object' => $this->parent, 'register' => $this->register, 'schema' => $this->parentSchema]
 		);
 		$this->objectMapper->method('update')->willReturnArgument(0);
@@ -454,7 +454,7 @@ class DeleteObjectCascadeChildChecksTest extends TestCase {
 	 */
 	public function testTheChildrenRollBackWhenTheRootDeleteFails(): void {
 		$this->objectMapper = $this->createMock(MagicMapper::class);
-		$this->objectMapper->method('findAcrossAllSources')->willReturn(
+		$this->objectMapper->method('findAcross')->willReturn(
 			['object' => $this->parent, 'register' => $this->register, 'schema' => $this->parentSchema]
 		);
 		$this->objectMapper->method('update')->willThrowException(new RuntimeException('write failed'));

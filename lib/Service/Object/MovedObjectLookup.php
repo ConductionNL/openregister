@@ -25,6 +25,7 @@ namespace OCA\OpenRegister\Service\Object;
 use DateTimeImmutable;
 use OCA\OpenRegister\Db\AuditTrail\ActionLookupOptions;
 use OCA\OpenRegister\Db\MagicMapperInterface;
+use OCA\OpenRegister\Db\MagicMapper\MagicIdentifierFind;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Kernel\Contracts\Core\AuditHistoryInterface;
 use OCP\AppFramework\Utility\ITimeFactory;
@@ -112,13 +113,7 @@ final class MovedObjectLookup implements MovedObjectLookupInterface {
 	 */
 	private function readable(string $identifier, bool $scoped): ?ObjectEntity {
 		try {
-			$found = $this->objects->findAcrossAllSources(
-				identifier: $identifier,
-				includeDeleted: false,
-				_rbac: $scoped,
-				_multitenancy: $scoped,
-				registerIdScope: null
-			);
+			$found = $this->objects->findAcross(find: new MagicIdentifierFind(identifier: $identifier), _rbac: $scoped, _multitenancy: $scoped);
 		} catch (Throwable $e) {
 			return null;
 		}

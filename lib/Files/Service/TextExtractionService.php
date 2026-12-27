@@ -796,11 +796,13 @@ class TextExtractionService implements TextExtractionServiceInterface {
 	 * @return DateTimeInterface|null The later one.
 	 */
 	private static function later(?DateTimeInterface $a, ?DateTimeInterface $b): ?DateTimeInterface {
-		if ($b !== null && ($a === null || $b > $a)) {
-			return $b;
+		$moments = array_filter([$a, $b]);
+		if ($moments === []) {
+			return null;
 		}
 
-		return $a;
+		// On an equal instant max() keeps the first argument, so $a wins a tie.
+		return max($moments);
 	}//end later()
 
 	/**

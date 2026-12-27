@@ -23,6 +23,7 @@
 namespace OCA\OpenRegister\Service;
 
 use Exception;
+use OCA\OpenRegister\Db\MagicMapper\MagicIdentifierFind;
 use OCA\OpenRegister\Db\RegisterSchema;
 use InvalidArgumentException;
 use OCA\OpenRegister\Db\AuditTrailMapper;
@@ -329,11 +330,10 @@ class LogService {
 	 * @return ObjectEntity The object.
 	 */
 	private function findAcrossTables(string $id): ObjectEntity {
-		$result = $this->unifiedObjectMapper->findAcrossAllSources(
-			identifier: $id,
-			includeDeleted: true,
-			_multitenancy: false,
-			_rbac: false
+		$result = $this->unifiedObjectMapper->findAcross(
+			find: new MagicIdentifierFind(identifier: $id, includeDeleted: true),
+			_rbac: false,
+			_multitenancy: false
 		);
 		return $result['object'];
 	}//end findAcrossTables()
