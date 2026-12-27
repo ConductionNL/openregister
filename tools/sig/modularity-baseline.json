@@ -618,6 +618,7 @@
   "lib/Kernel/Contracts/Core/ShareLinkUrlInterface.php",
   "lib/Kernel/Contracts/Core/SharePrincipalsInterface.php",
   "lib/Kernel/Contracts/Core/SharedObjectPropertiesInterface.php",
+  "lib/Kernel/Contracts/Core/SharerViewsInterface.php",
   "lib/Kernel/Contracts/Core/SpatialFilterInterface.php",
   "lib/Kernel/Contracts/Core/StateHistoryPruningInterface.php",
   "lib/Kernel/Contracts/Core/StoredFileReaderInterface.php",
@@ -1323,7 +1324,7 @@
  "exposed_loc": {
   "Compliance": 638,
   "Configuration": 121,
-  "Core": 17045,
+  "Core": 17055,
   "Files": 264,
   "Integrations": 2031,
   "Kernel": 14159,
@@ -2134,6 +2135,6 @@
   "lib/Support/UnknownFilterKeys.php"
  ],
  "kernel_loc": 17004,
- "total_loc": 602495,
+ "total_loc": 602505,
  "violation_degree": 0.0018
 }
