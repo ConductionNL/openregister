@@ -78,11 +78,22 @@ class QualityAuditScheduleJob extends TimedJob {
 			return;
 		}
 
+		$this->reportRan(ran: $ran);
+	}//end run()
+
+	/**
+	 * Log how many scheduled audits a pass ran, when it ran any.
+	 *
+	 * @param int $ran The number of audits run.
+	 *
+	 * @return void
+	 */
+	private function reportRan(int $ran): void {
 		if ($ran > 0) {
 			$this->logger->info(
 				'[QualityAuditSchedule] Ran '.$ran.' scheduled quality audits.',
 				['file' => __FILE__, 'line' => __LINE__]
 			);
 		}
-	}//end run()
+	}//end reportRan()
 }//end class

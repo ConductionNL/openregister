@@ -81,6 +81,17 @@ class SubjectExportJob extends QueuedJob {
 			return;
 		}
 
+		$this->assemble(uuid: $uuid);
+	}//end run()
+
+	/**
+	 * Assemble one export, logging anything that gets past the service.
+	 *
+	 * @param string $uuid The export uuid.
+	 *
+	 * @return void
+	 */
+	private function assemble(string $uuid): void {
 		try {
 			$this->exports->assemble(uuid: $uuid);
 		} catch (Throwable $e) {
@@ -91,7 +102,7 @@ class SubjectExportJob extends QueuedJob {
 				context: ['uuid' => $uuid, 'error' => $e->getMessage()]
 			);
 		}
-	}//end run()
+	}//end assemble()
 
 	/**
 	 * The export uuid a job was queued with; empty when it has none.

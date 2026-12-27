@@ -77,11 +77,22 @@ class ImportRunRetentionJob extends TimedJob {
 			return;
 		}
 
+		$this->reportPruned(pruned: $pruned);
+	}//end run()
+
+	/**
+	 * Log how many import runs a pass pruned, when it pruned any.
+	 *
+	 * @param int $pruned The number of import runs pruned.
+	 *
+	 * @return void
+	 */
+	private function reportPruned(int $pruned): void {
 		if ($pruned > 0) {
 			$this->logger->info(
 				'[ImportRunRetention] Pruned the row detail of '.$pruned.' import runs.',
 				['file' => __FILE__, 'line' => __LINE__]
 			);
 		}
-	}//end run()
+	}//end reportPruned()
 }//end class
