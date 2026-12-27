@@ -86,7 +86,7 @@ class ReportTemplateGenerator {
 	 * @param ReportSectionQuery          $sectionQuery Counts each section with the caller's rights.
 	 * @param ReportOutput                $output       Writes the report and keeps its result when the template asks.
 	 * @param ReportTemplateAudience|null $audience     Decides who may render a template that names an audience; without it such a template is refused.
-	 * @param ReportVocabularyRows|null   $vocabulary   Lists every value of a grouped section's vocabulary, labelled; without it `vocabulary` is not read.
+	 * @param ReportVocabularyRows|null   $vocabulary   Lists a grouped section's vocabulary values, labelled; without it `vocabulary` is not read.
 	 * @param ReportMultiValueGroups|null $multiValue   Says when a grouped section counts an object under several values; without it no note is added.
 	 */
 	public function __construct(
