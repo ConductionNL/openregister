@@ -189,3 +189,6 @@ pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present
 2026-12-27T19:35:16Z cc-6 end ConductionNL/openregister#18065 seven refactoring slice PRs (#19148 #19156 #19159 #19161 #19162 #19165) into feature/refactoring, each with new unit tests
 2026-12-27T19:38:55Z cc-6 end ConductionNL/openregister#19164, ConductionNL/hermiq#2838 reviewed and approved
 - 2026-12-27T19:38:55Z cc-6 run-end 27m reason:other: refactoring slices opened (7 PRs on openregister#18065), 2 reviews approved, review queue empty stories:ConductionNL/openregister#18065
+2026-12-27T21:18:41Z cc-6 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-27T21:28:45Z cc-6 end ConductionNL/learniq#3614 two coverage slices (PR 3775, 3776), 6 reviews approved
+- 2026-12-27T21:28:45Z cc-6 run-end 25m reason:other: review queue empty, two learniq coverage slices opened, 6 reviews approved stories:ConductionNL/learniq#3614
