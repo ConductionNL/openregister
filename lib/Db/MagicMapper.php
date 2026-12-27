@@ -16896,20 +16896,38 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	 * @return array{registerId: mixed, schemaId: mixed, schemaIds: mixed, registerIds: mixed}
 	 */
 	private function paginatedSearchScope(array $searchQuery): array {
-		$schemaId  = $searchQuery['@self']['schema'] ?? $searchQuery['_schema'] ?? $searchQuery['schema'] ?? null;
-		$schemaIds = $searchQuery['@self']['schemas'] ?? $searchQuery['_schemas'] ?? null;
+		$schemaId  = $this->scopeValue(query: $searchQuery, key: 'schema', fallbacks: ['_schema', 'schema']);
+		$schemaIds = $this->scopeValue(query: $searchQuery, key: 'schemas', fallbacks: ['_schemas']);
 		if (is_array($schemaId) === true && count($schemaId) > 0) {
 			$schemaIds = $schemaId;
 			$schemaId  = null;
 		}
 
 		return [
-			'registerId'  => ($searchQuery['@self']['register'] ?? $searchQuery['_register'] ?? $searchQuery['register'] ?? null),
+			'registerId'  => $this->scopeValue(query: $searchQuery, key: 'register', fallbacks: ['_register', 'register']),
 			'schemaId'    => $schemaId,
 			'schemaIds'   => $schemaIds,
-			'registerIds' => ($searchQuery['@self']['registers'] ?? $searchQuery['_registers'] ?? null),
+			'registerIds' => $this->scopeValue(query: $searchQuery, key: 'registers', fallbacks: ['_registers']),
 		];
 	}//end paginatedSearchScope()
+
+	/**
+	 * A scope value of a search query: its `@self` entry, else the first fallback key it carries.
+	 *
+	 * @param array<string, mixed> $query     The search query.
+	 * @param string               $key       The key inside `@self`.
+	 * @param array<int, string>   $fallbacks The top-level keys to try next, in order.
+	 *
+	 * @return mixed The value, or null when none is set.
+	 */
+	private function scopeValue(array $query, string $key, array $fallbacks): mixed {
+		$value = ($query['@self'][$key] ?? null);
+		foreach ($fallbacks as $fallback) {
+			$value ??= ($query[$fallback] ?? null);
+		}
+
+		return $value;
+	}//end scopeValue()
 
 	/**
 	 * The registers a multi-schema search is limited to: the register list, else the
