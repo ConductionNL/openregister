@@ -36,7 +36,7 @@ use DateTime;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Notifications\Db\TimelineEntry;
 use OCA\OpenRegister\Notifications\Db\TimelineEntryMapper;
-use OCA\OpenRegister\Notifications\Service\TimelineVisibilityService;
+use OCA\OpenRegister\Notifications\Service\TimelineVisibilityServiceInterface;
 use OCP\IUserSession;
 use Psr\Log\LoggerInterface;
 use Symfony\Component\Uid\Uuid;
@@ -77,7 +77,7 @@ class TimelineEntryService {
 	 * Constructor.
 	 *
 	 * @param TimelineEntryRecords      $records     The record store, kind registry and language detector.
-	 * @param TimelineVisibilityService $visibility  Normalises the flag and decides who may set it.
+	 * @param TimelineVisibilityServiceInterface $visibility  Normalises the flag and decides who may set it.
 	 * @param IUserSession              $userSession The caller.
 	 * @param LoggerInterface           $logger      Logger for the fail-open paths.
 	 * @param EntryClosureCheckInterface|null $closures Refuses an entry on an object closed to new entries; none is refused without it.
@@ -88,7 +88,7 @@ class TimelineEntryService {
 	 */
 	public function __construct(
 		private readonly TimelineEntryRecords $records,
-		private readonly TimelineVisibilityService $visibility,
+		private readonly TimelineVisibilityServiceInterface $visibility,
 		private readonly IUserSession $userSession,
 		private readonly LoggerInterface $logger,
 		private readonly ?EntryClosureCheckInterface $closures = null,
