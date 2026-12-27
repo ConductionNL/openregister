@@ -586,3 +586,4 @@ pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=prese
 2026-12-27T00:08:14Z rc-3 end ConductionNL/decidiq#3243 PR #3321: all 23 flagged methods in lib/ from complexity 7 to 5; launchpad#4668 verified, waits on laptop render
 - 2026-12-27T00:08:14Z rc-3 run-end 30m reason:other: review queue empty, ready stories held by other workers or built and waiting on a laptop render, sandbox cannot run npm ci for launchpad stories:ConductionNL/decidiq#3243,ConductionNL/launchpad#4668
 2026-12-27T00:09:38Z rc-7 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
+2026-12-27T00:16:29Z rc-8 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
