@@ -45,6 +45,13 @@ class NativeFlowTriggerListenerTest extends TestCase {
 		return $node;
 	}
 
+	/**
+	 * A created file queues a run carrying its id, path, name and mimetype.
+	 *
+	 * @spec openspec/specs/flow-native-triggers/spec.md#scenario-a-file-event-fires-with-its-payload
+	 *
+	 * @return void
+	 */
 	public function testAFileCreationFiresWithItsPayload(): void {
 		$this->triggers->expects($this->once())->method('fire')
 			->with(
