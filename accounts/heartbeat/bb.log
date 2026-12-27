@@ -574,3 +574,7 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 - 2026-12-27T00:00:43Z bb-7 run-end 37m reason:other: review queue empty and remaining assigned stories need a running stack or a person; next item would not reach a pushable state stories:ConductionNL/portaliq#5108,ConductionNL/openregister#17011,ConductionNL/integriq#5181
 2026-12-27T00:11:19Z bb-5 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
 - 2026-12-27T00:15:32Z bb-5 run-end 20m reason:other: stopped early after one coverage slice, tool-limit on session safety check stories:ConductionNL/buildiq#2605,ConductionNL/integriq#5177
+2026-12-27T00:26:04Z bb-7 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
+2026-12-27T00:33:01Z bb-8 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
+2026-12-27T00:50:54Z bb-2 start
+pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
