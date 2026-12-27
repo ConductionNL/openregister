@@ -280,15 +280,23 @@ class PrincipalReachService implements PrincipalReachListerInterface {
 			return [];
 		}
 
-		return array_map(
-			static fn (array $grant): array => [
-				'source' => PrincipalReach::SOURCE_DERIVED,
-				'revocable' => PrincipalReach::isRevocable(PrincipalReach::SOURCE_DERIVED),
-				'grant' => $grant,
-			],
-			array_values($grants)
-		);
+		return array_map(self::derivedEntry(...), array_values($grants));
 	}//end fromDerived()
+
+	/**
+	 * One derived grant as a reach entry.
+	 *
+	 * @param array<string, mixed> $grant The derived grant.
+	 *
+	 * @return array{source: string, revocable: bool, grant: array<string, mixed>}
+	 */
+	private static function derivedEntry(array $grant): array {
+		return [
+			'source' => PrincipalReach::SOURCE_DERIVED,
+			'revocable' => PrincipalReach::isRevocable(PrincipalReach::SOURCE_DERIVED),
+			'grant' => $grant,
+		];
+	}//end derivedEntry()
 
 	/**
 	 * The delegations this principal holds, excluding the ones already gone.

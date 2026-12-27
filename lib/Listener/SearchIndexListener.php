@@ -75,21 +75,33 @@ class SearchIndexListener implements IEventListener {
 			return;
 		}
 
-		$uuid = (string)$object->getUuid();
 		try {
-			if ($event instanceof ObjectDeletedEvent) {
-				$this->store->remove(uuid: $uuid);
-				return;
-			}
-
-			$this->write(object: $object, uuid: $uuid);
+			$this->apply(event: $event, object: $object);
 		} catch (\Throwable $e) {
 			$this->logger->warning(
 				'[SearchIndex] Could not index object {uuid}; the next sync of its table catches up: {error}',
-				['uuid' => $uuid, 'error' => $e->getMessage()]
+				['uuid' => (string)$object->getUuid(), 'error' => $e->getMessage()]
 			);
 		}
 	}//end handle()
+
+	/**
+	 * Remove a deleted object from the search index, or write a created or updated one.
+	 *
+	 * @param Event        $event  The object event.
+	 * @param ObjectEntity $object The indexable object.
+	 *
+	 * @return void
+	 */
+	private function apply(Event $event, ObjectEntity $object): void {
+		$uuid = (string)$object->getUuid();
+		if ($event instanceof ObjectDeletedEvent) {
+			$this->store->remove(uuid: $uuid);
+			return;
+		}
+
+		$this->write(object: $object, uuid: $uuid);
+	}//end apply()
 
 	/**
 	 * The written object to index: null for another event, when the index is off, or when the object has no uuid.

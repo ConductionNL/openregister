@@ -72,7 +72,6 @@ class RedactionVerdictStore implements RedactionVerdictReaderInterface {
 	 * @spec openspec/changes/archive/2026-12-05-redaction-release-safeguards/tasks.md#task-1.2
 	 */
 	public static function publicForm(array $verification): array {
-		$findings = self::publicFindings(findings: ($verification['findings'] ?? []));
 		$verdict = (string)($verification['verdict'] ?? RedactionIrreversibilityVerifier::UNVERIFIABLE);
 
 		return [
@@ -80,28 +79,28 @@ class RedactionVerdictStore implements RedactionVerdictReaderInterface {
 			'mayBePublished' => ($verdict === RedactionIrreversibilityVerifier::CLEAN && ($verification['mayBePublished'] ?? false) === true),
 			'outputMode' => (string)($verification['outputMode'] ?? ''),
 			'routesChecked' => array_values(array_map('strval', (array)($verification['routesChecked'] ?? []))),
-			'findings' => $findings,
+			'findings' => self::publicFindings(verification: $verification),
 		];
 	}//end publicForm()
 
 	/**
-	 * The findings of a verification result, as route and count only.
+	 * The findings of a verification as route and count pairs; an entry that is not an array is dropped.
 	 *
-	 * @param iterable<mixed> $findings The verifier's findings.
+	 * @param array<string, mixed> $verification The verification result.
 	 *
-	 * @return list<array{route: string, count: int}>
+	 * @return array<int, array{route: string, count: int}> The findings.
 	 */
-	private static function publicFindings(iterable $findings): array {
-		$public = [];
-		foreach ($findings as $finding) {
+	private static function publicFindings(array $verification): array {
+		$findings = [];
+		foreach (($verification['findings'] ?? []) as $finding) {
 			if (is_array($finding) === false) {
 				continue;
 			}
 
-			$public[] = ['route' => (string)($finding['route'] ?? ''), 'count' => (int)($finding['count'] ?? 0)];
+			$findings[] = ['route' => (string)($finding['route'] ?? ''), 'count' => (int)($finding['count'] ?? 0)];
 		}
 
-		return $public;
+		return $findings;
 	}//end publicFindings()
 
 	/**

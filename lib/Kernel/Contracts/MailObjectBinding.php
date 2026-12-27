@@ -55,10 +55,10 @@ final class MailObjectBinding {
 	 * @spec openspec/specs/integration-email/spec.md
 	 */
 	public static function fromObjectJson(array $json, string $linkedBy): ?self {
-		$self = self::selfOf(json: $json);
+		$self = self::selfBlock(json: $json);
 		$uuid = self::uuidOf(json: $json, self: $self);
 		$register = self::positiveId(value: ($self['register'] ?? null));
-		if ($uuid === '' || $register === null || $linkedBy === '') {
+		if (is_string($uuid) === false || $uuid === '' || $register === null || $linkedBy === '') {
 			return null;
 		}
 
@@ -66,37 +66,32 @@ final class MailObjectBinding {
 	}//end fromObjectJson()
 
 	/**
-	 * The object's `@self` block, or an empty one when it is missing or not an array.
+	 * The object's uuid: its `uuid`, else the `@self` id, else its `id`; null when none is set.
 	 *
-	 * @param array<string, mixed> $json The object as serialised.
+	 * @param array<string, mixed> $json The object as JSON.
+	 * @param array<string, mixed> $self The object's `@self` block.
 	 *
-	 * @return array<string, mixed>
+	 * @return mixed The uuid as stored; the caller accepts only a non-empty string.
 	 */
-	private static function selfOf(array $json): array {
+	private static function uuidOf(array $json, array $self): mixed {
+		return ($json['uuid'] ?? ($self['id'] ?? ($json['id'] ?? null)));
+	}//end uuidOf()
+
+	/**
+	 * The `@self` block of an object's JSON, or an empty one when it is missing or not an array.
+	 *
+	 * @param array<string, mixed> $json The object as JSON.
+	 *
+	 * @return array<string, mixed> The block.
+	 */
+	private static function selfBlock(array $json): array {
 		$self = ($json['@self'] ?? []);
 		if (is_array($self) === false) {
 			return [];
 		}
 
 		return $self;
-	}//end selfOf()
-
-	/**
-	 * The object's uuid: its `uuid`, else `@self.id`, else `id`; '' when that is not a string.
-	 *
-	 * @param array<string, mixed> $json The object as serialised.
-	 * @param array<string, mixed> $self Its `@self` block.
-	 *
-	 * @return string
-	 */
-	private static function uuidOf(array $json, array $self): string {
-		$uuid = ($json['uuid'] ?? ($self['id'] ?? ($json['id'] ?? null)));
-		if (is_string($uuid) === false) {
-			return '';
-		}
-
-		return $uuid;
-	}//end uuidOf()
+	}//end selfBlock()
 
 	/**
 	 * A positive integer id from an int or a digit string, else null.

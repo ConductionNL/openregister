@@ -90,19 +90,47 @@ class BreakGlassController extends Controller {
 			$grant = $this->breakGlass->take(object: $found['object'], schema: $found['schema'], reason: $this->request->getParam('reason'));
 
 			return new JSONResponse($grant, Http::STATUS_CREATED);
-		} catch (NotAuthorizedException $e) {
-			return new JSONResponse(['message' => $e->getMessage()], Http::STATUS_FORBIDDEN);
-		} catch (InvalidArgumentException $e) {
-			return new JSONResponse(['message' => $e->getMessage()], Http::STATUS_BAD_REQUEST);
-		} catch (DoesNotExistException $e) {
-			return new JSONResponse(['message' => 'Object not found'], Http::STATUS_NOT_FOUND);
 		} catch (Throwable $e) {
-			$this->logger->error(
-				message: '[BreakGlassController] Could not take emergency access: ' . $e->getMessage(),
-				context: ['file' => __FILE__, 'line' => __LINE__, 'exception' => $e]
-			);
-
-			return new JSONResponse(['message' => 'Could not take emergency access'], Http::STATUS_INTERNAL_SERVER_ERROR);
-		}//end try
+			return $this->refusal(error: $e);
+		}
 	}//end take()
+
+	/**
+	 * The answer to a refused or failed take: 403, 400 or 404 with the reason, else a logged 500.
+	 *
+	 * @param Throwable $error Why the take did not happen.
+	 *
+	 * @return JSONResponse The refusal.
+	 */
+	private function refusal(Throwable $error): JSONResponse {
+		if ($error instanceof NotAuthorizedException) {
+			return new JSONResponse(['message' => $error->getMessage()], Http::STATUS_FORBIDDEN);
+		}
+
+		if ($error instanceof InvalidArgumentException) {
+			return new JSONResponse(['message' => $error->getMessage()], Http::STATUS_BAD_REQUEST);
+		}
+
+		if ($error instanceof DoesNotExistException) {
+			return new JSONResponse(['message' => 'Object not found'], Http::STATUS_NOT_FOUND);
+		}
+
+		return $this->failed(error: $error);
+	}//end refusal()
+
+	/**
+	 * Log an unexpected failure and answer 500 without its text.
+	 *
+	 * @param Throwable $error The failure.
+	 *
+	 * @return JSONResponse The 500.
+	 */
+	private function failed(Throwable $error): JSONResponse {
+		$this->logger->error(
+			message: '[BreakGlassController] Could not take emergency access: ' . $error->getMessage(),
+			context: ['file' => __FILE__, 'line' => __LINE__, 'exception' => $error]
+		);
+
+		return new JSONResponse(['message' => 'Could not take emergency access'], Http::STATUS_INTERNAL_SERVER_ERROR);
+	}//end failed()
 }//end class

@@ -1,76 +1,82 @@
 <?php
 
 /**
- * The form of a verification result that may leave the engine.
+ * The public form of a redaction verification: the verdict, whether it may be published, the checked routes and the findings.
  *
- * @category Tests
+ * @category Test
  * @package  OCA\OpenRegister\Tests\Unit\Service\Anonymisation
  *
- * @author    Conduction Development Team <info@conduction.nl>
+ * @author    Conduction Development Team <dev@conduction.nl>
  * @copyright 2026 Conduction B.V.
  * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
  *
- * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
- *
- * @link https://conduction.nl
- *
- * @spec openspec/changes/archive/2026-12-05-redaction-release-safeguards/tasks.md#task-1.2
+ * SPDX-License-Identifier: EUPL-1.2
  */
 
 declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Service\Anonymisation;
 
-// phpcs:disable PEAR.Commenting.FunctionComment.Missing -- arrange/act/assert PHPUnit conventions.
-// phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit positional assertions.
-
 use OCA\OpenRegister\Service\Anonymisation\RedactionIrreversibilityVerifier;
 use OCA\OpenRegister\Service\Anonymisation\RedactionVerdictStore;
 use PHPUnit\Framework\TestCase;
 
 /**
- * RedactionVerdictStore::publicForm.
- *
- * @spec openspec/changes/archive/2026-12-05-redaction-release-safeguards/tasks.md#task-1.2
+ * Characterisation of RedactionVerdictStore::publicForm().
  */
 class RedactionVerdictStorePublicFormTest extends TestCase {
 
-	public function testFindingsKeepOnlyRouteAndCountAndSkipWhatIsNotAFinding(): void {
+	/**
+	 * An empty verification is unverifiable and may not be published.
+	 *
+	 * @return void
+	 */
+	public function testAnEmptyVerificationIsUnverifiable(): void {
+		self::assertSame(
+			[
+				'verdict' => RedactionIrreversibilityVerifier::UNVERIFIABLE,
+				'mayBePublished' => false,
+				'outputMode' => '',
+				'routesChecked' => [],
+				'findings' => [],
+			],
+			RedactionVerdictStore::publicForm([])
+		);
+	}//end testAnEmptyVerificationIsUnverifiable()
+
+	/**
+	 * Findings keep their route and count and drop anything else; entries that are not arrays are dropped.
+	 *
+	 * @return void
+	 */
+	public function testFindingsKeepOnlyTheirRouteAndCount(): void {
 		$form = RedactionVerdictStore::publicForm(
 			[
-				'verdict' => RedactionIrreversibilityVerifier::CLEAN,
-				'mayBePublished' => true,
-				'outputMode' => 'pdf',
-				'routesChecked' => ['text', 7],
-				'findings' => [['route' => 'text', 'count' => '2', 'match' => 'secret'], 'noise', ['count' => 1]],
+				'verdict' => 'leaky',
+				'findings' => [['route' => 'text-layer', 'count' => '3', 'secret' => 'x'], 'junk', ['count' => 1]],
+				'routesChecked' => ['text-layer', 7],
+				'outputMode' => 'flatten',
 			]
 		);
 
-		$this->assertSame(
-			[
-				'verdict' => RedactionIrreversibilityVerifier::CLEAN,
-				'mayBePublished' => true,
-				'outputMode' => 'pdf',
-				'routesChecked' => ['text', '7'],
-				'findings' => [['route' => 'text', 'count' => 2], ['route' => '', 'count' => 1]],
-			],
-			$form
-		);
-	}
+		self::assertSame([['route' => 'text-layer', 'count' => 3], ['route' => '', 'count' => 1]], $form['findings']);
+		self::assertSame(['text-layer', '7'], $form['routesChecked']);
+		self::assertSame('flatten', $form['outputMode']);
+	}//end testFindingsKeepOnlyTheirRouteAndCount()
 
-	public function testAnEmptyResultIsUnverifiableAndNeverPublishable(): void {
-		$form = RedactionVerdictStore::publicForm([]);
-
-		$this->assertSame(RedactionIrreversibilityVerifier::UNVERIFIABLE, $form['verdict']);
-		$this->assertFalse($form['mayBePublished']);
-		$this->assertSame([], $form['findings']);
-		$this->assertSame([], $form['routesChecked']);
-	}
-
+	/**
+	 * Only a clean verdict that says so may be published.
+	 *
+	 * @return void
+	 */
 	public function testOnlyACleanVerdictMayBePublished(): void {
-		$form = RedactionVerdictStore::publicForm(['verdict' => 'leaky', 'mayBePublished' => true]);
+		$clean = RedactionVerdictStore::publicForm(['verdict' => RedactionIrreversibilityVerifier::CLEAN, 'mayBePublished' => true]);
+		$leaky = RedactionVerdictStore::publicForm(['verdict' => 'leaky', 'mayBePublished' => true]);
+		$unsaid = RedactionVerdictStore::publicForm(['verdict' => RedactionIrreversibilityVerifier::CLEAN]);
 
-		$this->assertFalse($form['mayBePublished']);
-	}
+		self::assertTrue($clean['mayBePublished']);
+		self::assertFalse($leaky['mayBePublished']);
+		self::assertFalse($unsaid['mayBePublished']);
+	}//end testOnlyACleanVerdictMayBePublished()
 }//end class

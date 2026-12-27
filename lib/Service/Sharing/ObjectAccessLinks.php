@@ -27,6 +27,7 @@ use OCA\OpenRegister\Db\AccessLink;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Kernel\Contracts\AccessLinkInterface;
 use OCA\OpenRegister\Kernel\Contracts\ObjectAccessLinksInterface;
+use OCA\OpenRegister\Kernel\Contracts\Value\ObjectLinkUse;
 
 /**
  * The sharing service's mint, resolve and record-use, narrowed to read links over one object.
@@ -102,8 +103,7 @@ class ObjectAccessLinks implements ObjectAccessLinksInterface {
 	 *
 	 * @param AccessLinkInterface   $link      The link.
 	 * @param ObjectEntityInterface $object    The object.
-	 * @param string                $act       The audit action.
-	 * @param string|null           $ipAddress The address.
+	 * @param ObjectLinkUse         $use       The audit action, and the address.
 	 * @param array<string, mixed>  $context   The audit context.
 	 *
 	 * @return void
@@ -114,8 +114,7 @@ class ObjectAccessLinks implements ObjectAccessLinksInterface {
 	public function recordObjectUse(
 		AccessLinkInterface $link,
 		ObjectEntityInterface $object,
-		string $act,
-		?string $ipAddress,
+		ObjectLinkUse $use,
 		array $context = []
 	): void {
 		if ($link instanceof AccessLink === false || $object instanceof ObjectEntity === false) {
@@ -124,7 +123,7 @@ class ObjectAccessLinks implements ObjectAccessLinksInterface {
 
 		$this->links->recordUse(
 			link: $link,
-			use: new AccessLinkUse(act: $act, object: $object, ipAddress: $ipAddress, context: $context)
+			use: new AccessLinkUse(act: $use->act, object: $object, ipAddress: $use->ipAddress, context: $context)
 		);
 	}//end recordObjectUse()
 }//end class
