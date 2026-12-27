@@ -16,13 +16,29 @@ import {
 	useSchemaImportStore,
 } from '../../store/modules/schemaImport.js'
 
+// Escapes parameters like @nextcloud/l10n does, unless `escape: false`.
 jest.mock('@nextcloud/l10n', () => {
-	const fill = (s, vars = {}) =>
-		s.replace(/{(\w+)}/g, (m, k) => (k in vars ? String(vars[k]) : m))
+	const html = {
+		'&': '&amp;',
+		'<': '&lt;',
+		'>': '&gt;',
+		'"': '&quot;',
+		"'": '&#39;',
+	}
+	const fill = (s, vars = {}, options = {}) =>
+		s.replace(/{(\w+)}/g, (m, k) => {
+			if (!(k in vars)) {
+				return m
+			}
+			const value = String(vars[k])
+			return options.escape === false
+				? value
+				: value.replace(/[&<>"']/g, (c) => html[c])
+		})
 	return {
-		translate: (app, s, vars) => fill(s, vars),
-		translatePlural: (app, one, many, count, vars) =>
-			fill(count === 1 ? one : many, vars),
+		translate: (app, s, vars, count, options) => fill(s, vars, options),
+		translatePlural: (app, one, many, count, vars, options) =>
+			fill(count === 1 ? one : many, vars, options),
 	}
 })
 jest.mock('@nextcloud/router', () => ({
@@ -399,6 +415,22 @@ describe('ImportSchemaWizard', () => {
 		})
 		expect(navigationStore.setModal).toHaveBeenCalledWith(
 			'updateSchemaFromSource',
+		)
+	})
+
+	it('shows a licence holder with a quote as text, not HTML-escaped', async () => {
+		const wrapper = await mountWizard()
+		store.preview = {
+			...preview,
+			license: {
+				spdx: 'CC0-1.0',
+				attribution: "Gemeente 's-Hertogenbosch & partners",
+			},
+		}
+		wrapper.vm.stepIndex = 3
+		await wrapper.vm.$nextTick()
+		expect(wrapper.find('.or-import-wizard__licence').text()).toBe(
+			"Licensed CC0-1.0 by Gemeente 's-Hertogenbosch & partners. The licence and attribution are stored with the schema.",
 		)
 	})
 

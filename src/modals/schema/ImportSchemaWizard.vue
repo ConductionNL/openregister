@@ -758,6 +758,10 @@ export default {
 						|| this.provider?.title
 						|| t('openregister', 'the source'),
 				},
+				undefined,
+				// Rendered as text by Vue, so a quote or ampersand in the
+				// holder's name must not be HTML-escaped here.
+				{ escape: false },
 			)
 		},
 
