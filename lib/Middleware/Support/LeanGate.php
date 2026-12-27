@@ -54,6 +54,21 @@ final class LeanGate {
 	public const REASON_HEADER = 'X-OpenRegister-Lean-Reason';
 
 	/**
+	 * The request state a missing (or null) key stands for: every flag off, no credential.
+	 *
+	 * @var array<string, bool|string>
+	 */
+	private const STATE_DEFAULTS = [
+		'enabled'           => false,
+		'instanceAvailable' => false,
+		'authorization'     => '',
+		'defaultPath'       => false,
+		'defaultEnabled'    => false,
+		'createEnabled'     => false,
+		'listenersMatch'    => false,
+	];
+
+	/**
 	 * The `X-OpenRegister-Lean-Reason` header line for a reason: one line of printable ASCII, at most 100 characters.
 	 *
 	 * @param string $reason The reason.
@@ -146,15 +161,18 @@ final class LeanGate {
 	 * @spec openspec/architecture/adr-015-lean-api-entry-point.md
 	 */
 	public function reason(LeanRoute $route, array $state): ?string {
+		// A null value reads as missing, as `??` did.
+		$state    = array_filter($state, static fn (mixed $value): bool => $value !== null) + self::STATE_DEFAULTS;
+		$readOnly = $route->writes() === false;
+
 		return self::firstFailed(
 			checks: [
-				'lean_api_enabled off' => ($state['enabled'] ?? false) === true,
-				'instance unavailable' => ($state['instanceAvailable'] ?? false) === true,
-				'no consumer JWT'      => self::isBearerJwt(authorization: (string)($state['authorization'] ?? '')),
-				'lean_api_default off' => ($state['defaultPath'] ?? false) === false
-					|| ($state['defaultEnabled'] ?? false) === true,
-				'lean_api_create off'  => $route->writes() === false || ($state['createEnabled'] ?? false) === true,
-				'listener manifest'    => $route->writes() === false || ($state['listenersMatch'] ?? false) === true,
+				'lean_api_enabled off' => $state['enabled'] === true,
+				'instance unavailable' => $state['instanceAvailable'] === true,
+				'no consumer JWT'      => self::isBearerJwt(authorization: (string)$state['authorization']),
+				'lean_api_default off' => $state['defaultPath'] === false || $state['defaultEnabled'] === true,
+				'lean_api_create off'  => $readOnly || $state['createEnabled'] === true,
+				'listener manifest'    => $readOnly || $state['listenersMatch'] === true,
 			]
 		);
 	}//end reason()
