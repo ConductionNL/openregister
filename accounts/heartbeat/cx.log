@@ -842,3 +842,4 @@ pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PA
 pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
 2026-12-27T03:21:08Z cx-4 end ConductionNL/openregister#16960 sixteen reviews approved (#18002 #17997 #18029 #18020 #18015 #18037 #17967 #17962 #17966 #17971 #17973 #17976 #17980 #17982 #17985 #17933 #17988); eight U08 slices opened: #18113 #18116 #18123 #18126 #18130 #18133 #18138 #18142
 - 2026-12-27T03:21:08Z cx-4 run-end 35m reason:other: review queue emptied, then eight cleanup slices until close to the 45-minute mark stories:ConductionNL/openregister#16960
+- 2026-12-27T03:26:02Z cx-1 start pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
