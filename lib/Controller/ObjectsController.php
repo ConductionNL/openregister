@@ -2448,16 +2448,8 @@ class ObjectsController extends Controller implements
 	 * @spec openspec/archive/retrofit-annotate-openregister-2026-04-23/tasks.md
 	 */
 	private function indexFromObjectService(array $listing, ObjectOperationsInterface $objectService): JSONResponse {
-		$query = $this->buildListingQuery(listing: $listing, objectService: $objectService);
-
-		try {
-			$result = $objectService->searchObjectsPaginated(
-				query: $query,
-				_rbac: $listing['rbac'],
-				_multitenancy: $listing['multi'],
-				options: new SearchOptions(deleted: $listing['deleted'])
-			);
-		} catch (NotAuthorizedException $exception) {
+		$result = $this->searchListing(listing: $listing, objectService: $objectService);
+		if ($result === null) {
 			// RBAC denied the schema-level list read. Mirror show(): 404, not
 			// 403/500, so denial reveals nothing about the schema's contents.
 			return new JSONResponse(data: ['error' => 'Not Found'], statusCode: 404);
@@ -2469,8 +2461,43 @@ class ObjectsController extends Controller implements
 		$result = $this->applyGeoQueryFilters(params: $listing['params'], result: $result);
 		$result = $this->withDraftKeys(result: $result, listing: $listing, objectService: $objectService);
 
-		// Content negotiation: a JSON-LD @graph over the already-rendered,
-		// RBAC-filtered result (json-ld-output).
+		return $this->renderedListing(result: $result, listing: $listing);
+	}//end indexFromObjectService()
+
+	/**
+	 * Run the paginated search for a listing, or null when RBAC denies the list read.
+	 *
+	 * @param array<string, mixed>      $listing       The listing scope.
+	 * @param ObjectOperationsInterface $objectService The object service.
+	 *
+	 * @return array<string, mixed>|null The paginated result.
+	 */
+	private function searchListing(array $listing, ObjectOperationsInterface $objectService): ?array {
+		$query = $this->buildListingQuery(listing: $listing, objectService: $objectService);
+
+		try {
+			return $objectService->searchObjectsPaginated(
+				query: $query,
+				_rbac: $listing['rbac'],
+				_multitenancy: $listing['multi'],
+				options: new SearchOptions(deleted: $listing['deleted'])
+			);
+		} catch (NotAuthorizedException $exception) {
+			return null;
+		}
+	}//end searchListing()
+
+	/**
+	 * The listing as JSON, or as a JSON-LD `@graph` when the caller asks for it.
+	 *
+	 * The graph is built over the already-rendered, RBAC-filtered result (json-ld-output).
+	 *
+	 * @param array<string, mixed> $result  The post-processed paginated result.
+	 * @param array<string, mixed> $listing The listing scope.
+	 *
+	 * @return JSONResponse
+	 */
+	private function renderedListing(array $result, array $listing): JSONResponse {
 		$registerEntity = $listing['resolved']['registerEntity'] ?? null;
 		$schemaEntity = $listing['resolved']['schemaEntity'] ?? null;
 		if ($this->wantsJsonLd() === true && $registerEntity !== null && $schemaEntity !== null) {
@@ -2481,7 +2508,7 @@ class ObjectsController extends Controller implements
 		}
 
 		return new JSONResponse(data: $result);
-	}//end indexFromObjectService()
+	}//end renderedListing()
 
 	/**
 	 * Strip empty values from the results unless the caller asked for them with `_empty`.
@@ -4513,15 +4540,22 @@ class ObjectsController extends Controller implements
 
 		$id = $this->sampleIdParam();
 
-		$refusal = $this->sampleRefusal(
-			ref: new ObjectRef(register: $register, schema: $schema, id: (string)$id),
-			schemaEntity: $resolved['schemaEntity'],
-			update: $id !== null
-		);
-		if ($refusal !== null) {
-			return $refusal;
-		}
+		$ref = new ObjectRef(register: $register, schema: $schema, id: (string)$id);
+		$refusal = $this->sampleRefusal(ref: $ref, schemaEntity: $resolved['schemaEntity'], update: $id !== null);
 
+		return $refusal ?? $this->sampleVerdict(resolved: $resolved, id: $id, objectService: $objectService);
+	}//end validateSample()
+
+	/**
+	 * Validate the request body against the resolved schema, without saving it.
+	 *
+	 * @param array                     $resolved      The resolved register and schema.
+	 * @param string|null               $id            The object the sample would update, or null for a new one.
+	 * @param ObjectOperationsInterface $objectService The object service.
+	 *
+	 * @return JSONResponse The verdict, or 500 when validation is not available.
+	 */
+	private function sampleVerdict(array $resolved, ?string $id, ObjectOperationsInterface $objectService): JSONResponse {
 		$sample = $this->submittableBody(object: $this->request->getParams(), schema: $resolved['schemaEntity'] ?? null);
 		unset($sample['id']);
 		if ($objectService instanceof ObjectServiceInterface === false) {
@@ -4530,7 +4564,7 @@ class ObjectsController extends Controller implements
 
 		$verdict = $objectService->validateObject(object: $sample, register: $resolved['register'], schema: $resolved['schema'], id: $id);
 		return new JSONResponse(data: $verdict->jsonSerialize());
-	}//end validateSample()
+	}//end sampleVerdict()
 
 	/**
 	 * The `id` request parameter of a sample validation, or null when it is absent or blank.
@@ -6859,16 +6893,12 @@ class ObjectsController extends Controller implements
 	 * @spec openspec/specs/objects-crud/spec.md
 	 */
 	private function moveToRequestedTarget(ObjectEntity $object, array $source): JSONResponse {
-		$targetRegister = trim((string)$this->request->getParam('targetRegister', ''));
-		$targetSchema = trim((string)$this->request->getParam('targetSchema', ''));
-		if ($targetRegister === '' || $targetSchema === '') {
-			return new JSONResponse(
-				data: ['error' => 'Name the register and the schema this object is moving to.'],
-				statusCode: 422
-			);
+		$target = $this->requestedMoveTarget();
+		if ($target === null) {
+			return new JSONResponse(data: ['error' => 'Name the register and the schema this object is moving to.'], statusCode: 422);
 		}
 
-		$ends = $this->moveEnds(source: $source, target: [$targetRegister, $targetSchema]);
+		$ends = $this->moveEnds(source: $source, target: $target);
 		if ($ends === null) {
 			return new JSONResponse(data: ['error' => 'No such register or schema'], statusCode: 404);
 		}
@@ -6877,6 +6907,33 @@ class ObjectsController extends Controller implements
 			return new JSONResponse(data: ['error' => 'You may not move this object there.'], statusCode: 403);
 		}
 
+		return $this->performMove(object: $object, ends: $ends);
+	}//end moveToRequestedTarget()
+
+	/**
+	 * The register and schema the request moves the object to, or null when either is blank.
+	 *
+	 * @return array{0: string, 1: string}|null The target register and schema references.
+	 */
+	private function requestedMoveTarget(): ?array {
+		$targetRegister = trim((string)$this->request->getParam('targetRegister', ''));
+		$targetSchema = trim((string)$this->request->getParam('targetSchema', ''));
+		if ($targetRegister === '' || $targetSchema === '') {
+			return null;
+		}
+
+		return [$targetRegister, $targetSchema];
+	}//end requestedMoveTarget()
+
+	/**
+	 * Move the object between the resolved ends, as the signed-in user.
+	 *
+	 * @param ObjectEntity $object The object.
+	 * @param array        $ends   The `from` and `to` register and schema entities.
+	 *
+	 * @return JSONResponse The move's outcome.
+	 */
+	private function performMove(ObjectEntity $object, array $ends): JSONResponse {
 		$outcome = $this->container->get(\OCA\OpenRegister\Service\Object\MoveObjectInterface::class)->perform(
 			move: new ObjectMove(
 				object: $object,
@@ -6887,7 +6944,7 @@ class ObjectsController extends Controller implements
 		);
 
 		return self::moveResponse(outcome: $outcome);
-	}//end moveToRequestedTarget()
+	}//end performMove()
 
 	/**
 	 * The registers and schemas a move goes from and to.
@@ -7359,12 +7416,7 @@ class ObjectsController extends Controller implements
 	 *
 	 * @spec openspec/archive/retrofit-annotate-openregister-2026-04-23/tasks.md
 	 */
-	public function merge(
-		string $id,
-		string $register,
-		string $schema,
-		ObjectOperationsInterface $objectService,
-	): JSONResponse {
+	public function merge(string $id, string $register, string $schema, ObjectOperationsInterface $objectService): JSONResponse {
 		// Set the schema and register to the object service.
 		$objectService->setRegister($register);
 		$objectService->setSchema($schema);
@@ -7377,19 +7429,29 @@ class ObjectsController extends Controller implements
 				source: new ObjectRef(register: $register, schema: $schema, id: $id),
 				objectService: $objectService
 			);
-		} catch (DoesNotExistException $exception) {
-			return new JSONResponse(data: ['error' => 'Object not found'], statusCode: 404);
-		} catch (\InvalidArgumentException $exception) {
-			return new JSONResponse(data: ['error' => $exception->getMessage()], statusCode: 400);
 		} catch (\Exception $exception) {
-			return new JSONResponse(
-				data: [
-					'error' => 'Internal server error',
-				],
-				statusCode: 500
-			);
-		}//end try
+			return self::mergeFailure(exception: $exception);
+		}
 	}//end merge()
+
+	/**
+	 * The response for a merge that threw: 404 for a missing object, 400 for a bad request, else 500.
+	 *
+	 * @param \Exception $exception What the merge threw.
+	 *
+	 * @return JSONResponse The refusal.
+	 */
+	private static function mergeFailure(\Exception $exception): JSONResponse {
+		if ($exception instanceof DoesNotExistException) {
+			return new JSONResponse(data: ['error' => 'Object not found'], statusCode: 404);
+		}
+
+		if ($exception instanceof \InvalidArgumentException) {
+			return new JSONResponse(data: ['error' => $exception->getMessage()], statusCode: 400);
+		}
+
+		return new JSONResponse(data: ['error' => 'Internal server error'], statusCode: 500);
+	}//end mergeFailure()
 
 	/**
 	 * Run the merge once the request is valid and the caller may touch both objects.
