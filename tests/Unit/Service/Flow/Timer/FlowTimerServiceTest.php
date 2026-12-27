@@ -1216,6 +1216,13 @@ class FlowTimerServiceTest extends TestCase {
 		self::assertSame('2026-09-01 09:00', $timer->getAnchorAt()->format('Y-m-d H:i'));
 	}//end testAnAnchorlessTimerRunsFromNow()
 
+	/**
+	 * A non-enforcing expiry timer applies the task's own declared onTimeout.
+	 *
+	 * @spec openspec/specs/task-expiry-and-outcomes/spec.md#scenario-the-tasks-behaviour-applies-when-the-timer-cannot-enforce
+	 *
+	 * @return void
+	 */
 	public function testANonEnforcingExpiryFallsBackToTheTasksDeclaredTimeout(): void {
 		// A servicenorm expiry timer may not carry onExpiry (only wettelijk
 		// enforces), but the SUBJECT TASK declares its own onTimeout — the
