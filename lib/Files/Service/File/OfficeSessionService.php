@@ -273,24 +273,21 @@ class OfficeSessionService {
 	 * Office endpoint behind it run the object's read and update checks
 	 * themselves; this is only the address a list offers.
 	 *
-	 * @param string $register The register, as the route names it.
-	 * @param string $schema   The schema, as the route names it.
-	 * @param string $objectId The object's id.
-	 * @param int    $fileId   The file's id.
-	 * @param string $mimeType The file's MIME type.
+	 * @param OfficeFileAddress $file     The register, schema, object and file, as the route names them.
+	 * @param string            $mimeType The file's MIME type.
 	 *
 	 * @return string|null
 	 *
 	 * @spec openspec/changes/archive/2026-12-05-object-files-follow-object-access/tasks.md
 	 */
-	public function officePageUrl(string $register, string $schema, string $objectId, int $fileId, string $mimeType): ?string {
+	public function officePageUrl(OfficeFileAddress $file, string $mimeType): ?string {
 		if ($this->opensInOffice(mimeType: $mimeType) === false) {
 			return null;
 		}
 
 		return $this->urlGenerator->linkToRoute(
 			'openregister.files.officePage',
-			['register' => $register, 'schema' => $schema, 'id' => $objectId, 'fileId' => $fileId]
+			$file->routeParameters()
 		);
 	}//end officePageUrl()
 
