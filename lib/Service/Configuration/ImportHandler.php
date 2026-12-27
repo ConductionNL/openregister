@@ -487,9 +487,9 @@ class ImportHandler {
 	/**
 	 * Finds the Configuration an app import updates.
 	 *
-	 * @var StoredAppConfiguration
+	 * @var StoredAppConfiguration|null
 	 */
-	private readonly StoredAppConfiguration $storedAppConfiguration;
+	private ?StoredAppConfiguration $storedAppConfiguration = null;
 
 	/**
 	 * Constructor for ImportHandler.
@@ -520,11 +520,19 @@ class ImportHandler {
 		$this->shippedBaseline = new ShippedSchemaBaseline(guard: $schemaSteps->shippedGuard, logger: $logger);
 		$this->registerBaseline = new ShippedRegisterBaseline(guard: $schemaSteps->shippedGuard);
 		$this->appConfigurations = new AppConfigurationRecord(configurationMapper: $this->configurationMapper, logger: $logger);
-		$this->storedAppConfiguration = new StoredAppConfiguration(configurationMapper: $this->configurationMapper, logger: $logger);
 		$this->schemaShape = new ImportedSchemaShape(validator: $schemaSteps->shapeValidator, logger: $logger);
 		$this->rejectedSchemas = new RejectedSchemaReport(logger: $logger);
 		$this->firstPass = new FirstPassWrites();
 	}//end __construct()
+
+	/**
+	 * The StoredAppConfiguration, made on first use.
+	 *
+	 * @return StoredAppConfiguration
+	 */
+	private function storedAppConfiguration(): StoredAppConfiguration {
+		return $this->storedAppConfiguration ??= new StoredAppConfiguration(configurationMapper: $this->configurationMapper, logger: $this->logger);
+	}//end storedAppConfiguration()
 
 	/**
 	 * Set the OpenConnector ConfigurationService dependency.
@@ -5046,7 +5054,7 @@ class ImportHandler {
 	 * @spec openspec/specs/data-import-export/spec.md
 	 */
 	private function importAppConfiguration(AppImport $import): array {
-		$configuration = ($this->storedAppConfiguration->findAppConfiguration(import: $import) ?? $this->appConfigurations->create(import: $import));
+		$configuration = ($this->storedAppConfiguration()->findAppConfiguration(import: $import) ?? $this->appConfigurations->create(import: $import));
 
 		// Run under its own import job id so the objects it creates can be
 		// removed by job later (a setup wizard's "remove this example set").
