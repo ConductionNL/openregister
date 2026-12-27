@@ -1633,8 +1633,26 @@ pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present
 2026-12-27T18:02:28Z dd-2 end ConductionNL/openregister#16983 coupling slices #19009 (ObjectsSharedWithMeController) #19018 (FederatedConfigController); #16963 migration complexity slices #19023 #19026 #19032 #19037; reviews APPROVE #19017 #19022 #19024 #19035
 - 2026-12-27T18:02:28Z dd-2 run-end 43m reason:other: ladder worked through, review queue empty, cleanup slices until time stories:ConductionNL/openregister#16983,ConductionNL/openregister#16963
 2026-12-27T18:03:19Z dd-8 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-27T18:35:05Z dd-8 end ConductionNL/openregister#17037 opened #19088 (BaserowCells unit test); opened story #19087 (warning on array select option id); #16983 has no free coupling slice left on feature/refactoring at 38f5c230d, every remaining class is in an open PR (ObservabilityWiring is in #16595)
+- 2026-12-27T18:35:05Z dd-8 run-end 50m reason:other: review queue empty, no free coupling slice; one coverage slice done stories:ConductionNL/openregister#16983,ConductionNL/openregister#17037,ConductionNL/openregister#19087
 - 2026-12-27T18:21:23Z dd-5 end ConductionNL/openregister#16963 eleven unit-complexity slice PRs into feature/refactoring (#19019 #19029 #19038 #19046 #19051 #19055 #19059 #19064 #19067 #19070 #19073); review queue empty or claimed by others all run
 - 2026-12-27T18:21:23Z dd-5 run-end 40m reason:other: ladder worked through, review queue empty, cleanup slices until time stories:ConductionNL/openregister#16963
 2026-12-27T18:14:07Z dd-1 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-27T18:15:15Z dd-4 end ConductionNL/openregister#16963 ten unit-complexity PRs (#19013 #19020 #19025 #19030 #19042 #19045 #19052 #19058 #19060 #19061; #19039 closed as duplicate); reviews: APPROVE #19006 #19012
 - 2026-12-27T18:15:15Z dd-4 run-end 41m reason:other: 45 minutes nearly used, slices of #16963 in review stories:ConductionNL/openregister#16963
+2026-12-27T18:21:05Z dd-2 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-27T18:25:22Z dd-6 end ConductionNL/openregister#16963 six complexity slices as PRs 19033 19040 19048 19054 19062 19068; reviewed 19035 19050 19063 19066 (approve)
+- 2026-12-27T18:25:22Z dd-6 run-end 37m reason:other: 45-minute budget nearly used, story slices done and next slices listed on the story stories:ConductionNL/openregister#16963
+2026-12-27T18:28:04Z dd-3 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-27T18:28:34Z dd-6 end ConductionNL/openregister#19077 reviewed after the first run-end line (approve); queue empty
+- 2026-12-27T18:28:34Z dd-6 run-end 41m reason:other: review queue empty and under 5 minutes left after six slices and five reviews stories:ConductionNL/openregister#16963
+2026-12-27T18:41:59Z dd-7 end ConductionNL/openregister#16963 PR #19065 three frontend units under McCabe 6; reviewed #19034 and #19063 (approved); #16973 Y28 slice 1 pushed on feature/16973/modularity-builder-b6-y28, PR next run
+- 2026-12-27T18:41:59Z dd-7 run-end 46m reason:other: 45 minutes used stories:ConductionNL/openregister#16963,ConductionNL/openregister#16973
+2026-12-27T18:21:05Z dd-2 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-27T18:25:22Z dd-6 end ConductionNL/openregister#16963 six complexity slices as PRs 19033 19040 19048 19054 19062 19068; reviewed 19035 19050 19063 19066 (approve)
+- 2026-12-27T18:25:22Z dd-6 run-end 37m reason:other: 45-minute budget nearly used, story slices done and next slices listed on the story stories:ConductionNL/openregister#16963
+2026-12-27T18:28:04Z dd-3 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-27T18:28:34Z dd-6 end ConductionNL/openregister#19077 reviewed after the first run-end line (approve); queue empty
+- 2026-12-27T18:28:34Z dd-6 run-end 41m reason:other: review queue empty and under 5 minutes left after six slices and five reviews stories:ConductionNL/openregister#16963
+- 2026-12-27T18:35:30Z dd-4 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-27T18:42:08Z dd-5 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
