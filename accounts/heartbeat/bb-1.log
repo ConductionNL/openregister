@@ -22,3 +22,6 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 2026-12-27T16:44:28Z bb-1 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-27T16:52:51Z bb-1 end ConductionNL/shillinq#4223 four coverage slices as PRs #4647 #4648 #4649 #4650 into feature/test-coverage
 - 2026-12-27T16:52:51Z bb-1 run-end 15m reason:other: tool-limit (auto mode refused several first Bash attempts; repeated verbatim as instructed, session kept being interrupted) stories:ConductionNL/shillinq#4223
+2026-12-27T22:42:27Z bb-1 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-27T22:55:38Z bb-1 end ConductionNL/learniq#3677 PR #3803 built; decidiq#3346 asked QUESTION (premise false); versioniq#1207 slice found nothing left
+- 2026-12-27T22:55:38Z bb-1 run-end 20m reason:other: tool refusals and review claims all lost; ended after one story built stories:ConductionNL/learniq#3677,ConductionNL/decidiq#3346,ConductionNL/versioniq#1207
