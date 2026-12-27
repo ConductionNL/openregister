@@ -1324,6 +1324,7 @@ class PermissionHandler implements PermissionHandlerInterface, ObjectAccessInter
 				'schemaId' => $check->schema->getId(),
 				'action' => $check->action,
 				'userId' => $check->userId,
+				'object' => $check->object?->getUuid(),
 				'error' => $error->getMessage(),
 			]
 		);

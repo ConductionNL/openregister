@@ -6720,6 +6720,7 @@ Controller/Support/RegisterDescriptorControllerServices.php,,Controller,,,,,Conf
 Controller/Support/PreferencesControllerServices.php,,Controller,,,,,Configuration
 Controller/Support/PreferencesUserValues.php,,Controller,,,,,Kernel
 Controller/Support/PreferenceSlot.php,,Controller,,,,,Kernel
+Files/Controller/Support/ObjectFilesArchiveDownload.php,,Files,,,,,Files
 Controller/Support/ScopeCatalogue.php,,Controller,,,,,Core
 Search/Service/Reporting/JsonReportWriter.php,,Search,,,,,Search
 Search/Service/Reporting/ReportTemplateAudience.php,,Search,,,,,Search
