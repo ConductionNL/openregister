@@ -1,10 +1,13 @@
 <?php
 
 /**
- * Four migrations whose step creates one table and adds columns to another (or to its own
- * table from an older release): contact links, configurations with the register and schema
- * authorization columns, processing purposes with the audit-trail purpose, and text
- * disclosures with the anonymisation-log steps.
+ * Nine migrations whose step creates tables and adds columns to others (or to its own table
+ * from an older release): contact links; configurations with register and schema
+ * authorization; processing purposes with the audit-trail purpose; text disclosures with the
+ * anonymisation-log steps; conversations and messages with the agent columns; flow
+ * definitions and versions with the flow and run version columns; notification broadcasts
+ * and receipts with the history event id; object read state with the notification-history
+ * subject columns; and export profiles with the scheduled-report profile link.
  *
  * @category Test
  * @package  OCA\OpenRegister\Tests\Unit\Migration
@@ -22,7 +25,12 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Migration;
 
 use OCA\OpenRegister\Migration\Version1Date20250410070338;
+use OCA\OpenRegister\Migration\Version1Date20251105150000;
 use OCA\OpenRegister\Migration\Version1Date20260524100000;
+use OCA\OpenRegister\Migration\Version1Date20260829090000;
+use OCA\OpenRegister\Migration\Version1Date20260914140000;
+use OCA\OpenRegister\Migration\Version1Date20260915200000;
+use OCA\OpenRegister\Migration\Version1Date20260915203000;
 use OCA\OpenRegister\Migration\Version1Date20260916223000;
 use OCA\OpenRegister\Migration\Version1Date20261113140000;
 use OCA\OpenRegister\Tests\Support\SchemaTableMockTrait;
@@ -40,7 +48,12 @@ use PHPUnit\Framework\TestCase;
  * or index added twice, is recorded so a test fails on it.
  *
  * @covers \OCA\OpenRegister\Migration\Version1Date20250410070338
+ * @covers \OCA\OpenRegister\Migration\Version1Date20251105150000
  * @covers \OCA\OpenRegister\Migration\Version1Date20260524100000
+ * @covers \OCA\OpenRegister\Migration\Version1Date20260829090000
+ * @covers \OCA\OpenRegister\Migration\Version1Date20260914140000
+ * @covers \OCA\OpenRegister\Migration\Version1Date20260915200000
+ * @covers \OCA\OpenRegister\Migration\Version1Date20260915203000
  * @covers \OCA\OpenRegister\Migration\Version1Date20260916223000
  * @covers \OCA\OpenRegister\Migration\Version1Date20261113140000
  *
@@ -135,6 +148,97 @@ class CreateAndExtendMigrationsTest extends TestCase {
 					'openregister_text_disclosures' => [
 						['id', 'file_id', 'source_type', 'source_id', 'service', 'host', 'disclosed_at', 'bytes'],
 						['idx_or_txtdisc_file', 'idx_or_txtdisc_source'],
+					],
+				],
+			],
+			'Version1Date20251105150000' => [
+				Version1Date20251105150000::class,
+				['openregister_agents'],
+				['openregister_conversations', 'openregister_messages'],
+				[
+					'openregister_agents' => [
+						['id', 'views', 'search_files', 'search_objects', 'is_private', 'invited_users'],
+						[],
+					],
+					'openregister_conversations' => [
+						['id', 'uuid', 'title', 'user_id', 'organisation', 'agent_id', 'metadata', 'deleted_at', 'created', 'updated'],
+						['conversations_uuid_index', 'conversations_user_id_index', 'conversations_organisation_index', 'conversations_agent_id_index', 'conversations_deleted_at_index', 'conversations_created_index', 'conversations_user_org_deleted_index'],
+					],
+					'openregister_messages' => [
+						['id', 'uuid', 'conversation_id', 'role', 'content', 'sources', 'created'],
+						['messages_uuid_index', 'messages_conversation_id_index', 'messages_conversation_created_index', 'messages_role_index'],
+					],
+				],
+			],
+			'Version1Date20260829090000' => [
+				Version1Date20260829090000::class,
+				['openregister_flows', 'openregister_flow_runs'],
+				['openregister_flow_defs', 'openregister_flow_versions'],
+				[
+					'openregister_flows' => [
+						['id', 'version', 'lifecycle_status'],
+						[],
+					],
+					'openregister_flow_runs' => [
+						['id', 'flow_version'],
+						[],
+					],
+					'openregister_flow_defs' => [
+						['id', 'hash', 'flow_uuid', 'definition', 'created'],
+						['idx_flow_defs_hash', 'idx_flow_defs_flow'],
+					],
+					'openregister_flow_versions' => [
+						['id', 'flow_uuid', 'version', 'status', 'definition_hash', 'owner', 'organisation', 'published_at', 'published_by', 'deprecated_at', 'created'],
+						['or_flowver_uniq', 'or_flowver_status'],
+					],
+				],
+			],
+			'Version1Date20260914140000' => [
+				Version1Date20260914140000::class,
+				['openregister_notification_history'],
+				['openregister_object_read_state'],
+				[
+					'openregister_notification_history' => [
+						['id', 'read_at', 'subject_type', 'subject_id', 'snoozed_until', 'archived_at'],
+						['or_notif_recipient_subject'],
+					],
+					'openregister_object_read_state' => [
+						['id', 'user_id', 'object_uuid', 'register', 'schema', 'last_seen_at', 'sub_seen', 'created'],
+						['or_readstate_user_object', 'or_readstate_object', 'or_readstate_user_scope'],
+					],
+				],
+			],
+			'Version1Date20260915200000' => [
+				Version1Date20260915200000::class,
+				['openregister_notification_history'],
+				['openregister_notif_broadcast', 'openregister_notif_bc_receipt'],
+				[
+					'openregister_notification_history' => [
+						['id', 'event_id'],
+						['or_notif_event'],
+					],
+					'openregister_notif_broadcast' => [
+						['id', 'uuid', 'subject', 'body', 'sender', 'starts_at', 'ends_at', 'created'],
+						['or_notif_bc_uuid', 'or_notif_bc_period'],
+					],
+					'openregister_notif_bc_receipt' => [
+						['id', 'broadcast_uuid', 'user_id', 'seen_at'],
+						['or_notif_bc_rcpt_once', 'or_notif_bc_rcpt_user'],
+					],
+				],
+			],
+			'Version1Date20260915203000' => [
+				Version1Date20260915203000::class,
+				['openregister_scheduled_reports'],
+				['openregister_export_profiles'],
+				[
+					'openregister_scheduled_reports' => [
+						['id', 'profile_id'],
+						[],
+					],
+					'openregister_export_profiles' => [
+						['id', 'uuid', 'owner', 'name', 'description', 'register_id', 'schema_id', 'fields', 'value_mode', 'format', 'filters', 'whole_set', 'created_at', 'updated_at'],
+						['or_exp_prof_owner', 'or_exp_prof_scope', 'or_exp_prof_uuid'],
 					],
 				],
 			],
