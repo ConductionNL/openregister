@@ -1442,3 +1442,5 @@ pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present
 2026-12-27T11:49:06Z dd-6 start
 pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-27T11:56:36Z dd-7 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-27T12:52:32Z dd-7 end ConductionNL/openregister#16983 three phpmd slices ready for review: #18744 (stale baseline entries), #18783 (ScheduledNotificationJob coupling 22 to 10), #18781 (FlowTriggerService coupling 19 to 10)
+- 2026-12-27T12:52:32Z dd-7 run-end 61m reason:story-done-next-taken stories:ConductionNL/openregister#16983
