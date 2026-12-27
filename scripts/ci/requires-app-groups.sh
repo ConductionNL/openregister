@@ -5,7 +5,7 @@
 #
 # Run from the app directory inside a Nextcloud checkout (occ at ../../occ).
 # APP_GROUPS: one line per group, "<group> <app> [<app>...]" ("-" for no app).
-# Exits 1 when a group has failures or errors, or when a requires-app group is
+# Exits 1 when a group has failures or errors, when phpunit itself fails, or when a requires-app group is
 # tagged in tests/ but missing from APP_GROUPS. A group that could not run does not
 # fail the job; it is named in the summary.
 #
@@ -64,12 +64,20 @@ while read -r group apps; do
   fi
 
   log="$OUT/$group.xml"
+  rm -f "$log"
   $PHPUNIT -c phpunit.xml --group "$group" --colors=never --log-junit "$log" > "$OUT/$group.txt" 2>&1
+  rc=$?
   read -r tests failures errors skipped <<< "$(junit_counts "$log")"
   bad=$((failures + errors))
   passed=$((tests - bad - skipped))
   result="green"
-  if [ "$tests" -eq 0 ]; then
+  if [ "$rc" -ne 0 ] && [ "$bad" -eq 0 ]; then
+    # phpunit failed without a failing test in the log: a fatal error, a
+    # bootstrap failure or a missing log. That is red, not "no tests".
+    result="RED: phpunit exited $rc"
+    status=1
+    tail -40 "$OUT/$group.txt"
+  elif [ "$tests" -eq 0 ]; then
     result="NO TESTS"
   elif [ "$bad" -gt 0 ]; then
     result="RED"
