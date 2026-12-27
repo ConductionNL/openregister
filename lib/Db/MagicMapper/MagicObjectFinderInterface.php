@@ -58,6 +58,23 @@ interface MagicObjectFinderInterface {
 	): ObjectEntity;
 
 	/**
+	 * Find an object by identifier in any magic table.
+	 *
+	 * @param MagicIdentifierFind $find          The identifier, whether deleted objects count, and the register to scan.
+	 * @param bool                $_rbac         Whether to apply RBAC checks.
+	 * @param bool                $_multitenancy Whether to apply multitenancy filtering.
+	 *
+	 * @return array{object: ObjectEntity, register: Register|null, schema: Schema|null}
+	 *
+	 * @throws \OCP\AppFramework\Db\DoesNotExistException If object not found in any source.
+	 *
+	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) Query-scope flags (RBAC, tenancy), passed by name.
+	 *
+	 * @spec openspec/specs/magic-table-reads/spec.md
+	 */
+	public function findAcross(MagicIdentifierFind $find, bool $_rbac=true, bool $_multitenancy=true): array;
+
+	/**
 	 * Find an object across all storage sources (all magic tables).
 	 *
 	 * Searches all magic tables to find an object by its identifier without
