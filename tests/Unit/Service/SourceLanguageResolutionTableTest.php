@@ -30,6 +30,7 @@ use ReflectionMethod;
  * definitions and register defaults.
  *
  * @covers \OCA\OpenRegister\Service\TranslationProjectionService
+ * @covers \OCA\OpenRegister\Service\TranslationRowWriter
  * @covers \OCA\OpenRegister\Service\Object\RenderObject
  * @uses \OCA\OpenRegister\Service\Object\RecordAnnotations
  * @uses \OCA\OpenRegister\Service\Object\RecurrenceOccurrences
