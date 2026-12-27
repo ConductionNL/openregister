@@ -29,6 +29,7 @@ spec = importlib.util.spec_from_file_location("rq", os.path.join(HERE, "review-q
 rq = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(rq)
 DRY = bool(os.environ.get("DRY"))
+sys.stdout.reconfigure(line_buffering=True)  # every line reaches the log, even when a run is cut off
 NEVER_LAND = {("openregister", n) for n in (9880, 10464, 10466, 10280, 10281, 11622)}
 BASES = ("feature/test-coverage", "feature/refactoring", "feature/performance", "main", "development")
 
@@ -61,10 +62,20 @@ def approved_prs():
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--max", type=int, default=300)
+    ap.add_argument("--minutes", type=float, default=25, help="stop starting new PRs after this long")
     a = ap.parse_args()
+    deadline = time.time() + a.minutes * 60
     trusted = rq.authors()
     counts = {"merged": 0, "auto": 0, "kicked": 0, "skipped": 0}
-    for r, n in approved_prs()[: a.max]:
+    prs = approved_prs()
+    # Start each run elsewhere in the list: the oldest approved PRs are often conflicts, which every run would retry first.
+    if prs:
+        k = int(time.time() // 900) * 37 % len(prs)
+        prs = prs[k:] + prs[:k]
+    for r, n in prs[: a.max]:
+        if time.time() > deadline:
+            print("time budget used, the next run continues")
+            break
         ref = f"{rq.ORG}/{r}#{n}"
         try:
             pr = rq.gh(f"repos/{rq.ORG}/{r}/pulls/{n}")
@@ -81,19 +92,18 @@ def main():
         if state not in ("approved", "exempt"):
             counts["skipped"] += 1
             continue
+        # No waiting for GitHub to compute mergeability: an unknown state simply gets auto-merge, which waits for it.
         mg = pr.get("mergeable_state")
-        for _ in range(3):
-            if mg not in (None, "unknown"):
-                break
-            time.sleep(3)
-            mg = rq.gh(f"repos/{rq.ORG}/{r}/pulls/{n}").get("mergeable_state")
         if mg == "dirty":
             counts["skipped"] += 1
             continue
         if DRY:
-            print(f"{ref}: {'merge' if mg in ('clean', 'unstable', 'has_hooks') else 'auto-merge'} ({mg}; {why})")
+            direct = mg in ('clean', 'unstable', 'has_hooks') or rq.STREAMS.match(b)
+            print(f"{ref}: {'merge' if direct else 'auto-merge'} ({mg}; {why})")
             continue
-        if mg in ("clean", "unstable", "has_hooks"):
+        # A workstream branch has no ruleset, so GitHub refuses auto-merge there and allows a direct merge of any PR that
+        # does not conflict.
+        if mg in ("clean", "unstable", "has_hooks") or rq.STREAMS.match(b):
             try:
                 res = rq.gh(f"repos/{rq.ORG}/{r}/pulls/{n}/merge", "-X", "PUT",
                             data={"merge_method": "merge", "sha": pr["head"]["sha"]})
@@ -101,7 +111,9 @@ def main():
                 counts["merged"] += 1
                 continue
             except RuntimeError as e:
-                print(f"{ref}: merge refused ({str(e)[:120]}), switching on auto-merge")
+                print(f"{ref}: merge refused ({str(e)[:120]})")
+        if rq.STREAMS.match(b):
+            continue
         if not pr.get("auto_merge"):
             print(f"{ref}: {helper('auto', ref)[0]}")
             counts["auto"] += 1
