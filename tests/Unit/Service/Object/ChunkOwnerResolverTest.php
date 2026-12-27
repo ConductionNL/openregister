@@ -77,7 +77,14 @@ class ChunkOwnerResolverTest extends TestCase {
 		$this->files->expects($this->never())->method('findOwningObjectUuid');
 		$this->objects->expects($this->once())->method('find')
 			->willReturnCallback(
-				callback: function (mixed $identifier, mixed $register=null, mixed $schema=null, bool $includeDeleted=false, bool $_rbac=true, bool $_multitenancy=true) use ($owner) {
+				callback: function (
+					mixed $identifier,
+					mixed $register=null,
+					mixed $schema=null,
+					bool $includeDeleted=false,
+					bool $_rbac=true,
+					bool $_multitenancy=true
+				) use ($owner) {
 					self::assertSame(expected: 7, actual: $identifier);
 					self::assertFalse(condition: $_rbac);
 					self::assertFalse(condition: $_multitenancy);
@@ -98,7 +105,14 @@ class ChunkOwnerResolverTest extends TestCase {
 		$this->files->expects($this->once())->method('findOwningObjectUuid')->with(fileId: 12)->willReturn('uuid-12');
 		$this->objects->expects($this->once())->method('find')
 			->willReturnCallback(
-				callback: function (mixed $identifier, mixed $register=null, mixed $schema=null, bool $includeDeleted=false, bool $_rbac=true, bool $_multitenancy=true) use ($owner) {
+				callback: function (
+					mixed $identifier,
+					mixed $register=null,
+					mixed $schema=null,
+					bool $includeDeleted=false,
+					bool $_rbac=true,
+					bool $_multitenancy=true
+				) use ($owner) {
 					self::assertSame(expected: 'uuid-12', actual: $identifier);
 					self::assertTrue(condition: $_rbac);
 					return $owner;
@@ -121,9 +135,10 @@ class ChunkOwnerResolverTest extends TestCase {
 	public function testAFailureIsLoggedAtDebugAndNeverSurfaced(): void {
 		$this->objects->method('find')->willThrowException(new RuntimeException('denied'));
 		$this->logger->expects($this->once())->method('debug')
-			->with($this->stringContains('Unable to resolve owning object'), $this->callback(
-				static fn (array $context): bool => $context['entityId'] === 3 && $context['error'] === 'denied'
-			));
+			->with(
+				message: $this->stringContains(string: 'Unable to resolve owning object'),
+				context: $this->callback(callback: static fn (array $context): bool => $context['entityId'] === 3 && $context['error'] === 'denied')
+			);
 
 		self::assertNull(
 			actual: $this->resolver->resolve(hit: ['entity_type' => 'object', 'entity_id' => 3], guards: new ContentSearchGuards())
