@@ -790,3 +790,5 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 2026-12-27T12:14:54Z bb-4 end ConductionNL/versioniq#1207 slice DismissedAdvisories spec PR opened; approved hermiq#2804
 - 2026-12-27T12:14:54Z bb-4 run-end 17m reason:other: slice PR opened, next specs left for the next run stories:ConductionNL/versioniq#1207,ConductionNL/hermiq#2804
 2026-12-27T12:18:29Z bb-6 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-27T12:28:53Z bb-6 end ConductionNL/larpinq#1453 five coverage slices (#1522 #1523 #1524 #1525 #1527)
+- 2026-12-27T12:28:53Z bb-6 run-end 10m reason:other: five slices opened, clock shows early; story kept free for next slice stories:ConductionNL/larpinq#1453,ConductionNL/openregister#17011
