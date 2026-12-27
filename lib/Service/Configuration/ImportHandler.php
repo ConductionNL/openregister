@@ -487,9 +487,9 @@ class ImportHandler {
 	/**
 	 * Which listed objects an import has, and how one that is skipped or fails is reported.
 	 *
-	 * @var ListedObjectsPass
+	 * @var ListedObjectsPass|null
 	 */
-	private readonly ListedObjectsPass $listedObjects;
+	private ?ListedObjectsPass $listedObjects = null;
 
 	/**
 	 * Constructor for ImportHandler.
@@ -522,9 +522,17 @@ class ImportHandler {
 		$this->appConfigurations = new AppConfigurationRecord(configurationMapper: $this->configurationMapper, logger: $logger);
 		$this->schemaShape = new ImportedSchemaShape(validator: $schemaSteps->shapeValidator, logger: $logger);
 		$this->rejectedSchemas = new RejectedSchemaReport(logger: $logger);
-		$this->listedObjects = new ListedObjectsPass(logger: $logger);
 		$this->firstPass = new FirstPassWrites();
 	}//end __construct()
+
+	/**
+	 * The ListedObjectsPass, made on first use.
+	 *
+	 * @return ListedObjectsPass
+	 */
+	private function listedObjects(): ListedObjectsPass {
+		return $this->listedObjects ??= new ListedObjectsPass(logger: $this->logger);
+	}//end listedObjects()
 
 	/**
 	 * Set the OpenConnector ConfigurationService dependency.
@@ -3639,8 +3647,8 @@ class ImportHandler {
 	private function importListedObjects(ImportRun $run): void {
 		$run->actingUser = $this->resolveActingUser();
 		$retry = [];
-		foreach ($this->listedObjects->listedSeedObjects(data: $run->data) as $objectData) {
-			if ($this->listedObjects->skipSluglessListedObject(run: $run, objectData: $objectData) === true) {
+		foreach ($this->listedObjects()->listedSeedObjects(data: $run->data) as $objectData) {
+			if ($this->listedObjects()->skipSluglessListedObject(run: $run, objectData: $objectData) === true) {
 				continue;
 			}
 
@@ -3696,7 +3704,7 @@ class ImportHandler {
 					$run->refusedByListener = true;
 				}
 
-				$this->listedObjects->recordFailedObject(run: $run, failure: ListedObjectsPass::failedObjectEntry(objectData: $objectData, error: $e));
+				$this->listedObjects()->recordFailedObject(run: $run, failure: ListedObjectsPass::failedObjectEntry(objectData: $objectData, error: $e));
 			}
 		}
 	}//end retryListedObjects()
