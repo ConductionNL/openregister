@@ -50,6 +50,7 @@ use OCA\OpenRegister\Db\Schema\SchemaFieldTypes;
 use OCA\OpenRegister\Db\Schema\TopLevelAnnotationFold;
 use OCA\OpenRegister\Db\Schema\TopLevelConfigurationFold;
 use OCA\OpenRegister\Db\Schema\SchemaHydrateInput;
+use OCA\OpenRegister\Db\Schema\SchemaDocumentMemo;
 
 /**
  * Class Schema
@@ -138,19 +139,6 @@ class Schema extends Entity implements JsonSerializable, SchemaInterface {
 	use ManagedByConfigurationTrait;
 	use LinkedItemsTrait;
 
-	/**
-	 * How many schema documents getSchemaArray() remembers before it starts over.
-	 *
-	 * @var int
-	 */
-	private const SCHEMA_ARRAY_LIMIT = 64;
-
-	/**
-	 * Schema documents rendered by getSchemaArray(), keyed on their fields' fingerprint.
-	 *
-	 * @var array<string, array<string, mixed>>
-	 */
-	private static array $schemaArrays = [];
 
 
 	/**
@@ -1306,12 +1294,10 @@ class Schema extends Entity implements JsonSerializable, SchemaInterface {
 	/**
 	 * The schema object as an associative array, as `json_decode(json_encode(getSchemaObject()), true)` gives it.
 	 *
-	 * A save reads the schema's properties and required list several times. The
-	 * array is remembered per process under a fingerprint of every field the
-	 * document is rendered from, so a changed schema, however it was changed,
-	 * never reads a stale document. Arrays are copied on write, so a caller that
-	 * changes its copy does not change the remembered one. A subclass may render
-	 * its own document from the same fields, so it is not remembered.
+	 * A save reads the schema's properties and required list several times, so the
+	 * array is remembered per process by SchemaDocumentMemo under a fingerprint of
+	 * every field the document is rendered from. A subclass may render its own
+	 * document from the same fields, so it is not remembered.
 	 *
 	 * @param IURLGenerator $urlGenerator The URL generator for URLs in the schema
 	 *
@@ -1321,65 +1307,19 @@ class Schema extends Entity implements JsonSerializable, SchemaInterface {
 	 */
 	#[\Override]
 	public function getSchemaArray(IURLGenerator $urlGenerator): array {
-		$key = $this->schemaArrayKey(urlGenerator: $urlGenerator);
-		if ($key === null || static::class !== self::class) {
-			return $this->renderedSchemaArray(urlGenerator: $urlGenerator);
+		$render = fn (): array => (array) json_decode(json_encode($this->getSchemaObject($urlGenerator)), associative: true);
+		if (static::class !== self::class) {
+			return $render();
 		}
 
-		if (isset(self::$schemaArrays[$key]) === false) {
-			$this->rememberSchemaArray(key: $key, document: $this->renderedSchemaArray(urlGenerator: $urlGenerator));
-		}
-
-		return self::$schemaArrays[$key];
-	}//end getSchemaArray()
-
-	/**
-	 * The fingerprint of every field the schema document is rendered from.
-	 *
-	 * @param IURLGenerator $urlGenerator The URL generator.
-	 *
-	 * @return string|null The fingerprint, or null when the fields do not encode.
-	 */
-	private function schemaArrayKey(IURLGenerator $urlGenerator): ?string {
-		$fingerprint = json_encode(
-			[
+		return (new SchemaDocumentMemo())->document(
+			fields: [
 				$urlGenerator->getBaseUrl(), $this->uuid, $this->title, $this->description, $this->version,
 				$this->required, $this->properties, $this->allOf, $this->oneOf, $this->anyOf,
-			]
+			],
+			render: $render
 		);
-		if ($fingerprint === false) {
-			return null;
-		}
-
-		return hash('xxh128', $fingerprint);
-	}//end schemaArrayKey()
-
-	/**
-	 * The schema object round-tripped through JSON.
-	 *
-	 * @param IURLGenerator $urlGenerator The URL generator.
-	 *
-	 * @return array<string, mixed> The document.
-	 */
-	private function renderedSchemaArray(IURLGenerator $urlGenerator): array {
-		return (array) json_decode(json_encode($this->getSchemaObject($urlGenerator)), associative: true);
-	}//end renderedSchemaArray()
-
-	/**
-	 * Keep a rendered document, starting over when the memo is full.
-	 *
-	 * @param string               $key      The fingerprint.
-	 * @param array<string, mixed> $document The document.
-	 *
-	 * @return void
-	 */
-	private function rememberSchemaArray(string $key, array $document): void {
-		if (count(self::$schemaArrays) >= self::SCHEMA_ARRAY_LIMIT) {
-			self::$schemaArrays = [];
-		}
-
-		self::$schemaArrays[$key] = $document;
-	}//end rememberSchemaArray()
+	}//end getSchemaArray()
 
 	/**
 	 * Set the slug, ensuring it is always lowercase
