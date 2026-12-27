@@ -33,6 +33,7 @@ use OCA\OpenRegister\Db\EntityRelation;
 use OCA\OpenRegister\Exception\CustomValidationException;
 use OCA\OpenRegister\Exception\DecisionConflictException;
 use OCA\OpenRegister\Kernel\Contracts\CapacityPolicyReaderInterface;
+use OCA\OpenRegister\Kernel\Contracts\Value\AlwaysMatchRelease;
 use OCA\OpenRegister\Kernel\Contracts\CapacityPolicy;
 use OCA\OpenRegister\Kernel\Contracts\AlwaysMatchOverrideInterface;
 use OCP\IUser;
@@ -321,9 +322,7 @@ class RelationDecisionService implements RelationDecisionServiceInterface {
 		}
 
 		$refusal = $this->alwaysMatches->refusal(
-			policyMatch: $run->relation->getPolicyMatch(),
-			fields: $given->fields,
-			note: $given->note,
+			release: new AlwaysMatchRelease(policyMatch: $run->relation->getPolicyMatch(), fields: $given->fields, note: $given->note),
 			actorId: $run->actor->getUID(),
 			policy: $this->policies->forRelation(relation: $run->relation)['policy']
 		);
