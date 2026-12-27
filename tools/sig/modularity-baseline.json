@@ -1230,7 +1230,6 @@
   "lib/Service/Rbac/RbacChecks.php",
   "lib/Service/Rbac/RbacRegistrar.php",
   "lib/Service/Rbac/RbacRuleChecks.php",
-  "lib/Service/Rbac/RevealFlusher.php",
   "lib/Service/Rbac/RevealFlusherInterface.php",
   "lib/Service/Rbac/SettingsChangeAuditor.php",
   "lib/Service/Rbac/SharerFolderAccess.php",

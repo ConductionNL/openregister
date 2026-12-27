@@ -462,7 +462,7 @@
   "lib/Service/PropertyTranslator.php -> lib/Db/TranslationEdit.php",
   "lib/Service/Quality/QualityAuditService.php -> lib/Service/Quality/QualityScopeMappers.php",
   "lib/Service/Rbac/AuditRowWriter.php -> lib/Db/AuditTrailMapperInterface.php",
-  "lib/Service/Rbac/AuditRowWriter.php -> lib/Service/Rbac/RevealFlusher.php",
+  "lib/Service/Rbac/AuditRowWriter.php -> lib/Service/Rbac/RevealFlusherInterface.php",
   "lib/Service/Rules/RuleTargets.php -> lib/Db/SchemaCatalogInterface.php",
   "lib/Service/ScheduledReportRun.php -> lib/Notifications/Db/ScheduledReport.php",
   "lib/Service/ScheduledReportService.php -> lib/Notifications/Db/ScheduledReport.php",
