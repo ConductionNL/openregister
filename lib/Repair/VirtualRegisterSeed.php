@@ -29,7 +29,7 @@ namespace OCA\OpenRegister\Repair;
 
 use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\Schema;
-use OCA\OpenRegister\Db\SchemaCatalogInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\RegisterSchemaCatalogInterface;
 use Throwable;
 
 /**
@@ -64,14 +64,14 @@ final class VirtualRegisterSeed {
 	 * Find the register by the definition's slug, or create it from the definition, and
 	 * start from its current schema list.
 	 *
-	 * @param SchemaCatalogInterface $catalog    The register and schema mappers.
+	 * @param RegisterSchemaCatalogInterface $catalog    The register and schema mappers.
 	 * @param array<string, mixed>   $definition The register to create when none has the slug.
 	 *
 	 * @return void
 	 *
 	 * @spec openspec/changes/virtual-schema-semantic-providers/tasks.md#task-2.2
 	 */
-	public function __construct(SchemaCatalogInterface $catalog, array $definition) {
+	public function __construct(RegisterSchemaCatalogInterface $catalog, array $definition) {
 		try {
 			$this->register = $catalog->registers()->find($definition['slug'], _rbac: false, _multitenancy: false);
 		} catch (Throwable $e) {
@@ -101,13 +101,13 @@ final class VirtualRegisterSeed {
 	/**
 	 * Save the register's schema list, when a schema was attached.
 	 *
-	 * @param SchemaCatalogInterface $catalog The register and schema mappers.
+	 * @param RegisterSchemaCatalogInterface $catalog The register and schema mappers.
 	 *
 	 * @return void
 	 *
 	 * @spec openspec/changes/virtual-schema-semantic-providers/tasks.md#task-2.2
 	 */
-	public function save(SchemaCatalogInterface $catalog): void {
+	public function save(RegisterSchemaCatalogInterface $catalog): void {
 		if ($this->changed === true) {
 			$this->register->setSchemas($this->schemaIds);
 			$catalog->registers()->update($this->register);
