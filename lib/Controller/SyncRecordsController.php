@@ -151,6 +151,18 @@ class SyncRecordsController extends Controller {
 			return new JSONResponse(data: ['error' => 'resolutions must be a list of {recordId, action}'], statusCode: 422);
 		}
 
+		return new JSONResponse(data: ['results' => $this->bulkResults(source: $source, items: $items)]);
+	}//end resolveBulk()
+
+	/**
+	 * Resolve each item of a bulk resolution on its own, in order, and list the outcomes.
+	 *
+	 * @param Source $source The source.
+	 * @param array  $items  The resolutions, each `{recordId, action, fields?}`.
+	 *
+	 * @return list<array<string, mixed>> One `{recordId, status, record|error}` per item.
+	 */
+	private function bulkResults(Source $source, array $items): array {
 		$results = [];
 		foreach (array_values($items) as $item) {
 			$item     = (array)$item;
@@ -159,8 +171,8 @@ class SyncRecordsController extends Controller {
 			$results[] = ['recordId' => $recordId] + $outcome;
 		}
 
-		return new JSONResponse(data: ['results' => $results]);
-	}//end resolveBulk()
+		return $results;
+	}//end bulkResults()
 
 	/**
 	 * Resolve one record and report its outcome instead of throwing.
@@ -178,23 +190,46 @@ class SyncRecordsController extends Controller {
 			return ['status' => 404, 'error' => 'This source has no such record'];
 		}
 
+		$ask = $this->resolutionAsk(request: $request, scope: $scope);
 		try {
-			$settled = $this->services->resolver->resolve(
-				conflict: new ConflictCase(source: $source, record: $record),
-				ask: new ResolutionAsk(request: $request, userId: (string)$this->services->session->userSession->getUser()?->getUID(), scope: $scope)
-			);
+			$settled = $this->services->resolver->resolve(conflict: new ConflictCase(source: $source, record: $record), ask: $ask);
 		} catch (ResolutionRefused $refused) {
 			return ['status' => $refused->status, 'error' => $refused->getMessage()];
 		} catch (Throwable $e) {
-			$this->services->session->logger->warning(
-				message: '[SyncRecordsController] Resolving record '.$recordId.' failed: '.$e->getMessage(),
-				context: ['file' => __FILE__, 'line' => __LINE__]
-			);
-			return ['status' => 500, 'error' => 'The resolution failed'];
+			return $this->failedResolution(recordId: $recordId, failure: $e);
 		}
 
 		return ['status' => 200, 'record' => $settled->jsonSerialize()];
 	}//end resolveOne()
+
+	/**
+	 * The current user's ask to resolve a record.
+	 *
+	 * @param array<string, mixed> $request The action and fields.
+	 * @param ResolutionScope      $scope   On its own, or part of a bulk resolution.
+	 *
+	 * @return ResolutionAsk
+	 */
+	private function resolutionAsk(array $request, ResolutionScope $scope): ResolutionAsk {
+		$userId = (string)$this->services->session->userSession->getUser()?->getUID();
+		return new ResolutionAsk(request: $request, userId: $userId, scope: $scope);
+	}//end resolutionAsk()
+
+	/**
+	 * The 500 outcome of a resolution that failed unexpectedly, logged with its cause.
+	 *
+	 * @param int       $recordId The record id.
+	 * @param Throwable $failure  The failure.
+	 *
+	 * @return array{status: int, error: string}
+	 */
+	private function failedResolution(int $recordId, Throwable $failure): array {
+		$this->services->session->logger->warning(
+			message: '[SyncRecordsController] Resolving record '.$recordId.' failed: '.$failure->getMessage(),
+			context: ['file' => __FILE__, 'line' => __LINE__]
+		);
+		return ['status' => 500, 'error' => 'The resolution failed'];
+	}//end failedResolution()
 
 	/**
 	 * The source in the caller's organisation, or the refusal.

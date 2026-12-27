@@ -380,12 +380,7 @@ class HierarchyAnnotationValidator implements HierarchyAnnotationValidatorInterf
 	private static function identitiesOf(array $schema): array {
 		$identities = [];
 		foreach (['slug', 'id', 'uuid', 'title'] as $key) {
-			$value = ($schema[$key] ?? null);
-			if (is_string($value) === false && is_int($value) === false) {
-				continue;
-			}
-
-			$value = trim((string)$value);
+			$value = self::identityText(value: ($schema[$key] ?? null));
 			if ($value !== '' && in_array($value, $identities, true) === false) {
 				$identities[] = $value;
 			}
@@ -393,6 +388,21 @@ class HierarchyAnnotationValidator implements HierarchyAnnotationValidatorInterf
 
 		return $identities;
 	}//end identitiesOf()
+
+	/**
+	 * A schema identity as trimmed text; '' when the value is neither a string nor an integer.
+	 *
+	 * @param mixed $value The slug, id, uuid or title as the schema holds it.
+	 *
+	 * @return string The trimmed text, or ''.
+	 */
+	private static function identityText(mixed $value): string {
+		if (is_string($value) === false && is_int($value) === false) {
+			return '';
+		}
+
+		return trim((string)$value);
+	}//end identityText()
 
 	/**
 	 * Whether a reference target names this schema.

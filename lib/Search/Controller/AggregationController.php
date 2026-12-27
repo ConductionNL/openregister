@@ -875,6 +875,25 @@ class AggregationController extends Controller {
 			return new JSONResponse(['error' => $e->getMessage()], Http::STATUS_BAD_REQUEST);
 		}
 
+		$report = $this->chartReport(register: $register, schema: $schema);
+		if ($report->getStatus() !== Http::STATUS_OK) {
+			return $report;
+		}
+
+		$response = new JSONResponse(['type' => $type] + $this->chartData(type: $type, data: $report->getData()));
+
+		return self::withReportCacheHeaders(response: $response, report: $report);
+	}//end chart()
+
+	/**
+	 * The report a chart is drawn from, or the refusal of its spec (400), its filter (404) or its run.
+	 *
+	 * @param string $register Register reference.
+	 * @param string $schema   Schema reference.
+	 *
+	 * @return JSONResponse The report; any status other than 200 is a refusal.
+	 */
+	private function chartReport(string $register, string $schema): JSONResponse {
 		$spec = $this->reportSpec();
 		if ($spec instanceof JSONResponse) {
 			return $spec;
@@ -886,15 +905,8 @@ class AggregationController extends Controller {
 			return $refused;
 		}
 
-		$report = $this->reportForRun(run: $run, spec: $spec);
-		if ($report->getStatus() !== Http::STATUS_OK) {
-			return $report;
-		}
-
-		$response = new JSONResponse(['type' => $type] + $this->chartData(type: $type, data: $report->getData()));
-
-		return self::withReportCacheHeaders(response: $response, report: $report);
-	}//end chart()
+		return $this->reportForRun(run: $run, spec: $spec);
+	}//end chartReport()
 
 	/**
 	 * The chart's labels and series, read from the report's rows.
@@ -958,26 +970,21 @@ class AggregationController extends Controller {
 	 * over its arguments; there is nothing to inject.
 	 */
 	public function compare(): JSONResponse {
-		$register = trim((string)$this->request->getParam('register', ''));
-		$schema = trim((string)$this->request->getParam('schema', ''));
-		$periods = [
-			'period1' => $this->requestParams()->periodParam(name: 'period1'),
-			'period2' => $this->requestParams()->periodParam(name: 'period2'),
-		];
-		if ($register === '' || $schema === '' || in_array(null, $periods, true) === true) {
+		$input = $this->requestParams()->comparison();
+		if ($input === null) {
 			return new JSONResponse(
 				['error' => '`register`, `schema`, `period1.from`, `period1.to`, `period2.from` and `period2.to` are required'],
 				Http::STATUS_BAD_REQUEST
 			);
 		}
 
-		$run     = new AggregationRun(register: $register, schema: $schema);
+		$run     = new AggregationRun(register: $input['register'], schema: $input['schema']);
 		$refused = $this->filterOrRefusal(run: $run, action: 'compare');
 		if ($refused !== null) {
 			return $refused;
 		}
 
-		return $this->comparePeriods(run: $run, periods: $periods);
+		return $this->comparePeriods(run: $run, periods: $input['periods']);
 	}//end compare()
 
 	/**

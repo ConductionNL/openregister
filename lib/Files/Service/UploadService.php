@@ -218,18 +218,29 @@ class UploadService implements UploadServiceInterface {
 	 *
 	 * @return string|null The path.
 	 */
-	private function uploadedPath(mixed $file): ?string {
+	private function uploadedPath(mixed $file): string|null {
 		if (is_array($file) === false || (int)($file['error'] ?? UPLOAD_ERR_NO_FILE) !== UPLOAD_ERR_OK) {
 			return null;
 		}
 
 		$path = (string)($file['tmp_name'] ?? '');
-		if ($path === '' || is_file($path) === false || is_readable($path) === false) {
+		if (self::isReadableFile(path: $path) === false) {
 			return null;
 		}
 
 		return $path;
 	}//end uploadedPath()
+
+	/**
+	 * Whether a path names a readable file.
+	 *
+	 * @param string $path The path.
+	 *
+	 * @return bool
+	 */
+	private static function isReadableFile(string $path): bool {
+		return $path !== '' && is_file($path) === true && is_readable($path) === true;
+	}//end isReadableFile()
 
 	/**
 	 * Parse an uploaded file's content: JSON or YAML by its type, by content when the type says neither.

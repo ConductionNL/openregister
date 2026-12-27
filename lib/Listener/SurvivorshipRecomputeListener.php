@@ -216,16 +216,10 @@ class SurvivorshipRecomputeListener implements IEventListener {
 	 * @spec openspec/changes/archive/2026-10-05-mdm-reverse-fk-source-resolution/tasks.md#2.2
 	 */
 	private function recompute(ObjectEntity $object, Schema $schema): void {
-		$config = $this->linkedConfig(schema: $schema);
-		if ($config === null) {
+		$run = $this->runFor(object: $object, schema: $schema);
+		if ($run === null) {
 			return;
 		}
-
-		$run         = new SurvivorshipRecomputeRun();
-		$run->object = $object;
-		$run->schema = $schema;
-		$run->config = $config;
-		$run->data   = $object->getObject();
 
 		$sourceRecords = $this->sourcesOf(run: $run);
 		if ($this->shouldPreserveGoldenRecord(run: $run, sourceRecords: $sourceRecords) === true) {
@@ -235,6 +229,31 @@ class SurvivorshipRecomputeListener implements IEventListener {
 		$resolution = $this->resolve(run: $run, sourceRecords: $sourceRecords);
 		$this->materialise(run: $run, resolution: $resolution);
 	}//end recompute()
+
+	/**
+	 * The recompute of an object whose schema has a survivorship annotation with a resolvable source linkage.
+	 *
+	 * @param ObjectEntity $object Object being created or updated.
+	 * @param Schema       $schema The object's schema.
+	 *
+	 * @return SurvivorshipRecomputeRun|null The run, or null when the schema has no linked survivorship config.
+	 *
+	 * @spec openspec/changes/mdm-survivorship-engine/tasks.md#4.1
+	 */
+	private function runFor(ObjectEntity $object, Schema $schema): ?SurvivorshipRecomputeRun {
+		$config = $this->linkedConfig(schema: $schema);
+		if ($config === null) {
+			return null;
+		}
+
+		$run         = new SurvivorshipRecomputeRun();
+		$run->object = $object;
+		$run->schema = $schema;
+		$run->config = $config;
+		$run->data   = $object->getObject();
+
+		return $run;
+	}//end runFor()
 
 	/**
 	 * The survivorship annotation of a schema, when it declares a source linkage.
@@ -283,23 +302,36 @@ class SurvivorshipRecomputeListener implements IEventListener {
 	 */
 	private function resolve(SurvivorshipRecomputeRun $run, array $sourceRecords): array {
 		$entityType = (string)($run->config['entityType'] ?? ($run->schema?->getSlug() ?? ''));
-		$trustRows = $this->loadTrustRows(entityType: $entityType);
+		$trust = $this->trustLookup(entityType: $entityType);
 		$overridesField = self::fieldName(config: $run->config, key: 'overridesField');
 
 		return $this->resolvers->resolver->resolve(
 			request: new GoldenRecordRequest(
 				sourceRecords: $sourceRecords,
 				config: $run->config,
-				trust: new SurvivorshipTrustLookup(
-					entityType: $entityType,
-					trustRows: $trustRows,
-					trustResolver: $this->resolvers->trustResolver,
-					asOf: new DateTimeImmutable()
-				),
+				trust: $trust,
 				overrides: ($run->data[$overridesField] ?? null)
 			)
 		);
 	}//end resolve()
+
+	/**
+	 * The trust the resolver weighs sources by: the entity type's trust rows, as of now.
+	 *
+	 * @param string $entityType The entity type.
+	 *
+	 * @return SurvivorshipTrustLookup The trust lookup.
+	 *
+	 * @spec openspec/changes/mdm-survivorship-engine/tasks.md#4.1
+	 */
+	private function trustLookup(string $entityType): SurvivorshipTrustLookup {
+		return new SurvivorshipTrustLookup(
+			entityType: $entityType,
+			trustRows: $this->loadTrustRows(entityType: $entityType),
+			trustResolver: $this->resolvers->trustResolver,
+			asOf: new DateTimeImmutable()
+		);
+	}//end trustLookup()
 
 	/**
 	 * Write the resolved golden record + provenance into the object payload,

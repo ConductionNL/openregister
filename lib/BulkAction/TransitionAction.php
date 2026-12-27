@@ -40,7 +40,6 @@ use OCA\OpenRegister\Exception\HookStoppedException;
 use OCA\OpenRegister\Exception\InvalidTransitionInputException;
 use OCA\OpenRegister\Exception\NotAuthorizedException;
 use OCA\OpenRegister\Service\Lifecycle\TransitionEngineInterface;
-use OCP\IUser;
 use RuntimeException;
 
 /**
@@ -218,7 +217,7 @@ class TransitionAction implements TransitionActionInterface {
 	 */
 	private function preview(BulkStep $step, string $action, string $current): BulkActionResult {
 		try {
-			$available = $this->asActor(
+			$available = $this->access->asActor(
 				actor: $step->actor,
 				call: fn (): array => $this->engine->availableActions(objectId: $this->idOf(object: $step->object))
 			);
@@ -252,22 +251,6 @@ class TransitionAction implements TransitionActionInterface {
 	}//end isAvailable()
 
 	/**
-	 * Run a call as the job's actor, or as the session user when the job has none.
-	 *
-	 * @param IUser|null $actor The actor.
-	 * @param callable   $call  The call.
-	 *
-	 * @return array<int, array<string, mixed>> What the call answered.
-	 */
-	private function asActor(?IUser $actor, callable $call): array {
-		if ($actor === null) {
-			return $call();
-		}
-
-		return $this->access->objects->runAs($actor, $call);
-	}//end asActor()
-
-	/**
 	 * The member's current lifecycle state and the state the action leads to.
 	 *
 	 * Read from the schema's static `transitions` map; a delegating lifecycle
@@ -279,11 +262,10 @@ class TransitionAction implements TransitionActionInterface {
 	 * @return array{current: string, target: string}
 	 */
 	private function lifecycleState(ObjectEntity $object, string $action): array {
-		try {
-			// Read without RBAC or multitenancy: only the lifecycle declaration
-			// is read; the engine checks the actor's rights on the member.
-			$schema = $this->access->schemas->find((string)$object->getSchema(), _multitenancy: false, _rbac: false);
-		} catch (\Throwable) {
+		// Read without RBAC or multitenancy: only the lifecycle declaration
+		// is read; the engine checks the actor's rights on the member.
+		$schema = $this->access->schemaOf(object: $object);
+		if ($schema === null) {
 			return ['current' => '', 'target' => ''];
 		}
 
