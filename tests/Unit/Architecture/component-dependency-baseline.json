@@ -5,7 +5,7 @@
   "or a file naming OCA\\OpenRegister\\AppInfo\\ that is not listed here. Entries that no longer occur are",
   "allowed; a cleanup PR regenerates the file to shrink it. Never add an entry to get a green build."
  ],
- "generated_on": "9bf91153551b",
+ "generated_on": "392beebe5449",
  "components": "sigrid.components.yaml",
  "scope_excludes": [
   ".*/[.]cache/.*",
@@ -197,7 +197,6 @@
   "lib/Controller/ChatStreamController.php -> lib/Controller/Support/ChatStreamControllerServices.php",
   "lib/Controller/ConversationController.php -> lib/Notifications/Db/MessageMapperInterface.php",
   "lib/Controller/EntityRelationsController.php -> lib/Db/EntityRelation.php",
-  "lib/Controller/ExportRunsController.php -> lib/Controller/Support/ExportRunFilters.php",
   "lib/Controller/FlowNodeRunController.php -> lib/Service/Delegation/DelegationRefused.php",
   "lib/Controller/IconController.php -> lib/Service/MdiIconSvgInterface.php",
   "lib/Controller/ObjectFavouriteController.php -> lib/Controller/Support/ObjectSharingEndpoint.php",
@@ -205,7 +204,6 @@
   "lib/Controller/ProcessingLogController.php -> lib/Controller/Support/ProcessingLogPolicy.php",
   "lib/Controller/ProcessingPurposeController.php -> lib/Controller/Support/GdprRegisterAccess.php",
   "lib/Controller/ProcessingPurposeController.php -> lib/Controller/Support/GdprRegisterReplies.php",
-  "lib/Controller/RecordPdfController.php -> lib/Controller/Support/RecordPdfRefusals.php",
   "lib/Controller/RetentionController.php -> lib/Db/MagicMapperInterface.php",
   "lib/Controller/SearchTrailController.php -> lib/Controller/Support/ResultWindow.php",
   "lib/Controller/Settings/AuditSettingsController.php -> lib/Service/Audit/AuditAggregationServiceInterface.php",
