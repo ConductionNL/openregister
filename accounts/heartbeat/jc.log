@@ -1042,3 +1042,7 @@ pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present
 2026-12-27T20:41:44Z jc-7 end ConductionNL/.github#1179 #3455 done (round-trip test, keyboard pass), #3456 started (settings, storage, list page type); 9 reviews
 - 2026-12-27T20:41:44Z jc-7 run-end 35m reason:other: 45-minute run used stories:ConductionNL/.github#1179,ConductionNL/dossiq#10692
 - 2026-12-27T20:44:12Z jc-7 run-end 37m reason:story-done-next-taken stories:ConductionNL/.github#1179,ConductionNL/dossiq#10692 (corrects the earlier run-end line, which was written before the run's end)
+2026-12-27T20:45:49Z jc-4 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-27T20:59:29Z jc-6 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-27T21:04:20Z jc-6 end ConductionNL/shillinq#4786,#4788 approved; openregister#19239 review not posted (unclaimed)
+- 2026-12-27T21:04:20Z jc-6 run-end 12m reason:other: auto mode blocked posting a review verdict stories:none

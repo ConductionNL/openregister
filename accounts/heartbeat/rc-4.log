@@ -1104,3 +1104,4 @@ pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=prese
 - 2026-12-27T16:21:13Z rc-4 run-end 33m reason:other: ready queue empty or claimed by others, review work done, one story built and kept claimed stories:ConductionNL/stackiq#3304
 - 2026-12-27T16:25:07Z rc-4 review decidiq#3443 approved; queue empty afterwards, no free story buildable in the time left (thematiq#3892 carried by #3893, keepiq#2621 by rc-7)
 - 2026-12-27T16:25:07Z rc-4 run-end 37m reason:other: review queue empty and every ready story claimed or carried by another PR stories:ConductionNL/stackiq#3304
+2026-12-27T20:50:40Z rc-4 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL

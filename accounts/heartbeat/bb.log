@@ -1087,3 +1087,9 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 2026-12-27T20:43:26Z bb-4 end ConductionNL/dossiq#10517 PR #10696 (besluit requires besluittype)
 2026-12-27T20:43:26Z bb-4 end review: approved shillinq#4767, launchpad#4955, openregister#19202, nextcloud-vue#3722, nextcloud-vue#3723, portaliq#5653, portaliq#5636, openregister#19216; changes stackiq#3360
 2026-12-27T20:43:26Z bb-4 run-end 39m reason:other: review claims and story claims were contested by sibling workers; no free story left to take in the last minutes stories:shillinq#4610,pipelinq#5818,pipelinq#5854,dossiq#10517
+2026-12-27T20:50:39Z bb-2 start
+pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-27T20:50:39Z bb-2 start
+pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-27T20:58:27Z bb-3 start
+pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
