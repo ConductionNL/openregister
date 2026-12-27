@@ -1038,6 +1038,59 @@ import {
 	semanticRoleOptions as semanticRoleChoices,
 	typeChangeResets,
 } from './schemaPropertyForm.js'
+import { errorMessagesOf, messageRowsOf, titlesOf } from './propertyFormRows.js'
+
+/**
+ * The expression and the sample of a calculation trial, parsed; null when
+ * either is not valid JSON. An empty expression is null, an empty sample `{}`.
+ *
+ * @param {string} expressionText The expression as typed
+ * @param {string} sampleText The sample payload as typed
+ * @return {{expression: unknown, sample: object}|null} The parsed input
+ */
+function parseCalculationTrial(expressionText, sampleText) {
+	try {
+		return {
+			expression: JSON.parse(expressionText || 'null'),
+			sample: JSON.parse(sampleText || '{}'),
+		}
+	} catch {
+		return null
+	}
+}
+
+/**
+ * The message shown when the expression or the sample is not valid JSON.
+ *
+ * @return {string} The translated message
+ */
+const INVALID_TRIAL_MESSAGE = () =>
+	t('openregister', 'The expression or the sample is not valid JSON.')
+
+/**
+ * The endpoint that evaluates a calculation against a sample, without saving.
+ *
+ * @return {string} The URL
+ */
+const CALCULATION_EVALUATE_URL = () =>
+	generateUrl('/apps/openregister/api/v1/schemas/calculation-evaluate')
+
+/**
+ * Why a calculation trial failed, and the dependencies the server still named.
+ *
+ * @param {object} error The request error
+ * @return {{message: string, dependencies: Array}} The message and dependencies
+ */
+function calculationTrialFailure(error) {
+	const body = error?.response?.data
+	return {
+		message:
+			body?.error?.message
+			|| body?.error
+			|| t('openregister', 'The expression could not be evaluated.'),
+		dependencies: body?.dependencies || [],
+	}
+}
 
 /**
  * The numeric JSON Schema keywords the form edits as text.
@@ -1664,41 +1717,39 @@ export default {
 			this.calculationTrialValue = null
 			this.calculationTrialError = ''
 
-			let expression
-			let sample
-			try {
-				expression = JSON.parse(this.calculationExpression || 'null')
-				sample = JSON.parse(this.calculationSample || '{}')
-			} catch {
-				this.calculationTrialError = t(
-					'openregister',
-					'The expression or the sample is not valid JSON.',
-				)
-				this.calculationTrying = false
-				return
+			const input = parseCalculationTrial(
+				this.calculationExpression,
+				this.calculationSample,
+			)
+			if (input === null) {
+				this.calculationTrialError = INVALID_TRIAL_MESSAGE()
+			} else {
+				await this.evaluateCalculation(input.expression, input.sample)
 			}
+			this.calculationTrying = false
+		},
 
+		/**
+		 * Ask the server to evaluate the expression against the sample, and show
+		 * the value and dependencies it answers, or why it could not.
+		 *
+		 * @param {unknown} expression The parsed expression
+		 * @param {object} sample The parsed sample payload
+		 * @return {Promise<void>} Resolves once the trial answered.
+		 * @spec openspec/specs/computed-fields/spec.md
+		 */
+		async evaluateCalculation(expression, sample) {
 			try {
-				const response = await axios.post(
-					generateUrl(
-						'/apps/openregister/api/v1/schemas/calculation-evaluate',
-					),
-					{
-						calculation: { type: this.calculationType, expression },
-						object: sample,
-					},
-				)
+				const response = await axios.post(CALCULATION_EVALUATE_URL(), {
+					calculation: { type: this.calculationType, expression },
+					object: sample,
+				})
 				this.calculationTrialValue = String(response.data?.value ?? '')
 				this.calculationDependencies = response.data?.dependencies || []
 			} catch (error) {
-				const body = error?.response?.data
-				this.calculationTrialError =
-					body?.error?.message
-					|| body?.error
-					|| t('openregister', 'The expression could not be evaluated.')
-				this.calculationDependencies = body?.dependencies || []
-			} finally {
-				this.calculationTrying = false
+				const failure = calculationTrialFailure(error)
+				this.calculationTrialError = failure.message
+				this.calculationDependencies = failure.dependencies
 			}
 		},
 
@@ -1789,33 +1840,7 @@ export default {
 		 * @spec openspec/specs/schema-validation-messages/spec.md#requirement-a-property-may-declare-its-own-validation-messages
 		 */
 		hydrateMessageRows(messages) {
-			this.messageRows = []
-			if (
-				!messages
-				|| typeof messages !== 'object'
-				|| Array.isArray(messages)
-			) {
-				return
-			}
-			for (const [keyword, message] of Object.entries(messages)) {
-				if (typeof message === 'string') {
-					this.messageRows.push({ keyword, language: '', message })
-					continue
-				}
-				if (
-					message
-					&& typeof message === 'object'
-					&& !Array.isArray(message)
-				) {
-					for (const [language, text] of Object.entries(message)) {
-						this.messageRows.push({
-							keyword,
-							language,
-							message: typeof text === 'string' ? text : '',
-						})
-					}
-				}
-			}
+			this.messageRows = messageRowsOf(messages)
 		},
 
 		/**
@@ -1851,29 +1876,8 @@ export default {
 		 * @spec openspec/specs/schema-validation-messages/spec.md#requirement-a-property-may-declare-its-own-validation-messages
 		 */
 		applyMessageRows() {
-			const byKeyword = {}
-			for (const row of this.messageRows) {
-				const keyword = typeof row.keyword === 'string' ? row.keyword : ''
-				const message = (row.message || '').trim()
-				if (keyword === '' || message === '') {
-					continue
-				}
-				byKeyword[keyword] ??= { languages: {}, plain: null }
-				const language = (row.language || '').trim()
-				if (language === '') {
-					byKeyword[keyword].plain = message
-				} else {
-					byKeyword[keyword].languages[language] = message
-				}
-			}
-			const messages = {}
-			for (const [keyword, { languages, plain }] of Object.entries(
-				byKeyword,
-			)) {
-				messages[keyword] =
-					Object.keys(languages).length > 0 ? languages : plain
-			}
-			if (Object.keys(messages).length === 0) {
+			const messages = errorMessagesOf(this.messageRows)
+			if (messages === null) {
 				delete this.properties['x-error-messages']
 				return
 			}
@@ -1924,15 +1928,8 @@ export default {
 		 * @spec openspec/specs/schema-property-exploration/spec.md#requirement-a-property-can-carry-its-name-in-several-languages
 		 */
 		applyTitleRows() {
-			const titles = {}
-			for (const row of this.titleRows) {
-				const language = (row.language || '').trim()
-				const name = (row.name || '').trim()
-				if (language !== '' && name !== '') {
-					titles[language] = name
-				}
-			}
-			if (Object.keys(titles).length === 0) {
+			const titles = titlesOf(this.titleRows)
+			if (titles === null) {
 				delete this.properties.titles
 				return
 			}
