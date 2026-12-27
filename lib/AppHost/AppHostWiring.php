@@ -58,6 +58,7 @@ final class AppHostWiring {
 		OnDiskSchedulesInterface::class => ScheduleManifestLoader::class,
 		ScheduleManifestReaderInterface::class => ScheduleManifestReader::class,
 		RegisterDocumentLoaderInterface::class => RegisterDocumentLoader::class,
+		\OCA\OpenRegister\Kernel\Contracts\Integrations\RegisterDocumentsInterface::class => RegisterDocumentLoader::class,
 		AppContainerFinderInterface::class => AppContainerLocator::class,
 		// The lib/Twig component has no registrar of its own; its bindings live here.
 		MappingTwigInstallerInterface::class => MappingTwigInstaller::class,
