@@ -28,6 +28,7 @@ use OCA\OpenRegister\Service\Shacl\ShaclReport;
 use OCA\OpenRegister\Service\Shacl\ShapeCompiler;
 use OCA\OpenRegister\Service\Shacl\ShapeEvaluator;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -36,6 +37,8 @@ use PHPUnit\Framework\TestCase;
  * @spec openspec/changes/shacl-validation/tasks.md#task-2.4
  */
 #[CoversClass(ClassConstraint::class)]
+#[UsesClass(ShapeCompiler::class)]
+#[UsesClass(ShapeEvaluator::class)]
 final class ClassConstraintTest extends TestCase {
 
 	private const PREFIXES = "@prefix sh: <http://www.w3.org/ns/shacl#> .\n@prefix ggm: <http://example.org/ggm#> .\n"

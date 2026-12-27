@@ -35,6 +35,7 @@ use OCA\OpenRegister\Service\Shacl\ShaclResult;
 use OCA\OpenRegister\Service\Shacl\ShapeCompiler;
 use OCA\OpenRegister\Service\Shacl\ShapeEvaluator;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
@@ -51,6 +52,8 @@ use PHPUnit\Framework\TestCase;
 #[CoversClass(UniqueLangConstraint::class)]
 #[CoversClass(ValueRangeConstraint::class)]
 #[CoversClass(TermText::class)]
+#[UsesClass(ShapeCompiler::class)]
+#[UsesClass(ShapeEvaluator::class)]
 final class StringConstraintsTest extends TestCase {
 
 	private const PREFIXES = "@prefix sh: <http://www.w3.org/ns/shacl#> .\n@prefix ex: <http://example.org/> .\n";
