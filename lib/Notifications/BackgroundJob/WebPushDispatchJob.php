@@ -47,6 +47,14 @@ use Psr\Log\LoggerInterface;
  * @spec openspec/specs/web-push-delivery/spec.md
  */
 class WebPushDispatchJob extends QueuedJob {
+
+	/**
+	 * No buttons, no click routes and no body-click deeplink.
+	 *
+	 * @var array{actions: list<array{action: string, title: string}>, urls: array<string, string>, url: string}
+	 */
+	private const NO_BUTTONS = ['actions' => [], 'urls' => [], 'url' => ''];
+
 	/**
 	 * Constructor.
 	 *
@@ -88,8 +96,18 @@ class WebPushDispatchJob extends QueuedJob {
 			return;
 		}
 
-		$payload = $this->buildPayload(argument: $argument);
+		$this->deliver(uid: $uid, payload: $this->buildPayload(argument: $argument));
+	}//end run()
 
+	/**
+	 * Hand the payload to the web-push service; a failure is logged, never escalated.
+	 *
+	 * @param string               $uid     The recipient.
+	 * @param array<string, mixed> $payload The payload.
+	 *
+	 * @return void
+	 */
+	private function deliver(string $uid, array $payload): void {
 		try {
 			$delivered = $this->webPushService->deliver(uid: $uid, payload: $payload);
 			$this->logger->debug(
@@ -101,7 +119,7 @@ class WebPushDispatchJob extends QueuedJob {
 				sprintf('[WebPushDispatchJob] Delivery to "%s" failed: %s', $uid, $e->getMessage())
 			);
 		}
-	}//end run()
+	}//end deliver()
 
 	/**
 	 * Build the Service-Worker-facing JSON payload from the job argument.
@@ -116,10 +134,9 @@ class WebPushDispatchJob extends QueuedJob {
 	 * @spec openspec/specs/web-push-delivery/spec.md
 	 */
 	private function buildPayload(array $argument): array {
-		$originApp = (string)($argument['originApp'] ?? 'openregister');
-		$title = (string)($argument['title'] ?? 'OpenRegister');
-		$body = (string)($argument['body'] ?? '');
-		$tag = (string)($argument['tag'] ?? '');
+		$title     = (string)($argument['title'] ?? 'OpenRegister');
+		$body      = (string)($argument['body'] ?? '');
+		$originApp = rawurlencode((string)($argument['originApp'] ?? 'openregister'));
 
 		// Two parallel structures matching the Service Worker contract
 		// (js/openregister-push-sw.js): `actions` is [{action, title}] passed to
@@ -131,14 +148,11 @@ class WebPushDispatchJob extends QueuedJob {
 		return [
 			'title' => $title,
 			'body' => $body,
-			'icon' => '/index.php/apps/openregister/webpush/icon/' . rawurlencode($originApp),
-			'badge' => '/index.php/apps/openregister/webpush/badge/' . rawurlencode($originApp),
-			'tag' => $tag,
+			'icon' => '/index.php/apps/openregister/webpush/icon/' . $originApp,
+			'badge' => '/index.php/apps/openregister/webpush/badge/' . $originApp,
+			'tag' => (string)($argument['tag'] ?? ''),
 			'actions' => $buttons['actions'],
-			'data' => [
-				'url' => $buttons['url'],
-				'actions' => $buttons['urls'],
-			],
+			'data' => ['url' => $buttons['url'], 'actions' => $buttons['urls']],
 		];
 	}//end buildPayload()
 
@@ -150,27 +164,37 @@ class WebPushDispatchJob extends QueuedJob {
 	 * @return array{actions: list<array{action: string, title: string}>, urls: array<string, string>, url: string}
 	 */
 	private function actionButtons(mixed $rawActions): array {
-		$buttons = ['actions' => [], 'urls' => [], 'url' => ''];
 		if (is_array($rawActions) === false) {
-			return $buttons;
+			return self::NO_BUTTONS;
 		}
 
+		return $this->buttonsOf(rawActions: $rawActions);
+	}//end actionButtons()
+
+	/**
+	 * The buttons of the actions that carry a url, keyed `action-<index>`; the first (or
+	 * primary) one also drives the body-click deeplink.
+	 *
+	 * @param array<array-key, mixed> $rawActions The job argument's `actions`.
+	 *
+	 * @return array{actions: list<array{action: string, title: string}>, urls: array<string, string>, url: string}
+	 */
+	private function buttonsOf(array $rawActions): array {
+		$buttons = self::NO_BUTTONS;
 		foreach ($rawActions as $idx => $action) {
 			$url = $this->actionUrl(action: $action);
 			if ($url === '') {
 				continue;
 			}
 
-			// First (or primary) action drives the body-click deeplink.
 			$buttons['url'] = $this->bodyClickUrl(current: $buttons['url'], action: $action);
-
-			$actionKey = 'action-' . (string)$idx;
-			$buttons['actions'][] = ['action' => $actionKey, 'title' => $this->actionLabel(action: $action)];
+			$actionKey      = 'action-' . (string)$idx;
+			$buttons['actions'][]        = ['action' => $actionKey, 'title' => $this->actionLabel(action: $action)];
 			$buttons['urls'][$actionKey] = $url;
 		}
 
 		return $buttons;
-	}//end actionButtons()
+	}//end buttonsOf()
 
 	/**
 	 * An action's URL; empty when the action is not an array or has none.
