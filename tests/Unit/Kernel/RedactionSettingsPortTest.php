@@ -28,7 +28,10 @@ use OCA\OpenRegister\Files\Service\File\DocumentRedactionFormats;
 use OCA\OpenRegister\Files\Service\File\DocumentRedactionServices;
 use OCA\OpenRegister\Files\Service\File\OfficeDocumentSanitizer;
 use OCA\OpenRegister\Files\Service\TextExtraction\EntityRecognitionRules;
+use OCA\OpenRegister\Kernel\Contracts\Files\PersonDetectionSourcesInterface;
 use OCA\OpenRegister\Kernel\Contracts\Files\RedactionSettingsInterface;
+use OCA\OpenRegister\Kernel\Contracts\CapacityPolicyReaderInterface;
+use OCA\OpenRegister\Service\Anonymisation\PersonCapacity;
 use OCA\OpenRegister\Kernel\Contracts\CapacityPolicy;
 use OCA\OpenRegister\Service\ContractBindings;
 use OCA\OpenRegister\Service\Settings\FileSettingsHandler;
@@ -48,6 +51,29 @@ final class RedactionSettingsPortTest extends TestCase {
 	public function testConfigurationBindsThePortToTheFileSettingsHandler(): void {
 		$this->assertSame(FileSettingsHandler::class, ContractBindings::BINDINGS[RedactionSettingsInterface::class]);
 		$this->assertTrue(is_subclass_of(FileSettingsHandler::class, RedactionSettingsInterface::class));
+	}
+
+	public function testThePersonDetectionSourcesAreTheirOwnBoundRole(): void {
+		$this->assertSame(FileSettingsHandler::class, ContractBindings::BINDINGS[PersonDetectionSourcesInterface::class]);
+		$this->assertTrue(is_subclass_of(RedactionSettingsInterface::class, PersonDetectionSourcesInterface::class));
+		$this->assertTrue(is_subclass_of(PersonDetectionSourcesInterface::class, CapacityPolicyReaderInterface::class));
+		$this->assertSame(PersonDetectionSourcesInterface::class, $this->parameterType(class: PersonCapacity::class, name: 'fileSettings'));
+	}
+
+	public function testTheRedactionPortDeclaresOnlyItsOwnFiveMethods(): void {
+		$own = [];
+		foreach ((new ReflectionClass(RedactionSettingsInterface::class))->getMethods() as $method) {
+			if ($method->getDeclaringClass()->getName() === RedactionSettingsInterface::class) {
+				$own[] = $method->getName();
+			}
+		}
+
+		sort($own);
+		$this->assertSame(['confidenceThreshold', 'fourEyes', 'maskForms', 'originalRetention', 'requireReview'], $own);
+
+		$sources = array_map(static fn ($method): string => $method->getName(), (new ReflectionClass(PersonDetectionSourcesInterface::class))->getMethods());
+		sort($sources);
+		$this->assertSame(['capacityPolicy', 'officialsSource', 'personRegister', 'personRegisterBoost', 'placeRegister'], $sources);
 	}
 
 	public function testTheFilesClassesTypeAgainstThePort(): void {

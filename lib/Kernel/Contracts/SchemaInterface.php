@@ -24,8 +24,6 @@ use DateTime;
 use Exception;
 use InvalidArgumentException;
 use JsonSerializable;
-use OCP\IURLGenerator;
-use stdClass;
 
 /**
  * A schema: the definition of one object type, with its properties, rules and annotations.
@@ -100,7 +98,15 @@ use stdClass;
  * @method array|null getFormerSlugs()
  * @method void setFormerSlugs(?array $formerSlugs)
  */
-interface SchemaInterface extends JsonSerializable, SchemaPropertyAuthorizationInterface, SchemaCompositionInterface, SchemaFacetsInterface, SchemaFeatureFlagsInterface, SchemaPresentationInterface, SchemaConfigurationInterface {
+interface SchemaInterface extends
+	JsonSerializable,
+	SchemaPropertyAuthorizationInterface,
+	SchemaCompositionInterface,
+	SchemaFacetsInterface,
+	SchemaFeatureFlagsInterface,
+	SchemaPresentationInterface,
+	SchemaConfigurationInterface,
+	SchemaDocumentInterface {
 	/**
 	 * Get the required data
 	 *
@@ -171,28 +177,6 @@ interface SchemaInterface extends JsonSerializable, SchemaPropertyAuthorizationI
 	 */
 	#[\Override]
 	public function jsonSerialize(): array;
-
-	/**
-	 * Converts schema to an object representation
-	 *
-	 * Creates a standard object representation of the schema for API use
-	 *
-	 * @param IURLGenerator $urlGenerator The URL generator for URLs in the schema
-	 *
-	 * @return stdClass A standard object representation of the schema
-	 *
-	 * @SuppressWarnings(PHPMD.CyclomaticComplexity)
-	 */
-	public function getSchemaObject(IURLGenerator $urlGenerator): stdClass;
-
-	/**
-	 * The schema object as an associative array, rendered once per distinct schema content.
-	 *
-	 * @param IURLGenerator $urlGenerator The URL generator for URLs in the schema
-	 *
-	 * @return array<string, mixed> The schema document.
-	 */
-	public function getSchemaArray(IURLGenerator $urlGenerator): array;
 
 	/**
 	 * Set the slug, ensuring it is always lowercase

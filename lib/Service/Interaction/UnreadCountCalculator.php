@@ -96,7 +96,7 @@ class UnreadCountCalculator implements UnreadCountsInterface {
 	 *
 	 * @return DateTime|null The moment, or null when the object was never seen.
 	 */
-	private function seenMoment(string $name, ?ObjectReadState $state): ?DateTime {
+	private function seenMoment(string $name, ObjectReadState|null $state): DateTime|null {
 		$stamp = (($state?->getSubSeen() ?? [])[$name] ?? null);
 		if (is_string($stamp) === true && $stamp !== '') {
 			try {

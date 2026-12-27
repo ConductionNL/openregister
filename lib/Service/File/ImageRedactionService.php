@@ -593,7 +593,7 @@ class ImageRedactionService {
 	 *
 	 * @return array<string>|null
 	 */
-	private function sharedClasses(?array $known, ?array $offered): ?array {
+	private function sharedClasses(array|null $known, array|null $offered): array|null {
 		if ($offered === null) {
 			return $known;
 		}

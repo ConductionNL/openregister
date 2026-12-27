@@ -169,7 +169,7 @@ final class UnionCounts {
 	 *
 	 * @return array<string, int>|null The counts by key.
 	 */
-	private function countsOf(array $rows, array $keys): ?array {
+	private function countsOf(array $rows, array $keys): array|null {
 		$counts = [];
 		foreach ($rows as $row) {
 			$index = (int)($row['pair_index'] ?? -1);

@@ -35,6 +35,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Credential;
 
+use OCA\OpenRegister\Kernel\Contracts\Integrations\CredentialBrokerStoreInterface;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
@@ -220,7 +221,7 @@ class DeclaredProviderDecisions {
 			$this->objectService->saveObject(
 				object: $record,
 				options: new ObjectSaveOptions(
-					target: new ObjectFindTarget(register: CredentialBrokerService::REGISTER, schema: DeclaredProviderApprovals::SCHEMA)
+					target: new ObjectFindTarget(register: CredentialBrokerStoreInterface::REGISTER, schema: DeclaredProviderApprovals::SCHEMA)
 				)
 			);
 		} catch (Throwable $e) {

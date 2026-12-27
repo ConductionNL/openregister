@@ -138,7 +138,7 @@ final class OutboundBreaker implements OutboundBreakerInterface {
 	 *
 	 * @return int|null The seconds, or null.
 	 */
-	private static function retryAfter(IResponse|ResponseInterface $response): ?int {
+	private static function retryAfter(IResponse|ResponseInterface $response): int|null {
 		$value = '';
 		if ($response instanceof ResponseInterface) {
 			$value = $response->getHeaderLine('Retry-After');

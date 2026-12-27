@@ -912,15 +912,26 @@ class FederatedConfigService implements FederatedConfigServiceInterface {
 
 		$allow = array_filter(array_map('trim', explode(',', $raw)));
 		foreach ($allow as $entry) {
-			// Exact match, or a prefix match so an org entry covers its repos
-			// (e.g. `ConductionNL` allows `ConductionNL/anything`).
-			if ($source === $entry || str_starts_with($source, $entry . '/') === true) {
+			if (self::entryCovers(entry: $entry, source: $source) === true) {
 				return true;
 			}
 		}
 
 		return false;
 	}//end isSourceAllowed()
+
+	/**
+	 * Whether an allowlist entry covers a source: an exact match, or a prefix match so an org
+	 * entry covers its repos (e.g. `ConductionNL` allows `ConductionNL/anything`).
+	 *
+	 * @param string $entry  The allowlist entry.
+	 * @param string $source The source asked for.
+	 *
+	 * @return bool True when the entry allows the source.
+	 */
+	private static function entryCovers(string $entry, string $source): bool {
+		return $source === $entry || str_starts_with($source, $entry . '/') === true;
+	}//end entryCovers()
 
 	/**
 	 * Resolve a type or fail loudly.
