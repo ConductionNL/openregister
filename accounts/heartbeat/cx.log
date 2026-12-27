@@ -926,3 +926,8 @@ pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PA
 2026-12-27T06:30:35Z cx-5 end ConductionNL/openregister#16982 eleven ImportHandler slices into feature/refactoring (#18490 #18493 #18494 #18498 #18500 #18502 #18504 #18506 #18508 #18524 #18529), all passing gate 122, ready for review
 - 2026-12-27T06:30:35Z cx-5 run-end 36m reason:other: eleven slices opened and fixed for gate 122, review queue empty, run near its 45 minutes stories:ConductionNL/openregister#16982
 - 2026-12-27T06:32:50Z cx-2 start pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
+2026-12-27T06:47:05Z cx-4 start pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
+2026-12-27T06:52:00Z cx-7 end ConductionNL/openregister#18235 checks run on #18251: merge adds no failures; 11 stream-only unit failures split out as #18536
+2026-12-27T06:52:00Z cx-7 end ConductionNL/openregister#18536 all 11 fixed in PR #18540 into feature/refactoring, awaiting review
+2026-12-27T06:52:00Z cx-7 review APPROVE ConductionNL/openregister#18194, ConductionNL/openregister#18497
+- 2026-12-27T06:52:00Z cx-7 run-end 43m reason:story-done-next-taken stories:ConductionNL/openregister#18235,ConductionNL/openregister#18536,ConductionNL/openregister#18194,ConductionNL/openregister#18497
