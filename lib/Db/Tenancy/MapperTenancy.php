@@ -136,6 +136,8 @@ final class MapperTenancy implements MapperTenancyInterface {
 	 * @param OrganisationFilterOptions $options Column, alias, NULL-organisation and on/off settings.
 	 *
 	 * @return void
+	 *
+	 * @spec exclude Reference change (Y51): delegates to MultiTenancyTrait unchanged.
 	 */
 	#[\Override]
 	public function applyOrganisationScope(IQueryBuilder $qb, OrganisationFilterOptions $options=new OrganisationFilterOptions()): void {
