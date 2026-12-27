@@ -1,42 +1,33 @@
-# PRs the pool merge held at 2026-12-27T05:51:27Z: <repo>#<n> <reason>. Rewritten every run; red-PR stories fix these.
+# PRs the pool merge held at 2026-12-27T06:51:31Z: <repo>#<n> <reason>. Rewritten every run; red-PR stories fix these.
 decidiq#3218 not mergeable (CONFLICTING)
+decidiq#3317 merge refused (clean): gh: Pull Request has merge conflicts (HTTP 405) 
 dossiq#10170 new red: Install packages on a clean instance;
 dossiq#10251 not mergeable (CONFLICTING)
 dossiq#10253 not mergeable (CONFLICTING)
-dossiq#10418 new red: Frontend Tests (unit);
+dossiq#10506 not mergeable (CONFLICTING)
+dossiq#10511 merge refused (clean): gh: Pull Request has merge conflicts (HTTP 405) 
 dossiq#10530 not mergeable (CONFLICTING)
 dossiq#10556 not mergeable (CONFLICTING)
 dossiq#10557 not mergeable (CONFLICTING)
 filinq#3269 not mergeable (CONFLICTING)
 filinq#3272 not mergeable (CONFLICTING)
 filinq#3274 not mergeable (CONFLICTING)
+hermiq#2733 not mergeable (CONFLICTING)
 hermiq#2737 not mergeable (CONFLICTING)
-hermiq#2763 not mergeable (CONFLICTING)
-hermiq#2766 not mergeable (CONFLICTING)
+hermiq#2738 not mergeable (CONFLICTING)
+hermiq#2739 not mergeable (CONFLICTING)
 integriq#5031 new red: PHPUnit (PHP 8.4, NC stable35, sqlite);
 integriq#5037 new red: PHPUnit (PHP 8.4, NC stable35, sqlite);
 launchpad#4839 not mergeable (CONFLICTING)
-learniq#3712 not mergeable (CONFLICTING)
-openregister#16482 not mergeable (CONFLICTING)
-openregister#16570 not mergeable (CONFLICTING)
-openregister#16638 not mergeable (CONFLICTING)
-openregister#16649 not mergeable (CONFLICTING)
-openregister#16894 new red: Newman API Test Suite PHPUnit (PHP 8.4, NC stable35, sqlite);
-openregister#16905 new red: Hydra Gates Newman API Test Suite;
-openregister#16913 not mergeable (CONFLICTING)
-openregister#16938 not mergeable (CONFLICTING)
-openregister#16945 new red: Newman API Test Suite;
-openregister#17055 new red: Newman API Test Suite;
-openregister#17057 new red: Frontend Coverage Newman API Test Suite;
-openregister#17073 new red: Newman API Test Suite PHPUnit (PHP 8.4, NC stable35, mysql, shard 1 of 4) PHPUnit (PHP 8.4, NC stable35, mysql, shard 2 of 4) PHPUnit (PHP 8.4, NC stable35, mysql, shard 4 of 4) PHPUnit (PHP 8.4, NC stable35, pgsql, shard 1 of 4) PHPUnit (PHP 8.4, NC stable35, pgsql, shard 2 of 4) PHPUnit (PHP 8.4, NC stable35, pgsql, shard 4 of 4) PHPUnit (PHP 8.4, NC stable35, sqlite, shard 1 of 4) PHPUnit (PHP 8.4, NC stable35, sqlite, shard 2 of 4) PHPUnit (PHP 8.4, NC stable35, sqlite, shard 4 of 4);
-openregister#17081 not mergeable (CONFLICTING)
-openregister#17143 new red: Frontend Coverage Hydra Gates Newman API Test Suite;
-openregister#17218 not mergeable (CONFLICTING)
-openregister#17296 not mergeable (CONFLICTING)
-openregister#17321 not mergeable (CONFLICTING)
-openregister#17366 not mergeable (CONFLICTING)
-openregister#17371 not mergeable (CONFLICTING)
-openregister#17400 not mergeable (CONFLICTING)
-openregister#17405 new red: Hydra Gates Newman API Test Suite;
-openregister#17443 new red: Newman API Test Suite;
-openregister#17444 new red: Hydra Gates Newman API Test Suite;
+launchpad#4843 not mergeable (CONFLICTING)
+launchpad#4844 not mergeable (CONFLICTING)
+launchpad#4849 not mergeable (CONFLICTING)
+launchpad#4850 not mergeable (CONFLICTING)
+launchpad#4851 not mergeable (CONFLICTING)
+launchpad#4852 not mergeable (CONFLICTING)
+learniq#3712 merge refused (clean): gh: Pull Request has merge conflicts (HTTP 405) 
+learniq#3721 merge refused ({
+learniq#3722 merge refused ({
+learniq#3724 merge refused ({
+learniq#3727 merge refused ({
+learniq#3728 merge refused ({
