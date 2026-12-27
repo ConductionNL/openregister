@@ -51,11 +51,7 @@ final class BaseViewNames {
 		}
 
 		foreach ($views as $view) {
-			if (is_array($view) === false || strtolower((string) ($view['type'] ?? '')) === 'form') {
-				continue;
-			}
-
-			$name = trim((string) ($view['name'] ?? ($view['title'] ?? '')));
+			$name = self::nameOf(view: $view);
 			if ($name !== '' && in_array($name, $names, true) === false) {
 				$names[] = $name;
 			}
@@ -63,4 +59,19 @@ final class BaseViewNames {
 
 		return $names;
 	}//end of()
+
+	/**
+	 * One view's name, trimmed; '' for an entry that is not a view, or a form.
+	 *
+	 * @param mixed $view One entry of the export's views.
+	 *
+	 * @return string The name, its title when it has no name, or ''.
+	 */
+	private static function nameOf(mixed $view): string {
+		if (is_array($view) === false || strtolower((string) ($view['type'] ?? '')) === 'form') {
+			return '';
+		}
+
+		return trim((string) ($view['name'] ?? ($view['title'] ?? '')));
+	}//end nameOf()
 }//end class

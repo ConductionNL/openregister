@@ -25,6 +25,7 @@ namespace OCA\OpenRegister\Controller\Support;
 use OCA\OpenRegister\Db\SchemaMapperInterface;
 use OCA\OpenRegister\Db\AuditTrailMapperInterface;
 use OCA\OpenRegister\Db\MagicMapperInterface;
+use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\RegisterMapperInterface;
 use OCA\OpenRegister\Service\Deletion\DeletionServiceBundle;
 
@@ -53,4 +54,17 @@ final class DeletedStore {
 		public readonly ?SchemaMapperInterface $schemaMapper = null,
 	) {
 	}//end __construct()
+
+	/**
+	 * The stored row of an object, deleted or not, with every column.
+	 *
+	 * @param string $uuid The id or uuid.
+	 *
+	 * @return ObjectEntity
+	 *
+	 * @spec openspec/specs/deletion-audit-trail/spec.md
+	 */
+	public function fullDeletedRow(string $uuid): ObjectEntity {
+		return $this->objectEntityMapper->find(identifier: $uuid, register: null, schema: null, includeDeleted: true);
+	}//end fullDeletedRow()
 }//end class

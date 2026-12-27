@@ -326,21 +326,34 @@ class DedupCollidedSchemasCommand extends Command {
 		}
 
 		$this->db->executeStatement(sprintf('ALTER TABLE *PREFIX*%s RENAME TO %s', $old, $new));
-
-		// The rename alone is NOT enough: every row still carries the OLD
-		// schema id in its `_schema` column, so anything filtering by
-		// schema (queries, exports, RBAC scoping) would miss them or
-		// attribute them to the register that kept the original. Verified
-		// on the larpingapp split — 139 rows sat at `_schema = 21` inside
-		// `openregister_table_8_5440` until this ran.
-		$this->db->executeStatement(
-			sprintf('UPDATE %s SET _schema = :new WHERE _schema = :old', $new),
-			['new' => (string)$newId, 'old' => (string)$schemaId]
-		);
+		$this->restampSchema(table: $new, oldId: $schemaId, newId: $newId);
 
 		// A renamed table holds its rows under a new name: the object index no longer says where they live.
 		$this->objectIndex?->markIncomplete(reason: 'table ' . $old . ' renamed to ' . $new);
 	}//end moveTable()
+
+	/**
+	 * Point every row of a renamed table at the clone's schema id.
+	 *
+	 * The rename alone is NOT enough: every row still carries the OLD
+	 * schema id in its `_schema` column, so anything filtering by
+	 * schema (queries, exports, RBAC scoping) would miss them or
+	 * attribute them to the register that kept the original. Verified
+	 * on the larpingapp split — 139 rows sat at `_schema = 21` inside
+	 * `openregister_table_8_5440` until this ran.
+	 *
+	 * @param string $table The renamed table, with its prefix placeholder.
+	 * @param int    $oldId The original schema id.
+	 * @param int    $newId The clone's schema id.
+	 *
+	 * @return void
+	 */
+	private function restampSchema(string $table, int $oldId, int $newId): void {
+		$this->db->executeStatement(
+			sprintf('UPDATE %s SET _schema = :new WHERE _schema = :old', $table),
+			['new' => (string)$newId, 'old' => (string)$oldId]
+		);
+	}//end restampSchema()
 
 	/**
 	 * Execute the command.

@@ -164,13 +164,13 @@ class TokenGrantSource implements CurrentTokenGrantInterface, ConsumerTokenGrant
 	 *
 	 * @spec openspec/specs/auth-system/spec.md#scenario-one-runaway-integration-does-not-take-the-balie-down
 	 */
-	public function refuseOverGrantLimit(?TokenGrant $grant, ?ICacheFactory $cacheFactory, int $now): void {
+	public function refuseOverGrantLimit(TokenGrant|null $grant, ICacheFactory|null $cacheFactory, int $now): void {
 		if ($grant === null || $grant->rateLimit === null || $cacheFactory === null) {
 			return;
 		}
 
 		$outcome = (new TokenGrantRateLimiter(cacheFactory: $cacheFactory))->consume(grant: $grant, now: $now);
-		if ($outcome === null || $outcome['allowed'] === true) {
+		if (self::isOverLimit(outcome: $outcome) === false) {
 			return;
 		}
 
@@ -180,6 +180,21 @@ class TokenGrantSource implements CurrentTokenGrantInterface, ConsumerTokenGrant
 			retryAfter: ($outcome['resetAt'] - $now)
 		);
 	}//end refuseOverGrantLimit()
+
+	/**
+	 * Whether a counted call is over its grant's limit.
+	 *
+	 * @param array{allowed: bool, limit: int, remaining: int, resetAt: int}|null $outcome The count, or null when nothing was counted.
+	 *
+	 * @return bool True when the call was counted and is not allowed.
+	 *
+	 * @psalm-assert-if-true array{allowed: bool, limit: int, remaining: int, resetAt: int} $outcome
+	 *
+	 * @spec openspec/specs/auth-system/spec.md#scenario-one-runaway-integration-does-not-take-the-balie-down
+	 */
+	private static function isOverLimit(array|null $outcome): bool {
+		return $outcome !== null && $outcome['allowed'] === false;
+	}//end isOverLimit()
 
 	/**
 	 * Whether a machine principal was bound for this request.
