@@ -623,6 +623,13 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	private ?MagicSearchHandler $searchHandler = null;
 
 	/**
+	 * The organisation boundary rules shared with the search handler.
+	 *
+	 * @var OrganisationBoundaryRules|null
+	 */
+	private ?OrganisationBoundaryRules $organisationBoundary = null;
+
+	/**
 	 * RBAC handler for permission filtering
 	 *
 	 * @var MagicRbacHandler|null
@@ -995,17 +1002,38 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	 * configuration `_search` also stems with on PostgreSQL
 	 * (search-dutch-language-quality).
 	 *
-	 * @return void
+	 * @return OrganisationBoundaryRules The organisation boundary rules the handler was given.
 	 */
-	private function initializeSearchHandler(): void {
+	private function initializeSearchHandler(): OrganisationBoundaryRules {
 		$this->initializeTableHandler();
-		$this->searchHandler = new MagicSearchHandler(
+		$access = $this->searchAccess();
+		$rules  = new OrganisationBoundaryRules(access: $access);
+
+		$this->organisationBoundary = $rules;
+		$this->searchHandler        = new MagicSearchHandler(
 			core: $this->searchCore(),
-			access: $this->searchAccess(),
+			access: $access,
 			columns: $this->searchColumns(),
-			settings: $this->searchSettings()
+			settings: $this->searchSettings(),
+			organisationBoundary: $rules
 		);
+
+		return $rules;
 	}//end initializeSearchHandler()
+
+	/**
+	 * The organisation boundary decisions the search handler's reads take.
+	 *
+	 * The mapper holds the same rules object it gave the search handler, so
+	 * it answers boundary questions without depending on the handler.
+	 *
+	 * @return OrganisationBoundaryRules The rules.
+	 *
+	 * @spec openspec/specs/rbac-scopes/spec.md
+	 */
+	private function organisationBoundary(): OrganisationBoundaryRules {
+		return ($this->organisationBoundary ?? $this->initializeSearchHandler());
+	}//end organisationBoundary()
 
 	/**
 	 * The connection, logger and value converters the search handler runs on.
@@ -10031,7 +10059,7 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	 */
 	#[\Override]
 	public function organisationBoundaryHasCrossOrganisationBranch(Schema $schema): bool {
-		return $this->searchHandler->getOrganisationBoundary()->organisationBoundaryHasCrossOrganisationBranch(schema: $schema);
+		return $this->organisationBoundary()->organisationBoundaryHasCrossOrganisationBranch(schema: $schema);
 	}//end organisationBoundaryHasCrossOrganisationBranch()
 
 	/**
@@ -10048,7 +10076,7 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	 */
 	#[\Override]
 	public function organisationBoundaryWaivedByRbac(Schema $schema): bool {
-		return $this->searchHandler->getOrganisationBoundary()->organisationBoundaryWaivedByRbac(schema: $schema);
+		return $this->organisationBoundary()->organisationBoundaryWaivedByRbac(schema: $schema);
 	}//end organisationBoundaryWaivedByRbac()
 
 	/**
@@ -10066,7 +10094,7 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	 */
 	#[\Override]
 	public function organisationlessRowsAdmittedByRbac(Schema $schema): bool {
-		return $this->searchHandler->getOrganisationBoundary()->organisationlessRowsAdmittedByRbac(schema: $schema);
+		return $this->organisationBoundary()->organisationlessRowsAdmittedByRbac(schema: $schema);
 	}//end organisationlessRowsAdmittedByRbac()
 
 	/**

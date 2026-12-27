@@ -2276,8 +2276,6 @@ deptrac:
         - type: directory
           value: 'lib/Service/Object/InheritFromPublicSetting[.]php$'
         - type: directory
-          value: 'lib/Service/Object/IntegrityAuditEntry[.]php$'
-        - type: directory
           value: 'lib/Service/Object/IntegrityCascadeControls[.]php$'
         - type: directory
           value: 'lib/Service/Object/IntegrityRelationIndex[.]php$'
@@ -6801,6 +6799,10 @@ deptrac:
           value: 'lib/Controller/Support/CredentialManagementGuard[.]php$'
         - type: directory
           value: 'lib/Controller/Support/CredentialMints[.]php$'
+        - type: directory
+          value: 'lib/Controller/Support/CredentialRequestParts[.]php$'
+        - type: directory
+          value: 'lib/Controller/Support/CredentialServiceParts[.]php$'
         - type: directory
           value: 'lib/Controller/Support/CredentialOauth2ControllerServices[.]php$'
         - type: directory
