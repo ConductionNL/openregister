@@ -86,21 +86,26 @@ class BulkActionRegistrationListener implements IEventListener {
 	 * @spec openspec/specs/bulk-action-jobs/spec.md
 	 */
 	private function builtIns(): array {
-		return array_values(
-			array_filter(
-				[
-					$this->editing->setProperties,
-					$this->editing->assign,
-					$this->editing->applyRule,
-					$this->sets->exportWholeSet,
-					$this->sets->exportSelection,
-					$this->sets->restore,
-					$this->sets->runAction,
-					$this->editing->transition,
-				]
-			)
-		);
+		return array_values(array_filter($this->candidates()));
 	}//end builtIns()
+
+	/**
+	 * Every built-in action slot in registration order; a slot is null when its action is not bound.
+	 *
+	 * @return array<int, BulkActionInterface|null>
+	 */
+	private function candidates(): array {
+		return [
+			$this->editing->setProperties,
+			$this->editing->assign,
+			$this->editing->applyRule,
+			$this->sets->exportWholeSet,
+			$this->sets->exportSelection,
+			$this->sets->restore,
+			$this->sets->runAction,
+			$this->editing->transition,
+		];
+	}//end candidates()
 
 	/**
 	 * Register one action; one that is refused is logged and skipped.
