@@ -352,12 +352,14 @@ use OCA\OpenRegister\Service\Sharing\AccessLinkActs;
 use OCA\OpenRegister\Service\Sharing\AccessLinkActsInterface;
 use OCA\OpenRegister\Service\Sharing\AccessLinkMintGuard;
 use OCA\OpenRegister\Service\Sharing\AccessLinkMintGuardInterface;
+use OCA\OpenRegister\Service\Sharing\DeclaredObjectLinkMint;
 use OCA\OpenRegister\Service\Sharing\AccessLinkService;
 use OCA\OpenRegister\Service\Sharing\AccessLinkServiceInterface;
 use OCA\OpenRegister\Kernel\Contracts\ObjectAccessLinksInterface;
 use OCA\OpenRegister\Service\Sharing\ObjectAccessLinks;
 use OCA\OpenRegister\Service\Sharing\AccessLinkSubject;
 use OCA\OpenRegister\Kernel\Contracts\Core\AccessLinkSubjectInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\DeclaredObjectLinkMintInterface;
 use OCA\OpenRegister\Service\Sharing\SharePrincipalDeriver;
 use OCA\OpenRegister\Service\Sharing\SharePrincipalDeriverInterface;
 use OCA\OpenRegister\Service\Survivorship\SourceRecordResolver;
@@ -701,6 +703,7 @@ final class CoreServiceBindings {
 		AccessLinkServiceInterface::class => AccessLinkService::class,
 		ObjectAccessLinksInterface::class => ObjectAccessLinks::class,
 		AccessLinkSubjectInterface::class => AccessLinkSubject::class,
+		DeclaredObjectLinkMintInterface::class => DeclaredObjectLinkMint::class,
 		SharePrincipalDeriverInterface::class => SharePrincipalDeriver::class,
 		\OCA\OpenRegister\Kernel\Contracts\Core\SharePrincipalsInterface::class => SharePrincipalDeriver::class,
 		\OCA\OpenRegister\Kernel\Contracts\Core\ShareExpiryInterface::class => \OCA\OpenRegister\Service\Federation\ShareLifetime::class,
@@ -768,6 +771,7 @@ final class CoreServiceBindings {
 		// The organisations an example set finds, creates and removes (Configuration asks).
 		\OCA\OpenRegister\Kernel\Contracts\Core\ExampleOrganisationsInterface::class => \OCA\OpenRegister\Service\ExampleSet\ExampleSetInstance::class,
 		\OCA\OpenRegister\Kernel\Contracts\Core\RevealInterface::class => \OCA\OpenRegister\Service\Rbac\ExplicitReveal::class,
+		\OCA\OpenRegister\Kernel\Contracts\Core\RetentionDeclarationCheckInterface::class => \OCA\OpenRegister\Service\Schemas\RetentionAnnotationValidator::class,
 		\OCA\OpenRegister\Kernel\Contracts\Core\RequestSecurityInterface::class => SecurityService::class,
 		\OCA\OpenRegister\Kernel\Contracts\Core\TenancyInterface::class => OrganisationService::class,
 		\OCA\OpenRegister\Kernel\Contracts\Core\TenancyActiveOrganisationInterface::class => OrganisationService::class,
@@ -777,6 +781,8 @@ final class CoreServiceBindings {
 		\OCA\OpenRegister\Kernel\Contracts\Core\SchemaLookupInterface::class => RegisterScopedSchemaResolver::class,
 		\OCA\OpenRegister\Kernel\Contracts\Core\SchemaEvolutionInterface::class => \OCA\OpenRegister\Service\Schema\SchemaEvolution::class,
 		\OCA\OpenRegister\Kernel\Contracts\Core\ApiVersionsInterface::class => \OCA\OpenRegister\Service\ApiVersion\ApiVersions::class,
+		\OCA\OpenRegister\Kernel\Contracts\Core\DeclaredGroupCollectorInterface::class => \OCA\OpenRegister\Service\Authorization\RbacGroupCollector::class,
+		\OCA\OpenRegister\Kernel\Contracts\Core\DeclaredGroupProvisionerInterface::class => \OCA\OpenRegister\Service\Authorization\GroupProvisioner::class,
 		\OCA\OpenRegister\Kernel\Contracts\Core\ProblemDetailsInterface::class => ProblemDetailsBuilder::class,
 		\OCA\OpenRegister\Kernel\Contracts\Core\ViewAlertsInterface::class => \OCA\OpenRegister\Service\View\ViewAlertDeclarations::class,
 		\OCA\OpenRegister\Kernel\Contracts\Core\DbalConnectionsInterface::class => DbalConnectionFactory::class,

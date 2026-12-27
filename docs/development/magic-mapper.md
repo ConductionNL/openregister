@@ -55,13 +55,13 @@ ObjectEntity-compatible methods added to MagicMapper for UnifiedObjectMapper int
 **Location:** 'lib/Db/MagicMapper.php'
 
 **New Methods:**
-- 'findInRegisterSchemaTable()' - Find by identifier (ID/UUID/slug/URI)
+- 'findInTable()' - Find by identifier (ID/UUID/slug/URI)
 - 'findAllInRegisterSchemaTable()' - Find all with filtering and pagination
 - 'insertObjectEntity()' - Insert ObjectEntity into magic table
 - 'updateObjectEntity()' - Update ObjectEntity in magic table
 - 'deleteObjectEntity()' - Soft/hard delete support
-- 'lockObjectEntity()' - Lock object in magic table
-- 'unlockObjectEntity()' - Unlock object in magic table
+- 'lockIn()' - Lock object in magic table
+- 'unlockIn()' - Unlock object in magic table
 
 ### 2. Configuration System
 

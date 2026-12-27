@@ -6021,38 +6021,7 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	// ==================================================================================.
 
 	/**
-	 * Find object in register+schema table by identifier (ID, UUID, slug, or URI).
-	 *
-	 * This method provides ObjectEntity compatibility for the public find() method.
-	 *
-	 * @param string|int $identifier Object identifier (ID, UUID, slug, or URI).
-	 * @param Register $register The register context.
-	 * @param Schema $schema The schema context.
-	 * @param bool $_rbac Whether to apply RBAC.
-	 * @param bool $_multitenancy Whether to apply multi-tenancy.
-	 * @param bool $includeDeleted Whether to include soft-deleted objects.
-	 *
-	 * @throws \OCP\AppFramework\Db\DoesNotExistException If object not found.
-	 * @throws \OCP\AppFramework\Db\MultipleObjectsReturnedException If multiple objects found.
-	 *
-	 * @return ObjectEntity The found object.
-	 */
-	#[\Override]
-	public function findInRegisterSchemaTable(
-		string|int $identifier,
-		Register $register,
-		Schema $schema,
-		bool $_rbac = true,
-		bool $_multitenancy = true,
-		bool $includeDeleted = false,
-	): ObjectEntity {
-		$find = new MagicIdentifierFind(identifier: $identifier, includeDeleted: $includeDeleted);
-		$table = new RegisterSchema(register: $register, schema: $schema);
-		return $this->findInTable(table: $table, find: $find, _rbac: $_rbac, _multitenancy: $_multitenancy);
-	}//end findInRegisterSchemaTable()
-
-	/**
-	 * Find an object in a register+schema table by identifier, under the same access filters as the list path (see findInRegisterSchemaTable()).
+	 * Find an object in a register+schema table by identifier, under the same access filters as the list path.
 	 *
 	 * @param RegisterSchema      $table         The register and schema whose table to search.
 	 * @param MagicIdentifierFind $find          The identifier and whether deleted objects count.
@@ -6942,7 +6911,7 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	/**
 	 * Find objects by a list of uuids within ONE register+schema table.
 	 *
-	 * The batched counterpart of {@see findInRegisterSchemaTable()}: one indexed
+	 * The batched counterpart of {@see findInTable()}: one indexed
 	 * `IN` query answers "which of these uuids already exist here" for a whole
 	 * batch, where the single-object method answers it one round trip at a time.
 	 *
@@ -10696,10 +10665,9 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 			return $change->oldEntity;
 		}
 
-		return $this->findInRegisterSchemaTable(
-			identifier: $change->entity->getUuid(),
-			register: $table->register,
-			schema: $table->schema,
+		return $this->findInTable(
+			table: $table,
+			find: new MagicIdentifierFind(identifier: $change->entity->getUuid()),
 			// Internal pre-update read of the existing row: bypass
 			// access-control filtering (authorization for the update is
 			// enforced upstream by the lock/permission guards).
@@ -11724,35 +11692,7 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	}//end uuidsSoftDeleteMetadata()
 
 	/**
-	 * Lock object in register+schema table.
-	 *
-	 * @param ObjectEntity $entity The object entity to lock.
-	 * @param Register $register The register context.
-	 * @param Schema $schema The schema context.
-	 * @param int|null $lockDuration Lock duration in seconds (null for default).
-	 * @param string|null $process What the lock was taken for.
-	 * @param string|null $runUuid Flow run taking the lock, for a run-scoped lock.
-	 *
-	 * @throws Exception If locking fails.
-	 *
-	 * @return ObjectEntity The locked object entity.
-	 */
-	#[\Override]
-	public function lockObjectEntity(
-		ObjectEntity $entity,
-		Register $register,
-		Schema $schema,
-		?int $lockDuration = null,
-		?string $process = null,
-		?string $runUuid = null,
-	): ObjectEntity {
-		$table = new RegisterSchema(register: $register, schema: $schema);
-		$lock  = new MagicObjectLock(entity: $entity, duration: $lockDuration, process: $process, runUuid: $runUuid);
-		return $this->lockIn(table: $table, lock: $lock);
-	}//end lockObjectEntity()
-
-	/**
-	 * Lock an object in its register+schema table and announce it (see lockObjectEntity()).
+	 * Lock an object in its register+schema table and announce it.
 	 *
 	 * @param RegisterSchema  $table The register and schema whose table holds the object.
 	 * @param MagicObjectLock $lock  The object and the lock terms.
@@ -11761,6 +11701,7 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	 * @throws Exception When there is no user or the object is locked by someone else.
 	 * @spec openspec/specs/object-lifecycle/spec.md
 	 */
+	#[\Override]
 	public function lockIn(RegisterSchema $table, MagicObjectLock $lock): ObjectEntity {
 		$register = $table->register;
 		$schema   = $table->schema;
@@ -11840,7 +11781,7 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	 * a signed-in user. The claim succeeds when the object is unlocked, its lock
 	 * has expired, or the same owner (and run) already holds it, and only one of
 	 * two racing claimers gets true. No RBAC check runs here: callers that act
-	 * for a person go through lockObjectEntity() and its checks.
+	 * for a person go through lockIn() and its checks.
 	 *
 	 * @param ObjectEntity   $entity  The object to lock.
 	 * @param RegisterSchema $table   The register and schema the object is stored under.
@@ -11953,32 +11894,7 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	}//end lockAttempt()
 
 	/**
-	 * Unlock object in register+schema table.
-	 *
-	 * @param ObjectEntity $entity The object entity to unlock.
-	 * @param Register $register The register context.
-	 * @param Schema $schema The schema context.
-	 * @param string|null $runUuid Flow run releasing the lock, for a run-scoped lock.
-	 * @param bool $break Release regardless of holder (administrator break-lock).
-	 *
-	 * @throws Exception If unlocking fails.
-	 *
-	 * @return ObjectEntity The unlocked object entity.
-	 */
-	#[\Override]
-	public function unlockObjectEntity(
-		ObjectEntity $entity,
-		Register $register,
-		Schema $schema,
-		?string $runUuid,
-		bool $break,
-	): ObjectEntity {
-		$table = new RegisterSchema(register: $register, schema: $schema);
-		return $this->unlockIn(table: $table, unlock: new MagicObjectUnlock(entity: $entity, runUuid: $runUuid, break: $break));
-	}//end unlockObjectEntity()
-
-	/**
-	 * Unlock an object in its register+schema table and announce it (see unlockObjectEntity()).
+	 * Unlock an object in its register+schema table and announce it.
 	 *
 	 * @param RegisterSchema    $table  The register and schema whose table holds the object.
 	 * @param MagicObjectUnlock $unlock The object, the releasing run and whether the lock is broken.
@@ -11987,6 +11903,7 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	 * @throws Exception When the object is locked by someone else and the lock is not broken.
 	 * @spec openspec/specs/object-lifecycle/spec.md
 	 */
+	#[\Override]
 	public function unlockIn(RegisterSchema $table, MagicObjectUnlock $unlock): ObjectEntity {
 		$register = $table->register;
 		$schema   = $table->schema;
@@ -13674,13 +13591,11 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	#[\Override]
 	public function findObject(MagicIdentifierFind $find, ?RegisterSchema $table=null, bool $_rbac=true, bool $_multitenancy=true): ObjectEntity {
 		if ($table !== null) {
-			$entity = $this->findInRegisterSchemaTable(
-				identifier: $find->identifier,
-				register: $table->register,
-				schema: $table->schema,
+			$entity = $this->findInTable(
+				table: $table,
+				find: new MagicIdentifierFind(identifier: $find->identifier, includeDeleted: $find->includeDeleted),
 				_rbac: $_rbac,
-				_multitenancy: $_multitenancy,
-				includeDeleted: $find->includeDeleted
+				_multitenancy: $_multitenancy
 			);
 			$entity->setSource('orm');
 			return $entity;
@@ -15082,11 +14997,9 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	#[\Override]
 	public function lockObject(string $uuid, ?int $lockDuration = null): array {
 		$result = $this->findAcrossAllSources(identifier: $uuid, _multitenancy: false, _rbac: false);
-		$locked = $this->lockObjectEntity(
-			entity: $result['object'],
-			register: $result['register'],
-			schema: $result['schema'],
-			lockDuration: $lockDuration
+		$locked = $this->lockIn(
+			table: new RegisterSchema(register: $result['register'], schema: $result['schema']),
+			lock: new MagicObjectLock(entity: $result['object'], duration: $lockDuration)
 		);
 
 		return ['locked' => $locked->getLocked(), 'uuid' => $uuid];
@@ -15110,7 +15023,7 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 		$register = $result['register'];
 		$schema = $result['schema'];
 
-		$this->unlockObjectEntity(entity: $entity, register: $register, schema: $schema, runUuid: null, break: false);
+		$this->unlockIn(table: new RegisterSchema(register: $register, schema: $schema), unlock: new MagicObjectUnlock(entity: $entity, runUuid: null, break: false));
 
 		return true;
 	}//end unlockObject()
@@ -16896,20 +16809,38 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	 * @return array{registerId: mixed, schemaId: mixed, schemaIds: mixed, registerIds: mixed}
 	 */
 	private function paginatedSearchScope(array $searchQuery): array {
-		$schemaId  = $searchQuery['@self']['schema'] ?? $searchQuery['_schema'] ?? $searchQuery['schema'] ?? null;
-		$schemaIds = $searchQuery['@self']['schemas'] ?? $searchQuery['_schemas'] ?? null;
+		$schemaId  = $this->scopeValue(query: $searchQuery, key: 'schema', fallbacks: ['_schema', 'schema']);
+		$schemaIds = $this->scopeValue(query: $searchQuery, key: 'schemas', fallbacks: ['_schemas']);
 		if (is_array($schemaId) === true && count($schemaId) > 0) {
 			$schemaIds = $schemaId;
 			$schemaId  = null;
 		}
 
 		return [
-			'registerId'  => ($searchQuery['@self']['register'] ?? $searchQuery['_register'] ?? $searchQuery['register'] ?? null),
+			'registerId'  => $this->scopeValue(query: $searchQuery, key: 'register', fallbacks: ['_register', 'register']),
 			'schemaId'    => $schemaId,
 			'schemaIds'   => $schemaIds,
-			'registerIds' => ($searchQuery['@self']['registers'] ?? $searchQuery['_registers'] ?? null),
+			'registerIds' => $this->scopeValue(query: $searchQuery, key: 'registers', fallbacks: ['_registers']),
 		];
 	}//end paginatedSearchScope()
+
+	/**
+	 * A scope value of a search query: its `@self` entry, else the first fallback key it carries.
+	 *
+	 * @param array<string, mixed> $query     The search query.
+	 * @param string               $key       The key inside `@self`.
+	 * @param array<int, string>   $fallbacks The top-level keys to try next, in order.
+	 *
+	 * @return mixed The value, or null when none is set.
+	 */
+	private function scopeValue(array $query, string $key, array $fallbacks): mixed {
+		$value = ($query['@self'][$key] ?? null);
+		foreach ($fallbacks as $fallback) {
+			$value ??= ($query[$fallback] ?? null);
+		}
+
+		return $value;
+	}//end scopeValue()
 
 	/**
 	 * The registers a multi-schema search is limited to: the register list, else the
