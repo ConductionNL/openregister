@@ -657,3 +657,4 @@ pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present
 - 2026-12-27T02:25:29Z jc-6 run-end 24m reason:other: ladder worked to the cleanup streams, remaining stories need long builds; context kept for next run stories:ConductionNL/openregister#17993,ConductionNL/openregister#17989,ConductionNL/dossiq#10354
 2026-12-27T02:24:47Z jc-1 start
 pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
+2026-12-27T02:31:45Z jc-2 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
