@@ -71,22 +71,30 @@ final class HmacSecretMatch {
 	 * @return string|null
 	 */
 	private function decodedGiven(HmacSignature $signature): ?string {
-		$given = trim($signature->given);
-		if ($given === '') {
-			return null;
-		}
-
-		$decoded = match ($signature->scheme->encoding) {
-			'hex' => self::fromHex(value: $given),
-			'base64' => base64_decode($given, true),
-			default => false,
-		};
+		$decoded = self::decoded(encoding: $signature->scheme->encoding, given: trim($signature->given));
 		if ($decoded === false || $decoded === '') {
 			return null;
 		}
 
 		return $decoded;
 	}//end decodedGiven()
+
+	/**
+	 * The given value decoded from the encoding, false when the encoding is unknown or the value
+	 * is not validly encoded. An empty value decodes to false or to an empty string.
+	 *
+	 * @param string $encoding The signature scheme's encoding: hex or base64.
+	 * @param string $given    The claimed signature, trimmed.
+	 *
+	 * @return string|false
+	 */
+	private static function decoded(string $encoding, string $given): string|false {
+		return match ($encoding) {
+			'hex' => self::fromHex(value: $given),
+			'base64' => base64_decode($given, true),
+			default => false,
+		};
+	}//end decoded()
 
 	/**
 	 * Hex to bytes, false when the value is not hex.
@@ -113,7 +121,7 @@ final class HmacSecretMatch {
 	 */
 	private function keysOf(string $selector, #[SensitiveParameter] string $stored): array {
 		if ($selector === HmacSignature::SELECT_PLAIN) {
-			return array_values(array_filter([$stored], static fn (string $key): bool => $key !== ''));
+			return self::nonEmptyStrings(values: [$stored]);
 		}
 
 		$document = json_decode($stored, true);
@@ -121,13 +129,37 @@ final class HmacSecretMatch {
 			return [];
 		}
 
-		$candidates = [];
+		return self::nonEmptyStrings(values: self::candidatesIn(selector: $selector, document: $document));
+	}//end keysOf()
+
+	/**
+	 * The values a JSON selector picks out of the decoded stored secret, before filtering.
+	 *
+	 * @param string               $selector The secret selector of the signature's scheme.
+	 * @param array<array-key,mixed> $document The stored secret decoded as JSON.
+	 *
+	 * @return list<mixed>
+	 */
+	private static function candidatesIn(string $selector, #[SensitiveParameter] array $document): array {
 		if ($selector === HmacSignature::SELECT_ANY_JSON_VALUE) {
-			$candidates = array_values($document);
-		} elseif (HmacSignature::isKnownSelector(selector: $selector) === true) {
-			$candidates = [($document[trim(substr($selector, strlen(HmacSignature::SELECT_JSON_MEMBER)))] ?? null)];
+			return array_values($document);
 		}
 
-		return array_values(array_filter($candidates, static fn (mixed $key): bool => is_string($key) === true && $key !== ''));
-	}//end keysOf()
+		if (HmacSignature::isKnownSelector(selector: $selector) === true) {
+			return [($document[trim(substr($selector, strlen(HmacSignature::SELECT_JSON_MEMBER)))] ?? null)];
+		}
+
+		return [];
+	}//end candidatesIn()
+
+	/**
+	 * The values that are non-empty strings, in order.
+	 *
+	 * @param array<array-key,mixed> $values The candidate keys.
+	 *
+	 * @return list<string>
+	 */
+	private static function nonEmptyStrings(#[SensitiveParameter] array $values): array {
+		return array_values(array_filter($values, static fn (mixed $key): bool => is_string($key) === true && $key !== ''));
+	}//end nonEmptyStrings()
 }//end class
