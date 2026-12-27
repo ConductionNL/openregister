@@ -146,6 +146,23 @@ class Version1Date20260901120000Test extends TestCase {
 		$this->assertSame($schema, $migration->changeSchema($this->createMock(IOutput::class), static fn (): ISchemaWrapper => $schema, []));
 	}//end testChangeSchemaIsANoOpWhenEverythingExists()
 
+	public function testChangeSchemaLeavesAbsentRunAndStepTablesAlone(): void {
+		$created = [];
+		$schema  = $this->createMock(ISchemaWrapper::class);
+		$schema->method('hasTable')->willReturn(false);
+		$schema->method('createTable')->willReturnCallback(
+			function (string $name) use (&$created): MockObject {
+				$created[] = $name;
+				return $this->emptyTable();
+			}
+		);
+		$schema->expects($this->never())->method('getTable');
+
+		$migration = new Version1Date20260901120000($this->db);
+		$this->assertSame($schema, $migration->changeSchema($this->createMock(IOutput::class), static fn (): ISchemaWrapper => $schema, []));
+		$this->assertSame(['openregister_flow_claims', 'openregister_flow_streams'], $created);
+	}//end testChangeSchemaLeavesAbsentRunAndStepTablesAlone()
+
 	public function testBackFillSeedsOneStreamPerMarkedPlaceAndStampsSteps(): void {
 		// One in-flight run with two marked places and no streams yet; its
 		// highest step sequence is 4, so the streams continue from 5.
