@@ -3,7 +3,7 @@
 /**
  * OpenRegister UniqueLangConstraint
  *
- * sh:uniqueLang: no language tag twice among the value nodes.
+ * Component sh:uniqueLang: no language tag twice among the value nodes.
  *
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
@@ -29,7 +29,8 @@ use EasyRdf\Literal;
 use EasyRdf\Resource;
 
 /**
- * `sh:uniqueLang true`: one result, without a value, for each language tag that two or more literal value nodes share (compared case-insensitively).
+ * `sh:uniqueLang true`: one result, without a value, for each language tag
+ * that two or more literal value nodes share (compared case-insensitively).
  *
  * @spec openspec/changes/shacl-validation/tasks.md#task-2.4
  */

@@ -63,7 +63,7 @@ final class TargetResolver {
 	 * @param Graph    $shapes The shapes graph.
 	 * @param Resource $shape  The shape.
 	 *
-	 * @return array{class: array<int, string>, node: array<int, array<string, string>>, subjectsOf: array<int, string>, objectsOf: array<int, string>, deactivated: bool, severity: string}
+	 * @return array<string, mixed> `class`, `node`, `subjectsOf`, `objectsOf`, `deactivated`, `severity`.
 	 */
 	public function targets(Graph $shapes, Resource $shape): array {
 		$classes = $this->uris(values: $shapes->all($shape, '<'.self::SH.'targetClass>'));
@@ -73,6 +73,10 @@ final class TargetResolver {
 
 		$severity = $shapes->get($shape, '<'.self::SH.'severity>');
 		$off      = $shapes->get($shape, '<'.self::SH.'deactivated>');
+		$level    = self::VIOLATION;
+		if ($severity instanceof Resource) {
+			$level = $severity->getUri();
+		}
 
 		return [
 			'class'       => $this->withSubclasses(shapes: $shapes, classes: $classes),
@@ -80,7 +84,7 @@ final class TargetResolver {
 			'subjectsOf'  => $this->uris(values: $shapes->all($shape, '<'.self::SH.'targetSubjectsOf>')),
 			'objectsOf'   => $this->uris(values: $shapes->all($shape, '<'.self::SH.'targetObjectsOf>')),
 			'deactivated' => ($off instanceof Literal && $off->getValue() === true),
-			'severity'    => ($severity instanceof Resource) ? $severity->getUri() : self::VIOLATION,
+			'severity'    => $level,
 		];
 	}//end targets()
 

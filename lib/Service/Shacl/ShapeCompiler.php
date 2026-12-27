@@ -92,14 +92,20 @@ final class ShapeCompiler {
 	 * @return array<string, mixed>
 	 */
 	private function shape(Graph $shapes, Resource $shape, array $properties): array {
-		$path = $shapes->get($shape, '<'.self::SH.'path>');
+		$path     = $shapes->get($shape, '<'.self::SH.'path>');
+		$compiled = null;
+		if ($path instanceof Resource) {
+			$compiled = $this->paths->compile(shapes: $shapes, node: $path);
+		}
+
+		$nested = array_filter($properties, static fn ($node): bool => $node instanceof Resource);
 
 		return [
 			'id'          => $shape->getUri(),
 			'targets'     => $this->targets->targets(shapes: $shapes, shape: $shape),
-			'path'        => ($path instanceof Resource) ? $this->paths->compile(shapes: $shapes, node: $path) : null,
+			'path'        => $compiled,
 			'constraints' => $this->registry->declaredBy(shapes: $shapes, shape: $shape),
-			'properties'  => array_values(array_map(static fn (Resource $node): string => $node->getUri(), array_filter($properties, static fn ($node): bool => $node instanceof Resource))),
+			'properties'  => array_values(array_map(static fn (Resource $node): string => $node->getUri(), $nested)),
 		];
 	}//end shape()
 

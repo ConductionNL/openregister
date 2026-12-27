@@ -3,7 +3,7 @@
 /**
  * OpenRegister DatatypeConstraint
  *
- * sh:datatype: each value node is a well-formed literal of the datatype.
+ * Component sh:datatype: each value node is a well-formed literal of the datatype.
  *
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V.

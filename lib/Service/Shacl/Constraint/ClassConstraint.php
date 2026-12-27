@@ -3,7 +3,7 @@
 /**
  * OpenRegister ClassConstraint
  *
- * sh:class: each value node is an instance of the class.
+ * Component sh:class: each value node is an instance of the class.
  *
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V.

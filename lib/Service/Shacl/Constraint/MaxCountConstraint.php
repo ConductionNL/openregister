@@ -3,7 +3,7 @@
 /**
  * OpenRegister MaxCountConstraint
  *
- * sh:maxCount: the number of value nodes.
+ * Component sh:maxCount: the number of value nodes.
  *
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V.

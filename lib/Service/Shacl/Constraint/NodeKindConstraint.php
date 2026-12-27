@@ -3,7 +3,7 @@
 /**
  * OpenRegister NodeKindConstraint
  *
- * sh:nodeKind: each value node is of the declared kind.
+ * Component sh:nodeKind: each value node is of the declared kind.
  *
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
@@ -29,7 +29,8 @@ use EasyRdf\Literal;
 use EasyRdf\Resource;
 
 /**
- * `sh:nodeKind`: a value node that is not of the declared kind (blank node, IRI, literal or one of their three pairs) is a result.
+ * `sh:nodeKind`: a value node that is not of the declared kind (blank node,
+ * IRI, literal or one of their three pairs) is a result.
  *
  * @spec openspec/changes/shacl-validation/tasks.md#task-2.4
  */

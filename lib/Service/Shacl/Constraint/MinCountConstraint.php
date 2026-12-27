@@ -3,7 +3,7 @@
 /**
  * OpenRegister MinCountConstraint
  *
- * sh:minCount: the number of value nodes.
+ * Component sh:minCount: the number of value nodes.
  *
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V.

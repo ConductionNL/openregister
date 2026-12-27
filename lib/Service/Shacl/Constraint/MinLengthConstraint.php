@@ -3,7 +3,7 @@
 /**
  * OpenRegister MinLengthConstraint
  *
- * sh:minLength: the length of each value node.
+ * Component sh:minLength: the length of each value node.
  *
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V.

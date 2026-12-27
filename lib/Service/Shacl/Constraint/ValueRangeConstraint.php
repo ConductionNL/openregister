@@ -3,7 +3,7 @@
 /**
  * OpenRegister ValueRangeConstraint
  *
- * sh:minExclusive, sh:minInclusive, sh:maxExclusive and sh:maxInclusive.
+ * Component sh:minExclusive, sh:minInclusive, sh:maxExclusive and sh:maxInclusive.
  *
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V.

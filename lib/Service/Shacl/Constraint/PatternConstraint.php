@@ -3,7 +3,7 @@
 /**
  * OpenRegister PatternConstraint
  *
- * sh:pattern with sh:flags: each value node matches.
+ * Component sh:pattern with sh:flags: each value node matches.
  *
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
@@ -31,7 +31,10 @@ use OCA\OpenRegister\Service\Shacl\PatternTranslator;
 use OCA\OpenRegister\Service\Shacl\UnsupportedPatternException;
 
 /**
- * `sh:pattern`: a value node whose text the pattern does not match, or a blank node, is a result. The pattern is translated by PatternTranslator; one that cannot be translated was refused at attach time, and should it reach here every value node is a result, so the check fails closed.
+ * `sh:pattern`: a value node whose text the pattern does not match, or a
+ * blank node, is a result. The pattern is translated by PatternTranslator;
+ * one that cannot be translated was refused at attach time, and should it
+ * reach here every value node is a result, so the check fails closed.
  *
  * @spec openspec/changes/shacl-validation/tasks.md#task-2.4
  */

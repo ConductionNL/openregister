@@ -3,7 +3,7 @@
 /**
  * OpenRegister LanguageInConstraint
  *
- * sh:languageIn: each value node has one of the listed languages.
+ * Component sh:languageIn: each value node has one of the listed languages.
  *
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
