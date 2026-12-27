@@ -170,3 +170,4 @@ pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present
 - 2026-12-27T17:35:11Z cc-6 run-end 33m reason:other: review queue claimed by siblings, session wrapped after one coverage slice and three reviews stories:ConductionNL/larpinq#1453
 2026-12-27T17:35:16Z cc-3 end launchpad#4810,launchpad#4672 slices: PRs 4907, 4909 (refactoring), 4910-4913 (coverage); 10 reviews posted (all APPROVE)
 - 2026-12-27T17:35:16Z cc-3 run-end 40m reason:other: nothing left in the review queue and the remaining stories were claimed or too large for the minutes left stories:ConductionNL/launchpad#4810,ConductionNL/launchpad#4672
+2026-12-27T17:39:58Z cc-1 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
