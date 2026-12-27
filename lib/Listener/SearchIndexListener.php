@@ -75,6 +75,18 @@ class SearchIndexListener implements IEventListener {
 			return;
 		}
 
+		$this->apply(event: $event, object: $object);
+	}//end handle()
+
+	/**
+	 * Remove a deleted object from the index, or write any other; a failure is logged for the next sync.
+	 *
+	 * @param Event        $event  The event.
+	 * @param ObjectEntity $object The written object.
+	 *
+	 * @return void
+	 */
+	private function apply(Event $event, ObjectEntity $object): void {
 		$uuid = (string)$object->getUuid();
 		try {
 			if ($event instanceof ObjectDeletedEvent) {
@@ -89,7 +101,7 @@ class SearchIndexListener implements IEventListener {
 				['uuid' => $uuid, 'error' => $e->getMessage()]
 			);
 		}
-	}//end handle()
+	}//end apply()
 
 	/**
 	 * The written object to index: null for another event, when the index is off, or when the object has no uuid.
