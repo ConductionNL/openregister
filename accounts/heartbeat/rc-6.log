@@ -177,3 +177,7 @@ pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=prese
 - 2026-12-27T12:51:08Z rc-6 run-end 40m reason:other: ladder worked, review queue empty, eleven coverage slices opened and the clock budget used stories:ConductionNL/larpinq#1453
 - 2026-12-27T12:53:33Z rc-6 end additional reviews approved: planninq 1823, 1824; larpinq#1531 accepted
 - 2026-12-27T12:53:33Z rc-6 run-end 43m reason:other: review queue empty after the last review; eleven coverage slices opened and 19 reviews posted stories:ConductionNL/larpinq#1453
+2026-12-27T21:03:10Z rc-6 start
+- pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-27T21:08:33Z rc-6 end ConductionNL/keepiq#2458 two coverage slices PR #2680 #2681; openregister#17036 released to in-review; closing dd-2's draft #18627 was refused by the safety check, not done
+- 2026-12-27T21:08:33Z rc-6 run-end 36m reason:other: tool-limit after a refused action, coverage slices done stories:ConductionNL/keepiq#2458,ConductionNL/openregister#17036
