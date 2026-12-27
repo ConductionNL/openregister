@@ -94,19 +94,37 @@ final class AuditSettingsSection {
 	 * @SuppressWarnings(PHPMD.StaticAccess) AdministrativeRetentionPeriod is a stateless helper over its arguments; there is nothing to inject.
 	 */
 	public function submittedRetention($audit): ?string {
-		if (is_array($audit) === false || array_key_exists('administrativeRetention', $audit) === false || $audit['administrativeRetention'] === null) {
+		$submitted = self::retentionField(audit: $audit);
+		if ($submitted === null) {
 			return null;
 		}
 
-		if (is_string($audit['administrativeRetention']) === false) {
+		if (is_string($submitted) === false) {
 			throw new InvalidArgumentException('The administrative audit retention must be an ISO 8601 duration such as P10Y.');
 		}
 
-		$period = trim($audit['administrativeRetention']);
+		$period = trim($submitted);
 		AdministrativeRetentionPeriod::interval(period: $period);
 
 		return $period;
 	}//end submittedRetention()
+
+	/**
+	 * The submitted `administrativeRetention` value, or null when the audit section or the key is absent.
+	 *
+	 * @param mixed $audit The submitted `audit` section.
+	 *
+	 * @return mixed
+	 *
+	 * @spec openspec/specs/audit-trail-immutable/spec.md#requirement-the-one-trail-separates-administrative-from-domain-history-req-hsa-011
+	 */
+	private static function retentionField(mixed $audit): mixed {
+		if (is_array($audit) === false) {
+			return null;
+		}
+
+		return ($audit['administrativeRetention'] ?? null);
+	}//end retentionField()
 
 	/**
 	 * Store a validated administrative retention period; null stores nothing.
