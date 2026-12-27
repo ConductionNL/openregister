@@ -176,19 +176,7 @@ class OrganisationMapper extends QBMapper implements OrganisationMapperInterface
 	 */
 	#[\Override]
 	public function update(Entity $entity): Entity {
-		// The stored row, found by database ID (not UUID) so a changed UUID still resolves.
-		$oldEntity = null;
-		if ($entity->getId() !== null) {
-			try {
-				$qb = $this->db->getQueryBuilder();
-				$qb->select('*')
-					->from($this->getTableName())
-					->where($qb->expr()->eq('id', $qb->createNamedParameter($entity->getId(), IQueryBuilder::PARAM_INT)));
-				$oldEntity = $this->findEntity(query: $qb);
-			} catch (DoesNotExistException $e) {
-				$oldEntity = null;
-			}
-		}
+		$oldEntity = $this->storedById(entity: $entity);
 
 		if ($entity instanceof Organisation) {
 			$entity->setUpdated(new DateTime());
@@ -203,6 +191,31 @@ class OrganisationMapper extends QBMapper implements OrganisationMapperInterface
 
 		return $entity;
 	}//end update()
+
+	/**
+	 * The stored row of an organisation about to be updated, for the update event.
+	 *
+	 * Found by database ID (not UUID), so a changed UUID still resolves.
+	 *
+	 * @param Entity $entity The organisation being updated.
+	 *
+	 * @return Entity|null The stored organisation, or null when it has no ID or no row.
+	 */
+	private function storedById(Entity $entity): ?Entity {
+		if ($entity->getId() === null) {
+			return null;
+		}
+
+		$qb = $this->db->getQueryBuilder();
+		$qb->select('*')
+			->from($this->getTableName())
+			->where($qb->expr()->eq('id', $qb->createNamedParameter($entity->getId(), IQueryBuilder::PARAM_INT)));
+		try {
+			return $this->findEntity(query: $qb);
+		} catch (DoesNotExistException $e) {
+			return null;
+		}
+	}//end storedById()
 
 
 	/**
@@ -287,14 +300,24 @@ class OrganisationMapper extends QBMapper implements OrganisationMapperInterface
 				$qb->expr()->in('uuid', $qb->createNamedParameter($uuids, IQueryBuilder::PARAM_STR_ARRAY))
 			);
 
+		return self::keyedByUuid(result: $qb->executeQuery());
+	}//end findMultipleByUuid()
+
+	/**
+	 * The organisations of a query result, keyed by UUID.
+	 *
+	 * @param \OCP\DB\IResult $result The query result.
+	 *
+	 * @return array<string, Organisation> The organisations.
+	 */
+	private static function keyedByUuid(\OCP\DB\IResult $result): array {
 		$organisations = [];
-		$result = $qb->executeQuery();
 		while (($row = $result->fetch()) !== false) {
 			$organisations[$row['uuid']] = (new Organisation())->fromRow($row);
 		}
 
 		return $organisations;
-	}//end findMultipleByUuid()
+	}//end keyedByUuid()
 
 
 	/**
