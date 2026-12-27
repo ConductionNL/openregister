@@ -54,6 +54,7 @@ use Psr\Log\LoggerInterface;
  * @uses   \OCA\OpenRegister\Kernel\Contracts\ListQuery
  * @uses   \OCA\OpenRegister\Kernel\Contracts\Core\EventSchemaLookup
  * @uses   \OCA\OpenRegister\Service\Schemas\RequiredWhenDeclaration
+ * @uses   \OCA\OpenRegister\Service\Schemas\RequiredWhenRefusals
  *
  * @spec openspec/specs/object-lifecycle/spec.md
  */
