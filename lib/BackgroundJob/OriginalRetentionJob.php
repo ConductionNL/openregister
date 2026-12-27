@@ -148,23 +148,37 @@ class OriginalRetentionJob extends TimedJob {
 			return ['outcome' => 'gone', 'entry' => $entry];
 		}
 
+		return $this->deleteOriginal(row: $row, file: $file, object: $object, now: $now);
+	}//end handle()
+
+	/**
+	 * Delete one original that is due, then audit it and close its custody row.
+	 *
+	 * A failed delete leaves the row scheduled, so the next run tries again.
+	 *
+	 * @param OriginalCustody   $row    The custody row.
+	 * @param File              $file   The original file.
+	 * @param ObjectEntity|null $object The object, or null when it could not be read.
+	 * @param DateTime          $now    The run's moment.
+	 *
+	 * @return array{outcome: string, entry: array<string, int|string>}
+	 */
+	private function deleteOriginal(OriginalCustody $row, File $file, ?ObjectEntity $object, DateTime $now): array {
+		$entry = ['originalFileId' => $row->getOriginalFileId()];
 		try {
 			$deleted = $this->writes->deleter->deleteFile(file: $file, object: $object);
 		} catch (Throwable $error) {
-			$deleted = false;
-			$entry['error'] = $error->getMessage();
+			return ['outcome' => 'failed', 'entry' => $entry + ['error' => $error->getMessage()]];
 		}
 
 		if ($deleted === false) {
-			// Left scheduled: the next run tries again.
 			return ['outcome' => 'failed', 'entry' => $entry];
 		}
 
 		$this->writeAudit(row: $row, object: $object);
 		$this->close(row: $row, status: OriginalCustody::STATUS_DELETED, now: $now, reason: null);
-
 		return ['outcome' => 'deleted', 'entry' => $entry];
-	}//end handle()
+	}//end deleteOriginal()
 
 	/**
 	 * The object the original belongs to, or null when it cannot be read.
