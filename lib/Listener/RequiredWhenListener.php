@@ -151,11 +151,7 @@ class RequiredWhenListener implements IEventListener {
 	private function refusalsOf(ObjectEntity $object, array $data): array {
 		$refusals = [];
 		foreach ($this->propertiesOf(object: $object) as $name => $property) {
-			if (is_array($property) === false) {
-				continue;
-			}
-
-			$declaration = RequiredWhenDeclaration::fromProperty(property: $property, path: '/' . $name);
+			$declaration = self::declarationOf(name: $name, property: $property);
 			if ($declaration === null || $declaration->holds(data: $data) === false) {
 				continue;
 			}
@@ -167,6 +163,24 @@ class RequiredWhenListener implements IEventListener {
 
 		return $refusals;
 	}//end refusalsOf()
+
+	/**
+	 * A property's requiredWhen declaration, or null when it declares none or is not a property.
+	 *
+	 * @param int|string $name     The property name.
+	 * @param mixed      $property The property definition.
+	 *
+	 * @return RequiredWhenDeclaration|null
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) `fromProperty()` is the declaration's named constructor.
+	 */
+	private static function declarationOf(int|string $name, mixed $property): ?RequiredWhenDeclaration {
+		if (is_array($property) === false) {
+			return null;
+		}
+
+		return RequiredWhenDeclaration::fromProperty(property: $property, path: '/' . $name);
+	}//end declarationOf()
 
 	/**
 	 * The schema's properties, or none when the object names no schema.
