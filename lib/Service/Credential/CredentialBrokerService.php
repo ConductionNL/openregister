@@ -440,38 +440,59 @@ class CredentialBrokerService implements CredentialBrokerInterface, CredentialBr
 	 * @spec openspec/specs/credential-broker/spec.md#requirement-a-client-credentials-provider-exchanges-its-secret-for-a-token-before-the-call
 	 */
 	private function exchangedToken(BrokerCallRun $run): string {
-		$exchange = $this->outbound->tokens->clientCredentials;
-		$block    = ($run->provider['tokenExchange'] ?? null);
-		if ($exchange === null || is_array($block) === false) {
+		$arguments = $this->exchangeArguments(run: $run);
+		$exchange  = $this->outbound->tokens->clientCredentials;
+		if ($run->freshToken === true) {
+			$run->tokenFromCache = false;
+			return $exchange->freshAccessToken(...$arguments)['token'];
+		}
+
+		$answer = $exchange->accessToken(...$arguments);
+		$run->tokenFromCache = $answer['cached'];
+
+		return $answer['token'];
+	}//end exchangedToken()
+
+	/**
+	 * The named arguments of a client-credentials token exchange for an admitted call.
+	 *
+	 * @param BrokerCallRun $run The admitted call.
+	 *
+	 * @return array{exchange: array, credentialId: string, clientId: string, clientSecret: string} The exchange's arguments.
+	 *
+	 * @throws CredentialAccessDeniedException When the exchange is unavailable or the credential lacks a client id or secret.
+	 */
+	private function exchangeArguments(BrokerCallRun $run): array {
+		$block = ($run->provider['tokenExchange'] ?? null);
+		if ($this->outbound->tokens->clientCredentials === null || is_array($block) === false) {
 			$this->deny(reason: 'client-credentials provider has no usable token exchange', credentialId: $run->credentialId);
 		}
 
+		return [
+			'exchange'     => $block,
+			'credentialId' => $run->credentialId,
+			'clientSecret' => $this->clientSecretOf(run: $run),
+			'clientId'     => $this->clientIdOf(run: $run),
+		];
+	}//end exchangeArguments()
+
+	/**
+	 * The stored client secret of a client-credentials credential, which must have one.
+	 *
+	 * @param BrokerCallRun $run The admitted call.
+	 *
+	 * @return string The client secret.
+	 *
+	 * @throws CredentialAccessDeniedException When no client secret is stored.
+	 */
+	private function clientSecretOf(BrokerCallRun $run): string {
 		$secret = $this->secretOf(credentialId: $run->credentialId, scope: $run->scope, data: $run->data);
 		if ($secret === null || $secret === '') {
 			$this->deny(reason: 'no client secret stored for credential', credentialId: $run->credentialId);
 		}
 
-		$clientId = $this->clientIdOf(run: $run);
-		if ($run->freshToken === true) {
-			$run->tokenFromCache = false;
-			return $exchange->freshAccessToken(
-				exchange: $block,
-				credentialId: $run->credentialId,
-				clientId: $clientId,
-				clientSecret: (string)$secret
-			)['token'];
-		}
-
-		$answer = $exchange->accessToken(
-			exchange: $block,
-			credentialId: $run->credentialId,
-			clientId: $clientId,
-			clientSecret: (string)$secret
-		);
-		$run->tokenFromCache = $answer['cached'];
-
-		return $answer['token'];
-	}//end exchangedToken()
+		return (string)$secret;
+	}//end clientSecretOf()
 
 	/**
 	 * The client id of a client-credentials credential.
