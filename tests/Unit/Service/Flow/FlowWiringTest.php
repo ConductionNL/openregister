@@ -513,6 +513,7 @@ final class FlowWiringTest extends TestCase {
 				\OCA\OpenRegister\Kernel\Contracts\LifecycleOffEdgeMarksInterface::class => \OCA\OpenRegister\Service\Lifecycle\LifecycleOffEdgeMarks::class,
 				\OCA\OpenRegister\Kernel\Contracts\Processes\LifecycleTransientInputsInterface::class => \OCA\OpenRegister\Service\Lifecycle\LifecycleTransientInputs::class,
 				\OCA\OpenRegister\Kernel\Contracts\LifecycleActionsInterface::class => TransitionEngine::class,
+				\OCA\OpenRegister\Service\Lifecycle\TransitionEngineInterface::class => TransitionEngine::class,
 				ExpressionDefaultsInterface::class         => ExpressionDefaults::class,
 				RunnableActionsInterface::class            => ObjectActionList::class,
 				BulkRowRefusalsInterface::class            => DecisionTableBulkGuard::class,

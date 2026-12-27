@@ -108,7 +108,25 @@ class VtodoCalendarLocator implements VtodoCalendarCheckInterface {
 		}
 
 		$principal = 'principals/users/' . $uid;
-		$taken     = array_map(
+		$uri       = $this->freeUri(principal: $principal);
+		$this->calDavBackend->createCalendar($principal, $uri, [
+			'{DAV:}displayname' => $name,
+			// CalDavBackend's internal spelling of the component set, so no Sabre property object is needed.
+			'components' => 'VTODO',
+		]);
+
+		return $this->forUser(uid: $uid) + ['created' => true];
+	}//end ensureForUser()
+
+	/**
+	 * The first calendar uri the user does not have yet: the new-list uri, then that uri with -2, -3 and so on.
+	 *
+	 * @param string $principal The user's principal uri.
+	 *
+	 * @return string
+	 */
+	private function freeUri(string $principal): string {
+		$taken  = array_map(
 			static fn (array $calendar): string => (string)($calendar['uri'] ?? ''),
 			$this->calDavBackend->getCalendarsForUser($principal)
 		);
@@ -118,18 +136,8 @@ class VtodoCalendarLocator implements VtodoCalendarCheckInterface {
 			$uri = self::NEW_LIST_URI . '-' . $suffix++;
 		}
 
-		$this->calDavBackend->createCalendar(
-			$principal,
-			$uri,
-			[
-				'{DAV:}displayname' => $name,
-				// CalDavBackend's internal spelling of the component set, so no Sabre property object is needed.
-				'components' => 'VTODO',
-			]
-		);
-
-		return $this->forUser(uid: $uid) + ['created' => true];
-	}//end ensureForUser()
+		return $uri;
+	}//end freeUri()
 
 	/**
 	 * Whether a supported-calendar-component-set value names VTODO.

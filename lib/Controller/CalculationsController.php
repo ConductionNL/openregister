@@ -30,8 +30,8 @@ use OCA\OpenRegister\Controller\Support\CalculationsControllerServices;
 use OCA\OpenRegister\Db\MagicMapper\MagicTableRowReaderInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Schema;
-use OCA\OpenRegister\Db\SchemaCatalogInterface;
 use OCA\OpenRegister\Kernel\Contracts\AppIdentity;
+use OCA\OpenRegister\Kernel\Contracts\Core\RegisterSchemaCatalogInterface;
 use OCA\OpenRegister\Service\Calculation\CalculationTrialServiceInterface;
 use OCA\OpenRegister\Service\Calculation\OperatorCatalogueInterface;
 use OCA\OpenRegister\Service\Calculation\TrialObject;
@@ -63,9 +63,9 @@ class CalculationsController extends Controller {
 	/**
 	 * Register and schema lookups, each scoped to the caller by RBAC and tenancy.
 	 *
-	 * @var SchemaCatalogInterface
+	 * @var RegisterSchemaCatalogInterface
 	 */
-	private readonly SchemaCatalogInterface $schemaCatalog;
+	private readonly RegisterSchemaCatalogInterface $schemaCatalog;
 
 	/**
 	 * Object lookup, scoped to the caller by RBAC and tenancy.

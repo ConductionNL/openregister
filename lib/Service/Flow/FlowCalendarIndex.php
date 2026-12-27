@@ -156,10 +156,7 @@ class FlowCalendarIndex {
 		$existing = $this->moments->findMoment(flowUuid: $placement->flowUuid(), nodeId: $placement->nodeId(), objectUuid: $placement->objectUuid);
 		$due = $this->due->dueAt(placement: $placement);
 		if ($due === null) {
-			if ($existing !== null) {
-				$this->moments->delete($existing);
-			}
-
+			$this->forget(moment: $existing);
 			return;
 		}
 
@@ -171,6 +168,19 @@ class FlowCalendarIndex {
 
 		$this->move(moment: $existing, wanted: $wanted);
 	}//end place()
+
+	/**
+	 * Remove a moment that is no longer due, when there is one.
+	 *
+	 * @param FlowMoment|null $moment The stored moment, or null.
+	 *
+	 * @return void
+	 */
+	private function forget(?FlowMoment $moment): void {
+		if ($moment !== null) {
+			$this->moments->delete($moment);
+		}
+	}//end forget()
 
 	/**
 	 * Move an indexed moment; a new date value makes it wait again.
