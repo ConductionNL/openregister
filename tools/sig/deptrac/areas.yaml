@@ -5230,6 +5230,8 @@ deptrac:
         - type: directory
           value: 'lib/Service/Rules/ConditionRefusedException[.]php$'
         - type: directory
+          value: 'lib/Service/Rules/ConditionOperandReader[.]php$'
+        - type: directory
           value: 'lib/Service/Rules/ConditionTracer[.]php$'
         - type: directory
           value: 'lib/Service/Rules/ConditionTracerInterface[.]php$'
