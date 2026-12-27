@@ -80,6 +80,20 @@ class ConfigurationEntryRulesTest extends TestCase
 	}//end testTheShaclBlockPassesThrough()
 
 	/**
+	 * The schema's RDF class IRI survives a save, so shapes can be sliced for it.
+	 *
+	 * @return void
+	 */
+	public function testTheRdfClassIriPassesThrough(): void {
+		$checked = (new ConfigurationCheck())->checked(
+			configuration: ['x-rdf-class' => 'https://lod.gemeentelijkgegevensmodel.nl/kern/bag/nummeraanduiding'],
+			properties: ['title' => ['type' => 'string']]
+		);
+
+		$this->assertSame(expected: 'https://lod.gemeentelijkgegevensmodel.nl/kern/bag/nummeraanduiding', actual: $checked['x-rdf-class']);
+	}//end testTheRdfClassIriPassesThrough()
+
+	/**
 	 * An unknown key fails the whole save with shacl_config_invalid naming it; it is never dropped.
 	 *
 	 * @return void

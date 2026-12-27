@@ -126,6 +126,10 @@ final class ConfigurationEntryRules {
 		'handoffContract',
 		'importSource',
 		'tmloDefaults',
+		// The RDF class IRI of the schema's objects, which attached SHACL
+		// shapes are sliced for (shacl-validation). Off this list a save
+		// dropped it and every attach answered shapes_no_target.
+		'x-rdf-class',
 	];
 
 	/**
