@@ -6856,3 +6856,4 @@ Service/File/FilePublicationGuard.php,,Service,,,,,Files
 Service/File/FilePublishingParts.php,,Service,,,,,Files
 Service/File/RedactedCopyCustody.php,,Service,,,,,Files
 Db/Schema/JsonColumnValue.php,,Db,,,,,Kernel
+Db/Schema/EnabledAnnotation.php,,Db,,,,,Kernel
