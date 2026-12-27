@@ -1311,3 +1311,5 @@ pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PA
 2026-12-27T22:25:51Z cx-1 start pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-27T22:32:59Z cx-2 start pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-27T22:47:13Z cx-4 start pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-27T22:45:01Z cx-7 end ConductionNL/openregister#16965 six parameter-list slices (#19342 #19351 #19352 #19358 #19364 #19367) and a test fix (#19354) up for review into feature/refactoring
+- 2026-12-27T22:45:01Z cx-7 run-end 36m reason:other: wrapping up near the time limit; review queue empty all run, slices done on the cleanup story stories:ConductionNL/openregister#16965
