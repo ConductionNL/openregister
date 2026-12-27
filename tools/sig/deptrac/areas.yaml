@@ -4340,6 +4340,8 @@ deptrac:
         - type: directory
           value: 'lib/Controller/Support/FlowWebhookAnswers[.]php$'
         - type: directory
+          value: 'lib/Controller/Support/FlowWebhookCall[.]php$'
+        - type: directory
           value: 'lib/Controller/Support/FlowWebhookCallReaders[.]php$'
         - type: directory
           value: 'lib/Controller/Support/FlowWebhookControllerServices[.]php$'
@@ -6883,6 +6885,10 @@ deptrac:
           value: 'lib/Controller/Support/ObjectIntegrationsAccess[.]php$'
         - type: directory
           value: 'lib/Controller/Support/ObjectIntegrationsControllerServices[.]php$'
+        - type: directory
+          value: 'lib/Controller/Support/IntegrationProviderCalls[.]php$'
+        - type: directory
+          value: 'lib/Controller/Support/ObjectIntegrationGuard[.]php$'
         - type: directory
           value: 'lib/Controller/Support/ObjectIntegrationsDomain[.]php$'
         - type: directory
