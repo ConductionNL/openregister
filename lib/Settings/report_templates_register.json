@@ -28,6 +28,7 @@
     },
     "schemas": {
       "report-templates": {
+        "x-openregister-demo-data": "A report template names a real register, schema and filters; a generated one would count nothing and would be listed beside the real report templates. Apps ship their templates as seed objects instead.",
         "slug": "report-templates",
         "title": "Report template",
         "version": "1.1.0",
