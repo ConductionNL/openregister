@@ -120,7 +120,7 @@ final class AuditTrailMetadataFieldsTest extends TestCase {
 		$this->assertSame(expected: 1, actual: (int)$row->getRegister());
 		$this->assertSame(expected: 2, actual: (int)$row->getSchema());
 		$this->assertInstanceOf(expected: DateTime::class, actual: $row->getCreated());
-		$this->assertGreaterThanOrEqual(expected: $before->getTimestamp(), actual: $row->getCreated()->getTimestamp());
-		$this->assertLessThanOrEqual(expected: $after->getTimestamp(), actual: $row->getCreated()->getTimestamp());
+		$this->assertGreaterThanOrEqual(minimum: $before->getTimestamp(), actual: $row->getCreated()->getTimestamp());
+		$this->assertLessThanOrEqual(maximum: $after->getTimestamp(), actual: $row->getCreated()->getTimestamp());
 	}//end testAnUpdateRowCarriesEveryMetadataField()
 }//end class

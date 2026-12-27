@@ -40,7 +40,7 @@ class FormBodyValidatorMessagesTest extends TestCase {
 	 * @return ValidationError The error.
 	 */
 	private function error(string $keyword, array $args=[], array $path=['pages', 0, 'config'], array $sub=[]): ValidationError {
-		return new ValidationError($keyword, $this->createMock(originalClassName: Schema::class), new DataInfo(null, null, null, $path), '', $args, $sub);
+		return new ValidationError($keyword, $this->createMock(type: Schema::class), new DataInfo(null, null, null, $path), '', $args, $sub);
 	}//end error()
 
 	/**
@@ -105,7 +105,7 @@ class FormBodyValidatorMessagesTest extends TestCase {
 	 * @return FormBodyValidator The validator under test.
 	 */
 	private function failingWith(ValidationError $error): FormBodyValidator {
-		$opis = $this->createMock(originalClassName: Validator::class);
+		$opis = $this->createMock(type: Validator::class);
 		$opis->method('validate')->willReturn(new ValidationResult($error));
 
 		$validator = new FormBodyValidator();

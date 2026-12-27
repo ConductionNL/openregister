@@ -61,7 +61,7 @@ final class DirectServiceAliasesTest extends TestCase {
 	 */
 	public function testBoundAliasGoesToTheContainer(): void {
 		$registered = null;
-		$container  = $this->createMock(originalClassName: IContainer::class);
+		$container  = $this->createMock(type: IContainer::class);
 		$container->expects($this->never())->method('registerAlias');
 		$container->expects($this->once())->method('registerService')->with(
 			'Some\\Contract',
@@ -79,7 +79,7 @@ final class DirectServiceAliasesTest extends TestCase {
 
 		// The shared alias answers whatever the container holds under the target.
 		$service = new \stdClass();
-		$lookup  = $this->createMock(originalClassName: ContainerInterface::class);
+		$lookup  = $this->createMock(type: ContainerInterface::class);
 		$lookup->expects($this->once())->method('get')->with('Some\\Service')->willReturn($service);
 		$this->assertInstanceOf(expected: Closure::class, actual: $registered);
 		$this->assertSame(expected: $service, actual: $registered($lookup));

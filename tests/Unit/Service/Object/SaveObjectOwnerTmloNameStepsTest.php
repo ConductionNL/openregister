@@ -112,8 +112,8 @@ final class SaveObjectOwnerTmloNameStepsTest extends TestCase {
 		$tmlo->method('validateStatusTransition')->willReturnCallback(fn (array $t, string $old): array => $this->track('validateStatusTransition', [$t, $old], $config['transitionErrors']));
 		$tmlo->method('populateDefaults')->willReturnCallback(fn (ObjectEntity $o): ObjectEntity => $this->track('populateDefaults', $o->getUuid(), $o));
 		$reflection->getProperty('records')->setValue($handler, new SaveObjectRecords(
-			auditTrailMapper: $this->createMock(originalClassName: \OCA\OpenRegister\Db\AuditTrailMapperInterface::class),
-			settingsService: $this->createMock(originalClassName: \OCA\OpenRegister\Service\SettingsServiceInterface::class),
+			auditTrailMapper: $this->createMock(type: \OCA\OpenRegister\Db\AuditTrailMapperInterface::class),
+			settingsService: $this->createMock(type: \OCA\OpenRegister\Service\SettingsServiceInterface::class),
 			tmloService: $tmlo
 		));
 
@@ -137,9 +137,9 @@ final class SaveObjectOwnerTmloNameStepsTest extends TestCase {
 			$handler,
 			new SaveObjectPropertyHandlers(
 				metaHydrationHandler: $hydration,
-				filePropertyHandler: $this->createMock(originalClassName: FilePropertyHandler::class),
-				linkedEntityHandler: $this->createMock(originalClassName: LinkedEntityPropertyHandler::class),
-				computedFieldHandler: $this->createMock(originalClassName: ComputedFieldHandler::class)
+				filePropertyHandler: $this->createMock(type: FilePropertyHandler::class),
+				linkedEntityHandler: $this->createMock(type: LinkedEntityPropertyHandler::class),
+				computedFieldHandler: $this->createMock(type: ComputedFieldHandler::class)
 			)
 		);
 		$cache = $this->createMock(CacheHandler::class);

@@ -100,8 +100,8 @@ final class SaveObjectResolvedSaveGuardsTest extends TestCase {
 			$handler,
 			new SaveObjectValueHandlers(
 				translationHandler: $translations,
-				sourceLanguages: $this->createMock(originalClassName: SourceLanguagesInterface::class),
-				translationStatus: $this->createMock(originalClassName: DerivedTranslationsInterface::class)
+				sourceLanguages: $this->createMock(type: SourceLanguagesInterface::class),
+				translationStatus: $this->createMock(type: DerivedTranslationsInterface::class)
 			)
 		);
 		$mapper = $this->createMock(MagicMapperInterface::class);
@@ -117,7 +117,7 @@ final class SaveObjectResolvedSaveGuardsTest extends TestCase {
 			}
 		);
 		$reflection->getProperty('runtime')->setValue($handler, new SaveObjectRuntime(
-			cacheHandler: $this->createMock(originalClassName: \OCA\OpenRegister\Service\Object\CacheHandlerInterface::class),
+			cacheHandler: $this->createMock(type: \OCA\OpenRegister\Service\Object\CacheHandlerInterface::class),
 			container: $container
 		));
 

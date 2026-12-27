@@ -132,12 +132,12 @@ class UnversionedPathDeprecationMiddlewareTest extends TestCase {
 	 * @return void
 	 */
 	public function testAUriWithoutThePathLinksTheBareSuccessor(): void {
-		$request = $this->createMock(originalClassName: IRequest::class);
+		$request = $this->createMock(type: IRequest::class);
 		$request->method('getPathInfo')->willReturn('/apps/openregister/api/registers/1');
 		$request->method('getRequestUri')->willReturn('/rewritten/elsewhere');
 
 		$headers = (new UnversionedPathDeprecationMiddleware(request: $request))->afterController(
-			controller: $this->createMock(originalClassName: Controller::class),
+			controller: $this->createMock(type: Controller::class),
 			methodName: 'show',
 			response: new JSONResponse(data: ['ok' => true])
 		)->getHeaders();
