@@ -39,7 +39,6 @@ use OCA\OpenRegister\Service\File\ImageRedactionService;
 use OCA\OpenRegister\Service\File\ImageRegionNotBurnableException;
 use OCA\OpenRegister\Files\Service\TextExtraction\EmlAttachment;
 use OCA\OpenRegister\Files\Service\TextExtraction\EntityVocabulary;
-use OCA\OpenRegister\Files\Service\TextExtraction\PdfExtractor;
 use OCP\Files\File;
 use OCP\Files\Node;
 use OCP\IL10N;
@@ -1034,7 +1033,7 @@ class DocumentProcessingHandler implements DocumentProcessingHandlerInterface {
 	 */
 	private function hasTextLayer(File $file): bool {
 		try {
-			return trim($this->extractPdfText(content: (string)$file->getContent())) !== '';
+			return trim($this->pdfProbe()->extractText(content: (string)$file->getContent())) !== '';
 		} catch (Exception) {
 			return true;
 		}
@@ -1939,6 +1938,15 @@ class DocumentProcessingHandler implements DocumentProcessingHandlerInterface {
 	}//end replaceInContainerParts()
 
 	/**
+	 * The checks on a PDF before it is redacted.
+	 *
+	 * @return PdfInputProbe
+	 */
+	private function pdfProbe(): PdfInputProbe {
+		return new PdfInputProbe(logger: $this->logger);
+	}//end pdfProbe()
+
+	/**
 	 * Delete an existing file with the run's output name next to the source.
 	 *
 	 * @param DocumentReplacement $job The run.
@@ -2218,7 +2226,7 @@ class DocumentProcessingHandler implements DocumentProcessingHandlerInterface {
 		// File::getContent() returns the content string and throws on failure
 		// (NotPermitted/Locked) — it never returns false.
 		$content = $job->node->getContent();
-		$this->assertPdfTextLayer(content: $content);
+		$this->pdfProbe()->assertTextLayer(content: $content);
 
 		// Run text replacement first; metadata sanitisation operates on
 		// the result so /Info / XMP changes survive the rebuild.
@@ -2272,101 +2280,6 @@ class DocumentProcessingHandler implements DocumentProcessingHandlerInterface {
 			);
 		}
 	}//end rememberResidualEntities()
-
-	/**
-	 * Refuse PDFs that cannot be anonymised by byte replacement.
-	 *
-	 * Encrypted PDFs carry an `/Encrypt N G R` indirect reference in the
-	 * trailer dictionary. SAPP cannot byte-replace, and smalot cannot
-	 * extract, an encrypted PDF without the password, which is out of scope
-	 * for v1, so it is refused up front with the caller-correctable
-	 * REASON_ENCRYPTED_PDF (HTTP 422). The `\s+\d+\s+\d+\s+R` form matches the
-	 * trailer's indirect reference and avoids false positives from the
-	 * literal string inside a content stream. Image-only scans defer to the
-	 * `ocr-document-scanning` capability rather than producing an empty
-	 * no-op output.
-	 *
-	 * @param string $content The PDF bytes.
-	 *
-	 * @throws PdfAnonymisationException When the PDF is encrypted, unparsable or has no text layer.
-	 *
-	 * @return void
-	 */
-	private function assertPdfTextLayer(string $content): void {
-		self::assertPdfNotEncrypted(content: $content);
-
-		if (trim($this->extractPdfText(content: $content)) === '') {
-			throw new PdfAnonymisationException(
-				reason: PdfAnonymisationException::REASON_TEXT_LAYER_MISSING,
-				message: 'PDF has no extractable text layer; defer to OCR',
-				diagnostic: ['stage' => 'input.text_layer_probe']
-			);
-		}
-	}//end assertPdfTextLayer()
-
-	/**
-	 * Refuse an encrypted PDF: decryption is out of scope.
-	 *
-	 * @param string $content The PDF bytes.
-	 *
-	 * @throws PdfAnonymisationException When the PDF is encrypted.
-	 *
-	 * @return void
-	 */
-	private static function assertPdfNotEncrypted(string $content): void {
-		if (preg_match('/\/Encrypt\s+\d+\s+\d+\s+R/', $content) === 1) {
-			throw new PdfAnonymisationException(
-				reason: PdfAnonymisationException::REASON_ENCRYPTED_PDF,
-				message: 'PDF is encrypted; decryption is out of scope (v1)',
-				diagnostic: ['stage' => 'input.encryption_probe']
-			);
-		}
-	}//end assertPdfNotEncrypted()
-
-	/**
-	 * Extract the text layer of a PDF for the pre-dispatch probe.
-	 *
-	 * The smalot parser rejects encrypted/secured PDFs with a message rather
-	 * than a typed exception; that maps to the caller-correctable 422.
-	 * Everything else is a genuine input-parse failure (500).
-	 *
-	 * @param string $content The PDF bytes.
-	 *
-	 * @throws PdfAnonymisationException When the parser fails.
-	 *
-	 * @return string The extracted text.
-	 */
-	private function extractPdfText(string $content): string {
-		try {
-			return (new PdfExtractor(logger: $this->logger))->extractText(pdfBytes: $content);
-		} catch (\Throwable $e) {
-			throw self::pdfReadFailure(e: $e);
-		}
-	}//end extractPdfText()
-
-	/**
-	 * The anonymisation failure for a PDF the parser could not read: encrypted, or otherwise unreadable.
-	 *
-	 * @param \Throwable $e What the parser threw.
-	 *
-	 * @return PdfAnonymisationException The failure to throw.
-	 */
-	private static function pdfReadFailure(\Throwable $e): PdfAnonymisationException {
-		[$reason, $message, $stage] = [
-			PdfAnonymisationException::REASON_INTERNAL_ERROR,
-			'smalot/pdfparser failed on input PDF',
-			'input.text_layer_probe',
-		];
-		if (preg_match('/secured|encrypt/i', $e->getMessage()) === 1) {
-			[$reason, $message, $stage] = [
-				PdfAnonymisationException::REASON_ENCRYPTED_PDF,
-				'PDF is encrypted; decryption is out of scope (v1)',
-				'input.encryption_probe',
-			];
-		}
-
-		return new PdfAnonymisationException(reason: $reason, message: $message, diagnostic: ['stage' => $stage], previous: $e);
-	}//end pdfReadFailure()
 
 	/**
 	 * Map residual needles back to entity records via the placeholder map.
