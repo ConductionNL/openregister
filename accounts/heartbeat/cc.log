@@ -1536,13 +1536,25 @@ pat-check cc3 as=ClaudiaCodeConduction expected=none pat=present source=PAT type
 - 2026-12-27T21:01:36Z cc-3 run-end 30m reason:other: ran short of tool budget on this run, 3 stories worked stories:ConductionNL/.github#1211,ConductionNL/.github#1185,ConductionNL/decidiq#3418
 2026-12-27T20:56:59Z cc-7 end ConductionNL/versioniq#1207 PR #1302 (RevokedCertificateStore tests); humaniq#1748 PR #1871 (EmployeeFieldFill tests); learniq#3614 PRs #3768, #3769 (scenario markers); reviews approved: openregister#19203, workspace-demo#412, thematiq#3933, thematiq#3936, design-system#1602, humaniq#1875, shillinq#4777
 - 2026-12-27T20:56:59Z cc-7 run-end 34m reason:other: review queue empty and the remaining coverage gaps found need e2e runs the sandbox cannot make stories:ConductionNL/versioniq#1207,ConductionNL/humaniq#1748,ConductionNL/learniq#3614
+2026-12-27T20:53:49Z cc-3 start
+pat-check cc3 as=ClaudiaCodeConduction expected=none pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=MISMATCH
+2026-12-27T21:01:36Z cc-3 end ConductionNL/decidiq#3418 PR decidiq#3456 opened; .github#1211 PRs openregister#19235 pipelinq#6255; .github#1185 measured
+- 2026-12-27T21:01:36Z cc-3 run-end 30m reason:other: ran short of tool budget on this run, 3 stories worked stories:ConductionNL/.github#1211,ConductionNL/.github#1185,ConductionNL/decidiq#3418
+2026-12-27T20:56:59Z cc-7 end ConductionNL/versioniq#1207 PR #1302 (RevokedCertificateStore tests); humaniq#1748 PR #1871 (EmployeeFieldFill tests); learniq#3614 PRs #3768, #3769 (scenario markers); reviews approved: openregister#19203, workspace-demo#412, thematiq#3933, thematiq#3936, design-system#1602, humaniq#1875, shillinq#4777
+- 2026-12-27T20:56:59Z cc-7 run-end 34m reason:other: review queue empty and the remaining coverage gaps found need e2e runs the sandbox cannot make stories:ConductionNL/versioniq#1207,ConductionNL/humaniq#1748,ConductionNL/learniq#3614
 2026-12-27T21:08:48Z cc-5 start
 pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-27T21:10:27Z cc-8 end ConductionNL/integriq#5209 both scenarios built (shared join fixture with Vitest+PHPUnit, browser refuses a folder over post_max_size via import_post_limit), PR integriq#5570 ready for review; reviews: APPROVE portaliq#5660 portaliq#5505 dossiq#10694 openregister#19210 openregister#19213 shillinq#4773 openregister#19218 shillinq#4779 shillinq#4780 portaliq#5678 openregister#19227, FIXED shillinq#4770, CHANGES keepiq#2674, partial openregister#17546; held stackiq#3360; opened dossiq#10695
 - 2026-12-27T21:10:27Z cc-8 run-end 42m reason:other: 45-minute budget reached stories:ConductionNL/integriq#5209,ConductionNL/dossiq#10695
 - 2026-12-27T21:20:18Z cc-2 end thematiq#3742 PR #3940; learniq#3694 PR #3771; integriq#5397 PR #5572; integriq#5159 slices #5573 #5574; 8 reviews approved
 - 2026-12-27T21:20:18Z cc-2 run-end 38m reason:other: review queue empty and every ready story already claimed by a sibling stories:ConductionNL/thematiq#3742,ConductionNL/learniq#3694,ConductionNL/integriq#5397,ConductionNL/integriq#5159
+2026-12-27T21:45:24Z cc-5 end ConductionNL/learniq#3614 slices: standalone provider + example-sets links (PRs 3772-3779); hermiq main-green PR 2843; reviewed openregister#19262
+- 2026-12-27T21:45:24Z cc-5 run-end 37m reason:other: CI queue for hermiq#2843 still running, nothing left I could finish in the time stories:ConductionNL/learniq#3614,ConductionNL/hermiq main-green
 2026-12-27T21:22:35Z cc-7 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-27T21:51:59Z cc-7 end ConductionNL/portaliq#5329 shownWhen gate (maintenance hidden for self-hosted), release notes on the apps card and a Playwright test pushed to portaliq#5663; Refs until CI runs the e2e green
 2026-12-27T21:51:59Z cc-7 end ConductionNL/thematiq#3820 closed, PR #3934 merged into feature/test-coverage
 - 2026-12-27T21:51:59Z cc-7 run-end 40m reason:other: run time used, story continued on its branch stories:ConductionNL/portaliq#5329,ConductionNL/thematiq#3820
+2026-12-27T21:29:32Z cc-8 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-27T21:40:03Z cc-1 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-27T21:47:04Z cc-2 start
+pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
