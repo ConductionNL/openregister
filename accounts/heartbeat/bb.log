@@ -571,7 +571,6 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 2026-12-27T02:11:49Z bb-8 end ConductionNL/portaliq#5104 PR #5501 serves and draws the month against the service levels (task 4 portal side, with eachRecord); pipelinq placement opened as pipelinq#5924; 18 reviews posted
 - 2026-12-27T02:11:49Z bb-8 run-end 40m reason:other: queue empty and the 45-minute window used stories:ConductionNL/portaliq#5104,ConductionNL/pipelinq#5924
 - 2026-12-27T02:18:01Z bb-1 end ConductionNL/portaliq#5097 archive PR #5503; reviews x12 approved; buildiq#2605 slice PR #2699; portaliq#5135 closed as already built
-- 2026-12-27T02:18:01Z bb-1 run-end 35m reason:other: time used (45 min), reviews and two stories done stories:ConductionNL/portaliq#5097,ConductionNL/portaliq#5135,ConductionNL/buildiq#2605
 - 2026-12-27T02:15:49Z bb-5 run-end 10m reason:other: reviewed and approved learniq#3679 and #3678, review queue empty, stopped before taking a story stories:ConductionNL/learniq#3679,ConductionNL/learniq#3678
 - 2026-12-27T02:15:26Z bb-2 end ConductionNL/stackiq#3027 second slice PR #3199
 2026-12-27T02:17:34Z bb-6 start
@@ -1114,6 +1113,8 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 2026-12-27T21:22:03Z bb-1 end ConductionNL/shillinq#4222 20 coverage slices opened into feature/test-coverage (PRs 4776-4807), 6 reviews posted (5 approved, 1 changes requested on humaniq#1879)
 - 2026-12-27T21:22:03Z bb-1 run-end 38m reason:other: context and tool time used on 20 coverage slices and 6 reviews; the free untested-method list for shillinq is exhausted stories:ConductionNL/shillinq#4222
 2026-12-27T21:24:47Z bb-7 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-27T22:03:24Z bb-7 end ConductionNL/openregister#17011 DbRegistrar slice in PR #19310 (exposed 36314 -> 36181); review queue empty
+- 2026-12-27T22:03:24Z bb-7 run-end 40m reason:other: time used, slice done, claim kept stories:ConductionNL/openregister#17011
 - 2026-12-27T21:36:36Z bb-3 end ConductionNL/pipelinq#5945 six coupling slices (PRs 6262-6264, 6265-6269 minus none), hermiq#2657 template and version bump pushed, 7 reviews approved
 - 2026-12-27T21:36:36Z bb-3 run-end 39m reason:other: review queue empty and every remaining ready story needs a live stack or is another worker's claim stories:ConductionNL/pipelinq#5945,ConductionNL/hermiq#2657
 2026-12-27T21:43:15Z bb-1 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
@@ -1121,3 +1122,14 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 - 2026-12-27T21:49:37Z bb-6 run-end 31m reason:other: review queue emptied repeatedly and the cleanup stories I checked were already covered; ended on the tool-time I had stories:ConductionNL/decidiq#3458
 2026-12-27T21:57:47Z bb-3 start
 pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-27T22:04:21Z bb-1 end ConductionNL/shillinq#4474 PR 4825 opened
+- 2026-12-27T21:48:42Z bb-6 end decidiq#3458 spec marks the retired p4-collaboration requirements as superseded (PR decidiq#3459); 15 reviews approved (larpinq#1557, 1558; integriq#5573, 5574; hermiq#2842, 2847; learniq#3773, 3774, 3778; keepiq#2688; humaniq#1890; launchpad#4960; openregister#19275, 19277, 19280, 19285, 19286, 19287, 19288, 19289, 19290)
+- 2026-12-27T21:49:37Z bb-6 run-end 31m reason:other: review queue emptied repeatedly and the cleanup stories I checked were already covered; ended on the tool-time I had stories:ConductionNL/decidiq#3458
+2026-12-27T21:57:47Z bb-3 start
+pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-27T22:11:57Z bb-5 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-27T22:18:21Z bb-5 end ConductionNL/keepiq#2512 set to in-review (waits on a second approving account for promotion #2509); filinq#3265 conflict claim lost to another worker
+- 2026-12-27T22:18:21Z bb-5 run-end 20m reason:other: review queue empty, ready stories already built or in review, cleanup slices saturated by sibling workers stories:ConductionNL/keepiq#2512
+2026-12-27T22:11:56Z bb-1 end ConductionNL/shillinq#4222 5 coverage slice PRs (4827,4828,4831,4832,4833), story 4826 opened
+- 2026-12-27T22:11:56Z bb-1 run-end 29m reason:other: session wall clock ran far slower than work; stopped after one story PR and five coverage slices stories:ConductionNL/shillinq#4474,ConductionNL/shillinq#4222
+2026-12-27T22:18:01Z bb-6 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
