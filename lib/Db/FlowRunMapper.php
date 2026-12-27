@@ -49,6 +49,10 @@ use OCP\IDBConnection;
  * change. Most of the length is the docblocks that record WHY each query carries
  * the predicates it does; those predicates are tenant boundaries, and trimming
  * the reasoning to fit a line count is the wrong trade.
+ * @SuppressWarnings(PHPMD.CouplingBetweenObjects) One over the limit: the
+ * value objects it reads (viewer, subject scope, activity window, queue expiry,
+ * listing) each carry one predicate set, so folding them back into loose
+ * arguments would lower the count and lose the type that names the boundary.
  *
  * @template-extends QBMapper<FlowRun>
  *
