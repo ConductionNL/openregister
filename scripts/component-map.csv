@@ -5927,6 +5927,7 @@ Service/Import/BaseImportPlanner.php,,Service,,,,,Configuration
 Service/Import/NocoDbConnection.php,,Service,,,,,Configuration
 Service/Authorization/PermissionMatrixExport.php,,Service,,,,,Core
 Service/Authorization/PermissionMatrixExporter.php,,Service,,,,,Core
+Service/Authorization/PermissionMatrixDecider.php,,Service,,,,,Core
 Service/Authorization/PermissionMatrixProvenance.php,,Service,,,,,Core
 Service/Authorization/PermissionMatrixRequest.php,,Service,,,,,Core
 Service/Authorization/PermissionMatrixSubject.php,,Service,,,,,Core
