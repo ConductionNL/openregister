@@ -122,22 +122,35 @@ class TimelineEntrySearchService {
 			return [];
 		}
 
-		$normalised = null;
-		if ($search->visibility !== null) {
-			$normalised = $this->visibility->normalise(value: $search->visibility);
-		}
-
 		$candidates = $this->entries->searchEntries(
-			search: new TimelineSearch(
-				term: $trimmed,
-				scope: new TimelineEntryScope(objectUuids: null, kind: $search->kind, limit: ($search->limit * self::OVERFETCH)),
-				visibility: $normalised
-			),
+			search: $this->timelineSearch(search: $search, term: $trimmed),
 			readerGroups: ($this->audience?->readerGroups() ?? [])
 		);
 
 		return $this->readableHits(candidates: $candidates, limit: $search->limit);
 	}//end findHits()
+
+	/**
+	 * The store search for a caller's search: the trimmed term, the kind, an over-fetched
+	 * limit and the visibility in its stored form (null for both).
+	 *
+	 * @param EntrySearch $search The caller's search.
+	 * @param string      $term   The trimmed, non-empty term.
+	 *
+	 * @return TimelineSearch
+	 */
+	private function timelineSearch(EntrySearch $search, string $term): TimelineSearch {
+		$normalised = null;
+		if ($search->visibility !== null) {
+			$normalised = $this->visibility->normalise(value: $search->visibility);
+		}
+
+		return new TimelineSearch(
+			term: $term,
+			scope: new TimelineEntryScope(objectUuids: null, kind: $search->kind, limit: ($search->limit * self::OVERFETCH)),
+			visibility: $normalised
+		);
+	}//end timelineSearch()
 
 	/**
 	 * The first candidates, up to the limit, whose object the caller may read.
@@ -207,19 +220,16 @@ class TimelineEntrySearchService {
 			return null;
 		}
 
-		if (array_key_exists($objectUuid, $this->resolved) === true) {
-			$known = $this->resolved[$objectUuid];
-			if ($known === false) {
-				return null;
-			}
-
-			return $known;
+		if (array_key_exists($objectUuid, $this->resolved) === false) {
+			$this->resolved[$objectUuid] = ($this->readAsCaller(objectUuid: $objectUuid) ?? false);
 		}
 
-		$object = $this->readAsCaller(objectUuid: $objectUuid);
-		$this->resolved[$objectUuid] = ($object ?? false);
+		$known = $this->resolved[$objectUuid];
+		if ($known === false) {
+			return null;
+		}
 
-		return $object;
+		return $known;
 	}//end objectFor()
 
 	/**

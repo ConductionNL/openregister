@@ -658,7 +658,6 @@ class MdtoXmlGeneratorXsdTest extends TestCase {
 
 		return new MdtoXmlGenerator(
 			new MdtoValueSources($appConfig, $eventMapper, $sourceReader),
-			$writer,
 			$bestandGenerator,
 			$preconditions,
 			$objects === null ? null : new MdtoContainment($objects, $sourceReader, new NullLogger()),

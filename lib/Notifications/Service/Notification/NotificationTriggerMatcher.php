@@ -174,13 +174,26 @@ final class NotificationTriggerMatcher {
 
 		$types = $this->contextTypes();
 		if (self::isClauseFilter(filter: $filter) === true) {
-			$target = new ScheduledFilterTarget(objectData: $data, now: new DateTimeImmutable(), types: $types);
-
-			return (new ScheduledFilterEvaluator())->matchesTarget(filter: $filter, target: $target);
+			return self::clauseFilterMatches(filter: $filter, data: $data, types: $types);
 		}
 
 		return self::createdFilterMatches(filter: $filter, data: $data, types: $types);
 	}//end createdTriggerMatches()
+
+	/**
+	 * Whether the created object's data matches a clause filter, evaluated as the scheduled triggers evaluate it.
+	 *
+	 * @param array<mixed>         $filter The clause filter.
+	 * @param array<string, mixed> $data   The created object's data.
+	 * @param array<string, string> $types  The context's property types.
+	 *
+	 * @return bool
+	 */
+	private static function clauseFilterMatches(array $filter, array $data, array $types): bool {
+		$target = new ScheduledFilterTarget(objectData: $data, now: new DateTimeImmutable(), types: $types);
+
+		return (new ScheduledFilterEvaluator())->matchesTarget(filter: $filter, target: $target);
+	}//end clauseFilterMatches()
 
 	/**
 	 * The declared property types the context carries, or an empty map.

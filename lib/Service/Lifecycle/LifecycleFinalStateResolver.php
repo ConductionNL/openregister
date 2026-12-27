@@ -38,6 +38,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Lifecycle;
 
+use OCA\OpenRegister\Db\MagicMapper\MagicIdentifierFind;
 use OCA\OpenRegister\Db\MagicMapper\MagicObjectFinderInterface;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Kernel\Contracts\Compliance\LifecycleFinalStatesInterface;
@@ -206,12 +207,7 @@ class LifecycleFinalStateResolver implements LifecycleFinalStatesInterface {
 		try {
 			// Read as the system: see the file header for why terminality must
 			// not depend on the actor who made the transition.
-			return $this->objects->findAcrossAllSources(
-				identifier: $state,
-				includeDeleted: false,
-				_rbac: false,
-				_multitenancy: false
-			);
+			return $this->objects->findAcross(find: new MagicIdentifierFind(identifier: $state), _rbac: false, _multitenancy: false);
 		} catch (Throwable $error) {
 			$this->logger->warning(
 				'[LifecycleFinalStateResolver] lifecycle value "' . $state

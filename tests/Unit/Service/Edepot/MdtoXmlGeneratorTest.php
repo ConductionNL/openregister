@@ -85,7 +85,6 @@ class MdtoXmlGeneratorTest extends TestCase {
 
 		return new MdtoXmlGenerator(
 			new MdtoValueSources($appConfig, $eventMapper, $this->sourceReader),
-			$writer,
 			new MdtoBestandGenerator($writer),
 			$preconditions
 		);

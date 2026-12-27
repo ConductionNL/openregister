@@ -1207,7 +1207,8 @@ class AuditTrailMapper extends QBMapper implements AuditTrailMapperInterface, Au
 				$this->db->commit();
 			}
 		} catch (\Throwable $e) {
-			$this->abandonReadRows(own: $own, count: count($rows), error: $e);
+			$this->rollBackOwnRead(own: $own);
+			$this->logUnwrittenReads(count: count($rows), error: $e);
 			return false;
 		}
 
@@ -1289,24 +1290,32 @@ class AuditTrailMapper extends QBMapper implements AuditTrailMapperInterface, Au
 	}//end beginReadTransaction()
 
 	/**
-	 * Roll back a failed read-row write this mapper opened, and log it.
+	 * Roll back a failed read-row write, when this mapper opened its transaction.
 	 *
-	 * @param bool       $own   Whether flushDeferredReads opened the transaction.
+	 * @param bool $own Whether flushDeferredReads opened the transaction.
+	 *
+	 * @return void
+	 */
+	private function rollBackOwnRead(bool $own): void {
+		if ($own === true && $this->db->inTransaction() === true) {
+			$this->db->rollBack();
+		}
+	}//end rollBackOwnRead()
+
+	/**
+	 * Log a read-row write that failed.
+	 *
 	 * @param int        $count The read rows that were not written.
 	 * @param \Throwable $error The failure.
 	 *
 	 * @return void
 	 */
-	private function abandonReadRows(bool $own, int $count, \Throwable $error): void {
-		if ($own === true && $this->db->inTransaction() === true) {
-			$this->db->rollBack();
-		}
-
+	private function logUnwrittenReads(int $count, \Throwable $error): void {
 		$this->logger->error(
 			message: '[AuditTrailMapper] Could not write the read rows of this request',
 			context: ['rows' => $count, 'exception' => $error]
 		);
-	}//end abandonReadRows()
+	}//end logUnwrittenReads()
 
 	/**
 	 * Fold an edit into the entry already written, when a window says to.
@@ -3645,13 +3654,15 @@ class AuditTrailMapper extends QBMapper implements AuditTrailMapperInterface, Au
 		// Older tombstones are taken in first, so this run's rows are never mistaken for them.
 		$ledger->adopt();
 
+		$record = static fn (array $hashesById): int => $ledger->record(hashesById: $hashesById, reason: $reason);
+
 		$total = 0;
 		do {
 			$rows = $this->untombstonedWindow(scope: $scope);
 			$windowFull = (count($rows) === self::TOMBSTONE_WINDOW);
 
 			if ($rows !== []) {
-				$total += $this->tombstoneRows(rows: $rows, ledger: $ledger, reason: $reason);
+				$total += $this->tombstoneRows(rows: $rows, record: $record);
 			}
 		} while ($windowFull === true);
 
@@ -3680,22 +3691,21 @@ class AuditTrailMapper extends QBMapper implements AuditTrailMapperInterface, Au
 	/**
 	 * Tombstone one window of rows and record them in the ledger, in one transaction.
 	 *
-	 * @param array<int, array<string, mixed>> $rows   The rows, with id and hash.
-	 * @param AuditTombstoneLedgerInterface    $ledger The ledger.
-	 * @param string                           $reason Why the rows are purged.
+	 * @param array<int, array<string, mixed>>   $rows   The rows, with id and hash.
+	 * @param \Closure(array<int, string>): int $record Writes the ledger entry for the hash of each row id.
 	 *
 	 * @return int The rows tombstoned.
 	 *
 	 * @throws Throwable When the write or the ledger entry fails; nothing is kept then.
 	 */
-	private function tombstoneRows(array $rows, AuditTombstoneLedgerInterface $ledger, string $reason): int {
+	private function tombstoneRows(array $rows, \Closure $record): int {
 		$hashes = self::hashesById(rows: $rows);
 
 		$this->db->beginTransaction();
 		try {
 			$tombstoned = (int)$this->tombstoneUpdate(ids: array_keys($hashes))->executeStatement();
 
-			$ledger->record(hashesById: $hashes, reason: $reason);
+			$record($hashes);
 			$this->db->commit();
 
 			return $tombstoned;

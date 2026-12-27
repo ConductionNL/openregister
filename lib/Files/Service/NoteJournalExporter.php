@@ -53,20 +53,32 @@ class NoteJournalExporter {
 		}
 
 		foreach ($ordered as $note) {
-			$lines[] = '## ' . $this->inline(value: (string)($note['createdAt'] ?? '')) . ' — ' . $this->author(note: $note);
-			if (($note['locked'] ?? false) === true) {
-				$lines[] = '';
-				$lines[] = '_Locked by ' . $this->inline(value: $this->locker(note: $note))
-					. ' on ' . $this->inline(value: (string)($note['lockedAt'] ?? '')) . '_';
-			}
-
-			$lines[] = '';
-			$lines[] = rtrim((string)($note['message'] ?? ''));
-			$lines[] = '';
+			array_push($lines, ...$this->noteLines(note: $note));
 		}
 
 		return implode("\n", $lines);
 	}//end markdown()
+
+	/**
+	 * One note's Markdown lines: its heading, its lock line when locked, and its body.
+	 *
+	 * @param array<string, mixed> $note The note.
+	 *
+	 * @return array<int, string>
+	 */
+	private function noteLines(array $note): array {
+		$lines = ['## ' . $this->inline(value: (string)($note['createdAt'] ?? '')) . ' — ' . $this->author(note: $note)];
+		if (($note['locked'] ?? false) === true) {
+			$lines[] = '';
+			$lines[] = '_Locked by ' . $this->inline(value: $this->locker(note: $note))
+				. ' on ' . $this->inline(value: (string)($note['lockedAt'] ?? '')) . '_';
+		}
+
+		$lines[] = '';
+		$lines[] = rtrim((string)($note['message'] ?? ''));
+		$lines[] = '';
+		return $lines;
+	}//end noteLines()
 
 	/**
 	 * The journal of the notes as a table for the PDF journal sheet.

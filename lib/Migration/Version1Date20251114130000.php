@@ -69,51 +69,19 @@ class Version1Date20251114130000 extends SimpleMigrationStep {
 	#[\Override]
 	public function preSchemaChange(IOutput $output, Closure $schemaClosure, array $options): void {
 		$schema = $schemaClosure();
-
-		$hasTable = $schema->hasTable('openregister_schemas');
-		$hasColumn = $hasTable && $schema->getTable('openregister_schemas')->hasColumn('extend');
-		if ($hasTable === false || $hasColumn === false) {
+		if ($this->hasExtendColumn(schema: $schema) === false) {
 			return;
 		}
 
 		$output->info(message: '🔄 Migrating extend values to allOf...');
 
-		// Find all schemas with extend field set.
-		$qb = $this->connection->getQueryBuilder();
-		$qb->select('id', 'extend')
-			->from('openregister_schemas')
-			->where($qb->expr()->isNotNull('extend'))
-			->andWhere($qb->expr()->neq('extend', $qb->createNamedParameter('')));
-
-		$result = $qb->executeQuery();
-		$migratedCount = 0;
-
-		while (($row = $result->fetch()) !== false) {
-			$id = $row['id'];
-			$extend = $row['extend'];
-
-			// Convert extend to allOf (single parent becomes array with one element).
-			$allOf = json_encode([$extend]);
-
-			// Update the schema.
-			$updateQb = $this->connection->getQueryBuilder();
-			$updateQb->update('openregister_schemas')
-				->set('all_of', $updateQb->createNamedParameter($allOf))
-				->where($updateQb->expr()->eq('id', $updateQb->createNamedParameter($id)))
-				->executeStatement();
-
-			$migratedCount++;
-		}//end while
-
-		$result->closeCursor();
-
+		$migratedCount = $this->copyExtendToAllOf();
 		if ($migratedCount > 0) {
 			$output->info(message: "   ✓ Migrated {$migratedCount} schema(s) from extend to allOf");
+			return;
 		}
 
-		if ($migratedCount === 0) {
-			$output->info(message: '   ℹ️  No schemas with extend field found');
-		}
+		$output->info(message: '   ℹ️  No schemas with extend field found');
 	}//end preSchemaChange()
 
 	/**
@@ -158,4 +126,50 @@ class Version1Date20251114130000 extends SimpleMigrationStep {
 
 		return $schema;
 	}//end changeSchema()
+
+	/**
+	 * Whether the schemas table exists and still has its extend column.
+	 *
+	 * @param ISchemaWrapper $schema The schema.
+	 *
+	 * @return bool True when there is an extend column to read.
+	 */
+	private function hasExtendColumn(ISchemaWrapper $schema): bool {
+		return $schema->hasTable('openregister_schemas') === true
+			&& $schema->getTable('openregister_schemas')->hasColumn('extend') === true;
+	}//end hasExtendColumn()
+
+	/**
+	 * Write every schema's non-empty extend value into all_of as a one-element list.
+	 *
+	 * @return int The number of schemas updated.
+	 */
+	private function copyExtendToAllOf(): int {
+		// Find all schemas with extend field set.
+		$qb = $this->connection->getQueryBuilder();
+		$qb->select('id', 'extend')
+			->from('openregister_schemas')
+			->where($qb->expr()->isNotNull('extend'))
+			->andWhere($qb->expr()->neq('extend', $qb->createNamedParameter('')));
+
+		$result = $qb->executeQuery();
+		$migratedCount = 0;
+
+		while (($row = $result->fetch()) !== false) {
+			// Convert extend to allOf (single parent becomes array with one element).
+			$allOf = json_encode([$row['extend']]);
+
+			$updateQb = $this->connection->getQueryBuilder();
+			$updateQb->update('openregister_schemas')
+				->set('all_of', $updateQb->createNamedParameter($allOf))
+				->where($updateQb->expr()->eq('id', $updateQb->createNamedParameter($row['id'])))
+				->executeStatement();
+
+			$migratedCount++;
+		}
+
+		$result->closeCursor();
+
+		return $migratedCount;
+	}//end copyExtendToAllOf()
 }//end class

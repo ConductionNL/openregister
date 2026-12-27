@@ -116,7 +116,7 @@ class ReferentialIntegrityRewriteGoldenTest extends TestCase {
 	 */
 	private function service(array $data, ?string $failure): ReferentialIntegrityService {
 		$objectMapper = $this->createMock(MagicMapper::class);
-		$objectMapper->method('findAcrossAllSources')->willReturnCallback(
+		$objectMapper->method('findAcross')->willReturnCallback(
 			function (...$args) use ($data, $failure): array {
 				if ($failure === 'find' && ($args['includeDeleted'] ?? false) === false) {
 					throw new Exception('not found');

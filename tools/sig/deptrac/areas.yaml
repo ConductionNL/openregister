@@ -1876,6 +1876,8 @@ deptrac:
         - type: directory
           value: 'lib/Service/File/ExecutableContentDetector[.]php$'
         - type: directory
+          value: 'lib/Service/File/FileValidationHandler[.]php$'
+        - type: directory
           value: 'lib/Service/File/FolderAccessCheck[.]php$'
         - type: directory
           value: 'lib/Service/File/FolderAccessDenial[.]php$'
@@ -7658,8 +7660,6 @@ deptrac:
         - type: directory
           value: 'lib/Service/File/FileUploadRun[.]php$'
         - type: directory
-          value: 'lib/Service/File/FileValidationHandler[.]php$'
-        - type: directory
           value: 'lib/Service/File/FileVersioningHandler[.]php$'
         - type: directory
           value: 'lib/Service/File/FileVersionsPlatform[.]php$'
@@ -8569,6 +8569,8 @@ deptrac:
           value: 'lib/Notifications/Service/Notification/ReferrerRecipients[.]php$'
         - type: directory
           value: 'lib/Notifications/Service/Notification/ReferrersRecipientValidator[.]php$'
+        - type: directory
+          value: 'lib/Notifications/Service/Notification/ReminderClock[.]php$'
         - type: directory
           value: 'lib/Notifications/Service/Notification/ReminderDecision[.]php$'
         - type: directory
