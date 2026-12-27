@@ -161,22 +161,36 @@ class PlatformCapability implements IPublicCapability {
 				'deepLinks' => [],
 				'integrations' => PlatformIntegrations::enabled(),
 			];
-
-			if ($registration->displayName !== null && $registration->displayName !== '' && $apps[$appId]['displayName'] === $appId) {
-				$apps[$appId]['displayName'] = $registration->displayName;
-			}
-
-			if ($this->namesTheDataModel(registration: $registration) === false
-				&& in_array($registration->urlTemplate, $apps[$appId]['deepLinks'], true) === false
-			) {
-				$apps[$appId]['deepLinks'][] = $registration->urlTemplate;
-			}
+			$apps[$appId] = $this->withRegistration(block: $apps[$appId], registration: $registration);
 		}//end foreach
 
 		ksort($apps, SORT_STRING);
 
 		return $apps;
 	}//end appBlocks()
+
+	/**
+	 * A block with one more registration folded in: its display name and its deep link.
+	 *
+	 * @param array<string, mixed> $block        The app's block so far.
+	 * @param DeepLinkRegistration $registration The registration to add.
+	 *
+	 * @return array<string, mixed> The block.
+	 */
+	private function withRegistration(array $block, DeepLinkRegistration $registration): array {
+		$name = (string)$registration->displayName;
+		if ($name !== '' && $block['displayName'] === $block['id']) {
+			$block['displayName'] = $name;
+		}
+
+		if ($this->namesTheDataModel(registration: $registration) === false
+			&& in_array($registration->urlTemplate, $block['deepLinks'], true) === false
+		) {
+			$block['deepLinks'][] = $registration->urlTemplate;
+		}
+
+		return $block;
+	}//end withRegistration()
 
 	/**
 	 * Whether a pattern is empty or spells out its register or schema slug as a segment.

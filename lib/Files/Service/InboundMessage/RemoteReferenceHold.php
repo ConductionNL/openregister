@@ -179,7 +179,7 @@ final class RemoteReferenceHold {
 	private function cleanAttribute(DOMElement $element, DOMAttr $attribute, bool $allowRemote): int {
 		$name  = strtolower($attribute->nodeName);
 		$value = (string) $attribute->value;
-		if (str_starts_with($name, 'on') === true || $name === 'ping' || $this->isScriptLink(name: $name, value: $value) === true) {
+		if ($this->isActive(name: $name, value: $value) === true) {
 			$element->removeAttribute($attribute->nodeName);
 			return 0;
 		}
@@ -188,6 +188,32 @@ final class RemoteReferenceHold {
 			return 0;
 		}
 
+		return $this->holdAttribute(element: $element, attribute: $attribute);
+	}//end cleanAttribute()
+
+	/**
+	 * Whether an attribute runs script: an event handler, a ping or a script link.
+	 *
+	 * @param string $name  The attribute name, lower case.
+	 * @param string $value Its value.
+	 *
+	 * @return bool
+	 */
+	private function isActive(string $name, string $value): bool {
+		return str_starts_with($name, 'on') === true || $name === 'ping' || $this->isScriptLink(name: $name, value: $value) === true;
+	}//end isActive()
+
+	/**
+	 * Hold a remote reference of an attribute: remove a remote fetch, rewrite the URLs of a style.
+	 *
+	 * @param DOMElement $element   The element.
+	 * @param DOMAttr    $attribute One of its attributes.
+	 *
+	 * @return int The references held by this attribute.
+	 */
+	private function holdAttribute(DOMElement $element, DOMAttr $attribute): int {
+		$name  = strtolower($attribute->nodeName);
+		$value = (string) $attribute->value;
 		if ($this->isFetching(element: $element, name: $name) === true && $this->fetchesRemote(name: $name, value: $value) === true) {
 			$element->removeAttribute($attribute->nodeName);
 			return 1;
@@ -200,7 +226,7 @@ final class RemoteReferenceHold {
 		[$style, $count] = $this->holdCssUrls(css: $value);
 		$element->setAttribute('style', $style);
 		return $count;
-	}//end cleanAttribute()
+	}//end holdAttribute()
 
 	/**
 	 * Whether an attribute makes the element fetch what it names.

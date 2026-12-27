@@ -71,6 +71,33 @@ final class ChunkRelationCarryOver {
 			return $none;
 		}
 
+		$successors = $this->successorIds(current: $current);
+		$moved      = 0;
+		$dropped    = 0;
+		foreach ($previous as $chunk) {
+			$oldId = (int) $chunk->getId();
+			$newId = ($successors[self::identity(chunk: $chunk)] ?? null);
+			if ($newId === null) {
+				$dropped += $this->dropUndecided(chunkId: $oldId);
+				continue;
+			}
+
+			if ($newId !== $oldId) {
+				$moved += $this->move(from: $oldId, to: $newId);
+			}
+		}
+
+		return ['moved' => $moved, 'dropped' => $dropped];
+	}//end carry()
+
+	/**
+	 * The ids of the written chunks, by what makes each the same place as an old one.
+	 *
+	 * @param Chunk[] $current The chunks written, with ids.
+	 *
+	 * @return array<string, int> The chunk id per identity.
+	 */
+	private function successorIds(array $current): array {
 		$successors = [];
 		foreach ($current as $chunk) {
 			if ((int) $chunk->getId() > 0) {
@@ -78,23 +105,8 @@ final class ChunkRelationCarryOver {
 			}
 		}
 
-		$moved   = 0;
-		$dropped = 0;
-		foreach ($previous as $chunk) {
-			$oldId = (int) $chunk->getId();
-			$newId = ($successors[self::identity(chunk: $chunk)] ?? null);
-			if ($newId !== null && $newId !== $oldId) {
-				$moved += $this->move(from: $oldId, to: $newId);
-				continue;
-			}
-
-			if ($newId === null) {
-				$dropped += $this->dropUndecided(chunkId: $oldId);
-			}
-		}
-
-		return ['moved' => $moved, 'dropped' => $dropped];
-	}//end carry()
+		return $successors;
+	}//end successorIds()
 
 	/**
 	 * What makes a new chunk the same place as an old one: its index and its text.

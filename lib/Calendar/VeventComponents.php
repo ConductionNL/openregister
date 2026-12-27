@@ -136,25 +136,52 @@ class VeventComponents {
 		}
 
 		foreach ($props as $propName => $entry) {
-			if (is_array($entry) === false || $entry === []) {
-				continue;
-			}
-
-			if ($this->isComponentList(entry: $entry) === true) {
-				foreach ($entry as $child) {
-					$component->add($this->toComponent(document: $document, name: (string)$propName, props: $child));
-				}
-
-				continue;
-			}
-
-			foreach ($this->pairsOf(entry: $entry) as $pair) {
-				$component->add((string)$propName, $pair[0], (array)($pair[1] ?? []));
-			}
-		}//end foreach
+			$this->addEntry(document: $document, component: $component, propName: (string)$propName, entry: $entry);
+		}
 
 		return $component;
 	}//end toComponent()
+
+	/**
+	 * Add one property entry to a component, as nested components or as properties.
+	 *
+	 * @param VCalendar $document  The document the component belongs to.
+	 * @param Component $component The component being built.
+	 * @param string    $propName  The property or nested component name.
+	 * @param mixed     $entry     The entry from the property map.
+	 *
+	 * @return void
+	 */
+	private function addEntry(VCalendar $document, Component $component, string $propName, mixed $entry): void {
+		if (is_array($entry) === false || $entry === []) {
+			return;
+		}
+
+		if ($this->isComponentList(entry: $entry) === true) {
+			$this->addChildren(document: $document, component: $component, name: $propName, children: $entry);
+			return;
+		}
+
+		foreach ($this->pairsOf(entry: $entry) as $pair) {
+			$component->add($propName, $pair[0], (array)($pair[1] ?? []));
+		}
+	}//end addEntry()
+
+	/**
+	 * Add each nested component of a list to a component.
+	 *
+	 * @param VCalendar $document  The document the component belongs to.
+	 * @param Component $component The component being built.
+	 * @param string    $name      The nested component name.
+	 * @param array     $children  The property maps of the nested components.
+	 *
+	 * @return void
+	 */
+	private function addChildren(VCalendar $document, Component $component, string $name, array $children): void {
+		foreach ($children as $child) {
+			$component->add($this->toComponent(document: $document, name: $name, props: $child));
+		}
+	}//end addChildren()
 
 	/**
 	 * A property entry as a list of value pairs.
