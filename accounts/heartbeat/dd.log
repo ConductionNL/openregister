@@ -1735,3 +1735,10 @@ pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present
 2026-12-27T20:49:07Z dd-6 start
 pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 - 2026-12-27T20:56:28Z dd-7 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-27T21:02:39Z dd-2 end ConductionNL/openregister#19201 reviewed: APPROVE
+2026-12-27T21:02:39Z dd-2 end ConductionNL/openregister#19221 reviewed: APPROVE
+2026-12-27T21:02:39Z dd-2 end ConductionNL/.github#1263 PR #1283, the PHPUnit leg reads its selected tests from a file (2,101-path test, red on main)
+2026-12-27T21:02:39Z dd-2 end ConductionNL/.github#1284 opened as follow-up and built: PR #1286, the diff-scoped linters read the changed files from a file
+2026-12-27T21:02:39Z dd-2 end ConductionNL/.github#1224 PR #1287, the container-image template pins its actions by SHA
+2026-12-27T21:02:39Z dd-2 end ConductionNL/openregister#19015 fix already on main via #16896; deleted-schema test in PR #19242
+- 2026-12-27T21:02:39Z dd-2 run-end 43m reason:story-done-next-taken stories:ConductionNL/.github#1263,ConductionNL/.github#1284,ConductionNL/.github#1224,ConductionNL/openregister#19015,ConductionNL/openregister#19201,ConductionNL/openregister#19221
