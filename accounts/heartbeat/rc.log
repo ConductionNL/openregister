@@ -906,3 +906,5 @@ pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=prese
 - 2026-12-27T13:43:29Z rc-7 run-end 34m reason:other: time used, ladder worked through (own PRs, reviews and conflicts, coverage slices) stories:ConductionNL/pipelinq#5603,ConductionNL/portaliq#5540
 2026-12-27T13:48:06Z rc-7 end (addendum) after the first end line: more reviews: portaliq#5597 stackiq#3278 openregister#18832 approved, stackiq#3281 fixed (inline if that phpcs refuses) and handed back; board-look slice #6177
 - 2026-12-27T13:48:06Z rc-7 run-end 38m reason:other: time used, ladder worked through (own PRs, reviews and conflicts, coverage slices) stories:ConductionNL/pipelinq#5603,ConductionNL/portaliq#5540
+2026-12-27T13:51:22Z rc-4 start
+pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
