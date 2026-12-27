@@ -34,6 +34,7 @@ use OCP\IL10N;
 use OCP\IURLGenerator;
 use OCP\IUser;
 use OCP\IUserManager;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
@@ -139,9 +140,7 @@ class ExtendReferenceReaderTest extends TestCase {
 		];
 	}
 
-	/**
-	 * @dataProvider unusableContexts
-	 */
+	#[DataProvider('unusableContexts')]
 	public function testOwnerRefusesAnUnusableIdentity(array $context, string $expected): void {
 		try {
 			$this->reader->owner(context: $context);
