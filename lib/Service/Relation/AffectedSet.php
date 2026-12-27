@@ -273,21 +273,12 @@ class AffectedSet implements AffectedSetInterface {
 	private function adjacency(array $edges): array {
 		$adjacent = [];
 		foreach ($edges as $edge) {
-			$from = (string)($edge['from'] ?? '');
-			$to = (string)($edge['to'] ?? '');
-			if ($from === '' || $to === '') {
+			$walked = $this->walkedStep(edge: $edge);
+			if ($walked === null) {
 				continue;
 			}
 
-			$step = ['from' => $from, 'to' => $to, 'type' => (string)($edge['type'] ?? '')];
-			[$near, $far] = [$from, $to];
-			if (isset($edge['direction']) === true) {
-				$step['direction'] = (string)$edge['direction'];
-				if ($edge['direction'] === RelationTypeResolverInterface::DIRECTION_INCOMING) {
-					[$near, $far] = [$to, $from];
-				}
-			}
-
+			[$near, $far, $step] = $walked;
 			if (isset($adjacent[$near][$far]) === false) {
 				$adjacent[$near][$far] = $step;
 			}
@@ -295,4 +286,31 @@ class AffectedSet implements AffectedSetInterface {
 
 		return $adjacent;
 	}//end adjacency()
+
+	/**
+	 * The end the walk came from, the end it reaches and the step of one edge, or null for an edge without both ends.
+	 *
+	 * @param array<string, mixed> $edge The kept edge.
+	 *
+	 * @return array{0: string, 1: string, 2: array<string, string>}|null
+	 */
+	private function walkedStep(array $edge): ?array {
+		$from = (string)($edge['from'] ?? '');
+		$to   = (string)($edge['to'] ?? '');
+		if ($from === '' || $to === '') {
+			return null;
+		}
+
+		$step = ['from' => $from, 'to' => $to, 'type' => (string)($edge['type'] ?? '')];
+		if (isset($edge['direction']) === false) {
+			return [$from, $to, $step];
+		}
+
+		$step['direction'] = (string)$edge['direction'];
+		if ($edge['direction'] === RelationTypeResolverInterface::DIRECTION_INCOMING) {
+			return [$to, $from, $step];
+		}
+
+		return [$from, $to, $step];
+	}//end walkedStep()
 }//end class

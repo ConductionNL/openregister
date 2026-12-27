@@ -1,10 +1,10 @@
 <?php
 
 /**
- * Unit tests for {@see \OCA\OpenRegister\Support\ContentDisposition}.
+ * Unit tests for {@see \OCA\OpenRegister\Files\Service\File\ContentDisposition}.
  *
  * @category Tests
- * @package  OCA\OpenRegister\Tests\Unit\Support
+ * @package  OCA\OpenRegister\Tests\Unit\Files\Service\File
  *
  * @author    Conduction Development Team <info@conduction.nl>
  * @copyright 2026 Conduction B.V.
@@ -20,9 +20,9 @@
 
 declare(strict_types=1);
 
-namespace OCA\OpenRegister\Tests\Unit\Support;
+namespace OCA\OpenRegister\Tests\Unit\Files\Service\File;
 
-use OCA\OpenRegister\Support\ContentDisposition;
+use OCA\OpenRegister\Files\Service\File\ContentDisposition;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
