@@ -4997,8 +4997,8 @@ Db/HydrationKey.php,,Db,,,,,Kernel
 Exception/DatabaseErrorChain.php,,Exception,,,,,Kernel
 Repair/ReportReferenceLoopSchemas.php,,Repair,,,,,Processes
 Repair/WithholdRevealValuesFromRelations.php,,Repair,,,,,Core
-Service/Retention/ExpiryDeclaration.php,,Service,,,,,Kernel
-Service/Retention/ExpiryDeclarationFaults.php,148,Service,,,,,Kernel
+Service/Retention/ExpiryDeclaration.php,,Service,,,,,Compliance
+Service/Retention/ExpiryDeclarationFaults.php,148,Service,,,,,Compliance
 Service/Retention/ExpiredObjectSources.php,,Service,,,,,Core
 Service/Retention/ExpiredObjectReader.php,,Service,,,,,Core
 Service/Retention/ExpiredObjectStore.php,,Service,,,,,Core
@@ -6870,7 +6870,7 @@ Service/UserMigration/ExportValues.php,,Service,,,,,Platform
 Service/UserMigration/PersonalStateExport.php,,Service,,,,,Platform
 Service/UserMigration/PersonalStateRestore.php,,Service,,,,,Platform
 Service/Webhook/OwnedWebhookFieldRules.php,,Service,,,,,Integrations
-Service/Retention/ExpiryDeclarationFaults.php,,Service,,,,,Kernel
+Service/Retention/ExpiryDeclarationFaults.php,,Service,,,,,Compliance
 Service/ObjectSource/SourceListShape.php,,Service,,,,,Integrations
 Service/SearchAnswerRows.php,,Service,,,,,Core
 Listener/GeneratedIdentifierIssuer.php,,Listener,,,,,Core
@@ -6899,5 +6899,6 @@ Formats/WebStringFormats.php,,Formats,,,,,Core
 Controller/Support/FederatedConfigInstall.php,,Controller,,,,,Configuration
 Controller/Support/FederatedConfigPublish.php,,Controller,,,,,Configuration
 Controller/Support/FederatedTrustUpdate.php,,Controller,,,,,Configuration
+Service/Retention/ExpiryRequest.php,,Service,,,,,Compliance
 Files/Service/NoteEditAdmission.php,,Files,,,,,Files
 Service/Import/MatchKey.php,,Service,,,,,Configuration

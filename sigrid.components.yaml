@@ -203,8 +203,6 @@ components:
       - ".*/lib/Service/Resilience/Sheddable[.]php"
       - ".*/lib/Service/Resolver/Exception/[^/]*"
       - ".*/lib/Service/Retention/ExpiredObjectStoreInterface[.]php"
-      - ".*/lib/Service/Retention/ExpiryDeclaration[.]php"
-      - ".*/lib/Service/Retention/ExpiryDeclarationFaults[.]php"
       - ".*/lib/Service/Schema/IncomingDefinition[.]php"
       - ".*/lib/Service/Schema/SchemaChangeRecord[.]php"
       - ".*/lib/Service/Schema/SchemaChangeSet[.]php"
@@ -3437,6 +3435,9 @@ components:
       - ".*/lib/Service/Retention/ExpiredObjectSweeper[.]php"
       - ".*/lib/Service/Retention/ExpiredSweepOutcomes[.]php"
       - ".*/lib/Service/Retention/ExpiredTableSweep[.]php"
+      - ".*/lib/Service/Retention/ExpiryDeclaration[.]php"
+      - ".*/lib/Service/Retention/ExpiryDeclarationFaults[.]php"
+      - ".*/lib/Service/Retention/ExpiryRequest[.]php"
       - ".*/lib/Service/Schemas/ArchivalDeclarationValidators[.]php"
   - name: Integrations
     include:
