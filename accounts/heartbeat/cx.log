@@ -938,3 +938,5 @@ pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PA
 - 2026-12-27T06:58:07Z cx-8 run-end 45m reason:story-done-next-taken stories:ConductionNL/openregister#18235,ConductionNL/openregister#16982
 2026-12-27T07:10:22Z cx-7 start pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
 2026-12-27T07:14:55Z cx-8 start pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
+- 2026-12-27T07:23:23Z cx-2 end ConductionNL/openregister#16986 PR #18569 (Configuration onto reveal and declared-group Kernel ports, exposed 27,215 to 26,917), ready for review
+- 2026-12-27T07:23:23Z cx-2 run-end 51m reason:other: 45-minute budget reached, slice pushed stories:ConductionNL/openregister#16986
