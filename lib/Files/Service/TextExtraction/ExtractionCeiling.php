@@ -115,15 +115,28 @@ final class ExtractionCeiling {
 	 *
 	 * @return int|null
 	 */
-	private static function positive(mixed $value): ?int {
+	private static function positive(mixed $value): int|null {
 		if (is_int($value) === true && $value > 0) {
 			return $value;
 		}
 
-		if (is_string($value) === true && ctype_digit($value) === true && (int) $value > 0) {
+		if (self::isPositiveDigits(value: $value) === true) {
 			return (int) $value;
 		}
 
 		return null;
 	}//end positive()
+
+	/**
+	 * Whether a value is a string of digits above zero.
+	 *
+	 * @param mixed $value The value.
+	 *
+	 * @return bool
+	 *
+	 * @psalm-assert-if-true numeric-string $value
+	 */
+	private static function isPositiveDigits(mixed $value): bool {
+		return is_string($value) === true && ctype_digit($value) === true && (int) $value > 0;
+	}//end isPositiveDigits()
 }//end class

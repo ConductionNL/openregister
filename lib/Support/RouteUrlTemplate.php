@@ -95,7 +95,7 @@ final class RouteUrlTemplate {
 	 */
 	private static function filled(string $template, array $values): ?string {
 		$placeholders = self::placeholdersFor(values: $values);
-		if (self::eachOnce(template: $template, placeholders: $placeholders) === false) {
+		if (self::eachOccursOnce(template: $template, placeholders: $placeholders) === false) {
 			return null;
 		}
 
@@ -130,7 +130,7 @@ final class RouteUrlTemplate {
 	 *
 	 * @spec openspec/specs/upgrade-performance/spec.md#requirement-a-save-builds-the-objects-uri-without-loading-the-route-table
 	 */
-	private static function eachOnce(string $template, array $placeholders): bool {
+	private static function eachOccursOnce(string $template, array $placeholders): bool {
 		foreach ($placeholders as $placeholder) {
 			if (substr_count($template, $placeholder) !== 1) {
 				return false;
@@ -138,7 +138,7 @@ final class RouteUrlTemplate {
 		}
 
 		return true;
-	}//end eachOnce()
+	}//end eachOccursOnce()
 
 	/**
 	 * The values as strings, in order, or null when one is not copied into a
