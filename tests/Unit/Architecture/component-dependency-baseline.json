@@ -435,7 +435,6 @@
   "lib/Service/ExampleSet/ExampleSetStore.php -> lib/Service/Rbac/OwnershipReassignment.php",
   "lib/Service/Exchange/BrokeredKeys.php -> lib/Service/Credential/CredentialMint.php",
   "lib/Service/Exchange/BrokeredKeys.php -> lib/Service/Credential/CredentialMintOptions.php",
-  "lib/Service/ExportService.php -> lib/Service/Rbac/AnonymousEnvelope.php",
   "lib/Service/ExportService.php -> lib/Service/Rbac/ExplicitReveal.php",
   "lib/Service/File/FileValidationHandler.php -> lib/Service/File/DangerousFileExtensions.php",
   "lib/Service/File/FileValidationHandler.php -> lib/Service/File/ExecutableContentDetector.php",
