@@ -27,7 +27,11 @@ use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Exception\NotAuthorizedException;
 use OCA\OpenRegister\Kernel\Contracts\AuditorGroupInterface;
+use OCA\OpenRegister\Search\Service\Reporting\AuditTrailReaders;
+use OCA\OpenRegister\Search\Service\Reporting\ReportAuditChainCheck;
+use OCA\OpenRegister\Search\Service\Reporting\ReportAuditChainObjects;
 use OCA\OpenRegister\Search\Service\Reporting\ReportAuditChainSection;
+use OCA\OpenRegister\Search\Service\Reporting\ReportAuditUser;
 use OCA\OpenRegister\Search\Service\Reporting\ReportPeriod;
 use OCA\OpenRegister\Search\Service\Reporting\ReportRowReader;
 use OCA\OpenRegister\Search\Service\Reporting\ReportSectionSource;
@@ -40,6 +44,10 @@ use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 #[CoversClass(ReportAuditChainSection::class)]
+#[CoversClass(ReportAuditChainObjects::class)]
+#[CoversClass(ReportAuditChainCheck::class)]
+#[CoversClass(ReportAuditUser::class)]
+#[CoversClass(AuditTrailReaders::class)]
 #[UsesClass(ReportPeriod::class)]
 #[UsesClass(ReportSectionSource::class)]
 final class ReportAuditChainSectionTest extends TestCase {
@@ -96,7 +104,10 @@ final class ReportAuditChainSectionTest extends TestCase {
 		$auditors = $this->createMock(AuditorGroupInterface::class);
 		$auditors->method('admits')->willReturnCallback(static fn (string $uid): bool => $uid === 'auditor');
 
-		return new ReportAuditChainSection($reader, $idRange, $chain, $session, $groups, $auditors);
+		return new ReportAuditChainSection(
+			new ReportAuditChainObjects($reader, new ReportAuditUser($session, new AuditTrailReaders($groups, $auditors))),
+			new ReportAuditChainCheck($idRange, $chain)
+		);
 	}//end section()
 
 	/**
@@ -188,11 +199,8 @@ final class ReportAuditChainSectionTest extends TestCase {
 		$user->method('getUID')->willReturn('auditor');
 		$session->method('getUser')->willReturn($user);
 		$section = new ReportAuditChainSection(
-			$reader,
-			$this->createMock(AuditTrailIdRange::class),
-			$this->createMock(AuditHashServiceInterface::class),
-			$session,
-			$this->createMock(IGroupManager::class)
+			new ReportAuditChainObjects($reader, new ReportAuditUser($session, new AuditTrailReaders($this->createMock(IGroupManager::class)))),
+			new ReportAuditChainCheck($this->createMock(AuditTrailIdRange::class), $this->createMock(AuditHashServiceInterface::class))
 		);
 
 		$this->expectException(NotAuthorizedException::class);

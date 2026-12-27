@@ -80,8 +80,7 @@ class ReportTemplateGenerator {
 	 * @param ReportSectionQuery  $sectionQuery  Counts each section with the caller's rights.
 	 * @param ReportRenderService $renderService Writes the report in the chosen format.
 	 * @param ReportTemplateAudience|null $audience Decides who may render a template that names an audience; without it such a template is refused.
-	 * @param ReportVocabularyRows|null $vocabulary Lists every value of a grouped section's vocabulary, labelled; without it `vocabulary` is not read.
-	 * @param ReportMultiValueGroups|null $multiValue Says when a grouped section counts an object under several values; without it no note is added.
+	 * @param ReportGroupedExtras $grouped Lists a grouped section's whole vocabulary and notes values counted twice; each is optional.
 	 * @param ReportAuditChainSection|null $auditChain Verifies the audit-trail chain of an `audit-chain` section's objects;
 	 *                                                 without it such a section is refused.
 	 */
@@ -89,8 +88,7 @@ class ReportTemplateGenerator {
 		private readonly ReportSectionQuery $sectionQuery,
 		private readonly ReportRenderService $renderService,
 		private readonly ?ReportTemplateAudience $audience = null,
-		private readonly ?ReportVocabularyRows $vocabulary = null,
-		private readonly ?ReportMultiValueGroups $multiValue = null,
+		private readonly ReportGroupedExtras $grouped = new ReportGroupedExtras(),
 		private readonly ?ReportAuditChainSection $auditChain = null,
 	) {
 	}//end __construct()
@@ -169,10 +167,44 @@ class ReportTemplateGenerator {
 	 * @spec openspec/changes/report-section-keep-groups/specs/rapportage-bi-export/spec.md#requirement-a-grouped-report-section-keeps-only-the-groups-that-reach-a-figure
 	 */
 	private function renderedSection(array $section, array $run): array {
+		if ((string)($section['type'] ?? 'grouped') === ReportAuditChainSection::TYPE) {
+			return [$this->auditChainSection(section: $section, run: $run)];
+		}
+
 		$current = $this->resolvedSection(template: $run['template'], section: $section, period: $run['period'], sets: $run['state']->sets());
 		$current['data'] = $run['state']->settle(section: $section, data: $current['data']);
 		return $this->periodBlocks(template: $run['template'], section: $section, period: $run['period'], current: $current);
 	}//end renderedSection()
+
+	/**
+	 * An `audit-chain` section: the chain check over the audit-trail rows of its objects in the requested period.
+	 *
+	 * @param array<string, mixed> $section The section.
+	 * @param array{template: array<string, mixed>, period: ReportPeriod, state: ReportRenderState} $run The render's template, period and state.
+	 *
+	 * @return array{widget: array<string, mixed>, data: array<string, mixed>}
+	 *
+	 * @throws InvalidArgumentException When this instance cannot verify the chain.
+	 * @throws NotAuthorizedException When the caller may not read the audit trail or the schema.
+	 *
+	 * @spec openspec/changes/report-audit-chain-section/specs/rapportage-bi-export/spec.md#requirement-a-report-section-may-verify-the-audit-trail-chain-of-its-objects
+	 */
+	private function auditChainSection(array $section, array $run): array {
+		if ($this->auditChain === null) {
+			throw new InvalidArgumentException('This instance cannot verify the audit-trail chain of a report section.');
+		}
+
+		$source = new ReportSectionSource(template: $run['template'], section: $section);
+		return [
+			'widget' => [
+				'title' => (string)($section['title'] ?? $section['key'] ?? ''),
+				'subtitle' => $run['period']->label(),
+				'type' => ReportAuditChainSection::TYPE,
+				'dataSource' => ['mode' => 'aggregation', 'register' => $source->register, 'schema' => $source->schema],
+			],
+			'data' => $this->auditChain->data(source: $source, period: $run['period']),
+		];
+	}//end auditChainSection()
 
 	/**
 	 * The template's sections, each checked before anything is read.
@@ -300,17 +332,13 @@ class ReportTemplateGenerator {
 	 */
 	private function resolvedSection(array $template, array $section, ReportPeriod $period, array $sets=[]): array {
 		$source = new ReportSectionSource(template: $template, section: $section);
-		if ((string)($section['type'] ?? 'grouped') === ReportAuditChainSection::TYPE) {
-			return $this->auditChainSection(source: $source, section: $section, period: $period);
-		}
-
 		$data = $this->sectionQuery->data(source: $source, section: $section, period: $period, sets: $sets);
-		if ($this->vocabulary !== null) {
-			$data = $this->vocabulary->apply(source: $source, section: $section, data: $data);
+		if ($this->grouped->vocabulary !== null) {
+			$data = $this->grouped->vocabulary->apply(source: $source, section: $section, data: $data);
 		}
 
 		$subtitle = $period->label();
-		if ($this->multiValue !== null && $this->multiValue->applies(source: $source, section: $section) === true) {
+		if ($this->grouped->multiValue !== null && $this->grouped->multiValue->applies(source: $source, section: $section) === true) {
 			$data['note'] = ReportMultiValueGroups::NOTE;
 			$subtitle    .= ' · ' . ReportMultiValueGroups::NOTE;
 		}
@@ -325,36 +353,6 @@ class ReportTemplateGenerator {
 			'data' => $data,
 		];
 	}//end resolvedSection()
-
-	/**
-	 * An `audit-chain` section: the chain check over the audit-trail rows of its objects.
-	 *
-	 * @param ReportSectionSource  $source  Where the section reads.
-	 * @param array<string, mixed> $section The section.
-	 * @param ReportPeriod         $period  The period.
-	 *
-	 * @return array{widget: array<string, mixed>, data: array<string, mixed>}
-	 *
-	 * @throws InvalidArgumentException When this instance cannot verify the chain.
-	 * @throws NotAuthorizedException When the caller may not read the audit trail or the schema.
-	 *
-	 * @spec openspec/changes/report-audit-chain-section/specs/rapportage-bi-export/spec.md#requirement-a-report-section-may-verify-the-audit-trail-chain-of-its-objects
-	 */
-	private function auditChainSection(ReportSectionSource $source, array $section, ReportPeriod $period): array {
-		if ($this->auditChain === null) {
-			throw new InvalidArgumentException('This instance cannot verify the audit-trail chain of a report section.');
-		}
-
-		return [
-			'widget' => [
-				'title' => (string)($section['title'] ?? $section['key'] ?? ''),
-				'subtitle' => $period->label(),
-				'type' => ReportAuditChainSection::TYPE,
-				'dataSource' => ['mode' => 'aggregation', 'register' => $source->register, 'schema' => $source->schema],
-			],
-			'data' => $this->auditChain->data(source: $source, period: $period),
-		];
-	}//end auditChainSection()
 
 
 

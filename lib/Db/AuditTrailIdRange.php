@@ -58,22 +58,26 @@ class AuditTrailIdRange {
 	 * @spec openspec/changes/report-audit-chain-section/specs/rapportage-bi-export/spec.md#requirement-a-report-section-may-verify-the-audit-trail-chain-of-its-objects
 	 */
 	public function of(array $objectUuids): ?array {
-		$range = null;
+		$found = [];
 		foreach (array_chunk(array_values(array_unique($objectUuids)), self::CHUNK) as $chunk) {
-			$range = self::widened(range: $range, found: $this->chunkRange(uuids: $chunk));
+			$found = array_merge($found, $this->chunkRange(uuids: $chunk));
 		}
 
-		return $range;
+		if ($found === []) {
+			return null;
+		}
+
+		return ['from' => min(array_column($found, 'from')), 'to' => max(array_column($found, 'to'))];
 	}//end of()
 
 	/**
-	 * The id range of one chunk of objects.
+	 * The id range of one chunk of objects: one range, or none when they have no rows.
 	 *
 	 * @param list<string> $uuids The objects.
 	 *
-	 * @return array{from: int, to: int}|null
+	 * @return list<array{from: int, to: int}>
 	 */
-	private function chunkRange(array $uuids): ?array {
+	private function chunkRange(array $uuids): array {
 		$qb = $this->db->getQueryBuilder();
 		$qb->selectAlias($qb->func()->min('id'), 'first_id')
 			->selectAlias($qb->func()->max('id'), 'last_id')
@@ -83,25 +87,9 @@ class AuditTrailIdRange {
 		$row    = $result->fetch();
 		$result->closeCursor();
 		if (is_array($row) === false || $row['first_id'] === null) {
-			return null;
+			return [];
 		}
 
-		return ['from' => (int)$row['first_id'], 'to' => (int)$row['last_id']];
+		return [['from' => (int)$row['first_id'], 'to' => (int)$row['last_id']]];
 	}//end chunkRange()
-
-	/**
-	 * Two ranges joined into the one that spans both; either may be null.
-	 *
-	 * @param array{from: int, to: int}|null $range The range so far.
-	 * @param array{from: int, to: int}|null $found The range of the next chunk.
-	 *
-	 * @return array{from: int, to: int}|null
-	 */
-	private static function widened(?array $range, ?array $found): ?array {
-		if ($range === null || $found === null) {
-			return ($range ?? $found);
-		}
-
-		return ['from' => min($range['from'], $found['from']), 'to' => max($range['to'], $found['to'])];
-	}//end widened()
 }//end class

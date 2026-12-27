@@ -22,16 +22,10 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Search\Service\Reporting;
 
-use OCA\OpenRegister\Db\AuditTrailIdRange;
 use OCA\OpenRegister\Exception\NotAuthorizedException;
-use OCA\OpenRegister\Kernel\Contracts\AuditorGroupInterface;
-use OCA\OpenRegister\Service\AuditHashServiceInterface;
-use OCP\IGroupManager;
-use OCP\IUserSession;
 
 /**
- * Resolves the objects of a section with the caller's rights, finds the id range of their
- * audit-trail rows and verifies the chain over that range. It computes no hash of its own.
+ * Finds the id range of the audit-trail rows of a section's objects and verifies the chain over that range. It computes no hash of its own.
  *
  * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-audit-report-generation
  */
@@ -53,20 +47,12 @@ class ReportAuditChainSection {
 	/**
 	 * Constructor.
 	 *
-	 * @param ReportRowReader           $rows        Reads the section's objects with the caller's rights.
-	 * @param AuditTrailIdRange         $range       Finds the id range of the objects' audit-trail rows.
-	 * @param AuditHashServiceInterface $chain       Verifies the hash chain.
-	 * @param IUserSession              $userSession The signed-in user.
-	 * @param IGroupManager             $groups      Says whether the user is an administrator.
-	 * @param AuditorGroupInterface|null $auditors   Says whether the user is an auditor; without it only administrators read the trail.
+	 * @param ReportAuditChainObjects $objects The section's objects, for a caller who may read the audit trail.
+	 * @param ReportAuditChainCheck   $check   Verifies the chain over the objects' audit-trail rows.
 	 */
 	public function __construct(
-		private readonly ReportRowReader $rows,
-		private readonly AuditTrailIdRange $range,
-		private readonly AuditHashServiceInterface $chain,
-		private readonly IUserSession $userSession,
-		private readonly IGroupManager $groups,
-		private readonly ?AuditorGroupInterface $auditors = null,
+		private readonly ReportAuditChainObjects $objects,
+		private readonly ReportAuditChainCheck $check,
 	) {
 	}//end __construct()
 
@@ -84,61 +70,8 @@ class ReportAuditChainSection {
 	 * @spec openspec/changes/report-audit-chain-section/specs/rapportage-bi-export/spec.md#requirement-a-report-section-may-verify-the-audit-trail-chain-of-its-objects
 	 */
 	public function data(ReportSectionSource $source, ReportPeriod $period): array {
-		$this->assertMayReadTrail();
-		$range = $this->range->of(objectUuids: $this->objectUuids(source: $source, period: $period));
-		if ($range === null) {
-			return self::shaped(check: ['valid' => null, 'entriesVerified' => 0, 'brokenAt' => null, 'range' => null, 'note' => self::NOTHING_VERIFIED]);
-		}
-
-		$result = $this->chain->verifyChain(from: $range['from'], to: $range['to']);
-
-		return self::shaped(
-			check: [
-				'valid' => ($result['valid'] ?? false) === true,
-				'entriesVerified' => (int)($result['entriesVerified'] ?? 0),
-				'brokenAt' => $result['brokenAt'] ?? null,
-				'range' => $range,
-			]
-		);
+		return self::shaped(check: $this->check->verify(objectUuids: $this->objects->uuids(source: $source, period: $period)));
 	}//end data()
-
-	/**
-	 * Refuse a caller who may not read the audit trail: only administrators and auditors may.
-	 *
-	 * @return void
-	 *
-	 * @throws NotAuthorizedException When the caller is anonymous or neither administrator nor auditor.
-	 */
-	private function assertMayReadTrail(): void {
-		$uid = $this->userSession->getUser()?->getUID();
-		if ($uid !== null && ($this->groups->isAdmin($uid) === true || $this->auditors?->admits(uid: $uid) === true)) {
-			return;
-		}
-
-		throw new NotAuthorizedException(message: 'You may not read the audit trail this report section verifies.');
-	}//end assertMayReadTrail()
-
-	/**
-	 * The uuids of the section's objects in the period, read with the caller's rights.
-	 *
-	 * @param ReportSectionSource $source Where the section reads.
-	 * @param ReportPeriod        $period The period.
-	 *
-	 * @return list<string>
-	 */
-	private function objectUuids(ReportSectionSource $source, ReportPeriod $period): array {
-		[$register, $schema] = $this->rows->pair(registerRef: $source->register, schemaRef: $source->schema);
-		$filter = $period->narrow(filter: $source->filter, field: $source->dateField);
-		$uuids  = [];
-		foreach ($this->rows->rows(register: $register, schema: $schema, filter: $filter, fields: []) as $row) {
-			$uuid = (string)($row['@self']['id'] ?? $row['id'] ?? '');
-			if ($uuid !== '') {
-				$uuids[] = $uuid;
-			}
-		}
-
-		return $uuids;
-	}//end objectUuids()
 
 	/**
 	 * The check as the writers read it: the result itself, and a two-column table of it.

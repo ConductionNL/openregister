@@ -32,6 +32,7 @@ use OCA\OpenRegister\Search\Service\Reporting\HtmlReportWriter;
 use OCA\OpenRegister\Search\Service\Reporting\JsonReportWriter;
 use OCA\OpenRegister\Search\Service\Reporting\ReportAuditChainSection;
 use OCA\OpenRegister\Search\Service\Reporting\ReportContent;
+use OCA\OpenRegister\Search\Service\Reporting\ReportGroupedExtras;
 use OCA\OpenRegister\Search\Service\Reporting\ReportPeriod;
 use OCA\OpenRegister\Search\Service\Reporting\ReportRenderService;
 use OCA\OpenRegister\Search\Service\Reporting\ReportSectionQuery;
@@ -46,6 +47,7 @@ use PHPUnit\Framework\TestCase;
 #[CoversClass(ReportTemplateGenerator::class)]
 #[CoversClass(JsonReportWriter::class)]
 #[UsesClass(Schema::class)]
+#[UsesClass(ReportGroupedExtras::class)]
 #[UsesClass(AggregationControllerServices::class)]
 #[UsesClass(ReportPeriod::class)]
 #[UsesClass(ReportSectionQuery::class)]
@@ -108,8 +110,7 @@ final class ReportTemplateAuditChainTest extends TestCase {
 			new ReportSectionQuery(new AggregationControllerServices($runner, $this->createMock(TimeseriesRequestValidator::class))),
 			$render,
 			null,
-			null,
-			null,
+			new ReportGroupedExtras(),
 			$auditChain
 		);
 		$generator->generate(self::template(), new ReportPeriod('2026-12-01', '2026-12-31'), 'html');
