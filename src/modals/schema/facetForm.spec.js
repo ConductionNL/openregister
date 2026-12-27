@@ -1,101 +1,137 @@
 /**
- * The conversions between a property's stored facet value and the facet form.
+ * The facet settings of the schema property editor, read and written.
  *
- * @spec openspec/specs/entity-management-modals/spec.md
+ * @spec exclude Client-side schema property form handling.
  * @license EUPL-1.2
  * @copyright 2026 Conduction B.V.
  */
 import {
-	dateFacetOptions,
-	facetConfigOf,
-	facetSettingsOf,
-	isCustomFacet,
+	dateOptionsOf,
+	facetableValueOf,
+	facetStateFrom,
+	isCustomFacetConfig,
+	isOrderSet,
 } from './facetForm.js'
+import { emptyFacetConfig } from './schemaPropertyForm.js'
 
-describe('facetForm reading a stored facet', () => {
-	it('reads the fields, aggregating unless switched off', () => {
-		expect(facetConfigOf({ title: 'Kind', order: 0 })).toEqual({
-			aggregated: true,
-			title: 'Kind',
-			description: '',
-			order: '0',
+const DEFAULTS = { aggregated: true, title: '', description: '', order: '' }
+
+describe('facetStateFrom', () => {
+	it('reads true, an object and off', () => {
+		expect(facetStateFrom(true)).toEqual({
+			enabled: true,
+			config: emptyFacetConfig(),
 		})
-		expect(facetConfigOf({ aggregated: false, order: null })).toMatchObject({
-			aggregated: false,
-			order: '',
-		})
-	})
-})
-
-describe('facetForm writing the settings', () => {
-	it('stores trimmed texts and the order as a number, or null', () => {
 		expect(
-			facetSettingsOf(
-				{
-					aggregated: true,
-					title: ' Kind ',
-					description: '  ',
-					order: '2.5',
-				},
-				true,
-			),
-		).toEqual({ aggregated: true, title: 'Kind', description: null, order: 2.5 })
-		expect(
-			facetSettingsOf({ aggregated: false, order: 'x' }, true).order,
-		).toBeNull()
-		expect(
-			facetSettingsOf({ aggregated: true, order: '3' }, false).order,
-		).toBeNull()
-	})
-
-	it('needs a configuration object only when a field differs from the defaults', () => {
-		const defaults = { aggregated: true, title: '', description: '' }
-		expect(isCustomFacet(defaults, false)).toBe(false)
-		expect(isCustomFacet({ ...defaults, title: '  ' }, false)).toBe(false)
-		expect(isCustomFacet({ ...defaults, aggregated: false }, false)).toBe(true)
-		expect(isCustomFacet({ ...defaults, description: 'Why' }, false)).toBe(true)
-		expect(isCustomFacet(defaults, true)).toBe(true)
-	})
-})
-
-describe('facetForm date options', () => {
-	const form = {
-		type: 'date_histogram',
-		interval: 'month',
-		format: '',
-		useDefaultRanges: true,
-		customRanges: [],
-	}
-
-	it('stores the interval of a histogram, and its format when set', () => {
-		expect(dateFacetOptions(form)).toEqual({ interval: 'month' })
-		expect(dateFacetOptions({ ...form, format: 'Y-m' })).toEqual({
-			interval: 'month',
-			format: 'Y-m',
-		})
-	})
-
-	it('stores the custom ranges that have a label, with the bounds that are set', () => {
-		expect(
-			dateFacetOptions({
-				...form,
-				type: 'date_range',
-				useDefaultRanges: false,
-				customRanges: [
-					{ label: 'Old', from: '', to: '2020-01-01' },
-					{ label: '', from: '2020-01-01', to: '' },
-				],
+			facetStateFrom({
+				aggregated: false,
+				title: 'Jaar',
+				order: 0,
+				type: 'date_histogram',
+				options: { interval: 'year' },
 			}),
 		).toEqual({
-			useDefaultRanges: false,
-			ranges: [{ label: 'Old', to: '2020-01-01' }],
+			enabled: true,
+			config: {
+				aggregated: false,
+				title: 'Jaar',
+				description: '',
+				order: '0',
+			},
+			type: 'date_histogram',
+			options: { interval: 'year' },
 		})
-		expect(dateFacetOptions({ ...form, type: 'date_range' })).toEqual({
-			useDefaultRanges: true,
+		expect(facetStateFrom(false)).toEqual({
+			enabled: false,
+			config: emptyFacetConfig(),
 		})
 	})
+})
 
-	it('has no options for another facet type', () => {
-		expect(dateFacetOptions({ ...form, type: 'terms' })).toEqual({})
+describe('isCustomFacetConfig and isOrderSet', () => {
+	it('tells a changed form from the defaults', () => {
+		expect(isCustomFacetConfig(DEFAULTS)).toBe(false)
+		expect(isCustomFacetConfig({ ...DEFAULTS, title: '  ' })).toBe(false)
+		expect(isCustomFacetConfig({ ...DEFAULTS, aggregated: false })).toBe(true)
+		expect(isCustomFacetConfig({ ...DEFAULTS, description: 'x' })).toBe(true)
+		expect(isCustomFacetConfig({ ...DEFAULTS, order: 0 })).toBe(true)
+		expect(isOrderSet('')).toBe(false)
+		expect(isOrderSet(null)).toBe(false)
+		expect(isOrderSet('2')).toBe(true)
+	})
+})
+
+describe('dateOptionsOf', () => {
+	const form = {
+		interval: 'month',
+		format: '',
+		useDefaultRanges: false,
+		customRanges: [
+			{ label: 'Q1', from: '01', to: '' },
+			{ label: '', from: '02', to: '03' },
+		],
+	}
+
+	it('gives the histogram interval and a format when set', () => {
+		expect(dateOptionsOf({ ...form, type: 'date_histogram' })).toEqual({
+			interval: 'month',
+		})
+		expect(
+			dateOptionsOf({ ...form, type: 'date_histogram', format: 'Y' }),
+		).toEqual({ interval: 'month', format: 'Y' })
+	})
+
+	it('gives the custom ranges with a label and only their set bounds', () => {
+		expect(dateOptionsOf({ ...form, type: 'date_range' })).toEqual({
+			useDefaultRanges: false,
+			ranges: [{ label: 'Q1', from: '01' }],
+		})
+		expect(
+			dateOptionsOf({ ...form, type: 'date_range', useDefaultRanges: true }),
+		).toEqual({ useDefaultRanges: true })
+	})
+
+	it('gives nothing for another type', () => {
+		expect(dateOptionsOf({ ...form, type: '' })).toEqual({})
+	})
+})
+
+describe('facetableValueOf', () => {
+	it('writes false when off and true for the defaults', () => {
+		expect(facetableValueOf({ enabled: false, config: DEFAULTS })).toBe(false)
+		expect(
+			facetableValueOf({ enabled: true, config: DEFAULTS, dateType: false }),
+		).toBe(true)
+	})
+
+	it('writes the configuration with the date type and options', () => {
+		expect(
+			facetableValueOf({
+				enabled: true,
+				config: {
+					aggregated: true,
+					title: ' T ',
+					description: '',
+					order: 'x',
+				},
+				dateType: 'date_histogram',
+				dateOptions: { interval: 'day' },
+			}),
+		).toEqual({
+			aggregated: true,
+			title: 'T',
+			description: null,
+			order: null,
+			type: 'date_histogram',
+			options: { interval: 'day' },
+		})
+		expect(
+			facetableValueOf({
+				enabled: true,
+				config: { ...DEFAULTS, order: '4' },
+				dateType: '',
+				dateOptions: {},
+			}),
+		).toEqual({ aggregated: true, title: null, description: null, order: 4 })
 	})
 })

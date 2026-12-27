@@ -1024,101 +1024,43 @@ import { ensureRegisterAndSchemaLists } from '../../composables/registerSchemaLi
 import { fetchGroupIds, groupOptions } from '../../services/nextcloudGroups.js'
 import { fetchSchemaIndexes } from '../../services/schemaIndexes.js'
 import {
-	codedConfigOf,
+	CALCULATION_EVALUATE_URL,
+	parseCalculationTrial,
+} from './calculationTrial.js'
+import {
+	codedConfigFrom,
 	conceptsAnnotation,
 	conceptTreeParams,
-	fetchConceptTree,
 	helpAnnotation,
-	helpTextsOf,
-} from './codeListForm.js'
+	helpTextsFrom,
+} from './codeListAnnotations.js'
 import {
-	dateFacetOptions,
-	facetConfigOf,
-	facetSettingsOf,
-	isCustomFacet,
+	dateOptionsOf,
+	facetableValueOf,
+	facetStateFrom,
+	isCustomFacetConfig,
+	isOrderSet,
 } from './facetForm.js'
-import { errorMessagesOf, messageRowsOf, titlesOf } from './propertyFormRows.js'
+import {
+	assignOrRemove,
+	messageRowsFrom,
+	messagesFromRows,
+	titlesFromRows,
+} from './languageRows.js'
+import { objectHandlingSelect } from './objectHandling.js'
+import { mergePropertyDefinition, typeChangeResets } from './propertyDefinition.js'
+import { inversedBySelect, MIME_TYPES } from './propertySelects.js'
 import {
 	codedStoreOptions as codedStoreChoices,
 	emptyCodedConfig,
 	emptyFacetConfig,
 	emptyPropertyDefinition,
-	FILE_MIME_TYPES,
 	formatSelect,
 	hasFormatChoice,
-	inversedBySelect,
 	itemsTypeSelect,
-	objectHandlingSelect,
 	propertyTypeSelect,
 	semanticRoleOptions as semanticRoleChoices,
-	typeChangeResets,
 } from './schemaPropertyForm.js'
-
-/**
- * The expression and the sample of a calculation trial, parsed; null when
- * either is not valid JSON. An empty expression is null, an empty sample `{}`.
- *
- * @param {string} expressionText The expression as typed
- * @param {string} sampleText The sample payload as typed
- * @return {{expression: unknown, sample: object}|null} The parsed input
- */
-function parseCalculationTrial(expressionText, sampleText) {
-	try {
-		return {
-			expression: JSON.parse(expressionText || 'null'),
-			sample: JSON.parse(sampleText || '{}'),
-		}
-	} catch {
-		return null
-	}
-}
-
-/**
- * The message shown when the expression or the sample is not valid JSON.
- *
- * @return {string} The translated message
- */
-function invalidTrialMessage() {
-	return t('openregister', 'The expression or the sample is not valid JSON.')
-}
-
-/**
- * The endpoint that evaluates a calculation against a sample, without saving.
- *
- * @return {string} The URL
- */
-function calculationEvaluateUrl() {
-	return generateUrl('/apps/openregister/api/v1/schemas/calculation-evaluate')
-}
-
-/**
- * Why a calculation trial failed, and the dependencies the server still named.
- *
- * @param {object} error The request error
- * @return {{message: string, dependencies: Array}} The message and dependencies
- */
-function calculationTrialFailure(error) {
-	const body = error?.response?.data
-	return {
-		message:
-			body?.error?.message
-			|| body?.error
-			|| t('openregister', 'The expression could not be evaluated.'),
-		dependencies: body?.dependencies || [],
-	}
-}
-
-/**
- * An object configuration with the stored one laid over the form's defaults;
- * the query parameters are always a string.
- *
- * @param {object} defaults The form's object configuration
- * @param {object|undefined} stored The stored object configuration
- * @return {object} The merged configuration
- */
-function mergedObjectConfiguration(defaults, stored) {
-	return { ...defaults, ...(stored || {}), queryParams: stored?.queryParams || '' }
-}
 
 /**
  * The numeric JSON Schema keywords the form edits as text.
@@ -1135,18 +1077,6 @@ const NUMBER_KEYWORDS = [
 	'minItems',
 	'maxItems',
 ]
-
-/**
- * The numeric keywords of a stored property, 0 for each one it lacks.
- *
- * @param {object} schemaProperty The stored property
- * @return {object} Keyword to number
- */
-function storedNumbers(schemaProperty) {
-	return Object.fromEntries(
-		NUMBER_KEYWORDS.map((key) => [key, schemaProperty[key] ?? 0]),
-	)
-}
 
 /**
  * The form's title, coded-value and semantic-role fields, with their options.
@@ -1535,7 +1465,7 @@ export default {
 		 * @spec exclude UI display helper — static object-handling select configuration.
 		 */
 		objectConfiguration() {
-			return objectHandlingSelect()
+			return { handling: objectHandlingSelect() }
 		},
 
 		/**
@@ -1592,7 +1522,7 @@ export default {
 		 * @spec exclude UI display helper — static list of selectable MIME types.
 		 */
 		mimeTypes() {
-			return [...FILE_MIME_TYPES]
+			return [...MIME_TYPES]
 		},
 
 		/**
@@ -1630,12 +1560,10 @@ export default {
 			 * @spec exclude UI watcher — resets type-specific form fields when the property type changes.
 			 */
 			handler(newVal, oldVal) {
-				if (newVal.type !== oldVal.type) {
-					Object.assign(
-						this.properties,
-						typeChangeResets(newVal.type, oldVal.type),
-					)
-				}
+				Object.assign(
+					this.properties,
+					typeChangeResets(newVal.type, oldVal.type),
+				)
 			},
 		},
 	},
@@ -1753,44 +1681,74 @@ export default {
 		 * @spec openspec/specs/computed-fields/spec.md
 		 */
 		async tryCalculation() {
-			this.calculationTrying = true
 			this.calculationTrialValue = null
-			this.calculationTrialError = ''
-
-			const input = parseCalculationTrial(
-				this.calculationExpression,
-				this.calculationSample,
-			)
-			if (input === null) {
-				this.calculationTrialError = invalidTrialMessage()
-			} else {
-				await this.evaluateCalculation(input.expression, input.sample)
+			const trial = this.startCalculationTrial()
+			if (trial === null) return
+			try {
+				await this.evaluateCalculation(trial)
+			} catch (error) {
+				this.showCalculationError(error?.response?.data)
+			} finally {
+				this.calculationTrying = false
 			}
-			this.calculationTrying = false
 		},
 
 		/**
-		 * Ask the server to evaluate the expression against the sample, and show
-		 * the value and dependencies it answers, or why it could not.
+		 * Clear the last trial and parse the form's expression and sample.
 		 *
-		 * @param {unknown} expression The parsed expression
-		 * @param {object} sample The parsed sample payload
-		 * @return {Promise<void>} Resolves once the trial answered.
-		 * @spec openspec/specs/computed-fields/spec.md
+		 * @return {{expression: object|null, sample: object}|null} The trial, or null when the JSON is not valid.
+		 * @spec exclude Calculation trial plumbing; the trial itself is covered by EditSchemaProperty.calculation.dom.spec.js.
 		 */
-		async evaluateCalculation(expression, sample) {
-			try {
-				const response = await axios.post(calculationEvaluateUrl(), {
-					calculation: { type: this.calculationType, expression },
-					object: sample,
-				})
-				this.calculationTrialValue = String(response.data?.value ?? '')
-				this.calculationDependencies = response.data?.dependencies || []
-			} catch (error) {
-				const failure = calculationTrialFailure(error)
-				this.calculationTrialError = failure.message
-				this.calculationDependencies = failure.dependencies
-			}
+		startCalculationTrial() {
+			const trial = parseCalculationTrial(
+				this.calculationExpression,
+				this.calculationSample,
+			)
+			this.calculationTrying = trial !== null
+			this.calculationTrialError =
+				trial === null
+					? t(
+							'openregister',
+							'The expression or the sample is not valid JSON.',
+						)
+					: ''
+			return trial
+		},
+
+		/**
+		 * Evaluate the trial on the server and show its value and dependencies.
+		 *
+		 * @param {{expression: object|null, sample: object}} trial The parsed trial.
+		 * @return {Promise<void>}
+		 * @spec exclude Calculation trial plumbing; the trial itself is covered by EditSchemaProperty.calculation.dom.spec.js.
+		 */
+		async evaluateCalculation(trial) {
+			const response = await axios.post(
+				generateUrl(CALCULATION_EVALUATE_URL),
+				{
+					calculation: {
+						type: this.calculationType,
+						expression: trial.expression,
+					},
+					object: trial.sample,
+				},
+			)
+			this.calculationTrialValue = String(response.data?.value ?? '')
+			this.calculationDependencies = response.data?.dependencies || []
+		},
+
+		/**
+		 * Show why the server could not evaluate the trial.
+		 *
+		 * @param {object|undefined} body The error response body.
+		 * @spec exclude Calculation trial plumbing; the trial itself is covered by EditSchemaProperty.calculation.dom.spec.js.
+		 */
+		showCalculationError(body) {
+			this.calculationTrialError =
+				body?.error?.message
+				|| body?.error
+				|| t('openregister', 'The expression could not be evaluated.')
+			this.calculationDependencies = body?.dependencies || []
 		},
 
 		/**
@@ -1880,7 +1838,7 @@ export default {
 		 * @spec openspec/specs/schema-validation-messages/spec.md#requirement-a-property-may-declare-its-own-validation-messages
 		 */
 		hydrateMessageRows(messages) {
-			this.messageRows = messageRowsOf(messages)
+			this.messageRows = messageRowsFrom(messages)
 		},
 
 		/**
@@ -1916,12 +1874,11 @@ export default {
 		 * @spec openspec/specs/schema-validation-messages/spec.md#requirement-a-property-may-declare-its-own-validation-messages
 		 */
 		applyMessageRows() {
-			const messages = errorMessagesOf(this.messageRows)
-			if (messages === null) {
-				delete this.properties['x-error-messages']
-				return
-			}
-			this.properties['x-error-messages'] = messages
+			assignOrRemove(
+				this.properties,
+				'x-error-messages',
+				messagesFromRows(this.messageRows),
+			)
 		},
 
 		/**
@@ -1968,12 +1925,7 @@ export default {
 		 * @spec openspec/specs/schema-property-exploration/spec.md#requirement-a-property-can-carry-its-name-in-several-languages
 		 */
 		applyTitleRows() {
-			const titles = titlesOf(this.titleRows)
-			if (titles === null) {
-				delete this.properties.titles
-				return
-			}
-			this.properties.titles = titles
+			assignOrRemove(this.properties, 'titles', titlesFromRows(this.titleRows))
 		},
 
 		/**
@@ -2000,27 +1952,14 @@ export default {
 		 * @spec exclude Modal hydration plumbing — loads the stored facet settings into the form.
 		 */
 		hydrateFacetState(facetableValue) {
-			const stored =
-				Boolean(facetableValue) && typeof facetableValue === 'object'
-			this.facetableEnabled = facetableValue === true || stored
-			this.facetConfig = stored
-				? facetConfigOf(facetableValue)
-				: emptyFacetConfig()
-			if (stored) this.hydrateFacetDate(facetableValue)
-		},
-
-		/**
-		 * Initialize the date faceting fields from a stored facet configuration.
-		 *
-		 * @param {object} stored The stored `facetable` object
-		 * @spec exclude Modal hydration plumbing — loads the stored date facet type and options into the form.
-		 */
-		hydrateFacetDate(stored) {
-			if (stored.type) {
-				this.facetType = stored.type
+			const state = facetStateFrom(facetableValue)
+			this.facetableEnabled = state.enabled
+			this.facetConfig = state.config
+			if (state.type) {
+				this.facetType = state.type
 			}
-			if (stored.options) {
-				this.hydrateFacetOptions(stored.options)
+			if (state.options) {
+				this.hydrateFacetOptions(state.options)
 			}
 		},
 
@@ -2049,55 +1988,7 @@ export default {
 		 * @spec exclude Modal hydration plumbing — merges the stored property over the form defaults.
 		 */
 		mergedPropertyDefinition(schemaProperty) {
-			return {
-				...this.properties, // Preserve default structure
-				...schemaProperty, // Override with existing values
-				...storedNumbers(schemaProperty),
-				oneOf: schemaProperty.oneOf ?? [],
-				// Preserve nested configurations with existing values or defaults
-				...this.mergedConfigurations(schemaProperty),
-				// Ensure items configuration is properly loaded
-				items: this.mergedItems(schemaProperty.items),
-			}
-		},
-
-		/**
-		 * The form's object and file configurations with the stored ones laid over them.
-		 *
-		 * @param {object} schemaProperty The stored property
-		 * @return {{objectConfiguration: object, fileConfiguration: object}} The merged configurations
-		 * @spec exclude Modal hydration plumbing — merges the stored configurations over the form defaults.
-		 */
-		mergedConfigurations(schemaProperty) {
-			return {
-				objectConfiguration: mergedObjectConfiguration(
-					this.properties.objectConfiguration,
-					schemaProperty.objectConfiguration,
-				),
-
-				fileConfiguration: {
-					...this.properties.fileConfiguration,
-					...(schemaProperty.fileConfiguration || {}),
-				},
-			}
-		},
-
-		/**
-		 * The form's items configuration with the stored one laid over it.
-		 *
-		 * @param {object|undefined} items The stored `items`
-		 * @return {object} The merged items configuration
-		 * @spec exclude Modal hydration plumbing — merges the stored items over the form defaults.
-		 */
-		mergedItems(items) {
-			return {
-				...this.properties.items,
-				...(items || {}),
-				objectConfiguration: mergedObjectConfiguration(
-					this.properties.items.objectConfiguration,
-					items?.objectConfiguration,
-				),
-			}
+			return mergePropertyDefinition(this.properties, schemaProperty)
 		},
 
 		/**
@@ -2134,13 +2025,14 @@ export default {
 		 * @spec openspec/specs/skos-concept-registers/spec.md
 		 */
 		hydrateCodeListState(schemaProperty) {
-			this.codedConfig = codedConfigOf(
+			this.codedConfig = codedConfigFrom(
 				schemaProperty['x-openregister-concepts'],
 			)
 			this.semanticRole = schemaProperty['x-openregister-role'] || ''
-			const help = helpTextsOf(schemaProperty['x-openregister-help'])
+			const help = helpTextsFrom(schemaProperty['x-openregister-help'])
 			this.helpTextNl = help.nl
 			this.helpTextEn = help.en
+
 			this.conceptTree = []
 			this.treeLoaded = false
 			this.treeError = ''
@@ -2181,18 +2073,43 @@ export default {
 		 * @spec openspec/specs/skos-concept-registers/spec.md
 		 */
 		async loadConceptTree() {
-			const scheme = (this.codedConfig.scheme || '').trim()
-			if (!scheme) return
+			const params = conceptTreeParams(this.codedConfig)
+			if (!params) return
 
 			this.treeLoading = true
 			this.treeError = ''
-			const { tree, error } = await fetchConceptTree(
-				conceptTreeParams(this.codedConfig, scheme),
+			try {
+				await this.readConceptTree(params)
+			} catch (err) {
+				this.conceptTree = []
+				this.treeError = String(err)
+			} finally {
+				this.treeLoading = false
+				this.treeLoaded = true
+			}
+		},
+
+		/**
+		 * Read the scheme's hierarchy through the options endpoint into the form.
+		 *
+		 * @param {URLSearchParams} params The tree query.
+		 * @return {Promise<void>}
+		 * @spec openspec/specs/skos-concept-registers/spec.md
+		 */
+		async readConceptTree(params) {
+			const response = await fetch(
+				`/index.php/apps/openregister/api/v1/vocabulary/options?${params.toString()}`,
+				{ headers: { Accept: 'application/json' } },
 			)
-			this.conceptTree = tree
-			this.treeError = error
-			this.treeLoading = false
-			this.treeLoaded = true
+			if (!response.ok) {
+				this.conceptTree = []
+				this.treeError = t(
+					'openregister',
+					'That concept scheme could not be read. Check the URI.',
+				)
+				return
+			}
+			this.conceptTree = (await response.json()).tree || []
 		},
 
 		/**
@@ -2388,36 +2305,12 @@ export default {
 		 * @spec exclude Modal save plumbing — turns the facet form into the stored facetable value.
 		 */
 		facetableValue() {
-			if (!this.facetableEnabled) return false
-			const hasDateConfig = this.hasDateFacet()
-			if (!this.hasCustomFacetConfig() && !hasDateConfig) return true
-			return {
-				...facetSettingsOf(this.facetConfig, this.hasFacetOrder()),
-				...(hasDateConfig ? this.dateFacetPart() : {}),
-			}
-		},
-
-		/**
-		 * Whether the facet is a date facet: a date property with a facet type chosen.
-		 *
-		 * @return {boolean} True for a date facet
-		 * @spec exclude Modal save plumbing — reads the date facet fields.
-		 */
-		hasDateFacet() {
-			return Boolean(this.isDateProperty && this.facetType)
-		},
-
-		/**
-		 * The facet type and, when there are any, its date options, to store.
-		 *
-		 * @return {object} The `type` and `options` keys
-		 * @spec exclude Modal save plumbing — the date part of the stored facetable value.
-		 */
-		dateFacetPart() {
-			const options = this.facetDateOptions()
-			return Object.keys(options).length > 0
-				? { type: this.facetType, options }
-				: { type: this.facetType }
+			return facetableValueOf({
+				enabled: this.facetableEnabled,
+				config: this.facetConfig,
+				dateType: this.isDateProperty && this.facetType,
+				dateOptions: this.facetDateOptions(),
+			})
 		},
 
 		/**
@@ -2425,7 +2318,7 @@ export default {
 		 * @spec exclude Modal save plumbing — decides whether the facet needs a config object.
 		 */
 		hasCustomFacetConfig() {
-			return isCustomFacet(this.facetConfig, this.hasFacetOrder())
+			return isCustomFacetConfig(this.facetConfig)
 		},
 
 		/**
@@ -2433,11 +2326,7 @@ export default {
 		 * @spec exclude Modal save plumbing — reads the facet order field.
 		 */
 		hasFacetOrder() {
-			return (
-				this.facetConfig.order !== ''
-				&& this.facetConfig.order !== null
-				&& this.facetConfig.order !== undefined
-			)
+			return isOrderSet(this.facetConfig.order)
 		},
 
 		/**
@@ -2445,7 +2334,7 @@ export default {
 		 * @spec exclude Modal save plumbing — turns the date facet form into stored options.
 		 */
 		facetDateOptions() {
-			return dateFacetOptions({
+			return dateOptionsOf({
 				type: this.facetType,
 				interval: this.facetInterval,
 				format: this.facetFormat,

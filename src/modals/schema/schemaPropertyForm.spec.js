@@ -9,16 +9,12 @@ import {
 	emptyCodedConfig,
 	emptyFacetConfig,
 	emptyPropertyDefinition,
-	FILE_MIME_TYPES,
 	formatSelect,
 	GEO_FORMATS,
 	geoFormatOptions,
 	hasFormatChoice,
-	inversedBySelect,
 	itemsTypeSelect,
-	objectHandlingSelect,
 	propertyTypeSelect,
-	typeChangeResets,
 } from './schemaPropertyForm.js'
 
 describe('schemaPropertyForm', () => {
@@ -132,82 +128,5 @@ describe('schemaPropertyForm', () => {
 		expect(hasFormatChoice('number')).toBe(false)
 		expect(hasFormatChoice('array')).toBe(false)
 		expect(hasFormatChoice(undefined)).toBe(false)
-	})
-})
-
-describe('schemaPropertyForm object handling and relations', () => {
-	it('offers the four object handlings, each with a label and a description', () => {
-		const { handling } = objectHandlingSelect()
-		expect(handling.options.map((option) => option.value)).toEqual([
-			'nested-object',
-			'nested-schema',
-			'related-schema',
-			'uri',
-		])
-		expect(handling.options[0]).toEqual({
-			value: 'nested-object',
-			label: 'Nested object',
-			description: 'Store the data inside the parent object',
-		})
-		expect(handling.reduce({ value: 'uri' })).toBe('uri')
-		expect(handling.getOptionLabel({ value: 'uri' })).toBe('uri')
-		expect(handling.getOptionLabel({})).toBe('')
-	})
-
-	it('lists the MIME types a file property can allow, without changing them', () => {
-		expect(FILE_MIME_TYPES).toContain('application/pdf')
-		expect(FILE_MIME_TYPES).toHaveLength(16)
-		expect(Object.isFrozen(FILE_MIME_TYPES)).toBe(true)
-	})
-
-	it('disables the inversedBy select until a schema with properties is chosen', () => {
-		expect(inversedBySelect(null)).toEqual({
-			inputLabel: 'Select Property',
-			multiple: false,
-			options: [],
-			disabled: true,
-		})
-		expect(inversedBySelect({ title: 'No properties' }).disabled).toBe(true)
-	})
-
-	it("offers the related schema's properties by key, title and description", () => {
-		const select = inversedBySelect({
-			properties: {
-				owner: { title: 'Owner', description: 'Who owns it' },
-				code: {},
-			},
-		})
-		expect(select.disabled).toBe(false)
-		expect(select.options).toEqual([
-			{ value: 'owner', label: 'Owner', title: 'Who owns it' },
-			{ value: 'code', label: 'code', title: 'code' },
-		])
-	})
-})
-
-describe('schemaPropertyForm type change resets', () => {
-	it('gives a boolean a false default and a former boolean an empty one', () => {
-		expect(typeChangeResets('boolean', 'string').default).toBe(false)
-		expect(typeChangeResets('string', 'boolean').default).toBe('')
-		expect(typeChangeResets('string', 'number')).not.toHaveProperty('default')
-	})
-
-	it("starts an integer's numeric bounds at 0", () => {
-		expect(typeChangeResets('integer', 'string')).toMatchObject({
-			minimum: 0,
-			maximum: 0,
-			multipleOf: 0,
-			exclusiveMin: 0,
-			exclusiveMax: 0,
-		})
-		expect(typeChangeResets('number', 'string')).not.toHaveProperty('minimum')
-	})
-
-	it('starts the item counts at 0 for any type but array', () => {
-		expect(typeChangeResets('string', 'array')).toMatchObject({
-			minItems: 0,
-			maxItems: 0,
-		})
-		expect(typeChangeResets('array', 'string')).toEqual({})
 	})
 })

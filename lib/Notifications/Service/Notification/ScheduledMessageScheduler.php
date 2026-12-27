@@ -23,9 +23,6 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Notifications\Service\Notification;
 
 use DateTimeImmutable;
-use DateTimeInterface;
-use DateTimeZone;
-use InvalidArgumentException;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Kernel\Contracts\Core\ObjectAuditEntry;
 use OCA\OpenRegister\Kernel\Contracts\Core\ObjectAuditRecorderInterface;
@@ -67,6 +64,7 @@ class ScheduledMessageScheduler implements ScheduledMessagesInterface {
 	 * @param ObjectAuditRecorderInterface   $auditTrail Writes on the bound object's audit trail.
 	 * @param IUserSession                   $session    The caller.
 	 * @param LoggerInterface                $logger     Logs an audit failure, which never fails the call.
+	 * @param ScheduledMessagePolicy         $policy     Accepts only a send moment in the future.
 	 */
 	public function __construct(
 		private readonly ScheduledMessageStoreInterface $store,
@@ -74,11 +72,15 @@ class ScheduledMessageScheduler implements ScheduledMessagesInterface {
 		private readonly ObjectAuditRecorderInterface $auditTrail,
 		private readonly IUserSession $session,
 		private readonly LoggerInterface $logger,
+		private readonly ScheduledMessagePolicy $policy = new ScheduledMessagePolicy(),
 	) {
 	}//end __construct()
 
 	/**
 	 * Store a send for later and answer the stored message.
+	 *
+	 * A sendAt that is not a date or not in the future is refused by
+	 * ScheduledMessagePolicy::futureSendAt() with an InvalidArgumentException.
 	 *
 	 * @param array<string, mixed> $message channel, source, path, body, headers, sendAt (ISO 8601).
 	 * @param ObjectEntity|null    $object  The object the message is bound to, if any.
@@ -86,15 +88,13 @@ class ScheduledMessageScheduler implements ScheduledMessagesInterface {
 	 *
 	 * @return array<string, mixed> The stored message.
 	 *
-	 * @throws InvalidArgumentException When sendAt is not a date or not in the future.
-	 *
 	 * @spec openspec/specs/integration-message-dispatch/spec.md#requirement-a-send-may-be-scheduled-and-bound-to-an-object
 	 */
 	#[\Override]
 	public function schedule(array $message, ?ObjectEntity $object, DateTimeImmutable $now): array {
-		$sendAt = self::futureMoment(value: (string)($message['sendAt'] ?? ''), now: $now);
+		$sendAt = $this->policy->futureSendAt(value: (string)($message['sendAt'] ?? ''), now: $now);
 		$row = $this->rowFor(message: $message, object: $object);
-		$row['sendAt'] = $sendAt->format(DateTimeInterface::ATOM);
+		$row['sendAt'] = $sendAt->format(DATE_ATOM);
 		$id = $this->store->insert(message: $row);
 		$this->audit(object: $object, action: self::AUDIT_SCHEDULED, context: ['message' => $id, 'channel' => $row['channel'], 'sendAt' => $row['sendAt']]);
 
@@ -233,34 +233,6 @@ class ScheduledMessageScheduler implements ScheduledMessagesInterface {
 	private function currentState(string $id, string $fallback): string {
 		return (string)($this->store->find(id: $id)['state'] ?? $fallback);
 	}//end currentState()
-
-	/**
-	 * A sendAt that parses and lies after now.
-	 *
-	 * @param string            $value The requested moment.
-	 * @param DateTimeImmutable $now   Now.
-	 *
-	 * @return DateTimeImmutable The moment, in UTC.
-	 *
-	 * @throws InvalidArgumentException When it does not parse or is not in the future.
-	 */
-	private static function futureMoment(string $value, DateTimeImmutable $now): DateTimeImmutable {
-		if (trim($value) === '') {
-			throw new InvalidArgumentException('sendAt must be a date and time, such as 2026-11-16T08:00:00+01:00');
-		}
-
-		try {
-			$moment = new DateTimeImmutable($value);
-		} catch (Throwable) {
-			throw new InvalidArgumentException('sendAt must be a date and time, such as 2026-11-16T08:00:00+01:00');
-		}
-
-		if ($moment <= $now) {
-			throw new InvalidArgumentException('sendAt must be in the future');
-		}
-
-		return $moment->setTimezone(new DateTimeZone('UTC'));
-	}//end futureMoment()
 
 	/**
 	 * Write an entry on the bound object's audit trail; nothing for an unbound message.

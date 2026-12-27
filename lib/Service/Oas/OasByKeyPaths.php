@@ -81,13 +81,8 @@ final class OasByKeyPaths {
 	 *
 	 * @spec openspec/changes/archive/2026-12-05-modelling-composite-identity/specs/objects-crud/spec.md
 	 */
-	public static function pathItem(object $schema, array $itemPath): ?array {
-		$configuration = null;
-		if (method_exists($schema, 'getConfiguration') === true && is_array($schema->getConfiguration()) === true) {
-			$configuration = $schema->getConfiguration();
-		}
-
-		$identity = SchemaDeclarationValidators::uniqueConstraints()->identity(configuration: $configuration);
+	public static function pathItem(object $schema, array $itemPath): array|null {
+		$identity = SchemaDeclarationValidators::uniqueConstraints()->identity(configuration: self::configurationOf(schema: $schema));
 		if ($identity === null) {
 			return null;
 		}
@@ -102,6 +97,21 @@ final class OasByKeyPaths {
 
 		return $pathItem;
 	}//end pathItem()
+
+	/**
+	 * The schema's configuration, or null when it has none.
+	 *
+	 * @param object $schema The schema.
+	 *
+	 * @return array|null
+	 */
+	private static function configurationOf(object $schema): array|null {
+		if (method_exists($schema, 'getConfiguration') === true && is_array($schema->getConfiguration()) === true) {
+			return $schema->getConfiguration();
+		}
+
+		return null;
+	}//end configurationOf()
 
 	/**
 	 * One item operation addressed by key: no id, the key parameters first,

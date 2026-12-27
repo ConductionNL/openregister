@@ -31,6 +31,7 @@ namespace OCA\OpenRegister\Listener;
 use OCA\OpenRegister\Listener\FlowNodes\ActionFlowNodes;
 use OCA\OpenRegister\Listener\FlowNodes\BoundaryFlowNodes;
 use OCA\OpenRegister\Listener\FlowNodes\CoreFlowNodes;
+use OCA\OpenRegister\Service\Flow\IFlowNode;
 use OCA\OpenRegister\Service\Flow\Nodes\CodeNodeInterface;
 use OCA\OpenRegister\Service\Flow\Nodes\McpClientNodeInterface;
 use OCA\OpenRegister\Service\Flow\Nodes\WriteFileNodeInterface;
@@ -84,21 +85,19 @@ class FlowNodeRegistrationListener implements IEventListener {
 			return;
 		}
 
-		$nodes = [...$this->core->nodes(), ...$this->actions->nodes(), ...$this->boundary->nodes()];
-		if ($this->code !== null) {
-			$nodes[] = $this->code;
-		}
-
-		if ($this->writeFile !== null) {
-			$nodes[] = $this->writeFile;
-		}
-
-		if ($this->mcpClient !== null) {
-			$nodes[] = $this->mcpClient;
-		}
+		$nodes = [...$this->core->nodes(), ...$this->actions->nodes(), ...$this->boundary->nodes(), ...$this->optionalNodes()];
 		foreach ($nodes as $node) {
 			$event->registerNode(node: $node);
 		}
 
 	}//end handle()
+
+	/**
+	 * The code, write-file and MCP client nodes that this install has, in that order.
+	 *
+	 * @return list<IFlowNode>
+	 */
+	private function optionalNodes(): array {
+		return array_values(array_filter([$this->code, $this->writeFile, $this->mcpClient], static fn (?IFlowNode $node): bool => $node !== null));
+	}//end optionalNodes()
 }//end class

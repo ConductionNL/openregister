@@ -22,9 +22,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Files;
 
-use OCA\OpenRegister\Kernel\Contracts\AudienceGroupCheckInterface;
 use OCA\OpenRegister\Kernel\Contracts\BasePatternSetInterface;
-use OCA\OpenRegister\Kernel\Contracts\EntryClosureCheckInterface;
 use OCA\OpenRegister\Service\File\AntivirusScannerAdapter;
 use OCA\OpenRegister\Service\File\AntivirusScannerInterface;
 use OCA\OpenRegister\Service\File\UploadMalwareCheck;
@@ -62,10 +60,8 @@ use OCA\OpenRegister\Files\Service\File\RegisterFolderProvisionerInterface;
 use OCA\OpenRegister\Files\Service\File\ShareUrlBuilder;
 use OCA\OpenRegister\Files\Service\File\ShareUrlBuilderInterface;
 use OCA\OpenRegister\Files\Service\File\TaggingHandler;
-use OCA\OpenRegister\Files\Service\NoteAccounts;
 use OCA\OpenRegister\Files\Service\NoteService;
-use OCA\OpenRegister\Files\Service\NoteTimeline;
-use OCA\OpenRegister\Files\Service\NoteVersionService;
+use OCA\OpenRegister\Files\Service\NoteServiceFactory;
 use OCA\OpenRegister\Files\Service\RiskLevelService;
 use OCA\OpenRegister\Files\Service\RiskLevelServiceInterface;
 use OCA\OpenRegister\Kernel\Contracts\Files\RiskLevelMetadataInterface;
@@ -106,7 +102,6 @@ use OCA\OpenRegister\Kernel\Contracts\Search\FileScopeInterface;
 use OCA\OpenRegister\Kernel\Contracts\TaggingHandlerInterface;
 use OCA\OpenRegister\Kernel\Contracts\TextExtractionServiceInterface;
 use OCA\OpenRegister\Kernel\Contracts\UploadServiceInterface;
-use OCA\OpenRegister\Kernel\Contracts\Notifications\ObjectTimelineInterface;
 use OCA\OpenRegister\Service\FileServiceInterface;
 use OCA\OpenRegister\Service\FilesServiceBindings;
 use OCA\OpenRegister\Files\Db\EntityRelationMapperInterface;
@@ -123,7 +118,6 @@ use OCA\OpenRegister\Kernel\Contracts\UrlFileFetchInterface;
 use OCA\OpenRegister\Service\File\UrlFileFetcher;
 use OCA\OpenRegister\Service\Object\CopyFiles;
 use OCP\AppFramework\Bootstrap\IRegistrationContext;
-use Psr\Container\ContainerInterface;
 use OCA\OpenRegister\Kernel\Contracts\TextEntityDetectorInterface;
 use OCA\OpenRegister\Files\Service\TextExtraction\EntityRecognitionHandler;
 use OCA\OpenRegister\Files\Listener\ObjectFileVersionAuthorListener;
@@ -210,7 +204,7 @@ final class FilesRegistrar
      */
     public static function register(IRegistrationContext $context): void
     {
-        $context->registerService(NoteService::class, self::buildNoteService(...));
+        $context->registerService(NoteService::class, (new NoteServiceFactory())->build(...));
 
         (new DirectServiceAliases())->aliasAll(context: $context, bindings: self::BINDINGS);
 
@@ -225,29 +219,4 @@ final class FilesRegistrar
         // which throws for a writer without a mount and stops every listener after it.
         $context->registerEventListener(NodeWrittenEvent::class, ObjectFileVersionAuthorListener::class);
     }//end register()
-
-    /**
-     * Build the NoteService service.
-     *
-     * @param ContainerInterface $container The container.
-     *
-     * @return NoteServiceInterface
-     */
-    private static function buildNoteService(ContainerInterface $container): NoteServiceInterface
-    {
-        return new NoteService(
-            commentsManager: $container->get('OCP\Comments\ICommentsManager'),
-            accounts: new NoteAccounts(
-                userSession: $container->get('OCP\IUserSession'),
-                userManager: $container->get('OCP\IUserManager')
-            ),
-            versions: $container->get(NoteVersionService::class),
-            timeline: new NoteTimeline(
-                visibility: $container->get(ObjectTimelineInterface::class),
-                events: $container->get('OCP\EventDispatcher\IEventDispatcher'),
-                closures: $container->get(EntryClosureCheckInterface::class),
-                audience: $container->get(AudienceGroupCheckInterface::class)
-            )
-        );
-    }//end buildNoteService()
 }//end class
