@@ -724,3 +724,4 @@ pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=prese
 2026-12-27T23:03:01Z rn-8 end ConductionNL/decidiq#3429 PR #3464 (workflowTemplate picks meeting preset, meetings tab e2e)
 2026-12-27T23:03:01Z rn-8 end ConductionNL/portaliq#5218 PR #5690 (wayIn claim, e-mail link sentence)
 - 2026-12-27T23:03:01Z rn-8 run-end 41m reason:other: 45-minute budget nearly used after 6 reviews and 3 stories stories:ConductionNL/pipelinq#5668,ConductionNL/decidiq#3429,ConductionNL/portaliq#5218
+2026-12-27T23:08:27Z rn-1 end ConductionNL/versioniq#1309 built, PR #1313; also launchpad#4833 (PR #4963), hermiq#2732 (PR #2860), stackiq#3217 question posted; reviews: pipelinq#6253 #6256 #5826 #6277 #6279, openregister#19355 #19356 #19360 #19361 #19363 #19393 #19395, filinq#3322, hermiq#2861 approved, stackiq#3362 fixed and handed back, integriq#5561 changes requested
