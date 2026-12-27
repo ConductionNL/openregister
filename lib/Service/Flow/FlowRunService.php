@@ -95,18 +95,6 @@ class FlowRunService implements FlowRunServiceInterface {
 	public const SUBJECT_SCHEDULE_DISABLED = FlowUnattributedRecorder::SUBJECT_SCHEDULE_DISABLED;
 
 	/**
-	 * The terminal statuses a flow records as its last run.
-	 *
-	 * @var string[]
-	 */
-	private const LAST_RUN_STATUSES = [
-		FlowRun::STATUS_COMPLETED,
-		FlowRun::STATUS_STOPPED,
-		FlowRun::STATUS_FAILED,
-		FlowRun::STATUS_DEAD_LETTER,
-	];
-
-	/**
 	 * The acting-identity scope handed to every dispatcher this service builds.
 	 *
 	 * Resolved lazily from the container and cached — see {@see identityScope()}.
@@ -169,6 +157,18 @@ class FlowRunService implements FlowRunServiceInterface {
 	private function stepHistory(): FlowStepHistory {
 		return new FlowStepHistory(steps: $this->stores->steps, logger: $this->logger, hopAudit: $this->walk->hopAudit);
 	}//end stepHistory()
+
+	/**
+	 * The write-back of a walk's result onto its run and flow.
+	 *
+	 * Made on demand rather than injected: it needs nothing this service was not
+	 * already given, and holds no state of its own.
+	 *
+	 * @return FlowRunResultWriter The writer.
+	 */
+	private function resultWriter(): FlowRunResultWriter {
+		return new FlowRunResultWriter(stores: $this->stores, history: $this->stepHistory(), logger: $this->logger, container: $this->container);
+	}//end resultWriter()
 
 	/**
 	 * The stream walk for this pass, or null when the service was built without stream persistence.
@@ -287,7 +287,7 @@ class FlowRunService implements FlowRunServiceInterface {
 			origin: new FlowRunOrigin(items: ($run->getItems() ?? []))
 		);
 
-		return $this->persistResult(run: $run, result: $result);
+		return $this->resultWriter()->persist(run: $run, result: $result);
 	}//end advanceWalk()
 
 	/**
@@ -886,7 +886,7 @@ class FlowRunService implements FlowRunServiceInterface {
 	 * latter.
 	 *
 	 * The payload lands at `$context['signal']` and is consumed by the next
-	 * walk ({@see self::persistResult()}), so a node reads the answer to ITS
+	 * walk ({@see FlowRunResultWriter::persist()}), so a node reads the answer to ITS
 	 * question rather than one left behind by an earlier suspension.
 	 *
 	 * 🔴 THIS IS THE UNGUARDED PRIMITIVE, for trusted engine-internal delivery
@@ -939,7 +939,7 @@ class FlowRunService implements FlowRunServiceInterface {
 	 * lacks. A key both set to different values is refused for the later
 	 * signal (the waiting answer stands, and the conflict is logged), so the
 	 * stored answer never mixes two signallers' values under one key; a
-	 * consumed signal is removed by persistResult(), so nothing left over
+	 * consumed signal is removed by FlowRunResultWriter::persist(), so nothing left over
 	 * from an earlier question can reach here.
 	 *
 	 * @param FlowRun              $run     The suspended run.
@@ -1073,7 +1073,7 @@ class FlowRunService implements FlowRunServiceInterface {
 			return $this->failWalk(run: $run, error: $e);
 		}//end try
 
-		return $this->persistResult(run: $run, result: $result);
+		return $this->resultWriter()->persist(run: $run, result: $result);
 	}//end walk()
 
 	/**
@@ -1665,440 +1665,6 @@ class FlowRunService implements FlowRunServiceInterface {
 	}//end failUnresolvableVersion()
 
 
-	/**
-	 * Write a completed walk back onto the run.
-	 *
-	 * @param FlowRun $run The run.
-	 * @param array $result What the engine returned.
-	 *
-	 * @return FlowRun The updated run.
-	 *
-	 * @spec openspec/specs/flow-runs/spec.md
-	 */
-
-
-	/**
-	 * Persist the flow's state with any copied writeOnly action input redacted.
-	 *
-	 * Flow state outlives the run and the request, and no key tells where an
-	 * author put a value, so each value this run wrote that is a whole copy of
-	 * a held secret (four or more characters) is replaced; values earlier runs
-	 * stored, and the rest of the write, stand.
-	 *
-	 * The caller then persists the state ({@see FlowStateBinding::persist()}).
-	 *
-	 * @param array<string, mixed> $context   The run context, holding the state handle.
-	 * @param mixed                $secretRef The run's inputsRef.
-	 *
-	 * @return void
-	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess) ObjectActionSecrets is the request-scoped holder of writeOnly inputs.
-	 */
-	private function redactStateWrites(array $context, mixed $secretRef): void {
-		$handle = ($context[FlowStateHandle::CONTEXT_KEY] ?? null);
-		if ($handle instanceof FlowStateHandle && $handle->isDirty() === true) {
-			// Only the values THIS run wrote, by the same whole-value rule as
-			// the items: what earlier runs stored (cursors, timestamps) is
-			// written back as it was loaded.
-			foreach ($handle->writtenKeys() as $key) {
-				$value    = $handle->get(key: $key);
-				$redacted = (new ObjectActionSecrets())->redactCopies(data: $value, ref: $secretRef);
-				if ($redacted !== $value) {
-					$handle->set(key: $key, value: $redacted);
-				}
-			}
-		}
-	}//end redactStateWrites()
-
-	/**
-	 * The result with every writeOnly action input redacted.
-	 *
-	 * 🔴 A WRITEONLY ACTION INPUT NEVER REACHES STORAGE. The steps carry it in
-	 * their items at `json.inputs.<name>` (the action-inputs node puts it there
-	 * so later steps can read `{{inputs.pin}}`), and the log samples every
-	 * step's items, so the log, the step rows, the final items and the error
-	 * are redacted before the one place a walk's result is stored. By key,
-	 * never by value: the context and the items carry the subject uuid and
-	 * counters a resumed run reads, which a value match corrupts.
-	 *
-	 * @param array $result    The engine's result envelope.
-	 * @param mixed $secretRef The run's inputsRef.
-	 *
-	 * @return array The envelope, with `log` and `items` always set.
-	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess) ObjectActionSecrets is the request-scoped holder of writeOnly inputs.
-	 */
-	private function withoutSecrets(array $result, mixed $secretRef): array {
-		$result['log'] = (new ObjectActionSecrets())->redactLog(log: (array)($result['log'] ?? []), ref: $secretRef);
-		$result['items'] = (new ObjectActionSecrets())->redactItems(items: (array)($result['items'] ?? []), ref: $secretRef);
-		// Copies a later step made (`json.code` from `{{inputs.pin}}`): whole strings only.
-		$result['log']   = (array)(new ObjectActionSecrets())->redactCopies(data: $result['log'], ref: $secretRef);
-		$result['items'] = (array)(new ObjectActionSecrets())->redactCopies(data: $result['items'], ref: $secretRef);
-		if (is_string($result['error'] ?? null) === true) {
-			$result['error'] = (new ObjectActionSecrets())->redactText(text: $result['error'], ref: $secretRef);
-		}
-
-		return $result;
-	}//end withoutSecrets()
-
-	/**
-	 * Write back what a walk produced.
-	 *
-	 * @param FlowRun $run The run to update.
-	 * @param array $result The engine's result envelope.
-	 *
-	 * @return FlowRun The updated run.
-	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess) ObjectActionSecrets is the request-scoped holder of writeOnly inputs.
-	 *
-	 * @spec openspec/specs/flow-runs/spec.md
-	 * @spec openspec/specs/flow-heartbeat-recovery/spec.md#requirement-a-live-run-keeps-every-parked-nodes-resume-slot
-	 */
-	private function persistResult(FlowRun $run, array $result): FlowRun {
-		$status = (string)($result['status'] ?? FlowRun::STATUS_FAILED);
-
-		// A writeOnly action input never reaches storage ({@see self::withoutSecrets()}).
-		$secretRef = $this->secretRefOf(result: $result);
-		$result = $this->withoutSecrets(result: $result, secretRef: $secretRef);
-
-		// Promote THIS segment's entries to step rows. Only the new entries —
-		// `$result['log']`, not the merged log — or every resume would
-		// re-record the whole history it had already written.
-		$this->stepHistory()->record(run: $run, entries: $result['log']);
-
-		$context = $this->storedContext(run: $run, result: $result);
-		$this->applyResult(run: $run, result: $result);
-		$run->setContext($context);
-		$this->applyCorrelationKey(run: $run, secretRef: $secretRef);
-
-		$persisted = $this->stores->mapper->update($run);
-
-		$this->recordLastRun(run: $persisted, status: $status);
-
-		return $persisted;
-	}//end persistResult()
-
-	/**
-	 * The secret reference a walk's context carries, naming the writeOnly inputs to redact.
-	 *
-	 * @param array<string, mixed> $result The engine result.
-	 *
-	 * @return mixed The reference, or null when the walk carried no secrets.
-	 */
-	private function secretRefOf(array $result): mixed {
-		return (((array)($result['context'] ?? []))[ObjectActionSecrets::CONTEXT_KEY] ?? null);
-	}//end secretRefOf()
-
-	/**
-	 * The context a run row stores after a walk: the token serialised, flow state
-	 * persisted to its own table and removed, resume slots kept per status, the
-	 * consumed signal dropped, and copies of secrets redacted.
-	 *
-	 * @param FlowRun              $run    The run the walk belonged to.
-	 * @param array<string, mixed> $result The engine result, its log and items already redacted.
-	 *
-	 * @return array<string, mixed> The context to store.
-	 */
-	private function storedContext(FlowRun $run, array $result): array {
-		$secretRef = $this->secretRefOf(result: $result);
-
-		// The token travels as an object so steps can write to it; the column
-		// holds JSON. Serialising here — on the suspended path as much as the
-		// terminal ones — is what makes "pause and continue later" keep the
-		// values the run had already gathered.
-		$context = $this->withSerialisedToken(context: (array)($result['context'] ?? []));
-
-		// Flow state persists to its OWN table and is then removed from the
-		// run's context. Two reasons it must not be written into the context
-		// JSON alongside the token:
-		//
-		// - it would be a per-run COPY of flow-level state, and a resumed run
-		// would restore a stale snapshot over whatever later runs had
-		// written
-		// - a slot table or a cursor would be duplicated into every run row
-		// the flow ever produces
-		//
-		// Only written when a node actually changed something: a flow that
-		// merely READS its state should not touch the row on every tick, and a
-		// five-minute schedule makes that difference thousands of writes a week.
-		$this->redactStateWrites(context: $context, secretRef: $secretRef);
-		// A dry run leaves the flow's state as it found it, so the real run after it starts where this one did.
-		if ((new FlowRunMode())->of(context: $context) !== FlowRunMode::DRY_RUN) {
-			$this->flowState()->persist(run: $run, context: $context);
-		}
-
-		$context = $this->withoutLiveEntries(context: $context);
-
-		$this->keepResumeSlots(context: $context, status: (string)($result['status'] ?? FlowRun::STATUS_FAILED));
-
-		// A signal is consumed by the walk it woke. Kept, it would still be
-		// sitting there the NEXT time this run suspends on a signal, and that
-		// node would resume immediately on an answer to somebody else's
-		// question — a flow with two approval steps would auto-approve the
-		// second one the moment the first was granted.
-		unset($context[self::SIGNAL_CONTEXT_KEY]);
-
-		return (array)(new ObjectActionSecrets())->redactCopies(data: $context, ref: $secretRef);
-	}//end storedContext()
-
-	/**
-	 * Copy a walk's outcome onto its run: status, items, the appended log, the
-	 * error and, while suspended, when to wake.
-	 *
-	 * @param FlowRun              $run    The run, mutated in place.
-	 * @param array<string, mixed> $result The engine result, already redacted.
-	 *
-	 * @return void
-	 */
-	private function applyResult(FlowRun $run, array $result): void {
-		$status = (string)($result['status'] ?? FlowRun::STATUS_FAILED);
-		$run->setStatus($status);
-		$run->setItems($result['items']);
-		// The log is appended, not replaced: a resumed run's history is the
-		// whole run, not just the segment since it last woke up.
-		$run->setLog(array_merge(($run->getLog() ?? []), $result['log']));
-		$run->setError(($result['error'] ?? null));
-		$run->setUpdated(new DateTime());
-		$run->setResumeAt($this->resumeAtFor(result: $result, status: $status));
-	}//end applyResult()
-
-	/**
-	 * The correlation key mirrors `resumeAt`: meaningful only while suspended,
-	 * cleared on every other outcome so a finished run can never be the addressee
-	 * of a business-key signal (design D-7).
-	 *
-	 * @param FlowRun $run       The run, its status and stored context already set; mutated in place.
-	 * @param mixed   $secretRef The walk's secret reference.
-	 *
-	 * @return void
-	 */
-	private function applyCorrelationKey(FlowRun $run, mixed $secretRef): void {
-		$suspended = ($run->getStatus() === FlowRun::STATUS_SUSPENDED);
-		$correlationKey = $this->correlationKeyFrom(context: (array)$run->getContext(), suspended: $suspended);
-		$run->setCorrelationKey((new ObjectActionSecrets())->redactCopies(data: $correlationKey, ref: $secretRef));
-	}//end applyCorrelationKey()
-
-	/**
-	 * The context with its token serialised: the token travels as an object, the column holds JSON.
-	 *
-	 * @param array<string, mixed> $context The walk's context.
-	 *
-	 * @return array<string, mixed> The context.
-	 */
-	private function withSerialisedToken(array $context): array {
-		if (isset($context[FlowToken::CONTEXT_KEY]) === true && $context[FlowToken::CONTEXT_KEY] instanceof FlowToken === true) {
-			$context[FlowToken::CONTEXT_KEY] = $context[FlowToken::CONTEXT_KEY]->jsonSerialize();
-		}
-
-		return $context;
-	}//end withSerialisedToken()
-
-	/**
-	 * The context without the live collaborators and views a walk carries, which are not run data.
-	 *
-	 * - the flow state handle: flow state persists to its own table, see persistResult()
-	 * - the run guard: a live collaborator. Left in, it would be serialised into the
-	 * run's context column as a meaningless object and handed back to a resumed run
-	 * as something that no longer beats
-	 * - the per-node resume view the dispatcher scopes for whichever node ran last:
-	 * rebuilt on every dispatch, and persisting it would write one arbitrary node's
-	 * slot into the run under a key every other node also reads from
-	 *
-	 * @param array<string, mixed> $context The walk's context.
-	 *
-	 * @return array<string, mixed> The context.
-	 */
-	private function withoutLiveEntries(array $context): array {
-		unset($context[FlowStateHandle::CONTEXT_KEY], $context[FlowRunGuard::CONTEXT_KEY], $context[FlowNodeResumeState::CONTEXT_KEY]);
-
-		return $context;
-	}//end withoutLiveEntries()
-
-	/**
-	 * When a run resumes: only meaningful while suspended. Clearing it on every
-	 * other outcome stops a completed run from being picked up by the due-runs
-	 * query on its next pass.
-	 *
-	 * @param array  $result The engine's result envelope.
-	 * @param string $status The run's new status.
-	 *
-	 * @return mixed The resume time, or null.
-	 */
-	private function resumeAtFor(array $result, string $status): mixed {
-		if ($status !== FlowRun::STATUS_SUSPENDED) {
-			return null;
-		}
-
-		return ($result['resumeAt'] ?? null);
-	}//end resumeAtFor()
-
-	/**
-	 * Fold the walk's per-node resume slots back into the storable context.
-	 *
-	 * 🔴 LIVE, NOT SUSPENDED. The rule used to be "only a suspended run has
-	 * anywhere to continue from", which quietly conflated NOT-SUSPENDED with
-	 * TERMINAL. A pass legitimately ends `queued` while a node parked in an
-	 * EARLIER pass is still waiting: the in-request advance of one branch
-	 * finalises `queued` whenever a sibling has enabled work, and a claim
-	 * refused on contention does the same. Dropping the slots there costs a
-	 * task-waiting node the uuid of the task it is waiting on — and that loss
-	 * IS the heartbeat wedge. The node's next wake finds an empty slot, so
-	 * (correctly, by its own idempotency guard) it asks again; from then on
-	 * the ORIGINAL task's completion can never address the node's slot, its
-	 * signal is refused against the new slot's recorded assignee, and the run
-	 * re-suspends on its heartbeat forever while a duplicate task sits in
-	 * somebody's inbox.
-	 *
-	 * A terminal run still drops them, for the reason it always did: anything
-	 * still held belongs to a node the run never came back to.
-	 *
-	 * @param array<string, mixed> $context The context being persisted, modified in place.
-	 * @param string $status The status the walk ended in.
-	 *
-	 * @return void
-	 *
-	 * @spec openspec/specs/flow-heartbeat-recovery/spec.md#requirement-a-live-run-keeps-every-parked-nodes-resume-slot
-	 */
-	private function keepResumeSlots(array &$context, string $status): void {
-		$resumeState = ($context[FlowResumeState::CONTEXT_KEY] ?? null);
-		unset($context[FlowResumeState::CONTEXT_KEY]);
-
-		if ($resumeState instanceof FlowResumeState === false) {
-			return;
-		}
-
-		$storable = $resumeState->storableWhen(live: (in_array($status, FlowRun::TERMINAL, true) === false));
-		if ($storable !== null) {
-			$context[FlowResumeState::CONTEXT_KEY] = $storable;
-		}
-
-	}//end keepResumeSlots()
-
-	/**
-	 * The correlation key a suspended run can be addressed by, or null.
-	 *
-	 * Read off the STORED resume-state slots the walk left behind: an
-	 * await-signal step that declared a `correlationKey` resolved it at
-	 * suspension and stamped it into its node slot. Copying it onto the
-	 * run's indexed column here is what makes delivery an index lookup
-	 * instead of a JSON scan (flow-approval-consolidation design D-7). The
-	 * first non-empty key wins; a run holding two suspended await steps with
-	 * keys is addressed by the earlier node's key.
-	 *
-	 * @param array<string, mixed> $context The context as it will be persisted.
-	 * @param bool $suspended Whether the run is suspending.
-	 *
-	 * @return string|null The key, or null when not suspended or none is set.
-	 *
-	 * @spec openspec/specs/flow-approval-consolidation/spec.md#requirement-the-signal-node-keeps-machine-to-machine-work-and-gains-a-correlation-key
-	 */
-	private function correlationKeyFrom(array $context, bool $suspended): ?string {
-		if ($suspended === false) {
-			return null;
-		}
-
-		return $this->firstCorrelationKey(byNode: ($context[FlowResumeState::CONTEXT_KEY] ?? null));
-	}//end correlationKeyFrom()
-
-	/**
-	 * The first non-blank correlation key among the stored resume slots.
-	 *
-	 * @param mixed $byNode The stored resume slots, keyed by node.
-	 *
-	 * @return string|null The key, or null when no slot carries one.
-	 *
-	 * @spec openspec/specs/flow-runs/spec.md
-	 */
-	private function firstCorrelationKey(mixed $byNode): ?string {
-		if (is_array($byNode) === false) {
-			return null;
-		}
-
-		foreach ($byNode as $slot) {
-			$key = $this->slotCorrelationKey(slot: $slot);
-			if ($key !== '') {
-				return $key;
-			}
-		}
-
-		return null;
-	}//end firstCorrelationKey()
-
-	/**
-	 * One resume slot's trimmed correlation key; empty for a malformed slot.
-	 *
-	 * @param mixed $slot The stored slot.
-	 *
-	 * @return string The key, or '' when the slot carries none.
-	 *
-	 * @spec openspec/specs/flow-runs/spec.md
-	 */
-	private function slotCorrelationKey(mixed $slot): string {
-		if (is_array($slot) === false) {
-			return '';
-		}
-
-		return trim((string)($slot['correlationKey'] ?? ''));
-	}//end slotCorrelationKey()
-
-	/**
-	 * Copy a finished run's outcome onto its flow.
-	 *
-	 * On a TERMINAL state only. A queued or running run has no outcome yet, and
-	 * a suspended one is mid-flight — writing any of those would make the flow
-	 * list answer "how did it last go?" with "it hasn't finished", which is a
-	 * different question. A suspended run that later completes writes here on
-	 * that completion, so nothing is lost by waiting.
-	 *
-	 * Failure to write is logged and swallowed: this is a reporting
-	 * convenience, and losing it must never turn a completed run into a failed
-	 * one.
-	 *
-	 * @param FlowRun $run The run that just reached a terminal state.
-	 * @param string $status That terminal status.
-	 *
-	 * @return void
-	 *
-	 * @spec openspec/specs/flow-engine/spec.md
-	 */
-	private function recordLastRun(FlowRun $run, string $status): void {
-		$flowId = trim((string)$run->getFlowId());
-		if (in_array($status, self::LAST_RUN_STATUSES, true) === false || $flowId === '') {
-			return;
-		}
-
-		try {
-			$this->writeLastRun(run: $run, status: $status);
-		} catch (Throwable $e) {
-			$this->logger->debug(
-				message: '[FlowRunService] Could not record the last run on its flow: ' . $e->getMessage(),
-				context: ['file' => __FILE__, 'line' => __LINE__, 'flow' => $flowId]
-			);
-		}//end try
-
-	}//end recordLastRun()
-
-	/**
-	 * Write a run's uuid, status, message and time onto its flow.
-	 *
-	 * @param FlowRun $run    The run that just reached a terminal state, with a flow id.
-	 * @param string  $status That terminal status.
-	 *
-	 * @return void
-	 *
-	 * @throws Throwable When the flow cannot be read or written.
-	 */
-	private function writeLastRun(FlowRun $run, string $status): void {
-		$mapper = $this->container->get('OCA\OpenRegister\Db\FlowMapper');
-		$flow = $mapper->findByUuid(trim((string)$run->getFlowId()));
-
-		$flow->setLastRunUuid($run->getUuid());
-		$flow->setLastRunStatus($status);
-		$flow->setLastRunMessage($run->getError());
-		$flow->setLastRunAt(new DateTime());
-
-		$mapper->update($flow);
-	}//end writeLastRun()
 
 
 	/**

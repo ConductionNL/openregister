@@ -30,6 +30,7 @@ use OCA\OpenRegister\Db\FlowRun;
 use OCA\OpenRegister\Db\FlowRunMapper;
 use OCA\OpenRegister\Db\FlowStateMapper;
 use OCA\OpenRegister\Service\Flow\FlowEngine;
+use OCA\OpenRegister\Service\Flow\FlowLastRunRecorder;
 use OCA\OpenRegister\Service\Flow\FlowNodeRegistryInterface;
 use OCA\OpenRegister\Service\Flow\FlowRunService;
 use OCA\OpenRegister\Service\Flow\FlowRunStores;
@@ -49,10 +50,12 @@ use ReflectionMethod;
  * untouched. An unattributed refusal marks the flow in error and, only for a
  * schedule, disables it.
  *
- * The two methods under test are private: both are reached only
- * through the container-wired dispatch, so a unit test drives them directly.
+ * The last-run write-back is FlowLastRunRecorder's (split from the service);
+ * the unattributed record is reached only through the container-wired
+ * dispatch, so a unit test drives that private method directly.
  *
  * @covers \OCA\OpenRegister\Service\Flow\FlowRunService
+ * @covers \OCA\OpenRegister\Service\Flow\FlowLastRunRecorder
  * @uses   \OCA\OpenRegister\Service\Flow\FlowRunStores
  * @uses   \OCA\OpenRegister\Service\Flow\FlowRunWalkServices
  * @uses   \OCA\OpenRegister\Service\Flow\FlowUnattributed
@@ -75,6 +78,13 @@ final class FlowRunServiceLastRunTest extends TestCase {
 	 * @var FlowRunService
 	 */
 	private FlowRunService $service;
+
+	/**
+	 * The container the service was built with.
+	 *
+	 * @var ContainerInterface
+	 */
+	private ContainerInterface $container;
 
 	/**
 	 * A service whose container answers only the FlowMapper lookup.
@@ -106,6 +116,7 @@ final class FlowRunServiceLastRunTest extends TestCase {
 			logger: $this->createMock(LoggerInterface::class),
 			container: $container
 		);
+		$this->container = $container;
 	}//end setUp()
 
 	/**
@@ -119,6 +130,18 @@ final class FlowRunServiceLastRunTest extends TestCase {
 	private function invoke(string $method, array $args): mixed {
 		return (new ReflectionMethod(FlowRunService::class, $method))->invokeArgs($this->service, $args);
 	}//end invoke()
+
+	/**
+	 * Record a run's outcome on its flow, through the service's own container.
+	 *
+	 * @param FlowRun $run    The run.
+	 * @param string  $status Its status.
+	 *
+	 * @return void
+	 */
+	private function recordLastRun(FlowRun $run, string $status): void {
+		(new FlowLastRunRecorder(container: $this->container, logger: $this->createMock(LoggerInterface::class)))->record(run: $run, status: $status);
+	}//end recordLastRun()
 
 	/**
 	 * A FlowRun in the given state.
@@ -159,7 +182,7 @@ final class FlowRunServiceLastRunTest extends TestCase {
 			$this->flowMapper->expects($this->once())->method('findByUuid')->with('flow-9')->willReturn($flow);
 			$this->flowMapper->expects($this->once())->method('update')->with($flow)->willReturnArgument(0);
 
-			$this->invoke(method: 'recordLastRun', args: [self::flowRun(status: $status, error: $error), $status]);
+			$this->recordLastRun(run: self::flowRun(status: $status, error: $error), status: $status);
 
 			$this->assertSame('run-77', $flow->getLastRunUuid(), $status);
 			$this->assertSame($status, $flow->getLastRunStatus(), $status);
@@ -184,7 +207,7 @@ final class FlowRunServiceLastRunTest extends TestCase {
 		$this->flowMapper->expects($this->never())->method('update');
 
 		foreach ([FlowRun::STATUS_QUEUED, FlowRun::STATUS_RUNNING, FlowRun::STATUS_SUSPENDED] as $status) {
-			$this->invoke(method: 'recordLastRun', args: [self::flowRun(status: $status), $status]);
+			$this->recordLastRun(run: self::flowRun(status: $status), status: $status);
 		}
 	}//end testANonTerminalRunDoesNotOverwriteTheLastRun()
 
@@ -198,7 +221,7 @@ final class FlowRunServiceLastRunTest extends TestCase {
 		$run = self::flowRun(status: FlowRun::STATUS_COMPLETED);
 		$run->setFlowId('  ');
 
-		$this->invoke(method: 'recordLastRun', args: [$run, FlowRun::STATUS_COMPLETED]);
+		$this->recordLastRun(run: $run, status: FlowRun::STATUS_COMPLETED);
 	}//end testABlankFlowIdWritesNothing()
 
 	/**
@@ -209,7 +232,7 @@ final class FlowRunServiceLastRunTest extends TestCase {
 	public function testAFailedWriteBackIsSwallowed(): void {
 		$this->flowMapper->method('findByUuid')->willThrowException(new \RuntimeException('gone'));
 
-		$this->invoke(method: 'recordLastRun', args: [self::flowRun(status: FlowRun::STATUS_COMPLETED), FlowRun::STATUS_COMPLETED]);
+		$this->recordLastRun(run: self::flowRun(status: FlowRun::STATUS_COMPLETED), status: FlowRun::STATUS_COMPLETED);
 		$this->addToAssertionCount(1);
 	}//end testAFailedWriteBackIsSwallowed()
 
@@ -425,5 +448,6 @@ final class FlowRunServiceLastRunTest extends TestCase {
 			logger: $this->createMock(LoggerInterface::class),
 			container: $container
 		);
+		$this->container = $container;
 	}//end setUpWith()
 }//end class
