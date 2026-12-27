@@ -551,7 +551,13 @@ class NoteService implements NoteServiceInterface {
 	public function editNote(int $noteId, NoteEdit $edit): array {
 		$userId = $this->sessionAuthor()->id;
 		$comment = $this->readableComment(noteId: $noteId);
-		$this->assertMayEdit(comment: $comment, edit: $edit, userId: $userId, noteId: $noteId);
+		(new NoteEditAdmission(lockService: $this->lockService, visibility: $this->timeline->visibility))->assertMayEdit(
+			comment: $comment,
+			edit: $edit,
+			userId: $userId,
+			noteId: $noteId,
+			audience: $this->readAudience(comment: $comment)
+		);
 
 		if ($edit->message !== null) {
 			$this->versions->record(previous: $comment, editedBy: $userId);
@@ -586,38 +592,6 @@ class NoteService implements NoteServiceInterface {
 
 		return $comment;
 	}//end readableComment()
-
-	/**
-	 * Refuse an edit of a locked note, an edit that makes a group note public, and a text edit by
-	 * someone who neither wrote the note nor manages the object.
-	 *
-	 * @param IComment $comment The note.
-	 * @param NoteEdit $edit    The edit.
-	 * @param string   $userId  The editor.
-	 * @param int      $noteId  The note id.
-	 *
-	 * @return void
-	 *
-	 * @throws NoteLockedException If the note is locked.
-	 * @throws NoteEditForbiddenException If the edit widens a group note or the editor may not rewrite the text.
-	 */
-	private function assertMayEdit(IComment $comment, NoteEdit $edit, string $userId, int $noteId): void {
-		if ($this->lockService->isLocked(comment: $comment) === true) {
-			throw new NoteLockedException(noteId: $noteId);
-		}
-
-		// A note for named groups stays internal: making it public would hand
-		// it to every reader the groups were named to keep out.
-		if ($this->readAudience(comment: $comment) !== [] && $edit->visibility !== null
-			&& $this->timeline->visibility->normalise(value: $edit->visibility) === NoteDraft::PUBLIC_VISIBILITY
-		) {
-			throw new NoteEditForbiddenException();
-		}
-
-		if ($edit->message !== null && (new NoteSyncFields())->writtenBy(comment: $comment, userId: $userId) === false && $edit->mayManage === false) {
-			throw new NoteEditForbiddenException();
-		}
-	}//end assertMayEdit()
 
 	/**
 	 * Lock a note: from now on nobody can edit or delete it. There is no unlock.
