@@ -19,7 +19,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/flow-calendar-and-webhook-triggers/tasks.md#1-calendar-trigger
+ * @spec openspec/changes/archive/2026-12-05-flow-calendar-and-webhook-triggers/tasks.md#1-calendar-trigger
  */
 
 declare(strict_types=1);
@@ -34,7 +34,7 @@ use Psr\Container\ContainerInterface;
 /**
  * The records of one register and schema, as uuid and data.
  *
- * @spec openspec/changes/flow-calendar-and-webhook-triggers/tasks.md#1-calendar-trigger
+ * @spec openspec/changes/archive/2026-12-05-flow-calendar-and-webhook-triggers/tasks.md#1-calendar-trigger
  */
 class FlowCalendarRecords {
 
@@ -63,7 +63,7 @@ class FlowCalendarRecords {
 	 *
 	 * @return array<string, array<string, mixed>> Data by record uuid.
 	 *
-	 * @spec openspec/changes/flow-calendar-and-webhook-triggers/tasks.md#1-calendar-trigger
+	 * @spec openspec/changes/archive/2026-12-05-flow-calendar-and-webhook-triggers/tasks.md#1-calendar-trigger
 	 */
 	public function recordsOf(string $register, string $schema): array {
 		$objects = $this->container->get(ObjectOperationsInterface::class)->findAll(

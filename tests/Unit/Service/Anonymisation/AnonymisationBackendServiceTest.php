@@ -165,6 +165,33 @@ class AnonymisationBackendServiceTest extends TestCase {
 		$this->assertSame(BackendState::METHOD_REGEX, $state->effectiveMethod);
 	}
 
+	/**
+	 * An endpoint that is set but does not answer reads as configured and unavailable, and the cached probe says why.
+	 *
+	 * @spec openspec/specs/anonymiser-backend-selection/spec.md#scenario-a-configured-but-unreachable-backend-is-distinguished-from-an-unconfigured-one
+	 */
+	public function testAConfiguredButUnreachableBackendIsDistinguishedFromAnUnconfiguredOne(): void {
+		$this->withSettings(['entityRecognitionMethod' => BackendState::METHOD_PRESIDIO, 'presidioApiEndpoint' => 'http://presidio.gone:8080']);
+		$this->exAppEnabled();
+		$client = $this->createMock(\OCP\Http\Client\IClient::class);
+		$client->method('get')->willThrowException(new \RuntimeException('Could not resolve host: presidio.gone'));
+		$this->clientService->method('newClient')->willReturn($client);
+		$cached = [];
+		$this->cache->method('set')->willReturnCallback(
+			static function (string $key, mixed $value) use (&$cached): bool {
+				$cached[$key] = $value;
+				return true;
+			}
+		);
+
+		$state = $this->makeService()->getState();
+
+		$presidio = $state->backends[BackendState::METHOD_PRESIDIO];
+		$this->assertTrue($presidio->configured, 'an endpoint is set');
+		$this->assertFalse($presidio->available, 'but it does not answer');
+		$this->assertStringContainsString(ProbeResult::ERROR_DNS_ERROR, json_encode($cached), 'the cached probe holds the reason');
+	}
+
 	public function testHybridDegradesWhenComposedBackendUnavailable(): void {
 		// Hybrid needs presidio; with no presidio endpoint, hybrid is unavailable.
 		$this->withSettings(['entityRecognitionMethod' => BackendState::METHOD_HYBRID, 'presidioApiEndpoint' => '']);

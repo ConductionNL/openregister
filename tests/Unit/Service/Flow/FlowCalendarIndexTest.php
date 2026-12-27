@@ -29,7 +29,7 @@ use OCA\OpenRegister\Service\Flow\Timer\SlaCalculator;
  * The calendar-trigger index: a new date places a moment, a changed date moves it,
  * a cleared date or a deleted record removes it.
  *
- * @spec openspec/changes/flow-calendar-and-webhook-triggers/tasks.md#1-calendar-trigger
+ * @spec openspec/changes/archive/2026-12-05-flow-calendar-and-webhook-triggers/tasks.md#1-calendar-trigger
  */
 class FlowCalendarIndexTest extends TestCase {
 

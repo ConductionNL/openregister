@@ -28,6 +28,7 @@ use OCA\OpenRegister\Service\Hardening\GrantShare;
 use OCA\OpenRegister\Service\Hardening\HardeningAuditWriter;
 use OCA\OpenRegister\Service\RegisterServiceInterface;
 use OCA\OpenRegister\Service\Registers\RegisterCacheHandlerInterface;
+use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\IAppConfig;
 use OCP\IRequest;
 use OCP\IUser;
@@ -117,7 +118,7 @@ class HardeningHeldGrantControllerTest extends TestCase {
 	 *
 	 * @return HardeningHeldGrantController The controller.
 	 */
-	private function controller(GrantHold $hold, string $userId, bool $elevated=true, ?SchemaMapperInterface $schemas=null, ?AuthorizationAuditService $schemaLog=null, ?LoggerInterface $logger=null): HardeningHeldGrantController {
+	private function controller(GrantHold $hold, string $userId, bool $elevated=true, ?SchemaMapperInterface $schemas=null, ?AuthorizationAuditService $schemaLog=null, ?LoggerInterface $logger=null, bool $targetGone=false): HardeningHeldGrantController {
 		$elevation = $this->createMock(ElevationServiceInterface::class);
 		if ($elevated === false) {
 			$elevation->method('requireElevated')->willThrowException(new ElevationRequiredException(periodSeconds: 900));
@@ -129,7 +130,14 @@ class HardeningHeldGrantControllerTest extends TestCase {
 		$session->method('getUser')->willReturn($user);
 
 		$registers = $this->createMock(RegisterServiceInterface::class);
-		$registers->method('find')->willReturnCallback(fn (): Register => $this->register());
+		if ($targetGone === true) {
+			$registers->method('find')->willThrowException(new DoesNotExistException('gone'));
+		}
+
+		if ($targetGone === false) {
+			$registers->method('find')->willReturnCallback(fn (): Register => $this->register());
+		}
+
 		$registers->method('updateFromArray')->willReturnCallback(
 			function (int $id, array $data): Register {
 				$this->writes[] = ['id' => $id] + $data;
@@ -240,6 +248,35 @@ class HardeningHeldGrantControllerTest extends TestCase {
 		$this->assertSame([], $this->writes);
 		$this->assertArrayHasKey($held['id'], $hold->all());
 	}//end testConfirmingAGrantThatRemovesTheLastAdministratorIsAConflict()
+
+	/**
+	 * A held grant whose register was deleted meanwhile is answered 404, not a server error, and stays held.
+	 *
+	 * @return void
+	 */
+	public function testAGrantWhoseTargetIsGoneIsNotFound(): void {
+		$appConfig = $this->createMock(IAppConfig::class);
+		$appConfig->method('getValueString')->willReturnCallback(
+			fn (string $app, string $key, string $default = ''): string => ($this->config[$key] ?? $default)
+		);
+		$appConfig->method('setValueString')->willReturnCallback(
+			function (string $app, string $key, string $value): bool {
+				$this->config[$key] = $value;
+				return true;
+			}
+		);
+		$share = $this->createMock(GrantShare::class);
+		$share->method('ofRegister')->willReturn(100.0);
+		$hold = new GrantHold(appConfig: $appConfig, share: $share, audit: $this->createMock(HardeningAuditWriter::class));
+		$this->config[GrantHold::THRESHOLD_KEY] = '10';
+		$held = $hold->hold(target: $this->register(), document: ['authorization' => ['read' => ['iedereen']]], requestedBy: 'anna');
+
+		$response = $this->controller(hold: $hold, userId: 'bert', targetGone: true)->confirm(id: $held['id']);
+
+		$this->assertSame(404, $response->getStatus());
+		$this->assertSame([], $this->writes);
+		$this->assertArrayHasKey($held['id'], $hold->all());
+	}//end testAGrantWhoseTargetIsGoneIsNotFound()
 
 	/**
 	 * Reject has the same refusals as confirm: a stale session, an unknown id, the author's own grant.

@@ -1,0 +1,81 @@
+{
+  "change": "apphost-settings-plane",
+  "project": "openregister",
+  "repo": "ConductionNL/openregister",
+  "base_branch": "main",
+  "tracking_issue": 16994,
+  "feature_branch": "feature/16994/apphost-settings-plane",
+  "created": "2026-12-24",
+  "tasks": [
+    {
+      "id": 1,
+      "title": "1.1 Define `IAppSettingsProvider` contract (app id, register JSON path, fragment dir) + envelope shapes — realised as the `GenericSettingsService` constructor contract (app id + `lib/Settings/{app}_register.json` + `regi",
+      "status": "done"
+    },
+    {
+      "id": 2,
+      "title": "1.2 Harden `HandlesExceptionsTrait`: typed exception→status map (NotFound→404, Forbidden→403, Validation→400/422, Conflict→409, default→500 with generic body + logged detail), ADR-050 envelope — new `handleApiException()",
+      "status": "done"
+    },
+    {
+      "id": 3,
+      "title": "2.1 `AppHost/Service/GenericSettingsService` (index/update/load(bool $force)) with explicit ADR-049 fail-mode — throws typed `FoundationUnavailableException` / `ConfigurationMissingException` (new `lib/AppHost/Exception/",
+      "status": "done"
+    },
+    {
+      "id": 4,
+      "title": "2.2 `AppHost/Controller/GenericSettingsController` base + route registration via AppHost Routes helper — `GenericSettingsControllerBase` (abstract index/update/load + legacy `create` alias) + `settings#update` PUT route ",
+      "status": "done"
+    },
+    {
+      "id": 5,
+      "title": "2.3 `AppHost/Controller/GenericPreferencesController` (getPreference/setPreference, IConfig-backed) — pre-existing generic controller verified against the contract (session-user-scoped, `pref_` namespace, leak-safe error",
+      "status": "done"
+    },
+    {
+      "id": 6,
+      "title": "2.4 `AppHost/Service/RegisterConfigResolver` (seed: opencatalogi ResolvesRegisterConfiguration) — delegates to OR `RegisterResolverService`, empty config ⇒ `ConfigurationMissingException`, unavailable foundation ⇒ `Found",
+      "status": "done"
+    },
+    {
+      "id": 7,
+      "title": "2.5 Wire all four into AppHost Bootstrap (load-order-safe per the AppHost bootstrap incident) — registrations APPENDED after all pre-existing ones (order asserted in BootstrapTest), lazy closures only",
+      "status": "done"
+    },
+    {
+      "id": 8,
+      "title": "3.1 Migrate OR's own SettingsController canonical surface onto the generic service (kitchen-sink extras stay in their own controllers)",
+      "status": "done"
+    },
+    {
+      "id": 9,
+      "title": "3.2 Adopt HandlesApiExceptionsTrait in OR controllers (wave 1: the 20 highest-traffic)",
+      "status": "done"
+    },
+    {
+      "id": 10,
+      "title": "3.3 Reference consumer PR in one leaf app (petstore — scaffold origin) deleting its SettingsService/PreferencesController copies",
+      "status": "done"
+    },
+    {
+      "id": 11,
+      "title": "4.1 PHPUnit for all four consumables incl. fail-mode paths — `tests/Unit/AppHost/{GenericSettingsServiceTest,GenericSettingsControllerBaseTest,GenericPreferencesControllerTest,RegisterConfigResolverTest}.php` + `tests/Un",
+      "status": "done"
+    },
+    {
+      "id": 12,
+      "title": "4.2 `composer check:strict` green",
+      "status": "pending"
+    },
+    {
+      "id": 13,
+      "title": "4.3 Playwright: settings surface e2e on the reference consumer (live pass, decision 139)",
+      "status": "done"
+    },
+    {
+      "id": 14,
+      "title": "4.4 Update ADR-066 status Proposed→Accepted + ADR-022 abstraction table row",
+      "status": "done"
+    }
+  ]
+}

@@ -40,7 +40,7 @@ use Twig\TwigFunction;
  * A list or object from one variable or call keeps its form, structured()
  * keeps any type, every other value stays a string, and names clash loudly.
  *
- * @spec openspec/changes/mapping-structured-results/specs/flow-mapping/spec.md
+ * @spec openspec/changes/archive/2026-12-24-mapping-structured-results/specs/flow-mapping/spec.md
  */
 class MappingServiceNativeValueTest extends TestCase {
 

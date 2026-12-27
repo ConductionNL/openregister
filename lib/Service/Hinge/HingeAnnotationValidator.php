@@ -48,9 +48,6 @@ class HingeAnnotationValidator implements HingeAnnotationValidatorInterface {
 		'list-column-unknown' => 'List column "%s" is not a property of this schema.',
 		'list-search-field-unnamed' => 'A declared search field names no property.',
 		'list-search-field-unknown' => 'Search field "%s" is not a property of this schema.',
-		'geo-inheritance-empty' => 'x-openregister-geo-inheritance must declare `from`: the reference properties to collect features through.',
-		'geo-inheritance-unnamed' => 'A geographic-inheritance source names no reference property.',
-		'geo-inheritance-unknown' => 'Geographic inheritance reads through "%s", which this schema does not declare.',
 	];
 
 	/**
@@ -69,7 +66,7 @@ class HingeAnnotationValidator implements HingeAnnotationValidatorInterface {
 		return array_merge(
 			$this->validateLenses(lenses: ($schema['x-openregister-lenses'] ?? null), propertyNames: $names),
 			$this->validateList(list: ($schema['x-openregister-list'] ?? null), propertyNames: $names),
-			$this->validateGeoInheritance(geo: ($schema['x-openregister-geo-inheritance'] ?? null), propertyNames: $names)
+			(new HingeGeoInheritanceValidator())->validate(geo: ($schema['x-openregister-geo-inheritance'] ?? null), propertyNames: $names)
 		);
 	}//end validate()
 
@@ -309,69 +306,6 @@ class HingeAnnotationValidator implements HingeAnnotationValidatorInterface {
 
 		return null;
 	}//end searchFieldFinding()
-
-	/**
-	 * Check every inherited-geography source names a reference property.
-	 *
-	 * @param mixed              $geo           The declared geographic-inheritance block.
-	 * @param array<int, string> $propertyNames The schema's own property names.
-	 *
-	 * @return array<int, array{code: string, message: string}> The findings.
-	 */
-	private function validateGeoInheritance(mixed $geo, array $propertyNames): array {
-		if (is_array($geo) === false) {
-			return [];
-		}
-
-		$sources = ($geo['from'] ?? null);
-		if (is_array($sources) === false) {
-			return [$this->finding(code: 'geo-inheritance-empty')];
-		}
-
-		return $this->geoSourceFindings(sources: $sources, propertyNames: $propertyNames);
-	}//end validateGeoInheritance()
-
-	/**
-	 * The findings for each declared geo-inheritance source.
-	 *
-	 * @param array<int, mixed>  $sources       The declared `from` sources.
-	 * @param array<int, string> $propertyNames The schema's property names.
-	 *
-	 * @return array<int, array{code: string, message: string}> The findings.
-	 */
-	private function geoSourceFindings(array $sources, array $propertyNames): array {
-		$errors = [];
-		foreach ($sources as $source) {
-			$finding = $this->geoSourceFinding(source: $source, propertyNames: $propertyNames);
-			if ($finding !== null) {
-				$errors[] = $finding;
-			}
-		}
-
-		return $errors;
-	}//end geoSourceFindings()
-
-	/**
-	 * Check one inherited-geography source: a bare reference property or an object naming one.
-	 *
-	 * @param mixed              $source        The declared source.
-	 * @param array<int, string> $propertyNames The schema's own property names.
-	 *
-	 * @return array{code: string, message: string}|null The finding, or null when the source is declared.
-	 */
-	private function geoSourceFinding(mixed $source, array $propertyNames): ?array {
-		$through = $this->declaredName(entry: $source, key: 'through');
-
-		if (is_string($through) === false || $through === '') {
-			return $this->finding(code: 'geo-inheritance-unnamed');
-		}
-
-		if (in_array($through, $propertyNames, true) === false) {
-			return $this->finding(code: 'geo-inheritance-unknown', names: [$through]);
-		}
-
-		return null;
-	}//end geoSourceFinding()
 
 	/**
 	 * The name an entry declares: the entry itself, or its `key` when it is an object.
