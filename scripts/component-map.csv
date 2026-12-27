@@ -6856,3 +6856,11 @@ Service/File/FilePublicationGuard.php,,Service,,,,,Files
 Service/File/FilePublishingParts.php,,Service,,,,,Files
 Service/File/RedactedCopyCustody.php,,Service,,,,,Files
 Db/Schema/JsonColumnValue.php,,Db,,,,,Kernel
+Db/Schema/EnabledAnnotation.php,,Db,,,,,Kernel
+Controller/Support/DsarCaseResponses.php,,Controller,,,,,Compliance
+Controller/Support/DsarCaseSeams.php,,Controller,,,,,Compliance
+Controller/Support/DsarNewCasePayload.php,,Controller,,,,,Compliance
+Service/Object/SaveObject/SlugRequest.php,,Service,,,,,Kernel
+Service/Object/SaveObject/ObjectSlugSeedInterface.php,,Service,,,,,Kernel
+Db/MagicMapper/SeedSlugRoutingInterface.php,,Db,,,,,Kernel
+Db/MagicMapper/MagicSlugLookupInterface.php,,Db,,,,,Kernel
