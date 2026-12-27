@@ -166,14 +166,17 @@ class TestableSchema extends Schema {
 
 ### Requirement: Named arguments on PHPUnit API calls
 
-Test code SHALL pass named arguments to PHPUnit API calls (`expects`, `method`, `willReturn`, `with`, `assertSame`, `assertEquals`, etc.), the same form the `RequireNamedParameters` phpcs sniff asks for in `lib/` (decided by Ruben on 27 Dec 2026, ConductionNL/openregister#17625). Positional calls written before this rule stay until their file is changed. Entity setters are the exception and take positional arguments only (see "Use real Entity instances, never mock Nextcloud entities").
+Test code SHALL pass named arguments to PHPUnit API calls (`expects`, `method`, `willReturn`, `with`, `assertSame`, `assertEquals`, etc.), the same form the `RequireNamedParameters` phpcs sniff asks for in `lib/` (decided by Ruben on 27 Dec 2026, ConductionNL/openregister#17625). Positional calls written before this rule stay until their file is changed. Two calls take positional arguments only, because a name there fails at runtime: Entity setters (see "Use real Entity instances, never mock Nextcloud entities"), and a mock object's own `method()` and `expects()`, which PHPUnit 10 declares without a usable parameter name (`$mock->method(constraint: 'x')` throws "Unknown named parameter").
 
 ```php
 // CORRECT
-$mock->method(constraint: 'save')->willReturn(value: $entity);
+$mock->method('save')->willReturn(value: $entity);
 $this->assertSame(expected: 'expected', actual: $result);
 
-// WRONG on Entity setters — __call passes ['title' => ...] and the setter reads $args[0]
+// WRONG — the mock's own method() reads its argument positionally
+$mock->method(constraint: 'save');
+
+// WRONG — an Entity setter's __call passes ['title' => ...] and the setter reads $args[0]
 $schema->setTitle(title: 'Test');
 ```
 

@@ -48,7 +48,7 @@ The project SHALL enforce a minimum 75% line and method coverage threshold via `
 
 ### Requirement: All Unit Tests SHALL Use PHPUnit\Framework\TestCase with Comprehensive Mocking
 
-All unit tests in `tests/Unit/` SHALL extend `PHPUnit\Framework\TestCase` and run with `phpunit-unit.xml` using the `bootstrap-unit.php` bootstrap. No unit test SHALL depend on `Test\TestCase`, Nextcloud server bootstrap, or database connections -- all external dependencies SHALL be mocked using PHPUnit's `createMock()`. Mock typing SHALL use PHPUnit 10 intersection types (`ClassName&MockObject`). Test code SHALL pass named arguments to PHPUnit API calls, the same form the `RequireNamedParameters` phpcs sniff asks for in `lib/`. Positional calls written before this rule stay until their file is changed. Entity setters are the exception: they take positional arguments only (see "Use Real Entity Instances").
+All unit tests in `tests/Unit/` SHALL extend `PHPUnit\Framework\TestCase` and run with `phpunit-unit.xml` using the `bootstrap-unit.php` bootstrap. No unit test SHALL depend on `Test\TestCase`, Nextcloud server bootstrap, or database connections -- all external dependencies SHALL be mocked using PHPUnit's `createMock()`. Mock typing SHALL use PHPUnit 10 intersection types (`ClassName&MockObject`). Test code SHALL pass named arguments to PHPUnit API calls, the same form the `RequireNamedParameters` phpcs sniff asks for in `lib/`. Positional calls written before this rule stay until their file is changed. Entity setters and a mock object's own `method()` and `expects()` take positional arguments only, because a name there fails at runtime.
 
 #### Scenario: Test class structure follows established pattern
 - **GIVEN** a new test class for `ExampleService`
@@ -64,7 +64,7 @@ All unit tests in `tests/Unit/` SHALL extend `PHPUnit\Framework\TestCase` and ru
 #### Scenario: PHPUnit API calls use named arguments
 - **GIVEN** a test file that calls PHPUnit assertion or mock methods
 - **WHEN** the test is authored or changed
-- **THEN** its calls to `expects()`, `method()`, `willReturn()`, `with()`, `assertSame()`, `assertEquals()`, etc. SHALL pass named arguments (`assertSame(expected: 'x', actual: $result)`), as the `RequireNamedParameters` sniff asks for in `lib/`
+- **THEN** its calls to `willReturn()`, `with()`, `createMock()`, `assertSame()`, `assertEquals()`, etc. SHALL pass named arguments (`assertSame(expected: 'x', actual: $result)`), as the `RequireNamedParameters` sniff asks for in `lib/`, except a mock's own `method()` and `expects()`, which PHPUnit 10 only accepts positionally
 - @e2e exclude a convention for test authors with no runtime behaviour; checked in review until the phpcs run covers `tests/` (decided by Ruben on 27 Dec 2026 in ConductionNL/openregister#17625)
 
 ### Requirement: Test All Code Paths Including Error Branches and Edge Cases
