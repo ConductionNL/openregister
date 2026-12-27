@@ -248,18 +248,12 @@ class DivergenceComparator {
 		$localMoved = ($this->identical(a: $part->live, b: $part->baseline) === false);
 		$upstreamMoved = ($this->identical(a: $part->incoming, b: $part->baseline) === false);
 
-		if ($localMoved === false && $upstreamMoved === false) {
-			return self::UNCHANGED;
-		}
-
-		if ($localMoved === true && $upstreamMoved === false) {
-			return self::LOCAL;
-		}
-
 		if ($localMoved === false) {
-			// Reached only when something moved, so upstream is the one that
-			// did; phpstan reports the second half of the pair as always true.
-			return self::UPSTREAM;
+			return self::stateWithoutLocalChange(upstreamMoved: $upstreamMoved);
+		}
+
+		if ($upstreamMoved === false) {
+			return self::LOCAL;
 		}
 
 		if ($this->identical(a: $part->live, b: $part->incoming) === true) {
@@ -268,6 +262,21 @@ class DivergenceComparator {
 
 		return self::BOTH;
 	}//end stateOf()
+
+	/**
+	 * The state of a part nobody changed locally: unchanged, or moved upstream.
+	 *
+	 * @param bool $upstreamMoved Whether the incoming revision differs from the baseline.
+	 *
+	 * @return string
+	 */
+	private static function stateWithoutLocalChange(bool $upstreamMoved): string {
+		if ($upstreamMoved === false) {
+			return self::UNCHANGED;
+		}
+
+		return self::UPSTREAM;
+	}//end stateWithoutLocalChange()
 
 	/**
 	 * What one path holds in each flattened revision, or {@see self::ABSENT}.

@@ -47,12 +47,8 @@ final class SchemaPartWriter {
 	 * @spec openspec/specs/schema-import/spec.md
 	 */
 	public function into(mixed $tree, LeafReset $leaf): mixed {
-		if ($leaf->segments === [] && $leaf->removes() === true) {
-			return [];
-		}
-
 		if ($leaf->segments === []) {
-			return $leaf->to;
+			return self::atLeaf(leaf: $leaf);
 		}
 
 		if (is_array($tree) === false) {
@@ -68,6 +64,21 @@ final class SchemaPartWriter {
 		$tree[$key] = $this->into(tree: ($tree[$key] ?? []), leaf: $leaf->below());
 		return $tree;
 	}//end into()
+
+	/**
+	 * The value at the leaf itself: empty when the reset removes it, else the reset's value.
+	 *
+	 * @param LeafReset $leaf The reset.
+	 *
+	 * @return mixed
+	 */
+	private static function atLeaf(LeafReset $leaf): mixed {
+		if ($leaf->removes() === true) {
+			return [];
+		}
+
+		return $leaf->to;
+	}//end atLeaf()
 
 	/**
 	 * Set the top-level part a leaf falls in on the schema, with the leaf replaced.

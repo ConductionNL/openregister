@@ -306,12 +306,12 @@ class ShippedConfigurationGuard {
 		$definition = $this->withAuthorizationOf(target: $incoming, live: $live);
 
 		$liveProperties = ($live['properties'] ?? null);
-		if (is_array($liveProperties) === false || is_array($definition['properties'] ?? null) === false) {
+		if (self::bothArrays(first: $liveProperties, second: ($definition['properties'] ?? null)) === false) {
 			return $definition;
 		}
 
 		foreach ($definition['properties'] as $name => $property) {
-			if (is_array($property) === false || is_array($liveProperties[$name] ?? null) === false) {
+			if (self::bothArrays(first: $property, second: ($liveProperties[$name] ?? null)) === false) {
 				continue;
 			}
 
@@ -320,6 +320,21 @@ class ShippedConfigurationGuard {
 
 		return $definition;
 	}//end keepingLiveAuthorization()
+
+	/**
+	 * Whether both values are arrays.
+	 *
+	 * @param mixed $first  The first value.
+	 * @param mixed $second The second value.
+	 *
+	 * @return bool
+	 *
+	 * @psalm-assert-if-true array $first
+	 * @psalm-assert-if-true array $second
+	 */
+	private static function bothArrays(mixed $first, mixed $second): bool {
+		return is_array($first) === true && is_array($second) === true;
+	}//end bothArrays()
 
 	/**
 	 * A definition part carrying the `authorization` block of the instance's own part, or none when the instance has none.

@@ -95,13 +95,7 @@ final class DetectionPatternRunner {
 	 * @return array<int, array<string, mixed>> The applicable ones, in the order given.
 	 */
 	private function applicable(array $patterns): array {
-		$switchedOff = [];
-		foreach ($patterns as $pattern) {
-			$overrides = (string)($pattern['overrides'] ?? '');
-			if ($overrides !== '' && ($pattern['layer'] ?? 'local') === 'local' && ($pattern['active'] ?? true) === false) {
-				$switchedOff[] = $overrides;
-			}
-		}
+		$switchedOff = self::switchedOff(patterns: $patterns);
 
 		return array_values(
 			array_filter(
@@ -111,6 +105,25 @@ final class DetectionPatternRunner {
 			)
 		);
 	}//end applicable()
+
+	/**
+	 * The slugs of base patterns that an inactive local pattern overrides.
+	 *
+	 * @param array<int, array<string, mixed>> $patterns The patterns.
+	 *
+	 * @return array<int, string>
+	 */
+	private static function switchedOff(array $patterns): array {
+		$switchedOff = [];
+		foreach ($patterns as $pattern) {
+			$overrides = (string)($pattern['overrides'] ?? '');
+			if ($overrides !== '' && ($pattern['layer'] ?? 'local') === 'local' && ($pattern['active'] ?? true) === false) {
+				$switchedOff[] = $overrides;
+			}
+		}
+
+		return $switchedOff;
+	}//end switchedOff()
 
 	/**
 	 * Whether a pattern is active and names both its pattern and its entity type.
