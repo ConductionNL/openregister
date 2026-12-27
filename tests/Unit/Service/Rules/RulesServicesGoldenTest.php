@@ -25,6 +25,8 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Service\Rules;
 
+use OCA\OpenRegister\Db\RegisterSchema;
+use OCA\OpenRegister\Db\MagicMapper\MagicIdentifierFind;
 use OCA\OpenRegister\Service\Rules\RuleRunSubject;
 use DateTime;
 use OCA\OpenRegister\Db\BulkJob;
@@ -255,8 +257,9 @@ class RulesServicesGoldenTest extends TestCase {
 			}
 		);
 		$objects = $this->createMock(MagicMapperInterface::class);
-		$objects->method('findInRegisterSchemaTable')->willReturnCallback(
-			static function (string $identifier): ObjectEntity {
+		$objects->method('findInTable')->willReturnCallback(
+			static function (RegisterSchema $table, MagicIdentifierFind $find): ObjectEntity {
+				$identifier = $find->identifier;
 				if ($identifier === 'gone') {
 					throw new RuntimeException('no object');
 				}

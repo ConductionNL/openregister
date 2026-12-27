@@ -100,18 +100,8 @@ final class GrantHolderCeiling {
 	 * @spec openspec/specs/object-ownership/spec.md
 	 */
 	public function held(ObjectEntity $object, string $uid): int {
-		$schemaId = $object->getSchema();
-		if ($schemaId === null || $schemaId === '') {
-			return 0;
-		}
-
-		try {
-			$schema = $this->schemas->find(id: $schemaId, _rbac: false, _multitenancy: false);
-		} catch (Throwable $e) {
-			return 0;
-		}
-
-		if ($this->gives(schema: $schema, uid: $uid, action: 'read') === false) {
+		$schema = $this->schemaOf(object: $object);
+		if ($schema === null || $this->gives(schema: $schema, uid: $uid, action: 'read') === false) {
 			return 0;
 		}
 
@@ -126,6 +116,26 @@ final class GrantHolderCeiling {
 
 		return $held;
 	}//end held()
+
+	/**
+	 * The schema of a record, past RBAC and multitenancy, or null when it names none or it cannot be loaded.
+	 *
+	 * @param ObjectEntity $object The record.
+	 *
+	 * @return Schema|null The schema, or null (the caller then holds nothing).
+	 */
+	private function schemaOf(ObjectEntity $object): ?Schema {
+		$schemaId = $object->getSchema();
+		if ($schemaId === null || $schemaId === '') {
+			return null;
+		}
+
+		try {
+			return $this->schemas->find(id: $schemaId, _rbac: false, _multitenancy: false);
+		} catch (Throwable $e) {
+			return null;
+		}
+	}//end schemaOf()
 
 	/**
 	 * Whether the schema's rules give the user one action, asked without a record.

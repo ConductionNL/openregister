@@ -55,6 +55,13 @@ class MassValidationRunTablesTest extends TestCase {
 	private const TABLES = ['1_2' => ['a1', 'a2'], '1_3' => ['b1', 'b2', 'b3']];
 
 	/**
+	 * The table of every page the last run read, in order.
+	 *
+	 * @var list<string>
+	 */
+	private array $pagedTables = [];
+
+	/**
 	 * Run over the two tables and return the uuids re-saved, in order, and the result.
 	 *
 	 * @param array{mode: string, max_objects: int, batch_size: int, collect_errors: bool} $config The run configuration.
@@ -68,8 +75,10 @@ class MassValidationRunTablesTest extends TestCase {
 		$mapper->method('countSearchObjects')->willReturnCallback(
 			static fn (array $query = []): int => count(self::TABLES[self::tableKey($query)] ?? [])
 		);
+		$pagedTables = [];
 		$mapper->method('searchObjects')->willReturnCallback(
-			static function (array $query = []): array {
+			static function (array $query = []) use (&$pagedTables): array {
+				$pagedTables[] = self::tableKey($query);
 				$uuids = array_slice(self::TABLES[self::tableKey($query)] ?? [], (int)($query['_offset'] ?? 0), $query['_limit'] ?? null);
 				return array_map(
 					static function (string $uuid) use ($query): ObjectEntity {
@@ -98,6 +107,8 @@ class MassValidationRunTablesTest extends TestCase {
 
 		$run    = new MassValidationRun($mapper, $this->createMock(AppSettingsInterface::class), $this->createMock(LoggerInterface::class), $container);
 		$result = $run->run($config);
+
+		$this->pagedTables = $pagedTables;
 
 		return [$saved, $result];
 	}//end validate()
@@ -130,6 +141,18 @@ class MassValidationRunTablesTest extends TestCase {
 		$this->assertSame(5, $result['stats']['processed_objects']);
 		$this->assertSame(3, $result['stats']['batches_processed']);
 	}//end testEveryObjectOfEveryTableIsResavedOnce()
+
+	/**
+	 * A batch that the first table fills reads no page of the second.
+	 *
+	 * @return void
+	 */
+	public function testASpentBatchReadsNoFurtherTable(): void {
+		[$saved] = $this->validate(['mode' => 'serial', 'max_objects' => 0, 'batch_size' => 2, 'collect_errors' => true]);
+
+		$this->assertSame(['a1', 'a2', 'b1', 'b2', 'b3'], $saved);
+		$this->assertSame(['1_2', '1_3', '1_3'], $this->pagedTables);
+	}//end testASpentBatchReadsNoFurtherTable()
 
 	/**
 	 * max_objects stops the run part-way through the second table.

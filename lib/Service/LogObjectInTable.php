@@ -24,6 +24,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service;
 
+use OCA\OpenRegister\Db\MagicMapper\MagicIdentifierFind;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\AppFramework\Db\MultipleObjectsReturnedException;
 use OCA\OpenRegister\Db\MagicMapper\MagicTableRowReaderInterface;
@@ -32,7 +33,7 @@ use OCA\OpenRegister\Db\ObjectEntity;
 /**
  * The in-table half of LogService's object lookup, extracted unchanged.
  *
- * The lookup is the one the object routes use (`MagicMapper::findInRegisterSchemaTable()`):
+ * The lookup is the one the object routes use (`MagicMapper::findInTable()`):
  * an id, uuid or slug of THIS register and schema, an exact id/uuid match winning over a
  * slug, a slug two objects hold refused as ambiguous. Like the history itself, it runs
  * without RBAC and multitenancy filters.
@@ -107,13 +108,11 @@ final class LogObjectInTable {
 	 * @throws MultipleObjectsReturnedException When the identifier is ambiguous.
 	 */
 	private function inTable(TableObjectRef $object, bool $includeDeleted): ObjectEntity {
-		return $this->objectMapper->findInRegisterSchemaTable(
-			identifier: $object->id,
-			register: $object->table->register,
-			schema: $object->table->schema,
+		return $this->objectMapper->findInTable(
+			table: $object->table,
+			find: new MagicIdentifierFind(identifier: $object->id, includeDeleted: $includeDeleted),
 			_rbac: false,
-			_multitenancy: false,
-			includeDeleted: $includeDeleted
+			_multitenancy: false
 		);
 	}//end inTable()
 }//end class

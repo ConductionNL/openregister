@@ -81,19 +81,17 @@ class CredentialOrganisationController extends Controller {
 	}//end index()
 
 	/**
-	 * The organisations the user may manage, each with whether it is the active one.
+	 * The organisations the user can manage, each with its uuid, name and whether it is the active one.
 	 *
 	 * @param string $uid The signed-in user.
 	 *
-	 * @return array<int, array{uuid: string, name: string, active: bool}> The rows.
-	 *
-	 * @spec openspec/specs/credential-broker/spec.md#requirement-an-organisation-credential-names-and-lets-the-admin-choose-its-organisation
+	 * @return list<array{uuid: string, name: string, active: bool}> The rows.
 	 */
 	private function manageableRows(string $uid): array {
-		$active = (string)($this->organisationService->getActiveOrganisation()?->getUuid() ?? '');
+		$active  = (string)($this->organisationService->getActiveOrganisation()?->getUuid() ?? '');
 		$results = [];
 		foreach ($this->organisationService->getManageableOrganisations(userId: $uid) as $organisation) {
-			$uuid = (string)$organisation->getUuid();
+			$uuid      = (string)$organisation->getUuid();
 			$results[] = [
 				'uuid' => $uuid,
 				'name' => (string)$organisation->getName(),
