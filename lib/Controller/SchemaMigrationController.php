@@ -31,16 +31,13 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Controller;
 
 use OCA\OpenRegister\Controller\Support\MigrationStart;
-use OCA\OpenRegister\Controller\Support\RequestIntParam;
+use OCA\OpenRegister\Controller\Support\MigrationListParams;
 use OCA\OpenRegister\Controller\Support\RetentionPlatform;
 use OCA\OpenRegister\Controller\Support\SchemaConversionPreview;
 use OCA\OpenRegister\Controller\Support\SchemaMigrationControllerServices;
 use OCA\OpenRegister\Controller\Support\SchemaMigrationDomain;
 use OCA\OpenRegister\Controller\Support\SchemaMigrationMappers;
 use OCA\OpenRegister\Kernel\Contracts\AppIdentity;
-use OCA\OpenRegister\Kernel\Contracts\ListQuery;
-use OCA\OpenRegister\Db\OutcomeFilter;
-use OCA\OpenRegister\Db\QueryPage;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaRun;
 use OCA\OpenRegister\Exception\SchemaRunConcurrencyException;
@@ -147,13 +144,7 @@ class SchemaMigrationController extends Controller {
 	 * @spec openspec/specs/schema-migration/spec.md
 	 */
 	public function changelog(int $id): JSONResponse {
-		$limit = $this->ints()->read(name: '_limit');
-		$offset = $this->ints()->read(name: '_offset');
-
-		$entries = $this->mappers->changelogMapper->findBySchema(
-			schemaId: $id,
-			query: new ListQuery(limit: $limit ?? ListQuery::UNBOUNDED, offset: $offset)
-		);
+		$entries = $this->mappers->changelogMapper->findBySchema(schemaId: $id, query: $this->listParams()->listQuery());
 
 		return new JSONResponse(['results' => array_map(static fn ($e) => $e->jsonSerialize(), $entries)]);
 	}//end changelog()
@@ -214,10 +205,7 @@ class SchemaMigrationController extends Controller {
 	 * @spec openspec/specs/schema-migration/spec.md
 	 */
 	public function runs(int $id): JSONResponse {
-		$runs = $this->mappers->runMapper->findBySchema(
-			schemaId: $id,
-			query: new ListQuery(limit: $this->ints()->read(name: '_limit') ?? ListQuery::UNBOUNDED, offset: $this->ints()->read(name: '_offset'))
-		);
+		$runs = $this->mappers->runMapper->findBySchema(schemaId: $id, query: $this->listParams()->listQuery());
 
 		return new JSONResponse(['results' => array_map(static fn ($r) => $r->jsonSerialize(), $runs)]);
 	}//end runs()
@@ -240,13 +228,7 @@ class SchemaMigrationController extends Controller {
 			return $entity;
 		}
 
-		$outcome = $this->request->getParam('outcome');
-		if (is_string($outcome) === false) {
-			$outcome = null;
-		}
-
-		$page    = new QueryPage(limit: $this->ints()->read(name: '_limit'), offset: $this->ints()->read(name: '_offset'));
-		$entries = $this->mappers->runEntryMapper->findByRun(runId: $run, filter: new OutcomeFilter(outcome: $outcome, page: $page));
+		$entries = $this->mappers->runEntryMapper->findByRun(runId: $run, filter: $this->listParams()->outcomeFilter());
 
 		$payload = $entity->jsonSerialize();
 		$payload['entries'] = array_map(static fn ($e) => $e->jsonSerialize(), $entries);
@@ -413,13 +395,13 @@ class SchemaMigrationController extends Controller {
 	}//end rollback()
 
 	/**
-	 * The integer parameters of this request.
+	 * The paging and outcome filter of this request.
 	 *
-	 * @return RequestIntParam The reader.
+	 * @return MigrationListParams The reader.
 	 */
-	private function ints(): RequestIntParam {
-		return new RequestIntParam(request: $this->request);
-	}//end ints()
+	private function listParams(): MigrationListParams {
+		return new MigrationListParams(request: $this->request);
+	}//end listParams()
 
 	/**
 	 * The property conversion answers for this request.
