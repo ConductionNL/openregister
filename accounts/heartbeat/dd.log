@@ -1561,3 +1561,6 @@ pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present
 - 2026-12-27T14:49Z dd-6 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-27T14:49:22Z dd-1 end ConductionNL/openregister#16982 merged #18863 (Schema JSON columns) and #18866 (View HYDRATE_DEFAULTS fatal on feature/refactoring); ready for review #18868 #18874 #18886 #18888 #18890 #18893 #18895; closed #18861 as duplicate of abb0329e; no reviews posted this run
 - 2026-12-27T14:49:22Z dd-1 run-end 38m reason:other: near-limit slices left are controllers where an extraction raises coupling; wrapped up at 38m stories:ConductionNL/openregister#16982
+2026-12-27T14:56:23Z dd-7 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-27T14:59:37Z dd-4 end ConductionNL/openregister#16982 DsarCaseController slice (complexity 66 to under 50, methods 26 to 17), PR #18911 ready for review; review queue had only #18776, claimed by another worker
+- 2026-12-27T14:59:37Z dd-4 run-end 45m reason:other: 45-minute run time used after one refactor slice stories:ConductionNL/openregister#16982
