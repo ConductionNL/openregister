@@ -26,6 +26,7 @@ use OCA\OpenRegister\Db\TranslationFilter;
 use OCA\OpenRegister\Db\TranslationSlot;
 use OCA\OpenRegister\Db\Translation;
 use OCA\OpenRegister\Db\TranslationMapper;
+use OCA\OpenRegister\Db\TranslationSourceLanguageBackfill;
 use OCP\AppFramework\Db\Entity;
 use OCP\IDBConnection;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -201,8 +202,9 @@ class TranslationMapperGoldenTest extends TestCase {
 		$this->parameterCount = 0;
 		$this->statementResults = $case['statements'];
 		$this->queryResults = $case['queries'];
-		$mapper = $this->mapper($this->recordingConnection());
-		$result = $mapper->{$case['method']}(...$case['args']);
+		$db = $this->recordingConnection();
+		$subject = in_array($case['method'], ['backfillSourceLanguage', 'countMissingSourceLanguage'], true) ? new TranslationSourceLanguageBackfill($db) : $this->mapper($db);
+		$result = $subject->{$case['method']}(...$case['args']);
 
 		return ['sql' => $this->sqlLog, 'result' => self::normalise($result)];
 	}//end run()

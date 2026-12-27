@@ -28,6 +28,8 @@ use Psr\Log\LoggerInterface;
  * Every batch logs its progress; every tenth batch also cleans up memory.
  *
  * @covers \OCA\OpenRegister\Service\MassValidationRun
+ * @covers \OCA\OpenRegister\Service\MassValidationOutcome
+ * @covers \OCA\OpenRegister\Service\MassValidationLog
  */
 class MassValidationRunSerialTest extends TestCase {
 

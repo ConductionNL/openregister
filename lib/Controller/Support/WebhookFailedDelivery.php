@@ -30,7 +30,7 @@ use OCP\AppFramework\Http\JSONResponse;
 /**
  * The 500 answer of a delivery that failed, carrying the latest log's error when there is one.
  *
- * @spec openspec/specs/webhook-management/spec.md
+ * @spec openspec/specs/webhook-payload-mapping/spec.md
  */
 final class WebhookFailedDelivery {
 

@@ -253,7 +253,7 @@ class GeneratedIdentifierListenerRefusalGoldenTest extends TestCase {
 				$this->stringStartsWith('[GeneratedIdentifierListener] schema 777 property broken has an unusable declaration: '),
 				$this->callback(
 					static fn (array $context): bool => array_keys($context) === ['file', 'line']
-						&& $context['file'] === (new \ReflectionClass(GeneratedIdentifierListener::class))->getFileName()
+						&& $context['file'] === (new \ReflectionClass(\OCA\OpenRegister\Listener\GeneratedIdentifierDeclarations::class))->getFileName()
 				)
 			);
 

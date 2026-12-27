@@ -21,6 +21,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Service\Oas;
 
 use OCA\OpenRegister\Service\Schemas\SchemaDeclarationValidators;
+use OCA\OpenRegister\Service\Schemas\UniqueConstraintEvaluator;
 
 /**
  * The `GET`, `PUT`, `PATCH` and `DELETE .../by-key` operations of a schema with
@@ -52,6 +53,23 @@ final class OasByKeyPaths {
 	 * @var array<string, mixed>
 	 */
 	private const ERROR_CONTENT = ['application/json' => ['schema' => ['$ref' => '#/components/schemas/Error']]];
+
+	/**
+	 * The key names a POST may upsert on (`_upsertOn`); empty when the schema declares none.
+	 *
+	 * @param object $schema The schema.
+	 *
+	 * @return array<int, string> The key names.
+	 *
+	 * @spec openspec/specs/objects-crud/spec.md
+	 */
+	public static function upsertKeys(object $schema): array {
+		if (method_exists($schema, 'getConfiguration') === false) {
+			return [];
+		}
+
+		return (new UniqueConstraintEvaluator())->upsertKeys(configuration: $schema->getConfiguration());
+	}//end upsertKeys()
 
 	/**
 	 * The by-key path item, or null when the schema declares no identity.

@@ -48,8 +48,24 @@ use Throwable;
 
 /**
  * Seeds the `trigger` subject on runs that fired on an object.
+ *
+ * @spec openspec/specs/flow-run-subjects/spec.md
  */
 class SeedFlowRunTriggerSubject implements IRepairStep {
+
+	/**
+	 * The `openregister_flow_runs` columns a page is read with; see everyRun().
+	 *
+	 * @var array<int, string>
+	 */
+	private const COLUMNS = [
+		'id',
+		'uuid',
+		'subjects',
+		'subject_uuid',
+		'subject_register',
+		'subject_schema',
+	];
 
 	/**
 	 * Constructor.
@@ -182,7 +198,9 @@ class SeedFlowRunTriggerSubject implements IRepairStep {
 		}
 
 		$this->subjects->recordTrigger(run: $run);
-		$runs->update($run);
+		// Only the `subjects` column, and no terminal event: update() would
+		// re-fire a finished run's ending for every run this step seeds.
+		$runs->writeSubjects(run: $run);
 
 		return 1;
 
@@ -202,6 +220,13 @@ class SeedFlowRunTriggerSubject implements IRepairStep {
 	 * table, not to raise the ceiling. A page is only referenced while
 	 * seedAll() iterates it, so it can be collected before the next page is read.
 	 *
+	 * 🔴 ONLY THE COLUMNS IN self::COLUMNS. A page of full rows decodes every
+	 * run's `log`, `context`, `items`, `marking` and `place_items`; with large
+	 * run logs one page of 500 is several gigabytes. The step reads the
+	 * `subject_*` columns and `subjects`, and writes `subjects` alone through
+	 * writeSubjects(): not update(), which re-fires a finished run's terminal
+	 * event and would see no `log` to count its failed writes from.
+	 *
 	 * @param FlowRunMapperInterface $runs The mapper.
 	 *
 	 * @return iterable<int, FlowRun> Every run, one page at a time.
@@ -217,7 +242,7 @@ class SeedFlowRunTriggerSubject implements IRepairStep {
 			// writing it once already produced a repair that threw, reported
 			// itself skipped, and let the upgrade go green having done nothing.
 			$batch = $runs->findAllRuns(
-				listing: new FlowRunListing(limit: $page, offset: $offset),
+				listing: new FlowRunListing(limit: $page, offset: $offset, columns: self::COLUMNS),
 				viewer: new FlowRunViewer(requesterUid: null, ownedFlowIds: [])
 			);
 			foreach ($batch as $run) {

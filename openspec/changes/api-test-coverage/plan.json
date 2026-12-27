@@ -1,0 +1,101 @@
+{
+  "change": "api-test-coverage",
+  "project": "openregister",
+  "repo": "ConductionNL/openregister",
+  "base_branch": "main",
+  "tracking_issue": 16993,
+  "feature_branch": "feature/16993/api-test-coverage",
+  "created": "2026-12-24",
+  "tasks": [
+    {
+      "id": 1,
+      "title": "Implement: Newman collection per API resource group with full CRUD lifecycle (live pass, decision 139)",
+      "status": "done"
+    },
+    {
+      "id": 2,
+      "title": "Implement: Error response testing for all HTTP error codes (400, 401, 403, 404, 409, 422, 500) (live pass, decision 139)",
+      "status": "done"
+    },
+    {
+      "id": 3,
+      "title": "Implement: Pagination, sorting, and filtering tests on all list endpoints",
+      "status": "done"
+    },
+    {
+      "id": 4,
+      "title": "Implement: Authentication matrix testing (admin, regular user, public, no-auth) (live pass, decision 139)",
+      "status": "done"
+    },
+    {
+      "id": 5,
+      "title": "Implement: GraphQL endpoint integration testing (live pass, decision 139)",
+      "status": "done"
+    },
+    {
+      "id": 6,
+      "title": "Implement: MCP endpoint integration testing",
+      "status": "done"
+    },
+    {
+      "id": 7,
+      "title": "Implement: Webhook delivery and lifecycle testing",
+      "status": "done"
+    },
+    {
+      "id": 8,
+      "title": "Implement: Multi-tenancy isolation testing",
+      "status": "done"
+    },
+    {
+      "id": 9,
+      "title": "Implement: Performance baseline tests with response time thresholds",
+      "status": "done"
+    },
+    {
+      "id": 10,
+      "title": "Implement: Settings controller coverage (12 controllers, ~90 routes)",
+      "status": "done"
+    },
+    {
+      "id": 11,
+      "title": "Implement: File operations testing (upload, download, extraction, search, anonymization) (live pass, decision 139)",
+      "status": "done"
+    },
+    {
+      "id": 12,
+      "title": "Implement: Concurrent request testing for race conditions",
+      "status": "done"
+    },
+    {
+      "id": 13,
+      "title": "Implement: Search and advanced filtering tests (full-text, faceted, vector)",
+      "status": "done"
+    },
+    {
+      "id": 14,
+      "title": "Implement: CI integration with automated Newman runs and PCOV coverage (live pass, decision 139)",
+      "status": "pending"
+    },
+    {
+      "id": 15,
+      "title": "Implement: Test data setup and teardown for idempotent test runs",
+      "status": "done"
+    },
+    {
+      "id": 16,
+      "title": "Implement: Postman test script patterns with schema validation",
+      "status": "done"
+    },
+    {
+      "id": 17,
+      "title": "Implement: Modular collection structure aligned with API domains",
+      "status": "done"
+    },
+    {
+      "id": 18,
+      "title": "Implement: Add API coverage commands to composer.json (code exists; guarded by tests/Unit/ApiCoverage/ApiCoverageCommandsTest.php, which also checks every collection run-all.sh names)",
+      "status": "done"
+    }
+  ]
+}

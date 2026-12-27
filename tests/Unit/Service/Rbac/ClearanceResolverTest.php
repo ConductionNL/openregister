@@ -18,6 +18,7 @@ use Psr\Log\LoggerInterface;
  * A principal's clearance from declared group mappings.
  *
  * @covers \OCA\OpenRegister\Service\Rbac\ClearanceResolver
+ * @uses \OCA\OpenRegister\Service\Rbac\ClassificationClearances
  * @uses   \OCA\OpenRegister\Service\Rbac\ClassificationScale
  * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
