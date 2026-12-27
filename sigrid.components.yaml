@@ -3570,6 +3570,7 @@ components:
       - ".*/lib/Exception/(ProviderUnavailableException)[.]php"
       - ".*/lib/Federation/[^/]*"
       - ".*/lib/Listener/(BrokerSessionNonceListener|CalendarObjectChangedListener|CalendarObjectDeletedListener|CredentialSecretPurgeListener|CredentialSecretRemoval|HandoffDeclarationChecksListener|HandoffQueueDrainListener|IntegrationsListenerBindings|LeafScriptListener|MailMessageLinksListener|MappingUserFunctionsListener|OwnedWebhooksEndWithOwnerListener|SourceFetcherRegistrationListener|WebhookEventListener|WebhookRequestInterceptionListener)[.]php"
+      - ".*/lib/Listener/Registrar/IntegrationWebhookEvents[.]php"
       - ".*/lib/Listener/Registrar/IntegrationsListenerRegistrar[.]php"
       - ".*/lib/Mcp/[^/]*"
       - ".*/lib/Mcp/Attribute/[^/]*"
