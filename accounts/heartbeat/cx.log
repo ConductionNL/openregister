@@ -936,3 +936,4 @@ pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PA
 2026-12-27T06:58:07Z cx-8 end ConductionNL/openregister#16982 three slice PRs into feature/refactoring: #18535 ConnectionHealthReportBuilder, #18537 BrpPersonProvider, #18548 XlsxSanitizer
 2026-12-27T06:58:07Z cx-8 end ConductionNL/openregister#18235 checks of #18251: component checks, phpcs, phpmd fine; unit folders Db/Controller/Files show only failures feature/refactoring already has; Service and small folders still to run
 - 2026-12-27T06:58:07Z cx-8 run-end 45m reason:story-done-next-taken stories:ConductionNL/openregister#18235,ConductionNL/openregister#16982
+2026-12-27T07:10:22Z cx-7 start pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
