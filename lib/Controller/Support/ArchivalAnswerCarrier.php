@@ -23,6 +23,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Controller\Support;
 
 use InvalidArgumentException;
+use OCA\OpenRegister\Service\Archival\AnswerOutcome;
 use OCA\OpenRegister\Service\Archival\DestructionReviewServiceInterface;
 use OCA\OpenRegister\Service\Archival\ReviewOutcomeServiceInterface;
 use OCA\OpenRegister\Service\Archival\ReviewerAnswer;
@@ -107,8 +108,7 @@ final class ArchivalAnswerCarrier {
 			listData: $target->listData,
 			entryUuid: $target->entryId,
 			given: $answer,
-			transferRef: $transferRef,
-			overriddenConflicts: $given->overridden
+			outcome: new AnswerOutcome(transferRef: $transferRef, overriddenConflicts: $given->overridden)
 		);
 	}//end applyAnswer()
 

@@ -114,7 +114,7 @@ class EndpointMapper extends QBMapper implements EndpointMapperInterface {
 
 		// Step 3: Apply organisation filter for multi-tenancy.
 		// This ensures users only see endpoints from their organisation.
-		$this->tenancy->applyOrganisationFilter(qb: $qb);
+		$this->tenancy->applyOrganisationScope(qb: $qb);
 
 		// Step 4: Apply pagination if limit specified.
 		if ($limit !== null) {
@@ -155,7 +155,7 @@ class EndpointMapper extends QBMapper implements EndpointMapperInterface {
 
 		// Step 3: Apply organisation filter for multi-tenancy.
 		// This ensures users can only access endpoints from their organisation.
-		$this->tenancy->applyOrganisationFilter(qb: $qb);
+		$this->tenancy->applyOrganisationScope(qb: $qb);
 
 		// Step 4: Execute query and return single entity.
 		return $this->findEntity(query: $qb);
