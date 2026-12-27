@@ -36,9 +36,7 @@ use OCA\OpenRegister\Exception\InvalidTransitionInputException;
 use OCA\OpenRegister\Exception\NotAuthorizedException;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use OCP\IUser;
-use OCP\IUserSession;
 use InvalidArgumentException;
-use Psr\Log\LoggerInterface;
 use RuntimeException;
 use OCA\OpenRegister\Kernel\Contracts\StringTypedValuesRestorerInterface;
 
@@ -88,25 +86,18 @@ class TransitionEngine implements TransitionEngineInterface {
 	private readonly SchemaMapperInterface $schemaMapper;
 
 	/**
-	 * Resolves the acting user.
-	 *
-	 * @var IUserSession
-	 */
-	private readonly IUserSession $userSession;
-
-	/**
-	 * Logger for post-commit listener failures.
-	 *
-	 * @var LoggerInterface
-	 */
-	private readonly LoggerInterface $logger;
-
-	/**
 	 * The edges mode: transitions read off the object's definition, and their verdicts.
 	 *
 	 * @var LifecycleEdgeMode
 	 */
 	private readonly LifecycleEdgeMode $edges;
+
+	/**
+	 * Runs a transition as the system on behalf of an app, and logs that it did.
+	 *
+	 * @var TransitionSystemRun
+	 */
+	private readonly TransitionSystemRun $systemRun;
 
 	/**
 	 * The parts the engine hands its jobs to.
@@ -144,8 +135,7 @@ class TransitionEngine implements TransitionEngineInterface {
 		$this->stringTypes = $services->stringTypes;
 		$this->objectService = $subjects->objectService;
 		$this->schemaMapper = $subjects->catalog->schemas();
-		$this->userSession = $platform->userSession;
-		$this->logger = $platform->logger;
+		$this->systemRun = new TransitionSystemRun(writeBoundary: $dispatch->writeBoundary, logger: $platform->logger, userSession: $platform->userSession);
 		$this->writeBoundary = $dispatch->writeBoundary;
 		$this->parts = new TransitionEngineParts(services: $services, loadSchema: $this->loadSchema(...));
 		$this->edges = new LifecycleEdgeMode(
@@ -420,49 +410,8 @@ class TransitionEngine implements TransitionEngineInterface {
 			return $this->applyToSubject(run: $run);
 		}
 
-		return $this->applyAsSystemFor(run: $run, app: $asSystemFor);
+		return $this->systemRun->run(run: $run, app: $asSystemFor, write: fn (): ObjectEntity => $this->applyToSubject(run: $run));
 	}//end applyTransition()
-
-	/**
-	 * Apply a transition as the system on behalf of an app, logged.
-	 *
-	 * OpenRegister's own read and update checks are skipped; the transition's guard still runs.
-	 *
-	 * @param TransitionRun $run The transition, its subject resolved as the system.
-	 * @param string        $app The app the transition runs on behalf of.
-	 *
-	 * @return ObjectEntity The transitioned object.
-	 */
-	private function applyAsSystemFor(TransitionRun $run, string $app): ObjectEntity {
-		$this->logger->info(
-			'[TransitionEngine] Transition run as the system on behalf of an app; '
-			. 'OpenRegister\'s own read and update checks were skipped, the transition\'s guard still runs.',
-			$this->systemRunContext(run: $run, app: $app)
-		);
-
-		return $this->writeBoundary->runningAsSystem(
-			approval: new SystemApproval(app: $app, uuid: (string)$run->request->object->getUuid()),
-			write: fn (): ObjectEntity => $this->applyToSubject(run: $run)
-		);
-	}//end applyAsSystemFor()
-
-	/**
-	 * The log context of a transition run as the system on behalf of an app.
-	 *
-	 * @param TransitionRun $run The transition.
-	 * @param string        $app The app the transition runs on behalf of.
-	 *
-	 * @return array<string, mixed>
-	 */
-	private function systemRunContext(TransitionRun $run, string $app): array {
-		return [
-			'app' => 'openregister',
-			'onBehalfOfApp' => $app,
-			'caller' => $this->userSession->getUser()?->getUID(),
-			'uuid' => (string)$run->request->object->getUuid(),
-			'action' => $run->request->action,
-		];
-	}//end systemRunContext()
 
 	/**
 	 * The object data with the string-typed values the read decoded put back as text.

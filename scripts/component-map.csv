@@ -5852,6 +5852,7 @@ Service/Lifecycle/TransitionSave.php,0,Service,Flows,Flows/Service/Lifecycle/Tra
 Service/Lifecycle/TransitionSubjectLookup.php,0,Service,Flows,Flows/Service/Lifecycle/TransitionSubjectLookup.php,0,,Processes
 Service/Lifecycle/TransitionInputs.php,0,Service,Flows,Flows/Service/Lifecycle/TransitionInputs.php,0,,Processes
 Service/Lifecycle/TransitionSubmission.php,,Service,,,,,Processes
+Service/Lifecycle/TransitionSystemRun.php,0,Service,Flows,Flows/Service/Lifecycle/TransitionSystemRun.php,0,,Processes
 Search/Listener/SearchDeclarationChecksListener.php,,Search,,,,,Search
 Kernel/Contracts/ConfigurationFlowTransferInterface.php,,Kernel,,,,,Kernel
 Service/Flow/ConfigurationFlowTransfer.php,,Service,,,,,Processes

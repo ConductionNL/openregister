@@ -2650,6 +2650,7 @@ components:
       - ".*/lib/Service/Lifecycle/TransitionSubjectLookup[.]php"
       - ".*/lib/Service/Lifecycle/TransitionSubjects[.]php"
       - ".*/lib/Service/Lifecycle/TransitionSubmission[.]php"
+      - ".*/lib/Service/Lifecycle/TransitionSystemRun[.]php"
       - ".*/lib/Service/Notification/UpdatedDataChanges[.]php"
       - ".*/lib/Service/Object/FacetWeekLabels[.]php"
       - ".*/lib/Service/Object/FacetWeekNumbering[.]php"
