@@ -32,6 +32,16 @@ namespace OCA\OpenRegister\Search\Service\Reporting;
 final class ReportSectionMemory {
 
 	/**
+	 * Constructor.
+	 *
+	 * @param ReportSectionWithin $within Limits a section to an earlier one's groups and reads its keys.
+	 */
+	public function __construct(
+		private readonly ReportSectionWithin $within = new ReportSectionWithin(),
+	) {
+	}//end __construct()
+
+	/**
 	 * Group keys per section key.
 	 *
 	 * @var array<string, list<string>>
@@ -58,7 +68,7 @@ final class ReportSectionMemory {
 	 */
 	public function limit(array $section, array $current): array {
 		if (is_string($section['within'] ?? null) === true) {
-			$current['data'] = ReportSectionWithin::limited(data: $current['data'], keys: ($this->keys[$section['within']] ?? []));
+			$current['data'] = $this->within->limited(data: $current['data'], keys: ($this->keys[$section['within']] ?? []));
 		}
 
 		return $current;
@@ -81,7 +91,7 @@ final class ReportSectionMemory {
 		}
 
 		$key = $section['key'];
-		$this->keys[$key] = ReportSectionWithin::keysOf(data: $current['data']);
+		$this->keys[$key] = $this->within->keysOf(data: $current['data']);
 		$this->sets[$key] = ['within' => count($this->keys[$key]), 'groups' => count((array)($current['data']['groups'] ?? []))];
 	}//end record()
 

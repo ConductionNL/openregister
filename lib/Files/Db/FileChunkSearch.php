@@ -24,6 +24,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Files\Db;
 
+use OCP\DB\IResult;
 use OCP\DB\QueryBuilder\IQueryBuilder;
 use OCP\IDBConnection;
 use Psr\Log\LoggerInterface;
@@ -105,11 +106,7 @@ class FileChunkSearch {
 
 			return $unranked();
 		} catch (\Exception $e) {
-			$this->logger->warning(
-				message: '[FileChunkSearch] Scoped file content search failed; returning empty result',
-				context: ['file' => __FILE__, 'line' => __LINE__, 'error' => $e->getMessage()]
-			);
-			return [];
+			return $this->searchFailed(error: $e);
 		}
 	}//end guardedRows()
 
@@ -129,6 +126,24 @@ class FileChunkSearch {
 			'text' => (string)($row['text_content'] ?? ''),
 		];
 	}//end hit()
+
+	/**
+	 * Log a failed search; the caller answers with no hits.
+	 *
+	 * @param \Exception $error What went wrong.
+	 *
+	 * @return array{} No chunks.
+	 *
+	 * @spec openspec/specs/scoped-file-content-search/spec.md#requirement-an-app-can-search-the-content-of-the-files-one-user-may-read-req-sfcs-001
+	 */
+	private function searchFailed(\Exception $error): array {
+		$this->logger->warning(
+			message: '[FileChunkSearch] Scoped file content search failed; returning empty result',
+			context: ['file' => __FILE__, 'line' => __LINE__, 'error' => $error->getMessage()]
+		);
+
+		return [];
+	}//end searchFailed()
 
 	/**
 	 * Which of the given files have extracted text (at least one chunk).
@@ -211,11 +226,7 @@ class FileChunkSearch {
 			. 'ORDER BY score DESC '
 			. 'LIMIT ' . $limit;
 
-		$result = $this->db->executeQuery($sql, ['query' => $words]);
-		$rows   = $result->fetchAll();
-		$result->closeCursor();
-
-		return $rows;
+		return self::rowsOf(result: $this->db->executeQuery($sql, ['query' => $words]));
 	}//end rankedRows()
 
 	/**
@@ -228,26 +239,34 @@ class FileChunkSearch {
 	 * @return array<int, array<string, mixed>> The rows.
 	 */
 	private function unrankedRows(string $words, array $ids, int $limit): array {
-		$qb = $this->db->getQueryBuilder();
+		$pattern = '%' . $this->db->escapeLikeParameter($words) . '%';
+		$qb      = $this->db->getQueryBuilder();
 		$qb->select('source_id', 'text_content')
 			->from(self::TABLE)
 			->where($qb->expr()->eq('source_type', $qb->createNamedParameter('file', IQueryBuilder::PARAM_STR)))
 			->andWhere($qb->expr()->in('source_id', $qb->createNamedParameter($ids, IQueryBuilder::PARAM_INT_ARRAY)))
-			->andWhere(
-				$qb->expr()->iLike(
-					'text_content',
-					$qb->createNamedParameter('%' . $this->db->escapeLikeParameter($words) . '%', IQueryBuilder::PARAM_STR)
-				)
-			)
+			->andWhere($qb->expr()->iLike('text_content', $qb->createNamedParameter($pattern, IQueryBuilder::PARAM_STR)))
 			->orderBy('id', 'ASC')
 			->setMaxResults($limit);
 
-		$result = $qb->executeQuery();
-		$rows   = $result->fetchAll();
+		return self::rowsOf(result: $qb->executeQuery());
+	}//end unrankedRows()
+
+	/**
+	 * Every row of a result; the cursor is closed afterwards.
+	 *
+	 * @param IResult $result The executed query.
+	 *
+	 * @return array<int, array<string, mixed>> The rows.
+	 *
+	 * @spec openspec/specs/scoped-file-content-search/spec.md#requirement-an-app-can-search-the-content-of-the-files-one-user-may-read-req-sfcs-001
+	 */
+	private static function rowsOf(IResult $result): array {
+		$rows = $result->fetchAll();
 		$result->closeCursor();
 
 		return $rows;
-	}//end unrankedRows()
+	}//end rowsOf()
 
 	/**
 	 * Whether the connection is PostgreSQL, where the full-text rank lives.

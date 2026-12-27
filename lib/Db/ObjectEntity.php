@@ -26,14 +26,12 @@ namespace OCA\OpenRegister\Db;
 use DateTime;
 use Exception;
 use JsonSerializable;
-use OC\Files\Node\File;
 use OCA\OpenRegister\Contract\ObjectEntityInterface;
 use OCA\OpenRegister\Db\ObjectEntity\ObjectEntityFieldTypes;
 use OCA\OpenRegister\Db\ObjectEntity\ObjectEntityJson;
 use OCA\OpenRegister\Db\ObjectEntity\ObjectLocking;
 use OCA\OpenRegister\Db\ObjectEntity\ObjectTransientFields;
 use OCA\OpenRegister\Db\ObjectEntity\ObjectSelfOverrides;
-use OCA\OpenRegister\Exception\LockedException;
 use OCP\AppFramework\Db\Entity;
 use OCP\IUserSession;
 
@@ -1565,7 +1563,7 @@ class ObjectEntity extends Entity implements JsonSerializable, ObjectEntityInter
 	 * @return static Returns the hydrated entity
 	 */
 	public function hydrate(array $object): static {
-		(new EmptyJsonHydration())->hydrate(entity: $this, object: $object);
+		(new ObjectEntityJson())->hydrate(entity: $this, object: $object);
 
 		return $this;
 	}//end hydrate()
@@ -1927,7 +1925,7 @@ class ObjectEntity extends Entity implements JsonSerializable, ObjectEntityInter
 		if ($this->isLocked() === true) {
 			if ($this->isLockedBySomeoneElse(userId: $payload['user'], runUuid: $payload['runUuid']) === true) {
 				// A LockedException, so the lock endpoint answers 423 with the holder, not a 500.
-				throw (new LockedException(message: sprintf('Object is locked by %s', (string)$this->describeLockHolder())))->heldOn(object: $this);
+				throw (new ObjectLocking())->heldElsewhere(object: $this);
 			}
 
 			$payload = (new ObjectLocking())->extension(payload: $payload, lock: $this->getLocked());
