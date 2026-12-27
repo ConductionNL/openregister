@@ -14,6 +14,9 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Service\Flow;
 
+// phpcs:disable PEAR.Commenting.FunctionComment.Missing -- arrange/act/assert PHPUnit conventions.
+// phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit positional assertions.
+
 use InvalidArgumentException;
 use OCA\OpenRegister\Service\Flow\WebhookVerificationProfile;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -83,6 +86,8 @@ class WebhookVerificationProfileTest extends TestCase {
 
 	/**
 	 * @param array<string,mixed> $config The trigger config.
+	 *
+	 * @return void
 	 */
 	#[DataProvider('invalidConfigs')]
 	public function testAnInvalidProfileIsRefused(array $config): void {
@@ -113,7 +118,8 @@ class WebhookVerificationProfileTest extends TestCase {
 	}//end testWithoutAlternativesThereIsOneProfile()
 
 	public function testBadAlternativesAreRefused(): void {
-		foreach ([['alternatives' => ['a' => []]], ['alternatives' => 'cred-2'], ['alternatives' => [['cred-2']]], ['alternatives' => ['cred-2']]] as $case) {
+		$cases = [['alternatives' => ['a' => []]], ['alternatives' => 'cred-2'], ['alternatives' => [['cred-2']]], ['alternatives' => ['cred-2']]];
+		foreach ($cases as $case) {
 			try {
 				WebhookVerificationProfile::allFromConfig(config: self::config($case));
 				$this->fail('Refusal expected for ' . json_encode($case));
