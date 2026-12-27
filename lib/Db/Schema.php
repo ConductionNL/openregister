@@ -48,6 +48,7 @@ use ReflectionProperty;
 use stdClass;
 use OCA\OpenRegister\Db\Schema\SchemaFieldTypes;
 use OCA\OpenRegister\Db\Schema\TopLevelAnnotationFold;
+use OCA\OpenRegister\Db\Schema\TopLevelConfigurationFold;
 use OCA\OpenRegister\Db\Schema\SchemaHydrateInput;
 
 /**
@@ -1149,10 +1150,8 @@ class Schema extends Entity implements JsonSerializable, SchemaInterface {
 	 */
 	public function hydrate(array $object, ?PropertyValidatorHandlerInterface $validator = null): static {
 		$object = $this->withExactKeysOnly(
-			object: $this->foldTopLevelVocabularies(
-				object: $this->foldTopLevelExportable(
-					object: $this->foldTopLevelAnnotations(object: (new SchemaHydrateInput())->withHydrateDefaults(object: $object))
-				)
+			object: (new TopLevelConfigurationFold(stored: $this->configuration))->folded(
+				object: $this->foldTopLevelAnnotations(object: (new SchemaHydrateInput())->withHydrateDefaults(object: $object))
 			)
 		);
 
@@ -1938,113 +1937,6 @@ class Schema extends Entity implements JsonSerializable, SchemaInterface {
 
 		return (new ReflectionProperty($this, $key))->isPrivate() === false;
 	}//end isHydratableField()
-
-	/**
-	 * Fold a top-level `exportable` into `configuration.exportable`.
-	 *
-	 * The entity has no `exportable` field, so a top-level flag used to fall
-	 * through to a `setExportable()` that does not exist and be swallowed by
-	 * hydrate()'s silent catch (or#4103). It is folded into the configuration
-	 * instead, the same way `x-schema-org` is: an explicit
-	 * `configuration.exportable` wins. A top-level `false` with no
-	 * configuration value is not written, because absent already means not
-	 * exportable and the serialised schema carries the mirror on every read,
-	 * so a read-and-save round trip would otherwise add the key to every
-	 * schema. When the payload carries no configuration the stored one is
-	 * the base, so a partial write of the flag keeps the rest.
-	 *
-	 * @param array $object The hydrate payload.
-	 *
-	 * @return array The payload without a top-level `exportable`.
-	 *
-	 * @spec openspec/specs/data-import-export/spec.md
-	 */
-	private function foldTopLevelExportable(array $object): array {
-		if (array_key_exists('exportable', $object) === false) {
-			return $object;
-		}
-
-		$exportable = $object['exportable'];
-		unset($object['exportable']);
-
-		$config = $this->foldBaseConfiguration(object: $object);
-
-		if (is_array($config) === false || array_key_exists('exportable', $config) === true || $exportable === false) {
-			return $object;
-		}
-
-		$config['exportable'] = $exportable;
-		$object['configuration'] = $config;
-
-		return $object;
-	}//end foldTopLevelExportable()
-
-	/**
-	 * Fold a top-level `linkRoles` and `partyKinds` into the configuration.
-	 *
-	 * Both are read from `configuration` only, and the entity has no field for
-	 * either, so a schema body declaring them at the top level, as
-	 * docs/Features/parties.md shows, saved with neither and in silence: every
-	 * role was then accepted and no kind was declared. They are folded the way
-	 * `exportable` is; an explicit `configuration` entry wins. The configuration
-	 * validator then checks them as if they had been written there.
-	 *
-	 * @param array<string, mixed> $object The hydrate input.
-	 *
-	 * @return array<string, mixed> The input with the vocabularies in its configuration.
-	 *
-	 * @spec openspec/specs/party-model/spec.md
-	 */
-	private function foldTopLevelVocabularies(array $object): array {
-		$present = array_values(array_filter(['linkRoles', 'partyKinds'], static fn (string $key): bool => array_key_exists($key, $object) === true));
-		if ($present === []) {
-			return $object;
-		}
-
-		$config = $this->foldBaseConfiguration(object: $object);
-		[$object, $vocabularies] = self::splitVocabularies(object: $object, present: $present);
-
-		// An explicit configuration entry wins: `+` keeps the keys it already has.
-		if (is_array($config) === true) {
-			$object['configuration'] = ($config + $vocabularies);
-		}
-
-		return $object;
-	}//end foldTopLevelVocabularies()
-
-	/**
-	 * Take the top-level vocabularies out of the object.
-	 *
-	 * @param array<string, mixed> $object  The object.
-	 * @param list<string>         $present The vocabulary keys it carries.
-	 *
-	 * @return array{0: array<string, mixed>, 1: array<string, mixed>} The object without them, and the vocabularies.
-	 */
-	private static function splitVocabularies(array $object, array $present): array {
-		$vocabularies = [];
-		foreach ($present as $key) {
-			$vocabularies[$key] = $object[$key];
-			unset($object[$key]);
-		}
-
-		return [$object, $vocabularies];
-	}//end splitVocabularies()
-
-	/**
-	 * The configuration a top-level fold writes into: the payload's, else the stored one, JSON decoded.
-	 *
-	 * @param array<string, mixed> $object The hydrate input.
-	 *
-	 * @return mixed The configuration; not an array when it cannot be folded into.
-	 */
-	private function foldBaseConfiguration(array $object): mixed {
-		$config = ($object['configuration'] ?? $this->configuration ?? []);
-		if (is_string($config) === true) {
-			$config = json_decode($config, true);
-		}
-
-		return $config;
-	}//end foldBaseConfiguration()
 
 	/**
 	 * Dropped `x-openregister-*` annotation keys collected during the most
