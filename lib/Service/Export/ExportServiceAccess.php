@@ -23,6 +23,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Service\Export;
 
 use OCA\OpenRegister\Kernel\Contracts\Core\PropertyAccessInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\RevealInterface;
 use OCP\IGroupManager;
 
 /**
@@ -37,10 +38,12 @@ final class ExportServiceAccess {
 	 *
 	 * @param IGroupManager           $groupManager        The group manager.
 	 * @param PropertyAccessInterface $propertyRbacHandler The property read rules.
+	 * @param RevealInterface|null    $reveal              The explicit-reveal rules; null masks nothing.
 	 */
 	public function __construct(
 		public readonly IGroupManager $groupManager,
 		public readonly PropertyAccessInterface $propertyRbacHandler,
+		public readonly ?RevealInterface $reveal = null,
 	) {
 	}//end __construct()
 }//end class
