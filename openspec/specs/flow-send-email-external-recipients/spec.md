@@ -114,3 +114,4 @@ single object only its `uid` / `userId` / `user_id` SHALL be read.
 - **WHEN** a send-notification step addresses each field
 - **THEN** it MUST notify the uids named and only those
 - **AND** the single object's display name MUST NOT be read as a uid
+- @e2e exclude recipient resolution with no screen of its own; asserted by phpunit:Service\Flow\FlowRecipientRoleShapesTest::testEachRoleFieldNotifiesTheUidsItNames with data sets for a uid, a list of uids, a list of objects and one object (each field resolves through the real recipient resolver to exactly its uids; the owner object yields `carol`, not its display name `alice`)
