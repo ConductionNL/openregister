@@ -125,3 +125,4 @@ pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present
 2026-12-27T15:47:24Z cc-2 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-27T15:51:03Z cc-1 end ConductionNL/shillinq#4375 PR 4641 opened; opencatalogi#3942 approved
 - 2026-12-27T15:51:03Z cc-1 run-end 22m reason:other: environment pause, story PR open stories:ConductionNL/shillinq#4375
+- 2026-12-27T16:01:01Z cc-4 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
