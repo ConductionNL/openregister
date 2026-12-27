@@ -2656,12 +2656,14 @@ class ObjectsController extends Controller implements
 			return null;
 		}
 
-		$find = new ObjectFindOptions(register: $registerEntity, schema: $schemaEntity, render: false, audit: false);
 		return new DraftKeysOnList(
 			drafts: $this->container->get(DraftService::class),
 			schema: $schemaEntity,
 			caller: $this->userSession->getUser()?->getUID(),
-			load: fn (string $uuid): mixed => $objectService->find(id: $uuid, options: $find)
+			load: fn (string $uuid): mixed => $objectService->find(
+				id: $uuid,
+				options: new ObjectFindOptions(register: $registerEntity, schema: $schemaEntity, render: false, audit: false)
+			)
 		);
 	}//end draftKeysAnnotation()
 
