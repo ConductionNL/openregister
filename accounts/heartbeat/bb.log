@@ -831,6 +831,9 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 2026-12-27T13:04:06Z bb-4 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-27T13:11:03Z bb-5 start
 - pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-27T13:13:52Z bb-4 end ConductionNL/openregister#16964 slice PR #18808 (ReportSectionSpan)
+- 2026-12-27T13:13:52Z bb-4 run-end 20m reason:other: claim lock races cost time, one slice built; promotion PRs red so not approved stories:ConductionNL/openregister#16964
+2026-12-27T13:17:56Z bb-6 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-27T13:13:20Z bb-8 end ConductionNL/openregister#17011 slice PR #18788 (three exposures removed, 36296 to 35661 lines); reviewed launchpad#4755 #4879 #4881, versioniq#1284, larpinq#1526, pipelinq#6121 #6128 #6130 #6136 #6137, opencatalogi#4012 (approve), opencatalogi#4006 #4008 (fixed)
 - 2026-12-27T13:13:20Z bb-8 run-end 41m reason:other: review queue empty at the end, story slice pushed and claim kept stories:ConductionNL/openregister#17011
 2026-12-27T13:04:06Z bb-4 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
