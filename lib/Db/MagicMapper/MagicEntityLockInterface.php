@@ -23,9 +23,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Db\MagicMapper;
 
 use OCA\OpenRegister\Db\ObjectEntity;
-use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\RegisterSchema;
-use OCA\OpenRegister\Db\Schema;
 
 /**
  * Locks and unlocks an object entity in its register and schema table.
@@ -34,23 +32,16 @@ use OCA\OpenRegister\Db\Schema;
  */
 interface MagicEntityLockInterface {
 	/**
-	 * Lock object in register+schema table.
+	 * Lock an object in its register+schema table and announce it.
 	 *
-	 * @param ObjectEntity $entity The object entity to lock.
-	 * @param Register $register The register context.
-	 * @param Schema $schema The schema context.
-	 * @param int|null $lockDuration Lock duration in seconds (null for default).
-	 * @param string|null $process What the lock was taken for.
-	 * @param string|null $runUuid Flow run taking the lock, for a run-scoped lock.
+	 * @param RegisterSchema  $table The register and schema whose table holds the object.
+	 * @param MagicObjectLock $lock  The object and the lock terms: duration, process and taking run.
 	 *
 	 * @throws \Exception If locking fails.
 	 *
-	 * @return ObjectEntity The locked object entity.
+	 * @return ObjectEntity The locked object.
 	 */
-	public function lockObjectEntity(
-		ObjectEntity $entity, Register $register, Schema $schema, ?int $lockDuration = null, ?string $process = null,
-		?string $runUuid = null
-	): ObjectEntity;
+	public function lockIn(RegisterSchema $table, MagicObjectLock $lock): ObjectEntity;
 
 	/**
 	 * Unlock an object in its register+schema table and announce it.

@@ -46,6 +46,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\LockRunStep;
 use OCA\OpenRegister\Contract\LockRequest as PublishedLockRequest;
 use OCA\OpenRegister\Contract\UnlockRequest as PublishedUnlockRequest;
 use InvalidArgumentException;
+use OCA\OpenRegister\Db\MagicMapper\MagicObjectLock;
 use OCA\OpenRegister\Db\MagicMapper\MagicObjectUnlock;
 
 /**
@@ -216,13 +217,9 @@ class LockHandler {
 		}
 
 		// Use MagicMapper for lock operation.
-		$objectAfter = $this->stores->magicMapper->lockObjectEntity(
-			entity: $context['object'],
-			register: $context['register'],
-			schema: $context['schema'],
-			lockDuration: $request->duration,
-			process: $request->process,
-			runUuid: $request->runUuid
+		$objectAfter = $this->stores->magicMapper->lockIn(
+			table: new RegisterSchema(register: $context['register'], schema: $context['schema']),
+			lock: new MagicObjectLock(entity: $context['object'], duration: $request->duration, process: $request->process, runUuid: $request->runUuid)
 		);
 		// The run bookkeeping lets the terminal listener and the sweep find a run's
 		// lock without reading objects; the payload on the object stays the sole

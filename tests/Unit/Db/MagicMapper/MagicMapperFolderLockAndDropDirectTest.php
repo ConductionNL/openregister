@@ -18,6 +18,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Db\MagicMapper;
 
+use OCA\OpenRegister\Db\MagicMapper\MagicObjectLock;
 use Doctrine\DBAL\Connection;
 use Doctrine\DBAL\DriverManager;
 use OCA\OpenRegister\Db\MagicMapper;
@@ -217,13 +218,16 @@ class MagicMapperFolderLockAndDropDirectTest extends TestCase {
 	}//end found()
 
 	public function testLockingByUuidLocksTheObjectWhereverItLivesAndAnswersTheLock(): void {
-		$mapper = $this->mapper(['findAcrossAllSources', 'lockObjectEntity']);
+		$mapper = $this->mapper(['findAcrossAllSources', 'lockIn']);
 		$found  = $this->found($mapper);
 
 		$locked = new ObjectEntity();
 		$locked->setLocked(['user' => 'admin', 'expiration' => '2026-12-07T13:00:00+00:00']);
-		$mapper->expects($this->once())->method('lockObjectEntity')
-			->with($found['object'], $found['register'], $found['schema'], 600)
+		$mapper->expects($this->once())->method('lockIn')
+			->with(
+				new RegisterSchema(register: $found['register'], schema: $found['schema']),
+				new MagicObjectLock(entity: $found['object'], duration: 600)
+			)
 			->willReturn($locked);
 
 		$this->assertSame(
