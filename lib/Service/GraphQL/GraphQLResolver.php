@@ -189,12 +189,11 @@ class GraphQLResolver implements GraphQLObjectResolverInterface {
 		$result = $this->searchPage(query: $query);
 
 		// Convert results to arrays and apply property-level RBAC.
-		$filteredResults = [];
-		foreach (($result['results'] ?? []) as $item) {
-			if ($item instanceof ObjectEntity === true || is_array(value: $item) === true) {
-				$filteredResults[] = $this->filterProperties(schema: $schema, item: $item);
-			}
-		}
+		$objects         = array_filter(
+			($result['results'] ?? []),
+			static fn (mixed $item): bool => $item instanceof ObjectEntity === true || is_array(value: $item) === true
+		);
+		$filteredResults = array_values(array_map(fn ($item): array => $this->filterProperties(schema: $schema, item: $item), $objects));
 
 		if ($bounded instanceof BoundedQueryRunInterface === true) {
 			$bounded->consume(rows: count($filteredResults));

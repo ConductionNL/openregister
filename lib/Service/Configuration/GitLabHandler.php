@@ -380,30 +380,30 @@ class GitLabHandler implements GitLabHandlerInterface {
 		return [
 			'path' => $item['path'],
 			'id' => $item['id'] ?? null,
-			'config' => self::fileConfig(path: $item['path'], configData: $configData),
+			'config' => self::configurationSummary(configData: $configData, path: $item['path']),
 		];
 	}//end fileEntry()
 
 	/**
-	 * What a configuration file says about itself: `info` first, then `x-openregister`, then a default.
+	 * The title, description, version, app and type a configuration file declares, with their defaults.
 	 *
-	 * @param string               $path       The file's path, whose base name is the fallback title.
-	 * @param array<string, mixed> $configData The parsed configuration.
+	 * @param array<string, mixed> $configData The decoded configuration file.
+	 * @param string               $path       The file's path, which names it when it has no title.
 	 *
-	 * @return array{title: mixed, description: mixed, version: mixed, app: mixed, type: mixed}
+	 * @return array<string, mixed> The summary.
 	 */
-	private static function fileConfig(string $path, array $configData): array {
-		$info = $configData['info'] ?? [];
+	private static function configurationSummary(array $configData, string $path): array {
+		$info     = $configData['info'] ?? [];
 		$xOpenReg = $configData['x-openregister'] ?? [];
-		$described = [];
-		foreach (['title' => basename($path), 'description' => '', 'version' => '1.0.0'] as $key => $default) {
-			$described[$key] = $info[$key] ?? $xOpenReg[$key] ?? $default;
-		}
 
-		$described['app'] = $xOpenReg['app'] ?? null;
-		$described['type'] = $xOpenReg['type'] ?? 'manual';
-		return $described;
-	}//end fileConfig()
+		return [
+			'title' => $info['title'] ?? $xOpenReg['title'] ?? basename($path),
+			'description' => $info['description'] ?? $xOpenReg['description'] ?? '',
+			'version' => $info['version'] ?? $xOpenReg['version'] ?? '1.0.0',
+			'app' => $xOpenReg['app'] ?? null,
+			'type' => $xOpenReg['type'] ?? 'manual',
+		];
+	}//end configurationSummary()
 
 	/**
 	 * Get project information by namespace/project path

@@ -99,15 +99,25 @@ class AnonymousEnvelopeMiddleware extends Middleware {
 		}
 
 		if ($response instanceof JSONResponse === true || $response instanceof DataResponse === true) {
-			$data = $response->getData();
-			if ($configuration === true) {
-				$response->setData($this->envelope->redactConfiguration(data: $data));
-				return $response;
-			}
-
-			$response->setData($this->envelope->redact(data: $data));
+			$response->setData($this->redactedData(data: $response->getData(), configuration: $configuration));
 		}
 
 		return $response;
 	}//end redactedForAnonymous()
+
+	/**
+	 * The body an anonymous reader gets: the configuration redaction or the ordinary one.
+	 *
+	 * @param mixed $data          The response body.
+	 * @param bool  $configuration Whether the body is the configuration endpoint's.
+	 *
+	 * @return mixed The redacted body.
+	 */
+	private function redactedData(mixed $data, bool $configuration): mixed {
+		if ($configuration === true) {
+			return $this->envelope->redactConfiguration(data: $data);
+		}
+
+		return $this->envelope->redact(data: $data);
+	}//end redactedData()
 }//end class

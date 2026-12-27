@@ -1,80 +1,80 @@
 <?php
 
 /**
- * GitLabHandler::fileEntry: where a configuration file is and what it says about itself.
+ * The listing entry GitLabHandler builds for a configuration file: info first, then x-openregister, then the defaults.
  *
- * @category Tests
+ * @category Test
  * @package  OCA\OpenRegister\Tests\Unit\Service\Configuration
  *
- * @author    Conduction Development Team <info@conduction.nl>
+ * @author    Conduction Development Team <dev@conduction.nl>
  * @copyright 2026 Conduction B.V.
  * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
  *
- * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
- *
- * @link https://conduction.nl
+ * SPDX-License-Identifier: EUPL-1.2
  */
 
 declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Service\Configuration;
 
-// phpcs:disable PEAR.Commenting.FunctionComment.Missing -- arrange/act/assert PHPUnit conventions.
-// phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit positional assertions.
-
 use OCA\OpenRegister\Service\Configuration\GitLabHandler;
 use PHPUnit\Framework\TestCase;
 use ReflectionMethod;
 
 /**
- * GitLabHandler::fileEntry.
+ * Characterisation of GitLabHandler::fileEntry().
  */
 class GitLabHandlerFileEntryTest extends TestCase {
 
 	/**
-	 * @param array<string, mixed> $item       The tree entry.
-	 * @param array<string, mixed> $configData The parsed configuration.
+	 * The entry for a file.
 	 *
-	 * @return array<string, mixed>
+	 * @param array<string, mixed> $item       The tree item.
+	 * @param array<string, mixed> $configData The decoded file.
+	 *
+	 * @return array<string, mixed> The entry.
 	 */
-	private static function entry(array $item, array $configData): array {
+	private function entryOf(array $item, array $configData): array {
 		$method = new ReflectionMethod(GitLabHandler::class, 'fileEntry');
-		return $method->invoke(null, $item, $configData);
-	}
 
-	public function testInfoIsPreferredOverXOpenregister(): void {
-		$entry = self::entry(
-			['path' => 'cfg/cases.json', 'id' => 'abc'],
+		return $method->invoke(null, $item, $configData);
+	}//end entryOf()
+
+	/**
+	 * A file with no metadata is named by its path and takes the defaults.
+	 *
+	 * @return void
+	 */
+	public function testAFileWithoutMetadataTakesTheDefaults(): void {
+		$entry = $this->entryOf(['path' => 'configs/pets.json'], []);
+
+		self::assertSame('configs/pets.json', $entry['path']);
+		self::assertNull($entry['id']);
+		self::assertSame(
+			['title' => 'pets.json', 'description' => '', 'version' => '1.0.0', 'app' => null, 'type' => 'manual'],
+			$entry['config']
+		);
+	}//end testAFileWithoutMetadataTakesTheDefaults()
+
+	/**
+	 * Info wins over x-openregister; x-openregister fills what info lacks and names the app and type.
+	 *
+	 * @return void
+	 */
+	public function testInfoWinsOverXOpenregister(): void {
+		$entry = $this->entryOf(
+			['path' => 'a.json', 'id' => 'abc'],
 			[
-				'info' => ['title' => 'Cases', 'description' => 'Case config', 'version' => '2.1.0'],
-				'x-openregister' => ['title' => 'Other', 'description' => 'Other', 'version' => '9', 'app' => 'dossiq', 'type' => 'app'],
+				'info' => ['title' => 'From info', 'version' => '2.0.0'],
+				'x-openregister' => ['title' => 'From x', 'description' => 'Described', 'version' => '9.9.9', 'app' => 'pets', 'type' => 'app'],
 			]
 		);
 
-		$this->assertSame(
-			[
-				'path' => 'cfg/cases.json',
-				'id' => 'abc',
-				'config' => ['title' => 'Cases', 'description' => 'Case config', 'version' => '2.1.0', 'app' => 'dossiq', 'type' => 'app'],
-			],
-			$entry
+		self::assertSame('abc', $entry['id']);
+		self::assertSame(
+			['title' => 'From info', 'description' => 'Described', 'version' => '2.0.0', 'app' => 'pets', 'type' => 'app'],
+			$entry['config']
 		);
-	}
-
-	public function testXOpenregisterFillsWhatInfoLeavesOut(): void {
-		$entry = self::entry(
-			['path' => 'a.json'],
-			['x-openregister' => ['title' => 'X title', 'description' => 'X desc', 'version' => '3.0.0']]
-		);
-
-		$this->assertNull($entry['id']);
-		$this->assertSame(['title' => 'X title', 'description' => 'X desc', 'version' => '3.0.0', 'app' => null, 'type' => 'manual'], $entry['config']);
-	}
-
-	public function testDefaultsApplyWhenTheFileSaysNothing(): void {
-		$entry = self::entry(['path' => 'dir/sub/plain.json', 'id' => 'z'], []);
-
-		$this->assertSame(['title' => 'plain.json', 'description' => '', 'version' => '1.0.0', 'app' => null, 'type' => 'manual'], $entry['config']);
-	}
+	}//end testInfoWinsOverXOpenregister()
 }//end class

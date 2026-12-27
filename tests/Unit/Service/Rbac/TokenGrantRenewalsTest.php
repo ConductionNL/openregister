@@ -22,6 +22,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Service\Rbac;
 
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectGrantsInterface;
 use OCA\OpenRegister\Service\Rbac\TokenGrantRenewals;
 use PHPUnit\Framework\TestCase;
 
@@ -34,12 +35,9 @@ final class TokenGrantRenewalsTest extends TestCase {
 	private const AT = '2026-11-17T10:00:00+00:00';
 
 	public function testAChangedEndDateAppendsOneRenewal(): void {
-		$renewals = TokenGrantRenewals::after(
-			previousGrant: ['verbs' => ['read'], 'expiresAt' => '2026-12-01T00:00:00+00:00'],
-			grant: ['verbs' => ['read'], 'expiresAt' => '2027-03-01T00:00:00+00:00'],
-			renewals: [],
-			actor: 'admin',
-			at: self::AT
+		$renewals = (new TokenGrantRenewals(actor: 'admin', at: self::AT))->after(
+			stored: [ObjectGrantsInterface::TOKEN_GRANT_KEY => ['verbs' => ['read'], 'expiresAt' => '2026-12-01T00:00:00+00:00'], TokenGrantRenewals::KEY => []],
+			grant: ['verbs' => ['read'], 'expiresAt' => '2027-03-01T00:00:00+00:00']
 		);
 
 		$this->assertSame(
@@ -51,24 +49,18 @@ final class TokenGrantRenewalsTest extends TestCase {
 	public function testAnUnchangedEndDateKeepsTheRenewalsAsTheyWere(): void {
 		$earlier = [['by' => 'a', 'at' => 'x', 'from' => null, 'expiresAt' => '2026-12-01T00:00:00+00:00']];
 
-		$renewals = TokenGrantRenewals::after(
-			previousGrant: ['verbs' => ['read'], 'expiresAt' => '2026-12-01T00:00:00+00:00'],
-			grant: ['verbs' => ['read', 'update'], 'expiresAt' => '2026-12-01T00:00:00+00:00'],
-			renewals: $earlier,
-			actor: 'admin',
-			at: self::AT
+		$renewals = (new TokenGrantRenewals(actor: 'admin', at: self::AT))->after(
+			stored: [ObjectGrantsInterface::TOKEN_GRANT_KEY => ['verbs' => ['read'], 'expiresAt' => '2026-12-01T00:00:00+00:00'], TokenGrantRenewals::KEY => $earlier],
+			grant: ['verbs' => ['read', 'update'], 'expiresAt' => '2026-12-01T00:00:00+00:00']
 		);
 
 		$this->assertSame($earlier, $renewals);
 	}
 
 	public function testAFirstGrantIsAnIssueNotARenewal(): void {
-		$renewals = TokenGrantRenewals::after(
-			previousGrant: null,
-			grant: ['verbs' => ['read'], 'expiresAt' => '2027-03-01T00:00:00+00:00'],
-			renewals: null,
-			actor: 'admin',
-			at: self::AT
+		$renewals = (new TokenGrantRenewals(actor: 'admin', at: self::AT))->after(
+			stored: [ObjectGrantsInterface::TOKEN_GRANT_KEY => null, TokenGrantRenewals::KEY => null],
+			grant: ['verbs' => ['read'], 'expiresAt' => '2027-03-01T00:00:00+00:00']
 		);
 
 		$this->assertSame([], $renewals);
@@ -80,12 +72,9 @@ final class TokenGrantRenewalsTest extends TestCase {
 			$earlier[] = ['by' => 'a', 'at' => (string) $i, 'from' => null, 'expiresAt' => null];
 		}
 
-		$renewals = TokenGrantRenewals::after(
-			previousGrant: ['expiresAt' => '2026-12-01T00:00:00+00:00'],
-			grant: ['expiresAt' => '2027-03-01T00:00:00+00:00'],
-			renewals: $earlier,
-			actor: 'admin',
-			at: self::AT
+		$renewals = (new TokenGrantRenewals(actor: 'admin', at: self::AT))->after(
+			stored: [ObjectGrantsInterface::TOKEN_GRANT_KEY => ['expiresAt' => '2026-12-01T00:00:00+00:00'], TokenGrantRenewals::KEY => $earlier],
+			grant: ['expiresAt' => '2027-03-01T00:00:00+00:00']
 		);
 
 		$this->assertCount(TokenGrantRenewals::MAX, $renewals);

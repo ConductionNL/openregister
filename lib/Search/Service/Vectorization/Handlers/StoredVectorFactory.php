@@ -46,17 +46,39 @@ final class StoredVectorFactory {
 	public function make(array $metadata, array $embeddingData): StoredVector {
 		return new StoredVector(
 			subject: new VectorSubject(entityType: $metadata['entity_type'], entityId: $metadata['entity_id']),
-			payload: new VectorPayload(
-				embedding: $embeddingData['embedding'],
-				model: $embeddingData['model'],
-				dimensions: $embeddingData['dimensions']
-			),
-			position: new VectorChunkPosition(
-				chunkIndex: $metadata['chunk_index'] ?? 0,
-				totalChunks: $metadata['total_chunks'] ?? 1,
-				chunkText: $metadata['chunk_text'] ?? null
-			),
+			payload: self::payloadOf(embeddingData: $embeddingData),
+			position: self::positionOf(metadata: $metadata),
 			metadata: $metadata['additional_metadata'] ?? []
 		);
 	}//end make()
+
+	/**
+	 * The embedding, its model and its dimensions.
+	 *
+	 * @param array<string, mixed> $embeddingData The embedding data.
+	 *
+	 * @return VectorPayload
+	 */
+	private static function payloadOf(array $embeddingData): VectorPayload {
+		return new VectorPayload(
+			embedding: $embeddingData['embedding'],
+			model: $embeddingData['model'],
+			dimensions: $embeddingData['dimensions']
+		);
+	}//end payloadOf()
+
+	/**
+	 * Where the chunk sits in its entity: the first of one, without text, unless the metadata says otherwise.
+	 *
+	 * @param array<string, mixed> $metadata The vector metadata.
+	 *
+	 * @return VectorChunkPosition
+	 */
+	private static function positionOf(array $metadata): VectorChunkPosition {
+		return new VectorChunkPosition(
+			chunkIndex: $metadata['chunk_index'] ?? 0,
+			totalChunks: $metadata['total_chunks'] ?? 1,
+			chunkText: $metadata['chunk_text'] ?? null
+		);
+	}//end positionOf()
 }//end class

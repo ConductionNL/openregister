@@ -30,7 +30,7 @@ use OCA\OpenRegister\Service\Schemas\GeneratedIdentifierDeclarationInterface;
 /**
  * One write being given the numbers its schema declares.
  *
- * Built by {@see GeneratedIdentifierListener} once the declarations resolved;
+ * Built by {@see GeneratedIdentifierIssuer} once the declarations resolved;
  * it never leaves that class (ADR-011 Rule 3, modelled on CascadeRun).
  *
  * @spec openspec/changes/generated-identifier/specs/computed-fields/spec.md#requirement-a-property-declares-a-generated-identifier-from-a-sequence-and-a-format
