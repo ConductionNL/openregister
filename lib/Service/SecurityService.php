@@ -43,9 +43,6 @@ use Psr\Log\LoggerInterface;
  * @package  OCA\OpenRegister\Service
  *
  * @SuppressWarnings(PHPMD.ExcessiveClassLength)
- * @SuppressWarnings(PHPMD.TooManyPublicMethods) SecurityService covers a single cohesive
- *   security domain (inbound-API brute-force protection).
- *   Each method serves the inbound authentication path.
  *
  * @spec openspec/specs/auth-system/spec.md#requirement-rate-limiting-must-protect-against-brute-force-attacks-and-api-abuse
  */

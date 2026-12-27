@@ -121,18 +121,7 @@ class RecipientKindAnswer {
 	 * @return array<string, mixed>|null The declaration, or null.
 	 */
 	private function declaration(string $schemaSlug, string $notificationKey): ?array {
-		try {
-			$schemas = $this->schemaMapper->findAll();
-		} catch (Throwable $e) {
-			$this->logger->warning('[RecipientKindAnswer] schema enumeration failed: ' . $e->getMessage());
-			return null;
-		}
-
-		foreach ($schemas as $schema) {
-			if ($schema instanceof Schema === false || (string)($schema->getSlug() ?? $schema->getId()) !== $schemaSlug) {
-				continue;
-			}
-
+		foreach ($this->schemasWithSlug(slug: $schemaSlug) as $schema) {
 			$declared = ((($schema->getConfiguration() ?? [])['x-openregister-notifications'] ?? [])[$notificationKey] ?? null);
 			if (is_array($declared) === true) {
 				return $declared;
@@ -141,4 +130,27 @@ class RecipientKindAnswer {
 
 		return null;
 	}//end declaration()
+
+	/**
+	 * The schemas whose slug (or, without one, id) is the given slug, in mapper order.
+	 *
+	 * A failing schema enumeration is logged and reads as no schemas.
+	 *
+	 * @param string $slug The schema slug.
+	 *
+	 * @return array<int|string, Schema> The matching schemas.
+	 */
+	private function schemasWithSlug(string $slug): array {
+		try {
+			$schemas = $this->schemaMapper->findAll();
+		} catch (Throwable $e) {
+			$this->logger->warning('[RecipientKindAnswer] schema enumeration failed: ' . $e->getMessage());
+			return [];
+		}
+
+		return array_filter(
+			array: $schemas,
+			callback: static fn (mixed $schema): bool => $schema instanceof Schema === true && (string)($schema->getSlug() ?? $schema->getId()) === $slug
+		);
+	}//end schemasWithSlug()
 }//end class
