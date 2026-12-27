@@ -1747,3 +1747,10 @@ pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present
 - 2026-12-27T21:02:39Z dd-2 run-end 43m reason:story-done-next-taken stories:ConductionNL/.github#1263,ConductionNL/.github#1284,ConductionNL/.github#1224,ConductionNL/openregister#19015,ConductionNL/openregister#19201,ConductionNL/openregister#19221
 2026-12-27T21:08:11Z dd-3 end ConductionNL/openregister#17004 reviewed #19056 (approve); PRs #19215 (flow-storage scenarios amended per DECIDED, test pins them), #19216 (SearchResultRows::uuidOf, #16963), ConductionNL/.github#1288 (gates shallow checkout, #1264), #19232 (pivot metadata keys, #17342), #19236 (unit-test-coverage specs without Solr, #17798); closed superseded #19047; resolved conflict on #18994 (rawSamples now on PdfImageRasterReader)
 - 2026-12-27T21:08:11Z dd-3 run-end 41m reason:story-done-next-taken stories:ConductionNL/openregister#17004,ConductionNL/openregister#16963,ConductionNL/.github#1264,ConductionNL/openregister#17342,ConductionNL/openregister#17798,ConductionNL/openregister#17037
+2026-12-27T21:16:17Z dd-1 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-27T21:21Z dd-2 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-27T21:23:04Z dd-5 end ConductionNL/dossiq#10387 PR #10699: complaint pseudonym keyed with the instance secret, old keys moved
+2026-12-27T21:23:04Z dd-5 end ConductionNL/dossiq#10695 PR #10701: dossier download answers 404 to a refused caller
+2026-12-27T21:23:04Z dd-5 end ConductionNL/dossiq#10460 PR #10702: escalation follows its role on move, delete and end date
+2026-12-27T21:23:04Z dd-5 end ConductionNL/openregister#16963 progress: all 14 units above McCabe 5 already in open PRs; reviewed openregister#19228, #19233, #19258 (APPROVE)
+- 2026-12-27T21:23:04Z dd-5 run-end 43m reason:story-done-next-taken stories:ConductionNL/dossiq#10387,ConductionNL/dossiq#10695,ConductionNL/dossiq#10460,ConductionNL/openregister#16963
