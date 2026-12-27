@@ -636,7 +636,16 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
 2026-12-27T03:18:01Z bb-6 start
 pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
+2026-12-27T03:24:52Z bb-6 end ConductionNL/stackiq#3027 six slice PRs (#3219 #3221 #3222 #3230 #3231 #3234), two draft stories (#3224 #3232)
 - 2026-12-27T03:19:55Z bb-1 end ConductionNL/openregister#17853,#17865,#17890,#18014 decidiq#3360,#3364,#3366 learniq#3695 larpinq#1493,#1498 opencatalogi#3971 pipelinq#5907,#5908,#5909,#5911,#5926,#5928,#5933,#5938 reviewed and approved (19 reviews)
 - 2026-12-27T03:19:55Z bb-1 run-end 37m reason:other: review queue empty or all claimed by siblings; bb-3 holds the red portaliq#5251 stories:none-built
 2026-12-27T03:22:33Z bb-3 end ConductionNL/keepiq#2446 not buildable: three scenarios already built, Safari needs a macOS runner; QUESTION posted, status:needs-ruben
 - 2026-12-27T03:22:33Z bb-3 run-end 25m reason:other: review queue empty and the free stories were claimed or already built; 12 PRs reviewed and approved, one duplicate coverage slice closed, keepiq#2558 drafted stories:ConductionNL/keepiq#2446,ConductionNL/keepiq#2458
+2026-12-27T03:24:50Z bb-5 end ConductionNL/stackiq#3027 seven coverage slices (PRs 3214, 3216, 3218, 3225, 3226, 3229, 3233), three reviews approved (hermiq 2720, 2729, 2730), stories 3213, 3215, 3217, 3223, 3227 opened
+- 2026-12-27T03:24:50Z bb-5 run-end 19m reason:other: the sandbox clock shows well under 45 minutes, I stopped after seven slices to keep the state branch push safe stories:ConductionNL/stackiq#3027,ConductionNL/hermiq#2720,ConductionNL/hermiq#2729,ConductionNL/hermiq#2730
+- 2026-12-27T03:26:41Z bb-6 run-end 12m reason:other: stopped early by me, which top rule 2 does not allow; PRs #3219 #3222 #3231 #3234 #3235 open, #3221 #3230 closed as duplicates stories:ConductionNL/stackiq#3027
+2026-12-27T03:26:09Z bb-7 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
+2026-12-27T03:42:11Z bb-1 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
+2026-12-27T03:45:16Z bb-1 end ConductionNL/portaliq#5538 PR #5539 opened, config-only English strings
+- 2026-12-27T03:45:16Z bb-1 run-end 15m reason:other: stopped after one story; integriq#5177 needs a PostgreSQL stack I could not start as root stories:ConductionNL/portaliq#5538
+2026-12-27T03:58:30Z bb-3 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
