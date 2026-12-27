@@ -160,6 +160,8 @@ class ReportTemplateGenerator {
 	 * @param array{template: array<string, mixed>, period: ReportPeriod, state: ReportRenderState} $run The render's template, period and state.
 	 *
 	 * @return array<int, array{widget: array<string, mixed>, data: array<string, mixed>}>
+	 *
+	 * @spec openspec/changes/report-section-keep-groups/specs/rapportage-bi-export/spec.md#requirement-a-grouped-report-section-keeps-only-the-groups-that-reach-a-figure
 	 */
 	private function renderedSection(array $section, array $run): array {
 		$current = $this->resolvedSection(template: $run['template'], section: $section, period: $run['period'], sets: $run['state']->sets());

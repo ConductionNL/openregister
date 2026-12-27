@@ -60,6 +60,8 @@ final class ReportRenderState {
 
 	/**
 	 * Constructor.
+	 *
+	 * @spec openspec/changes/report-section-keep-groups/specs/rapportage-bi-export/spec.md#requirement-a-grouped-report-section-keeps-only-the-groups-that-reach-a-figure
 	 */
 	public function __construct() {
 		$this->within = new ReportSectionWithin();
@@ -72,6 +74,8 @@ final class ReportRenderState {
 	 *
 	 * @return list<int> The positions.
 	 * @throws \InvalidArgumentException When a `within`, expression or `keep` cannot be met.
+	 *
+	 * @spec openspec/changes/report-section-keep-groups/specs/rapportage-bi-export/spec.md#requirement-a-grouped-report-section-keeps-only-the-groups-that-reach-a-figure
 	 */
 	public function order(array $sections): array {
 		return $this->within->computingOrder(sections: $sections);
@@ -81,6 +85,8 @@ final class ReportRenderState {
 	 * The sections computed so far, by key, for WITHIN and GROUPS.
 	 *
 	 * @return array<string, array{within: int, groups: int}>
+	 *
+	 * @spec openspec/changes/report-section-keep-groups/specs/rapportage-bi-export/spec.md#requirement-a-grouped-report-section-keeps-only-the-groups-that-reach-a-figure
 	 */
 	public function sets(): array {
 		return $this->sets;
@@ -94,6 +100,8 @@ final class ReportRenderState {
 	 *
 	 * @return array<string, mixed> The data.
 	 * @throws \InvalidArgumentException When a `keep` bound is not a computed total.
+	 *
+	 * @spec openspec/changes/report-section-keep-groups/specs/rapportage-bi-export/spec.md#requirement-a-grouped-report-section-keeps-only-the-groups-that-reach-a-figure
 	 */
 	public function settle(array $section, array $data): array {
 		$within = ($section['within'] ?? null);
@@ -114,6 +122,8 @@ final class ReportRenderState {
 	 * @param array<string, mixed> $data    Its data.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/changes/report-section-keep-groups/specs/rapportage-bi-export/spec.md#requirement-a-grouped-report-section-keeps-only-the-groups-that-reach-a-figure
 	 */
 	private function remember(array $section, array $data): void {
 		$key = ($section['key'] ?? null);

@@ -50,6 +50,8 @@ final class ReportSectionKeep {
 	 * Constructor.
 	 *
 	 * @param array<string, int|float> $totals The value of each keyed `total` section computed so far.
+	 *
+	 * @spec openspec/changes/report-section-keep-groups/specs/rapportage-bi-export/spec.md#requirement-a-grouped-report-section-keeps-only-the-groups-that-reach-a-figure
 	 */
 	public function __construct(array $totals=[]) {
 		$this->totals = $totals;
@@ -63,6 +65,8 @@ final class ReportSectionKeep {
 	 * @return list<string> The keys, empty without a `keep`.
 	 *
 	 * @throws InvalidArgumentException When the `keep` is malformed or on a section that is not grouped.
+	 *
+	 * @spec openspec/changes/report-section-keep-groups/specs/rapportage-bi-export/spec.md#requirement-a-grouped-report-section-keeps-only-the-groups-that-reach-a-figure
 	 */
 	public static function namedKeys(array $section): array {
 		return array_values(array_filter(self::bounds(section: $section), 'is_string'));
@@ -77,6 +81,8 @@ final class ReportSectionKeep {
 	 * @return array<string, mixed> The data.
 	 *
 	 * @throws InvalidArgumentException When a bound names a section that is not a computed total.
+	 *
+	 * @spec openspec/changes/report-section-keep-groups/specs/rapportage-bi-export/spec.md#requirement-a-grouped-report-section-keeps-only-the-groups-that-reach-a-figure
 	 */
 	public function apply(array $section, array $data): array {
 		$bounds = self::bounds(section: $section);
@@ -100,6 +106,8 @@ final class ReportSectionKeep {
 	 * @param array{0: float, 1: float} $range The lowest and highest figure kept.
 	 *
 	 * @return bool
+	 *
+	 * @spec openspec/changes/report-section-keep-groups/specs/rapportage-bi-export/spec.md#requirement-a-grouped-report-section-keeps-only-the-groups-that-reach-a-figure
 	 */
 	private static function meets(mixed $value, array $range): bool {
 		return (is_int($value) === true || is_float($value) === true) && $value >= $range[0] && $value <= $range[1];
@@ -113,6 +121,8 @@ final class ReportSectionKeep {
 	 * @return int|float The limit.
 	 *
 	 * @throws InvalidArgumentException When the key is not a computed total.
+	 *
+	 * @spec openspec/changes/report-section-keep-groups/specs/rapportage-bi-export/spec.md#requirement-a-grouped-report-section-keeps-only-the-groups-that-reach-a-figure
 	 */
 	private function limit(int|float|string $bound): int|float {
 		if (is_string($bound) === false) {
@@ -134,6 +144,8 @@ final class ReportSectionKeep {
 	 * @return array<string, int|float|string> The bounds.
 	 *
 	 * @throws InvalidArgumentException When `keep` is malformed or on a section that is not grouped.
+	 *
+	 * @spec openspec/changes/report-section-keep-groups/specs/rapportage-bi-export/spec.md#requirement-a-grouped-report-section-keeps-only-the-groups-that-reach-a-figure
 	 */
 	private static function bounds(array $section): array {
 		$keep = ($section['keep'] ?? null);
@@ -158,6 +170,8 @@ final class ReportSectionKeep {
 	 * @return void
 	 *
 	 * @throws InvalidArgumentException When it is malformed.
+	 *
+	 * @spec openspec/changes/report-section-keep-groups/specs/rapportage-bi-export/spec.md#requirement-a-grouped-report-section-keeps-only-the-groups-that-reach-a-figure
 	 */
 	private static function assertBounds(mixed $keep): void {
 		if (is_array($keep) === false || $keep === [] || array_diff(array_keys($keep), self::BOUNDS) !== []) {
@@ -175,6 +189,8 @@ final class ReportSectionKeep {
 	 * @param mixed $bound The value.
 	 *
 	 * @return bool
+	 *
+	 * @spec openspec/changes/report-section-keep-groups/specs/rapportage-bi-export/spec.md#requirement-a-grouped-report-section-keeps-only-the-groups-that-reach-a-figure
 	 */
 	public static function isBound(mixed $bound): bool {
 		return is_int($bound) === true || is_float($bound) === true || (is_string($bound) === true && $bound !== '');

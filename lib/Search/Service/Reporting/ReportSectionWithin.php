@@ -124,6 +124,8 @@ final class ReportSectionWithin {
 	 * @return void
 	 *
 	 * @throws InvalidArgumentException When a `within` cannot be met.
+	 *
+	 * @spec openspec/changes/report-section-keep-groups/specs/rapportage-bi-export/spec.md#requirement-a-grouped-report-section-keeps-only-the-groups-that-reach-a-figure
 	 */
 	private static function visit(array $walk, int $position, array &$state, array &$order): void {
 		if (($state[$position] ?? '') === 'done') {
@@ -152,6 +154,8 @@ final class ReportSectionWithin {
 	 * @return list<int> The positions.
 	 *
 	 * @throws InvalidArgumentException When a `within`, expression or `keep` cannot be met.
+	 *
+	 * @spec openspec/changes/report-section-keep-groups/specs/rapportage-bi-export/spec.md#requirement-a-grouped-report-section-keeps-only-the-groups-that-reach-a-figure
 	 */
 	private static function firstPositions(array $walk, int $position): array {
 		$named   = self::namedPosition(walk: $walk, position: $position);
@@ -246,6 +250,8 @@ final class ReportSectionWithin {
 	 * @throws InvalidArgumentException When `keep` names a key that is not a `total` section.
 	 *
 	 * @SuppressWarnings(PHPMD.StaticAccess) ReportSectionKeep::namedKeys reads the section alone.
+	 *
+	 * @spec openspec/changes/report-section-keep-groups/specs/rapportage-bi-export/spec.md#requirement-a-grouped-report-section-keeps-only-the-groups-that-reach-a-figure
 	 */
 	private static function keepPositions(array $walk, int $position): array {
 		$positions = [];
