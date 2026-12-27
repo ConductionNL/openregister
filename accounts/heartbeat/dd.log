@@ -1496,6 +1496,11 @@ pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present
 2026-12-27T13:17:37Z dd-4 end ConductionNL/openregister#17019 reviewed #18762 and #18782 (both approved); #18795 drops HandoffService's stale phpmd baseline line (#16982); WebhookService class-length slice in draft #18803 (1,486 to 1,236 phpmd lines)
 - 2026-12-27T13:17:37Z dd-4 run-end 44m reason:other: run time used after two reviews and two slices, the WebhookService slice continues in draft #18803 stories:ConductionNL/openregister#16982,ConductionNL/openregister#17019
 2026-12-27T13:03:18Z dd-8 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-27T13:15:27Z dd-5 end ConductionNL/openregister#16983 ShippedConfigurationGuard slice finished, coupling 20 to 12, ready in #18800; reviewed and approved #18774 and #18777
+- 2026-12-27T13:15:27Z dd-5 run-end 36m reason:other: review queue empty and every coupling class found over the limit already has an open PR or named slice stories:ConductionNL/openregister#16983
+2026-12-27T13:14:23Z dd-1 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-27T13:14:41Z dd-3 end ConductionNL/openregister#17037 nine untested classes get unit tests in #18772; reviewed #18782 (approved) and #18789 (conflict fixed, handed back)
+- 2026-12-27T13:14:41Z dd-3 run-end 50m reason:other: 45-minute run time used after one coverage PR and two reviews stories:ConductionNL/openregister#17037
 2026-12-27T13:14:23Z dd-1 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-27T13:14:41Z dd-3 end ConductionNL/openregister#17037 nine untested classes get unit tests in #18772; reviewed #18782 (approved) and #18789 (conflict fixed, handed back)
 - 2026-12-27T13:14:41Z dd-3 run-end 50m reason:other: 45-minute run time used after one coverage PR and two reviews stories:ConductionNL/openregister#17037
