@@ -14,7 +14,9 @@ With --check the script exits 1 when an operation at 1 user is over its budget:
 300 ms for list, search and read, 500 ms for create.
 
 Run it against a server without Xdebug: Xdebug in `develop` mode, as the cloud sandbox loads it,
-adds 120 to 175 ms to every request on its own.
+adds 120 to 175 ms to every request on its own. Sign in with an app password rather than the
+login password: Nextcloud checks a login password's hash on every request, which on its own adds
+about 200 ms to every figure, the baseline included.
 
 Only the standard library is used, so it runs in the cloud sandbox and in CI as it is.
 """
