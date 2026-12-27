@@ -1043,10 +1043,7 @@ class ObjectsController extends Controller implements
 		$entities = [];
 		foreach (array_unique($ids) as $entityId) {
 			try {
-				$entities[(string)$entityId] = match ($kind) {
-					'register' => $this->services->store->registerMapper->find(id: $entityId, _multitenancy: false, _rbac: false),
-					default => $this->services->store->schemaMapper->find(id: $entityId, _multitenancy: false, _rbac: false),
-				};
+				$entities[(string)$entityId] = $this->crossTableEntity(kind: $kind, entityId: $entityId);
 			} catch (\Exception $e) {
 				$this->logger->warning(
 					message: '[ObjectsController] Invalid ' . $kind . ' in cross-table search',
@@ -1057,6 +1054,21 @@ class ObjectsController extends Controller implements
 
 		return $entities;
 	}//end crossTableEntities()
+
+	/**
+	 * One register or schema of a cross-table search, read without RBAC or multitenancy.
+	 *
+	 * @param string $kind     `register`, or anything else for a schema.
+	 * @param mixed  $entityId The id to read.
+	 *
+	 * @return mixed The register or schema entity.
+	 */
+	private function crossTableEntity(string $kind, mixed $entityId): mixed {
+		return match ($kind) {
+			'register' => $this->services->store->registerMapper->find(id: $entityId, _multitenancy: false, _rbac: false),
+			default => $this->services->store->schemaMapper->find(id: $entityId, _multitenancy: false, _rbac: false),
+		};
+	}//end crossTableEntity()
 
 	/**
 	 * The search query of a cross-table search, without register or schema context.
@@ -3311,10 +3323,8 @@ class ObjectsController extends Controller implements
 		$query['_rbac'] = true;
 		$query['_multitenancy'] = true;
 		$query['_multitenancy_explicit'] = false;
-		$results = $magicMapper->searchObjectsInRegisterSchemaTable(
-			table: new RegisterSchema(register: $table->resolved['registerEntity'], schema: $table->resolved['schemaEntity']),
-			query: $query
-		);
+		$magicTable = new RegisterSchema(register: $table->resolved['registerEntity'], schema: $table->resolved['schemaEntity']);
+		$results = $magicMapper->searchObjectsInRegisterSchemaTable(table: $magicTable, query: $query);
 		$rows = $this->renderedMagicRows(results: $results, rbac: $query['_rbac']);
 
 		return new JSONResponse(data: $this->magicTablePage(rows: $rows, table: $table->withQuery(query: $query)));
