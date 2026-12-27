@@ -78,27 +78,57 @@ final class McpSchemaOwnership {
 		$schemasByApp = [];
 
 		foreach ($schemas as $schema) {
-			$configuration = ($schema->getConfiguration() ?? []);
-			$annotation = ($configuration['x-openregister-mcp'] ?? null);
-			if (is_array($annotation) === false || ($annotation['enabled'] ?? false) !== true) {
+			if (self::isOptedIn(schema: $schema) === false) {
 				continue;
 			}
 
-			$register = $this->resolveSchemaRegister(schema: $schema);
-			$owningApp = $this->resolveOwningAppId(schema: $schema, register: $register);
-			if ($owningApp === null) {
-				$this->logger->debug(
-					'[Application] Opted-in schema has no resolvable owning app — skipped',
-					['schemaId' => $schema->getId()]
-				);
-				continue;
+			$entry = $this->ownedEntry(schema: $schema);
+			if ($entry !== null) {
+				$schemasByApp[$entry['app']][] = ['schema' => $schema, 'register' => $entry['register']];
 			}
-
-			$schemasByApp[$owningApp][] = ['schema' => $schema, 'register' => $register];
-		}//end foreach
+		}
 
 		return $schemasByApp;
 	}//end groupOptedInSchemasByApp()
+
+	/**
+	 * Whether the schema opts in to MCP through `x-openregister-mcp.enabled`.
+	 *
+	 * @param Schema $schema The schema.
+	 *
+	 * @return bool
+	 *
+	 * @spec openspec/specs/ai-mcp/spec.md
+	 */
+	private static function isOptedIn(Schema $schema): bool {
+		$configuration = ($schema->getConfiguration() ?? []);
+		$annotation = ($configuration['x-openregister-mcp'] ?? null);
+
+		return is_array($annotation) === true && ($annotation['enabled'] ?? false) === true;
+	}//end isOptedIn()
+
+	/**
+	 * The app that owns the schema, with the schema's register; null, logged, when no app owns it.
+	 *
+	 * @param Schema $schema The opted-in schema.
+	 *
+	 * @return array{app: string, register: Register|null}|null
+	 *
+	 * @spec openspec/specs/ai-mcp/spec.md
+	 */
+	private function ownedEntry(Schema $schema): ?array {
+		$register = $this->resolveSchemaRegister(schema: $schema);
+		$owningApp = $this->resolveOwningAppId(schema: $schema, register: $register);
+		if ($owningApp === null) {
+			$this->logger->debug(
+				'[Application] Opted-in schema has no resolvable owning app — skipped',
+				['schemaId' => $schema->getId()]
+			);
+			return null;
+		}
+
+		return ['app' => $owningApp, 'register' => $register];
+	}//end ownedEntry()
 
 	/**
 	 * Resolve a schema's owning register (the first register whose
