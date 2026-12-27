@@ -243,34 +243,41 @@ class TransitionController extends Controller {
 	private function availableActionsResponse(string $id): JSONResponse {
 		try {
 			$actions = $this->engine->availableActions(objectId: $id);
-		} catch (NotAuthorizedException $e) {
-			return new JSONResponse(
-				['error' => $e->getMessage()],
-				Http::STATUS_FORBIDDEN
-			);
-		} catch (LifecycleProviderException $e) {
-			// A provider-mode lifecycle could not be read: the declared tag
-			// resolves to nothing, or the app service threw while answering.
-			// Caught BEFORE the RuntimeException branch it extends, and
-			// deliberately NOT collapsed into an empty action list.
-			//
-			// A client reading this endpoint treats 404 as "this object has
-			// no lifecycle" and any other failure as "could not read", but
-			// `{"actions": []}` is a successful answer meaning "no moves from
-			// here" — so a swallowed provider failure would render as a dead
-			// timeline nobody knows is broken. 502 says the truthful thing:
-			// OpenRegister asked an upstream and did not get an answer.
-			return new JSONResponse(
-				['error' => $e->getMessage()],
-				Http::STATUS_BAD_GATEWAY
-			);
-		} catch (RuntimeException $e) {
-			return new JSONResponse(
-				['error' => $e->getMessage()],
-				Http::STATUS_NOT_FOUND
-			);
+		} catch (NotAuthorizedException | RuntimeException $e) {
+			return new JSONResponse(['error' => $e->getMessage()], self::actionsRefusalStatus(error: $e));
 		}
 
 		return new JSONResponse(['actions' => $actions]);
 	}//end availableActionsResponse()
+
+	/**
+	 * The status a refused action list answers with.
+	 *
+	 * A provider-mode lifecycle that could not be read (the declared tag
+	 * resolves to nothing, or the app service threw while answering) is
+	 * checked BEFORE the RuntimeException it extends, and deliberately NOT
+	 * collapsed into an empty action list.
+	 *
+	 * A client reading this endpoint treats 404 as "this object has no
+	 * lifecycle" and any other failure as "could not read", but
+	 * `{"actions": []}` is a successful answer meaning "no moves from here",
+	 * so a swallowed provider failure would render as a dead timeline nobody
+	 * knows is broken. 502 says the truthful thing: OpenRegister asked an
+	 * upstream and did not get an answer.
+	 *
+	 * @param NotAuthorizedException|RuntimeException $error The refusal.
+	 *
+	 * @return int 403 for an unauthorised caller, 502 for an unreadable provider, else 404.
+	 */
+	private static function actionsRefusalStatus(NotAuthorizedException|RuntimeException $error): int {
+		if ($error instanceof NotAuthorizedException) {
+			return Http::STATUS_FORBIDDEN;
+		}
+
+		if ($error instanceof LifecycleProviderException) {
+			return Http::STATUS_BAD_GATEWAY;
+		}
+
+		return Http::STATUS_NOT_FOUND;
+	}//end actionsRefusalStatus()
 }//end class
