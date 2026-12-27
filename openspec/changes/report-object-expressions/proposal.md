@@ -19,6 +19,6 @@ Wiring conditions into metric sections (`condition` on a section): that comes wi
 ## Impact
 
 - New `ReportPeriodMonths`, `ReportObjectExpression`, `ReportExpressionSum` and `ReportExpressionSection` in `lib/Search/Service/Reporting/`.
-- `ReportMetricExpression` (grammar), `ReportObjectMetrics` (SUMEXPR reader, optional third argument), `ReportSectionQuery` (hands the period through), `ReportCondition`, `ReportConditionSubject` and `ReportConditionValues` (period bounds).
+- `ReportMetricExpression` (grammar), `ReportObjectMetrics` (SUMEXPR reader, an optional argument after the status history reader), `ReportSectionQuery` (hands the period through), `ReportCondition`, `ReportConditionSubject` and `ReportConditionValues` (period bounds).
 - Docs: `docs/Features/report-template-expressions.md`.
 - Story: ConductionNL/openregister#17767.
