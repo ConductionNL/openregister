@@ -90,35 +90,57 @@ class GeoFilterApplier implements GeoFilterApplierInterface {
 	 */
 	#[\Override]
 	public function nearestFirst(array $rows, array $filters): array {
-		$near = null;
-		foreach ($filters as $filter) {
-			if ($filter->type === GeoFilter::TYPE_NEAR) {
-				$near = $filter;
-				break;
-			}
-		}
-
+		$near = self::firstNear(filters: $filters);
 		if ($near === null) {
 			return $rows;
 		}
 
+		[$measured, $unmeasured] = $this->measured(rows: $rows, near: $near);
+		usort($measured, static fn (array $a, array $b): int => $a['_geo_distance'] <=> $b['_geo_distance']);
+		return array_merge($measured, $unmeasured);
+	}//end nearestFirst()
+
+	/**
+	 * The first near filter, or null.
+	 *
+	 * @param GeoFilter[] $filters The filters.
+	 *
+	 * @return GeoFilter|null
+	 */
+	private static function firstNear(array $filters): ?GeoFilter {
+		foreach ($filters as $filter) {
+			if ($filter->type === GeoFilter::TYPE_NEAR) {
+				return $filter;
+			}
+		}
+
+		return null;
+	}//end firstNear()
+
+	/**
+	 * The rows with a usable point, each with `_geo_distance` in metres from the near filter's centre, and the rest.
+	 *
+	 * @param array     $rows The rows.
+	 * @param GeoFilter $near The near filter.
+	 *
+	 * @return array{0: array, 1: array} The measured rows and the rows without a point, each in their original order.
+	 */
+	private function measured(array $rows, GeoFilter $near): array {
 		$centre = new GeoPoint((float)$near->payload['lon'], (float)$near->payload['lat']);
-		$measured = [];
-		$unmeasured = [];
+		$split  = [[], []];
 		foreach ($rows as $row) {
 			$distance = $this->evaluator->distanceMeters(rowGeometry: $this->extractGeometry(row: $row, property: $near->property), centre: $centre);
 			if ($distance === null) {
-				$unmeasured[] = $row;
+				$split[1][] = $row;
 				continue;
 			}
 
 			$row['_geo_distance'] = round($distance, 1);
-			$measured[] = $row;
+			$split[0][] = $row;
 		}
 
-		usort($measured, static fn (array $a, array $b): int => $a['_geo_distance'] <=> $b['_geo_distance']);
-		return array_merge($measured, $unmeasured);
-	}//end nearestFirst()
+		return $split;
+	}//end measured()
 
 	/**
 	 * Test a single row against every filter.

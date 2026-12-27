@@ -1691,6 +1691,12 @@ class ObjectsController extends Controller implements
 	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-api-access-for-external-bi-tools-beyond-odata
 	 */
 	private function listingPage(array $listing, ObjectOperationsInterface $objectService): JSONResponse {
+		// A malformed geo filter is the caller's error: 422, not an empty 200, and nothing is read.
+		$refusal = $this->geoFilterRefusal(params: $listing['params']);
+		if ($refusal !== null) {
+			return $refusal;
+		}
+
 		if ($this->isServedFromMagicTable(resolved: $listing['resolved']) === true) {
 			return $this->indexFromMagicTable(listing: $listing, objectService: $objectService);
 		}
@@ -1916,12 +1922,6 @@ class ObjectsController extends Controller implements
 		);
 		if ($includeEmpty === false) {
 			$responseData['results'] = $this->stripEmptyFromResults(results: $responseData['results']);
-		}
-
-		// A malformed geo filter is the caller's error: 422, not an empty 200.
-		$refusal = $this->geoFilterRefusal(params: $listing['params']);
-		if ($refusal !== null) {
-			return $refusal;
 		}
 
 		// Spatial post-filter, as on the non-magic-mapped path.
@@ -2471,12 +2471,6 @@ class ObjectsController extends Controller implements
 
 		$result = $this->withEmptyStrippedUnlessAsked(result: $result, params: $listing['params']);
 
-		// A malformed geo filter is the caller's error: 422, not an empty 200.
-		$refusal = $this->geoFilterRefusal(params: $listing['params']);
-		if ($refusal !== null) {
-			return $refusal;
-		}
-
 		// Spatial post-filter for ?geo.bbox= / ?geo.near=&geo.radius= / ?geo.property=.
 		$result = $this->applyGeoQueryFilters(params: $listing['params'], result: $result);
 		$result = $this->withDraftKeys(result: $result, listing: $listing, objectService: $objectService);
@@ -2991,23 +2985,15 @@ class ObjectsController extends Controller implements
 	/**
 	 * A result with its rows run through geo filters, its total following when it has one.
 	 *
-	 * Under a near filter each row carries `_geo_distance` in metres, and the rows
-	 * come nearest first unless the request names its own `_order`.
-	 *
 	 * @param array $result  The result, with an array of rows.
 	 * @param array $filters The parsed filters.
-	 * @param array $params  The request's query params.
 	 *
 	 * @return array The result.
 	 *
 	 * @spec openspec/specs/geo-metadata-kaart/spec.md REQ-GEO-008
-	 * @spec openspec/specs/geo-metadata-kaart/spec.md#scenario-req-geo-004-filter-objects-within-radius-of-a-point
 	 */
-	private function withGeoFilteredRows(array $result, array $filters, array $params=[]): array {
+	private function withGeoFilteredRows(array $result, array $filters): array {
 		$result['results'] = $this->geo->spatialFilter->applyAll(rows: $result['results'], filters: $filters);
-		if (empty($params['_order']) === true) {
-			$result['results'] = $this->geo->spatialFilter->nearestFirst(rows: $result['results'], filters: $filters);
-		}
 		if (isset($result['total']) === true) {
 			$result['total'] = count($result['results']);
 		}
@@ -3084,8 +3070,42 @@ class ObjectsController extends Controller implements
 			return $result;
 		}
 
-		return $this->withGeoFilteredRows(result: $result, filters: $filters, params: $params);
+		$result = $this->withGeoFilteredRows(result: $result, filters: $filters);
+		return $this->withNearestFirst(result: $result, filters: self::distanceOrderFilters(params: $params, filters: $filters));
 	}//end applyGeoQueryFilters()
+
+	/**
+	 * The filters to order the rows by distance: the parsed ones, or none when the request names its own `_order`.
+	 *
+	 * @param array $params  The request's query params.
+	 * @param array $filters The parsed filters.
+	 *
+	 * @return array The filters.
+	 *
+	 * @spec openspec/specs/geo-metadata-kaart/spec.md#scenario-req-geo-004-filter-objects-within-radius-of-a-point
+	 */
+	private static function distanceOrderFilters(array $params, array $filters): array {
+		if (empty($params['_order']) === false) {
+			return [];
+		}
+
+		return $filters;
+	}//end distanceOrderFilters()
+
+	/**
+	 * A result whose rows carry `_geo_distance` and come nearest first under a near filter.
+	 *
+	 * @param array $result  The result, with an array of rows.
+	 * @param array $filters The filters to order by; without a near filter the rows keep their order.
+	 *
+	 * @return array The result.
+	 *
+	 * @spec openspec/specs/geo-metadata-kaart/spec.md#scenario-req-geo-004-filter-objects-within-radius-of-a-point
+	 */
+	private function withNearestFirst(array $result, array $filters): array {
+		$result['results'] = $this->geo->spatialFilter->nearestFirst(rows: $result['results'], filters: $filters);
+		return $result;
+	}//end withNearestFirst()
 
 	/**
 	 * Whether geo filtering is configured and the request names a geo param.
