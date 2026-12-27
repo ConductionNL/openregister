@@ -529,11 +529,13 @@ A `TimedJob` (`AvgRetentionJob`, 24-hour interval) MUST invoke `AvgRetentionServ
 - **GIVEN** the URL of selectielijst result 6.1 "Ingewilligd"
 - **WHEN** a page asks to resolve it twice
 - **THEN** both answers SHALL be `{code: "6.1", name: "Ingewilligd"}` and the list SHALL be read once
+- @e2e exclude a lookup with no screen of its own; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Service\Archival\SelectielijstReferenceResolverTest::testAFetchedRowIsReducedAndCached and ::testACachedRowIsReturnedWithoutAFetch (the first answer is fetched, reduced to code and name and cached, the second is served from the cache; seen red with the cache write removed), the answer by SelectielijstReferenceControllerTest::testAnswersRefusesAndNotFound
 
 #### Scenario: another host
 - **GIVEN** a URL on another host
 - **WHEN** a page asks to resolve it
 - **THEN** the answer SHALL be 400 and nothing SHALL be fetched
+- @e2e exclude a lookup with no screen of its own; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Service\Archival\SelectielijstReferenceResolverTest::testAnUnresolvableUrlIsNotFetched (seen red with every URL treated as resolvable) and SelectielijstReferenceControllerTest::testAnswersRefusesAndNotFound (400)
 
 ### Requirement: OpenRegister ships a register for destruction lists
 
