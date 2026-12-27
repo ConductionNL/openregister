@@ -41,6 +41,16 @@ final class OwnershipHandover {
 	private array $visited = [];
 
 	/**
+	 * Whether a previous owner who is the caller is left unnotified.
+	 *
+	 * Set by a caller that moves records it holds itself, such as a flow whose
+	 * run identity hands its own records over; never by a person's handover.
+	 *
+	 * @var boolean
+	 */
+	public bool $quietForCaller = false;
+
+	/**
 	 * Constructor.
 	 *
 	 * @param string $newOwner The uid of the new owner.

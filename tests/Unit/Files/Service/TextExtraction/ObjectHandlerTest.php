@@ -130,6 +130,23 @@ class ObjectHandlerTest extends TestCase {
 		$this->assertSame('object', $this->handler->getSourceType());
 	}//end testGetSourceTypeReturnsObject()
 
+	// ── extractFromObject ────────────────────────────────────────────────
+
+	/**
+	 * An object already found is extracted as it is: no second lookup, and the source id the caller names.
+	 */
+	public function testExtractFromObjectUsesTheGivenObjectWithoutALookup(): void {
+		$this->objectMapper->expects($this->never())->method('find');
+		$object = $this->buildObjectMock(['id' => 7, 'uuid' => 'uuid-in-table-b', 'object' => ['title' => 'Hello']]);
+
+		$named = $this->handler->extractFromObject(object: $object, sourceId: 42);
+		$this->assertSame(42, $named['source_id']);
+		$this->assertStringContainsString('uuid-in-table-b', $named['text']);
+
+		$own = $this->handler->extractFromObject(object: $object);
+		$this->assertSame(7, $own['source_id']);
+	}//end testExtractFromObjectUsesTheGivenObjectWithoutALookup()
+
 	// ── extractText ──────────────────────────────────────────────────────
 
 	public function testExtractTextReturnsExpectedStructure(): void {

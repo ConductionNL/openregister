@@ -56,7 +56,8 @@
 		"myapp": "A literal example app id shown verbatim in a code sample; not prose. Every finished locale keeps it.",
 		"{property} - {other}": "Two placeholders and a hyphen. There is nothing translatable in it.",
 		"Id": "The same acronym as the recorded `ID` cognate, in the casing the source uses. Latin ID is what this bundle already writes inside Macedonian prose (`ID на објект`, `ID на регистар`).",
-		"Host *": "`Host` is kept Latin by this bundle's own SOLR values — `Hostname или IP адреса на SOLR серверот` — and the asterisk is a required-field marker."
+		"Host *": "`Host` is kept Latin by this bundle's own SOLR values — `Hostname или IP адреса на SOLR серверот` — and the asterisk is a required-field marker.",
+		"Objecttypen API": "Proper name of the Dutch VNG Objecttypen API standard; product and standard names are not translated."
 	},
 	"corrections": {
 		"Add schema": "CAPS. Domain term capitalised where Macedonian sentence-cases. See capitalisationNote — measured 41:146 against this bundle own prose and 65:507 in its headings, against a family rate of 2:477 and 47:640.",

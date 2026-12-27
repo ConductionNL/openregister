@@ -41,6 +41,7 @@ class AggregationQueryRulesTest extends TestCase {
 		return [
 			'count without a field' => [static fn () => AggregationQueryRules::assertValidMetric('count', null)],
 			'sum with a field' => [static fn () => AggregationQueryRules::assertValidMetric('sum', 'amount')],
+			'count_distinct with a field' => [static fn () => AggregationQueryRules::assertValidMetric('count_distinct', 'lessonSlug')],
 			'no metrics list' => [static fn () => AggregationQueryRules::assertValidMetricsList(null, true)],
 			'a metrics list' => [static fn () => AggregationQueryRules::assertValidMetricsList([['metric' => 'count'], ['metric' => 'avg', 'field' => 'x']], false)],
 			'no groupBy' => [static fn () => AggregationQueryRules::assertValidGroupBy(null)],
@@ -76,13 +77,14 @@ class AggregationQueryRulesTest extends TestCase {
 		$bucket = ['field' => 'created', 'start' => '2026-01-01', 'end' => '2026-12-31', 'gap' => 'month'];
 
 		return [
-			'unknown metric' => [static fn () => AggregationQueryRules::assertValidMetric('median', 'x'), 'aggregation metric MUST be one of: count, sum, avg, min, max (got: median)'],
+			'unknown metric' => [static fn () => AggregationQueryRules::assertValidMetric('median', 'x'), 'aggregation metric MUST be one of: count, sum, avg, min, max, count_distinct (got: median)'],
 			'metric is case-sensitive' => [static fn () => AggregationQueryRules::assertValidMetric('SUM', 'x'), 'aggregation metric MUST be one of'],
 			'sum without a field' => [static fn () => AggregationQueryRules::assertValidMetric('sum', null), 'aggregation metric "sum" MUST specify a field'],
 			'max with an empty field' => [static fn () => AggregationQueryRules::assertValidMetric('max', ''), 'aggregation metric "max" MUST specify a field'],
 			'empty metrics list' => [static fn () => AggregationQueryRules::assertValidMetricsList([], false), 'metrics list, when supplied, MUST NOT be empty'],
 			'metrics entry not an array' => [static fn () => AggregationQueryRules::assertValidMetricsList(['count'], false), 'each metrics entry MUST be an array'],
 			'metrics entry without metric' => [static fn () => AggregationQueryRules::assertValidMetricsList([['field' => 'x']], false), 'each metrics entry MUST be an array'],
+			'count_distinct needs a field' => [static fn () => AggregationQueryRules::assertValidMetric('count_distinct', null), 'aggregation metric "count_distinct" MUST specify a field'],
 			'metrics entry unknown' => [static fn () => AggregationQueryRules::assertValidMetricsList([['metric' => 'p95']], false), 'metrics entry has an invalid metric "p95"'],
 			'metrics entry needs a field' => [static fn () => AggregationQueryRules::assertValidMetricsList([['metric' => 'avg']], false), 'metrics entry "avg" MUST specify a field'],
 			'metrics list over time' => [static fn () => AggregationQueryRules::assertValidMetricsList([['metric' => 'count']], true), 'a multi-metric `metrics` list MUST NOT be combined'],
