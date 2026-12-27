@@ -76,6 +76,50 @@ class GeoFilterApplier implements GeoFilterApplierInterface {
 	}//end applyAll()
 
 	/**
+	 * Rows under a near filter, each with `_geo_distance` in metres, nearest first; other rows as they are.
+	 *
+	 * Only the first near filter counts. Rows without a usable point keep their
+	 * relative order after the measured ones. The sort is stable.
+	 *
+	 * @param array       $rows    The rows that passed the filters.
+	 * @param GeoFilter[] $filters The filters.
+	 *
+	 * @return array The rows.
+	 *
+	 * @spec openspec/specs/geo-metadata-kaart/spec.md#scenario-req-geo-004-filter-objects-within-radius-of-a-point
+	 */
+	public function nearestFirst(array $rows, array $filters): array {
+		$near = null;
+		foreach ($filters as $filter) {
+			if ($filter->type === GeoFilter::TYPE_NEAR) {
+				$near = $filter;
+				break;
+			}
+		}
+
+		if ($near === null) {
+			return $rows;
+		}
+
+		$centre = new GeoPoint((float)$near->payload['lon'], (float)$near->payload['lat']);
+		$measured = [];
+		$unmeasured = [];
+		foreach ($rows as $row) {
+			$distance = $this->evaluator->distanceMeters(rowGeometry: $this->extractGeometry(row: $row, property: $near->property), centre: $centre);
+			if ($distance === null) {
+				$unmeasured[] = $row;
+				continue;
+			}
+
+			$row['_geo_distance'] = round($distance, 1);
+			$measured[] = $row;
+		}
+
+		usort($measured, static fn (array $a, array $b): int => $a['_geo_distance'] <=> $b['_geo_distance']);
+		return array_merge($measured, $unmeasured);
+	}//end nearestFirst()
+
+	/**
 	 * Test a single row against every filter.
 	 *
 	 * @param array $row The row.
