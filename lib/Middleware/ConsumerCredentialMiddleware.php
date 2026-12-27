@@ -118,7 +118,8 @@ class ConsumerCredentialMiddleware extends Middleware {
 	#[\Override]
 	public function beforeController($controller, $methodName): void {
 		$this->refusedHere = false;
-		if ($this->isAnonymousApiCall() === false) {
+		$onApi = str_contains((string) $this->request->getPathInfo(), '/api/');
+		if ($onApi === false || $this->userSession->getUser() !== null) {
 			return;
 		}
 
@@ -130,33 +131,7 @@ class ConsumerCredentialMiddleware extends Middleware {
 
 		$this->refusedHere = true;
 		$this->throttle->holdBack(address: $this->request->getRemoteAddress());
-		$this->authenticateCounted(jwt: $jwt, apiKey: $apiKey);
-		$this->refusedHere = false;
-	}//end beforeController()
 
-	/**
-	 * Whether the call is on the API and carries no Nextcloud user: only then is a consumer credential read.
-	 *
-	 * @return bool
-	 */
-	private function isAnonymousApiCall(): bool {
-		$onApi = str_contains((string) $this->request->getPathInfo(), '/api/');
-
-		return $onApi === true && $this->userSession->getUser() === null;
-	}//end isAnonymousApiCall()
-
-	/**
-	 * Authenticate the credential, counting a refusal against the caller's address.
-	 *
-	 * @param string|null $jwt    The Bearer JWT header value, or null.
-	 * @param string      $apiKey The X-Api-Key value.
-	 *
-	 * @return void
-	 *
-	 * @throws AuthenticationException When the credential is refused.
-	 * @throws TokenRateLimitExceededException When the consumer's grant is over its limit.
-	 */
-	private function authenticateCounted(?string $jwt, string $apiKey): void {
 		try {
 			$this->authenticate(jwt: $jwt, apiKey: $apiKey);
 		} catch (TokenRateLimitExceededException $overLimit) {
@@ -166,7 +141,9 @@ class ConsumerCredentialMiddleware extends Middleware {
 			$this->throttle->countRefusal(address: $this->request->getRemoteAddress());
 			throw $refused;
 		}
-	}//end authenticateCounted()
+
+		$this->refusedHere = false;
+	}//end beforeController()
 
 	/**
 	 * Answer this middleware's own refusals; rethrow everything else.
@@ -190,25 +167,14 @@ class ConsumerCredentialMiddleware extends Middleware {
 		}
 
 		$this->refusedHere = false;
-		$response = $this->refusalFor(exception: $exception);
-		if ($response === null) {
-			throw $exception;
-		}
-
-		return $response;
-	}//end afterException()
-
-	/**
-	 * The response for one of this middleware's own refusals, or null for any other exception.
-	 *
-	 * @param Exception $exception The exception thrown.
-	 *
-	 * @return Response|null 401 for a refused credential, 429 for a caller over a limit.
-	 */
-	private function refusalFor(Exception $exception): ?Response {
 		// Checked first: the rate-limit refusal is an AuthenticationException too.
 		if ($exception instanceof TokenRateLimitExceededException) {
-			return $this->overLimitResponse(overLimit: $exception);
+			$details = $exception->getDetails();
+			return new JSONResponse(
+				data: ['error' => $exception->getMessage(), 'details' => $details],
+				statusCode: $exception->getStatusCode(),
+				headers: ['Retry-After' => (string) ($details['retryAfter'] ?? 60)]
+			);
 		}
 
 		if ($exception instanceof AuthenticationException) {
@@ -221,25 +187,8 @@ class ConsumerCredentialMiddleware extends Middleware {
 			return new JSONResponse(data: ['error' => 'Too many requests'], statusCode: 429);
 		}
 
-		return null;
-	}//end refusalFor()
-
-	/**
-	 * The 429 for a consumer over its grant's limit, with the limit's details and Retry-After.
-	 *
-	 * @param TokenRateLimitExceededException $overLimit The rate-limit refusal.
-	 *
-	 * @return JSONResponse
-	 */
-	private function overLimitResponse(TokenRateLimitExceededException $overLimit): JSONResponse {
-		$details = $overLimit->getDetails();
-
-		return new JSONResponse(
-			data: ['error' => $overLimit->getMessage(), 'details' => $details],
-			statusCode: $overLimit->getStatusCode(),
-			headers: ['Retry-After' => (string) ($details['retryAfter'] ?? 60)]
-		);
-	}//end overLimitResponse()
+		throw $exception;
+	}//end afterException()
 
 	/**
 	 * Check the JWT when the call carries one, else the API key.
