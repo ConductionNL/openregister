@@ -398,3 +398,5 @@ pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=prese
 2026-12-27T09:48:16Z rn-3 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-27T09:56:38Z rn-3 end ConductionNL/openregister#18619 PR 18624 split ObjectFileMigration, phpmd clean; ConductionNL/pipelinq#5957 PR 6055 two carrier tests
 - 2026-12-27T09:56:38Z rn-3 run-end 20m reason:other: two PRs opened (openregister#18624, pipelinq#6055); review queue empty stories:ConductionNL/openregister#18619,ConductionNL/pipelinq#5957
+2026-12-27T10:03:49Z rn-3 end ConductionNL/pipelinq#5946 PR 6058 drops unused pricing constant and baseline entry; pipelinq#5957 PRs 6055/6056/6057 carrier tests; design-system#1599 approved
+- 2026-12-27T10:03:49Z rn-3 run-end 16m reason:other: harness clock limits; openregister#18624 and pipelinq#6055-6058 opened, design-system#1599 approved; remaining baseline entries need constructor changes stories:ConductionNL/openregister#18619,ConductionNL/pipelinq#5957,ConductionNL/pipelinq#5946
