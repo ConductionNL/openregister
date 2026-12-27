@@ -104,9 +104,8 @@ final class FlowFilePlan {
 
 		$write            = ['uuid' => $uuid, 'name' => $name];
 		$write['content'] = $this->contentFor(json: $json, config: $config, write: $write);
-		$write['share']   = (($config['share'] ?? false) === true);
 
-		return $write;
+		return $write + ['share' => (($config['share'] ?? false) === true)];
 	}//end planFor()
 
 	/**
