@@ -22,7 +22,7 @@
  *
  * @link https://www.OpenRegister.nl
  *
- * @spec openspec/changes/example-sets-from-config/specs/example-sets/spec.md#requirement-a-fragment-may-name-an-app-seed-hook
+ * @spec openspec/specs/example-sets/spec.md#requirement-a-fragment-may-name-an-app-seed-hook
  */
 
 declare(strict_types=1);
@@ -38,7 +38,7 @@ use Throwable;
 /**
  * Applies and reverts the seed hooks of one set.
  *
- * @spec openspec/changes/example-sets-from-config/specs/example-sets/spec.md#requirement-a-fragment-may-name-an-app-seed-hook
+ * @spec openspec/specs/example-sets/spec.md#requirement-a-fragment-may-name-an-app-seed-hook
  */
 class ExampleSetSeedHooks {
 	/**
@@ -74,7 +74,7 @@ class ExampleSetSeedHooks {
 	 *
 	 * @return array<string, string> Per app: `applied`, or why it failed.
 	 *
-	 * @spec openspec/changes/example-sets-from-config/specs/example-sets/spec.md#requirement-a-fragment-may-name-an-app-seed-hook
+	 * @spec openspec/specs/example-sets/spec.md#requirement-a-fragment-may-name-an-app-seed-hook
 	 */
 	public function apply(string $set, array $plan, string $password=''): array {
 		$records = $this->records(set: $set);
@@ -156,7 +156,7 @@ class ExampleSetSeedHooks {
 	 *
 	 * @return list<string>
 	 *
-	 * @spec openspec/changes/example-sets-from-config/specs/example-sets/spec.md#requirement-a-fragment-may-name-an-app-seed-hook
+	 * @spec openspec/specs/example-sets/spec.md#requirement-a-fragment-may-name-an-app-seed-hook
 	 */
 	public function refusals(array $plan): array {
 		$refusals = [];
@@ -183,7 +183,7 @@ class ExampleSetSeedHooks {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/example-sets-from-config/specs/example-sets/spec.md#requirement-a-fragment-may-name-an-app-seed-hook
+	 * @spec openspec/specs/example-sets/spec.md#requirement-a-fragment-may-name-an-app-seed-hook
 	 */
 	public function revert(string $set): void {
 		foreach ($this->records(set: $set) as $app => $entry) {
@@ -221,7 +221,7 @@ class ExampleSetSeedHooks {
 	 *
 	 * @return array<string, string>
 	 *
-	 * @spec openspec/changes/example-sets-from-config/specs/example-sets/spec.md#requirement-a-fragment-may-name-an-app-seed-hook
+	 * @spec openspec/specs/example-sets/spec.md#requirement-a-fragment-may-name-an-app-seed-hook
 	 */
 	public static function accounts(array $plan): array {
 		$accounts = [];

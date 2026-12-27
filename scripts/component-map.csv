@@ -6724,7 +6724,6 @@ Search/Service/Reporting/SpreadsheetBytes.php,,Search,,,,,Search
 Service/Edepot/SipPackageFiller.php,,Service,,,,,Compliance
 Service/ExampleSet/ExampleSetChangeTargets.php,,Service,,,,,Configuration
 Service/ExampleSet/ExampleSetAccountsTeardown.php,,Service,,,,,Configuration
-Service/Flow/FlowHopAuditEntry.php,,Service,,,,,Processes
 Service/Object/ObjectCopyReferrers.php,,Service,,,,,Core
 Service/Object/ObjectCopyRelationRows.php,,Service,,,,,Core
 Service/Object/SaveObject/EntityReferenceResolver.php,,Service,,,,,Core

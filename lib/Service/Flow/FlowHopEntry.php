@@ -1,11 +1,7 @@
 <?php
 
 /**
- * FlowHopAuditEntry: the audit entry FlowHopAudit writes for one hop.
- *
- * `changed` carries counts and identifiers only. A step's error text and items
- * can hold values from the run, and the audit trail is append-only; they stay
- * on the step row, which retention can prune.
+ * Builds the audit entry that records one hop of a flow run.
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -34,14 +30,17 @@ use OCA\OpenRegister\Kernel\Contracts\Core\AuditActor;
 use OCA\OpenRegister\Kernel\Contracts\Core\AuditChange;
 use OCA\OpenRegister\Kernel\Contracts\Core\AuditEntry;
 use OCA\OpenRegister\Kernel\Contracts\Core\AuditFlowHop;
-use Symfony\Component\Uid\UuidV4;
+use Symfony\Component\Uid\Uuid;
 
 /**
- * Builds the audit entry for one hop: identifiers and counts, no run values.
+ * The audit entry of a hop: identifiers and counts, no run values.
  *
  * @spec openspec/changes/flow-engine-unification/specs/flow-oversight/spec.md
+ *
+ * @SuppressWarnings(PHPMD.StaticAccess) Uuid::v4 is the id generator every audit writer uses.
  */
-final class FlowHopAuditEntry {
+class FlowHopEntry {
+
 	/**
 	 * The audit entry for a hop.
 	 *
@@ -55,9 +54,9 @@ final class FlowHopAuditEntry {
 	 *
 	 * @spec openspec/changes/flow-engine-unification/specs/flow-oversight/spec.md
 	 */
-	public function of(FlowRun $run, FlowRunStep $step): AuditEntry {
+	public function entryFor(FlowRun $run, FlowRunStep $step): AuditEntry {
 		return new AuditEntry(
-			uuid: (new UuidV4())->toRfc4122(),
+			uuid: Uuid::v4()->toRfc4122(),
 			change: new AuditChange(
 				action: AuditFlowAttributionInterface::ACTION_HOP,
 				changed: $this->summary(run: $run, step: $step),
@@ -69,7 +68,7 @@ final class FlowHopAuditEntry {
 			),
 			flowHop: new AuditFlowHop(run: $run->getUuid(), node: $step->getNodeId(), step: $step->getSequence()),
 		);
-	}//end of()
+	}//end entryFor()
 
 	/**
 	 * What the row says about the hop: identifiers and counts, no run values.

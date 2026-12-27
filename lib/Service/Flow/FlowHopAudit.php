@@ -75,6 +75,13 @@ class FlowHopAudit {
 	private array $decisions = [];
 
 	/**
+	 * Builds the audit entry of a hop.
+	 *
+	 * @var FlowHopEntry
+	 */
+	private readonly FlowHopEntry $entries;
+
+	/**
 	 * Constructor.
 	 *
 	 * @param AuditEntryWriterInterface $audit     Writes the row.
@@ -88,6 +95,7 @@ class FlowHopAudit {
 		private readonly IAppConfig $appConfig,
 		private readonly LoggerInterface $logger,
 	) {
+		$this->entries = new FlowHopEntry();
 	}//end __construct()
 
 	/**
@@ -103,7 +111,7 @@ class FlowHopAudit {
 	public function record(FlowRun $run, FlowRunStep $step): void {
 		try {
 			if ($this->auditsHops(flowId: (string)$run->getFlowId()) === true) {
-				$this->audit->writeAuditEntries(entries: [(new FlowHopAuditEntry())->of(run: $run, step: $step)]);
+				$this->audit->writeAuditEntries(entries: [$this->entries->entryFor(run: $run, step: $step)]);
 			}
 		} catch (Throwable $e) {
 			$this->logger->error(
@@ -155,4 +163,5 @@ class FlowHopAudit {
 			return true;
 		}
 	}//end decide()
+
 }//end class
