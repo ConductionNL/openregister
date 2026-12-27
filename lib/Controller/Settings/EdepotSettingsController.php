@@ -171,13 +171,8 @@ class EdepotSettingsController extends Controller {
 	 */
 	public function updateEdepotSettings(): JSONResponse {
 		try {
-			$params = $this->request->getParams();
-			$invalid = $this->invalidProfile(sipProfile: ($params['sipProfile'] ?? 'default'));
-			if ($invalid !== null) {
-				return $invalid;
-			}
-
-			$invalid = $this->invalidPackageFormat(params: $params);
+			$params  = $this->request->getParams();
+			$invalid = ($this->invalidProfile(sipProfile: ($params['sipProfile'] ?? 'default')) ?? $this->invalidPackageFormat(params: $params));
 			if ($invalid !== null) {
 				return $invalid;
 			}
@@ -256,17 +251,28 @@ class EdepotSettingsController extends Controller {
 			return null;
 		}
 
-		$requested = gettype($params['packageFormat']);
-		if (is_scalar($params['packageFormat']) === true) {
-			$requested = (string)$params['packageFormat'];
-		}
-
+		$requested = self::requestedFormat(format: $params['packageFormat']);
 		$available = implode(', ', self::PACKAGE_FORMATS);
 		return new JSONResponse(
 			data: ['error' => "Invalid package format '{$requested}'. Available: {$available}"],
 			statusCode: 400
 		);
 	}//end invalidPackageFormat()
+
+	/**
+	 * A requested package format as text for an error: the value when scalar, else its type.
+	 *
+	 * @param mixed $format The requested format.
+	 *
+	 * @return string
+	 */
+	private static function requestedFormat(mixed $format): string {
+		if (is_scalar($format) === true) {
+			return (string)$format;
+		}
+
+		return gettype($format);
+	}//end requestedFormat()
 
 	/**
 	 * Save every setting the request carries, skipping masked values so secrets are not overwritten with '***'.
