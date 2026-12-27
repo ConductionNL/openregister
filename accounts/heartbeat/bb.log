@@ -965,3 +965,5 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 2026-12-27T16:57:43Z bb-3 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-27T17:01:03Z bb-8 end ConductionNL/.github#1176 tables #3428 move test (fb73fa6), #3427 repair step (d883cd7)
 - 2026-12-27T17:01:03Z bb-8 run-end 29m reason:other: ladder worked to the end of the time I could use; reviews 3, launchpad#4670 PR, keepiq#2447 split and CI re-run, .github#1176 four slices on the tables fork stories:launchpad#4670,keepiq#2447,keepiq#2652,.github#1176
+2026-12-27T17:05:04Z bb-4 start
+pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
