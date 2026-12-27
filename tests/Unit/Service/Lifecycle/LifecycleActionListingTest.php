@@ -24,6 +24,7 @@ use OCA\OpenRegister\Exception\NotAuthorizedException;
 use OCA\OpenRegister\Service\Lifecycle\LifecycleActionContext;
 use OCA\OpenRegister\Service\Lifecycle\LifecycleActionListing;
 use OCA\OpenRegister\Service\Lifecycle\LifecycleActionProviderRegistry;
+use OCA\OpenRegister\Service\Lifecycle\LifecycleStaticMode;
 use OCA\OpenRegister\Service\Lifecycle\LifecycleWriteBoundary;
 use OCA\OpenRegister\Service\Lifecycle\TransitionDispatch;
 use OCA\OpenRegister\Service\Lifecycle\TransitionEngineParts;
@@ -72,9 +73,18 @@ final class LifecycleActionListingTest extends TestCase {
 			$this->permissions
 		);
 
+		$parts = new TransitionEngineParts(services: $services, loadSchema: static fn (ObjectEntity $object): mixed => null);
+
 		return new LifecycleActionListing(
 			services: $services,
-			parts: new TransitionEngineParts(services: $services, loadSchema: static fn (ObjectEntity $object): mixed => null)
+			parts: $parts,
+			staticMode: new LifecycleStaticMode(
+				words: $parts->words,
+				inputs: $parts->inputs,
+				save: $parts->save,
+				announce: $parts->announcer->announce(...),
+				loadSchema: static fn (ObjectEntity $object): mixed => null
+			)
 		);
 	}
 

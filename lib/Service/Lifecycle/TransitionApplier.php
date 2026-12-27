@@ -30,7 +30,6 @@ use Closure;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Exception\NotAuthorizedException;
-use OCA\OpenRegister\Kernel\Contracts\StringTypedValuesRestorerInterface;
 use RuntimeException;
 
 /**
@@ -52,11 +51,11 @@ final class TransitionApplier {
 	private readonly TransitionSystemRun $systemRun;
 
 	/**
-	 * Puts decoded string-typed values back as text before the save.
+	 * The static mode: the actions a declared `transitions` map offers and the move it applies.
 	 *
-	 * @var StringTypedValuesRestorerInterface|null
+	 * @var LifecycleStaticMode
 	 */
-	private readonly ?StringTypedValuesRestorerInterface $stringTypes;
+	public readonly LifecycleStaticMode $staticMode;
 
 	/**
 	 * Constructor.
@@ -77,7 +76,14 @@ final class TransitionApplier {
 		private readonly Closure $annotationFor
 	) {
 		$platform          = $services->platform;
-		$this->stringTypes = $services->stringTypes;
+		$this->staticMode  = new LifecycleStaticMode(
+			words: $parts->words,
+			inputs: $parts->inputs,
+			save: $parts->save,
+			announce: $parts->announcer->announce(...),
+			loadSchema: $loadSchema,
+			stringTypes: $services->stringTypes
+		);
 		$this->systemRun   = new TransitionSystemRun(
 			writeBoundary: $services->dispatch->writeBoundary,
 			logger: $platform->logger,
@@ -203,39 +209,6 @@ final class TransitionApplier {
 	}//end requireLifecycleAnnotation()
 
 	/**
-	 * The object data with the string-typed values the read decoded put back as text.
-	 *
-	 * The magic-table read decodes a `type: string` value that holds a JSON array or
-	 * object (Core's SchemaTypeConverter::convertString()), so a transition that saved the
-	 * object as read fed that array to validation, which refused the whole transition
-	 * ("should be type 'string or null' but is 'object'"). This is the rule the PATCH
-	 * path applies (ObjectService::patchedBody()): only keys the transition did not
-	 * write are restored, so an input the caller sent keeps its own validation.
-	 * Without a schema (or without the restorer) the data is left as it is, and the refusal stays loud.
-	 *
-	 * @param TransitionRun        $run        The transition: its object as read, the caller's inputs and the lifecycle field.
-	 * @param array<string, mixed> $objectData The data about to be saved.
-	 *
-	 * @return array<string, mixed> The data to save.
-	 *
-	 * @spec openspec/specs/schema-driven-read-coercion/spec.md
-	 */
-	private function withStringTypesRestored(TransitionRun $run, array $objectData): array {
-		$schema = ($this->loadSchema)($run->request->object);
-		if ($schema === null || $this->stringTypes === null) {
-			return $objectData;
-		}
-
-		// The keys this transition writes: the caller's inputs and the lifecycle field.
-		$touched = array_merge((array)$run->request->data, [$run->field() => true]);
-
-		return $this->stringTypes->restoreStringTypedValues(
-			data: $objectData,
-			properties: array_diff_key($schema->getProperties(), $touched)
-		);
-	}//end withStringTypesRestored()
-
-	/**
 	 * Apply a named transition to a subject already resolved and cleared.
 	 *
 	 * @param TransitionRun $run The object, the action, its payload and path, and the lifecycle
@@ -259,7 +232,7 @@ final class TransitionApplier {
 			}
 		}
 
-		return $this->parts->staticMode->apply(run: $run, restore: $this->withStringTypesRestored(...));
+		return $this->staticMode->apply(run: $run);
 	}//end applyToSubject()
 
 	/**

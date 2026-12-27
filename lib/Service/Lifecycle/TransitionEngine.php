@@ -120,12 +120,16 @@ class TransitionEngine implements TransitionEngineInterface {
 			services: $services,
 			loadSchema: fn (ObjectEntity $object): ?Schema => $this->listing->schemaOf(object: $object)
 		);
-		$this->listing = new LifecycleActionListing(services: $services, parts: $this->parts);
 		$this->applier = new TransitionApplier(
 			services: $services,
 			parts: $this->parts,
-			loadSchema: $this->listing->schemaOf(...),
-			annotationFor: $this->listing->annotationFor(...)
+			loadSchema: fn (ObjectEntity $object): ?Schema => $this->listing->schemaOf(object: $object),
+			annotationFor: fn (Schema $schema, ObjectEntity $object): ?array => $this->listing->annotationFor(schema: $schema, object: $object)
+		);
+		$this->listing = new LifecycleActionListing(
+			services: $services,
+			parts: $this->parts,
+			staticMode: $this->applier->staticMode
 		);
 	}//end __construct()
 
@@ -343,7 +347,7 @@ class TransitionEngine implements TransitionEngineInterface {
 			return null;
 		}
 
-		return $this->parts->staticMode->declaredInputs(annotation: $annotation, action: $action);
+		return $this->applier->staticMode->declaredInputs(annotation: $annotation, action: $action);
 	}//end declaredInputs()
 
 	/**

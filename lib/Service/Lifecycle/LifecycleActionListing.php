@@ -59,13 +59,15 @@ final class LifecycleActionListing {
 	 * Constructor.
 	 *
 	 * @param TransitionEngineServices $services The schema catalog, the edge resolver and verdicts, and the session.
-	 * @param TransitionEngineParts    $parts    The subject lookup, the permission ask, the inputs and the modes.
+	 * @param TransitionEngineParts    $parts      The subject lookup, the permission ask, the inputs and the modes.
+	 * @param LifecycleStaticMode      $staticMode The static mode, shared with the apply side.
 	 *
 	 * @spec openspec/specs/object-lifecycle/spec.md
 	 */
 	public function __construct(
 		TransitionEngineServices $services,
-		private readonly TransitionEngineParts $parts
+		private readonly TransitionEngineParts $parts,
+		private readonly LifecycleStaticMode $staticMode
 	) {
 		$dispatch           = $services->dispatch;
 		$this->schemaMapper = $services->subjects->catalog->schemas();
@@ -139,7 +141,7 @@ final class LifecycleActionListing {
 		}
 
 		$data = $object->getObject();
-		$available = $this->parts->staticMode->actions(transitions: $transitions, current: (string)($data[$field] ?? ''));
+		$available = $this->staticMode->actions(transitions: $transitions, current: (string)($data[$field] ?? ''));
 
 		return $this->edges->withVerdicts(annotation: $annotation, available: $available, object: $data);
 	}//end actionsFromAnnotation()

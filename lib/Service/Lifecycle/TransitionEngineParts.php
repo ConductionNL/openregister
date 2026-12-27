@@ -98,13 +98,6 @@ final class TransitionEngineParts {
 	public readonly LifecycleGraphMode $graphMode;
 
 	/**
-	 * The static mode: the actions a declared `transitions` map offers and the move it applies.
-	 *
-	 * @var LifecycleStaticMode
-	 */
-	public readonly LifecycleStaticMode $staticMode;
-
-	/**
 	 * Constructor.
 	 *
 	 * @param TransitionEngineServices $services   The subjects, the dispatch, the platform and the access guard.
@@ -160,6 +153,5 @@ final class TransitionEngineParts {
 			save: $this->save,
 			announce: $announce
 		);
-		$this->staticMode = new LifecycleStaticMode(words: $this->words, inputs: $this->inputs, save: $this->save, announce: $announce);
 	}//end __construct()
 }//end class

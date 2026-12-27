@@ -15,7 +15,9 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Service\Lifecycle;
 
 use OCA\OpenRegister\Db\ObjectEntity;
+use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Exception\InvalidTransitionInputException;
+use OCA\OpenRegister\Kernel\Contracts\StringTypedValuesRestorerInterface;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use OCA\OpenRegister\Service\Lifecycle\LifecycleActionContext;
 use OCA\OpenRegister\Service\Lifecycle\LifecycleActionWords;
@@ -55,7 +57,10 @@ final class LifecycleStaticModeTest extends TestCase {
 		$this->objects   = $this->createMock(ObjectOperationsInterface::class);
 	}
 
-	private function mode(): LifecycleStaticMode {
+	private function mode(?StringTypedValuesRestorerInterface $restorer = null): LifecycleStaticMode {
+		$schema = new Schema();
+		$schema->setProperties(['status' => ['type' => 'string'], 'note' => ['type' => 'string'], 'meta' => ['type' => 'string']]);
+
 		return new LifecycleStaticMode(
 			words: new LifecycleActionWords(l10nFactory: null),
 			inputs: new TransitionInputs(),
@@ -66,7 +71,9 @@ final class LifecycleStaticModeTest extends TestCase {
 			),
 			announce: function (ObjectEntity $object, TransitionMove $move): void {
 				$this->announced[] = $move;
-			}
+			},
+			loadSchema: static fn (ObjectEntity $object): Schema => $schema,
+			stringTypes: $restorer
 		);
 	}
 
@@ -118,12 +125,16 @@ final class LifecycleStaticModeTest extends TestCase {
 				&& $data['title'] === 'Case'))
 			->willReturn($saved);
 
-		$restore = static function (TransitionRun $run, array $data): array {
-			$data['meta'] = json_encode($data['meta']);
-			return $data;
-		};
+		// Only the keys the move did not write go to the restorer: not the input, not the lifecycle field.
+		$restorer = $this->createMock(StringTypedValuesRestorerInterface::class);
+		$restorer->expects($this->once())->method('restoreStringTypedValues')
+			->with(self::anything(), ['meta' => ['type' => 'string']])
+			->willReturnCallback(static function (array $data, array $properties): array {
+				$data['meta'] = json_encode($data['meta']);
+				return $data;
+			});
 
-		self::assertSame($saved, $this->mode()->apply(run: self::moveRun(action: 'take-up', data: ['note' => 'Taken']), restore: $restore));
+		self::assertSame($saved, $this->mode(restorer: $restorer)->apply(run: self::moveRun(action: 'take-up', data: ['note' => 'Taken'])));
 		self::assertCount(1, $this->announced);
 		self::assertSame('take-up', $this->announced[0]->action);
 		self::assertSame('new', $this->announced[0]->from);
@@ -144,7 +155,7 @@ final class LifecycleStaticModeTest extends TestCase {
 			->with(self::callback(static fn (array $data): bool => $data['status'] === 'open'))
 			->willReturn(new ObjectEntity());
 
-		$this->mode()->apply(run: $run, restore: static fn (TransitionRun $run, array $data): array => $data);
+		$this->mode()->apply(run: $run);
 	}
 
 	public function testAnUndeclaredActionIsRefusedWithoutASave(): void {
@@ -152,7 +163,7 @@ final class LifecycleStaticModeTest extends TestCase {
 		$this->expectException(RuntimeException::class);
 		$this->expectExceptionMessage('Transition "broken" is not declared on this schema.');
 
-		$this->mode()->apply(run: self::moveRun(action: 'broken'), restore: static fn (TransitionRun $run, array $data): array => $data);
+		$this->mode()->apply(run: self::moveRun(action: 'broken'));
 	}
 
 	public function testAnActionThatDoesNotLeaveTheCurrentStateIsRefusedWithoutASave(): void {
@@ -160,13 +171,13 @@ final class LifecycleStaticModeTest extends TestCase {
 		$this->expectException(RuntimeException::class);
 		$this->expectExceptionMessage('Transition "reopen" is not allowed from current state "new".');
 
-		$this->mode()->apply(run: self::moveRun(action: 'reopen'), restore: static fn (TransitionRun $run, array $data): array => $data);
+		$this->mode()->apply(run: self::moveRun(action: 'reopen'));
 	}
 
 	public function testAnUndeclaredInputIsRefusedWithoutASave(): void {
 		$this->objects->expects($this->never())->method('saveObject');
 		$this->expectException(InvalidTransitionInputException::class);
 
-		$this->mode()->apply(run: self::moveRun(action: 'close', data: ['note' => 'x']), restore: static fn (TransitionRun $run, array $data): array => $data);
+		$this->mode()->apply(run: self::moveRun(action: 'close', data: ['note' => 'x']));
 	}
 }

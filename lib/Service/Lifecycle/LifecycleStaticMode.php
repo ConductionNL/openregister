@@ -29,6 +29,7 @@ namespace OCA\OpenRegister\Service\Lifecycle;
 use Closure;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Exception\InvalidTransitionInputException;
+use OCA\OpenRegister\Kernel\Contracts\StringTypedValuesRestorerInterface;
 use RuntimeException;
 
 /**
@@ -50,6 +51,8 @@ final class LifecycleStaticMode {
 	 * @param TransitionInputs     $inputs   Publishes a transition's inputs and merges the accepted ones.
 	 * @param TransitionSave       $save     Saves the transitioned data as the acting user.
 	 * @param Closure              $announce Announces a committed move: fn(ObjectEntity, TransitionMove): void.
+	 * @param Closure              $loadSchema  The object's schema, or null: fn(ObjectEntity): ?Schema.
+	 * @param StringTypedValuesRestorerInterface|null $stringTypes Puts decoded string-typed values back as text.
 	 *
 	 * @spec openspec/specs/object-lifecycle/spec.md
 	 */
@@ -57,7 +60,9 @@ final class LifecycleStaticMode {
 		private readonly LifecycleActionWords $words,
 		private readonly TransitionInputs $inputs,
 		private readonly TransitionSave $save,
-		private readonly Closure $announce
+		private readonly Closure $announce,
+		private readonly Closure $loadSchema,
+		private readonly ?StringTypedValuesRestorerInterface $stringTypes=null
 	) {
 	}//end __construct()
 
@@ -107,9 +112,7 @@ final class LifecycleStaticMode {
 	/**
 	 * Apply the declared static transition: write its target state, save, and announce the move.
 	 *
-	 * @param TransitionRun $run     The object, the action, its payload and path, and the lifecycle annotation.
-	 * @param Closure       $restore Puts the string-typed values the read decoded back as text:
-	 *                               fn(TransitionRun, array): array.
+	 * @param TransitionRun $run The object, the action, its payload and path, and the lifecycle annotation.
 	 *
 	 * @return ObjectEntity The saved object after the transition.
 	 *
@@ -118,12 +121,12 @@ final class LifecycleStaticMode {
 	 *
 	 * @spec openspec/specs/object-lifecycle/spec.md
 	 */
-	public function apply(TransitionRun $run, Closure $restore): ObjectEntity {
+	public function apply(TransitionRun $run): ObjectEntity {
 		$spec = self::declared(run: $run);
 		// Read before the save, so `from` is the object's state as the caller saw it.
 		$move = new TransitionMove(action: $run->request->action, from: $run->currentState(), to: (string)($spec['to'] ?? ''));
 
-		$saved = $this->save->save(request: $run->request, objectData: $restore($run, $this->moveData(run: $run, spec: $spec)));
+		$saved = $this->save->save(request: $run->request, objectData: $this->withStringTypesRestored(run: $run, objectData: $this->moveData(run: $run, spec: $spec)));
 		($this->announce)($saved, $move);
 
 		return $saved;
@@ -151,6 +154,40 @@ final class LifecycleStaticMode {
 
 		return $objectData;
 	}//end moveData()
+
+	/**
+	 * The object data with the string-typed values the read decoded put back as text.
+	 *
+	 * The magic-table read decodes a `type: string` value that holds a JSON array or
+	 * object (Core's SchemaTypeConverter::convertString()), so a transition that saved the
+	 * object as read fed that array to validation, which refused the whole transition
+	 * ("should be type 'string or null' but is 'object'"). This is the rule the PATCH
+	 * path applies (ObjectService::patchedBody()): only keys the transition did not
+	 * write are restored, so an input the caller sent keeps its own validation.
+	 * Without a schema (or without the restorer) the data is left as it is, and the refusal stays loud.
+	 *
+	 * @param TransitionRun        $run        The transition: its object as read, the caller's inputs and the lifecycle field.
+	 * @param array<string, mixed> $objectData The data about to be saved.
+	 *
+	 * @return array<string, mixed> The data to save.
+	 *
+	 * @spec openspec/specs/schema-driven-read-coercion/spec.md
+	 */
+	private function withStringTypesRestored(TransitionRun $run, array $objectData): array {
+		$schema = ($this->loadSchema)($run->request->object);
+		if ($schema === null || $this->stringTypes === null) {
+			return $objectData;
+		}
+
+		// The keys this transition writes: the caller's inputs and the lifecycle field.
+		$touched = array_merge((array)$run->request->data, [$run->field() => true]);
+
+		return $this->stringTypes->restoreStringTypedValues(
+			data: $objectData,
+			properties: array_diff_key($schema->getProperties(), $touched)
+		);
+	}//end withStringTypesRestored()
+
 
 	/**
 	 * The declared static transition for the action, refused when the map does not declare it or the object's
