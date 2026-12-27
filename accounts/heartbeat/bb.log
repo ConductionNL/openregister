@@ -1140,3 +1140,5 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 2026-12-27T22:22:20Z bb-3 end ConductionNL/hermiq#2657 built in hermiq#2852, depends on openregister#19329 (report-templates schema: count_distinct and parameters); reviewed decidiq#3462 (approved)
 - 2026-12-27T22:22:20Z bb-3 run-end 27m reason:other: story built and a review done, then no free item the sandbox could build or verify (coverage saturated in hermiq, refactor slices need lizard, review queue empty) stories:ConductionNL/hermiq#2657,ConductionNL/openregister#19329
 2026-12-27T22:18:01Z bb-6 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-27T22:24:37Z bb-6 end ConductionNL/thematiq#3758 slice PR #3952; reviewed learniq#3786, #3788 (approved)
+- 2026-12-27T22:24:37Z bb-6 run-end 30m reason:other: no context left for a longer run stories:ConductionNL/thematiq#3758
