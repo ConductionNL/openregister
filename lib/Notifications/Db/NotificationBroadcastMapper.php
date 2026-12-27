@@ -32,6 +32,7 @@ use OCA\OpenRegister\Notifications\Service\Notification\OutgoingBroadcast;
 use OCP\AppFramework\Db\Entity;
 use OCP\AppFramework\Db\QBMapper;
 use OCP\DB\QueryBuilder\IQueryBuilder;
+use OCP\DB\QueryBuilder\IQueryFunction;
 use OCP\IDBConnection;
 
 /**
@@ -142,18 +143,30 @@ class NotificationBroadcastMapper extends QBMapper {
 			->from($this->getTableName(), 'b')
 			->where($qb->expr()->lte('b.starts_at', $qb->createNamedParameter($moment, IQueryBuilder::PARAM_DATETIME_MUTABLE)))
 			->andWhere($qb->expr()->gte('b.ends_at', $qb->createNamedParameter($moment, IQueryBuilder::PARAM_DATETIME_MUTABLE)))
-			->andWhere(
-				$qb->createFunction(
-					'NOT EXISTS (SELECT 1 FROM `*PREFIX*openregister_notif_bc_receipt` r '
-					. 'WHERE r.`broadcast_uuid` = b.`uuid` AND r.`user_id` = '
-					. (string) $qb->createNamedParameter($userId) . ')'
-				)
-			)
+			->andWhere(self::noReceiptFor(qb: $qb, userId: $userId))
 			->orderBy('b.starts_at', 'ASC');
 
 		return $this->findEntities(query: $qb);
 
 	}//end findUnseenFor()
+
+	/**
+	 * The condition that the user has no receipt for broadcast `b` yet.
+	 *
+	 * @param IQueryBuilder $qb     The query the condition goes into.
+	 * @param string        $userId The user.
+	 *
+	 * @return IQueryFunction The NOT EXISTS condition.
+	 *
+	 * @spec openspec/specs/notificatie-engine/spec.md#requirement-a-broadcast-reaches-every-user-once-recorded-req-nrg-005
+	 */
+	private static function noReceiptFor(IQueryBuilder $qb, string $userId): IQueryFunction {
+		return $qb->createFunction(
+			'NOT EXISTS (SELECT 1 FROM `*PREFIX*openregister_notif_bc_receipt` r '
+			. 'WHERE r.`broadcast_uuid` = b.`uuid` AND r.`user_id` = '
+			. (string) $qb->createNamedParameter($userId) . ')'
+		);
+	}//end noReceiptFor()
 
 	/**
 	 * Delete one broadcast by uuid.
