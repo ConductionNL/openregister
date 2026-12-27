@@ -32,7 +32,6 @@ use OCA\OpenRegister\Service\Lifecycle\TransitionEngineParts;
 use OCA\OpenRegister\Service\Lifecycle\TransitionEngineServices;
 use OCA\OpenRegister\Service\Lifecycle\TransitionPlatform;
 use OCA\OpenRegister\Service\Lifecycle\TransitionSubjects;
-use OCA\OpenRegister\Service\Lifecycle\TransitionSubmission;
 use OCA\OpenRegister\Service\Object\PermissionHandler;
 use OCA\OpenRegister\Service\ObjectService;
 use OCP\EventDispatcher\IEventDispatcher;
@@ -45,6 +44,7 @@ use RuntimeException;
 
 /**
  * @covers \OCA\OpenRegister\Service\Lifecycle\TransitionApplier
+ * @covers \OCA\OpenRegister\Service\Lifecycle\TransitionCommand
  */
 final class TransitionApplierTest extends TestCase {
 	private const LIFECYCLE = ['field' => 'status', 'transitions' => ['close' => ['from' => ['open'], 'to' => 'closed']]];
@@ -89,7 +89,15 @@ final class TransitionApplierTest extends TestCase {
 	}
 
 	private static function close(): TransitionCommand {
-		return new TransitionCommand(objectId: 'o-1', submission: new TransitionSubmission(action: 'close', data: []));
+		return TransitionCommand::of(objectId: 'o-1', action: 'close', data: []);
+	}
+
+	public function testTheNamedConstructorCarriesTheObjectTheActionAndThePayload(): void {
+		$command = TransitionCommand::of(objectId: 'o-2', action: 'take-up', data: ['note' => 'x']);
+
+		self::assertSame('o-2', $command->objectId);
+		self::assertSame('take-up', $command->submission->action);
+		self::assertSame(['note' => 'x'], $command->submission->data);
 	}
 
 	public function testACallerWithoutUpdatePermissionIsRefusedBeforeAnySave(): void {

@@ -110,6 +110,23 @@ final class LifecycleStaticMode {
 	}//end declaredInputs()
 
 	/**
+	 * The values of a payload a transition's declared inputs accept.
+	 *
+	 * @param list<array<string, mixed>> $inputs The transition's declared inputs.
+	 * @param array<string, mixed>       $data   The caller's payload.
+	 * @param string                     $action The action, for the refusal message.
+	 *
+	 * @return array<string, mixed> The accepted field => value pairs.
+	 *
+	 * @throws InvalidTransitionInputException When the payload holds an undeclared key or misses a required one.
+	 *
+	 * @spec openspec/specs/object-lifecycle/spec.md
+	 */
+	public function acceptInputs(array $inputs, array $data, string $action): array {
+		return $this->inputs->accept(inputs: $inputs, submission: new TransitionSubmission(action: $action, data: $data));
+	}//end acceptInputs()
+
+	/**
 	 * Apply the declared static transition: write its target state, save, and announce the move.
 	 *
 	 * @param TransitionRun $run The object, the action, its payload and path, and the lifecycle annotation.

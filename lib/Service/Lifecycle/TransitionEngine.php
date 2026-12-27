@@ -179,7 +179,7 @@ class TransitionEngine implements TransitionEngineInterface {
 		// named move before any automatic move that followed from it. Leaving
 		// the OUTERMOST boundary drains, so the entity answered here is the one
 		// the last automatic move produced, when there was one.
-		$command = new TransitionCommand(objectId: $objectId, submission: new TransitionSubmission(action: $action, data: $data));
+		$command = TransitionCommand::of(objectId: $objectId, action: $action, data: $data);
 		$move = fn (): ObjectEntity => $this->writeBoundary->around(
 			write: fn (): ObjectEntity => $this->applier->apply(command: $command)
 		);
@@ -238,7 +238,7 @@ class TransitionEngine implements TransitionEngineInterface {
 	 * @spec openspec/specs/object-lifecycle/spec.md
 	 */
 	public function transitionAsSystem(string $objectId, string $action, string $app, array $data = []): ObjectEntity {
-		$command = new TransitionCommand(objectId: $objectId, submission: new TransitionSubmission(action: $action, data: $data));
+		$command = TransitionCommand::of(objectId: $objectId, action: $action, data: $data);
 		return $this->transitionApprovedBy(command: $command, app: $app);
 	}//end transitionAsSystem()
 
@@ -382,7 +382,7 @@ class TransitionEngine implements TransitionEngineInterface {
 	 * @spec openspec/specs/object-lifecycle/spec.md#requirement-a-transition-may-declare-inputs-bounding-the-payload-it-accepts
 	 */
 	public function resolveTransitionInputs(array $inputs, array $data, string $action): array {
-		return $this->parts->inputs->accept(inputs: $inputs, submission: new TransitionSubmission(action: $action, data: $data));
+		return $this->applier->staticMode->acceptInputs(inputs: $inputs, data: $data, action: $action);
 	}//end resolveTransitionInputs()
 
 

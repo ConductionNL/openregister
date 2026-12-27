@@ -180,4 +180,12 @@ final class LifecycleStaticModeTest extends TestCase {
 
 		$this->mode()->apply(run: self::moveRun(action: 'close', data: ['note' => 'x']));
 	}
+
+	public function testAcceptedInputsAreTheDeclaredOnesAndAnUndeclaredKeyIsRefused(): void {
+		$inputs = [['field' => 'note', 'required' => true]];
+
+		self::assertSame(['note' => 'Taken'], $this->mode()->acceptInputs(inputs: $inputs, data: ['note' => 'Taken'], action: 'take-up'));
+		$this->expectException(InvalidTransitionInputException::class);
+		$this->mode()->acceptInputs(inputs: $inputs, data: ['note' => 'Taken', 'other' => 'x'], action: 'take-up');
+	}
 }
