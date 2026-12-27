@@ -981,7 +981,7 @@
   "lib/Lifecycle/LifecycleGuardInterface.php",
   "lib/Lifecycle/LifecycleInputsInterface.php",
   "lib/Listener/CoreListenerRegistrar.php",
-  "lib/Listener/ListenerRegistrar.php",
+  "lib/Listener/ListenerBootstrap.php",
   "lib/Listener/NotificationsAnnotationInstallListener.php",
   "lib/Listener/NotifyPushBatchInterface.php",
   "lib/Listener/PresencePushInterface.php",
@@ -1324,13 +1324,13 @@
  "exposed_loc": {
   "Compliance": 638,
   "Configuration": 121,
-  "Core": 17326,
+  "Core": 17228,
   "Files": 264,
-  "Integrations": 2056,
-  "Kernel": 14147,
+  "Integrations": 2031,
+  "Kernel": 14161,
   "Notifications": 894,
   "Platform": 0,
-  "Processes": 615,
+  "Processes": 364,
   "Search": 346
  },
  "kernel_files": [
@@ -2134,7 +2134,7 @@
   "lib/Support/RouteUrlTemplate.php",
   "lib/Support/UnknownFilterKeys.php"
  ],
- "kernel_loc": 16992,
- "total_loc": 599445,
+ "kernel_loc": 17006,
+ "total_loc": 603741,
  "violation_degree": 0.0018
 }
