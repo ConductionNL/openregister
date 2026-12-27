@@ -697,3 +697,5 @@ pat-check jc as=juanclaude-conduction verdict=NO-GRAPHQL
 pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
 2026-12-27T04:00:00Z jc-6 start
 pat-check jc as=juanclaude-conduction verdict=NO-GRAPHQL write=WRITE
+2026-12-27T03:59:07Z jc-5 end ConductionNL/launchpad#4814 approved; decidiq#3325 review claimed then unclaimed (post blocked by safety check, diff only partly read)
+2026-12-27T03:59:07Z jc-5 run-end 8m reason:other: auto-mode classifier refused the decidiq#3325 review post; stopped stories:ConductionNL/launchpad#4814
