@@ -386,10 +386,12 @@ class CredentialBrokerFieldUpdateTest extends TestCase {
 		$this->vault = ['alice|cred-1' => '{"a":1}'];
 		$proxy = ['identifier' => 'proxied', 'baseUrl' => 'https://api.example.invalid', 'allowRules' => []];
 		$tokenSet = self::injectOnly() + ['kind' => 'oauth2-token-set'];
+		$vaultConnection = self::injectOnly() + ['kind' => 'outside-vault'];
 		$cases = [
 			[self::injectOnly(), 'pipelinq'],
 			[$proxy, 'integriq'],
 			[$tokenSet, 'integriq'],
+			[$vaultConnection, 'integriq'],
 		];
 
 		$refused = 0;
@@ -404,7 +406,7 @@ class CredentialBrokerFieldUpdateTest extends TestCase {
 			}
 		}
 
-		$this->assertSame(3, $refused);
+		$this->assertSame(4, $refused);
 		$this->assertSame(['alice|cred-1' => '{"a":1}'], $this->vault);
 	}
 

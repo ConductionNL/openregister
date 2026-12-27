@@ -187,7 +187,7 @@ final class ObjectWriteLifecycleImport {
 	 *
 	 * @return string|null
 	 */
-	private function targetState(ObjectWritePlan $plan, ObjectWriteItem $item): ?string {
+	private function targetState(ObjectWritePlan $plan, ObjectWriteItem $item): string|null {
 		$annotation = (($plan->schema->getConfiguration() ?? [])['x-openregister-lifecycle'] ?? null);
 		if (is_array($annotation) === false || $item->matched === null) {
 			return null;
@@ -195,12 +195,26 @@ final class ObjectWriteLifecycleImport {
 
 		$field = (string)($annotation['field'] ?? 'status');
 		$target = ($item->payload[$field] ?? null);
-		if (is_string($target) === false || trim($target) === '' || $target === ($item->matched->getObject()[$field] ?? null)) {
+		if (self::isNewState(target: $target, current: ($item->matched->getObject()[$field] ?? null)) === false) {
 			return null;
 		}
 
 		return $target;
 	}//end targetState()
+
+	/**
+	 * Whether the payload names a state, and one other than the object's current state.
+	 *
+	 * @param mixed $target  The state field's value in the payload.
+	 * @param mixed $current The state field's value on the matched object.
+	 *
+	 * @return bool True when the target is a non-empty string that differs from the current state.
+	 *
+	 * @psalm-assert-if-true string $target
+	 */
+	private static function isNewState(mixed $target, mixed $current): bool {
+		return is_string($target) === true && trim($target) !== '' && $target !== $current;
+	}//end isNewState()
 
 	/**
 	 * The reason recorded on the audit row: the flow and the run that imported the state.

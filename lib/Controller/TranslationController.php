@@ -381,25 +381,25 @@ class TranslationController extends Controller {
 			properties: $translation->properties
 		);
 
-		return new JSONResponse(['uuid' => $uuid] + $this->translatedBody(translation: $translation, result: $result));
+		return new JSONResponse(['uuid' => $uuid] + self::outcome(translation: $translation, result: $result));
 	}//end translateLoaded()
 
 	/**
-	 * The languages and the outcome of one object's translation, for the response.
+	 * The languages of a translation and what it translated and skipped.
 	 *
-	 * @param BulkTranslation      $translation The languages and the properties.
-	 * @param array<string, mixed> $result      The bulk service's result, with `translated` and `skipped`.
+	 * @param BulkTranslation                                                            $translation The languages and the properties.
+	 * @param array{skipped: array<string, string>, translated: array<string, string>} $result      The bulk service's result.
 	 *
-	 * @return array{from: string, to: string, translated: mixed, skipped: mixed}
+	 * @return array{from: string|null, to: string|null, translated: array<string, string>, skipped: array<string, string>}
 	 */
-	private function translatedBody(BulkTranslation $translation, array $result): array {
+	private static function outcome(BulkTranslation $translation, array $result): array {
 		return [
 			'from' => $translation->from,
 			'to' => $translation->to,
 			'translated' => $result['translated'],
 			'skipped' => $result['skipped'],
 		];
-	}//end translatedBody()
+	}//end outcome()
 
 	/**
 	 * Load an object by UUID; returns null when not found.
