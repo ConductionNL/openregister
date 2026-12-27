@@ -37,7 +37,6 @@ use OCA\OpenRegister\Exception\NotAuthorizedException;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use OCP\IUser;
 use OCP\IUserSession;
-use OCP\L10N\IFactory;
 use InvalidArgumentException;
 use OCA\OpenRegister\Service\Object\PermissionAsk;
 use Psr\Log\LoggerInterface;
@@ -113,18 +112,11 @@ class TransitionEngine implements TransitionEngineInterface {
 	private readonly LoggerInterface $logger;
 
 	/**
-	 * Resolves the reader's language for per-language action labels.
+	 * The schema's own words for a declared action, in the reader's language.
 	 *
-	 * @var IFactory|null
+	 * @var LifecycleActionWords
 	 */
-	private readonly ?IFactory $l10nFactory;
-
-	/**
-	 * Resolves a string-or-per-language-map action label to the reader's text.
-	 *
-	 * @var LifecycleLabelText
-	 */
-	private readonly LifecycleLabelText $labelText;
+	private readonly LifecycleActionWords $actionWords;
 
 	/**
 	 * The path rules of the `inputs` allowlist.
@@ -200,7 +192,7 @@ class TransitionEngine implements TransitionEngineInterface {
 		$this->schemaMapper = $subjects->catalog->schemas();
 		$this->userSession = $platform->userSession;
 		$this->logger = $platform->logger;
-		$this->l10nFactory = $platform->l10nFactory;
+		$this->actionWords = new LifecycleActionWords(l10nFactory: $platform->l10nFactory);
 		$this->inputPaths = new TransitionInputPaths();
 		$this->writeBoundary = $dispatch->writeBoundary;
 		$this->providerMove = new LifecycleProviderMove(
@@ -212,7 +204,6 @@ class TransitionEngine implements TransitionEngineInterface {
 		$this->edgeResolver = $dispatch->edgeResolver;
 		$this->edgeVerdicts = $dispatch->edgeVerdicts;
 		$this->graphMoves = new GraphMoveCatalogue();
-		$this->labelText = new LifecycleLabelText();
 		$this->announcer = $this->announcerFor(services: $services);
 	}//end __construct()
 
@@ -1034,7 +1025,7 @@ class TransitionEngine implements TransitionEngineInterface {
 	 * @spec openspec/specs/object-lifecycle/spec.md
 	 */
 	private function staticActions(array $transitions, string $currentValue): array {
-		$language  = (string)($this->l10nFactory?->findLanguage(appId: 'openregister') ?? '');
+		$language  = $this->actionWords->language();
 		$available = [];
 		foreach ($transitions as $action => $spec) {
 			if (is_array($spec) === false) {
@@ -1106,13 +1097,13 @@ class TransitionEngine implements TransitionEngineInterface {
 		$item = [
 			'to' => (string)($spec['to'] ?? ''),
 			'requires' => self::declaredRequires(spec: $spec),
-			'description' => $this->declaredDescription(spec: $spec, language: $language),
+			'description' => $this->actionWords->description(spec: $spec, language: $language),
 			'inputs' => $this->publishedInputs(inputs: (array)($spec['inputs'] ?? [])),
 		];
 
 		// The schema's own words for the action ("Take up", "Close"): the
 		// menu shows this, never the action key.
-		$label = $this->labelText->resolve(value: ($spec['label'] ?? null), language: $language);
+		$label = $this->actionWords->label(spec: $spec, language: $language);
 		if ($label !== '') {
 			$item['label'] = $label;
 		}
@@ -1134,22 +1125,6 @@ class TransitionEngine implements TransitionEngineInterface {
 
 		return (string)$spec['requires'];
 	}//end declaredRequires()
-
-	/**
-	 * A static transition's description in the reader's language, null when it declares none.
-	 *
-	 * @param array<string, mixed> $spec     The transition's declaration.
-	 * @param string               $language The reader's language.
-	 *
-	 * @return string|null
-	 */
-	private function declaredDescription(array $spec, string $language): ?string {
-		if (isset($spec['description']) === false) {
-			return null;
-		}
-
-		return $this->labelText->resolve(value: $spec['description'], language: $language);
-	}//end declaredDescription()
 
 	/**
 	 * In edges mode, each listed move its guard refuses the reader comes back blocked with the guard's message.
