@@ -6,7 +6,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * @spec openspec/changes/archive/2026-12-24-flow-token-semantics/specs/flow-token-semantics/spec.md
+ * @spec openspec/specs/flow-token-semantics/spec.md
  */
 
 declare(strict_types=1);
@@ -90,6 +90,13 @@ class PinPerArrivalMergesTest extends TestCase {
 		return new PinPerArrivalMerges($container, $config);
 	}//end step()
 
+	/**
+	 * The first run pins only the flow that has a merge and sets the flag.
+	 *
+	 * @spec openspec/specs/flow-token-semantics/spec.md#scenario-the-first-upgrade-pins-a-later-one-does-not
+	 *
+	 * @return void
+	 */
 	public function testItPinsTheMergesOfStoredFlowsOnceAndSetsTheFlag(): void {
 		$written = [];
 		$flags   = [];
@@ -102,6 +109,13 @@ class PinPerArrivalMergesTest extends TestCase {
 		$this->assertSame([['openregister', PinPerArrivalMerges::DONE_FLAG, 'yes']], $flags);
 	}//end testItPinsTheMergesOfStoredFlowsOnceAndSetsTheFlag()
 
+	/**
+	 * A run after the flag is set writes no flow.
+	 *
+	 * @spec openspec/specs/flow-token-semantics/spec.md#scenario-the-first-upgrade-pins-a-later-one-does-not
+	 *
+	 * @return void
+	 */
 	public function testASecondUpgradeLeavesFlowsSavedSinceAlone(): void {
 		$written = [];
 		$flags   = [];

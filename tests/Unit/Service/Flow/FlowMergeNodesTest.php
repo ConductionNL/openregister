@@ -6,7 +6,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * @spec openspec/changes/archive/2026-12-24-flow-token-semantics/specs/flow-token-semantics/spec.md
+ * @spec openspec/specs/flow-token-semantics/spec.md
  */
 
 declare(strict_types=1);
@@ -89,6 +89,13 @@ class FlowMergeNodesTest extends TestCase {
 		$this->assertSame([], $merges->branchesInto(flow: $flow, fromNode: 'start'), 'no merge after start');
 	}//end testTheBranchIsTheEdgeLabelOrTheSourceNode()
 
+	/**
+	 * The preflight warns about an aggregate behind a per-arrival merge.
+	 *
+	 * @spec openspec/specs/flow-token-semantics/spec.md#scenario-the-preflight-names-a-stream-consuming-step-after-a-per-arrival-merge
+	 *
+	 * @return void
+	 */
 	public function testAPerArrivalMergeBeforeAStreamConsumerIsWarnedAbout(): void {
 		$merges  = new FlowMergeNodes();
 		$flow    = self::flow(meet: ['id' => 'meet', 'type' => 'pass', 'merge' => 'each']);

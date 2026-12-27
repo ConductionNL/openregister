@@ -6,7 +6,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * @spec openspec/changes/archive/2026-12-24-flow-token-semantics/specs/flow-token-semantics/spec.md
+ * @spec openspec/specs/flow-token-semantics/spec.md
  */
 
 declare(strict_types=1);
@@ -105,6 +105,13 @@ class FlowBranchRecordingTest extends TestCase {
 		$this->assertSame(['source', 'register'], $merged[0]['json']['side']);
 	}//end testAJoinWritesTheBranchFieldForPassedOnAndMergedRecords()
 
+	/**
+	 * An anti-join without a side field splits its items on the recorded branch.
+	 *
+	 * @spec openspec/specs/flow-token-semantics/spec.md#scenario-an-anti-join-after-a-merge-needs-no-side-field
+	 *
+	 * @return void
+	 */
 	public function testAnAntiJoinWithoutASideFieldSplitsOnTheBranch(): void {
 		$antiJoin = new AntiJoinNode($this->l10n, $this->createMock(IURLGenerator::class));
 		$config   = ['leftKey' => 'k', 'rightValue' => 'stored'];
@@ -130,6 +137,13 @@ class FlowBranchRecordingTest extends TestCase {
 		$this->assertSame(['c'], array_column(array_column($out, 'json'), 'k'));
 	}//end testAnAntiJoinWithASideFieldStillReadsTheRecord()
 
+	/**
+	 * A firing takes one token per stream on its place, and at least one.
+	 *
+	 * @spec openspec/specs/flow-token-semantics/spec.md#scenario-arrivals-merged-into-one-firing-leave-no-token-behind
+	 *
+	 * @return void
+	 */
 	public function testAFiringTakesAtLeastOneTokenAndEveryFoldedOne(): void {
 		$firing = new FlowFiring(streamId: 's', transition: 'm', froms: ['m'], taken: ['after']);
 

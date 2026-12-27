@@ -10,7 +10,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * @spec openspec/changes/archive/2026-12-24-flow-token-semantics/specs/flow-token-semantics/spec.md
+ * @spec openspec/specs/flow-token-semantics/spec.md
  */
 
 declare(strict_types=1);
@@ -95,6 +95,9 @@ class FlowTokenSemanticsEndToEndTest extends TestCase {
 	/**
 	 * An aggregate where two branches meet fires once, with both branches.
 	 *
+	 * @spec openspec/specs/flow-token-semantics/spec.md#scenario-an-aggregate-after-a-merge-sees-every-branch-once
+	 * @spec openspec/specs/flow-token-semantics/spec.md#scenario-the-harness-reads-back-what-a-stored-run-wrote
+	 *
 	 * @return void
 	 */
 	public function testAnAggregateAfterAMergeSeesEveryBranchOnce(): void {
@@ -117,6 +120,8 @@ class FlowTokenSemanticsEndToEndTest extends TestCase {
 	/**
 	 * `merge: each` keeps firing per arriving branch, for flows that rely on it.
 	 *
+	 * @spec openspec/specs/flow-token-semantics/spec.md#scenario-a-per-arrival-merge-keeps-the-older-rule
+	 *
 	 * @return void
 	 */
 	public function testAPerArrivalMergeStillFiresOncePerBranch(): void {
@@ -135,6 +140,8 @@ class FlowTokenSemanticsEndToEndTest extends TestCase {
 	/**
 	 * Two branches that arrive before the merge fires leave no token behind,
 	 * so nothing after the merge fires again with 0 items, under either rule.
+	 *
+	 * @spec openspec/specs/flow-token-semantics/spec.md#scenario-arrivals-merged-into-one-firing-leave-no-token-behind
 	 *
 	 * @return void
 	 */
@@ -159,6 +166,8 @@ class FlowTokenSemanticsEndToEndTest extends TestCase {
 
 	/**
 	 * A merge waits for a branch that parks, and fires once it comes back.
+	 *
+	 * @spec openspec/specs/flow-token-semantics/spec.md#scenario-a-merge-waits-for-a-parked-branch
 	 *
 	 * @return void
 	 */
@@ -186,6 +195,8 @@ class FlowTokenSemanticsEndToEndTest extends TestCase {
 
 	/**
 	 * A route that tags items for two declared exits sends each exit its items.
+	 *
+	 * @spec openspec/specs/flow-token-semantics/spec.md#scenario-items-for-two-exits-reach-both
 	 *
 	 * @return void
 	 */
@@ -228,6 +239,8 @@ class FlowTokenSemanticsEndToEndTest extends TestCase {
 	/**
 	 * A merge after a route that took one branch does not wait for the other.
 	 *
+	 * @spec openspec/specs/flow-token-semantics/spec.md#scenario-a-merge-does-not-wait-for-a-branch-a-route-did-not-take
+	 *
 	 * @return void
 	 */
 	public function testAMergeDoesNotWaitForABranchARouteDidNotTake(): void {
@@ -265,6 +278,8 @@ class FlowTokenSemanticsEndToEndTest extends TestCase {
 	/**
 	 * A merge records each item's branch, so an anti-join needs no side field.
 	 *
+	 * @spec openspec/specs/flow-token-semantics/spec.md#scenario-an-anti-join-after-a-merge-needs-no-side-field
+	 *
 	 * @return void
 	 */
 	public function testAnAntiJoinReadsTheBranchTheMergeRecorded(): void {
@@ -287,6 +302,8 @@ class FlowTokenSemanticsEndToEndTest extends TestCase {
 
 	/**
 	 * An edge `branch` label names the branch, and `branchField` writes it.
+	 *
+	 * @spec openspec/specs/flow-token-semantics/spec.md#scenario-an-edge-label-names-the-branch
 	 *
 	 * @return void
 	 */
