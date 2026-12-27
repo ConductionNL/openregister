@@ -71,21 +71,29 @@ class FlowCalendarWorker extends TimedJob {
 	 */
 	#[\Override]
 	protected function run($argument): void {
-		try {
-			$queued = $this->calendar->fireDue(now: $this->time->getDateTime());
-		} catch (Throwable $e) {
-			$this->logger->error(
-				message: '[FlowCalendarWorker] Calendar tick failed: ' . $e->getMessage(),
-				context: ['file' => __FILE__, 'line' => __LINE__]
-			);
-			return;
-		}
-
-		if ($queued !== []) {
+		$queued = $this->fireDue();
+		if ($queued !== null && $queued !== []) {
 			$this->logger->info(
 				message: '[FlowCalendarWorker] Queued ' . count($queued) . ' calendar flow run(s)',
 				context: ['file' => __FILE__, 'line' => __LINE__, 'runs' => $queued]
 			);
 		}
 	}//end run()
+
+	/**
+	 * Fire the calendar triggers that are due now; null, logged, when the tick fails.
+	 *
+	 * @return array<mixed>|null The queued runs, or null when the tick failed.
+	 */
+	private function fireDue(): ?array {
+		try {
+			return $this->calendar->fireDue(now: $this->time->getDateTime());
+		} catch (Throwable $e) {
+			$this->logger->error(
+				message: '[FlowCalendarWorker] Calendar tick failed: ' . $e->getMessage(),
+				context: ['file' => __FILE__, 'line' => __LINE__]
+			);
+			return null;
+		}
+	}//end fireDue()
 }//end class

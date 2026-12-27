@@ -108,6 +108,18 @@ class ImportPreviewRunner extends QueuedJob {
 			return;
 		}
 
+		$this->runTracked(preview: $preview, argument: $argument);
+	}//end run()
+
+	/**
+	 * Run the preview or commit phase between the tracker's open and close; a failure is closed on the tracker and logged.
+	 *
+	 * @param ImportPreview $preview  The preview the phase works on.
+	 * @param mixed         $argument The job argument.
+	 *
+	 * @return void
+	 */
+	private function runTracked(ImportPreview $preview, mixed $argument): void {
 		$this->services->tracker?->open(preview: $preview, commit: $this->phase(argument: $argument) === self::PHASE_COMMIT);
 
 		try {
@@ -117,7 +129,7 @@ class ImportPreviewRunner extends QueuedJob {
 			$this->services->tracker?->close(preview: $preview, failure: $exception);
 			$this->logFailure(argument: $argument, exception: $exception);
 		}
-	}//end run()
+	}//end runTracked()
 
 	/**
 	 * Write a confirmed whole base as the administrator who confirmed it.
@@ -139,14 +151,26 @@ class ImportPreviewRunner extends QueuedJob {
 			return;
 		}
 
-		$user = $this->base->userManager?->get((string) $job['startedBy']);
-		$this->base->userSession?->setUser($user);
-		try {
-			$this->base->baseRun->run(job: $job, user: $user);
-		} finally {
-			$this->base->userSession?->setUser(null);
-		}
+		$this->runBaseAsStarter(base: $this->base, job: $job);
 	}//end runBase()
+
+	/**
+	 * Run a base import job signed in as the administrator who started it, and sign out afterwards.
+	 *
+	 * @param BaseImportJobServices $base The services that write the base.
+	 * @param array<string, mixed>  $job  The runnable job.
+	 *
+	 * @return void
+	 */
+	private function runBaseAsStarter(BaseImportJobServices $base, array $job): void {
+		$user = $base->userManager?->get((string) $job['startedBy']);
+		$base->userSession?->setUser($user);
+		try {
+			$base->baseRun->run(job: $job, user: $user);
+		} finally {
+			$base->userSession?->setUser(null);
+		}
+	}//end runBaseAsStarter()
 
 	/**
 	 * The preview named by the job argument, or null when it is missing or gone.
