@@ -24,6 +24,8 @@ namespace OCA\OpenRegister\Files;
 
 use OCA\OpenRegister\Kernel\Contracts\BasePatternSetInterface;
 use OCA\OpenRegister\Service\File\AntivirusScannerAdapter;
+use OCA\OpenRegister\Service\File\FileLifecycleHandlers;
+use OCA\OpenRegister\Service\FileActionHandlersInterface;
 use OCA\OpenRegister\Service\File\AntivirusScannerInterface;
 use OCA\OpenRegister\Service\File\UploadMalwareCheck;
 use OCA\OpenRegister\Kernel\Contracts\UploadMalwareCheckInterface;
@@ -145,6 +147,7 @@ final class FilesRegistrar
         DocumentProcessingHandlerInterface::class => DocumentProcessingHandler::class,
         EntityMentionDecisionsInterface::class    => EntityRelationMapperInterface::class,
         TextEntityDetectorInterface::class        => EntityRecognitionHandler::class,
+        FileActionHandlersInterface::class        => FileLifecycleHandlers::class,
         FileAccountInterface::class               => FileOwnershipHandler::class,
         FileAuditHandlerInterface::class          => FileAuditHandler::class,
         FileMapperInterface::class                => FileMapper::class,
