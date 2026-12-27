@@ -5628,6 +5628,8 @@ Controller/Support/EndpointsControllerServices.php,,Controller,,,,,Integrations
 Controller/Support/HandoffControllerServices.php,,Controller,,,,,Integrations
 Controller/Support/IntegrationsControllerServices.php,,Controller,,,,,Integrations
 Controller/Support/ObjectIntegrationsControllerServices.php,,Controller,,,,,Integrations
+Controller/Support/IntegrationProviderCalls.php,,Controller,,,,,Integrations
+Controller/Support/ObjectIntegrationGuard.php,,Controller,,,,,Integrations
 Controller/Support/ObjectIntegrationsDomain.php,,Controller,,,,,Integrations
 Controller/Support/ContactLinkActions.php,,Controller,,,,,Integrations
 Controller/Support/ObjectIntegrationsServicesBuilder.php,,Controller,,,,,Integrations
