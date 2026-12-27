@@ -784,3 +784,6 @@ pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present
 - 2026-12-27T10:17:27Z jc-3 run-end 39m reason:context-full-or-time (45-minute budget reached, review queue empty) stories:ConductionNL/thematiq#3757,ConductionNL/dossiq#10354
 - 2026-12-27T10:28:05Z jc-6 run-end 34m reason:context-full stories:ConductionNL/decidiq#3237
 2026-12-27T10:38:36Z jc-3 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-27T10:31:59Z jc-2 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-27T10:38:45Z jc-2 end ConductionNL/stackiq#3028 PR #3263 sync factories split
+- 2026-12-27T10:38:45Z jc-2 run-end 17m reason:other: scheduled run stopped after one slice stories:ConductionNL/stackiq#3028
