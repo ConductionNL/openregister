@@ -97,12 +97,23 @@ class BreakGlassController extends Controller {
 		} catch (DoesNotExistException $e) {
 			return new JSONResponse(['message' => 'Object not found'], Http::STATUS_NOT_FOUND);
 		} catch (Throwable $e) {
-			$this->logger->error(
-				message: '[BreakGlassController] Could not take emergency access: ' . $e->getMessage(),
-				context: ['file' => __FILE__, 'line' => __LINE__, 'exception' => $e]
-			);
-
-			return new JSONResponse(['message' => 'Could not take emergency access'], Http::STATUS_INTERNAL_SERVER_ERROR);
+			return $this->failed(error: $e);
 		}//end try
 	}//end take()
+
+	/**
+	 * Log an unexpected failure to take emergency access and answer 500.
+	 *
+	 * @param Throwable $error The failure.
+	 *
+	 * @return JSONResponse The 500 answer.
+	 */
+	private function failed(Throwable $error): JSONResponse {
+		$this->logger->error(
+			message: '[BreakGlassController] Could not take emergency access: ' . $error->getMessage(),
+			context: ['file' => __FILE__, 'line' => __LINE__, 'exception' => $error]
+		);
+
+		return new JSONResponse(['message' => 'Could not take emergency access'], Http::STATUS_INTERNAL_SERVER_ERROR);
+	}//end failed()
 }//end class

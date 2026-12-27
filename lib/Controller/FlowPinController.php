@@ -93,6 +93,17 @@ class FlowPinController extends Controller {
 			return new JSONResponse(['error' => sprintf('You do not have the "%s" right.', self::UPDATE_RIGHT)], Http::STATUS_FORBIDDEN);
 		}
 
+		return $this->updatedPins(id: $id);
+	}//end update()
+
+	/**
+	 * Store the posted pins on a flow's draft and answer them, or why they were not stored.
+	 *
+	 * @param string $id The flow's uuid.
+	 *
+	 * @return JSONResponse The flow's id and pins; 404 for no such flow, 403 when it may not be edited, 400 for bad pins.
+	 */
+	private function updatedPins(string $id): JSONResponse {
 		try {
 			$flow = $this->flows->updatePins(uuid: $id, pins: $this->request->getParam('pins'));
 		} catch (DoesNotExistException $e) {
@@ -104,5 +115,5 @@ class FlowPinController extends Controller {
 		}
 
 		return new JSONResponse(['id' => $flow->getUuid(), 'pins' => (object)($flow->getPins() ?? [])]);
-	}//end update()
+	}//end updatedPins()
 }//end class
