@@ -178,6 +178,27 @@ final class FlowCodeTestControllerTest extends TestCase {
 		$this->assertSame(400, $this->controller()->test()->getStatus());
 	}
 
+	public function testExactlyTheMaximumNumberOfItemsIsAccepted(): void {
+		$items      = array_fill(0, FlowCodeTestController::MAX_ITEMS, ['a' => 1]);
+		$this->body = ['source' => 'return item;', 'items' => $items];
+		$this->runner->method('isAvailable')->willReturn(true);
+		$this->runner->expects($this->once())->method('run')->with(
+			$this->callback(static fn (CodeRun $run): bool => count($run->items) === FlowCodeTestController::MAX_ITEMS)
+		)->willReturn(new CodeRunAnswer(items: [], logs: [], durationMs: 1));
+
+		$this->assertSame(200, $this->controller()->test()->getStatus());
+	}
+
+	public function testAnEmptyObjectIsAUsableSampleItem(): void {
+		$this->body = ['source' => 'return item;', 'items' => [[]]];
+		$this->runner->method('isAvailable')->willReturn(true);
+		$this->runner->expects($this->once())->method('run')->with(
+			$this->callback(static fn (CodeRun $run): bool => $run->items === [['json' => []]])
+		)->willReturn(new CodeRunAnswer(items: [], logs: [], durationMs: 1));
+
+		$this->assertSame(200, $this->controller()->test()->getStatus());
+	}
+
 	/**
 	 * @return array<string, array{0: mixed}>
 	 */
