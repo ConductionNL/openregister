@@ -413,7 +413,7 @@
   "lib/Service/BulkTranslationService.php -> lib/Service/BulkTranslationServiceInterface.php",
   "lib/Service/Calculation/ReferenceTenantGuard.php -> lib/Db/OrganisationMapperInterface.php",
   "lib/Service/Calculation/ReferenceTenantGuard.php -> lib/Service/DeclaredPair.php",
-  "lib/Service/Calculation/ReferenceTenantGuard.php -> lib/Service/SharedMasterDataService.php",
+  "lib/Service/Calculation/ReferenceTenantGuard.php -> lib/Service/SharedMasterDataServiceInterface.php",
   "lib/Service/Calculation/ReferencedCalculationRefresher.php -> lib/Db/SchemaCatalogInterface.php",
   "lib/Service/Calculation/TemporalSweep/TemporalSchemaScan.php -> lib/Db/SchemaCatalogInterface.php",
   "lib/Service/Config/BundleCrossingGuard.php -> lib/Service/Rbac/CrossOrganisationMarkerChange.php",
