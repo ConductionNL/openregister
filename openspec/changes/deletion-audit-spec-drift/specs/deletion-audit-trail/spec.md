@@ -33,3 +33,47 @@ Soft-deleted objects MUST have a configurable retention period after which they 
 - **THEN** the system MUST reject the setting with 400 and a message naming the ten-year minimum
 - **AND** the stored retention MUST stay as it was, so the minimum retention for government records is enforced per Archiefwet 1995
 - @e2e exclude covered by tests/Unit/Service/Settings/GovernmentRetentionFloorTest.php and tests/Unit/Controller/Settings/ConfigurationSettingsControllerUpdatesTest.php::testARetentionUnderTheGovernmentFloorAnswers400 (phpunit)
+
+### Requirement: Schema-teardown cascade MUST audit every object before hard-deleting it
+
+Each object of a schema deleted with the cascade disposition (`DELETE /api/schemas/{id}?deleteObjects=true`) SHALL produce its **own** AuditTrail entry, capturing the object's complete state, written **before** the row is removed.
+A single summary entry for the whole cascade SHALL NOT be sufficient.
+
+Audit entries MUST be written through `AuditTrailMapper`, unsealed; ADR-003 Rule 1 makes the
+seal sweep (`AuditSealJob` through `AuditHashService::sealUnsealed()`) the only thing that sets
+their SHA-256 hash chain. Entries MUST be written **inside** the same transaction
+that deletes the rows and the schema, so that a rollback discards the entries and a committed
+entry always implies a genuinely deleted object.
+
+Audit entries survive the teardown: they live in `openregister_audit_trail`, which is a
+separate table and is **not** dropped with the magic table. The deleted objects therefore
+remain reconstructible from the audit trail after the schema is gone.
+
+#### Scenario: Each cascaded object produces its own audit entry
+- **GIVEN** schema `Cow` has 3 objects
+- **WHEN** the schema is deleted with `?deleteObjects=true`
+- **THEN** 3 AuditTrail entries are created, one per object, each containing the full
+  pre-deletion snapshot of that object
+- **AND** each entry carries `action: schema.cascade_delete`, the object's `objectUuid`,
+  `changed.triggeredBy: schema_deletion`, `changed.cascadeContext.triggerSchema` set to the
+  deleted schema's slug, and `user` set to the actor who initiated the schema deletion
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test named after this scenario; asserted by phpunit:Service\SchemaDeletionServiceTest::testEachCascadedObjectProducesItsOwnAuditEntryWithSnapshot
+
+#### Scenario: Audit entries are hash-chained
+- **WHEN** cascade audit entries are written
+- **THEN** each entry is inserted once, without a `hash`, per ADR-003 Rule 1
+- **AND** the next seal sweep chains it from the chain head and sets its `hash`, after which `verifyChain()` reports it as verified, not skipped
+- @e2e exclude covered by tests/Unit/Db/AuditTrailMapperCascadeDeleteRowTest.php::testACascadeTaggedDeleteIsOneRowWrittenOnce (written unsealed) and tests/Unit/Service/AuditHashSealRowsTest.php::testSealRowsChainsFromGenesisAndUpdatesOnce (the sweep chains it) (phpunit)
+
+#### Scenario: Rollback discards the audit entries with the objects
+- **GIVEN** a cascade delete is in progress and audit entries have been written
+- **WHEN** the row deletion or the schema deletion subsequently fails
+- **THEN** the transaction rolls back and no audit entry for the cascade remains
+- **AND** the objects and the schema are unchanged
+- @e2e exclude behaviour with no screen of its own, asserted by phpunit:Service\SchemaDeletionServiceTest::testPhaseOneFailureRollsEverythingBack (the audit entry is written between beginTransaction and rollBack, never committed, and the table is not dropped)
+
+#### Scenario: Objects remain reconstructible after the table is dropped
+- **GIVEN** schema `Cow` was cascade-deleted and its magic table dropped
+- **WHEN** the audit trail is queried for the cascade
+- **THEN** the full pre-deletion snapshot of every deleted object is still retrievable
+- @e2e exclude covered by tests/Unit/Service/SchemaDeletionServiceTest.php::testEachCascadedObjectProducesItsOwnAuditEntryWithSnapshot (phpunit)

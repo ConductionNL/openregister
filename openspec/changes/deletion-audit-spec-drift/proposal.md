@@ -16,3 +16,8 @@ Six scenarios in `deletion-audit-trail` describe behaviour the code does not hav
 - `lib/Service/Settings/GovernmentRetentionFloor.php` (new), `ObjectRetentionHandler`, `ConfigurationSettingsController::updateRetentionSettings`.
 - Spec `deletion-audit-trail`.
 - ADRs followed: ADR-003 (immutable hash-chained audit trail), ADR-022 (OpenRegister owns retention and audit), ADR-105 (controllers translate a service's refusal into a response).
+
+## Notes for the remaining work
+
+- **Purge.** No job purges expired soft-deleted rows today; the only permanent delete is `deleted#destroy` (`DeletedController::performDestruction`), which writes the destruction record through `DeletedDestructionSteps::scopeAndRecordDestruction()` before `objectEntityMapper->delete()`. The purge job should reuse those steps per row (so archival refusals, legal holds and destruction scopes apply the same way), select rows whose `purgeDate` has passed in bounded batches, run under the system actor, and write a `system.purge` audit row per purged object before the delete. A refused row stays and is reported, never skipped silently.
+- **Erasure.** The three erasure scenarios need a `gdpr.pseudonymized` action on audit rows that replaces the data subject's personal data in a deletion entry's snapshot while keeping the deleting actor, and that is refused while the record is under legal hold (`ArchivalRetentionGuard`, retention wins over erasure).
