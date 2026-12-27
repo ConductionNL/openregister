@@ -308,3 +308,6 @@
 2026-12-27T03:44:41Z ag-8 end ConductionNL/learniq#3697 reviewed, APPROVE
 2026-12-27T03:44:41Z ag-8 end ConductionNL/keepiq#2442 ConductionNL/shillinq#4220 QUESTION posted, status:needs-ruben; ConductionNL/hydra#860 back to in-review (built by openregister#16492)
 - 2026-12-27T03:44:41Z ag-8 run-end 36m reason:other: wrapped up after a sixth slice PR, review queue empty stories:ConductionNL/shillinq#4500,ConductionNL/opencatalogi#3887,ConductionNL/opencatalogi#3888,ConductionNL/stackiq#3223,ConductionNL/openregister#16961,ConductionNL/learniq#3697,ConductionNL/keepiq#2442,ConductionNL/shillinq#4220,ConductionNL/hydra#860
+2026-12-27T04:10:16Z ag-8 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
+2026-12-27T04:10:16Z ag-8 budget-stop n/a/98
+- 2026-12-27T04:10:16Z ag-8 run-end 6m reason:other: budget-stop, account week at 98% (USAGE 04:07Z) stories:
