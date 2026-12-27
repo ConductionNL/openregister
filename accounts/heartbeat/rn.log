@@ -692,3 +692,6 @@ pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=prese
 pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-27T21:52:08Z rn-2 end ConductionNL/.github#1205 integriq#5577 built; hermiq#2604 slices #2848 #2849 #2850; .github#1289 approved
 - 2026-12-27T21:52:08Z rn-2 run-end 11m reason:other: stopped early, no further work started stories:ConductionNL/.github#1205,ConductionNL/hermiq#2604
+2026-12-27T21:51:40Z rn-8 end ConductionNL/shillinq#4347 PR #4821 open (CII + PDF/A-3 conformance job); reviews: learniq#3778, launchpad#4960, openregister#19287 approved
+2026-12-27T21:47:48Z rn-3 start
+pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
