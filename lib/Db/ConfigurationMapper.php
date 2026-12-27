@@ -587,23 +587,18 @@ class ConfigurationMapper extends QBMapper implements ConfigurationMapperInterfa
 	 */
 	#[\Override]
 	public function findAll(
-		?int $limit = null,
-		?int $offset = null,
-		?array $filters = [],
-		?array $searchConditions = [],
-		?array $searchParams = [],
+		int|null $limit = null,
+		int|null $offset = null,
+		array|null $filters = [],
+		array|null $searchConditions = [],
+		array|null $searchParams = [],
 		bool $_multitenancy = true,
 	): array {
 		$qb = $this->listingQuery(
 			query: new ListQuery(limit: $limit ?? ListQuery::UNBOUNDED, offset: $offset, filters: $filters ?? []),
 			_multitenancy: $_multitenancy
 		);
-		if (empty($searchConditions) === false) {
-			$qb->andWhere('(' . implode(' OR ', $searchConditions) . ')');
-			foreach ($searchParams ?? [] as $param => $value) {
-				$qb->setParameter($param, $value);
-			}
-		}
+		(new SearchConditions(conditions: $searchConditions ?? [], params: $searchParams ?? []))->applyTo(qb: $qb);
 
 		return $this->findEntities(query: $qb);
 	}//end findAll()
