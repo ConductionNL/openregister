@@ -89,7 +89,8 @@ class OrganisationMergeChain {
 			$current = $next;
 		}
 
-		return $this->stopMergeResolution(reason: 'exceeded the hop limit', context: ['organisation' => $organisationUuid, 'at' => $current]);
+		// The last hop named a successor it never loaded; hand back the last verified uuid.
+		return $this->stopMergeResolution(reason: 'exceeded the hop limit', context: ['organisation' => $organisationUuid, 'at' => $verified]);
 	}//end resolve()
 
 	/**

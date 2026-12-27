@@ -669,7 +669,8 @@ class OrganisationMapperBehaviourTest extends TestCase {
 
 		$this->logger = $this->createMock(LoggerInterface::class);
 		$this->logger->expects($this->once())->method('warning')->with('Organisation merge chain exceeded the hop limit; stopping resolution');
-		$this->assertSame('n16', $this->mapper($rows)->resolveMergeTarget('n0'));
+		// n16 is named by n15 but never loaded: the walk ends on n15, the last verified uuid.
+		$this->assertSame('n15', $this->mapper($rows)->resolveMergeTarget('n0'));
 	}
 
 	public function testFindByUuidFollowingMergeLoadsTheSuccessor(): void {
