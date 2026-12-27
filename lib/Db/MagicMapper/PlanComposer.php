@@ -64,7 +64,7 @@ final class PlanComposer {
 	 *
 	 * @var PlanSources
 	 */
-	private readonly PlanSources $sources;
+	private PlanSources $sources;
 
 	/**
 	 * Constructor.

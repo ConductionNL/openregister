@@ -117,7 +117,7 @@ final class ScanColumns {
 	 */
 	private function propertiesByColumn(Schema $schema): array {
 		$byColumn = [];
-		foreach (array_keys($schema->getProperties() ?? []) as $property) {
+		foreach (array_keys($schema->getProperties()) as $property) {
 			$byColumn[$this->sanitizeColumnName(name: $property)] = (string) $property;
 		}
 

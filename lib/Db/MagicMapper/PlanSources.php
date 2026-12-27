@@ -44,14 +44,14 @@ final class PlanSources {
 	 *
 	 * @var PlanJoins
 	 */
-	private readonly PlanJoins $joins;
+	private PlanJoins $joins;
 
 	/**
 	 * Compiles unions, extends and inline rows.
 	 *
 	 * @var PlanSetSources
 	 */
-	private readonly PlanSetSources $sets;
+	private PlanSetSources $sets;
 
 	/**
 	 * Constructor.
