@@ -125,11 +125,7 @@ class UrlFileSource {
 	 */
 	public function remember(int $fileId, FetchedFile $fetched): bool {
 		try {
-			$metadata = $this->metadataManager->getMetadata($fileId, true);
-			$metadata->setString(self::KEY_SOURCE_URL, $fetched->sourceUrl);
-			$metadata->setString(self::KEY_FETCHED_AT, $fetched->fetchedAt);
-			$metadata->setString(self::KEY_SHA256, $fetched->sha256);
-			$this->metadataManager->saveMetadata($metadata);
+			$this->storeSource(fileId: $fileId, fetched: $fetched);
 			return true;
 		} catch (\Throwable $error) {
 			$this->logger->warning(
@@ -139,6 +135,22 @@ class UrlFileSource {
 			return false;
 		}
 	}//end remember()
+
+	/**
+	 * Write the source URL, fetch time and checksum into the file's metadata.
+	 *
+	 * @param int         $fileId  The file id.
+	 * @param FetchedFile $fetched What was fetched.
+	 *
+	 * @return void
+	 */
+	private function storeSource(int $fileId, FetchedFile $fetched): void {
+		$metadata = $this->metadataManager->getMetadata($fileId, true);
+		$metadata->setString(self::KEY_SOURCE_URL, $fetched->sourceUrl);
+		$metadata->setString(self::KEY_FETCHED_AT, $fetched->fetchedAt);
+		$metadata->setString(self::KEY_SHA256, $fetched->sha256);
+		$this->metadataManager->saveMetadata($metadata);
+	}//end storeSource()
 
 	/**
 	 * The instance's upload ceiling in bytes: the lower of PHP's
