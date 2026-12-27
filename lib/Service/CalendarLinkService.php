@@ -267,9 +267,7 @@ class CalendarLinkService implements CalendarLinkServiceInterface, ObjectCalenda
 	 */
 	private function createEventFor(LinkTarget $target, array $eventData): array {
 		$event = $this->calendarEventService->createEvent(
-			registerId: $target->registerId,
-			schemaId: $target->schemaId(),
-			objectUuid: $target->objectUuid,
+			target: $target,
 			objectTitle: (string)($eventData['objectTitle'] ?? $target->objectUuid),
 			data: $eventData
 		);
