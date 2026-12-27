@@ -307,16 +307,42 @@ final class NotificationTriggerMatcher {
 			return false;
 		}
 
+		$read = [
+			'actual' => ($data[$field] ?? null),
+			'type'   => ($types[$field] ?? self::filterValueType(filter: $filter)),
+		];
+
+		return self::operatorMatches(filter: $filter, read: $read);
+	}//end createdFilterMatches()
+
+	/**
+	 * The type of a filter's own value: its `value`, else its first listed value.
+	 *
+	 * @param array<string, mixed> $filter The `trigger.filter` sub-document.
+	 *
+	 * @return string The comparison type.
+	 */
+	private static function filterValueType(array $filter): string {
+		return (new FilterValueComparison())->typeOf(value: ($filter['value'] ?? ($filter['values'][0] ?? null)));
+	}//end filterValueType()
+
+	/**
+	 * Whether the object's value satisfies the filter's operator: equals (the
+	 * default), in or notIn.
+	 *
+	 * @param array<string, mixed>                $filter The `trigger.filter` sub-document.
+	 * @param array{actual: mixed, type: string} $read   The object's value and the type both sides are read as.
+	 *
+	 * @return bool
+	 */
+	private static function operatorMatches(array $filter, array $read): bool {
 		$operator = (string) ($filter['operator'] ?? 'equals');
-		$compare = new FilterValueComparison();
-		$type = ($types[$field] ?? $compare->typeOf(value: ($filter['value'] ?? ($filter['values'][0] ?? null))));
-		$actual = ($data[$field] ?? null);
-		if ($operator === 'in' || $operator === 'notIn') {
-			return self::membershipMatches(values: ($filter['values'] ?? []), within: ($operator === 'in'), actual: $actual, type: $type);
+		if (in_array($operator, ['in', 'notIn'], true) === true) {
+			return self::membershipMatches(values: ($filter['values'] ?? []), within: ($operator === 'in'), actual: $read['actual'], type: $read['type']);
 		}
 
-		return $compare->same(actual: $actual, expected: ($filter['value'] ?? ''), type: $type);
-	}//end createdFilterMatches()
+		return (new FilterValueComparison())->same(actual: $read['actual'], expected: ($filter['value'] ?? ''), type: $read['type']);
+	}//end operatorMatches()
 
 	/**
 	 * Whether a value is in (or, for notIn, absent from) a filter's values.

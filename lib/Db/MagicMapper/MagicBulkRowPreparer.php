@@ -260,19 +260,39 @@ class MagicBulkRowPreparer {
 	private function displayColumns(array $object, bool $managedSlug=false): array {
 		$selfData = self::selfDataOf(object: $object);
 
-		$columns = [];
-		$columns['_name'] = MagicRowMetadata::displayName(value: $selfData['name'] ?? $object['name'] ?? null);
-		$columns['_description'] = $selfData['description'] ?? $object['description'] ?? null;
-		$columns['_summary'] = $selfData['summary'] ?? $object['summary'] ?? null;
-		$columns['_image'] = $selfData['image'] ?? $object['image'] ?? null;
+		$values   = self::metadataValues(object: $object, keys: ['name', 'description', 'summary', 'image', 'uri']);
+
+		$columns = ['_name' => MagicRowMetadata::displayName(value: $values['name'])];
+		foreach (['description', 'summary', 'image'] as $key) {
+			$columns['_'.$key] = $values[$key];
+		}
+
 		$columns['_slug'] = match ($managedSlug) {
 			true => MagicBulkUpsertSql::managedRowSlug(selfData: $selfData, object: $object),
 			false => MagicBulkUpsertSql::rowSlug(selfData: $selfData, object: $object),
 		};
-		$columns['_uri'] = $selfData['uri'] ?? $object['uri'] ?? null;
+		$columns['_uri']  = $values['uri'];
 
 		return $columns;
 	}//end displayColumns()
+
+	/**
+	 * Display values by name: each from the metadata block, else from the object, else null.
+	 *
+	 * @param array<string, mixed> $object The raw object payload.
+	 * @param array<int, string>   $keys   The values' names.
+	 *
+	 * @return array<string, mixed> The values by name.
+	 */
+	private static function metadataValues(array $object, array $keys): array {
+		$selfData = self::selfDataOf(object: $object);
+		$values   = [];
+		foreach ($keys as $key) {
+			$values[$key] = ($selfData[$key] ?? $object[$key] ?? null);
+		}
+
+		return $values;
+	}//end metadataValues()
 
 	/**
 	 * The metadata block of an object: its non-null `@self`, or the object itself.

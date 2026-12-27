@@ -133,18 +133,23 @@ final class SchemaJson {
 	 * @return array<string, mixed>
 	 */
 	private function ownership(array $fields): array {
-		return [
-			'updated' => ($fields['updated'] ?? null)?->format('c'),
-			'created' => ($fields['created'] ?? null)?->format('c'),
-			'maxDepth' => ($fields['maxDepth'] ?? null),
-			'owner' => ($fields['owner'] ?? null),
-			'application' => ($fields['application'] ?? null),
-			'organisation' => ($fields['organisation'] ?? null),
-			'groups' => ($fields['groups'] ?? null),
-			'authorization' => ($fields['authorization'] ?? null),
-			'sharedWith' => ($fields['sharedWith'] ?? []),
-			'deleted' => ($fields['deleted'] ?? null)?->format('c'),
+		$ownership = [];
+		$names     = [
+			'updated', 'created', 'maxDepth', 'owner', 'application', 'organisation',
+			'groups', 'authorization', 'sharedWith', 'deleted',
 		];
+		foreach ($names as $name) {
+			$ownership[$name] = ($fields[$name] ?? null);
+		}
+
+		// The dates as ISO 8601; sharedWith is a list even when unset.
+		foreach (['updated', 'created', 'deleted'] as $date) {
+			$ownership[$date] = $ownership[$date]?->format('c');
+		}
+
+		$ownership['sharedWith'] = ($ownership['sharedWith'] ?? []);
+
+		return $ownership;
 	}//end ownership()
 
 	/**
