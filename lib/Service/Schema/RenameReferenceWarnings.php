@@ -83,24 +83,36 @@ class RenameReferenceWarnings {
 		$warnings = [];
 		foreach ($renamed as $rename) {
 			foreach ($documents as $document) {
-				$paths = self::pathsNaming(value: $document['content'], name: $rename['name']);
-				if ($paths === []) {
-					continue;
-				}
-
-				$warnings[] = [
-					'kind' => $document['kind'],
-					'id' => $document['id'],
-					'name' => $document['name'],
-					'names' => $rename['name'],
-					'op' => $rename['op'],
-					'paths' => $paths,
-				];
+				$warnings[] = self::warningOf(rename: $rename, document: $document);
 			}
 		}
 
-		return $warnings;
+		return array_values(array_filter($warnings));
 	}//end forPlan()
+
+	/**
+	 * The warning for a document whose content still names a renamed or removed name; null when it does not.
+	 *
+	 * @param array<string, mixed> $rename   The rename: its name and its op.
+	 * @param array<string, mixed> $document The naming document: kind, id, name and content.
+	 *
+	 * @return array<string, mixed>|null
+	 */
+	private static function warningOf(array $rename, array $document): ?array {
+		$paths = self::pathsNaming(value: $document['content'], name: $rename['name']);
+		if ($paths === []) {
+			return null;
+		}
+
+		return [
+			'kind' => $document['kind'],
+			'id' => $document['id'],
+			'name' => $document['name'],
+			'names' => $rename['name'],
+			'op' => $rename['op'],
+			'paths' => $paths,
+		];
+	}//end warningOf()
 
 	/**
 	 * The old names a plan renames: the `from` of every `rename` and `renameSchema` step.

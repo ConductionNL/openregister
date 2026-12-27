@@ -305,17 +305,29 @@ final class MassValidationRun {
 
 		$this->tables = [];
 		foreach ($this->objectMapper->getAllRegisterSchemaPairs() as $pair) {
-			$query = [
-				'@self' => ['register' => (int)$pair['registerId'], 'schema' => (int)$pair['schemaId']],
-				'_rbac' => false,
-				'_multitenancy' => false,
-			];
-			$count = $this->objectMapper->countSearchObjects(query: $query, _activeOrgUuid: null, _rbac: false, _multitenancy: false);
-			$this->tables[] = ['query' => $query, 'count' => $count];
+			$this->tables[] = $this->tableFor(pair: $pair);
 		}
 
 		return $this->tables;
 	}//end tables()
+
+	/**
+	 * The unscoped query for one register/schema table and its object count.
+	 *
+	 * @param array<string, mixed> $pair The register and schema ids.
+	 *
+	 * @return array{query: array<string, mixed>, count: int} The table.
+	 */
+	private function tableFor(array $pair): array {
+		$query = [
+			'@self' => ['register' => (int)$pair['registerId'], 'schema' => (int)$pair['schemaId']],
+			'_rbac' => false,
+			'_multitenancy' => false,
+		];
+		$count = $this->objectMapper->countSearchObjects(query: $query, _activeOrgUuid: null, _rbac: false, _multitenancy: false);
+
+		return ['query' => $query, 'count' => $count];
+	}//end tableFor()
 
 	/**
 	 * The objects at a run-wide offset, read table by table in the order of tables().
