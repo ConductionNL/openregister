@@ -701,3 +701,5 @@ pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present
 pat-check jc as=juanclaude-conduction verdict=NO-GRAPHQL write=WRITE
 2026-12-27T03:59:07Z jc-5 end ConductionNL/launchpad#4814 approved; decidiq#3325 review claimed then unclaimed (post blocked by safety check, diff only partly read)
 2026-12-27T03:59:07Z jc-5 run-end 8m reason:other: auto-mode classifier refused the decidiq#3325 review post; stopped stories:ConductionNL/launchpad#4814
+- 2026-12-27T04:04:59Z jc-3 end ConductionNL/pipelinq#5957 PRs #5956 #5958 #5959 #5960 #5961 #5965 (unit tests for QuoteExpiryJob, ClientVcardController, EventCancellation, LeadBackfillSave, HandoverNodeShell, BearerJsonPost); buildiq#2700 (app-composition-bindings scenario); reviewed approve: pipelinq#5912 #5913 #5914, keepiq#2555, opencatalogi#3974, integriq#5423, larpinq#1499
+- 2026-12-27T04:04:59Z jc-3 run-end 35m reason:other: review queue empty, remaining untested pipelinq A-M files are value carriers; own red PRs openregister#16887/16888/17230 wait on main fixes #17875/#17444 stories:ConductionNL/pipelinq#5957,ConductionNL/pipelinq#5728,ConductionNL/buildiq#2605
