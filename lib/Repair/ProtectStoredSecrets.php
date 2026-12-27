@@ -132,22 +132,38 @@ class ProtectStoredSecrets implements IRepairStep {
 	private function sealConsumerConfigurations(): int {
 		$sealed = 0;
 		foreach ($this->rows(table: 'openregister_consumers', columns: ['id', 'authorization_configuration']) as $row) {
-			$configuration = json_decode((string)($row['authorization_configuration'] ?? ''), true);
-			if (is_array($configuration) === false) {
+			$sealedJson = $this->sealedConfiguration(stored: ($row['authorization_configuration'] ?? null));
+			if ($sealedJson === null) {
 				continue;
 			}
 
-			$protected = $this->secrets->sealConfiguration(configuration: $configuration);
-			if ($protected === $configuration) {
-				continue;
-			}
-
-			$this->updateRow(table: 'openregister_consumers', id: (int)$row['id'], values: ['authorization_configuration' => json_encode($protected)]);
+			$this->updateRow(table: 'openregister_consumers', id: (int)$row['id'], values: ['authorization_configuration' => $sealedJson]);
 			$sealed++;
 		}
 
 		return $sealed;
 	}//end sealConsumerConfigurations()
+
+	/**
+	 * A stored consumer configuration with its secret values sealed, as JSON.
+	 *
+	 * @param mixed $stored The stored JSON.
+	 *
+	 * @return string|null The sealed JSON, or null when it is no configuration or holds nothing in clear.
+	 */
+	private function sealedConfiguration(mixed $stored): ?string {
+		$configuration = json_decode((string)($stored ?? ''), true);
+		if (is_array($configuration) === false) {
+			return null;
+		}
+
+		$protected = $this->secrets->sealConfiguration(configuration: $configuration);
+		if ($protected === $configuration) {
+			return null;
+		}
+
+		return json_encode($protected);
+	}//end sealedConfiguration()
 
 	/**
 	 * Replace every feed token still stored in clear by its hash, and give a never-expiring one the default lifetime.
@@ -158,14 +174,9 @@ class ProtectStoredSecrets implements IRepairStep {
 		$hashed = 0;
 		$expiry = $this->defaultExpiry();
 		foreach ($this->rows(table: 'openregister_calendar_feeds', columns: ['id', 'token', 'expires_at']) as $row) {
-			$token = (string)$row['token'];
-			if (self::isStoredForm(token: $token) === true) {
+			$values = self::hashedFeedValues(row: $row, expiry: $expiry);
+			if ($values === null) {
 				continue;
-			}
-
-			$values = ['token' => hash('sha256', $token)];
-			if ($row['expires_at'] === null && $expiry !== null) {
-				$values['expires_at'] = $expiry;
 			}
 
 			$this->updateRow(table: 'openregister_calendar_feeds', id: (int)$row['id'], values: $values);
@@ -174,6 +185,29 @@ class ProtectStoredSecrets implements IRepairStep {
 
 		return $hashed;
 	}//end hashFeedTokens()
+
+	/**
+	 * The new values of a feed whose token is still in clear: the token's hash, and the default
+	 * expiry when the feed never expires.
+	 *
+	 * @param array<string, mixed> $row    The feed's id, token and expiry.
+	 * @param string|null          $expiry The default expiry, or null for none.
+	 *
+	 * @return array<string, string>|null The values, or null when the token is already stored hashed.
+	 */
+	private static function hashedFeedValues(array $row, ?string $expiry): ?array {
+		$token = (string)$row['token'];
+		if (self::isStoredForm(token: $token) === true) {
+			return null;
+		}
+
+		$values = ['token' => hash('sha256', $token)];
+		if ($row['expires_at'] === null && $expiry !== null) {
+			$values['expires_at'] = $expiry;
+		}
+
+		return $values;
+	}//end hashedFeedValues()
 
 	/**
 	 * Whether a stored feed token is already a SHA-256 hex digest (a minted token is 43 characters).
