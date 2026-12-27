@@ -121,15 +121,48 @@ class ExpiredDeletionPurgeTest extends TestCase {
 	}//end testARefusedRowStaysAndSaysWhy()
 
 	/**
+	 * The sweep reads the whole bin without read rules, purges the due row, keeps the others and names the refused one.
+	 *
+	 * @return void
+	 */
+	public function testTheSweepPurgesTheDueRowsAndReportsTheRefusedOnes(): void {
+		$due     = self::deleted(purgeDate: '2026-12-01T00:00:00+00:00', uuid: 'due');
+		$ahead   = self::deleted(purgeDate: '2027-02-01T00:00:00+00:00', uuid: 'ahead');
+		$held    = self::deleted(purgeDate: '2026-12-02T00:00:00+00:00', uuid: 'held');
+		$objects = $this->createMock(originalClassName: MagicMapper::class);
+		$objects->expects($this->once())->method('findDeletedPageAcrossAllMagicTables')
+			->with(200, 0, false, false)
+			->willReturn(['objects' => [$due, $ahead, $held], 'total' => 3]);
+		$objects->expects($this->once())->method('delete')->with($due)->willReturn($due);
+
+		$destruction = $this->createMock(originalClassName: ObjectDestructionInterface::class);
+		$refusal     = new DestructionRefusedException(rule: 'legal-hold', reason: 'under legal hold');
+		$destruction->method('destructionRefusal')->willReturnMap([[$due, null, null], [$held, null, $refusal]]);
+		$destruction->method('destroyScope')->willReturn([]);
+		$destruction->method('recordDestruction')->willReturn([]);
+
+		$report = (new ExpiredDeletionPurge(
+			destruction: $destruction,
+			auditTrail: $this->createMock(originalClassName: ChangeWriterInterface::class),
+			objects: $objects
+		))->sweep(now: new DateTimeImmutable('2026-12-27T00:00:00+00:00'));
+
+		$this->assertSame(expected: 1, actual: $report['purged']);
+		$this->assertSame(expected: ['held'], actual: array_keys($report['refused']));
+		$this->assertStringContainsString(needle: 'under legal hold', haystack: $report['refused']['held']);
+	}//end testTheSweepPurgesTheDueRowsAndReportsTheRefusedOnes()
+
+	/**
 	 * A soft-deleted row with the given purge date.
 	 *
 	 * @param string $purgeDate The purge date.
+	 * @param string $uuid      The row's uuid.
 	 *
 	 * @return ObjectEntity
 	 */
-	private static function deleted(string $purgeDate): ObjectEntity {
+	private static function deleted(string $purgeDate, string $uuid = 'obj-1'): ObjectEntity {
 		$object = new ObjectEntity();
-		$object->setUuid('obj-1');
+		$object->setUuid($uuid);
 		$object->setDeleted(['deleted' => '2026-11-01T00:00:00+00:00', 'purgeDate' => $purgeDate]);
 
 		return $object;

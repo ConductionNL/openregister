@@ -77,3 +77,36 @@ remain reconstructible from the audit trail after the schema is gone.
 - **WHEN** the audit trail is queried for the cascade
 - **THEN** the full pre-deletion snapshot of every deleted object is still retrievable
 - @e2e exclude covered by tests/Unit/Service/SchemaDeletionServiceTest.php::testEachCascadedObjectProducesItsOwnAuditEntryWithSnapshot (phpunit)
+
+### Requirement: Permanent deletion (purge) MUST require prior soft delete and authorization
+
+Objects MUST only be permanently deletable (hard delete) after they have been soft-deleted. The `DeletedController::destroy()` endpoint MUST verify the object is in soft-deleted state before allowing permanent removal. Admin-only access SHOULD be enforced for permanent deletion.
+
+#### Scenario: Permanently delete a soft-deleted object
+- **GIVEN** object `melding-1` is soft-deleted (has `deleted` metadata)
+- **WHEN** `DELETE /api/deleted/melding-1` is called by an authenticated user
+- **THEN** `DeletedController::destroy()` MUST verify that `$object->getDeleted()` is non-null
+- **AND** `MagicMapper::delete()` MUST physically remove the object from the database
+- **AND** the response MUST return `{"success": true, "message": "Object permanently deleted"}`
+- @e2e exclude covered by tests/Unit/Controller/DeletedControllerTest.php::testDestroySuccess (phpunit)
+
+#### Scenario: Reject permanent deletion of non-deleted object
+@e2e exclude an HTTP contract (400 on DELETE /api/deleted/{id} of a non-deleted object) with no screen of its own; asserted by PHPUnit
+- **GIVEN** object `melding-2` exists but is NOT soft-deleted
+- **WHEN** `DELETE /api/deleted/melding-2` is called
+- **THEN** the response MUST return HTTP 400 with `{"error": "Object is not deleted"}`
+
+#### Scenario: Permanently delete multiple objects in bulk
+- **GIVEN** objects `melding-1`, `melding-2`, and `melding-3` are soft-deleted
+- **WHEN** `DELETE /api/deleted` is called with body `{"ids": ["melding-1", "melding-2", "melding-3"]}`
+- **THEN** `DeletedController::destroyMultiple()` MUST permanently delete all three
+- **AND** the response MUST include `{"deleted": 3, "failed": 0, "notFound": 0}`
+- @e2e exclude covered by tests/Unit/Controller/DeletedControllerTest.php::testDestroyMultipleSuccess (phpunit)
+
+#### Scenario: Automated purge of expired soft-deleted objects
+- **GIVEN** 10 soft-deleted objects have `purgeDate` before today's date
+- **WHEN** the scheduled purge background job runs
+- **THEN** all 10 objects MUST be permanently deleted from the database
+- **AND** an audit trail entry MUST be created for each purged object with action `system.purge`, after its destruction record and before the row is deleted
+- **AND** a row the destruction refusals stop (destroy right, retention clocks, legal hold) MUST stay, and the run MUST report it
+- @e2e exclude a daily background job with no screen; covered by tests/Unit/Service/Deletion/ExpiredDeletionPurgeTest.php and tests/Unit/BackgroundJob/ExpiredDeletionPurgeJobTest.php (phpunit)

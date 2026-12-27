@@ -29,6 +29,7 @@ use Exception;
 use OCA\OpenRegister\Db\MagicMapper;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Schema;
+use OCA\OpenRegister\Db\SchemaMapper;
 use OCA\OpenRegister\Kernel\Contracts\Core\Audit\ChangeWriterInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\ObjectDestructionInterface;
 
@@ -56,16 +57,23 @@ class ExpiredDeletionPurge {
 	public const DESTRUCTION_RULE = 'retention-purge';
 
 	/**
+	 * Rows read per page of the bin.
+	 */
+	public const PAGE_SIZE = 200;
+
+	/**
 	 * Constructor.
 	 *
 	 * @param ObjectDestructionInterface $destruction The refusals, the scope and the destruction record.
 	 * @param ChangeWriterInterface      $auditTrail  Writes the system.purge row.
-	 * @param MagicMapper                $objects     Deletes the row.
+	 * @param MagicMapper                $objects     Reads the deleted rows and deletes a purged one.
+	 * @param SchemaMapper|null          $schemas     Resolves a row's schema for the refusals and the scope.
 	 */
 	public function __construct(
 		private readonly ObjectDestructionInterface $destruction,
 		private readonly ChangeWriterInterface $auditTrail,
 		private readonly MagicMapper $objects,
+		private readonly ?SchemaMapper $schemas = null,
 	) {
 	}//end __construct()
 
@@ -132,4 +140,62 @@ class ExpiredDeletionPurge {
 
 		return 'purged';
 	}//end purge()
+
+	/**
+	 * Walk the whole bin, across organisations and without read rules, and purge every due row.
+	 *
+	 * A purged row leaves the bin, so the walk only moves its offset past the rows it kept.
+	 *
+	 * @param DateTimeImmutable $now The moment of the sweep.
+	 *
+	 * @return array{purged: int, refused: array<string, string>} How many rows went, and why each kept row stayed.
+	 *
+	 * @spec openspec/specs/deletion-audit-trail/spec.md#scenario-automated-purge-of-expired-soft-deleted-objects
+	 */
+	public function sweep(DateTimeImmutable $now): array {
+		$report = ['purged' => 0, 'refused' => []];
+		$offset = 0;
+		do {
+			$page = $this->objects->findDeletedPageAcrossAllMagicTables(
+				limit: self::PAGE_SIZE,
+				offset: $offset,
+				_rbac: false,
+				_multitenancy: false
+			)['objects'];
+			foreach ($page as $object) {
+				$outcome = $this->purge(object: $object, schema: $this->schemaOf(object: $object), now: $now);
+				if ($outcome === 'purged') {
+					$report['purged']++;
+					continue;
+				}
+
+				$offset++;
+				if ($outcome !== 'not-due') {
+					$report['refused'][(string) $object->getUuid()] = substr($outcome, strlen('refused: '));
+				}
+			}
+		} while (count($page) === self::PAGE_SIZE);
+
+		return $report;
+	}//end sweep()
+
+	/**
+	 * The row's schema, or null when it no longer resolves.
+	 *
+	 * @param ObjectEntity $object The row.
+	 *
+	 * @return Schema|null
+	 */
+	private function schemaOf(ObjectEntity $object): ?Schema {
+		$schemaId = $object->getSchema();
+		if ($this->schemas === null || $schemaId === null || $schemaId === '') {
+			return null;
+		}
+
+		try {
+			return $this->schemas->find(id: $schemaId, _rbac: false, _multitenancy: false);
+		} catch (Exception) {
+			return null;
+		}
+	}//end schemaOf()
 }//end class

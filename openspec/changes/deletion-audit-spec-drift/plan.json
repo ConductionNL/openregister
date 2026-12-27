@@ -4,7 +4,7 @@
 	"feature_branch": "feature/17738/deletion-audit-spec-drift",
 	"tasks": [
 		{ "id": "1.3.1", "title": "Government records keep deleted objects for ten years", "status": "done" },
-		{ "id": "1.3.2", "title": "The purge writes a system.purge audit row per object", "status": "todo" },
+		{ "id": "1.3.2", "title": "The purge writes a system.purge audit row per object", "status": "done" },
 		{ "id": "1.3.3", "title": "gdpr.pseudonymized for the three erasure scenarios", "status": "todo" },
 		{ "id": "1.3.4", "title": "Hash-chain scenario names the seal sweep", "status": "done" }
 	]
