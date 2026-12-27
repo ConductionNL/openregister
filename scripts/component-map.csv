@@ -2231,12 +2231,12 @@ Service/BulkJob/BulkJobSetupInterface.php,,Service,,,,,Processes
 Service/BulkJob/BulkJobStall.php,,Service,,,,,Processes
 Service/BulkJob/BulkSelectionResolver.php,95,Service,Flows,Flows/Service/BulkJob/BulkSelectionResolver.php,0,,Processes
 Service/BulkJob/ReversibilityAnnotationValidator.php,137,Service,Service,Service/BulkJob/ReversibilityAnnotationValidator.php,0,,Processes
-Service/BulkJob/ReversibilityDeclarationException.php,16,Service,Flows,Flows/Service/BulkJob/ReversibilityDeclarationException.php,0,481,Core
+Service/BulkJob/ReversibilityDeclarationException.php,16,Service,Flows,Flows/Service/BulkJob/ReversibilityDeclarationException.php,0,481,Processes
 Service/BulkTranslationService.php,131,Service,Flows,Flows/Service/BulkTranslationService.php,0,,Configuration
 Service/PropertyTranslator.php,,Service,,,,,Configuration
 Service/Calculation/AggregateReferenceResolver.php,98,Service,Flows,Flows/Service/Calculation/AggregateReferenceResolver.php,0,,Processes
 Service/Calculation/CalculationAnnotationValidator.php,322,Service,Flows,Flows/Service/Calculation/CalculationAnnotationValidator.php,1,44,Processes
-Service/Calculation/CalculationDeclarationException.php,16,Service,Flows,Flows/Service/Calculation/CalculationDeclarationException.php,0,480,Core
+Service/Calculation/CalculationDeclarationException.php,16,Service,Flows,Flows/Service/Calculation/CalculationDeclarationException.php,0,480,Processes
 Service/Calculation/AbsentOperand.php,,Service,,,,,Processes
 Service/Calculation/CalculationEvaluator.php,909,Service,Flows,Flows/Service/Calculation/CalculationEvaluator.php,1,10,Processes
 Service/Calculation/CalculationEvaluatorInterface.php,8,Service,Flows,Flows/Service/Calculation/CalculationEvaluatorInterface.php,0,,Processes
@@ -2464,7 +2464,7 @@ Service/Decision/DecisionService.php,52,Service,Flows,Flows/Service/Decision/Dec
 Service/Decision/DecisionVisibility.php,88,Service,Flows,Flows/Service/Decision/DecisionVisibility.php,0,,Processes
 Service/Decision/RelationDecisionService.php,115,Service,Flows,Flows/Service/Decision/RelationDecisionService.php,0,,Processes
 Service/Decision/ReviewAnnotationValidator.php,56,Service,Flows,Flows/Service/Decision/ReviewAnnotationValidator.php,0,359,Processes
-Service/Decision/ReviewDeclarationException.php,16,Service,Flows,Flows/Service/Decision/ReviewDeclarationException.php,0,478,Core
+Service/Decision/ReviewDeclarationException.php,16,Service,Flows,Flows/Service/Decision/ReviewDeclarationException.php,0,478,Processes
 Service/Decision/ReviewPolicy.php,53,Service,Flows,Flows/Service/Decision/ReviewPolicy.php,13,381,Processes
 Service/Decision/ReviewPolicyResolver.php,89,Service,Flows,Flows/Service/Decision/ReviewPolicyResolver.php,0,,Processes
 Service/DeckCardService.php,280,Service,Integrations,Integrations/Service/DeckCardService.php,3,,Integrations
@@ -3696,7 +3696,7 @@ Service/Rules/AdministeredValidations.php,155,Service,Flows,Flows/Service/Rules/
 Service/Rules/ConditionDialect.php,85,Service,Flows,Flows/Service/Rules/ConditionDialect.php,0,,Processes
 Service/Rules/ConditionRefusedException.php,24,Service,Flows,Flows/Service/Rules/ConditionRefusedException.php,0,,Processes
 Service/Rules/ConditionTracer.php,124,Service,Flows,Flows/Service/Rules/ConditionTracer.php,0,,Processes
-Service/Rules/DependentValueDeclarationException.php,16,Service,Flows,Flows/Service/Rules/DependentValueDeclarationException.php,0,474,Core
+Service/Rules/DependentValueDeclarationException.php,16,Service,Flows,Flows/Service/Rules/DependentValueDeclarationException.php,0,474,Processes
 Service/Rules/DependentValueTable.php,94,Service,Flows,Flows/Service/Rules/DependentValueTable.php,0,288,Processes
 Service/Rules/DependentValueValidator.php,174,Service,Service,Service/Rules/DependentValueValidator.php,0,,Processes
 Service/Rules/ExpressionDefaultException.php,22,Service,Flows,Flows/Service/Rules/ExpressionDefaultException.php,0,463,Processes
@@ -4650,7 +4650,7 @@ Repair/FlowNodeTypeRewrite.php,,Repair,,,,,Processes
 Repair/FlowTimerRegisterPathInterface.php,,Repair,,,,,Processes
 Repair/FlowVersionBackfillTally.php,,Repair,,,,,Processes
 Repair/FlowVersionNumbering.php,,Repair,,,,,Processes
-Repair/IntakeSourceRegisterSlugsInterface.php,,Repair,,,,,Core
+Repair/IntakeSourceRegisterSlugsInterface.php,,Repair,,,,,Platform
 Repair/MagicTableSweepRun.php,,Repair,,,,,Platform
 Repair/MigrateRegisterFlowsRun.php,,Repair,,,,,Platform
 Repair/MigratedFlowOrigins.php,,Repair,,,,,Core
