@@ -32,7 +32,7 @@
  * @link https://OpenRegister.app
  *
  * @spec openspec/changes/flow-engine-sync-nodes-2/specs/flow-sync-nodes-2/spec.md
- * @spec openspec/changes/flow-token-semantics/specs/flow-token-semantics/spec.md
+ * @spec openspec/changes/archive/2026-12-24-flow-token-semantics/specs/flow-token-semantics/spec.md
  */
 
 declare(strict_types=1);

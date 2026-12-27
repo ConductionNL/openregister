@@ -166,7 +166,7 @@ class FlowExitChooser {
 	 *
 	 * @return array<string> The output places that receive the token.
 	 *
-	 * @spec openspec/changes/flow-token-semantics/specs/flow-token-semantics/spec.md
+	 * @spec openspec/changes/archive/2026-12-24-flow-token-semantics/specs/flow-token-semantics/spec.md
 	 */
 	private function elseExit(array $unconditioned, array $tags): array {
 		$tagged = array_filter($unconditioned, fn (array $exit): bool => $this->exitIsTagged(keys: $exit['keys'], tags: $tags));

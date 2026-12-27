@@ -1026,8 +1026,8 @@
 			"eager": false,
 			"service": true
 		},
-		"OCA\\OpenRegister\\Controller\\WooReportController": {
-			"class": "OCA\\OpenRegister\\Search\\Controller\\WooReportController",
+		"OCA\\OpenRegister\\Controller\\TransparencyReportController": {
+			"class": "OCA\\OpenRegister\\Search\\Controller\\TransparencyReportController",
 			"eager": false,
 			"service": true
 		},

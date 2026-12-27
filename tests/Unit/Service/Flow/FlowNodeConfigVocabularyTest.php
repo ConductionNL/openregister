@@ -102,6 +102,7 @@ use UnexpectedValueException;
  * @uses \OCA\OpenRegister\Service\Flow\Nodes\RouterNode
  * @uses \OCA\OpenRegister\Service\Flow\Nodes\SetFieldsNode
  * @uses \OCA\OpenRegister\Service\Flow\Nodes\SubFlowNode
+ * @uses \OCA\OpenRegister\Service\Flow\Nodes\SubFlowChildRuns
  * @uses \OCA\OpenRegister\Service\Flow\Nodes\SwitchNode
  * @uses \OCA\OpenRegister\Service\Flow\Nodes\WaitNode
  * @uses \OCA\OpenRegister\Service\Flow\RegisterFlowNodesEvent

@@ -51,7 +51,6 @@ use OCA\OpenRegister\Service\Flow\IFlowNodeConfigForm;
 use OCA\OpenRegister\Service\Flow\IFlowNodeConfigKeys;
 use OCA\OpenRegister\Service\Flow\IFlowNodeTaxonomy;
 use OCP\IUserManager;
-use RuntimeException;
 use UnexpectedValueException;
 
 /**
@@ -73,18 +72,18 @@ class ExtendInputNode extends ObjectNodeBase implements
 	public const NODE_ID = 'openregister.extend-input';
 
 	/**
-	 * Resolves the run's acting identity, whose rights bound the reads.
+	 * Resolves the acting identity the reads run as.
 	 *
-	 * @var ExtendRunOwner
+	 * @var ExtendRunAsOwner
 	 */
-	private readonly ExtendRunOwner $owners;
+	private readonly ExtendRunAsOwner $owners;
 
 	/**
-	 * Replaces the references in an item's fields by the objects they name.
+	 * Replaces the references in an item's configured fields.
 	 *
-	 * @var ExtendReferences
+	 * @var ExtendReferenceResolver
 	 */
-	private readonly ExtendReferences $references;
+	private readonly ExtendReferenceResolver $references;
 
 	/**
 	 * Constructor.
@@ -95,16 +94,13 @@ class ExtendInputNode extends ObjectNodeBase implements
 	 * @param LookupReadInterface       $lookups      Labels the reads as lookups.
 	 */
 	public function __construct(
-		private readonly ObjectOperationsInterface $objects,
-		private readonly IUserManager $userManager,
+		ObjectOperationsInterface $objects,
+		IUserManager $userManager,
 		private readonly FlowNodePresentation $presentation,
-		private readonly LookupReadInterface $lookups,
+		LookupReadInterface $lookups,
 	) {
-		$this->owners     = new ExtendRunOwner(userManager: $this->userManager, presentation: $this->presentation);
-		$this->references = new ExtendReferences(
-			presentation: $this->presentation,
-			reads: new ExtendObjectRead(objects: $this->objects, lookups: $this->lookups)
-		);
+		$this->owners     = new ExtendRunAsOwner(userManager: $userManager, presentation: $presentation);
+		$this->references = new ExtendReferenceResolver(reads: new ExtendReferenceReads(objects: $objects, lookups: $lookups), presentation: $presentation);
 	}//end __construct()
 
 	/**
@@ -215,7 +211,7 @@ class ExtendInputNode extends ObjectNodeBase implements
 	 *
 	 * @return array The items, each with its references replaced by the objects.
 	 *
-	 * @throws RuntimeException When the run has no usable acting identity, or a reference does not resolve.
+	 * @throws \RuntimeException When the run has no usable acting identity, or a reference does not resolve.
 	 *
 	 * @spec openspec/specs/flow-rule-parity/spec.md
 	 */
@@ -224,11 +220,12 @@ class ExtendInputNode extends ObjectNodeBase implements
 			return [];
 		}
 
-		// The fields and the identity are both checked before any item is touched.
 		$scope = $this->owners->scope(properties: $this->properties(config: $call->config), context: $call->context);
 
 		return $this->references->extendItems(items: $call->items, scope: $scope);
 	}//end execute()
+
+
 
 	/**
 	 * What kind of step this is: it reads from the register.
@@ -332,4 +329,14 @@ class ExtendInputNode extends ObjectNodeBase implements
 
 		return trim($property);
 	}//end trimmedProperty()
+
+
+
+
+
+
+
+
+
+
 }//end class
