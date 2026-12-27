@@ -1475,11 +1475,7 @@ class ObjectsController extends Controller implements
 	 * arguments; there is nothing to inject.
 	 */
 	#[AnonRateLimit(limit: 120, period: 60)]
-	public function index(
-		string $register,
-		string $schema,
-		ObjectOperationsInterface $objectService
-	): JSONResponse|StreamedTextResponse {
+	public function index(string $register, string $schema, ObjectOperationsInterface $objectService): JSONResponse|StreamedTextResponse {
 		// Read paths were unmeasured: WritePhaseProbe::flush() is only reached
 		// from the write path, so search and single-read reported no
 		// per-request counts at all. Stamp + flush here so the same in-PHP
@@ -1499,14 +1495,24 @@ class ObjectsController extends Controller implements
 		$urlPath = ['register' => $register, 'schema' => $schema];
 		$targets = $this->crossTableTargets(params: $params, urlPath: $urlPath);
 		if ($targets !== null) {
-			return $watermark->stamp(response: $this->crossTableSearch(
-				targets: new CrossTableTargets(registers: $targets['registers'], schemas: $targets['schemas']),
-				objectService: $objectService
-			));
+			return $watermark->stamp(response: $this->crossTableIndex(targets: $targets, objectService: $objectService));
 		}
 
 		return $this->schemaIndex(urlPath: $urlPath, watermark: $watermark, objectService: $objectService);
 	}//end index()
+
+	/**
+	 * Search the registers and schemas a cross-table request names.
+	 *
+	 * @param array{registers: array, schemas: array} $targets       The registers and schemas to search.
+	 * @param ObjectOperationsInterface               $objectService The object service.
+	 *
+	 * @return JSONResponse The cross-table result.
+	 */
+	private function crossTableIndex(array $targets, ObjectOperationsInterface $objectService): JSONResponse {
+		$tables = new CrossTableTargets(registers: $targets['registers'], schemas: $targets['schemas']);
+		return $this->crossTableSearch(targets: $tables, objectService: $objectService);
+	}//end crossTableIndex()
 
 	/**
 	 * The listing of one register and schema: resolved, purpose-checked and scoped.
@@ -6205,21 +6211,8 @@ class ObjectsController extends Controller implements
 		$objectService->setRegister(register: $register);
 		$objectService->setSchema(schema: $schema);
 
-		// Build search query from request parameters.
-		$queryParams = $this->request->getParams();
-		$searchQuery = $queryParams;
-
-		// Clean up unwanted parameters.
-		unset($searchQuery['id'], $searchQuery['_route']);
-
-		// Use ObjectService delegation to handler.
 		try {
-			$result = $objectService->getObjectUses(
-				objectId: $id,
-				query: $searchQuery,
-				_rbac: true,
-				_multitenancy: true
-			);
+			$result = $objectService->getObjectUses(objectId: $id, query: $this->relationQuery(), _rbac: true, _multitenancy: true);
 		} catch (MultipleObjectsReturnedException $e) {
 			return $this->ambiguousIdentifierResponse(id: $id);
 		}
@@ -6270,21 +6263,8 @@ class ObjectsController extends Controller implements
 		$objectService->setRegister(register: $register);
 		$objectService->setSchema(schema: $schema);
 
-		// Build search query from request parameters.
-		$queryParams = $this->request->getParams();
-		$searchQuery = $queryParams;
-
-		// Clean up unwanted parameters.
-		unset($searchQuery['id'], $searchQuery['_route']);
-
-		// Use ObjectService delegation to handler.
 		try {
-			$result = $objectService->getObjectUsedBy(
-				objectId: $id,
-				query: $searchQuery,
-				_rbac: true,
-				_multitenancy: true
-			);
+			$result = $objectService->getObjectUsedBy(objectId: $id, query: $this->relationQuery(), _rbac: true, _multitenancy: true);
 		} catch (MultipleObjectsReturnedException $e) {
 			return $this->ambiguousIdentifierResponse(id: $id);
 		}
@@ -6292,6 +6272,18 @@ class ObjectsController extends Controller implements
 		// Stamp resourceUrls (deep-links) and return the result from ObjectService.
 		return new JSONResponse(data: $this->stampObjectUrls(result: $result));
 	}//end used()
+
+	/**
+	 * The search query of a uses or used-by request: its parameters without the route's own.
+	 *
+	 * @return array<string, mixed> The query.
+	 */
+	private function relationQuery(): array {
+		$query = $this->request->getParams();
+		unset($query['id'], $query['_route']);
+
+		return $query;
+	}//end relationQuery()
 
 	/**
 	 * Lock an object
@@ -7315,16 +7307,9 @@ class ObjectsController extends Controller implements
 			return new JSONResponse(data: ['error' => 'Not authenticated'], statusCode: 401);
 		}
 
-		$service = $this->container->get(ObjectPresenceInterface::class);
-		$left = $service->depart(userId: $caller, objectUuid: $id);
+		$left = $this->container->get(ObjectPresenceInterface::class)->depart(userId: $caller, objectUuid: $id);
 
-		// The departure above is already done and keyed by the identifier as sent, so an
-		// ambiguous identifier only means there is no object to push to: the answer stays 200.
-		try {
-			$object = $this->presenceObject(ref: new ObjectRef(register: $register, schema: $schema, id: $id));
-		} catch (MultipleObjectsReturnedException $e) {
-			$object = null;
-		}
+		$object = $this->departedObject(ref: new ObjectRef(register: $register, schema: $schema, id: $id));
 
 		// Who else has an object open is only told to a caller who may read it.
 		if ($object === null) {
@@ -7334,12 +7319,54 @@ class ObjectsController extends Controller implements
 		// A departure by somebody who was not there pushes nothing: there is no
 		// change to tell anybody about, and a page unmounting twice is ordinary.
 		if ($left === true) {
-			$this->container->get(\OCA\OpenRegister\Listener\PresencePushInterface::class)
-				->pushPresence(object: $object, present: $service->present(objectUuid: $id));
+			$this->pushPresenceOf(object: $object, objectUuid: $id);
 		}
 
-		return new JSONResponse(data: ['present' => $service->present(objectUuid: $id, exceptUser: $caller)]);
+		return new JSONResponse(data: ['present' => $this->presentOthers(objectUuid: $id, caller: $caller)]);
 	}//end presenceDepart()
+
+	/**
+	 * Who else has the object open, leaving out the caller.
+	 *
+	 * @param string $objectUuid The identifier presence is keyed by.
+	 * @param string $caller     The signed-in user.
+	 *
+	 * @return array The other users present.
+	 */
+	private function presentOthers(string $objectUuid, string $caller): array {
+		return $this->container->get(ObjectPresenceInterface::class)->present(objectUuid: $objectUuid, exceptUser: $caller);
+	}//end presentOthers()
+
+	/**
+	 * The object a departure was from, or null when it cannot be read or the identifier is ambiguous.
+	 *
+	 * The departure is already done and keyed by the identifier as sent, so an ambiguous
+	 * identifier only means there is no object to push to: the answer stays 200.
+	 *
+	 * @param ObjectRef $ref The register, schema and id from the route.
+	 *
+	 * @return ObjectEntity|null The object.
+	 */
+	private function departedObject(ObjectRef $ref): ?ObjectEntity {
+		try {
+			return $this->presenceObject(ref: $ref);
+		} catch (MultipleObjectsReturnedException $e) {
+			return null;
+		}
+	}//end departedObject()
+
+	/**
+	 * Push who now has the object open to everybody watching it.
+	 *
+	 * @param ObjectEntity $object     The object.
+	 * @param string       $objectUuid The identifier presence is keyed by.
+	 *
+	 * @return void
+	 */
+	private function pushPresenceOf(ObjectEntity $object, string $objectUuid): void {
+		$present = $this->container->get(ObjectPresenceInterface::class)->present(objectUuid: $objectUuid);
+		$this->container->get(\OCA\OpenRegister\Listener\PresencePushInterface::class)->pushPresence(object: $object, present: $present);
+	}//end pushPresenceOf()
 
 	/**
 	 * Say that the caller has closed this object, from a closing tab.
