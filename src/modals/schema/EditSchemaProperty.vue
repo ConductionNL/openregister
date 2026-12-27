@@ -1043,6 +1043,7 @@ import {
 	titlesFromRows,
 } from './languageRows.js'
 import { mergePropertyDefinition, typeChangeResets } from './propertyDefinition.js'
+import { inversedBySelect, MIME_TYPES } from './propertySelects.js'
 import {
 	codedStoreOptions as codedStoreChoices,
 	emptyCodedConfig,
@@ -1558,25 +1559,7 @@ export default {
 		 * @spec exclude UI display helper — static list of selectable MIME types.
 		 */
 		mimeTypes() {
-			// The upload check enforces this list (fileConfiguration.allowedMimeTypes).
-			return [
-				'application/pdf',
-				'image/jpeg',
-				'image/png',
-				'image/gif',
-				'image/webp',
-				'text/plain',
-				'text/csv',
-				'application/msword',
-				'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
-				'application/vnd.ms-excel',
-				'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
-				'application/vnd.oasis.opendocument.text',
-				'application/vnd.oasis.opendocument.spreadsheet',
-				'application/zip',
-				'application/json',
-				'application/xml',
-			]
+			return [...MIME_TYPES]
 		},
 
 		/**
@@ -1597,37 +1580,11 @@ export default {
 		 */
 		// Dynamic inversedBy options based on selected schema
 		inversedByOptions() {
-			const schema =
+			return inversedBySelect(
 				this.selectedSchema
-				|| this.getSchemaFromRef(this.properties.$ref)
-				|| this.getSchemaFromRef(this.properties.items.$ref)
-			if (!schema || !schema.properties) {
-				return {
-					inputLabel: 'Select Property',
-					multiple: false,
-					options: [],
-					disabled: true,
-				}
-			}
-
-			const properties = Object.keys(schema.properties).map((key) => ({
-				value: key,
-				label: schema.properties[key].title || key,
-				title:
-					schema.properties[key].description
-					|| schema.properties[key].title
-					|| key,
-			}))
-
-			return {
-				inputLabel: 'Select Property',
-				multiple: false,
-				options: properties,
-				reduce: (option) => option.value,
-				label: 'label',
-				getOptionLabel: (option) => option.label || option.value || '',
-				disabled: !schema,
-			}
+					|| this.getSchemaFromRef(this.properties.$ref)
+					|| this.getSchemaFromRef(this.properties.items.$ref),
+			)
 		},
 	},
 
