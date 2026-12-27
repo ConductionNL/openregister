@@ -203,6 +203,13 @@ class ImportHandler {
 	private readonly MagicMapperInterface $objectEntityMapper;
 
 	/**
+	 * The register, schema and magic-table mappers, as the seed helpers take them.
+	 *
+	 * @var RegisterSchemaCatalogInterface
+	 */
+	private readonly RegisterSchemaCatalogInterface $catalog;
+
+	/**
 	 * Magic mapper instance for handling magic table operations.
 	 *
 	 * @var MagicMapperInterface|null The magic mapper instance (optional, set via setter).
@@ -558,6 +565,7 @@ class ImportHandler {
 		$this->schemaMapper = $catalog->schemas();
 		$this->registerMapper = $catalog->registers();
 		$this->objectEntityMapper = $catalog->tables();
+		$this->catalog = $catalog;
 		$this->configurationMapper = $records->configurations;
 		$this->mappingMapper = $records->mappings;
 		$this->appConfig = $records->appConfig;
@@ -590,12 +598,7 @@ class ImportHandler {
 	 * @return OwnUnlinkedSchemas
 	 */
 	private function ownUnlinkedSchemas(): OwnUnlinkedSchemas {
-		$catalog = new \OCA\OpenRegister\Db\SchemaCatalog(
-			registers: $this->registerMapper,
-			schemas: $this->schemaMapper,
-			tables: $this->objectEntityMapper
-		);
-		return $this->ownUnlinkedSchemas ??= new OwnUnlinkedSchemas(catalog: $catalog);
+		return $this->ownUnlinkedSchemas ??= new OwnUnlinkedSchemas(catalog: $this->catalog);
 	}//end ownUnlinkedSchemas()
 
 	/**
@@ -622,12 +625,7 @@ class ImportHandler {
 	 * @return ExternalSeedTarget
 	 */
 	private function externalSeedTarget(): ExternalSeedTarget {
-		$catalog = new \OCA\OpenRegister\Db\SchemaCatalog(
-			registers: $this->registerMapper,
-			schemas: $this->schemaMapper,
-			tables: $this->objectEntityMapper
-		);
-		return $this->externalSeedTarget ??= new ExternalSeedTarget(catalog: $catalog, logger: $this->logger);
+		return $this->externalSeedTarget ??= new ExternalSeedTarget(catalog: $this->catalog, logger: $this->logger);
 	}//end externalSeedTarget()
 
 	/**
