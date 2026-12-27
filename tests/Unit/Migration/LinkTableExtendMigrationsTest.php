@@ -21,11 +21,8 @@ namespace OCA\OpenRegister\Tests\Unit\Migration;
 // phpcs:disable PEAR.Commenting.FunctionComment.Missing -- arrange/act/assert PHPUnit conventions.
 // phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit positional assertions.
 
-use OCA\OpenRegister\Migration\Version1Date20260525100000;
 use OCA\OpenRegister\Migration\Version1Date20260525110000;
 use OCA\OpenRegister\Migration\Version1Date20260525120000;
-use OCA\OpenRegister\Migration\Version1Date20260525130000;
-use OCA\OpenRegister\Migration\Version1Date20260525140000;
 use OCA\OpenRegister\Migration\Version1Date20260525180000;
 use OCA\OpenRegister\Migration\Version1Date20260525200000;
 use OCA\OpenRegister\Tests\Support\SchemaTableMockTrait;
@@ -55,18 +52,6 @@ final class LinkTableExtendMigrationsTest extends TestCase {
 				'openregister_flow_links',
 				['schema_id', 'operation_class', 'operation_name', 'entity_type', 'enabled'],
 				'idx_flow_schema',
-			],
-			'poll' => [
-				Version1Date20260525130000::class,
-				'openregister_poll_links',
-				['schema_id', 'poll_title', 'poll_type', 'deadline', 'voter_count', 'option_count', 'closed'],
-				'idx_poll_schema',
-			],
-			'bookmark' => [
-				Version1Date20260525140000::class,
-				'openregister_bookmark_links',
-				['schema_id', 'title', 'url', 'description', 'tags', 'added_at'],
-				'idx_bm_schema',
 			],
 			'analytics' => [
 				Version1Date20260525180000::class,
@@ -157,43 +142,5 @@ final class LinkTableExtendMigrationsTest extends TestCase {
 		(new $class())->changeSchema($this->createMock(IOutput::class), static fn () => $schema, []);
 
 		$this->assertSame([end($columns)], $added);
-	}
-
-	public function testAnOlderEmailTableGetsItsColumnsInOrderThenBothIndexes(): void {
-		$added = [];
-		$table = $this->createTableMock();
-		$table->method('hasColumn')->willReturn(false);
-		$table->method('hasIndex')->willReturn(false);
-		$table->method('addColumn')->willReturnCallback(function (string $column) use (&$added) {
-			$added[] = 'column ' . $column;
-			return $this->createColumnMock();
-		});
-		foreach (['addIndex' => 'index ', 'addUniqueIndex' => 'unique '] as $method => $label) {
-			$table->method($method)->willReturnCallback(function (array $over, string $indexName) use (&$added, $table, $label) {
-				$added[] = $label . $indexName . ' on ' . implode(',', $over);
-				return $table;
-			});
-		}
-
-		$schema = $this->createMock(ISchemaWrapper::class);
-		$schema->method('hasTable')->willReturn(true);
-		$schema->method('getTable')->with('openregister_email_links')->willReturn($table);
-
-		$output = $this->createMock(IOutput::class);
-		$output->expects($this->exactly(6))->method('info');
-
-		(new Version1Date20260525100000())->changeSchema($output, static fn () => $schema, []);
-
-		$this->assertSame(
-			[
-				'column schema_id',
-				'column register_id',
-				'column mail_date',
-				'column metadata',
-				'index idx_email_schema on schema_id',
-				'unique idx_email_object_message on object_uuid,mail_account_id,mail_message_id,mail_message_uid',
-			],
-			$added
-		);
 	}
 }

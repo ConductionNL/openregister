@@ -51,22 +51,6 @@ use OCP\Migration\SimpleMigrationStep;
  */
 class Version1Date20260525130000 extends SimpleMigrationStep {
 	/**
-	 * The columns an older openregister_poll_links table may lack, in the order they are added:
-	 * type, options and, for a column that gets one, the name of its index.
-	 *
-	 * @var array<string, array{0: string, 1: array<string, mixed>, 2?: string}>
-	 */
-	private const ADDED_COLUMNS = [
-		'schema_id' => [Types::BIGINT, ['notnull' => false, 'unsigned' => true, 'default' => null], 'idx_poll_schema'],
-		'poll_title' => [Types::STRING, ['notnull' => false, 'length' => 255, 'default' => null]],
-		'poll_type' => [Types::STRING, ['notnull' => false, 'length' => 64, 'default' => null]],
-		'deadline' => [Types::DATETIME, ['notnull' => false, 'default' => null]],
-		'voter_count' => [Types::BIGINT, ['notnull' => false, 'unsigned' => true, 'default' => null]],
-		'option_count' => [Types::BIGINT, ['notnull' => false, 'unsigned' => true, 'default' => null]],
-		'closed' => [Types::BOOLEAN, ['notnull' => true, 'default' => false]],
-	];
-
-	/**
 	 * Change the database schema.
 	 *
 	 * @param IOutput $output Output for the migration process
@@ -138,20 +122,53 @@ class Version1Date20260525130000 extends SimpleMigrationStep {
 	 * @return bool True when a column was added.
 	 */
 	private function extendPollLinksTable(ISchemaWrapper $schema, IOutput $output): bool {
-		$table   = $schema->getTable('openregister_poll_links');
+		$table = $schema->getTable('openregister_poll_links');
 		$changed = false;
 
-		foreach (self::ADDED_COLUMNS as $column => $spec) {
-			if ($table->hasColumn($column) === true) {
-				continue;
-			}
+		if ($table->hasColumn('schema_id') === false) {
+			$table->addColumn(
+				'schema_id',
+				Types::BIGINT,
+				['notnull' => false, 'unsigned' => true, 'default' => null]
+			);
+			$table->addIndex(['schema_id'], 'idx_poll_schema');
+			$output->info('Added schema_id column to openregister_poll_links');
+			$changed = true;
+		}
 
-			$table->addColumn($column, $spec[0], $spec[1]);
-			if (isset($spec[2]) === true) {
-				$table->addIndex([$column], $spec[2]);
-			}
+		if ($table->hasColumn('poll_title') === false) {
+			$table->addColumn('poll_title', Types::STRING, ['notnull' => false, 'length' => 255, 'default' => null]);
+			$output->info('Added poll_title column to openregister_poll_links');
+			$changed = true;
+		}
 
-			$output->info('Added ' . $column . ' column to openregister_poll_links');
+		if ($table->hasColumn('poll_type') === false) {
+			$table->addColumn('poll_type', Types::STRING, ['notnull' => false, 'length' => 64, 'default' => null]);
+			$output->info('Added poll_type column to openregister_poll_links');
+			$changed = true;
+		}
+
+		if ($table->hasColumn('deadline') === false) {
+			$table->addColumn('deadline', Types::DATETIME, ['notnull' => false, 'default' => null]);
+			$output->info('Added deadline column to openregister_poll_links');
+			$changed = true;
+		}
+
+		if ($table->hasColumn('voter_count') === false) {
+			$table->addColumn('voter_count', Types::BIGINT, ['notnull' => false, 'unsigned' => true, 'default' => null]);
+			$output->info('Added voter_count column to openregister_poll_links');
+			$changed = true;
+		}
+
+		if ($table->hasColumn('option_count') === false) {
+			$table->addColumn('option_count', Types::BIGINT, ['notnull' => false, 'unsigned' => true, 'default' => null]);
+			$output->info('Added option_count column to openregister_poll_links');
+			$changed = true;
+		}
+
+		if ($table->hasColumn('closed') === false) {
+			$table->addColumn('closed', Types::BOOLEAN, ['notnull' => true, 'default' => false]);
+			$output->info('Added closed column to openregister_poll_links');
 			$changed = true;
 		}
 
