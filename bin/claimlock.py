@@ -60,6 +60,7 @@ def claim(ref, worker, hours):
         return False
     p = _path(ref)
     os.makedirs(os.path.dirname(p), exist_ok=True)
+    before = open(p).read() if os.path.exists(p) else None
     for _ in range(8):
         open(p, "w").write(f"{worker} {datetime.now(timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ')}\n")
         _git("add", p)
@@ -70,7 +71,27 @@ def claim(ref, worker, hours):
         h = holder(ref, hours)
         if h and h[0] != worker:
             return False
+    _undo(p, before, ref, worker)
     return False
+
+
+def _undo(p, before, ref, worker):
+    """After a claim whose every push failed, put the claim file back as this clone had it, in a new commit.
+
+    Each failed push leaves a local claim commit. When the fetch or merge fails too, the clone never sees the
+    other worker's lock, so without this it kept this worker's line and a later st-push.sh could land it over
+    that lock (27 Dec 2026, bb-8: six commits `claim ...#17939 bb-8` over dd-4's lock, hydra#951). The clone's
+    own earlier state is restored, never a fetched one, so a failed fetch cannot delete a lock either. Never a
+    reset: the commits stay and the file is restored on top of them.
+    """
+    if before is None:
+        if os.path.exists(p):
+            os.remove(p)
+    else:
+        open(p, "w").write(before)
+    _git("add", "-A", p)
+    if _git("diff", "--cached", "--quiet", "--", p).returncode != 0:
+        _git("commit", "-qm", f"undo lost claim {ref} {worker}")
 
 
 def release(ref, worker):
