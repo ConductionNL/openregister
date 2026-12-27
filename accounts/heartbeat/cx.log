@@ -827,3 +827,4 @@ pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PA
 - 2026-12-27T02:46:15Z cx-7 run-end 37m reason:other: wrap-up before the 45-minute mark, last free review (#17222) too large for the time left stories:ConductionNL/openregister#17856,ConductionNL/openregister#16960,ConductionNL/openregister#17182
 2026-12-27T02:49:25Z cx-8 end ConductionNL/portaliq#5269 tab counts now render with the menu in the header (#5422 head 050965ae)
 - 2026-12-27T02:49:25Z cx-8 run-end 36m reason:other: story continues, Updates count fixed and rendered, claim kept stories:ConductionNL/portaliq#5269
+2026-12-27T02:47:19Z cx-4 start pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL

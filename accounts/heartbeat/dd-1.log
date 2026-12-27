@@ -2,3 +2,5 @@
 2026-12-27T01:48:27Z dd-1 end ConductionNL/openregister#16962 nine U10 PRs (#17957 #17962 #17966 #17971 #17973 #17976 #17980 #17982 #17985), 28 units from McCabe 6 to 5 or less; reviewed and approved #17892
 - 2026-12-27T01:48:27Z dd-1 run-end 40m reason:other: time used, cleanup slices pushed and two reviews stories:ConductionNL/openregister#16962,ConductionNL/openregister#17892,ConductionNL/openregister#17954
 2026-12-27T02:14:06Z dd-1 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
+2026-12-27T02:49:01Z dd-1 end ConductionNL/openregister#16958 seven U06 PRs (#18070 #18072 #18076 #18077 #18079 #18081 #18088), 15 service units under the size bound; #16979 Schema JSON into SchemaJson (#18056); reviewed #17951 (FIXED: 3-parameter helper)
+- 2026-12-27T02:49:01Z dd-1 run-end 37m reason:other: time used, cleanup slices pushed and one review stories:ConductionNL/openregister#16979,ConductionNL/openregister#16958,ConductionNL/openregister#17951
