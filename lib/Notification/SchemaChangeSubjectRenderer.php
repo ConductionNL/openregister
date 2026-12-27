@@ -51,10 +51,26 @@ class SchemaChangeSubjectRenderer extends SubjectRenderer {
 			return null;
 		}
 
+		$this->parse(notification: $notification, l: $l);
+		$this->withAppIcon(notification: $notification);
+		$this->linkChangelog(notification: $notification, l: $l);
+
+		return $notification;
+	}//end render()
+
+	/**
+	 * Set the parsed subject and message: which schema changed, its version, and the administrator's note if any.
+	 *
+	 * @param INotification $notification The notification.
+	 * @param IL10N         $l            The translator.
+	 *
+	 * @return void
+	 */
+	private function parse(INotification $notification, IL10N $l): void {
 		$parameters = $notification->getSubjectParameters();
-		$schema = (string)($parameters['schema'] ?? '');
-		$version = (string)($parameters['version'] ?? '');
-		$note = trim((string)($parameters['note'] ?? ''));
+		$schema     = (string)($parameters['schema'] ?? '');
+		$version    = (string)($parameters['version'] ?? '');
+		$note       = trim((string)($parameters['note'] ?? ''));
 
 		$notification->setParsedSubject($l->t('Schema "%1$s" changed in a way that can break your use of it (version %2$s)', [$schema, $version]));
 
@@ -64,17 +80,24 @@ class SchemaChangeSubjectRenderer extends SubjectRenderer {
 		}
 
 		$notification->setParsedMessage($message);
-		$this->withAppIcon(notification: $notification);
+	}//end parse()
 
+	/**
+	 * Link the notification, and its primary action, to the schema's changelog.
+	 *
+	 * @param INotification $notification The notification.
+	 * @param IL10N         $l            The translator.
+	 *
+	 * @return void
+	 */
+	private function linkChangelog(INotification $notification, IL10N $l): void {
 		$changelog = $this->urlGenerator->linkToRouteAbsolute(
 			routeName: 'openregister.schemaMigration.changelog',
-			arguments: ['id' => (int)($parameters['schemaId'] ?? 0)]
+			arguments: ['id' => (int)($notification->getSubjectParameters()['schemaId'] ?? 0)]
 		);
 		$notification->setLink($changelog);
 		$notification->addParsedAction(
 			$this->primaryAction(notification: $notification, label: $l->t('Open changelog'))->setLink(link: $changelog, requestType: IAction::TYPE_WEB)
 		);
-
-		return $notification;
-	}//end render()
+	}//end linkChangelog()
 }//end class
