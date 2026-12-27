@@ -101,17 +101,45 @@ class HardeningHeldGrantController extends Controller {
 	 *   AuthorizedAdminSetting attribute, so the security middleware refuses every non-administrator (403).
 	 */
 	public function confirm(string $id): JSONResponse {
+		$refusal = $this->confirmRefusal(id: $id);
+		if ($refusal !== null) {
+			return $refusal;
+		}
+
+		$held = $this->confirmHeld(id: $id);
+		if ($held instanceof JSONResponse) {
+			return $held;
+		}
+
+		$this->applier->apply(held: $held);
+
+		return new JSONResponse(data: ['id' => $id, 'confirmed' => true, 'kind' => $held['kind'], 'targetId' => $held['targetId']]);
+	}//end confirm()
+
+	/**
+	 * Why the held grant cannot be confirmed: it is not pending, or confirming it would remove the last administrator; null when it can.
+	 *
+	 * @param string $id The held grant id.
+	 *
+	 * @return JSONResponse|null
+	 */
+	private function confirmRefusal(string $id): ?JSONResponse {
 		$refusal = $this->settleRefusal(id: $id);
 		if ($refusal !== null) {
 			return $refusal;
 		}
 
-		$held  = $this->holds->all()[$id];
-		$guard = $this->lastAdministratorAnswer(held: $held);
-		if ($guard !== null) {
-			return $guard;
-		}
+		return $this->lastAdministratorAnswer(held: $this->holds->all()[$id]);
+	}//end confirmRefusal()
 
+	/**
+	 * Confirm the held grant as the current user.
+	 *
+	 * @param string $id The held grant id.
+	 *
+	 * @return array<string, mixed>|JSONResponse The confirmed grant, or a 403/404 refusal.
+	 */
+	private function confirmHeld(string $id): array|JSONResponse {
 		try {
 			$held = $this->holds->confirm(id: $id, confirmedBy: $this->currentUserId());
 		} catch (InvalidArgumentException $invalid) {
@@ -122,10 +150,8 @@ class HardeningHeldGrantController extends Controller {
 			return new JSONResponse(data: ['error' => 'No such held grant.'], statusCode: Http::STATUS_NOT_FOUND);
 		}
 
-		$this->applier->apply(held: $held);
-
-		return new JSONResponse(data: ['id' => $id, 'confirmed' => true, 'kind' => $held['kind'], 'targetId' => $held['targetId']]);
-	}//end confirm()
+		return $held;
+	}//end confirmHeld()
 
 	/**
 	 * The answer that refuses a confirmation: 409 when it would leave no administrator, 404 when the target is gone.
