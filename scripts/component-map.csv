@@ -5421,6 +5421,7 @@ Db/UploadSessionMapper.php,,Db,,,,,Files
 Migration/Version1Date20261114180006.php,,Migration,,,,,Platform
 Exception/UploadPartSizeOutOfRangeException.php,,Exception,,,,,Kernel
 Service/File/ChunkedUploadService.php,,Service,,,,,Files
+Service/File/UploadDeclarationReader.php,,Service,,,,,Files
 BackgroundJob/UploadSessionCleanupJob.php,,BackgroundJob,,,,,Files
 Controller/ChunkedUploadController.php,,Controller,,,,,Files
 Files/Controller/Support/ChunkedUploadAccessServices.php,,Files,,,,,Files
