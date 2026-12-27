@@ -24,6 +24,7 @@ namespace OCA\OpenRegister\Service\File;
 
 use OCA\OpenRegister\Files\Service\File\FileOwnershipHandlerInterface;
 use OCA\OpenRegister\Files\Service\File\FileSharingHandlerInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\ManagedFoldersInterface;
 
 /**
  * The validation, folder, ownership and sharing handlers of the file service.
@@ -35,7 +36,7 @@ final class FileFolderHandlers {
 	 * Bundle the collaborators.
 	 *
 	 * @param FileValidationHandler         $fileValidHandler     File validation handler
-	 * @param FolderManagementHandler       $folderMgmtHandler    Folder management handler
+	 * @param ManagedFoldersInterface       $folderMgmtHandler    Folder management handler
 	 * @param FileOwnershipHandlerInterface $fileOwnershipHandler File ownership handler
 	 * @param FileSharingHandlerInterface   $fileSharingHandler   File sharing handler
 	 *
@@ -43,7 +44,7 @@ final class FileFolderHandlers {
 	 */
 	public function __construct(
 		public readonly FileValidationHandler $fileValidHandler,
-		public readonly FolderManagementHandler $folderMgmtHandler,
+		public readonly ManagedFoldersInterface $folderMgmtHandler,
 		public readonly FileOwnershipHandlerInterface $fileOwnershipHandler,
 		public readonly FileSharingHandlerInterface $fileSharingHandler,
 	) {

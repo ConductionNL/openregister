@@ -55,4 +55,17 @@ final class ObjectWritePlatform {
 		public readonly RecordOwnerAssignmentInterface|null $ownership = null,
 	) {
 	}//end __construct()
+
+	/**
+	 * The account a uid names, as the directory spells it, or null when nobody answers to it.
+	 *
+	 * @param string $uid The uid.
+	 *
+	 * @return string|null The account's uid, or null.
+	 *
+	 * @spec openspec/changes/flow-write-owner/specs/flow-object-write-node/spec.md
+	 */
+	public function accountOf(string $uid): ?string {
+		return $this->userManager->get($uid)?->getUID();
+	}//end accountOf()
 }//end class
