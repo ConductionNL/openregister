@@ -22,19 +22,19 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Search\Service\Reporting;
 
-use OCA\OpenRegister\Db\AuditTrailIdRange;
 use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Exception\NotAuthorizedException;
 use OCA\OpenRegister\Kernel\Contracts\AuditorGroupInterface;
 use OCA\OpenRegister\Search\Service\Reporting\AuditTrailReaders;
-use OCA\OpenRegister\Search\Service\Reporting\ReportAuditChainCheck;
 use OCA\OpenRegister\Search\Service\Reporting\ReportAuditChainObjects;
 use OCA\OpenRegister\Search\Service\Reporting\ReportAuditChainSection;
 use OCA\OpenRegister\Search\Service\Reporting\ReportAuditUser;
 use OCA\OpenRegister\Search\Service\Reporting\ReportPeriod;
 use OCA\OpenRegister\Search\Service\Reporting\ReportRowReader;
 use OCA\OpenRegister\Search\Service\Reporting\ReportSectionSource;
+use OCA\OpenRegister\Service\Audit\AuditTrailIdRange;
+use OCA\OpenRegister\Service\Audit\ObjectAuditChain;
 use OCA\OpenRegister\Service\AuditHashServiceInterface;
 use OCP\IGroupManager;
 use OCP\IUser;
@@ -45,7 +45,7 @@ use PHPUnit\Framework\TestCase;
 
 #[CoversClass(ReportAuditChainSection::class)]
 #[CoversClass(ReportAuditChainObjects::class)]
-#[CoversClass(ReportAuditChainCheck::class)]
+#[CoversClass(ObjectAuditChain::class)]
 #[CoversClass(ReportAuditUser::class)]
 #[CoversClass(AuditTrailReaders::class)]
 #[UsesClass(ReportPeriod::class)]
@@ -62,15 +62,15 @@ final class ReportAuditChainSectionTest extends TestCase {
 	/**
 	 * The section under test over the given rows, id range and chain result.
 	 *
-	 * @param list<array<string, mixed>>      $rows    The objects the row reader yields.
-	 * @param array{from: int, to: int}|null  $range   The id range of their audit-trail rows.
-	 * @param array<string, mixed>|null       $verdict The chain result; null when verifyChain must not be called.
-	 * @param string                          $role    `admin`, `auditor`, `user` or `anonymous`.
-	 * @param list<string>                    $seen    Receives the uuids the range was asked for.
+	 * @param list<array<string, mixed>> $rows The objects the row reader yields.
+	 * @param array{from: int, to: int}|null $range The id range of their audit-trail rows.
+	 * @param array<string, mixed>|null $verdict The chain result; null when verifyChain must not be called.
+	 * @param string $role `admin`, `auditor`, `user` or `anonymous`.
+	 * @param list<string> $seen Receives the uuids the range was asked for.
 	 *
 	 * @return ReportAuditChainSection
 	 */
-	private function section(array $rows, ?array $range, ?array $verdict, string $role='admin', array &$seen=[]): ReportAuditChainSection {
+	private function section(array $rows, ?array $range, ?array $verdict, string $role = 'admin', array &$seen = []): ReportAuditChainSection {
 		$reader = $this->createMock(ReportRowReader::class);
 		$reader->method('pair')->willReturn([new Register(), new Schema()]);
 		$reader->method('rows')->willReturnCallback(function ($register, $schema, array $filter, array $fields) use ($rows): \Generator {
@@ -106,7 +106,7 @@ final class ReportAuditChainSectionTest extends TestCase {
 
 		return new ReportAuditChainSection(
 			new ReportAuditChainObjects($reader, new ReportAuditUser($session, new AuditTrailReaders($groups, $auditors))),
-			new ReportAuditChainCheck($idRange, $chain)
+			new ObjectAuditChain($idRange, $chain)
 		);
 	}//end section()
 
@@ -200,7 +200,7 @@ final class ReportAuditChainSectionTest extends TestCase {
 		$session->method('getUser')->willReturn($user);
 		$section = new ReportAuditChainSection(
 			new ReportAuditChainObjects($reader, new ReportAuditUser($session, new AuditTrailReaders($this->createMock(IGroupManager::class)))),
-			new ReportAuditChainCheck($this->createMock(AuditTrailIdRange::class), $this->createMock(AuditHashServiceInterface::class))
+			new ObjectAuditChain($this->createMock(AuditTrailIdRange::class), $this->createMock(AuditHashServiceInterface::class))
 		);
 
 		$this->expectException(NotAuthorizedException::class);

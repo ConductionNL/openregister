@@ -34,7 +34,7 @@ class AuditTrailReaders {
 	/**
 	 * Constructor.
 	 *
-	 * @param IGroupManager              $groups   Says whether a user is an administrator.
+	 * @param IGroupManager $groups Says whether a user is an administrator.
 	 * @param AuditorGroupInterface|null $auditors Says whether a user is an auditor; without it only administrators read the trail.
 	 */
 	public function __construct(
@@ -49,6 +49,8 @@ class AuditTrailReaders {
 	 * @param string $uid The user.
 	 *
 	 * @return bool
+	 *
+	 * @spec openspec/changes/report-audit-chain-section/specs/rapportage-bi-export/spec.md#requirement-a-report-section-may-verify-the-audit-trail-chain-of-its-objects
 	 */
 	public function admits(string $uid): bool {
 		if ($this->groups->isAdmin($uid) === true) {

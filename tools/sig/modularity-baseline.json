@@ -878,6 +878,7 @@
   "lib/Kernel/Contracts/Search/EmbeddingProbe.php",
   "lib/Kernel/Contracts/Search/FileScopeInterface.php",
   "lib/Kernel/Contracts/Search/HtmlPdfConverterInterface.php",
+  "lib/Kernel/Contracts/Search/ObjectAuditChainInterface.php",
   "lib/Kernel/Contracts/Search/PageWidgetDeclarationInterface.php",
   "lib/Kernel/Contracts/Search/SavedView.php",
   "lib/Kernel/Contracts/Search/SavedViewsInterface.php",
@@ -1320,14 +1321,14 @@
  "exposed_loc": {
   "Compliance": 516,
   "Configuration": 121,
-  "Core": 16889,
+  "Core": 16903,
   "Files": 264,
   "Integrations": 2031,
-  "Kernel": 14159,
+  "Kernel": 14163,
   "Notifications": 578,
   "Platform": 0,
   "Processes": 615,
-  "Search": 346
+  "Search": 353
  },
  "kernel_files": [
   "lib/AppHost/Observability/MetricSample.php",
@@ -2130,7 +2131,7 @@
   "lib/Support/RouteUrlTemplate.php",
   "lib/Support/UnknownFilterKeys.php"
  ],
- "kernel_loc": 17004,
- "total_loc": 602080,
+ "kernel_loc": 17008,
+ "total_loc": 604468,
  "violation_degree": 0.0018
 }

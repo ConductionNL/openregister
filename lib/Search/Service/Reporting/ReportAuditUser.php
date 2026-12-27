@@ -34,8 +34,8 @@ class ReportAuditUser {
 	/**
 	 * Constructor.
 	 *
-	 * @param IUserSession      $userSession The signed-in user.
-	 * @param AuditTrailReaders $readers     Who may read the audit trail.
+	 * @param IUserSession $userSession The signed-in user.
+	 * @param AuditTrailReaders $readers Who may read the audit trail.
 	 */
 	public function __construct(
 		private readonly IUserSession $userSession,
@@ -49,6 +49,8 @@ class ReportAuditUser {
 	 * @return void
 	 *
 	 * @throws NotAuthorizedException When the caller is anonymous or neither administrator nor auditor.
+	 *
+	 * @spec openspec/changes/report-audit-chain-section/specs/rapportage-bi-export/spec.md#requirement-a-report-section-may-verify-the-audit-trail-chain-of-its-objects
 	 */
 	public function assertMayRead(): void {
 		$uid = $this->userSession->getUser()?->getUID();

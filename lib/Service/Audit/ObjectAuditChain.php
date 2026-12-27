@@ -7,7 +7,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  *
  * @category Service
- * @package  OCA\OpenRegister\Search\Service\Reporting
+ * @package  OCA\OpenRegister\Service\Audit
  *
  * @author    Conduction Development Team <dev@conduction.nl>
  * @copyright 2026 Conduction B.V.
@@ -20,9 +20,9 @@
 
 declare(strict_types=1);
 
-namespace OCA\OpenRegister\Search\Service\Reporting;
+namespace OCA\OpenRegister\Service\Audit;
 
-use OCA\OpenRegister\Db\AuditTrailIdRange;
+use OCA\OpenRegister\Kernel\Contracts\Search\ObjectAuditChainInterface;
 use OCA\OpenRegister\Service\AuditHashServiceInterface;
 
 /**
@@ -30,11 +30,11 @@ use OCA\OpenRegister\Service\AuditHashServiceInterface;
  *
  * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-audit-report-generation
  */
-class ReportAuditChainCheck {
+class ObjectAuditChain implements ObjectAuditChainInterface {
 	/**
 	 * Constructor.
 	 *
-	 * @param AuditTrailIdRange         $range Finds the id range of the objects' audit-trail rows.
+	 * @param AuditTrailIdRange $range Finds the id range of the objects' audit-trail rows.
 	 * @param AuditHashServiceInterface $chain Verifies the hash chain.
 	 */
 	public function __construct(
@@ -49,11 +49,14 @@ class ReportAuditChainCheck {
 	 * @param list<string> $objectUuids The objects.
 	 *
 	 * @return array{valid: bool|null, entriesVerified: int, brokenAt: mixed, range: array{from: int, to: int}|null, note?: string}
+	 *
+	 * @spec openspec/changes/report-audit-chain-section/specs/rapportage-bi-export/spec.md#requirement-a-report-section-may-verify-the-audit-trail-chain-of-its-objects
 	 */
+	#[\Override]
 	public function verify(array $objectUuids): array {
 		$range = $this->range->of(objectUuids: $objectUuids);
 		if ($range === null) {
-			return ['valid' => null, 'entriesVerified' => 0, 'brokenAt' => null, 'range' => null, 'note' => ReportAuditChainSection::NOTHING_VERIFIED];
+			return ['valid' => null, 'entriesVerified' => 0, 'brokenAt' => null, 'range' => null, 'note' => self::NOTHING_VERIFIED];
 		}
 
 		$result = $this->chain->verifyChain(from: $range['from'], to: $range['to']);

@@ -6,8 +6,8 @@
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  *
- * @category Db
- * @package  OCA\OpenRegister\Db
+ * @category Service
+ * @package  OCA\OpenRegister\Service\Audit
  *
  * @author    Conduction Development Team <dev@conduction.nl>
  * @copyright 2026 Conduction B.V.
@@ -20,7 +20,7 @@
 
 declare(strict_types=1);
 
-namespace OCA\OpenRegister\Db;
+namespace OCA\OpenRegister\Service\Audit;
 
 use OCP\DB\QueryBuilder\IQueryBuilder;
 use OCP\IDBConnection;
@@ -84,7 +84,7 @@ class AuditTrailIdRange {
 			->from('openregister_audit_trails')
 			->where($qb->expr()->in('object_uuid', $qb->createNamedParameter($uuids, IQueryBuilder::PARAM_STR_ARRAY)));
 		$result = $qb->executeQuery();
-		$row    = $result->fetch();
+		$row = $result->fetch();
 		$result->closeCursor();
 		if (is_array($row) === false || $row['first_id'] === null) {
 			return [];

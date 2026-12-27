@@ -23,6 +23,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Search\Service\Reporting;
 
 use OCA\OpenRegister\Exception\NotAuthorizedException;
+use OCA\OpenRegister\Kernel\Contracts\Search\ObjectAuditChainInterface;
 
 /**
  * Finds the id range of the audit-trail rows of a section's objects and verifies the chain over that range. It computes no hash of its own.
@@ -42,17 +43,17 @@ class ReportAuditChainSection {
 	 *
 	 * @var string
 	 */
-	public const NOTHING_VERIFIED = 'No audit-trail entries were verified: no object in scope has any.';
+	public const NOTHING_VERIFIED = ObjectAuditChainInterface::NOTHING_VERIFIED;
 
 	/**
 	 * Constructor.
 	 *
 	 * @param ReportAuditChainObjects $objects The section's objects, for a caller who may read the audit trail.
-	 * @param ReportAuditChainCheck   $check   Verifies the chain over the objects' audit-trail rows.
+	 * @param ObjectAuditChainInterface $check Verifies the chain over the objects' audit-trail rows.
 	 */
 	public function __construct(
 		private readonly ReportAuditChainObjects $objects,
-		private readonly ReportAuditChainCheck $check,
+		private readonly ObjectAuditChainInterface $check,
 	) {
 	}//end __construct()
 
@@ -60,7 +61,7 @@ class ReportAuditChainSection {
 	 * The chain check over the section's objects in the period.
 	 *
 	 * @param ReportSectionSource $source Where the section reads.
-	 * @param ReportPeriod        $period The period.
+	 * @param ReportPeriod $period The period.
 	 *
 	 * @return array{auditChain: array<string, mixed>, table: array{columns: list<string>, rows: list<list<string>>}}
 	 *

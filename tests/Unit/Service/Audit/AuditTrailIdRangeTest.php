@@ -7,7 +7,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  *
  * @category Tests
- * @package  OCA\OpenRegister\Tests\Unit\Db
+ * @package  OCA\OpenRegister\Tests\Unit\Service\Audit
  *
  * @author    Conduction Development Team <dev@conduction.nl>
  * @copyright 2026 Conduction B.V.
@@ -20,9 +20,9 @@
 
 declare(strict_types=1);
 
-namespace OCA\OpenRegister\Tests\Unit\Db;
+namespace OCA\OpenRegister\Tests\Unit\Service\Audit;
 
-use OCA\OpenRegister\Db\AuditTrailIdRange;
+use OCA\OpenRegister\Service\Audit\AuditTrailIdRange;
 use OCP\DB\IResult;
 use OCP\DB\QueryBuilder\IExpressionBuilder;
 use OCP\DB\QueryBuilder\IFunctionBuilder;

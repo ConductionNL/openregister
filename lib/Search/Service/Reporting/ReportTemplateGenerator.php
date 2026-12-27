@@ -77,7 +77,7 @@ class ReportTemplateGenerator {
 	/**
 	 * Constructor.
 	 *
-	 * @param ReportSectionQuery  $sectionQuery  Counts each section with the caller's rights.
+	 * @param ReportSectionQuery $sectionQuery Counts each section with the caller's rights.
 	 * @param ReportRenderService $renderService Writes the report in the chosen format.
 	 * @param ReportTemplateAudience|null $audience Decides who may render a template that names an audience; without it such a template is refused.
 	 * @param ReportGroupedExtras $grouped Lists a grouped section's whole vocabulary and notes values counted twice; each is optional.
@@ -97,8 +97,8 @@ class ReportTemplateGenerator {
 	 * Generate a report from a template over a period.
 	 *
 	 * @param array<string, mixed> $template The template object's data.
-	 * @param ReportPeriod         $period   The period, both bounds inclusive dates.
-	 * @param string               $format   One of `ReportRenderService::FORMATS`.
+	 * @param ReportPeriod $period The period, both bounds inclusive dates.
+	 * @param string $format One of `ReportRenderService::FORMATS`.
 	 *
 	 * @return array{mime: string, filename: string, bytes: string}
 	 *
@@ -117,7 +117,7 @@ class ReportTemplateGenerator {
 		}
 
 		$sections = $this->sections(template: $template);
-		$run        = ['template' => $template, 'period' => $period, 'state' => new ReportRenderState()];
+		$run = ['template' => $template, 'period' => $period, 'state' => new ReportRenderState()];
 		$byPosition = [];
 		foreach ($run['state']->order(sections: $sections) as $position) {
 			$byPosition[$position] = $this->renderedSection(section: $sections[$position], run: $run);
@@ -233,8 +233,8 @@ class ReportTemplateGenerator {
 	/**
 	 * Refuse a section without a known type or the field its type needs.
 	 *
-	 * @param mixed      $section The section.
-	 * @param int|string $index   Its position, for the message.
+	 * @param mixed $section The section.
+	 * @param int|string $index Its position, for the message.
 	 *
 	 * @return void
 	 *
@@ -269,7 +269,7 @@ class ReportTemplateGenerator {
 	 * Refuse a `years` that is not a whole number from 1 to `MAX_YEARS`.
 	 *
 	 * @param array<string, mixed> $section The section.
-	 * @param int|string           $index   Its position, for the message.
+	 * @param int|string $index Its position, for the message.
 	 *
 	 * @return void
 	 *
@@ -290,7 +290,7 @@ class ReportTemplateGenerator {
 	 * Refuse a `columnBy` that is not a second field on a grouped section.
 	 *
 	 * @param array<string, mixed> $section The section.
-	 * @param int|string           $index   Its position, for the message.
+	 * @param int|string $index Its position, for the message.
 	 *
 	 * @return void
 	 *
@@ -324,13 +324,13 @@ class ReportTemplateGenerator {
 	 * One section as a widget and its data over a period.
 	 *
 	 * @param array<string, mixed> $template The template.
-	 * @param array<string, mixed> $section  The section.
-	 * @param ReportPeriod         $period   The period.
+	 * @param array<string, mixed> $section The section.
+	 * @param ReportPeriod $period The period.
 	 * @param array<string, array{within: int, groups: int}> $sets The sections rendered so far, by key.
 	 *
 	 * @return array{widget: array<string, mixed>, data: array<string, mixed>}
 	 */
-	private function resolvedSection(array $template, array $section, ReportPeriod $period, array $sets=[]): array {
+	private function resolvedSection(array $template, array $section, ReportPeriod $period, array $sets = []): array {
 		$source = new ReportSectionSource(template: $template, section: $section);
 		$data = $this->sectionQuery->data(source: $source, section: $section, period: $period, sets: $sets);
 		if ($this->grouped->vocabulary !== null) {
@@ -340,7 +340,7 @@ class ReportTemplateGenerator {
 		$subtitle = $period->label();
 		if ($this->grouped->multiValue !== null && $this->grouped->multiValue->applies(source: $source, section: $section) === true) {
 			$data['note'] = ReportMultiValueGroups::NOTE;
-			$subtitle    .= ' · ' . ReportMultiValueGroups::NOTE;
+			$subtitle .= ' · ' . ReportMultiValueGroups::NOTE;
 		}
 
 		return [
@@ -354,18 +354,13 @@ class ReportTemplateGenerator {
 		];
 	}//end resolvedSection()
 
-
-
-
-
-
 	/**
 	 * A section's blocks in order: the earlier years, the requested period, then the compared periods.
 	 *
-	 * @param array<string, mixed>                                        $template The template.
-	 * @param array<string, mixed>                                        $section  The section.
-	 * @param ReportPeriod                                                $period   The requested period.
-	 * @param array{widget: array<string, mixed>, data: array<string, mixed>} $current  The section over the requested period.
+	 * @param array<string, mixed> $template The template.
+	 * @param array<string, mixed> $section The section.
+	 * @param ReportPeriod $period The requested period.
+	 * @param array{widget: array<string, mixed>, data: array<string, mixed>} $current The section over the requested period.
 	 *
 	 * @return array<int, array{widget: array<string, mixed>, data: array<string, mixed>}>
 	 */
@@ -387,7 +382,7 @@ class ReportTemplateGenerator {
 	 * The years before the period a `years` section shows ahead of it, oldest first.
 	 *
 	 * @param array<string, mixed> $section The section.
-	 * @param ReportPeriod         $period  The requested period.
+	 * @param ReportPeriod $period The requested period.
 	 *
 	 * @return array<int, ReportPeriod>
 	 */
@@ -403,7 +398,7 @@ class ReportTemplateGenerator {
 	 * The periods a section is compared with after the requested one: the previous period, then the previous year.
 	 *
 	 * @param array<string, mixed> $section The section.
-	 * @param ReportPeriod         $period  The requested period.
+	 * @param ReportPeriod $period The requested period.
 	 *
 	 * @return array<int, ReportPeriod>
 	 */
@@ -423,9 +418,9 @@ class ReportTemplateGenerator {
 	/**
 	 * The report's own payload as the writers read it.
 	 *
-	 * @param array<string, mixed>             $template The template.
-	 * @param ReportPeriod                     $period   The period.
-	 * @param array<int, array<string, mixed>> $widgets  The section widgets.
+	 * @param array<string, mixed> $template The template.
+	 * @param ReportPeriod $period The period.
+	 * @param array<int, array<string, mixed>> $widgets The section widgets.
 	 *
 	 * @return array<string, mixed>
 	 */

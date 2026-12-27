@@ -31,7 +31,7 @@ final class ReportGroupedExtras {
 	/**
 	 * Constructor.
 	 *
-	 * @param ReportVocabularyRows|null   $vocabulary Lists every value of a grouped section's vocabulary, labelled; without it `vocabulary` is not read.
+	 * @param ReportVocabularyRows|null $vocabulary Lists every value of a grouped section's vocabulary, labelled; without it `vocabulary` is not read.
 	 * @param ReportMultiValueGroups|null $multiValue Says when a grouped section counts an object under several values; without it no note is added.
 	 */
 	public function __construct(
