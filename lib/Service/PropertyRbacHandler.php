@@ -74,6 +74,13 @@ class PropertyRbacHandler implements PropertyRbacHandlerInterface, PropertyAcces
 	private readonly PropertyRuleEvaluation $evaluation;
 
 	/**
+	 * The properties the object's lifecycle state hides, on read and on write.
+	 *
+	 * @var StateHiddenProperties
+	 */
+	private readonly StateHiddenProperties $stateHidden;
+
+	/**
 	 * Constructor for PropertyRbacHandler
 	 *
 	 * @param PropertyRbacCaller $caller The user session and the group manager.
@@ -89,7 +96,8 @@ class PropertyRbacHandler implements PropertyRbacHandlerInterface, PropertyAcces
 		private readonly LoggerInterface $logger,
 		private readonly ?RevealCollector $reveals = null,
 	) {
-		$this->evaluation = new PropertyRuleEvaluation(caller: $caller, rules: $rules, logger: $logger);
+		$this->evaluation  = new PropertyRuleEvaluation(caller: $caller, rules: $rules, logger: $logger);
+		$this->stateHidden = new StateHiddenProperties(rules: $rules, logger: $logger);
 	}//end __construct()
 
 	/**
@@ -253,7 +261,7 @@ class PropertyRbacHandler implements PropertyRbacHandlerInterface, PropertyAcces
 		// type says the field is not part of this state's record, and an
 		// administrator reading it back would see a field no form can write.
 		// An author who wants a role spared says so with `groups`.
-		$object = $this->stripStateHiddenProperties(schema: $schema, object: $object);
+		$object = $this->stateHidden->stripped(schema: $schema, object: $object);
 
 		// An admin skips the group read rules (writeOnly and state rules were
 		// applied above). Explicit-reveal masking is not done here: the
@@ -444,7 +452,7 @@ class PropertyRbacHandler implements PropertyRbacHandlerInterface, PropertyAcces
 		// sentence for a field the user can see and normally edit.
 		// StateFieldRuleListener refuses that one with 422 naming the field and
 		// the state, which is what the requirement's scenario reads.
-		$unauthorizedProps = $this->stateHiddenWrites(write: $write);
+		$unauthorizedProps = $this->stateHidden->hiddenWrites(write: $write);
 
 		// An admin, or a schema without property-level authorization, has no further restrictions.
 		if ($this->isAdmin() === true || $this->rules->authorizations->hasAny(properties: $write->schema->getProperties()) === false) {
@@ -505,70 +513,6 @@ class PropertyRbacHandler implements PropertyRbacHandlerInterface, PropertyAcces
 			request: new PropertyAccessRequest(object: $request->object, isCreate: $request->isCreate)
 		) === false;
 	}//end refusesChange()
-
-	/**
-	 * Remove the properties the object's lifecycle state hides.
-	 *
-	 * The state is read off the object's own data, so one call answers for
-	 * whichever state it is in. A schema with no `states` block resolves to
-	 * nothing and the object is returned untouched, which is why this costs
-	 * a map lookup on every render rather than a rule walk.
-	 *
-	 * @param Schema $schema Schema containing the lifecycle annotation
-	 * @param array $object Object data to filter
-	 *
-	 * @return array Object data with state-hidden properties removed
-	 *
-	 * @spec openspec/specs/row-field-level-security/spec.md
-	 */
-	private function stripStateHiddenProperties(Schema $schema, array $object): array {
-		$rules = $this->rules->stateFieldRules->resolve(schema: $schema, data: $object);
-		foreach ($rules->getHidden() as $property) {
-			if (array_key_exists($property, $object) === false) {
-				continue;
-			}
-
-			unset($object[$property]);
-			$this->logger->debug(
-				message: '[PropertyRbacHandler] Filtered property hidden by lifecycle state',
-				context: ['file' => __FILE__, 'line' => __LINE__, 'property' => $property, 'state' => $rules->getState()]
-			);
-		}
-
-		return $object;
-	}//end stripStateHiddenProperties()
-
-	/**
-	 * The incoming properties the object's current lifecycle state hides.
-	 *
-	 * Only `hidden` answers here. `readOnly` and `required` are refusals ABOUT
-	 * the write rather than about a property the caller may not touch, and both
-	 * name the state in their message, so both live in StateFieldRuleListener.
-	 *
-	 * @param PropertyWriteCheck $write The schema, the stored object and the incoming data.
-	 *
-	 * @return array Array of property names the state hides
-	 *
-	 * @spec openspec/specs/row-field-level-security/spec.md
-	 */
-	private function stateHiddenWrites(PropertyWriteCheck $write): array {
-		$object = $write->request->object;
-		$incomingData = $write->incoming;
-		$source = $object;
-		if ($source === []) {
-			$source = $incomingData;
-		}
-
-		$hidden = $this->rules->stateFieldRules->resolve(schema: $write->schema, data: $source)->getHidden();
-
-		// Resubmitting the stored value is not a change, exactly as the
-		// property-authorization loop below allows, so a PATCH may carry
-		// the whole object back without tripping over its frozen fields.
-		$changed = static fn ($property): bool => array_key_exists($property, $incomingData) === true
-			&& ($object[$property] ?? null) !== $incomingData[$property];
-
-		return array_values(array_filter($hidden, $changed));
-	}//end stateHiddenWrites()
 
 	/**
 	 * Every property of the schema that declares an authorization block, by name.

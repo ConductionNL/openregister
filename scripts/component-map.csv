@@ -6762,3 +6762,4 @@ Service/Rbac/LinkShareRecords.php,,Service,,,,,Core
 Service/Rbac/ObjectFolderShares.php,,Service,,,,,Core
 Service/Rbac/ShareGrantPages.php,,Service,,,,,Core
 Service/PropertyRuleEvaluation.php,,Service,,,,,Core
+Service/StateHiddenProperties.php,,Service,,,,,Core
