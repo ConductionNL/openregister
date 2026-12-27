@@ -299,7 +299,7 @@ class ReportTemplateGenerator {
 	private function resolvedSection(array $template, array $section, ReportPeriod $period, array $sets=[]): array {
 		$source = new ReportSectionSource(template: $template, section: $section);
 		$data = $this->sectionQuery->data(source: $source, section: $section, period: $period, sets: $sets);
-		$data = $this->shapedData(source: $source, section: $section, data: $data);
+		$data = $this->shapedData(shape: ['source' => $source, 'section' => $section, 'data' => $data]);
 
 		$subtitle = $period->label();
 		if ($this->multiValue !== null && $this->multiValue->applies(source: $source, section: $section) === true) {
@@ -323,9 +323,7 @@ class ReportTemplateGenerator {
 	 *
 	 * Vocabulary rows would add rows without a level to a tree that is already complete, so a roll-up skips them.
 	 *
-	 * @param ReportSectionSource  $source  Where the section counts.
-	 * @param array<string, mixed> $section The section.
-	 * @param array<string, mixed> $data    The section's data as counted.
+	 * @param array<string, mixed> $shape `source` (where the section counts), `section` and `data` (as counted).
 	 *
 	 * @return array<string, mixed> The data.
 	 *
@@ -333,7 +331,8 @@ class ReportTemplateGenerator {
 	 *
 	 * @SuppressWarnings(PHPMD.StaticAccess) ReportRollUpSection::config() is a stateless check of the section.
 	 */
-	private function shapedData(ReportSectionSource $source, array $section, array $data): array {
+	private function shapedData(array $shape): array {
+		['source' => $source, 'section' => $section, 'data' => $data] = $shape;
 		$rollUp = ReportRollUpSection::config(section: $section);
 		if ($rollUp !== null) {
 			$data['groups'] = $this->rolledUp(request: ['source' => $source, 'rollUp' => $rollUp, 'groups' => ($data['groups'] ?? [])]);

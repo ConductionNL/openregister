@@ -125,18 +125,29 @@ class ReportRollUpSection {
 			schemaRef: (string)($rollUp['schema'] ?? $source->schema)
 		);
 
-		$filter = $rollUp['filters'] ?? [];
-		if (is_array($filter) === false) {
-			$filter = [];
-		}
-
 		$nodes = [];
-		foreach ($this->reader->rows(register: $register, schema: $schema, filter: $filter, fields: $fields) as $row) {
+		foreach ($this->reader->rows(register: $register, schema: $schema, filter: self::filterOf(rollUp: $rollUp), fields: $fields) as $row) {
 			$nodes[] = self::node(row: $row, fields: $fields);
 		}
 
 		return $nodes;
 	}//end nodes()
+
+	/**
+	 * The filter that narrows the tree's nodes; anything but an object is no filter.
+	 *
+	 * @param array<string, mixed> $rollUp The `rollUp` block.
+	 *
+	 * @return array<string, mixed> The filter.
+	 */
+	private static function filterOf(array $rollUp): array {
+		$filter = ($rollUp['filters'] ?? []);
+		if (is_array($filter) === false) {
+			return [];
+		}
+
+		return $filter;
+	}//end filterOf()
 
 	/**
 	 * One read object as a node: its key, parent and label by the configured fields.
