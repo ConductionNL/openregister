@@ -16,6 +16,10 @@ base=$(gh api repos/$R/pulls/$n --jq .base.ref); base=${base:-main}
 # gets the base merged in (update-branch, a merge commit, never a rebase) and waits for its new checks: updating every
 # behind PR on every round re-ran CI for 100+ PRs per merge.
 ok() {
+  # Ruben's rule is about main. A workstream branch has no required checks and its promotion to main is tested in
+  # full, so a PR into one merges behind its base (27 Dec 2026: updating every behind stream PR after each merge kept
+  # ~940 approved stream PRs waiting and re-ran CI on 100+ PRs a round).
+  case "$base" in feature/test-coverage|feature/performance|feature/refactoring) exit 0;; esac
   behind=$(gh api "repos/$R/compare/$base...$head" --jq .behind_by 2>/dev/null)
   [ "${behind:-0}" -gt 0 ] || exit 0
   # NNR_READONLY=1 (bin/review-queue.py, a reviewer): report a behind PR as green and never touch its branch.
