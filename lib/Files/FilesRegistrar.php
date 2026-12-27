@@ -242,12 +242,24 @@ final class FilesRegistrar
                 userManager: $container->get('OCP\IUserManager')
             ),
             versions: $container->get(NoteVersionService::class),
-            timeline: new NoteTimeline(
-                visibility: $container->get(ObjectTimelineInterface::class),
-                events: $container->get('OCP\EventDispatcher\IEventDispatcher'),
-                closures: $container->get(EntryClosureCheckInterface::class),
-                audience: $container->get(AudienceGroupCheckInterface::class)
-            )
+            timeline: self::buildNoteTimeline(container: $container)
         );
     }//end buildNoteService()
+
+    /**
+     * Build the timeline side of the NoteService.
+     *
+     * @param ContainerInterface $container The container.
+     *
+     * @return NoteTimeline
+     */
+    private static function buildNoteTimeline(ContainerInterface $container): NoteTimeline
+    {
+        return new NoteTimeline(
+            visibility: $container->get(ObjectTimelineInterface::class),
+            events: $container->get('OCP\EventDispatcher\IEventDispatcher'),
+            closures: $container->get(EntryClosureCheckInterface::class),
+            audience: $container->get(AudienceGroupCheckInterface::class)
+        );
+    }//end buildNoteTimeline()
 }//end class
