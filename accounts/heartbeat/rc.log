@@ -731,3 +731,4 @@ pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=prese
 2026-12-27T06:12:04Z rc-6 end ConductionNL/planninq#1812 gate 66 fixed in PR #1814, gate 122 remains
 - 2026-12-27T06:12:04Z rc-6 run-end 20m reason:other: ended early, queue empty and story continues next run stories:ConductionNL/planninq#1812
 2026-12-27T06:10:16Z rc-7 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
+2026-12-27T06:16:47Z rc-8 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
