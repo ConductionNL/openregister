@@ -487,9 +487,9 @@ class ImportHandler {
 	/**
 	 * Gives every seed another seed references its stored or fresh UUID.
 	 *
-	 * @var SeedReferenceTargets
+	 * @var SeedReferenceTargets|null
 	 */
-	private readonly SeedReferenceTargets $seedReferenceTargets;
+	private ?SeedReferenceTargets $seedReferenceTargets = null;
 
 	/**
 	 * Constructor for ImportHandler.
@@ -523,8 +523,16 @@ class ImportHandler {
 		$this->schemaShape = new ImportedSchemaShape(validator: $schemaSteps->shapeValidator, logger: $logger);
 		$this->rejectedSchemas = new RejectedSchemaReport(logger: $logger);
 		$this->firstPass = new FirstPassWrites();
-		$this->seedReferenceTargets = new SeedReferenceTargets(objectService: $services->objectService, logger: $logger);
 	}//end __construct()
+
+	/**
+	 * The SeedReferenceTargets, made on first use.
+	 *
+	 * @return SeedReferenceTargets
+	 */
+	private function seedReferenceTargets(): SeedReferenceTargets {
+		return $this->seedReferenceTargets ??= new SeedReferenceTargets(objectService: $this->objectService, logger: $this->logger);
+	}//end seedReferenceTargets()
 
 	/**
 	 * Set the OpenConnector ConfigurationService dependency.
@@ -4636,7 +4644,7 @@ class ImportHandler {
 	 * @return array The data with target `@self.id` populated and `@ref:` tokens resolved.
 	 */
 	private function resolveSeedReferenceTokens(array $data, ?string $appId = null): array {
-		return $this->seedReferenceTargets->resolve(
+		return $this->seedReferenceTargets()->resolve(
 			data: $data,
 			tableOf: function (array $seed) use ($appId): ?RegisterSchema {
 				[$register, $schema] = $this->resolveImportRegisterSchema(objectData: $seed, appId: $appId);

@@ -268,11 +268,21 @@ final class SeedReferenceTargets
 			return null;
 		}
 
-		$uuid = $existing['@self']['id'] ?? $existing['id'] ?? null;
+		return $this->nonEmptyUuid(uuid: $existing['@self']['id'] ?? $existing['id'] ?? null);
+	}//end storedSeedUuid()
+
+	/**
+	 * The uuid when it is a non-empty string.
+	 *
+	 * @param mixed $uuid The candidate uuid.
+	 *
+	 * @return string|null The uuid, or null.
+	 */
+	private function nonEmptyUuid(mixed $uuid): ?string {
 		if (is_string($uuid) === true && $uuid !== '') {
 			return $uuid;
 		}
 
 		return null;
-	}//end storedSeedUuid()
+	}//end nonEmptyUuid()
 }//end class
