@@ -1211,3 +1211,5 @@ pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present
 2026-12-27T01:26:34Z dd-4 end ConductionNL/openregister#16962 PR #17937 (seven units under McCabe 6) ready for review
 - 2026-12-27T01:26:34Z dd-4 run-end 51m reason:other: 45 minutes used stories:ConductionNL/openregister#16979,ConductionNL/openregister#16962
 - 2026-12-27T01:28:20Z dd-3 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
+- 2026-12-27T02:27:07Z dd-3 end ConductionNL/openregister#16983 PR #18042 ObjectFolderBrowser CBO 19->11, plus FlowRunMapperSupport duplicate trait that stopped phpmd
+- 2026-12-27T02:27:07Z dd-3 run-end 60m reason:story-done-next-taken stories:ConductionNL/openregister#16983
