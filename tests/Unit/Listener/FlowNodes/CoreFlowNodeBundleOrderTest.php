@@ -28,6 +28,7 @@ use OCA\OpenRegister\Listener\FlowNodes\CaseFlowNodes;
 use OCA\OpenRegister\Listener\FlowNodes\CoreFlowNodes;
 use OCA\OpenRegister\Listener\FlowNodes\WaitFlowNodes;
 use OCA\OpenRegister\Listener\FlowNodes\ObjectLookupFlowNodes;
+use OCA\OpenRegister\Listener\FlowNodes\EnrichFlowNodes;
 use OCA\OpenRegister\Listener\FlowNodes\ObjectChangeFlowNodes;
 use OCA\OpenRegister\Listener\FlowNodes\ItemLoopFlowNodes;
 use OCA\OpenRegister\Listener\FlowNodes\ItemListFlowNodes;
@@ -147,7 +148,7 @@ class CoreFlowNodeBundleOrderTest extends TestCase {
 		return new ObjectFlowNodes(
 			new ObjectChangeFlowNodes($this->node('objectWrite', ObjectWriteNodeInterface::class), $this->node('transition', TransitionNodeInterface::class), $this->node('tagObject', TagObjectNodeInterface::class)),
 			new \OCA\OpenRegister\Listener\FlowNodes\ObjectInteractionFlowNodes($this->node('objectNote', \OCA\OpenRegister\Service\Flow\Nodes\ObjectNoteNodeInterface::class), $this->node('objectFollow', \OCA\OpenRegister\Service\Flow\Nodes\ObjectFollowNodeInterface::class)),
-			new ObjectLookupFlowNodes($this->node('linkObject', LinkObjectNodeInterface::class), $this->node('objectRead', ObjectReadNodeInterface::class), $this->node('auditTrail', AuditTrailNodeInterface::class), $this->node('extendInput', ExtendInputNodeInterface::class), $this->node('entityRead', \OCA\OpenRegister\Service\Flow\Nodes\EntityReadNodeInterface::class)),
+			new ObjectLookupFlowNodes($this->node('linkObject', LinkObjectNodeInterface::class), $this->node('objectRead', ObjectReadNodeInterface::class), $this->node('auditTrail', AuditTrailNodeInterface::class), new EnrichFlowNodes($this->node('extendInput', ExtendInputNodeInterface::class), $this->node('entityRead', \OCA\OpenRegister\Service\Flow\Nodes\EntityReadNodeInterface::class))),
 		);
 	}
 

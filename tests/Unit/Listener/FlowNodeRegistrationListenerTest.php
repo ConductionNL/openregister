@@ -29,6 +29,7 @@ use OCA\OpenRegister\Listener\FlowNodes\CoreFlowNodes;
 use OCA\OpenRegister\Listener\FlowNodes\WaitFlowNodes;
 use OCA\OpenRegister\Listener\FlowNodes\OutputFlowNodes;
 use OCA\OpenRegister\Listener\FlowNodes\ObjectLookupFlowNodes;
+use OCA\OpenRegister\Listener\FlowNodes\EnrichFlowNodes;
 use OCA\OpenRegister\Listener\FlowNodes\ObjectChangeFlowNodes;
 use OCA\OpenRegister\Listener\FlowNodes\ItemLoopFlowNodes;
 use OCA\OpenRegister\Listener\FlowNodes\ItemListFlowNodes;
@@ -50,6 +51,7 @@ use OCA\OpenRegister\Listener\FlowNodes\ObjectFlowNodes;
 use OCA\OpenRegister\Listener\FlowNodes\ReshapingFlowNodes;
 use OCA\OpenRegister\Listener\FlowNodes\RoutingFlowNodes;
 use OCA\OpenRegister\Listener\FlowNodes\TriggerFlowNodes;
+use OCA\OpenRegister\Listener\FlowNodes\DateAndWebhookTriggerFlowNodes;
 use OCA\OpenRegister\Listener\FlowNodes\WaitAndBranchFlowNodes;
 use OCA\OpenRegister\Service\Flow\FlowNodeRegistry;
 use OCA\OpenRegister\Service\Flow\IFlowNode;
@@ -121,12 +123,14 @@ use PHPUnit\Framework\TestCase;
  * @uses \OCA\OpenRegister\Listener\FlowNodes\MessagingFlowNodes
  * @uses \OCA\OpenRegister\Listener\FlowNodes\ObjectChangeFlowNodes
  * @uses \OCA\OpenRegister\Listener\FlowNodes\ObjectFlowNodes
+ * @uses \OCA\OpenRegister\Listener\FlowNodes\EnrichFlowNodes
  * @uses \OCA\OpenRegister\Listener\FlowNodes\ObjectLookupFlowNodes
  * @uses \OCA\OpenRegister\Listener\FlowNodes\OutputFlowNodes
  * @uses \OCA\OpenRegister\Listener\FlowNodes\ReshapingFlowNodes
  * @uses \OCA\OpenRegister\Listener\FlowNodes\OptionalFlowNodes
  * @uses \OCA\OpenRegister\Listener\FlowNodes\OutboundFlowNodes
  * @uses \OCA\OpenRegister\Listener\FlowNodes\RoutingFlowNodes
+ * @uses \OCA\OpenRegister\Listener\FlowNodes\DateAndWebhookTriggerFlowNodes
  * @uses \OCA\OpenRegister\Listener\FlowNodes\TriggerFlowNodes
  * @uses \OCA\OpenRegister\Listener\FlowNodes\WaitAndBranchFlowNodes
  * @uses \OCA\OpenRegister\Listener\FlowNodes\WaitFlowNodes
@@ -157,7 +161,7 @@ class FlowNodeRegistrationListenerTest extends TestCase {
 				), objects: new ObjectFlowNodes(
 					objectChange: new ObjectChangeFlowNodes(objectWrite: $mock(ObjectWriteNode::class), transition: $mock(TransitionNode::class), tagObject: $mock(TagObjectNode::class)),
 					objectInteraction: new \OCA\OpenRegister\Listener\FlowNodes\ObjectInteractionFlowNodes(objectNote: $mock(\OCA\OpenRegister\Service\Flow\Nodes\ObjectNoteNode::class), objectFollow: $mock(\OCA\OpenRegister\Service\Flow\Nodes\ObjectFollowNode::class)),
-					objectLookup: new ObjectLookupFlowNodes(linkObject: $mock(LinkObjectNode::class), objectRead: $mock(ObjectReadNode::class), auditTrail: $mock(AuditTrailNode::class), extendInput: $mock(ExtendInputNode::class), entityRead: $mock(\OCA\OpenRegister\Service\Flow\Nodes\EntityReadNode::class)),
+					objectLookup: new ObjectLookupFlowNodes(linkObject: $mock(LinkObjectNode::class), objectRead: $mock(ObjectReadNode::class), auditTrail: $mock(AuditTrailNode::class), enrich: new EnrichFlowNodes(extendInput: $mock(ExtendInputNode::class), entityRead: $mock(\OCA\OpenRegister\Service\Flow\Nodes\EntityReadNode::class))),
 				)),
 			),
 			actions: new ActionFlowNodes(
@@ -187,8 +191,7 @@ class FlowNodeRegistrationListenerTest extends TestCase {
 					triggerObject: $mock(TriggerObjectNode::class),
 					triggerSchedule: $mock(TriggerScheduleNode::class),
 					triggerManual: $mock(TriggerManualNode::class),
-					triggerCalendar: $mock(TriggerCalendarNode::class),
-					triggerWebhook: $mock(TriggerWebhookNode::class),
+					dateAndWebhook: new DateAndWebhookTriggerFlowNodes(triggerCalendar: $mock(TriggerCalendarNode::class), triggerWebhook: $mock(TriggerWebhookNode::class)),
 				),
 			),
 			optional: new OptionalFlowNodes(outbound: new OutboundFlowNodes()),
