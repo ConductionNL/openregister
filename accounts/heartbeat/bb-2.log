@@ -39,3 +39,8 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 2026-12-27T16:51:54Z bb-2 start
 2026-12-27T16:51:54Z bb-2 end ConductionNL/openregister#17011 SharerViewsEndingInterface slice pushed to PR 18788
 - 2026-12-27T16:51:54Z bb-2 run-end 55m reason:story-done-next-taken stories:ConductionNL/openregister#17011
+- 2026-12-27T21:49:51Z bb-2 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-27T22:09:47Z bb-2 end ConductionNL/opencatalogi#3950 PR #4031 ready: publish dialog publishes or depublishes
+- 2026-12-27T22:09:47Z bb-2 end ConductionNL/filinq#3174 PR #3326 ready: portal consent and objection actions
+- 2026-12-27T22:09:47Z bb-2 end ConductionNL/filinq#3084 PRs #3328, #3329, #3330 into feature/test-coverage (spec/code mismatches fixed, scenarios linked)
+- 2026-12-27T22:09:47Z bb-2 run-end 32m reason:other: wall clock ended the session, queue was empty and three stories were worked stories:ConductionNL/opencatalogi#3950,ConductionNL/filinq#3174,ConductionNL/filinq#3084
