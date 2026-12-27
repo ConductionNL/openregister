@@ -1490,3 +1490,5 @@ pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present
 - 2026-12-27T12:42:02Z dd-8 run-end 40m reason:other: review queue empty for this account and next story slice (EntityRelationMapper) waits on #17925 stories:ConductionNL/decidiq#3430,ConductionNL/openregister#16982
 2026-12-27T12:49:21Z dd-6 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 - 2026-12-27T12:56:25Z dd-7 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-27T13:17:37Z dd-4 end ConductionNL/openregister#17019 reviewed #18762 and #18782 (both approved); #18795 drops HandoffService's stale phpmd baseline line (#16982); WebhookService class-length slice in draft #18803 (1,486 to 1,236 phpmd lines)
+- 2026-12-27T13:17:37Z dd-4 run-end 44m reason:other: run time used after two reviews and two slices, the WebhookService slice continues in draft #18803 stories:ConductionNL/openregister#16982,ConductionNL/openregister#17019
