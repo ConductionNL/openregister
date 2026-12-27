@@ -266,20 +266,32 @@ class MigrateRegisterFlowsToTable implements IRepairStep {
 			return $tally;
 		}
 
+		$this->copyRow(row: $row, tally: $tally);
+		return $tally;
+	}//end copyOne()
+
+	/**
+	 * Insert the flow when the table has none with its uuid yet, or refresh the one it has.
+	 *
+	 * @param array<string, mixed>    $row   The normalised flow row.
+	 * @param MigrateRegisterFlowsRun $tally The run's counts, updated here.
+	 *
+	 * @return void
+	 */
+	private function copyRow(array $row, MigrateRegisterFlowsRun $tally): void {
 		try {
 			$existing = $this->flowMapper->findByUuid($row['uuid']);
 		} catch (DoesNotExistException $e) {
 			$this->insertFlow(row: $row, tally: $tally);
-			return $tally;
+			return;
 		} catch (Throwable $e) {
 			$this->logger->warning('[MigrateRegisterFlowsToTable] lookup failed for ' . $row['uuid'] . ': ' . $e->getMessage());
 			$tally->failed++;
-			return $tally;
+			return;
 		}
 
 		$this->refreshFlow(flow: $existing, row: $row, tally: $tally);
-		return $tally;
-	}//end copyOne()
+	}//end copyRow()
 
 	/**
 	 * Refresh the COPIED fields of a flow already in the table from its register object.
