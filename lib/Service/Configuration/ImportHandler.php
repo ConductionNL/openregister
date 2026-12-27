@@ -1355,26 +1355,25 @@ class ImportHandler {
 			return $this->mappingMapper->createFromArray(data: $data);
 		}
 
-		return $this->updatedMapping(run: $run, existing: $existingMapping, data: $data);
+		// Version check: only update if imported version is higher.
+		if ($run->force === false && $this->mappingIsCurrent(existing: $existingMapping, data: $data) === true) {
+			return $existingMapping;
+		}
+
+		return $this->updatedMapping(existing: $existingMapping, data: $data);
 	}//end importMapping()
 
 	/**
-	 * An existing mapping, updated from the import unless it is current and the import is not forced.
+	 * An existing mapping, updated from the import.
 	 *
-	 * @param ImportRun $run      The import, for its force flag.
-	 * @param Mapping   $existing The stored mapping.
-	 * @param array     $data     The mapping data with the run's defaults.
+	 * @param Mapping $existing The stored mapping.
+	 * @param array   $data     The mapping data with the run's defaults.
 	 *
 	 * @return Mapping
 	 *
 	 * @spec openspec/specs/data-import-export/spec.md
 	 */
-	private function updatedMapping(ImportRun $run, Mapping $existing, array $data): Mapping {
-		// Version check: only update if imported version is higher.
-		if ($run->force === false && $this->mappingIsCurrent(existing: $existing, data: $data) === true) {
-			return $existing;
-		}
-
+	private function updatedMapping(Mapping $existing, array $data): Mapping {
 		return $this->mappingMapper->updateFromArray(
 			id: $existing->getId(),
 			data: $data
