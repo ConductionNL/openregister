@@ -2038,6 +2038,7 @@ Search/Service/Geo/MapMarkerGeometry.php,42,Search,Search,Search/Service/Geo/Map
 Search/Service/Geo/GeoFilterApplier.php,56,Search,Search,Search/Service/Geo/GeoFilterApplier.php,0,366,Search
 Search/Service/Geo/GeoFilterParser.php,65,Search,Search,Search/Service/Geo/GeoFilterParser.php,0,339,Search
 Search/Service/Geo/GeoResponseCrs.php,62,Search,Search,Search/Service/Geo/GeoResponseCrs.php,0,,Search
+Search/Service/Geo/GeoRequestParams.php,116,Search,Search,Search/Service/Geo/GeoRequestParams.php,0,,Search
 Search/Service/Geo/GeoSpatialEvaluator.php,197,Search,Search,Search/Service/Geo/GeoSpatialEvaluator.php,0,,Search
 Search/Service/Geo/RdCrsTransformer.php,73,Search,Search,Search/Service/Geo/RdCrsTransformer.php,0,,Search
 Search/Service/Geo/SpatialFilter.php,,Search,,,,,Search
