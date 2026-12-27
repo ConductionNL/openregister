@@ -2457,6 +2457,7 @@ components:
       - ".*/lib/Service/Form/JourneyStepContext[.]php"
       - ".*/lib/Service/Form/JourneyStepInput[.]php"
       - ".*/lib/Service/Form/JsonValueType[.]php"
+      - ".*/lib/Service/Form/ConditionOperatorComparer[.]php"
       - ".*/lib/Service/Form/LocalConditionEvaluator[.]php"
       - ".*/lib/Service/Form/MappedField[.]php"
       - ".*/lib/Service/Form/NestedIdentityGuard[.]php"
