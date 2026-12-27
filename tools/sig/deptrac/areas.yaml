@@ -6700,7 +6700,9 @@ deptrac:
         - type: directory
           value: 'lib/AppHost/Reference/[^/]*$'
         - type: directory
-          value: 'lib/AppHost/Repair/[^/]*$'
+          value: 'lib/AppHost/Repair/CredentialOnboarding[.]php$'
+        - type: directory
+          value: 'lib/AppHost/Repair/GenericInitializeSettings[.]php$'
         - type: directory
           value: 'lib/AppHost/Scheduling/CronScheduleEvaluator[.]php$'
         - type: directory
@@ -7162,7 +7164,7 @@ deptrac:
         - type: directory
           value: 'lib/Notifications/Service/Webhook/[^/]*$'
         - type: directory
-          value: 'lib/Repair/(LogDanglingLinkedTypes|RegisterDescriptorImport|RegisterOpenRegisterWithDoriath)[.]php$'
+          value: 'lib/Repair/(LogDanglingLinkedTypes|ProtectStoredSecrets|RegisterDescriptorImport|RegisterOpenRegisterWithDoriath)[.]php$'
         - type: directory
           value: 'lib/Search/Service/SearchMetricsReader[.]php$'
         - type: directory
@@ -8694,6 +8696,8 @@ deptrac:
     - name: Platform
       collectors:
         - type: directory
+          value: 'lib/AppHost/Repair/GenericInitializeActions[.]php$'
+        - type: directory
           value: 'lib/AppInfo/[^/]*$'
         - type: directory
           value: 'lib/Capabilities/[^/]*$'
@@ -8754,7 +8758,7 @@ deptrac:
         - type: directory
           value: 'lib/Reference/ObjectReferenceProvider[.]php$'
         - type: directory
-          value: 'lib/Repair/(AbstractRegisterImportStep|AddObjectStateColumns|AppRegisterDescriptor|DescriptorVersion|EnsureTaskKeyUniqueIndex|GiveFederationSharesALifetime|GrantExportWhereReadIsGranted|ImportCredentialBrokerRegister|ImportDecisionTableRegister|ImportDestructionListRegister|ImportDismissedPairRegister|ImportDsarRegisters|ImportEdepotTransferRegister|ImportExternalRegisterRegister|ImportFlowRegister|ImportFormsRegister|ImportMergeOperationRegister|ImportRedactionPolicyRegister|ImportReportTemplatesRegister|ImportSurveyRegister|ImportTranslationGlossaryRegister|ImportTrustConfigurationRegister|InitializeFlowActions|InitializeFlowNodeRights|KeyAuditHashChain|MagicTableSweepRun|MigrateNotificationSubscriptionsToUserConfig|MigrateRegisterFlowsRun|MigrateRegisterFlowsToTable|ProtectStoredSecrets|ReconcileDeclaredBackgroundJobs|RemoveRetiredCronJobs|RenameDutchColumns|RepointMovedBackgroundJobs|SeedAppVirtualSchemas|SeedDirectoryVirtualSchemas|SeedFlowTimerRegister|SeedFromDirectory|SeedIntakeSourceRegister|SeedTablesVirtualSchemas|SeedVocabularyRegister|SeedZgwZakenMigrationPack|VirtualRegisterSeed|WidenMagicNumberColumns|WithholdRevealValuesFromRelations)[.]php$'
+          value: 'lib/Repair/(AbstractRegisterImportStep|AddObjectStateColumns|AppRegisterDescriptor|DescriptorVersion|EnsureTaskKeyUniqueIndex|GiveFederationSharesALifetime|GrantExportWhereReadIsGranted|ImportCredentialBrokerRegister|ImportDecisionTableRegister|ImportDestructionListRegister|ImportDismissedPairRegister|ImportDsarRegisters|ImportEdepotTransferRegister|ImportExternalRegisterRegister|ImportFlowRegister|ImportFormsRegister|ImportMergeOperationRegister|ImportRedactionPolicyRegister|ImportReportTemplatesRegister|ImportSurveyRegister|ImportTranslationGlossaryRegister|ImportTrustConfigurationRegister|InitializeFlowActions|InitializeFlowNodeRights|KeyAuditHashChain|MagicTableSweepRun|MigrateNotificationSubscriptionsToUserConfig|MigrateRegisterFlowsRun|MigrateRegisterFlowsToTable|ReconcileDeclaredBackgroundJobs|RemoveRetiredCronJobs|RenameDutchColumns|RepointMovedBackgroundJobs|SeedAppVirtualSchemas|SeedDirectoryVirtualSchemas|SeedFlowTimerRegister|SeedFromDirectory|SeedIntakeSourceRegister|SeedTablesVirtualSchemas|SeedVocabularyRegister|SeedZgwZakenMigrationPack|VirtualRegisterSeed|WidenMagicNumberColumns|WithholdRevealValuesFromRelations)[.]php$'
         - type: directory
           value: 'lib/Repair/Support/ColumnMove[.]php$'
         - type: directory

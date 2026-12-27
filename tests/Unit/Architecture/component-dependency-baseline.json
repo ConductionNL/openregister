@@ -5,7 +5,7 @@
   "or a file naming OCA\\OpenRegister\\AppInfo\\ that is not listed here. Entries that no longer occur are",
   "allowed; a cleanup PR regenerates the file to shrink it. Never add an entry to get a green build."
  ],
- "generated_on": "663ae9865688",
+ "generated_on": "a486859e460d",
  "components": "sigrid.components.yaml",
  "scope_excludes": [
   ".*/[.]cache/.*",
@@ -137,6 +137,7 @@
   ".*/conftest[.]py"
  ],
  "forbidden_edges": [
+  "lib/AppHost/Repair/GenericInitializeActions.php -> lib/AppHost/Service/GenericActionAuthService.php",
   "lib/AppInfo/Application.php -> lib/AppHost/AppHostRegistrar.php",
   "lib/AppInfo/Application.php -> lib/AppHost/FeatureToggleRegistrar.php",
   "lib/AppInfo/Application.php -> lib/AppHost/ObservabilityRegistrar.php",
@@ -328,11 +329,9 @@
   "lib/Repair/GiveFederationSharesALifetime.php -> lib/Service/Federation/ShareLifetime.php",
   "lib/Repair/GrantExportWhereReadIsGranted.php -> lib/Repair/SchemaListing.php",
   "lib/Repair/ImportDsarRegisters.php -> lib/Repair/RegisterDescriptorImport.php",
-  "lib/Repair/InitializeFlowActions.php -> lib/AppHost/Repair/GenericInitializeActions.php",
   "lib/Repair/KeyAuditHashChain.php -> lib/Service/AuditRechainInterface.php",
   "lib/Repair/MigrateRegisterFlowsToTable.php -> lib/Db/Flow.php",
   "lib/Repair/MigrateRegisterFlowsToTable.php -> lib/Db/FlowMapperInterface.php",
-  "lib/Repair/ProtectStoredSecrets.php -> lib/Db/Support/SecretAtRest.php",
   "lib/Repair/PurgePhantomMigratedFlows.php -> lib/Repair/MigratedFlowOrigins.php",
   "lib/Repair/SeedFlowTimerRegister.php -> lib/Repair/FlowTimerRegisterPathInterface.php",
   "lib/Repair/SeedFlowTimerRegister.php -> lib/Repair/RegisterDescriptorImport.php",
