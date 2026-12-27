@@ -6859,3 +6859,4 @@ Controller/Support/DsarCaseResponses.php,,Controller,,,,,Compliance
 Controller/Support/DsarCaseSeams.php,,Controller,,,,,Compliance
 Controller/Support/DsarNewCasePayload.php,,Controller,,,,,Compliance
 Db/Schema/JsonColumnValue.php,,Db,,,,,Kernel
+Db/Schema/EnabledAnnotation.php,,Db,,,,,Kernel
