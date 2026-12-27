@@ -57,7 +57,7 @@ class ReportCurrentValueFilter {
 	public function rows(ReportSectionSource $source, ReportCurrentValueRule $rule): array {
 		$related = $this->related(source: $source, rule: $rule);
 		[$register, $schema] = $this->reader->pair(registerRef: $source->register, schemaRef: $source->schema);
-		$fields = array_merge(array_keys($rule->match), [$rule->field]);
+		$fields = array_merge(array_keys($rule->match), [$rule->field], self::groupField(section: $rule->section()));
 
 		$kept = [];
 		foreach ($this->reader->rows(register: $register, schema: $schema, filter: $rule->filter(), fields: $fields) as $row) {
@@ -68,6 +68,26 @@ class ReportCurrentValueFilter {
 
 		return $kept;
 	}//end rows()
+
+	/**
+	 * The group field of a grouped section, so the read guard checks it too; none for a total.
+	 *
+	 * The groups show that field's values, so the caller must be allowed to read it.
+	 *
+	 * @param array<string, mixed> $section The section.
+	 *
+	 * @return list<string>
+	 *
+	 * @spec openspec/changes/report-current-value-match/specs/rapportage-bi-export/spec.md
+	 */
+	private static function groupField(array $section): array {
+		$groupBy = (string)($section['groupBy'] ?? '');
+		if ((string)($section['type'] ?? 'grouped') === 'total' || $groupBy === '') {
+			return [];
+		}
+
+		return [$groupBy];
+	}//end groupField()
 
 	/**
 	 * The related objects' compared value by match key, read once.

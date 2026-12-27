@@ -103,6 +103,51 @@ final class ReportCurrentValueFilterTest extends TestCase {
 		$this->assertSame([$completions[0]], $this->filter($completions, $lessons)->rows(self::source(), self::rule($rule)));
 	}//end testEqualityKeepsOnlyTheCurrentVersion()
 
+	public function testAGroupedSectionHasItsGroupFieldCheckedByTheReadGuard(): void {
+		$register = new Register();
+		$register->setId(1);
+		$schema = new Schema();
+		$schema->setId(10);
+		$fieldsRead = [];
+
+		$reader = $this->createMock(ReportRowReader::class);
+		$reader->method('pair')->willReturn([$register, $schema]);
+		$reader->method('rows')->willReturnCallback(
+			static function (Register $register, Schema $schema, array $filter, array $fields) use (&$fieldsRead): \Generator {
+				$fieldsRead[] = $fields;
+				yield from [];
+			}
+		);
+
+		$section = ['type' => 'grouped', 'groupBy' => 'userId'];
+		(new ReportCurrentValueFilter($reader))->rows(self::source(), new ReportCurrentValueRule(self::RULE, ['section' => $section, 'filter' => []]));
+
+		$this->assertSame(['slug', 'locale', 'version'], $fieldsRead[0]);
+		$this->assertSame(['lessonSlug', 'locale', 'lessonVersion', 'userId'], $fieldsRead[1]);
+	}//end testAGroupedSectionHasItsGroupFieldCheckedByTheReadGuard()
+
+	public function testATotalSectionReadsOnlyTheMatchAndComparedFields(): void {
+		$register = new Register();
+		$register->setId(1);
+		$schema = new Schema();
+		$schema->setId(10);
+		$fieldsRead = [];
+
+		$reader = $this->createMock(ReportRowReader::class);
+		$reader->method('pair')->willReturn([$register, $schema]);
+		$reader->method('rows')->willReturnCallback(
+			static function (Register $register, Schema $schema, array $filter, array $fields) use (&$fieldsRead): \Generator {
+				$fieldsRead[] = $fields;
+				yield from [];
+			}
+		);
+
+		$section = ['type' => 'total', 'groupBy' => 'userId'];
+		(new ReportCurrentValueFilter($reader))->rows(self::source(), new ReportCurrentValueRule(self::RULE, ['section' => $section, 'filter' => []]));
+
+		$this->assertSame(['lessonSlug', 'locale', 'lessonVersion'], $fieldsRead[1]);
+	}//end testATotalSectionReadsOnlyTheMatchAndComparedFields()
+
 	public function testAMalformedDeclarationIsRefused(): void {
 		$this->expectException(InvalidArgumentException::class);
 		self::rule(['schema' => 'lesson']);
