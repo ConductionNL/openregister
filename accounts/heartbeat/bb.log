@@ -894,3 +894,5 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-27T14:52:55Z bb-6 end ConductionNL/openregister#17037 three coverage slices: #18880 WebhookPayloadBuilder, #18889 ImportRowDecider, #18896 FlowStepCondition
 - 2026-12-27T14:52:55Z bb-6 run-end 34m reason:other: ladder worked (4 reviews approved, 1 FIXED on openregister#16502, 1 story closed as already done, 3 coverage slices); the next review-queue item was claimed by another worker stories:ConductionNL/openregister#17037,ConductionNL/openregister#18859
+2026-12-27T14:57:05Z bb-3 start
+pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
