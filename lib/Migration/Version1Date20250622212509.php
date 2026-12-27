@@ -38,6 +38,31 @@ use OCP\Migration\SimpleMigrationStep;
  */
 class Version1Date20250622212509 extends SimpleMigrationStep {
 	/**
+	 * The columns added to the objects table where missing: name => [type, options].
+	 */
+	private const OBJECT_COLUMNS = [
+		'groups'      => [Types::JSON, ['notnull' => false]],
+		'name'        => [Types::STRING, ['notnull' => false, 'length' => 255]],
+		'description' => [Types::TEXT, ['notnull' => false]],
+	];
+
+	/**
+	 * The columns added to the schemas table where missing: name => [type, options].
+	 */
+	private const SCHEMA_COLUMNS = [
+		'groups'        => [Types::JSON, ['notnull' => false]],
+		'immutable'     => [Types::BOOLEAN, ['notnull' => true, 'default' => false]],
+		'configuration' => [Types::JSON, ['notnull' => false]],
+	];
+
+	/**
+	 * The columns added to the registers table where missing: name => [type, options].
+	 */
+	private const REGISTER_COLUMNS = [
+		'groups' => [Types::JSON, ['notnull' => false]],
+	];
+
+	/**
 	 * Change schema for migration
 	 *
 	 * @param IOutput $output Output interface
@@ -45,10 +70,6 @@ class Version1Date20250622212509 extends SimpleMigrationStep {
 	 * @param array<array-key, mixed> $options Migration options
 	 *
 	 * @return ISchemaWrapper|null Modified schema
-	 *
-	 * @SuppressWarnings(PHPMD.NPathComplexity)       Database migration requires checking many columns
-	 * @SuppressWarnings(PHPMD.CyclomaticComplexity)  Database migration requires checking many columns
-	 * @SuppressWarnings(PHPMD.ExcessiveMethodLength) Database migration requires many column definitions
 	 */
 	#[\Override]
 	public function changeSchema(IOutput $output, Closure $schemaClosure, array $options): ?ISchemaWrapper {
@@ -58,205 +79,186 @@ class Version1Date20250622212509 extends SimpleMigrationStep {
 
 		$schema = $schemaClosure();
 
-		// 1. Add 'groups' column to existing tables.
-		$table = $schema->getTable('openregister_objects');
-		if ($table->hasColumn('groups') === false) {
-			$table->addColumn(
-				'groups',
-				Types::JSON,
-				[
-					'notnull' => false,
-				]
-			);
-		}
-
-		if ($table->hasColumn('name') === false) {
-			$table->addColumn(
-				'name',
-				Types::STRING,
-				[
-					'notnull' => false,
-					'length' => 255,
-				]
-			);
-		}
-
-		if ($table->hasColumn('description') === false) {
-			$table->addColumn(
-				'description',
-				Types::TEXT,
-				[
-					'notnull' => false,
-				]
-			);
-		}
-
-		if ($table->hasColumn('text_representation') === true) {
-			$table->dropColumn('text_representation');
-		}
-
-		$table = $schema->getTable('openregister_schemas');
-		if ($table->hasColumn('groups') === false) {
-			$table->addColumn(
-				'groups',
-				Types::JSON,
-				[
-					'notnull' => false,
-				]
-			);
-		}
-
-		if ($table->hasColumn('immutable') === false) {
-			$table->addColumn(
-				'immutable',
-				Types::BOOLEAN,
-				[
-					'notnull' => true,
-					'default' => false,
-				]
-			);
-		}
-
-		if ($table->hasColumn('configuration') === false) {
-			$table->addColumn(
-				'configuration',
-				Types::JSON,
-				[
-					'notnull' => false,
-				]
-			);
-		}
-
-		$table = $schema->getTable('openregister_registers');
-		if ($table->hasColumn('groups') === false) {
-			$table->addColumn(
-				'groups',
-				Types::JSON,
-				[
-					'notnull' => false,
-				]
-			);
-		}
-
-		// 2. Create 'openregister_organisations' table.
-		if ($schema->hasTable('openregister_organisations') === false) {
-			$table = $schema->createTable('openregister_organisations');
-			$table->addColumn(
-				'id',
-				Types::INTEGER,
-				[
-					'autoincrement' => true,
-					'notnull' => true,
-				]
-			);
-			$table->addColumn(
-				'uuid',
-				Types::STRING,
-				[
-					'notnull' => true,
-					'length' => 255,
-				]
-			);
-			$table->addColumn(
-				'name',
-				Types::STRING,
-				[
-					'notnull' => true,
-					'length' => 255,
-				]
-			);
-			$table->addColumn(
-				'description',
-				Types::TEXT,
-				[
-					'notnull' => false,
-				]
-			);
-			$table->addColumn(
-				'created',
-				Types::DATETIME,
-				[
-					'notnull' => false,
-				]
-			);
-			$table->addColumn(
-				'updated',
-				Types::DATETIME,
-				[
-					'notnull' => false,
-				]
-			);
-			$table->setPrimaryKey(['id']);
-			$table->addUniqueIndex(
-				['uuid'],
-				'openregister_organisations_uuid_index'
-			);
-		}//end if
-
-		// 3. Create 'openregister_data_access_profiles' table.
-		if ($schema->hasTable('openregister_data_access_profiles') === false) {
-			$table = $schema->createTable('openregister_data_access_profiles');
-			$table->addColumn(
-				'id',
-				Types::INTEGER,
-				[
-					'autoincrement' => true,
-					'notnull' => true,
-				]
-			);
-			$table->addColumn(
-				'uuid',
-				Types::STRING,
-				[
-					'notnull' => true,
-					'length' => 255,
-				]
-			);
-			$table->addColumn(
-				'name',
-				Types::STRING,
-				[
-					'notnull' => true,
-					'length' => 255,
-				]
-			);
-			$table->addColumn(
-				'description',
-				Types::TEXT,
-				[
-					'notnull' => false,
-				]
-			);
-			$table->addColumn(
-				'permissions',
-				Types::JSON,
-				[
-					'notnull' => false,
-				]
-			);
-			$table->addColumn(
-				'created',
-				Types::DATETIME,
-				[
-					'notnull' => false,
-				]
-			);
-			$table->addColumn(
-				'updated',
-				Types::DATETIME,
-				[
-					'notnull' => false,
-				]
-			);
-			$table->setPrimaryKey(['id']);
-			$table->addUniqueIndex(
-				['uuid'],
-				'openregister_dap_uuid_index'
-			);
-		}//end if
+		$this->addMissing(schema: $schema, table: 'openregister_objects', columns: self::OBJECT_COLUMNS);
+		$this->dropPresent(schema: $schema, table: 'openregister_objects', column: 'text_representation');
+		$this->addMissing(schema: $schema, table: 'openregister_schemas', columns: self::SCHEMA_COLUMNS);
+		$this->addMissing(schema: $schema, table: 'openregister_registers', columns: self::REGISTER_COLUMNS);
+		$this->createOrganisations(schema: $schema);
+		$this->createDataAccessProfiles(schema: $schema);
 
 		return $schema;
 	}//end changeSchema()
+
+	/**
+	 * Add each column the table does not have yet, in the order given.
+	 *
+	 * @param ISchemaWrapper                                           $schema  The schema.
+	 * @param string                                                   $table   The table name.
+	 * @param array<string, array{0: string, 1: array<string, mixed>}> $columns The columns: name => [type, options].
+	 *
+	 * @return void
+	 */
+	private function addMissing(ISchemaWrapper $schema, string $table, array $columns): void {
+		$target = $schema->getTable($table);
+		foreach ($columns as $name => [$type, $options]) {
+			if ($target->hasColumn($name) === false) {
+				$target->addColumn($name, $type, $options);
+			}
+		}
+	}//end addMissing()
+
+	/**
+	 * Drop a column when the table still has it.
+	 *
+	 * @param ISchemaWrapper $schema The schema.
+	 * @param string         $table  The table name.
+	 * @param string         $column The column.
+	 *
+	 * @return void
+	 */
+	private function dropPresent(ISchemaWrapper $schema, string $table, string $column): void {
+		$target = $schema->getTable($table);
+		if ($target->hasColumn($column) === true) {
+			$target->dropColumn($column);
+		}
+	}//end dropPresent()
+
+	/**
+	 * Create the organisations table unless it exists.
+	 *
+	 * @param ISchemaWrapper $schema The schema.
+	 *
+	 * @return void
+	 */
+	private function createOrganisations(ISchemaWrapper $schema): void {
+		if ($schema->hasTable('openregister_organisations') === true) {
+			return;
+		}
+
+		$table = $schema->createTable('openregister_organisations');
+		$table->addColumn(
+			'id',
+			Types::INTEGER,
+			[
+				'autoincrement' => true,
+				'notnull' => true,
+			]
+		);
+		$table->addColumn(
+			'uuid',
+			Types::STRING,
+			[
+				'notnull' => true,
+				'length' => 255,
+			]
+		);
+		$table->addColumn(
+			'name',
+			Types::STRING,
+			[
+				'notnull' => true,
+				'length' => 255,
+			]
+		);
+		$table->addColumn(
+			'description',
+			Types::TEXT,
+			[
+				'notnull' => false,
+			]
+		);
+		$table->addColumn(
+			'created',
+			Types::DATETIME,
+			[
+				'notnull' => false,
+			]
+		);
+		$table->addColumn(
+			'updated',
+			Types::DATETIME,
+			[
+				'notnull' => false,
+			]
+		);
+		$table->setPrimaryKey(['id']);
+		$table->addUniqueIndex(
+			['uuid'],
+			'openregister_organisations_uuid_index'
+		);
+	}//end createOrganisations()
+
+	/**
+	 * Create the data access profiles table unless it exists.
+	 *
+	 * @param ISchemaWrapper $schema The schema.
+	 *
+	 * @return void
+	 */
+	private function createDataAccessProfiles(ISchemaWrapper $schema): void {
+		if ($schema->hasTable('openregister_data_access_profiles') === true) {
+			return;
+		}
+
+		$table = $schema->createTable('openregister_data_access_profiles');
+		$table->addColumn(
+			'id',
+			Types::INTEGER,
+			[
+				'autoincrement' => true,
+				'notnull' => true,
+			]
+		);
+		$table->addColumn(
+			'uuid',
+			Types::STRING,
+			[
+				'notnull' => true,
+				'length' => 255,
+			]
+		);
+		$table->addColumn(
+			'name',
+			Types::STRING,
+			[
+				'notnull' => true,
+				'length' => 255,
+			]
+		);
+		$table->addColumn(
+			'description',
+			Types::TEXT,
+			[
+				'notnull' => false,
+			]
+		);
+		$table->addColumn(
+			'permissions',
+			Types::JSON,
+			[
+				'notnull' => false,
+			]
+		);
+		$table->addColumn(
+			'created',
+			Types::DATETIME,
+			[
+				'notnull' => false,
+			]
+		);
+		$table->addColumn(
+			'updated',
+			Types::DATETIME,
+			[
+				'notnull' => false,
+			]
+		);
+		$table->setPrimaryKey(['id']);
+		$table->addUniqueIndex(
+			['uuid'],
+			'openregister_dap_uuid_index'
+		);
+	}//end createDataAccessProfiles()
 
 	/**
 	 * Post schema change hook
