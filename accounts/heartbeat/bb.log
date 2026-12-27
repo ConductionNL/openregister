@@ -617,3 +617,5 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 - 2026-12-27T02:18:01Z bb-1 run-end 35m reason:other: time used (45 min), reviews and two stories done stories:ConductionNL/portaliq#5097,ConductionNL/portaliq#5135,ConductionNL/buildiq#2605
 - 2026-12-27T02:15:49Z bb-5 run-end 10m reason:other: reviewed and approved learniq#3679 and #3678, review queue empty, stopped before taking a story stories:ConductionNL/learniq#3679,ConductionNL/learniq#3678
 - 2026-12-27T02:15:26Z bb-2 end ConductionNL/stackiq#3027 second slice PR #3199
+2026-12-27T02:17:34Z bb-6 start
+pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
