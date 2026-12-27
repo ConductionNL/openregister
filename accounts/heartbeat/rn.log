@@ -378,5 +378,7 @@ pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=prese
 pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-27T08:57:22Z rn-7 end reviews 19 approved (learniq#3529 pipelinq#5935,5937,5943,6019,6021,6029,6030,6037 portaliq#5556 openregister#18361,18106,18127,18150 hermiq#2617 shillinq#4491 stackiq#3203,3201 thematiq#3884); opened stackiq#3262
 - 2026-12-27T08:57:22Z rn-7 run-end 43m reason:other: review queue worked for the whole run stories:ConductionNL/stackiq#3262
+2026-12-27T09:05:31Z rn-1 end reviews approved: openregister#16578 openregister#18566 openregister#18571 openregister#18561 portaliq#5534 pipelinq#6035
+- 2026-12-27T09:05:31Z rn-1 run-end 36m reason:review claims lost to other workers for the rest of the queue stories:none
 2026-12-27T09:02:27Z rn-4 end ConductionNL/learniq#3528,pipelinq#5512 approved two dependency PRs; openregister#17492 accept refused (not the author worker)
 - 2026-12-27T09:02:27Z rn-4 run-end 8m reason:tool-limit (accept as another worker and a story build were blocked by the safety check) stories:none
