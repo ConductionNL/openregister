@@ -166,29 +166,26 @@ class ApiCallerMiddleware extends Middleware {
 			return;
 		}
 
-		$this->services->recorder->recordCall(call: $this->observation(path: $path, apiVersion: $this->servedVersion));
+		$this->services->recorder->recordCall(call: $this->servedCallObservation(path: $path));
 
 	}//end recordServedCall()
 
 	/**
-	 * The caller record of this request: its path, method, the API version served and the client's name.
+	 * The observation of the served call on the given path.
 	 *
-	 * @param string $path       The request path.
-	 * @param string $apiVersion The API version that served it.
+	 * @param string $path The request path.
 	 *
-	 * @return ApiCallObservation The record to write.
-	 *
-	 * @spec openspec/specs/api-surface-governance/spec.md#requirement-every-api-call-records-its-caller-and-a-caller-carries-a-limit-and-an-address-binding-req-avs-003
+	 * @return ApiCallObservation The path, method, served version and client of the call.
 	 */
-	private function observation(string $path, string $apiVersion): ApiCallObservation {
+	private function servedCallObservation(string $path): ApiCallObservation {
 		return new ApiCallObservation(
 			path: $path,
 			method: $this->request->getMethod(),
-			apiVersion: $apiVersion,
+			apiVersion: (string)$this->servedVersion,
 			client: ApiClientName::fromUserAgent(userAgent: (string)$this->request->getHeader('User-Agent')),
 		);
 
-	}//end observation()
+	}//end servedCallObservation()
 
 	/**
 	 * Turn a refusal into its response; re-throw anything else.
@@ -272,29 +269,31 @@ class ApiCallerMiddleware extends Middleware {
 		}
 
 		throw CallerRefusedException::overCeiling(
-			breach: new CeilingBreach(
-				limit: $outcome['limit'],
-				windowSeconds: $this->windowSeconds(principal: $principal),
-				resetAt: $outcome['resetAt'],
-				now: $now,
-			)
+			breach: $this->ceilingBreach(principal: $principal, outcome: $outcome, now: $now)
 		);
 
 	}//end refuseOverLimit()
 
 	/**
-	 * The window of the caller's administered ceiling, in seconds; 60 when the ceiling names none.
+	 * The breach of a caller that spent its budget.
 	 *
-	 * @param string $principal The caller.
+	 * @param string               $principal The caller.
+	 * @param array<string, mixed> $outcome   The limiter's refusal: limit and resetAt.
+	 * @param int                  $now       The time of the call.
 	 *
-	 * @return int The window.
-	 *
-	 * @spec openspec/specs/api-surface-governance/spec.md#requirement-every-api-call-records-its-caller-and-a-caller-carries-a-limit-and-an-address-binding-req-avs-003
+	 * @return CeilingBreach The limit, window and reset time of the breach.
 	 */
-	private function windowSeconds(string $principal): int {
-		return (int)($this->policy->limitFor(principal: $principal)['windowSeconds'] ?? 60);
+	private function ceilingBreach(string $principal, array $outcome, int $now): CeilingBreach {
+		$ceiling = $this->policy->limitFor(principal: $principal);
 
-	}//end windowSeconds()
+		return new CeilingBreach(
+			limit: $outcome['limit'],
+			windowSeconds: (int)($ceiling['windowSeconds'] ?? 60),
+			resetAt: $outcome['resetAt'],
+			now: $now,
+		);
+
+	}//end ceilingBreach()
 
 	/**
 	 * Whether the current request is part of the API surface.

@@ -97,10 +97,10 @@ class MagicMapperFindAndSearchEntriesDirectTest extends TestCase {
 		$object = new ObjectEntity();
 		$object->setSource('cache');
 
-		$mapper = $this->mapper(['findInRegisterSchemaTable', 'findAcross']);
+		$mapper = $this->mapper(['findInTable', 'findAcross']);
 		$mapper->expects($this->never())->method('findAcross');
-		$mapper->expects($this->once())->method('findInRegisterSchemaTable')
-			->with('u-1', $table->register, $table->schema, false, true, true)
+		$mapper->expects($this->once())->method('findInTable')
+			->with(new RegisterSchema(register: $table->register, schema: $table->schema), new MagicIdentifierFind(identifier: 'u-1', includeDeleted: true), false, true)
 			->willReturn($object);
 
 		$found = $mapper->findObject(new MagicIdentifierFind(identifier: 'u-1', includeDeleted: true), $table, _rbac: false);
@@ -113,8 +113,8 @@ class MagicMapperFindAndSearchEntriesDirectTest extends TestCase {
 		$find   = new MagicIdentifierFind(identifier: 42, registerIdScope: 3);
 		$object = new ObjectEntity();
 
-		$mapper = $this->mapper(['findInRegisterSchemaTable', 'findAcross']);
-		$mapper->expects($this->never())->method('findInRegisterSchemaTable');
+		$mapper = $this->mapper(['findInTable', 'findAcross']);
+		$mapper->expects($this->never())->method('findInTable');
 		$mapper->expects($this->once())->method('findAcross')
 			->with($find, true, false)
 			->willReturn(['object' => $object, 'register' => new Register(), 'schema' => new Schema()]);

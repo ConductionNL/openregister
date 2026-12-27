@@ -106,22 +106,48 @@ class DocxTextMatch {
 		$nodeEnd = 0;
 
 		foreach ($nodes as $node) {
-			$text = $node->textContent;
 			$nodeStart = $nodeEnd;
-			$nodeEnd += mb_strlen($text, 'UTF-8');
+			$nodeEnd  += mb_strlen($node->textContent, 'UTF-8');
 			if ($remaining === 0 || $this->start >= $nodeEnd) {
 				continue;
 			}
 
-			$from = max(0, ($this->start - $nodeStart));
-			$take = min($remaining, (mb_strlen($text, 'UTF-8') - $from));
-			$node->textContent = mb_substr($text, 0, $from, 'UTF-8') . $insert . mb_substr($text, ($from + $take), null, 'UTF-8');
-			$node->setAttributeNS('http://www.w3.org/XML/1998/namespace', 'xml:space', 'preserve');
-
-			$remaining -= $take;
+			$remaining -= $this->spliceNode(node: $node, at: ['nodeStart' => $nodeStart, 'remaining' => $remaining, 'insert' => $insert]);
 			$insert = '';
 		}
 
 		$this->offset = ($this->start + mb_strlen($this->replacement, 'UTF-8'));
 	}//end applyTo()
+
+	/**
+	 * Splice the part of the match that falls in one text element, and say how many characters it took.
+	 *
+	 * @param DOMElement                                          $node The text element, which the match reaches.
+	 * @param array{nodeStart: int, remaining: int, insert: string} $at   Where the element starts, the match left, the insert.
+	 *
+	 * @return int The characters of the match taken from this element.
+	 */
+	private function spliceNode(DOMElement $node, array $at): int {
+		$from = max(0, ($this->start - $at['nodeStart']));
+		$take = min($at['remaining'], (mb_strlen($node->textContent, 'UTF-8') - $from));
+		self::splice(node: $node, cut: ['from' => $from, 'take' => $take, 'insert' => $at['insert']]);
+
+		return $take;
+	}//end spliceNode()
+
+	/**
+	 * Replace part of one text element's text, keeping its spaces as written.
+	 *
+	 * @param DOMElement                                 $node The text element.
+	 * @param array{from: int, take: int, insert: string} $cut  Where the cut starts, how many characters it takes, and what goes in.
+	 *
+	 * @return void
+	 */
+	private static function splice(DOMElement $node, array $cut): void {
+		$text   = $node->textContent;
+		$before = mb_substr($text, 0, $cut['from'], 'UTF-8');
+		$after  = mb_substr($text, ($cut['from'] + $cut['take']), null, 'UTF-8');
+		$node->textContent = $before . $cut['insert'] . $after;
+		$node->setAttributeNS('http://www.w3.org/XML/1998/namespace', 'xml:space', 'preserve');
+	}//end splice()
 }//end class

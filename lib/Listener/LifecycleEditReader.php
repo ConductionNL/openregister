@@ -228,11 +228,23 @@ class LifecycleEditReader {
 			return null;
 		}
 
+		return self::changeOf(move: new StateMove(uuid: $uuid, from: $from, to: $target), declaration: $declaration);
+	}//end stateChangeOf()
+
+	/**
+	 * A state change as stateChangeOf() answers it: the move and the transitions it is checked against.
+	 *
+	 * @param StateMove $move The move.
+	 * @param LifecycleDeclaration $declaration The schema's lifecycle declaration.
+	 *
+	 * @return array{move: StateMove, transitions: array}
+	 */
+	private static function changeOf(StateMove $move, LifecycleDeclaration $declaration): array {
 		return [
-			'move' => new StateMove(uuid: $uuid, from: $from, to: $target),
+			'move' => $move,
 			'transitions' => (array)$declaration->transitions(),
 		];
-	}//end stateChangeOf()
+	}//end changeOf()
 
 	/**
 	 * The lifecycle an object declares with judgeable transitions, or null.
