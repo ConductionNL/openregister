@@ -191,14 +191,27 @@ class WebhookEventListener implements IEventListener, AppEventWebhookListenerInt
 
 		$this->logProcessing(eventClass: $eventClass);
 
-		// Dispatch to webhook service. A failure there is logged, never thrown:
-		// it must not stop the other listeners or fail the write that fired the event.
+		$this->dispatch(eventClass: $eventClass, payload: $payload);
+	}//end handle()
+
+	/**
+	 * Dispatch the payload to the webhook service.
+	 *
+	 * A failure there is logged, never thrown: it must not stop the other
+	 * listeners or fail the write that fired the event.
+	 *
+	 * @param string               $eventClass The event class.
+	 * @param array<string, mixed> $payload    The extracted payload.
+	 *
+	 * @return void
+	 */
+	private function dispatch(string $eventClass, array $payload): void {
 		try {
 			$this->webhookService->dispatchEvent(eventName: $eventClass, payload: $payload);
 		} catch (\Exception $failure) {
 			$this->logDispatchFailure(eventClass: $eventClass, failure: $failure);
 		}
-	}//end handle()
+	}//end dispatch()
 
 	/**
 	 * Log a webhook dispatch that failed.

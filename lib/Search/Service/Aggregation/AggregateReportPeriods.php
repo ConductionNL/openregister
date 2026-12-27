@@ -29,7 +29,6 @@ namespace OCA\OpenRegister\Search\Service\Aggregation;
 use DateTimeImmutable;
 use DateTimeZone;
 use InvalidArgumentException;
-use OCA\OpenRegister\Support\NumericValue;
 
 /**
  * Buckets, labels, ranges and changes of time in a report.
@@ -195,18 +194,7 @@ final class AggregateReportPeriods {
 	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-date-range-filtering-and-period-over-period-comparison
 	 */
 	public static function change(mixed $current, mixed $previous): array {
-		if (is_numeric($current) === false || is_numeric($previous) === false) {
-			return ['absolute' => null, 'percentage' => null];
-		}
-
-		$earlier    = NumericValue::of(value: $previous);
-		$absolute   = NumericValue::subtract(left: NumericValue::of(value: $current), right: $earlier);
-		$percentage = null;
-		if ((float) $earlier !== 0.0) {
-			$percentage = round(((float) $absolute / (float) $earlier) * 100.0, 2);
-		}
-
-		return ['absolute' => $absolute, 'percentage' => $percentage];
+		return (new AggregateTrend())->change(current: $current, previous: $previous);
 	}//end change()
 
 	/**
@@ -222,20 +210,7 @@ final class AggregateReportPeriods {
 	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-date-range-filtering-and-period-over-period-comparison
 	 */
 	public static function withTrend(array $rows, string $column): array {
-		$previousKey = 'previous' . ucfirst($column);
-		$previous = null;
-		foreach ($rows as $index => $row) {
-			$current = ($row[$column] ?? null);
-			$rows[$index][$previousKey] = $previous;
-			$rows[$index]['change'] = null;
-			if ($index > 0) {
-				$rows[$index]['change'] = self::change(current: $current, previous: $previous)['percentage'];
-			}
-
-			$previous = $current;
-		}
-
-		return $rows;
+		return (new AggregateTrend())->withTrend(rows: $rows, column: $column);
 	}//end withTrend()
 
 	/**

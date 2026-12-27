@@ -104,8 +104,8 @@ class SlotOccupantAuditListener implements IEventListener {
 			return;
 		}
 
-		$objectUuid = (string)($link->getObjectUuid() ?? '');
-		if (self::isUserLink(link: $link) === false || $objectUuid === '') {
+		$objectUuid = self::userLinkObjectUuid(link: $link);
+		if ($objectUuid === '') {
 			return;
 		}
 
@@ -118,6 +118,21 @@ class SlotOccupantAuditListener implements IEventListener {
 			);
 		}
 	}//end handle()
+
+	/**
+	 * The object uuid of a link that names a Nextcloud user; empty for any other link or a link without one.
+	 *
+	 * @param Entity&ContactLinkInterface $link The stored link row.
+	 *
+	 * @return string
+	 */
+	private static function userLinkObjectUuid(Entity&ContactLinkInterface $link): string {
+		if (self::isUserLink(link: $link) === false) {
+			return '';
+		}
+
+		return (string)($link->getObjectUuid() ?? '');
+	}//end userLinkObjectUuid()
 
 	/**
 	 * Whether a link names a Nextcloud user rather than a vCard or a party.

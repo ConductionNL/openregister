@@ -252,7 +252,8 @@ class MagicMapperRemainingBranchesTest extends TestCase {
 		$healer = $mapper->getMetadataColumnHealer();
 		$this->assertInstanceOf(MagicMetadataColumnHealer::class, $healer);
 		$this->assertSame($healer, $mapper->getMetadataColumnHealer());
-		$this->assertNull((new ReflectionProperty(MagicMetadataColumnHealer::class, 'cache'))->getValue($healer));
+		$answers = (new ReflectionProperty(MagicMetadataColumnHealer::class, 'answers'))->getValue($healer);
+		$this->assertNull((new ReflectionProperty($answers, 'cache'))->getValue($answers));
 
 		$stub = $this->createMock(MagicMetadataColumnHealer::class);
 		$stub->expects($this->once())->method('inspect')->with('openregister_table_1_2')->willReturn(['_status' => ['name' => '_status']]);

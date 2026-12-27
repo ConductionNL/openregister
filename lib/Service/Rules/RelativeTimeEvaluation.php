@@ -29,7 +29,7 @@ namespace OCA\OpenRegister\Service\Rules;
 
 use OCA\OpenRegister\Exception\FlowTimerValidationException;
 use OCA\OpenRegister\Service\Flow\Timer\WorkingCalendar;
-use OCA\OpenRegister\Service\Flow\Timer\WorkingCalendarService;
+use OCA\OpenRegister\Service\Flow\Timer\WorkingCalendarServiceInterface;
 use OCP\AppFramework\Utility\ITimeFactory;
 
 /**
@@ -54,12 +54,12 @@ class RelativeTimeEvaluation {
 	 * Constructor.
 	 *
 	 * @param RelativeTimeCondition  $condition The `$age` vocabulary and its compiled comparison.
-	 * @param WorkingCalendarService $calendars The calendar resolution the timers use.
+	 * @param WorkingCalendarServiceInterface $calendars The calendar resolution the timers use.
 	 * @param ITimeFactory           $clock     The present moment.
 	 */
 	public function __construct(
 		private readonly RelativeTimeCondition $condition,
-		private readonly WorkingCalendarService $calendars,
+		private readonly WorkingCalendarServiceInterface $calendars,
 		private readonly ITimeFactory $clock,
 	) {
 	}//end __construct()
