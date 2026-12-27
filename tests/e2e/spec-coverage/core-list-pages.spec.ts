@@ -34,6 +34,7 @@ import {
 	ApplicationsIndex,
 	ObjectsIndex,
 	SchemasIndex,
+	SearchIndex,
 	SourcesIndex,
 	TemplatesIndex,
 } from '../_page-routes.ts'
@@ -257,6 +258,19 @@ test.describe('core-list-pages — real UI render + actions', () => {
 		// NOTE: ObjectsIndex renders no page <h1> when no register/schema is
 		// selected — assert the primary action + list surface instead.
 		await expectButton(page, /Add Object/i)
+		await expectListSurface(page)
+		expect(e.console, `console errors: ${e.console.join(' | ')}`).toHaveLength(0)
+		expect(e.http, `5xx: ${e.http.join(' | ')}`).toHaveLength(0)
+	})
+
+	test('Search / views page: list surface renders with nothing selected', async ({
+		page,
+	}) => {
+		const e = trackErrors(page)
+		await gotoPage(page, SearchIndex)
+		// SearchIndex hides the CnIndexPage title (showTitle false) and, with no
+		// register or schema chosen, shows its empty-content prompt instead of
+		// rows. Assert the list surface and that nothing errored.
 		await expectListSurface(page)
 		expect(e.console, `console errors: ${e.console.join(' | ')}`).toHaveLength(0)
 		expect(e.http, `5xx: ${e.http.join(' | ')}`).toHaveLength(0)

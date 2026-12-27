@@ -21,6 +21,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Service;
 
+use OCA\OpenRegister\Service\Export\ExportFilters;
 use OCA\OpenRegister\Service\ExportService;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
@@ -79,9 +80,9 @@ class ExportServiceColumnRulesTest extends TestCase {
 	 * @return void
 	 */
 	public function testMultiIsExplicitOnlyWhenGiven(): void {
-		$this->assertFalse(self::call('multiExplicitlySet', ['filters' => [], 'isAdmin' => true]));
-		$this->assertTrue(self::call('multiExplicitlySet', ['filters' => ['_multi' => 'false'], 'isAdmin' => true]));
-		$this->assertTrue(self::call('multiExplicitlySet', ['filters' => ['multi' => 'false'], 'isAdmin' => true]));
+		$this->assertFalse((new ExportFilters())->multiExplicitlySet(filters: [], isAdmin: true));
+		$this->assertTrue((new ExportFilters())->multiExplicitlySet(filters: ['_multi' => 'false'], isAdmin: true));
+		$this->assertTrue((new ExportFilters())->multiExplicitlySet(filters: ['multi' => 'false'], isAdmin: true));
 	}//end testMultiIsExplicitOnlyWhenGiven()
 
 	/**
@@ -90,9 +91,9 @@ class ExportServiceColumnRulesTest extends TestCase {
 	 * @return void
 	 */
 	public function testOnlyPlainKeysArePropertyFilters(): void {
-		$this->assertTrue(self::call('isPropertyFilter', ['key' => 'status']));
-		$this->assertFalse(self::call('isPropertyFilter', ['key' => '_limit']));
-		$this->assertFalse(self::call('isPropertyFilter', ['key' => '@self.owner']));
+		$this->assertTrue((new ExportFilters())->isPropertyFilter(key: 'status'));
+		$this->assertFalse((new ExportFilters())->isPropertyFilter(key: '_limit'));
+		$this->assertFalse((new ExportFilters())->isPropertyFilter(key: '@self.owner'));
 	}//end testOnlyPlainKeysArePropertyFilters()
 
 	/**

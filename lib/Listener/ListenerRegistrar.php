@@ -225,7 +225,7 @@ final class ListenerRegistrar {
 		// the one without a number. The same listener freezes it on update, because
 		// a frozen identifier that is not frozen fails in the quietest way there
 		// is: the number in the letter stops matching the record, and nothing errors.
-		CoreListenerRegistrar::generatedIdentifier(context: $context);
+		CoreListenerRegistrar::slot(context: $context, slot: 'generatedIdentifier');
 		$context->registerEventListener(ObjectUpdatingEvent::class, LifecycleValidationListener::class);
 
 		// Per-state field rules — see x-openregister-lifecycle.states.<state>.fields.
@@ -339,7 +339,7 @@ final class ListenerRegistrar {
 		// Survivorship annotation listener — materialises a declared golden
 		// record + attribute provenance into the object payload before
 		// persistence (see x-openregister-survivorship). MDM capability.
-		CoreListenerRegistrar::survivorship(context: $context);
+		CoreListenerRegistrar::slot(context: $context, slot: 'survivorship');
 
 		// Working-calendar write guard — runs WorkingCalendar::fromArray() at
 		// WRITE time, so the objects API, the admin page and a configuration
@@ -376,7 +376,7 @@ final class ListenerRegistrar {
 		// group are all refused at WRITE time, on every door, so a retired
 		// resultaattype cannot be chosen again while every dossier that
 		// already holds it keeps reading correctly.
-		CoreListenerRegistrar::codedValueValidation(context: $context);
+		CoreListenerRegistrar::slot(context: $context, slot: 'codedValueValidation');
 	}//end registerScoringAndValidationListeners()
 
 	/**
@@ -407,15 +407,15 @@ final class ListenerRegistrar {
 		// ... and the delete half: a value the product defines, or one that
 		// objects still hold, is refused with its count. Closing the validity
 		// window is the operation that is always safe.
-		CoreListenerRegistrar::conceptDeleteGuard(context: $context);
+		CoreListenerRegistrar::slot(context: $context, slot: 'conceptDeleteGuard');
 
 		// A frozen object refuses its delete the way it refuses a write, on
 		// every path that dispatches the deleting event.
 		$context->registerEventListener(ObjectDeletingEvent::class, FrozenObjectDeleteGuardListener::class);
-		CoreListenerRegistrar::objectStateDeleteGuard(context: $context);
+		CoreListenerRegistrar::slot(context: $context, slot: 'objectStateDeleteGuard');
 		// A lifecycle state that declares `refusesDelete: true` refuses the delete
 		// of an object standing in it, for everyone (a signed decision is evidence).
-		CoreListenerRegistrar::stateDeleteGuard(context: $context);
+		CoreListenerRegistrar::slot(context: $context, slot: 'stateDeleteGuard');
 
 		self::registerLeavingGuards(context: $context);
 	}//end registerGuardAndConstraintListeners()
@@ -435,12 +435,12 @@ final class ListenerRegistrar {
 		// lets it through and records the breach on the object's validation
 		// envelope, where it can be read afterwards. Both are real: a gemeente
 		// refuses a second bezwaar and only reports a repeated e-mail.
-		CoreListenerRegistrar::uniqueConstraints(context: $context);
+		CoreListenerRegistrar::slot(context: $context, slot: 'uniqueConstraints');
 
 		// A schema's identity values do not change once an object exists:
 		// outside software addresses the record by them. Only the audited
 		// schema migration path rewrites them.
-		CoreListenerRegistrar::identityGuard(context: $context);
+		CoreListenerRegistrar::slot(context: $context, slot: 'identityGuard');
 
 		// A schema may cap how many of its objects one organisation holds
 		// (`x-openregister-quota.perOrganisation`); a create past it is
@@ -483,7 +483,7 @@ final class ListenerRegistrar {
 		// write. Deliberately has no TTL to fall back on — a right removed from
 		// a schema must stop being offered at the moment of the write, and a
 		// stale permission menu is a bug that looks exactly like a correct one.
-		CoreListenerRegistrar::grantableRights(context: $context);
+		CoreListenerRegistrar::slot(context: $context, slot: 'grantableRights');
 
 		// CRUD metric listener — persists an operational metric row per object
 		// create/update/delete into `openregister_metrics`, which the canonical
@@ -501,8 +501,8 @@ final class ListenerRegistrar {
 	 */
 	private static function registerLeavingGuards(IRegistrationContext $context): void {
 		$context->registerEventListener(ObjectLeavingEvent::class, WorkingCalendarDeleteGuardListener::class);
-		CoreListenerRegistrar::conceptLeavingGuard(context: $context);
-		CoreListenerRegistrar::stateLeavingGuard(context: $context);
+		CoreListenerRegistrar::slot(context: $context, slot: 'conceptLeavingGuard');
+		CoreListenerRegistrar::slot(context: $context, slot: 'stateLeavingGuard');
 	}//end registerLeavingGuards()
 
 	/**
@@ -565,7 +565,7 @@ final class ListenerRegistrar {
 		NotificationsListenerRegistrar::systemEntities(context: $context);
 
 		// A register's share into Files follows its filesShare switch at once (#4473).
-		CoreListenerRegistrar::registerFilesShare(context: $context);
+		CoreListenerRegistrar::slot(context: $context, slot: 'registerFilesShare');
 	}//end registerContentAndNotificationListeners()
 
 	/**
@@ -602,13 +602,13 @@ final class ListenerRegistrar {
 		// Facet freshness on every object write: bumps the counter for the written
 		// object's (register, schema) scope so the next facet read cannot serve a
 		// bucket list computed before the write (openregister#3560).
-		CoreListenerRegistrar::facetCache(context: $context);
-		CoreListenerRegistrar::searchIndex(context: $context);
+		CoreListenerRegistrar::slot(context: $context, slot: 'facetCache');
+		CoreListenerRegistrar::slot(context: $context, slot: 'searchIndex');
 
 		// A transition becomes an interval a history filter can join. The
 		// listener never fails the move: the projection is derived and
 		// rebuildable, the transition is not.
-		CoreListenerRegistrar::stateHistory(context: $context);
+		CoreListenerRegistrar::slot(context: $context, slot: 'stateHistory');
 
 		// The semantic provider list the integrations capability advertises follows schemas, registers and apps.
 		CoreListenerRegistrar::semanticProviders(context: $context);
@@ -730,7 +730,7 @@ final class ListenerRegistrar {
 		$context->registerEventListener(ObjectDeletedEvent::class, ObjectWritePushInterface::class);
 
 		// ObjectCleanupListener cleans up notes and tasks when an object is deleted.
-		CoreListenerRegistrar::objectCleanup(context: $context);
+		CoreListenerRegistrar::slot(context: $context, slot: 'objectCleanup');
 	}//end registerPushAndCleanupListeners()
 
 	/**

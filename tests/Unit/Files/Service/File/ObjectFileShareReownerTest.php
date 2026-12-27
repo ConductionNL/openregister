@@ -21,6 +21,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Files\Service\File;
 
 use OCA\OpenRegister\Files\Service\File\ObjectFileShareReowner;
+use OCP\DB\IResult;
 use OCP\DB\QueryBuilder\ICompositeExpression;
 use OCP\DB\QueryBuilder\IExpressionBuilder;
 use OCP\DB\QueryBuilder\IQueryBuilder;
@@ -158,4 +159,63 @@ final class ObjectFileShareReownerTest extends TestCase {
 		$this->assertSame(0, (new ObjectFileShareReowner(db: $this->connection(affected: [])))->reown(fileIds: [], owner: 'bob'));
 		$this->assertSame([], $this->queries);
 	}//end testNoFilesMeansNoQuery()
+
+	/**
+	 * A connection whose one share lookup finds a row or not, and records the file id asked for.
+	 *
+	 * @param mixed $row What the lookup fetches: a row, or false for none.
+	 *
+	 * @return IDBConnection The connection.
+	 */
+	private function lookup(mixed $row): IDBConnection {
+		$expr = $this->createMock(IExpressionBuilder::class);
+		$expr->method('eq')->willReturnCallback(static fn ($column, $value): string => $column . ' = ' . $value);
+
+		$result = $this->createMock(IResult::class);
+		$result->method('fetch')->willReturn($row);
+		$result->expects($this->once())->method('closeCursor');
+
+		$qb = $this->createMock(IQueryBuilder::class);
+		$qb->method('expr')->willReturn($expr);
+		$qb->method('createNamedParameter')->willReturnCallback(function ($value, $type = IQueryBuilder::PARAM_STR): string {
+			$this->queries[0]['params'][] = [$value, $type];
+			return ':p0';
+		});
+		$qb->method('select')->willReturnSelf();
+		$qb->method('setMaxResults')->willReturnSelf();
+		$qb->method('from')->willReturnCallback(function (string $table) use ($qb): IQueryBuilder {
+			$this->queries[0]['table'] = $table;
+			return $qb;
+		});
+		$qb->method('where')->willReturnCallback(function ($predicate) use ($qb): IQueryBuilder {
+			$this->queries[0]['where'][] = (string)$predicate;
+			return $qb;
+		});
+		$qb->method('executeQuery')->willReturn($result);
+
+		$db = $this->createMock(IDBConnection::class);
+		$db->method('getQueryBuilder')->willReturn($qb);
+		return $db;
+	}//end lookup()
+
+	/**
+	 * A file with a share row of any kind has shares.
+	 *
+	 * @return void
+	 */
+	public function testAFileWithAShareRowHasShares(): void {
+		$this->assertTrue((new ObjectFileShareReowner(db: $this->lookup(row: ['id' => 7])))->hasShares(fileId: 42));
+		$this->assertSame('share', $this->queries[0]['table']);
+		$this->assertSame(['file_source = :p0'], $this->queries[0]['where']);
+		$this->assertSame([[42, IQueryBuilder::PARAM_INT]], $this->queries[0]['params']);
+	}//end testAFileWithAShareRowHasShares()
+
+	/**
+	 * A file without share rows has none.
+	 *
+	 * @return void
+	 */
+	public function testAFileWithoutShareRowsHasNone(): void {
+		$this->assertFalse((new ObjectFileShareReowner(db: $this->lookup(row: false)))->hasShares(fileId: 42));
+	}//end testAFileWithoutShareRowsHasNone()
 }//end class

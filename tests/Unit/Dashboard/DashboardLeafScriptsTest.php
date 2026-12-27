@@ -20,6 +20,7 @@ namespace OCA\OpenRegister\Tests\Unit\Dashboard;
 // phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit positional assertions.
 
 use OCA\OpenRegister\Dashboard\DashboardLeafScripts;
+use OCA\OpenRegister\Service\EntryScripts;
 use OCA\OpenRegister\Kernel\Contracts\Integrations\LeafClientBundlesInterface;
 use OCA\OpenRegister\Service\ScriptManifestLoader;
 use OCP\App\AppPathNotFoundException;
@@ -81,7 +82,7 @@ class DashboardLeafScriptsTest extends TestCase
             }
         );
 
-        return new DashboardLeafScripts($leaves, $apps);
+        return new DashboardLeafScripts($leaves, $apps, new EntryScripts());
     }
 
     /**
