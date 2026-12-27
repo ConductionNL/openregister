@@ -98,10 +98,7 @@ class ObjectGrantsController extends Controller {
 		}
 
 		if ($this->services->gate->mayReadGrants(object: $object) === false) {
-			return new JSONResponse(
-				['message' => 'Reading who has access to this object needs the right to read its grants'],
-				Http::STATUS_FORBIDDEN
-			);
+			return self::grantsForbidden();
 		}
 
 		$types = array_values(array_filter(array_map('trim', explode(',', (string)$principalTypes))));
@@ -114,6 +111,18 @@ class ObjectGrantsController extends Controller {
 			return $this->unlisted(exception: $e, id: $ref->id);
 		}
 	}//end indexForObject()
+
+	/**
+	 * The 403 for a caller who may read the object but not its grants.
+	 *
+	 * @return JSONResponse
+	 */
+	private static function grantsForbidden(): JSONResponse {
+		return new JSONResponse(
+			['message' => 'Reading who has access to this object needs the right to read its grants'],
+			Http::STATUS_FORBIDDEN
+		);
+	}//end grantsForbidden()
 
 	/**
 	 * The rows of the object.

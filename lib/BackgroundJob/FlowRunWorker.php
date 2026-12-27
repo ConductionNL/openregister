@@ -797,12 +797,7 @@ class FlowRunWorker extends TimedJob {
 		}
 
 		try {
-			$released = $this->locks->sweepOrphanedRunLocks(now: $now, limit: self::BATCH);
-			if ($released > 0) {
-				$this->logger->info(
-					sprintf('[FlowRunWorker] Swept %d orphaned object lock(s).', $released)
-				);
-			}
+			$this->reportSweptLocks(released: $this->locks->sweepOrphanedRunLocks(now: $now, limit: self::BATCH));
 		} catch (\Throwable $e) {
 			$this->logger->warning(
 				'[FlowRunWorker] Orphaned-lock sweep failed: ' . $e->getMessage(),
@@ -810,4 +805,19 @@ class FlowRunWorker extends TimedJob {
 			);
 		}//end try
 	}//end sweepOrphanedLocks()
+
+	/**
+	 * Log how many orphaned object locks a sweep released, when it released any.
+	 *
+	 * @param int $released The number released.
+	 *
+	 * @return void
+	 */
+	private function reportSweptLocks(int $released): void {
+		if ($released > 0) {
+			$this->logger->info(
+				sprintf('[FlowRunWorker] Swept %d orphaned object lock(s).', $released)
+			);
+		}
+	}//end reportSweptLocks()
 }//end class

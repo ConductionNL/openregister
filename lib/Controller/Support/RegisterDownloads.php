@@ -103,13 +103,8 @@ final class RegisterDownloads {
 	 */
 	public function pdf(Register $register, Schema $schema): JSONResponse|DataDownloadResponse {
 		try {
-			$user = $this->services->session->userSession->getUser();
 			$pdf = $this->services->transfer->get()->exportService->exportToPdf(
-				request: new ObjectExportRequest(
-					register: $register,
-					schema: $schema,
-					currentUser: $user,
-				)
+				request: $this->exportRequest(register: $register, schema: $schema)
 			);
 		} catch (ExportTooLargeException $e) {
 			return $this->tooLarge(refusal: $e);
@@ -120,6 +115,22 @@ final class RegisterDownloads {
 		$stem = $this->schemaStem(register: $register, schema: $schema);
 		return new DataDownloadResponse($pdf, $this->stamped(stem: $stem, extension: 'pdf'), 'application/pdf');
 	}//end pdf()
+
+	/**
+	 * The export of a register and schema for the signed-in user.
+	 *
+	 * @param Register $register The register.
+	 * @param Schema $schema The schema.
+	 *
+	 * @return ObjectExportRequest
+	 */
+	private function exportRequest(Register $register, Schema $schema): ObjectExportRequest {
+		return new ObjectExportRequest(
+			register: $register,
+			schema: $schema,
+			currentUser: $this->services->session->userSession->getUser(),
+		);
+	}//end exportRequest()
 
 	/**
 	 * A register's configuration as a JSON download.
