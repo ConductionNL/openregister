@@ -10,10 +10,11 @@
  *     "title": "...", "description": "...", "organisation": "...", "generated": "<ISO 8601>",
  *     "sections": [
  *       {
- *         "title": "...", "period": "<period label>", "type": "total|grouped|series|metric",
+ *         "title": "...", "period": "<period label>", "type": "total|grouped|series|metric|audit-chain",
  *         "groups": [{"key": "...", "value": 12}],
  *         "table": {"columns": [...], "rows": [[...]]},   // only for a pivot or several metrics
- *         "metric": {"value": 1.5, "decimals": 1, "unit": "%", "level": "...", "thresholds": [...]}   // only for a metric
+ *         "metric": {"value": 1.5, "decimals": 1, "unit": "%", "level": "...", "thresholds": [...]},  // only for a metric
+ *         "auditChain": {"valid": true, "entriesVerified": 12, "brokenAt": null, "range": {"from": 1, "to": 40}}  // only for an audit-chain section
  *       }
  *     ]
  *   }
@@ -109,7 +110,7 @@ final class JsonReportWriter {
 			'groups' => array_values((array)($data['groups'] ?? [])),
 		];
 
-		foreach (['table', 'metric'] as $extra) {
+		foreach (['table', 'metric', 'auditChain'] as $extra) {
 			if (is_array($data[$extra] ?? null) === true) {
 				$section[$extra] = $data[$extra];
 			}
