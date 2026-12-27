@@ -39,42 +39,42 @@ use OCP\App\IAppManager;
 use OCP\Http\Client\IClientService;
 use OCP\ICache;
 use OCP\ICacheFactory;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
-/**
- * @covers \OCA\OpenRegister\Kernel\Contracts\BackendStatement
- * @covers \OCA\OpenRegister\Service\Anonymisation\AnonymisationBackendService
- * @uses \OCA\OpenRegister\Service\Anonymisation\OpenAnonymiserConnectionReport
- * @uses \OCA\OpenRegister\Service\Anonymisation\OpenAnonymiserExAppClient
- * @covers \OCA\OpenRegister\Service\Anonymisation\BackendInfo
- * @covers \OCA\OpenRegister\Service\Settings\FileSettingsHandler
- * @uses \OCA\OpenRegister\Service\Settings\ReviewDefaultSetting
- * @uses \OCA\OpenRegister\Service\Settings\OpenAnonymiserPasswordStore
- * @uses \OCA\OpenRegister\Service\Settings\AnonymisationSettingsForm
- * @uses   \OCA\OpenRegister\Service\Anonymisation\AnonymisationBackendCollaborators
- * @uses   \OCA\OpenRegister\Service\Anonymisation\AnonymisationBackendPlatform
- * @uses   \OCA\OpenRegister\Service\Anonymisation\BackendState
- * @uses   \OCA\OpenRegister\Kernel\Contracts\CapacityPolicy
- * @uses   \OCA\OpenRegister\Service\Anonymisation\DetectorVersion
- * @uses   \OCA\OpenRegister\Service\Anonymisation\DetectorVersionHistory
- * @uses   \OCA\OpenRegister\Service\Anonymisation\DetectorVersionReader
- * @uses   \OCA\OpenRegister\Service\Anonymisation\OfficialsSource
- * @uses   \OCA\OpenRegister\Service\Anonymisation\ProbeResult
- * @uses   \OCA\OpenRegister\Service\Anonymisation\ProbeResultCache
- * @uses   \OCA\OpenRegister\Service\File\ArchiveBounds
- * @uses   \OCA\OpenRegister\Service\Decision\ReviewPolicy
- * @uses   \OCA\OpenRegister\Files\Service\File\MaskForm
- * @uses   \OCA\OpenRegister\Files\Service\TextExtraction\PatternSet\PatternSetVersion
- * @uses   \OCA\OpenRegister\Service\Settings\EntityPatternSetSetting
- * @uses \OCA\OpenRegister\Files\Service\TextExtraction\ExtractionCeiling
- * @uses \OCA\OpenRegister\Service\Anonymisation\DetectorEvaluation
- * @uses \OCA\OpenRegister\Service\Anonymisation\DetectorMeasurement
- * @uses \OCA\OpenRegister\Service\Anonymisation\DetectorEvaluationStore
- * @uses \OCA\OpenRegister\Service\Anonymisation\PersonRegisterSource
- * @uses \OCA\OpenRegister\Service\Settings\AnonymisationSettingsNormaliser
- * @uses \OCA\OpenRegister\Files\Service\FileSettingRules
- */
+#[CoversClass(\OCA\OpenRegister\Kernel\Contracts\BackendStatement::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Anonymisation\AnonymisationBackendService::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Anonymisation\OpenAnonymiserConnectionReport::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Anonymisation\OpenAnonymiserExAppClient::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Anonymisation\BackendInfo::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Settings\FileSettingsHandler::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Settings\ReviewDefaultSetting::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Settings\OpenAnonymiserPasswordStore::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Settings\AnonymisationSettingsForm::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Anonymisation\AnonymisationBackendCollaborators::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Anonymisation\AnonymisationBackendPlatform::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Anonymisation\BackendState::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\CapacityPolicy::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Anonymisation\DetectorVersion::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Anonymisation\DetectorVersionHistory::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Anonymisation\DetectorVersionReader::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Anonymisation\OfficialsSource::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Anonymisation\ProbeResult::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Anonymisation\ProbeResultCache::class)]
+#[UsesClass(\OCA\OpenRegister\Service\File\ArchiveBounds::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Decision\ReviewPolicy::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\File\MaskForm::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\TextExtraction\PatternSet\PatternSetVersion::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Settings\EntityPatternSetSetting::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\TextExtraction\ExtractionCeiling::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Anonymisation\DetectorEvaluation::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Anonymisation\DetectorMeasurement::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Anonymisation\DetectorEvaluationStore::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Anonymisation\PersonRegisterSource::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Settings\AnonymisationSettingsNormaliser::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\FileSettingRules::class)]
 final class BackendStatementTest extends TestCase {
 	use InMemoryAppConfigTrait;
 
