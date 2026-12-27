@@ -799,3 +799,5 @@ pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=prese
 - 2026-12-27T08:36:30Z rc-5 run-end 40m reason:other: review queue drained by sibling workers claiming first, one coverage slice pushed stories:thematiq#3757
 2026-12-27T08:44:23Z rc-7 end ConductionNL/integriq#5177 Newman outcome counts now read the sub-flow runs (PR #5450, 23d1a0a); every review claim lost to siblings
 - 2026-12-27T08:44:23Z rc-7 run-end 33m reason:other: time used; review queue fully claimed by sibling workers, continued own claimed story stories:ConductionNL/integriq#5177
+2026-12-27T08:55:58Z rc-5 start
+pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
