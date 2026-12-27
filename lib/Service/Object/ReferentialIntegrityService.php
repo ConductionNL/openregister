@@ -34,6 +34,7 @@ use OCA\OpenRegister\Db\AuditTrail\AuditedChange;
 use OCA\OpenRegister\Db\AuditTrail\AuditedChangeDetails;
 use OCA\OpenRegister\Db\AuditTrailMapperInterface;
 use OCA\OpenRegister\Db\MagicMapperInterface;
+use OCA\OpenRegister\Db\MagicMapper\MagicIdentifierFind;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\RegisterSchema;
@@ -2021,9 +2022,8 @@ class ReferentialIntegrityService {
 	 */
 	private function integrityAuditLookup(string $objectUuid): array {
 		try {
-			return $this->storage->objectEntityMapper->findAcrossAllSources(
-				identifier: $objectUuid,
-				includeDeleted: true,
+			return $this->storage->objectEntityMapper->findAcross(
+				find: new MagicIdentifierFind(identifier: $objectUuid, includeDeleted: true),
 				_rbac: false,
 				_multitenancy: false
 			);
@@ -2096,9 +2096,8 @@ class ReferentialIntegrityService {
 	 * @spec openspec/specs/object-lifecycle/spec.md
 	 */
 	private function rewriteDependent(array $target, \Closure $rewrite): ObjectEntity {
-		$context = $this->storage->objectEntityMapper->findAcrossAllSources(
-			identifier: $target['objectUuid'],
-			includeDeleted: false,
+		$context = $this->storage->objectEntityMapper->findAcross(
+			find: new MagicIdentifierFind(identifier: $target['objectUuid']),
 			_rbac: false,
 			_multitenancy: false
 		);

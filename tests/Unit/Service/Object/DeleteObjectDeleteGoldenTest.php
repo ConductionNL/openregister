@@ -17,6 +17,7 @@ use Exception;
 use OCA\OpenRegister\Db\AuditTrail;
 use OCA\OpenRegister\Db\AuditTrailMapper;
 use OCA\OpenRegister\Db\MagicMapper;
+use OCA\OpenRegister\Db\MagicMapper\MagicIdentifierFind;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\OrganisationMapper;
 use OCA\OpenRegister\Db\Register;
@@ -295,9 +296,10 @@ class DeleteObjectDeleteGoldenTest extends TestCase {
 	 */
 	private function mapperMock(array &$calls, ObjectEntity $lookedUp, ObjectEntity $stored, Register $foundRegister, Schema $foundSchema, bool $updateFails): MagicMapper {
 		$mapper = $this->createMock(MagicMapper::class);
-		$mapper->method('findAcrossAllSources')->willReturnCallback(
-			function (string|int $identifier, bool $includeDeleted = false, bool $_rbac = true, bool $_multitenancy = true) use (&$calls, $lookedUp, $foundRegister, $foundSchema): array {
-				$calls[] = ['find' => $identifier, 'includeDeleted' => $includeDeleted, 'rbac' => $_rbac, 'multitenancy' => $_multitenancy];
+		$mapper->method('findAcross')->willReturnCallback(
+			function (MagicIdentifierFind $find, bool $_rbac = true, bool $_multitenancy = true) use (&$calls, $lookedUp, $foundRegister, $foundSchema): array {
+				$identifier = $find->identifier;
+				$calls[] = ['find' => $identifier, 'includeDeleted' => $find->includeDeleted, 'rbac' => $_rbac, 'multitenancy' => $_multitenancy];
 				return ['object' => $lookedUp, 'register' => $foundRegister, 'schema' => $foundSchema];
 			}
 		);

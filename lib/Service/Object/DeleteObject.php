@@ -35,6 +35,7 @@ namespace OCA\OpenRegister\Service\Object;
 use Closure;
 use Exception;
 use JsonSerializable;
+use OCA\OpenRegister\Db\MagicMapper\MagicIdentifierFind;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\RegisterSchema;
@@ -289,9 +290,8 @@ class DeleteObject {
 	 * @spec openspec/archive/retrofit-object-lifecycle-2026-04-28/tasks.md
 	 */
 	private function lookUpDeletionTarget(array|JsonSerializable $object, string|int $identifier): DeletionTarget {
-		$context = $this->store->objectEntityMapper->findAcrossAllSources(
-			identifier: $identifier,
-			includeDeleted: ($object instanceof ObjectEntity),
+		$context = $this->store->objectEntityMapper->findAcross(
+			find: new MagicIdentifierFind(identifier: $identifier, includeDeleted: ($object instanceof ObjectEntity)),
 			_rbac: false,
 			_multitenancy: false
 		);
@@ -558,9 +558,8 @@ class DeleteObject {
 	 */
 	private function findAcrossSources(DeletionRequest $request, array $filters): array {
 		[$rbac, $multitenancy] = $filters;
-		return $this->store->objectEntityMapper->findAcrossAllSources(
-			identifier: $request->uuid,
-			includeDeleted: true,
+		return $this->store->objectEntityMapper->findAcross(
+			find: new MagicIdentifierFind(identifier: $request->uuid, includeDeleted: true),
 			_rbac: $rbac,
 			_multitenancy: $multitenancy
 		);
