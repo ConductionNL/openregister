@@ -193,8 +193,8 @@ final class OutsideCustody {
 		}
 
 		$connectionData = $connection->jsonSerialize();
-		if ($this->isVaultConnection(connection: $connectionData) === false
-			|| self::sameHolder(data: $data, connection: $connectionData) === false
+		if ($this->isVaultConnection(connectionData: $connectionData) === false
+			|| $this->sameHolder(data: $data, connectionData: $connectionData) === false
 		) {
 			return null;
 		}
@@ -203,28 +203,28 @@ final class OutsideCustody {
 	}//end usableConnection()
 
 	/**
-	 * Whether a stored credential's provider is of the `outside-vault` kind.
+	 * Whether the connection's provider is a vault connection.
 	 *
-	 * @param array<string, mixed> $connection The connection's data.
+	 * @param array<string, mixed> $connectionData The connection's data.
 	 *
-	 * @return bool True for a vault connection.
+	 * @return bool
 	 */
-	private function isVaultConnection(array $connection): bool {
-		$provider = $this->sources->catalogue->get((string)($connection['provider'] ?? ''));
+	private function isVaultConnection(array $connectionData): bool {
+		$provider = $this->sources->catalogue->get((string)($connectionData['provider'] ?? ''));
 
 		return $provider !== null && ($provider['kind'] ?? null) === self::KIND;
 	}//end isVaultConnection()
 
 	/**
-	 * Whether a connection has the outside credential's scope and holder: the same organisation, or the same owner.
+	 * Whether the connection has the same scope and the same holder (owner, or organisation) as the credential.
 	 *
-	 * @param array<string, mixed> $data       The outside credential's data.
-	 * @param array<string, mixed> $connection The connection's data.
+	 * @param array<string, mixed> $data           The outside credential's data.
+	 * @param array<string, mixed> $connectionData The connection's data.
 	 *
-	 * @return bool True when the connection is held by the credential's own holder.
+	 * @return bool
 	 */
-	private static function sameHolder(array $data, array $connection): bool {
-		if (self::scopeOf(data: $data) !== self::scopeOf(data: $connection)) {
+	private function sameHolder(array $data, array $connectionData): bool {
+		if (self::scopeOf(data: $data) !== self::scopeOf(data: $connectionData)) {
 			return false;
 		}
 
@@ -235,7 +235,7 @@ final class OutsideCustody {
 
 		$expected = trim((string)($data[$holder] ?? ''));
 
-		return $expected !== '' && $expected === trim((string)($connection[$holder] ?? ''));
+		return $expected !== '' && $expected === trim((string)($connectionData[$holder] ?? ''));
 	}//end sameHolder()
 
 	/**

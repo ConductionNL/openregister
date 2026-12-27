@@ -106,21 +106,71 @@ final class ScheduledReminders {
 	 * @return void
 	 */
 	private function due(ScheduledFire $fire, ObjectEntity $object, ReminderPlan $plan, ReminderDecision $decision): void {
-		$key      = new NotificationDedupeKey(schemaId: $fire->schemaId, ruleKey: $fire->name, objectUuid: (string)$object->getUuid());
+		$key      = self::keyFor(fire: $fire, object: $object);
 		$progress = $decision->progress;
 		if ($progress === null) {
 			return;
 		}
 
-		$stopWhen = $plan->stopWhen();
-		$target   = new ScheduledFilterTarget(objectData: (array)($object->getObject()), now: $fire->nowDt, types: $fire->types);
-		if ($stopWhen !== null && $this->sources->filterEvaluator->matchesTarget(filter: $stopWhen, target: $target) === true) {
-			$stopped = new ReminderProgress(fingerprint: $progress->fingerprint, sent: $progress->sent, stopped: $plan->stopReason());
-			$this->record(key: $key, fire: $fire, progress: $stopped, dispatched: false);
-			$fire->deduplicated++;
+		if ($this->stopped(fire: $fire, object: $object, plan: $plan, progress: $progress) === true) {
 			return;
 		}
 
+		if ($this->dispatch(fire: $fire, object: $object, key: $key, decision: $decision) === false) {
+			return;
+		}
+
+		$sent = new ReminderProgress(fingerprint: $progress->fingerprint, sent: $decision->sequence());
+		$this->record(key: $key, fire: $fire, progress: $sent, dispatched: true);
+		$fire->dispatched++;
+	}//end due()
+
+	/**
+	 * Record the reminder as stopped when its stop filter matches the object.
+	 *
+	 * @param ScheduledFire        $fire     The running fire.
+	 * @param ObjectEntity         $object   The object the reminder is for.
+	 * @param ReminderPlan         $plan     The reminder plan.
+	 * @param ReminderProgress     $progress The progress so far.
+	 *
+	 * @return bool True when the reminder was stopped and recorded.
+	 */
+	private function stopped(ScheduledFire $fire, ObjectEntity $object, ReminderPlan $plan, ReminderProgress $progress): bool {
+		$stopWhen = $plan->stopWhen();
+		$target   = new ScheduledFilterTarget(objectData: (array)($object->getObject()), now: $fire->nowDt, types: $fire->types);
+		if ($stopWhen === null || $this->sources->filterEvaluator->matchesTarget(filter: $stopWhen, target: $target) !== true) {
+			return false;
+		}
+
+		$stopped = new ReminderProgress(fingerprint: $progress->fingerprint, sent: $progress->sent, stopped: $plan->stopReason());
+		$this->record(key: self::keyFor(fire: $fire, object: $object), fire: $fire, progress: $stopped, dispatched: false);
+		$fire->deduplicated++;
+		return true;
+	}//end stopped()
+
+	/**
+	 * The dedupe key of one object's reminder under this fire's rule.
+	 *
+	 * @param ScheduledFire $fire   The running fire.
+	 * @param ObjectEntity  $object The object the reminder is for.
+	 *
+	 * @return NotificationDedupeKey The key.
+	 */
+	private static function keyFor(ScheduledFire $fire, ObjectEntity $object): NotificationDedupeKey {
+		return new NotificationDedupeKey(schemaId: $fire->schemaId, ruleKey: $fire->name, objectUuid: (string)$object->getUuid());
+	}//end keyFor()
+
+	/**
+	 * Dispatch the scheduled event for one reminder; a failure is logged, not thrown.
+	 *
+	 * @param ScheduledFire         $fire     The running fire.
+	 * @param ObjectEntity          $object   The object the reminder is for.
+	 * @param NotificationDedupeKey $key      The reminder's dedupe key.
+	 * @param ReminderDecision      $decision The decision to send.
+	 *
+	 * @return bool True when the event was dispatched.
+	 */
+	private function dispatch(ScheduledFire $fire, ObjectEntity $object, NotificationDedupeKey $key, ReminderDecision $decision): bool {
 		try {
 			$this->delivery->dispatcher->dispatch(
 				$object,
@@ -131,13 +181,11 @@ final class ScheduledReminders {
 			$this->delivery->logger->warning(
 				sprintf('[ScheduledNotificationJob] reminder "%s" dispatch failed for object %s: %s', $fire->name, $key->objectUuid, $e->getMessage())
 			);
-			return;
+			return false;
 		}
 
-		$sent = new ReminderProgress(fingerprint: $progress->fingerprint, sent: $decision->sequence());
-		$this->record(key: $key, fire: $fire, progress: $sent, dispatched: true);
-		$fire->dispatched++;
-	}//end due()
+		return true;
+	}//end dispatch()
 
 	/**
 	 * Store the reminder's progress; a lost write is logged, not escalated.

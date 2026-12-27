@@ -214,27 +214,56 @@ class ExportSelectionAction implements SelectionExportActionInterface {
 			return BulkActionResult::refused($refusal->getRule());
 		}
 
-		$profile = $this->profileFor(schema: $schema, filename: $filename);
-		$line = $this->writer->csvLineFor(
-			projection: new ProfileProjection(profile: $profile, schema: $schema),
-			object: $step->object
-		);
+		$projection = new ProfileProjection(profile: $this->profileFor(schema: $schema, filename: $filename), schema: $schema);
+		$line       = $this->writer->csvLineFor(projection: $projection, object: $step->object);
+		if ($line === '' || $step->commit === false) {
+			return $this->unwritten(line: $line, filename: $filename);
+		}
+
+		return $this->written(filename: $filename, write: fn () => $file
+			->open(filename: $filename, opening: $this->writer->csvOpeningFor(profile: $projection->profile))
+			->appendWhenUnlocked(filename: $filename, line: $line));
+	}//end exportAs()
+
+	/**
+	 * The outcome for a row that is not written: an empty row is skipped, a rehearsal says where it would go.
+	 *
+	 * @param string $line     The CSV line, empty when the record has no fields to export.
+	 * @param string $filename The job's file, with its extension.
+	 *
+	 * @return BulkActionResult Skipped for an empty row, else applied as a rehearsal.
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) BulkActionResult's named
+	 *     constructors are its only constructor.
+	 */
+	private function unwritten(string $line, string $filename): BulkActionResult {
 		if ($line === '') {
 			return BulkActionResult::skipped('The record has no fields to export.');
 		}
 
-		if ($step->commit === false) {
-			return BulkActionResult::applied('Would be written to ' . self::FOLDER . '/' . $filename);
-		}
+		return BulkActionResult::applied('Would be written to ' . self::FOLDER . '/' . $filename);
+	}//end unwritten()
 
+	/**
+	 * Run the write and say whether the row landed in the file.
+	 *
+	 * @param string   $filename The job's file, with its extension.
+	 * @param callable $write   Opens the file and appends the row.
+	 *
+	 * @return BulkActionResult Applied when the write went through, failed with its reason when it threw.
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) BulkActionResult's named
+	 *     constructors are its only constructor.
+	 */
+	private function written(string $filename, callable $write): BulkActionResult {
 		try {
-			$file->open(filename: $filename, opening: $this->writer->csvOpeningFor(profile: $profile))->appendWhenUnlocked(filename: $filename, line: $line);
+			$write();
 		} catch (Throwable $e) {
 			return BulkActionResult::failed('The row could not be written: ' . $e->getMessage());
 		}
 
 		return BulkActionResult::applied('Written to ' . self::FOLDER . '/' . $filename);
-	}//end exportAs()
+	}//end written()
 
 	/**
 	 * The file name the job's parameters carry, checked.
