@@ -738,3 +738,5 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 2026-12-27T08:32:40Z bb-8 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
 - 2026-12-27T08:52:43Z bb-5 end reviews: openregister#18358, shillinq#4552, pipelinq#6031 approved
 - 2026-12-27T08:52:43Z bb-5 run-end 47m reason:other: review queue contended, most claims lost to other workers; 3 reviews posted stories:none
+2026-12-27T08:56:00Z bb-3 start
+pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
