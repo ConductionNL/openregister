@@ -215,14 +215,25 @@ class ApplicationsController extends Controller {
 
 			return new JSONResponse(data: $this->applicationService->create($data), statusCode: Http::STATUS_CREATED);
 		} catch (Exception $e) {
-			$this->logFailure(
-				message: '[ApplicationsController] Failed to create application',
-				context: ['line' => __LINE__, 'error' => $e->getMessage(), 'trace' => $e->getTraceAsString()]
-			);
-
-			return $this->writeFailed(error: $e, noun: 'Application', verb: 'create');
+			return $this->createFailed(error: $e);
 		}
 	}//end create()
+
+	/**
+	 * Log a failed create and answer it.
+	 *
+	 * @param Exception $error Why the create failed.
+	 *
+	 * @return JSONResponse The refusal or the 500.
+	 */
+	private function createFailed(Exception $error): JSONResponse {
+		$this->logFailure(
+			message: '[ApplicationsController] Failed to create application',
+			context: ['line' => __LINE__, 'error' => $error->getMessage(), 'trace' => $error->getTraceAsString()]
+		);
+
+		return $this->writeFailed(error: $error, noun: 'Application', verb: 'create');
+	}//end createFailed()
 
 	/**
 	 * Update an existing application
