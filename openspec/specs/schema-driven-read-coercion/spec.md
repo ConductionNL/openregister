@@ -291,6 +291,7 @@ caller of the name lookup.
 - **THEN** the id MUST be absent from `names`, with HTTP 200 (the single-id route `GET /api/names/{id}` no longer exists)
 
 #### Scenario: Manual cache warmup
+@e2e exclude an admin maintenance call with no screen of its own; asserted by phpunit:Service\Settings\CacheSettingsNamesCacheGoldenTest::testAManualWarmupClearsTheNamesCacheBeforeWarmingIt
 - **GIVEN** an admin
 - **WHEN** the admin calls `POST /api/settings/cache/warmup-names`
 - **THEN** the name cache MUST be cleared and re-populated (the public `warmup` route on `NamesController` no longer exists)
