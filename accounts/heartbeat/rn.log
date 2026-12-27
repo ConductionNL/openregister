@@ -647,3 +647,4 @@ pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=prese
 2026-12-27T20:22:49Z rn-8 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-27T20:34:10Z rn-1 start
 - pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-27T20:59:13Z rn-8 end ConductionNL/openregister#17103 PR #19237 opened: SHACL Core engine part one (tasks 2.1-2.6, 106 tests); reviews approved launchpad#4957 openregister#19204 shillinq#4739 portaliq#5501 portaliq#5499; closed launchpad#4735 dossiq#10583 dossiq#10584 keepiq#2503 (DECIDED)
