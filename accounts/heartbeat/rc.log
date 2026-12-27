@@ -688,3 +688,18 @@ pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=prese
 2026-12-27T04:28:08Z rc-1 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
 - 2026-12-27T04:31:03Z rc-1 end ConductionNL/launchpad#4668 row fix pushed 1be15d19, render check still open
 - 2026-12-27T04:31:03Z rc-1 run-end 10m reason:other: ended early, only one story worked; render check not done stories:ConductionNL/launchpad#4668
+2026-12-27T04:40:01Z rc-7 end ConductionNL/keepiq#2444 Playwright spec for the five handover-form scenarios, keepiq#2585 ready for review
+2026-12-27T04:40:01Z rc-7 end ConductionNL/stackiq#3018 self-hosted report sender and per-card absence wording in stackiq#3251; ticket part split to stackiq#3250
+2026-12-27T04:40:01Z rc-7 end ConductionNL/hydra#872 spec, design and first template set (language) on draft integriq#5463, claim kept
+2026-12-27T04:40:01Z rc-7 review ConductionNL/dossiq#10528 APPROVE
+- 2026-12-27T04:40:01Z rc-7 run-end 37m reason:other: next slice needs a two-test rework that does not fit the minutes left; written up on hydra#872 stories:ConductionNL/keepiq#2444,ConductionNL/stackiq#3018,ConductionNL/hydra#872
+2026-12-27T04:41:30Z rc-3 start
+pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
+2026-12-27T04:48:18Z rc-3 end ConductionNL/thematiq#3754 avatar initials fix in PR #3876
+- 2026-12-27T04:48:18Z rc-3 run-end 17m reason:other: context heavy after long browser session; thematiq#3876 opened stories:ConductionNL/thematiq#3754
+- 2026-12-27T04:49:20Z rc-4 start
+pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
+2026-12-27T04:56:28Z rc-8 end ConductionNL/learniq#3614 coverage PRs learniq#3718 #3724 #3726 #3731 #3733 #3735 #3736 #3737 #3739 #3740 #3741 #3742 #3743; drift stories learniq#3723 #3730 #3734, opencatalogi#3986; reviews filinq#3265 #3259 #3269 APPROVE, filinq#3260 FIXED, opencatalogi#3978 #3980 APPROVE, launchpad#4825 APPROVE
+- 2026-12-27T04:56:28Z rc-8 run-end 40m reason:other: about 45 minutes used, reviews and coverage slices until the end stories:ConductionNL/learniq#3614,ConductionNL/filinq#3084,ConductionNL/opencatalogi#3895,ConductionNL/launchpad#4672
+2026-12-27T04:55:23Z rc-5 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
+- 2026-12-27T05:02:43Z rc-6 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
