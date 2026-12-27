@@ -969,6 +969,9 @@ pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PA
 - 2026-12-27T09:09:22Z cx-2 run-end 38m reason:story-done-next-taken stories:ConductionNL/openregister#16986
 2026-12-27T09:15:09Z cx-8 start
 pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-27T09:47:41Z cx-7 end ConductionNL/openregister#16620 reviewed: FIXED (added unit tests for the split-out ExApp client, connection report and probe cache; stale doc ref), handed back
+- 2026-12-27T09:47:41Z cx-7 end ConductionNL/openregister#16986 three slices: #18606 advisory annotation checks via Kernel port, #18611 mint guard port to Kernel/Contracts/Core, #18616 ExportRunFilters mapped to Configuration (exposed 27,215 -> 27,125/27,137/27,161 each)
+- 2026-12-27T09:47:41Z cx-7 run-end 39m reason:other: review queue empty or held by siblings at the end, three slices of #16986 shipped and one review fixed stories:ConductionNL/openregister#16986,ConductionNL/openregister#16620
 2026-12-27T09:26:06Z cx-1 start pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-27T09:33:19Z cx-2 start pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-27T09:50:05Z cx-5 end ConductionNL/openregister#16986 FormPayloadFindings port slice in #18610; red #17405/#17444/#17909 traced to .github#1164 (needs Ruben)
@@ -976,4 +979,15 @@ pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PA
 2026-12-27T09:40:18Z cx-3 start pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-27T09:43:37Z cx-6 end ConductionNL/openregister#16986 draft #18589 finished and reopened ready as #18599; slices #18600 (deferral port, 3 edges) and #18605 (eDepot reporter port, 1 edge) opened; review queue empty apart from #16511 (2.3k lines, left for a fresh run)
 - 2026-12-27T09:43:37Z cx-6 run-end 54m reason:other: three slice PRs opened, review queue had only a 2.3k-line PR left with too little time for a full review stories:ConductionNL/openregister#16986
+2026-12-27T09:50:05Z cx-5 end ConductionNL/openregister#16986 FormPayloadFindings port slice in #18610; red #17405/#17444/#17909 traced to .github#1164 (needs Ruben)
+- 2026-12-27T09:50:05Z cx-5 run-end 53m reason:story-done-next-taken stories:ConductionNL/openregister#16986
+2026-12-27T09:40:18Z cx-3 start pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-27T09:43:37Z cx-6 end ConductionNL/openregister#16986 draft #18589 finished and reopened ready as #18599; slices #18600 (deferral port, 3 edges) and #18605 (eDepot reporter port, 1 edge) opened; review queue empty apart from #16511 (2.3k lines, left for a fresh run)
+- 2026-12-27T09:43:37Z cx-6 run-end 54m reason:other: three slice PRs opened, review queue had only a 2.3k-line PR left with too little time for a full review stories:ConductionNL/openregister#16986
 - 2026-12-27T09:53:14Z cx-6 start pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-27T09:54:07Z cx-5 start pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-27T09:53:06Z cx-8 end ConductionNL/openregister#16986 ActorForwardedJob slice PR #18615 into feature/refactoring (8 edges, exposed 27,215 -> 27,043); AccessLink slice tried and dropped (made exposure worse), recorded on the story
+- 2026-12-27T09:53:06Z cx-8 run-end 39m reason:other: ladder worked through, review queue empty, next free slices too entangled with open PRs to start safely stories:ConductionNL/openregister#16986
+2026-12-27T10:04:40Z cx-1 end ConductionNL/openregister#16986 four slices: #18618 #18622 #18626 #18629; reviewed #18603 #18604 #18624
+- 2026-12-27T10:04:40Z cx-1 run-end 40m reason:story-done-next-taken stories:ConductionNL/openregister#16986
+2026-12-27T10:10:23Z cx-7 start pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
