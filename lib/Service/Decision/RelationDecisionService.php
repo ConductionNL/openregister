@@ -196,34 +196,9 @@ class RelationDecisionService implements RelationDecisionServiceInterface {
 	 * @throws DecisionOwnedException When another reviewer linked a first decision first.
 	 */
 	private function record(DecisionRun $run, GivenDecision $given): array {
-		$before = [$run->relation->getBases(), $run->relation->getSkipAnonymization()];
-
 		$this->stores->db->beginTransaction();
 		try {
-			// The relation store's one implementation writes the row it is given and returns the stored row.
-			// Positional: the Files mapper interface names the first parameter `$edit`, the port `$relation`.
-			// phpcs:ignore Squiz.Commenting.InlineComment.DocBlock -- PHPStan only reads @var from a /** */ block.
-			/** @var EntityRelation $updated */
-			$updated       = $this->stores->relationMapper->updateDecisionMetadata($run->relation, $given->fields, $run->actor);
-			$run->relation = $updated;
-			if ($this->changedVerdict(run: $run, before: $before) === false && $this->isNewDecision(current: $run->current, given: $given) === false) {
-				$this->stores->db->commit();
-				return ['relation' => $run->relation, 'decision' => $run->current];
-			}
-
-			$decision = $this->stores->decisions->record(decision: $this->successor(run: $run, given: $given));
-			// Compare-and-swap on the link read at the start: two reviewers taking a
-			// first decision at once cannot both link theirs (the second finds
-			// the link taken and is refused).
-			// phpcs:ignore Squiz.Commenting.InlineComment.DocBlock -- PHPStan only reads @var from a /** */ block.
-			/** @var EntityRelation $linked */
-			$linked        = $this->stores->relationMapper->linkDecision(
-				relation: $run->relation,
-				decisionUuid: (string)$decision->getUuid(),
-				expectedUuid: $run->linkedUuid,
-				guarded: true
-			);
-			$run->relation = $linked;
+			$decision = $this->writeAndLink(run: $run, given: $given);
 			$this->stores->db->commit();
 		} catch (DecisionConflictException) {
 			$this->stores->db->rollBack();
@@ -235,6 +210,59 @@ class RelationDecisionService implements RelationDecisionServiceInterface {
 
 		return ['relation' => $run->relation, 'decision' => $decision];
 	}//end record()
+
+	/**
+	 * Write the change and, when it is a new decision, record and link it; inside record()'s transaction.
+	 *
+	 * @param DecisionRun   $run   The decide pass, its relation replaced by each write.
+	 * @param GivenDecision $given What the body gives.
+	 *
+	 * @return Decision|null The relation's current decision: the new one, or the one it had.
+	 *
+	 * @throws DecisionConflictException When another reviewer linked a first decision first.
+	 */
+	private function writeAndLink(DecisionRun $run, GivenDecision $given): ?Decision {
+		$before = [$run->relation->getBases(), $run->relation->getSkipAnonymization()];
+		// The relation store's one implementation writes the row it is given and returns the stored row.
+		// Positional: the Files mapper interface names the first parameter `$edit`, the port `$relation`.
+		// phpcs:ignore Squiz.Commenting.InlineComment.DocBlock -- PHPStan only reads @var from a /** */ block.
+		/** @var EntityRelation $updated */
+		$updated       = $this->stores->relationMapper->updateDecisionMetadata($run->relation, $given->fields, $run->actor);
+		$run->relation = $updated;
+		if ($this->changedVerdict(run: $run, before: $before) === false && $this->isNewDecision(current: $run->current, given: $given) === false) {
+			return $run->current;
+		}
+
+		$decision      = $this->stores->decisions->record(decision: $this->successor(run: $run, given: $given));
+		$run->relation = $this->linkNew(run: $run, decision: $decision);
+		return $decision;
+	}//end writeAndLink()
+
+	/**
+	 * Link a newly recorded decision to the run's relation.
+	 *
+	 * Compare-and-swap on the link read at the start: two reviewers taking a
+	 * first decision at once cannot both link theirs (the second finds the
+	 * link taken and is refused).
+	 *
+	 * @param DecisionRun $run      The decide pass.
+	 * @param Decision    $decision The decision just recorded.
+	 *
+	 * @return EntityRelation The relation as stored with the new link.
+	 *
+	 * @throws DecisionConflictException When another reviewer linked a first decision first.
+	 */
+	private function linkNew(DecisionRun $run, Decision $decision): EntityRelation {
+		// phpcs:ignore Squiz.Commenting.InlineComment.DocBlock -- PHPStan only reads @var from a /** */ block.
+		/** @var EntityRelation $linked */
+		$linked = $this->stores->relationMapper->linkDecision(
+			relation: $run->relation,
+			decisionUuid: (string)$decision->getUuid(),
+			expectedUuid: $run->linkedUuid,
+			guarded: true
+		);
+		return $linked;
+	}//end linkNew()
 
 	/**
 	 * Whether the write changed the verdict or grounds of a decided relation.
