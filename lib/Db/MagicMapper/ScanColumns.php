@@ -104,7 +104,7 @@ final class ScanColumns {
 	}//end select()
 
 	/**
-	 * Whether a column's value may be shown: every metadata column, and each readable property column.
+	 * Whether a column's value may be shown: a property column only when readable, a metadata column always.
 	 *
 	 * @param string              $column   The column name.
 	 * @param array<string, bool> $readable Whether each property column is readable, keyed by column.
@@ -112,11 +112,16 @@ final class ScanColumns {
 	 * @return bool
 	 */
 	private static function shows(string $column, array $readable): bool {
-		return str_starts_with($column, '_') === true || ($readable[$column] ?? false) === true;
+		if (array_key_exists($column, $readable) === true) {
+			return $readable[$column];
+		}
+
+		return str_starts_with($column, '_') === true;
 	}//end shows()
 
 	/**
-	 * Whether the caller may read each property of the schema, keyed by the column that holds it.
+	 * Whether the caller may read each property of the schema, keyed by the column that holds it;
+	 * a column two properties map to is readable only when both are.
 	 *
 	 * @param Schema $schema The scanned schema.
 	 *
@@ -125,7 +130,8 @@ final class ScanColumns {
 	private function readableColumns(Schema $schema): array {
 		$readable = [];
 		foreach (array_keys($schema->getProperties()) as $property) {
-			$readable[$this->sanitizeColumnName(name: $property)] = ($this->mayRead)($schema, (string) $property) === true;
+			$column            = $this->sanitizeColumnName(name: $property);
+			$readable[$column] = ($readable[$column] ?? true) === true && ($this->mayRead)($schema, (string) $property) === true;
 		}
 
 		return $readable;

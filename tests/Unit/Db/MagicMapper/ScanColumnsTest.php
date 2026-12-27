@@ -105,6 +105,20 @@ final class ScanColumnsTest extends TestCase {
 		$this->assertSame('"publicatie_datum"', $columns->selectList(subject: $subject));
 	}
 
+	public function testAPropertyOnAnUnderscoreColumnStillNeedsItsReadRule(): void {
+		$columns = self::columns(readable: [], columns: ['_id', '_geheim']);
+		$subject = new ScanSubject(schema: ReadableScanColumns::schema('_geheim'), table: new ScanTable(name: 'zaak', platform: 'sqlite'));
+
+		$this->assertSame('"_id", NULL AS "_geheim"', $columns->selectList(subject: $subject));
+	}
+
+	public function testTwoPropertiesOnOneColumnShowItOnlyWhenBothAreReadable(): void {
+		$columns = self::columns(readable: ['bsn_nummer'], columns: ['bsn_nummer']);
+		$subject = new ScanSubject(schema: ReadableScanColumns::schema('bsnNummer', 'bsn_nummer'), table: new ScanTable(name: 'zaak', platform: 'sqlite'));
+
+		$this->assertSame('NULL AS "bsn_nummer"', $columns->selectList(subject: $subject));
+	}
+
 	public function testAColumnNameThatCannotBeQuotedSafelyIsLeftOut(): void {
 		$select = self::columns(readable: ['bsn'], columns: ['_id', 'x" FROM y --', 'bsn'])->selectList(subject: self::subject());
 
