@@ -54,6 +54,21 @@ use OCP\AppFramework\Http\Events\BeforeTemplateRenderedEvent;
 final class IntegrationsListenerRegistrar {
 
 	/**
+	 * The object, register and schema changes that deliver webhooks, in registration order.
+	 */
+	private const WEBHOOK_DELIVERY_EVENTS = [
+		ObjectCreatedEvent::class,
+		ObjectUpdatedEvent::class,
+		ObjectDeletedEvent::class,
+		RegisterCreatedEvent::class,
+		RegisterUpdatedEvent::class,
+		RegisterDeletedEvent::class,
+		SchemaCreatedEvent::class,
+		SchemaUpdatedEvent::class,
+		SchemaDeletedEvent::class,
+	];
+
+	/**
 	 * Webhook delivery on object, register and schema changes.
 	 *
 	 * OPS-2: registered for EVERY event the listener's extractPayload() handles,
@@ -67,18 +82,7 @@ final class IntegrationsListenerRegistrar {
 	 * @spec openspec/specs/event-driven-architecture/spec.md#requirement-webhookeventlistener-must-extract-structured-payloads-from-all-event-types
 	 */
 	public static function webhookDelivery(IRegistrationContext $context): void {
-		$events = [
-			ObjectCreatedEvent::class,
-			ObjectUpdatedEvent::class,
-			ObjectDeletedEvent::class,
-			RegisterCreatedEvent::class,
-			RegisterUpdatedEvent::class,
-			RegisterDeletedEvent::class,
-			SchemaCreatedEvent::class,
-			SchemaUpdatedEvent::class,
-			SchemaDeletedEvent::class,
-		];
-		foreach ($events as $event) {
+		foreach (self::WEBHOOK_DELIVERY_EVENTS as $event) {
 			$context->registerEventListener($event, WebhookDeliveryListenerInterface::class);
 		}
 	}//end webhookDelivery()
