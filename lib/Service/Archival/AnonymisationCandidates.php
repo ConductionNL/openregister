@@ -138,26 +138,45 @@ final class AnonymisationCandidates {
 		}
 
 		$retention = ($object->getRetention() ?? []);
-		$hold      = ($retention['legalHold'] ?? []);
-		if (is_array($hold) === false) {
-			$hold = [];
-		}
-
-		$marker = ($retention[self::MARKER_KEY] ?? []);
-		if (is_array($marker) === false) {
-			$marker = [];
-		}
-
 		return [
-			'uuid'         => (string)$object->getUuid(),
-			'payload'      => ($object->getObject()),
-			'annotation'   => $this->profileBlock(schema: $schema),
-			'profileName'  => (string)($schema->getSlug() ?? $schema->getTitle() ?? ''),
-			'marker'       => $marker,
+			'uuid'        => (string)$object->getUuid(),
+			'payload'     => ($object->getObject()),
+			'annotation'  => $this->profileBlock(schema: $schema),
+			'profileName' => (string)($schema->getSlug() ?? $schema->getTitle() ?? ''),
+			'marker'      => self::mapIn(retention: $retention, key: self::MARKER_KEY),
+		] + self::holdFields(hold: self::mapIn(retention: $retention, key: 'legalHold'));
+	}//end candidateOf()
+
+	/**
+	 * The map a retention block holds under a key; an empty map when it holds none or something else.
+	 *
+	 * @param array<string, mixed> $retention The record's retention block.
+	 * @param string               $key       The key.
+	 *
+	 * @return array<mixed>
+	 */
+	private static function mapIn(array $retention, string $key): array {
+		$value = ($retention[$key] ?? []);
+		if (is_array($value) === false) {
+			return [];
+		}
+
+		return $value;
+	}//end mapIn()
+
+	/**
+	 * Whether a candidate is under an active legal hold, and why.
+	 *
+	 * @param array<mixed> $hold The record's legal hold block.
+	 *
+	 * @return array{hasLegalHold: bool, holdReason: string}
+	 */
+	private static function holdFields(array $hold): array {
+		return [
 			'hasLegalHold' => (($hold['active'] ?? false) === true),
 			'holdReason'   => (string)($hold['reason'] ?? ''),
 		];
-	}//end candidateOf()
+	}//end holdFields()
 
 	/**
 	 * The block declaring the schema's profile: `x-openregister-archival`, else `archive`.
