@@ -85,7 +85,7 @@ trait HandlesExceptionsTrait {
 	 *
 	 * @return JSONResponse The translated error response.
 	 *
-	 * @spec openspec/changes/apphost-settings-plane/specs/apphost-settings-plane/spec.md — Requirement: Exception-to-HTTP translation consumable
+	 * @spec openspec/specs/apphost-settings-plane/spec.md — Requirement: Exception-to-HTTP translation consumable
 	 */
 	protected function handleApiException(Throwable $e, string $context = ''): JSONResponse {
 		$status = $this->exceptionStatus(e: $e);

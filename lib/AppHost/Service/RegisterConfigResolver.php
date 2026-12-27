@@ -55,7 +55,7 @@ use Throwable;
  *
  * @psalm-suppress UnusedClass Consumed by leaf apps via Bootstrap registration.
  *
- * @spec openspec/changes/apphost-settings-plane/specs/apphost-settings-plane/spec.md — Requirement: Register configuration resolution
+ * @spec openspec/specs/apphost-settings-plane/spec.md — Requirement: Register configuration resolution
  */
 class RegisterConfigResolver {
 	/**
@@ -97,7 +97,7 @@ class RegisterConfigResolver {
 	 * @throws FoundationUnavailableException When OpenRegister's resolver is unavailable.
 	 * @throws ConfigurationMissingException When the config key is empty or unset.
 	 *
-	 * @spec openspec/changes/apphost-settings-plane/specs/apphost-settings-plane/spec.md — Requirement: Register configuration resolution
+	 * @spec openspec/specs/apphost-settings-plane/spec.md — Requirement: Register configuration resolution
 	 */
 	public function resolveRegisterId(string $configKey = 'register'): string {
 		$resolver = $this->getResolver();
@@ -118,7 +118,7 @@ class RegisterConfigResolver {
 	 * @throws FoundationUnavailableException When OpenRegister's resolver is unavailable.
 	 * @throws ConfigurationMissingException When the config key is empty or unset.
 	 *
-	 * @spec openspec/changes/apphost-settings-plane/specs/apphost-settings-plane/spec.md — Requirement: Register configuration resolution
+	 * @spec openspec/specs/apphost-settings-plane/spec.md — Requirement: Register configuration resolution
 	 */
 	public function resolveSchemaId(string $configKey): string {
 		$resolver = $this->getResolver();
@@ -143,7 +143,7 @@ class RegisterConfigResolver {
 	 * @throws FoundationUnavailableException When OpenRegister's resolver is unavailable.
 	 * @throws ConfigurationMissingException When either config key is empty or unset.
 	 *
-	 * @spec openspec/changes/apphost-settings-plane/specs/apphost-settings-plane/spec.md — Requirement: Register configuration resolution
+	 * @spec openspec/specs/apphost-settings-plane/spec.md — Requirement: Register configuration resolution
 	 */
 	public function resolveConfiguration(string $registerKey, string $schemaKey): array {
 		return [
