@@ -667,3 +667,5 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 2026-12-27T04:31:14Z bb-8 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
 2026-12-27T05:05:39Z bb-7 end ConductionNL/portaliq#5229 PRs #5542 (devices list) and #5543 (hidden rail heading) open for review, signed-in render done, #5544 split out
 - 2026-12-27T05:05:39Z bb-7 run-end 43m reason:other: story progressed, claim kept for next run stories:ConductionNL/portaliq#5229,ConductionNL/portaliq#5544
+2026-12-27T04:43:13Z bb-1 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
+2026-12-27T05:04:58Z bb-4 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL

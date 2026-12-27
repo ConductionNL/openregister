@@ -1,15 +1,17 @@
-# PRs the pool merge held at 2026-12-27T03:44:56Z: <repo>#<n> <reason>. Rewritten every run; red-PR stories fix these.
+# PRs the pool merge held at 2026-12-27T04:46:10Z: <repo>#<n> <reason>. Rewritten every run; red-PR stories fix these.
 dossiq#10170 new red: Install packages on a clean instance;
 dossiq#10251 not mergeable (CONFLICTING)
 dossiq#10253 not mergeable (CONFLICTING)
 dossiq#10418 new red: Frontend Tests (unit);
+dossiq#10509 not mergeable (CONFLICTING)
+dossiq#10514 not mergeable (CONFLICTING)
 dossiq#10529 not mergeable (CONFLICTING)
 dossiq#10530 not mergeable (CONFLICTING)
 filinq#3215 not mergeable (CONFLICTING)
 filinq#3243 not mergeable (CONFLICTING)
 integriq#5031 new red: PHPUnit (PHP 8.4, NC stable35, sqlite);
 integriq#5037 new red: PHPUnit (PHP 8.4, NC stable35, sqlite);
-keepiq#2551 not mergeable (CONFLICTING)
+learniq#3712 not mergeable (CONFLICTING)
 openregister#16482 not mergeable (CONFLICTING)
 openregister#16502 not mergeable (CONFLICTING)
 openregister#16570 not mergeable (CONFLICTING)
@@ -40,12 +42,10 @@ openregister#17486 not mergeable (CONFLICTING)
 openregister#17493 not mergeable (CONFLICTING)
 openregister#17529 not mergeable (CONFLICTING)
 openregister#17554 new red: Newman API Test Suite;
+openregister#17602 not mergeable (CONFLICTING)
 openregister#17813 not mergeable (CONFLICTING)
 openregister#17817 not mergeable (CONFLICTING)
 openregister#17831 not mergeable (CONFLICTING)
-openregister#17886 not mergeable (CONFLICTING)
-openregister#17890 not mergeable (CONFLICTING)
-openregister#17897 not mergeable (CONFLICTING)
-openregister#17909 new red: Hydra Gates Newman API Test Suite;
-openregister#17987 not mergeable (CONFLICTING)
-openregister#18030 merge refused ({
+openregister#17967 merge refused ({
+openregister#17968 merge refused ({
+openregister#17974 merge refused ({
