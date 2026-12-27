@@ -621,19 +621,7 @@ class Schema extends Entity implements JsonSerializable, SchemaInterface {
 	 */
 	#[\Override]
 	public function hasWriteOnlyProperties(): bool {
-		if (empty($this->properties) === true) {
-			return false;
-		}
-
-		foreach ($this->properties as $propertyConfig) {
-			if (is_array($propertyConfig) === true
-				&& ($propertyConfig['writeOnly'] ?? null) === true
-			) {
-				return true;
-			}
-		}
-
-		return false;
+		return (new PropertyFlags())->names(properties: $this->properties, flag: 'writeOnly') !== [];
 	}//end hasWriteOnlyProperties()
 
 	/**
@@ -645,21 +633,7 @@ class Schema extends Entity implements JsonSerializable, SchemaInterface {
 	 */
 	#[\Override]
 	public function getWriteOnlyProperties(): array {
-		$result = [];
-
-		if (empty($this->properties) === true) {
-			return $result;
-		}
-
-		foreach ($this->properties as $propertyName => $propertyConfig) {
-			if (is_array($propertyConfig) === true
-				&& ($propertyConfig['writeOnly'] ?? null) === true
-			) {
-				$result[] = (string)$propertyName;
-			}
-		}
-
-		return $result;
+		return (new PropertyFlags())->names(properties: $this->properties, flag: 'writeOnly');
 	}//end getWriteOnlyProperties()
 
 	/**

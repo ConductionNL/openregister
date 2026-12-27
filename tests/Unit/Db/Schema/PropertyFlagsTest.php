@@ -65,21 +65,24 @@ class PropertyFlagsTest extends TestCase {
 	}//end testNoPropertiesNameNothing()
 
 	/**
-	 * Schema's encrypted and personal answers keep their meaning and do not mix the two flags.
+	 * Schema's encrypted, personal and write-only answers keep their meaning and do not mix the flags.
 	 *
 	 * @return void
 	 */
 	public function testSchemaAnswersThroughTheFlags(): void {
 		$schema = new Schema();
 		$schema->setProperties([
-			'iban' => ['type' => 'string', 'x-openregister-encrypted' => true],
+			'iban'  => ['type' => 'string', 'x-openregister-encrypted' => true],
 			'bsn'  => ['type' => 'string', 'x-openregister-personal' => true],
+			'token' => ['type' => 'string', 'writeOnly' => true],
 			'note' => ['type' => 'string'],
 		]);
 
 		$this->assertTrue($schema->hasEncryptedProperties());
 		$this->assertSame(['iban'], $schema->getEncryptedProperties());
 		$this->assertSame(['bsn'], $schema->getPersonalProperties());
+		$this->assertTrue($schema->hasWriteOnlyProperties());
+		$this->assertSame(['token'], $schema->getWriteOnlyProperties());
 
 		$plain = new Schema();
 		$plain->setProperties(['note' => ['type' => 'string', 'x-openregister-encrypted' => false]]);
@@ -87,5 +90,7 @@ class PropertyFlagsTest extends TestCase {
 		$this->assertFalse($plain->hasEncryptedProperties());
 		$this->assertSame([], $plain->getEncryptedProperties());
 		$this->assertSame([], $plain->getPersonalProperties());
+		$this->assertFalse($plain->hasWriteOnlyProperties());
+		$this->assertSame([], $plain->getWriteOnlyProperties());
 	}//end testSchemaAnswersThroughTheFlags()
 }//end class
