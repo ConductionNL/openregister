@@ -1620,6 +1620,8 @@ pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present
 2026-12-27T17:22:49Z dd-6 end ConductionNL/openregister#16983 reviews: approved #18524, #18963, #18930 and #18933; built the CredentialBrokerService coupling slice #18974 (mint path into CredentialMinting with its own test, coupling 47 to 44)
 - 2026-12-27T17:22:49Z dd-6 run-end 36m reason:other: review queue claimed out by other workers and the next CredentialBroker part (guard chain) needs a design choice stories:ConductionNL/openregister#16983,ConductionNL/openregister#17011
 2026-12-27T17:28:09Z dd-3 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-27T18:08:39Z dd-3 end ConductionNL/openregister#16963 six PRs into feature/refactoring (#19036 #19041 #19043 #19044 #19047 #19049), eleven migration units under McCabe 6 with tests
+- 2026-12-27T18:08:39Z dd-3 run-end 41m reason:story-done-next-taken stories:ConductionNL/openregister#16963
 2026-12-27T17:34:41Z dd-7 end ConductionNL/openregister#16963 seven unit-complexity PRs (#18972 #18979(merged) #18981 #18987 #18990(accepted) #18996 #18998 #19003); reviews: APPROVE #18965 #18969 #18976 #18988 #19002, CHANGES #19004
 - 2026-12-27T17:34:41Z dd-7 run-end 40m reason:other: unclaimed CCN>5 units used up, 45 minutes nearly used stories:ConductionNL/openregister#16963
 2026-12-27T17:35:28Z dd-4 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
