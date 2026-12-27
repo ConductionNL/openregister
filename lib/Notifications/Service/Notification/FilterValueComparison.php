@@ -82,35 +82,19 @@ final class FilterValueComparison {
 	 * @spec openspec/changes/archive/2026-12-09-notification-created-filter-type-aware-comparison/tasks.md#task-2.1
 	 */
 	public function same(mixed $actual, mixed $expected, string $type): bool {
-		$typed = self::typedSame(actual: $actual, expected: $expected, type: $type);
+		$typed = null;
+		if ($type === 'integer' || $type === 'number') {
+			$typed = self::numericSame(actual: $actual, expected: $expected);
+		} else if ($type === 'boolean') {
+			$typed = self::booleanSame(actual: $actual, expected: $expected);
+		}
+
 		if ($typed !== null) {
 			return $typed;
 		}
 
 		return self::text(value: $actual) === self::text(value: $expected);
 	}//end same()
-
-	/**
-	 * Whether two values are equal as a number or a boolean, or null when the type is
-	 * neither or a value cannot be read as it, so the values are compared as text.
-	 *
-	 * @param mixed  $actual   The object's value.
-	 * @param mixed  $expected The filter's value.
-	 * @param string $type     The type to compare as.
-	 *
-	 * @return bool|null
-	 */
-	private static function typedSame(mixed $actual, mixed $expected, string $type): ?bool {
-		if ($type === 'integer' || $type === 'number') {
-			return self::numericSame(actual: $actual, expected: $expected);
-		}
-
-		if ($type === 'boolean') {
-			return self::booleanSame(actual: $actual, expected: $expected);
-		}
-
-		return null;
-	}//end typedSame()
 
 	/**
 	 * Whether two values are the same number, or null when either is not numeric.
