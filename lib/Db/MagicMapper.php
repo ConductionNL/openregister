@@ -13729,45 +13729,6 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	}//end findUnscoped()
 
 	/**
-	 * Find an object across all storage sources (all magic tables).
-	 *
-	 * Searches all magic tables to find an object by its identifier without
-	 * requiring register/schema context.
-	 *
-	 * @param string|int $identifier Object identifier (ID, UUID, slug, or URI).
-	 * @param bool $includeDeleted Whether to include deleted objects.
-	 * @param bool $_rbac Whether to apply RBAC checks.
-	 * @param bool $_multitenancy Whether to apply multitenancy filtering.
-	 * @param int|null $registerIdScope Restrict the scan to one register's tables.
-	 *
-	 * @return array{object: ObjectEntity, register: Register|null, schema: Schema|null}
-	 *
-	 * @throws \OCP\AppFramework\Db\DoesNotExistException If object not found in any source.
-	 *
-	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) Flags control security filtering behavior
-	 */
-	#[\Override]
-	public function findAcrossAllSources(
-		string|int $identifier,
-		bool $includeDeleted = false,
-		// phpcs:ignore Squiz.NamingConventions.ValidVariableName.MemberNotCamelCaps -- named arg convention.
-		bool $_rbac = true,
-		// phpcs:ignore Squiz.NamingConventions.ValidVariableName.MemberNotCamelCaps -- named arg convention.
-		bool $_multitenancy = true,
-		?int $registerIdScope = null,
-	): array {
-		return $this->findAcross(
-			find: new MagicIdentifierFind(
-				identifier: $identifier,
-				includeDeleted: $includeDeleted,
-				registerIdScope: $registerIdScope
-			),
-			_rbac: $_rbac,
-			_multitenancy: $_multitenancy
-		);
-	}//end findAcrossAllSources()
-
-	/**
 	 * Find all ObjectEntities of one register+schema table with filtering, pagination, ids, search and relation narrowing.
 	 *
 	 * @param MagicListRequest $request The table, the listing (limit unbounded for all rows) and the ids and relation to narrow to.

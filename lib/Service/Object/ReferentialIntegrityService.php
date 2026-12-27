@@ -2153,7 +2153,7 @@ class ReferentialIntegrityService {
 	 *
 	 * PERF: the previous implementation fed every target through
 	 * MagicMapper::deleteObjects(), which runs a full cross-magic-table scan
-	 * (findAcrossAllSources) PER UUID, and wrote one single-row audit INSERT per
+	 * (findAcross) PER UUID, and wrote one single-row audit INSERT per
 	 * target. For N cascade targets that is ~N cross-table scans + N INSERTs
 	 * inside the delete transaction. This method mirrors the legacy-cascade
 	 * batch path (DeleteObject::cascadeDeleteObjects): ONE batched cross-table

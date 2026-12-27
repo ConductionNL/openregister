@@ -262,7 +262,7 @@ class ArchiveHandler implements ArchiveHandlerInterface {
 		$this->assertResolved(register: $result['register'], schema: $result['schema']);
 
 		// The url names a register and a schema, so the object had better be in
-		// them. `findAcrossAllSources()` resolves a uuid wherever it lives, which
+		// them. `findAcross()` resolves a uuid wherever it lives, which
 		// is right for a lookup and wrong for an authorization boundary: without
 		// this, an identifier belonging to a register the caller is merely
 		// pointing at could be archived through another register's url, and the
