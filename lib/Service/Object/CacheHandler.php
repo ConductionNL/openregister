@@ -29,6 +29,7 @@ namespace OCA\OpenRegister\Service\Object;
 
 use OCA\OpenRegister\Kernel\Contracts\ListQuery;
 use OCA\OpenRegister\Db\MagicMapperInterface;
+use OCA\OpenRegister\Db\MagicMapper\MagicIdentifierFind;
 use OCA\OpenRegister\Db\MagicMapper\MagicListRequest;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Organisation;
@@ -1967,9 +1968,8 @@ class CacheHandler implements CacheHandlerInterface, ObjectNameCacheInterface {
 	 * @spec openspec/specs/schema-driven-read-coercion/spec.md
 	 */
 	private function objectSingleName(string|int $identifier): ?string {
-		$result = $this->getObjectMapper()->findAcrossAllSources(
-			identifier: $identifier,
-			includeDeleted: false,
+		$result = $this->getObjectMapper()->findAcross(
+			find: new MagicIdentifierFind(identifier: $identifier),
 			_rbac: false,
 			_multitenancy: false
 		);
