@@ -116,18 +116,40 @@ final class RequestIdentityMap {
 	public function idsNotHeld(array $ids, bool $multitenancy): array {
 		$missing = [];
 		foreach ($ids as $id) {
-			$isId = (is_int($id) === true || (is_string($id) === true && ctype_digit($id) === true));
-			if ($isId === false || (int)$id <= 0) {
-				continue;
-			}
-
-			if ($this->get(identifier: (int)$id, multitenancy: $multitenancy) === null) {
-				$missing[(int)$id] = (int)$id;
+			$positive = $this->positiveId(id: $id);
+			if ($positive !== null && $this->get(identifier: $positive, multitenancy: $multitenancy) === null) {
+				$missing[$positive] = $positive;
 			}
 		}
 
 		return array_values($missing);
 	}//end idsNotHeld()
+
+	/**
+	 * The id as a positive integer, or null when it is not an integer or digit string above zero.
+	 *
+	 * @param mixed $id The id asked for.
+	 *
+	 * @return int|null The id.
+	 */
+	private function positiveId(mixed $id): ?int {
+		if ($this->isWholeNumber(id: $id) === true && (int)$id > 0) {
+			return (int)$id;
+		}
+
+		return null;
+	}//end positiveId()
+
+	/**
+	 * Whether the id is an integer or a string of digits only.
+	 *
+	 * @param mixed $id The id asked for.
+	 *
+	 * @return bool
+	 */
+	private function isWholeNumber(mixed $id): bool {
+		return (is_int($id) === true || (is_string($id) === true && ctype_digit($id) === true));
+	}//end isWholeNumber()
 
 	/**
 	 * Remember an entity under the identifier asked for and its own aliases.

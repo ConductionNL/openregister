@@ -53,22 +53,11 @@ final class MagicTableIndexCatalogue {
 	 * @spec openspec/specs/magic-table-columns/spec.md#requirement-the-catalogue-of-a-magic-table-is-read-on-sqlite-too
 	 */
 	public function names(string $fullTableName, bool $isPostgres): array {
-		$sql = 'SELECT DISTINCT INDEX_NAME FROM information_schema.STATISTICS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = :tbl';
-		if ($isPostgres === true) {
-			$sql = 'SELECT indexname FROM pg_indexes WHERE tablename = :tbl';
-		} else if (SqliteCatalogue::appliesTo(db: $this->db) === true) {
-			$sql = "SELECT name FROM sqlite_master WHERE type = 'index' AND tbl_name = :tbl";
-		}
-
-		$result = $this->db->executeQuery($sql, ['tbl' => $fullTableName]);
+		$result = $this->db->executeQuery($this->indexSql(isPostgres: $isPostgres), ['tbl' => $fullTableName]);
 		$names  = [];
 		foreach ($result->fetchAll() as $row) {
-			$name = $row;
-			if (is_array($row) === true) {
-				$name = reset($row);
-			}
-
-			if (is_string($name) === true && $name !== '') {
+			$name = $this->firstColumn(row: $row);
+			if ($name !== null) {
 				$names[] = $name;
 			}
 		}
@@ -77,4 +66,43 @@ final class MagicTableIndexCatalogue {
 
 		return array_values(array_unique($names));
 	}//end names()
+
+	/**
+	 * The query that lists the index names of a table on this platform.
+	 *
+	 * @param bool $isPostgres Whether the platform is PostgreSQL.
+	 *
+	 * @return string The SQL, with a `:tbl` placeholder.
+	 */
+	private function indexSql(bool $isPostgres): string {
+		if ($isPostgres === true) {
+			return 'SELECT indexname FROM pg_indexes WHERE tablename = :tbl';
+		}
+
+		if (SqliteCatalogue::appliesTo(db: $this->db) === true) {
+			return "SELECT name FROM sqlite_master WHERE type = 'index' AND tbl_name = :tbl";
+		}
+
+		return 'SELECT DISTINCT INDEX_NAME FROM information_schema.STATISTICS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = :tbl';
+	}//end indexSql()
+
+	/**
+	 * The first column of a fetched row as a non-empty string, or null when it is none.
+	 *
+	 * @param mixed $row A row, or the bare value of a one-column fetch.
+	 *
+	 * @return string|null The name.
+	 */
+	private function firstColumn(mixed $row): ?string {
+		$name = $row;
+		if (is_array($row) === true) {
+			$name = reset($row);
+		}
+
+		if (is_string($name) === true && $name !== '') {
+			return $name;
+		}
+
+		return null;
+	}//end firstColumn()
 }//end class

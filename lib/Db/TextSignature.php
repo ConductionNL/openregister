@@ -138,18 +138,23 @@ class TextSignature extends Entity implements JsonSerializable {
 		}
 
 		$values = json_decode($this->signature, true);
-		if (is_array($values) === false || array_is_list($values) === false) {
-			return null;
+		if ($this->isIntegerList(values: $values) === true) {
+			return $values;
 		}
 
-		foreach ($values as $value) {
-			if (is_int($value) === false) {
-				return null;
-			}
-		}
-
-		return $values;
+		return null;
 	}//end getSignatureValues()
+
+	/**
+	 * Whether a decoded value is a list holding only integers.
+	 *
+	 * @param mixed $values The decoded signature.
+	 *
+	 * @return bool
+	 */
+	private function isIntegerList(mixed $values): bool {
+		return (is_array($values) === true && array_is_list($values) === true && count(array_filter($values, 'is_int')) === count($values));
+	}//end isIntegerList()
 
 	/**
 	 * JSON serialisation, dates as ISO 8601.
