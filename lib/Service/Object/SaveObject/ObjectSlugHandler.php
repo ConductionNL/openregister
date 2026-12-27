@@ -29,6 +29,7 @@ use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\RegisterSchema;
 use OCA\OpenRegister\Db\Schema;
+use OCA\OpenRegister\Kernel\Contracts\Core\SeedObjectSlugsInterface;
 
 /**
  * Decides object slugs for single save, bulk save and the slug backfill.
@@ -46,7 +47,7 @@ use OCA\OpenRegister\Db\Schema;
  * @SuppressWarnings(PHPMD.TooManyPublicMethods) Design D1: this is the one owner of every slug
  *   write (save, bulk, restore, move, seed, backfill), so each writer has its entry point here.
  */
-class ObjectSlugHandler implements ObjectSlugTargetInterface {
+class ObjectSlugHandler implements ObjectSlugTargetInterface, SeedObjectSlugsInterface {
 
 	/**
 	 * The `objectSlugField` value that builds the slug from the schema name and the
@@ -197,6 +198,22 @@ class ObjectSlugHandler implements ObjectSlugTargetInterface {
 
 		$this->applyFresh(write: $this->write(request: $request, path: 'seed'));
 	}//end applyOnSeed()
+
+	/**
+	 * Decide and set the slug of a seeded object, for a caller outside Core (the configuration import).
+	 *
+	 * @param ObjectEntity $entity     The entity being seeded (uuid already set).
+	 * @param Schema       $schema     Its schema.
+	 * @param string|null  $clientSlug An explicit `slug` in the seed data.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/object-lifecycle/spec.md#requirement-object-slugs-must-be-unique-within-a-register-and-schema-and-a-colliding-slug-must-not-be-written
+	 */
+	#[\Override]
+	public function applyOnSeedTo(ObjectEntity $entity, Schema $schema, string|null $clientSlug): void {
+		$this->applyOnSeed(request: new SlugRequest(entity: $entity, schema: $schema, clientSlug: $clientSlug));
+	}//end applyOnSeedTo()
 
 	/**
 	 * The write a single save or seed import makes, in the entity's own register and the schema.

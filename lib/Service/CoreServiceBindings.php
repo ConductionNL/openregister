@@ -766,6 +766,8 @@ final class CoreServiceBindings {
 		\OCA\OpenRegister\Kernel\Contracts\Core\ViewShareRulesInterface::class => \OCA\OpenRegister\Service\Rbac\ViewShareResolver::class,
 		\OCA\OpenRegister\Kernel\Contracts\Core\AnonymousRedactionInterface::class => AnonymousEnvelope::class,
 		\OCA\OpenRegister\Kernel\Contracts\Core\RevealInterface::class => \OCA\OpenRegister\Service\Rbac\ExplicitReveal::class,
+		// The slug rules the configuration import (Configuration) applies to a seed object.
+		\OCA\OpenRegister\Kernel\Contracts\Core\SeedObjectSlugsInterface::class => \OCA\OpenRegister\Service\Object\SaveObject\ObjectSlugHandler::class,
 		\OCA\OpenRegister\Kernel\Contracts\Core\RequestSecurityInterface::class => SecurityService::class,
 		\OCA\OpenRegister\Kernel\Contracts\Core\TenancyInterface::class => OrganisationService::class,
 		\OCA\OpenRegister\Kernel\Contracts\Core\TenancyActiveOrganisationInterface::class => OrganisationService::class,

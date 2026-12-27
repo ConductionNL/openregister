@@ -31,7 +31,6 @@
 
 namespace OCA\OpenRegister\Service\Configuration;
 
-use OCA\OpenRegister\Service\Object\SaveObject\SlugRequest;
 use DateTime;
 use Exception;
 use OCA\OpenRegister\Db\Configuration;
@@ -300,9 +299,9 @@ class ImportHandler {
 	 * Decides the slug of a seed object so it cannot take a slug another live
 	 * object holds (#4037); null sets the seed slug as sent.
 	 *
-	 * @var \OCA\OpenRegister\Service\Object\SaveObject\ObjectSlugHandler|null
+	 * @var \OCA\OpenRegister\Kernel\Contracts\Core\SeedObjectSlugsInterface|null
 	 */
-	private ?\OCA\OpenRegister\Service\Object\SaveObject\ObjectSlugHandler $slugHandler = null;
+	private ?\OCA\OpenRegister\Kernel\Contracts\Core\SeedObjectSlugsInterface $slugHandler = null;
 
 	/**
 	 * Optional provisioner that gives every register an app import returns its Files folder.
@@ -561,13 +560,13 @@ class ImportHandler {
 	/**
 	 * Inject the slug handler that decides the slug of a seed object (#4037).
 	 *
-	 * @param \OCA\OpenRegister\Service\Object\SaveObject\ObjectSlugHandler|null $slugHandler Optional slug handler.
+	 * @param \OCA\OpenRegister\Kernel\Contracts\Core\SeedObjectSlugsInterface|null $slugHandler Optional slug handler.
 	 *
 	 * @return void
 	 *
 	 * @spec openspec/specs/object-lifecycle/spec.md#requirement-object-slugs-must-be-unique-within-a-register-and-schema-and-a-colliding-slug-must-not-be-written
 	 */
-	public function setSlugHandler(?\OCA\OpenRegister\Service\Object\SaveObject\ObjectSlugHandler $slugHandler): void {
+	public function setSlugHandler(?\OCA\OpenRegister\Kernel\Contracts\Core\SeedObjectSlugsInterface $slugHandler): void {
 		$this->slugHandler = $slugHandler;
 	}//end setSlugHandler()
 
@@ -6210,7 +6209,7 @@ class ImportHandler {
 		}
 
 		$clientSlug = $this->seedClientSlug(objectData: $object->data);
-		$this->slugHandler->applyOnSeed(request: new SlugRequest(entity: $entity, schema: $object->schema, clientSlug: $clientSlug));
+		$this->slugHandler->applyOnSeedTo(entity: $entity, schema: $object->schema, clientSlug: $clientSlug);
 	}//end applySeedSlug()
 
 	/**

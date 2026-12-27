@@ -314,6 +314,24 @@ final class ObjectSlugGoldenTest extends TestCase {
 	}
 
 	/**
+	 * The port the configuration import calls decides a seed slug by the same rules as applyOnSeed().
+	 */
+	public function testTheSeedSlugPortAppliesTheSeedRules(): void {
+		$this->assertInstanceOf(\OCA\OpenRegister\Kernel\Contracts\Core\SeedObjectSlugsInterface::class, $this->handler);
+
+		$legacy = $this->entity(self::UUID_B, ['title' => 'Hello'], 'old');
+		$this->handler->applyOnSeedTo($legacy, $this->schema(['objectSlugField' => '  ']), 'Raw Client');
+		$this->assertSame('Raw Client', $legacy->getSlug());
+
+		$this->resolvingRegister();
+		$this->holders['hello-world'] = [self::UUID_A];
+		$managed = $this->entity(self::UUID_B, ['title' => 'Hello World']);
+		$this->handler->applyOnSeedTo($managed, $this->schema(['objectSlugField' => 'title', 'objectSlugSuffix' => true]), null);
+		$this->assertSame('hello-world-20261022120000', $managed->getSlug());
+		$this->assertCount(1, $this->warnings);
+	}
+
+	/**
 	 * @return array<string, array{0: string, 1: string}>
 	 */
 	public static function suffixedPaths(): array {
