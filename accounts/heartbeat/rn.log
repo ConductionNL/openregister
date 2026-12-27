@@ -628,3 +628,11 @@ pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=prese
 pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-27T19:47:59Z rn-3 start
 pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-27T19:54:56Z rn-4 start
+- pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-27T20:00:47Z rn-4 end ConductionNL/launchpad#4713 PR #4951 opened
+- 2026-12-27T20:00:47Z rn-4 run-end 15m reason:other: remaining tooling stopped, one story built stories:ConductionNL/launchpad#4713
+2026-12-27T20:03:21Z rn-3 end ConductionNL/opencatalogi#3946 retired menu-page spec in PR 4026; reviewed portaliq#5666 and launchpad#4941 (approved); humaniq#1742 set blocked, openregister#17036 set in-review
+- 2026-12-27T20:03:21Z rn-3 run-end 27m reason:other: review queue emptied and claimed by others, ready stories blocked or already in review; one story slice built stories:ConductionNL/opencatalogi#3946
+2026-12-27T20:08:34Z rn-6 start
+pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
