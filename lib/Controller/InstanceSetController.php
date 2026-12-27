@@ -105,20 +105,31 @@ class InstanceSetController extends Controller {
 			return new JSONResponse(data: ['error' => $exception->getMessage()], statusCode: Http::STATUS_CONFLICT);
 		}
 
+		return $this->setDownload(id: $id, path: $path);
+	}//end download()
+
+	/**
+	 * The written set as a download: encrypted bytes, or the plain JSON.
+	 *
+	 * @param int    $id   The bulk job id.
+	 * @param string $path Where the serialisation wrote the set.
+	 *
+	 * @return DataDownloadResponse
+	 */
+	private function setDownload(int $id, string $path): DataDownloadResponse {
+		$extension = 'json';
+		$contentType = 'application/json';
 		if (str_ends_with($path, '.'.InstanceSetJobs::ENCRYPTED_EXTENSION) === true) {
-			return new DataDownloadResponse(
-				data: (string)file_get_contents($path),
-				filename: 'instance-set-'.$id.'.'.InstanceSetJobs::ENCRYPTED_EXTENSION,
-				contentType: 'application/octet-stream'
-			);
+			$extension = InstanceSetJobs::ENCRYPTED_EXTENSION;
+			$contentType = 'application/octet-stream';
 		}
 
 		return new DataDownloadResponse(
 			data: (string)file_get_contents($path),
-			filename: 'instance-set-'.$id.'.json',
-			contentType: 'application/json'
+			filename: 'instance-set-'.$id.'.'.$extension,
+			contentType: $contentType
 		);
-	}//end download()
+	}//end setDownload()
 
 	/**
 	 * Queue the load of an uploaded set into this instance.
@@ -141,14 +152,26 @@ class InstanceSetController extends Controller {
 			return new JSONResponse(data: ['error' => 'No file uploaded'], statusCode: Http::STATUS_BAD_REQUEST);
 		}
 
+		return $this->queuedLoad(uid: $uid, filePath: (string)$uploaded['tmp_name']);
+	}//end load()
+
+	/**
+	 * Queue the load of the uploaded file, with the request's encryption block.
+	 *
+	 * @param string $uid      The administrator who asked.
+	 * @param string $filePath The uploaded file.
+	 *
+	 * @return JSONResponse 202 with the bulk job, or 400 when the set or its encryption block is refused.
+	 */
+	private function queuedLoad(string $uid, string $filePath): JSONResponse {
 		try {
-			$job = $this->jobs->queueLoad(uid: $uid, filePath: (string)$uploaded['tmp_name'], encryption: $this->encryptionBlock());
+			$job = $this->jobs->queueLoad(uid: $uid, filePath: $filePath, encryption: $this->encryptionBlock());
 		} catch (InvalidArgumentException $exception) {
 			return new JSONResponse(data: ['error' => $exception->getMessage()], statusCode: Http::STATUS_BAD_REQUEST);
 		}
 
 		return new JSONResponse(data: $job, statusCode: Http::STATUS_ACCEPTED);
-	}//end load()
+	}//end queuedLoad()
 
 	/**
 	 * The request's `encryption` block (exchange-encrypted-instance-export D-7), decoded when a form sent it as JSON text.

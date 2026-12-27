@@ -157,7 +157,7 @@ class ExampleSetInstallCommand extends Command {
 	 */
 	#[\Override]
 	protected function execute(InputInterface $input, OutputInterface $output): int {
-		$plan = $this->planOrError(input: $input, output: $output);
+		$plan = $this->installablePlan(input: $input, output: $output);
 		if ($plan === null) {
 			return self::FAILURE;
 		}
@@ -174,14 +174,17 @@ class ExampleSetInstallCommand extends Command {
 	}//end execute()
 
 	/**
-	 * The named set's install plan, or null after writing why it cannot be installed now.
+	 * The gathered plan of the set the input names; null, after saying why, when the set
+	 * cannot be gathered or the web is already running something on it.
 	 *
-	 * @param InputInterface  $input  Console input, with the set.
-	 * @param OutputInterface $output Console output, for the error.
+	 * @param InputInterface  $input  The command input.
+	 * @param OutputInterface $output The command output.
 	 *
-	 * @return array<string, mixed>|null The plan; null when the set is unknown or another admin action is busy.
+	 * @return array<string, mixed>|null The plan.
+	 *
+	 * @spec openspec/specs/example-sets/spec.md#requirement-an-install-proves-what-arrived-req-exs-006
 	 */
-	private function planOrError(InputInterface $input, OutputInterface $output): ?array {
+	private function installablePlan(InputInterface $input, OutputInterface $output): ?array {
 		try {
 			$plan = $this->catalogue->gather(set: trim((string) $input->getArgument('set')));
 		} catch (ExampleSetException $e) {
@@ -196,7 +199,7 @@ class ExampleSetInstallCommand extends Command {
 		}
 
 		return $plan;
-	}//end planOrError()
+	}//end installablePlan()
 
 	/**
 	 * Name the set and the apps its fragments come from, and each app skipped because it is not enabled.

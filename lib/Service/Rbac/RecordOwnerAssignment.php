@@ -24,6 +24,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Rbac;
 
+use OCA\OpenRegister\Kernel\Contracts\Core\CallerNotice;
 use OCA\OpenRegister\Kernel\Contracts\Core\OwnerHandoff;
 use OCA\OpenRegister\Kernel\Contracts\Core\OwnerTarget;
 use OCA\OpenRegister\Kernel\Contracts\Core\RecordOwnerAssignmentInterface;
@@ -70,7 +71,7 @@ final class RecordOwnerAssignment implements RecordOwnerAssignmentInterface {
 	#[\Override]
 	public function assignOwner(OwnerTarget $target, OwnerHandoff $handoff): bool {
 		$handover = new OwnershipHandover(newOwner: $handoff->newOwner, cascade: false);
-		$handover->quietForCaller = $handoff->quietForCaller;
+		$handover->quietForCaller = ($handoff->callerNotice === CallerNotice::Skip);
 		$outcome = $this->ownership->assign(record: self::record(target: $target), handover: $handover);
 
 		return (($outcome['changed'] ?? false) === true);

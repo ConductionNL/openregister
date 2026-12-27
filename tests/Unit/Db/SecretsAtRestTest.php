@@ -47,6 +47,7 @@ use OCP\Security\ICrypto;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use ReflectionMethod;
+use ReflectionProperty;
 use RuntimeException;
 
 class SecretsAtRestTest extends TestCase {
@@ -136,9 +137,10 @@ class SecretsAtRestTest extends TestCase {
 		$webhook = new Webhook();
 		$webhook->setSecret('hook-secret');
 
-		(new ReflectionMethod(WebhookMapper::class, 'sealSecret'))->invoke($mapper, $webhook);
+		$seal = (new ReflectionProperty(WebhookMapper::class, 'secretSeal'))->getValue($mapper);
+		$seal->seal(entity: $webhook);
 		$written = $webhook->getSecret();
-		(new ReflectionMethod(WebhookMapper::class, 'openSecret'))->invoke($mapper, $webhook);
+		$seal->open(entity: $webhook);
 
 		$this->assertTrue(SealedSecret::isSealed($written), 'The store receives the sealed secret');
 		$this->assertSame('hook-secret', $webhook->getSecret(), 'The caller keeps the secret open');

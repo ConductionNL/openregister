@@ -110,4 +110,46 @@ class ObjectLockingTest extends TestCase {
 		$this->assertArrayNotHasKey('expiration', $locking->withExpiration(payload: ['duration' => null], now: $now));
 		$this->assertSame('2026-01-01T01:00:00+00:00', $locking->withExpiration(payload: ['duration' => 3600], now: $now)['expiration']);
 	}//end testWithExpiration()
+
+	/**
+	 * A run lock admits only its recorded run, and a malformed one admits nobody.
+	 *
+	 * @return void
+	 */
+	public function testRunLockHeldAgainst(): void {
+		$locking = new ObjectLocking();
+		$lock    = ['kind' => ObjectLocking::KIND_RUN, 'runUuid' => 'run-1', 'user' => 'alice'];
+
+		$this->assertFalse($locking->heldAgainst(lock: $lock, userId: null, runUuid: ' run-1 '));
+		$this->assertTrue($locking->heldAgainst(lock: $lock, userId: null, runUuid: 'run-2'));
+		$this->assertTrue($locking->heldAgainst(lock: $lock, userId: 'alice', runUuid: null));
+		$this->assertTrue($locking->heldAgainst(lock: ['kind' => ObjectLocking::KIND_RUN, 'runUuid' => ' '], userId: null, runUuid: ' '));
+	}//end testRunLockHeldAgainst()
+
+	/**
+	 * A user lock, or a payload without a kind, admits only its user and never a run.
+	 *
+	 * @return void
+	 */
+	public function testUserLockHeldAgainst(): void {
+		$locking = new ObjectLocking();
+
+		$this->assertFalse($locking->heldAgainst(lock: ['user' => 'alice'], userId: 'alice', runUuid: null));
+		$this->assertFalse($locking->heldAgainst(lock: ['kind' => ObjectLocking::KIND_USER, 'user' => 'alice'], userId: 'alice', runUuid: '  '));
+		$this->assertTrue($locking->heldAgainst(lock: ['user' => 'alice'], userId: 'bob', runUuid: null));
+		$this->assertTrue($locking->heldAgainst(lock: ['user' => 'alice'], userId: 'alice', runUuid: 'run-1'));
+	}//end testUserLockHeldAgainst()
+
+	/**
+	 * Only a payload whose kind is `run` is a run lock.
+	 *
+	 * @return void
+	 */
+	public function testIsRunLock(): void {
+		$locking = new ObjectLocking();
+
+		$this->assertTrue($locking->isRunLock(lock: ['kind' => 'run']));
+		$this->assertFalse($locking->isRunLock(lock: ['kind' => 'user']));
+		$this->assertFalse($locking->isRunLock(lock: []));
+	}//end testIsRunLock()
 }//end class
