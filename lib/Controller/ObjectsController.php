@@ -2991,15 +2991,23 @@ class ObjectsController extends Controller implements
 	/**
 	 * A result with its rows run through geo filters, its total following when it has one.
 	 *
+	 * Under a near filter each row carries `_geo_distance` in metres, and the rows
+	 * come nearest first unless the request names its own `_order`.
+	 *
 	 * @param array $result  The result, with an array of rows.
 	 * @param array $filters The parsed filters.
+	 * @param array $params  The request's query params.
 	 *
 	 * @return array The result.
 	 *
 	 * @spec openspec/specs/geo-metadata-kaart/spec.md REQ-GEO-008
+	 * @spec openspec/specs/geo-metadata-kaart/spec.md#scenario-req-geo-004-filter-objects-within-radius-of-a-point
 	 */
-	private function withGeoFilteredRows(array $result, array $filters): array {
+	private function withGeoFilteredRows(array $result, array $filters, array $params=[]): array {
 		$result['results'] = $this->geo->spatialFilter->applyAll(rows: $result['results'], filters: $filters);
+		if (empty($params['_order']) === true) {
+			$result['results'] = $this->geo->spatialFilter->nearestFirst(rows: $result['results'], filters: $filters);
+		}
 		if (isset($result['total']) === true) {
 			$result['total'] = count($result['results']);
 		}
@@ -3076,7 +3084,7 @@ class ObjectsController extends Controller implements
 			return $result;
 		}
 
-		return $this->withGeoFilteredRows(result: $result, filters: $filters);
+		return $this->withGeoFilteredRows(result: $result, filters: $filters, params: $params);
 	}//end applyGeoQueryFilters()
 
 	/**
