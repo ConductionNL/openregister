@@ -119,7 +119,7 @@ class ReportSectionQuery {
 
 		$filter = $period->narrow(filter: $source->filter, field: $source->dateField);
 
-		return $this->objects->statusHistory(source: $source, section: $section, filter: $filter);
+		return $this->objects->statusHistory(source: $source, call: ['section' => $section, 'filter' => $filter]);
 	}//end statusHistoryGroups()
 
 	/**

@@ -43,7 +43,7 @@ final class ReportObjectMetricsStatusHistoryTest extends TestCase {
 
 		self::assertSame(
 			[['key' => 'nieuw', 'value' => 2]],
-			$metrics->statusHistory(source: self::source(), section: ['groupBy' => 'status'], filter: ['zaaktype' => 'melding'])
+			$metrics->statusHistory(source: self::source(), call: ['section' => ['groupBy' => 'status'], 'filter' => ['zaaktype' => 'melding']])
 		);
 	}
 
@@ -51,6 +51,6 @@ final class ReportObjectMetricsStatusHistoryTest extends TestCase {
 		$metrics = new ReportObjectMetrics($this->createMock(ReportDateDifference::class), $this->createMock(ReportFieldProduct::class));
 
 		$this->expectException(InvalidArgumentException::class);
-		$metrics->statusHistory(source: self::source(), section: ['groupBy' => 'status'], filter: []);
+		$metrics->statusHistory(source: self::source(), call: ['section' => ['groupBy' => 'status'], 'filter' => []]);
 	}
 }

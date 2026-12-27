@@ -77,22 +77,21 @@ class ReportObjectMetrics {
 	/**
 	 * The groups of a section over a status history.
 	 *
-	 * @param ReportSectionSource  $source  Where the section counts, with its status field.
-	 * @param array<string, mixed> $section The section.
-	 * @param array<string, mixed> $filter  The source filter, narrowed to the period.
+	 * @param ReportSectionSource  $source Where the section counts, with its status field.
+	 * @param array<string, mixed> $call   `{section, filter}`: the section and its filter narrowed to the period.
 	 *
 	 * @return array<int, array<string, mixed>>
 	 *
-	 * @throws \InvalidArgumentException When no status history reader is wired or the section cannot be answered.
+	 * @throws InvalidArgumentException When no status history reader is wired or the section cannot be answered.
 	 * @throws \OCA\OpenRegister\Exception\NotAuthorizedException When the caller may not read the schema or the field.
 	 *
 	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-configurable-report-templates
 	 */
-	public function statusHistory(ReportSectionSource $source, array $section, array $filter): array {
+	public function statusHistory(ReportSectionSource $source, array $call): array {
 		if ($this->history === null) {
 			throw new InvalidArgumentException('A status history section is not available here');
 		}
 
-		return $this->history->groups(source: $source, section: $section, filter: $filter);
+		return $this->history->groups(source: $source, section: $call['section'], filter: $call['filter']);
 	}//end statusHistory()
 }//end class
