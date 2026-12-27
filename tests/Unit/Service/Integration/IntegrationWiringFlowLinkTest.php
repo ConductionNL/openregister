@@ -26,6 +26,12 @@ use PHPUnit\Framework\TestCase;
 
 /**
  * @covers \OCA\OpenRegister\Service\Integration\IntegrationWiring
+ * @covers \OCA\OpenRegister\Service\Integration\IntegrationListenerWiring
+ * @covers \OCA\OpenRegister\Service\Integration\IntegrationServiceWiring
+ * @covers \OCA\OpenRegister\Service\Integration\IntegrationSeamWiring
+ * @covers \OCA\OpenRegister\Service\Integration\IntegrationFlowLinkWiring
+ * @covers \OCA\OpenRegister\Service\Integration\IntegrationOutboundWiring
+ * @covers \OCA\OpenRegister\Service\Integration\IntegrationBootWiring
  * @uses \OCA\OpenRegister\Service\FlowLinkPlatform
  * @uses \OCA\OpenRegister\Service\FlowLinkService
  * @uses \OCA\OpenRegister\Controller\IntegrationControllersWiring

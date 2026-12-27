@@ -295,6 +295,41 @@ class AggregationRunnerMultiValueFilterTest extends TestCase {
 	// -----------------------------------------------------------------------
 
 	/**
+	 * A report period narrows on the `_created` metadata column. The PHP path's rows used to hold only
+	 * the object's data, so that filter matched nothing and every metric counted 0 (#17454).
+	 *
+	 * @spec openspec/specs/aggregation-api/spec.md
+	 */
+	public function testPhpFallbackFiltersOnTheCreatedMetadataColumn(): void {
+		$db = $this->createMock(IDBConnection::class);
+		$db->method('getDatabasePlatform')->willReturn($this->createMock(AbstractPlatform::class));
+
+		$entities = [];
+		foreach ([['open', '2026-03-01T10:00:00+00:00'], ['closed', '2026-11-30T23:00:00+00:00'], ['open', '2025-12-31T23:59:59+00:00']] as [$status, $created]) {
+			$entity = new ObjectEntity();
+			$entity->setObject(['status' => $status]);
+			$entity->setCreated(new \DateTime($created));
+			$entities[] = $entity;
+		}
+
+		$magicMapper = $this->createMock(MagicMapper::class);
+		$magicMapper->method('findAllInRegisterSchemaTable')->willReturn($entities);
+		$runner = $this->makeRunner(db: $db, magicMapper: $magicMapper);
+
+		$result = $runner->runAdhoc(
+			register: $this->makeRegister(),
+			schema: $this->makeStatusSchema(),
+			query: AggregationQuery::create(
+				metric: 'count',
+				filter: ['_created' => ['gte' => '2026-01-01', 'lt' => '2027-01-01']]
+			)
+		);
+
+		$this->assertSame('php-fallback', $result['backend']);
+		$this->assertSame(2, $result['value'], 'the two objects created in 2026, not 0 and not the one from 2025');
+	}//end testPhpFallbackFiltersOnTheCreatedMetadataColumn()
+
+	/**
 	 * @spec openspec/specs/aggregation-api/spec.md#scenario-count-with-a-multi-value-filter
 	 */
 	public function testPhpFallbackBareArrayFilterCountsAnyOfNotAllRows(): void {
