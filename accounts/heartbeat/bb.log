@@ -1002,3 +1002,8 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 2026-12-27T18:22:31Z bb-5 end ConductionNL/portaliq#5269 back-ups last-run widget in PR #5654
 - 2026-12-27T18:22:31Z bb-5 run-end 20m reason:other: one slice built, run cut short by the session stories:ConductionNL/portaliq#5269
 2026-12-27T18:25:43Z bb-7 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-27T18:32:48Z bb-3 end ConductionNL/openregister#17626 PR #19057 ready for review (last member of an organisation)
+2026-12-27T18:32:48Z bb-3 end ConductionNL/hermiq#2657 OpenSpec change pushed, claim kept
+2026-12-27T18:32:48Z bb-3 end ConductionNL/hydra#954 PR design-system#1602, measure still to run, claim kept
+2026-12-27T18:32:48Z bb-3 end ConductionNL/shillinq#4222 PR #4697 (slice); ConductionNL/versioniq#1207 PRs #1293 #1294 (slices)
+- 2026-12-27T18:32:48Z bb-3 run-end 36m reason:other: stories done, claims kept for continuation, review queue empty stories:ConductionNL/openregister#17626,ConductionNL/hermiq#2657,ConductionNL/hydra#954,ConductionNL/shillinq#4222,ConductionNL/versioniq#1207
