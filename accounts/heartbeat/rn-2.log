@@ -158,3 +158,4 @@ pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=prese
 2026-12-27T06:40:35Z rn-2 start
 pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
 2026-12-27T06:57:44Z rn-2 end ConductionNL/dossiq#10353 19 slice PRs into feature/test-coverage (#10564 to #10582), story #10565 opened
+- 2026-12-27T07:20:10Z rn-2 run-end 41m reason:other: 45 minutes nearly used; 19 dossiq coverage slice PRs (#10564 to #10582) and 7 reviews approved (launchpad#4853, portaliq#5548, pipelinq#6006, openregister#18072, #18241, #18242, thematiq#3874) stories:ConductionNL/dossiq#10353,ConductionNL/dossiq#10565

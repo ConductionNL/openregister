@@ -70,6 +70,9 @@ def claim(ref, worker, hours):
         h = holder(ref, hours)
         if h and h[0] != worker:
             return False
+    # Every push lost the race: take the local lock back out, or the next state push (st-push.sh) would publish a
+    # lock for a claim the caller was told it lost (27 Dec 2026: dd-8 held 11 PRs it never reviewed that way).
+    release(ref, worker)
     return False
 
 
