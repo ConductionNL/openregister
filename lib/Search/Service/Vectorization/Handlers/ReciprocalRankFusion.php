@@ -98,19 +98,17 @@ final class ReciprocalRankFusion {
 	/**
 	 * Fuse two plain result lists, each with its weight.
 	 *
-	 * @param array<int, array<string, mixed>> $vector        The vector results, best first.
-	 * @param float                            $vectorWeight  The vector side's weight.
-	 * @param array<int, array<string, mixed>> $keyword       The keyword results, best first.
-	 * @param float                            $keywordWeight The keyword side's weight.
+	 * @param array<string, array<int, array<string, mixed>>> $sides   The 'vector' and 'keyword' results, each best first.
+	 * @param array<string, float|int>                        $weights The 'vector' and 'keyword' weights.
 	 *
 	 * @return array<int, array<string, mixed>> Every fused result, best first.
 	 *
 	 * @spec openspec/specs/vector-embeddings/spec.md#requirement-the-system-must-execute-vector-queries-via-semantic-knncosine-similarity-and-hybrid-reciprocal-rank-fusion-search
 	 */
-	public function fuseWeighted(array $vector, float $vectorWeight, array $keyword, float $keywordWeight): array {
+	public function fuseWeighted(array $sides, array $weights): array {
 		return $this->fuse(
-			vector: new RankedResults(results: $vector, weight: $vectorWeight),
-			keyword: new RankedResults(results: $keyword, weight: $keywordWeight)
+			vector: new RankedResults(results: $sides['vector'], weight: (float)$weights['vector']),
+			keyword: new RankedResults(results: $sides['keyword'], weight: (float)$weights['keyword'])
 		);
 	}//end fuseWeighted()
 

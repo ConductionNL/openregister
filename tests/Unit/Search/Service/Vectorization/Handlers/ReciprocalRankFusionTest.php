@@ -68,10 +68,8 @@ class ReciprocalRankFusionTest extends TestCase {
 
 	public function testFuseWeightedScoresEachSideByWeightOverRankPlusSixty(): void {
 		$results = (new ReciprocalRankFusion())->fuseWeighted(
-			vector: [self::vectorRow('a', 0.9), self::vectorRow('b', 0.8)],
-			vectorWeight: 0.75,
-			keyword: [self::keywordRow('b', 3.0)],
-			keywordWeight: 0.25
+			sides: ['vector' => [self::vectorRow('a', 0.9), self::vectorRow('b', 0.8)], 'keyword' => [self::keywordRow('b', 3.0)]],
+			weights: ['vector' => 0.75, 'keyword' => 0.25]
 		);
 
 		$this->assertCount(2, $results);
@@ -101,16 +99,14 @@ class ReciprocalRankFusionTest extends TestCase {
 				vector: new RankedResults(results: $vector, weight: 0.4),
 				keyword: new RankedResults(results: $keyword, weight: 0.6)
 			),
-			$fusion->fuseWeighted(vector: $vector, vectorWeight: 0.4, keyword: $keyword, keywordWeight: 0.6)
+			$fusion->fuseWeighted(sides: ['vector' => $vector, 'keyword' => $keyword], weights: ['vector' => 0.4, 'keyword' => 0.6])
 		);
 	}//end testFuseWeightedGivesTheSameResultAsFuseWithRankedResults()
 
 	public function testFuseWeightedWithAnEmptyVectorSideKeepsTheKeywordOrder(): void {
 		$results = (new ReciprocalRankFusion())->fuseWeighted(
-			vector: [],
-			vectorWeight: 0.0,
-			keyword: [self::keywordRow('x', 2.0), self::keywordRow('y', 1.0)],
-			keywordWeight: 1.0
+			sides: ['vector' => [], 'keyword' => [self::keywordRow('x', 2.0), self::keywordRow('y', 1.0)]],
+			weights: ['vector' => 0.0, 'keyword' => 1.0]
 		);
 
 		$this->assertSame(['x', 'y'], array_column($results, 'entity_id'));

@@ -334,10 +334,8 @@ class VectorSearchHandler {
 
 		// Combine results using Reciprocal Rank Fusion (RRF).
 		return (new ReciprocalRankFusion())->fuseWeighted(
-			vector: $this->vectorSide(query: $query, weight: $weight['vector']),
-			vectorWeight: (float)$weight['vector'],
-			keyword: $keyword->results,
-			keywordWeight: (float)$weight['keyword']
+			sides: ['vector' => $this->vectorSide(query: $query, weight: $weight['vector']), 'keyword' => $keyword->results],
+			weights: $weight
 		);
 	}//end fusedResults()
 
