@@ -1,0 +1,1 @@
+- 2026-12-27T00:37:43Z portal-boards-commonground-1220 (pool ag-8) READY portaliq#4972 again at 1ce16f56e: main reached register 0.262.0 / portal 0.145.0, this PR now 0.263.0 / 0.146.0 (ninth re-bump); locally green (register + Cms PHPUnit 580, check:specs 427). Expected red: gate-120 (release PR).
