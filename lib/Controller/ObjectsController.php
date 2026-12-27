@@ -4851,16 +4851,27 @@ class ObjectsController extends Controller implements
 			return [];
 		}
 
+		return $this->rawBodyValues(keys: $declared);
+	}//end declaredRoutingWords()
+
+	/**
+	 * The values the raw request body gives for these keys, in the keys' order; absent keys are left out.
+	 *
+	 * @param array<string> $keys The keys to read.
+	 *
+	 * @return array<string, mixed> The values found.
+	 */
+	private function rawBodyValues(array $keys): array {
 		$raw = $this->rawBody();
 		$kept = [];
-		foreach ($declared as $key) {
+		foreach ($keys as $key) {
 			if (array_key_exists($key, $raw) === true) {
 				$kept[$key] = $raw[$key];
 			}
 		}
 
 		return $kept;
-	}//end declaredRoutingWords()
+	}//end rawBodyValues()
 
 	/**
 	 * The decoded request body alone, without the route's or the query's parameters.
