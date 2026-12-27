@@ -70,12 +70,7 @@ class UnversionedPathDeprecationMiddleware extends Middleware {
 	 */
 	#[\Override]
 	public function afterController($controller, $methodName, Response $response): Response {
-		$path = $this->request->getPathInfo();
-		if (is_string($path) === false || $path === '') {
-			return $response;
-		}
-
-		$successor = ApiPathAliases::successorOf(path: $path);
+		$successor = $this->successor();
 		if ($successor === null) {
 			return $response;
 		}
@@ -93,6 +88,20 @@ class UnversionedPathDeprecationMiddleware extends Middleware {
 
 		return $response;
 	}//end afterController()
+
+	/**
+	 * The versioned successor of the requested path, or null when the path is empty or has none.
+	 *
+	 * @return string|null
+	 */
+	private function successor(): ?string {
+		$path = $this->request->getPathInfo();
+		if (is_string($path) === false || $path === '') {
+			return null;
+		}
+
+		return ApiPathAliases::successorOf(path: $path);
+	}//end successor()
 
 	/**
 	 * Whether the controller already marked the response deprecated, naming its own successor.
