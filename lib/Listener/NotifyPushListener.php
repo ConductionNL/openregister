@@ -143,11 +143,7 @@ class NotifyPushListener implements IEventListener, PresencePushInterface, Objec
 			return;
 		}
 
-		$run = new NotifyPushRun();
-		$run->queue = $queue;
-		$run->action = $action;
-		$run->object = $object;
-		$this->route(run: $run);
+		$this->route(run: NotifyPushRun::forAction(queue: $queue, resolved: $resolved));
 
 	}//end handle()
 
@@ -269,15 +265,7 @@ class NotifyPushListener implements IEventListener, PresencePushInterface, Objec
 		$run->payload = $this->lifecyclePayload(action: $run->action, object: $run->object);
 		$run->readers = $this->permissionHandler->getReadableByUsers(object: $run->object);
 		if ($run->readers === []) {
-			// No resolved readers: only an open object's collection is hinted (CollectionHint).
-			$this->markPushAvailable(
-				pushed: $this->hint->toOpenCollection(
-					queue: $run->queue,
-					open: $this->permissionHandler->readsAreOpen(object: $run->object),
-					channel: $this->hint->channelFor(prefix: MessageChannelsInterface::PUSH_COLLECTION, payload: $run->payload),
-					payload: $run->payload
-				)
-			);
+			$this->hintOpenCollection(run: $run);
 			return;
 		}
 
@@ -291,6 +279,28 @@ class NotifyPushListener implements IEventListener, PresencePushInterface, Objec
 		$this->markPushAvailable(pushed: $pushed);
 
 	}//end dispatchPushes()
+
+	/**
+	 * Without resolved readers only an open object's collection is hinted (CollectionHint),
+	 * and the hint's outcome records whether push is available.
+	 *
+	 * @param NotifyPushRun $run The queue, action, object and payload of the push.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/add-live-updates/tasks.md#task-4
+	 */
+	private function hintOpenCollection(NotifyPushRun $run): void {
+		$this->markPushAvailable(
+			pushed: $this->hint->toOpenCollection(
+				queue: $run->queue,
+				open: $this->permissionHandler->readsAreOpen(object: $run->object),
+				channel: $this->hint->channelFor(prefix: MessageChannelsInterface::PUSH_COLLECTION, payload: $run->payload),
+				payload: $run->payload
+			)
+		);
+
+	}//end hintOpenCollection()
 
 	/**
 	 * The body of a lifecycle push: action, slugs, uuid and version.
@@ -528,10 +538,7 @@ class NotifyPushListener implements IEventListener, PresencePushInterface, Objec
 			return false;
 		}
 
-		$run = new NotifyPushRun();
-		$run->queue = $queue;
-		$run->action = 'presence';
-		$run->object = $object;
+		$run = NotifyPushRun::forAction(queue: $queue, resolved: ['presence', $object]);
 		$run->payload = ['action' => 'presence', 'uuid' => $uuid, 'present' => array_values($present)];
 		$run->readers = $this->permissionHandler->getReadableByUsers(object: $object);
 

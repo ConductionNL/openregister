@@ -141,6 +141,24 @@ final class ListenerRunObjectsTest extends TestCase {
 	}//end testAFieldKeepsWhatAStepWrote()
 
 	/**
+	 * A run started for an action carries the queue, the action and the object,
+	 * and has no payload or readers yet.
+	 *
+	 * @return void
+	 */
+	public function testARunForAnActionCarriesQueueActionAndObject(): void {
+		$object = new ObjectEntity();
+		$queue  = new \stdClass();
+		$run    = NotifyPushRun::forAction(queue: $queue, resolved: ['delete', $object]);
+
+		$this->assertSame($queue, $run->queue);
+		$this->assertSame('delete', $run->action);
+		$this->assertSame($object, $run->object);
+		$this->assertSame([], $run->payload);
+		$this->assertSame([], $run->readers);
+	}//end testARunForAnActionCarriesQueueActionAndObject()
+
+	/**
 	 * The carry-over keeps what the merge handed it and its memo names the
 	 * operation, the party merged away and the mode, the three values a
 	 * reversal needs.

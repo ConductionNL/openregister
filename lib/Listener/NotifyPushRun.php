@@ -70,4 +70,21 @@ final class NotifyPushRun {
 	 * @var array<int, string>
 	 */
 	public array $readers = [];
+
+	/**
+	 * A run for one action on one object, before its payload and readers are known.
+	 *
+	 * @param object                          $queue    The resolved IQueue instance.
+	 * @param array{0: string, 1: ObjectEntity} $resolved The action verb and the affected object.
+	 *
+	 * @return self The run.
+	 *
+	 * @spec openspec/specs/realtime-updates/spec.md
+	 */
+	public static function forAction(object $queue, array $resolved): self {
+		$run = new self();
+		$run->queue = $queue;
+		[$run->action, $run->object] = $resolved;
+		return $run;
+	}//end forAction()
 }//end class
