@@ -410,7 +410,6 @@
   "lib/Service/Import/ImportValueCaster.php -> lib/Db/ObjectHandling.php",
   "lib/Service/Interaction/ReadHistoryService.php -> lib/Db/AuditTrailMapperInterface.php",
   "lib/Service/Interaction/ReadHistoryService.php -> lib/Service/ProcessingRead.php",
-  "lib/Service/Interaction/UnreadCountCalculator.php -> lib/Db/ObjectReadState.php",
   "lib/Service/Lifecycle/StateFieldRules.php -> lib/Service/Lifecycle/StateFieldRulesInterface.php",
   "lib/Service/Lifecycle/TransitionSubjects.php -> lib/Db/SchemaCatalogInterface.php",
   "lib/Service/LinkedEntityMappers.php -> lib/Db/MagicMapperInterface.php",
