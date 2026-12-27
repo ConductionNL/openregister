@@ -131,14 +131,14 @@ class ArchivalRetentionTask extends TimedJob {
 	 *
 	 * @var ObjectOperationsInterface
 	 */
-	private readonly ObjectOperationsInterface $objectService;
+	private ObjectOperationsInterface $objectService;
 
 	/**
 	 * Retention service, asked whether a row is under an active legal hold.
 	 *
 	 * @var RetentionServiceInterface
 	 */
-	private readonly RetentionServiceInterface $retentionService;
+	private RetentionServiceInterface $retentionService;
 
 	/**
 	 * App container the notification collaborators are resolved from.
@@ -149,21 +149,21 @@ class ArchivalRetentionTask extends TimedJob {
 	 *
 	 * @var ContainerInterface
 	 */
-	private readonly ContainerInterface $container;
+	private ContainerInterface $container;
 
 	/**
 	 * Logger for per-schema summaries.
 	 *
 	 * @var LoggerInterface
 	 */
-	private readonly LoggerInterface $logger;
+	private LoggerInterface $logger;
 
 	/**
 	 * Expiry of each scanned row.
 	 *
 	 * @var ArchivalRowExpiry
 	 */
-	private readonly ArchivalRowExpiry $rowExpiry;
+	private ArchivalRowExpiry $rowExpiry;
 
 	/**
 	 * Constructor.
