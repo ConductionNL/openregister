@@ -165,3 +165,5 @@ pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present
 2026-12-27T17:22:30Z cc-7 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 - 2026-12-27T17:22:00Z cc-2 end approved ConductionNL/openregister#18508 and ConductionNL/learniq#3762
 2026-12-27T17:30:38Z cc-8 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-27T17:35:11Z cc-6 end ConductionNL/larpinq#1453 slice game-mechanics effect/roster scenarios, PR #1541; reviewed stackiq#3340, #3341, shillinq#4665 (approved)
+- 2026-12-27T17:35:11Z cc-6 run-end 33m reason:other: review queue claimed by siblings, session wrapped after one coverage slice and three reviews stories:ConductionNL/larpinq#1453
