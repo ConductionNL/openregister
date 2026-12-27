@@ -66,23 +66,16 @@ class Version1Date20260525130000 extends SimpleMigrationStep {
 		 */
 
 		$schema = $schemaClosure();
-		$changed = false;
-
 		if ($schema->hasTable('openregister_poll_links') === false) {
 			$this->createPollLinksTable(schema: $schema, output: $output);
-			$changed = true;
 		}
 
-		if ($schema->hasTable('openregister_poll_links') === true
-			&& $this->extendPollLinksTable(schema: $schema, output: $output) === true
-		) {
-			$changed = true;
+		// Run on a table that was just created too: extending is a no-op where every column is there.
+		if ($schema->hasTable('openregister_poll_links') === true) {
+			$this->extendPollLinksTable(schema: $schema, output: $output);
 		}
 
-		if ($changed === false) {
-			return $schema;
-		}
-
+		// The same schema object is returned whether or not anything changed.
 		return $schema;
 	}//end changeSchema()
 

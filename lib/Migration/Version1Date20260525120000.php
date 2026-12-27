@@ -69,23 +69,16 @@ class Version1Date20260525120000 extends SimpleMigrationStep {
 		 */
 
 		$schema = $schemaClosure();
-		$changed = false;
-
 		if ($schema->hasTable('openregister_flow_links') === false) {
 			$this->createFlowLinksTable(schema: $schema, output: $output);
-			$changed = true;
 		}
 
-		if ($schema->hasTable('openregister_flow_links') === true
-			&& $this->extendFlowLinksTable(schema: $schema, output: $output) === true
-		) {
-			$changed = true;
+		// Run on a table that was just created too: extending is a no-op where every column is there.
+		if ($schema->hasTable('openregister_flow_links') === true) {
+			$this->extendFlowLinksTable(schema: $schema, output: $output);
 		}
 
-		if ($changed === false) {
-			return $schema;
-		}
-
+		// The same schema object is returned whether or not anything changed.
 		return $schema;
 	}//end changeSchema()
 
