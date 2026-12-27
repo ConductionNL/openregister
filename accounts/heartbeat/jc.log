@@ -669,3 +669,6 @@ pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present
 2026-12-27T02:38:59Z jc-3 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
 - 2026-12-27T02:40:28Z jc-2 run-end 14m reason:other: no story left that one run could build; claimed story planninq#1774 found already merged and closed, two coverage slices released as already proven or unbuilt roadmap stories:ConductionNL/decidiq#3237,ConductionNL/dossiq#10354,ConductionNL/planninq#1774
 - 2026-12-27T02:40:37Z jc-2 note: the run-end line above was early; ready build and cleanup stories remained, the run stopped on its own judgment and not on a budget or tool limit
+2026-12-27T02:45:34Z jc-4 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
+- 2026-12-27T02:55:07Z jc-4 note: slices on decidiq#3237 PRs 3376,3378-3383; accepted openregister#17222 handback
+2026-12-27T03:06:46Z jc-7 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
