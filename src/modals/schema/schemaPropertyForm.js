@@ -384,3 +384,168 @@ export function formatSelect(type = 'string') {
 export function hasFormatChoice(type) {
 	return type === 'string' || type === 'object'
 }
+
+/**
+ * The ways an object property's value can be stored: label and description per handling.
+ */
+const OBJECT_HANDLING_TEXTS = Object.freeze({
+	'nested-object': () => [
+		t('openregister', 'Nested object'),
+		t('openregister', 'Store the data inside the parent object'),
+	],
+	'nested-schema': () => [
+		t('openregister', 'Nested schema'),
+		t(
+			'openregister',
+			'Store as a separate object, shown inside the parent in responses',
+		),
+	],
+	'related-schema': () => [
+		t('openregister', 'Related schema'),
+		t('openregister', 'Store as a separate object, linked by its ID'),
+	],
+	uri: () => [
+		t('openregister', 'URI reference'),
+		t('openregister', 'Link to an external object by its URI'),
+	],
+})
+
+/**
+ * The object-handling choices as select options with a translated label and description.
+ *
+ * @spec openspec/specs/entity-management-modals/spec.md
+ * @return {Array<{value: string, label: string, description: string}>} One option per handling
+ */
+export function objectHandlingOptions() {
+	return Object.entries(OBJECT_HANDLING_TEXTS).map(([value, texts]) => {
+		const [label, description] = texts()
+		return { value, label, description }
+	})
+}
+
+/**
+ * The label of a select option: its label, else its value, else nothing.
+ *
+ * @param {object} option The option
+ * @return {string} The label
+ */
+function optionLabel(option) {
+	return option.label || option.value || ''
+}
+
+/**
+ * The select of an object property's handling.
+ *
+ * @spec openspec/specs/entity-management-modals/spec.md
+ * @return {object} The select configuration, under `handling`
+ */
+export function objectHandlingSelect() {
+	return {
+		handling: {
+			inputLabel: 'Object Handling',
+			multiple: false,
+			options: objectHandlingOptions(),
+			reduce: (option) => option.value,
+			label: 'label',
+			getOptionLabel: optionLabel,
+		},
+	}
+}
+
+/**
+ * The MIME types a file property can allow; the upload check enforces the
+ * chosen ones (fileConfiguration.allowedMimeTypes).
+ *
+ * @type {ReadonlyArray<string>}
+ */
+export const FILE_MIME_TYPES = Object.freeze([
+	'application/pdf',
+	'image/jpeg',
+	'image/png',
+	'image/gif',
+	'image/webp',
+	'text/plain',
+	'text/csv',
+	'application/msword',
+	'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+	'application/vnd.ms-excel',
+	'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+	'application/vnd.oasis.opendocument.text',
+	'application/vnd.oasis.opendocument.spreadsheet',
+	'application/zip',
+	'application/json',
+	'application/xml',
+])
+
+/**
+ * The select of the property on the related schema that points back
+ * (`inversedBy`); disabled while no schema with properties is chosen.
+ *
+ * @spec openspec/specs/entity-management-modals/spec.md
+ * @param {object|null|undefined} schema The related schema
+ * @return {object} The select configuration
+ */
+export function inversedBySelect(schema) {
+	const base = { inputLabel: 'Select Property', multiple: false }
+	if (!schema || !schema.properties) {
+		return { ...base, options: [], disabled: true }
+	}
+	return {
+		...base,
+		options: propertyChoices(schema.properties),
+		reduce: (option) => option.value,
+		label: 'label',
+		getOptionLabel: optionLabel,
+		disabled: false,
+	}
+}
+
+/**
+ * A schema's properties as select options: the key, its title and its description.
+ *
+ * @param {object} properties The schema's properties, by key
+ * @return {Array<{value: string, label: string, title: string}>} One option per property
+ */
+function propertyChoices(properties) {
+	return Object.keys(properties).map((key) => ({
+		value: key,
+		label: properties[key].title || key,
+		title: properties[key].description || properties[key].title || key,
+	}))
+}
+
+/** The numeric bounds an integer property starts at 0. */
+const INTEGER_RESETS = Object.freeze({
+	minimum: 0,
+	maximum: 0,
+	multipleOf: 0,
+	exclusiveMin: 0,
+	exclusiveMax: 0,
+})
+
+/** The item counts a property that is not an array starts at 0. */
+const ARRAY_RESETS = Object.freeze({ minItems: 0, maxItems: 0 })
+
+/**
+ * The fields a property resets when its type changes: a boolean expects a
+ * boolean default and the other types a string, an integer starts its
+ * numeric bounds at 0, and a type other than array starts the item counts at 0.
+ *
+ * @spec openspec/specs/entity-management-modals/spec.md
+ * @param {string} newType The type chosen now
+ * @param {string} oldType The type before
+ * @return {object} The fields to set, with their reset values
+ */
+export function typeChangeResets(newType, oldType) {
+	const resets = {}
+	if (newType === 'boolean') {
+		resets.default = false
+	} else if (oldType === 'boolean') {
+		resets.default = ''
+	}
+	return {
+		...resets,
+		...(newType === 'integer' ? INTEGER_RESETS : {}),
+		...(newType === 'array' ? {} : ARRAY_RESETS),
+	}
+}

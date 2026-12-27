@@ -1028,11 +1028,15 @@ import {
 	emptyCodedConfig,
 	emptyFacetConfig,
 	emptyPropertyDefinition,
+	FILE_MIME_TYPES,
 	formatSelect,
 	hasFormatChoice,
+	inversedBySelect,
 	itemsTypeSelect,
+	objectHandlingSelect,
 	propertyTypeSelect,
 	semanticRoleOptions as semanticRoleChoices,
+	typeChangeResets,
 } from './schemaPropertyForm.js'
 
 /**
@@ -1438,50 +1442,7 @@ export default {
 		 * @spec exclude UI display helper — static object-handling select configuration.
 		 */
 		objectConfiguration() {
-			return {
-				handling: {
-					inputLabel: 'Object Handling',
-					multiple: false,
-					options: [
-						{
-							value: 'nested-object',
-							label: t('openregister', 'Nested object'),
-							description: t(
-								'openregister',
-								'Store the data inside the parent object',
-							),
-						},
-						{
-							value: 'nested-schema',
-							label: t('openregister', 'Nested schema'),
-							description: t(
-								'openregister',
-								'Store as a separate object, shown inside the parent in responses',
-							),
-						},
-						{
-							value: 'related-schema',
-							label: t('openregister', 'Related schema'),
-							description: t(
-								'openregister',
-								'Store as a separate object, linked by its ID',
-							),
-						},
-						{
-							value: 'uri',
-							label: t('openregister', 'URI reference'),
-							description: t(
-								'openregister',
-								'Link to an external object by its URI',
-							),
-						},
-					],
-
-					reduce: (option) => option.value,
-					label: 'label',
-					getOptionLabel: (option) => option.label || option.value || '',
-				},
-			}
+			return objectHandlingSelect()
 		},
 
 		/**
@@ -1538,25 +1499,7 @@ export default {
 		 * @spec exclude UI display helper — static list of selectable MIME types.
 		 */
 		mimeTypes() {
-			// The upload check enforces this list (fileConfiguration.allowedMimeTypes).
-			return [
-				'application/pdf',
-				'image/jpeg',
-				'image/png',
-				'image/gif',
-				'image/webp',
-				'text/plain',
-				'text/csv',
-				'application/msword',
-				'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
-				'application/vnd.ms-excel',
-				'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
-				'application/vnd.oasis.opendocument.text',
-				'application/vnd.oasis.opendocument.spreadsheet',
-				'application/zip',
-				'application/json',
-				'application/xml',
-			]
+			return [...FILE_MIME_TYPES]
 		},
 
 		/**
@@ -1577,37 +1520,11 @@ export default {
 		 */
 		// Dynamic inversedBy options based on selected schema
 		inversedByOptions() {
-			const schema =
+			return inversedBySelect(
 				this.selectedSchema
-				|| this.getSchemaFromRef(this.properties.$ref)
-				|| this.getSchemaFromRef(this.properties.items.$ref)
-			if (!schema || !schema.properties) {
-				return {
-					inputLabel: 'Select Property',
-					multiple: false,
-					options: [],
-					disabled: true,
-				}
-			}
-
-			const properties = Object.keys(schema.properties).map((key) => ({
-				value: key,
-				label: schema.properties[key].title || key,
-				title:
-					schema.properties[key].description
-					|| schema.properties[key].title
-					|| key,
-			}))
-
-			return {
-				inputLabel: 'Select Property',
-				multiple: false,
-				options: properties,
-				reduce: (option) => option.value,
-				label: 'label',
-				getOptionLabel: (option) => option.label || option.value || '',
-				disabled: !schema,
-			}
+					|| this.getSchemaFromRef(this.properties.$ref)
+					|| this.getSchemaFromRef(this.properties.items.$ref),
+			)
 		},
 	},
 
@@ -1621,26 +1538,10 @@ export default {
 			 */
 			handler(newVal, oldVal) {
 				if (newVal.type !== oldVal.type) {
-					// switch types between boolean and non boolean, as boolean type expects a boolean, but others expect a string
-					if (newVal.type === 'boolean') this.properties.default = false
-					if (newVal.type !== 'boolean' && oldVal.type === 'boolean')
-						this.properties.default = ''
-
-					// when number and integer are not selected anymore, set number and integer specific properties to 0
-					if (newVal.type !== 'number' && newVal.type === 'integer')
-						this.properties.minimum = 0
-					if (newVal.type !== 'number' && newVal.type === 'integer')
-						this.properties.maximum = 0
-					if (newVal.type !== 'number' && newVal.type === 'integer')
-						this.properties.multipleOf = 0
-					if (newVal.type !== 'number' && newVal.type === 'integer')
-						this.properties.exclusiveMin = 0
-					if (newVal.type !== 'number' && newVal.type === 'integer')
-						this.properties.exclusiveMax = 0
-
-					// when array is not selected anymore, set array specific properties to 0
-					if (newVal.type !== 'array') this.properties.minItems = 0
-					if (newVal.type !== 'array') this.properties.maxItems = 0
+					Object.assign(
+						this.properties,
+						typeChangeResets(newVal.type, oldVal.type),
+					)
 				}
 			},
 		},
