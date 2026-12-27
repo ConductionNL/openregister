@@ -346,3 +346,5 @@ pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=prese
 2026-12-27T04:40:11Z rn-2 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
 - 2026-12-27T04:53:48Z rn-2 end integriq#5159 nine slices into feature/test-coverage (#5464 to #5472), one new test and scenario links; duplicate PR openregister#17699 answered
 - 2026-12-27T04:53:48Z rn-2 run-end 13m reason:other: coverage slices on integriq used while the queue was empty for my account (all PRs in it were authored by my own login), then stopped by my own judgment rather than a budget or tool limit stories:integriq#5159,openregister#17699
+2026-12-27T04:46:45Z rn-7 end ConductionNL/shillinq#4315 PR #4513 (every saved invoice routed to domestic/ICP/OSS); openregister#17492 main merged in, phpmd clean (e7876aaeb)
+- 2026-12-27T04:46:45Z rn-7 run-end 37m reason:other: story built and PR opened, review queue claimed by another worker, too little left for a full coverage slice stories:ConductionNL/shillinq#4315,ConductionNL/openregister#17492
