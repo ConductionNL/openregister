@@ -50,7 +50,7 @@ class ObservabilitySubjectRenderer extends SubjectRenderer {
 	 * Render a request alert notification.
 	 *
 	 * @param INotification $notification The notification to prepare
-	 * @param IL10N         $l            The localization instance
+	 * @param IL10N $l The localization instance
 	 *
 	 * @return INotification|null The prepared notification, or null for another subject
 	 *
@@ -59,30 +59,65 @@ class ObservabilitySubjectRenderer extends SubjectRenderer {
 	#[\Override]
 	public function render(INotification $notification, IL10N $l): ?INotification {
 		$parameters = $notification->getSubjectParameters();
-		$minutes = (string) ($parameters['windowMinutes'] ?? 5);
-
 		if ($notification->getSubject() === self::SUBJECT_ERROR_RATE) {
-			$notification->setParsedSubject($l->t('OpenRegister error rate is over its alert threshold'));
-			$notification->setParsedMessage(
-				$l->t(
-					'%1$s%% of the requests in the last %2$s minutes failed with a server error; the threshold is %3$s%%.',
-					[(string) ($parameters['ratePercent'] ?? '?'), $minutes, (string) ($parameters['thresholdPercent'] ?? '?')]
-				)
-			);
-			return $this->withAppIcon(notification: $notification);
+			return $this->renderErrorRate(notification: $notification, l: $l, parameters: $parameters);
 		}
 
 		if ($notification->getSubject() === self::SUBJECT_RESPONSE_TIME) {
-			$notification->setParsedSubject($l->t('OpenRegister response time is over its alert threshold'));
-			$notification->setParsedMessage(
-				$l->t(
-					'The 95th percentile response time in the last %1$s minutes was %2$s ms; the threshold is %3$s ms.',
-					[$minutes, (string) ($parameters['p95Ms'] ?? '?'), (string) ($parameters['thresholdMs'] ?? '?')]
-				)
-			);
-			return $this->withAppIcon(notification: $notification);
+			return $this->renderResponseTime(notification: $notification, l: $l, parameters: $parameters);
 		}
 
 		return null;
 	}//end render()
+
+	/**
+	 * Render the alert that the error rate is over its threshold.
+	 *
+	 * @param INotification $notification The notification being rendered.
+	 * @param IL10N $l The language of the recipient.
+	 * @param array<array-key, mixed> $parameters The subject parameters.
+	 *
+	 * @return INotification The rendered notification.
+	 */
+	private function renderErrorRate(INotification $notification, IL10N $l, array $parameters): INotification {
+		$notification->setParsedSubject($l->t('OpenRegister error rate is over its alert threshold'));
+		$notification->setParsedMessage(
+			$l->t(
+				'%1$s%% of the requests in the last %2$s minutes failed with a server error; the threshold is %3$s%%.',
+				[(string)($parameters['ratePercent'] ?? '?'), self::windowMinutes(parameters: $parameters), (string)($parameters['thresholdPercent'] ?? '?')]
+			)
+		);
+		return $this->withAppIcon(notification: $notification);
+	}//end renderErrorRate()
+
+	/**
+	 * Render the alert that the response time is over its threshold.
+	 *
+	 * @param INotification $notification The notification being rendered.
+	 * @param IL10N $l The language of the recipient.
+	 * @param array<array-key, mixed> $parameters The subject parameters.
+	 *
+	 * @return INotification The rendered notification.
+	 */
+	private function renderResponseTime(INotification $notification, IL10N $l, array $parameters): INotification {
+		$notification->setParsedSubject($l->t('OpenRegister response time is over its alert threshold'));
+		$notification->setParsedMessage(
+			$l->t(
+				'The 95th percentile response time in the last %1$s minutes was %2$s ms; the threshold is %3$s ms.',
+				[self::windowMinutes(parameters: $parameters), (string)($parameters['p95Ms'] ?? '?'), (string)($parameters['thresholdMs'] ?? '?')]
+			)
+		);
+		return $this->withAppIcon(notification: $notification);
+	}//end renderResponseTime()
+
+	/**
+	 * The alert window in minutes, 5 when the notification does not say.
+	 *
+	 * @param array<array-key, mixed> $parameters The subject parameters.
+	 *
+	 * @return string The minutes.
+	 */
+	private static function windowMinutes(array $parameters): string {
+		return (string)($parameters['windowMinutes'] ?? 5);
+	}//end windowMinutes()
 }//end class
