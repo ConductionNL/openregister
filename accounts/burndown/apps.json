@@ -2,8 +2,8 @@
  "rows": [
   {
    "app": "openregister",
-   "open_changes": 73,
-   "main": "green",
+   "open_changes": 71,
+   "main": null,
    "red_jobs": "",
    "maintainability": 5.17,
    "unit_line_coverage": null,
@@ -32,7 +32,7 @@
   },
   {
    "app": "filinq",
-   "open_changes": 1,
+   "open_changes": 2,
    "main": "green",
    "red_jobs": "",
    "maintainability": 4.16,
@@ -52,7 +52,7 @@
   },
   {
    "app": "launchpad",
-   "open_changes": 8,
+   "open_changes": 7,
    "main": "red",
    "red_jobs": "PHPUnit",
    "maintainability": 4.21,
@@ -62,7 +62,7 @@
   },
   {
    "app": "stackiq",
-   "open_changes": 8,
+   "open_changes": 10,
    "main": "green",
    "red_jobs": "",
    "maintainability": 3.13,
@@ -92,7 +92,7 @@
   },
   {
    "app": "pipelinq",
-   "open_changes": 10,
+   "open_changes": 11,
    "main": "green",
    "red_jobs": "",
    "maintainability": 4.0,
@@ -102,7 +102,7 @@
   },
   {
    "app": "shillinq",
-   "open_changes": 13,
+   "open_changes": 15,
    "main": "green",
    "red_jobs": "",
    "maintainability": 4.05,
@@ -122,7 +122,7 @@
   },
   {
    "app": "portaliq",
-   "open_changes": 82,
+   "open_changes": 88,
    "main": "green",
    "red_jobs": "",
    "maintainability": 4.59,
