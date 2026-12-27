@@ -672,6 +672,7 @@ class CredentialBrokerService implements CredentialBrokerInterface, CredentialBr
 	 * @spec openspec/specs/credential-broker/spec.md
 	 * @spec openspec/specs/credential-broker/spec.md#requirement-a-token-set-is-never-resolved-app-side
 	 */
+	#[\Override]
 	public function resolveInjectableFor(InjectableSecretRequest $request): ?string {
 		$request = $this->byUuid(request: $request);
 		// Guard 1 — access (per-object IDOR): scope-dispatched owner/membership check.
