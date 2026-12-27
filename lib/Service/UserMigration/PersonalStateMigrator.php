@@ -50,6 +50,7 @@ use Throwable;
  * @spec openspec/specs/platform-user-migration/spec.md#requirement-objects-are-not-exported-and-both-ends-say-so-req-pum-002
  */
 class PersonalStateMigrator implements IMigrator {
+	use ExportValues;
 	use TMigratorBasicVersionHandling;
 
 	/**
@@ -224,7 +225,6 @@ class PersonalStateMigrator implements IMigrator {
 		}
 	}//end export()
 
-
 	/**
 	 * Restore what the target can hold and report the rest.
 	 *
@@ -374,43 +374,6 @@ class PersonalStateMigrator implements IMigrator {
 			'notes' => self::MANIFEST_NOTES,
 		];
 	}//end manifest()
-
-
-	/**
-	 * The list a JSON file of the export holds; an absent or unreadable file holds none.
-	 *
-	 * @param IImportSource $source The export.
-	 * @param string        $path   The file.
-	 *
-	 * @return list<array<string, mixed>>
-	 */
-	public static function listIn(IImportSource $source, string $path): array {
-		if ($source->pathExists($path) === false) {
-			return [];
-		}
-
-		$decoded = json_decode($source->getFileContents($path), true);
-		if (is_array($decoded) === false) {
-			return [];
-		}
-
-		return array_values(array_filter($decoded, 'is_array'));
-	}//end listIn()
-
-	/**
-	 * A register or schema reference as a string; a non-scalar is no reference.
-	 *
-	 * @param mixed $value The reference.
-	 *
-	 * @return string
-	 */
-	public static function reference(mixed $value): string {
-		if (is_scalar($value) === true) {
-			return (string)$value;
-		}
-
-		return '';
-	}//end reference()
 
 	/**
 	 * Encode for the export.

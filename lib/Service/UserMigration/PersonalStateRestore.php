@@ -34,6 +34,7 @@ use OCP\UserMigration\IImportSource;
  * @spec openspec/specs/platform-user-migration/spec.md#requirement-a-users-personal-state-is-exported-and-imported-req-pum-001
  */
 final class PersonalStateRestore {
+	use ExportValues;
 
 	/**
 	 * Constructor.
@@ -57,22 +58,23 @@ final class PersonalStateRestore {
 	 * @param ImportReport  $report The report to add to.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/platform-user-migration/spec.md#requirement-a-users-personal-state-is-exported-and-imported-req-pum-001
 	 */
 	public function restoreAll(IImportSource $source, string $userId, ImportReport $report): void {
 		$target = new ImportTarget(userId: $userId, report: $report);
-		foreach (PersonalStateMigrator::listIn(source: $source, path: PersonalStateMigrator::VIEWS) as $view) {
+		foreach (self::listIn(source: $source, path: PersonalStateMigrator::VIEWS) as $view) {
 			$this->restoreView(data: $view, target: $target);
 		}
 
-		foreach (PersonalStateMigrator::listIn(source: $source, path: PersonalStateMigrator::WATCHES) as $watch) {
+		foreach (self::listIn(source: $source, path: PersonalStateMigrator::WATCHES) as $watch) {
 			$this->restoreWatch(data: $watch, target: $target);
 		}
 
-		foreach (PersonalStateMigrator::listIn(source: $source, path: PersonalStateMigrator::NOTIFICATION_PREFERENCES) as $preference) {
+		foreach (self::listIn(source: $source, path: PersonalStateMigrator::NOTIFICATION_PREFERENCES) as $preference) {
 			$this->restorePreference(data: $preference, target: $target);
 		}
 	}//end restoreAll()
-
 
 	/**
 	 * Restore one view, or report why not.
@@ -82,7 +84,7 @@ final class PersonalStateRestore {
 	 *
 	 * @return void
 	 */
-	public function restoreView(array $data, ImportTarget $target): void {
+	private function restoreView(array $data, ImportTarget $target): void {
 		$what = 'view "' . (string)($data['name'] ?? '') . '"';
 		[$query, $missing] = $this->localQuery(query: (self::arrayOrNull(value: ($data['query'] ?? null)) ?? []));
 		if ($missing !== []) {
@@ -137,9 +139,9 @@ final class PersonalStateRestore {
 		$local = [];
 		$missing = [];
 		foreach ($references as $reference) {
-			$id = $this->stores->references->local(kind: $kind, reference: PersonalStateMigrator::reference(value: $reference));
+			$id = $this->stores->references->local(kind: $kind, reference: self::reference(value: $reference));
 			if ($id === null) {
-				$missing[] = $kind . ' ' . PersonalStateMigrator::reference(value: $reference);
+				$missing[] = $kind . ' ' . self::reference(value: $reference);
 				continue;
 			}
 
@@ -177,7 +179,7 @@ final class PersonalStateRestore {
 	 *
 	 * @return void
 	 */
-	public function restoreWatch(array $data, ImportTarget $target): void {
+	private function restoreWatch(array $data, ImportTarget $target): void {
 		$what = 'watch on object ' . (string)($data['objectUuid'] ?? '');
 		$watch = $this->localWatch(data: $data);
 		if ($watch === null) {
@@ -238,7 +240,7 @@ final class PersonalStateRestore {
 	 *
 	 * @spec openspec/changes/archive/2026-12-05-platform-user-migrator/tasks.md#task-1.2
 	 */
-	public function restorePreference(array $data, ImportTarget $target): void {
+	private function restorePreference(array $data, ImportTarget $target): void {
 		[$key, $value] = self::preferenceIn(data: $data);
 		$what = 'notification preference "' . $key . '"';
 		if (PreferenceKey::matches(key: $key) === false || $value === null) {
@@ -281,7 +283,7 @@ final class PersonalStateRestore {
 	 * @return array{0: string, 1: array<mixed>|null}
 	 */
 	private static function preferenceIn(array $data): array {
-		return [PersonalStateMigrator::reference(value: ($data['key'] ?? '')), self::arrayOrNull(value: ($data['value'] ?? null))];
+		return [self::reference(value: ($data['key'] ?? '')), self::arrayOrNull(value: ($data['value'] ?? null))];
 	}//end preferenceIn()
 
 	/**
@@ -301,7 +303,6 @@ final class PersonalStateRestore {
 
 		return $clean;
 	}//end cleanPreference()
-
 
 	/**
 	 * An array, or null for anything else.

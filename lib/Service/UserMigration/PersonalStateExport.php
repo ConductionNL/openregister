@@ -32,6 +32,7 @@ use OCA\OpenRegister\Search\Db\View;
  * @spec openspec/specs/platform-user-migration/spec.md#requirement-a-users-personal-state-is-exported-and-imported-req-pum-001
  */
 final class PersonalStateExport {
+	use ExportValues;
 
 	/**
 	 * Constructor.
@@ -49,6 +50,8 @@ final class PersonalStateExport {
 	 * @param string $uid The user.
 	 *
 	 * @return array<string, list<mixed>>
+	 *
+	 * @spec openspec/specs/platform-user-migration/spec.md#requirement-a-users-personal-state-is-exported-and-imported-req-pum-001
 	 */
 	public function collect(string $uid): array {
 		$reader = $this->stores->reader;
@@ -93,7 +96,7 @@ final class PersonalStateExport {
 				$query[$key] = array_map(
 					fn (mixed $reference): string => $this->stores->references->portable(
 						kind: $kind,
-						reference: PersonalStateMigrator::reference(value: $reference)
+						reference: self::reference(value: $reference)
 					),
 					array_values($query[$key])
 				);
