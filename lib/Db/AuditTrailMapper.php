@@ -26,6 +26,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Db;
 
 use OCA\OpenRegister\Service\SystemOperationContext;
+use OCA\OpenRegister\Kernel\Contracts\Core\PropertyAccessInterface;
 use OCA\OpenRegister\Db\AuditTrail\AuditActionStatistics;
 use OCA\OpenRegister\Db\AuditTrail\AuditTrailMapperServices;
 use OCA\OpenRegister\Db\AuditTrail\AuditStatisticsScope;
@@ -1542,6 +1543,8 @@ class AuditTrailMapper extends QBMapper implements AuditTrailMapperInterface, Au
 		[$action, $objectEntity] = $this->resolveAuditAction(pair: $pair, action: $change->action);
 
 		$changed = $this->diffForAudit(pair: $pair, action: $action);
+		// A writeOnly value is never stored: the entry records that it changed.
+		$changed = $this->withoutWriteOnlyValues(changed: $changed, objectEntity: $objectEntity);
 		$changed = $this->foldCascadeContext(changed: $changed, cascadeContext: $change->details->cascadeContext);
 		$changed = array_merge($changed, $change->details->marks);
 		// The markers are added before the row is built and sealed: the hash
@@ -1551,6 +1554,73 @@ class AuditTrailMapper extends QBMapper implements AuditTrailMapperInterface, Au
 
 		return [$action, $objectEntity, $changed];
 	}//end entryParts()
+
+	/**
+	 * The change set without the writeOnly values of the object's schema.
+	 *
+	 * The writeOnly rule applies to every reader and to storage: the entry keeps a
+	 * marker that the value changed, never the value.
+	 *
+	 * @param array<string, mixed> $changed      The change set about to be stored.
+	 * @param ObjectEntity         $objectEntity The audited object.
+	 *
+	 * @return array<string, mixed> The change set to store.
+	 *
+	 * @spec openspec/specs/audit-trail-immutable/spec.md
+	 */
+	private function withoutWriteOnlyValues(array $changed, ObjectEntity $objectEntity): array {
+		$schema = null;
+		if ($changed !== []) {
+			$schema = $this->writeOnlySchemaOf(objectEntity: $objectEntity);
+		}
+
+		if ($schema === null) {
+			return $changed;
+		}
+
+		$properties = $this->container->get(PropertyAccessInterface::class);
+		if (($properties instanceof PropertyAccessInterface) === false) {
+			return $changed;
+		}
+
+		return $properties->storedWriteOnlyChanges(schema: $schema, changed: $changed);
+	}//end withoutWriteOnlyValues()
+
+	/**
+	 * The object's schema when it declares a writeOnly property or path; null
+	 * otherwise, or when it cannot be read (the read paths strip writeOnly values as well).
+	 *
+	 * @param ObjectEntity $objectEntity The audited object.
+	 *
+	 * @return Schema|null
+	 */
+	private function writeOnlySchemaOf(ObjectEntity $objectEntity): ?Schema {
+		$schemaId = $objectEntity->getSchema();
+		if (self::isUnsetIdentifier(identifier: $schemaId) === true) {
+			return null;
+		}
+
+		try {
+			return self::declaringWriteOnly(schema: $this->findUnscoped(mapperClass: SchemaMapperInterface::class, identifier: $schemaId));
+		} catch (Throwable) {
+			return null;
+		}
+	}//end writeOnlySchemaOf()
+
+	/**
+	 * The schema when it declares a writeOnly property or path, else null.
+	 *
+	 * @param Schema|Register $schema The entity read.
+	 *
+	 * @return Schema|null
+	 */
+	private static function declaringWriteOnly(Schema|Register $schema): ?Schema {
+		if ($schema instanceof Schema && ($schema->hasWriteOnlyProperties() === true || $schema->getWriteOnlyPaths() !== [])) {
+			return $schema;
+		}
+
+		return null;
+	}//end declaringWriteOnly()
 
 	/**
 	 * A new record-history row for an object and action.

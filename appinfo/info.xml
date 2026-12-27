@@ -260,6 +260,10 @@ Vrij en open source onder de EUPL-licentie.
 			<!-- Takes the audit tombstones from before the tombstone ledger in, once (#2328);
 			     from then on a tombstone without a ledger entry fails verification. -->
 			<step>OCA\OpenRegister\Repair\AdoptAuditTombstoneLedger</step>
+			<!-- Redacts writeOnly values stored in audit entries written before new entries
+			     stopped storing them; re-seals the chain per object. Once per schema
+			     writeOnly declaration (app config audit_writeonly_redacted). -->
+			<step>OCA\OpenRegister\Repair\RedactStoredWriteOnlyAuditValues</step>
 			<!-- Fills the object index the migration created; the background job finishes what one minute does not. -->
 			<step>OCA\OpenRegister\Repair\BackfillObjectIndex</step>
 			<!-- Heals an instance installed fresh since the search extension migrations shipped:

@@ -73,6 +73,10 @@ final class HistoryEntryRedactorMutationTest extends TestCase {
 				return $object;
 			}
 		);
+		$properties = $this->properties;
+		$this->properties->method('stripWriteOnlyChanges')->willReturnCallback(
+			static fn (Schema $schema, array $changed): array => (new \OCA\OpenRegister\Service\Rbac\WriteOnlyChangeSets(writeOnly: $properties))->strip(schema: $schema, changed: $changed)
+		);
 	}//end setUp()
 
 	private function schema(array $configuration=[]): Schema {

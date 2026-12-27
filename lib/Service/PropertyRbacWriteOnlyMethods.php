@@ -24,6 +24,7 @@ namespace OCA\OpenRegister\Service;
 
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Service\Rbac\OmittedWriteOnly;
+use OCA\OpenRegister\Service\Rbac\WriteOnlyChangeSets;
 
 /**
  * Write-only methods of PropertyRbacHandler; uses its `rules` and `logger`.
@@ -59,6 +60,36 @@ trait PropertyRbacWriteOnlyMethods {
 	public function stripWriteOnlyProperties(Schema $schema, array $object): array {
 		return $this->rules->writeOnly(logger: $this->logger)->strip(schema: $schema, object: $object);
 	}//end stripWriteOnlyProperties()
+
+	/**
+	 * An audit change set without its writeOnly values; see PropertyAccessInterface.
+	 *
+	 * @param Schema $schema  The schema of the audited object.
+	 * @param array  $changed The change set.
+	 *
+	 * @return array<string, mixed>
+	 *
+	 * @spec openspec/specs/audit-trail-immutable/spec.md
+	 */
+	#[\Override]
+	public function stripWriteOnlyChanges(Schema $schema, array $changed): array {
+		return (new WriteOnlyChangeSets(writeOnly: $this))->strip(schema: $schema, changed: $changed);
+	}//end stripWriteOnlyChanges()
+
+	/**
+	 * An audit change set as stored; see PropertyAccessInterface.
+	 *
+	 * @param Schema $schema  The schema of the audited object.
+	 * @param array  $changed The change set.
+	 *
+	 * @return array<string, mixed>
+	 *
+	 * @spec openspec/specs/audit-trail-immutable/spec.md
+	 */
+	#[\Override]
+	public function storedWriteOnlyChanges(Schema $schema, array $changed): array {
+		return (new WriteOnlyChangeSets(writeOnly: $this))->record(schema: $schema, changed: $changed);
+	}//end storedWriteOnlyChanges()
 
 	/**
 	 * Collect the declared write-only locations that an incoming update payload OMITS.
