@@ -347,32 +347,32 @@ final class JourneyRepeatingWriteCheck {
 			return [];
 		}
 
-		return $this->untargetedValueFindings(list: $list, targetBy: $targetBy, targets: $this->targetsOf(write: $write));
-	}//end missingTargetFindings()
-
-	/**
-	 * One finding for each value the list can hold for `targetBy` that the targets do not name.
-	 *
-	 * @param JourneyListField     $list     The list the write repeats over.
-	 * @param string               $targetBy The item field that picks the target.
-	 * @param array<string, mixed> $targets  The write's targets, by value.
-	 *
-	 * @return list<array<string, string>> The findings, in the list's order.
-	 */
-	private function untargetedValueFindings(JourneyListField $list, string $targetBy, array $targets): array {
+		$targets  = $this->targetsOf(write: $write);
 		$findings = [];
 		foreach ($list->valuesOf(itemField: $targetBy) as $value) {
 			if (array_key_exists($value, $targets) === false) {
-				$findings[] = $this->finding(
-					code: self::TARGET_MISSING,
-					message: $this->l10n->t('%1$s can be chosen for %2$s, but the write has no target for it.', [$value, $targetBy]),
-					product: $value
-				);
+				$findings[] = $this->missingTargetFinding(value: $value, targetBy: $targetBy);
 			}
 		}
 
 		return $findings;
-	}//end untargetedValueFindings()
+	}//end missingTargetFindings()
+
+	/**
+	 * The finding of one value the list can hold that has no target.
+	 *
+	 * @param string $value    The value.
+	 * @param string $targetBy The item field it is a value of.
+	 *
+	 * @return array<string, string> The finding.
+	 */
+	private function missingTargetFinding(string $value, string $targetBy): array {
+		return $this->finding(
+			code: self::TARGET_MISSING,
+			message: $this->l10n->t('%1$s can be chosen for %2$s, but the write has no target for it.', [$value, $targetBy]),
+			product: $value
+		);
+	}//end missingTargetFinding()
 
 	/**
 	 * The findings of a write's `bundle`.
