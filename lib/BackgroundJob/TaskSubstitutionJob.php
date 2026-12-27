@@ -212,19 +212,30 @@ class TaskSubstitutionJob extends QueuedJob {
 			return null;
 		}
 
-		$args = [
-			'mode'      => (string)($argument['mode'] ?? ''),
-			'uid'       => trim((string)($argument['uid'] ?? '')),
-			'absenceId' => (string)($argument['absenceId'] ?? ''),
-			'standIn'   => trim((string)($argument['standIn'] ?? '')),
-			'after'     => (int)($argument['after'] ?? 0),
-		];
+		$args = self::normalised(argument: $argument);
 		if (self::isValid(args: $args) === false) {
 			return null;
 		}
 
 		return $args;
 	}//end arguments()
+
+	/**
+	 * The job arguments as strings and an int, trimmed where a user id is meant.
+	 *
+	 * @param array<string, mixed> $argument The raw job argument.
+	 *
+	 * @return array{mode: string, uid: string, absenceId: string, standIn: string, after: int} The arguments.
+	 */
+	private static function normalised(array $argument): array {
+		return [
+			'mode'      => (string)($argument['mode'] ?? ''),
+			'uid'       => trim((string)($argument['uid'] ?? '')),
+			'absenceId' => (string)($argument['absenceId'] ?? ''),
+			'standIn'   => trim((string)($argument['standIn'] ?? '')),
+			'after'     => (int)($argument['after'] ?? 0),
+		];
+	}//end normalised()
 
 	/**
 	 * Whether the arguments name a known mode and an absent person.
