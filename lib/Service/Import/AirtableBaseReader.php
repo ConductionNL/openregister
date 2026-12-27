@@ -180,15 +180,29 @@ final class AirtableBaseReader implements BaseSetReaderInterface {
 			$fields[]  = $field;
 		}
 
+		$rows = $this->rowsOf(records: (array) ($table['records'] ?? []), fields: $fields);
+
+		return new BaseTable(name: self::name(item: $table), columns: $columns, rows: $rows, views: BaseViewNames::of(views: ($table['views'] ?? [])));
+	}//end table()
+
+	/**
+	 * The rows of a table's records, by record id (or position when a record has none); entries that are no object are skipped.
+	 *
+	 * @param array $records The table's records.
+	 * @param array $fields  The table's non-computed fields.
+	 *
+	 * @return array
+	 */
+	private function rowsOf(array $records, array $fields): array {
 		$rows = [];
-		foreach ((array) ($table['records'] ?? []) as $record) {
+		foreach ($records as $record) {
 			if (is_array($record) === true) {
 				$rows[(string) ($record['id'] ?? count($rows))] = $this->row(cells: (array) ($record['fields'] ?? []), fields: $fields);
 			}
 		}
 
-		return new BaseTable(name: self::name(item: $table), columns: $columns, rows: $rows, views: BaseViewNames::of(views: ($table['views'] ?? [])));
-	}//end table()
+		return $rows;
+	}//end rowsOf()
 
 	/**
 	 * One Airtable field as a BaseColumn.
