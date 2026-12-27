@@ -122,10 +122,20 @@ final class MagicTableIdentityIndex {
 			return null;
 		}
 
-		$sql = new MagicColumnSql(isPostgres: $run->isPostgres);
-		$quoted = implode(', ', array_map(static fn (string $column): string => $sql->quote(name: $column), $columns));
-		$name = $this->name(tableName: $run->tableName, columns: $columns);
+		return $this->createIndex(run: $run, columns: $columns);
+	}//end create()
 
+	/**
+	 * Create the index over the given columns; a failure is logged, never thrown.
+	 *
+	 * @param MagicTableIndexRun $run     The pass, on the table.
+	 * @param string[]           $columns The identity columns.
+	 *
+	 * @return string|null The index name, or null when it failed.
+	 */
+	private function createIndex(MagicTableIndexRun $run, array $columns): ?string {
+		$quoted = self::quotedColumns(run: $run, columns: $columns);
+		$name   = $this->name(tableName: $run->tableName, columns: $columns);
 		try {
 			$this->db->executeStatement("CREATE INDEX IF NOT EXISTS {$name} ON {$run->fullTableName} ({$quoted})");
 		} catch (Exception $e) {
@@ -137,7 +147,20 @@ final class MagicTableIdentityIndex {
 		}
 
 		return $name;
-	}//end create()
+	}//end createIndex()
+
+	/**
+	 * The columns, quoted for the platform and joined into an index column list.
+	 *
+	 * @param MagicTableIndexRun $run     The pass, on the table.
+	 * @param string[]           $columns The column names.
+	 *
+	 * @return string
+	 */
+	private static function quotedColumns(MagicTableIndexRun $run, array $columns): string {
+		$sql = new MagicColumnSql(isPostgres: $run->isPostgres);
+		return implode(', ', array_map(static fn (string $column): string => $sql->quote(name: $column), $columns));
+	}//end quotedColumns()
 
 	/**
 	 * The existing identity indexes of a table the schema's identity no longer asks for.
