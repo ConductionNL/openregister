@@ -1,13 +1,14 @@
 <?php
 
 /**
- * Nine migrations whose step creates tables and adds columns to others (or to its own table
+ * Ten migrations whose step creates tables and adds columns to others (or to its own table
  * from an older release): contact links; configurations with register and schema
  * authorization; processing purposes with the audit-trail purpose; text disclosures with the
  * anonymisation-log steps; conversations and messages with the agent columns; flow
  * definitions and versions with the flow and run version columns; notification broadcasts
  * and receipts with the history event id; object read state with the notification-history
- * subject columns; and export profiles with the scheduled-report profile link.
+ * subject columns; export profiles with the scheduled-report profile link; and tenant usage
+ * with the organisation lifecycle columns.
  *
  * @category Test
  * @package  OCA\OpenRegister\Tests\Unit\Migration
@@ -26,6 +27,7 @@ namespace OCA\OpenRegister\Tests\Unit\Migration;
 
 use OCA\OpenRegister\Migration\Version1Date20250410070338;
 use OCA\OpenRegister\Migration\Version1Date20251105150000;
+use OCA\OpenRegister\Migration\Version1Date20260322000000;
 use OCA\OpenRegister\Migration\Version1Date20260524100000;
 use OCA\OpenRegister\Migration\Version1Date20260829090000;
 use OCA\OpenRegister\Migration\Version1Date20260914140000;
@@ -49,6 +51,7 @@ use PHPUnit\Framework\TestCase;
  *
  * @covers \OCA\OpenRegister\Migration\Version1Date20250410070338
  * @covers \OCA\OpenRegister\Migration\Version1Date20251105150000
+ * @covers \OCA\OpenRegister\Migration\Version1Date20260322000000
  * @covers \OCA\OpenRegister\Migration\Version1Date20260524100000
  * @covers \OCA\OpenRegister\Migration\Version1Date20260829090000
  * @covers \OCA\OpenRegister\Migration\Version1Date20260914140000
@@ -239,6 +242,21 @@ class CreateAndExtendMigrationsTest extends TestCase {
 					'openregister_export_profiles' => [
 						['id', 'uuid', 'owner', 'name', 'description', 'register_id', 'schema_id', 'fields', 'value_mode', 'format', 'filters', 'whole_set', 'created_at', 'updated_at'],
 						['or_exp_prof_owner', 'or_exp_prof_scope', 'or_exp_prof_uuid'],
+					],
+				],
+			],
+			'Version1Date20260322000000' => [
+				Version1Date20260322000000::class,
+				['openregister_organisations'],
+				['openregister_tenant_usage'],
+				[
+					'openregister_organisations' => [
+						['id', 'status', 'environment', 'provisioned_at', 'suspended_at', 'deprovisioned_at'],
+						[],
+					],
+					'openregister_tenant_usage' => [
+						['id', 'organisation_uuid', 'period', 'request_count', 'bandwidth_bytes', 'storage_bytes', 'created', 'updated'],
+						['or_tu_org_uuid_idx', 'or_tu_period_idx', 'or_tu_org_period_idx'],
 					],
 				],
 			],
