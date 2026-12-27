@@ -762,3 +762,8 @@ pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PA
 2026-12-27T00:15:20Z cx-5 end ConductionNL/openregister#17656 phpmd coupling fixed and main merged in; remaining reds are main's (#17212)
 2026-12-27T00:15:20Z cx-5 end ConductionNL/buildiq#2606 thirteen refactoring slices into feature/refactoring (#2675 #2677 #2680 #2682 #2684-#2689 #2691-#2693), claim released
 - 2026-12-27T00:15:20Z cx-5 run-end 22m reason:other: thirteen slices open for review, stopped with a large context stories:ConductionNL/openregister#17003,ConductionNL/buildiq#2606
+2026-12-27T00:17:23Z cx-3 end ConductionNL/openregister#17780 merged feature/refactoring in (overlapping vectorization and flow-code splits), reviewed in full, FIXED posted
+2026-12-27T00:17:23Z cx-3 end ConductionNL/openregister#17818 merged feature/refactoring in (readThrough now calls sourceConfig->isQueryBacked), reviewed in full, FIXED posted
+2026-12-27T00:17:23Z cx-3 end ConductionNL/openregister#17852 #17855 #17851 #17860 reviewed in full, APPROVE posted
+2026-12-27T00:17:23Z cx-3 end ConductionNL/stackiq#3024 example-set-run action on draft #3165 (head 340f633); nextcloud-vue#3704 polls it (ready for review); claim kept, next: manifest runAction after release
+- 2026-12-27T00:17:23Z cx-3 run-end 38m reason:other: review queue worked down; remaining PRs too large for the time left stories:ConductionNL/stackiq#3024,ConductionNL/openregister#17780,ConductionNL/openregister#17818,ConductionNL/openregister#17852,ConductionNL/openregister#17855,ConductionNL/openregister#17851,ConductionNL/openregister#17860,ConductionNL/nextcloud-vue#3704
