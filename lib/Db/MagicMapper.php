@@ -196,6 +196,7 @@ use OCP\IUserSession;
 use OCA\OpenRegister\Service\Object\SaveObject\ObjectSlugTargetInterface;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
+use OCA\OpenRegister\Service\Object\OwnIdProperty;
 use Symfony\Component\Uid\Uuid;
 use OCA\OpenRegister\Db\MagicMapper\MagicMapperIdentity;
 use OCA\OpenRegister\Db\MagicMapper\MagicMapperLookups;
@@ -4189,12 +4190,14 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	 * @return (false|mixed|null|string)[]
 	 *
 	 * @psalm-return array<string, false|mixed|null|string>
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) OwnIdProperty is a stateless helper over its arguments; there is nothing to inject.
 	 */
 	private function prepareObjectDataForTable(array $objectData, RegisterSchema $table): array {
 		$now    = new DateTime();
 		$schema = $table->schema;
 
-		$data = $objectData;
+		$data = OwnIdProperty::withoutInjectedUuid(data: $objectData, schema: $schema);
 		unset($data['@self']);
 
 		// An encrypted property is written only as an envelope, whichever path
