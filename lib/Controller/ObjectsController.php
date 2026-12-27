@@ -4926,6 +4926,41 @@ class ObjectsController extends Controller implements
 	}//end routeParameter()
 
 	/**
+	 * The register and schema of a write route, each as the URL gave it.
+	 *
+	 * @param string $register The register the controller was handed.
+	 * @param string $schema   The schema the controller was handed.
+	 *
+	 * @return RegisterSchemaRef
+	 *
+	 * @spec openspec/specs/objects-crud/spec.md
+	 */
+	private function routeRef(string $register, string $schema): RegisterSchemaRef {
+		return new RegisterSchemaRef(
+			register: $this->routeParameter(name: 'register', given: $register),
+			schema: $this->routeParameter(name: 'schema', given: $schema)
+		);
+	}//end routeRef()
+
+	/**
+	 * The resolved register and schema of a route, or the message naming the one that is missing.
+	 *
+	 * Each route words its own 404 around the message: update under `message`, patch under `error`.
+	 *
+	 * @param RegisterSchemaRef         $ref           The register and schema asked for.
+	 * @param ObjectOperationsInterface $objectService The object service.
+	 *
+	 * @return array<string, mixed>|string The resolved route, or the not-found message.
+	 */
+	private function resolvedOrMissing(RegisterSchemaRef $ref, ObjectOperationsInterface $objectService): array|string {
+		try {
+			return $this->resolveRegisterSchemaRef(ref: $ref, objectService: $objectService);
+		} catch (RegisterNotFoundException|SchemaNotFoundException $e) {
+			return $e->getMessage();
+		}
+	}//end resolvedOrMissing()
+
+	/**
 	 * The refusal of an upsert that cannot run, or null.
 	 *
 	 * @param ObjectCreate $create The create asked for.
@@ -5336,13 +5371,10 @@ class ObjectsController extends Controller implements
 	#[AnonRateLimit(limit: 30, period: 60)]
 	public function update(string $register, string $schema, string $id, ObjectOperationsInterface $objectService): JSONResponse {
 		\OCA\OpenRegister\Service\WritePhase::stamp('ctrl.update.in');
-		$register = $this->routeParameter(name: 'register', given: $register);
-		$schema   = $this->routeParameter(name: 'schema', given: $schema);
-
-		try {
-			$resolved = $this->resolveRegisterSchemaRef(ref: new RegisterSchemaRef(register: $register, schema: $schema), objectService: $objectService);
-		} catch (RegisterNotFoundException|SchemaNotFoundException $e) {
-			return new JSONResponse(data: ['message' => $e->getMessage()], statusCode: 404);
+		$ref      = $this->routeRef(register: $register, schema: $schema);
+		$resolved = $this->resolvedOrMissing(ref: $ref, objectService: $objectService);
+		if (is_string($resolved) === true) {
+			return new JSONResponse(data: ['message' => $resolved], statusCode: 404);
 		}
 
 		$update = $this->updateOf(target: new ObjectTarget(id: $id, resolved: $resolved, objectService: $objectService));
@@ -5583,12 +5615,9 @@ class ObjectsController extends Controller implements
 	#[UserRateLimit(limit: 300, period: 60)]
 	#[AnonRateLimit(limit: 30, period: 60)]
 	public function patch(string $register, string $schema, string $id, ObjectOperationsInterface $objectService): JSONResponse {
-		$register = $this->routeParameter(name: 'register', given: $register);
-		$schema   = $this->routeParameter(name: 'schema', given: $schema);
-		try {
-			$resolved = $this->resolveRegisterSchemaRef(ref: new RegisterSchemaRef(register: $register, schema: $schema), objectService: $objectService);
-		} catch (RegisterNotFoundException|SchemaNotFoundException $e) {
-			return new JSONResponse(data: ['error' => $e->getMessage()], statusCode: 404);
+		$resolved = $this->resolvedOrMissing(ref: $this->routeRef(register: $register, schema: $schema), objectService: $objectService);
+		if (is_string($resolved) === true) {
+			return new JSONResponse(data: ['error' => $resolved], statusCode: 404);
 		}
 
 		$target = new ObjectTarget(id: $id, resolved: $resolved, objectService: $objectService);
@@ -5764,12 +5793,9 @@ class ObjectsController extends Controller implements
 	#[UserRateLimit(limit: 300, period: 60)]
 	#[AnonRateLimit(limit: 30, period: 60)]
 	public function postPatch(string $register, string $schema, string $id, ObjectOperationsInterface $objectService): JSONResponse {
-		$register = $this->routeParameter(name: 'register', given: $register);
-		$schema   = $this->routeParameter(name: 'schema', given: $schema);
-		try {
-			$resolved = $this->resolveRegisterSchemaRef(ref: new RegisterSchemaRef(register: $register, schema: $schema), objectService: $objectService);
-		} catch (RegisterNotFoundException|SchemaNotFoundException $e) {
-			return new JSONResponse(data: ['error' => $e->getMessage()], statusCode: 404);
+		$resolved = $this->resolvedOrMissing(ref: $this->routeRef(register: $register, schema: $schema), objectService: $objectService);
+		if (is_string($resolved) === true) {
+			return new JSONResponse(data: ['error' => $resolved], statusCode: 404);
 		}
 
 		$target = new ObjectTarget(id: $id, resolved: $resolved, objectService: $objectService);
@@ -6028,21 +6054,33 @@ class ObjectsController extends Controller implements
 		// the specific catches above keep their dedicated status codes.
 		$this->logger->error(
 			message: '[ObjectsController] Unexpected fatal error while deleting object',
-			context: [
-				'file' => __FILE__,
-				'line' => __LINE__,
-				'register' => $route->register,
-				'schema' => $route->schema,
-				'id' => $route->id,
-				'exception' => $failure->getMessage(),
-				'trace' => $failure->getTraceAsString(),
-			]
+			context: self::deleteFailureContext(failure: $failure, route: $route)
 		);
 		return new JSONResponse(
 			data: ['error' => 'An unexpected error occurred while deleting the object'],
 			statusCode: Http::STATUS_INTERNAL_SERVER_ERROR
 		);
 	}//end unexpectedDeleteResponse()
+
+	/**
+	 * The log context of a delete that failed unexpectedly: the route and the full trace.
+	 *
+	 * @param \Throwable        $failure The failure.
+	 * @param ObjectDeleteRoute $route   The delete route.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private static function deleteFailureContext(\Throwable $failure, ObjectDeleteRoute $route): array {
+		return [
+			'file' => __FILE__,
+			'line' => __LINE__,
+			'register' => $route->register,
+			'schema' => $route->schema,
+			'id' => $route->id,
+			'exception' => $failure->getMessage(),
+			'trace' => $failure->getTraceAsString(),
+		];
+	}//end deleteFailureContext()
 
 	/**
 	 * Check if an object can be deleted (pre-flight referential integrity analysis).
@@ -6096,12 +6134,7 @@ class ObjectsController extends Controller implements
 		// object the caller may not read is a 404, not an analysis of what
 		// refers to it.
 		$scoped = ($this->isCurrentUserAdmin() === false);
-		$objectEntity = (new WriteCause())->asLookup(fn () => $objectService->find(
-			id: $route->id,
-			options: new ObjectFindOptions(register: $route->register, schema: $route->schema),
-			_rbac: $scoped,
-			_multitenancy: $scoped
-		));
+		$objectEntity = self::analysedObject(route: $route, scoped: $scoped);
 		if ($objectEntity === null) {
 			return new JSONResponse(data: ['error' => 'Object not found'], statusCode: 404);
 		}
@@ -6113,6 +6146,25 @@ class ObjectsController extends Controller implements
 
 		return new JSONResponse(data: $analysis->toArray(), statusCode: 200);
 	}//end deletionAnalysisResponse()
+
+	/**
+	 * The object a deletion analysis is about, read in the given scope, or null when it cannot be read.
+	 *
+	 * @param ObjectDeleteRoute $route  The delete route.
+	 * @param bool              $scoped Whether the read applies the caller's RBAC and tenancy.
+	 *
+	 * @return ObjectEntity|null
+	 */
+	private static function analysedObject(ObjectDeleteRoute $route, bool $scoped): ?ObjectEntity {
+		$objectService = $route->objectService;
+
+		return (new WriteCause())->asLookup(fn () => $objectService->find(
+			id: $route->id,
+			options: new ObjectFindOptions(register: $route->register, schema: $route->schema),
+			_rbac: $scoped,
+			_multitenancy: $scoped
+		));
+	}//end analysedObject()
 
 	/**
 	 * Retrieves call logs for a object
