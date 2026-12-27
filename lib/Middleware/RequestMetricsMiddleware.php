@@ -84,28 +84,56 @@ class RequestMetricsMiddleware extends Middleware {
 	 */
 	#[\Override]
 	public function afterController($controller, $methodName, Response $response): Response {
-		$durationMs = $this->elapsedMs();
+		$answer = ['status_code' => $response->getStatus(), 'duration_ms' => $this->elapsedMs()];
+		$this->recordMetric(route: $this->routeOf(controller: $controller, methodName: (string) $methodName), answer: $answer);
+		$this->logAnswer(answer: $answer);
+
+		return $response;
+	}//end afterController()
+
+	/**
+	 * Record the answered request in the metrics, then flush when a flush is due.
+	 *
+	 * A metrics failure never reaches the caller: it is logged at debug and the answer stands.
+	 *
+	 * @param string                                         $route  The route key.
+	 * @param array{status_code: int, duration_ms: int|null} $answer The answer's status and duration.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/production-observability/spec.md
+	 */
+	private function recordMetric(string $route, array $answer): void {
 		try {
 			$this->recorder->record(
 				method: $this->request->getMethod(),
-				route: $this->routeOf(controller: $controller, methodName: (string) $methodName),
-				status: $response->getStatus(),
-				durationMs: $durationMs
+				route: $route,
+				status: $answer['status_code'],
+				durationMs: $answer['duration_ms']
 			);
 			$this->recorder->flushIfDue();
 		} catch (Throwable $e) {
 			$this->logger->debug('[Observability] request metrics not recorded: '.$e->getMessage());
 		}
+	}//end recordMetric()
 
+	/**
+	 * Write the request's log entry: its structured fields, its status and its duration.
+	 *
+	 * @param array{status_code: int, duration_ms: int|null} $answer The answer's status and duration.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/production-observability/spec.md#requirement-structured-logging
+	 */
+	private function logAnswer(array $answer): void {
 		try {
-			$context = [...$this->requestContext(), 'status_code' => $response->getStatus(), 'duration_ms' => $durationMs];
+			$context = [...$this->requestContext(), ...$answer];
 			$this->logger->info('[OpenRegister] {method} {path} answered {status_code} in {duration_ms} ms', $context);
 		} catch (Throwable $e) {
 			$this->logger->debug('[Observability] request log entry not written: '.$e->getMessage());
 		}
-
-		return $response;
-	}//end afterController()
+	}//end logAnswer()
 
 	/**
 	 * The structured fields of the request, the same on its answer and on its error entry.
@@ -170,7 +198,7 @@ class RequestMetricsMiddleware extends Middleware {
 		}
 
 		if ($type === 'database') {
-			$this->logDatabaseError(controller: $controller, methodName: (string) $methodName, exception: $exception);
+			$this->logDatabaseError(action: $this->routeOf(controller: $controller, methodName: (string) $methodName), exception: $exception);
 		}
 
 		throw $exception;
@@ -185,35 +213,46 @@ class RequestMetricsMiddleware extends Middleware {
 	 * Only database failures are logged here: a validation or other exception is answered as a
 	 * client error by the middleware after this one, or logged by Nextcloud when it is not.
 	 *
-	 * @param Controller $controller The controller.
-	 * @param string     $methodName The controller method.
-	 * @param Exception  $exception  The exception.
+	 * @param string    $action    The route key of the failed action.
+	 * @param Exception $exception The exception.
 	 *
 	 * @return void
 	 *
 	 * @spec openspec/specs/production-observability/spec.md#requirement-structured-logging
 	 */
-	private function logDatabaseError($controller, string $methodName, Exception $exception): void {
+	private function logDatabaseError(string $action, Exception $exception): void {
 		try {
-			$request = $this->requestContext();
 			$this->logger->error(
 				'[OpenRegister] {method} {path} failed: {error_type}',
-				[
-					...$request,
-					'error_type' => get_class($exception),
-					'error_message' => self::withoutLiterals(message: $exception->getMessage()),
-					'stack_trace' => self::traceOf(exception: $exception),
-					'context' => [
-						'register' => $request['register'],
-						'schema' => $request['schema'],
-						'action' => $this->routeOf(controller: $controller, methodName: $methodName),
-					],
-				]
+				$this->errorContext(action: $action, exception: $exception)
 			);
 		} catch (Throwable $e) {
 			$this->logger->debug('[Observability] error log entry not written: '.$e->getMessage());
 		}
 	}//end logDatabaseError()
+
+	/**
+	 * The fields of a database failure's log entry: the request's, the error's without its
+	 * quoted literals, and the register, schema and action it failed in.
+	 *
+	 * @param string    $action    The route key of the failed action.
+	 * @param Exception $exception The exception.
+	 *
+	 * @return array<string, mixed>
+	 *
+	 * @spec openspec/specs/production-observability/spec.md#requirement-structured-logging
+	 */
+	private function errorContext(string $action, Exception $exception): array {
+		$request = $this->requestContext();
+
+		return [
+			...$request,
+			'error_type' => get_class($exception),
+			'error_message' => self::withoutLiterals(message: $exception->getMessage()),
+			'stack_trace' => self::traceOf(exception: $exception),
+			'context' => ['register' => $request['register'], 'schema' => $request['schema'], 'action' => $action],
+		];
+	}//end errorContext()
 
 	/**
 	 * A message with every quoted literal replaced by `?`.
