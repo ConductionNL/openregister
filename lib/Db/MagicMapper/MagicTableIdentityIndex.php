@@ -122,45 +122,52 @@ final class MagicTableIdentityIndex {
 			return null;
 		}
 
-		return $this->createIndex(run: $run, columns: $columns);
-	}//end create()
-
-	/**
-	 * Create the index over the given columns; a failure is logged, never thrown.
-	 *
-	 * @param MagicTableIndexRun $run     The pass, on the table.
-	 * @param string[]           $columns The identity columns.
-	 *
-	 * @return string|null The index name, or null when it failed.
-	 */
-	private function createIndex(MagicTableIndexRun $run, array $columns): ?string {
-		$quoted = self::quotedColumns(run: $run, columns: $columns);
-		$name   = $this->name(tableName: $run->tableName, columns: $columns);
-		try {
-			$this->db->executeStatement("CREATE INDEX IF NOT EXISTS {$name} ON {$run->fullTableName} ({$quoted})");
-		} catch (Exception $e) {
-			$this->logger->warning(
-				message: '[MagicMapper] Could not create the identity index',
-				context: ['tableName' => $run->tableName, 'index' => $name, 'error' => $e->getMessage()]
-			);
+		$quoted  = $this->quotedColumns(run: $run, columns: $columns);
+		$name    = $this->name(tableName: $run->tableName, columns: $columns);
+		$context = ['tableName' => $run->tableName, 'index' => $name];
+		$created = $this->createdIndex(statement: "CREATE INDEX IF NOT EXISTS {$name} ON {$run->fullTableName} ({$quoted})", context: $context);
+		if ($created === false) {
 			return null;
 		}
 
 		return $name;
-	}//end createIndex()
+	}//end create()
 
 	/**
-	 * The columns, quoted for the platform and joined into an index column list.
+	 * The index's columns, each quoted for the table's database, comma-separated.
 	 *
 	 * @param MagicTableIndexRun $run     The pass, on the table.
-	 * @param string[]           $columns The column names.
+	 * @param array<int, string> $columns The column names.
 	 *
-	 * @return string
+	 * @return string The column list.
 	 */
-	private static function quotedColumns(MagicTableIndexRun $run, array $columns): string {
+	private function quotedColumns(MagicTableIndexRun $run, array $columns): string {
 		$sql = new MagicColumnSql(isPostgres: $run->isPostgres);
+
 		return implode(', ', array_map(static fn (string $column): string => $sql->quote(name: $column), $columns));
 	}//end quotedColumns()
+
+	/**
+	 * Run one CREATE INDEX statement; a failure is logged with its context, never thrown.
+	 *
+	 * @param string               $statement The statement.
+	 * @param array<string, mixed> $context   The table and index, for the log.
+	 *
+	 * @return bool Whether the statement ran.
+	 */
+	private function createdIndex(string $statement, array $context): bool {
+		try {
+			$this->db->executeStatement($statement);
+		} catch (Exception $e) {
+			$this->logger->warning(
+				message: '[MagicMapper] Could not create the identity index',
+				context: array_merge($context, ['error' => $e->getMessage()])
+			);
+			return false;
+		}
+
+		return true;
+	}//end createdIndex()
 
 	/**
 	 * The existing identity indexes of a table the schema's identity no longer asks for.

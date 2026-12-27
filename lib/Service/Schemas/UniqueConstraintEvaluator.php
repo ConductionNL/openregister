@@ -71,6 +71,17 @@ class UniqueConstraintEvaluator implements UniqueConstraintEvaluatorInterface {
 	public const KEY_SEPARATOR = ':';
 
 	/**
+	 * The refusal of an identity whose action is not `refuse`: the constraint's name, then its action.
+	 */
+	private const IDENTITY_ON_REPORT = 'The constraint "%s" cannot be the identity: its action is "%s", '
+		.'and only a "refuse" constraint keeps a key unique.';
+
+	/**
+	 * The refusal of a second identity: the constraint's name, then the identity accepted before it.
+	 */
+	private const IDENTITY_DECLARED_TWICE = 'The constraint "%s" cannot be the identity: "%s" already is, and a schema has at most one.';
+
+	/**
 	 * The constraints a schema configuration declares.
 	 *
 	 * Each is `{name, properties, action}`. A constraint naming no property,
@@ -245,22 +256,14 @@ class UniqueConstraintEvaluator implements UniqueConstraintEvaluatorInterface {
 		if ($constraint['action'] !== self::ACTION_REFUSE) {
 			return [
 				'code' => 'identity-on-report',
-				'message' => sprintf(
-					'The constraint "%s" cannot be the identity: its action is "%s", and only a "refuse" constraint keeps a key unique.',
-					$constraint['name'],
-					$constraint['action']
-				),
+				'message' => sprintf(self::IDENTITY_ON_REPORT, $constraint['name'], $constraint['action']),
 			];
 		}
 
 		if ($identity !== null) {
 			return [
 				'code' => 'identity-declared-twice',
-				'message' => sprintf(
-					'The constraint "%s" cannot be the identity: "%s" already is, and a schema has at most one.',
-					$constraint['name'],
-					$identity
-				),
+				'message' => sprintf(self::IDENTITY_DECLARED_TWICE, $constraint['name'], $identity),
 			];
 		}
 

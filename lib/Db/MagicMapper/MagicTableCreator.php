@@ -130,9 +130,9 @@ final class MagicTableCreator {
 	 * @spec openspec/specs/objects-crud/spec.md
 	 */
 	private function definition(MagicTableDdl $ddl, array $column): string {
-		$sql     = self::columnSql(ddl: $ddl);
+		$sql = self::columnSql(ddl: $ddl);
 		$colName = $sql->quote(name: $column['name']);
-		$def     = $colName . ' ' . $sql->type(type: $column['type'], column: $column) . $this->nullAndDefault(ddl: $ddl, column: $column);
+		$def = $colName . ' ' . $sql->type(type: $column['type'], column: $column) . $this->nullAndDefault(ddl: $ddl, column: $column);
 
 		if (($column['autoincrement'] ?? false) === true) {
 			return $this->autoincrementColumn(ddl: $ddl, colName: $colName) ?? $def . ' AUTO_INCREMENT';
@@ -142,11 +142,11 @@ final class MagicTableCreator {
 	}//end definition()
 
 	/**
-	 * The column SQL helper for the platform the statement is built for.
+	 * The column SQL writer for the platform of the statement being built.
 	 *
 	 * @param MagicTableDdl $ddl The statement being built.
 	 *
-	 * @return MagicColumnSql
+	 * @return MagicColumnSql The writer.
 	 */
 	private static function columnSql(MagicTableDdl $ddl): MagicColumnSql {
 		return new MagicColumnSql(
@@ -158,12 +158,12 @@ final class MagicTableCreator {
 	}//end columnSql()
 
 	/**
-	 * The NOT NULL and DEFAULT clauses of one column, each only when it applies.
+	 * The NOT NULL and DEFAULT clauses of one column, each only when the column declares it.
 	 *
 	 * @param MagicTableDdl $ddl    The statement being built.
 	 * @param array         $column The column definition.
 	 *
-	 * @return string The clauses, each with a leading space, or an empty string.
+	 * @return string The clauses, each with its leading space; empty when there are none.
 	 */
 	private function nullAndDefault(MagicTableDdl $ddl, array $column): string {
 		$clauses = '';

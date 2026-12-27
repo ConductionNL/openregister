@@ -183,25 +183,25 @@ final class SqliteCatalogue {
 			'character_maximum_length' => $length,
 			'numeric_precision' => $precision,
 			'numeric_scale' => $scale,
-			'is_nullable' => self::nullability(row: $row),
+			'is_nullable' => self::nullable(row: $row),
 			'column_default' => ($row['dflt_value'] ?? null),
 		];
 	}//end column()
 
 	/**
-	 * Whether a pragma row's column takes NULL, in the information-schema form.
+	 * Whether a column takes NULL, in information_schema's words.
 	 *
-	 * @param array<string, mixed> $row The pragma row.
+	 * @param array<string, mixed> $row One PRAGMA table_info row.
 	 *
-	 * @return string `YES` or `NO`.
+	 * @return string 'NO' for a NOT NULL column, else 'YES'.
 	 */
-	private static function nullability(array $row): string {
+	private static function nullable(array $row): string {
 		if ((int)($row['required'] ?? 0) === 1) {
 			return 'NO';
 		}
 
 		return 'YES';
-	}//end nullability()
+	}//end nullable()
 
 	/**
 	 * The length, or the precision and scale, a declared column type carries in parentheses.

@@ -101,14 +101,21 @@ final class SearchLeaf {
 			return $this->postgresMatch(column: $column, likePattern: $likePattern);
 		}
 
-		return $this->mysqlMatch(column: $column, likePattern: $likePattern);
+		// CAST + LOWER on both sides keeps MySQL case-insensitive regardless of
+		// collation (e.g., utf8mb4_bin), matching applyFullTextSearch().
+		$expression = "LOWER(CAST({$column} AS CHAR))";
+		if ($this->nullSafe === true) {
+			$expression = "LOWER(CAST(COALESCE({$column}, '') AS CHAR))";
+		}
+
+		return "{$expression} LIKE LOWER({$likePattern})";
 	}//end columnMatch()
 
 	/**
-	 * The PostgreSQL condition: ILIKE is always case-insensitive there.
+	 * The PostgreSQL match of a column against a LIKE pattern: ILIKE is always case-insensitive there.
 	 *
-	 * @param string $column      The already-quoted column reference
-	 * @param string $likePattern The already-quoted LIKE pattern
+	 * @param string $column      The quoted column.
+	 * @param string $likePattern The quoted pattern.
 	 *
 	 * @return string
 	 */
@@ -120,22 +127,4 @@ final class SearchLeaf {
 
 		return "{$expression} ILIKE {$likePattern}";
 	}//end postgresMatch()
-
-	/**
-	 * The MySQL condition: CAST and LOWER on both sides keep it case-insensitive
-	 * regardless of collation (e.g., utf8mb4_bin), matching applyFullTextSearch().
-	 *
-	 * @param string $column      The already-quoted column reference
-	 * @param string $likePattern The already-quoted LIKE pattern
-	 *
-	 * @return string
-	 */
-	private function mysqlMatch(string $column, string $likePattern): string {
-		$expression = "LOWER(CAST({$column} AS CHAR))";
-		if ($this->nullSafe === true) {
-			$expression = "LOWER(CAST(COALESCE({$column}, '') AS CHAR))";
-		}
-
-		return "{$expression} LIKE LOWER({$likePattern})";
-	}//end mysqlMatch()
 }//end class
