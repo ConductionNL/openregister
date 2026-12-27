@@ -1,0 +1,61 @@
+{
+  "change": "api-client-libraries",
+  "project": "openregister",
+  "repo": "ConductionNL/openregister",
+  "base_branch": "main",
+  "tracking_issue": 16992,
+  "feature_branch": "feature/16992/api-client-libraries",
+  "created": "2026-12-24",
+  "tasks": [
+    {
+      "id": 1,
+      "title": "1.1 Migration adding `client` (string 48, not null, default `''`) to `openregister_api_calls` and rebuilding `idx_or_apicall_unique` over principal, route, method, api_version and client; `ApiCallRecord` and `ApiCallReco",
+      "status": "done"
+    },
+    {
+      "id": 2,
+      "title": "1.2 `ApiCallerMiddleware` parses `client` from `User-Agent` with the anchored pattern in design D-4 and passes it to the recorder; `GET /api/callers` returns it. Verify: `tests/Unit/Middleware/ApiCallerMiddlewareTest.php",
+      "status": "done"
+    },
+    {
+      "id": 3,
+      "title": "1.3 Add the contract-suite step to `.github/workflows/api-test-coverage.yml` that installs the latest published release of each library per served contract major and runs `contract-test` against the booted instance. Veri",
+      "status": "pending"
+    },
+    {
+      "id": 4,
+      "title": "2.1 Create `ConductionNL/openregister-client-ts` with the client over the surface in design D-2, the version handling in D-3 and credential handling in D-7. Verify: `npm test` runs unit tests for the `API-Version` header",
+      "status": "pending"
+    },
+    {
+      "id": 5,
+      "title": "2.2 Add the `generate` command writing register types with `openapi-typescript`. Verify: a test generates types for a fixture document and `tsc --noEmit` compiles a typed `objects.get<Zaak>()` call.",
+      "status": "pending"
+    },
+    {
+      "id": 6,
+      "title": "2.3 Add the `contract-test` command, the daily run against Open Register `development`, and the tagged publish to npm with provenance. Verify: the contract suite passes against a local instance; a dry-run publish prints ",
+      "status": "pending"
+    },
+    {
+      "id": 7,
+      "title": "3.1 Create `ConductionNL/openregister-client-python` with the same surface, version and credential handling. Verify: `pytest` covers the same three behaviours as 2.1; `ruff` and `mypy --strict` pass.",
+      "status": "pending"
+    },
+    {
+      "id": 8,
+      "title": "3.2 Add `generate` writing pydantic models with `datamodel-code-generator`, `contract-test`, the daily run and trusted publishing to PyPI. Verify: the contract suite passes against a local instance; a TestPyPI release in",
+      "status": "pending"
+    },
+    {
+      "id": 9,
+      "title": "4.1 Add `docs/api/client-libraries.md`: install, authenticate, the version rule in design D-3, typed generation, and the `openapi-generator` recipe for Java, C# and PHP. Verify: `npm run build` in `docs/` succeeds; the J",
+      "status": "pending"
+    },
+    {
+      "id": 10,
+      "title": "4.2 Add `tests/e2e/ci/api-client-libraries.spec.ts`: a call with the TypeScript client's `User-Agent` shows its client name and version in the caller record read by an administrator, and a deprecated contract answers wit",
+      "status": "done"
+    }
+  ]
+}

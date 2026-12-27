@@ -1,0 +1,126 @@
+{
+  "change": "portable-flows",
+  "project": "openregister",
+  "repo": "ConductionNL/openregister",
+  "base_branch": "main",
+  "tracking_issue": 17021,
+  "feature_branch": "feature/17021/portable-flows",
+  "created": "2026-12-24",
+  "tasks": [
+    {
+      "id": 1,
+      "title": "1.1 Migration: `slug` and `configuration` columns on `openregister_flows`, unique index on (organisation, app, slug), index on configuration.",
+      "status": "done"
+    },
+    {
+      "id": 2,
+      "title": "1.2 `Flow` entity and field types carry both; `FlowEditableFields` accepts both.",
+      "status": "done"
+    },
+    {
+      "id": 3,
+      "title": "1.3 `FlowIdentity`: slugify, requested uuid (malformed or taken is refused), slug settled on every save (requested and taken is refused, derived and taken is numbered).",
+      "status": "done"
+    },
+    {
+      "id": 4,
+      "title": "1.4 `FlowService::save()` uses it; `FlowSelection` filters on slug and configuration.",
+      "status": "done"
+    },
+    {
+      "id": 5,
+      "title": "1.5 PHPUnit: FlowIdentityTest, FlowServiceIdentityTest.",
+      "status": "done"
+    },
+    {
+      "id": 6,
+      "title": "2.1 `FlowPortableDocument`: the portable shape, webhook tokens left out.",
+      "status": "done"
+    },
+    {
+      "id": 7,
+      "title": "2.2 `FlowPortability`: export by ids or configuration, preview, import; match by uuid then app and slug; new flows disabled drafts; changed graph on published opens a new draft version; webhook tokens carried over on upd",
+      "status": "done"
+    },
+    {
+      "id": 8,
+      "title": "2.3 `FlowTransferController` and routes, administrator only.",
+      "status": "done"
+    },
+    {
+      "id": 9,
+      "title": "2.4 PHPUnit: FlowPortabilityTest, FlowTransferControllerTest.",
+      "status": "done"
+    },
+    {
+      "id": 10,
+      "title": "2.5 Newman: `openregister-portable-flows`, export in organisation A and import in organisation B, then a changed graph onto the published flow.",
+      "status": "done"
+    },
+    {
+      "id": 11,
+      "title": "2b.1 `FlowReferences`: resolve a uuid or slug in an organisation (holder's app first), `refersTo()` for lists, `asSlugs()` for export.",
+      "status": "done"
+    },
+    {
+      "id": 12,
+      "title": "2b.2 Sub-flow step resolves `flowId`/`flow` through it at run time, in the calling flow's organisation.",
+      "status": "done"
+    },
+    {
+      "id": 13,
+      "title": "2b.3 Export writes sub-flow and `ignoreWritesFrom` uuids as slugs; the import comparison treats a uuid and its slug as equal.",
+      "status": "done"
+    },
+    {
+      "id": 14,
+      "title": "2b.4 `ignoreWritesFrom` matching calls `FlowReferences::refersTo()` (lives in the trigger filter of WP1b, not on main yet).",
+      "status": "pending"
+    },
+    {
+      "id": 15,
+      "title": "2b.5 PHPUnit: FlowReferencesTest, SubFlowNodeTest.",
+      "status": "done"
+    },
+    {
+      "id": 16,
+      "title": "3.1 `src/modals/flow/ImportFlows.vue`: choose a file, preview per flow (new, changed, unchanged, failed) with the version outcome, import.",
+      "status": "done"
+    },
+    {
+      "id": 17,
+      "title": "3.2 Flows page manifest: Import flows header action and Export bulk action, both `adminOnly`.",
+      "status": "done"
+    },
+    {
+      "id": 18,
+      "title": "3.3 Jest: ImportFlows.spec.js, flowTransfer.spec.js, flows-page-transfer.spec.js.",
+      "status": "done"
+    },
+    {
+      "id": 19,
+      "title": "4.1 `MagicBulkHandler::upsert()` writes rows per shape (`rowsByShape`).",
+      "status": "done"
+    },
+    {
+      "id": 20,
+      "title": "4.2 `SaveObjects::UPDATE_MODE` and `updateMode` in the bulk result; docblocks of saveObjects.",
+      "status": "done"
+    },
+    {
+      "id": 21,
+      "title": "4.3 `ObjectEntity::markDroppedProperties()` and `@self.droppedProperties`; `MagicDroppedProperties::forgetOn()` marks the entity.",
+      "status": "done"
+    },
+    {
+      "id": 22,
+      "title": "4.4 `BulkDroppedProperties`: warning plus `droppedProperties` per uuid in the bulk result.",
+      "status": "done"
+    },
+    {
+      "id": 23,
+      "title": "4.5 PHPUnit: DroppedPropertiesReportedTest.",
+      "status": "done"
+    }
+  ]
+}

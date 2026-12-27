@@ -1,0 +1,81 @@
+{
+  "change": "object-write-sub-500ms",
+  "project": "openregister",
+  "repo": "ConductionNL/openregister",
+  "base_branch": "main",
+  "tracking_issue": 17017,
+  "feature_branch": "feature/17017/object-write-sub-500ms",
+  "created": "2026-12-24",
+  "tasks": [
+    {
+      "id": 1,
+      "title": "**Task 0 — a repeatable benchmark.**",
+      "status": "done"
+    },
+    {
+      "id": 2,
+      "title": "**Task 1 — attribute the 5,135 `find()` calls.**",
+      "status": "done"
+    },
+    {
+      "id": 3,
+      "title": "**Task 2 — one identity map in front of every schema read.**",
+      "status": "done"
+    },
+    {
+      "id": 4,
+      "title": "**Task 3 — make the miss path cheap.**",
+      "status": "done"
+    },
+    {
+      "id": 5,
+      "title": "**Task 4 — cross-request cache.**",
+      "status": "done"
+    },
+    {
+      "id": 6,
+      "title": "**Task 5 — stop reaching the instance-wide fan-out from the write path.**",
+      "status": "done"
+    },
+    {
+      "id": 7,
+      "title": "**Task 6 — replace the global fan-out with an index table.**",
+      "status": "done"
+    },
+    {
+      "id": 8,
+      "title": "**Task 7 — one transaction per write.**",
+      "status": "done"
+    },
+    {
+      "id": 9,
+      "title": "**Task 8 — move post-write work behind the commit.**",
+      "status": "done"
+    },
+    {
+      "id": 10,
+      "title": "**Task 9 — specify the new consistency contract.**",
+      "status": "done"
+    },
+    {
+      "id": 11,
+      "title": "**Task 10 — gate the budget.**",
+      "status": "done"
+    },
+    {
+      "id": 12,
+      "title": "**Task 11 — re-measure the full matrix.**",
+      "status": "done"
+    },
+    {
+      "id": 13,
+      "title": "**Task 12 — verify through the UI, not just the API.**",
+      "status": "done"
+    },
+    {
+      "id": 14,
+      "title": "**Task 13 — purge the 46,227 accumulated CloudEvents.**",
+      "status": "pending"
+    }
+  ]
+}

@@ -182,7 +182,7 @@ class TaskSideMappersTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/flow-run-failed-writes/specs/flow-runs/spec.md#requirement-a-run-end-names-its-failed-writes
+	 * @spec openspec/changes/archive/2026-12-24-flow-run-failed-writes/specs/flow-runs/spec.md#requirement-a-run-end-names-its-failed-writes
 	 */
 	public function testFlowRunMapperAnnouncesTheFailedWritesOfACompletedRun(): void {
 		$announced = [];

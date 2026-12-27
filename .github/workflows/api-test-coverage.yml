@@ -389,6 +389,15 @@ jobs:
         run: bash tests/newman/run-all.sh
 
       - if: steps.scope.outputs.code != 'false'
+        name: Checkout the request budget helper
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          repository: ConductionNL/.github
+          path: gates
+          sparse-checkout: hydra-gates/scripts/lib
+
+      - if: steps.scope.outputs.code != 'false'
         name: Seed from a mounted directory, then assert it with Newman
         # seed-from-a-mounted-directory task 1.3. The working tree copied into
         # the container carries tests/fixtures/seed/; pointing
@@ -399,10 +408,18 @@ jobs:
         run: |
           docker exec nextcloud su -s /bin/bash www-data -c "php /var/www/html/occ config:system:set openregister.seed_directory --value=/var/www/html/custom_apps/openregister/tests/fixtures/seed"
           docker exec nextcloud su -s /bin/bash www-data -c "php /var/www/html/occ maintenance:repair"
-          newman run tests/integration/openregister-seed-directory.postman_collection.json \
+          # The copy carries the ADR-124 request budget (gate 124), the same
+          # test the shared workflow adds to every collection it runs.
+          BUDGETED="$RUNNER_TEMP/seed-directory.postman_collection.json"
+          python3 "$PERF_HELPER" inject tests/integration/openregister-seed-directory.postman_collection.json "$BUDGETED" --budget-file tests/performance/budget.json
+          newman run "$BUDGETED" \
             --env-var base_url=http://localhost:8080 \
             --env-var admin_user=admin \
             --env-var admin_password=admin
+        env:
+          PERF_HELPER: ${{ github.workspace }}/gates/hydra-gates/scripts/lib/check_perf_budget.py
+          # The real target on a manual run, three times it on pull requests and pushes (shared runners).
+          PERF_API_BUDGET_MS: ${{ github.event_name == 'workflow_dispatch' && '100' || '300' }}
 
       - name: Server coverage report
         # Merges the per-request files into clover.xml and a summary, with the
