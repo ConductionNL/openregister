@@ -1,0 +1,2 @@
+- 2026-12-27T08:01:47Z or-phpmd-coupling-2 (pool dd-5) NOTE openregister#16524 all CI green on b2bbe357 (main merged, gate-122 fix); approval from 9fbe6bdd was dismissed by the push, PR needs a re-review before it can merge.
+- 2026-12-27T08:02:57Z or-phpmd-coupling-2 (pool dd-5) NOTE openregister#16524 re-approved (rc-2) at b2bbe357 and auto-merge enabled; the re-review request above is done.
