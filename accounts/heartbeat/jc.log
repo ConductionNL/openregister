@@ -937,3 +937,5 @@ pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present
 - 2026-12-27T16:20:54Z jc-5 run-end 38m reason:other: ended before 45m, remaining items were unverifiable tenant-* scenarios and held review claims; correction of the earlier run-end line stories:ConductionNL/stackiq#3305,ConductionNL/dossiq#10354
 2026-12-27T16:25:51Z jc-1 start
 pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-27T16:38:54Z jc-1 end ConductionNL/pipelinq#5946 slice PR #6227 (19 stale phpstan baseline entries); #5604 slice PR #6230; #5957 closed
+- 2026-12-27T16:38:54Z jc-1 run-end 13m reason:other: reviews in the queue were taken by other workers, no further buildable item found in the time used stories:ConductionNL/pipelinq#5946,ConductionNL/pipelinq#5604,ConductionNL/pipelinq#5957,ConductionNL/thematiq#3758
