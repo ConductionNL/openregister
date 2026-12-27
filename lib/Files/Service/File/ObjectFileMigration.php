@@ -610,14 +610,7 @@ class ObjectFileMigration {
 	 * @spec openspec/specs/file-actions/spec.md
 	 */
 	public function plan(): array {
-		$plan = [
-			'homes'      => 0,
-			'folders'    => 0,
-			'files'      => 0,
-			'storages'   => [],
-			'encrypted'  => $this->encryptionManager->isEnabled() === true,
-			'unreadable' => 0,
-		];
+		$plan      = $this->emptyPlan();
 		$systemUid = $this->ownership->getUser()->getUID();
 
 		$this->userManager->callForSeenUsers(
@@ -633,6 +626,22 @@ class ObjectFileMigration {
 		ksort($plan['storages']);
 		return $plan;
 	}//end plan()
+
+	/**
+	 * The dry run before any home is counted.
+	 *
+	 * @return array{homes: int, folders: int, files: int, storages: array<string, int>, encrypted: bool, unreadable: int}
+	 */
+	private function emptyPlan(): array {
+		return [
+			'homes'      => 0,
+			'folders'    => 0,
+			'files'      => 0,
+			'storages'   => [],
+			'encrypted'  => $this->encryptionManager->isEnabled() === true,
+			'unreadable' => 0,
+		];
+	}//end emptyPlan()
 
 	/**
 	 * Add one person's managed tree to the dry run.
