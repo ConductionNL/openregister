@@ -27,6 +27,7 @@ use OCA\OpenRegister\Service\ObjectService;
 use OCA\OpenRegister\Service\Rbac\ObjectOwnershipServiceInterface;
 use OCA\OpenRegister\Service\Rbac\OwnedRecord;
 use OCA\OpenRegister\Service\Rbac\OwnershipHandover;
+use OCA\OpenRegister\Service\Rbac\RecordOwnerAssignment;
 use OCP\IAppConfig;
 use OCP\IL10N;
 use OCP\IURLGenerator;
@@ -160,7 +161,7 @@ class ObjectWriteNodeOwnerTest extends TestCase {
 		$this->parts = [
 			'registers' => $registers,
 			'schemas' => $schemas,
-			'platform' => new ObjectWritePlatform(userManager: $userManager, appConfig: $appConfig, ownership: $this->ownership),
+			'platform' => new ObjectWritePlatform(userManager: $userManager, appConfig: $appConfig, ownership: new RecordOwnerAssignment($this->ownership)),
 			'presentation' => new FlowNodePresentation(l10n: $l10n, urls: $this->createMock(originalClassName: IURLGenerator::class)),
 		];
 		$this->node = new ObjectWriteNode(
