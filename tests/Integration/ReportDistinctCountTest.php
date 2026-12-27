@@ -101,7 +101,7 @@ class ReportDistinctCountTest extends TestCase {
 		$this->suffix = substr(str_replace('-', '', Uuid::v4()->toRfc4122()), 0, 8);
 
 		$groups = \OC::$server->get(IGroupManager::class);
-		$group  = $groups->createGroup($this->group());
+		$group = $groups->createGroup($this->group());
 		foreach (['reader', 'other'] as $role) {
 			$user = \OC::$server->get(IUserManager::class)->createUser($role . '-' . $this->suffix, 'Distinct-' . $this->suffix . '-Pass-9!');
 			$this->assertInstanceOf(IUser::class, $user, 'the ' . $role . ' account could not be created');
@@ -208,12 +208,12 @@ class ReportDistinctCountTest extends TestCase {
 	private function completions(): array {
 		$schema = \OC::$server->get(SchemaMapper::class)->createFromArray(
 			[
-				'title'         => 'Completion ' . $this->suffix,
-				'slug'          => 'completion-' . $this->suffix,
-				'properties'    => [
-					'userId'     => ['type' => 'string', 'title' => 'User', 'maxLength' => 255],
+				'title' => 'Completion ' . $this->suffix,
+				'slug' => 'completion-' . $this->suffix,
+				'properties' => [
+					'userId' => ['type' => 'string', 'title' => 'User', 'maxLength' => 255],
 					'lessonSlug' => ['type' => 'string', 'title' => 'Lesson', 'maxLength' => 255],
-					'learner'    => ['type' => 'string', 'title' => 'Account that may read it', 'maxLength' => 255],
+					'learner' => ['type' => 'string', 'title' => 'Account that may read it', 'maxLength' => 255],
 				],
 				'authorization' => [
 					'read' => [['group' => $this->group(), 'match' => ['learner' => '$userId']]],
@@ -224,8 +224,8 @@ class ReportDistinctCountTest extends TestCase {
 
 		$register = \OC::$server->get(RegisterMapper::class)->createFromArray(
 			[
-				'title'   => 'Distinct register ' . $this->suffix,
-				'slug'    => 'distinct-' . $this->suffix,
+				'title' => 'Distinct register ' . $this->suffix,
+				'slug' => 'distinct-' . $this->suffix,
 				'schemas' => [(int)$schema->getId()],
 			]
 		);
@@ -266,9 +266,9 @@ class ReportDistinctCountTest extends TestCase {
 	/**
 	 * One section's groups, rendered as the reader over this year.
 	 *
-	 * @param Register             $register The register.
-	 * @param Schema               $schema   The schema.
-	 * @param array<string, mixed> $section  The section.
+	 * @param Register $register The register.
+	 * @param Schema $schema The schema.
+	 * @param array<string, mixed> $section The section.
 	 *
 	 * @return array<int, array<string, mixed>>
 	 */
@@ -276,8 +276,8 @@ class ReportDistinctCountTest extends TestCase {
 		\OC::$server->get(IUserSession::class)->setUser($this->users['reader']);
 
 		$template = ['dataSource' => ['register' => (string)$register->getId(), 'schema' => (string)$schema->getId()]];
-		$year     = date('Y');
-		$data     = \OC::$server->get(ReportSectionQuery::class)->data(
+		$year = date('Y');
+		$data = \OC::$server->get(ReportSectionQuery::class)->data(
 			new ReportSectionSource(template: $template, section: $section),
 			$section,
 			new ReportPeriod($year . '-01-01', $year . '-12-31')
