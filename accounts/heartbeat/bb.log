@@ -668,6 +668,8 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 2026-12-27T05:05:39Z bb-7 end ConductionNL/portaliq#5229 PRs #5542 (devices list) and #5543 (hidden rail heading) open for review, signed-in render done, #5544 split out
 - 2026-12-27T05:05:39Z bb-7 run-end 43m reason:other: story progressed, claim kept for next run stories:ConductionNL/portaliq#5229,ConductionNL/portaliq#5544
 2026-12-27T04:43:13Z bb-1 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
+- 2026-12-27T05:18:14Z bb-1 end ConductionNL/openregister#17011 six slices pushed to PR 18085 (exposed code 36,417 to 33,541 lines), claim kept
+- 2026-12-27T05:18:14Z bb-1 run-end 37m reason:other: stopped at about 37 minutes, wall-clock estimate; story-done-next-taken not reached stories:ConductionNL/openregister#17011
 2026-12-27T05:08:48Z bb-8 end ConductionNL/stackiq#3025 archive PR #3253, follow-up stackiq#3252 for the live ServiceNow run
 2026-12-27T05:08:48Z bb-8 end ConductionNL/dossiq#10349 within budget on PG+FPM, PR #10553 into feature/performance
 2026-12-27T05:08:48Z bb-8 end ConductionNL/integriq#5182 closed, already merged as #5384
