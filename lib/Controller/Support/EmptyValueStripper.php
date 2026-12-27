@@ -80,12 +80,8 @@ final class EmptyValueStripper {
 	public function stripped(array $data): array {
 		$result = [];
 		foreach ($data as $key => $value) {
-			$kept = $this->strippedValue(value: $value);
-			if ($key === '@self' && is_array($value) === true) {
-				$kept = self::withEmptyFiles(block: $value, kept: $kept);
-			}
-
-			if ($this->keeps(key: $key, value: $value, kept: $kept) === true) {
+			$kept = $this->strippedEntry(key: $key, value: $value);
+			if (in_array($kept, [null, '', []], true) === false || $this->keepsEmptyArray(key: $key, value: $value) === true) {
 				$result[$key] = $kept;
 			}
 		}
@@ -94,24 +90,38 @@ final class EmptyValueStripper {
 	}//end stripped()
 
 	/**
-	 * Whether a stripped value stays: anything but null, '' and [], and an empty array of a property the schema
-	 * declares as an array (#17740).
+	 * One entry stripped; `@self` keeps an empty `files` list when the caller asked for files.
 	 *
 	 * @param int|string $key   The key at this level.
 	 * @param mixed      $value The value as given.
-	 * @param mixed      $kept  The value after stripping.
+	 *
+	 * @return mixed The stripped value.
+	 *
+	 * @spec openspec/specs/object-interactions/spec.md
+	 */
+	private function strippedEntry(int|string $key, mixed $value): mixed {
+		$kept = $this->strippedValue(value: $value);
+		if ($key === '@self' && is_array($value) === true) {
+			$kept = self::withEmptyFiles(block: $value, kept: $kept);
+		}
+
+		return $kept;
+	}//end strippedEntry()
+
+	/**
+	 * Whether an empty array stays because the schema declares the property as an array (#17740). An empty array
+	 * strips to an empty array, so the value as given decides.
+	 *
+	 * @param int|string $key   The key at this level.
+	 * @param mixed      $value The value as given.
 	 *
 	 * @return bool
 	 *
 	 * @spec openspec/specs/object-interactions/spec.md
 	 */
-	private function keeps(int|string $key, mixed $value, mixed $kept): bool {
-		if (in_array($kept, [null, '', []], true) === false) {
-			return true;
-		}
-
-		return $kept === [] && $value === [] && in_array((string) $key, $this->keepEmptyArrays, true) === true;
-	}//end keeps()
+	private function keepsEmptyArray(int|string $key, mixed $value): bool {
+		return $value === [] && in_array((string) $key, $this->keepEmptyArrays, true) === true;
+	}//end keepsEmptyArray()
 
 	/**
 	 * A stripped `@self` that keeps `files` as `[]` when the object has no files.
