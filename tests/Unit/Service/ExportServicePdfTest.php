@@ -58,6 +58,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectExportRequest;
 /**
  * @uses \OCA\OpenRegister\Service\Export\Odt\OdtWriter
  * @uses \OCA\OpenRegister\Service\Export\RecordPdfRows
+ * @uses \OCA\OpenRegister\Service\Export\RecordPdfFields
  * @uses \OCA\OpenRegister\Service\Export\Odt\HtmlToOdt
  * @uses \OCA\OpenRegister\Service\Export\Odt\OdtTableBuilder
  * @uses \OCA\OpenRegister\Service\Export\Odt\VisibleText

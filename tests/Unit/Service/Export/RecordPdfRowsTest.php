@@ -20,6 +20,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Service\Export;
 
+use OCA\OpenRegister\Service\Export\RecordPdfFields;
 use OCA\OpenRegister\Service\Export\RecordPdfRows;
 use OCA\OpenRegister\Service\Export\RowsTable;
 use PHPUnit\Framework\TestCase;
@@ -29,6 +30,7 @@ use PHPUnit\Framework\TestCase;
  *
  * @covers \OCA\OpenRegister\Service\Export\RecordPdfRows
  * @uses   \OCA\OpenRegister\Service\Export\RowsTable
+ * @uses   \OCA\OpenRegister\Service\Export\RecordPdfFields
  *
  * @spec openspec/specs/export-pdf-format/spec.md#requirement-a-single-record-exports-as-a-pdf
  */
@@ -52,11 +54,13 @@ final class RecordPdfRowsTest extends TestCase {
 				'intern' => ['type' => 'string', 'visible' => false],
 				'startdatum' => 'not a definition',
 			],
-			readable: static function (string $name) use (&$asked): bool {
-				$asked[] = $name;
-				return $name !== 'bsn';
-			},
-			value: static fn (string $name): ?string => ['omschrijving' => 'Bouwvergunning', 'status' => 'open'][$name] ?? null
+			fields: new RecordPdfFields(
+				readable: static function (string $name) use (&$asked): bool {
+					$asked[] = $name;
+					return $name !== 'bsn';
+				},
+				value: static fn (string $name): ?string => ['omschrijving' => 'Bouwvergunning', 'status' => 'open'][$name] ?? null
+			)
 		);
 
 		$this->assertInstanceOf(RowsTable::class, $table);
@@ -84,8 +88,10 @@ final class RecordPdfRowsTest extends TestCase {
 			title: 'Record',
 			uuid: null,
 			properties: ['a' => ['type' => 'string']],
-			readable: static fn (string $name): bool => false,
-			value: static fn (string $name): ?string => 'x'
+			fields: new RecordPdfFields(
+				readable: static fn (string $name): bool => false,
+				value: static fn (string $name): ?string => 'x'
+			)
 		);
 
 		$this->assertSame([], $table->rows);
