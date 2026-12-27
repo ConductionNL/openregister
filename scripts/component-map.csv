@@ -3514,6 +3514,8 @@ Service/Portal/PortalSubject.php,23,Service,Work,Work/Service/Portal/PortalSubje
 Service/Portal/PortalSubjectAssertion.php,97,Service,Work,Work/Service/Portal/PortalSubjectAssertion.php,0,,Processes
 Service/Portal/PortalTaskDeliveryService.php,68,Service,Work,Work/Service/Portal/PortalTaskDeliveryService.php,1,342,Processes
 Service/Portal/PortalTaskService.php,223,Service,Work,Work/Service/Portal/PortalTaskService.php,0,,Processes
+Service/ProcessingAttribution.php,60,Service,Compliance,Compliance/Service/ProcessingAttribution.php,0,,Compliance
+Service/ProcessingConfigResolver.php,40,Service,Compliance,Compliance/Service/ProcessingConfigResolver.php,0,,Compliance
 Service/ProcessingLogService.php,264,Service,Compliance,Compliance/Service/ProcessingLogService.php,0,,Compliance
 Service/PropertyAccessRequest.php,30,Service,Flows,Flows/Service/PropertyAccessRequest.php,0,,Kernel
 Service/PropertyRbacHandler.php,375,Service,Flows,Flows/Service/PropertyRbacHandler.php,6,53,Core
