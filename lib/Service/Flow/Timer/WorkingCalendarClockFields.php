@@ -30,6 +30,8 @@ use OCA\OpenRegister\Exception\FlowTimerValidationException;
 
 /**
  * Validates the clock-shaped fields of one stored working calendar.
+ *
+ * @spec openspec/specs/flow-business-timers/spec.md#requirement-business-time-is-measured-against-one-resolvable-working-calendar
  */
 final class WorkingCalendarClockFields {
 
@@ -38,6 +40,8 @@ final class WorkingCalendarClockFields {
 	 *
 	 * @param string               $slug The calendar's name.
 	 * @param array<string, mixed> $raw  The `working-calendar` object data.
+	 *
+	 * @spec openspec/specs/flow-business-timers/spec.md#requirement-business-time-is-measured-against-one-resolvable-working-calendar
 	 */
 	public function __construct(
 		private readonly string $slug,
@@ -49,6 +53,8 @@ final class WorkingCalendarClockFields {
 	 * Whether the declaration states a timezone of its own.
 	 *
 	 * @return boolean True when a timezone is declared.
+	 *
+	 * @spec openspec/specs/flow-business-timers/spec.md#requirement-business-time-is-measured-against-one-resolvable-working-calendar
 	 */
 	public function declaresTimezone(): bool {
 		return self::isBlank(value: ($this->raw['timezone'] ?? null)) === false;
@@ -65,6 +71,8 @@ final class WorkingCalendarClockFields {
 	 * @return integer Minutes past midnight.
 	 *
 	 * @throws FlowTimerValidationException On a malformed time.
+	 *
+	 * @spec openspec/specs/flow-business-timers/spec.md#requirement-business-time-is-measured-against-one-resolvable-working-calendar
 	 */
 	public function validDayStart(): int {
 		$value = ($this->raw['dayStartsAt'] ?? null);
@@ -98,6 +106,8 @@ final class WorkingCalendarClockFields {
 	 * @return string The zone name.
 	 *
 	 * @throws FlowTimerValidationException On a zone that does not resolve.
+	 *
+	 * @spec openspec/specs/flow-business-timers/spec.md#requirement-business-time-is-measured-against-one-resolvable-working-calendar
 	 */
 	public function validTimezone(): string {
 		$value = ($this->raw['timezone'] ?? null);
@@ -120,6 +130,8 @@ final class WorkingCalendarClockFields {
 	 * @return string The same zone name.
 	 *
 	 * @throws FlowTimerValidationException On a zone that does not resolve.
+	 *
+	 * @spec openspec/specs/flow-business-timers/spec.md#requirement-business-time-is-measured-against-one-resolvable-working-calendar
 	 */
 	private function knownZone(string $zone): string {
 		if (in_array($zone, DateTimeZone::listIdentifiers(), true) === false) {
@@ -137,6 +149,8 @@ final class WorkingCalendarClockFields {
 	 * @return array<int, int> The weekdays, ISO 1..7, without duplicates.
 	 *
 	 * @throws FlowTimerValidationException When the list is empty or holds a day outside 1..7.
+	 *
+	 * @spec openspec/specs/flow-business-timers/spec.md#requirement-business-time-is-measured-against-one-resolvable-working-calendar
 	 */
 	public function validWeekdays(): array {
 		$value = ($this->raw['workingWeekdays'] ?? null);
@@ -159,6 +173,8 @@ final class WorkingCalendarClockFields {
 	 * @return integer The ISO weekday.
 	 *
 	 * @throws FlowTimerValidationException When it is not an integer 1..7.
+	 *
+	 * @spec openspec/specs/flow-business-timers/spec.md#requirement-business-time-is-measured-against-one-resolvable-working-calendar
 	 */
 	private function validWeekday(mixed $weekday): int {
 		if (is_int($weekday) === false || $weekday < 1 || $weekday > 7) {
@@ -178,6 +194,8 @@ final class WorkingCalendarClockFields {
 	 * @param mixed $value The declared value.
 	 *
 	 * @return boolean True when absent.
+	 *
+	 * @spec openspec/specs/flow-business-timers/spec.md#requirement-business-time-is-measured-against-one-resolvable-working-calendar
 	 */
 	private static function isBlank(mixed $value): bool {
 		return $value === null || (is_string($value) === true && trim($value) === '');
@@ -190,6 +208,8 @@ final class WorkingCalendarClockFields {
 	 * @param mixed $value The declared time.
 	 *
 	 * @return array<int, string>|null The regex groups, or null when malformed.
+	 *
+	 * @spec openspec/specs/flow-business-timers/spec.md#requirement-business-time-is-measured-against-one-resolvable-working-calendar
 	 */
 	private static function clockParts(mixed $value): ?array {
 		if (is_string($value) === false || preg_match('/^([01][0-9]|2[0-3]):([0-5][0-9])$/', trim($value), $parts) !== 1) {
@@ -205,6 +225,8 @@ final class WorkingCalendarClockFields {
 	 * @param mixed $value The declared value.
 	 *
 	 * @return string The scalar as a string, otherwise its type.
+	 *
+	 * @spec openspec/specs/flow-business-timers/spec.md#requirement-business-time-is-measured-against-one-resolvable-working-calendar
 	 */
 	private static function shown(mixed $value): string {
 		if (is_scalar($value) === true) {
