@@ -64,6 +64,9 @@ use ZipArchive;
  * @covers \OCA\OpenRegister\Files\Service\File\Pdf\PdfTextReplacer
  * @uses   \OCA\OpenRegister\Files\Service\File\MaskForm
  * @uses   \OCA\OpenRegister\Service\Settings\FileSettingsHandler
+ * @uses \OCA\OpenRegister\Service\Settings\ReviewDefaultSetting
+ * @uses \OCA\OpenRegister\Service\Settings\OpenAnonymiserPasswordStore
+ * @uses \OCA\OpenRegister\Service\Settings\AnonymisationSettingsForm
  * @uses   \OCA\OpenRegister\Db\EntityRelation
  * @uses   \OCA\OpenRegister\Files\Service\File\DocumentProcessingPlatform
  * @uses   \OCA\OpenRegister\Files\Service\File\DocumentRedactionServices

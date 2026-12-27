@@ -652,11 +652,21 @@ deptrac:
         - type: directory
           value: 'lib/Controller/Support/PersonalTokenGrantCallers[.]php$'
         - type: directory
+          value: 'lib/Controller/Support/PersonalTokenGrantCeilingCheck[.]php$'
+        - type: directory
           value: 'lib/Controller/Support/PersonalTokenGrantIssuing[.]php$'
+        - type: directory
+          value: 'lib/Controller/Support/PersonalTokenGrantPreviewer[.]php$'
         - type: directory
           value: 'lib/Controller/Support/PersonalTokenGrantPreviewing[.]php$'
         - type: directory
+          value: 'lib/Controller/Support/PersonalTokenGrantView[.]php$'
+        - type: directory
+          value: 'lib/Controller/Support/PersonalTokenGrantWriter[.]php$'
+        - type: directory
           value: 'lib/Controller/Support/PersonalTokenGrantsServices[.]php$'
+        - type: directory
+          value: 'lib/Controller/Support/PersonalTokenPasswordResolver[.]php$'
         - type: directory
           value: 'lib/Controller/Support/PrecompressedJson[.]php$'
         - type: directory
@@ -1525,6 +1535,8 @@ deptrac:
           value: 'lib/Service/Aggregation/BooleanFilterValues[.]php$'
         - type: directory
           value: 'lib/Service/Aggregation/CrossSchemaAggregationRun[.]php$'
+        - type: directory
+          value: 'lib/Service/Aggregation/FallbackRowValues[.]php$'
         - type: directory
           value: 'lib/Service/Aggregation/JoinedAggregation[.]php$'
         - type: directory
@@ -3608,6 +3620,8 @@ deptrac:
         - type: directory
           value: 'lib/Service/Rbac/RbacFallbacks[.]php$'
         - type: directory
+          value: 'lib/Service/Rbac/RbacHierarchyWiring[.]php$'
+        - type: directory
           value: 'lib/Service/Rbac/RbacRegistrar[.]php$'
         - type: directory
           value: 'lib/Service/Rbac/RbacRuleChecks[.]php$'
@@ -4086,6 +4100,8 @@ deptrac:
         - type: directory
           value: 'lib/Service/Sharing/AccessLinkTerms[.]php$'
         - type: directory
+          value: 'lib/Service/Sharing/AccessLinkTermsValidator[.]php$'
+        - type: directory
           value: 'lib/Service/Sharing/AccessLinkUsageInterface[.]php$'
         - type: directory
           value: 'lib/Service/Sharing/AccessLinkUseLog[.]php$'
@@ -4545,6 +4561,8 @@ deptrac:
           value: 'lib/Service/BulkJob/BulkJobReversal[.]php$'
         - type: directory
           value: 'lib/Service/BulkJob/BulkJobReversalInterface[.]php$'
+        - type: directory
+          value: 'lib/Service/BulkJob/BulkJobRules[.]php$'
         - type: directory
           value: 'lib/Service/BulkJob/BulkJobRunRecords[.]php$'
         - type: directory
@@ -5462,6 +5480,10 @@ deptrac:
         - type: directory
           value: 'lib/Controller/Support/PublicObjectExport[.]php$'
         - type: directory
+          value: 'lib/Controller/Support/RecordPdfDownload[.]php$'
+        - type: directory
+          value: 'lib/Controller/Support/RecordPdfFailures[.]php$'
+        - type: directory
           value: 'lib/Controller/Support/RecordTemplatesControllerServices[.]php$'
         - type: directory
           value: 'lib/Controller/Support/RepositoryCallFailure[.]php$'
@@ -5708,6 +5730,8 @@ deptrac:
         - type: directory
           value: 'lib/Service/Export/ExportCompletion[.]php$'
         - type: directory
+          value: 'lib/Service/Export/ExportFilters[.]php$'
+        - type: directory
           value: 'lib/Service/Export/ExportGate[.]php$'
         - type: directory
           value: 'lib/Service/Export/ExportGateInterface[.]php$'
@@ -5768,6 +5792,8 @@ deptrac:
         - type: directory
           value: 'lib/Service/Export/ExportValueRenderer[.]php$'
         - type: directory
+          value: 'lib/Service/Export/PdfReportHtml[.]php$'
+        - type: directory
           value: 'lib/Service/Export/ProfileExportRun[.]php$'
         - type: directory
           value: 'lib/Service/Export/ProfileProjection[.]php$'
@@ -5802,6 +5828,8 @@ deptrac:
         - type: directory
           value: 'lib/Service/Import/BaseHistoryWrite[.]php$'
         - type: directory
+          value: 'lib/Service/Import/BaseImportExecution[.]php$'
+        - type: directory
           value: 'lib/Service/Import/BaseImportExtras[.]php$'
         - type: directory
           value: 'lib/Service/Import/BaseImportFiles[.]php$'
@@ -5810,9 +5838,15 @@ deptrac:
         - type: directory
           value: 'lib/Service/Import/BaseImportOptions[.]php$'
         - type: directory
+          value: 'lib/Service/Import/BaseImportParts[.]php$'
+        - type: directory
           value: 'lib/Service/Import/BaseImportPass[.]php$'
         - type: directory
           value: 'lib/Service/Import/BaseImportPlanner[.]php$'
+        - type: directory
+          value: 'lib/Service/Import/BaseImportPostSteps[.]php$'
+        - type: directory
+          value: 'lib/Service/Import/BaseImportQueue[.]php$'
         - type: directory
           value: 'lib/Service/Import/BaseImportRollback[.]php$'
         - type: directory
@@ -5826,7 +5860,11 @@ deptrac:
         - type: directory
           value: 'lib/Service/Import/BaseImportWriters[.]php$'
         - type: directory
+          value: 'lib/Service/Import/BaseProposalOverrides[.]php$'
+        - type: directory
           value: 'lib/Service/Import/BaseSchemaProposer[.]php$'
+        - type: directory
+          value: 'lib/Service/Import/BaseSchemaWriter[.]php$'
         - type: directory
           value: 'lib/Service/Import/BaseSet[.]php$'
         - type: directory
@@ -5837,6 +5875,8 @@ deptrac:
           value: 'lib/Service/Import/BaseStagedImport[.]php$'
         - type: directory
           value: 'lib/Service/Import/BaseTable[.]php$'
+        - type: directory
+          value: 'lib/Service/Import/BaseTableImporter[.]php$'
         - type: directory
           value: 'lib/Service/Import/BaseTableStep[.]php$'
         - type: directory
@@ -6380,7 +6420,11 @@ deptrac:
         - type: directory
           value: 'lib/Service/Audit/AuditTombstoneLedgerInterface[.]php$'
         - type: directory
+          value: 'lib/Service/Audit/AuditTrailAttributionFactories[.]php$'
+        - type: directory
           value: 'lib/Service/Audit/AuditTrailCollaborators[.]php$'
+        - type: directory
+          value: 'lib/Service/Audit/AuditTrailContainerReads[.]php$'
         - type: directory
           value: 'lib/Service/Audit/AuditTrailExport[.]php$'
         - type: directory
@@ -6930,6 +6974,8 @@ deptrac:
         - type: directory
           value: 'lib/Listener/Registrar/IntegrationsListenerRegistrar[.]php$'
         - type: directory
+          value: 'lib/Listener/Registrar/IntegrationsWebhookListeners[.]php$'
+        - type: directory
           value: 'lib/Mcp/[^/]*$'
         - type: directory
           value: 'lib/Mcp/Attribute/[^/]*$'
@@ -7224,15 +7270,23 @@ deptrac:
         - type: directory
           value: 'lib/Files/Service/NoteChangeAnnouncing[.]php$'
         - type: directory
+          value: 'lib/Files/Service/NoteComments[.]php$'
+        - type: directory
+          value: 'lib/Files/Service/NoteContext[.]php$'
+        - type: directory
           value: 'lib/Files/Service/NoteExternalId[.]php$'
         - type: directory
           value: 'lib/Files/Service/NoteLockService[.]php$'
+        - type: directory
+          value: 'lib/Files/Service/NoteReading[.]php$'
         - type: directory
           value: 'lib/Files/Service/NoteReplies[.]php$'
         - type: directory
           value: 'lib/Files/Service/NoteService[.]php$'
         - type: directory
           value: 'lib/Files/Service/NoteSourceVersions[.]php$'
+        - type: directory
+          value: 'lib/Files/Service/NoteStore[.]php$'
         - type: directory
           value: 'lib/Files/Service/NoteSyncFields[.]php$'
         - type: directory
