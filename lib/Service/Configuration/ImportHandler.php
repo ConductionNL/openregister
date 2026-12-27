@@ -485,6 +485,13 @@ class ImportHandler {
 	private readonly FirstPassWrites $firstPass;
 
 	/**
+	 * Gives every seed another seed references its stored or fresh UUID.
+	 *
+	 * @var SeedReferenceTargets
+	 */
+	private readonly SeedReferenceTargets $seedReferenceTargets;
+
+	/**
 	 * Constructor for ImportHandler.
 	 *
 	 * @param RegisterSchemaCatalogInterface $catalog  The register, schema and magic-table mappers.
@@ -516,6 +523,7 @@ class ImportHandler {
 		$this->schemaShape = new ImportedSchemaShape(validator: $schemaSteps->shapeValidator, logger: $logger);
 		$this->rejectedSchemas = new RejectedSchemaReport(logger: $logger);
 		$this->firstPass = new FirstPassWrites();
+		$this->seedReferenceTargets = new SeedReferenceTargets(objectService: $services->objectService, logger: $logger);
 	}//end __construct()
 
 	/**
@@ -4628,84 +4636,18 @@ class ImportHandler {
 	 * @return array The data with target `@self.id` populated and `@ref:` tokens resolved.
 	 */
 	private function resolveSeedReferenceTokens(array $data, ?string $appId = null): array {
-		$objects = ($data['components']['objects'] ?? null);
-		$index = $this->seedReferenceIndex(objects: $objects);
-		if ($index === null) {
-			return $data;
-		}
+		return $this->seedReferenceTargets->resolve(
+			data: $data,
+			tableOf: function (array $seed) use ($appId): ?RegisterSchema {
+				[$register, $schema] = $this->resolveImportRegisterSchema(objectData: $seed, appId: $appId);
+				if ($register === null || $schema === null) {
+					return null;
+				}
 
-		$targetIds = $this->referenceTargetIds(targets: $this->referencedSeeds(objects: $objects, index: $index), appId: $appId);
-		foreach ($targetIds as $position => $uuid) {
-			$objects[$position]['@self']['id'] = $uuid;
-			$index->record(self: $objects[$position]['@self']);
-		}
-
-		$data['components']['objects'] = $index->replaceInObjects(objects: $objects);
-		return $data;
-	}//end resolveSeedReferenceTokens()
-
-	/**
-	 * The reference index of the listed seed objects, or null when there is nothing to resolve.
-	 *
-	 * Only genuine reference targets get a pre-resolved identity, and the
-	 * work is skipped entirely when no object references another.
-	 *
-	 * @param mixed $objects The raw `components.objects` list.
-	 *
-	 * @return SeedReferenceIndex|null The index, or null when the list is absent or references nothing.
-	 */
-	private function seedReferenceIndex(mixed $objects): ?SeedReferenceIndex {
-		if (is_array($objects) === false) {
-			return null;
-		}
-
-		$index = new SeedReferenceIndex(logger: $this->logger);
-		$index->collectFromObjects(objects: $objects);
-		if ($index->isEmpty() === true) {
-			return null;
-		}
-
-		return $index;
-	}//end seedReferenceIndex()
-
-	/**
-	 * The UUID each referenced seed target is stored under, by its position in the list.
-	 *
-	 * A target that resolves to no UUID is left out. The index is not read
-	 * here, so resolving every target before recording them gives the same
-	 * UUIDs, in the same order, as resolving and recording one by one.
-	 *
-	 * @param array       $targets The referenced seed objects, by position.
-	 * @param string|null $appId   The importing app, for the foreign-schema guard.
-	 *
-	 * @return array<int|string, mixed> The UUIDs, by position.
-	 */
-	private function referenceTargetIds(array $targets, ?string $appId): array {
-		$targetIds = [];
-		foreach ($targets as $position => $targetData) {
-			$uuid = $this->seedReferenceTargetUuid(targetData: $targetData, appId: $appId);
-			if ($uuid !== null) {
-				$targetIds[$position] = $uuid;
+				return new RegisterSchema(register: $register, schema: $schema);
 			}
-		}
-
-		return $targetIds;
-	}//end referenceTargetIds()
-
-	/**
-	 * The seed objects another seed refers to, under their list positions.
-	 *
-	 * @param array              $objects The seed objects.
-	 * @param SeedReferenceIndex $index   The references collected from them.
-	 *
-	 * @return array The referenced objects.
-	 */
-	private function referencedSeeds(array $objects, SeedReferenceIndex $index): array {
-		return array_filter(
-			$objects,
-			static fn (mixed $seed): bool => is_array($seed) === true && $index->isReferenced(self: $seed['@self'] ?? null) === true
 		);
-	}//end referencedSeeds()
+	}//end resolveSeedReferenceTokens()
 
 	/**
 	 * The check that keeps a seed out of another app's schema.
@@ -4717,56 +4659,6 @@ class ImportHandler {
 	private function seedSchemaCheck(?string $appId): ForeignSeedSchema {
 		return new ForeignSeedSchema(logger: $this->logger, appId: $appId);
 	}//end seedSchemaCheck()
-
-	/**
-	 * The UUID a referenced seed target is stored under.
-	 *
-	 * Prefers the UUID already persisted for its register+schema+slug, so
-	 * re-imports stay idempotent and references match the id the import loop
-	 * keeps on update; then an explicit seed id; then a freshly minted one.
-	 *
-	 * A target whose register or schema cannot be resolved is skipped by the
-	 * import loop and never stored, so it gets no UUID: a referrer would
-	 * otherwise point at an id that never exists, and the token is logged as
-	 * unresolved instead.
-	 *
-	 * @param array       $targetData The referenced seed object.
-	 * @param string|null $appId      The importing app, for the foreign-schema guard.
-	 *
-	 * @return mixed The UUID, or null when the target will not be stored.
-	 *
-	 * @spec openspec/specs/data-import-export/spec.md
-	 */
-	private function seedReferenceTargetUuid(array $targetData, ?string $appId): mixed {
-		[$registerObject, $schemaObject] = $this->resolveImportRegisterSchema(objectData: $targetData, appId: $appId);
-		if ($registerObject === null || $schemaObject === null) {
-			return null;
-		}
-
-		$table = new RegisterSchema(register: $registerObject, schema: $schemaObject);
-		$uuid = $this->findExistingSeedUuid(table: $table, slug: $targetData['@self']['slug']);
-		if (empty($uuid) === false) {
-			return $uuid;
-		}
-
-		return $this->declaredOrFreshSeedUuid(targetData: $targetData);
-	}//end seedReferenceTargetUuid()
-
-	/**
-	 * The id a seed declares, or a fresh one.
-	 *
-	 * @param array $targetData The seed object.
-	 *
-	 * @return mixed The UUID.
-	 */
-	private function declaredOrFreshSeedUuid(array $targetData): mixed {
-		$uuid = $targetData['@self']['id'] ?? null;
-		if (empty($uuid) === false) {
-			return $uuid;
-		}
-
-		return \Symfony\Component\Uid\Uuid::v4()->toRfc4122();
-	}//end declaredOrFreshSeedUuid()
 
 	/**
 	 * Resolve a seed object's `@self` register + schema slugs to their entities,
@@ -4872,82 +4764,6 @@ class ImportHandler {
 			return null;
 		}
 	}//end lookUpSeedSchema()
-
-	/**
-	 * Look up the UUID of an already-imported object with the given
-	 * register + schema + slug, so re-imports reuse the same identity.
-	 *
-	 * @param RegisterSchema $table The resolved register and schema.
-	 * @param string         $slug  The seed object slug.
-	 *
-	 * @return string|null The existing object UUID, or null when none exists.
-	 */
-	private function findExistingSeedUuid(RegisterSchema $table, string $slug): ?string {
-		try {
-			$results = $this->objectService->searchObjects(query: $this->seedSlugQuery(table: $table, slug: $slug), _rbac: false, _multitenancy: false);
-		} catch (\Throwable $e) {
-			return null;
-		}
-
-		if (is_array($results) === false || count($results) === 0) {
-			return null;
-		}
-
-		return $this->storedSeedUuid(existing: $results[0]);
-	}//end findExistingSeedUuid()
-
-	/**
-	 * The search for the one stored object with this register, schema and slug.
-	 *
-	 * @param RegisterSchema $table The resolved register and schema.
-	 * @param string         $slug  The seed object slug.
-	 *
-	 * @return array The search query.
-	 */
-	private function seedSlugQuery(RegisterSchema $table, string $slug): array {
-		return [
-			'@self' => [
-				'register' => (int)$table->register->getId(),
-				'schema' => (int)$table->schema->getId(),
-				'slug' => $slug,
-			],
-			'_limit' => 1,
-		];
-	}//end seedSlugQuery()
-
-	/**
-	 * The uuid of a stored seed found by findExistingSeedUuid().
-	 *
-	 * @param mixed $existing The first search result: an object entity or its serialised array.
-	 *
-	 * @return string|null The non-empty uuid, or null when it carries none.
-	 */
-	private function storedSeedUuid(mixed $existing): ?string {
-		if ($existing instanceof ObjectEntity) {
-			$existing = $existing->jsonSerialize();
-		}
-
-		if (is_array($existing) === false) {
-			return null;
-		}
-
-		return $this->nonEmptyUuid(uuid: $existing['@self']['id'] ?? $existing['id'] ?? null);
-	}//end storedSeedUuid()
-
-	/**
-	 * The uuid when it is a non-empty string.
-	 *
-	 * @param mixed $uuid The candidate uuid.
-	 *
-	 * @return string|null The uuid, or null.
-	 */
-	private function nonEmptyUuid(mixed $uuid): ?string {
-		if (is_string($uuid) === true && $uuid !== '') {
-			return $uuid;
-		}
-
-		return null;
-	}//end nonEmptyUuid()
 
 
 
