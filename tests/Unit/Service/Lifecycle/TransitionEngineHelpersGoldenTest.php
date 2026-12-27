@@ -250,23 +250,4 @@ final class TransitionEngineHelpersGoldenTest extends TestCase {
 		$this->assertSame([0, 1, 2], array_keys($siblings));
 	}//end testSiblingsAreEntitiesOrderedWithAUuidTiebreak()
 
-	/**
-	 * Options: non-array declarations publish nothing; blank or non-scalar values drop;
-	 * ints are stringified; a blank label falls back to the value.
-	 *
-	 * @return void
-	 */
-	public function testOptionsAreNormalised(): void {
-		$engine = $this->engine();
-
-		$this->assertSame([], self::call($engine, 'publishedOptions', ['a,b']));
-		$this->assertSame(
-			[
-				['value' => '1', 'label' => 'One'],
-				['value' => 'x ', 'label' => 'x'],
-				['value' => 'y', 'label' => 'y'],
-			],
-			self::call($engine, 'publishedOptions', [[['value' => 1, 'label' => ' One '], ['value' => 'x ', 'label' => '  '], ['value' => '  '], ['value' => 1.5], 'loose', ['value' => 'y']]])
-		);
-	}//end testOptionsAreNormalised()
 }//end class

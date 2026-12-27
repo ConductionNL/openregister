@@ -2637,6 +2637,7 @@ components:
       - ".*/lib/Service/Lifecycle/TransitionEngineServices[.]php"
       - ".*/lib/Service/Lifecycle/TransitionEventScope[.]php"
       - ".*/lib/Service/Lifecycle/TransitionInputPaths[.]php"
+      - ".*/lib/Service/Lifecycle/TransitionInputs[.]php"
       - ".*/lib/Service/Lifecycle/TransitionPayload[.]php"
       - ".*/lib/Service/Lifecycle/TransitionPlatform[.]php"
       - ".*/lib/Service/Lifecycle/TransitionRequest[.]php"
