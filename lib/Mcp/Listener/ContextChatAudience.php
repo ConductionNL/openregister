@@ -1,7 +1,13 @@
 <?php
 
 /**
- * Who may read an object that Context Chat would index.
+ * OpenRegister ContextChatAudience
+ *
+ * Decides whether an object is publicly readable, the living equivalent of the removed
+ * `@self.published` predicate (the `public` group granted `read` under the schema's
+ * currently-resolved authorization), and resolves the user ids Context Chat grants the
+ * object's content to: the object's readers, or every seen user for an open schema.
+ * Split out of ContextChatSubmissionListener, which submits and removes the content.
  *
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
@@ -13,9 +19,9 @@
  * @copyright 2026 Conduction B.V.
  * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
  *
- * @version GIT: <git_id>
- *
  * @link https://OpenRegister.app
+ *
+ * @spec openspec/specs/context-chat-provider/spec.md#requirement-only-opted-in-published-objects-are-submitted-to-context-chat
  */
 
 declare(strict_types=1);
@@ -33,16 +39,12 @@ use Psr\Log\LoggerInterface;
 use Throwable;
 
 /**
- * Resolves the reader list of a publicly readable object, fail-closed.
+ * The public-read predicate and the Context Chat audience of an object.
  *
- * An object is only offered to Context Chat when its schema lets the public
- * group read it. Its audience is the group-scoped reader list when the schema
- * names groups, else every user the instance has seen; Context Chat reads an
- * empty audience as "remove", so a broadcast object needs the full list.
- *
- * @spec openspec/specs/context-chat-provider/spec.md
+ * @spec openspec/specs/context-chat-provider/spec.md#requirement-only-opted-in-published-objects-are-submitted-to-context-chat
  */
-final class ContextChatAudience {
+class ContextChatAudience {
+
 	/**
 	 * Request-scoped cache of "seen" (logged in at least once) user ids,
 	 * used as the broadcast audience for a publicly-readable object whose
@@ -53,17 +55,35 @@ final class ContextChatAudience {
 	private ?array $seenUserIdsCache = null;
 
 	/**
+	 * User manager, for the broadcast-audience fallback.
+	 *
+	 * @var IUserManager
+	 */
+	private readonly IUserManager $userManager;
+
+	/**
+	 * Logger.
+	 *
+	 * @var LoggerInterface
+	 */
+	private readonly LoggerInterface $logger;
+
+	/**
 	 * Constructor.
 	 *
-	 * @param ObjectAccessInterface $permissionHandler The RBAC evaluator.
-	 * @param IUserManager          $userManager       Enumerates the seen users for a broadcast audience.
-	 * @param LoggerInterface       $logger            Logs a failed user enumeration.
+	 * @param ContextChatSubmissionServices $services          The listener's services: the user manager and logger are used.
+	 * @param ObjectAccessInterface         $permissionHandler RBAC evaluator (Core's object-access port).
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/context-chat-provider/spec.md#requirement-only-opted-in-published-objects-are-submitted-to-context-chat
 	 */
 	public function __construct(
+		ContextChatSubmissionServices $services,
 		private readonly ObjectAccessInterface $permissionHandler,
-		private readonly IUserManager $userManager,
-		private readonly LoggerInterface $logger,
 	) {
+		$this->userManager = $services->targets->userManager;
+		$this->logger      = $services->logger;
 	}//end __construct()
 
 	/**
@@ -80,7 +100,7 @@ final class ContextChatAudience {
 	 *
 	 * @spec openspec/specs/context-chat-provider/spec.md#requirement-only-opted-in-published-objects-are-submitted-to-context-chat
 	 */
-	public function publicReaders(ObjectEntity $object, Schema $schema): ?array {
+	public function forObject(ObjectEntity $object, Schema $schema): ?array {
 		if ($this->isPubliclyReadable(object: $object, schema: $schema) === false) {
 			return null;
 		}
@@ -96,7 +116,7 @@ final class ContextChatAudience {
 		}
 
 		return $this->allSeenUserIds();
-	}//end publicReaders()
+	}//end forObject()
 
 	/**
 	 * Whether the `public` group is granted `read` on this object under the schema's
@@ -158,13 +178,25 @@ final class ContextChatAudience {
 				}
 			);
 		} catch (Throwable $e) {
-			$this->logger->warning(
-				message: '[ContextChatSubmissionListener] Failed to enumerate seen users for broadcast audience',
-				context: ['file' => __FILE__, 'line' => __LINE__, 'error' => $e->getMessage()]
-			);
+			$this->logSeenUsersFailure(error: $e);
 		}
 
 		return $userIds;
 	}//end enumerateSeenUserIds()
 
+	/**
+	 * Log a failed enumeration of the seen users.
+	 *
+	 * @param Throwable $error Why the enumeration failed.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/context-chat-provider/spec.md
+	 */
+	private function logSeenUsersFailure(Throwable $error): void {
+		$this->logger->warning(
+			message: '[ContextChatSubmissionListener] Failed to enumerate seen users for broadcast audience',
+			context: ['file' => __FILE__, 'line' => __LINE__, 'error' => $error->getMessage()]
+		);
+	}//end logSeenUsersFailure()
 }//end class

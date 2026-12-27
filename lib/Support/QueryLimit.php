@@ -84,20 +84,14 @@ final class QueryLimit {
 	 * @spec openspec/specs/objects-crud/spec.md#requirement-limit-supports-an-explicit-unlimited-value
 	 */
 	public static function normalise(mixed $limit): ?int {
-		if ($limit === null || $limit === false) {
-			return null;
-		}
-
 		if (is_string($limit) === true) {
 			$limit = self::numericWord(limit: $limit);
-			if ($limit === null) {
-				return null;
-			}
 		}
 
-		if (is_bool($limit) === true) {
-			// `true` is not a row count either. It reaches here only from a
-			// caller that meant "yes, limit it" without saying to what.
+		// Null, a string that spells "no limit" or no number (now null), and
+		// either boolean are no row count. `true` reaches here only from a
+		// caller that meant "yes, limit it" without saying to what.
+		if ($limit === null || is_bool($limit) === true) {
 			return null;
 		}
 

@@ -324,22 +324,45 @@ class ClientCredentialsExchange {
 	 * @return string|null The secret-free reason, or null for an accepted exchange.
 	 */
 	private function refusal(int $status, mixed $decoded): ?string {
-		$error = '';
-		if (is_array($decoded) === true) {
-			$error = preg_replace('/[^a-z_]/', '', strtolower((string)($decoded['error'] ?? ''))) ?? '';
-		}
-
-		if ($status >= 200 && $status < 300 && $error === '') {
+		$error = self::errorCode(decoded: $decoded);
+		if ($error === '' && intdiv($status, 100) === 2) {
 			return null;
 		}
 
-		$reason = 'token endpoint refused the exchange (HTTP ' . $status;
-		if ($error !== '') {
-			$reason .= ', ' . $error;
+		return 'token endpoint refused the exchange (HTTP ' . $status . self::errorSuffix(error: $error) . ')';
+	}//end refusal()
+
+	/**
+	 * The `error` code of a decoded token response, reduced to lower-case letters and underscores.
+	 *
+	 * Only the OAuth error code is kept, never a description: the reason must stay free of secrets.
+	 *
+	 * @param mixed $decoded The decoded body.
+	 *
+	 * @return string The code, or an empty string when the body carries none.
+	 */
+	private static function errorCode(mixed $decoded): string {
+		if (is_array($decoded) === false) {
+			return '';
 		}
 
-		return $reason . ')';
-	}//end refusal()
+		return (preg_replace('/[^a-z_]/', '', strtolower((string)($decoded['error'] ?? ''))) ?? '');
+	}//end errorCode()
+
+	/**
+	 * The error code as it follows the status in a refusal, or nothing when there is none.
+	 *
+	 * @param string $error The error code.
+	 *
+	 * @return string The suffix.
+	 */
+	private static function errorSuffix(string $error): string {
+		if ($error === '') {
+			return '';
+		}
+
+		return ', ' . $error;
+	}//end errorSuffix()
 
 	/**
 	 * The cache key: one per credential, client, secret and endpoint, never the secret itself.

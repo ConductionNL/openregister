@@ -102,25 +102,34 @@ final class MappingTemplateEscapes {
 	 * @return array{0: string, 1: int, 2: string|null} The text, the next position and the closing of an opened block.
 	 */
 	private static function text(string $code, int $pos, string $pair): array {
-		if ($pair === '{{') {
-			return [$pair, $pos + 2, '}}'];
-		}
-
-		if ($pair === '{%') {
-			return [$pair, $pos + 2, '%}'];
+		$closings = ['{{' => '}}', '{%' => '%}'];
+		if (isset($closings[$pair]) === true) {
+			return [$pair, $pos + 2, $closings[$pair]];
 		}
 
 		if ($pair === '{#') {
-			$end = strpos($code, '#}', $pos + 2);
-			if ($end === false) {
-				return [substr($code, $pos), strlen($code), null];
-			}
-
-			return [substr($code, $pos, $end + 2 - $pos), $end + 2, null];
+			return self::comment(code: $code, pos: $pos);
 		}
 
 		return [$code[$pos], $pos + 1, null];
 	}//end text()
+
+	/**
+	 * A template comment from its opening up to and including its closing, or to the end when it never closes.
+	 *
+	 * @param string $code The template source.
+	 * @param int    $pos  The position of the comment's opening.
+	 *
+	 * @return array{0: string, 1: int, 2: null} The comment, the next position and no opened block.
+	 */
+	private static function comment(string $code, int $pos): array {
+		$end = strpos($code, '#}', $pos + 2);
+		if ($end === false) {
+			return [substr($code, $pos), strlen($code), null];
+		}
+
+		return [substr($code, $pos, $end + 2 - $pos), $end + 2, null];
+	}//end comment()
 
 	/**
 	 * One step through block code: a string opening, the block closing, or one character.

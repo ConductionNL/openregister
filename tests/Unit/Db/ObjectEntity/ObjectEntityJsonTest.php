@@ -78,6 +78,20 @@ class ObjectEntityJsonTest extends TestCase {
 		$this->assertNull($json['description']);
 	}//end testTheNameFallsBackToTheUuidAndTheDescriptionDoesNot()
 
+	public function testTheIdentityFieldsAreCopiedUnderTheirOwnNames(): void {
+		$fields = [
+			'uuid' => 'u-2', 'slug' => 'kadernota', 'name' => 'Kadernota', 'description' => 'De kadernota',
+			'summary' => 'Kort', 'image' => 'k.png', 'uri' => 'https://example.org/k', 'version' => '1.2.0',
+			'register' => '5', 'schema' => '7', 'schemaVersion' => '0.3.0',
+		];
+		$json = (new ObjectEntityJson())->metadata($fields);
+
+		$this->assertSame('u-2', $json['id']);
+		foreach (['slug', 'name', 'description', 'summary', 'image', 'uri', 'version', 'register', 'schema', 'schemaVersion'] as $name) {
+			$this->assertSame($fields[$name], $json[$name], $name);
+		}
+	}//end testTheIdentityFieldsAreCopiedUnderTheirOwnNames()
+
 	public function testDatesAreIso8601(): void {
 		$json = (new ObjectEntityJson())->metadata(['created' => new DateTime('2026-12-27T10:00:00+00:00')]);
 

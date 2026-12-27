@@ -132,7 +132,7 @@ class ContentReportMapper extends QBMapper implements ContentReportMapperInterfa
 
 		foreach (['status', 'organisation_id'] as $column) {
 			$value = ($query->filters[$column] ?? null);
-			if ($value !== null && $value !== '') {
+			if (in_array($value, [null, ''], true) === false) {
 				$qb->andWhere($qb->expr()->eq($column, $qb->createNamedParameter($value)));
 			}
 		}

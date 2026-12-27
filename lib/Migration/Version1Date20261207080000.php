@@ -62,19 +62,14 @@ class Version1Date20261207080000 extends TargetedMigrationStep {
 		}
 
 		$table   = $schema->getTable('openregister_calendar_links');
-		$changed = false;
-		foreach (self::COLUMNS as $column) {
-			if ($table->hasColumn($column) === false) {
-				$table->addColumn($column, Types::STRING, ['notnull' => false, 'length' => 255, 'default' => null]);
-				$changed = true;
-			}
+		$missing = array_filter(self::COLUMNS, fn (string $column): bool => $table->hasColumn($column) === false);
+		foreach ($missing as $column) {
+			$table->addColumn($column, Types::STRING, ['notnull' => false, 'length' => 255, 'default' => null]);
 		}
 
-		if ($changed === false) {
-			return $schema;
+		if ($missing !== []) {
+			$output->info('Added public_summary and public_location to openregister_calendar_links');
 		}
-
-		$output->info('Added public_summary and public_location to openregister_calendar_links');
 
 		return $schema;
 	}//end changeTargetedSchema()

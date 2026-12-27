@@ -17,7 +17,9 @@ namespace OCA\OpenRegister\Tests\Unit\Controller;
 
 use DateTime;
 use OCA\OpenRegister\Controller\ObjectsSharedWithMeController;
+use OCA\OpenRegister\Controller\Support\SharedWithMeRows;
 use OCA\OpenRegister\Db\MagicMapperInterface;
+use OCA\OpenRegister\Db\MagicMapper\MagicIdentifierFind;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\Schema;
@@ -102,13 +104,11 @@ final class ObjectsSharedWithMeControllerTest extends TestCase {
 
 		$objects = $this->createMock(MagicMapperInterface::class);
 		$objects->method('findMultipleAcrossAllMagicTables')->willReturn($located);
-		$objects->method('findAcrossAllSources')->willReturnCallback(
+		$objects->method('findAcross')->willReturnCallback(
 			function (
-				string|int $identifier,
-				bool $includeDeleted=false,
+				MagicIdentifierFind $find,
 				bool $_rbac=true,
-				bool $_multitenancy=true,
-				?int $registerIdScope=null
+				bool $_multitenancy=true
 			) use (
 				$readable,
 				$byUuid,
@@ -117,7 +117,8 @@ final class ObjectsSharedWithMeControllerTest extends TestCase {
 			): array {
 				$this->assertTrue($_rbac, 'The caller read must keep RBAC on.');
 				$this->assertTrue($_multitenancy, 'The caller read must keep the organisation boundary on.');
-				$this->assertSame(7, $registerIdScope);
+				$this->assertSame(7, $find->registerIdScope);
+				$identifier = $find->identifier;
 				if (in_array($identifier, $readable, true) === false) {
 					throw new DoesNotExistException('not readable');
 				}
@@ -130,7 +131,7 @@ final class ObjectsSharedWithMeControllerTest extends TestCase {
 			request: $request,
 			session: $session,
 			grants: $grants,
-			objects: $objects,
+			rows: new SharedWithMeRows(objects: $objects),
 			logger: $this->createMock(LoggerInterface::class)
 		);
 	}//end controller()
@@ -239,7 +240,7 @@ final class ObjectsSharedWithMeControllerTest extends TestCase {
 			request: $this->createMock(IRequest::class),
 			session: $session,
 			grants: $grants,
-			objects: $objects,
+			rows: new SharedWithMeRows(objects: $objects),
 			logger: $this->createMock(LoggerInterface::class)
 		))->index();
 

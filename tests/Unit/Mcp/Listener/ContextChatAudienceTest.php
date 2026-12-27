@@ -1,21 +1,12 @@
 <?php
 
 /**
- * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
+ * Unit tests for ContextChatAudience: the public-read predicate and the audience it resolves.
+ *
  * SPDX-License-Identifier: EUPL-1.2
+ * SPDX-FileCopyrightText: 2026 Conduction B.V.
  *
- * @category Test
- * @package  OCA\OpenRegister\Tests\Unit\Mcp\Listener
- *
- * @author    Conduction Development Team <info@conduction.nl>
- * @copyright 2026 Conduction B.V.
- * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
- *
- * @version GIT: <git-id>
- *
- * @link https://www.OpenRegister.app
- *
- * @spec openspec/specs/context-chat-provider/spec.md
+ * @spec openspec/specs/context-chat-provider/spec.md#requirement-only-opted-in-published-objects-are-submitted-to-context-chat
  */
 
 declare(strict_types=1);
@@ -25,93 +16,95 @@ namespace OCA\OpenRegister\Tests\Unit\Mcp\Listener;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Exception\AuthorizationUnresolvableException;
-use OCA\OpenRegister\Kernel\Contracts\Core\ObjectAccessInterface;
 use OCA\OpenRegister\Mcp\Listener\ContextChatAudience;
+use OCA\OpenRegister\Mcp\Listener\ContextChatSubmissionServices;
+use OCA\OpenRegister\Service\Object\PermissionHandler;
 use OCP\IUser;
 use OCP\IUserManager;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
-use Psr\Log\NullLogger;
+use Psr\Container\ContainerInterface;
+use Psr\Log\LoggerInterface;
+use RuntimeException;
+use OCA\OpenRegister\Db\SchemaMapper;
 
-/**
- * The audience of a publicly readable object, fail-closed.
- */
 class ContextChatAudienceTest extends TestCase {
 
-	/** @var ObjectAccessInterface&MockObject */
-	private ObjectAccessInterface $access;
+	private PermissionHandler&MockObject $permissionHandler;
 
-	/** @var IUserManager&MockObject */
-	private IUserManager $users;
+	private IUserManager&MockObject $userManager;
 
-	/**
-	 * Fresh mocks per test.
-	 *
-	 * @return void
-	 */
+	private LoggerInterface&MockObject $logger;
+
+	private ContextChatAudience $audience;
+
 	protected function setUp(): void {
-		$this->access = $this->createMock(ObjectAccessInterface::class);
-		$this->users  = $this->createMock(IUserManager::class);
-	}//end setUp()
+		parent::setUp();
 
-	/**
-	 * An unresolvable authorization, or an object the public may not read, has no audience.
-	 *
-	 * @return void
-	 */
-	public function testNoAudienceUnlessThePublicMayRead(): void {
-		$this->access->method('resolveAuthorization')->willThrowException(new AuthorizationUnresolvableException('broken rule'));
-		$this->assertNull($this->audience()->publicReaders(object: new ObjectEntity(), schema: new Schema()));
+		$this->permissionHandler = $this->createMock(PermissionHandler::class);
+		$this->userManager       = $this->createMock(IUserManager::class);
+		$this->logger            = $this->createMock(LoggerInterface::class);
+		$this->audience          = new ContextChatAudience(
+			services: new ContextChatSubmissionServices(
+				new \OCA\OpenRegister\Mcp\Listener\ContextChatTargets($this->createMock(ContainerInterface::class), $this->userManager),
+				$this->createMock(SchemaMapper::class),
+				$this->logger,
+			),
+			permissionHandler: $this->permissionHandler,
+		);
+	}
 
-		$this->setUp();
-		$this->access->method('resolveAuthorization')->willReturn(['read' => ['staff']]);
-		$this->access->method('hasGroupPermission')->willReturn(false);
-		$this->access->expects($this->never())->method('getReadableByUsers');
-		$this->assertNull($this->audience()->publicReaders(object: new ObjectEntity(), schema: new Schema()));
-	}//end testNoAudienceUnlessThePublicMayRead()
+	public function testAnObjectThePublicCannotReadHasNoAudience(): void {
+		$this->permissionHandler->method('resolveAuthorization')->willReturn(['read' => ['admin']]);
+		$this->permissionHandler->method('hasGroupPermission')->willReturn(false);
+		$this->permissionHandler->expects($this->never())->method('getReadableByUsers');
 
-	/**
-	 * A public object with named readers goes to those readers only.
-	 *
-	 * @return void
-	 */
-	public function testNamedReadersWin(): void {
-		$this->access->method('resolveAuthorization')->willReturn(['read' => ['public']]);
-		$this->access->method('hasGroupPermission')->willReturn(true);
-		$this->access->method('getReadableByUsers')->willReturn(['alice', 'bob']);
-		$this->users->expects($this->never())->method('callForSeenUsers');
+		$this->assertNull($this->audience->forObject(object: new ObjectEntity(), schema: new Schema()));
+	}
 
-		$this->assertSame(['alice', 'bob'], $this->audience()->publicReaders(object: new ObjectEntity(), schema: new Schema()));
-	}//end testNamedReadersWin()
+	public function testAnUnresolvableAuthorizationFailsClosed(): void {
+		$this->permissionHandler->method('resolveAuthorization')
+			->willThrowException(new AuthorizationUnresolvableException('unresolvable'));
+		$this->permissionHandler->expects($this->never())->method('hasGroupPermission');
 
-	/**
-	 * A broadcast object goes to every seen user, enumerated once per audience.
-	 *
-	 * @return void
-	 */
-	public function testABroadcastGoesToEverySeenUserOnce(): void {
-		$this->access->method('resolveAuthorization')->willReturn(null);
-		$this->access->method('hasGroupPermission')->willReturn(true);
-		$this->access->method('getReadableByUsers')->willReturn([]);
-		$this->users->expects($this->once())->method('callForSeenUsers')->willReturnCallback(function (callable $each): void {
-			foreach (['alice', 'carol'] as $uid) {
-				$user = $this->createMock(IUser::class);
-				$user->method('getUID')->willReturn($uid);
-				$each($user);
+		$this->assertNull($this->audience->forObject(object: new ObjectEntity(), schema: new Schema()));
+	}
+
+	public function testThePublicObjectsNamedReadersAreItsAudience(): void {
+		$this->permissionHandler->method('resolveAuthorization')->willReturn(['read' => ['public']]);
+		$this->permissionHandler->method('hasGroupPermission')->willReturn(true);
+		$this->permissionHandler->method('getReadableByUsers')->willReturn(['alice', 'bob']);
+		$this->userManager->expects($this->never())->method('callForSeenUsers');
+
+		$this->assertSame(['alice', 'bob'], $this->audience->forObject(object: new ObjectEntity(), schema: new Schema()));
+	}
+
+	public function testAnOpenSchemaFallsBackToEverySeenUserOnce(): void {
+		$this->permissionHandler->method('resolveAuthorization')->willReturn(['read' => ['public']]);
+		$this->permissionHandler->method('hasGroupPermission')->willReturn(true);
+		$this->permissionHandler->method('getReadableByUsers')->willReturn([]);
+		$this->userManager->expects($this->once())->method('callForSeenUsers')->willReturnCallback(
+			function (callable $callback): void {
+				foreach (['carol', 'dave'] as $uid) {
+					$user = $this->createMock(IUser::class);
+					$user->method('getUID')->willReturn($uid);
+					$callback($user);
+				}
 			}
-		});
+		);
 
-		$audience = $this->audience();
-		$this->assertSame(['alice', 'carol'], $audience->publicReaders(object: new ObjectEntity(), schema: new Schema()));
-		$this->assertSame(['alice', 'carol'], $audience->publicReaders(object: new ObjectEntity(), schema: new Schema()));
-	}//end testABroadcastGoesToEverySeenUserOnce()
+		$this->assertSame(['carol', 'dave'], $this->audience->forObject(object: new ObjectEntity(), schema: new Schema()));
+		// The second object reuses the cached list instead of enumerating the users again.
+		$this->assertSame(['carol', 'dave'], $this->audience->forObject(object: new ObjectEntity(), schema: new Schema()));
+	}
 
-	/**
-	 * The audience under test.
-	 *
-	 * @return ContextChatAudience
-	 */
-	private function audience(): ContextChatAudience {
-		return new ContextChatAudience(permissionHandler: $this->access, userManager: $this->users, logger: new NullLogger());
-	}//end audience()
-}//end class
+	public function testAFailingUserEnumerationGivesAnEmptyAudienceAndIsLogged(): void {
+		$this->permissionHandler->method('resolveAuthorization')->willReturn(['read' => ['public']]);
+		$this->permissionHandler->method('hasGroupPermission')->willReturn(true);
+		$this->permissionHandler->method('getReadableByUsers')->willReturn([]);
+		$this->userManager->method('callForSeenUsers')->willThrowException(new RuntimeException('database down'));
+		$this->logger->expects($this->once())->method('warning');
+
+		$this->assertSame([], $this->audience->forObject(object: new ObjectEntity(), schema: new Schema()));
+	}
+}

@@ -106,32 +106,59 @@ class MigrateNotificationSubscriptionsToUserConfig implements IRepairStep {
 	public function run(IOutput $output): void {
 		$output->info('[OpenRegister] Migrating legacy notification subscriptions to user-config...');
 
-		// Run-once guard: if the marker is set the migration already executed on a
-		// previous upgrade. Re-running would force enabled:true and re-enable
-		// overrides the user has since manually disabled (OPS-8).
 		$appConfig = $this->resolveAppConfig();
-		if ($this->alreadyDone(appConfig: $appConfig) === true) {
-			$output->info('[OpenRegister] Notification subscription migration already completed — skipping.');
-			return;
-		}
-
-		$rows = $this->rowsToMigrate(output: $output, appConfig: $appConfig);
+		$rows = $this->pendingRows(output: $output, appConfig: $appConfig);
 		if ($rows === null) {
 			return;
 		}
 
-		$prefs = $this->resolvePreferenceService();
-		$schemaMapper = $this->resolveSchemaMapper();
-		if ($prefs === null || $schemaMapper === null) {
-			$output->warning('[OpenRegister] Preference service / schema mapper unavailable — migration skipped.');
+		$migrated = $this->migrateWithServices(output: $output, rows: $rows);
+		if ($migrated === null) {
 			return;
 		}
-
-		$migrated = $this->migrateAll(run: new SubscriptionMigrationRun(prefs: $prefs, schemaMapper: $schemaMapper), rows: $rows);
 
 		$output->info(sprintf('[OpenRegister] Migrated %d notification subscription override(s).', $migrated));
 		$this->markDone(appConfig: $appConfig);
 	}//end run()
+
+	/**
+	 * The legacy rows still to migrate, or null when the run-once marker is set or nothing can be read.
+	 *
+	 * @param IOutput              $output    Migration output handle.
+	 * @param \OCP\IAppConfig|null $appConfig The app-config service, or null when unresolvable.
+	 *
+	 * @return array<int, array<string, mixed>>|null The rows, or null when the migration is skipped.
+	 */
+	private function pendingRows(IOutput $output, ?\OCP\IAppConfig $appConfig): ?array {
+		// Run-once guard: if the marker is set the migration already executed on a
+		// previous upgrade. Re-running would force enabled:true and re-enable
+		// overrides the user has since manually disabled (OPS-8).
+		if ($this->alreadyDone(appConfig: $appConfig) === true) {
+			$output->info('[OpenRegister] Notification subscription migration already completed — skipping.');
+			return null;
+		}
+
+		return $this->rowsToMigrate(output: $output, appConfig: $appConfig);
+	}//end pendingRows()
+
+	/**
+	 * Migrate the rows through the preference service and schema mapper.
+	 *
+	 * @param IOutput                          $output Migration output handle.
+	 * @param array<int, array<string, mixed>> $rows   The legacy subscription rows.
+	 *
+	 * @return int|null The overrides migrated, or null when a service is unavailable.
+	 */
+	private function migrateWithServices(IOutput $output, array $rows): ?int {
+		$prefs = $this->resolvePreferenceService();
+		$schemaMapper = $this->resolveSchemaMapper();
+		if ($prefs === null || $schemaMapper === null) {
+			$output->warning('[OpenRegister] Preference service / schema mapper unavailable — migration skipped.');
+			return null;
+		}
+
+		return $this->migrateAll(run: new SubscriptionMigrationRun(prefs: $prefs, schemaMapper: $schemaMapper), rows: $rows);
+	}//end migrateWithServices()
 
 	/**
 	 * Whether the run-once marker is set.
@@ -311,10 +338,7 @@ class MigrateNotificationSubscriptionsToUserConfig implements IRepairStep {
 		try {
 			return self::subscriptionRows(db: $db);
 		} catch (\Throwable $e) {
-			$this->logger->debug(
-				'[OpenRegister] MigrateNotificationSubscriptions could not read table — skipping',
-				['exception' => $e]
-			);
+			$this->logger->debug('[OpenRegister] MigrateNotificationSubscriptions could not read table — skipping', ['exception' => $e]);
 			return null;
 		}
 	}//end loadSubscriptionRows()

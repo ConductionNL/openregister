@@ -137,15 +137,11 @@ class ContextChatSubmissionListener implements IEventListener, ContextChatSubmis
 		ContextChatSubmissionServices $services,
 		ObjectAccessInterface $permissionHandler,
 	) {
-		$this->content = new ContextChatContentWriter(container: $services->container, logger: $services->logger);
+		$this->content = new ContextChatContentWriter(container: $services->targets->container, logger: $services->logger);
 		$this->schemaMapper = $services->schemaMapper;
 		$this->logger = $services->logger;
 		$this->events = new ContextChatEvents(deferral: $services->deferral);
-		$this->audience = new ContextChatAudience(
-			permissionHandler: $permissionHandler,
-			userManager: $services->userManager,
-			logger: $services->logger
-		);
+		$this->audience = new ContextChatAudience(services: $services, permissionHandler: $permissionHandler);
 	}//end __construct()
 
 	/**
@@ -285,7 +281,7 @@ class ContextChatSubmissionListener implements IEventListener, ContextChatSubmis
 	 * @spec openspec/specs/context-chat-provider/spec.md#requirement-only-opted-in-published-objects-are-submitted-to-context-chat
 	 */
 	private function submitToAudience(ObjectEntity $object, Schema $schema): bool {
-		$audience = $this->audience->publicReaders(object: $object, schema: $schema);
+		$audience = $this->audience->forObject(object: $object, schema: $schema);
 		if ($audience === null) {
 			// Not publicly readable: remove any previously-submitted content
 			// rather than resubmitting a now-depublished object.

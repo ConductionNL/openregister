@@ -23,7 +23,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Service\File;
 
 use GdImage;
-use OCA\OpenRegister\Kernel\Contracts\Core\ImageBurnerInterface;
+use OCA\OpenRegister\Kernel\Contracts\Files\ImageBurnerInterface;
 
 /**
  * Decodes with GD (or {@see TiffCodec} for TIFF), paints each region as an opaque fill into the pixel data
@@ -102,16 +102,29 @@ class ImageBurner implements ImageBurnerInterface {
 		imagealphablending($image, false);
 		$fill = imagecolorallocatealpha($image, 0, 0, 0, 0);
 		foreach ($regions as $region) {
-			if ($region->page !== null && $region->page !== 1) {
-				throw new ImageRegionNotBurnableException(fileName: $fileName, reason: 'a standalone image has no such page.', region: $region);
-			}
-
+			self::assertFirstPage(region: $region, fileName: $fileName);
 			$rect = $this->pixels(box: $region->box, width: $width, height: $height, format: $format);
 			imagefilledrectangle($image, $rect[0], $rect[1], $rect[2], $rect[3], $fill);
 		}
 
 		return $this->encode(image: $image, format: $format);
 	}//end burnRaster()
+
+	/**
+	 * Refuse a region that addresses a page other than the first of a standalone image.
+	 *
+	 * @param ImageRegion $region   The region.
+	 * @param string      $fileName The file, for messages.
+	 *
+	 * @return void
+	 *
+	 * @throws ImageRegionNotBurnableException When the region names another page.
+	 */
+	private static function assertFirstPage(ImageRegion $region, string $fileName): void {
+		if ($region->page !== null && $region->page !== 1) {
+			throw new ImageRegionNotBurnableException(fileName: $fileName, reason: 'a standalone image has no such page.', region: $region);
+		}
+	}//end assertFirstPage()
 
 	/**
 	 * Burn the regions into the page images of a PDF.

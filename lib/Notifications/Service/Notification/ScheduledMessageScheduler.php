@@ -57,14 +57,20 @@ class ScheduledMessageScheduler implements ScheduledMessagesInterface {
 	public const AUDIT_CANCELLED = 'message.cancelled';
 
 	/**
-	 * Constructor.
+	 * Accepts only a send moment in the future.
+	 *
+	 * @var ScheduledMessagePolicy
+	 */
+	private readonly ScheduledMessagePolicy $policy;
+
+	/**
+	 * Constructor. The policy holds no state, so the scheduler builds it itself.
 	 *
 	 * @param ScheduledMessageStoreInterface $store      The scheduled messages.
 	 * @param TimelineVisibilityService      $visibility Answers whether the caller holds `update` on an object.
 	 * @param ObjectAuditRecorderInterface   $auditTrail Writes on the bound object's audit trail.
 	 * @param IUserSession                   $session    The caller.
 	 * @param LoggerInterface                $logger     Logs an audit failure, which never fails the call.
-	 * @param ScheduledMessagePolicy         $policy     Accepts only a send moment in the future.
 	 */
 	public function __construct(
 		private readonly ScheduledMessageStoreInterface $store,
@@ -72,8 +78,8 @@ class ScheduledMessageScheduler implements ScheduledMessagesInterface {
 		private readonly ObjectAuditRecorderInterface $auditTrail,
 		private readonly IUserSession $session,
 		private readonly LoggerInterface $logger,
-		private readonly ScheduledMessagePolicy $policy = new ScheduledMessagePolicy(),
 	) {
+		$this->policy = new ScheduledMessagePolicy();
 	}//end __construct()
 
 	/**
@@ -213,14 +219,26 @@ class ScheduledMessageScheduler implements ScheduledMessagesInterface {
 			throw new ScheduledMessageRefusal(message: 'No such scheduled message on this object', status: 404);
 		}
 
-		$caller = $this->callerUid();
-		$isAuthor = ($caller !== null && $caller === ($row['author'] ?? null));
-		if ($isAuthor === false && $this->visibility->mayManage(object: $object) === false) {
+		if ($this->isAuthorOf(row: $row) === false && $this->visibility->mayManage(object: $object) === false) {
 			throw new ScheduledMessageRefusal(message: 'Only the author or a user who may update the object can cancel this message', status: 403);
 		}
 
 		return $row;
 	}//end cancellableRow()
+
+	/**
+	 * Whether the signed-in caller wrote the stored message.
+	 *
+	 * @param array<string, mixed> $row The stored row.
+	 *
+	 * @return bool False for an anonymous caller or a row without that author.
+	 *
+	 * @spec openspec/specs/integration-message-dispatch/spec.md#requirement-a-send-may-be-scheduled-and-bound-to-an-object
+	 */
+	private function isAuthorOf(array $row): bool {
+		$caller = $this->callerUid();
+		return $caller !== null && $caller === ($row['author'] ?? null);
+	}//end isAuthorOf()
 
 	/**
 	 * The stored state of a message, re-read after a lost compare-and-set.
