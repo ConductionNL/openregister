@@ -54,12 +54,6 @@ class AggregatePathsAskPermissionTest extends TestCase {
 
 
 
-		// GUARDED AT THE BOUNDARY, BY ITS ONLY CALLER. `aggregate()` here has
-		// exactly one call site, `AggregationRunner::run()`, which refuses an
-		// aggregate over a property the caller may not read before reaching it.
-		// A second gate here would be a second answer to one question.
-		'lib/Service/ObjectSource/DbalObjectSourceProvider.php' => 'guarded by its only caller, AggregationRunner',
-
 		// Delegate to a guarded path and compute nothing themselves. The gate
 		// belongs where the values are produced, not at every layer that passes
 		// a request along; repeating it would multiply the places it can drift.

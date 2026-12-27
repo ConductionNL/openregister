@@ -99,9 +99,9 @@ class QueryHandler implements QueryHandlerInterface {
 	/**
 	 * Render handler.
 	 *
-	 * @var RenderObject
+	 * @var RenderObjectInterface
 	 */
-	private readonly RenderObject $renderHandler;
+	private readonly RenderObjectInterface $renderHandler;
 
 	/**
 	 * App container.
