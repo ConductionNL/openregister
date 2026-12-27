@@ -93,6 +93,7 @@ When a schema declares `x-openregister-archival`, `ObjectService::deleteObject()
 - **THEN** the response SHALL be HTTP 403
 - **AND** the body SHALL be `{ error: "SCHEMA_ARCHIVAL_IMMUTABLE", schema: "call_log", operation: "delete", ... }`
 - **AND** the underlying row SHALL still exist in the magic table
+- @e2e exclude an HTTP refusal with no screen of its own; asserted by phpunit:Controller\ObjectsControllerArchivalRefusalTest::testARefusedArchivalDeleteAnswersItsStructuredBody (403 with `error: SCHEMA_ARCHIVAL_IMMUTABLE`, `schema: call_log`, `operation: delete`, a message and a hint) and Service\ObjectServiceDraftDeleteTest::testARecordOnAnArchivalSchemaIsStillRefused (the service refuses before the delete handler runs, so the row stays)
 
 #### Scenario: The retention job's deletes via the sweep flag pass through
 - **GIVEN** a `call_log` row whose `_created` is older than the matched rule's retention
