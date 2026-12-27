@@ -80,11 +80,29 @@ class CacheMetricsProvider implements IMetricsProvider {
 	 */
 	#[\Override]
 	public function metrics(): array {
+		$totals = $this->filledTotals();
+		if ($totals === null) {
+			return [];
+		}
+
+		return [
+			$this->counter(totals: $totals, outcome: 'hit'),
+			$this->counter(totals: $totals, outcome: 'miss'),
+		];
+	}//end metrics()
+
+	/**
+	 * The hit and miss totals of every known cache, zero-filled and sorted by
+	 * cache name; null when the store cannot be read (logged).
+	 *
+	 * @return array<string, array{hit: int, miss: int}>|null The totals, or null.
+	 */
+	private function filledTotals(): ?array {
 		try {
 			$totals = $this->store->cacheTotals();
 		} catch (Throwable $e) {
 			$this->logger->warning('[Observability] cache metrics unavailable: '.$e->getMessage());
-			return [];
+			return null;
 		}
 
 		foreach (self::CACHES as $cache) {
@@ -92,12 +110,8 @@ class CacheMetricsProvider implements IMetricsProvider {
 		}
 
 		ksort($totals);
-
-		return [
-			$this->counter(totals: $totals, outcome: 'hit'),
-			$this->counter(totals: $totals, outcome: 'miss'),
-		];
-	}//end metrics()
+		return $totals;
+	}//end filledTotals()
 
 	/**
 	 * One counter family over the caches, named and described by its outcome.

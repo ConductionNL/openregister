@@ -261,7 +261,7 @@ class FlowCodeTestController extends Controller {
 	 */
 	private function sampleItems(): ?array {
 		$items = $this->request->getParam('items', []);
-		if (is_array($items) === false || array_is_list($items) === false || count($items) > self::MAX_ITEMS) {
+		if ($this->isItemList(items: $items) === false) {
 			return null;
 		}
 
@@ -278,11 +278,22 @@ class FlowCodeTestController extends Controller {
 	}//end sampleItems()
 
 	/**
-	 * Whether a posted sample item is an object (an empty array or a keyed one), not a list or a scalar.
+	 * Whether the posted items are a list that is not longer than the limit.
 	 *
-	 * @param mixed $item The posted item.
+	 * @param mixed $items The posted items.
 	 *
-	 * @return bool True when the item can be a runner input.
+	 * @return bool
+	 */
+	private function isItemList(mixed $items): bool {
+		return is_array($items) === true && array_is_list($items) === true && count($items) <= self::MAX_ITEMS;
+	}//end isItemList()
+
+	/**
+	 * Whether a posted item is a JSON object: an associative array, or an empty one.
+	 *
+	 * @param mixed $item One posted item.
+	 *
+	 * @return bool
 	 */
 	private function isItemObject(mixed $item): bool {
 		return is_array($item) === true && ($item === [] || array_is_list($item) === false);

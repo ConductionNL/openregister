@@ -196,9 +196,8 @@ class MdtoBestandGenerator {
 	 * @return void
 	 */
 	private function addRepresents(DOMElement $parent, array $represents): void {
-		$this->writer->verwijzing(
-			parent: $parent,
-			name: 'isRepresentatieVan',
+		$this->writer->fillVerwijzing(
+			element: $this->writer->element(parent: $parent, name: 'isRepresentatieVan'),
 			verwijzing: new MdtoVerwijzing(
 				naam: $represents['naam'],
 				kenmerk: $represents['kenmerk'],
@@ -226,7 +225,7 @@ class MdtoBestandGenerator {
 			$label = substr($type, ($slash + 1));
 		}
 
-		$this->writer->begrip(parent: $parent, name: 'bestandsformaat', begrip: new MdtoBegrip(label: $label, list: self::MEDIA_TYPE_LIST, code: $type));
+		$this->writer->fillBegrip(element: $this->writer->element(parent: $parent, name: 'bestandsformaat'), begrip: new MdtoBegrip(label: $label, list: self::MEDIA_TYPE_LIST, code: $type));
 	}//end addFormat()
 
 	/**
@@ -242,9 +241,8 @@ class MdtoBestandGenerator {
 	private function addChecksum(DOMElement $parent, array $file): void {
 		$checksum = $this->writer->element(parent: $parent, name: 'checksum');
 
-		$this->writer->begrip(
-			parent: $checksum,
-			name: 'checksumAlgoritme',
+		$this->writer->fillBegrip(
+			element: $this->writer->element(parent: $checksum, name: 'checksumAlgoritme'),
 			begrip: new MdtoBegrip(label: self::CHECKSUM_ALGORITHM, list: self::CHECKSUM_ALGORITHM_LIST)
 		);
 		$this->writer->text(parent: $checksum, name: 'checksumWaarde', content: strtolower((string)$file['checksum']));
