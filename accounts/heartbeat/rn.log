@@ -377,3 +377,5 @@ pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=prese
 - 2026-12-27T06:05:34Z rn-3 run-end 33m reason:other: auto-mode refused the commit, push and PR of the integriq#5159 dashboard-http-datasource slice; 9 reviews approved stories:ConductionNL/integriq#5159
 2026-12-27T06:06:26Z rn-5 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
 2026-12-27T06:08:06Z rn-6 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
+- 2026-12-27T06:38:05Z rn-6 end ConductionNL/shillinq#4223 slice ApprovalThreshold in PR #4548; launchpad#4670 task 3 still waits for an E2E run
+- 2026-12-27T06:38:05Z rn-6 run-end 35m reason:other: review queue empty, coverage and carrier classes saturated; CI dispatch for launchpad#4670 ended cancelled stories:ConductionNL/shillinq#4223,ConductionNL/launchpad#4670
