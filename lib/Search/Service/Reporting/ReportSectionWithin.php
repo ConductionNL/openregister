@@ -164,11 +164,8 @@ final class ReportSectionWithin {
 			return null;
 		}
 
-		$named = null;
-		if (is_string($within) === true) {
-			$named = ($walk['byKey'][$within] ?? null);
-		}
-		if ($named === null || self::isGrouped(section: $walk['sections'][$named]) === false || self::isGrouped(section: $section) === false) {
+		$named = self::positionOfKey(walk: $walk, key: $within);
+		if (self::bothGrouped(walk: $walk, section: $section, named: $named) === false) {
 			$message = 'Section %d names `within` %s, which MUST be the key of another grouped section, and it MUST be grouped itself';
 			throw new InvalidArgumentException(sprintf($message, $position, (string)json_encode($within)));
 		}
@@ -177,6 +174,35 @@ final class ReportSectionWithin {
 
 		return $named;
 	}//end namedPosition()
+
+	/**
+	 * The position of the section a `within` names, or null when it names none.
+	 *
+	 * @param array{sections: array<int, array<string, mixed>>, byKey: array<string, int>} $walk The sections and their positions by key.
+	 * @param mixed                                                                         $key  The `within` value.
+	 *
+	 * @return int|null The named section's position.
+	 */
+	private static function positionOfKey(array $walk, mixed $key): ?int {
+		if (is_string($key) === false) {
+			return null;
+		}
+
+		return ($walk['byKey'][$key] ?? null);
+	}//end positionOfKey()
+
+	/**
+	 * Whether a section and the section it names are both grouped.
+	 *
+	 * @param array{sections: array<int, array<string, mixed>>, byKey: array<string, int>} $walk    The sections and their positions by key.
+	 * @param array<string, mixed>                                                        $section The section.
+	 * @param int|null                                                                    $named   The named section's position, null when none.
+	 *
+	 * @return bool
+	 */
+	private static function bothGrouped(array $walk, array $section, ?int $named): bool {
+		return $named !== null && self::isGrouped(section: $walk['sections'][$named]) === true && self::isGrouped(section: $section) === true;
+	}//end bothGrouped()
 
 	/**
 	 * Refuse a `within` section that also asks for a comparison or several years.
