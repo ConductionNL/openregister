@@ -64,12 +64,6 @@
       <code><![CDATA[$this->relationCache]]></code>
     </InvalidPropertyAssignmentValue>
   </file>
-  <file src="lib/Notifications/Service/Notification/SystemEntityObjectAdapter.php">
-    <ConstructorSignatureMismatch>
-      <code><![CDATA[public function __construct(Entity $entity, string $systemSlug) {]]></code>
-      <code><![CDATA[public function __construct(Entity $entity, string $systemSlug) {]]></code>
-    </ConstructorSignatureMismatch>
-  </file>
   <file src="lib/Files/Service/TextExtraction/SpreadsheetExtractor.php">
     <StringIncrement>
       <code><![CDATA[$col]]></code>
