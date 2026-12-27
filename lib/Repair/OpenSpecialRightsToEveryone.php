@@ -104,25 +104,68 @@ class OpenSpecialRightsToEveryone implements IRepairStep {
 			return;
 		}
 
-		$changed = 0;
-		$organisations = 0;
 		try {
-			foreach (OrganisationSpecialRightsInterface::OPEN_BY_DEFAULT as $right) {
-				$answer = $this->specialRights->openToEveryoneInEveryOrganisation(right: $right);
-				$changed += $answer['changed'];
-				$organisations = $answer['organisations'];
-			}
+			$totals = $this->openEveryRight();
 		} catch (Throwable $e) {
-			$this->logger->warning(
-				message: '[OpenSpecialRightsToEveryone] Could not open every special right; the next upgrade finishes it',
-				context: ['file' => __FILE__, 'line' => __LINE__, 'error' => $e->getMessage()]
-			);
-			$output->warning('Special rights were not opened in every organisation: ' . $e->getMessage());
+			$this->warnUnfinished(output: $output, error: $e);
 			return;
 		}
 
 		$this->appConfig->setValueBool('openregister', self::DONE_KEY, true);
+		$this->reportOpened(output: $output, changed: $totals['changed'], organisations: $totals['organisations']);
+	}//end run()
 
+	/**
+	 * Write `*` under every open-by-default special right, in every organisation.
+	 *
+	 * @return array{changed: int, organisations: int} Lists written and organisations seen.
+	 *
+	 * @throws Throwable When an organisation cannot be written; the caller keeps the step open.
+	 *
+	 * @spec openspec/specs/organisation-special-rights/spec.md
+	 */
+	private function openEveryRight(): array {
+		$changed = 0;
+		$organisations = 0;
+		foreach (OrganisationSpecialRightsInterface::OPEN_BY_DEFAULT as $right) {
+			$answer = $this->specialRights->openToEveryoneInEveryOrganisation(right: $right);
+			$changed += $answer['changed'];
+			$organisations = $answer['organisations'];
+		}
+
+		return ['changed' => $changed, 'organisations' => $organisations];
+	}//end openEveryRight()
+
+	/**
+	 * Log and show that the step stopped part-way, so the next upgrade finishes it.
+	 *
+	 * @param IOutput $output Migration output handle.
+	 * @param Throwable $error Why an organisation could not be written.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/organisation-special-rights/spec.md
+	 */
+	private function warnUnfinished(IOutput $output, Throwable $error): void {
+		$this->logger->warning(
+			message: '[OpenSpecialRightsToEveryone] Could not open every special right; the next upgrade finishes it',
+			context: ['file' => __FILE__, 'line' => __LINE__, 'error' => $error->getMessage()]
+		);
+		$output->warning('Special rights were not opened in every organisation: ' . $error->getMessage());
+	}//end warnUnfinished()
+
+	/**
+	 * Tell the administrator how many lists were opened and how to narrow them.
+	 *
+	 * @param IOutput $output Migration output handle.
+	 * @param int $changed Special right lists that got `*`.
+	 * @param int $organisations Organisations the step went through.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/organisation-special-rights/spec.md
+	 */
+	private function reportOpened(IOutput $output, int $changed, int $organisations): void {
 		$output->info(
 			sprintf(
 				'Wrote "*" (every signed-in user) under %d special right list(s) across %d organisation(s). '
@@ -131,5 +174,5 @@ class OpenSpecialRightsToEveryone implements IRepairStep {
 				$organisations
 			)
 		);
-	}//end run()
+	}//end reportOpened()
 }//end class

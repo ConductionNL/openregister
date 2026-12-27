@@ -62,9 +62,9 @@ class WithholdRevealValuesFromRelations implements IRepairStep {
 	 * Constructor.
 	 *
 	 * @param MagicTableSelection $selection The magic tables.
-	 * @param IDBConnection       $db        The connection.
-	 * @param LoggerInterface     $logger    Logger.
-	 * @param RevealInterface     $reveal    Names the explicit-reveal properties of a schema.
+	 * @param IDBConnection $db The connection.
+	 * @param LoggerInterface $logger Logger.
+	 * @param RevealInterface $reveal Names the explicit-reveal properties of a schema.
 	 */
 	public function __construct(
 		private readonly MagicTableSelection $selection,
@@ -98,11 +98,7 @@ class WithholdRevealValuesFromRelations implements IRepairStep {
 	#[\Override]
 	public function run(IOutput $output): void {
 		try {
-			$schemas = array_filter(
-				$this->selection->schemas(schemaRef: null),
-				fn (Schema $schema): bool => $this->reveal::explicitProperties(schema: $schema) !== []
-			);
-			$tables = $this->selection->tables(registers: $this->selection->registers(registerRef: null), schemas: $schemas);
+			$tables = $this->tablesWithRevealProperties();
 		} catch (Throwable $e) {
 			$output->warning('Could not list the object tables: ' . $e->getMessage());
 			return;
@@ -110,19 +106,52 @@ class WithholdRevealValuesFromRelations implements IRepairStep {
 
 		$rewritten = 0;
 		foreach ($tables as $target) {
-			try {
-				$rewritten += $this->rebuildTable(target: $target);
-			} catch (Throwable $e) {
-				$this->logger->warning(
-					message: '[WithholdRevealValuesFromRelations] Skipped a table',
-					context: ['table' => $target->tableName, 'exception' => $e->getMessage()]
-				);
-				$output->warning($target->label() . ': skipped, ' . $e->getMessage());
-			}
+			$rewritten += $this->rebuildOrSkip(target: $target, output: $output);
 		}
 
 		$output->info(sprintf('Rebuilt the relations index of %d stored object(s).', $rewritten));
 	}//end run()
+
+	/**
+	 * The object tables whose schema declares a reveal property.
+	 *
+	 * @return MagicTableTarget[] The tables to rebuild.
+	 *
+	 * @throws Throwable When the registers, schemas or tables cannot be listed.
+	 *
+	 * @spec openspec/specs/authorization-rbac/spec.md
+	 */
+	private function tablesWithRevealProperties(): array {
+		$schemas = array_filter(
+			$this->selection->schemas(schemaRef: null),
+			fn (Schema $schema): bool => $this->reveal::explicitProperties(schema: $schema) !== []
+		);
+
+		return $this->selection->tables(registers: $this->selection->registers(registerRef: null), schemas: $schemas);
+	}//end tablesWithRevealProperties()
+
+	/**
+	 * Rebuild one table, or log and show why it was skipped.
+	 *
+	 * @param MagicTableTarget $target The table.
+	 * @param IOutput $output Upgrade output.
+	 *
+	 * @return int The rows written; 0 when the table was skipped.
+	 *
+	 * @spec openspec/specs/authorization-rbac/spec.md
+	 */
+	private function rebuildOrSkip(MagicTableTarget $target, IOutput $output): int {
+		try {
+			return $this->rebuildTable(target: $target);
+		} catch (Throwable $e) {
+			$this->logger->warning(
+				message: '[WithholdRevealValuesFromRelations] Skipped a table',
+				context: ['table' => $target->tableName, 'exception' => $e->getMessage()]
+			);
+			$output->warning($target->label() . ': skipped, ' . $e->getMessage());
+			return 0;
+		}
+	}//end rebuildOrSkip()
 
 	/**
 	 * Rebuild the relations index of one table, page by page.
@@ -163,7 +192,7 @@ class WithholdRevealValuesFromRelations implements IRepairStep {
 	/**
 	 * The string values a row holds in its explicit-reveal columns, nested values included.
 	 *
-	 * @param array        $row     The row.
+	 * @param array $row The row.
 	 * @param list<string> $columns The explicit-reveal column names.
 	 *
 	 * @return list<string> The values.
@@ -259,7 +288,7 @@ class WithholdRevealValuesFromRelations implements IRepairStep {
 	 * One page of whole rows that carry a relations index.
 	 *
 	 * @param string $tableName The magic table.
-	 * @param int    $afterId   The last id of the previous page.
+	 * @param int $afterId The last id of the previous page.
 	 *
 	 * @return list<array> The rows.
 	 *
@@ -285,8 +314,8 @@ class WithholdRevealValuesFromRelations implements IRepairStep {
 	 * Store a row's rebuilt relations index.
 	 *
 	 * @param string $tableName The magic table.
-	 * @param int    $rowId     The row id.
-	 * @param array  $relations The index.
+	 * @param int $rowId The row id.
+	 * @param array $relations The index.
 	 *
 	 * @return void
 	 *

@@ -58,9 +58,9 @@ class AdoptRegistersOfAMissingOrganisation implements IRepairStep {
 	/**
 	 * Constructor.
 	 *
-	 * @param IDBConnection   $db        Database connection.
-	 * @param IAppConfig      $appConfig App config holding the default organisation.
-	 * @param LoggerInterface $logger    Logger.
+	 * @param IDBConnection $db Database connection.
+	 * @param IAppConfig $appConfig App config holding the default organisation.
+	 * @param LoggerInterface $logger Logger.
 	 */
 	public function __construct(
 		private readonly IDBConnection $db,
@@ -94,29 +94,12 @@ class AdoptRegistersOfAMissingOrganisation implements IRepairStep {
 	#[\Override]
 	public function run(IOutput $output): void {
 		try {
-			if ($this->db->tableExists('openregister_organisations') === false) {
+			$default = $this->adoptingOrganisation();
+			if ($default === null) {
 				return;
 			}
 
-			$default = $this->appConfig->getValueString('openregister', 'defaultOrganisation', '');
-			if ($default === '' || $this->organisationExists(uuid: $default) === false) {
-				return;
-			}
-
-			$moved = [];
-			foreach (self::TABLES as $table) {
-				if ($this->db->tableExists($table) === true) {
-					$moved[$table] = $this->adopt(table: $table, organisation: $default);
-				}
-			}
-
-			$output->info(
-				sprintf(
-					'Missing organisation: %d registers and %d schemas moved to the default organisation.',
-					($moved['openregister_registers'] ?? 0),
-					($moved['openregister_schemas'] ?? 0)
-				)
-			);
+			$this->reportMoved(output: $output, moved: $this->adoptInEveryTable(organisation: $default));
 		} catch (Throwable $e) {
 			$this->logger->warning(
 				'[AdoptRegistersOfAMissingOrganisation] skipped: ' . $e->getMessage(),
@@ -124,6 +107,66 @@ class AdoptRegistersOfAMissingOrganisation implements IRepairStep {
 			);
 		}//end try
 	}//end run()
+
+	/**
+	 * The default organisation that adopts the rows, or null when there is none to adopt them.
+	 *
+	 * @return string|null The default organisation's UUID, or null when the step has nothing to do.
+	 *
+	 * @spec openspec/specs/saas-multi-tenant/spec.md
+	 */
+	private function adoptingOrganisation(): ?string {
+		if ($this->db->tableExists('openregister_organisations') === false) {
+			return null;
+		}
+
+		$default = $this->appConfig->getValueString('openregister', 'defaultOrganisation', '');
+		if ($default === '' || $this->organisationExists(uuid: $default) === false) {
+			return null;
+		}
+
+		return $default;
+	}//end adoptingOrganisation()
+
+	/**
+	 * Adopt the orphaned rows of every table that exists.
+	 *
+	 * @param string $organisation The default organisation's UUID.
+	 *
+	 * @return array<string, int> Rows changed, by table.
+	 *
+	 * @spec openspec/specs/saas-multi-tenant/spec.md
+	 */
+	private function adoptInEveryTable(string $organisation): array {
+		$moved = [];
+		foreach (self::TABLES as $table) {
+			if ($this->db->tableExists($table) === true) {
+				$moved[$table] = $this->adopt(table: $table, organisation: $organisation);
+			}
+		}
+
+		return $moved;
+	}//end adoptInEveryTable()
+
+	/**
+	 * Tell the administrator how many registers and schemas moved.
+	 *
+	 * @param IOutput $output Upgrade output.
+	 * @param array<string, int> $moved Rows changed, by table.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/saas-multi-tenant/spec.md
+	 */
+	private function reportMoved(IOutput $output, array $moved): void {
+		$output->info(
+			sprintf(
+				'Missing organisation: %d registers and %d schemas moved to the default organisation.',
+				($moved['openregister_registers'] ?? 0),
+				($moved['openregister_schemas'] ?? 0)
+			)
+		);
+	}//end reportMoved()
 
 	/**
 	 * Whether an organisation row with this UUID exists.
@@ -140,7 +183,7 @@ class AdoptRegistersOfAMissingOrganisation implements IRepairStep {
 			->setMaxResults(1);
 
 		$result = $qb->executeQuery();
-		$found  = $result->fetchOne();
+		$found = $result->fetchOne();
 		$result->closeCursor();
 
 		return $found !== false;
@@ -149,7 +192,7 @@ class AdoptRegistersOfAMissingOrganisation implements IRepairStep {
 	/**
 	 * Give the rows of one table whose organisation names no organisation the given one.
 	 *
-	 * @param string $table        The table.
+	 * @param string $table The table.
 	 * @param string $organisation The default organisation's UUID.
 	 *
 	 * @return int The number of rows changed.

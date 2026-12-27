@@ -100,9 +100,9 @@ class RechainAuditTrailForFlowAttribution implements IRepairStep {
 	/**
 	 * Constructor.
 	 *
-	 * @param IDBConnection         $db     Reads the audit rows to verify.
-	 * @param IAppConfig            $config Stores the verdict and the done-marker.
-	 * @param LoggerInterface       $logger Records the verdict in the log.
+	 * @param IDBConnection $db Reads the audit rows to verify.
+	 * @param IAppConfig $config Stores the verdict and the done-marker.
+	 * @param LoggerInterface $logger Records the verdict in the log.
 	 * @param AuditRechainInterface $hashes Performs the re-seal.
 	 */
 	public function __construct(
@@ -148,16 +148,41 @@ class RechainAuditTrailForFlowAttribution implements IRepairStep {
 		// "it ran but we do not know what it ran over" is strictly worse than
 		// "it has not run yet".
 		if ($this->recordVerdict(verdict: $verdict, output: $output) === false) {
-			$output->warning(
-				'REFUSING to re-chain: the pre-verification verdict could not be stored. '
-				. 'A re-chain that leaves no record of the chain state it replaced is not recoverable. '
-				. 'Fix app-config writes and re-run `occ maintenance:repair`.'
-			);
+			$this->refuseWithoutVerdict(output: $output);
 			return;
 		}
 
 		$this->reportVerdict(verdict: $verdict, output: $output);
+		$this->rechainUnderV2(output: $output);
+	}//end run()
 
+	/**
+	 * Say why the step refuses to re-chain when the verdict could not be stored.
+	 *
+	 * @param IOutput $output Progress output.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/audit-hash-chain/spec.md
+	 */
+	private function refuseWithoutVerdict(IOutput $output): void {
+		$output->warning(
+			'REFUSING to re-chain: the pre-verification verdict could not be stored. '
+			. 'A re-chain that leaves no record of the chain state it replaced is not recoverable. '
+			. 'Fix app-config writes and re-run `occ maintenance:repair`.'
+		);
+	}//end refuseWithoutVerdict()
+
+	/**
+	 * Re-seal every audit row under seed v2, mark the step done and say what it did.
+	 *
+	 * @param IOutput $output Progress output.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/audit-hash-chain/spec.md
+	 */
+	private function rechainUnderV2(IOutput $output): void {
 		$result = $this->hashes->rechainAll();
 
 		$this->config->setValueString('openregister', self::DONE_KEY, (new DateTime())->format('c'));
@@ -169,7 +194,7 @@ class RechainAuditTrailForFlowAttribution implements IRepairStep {
 				(int)($result['tombstonesPreserved'] ?? 0)
 			)
 		);
-	}//end run()
+	}//end rechainUnderV2()
 
 	/**
 	 * Say what the pre-check found, in the register an operator will actually read.
@@ -179,8 +204,8 @@ class RechainAuditTrailForFlowAttribution implements IRepairStep {
 	 * strand them. What must not happen is the re-seal going by unremarked,
 	 * because afterwards the break is no longer detectable.
 	 *
-	 * @param array   $verdict The pre-verification result.
-	 * @param IOutput $output  Progress output.
+	 * @param array $verdict The pre-verification result.
+	 * @param IOutput $output Progress output.
 	 *
 	 * @return void
 	 *
@@ -199,6 +224,20 @@ class RechainAuditTrailForFlowAttribution implements IRepairStep {
 			return;
 		}
 
+		$this->warnBrokenChain(verdict: $verdict, output: $output);
+	}//end reportVerdict()
+
+	/**
+	 * Warn that the chain did not verify under v1, and that the re-seal hides the break.
+	 *
+	 * @param array $verdict The pre-verification result of a broken chain.
+	 * @param IOutput $output Progress output.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/audit-hash-chain/spec.md
+	 */
+	private function warnBrokenChain(array $verdict, IOutput $output): void {
 		$output->warning(
 			sprintf(
 				'The audit chain did NOT verify under seed v1 before re-sealing '
@@ -211,7 +250,7 @@ class RechainAuditTrailForFlowAttribution implements IRepairStep {
 				self::VERDICT_KEY
 			)
 		);
-	}//end reportVerdict()
+	}//end warnBrokenChain()
 
 	/**
 	 * Walk the chain using the FROZEN v1 canonical form.
@@ -272,7 +311,7 @@ class RechainAuditTrailForFlowAttribution implements IRepairStep {
 	 * Verify one window of rows, stopping at the first break.
 	 *
 	 * @param array<int, array<string, mixed>> $rows The raw rows.
-	 * @param V1ChainVerificationRun           $walk The walk so far.
+	 * @param V1ChainVerificationRun $walk The walk so far.
 	 *
 	 * @return void
 	 *
@@ -289,7 +328,7 @@ class RechainAuditTrailForFlowAttribution implements IRepairStep {
 	/**
 	 * Verify one row's link under v1; unsealed rows and tombstones carry the chain.
 	 *
-	 * @param array<string, mixed>   $row  The raw row.
+	 * @param array<string, mixed> $row The raw row.
 	 * @param V1ChainVerificationRun $walk The walk so far.
 	 *
 	 * @return boolean False when the row breaks the chain.
@@ -327,8 +366,8 @@ class RechainAuditTrailForFlowAttribution implements IRepairStep {
 	 * An unsealed row (null or empty hash) keeps the previous link; a declared
 	 * tombstone's stored hash becomes the link without re-deriving its blanked content.
 	 *
-	 * @param AuditTrail             $entity The hydrated row.
-	 * @param V1ChainVerificationRun $walk   The walk so far.
+	 * @param AuditTrail $entity The hydrated row.
+	 * @param V1ChainVerificationRun $walk The walk so far.
 	 *
 	 * @return boolean True when the row was carried and needs no hash check.
 	 *
@@ -393,8 +432,8 @@ class RechainAuditTrailForFlowAttribution implements IRepairStep {
 	 * not throwing — a config backend that silently drops a write would
 	 * otherwise report success and leave no record at all.
 	 *
-	 * @param array   $verdict The pre-verification result.
-	 * @param IOutput $output  Progress output.
+	 * @param array $verdict The pre-verification result.
+	 * @param IOutput $output Progress output.
 	 *
 	 * @return boolean True when the verdict is durably stored.
 	 *
@@ -436,8 +475,8 @@ class RechainAuditTrailForFlowAttribution implements IRepairStep {
 	/**
 	 * Write the verdict payload to the app config and read it back.
 	 *
-	 * @param string  $payload The JSON verdict.
-	 * @param IOutput $output  Progress output.
+	 * @param string $payload The JSON verdict.
+	 * @param IOutput $output Progress output.
 	 *
 	 * @return boolean True when the stored value reads back as the payload.
 	 *
