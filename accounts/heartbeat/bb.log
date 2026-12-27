@@ -727,11 +727,17 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 2026-12-27T10:57:27Z bb-7 end ConductionNL/buildiq#2604 draft PR #2705: app-chrome foldout test fixed; most failures were the first-run wizard (.github#1277); flow-binding test still open
 - 2026-12-27T10:57:27Z bb-7 run-end 32m reason:other: about 45 minutes used, story continues next run stories:ConductionNL/portaliq#5269,ConductionNL/buildiq#2604
 2026-12-27T10:31:43Z bb-8 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-27T10:48:06Z bb-5 end ConductionNL/pipelinq#5946 slices PR 6073 (export lock) and 6074 (CallbackService logger) into feature/refactoring; reviews: decidiq#3269 approve, portaliq#5404 fixed (conflict, versions), portaliq#5397 approve, portaliq#5384 approve, shillinq#4420 fixed (conflict), pipelinq#5693 approve, shillinq#4575 approve, decidiq#3417 approve, decidiq#3420 approve
+- 2026-12-27T10:48:06Z bb-5 run-end 37m reason:queue-empty-and-time-used stories:ConductionNL/pipelinq#5946,ConductionNL/pipelinq#6039,ConductionNL/portaliq#5269
+2026-12-27T10:51:00Z bb-2 start
+pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-27T10:43:14Z bb-1 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 - 2026-12-27T11:11:14Z bb-1 end larpinq#1453,stackiq#3027,buildiq#2605,pipelinq#5603/5604 14 slice PRs (larpinq #1512-1517, stackiq #3266-3267, buildiq #2707-2708, pipelinq #6093-6096), 1 review (pipelinq#6068 approved), story pipelinq#6095 drafted
 - 2026-12-27T11:11:14Z bb-1 run-end 38m reason:other: a buildiq slice (business-rules-engine PR) was stopped by the session safety check after two repeats; the rest done stories:ConductionNL/larpinq#1453,ConductionNL/stackiq#3027,ConductionNL/buildiq#2605,ConductionNL/pipelinq#5603,ConductionNL/pipelinq#5604
 2026-12-27T10:48:06Z bb-5 end ConductionNL/pipelinq#5946 slices PR 6073 (export lock) and 6074 (CallbackService logger) into feature/refactoring; reviews: decidiq#3269 approve, portaliq#5404 fixed (conflict, versions), portaliq#5397 approve, portaliq#5384 approve, shillinq#4420 fixed (conflict), pipelinq#5693 approve, shillinq#4575 approve, decidiq#3417 approve, decidiq#3420 approve
 - 2026-12-27T10:48:06Z bb-5 run-end 37m reason:queue-empty-and-time-used stories:ConductionNL/pipelinq#5946,ConductionNL/pipelinq#6039,ConductionNL/portaliq#5269
+2026-12-27T11:06:42Z bb-8 end ConductionNL/openregister#16984 HandoffService 44->24 methods (#18660), WatcherService 38->33 (#18690); reviewed pipelinq#6084, shillinq#4579, openregister#18654, pipelinq#6078, openregister#18661 (all approved)
+- 2026-12-27T11:06:42Z bb-8 run-end 41m reason:other: 45-minute budget nearly used, review queue had only claimed PRs left stories:ConductionNL/openregister#16984
 2026-12-27T10:51:00Z bb-2 start
 pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-27T10:43:14Z bb-1 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
@@ -754,6 +760,11 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 - 2026-12-27T11:15:46Z bb-3 end ConductionNL/openregister#16964 PR 18686 flowToMutate inlined
 - 2026-12-27T11:15:46Z bb-3 run-end 50m reason:other: one slice built, PR open for review stories:ConductionNL/openregister#16964
+2026-12-27T11:18:44Z bb-6 start
+pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-27T11:25:06Z bb-7 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-27T11:38:43Z bb-5 end ConductionNL/nextcloud-vue#3710 l10n 4.x peer: suite green on 3.4.1 and 4.0.0, PR #3713 opened ready (replaces draft #3711); reviewed pipelinq#6088 and shillinq#4578 (approved); portaliq#5269 hygiene (needs-ruben, unassigned)
+- 2026-12-27T11:38:43Z bb-5 run-end 33m reason:other: review queue empty, remaining coverage/refactor slices already covered by open PRs or too large for the time left; auto mode refused accepting openregister#18686 as bb-3 stories:ConductionNL/nextcloud-vue#3710
 2026-12-27T11:18:44Z bb-6 start
 pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-27T11:25:06Z bb-7 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL

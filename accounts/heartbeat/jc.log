@@ -801,4 +801,9 @@ pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present
 - 2026-12-27T11:17:56Z jc-4 run-end 37m reason:story-done-next-taken stories:ConductionNL/keepiq#2458,ConductionNL/buildiq#2605,ConductionNL/hermiq#2604
 2026-12-27T11:13:58Z jc-8 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-27T11:25:19Z jc-7 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-27T11:17:56Z jc-4 end ConductionNL/keepiq#2458 four coverage PRs (#2631 #2632 #2633) plus buildiq#2605 (#2706 #2709), hermiq#2604 (#2787); reviewed larpinq#1514 and #1515 (approved)
+- 2026-12-27T11:17:56Z jc-4 run-end 37m reason:story-done-next-taken stories:ConductionNL/keepiq#2458,ConductionNL/buildiq#2605,ConductionNL/hermiq#2604
+2026-12-27T11:13:58Z jc-8 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-27T11:25:19Z jc-7 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-27T11:32:32Z jc-2 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-27T11:38:57Z jc-3 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
