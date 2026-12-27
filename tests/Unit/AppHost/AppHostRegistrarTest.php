@@ -24,6 +24,7 @@ use OCA\OpenRegister\AppHost\Scheduling\ScheduleManifestLoaderInterface;
 use OCA\OpenRegister\AppHost\Scheduling\ScheduleManifestReader;
 use OCA\OpenRegister\AppHost\Service\RegisterDocumentLoader;
 use OCA\OpenRegister\AppHost\Service\RegisterDocumentLoaderInterface;
+use OCA\OpenRegister\Kernel\Contracts\Integrations\RegisterDocumentsInterface;
 use OCA\OpenRegister\Kernel\Contracts\AppContainerFinderInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\TwigFunctionsInstallerInterface;
 use OCA\OpenRegister\Kernel\Contracts\Integrations\OnDiskSchedulesInterface;
@@ -58,6 +59,7 @@ class AppHostRegistrarTest extends TestCase {
 				[OnDiskSchedulesInterface::class, ScheduleManifestLoader::class],
 				[ScheduleManifestReaderInterface::class, ScheduleManifestReader::class],
 				[RegisterDocumentLoaderInterface::class, RegisterDocumentLoader::class],
+				[RegisterDocumentsInterface::class, RegisterDocumentLoader::class],
 				[AppContainerFinderInterface::class, AppContainerLocator::class],
 				[MappingTwigInstallerInterface::class, MappingTwigInstaller::class],
 				[TwigFunctionsInstallerInterface::class, MappingTwigInstaller::class],
