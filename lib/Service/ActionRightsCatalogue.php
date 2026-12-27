@@ -81,30 +81,27 @@ class ActionRightsCatalogue implements ActionRightsCatalogueInterface {
 		$names      = array_unique(array_merge(array_keys($this->matrix->getMatrix()), array_keys($nodeRights)));
 		sort($names);
 
-		$actions = [];
-		foreach ($names as $name) {
-			$actions[] = $this->actionEntry(name: (string) $name, nodeRights: $nodeRights);
-		}
-
-		return $actions;
+		return array_map(static fn ($name): array => self::actionRow(name: (string) $name, nodeRights: $nodeRights), $names);
 	}//end actions()
 
 	/**
-	 * One action right: a node right's own description and node types, else the matrix description.
+	 * One action's row: its name, this app, its description and the node types it rules.
 	 *
-	 * @param string                                                           $name       The action right.
-	 * @param array<string, array{description?: string, nodeTypes?: array<int, string>}> $nodeRights The node rights by action.
+	 * @param string                                                                   $name       The action.
+	 * @param array<string, array{description: string, nodeTypes: array<int, string>}> $nodeRights The rights flow nodes declare, keyed by right.
 	 *
 	 * @return array{action: string, app: string, description: string, nodeTypes: array<int, string>}
+	 *
+	 * @spec openspec/specs/flow-engine/spec.md#requirement-the-action-rights-are-administered-and-published
 	 */
-	private function actionEntry(string $name, array $nodeRights): array {
+	private static function actionRow(string $name, array $nodeRights): array {
 		return [
 			'action' => $name,
 			'app' => self::APP,
 			'description' => ($nodeRights[$name]['description'] ?? (self::DESCRIPTIONS[$name] ?? '')),
 			'nodeTypes' => ($nodeRights[$name]['nodeTypes'] ?? []),
 		];
-	}//end actionEntry()
+	}//end actionRow()
 
 	/**
 	 * Every action right with the groups that hold it.

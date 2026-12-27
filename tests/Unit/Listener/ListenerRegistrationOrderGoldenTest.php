@@ -89,8 +89,11 @@ class ListenerRegistrationOrderGoldenTest extends TestCase {
 	 * registration (synced-notes: the `object.noteEdited` and `object.noteDeleted` triggers; 297 -> 298).
 	 * Then one CredentialSecretPurgeListenerInterface registration on ObjectDeletedEvent, right after
 	 * webhook delivery (credential-delete-purges-secret, 298 -> 299).
+	 * Then the UniqueConstraintListenerInterface alias moved from ListenerRegistrar's bindings into
+	 * CoreListenerRegistrar's unique-constraints slot, right before that listener's two registrations
+	 * (#16986: only Core names the listener class; count unchanged).
 	 */
-	private const SEQUENCE_SHA256 = 'c5c891fdf7c2162523e85629db194517bf5e69af113f2fe6c8e6d2ae6989fba8';
+	private const SEQUENCE_SHA256 = 'b919f819590ad20364508bdd3ac9cc376574e258c4792e161990c0e4d604faa1';
 
 	/**
 	 * The registration calls, in call order, with every argument.

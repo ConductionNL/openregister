@@ -21,14 +21,13 @@ namespace OCA\OpenRegister\Listener;
 
 use Closure;
 use OCA\OpenRegister\Db\Schema;
-use OCA\OpenRegister\Db\SchemaMapper\AdvisoryAnnotationChecks;
 use OCA\OpenRegister\Db\SchemaMapper\CalculationAnnotationCheck;
 use OCA\OpenRegister\Db\SchemaMapper\DiscardedAnnotations;
 use OCA\OpenRegister\Db\SchemaMapper\LifecycleAnnotationCheck;
 use Psr\Log\LoggerInterface;
 
 /**
- * The lifecycle, calculation and party annotation checks, each taking the schema and the discarded annotations.
+ * The lifecycle and calculation annotation checks, each taking the schema and the discarded annotations.
  *
  * @spec openspec/specs/runtime-schema-api/spec.md
  */
@@ -73,20 +72,4 @@ final class SchemaAnnotatedDeclarationChecks {
 			discarded: $discarded
 		))->check(schema: $schema);
 	}//end calculations()
-
-	/**
-	 * The advisory party annotation check.
-	 *
-	 * @return Closure
-	 *
-	 * @spec openspec/specs/party-model/spec.md#requirement-a-party-without-an-account-carries-its-own-fields-and-is-reachable-req-prm-002
-	 */
-	public function party(): Closure {
-		$logger = $this->logger;
-		$rule   = (new PartyAnnotationRule())->rule();
-		return static fn (Schema $schema, DiscardedAnnotations $discarded) => (new AdvisoryAnnotationChecks(
-			logger: $logger,
-			discarded: $discarded
-		))->checkContributed(schema: $schema, rule: $rule);
-	}//end party()
 }//end class

@@ -126,15 +126,27 @@ class GenericPreferencesController extends Controller {
 			return new JSONResponse(data: ['value' => null]);
 		}
 
+		$this->storeValue(user: $user, safeKey: $safeKey, value: $value);
+		return new JSONResponse(data: ['value' => $value]);
+	}//end setPreference()
+
+	/**
+	 * Store the user's value for a preference.
+	 *
+	 * @param IUser  $user    The current user.
+	 * @param string $safeKey The sanitised key.
+	 * @param string $value   The value to store.
+	 *
+	 * @return void
+	 */
+	private function storeValue(IUser $user, string $safeKey, string $value): void {
 		$this->config->setUserValue(
 			userId: $user->getUID(),
 			appName: $this->appName,
 			key: 'pref_' . $safeKey,
 			value: $value
 		);
-
-		return new JSONResponse(data: ['value' => $value]);
-	}//end setPreference()
+	}//end storeValue()
 
 	/**
 	 * The refusal of a preference call: 401 when anonymous, 400 on an invalid key.
