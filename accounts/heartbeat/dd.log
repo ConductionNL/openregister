@@ -1181,3 +1181,6 @@ pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present
 2026-12-27T00:08:19Z dd-3 end ConductionNL/openregister#16982 PR #17868: ImportActingUser + RegisterScopedSchemaIds out of ImportHandler (TooManyMethods 269 -> 257), claim released
 - 2026-12-27T00:08:19Z dd-3 run-end 40m reason:other: slice done and PR open, review queue taken by others, 45m used stories:ConductionNL/openregister#16982
 2026-12-27T00:13:58Z dd-1 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
+2026-12-27T00:14:46Z dd-4 end ConductionNL/openregister#16973 Y27 built in two slices: #17869 ready for review, #17871 draft on top of it
+- 2026-12-27T00:14:46Z dd-4 run-end 41m reason:other: under 5 minutes left after Y27 slice 2 stories:ConductionNL/openregister#16973
+2026-12-27T00:21:28Z dd-2 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL

@@ -587,3 +587,8 @@ pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=prese
 - 2026-12-27T00:08:14Z rc-3 run-end 30m reason:other: review queue empty, ready stories held by other workers or built and waiting on a laptop render, sandbox cannot run npm ci for launchpad stories:ConductionNL/decidiq#3243,ConductionNL/launchpad#4668
 2026-12-27T00:09:38Z rc-7 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
 2026-12-27T00:16:29Z rc-8 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
+- 2026-12-27T00:18:48Z rc-4 end ConductionNL/launchpad#4672 coverage slices #4792 #4795 #4796 #4798 (export-import schema version, never-built import scenarios, activity feed links)
+- 2026-12-27T00:18:48Z rc-4 end ConductionNL/shillinq#4222 coverage slices #4475 #4477 #4479 (ICP correction evidence, CPI indexation, SEPA CORE mandate)
+- 2026-12-27T00:18:48Z rc-4 end ConductionNL/pipelinq#5603 spec-link slices #5859 #5860 #5866 (callback management, lead assignment, deposit hold); accepted #5835
+- 2026-12-27T00:18:48Z rc-4 reviews approved shillinq#4433 portaliq#5413 versioniq#1261 stackiq#3167 openregister#17832
+- 2026-12-27T00:18:48Z rc-4 run-end 30m reason:other: ran the ladder (own PR accepted, reviews cleared, coverage slices) and stopped at about 30 minutes with the review queue empty stories:launchpad#4672,shillinq#4222,pipelinq#5603
