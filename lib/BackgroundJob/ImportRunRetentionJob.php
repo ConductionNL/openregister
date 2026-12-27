@@ -67,7 +67,7 @@ class ImportRunRetentionJob extends TimedJob {
 	 */
 	#[\Override]
 	protected function run($argument): void {
-		$pruned = $this->prune();
+		$pruned = $this->prunedRuns();
 		if ($pruned !== null && $pruned > 0) {
 			$this->logger->info(
 				'[ImportRunRetention] Pruned the row detail of '.$pruned.' import runs.',
@@ -77,11 +77,11 @@ class ImportRunRetentionJob extends TimedJob {
 	}//end run()
 
 	/**
-	 * Prune the expired import detail; null, logged, when the pass fails.
+	 * Prune the row detail of expired import runs; a failed pass is logged.
 	 *
-	 * @return integer|null How many runs lost their row detail, or null when the pass failed.
+	 * @return int|null How many runs were pruned; null when the pass failed.
 	 */
-	private function prune(): ?int {
+	private function prunedRuns(): ?int {
 		try {
 			return $this->retention->prune(now: new DateTimeImmutable('@'.$this->time->getTime()));
 		} catch (Throwable $e) {
@@ -91,5 +91,5 @@ class ImportRunRetentionJob extends TimedJob {
 			);
 			return null;
 		}
-	}//end prune()
+	}//end prunedRuns()
 }//end class
