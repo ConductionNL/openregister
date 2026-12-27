@@ -187,7 +187,25 @@ class LoadSheddingMiddleware extends Middleware {
 
 		$this->logger->info(sprintf('[LoadSheddingMiddleware] refused: %s breaker open, retry after %d seconds', $dependency, $retryAfter));
 
-		$problem = $this->problems->build(
+		$response = new JSONResponse(
+			data: $this->problemFor(dependency: $dependency, retryAfter: $retryAfter),
+			statusCode: Http::STATUS_SERVICE_UNAVAILABLE
+		);
+		$response->addHeader('Retry-After', (string) $retryAfter);
+		$response->addHeader('Content-Type', ProblemDetailsInterface::CONTENT_TYPE);
+		return $response;
+	}//end refusal()
+
+	/**
+	 * The problem document for a refused dependency class.
+	 *
+	 * @param string $dependency The dependency class.
+	 * @param int    $retryAfter The seconds to retry after.
+	 *
+	 * @return array<string, mixed> The problem document.
+	 */
+	private function problemFor(string $dependency, int $retryAfter): array {
+		return $this->problems->build(
 			new ProblemStatement(
 				status: Http::STATUS_SERVICE_UNAVAILABLE,
 				title: 'Dependency unavailable',
@@ -195,12 +213,7 @@ class LoadSheddingMiddleware extends Middleware {
 				extensions: ['dependency' => $dependency]
 			)
 		);
-
-		$response = new JSONResponse(data: $problem, statusCode: Http::STATUS_SERVICE_UNAVAILABLE);
-		$response->addHeader('Retry-After', (string) $retryAfter);
-		$response->addHeader('Content-Type', ProblemDetailsInterface::CONTENT_TYPE);
-		return $response;
-	}//end refusal()
+	}//end problemFor()
 
 	/**
 	 * The human sentence for a refused dependency class.
