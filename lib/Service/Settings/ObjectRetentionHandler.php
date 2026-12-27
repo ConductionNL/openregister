@@ -120,10 +120,12 @@ class ObjectRetentionHandler implements ArchivalSettingsInterface, RetentionSett
 	 *
 	 * @param IAppConfig $appConfig Configuration service.
 	 * @param OwnSettingsChangeRecorder|null $changeRecorder Records every save on the audit trail, and announces it.
+	 * @param GovernmentRetentionFloor|null $governmentFloor Refuses a soft-delete retention under ten years while government records exist.
 	 */
 	public function __construct(
 		IAppConfig $appConfig,
 		private readonly ?OwnSettingsChangeRecorder $changeRecorder = null,
+		private readonly ?GovernmentRetentionFloor $governmentFloor = null,
 	) {
 		$this->appConfig = $appConfig;
 	}//end __construct()
@@ -277,6 +279,7 @@ class ObjectRetentionHandler implements ArchivalSettingsInterface, RetentionSett
 	 * @return (int|mixed|true)[] Updated Retention configuration
 	 *
 	 * @throws \RuntimeException If Retention settings update fails
+	 * @throws RetentionBelowGovernmentFloorException When objectDeleteRetention is under ten years and a government record exists.
 	 *
 	 * @psalm-return array{objectArchiveRetention: 31536000000|mixed,
 	 *     objectDeleteRetention: 63072000000|mixed,
@@ -289,6 +292,8 @@ class ObjectRetentionHandler implements ArchivalSettingsInterface, RetentionSett
 	 * @spec openspec/specs/retention-management/spec.md#requirement-retention-settings-must-be-configurable-via-api
 	 */
 	public function updateRetentionSettingsOnly(array $retentionData): array {
+		// Outside the try: the refusal must reach the controller as itself, not as a RuntimeException.
+		$this->governmentFloor?->check(objectDeleteRetention: ($retentionData['objectDeleteRetention'] ?? null));
 		$beforeChange = $this->changeRecorder?->snapshot(keys: ['retention']);
 		try {
 			$retentionConfig = $this->overDefaults(defaults: self::RETENTION_DEFAULTS, values: $retentionData);

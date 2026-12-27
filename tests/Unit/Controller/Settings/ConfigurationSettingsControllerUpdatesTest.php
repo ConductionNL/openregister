@@ -35,6 +35,7 @@ use Exception;
 use OCA\OpenRegister\Controller\Settings\ConfigurationSettingsController;
 use OCA\OpenRegister\Controller\Support\ConfigurationSettingsControllerServices;
 use OCA\OpenRegister\Kernel\Contracts\AppSettingsInterface;
+use OCA\OpenRegister\Service\Settings\RetentionBelowGovernmentFloorException;
 use OCP\IRequest;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
@@ -133,4 +134,25 @@ class ConfigurationSettingsControllerUpdatesTest extends TestCase {
 		$this->assertSame(500, $response->getStatus());
 		$this->assertSame(['error' => 'Opslaan mislukt'], $response->getData());
 	}//end testAFailureAnswers500AndLogsTheAction()
+
+	/**
+	 * A retention under the government-record floor answers 400 with the reason, and is not logged as a failure.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/deletion-audit-trail/spec.md#scenario-government-records-enforce-minimum-retention
+	 */
+	public function testARetentionUnderTheGovernmentFloorAnswers400(): void {
+		$refusal = new RetentionBelowGovernmentFloorException('objectDeleteRetention must be at least ten years');
+		$settings = $this->createMock(AppSettingsInterface::class);
+		$settings->method('updateRetentionSettingsOnly')->willThrowException($refusal);
+
+		$logger = $this->createMock(LoggerInterface::class);
+		$logger->expects($this->never())->method('error');
+
+		$response = $this->controller($settings, $logger, ['objectDeleteRetention' => 283824000000])->updateRetentionSettings();
+
+		$this->assertSame(400, $response->getStatus());
+		$this->assertSame(['error' => 'objectDeleteRetention must be at least ten years'], $response->getData());
+	}//end testARetentionUnderTheGovernmentFloorAnswers400()
 }//end class
