@@ -149,26 +149,36 @@ class GraphQLService {
 		$this->guard->checkIntrospection(document: $document);
 		$complexity = $this->schema->complexityAnalyzer->analyze($document, $request->variables);
 
+		// Errors are already formatted by the GraphQL executor.
+		$output = $this->executed(request: $request, bounded: $bounded);
+		$output['extensions'] = ($output['extensions'] ?? []);
+		$output['extensions']['complexity'] = $this->complexityExtension(complexity: $complexity);
+		return $output;
+	}//end run()
+
+	/**
+	 * Execute the query in a fresh resolver context, under the budget when there is one.
+	 *
+	 * @param GraphQLRequest  $request The query, its variables and the operation name
+	 * @param BoundedRun|null $bounded The row and time budget, or null for an unbounded request
+	 *
+	 * @return array<string, mixed> The execution result
+	 */
+	private function executed(GraphQLRequest $request, ?BoundedRun $bounded): array {
 		$context = $this->contextFactory->create(schemaGenerator: $this->schema->schemaGenerator, operationName: $request->operationName);
 		if ($bounded !== null) {
 			$context[BoundedRun::CONTEXT_KEY] = $bounded;
 		}
 
-		$result = GraphQL::executeQuery(
+		return GraphQL::executeQuery(
 			$this->getSchema(),
 			$request->query,
 			null,
 			$context,
 			$request->variables,
 			$request->operationName,
-		);
-
-		// Errors are already formatted by the GraphQL executor.
-		$output = $result->toArray();
-		$output['extensions'] = ($output['extensions'] ?? []);
-		$output['extensions']['complexity'] = $this->complexityExtension(complexity: $complexity);
-		return $output;
-	}//end run()
+		)->toArray();
+	}//end executed()
 
 	/**
 	 * Shape the complexity analysis as the response extension.
@@ -198,21 +208,9 @@ class GraphQLService {
 	 * @spec openspec/specs/graphql-api/spec.md#requirement-graphql-must-log-operations-to-the-audit-trail
 	 */
 	private function internalError(\Exception $exception): array {
-		$this->logger->error(
-			'GraphQL execution error: ' . $exception->getMessage(),
-			[
-				'exception' => $exception,
-			]
-		);
+		$this->logger->error('GraphQL execution error: ' . $exception->getMessage(), ['exception' => $exception]);
 
-		return [
-			'errors' => [
-				[
-					'message' => 'Internal server error',
-					'extensions' => ['code' => 'INTERNAL_ERROR'],
-				],
-			],
-		];
+		return ['errors' => [['message' => 'Internal server error', 'extensions' => ['code' => 'INTERNAL_ERROR']]]];
 	}//end internalError()
 
 	/**
