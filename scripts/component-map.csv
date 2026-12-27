@@ -1992,6 +1992,7 @@ Search/Controller/Support/ViewEdits.php,53,Search,Search,Search/Controller/Suppo
 Search/Controller/Support/ViewPaging.php,30,Search,Search,Search/Controller/Support/ViewPaging.php,0,,Search
 Search/Controller/Support/ViewWrites.php,,Search,Search,Search/Controller/Support/ViewWrites.php,0,,Search
 Search/Controller/Support/ViewPatch.php,49,Search,Search,Search/Controller/Support/ViewPatch.php,0,,Search
+Search/Controller/Support/ViewStoreServices.php,30,Search,Search,Search/Controller/Support/ViewStoreServices.php,0,,Search
 Search/Controller/Support/ViewResponses.php,69,Search,Search,Search/Controller/Support/ViewResponses.php,0,,Search
 Search/Controller/Support/ViewWriteChecks.php,67,Search,Search,Search/Controller/Support/ViewWriteChecks.php,0,,Search
 Search/Controller/ViewsController.php,472,Search,Search,Search/Controller/ViewsController.php,0,,Search
