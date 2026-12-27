@@ -1595,12 +1595,32 @@ class MagicSearchHandler {
 	 * @spec openspec/specs/zoeken-filteren/spec.md
 	 */
 	private function applyRelatedRowFilters(TableFilterRun $run): void {
-		$query      = $run->query;
-		$registerId = $run->table->registerId;
+		$query = $run->query;
 		if (self::asksForRelatedRows(query: $query) === false) {
 			return;
 		}
 
+		$this->access->relatedRows->apply(
+			target: new RelatedRowFilterTarget(
+				qb: $run->qb,
+				register: self::relatedRowsRegister(registerId: $run->table->registerId),
+				organisationScopeFor: $this->relatedOrganisationScopes(query: $query)
+			),
+			query: $query,
+			schema: $run->table->schema
+		);
+	}//end applyRelatedRowFilters()
+
+	/**
+	 * The register a related-row filter looks the related schema up in; refused without one.
+	 *
+	 * @param int|null $registerId The table's register id, or null.
+	 *
+	 * @return Register The register.
+	 *
+	 * @throws InvalidArgumentException When the table names no register.
+	 */
+	private static function relatedRowsRegister(?int $registerId): Register {
 		if ($registerId === null) {
 			throw new InvalidArgumentException(
 				'A related-row filter needs to know which register to look the related schema up in. '
@@ -1608,16 +1628,8 @@ class MagicSearchHandler {
 			);
 		}
 
-		$this->access->relatedRows->apply(
-			target: new RelatedRowFilterTarget(
-				qb: $run->qb,
-				register: self::registerWithId(registerId: $registerId),
-				organisationScopeFor: $this->relatedOrganisationScopes(query: $query)
-			),
-			query: $query,
-			schema: $run->table->schema
-		);
-	}//end applyRelatedRowFilters()
+		return self::registerWithId(registerId: $registerId);
+	}//end relatedRowsRegister()
 
 	/**
 	 * Whether the query carries a related-row filter: `_related`, `_referenced` or `_ref`.
@@ -6013,18 +6025,7 @@ class MagicSearchHandler {
 		$param  = $qb->createNamedParameter($uuid);
 		$suffix = $qb->createNamedParameter(self::uriSuffixPattern(uuid: $uuid));
 		if ($this->isPostgresPlatform() === true) {
-			$qb->andWhere(
-				"(
-                (jsonb_typeof(t._relations) = 'array' AND (
-                    t._relations @> to_jsonb({$param}::text)
-                    OR EXISTS (SELECT 1 FROM jsonb_array_elements_text(t._relations) AS rel(v) WHERE rel.v LIKE {$suffix})
-                ))
-                OR
-                (jsonb_typeof(t._relations) = 'object' AND EXISTS (
-                    SELECT 1 FROM jsonb_each_text(t._relations) AS kv WHERE kv.value = {$param} OR kv.value LIKE {$suffix}
-                ))
-            )"
-			);
+			$qb->andWhere(self::postgresRelationsContain(param: $param, suffix: $suffix));
 			return;
 		}
 
@@ -6036,6 +6037,28 @@ class MagicSearchHandler {
 			"(JSON_SEARCH(t._relations, 'one', {$param}) IS NOT NULL OR JSON_SEARCH(t._relations, 'one', {$suffix}) IS NOT NULL)"
 		);
 	}//end applyRelationsContainsFilter()
+
+	/**
+	 * The PostgreSQL condition for `_relations` holding the uuid, or a reference ending in it,
+	 * whether the column is a JSON array or a JSON object.
+	 *
+	 * @param string $param  The named parameter for the uuid.
+	 * @param string $suffix The named parameter for the `%/<uuid>` pattern.
+	 *
+	 * @return string The WHERE condition.
+	 */
+	private static function postgresRelationsContain(string $param, string $suffix): string {
+		return "(
+                (jsonb_typeof(t._relations) = 'array' AND (
+                    t._relations @> to_jsonb({$param}::text)
+                    OR EXISTS (SELECT 1 FROM jsonb_array_elements_text(t._relations) AS rel(v) WHERE rel.v LIKE {$suffix})
+                ))
+                OR
+                (jsonb_typeof(t._relations) = 'object' AND EXISTS (
+                    SELECT 1 FROM jsonb_each_text(t._relations) AS kv WHERE kv.value = {$param} OR kv.value LIKE {$suffix}
+                ))
+            )";
+	}//end postgresRelationsContain()
 
 	/**
 	 * The LIKE pattern for a reference that ends in `/<uuid>`, the uuid's own wildcards escaped.
