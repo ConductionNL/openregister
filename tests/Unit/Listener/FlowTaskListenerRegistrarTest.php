@@ -48,6 +48,7 @@ use OCA\OpenRegister\Listener\UserTaskTerminalListener;
 use OCP\AppFramework\Bootstrap\IRegistrationContext;
 use OCP\User\Events\OutOfOfficeEndedEvent;
 use OCP\User\Events\OutOfOfficeStartedEvent;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -125,9 +126,7 @@ final class FlowTaskListenerRegistrarTest extends TestCase {
 		return $cases;
 	}
 
-	/**
-	 * @dataProvider expectedPairs
-	 */
+	#[DataProvider('expectedPairs')]
 	public function testTheListenerIsRegisteredForTheEvent(string $event, string $listener): void {
 		$this->assertContains([$event, $listener], $this->pairs);
 	}
