@@ -69,6 +69,8 @@ final class SchemaDeclarationChecksListener implements IEventListener {
 		foreach ($this->checks(event: $event) as $position => $check) {
 			$event->addAt(position: $position, check: $check);
 		}
+
+		$event->addContributedAt(position: SchemaDeclarationOrder::PARTY, rule: self::partyRule(), logger: $this->logger);
 	}//end handle()
 
 	/**
@@ -85,9 +87,7 @@ final class SchemaDeclarationChecksListener implements IEventListener {
 			SchemaDeclarationOrder::LIFECYCLE        => $annotated->lifecycle(),
 			SchemaDeclarationOrder::DECLARED_ACTIONS => $actions->check(event: $event),
 			SchemaDeclarationOrder::CALCULATIONS     => $annotated->calculations(),
-		] + (new SchemaStructuralDeclarationChecks(container: $this->container))->checks() + [
-			SchemaDeclarationOrder::PARTY => $annotated->party(),
-		];
+		] + (new SchemaStructuralDeclarationChecks(container: $this->container))->checks();
 	}//end checks()
 
 	/**

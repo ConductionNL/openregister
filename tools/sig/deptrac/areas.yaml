@@ -544,8 +544,6 @@ deptrac:
         - type: directory
           value: 'lib/Controller/Support/EntityChangesPage[.]php$'
         - type: directory
-          value: 'lib/Controller/Support/ExportRunFilters[.]php$'
-        - type: directory
           value: 'lib/Controller/Support/FormerSlugSignal[.]php$'
         - type: directory
           value: 'lib/Controller/Support/GdprRegisterAccess[.]php$'
@@ -5230,6 +5228,8 @@ deptrac:
         - type: directory
           value: 'lib/Service/Rules/ConditionRefusedException[.]php$'
         - type: directory
+          value: 'lib/Service/Rules/ConditionOperandReader[.]php$'
+        - type: directory
           value: 'lib/Service/Rules/ConditionTracer[.]php$'
         - type: directory
           value: 'lib/Service/Rules/ConditionTracerInterface[.]php$'
@@ -5475,6 +5475,8 @@ deptrac:
           value: 'lib/Controller/Support/ExportProfilesControllerServices[.]php$'
         - type: directory
           value: 'lib/Controller/Support/ExportRowCount[.]php$'
+        - type: directory
+          value: 'lib/Controller/Support/ExportRunFilters[.]php$'
         - type: directory
           value: 'lib/Controller/Support/ExportRunLog[.]php$'
         - type: directory
@@ -6613,6 +6615,8 @@ deptrac:
           value: 'lib/Service/Object/CorrectionServiceInterface[.]php$'
         - type: directory
           value: 'lib/Service/Object/CorrectionWrite[.]php$'
+        - type: directory
+          value: 'lib/Service/Quality/QualityAuditDefinitionCheck[.]php$'
         - type: directory
           value: 'lib/Service/Quality/QualityAuditEvaluator[.]php$'
         - type: directory
