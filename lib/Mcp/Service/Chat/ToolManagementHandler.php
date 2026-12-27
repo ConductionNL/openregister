@@ -123,21 +123,35 @@ class ToolManagementHandler {
 
 		// If selectedTools provided, filter enabled tools.
 		if (empty($selectedTools) === false) {
-			$enabledToolIds = array_intersect($enabledToolIds, $selectedTools);
-			$this->logger->info(
-				message: '[ToolManagementHandler] Filtering tools',
-				context: [
-					'file' => __FILE__,
-					'line' => __LINE__,
-					'agentTools' => count($agent->getTools()),
-					'selectedTools' => count($selectedTools),
-					'filteredTools' => count($enabledToolIds),
-				]
-			);
+			return $this->narrowedToSelection(enabled: $enabledToolIds, selected: $selectedTools);
 		}
 
 		return $enabledToolIds;
 	}//end enabledToolIds()
+
+	/**
+	 * The enabled tool ids that are also selected, logged with the counts before and after.
+	 *
+	 * @param array $enabled  The agent's enabled tool ids.
+	 * @param array $selected The selected tool UUIDs, not empty.
+	 *
+	 * @return array The tool ids in both, keyed as in the enabled list.
+	 */
+	private function narrowedToSelection(array $enabled, array $selected): array {
+		$narrowed = array_intersect($enabled, $selected);
+		$this->logger->info(
+			message: '[ToolManagementHandler] Filtering tools',
+			context: [
+				'file' => __FILE__,
+				'line' => __LINE__,
+				'agentTools' => count($enabled),
+				'selectedTools' => count($selected),
+				'filteredTools' => count($narrowed),
+			]
+		);
+
+		return $narrowed;
+	}//end narrowedToSelection()
 
 	/**
 	 * Load one tool for the agent, trying the raw and the legacy prefixed id.

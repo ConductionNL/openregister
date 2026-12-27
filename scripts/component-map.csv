@@ -2448,6 +2448,7 @@ Service/Credential/CredentialUpstreamException.php,6,Service,Integrations,Integr
 Service/Credential/DoriathApplicationRegistrar.php,111,Service,Platform,Platform/Service/Credential/DoriathApplicationRegistrar.php,2,,Integrations
 Service/Credential/DoriathCredentialStore.php,156,Service,Integrations,Integrations/Service/Credential/DoriathCredentialStore.php,0,,Integrations
 Service/Credential/GitHubAppInstallationTokens.php,367,Service,Integrations,Integrations/Service/Credential/GitHubAppInstallationTokens.php,0,,Integrations
+Service/Credential/HmacSecretMatch.php,,Service,,,,,Integrations
 Service/Credential/NextcloudVaultCredentialStore.php,47,Service,Integrations,Integrations/Service/Credential/NextcloudVaultCredentialStore.php,0,,Integrations
 Service/Credential/VaultBacklogMigrator.php,110,Service,Integrations,Integrations/Service/Credential/VaultBacklogMigrator.php,0,,Integrations
 Service/Credential/OAuth2AccountIdentity.php,68,Service,Integrations,Integrations/Service/Credential/OAuth2AccountIdentity.php,0,,Integrations
@@ -4602,7 +4603,7 @@ Db/Translation/LanguageCoverageCheck.php,,Db,,,,,Core
 Db/Translation/TranslationCoverageInterface.php,,Db,,,,,Core
 Db/Translation/TranslationRowsInterface.php,,Db,,,,,Core
 Db/TranslationBackfillScope.php,,Db,,,,,Core
-Db/TranslationEdit.php,,Db,,,,,Core
+Kernel/Contracts/Core/TranslationEdit.php,,Kernel,,,,,Core
 Db/TranslationFilter.php,,Db,,,,,Core
 Db/TranslationMapperInterface.php,,Db,,,,,Core
 Db/TranslationSlot.php,,Db,,,,,Kernel
@@ -4734,7 +4735,7 @@ Service/AvgRetentionPassInterface.php,,Service,,,,,Compliance
 Service/BookmarkLinkServiceInterface.php,,Service,,,,,Integrations
 Service/BookmarkSearch.php,,Service,,,,,Integrations
 Service/BulkActionRegistryInterface.php,,Service,,,,,Processes
-Service/BulkTranslationServiceInterface.php,,Service,,,,,Core
+Kernel/Contracts/Core/BulkTranslationServiceInterface.php,,Kernel,,,,,Core
 Service/CalculationRun.php,,Service,,,,,Configuration
 Service/CalendarEventKey.php,,Service,,,,,Integrations
 Service/CalendarLinkServiceInterface.php,,Service,,,,,Integrations
@@ -4830,7 +4831,7 @@ Service/MappingServiceInterface.php,,Service,,,,,Integrations
 Service/MappingTwigSandbox.php,,Service,,,,,Integrations
 Service/McpCatalogSummaries.php,,Service,,,,,Configuration
 Service/MdiIconSvg.php,,Service,,,,,Core
-Service/MdiIconSvgInterface.php,,Service,,,,,Core
+Kernel/Contracts/Core/MdiIconSvgInterface.php,,Kernel,,,,,Core
 Service/MigrationPackServiceInterface.php,,Service,,,,,Configuration
 Service/MigrationServiceInterface.php,,Service,,,,,Configuration
 Service/BlobStorageMigrationInterface.php,,Service,,,,,Configuration
@@ -5375,6 +5376,7 @@ Db/SchemaMapper/SchemaDeclarationChecksEvent.php,14,Db,,,0,,Core
 Db/SchemaMapper/SchemaDeclarationOrder.php,43,Db,,,0,,Kernel
 Service/Configuration/SeedReferenceResolver.php,,Service,,,,,Configuration
 Service/Configuration/ShippedSeedMemory.php,,Service,,,,,Configuration
+Service/Configuration/SeedImportLog.php,,Service,,,,,Configuration
 Service/Configuration/ListedObjectLookup.php,,Service,,,,,Configuration
 Service/Configuration/ExternalSeedTarget.php,,Service,,,,,Configuration
 Service/Configuration/AppSchemaBySlug.php,,Service,,,,,Configuration
@@ -6860,6 +6862,7 @@ Service/ObjectSource/SourceListShape.php,,Service,,,,,Integrations
 Service/SearchAnswerRows.php,,Service,,,,,Core
 Listener/GeneratedIdentifierIssuer.php,,Listener,,,,,Core
 Db/Schema/SchemaDocumentMemo.php,,Db,,,,,Kernel
+Controller/Support/RecordPdfRefusals.php,,Controller,,,,,Configuration
 Notifications/Service/Notification/NoteReach.php,,Notifications,,,,,Notifications
 Service/File/FilePublicShares.php,,Service,,,,,Files
 Service/File/FilePublicationGuard.php,,Service,,,,,Files
@@ -6871,4 +6874,5 @@ Db/Schema/EnabledAnnotation.php,,Db,,,,,Kernel
 Controller/Support/DsarCaseResponses.php,,Controller,,,,,Compliance
 Controller/Support/DsarCaseSeams.php,,Controller,,,,,Compliance
 Controller/Support/DsarNewCasePayload.php,,Controller,,,,,Compliance
+Service/Credential/CredentialMinting.php,,Service,,,,,Integrations
 Db/Schema/EnabledAnnotation.php,,Db,,,,,Kernel
