@@ -1384,3 +1384,10 @@ pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present
 - 2026-12-27T09:02:42Z dd-3 end reviews approved openregister#18385 #18280 #18098 #18127; the rest of the first 12 review-queue PRs were held by other workers
 - 2026-12-27T09:02:42Z dd-3 run-end 38m reason:other: review queue held by other workers, reviews posted stories:ConductionNL/openregister#18385,ConductionNL/openregister#18280,ConductionNL/openregister#18098,ConductionNL/openregister#18127
 2026-12-27T09:03:19Z dd-8 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-27T09:06:41Z dd-2 end ConductionNL/openregister#18252 reviews: approved #18212, #18296, #18288; FIXED #18252 (trait helper setHydrated was admitted as a field, renamed with a test)
+- 2026-12-27T09:06:41Z dd-2 run-end 46m reason:other: 45 minutes used on reviews stories:ConductionNL/openregister#18212,ConductionNL/openregister#18296,ConductionNL/openregister#18288,ConductionNL/openregister#18252
+2026-12-27T09:14:13Z dd-1 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-27T09:21:17Z dd-2 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-27T09:27:31Z dd-5 end reviews: approved openregister#18094 #18466 #18106 #18253 #18270 #18446 #18283 #18594
+- 2026-12-27T09:27:31Z dd-5 run-end 46m reason:other: time used, reviewed 8 PRs from the queue stories:ConductionNL/openregister#18094,ConductionNL/openregister#18466,ConductionNL/openregister#18106,ConductionNL/openregister#18253,ConductionNL/openregister#18270,ConductionNL/openregister#18446,ConductionNL/openregister#18283,ConductionNL/openregister#18594
+2026-12-27T09:28:21Z dd-3 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
