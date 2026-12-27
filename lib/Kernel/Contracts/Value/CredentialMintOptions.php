@@ -3,8 +3,8 @@
 /**
  * CredentialMintOptions — the optional half of a mint: allowed apps, secret, scope and organisation.
  *
- * @category Service
- * @package  OCA\OpenRegister\Service\Credential
+ * @category Contract
+ * @package  OCA\OpenRegister\Kernel\Contracts\Value
  *
  * @author    Conduction Development Team <info@conduction.nl>
  * @copyright 2026 Conduction B.V.
@@ -18,7 +18,7 @@
 
 declare(strict_types=1);
 
-namespace OCA\OpenRegister\Service\Credential;
+namespace OCA\OpenRegister\Kernel\Contracts\Value;
 
 use LogicException;
 use WeakMap;
