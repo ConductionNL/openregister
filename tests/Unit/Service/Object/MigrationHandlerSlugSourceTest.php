@@ -145,7 +145,7 @@ class MigrationHandlerSlugSourceTest extends TestCase {
 
 		$mapper = $this->createMock(MagicMapper::class);
 		$mapper->method('findMultiple')->willReturn([$object]);
-		$mapper->method('findInRegisterSchemaTable')->willReturn($object);
+		$mapper->method('findInTable')->willReturn($object);
 		$mapper->method('update')->willReturnCallback(
 			function (ObjectEntity $entity): ObjectEntity {
 				$this->updated[] = $entity;

@@ -1328,7 +1328,7 @@ class MagicSearchHandler {
 	 * Apply the SAME multitenancy + RBAC access-control filters used by the
 	 * list/search path to an arbitrary query builder.
 	 *
-	 * The single-object read path (MagicMapper::findInRegisterSchemaTable)
+	 * The single-object read path (MagicMapper::findInTable)
 	 * historically skipped org/RBAC filtering entirely, creating a cross-org
 	 * IDOR: a non-admin in org B could read an org-A object by id even though
 	 * the list path correctly hid it. This method exposes the search path's
