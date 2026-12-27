@@ -120,27 +120,14 @@ class RegisterNameReader {
 	 */
 	private function fromSchema(array $source): array {
 		$objectService = $this->container->get(ObjectOperationsInterface::class);
-		$found = $objectService->findAll(
-			config: [
-				'filters' => ['register' => $source['register'], 'schema' => $source['schema']],
-				'limit' => self::LIMIT,
-			],
-			_rbac: false,
-			_multitenancy: false
-		);
+		$config = [
+			'filters' => ['register' => $source['register'], 'schema' => $source['schema']],
+			'limit' => self::LIMIT,
+		];
 
 		$names = [];
-		foreach ($found as $entry) {
-			$data = $entry;
-			if ($entry instanceof ObjectEntity) {
-				$data = $entry->getObject();
-			}
-
-			$name = '';
-			if (is_array($data) === true) {
-				$name = trim((string) ($data[$source['nameProperty']] ?? ''));
-			}
-
+		foreach ($objectService->findAll(config: $config, _rbac: false, _multitenancy: false) as $entry) {
+			$name = $this->nameOf(entry: $entry, property: $source['nameProperty']);
 			if ($name !== '') {
 				$names[] = $name;
 			}
@@ -148,4 +135,25 @@ class RegisterNameReader {
 
 		return $names;
 	}//end fromSchema()
+
+	/**
+	 * The trimmed name one row carries in its name property; empty when it has none.
+	 *
+	 * @param mixed  $entry    An object entity or a plain row.
+	 * @param string $property The name property.
+	 *
+	 * @return string
+	 */
+	private function nameOf(mixed $entry, string $property): string {
+		$data = $entry;
+		if ($entry instanceof ObjectEntity) {
+			$data = $entry->getObject();
+		}
+
+		if (is_array($data) === false) {
+			return '';
+		}
+
+		return trim((string) ($data[$property] ?? ''));
+	}//end nameOf()
 }//end class
