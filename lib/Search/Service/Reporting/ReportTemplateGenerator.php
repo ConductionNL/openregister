@@ -106,6 +106,8 @@ class ReportTemplateGenerator {
 	 * @throws \RuntimeException When a section's register or schema does not exist.
 	 *
 	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-configurable-report-templates
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) ReportSectionWithin is a stateless helper over the template's sections; there is nothing to inject.
 	 */
 	public function generate(array $template, ReportPeriod $period, string $format): array {
 		$this->assertAudience(template: $template);
@@ -117,15 +119,15 @@ class ReportTemplateGenerator {
 		$byPosition = [];
 		$keys       = [];
 		$sets       = [];
-		foreach (ReportSectionWithin::computingOrder(sections: $sections) as $position) {
+		foreach (($within = new ReportSectionWithin())->computingOrder(sections: $sections) as $position) {
 			$section = $sections[$position];
 			$current = $this->resolvedSection(template: $template, section: $section, period: $period, sets: $sets);
 			if (is_string($section['within'] ?? null) === true) {
-				$current['data'] = ReportSectionWithin::limited(data: $current['data'], keys: ($keys[$section['within']] ?? []));
+				$current['data'] = $within->limited(data: $current['data'], keys: ($keys[$section['within']] ?? []));
 			}
 
 			if (is_string($section['key'] ?? null) === true) {
-				$keys[$section['key']] = ReportSectionWithin::keysOf(data: $current['data']);
+				$keys[$section['key']] = $within->keysOf(data: $current['data']);
 				$sets[$section['key']] = ['within' => count($keys[$section['key']]), 'groups' => count((array)($current['data']['groups'] ?? []))];
 			}
 
@@ -198,6 +200,8 @@ class ReportTemplateGenerator {
 	 * @return void
 	 *
 	 * @throws InvalidArgumentException When the section is malformed.
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) ReportMetricLevel::thresholds() is a stateless validator over its argument; there is nothing to inject.
 	 */
 	private function assertSection(mixed $section, int|string $index): void {
 		$type = '';

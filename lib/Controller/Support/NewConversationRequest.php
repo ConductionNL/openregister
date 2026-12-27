@@ -133,11 +133,11 @@ final class NewConversationRequest {
 	 *
 	 * @param array<string, mixed> $data    The request parameters
 	 * @param string               $userId  The current user
-	 * @param mixed                $agentId The agent id, or null
+	 * @param int|null             $agentId The agent id, or null
 	 *
 	 * @return mixed The title, or null
 	 */
-	private function titleFor(array $data, string $userId, mixed $agentId): mixed {
+	private function titleFor(array $data, string $userId, ?int $agentId): mixed {
 		$title = $data['title'] ?? null;
 		if ($title !== null || $agentId === null) {
 			return $title;

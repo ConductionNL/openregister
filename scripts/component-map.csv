@@ -6382,6 +6382,7 @@ Controller/Support/LinkedSourceActions.php,,Controller,,,,,Kernel
 Controller/Support/LinkedSourceResponses.php,,Controller,,,,,Kernel
 Service/Flow/FlowDraftPins.php,,Service,,,,,Processes
 Controller/FlowPinController.php,,Controller,,,,,Processes
+Controller/FlowRedeclareController.php,,Controller,,,,,Processes
 Kernel/Contracts/Core/RetainedAuditRowInterface.php,,Kernel,,,,,Core
 Db/ServiceAliases.php,,Db,,,,,Kernel
 Controller/Support/DraftTarget.php,,Controller,,,,,Core
@@ -6720,6 +6721,7 @@ Controller/Support/RegisterDescriptorControllerServices.php,,Controller,,,,,Conf
 Controller/Support/PreferencesControllerServices.php,,Controller,,,,,Configuration
 Controller/Support/PreferencesUserValues.php,,Controller,,,,,Kernel
 Controller/Support/PreferenceSlot.php,,Controller,,,,,Kernel
+Files/Controller/Support/ObjectFilesArchiveDownload.php,,Files,,,,,Files
 Controller/Support/ScopeCatalogue.php,,Controller,,,,,Core
 Search/Service/Reporting/JsonReportWriter.php,,Search,,,,,Search
 Search/Service/Reporting/ReportTemplateAudience.php,,Search,,,,,Search
