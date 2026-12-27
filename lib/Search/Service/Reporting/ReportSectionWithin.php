@@ -159,20 +159,53 @@ final class ReportSectionWithin {
 	 */
 	private static function namedPosition(array $walk, int $position): ?int {
 		$section = $walk['sections'][$position];
-		$within  = ($section['within'] ?? null);
-		if ($within === null) {
+		if (($section['within'] ?? null) === null) {
 			return null;
 		}
 
-		$named = null;
+		$named = self::groupedTarget(walk: $walk, position: $position);
+		self::refuseCombinedOptions(section: $section, position: $position);
+
+		return $named;
+	}//end namedPosition()
+
+	/**
+	 * The position of the grouped section a grouped section's `within` names.
+	 *
+	 * @param array{sections: array<int, array<string, mixed>>, byKey: array<string, int>} $walk     The sections and their positions by key.
+	 * @param int                                                                         $position The section, which has a `within`.
+	 *
+	 * @return int The named section's position.
+	 *
+	 * @throws InvalidArgumentException When the named section is missing or not grouped, or the section is not grouped.
+	 */
+	private static function groupedTarget(array $walk, int $position): int {
+		$section = $walk['sections'][$position];
+		$within  = $section['within'];
+		$named   = null;
 		if (is_string($within) === true) {
 			$named = ($walk['byKey'][$within] ?? null);
 		}
+
 		if ($named === null || self::isGrouped(section: $walk['sections'][$named]) === false || self::isGrouped(section: $section) === false) {
 			$message = 'Section %d names `within` %s, which MUST be the key of another grouped section, and it MUST be grouped itself';
 			throw new InvalidArgumentException(sprintf($message, $position, (string)json_encode($within)));
 		}
 
+		return $named;
+	}//end groupedTarget()
+
+	/**
+	 * Refuse the options a section with `within` cannot have: a previous-year or previous-period comparison, or years.
+	 *
+	 * @param array<string, mixed> $section  The section.
+	 * @param int                  $position The section's position, for the message.
+	 *
+	 * @return void
+	 *
+	 * @throws InvalidArgumentException When the section combines `within` with one of them.
+	 */
+	private static function refuseCombinedOptions(array $section, int $position): void {
 		foreach (['compareWithPreviousYear', 'compareWithPreviousPeriod'] as $option) {
 			if (($section[$option] ?? false) === true) {
 				throw new InvalidArgumentException(sprintf('Section %d cannot combine `within` with `%s`', $position, $option));
@@ -182,9 +215,7 @@ final class ReportSectionWithin {
 		if (($section['years'] ?? 1) !== 1) {
 			throw new InvalidArgumentException(sprintf('Section %d cannot combine `within` with `years`', $position));
 		}
-
-		return $named;
-	}//end namedPosition()
+	}//end refuseCombinedOptions()
 
 	/**
 	 * The positions of the sections a metric section's expression names with WITHIN or GROUPS.
