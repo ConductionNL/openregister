@@ -3934,12 +3934,7 @@ class ObjectsController extends Controller implements
 	 * @spec openspec/changes/archive/2026-11-30-records-draft-versions/design.md
 	 */
 	private function draftShow(ObjectShow $show, ObjectReadOptions $read, ObjectEntity $object, string $version): JSONResponse {
-		$schema = ($show->resolved['schemaEntity'] ?? null);
-		$draft  = null;
-		if ($schema instanceof Schema) {
-			$draft = $this->draftOf(schema: $schema, object: $object, version: $version);
-		}
-
+		$draft = $this->draftOf(live: new ShownEntity(show: $show, entity: $object, extend: $read->extend), version: $version);
 		if ($draft === null) {
 			return new JSONResponse(data: ['error' => 'Not Found'], statusCode: 404);
 		}
@@ -3949,20 +3944,25 @@ class ObjectsController extends Controller implements
 	}//end draftShow()
 
 	/**
-	 * The draft at a version key, read as the current user, or null when it does not exist or is hidden.
+	 * The draft at a version key, read as the current user, or null when the schema did not resolve
+	 * or the draft does not exist or is hidden.
 	 *
-	 * @param Schema       $schema  The object's schema.
-	 * @param ObjectEntity $object  The live object.
-	 * @param string       $version The draft key.
+	 * @param ShownEntity $live    The live object and the show request whose schema it has.
+	 * @param string      $version The draft key.
 	 *
-	 * @return DraftVersionRead|null
+	 * @return DraftVersionRead|null The draft read.
 	 *
 	 * @SuppressWarnings(PHPMD.StaticAccess) DraftVersionRead is a stateless helper over its arguments; there is nothing to inject.
 	 */
-	private function draftOf(Schema $schema, ObjectEntity $object, string $version): ?DraftVersionRead {
+	private function draftOf(ShownEntity $live, string $version): ?DraftVersionRead {
+		$schema = ($live->show->resolved['schemaEntity'] ?? null);
+		if ($schema instanceof Schema === false) {
+			return null;
+		}
+
 		return DraftVersionRead::of(
 			drafts: $this->container->get(DraftService::class),
-			object: $object,
+			object: $live->entity,
 			schema: $schema,
 			key: $version,
 			caller: $this->userSession->getUser()?->getUID()

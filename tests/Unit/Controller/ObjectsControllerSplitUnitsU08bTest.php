@@ -17,6 +17,7 @@ use OCA\OpenRegister\Controller\ObjectsController;
 use OCA\OpenRegister\Controller\Support\DraftVersionRead;
 use OCA\OpenRegister\Controller\Support\ObjectShow;
 use OCA\OpenRegister\Controller\Support\ShowServices;
+use OCA\OpenRegister\Controller\Support\ShownEntity;
 use OCA\OpenRegister\Db\AuditTrailMapper;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\RegisterMapper;
@@ -136,6 +137,23 @@ class ObjectsControllerSplitUnitsU08bTest extends TestCase {
 
 		$this->assertNull($method->invoke($controller, new \RuntimeException('Unrelated.')));
 	}//end testStoppedWriteRefusalAnswersOnlyItsOwnFailures()
+
+	/**
+	 * Without a resolved schema there is no draft to read, so the answer is null before any service is asked.
+	 *
+	 * @return void
+	 */
+	public function testWithoutASchemaThereIsNoDraft(): void {
+		$controller = (new ReflectionClass(ObjectsController::class))->newInstanceWithoutConstructor();
+		$services   = new ShowServices(
+			$this->createMock(ObjectService::class),
+			$this->createMock(PermissionHandler::class),
+			$this->createMock(CacheHandlerInterface::class)
+		);
+		$live = new ShownEntity(new ObjectShow('o-1', ['r', 's'], ['schemaEntity' => null], $services), new ObjectEntity(), []);
+
+		$this->assertNull((new ReflectionMethod(ObjectsController::class, 'draftOf'))->invoke($controller, $live, 'draft-1'));
+	}//end testWithoutASchemaThereIsNoDraft()
 
 	/**
 	 * Run pageLines to the end.
