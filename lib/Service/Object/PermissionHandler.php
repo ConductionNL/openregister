@@ -5108,43 +5108,74 @@ class PermissionHandler implements PermissionHandlerInterface, ObjectAccessInter
 		}
 
 		try {
-			$registerMapper = $this->data->container->get(RegisterMapperInterface::class);
-			// Multitenancy/RBAC scoping DISABLED: this loads the register purely to
-			// read its authorization + configuration policy for a security decision.
-			// Org-scoping this lookup would make a legitimate register unresolvable
-			// whenever the caller's active-organisation pointer differs from the
-			// register's organisation, fail-closing on legitimate access. Tenant
-			// isolation of object rows is enforced separately on the data reads.
-			$register = $registerMapper->find(id: $registerId, _rbac: false, _multitenancy: false);
-			$auth = $register->getAuthorization();
-
-			$this->cachedRegisterAuth[$registerId] = $auth;
-			$this->cachedRegisterConfig[$registerId] = $register->getConfiguration();
-
-			return $auth;
+			return $this->loadRegisterPolicy(registerId: $registerId);
 		} catch (\Throwable $e) {
-			// Log — a sibling resolver (getRegisterForSchema) already logs on this
-			// exact shape; this one silently swallowed, so an authorization outage
-			// left no trace at all while granting full permissions.
-			$this->data->logger->error(
-				message: '[PermissionHandler] Failed to resolve register authorization; denying access (fail-closed)',
-				context: [
-					'file' => __FILE__,
-					'line' => __LINE__,
-					'registerId' => $registerId,
-					'error' => $e->getMessage(),
-				]
-			);
-
 			// Deliberately NOT cached: caching the failure would turn a transient
 			// error into a permanent verdict for the rest of the request.
-			throw new AuthorizationUnresolvableException(
-				message: 'Unable to resolve authorization for register ' . $registerId,
-				code: 0,
-				previous: $e
-			);
-		}//end try
+			throw $this->registerAuthorizationUnresolvable(registerId: $registerId, error: $e);
+		}
 	}//end getRegisterAuthorization()
+
+	/**
+	 * Load a register and cache its authorization and configuration policy.
+	 *
+	 * Multitenancy/RBAC scoping is DISABLED: this loads the register purely to
+	 * read its authorization + configuration policy for a security decision.
+	 * Org-scoping this lookup would make a legitimate register unresolvable
+	 * whenever the caller's active-organisation pointer differs from the
+	 * register's organisation, fail-closing on legitimate access. Tenant
+	 * isolation of object rows is enforced separately on the data reads.
+	 *
+	 * @param int $registerId The register ID to load.
+	 *
+	 * @return array|null The register's authorization configuration.
+	 *
+	 * @spec openspec/specs/authorization-rbac/spec.md#requirement-authorization-resolution-fails-closed
+	 */
+	private function loadRegisterPolicy(int $registerId): ?array {
+		$registerMapper = $this->data->container->get(RegisterMapperInterface::class);
+		$register       = $registerMapper->find(id: $registerId, _rbac: false, _multitenancy: false);
+		$auth           = $register->getAuthorization();
+
+		$this->cachedRegisterAuth[$registerId]   = $auth;
+		$this->cachedRegisterConfig[$registerId] = $register->getConfiguration();
+
+		return $auth;
+	}//end loadRegisterPolicy()
+
+	/**
+	 * Log a failed register-authorization lookup and build the fail-closed exception.
+	 *
+	 * A sibling resolver (getRegisterForSchema) already logs on this exact shape;
+	 * this one used to swallow silently, so an authorization outage left no trace.
+	 *
+	 * @param int        $registerId The register whose authorization could not be read.
+	 * @param \Throwable $error      The failure from the lookup.
+	 *
+	 * @return AuthorizationUnresolvableException The exception to throw (access is denied).
+	 *
+	 * @spec openspec/specs/authorization-rbac/spec.md#requirement-authorization-resolution-fails-closed
+	 */
+	private function registerAuthorizationUnresolvable(
+		int $registerId,
+		\Throwable $error
+	): AuthorizationUnresolvableException {
+		$this->data->logger->error(
+			message: '[PermissionHandler] Failed to resolve register authorization; denying access (fail-closed)',
+			context: [
+				'file'       => __FILE__,
+				'line'       => __LINE__,
+				'registerId' => $registerId,
+				'error'      => $error->getMessage(),
+			]
+		);
+
+		return new AuthorizationUnresolvableException(
+			message: 'Unable to resolve authorization for register ' . $registerId,
+			code: 0,
+			previous: $error
+		);
+	}//end registerAuthorizationUnresolvable()
 
 	/**
 	 * Get register configuration with per-request caching.
