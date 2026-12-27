@@ -28,6 +28,7 @@ namespace OCA\OpenRegister\Controller;
 
 use DateTimeImmutable;
 use OCA\OpenRegister\Kernel\Contracts\AppIdentity;
+use OCA\OpenRegister\Service\Rbac\TokenGrant;
 use OCA\OpenRegister\Service\Rbac\TokenGrantSource;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
@@ -78,18 +79,28 @@ class WhoamiController extends Controller {
 		}
 
 		$grant = $this->grants->current();
-		$actorVia = null;
-		if ($grant !== null && $grant->tokenId !== '') {
-			$actorVia = $grant->tokenId;
-		}
-
 		return new JSONResponse(
 			data: [
 				'user' => $user->getUID(),
-				'actorVia' => $actorVia,
+				'actorVia' => self::actorVia(grant: $grant),
 				'grant' => $grant?->toArray(),
 				'expired' => ($grant !== null && $grant->isExpired(now: new DateTimeImmutable()) === true),
 			]
 		);
 	}//end show()
+
+	/**
+	 * The token the caller acts through, or null when there is no grant or it names no token.
+	 *
+	 * @param TokenGrant|null $grant The effective grant.
+	 *
+	 * @return string|null
+	 */
+	private static function actorVia(?TokenGrant $grant): ?string {
+		if ($grant !== null && $grant->tokenId !== '') {
+			return $grant->tokenId;
+		}
+
+		return null;
+	}//end actorVia()
 }//end class
