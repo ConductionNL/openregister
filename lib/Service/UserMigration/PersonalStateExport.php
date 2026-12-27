@@ -23,7 +23,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Service\UserMigration;
 
 use DateTimeInterface;
-use OCA\OpenRegister\Search\Db\View;
+use OCA\OpenRegister\Kernel\Contracts\ViewInterface;
 
 /**
  * Reads the user's views, watches, feed tokens, notes, timeline entries, recents and
@@ -56,7 +56,7 @@ final class PersonalStateExport {
 	public function collect(string $uid): array {
 		$reader = $this->stores->reader;
 		return [
-			'views' => array_map(fn (View $view): array => $this->portableView(view: $view), $reader->ownedViews(userId: $uid)),
+			'views' => array_map(fn (ViewInterface $view): array => $this->portableView(view: $view), $reader->ownedViews(userId: $uid)),
 			'watches' => array_map(fn (array $watch): array => $this->portableWatch(watch: $watch), $this->stores->follows->followsOf(userId: $uid)),
 			'feedTokens' => array_map(fn (array $token): array => $this->portableFeedToken(token: $token), $reader->feedTokens(userId: $uid)),
 			'notes' => $reader->notes(userId: $uid),
@@ -69,11 +69,11 @@ final class PersonalStateExport {
 	/**
 	 * A view as the export holds it.
 	 *
-	 * @param View $view The view.
+	 * @param ViewInterface $view The view.
 	 *
 	 * @return array<string, mixed>
 	 */
-	private function portableView(View $view): array {
+	private function portableView(ViewInterface $view): array {
 		return [
 			'name' => $view->getName(),
 			'description' => $view->getDescription(),

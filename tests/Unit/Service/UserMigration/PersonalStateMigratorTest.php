@@ -23,6 +23,7 @@ use OCA\OpenRegister\Db\CalendarFeedToken;
 use OCA\OpenRegister\Kernel\Contracts\Notifications\ObjectFollowsInterface;
 use OCA\OpenRegister\Search\Db\View;
 use OCA\OpenRegister\Search\Db\ViewMapperInterface;
+use OCA\OpenRegister\Search\Service\PersonalViewRestorer;
 use OCA\OpenRegister\Service\UserMigration\ImportReport;
 use OCA\OpenRegister\Service\UserMigration\PersonalStateMigrator;
 use OCA\OpenRegister\Service\UserMigration\PersonalStateReader;
@@ -108,7 +109,7 @@ final class PersonalStateMigratorTest extends TestCase {
 
 		return new PersonalStateMigrator(
 			stores: $stores,
-			restore: new PersonalStateRestore(stores: $stores, views: $this->views, config: $config),
+			restore: new PersonalStateRestore(stores: $stores, views: new PersonalViewRestorer(views: $this->views), config: $config),
 			l10n: $l10n
 		);
 	}//end migrator()

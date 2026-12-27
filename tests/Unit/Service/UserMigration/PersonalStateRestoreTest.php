@@ -21,7 +21,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Service\UserMigration;
 
 use OCA\OpenRegister\Kernel\Contracts\Notifications\ObjectFollowsInterface;
-use OCA\OpenRegister\Search\Db\ViewMapperInterface;
+use OCA\OpenRegister\Kernel\Contracts\PersonalViewRestoreInterface;
 use OCA\OpenRegister\Service\UserMigration\ImportReport;
 use OCA\OpenRegister\Service\UserMigration\PersonalStateReader;
 use OCA\OpenRegister\Service\UserMigration\PersonalStateRestore;
@@ -56,7 +56,7 @@ final class PersonalStateRestoreTest extends TestCase {
 			->with('bob', ['objectUuid' => 'o-1', 'register' => '3', 'schema' => '9', 'notify' => true]);
 		$restore = new PersonalStateRestore(
 			stores: new PersonalStateStores(reader: $this->createMock(PersonalStateReader::class), references: $references, follows: $watchers),
-			views: $this->createMock(ViewMapperInterface::class)
+			views: $this->createMock(PersonalViewRestoreInterface::class)
 		);
 		$watches = [
 			['objectUuid' => 'o-1', 'register' => 'zaken', 'schema' => 'zaak'],

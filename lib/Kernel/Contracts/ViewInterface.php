@@ -83,4 +83,49 @@ interface ViewInterface extends JsonSerializable {
 	 * @spec openspec/specs/saved-search-views/spec.md
 	 */
 	public function getOrganisation(): ?string;
+
+	/**
+	 * The view's name.
+	 *
+	 * @return string|null The name.
+	 *
+	 * @spec openspec/specs/platform-user-migration/spec.md#requirement-a-users-personal-state-is-exported-and-imported-req-pum-001
+	 */
+	public function getName(): ?string;
+
+	/**
+	 * The view's description.
+	 *
+	 * @return string|null The description.
+	 *
+	 * @spec openspec/specs/platform-user-migration/spec.md#requirement-a-users-personal-state-is-exported-and-imported-req-pum-001
+	 */
+	public function getDescription(): ?string;
+
+	/**
+	 * Whether this is its owner's default view.
+	 *
+	 * @return bool True for the default view.
+	 *
+	 * @spec openspec/specs/platform-user-migration/spec.md#requirement-a-users-personal-state-is-exported-and-imported-req-pum-001
+	 */
+	public function getIsDefault(): bool;
+
+	/**
+	 * The stored query.
+	 *
+	 * @return array|null The query, null when none is stored.
+	 *
+	 * @spec openspec/specs/platform-user-migration/spec.md#requirement-a-users-personal-state-is-exported-and-imported-req-pum-001
+	 */
+	public function getQuery(): ?array;
+
+	/**
+	 * How the view is shown.
+	 *
+	 * @return array|null The presentation, null when none is stored.
+	 *
+	 * @spec openspec/specs/platform-user-migration/spec.md#requirement-a-users-personal-state-is-exported-and-imported-req-pum-001
+	 */
+	public function getPresentation(): ?array;
 }//end interface

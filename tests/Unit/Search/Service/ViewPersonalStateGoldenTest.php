@@ -25,6 +25,7 @@ use OCA\OpenRegister\Kernel\Contracts\Core\PersonalStateSectionInterface;
 use OCA\OpenRegister\Kernel\Contracts\Notifications\ObjectFollowsInterface;
 use OCA\OpenRegister\Search\Db\View;
 use OCA\OpenRegister\Search\Db\ViewMapperInterface;
+use OCA\OpenRegister\Search\Service\PersonalViewRestorer;
 use OCA\OpenRegister\Search\Service\ViewPersonalState;
 use OCA\OpenRegister\Service\UserMigration\PersonalStateMigrator;
 use OCA\OpenRegister\Service\UserMigration\PersonalStateReader;
@@ -227,7 +228,7 @@ final class ViewPersonalStateGoldenTest extends TestCase {
 		);
 		$migrator = new PersonalStateMigrator(
 			stores: $stores,
-			restore: new PersonalStateRestore(stores: $stores, views: $this->views),
+			restore: new PersonalStateRestore(stores: $stores, views: new PersonalViewRestorer(views: $this->views)),
 			l10n: $l10n
 		);
 		$user = $this->createMock(IUser::class);

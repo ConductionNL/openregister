@@ -22,8 +22,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\UserMigration;
 
-use OCA\OpenRegister\Search\Db\View;
-use OCA\OpenRegister\Search\Db\ViewMapperInterface;
+use OCA\OpenRegister\Kernel\Contracts\PersonalViewRestoreInterface;
 use OCP\IConfig;
 use OCP\UserMigration\IImportSource;
 
@@ -39,13 +38,13 @@ final class PersonalStateRestore {
 	/**
 	 * Constructor.
 	 *
-	 * @param PersonalStateStores $stores The register references and the watch store.
-	 * @param ViewMapperInterface $views  Stores a restored view.
-	 * @param IConfig|null        $config Stores a restored notification preference.
+	 * @param PersonalStateStores          $stores The register references and the watch store.
+	 * @param PersonalViewRestoreInterface $views  Stores a restored view.
+	 * @param IConfig|null                 $config Stores a restored notification preference.
 	 */
 	public function __construct(
 		private readonly PersonalStateStores $stores,
-		private readonly ViewMapperInterface $views,
+		private readonly PersonalViewRestoreInterface $views,
 		private readonly ?IConfig $config = null,
 	) {
 	}//end __construct()
@@ -92,19 +91,27 @@ final class PersonalStateRestore {
 			return;
 		}
 
-		$view = self::newView(data: (['query' => $query] + $data), owner: $target->userId);
-		$target->store(what: $what, store: fn (): ?string => $this->insertView(view: $view));
+		$data = (['query' => $query] + $data);
+		$target->store(what: $what, store: fn (): ?string => $this->insertView(data: $data, owner: $target->userId));
 	}//end restoreView()
 
 	/**
-	 * Store a restored view.
+	 * Store a restored view as a private view of the user.
 	 *
-	 * @param View $view The view.
+	 * @param array<string, mixed> $data  The view from the export, its query already resolved here.
+	 * @param string               $owner The user on this instance.
 	 *
 	 * @return null Stored; a failure throws.
 	 */
-	private function insertView(View $view): null {
-		$this->views->insert($view);
+	private function insertView(array $data, string $owner): null {
+		$this->views->restoreView(
+			name: (string)($data['name'] ?? ''),
+			description: self::stringOrNull(value: ($data['description'] ?? null)),
+			isDefault: (($data['isDefault'] ?? false) === true),
+			query: $data['query'],
+			presentation: self::arrayOrNull(value: ($data['presentation'] ?? null)),
+			owner: $owner
+		);
 		return null;
 	}//end insertView()
 
@@ -150,26 +157,6 @@ final class PersonalStateRestore {
 
 		return [$local, $missing];
 	}//end localReferences()
-
-	/**
-	 * A private view for the user, built from the export's view.
-	 *
-	 * @param array<string, mixed> $data  The view from the export, its query already resolved here.
-	 * @param string               $owner The user on this instance.
-	 *
-	 * @return View
-	 */
-	private static function newView(array $data, string $owner): View {
-		$view = new View();
-		$view->setName((string)($data['name'] ?? ''));
-		$view->setDescription(self::stringOrNull(value: ($data['description'] ?? null)));
-		$view->setOwner($owner);
-		$view->setIsPublic(false);
-		$view->setIsDefault(($data['isDefault'] ?? false) === true);
-		$view->setQuery($data['query']);
-		$view->setPresentation(self::arrayOrNull(value: ($data['presentation'] ?? null)));
-		return $view;
-	}//end newView()
 
 	/**
 	 * Restore one watch, or report why not.

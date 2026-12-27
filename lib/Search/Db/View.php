@@ -40,9 +40,7 @@ use OCA\OpenRegister\Db\IsoTimestampsTrait;
  *
  * @method string|null getUuid()
  * @method void setUuid(?string $uuid)
- * @method string|null getName()
  * @method void setName(?string $name)
- * @method string|null getDescription()
  * @method void setDescription(?string $description)
  * @method string|null getOwner()
  * @method void setOwner(?string $owner)
@@ -50,10 +48,7 @@ use OCA\OpenRegister\Db\IsoTimestampsTrait;
  * @method void setOrganisation(?string $organisation)
  * @method bool getIsPublic()
  * @method void setIsPublic(bool $isPublic)
- * @method bool getIsDefault()
  * @method void setIsDefault(bool $isDefault)
- * @method array|null getQuery()
- * @method array|null getPresentation()
  * @method void setPresentation(?array $presentation)
  * @method array|null getFavoritedBy()
  * @method void setFavoritedBy(?array $favoritedBy)
@@ -289,6 +284,66 @@ class View extends Entity implements JsonSerializable, ViewInterface {
 	public function getFavoredBy(): array {
 		return $this->favoredBy ?? [];
 	}//end getFavoredBy()
+
+	/**
+	 * The view's name.
+	 *
+	 * @return string|null The name.
+	 *
+	 * @spec openspec/specs/platform-user-migration/spec.md#requirement-a-users-personal-state-is-exported-and-imported-req-pum-001
+	 */
+	#[\Override]
+	public function getName(): ?string {
+		return $this->name;
+	}//end getName()
+
+	/**
+	 * The view's description.
+	 *
+	 * @return string|null The description.
+	 *
+	 * @spec openspec/specs/platform-user-migration/spec.md#requirement-a-users-personal-state-is-exported-and-imported-req-pum-001
+	 */
+	#[\Override]
+	public function getDescription(): ?string {
+		return $this->description;
+	}//end getDescription()
+
+	/**
+	 * Whether this is its owner's default view.
+	 *
+	 * @return bool True for the default view.
+	 *
+	 * @spec openspec/specs/platform-user-migration/spec.md#requirement-a-users-personal-state-is-exported-and-imported-req-pum-001
+	 */
+	#[\Override]
+	public function getIsDefault(): bool {
+		return $this->isDefault;
+	}//end getIsDefault()
+
+	/**
+	 * The stored query.
+	 *
+	 * @return array|null The query, null when none is stored.
+	 *
+	 * @spec openspec/specs/platform-user-migration/spec.md#requirement-a-users-personal-state-is-exported-and-imported-req-pum-001
+	 */
+	#[\Override]
+	public function getQuery(): ?array {
+		return $this->query;
+	}//end getQuery()
+
+	/**
+	 * How the view is shown.
+	 *
+	 * @return array|null The presentation, null when none is stored.
+	 *
+	 * @spec openspec/specs/platform-user-migration/spec.md#requirement-a-users-personal-state-is-exported-and-imported-req-pum-001
+	 */
+	#[\Override]
+	public function getPresentation(): ?array {
+		return $this->presentation;
+	}//end getPresentation()
 
 	/**
 	 * The groups this view is shared with.
