@@ -37,7 +37,7 @@ use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaCatalogInterface;
-use OCA\OpenRegister\Service\Object\RenderObject;
+use OCA\OpenRegister\Service\Object\RenderObjectInterface;
 use OCA\OpenRegister\Service\Rbac\HierarchyLevel;
 use OCA\OpenRegister\Service\Rbac\HierarchyGrantExpander;
 use Psr\Log\LoggerInterface;
@@ -89,13 +89,13 @@ class ObjectTreeService implements ObjectTreeServiceInterface {
 	 *
 	 * @param ObjectTreeSources      $sources  Reads children, the hierarchy declaration and the node cap.
 	 * @param SchemaCatalogInterface $catalog  Loads objects, filters them by read access, resolves register and schema.
-	 * @param RenderObject           $renderer Strips what the caller may not read from the properties a node carries.
+	 * @param RenderObjectInterface           $renderer Strips what the caller may not read from the properties a node carries.
 	 * @param LoggerInterface        $logger   The logger.
 	 */
 	public function __construct(
 		private readonly ObjectTreeSources $sources,
 		private readonly SchemaCatalogInterface $catalog,
-		private readonly RenderObject $renderer,
+		private readonly RenderObjectInterface $renderer,
 		private readonly LoggerInterface $logger,
 	) {
 		$this->bounds = new ObjectTreeBounds();
