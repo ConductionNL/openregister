@@ -118,6 +118,17 @@ class AnnotationNotificationListener implements IEventListener {
 			return;
 		}
 
+		$this->handleNoteOrDelete(event: $event);
+	}//end handle()
+
+	/**
+	 * Handle a note added to an object, or an object deleted; ignore any other event.
+	 *
+	 * @param Event $event The event.
+	 *
+	 * @return void
+	 */
+	private function handleNoteOrDelete(Event $event): void {
 		if ($event instanceof ObjectNoteAddedEvent) {
 			$this->handleNoteAdded(event: $event);
 			return;
@@ -126,7 +137,7 @@ class AnnotationNotificationListener implements IEventListener {
 		if ($event instanceof ObjectDeletedEvent) {
 			$this->handleDeleted(event: $event);
 		}
-	}//end handle()
+	}//end handleNoteOrDelete()
 
 	/**
 	 * Dispatch the `deleted` trigger for a deleted object, always inline.
