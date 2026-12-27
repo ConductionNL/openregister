@@ -57,40 +57,68 @@ class ProcessingAnnotationValidator {
 	 *
 	 * @spec openspec/specs/avg-verwerkingsregister/spec.md
 	 */
-	public static function faults(array $block): array {
+	public function faults(array $block): array {
 		$messages = [];
 		if (array_key_exists('logReads', $block) === true && is_bool($block['logReads']) === false) {
 			$messages[] = 'logReads must be true or false.';
 		}
 
 		$entries = ['annotation' => $block];
-		if (is_array($block['activities'] ?? null) === true) {
-			foreach ($block['activities'] as $index => $entry) {
-				$entries['activities[' . $index . ']'] = $entry;
-			}
+		foreach ((array)($block['activities'] ?? []) as $index => $entry) {
+			$entries['activities[' . $index . ']'] = $entry;
 		}
 
 		foreach ($entries as $path => $entry) {
-			foreach (['rechtsgrond', 'legalBasis'] as $field) {
-				$basis = null;
-				if (is_array($entry) === true) {
-					$basis = ($entry[$field] ?? null);
-				}
-
-				if ($basis === null || $basis === '') {
-					continue;
-				}
-
-				if (is_string($basis) === true) {
-					$basis = str_replace('-', '_', strtolower($basis));
-				}
-
-				if (in_array(needle: $basis, haystack: self::LEGAL_BASES, strict: true) === false) {
-					$messages[] = $path . '.' . $field . ' must be one of ' . implode(', ', self::LEGAL_BASES) . '.';
-				}
-			}
+			$messages = array_merge($messages, $this->legalBasisFaults(entry: $entry, path: (string)$path));
 		}
 
 		return $messages;
 	}//end faults()
+
+	/**
+	 * The faults of the legal basis fields of one entry.
+	 *
+	 * @param mixed  $entry The block or catalogue entry.
+	 * @param string $path  Where the entry sits in the annotation.
+	 *
+	 * @return array<int, string> The reasons.
+	 *
+	 * @spec openspec/specs/avg-verwerkingsregister/spec.md
+	 */
+	private function legalBasisFaults(mixed $entry, string $path): array {
+		if (is_array($entry) === false) {
+			return [];
+		}
+
+		$messages = [];
+		foreach (['rechtsgrond', 'legalBasis'] as $field) {
+			$basis = ($entry[$field] ?? null);
+			if ($basis === null || $basis === '') {
+				continue;
+			}
+
+			if (in_array(needle: $this->normalised(basis: $basis), haystack: self::LEGAL_BASES, strict: true) === false) {
+				$messages[] = $path . '.' . $field . ' must be one of ' . implode(', ', self::LEGAL_BASES) . '.';
+			}
+		}
+
+		return $messages;
+	}//end legalBasisFaults()
+
+	/**
+	 * A legal basis as the vocabulary writes it: lower case, with underscores for hyphens.
+	 *
+	 * @param mixed $basis The declared value.
+	 *
+	 * @return mixed The normalised string, or the value as it was when it is not a string.
+	 *
+	 * @spec openspec/specs/avg-verwerkingsregister/spec.md
+	 */
+	private function normalised(mixed $basis): mixed {
+		if (is_string($basis) === true) {
+			return str_replace('-', '_', strtolower($basis));
+		}
+
+		return $basis;
+	}//end normalised()
 }//end class

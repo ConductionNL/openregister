@@ -115,7 +115,7 @@ final class RecordAnnotationRefusals {
 			return;
 		}
 
-		$messages = ProcessingAnnotationValidator::faults(block: $annotation->block());
+		$messages = (new ProcessingAnnotationValidator())->faults(block: $annotation->block());
 		$annotation->faults()->refuseWith(messages: $messages);
 	}//end checkProcessing()
 }//end class

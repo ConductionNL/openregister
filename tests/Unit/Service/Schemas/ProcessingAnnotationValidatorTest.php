@@ -48,7 +48,7 @@ final class ProcessingAnnotationValidatorTest extends TestCase {
 	 * @return void
 	 */
 	public function testALegalBasisIsCheckedPerEntryAndOnTheBlock(): void {
-		$faults = ProcessingAnnotationValidator::faults(
+		$faults = (new ProcessingAnnotationValidator())->faults(
 			[
 				'rechtsgrond' => 'marketing',
 				'activities'  => [['rechtsgrond' => 'public-task'], ['legalBasis' => 'nope'], 'not an entry'],
@@ -66,8 +66,8 @@ final class ProcessingAnnotationValidatorTest extends TestCase {
 	 * @return void
 	 */
 	public function testLogReadsMustBeABoolean(): void {
-		$this->assertSame([], ProcessingAnnotationValidator::faults(['logReads' => false]));
-		$this->assertSame(['logReads must be true or false.'], ProcessingAnnotationValidator::faults(['logReads' => 'yes']));
-		$this->assertSame([], ProcessingAnnotationValidator::faults([]));
+		$this->assertSame([], (new ProcessingAnnotationValidator())->faults(['logReads' => false]));
+		$this->assertSame(['logReads must be true or false.'], (new ProcessingAnnotationValidator())->faults(['logReads' => 'yes']));
+		$this->assertSame([], (new ProcessingAnnotationValidator())->faults([]));
 	}//end testLogReadsMustBeABoolean()
 }//end class
