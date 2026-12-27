@@ -300,3 +300,11 @@
 2026-12-26T21:46:16Z ag-8 end ConductionNL/portaliq#5266 signed-in render as Sanne at 1440 nl/en and 390 nl compared with PtHeader/PtStart/PtFooter; PR #5456 (sign-in legal links to other sites kept their address), PR #5461 (start page Open tickets matches PtStart: no counted line, no second see-all link; BlockLead keeps an empty lead), draft #5463 (status chips per language, projection done, words still lost client-side); closed redundant draft #5275; review queue empty at start
 - 2026-12-26T21:46:16Z ag-8 run-end 40m reason:story-done-next-taken stories:ConductionNL/portaliq#5266
 2026-12-27T03:10:26Z ag-8 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
+2026-12-27T03:44:41Z ag-8 end ConductionNL/shillinq#4500 sent invoice stores its UBL file and sets ublRef, PR #4506 (reuses ArInvoiceUblMapper)
+2026-12-27T03:44:41Z ag-8 end ConductionNL/opencatalogi#3887 catalog screens read organisations from OpenRegister's Organisation API, PR #3975
+2026-12-27T03:44:41Z ag-8 end ConductionNL/opencatalogi#3888 OR 2.2 timer/SLA/flow-run signatures bridged, PR #3976 into #3861's branch; claim kept for the live run
+2026-12-27T03:44:41Z ag-8 end ConductionNL/stackiq#3223 annualised contract cost in the index and the application panel, PR #3241 (replaces draft #3239)
+2026-12-27T03:44:41Z ag-8 end ConductionNL/openregister#16961 eighteen lib/Command units in #18192 #18196 #18198 #18203 #18207 #18213
+2026-12-27T03:44:41Z ag-8 end ConductionNL/learniq#3697 reviewed, APPROVE
+2026-12-27T03:44:41Z ag-8 end ConductionNL/keepiq#2442 ConductionNL/shillinq#4220 QUESTION posted, status:needs-ruben; ConductionNL/hydra#860 back to in-review (built by openregister#16492)
+- 2026-12-27T03:44:41Z ag-8 run-end 36m reason:other: wrapped up after a sixth slice PR, review queue empty stories:ConductionNL/shillinq#4500,ConductionNL/opencatalogi#3887,ConductionNL/opencatalogi#3888,ConductionNL/stackiq#3223,ConductionNL/openregister#16961,ConductionNL/learniq#3697,ConductionNL/keepiq#2442,ConductionNL/shillinq#4220,ConductionNL/hydra#860
