@@ -125,17 +125,17 @@ class DependentValueListener implements IEventListener, DependentValueCheckInter
 			return [];
 		}
 
-		return self::asRefusals(violations: $violations);
+		return self::asViolations(violations: $violations);
 	}//end check()
 
 	/**
-	 * The violations in the shape every validate-only refusal takes.
+	 * The dependent-value violations in the save checks' shape.
 	 *
-	 * @param array<int, array<string, string>> $violations The dependent-value violations.
+	 * @param list<array{property: mixed, message: mixed}> $violations The violations found.
 	 *
-	 * @return array<int, array{property: string, message: string, rule: string}>
+	 * @return list<array{property: string, message: string, rule: string}>
 	 */
-	private static function asRefusals(array $violations): array {
+	private static function asViolations(array $violations): array {
 		return array_map(
 			static fn (array $violation): array => [
 				'property' => (string)$violation['property'],
@@ -144,7 +144,7 @@ class DependentValueListener implements IEventListener, DependentValueCheckInter
 			],
 			$violations
 		);
-	}//end asRefusals()
+	}//end asViolations()
 
 	/**
 	 * Validate one write against every table its schema declares.

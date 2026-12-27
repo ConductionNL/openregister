@@ -75,32 +75,32 @@ class SearchIndexListener implements IEventListener {
 			return;
 		}
 
-		$this->apply(event: $event, object: $object);
+		try {
+			$this->apply(event: $event, object: $object);
+		} catch (\Throwable $e) {
+			$this->logger->warning(
+				'[SearchIndex] Could not index object {uuid}; the next sync of its table catches up: {error}',
+				['uuid' => (string)$object->getUuid(), 'error' => $e->getMessage()]
+			);
+		}
 	}//end handle()
 
 	/**
-	 * Remove a deleted object from the index, or write any other; a failure is logged for the next sync.
+	 * Remove a deleted object from the search index, or write a created or updated one.
 	 *
-	 * @param Event        $event  The event.
-	 * @param ObjectEntity $object The written object.
+	 * @param Event        $event  The object event.
+	 * @param ObjectEntity $object The indexable object.
 	 *
 	 * @return void
 	 */
 	private function apply(Event $event, ObjectEntity $object): void {
 		$uuid = (string)$object->getUuid();
-		try {
-			if ($event instanceof ObjectDeletedEvent) {
-				$this->store->remove(uuid: $uuid);
-				return;
-			}
-
-			$this->write(object: $object, uuid: $uuid);
-		} catch (\Throwable $e) {
-			$this->logger->warning(
-				'[SearchIndex] Could not index object {uuid}; the next sync of its table catches up: {error}',
-				['uuid' => $uuid, 'error' => $e->getMessage()]
-			);
+		if ($event instanceof ObjectDeletedEvent) {
+			$this->store->remove(uuid: $uuid);
+			return;
 		}
+
+		$this->write(object: $object, uuid: $uuid);
 	}//end apply()
 
 	/**

@@ -73,13 +73,24 @@ final class ObjectVectorizer implements ObjectVectorizerInterface {
 			]
 		);
 
+		return self::summaryOf(result: $result);
+	}//end vectorizeObjects()
+
+	/**
+	 * The run's counts and errors, from the batch result.
+	 *
+	 * @param array<string, mixed> $result The batch result.
+	 *
+	 * @return array{processed: int, vectorized: int, failed: int, errors: array}
+	 */
+	private static function summaryOf(array $result): array {
 		return [
 			'processed' => (int)($result['total_entities'] ?? 0),
 			'vectorized' => (int)($result['vectorized'] ?? 0),
 			'failed' => (int)($result['failed'] ?? 0),
 			'errors' => (array)($result['errors'] ?? []),
 		];
-	}//end vectorizeObjects()
+	}//end summaryOf()
 
 	/**
 	 * The number of objects a run over the views covers.

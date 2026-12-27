@@ -64,6 +64,8 @@ class CalendarObjectDeletedListener implements IEventListener {
 	 * @return void
 	 *
 	 * @spec openspec/specs/integration-calendar/spec.md#requirement-inbound-calendar-changes-refresh-the-link-table-req-cal-inb-001
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) `InboundCalendarObject` is built through its named constructors.
 	 */
 	#[\Override]
 	public function handle(Event $event): void {
@@ -72,7 +74,7 @@ class CalendarObjectDeletedListener implements IEventListener {
 		}
 
 		try {
-			$this->sync->remove(object: self::objectOf(event: $event));
+			$this->sync->remove(object: $this->inboundOf(event: $event));
 		} catch (Throwable $e) {
 			$this->logger->warning(
 				'[CalendarObjectDeletedListener] Calendar link removal failed: ' . $e->getMessage(),
@@ -82,19 +84,19 @@ class CalendarObjectDeletedListener implements IEventListener {
 	}//end handle()
 
 	/**
-	 * The calendar object the deletion or move to the trash is about.
+	 * The calendar object a delete or trash event is about.
 	 *
 	 * @param CalendarObjectDeletedEvent|CalendarObjectMovedToTrashEvent $event The event.
 	 *
-	 * @return InboundCalendarObject
+	 * @return InboundCalendarObject The object.
 	 *
 	 * @SuppressWarnings(PHPMD.StaticAccess) `InboundCalendarObject` is built through its named constructors.
 	 */
-	private static function objectOf(CalendarObjectDeletedEvent|CalendarObjectMovedToTrashEvent $event): InboundCalendarObject {
+	private function inboundOf(CalendarObjectDeletedEvent|CalendarObjectMovedToTrashEvent $event): InboundCalendarObject {
 		return InboundCalendarObject::fromEventPayload(
 			calendarId: $event->getCalendarId(),
 			calendarData: $event->getCalendarData(),
 			objectData: $event->getObjectData()
 		);
-	}//end objectOf()
+	}//end inboundOf()
 }//end class
