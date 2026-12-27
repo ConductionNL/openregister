@@ -566,3 +566,13 @@ pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=prese
 2026-12-27T17:29:38Z rn-5 end ConductionNL/buildiq#2704 PR 2720 lock sync; also reviewed keepiq#2509 decidiq#3450 learniq#3761 pipelinq#6234
 - 2026-12-27T17:29:38Z rn-5 run-end 30m reason:other: the review queue stayed contended and the harness ended the session; 7 reviews, 2 fix PRs stories:ConductionNL/stackiq#3284,ConductionNL/buildiq#2704
 2026-12-27T17:34:10Z rn-1 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-27T17:44:39Z rn-7 end ConductionNL/portaliq#5264 PR #5636 merged with main (register 0.268.0) and extended with the head-band search (nlSearchField + searchFrom, REQ-CDO-013); check:specs 455 green, build:site green; stack render still open
+- 2026-12-27T17:44:39Z rn-7 run-end 38m reason:other: story slice done and review queue empty; too little time left to set up the four-app stack for the render stories:ConductionNL/portaliq#5264
+- 2026-12-27T17:49:41Z rn-6 end ConductionNL/portaliq#5083 Refs slices #5637 #5638 #5639 #5642; #5084 Refs slices #5644 #5645 #5646 #5647 #5648; reviewed 12 PRs (keepiq#2657 #2661 #2662, stackiq#3332, dossiq#10637 #10643, openregister#18986 #18987 #18991, launchpad#4908, learniq#3764 #3765, shillinq#4666), all APPROVE
+- 2026-12-27T17:49:41Z rn-6 run-end 42m reason:other: review queue empty and every ready story claimed or built, so coverage slices to feature/test-coverage until the time was used stories:ConductionNL/portaliq#5083,ConductionNL/portaliq#5084
+2026-12-27T17:47:52Z rn-3 start
+pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-27T18:03:32Z rn-8 end ConductionNL/openregister#16964 13 reviews (12 APPROVE, 1 FIXED portaliq#5502); U12 slices PR #19022 and #19031; keepiq promotion #2509 blocked on a new phpstan red, fix PR keepiq#2663
+- 2026-12-27T18:03:32Z rn-8 run-end 41m reason:other: 45 minutes used stories:ConductionNL/openregister#16964,ConductionNL/keepiq#2459
+2026-12-27T17:54:59Z rn-4 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-27T18:01:35Z rn-5 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
