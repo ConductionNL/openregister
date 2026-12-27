@@ -105,28 +105,10 @@ class ArchivalOverviewController extends Controller {
 		try {
 			$created = $this->overview->drawUpList();
 		} catch (InvalidArgumentException $e) {
-			return new JSONResponse(
-				data: ['error' => $e->getMessage(), 'configured' => false],
-				statusCode: Http::STATUS_CONFLICT
-			);
+			return new JSONResponse(data: ['error' => $e->getMessage(), 'configured' => false], statusCode: Http::STATUS_CONFLICT);
 		}
 
-		if ($created['list'] === null) {
-			return new JSONResponse(
-				data: ['error' => 'Nothing may be destroyed now, so no list was drawn up.', 'refused' => $created['refused']],
-				statusCode: Http::STATUS_UNPROCESSABLE_ENTITY
-			);
-		}
-
-		return new JSONResponse(
-			data: [
-				'uuid' => ($created['list']['uuid'] ?? null),
-				'status' => ($created['list']['status'] ?? null),
-				'entryCount' => count(($created['list']['objects'] ?? [])),
-				'refused' => $created['refused'],
-			],
-			statusCode: Http::STATUS_CREATED
-		);
+		return $this->drawnUpResponse(created: $created);
 	}//end drawUp()
 
 	/**
@@ -137,22 +119,71 @@ class ArchivalOverviewController extends Controller {
 	private function refuseNonArchivist(): ?JSONResponse {
 		$user = $this->userSession->getUser();
 		if ($user === null) {
-			return new JSONResponse(
-				data: ['error' => 'Not authenticated'],
-				statusCode: Http::STATUS_UNAUTHORIZED
-			);
+			return $this->refusal(error: 'Not authenticated', status: Http::STATUS_UNAUTHORIZED);
 		}
 
-		$uid = $user->getUID();
-		if ($this->groupManager->isInGroup($uid, self::ARCHIVIST_GROUP) === false
-			&& $this->groupManager->isAdmin($uid) === false
-		) {
-			return new JSONResponse(
-				data: ['error' => 'Insufficient rights: the archivist role is required'],
-				statusCode: Http::STATUS_FORBIDDEN
-			);
+		if ($this->isArchivistOrAdmin(uid: $user->getUID()) === false) {
+			return $this->refusal(error: 'Insufficient rights: the archivist role is required', status: Http::STATUS_FORBIDDEN);
 		}
 
 		return null;
 	}//end refuseNonArchivist()
+
+	/**
+	 * The answer to a drawn-up attempt: 422 when nothing was eligible, else 201 with the list.
+	 *
+	 * @param array{list: array<string, mixed>|null, refused: mixed} $created What the service drew up.
+	 *
+	 * @return JSONResponse The 201 or the 422.
+	 */
+	private function drawnUpResponse(array $created): JSONResponse {
+		if ($created['list'] === null) {
+			return new JSONResponse(
+				data: ['error' => 'Nothing may be destroyed now, so no list was drawn up.', 'refused' => $created['refused']],
+				statusCode: Http::STATUS_UNPROCESSABLE_ENTITY
+			);
+		}
+
+		return new JSONResponse(data: $this->listSummary(created: $created), statusCode: Http::STATUS_CREATED);
+	}//end drawnUpResponse()
+
+	/**
+	 * The drawn-up list as the page shows it: its uuid, status, entry count and the refused records.
+	 *
+	 * @param array{list: array<string, mixed>|null, refused: mixed} $created What the service drew up.
+	 *
+	 * @return array{uuid: mixed, status: mixed, entryCount: int, refused: mixed} The summary.
+	 */
+	private function listSummary(array $created): array {
+		return [
+			'uuid' => ($created['list']['uuid'] ?? null),
+			'status' => ($created['list']['status'] ?? null),
+			'entryCount' => count(($created['list']['objects'] ?? [])),
+			'refused' => $created['refused'],
+		];
+	}//end listSummary()
+
+	/**
+	 * Whether the user is in the archivist group or is an admin.
+	 *
+	 * @param string $uid The user id.
+	 *
+	 * @return bool True when the user may use the archival overview.
+	 */
+	private function isArchivistOrAdmin(string $uid): bool {
+		return $this->groupManager->isInGroup($uid, self::ARCHIVIST_GROUP) === true
+			|| $this->groupManager->isAdmin($uid) === true;
+	}//end isArchivistOrAdmin()
+
+	/**
+	 * A refusal with its error sentence.
+	 *
+	 * @param string $error  The error.
+	 * @param int    $status The HTTP status.
+	 *
+	 * @return JSONResponse The refusal.
+	 */
+	private function refusal(string $error, int $status): JSONResponse {
+		return new JSONResponse(data: ['error' => $error], statusCode: $status);
+	}//end refusal()
 }//end class
