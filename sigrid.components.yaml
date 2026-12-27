@@ -2665,6 +2665,7 @@ components:
       - ".*/lib/Service/Rules/NamedConditionEvaluator[.]php"
       - ".*/lib/Service/Rules/NamedConditionGraph[.]php"
       - ".*/lib/Service/Rules/NamedConditionLibrary[.]php"
+      - ".*/lib/Service/Rules/NamedConditionLibraryInterface[.]php"
       - ".*/lib/Service/Rules/NamedConditionScope[.]php"
       - ".*/lib/Service/Rules/RelativeTimeCheck[.]php"
       - ".*/lib/Service/Rules/RelativeTimeCondition[.]php"
