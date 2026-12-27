@@ -147,6 +147,20 @@ final class FindAllMappersGoldenTest extends TestCase {
 	}//end registerListing()
 
 	/**
+	 * The source list query one read case asks for: the page and column filters,
+	 * nulls read as "none" (the search conditions do not apply to sources).
+	 *
+	 * @param array<int, mixed> $args The case's limit, offset and filters.
+	 *
+	 * @return ListQuery The query.
+	 */
+	private static function sourceQuery(array $args): ListQuery {
+		[$limit, $offset, $filters] = ($args + [null, null, []]);
+
+		return new ListQuery(limit: ($limit ?? ListQuery::UNBOUNDED), offset: $offset, filters: ($filters ?? []));
+	}//end sourceQuery()
+
+	/**
 	 * The callers a read is made as.
 	 *
 	 * @return array<string, array<string, mixed>>
@@ -177,7 +191,7 @@ final class FindAllMappersGoldenTest extends TestCase {
 
 			foreach (self::personas() as $who => $persona) {
 				$actual['application ' . $who . ': ' . $name] = $this->recorded(fn () => $this->applicationMapper(persona: $persona)->findAll(...$this->applicationArgs($args)));
-				$actual['source ' . $who . ': ' . $name] = $this->recorded(fn () => $this->sourceMapper(persona: $persona)->findAll(...$args));
+				$actual['source ' . $who . ': ' . $name] = $this->recorded(fn () => $this->sourceMapper(persona: $persona)->findList(query: self::sourceQuery(args: $args)));
 			}
 		}
 

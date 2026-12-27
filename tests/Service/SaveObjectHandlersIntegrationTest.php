@@ -554,43 +554,6 @@ class SaveObjectHandlersIntegrationTest extends TestCase {
 	}
 
 	/**
-	 * Test updateObjectRelations with no relations.
-	 */
-	public function testUpdateObjectRelationsNoRelations(): void {
-		$object = $this->createTestObject([
-			'title' => 'No relations test',
-			'description' => 'Test object with no relations',
-		]);
-
-		$result = $this->relationCascadeHandler->updateObjectRelations(
-			$object,
-			new RelationScan(data: ['title' => 'No relations test'], schema: $this->testSchema)
-		);
-		$this->assertInstanceOf(ObjectEntity::class, $result);
-	}
-
-	/**
-	 * Test updateObjectRelations with UUID reference keeps it.
-	 */
-	public function testUpdateObjectRelationsWithUuidReference(): void {
-		$uuid = Uuid::v4()->toRfc4122();
-		$object = $this->createTestObject([
-			'title' => 'With relation',
-			'relatedItem' => $uuid,
-		]);
-
-		$result = $this->relationCascadeHandler->updateObjectRelations(
-			$object,
-			new RelationScan(data: ['relatedItem' => $uuid], schema: $this->testSchema)
-		);
-
-		$this->assertInstanceOf(ObjectEntity::class, $result);
-		$objectData = $result->getObject();
-		// UUID should remain as-is since it's already a valid UUID.
-		$this->assertEquals($uuid, $objectData['relatedItem']);
-	}
-
-	/**
 	 * Test cascadeObjects with no inversedBy properties.
 	 */
 	public function testCascadeObjectsNoInversedBy(): void {

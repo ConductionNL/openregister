@@ -1,4 +1,5 @@
 <script setup>
+import { showError, showSuccess } from '@nextcloud/dialogs'
 import { translatePlural as n, translate as t } from '@nextcloud/l10n'
 import formatBytes from '../../services/formatBytes.js'
 import { hasLoadedCharts } from '../../store/modules/dashboardLoaded.js'
@@ -9,6 +10,37 @@ import {
 	registerStore,
 	schemaStore,
 } from '../../store/store.js'
+
+/**
+ * Adds the translated label to an identifier row.
+ *
+ * @param {{key: string, value: string}} item The row.
+ * @return {{key: string, value: string, label: string}} The labelled row.
+ */
+function labelIdentifier(item) {
+	const labels = {
+		id: t('openregister', 'ID'),
+		// 'UUID:' is the catalogue's existing key; the colon is dropped for a label.
+		uuid: t('openregister', 'UUID:').replace(/:$/, ''),
+		slug: t('openregister', 'Slug'),
+	}
+	return { ...item, label: labels[item.key] }
+}
+
+/**
+ * Puts an identifier on the clipboard and says so.
+ *
+ * @param {{value: string}} item The row to copy.
+ * @return {Promise<void>}
+ */
+async function copyIdentifier(item) {
+	try {
+		await navigator.clipboard.writeText(item.value)
+		showSuccess(t('openregister', 'Copied'))
+	} catch {
+		showError(t('openregister', 'That did not work. Try again later.'))
+	}
+}
 </script>
 
 <template>
@@ -101,6 +133,32 @@ import {
 			     slot only when there is NO statistics table, and this page has one:
 			     as default-slot content all of it was silently dropped. -->
 			<template #footer>
+				<!-- Identifiers: what another system needs to call this register -->
+				<CnDetailGrid
+					v-if="register && identifierItems.length"
+					class="registerIdentifiers"
+					data-testid="register-identifiers"
+					:items="identifierItems.map(labelIdentifier)">
+					<template
+						v-for="(item, index) in identifierItems"
+						:key="item.key"
+						#[`item-${index}`]>
+						<span class="registerIdentifiers__value">
+							<code>{{ item.value }}</code>
+							<NcButton
+								:data-testid="`register-copy-${item.key}`"
+								:aria-label="
+									t('openregister', 'Copy {name}', {
+										name: labelIdentifier(item).label,
+									})
+								"
+								@click="copyIdentifier(item)">
+								{{ t('openregister', 'Copy') }}
+							</NcButton>
+						</span>
+					</template>
+				</CnDetailGrid>
+
 				<!-- Charts -->
 				<DetailChartGrid
 					:chartData="dashboardStore.chartData"
@@ -247,7 +305,7 @@ import {
 </template>
 
 <script>
-import { CnDetailPage } from '@conduction/nextcloud-vue'
+import { CnDetailGrid, CnDetailPage } from '@conduction/nextcloud-vue'
 import { getCurrentUser } from '@nextcloud/auth'
 import {
 	NcActionButton,
@@ -289,6 +347,7 @@ export default {
 		NcActions,
 		NcActionButton,
 		NcButton,
+		CnDetailGrid,
 		CnDetailPage,
 		DetailChartGrid,
 		WhenNearViewport,
@@ -330,6 +389,20 @@ export default {
 	},
 
 	computed: {
+		/**
+		 * The register's ID, UUID and slug; one it lacks is left out.
+		 *
+		 * @spec exclude UI display helper: lists the identifiers shown.
+		 * @return {Array<{key: string, value: string}>} The rows.
+		 */
+		identifierItems() {
+			return ['id', 'uuid', 'slug']
+				.filter((key) => this.register?.[key] !== undefined
+					&& this.register?.[key] !== null
+					&& this.register[key] !== '')
+				.map((key) => ({ key, value: String(this.register[key]) }))
+		},
+
 		/**
 		 * The schemas whose card is mounted so far (the cards mount in batches).
 		 *
@@ -783,6 +856,16 @@ export default {
 
 <style lang="scss" scoped>
 @use '../../styles/views.scss' as *;
+
+.registerIdentifiers {
+	margin-bottom: 16px;
+
+	&__value {
+		display: inline-flex;
+		align-items: center;
+		gap: 8px;
+	}
+}
 
 .schemaViewSwitch {
 	display: flex;

@@ -37,8 +37,8 @@ namespace OCA\OpenRegister\Controller;
 
 use InvalidArgumentException;
 use OCA\OpenRegister\Controller\Support\ObjectActionsControllerServices;
+use OCA\OpenRegister\Controller\Support\ObjectActionSelectionAnswers;
 use OCA\OpenRegister\Controller\Support\ObjectActionsSelection;
-use OCA\OpenRegister\Db\BulkJob;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Exception\BulkJobRefusedException;
@@ -420,7 +420,7 @@ class ObjectActionsController extends Controller {
 		}
 
 		$definition = $this->findDefinition(schema: $selectionSchema, selection: $selection);
-		if (self::offersBulk(definition: $definition) === false) {
+		if ($this->offersBulk(definition: $definition) === false) {
 			return null;
 		}
 
@@ -434,7 +434,7 @@ class ObjectActionsController extends Controller {
 	 *
 	 * @return bool True for a runnable action offered on the `bulk` surface.
 	 */
-	private static function offersBulk(?ObjectActionDefinition $definition): bool {
+	private function offersBulk(?ObjectActionDefinition $definition): bool {
 		return $definition !== null && $definition->isRunnable() === true && $definition->offersBulk() === true;
 	}//end offersBulk()
 
@@ -482,27 +482,10 @@ class ObjectActionsController extends Controller {
 			return new JSONResponse(['error' => $e->getMessage()], Http::STATUS_BAD_REQUEST);
 		}
 
-		return self::jobAccepted(job: $job, action: $selection->action);
-	}//end startJob()
+		$accepted = ['action' => $selection->action, 'id' => $job->getId(), 'job' => $job->jsonSerialize()];
 
-	/**
-	 * The 202 for a selection handed to a bulk job.
-	 *
-	 * @param BulkJob $job    The job.
-	 * @param string  $action The action key.
-	 *
-	 * @return JSONResponse 202 with the job and the link to commit it.
-	 */
-	private static function jobAccepted(BulkJob $job, string $action): JSONResponse {
-		return new JSONResponse(
-			[
-				'action' => $action,
-				'job' => $job->jsonSerialize(),
-				'links' => ['commit' => '/api/bulk-jobs/' . $job->getId() . '/commit'],
-			],
-			Http::STATUS_ACCEPTED
-		);
-	}//end jobAccepted()
+		return (new ObjectActionSelectionAnswers())->jobAccepted(accepted: $accepted);
+	}//end startJob()
 
 	/**
 	 * Run the action on one selected object and summarise the outcome.
@@ -520,29 +503,8 @@ class ObjectActionsController extends Controller {
 
 		$one = $this->runOn(subject: $subject, run: $selection);
 
-		return self::selectedRow(id: $id, one: $one);
+		return (new ObjectActionSelectionAnswers())->selectedRow(id: $id, one: $one);
 	}//end runOnSelected()
-
-	/**
-	 * The summary row of one run on a selected object.
-	 *
-	 * @param string               $id  The object's id.
-	 * @param array<string, mixed> $one The run's status and body.
-	 *
-	 * @return array<string, mixed> The summary row.
-	 */
-	private static function selectedRow(string $id, array $one): array {
-		if ($one['status'] === Http::STATUS_OK || $one['status'] === Http::STATUS_ACCEPTED) {
-			return [
-				'id' => $id,
-				'status' => 'succeeded',
-				'run' => ($one['body']['run'] ?? null),
-				'outcome' => ($one['body']['outcome'] ?? ($one['body']['status'] ?? null)),
-			];
-		}
-
-		return ['id' => $id, 'status' => 'failed', 'reason' => (string)($one['body']['message'] ?? ($one['body']['error'] ?? 'refused'))];
-	}//end selectedRow()
 
 	/**
 	 * Run an action on one resolved object, with the subject as the caller named it.

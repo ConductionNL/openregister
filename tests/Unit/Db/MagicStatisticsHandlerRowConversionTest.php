@@ -261,7 +261,7 @@ class MagicStatisticsHandlerRowConversionTest extends TestCase {
 				'iso("2026-02-03 10:11:12")',
 				'convert(null, string)',
 				'convert(7, number)',
-				'convert("x", string)',
+				'convert("x", string-json-container)',
 			],
 			$this->calls
 		);

@@ -25,7 +25,7 @@ namespace OCA\OpenRegister\Kernel\Contracts\Processes;
  * Not scoped to a caller: an upgrade runs without a session and must see every flow. Only maintenance code (repair
  * steps) may use it; a request uses FlowDefinitionsInterface, which is scoped to the caller's organisation.
  *
- * @spec openspec/changes/flow-token-semantics/specs/flow-token-semantics/spec.md
+ * @spec openspec/changes/archive/2026-12-24-flow-token-semantics/specs/flow-token-semantics/spec.md
  */
 interface FlowGraphMaintenanceInterface {
 
@@ -37,7 +37,7 @@ interface FlowGraphMaintenanceInterface {
 	 *
 	 * @return array<int, array{uuid: string, nodes: array, edges: array}> The graphs.
 	 *
-	 * @spec openspec/changes/flow-token-semantics/specs/flow-token-semantics/spec.md
+	 * @spec openspec/changes/archive/2026-12-24-flow-token-semantics/specs/flow-token-semantics/spec.md
 	 */
 	public function graphs(int $limit, int $offset): array;
 
@@ -51,7 +51,7 @@ interface FlowGraphMaintenanceInterface {
 	 *
 	 * @throws \OCP\AppFramework\Db\DoesNotExistException When there is no such flow.
 	 *
-	 * @spec openspec/changes/flow-token-semantics/specs/flow-token-semantics/spec.md
+	 * @spec openspec/changes/archive/2026-12-24-flow-token-semantics/specs/flow-token-semantics/spec.md
 	 */
 	public function replaceNodes(string $uuid, array $nodes): void;
 }//end interface

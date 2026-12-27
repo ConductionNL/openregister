@@ -702,6 +702,30 @@ class MagicMapperTest extends TestCase {
 	}//end testLastUserActivityIsWrittenAsCarriedAndNeverDefaulted()
 
 	/**
+	 * A schema with an integer `id` property does not get the object's UUID in its `id`
+	 * column (the UUID goes into the `_uuid` column), and a posted value is kept.
+	 *
+	 * @return void
+	 */
+	public function testSchemaOwnIdPropertyNeverReceivesTheObjectUuid(): void {
+		$schema = new TestableSchema();
+		$schema->setId(42);
+		$schema->testProperties = ['id' => ['type' => 'integer'], 'name' => ['type' => 'string']];
+		$table  = new \OCA\OpenRegister\Db\RegisterSchema($this->mockRegister, $schema);
+		$method = (new \ReflectionClass($this->magicMapper))->getMethod('prepareObjectDataForTable');
+
+		$uuid     = '7c1d4a3e-5b1f-4f0e-9d0a-0f7a5a2f9c11';
+		$injected = $method->invoke($this->magicMapper, ['id' => $uuid, 'name' => 'x', '@self' => ['id' => $uuid]], $table);
+		$this->assertArrayNotHasKey('id', $injected, 'the UUID must not be written to the schema\'s own id column');
+
+		$injectedWithoutSelf = $method->invoke($this->magicMapper, ['id' => $uuid, 'name' => 'x'], $table);
+		$this->assertArrayNotHasKey('id', $injectedWithoutSelf, 'a UUID in an integer id property is the object identifier');
+
+		$posted = $method->invoke($this->magicMapper, ['id' => 7, 'name' => 'x'], $table);
+		$this->assertSame(7, $posted['id'], 'a posted integer id is data and is written');
+	}//end testSchemaOwnIdPropertyNeverReceivesTheObjectUuid()
+
+	/**
 	 * `schemaVersion`, as the entity serialises it under `@self`, reaches
 	 * `_schema_version` instead of being written as NULL on every save.
 	 *

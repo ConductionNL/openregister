@@ -124,7 +124,7 @@ class ObjectSearchResultFormatterGoldenTest extends TestCase {
 	 * @return void
 	 */
 	public function testExcerptWindowIsExactAndCaseInsensitive(): void {
-		$this->deepLinkRegistry->method('resolveDisplayName')->willReturn('Dossiq');
+		$this->deepLinkRegistry->method('resolve')->willReturn(new \OCA\OpenRegister\Dto\DeepLinkRegistration(appId: 'dossiq', registerSlug: 'r', schemaSlug: 's', urlTemplate: '', displayName: 'Dossiq'));
 		$value = str_repeat('a', 70) . 'JaNsEn' . str_repeat('b', 70);
 
 		$entry = $this->formatter()->format(['notes' => $value, 'id' => 'u1'], 'jansen')->jsonSerialize();
@@ -163,7 +163,7 @@ class ObjectSearchResultFormatterGoldenTest extends TestCase {
 	 * @return void
 	 */
 	public function testNullTermUsesSummaryAndBareOwnerOtherwise(): void {
-		$this->deepLinkRegistry->method('resolveDisplayName')->willReturn('');
+		$this->deepLinkRegistry->method('resolve')->willReturn(new \OCA\OpenRegister\Dto\DeepLinkRegistration(appId: '', registerSlug: 'r', schemaSlug: 's', urlTemplate: '', displayName: ''));
 		$formatter = $this->formatter();
 
 		$this->assertSame('Open Register — Sum', $formatter->format(['summary' => 'Sum', 'x' => 'Sum'], null)->jsonSerialize()['subline']);
@@ -181,7 +181,7 @@ class ObjectSearchResultFormatterGoldenTest extends TestCase {
 			->with(7, 9, ['title' => 'T', 'id' => 'u7', 'register' => 7, 'schema' => 9, 'uuid' => 'u7'])
 			->willReturn('/apps/x/{missing}');
 		$this->deepLinkRegistry->expects($this->once())->method('resolveIcon')->with(7, 9)->willReturn('icon-x');
-		$this->deepLinkRegistry->method('resolveDisplayName')->with(7, 9)->willReturn(null);
+		$this->deepLinkRegistry->method('resolve')->with(7, 9)->willReturn(null);
 
 		$entry = $this->formatter()->format(['title' => 'T', 'id' => 'u7', 'register' => '7', 'schema' => '9'], null)->jsonSerialize();
 
@@ -200,7 +200,7 @@ class ObjectSearchResultFormatterGoldenTest extends TestCase {
 	public function testClaimedPairIsRoundedAndKeepsItsDeepLink(): void {
 		$this->deepLinkRegistry->method('resolveUrl')->willReturn('/apps/x/u1');
 		$this->deepLinkRegistry->method('resolveIcon')->willReturn(null);
-		$this->deepLinkRegistry->method('resolveDisplayName')->willReturn('App');
+		$this->deepLinkRegistry->method('resolve')->willReturn(new \OCA\OpenRegister\Dto\DeepLinkRegistration(appId: 'app', registerSlug: 'r', schemaSlug: 's', urlTemplate: '', displayName: 'App'));
 
 		$entry = $this->formatter()->format(['@self' => ['id' => 'u1', 'name' => 'Nm']], null)->jsonSerialize();
 
@@ -220,7 +220,7 @@ class ObjectSearchResultFormatterGoldenTest extends TestCase {
 	public function testTitleFallsBackFromTitleToNameToUuidToUnknown(): void {
 		$this->deepLinkRegistry->method('resolveUrl')->willReturn(null);
 		$this->deepLinkRegistry->method('resolveIcon')->willReturn(null);
-		$this->deepLinkRegistry->method('resolveDisplayName')->willReturn(null);
+		$this->deepLinkRegistry->method('resolve')->willReturn(null);
 		$formatter = $this->formatter();
 
 		$titles = [

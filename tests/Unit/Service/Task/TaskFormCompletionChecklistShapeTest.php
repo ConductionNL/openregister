@@ -37,6 +37,7 @@ use PHPUnit\Framework\TestCase;
 #[UsesClass(TaskFormSubmission::class)]
 #[UsesClass(TaskFormSubjectWriter::class)]
 #[UsesClass(TaskFormInlineSave::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Task\TaskFormObjectSave::class)]
 #[UsesClass(TaskAnswerPayload::class)]
 #[UsesClass(TaskAnswer::class)]
 #[UsesClass(TaskAct::class)]

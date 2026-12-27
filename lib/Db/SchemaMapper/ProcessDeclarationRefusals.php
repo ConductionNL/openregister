@@ -25,6 +25,7 @@ use OCA\OpenRegister\Service\BulkJob\ReversibilityDeclarationException;
 use OCA\OpenRegister\Service\Decision\ReviewDeclarationException;
 use OCA\OpenRegister\Service\Rules\DependentValueDeclarationException;
 use OCA\OpenRegister\Service\Schemas\ProcessDeclarationValidators;
+use OCA\OpenRegister\Service\Schemas\ProcessReviewValidators;
 
 /**
  * Save-time checks of the dependent-value, reversibility and review declarations.
@@ -91,7 +92,7 @@ final class ProcessDeclarationRefusals {
 	 * @spec openspec/specs/bulk-action-jobs/spec.md
 	 */
 	public function checkReversibility(Schema $schema): void {
-		$errors = ProcessDeclarationValidators::reversibility()->validate(configuration: ($schema->getConfiguration() ?? []));
+		$errors = ProcessReviewValidators::reversibility()->validate(configuration: ($schema->getConfiguration() ?? []));
 		if ($errors !== []) {
 			throw new ReversibilityDeclarationException(errors: $errors);
 		}
@@ -112,7 +113,7 @@ final class ProcessDeclarationRefusals {
 	 * @spec openspec/specs/entity-relation-grondslagen/spec.md
 	 */
 	public function checkReview(Schema $schema): void {
-		$errors = ProcessDeclarationValidators::review()->validate(configuration: ($schema->getConfiguration() ?? []));
+		$errors = ProcessReviewValidators::review()->validate(configuration: ($schema->getConfiguration() ?? []));
 		if ($errors !== []) {
 			throw new ReviewDeclarationException(errors: $errors);
 		}

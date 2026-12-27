@@ -146,12 +146,12 @@ class SchemasControllerReadAndDialectCharacterisationTest extends TestCase {
 	}//end applyDialect()
 
 	private function imported(): ImportedSchema {
-		return new ImportedSchema(
-			new ImportedSchemaHeading('Persoon', 'd'),
-			new ImportedSchemaDefinition(['naam' => []], []),
-			['dialect' => 'ggm'],
-			['x']
-		);
+		return new ImportedSchema([
+			'heading' => new ImportedSchemaHeading('Persoon', 'd'),
+			'definition' => new ImportedSchemaDefinition(['naam' => []], []),
+			'importSource' => ['dialect' => 'ggm'],
+			'unknownRequested' => ['x'],
+		]);
 	}//end imported()
 
 	// ---- show --------------------------------------------------------------
