@@ -975,3 +975,19 @@ pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present
 pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-27T17:25:51Z jc-1 budget-stop n/a/98
 - 2026-12-27T17:25:51Z jc-1 run-end 1m reason:other: budget-stop week 98% stories:none
+2026-12-27T17:32:07Z jc-5 end ConductionNL/decidiq#3238 four coverage slices as PRs 3448-3451; fixed pipelinq#5693 red gate; 13 PRs reviewed and approved
+- 2026-12-27T17:32:07Z jc-5 run-end 37m reason:other: review queue kept refilling, stopped at the 45 minute budget stories:ConductionNL/decidiq#3238,ConductionNL/pipelinq#5681,ConductionNL/keepiq#2512
+2026-12-27T17:35:28Z jc-5 end more reviews after the first end line: portaliq#5639, shillinq#4679, shillinq#4680, launchpad#4910 approved
+- 2026-12-27T17:35:28Z jc-5 run-end 41m reason:other: 45 minute budget used, review queue still had open PRs stories:ConductionNL/decidiq#3238,ConductionNL/pipelinq#5681,ConductionNL/keepiq#2512 (supersedes the run-end line above)
+- 2026-12-27T17:35:38Z jc-2 budget-stop n/a/98
+- 2026-12-27T17:35:38Z jc-2 run-end 0m reason:other: budget-stop week 98% stories:none
+2026-12-27T17:39:47Z jc-3 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-27T17:41:24Z jc-7 end ConductionNL/.github#1179 tables#3454 scheme import replaces actions and write actions come along on user import (tables#118 693eae9); tables#3455 started on tables#137 (storage, route, column cleanup, repair, export/import, sidebar and editor UI, spec written not run); reviewed shillinq#4660 #4661 #4662 (approve), #4657 (fixed)
+- 2026-12-27T17:41:24Z jc-7 run-end 34m reason:story-done-next-taken stories:ConductionNL/.github#1179,ConductionNL/shillinq#4660,ConductionNL/shillinq#4661,ConductionNL/shillinq#4657,ConductionNL/shillinq#4662
+2026-12-27T17:40:32Z jc-3 budget-stop n/a/98
+- 2026-12-27T17:40:32Z jc-3 run-end 1m reason:other: budget-stop week 98% stories:none
+2026-12-27T17:46:31Z jc-4 start
+2026-12-27T17:46:31Z jc-4 budget-stop n/a/98
+- 2026-12-27T17:46:31Z jc-4 run-end 1m reason:other: budget-stop week 98% stories:none
+2026-12-27T17:59:30Z jc-6 start pat-check jc as=juanclaude-conduction verdict=NO-GRAPHQL (usage file 52m old, ignored)
+2026-12-27T18:07:24Z jc-7 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL (usage file 60m old, ignored)
