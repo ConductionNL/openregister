@@ -1100,3 +1100,5 @@ pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=prese
 - 2026-12-27T15:11:19Z rc-4 run-end 25m reason:other: no further ready story fit; ladder worked: review fix, review approve, hygiene, coverage slices, one new story built stories:ConductionNL/hermiq#2816,ConductionNL/hermiq#2806,ConductionNL/hermiq#2604,ConductionNL/openregister#18326,ConductionNL/portaliq#5540
 - 2026-12-27T15:50:20Z rc-4 start
 pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-27T16:21:13Z rc-4 end ConductionNL/stackiq#3304 https-only refusal built and tested, draft PR #3318 stacked on #3251; 14 reviews posted (approved: openregister#18494,#18524, stackiq#3275,#3253, pipelinq#6211, shillinq#4535,#4642,#4643,#4644,#4571,#4558, dossiq#10614,#10615, portaliq#5503, launchpad#4895), partial review of shillinq#4574 left in a comment; accepted shillinq#4640
+- 2026-12-27T16:21:13Z rc-4 run-end 33m reason:other: ready queue empty or claimed by others, review work done, one story built and kept claimed stories:ConductionNL/stackiq#3304
