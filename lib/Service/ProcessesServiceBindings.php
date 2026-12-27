@@ -556,6 +556,7 @@ final class ProcessesServiceBindings {
 		ActionInputsNodeInterface::class                 => ActionInputsNode::class,
 		FlowAccessInterface::class                       => FlowAccess::class,
 		FlowNodeRightsGuardInterface::class              => FlowNodeRightsGuard::class,
+		\OCA\OpenRegister\Kernel\Contracts\Processes\FlowNodeRightsListInterface::class => FlowNodeRightsGuard::class,
 		FlowDefinitionPinInterface::class                => FlowDefinitionPin::class,
 		FlowRunAdvancerInterface::class                  => FlowRunAdvancer::class,
 		FlowSemanticVersionInterface::class              => FlowSemanticVersion::class,

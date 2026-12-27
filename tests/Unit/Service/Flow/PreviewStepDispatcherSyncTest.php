@@ -74,9 +74,11 @@ class DryRunSimulatingWriter extends DryRunCountingNode implements IFlowWriteSim
  */
 class DryRunRecordingPerformer implements FlowStepDispatcher {
 	public array $steps = [];
+	public array $handed = [];
 
 	public function dispatch(array $step, array $items, array $context): array {
 		$this->steps[] = (string)$step['id'];
+		$this->handed[] = $step;
 		return $items;
 	}
 }
@@ -109,6 +111,16 @@ class PreviewStepDispatcherSyncTest extends TestCase {
 
 		self::assertSame(['r'], $performer->steps, 'only the performed step reaches the real dispatcher');
 		self::assertSame(0, $read->runs);
+	}
+
+	public function testThePerformerGetsTheStepExactlyAsTheEngineHandedIt(): void {
+		$performer = new DryRunRecordingPerformer();
+		$dispatcher = new PreviewStepDispatcher(registry: $this->registry(['read' => new DryRunReadingNode('read')]), performer: $performer);
+		$step = ['id' => 'r', 'type' => 'read', 'config' => ['field' => 'x'], 'label' => 'Read it'];
+
+		$dispatcher->dispatch(step: $step, items: [], context: []);
+
+		self::assertSame([$step], $performer->handed);
 	}
 
 	public function testAWriterIsSimulatedAndItsOutcomesReported(): void {

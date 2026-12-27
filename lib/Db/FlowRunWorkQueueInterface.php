@@ -161,34 +161,19 @@ interface FlowRunWorkQueueInterface {
 	public function findQueued(int $limit = 25): array;
 
 	/**
-	 * Abandon runs that have waited in `queued` past their sell-by date.
+	 * Queued runs created before a cut-off, oldest first.
 	 *
-	 * A queued run is an intention to do something NOW. Running a schedule tick
-	 * from last Tuesday does not catch the flow up, it replays a decision
-	 * against a world that has moved on — and a poll, a reminder or a sync that
-	 * fires days late is usually worse than one that never fired, because
-	 * nothing downstream expects it any more.
+	 * The read behind a queue-expiry pass ({@see FlowRun\FlowRunQueueExpirer}),
+	 * which fails the runs that are still queued.
 	 *
-	 * FAILED rather than deleted, and failed one row at a time in capped
-	 * batches rather than in a single sweeping statement. The status carries an
-	 * explanation, the run stays visible on every surface that lists runs, and
-	 * the existing retry endpoint turns it back into work if a person decides
-	 * the tick still matters. That is the same call `reapStale()` makes for
-	 * abandoned `running` rows, for the same reason: a cron job may say "this
-	 * did not happen", never "this should happen anyway".
+	 * @param DateTime $before Runs created before this moment.
+	 * @param integer  $limit  Maximum runs to return.
 	 *
-	 * This also unwedges the SCHEDULER. `hasActiveRun()` counts `queued`, so a
-	 * starved run makes the singleton guard refuse every later tick of its own
-	 * flow ({@see FlowScheduleService}) — one stuck run silently stops the
-	 * whole schedule. Expiring it lets the next tick fire.
-	 *
-	 * @param FlowRunQueueExpiry $expiry The cut-off, the recorded reason and the batch cap.
-	 *
-	 * @return array<int, FlowRun> The runs that were expired.
+	 * @return array<int, FlowRun> The runs.
 	 *
 	 * @spec openspec/specs/flow-queue-fairness/spec.md
 	 */
-	public function expireQueuedBefore(FlowRunQueueExpiry $expiry): array;
+	public function queuedBefore(DateTime $before, int $limit): array;
 
 	/**
 	 * Delete terminal runs older than a cut-off.

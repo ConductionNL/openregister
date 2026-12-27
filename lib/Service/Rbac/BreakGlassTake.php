@@ -118,7 +118,7 @@ final class BreakGlassTake {
 	 *
 	 * @spec openspec/changes/grants-that-follow-a-slot-a-relation-or-a-reason/specs/rbac-scopes/spec.md#requirement-emergency-self-granted-access-is-declared-bounded-and-announced-req-gsr-004
 	 */
-	public static function fromContext(mixed $context): ?self {
+	public static function fromContext(mixed $context): self|null {
 		if (is_array($context) === false) {
 			return null;
 		}
