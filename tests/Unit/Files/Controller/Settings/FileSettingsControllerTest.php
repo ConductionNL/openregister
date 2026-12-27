@@ -7,7 +7,7 @@ namespace OCA\OpenRegister\Tests\Unit\Files\Controller\Settings;
 use OCA\OpenRegister\Files\Controller\Settings\FileSettingsController;
 use OCA\OpenRegister\Files\Controller\Support\FileSettingsControllerServices;
 use OCA\OpenRegister\Service\Anonymisation\AnonymisationBackendService;
-use OCA\OpenRegister\Service\Anonymisation\AnonymisationBackendServiceInterface;
+use OCA\OpenRegister\Kernel\Contracts\Compliance\AnonymisationInterface;
 use OCA\OpenRegister\Service\Anonymisation\ProbeResult;
 use OCA\OpenRegister\Service\File\DocumentStore;
 use OCA\OpenRegister\Service\SettingsService;
@@ -588,7 +588,7 @@ class FileSettingsControllerTest extends TestCase {
 		$mockService->method('testConnection')->willReturn($probe);
 
 		$this->container->method('get')
-			->with(AnonymisationBackendServiceInterface::class)
+			->with(AnonymisationInterface::class)
 			->willReturn($mockService);
 
 		$result = $this->controller->testOpenAnonymiserConnection('');
@@ -652,7 +652,7 @@ class FileSettingsControllerTest extends TestCase {
 		$mockService->method('testConnection')->willReturn($probe);
 
 		$this->container->method('get')
-			->with(AnonymisationBackendServiceInterface::class)
+			->with(AnonymisationInterface::class)
 			->willReturn($mockService);
 
 		$result = $this->controller->testOpenAnonymiserConnection('http://invalid-host-that-does-not-exist:9999');
