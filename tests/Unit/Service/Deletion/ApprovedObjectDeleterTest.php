@@ -17,11 +17,6 @@
 
 declare(strict_types=1);
 
-namespace OCA\OpenRegister\Service\Deletion;
-
-use LogicException;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectDeletion;
-
 namespace OCA\OpenRegister\Tests\Unit\Service\Deletion;
 
 use LogicException;
