@@ -522,3 +522,4 @@ pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=prese
 2026-12-27T15:16:18Z rn-7 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 - 2026-12-27T15:20:47Z rn-2 end ConductionNL/shillinq#4222 slices sepa-direct-debit (#4621), titel-9-jaarrekening (#4623 merged, follow-up #4636), vat-btw-filing (#4625), btw-oss-eu (#4629); reviewed integriq#5414, #5407, portaliq#5590, hermiq#2811, #2812, learniq#3756; fixed shillinq#4624, openregister#18305, portaliq#5403
 - 2026-12-27T15:20:47Z rn-2 run-end 42m reason:other: time used, queue empty for rn-2 stories:ConductionNL/shillinq#4222
+2026-12-27T15:24:15Z rn-8 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
