@@ -63,7 +63,7 @@ class ReportSectionQuery {
 	 */
 	public function data(ReportSectionSource $source, array $section, ReportPeriod $period, array $sets=[]): array {
 		if ($source->statusField !== null) {
-			return ['groups' => $this->computed->statusHistoryGroups(source: $source, section: $section, period: $period)];
+			return ['groups' => $this->computed->statusHistoryGroups(section: $section, span: new ReportSectionSpan(source: $source, period: $period))];
 		}
 
 		if ((string)($section['type'] ?? 'grouped') === 'series') {
