@@ -98,17 +98,31 @@ final class DmnRoundTripCopy {
 			return false;
 		}
 
+		$exported = $this->decisionIn(xml: $xml);
+		return $exported !== null && $this->canonical(decision: $exported) === $this->canonical(decision: $decision);
+	}//end matches()
+
+	/**
+	 * The decision in an exported DMN document, parsed without layout whitespace.
+	 *
+	 * @param string $xml The exported document.
+	 *
+	 * @return DOMElement|null The decision, or null when the document holds none.
+	 *
+	 * @spec openspec/specs/decision-table-dmn-interchange/spec.md#requirement-dmn-import-takes-the-subset-the-evaluator-runs-and-refuses-the-rest-by-name-req-dmnx-002
+	 */
+	private function decisionIn(string $xml): ?DOMElement {
 		$doc = new DOMDocument();
 		$doc->preserveWhiteSpace = false;
 		$doc->loadXML($xml, LIBXML_NONET);
 		foreach ($this->dom->children(parent: $doc->documentElement) as $child) {
 			if ($child->localName === 'decision') {
-				return $this->canonical(decision: $child) === $this->canonical(decision: $decision);
+				return $child;
 			}
 		}
 
-		return false;
-	}//end matches()
+		return null;
+	}//end decisionIn()
 
 	/**
 	 * Id, name, description and the exclusive C14N of the decision table.

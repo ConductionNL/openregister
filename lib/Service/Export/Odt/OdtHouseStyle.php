@@ -204,13 +204,8 @@ final class OdtHouseStyle {
 		$candidates[] = ($footer['accessibilityUrl'] ?? null);
 		$candidates[] = ($footer['privacyUrl'] ?? null);
 
-		$lines = [];
-		foreach ($candidates as $candidate) {
-			$line = self::line(value: $candidate);
-			if ($line !== null) {
-				$lines[] = $line;
-			}
-		}
+		$lines = array_map(static fn (mixed $candidate): ?string => self::line(value: $candidate), $candidates);
+		$lines = array_values(array_filter($lines, static fn (?string $line): bool => $line !== null));
 
 		return array_slice($lines, 0, self::MAX_FOOTER_LINES);
 	}//end footerLines()
