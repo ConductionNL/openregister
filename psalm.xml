@@ -16,6 +16,13 @@
             <directory name="vendor" />
         </ignoreFiles>
     </projectFiles>
+    <!-- Scanned, not analysed: LeafRegistration (like Bootstrap) names the AppHost classes
+         only as strings, so a run on the changed files alone never loads them and reports
+         each one as UndefinedClass. Scanning lib/AppHost lets that run know the classes
+         while a misspelt name is still reported. The whole-tree run already sees them. -->
+    <extraFiles>
+        <directory name="lib/AppHost" />
+    </extraFiles>
     <stubs>
         <file name="vendor/nextcloud/ocp/OCP/Capabilities/ICapability.php" preloadClasses="true" />
         <!-- Integriq connection-registry events: sent by class-name string from
