@@ -181,6 +181,30 @@ class PropertyValidatorHandlerTest extends TestCase {
 		$this->assertTrue($result);
 	}
 
+	/**
+	 * A choice whose values come from a concept scheme, with no enum, saves.
+	 *
+	 * The other half of the empty-choice refusal: the rule asks for a source
+	 * of values, and a scheme is one. If the save refused this, every coded
+	 * property would need a dummy enum beside its scheme, which the coded-choice
+	 * guard in turn refuses as a competing source.
+	 *
+	 * @spec openspec/specs/skos-concept-registers/spec.md#scenario-a-scheme-is-a-valid-source
+	 *
+	 * @return void
+	 */
+	public function testAConceptSchemeWithoutAnEnumIsAValidSource(): void {
+		$result = $this->validator->validateProperty(
+			property: [
+				'type'                    => 'string',
+				'x-openregister-concepts' => ['scheme' => 'https://example.org/wijken'],
+			],
+			path: '/properties/wijk'
+		);
+
+		$this->assertTrue($result);
+	}//end testAConceptSchemeWithoutAnEnumIsAValidSource()
+
 	public function testValidatePropertyRejectsEmptyEnum(): void {
 		$this->expectException(Exception::class);
 		$this->expectExceptionMessage("'enum' at '' must be a non-empty array");

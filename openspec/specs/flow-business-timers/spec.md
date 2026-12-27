@@ -169,6 +169,7 @@ tolerable condition.
 - **GIVEN** a standalone subject with no run and no node
 - **WHEN** a timer is armed against it
 - **THEN** the timer MUST be accepted and behave identically to a run-bound one
+- @e2e exclude a backend timer with no screen of its own; asserted by phpunit:Service\Flow\Timer\FlowTimerServiceTest::testATimerWithoutARunOrNodeIsArmedLikeARunBoundOne (a timer armed with no run and no node is armed, keeps both empty, and gets the same deadline, next rung and ledger row as a run-bound timer on the same subject)
 
 ### Requirement: An advisory due date notifies; an enforcing expiry transitions
 
