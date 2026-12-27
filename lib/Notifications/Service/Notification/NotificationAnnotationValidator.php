@@ -579,19 +579,31 @@ final class NotificationAnnotationValidator implements NotificationAnnotationVal
 	 * @spec openspec/specs/notificatie-engine/spec.md#requirement-a-webhook-rule-may-take-its-url-from-the-object-req-nrg-020
 	 */
 	private function isWebhookUrlMissing(mixed $hook): bool {
-		if (is_array($hook) === true && array_key_exists('urlField', $hook) === true && empty($hook['url']) === true) {
-			return $this->isUrlFieldInvalid(hook: $hook);
-		}
-
-		if (is_array($hook) === false || empty($hook['url']) === true || is_string($hook['url']) === false
-			|| filter_var($hook['url'], FILTER_VALIDATE_URL) === false
-		) {
+		if (is_array($hook) === false) {
 			return true;
 		}
 
-		$scheme = strtolower((string)parse_url($hook['url'], PHP_URL_SCHEME));
-		return in_array($scheme, ['http', 'https'], true) === false;
+		if (array_key_exists('urlField', $hook) === true && empty($hook['url']) === true) {
+			return $this->isUrlFieldInvalid(hook: $hook);
+		}
+
+		return self::isHttpUrl(url: ($hook['url'] ?? null)) === false;
 	}//end isWebhookUrlMissing()
+
+	/**
+	 * Whether a value is a valid absolute http or https URL.
+	 *
+	 * @param mixed $url The declared URL.
+	 *
+	 * @return bool
+	 */
+	private static function isHttpUrl(mixed $url): bool {
+		if (is_string($url) === false || $url === '' || filter_var($url, FILTER_VALIDATE_URL) === false) {
+			return false;
+		}
+
+		return in_array(strtolower((string)parse_url($url, PHP_URL_SCHEME)), ['http', 'https'], true);
+	}//end isHttpUrl()
 
 	/**
 	 * Whether a `webhook` block's `urlField` is not a plain property name, or the block is persistent.
