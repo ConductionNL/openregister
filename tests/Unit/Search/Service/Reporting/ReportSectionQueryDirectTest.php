@@ -365,4 +365,47 @@ final class ReportSectionQueryDirectTest extends TestCase {
 
 		$this->assertSame([['key' => 'desktop', 'value' => 15], ['key' => 'mobile', 'value' => 7], ['key' => 'Other', 'value' => 3, 'other' => true]], $data['groups']);
 	}//end testTheTopNCutAppliesToTheSummedRows()
+
+	/**
+	 * A section over a status history is answered by the status history reader that the
+	 * per-object readers carry, over the period-narrowed filter, and never by the runner.
+	 */
+	public function testAStatusHistorySectionIsAnsweredThroughThePerObjectReaders(): void {
+		$asked = [];
+		$history = $this->createMock(\OCA\OpenRegister\Search\Service\Reporting\ReportStatusHistory::class);
+		$history->method('groups')->willReturnCallback(
+			static function (ReportSectionSource $source, array $section, array $filter) use (&$asked): array {
+				$asked[] = [$source->statusField, $filter];
+				return [['key' => 'open → closed', 'value' => 2]];
+			}
+		);
+		$objects = new \OCA\OpenRegister\Search\Service\Reporting\ReportObjectMetrics(
+			$this->createMock(\OCA\OpenRegister\Search\Service\Reporting\ReportDateDifference::class),
+			$this->createMock(\OCA\OpenRegister\Search\Service\Reporting\ReportFieldProduct::class),
+			null,
+			$history
+		);
+		$runner = $this->createMock(AggregationRunnerInterface::class);
+		$runner->expects($this->never())->method('runAdhocByRef');
+		$query = new ReportSectionQuery(new AggregationControllerServices($runner, $this->createMock(TimeseriesRequestValidator::class)), $objects);
+
+		$section = ['type' => 'grouped', 'statusHistory' => ['field' => 'status']];
+		$data = $query->data(self::source($section), $section, self::period());
+
+		$this->assertSame([['key' => 'open → closed', 'value' => 2]], $data['groups']);
+		$this->assertSame([['status', ['ingediend' => ['gte' => '2026-01-01', 'lt' => '2026-04-01']]]], $asked);
+	}//end testAStatusHistorySectionIsAnsweredThroughThePerObjectReaders()
+
+	public function testAStatusHistorySectionWithoutAStatusHistoryReaderIsRefused(): void {
+		$objects = new \OCA\OpenRegister\Search\Service\Reporting\ReportObjectMetrics(
+			$this->createMock(\OCA\OpenRegister\Search\Service\Reporting\ReportDateDifference::class),
+			$this->createMock(\OCA\OpenRegister\Search\Service\Reporting\ReportFieldProduct::class)
+		);
+		$query = new ReportSectionQuery(new AggregationControllerServices($this->createMock(AggregationRunnerInterface::class), $this->createMock(TimeseriesRequestValidator::class)), $objects);
+		$this->expectException(InvalidArgumentException::class);
+		$this->expectExceptionMessage('status history');
+
+		$section = ['type' => 'grouped', 'statusHistory' => ['field' => 'status']];
+		$query->data(self::source($section), $section, self::period());
+	}//end testAStatusHistorySectionWithoutAStatusHistoryReaderIsRefused()
 }//end class

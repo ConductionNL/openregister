@@ -41,11 +41,13 @@ class ReportObjectMetrics {
 	 * @param ReportDateDifference $dates    Answers DATEDIFF.
 	 * @param ReportFieldProduct   $products Answers SUMPRODUCT.
 	 * @param ReportNestedSums|null $nested  Sums the numbers nested items or entries carry; without it such a section is refused.
+	 * @param ReportStatusHistory|null $history Answers a section over a status history; without it such a section is refused.
 	 */
 	public function __construct(
 		private readonly ReportDateDifference $dates,
 		private readonly ReportFieldProduct $products,
 		private readonly ?ReportNestedSums $nested = null,
+		private readonly ?ReportStatusHistory $history = null,
 	) {
 	}//end __construct()
 
@@ -95,4 +97,26 @@ class ReportObjectMetrics {
 
 		return $this->nested->groups(source: $source, section: $section, filter: $filter);
 	}//end nestedGroups()
+
+	/**
+	 * The groups of a section over a status history: transitions and the time spent before each.
+	 *
+	 * @param ReportSectionSource  $source  Where the section counts, with its status field.
+	 * @param array<string, mixed> $section The section.
+	 * @param array<string, mixed> $filter  The source filter, narrowed to the period.
+	 *
+	 * @return array<int, array<string, mixed>>
+	 *
+	 * @throws InvalidArgumentException When no status history reader is wired or the section cannot be answered.
+	 * @throws \OCA\OpenRegister\Exception\NotAuthorizedException When the caller may not read the schema or the field.
+	 *
+	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-configurable-report-templates
+	 */
+	public function statusHistoryGroups(ReportSectionSource $source, array $section, array $filter): array {
+		if ($this->history === null) {
+			throw new InvalidArgumentException('A status history section is not available here');
+		}
+
+		return $this->history->groups(source: $source, section: $section, filter: $filter);
+	}//end statusHistoryGroups()
 }//end class
