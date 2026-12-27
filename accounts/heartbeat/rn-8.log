@@ -113,3 +113,6 @@
 2026-12-26T21:22:52Z rn-8 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
 2026-12-26T21:39:56Z rn-8 end ConductionNL/pipelinq#5643 gate 66 fixed in #5823; gate 122 split into #5824, 22 of 77 findings fixed in #5827 #5829 #5831 #5832
 - 2026-12-26T21:39:56Z rn-8 run-end 24m(sandbox clock) reason:context-full stories:ConductionNL/pipelinq#5643,ConductionNL/pipelinq#5824
+2026-12-27T10:23:24Z rn-8 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-27T11:01:00Z rn-8 end ConductionNL/hydra#945 measure rows fixed, all 11 boards measured, ready as workspace-demo#407; hydra#947 FilesNew menu fix thematiq#3894, LpWorkspace split to hydra#954 (QUESTION); reviewed decidiq#3422 (APPROVE)
+- 2026-12-27T11:01:00Z rn-8 run-end 39m reason:other: time used, claim on hydra#947 kept with progress stories:ConductionNL/hydra#945,ConductionNL/hydra#947,ConductionNL/hydra#954
