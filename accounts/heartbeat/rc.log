@@ -1126,3 +1126,9 @@ pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=prese
 2026-12-27T21:22:20Z rc-5 end ConductionNL/portaliq#5232 progress comment (gaps sized, #5660 approved, claim kept); 14 coverage slice PRs (larpinq x5, humaniq x7 incl. spec links, hermiq x5); reviewed openregister#19225, #19227, #19251, shillinq#4785; accepted shillinq#4770
 - 2026-12-27T21:22:20Z rc-5 run-end 26m reason:other: review queue empty and coverage slices opened, stopped to leave review capacity to catch up stories:ConductionNL/portaliq#5232,ConductionNL/larpinq#1453,ConductionNL/humaniq#1748,ConductionNL/hermiq#2604
 2026-12-27T21:16:33Z rc-8 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-27T21:49:02Z rc-7 end ConductionNL/openregister#17024 PR openregister#19268 FlowMapper coupling 14->12, story in review
+2026-12-27T21:49:02Z rc-7 end ConductionNL/shillinq#4343 PR shillinq#4818 removes the unrunnable steekproef and resolveRate aggregations, register test added
+2026-12-27T21:49:02Z rc-7 end reviews: learniq#3772 FIXED; shillinq#4812, openregister#19252, pipelinq#6265/6266/6267/6268, openregister#19271, learniq#3779, openregister#19289, openregister#19290 APPROVE; dossiq#10404 and hydra#954 moved to in-review; opened shillinq#4819
+- 2026-12-27T21:49:02Z rc-7 run-end 38m reason:story-done-next-taken stories:ConductionNL/openregister#17024,ConductionNL/shillinq#4343,ConductionNL/dossiq#10404,ConductionNL/hydra#954,ConductionNL/shillinq#4819
+2026-12-27T21:49:32Z rc-4 start
+pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
