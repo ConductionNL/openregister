@@ -16924,15 +16924,29 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 			return $this->searchByIds(request: $request, queryIds: $queryIds);
 		}
 
-		if ($scope['registerId'] === null && $scope['schemaId'] === null) {
-			$answer = $this->searchUnscoped(request: $request);
-			if ($answer !== null) {
-				return $answer;
-			}
+		$answer = $this->unscopedAnswer(request: $request, scope: $scope);
+		if ($answer !== null) {
+			return $answer;
 		}
 
 		return $this->emptySearchWithoutContext();
 	}//end searchWithoutSchema()
+
+	/**
+	 * The relation or text search across every table, when the scope names neither a register nor a schema.
+	 *
+	 * @param array $request The search request: queries and flags
+	 * @param array $scope   The search scope
+	 *
+	 * @return array<string, mixed>|null The answer, or null when the scope names a register or schema or the request names neither a relation nor a term.
+	 */
+	private function unscopedAnswer(array $request, array $scope): ?array {
+		if ($scope['registerId'] !== null || $scope['schemaId'] !== null) {
+			return null;
+		}
+
+		return $this->searchUnscoped(request: $request);
+	}//end unscopedAnswer()
 
 	/**
 	 * The empty answer to a search that names no register, schema, ids, relation or term; logs a warning.
