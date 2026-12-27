@@ -2880,6 +2880,7 @@ components:
       - ".*/lib/Service/Configuration/SeedRelatedItems[.]php"
       - ".*/lib/Service/Configuration/SeedRelatedTarget[.]php"
       - ".*/lib/Service/Configuration/SeedReport[.]php"
+      - ".*/lib/Service/Configuration/SeedSlugs[.]php"
       - ".*/lib/Service/Configuration/SeedVersionLedger[.]php"
       - ".*/lib/Service/Configuration/ShippedRegisterBaseline[.]php"
       - ".*/lib/Service/Configuration/ShippedSchemaBaseline[.]php"
