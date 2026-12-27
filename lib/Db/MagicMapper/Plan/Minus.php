@@ -37,11 +37,15 @@ final class Minus implements PlanNode {
 
 	/**
 	 * The left plan.
+	 *
+	 * @var PlanNode
 	 */
 	public readonly PlanNode $left;
 
 	/**
 	 * The right plan.
+	 *
+	 * @var PlanNode
 	 */
 	public readonly PlanNode $right;
 

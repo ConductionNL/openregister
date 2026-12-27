@@ -37,11 +37,15 @@ final class Slice implements PlanNode {
 
 	/**
 	 * The rows to skip.
+	 *
+	 * @var int
 	 */
 	public readonly int $offset;
 
 	/**
 	 * The most rows to keep; null keeps the rest.
+	 *
+	 * @var ?int
 	 */
 	public readonly ?int $limit;
 

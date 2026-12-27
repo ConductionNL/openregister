@@ -42,11 +42,15 @@ final class Scan implements PlanNode {
 
 	/**
 	 * The register slug, uuid or id.
+	 *
+	 * @var string
 	 */
 	public readonly string $register;
 
 	/**
 	 * The schema slug, uuid or id.
+	 *
+	 * @var string
 	 */
 	public readonly string $schema;
 

@@ -36,6 +36,8 @@ final class Extend implements PlanNode {
 
 	/**
 	 * The variable to bind.
+	 *
+	 * @var string
 	 */
 	public readonly string $variable;
 
