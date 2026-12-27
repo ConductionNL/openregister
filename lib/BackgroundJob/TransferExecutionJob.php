@@ -211,7 +211,7 @@ class TransferExecutionJob extends QueuedJob {
 			return;
 		}
 
-		$run->list = $list;
+		$run->list = $this->markInProgress(list: $list);
 		$this->attempt(run: $run);
 
 		$this->settle(run: $run);
@@ -237,6 +237,38 @@ class TransferExecutionJob extends QueuedJob {
 
 		return $list;
 	}//end transferList()
+
+	/**
+	 * Save the list as in progress before an attempt delivers anything, so its
+	 * status history records the step and a list that stops mid-transfer reads as
+	 * in progress. A list that is already in progress (a retry) is not saved again.
+	 * A failed save is logged and the attempt goes ahead: the list is saved again
+	 * when the attempt settles.
+	 *
+	 * @param array<string, mixed> $list The list as loaded.
+	 *
+	 * @return array<string, mixed> The list the attempt starts from.
+	 *
+	 * @spec openspec/specs/edepot-proof-of-transfer/spec.md#scenario-status-history-is-audited
+	 */
+	private function markInProgress(array $list): array {
+		if (($list['status'] ?? null) === TransferListServiceInterface::STATUS_IN_PROGRESS) {
+			return $list;
+		}
+
+		$list['status'] = TransferListServiceInterface::STATUS_IN_PROGRESS;
+
+		try {
+			$this->transferRecords->saveTransferList($list);
+		} catch (\Throwable $e) {
+			$this->logger->warning(
+				message: '[TransferExecutionJob] Could not save the list as in progress: ' . $e->getMessage(),
+				context: ['file' => __FILE__, 'line' => __LINE__, 'transferListId' => ($list['uuid'] ?? '')]
+			);
+		}
+
+		return $list;
+	}//end markInProgress()
 
 	/**
 	 * The transfer list id from the job argument, or null (logged) when it is missing.

@@ -130,7 +130,7 @@ class TransferExecutionJobTest extends TestCase {
 			['uuid' => 't1', 'status' => TransferListService::STATUS_COMPLETED]
 		);
 
-		$this->recordService->expects($this->once())->method('saveTransferList');
+		$this->recordService->expects($this->exactly(2))->method('saveTransferList');
 		$this->jobList->expects($this->never())->method('scheduleAfter');
 		$this->listService->expects($this->never())->method('notifyArchivists');
 
