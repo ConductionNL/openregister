@@ -127,7 +127,7 @@ class MasterRecomputeService implements MasterRecomputeInterface {
 	 *   whole MergeService (which would raise coupling for one helper).
 	 */
 	private function resave(ObjectEntity $master): void {
-		$master->setObject(MergeService::normaliseRoundTripDates(data: ($master->getObject() ?? [])));
+		$master->setObject(MergeService::normaliseRoundTripDates(data: $master->getObject()));
 		$this->objectService->saveObject(
 			object: $master,
 			options: new ObjectSaveOptions(
