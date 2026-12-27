@@ -34,6 +34,7 @@ use OCA\OpenRegister\Service\Flow\FlowItems;
 use OCA\OpenRegister\Service\Flow\FlowNodeCall;
 use OCA\OpenRegister\Service\Flow\IFlowNodeTaxonomy;
 use OCA\OpenRegister\Service\Flow\Nodes\ExtendInputNode;
+use OCA\OpenRegister\Service\Flow\Nodes\ExtendReferenceReader;
 use OCA\OpenRegister\Service\Flow\Nodes\FlowNodePresentation;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\IL10N;
@@ -62,6 +63,7 @@ use UnexpectedValueException;
  * @uses \OCA\OpenRegister\Service\WriteCauseLookup
  * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  * @uses \OCA\OpenRegister\Service\Flow\Nodes\ExtendReferenceScope
+ * @uses \OCA\OpenRegister\Service\Flow\Nodes\ExtendReferenceReader
  * @uses \OCA\OpenRegister\Contract\ObjectFindOptions
  */
 class ExtendInputNodeTest extends TestCase {
@@ -126,11 +128,15 @@ class ExtendInputNodeTest extends TestCase {
 		$urls = $this->createMock(IURLGenerator::class);
 		$urls->method('imagePath')->willReturnCallback(static fn (string $app, string $image): string => '/' . $app . '/img/' . $image);
 
-		$this->node = new ExtendInputNode(
-			objects: $this->objects,
-			userManager: $users,
-			presentation: new FlowNodePresentation(l10n: $l10n, urls: $urls),
-			lookups: new \OCA\OpenRegister\Service\WriteCauseLookup()
+		$presentation = new FlowNodePresentation(l10n: $l10n, urls: $urls);
+		$this->node   = new ExtendInputNode(
+			references: new ExtendReferenceReader(
+				objects: $this->objects,
+				userManager: $users,
+				presentation: $presentation,
+				lookups: new \OCA\OpenRegister\Service\WriteCauseLookup()
+			),
+			presentation: $presentation
 		);
 	}//end setUp()
 
