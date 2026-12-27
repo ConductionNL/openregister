@@ -1024,6 +1024,12 @@ import { ensureRegisterAndSchemaLists } from '../../composables/registerSchemaLi
 import { fetchGroupIds, groupOptions } from '../../services/nextcloudGroups.js'
 import { fetchSchemaIndexes } from '../../services/schemaIndexes.js'
 import {
+	codedConfigFrom,
+	conceptsAnnotation,
+	helpAnnotation,
+	helpTextsFrom,
+} from './codeListAnnotations.js'
+import {
 	codedStoreOptions as codedStoreChoices,
 	emptyCodedConfig,
 	emptyFacetConfig,
@@ -2197,32 +2203,13 @@ export default {
 		 * @spec openspec/specs/skos-concept-registers/spec.md
 		 */
 		hydrateCodeListState(schemaProperty) {
-			const coded = schemaProperty['x-openregister-concepts'] || {}
-			this.codedConfig = {
-				scheme: coded.scheme || '',
-				store: coded.store === 'notation' ? 'notation' : 'uri',
-				branch: coded.branch || '',
-				maxDepth:
-					coded.maxDepth !== null && coded.maxDepth !== undefined
-						? String(coded.maxDepth)
-						: '',
-
-				leafOnly: coded.leafOnly === true,
-				allowDeprecated: coded.allowDeprecated === true,
-				contextProperty: coded.contextProperty || '',
-				scoreProperty: (coded.score && coded.score.property) || '',
-			}
-
+			this.codedConfig = codedConfigFrom(
+				schemaProperty['x-openregister-concepts'],
+			)
 			this.semanticRole = schemaProperty['x-openregister-role'] || ''
-
-			const help = schemaProperty['x-openregister-help']
-			if (typeof help === 'string') {
-				this.helpTextNl = help
-				this.helpTextEn = ''
-			} else {
-				this.helpTextNl = (help && help.nl) || ''
-				this.helpTextEn = (help && help.en) || ''
-			}
+			const help = helpTextsFrom(schemaProperty['x-openregister-help'])
+			this.helpTextNl = help.nl
+			this.helpTextEn = help.en
 
 			this.conceptTree = []
 			this.treeLoaded = false
@@ -2242,45 +2229,14 @@ export default {
 		 * @spec openspec/specs/skos-concept-registers/spec.md
 		 */
 		codeListAnnotations() {
-			const annotations = {}
-
-			const scheme = (this.codedConfig.scheme || '').trim()
-			if (scheme) {
-				const coded = { scheme, store: this.codedConfig.store }
-				if (this.codedConfig.branch) {
-					coded.branch = this.codedConfig.branch.trim()
-				}
-				if (
-					this.codedConfig.maxDepth !== ''
-					&& this.codedConfig.maxDepth !== null
-					&& this.codedConfig.maxDepth !== undefined
-				) {
-					const depth = parseInt(this.codedConfig.maxDepth, 10)
-					if (!Number.isNaN(depth)) coded.maxDepth = depth
-				}
-				if (this.codedConfig.leafOnly) coded.leafOnly = true
-				if (this.codedConfig.allowDeprecated) coded.allowDeprecated = true
-				if (this.codedConfig.contextProperty) {
-					coded.contextProperty = this.codedConfig.contextProperty.trim()
-				}
-				if (this.codedConfig.scoreProperty) {
-					coded.score = { property: this.codedConfig.scoreProperty.trim() }
-				}
-				annotations['x-openregister-concepts'] = coded
-			} else {
-				annotations['x-openregister-concepts'] = undefined
+			return {
+				'x-openregister-concepts': conceptsAnnotation(this.codedConfig),
+				'x-openregister-role': this.semanticRole || undefined,
+				'x-openregister-help': helpAnnotation(
+					this.helpTextNl,
+					this.helpTextEn,
+				),
 			}
-
-			annotations['x-openregister-role'] = this.semanticRole || undefined
-
-			const help = {}
-			if ((this.helpTextNl || '').trim()) help.nl = this.helpTextNl.trim()
-			if ((this.helpTextEn || '').trim()) help.en = this.helpTextEn.trim()
-			annotations['x-openregister-help'] = Object.keys(help).length
-				? help
-				: undefined
-
-			return annotations
 		},
 
 		/**
