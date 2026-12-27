@@ -20,7 +20,7 @@
     {
       "id": 3,
       "title": "1.3 Live: on a schema with `classificationProperty`, an archivist sets a category and the record's `retention.classification` and dates follow; a non-archivist gets 403.",
-      "status": "pending"
+      "status": "done"
     }
   ]
 }
