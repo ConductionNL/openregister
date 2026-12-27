@@ -126,28 +126,16 @@ final class PartyProfile {
 	private function compareProperty(array $expected, array $declared, string $path): array {
 		$type = ($expected['type'] ?? null);
 		if (is_string($type) === true && ($declared['type'] ?? null) !== $type) {
-			return [
-				$this->departure(
-					code: 'party.profile-type-mismatch',
-					message: sprintf('declares "%s" as %s, the profile as %s.', $path, json_encode(($declared['type'] ?? null)), $type)
-				),
-			];
+			$message = sprintf('declares "%s" as %s, the profile as %s.', $path, json_encode(($declared['type'] ?? null)), $type);
+			return [$this->departure(code: 'party.profile-type-mismatch', message: $message)];
 		}
 
 		if ($type === 'object' && is_array(($expected['properties'] ?? null)) === true) {
-			return $this->compare(
-				expected: $expected['properties'],
-				declared: (array) ($declared['properties'] ?? []),
-				prefix: $path.'.'
-			);
+			return $this->compare(expected: $expected['properties'], declared: (array) ($declared['properties'] ?? []), prefix: $path.'.');
 		}
 
 		if ($type === 'array' && is_array(($expected['items'] ?? null)) === true) {
-			return $this->compareProperty(
-				expected: $expected['items'],
-				declared: (array) ($declared['items'] ?? []),
-				path: $path.'[]'
-			);
+			return $this->compareProperty(expected: $expected['items'], declared: (array) ($declared['items'] ?? []), path: $path.'[]');
 		}
 
 		return [];
