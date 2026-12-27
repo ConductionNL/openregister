@@ -59,8 +59,7 @@ final class NoteAudienceCheck {
 	 * @spec openspec/specs/object-interactions/spec.md
 	 */
 	public function of(array $data): array {
-		$requested = ($data['audienceGroups'] ?? null);
-		if ($requested === null || $requested === [] || $requested === '') {
+		if (in_array(($data['audienceGroups'] ?? null), [null, [], ''], true) === true) {
 			return ['groups' => [], 'refusal' => null];
 		}
 
