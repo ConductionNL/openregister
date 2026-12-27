@@ -1,11 +1,11 @@
 {
-    "appConfig": "appConfig",
-    "config": "config",
-    "documentStore": "documentStore",
-    "encryptionManager": "encryptionManager",
+    "files.ownership": "ownership",
+    "files.rootFolder": "rootFolder",
+    "files.shareReowner": "shareReowner",
+    "files.userManager": "userManager",
     "logger": "logger",
-    "ownership": "ownership",
-    "rootFolder": "rootFolder",
-    "shareReowner": "shareReowner",
-    "userManager": "userManager"
+    "settings.appConfig": "appConfig",
+    "settings.config": "config",
+    "settings.documentStore": "documentStore",
+    "settings.encryptionManager": "encryptionManager"
 }

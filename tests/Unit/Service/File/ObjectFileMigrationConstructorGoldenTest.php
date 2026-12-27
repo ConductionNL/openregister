@@ -39,10 +39,7 @@ class ObjectFileMigrationConstructorGoldenTest extends TestCase {
 				continue;
 			}
 
-			$source = array_search($property->getValue($service), $this->doubles, true);
-			if ($source !== false) {
-				$landed[$property->getName()] = $source;
-			}
+			$landed += $this->landedIn(name: $property->getName(), value: $property->getValue($service));
 		}
 
 		ksort($landed);
@@ -54,6 +51,35 @@ class ObjectFileMigrationConstructorGoldenTest extends TestCase {
 
 		$this->assertSame(json_decode((string)file_get_contents(self::FIXTURE), true), $landed);
 	}//end testEveryDependencyLandsInTheSameProperty()
+
+	/**
+	 * Which doubles a property holds: the double itself, or the doubles a bundle carries in its public properties.
+	 *
+	 * @param string $name  The property name.
+	 * @param mixed  $value The property value.
+	 *
+	 * @return array<string, string> Property path to the constructor parameter it came from.
+	 */
+	private function landedIn(string $name, mixed $value): array {
+		$source = array_search($value, $this->doubles, true);
+		if ($source !== false) {
+			return [$name => $source];
+		}
+
+		if (is_object($value) === false) {
+			return [];
+		}
+
+		$landed = [];
+		foreach ((new ReflectionClass($value))->getProperties(\ReflectionProperty::IS_PUBLIC) as $inner) {
+			$source = array_search($inner->getValue($value), $this->doubles, true);
+			if ($source !== false) {
+				$landed[$name . '.' . $inner->getName()] = $source;
+			}
+		}
+
+		return $landed;
+	}//end landedIn()
 
 	/**
 	 * The constructor arguments of a class, bundles built for real and the rest doubled.

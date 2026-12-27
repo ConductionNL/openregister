@@ -23,14 +23,9 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Files\Service\File;
 
 use OCA\OpenRegister\Kernel\Contracts\Core\DocumentStoreInterface;
-use OCP\Encryption\IManager as IEncryptionManager;
 use OCP\Files\Folder;
-use OCP\Files\IRootFolder;
 use OCP\Files\Node;
-use OCP\IAppConfig;
-use OCP\IConfig;
 use OCP\IUser;
-use OCP\IUserManager;
 use Psr\Log\LoggerInterface;
 use Throwable;
 
@@ -88,46 +83,18 @@ class ObjectFileMigration {
 	private array $tally = ['foldersMoved' => 0, 'filesMoved' => 0, 'sharesReowned' => 0, 'foldersLeft' => 0, 'refused' => false, 'idsChanged' => 0];
 
 	/**
-	 * The file tree.
+	 * The file tree, the user manager, the openregister account and the share re-owner.
 	 *
-	 * @var IRootFolder
+	 * @var ObjectFileMigrationFiles
 	 */
-	private readonly IRootFolder $rootFolder;
+	private readonly ObjectFileMigrationFiles $files;
 
 	/**
-	 * Walks the people whose homes may hold managed folders.
+	 * The app config, the server config, the encryption manager and the document store.
 	 *
-	 * @var IUserManager
+	 * @var ObjectFileMigrationSettings
 	 */
-	private readonly IUserManager $userManager;
-
-	/**
-	 * Resolves the openregister account.
-	 *
-	 * @var FileOwnershipHandlerInterface
-	 */
-	private readonly FileOwnershipHandlerInterface $ownership;
-
-	/**
-	 * Re-owns the shares of moved files.
-	 *
-	 * @var ObjectFileShareReowner
-	 */
-	private readonly ObjectFileShareReowner $shareReowner;
-
-	/**
-	 * Keeps the refusal message for the admin.
-	 *
-	 * @var IAppConfig
-	 */
-	private readonly IAppConfig $appConfig;
-
-	/**
-	 * Tells whether server-side encryption is on.
-	 *
-	 * @var IEncryptionManager
-	 */
-	private readonly IEncryptionManager $encryptionManager;
+	private readonly ObjectFileMigrationSettings $settings;
 
 	/**
 	 * Records every folder left behind.
@@ -135,20 +102,6 @@ class ObjectFileMigration {
 	 * @var LoggerInterface
 	 */
 	private readonly LoggerInterface $logger;
-
-	/**
-	 * Reads whether an admin set the account's quota.
-	 *
-	 * @var IConfig
-	 */
-	private readonly IConfig $config;
-
-	/**
-	 * Names the configured root of the managed document store.
-	 *
-	 * @var DocumentStoreInterface
-	 */
-	private readonly DocumentStoreInterface $documentStore;
 
 	/**
 	 * Constructor.
@@ -162,15 +115,9 @@ class ObjectFileMigration {
 		ObjectFileMigrationSettings $settings,
 		LoggerInterface $logger,
 	) {
-		$this->rootFolder = $files->rootFolder;
-		$this->userManager = $files->userManager;
-		$this->ownership = $files->ownership;
-		$this->shareReowner = $files->shareReowner;
-		$this->appConfig = $settings->appConfig;
-		$this->encryptionManager = $settings->encryptionManager;
-		$this->logger = $logger;
-		$this->config = $settings->config;
-		$this->documentStore = $settings->documentStore;
+		$this->files    = $files;
+		$this->settings = $settings;
+		$this->logger   = $logger;
 	}//end __construct()
 
 	/**
@@ -183,11 +130,11 @@ class ObjectFileMigration {
 	public function run(): array {
 		$this->tally = ['foldersMoved' => 0, 'filesMoved' => 0, 'sharesReowned' => 0, 'foldersLeft' => 0, 'refused' => false, 'idsChanged' => 0];
 
-		$account = $this->ownership->getUser();
+		$account = $this->files->ownership->getUser();
 		$this->ensureUnlimitedQuota(account: $account);
 		$this->noteEncryption();
 
-		$systemHome = $this->rootFolder->getUserFolder($account->getUID());
+		$systemHome = $this->files->rootFolder->getUserFolder($account->getUID());
 		if ($this->storageKind(node: $systemHome) === null) {
 			return $this->refuse(reason: 'the storage of the openregister home cannot be read');
 		}
@@ -204,7 +151,7 @@ class ObjectFileMigration {
 	 * @return void
 	 */
 	private function noteEncryption(): void {
-		if ($this->encryptionManager->isEnabled() === true) {
+		if ($this->settings->encryptionManager->isEnabled() === true) {
 			$this->logger->info(
 				message: '[ObjectFileMigration] Server-side encryption is on: moved files are re-encrypted for the openregister account.',
 				context: ['file' => __FILE__, 'line' => __LINE__]
@@ -221,7 +168,7 @@ class ObjectFileMigration {
 	 * @return void
 	 */
 	private function moveEveryHome(string $systemUid, Folder $systemHome): void {
-		$this->userManager->callForSeenUsers(
+		$this->files->userManager->callForSeenUsers(
 			function (IUser $user) use ($systemUid, $systemHome): bool {
 				if ($user->getUID() !== $systemUid) {
 					$this->moveHome(uid: $user->getUID(), systemHome: $systemHome);
@@ -239,12 +186,12 @@ class ObjectFileMigration {
 	 */
 	private function recordOutcome(): void {
 		if ($this->tally['refused'] === false) {
-			$this->appConfig->deleteKey('openregister', self::REFUSAL_KEY);
+			$this->settings->appConfig->deleteKey('openregister', self::REFUSAL_KEY);
 		}
 
 		// Done once nothing was left and no home was refused: managed paths then narrow to the openregister home.
 		$done = ($this->tally['foldersLeft'] + (int)$this->tally['refused']) === 0;
-		$this->appConfig->setValueBool('openregister', DocumentStoreInterface::MOVE_DONE_KEY, $done);
+		$this->settings->appConfig->setValueBool('openregister', DocumentStoreInterface::MOVE_DONE_KEY, $done);
 	}//end recordOutcome()
 
 	/**
@@ -269,7 +216,7 @@ class ObjectFileMigration {
 
 		// A person's legacy tree was always made under the default root, so that
 		// is where it is looked for (below); it lands under the configured root.
-		$root = $this->documentStore->root();
+		$root = $this->settings->documentStore->root();
 		$target = $this->folderIn(parent: $systemHome, name: $root);
 		$this->mergeInto(source: $source, target: $target);
 		$this->removeIfEmpty(folder: $source);
@@ -284,7 +231,7 @@ class ObjectFileMigration {
 	 */
 	private function managedTreeOf(string $uid): ?Folder {
 		try {
-			$home = $this->rootFolder->getUserFolder($uid);
+			$home = $this->files->rootFolder->getUserFolder($uid);
 			if ($home->nodeExists(DocumentStoreInterface::DEFAULT_ROOT) === false) {
 				return null;
 			}
@@ -528,8 +475,8 @@ class ObjectFileMigration {
 			return;
 		}
 
-		$owner = $this->ownership->getUser()->getUID();
-		$this->tally['sharesReowned'] += $this->shareReowner->reown(fileIds: $fileIds, owner: $owner);
+		$owner = $this->files->ownership->getUser()->getUID();
+		$this->tally['sharesReowned'] += $this->files->shareReowner->reown(fileIds: $fileIds, owner: $owner);
 	}//end reownShares()
 
 	/**
@@ -615,12 +562,12 @@ class ObjectFileMigration {
 			'folders'    => 0,
 			'files'      => 0,
 			'storages'   => [],
-			'encrypted'  => $this->encryptionManager->isEnabled() === true,
+			'encrypted'  => $this->settings->encryptionManager->isEnabled() === true,
 			'unreadable' => 0,
 		];
-		$systemUid = $this->ownership->getUser()->getUID();
+		$systemUid = $this->files->ownership->getUser()->getUID();
 
-		$this->userManager->callForSeenUsers(
+		$this->files->userManager->callForSeenUsers(
 			function (IUser $user) use ($systemUid, &$plan): bool {
 				if ($user->getUID() !== $systemUid) {
 					$plan = $this->planHome(plan: $plan, uid: $user->getUID());
@@ -751,8 +698,8 @@ class ObjectFileMigration {
 	 */
 	private function refuse(string $reason): array {
 		$this->tally['refused'] = true;
-		$this->appConfig->setValueString('openregister', self::REFUSAL_KEY, self::REFUSAL_MESSAGE);
-		$this->appConfig->setValueBool('openregister', DocumentStoreInterface::MOVE_DONE_KEY, false);
+		$this->settings->appConfig->setValueString('openregister', self::REFUSAL_KEY, self::REFUSAL_MESSAGE);
+		$this->settings->appConfig->setValueBool('openregister', DocumentStoreInterface::MOVE_DONE_KEY, false);
 		$this->logger->warning(
 			message: '[ObjectFileMigration] ' . self::REFUSAL_MESSAGE . ' Reason: ' . $reason,
 			context: ['file' => __FILE__, 'line' => __LINE__]
@@ -772,7 +719,7 @@ class ObjectFileMigration {
 		try {
 			// The raw value: IUser::getQuota() resolves `default` to the
 			// instance default, which would hide whether an admin set one.
-			if ($this->config->getUserValue($account->getUID(), 'files', 'quota', 'default') === 'default') {
+			if ($this->settings->config->getUserValue($account->getUID(), 'files', 'quota', 'default') === 'default') {
 				$account->setQuota('none');
 			}
 		} catch (Throwable $e) {
