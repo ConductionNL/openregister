@@ -1080,3 +1080,20 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 - 2026-12-27T20:25:42Z bb-6 run-end 27m reason:other: hermiq#2657 slice pushed, continue blocked on openregister#19185 stories:ConductionNL/hermiq#2657
 2026-12-27T20:26:24Z bb-7 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-27T20:32:46Z bb-8 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-27T20:44:25Z bb-1 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-27T20:43:26Z bb-4 end ConductionNL/shillinq#4610 PR #4759 (CCM rule save validation, disabled by default)
+2026-12-27T20:43:26Z bb-4 end ConductionNL/pipelinq#5818 PR #6253 (core CRM Dutch terms vitest)
+2026-12-27T20:43:26Z bb-4 end ConductionNL/pipelinq#5854 PR #6254 (agent table keyboard sort)
+2026-12-27T20:43:26Z bb-4 end ConductionNL/dossiq#10517 PR #10696 (besluit requires besluittype)
+2026-12-27T20:43:26Z bb-4 end review: approved shillinq#4767, launchpad#4955, openregister#19202, nextcloud-vue#3722, nextcloud-vue#3723, portaliq#5653, portaliq#5636, openregister#19216; changes stackiq#3360
+2026-12-27T20:43:26Z bb-4 run-end 39m reason:other: review claims and story claims were contested by sibling workers; no free story left to take in the last minutes stories:shillinq#4610,pipelinq#5818,pipelinq#5854,dossiq#10517
+2026-12-27T20:50:39Z bb-2 start
+pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-27T20:50:39Z bb-2 start
+pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-27T20:58:27Z bb-3 start
+pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-27T21:08:47Z bb-8 end ConductionNL/portaliq#5269 record page head tabs with currentOn in PR portaliq#5676; claim kept
+2026-12-27T21:08:47Z bb-8 end ConductionNL/openregister#17662 audit session hash built, PR openregister#19243
+2026-12-27T21:08:47Z bb-8 end ConductionNL/shillinq#4222 slice bookings-deposits currency, PR shillinq#4796
+- 2026-12-27T21:08:47Z bb-8 run-end 38m reason:story-done-next-taken stories:ConductionNL/portaliq#5269,ConductionNL/portaliq#5125,ConductionNL/shillinq#4225,ConductionNL/nextcloud-vue#3696,ConductionNL/openregister#17662,ConductionNL/shillinq#4222

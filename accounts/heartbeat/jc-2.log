@@ -369,3 +369,6 @@ pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present
 2026-12-27T09:37:52Z jc-2 run-end 15m reason:other: context spent on promotion checks (3 promo PRs have new red, not approved), BRP baseline finding (trait reads), one coverage slice stories:ConductionNL/pipelinq#5946,ConductionNL/pipelinq#5603
 2026-12-27T19:31:48Z jc-2 start
 2026-12-27T19:31:48Z jc-2 budget-stop n/a/99
+2026-12-27T20:32:05Z jc-2 start
+2026-12-27T20:32:05Z jc-2 budget-stop n/a/99
+2026-12-27T20:32:05Z jc-2 run-end 1m reason:other: budget-stop week 99% stories:none

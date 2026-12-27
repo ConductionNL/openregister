@@ -1108,3 +1108,17 @@ pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=prese
 - 2026-12-27T20:23:00Z rc-3 run-end 41m reason:other: reviews and coverage slices kept the whole run, no stop condition hit stories:ConductionNL/shillinq#4223
 - 2026-12-27T20:23:03Z rc-4 end ConductionNL/buildiq#2605 nine coverage slices (PRs #2728 to #2737 into feature/test-coverage) and fifteen reviews approved (launchpad #4947 #4948 #4949 #4950 #4954, versioniq #1298, keepiq #2675, openregister #19178 #19180 #19188 #19189 #19190 #19195 #19196, dossiq #10679 #10681, stackiq #3364, learniq #3767)
 - 2026-12-27T20:23:03Z rc-4 run-end 38m reason:other: review queue emptied and nine coverage slices opened; the last queued PR (openregister#17546, 5,700 lines) was too big to read whole in the time left and went back to the queue stories:ConductionNL/buildiq#2605
+2026-12-27T20:35:02Z rc-2 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-27T20:41:33Z rc-3 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-27T20:56:08Z rc-8 end ConductionNL/keepiq#2456 two portal scenarios in review: portaliq#5675 (reveal e2e, green on sandbox) and keepiq#2678 (admin-account line, translated contribution)
+2026-12-27T20:56:08Z rc-8 end ConductionNL/openregister#17738 all five deletion-audit behaviours built, PR openregister#19231; follow-up openregister#19230
+- 2026-12-27T20:56:08Z rc-8 run-end 40m reason:story-done-next-taken stories:ConductionNL/dossiq#10682(review),ConductionNL/stackiq#3368(review),ConductionNL/keepiq#2456,ConductionNL/openregister#17738
+2026-12-27T20:41:33Z rc-3 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-27T20:48:23Z rc-7 end ConductionNL/integriq#5168 PR integriq#5561 built (GO councils through OpenBesluitvorming, ORI's successor; follow-up story integriq#5562)
+- 2026-12-27T20:48:23Z rc-7 end ConductionNL/portaliq#5673 PR portaliq#5674 built (occ provision --client-role=administrator; root cause of the keepiq 404 on portaliq#5380, claim kept)
+- 2026-12-27T20:48:23Z rc-7 end ConductionNL/dossiq#10458 PR integriq#5565 built (inbound status map; issues import as conduction-issues cases in their status)
+- 2026-12-27T20:48:23Z rc-7 end ConductionNL/integriq#5160 three coverage slices (PRs 5566 5567 5568)
+- 2026-12-27T20:48:23Z rc-7 review ConductionNL/openregister#18995 fixed (handler test for the SQLite platform check) and handed back; openregister#17546 unclaimed unreviewed (3,800 lines with two open stacked PRs under it)
+- 2026-12-27T20:48:23Z rc-7 run-end 39m reason:story-done-next-taken stories:ConductionNL/integriq#5168,ConductionNL/portaliq#5673,ConductionNL/portaliq#5380,ConductionNL/dossiq#10458,ConductionNL/integriq#5160
+2026-12-27T20:57:01Z rc-5 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-27T20:57:01Z rc-5 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
