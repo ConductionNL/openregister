@@ -166,6 +166,7 @@ use OCA\OpenRegister\Event\ObjectUpdatingEvent;
 use OCA\OpenRegister\Exception\DraftAlreadyLeftException;
 use OCA\OpenRegister\Exception\PropertyAlreadySetException;
 use OCA\OpenRegister\Exception\HookStoppedException;
+use OCA\OpenRegister\Db\MagicMapper\MagicWriteState;
 use OCA\OpenRegister\Exception\ObjectExistsException;
 use OCA\OpenRegister\Exception\ObjectLookupFailedException;
 use OCA\OpenRegister\Service\DateTimeNormalizerInterface;
@@ -306,70 +307,13 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	private const METADATA_PREFIX = '_';
 
 	/**
-	 * Whether the last single-object write INSERTED or UPDATED.
+	 * What the last write did, the row it replaced, the held-back insert announcements and the
+	 * writes that may only land on a live row. Read it through writeState(): a mapper built
+	 * without its constructor still gets one.
 	 *
-	 * The mapper is the only layer that knows. `SaveObject` performs its own
-	 * existence lookup and labels the operation from that — but the mapper then
-	 * looks again, and between the two lookups a concurrent writer can land the
-	 * row, so the mapper takes the UPDATE branch on an operation the service
-	 * has already called a create. The audit trail then records `create` for a
-	 * write that updated somebody else's row.
-	 *
-	 * Measured while debugging #2212: three audit `create` entries against a
-	 * single `_id` that was inserted once. The audit trail said three objects
-	 * were created; one was.
-	 *
-	 * Read it with {@see getLastWriteAction()} immediately after the write.
-	 * Per-request state on a per-request service, in the same spirit as the
-	 * `lastRun*` fields elsewhere in the fleet — it is a report of what just
-	 * happened, not a cache.
-	 *
-	 * @var string One of `create` or `update`; empty before any write.
+	 * @var MagicWriteState|null
 	 */
-	private string $lastWriteAction = '';
-
-	/**
-	 * The stored row the last insert() replaced because its identifier was taken, null when it created.
-	 *
-	 * @var ObjectEntity|null
-	 */
-	private ?ObjectEntity $replacedByLastInsert = null;
-
-	/**
-	 * Whether the next insert holds its created/updated event back (deferNextInsertAnnouncement()).
-	 *
-	 * @var boolean
-	 */
-	private bool $deferNextAnnouncement = false;
-
-	/**
-	 * Whether the insert being announced right now holds its event back (set by insertWith()).
-	 *
-	 * @var boolean
-	 */
-	private bool $holdThisInsert = false;
-
-	/**
-	 * Insert announcements held back at the caller's request, by spl_object_id of the inserted entity.
-	 *
-	 * Each entry holds the inserted object, where it was written and the row it replaced, so
-	 * announceDeferredInsert() announces exactly what the insert would have announced itself.
-	 *
-	 * @var array<int, array{entity: ObjectEntity, target: RegisterSchema, replaced: ObjectEntity|null}>
-	 */
-	private array $deferredInsertAnnouncements = [];
-
-	/**
-	 * Writes that may only land on a live row, by uuid, with the refusal to throw when they cannot.
-	 *
-	 * A refused create that is carried out as an update of the stored row may not
-	 * bring a deleted object back, also when the delete lands after the check, for
-	 * instance in an ObjectUpdatingEvent listener. While a uuid is listed here, the
-	 * table write updates only a row whose `_deleted` is empty and never inserts.
-	 *
-	 * @var array<string, HookStoppedException>
-	 */
-	private array $liveRowOnlyWrites = [];
+	private ?MagicWriteState $writeState = null;
 
 	/**
 	 * Number of magic tables probed per UNION ALL query in the locate phase.
@@ -4639,7 +4583,7 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	 * @spec openspec/changes/flow-engine-sync-readiness/specs/object-identifier-reuse/spec.md#requirement-a-soft-deleted-object-does-not-block-re-creating-its-identifier-req-fesr-030
 	 */
 	private function overTombstone(MagicRowWrite $write, array $stored): MagicRowWrite {
-		if ($write->failIfExists === false && isset($this->liveRowOnlyWrites[(string)$write->uuid]) === false) {
+		if ($write->failIfExists === false && isset($this->writeState()->liveRowOnlyWrites[(string)$write->uuid]) === false) {
 			$write->row = (new MagicTombstoneReuse())->rowOver(stored: $stored, row: $write->row);
 		}
 
@@ -4702,7 +4646,7 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 
 		$this->closeSavepoint(open: $savepoint, keep: true);
 		$this->logInserted(write: $write);
-		$this->lastWriteAction = 'create';
+		$this->writeState()->lastWriteAction = 'create';
 		return $write->uuid;
 	}//end insertClaimedRow()
 
@@ -4800,7 +4744,7 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 
 		$this->logWrite(message: '[MagicMapper] Insert lost a race; applying as update', write: $write);
 		$this->updateObjectInRegisterSchemaTable(write: $write);
-		$this->lastWriteAction = 'update';
+		$this->writeState()->lastWriteAction = 'update';
 		return $write->uuid;
 	}//end applyLostInsertRace()
 
@@ -4826,7 +4770,7 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 		}
 
 		$this->updateExistingObject(write: $write);
-		$this->lastWriteAction = 'update';
+		$this->writeState()->lastWriteAction = 'update';
 		$this->logWrite(message: '[MagicMapper] Updated object in register+schema table', write: $write);
 		return $write->uuid;
 	}//end updateFoundRow()
@@ -4896,6 +4840,19 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	}//end logFailedSave()
 
 	/**
+	 * The write state of this mapper, made on first use.
+	 *
+	 * @return MagicWriteState The per-request write state.
+	 */
+	private function writeState(): MagicWriteState {
+		if ($this->writeState === null) {
+			$this->writeState = new MagicWriteState();
+		}
+
+		return $this->writeState;
+	}//end writeState()
+
+	/**
 	 * What the last single-object write actually did.
 	 *
 	 * `create` or `update` — as decided by THIS layer's lookup, which is the
@@ -4910,7 +4867,7 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	 */
 	#[\Override]
 	public function getLastWriteAction(): string {
-		return $this->lastWriteAction;
+		return $this->writeState()->lastWriteAction;
 	}//end getLastWriteAction()
 
 	/**
@@ -5247,7 +5204,7 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	 */
 	private function insertObjectInRegisterSchemaTable(array $data, string $tableName): int {
 		// A write that may only land on a live row never inserts: the row it was meant for is gone.
-		$refusal = ($this->liveRowOnlyWrites[(string)($data[self::METADATA_PREFIX . 'uuid'] ?? '')] ?? null);
+		$refusal = ($this->writeState()->liveRowOnlyWrites[(string)($data[self::METADATA_PREFIX . 'uuid'] ?? '')] ?? null);
 		if ($refusal !== null) {
 			throw $refusal;
 		}
@@ -5440,7 +5397,7 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	 * @throws \Throwable The recorded refusal when a live-only write matched no row.
 	 */
 	private function executeLiveGuardedUpdate(IQueryBuilder $qb, string $uuid): int {
-		$liveOnly = ($this->liveRowOnlyWrites[$uuid] ?? null);
+		$liveOnly = ($this->writeState()->liveRowOnlyWrites[$uuid] ?? null);
 		if ($liveOnly !== null) {
 			$qb->andWhere($qb->expr()->isNull(self::METADATA_PREFIX . 'deleted'));
 		}
@@ -10360,7 +10317,7 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	 */
 	private function writeClaimingIdentifier(ObjectEntity $entity, array $write): array {
 		// Reset here, after the creating listeners ran, so an insert nested in one of them cannot leave its flag behind.
-		$this->replacedByLastInsert = null;
+		$this->writeState()->replacedByLastInsert = null;
 		if (($write['refusal'] ?? null) !== null) {
 			return [$this->updateRefusedCreate(entity: $entity, write: $write), null];
 		}
@@ -10515,7 +10472,7 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 
 		$updated = $this->updateUnderLiveRowGuard(entity: $entity, target: ($target + ['stored' => $stored]));
 
-		$this->replacedByLastInsert = ($stored ?? clone $entity);
+		$this->writeState()->replacedByLastInsert = ($stored ?? clone $entity);
 		return (string)$updated->getUuid();
 	}//end updateTakenIdentifier()
 
@@ -10555,10 +10512,10 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	 * @return \Throwable|null The refusal that was in place before.
 	 */
 	private function enterLiveRowOnly(string $uuid, ?\Throwable $refusal): ?\Throwable {
-		$outerRefusal = ($this->liveRowOnlyWrites[$uuid] ?? null);
-		unset($this->liveRowOnlyWrites[$uuid]);
+		$outerRefusal = ($this->writeState()->liveRowOnlyWrites[$uuid] ?? null);
+		unset($this->writeState()->liveRowOnlyWrites[$uuid]);
 		if ($refusal !== null) {
-			$this->liveRowOnlyWrites[$uuid] = $refusal;
+			$this->writeState()->liveRowOnlyWrites[$uuid] = $refusal;
 		}
 
 		return $outerRefusal;
@@ -14140,10 +14097,10 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 
 		// A created-event listener may write this same object (an on-create step),
 		// which sets lastWriteAction to 'update'; the caller asks about THIS insert.
-		$writeAction = $this->lastWriteAction;
-		$this->holdThisInsert = $defer;
+		$writeAction = $this->writeState()->lastWriteAction;
+		$this->writeState()->holdThisInsert = $defer;
 		$this->announceOrHold(inserted: $insertedEntity, target: $target);
-		$this->lastWriteAction = $writeAction;
+		$this->writeState()->lastWriteAction = $writeAction;
 		\OCA\OpenRegister\Service\WritePhase::mark('mm:EVENT-DISPATCH');
 
 		return $insertedEntity;
@@ -14186,7 +14143,7 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	 */
 	#[\Override]
 	public function deferNextInsertAnnouncement(): void {
-		$this->deferNextAnnouncement = true;
+		$this->writeState()->deferNextAnnouncement = true;
 	}//end deferNextInsertAnnouncement()
 
 	/**
@@ -14195,8 +14152,8 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	 * @return bool Whether this insert holds its announcement back.
 	 */
 	private function takeDeferNextAnnouncement(): bool {
-		$defer = $this->deferNextAnnouncement;
-		$this->deferNextAnnouncement = false;
+		$defer = $this->writeState()->deferNextAnnouncement;
+		$this->writeState()->deferNextAnnouncement = false;
 		return $defer;
 	}//end takeDeferNextAnnouncement()
 
@@ -14211,19 +14168,19 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	 * @return void
 	 */
 	private function announceOrHold(ObjectEntity $inserted, RegisterSchema $target): void {
-		$hold = $this->holdThisInsert;
-		$this->holdThisInsert = false;
+		$hold = $this->writeState()->holdThisInsert;
+		$this->writeState()->holdThisInsert = false;
 		if ($hold === false) {
 			$this->announceInsert(inserted: $inserted, target: $target);
 			return;
 		}
 
-		$this->deferredInsertAnnouncements[spl_object_id($inserted)] = [
+		$this->writeState()->deferredInsertAnnouncements[spl_object_id($inserted)] = [
 			'entity'   => $inserted,
 			'target'   => $target,
-			'replaced' => $this->replacedByLastInsert,
+			'replaced' => $this->writeState()->replacedByLastInsert,
 		];
-		$this->replacedByLastInsert = null;
+		$this->writeState()->replacedByLastInsert = null;
 	}//end announceOrHold()
 
 	/**
@@ -14241,17 +14198,17 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	 */
 	#[\Override]
 	public function announceDeferredInsert(ObjectEntity $inserted): void {
-		$held = ($this->deferredInsertAnnouncements[spl_object_id($inserted)] ?? null);
+		$held = ($this->writeState()->deferredInsertAnnouncements[spl_object_id($inserted)] ?? null);
 		if ($held === null) {
 			return;
 		}
 
-		unset($this->deferredInsertAnnouncements[spl_object_id($inserted)]);
+		unset($this->writeState()->deferredInsertAnnouncements[spl_object_id($inserted)]);
 		// A listener writing this object must not change what the insert answers about this row.
-		$writeAction = $this->lastWriteAction;
-		$this->replacedByLastInsert = $held['replaced'];
+		$writeAction = $this->writeState()->lastWriteAction;
+		$this->writeState()->replacedByLastInsert = $held['replaced'];
 		$this->announceInsert(inserted: $held['entity'], target: $held['target']);
-		$this->lastWriteAction = $writeAction;
+		$this->writeState()->lastWriteAction = $writeAction;
 		\OCA\OpenRegister\Service\WritePhase::mark('mm:EVENT-DISPATCH');
 	}//end announceDeferredInsert()
 
@@ -14270,8 +14227,8 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	 * @spec openspec/specs/object-lifecycle/spec.md#requirement-a-create-written-as-an-update-is-announced-as-an-update
 	 */
 	private function announceInsert(ObjectEntity $inserted, RegisterSchema $target): void {
-		$replaced = $this->replacedByLastInsert;
-		$this->replacedByLastInsert = null;
+		$replaced = $this->writeState()->replacedByLastInsert;
+		$this->writeState()->replacedByLastInsert = null;
 		if ($this->suppressLifecycleEvents() === true) {
 			$this->freshenFacetsAfterCommit(object: $inserted);
 			return;
