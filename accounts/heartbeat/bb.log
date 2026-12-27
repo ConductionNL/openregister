@@ -1034,3 +1034,11 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 - 2026-12-27T18:47:10Z bb-7 run-end 47m reason:other: 45 minutes used stories:ConductionNL/openregister#17011
 2026-12-27T18:43:53Z bb-1 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-27T18:49:49Z bb-2 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-27T18:57:19Z bb-3 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-27T19:01:20Z bb-3 end ConductionNL/.github#1193 PR #1282 opened (phpstan diff scope)
+2026-12-27T19:06:16Z bb-3 end ConductionNL/versioniq#1207 slice PR #1295 (clear-cache command test)
+- 2026-12-27T19:06:16Z bb-3 run-end 22m reason:other: stopped early, ready coverage work found was already covered on feature/test-coverage; built .github#1193 (PR 1282) and versioniq#1207 slice (PR 1295) stories:ConductionNL/.github#1193,ConductionNL/versioniq#1207
+2026-12-27T19:04:07Z bb-4 start
+pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-27T19:08:08Z bb-1 end ConductionNL/shillinq#4222 slices bookkeeping-iv3-reporting (PR 4730, 4731) and bookkeeping-multi-currency (PR 4732); reviews approved: keepiq 2667, 2668, pipelinq 6242, shillinq 4723, 4725, 4726, openregister 19107, 19120, stackiq 3351
+- 2026-12-27T19:08:08Z bb-1 run-end 27m reason:other: review queue empty after the last claim was taken by another worker; context heavy stories:ConductionNL/shillinq#4222
