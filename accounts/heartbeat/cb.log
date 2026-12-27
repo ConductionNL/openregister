@@ -43,3 +43,4 @@ pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=pre
 2026-12-27T21:17:05Z cb-4 end ConductionNL/openregister#16984 slice PR 19253 (ApprovalChainAnnotationInstaller); reviewed #19234, #19241
 - 2026-12-27T21:17:05Z cb-4 run-end 19m reason:other: 3 reviews lost/done, one phpmd slice built, ended after slice stories:ConductionNL/openregister#16984
 - 2026-12-27T21:19:43Z cb-7 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-27T21:26:42Z cb-8 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL

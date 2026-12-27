@@ -1093,6 +1093,10 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-27T20:58:27Z bb-3 start
 pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-27T21:04:58Z bb-4 start
+pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-27T21:17:26Z bb-4 end ConductionNL/portaliq#5335 PR #5680 opened (head band, cards, reply form); render and Hoort-bij card still open, claim kept; shillinq#4470/#4472 already had PRs #4799/#4800, labelled in-review
+- 2026-12-27T21:17:26Z bb-4 run-end 22m reason:other: review queue empty, my own story continued and PR opened, remaining coverage slices need a live Playwright run stories:ConductionNL/portaliq#5335,ConductionNL/shillinq#4470,ConductionNL/shillinq#4472
 2026-12-27T21:09:21Z bb-7 end ConductionNL/openregister#17011 FilesRegistrar slice in PR #19247 (Files exposed 264 -> 79); reviewed integriq#5554 pipelinq#6250 portaliq#5653
 - 2026-12-27T21:09:21Z bb-7 run-end 44m reason:other: time used, slice done, claim kept stories:ConductionNL/openregister#17011
 2026-12-27T21:08:47Z bb-8 end ConductionNL/portaliq#5269 record page head tabs with currentOn in PR portaliq#5676; claim kept
@@ -1101,7 +1105,12 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 - 2026-12-27T21:08:47Z bb-8 run-end 38m reason:story-done-next-taken stories:ConductionNL/portaliq#5269,ConductionNL/portaliq#5125,ConductionNL/shillinq#4225,ConductionNL/nextcloud-vue#3696,ConductionNL/openregister#17662,ConductionNL/shillinq#4222
 2026-12-27T21:12:44Z bb-5 start
 pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-27T21:22:18Z bb-5 end ConductionNL/shillinq#4222 five coverage slices (#4809 #4811 #4812 #4813 #4814) and openapi fix #4810
+- 2026-12-27T21:22:18Z bb-5 run-end 10m reason:other: context kept growing after five slices; no red or review work left stories:ConductionNL/shillinq#4222
 - 2026-12-27T21:17:59Z bb-6 start
 pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-27T21:18:58Z bb-2 end ConductionNL/shillinq#4581 PRs open for 4581, 4470, 4472, 4222 slice; keepiq#2544, integriq#5461, design-system#1597, buildiq#2645 (with nextcloud-vue#3724)
 - 2026-12-27T21:18:58Z bb-2 run-end 32m reason:other: stopped at 32 of 45 minutes, session context was long; next stories not started stories:integriq#5461,design-system#1597,shillinq#4222,shillinq#4470,shillinq#4472,shillinq#4581,keepiq#2544,buildiq#2645
+2026-12-27T21:22:03Z bb-1 end ConductionNL/shillinq#4222 20 coverage slices opened into feature/test-coverage (PRs 4776-4807), 6 reviews posted (5 approved, 1 changes requested on humaniq#1879)
+- 2026-12-27T21:22:03Z bb-1 run-end 38m reason:other: context and tool time used on 20 coverage slices and 6 reviews; the free untested-method list for shillinq is exhausted stories:ConductionNL/shillinq#4222
+2026-12-27T21:24:47Z bb-7 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
