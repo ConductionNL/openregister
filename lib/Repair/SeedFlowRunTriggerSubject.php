@@ -54,6 +54,13 @@ use Throwable;
 class SeedFlowRunTriggerSubject implements IRepairStep {
 
 	/**
+	 * How many runs everyRun() reads per page.
+	 *
+	 * @var int
+	 */
+	private const RUN_PAGE = 500;
+
+	/**
 	 * The `openregister_flow_runs` columns a page is read with; see everyRun().
 	 *
 	 * @var array<int, string>
@@ -234,27 +241,36 @@ class SeedFlowRunTriggerSubject implements IRepairStep {
 	 * @spec openspec/specs/flow-run-subjects/spec.md
 	 */
 	private function everyRun(FlowRunMapperInterface $runs): iterable {
-		$page = 500;
 		$offset = 0;
-
 		while (true) {
-			// 🔴 `findAllRuns()`, NOT `findAll()`. The latter does not exist;
-			// writing it once already produced a repair that threw, reported
-			// itself skipped, and let the upgrade go green having done nothing.
-			$batch = $runs->findAllRuns(
-				listing: new FlowRunListing(limit: $page, offset: $offset, columns: self::COLUMNS),
-				viewer: new FlowRunViewer(requesterUid: null, ownedFlowIds: [])
-			);
+			$batch = self::batchAt(runs: $runs, offset: $offset);
 			foreach ($batch as $run) {
 				yield $run;
 			}
 
-			if (count($batch) < $page) {
+			if (count($batch) < self::RUN_PAGE) {
 				return;
 			}
 
-			$offset += $page;
+			$offset += self::RUN_PAGE;
 		}
-
 	}//end everyRun()
+
+	/**
+	 * One page of runs, read with the columns this step needs, for no viewer in particular.
+	 *
+	 * @param FlowRunMapperInterface $runs   The mapper.
+	 * @param int                    $offset Where the page starts.
+	 *
+	 * @return array<int, FlowRun> The page.
+	 */
+	private static function batchAt(FlowRunMapperInterface $runs, int $offset): array {
+		// 🔴 `findAllRuns()`, NOT `findAll()`. The latter does not exist;
+		// writing it once already produced a repair that threw, reported
+		// itself skipped, and let the upgrade go green having done nothing.
+		return $runs->findAllRuns(
+			listing: new FlowRunListing(limit: self::RUN_PAGE, offset: $offset, columns: self::COLUMNS),
+			viewer: new FlowRunViewer(requesterUid: null, ownedFlowIds: [])
+		);
+	}//end batchAt()
 }//end class
