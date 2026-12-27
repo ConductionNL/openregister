@@ -190,13 +190,7 @@ final class GitHubAppInstallationTokens {
 		$appId          = trim((string)($data['appId'] ?? ''));
 		$installationId = trim((string)($data['installationId'] ?? ''));
 		$privateKey     = (string)($data['privateKey'] ?? '');
-		if ($appId === '' || preg_match('/^[A-Za-z0-9.]+$/', $appId) !== 1) {
-			$this->refuse(reason: 'appId is missing', credentialId: $credentialId);
-		}
-
-		if (preg_match('/^[0-9]+$/', $installationId) !== 1) {
-			$this->refuse(reason: 'installationId must be numeric', credentialId: $credentialId);
-		}
+		$this->refuseBadIds(appId: $appId, installationId: $installationId, credentialId: $credentialId);
 
 		if (str_contains($privateKey, 'PRIVATE KEY') === false) {
 			$this->refuse(reason: 'privateKey is not a PEM private key', credentialId: $credentialId);
@@ -204,6 +198,25 @@ final class GitHubAppInstallationTokens {
 
 		return ['appId' => $appId, 'installationId' => $installationId, 'privateKey' => $privateKey];
 	}//end identityOf()
+
+	/**
+	 * Refuse a credential whose app id or installation id is missing or malformed.
+	 *
+	 * @param string $appId          The GitHub App id.
+	 * @param string $installationId The installation id.
+	 * @param string $credentialId   The credential, for the refusal.
+	 *
+	 * @return void
+	 */
+	private function refuseBadIds(string $appId, string $installationId, string $credentialId): void {
+		if ($appId === '' || preg_match('/^[A-Za-z0-9.]+$/', $appId) !== 1) {
+			$this->refuse(reason: 'appId is missing', credentialId: $credentialId);
+		}
+
+		if (preg_match('/^[0-9]+$/', $installationId) !== 1) {
+			$this->refuse(reason: 'installationId must be numeric', credentialId: $credentialId);
+		}
+	}//end refuseBadIds()
 
 	/**
 	 * The repository names a token is narrowed to: at least one, names only.
