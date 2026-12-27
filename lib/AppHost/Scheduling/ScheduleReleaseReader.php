@@ -80,22 +80,62 @@ class ScheduleReleaseReader {
 	 */
 	public function releaseOf(ObjectEntity $object, ?ObjectEntity $before): ?ScheduleRelease {
 		$after = $object->getObject();
-		$prior = ($before?->getObject() ?? []);
-		if ($this->productionOf(data: $after) !== $this->productionOf(data: $prior)
-			&& $this->register->holds(object: $object, schema: self::APPLICATION) === true
-		) {
+		$prior = self::dataBefore(before: $before);
+		if ($this->movesProduction(object: $object, after: $after, prior: $prior) === true) {
 			return $this->releaseOfApplication(application: $object);
 		}
 
-		if ($before !== null
-			&& $this->schedulesOf(data: $after) !== $this->schedulesOf(data: $prior)
-			&& $this->register->holds(object: $object, schema: self::VERSION) === true
-		) {
+		if ($this->movesSchedules(object: $object, after: $after, before: $before) === true) {
 			return $this->releaseOfVersion(version: $object);
 		}
 
 		return null;
 	}//end releaseOf()
+
+	/**
+	 * The data of an object before a write.
+	 *
+	 * @param ObjectEntity|null $before The object before the write, or null when created.
+	 *
+	 * @return array<string, mixed> Its data, [] when created.
+	 */
+	private static function dataBefore(?ObjectEntity $before): array {
+		return ($before?->getObject() ?? []);
+	}//end dataBefore()
+
+	/**
+	 * Whether a write changed the version an application has in production.
+	 *
+	 * @param ObjectEntity         $object The object after the write.
+	 * @param array<string, mixed> $after  Its data after the write.
+	 * @param array<string, mixed> $prior  Its data before the write, [] when created.
+	 *
+	 * @return bool True for an application whose production version changed.
+	 */
+	private function movesProduction(ObjectEntity $object, array $after, array $prior): bool {
+		if ($this->productionOf(data: $after) === $this->productionOf(data: $prior)) {
+			return false;
+		}
+
+		return $this->register->holds(object: $object, schema: self::APPLICATION) === true;
+	}//end movesProduction()
+
+	/**
+	 * Whether a write changed the schedules of a version.
+	 *
+	 * @param ObjectEntity         $object The object after the write.
+	 * @param array<string, mixed> $after  Its data after the write.
+	 * @param ObjectEntity|null    $before The object before the write; a created object moves no schedule.
+	 *
+	 * @return bool True for an updated version whose schedules changed.
+	 */
+	private function movesSchedules(ObjectEntity $object, array $after, ?ObjectEntity $before): bool {
+		if ($before === null || $this->schedulesOf(data: $after) === $this->schedulesOf(data: $before->getObject())) {
+			return false;
+		}
+
+		return $this->register->holds(object: $object, schema: self::VERSION) === true;
+	}//end movesSchedules()
 
 	/**
 	 * The release of a deleted application: nothing is in production any more.

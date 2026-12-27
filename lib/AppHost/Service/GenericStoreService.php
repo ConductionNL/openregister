@@ -290,17 +290,30 @@ class GenericStoreService {
 			return null;
 		}
 
-		foreach ($result['results'] as $object) {
-			// Compare the slug the registry actually returned rather than
-			// trusting the filter: a registry that ignores an unknown query
-			// param would otherwise hand back an arbitrary first row.
+		return self::rowWithSlug(rows: $result['results'], slug: $slug);
+	}//end resolve()
+
+	/**
+	 * The returned row that carries the slug.
+	 *
+	 * Compares the slug the registry actually returned rather than trusting
+	 * the filter: a registry that ignores an unknown query param would
+	 * otherwise hand back an arbitrary first row.
+	 *
+	 * @param array<int|string, mixed> $rows The rows the registry returned.
+	 * @param string                   $slug The slug asked for.
+	 *
+	 * @return array<string, mixed>|null The row, or null when none carries the slug.
+	 */
+	private static function rowWithSlug(array $rows, string $slug): ?array {
+		foreach ($rows as $object) {
 			if (is_array($object) === true && (string)($object['slug'] ?? '') === $slug) {
 				return $object;
 			}
 		}
 
 		return null;
-	}//end resolve()
+	}//end rowWithSlug()
 
 	/**
 	 * Publish one object of the descriptor's schema to the configured registry.

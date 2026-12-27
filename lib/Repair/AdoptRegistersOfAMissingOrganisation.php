@@ -103,12 +103,7 @@ class AdoptRegistersOfAMissingOrganisation implements IRepairStep {
 				return;
 			}
 
-			$moved = [];
-			foreach (self::TABLES as $table) {
-				if ($this->db->tableExists($table) === true) {
-					$moved[$table] = $this->adopt(table: $table, organisation: $default);
-				}
-			}
+			$moved = $this->adoptAll(organisation: $default);
 
 			$output->info(
 				sprintf(
@@ -124,6 +119,24 @@ class AdoptRegistersOfAMissingOrganisation implements IRepairStep {
 			);
 		}//end try
 	}//end run()
+
+	/**
+	 * Move the registers and schemas of a missing organisation to the default one, per table that exists.
+	 *
+	 * @param string $organisation The default organisation's UUID.
+	 *
+	 * @return array<string, int> Rows moved, keyed by table.
+	 */
+	private function adoptAll(string $organisation): array {
+		$moved = [];
+		foreach (self::TABLES as $table) {
+			if ($this->db->tableExists($table) === true) {
+				$moved[$table] = $this->adopt(table: $table, organisation: $organisation);
+			}
+		}
+
+		return $moved;
+	}//end adoptAll()
 
 	/**
 	 * Whether an organisation row with this UUID exists.

@@ -92,20 +92,12 @@ class MetricsAccessGuard {
 
 		$token = self::bearerToken(header: (string)$request->getHeader('Authorization'));
 		if ($token !== null) {
-			if ($this->tokenMatches(appId: $appId, token: $token) === true) {
-				return Http::STATUS_OK;
-			}
-
-			return Http::STATUS_FORBIDDEN;
+			return self::okOrForbidden(allowed: $this->tokenMatches(appId: $appId, token: $token));
 		}
 
 		$ranges = $this->allowedRanges(appId: $appId);
 		if ($ranges !== []) {
-			if ($this->addressAllowed(address: (string)$request->getRemoteAddress(), ranges: $ranges) === true) {
-				return Http::STATUS_OK;
-			}
-
-			return Http::STATUS_FORBIDDEN;
+			return self::okOrForbidden(allowed: $this->addressAllowed(address: (string)$request->getRemoteAddress(), ranges: $ranges));
 		}
 
 		if ($this->userSession->getUser() !== null) {
@@ -114,6 +106,21 @@ class MetricsAccessGuard {
 
 		return Http::STATUS_UNAUTHORIZED;
 	}//end decide()
+
+	/**
+	 * The status for a credential that was presented: 200 when it is accepted, else 403.
+	 *
+	 * @param bool $allowed Whether the token or address is accepted.
+	 *
+	 * @return int Http::STATUS_OK or Http::STATUS_FORBIDDEN.
+	 */
+	private static function okOrForbidden(bool $allowed): int {
+		if ($allowed === true) {
+			return Http::STATUS_OK;
+		}
+
+		return Http::STATUS_FORBIDDEN;
+	}//end okOrForbidden()
 
 	/**
 	 * Whether the request carries a bearer token (right or wrong).
