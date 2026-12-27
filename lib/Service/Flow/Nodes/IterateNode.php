@@ -259,8 +259,7 @@ class IterateNode extends LogicNodeBase implements IFlowNode, IterateNodeInterfa
 	 */
 	#[\Override]
 	public function validateConfig(array $config): void {
-		$this->assertSource(source: ($config['source'] ?? null));
-		$this->assertBody(body: ($config['body'] ?? null));
+		(new IterationShapeConfig(l10n: $this->l10n))->assert(config: $config);
 		$this->assertBounds(config: $config);
 
 	}//end validateConfig()
@@ -320,68 +319,6 @@ class IterateNode extends LogicNodeBase implements IFlowNode, IterateNodeInterfa
 		);
 
 	}//end seedFor()
-
-	/**
-	 * A loop needs something that produces batches.
-	 *
-	 * @param mixed $source The declared source step.
-	 *
-	 * @return void
-	 *
-	 * @throws UnexpectedValueException When the source is missing or typeless.
-	 *
-	 * @spec openspec/specs/flow-iteration/spec.md
-	 */
-	private function assertSource($source): void {
-		if (is_array($source) === false || trim((string)($source['type'] ?? '')) === '') {
-			throw new UnexpectedValueException(
-				$this->l10n->t('A repeat step needs a source that produces each batch.')
-			);
-		}
-
-	}//end assertSource()
-
-	/**
-	 * A loop needs something to repeat, and every step in it needs a type.
-	 *
-	 * @param mixed $body The declared body chain.
-	 *
-	 * @return void
-	 *
-	 * @throws UnexpectedValueException When the body is empty or malformed.
-	 *
-	 * @spec openspec/specs/flow-iteration/spec.md
-	 */
-	private function assertBody($body): void {
-		if (is_array($body) === false || $body === []) {
-			throw new UnexpectedValueException(
-				$this->l10n->t('A repeat step needs at least one step to repeat.')
-			);
-		}
-
-		$this->assertStepsTyped(body: $body);
-	}//end assertBody()
-
-	/**
-	 * Refuse a body in which a step has no type.
-	 *
-	 * @param array<array-key, mixed> $body The steps to repeat.
-	 *
-	 * @return void
-	 *
-	 * @throws UnexpectedValueException When a step has no type.
-	 *
-	 * @spec openspec/specs/flow-iteration/spec.md
-	 */
-	private function assertStepsTyped(array $body): void {
-		foreach ($body as $index => $step) {
-			if (is_array($step) === false || trim((string)($step['type'] ?? '')) === '') {
-				throw new UnexpectedValueException(
-					$this->l10n->t('Step %s inside the repeat has no type.', [(string)$index])
-				);
-			}
-		}
-	}//end assertStepsTyped()
 
 	/**
 	 * The limit must be positive, and the overrun behaviour must be one we have.
