@@ -1672,6 +1672,8 @@ pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present
 2026-12-27T19:09:00Z dd-3 end ConductionNL/openregister#16963 ten slice PRs into feature/refactoring (#19086 #19090 #19092 #19096 #19102 #19105 #19109 #19115 #19118 #19124), 32 migration units brought to McCabe 5 or below with tests; approved #19094
 - 2026-12-27T19:09:00Z dd-3 run-end 42m reason:other: time used, every flagged unit of #16963 named or in a PR stories:ConductionNL/openregister#16963,ConductionNL/openregister#16983
 2026-12-27T19:03:02Z dd-8 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-27T19:34:47Z dd-7 end ConductionNL/openregister#16973 Y28 slice 1 PR #19151; slices 2-4 pushed on branches (loader, shareable, credential-mint) without PRs; #16963 slice PR #19164; reviews APPROVE #19120 #19123 #19126 #19129
+- 2026-12-27T19:34:47Z dd-7 run-end 47m reason:story-done-next-taken stories:ConductionNL/openregister#16973,ConductionNL/openregister#16963
 2026-12-27T19:14:26Z dd-1 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-27T19:09:00Z dd-3 end ConductionNL/openregister#16963 ten slice PRs into feature/refactoring (#19086 #19090 #19092 #19096 #19102 #19105 #19109 #19115 #19118 #19124), 32 migration units brought to McCabe 5 or below with tests; approved #19094
 - 2026-12-27T19:09:00Z dd-3 run-end 42m reason:other: time used, every flagged unit of #16963 named or in a PR stories:ConductionNL/openregister#16963,ConductionNL/openregister#16983
@@ -1685,3 +1687,4 @@ pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present
 2026-12-27T19:28:20Z dd-3 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-27T19:28:07Z dd-6 end ConductionNL/openregister#16983 ObjectActionFlowRun coupling 17 to 12 as PR #19139; ViewService slice 20 to 17 pushed on its branch, continued next run; reviewed #19138 (approve)
 - 2026-12-27T19:28:07Z dd-6 run-end 46m reason:other: 45-minute budget used, ViewService slice continues on its branch stories:ConductionNL/openregister#16983
+2026-12-27T19:35:25Z dd-4 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
