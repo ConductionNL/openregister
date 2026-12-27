@@ -4499,6 +4499,7 @@ Db/MappingMapperInterface.php,,Db,,,,,Integrations
 Db/MigrationPackMapperInterface.php,,Db,,,,,Configuration
 Db/NewRowStamps.php,,Db,,,,,Compliance
 Db/ObjectEntity/ObjectEntityFieldTypes.php,,Db,,,,,Kernel
+Db/ObjectEntity/ObjectEntityJson.php,,Db,,,,,Kernel
 Db/ObjectEntity/ObjectLocking.php,,Db,,,,,Kernel
 Db/ObjectEntity/ObjectSelfOverrides.php,,Db,,,,,Kernel
 Db/ObjectLinkTypesTrait.php,,Db,,,,,Kernel
