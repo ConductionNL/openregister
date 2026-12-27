@@ -840,5 +840,3 @@ pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=prese
 - 2026-12-27T10:11:35Z rc-4 run-end 25m reason:other: fix for integriq#5498 done and verified on the PostgreSQL stack (PR #5500 ready); review queue empty; the next cleanup items overlapped with sibling workers' claims (#5499 engine split built twice, rc-6 landed first) stories:ConductionNL/integriq#5498,ConductionNL/integriq#5177
 2026-12-27T10:10:22Z rc-7 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-27T10:17:59Z rc-8 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
-2026-12-27T10:34:52Z rc-2 start
-pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
