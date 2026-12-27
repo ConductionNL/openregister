@@ -156,3 +156,5 @@ pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=prese
 - 2026-12-27T04:37:38Z rn-1 run-end 20m reason:other: ladder exhausted for sonnet quickly, one story built stories:ConductionNL/learniq#3734
 2026-12-27T05:09:39Z rn-1 end ConductionNL/keepiq#2459 PRs #2589 #2592 #2595 (three refactor slices); ConductionNL/learniq#3734 PR #3738; reviewed 17 PRs (approved: dossiq#10549 #10550, larpinq#1508, learniq#3702 #3708 #3725 #3726 #3728, hermiq#2760 #2762 #2765, keepiq#2563, opencatalogi#3942 promotion; fixed conflict on filinq#3215)
 - 2026-12-27T05:09:39Z rn-1 run-end 40m reason:other: review queue empty and no free buildable story left for sonnet after three keepiq slices; the earlier run-end line at 20m was written by mistake stories:ConductionNL/learniq#3734,ConductionNL/keepiq#2459
+2026-12-27T05:34:01Z rn-1 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
+- 2026-12-27T05:38:53Z rn-1 run-end 25m reason:slice-pr-and-triage stories:ConductionNL/integriq#5159,ConductionNL/portaliq#5264
