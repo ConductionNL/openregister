@@ -81,6 +81,22 @@ final class TokeniserTest extends TestCase {
 	}//end testLessThanAndTheKeywordA()
 
 	/**
+	 * The hash functions whose names end in digits (MD5, SHA1, SHA256, SHA384, SHA512) are one keyword each.
+	 *
+	 * @return void
+	 */
+	public function testAKeywordMayEndInDigits(): void {
+		$tokens = (new Tokeniser())->tokenise(text: 'md5(?a) SHA1(?a) sha256(?a) SHA384(?a) SHA512(?a)');
+
+		$keywords = array_values(array_filter($tokens, static fn ($token): bool => $token->type === TokenType::KEYWORD));
+		$this->assertSame(
+			expected: ['MD5', 'SHA1', 'SHA256', 'SHA384', 'SHA512'],
+			actual: array_map(static fn ($token): string => $token->value, $keywords)
+		);
+		$this->assertSame(expected: [], actual: array_filter($tokens, static fn ($token): bool => $token->type === TokenType::INTEGER));
+	}//end testAKeywordMayEndInDigits()
+
+	/**
 	 * A character no terminal starts with is refused at its spot.
 	 *
 	 * @return void
