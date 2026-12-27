@@ -586,6 +586,7 @@ pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=prese
 2026-12-27T00:08:14Z rc-3 end ConductionNL/decidiq#3243 PR #3321: all 23 flagged methods in lib/ from complexity 7 to 5; launchpad#4668 verified, waits on laptop render
 - 2026-12-27T00:08:14Z rc-3 run-end 30m reason:other: review queue empty, ready stories held by other workers or built and waiting on a laptop render, sandbox cannot run npm ci for launchpad stories:ConductionNL/decidiq#3243,ConductionNL/launchpad#4668
 2026-12-27T00:09:38Z rc-7 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
+2026-12-27T00:16:29Z rc-8 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
 2026-12-27T00:49:16Z rc-7 end ConductionNL/thematiq#3754 PR #3852: Notes menu bar and Deck board menu fixed (frankendesk and conduction-new pass Notes/Deck); 3.2c dark slice: 11 sets pass Files/Notes/Deck apart from header clipping, opened #3853; hydra#860 and openregister#17195 back to waiting, integriq#5168 and #5179 to needs-ruben
 - 2026-12-27T00:49:16Z rc-7 run-end 42m reason:other: 45 minutes nearly used, claim on thematiq#3754 kept for 3.2c stories:ConductionNL/thematiq#3754,ConductionNL/thematiq#3853,ConductionNL/hydra#860,ConductionNL/openregister#17195,ConductionNL/integriq#5168,ConductionNL/integriq#5179
 2026-12-27T00:16:29Z rc-8 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
@@ -605,3 +606,13 @@ pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=prese
 2026-12-27T00:48:20Z rc-3 end ConductionNL/integriq#5169 PR 5430 ready (re-run test, tasks ticked)
 2026-12-27T00:48:20Z rc-3 end ConductionNL/portaliq#5254 clientName on card line, pipelinq 5845 + portaliq 5473 pushed
 - 2026-12-27T00:48:20Z rc-3 run-end 12m reason:other: context lean, two stories advanced, no further ready item taken stories:integriq#5169,portaliq#5254
+2026-12-27T00:51:00Z rc-4 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
+2026-12-27T00:58:33Z rc-4 end ConductionNL/launchpad#4672 slice effective-default-marker, PR launchpad#4806
+- 2026-12-27T00:58:33Z rc-4 run-end 18m reason:other: review queue fully claimed by other workers, own PRs all approved, one coverage slice opened, scenario-gap search for a second slice found the specs already linked stories:ConductionNL/launchpad#4672
+2026-12-27T00:55:27Z rc-8 end ConductionNL/portaliq#5223 #5458: merged main in, rendered signed in at 390 and 1440, fixed the menu laid over the logo and the squeezed emblem (bca666bd, 630fb026); reviewed decidiq#3313 (approved)
+- 2026-12-27T00:55:27Z rc-8 run-end 39m reason:other: 45-minute budget used stories:ConductionNL/portaliq#5223,ConductionNL/decidiq#3313
+2026-12-27T01:02:36Z rc-6 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
+2026-12-27T01:02:19Z rc-3 end ConductionNL/portaliq#5254 English card words (REQ-CSA-005), pipelinq 5845 + portaliq 5473 pushed
+2026-12-27T01:02:19Z rc-3 end reviews: hermiq#2696,2697,2698, pipelinq#5857,5874,5882, openregister#17868, thematiq#3847 approved
+- 2026-12-27T01:02:19Z rc-3 run-end 20m reason:other: review queue emptied by sibling workers, stories advanced, render step needs reference stack stories:integriq#5169,portaliq#5254
+2026-12-27T01:10:20Z rc-7 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
