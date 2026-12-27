@@ -291,11 +291,11 @@ class JsonSchemaImporter implements SchemaDialectImporter
     }//end fetchUrl()
 
     /**
-     * The definitions (`$defs`, then `definitions`) of a document, by name.
+     * The object definitions (`$defs`, then `definitions`) of a document, keyed by their path under the root (`$defs/<name>`, `definitions/<name>`).
      *
      * @param array<string, mixed> $document The decoded document.
      *
-     * @return array<string, array<string, mixed>> Definitions that are objects.
+     * @return array<string, array<string, mixed>> Definitions that are objects, by path.
      */
     private function definitions(array $document): array
     {
@@ -303,7 +303,7 @@ class JsonSchemaImporter implements SchemaDialectImporter
         foreach (['$defs', 'definitions'] as $key) {
             foreach ((array) ($document[$key] ?? []) as $name => $definition) {
                 if (is_array($definition) === true && (isset($definition['properties']) === true || ($definition['type'] ?? '') === 'object')) {
-                    $found[(string) $name] = $definition;
+                    $found[$key . '/' . $name] = $definition;
                 }
             }
         }
@@ -346,8 +346,9 @@ class JsonSchemaImporter implements SchemaDialectImporter
             $rows[] = $this->row(id: $url, definition: $document, fallback: $this->nameOf(file: $url));
         }
 
-        foreach ($this->definitions(document: $document) as $name => $definition) {
-            $rows[] = $this->row(id: $url . '#/$defs/' . $name, definition: $definition, fallback: $name);
+        foreach ($this->definitions(document: $document) as $path => $definition) {
+            $name   = substr($path, (strpos($path, '/') + 1));
+            $rows[] = $this->row(id: $url . '#/' . $path, definition: $definition, fallback: $name);
         }
 
         if ($query === '') {

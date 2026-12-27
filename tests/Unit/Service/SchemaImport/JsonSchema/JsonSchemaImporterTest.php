@@ -188,4 +188,25 @@ class JsonSchemaImporterTest extends TestCase {
 		$this->importer()->import(new SourceReference($provider, 'https://example.com/other.json'), ImportOptions::fromArray([]));
 	}
 
+	public function testAUrlProviderBrowsesAndImportsDraft07Definitions(): void {
+		$url      = 'https://schemas.example.org/address.json';
+		$provider = SchemaProvider::fromArray(['id' => 'doc', 'kind' => 'json-schema-url', 'title' => 'Doc', 'config' => ['url' => $url]]);
+		$importer = $this->importer();
+		$this->bodies[$url] = json_encode(
+			[
+				'$schema' => 'http://json-schema.org/draft-07/schema#',
+				'definitions' => ['Address' => ['type' => 'object', 'title' => 'Address', 'properties' => ['street' => ['type' => 'string']], 'required' => ['street']]],
+				'$defs' => ['Person' => ['type' => 'object', 'properties' => ['name' => ['type' => 'string']]]],
+			]
+		);
+
+		$rows = $importer->browse($provider, BrowseQuery::fromArray([]))->items;
+		$this->assertSame([$url . '#/$defs/Person', $url . '#/definitions/Address'], array_column($rows, 'id'));
+		$this->assertSame(['Person', 'Address'], array_column($rows, 'label'));
+
+		$result = $importer->import(new SourceReference($provider, $url . '#/definitions/Address'), ImportOptions::fromArray([]));
+		$this->assertSame('Address', $result->title);
+		$this->assertSame(['type' => 'string', 'required' => true], $result->properties['street']);
+	}
+
 }
