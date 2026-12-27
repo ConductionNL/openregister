@@ -736,7 +736,8 @@ class WebhookService {
 
 	/**
 	 * The delivery as it may be sent, or null (the skip logged) when the webhook is
-	 * disabled, its filters do not match, or an owned webhook may send nothing.
+	 * disabled, its filters do not match, a listener withholds it, or an owned
+	 * webhook may send nothing.
 	 *
 	 * @param WebhookDelivery $delivery The delivery as requested.
 	 *
@@ -744,7 +745,8 @@ class WebhookService {
 	 */
 	private function sendableDelivery(WebhookDelivery $delivery): ?WebhookDelivery {
 		$webhook = $delivery->webhook;
-		$skipReason = $this->deliverySkipReason(webhook: $webhook, payload: $delivery->event->payload);
+		$skipReason = ($this->deliverySkipReason(webhook: $webhook, payload: $delivery->event->payload)
+			?? $this->dispatch->withhold?->reason(delivery: $delivery));
 		if ($skipReason === null) {
 			return $this->ownerView(delivery: $delivery);
 		}
