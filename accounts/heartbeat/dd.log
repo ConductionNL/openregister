@@ -1564,3 +1564,5 @@ pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present
 2026-12-27T14:56:23Z dd-7 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-27T14:59:37Z dd-4 end ConductionNL/openregister#16982 DsarCaseController slice (complexity 66 to under 50, methods 26 to 17), PR #18911 ready for review; review queue had only #18776, claimed by another worker
 - 2026-12-27T14:59:37Z dd-4 run-end 45m reason:other: 45-minute run time used after one refactor slice stories:ConductionNL/openregister#16982
+- 2026-12-27T15:03:09Z dd-2 end ConductionNL/openregister#16983 FlowTriggerValidator coupling slice in #18909 (ready for review); reviewed and approved #18851, #18905, #18908, #18906
+- 2026-12-27T15:03:09Z dd-2 run-end 43m reason:other: 45-minute budget used stories:ConductionNL/openregister#16983
