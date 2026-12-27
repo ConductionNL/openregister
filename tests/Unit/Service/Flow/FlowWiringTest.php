@@ -34,6 +34,7 @@ use OCA\OpenRegister\AppHost\Scheduling\ScheduleFlowStore;
 use OCA\OpenRegister\AppHost\Scheduling\ScheduleFlowStoreInterface;
 use OCA\OpenRegister\AppHost\Scheduling\ScheduleRefusalReportInterface;
 use OCA\OpenRegister\AppHost\Scheduling\ScheduleRefusals;
+use OCA\OpenRegister\Kernel\Contracts\Processes\ScheduleRefusalsInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\BulkRowRefusalsInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\DependentValueCheckInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\ContactMatchCacheInterface;
@@ -468,6 +469,7 @@ final class FlowWiringTest extends TestCase {
 				CurrentFlowRunInterface::class             => FlowRunContext::class,
 				ScheduleFlowStoreInterface::class          => ScheduleFlowStore::class,
 				ScheduleRefusalReportInterface::class      => ScheduleRefusals::class,
+				ScheduleRefusalsInterface::class           => ScheduleRefusals::class,
 				SequenceServiceInterface::class            => SequenceService::class,
 				NodeRightsMapInterface::class              => FlowNodeRightsGuard::class,
 				ProcessingReadsInterface::class            => ReadHistoryService::class,
