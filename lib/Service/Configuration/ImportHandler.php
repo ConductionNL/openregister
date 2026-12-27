@@ -485,6 +485,13 @@ class ImportHandler {
 	private readonly FirstPassWrites $firstPass;
 
 	/**
+	 * Finds the stored object a listed seed was imported as.
+	 *
+	 * @var ListedObjectLookup
+	 */
+	private readonly ListedObjectLookup $listedObjectLookup;
+
+	/**
 	 * Constructor for ImportHandler.
 	 *
 	 * @param RegisterSchemaCatalogInterface $catalog  The register, schema and magic-table mappers.
@@ -506,6 +513,7 @@ class ImportHandler {
 		$this->logger = $logger;
 		$this->appDataPath = $services->appDataPath;
 		$this->objectService = $services->objectService;
+		$this->listedObjectLookup = new ListedObjectLookup(objectService: $services->objectService, logger: $logger);
 		$this->shippedContent = new ShippedSeedContent();
 		$this->administratorOwned = new AdministratorOwnedFields();
 		$this->relatedItems = new SeedRelatedItems(logger: $logger);
@@ -3977,7 +3985,7 @@ class ImportHandler {
 	 * @return ObjectEntity|null The created or updated object, or null when unchanged.
 	 */
 	private function storeListedObject(ListedSeed $seed, array $objectData): ?ObjectEntity {
-		$existingObject = $this->existingListedObject(seed: $seed);
+		$existingObject = $this->listedObjectLookup->existingListedObject(seed: $seed);
 
 		// Integer ids, not slugs, in @self, so no internal lookup uses a slug.
 		$objectData['@self']['register'] = (int)$seed->register->getId();
@@ -4159,121 +4167,6 @@ class ImportHandler {
 	private function isLookupSlug(mixed $raw): bool {
 		return is_string($raw) === true && $raw !== '';
 	}//end isLookupSlug()
-
-	/**
-	 * The stored object with a listed object's register, schema and slug, or null.
-	 *
-	 * The search bypasses RBAC and multitenancy so an object is found whatever
-	 * the organisation context, which keeps an import from creating a
-	 * duplicate with the same UUID.
-	 *
-	 * @param ListedSeed $seed The listed object's target.
-	 *
-	 * @return mixed The stored object (an array or ObjectEntity), or null.
-	 *
-	 * @spec openspec/specs/data-import-export/spec.md
-	 */
-	private function existingListedObject(ListedSeed $seed): mixed {
-		$search = $this->listedObjectSearch(seed: $seed);
-		$results = $this->objectService->searchObjects(query: $search, _rbac: false, _multitenancy: false);
-		if ($this->loggedResultCount(results: $results) > 0) {
-			return $results[0];
-		}
-
-		$this->logNoExistingListedObject(seed: $seed);
-		return null;
-	}//end existingListedObject()
-
-	/**
-	 * How many objects a listed-object search found, logged.
-	 *
-	 * @param mixed $results The search answer: a list of objects, or anything else for none.
-	 *
-	 * @return int The number of objects found.
-	 */
-	private function loggedResultCount(mixed $results): int {
-		$resultCount = 0;
-		if (is_array($results) === true) {
-			$resultCount = count($results);
-		}
-
-		$this->logger->debug(
-			message: "[ImportHandler] Found $resultCount results",
-			context: ['file' => __FILE__, 'line' => __LINE__]
-		);
-		return $resultCount;
-	}//end loggedResultCount()
-
-	/**
-	 * Log that a listed object has no stored counterpart yet, so it will be created.
-	 *
-	 * Debug: fires once PER OBJECT during an import, and says only that the
-	 * normal path was taken. The import's per-phase summaries are the
-	 * info-level story.
-	 *
-	 * @param ListedSeed $seed The listed object's target.
-	 *
-	 * @return void
-	 */
-	private function logNoExistingListedObject(ListedSeed $seed): void {
-		$this->logger->debug(
-			message: '[ImportHandler] No existing object found - will create new object',
-			context: [
-				'file' => __FILE__,
-				'line' => __LINE__,
-				'registerId' => $seed->register->getId(),
-				'schemaId' => $seed->schema->getId(),
-				'slug' => $seed->slug,
-			]
-		);
-	}//end logNoExistingListedObject()
-
-	/**
-	 * The search for the stored object with a listed object's register, schema and slug.
-	 *
-	 * @param ListedSeed $seed The listed object's target.
-	 *
-	 * @return array<string, mixed>
-	 */
-	private function listedObjectSearch(ListedSeed $seed): array {
-		$registerId = $seed->register->getId();
-		$schemaId = $seed->schema->getId();
-		$slug = $seed->slug;
-		$search = [
-			'@self' => [
-				'register' => (int)$registerId,
-				'schema' => (int)$schemaId,
-				'slug' => $slug,
-			],
-			'_limit' => 1,
-		];
-		$this->logListedObjectSearch(search: $search);
-
-		return $search;
-	}//end listedObjectSearch()
-
-	/**
-	 * Log, at debug level, the search that looks a listed seed object up.
-	 *
-	 * @param array $search The search filter, with register, schema and slug under `@self`.
-	 *
-	 * @return void
-	 *
-	 * @spec openspec/specs/data-import-export/spec.md
-	 */
-	private function logListedObjectSearch(array $search): void {
-		$registerId = $search['@self']['register'];
-		$schemaId   = $search['@self']['schema'];
-		$slug       = $search['@self']['slug'];
-		$this->logger->debug(
-			message: '[ImportHandler] Import object search filter',
-			context: ['file' => __FILE__, 'line' => __LINE__, 'filter' => $search]
-		);
-		$this->logger->debug(
-			message: "[ImportHandler] Searching: register=$registerId, schema=$schemaId, slug=$slug",
-			context: ['file' => __FILE__, 'line' => __LINE__]
-		);
-	}//end logListedObjectSearch()
 
 	/**
 	 * Save a listed object into its register and schema.
