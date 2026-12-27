@@ -89,6 +89,7 @@ components:
       - ".*/lib/Db/Schema/SchemaFieldTypes[.]php"
       - ".*/lib/Db/Schema/SchemaHydrateInput[.]php"
       - ".*/lib/Db/Schema/SchemaPropertyDocument[.]php"
+      - ".*/lib/Db/Schema/SchemaPropertyFlags[.]php"
       - ".*/lib/Db/Schema/TopLevelAnnotationFold[.]php"
       - ".*/lib/Db/Schema/VocabularyEntries[.]php"
       - ".*/lib/Db/SchemaMapper/AdvisoryAnnotationRule[.]php"
