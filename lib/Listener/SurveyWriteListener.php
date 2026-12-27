@@ -320,12 +320,8 @@ class SurveyWriteListener implements IEventListener {
 	 * @return array<int, array<string, mixed>> The answers.
 	 */
 	private static function answersBySlug(array $answers, array $questions): array {
-		$slugById = [];
-		foreach ($questions as $question) {
-			$slugById[(string)($question['id'] ?? '')] = (string)($question['slug'] ?? '');
-		}
-
-		$named = [];
+		$slugById = self::slugsById(questions: $questions);
+		$named    = [];
 		foreach ($answers as $answer) {
 			if (is_array($answer) === false) {
 				continue;
@@ -338,6 +334,22 @@ class SurveyWriteListener implements IEventListener {
 
 		return $named;
 	}//end answersBySlug()
+
+	/**
+	 * Each question's slug, by its id.
+	 *
+	 * @param array<int, array<string, mixed>> $questions The survey's questions.
+	 *
+	 * @return array<string, string> The slugs, keyed by question id.
+	 */
+	private static function slugsById(array $questions): array {
+		$slugById = [];
+		foreach ($questions as $question) {
+			$slugById[(string)($question['id'] ?? '')] = (string)($question['slug'] ?? '');
+		}
+
+		return $slugById;
+	}//end slugsById()
 
 	/**
 	 * The survey's data without its version, to tell an edit from a no-op write.
