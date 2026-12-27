@@ -282,6 +282,7 @@
   "lib/Listener/Support/AssigneeFollowServices.php -> lib/Service/Schemas/SemanticRoleHandlerInterface.php",
   "lib/Listener/Support/PartyMergeReversal.php -> lib/Db/ContactLink.php",
   "lib/Listener/Support/PartyMergeReversal.php -> lib/Db/ContactLinkMapperInterface.php",
+  "lib/Listener/Support/StateFieldRequired.php -> lib/Service/Lifecycle/StateFieldRulesInterface.php",
   "lib/Listener/WorkingCalendarDeleteGuardListener.php -> lib/Listener/Support/ConflictVeto.php",
   "lib/Listener/WorkingCalendarValidationListener.php -> lib/Listener/ValidatesPreWriteObject.php",
   "lib/Mcp/BuiltIn/FlowMcpToolProvider.php -> lib/Mcp/BuiltIn/AbstractBuiltInToolProvider.php",
