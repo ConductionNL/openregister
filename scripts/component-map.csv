@@ -6101,6 +6101,8 @@ Service/Operations/ReindexProgress.php,,Service,,,,,Core
 Kernel/Contracts/JobRunProgressInterface.php,,Kernel,,,,,Kernel
 Service/Operations/ReindexSelectionService.php,,Service,,,,,Core
 Service/Operations/ReindexSelectionServiceInterface.php,,Service,,,,,Core
+Service/Operations/ReindexRunStore.php,,Service,,,,,Core
+Service/Operations/ObjectReextraction.php,,Service,,,,,Core
 BackgroundJob/ReindexSelectionJob.php,,BackgroundJob,,,,,Core
 BackgroundJob/SearchIndexSyncJob.php,,BackgroundJob,,,,,Core
 Command/RebuildObjectIndexCommand.php,,Command,,,,,Core
