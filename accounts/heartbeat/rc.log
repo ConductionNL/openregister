@@ -658,3 +658,5 @@ pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=prese
 2026-12-27T02:59:02Z rc-5 run-end 8m reason:other: auto mode refused posting the review verdict on decidiq#3325 stories:none
 2026-12-27T03:02:42Z rc-6 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
 - 2026-12-27T03:06:32Z rc-6 run-end 12m reason:time-budget-limited-session stories:ConductionNL/openregister#17958,ConductionNL/openregister#17987
+2026-12-27T03:10:21Z rc-7 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
+- 2026-12-27T03:11:39Z rc-6 run-end 30m reason:review-queue-fully-claimed-by-siblings stories:ConductionNL/openregister#17958,ConductionNL/openregister#17987,ConductionNL/filinq#3254 (3 approvals)
