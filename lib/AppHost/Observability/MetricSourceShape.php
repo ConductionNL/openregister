@@ -74,18 +74,45 @@ final class MetricSourceShape {
 			throw new ObservabilityValidationException($error);
 		}
 
+		self::requireGroupBy(name: $name, source: $source);
+		self::validateLabelSets(name: $name, sets: $sets);
+	}//end validateZeroLabels()
+
+	/**
+	 * Refuse zero labels on a metric that groups by nothing.
+	 *
+	 * @param string               $name   The metric name.
+	 * @param array<string, mixed> $source The metric source declaration.
+	 *
+	 * @return void
+	 *
+	 * @throws ObservabilityValidationException When groupBy is missing or empty.
+	 */
+	private static function requireGroupBy(string $name, array $source): void {
 		if (is_array($source['groupBy'] ?? null) === false || $source['groupBy'] === []) {
 			throw new ObservabilityValidationException(sprintf('Metric "%s" zeroLabels needs a groupBy.', $name));
 		}
+	}//end requireGroupBy()
 
+	/**
+	 * Check every zero-label set is a non-empty column map.
+	 *
+	 * @param string           $name The metric name.
+	 * @param list<mixed>      $sets The zero-label sets.
+	 *
+	 * @return void
+	 *
+	 * @throws ObservabilityValidationException When a set is not a non-empty label object.
+	 */
+	private static function validateLabelSets(string $name, array $sets): void {
 		foreach ($sets as $set) {
 			if (is_array($set) === false || $set === []) {
-				throw new ObservabilityValidationException($error);
+				throw new ObservabilityValidationException(sprintf('Metric "%s" zeroLabels must be a list of label objects.', $name));
 			}
 
 			self::validateColumnMap(label: sprintf('Metric "%s" zeroLabels', $name), map: $set);
 		}
-	}//end validateZeroLabels()
+	}//end validateLabelSets()
 
 	/**
 	 * Validate the optional `labelMap` and `labelDefaults` column maps of a table or object source.

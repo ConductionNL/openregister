@@ -128,18 +128,34 @@ final class Provenance {
 	 * @spec openspec/specs/data-import-export/spec.md#requirement-a-migration-record-is-matched-on-its-provenance
 	 */
 	public static function fromArray(array $value): ?Provenance {
-		$provider   = $value['provider'] ?? null;
-		$identifier = $value['sourceIdentifier'] ?? null;
-		if (is_scalar($provider) === false || is_scalar($identifier) === false) {
+		$value     += ['provider' => null, 'sourceIdentifier' => null, 'matchable' => true];
+		$provider   = self::boundedText(value: $value['provider'], max: 64);
+		$identifier = self::boundedText(value: $value['sourceIdentifier'], max: 255);
+		if ($provider === null || $identifier === null) {
 			return null;
 		}
 
-		$provider   = trim((string)$provider);
-		$identifier = trim((string)$identifier);
-		if ($provider === '' || $identifier === '' || strlen($provider) > 64 || strlen($identifier) > 255) {
-			return null;
-		}
-
-		return new Provenance(provider: $provider, sourceIdentifier: $identifier, matchable: (($value['matchable'] ?? true) !== false));
+		return new Provenance(provider: $provider, sourceIdentifier: $identifier, matchable: ($value['matchable'] !== false));
 	}//end fromArray()
+
+	/**
+	 * A scalar as trimmed text of at least one and at most $max characters, or null.
+	 *
+	 * @param mixed $value The stored value.
+	 * @param int   $max   The longest text allowed.
+	 *
+	 * @return string|null The text, or null when it is not a scalar, empty or too long.
+	 */
+	private static function boundedText(mixed $value, int $max): ?string {
+		if (is_scalar($value) === false) {
+			return null;
+		}
+
+		$text = trim((string)$value);
+		if ($text === '' || strlen($text) > $max) {
+			return null;
+		}
+
+		return $text;
+	}//end boundedText()
 }//end class
