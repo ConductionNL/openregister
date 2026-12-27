@@ -711,17 +711,7 @@ class CredentialBrokerService implements CredentialBrokerInterface, CredentialBr
 		$data = $credential->jsonSerialize();
 		$this->assertAppAllowed(data: $data, appId: $request->appId, credentialId: $request->credentialId);
 
-		$provider = $this->resolveProvider(data: $data, credentialId: $request->credentialId);
-		$kind     = $this->kindOf(provider: $provider);
-		$plain    = $this->isInjectOnly(provider: $provider);
-		$writer   = $this->outbound->tokens->secretWriter;
-		if ($plain === false || $writer === null || in_array($kind, [self::KIND_OUTSIDE_VAULT, self::KIND_GITHUB_APP], true) === true
-			|| $this->secretStaysInside(kind: $kind) === true
-		) {
-			$this->deny(reason: 'only a plain inject-only secret is rewritten in place', credentialId: $request->credentialId);
-		}
-
-		$writer->write(
+		$this->rewriteWriterFor(data: $data, credentialId: $request->credentialId)->write(
 			uuid: (string)$credential->getUuid(),
 			secret: $secret,
 			scope: $this->scopeOf(data: $data),
@@ -729,6 +719,30 @@ class CredentialBrokerService implements CredentialBrokerInterface, CredentialBr
 		);
 		$this->outbound->logger->info('[CredentialBroker] secret rewritten in place by ' . $request->appId . ': ' . $request->credentialId);
 	}//end rewriteInjectable()
+
+	/**
+	 * The writer that rewrites a credential's secret in place, for a plain inject-only secret only.
+	 *
+	 * @param array<string, mixed> $data         The admitted credential's data.
+	 * @param string               $credentialId The `credential` object UUID.
+	 *
+	 * @return InjectableSecretWriter The writer.
+	 *
+	 * @throws CredentialAccessDeniedException When there is no writer, or the credential is not a plain inject-only secret.
+	 */
+	private function rewriteWriterFor(array $data, string $credentialId): InjectableSecretWriter {
+		$provider = $this->resolveProvider(data: $data, credentialId: $credentialId);
+		$kind     = $this->kindOf(provider: $provider);
+		$writer   = $this->outbound->tokens->secretWriter;
+		if ($this->isInjectOnly(provider: $provider) === false || $writer === null
+			|| in_array($kind, [self::KIND_OUTSIDE_VAULT, self::KIND_GITHUB_APP], true) === true
+			|| $this->secretStaysInside(kind: $kind) === true
+		) {
+			$this->deny(reason: 'only a plain inject-only secret is rewritten in place', credentialId: $credentialId);
+		}
+
+		return $writer;
+	}//end rewriteWriterFor()
 
 	/**
 	 * Set and unset top-level fields of an inject-only credential that stores a JSON document, atomically.
