@@ -170,26 +170,75 @@ Service classes contain the bulk of business logic. Tests SHALL cover every publ
 - **GIVEN** `SaveObject`, `GetObject`, `DeleteObject`, `ValidateObject` and their sub-handlers (`ComputedFieldHandler`, `FilePropertyHandler`, `MetadataHydrationHandler`, `RelationCascadeHandler`)
 - **WHEN** operations are performed
 - **THEN** each handler SHALL be tested for: new object creation vs update, with/without file properties, with/without relation cascading, validation success and each validation failure rule, lock check (locked vs unlocked), and permission check (authorized vs unauthorized)
-
-#### Scenario: Index backend handlers tested for search and indexing
-- **GIVEN** `SolrBackend`, `ElasticsearchBackend` and their sub-handlers in `Backends/Solr/` and `Backends/Elasticsearch/`
-- **WHEN** index/search/facet operations are called
-- **THEN** tests SHALL cover successful indexing, connection failure (mock HTTP client throws), empty search results, faceted search with/without facet configuration, schema creation/update, and bulk indexing with partial failures
+- @e2e exclude covered by tests/Unit/Service/Object/SaveObjectUuidAndRelationsTest.php::testSaveObjectWithNonExistentUuidCreatesNewObject (phpunit; an unknown uuid creates a new object)
+- @e2e exclude covered by tests/Unit/Service/Object/SaveObjectUuidAndRelationsTest.php::testSaveObjectWithExistingUuidUpdatesObject (phpunit; an existing uuid updates the object)
+- @e2e exclude covered by tests/Unit/Service/Object/SaveObject/FilePropertyHandlerTest.php::testIsFilePropertyWithSchemaFileType (phpunit; a file property is recognised)
+- @e2e exclude covered by tests/Unit/Service/Object/SaveObject/FilePropertyHandlerTest.php::testIsFilePropertyWithSchemaStringType (phpunit; a string property is not treated as a file)
+- @e2e exclude covered by tests/Unit/Service/Object/SaveObjectCascadeNestedIdentityTest.php::testANestedIdUnderAnInverseRelationIsNotWrittenOnto (phpunit; a cascade over an inverse relation keeps the nested identity)
+- @e2e exclude covered by tests/Unit/Service/Object/SaveObjectDefensiveBranchesTest.php::testANonArrayDefinitionDoesNotCascade (phpunit; a property without a cascade definition does not cascade)
+- @e2e exclude covered by tests/Unit/Service/Object/ValidateObjectTest.php::testValidateObjectWithSimpleStringProperty (phpunit; a valid object passes validation)
+- @e2e exclude covered by tests/Unit/Service/Object/ValidateObjectTest.php::testValidateObjectWithRequiredFieldMissing (phpunit; a missing required field fails)
+- @e2e exclude covered by tests/Unit/Service/Object/ValidateObjectTest.php::testValidateObjectWithInvalidType (phpunit; a value of the wrong type fails)
+- @e2e exclude covered by tests/Unit/Service/Object/ValidateObjectTest.php::testValidateObjectWithEnumProperty (phpunit; a value outside the enum fails)
+- @e2e exclude covered by tests/Unit/Service/Object/ValidateObjectTest.php::testValidateObjectWithMinItemsConstraint (phpunit; too few array items fail)
+- @e2e exclude covered by tests/Unit/Service/Object/SaveObjectTest.php::testFindAndValidateExistingObjectThrowsOnLockedObject (phpunit; a locked object refuses the write)
+- @e2e exclude covered by tests/Unit/Service/Object/SaveObjectTest.php::testTheHoldingRunMayWriteToItsOwnLockedObject (phpunit; the run that holds the lock may write)
+- @e2e exclude covered by tests/Unit/Service/Object/SaveObjectsOrganisationBoundaryTest.php::testAnUpdateOntoAnotherOrganisationsRowIsRefused (phpunit; an unauthorized update is refused)
+- @e2e exclude covered by tests/Unit/Service/Object/SaveObjectsOrganisationBoundaryTest.php::testARowInsideTheCallersOrganisationsIsLeftToTheUpdateRule (phpunit; an authorized update goes on to the update rule)
+- @e2e exclude covered by tests/Unit/Service/Object/SaveObject/ComputedFieldEvaluationGoldenTest.php::testAFailingExpressionIsLoggedAndNull (phpunit; a failing computed field is null and logged)
+- @e2e exclude covered by tests/Unit/Service/Object/DeleteObjectTest.php::testARefusingGuardStopsTheSoftDelete (phpunit; a refusing guard stops the delete)
 
 #### Scenario: Configuration service handlers tested for fetch/import/export
 - **GIVEN** `FetchHandler`, `ImportHandler`, `ExportHandler`, `GitHubHandler`, `GitLabHandler`, `CacheHandler`, `PreviewHandler`, `UploadHandler`
 - **WHEN** configuration operations are performed
 - **THEN** tests SHALL cover local vs remote config, config found vs not found, valid vs malformed format, version comparison (newer/older/same), cache hit vs miss, and upload validation
+- @e2e exclude covered by tests/Unit/Service/Configuration/FetchHandlerTest.php::testFetchRemoteConfigurationReturnsDataOnSuccess (phpunit; a remote configuration is fetched and its data returned)
+- @e2e exclude covered by tests/Unit/Service/Configuration/FetchHandlerRemoteFailureTest.php::testALocalConfigurationIsRefusedWithoutAnyRequest (phpunit; a local configuration is refused and no request is made)
+- @e2e exclude covered by tests/Unit/Service/Configuration/FetchHandlerTest.php::testFetchRemoteConfigurationReturnsErrorWhenNoSourceUrl (phpunit; a configuration without a source is an error)
+- @e2e exclude covered by tests/Unit/Service/Configuration/LocalConfigurationFileBehaviourTest.php::testANonexistentRootFallsBackAndFindsNothing (phpunit; a missing local file finds nothing)
+- @e2e exclude covered by tests/Unit/Service/Configuration/FetchHandlerTest.php::testGetJsonFromUrlReturnsArrayOnValidJson (phpunit; valid JSON is returned as an array)
+- @e2e exclude covered by tests/Unit/Service/Configuration/FetchHandlerTest.php::testABodyThatIsNeitherJsonNorYamlIs400AndIsLogged (phpunit; a malformed body is a 400 and is logged)
+- @e2e exclude covered by tests/Unit/Service/Configuration/PreviewHandlerTest.php::testPreviewRegisterChangeUpdateWithNewerVersion (phpunit; a newer version is proposed as an update)
+- @e2e exclude covered by tests/Unit/Service/Configuration/PreviewHandlerTest.php::testPreviewRegisterChangeSkipSameVersion (phpunit; the same version is skipped)
+- @e2e exclude covered by tests/Unit/Service/Configuration/PreviewHandlerTest.php::testPreviewRegisterChangeSkipOlderVersion (phpunit; an older version is skipped)
+- @e2e exclude covered by tests/Unit/Service/Configuration/CacheHandlerTest.php::testGetConfigurationsReturnsCachedData (phpunit; a cache hit reads the session and not the database)
+- @e2e exclude covered by tests/Unit/Service/Configuration/CacheHandlerTest.php::testGetConfigurationsFetchesFromDatabaseOnCacheMiss (phpunit; a cache miss reads the database and stores the result in the session)
+- @e2e exclude covered by tests/Unit/Service/Configuration/UploadHandlerTest.php::testGetUploadedJsonReturnsErrorOnMultipleFiles (phpunit; more than one uploaded file is refused)
+- @e2e exclude covered by tests/Unit/Service/Configuration/UploadHandlerTest.php::testGetUploadedJsonReturnsErrorOnBinaryFile (phpunit; a binary upload is refused)
 
 #### Scenario: File service handlers tested for all file operations
 - **GIVEN** `CreateFileHandler`, `DeleteFileHandler`, `ReadFileHandler`, `UpdateFileHandler`, `FileCrudHandler`, `FileValidationHandler`, `FolderManagementHandler`, `TaggingHandler`, `FileOwnershipHandler`, `FileSharingHandler`, `FilePublishingHandler`, `DocumentProcessingHandler`, `FileFormattingHandler`
 - **WHEN** file operations are requested
 - **THEN** tests SHALL cover file found vs not found, valid vs rejected file type, folder exists vs needs creation, user-owned vs shared vs system file, and file with/without tags
+- @e2e exclude covered by tests/Unit/Service/File/ReadFileHandlerAccessGoldenTest.php::testByNameReturnsNullWhenNeitherPathExists (phpunit; a file that exists is returned, one that does not is null)
+- @e2e exclude covered by tests/Unit/Service/File/FileValidationHandlerTest.php::testBlockExecutableFileAllowsSafeExtensions (phpunit; a safe type passes, testBlockExecutableFileBlocksDangerousExtensions throws for an executable one)
+- @e2e exclude covered by tests/Unit/Service/File/FolderManagementHandlerFolderLookupGoldenTest.php::testTheObjectFolderIsFoundOrCreated (phpunit; an existing folder is reused, a missing one is created)
+- @e2e exclude covered by tests/Unit/Files/Service/File/FileOwnershipHandlerTransferTest.php::testAFileTheCallerOwnsIsSharedBack and ::testOtherFilesAreLeftAlone (phpunit; a file the caller owns is shared back, other files are left alone)
+- @e2e exclude covered by tests/Unit/Files/Service/File/TaggingHandlerTest.php::testAnObjectWithoutTagsHasNone (phpunit; an object with a tag has it, one without has none)
 
 #### Scenario: GraphQL service tested for schema generation and query resolution
 - **GIVEN** `GraphQLService`, `GraphQLResolver`, `SchemaGenerator`, `TypeMapperHandler`, `CompositionHandler`, `QueryComplexityAnalyzer`, `GraphQLErrorFormatter`, `SubscriptionService`, and scalar types (`DateTimeType`, `EmailType`, `JsonType`, `UploadType`, `UriType`, `UuidType`)
 - **WHEN** GraphQL operations are performed
 - **THEN** tests SHALL cover schema generation from OpenRegister schemas, query resolution with mocked data, mutation handling, subscription lifecycle, scalar type parsing/serialization, complexity analysis thresholds, and error formatting
+- @e2e exclude covered by tests/Unit/Search/Service/GraphQL/SchemaGeneratorTest.php::testGeneratesQueryAndMutationTypes (phpunit; a schema generates query and mutation types)
+- @e2e exclude covered by tests/Unit/Search/Service/GraphQL/SchemaGeneratorTest.php::testGeneratesConnectionType (phpunit; a schema generates its connection type)
+- @e2e exclude covered by tests/Unit/Service/GraphQL/GraphQLResolverListGoldenTest.php::testEdgesCarryFilteredRows (phpunit; a list query resolves its rows)
+- @e2e exclude covered by tests/Unit/Service/GraphQL/GraphQLResolverMutationGoldenTest.php::testCreateOrder (phpunit; a create mutation is handled)
+- @e2e exclude covered by tests/Unit/Service/GraphQL/GraphQLResolverMutationGoldenTest.php::testUpdateOrder (phpunit; an update mutation is handled)
+- @e2e exclude covered by tests/Unit/Service/GraphQL/GraphQLResolverMutationGoldenTest.php::testCreateForbiddenField (phpunit; a mutation naming a forbidden field is refused)
+- @e2e exclude covered by tests/Unit/Notifications/Service/GraphQL/SubscriptionServiceCoverageTest.php::testACreateIsBufferedWithTheObjectAndItsData (phpunit; a created object is buffered for subscribers)
+- @e2e exclude covered by tests/Unit/Notifications/Service/GraphQL/SubscriptionServiceCoverageTest.php::testEventsOlderThanFiveMinutesAreNotReturned (phpunit; old events leave the subscription buffer)
+- @e2e exclude covered by tests/Unit/Notifications/Service/GraphQL/SubscriptionServiceSseTest.php::testAnEventBecomesIdTypeAndJsonData (phpunit; an event is sent as a server-sent message)
+- @e2e exclude covered by tests/Unit/Service/GraphQL/ScalarTypesTest.php::testDateTimeParsesIso8601 (phpunit; a date-time scalar parses an ISO 8601 value)
+- @e2e exclude covered by tests/Unit/Service/GraphQL/ScalarTypesTest.php::testDateTimeRejectsInvalidString (phpunit; a date-time scalar rejects an invalid value)
+- @e2e exclude covered by tests/Unit/Service/GraphQL/ScalarTypesTest.php::testUuidRejectsInvalidFormat (phpunit; a uuid scalar rejects an invalid value)
+- @e2e exclude covered by tests/Unit/Service/GraphQL/ScalarTypesTest.php::testEmailRejectsInvalidEmail (phpunit; an email scalar rejects an invalid value)
+- @e2e exclude covered by tests/Unit/Service/GraphQL/ScalarTypesTest.php::testUriRejectsInvalidUri (phpunit; a uri scalar rejects an invalid value)
+- @e2e exclude covered by tests/Unit/Service/GraphQL/ScalarTypesTest.php::testJsonParsesAnything (phpunit; a json scalar parses any value)
+- @e2e exclude covered by tests/Unit/Search/Service/GraphQL/QueryComplexityAnalyzerTest.php::testDepthLimitingRejectsDeepQuery (phpunit; a query deeper than the limit is rejected)
+- @e2e exclude covered by tests/Unit/Search/Service/GraphQL/QueryComplexityAnalyzerTest.php::testCostBudgetRejectsExpensiveQuery (phpunit; a query over the cost budget is rejected)
+- @e2e exclude covered by tests/Unit/Search/Service/GraphQL/GraphQLErrorFormatterTest.php::testFormatsNotAuthorizedError (phpunit; a not-authorized error is formatted with its code)
+- @e2e exclude covered by tests/Unit/Search/Service/GraphQL/GraphQLErrorFormatterTest.php::testNotFoundCreatesCorrectError (phpunit; a not-found error is formatted with its code)
 
 ### Requirement: Test All Controller Classes with CRUD and Error Handling (~46 root + 12 Settings)
 

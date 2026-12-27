@@ -18,6 +18,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Db;
 
 use OCA\OpenRegister\Db\EmailLink;
+use OCA\OpenRegister\Db\EmailLink\EmailLinkMessageIdMapper;
 use OCA\OpenRegister\Db\EmailLinkMapper;
 use OCA\OpenRegister\Db\MailMessageKey;
 use OCP\DB\QueryBuilder\IQueryBuilder;
@@ -38,6 +39,13 @@ class EmailLinkMapperQueriesTest extends TestCase {
 	private EmailLinkMapper $mapper;
 
 	/**
+	 * The message-id mapper under test.
+	 *
+	 * @var EmailLinkMessageIdMapper
+	 */
+	private EmailLinkMessageIdMapper $messageIds;
+
+	/**
 	 * Build the mapper over a recording connection.
 	 *
 	 * @return void
@@ -45,6 +53,7 @@ class EmailLinkMapperQueriesTest extends TestCase {
 	protected function setUp(): void {
 		parent::setUp();
 		$this->mapper = new EmailLinkMapper($this->recordingDb());
+		$this->messageIds = new EmailLinkMessageIdMapper($this->recordingDb());
 	}//end setUp()
 
 	/**
@@ -113,7 +122,7 @@ class EmailLinkMapperQueriesTest extends TestCase {
 	public function testObjectUuidsByRfcMessageIdAnswersStrings(): void {
 		$this->results[] = [['object_uuid' => 'obj-1'], ['object_uuid' => 12]];
 
-		$this->assertSame(['obj-1', '12'], $this->mapper->objectUuidsByRfcMessageId('<m@x>'));
+		$this->assertSame(['obj-1', '12'], $this->messageIds->objectUuidsByRfcMessageId('<m@x>'));
 		$this->assertSame(
 			'selectDistinct(object_uuid) from(openregister_email_links) where(eq(rfc_message_id, :p0)) executeQuery()',
 			$this->sql()
@@ -127,7 +136,7 @@ class EmailLinkMapperQueriesTest extends TestCase {
 	 * @return void
 	 */
 	public function testObjectUuidsByUnknownMessageIdIsEmpty(): void {
-		$this->assertSame([], $this->mapper->objectUuidsByRfcMessageId('<none@x>'));
+		$this->assertSame([], $this->messageIds->objectUuidsByRfcMessageId('<none@x>'));
 	}//end testObjectUuidsByUnknownMessageIdIsEmpty()
 
 	/**
@@ -234,7 +243,7 @@ class EmailLinkMapperQueriesTest extends TestCase {
 	public function testFindWithoutRfcMessageIdPagesByIdAfterTheCursor(): void {
 		$this->results[] = [['id' => 9, 'mail_message_id' => 90]];
 
-		$links = $this->mapper->findWithoutRfcMessageId(afterId: 8, limit: 200);
+		$links = $this->messageIds->findWithoutRfcMessageId(afterId: 8, limit: 200);
 
 		$this->assertSame([9], array_map(static fn ($link) => $link->getId(), $links));
 		$this->assertSame(
@@ -252,7 +261,7 @@ class EmailLinkMapperQueriesTest extends TestCase {
 	public function testRecordRfcMessageIdWritesOnlyANullId(): void {
 		$this->affected = 1;
 
-		$this->assertSame(1, $this->mapper->recordRfcMessageId(linkId: 9, rfcMessageId: '<a1@x>'));
+		$this->assertSame(1, $this->messageIds->recordRfcMessageId(linkId: 9, rfcMessageId: '<a1@x>'));
 		$this->assertSame(
 			'update(openregister_email_links) set(rfc_message_id, :p0) where(eq(id, :p1)) andWhere(isNull(rfc_message_id)) executeStatement()',
 			$this->sql()
