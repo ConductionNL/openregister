@@ -118,6 +118,30 @@ use RuntimeException;
  * @spec openspec/specs/credential-broker/spec.md
  */
 class CredentialBrokerService implements CredentialBrokerInterface, CredentialBrokerHmacInterface {
+
+	/**
+	 * The metadata keys a mint accepts from its caller, in the order they are kept (an allow-list,
+	 * see connectionMetadata()).
+	 *
+	 * @var array<int, string>
+	 */
+	private const CONNECTION_METADATA_KEYS = [
+		'kind',
+		'status',
+		'scopes',
+		'account',
+		'expiresAt',
+		'lastRefreshedAt',
+		'lastError',
+		'clientId',
+		'clientCredentialRef',
+		'custody',
+		'vaultRef',
+		'vaultAuthMethod',
+		'vaultRoleId',
+		'vaultMount',
+	];
+
 	/**
 	 * The personal (owner-scoped) credential scope — the default when absent.
 	 *
@@ -1366,23 +1390,7 @@ class CredentialBrokerService implements CredentialBrokerInterface, CredentialBr
 	 */
 	public static function connectionMetadata(array $metadata): array {
 		$accepted = [];
-		$allowed = [
-			'kind',
-			'status',
-			'scopes',
-			'account',
-			'expiresAt',
-			'lastRefreshedAt',
-			'lastError',
-			'clientId',
-			'clientCredentialRef',
-			'custody',
-			'vaultRef',
-			'vaultAuthMethod',
-			'vaultRoleId',
-			'vaultMount',
-		];
-		foreach ($allowed as $key) {
+		foreach (self::CONNECTION_METADATA_KEYS as $key) {
 			if (array_key_exists($key, $metadata) === true) {
 				$accepted[$key] = $metadata[$key];
 			}
