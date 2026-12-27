@@ -30,6 +30,7 @@ use OCP\IDBConnection;
 use PDO;
 use PDOException;
 use PHPUnit\Framework\TestCase;
+use RuntimeException;
 
 final class NestedSaveTransactionSqliteLockTest extends TestCase {
 
@@ -126,6 +127,36 @@ final class NestedSaveTransactionSqliteLockTest extends TestCase {
 
 		$this->assertSame(['begin', 'commit'], $this->log);
 	}//end testASaveInsideACallersSqliteTransactionLeavesTheLockToTheCaller()
+
+	/**
+	 * When the lock cannot be taken, the transaction just opened is rolled back and the save never runs.
+	 *
+	 * @return void
+	 */
+	public function testALockThatTimesOutRollsTheTransactionBack(): void {
+		$db = $this->connection(platform: IDBConnection::PLATFORM_SQLITE);
+		$db->method('executeStatement')->willThrowException(new RuntimeException(message: 'database is locked'));
+		$db->method('rollBack')->willReturnCallback(function (): void {
+			$this->log[] = 'rollBack';
+			$this->open--;
+		});
+
+		$saved = false;
+		try {
+			(new NestedSaveTransaction(db: $db))->run(opens: true, heal: static function (): void {
+			}, save: static function () use (&$saved): string {
+				$saved = true;
+				return 'parent';
+			});
+			$this->fail(message: 'The lock failure must reach the caller.');
+		} catch (RuntimeException $e) {
+			$this->assertSame(expected: 'database is locked', actual: $e->getMessage());
+		}
+
+		$this->assertFalse(condition: $saved);
+		$this->assertSame(expected: ['begin', 'DELETE FROM *PREFIX*appconfig WHERE 1 = 0', 'rollBack'], actual: $this->log);
+		$this->assertSame(expected: 0, actual: $this->open);
+	}//end testALockThatTimesOutRollsTheTransactionBack()
 
 	public function testOnARealSqliteFileNoOtherConnectionWritesWhileTheSaveRuns(): void {
 		if (extension_loaded('pdo_sqlite') === false) {

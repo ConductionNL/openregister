@@ -121,6 +121,8 @@ final class NestedSaveTransaction {
 	 *
 	 * @return void
 	 *
+	 * @throws Throwable When SQLite's write lock cannot be taken; the transaction is rolled back first.
+	 *
 	 * @spec exclude Private step of run(); behaviour covered through run().
 	 */
 	private function open(IDBConnection $db, callable $heal): void {
@@ -131,7 +133,13 @@ final class NestedSaveTransaction {
 
 		$db->beginTransaction();
 		if ($outermost === true) {
-			$this->reserveWriteLock();
+			try {
+				$this->reserveWriteLock();
+			} catch (Throwable $e) {
+				// The lock wait timed out: close the transaction just opened, so no caller inherits it.
+				$db->rollBack();
+				throw $e;
+			}
 		}
 
 		(new AfterCommitQueue())->open();
