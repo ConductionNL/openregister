@@ -63,12 +63,8 @@ final class MagicTableIndexCatalogue {
 		$result = $this->db->executeQuery($sql, ['tbl' => $fullTableName]);
 		$names  = [];
 		foreach ($result->fetchAll() as $row) {
-			$name = $row;
-			if (is_array($row) === true) {
-				$name = reset($row);
-			}
-
-			if (is_string($name) === true && $name !== '') {
+			$name = self::rowName(row: $row);
+			if ($name !== '') {
 				$names[] = $name;
 			}
 		}
@@ -77,4 +73,24 @@ final class MagicTableIndexCatalogue {
 
 		return array_values(array_unique($names));
 	}//end names()
+
+	/**
+	 * The index name a catalogue row holds, or '' when it holds none.
+	 *
+	 * @param mixed $row One row: the name, or an array whose first value is the name.
+	 *
+	 * @return string
+	 */
+	private static function rowName(mixed $row): string {
+		$name = $row;
+		if (is_array($row) === true) {
+			$name = reset($row);
+		}
+
+		if (is_string($name) === false) {
+			return '';
+		}
+
+		return $name;
+	}//end rowName()
 }//end class

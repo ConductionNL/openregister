@@ -81,20 +81,7 @@ final class ContextChatAudience {
 	 * @spec openspec/specs/context-chat-provider/spec.md#requirement-only-opted-in-published-objects-are-submitted-to-context-chat
 	 */
 	public function publicReaders(ObjectEntity $object, Schema $schema): ?array {
-		try {
-			$authorization = $this->permissionHandler->resolveAuthorization(schema: $schema, object: $object);
-		} catch (AuthorizationUnresolvableException $e) {
-			// Fail-closed: an unresolvable authorization must never submit.
-			return null;
-		}
-
-		$isPubliclyReadable = $this->permissionHandler->hasGroupPermission(
-			request: (new GroupRuleRequest(authorization: $authorization, action: 'read'))
-				->forGroup(groupId: 'public', userGroup: null)
-				->onObject(data: $object->getMatchEnvelope(), organisation: $object->getOrganisation())
-		);
-
-		if ($isPubliclyReadable === false) {
+		if ($this->isPubliclyReadable(object: $object, schema: $schema) === false) {
 			return null;
 		}
 
@@ -112,16 +99,55 @@ final class ContextChatAudience {
 	}//end publicReaders()
 
 	/**
+	 * Whether the `public` group is granted `read` on this object under the schema's
+	 * currently-resolved authorization. An unresolvable authorization counts as not
+	 * readable (fail-closed).
+	 *
+	 * @param ObjectEntity $object The object being evaluated.
+	 * @param Schema       $schema The object's schema.
+	 *
+	 * @return bool True when the public group may read the object.
+	 *
+	 * @spec openspec/specs/context-chat-provider/spec.md#requirement-only-opted-in-published-objects-are-submitted-to-context-chat
+	 */
+	private function isPubliclyReadable(ObjectEntity $object, Schema $schema): bool {
+		try {
+			$authorization = $this->permissionHandler->resolveAuthorization(schema: $schema, object: $object);
+		} catch (AuthorizationUnresolvableException $e) {
+			// Fail-closed: an unresolvable authorization must never submit.
+			return false;
+		}
+
+		return $this->permissionHandler->hasGroupPermission(
+			request: (new GroupRuleRequest(authorization: $authorization, action: 'read'))
+				->forGroup(groupId: 'public', userGroup: null)
+				->onObject(data: $object->getMatchEnvelope(), organisation: $object->getOrganisation())
+		);
+	}//end isPubliclyReadable()
+
+	/**
 	 * Lazily resolve and cache every "seen" (previously logged in) user id
 	 * on this instance, for the broadcast-audience fallback.
 	 *
 	 * @return string[] User ids.
 	 */
 	private function allSeenUserIds(): array {
-		if ($this->seenUserIdsCache !== null) {
-			return $this->seenUserIdsCache;
+		if ($this->seenUserIdsCache === null) {
+			$this->seenUserIdsCache = $this->enumerateSeenUserIds();
 		}
 
+		return $this->seenUserIdsCache;
+	}//end allSeenUserIds()
+
+	/**
+	 * Every "seen" (previously logged in) user id on this instance; an empty list
+	 * when the enumeration fails, which is logged.
+	 *
+	 * @return string[] User ids.
+	 *
+	 * @spec openspec/specs/context-chat-provider/spec.md#requirement-only-opted-in-published-objects-are-submitted-to-context-chat
+	 */
+	private function enumerateSeenUserIds(): array {
 		$userIds = [];
 		try {
 			$this->userManager->callForSeenUsers(
@@ -138,8 +164,7 @@ final class ContextChatAudience {
 			);
 		}
 
-		$this->seenUserIdsCache = $userIds;
 		return $userIds;
-	}//end allSeenUserIds()
+	}//end enumerateSeenUserIds()
 
 }//end class

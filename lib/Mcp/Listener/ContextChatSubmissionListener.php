@@ -168,17 +168,31 @@ class ContextChatSubmissionListener implements IEventListener, ContextChatSubmis
 			$this->processNow(event: $event);
 		} catch (Throwable $e) {
 			// Context Chat submission must never break the write it observes.
-			$this->logger->warning(
-				message: '[ContextChatSubmissionListener] Failed to process object lifecycle event',
-				context: [
-					'file' => __FILE__,
-					'line' => __LINE__,
-					'event' => get_class($event),
-					'error' => $e->getMessage(),
-				]
-			);
+			$this->logEventFailure(event: $event, error: $e);
 		}//end try
 	}//end handle()
+
+	/**
+	 * Log a lifecycle event that could not be processed, without rethrowing.
+	 *
+	 * @param Event     $event The event that failed.
+	 * @param Throwable $error What went wrong.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/context-chat-provider/spec.md
+	 */
+	private function logEventFailure(Event $event, Throwable $error): void {
+		$this->logger->warning(
+			message: '[ContextChatSubmissionListener] Failed to process object lifecycle event',
+			context: [
+				'file' => __FILE__,
+				'line' => __LINE__,
+				'event' => get_class($event),
+				'error' => $error->getMessage(),
+			]
+		);
+	}//end logEventFailure()
 
 	/**
 	 * Defer an object lifecycle event to a ContextChatSubmissionJob.
@@ -202,8 +216,7 @@ class ContextChatSubmissionListener implements IEventListener, ContextChatSubmis
 		}
 
 		$uuid = (string)($object->getUuid() ?? '');
-		$schema = $this->resolveSchema(object: $object);
-		if ($uuid === '' || $schema === null || $schema->isContextChatIndexingEnabled() === false) {
+		if ($uuid === '' || $this->optedInSchema(object: $object, schema: null) === null) {
 			return;
 		}
 
@@ -252,11 +265,26 @@ class ContextChatSubmissionListener implements IEventListener, ContextChatSubmis
 	 */
 	#[\Override]
 	public function submitIfEligible(ObjectEntity $object, ?Schema $schema = null): bool {
-		$schema = ($schema ?? $this->resolveSchema(object: $object));
-		if ($schema === null || $schema->isContextChatIndexingEnabled() === false) {
+		$schema = $this->optedInSchema(object: $object, schema: $schema);
+		if ($schema === null) {
 			return false;
 		}
 
+		return $this->submitToAudience(object: $object, schema: $schema);
+	}//end submitIfEligible()
+
+	/**
+	 * Submit an opted-in object to its public-read audience, or remove its content
+	 * when it is not publicly readable.
+	 *
+	 * @param ObjectEntity $object The object.
+	 * @param Schema       $schema Its opted-in schema.
+	 *
+	 * @return bool True when content was actually submitted.
+	 *
+	 * @spec openspec/specs/context-chat-provider/spec.md#requirement-only-opted-in-published-objects-are-submitted-to-context-chat
+	 */
+	private function submitToAudience(ObjectEntity $object, Schema $schema): bool {
 		$audience = $this->audience->publicReaders(object: $object, schema: $schema);
 		if ($audience === null) {
 			// Not publicly readable: remove any previously-submitted content
@@ -270,7 +298,7 @@ class ContextChatSubmissionListener implements IEventListener, ContextChatSubmis
 			audience: $audience
 		);
 		return true;
-	}//end submitIfEligible()
+	}//end submitToAudience()
 
 	/**
 	 * Remove an object's content from Context Chat, provided its schema is
@@ -286,13 +314,31 @@ class ContextChatSubmissionListener implements IEventListener, ContextChatSubmis
 	 */
 	#[\Override]
 	public function remove(ObjectEntity $object, ?Schema $schema = null): void {
-		$schema = ($schema ?? $this->resolveSchema(object: $object));
-		if ($schema === null || $schema->isContextChatIndexingEnabled() === false) {
+		if ($this->optedInSchema(object: $object, schema: $schema) === null) {
 			return;
 		}
 
 		$this->content->remove(object: $object);
 	}//end remove()
+
+	/**
+	 * The object's schema when it opted in to Context Chat indexing.
+	 *
+	 * @param ObjectEntity $object The object.
+	 * @param Schema|null  $schema A pre-resolved schema, or null to resolve it from the object.
+	 *
+	 * @return Schema|null The opted-in schema, or null when unresolvable or not opted in.
+	 *
+	 * @spec openspec/specs/context-chat-provider/spec.md#requirement-only-opted-in-published-objects-are-submitted-to-context-chat
+	 */
+	private function optedInSchema(ObjectEntity $object, ?Schema $schema): ?Schema {
+		$schema = ($schema ?? $this->resolveSchema(object: $object));
+		if ($schema === null || $schema->isContextChatIndexingEnabled() === false) {
+			return null;
+		}
+
+		return $schema;
+	}//end optedInSchema()
 
 	/**
 	 * Resolve the schema an object belongs to.
@@ -310,17 +356,30 @@ class ContextChatSubmissionListener implements IEventListener, ContextChatSubmis
 		try {
 			return $this->schemaMapper->find(id: $schemaId, _rbac: false, _multitenancy: false);
 		} catch (Throwable $e) {
-			$this->logger->debug(
-				message: '[ContextChatSubmissionListener] Failed to resolve schema for object',
-				context: [
-					'file' => __FILE__,
-					'line' => __LINE__,
-					'schemaId' => $schemaId,
-					'error' => $e->getMessage(),
-				]
-			);
+			$this->logSchemaMiss(schemaId: $schemaId, error: $e);
 			return null;
 		}
 	}//end resolveSchema()
 
+	/**
+	 * Log, at debug level, a schema id that did not resolve.
+	 *
+	 * @param string     $schemaId The schema id the object names.
+	 * @param Throwable  $error    Why the lookup failed.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/context-chat-provider/spec.md
+	 */
+	private function logSchemaMiss(string $schemaId, Throwable $error): void {
+		$this->logger->debug(
+			message: '[ContextChatSubmissionListener] Failed to resolve schema for object',
+			context: [
+				'file' => __FILE__,
+				'line' => __LINE__,
+				'schemaId' => $schemaId,
+				'error' => $error->getMessage(),
+			]
+		);
+	}//end logSchemaMiss()
 }//end class
