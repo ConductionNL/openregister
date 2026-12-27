@@ -981,3 +981,4 @@ pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present
 - 2026-12-27T17:35:28Z jc-5 run-end 41m reason:other: 45 minute budget used, review queue still had open PRs stories:ConductionNL/decidiq#3238,ConductionNL/pipelinq#5681,ConductionNL/keepiq#2512 (supersedes the run-end line above)
 - 2026-12-27T17:35:38Z jc-2 budget-stop n/a/98
 - 2026-12-27T17:35:38Z jc-2 run-end 0m reason:other: budget-stop week 98% stories:none
+2026-12-27T17:39:47Z jc-3 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
