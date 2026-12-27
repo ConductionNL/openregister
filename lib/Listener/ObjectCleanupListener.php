@@ -109,7 +109,17 @@ class ObjectCleanupListener implements IEventListener {
 			return;
 		}
 
-		$object = $event->getObject();
+		$this->cleanupNowOrDeferred(object: $event->getObject());
+	}//end handle()
+
+	/**
+	 * Clean up after the deleted object now, or queue it when deferral is on; a failure is logged.
+	 *
+	 * @param ObjectEntity $object The permanently deleted object.
+	 *
+	 * @return void
+	 */
+	private function cleanupNowOrDeferred(ObjectEntity $object): void {
 		try {
 			if ($this->deferral->isDeferralEnabled() === false) {
 				$this->cleanup->cleanup(objectUuid: (string)$object->getUuid());
@@ -120,7 +130,7 @@ class ObjectCleanupListener implements IEventListener {
 		} catch (\Exception $failure) {
 			$this->logCleanupFailure(objectUuid: (string)$object->getUuid(), failure: $failure);
 		}
-	}//end handle()
+	}//end cleanupNowOrDeferred()
 
 	/**
 	 * Log a cleanup that failed, without undoing the committed deletion.
