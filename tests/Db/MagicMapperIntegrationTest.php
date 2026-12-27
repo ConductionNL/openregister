@@ -25,6 +25,8 @@ use OCA\OpenRegister\Db\SchemaMapper;
 use OCP\DB\QueryBuilder\IQueryBuilder;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Uid\Uuid;
+use OCA\OpenRegister\Db\MagicMapper\RelationBatchLookup;
+use OCA\OpenRegister\Kernel\Contracts\RegisterSchemaRef;
 
 /**
  * @group DB
@@ -1316,11 +1318,11 @@ class MagicMapperIntegrationTest extends TestCase {
 	}
 
 	// =========================================================================
-	// findByRelationBatchInSchema tests
+	// findByRelationBatchIn tests
 	// =========================================================================
 
 	public function testFindByRelationBatchInSchemaEmptyInput(): void {
-		$results = $this->mapper->findByRelationBatchInSchema([], 0, 0, 'field');
+		$results = $this->mapper->findByRelationBatchIn(new RegisterSchemaRef(register: 0, schema: 0), new RelationBatchLookup(uuids: [], fieldName: 'field'));
 		$this->assertIsArray($results);
 		$this->assertEmpty($results);
 	}
@@ -2244,7 +2246,7 @@ class MagicMapperIntegrationTest extends TestCase {
 	}
 
 	// =========================================================================
-	// findByRelation and findByRelationBatchInSchema
+	// findByRelation and findByRelationBatchIn
 	// =========================================================================
 
 	public function testFindByRelationWithData(): void {
@@ -2303,12 +2305,10 @@ class MagicMapperIntegrationTest extends TestCase {
 		];
 		$this->mapper->saveObjectsToRegisterSchemaTable(new RegisterSchema($register, $schema), $objects);
 
-		// findByRelationBatchInSchema exercises the JSONB containment query path
-		$results = $this->mapper->findByRelationBatchInSchema(
-			[$targetUuid],
-			$schema->getId(),
-			$register->getId(),
-			'friend'
+		// findByRelationBatchIn exercises the JSONB containment query path
+		$results = $this->mapper->findByRelationBatchIn(
+			new RegisterSchemaRef(register: $register->getId(), schema: $schema->getId()),
+			new RelationBatchLookup(uuids: [$targetUuid], fieldName: 'friend')
 		);
 		$this->assertIsArray($results);
 	}
@@ -2336,23 +2336,18 @@ class MagicMapperIntegrationTest extends TestCase {
 		$this->mapper->saveObjectsToRegisterSchemaTable(new RegisterSchema($register, $schema), $objects);
 
 		// Exercise the additionalFieldNames code path
-		$results = $this->mapper->findByRelationBatchInSchema(
-			[$targetUuid],
-			$schema->getId(),
-			$register->getId(),
-			'name',
-			['name']
+		$results = $this->mapper->findByRelationBatchIn(
+			new RegisterSchemaRef(register: $register->getId(), schema: $schema->getId()),
+			new RelationBatchLookup(uuids: [$targetUuid], fieldName: 'name', additionalFieldNames: ['name'])
 		);
 		$this->assertIsArray($results);
 	}
 
 	public function testFindByRelationBatchInSchemaTableNotExists(): void {
 		// Non-existent register/schema IDs
-		$results = $this->mapper->findByRelationBatchInSchema(
-			[Uuid::v4()->toRfc4122()],
-			999999,
-			999999,
-			'test'
+		$results = $this->mapper->findByRelationBatchIn(
+			new RegisterSchemaRef(register: 999999, schema: 999999),
+			new RelationBatchLookup(uuids: [Uuid::v4()->toRfc4122()], fieldName: 'test')
 		);
 		$this->assertIsArray($results);
 		$this->assertEmpty($results);

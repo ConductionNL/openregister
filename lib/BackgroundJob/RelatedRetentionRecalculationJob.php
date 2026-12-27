@@ -29,8 +29,10 @@ namespace OCA\OpenRegister\BackgroundJob;
 use OCA\OpenRegister\BackgroundJob\Support\RelatedRetentionLookup;
 use OCA\OpenRegister\BackgroundJob\Support\RelatedRetentionRules;
 use OCA\OpenRegister\BackgroundJob\Support\RetentionDependantPlace;
+use OCA\OpenRegister\Db\MagicMapper\RelationBatchLookup;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
+use OCA\OpenRegister\Kernel\Contracts\RegisterSchemaRef;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\BackgroundJob\QueuedJob;
 use Psr\Log\LoggerInterface;
@@ -180,12 +182,9 @@ class RelatedRetentionRecalculationJob extends QueuedJob {
 	 * @return array<int, ObjectEntity> The dependant objects.
 	 */
 	private function dependantRows(RetentionDependantPlace $place, int|string $registerId): array {
-		return $this->lookup->objectMapper->findByRelationBatchInSchema(
-			uuids: [$place->sourceUuid],
-			schemaId: (int)$place->schema->getId(),
-			registerId: (int)$registerId,
-			fieldName: $place->relation,
-			additionalFieldNames: [$place->relation]
+		return $this->lookup->objectMapper->findByRelationBatchIn(
+			ref: new RegisterSchemaRef(register: (int)$registerId, schema: (int)$place->schema->getId()),
+			lookup: new RelationBatchLookup(uuids: [$place->sourceUuid], fieldName: $place->relation, additionalFieldNames: [$place->relation])
 		);
 	}//end dependantRows()
 
