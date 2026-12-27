@@ -607,3 +607,5 @@ pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present
 2026-12-27T00:00:00Z jc-6 start
 pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
 2026-12-27T00:06:57Z jc-7 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
+- 2026-12-27T00:09:24Z jc-2 end ConductionNL/dossiq#10354 two coverage slices (#10486, #10487); reviews: buildiq#2674 #2670 #2669 #2673, dossiq#10485 #10481, pipelinq#5841 #5851, portaliq#5475 #5477 #5464, opencatalogi#3961, openregister#17751 approved; shillinq#4463 fixed and handed back
+- 2026-12-27T00:09:24Z jc-2 run-end 38m reason:other: review queue empty, every ready story claimed or assigned elsewhere; own PR openregister#17230 waits on main's fixes (#17211, #17214, #17236) stories:ConductionNL/dossiq#10354
