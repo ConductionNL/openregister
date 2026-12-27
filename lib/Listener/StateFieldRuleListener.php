@@ -140,15 +140,10 @@ class StateFieldRuleListener implements IEventListener {
 	 * @return void
 	 */
 	private function enforce(ObjectCreatingEvent|ObjectUpdatingEvent $event, ObjectEntity $newObject): void {
-		$schema = $this->loadSchema(object: $newObject);
-		if ($schema === null) {
+		$run = $this->runFor(event: $event, newObject: $newObject);
+		if ($run === null) {
 			return;
 		}
-
-		$run = new StateFieldSaveRun();
-		$run->newObject = $newObject;
-		$run->oldObject = self::oldObjectOf(event: $event);
-		$run->schema = $schema;
 
 		$refusal = $this->refusalForSave(run: $run);
 		if ($refusal === null) {
@@ -159,6 +154,27 @@ class StateFieldRuleListener implements IEventListener {
 		$event->setErrors($refusal);
 		$event->stopPropagation();
 	}//end enforce()
+
+	/**
+	 * The run over one save: the object before and after, and its schema.
+	 *
+	 * @param ObjectCreatingEvent|ObjectUpdatingEvent $event The save event.
+	 * @param ObjectEntity $newObject The object as it would be saved.
+	 *
+	 * @return StateFieldSaveRun|null Null when the object has no schema to check against.
+	 */
+	private function runFor(ObjectCreatingEvent|ObjectUpdatingEvent $event, ObjectEntity $newObject): ?StateFieldSaveRun {
+		$schema = $this->loadSchema(object: $newObject);
+		if ($schema === null) {
+			return null;
+		}
+
+		$run = new StateFieldSaveRun();
+		$run->newObject = $newObject;
+		$run->oldObject = self::oldObjectOf(event: $event);
+		$run->schema = $schema;
+		return $run;
+	}//end runFor()
 
 	/**
 	 * The object as currently stored on an update, null on a create.
