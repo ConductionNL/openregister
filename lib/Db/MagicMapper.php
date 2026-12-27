@@ -10207,33 +10207,7 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	}//end numericIdOrNull()
 
 	/**
-	 * Insert ObjectEntity into register+schema table.
-	 *
-	 * @param ObjectEntity $entity The object entity to insert.
-	 * @param Register $register The register context.
-	 * @param Schema $schema The schema context.
-	 * @param bool $dispatchEvents Whether to dispatch events.
-	 * @param bool $failIfExists Insert-only: refuse instead of updating when the identifier is taken.
-	 *
-	 * @throws Exception If insertion fails.
-	 *
-	 * @return ObjectEntity The inserted object entity.
-	 */
-	#[\Override]
-	public function insertObjectEntity(
-		ObjectEntity $entity,
-		Register $register,
-		Schema $schema,
-		bool $dispatchEvents,
-		bool $failIfExists,
-	): ObjectEntity {
-		$table = new RegisterSchema(register: $register, schema: $schema);
-		$insert = new MagicObjectInsert(entity: $entity, dispatchEvents: $dispatchEvents, failIfExists: $failIfExists);
-		return $this->insertObjectIn(table: $table, insert: $insert);
-	}//end insertObjectEntity()
-
-	/**
-	 * Insert an object into its register+schema table (see insertObjectEntity()).
+	 * Insert an object into its register+schema table.
 	 *
 	 * @param RegisterSchema    $table  The register and schema whose table holds the object.
 	 * @param MagicObjectInsert $insert The object, whether hooks run and whether a taken identifier is refused.
@@ -10242,6 +10216,7 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	 * @throws Exception If the insert fails or is refused.
 	 * @spec openspec/specs/object-lifecycle/spec.md
 	 */
+	#[\Override]
 	public function insertObjectIn(RegisterSchema $table, MagicObjectInsert $insert): ObjectEntity {
 		$entity = $insert->entity;
 		$write  = $this->insertPlan(table: $table, insert: $insert);
@@ -14319,12 +14294,9 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 		$target = $this->insertTargetOf(insert: $insert, table: $table);
 
 		\OCA\OpenRegister\Service\WritePhase::mark('mm:pre');
-		$insertedEntity = $this->insertObjectEntity(
-			entity: $insert->entity,
-			register: $target->register,
-			schema: $target->schema,
-			dispatchEvents: true,
-			failIfExists: $insert->failIfExists
+		$insertedEntity = $this->insertObjectIn(
+			table: $target,
+			insert: new MagicObjectInsert(entity: $insert->entity, dispatchEvents: true, failIfExists: $insert->failIfExists)
 		);
 		\OCA\OpenRegister\Service\WritePhase::mark('mm:DB-INSERT');
 

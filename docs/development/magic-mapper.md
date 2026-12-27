@@ -57,7 +57,7 @@ ObjectEntity-compatible methods added to MagicMapper for UnifiedObjectMapper int
 **New Methods:**
 - 'findInRegisterSchemaTable()' - Find by identifier (ID/UUID/slug/URI)
 - 'findAllInRegisterSchemaTable()' - Find all with filtering and pagination
-- 'insertObjectEntity()' - Insert ObjectEntity into magic table
+- 'insertObjectIn()' - Insert ObjectEntity into magic table (takes a RegisterSchema and a MagicObjectInsert)
 - 'updateObjectEntity()' - Update ObjectEntity in magic table
 - 'deleteObjectEntity()' - Soft/hard delete support
 - 'lockObjectEntity()' - Lock object in magic table
@@ -166,7 +166,7 @@ $savedEntity = $objectService->saveObject($entity);
 // Behind the scenes:
 // - UnifiedObjectMapper checks register+schema configuration
 // - Sees magic mapping is enabled for register 1 + schema 5
-// - Routes to MagicMapper->insertObjectEntity()
+// - Routes to MagicMapper->insertObjectIn()
 // - Object stored in oc_openregister_table_1_5
 ```
 
