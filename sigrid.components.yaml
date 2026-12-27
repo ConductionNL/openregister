@@ -2601,6 +2601,7 @@ components:
       - ".*/lib/Service/Lifecycle/LifecycleOffEdgeMarks[.]php"
       - ".*/lib/Service/Lifecycle/LifecycleOffEdgeMove[.]php"
       - ".*/lib/Service/Lifecycle/LifecycleOffEdgeSubject[.]php"
+      - ".*/lib/Service/Lifecycle/LifecycleProviderMode[.]php"
       - ".*/lib/Service/Lifecycle/LifecycleProviderMove[.]php"
       - ".*/lib/Service/Lifecycle/LifecycleRuleCaller[.]php"
       - ".*/lib/Service/Lifecycle/LifecycleRuleCheck[.]php"

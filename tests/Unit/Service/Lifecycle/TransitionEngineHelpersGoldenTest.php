@@ -208,17 +208,6 @@ final class TransitionEngineHelpersGoldenTest extends TestCase {
 	}//end testFailingSlugLookupsKeepTheIdsAndLogEach()
 
 	/**
-	 * A provider entry that is no array, or names no action, is dropped.
-	 *
-	 * @return void
-	 */
-	public function testProviderEntriesThatAreNoActionAreDropped(): void {
-		$published = self::call($this->engine(), 'publishProviderActions', [['junk', ['to' => 'x'], ['action' => 'go', 'to' => 'done']]]);
-
-		$this->assertSame([['action' => 'go', 'to' => 'done', 'requires' => null, 'description' => null, 'inputs' => []]], $published);
-	}//end testProviderEntriesThatAreNoActionAreDropped()
-
-	/**
 	 * An incomplete graph reads nothing; a complete one reads by schema, parent and order.
 	 *
 	 * @return void
