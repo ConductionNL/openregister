@@ -1298,6 +1298,9 @@ Files/Db/AnonymisationLog.php,64,Files,Files,Files/Db/AnonymisationLog.php,0,,Fi
 Files/Db/AnonymisationLogMapper.php,45,Files,Files,Files/Db/AnonymisationLogMapper.php,0,,Files
 Files/Db/Chunk.php,76,Files,Files,Files/Db/Chunk.php,7,,Files
 Files/Db/ChunkMapper.php,292,Files,Files,Files/Db/ChunkMapper.php,14,59,Files
+Files/Db/ObjectChunks.php,,Files,,,,,Files
+Files/Db/ObjectChunkUuidPlan.php,,Files,,,,,Files
+Migration/Version1Date20261227100000.php,,Migration,,,,,Files
 Files/Db/ChunkRelationCarryOver.php,,Files,,,,,Files
 Files/Db/DetectionMethod.php,11,Files,Files,Files/Db/DetectionMethod.php,0,,Files
 Files/Db/EntityRelationLookupInterface.php,,Files,,,,,Files
@@ -2106,6 +2109,8 @@ Service/Aggregation/WidgetAnnotationValidator.php,118,Service,Service,Service/Ag
 Service/AnalyticsLinkService.php,264,Service,Integrations,Integrations/Service/AnalyticsLinkService.php,0,,Integrations
 Service/AnalyticsSeriesService.php,111,Service,Integrations,Integrations/Service/AnalyticsSeriesService.php,1,,Integrations
 Service/Anonymisation/AnonymisationBackendService.php,388,Service,Compliance,Compliance/Service/Anonymisation/AnonymisationBackendService.php,4,55,Compliance
+Service/Anonymisation/OpenAnonymiserConnectionReport.php,0,Service,Compliance,Compliance/Service/Anonymisation/OpenAnonymiserConnectionReport.php,4,55,Compliance
+Service/Anonymisation/OpenAnonymiserExAppClient.php,0,Service,Compliance,Compliance/Service/Anonymisation/OpenAnonymiserExAppClient.php,4,55,Compliance
 Service/Anonymisation/BackendInfo.php,23,Service,Compliance,Compliance/Service/Anonymisation/BackendInfo.php,2,,Compliance
 Service/Anonymisation/BackendState.php,38,Service,Compliance,Compliance/Service/Anonymisation/BackendState.php,13,415,Compliance
 Kernel/Contracts/DetectorRecordInterface.php,,Kernel,,,,,Kernel
