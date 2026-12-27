@@ -142,18 +142,11 @@ class FederatedConfigService implements FederatedConfigServiceInterface {
 	private readonly ?GitHubRepoReader $repoReader;
 
 	/**
-	 * Commits many files at once; built from the transport when null.
+	 * Publishes bundles and file sets through the credential broker.
 	 *
-	 * @var GitHubTreeCommitter|null
+	 * @var FederatedConfigPublisher
 	 */
-	private readonly ?GitHubTreeCommitter $treeCommitter;
-
-	/**
-	 * Makes sure a publish target's repository exists and carries the discovery topics.
-	 *
-	 * @var BrokeredRepoSetup
-	 */
-	private readonly BrokeredRepoSetup $repoSetup;
+	private readonly FederatedConfigPublisher $publisher;
 
 	/**
 	 * Searches GitHub for published bundles and reads single API paths.
@@ -180,8 +173,11 @@ class FederatedConfigService implements FederatedConfigServiceInterface {
 		$this->logger        = $runtime->logger;
 		$this->userSession   = $runtime->userSession;
 		$this->repoReader    = $repoTools?->repoReader;
-		$this->treeCommitter = $repoTools?->treeCommitter;
-		$this->repoSetup     = new BrokeredRepoSetup(transport: $transport, logger: $runtime->logger);
+		$this->publisher     = new FederatedConfigPublisher(
+			transport: $transport,
+			logger: $runtime->logger,
+			treeCommitter: $repoTools?->treeCommitter
+		);
 		$this->discovery     = new GitHubDiscovery(transport: $transport, runtime: $runtime);
 	}//end __construct()
 
@@ -414,83 +410,11 @@ class FederatedConfigService implements FederatedConfigServiceInterface {
 			identity: BrokerIdentity::of(appId: $appId, actingUserId: $actingUserId)
 		);
 
-		return $this->publishBundle(request: new ConfigPublishRequest(typeId: $typeId, selection: $selection, destination: $destination));
+		return $this->publisher->publishBundle(
+			type: $this->typeOrFail(typeId: $typeId),
+			request: new ConfigPublishRequest(typeId: $typeId, selection: $selection, destination: $destination)
+		);
 	}//end publish()
-
-	/**
-	 * Publish one bundle as its request describes.
-	 *
-	 * @param ConfigPublishRequest $request The type, the selection and the brokered target.
-	 *
-	 * @return array `{published: true, repo, path, topic, status}`.
-	 *
-	 * @throws RuntimeException When the push fails.
-	 */
-	private function publishBundle(ConfigPublishRequest $request): array {
-		$type = $this->typeOrFail(typeId: $request->typeId);
-
-		// Make the target repo exist and carry the type's discovery topic, so a
-		// freshly published config is findable via discover() (both single-config
-		// and config-set repos rely on this). Best-effort: a failure here still
-		// lets the contents write surface a clear error.
-		$this->repoSetup->ensureRepo(destination: $request->destination);
-		$this->repoSetup->setTopics(destination: $request->destination, topics: [$type->getTopic()]);
-
-		$bundle = $this->transport->signer->sign(bundle: $type->serialise(selection: $request->selection));
-		$status = $this->writeBundle(request: $request, bundle: $bundle);
-		$target = $request->destination->target;
-
-		return ['published' => true, 'repo' => $target->repo, 'path' => $target->path, 'topic' => $type->getTopic(), 'status' => $status];
-	}//end publishBundle()
-
-	/**
-	 * Write the signed bundle into the target repo through the broker.
-	 *
-	 * The broker makes the call with the token it custodies (Doriath/NC
-	 * vault); this service never sees the token. A path, never a full URL.
-	 *
-	 * @param ConfigPublishRequest $request The type and the brokered target.
-	 * @param array                $bundle  The signed bundle.
-	 *
-	 * @return int The HTTP status of the write.
-	 *
-	 * @throws RuntimeException When the push fails.
-	 */
-	private function writeBundle(ConfigPublishRequest $request, array $bundle): int {
-		$target = $request->destination->target;
-		$result = $this->brokerCall(
-			destination: $request->destination,
-			call: GitHubApiCall::put(
-				path: sprintf('/repos/%s/contents/%s', $target->repo, ltrim($target->path, '/')),
-				body: $this->contentsBody(request: $request, bundle: $bundle)
-			)
-		);
-
-		$status = (int)($result['status'] ?? 0);
-		if ($status < 200 || $status >= 300) {
-			throw new RuntimeException(sprintf('GitHub publish failed (%d).', $status));
-		}
-
-		return $status;
-	}//end writeBundle()
-
-	/**
-	 * The contents-API request body that commits the bundle file.
-	 *
-	 * @param ConfigPublishRequest $request The type and the brokered target.
-	 * @param array                $bundle  The signed bundle.
-	 *
-	 * @return string The JSON body.
-	 */
-	private function contentsBody(ConfigPublishRequest $request, array $bundle): string {
-		return (string)json_encode(
-			[
-				'message' => sprintf('Publish %s configuration', $request->typeId),
-				'content' => base64_encode((string)json_encode($bundle, JSON_PRETTY_PRINT)),
-				'branch' => $request->destination->target->branch,
-			]
-		);
-	}//end contentsBody()
 
 	/**
 	 * Publish many files into a GitHub repository as ONE commit (G4).
@@ -516,75 +440,8 @@ class FederatedConfigService implements FederatedConfigServiceInterface {
 	 */
 	#[\Override]
 	public function publishFiles(RepoFilesPublish $request): array {
-		$destination = $request->destination();
-		$this->prepareRepository(request: $request, destination: $destination);
-		$this->repoSetup->setTopics(destination: $destination, topics: $request->topics);
-
-		$written = $this->treeCommitter()->commit(destination: $destination, files: $request->files, message: $request->message);
-
-		return [
-			'published' => true,
-			'repo' => $destination->target->repo,
-			'branch' => $destination->target->branch,
-			'commit' => $written['commit'],
-			'files' => $written['files'],
-		];
+		return $this->publisher->publishFiles(request: $request);
 	}//end publishFiles()
-
-	/**
-	 * Make sure the target repository is there: create it for a new-only request, else ensure it.
-	 *
-	 * @param RepoFilesPublish      $request     The publish request.
-	 * @param BrokeredPublishTarget $destination Its target and broker credential.
-	 *
-	 * @return void
-	 *
-	 * @throws RuntimeException When a new-only request meets an existing repository or cannot create one.
-	 */
-	private function prepareRepository(RepoFilesPublish $request, BrokeredPublishTarget $destination): void {
-		if ($request->requiresNewRepository() === false) {
-			$this->repoSetup->ensureRepo(destination: $destination);
-			return;
-		}
-
-		$repo = $destination->target->repo;
-		if ($this->repoSetup->repoExists(destination: $destination) === true) {
-			throw new RuntimeException(sprintf('The repository %s already exists.', $repo));
-		}
-
-		if ($this->repoSetup->createRepo(destination: $destination) === false) {
-			throw new RuntimeException(sprintf('The repository %s could not be created.', $repo));
-		}
-	}//end prepareRepository()
-
-	/**
-	 * One GitHub call through the credential broker, as the destination's app and user.
-	 *
-	 * @param BrokeredPublishTarget $destination The broker credential and the identity to call as.
-	 * @param GitHubApiCall         $call        The method, path and body of the request.
-	 *
-	 * @return array{status: int, headers: array<string, mixed>, body: string} The broker's answer.
-	 */
-	private function brokerCall(BrokeredPublishTarget $destination, GitHubApiCall $call): array {
-		return $this->transport->broker->request(
-			credentialId: $destination->credentialId,
-			appId: $destination->identity->appId,
-			method: $call->method,
-			path: $call->path,
-			headers: ['Accept' => 'application/vnd.github+json'],
-			body: $call->body,
-			actingUserId: $destination->identity->actingUserId
-		);
-	}//end brokerCall()
-
-	/**
-	 * The tree committer: the injected one, else one over this service's transport.
-	 *
-	 * @return GitHubTreeCommitter
-	 */
-	private function treeCommitter(): GitHubTreeCommitter {
-		return ($this->treeCommitter ?? new GitHubTreeCommitter(transport: $this->transport, logger: $this->logger));
-	}//end treeCommitter()
 
 	/**
 	 * Discover published bundles across GitHub by their type's discovery topic.
