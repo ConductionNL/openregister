@@ -704,3 +704,6 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 2026-12-27T09:51:41Z bb-2 start
 pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-27T09:57:10Z bb-3 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-27T10:00:24Z bb-7 end ConductionNL/.github#1174 #3420 json schema fragment built (tables#135) and #3421 closed out, both STATE: done; #3423 paths 5/6 mapped, #3424 search reindex documented (e07f6e4); claim kept
+2026-12-27T10:00:24Z bb-7 end ConductionNL/dossiq#10354 three signalering-widgets scenarios linked to vitest cases, PR dossiq#10587 into feature/test-coverage
+- 2026-12-27T10:00:24Z bb-7 run-end 37m reason:story-done-next-taken stories:ConductionNL/.github#1174,ConductionNL/dossiq#10354,ConductionNL/opencatalogi#3895
