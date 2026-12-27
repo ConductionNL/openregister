@@ -8325,10 +8325,15 @@ class ObjectsController extends Controller implements
 	 * @return ObjectEntity|JSONResponse The object, or 409 for an ambiguous id and 404 when it cannot be read.
 	 *
 	 * @spec openspec/specs/linked-entity-types/spec.md
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) WriteCause is a request-wide frame stack every writer shares by design; an injected instance
+	 * would split it.
 	 */
 	private function readableObject(ObjectRef $ref, ObjectOperationsInterface $objectService, bool $rbac): ObjectEntity|JSONResponse {
 		try {
-			$objectEntity = self::lookedUpObject(ref: $ref, objectService: $objectService, rbac: $rbac);
+			$objectEntity = (new WriteCause())->asLookup(
+				fn () => $objectService->find(id: $ref->id, options: self::unrenderedFindOptions(ref: $ref), _rbac: $rbac, _multitenancy: $rbac)
+			);
 		} catch (MultipleObjectsReturnedException $e) {
 			return $this->ambiguousIdentifierResponse(id: $ref->id);
 		} catch (\Exception $e) {
@@ -8342,25 +8347,15 @@ class ObjectsController extends Controller implements
 	}//end readableObject()
 
 	/**
-	 * The object a reference names, read unrendered as a lookup, with RBAC and tenancy as asked; null when absent.
+	 * The find options for reading the object a reference names: its register and schema, unrendered.
 	 *
-	 * @param ObjectRef                 $ref           The register, schema and id.
-	 * @param ObjectOperationsInterface $objectService The object service.
-	 * @param bool                      $rbac          Whether the read applies RBAC and tenancy.
+	 * @param ObjectRef $ref The register, schema and id.
 	 *
-	 * @return ObjectEntity|null
-	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess) WriteCause is a request-wide frame stack every writer shares by design; an injected instance
-	 * would split it.
+	 * @return ObjectFindOptions
 	 */
-	private static function lookedUpObject(ObjectRef $ref, ObjectOperationsInterface $objectService, bool $rbac): ?ObjectEntity {
-		return (new WriteCause())->asLookup(fn () => $objectService->find(
-			id: $ref->id,
-			options: new ObjectFindOptions(register: $ref->register, schema: $ref->schema, render: false),
-			_rbac: $rbac,
-			_multitenancy: $rbac
-		));
-	}//end lookedUpObject()
+	private static function unrenderedFindOptions(ObjectRef $ref): ObjectFindOptions {
+		return new ObjectFindOptions(register: $ref->register, schema: $ref->schema, render: false);
+	}//end unrenderedFindOptions()
 
 	/**
 	 * Put any soft-uniqueness warnings this write produced onto the response.

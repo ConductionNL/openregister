@@ -14,8 +14,6 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Controller;
 
 use OCA\OpenRegister\Controller\ObjectsController;
-use OCA\OpenRegister\Db\ObjectEntity;
-use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use OCA\OpenRegister\Kernel\Contracts\ObjectRef;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCP\AppFramework\Http\JSONResponse;
@@ -39,41 +37,18 @@ class ObjectsControllerSplitUnitsU08eTest extends TestCase {
 	}//end testTheCreatedUuidPrefersTheSelfId()
 
 	/**
-	 * The looked-up object is read unrendered for the reference, with RBAC and tenancy as asked.
+	 * The object a reference names is read in its register and schema, unrendered.
 	 *
 	 * @return void
 	 */
-	public function testTheLookedUpObjectIsReadUnrenderedInTheScopeAskedFor(): void {
-		$object  = new ObjectEntity();
-		$calls   = [];
-		$service = $this->createMock(ObjectOperationsInterface::class);
-		$service->method('find')->willReturnCallback(
-			function (...$args) use (&$calls, $object) {
-				$calls[] = $args;
-				return $object;
-			}
-		);
+	public function testTheFindOptionsNameTheReferenceAndDoNotRender(): void {
+		$options = $this->invokeStatic('unrenderedFindOptions', new ObjectRef('reg', 'sch', 'o-1'));
 
-		$found = $this->invokeStatic('lookedUpObject', new ObjectRef('reg', 'sch', 'o-1'), $service, false);
-
-		$this->assertSame($object, $found);
-		$this->assertSame('o-1', $calls[0][0]);
-		$this->assertInstanceOf(ObjectFindOptions::class, $calls[0][1]);
-		$this->assertFalse($calls[0][2]);
-		$this->assertFalse($calls[0][3]);
-	}//end testTheLookedUpObjectIsReadUnrenderedInTheScopeAskedFor()
-
-	/**
-	 * An object the read does not find is null.
-	 *
-	 * @return void
-	 */
-	public function testAMissingObjectIsNull(): void {
-		$service = $this->createMock(ObjectOperationsInterface::class);
-		$service->method('find')->willReturn(null);
-
-		$this->assertNull($this->invokeStatic('lookedUpObject', new ObjectRef('reg', 'sch', 'o-1'), $service, true));
-	}//end testAMissingObjectIsNull()
+		$this->assertInstanceOf(ObjectFindOptions::class, $options);
+		$this->assertSame('reg', $options->register);
+		$this->assertSame('sch', $options->schema);
+		$this->assertFalse($options->render);
+	}//end testTheFindOptionsNameTheReferenceAndDoNotRender()
 
 	/**
 	 * Invoke a private static helper of the controller.
