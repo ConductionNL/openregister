@@ -715,7 +715,7 @@ class CredentialBrokerService implements CredentialBrokerInterface, CredentialBr
 			uuid: (string)$credential->getUuid(),
 			secret: $secret,
 			scope: $this->scopeOf(data: $data),
-			owner: (string)($data['owner'] ?? ($data['@self']['owner'] ?? ''))
+			owner: self::ownerOf(data: $data)
 		);
 		$this->outbound->logger->info('[CredentialBroker] secret rewritten in place by ' . $request->appId . ': ' . $request->credentialId);
 	}//end rewriteInjectable()
@@ -811,7 +811,7 @@ class CredentialBrokerService implements CredentialBrokerInterface, CredentialBr
 		$scope = $this->scopeOf(data: $data);
 
 		return $writer->updateFields(
-			slot: new CredentialSlot(uuid: $uuid, scope: $scope, owner: (string)($data['owner'] ?? ($data['@self']['owner'] ?? ''))),
+			slot: new CredentialSlot(uuid: $uuid, scope: $scope, owner: self::ownerOf(data: $data)),
 			changes: $changes,
 			read: fn (): ?string => $this->secretOf(credentialId: $uuid, scope: $scope, data: $data)
 		);
@@ -995,13 +995,24 @@ class CredentialBrokerService implements CredentialBrokerInterface, CredentialBr
 			return 'refused: not an inject-only credential';
 		}
 
-		$stored = $this->storedSecret(data: $data, credentialId: $credentialId);
+		return $this->hmacVerdict(check: $check, stored: $this->storedSecret(data: $data, credentialId: $credentialId));
+	}//end hmacResult()
+
+	/**
+	 * Whether an HMAC check's signature matches the stored secret; no stored secret never matches.
+	 *
+	 * @param HmacCheck   $check  The check.
+	 * @param string|null $stored The secret held under the credential, or null when none is stored.
+	 *
+	 * @return string `valid` or `invalid`.
+	 */
+	private function hmacVerdict(HmacCheck $check, #[\SensitiveParameter] ?string $stored): string {
 		if ($stored !== null && $check->signature->matches(stored: $stored) === true) {
 			return 'valid';
 		}
 
 		return 'invalid';
-	}//end hmacResult()
+	}//end hmacVerdict()
 
 	/**
 	 * Whether a credential answers the single `key` field: a single-value store, an outside
@@ -1142,7 +1153,7 @@ class CredentialBrokerService implements CredentialBrokerInterface, CredentialBr
 	 */
 	private function secretOf(string $credentialId, string $scope, array $data): ?string {
 		$store = $this->sources->credentialStore;
-		$owner = (string)($data['owner'] ?? ($data['@self']['owner'] ?? ''));
+		$owner = self::ownerOf(data: $data);
 		if ($scope !== self::SCOPE_ORGANISATION && $owner !== '' && $store instanceof OwnerVaultSecretReader) {
 			return $store->getForOwner(uuid: $credentialId, ownerUid: $owner);
 		}
@@ -1162,17 +1173,41 @@ class CredentialBrokerService implements CredentialBrokerInterface, CredentialBr
 	 */
 	private function fieldsOf(string $credentialId, string $scope, array $data): ?array {
 		$store = $this->sources->credentialStore;
-		$owner = (string)($data['owner'] ?? ($data['@self']['owner'] ?? ''));
+		$owner = self::ownerOf(data: $data);
 		if ($scope !== self::SCOPE_ORGANISATION && $owner !== '' && $store instanceof OwnerVaultSecretReader) {
 			return $store->getFieldsForOwner(uuid: $credentialId, ownerUid: $owner);
 		}
 
+		return self::storedFields(store: $store, credentialId: $credentialId, scope: $scope);
+	}//end fieldsOf()
+
+	/**
+	 * The fields a store holds under a credential by its scope, or null for a store that keeps one value only.
+	 *
+	 * @param CredentialStore $store        The credential store.
+	 * @param string          $credentialId The credential uuid.
+	 * @param string          $scope        The credential scope.
+	 *
+	 * @return array<string, array{value: string, secret: bool}>|null The fields, or null when nothing is stored.
+	 */
+	private static function storedFields(CredentialStore $store, string $credentialId, string $scope): ?array {
 		if ($store instanceof CredentialFieldReader === false) {
 			return null;
 		}
 
 		return $store->getFields($credentialId, $scope);
-	}//end fieldsOf()
+	}//end storedFields()
+
+	/**
+	 * The owner a credential's data names, at the top level or in its `@self` block; empty when none.
+	 *
+	 * @param array<string, mixed> $data The credential's data.
+	 *
+	 * @return string The owner's user id, or an empty string.
+	 */
+	private static function ownerOf(array $data): string {
+		return (string)($data['owner'] ?? ($data['@self']['owner'] ?? ''));
+	}//end ownerOf()
 
 	/**
 	 * The secret as held: read from the outside vault for an outside credential, else from the custody leaf.
@@ -2069,12 +2104,23 @@ class CredentialBrokerService implements CredentialBrokerInterface, CredentialBr
 			return $user->getUID();
 		}
 
-		if ($actingUserId !== null && $actingUserId !== '') {
-			return $actingUserId;
+		return self::assertedIdentity(actingUserId: $actingUserId);
+	}//end resolveActingIdentity()
+
+	/**
+	 * A sessionless caller's asserted user id, or null when none is given.
+	 *
+	 * @param string|null $actingUserId Asserted user for sessionless in-process callers only.
+	 *
+	 * @return string|null The non-empty id, or null.
+	 */
+	private static function assertedIdentity(?string $actingUserId): ?string {
+		if ($actingUserId === null || $actingUserId === '') {
+			return null;
 		}
 
-		return null;
-	}//end resolveActingIdentity()
+		return $actingUserId;
+	}//end assertedIdentity()
 
 	/**
 	 * Guard 2 — assert the calling app is in the credential's allow-list.
