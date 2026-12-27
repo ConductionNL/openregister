@@ -934,3 +934,4 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 - 2026-12-27T16:19:58Z bb-6 start
 pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-27T16:19:03Z bb-5 run-end 20m reason:other: resolved merge conflict on openregister#18085, no time for further items stories:ConductionNL/openregister#18085
